@@ -1,0 +1,19 @@
+# Direct-call specs (tools/port2/vehicle/discover.py expands each line over
+# every distinct full RDRAM dump -> `direct`/`diros` cases in test/cases.txt).
+# Only for functions no capture context reaches with effect. A direct call
+# runs the function on a real dump state with the arguments given here: for
+# void(void) functions that is exactly the game's own call; for the others
+# the arguments are the values the ROM call sites pass (noted per line).
+# Dumps where the ROM itself faults are INVALID (no evidence), not FAIL.
+# NAME MODE(direct|diros) ARG...
+assign_drones diros
+world_collision_response diros
+physics_sym diros
+countdown_handler diros
+finish_state_alt diros
+camera_position_update diros
+camera_transform diros
+ghost_race_setup diros
+# func_800D8078(s8 car): func_800D91A0 passes the player index (sra 24 of a byte)
+func_800D8078 diros 0
+func_800D8078 diros 1

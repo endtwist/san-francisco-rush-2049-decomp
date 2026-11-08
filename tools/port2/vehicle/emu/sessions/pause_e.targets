@@ -1,0 +1,3 @@
+# pause session, effect mode: keep only RDRAM-changing activations
+800D816C func_800D816C 6 0 1 e
+800D8C58 drone_throttle_calc 4 0 1

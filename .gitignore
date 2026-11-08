@@ -1,0 +1,72 @@
+# ---------------------------------------------------------------------------
+# Publishing policy (owner decision 2026-11-08): this public repo carries code,
+# tools, docs and EXTRACTED ASSETS. It never carries ROMs, disc images, RAM
+# dumps (incl. memory-excerpt test fixtures and app memory snapshots) or game
+# screenshots. Bring your own ROM; tests that need dumps SKIP.
+# ---------------------------------------------------------------------------
+
+# ROMs and boot ROMs
+*.z64
+*.n64
+*.v64
+*.u27
+*.rom.bin
+
+# Disc images (Dreamcast GD-ROM, arcade CHD)
+/dc-versions/
+/sf2049-chd/
+*.chd
+*.gdi
+*.cdi
+*.iso
+track0*.bin
+track0*.raw
+
+# RAM dumps and captures
+/dumps/
+/harness/
+*.gcfx
+*.gcfx.gz
+gamecore/**/fixtures/*.bin
+gamecore/**/fixtures/*.bin.gz
+gamecore/**/test/fixtures/
+gamecore/ported/coverage/*/fixtures/
+gamecore/ported/test/*.bin
+gamecore/ported/test/*.bin.gz
+tools/render/pairs/
+Rush2049-Mac/Resources/start/
+Rush2049-Mac/Resources/frontend/*.bin
+**/rdram*.bin
+**/win_*.bin
+
+# Game screenshots / emulator captures / render-vs-emulator montages
+/docs/*.png
+/docs/*.jpg
+/docs/*.jpeg
+/docs/*-captures/
+**/shots/
+**/validation/
+**/rice/
+dc-versions/**/*.jpeg
+
+# Separate repositories (not part of this project's history)
+/SFRush2049-decomp/
+
+# Build outputs and caches
+.build/
+.gamecore/
+**/.build/
+**/__pycache__/
+*.pyc
+*.o
+*.a
+*.profraw
+.DS_Store
+
+# More screenshot-like images (ground truth / emulator comparisons)
+/docs/img/
+**/gt_*.png
+assets/png/renders/cmp_*.png
+assets/models/zxside.png
+**/*emulator*.png
+**/*_emu*.png

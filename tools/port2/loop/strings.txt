@@ -1,0 +1,6 @@
+# tools/port2/loop/strings.txt — string literals port.py cannot place (found 0 or
+# >1 times in the dump image) pinned to the address the ROM code loads
+# (tools/port2/loop/mdis2.py NAME shows the lui/addiu pair). NAME "literal" 0xADDR
+# func_800D6914: 800D6B50 a0=0x8011F70C ("BUTTON_SELECT"), 800D6B34 a0=0x8011F71C ("BUTTON").
+func_800D6914 "BUTTON_SELECT" 0x8011F70C
+func_800D6914 "BUTTON" 0x8011F71C

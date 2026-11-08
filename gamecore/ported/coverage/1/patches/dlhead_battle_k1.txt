@@ -1,0 +1,6 @@
+# Perturbed real state: the display-list write cursor 0x80149438 is 0 in every captured
+# dump (they are taken between frames). Set it the way the frame-begin code does
+# (gen: pp_st_u32(0x80149438, 0x80124FE8 + *(s32*)0x8012E6C0 * 19200); here idx=1), so the
+# DL-emitting functions (func_8008A644 & co.) can be reached from their real callers.
+base ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz
+poke32 80149438 80129AE8

@@ -1,0 +1,4 @@
+# gamecore/wave2/loop/known_failures.txt — wave2/loop functions whose ROM-vs-C
+# oracle FAILs, with the reason (KFAIL: reported, does not gate test.sh; a
+# listed function that passes is XPASS: delete its line). Format: NAME reason.
+entity_spawn_init  only non-stub candidate is the src/game/game.c draft (sliced): wrong signature/body — the ROM (5544 B) takes (s16 player in $a0 -> 0x8014A250 + player*0x808, $a1 index) and on all 29 captured differentials (parent func_80090308) writes nothing (131 instr), while the draft writes 8+ bytes at 0x80157000/0x80160000. Needs hand decompilation.

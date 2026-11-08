@@ -1,0 +1,35 @@
+# Track-1 race: gas, pause (START) / resume, pause again, menu cursor + A in the pause menu
+# generated from the tools/audio/rec route "S A A A A A A G1500 S W900 S G1500 S W600 D A W600 A G1500" (units: controller-0 polls)
+0 0
+1800 10
+1816 0
+2400 80
+2416 0
+3000 80
+3016 0
+3600 80
+3616 0
+4200 80
+4216 0
+4800 80
+4816 0
+5400 80
+5416 0
+6000 80
+7501 0
+7500 10
+7516 0
+9000 10
+9016 0
+9600 80
+11101 0
+11100 10
+11116 0
+12300 4
+12316 0
+12450 80
+12466 0
+13650 80
+13666 0
+14250 80
+15751 0

@@ -1,0 +1,144 @@
+{
+ "build": "apr",
+ "level": "DM9",
+ "objects": [
+  {
+   "name": "DM9L1",
+   "placed": true,
+   "position": [
+    -640.0,
+    256.0,
+    -128.0
+   ],
+   "verts": 753,
+   "tris": 433,
+   "strips": 9,
+   "lod_dist": [
+    2000.0
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "name": "AL_BARRIER_GREY",
+   "key": "0F04068E1F851BE6",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AL_COLUN3",
+   "key": "1F31E9E7D152A2B7",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AL_ENTBRT1",
+   "key": "67D02A6882992A35",
+   "w": 64,
+   "h": 128,
+   "pix": "565",
+   "vq": false,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AL_ENTBRT3",
+   "key": "CF2972404D70D2CB",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AL_FUTBLROOF",
+   "key": "A45B4415E11C6060",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AL_TRFLGHT5",
+   "key": "34FD5262BBA8E869",
+   "w": 64,
+   "h": 32,
+   "pix": "565",
+   "vq": false,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "ASPHALT",
+   "key": "3F3EB67CE8F1FF0E",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "BR_CONC_3A",
+   "key": "EB6A634F5AA64D56",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  }
+ ],
+ "pickups": [
+  "WEPICON_GATT",
+  "WEPICON_CANN",
+  "WEPICON_INVS",
+  "WEPICON_MINE",
+  "WEPICON_MORT",
+  "WEPICON_ROCK",
+  "WEPICON_MISS",
+  "WEPICON_DAMG",
+  "WEPICON_AUTO",
+  "WEPICON_GREN",
+  "WEPICON_HEAL",
+  "WEPICON_SHLD",
+  "WEPICON_SONC",
+  "WEPICON_SHOC",
+  "WEPICON_RAM",
+  "WEPICON_AMMO",
+  "WEPICON_JAM",
+  "WEPICON_SPED"
+ ],
+ "road": {
+  "zero": 0,
+  "nodes": 31,
+  "polys": 115,
+  "verts": 331,
+  "segs": 0,
+  "vidx": 559,
+  "polylist": 713
+ },
+ "path": {
+  "nodes": 4,
+  "bytes": 4536,
+  "sha1": "c2d4920cc41838739155f78b0b4e6c52596e92d9"
+ },
+ "pathback": {
+  "nodes": 4,
+  "bytes": 2748,
+  "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897"
+ },
+ "triangles": 433,
+ "sky_triangles": 0
+}

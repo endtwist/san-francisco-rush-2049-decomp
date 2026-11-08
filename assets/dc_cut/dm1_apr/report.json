@@ -1,0 +1,301 @@
+{
+ "build": "apr",
+ "level": "DM1",
+ "objects": [
+  {
+   "name": "DM1L1",
+   "placed": true,
+   "position": [
+    -640.0,
+    256.0,
+    -128.0
+   ],
+   "verts": 1612,
+   "tris": 866,
+   "strips": 18,
+   "lod_dist": [
+    0.0
+   ]
+  },
+  {
+   "name": "SKYSKY",
+   "placed": "camera-relative sky",
+   "verts": 78,
+   "tris": 52
+  }
+ ],
+ "textures": [
+  {
+   "name": "AL_BARRIER3",
+   "key": "388B2A3F14489D2A",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AL_BARRIER_GREY",
+   "key": "0F04068E1F851BE6",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AL_COLUN3",
+   "key": "1F31E9E7D152A2B7",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AL_ENTBRT1",
+   "key": "27144F2905473513",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": false,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AL_ENTBRT3",
+   "key": "72F469ECA9BA8FE2",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AL_ENTBRT4",
+   "key": "833BBEE78ED5DC9D",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AL_FUTBLROOF",
+   "key": "3D18248A2C5CB65F",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": true,
+   "used": true
+  },
+  {
+   "name": "AL_TRFLGHT5",
+   "key": "B674DBBAED8945DA",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "AROWGRN",
+   "key": "72E6F83B043BC149",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "ASPHALT",
+   "key": "3F3EB67CE8F1FF0E",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "A_STARS3",
+   "key": "6B291BCA9DC495F2",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": false
+  },
+  {
+   "name": "BARRIER",
+   "key": "D5C45A4D6971D3E4",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "BR_CONC_3A",
+   "key": "CA0A2351D6279194",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": true,
+   "used": true
+  },
+  {
+   "name": "FRONTEND_B",
+   "key": "AD6ABB2742379113",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "KA_NIGHT24",
+   "key": "885192E3595647FE",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "MG_FUTBLUE7",
+   "key": "6AA4872E56C631A9",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "MG_FUTBLUE7_B",
+   "key": "8AA6BC7CFAEAF32E",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "NVSKY01",
+   "key": "D5E39445B8EC12A1",
+   "w": 64,
+   "h": 32,
+   "pix": "565",
+   "vq": false,
+   "mip": false,
+   "used": false
+  },
+  {
+   "name": "NVSKY02",
+   "key": "FB04B2A053A9EF43",
+   "w": 64,
+   "h": 32,
+   "pix": "565",
+   "vq": false,
+   "mip": false,
+   "used": false
+  },
+  {
+   "name": "NVSKY03",
+   "key": "1E8D8D3CD2EA6648",
+   "w": 64,
+   "h": 32,
+   "pix": "565",
+   "vq": false,
+   "mip": false,
+   "used": false
+  },
+  {
+   "name": "NVSKY04",
+   "key": "0D62DAD2D72D0986",
+   "w": 64,
+   "h": 32,
+   "pix": "565",
+   "vq": false,
+   "mip": false,
+   "used": false
+  },
+  {
+   "name": "NVSKY05",
+   "key": "E37D64C4171CE724",
+   "w": 64,
+   "h": 32,
+   "pix": "565",
+   "vq": false,
+   "mip": false,
+   "used": false
+  },
+  {
+   "name": "RK_BARRIER_3D",
+   "key": "FA2C88116220AE8C",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "RK_EXPLR_ROOF2",
+   "key": "79C2C4DF5CDB4C00",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": true,
+   "used": true
+  }
+ ],
+ "pickups": [
+  "WEPICON_GATT",
+  "WEPICON_CANN",
+  "WEPICON_GREN",
+  "WEPICON_MINE",
+  "WEPICON_ROCK",
+  "WEPICON_MISS",
+  "WEPICON_SONC",
+  "WEPICON_RAM",
+  "WEPICON_HEAL"
+ ],
+ "road": {
+  "zero": 0,
+  "nodes": 95,
+  "polys": 271,
+  "verts": 712,
+  "segs": 0,
+  "vidx": 1477,
+  "polylist": 2679
+ },
+ "path": {
+  "nodes": 4,
+  "bytes": 4596,
+  "sha1": "bd0116b94419bbd354a83f39502a9e6daad9021e"
+ },
+ "pathback": {
+  "nodes": 4,
+  "bytes": 2748,
+  "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897"
+ },
+ "triangles": 866,
+ "sky_triangles": 52
+}

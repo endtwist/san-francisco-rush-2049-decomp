@@ -1,0 +1,5 @@
+   2 (dbg) (dbg) Core: BPT: 0x800C0638 wrote 0x00383EF0
+   2 (dbg) (dbg) Core: BPT: 0x800C0640 wrote 0x00383EF4
+   2 (dbg) (dbg) Core: BPT: 0x800C0770 wrote 0x00383EE8
+   2 (dbg) (dbg) Core: BPT: 0x800C0EE8 wrote 0x00383EDC
+   1 Core: BPT: 0x800C0EE8 wrote 0x00383EDC

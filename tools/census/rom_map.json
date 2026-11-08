@@ -1,0 +1,9518 @@
+{
+ "rom": "San Francisco Rush 2049 (USA).z64",
+ "rom_size": 12582912,
+ "rom_sha1": "3f99351d7bb61656614bdb2aa1a90cfe55d1922c",
+ "generator": "tools/census/build_rom_map.py",
+ "resource_table": {
+  "addr": "0x8011b5bc",
+  "size": "0x8002e580",
+  "method": "0x80123564",
+  "flag": "0x801234ac",
+  "count": 183,
+  "loader": "0x80097164",
+  "request_api": "0x80097798"
+ },
+ "bytes_by_kind": {
+  "header": 64,
+  "boot": 4032,
+  "code": 590811,
+  "data": 18224,
+  "ucode": 10720,
+  "resource": 11391160,
+  "padding": 567893,
+  "trailer": 8
+ },
+ "reachability": {
+  "observed": [
+   0,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   16,
+   17,
+   18,
+   19,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   54,
+   56,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   67,
+   68,
+   76,
+   77,
+   78,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   125,
+   126,
+   127,
+   128,
+   129,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136,
+   137,
+   138,
+   139,
+   140,
+   141,
+   142,
+   143,
+   144,
+   145,
+   146,
+   147,
+   148,
+   149,
+   150,
+   151,
+   152,
+   153,
+   154,
+   155,
+   156,
+   157,
+   158,
+   159,
+   160,
+   161,
+   162,
+   163,
+   164,
+   165,
+   166,
+   167,
+   168,
+   169,
+   170,
+   171,
+   172,
+   173,
+   174,
+   175,
+   176,
+   177,
+   180
+  ],
+  "static_only": [
+   1,
+   2,
+   3,
+   4,
+   15,
+   20,
+   21,
+   36,
+   52,
+   55,
+   57,
+   65,
+   66,
+   79,
+   178,
+   179,
+   181,
+   182
+  ],
+  "unreachable": [
+   37,
+   53,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75
+  ],
+  "unknown": []
+ },
+ "cut_content": "assets/cut/manifest.json (res069-075, res037+053, object TRK_S5G1 in res060, deep sweep of loaded containers)",
+ "regions": [
+  {
+   "start": "0x000000",
+   "end": "0x000040",
+   "size": 64,
+   "name": "rom_header",
+   "kind": "header",
+   "note": "internal name 'Rush 2049', id 'NRUE'"
+  },
+  {
+   "start": "0x000040",
+   "end": "0x001000",
+   "size": 4032,
+   "name": "ipl3",
+   "kind": "boot",
+   "note": "CIC boot code; copies ROM 0x1000+0x100000 to 0x80000400 (observed DMA)"
+  },
+  {
+   "start": "0x001000",
+   "end": "0x0283D0",
+   "size": 160720,
+   "name": "boot_code",
+   "kind": "code",
+   "vram": "0x80000400",
+   "note": "libultra/libc/scheduler/inflate/LZSS + boot-tail code (splat.us.yaml)"
+  },
+  {
+   "start": "0x0283D0",
+   "end": "0x0289D0",
+   "size": 1536,
+   "name": "boot_rodata",
+   "kind": "data",
+   "vram": "0x800277D0"
+  },
+  {
+   "start": "0x0289D0",
+   "end": "0x028AA0",
+   "size": 208,
+   "name": "ucode_rspboot_text",
+   "kind": "ucode",
+   "vram": "0x80027DD0",
+   "note": "OSTask.ucode_boot, size 0xD0"
+  },
+  {
+   "start": "0x028AA0",
+   "end": "0x0298C0",
+   "size": 3616,
+   "name": "boot_data_0",
+   "kind": "data",
+   "vram": "0x80027EA0"
+  },
+  {
+   "start": "0x0298C0",
+   "end": "0x02AC50",
+   "size": 5008,
+   "name": "ucode_f3dex_text",
+   "kind": "ucode",
+   "vram": "0x80028CC0",
+   "note": "gfx OSTask.ucode; \"F3DEX.NoN fifo 2.08\" (data string)"
+  },
+  {
+   "start": "0x02AC50",
+   "end": "0x02BB80",
+   "size": 3888,
+   "name": "ucode_audio_text",
+   "kind": "ucode",
+   "vram": "0x8002A050",
+   "note": "audio OSTask.ucode (\"N64 RSP mixer V1.1\"); RSP code ends at 0x2BB7C (jr), zero fill to 0x2BB80"
+  },
+  {
+   "start": "0x02BB80",
+   "end": "0x02E9F0",
+   "size": 11888,
+   "name": "boot_data_1",
+   "kind": "data",
+   "vram": "0x8002AF80",
+   "note": "incl. overlay ROM pointers 0x8002B020/24, deflate tables, libc strings"
+  },
+  {
+   "start": "0x02E9F0",
+   "end": "0x02EE10",
+   "size": 1056,
+   "name": "ucode_f3dex_data",
+   "kind": "ucode",
+   "vram": "0x8002DDF0",
+   "note": "gfx OSTask.ucode_data (0x420)"
+  },
+  {
+   "start": "0x02EE10",
+   "end": "0x02F040",
+   "size": 560,
+   "name": "ucode_audio_data",
+   "kind": "ucode",
+   "vram": "0x8002E210",
+   "note": "audio OSTask.ucode_data (task size 0x800 = DMEM max; table ends at 0x2F040)"
+  },
+  {
+   "start": "0x02F040",
+   "end": "0x02F4E0",
+   "size": 1184,
+   "name": "boot_data_2",
+   "kind": "data",
+   "vram": "0x8002E440",
+   "note": "build stamp \"07-17-00 02:26:18 MERRILL BLACKOUT\", default DLs, resource SIZE table 0x8002E580, language byte 0x8002E860"
+  },
+  {
+   "start": "0x02F4E0",
+   "end": "0x030A51",
+   "size": 5489,
+   "name": "res000_strings_english",
+   "kind": "resource",
+   "id": 0,
+   "method": "deflate",
+   "decoded_size": 11938,
+   "flag": 0,
+   "sha1": "6dfff00366fca967f96215f892ea8c4c02c60a28",
+   "group": "text",
+   "format": "deflate string table (655 strings)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800A519C",
+     "expr": "id = *(u8*)0x8002E860 (language 0..5)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "backward05",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level04_race",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x030A51",
+   "end": "0x030A60",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x030A60",
+   "end": "0x032027",
+   "size": 5575,
+   "name": "res001_strings_spanish",
+   "kind": "resource",
+   "id": 1,
+   "method": "deflate",
+   "decoded_size": 12519,
+   "flag": 0,
+   "sha1": "4fc061d217b8e6e7da6f9fc2fa035ad4b27d5239",
+   "group": "text",
+   "format": "deflate string table (655 strings)",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800A519C",
+     "expr": "id = *(u8*)0x8002E860 (language 0..5)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x032027",
+   "end": "0x032030",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x032030",
+   "end": "0x0335E8",
+   "size": 5560,
+   "name": "res002_strings_italian",
+   "kind": "resource",
+   "id": 2,
+   "method": "deflate",
+   "decoded_size": 11757,
+   "flag": 0,
+   "sha1": "8dab356121d57cbc096e393ed4fd6a68c453f765",
+   "group": "text",
+   "format": "deflate string table (655 strings)",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800A519C",
+     "expr": "id = *(u8*)0x8002E860 (language 0..5)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x0335E8",
+   "end": "0x0335F0",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x0335F0",
+   "end": "0x034C77",
+   "size": 5767,
+   "name": "res003_strings_german",
+   "kind": "resource",
+   "id": 3,
+   "method": "deflate",
+   "decoded_size": 12439,
+   "flag": 0,
+   "sha1": "1e5283e8fd2450e4a9e717cb3b87a42382744fa5",
+   "group": "text",
+   "format": "deflate string table (655 strings)",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800A519C",
+     "expr": "id = *(u8*)0x8002E860 (language 0..5)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x034C77",
+   "end": "0x034C80",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x034C80",
+   "end": "0x0362FA",
+   "size": 5754,
+   "name": "res004_strings_dutch",
+   "kind": "resource",
+   "id": 4,
+   "method": "deflate",
+   "decoded_size": 12389,
+   "flag": 0,
+   "sha1": "abc682d2002952cbc9bdd1c9275c0560fb3d39e2",
+   "group": "text",
+   "format": "deflate string table (655 strings)",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800A519C",
+     "expr": "id = *(u8*)0x8002E860 (language 0..5)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x0362FA",
+   "end": "0x036300",
+   "size": 6,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x036300",
+   "end": "0x0379BC",
+   "size": 5820,
+   "name": "res005_strings_french",
+   "kind": "resource",
+   "id": 5,
+   "method": "deflate",
+   "decoded_size": 12843,
+   "flag": 0,
+   "sha1": "c5f0bde604e1cd15c2f24583dcb51ab70b28116a",
+   "group": "text",
+   "format": "deflate string table (655 strings)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800A519C",
+     "expr": "id = *(u8*)0x8002E860 (language 0..5)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "backward05",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level04_race",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x0379BC",
+   "end": "0x0379C0",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x0379C0",
+   "end": "0x038651",
+   "size": 3217,
+   "name": "res006_musyx_bank_a",
+   "kind": "resource",
+   "id": 6,
+   "method": "lzss",
+   "decoded_size": 6856,
+   "flag": 0,
+   "sha1": "aab20b79ccfee76d812dd907b2f9faa317d843e5",
+   "group": "audio",
+   "format": "MusyX sound data (LZSS)",
+   "note": "loaded once by audio init 0x800A5BB8 caller",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800A5E2C",
+     "expr": "id = 6"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "backward05",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level04_race",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x038651",
+   "end": "0x038660",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x038660",
+   "end": "0x039118",
+   "size": 2744,
+   "name": "res007_musyx_bank_b",
+   "kind": "resource",
+   "id": 7,
+   "method": "lzss",
+   "decoded_size": 12536,
+   "flag": 0,
+   "sha1": "30f966ab0b332c2d810d5981a553e9c5c152d6f0",
+   "group": "audio",
+   "format": "MusyX sound data (LZSS)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800A5E80",
+     "expr": "id = 7"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "backward05",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level04_race",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x039118",
+   "end": "0x039120",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x039120",
+   "end": "0x039B3E",
+   "size": 2590,
+   "name": "res008_musyx_bank_c",
+   "kind": "resource",
+   "id": 8,
+   "method": "lzss",
+   "decoded_size": 5464,
+   "flag": 0,
+   "sha1": "124d00ce0c7ceb15a461becbc4799dbb2870e1b2",
+   "group": "audio",
+   "format": "MusyX sound data (LZSS)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800A5ED4",
+     "expr": "id = 8"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "backward05",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level04_race",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x039B3E",
+   "end": "0x039B40",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x039B40",
+   "end": "0x30C570",
+   "size": 2959920,
+   "name": "res009_musyx_samples",
+   "kind": "resource",
+   "id": 9,
+   "method": "raw",
+   "decoded_size": 2959920,
+   "flag": 0,
+   "sha1": "2dc1384bec4633e4f434ae455def2fc31e3beb2d",
+   "group": "audio",
+   "format": "raw sample data, random-access PI DMA by the audio engine",
+   "note": "method 0: never decoded, fetched in pieces",
+   "reachability": "observed",
+   "static_refs": [],
+   "observed": {
+    "access": [
+     "backward00",
+     "backward03",
+     "boot",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x30C570",
+   "end": "0x30E5FD",
+   "size": 8333,
+   "name": "res010_song00",
+   "kind": "resource",
+   "id": 10,
+   "method": "lzss",
+   "decoded_size": 51512,
+   "flag": 0,
+   "sha1": "c6ed412192d2bf1f0d7f16e3cc1e7d58d9c4d258",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level06_race",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x30E5FD",
+   "end": "0x30E600",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x30E600",
+   "end": "0x312229",
+   "size": 15401,
+   "name": "res011_song01",
+   "kind": "resource",
+   "id": 11,
+   "method": "lzss",
+   "decoded_size": 97916,
+   "flag": 0,
+   "sha1": "829bbe9f8073b95e9a48bb685ee40b70ca04bf27",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level01_race",
+     "level04_nav",
+     "level07_race"
+    ],
+    "resident": [
+     "level04_nav",
+     "level07_race"
+    ]
+   }
+  },
+  {
+   "start": "0x312229",
+   "end": "0x312230",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x312230",
+   "end": "0x318AE0",
+   "size": 26800,
+   "name": "res012_song02",
+   "kind": "resource",
+   "id": 12,
+   "method": "lzss",
+   "decoded_size": 174040,
+   "flag": 0,
+   "sha1": "9283dac3ccbd0ed95f955bdf6f1b2084607fda45",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward03",
+     "level03_race",
+     "level09_race"
+    ],
+    "resident": [
+     "backward03",
+     "level09_race"
+    ]
+   }
+  },
+  {
+   "start": "0x318AE0",
+   "end": "0x31B40C",
+   "size": 10540,
+   "name": "res013_song03",
+   "kind": "resource",
+   "id": 13,
+   "method": "lzss",
+   "decoded_size": 68852,
+   "flag": 0,
+   "sha1": "29a8097be12d4400c654262d68f46990af2a1a73",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level04_late",
+     "level10_race"
+    ],
+    "resident": [
+     "level04_late",
+     "level10_race"
+    ]
+   }
+  },
+  {
+   "start": "0x31B40C",
+   "end": "0x31B410",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x31B410",
+   "end": "0x31DAA5",
+   "size": 9877,
+   "name": "res014_song04",
+   "kind": "resource",
+   "id": 14,
+   "method": "lzss",
+   "decoded_size": 64252,
+   "flag": 0,
+   "sha1": "e03c41b2438f7fce20f7d7f107ab4935a4db0c3a",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level02_race",
+     "level08_race"
+    ],
+    "resident": [
+     "level08_race"
+    ]
+   }
+  },
+  {
+   "start": "0x31DAA5",
+   "end": "0x31DAB0",
+   "size": 11,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x31DAB0",
+   "end": "0x31FBE9",
+   "size": 8505,
+   "name": "res015_song05",
+   "kind": "resource",
+   "id": 15,
+   "method": "lzss",
+   "decoded_size": 56560,
+   "flag": 0,
+   "sha1": "f2df8be53347f2a68560bbcb91f0f219e91174b1",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x31FBE9",
+   "end": "0x31FBF0",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x31FBF0",
+   "end": "0x3218A8",
+   "size": 7352,
+   "name": "res016_song06",
+   "kind": "resource",
+   "id": 16,
+   "method": "lzss",
+   "decoded_size": 45696,
+   "flag": 0,
+   "sha1": "f3ecd0f832d42e25dc85da39778ec0e7a538b7ca",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot"
+    ]
+   }
+  },
+  {
+   "start": "0x3218A8",
+   "end": "0x3218B0",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3218B0",
+   "end": "0x325E1D",
+   "size": 17773,
+   "name": "res017_song07",
+   "kind": "resource",
+   "id": 17,
+   "method": "lzss",
+   "decoded_size": 119544,
+   "flag": 0,
+   "sha1": "b8e2e61ff3dbce5772308acc01e52ff89401f329",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level05_race",
+     "level11_race"
+    ],
+    "resident": [
+     "level11_race"
+    ]
+   }
+  },
+  {
+   "start": "0x325E1D",
+   "end": "0x325E20",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x325E20",
+   "end": "0x32934B",
+   "size": 13611,
+   "name": "res018_song08",
+   "kind": "resource",
+   "id": 18,
+   "method": "lzss",
+   "decoded_size": 83320,
+   "flag": 0,
+   "sha1": "17b2f107821f764c5267f9fd55d3d7e7522cc865",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level12_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late"
+    ],
+    "resident": [
+     "level12_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late"
+    ]
+   }
+  },
+  {
+   "start": "0x32934B",
+   "end": "0x329350",
+   "size": 5,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x329350",
+   "end": "0x32DA21",
+   "size": 18129,
+   "name": "res019_song09",
+   "kind": "resource",
+   "id": 19,
+   "method": "lzss",
+   "decoded_size": 121312,
+   "flag": 0,
+   "sha1": "ac0502b7765f20ef80b5d3e70635d8c7edad2c4b",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level13_battle"
+    ],
+    "resident": [
+     "level13_battle"
+    ]
+   }
+  },
+  {
+   "start": "0x32DA21",
+   "end": "0x32DA30",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x32DA30",
+   "end": "0x32E100",
+   "size": 1744,
+   "name": "res020_song10",
+   "kind": "resource",
+   "id": 20,
+   "method": "lzss",
+   "decoded_size": 6492,
+   "flag": 0,
+   "sha1": "fc04f5b81d08c82e6d4057b856a91c67250b1d1e",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x32E100",
+   "end": "0x32F1E6",
+   "size": 4326,
+   "name": "res021_song11",
+   "kind": "resource",
+   "id": 21,
+   "method": "lzss",
+   "decoded_size": 20080,
+   "flag": 0,
+   "sha1": "02fdd5b407262f10e098e52afa80adedd745bbc3",
+   "group": "audio",
+   "format": "MusyX song (LZSS)",
+   "note": "0x800979A0: id = song + 10",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800979EC",
+     "expr": "id = song + 10 (sound-thread command 0x800993DC)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x32F1E6",
+   "end": "0x32F1F0",
+   "size": 10,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x32F1F0",
+   "end": "0x32F4FF",
+   "size": 783,
+   "name": "res022_font_monaco9",
+   "kind": "resource",
+   "id": 22,
+   "method": "deflate",
+   "decoded_size": 2816,
+   "flag": 1,
+   "sha1": "7ef7d868d7b74b0b432078a091290de856dba504",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "backward05",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level04_late",
+     "level04_nav",
+     "level04_race",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x32F4FF",
+   "end": "0x32F500",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x32F500",
+   "end": "0x32F617",
+   "size": 279,
+   "name": "res023_font_quiver16",
+   "kind": "resource",
+   "id": 23,
+   "method": "deflate",
+   "decoded_size": 800,
+   "flag": 1,
+   "sha1": "7d45c03a0128912f488bbfc712a6959751451f86",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x32F617",
+   "end": "0x32F620",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x32F620",
+   "end": "0x32F6D7",
+   "size": 183,
+   "name": "res024_font_quiver12",
+   "kind": "resource",
+   "id": 24,
+   "method": "deflate",
+   "decoded_size": 1408,
+   "flag": 1,
+   "sha1": "247cf36dbe6c107da1974a7f13231880a86b7f71",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x32F6D7",
+   "end": "0x32F6E0",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x32F6E0",
+   "end": "0x32F76A",
+   "size": 138,
+   "name": "res025_font_quiver7",
+   "kind": "resource",
+   "id": 25,
+   "method": "deflate",
+   "decoded_size": 464,
+   "flag": 1,
+   "sha1": "7ab36c35c7d594f8306145036245bb04adf34026",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x32F76A",
+   "end": "0x32F770",
+   "size": 6,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x32F770",
+   "end": "0x32F8F6",
+   "size": 390,
+   "name": "res026_font_quiver20",
+   "kind": "resource",
+   "id": 26,
+   "method": "deflate",
+   "decoded_size": 1760,
+   "flag": 1,
+   "sha1": "2f92cf8f7336ff09e2ea9fd783cc73373c5ff1e4",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x32F8F6",
+   "end": "0x32F900",
+   "size": 10,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x32F900",
+   "end": "0x32FB25",
+   "size": 549,
+   "name": "res027_font_hud_p16",
+   "kind": "resource",
+   "id": 27,
+   "method": "deflate",
+   "decoded_size": 1712,
+   "flag": 1,
+   "sha1": "ba551c2d6be3a278c820abcc696c8928ed3691d0",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x32FB25",
+   "end": "0x32FB30",
+   "size": 11,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x32FB30",
+   "end": "0x32FD42",
+   "size": 530,
+   "name": "res028_font_hud_p12",
+   "kind": "resource",
+   "id": 28,
+   "method": "deflate",
+   "decoded_size": 1856,
+   "flag": 1,
+   "sha1": "3b9ad219499a6e03fee8506685b41bf44fe34174",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x32FD42",
+   "end": "0x32FD50",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x32FD50",
+   "end": "0x32FE4B",
+   "size": 251,
+   "name": "res029_font_hud_p7",
+   "kind": "resource",
+   "id": 29,
+   "method": "deflate",
+   "decoded_size": 640,
+   "flag": 1,
+   "sha1": "046a119e846e4f49b96dc22c4d9ece2b597e417a",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x32FE4B",
+   "end": "0x32FE50",
+   "size": 5,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x32FE50",
+   "end": "0x33013D",
+   "size": 749,
+   "name": "res030_font_hud_p20",
+   "kind": "resource",
+   "id": 30,
+   "method": "deflate",
+   "decoded_size": 2144,
+   "flag": 1,
+   "sha1": "1bdab88f91266918a78b455f49ed8e87e8a33754",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x33013D",
+   "end": "0x330140",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x330140",
+   "end": "0x3304B7",
+   "size": 887,
+   "name": "res031_font_hud_p24",
+   "kind": "resource",
+   "id": 31,
+   "method": "deflate",
+   "decoded_size": 2432,
+   "flag": 1,
+   "sha1": "c023e73eceb33b0b6e76f28ac5d29c644248fff0",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3304B7",
+   "end": "0x3304C0",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3304C0",
+   "end": "0x330CB9",
+   "size": 2041,
+   "name": "res032_font_aero_plain12",
+   "kind": "resource",
+   "id": 32,
+   "method": "deflate",
+   "decoded_size": 4208,
+   "flag": 1,
+   "sha1": "37098d40c9a1bf1a6461e15af3152ece784eb87d",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x330CB9",
+   "end": "0x330CC0",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x330CC0",
+   "end": "0x33130B",
+   "size": 1611,
+   "name": "res033_font_aero_plain10",
+   "kind": "resource",
+   "id": 33,
+   "method": "deflate",
+   "decoded_size": 2864,
+   "flag": 1,
+   "sha1": "d2a24c2273cc7f2e0df759daa725633628cca0ab",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x33130B",
+   "end": "0x331310",
+   "size": 5,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x331310",
+   "end": "0x3316BC",
+   "size": 940,
+   "name": "res034_font_aero_plain7",
+   "kind": "resource",
+   "id": 34,
+   "method": "deflate",
+   "decoded_size": 3456,
+   "flag": 1,
+   "sha1": "7ff71de4d49230ea04708fb90f91cc4d68bbf2c8",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3316BC",
+   "end": "0x3316C0",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3316C0",
+   "end": "0x332389",
+   "size": 3273,
+   "name": "res035_font_aero_plain16",
+   "kind": "resource",
+   "id": 35,
+   "method": "deflate",
+   "decoded_size": 7120,
+   "flag": 1,
+   "sha1": "4969780beaf51862631579c2fd2e6bf0b27534df",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x332389",
+   "end": "0x332390",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x332390",
+   "end": "0x33264F",
+   "size": 703,
+   "name": "res036_font_geneva10",
+   "kind": "resource",
+   "id": 36,
+   "method": "deflate",
+   "decoded_size": 2768,
+   "flag": 1,
+   "sha1": "576e11d8e80824f86fdabe73525ffad25941b3a9",
+   "group": "font",
+   "format": "OBJS font atlas (FONT object)",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    },
+    {
+     "site": "ovl_a 0x803A700C/0x803A72B0",
+     "expr": "font 14 via 0x800B42F0"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x33264F",
+   "end": "0x332650",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x332650",
+   "end": "0x332A12",
+   "size": 962,
+   "name": "res037_font_aero_plain7b",
+   "kind": "resource",
+   "id": 37,
+   "method": "deflate",
+   "decoded_size": 3456,
+   "flag": 1,
+   "sha1": "2bab5c03fdb23d2739c81fb4271552f759706ca7",
+   "group": "font",
+   "format": "font 15: near-copy of font 12 (atlas 93 bytes differ, metrics identical)",
+   "note": "CUT: no font-setter call passes font 15",
+   "reachability": "unreachable",
+   "static_refs": [
+    {
+     "site": "0x800B42A4",
+     "expr": "id = 0x16 + font"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x332A12",
+   "end": "0x332A20",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x332A20",
+   "end": "0x3331F3",
+   "size": 2003,
+   "name": "res038_fontmetrics_monaco9",
+   "kind": "resource",
+   "id": 38,
+   "method": "deflate",
+   "decoded_size": 17936,
+   "flag": 0,
+   "sha1": "9bf332d0016f22aa56aa6f5119a09ad6c29948ee",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 22",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "backward05",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level04_late",
+     "level04_nav",
+     "level04_race",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3331F3",
+   "end": "0x333200",
+   "size": 13,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x333200",
+   "end": "0x333267",
+   "size": 103,
+   "name": "res039_fontmetrics_quiver16",
+   "kind": "resource",
+   "id": 39,
+   "method": "deflate",
+   "decoded_size": 184,
+   "flag": 0,
+   "sha1": "137f0a09ac99d6e6064b7f9c3bd0836d1103f331",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 23",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x333267",
+   "end": "0x333270",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x333270",
+   "end": "0x3332DE",
+   "size": 110,
+   "name": "res040_fontmetrics_quiver12",
+   "kind": "resource",
+   "id": 40,
+   "method": "deflate",
+   "decoded_size": 196,
+   "flag": 0,
+   "sha1": "a0a41a87489f4e78c27881e2cc44558d11c88da9",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 24",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3332DE",
+   "end": "0x3332E0",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3332E0",
+   "end": "0x333348",
+   "size": 104,
+   "name": "res041_fontmetrics_quiver7",
+   "kind": "resource",
+   "id": 41,
+   "method": "deflate",
+   "decoded_size": 196,
+   "flag": 0,
+   "sha1": "1a46826f3b58c7a4423bb807cf026cd80a37b29c",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 25",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x333348",
+   "end": "0x333350",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x333350",
+   "end": "0x3333BC",
+   "size": 108,
+   "name": "res042_fontmetrics_quiver20",
+   "kind": "resource",
+   "id": 42,
+   "method": "deflate",
+   "decoded_size": 184,
+   "flag": 0,
+   "sha1": "25920645a126b14db7a7f7c617cc3dc67e10e88a",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 26",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3333BC",
+   "end": "0x3333C0",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3333C0",
+   "end": "0x333456",
+   "size": 150,
+   "name": "res043_fontmetrics_hud_p16",
+   "kind": "resource",
+   "id": 43,
+   "method": "deflate",
+   "decoded_size": 380,
+   "flag": 0,
+   "sha1": "296903dec15db87ed5b13d5b043163d2d8cea47f",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 27",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x333456",
+   "end": "0x333460",
+   "size": 10,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x333460",
+   "end": "0x3334EF",
+   "size": 143,
+   "name": "res044_fontmetrics_hud_p12",
+   "kind": "resource",
+   "id": 44,
+   "method": "deflate",
+   "decoded_size": 380,
+   "flag": 0,
+   "sha1": "034ccc5f988b28036affca7c431ca6f3ed6d7834",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 28",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3334EF",
+   "end": "0x3334F0",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3334F0",
+   "end": "0x333566",
+   "size": 118,
+   "name": "res045_fontmetrics_hud_p7",
+   "kind": "resource",
+   "id": 45,
+   "method": "deflate",
+   "decoded_size": 380,
+   "flag": 0,
+   "sha1": "d073208dd815f7c7c3ea89e19c49a41c1bb66079",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 29",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x333566",
+   "end": "0x333570",
+   "size": 10,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x333570",
+   "end": "0x333604",
+   "size": 148,
+   "name": "res046_fontmetrics_hud_p20",
+   "kind": "resource",
+   "id": 46,
+   "method": "deflate",
+   "decoded_size": 380,
+   "flag": 0,
+   "sha1": "55517d8d897d04785379c09debc44ba65be10767",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 30",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x333604",
+   "end": "0x333610",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x333610",
+   "end": "0x3336B1",
+   "size": 161,
+   "name": "res047_fontmetrics_hud_p24",
+   "kind": "resource",
+   "id": 47,
+   "method": "deflate",
+   "decoded_size": 380,
+   "flag": 0,
+   "sha1": "7ecc1623c2a0158d34202fb4704a86f8ad01818c",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 31",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3336B1",
+   "end": "0x3336C0",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3336C0",
+   "end": "0x3338DD",
+   "size": 541,
+   "name": "res048_fontmetrics_aero_plain12",
+   "kind": "resource",
+   "id": 48,
+   "method": "deflate",
+   "decoded_size": 1072,
+   "flag": 0,
+   "sha1": "3dfa33545f55350990871ec6ec1a3336ab6eb032",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 32",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "ambiguous_start": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3338DD",
+   "end": "0x3338E0",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3338E0",
+   "end": "0x333B07",
+   "size": 551,
+   "name": "res049_fontmetrics_aero_plain10",
+   "kind": "resource",
+   "id": 49,
+   "method": "deflate",
+   "decoded_size": 1072,
+   "flag": 0,
+   "sha1": "143662353d60bee18fccdab6f56110e13aca95d3",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 33",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x333B07",
+   "end": "0x333B10",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x333B10",
+   "end": "0x333D21",
+   "size": 529,
+   "name": "res050_fontmetrics_aero_plain7",
+   "kind": "resource",
+   "id": 50,
+   "method": "deflate",
+   "decoded_size": 1072,
+   "flag": 0,
+   "sha1": "25ef8c5a44af2dcde3b7fbc7cfdf8fc530f2aa7f",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 34",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x333D21",
+   "end": "0x333D30",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x333D30",
+   "end": "0x333F59",
+   "size": 553,
+   "name": "res051_fontmetrics_aero_plain16",
+   "kind": "resource",
+   "id": 51,
+   "method": "deflate",
+   "decoded_size": 1072,
+   "flag": 0,
+   "sha1": "bdb2b1ea868afb448f448fa84d87ce0f6254a7e4",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 35",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x333F59",
+   "end": "0x333F60",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x333F60",
+   "end": "0x334179",
+   "size": 537,
+   "name": "res052_fontmetrics_geneva10",
+   "kind": "resource",
+   "id": 52,
+   "method": "deflate",
+   "decoded_size": 1072,
+   "flag": 0,
+   "sha1": "c6d9baade80a8196a7de2893117fa0087f05d6e9",
+   "group": "font",
+   "format": "font metrics/glyph table for font id 36",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    },
+    {
+     "site": "ovl_a 0x803A700C/0x803A72B0",
+     "expr": "font 14 via 0x800B42F0"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x334179",
+   "end": "0x334180",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x334180",
+   "end": "0x334391",
+   "size": 529,
+   "name": "res053_fontmetrics_aero_plain7b",
+   "kind": "resource",
+   "id": 53,
+   "method": "deflate",
+   "decoded_size": 1072,
+   "flag": 0,
+   "sha1": "25ef8c5a44af2dcde3b7fbc7cfdf8fc530f2aa7f",
+   "group": "font",
+   "format": "font 15: near-copy of font 12 (atlas 93 bytes differ, metrics identical)",
+   "note": "CUT: no font-setter call passes font 15",
+   "reachability": "unreachable",
+   "static_refs": [
+    {
+     "site": "0x800B4254",
+     "expr": "id = 0x26 + font"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x334391",
+   "end": "0x3343A0",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3343A0",
+   "end": "0x34E631",
+   "size": 107153,
+   "name": "res054_fe_menu_art",
+   "kind": "resource",
+   "id": 54,
+   "method": "deflate",
+   "decoded_size": 285256,
+   "flag": 1,
+   "sha1": "da27be52621f9011e1cdcb9760fc39023402ab2b",
+   "group": "frontend",
+   "format": "OBJS (buttons, backgrounds, cursor)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800C9388",
+     "expr": "id = 0x36 via 0x800C9334"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "backward05",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level04_late",
+     "level04_nav",
+     "level04_race",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x34E631",
+   "end": "0x34E640",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x34E640",
+   "end": "0x34E677",
+   "size": 55,
+   "name": "res055_empty_objs_stub",
+   "kind": "resource",
+   "id": 55,
+   "method": "lzss",
+   "decoded_size": 88,
+   "flag": 1,
+   "sha1": "1a791fa314e6b67a8c044bb1b066d5a6b86b2242",
+   "group": "frontend",
+   "format": "OBJS container with zero objects (0x58 bytes)",
+   "note": "loaded by 0x800CAD00 (id 0x37)",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800CAD00",
+     "expr": "id = 0x37"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x34E677",
+   "end": "0x34E680",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x34E680",
+   "end": "0x3544CE",
+   "size": 24142,
+   "name": "res056_fe_garage",
+   "kind": "resource",
+   "id": 56,
+   "method": "deflate",
+   "decoded_size": 89032,
+   "flag": 1,
+   "sha1": "c85e1abb4ba0f010c1a9ae8d11b5c4834a148639",
+   "group": "frontend",
+   "format": "OBJS (car-select parts: ENGINE/FRAME/TIRE/TRANS, turntable, SHEEN0-10)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800CA99C",
+     "expr": "id = 0x38 (flags 0x801174B4 & 0x100)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3544CE",
+   "end": "0x3544D0",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3544D0",
+   "end": "0x35EFE5",
+   "size": 43797,
+   "name": "res057_fe_trophies",
+   "kind": "resource",
+   "id": 57,
+   "method": "deflate",
+   "decoded_size": 117352,
+   "flag": 1,
+   "sha1": "a48b9f46999957492904b79f4b1301bfd5482cbd",
+   "group": "frontend",
+   "format": "OBJS (gold/silver/bronze trophy models, RUSH2049G/S)",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800CA970",
+     "expr": "id = 0x39 (flags 0x801174B4 & 0x4000)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x35EFE5",
+   "end": "0x35EFF0",
+   "size": 11,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x35EFF0",
+   "end": "0x36022F",
+   "size": 4671,
+   "name": "res058_fe_options_widgets",
+   "kind": "resource",
+   "id": 58,
+   "method": "deflate",
+   "decoded_size": 13136,
+   "flag": 1,
+   "sha1": "961550aa84be9ebc7fdc7fb53352bbe33fe52847",
+   "group": "frontend",
+   "format": "OBJS (sliders, arrows, bars, CONTROLS_LG/SM)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800C9390",
+     "expr": "id = 0x3A via 0x800C9334"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "backward05",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level04_late",
+     "level04_nav",
+     "level04_race",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x36022F",
+   "end": "0x360230",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x360230",
+   "end": "0x36BCA8",
+   "size": 47736,
+   "name": "res059_fe_screen_frames",
+   "kind": "resource",
+   "id": 59,
+   "method": "deflate",
+   "decoded_size": 99192,
+   "flag": 1,
+   "sha1": "c6c5645a7e1b7eb275f8bd0b9ef84fdd68308961",
+   "group": "frontend",
+   "format": "OBJS (title bars, frames, BACKWARDON/MIRRORON/SKULLON icons)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800C9398",
+     "expr": "id = 0x3B via 0x800C9334"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "backward05",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level04_late",
+     "level04_nav",
+     "level04_race",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x36BCA8",
+   "end": "0x36BCB0",
+   "size": 8,
+   "name": "res059_trailer",
+   "kind": "trailer",
+   "bytes": "1d0e3c9278830100",
+   "note": "CRC32 0x923C0E1D + ISIZE 0x18378 (little-endian) of decoded res059; not read by the loader"
+  },
+  {
+   "start": "0x36BCB0",
+   "end": "0x399363",
+   "size": 186035,
+   "name": "res060_fe_track_icons",
+   "kind": "resource",
+   "id": 60,
+   "method": "deflate",
+   "decoded_size": 390064,
+   "flag": 1,
+   "sha1": "73235df51d8210700b1da51887df84beb741daae",
+   "group": "frontend",
+   "format": "OBJS (TRK_* track-select icons)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800CAA2C",
+     "expr": "id = 0x3C (flags 0x801174B4 & 0x80)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level12_battle",
+     "level13_battle",
+     "level14_stunt",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x399363",
+   "end": "0x399370",
+   "size": 13,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x399370",
+   "end": "0x3AF635",
+   "size": 90821,
+   "name": "res061_fx_explosions",
+   "kind": "resource",
+   "id": 61,
+   "method": "lzss",
+   "decoded_size": 219288,
+   "flag": 1,
+   "sha1": "65bed350a70d1431baa917e934d6ecbf5fd186a7",
+   "group": "race",
+   "format": "OBJS (NEXPLOSION 1-30, SMOKE, FIRE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBF44",
+     "expr": "id = 0x3D"
+    },
+    {
+     "site": "ovl_a 0x803A1038",
+     "expr": "id = 0x3D"
+    }
+   ],
+   "observed": {
+    "access": [
+     "boot"
+    ],
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3AF635",
+   "end": "0x3AF640",
+   "size": 11,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3AF640",
+   "end": "0x3B9065",
+   "size": 39461,
+   "name": "res062_race_fx_hud",
+   "kind": "resource",
+   "id": 62,
+   "method": "lzss",
+   "decoded_size": 93296,
+   "flag": 1,
+   "sha1": "dec28814a18c5d8bd052d5ab11e6d8d2ce4414ea",
+   "group": "race",
+   "format": "OBJS (coin glow, GEOMEXPSPHERE, arrows, countdown)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBEEC",
+     "expr": "id = 0x3E"
+    },
+    {
+     "site": "ovl_a 0x803A0FF8",
+     "expr": "id = 0x3E"
+    }
+   ],
+   "observed": {
+    "access": [
+     "boot"
+    ],
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3B9065",
+   "end": "0x3B9070",
+   "size": 11,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3B9070",
+   "end": "0x3BA044",
+   "size": 4052,
+   "name": "res063_battle_hud",
+   "kind": "resource",
+   "id": 63,
+   "method": "lzss",
+   "decoded_size": 13736,
+   "flag": 1,
+   "sha1": "b0aada24ab1d6639b8566aa5bcc13312d40afd65",
+   "group": "battle",
+   "format": "OBJS (BCOIN_*, HEALTHBAR, AMMOCOUNT)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BC010",
+     "expr": "id = 0x3F if mode 0x8014A110 == 6 (battle)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level12_battle",
+     "level13_battle"
+    ],
+    "resident": [
+     "level12_battle",
+     "level13_battle"
+    ]
+   }
+  },
+  {
+   "start": "0x3BA044",
+   "end": "0x3BA050",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3BA050",
+   "end": "0x3BBAB3",
+   "size": 6755,
+   "name": "res064_hud_gauges_lg",
+   "kind": "resource",
+   "id": 64,
+   "method": "lzss",
+   "decoded_size": 16416,
+   "flag": 1,
+   "sha1": "d80193288229d102e6a11b1583ebc10ba065f7fc",
+   "group": "race",
+   "format": "OBJS (TACHOMETER_LG, RADAR_LG, MAP_LG, ODOMETER...)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBF74",
+     "expr": "id = 0x40"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3BBAB3",
+   "end": "0x3BBAC0",
+   "size": 13,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3BBAC0",
+   "end": "0x3C1CA4",
+   "size": 25060,
+   "name": "res065_hud_player_logo",
+   "kind": "resource",
+   "id": 65,
+   "method": "lzss",
+   "decoded_size": 39632,
+   "flag": 1,
+   "sha1": "51e810fc8dd410b8550aeb53c51df6b621648127",
+   "group": "race",
+   "format": "OBJS (PLR_LOGO)",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800BBFE0",
+     "expr": "id = 0x41"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x3C1CA4",
+   "end": "0x3C1CB0",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3C1CB0",
+   "end": "0x3C1FA9",
+   "size": 761,
+   "name": "res066_hud_gauges_md",
+   "kind": "resource",
+   "id": 66,
+   "method": "lzss",
+   "decoded_size": 2632,
+   "flag": 1,
+   "sha1": "32743518bb1ebfdfb1e1f7ba2116fe8bcd7d8c9d",
+   "group": "race",
+   "format": "OBJS (MAP_MD, RADAR_MD, TACHOMETER_MD/SM) - split screen",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800BBFA4",
+     "expr": "id = 0x42 if players 0x80151AD0 >= 2"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x3C1FA9",
+   "end": "0x3C1FB0",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3C1FB0",
+   "end": "0x3C398F",
+   "size": 6623,
+   "name": "res067_stunt_icons",
+   "kind": "resource",
+   "id": 67,
+   "method": "lzss",
+   "decoded_size": 16416,
+   "flag": 1,
+   "sha1": "44b6dd5f46a4d3d3573fd6d341aab46150c89ea9",
+   "group": "stunt",
+   "format": "OBJS (STNT_* trick icons)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BC03C",
+     "expr": "id = 0x43 if mode == 4 (stunt)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level14_stunt"
+    ],
+    "resident": [
+     "level14_stunt"
+    ]
+   }
+  },
+  {
+   "start": "0x3C398F",
+   "end": "0x3C3990",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3C3990",
+   "end": "0x3C46C4",
+   "size": 3380,
+   "name": "res068_coins",
+   "kind": "resource",
+   "id": 68,
+   "method": "deflate",
+   "decoded_size": 9448,
+   "flag": 1,
+   "sha1": "e5b45f1854bdafa59308625c90a28a5d89d1a9eb",
+   "group": "race",
+   "format": "OBJS (GOLDCOIN, SILVERCOIN)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBE1C",
+     "expr": "id = 0x44 if 0x80156994"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3C46C4",
+   "end": "0x3C46D0",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3C46D0",
+   "end": "0x3C71B2",
+   "size": 10978,
+   "name": "res069_results_screen",
+   "kind": "resource",
+   "id": 69,
+   "method": "lzss",
+   "decoded_size": 30248,
+   "flag": 1,
+   "sha1": "c21db0033992ccd61dde69deca3f1aefd202dc4b",
+   "group": "race",
+   "format": "OBJS textures only (LAPBG, NAMEBG, RECNUMBS, SCORETITLE, ALPHABG)",
+   "note": "CUT: no code requests id 0x45",
+   "reachability": "unreachable",
+   "static_refs": [],
+   "observed": {}
+  },
+  {
+   "start": "0x3C71B2",
+   "end": "0x3C71C0",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3C71C0",
+   "end": "0x3C927A",
+   "size": 8378,
+   "name": "res070_hud_text_english",
+   "kind": "resource",
+   "id": 70,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "flag": 1,
+   "sha1": "7af3f0f29566ce76e9baed59408f5c8ec9149664",
+   "group": "race",
+   "format": "OBJS textures (1STPLACE..8th, ENDPLACE, GAMEOVER, BONUSTIME, GEAR, WRONGWAY) localized",
+   "note": "CUT: no code requests ids 0x46-0x4B",
+   "reachability": "unreachable",
+   "static_refs": [],
+   "observed": {}
+  },
+  {
+   "start": "0x3C927A",
+   "end": "0x3C9280",
+   "size": 6,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3C9280",
+   "end": "0x3CA8AD",
+   "size": 5677,
+   "name": "res071_hud_text_spanish",
+   "kind": "resource",
+   "id": 71,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "flag": 1,
+   "sha1": "9700eb6f052570655c38a6be07fe14a5ac441850",
+   "group": "race",
+   "format": "OBJS textures (1STPLACE..8th, ENDPLACE, GAMEOVER, BONUSTIME, GEAR, WRONGWAY) localized",
+   "note": "CUT: no code requests ids 0x46-0x4B",
+   "reachability": "unreachable",
+   "static_refs": [],
+   "observed": {}
+  },
+  {
+   "start": "0x3CA8AD",
+   "end": "0x3CA8B0",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3CA8B0",
+   "end": "0x3CBEF2",
+   "size": 5698,
+   "name": "res072_hud_text_italian",
+   "kind": "resource",
+   "id": 72,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "flag": 1,
+   "sha1": "1a3872dd98151b40c8f55854d390f2007e8086ce",
+   "group": "race",
+   "format": "OBJS textures (1STPLACE..8th, ENDPLACE, GAMEOVER, BONUSTIME, GEAR, WRONGWAY) localized",
+   "note": "CUT: no code requests ids 0x46-0x4B",
+   "reachability": "unreachable",
+   "static_refs": [],
+   "observed": {}
+  },
+  {
+   "start": "0x3CBEF2",
+   "end": "0x3CBF00",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3CBF00",
+   "end": "0x3CDA79",
+   "size": 7033,
+   "name": "res073_hud_text_german",
+   "kind": "resource",
+   "id": 73,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "flag": 1,
+   "sha1": "e3df9f928f272bfa989522b1b39c6609b84744c5",
+   "group": "race",
+   "format": "OBJS textures (1STPLACE..8th, ENDPLACE, GAMEOVER, BONUSTIME, GEAR, WRONGWAY) localized",
+   "note": "CUT: no code requests ids 0x46-0x4B",
+   "reachability": "unreachable",
+   "static_refs": [],
+   "observed": {}
+  },
+  {
+   "start": "0x3CDA79",
+   "end": "0x3CDA80",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3CDA80",
+   "end": "0x3CF54E",
+   "size": 6862,
+   "name": "res074_hud_text_dutch",
+   "kind": "resource",
+   "id": 74,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "flag": 1,
+   "sha1": "62ef68d715e26849ae2ffa6f55a415bdb0b577ad",
+   "group": "race",
+   "format": "OBJS textures (1STPLACE..8th, ENDPLACE, GAMEOVER, BONUSTIME, GEAR, WRONGWAY) localized",
+   "note": "CUT: no code requests ids 0x46-0x4B",
+   "reachability": "unreachable",
+   "static_refs": [],
+   "observed": {}
+  },
+  {
+   "start": "0x3CF54E",
+   "end": "0x3CF550",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3CF550",
+   "end": "0x3D17D0",
+   "size": 8832,
+   "name": "res075_hud_text_french",
+   "kind": "resource",
+   "id": 75,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "flag": 1,
+   "sha1": "a0699a963a3f2abe8861c47d6637bbc11d71be6a",
+   "group": "race",
+   "format": "OBJS textures (1STPLACE..8th, ENDPLACE, GAMEOVER, BONUSTIME, GEAR, WRONGWAY) localized",
+   "note": "CUT: no code requests ids 0x46-0x4B",
+   "reachability": "unreachable",
+   "static_refs": [],
+   "observed": {}
+  },
+  {
+   "start": "0x3D17D0",
+   "end": "0x3DE6F3",
+   "size": 53027,
+   "name": "res076_battle_weapons",
+   "kind": "resource",
+   "id": 76,
+   "method": "deflate",
+   "decoded_size": 139192,
+   "flag": 1,
+   "sha1": "e937710ddb37c862db00879d1ea6dd73f1fae8b9",
+   "group": "battle",
+   "format": "OBJS (WEP_*, WEPICON_*, WFX_*, WPR_*)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBDE4",
+     "expr": "id = 0x4C if mode == 6 or 6 <= level < 14"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle"
+    ],
+    "resident": [
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle"
+    ]
+   }
+  },
+  {
+   "start": "0x3DE6F3",
+   "end": "0x3DE700",
+   "size": 13,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3DE700",
+   "end": "0x3E2EDD",
+   "size": 18397,
+   "name": "res077_wings_flames",
+   "kind": "resource",
+   "id": 77,
+   "method": "lzss",
+   "decoded_size": 34232,
+   "flag": 1,
+   "sha1": "91123a9d74215f0c7d3a811d14c079346fc50c89",
+   "group": "race",
+   "format": "OBJS (WINGSWING1-3, WINGSFLAME1-3, flame colours)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBEBC",
+     "expr": "id = 0x4D"
+    },
+    {
+     "site": "0x800BBED4",
+     "expr": "id = 0x4D"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3E2EDD",
+   "end": "0x3E2EE0",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3E2EE0",
+   "end": "0x3E7E41",
+   "size": 20321,
+   "name": "res078_flags_triggers_full",
+   "kind": "resource",
+   "id": 78,
+   "method": "lzss",
+   "decoded_size": 48600,
+   "flag": 1,
+   "sha1": "df2689b538ddd54db6ec0759c187f0ebba0c2d25",
+   "group": "race",
+   "format": "OBJS (F1FLAG 28-47 start flag animation, F2FLAG, TRIGGERON/OFF)",
+   "note": "8 MB variant (see 79)",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBE44",
+     "expr": "id = 0x4E if level == 0x12"
+    },
+    {
+     "site": "0x800BBE88",
+     "expr": "id = 0x4E"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3E7E41",
+   "end": "0x3E7E50",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3E7E50",
+   "end": "0x3E9FEE",
+   "size": 8606,
+   "name": "res079_flags_triggers_lite",
+   "kind": "resource",
+   "id": 79,
+   "method": "lzss",
+   "decoded_size": 15360,
+   "flag": 1,
+   "sha1": "95c3a0f3a164758e64d57a298d1c5748a035e4d2",
+   "group": "race",
+   "format": "OBJS (F2FLAG, TRIGGERON/OFF only)",
+   "note": "4 MB (no Expansion Pak) variant of 78",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800BBEBC",
+     "expr": "id = 0x4F (else branch of 0x800BBE70)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0x3E9FEE",
+   "end": "0x3E9FF0",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3E9FF0",
+   "end": "0x3ED811",
+   "size": 14369,
+   "name": "res080_wheels_rims_full",
+   "kind": "resource",
+   "id": 80,
+   "method": "lzss",
+   "decoded_size": 30440,
+   "flag": 1,
+   "sha1": "2166d287dbfdf9768c0b479cf3d6d161a1233d6b",
+   "group": "race",
+   "format": "OBJS (WHEELWHEEL1_LOD + RIM01-21, RIMB1-3)",
+   "note": "8 MB variant (see 81)",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBF2C",
+     "expr": "id = 0x50"
+    },
+    {
+     "site": "ovl_a 0x803A1020/0x803A1074",
+     "expr": "id = 0x50"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3ED811",
+   "end": "0x3ED820",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3ED820",
+   "end": "0x3EE1A6",
+   "size": 2438,
+   "name": "res081_wheels_rims_lite",
+   "kind": "resource",
+   "id": 81,
+   "method": "lzss",
+   "decoded_size": 4304,
+   "flag": 1,
+   "sha1": "429a4ac0e6230b6dddfc89d943acf011a4f22924",
+   "group": "race",
+   "format": "OBJS (WHEELWHEEL1_LOD + RIM14, RIMB1)",
+   "note": "4 MB variant of 80",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBF5C",
+     "expr": "id = 0x51 if track 0x8014978C < 6 ..."
+    },
+    {
+     "site": "ovl_a 0x803A1088",
+     "expr": "id = 0x51"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot4mb"
+    ]
+   }
+  },
+  {
+   "start": "0x3EE1A6",
+   "end": "0x3EE1B0",
+   "size": 10,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3EE1B0",
+   "end": "0x3F59EF",
+   "size": 30783,
+   "name": "res082_props_TRACK1",
+   "kind": "resource",
+   "id": 82,
+   "method": "deflate",
+   "decoded_size": 67160,
+   "flag": 1,
+   "sha1": "7354c2d66b508848b514b76512270c728096127a",
+   "group": "level",
+   "format": "OBJS shared prop catalog (coins, cones, gondola/train objects)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBEA8",
+     "expr": "id = 0x52 + track (0x8014978C)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "boot",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x3F59EF",
+   "end": "0x3F59F0",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3F59F0",
+   "end": "0x3FE232",
+   "size": 34882,
+   "name": "res083_props_TRACK2",
+   "kind": "resource",
+   "id": 83,
+   "method": "deflate",
+   "decoded_size": 87144,
+   "flag": 1,
+   "sha1": "41e96645cd1458136e94eb31b06e46e0498ad91d",
+   "group": "level",
+   "format": "OBJS shared prop catalog (coins, cones, gondola/train objects)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBEA8",
+     "expr": "id = 0x52 + track (0x8014978C)"
+    }
+   ],
+   "observed": {
+    "access": [
+     "boot"
+    ],
+    "load": [
+     "boot",
+     "level01_race",
+     "level04_nav"
+    ],
+    "resident": [
+     "level04_nav"
+    ]
+   }
+  },
+  {
+   "start": "0x3FE232",
+   "end": "0x3FE240",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x3FE240",
+   "end": "0x4055DB",
+   "size": 29595,
+   "name": "res084_props_TRACK3",
+   "kind": "resource",
+   "id": 84,
+   "method": "deflate",
+   "decoded_size": 68640,
+   "flag": 1,
+   "sha1": "fd29dae0cf74f131a0a84e0b27039d78373b7954",
+   "group": "level",
+   "format": "OBJS shared prop catalog (coins, cones, gondola/train objects)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBEA8",
+     "expr": "id = 0x52 + track (0x8014978C)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "level02_race"
+    ]
+   }
+  },
+  {
+   "start": "0x4055DB",
+   "end": "0x4055E0",
+   "size": 5,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x4055E0",
+   "end": "0x40C271",
+   "size": 27793,
+   "name": "res085_props_TRACK4",
+   "kind": "resource",
+   "id": 85,
+   "method": "deflate",
+   "decoded_size": 63920,
+   "flag": 1,
+   "sha1": "9b1a7c1ba2d830878bed530871b86f3b29e7dc7f",
+   "group": "level",
+   "format": "OBJS shared prop catalog (coins, cones, gondola/train objects)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBEA8",
+     "expr": "id = 0x52 + track (0x8014978C)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward03",
+     "level03_race"
+    ],
+    "resident": [
+     "backward03"
+    ]
+   }
+  },
+  {
+   "start": "0x40C271",
+   "end": "0x40C280",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x40C280",
+   "end": "0x40F6E0",
+   "size": 13408,
+   "name": "res086_props_TRACK5",
+   "kind": "resource",
+   "id": 86,
+   "method": "deflate",
+   "decoded_size": 41880,
+   "flag": 1,
+   "sha1": "5cd174e0cd8119e553ca54a81816ead46ed94117",
+   "group": "level",
+   "format": "OBJS shared prop catalog (coins, cones, gondola/train objects)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBEA8",
+     "expr": "id = 0x52 + track (0x8014978C)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level04_late"
+    ],
+    "resident": [
+     "level04_late"
+    ]
+   }
+  },
+  {
+   "start": "0x40F6E0",
+   "end": "0x41484B",
+   "size": 20843,
+   "name": "res087_props_TRACK6",
+   "kind": "resource",
+   "id": 87,
+   "method": "deflate",
+   "decoded_size": 56192,
+   "flag": 1,
+   "sha1": "a5617f25cef882848a4a02eee13a92538d6c7c56",
+   "group": "level",
+   "format": "OBJS shared prop catalog (coins, cones, gondola/train objects)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBEA8",
+     "expr": "id = 0x52 + track (0x8014978C)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level05_race"
+    ]
+   }
+  },
+  {
+   "start": "0x41484B",
+   "end": "0x414850",
+   "size": 5,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x414850",
+   "end": "0x417880",
+   "size": 12336,
+   "name": "res088_car00_FORMULA_1",
+   "kind": "resource",
+   "id": 88,
+   "method": "lzss",
+   "decoded_size": 30080,
+   "flag": 1,
+   "sha1": "79b83123f493ed4dd840f147f1da0937da35afa9",
+   "group": "car",
+   "format": "OBJS car model (CAR1FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "boot4mb"
+    ]
+   }
+  },
+  {
+   "start": "0x417880",
+   "end": "0x41B178",
+   "size": 14584,
+   "name": "res089_car01_8-BALL",
+   "kind": "resource",
+   "id": 89,
+   "method": "lzss",
+   "decoded_size": 37168,
+   "flag": 1,
+   "sha1": "4acad119846b99e0c3d3d0773d4120362294410f",
+   "group": "car",
+   "format": "OBJS car model (CAR2FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level14_race",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level14_race",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x41B178",
+   "end": "0x41B180",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x41B180",
+   "end": "0x41EB2B",
+   "size": 14763,
+   "name": "res090_car02_ROCKET_ZX",
+   "kind": "resource",
+   "id": 90,
+   "method": "lzss",
+   "decoded_size": 30664,
+   "flag": 1,
+   "sha1": "2559481b5bb9d845fa711c8a5562b69c63c4c6c1",
+   "group": "car",
+   "format": "OBJS car model (CAR3FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level12_battle",
+     "level13_battle",
+     "level14_race",
+     "level14_stunt",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x41EB2B",
+   "end": "0x41EB30",
+   "size": 5,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x41EB30",
+   "end": "0x42257C",
+   "size": 14924,
+   "name": "res091_car03_MAGNUM",
+   "kind": "resource",
+   "id": 91,
+   "method": "lzss",
+   "decoded_size": 32424,
+   "flag": 1,
+   "sha1": "2217511faa2567ecfeed7f9118bba109577735cd",
+   "group": "car",
+   "format": "OBJS car model (CAR4FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level14_race",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level14_race",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x42257C",
+   "end": "0x422580",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x422580",
+   "end": "0x42602E",
+   "size": 15022,
+   "name": "res092_car04_SUPER_GT",
+   "kind": "resource",
+   "id": 92,
+   "method": "lzss",
+   "decoded_size": 35072,
+   "flag": 1,
+   "sha1": "008b6f325ce292fa7a6c80f7f8901063db6f3844",
+   "group": "car",
+   "format": "OBJS car model (CAR5FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level14_race",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level14_race",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x42602E",
+   "end": "0x426030",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x426030",
+   "end": "0x429D80",
+   "size": 15696,
+   "name": "res093_car05_BRUISER",
+   "kind": "resource",
+   "id": 93,
+   "method": "lzss",
+   "decoded_size": 36680,
+   "flag": 1,
+   "sha1": "30c2f2ac8c64414004a45c91d2345e74d8d15f58",
+   "group": "car",
+   "format": "OBJS car model (CAR6FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "boot4mb"
+    ]
+   }
+  },
+  {
+   "start": "0x429D80",
+   "end": "0x42CD88",
+   "size": 12296,
+   "name": "res094_car06_LOCUST_LX",
+   "kind": "resource",
+   "id": 94,
+   "method": "lzss",
+   "decoded_size": 30376,
+   "flag": 1,
+   "sha1": "0fa82e795fa44c342b3319273025c11822d3439d",
+   "group": "car",
+   "format": "OBJS car model (CAR7FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "access": [
+     "boot"
+    ],
+    "load": [
+     "boot",
+     "boot4mb"
+    ]
+   }
+  },
+  {
+   "start": "0x42CD88",
+   "end": "0x42CD90",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x42CD90",
+   "end": "0x42FB84",
+   "size": 11764,
+   "name": "res095_car07_GX-2",
+   "kind": "resource",
+   "id": 95,
+   "method": "lzss",
+   "decoded_size": 29488,
+   "flag": 1,
+   "sha1": "c059395b4027fa37de1a6a8f166e426aad052eee",
+   "group": "car",
+   "format": "OBJS car model (CAR8FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "boot4mb"
+    ]
+   }
+  },
+  {
+   "start": "0x42FB84",
+   "end": "0x42FB90",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x42FB90",
+   "end": "0x4327CE",
+   "size": 11326,
+   "name": "res096_car08_MINI_XS",
+   "kind": "resource",
+   "id": 96,
+   "method": "lzss",
+   "decoded_size": 32128,
+   "flag": 1,
+   "sha1": "483a0e289696beb51011e52ec47a4df58256c509",
+   "group": "car",
+   "format": "OBJS car model (CAR9FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level14_race",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level14_race",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x4327CE",
+   "end": "0x4327D0",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x4327D0",
+   "end": "0x435A59",
+   "size": 12937,
+   "name": "res097_car09_VENOM",
+   "kind": "resource",
+   "id": 97,
+   "method": "lzss",
+   "decoded_size": 36456,
+   "flag": 1,
+   "sha1": "f9d9f65bab04f0023e568d4581780d6212c09a28",
+   "group": "car",
+   "format": "OBJS car model (CAR10FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "boot4mb"
+    ]
+   }
+  },
+  {
+   "start": "0x435A59",
+   "end": "0x435A60",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x435A60",
+   "end": "0x43960D",
+   "size": 15277,
+   "name": "res098_car10_CRUSHER",
+   "kind": "resource",
+   "id": 98,
+   "method": "lzss",
+   "decoded_size": 40048,
+   "flag": 1,
+   "sha1": "83dfd815804b286783916b42c038b2a6b87e58bd",
+   "group": "car",
+   "format": "OBJS car model (CAR11FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "access": [
+     "boot"
+    ],
+    "load": [
+     "boot",
+     "boot4mb"
+    ]
+   }
+  },
+  {
+   "start": "0x43960D",
+   "end": "0x439610",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x439610",
+   "end": "0x43CE73",
+   "size": 14435,
+   "name": "res099_car11_EURO_LX",
+   "kind": "resource",
+   "id": 99,
+   "method": "lzss",
+   "decoded_size": 37288,
+   "flag": 1,
+   "sha1": "14108d6af42e91e58ee2df87ef186545aed19465",
+   "group": "car",
+   "format": "OBJS car model (CAR12FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot4mb",
+     "car11"
+    ],
+    "resident": [
+     "car11"
+    ]
+   }
+  },
+  {
+   "start": "0x43CE73",
+   "end": "0x43CE80",
+   "size": 13,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x43CE80",
+   "end": "0x43FE71",
+   "size": 12273,
+   "name": "res100_car12_PANTHER",
+   "kind": "resource",
+   "id": 100,
+   "method": "lzss",
+   "decoded_size": 31232,
+   "flag": 1,
+   "sha1": "e3e5aa9c5cd78dedc20e53d4e9fd20b5867079f7",
+   "group": "car",
+   "format": "OBJS car model (CAR13FRAME1/HOOD/SHEEN/PALETTE)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB4F8",
+     "expr": "id = 0x58 + car (race grid loop, 13 cars)"
+    },
+    {
+     "site": "0x800BB604",
+     "expr": "id = 0x58 + car (v1)"
+    },
+    {
+     "site": "ovl_a 0x80390CD4",
+     "expr": "id = 0x58 + car (car select)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level14_race",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "backward03",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level04_late",
+     "level04_nav",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level14_race",
+     "level18_late",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x43FE71",
+   "end": "0x43FE80",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x43FE80",
+   "end": "0x4D2F94",
+   "size": 602388,
+   "name": "res101_geom_TRACK1",
+   "kind": "resource",
+   "id": 101,
+   "method": "deflate",
+   "decoded_size": 1194272,
+   "flag": 1,
+   "sha1": "79c89b3cf310e31f64960989aca5b0e8693a3521",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "access": [
+     "boot"
+    ],
+    "ambiguous_start": [
+     "backward00",
+     "backward03",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level01_race",
+     "level02_race",
+     "level03_race",
+     "level04_late",
+     "level04_nav",
+     "level05_race",
+     "level06_race",
+     "level07_race",
+     "level08_race",
+     "level09_race",
+     "level10_race",
+     "level11_race",
+     "level14_race",
+     "level15_race",
+     "level16_late",
+     "level17_late",
+     "level18_late",
+     "level18_obstacle"
+    ],
+    "load": [
+     "backward00",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x4D2F94",
+   "end": "0x4D2FA0",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x4D2FA0",
+   "end": "0x555847",
+   "size": 534695,
+   "name": "res102_geom_TRACK2",
+   "kind": "resource",
+   "id": 102,
+   "method": "deflate",
+   "decoded_size": 1080504,
+   "flag": 1,
+   "sha1": "34f0480175f06d72db3bbf8a8443627c7f98d57d",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "boot4mb",
+     "level01_race",
+     "level04_nav"
+    ],
+    "resident": [
+     "level04_nav"
+    ]
+   }
+  },
+  {
+   "start": "0x555847",
+   "end": "0x555850",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x555850",
+   "end": "0x5D6152",
+   "size": 526594,
+   "name": "res103_geom_TRACK3",
+   "kind": "resource",
+   "id": 103,
+   "method": "deflate",
+   "decoded_size": 1051744,
+   "flag": 1,
+   "sha1": "afd5e90bc8039b4a3ada228e71a194a0f95effcf",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "boot4mb",
+     "level02_race"
+    ]
+   }
+  },
+  {
+   "start": "0x5D6152",
+   "end": "0x5D6160",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x5D6160",
+   "end": "0x65D40A",
+   "size": 553642,
+   "name": "res104_geom_TRACK4",
+   "kind": "resource",
+   "id": 104,
+   "method": "deflate",
+   "decoded_size": 1194888,
+   "flag": 1,
+   "sha1": "bc0689a0325656cb910b91e0bedbc27691f11104",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward03",
+     "boot4mb",
+     "level03_race"
+    ],
+    "resident": [
+     "backward03"
+    ]
+   }
+  },
+  {
+   "start": "0x65D40A",
+   "end": "0x65D410",
+   "size": 6,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x65D410",
+   "end": "0x6E3074",
+   "size": 547940,
+   "name": "res105_geom_TRACK5",
+   "kind": "resource",
+   "id": 105,
+   "method": "deflate",
+   "decoded_size": 1125912,
+   "flag": 1,
+   "sha1": "babe6c25bb106602ba9c6e1808fa1afa7265ffcb",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot4mb",
+     "level04_late"
+    ],
+    "resident": [
+     "level04_late"
+    ]
+   }
+  },
+  {
+   "start": "0x6E3074",
+   "end": "0x6E3080",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x6E3080",
+   "end": "0x7916F5",
+   "size": 714357,
+   "name": "res106_geom_TRACK6",
+   "kind": "resource",
+   "id": 106,
+   "method": "deflate",
+   "decoded_size": 1578064,
+   "flag": 1,
+   "sha1": "4f96c759bf4c76badb43932bcdfc8c783cdba277",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level05_race"
+    ]
+   }
+  },
+  {
+   "start": "0x7916F5",
+   "end": "0x791700",
+   "size": 11,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x791700",
+   "end": "0x79CEE3",
+   "size": 47075,
+   "name": "res107_geom_DM1",
+   "kind": "resource",
+   "id": 107,
+   "method": "deflate",
+   "decoded_size": 90896,
+   "flag": 1,
+   "sha1": "a5b90a736f1c30cb68719453919e285dd6b54a26",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level06_race"
+    ]
+   }
+  },
+  {
+   "start": "0x79CEE3",
+   "end": "0x79CEF0",
+   "size": 13,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x79CEF0",
+   "end": "0x7A534D",
+   "size": 33885,
+   "name": "res108_geom_DM2",
+   "kind": "resource",
+   "id": 108,
+   "method": "deflate",
+   "decoded_size": 68568,
+   "flag": 1,
+   "sha1": "93eaaa358166901acc298027747d82b92116315d",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level07_race"
+    ],
+    "resident": [
+     "level07_race"
+    ]
+   }
+  },
+  {
+   "start": "0x7A534D",
+   "end": "0x7A5350",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x7A5350",
+   "end": "0x7B656D",
+   "size": 70173,
+   "name": "res109_geom_DM3",
+   "kind": "resource",
+   "id": 109,
+   "method": "deflate",
+   "decoded_size": 139728,
+   "flag": 1,
+   "sha1": "6e533e4a131e5e0d52a1e1caaa4f218260f02884",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level08_race"
+    ],
+    "resident": [
+     "level08_race"
+    ]
+   }
+  },
+  {
+   "start": "0x7B656D",
+   "end": "0x7B6570",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x7B6570",
+   "end": "0x7CB35E",
+   "size": 85486,
+   "name": "res110_geom_DM4",
+   "kind": "resource",
+   "id": 110,
+   "method": "deflate",
+   "decoded_size": 213504,
+   "flag": 1,
+   "sha1": "02747f8b49c08b8a49a3f909aaa964956ebfb6f3",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level09_race"
+    ],
+    "resident": [
+     "level09_race"
+    ]
+   }
+  },
+  {
+   "start": "0x7CB35E",
+   "end": "0x7CB360",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x7CB360",
+   "end": "0x7E05DC",
+   "size": 86652,
+   "name": "res111_geom_DM5",
+   "kind": "resource",
+   "id": 111,
+   "method": "deflate",
+   "decoded_size": 156040,
+   "flag": 1,
+   "sha1": "d994113c3019f4f346f2ea39383d5a7e8bc744ba",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level10_race"
+    ],
+    "resident": [
+     "level10_race"
+    ]
+   }
+  },
+  {
+   "start": "0x7E05DC",
+   "end": "0x7E05E0",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x7E05E0",
+   "end": "0x7F0972",
+   "size": 66450,
+   "name": "res112_geom_DM6",
+   "kind": "resource",
+   "id": 112,
+   "method": "deflate",
+   "decoded_size": 124120,
+   "flag": 1,
+   "sha1": "e43839c647b698edcd179111d6151ccbf5bb8eae",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level11_race"
+    ],
+    "resident": [
+     "level11_race"
+    ]
+   }
+  },
+  {
+   "start": "0x7F0972",
+   "end": "0x7F0980",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x7F0980",
+   "end": "0x803502",
+   "size": 76674,
+   "name": "res113_geom_DM7",
+   "kind": "resource",
+   "id": 113,
+   "method": "deflate",
+   "decoded_size": 134920,
+   "flag": 1,
+   "sha1": "c81547f0a546e39f28e4a3d359faabb258d375d1",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level12_battle"
+    ],
+    "resident": [
+     "level12_battle"
+    ]
+   }
+  },
+  {
+   "start": "0x803502",
+   "end": "0x803510",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x803510",
+   "end": "0x812BD5",
+   "size": 63173,
+   "name": "res114_geom_DM8",
+   "kind": "resource",
+   "id": 114,
+   "method": "deflate",
+   "decoded_size": 150976,
+   "flag": 1,
+   "sha1": "4a1da262540240462f317dbd7e2127a256fe918b",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level13_battle"
+    ],
+    "resident": [
+     "level13_battle"
+    ]
+   }
+  },
+  {
+   "start": "0x812BD5",
+   "end": "0x812BE0",
+   "size": 11,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x812BE0",
+   "end": "0x823B06",
+   "size": 69414,
+   "name": "res115_geom_STUNT1",
+   "kind": "resource",
+   "id": 115,
+   "method": "deflate",
+   "decoded_size": 150768,
+   "flag": 1,
+   "sha1": "012a9207ef93d2a4a048bf0fd82c2a4c0f5365c9",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level14_race",
+     "level14_stunt"
+    ],
+    "resident": [
+     "level14_race",
+     "level14_stunt"
+    ]
+   }
+  },
+  {
+   "start": "0x823B06",
+   "end": "0x823B10",
+   "size": 10,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x823B10",
+   "end": "0x833836",
+   "size": 64806,
+   "name": "res116_geom_STUNT2",
+   "kind": "resource",
+   "id": 116,
+   "method": "deflate",
+   "decoded_size": 148080,
+   "flag": 1,
+   "sha1": "6aeb0f2a35139e22283477b9a08fd1148b266757",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level15_race"
+    ]
+   }
+  },
+  {
+   "start": "0x833836",
+   "end": "0x833840",
+   "size": 10,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x833840",
+   "end": "0x84B5AD",
+   "size": 97645,
+   "name": "res117_geom_STUNT3",
+   "kind": "resource",
+   "id": 117,
+   "method": "deflate",
+   "decoded_size": 184488,
+   "flag": 1,
+   "sha1": "b2d02977091b5eec1f456932b7c298a42ba6126f",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level16_late"
+    ]
+   }
+  },
+  {
+   "start": "0x84B5AD",
+   "end": "0x84B5B0",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x84B5B0",
+   "end": "0x864F36",
+   "size": 104838,
+   "name": "res118_geom_STUNT4",
+   "kind": "resource",
+   "id": 118,
+   "method": "deflate",
+   "decoded_size": 200944,
+   "flag": 1,
+   "sha1": "9b4456f43b591864fe308d20de18493e688d877b",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level17_late"
+    ]
+   }
+  },
+  {
+   "start": "0x864F36",
+   "end": "0x864F40",
+   "size": 10,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x864F40",
+   "end": "0x895414",
+   "size": 197844,
+   "name": "res119_geom_OBSTACLE1",
+   "kind": "resource",
+   "id": 119,
+   "method": "deflate",
+   "decoded_size": 446744,
+   "flag": 1,
+   "sha1": "25bdd6503cb77bb858173e73efa8d3771a03b62a",
+   "group": "level",
+   "format": "OBJS level geometry + textures",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BB9E4",
+     "expr": "id = 0x65 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level18_late"
+    ],
+    "resident": [
+     "level18_late"
+    ]
+   }
+  },
+  {
+   "start": "0x895414",
+   "end": "0x895420",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x895420",
+   "end": "0x89680A",
+   "size": 5098,
+   "name": "res120_place_TRACK1",
+   "kind": "resource",
+   "id": 120,
+   "method": "deflate",
+   "decoded_size": 17040,
+   "flag": 0,
+   "sha1": "82ba821857167a1d05eccde5a99f3b7766994d45",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x89680A",
+   "end": "0x896810",
+   "size": 6,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x896810",
+   "end": "0x8989D4",
+   "size": 8644,
+   "name": "res121_place_TRACK2",
+   "kind": "resource",
+   "id": 121,
+   "method": "deflate",
+   "decoded_size": 34936,
+   "flag": 0,
+   "sha1": "a145eb6e052e796803f9173ca89b3731be2a608f",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "boot4mb",
+     "level01_race",
+     "level04_nav"
+    ],
+    "resident": [
+     "level04_nav"
+    ]
+   }
+  },
+  {
+   "start": "0x8989D4",
+   "end": "0x8989E0",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x8989E0",
+   "end": "0x899C17",
+   "size": 4663,
+   "name": "res122_place_TRACK3",
+   "kind": "resource",
+   "id": 122,
+   "method": "deflate",
+   "decoded_size": 15048,
+   "flag": 0,
+   "sha1": "cd16e2f43b132334c20fef0cbacfd0108cbda3c7",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "boot4mb",
+     "level02_race"
+    ]
+   }
+  },
+  {
+   "start": "0x899C17",
+   "end": "0x899C20",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x899C20",
+   "end": "0x89B4B4",
+   "size": 6292,
+   "name": "res123_place_TRACK4",
+   "kind": "resource",
+   "id": 123,
+   "method": "deflate",
+   "decoded_size": 23720,
+   "flag": 0,
+   "sha1": "e594f3b744a639b5013c8d485cb10c50687c56ea",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward03",
+     "boot4mb",
+     "level03_race"
+    ],
+    "resident": [
+     "backward03"
+    ]
+   }
+  },
+  {
+   "start": "0x89B4B4",
+   "end": "0x89B4C0",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89B4C0",
+   "end": "0x89C4D9",
+   "size": 4121,
+   "name": "res124_place_TRACK5",
+   "kind": "resource",
+   "id": 124,
+   "method": "deflate",
+   "decoded_size": 13304,
+   "flag": 0,
+   "sha1": "ac1c19195a08994a31d16e63753454f5e058fd03",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot4mb",
+     "level04_late"
+    ],
+    "resident": [
+     "level04_late"
+    ]
+   }
+  },
+  {
+   "start": "0x89C4D9",
+   "end": "0x89C4E0",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89C4E0",
+   "end": "0x89D836",
+   "size": 4950,
+   "name": "res125_place_TRACK6",
+   "kind": "resource",
+   "id": 125,
+   "method": "deflate",
+   "decoded_size": 16912,
+   "flag": 0,
+   "sha1": "1889ad18a98592450644b23cbf7fe78e21afea44",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level05_race"
+    ]
+   }
+  },
+  {
+   "start": "0x89D836",
+   "end": "0x89D840",
+   "size": 10,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89D840",
+   "end": "0x89DB39",
+   "size": 761,
+   "name": "res126_place_DM1",
+   "kind": "resource",
+   "id": 126,
+   "method": "deflate",
+   "decoded_size": 2592,
+   "flag": 0,
+   "sha1": "284a3ac66ef8403a5d0f5bf16c56f0aacb35a353",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level06_race"
+    ]
+   }
+  },
+  {
+   "start": "0x89DB39",
+   "end": "0x89DB40",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89DB40",
+   "end": "0x89DD5F",
+   "size": 543,
+   "name": "res127_place_DM2",
+   "kind": "resource",
+   "id": 127,
+   "method": "deflate",
+   "decoded_size": 1840,
+   "flag": 0,
+   "sha1": "e302b172b64aeec8372c9446b847a4769ad37793",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level07_race"
+    ],
+    "resident": [
+     "level07_race"
+    ]
+   }
+  },
+  {
+   "start": "0x89DD5F",
+   "end": "0x89DD60",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89DD60",
+   "end": "0x89E07D",
+   "size": 797,
+   "name": "res128_place_DM3",
+   "kind": "resource",
+   "id": 128,
+   "method": "deflate",
+   "decoded_size": 2712,
+   "flag": 0,
+   "sha1": "817c8adbd8d93428cef29504c195d11e172fb358",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level08_race"
+    ],
+    "resident": [
+     "level08_race"
+    ]
+   }
+  },
+  {
+   "start": "0x89E07D",
+   "end": "0x89E080",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89E080",
+   "end": "0x89E438",
+   "size": 952,
+   "name": "res129_place_DM4",
+   "kind": "resource",
+   "id": 129,
+   "method": "deflate",
+   "decoded_size": 3440,
+   "flag": 0,
+   "sha1": "5fd216a42461115409ab8277317a062fd005cdfe",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level09_race"
+    ],
+    "resident": [
+     "level09_race"
+    ]
+   }
+  },
+  {
+   "start": "0x89E438",
+   "end": "0x89E440",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89E440",
+   "end": "0x89E834",
+   "size": 1012,
+   "name": "res130_place_DM5",
+   "kind": "resource",
+   "id": 130,
+   "method": "deflate",
+   "decoded_size": 3520,
+   "flag": 0,
+   "sha1": "82a2a21c6baffad562109cf2390f2c5e5fae9924",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level10_race"
+    ],
+    "resident": [
+     "level10_race"
+    ]
+   }
+  },
+  {
+   "start": "0x89E834",
+   "end": "0x89E840",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89E840",
+   "end": "0x89EB19",
+   "size": 729,
+   "name": "res131_place_DM6",
+   "kind": "resource",
+   "id": 131,
+   "method": "deflate",
+   "decoded_size": 2256,
+   "flag": 0,
+   "sha1": "9063451615c654fd7ad42bc0aa7eb16ee64e646f",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "ambiguous_start": [
+     "level06_race"
+    ],
+    "load": [
+     "level11_race"
+    ],
+    "resident": [
+     "level11_race"
+    ]
+   }
+  },
+  {
+   "start": "0x89EB19",
+   "end": "0x89EB20",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89EB20",
+   "end": "0x89EE54",
+   "size": 820,
+   "name": "res132_place_DM7",
+   "kind": "resource",
+   "id": 132,
+   "method": "deflate",
+   "decoded_size": 2688,
+   "flag": 0,
+   "sha1": "cedac9f3041802764b001c0184a0a17ccde121ce",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level12_battle"
+    ],
+    "resident": [
+     "level12_battle"
+    ]
+   }
+  },
+  {
+   "start": "0x89EE54",
+   "end": "0x89EE60",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89EE60",
+   "end": "0x89F21C",
+   "size": 956,
+   "name": "res133_place_DM8",
+   "kind": "resource",
+   "id": 133,
+   "method": "deflate",
+   "decoded_size": 3200,
+   "flag": 0,
+   "sha1": "79287d48f79167263e58bae5acc0c30c73e5925e",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level13_battle"
+    ],
+    "resident": [
+     "level13_battle"
+    ]
+   }
+  },
+  {
+   "start": "0x89F21C",
+   "end": "0x89F220",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89F220",
+   "end": "0x89F722",
+   "size": 1282,
+   "name": "res134_place_STUNT1",
+   "kind": "resource",
+   "id": 134,
+   "method": "deflate",
+   "decoded_size": 4968,
+   "flag": 0,
+   "sha1": "07e2fbc964d190875ea3e1faa5fff1c2bf0a913a",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level14_race",
+     "level14_stunt"
+    ],
+    "resident": [
+     "level14_race",
+     "level14_stunt"
+    ]
+   }
+  },
+  {
+   "start": "0x89F722",
+   "end": "0x89F730",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89F730",
+   "end": "0x89FC3C",
+   "size": 1292,
+   "name": "res135_place_STUNT2",
+   "kind": "resource",
+   "id": 135,
+   "method": "deflate",
+   "decoded_size": 5392,
+   "flag": 0,
+   "sha1": "a437451e74895c03d68699e9d1a499c880c8a974",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level15_race"
+    ]
+   }
+  },
+  {
+   "start": "0x89FC3C",
+   "end": "0x89FC40",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x89FC40",
+   "end": "0x8A03BC",
+   "size": 1916,
+   "name": "res136_place_STUNT3",
+   "kind": "resource",
+   "id": 136,
+   "method": "deflate",
+   "decoded_size": 6248,
+   "flag": 0,
+   "sha1": "dc7d444b9246e3a49edc5221804e9641a908d20e",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level16_late"
+    ]
+   }
+  },
+  {
+   "start": "0x8A03BC",
+   "end": "0x8A03C0",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x8A03C0",
+   "end": "0x8A0957",
+   "size": 1431,
+   "name": "res137_place_STUNT4",
+   "kind": "resource",
+   "id": 137,
+   "method": "deflate",
+   "decoded_size": 5384,
+   "flag": 0,
+   "sha1": "6f57311cbcb1e1766391fda488507cbcec37eed7",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level17_late"
+    ]
+   }
+  },
+  {
+   "start": "0x8A0957",
+   "end": "0x8A0960",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x8A0960",
+   "end": "0x8A0CE5",
+   "size": 901,
+   "name": "res138_place_OBSTACLE1",
+   "kind": "resource",
+   "id": 138,
+   "method": "deflate",
+   "decoded_size": 3016,
+   "flag": 0,
+   "sha1": "2e6f82febfe75c66df57389181e5eaa41a96aad9",
+   "group": "level",
+   "format": "placement/instance table (hdr ptr,4,1,hdr+0x20,name[16])",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBA68",
+     "expr": "id = 0x78 + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level18_late"
+    ],
+    "resident": [
+     "level18_late"
+    ]
+   }
+  },
+  {
+   "start": "0x8A0CE5",
+   "end": "0x8A0CF0",
+   "size": 11,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x8A0CF0",
+   "end": "0x8DE6BA",
+   "size": 252362,
+   "name": "res139_road_TRACK1",
+   "kind": "resource",
+   "id": 139,
+   "method": "deflate",
+   "decoded_size": 351450,
+   "flag": 0,
+   "sha1": "b88ff49c4213770468566596d9d83c9cd73a88e3",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "access": [
+     "boot"
+    ],
+    "load": [
+     "backward00",
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "backward00",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0x8DE6BA",
+   "end": "0x8DE6C0",
+   "size": 6,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x8DE6C0",
+   "end": "0x92BFDC",
+   "size": 317724,
+   "name": "res140_road_TRACK2",
+   "kind": "resource",
+   "id": 140,
+   "method": "deflate",
+   "decoded_size": 446217,
+   "flag": 0,
+   "sha1": "b29855ac00f24fdad31020468656d2009e7423f2",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "access": [
+     "boot"
+    ],
+    "load": [
+     "boot",
+     "boot4mb",
+     "level01_race",
+     "level04_nav"
+    ],
+    "resident": [
+     "level04_nav"
+    ]
+   }
+  },
+  {
+   "start": "0x92BFDC",
+   "end": "0x92BFE0",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x92BFE0",
+   "end": "0x982640",
+   "size": 353888,
+   "name": "res141_road_TRACK3",
+   "kind": "resource",
+   "id": 141,
+   "method": "deflate",
+   "decoded_size": 522887,
+   "flag": 0,
+   "sha1": "8741eba28800b9c76e7774d1e6db319443806981",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "boot4mb",
+     "level02_race"
+    ]
+   }
+  },
+  {
+   "start": "0x982640",
+   "end": "0x9B35E8",
+   "size": 200616,
+   "name": "res142_road_TRACK4",
+   "kind": "resource",
+   "id": 142,
+   "method": "deflate",
+   "decoded_size": 314553,
+   "flag": 0,
+   "sha1": "ef1e9989e96ec2eb03caf9dab4652f09e6815b79",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward03",
+     "boot4mb",
+     "level03_race"
+    ],
+    "resident": [
+     "backward03"
+    ]
+   }
+  },
+  {
+   "start": "0x9B35E8",
+   "end": "0x9B35F0",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x9B35F0",
+   "end": "0x9FE7A1",
+   "size": 307633,
+   "name": "res143_road_TRACK5",
+   "kind": "resource",
+   "id": 143,
+   "method": "deflate",
+   "decoded_size": 447255,
+   "flag": 0,
+   "sha1": "451da94e3087471b40180541f6053938d10e17cc",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot4mb",
+     "level04_late"
+    ],
+    "resident": [
+     "level04_late"
+    ]
+   }
+  },
+  {
+   "start": "0x9FE7A1",
+   "end": "0x9FE7B0",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0x9FE7B0",
+   "end": "0xA4EA81",
+   "size": 328401,
+   "name": "res144_road_TRACK6",
+   "kind": "resource",
+   "id": 144,
+   "method": "deflate",
+   "decoded_size": 468148,
+   "flag": 0,
+   "sha1": "dbb3538e47ddc30ce9c5eb545af92d9d9923788b",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level05_race"
+    ]
+   }
+  },
+  {
+   "start": "0xA4EA81",
+   "end": "0xA4EA90",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA4EA90",
+   "end": "0xA51568",
+   "size": 10968,
+   "name": "res145_road_DM1",
+   "kind": "resource",
+   "id": 145,
+   "method": "deflate",
+   "decoded_size": 19061,
+   "flag": 0,
+   "sha1": "434fb919cbb5ef564f921d502f50ce25fdd1b017",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level06_race"
+    ]
+   }
+  },
+  {
+   "start": "0xA51568",
+   "end": "0xA51570",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA51570",
+   "end": "0xA53D9C",
+   "size": 10284,
+   "name": "res146_road_DM2",
+   "kind": "resource",
+   "id": 146,
+   "method": "deflate",
+   "decoded_size": 18282,
+   "flag": 0,
+   "sha1": "302ab69c057faf2186ca52935a5596adbeae164a",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level07_race"
+    ],
+    "resident": [
+     "level07_race"
+    ]
+   }
+  },
+  {
+   "start": "0xA53D9C",
+   "end": "0xA53DA0",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA53DA0",
+   "end": "0xA585B2",
+   "size": 18450,
+   "name": "res147_road_DM3",
+   "kind": "resource",
+   "id": 147,
+   "method": "deflate",
+   "decoded_size": 35546,
+   "flag": 0,
+   "sha1": "1c90f643b34b3fa341ecd68a81fb558d0d526360",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level08_race"
+    ],
+    "resident": [
+     "level08_race"
+    ]
+   }
+  },
+  {
+   "start": "0xA585B2",
+   "end": "0xA585C0",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA585C0",
+   "end": "0xA5A0D8",
+   "size": 6936,
+   "name": "res148_road_DM4",
+   "kind": "resource",
+   "id": 148,
+   "method": "deflate",
+   "decoded_size": 11899,
+   "flag": 0,
+   "sha1": "c1e3ec318c692f77cd9ddd46cdb6902c0a949d82",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level09_race"
+    ],
+    "resident": [
+     "level09_race"
+    ]
+   }
+  },
+  {
+   "start": "0xA5A0D8",
+   "end": "0xA5A0E0",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA5A0E0",
+   "end": "0xA5C58C",
+   "size": 9388,
+   "name": "res149_road_DM5",
+   "kind": "resource",
+   "id": 149,
+   "method": "deflate",
+   "decoded_size": 19398,
+   "flag": 0,
+   "sha1": "0acb947508d36d46f524a801ade66d44ce002381",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level10_race"
+    ],
+    "resident": [
+     "level10_race"
+    ]
+   }
+  },
+  {
+   "start": "0xA5C58C",
+   "end": "0xA5C590",
+   "size": 4,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA5C590",
+   "end": "0xA6191B",
+   "size": 21387,
+   "name": "res150_road_DM6",
+   "kind": "resource",
+   "id": 150,
+   "method": "deflate",
+   "decoded_size": 36337,
+   "flag": 0,
+   "sha1": "97cd871a38421a55e49b3002fa709ad30debc5ab",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level11_race"
+    ],
+    "resident": [
+     "level11_race"
+    ]
+   }
+  },
+  {
+   "start": "0xA6191B",
+   "end": "0xA61920",
+   "size": 5,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA61920",
+   "end": "0xA635C9",
+   "size": 7337,
+   "name": "res151_road_DM7",
+   "kind": "resource",
+   "id": 151,
+   "method": "deflate",
+   "decoded_size": 16336,
+   "flag": 0,
+   "sha1": "560a84b7e5e05a362d4b1921df9347b3b3c9733f",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level12_battle"
+    ],
+    "resident": [
+     "level12_battle"
+    ]
+   }
+  },
+  {
+   "start": "0xA635C9",
+   "end": "0xA635D0",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA635D0",
+   "end": "0xA680A4",
+   "size": 19156,
+   "name": "res152_road_DM8",
+   "kind": "resource",
+   "id": 152,
+   "method": "deflate",
+   "decoded_size": 34312,
+   "flag": 0,
+   "sha1": "4ed6ccae2b9dd4a99cd76038c49c9deaefe597d6",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level13_battle"
+    ],
+    "resident": [
+     "level13_battle"
+    ]
+   }
+  },
+  {
+   "start": "0xA680A4",
+   "end": "0xA680B0",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA680B0",
+   "end": "0xA7E08F",
+   "size": 90079,
+   "name": "res153_road_STUNT1",
+   "kind": "resource",
+   "id": 153,
+   "method": "deflate",
+   "decoded_size": 157711,
+   "flag": 0,
+   "sha1": "65a20e59a6510a93e456eb74bcb78fe1dafa291b",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level14_race",
+     "level14_stunt"
+    ],
+    "resident": [
+     "level14_race",
+     "level14_stunt"
+    ]
+   }
+  },
+  {
+   "start": "0xA7E08F",
+   "end": "0xA7E090",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA7E090",
+   "end": "0xA8AEEA",
+   "size": 52826,
+   "name": "res154_road_STUNT2",
+   "kind": "resource",
+   "id": 154,
+   "method": "deflate",
+   "decoded_size": 101012,
+   "flag": 0,
+   "sha1": "e8d8df3ffa1df2822fb944f2b4ab41b2a0fe9d64",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level15_race"
+    ]
+   }
+  },
+  {
+   "start": "0xA8AEEA",
+   "end": "0xA8AEF0",
+   "size": 6,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA8AEF0",
+   "end": "0xA9FB7D",
+   "size": 85133,
+   "name": "res155_road_STUNT3",
+   "kind": "resource",
+   "id": 155,
+   "method": "deflate",
+   "decoded_size": 122407,
+   "flag": 0,
+   "sha1": "b8b10b75129fadf4b29150b22c7728b384713008",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level16_late"
+    ]
+   }
+  },
+  {
+   "start": "0xA9FB7D",
+   "end": "0xA9FB80",
+   "size": 3,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xA9FB80",
+   "end": "0xAB31A0",
+   "size": 79392,
+   "name": "res156_road_STUNT4",
+   "kind": "resource",
+   "id": 156,
+   "method": "deflate",
+   "decoded_size": 136031,
+   "flag": 0,
+   "sha1": "82e4a31489dba046c31ebfa4b66b92d0634ae9d6",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level17_late"
+    ]
+   }
+  },
+  {
+   "start": "0xAB31A0",
+   "end": "0xAC40B0",
+   "size": 69392,
+   "name": "res157_road_OBSTACLE1",
+   "kind": "resource",
+   "id": 157,
+   "method": "deflate",
+   "decoded_size": 160485,
+   "flag": 0,
+   "sha1": "9106aa835710444dbc32f8f8cf6f4b09d3eb5d9f",
+   "group": "level",
+   "format": "road/collision/path file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBC00",
+     "expr": "id = 0x8B + level"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level18_late"
+    ],
+    "resident": [
+     "level18_late"
+    ]
+   }
+  },
+  {
+   "start": "0xAC40B0",
+   "end": "0xAC8A7B",
+   "size": 18891,
+   "name": "res158_route_TRACK1",
+   "kind": "resource",
+   "id": 158,
+   "method": "deflate",
+   "decoded_size": 30626,
+   "flag": 0,
+   "sha1": "22add4fa329cb0e4bee25b4c3700f7c3d77cff07",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    },
+    {
+     "site": "ovl_a 0x8038D0F0",
+     "expr": "id = 0x9E + s5, 0 <= s5 < 6"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "boot4mb",
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level00_race",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "car11",
+     "lang1",
+     "lang2",
+     "lang3",
+     "lang4",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0xAC8A7B",
+   "end": "0xAC8A80",
+   "size": 5,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAC8A80",
+   "end": "0xACF224",
+   "size": 26532,
+   "name": "res159_route_TRACK2",
+   "kind": "resource",
+   "id": 159,
+   "method": "deflate",
+   "decoded_size": 40120,
+   "flag": 0,
+   "sha1": "248e4bc161ca02894869df0bc4eb4aaed2515c12",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    },
+    {
+     "site": "ovl_a 0x8038D0F0",
+     "expr": "id = 0x9E + s5, 0 <= s5 < 6"
+    }
+   ],
+   "observed": {
+    "access": [
+     "boot"
+    ],
+    "load": [
+     "boot",
+     "boot4mb",
+     "level01_race",
+     "level04_nav",
+     "level18_obstacle"
+    ],
+    "resident": [
+     "level04_nav"
+    ]
+   }
+  },
+  {
+   "start": "0xACF224",
+   "end": "0xACF230",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xACF230",
+   "end": "0xAD5406",
+   "size": 25046,
+   "name": "res160_route_TRACK3",
+   "kind": "resource",
+   "id": 160,
+   "method": "deflate",
+   "decoded_size": 38628,
+   "flag": 0,
+   "sha1": "6b167ad91aead1eb3a445db3ed0eec8f6a6403f1",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    },
+    {
+     "site": "ovl_a 0x8038D0F0",
+     "expr": "id = 0x9E + s5, 0 <= s5 < 6"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot",
+     "boot4mb",
+     "level02_race",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0xAD5406",
+   "end": "0xAD5410",
+   "size": 10,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAD5410",
+   "end": "0xADAEEE",
+   "size": 23262,
+   "name": "res161_route_TRACK4",
+   "kind": "resource",
+   "id": 161,
+   "method": "deflate",
+   "decoded_size": 39606,
+   "flag": 0,
+   "sha1": "1001d374d509e9b6e175e6236e1d944b9323f358",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    },
+    {
+     "site": "ovl_a 0x8038D0F0",
+     "expr": "id = 0x9E + s5, 0 <= s5 < 6"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot4mb",
+     "level03_race",
+     "level18_obstacle"
+    ]
+   }
+  },
+  {
+   "start": "0xADAEEE",
+   "end": "0xADAEF0",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xADAEF0",
+   "end": "0xADF12F",
+   "size": 16959,
+   "name": "res162_route_TRACK5",
+   "kind": "resource",
+   "id": 162,
+   "method": "deflate",
+   "decoded_size": 36352,
+   "flag": 0,
+   "sha1": "acb158d6ff567d87dcfffddca77b55df730c1cd3",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    },
+    {
+     "site": "ovl_a 0x8038D0F0",
+     "expr": "id = 0x9E + s5, 0 <= s5 < 6"
+    }
+   ],
+   "observed": {
+    "load": [
+     "boot4mb",
+     "level04_late"
+    ],
+    "resident": [
+     "level04_late"
+    ]
+   }
+  },
+  {
+   "start": "0xADF12F",
+   "end": "0xADF130",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xADF130",
+   "end": "0xAE7E72",
+   "size": 36162,
+   "name": "res163_route_TRACK6",
+   "kind": "resource",
+   "id": 163,
+   "method": "deflate",
+   "decoded_size": 56120,
+   "flag": 0,
+   "sha1": "9d982e468e2d11bbbb34709af774b37cec9fbe4d",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    },
+    {
+     "site": "ovl_a 0x8038D0F0",
+     "expr": "id = 0x9E + s5, 0 <= s5 < 6"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level05_race"
+    ]
+   }
+  },
+  {
+   "start": "0xAE7E72",
+   "end": "0xAE7E80",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAE7E80",
+   "end": "0xAE8500",
+   "size": 1664,
+   "name": "res164_route_DM1",
+   "kind": "resource",
+   "id": 164,
+   "method": "deflate",
+   "decoded_size": 4890,
+   "flag": 0,
+   "sha1": "c1dc68dd02b6b46fa387f2bbba7daa12f77af2f3",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level06_race"
+    ]
+   }
+  },
+  {
+   "start": "0xAE8500",
+   "end": "0xAE8A45",
+   "size": 1349,
+   "name": "res165_route_DM2",
+   "kind": "resource",
+   "id": 165,
+   "method": "deflate",
+   "decoded_size": 4416,
+   "flag": 0,
+   "sha1": "4b7b375ccfa92f0472ffbf4bbeacd61f58d68f60",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level07_race"
+    ],
+    "resident": [
+     "level07_race"
+    ]
+   }
+  },
+  {
+   "start": "0xAE8A45",
+   "end": "0xAE8A50",
+   "size": 11,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAE8A50",
+   "end": "0xAE8E4E",
+   "size": 1022,
+   "name": "res166_route_DM3",
+   "kind": "resource",
+   "id": 166,
+   "method": "deflate",
+   "decoded_size": 1894,
+   "flag": 0,
+   "sha1": "bcfdf609de0d32eca2b833aeb43712784197fb02",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level08_race"
+    ],
+    "resident": [
+     "level08_race"
+    ]
+   }
+  },
+  {
+   "start": "0xAE8E4E",
+   "end": "0xAE8E50",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAE8E50",
+   "end": "0xAE9404",
+   "size": 1460,
+   "name": "res167_route_DM4",
+   "kind": "resource",
+   "id": 167,
+   "method": "deflate",
+   "decoded_size": 4764,
+   "flag": 0,
+   "sha1": "c44a1ab5ced4b97a076155a6117643c0576f7fe4",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level09_race"
+    ],
+    "resident": [
+     "level09_race"
+    ]
+   }
+  },
+  {
+   "start": "0xAE9404",
+   "end": "0xAE9410",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAE9410",
+   "end": "0xAE9A84",
+   "size": 1652,
+   "name": "res168_route_DM5",
+   "kind": "resource",
+   "id": 168,
+   "method": "deflate",
+   "decoded_size": 5192,
+   "flag": 0,
+   "sha1": "f5e0f80cd898826fddc9123f0df7500f2dc9a42f",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level10_race"
+    ],
+    "resident": [
+     "level10_race"
+    ]
+   }
+  },
+  {
+   "start": "0xAE9A84",
+   "end": "0xAE9A90",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAE9A90",
+   "end": "0xAEA03F",
+   "size": 1455,
+   "name": "res169_route_DM6",
+   "kind": "resource",
+   "id": 169,
+   "method": "deflate",
+   "decoded_size": 4578,
+   "flag": 0,
+   "sha1": "1e78572ebef498990feb03507586ffd5fe052fe2",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level11_race"
+    ],
+    "resident": [
+     "level11_race"
+    ]
+   }
+  },
+  {
+   "start": "0xAEA03F",
+   "end": "0xAEA040",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAEA040",
+   "end": "0xAEA438",
+   "size": 1016,
+   "name": "res170_route_DM7",
+   "kind": "resource",
+   "id": 170,
+   "method": "deflate",
+   "decoded_size": 1840,
+   "flag": 0,
+   "sha1": "d3647eb1dd8f5f8de7170a29d2bff36f74a9cded",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level12_battle"
+    ],
+    "resident": [
+     "level12_battle"
+    ]
+   }
+  },
+  {
+   "start": "0xAEA438",
+   "end": "0xAEA440",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAEA440",
+   "end": "0xAEA7F2",
+   "size": 946,
+   "name": "res171_route_DM8",
+   "kind": "resource",
+   "id": 171,
+   "method": "deflate",
+   "decoded_size": 1798,
+   "flag": 0,
+   "sha1": "70c1572ab91b6e285130afb96b1173338a28297d",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level13_battle"
+    ],
+    "resident": [
+     "level13_battle"
+    ]
+   }
+  },
+  {
+   "start": "0xAEA7F2",
+   "end": "0xAEA800",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAEA800",
+   "end": "0xAEAE94",
+   "size": 1684,
+   "name": "res172_route_STUNT1",
+   "kind": "resource",
+   "id": 172,
+   "method": "deflate",
+   "decoded_size": 2952,
+   "flag": 0,
+   "sha1": "393c7d46463184903b108c0e84ceb5dc0ffeb8d2",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level14_race",
+     "level14_stunt"
+    ],
+    "resident": [
+     "level14_race",
+     "level14_stunt"
+    ]
+   }
+  },
+  {
+   "start": "0xAEAE94",
+   "end": "0xAEAEA0",
+   "size": 12,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAEAEA0",
+   "end": "0xAEB9E8",
+   "size": 2888,
+   "name": "res173_route_STUNT2",
+   "kind": "resource",
+   "id": 173,
+   "method": "deflate",
+   "decoded_size": 4990,
+   "flag": 0,
+   "sha1": "0dab4fa1913e00a6339a306e6ac80e54e8196844",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level15_race"
+    ]
+   }
+  },
+  {
+   "start": "0xAEB9E8",
+   "end": "0xAEB9F0",
+   "size": 8,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAEB9F0",
+   "end": "0xAEBE11",
+   "size": 1057,
+   "name": "res174_route_STUNT3",
+   "kind": "resource",
+   "id": 174,
+   "method": "deflate",
+   "decoded_size": 2044,
+   "flag": 0,
+   "sha1": "565f3deaf0800c5718edd403df7197af0b218d31",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level16_late"
+    ]
+   }
+  },
+  {
+   "start": "0xAEBE11",
+   "end": "0xAEBE20",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAEBE20",
+   "end": "0xAEC362",
+   "size": 1346,
+   "name": "res175_route_STUNT4",
+   "kind": "resource",
+   "id": 175,
+   "method": "deflate",
+   "decoded_size": 2362,
+   "flag": 0,
+   "sha1": "798d551324d6bf806bf21eb04afb13746ca18dbc",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level17_late"
+    ]
+   }
+  },
+  {
+   "start": "0xAEC362",
+   "end": "0xAEC370",
+   "size": 14,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAEC370",
+   "end": "0xAEC55F",
+   "size": 495,
+   "name": "res176_route_OBSTACLE1",
+   "kind": "resource",
+   "id": 176,
+   "method": "deflate",
+   "decoded_size": 1218,
+   "flag": 0,
+   "sha1": "430b99116f360a831e5ed395d13a4757851eb63a",
+   "group": "level",
+   "format": "drone/AI route file",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0x9E + level (flag 0x80152570 == 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "level18_late"
+    ],
+    "resident": [
+     "level18_late"
+    ]
+   }
+  },
+  {
+   "start": "0xAEC55F",
+   "end": "0xAEC560",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAEC560",
+   "end": "0xAEFA99",
+   "size": 13625,
+   "name": "res177_route_back_TRACK1",
+   "kind": "resource",
+   "id": 177,
+   "method": "deflate",
+   "decoded_size": 28758,
+   "flag": 0,
+   "sha1": "a5db6b4e70bc9cf9c60b6078f479c5a3b0ec27b9",
+   "group": "level",
+   "format": "drone/AI route file, BACKWARD option (flag 0x80152570)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0xB1 + level (flag 0x80152570 != 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward00"
+    ],
+    "resident": [
+     "backward00"
+    ]
+   }
+  },
+  {
+   "start": "0xAEFA99",
+   "end": "0xAEFAA0",
+   "size": 7,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAEFAA0",
+   "end": "0xAF4B27",
+   "size": 20615,
+   "name": "res178_route_back_TRACK2",
+   "kind": "resource",
+   "id": 178,
+   "method": "deflate",
+   "decoded_size": 39108,
+   "flag": 0,
+   "sha1": "52846f00c09445f0162aed63a85939e8e7c1b7e8",
+   "group": "level",
+   "format": "drone/AI route file, BACKWARD option (flag 0x80152570)",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0xB1 + level (flag 0x80152570 != 0)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0xAF4B27",
+   "end": "0xAF4B30",
+   "size": 9,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAF4B30",
+   "end": "0xAF85AE",
+   "size": 14974,
+   "name": "res179_route_back_TRACK3",
+   "kind": "resource",
+   "id": 179,
+   "method": "deflate",
+   "decoded_size": 39224,
+   "flag": 0,
+   "sha1": "825a4e69defdf190266dac47c1f6c25fc6c30c36",
+   "group": "level",
+   "format": "drone/AI route file, BACKWARD option (flag 0x80152570)",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0xB1 + level (flag 0x80152570 != 0)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0xAF85AE",
+   "end": "0xAF85B0",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAF85B0",
+   "end": "0xAFEA9E",
+   "size": 25838,
+   "name": "res180_route_back_TRACK4",
+   "kind": "resource",
+   "id": 180,
+   "method": "deflate",
+   "decoded_size": 39672,
+   "flag": 0,
+   "sha1": "63b58dc6c07473006b6ceb496cfbe07dd1263d12",
+   "group": "level",
+   "format": "drone/AI route file, BACKWARD option (flag 0x80152570)",
+   "note": "",
+   "reachability": "observed",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0xB1 + level (flag 0x80152570 != 0)"
+    }
+   ],
+   "observed": {
+    "load": [
+     "backward03"
+    ],
+    "resident": [
+     "backward03"
+    ]
+   }
+  },
+  {
+   "start": "0xAFEA9E",
+   "end": "0xAFEAA0",
+   "size": 2,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xAFEAA0",
+   "end": "0xB038DF",
+   "size": 20031,
+   "name": "res181_route_back_TRACK5",
+   "kind": "resource",
+   "id": 181,
+   "method": "deflate",
+   "decoded_size": 35828,
+   "flag": 0,
+   "sha1": "5c7f1b218848feb576c63921dd008908d4763854",
+   "group": "level",
+   "format": "drone/AI route file, BACKWARD option (flag 0x80152570)",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0xB1 + level (flag 0x80152570 != 0)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0xB038DF",
+   "end": "0xB038E0",
+   "size": 1,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xB038E0",
+   "end": "0xB0CB01",
+   "size": 37409,
+   "name": "res182_route_back_TRACK6",
+   "kind": "resource",
+   "id": 182,
+   "method": "deflate",
+   "decoded_size": 55828,
+   "flag": 0,
+   "sha1": "4189f3f4038cade49598d69424b596746c18baff",
+   "group": "level",
+   "format": "drone/AI route file, BACKWARD option (flag 0x80152570)",
+   "note": "",
+   "reachability": "static_only",
+   "static_refs": [
+    {
+     "site": "0x800BBCE0",
+     "expr": "id = 0xB1 + level (flag 0x80152570 != 0)"
+    }
+   ],
+   "observed": {}
+  },
+  {
+   "start": "0xB0CB01",
+   "end": "0xB0CB10",
+   "size": 15,
+   "name": "pad",
+   "kind": "padding",
+   "fill": "0x00"
+  },
+  {
+   "start": "0xB0CB10",
+   "end": "0xB5C534",
+   "size": 326180,
+   "name": "gamecode",
+   "kind": "code",
+   "method": "deflate",
+   "decoded_size": 647072,
+   "vram": "0x80086A50",
+   "sha1": "41b79a726c060c7d79124e2c99f27b6a35acc92f",
+   "note": "inflated at boot (observed DMA)"
+  },
+  {
+   "start": "0xB5C534",
+   "end": "0xB6FEC4",
+   "size": 80272,
+   "name": "ovl_a_frontend",
+   "kind": "code",
+   "method": "deflate",
+   "decoded_size": 194128,
+   "vram": "0x8038A400",
+   "sha1": "c72a6d47fa193189ba29e0285e2041104b7c81f0",
+   "note": "menus (ovl1)"
+  },
+  {
+   "start": "0xB6FEC4",
+   "end": "0xB75B1B",
+   "size": 23639,
+   "name": "ovl_b_battlehud",
+   "kind": "code",
+   "method": "deflate",
+   "decoded_size": 43888,
+   "vram": "0x8038A400",
+   "sha1": "66993b71be8285e3250916b03e996193157cbf6d",
+   "note": "battle HUD (ovl2)"
+  },
+  {
+   "start": "0xB75B1B",
+   "end": "0xC00000",
+   "size": 566501,
+   "name": "pad_tail",
+   "kind": "padding",
+   "fill": "0x00"
+  }
+ ]
+}

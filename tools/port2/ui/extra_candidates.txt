@@ -1,0 +1,6 @@
+# extra candidates for gen.py: NAME PATH SYM [KIND]; PATH @/<repo-relative>, or relative to SFRush2049-decomp/
+# (tools/port2/ui/wrap/* are built by wrap.py)
+input_deadzone_apply @/tools/port2/ui/wrap/input_deadzone_apply.c input_deadzone_apply attempt
+replay_save_prompt @/tools/port2/ui/wrap/replay_save_prompt.c replay_save_prompt attempt
+func_8010AEAC @/tools/port2/ui/wrap/func_8010AEAC.c func_8010AEAC attempt
+func_8010A8D0 @/tools/port2/ui/wrap/func_8010A8D0.c func_8010A8D0 attempt

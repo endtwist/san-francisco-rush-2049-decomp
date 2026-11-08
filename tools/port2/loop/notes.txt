@@ -1,0 +1,34 @@
+# tools/port2/loop/notes.txt — per-function notes for gamecore/wave2/loop/STATUS.md (NAME text)
+func_800D6160 IPA arg `mode` in $t0 (argmaps.txt); draft body correct once captured from $t0.
+func_800F0F44 IPA arg `idx` in $fp (argmaps.txt).
+func_800F207C IPA arg `player` in $s0 (argmaps.txt).
+func_80090308 `car` read from the caller's outgoing-arg slot (entry sp+0), not $a0 (argmaps.txt).
+func_800D6914 string literals "BUTTON_SELECT"/"BUTTON" pinned to 0x8011F70C/0x8011F71C (strings.txt).
+func_80098FB8 override: draft passed callback 0x800952E0 to camera_update_a; ROM passes 0x800951E0.
+func_800F1210 override: hand decompilation (drafts had wrong case bodies); mode in $s2; mode-2 box colour 0xC0 found by the direct cases.
+func_800F0914 override: hand decompilation (no C existed); IDO float->unsigned modelled for hardware.
+func_800EF288 override: hand decompilation (no C existed).
+game_results_exit override: hand decompilation (only candidate was an empty body); player byte from caller arg slot sp+0.
+func_800CC50C no capture parent reaches it on the available dumps.
+func_800BB9B0 no C anywhere; 2104 B; zero-arg runs exit after ~116 instructions — hand decompilation not done.
+func_800C7EC8 only candidate does not parse (indirection of non-pointer); no context reaches it.
+func_800EB028 override: hand decompilation (no C existed); camera modes 0-11 exercised by perturbed states (poke e[0x35D]).
+RaceStateMachine_Update override: hand decompilation (only candidate an empty stub); every dump sits in the state-0 no-op path, states 0-9 / menu rows 0-8 / pad flags exercised by perturbed states (poke=); audio_* helpers take the pad flags in $a0.
+func_800B4FB0 override: hand decompilation (no C existed).
+func_800DB1E0 override: hand decompilation (no C existed); 1400 B options-menu input handler (14-way jump table).
+game_results_update override: hand decompilation (both candidates empty stubs); runs with a scratch display list (poke 0x80149438) — no dump is in the render phase.
+func_80096CA8 IPA args slot in $fp, first in $t0 (argmaps.txt); the earlier VACUOUS verdict hid this (captures passed a0/a1); deep relocation path exercised on race-dump slots 5/7.
+func_800F87A0 callee func_800F857C takes its page in $s0 (argmaps ipa line); page-0 path was a real 1-byte divergence until then.
+func_800D5A04 spin-wait on 0x8002EB70 (DMA flag cleared by another thread) released by poke; os=1 stubs.
+func_800E7A98 heap free: the heap list 0x801527C8 is empty on every dump (callee audio_reverb_update faults on a null block); needs a real allocated block.
+func_800C8918 spins at 0x800C8A78 until every 0x80142DD8[i].b3 (128 x 24 B) is cleared by other threads — not reproducible single-threaded even with the table zeroed (the function re-arms it first).
+func_80108F40 radar blit: every capture (also with perturbed player counts) leaves RAM unchanged — the ROM computes visibility only; stays VACUOUS.
+func_80106B3C override: draft hand-corrected (hide test on the full masked word, exit stores 0x80118E24/E20, player count re-read); run directly on the live blits found in the dumps.
+func_8010A53C override: hand decompilation (candidate did not parse); no live blit on any dump uses it, so it runs on the func_80106B3C blit (same Blit layout) with perturbed state.
+func_8010B9C8 override: hand decompilation (candidate did not parse); run on the blit at 0x801417CC with perturbed gstate/choice.
+func_80100564 override: hand decompilation (no C existed); results-screen blit callback run with a scratch display list and perturbed per-player result state.
+func_80097164 IPA slot in $fp; resource DMA/decompress work item run directly with os=1 stubs (osPiStartDma / osRecvMesg return 0, the decompressors run for real).
+brake_force_apply thread entry: osCreateMesgQueue + infinite osRecvMesg/func_80097164 loop (ROM never returns, also with OS stubs) — not differentially testable as a whole; its body is func_80097164 (PASS).
+func_800988D8 draft correct once its callees entity_flag_check / audio_effect_setup get their node in $s0 (argmaps ipa lines; with a0 the ROM callee faulted); validated on a synthetic node in the empty sound list.
+func_800979A0 music start: the MusyX sequencer callee (func_8001536C) faults on every dump once the start path is reached (audio state not initialised in the snapshots); stays VACUOUS.
+func_8010A7A4 override: provisional draft hand-corrected (it passed the colour-pair ADDRESSES 0x801146BC/C0 by value instead of the words there: 6/12 perturbed cases FAIL); IPA args a0,s1,s2,s3,s4.

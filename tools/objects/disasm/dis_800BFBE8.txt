@@ -1,0 +1,318 @@
+0x800BFBE8:  14c00017  bnez       $a2, 0x800bfc48
+0x800BFBEC:  27bdffe0  addiu      $sp, $sp, -0x20
+0x800BFBF0:  c4ac0000  lwc1       $f12, ($a1)
+0x800BFBF4:  c4ae0004  lwc1       $f14, 4($a1)
+0x800BFBF8:  c4b00008  lwc1       $f16, 8($a1)
+0x800BFBFC:  460c6102  mul.s      $f4, $f12, $f12
+0x800BFC00:  c4a0000c  lwc1       $f0, 0xc($a1)
+0x800BFC04:  44809000  mtc1       $zero, $f18
+0x800BFC08:  460e7182  mul.s      $f6, $f14, $f14
+0x800BFC0C:  3c014000  lui        $at, 0x4000
+0x800BFC10:  46108282  mul.s      $f10, $f16, $f16
+0x800BFC14:  46062200  add.s      $f8, $f4, $f6
+0x800BFC18:  46000182  mul.s      $f6, $f0, $f0
+0x800BFC1C:  460a4100  add.s      $f4, $f8, $f10
+0x800BFC20:  46043080  add.s      $f2, $f6, $f4
+0x800BFC24:  4602903c  c.lt.s     $f18, $f2
+0x800BFC28:  00000000  nop        
+0x800BFC2C:  45000004  bc1f       0x800bfc40
+0x800BFC30:  00000000  nop        
+0x800BFC34:  44814000  mtc1       $at, $f8
+0x800BFC38:  10000008  b          0x800bfc5c
+0x800BFC3C:  46024003  div.s      $f0, $f8, $f2
+0x800BFC40:  10000006  b          0x800bfc5c
+0x800BFC44:  46009006  mov.s      $f0, $f18
+0x800BFC48:  3c014000  lui        $at, 0x4000
+0x800BFC4C:  44810000  mtc1       $at, $f0
+0x800BFC50:  c4ac0000  lwc1       $f12, ($a1)
+0x800BFC54:  c4ae0004  lwc1       $f14, 4($a1)
+0x800BFC58:  c4b00008  lwc1       $f16, 8($a1)
+0x800BFC5C:  46006282  mul.s      $f10, $f12, $f0
+0x800BFC60:  3c013f80  lui        $at, 0x3f80
+0x800BFC64:  46007482  mul.s      $f18, $f14, $f0
+0x800BFC68:  00000000  nop        
+0x800BFC6C:  46008082  mul.s      $f2, $f16, $f0
+0x800BFC70:  e7aa0018  swc1       $f10, 0x18($sp)
+0x800BFC74:  c7a60018  lwc1       $f6, 0x18($sp)
+0x800BFC78:  46066102  mul.s      $f4, $f12, $f6
+0x800BFC7C:  00000000  nop        
+0x800BFC80:  46127202  mul.s      $f8, $f14, $f18
+0x800BFC84:  00000000  nop        
+0x800BFC88:  46028282  mul.s      $f10, $f16, $f2
+0x800BFC8C:  e7a40008  swc1       $f4, 8($sp)
+0x800BFC90:  e7a80004  swc1       $f8, 4($sp)
+0x800BFC94:  c7a60004  lwc1       $f6, 4($sp)
+0x800BFC98:  e7aa0000  swc1       $f10, ($sp)
+0x800BFC9C:  c7a40000  lwc1       $f4, ($sp)
+0x800BFCA0:  44815000  mtc1       $at, $f10
+0x800BFCA4:  46043200  add.s      $f8, $f6, $f4
+0x800BFCA8:  46085181  sub.s      $f6, $f10, $f8
+0x800BFCAC:  e4860000  swc1       $f6, ($a0)
+0x800BFCB0:  c7a40008  lwc1       $f4, 8($sp)
+0x800BFCB4:  c7aa0000  lwc1       $f10, ($sp)
+0x800BFCB8:  44813000  mtc1       $at, $f6
+0x800BFCBC:  460a2200  add.s      $f8, $f4, $f10
+0x800BFCC0:  46083101  sub.s      $f4, $f6, $f8
+0x800BFCC4:  e4840010  swc1       $f4, 0x10($a0)
+0x800BFCC8:  c7a60004  lwc1       $f6, 4($sp)
+0x800BFCCC:  c7aa0008  lwc1       $f10, 8($sp)
+0x800BFCD0:  44812000  mtc1       $at, $f4
+0x800BFCD4:  46065200  add.s      $f8, $f10, $f6
+0x800BFCD8:  46082281  sub.s      $f10, $f4, $f8
+0x800BFCDC:  e48a0020  swc1       $f10, 0x20($a0)
+0x800BFCE0:  c4a60000  lwc1       $f6, ($a1)
+0x800BFCE4:  c4a4000c  lwc1       $f4, 0xc($a1)
+0x800BFCE8:  46123002  mul.s      $f0, $f6, $f18
+0x800BFCEC:  00000000  nop        
+0x800BFCF0:  46022302  mul.s      $f12, $f4, $f2
+0x800BFCF4:  460c0200  add.s      $f8, $f0, $f12
+0x800BFCF8:  460c0181  sub.s      $f6, $f0, $f12
+0x800BFCFC:  46004287  neg.s      $f10, $f8
+0x800BFD00:  46003107  neg.s      $f4, $f6
+0x800BFD04:  e48a0004  swc1       $f10, 4($a0)
+0x800BFD08:  e484000c  swc1       $f4, 0xc($a0)
+0x800BFD0C:  c4a80004  lwc1       $f8, 4($a1)
+0x800BFD10:  c4aa000c  lwc1       $f10, 0xc($a1)
+0x800BFD14:  c7a60018  lwc1       $f6, 0x18($sp)
+0x800BFD18:  46024382  mul.s      $f14, $f8, $f2
+0x800BFD1C:  00000000  nop        
+0x800BFD20:  46065402  mul.s      $f16, $f10, $f6
+0x800BFD24:  46107100  add.s      $f4, $f14, $f16
+0x800BFD28:  46107281  sub.s      $f10, $f14, $f16
+0x800BFD2C:  46002207  neg.s      $f8, $f4
+0x800BFD30:  46005187  neg.s      $f6, $f10
+0x800BFD34:  e4880014  swc1       $f8, 0x14($a0)
+0x800BFD38:  e486001c  swc1       $f6, 0x1c($a0)
+0x800BFD3C:  c4a40000  lwc1       $f4, ($a1)
+0x800BFD40:  c4a8000c  lwc1       $f8, 0xc($a1)
+0x800BFD44:  27bd0020  addiu      $sp, $sp, 0x20
+0x800BFD48:  46022002  mul.s      $f0, $f4, $f2
+0x800BFD4C:  00000000  nop        
+0x800BFD50:  46124302  mul.s      $f12, $f8, $f18
+0x800BFD54:  460c0281  sub.s      $f10, $f0, $f12
+0x800BFD58:  460c0180  add.s      $f6, $f0, $f12
+0x800BFD5C:  e48a0008  swc1       $f10, 8($a0)
+0x800BFD60:  03e00008  jr         $ra
+0x800BFD64:  e4860018  swc1       $f6, 0x18($a0)
+0x800BFD68:  27bdffe8  addiu      $sp, $sp, -0x18
+0x800BFD6C:  afbf0014  sw         $ra, 0x14($sp)
+0x800BFD70:  46006406  mov.s      $f16, $f12
+0x800BFD74:  0c0270fe  jal        0x8009c3f8  # -> 0x8009C3F8
+0x800BFD78:  24040001  addiu      $a0, $zero, 1
+0x800BFD7C:  8fbf0014  lw         $ra, 0x14($sp)
+0x800BFD80:  27bd0018  addiu      $sp, $sp, 0x18
+0x800BFD84:  03e00008  jr         $ra
+0x800BFD88:  00000000  nop        
+0x800BFD8C:  3c018012  lui        $at, 0x8012
+0x800BFD90:  c4243e78  lwc1       $f4, 0x3e78($at)
+0x800BFD94:  27bdffc8  addiu      $sp, $sp, -0x38
+0x800BFD98:  f7b40010  sdc1       $f20, 0x10($sp)
+0x800BFD9C:  4604603c  c.lt.s     $f12, $f4
+0x800BFDA0:  46006506  mov.s      $f20, $f12
+0x800BFDA4:  afbf001c  sw         $ra, 0x1c($sp)
+0x800BFDA8:  3c018012  lui        $at, 0x8012
+0x800BFDAC:  4500000a  bc1f       0x800bfdd8
+0x800BFDB0:  00000000  nop        
+0x800BFDB4:  c4a60000  lwc1       $f6, ($a1)
+0x800BFDB8:  e4e60000  swc1       $f6, ($a3)
+0x800BFDBC:  c4a80004  lwc1       $f8, 4($a1)
+0x800BFDC0:  e4e80004  swc1       $f8, 4($a3)
+0x800BFDC4:  c4aa0008  lwc1       $f10, 8($a1)
+0x800BFDC8:  e4ea0008  swc1       $f10, 8($a3)
+0x800BFDCC:  c4a4000c  lwc1       $f4, 0xc($a1)
+0x800BFDD0:  100000be  b          0x800c00cc
+0x800BFDD4:  e4e4000c  swc1       $f4, 0xc($a3)
+0x800BFDD8:  c4223e7c  lwc1       $f2, 0x3e7c($at)
+0x800BFDDC:  3c018012  lui        $at, 0x8012
+0x800BFDE0:  4614103c  c.lt.s     $f2, $f20
+0x800BFDE4:  00000000  nop        
+0x800BFDE8:  4502000b  bc1fl      0x800bfe18
+0x800BFDEC:  c4a60004  lwc1       $f6, 4($a1)
+0x800BFDF0:  c4c60000  lwc1       $f6, ($a2)
+0x800BFDF4:  e4e60000  swc1       $f6, ($a3)
+0x800BFDF8:  c4c80004  lwc1       $f8, 4($a2)
+0x800BFDFC:  e4e80004  swc1       $f8, 4($a3)
+0x800BFE00:  c4ca0008  lwc1       $f10, 8($a2)
+0x800BFE04:  e4ea0008  swc1       $f10, 8($a3)
+0x800BFE08:  c4c4000c  lwc1       $f4, 0xc($a2)
+0x800BFE0C:  100000af  b          0x800c00cc
+0x800BFE10:  e4e4000c  swc1       $f4, 0xc($a3)
+0x800BFE14:  c4a60004  lwc1       $f6, 4($a1)
+0x800BFE18:  c4c80004  lwc1       $f8, 4($a2)
+0x800BFE1C:  c4c00000  lwc1       $f0, ($a2)
+0x800BFE20:  c4a40000  lwc1       $f4, ($a1)
+0x800BFE24:  46083282  mul.s      $f10, $f6, $f8
+0x800BFE28:  00002025  move       $a0, $zero
+0x800BFE2C:  00e01025  move       $v0, $a3
+0x800BFE30:  46002182  mul.s      $f6, $f4, $f0
+0x800BFE34:  c4a40008  lwc1       $f4, 8($a1)
+0x800BFE38:  00a01825  move       $v1, $a1
+0x800BFE3C:  460a3200  add.s      $f8, $f6, $f10
+0x800BFE40:  c4c60008  lwc1       $f6, 8($a2)
+0x800BFE44:  46062282  mul.s      $f10, $f4, $f6
+0x800BFE48:  c4c6000c  lwc1       $f6, 0xc($a2)
+0x800BFE4C:  460a4100  add.s      $f4, $f8, $f10
+0x800BFE50:  c4a8000c  lwc1       $f8, 0xc($a1)
+0x800BFE54:  46083282  mul.s      $f10, $f6, $f8
+0x800BFE58:  44804000  mtc1       $zero, $f8
+0x800BFE5C:  46045180  add.s      $f6, $f10, $f4
+0x800BFE60:  46023402  mul.s      $f16, $f6, $f2
+0x800BFE64:  4608803c  c.lt.s     $f16, $f8
+0x800BFE68:  00000000  nop        
+0x800BFE6C:  4502000f  bc1fl      0x800bfeac
+0x800BFE70:  e4e00000  swc1       $f0, ($a3)
+0x800BFE74:  46000287  neg.s      $f10, $f0
+0x800BFE78:  46008407  neg.s      $f16, $f16
+0x800BFE7C:  e4ea0000  swc1       $f10, ($a3)
+0x800BFE80:  c4c40004  lwc1       $f4, 4($a2)
+0x800BFE84:  46002187  neg.s      $f6, $f4
+0x800BFE88:  e4e60004  swc1       $f6, 4($a3)
+0x800BFE8C:  c4c80008  lwc1       $f8, 8($a2)
+0x800BFE90:  46004287  neg.s      $f10, $f8
+0x800BFE94:  e4ea0008  swc1       $f10, 8($a3)
+0x800BFE98:  c4c4000c  lwc1       $f4, 0xc($a2)
+0x800BFE9C:  46002187  neg.s      $f6, $f4
+0x800BFEA0:  10000008  b          0x800bfec4
+0x800BFEA4:  e4e6000c  swc1       $f6, 0xc($a3)
+0x800BFEA8:  e4e00000  swc1       $f0, ($a3)
+0x800BFEAC:  c4c80004  lwc1       $f8, 4($a2)
+0x800BFEB0:  e4e80004  swc1       $f8, 4($a3)
+0x800BFEB4:  c4ca0008  lwc1       $f10, 8($a2)
+0x800BFEB8:  e4ea0008  swc1       $f10, 8($a3)
+0x800BFEBC:  c4c4000c  lwc1       $f4, 0xc($a2)
+0x800BFEC0:  e4e4000c  swc1       $f4, 0xc($a3)
+0x800BFEC4:  c4263e80  lwc1       $f6, 0x3e80($at)
+0x800BFEC8:  3c013f80  lui        $at, 0x3f80
+0x800BFECC:  4606803c  c.lt.s     $f16, $f6
+0x800BFED0:  00000000  nop        
+0x800BFED4:  45020038  bc1fl      0x800bffb8
+0x800BFED8:  44819000  mtc1       $at, $f18
+0x800BFEDC:  0c0270fe  jal        0x8009c3f8  # -> 0x8009C3F8
+0x800BFEE0:  24040001  addiu      $a0, $zero, 1
+0x800BFEE4:  e7a00030  swc1       $f0, 0x30($sp)
+0x800BFEE8:  46000306  mov.s      $f12, $f0
+0x800BFEEC:  afa5003c  sw         $a1, 0x3c($sp)
+0x800BFEF0:  0c0021cc  jal        0x80008730  # -> 0x80008730
+0x800BFEF4:  afa70044  sw         $a3, 0x44($sp)
+0x800BFEF8:  3c013f80  lui        $at, 0x3f80
+0x800BFEFC:  44819000  mtc1       $at, $f18
+0x800BFF00:  44815000  mtc1       $at, $f10
+0x800BFF04:  c7a60030  lwc1       $f6, 0x30($sp)
+0x800BFF08:  46009203  div.s      $f8, $f18, $f0
+0x800BFF0C:  46145101  sub.s      $f4, $f10, $f20
+0x800BFF10:  46062302  mul.s      $f12, $f4, $f6
+0x800BFF14:  0c0021cc  jal        0x80008730  # -> 0x80008730
+0x800BFF18:  e7a80028  swc1       $f8, 0x28($sp)
+0x800BFF1C:  c7a80028  lwc1       $f8, 0x28($sp)
+0x800BFF20:  c7aa0030  lwc1       $f10, 0x30($sp)
+0x800BFF24:  46080082  mul.s      $f2, $f0, $f8
+0x800BFF28:  e7a20024  swc1       $f2, 0x24($sp)
+0x800BFF2C:  460aa302  mul.s      $f12, $f20, $f10
+0x800BFF30:  0c0021cc  jal        0x80008730  # -> 0x80008730
+0x800BFF34:  00000000  nop        
+0x800BFF38:  c7a40028  lwc1       $f4, 0x28($sp)
+0x800BFF3C:  8fa70044  lw         $a3, 0x44($sp)
+0x800BFF40:  8fa5003c  lw         $a1, 0x3c($sp)
+0x800BFF44:  46040302  mul.s      $f12, $f0, $f4
+0x800BFF48:  c4e60000  lwc1       $f6, ($a3)
+0x800BFF4C:  c7a20024  lwc1       $f2, 0x24($sp)
+0x800BFF50:  c4aa0000  lwc1       $f10, ($a1)
+0x800BFF54:  460c3202  mul.s      $f8, $f6, $f12
+0x800BFF58:  00000000  nop        
+0x800BFF5C:  46025102  mul.s      $f4, $f10, $f2
+0x800BFF60:  c4ea0004  lwc1       $f10, 4($a3)
+0x800BFF64:  46044180  add.s      $f6, $f8, $f4
+0x800BFF68:  460c5202  mul.s      $f8, $f10, $f12
+0x800BFF6C:  e4e60000  swc1       $f6, ($a3)
+0x800BFF70:  c4a40004  lwc1       $f4, 4($a1)
+0x800BFF74:  46022182  mul.s      $f6, $f4, $f2
+0x800BFF78:  c4e40008  lwc1       $f4, 8($a3)
+0x800BFF7C:  46064280  add.s      $f10, $f8, $f6
+0x800BFF80:  460c2202  mul.s      $f8, $f4, $f12
+0x800BFF84:  e4ea0004  swc1       $f10, 4($a3)
+0x800BFF88:  c4a60008  lwc1       $f6, 8($a1)
+0x800BFF8C:  46023282  mul.s      $f10, $f6, $f2
+0x800BFF90:  c4e6000c  lwc1       $f6, 0xc($a3)
+0x800BFF94:  460a4100  add.s      $f4, $f8, $f10
+0x800BFF98:  460c3202  mul.s      $f8, $f6, $f12
+0x800BFF9C:  e4e40008  swc1       $f4, 8($a3)
+0x800BFFA0:  c4aa000c  lwc1       $f10, 0xc($a1)
+0x800BFFA4:  46025102  mul.s      $f4, $f10, $f2
+0x800BFFA8:  46044180  add.s      $f6, $f8, $f4
+0x800BFFAC:  10000047  b          0x800c00cc
+0x800BFFB0:  e4e6000c  swc1       $f6, 0xc($a3)
+0x800BFFB4:  44819000  mtc1       $at, $f18
+0x800BFFB8:  3c01bf80  lui        $at, 0xbf80
+0x800BFFBC:  44818000  mtc1       $at, $f16
+0x800BFFC0:  3c014000  lui        $at, 0x4000
+0x800BFFC4:  44816000  mtc1       $at, $f12
+0x800BFFC8:  24050010  addiu      $a1, $zero, 0x10
+0x800BFFCC:  c46e0000  lwc1       $f14, ($v1)
+0x800BFFD0:  c44a0000  lwc1       $f10, ($v0)
+0x800BFFD4:  24840008  addiu      $a0, $a0, 8
+0x800BFFD8:  460e5001  sub.s      $f0, $f10, $f14
+0x800BFFDC:  4600903c  c.lt.s     $f18, $f0
+0x800BFFE0:  46000086  mov.s      $f2, $f0
+0x800BFFE4:  45020003  bc1fl      0x800bfff4
+0x800BFFE8:  4610103c  c.lt.s     $f2, $f16
+0x800BFFEC:  460c0081  sub.s      $f2, $f0, $f12
+0x800BFFF0:  4610103c  c.lt.s     $f2, $f16
+0x800BFFF4:  00000000  nop        
+0x800BFFF8:  45000002  bc1f       0x800c0004
+0x800BFFFC:  00000000  nop        
+0x800C0000:  460c1080  add.s      $f2, $f2, $f12
+0x800C0004:  4602a202  mul.s      $f8, $f20, $f2
+0x800C0008:  46087100  add.s      $f4, $f14, $f8
+0x800C000C:  e4440000  swc1       $f4, ($v0)
+0x800C0010:  c4400000  lwc1       $f0, ($v0)
+0x800C0014:  4600903c  c.lt.s     $f18, $f0
+0x800C0018:  00000000  nop        
+0x800C001C:  45020005  bc1fl      0x800c0034
+0x800C0020:  4610003c  c.lt.s     $f0, $f16
+0x800C0024:  460c0181  sub.s      $f6, $f0, $f12
+0x800C0028:  10000007  b          0x800c0048
+0x800C002C:  e4460000  swc1       $f6, ($v0)
+0x800C0030:  4610003c  c.lt.s     $f0, $f16
+0x800C0034:  00000000  nop        
+0x800C0038:  45020004  bc1fl      0x800c004c
+0x800C003C:  c46e0004  lwc1       $f14, 4($v1)
+0x800C0040:  460c0280  add.s      $f10, $f0, $f12
+0x800C0044:  e44a0000  swc1       $f10, ($v0)
+0x800C0048:  c46e0004  lwc1       $f14, 4($v1)
+0x800C004C:  c4480004  lwc1       $f8, 4($v0)
+0x800C0050:  24630008  addiu      $v1, $v1, 8
+0x800C0054:  460e4081  sub.s      $f2, $f8, $f14
+0x800C0058:  4602903c  c.lt.s     $f18, $f2
+0x800C005C:  00000000  nop        
+0x800C0060:  45020003  bc1fl      0x800c0070
+0x800C0064:  4610103c  c.lt.s     $f2, $f16
+0x800C0068:  460c1081  sub.s      $f2, $f2, $f12
+0x800C006C:  4610103c  c.lt.s     $f2, $f16
+0x800C0070:  00000000  nop        
+0x800C0074:  45000002  bc1f       0x800c0080
+0x800C0078:  00000000  nop        
+0x800C007C:  460c1080  add.s      $f2, $f2, $f12
+0x800C0080:  4602a102  mul.s      $f4, $f20, $f2
+0x800C0084:  46047180  add.s      $f6, $f14, $f4
+0x800C0088:  e4460004  swc1       $f6, 4($v0)
+0x800C008C:  c4400004  lwc1       $f0, 4($v0)
+0x800C0090:  4600903c  c.lt.s     $f18, $f0
+0x800C0094:  00000000  nop        
+0x800C0098:  45020005  bc1fl      0x800c00b0
+0x800C009C:  4610003c  c.lt.s     $f0, $f16
+0x800C00A0:  460c0281  sub.s      $f10, $f0, $f12
+0x800C00A4:  10000007  b          0x800c00c4
+0x800C00A8:  e44a0004  swc1       $f10, 4($v0)
+0x800C00AC:  4610003c  c.lt.s     $f0, $f16
+0x800C00B0:  00000000  nop        
+0x800C00B4:  45000003  bc1f       0x800c00c4
+0x800C00B8:  00000000  nop        
+0x800C00BC:  460c0200  add.s      $f8, $f0, $f12
+0x800C00C0:  e4480004  swc1       $f8, 4($v0)
+0x800C00C4:  1485ffc1  bne        $a0, $a1, 0x800bffcc
+0x800C00C8:  24420008  addiu      $v0, $v0, 8
+0x800C00CC:  8fbf001c  lw         $ra, 0x1c($sp)
+0x800C00D0:  d7b40010  ldc1       $f20, 0x10($sp)
+0x800C00D4:  27bd0038  addiu      $sp, $sp, 0x38
+0x800C00D8:  03e00008  jr         $ra
+0x800C00DC:  00000000  nop        

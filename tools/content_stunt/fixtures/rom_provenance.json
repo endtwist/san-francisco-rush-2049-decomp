@@ -1,0 +1,87 @@
+{
+ "stunt1": {
+  "textures": 26,
+  "textures_found_in_rom": 26,
+  "rom_streams": [
+   "0x812BE0"
+  ],
+  "inflated_bytes": [
+   150768
+  ],
+  "vtx_loads": 158,
+  "vtx_loads_found_in_rom": 158,
+  "vtx_bytes": 68288,
+  "ram_vtx_flag_values": [
+   "4000",
+   "C000"
+  ]
+ },
+ "stunt2": {
+  "textures": 26,
+  "textures_found_in_rom": 26,
+  "rom_streams": [
+   "0x823B10"
+  ],
+  "inflated_bytes": [
+   148080
+  ],
+  "vtx_loads": 294,
+  "vtx_loads_found_in_rom": 294,
+  "vtx_bytes": 66640,
+  "ram_vtx_flag_values": [
+   "4000",
+   "C000"
+  ]
+ },
+ "stunt3": {
+  "textures": 25,
+  "textures_found_in_rom": 25,
+  "rom_streams": [
+   "0x833840"
+  ],
+  "inflated_bytes": [
+   184488
+  ],
+  "vtx_loads": 760,
+  "vtx_loads_found_in_rom": 760,
+  "vtx_bytes": 66096,
+  "ram_vtx_flag_values": [
+   "4000",
+   "C000"
+  ]
+ },
+ "stunt4": {
+  "textures": 39,
+  "textures_found_in_rom": 39,
+  "rom_streams": [
+   "0x84B5B0"
+  ],
+  "inflated_bytes": [
+   200944
+  ],
+  "vtx_loads": 345,
+  "vtx_loads_found_in_rom": 345,
+  "vtx_bytes": 96352,
+  "ram_vtx_flag_values": [
+   "4000",
+   "C000"
+  ]
+ },
+ "obstacle1": {
+  "textures": 52,
+  "textures_found_in_rom": 52,
+  "rom_streams": [
+   "0x864F40"
+  ],
+  "inflated_bytes": [
+   446744
+  ],
+  "vtx_loads": 771,
+  "vtx_loads_found_in_rom": 771,
+  "vtx_bytes": 216720,
+  "ram_vtx_flag_values": [
+   "4000",
+   "C000"
+  ]
+ }
+}

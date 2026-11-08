@@ -1,0 +1,2729 @@
+{
+ "anim_state_update": {
+  "0": {
+   "err": "port: no address for symbol sound_param_set",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/game.c",
+   "sym": "anim_state_update"
+  },
+  "1": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/blob/groups/codex_visual_tire_module_20261002/anim_tire_donor.c",
+   "sym": "anim_state_update"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_visual_motion_wrapper_b137/anim_tire_donor.c",
+   "sym": "anim_state_update"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/module_campaign_20261002/ai/visual_tire/anim_tire_donor.c",
+   "sym": "anim_state_update"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/module_campaign_20261002/reconstruction/visual_tire/anim_tire_donor.c",
+   "sym": "anim_state_update"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/module_campaign_20261002/reconstruction/visual_tire/anim_tire_generic_word.c",
+   "sym": "anim_state_update"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/render/anim_state_update/base.c",
+   "sym": "anim_state_update"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w5c/anim_state_update/best.c",
+   "sym": "anim_state_update"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w5c/anim_state_update/a0.c",
+   "sym": "anim_state_update"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w5c/anim_state_update/a1.c",
+   "sym": "anim_state_update"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w5c/anim_state_update/a2.c",
+   "sym": "anim_state_update"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w5c/anim_state_update/a3.c",
+   "sym": "anim_state_update"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_visual_motion_context_b137/anim_tire_donor.c",
+   "sym": "anim_state_update"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_visual_motion_scoped_b137/anim_tire_donor.c",
+   "sym": "anim_state_update"
+  }
+ },
+ "best_times_display": {
+  "0": {
+   "err": "port: string literal \"MARINA\" found 0 times, 0 addressed by retail code (need link map)",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/game.c",
+   "sym": "best_times_display"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/ai/best_times_display/base.c",
+   "sym": "best_times_display"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w11f/d5e64/h0.c",
+   "sym": "best_times_display"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w11f/d5e64/h1.c",
+   "sym": "best_times_display"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w11f/d5e64/h2.c",
+   "sym": "best_times_display"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w12a/comp/d5e64.c",
+   "sym": "best_times_display"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10g/best_times_display/best.c",
+   "sym": "best_times_display"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/best_times_display/bt.c",
+   "sym": "best_times_display"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10g/best_times_display/g0.c",
+   "sym": "best_times_display"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w11f/d5e64/best.c",
+   "sym": "best_times_display"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w12b/d5e64/best.c",
+   "sym": "best_times_display"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_player_results_b115/group.c",
+   "sym": "best_times_display"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_player_results_retained_b115/group.c",
+   "sym": "best_times_display"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w11f/comp/d5e64.c",
+   "sym": "best_times_display"
+  }
+ },
+ "billboard_render": {
+  "0": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/game/game.c",
+   "sym": "billboard_render"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/race/billboard_render/base.c",
+   "sym": "billboard_render"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/race/finish_state_normal/base.c",
+   "sym": "finish_state_normal"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/billboard_render/br.c",
+   "sym": "billboard_render"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/dot_billboard_context_20261005/group/billboard_render.c",
+   "sym": "billboard_render"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/dot_billboard_helpers_20261005/group/billboard_render.c",
+   "sym": "billboard_render"
+  }
+ },
+ "buffer_swap": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/entity/buffer_swap/base.c",
+   "sym": "buffer_swap"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_visual_motion_b137/group.c",
+   "sym": "buffer_swap"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_visual_motion_context_b137/group.c",
+   "sym": "buffer_swap"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_visual_motion_scoped_b137/group.c",
+   "sym": "buffer_swap"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_visual_motion_wrapper_b137/group.c",
+   "sym": "buffer_swap"
+  }
+ },
+ "camera_look_at_point": {
+  "0": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/game/game.c",
+   "sym": "camera_look_at_point"
+  },
+  "1": {
+   "err": "port: no address for symbol camera_track_entry",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/blob/groups/camera_aspect_ratio/group.c",
+   "sym": "camera_look_at_point"
+  },
+  "10": {
+   "err": "parse: unknown type name 'Camera'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w12f/camera_look_at_point/variants/cl_c1.c",
+   "sym": "camera_look_at_point"
+  },
+  "11": {
+   "err": "parse: unknown type name 'Camera'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w12f/camera_look_at_point/variants/cl_c2.c",
+   "sym": "camera_look_at_point"
+  },
+  "12": {
+   "err": "parse: unknown type name 'Camera'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w12f/camera_look_at_point/variants/cl_c3.c",
+   "sym": "camera_look_at_point"
+  },
+  "13": {
+   "err": "parse: unknown type name 'Camera'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w12f/camera_look_at_point/variants/cl_c4.c",
+   "sym": "camera_look_at_point"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/audio/camera_look_at_point/base.c",
+   "sym": "camera_look_at_point"
+  },
+  "3": {
+   "err": "parse: unknown type name 'Camera'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w11c/camera_look_at_point/best.c",
+   "sym": "camera_look_at_point"
+  },
+  "4": {
+   "err": "parse: unknown type name 'Camera'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w12f/camera_look_at_point/base.c",
+   "sym": "camera_look_at_point"
+  },
+  "5": {
+   "err": "parse: unknown type name 'Camera'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w12f/camera_look_at_point/best.c",
+   "sym": "camera_look_at_point"
+  },
+  "6": {
+   "err": "parse: unknown type name 'Camera'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w12f/camera_look_at_point/variants/ab_b1.c",
+   "sym": "camera_look_at_point"
+  },
+  "7": {
+   "err": "parse: unknown type name 'Camera'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w12f/camera_look_at_point/variants/ab_b2.c",
+   "sym": "camera_look_at_point"
+  },
+  "8": {
+   "err": "parse: unknown type name 'Camera'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w12f/camera_look_at_point/variants/ab_b3.c",
+   "sym": "camera_look_at_point"
+  },
+  "9": {
+   "err": "parse: unknown type name 'Camera'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w12f/camera_look_at_point/variants/ab_b4.c",
+   "sym": "camera_look_at_point"
+  }
+ },
+ "display_enable": {
+  "0": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/game/game.c",
+   "sym": "display_enable"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/state/display_enable/base.c",
+   "sym": "display_enable"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2g/PrevMaxPath/v2/y1.c",
+   "sym": "display_enable"
+  },
+  "11": {
+   "err": "port: no address for symbol unload_overlay",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w3c/PrevMaxPath/d1/unl.c",
+   "sym": "display_enable"
+  },
+  "12": {
+   "err": "port: no address for symbol toggle",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w3c/PrevMaxPath/d1/unl_flagptr.c",
+   "sym": "display_enable"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w3c/PrevMaxPath/u1/bothaddr.c",
+   "sym": "display_enable"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w3c/display_enable/best.c",
+   "sym": "display_enable"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w3c/PrevMaxPath/u1/base.c",
+   "sym": "display_enable"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w3c/PrevMaxPath/u2/base.c",
+   "sym": "display_enable"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_heap_load_a14/group.c",
+   "sym": "display_enable"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_heap_parent_a15/group.c",
+   "sym": "display_enable"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2g/PrevMaxPath/lead.c",
+   "sym": "display_enable"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w3c/PrevMaxPath/l0.c",
+   "sym": "display_enable"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2g/NextMaxPath/gs3/alloc_at.c",
+   "sym": "display_enable"
+  }
+ },
+ "display_list_flush": {
+  "0": {
+   "err": "port: no address for symbol gfx_task",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/game.c",
+   "sym": "display_list_flush"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/race/display_list_flush/base.c",
+   "sym": "display_list_flush"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/race/setup_state_main/base.c",
+   "sym": "setup_state_main"
+  }
+ },
+ "draw_ui_element": {
+  "0": {
+   "err": "port: no address for symbol sprite_table_data",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/game.c",
+   "sym": "draw_ui_element"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/state/draw_ui_element/base.c",
+   "sym": "draw_ui_element"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_checksum_a17/group.c",
+   "sym": "draw_ui_element"
+  },
+  "3": {
+   "err": "parse: indirection requires pointer operand ('int' invalid)",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/ipa-groups/codex_func_800C7200/group.c",
+   "sym": "draw_ui_element"
+  },
+  "4": {
+   "err": "parse: indirection requires pointer operand ('int' invalid)",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/register-ring/format_string_parse/group.c",
+   "sym": "draw_ui_element"
+  },
+  "5": {
+   "err": "parse: indirection requires pointer operand ('int' invalid)",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/register-ring/experiments/format_string_parse_internal/group.c",
+   "sym": "draw_ui_element"
+  },
+  "6": {
+   "err": "parse: indirection requires pointer operand ('int' invalid)",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/register-ring/experiments/format_string_parse_kept/group.c",
+   "sym": "draw_ui_element"
+  }
+ },
+ "dust_cloud_effect": {
+  "0": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/game/game.c",
+   "sym": "dust_cloud_effect"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/menu/dust_cloud_effect/base.c",
+   "sym": "dust_cloud_effect"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/tiny_A141/dust_cloud_effect.c",
+   "sym": "dust_cloud_effect"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_checkpoint_pad_b124/group.c",
+   "sym": "dust_cloud_effect"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_checkpoint_result_b124/group.c",
+   "sym": "dust_cloud_effect"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_checkpoint_state_b124/group.c",
+   "sym": "dust_cloud_effect"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_dust_a141/group.c",
+   "sym": "dust_cloud_effect"
+  }
+ },
+ "emitter_update": {
+  "0": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/game/game.c",
+   "sym": "particle_update"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/menu/emitter_update/base.c",
+   "sym": "emitter_update"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/menu/particle_update/base.c",
+   "sym": "particle_update"
+  }
+ },
+ "entity_anim_texture": {
+  "0": {
+   "err": "port: no address for symbol sound_param_set",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/game.c",
+   "sym": "entity_anim_texture"
+  },
+  "1": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/blob/groups/codex_visual_tire_module_20261002/entity_anim_texture.c",
+   "sym": "entity_anim_texture"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w5c/entity_anim_texture/e1.c",
+   "sym": "entity_anim_texture"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w5c/entity_anim_texture/e1b.c",
+   "sym": "entity_anim_texture"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w5c/entity_anim_texture/e2.c",
+   "sym": "entity_anim_texture"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w5c/entity_anim_texture/e3.c",
+   "sym": "entity_anim_texture"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/entity/entity_anim_texture/base.c",
+   "sym": "entity_anim_texture"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/entity/physics_velocities_M/base.c",
+   "sym": "physics_velocities_M"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w5c/entity_anim_texture/best.c",
+   "sym": "entity_anim_texture"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/game_C106/entity_anim_texture.o2.c",
+   "sym": "entity_anim_texture"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_visual_motion_context_b137/entity_anim_texture.c",
+   "sym": "entity_anim_texture"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_visual_motion_scoped_b137/entity_anim_texture.c",
+   "sym": "entity_anim_texture"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_visual_motion_wrapper_b137/entity_anim_texture.c",
+   "sym": "entity_anim_texture"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w5c/entity_anim_texture/e0.c",
+   "sym": "entity_anim_texture"
+  }
+ },
+ "entity_render_setup": {
+  "0": {
+   "err": "port: no address for symbol special_render_flag",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/game.c",
+   "sym": "entity_render_setup"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/render/entity_render_setup/base.c",
+   "sym": "entity_render_setup"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2c/entity_render_setup/_t.c",
+   "sym": "entity_render_setup"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2c/entity_render_setup/p0.c",
+   "sym": "entity_render_setup"
+  },
+  "12": {
+   "err": "parse: unknown type name 'Marker'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w2c/entity_render_setup/p1.c",
+   "sym": "entity_render_setup"
+  },
+  "13": {
+   "err": "parse: unknown type name 'Marker'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w2c/entity_render_setup/p2.c",
+   "sym": "entity_render_setup"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2c/entity_render_setup/best.c",
+   "sym": "entity_render_setup"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2c/entity_render_setup/v1/base.c",
+   "sym": "entity_render_setup"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B116/entity_render_setup_callback_abi.c",
+   "sym": "entity_render_setup"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B116/entity_render_setup_mode_flow.c",
+   "sym": "entity_render_setup"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B116/entity_render_setup_mode_flow_O2.c",
+   "sym": "entity_render_setup"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B116/entity_render_setup_native.c",
+   "sym": "entity_render_setup"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B116/entity_render_setup_shared_projection.c",
+   "sym": "entity_render_setup"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B116/entity_render_setup_visibility.c",
+   "sym": "entity_render_setup"
+  }
+ },
+ "func_80087110": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w1c/func_80087110/base.c",
+   "sym": "func_80087110"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w1c/func_80087110/best.c",
+   "sym": "func_80087110"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B86/func_80087110_width_followup.c",
+   "sym": "func_80087110"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/coordinator_readonly_20261002/cloud_PR9_texture_lead/baseline.c",
+   "sym": "func_80087110"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/large_texture_rect/compiler/baseline.c",
+   "sym": "func_80087110"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/texture_rect_compiler_boundary/both_body_do.c",
+   "sym": "func_80087110"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w4a/func_80087110/best.c",
+   "sym": "func_80087110"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B86/func_80087110_arithmetic.c",
+   "sym": "func_80087110"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B86/func_80087110_arithmetic_O2.c",
+   "sym": "func_80087110"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B86/func_80087110_bounds.c",
+   "sym": "func_80087110"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B86/func_80087110_native.c",
+   "sym": "func_80087110"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B86/func_80087110_scoped.c",
+   "sym": "func_80087110"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B86/func_80087110_texture_edge_followup.c",
+   "sym": "func_80087110"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B86/func_80087110_texture_edge_value_followup.c",
+   "sym": "func_80087110"
+  }
+ },
+ "func_800A3724": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_controller_all_entries_b131/group.c",
+   "sym": "func_800A3724"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_controller_entries_b131/group.c",
+   "sym": "func_800A3724"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_controller_list_entry_b131/group.c",
+   "sym": "func_800A3724"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_controller_native_b131/group.c",
+   "sym": "func_800A3724"
+  }
+ },
+ "func_800A7480": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near-miss/func_800A7480/base.c",
+   "sym": "func_800A7480"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800A7480/best.c",
+   "sym": "func_800A7480"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800A7480/i.c",
+   "sym": "func_800A7480"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800A7480/j.c",
+   "sym": "func_800A7480"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800A7480/k.c",
+   "sym": "func_800A7480"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800A7480/l.c",
+   "sym": "func_800A7480"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B52/func_800A7480_blue.c",
+   "sym": "func_800A7480"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B52/func_800A7480_native.c",
+   "sym": "func_800A7480"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800A7480/a.c",
+   "sym": "func_800A7480"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800A7480/d.c",
+   "sym": "func_800A7480"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800A7480/e.c",
+   "sym": "func_800A7480"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800A7480/f.c",
+   "sym": "func_800A7480"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800A7480/g.c",
+   "sym": "func_800A7480"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800A7480/h.c",
+   "sym": "func_800A7480"
+  }
+ },
+ "func_800B66B0": {
+  "0": {
+   "err": "",
+   "kind": "provisional",
+   "ok": true,
+   "path": "cloud/work/frontier/agentA/func_800B66B0/group_standin/group.c",
+   "sym": "func_800B66B0"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/agentA/func_800B66B0/best.c",
+   "sym": "func_800B66B0"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B35/func_800B66B0_break.c",
+   "sym": "func_800B66B0"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B35/func_800B66B0_limitcast.c",
+   "sym": "func_800B66B0"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B35/func_800B66B0_span.c",
+   "sym": "func_800B66B0"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/tiny_A26/func_800B66B0.c",
+   "sym": "func_800B66B0"
+  }
+ },
+ "func_800C7578": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_checksum_a17/group.c",
+   "sym": "func_800C7578"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/register-ring/format_string_parse/group.c",
+   "sym": "func_800C7578"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/register-ring/experiments/format_string_parse_internal/group.c",
+   "sym": "func_800C7578"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/register-ring/experiments/format_string_parse_kept/group.c",
+   "sym": "func_800C7578"
+  }
+ },
+ "func_800CBF2C": {
+  "0": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/blob/groups/menu_cc040_20261004/group.c",
+   "sym": "func_800CBF2C"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10g/menu_back/best.c",
+   "sym": "func_800CBF2C"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10g/menu_back/g1.c",
+   "sym": "func_800CBF2C"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10g/menu_back/g2.c",
+   "sym": "func_800CBF2C"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/s20261004/A/cc040/group.c",
+   "sym": "func_800CBF2C"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/s20261004/A/cc040/group.v1.c",
+   "sym": "func_800CBF2C"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w11a/menu_back/best.c",
+   "sym": "func_800CBF2C"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/s20261004/A/cc040/group.best.c",
+   "sym": "func_800CBF2C"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_ghost_a119/control.integer_allocations.c",
+   "sym": "func_800CBF2C"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_ghost_a119/control.pointer_allocations.c",
+   "sym": "func_800CBF2C"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_ghost_a119/control.second_menu_caller.c",
+   "sym": "func_800CBF2C"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_menu_entry_b126/context.c",
+   "sym": "func_800CBF2C"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_menu_value_b126/context.c",
+   "sym": "func_800CBF2C"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10g/menu_back/g0.c",
+   "sym": "func_800CBF2C"
+  }
+ },
+ "func_800CD798": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/tiny_A80/func_800CD798.c",
+   "sym": "func_800CD798"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/tiny_A80/group.cursor.c",
+   "sym": "func_800CD798"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/register-ring/experiments/format_string_parse_kept/group.c",
+   "sym": "func_800CD798"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/tiny_A80/group.per_case_cursor.c",
+   "sym": "func_800CD798"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_resource_a80/group.c",
+   "sym": "func_800CD798"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_resource_a80_internal/control.keep_only.c",
+   "sym": "func_800CD798"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_resource_a80_internal/control.result.c",
+   "sym": "func_800CD798"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_resource_a80_internal/control.typed_records.c",
+   "sym": "func_800CD798"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_resource_a80_internal/group.c",
+   "sym": "func_800CD798"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/register-ring/format_string_parse/group.c",
+   "sym": "func_800CD798"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/register-ring/experiments/format_string_parse_internal/group.c",
+   "sym": "func_800CD798"
+  }
+ },
+ "func_800CD8EC": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_records_a90/group.c",
+   "sym": "func_800CD8EC"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/register-ring/format_string_parse/group.c",
+   "sym": "func_800CD8EC"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/register-ring/experiments/format_string_parse_internal/group.c",
+   "sym": "func_800CD8EC"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/register-ring/experiments/format_string_parse_kept/group.c",
+   "sym": "func_800CD8EC"
+  }
+ },
+ "func_800D348C": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/dot_camera_path_contracts/group.c",
+   "sym": "func_800D348C"
+  },
+  "1": {
+   "err": "parse: unknown type name 'CameraCar'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/dot_camera_path_contracts/helper_seed.c",
+   "sym": "func_800D348C"
+  }
+ },
+ "func_800D5E64": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10g/best_times_display/best.c",
+   "sym": "func_800D5E64"
+  },
+  "1": {
+   "err": "parse: unknown type name 's8'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w11f/d5e64/base_early.c",
+   "sym": "func_800D5E64"
+  },
+  "10": {
+   "err": "parse: unknown type name 's8'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w11f/d5e64/alt_d_body.c",
+   "sym": "func_800D5E64"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w11f/d5e64/h0.c",
+   "sym": "func_800D5E64"
+  },
+  "12": {
+   "err": "port: no address for symbol rdy",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w11f/d5e64/h1.c",
+   "sym": "func_800D5E64"
+  },
+  "13": {
+   "err": "port: no address for symbol rdy",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w11f/d5e64/h2.c",
+   "sym": "func_800D5E64"
+  },
+  "2": {
+   "err": "port: no address for symbol rdy",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w11f/d5e64/best.c",
+   "sym": "func_800D5E64"
+  },
+  "3": {
+   "err": "parse: unknown type name 's8'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w11f/d5e64/best_body.c",
+   "sym": "func_800D5E64"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w12b/d5e64/best.c",
+   "sym": "func_800D5E64"
+  },
+  "5": {
+   "err": "parse: unknown type name 'Vehicle2056'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w12b/d5e64/best_body.c",
+   "sym": "func_800D5E64"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_player_results_b115/group.c",
+   "sym": "func_800D5E64"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_player_results_retained_b115/group.c",
+   "sym": "func_800D5E64"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10g/best_times_display/g0.c",
+   "sym": "func_800D5E64"
+  },
+  "9": {
+   "err": "port: no address for symbol rdy",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/w11f/comp/d5e64.c",
+   "sym": "func_800D5E64"
+  }
+ },
+ "func_800DA2C0": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/best.c",
+   "sym": "func_800DA2C0"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/a.c",
+   "sym": "func_800DA2C0"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/v/l3.c",
+   "sym": "func_800DA2C0"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/v/l4.c",
+   "sym": "func_800DA2C0"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/v/l5.c",
+   "sym": "func_800DA2C0"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/v/tmp.c",
+   "sym": "func_800DA2C0"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/b.c",
+   "sym": "func_800DA2C0"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/c.c",
+   "sym": "func_800DA2C0"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/d.c",
+   "sym": "func_800DA2C0"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/e.c",
+   "sym": "func_800DA2C0"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/v/g1.c",
+   "sym": "func_800DA2C0"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/v/g2.c",
+   "sym": "func_800DA2C0"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/v/l1.c",
+   "sym": "func_800DA2C0"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10e/func_800DA2C0/v/l2.c",
+   "sym": "func_800DA2C0"
+  }
+ },
+ "func_800E762C": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near-miss/func_800E762C/base.c",
+   "sym": "func_800E762C"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/best.c",
+   "sym": "func_800E762C"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/c/0_ptrlt_b.c",
+   "sym": "func_800E762C"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/c/1_goto_a.c",
+   "sym": "func_800E762C"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/c/1_goto_b.c",
+   "sym": "func_800E762C"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/c/1_ptr_a.c",
+   "sym": "func_800E762C"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/tiny_A30/func_800E762C.c",
+   "sym": "func_800E762C"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/a.c",
+   "sym": "func_800E762C"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/p.c",
+   "sym": "func_800E762C"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/c/0_goto_a.c",
+   "sym": "func_800E762C"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/c/0_goto_b.c",
+   "sym": "func_800E762C"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/c/0_ptr_a.c",
+   "sym": "func_800E762C"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/c/0_ptr_b.c",
+   "sym": "func_800E762C"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_800E762C/c/0_ptrlt_a.c",
+   "sym": "func_800E762C"
+  }
+ },
+ "func_80100B8C": {
+  "0": {
+   "err": "port: no address for symbol font_set",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/blob/groups/credits_scroll_grp/gr3_d.c",
+   "sym": "func_80100B8C"
+  },
+  "1": {
+   "err": "port: no address for symbol font_set",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/s20261004/E/gr3_d.c",
+   "sym": "func_80100B8C"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/s20261004/E/oc2.c",
+   "sym": "func_80100B8C"
+  },
+  "3": {
+   "err": "port: no address for symbol font_set",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/s20261004/E/credits_scroll_group/gr3_d.c",
+   "sym": "func_80100B8C"
+  },
+  "4": {
+   "err": "parse: unknown type name 's32'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/s20261004/E/src/timer.c",
+   "sym": "func_80100B8C"
+  },
+  "5": {
+   "err": "parse: unknown type name 's32'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/s20261004/E/src/timer_f12.c",
+   "sym": "func_80100B8C"
+  },
+  "6": {
+   "err": "parse: unknown type name 's32'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/s20261004/E/var/b1.c",
+   "sym": "func_80100B8C"
+  },
+  "7": {
+   "err": "parse: unknown type name 's32'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/s20261004/E/var/b2.c",
+   "sym": "func_80100B8C"
+  }
+ },
+ "func_80100D5C": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80102448/group.c",
+   "sym": "func_80100D5C"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80102980/group.c",
+   "sym": "func_80100D5C"
+  }
+ },
+ "func_80102448": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80102448/group.c",
+   "sym": "func_80102448"
+  }
+ },
+ "func_80102980": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80102980/group.c",
+   "sym": "func_80102980"
+  }
+ },
+ "func_80102F30": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80102448/group.c",
+   "sym": "func_80102F30"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80102980/group.c",
+   "sym": "func_80102F30"
+  }
+ },
+ "func_80103D28": {
+  "0": {
+   "err": "parse: indirection requires pointer operand ('int' invalid)",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/registered-heads/seeds/func_80103D28/group.c",
+   "sym": "func_80103D28"
+  }
+ },
+ "func_80105480": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80103D28/group.c",
+   "sym": "func_80105480"
+  }
+ },
+ "func_80105EA8": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80105EA8/group.c",
+   "sym": "func_80105EA8"
+  }
+ },
+ "func_80107EDC": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80107EDC/group.c",
+   "sym": "func_80107EDC"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/dynamic_difficulty/dd.c",
+   "sym": "func_80107EDC"
+  }
+ },
+ "func_80108154": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80108154/group.c",
+   "sym": "func_80108154"
+  }
+ },
+ "func_801084D4": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_801084D4/group.c",
+   "sym": "func_801084D4"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/catchup_logic/cu.c",
+   "sym": "func_801084D4"
+  }
+ },
+ "func_80108AB0": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80108AB0/group.c",
+   "sym": "func_80108AB0"
+  }
+ },
+ "func_80109F54": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_80109F54/group.c",
+   "sym": "func_80109F54"
+  }
+ },
+ "func_8010B5D0": {
+  "0": {
+   "err": "parse: indirection requires pointer operand ('int' invalid)",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/registered-heads/seeds/func_8010B5D0/group.c",
+   "sym": "func_8010B5D0"
+  }
+ },
+ "func_8010B7FC": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_8010B7FC/group.c",
+   "sym": "func_8010B7FC"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_heads_A2/group.c",
+   "sym": "func_8010B7FC"
+  }
+ },
+ "func_8010BC84": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/registered-heads/seeds/func_8010BC84/group.c",
+   "sym": "func_8010BC84"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/reconnect_attempt/rc.c",
+   "sym": "func_8010BC84"
+  }
+ },
+ "func_8010EA08": {
+  "0": {
+   "err": "parse: indirection requires pointer operand ('int' invalid)",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/registered-heads/seeds/func_8010EA08/group.c",
+   "sym": "func_8010EA08"
+  }
+ },
+ "func_8010F218": {
+  "0": {
+   "err": "parse: indirection requires pointer operand ('int' invalid)",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/registered-heads/seeds/func_8010F218/group.c",
+   "sym": "func_8010F218"
+  },
+  "1": {
+   "err": "parse: indirection requires pointer operand ('int' invalid)",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/registered-heads/seeds/func_8010EA08/group.c",
+   "sym": "func_8010F218"
+  }
+ },
+ "func_8010FBE0": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_8010FBE0/best.c",
+   "sym": "func_8010FBE0"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/newtargets_hi/a_func_8010FBE0.c",
+   "sym": "func_8010FBE0"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_8010FBE0/b/ptr.c",
+   "sym": "func_8010FBE0"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_8010FBE0/b/vol.c",
+   "sym": "func_8010FBE0"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_8010FBE0/c/sep.c",
+   "sym": "func_8010FBE0"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_8010FBE0/c/tvar.c",
+   "sym": "func_8010FBE0"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/newtargets_hi/b_func_8010FBE0.c",
+   "sym": "func_8010FBE0"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/newtargets_hi/c_func_8010FBE0.c",
+   "sym": "func_8010FBE0"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/newtargets_hi/d_func_8010FBE0.c",
+   "sym": "func_8010FBE0"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/newtargets_hi/e_func_8010FBE0.c",
+   "sym": "func_8010FBE0"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/tiny_A116/func_8010FBE0.c",
+   "sym": "func_8010FBE0"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/tiny_A50/func_8010FBE0.c",
+   "sym": "func_8010FBE0"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_8010FBE0/a.c",
+   "sym": "func_8010FBE0"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w9d/func_8010FBE0/b/def.c",
+   "sym": "func_8010FBE0"
+  }
+ },
+ "game_results_render": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/race/game_results_render/base.c",
+   "sym": "game_results_render"
+  }
+ },
+ "gfx_setup_e700": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/entity/gfx_setup_e700/base.c",
+   "sym": "gfx_setup_e700"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_audio_queue_a31/group.c",
+   "sym": "gfx_setup_e700"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_audio_state_b113/group.c",
+   "sym": "gfx_setup_e700"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_audio_state_success_b113/group.c",
+   "sym": "gfx_setup_e700"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_audio_value_a158/group.c",
+   "sym": "gfx_setup_e700"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_audio_values_a139/group.c",
+   "sym": "gfx_setup_e700"
+  }
+ },
+ "graphics_chunk": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near-miss/graphics_chunk/base.c",
+   "sym": "graphics_chunk"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/race/graphics_chunk/base.c",
+   "sym": "graphics_chunk"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B61/graphics_chunk_O2.c",
+   "sym": "graphics_chunk"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B61/graphics_chunk_byte.c",
+   "sym": "graphics_chunk"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B61/graphics_chunk_native.c",
+   "sym": "graphics_chunk"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B61/graphics_chunk_phases.c",
+   "sym": "graphics_chunk"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B61/graphics_chunk_refresh.c",
+   "sym": "graphics_chunk"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B61/graphics_chunk_scope.c",
+   "sym": "graphics_chunk"
+  }
+ },
+ "highscore_entry_anim": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/vehicle/highscore_entry_anim/base.c",
+   "sym": "highscore_entry_anim"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/highscore_entry_anim/group.c",
+   "sym": "highscore_entry_anim"
+  }
+ },
+ "object_bytes23_sum": {
+  "0": {
+   "err": "port: no address for symbol current_object",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/game.c",
+   "sym": "object_bytes23_sum"
+  },
+  "1": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/blob/groups/codex_sound_channel_extra/group.c",
+   "sym": "object_bytes23_sum"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/s20261004/E/gr3.c",
+   "sym": "object_bytes23_sum"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/s20261004/E/oc2.c",
+   "sym": "object_bytes23_sum"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w11h/object_bytes/cand.c",
+   "sym": "object_bytes23_sum"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w12e/ob/k1.c",
+   "sym": "object_bytes23_sum"
+  },
+  "2": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/blob/groups/credits_scroll_grp/gr3.c",
+   "sym": "object_bytes23_sum"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/audio/object_bytes23_sum/base.c",
+   "sym": "object_bytes23_sum"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w12e/ob_base.c",
+   "sym": "object_bytes23_sum"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w11h/object_bytes/best.c",
+   "sym": "object_bytes23_sum"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w12e/object_bytes/best.c",
+   "sym": "object_bytes23_sum"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w12e/object_bytes/best_sum_global_v2.c",
+   "sym": "object_bytes23_sum"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_sound_channel_extra/group.c",
+   "sym": "object_bytes23_sum"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/ipa-groups/codex_state_utility_a8/group.c",
+   "sym": "object_bytes23_sum"
+  }
+ },
+ "particle_lifetime_set": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/audio/particle_lifetime_set/base.c",
+   "sym": "particle_lifetime_set"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10b/particle_lifetime_set/base.c",
+   "sym": "particle_lifetime_set"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B106/particle_lifetime_set_word_handle.c",
+   "sym": "particle_lifetime_set"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B106/particle_lifetime_set_word_handle_O2.c",
+   "sym": "particle_lifetime_set"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10b/particle_lifetime_set/alt_motion_pointer.c",
+   "sym": "particle_lifetime_set"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10b/particle_lifetime_set/alt_scale_after_address.c",
+   "sym": "particle_lifetime_set"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10b/particle_lifetime_set/best.c",
+   "sym": "particle_lifetime_set"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w11d/particle_lifetime_set/base.c",
+   "sym": "particle_lifetime_set"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w11d/particle_lifetime_set/best.c",
+   "sym": "particle_lifetime_set"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w7c/particle_lifetime_set/best.c",
+   "sym": "particle_lifetime_set"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B106/particle_lifetime_set_name_cursor.c",
+   "sym": "particle_lifetime_set"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B106/particle_lifetime_set_native.c",
+   "sym": "particle_lifetime_set"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B106/particle_lifetime_set_rgba.c",
+   "sym": "particle_lifetime_set"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B106/particle_lifetime_set_scalar_views.c",
+   "sym": "particle_lifetime_set"
+  }
+ },
+ "particle_render": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/audio/particle_render/base.c",
+   "sym": "particle_render"
+  }
+ },
+ "particles_update": {
+  "0": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/game/game.c",
+   "sym": "particles_update"
+  },
+  "1": {
+   "err": "port: no address for symbol gParticles",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/particles.c",
+   "sym": "particles_update"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/audio/particles_update/base.c",
+   "sym": "particles_update"
+  },
+  "3": {
+   "err": "parse: CANDIDATE must name the exact candidate",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/frontier/dot_frame_dispatch_20261005/host.c",
+   "sym": "particles_update"
+  }
+ },
+ "place_cars_in_order": {
+  "0": {
+   "err": "port: no address for symbol num_active_cars",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/drone.c",
+   "sym": "place_cars_in_order"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/race/place_cars_in_order/base.c",
+   "sym": "place_cars_in_order"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2j/render_large_objects/v/a03.c",
+   "sym": "place_cars_in_order"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2j/render_large_objects/v/a04.c",
+   "sym": "place_cars_in_order"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2j/render_large_objects/v/a05.c",
+   "sym": "place_cars_in_order"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2j/render_large_objects/v/a06.c",
+   "sym": "place_cars_in_order"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B56/place_cars_in_order_accumulate.c",
+   "sym": "place_cars_in_order"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B56/place_cars_in_order_byte.c",
+   "sym": "place_cars_in_order"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B56/place_cars_in_order_native.c",
+   "sym": "place_cars_in_order"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B56/place_cars_in_order_records.c",
+   "sym": "place_cars_in_order"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B56/place_cars_in_order_refresh.c",
+   "sym": "place_cars_in_order"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B56/place_cars_in_order_symbols.c",
+   "sym": "place_cars_in_order"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2j/render_large_objects/v/a01.c",
+   "sym": "place_cars_in_order"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w2j/render_large_objects/v/a02.c",
+   "sym": "place_cars_in_order"
+  }
+ },
+ "props_render": {
+  "0": {
+   "err": "port: no address for symbol net_host_state",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/game.c",
+   "sym": "props_render"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/race/props_render/base.c",
+   "sym": "props_render"
+  }
+ },
+ "render_thread_entry": {
+  "0": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/libultra/thread/render_thread_entry/base.c",
+   "sym": "render_thread_entry"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B87/render_thread_entry_native.c",
+   "sym": "render_thread_entry"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B87/render_thread_entry_native_O2.c",
+   "sym": "render_thread_entry"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/near_miss_B87/render_thread_entry_status.c",
+   "sym": "render_thread_entry"
+  }
+ },
+ "skid_mark_render": {
+  "0": {
+   "err": "port: no address for symbol skid_mark_count",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/game.c",
+   "sym": "skid_mark_render"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/race/skid_mark_render/base.c",
+   "sym": "skid_mark_render"
+  }
+ },
+ "time_result_display": {
+  "0": {
+   "err": "port: string literal \"%d:%02d.%02d\" found 0 times, 0 addressed by retail code (need link map)",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/game/game.c",
+   "sym": "time_result_display"
+  },
+  "1": {
+   "err": "port: no address for symbol font_set",
+   "kind": "draft_c",
+   "ok": false,
+   "path": "src/blob/groups/credits_scroll_grp/gr3_c.c",
+   "sym": "time_result_display"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/ai/time_result_display/base.c",
+   "sym": "time_result_display"
+  },
+  "3": {
+   "err": "port: no address for symbol font_set",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/s20261004/E/credits_scroll.c",
+   "sym": "time_result_display"
+  },
+  "4": {
+   "err": "port: no address for symbol font_set",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/s20261004/E/gr3_c.c",
+   "sym": "time_result_display"
+  },
+  "5": {
+   "err": "port: no address for symbol font_set",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/s20261004/E/credits_scroll_group/gr3_c.c",
+   "sym": "time_result_display"
+  },
+  "6": {
+   "err": "parse: use of undeclared identifier 's32'",
+   "kind": "attempt",
+   "ok": false,
+   "path": "cloud/work/s20261004/E/src/credits2.c",
+   "sym": "time_result_display"
+  }
+ },
+ "world_effect_update": {
+  "0": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/game/game.c",
+   "sym": "world_effect_update"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/menu/world_effect_update/base.c",
+   "sym": "world_effect_update"
+  },
+  "10": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10f/world_effect_update/d.c",
+   "sym": "world_effect_update"
+  },
+  "11": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10f/world_effect_update/e.c",
+   "sym": "world_effect_update"
+  },
+  "12": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10f/world_effect_update/f.c",
+   "sym": "world_effect_update"
+  },
+  "13": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10f/world_effect_update/g.c",
+   "sym": "world_effect_update"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10f/world_effect_update/best.c",
+   "sym": "world_effect_update"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/game_C48/world_effect_update.c",
+   "sym": "world_effect_update"
+  },
+  "4": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/game_C48/world_effect_update.carriers.c",
+   "sym": "world_effect_update"
+  },
+  "5": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/game_C48/world_effect_update.forward.c",
+   "sym": "world_effect_update"
+  },
+  "6": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/game_C48/world_effect_update.o3.c",
+   "sym": "world_effect_update"
+  },
+  "7": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10f/world_effect_update/a.c",
+   "sym": "world_effect_update"
+  },
+  "8": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10f/world_effect_update/b.c",
+   "sym": "world_effect_update"
+  },
+  "9": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/frontier/w10f/world_effect_update/c.c",
+   "sym": "world_effect_update"
+  }
+ },
+ "world_object_destroy": {
+  "0": {
+   "err": "",
+   "kind": "draft_c",
+   "ok": true,
+   "path": "src/game/game.c",
+   "sym": "world_object_destroy"
+  },
+  "1": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "work/game/menu/world_object_destroy/base.c",
+   "sym": "world_object_destroy"
+  },
+  "2": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/tiny_A83/world_object_destroy.c",
+   "sym": "world_object_destroy"
+  },
+  "3": {
+   "err": "",
+   "kind": "attempt",
+   "ok": true,
+   "path": "cloud/work/tiny_A83/world_object_destroy.intrinsic.c",
+   "sym": "world_object_destroy"
+  }
+ }
+}

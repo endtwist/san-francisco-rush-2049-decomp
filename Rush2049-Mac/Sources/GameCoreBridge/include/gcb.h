@@ -1,0 +1,146 @@
+/* GameCoreBridge — the app's only door into gamecore (docs/061).
+ * gamecore runs the game on an 8 MB RDRAM mirror (N64 addresses, big-endian
+ * bytes); this header exposes plain host types to Swift. Not ROM code. */
+#ifndef GCB_H
+#define GCB_H
+#include <stdint.h>
+#include <stddef.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct {
+    float pos[3];        /* car+0x22C world position (ft; ROM x,y,z) */
+    float vel[3];        /* car+0x220 world velocity (ft/s) */
+    float M[9];          /* car+0x2EC body->world rotation, row-major as stored */
+    float speed;         /* |vel| ft/s */
+    int   rpm;           /* car+0x7D0 (s16) */
+    int   gear;          /* car+0x730 (s8) */
+    float steer, gas, brake;  /* car+0x720 / +0x72C / +0x728 (input chain outputs) */
+    int   lap;           /* car+0x7E8 */
+    int   nextCp;        /* car+0x7E4 */
+    int   place;         /* record+0xEE (0 = first) */
+    int   finished;      /* record+0xEF */
+    float finishTime;    /* record+0xF0 */
+    float raceDist;      /* record+0x100 */
+    int   kind;          /* car+0x7CC: 2 human, 1 AI */
+} GcbCar;
+
+/* Start-up: runtime + merged registries (wave 1 + wave 2 + hand adapters). */
+int  gcb_init(void);
+/* Load an 8 MB RDRAM image (raw .bin, or gzip .bin.gz). Returns bytes or -1. */
+long gcb_load_snapshot(const char *path);
+/* Load base image then XOR a second gzip image over it (Track 1 car variants,
+ * scripts/make_snapshots.sh). */
+long gcb_load_snapshot_xor(const char *base_gz, const char *xor_gz);
+/* Save the current mirror (raw) — debugging. */
+int  gcb_save_snapshot(const char *path);
+long  gcb_snapshot_read(const char *path, uint32_t addr, void *out, long len);   /* bytes of a start image, live mirror untouched */
+
+/* Controller port p (0..3): raw OSContPad button word (N64 bits: A 0x8000,
+ * B 0x4000, Z 0x2000, START 0x1000, DU..DR 0x0800..0x0100, L 0x20, R 0x10,
+ * CU..CR 0x08..0x01) and stick bytes (-80..80 typical). Applied on next step. */
+void gcb_set_pad(int port, uint16_t buttons, int8_t sx, int8_t sy);
+
+/* One 1/60 s sim tick: host pad read chain (0x800E73D8, 0x800E7134,
+ * 0x800C997C) -> race_sim_step 0x800E6AF8 (gamecore/race, V3: clock, car
+ * controls, players, AI round-robin, players_race_update) -> BRIDGE calls
+ * still host-side (0x800E847C, race_check_checkpoints, GO flip; docs/064
+ * sec. 4). GCB_STEP_AI off = HOST dev switch: AI car updates skipped.
+ * Returns 0 ok. */
+int  gcb_step(int flags);
+long gcb_ticks(void);          /* ticks run since start */
+long gcb_ai_skipped(void);     /* AI car updates skipped by the dev switch */
+#define GCB_STEP_AI       1
+#define GCB_STEP_RACE     2
+#define GCB_STEP_INPUT    4
+#define GCB_STEP_HANDPHYS 8   /* use gamecore/physics hand ports for pre_phase+integrate */
+
+int   gcb_num_cars(void);
+int   gcb_player_car(void);
+void  gcb_car(int i, GcbCar *out);
+/* teleport/orient a car (pos ft, M row-major), zero velocities */
+void  gcb_place_car(int i, const float pos[3], const float M[9]);
+
+/* race globals */
+float gcb_race_time(void);      /* record[player]+4 or race clock */
+int   gcb_laps_to_win(void);
+void  gcb_set_laps_to_win(int n);
+int   gcb_num_checkpoints(void);
+void  gcb_checkpoint(int i, float pos[3]);
+
+/* HUD (gamecore/hud bodies) */
+void  gcb_hud_speed_digits(float v, char out[4]);   /* 0x800EF8F4 body */
+void  gcb_hud_clock(float seconds, char out[10]);   /* 0x8010761C body */
+
+/* HOST fault guard (gcb.c): faults caught in ported code, last message */
+long  gcb_fault_count(void);
+const char *gcb_last_fault(void);
+/* ROM HUD element callbacks run through a recording text sink
+ * (gamecore/hud: 0x800EF8F4 speedo, 0x8010761C race clock). The game's text
+ * system is not decompiled; the host draws the recorded calls with the ROM
+ * font. char widths per font id come from the host (ROM font metrics). */
+typedef struct { int16_t x, y; int32_t color, font; char s[8]; } GcbText;
+void gcb_set_char_widths(int font, const int32_t widths[128]);
+int  gcb_hud_text(GcbText *out, int max);           /* returns count */
+/* 0x80109468 minimap raster on the game's own MAP element object: writes
+ * a size x size 8-bit copy (0..15) of its 4-bit texture; returns size or 0. */
+int  gcb_hud_minimap(uint8_t *out, int max_bytes, int *size);
+/* map transform for car dots: same math as 0x80109468 (min/max/size) */
+int  gcb_minimap_project(float x, float z, int size, float *col, float *row);
+/* car body index (0..12) of race slot i: Config.body 0x80153E88 + i*8 + 1 */
+int  gcb_car_body(int slot);
+int  gcb_track_id(void);                    /* 0x80151CE8 checkpoint header +0 */
+uint32_t gcb_game_state(void);              /* 0x801174B4 */
+
+/* TEST DRIVER (host, not ROM code): stick x that steers the player toward
+ * the ROM road graph (0x801407F0) `ahead` nodes past its nearest node.
+ * Used only for unattended runs (RUSH_AUTOPILOT) — it produces pad input,
+ * the car is still driven by the ROM physics. */
+int8_t gcb_autopilot_stick(int ahead);
+
+/* ---- audio (docs/063 sec. 5): gamecore/audio high-level mixer bridge.
+ * Silent until the MusyX CPU engine runs natively and submits tasks. */
+void     gcb_audio_init(double rate, int interp);   /* interp: 0 cubic, 1 sinc (GC_MIX_INTERP_*) */
+int      gcb_audio_render(float *interleaved_lr, int frames);  /* real-time thread */
+void     gcb_audio_set_gain(float g);
+int      gcb_audio_buffered(void);
+unsigned gcb_audio_underruns(void);
+long     gcb_audio_tasks(void);                     /* audio OSTasks submitted */
+int      gcb_audio_submit_task(uint32_t data_ptr, uint32_t nsfd);
+
+/* ---- HLE renderer feed (docs/065 phase 2) ----
+ * The game's frame DL on the mirror -> gamecore/render rdl_run_frame ->
+ * "RDLF" packed blob (rdl_pack_frame) -> RenderHLE RHLEFrame(packed:).
+ * Fast probe on the main thread (no texture decode; hash of geometry + draw
+ * state; returns draws, 0 = no gfx task; source 1 = task captured at the RSP
+ * hook, 2 = VI-displayed task in RDRAM), then the slow build (texture decode
+ * + docs/062 keys) on a private copy of the mirror, off the main thread. */
+int   gcb_hle_probe(uint64_t *hash, uint32_t *task, int *source);
+void *gcb_hle_snapshot(void);
+int   gcb_hle_build(void *rdram_copy, uint32_t task, uint8_t **packed, size_t *len);
+void  gcb_hle_free(void *p);
+void  gcb_hle_set_aspect(float aspect);   /* docs/065 sec. 7 host view (4/3 = ROM) */
+/* tests: probe + build when *hash changed; *packed_len = blob size built (0 = none) */
+int   gcb_hle_frame(uint64_t *hash, uint32_t *task, int *source, size_t *packed_len);
+long gcb_gfx_tasks(void);
+
+/* counters for the debug overlay */
+long  gcb_port_calls(void);
+long  gcb_unported_calls(void);
+int   gcb_registry_size(void);
+int   gcb_hand_lane_entries(void);   /* entries from ported/hand built-ins + discovered lanes */
+
+/* raw mirror access for diagnostics */
+float    gcb_rf32(uint32_t addr);
+uint32_t gcb_ru32(uint32_t addr);
+void     gcb_wf32(uint32_t addr, float v);
+void     gcb_wu8(uint32_t addr, uint8_t v);
+uint8_t  gcb_ru8(uint32_t addr);
+int16_t  gcb_rs16(uint32_t addr);
+void     gcb_ws16(uint32_t addr, int16_t v);
+
+#ifdef __cplusplus
+}
+#endif
+#endif

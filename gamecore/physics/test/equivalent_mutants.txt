@@ -1,0 +1,11 @@
+# Reviewed semantically equivalent mutants (docs/067 sec. 2). TARGET<TAB>line substring<TAB>mutation<TAB>reason
+phase_a	if (LDF(car + 0x5CC + 4 * u) > 3.0f)	> -> >=	clamp at its bound: x == 3 is set to 3 either way
+phase_a	else if (LDF(car + 0x5CC + 4 * u) < -3.0f)	< -> <=	clamp at its bound
+phase_d	if (s > 1.0f)	> -> >=	clamp at its bound
+ai_drive	if (t < 0.0f)	< -> <=	clamp at its bound (t == 0 -> 0)
+ai_drive	else if (1.0f < t)	< -> <=	clamp at its bound (t == 1 -> 1)
+ai_drive	path_search(1, car, nav);	1 -> 2	0x800E451C only tests the flag against zero (beqz a0 at 0x800E454C; a0 is reused after)
+ai_path_nearest	while (i < 0) i += 	< -> <=	i == 0 becomes n and the next loop subtracts n again
+phase_a_tail	STF(p + 4 * k, LDF(a + 0x794 + 4 * k) + LDF(p + 4 * k));	< -> <=	the 4th element lands on q+0 (frame), which 0x800A61B0 overwrites before any read
+phase_a_tail	STF(p + 4 * k, LDF(p + 4 * k) - LDF(b + 0x794 + 4 * k));	< -> <=	the 4th element lands on q+0 (frame), overwritten by 0x800A61B0 before any read
+phase_a_tail	STF(d + 4 * k, LDF(car + 0x794 + 4 * k) - LDF(o + 0x794 + 4 * k));	< -> <=	the 4th element lands on p+0 (frame), which 0x8009E820 overwrites before any read; the l sum reads d[0..2] only

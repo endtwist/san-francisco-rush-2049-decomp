@@ -1,0 +1,16 @@
+# ADDR NAME MAXCAP SKIP EVERY [e]: functions whose effectful activations are rare (init / first-frame / state-change),
+# effect mode from the first hit
+800F0100 skid_mark_render 4 0 1 e
+8008C884 entity_render_setup 4 0 1 e
+800F6AB8 props_render 4 0 1 e
+800DA2C0 func_800DA2C0 4 0 1 e
+800CD8EC func_800CD8EC 4 0 1 e
+80108AB0 func_80108AB0 6 0 1 e
+80104A58 highscore_entry_anim 2 0 1
+800FF298 game_results_render 4 0 1 e
+80102F30 func_80102F30 4 0 1 e
+80105480 func_80105480 4 0 1 e
+8010F218 func_8010F218 4 0 1 e
+8010BC84 func_8010BC84 4 0 1 e
+80100B8C func_80100B8C 4 0 1 e
+800EB690 world_object_destroy 6 0 1 e

@@ -1,0 +1,5 @@
+# Functions that transform + compile but stay OUT of the registry and the
+# production build (gen_all.py; generated file + manifest still written).
+# Format: NAME reason
+car_setup_confirm gamecore/ported/test/test_prod.c (not owned by tools/port) uses 0x800D1CE0 as its "unported callee -> loud stub" probe; registering it fails the production smoke test. Release (delete this line) once test_prod.c probes an unmatched address (e.g. 0x800C3AD0). Oracle-validated with a scratch registry that includes it.
+audio_frame_sync context port (data/context_ports.txt). Registering it makes the app's track2 race write the frame display list (Rush2049-Mac GameCoreTests.testHLEFrameFromMirror asserts the DL does NOT change: "DL builders not ported"; verified both ways 2026-11-08). Its allocate path (audio_dma_sync PI DMA + osRecvMesg thread switch) has NO oracle evidence (mipsi REF faults "eret"); only the found-slot path agrees (5 direct lines, VACUOUS). Release once the alloc path is validated and the app lane updates that assertion.

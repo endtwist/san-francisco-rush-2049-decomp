@@ -1,0 +1,3910 @@
+{
+ "dumps": [
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+   "fixture"
+  ],
+  [
+   "${M64CTL}/a1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/a2.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/ai_live.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/b1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/b2.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/b3.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/c1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_1200.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_1500.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_1800.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_600.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_900.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/full_a.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/full_b.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/menu_dl_main.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/menu_dl_p1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_T4.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_carselect.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_carselect_ds.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_menu.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_new.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_now.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_race.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_race3.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/s_after.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/s_before.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/test_d.bin",
+   "m64ctl"
+  ]
+ ],
+ "contexts": {
+  "AdjustSteer": [
+   0,
+   0
+  ],
+  "Effects_UpdateEmitters": [
+   8,
+   8
+  ],
+  "InitMaxPath": [
+   0,
+   0
+  ],
+  "Input_ApplyPadConfig": [
+   8,
+   8
+  ],
+  "Input_InitPadHandlers": [
+   0,
+   0
+  ],
+  "Input_ProcessGameplayPad": [
+   0,
+   6
+  ],
+  "Input_SetAnalogBounds": [
+   8,
+   8
+  ],
+  "Input_SetPadEnabledFlag": [
+   8,
+   8
+  ],
+  "Input_SetPadSecondaryFlag": [
+   8,
+   8
+  ],
+  "MP_TargetSpeed": [
+   0,
+   0
+  ],
+  "MP_TargetSteerPos": [
+   0,
+   0
+  ],
+  "NextMaxPath": [
+   0,
+   0
+  ],
+  "PhysicsObjectList_Update": [
+   0,
+   0
+  ],
+  "PrevMaxPath": [
+   8,
+   8
+  ],
+  "UpdateActiveObjects": [
+   0,
+   0
+  ],
+  "ambient_sound_set": [
+   8,
+   8
+  ],
+  "ambient_sounds_clear": [
+   8,
+   8
+  ],
+  "assign_default_paths": [
+   0,
+   0
+  ],
+  "audio_buffer_sync": [
+   0,
+   0
+  ],
+  "audio_channel_alloc": [
+   8,
+   8
+  ],
+  "audio_channel_reset": [
+   0,
+   0
+  ],
+  "audio_distance_atten": [
+   0,
+   0
+  ],
+  "audio_dma_sync": [
+   8,
+   8
+  ],
+  "audio_doppler": [
+   0,
+   0
+  ],
+  "audio_dsp_process": [
+   8,
+   8
+  ],
+  "audio_effect_process": [
+   0,
+   0
+  ],
+  "audio_effect_remove": [
+   0,
+   0
+  ],
+  "audio_helper": [
+   8,
+   8
+  ],
+  "audio_loop_control": [
+   8,
+   8
+  ],
+  "audio_occlusion": [
+   8,
+   8
+  ],
+  "audio_output_setup": [
+   8,
+   8
+  ],
+  "audio_pitch_adjust": [
+   0,
+   0
+  ],
+  "audio_queue_process": [
+   0,
+   0
+  ],
+  "audio_reverb_update": [
+   8,
+   8
+  ],
+  "audio_start": [
+   0,
+   0
+  ],
+  "audio_task_complete": [
+   0,
+   0
+  ],
+  "audio_update_a": [
+   0,
+   0
+  ],
+  "audio_update_b": [
+   0,
+   0
+  ],
+  "audio_update_c": [
+   0,
+   0
+  ],
+  "audio_voice_set": [
+   8,
+   8
+  ],
+  "audio_volume_pan": [
+   0,
+   0
+  ],
+  "battle_mode_setup": [
+   8,
+   8
+  ],
+  "callback_init": [
+   0,
+   0
+  ],
+  "camera_aspect_ratio": [
+   0,
+   0
+  ],
+  "camera_blend_between": [
+   8,
+   8
+  ],
+  "camera_build_view_matrix": [
+   0,
+   0
+  ],
+  "camera_cinematic_mode": [
+   0,
+   0
+  ],
+  "camera_clip_planes": [
+   4,
+   8
+  ],
+  "camera_collision_avoid": [
+   8,
+   8
+  ],
+  "camera_collision_check": [
+   2,
+   0
+  ],
+  "camera_dolly": [
+   8,
+   8
+  ],
+  "camera_first_person": [
+   0,
+   0
+  ],
+  "camera_follow_target": [
+   8,
+   8
+  ],
+  "camera_fov_control": [
+   2,
+   8
+  ],
+  "camera_lerp_position": [
+   0,
+   0
+  ],
+  "camera_process_input": [
+   2,
+   4
+  ],
+  "camera_race_setup": [
+   0,
+   0
+  ],
+  "camera_reset": [
+   0,
+   0
+  ],
+  "camera_scene_manager": [
+   0,
+   0
+  ],
+  "camera_shake_start": [
+   1,
+   2
+  ],
+  "camera_shake_update": [
+   8,
+   8
+  ],
+  "camera_smooth_follow": [
+   8,
+   8
+  ],
+  "camera_smooth_lerp": [
+   0,
+   0
+  ],
+  "camera_target_track": [
+   2,
+   2
+  ],
+  "camera_trigger_check": [
+   2,
+   6
+  ],
+  "camera_update_a": [
+   8,
+   8
+  ],
+  "camera_update_b": [
+   8,
+   8
+  ],
+  "camera_update_c": [
+   0,
+   0
+  ],
+  "camera_update_d": [
+   1,
+   1
+  ],
+  "camera_zoom_fov": [
+   8,
+   8
+  ],
+  "car_angular_velocity_clamp": [
+   0,
+   0
+  ],
+  "car_cg_height_set": [
+   8,
+   8
+  ],
+  "car_collision_init": [
+   8,
+   8
+  ],
+  "car_collision_update": [
+   8,
+   8
+  ],
+  "car_crash_detect": [
+   0,
+   0
+  ],
+  "car_crash_response": [
+   8,
+   8
+  ],
+  "car_damage_visual": [
+   2,
+   8
+  ],
+  "car_gear_shift": [
+   2,
+   0
+  ],
+  "car_lights_render": [
+   8,
+   0
+  ],
+  "car_mass_set": [
+   0,
+   0
+  ],
+  "car_reset_position": [
+   8,
+   8
+  ],
+  "car_select_handler": [
+   8,
+   8
+  ],
+  "car_spawn_at_checkpoint": [
+   8,
+   8
+  ],
+  "car_stats_display": [
+   0,
+   0
+  ],
+  "championship_standings": [
+   0,
+   0
+  ],
+  "check_mpath_save": [
+   8,
+   6
+  ],
+  "client_sync": [
+   8,
+   0
+  ],
+  "collision_check_thunk": [
+   0,
+   0
+  ],
+  "collision_sound_play": [
+   8,
+   8
+  ],
+  "continue_prompt": [
+   0,
+   0
+  ],
+  "controller_rumble_thunk": [
+   0,
+   0
+  ],
+  "cpak_init": [
+   8,
+   8
+  ],
+  "credits_scroll": [
+   8,
+   8
+  ],
+  "crowd_cheer_play": [
+   8,
+   8
+  ],
+  "difficulty_select": [
+   0,
+   0
+  ],
+  "dispatch_handler": [
+   8,
+   8
+  ],
+  "display_list_alloc": [
+   0,
+   0
+  ],
+  "display_list_traverse": [
+   0,
+   0
+  ],
+  "display_settings": [
+   0,
+   0
+  ],
+  "dma_wait_complete": [
+   0,
+   0
+  ],
+  "draw_minimap": [
+   8,
+   8
+  ],
+  "draw_number": [
+   8,
+   8
+  ],
+  "draw_sprites": [
+   8,
+   8
+  ],
+  "draw_text": [
+   0,
+   0
+  ],
+  "effect_cleanup": [
+   0,
+   0
+  ],
+  "effect_spawn": [
+   8,
+   6
+  ],
+  "effect_system_init": [
+   0,
+   0
+  ],
+  "engine_rpm_calc": [
+   0,
+   0
+  ],
+  "engine_sound_update": [
+   8,
+   8
+  ],
+  "engine_torque_calc": [
+   8,
+   4
+  ],
+  "entity_audio_update": [
+   8,
+   8
+  ],
+  "entity_collision_detect": [
+   0,
+   0
+  ],
+  "entity_cull_check": [
+   0,
+   0
+  ],
+  "entity_flag_check": [
+   0,
+   0
+  ],
+  "entity_flags_apply": [
+   8,
+   8
+  ],
+  "entity_hierarchy_update": [
+   0,
+   0
+  ],
+  "entity_name_copy": [
+   8,
+   8
+  ],
+  "entity_render_mode": [
+   3,
+   2
+  ],
+  "entity_spawn_callback": [
+   8,
+   8
+  ],
+  "entity_state_check": [
+   8,
+   8
+  ],
+  "entity_transform_apply": [
+   8,
+   8
+  ],
+  "entity_transform_calc": [
+   8,
+   8
+  ],
+  "entity_update": [
+   8,
+   8
+  ],
+  "euler_to_matrix": [
+   8,
+   8
+  ],
+  "exhaust_smoke_effect": [
+   8,
+   8
+  ],
+  "fcvt_wrapper": [
+   8,
+   8
+  ],
+  "format_string_parse": [
+   8,
+   8
+  ],
+  "func_80086A50": [
+   8,
+   8
+  ],
+  "func_8008705C": [
+   0,
+   0
+  ],
+  "func_80087804": [
+   7,
+   7
+  ],
+  "func_800878E0": [
+   0,
+   0
+  ],
+  "func_8008A148": [
+   0,
+   0
+  ],
+  "func_8008A38C": [
+   0,
+   0
+  ],
+  "func_8008A3E4": [
+   0,
+   0
+  ],
+  "func_8008A46C": [
+   0,
+   0
+  ],
+  "func_8008A644": [
+   0,
+   0
+  ],
+  "func_8008A6A4": [
+   0,
+   0
+  ],
+  "func_8008A6FC": [
+   0,
+   0
+  ],
+  "func_8008A704": [
+   8,
+   8
+  ],
+  "func_8008A774": [
+   0,
+   0
+  ],
+  "func_8008ABE4": [
+   0,
+   0
+  ],
+  "func_8008AD04": [
+   8,
+   8
+  ],
+  "func_8008AE10": [
+   0,
+   0
+  ],
+  "func_8008AE2C": [
+   0,
+   0
+  ],
+  "func_8008AE48": [
+   0,
+   0
+  ],
+  "func_8008AE64": [
+   0,
+   0
+  ],
+  "func_8008B000": [
+   0,
+   0
+  ],
+  "func_8008B2B4": [
+   0,
+   0
+  ],
+  "func_8008B2E4": [
+   8,
+   0
+  ],
+  "func_8008B32C": [
+   8,
+   8
+  ],
+  "func_8008B3A0": [
+   8,
+   0
+  ],
+  "func_8008B3C8": [
+   8,
+   8
+  ],
+  "func_8008B3F4": [
+   0,
+   0
+  ],
+  "func_8008B424": [
+   8,
+   8
+  ],
+  "func_8008B640": [
+   0,
+   0
+  ],
+  "func_8008BEA4": [
+   8,
+   8
+  ],
+  "func_8008C074": [
+   8,
+   8
+  ],
+  "func_8008C544": [
+   8,
+   0
+  ],
+  "func_8008C5E0": [
+   8,
+   8
+  ],
+  "func_8008C680": [
+   8,
+   8
+  ],
+  "func_8008C720": [
+   8,
+   8
+  ],
+  "func_8008C768": [
+   8,
+   8
+  ],
+  "func_8008C874": [
+   0,
+   0
+  ],
+  "func_8008D084": [
+   0,
+   0
+  ],
+  "func_8008D098": [
+   0,
+   0
+  ],
+  "func_8008D0B0": [
+   0,
+   0
+  ],
+  "func_8008D0C0": [
+   8,
+   8
+  ],
+  "func_8008D6FC": [
+   8,
+   8
+  ],
+  "func_8008D870": [
+   8,
+   8
+  ],
+  "func_8008E06C": [
+   8,
+   1
+  ],
+  "func_8008E098": [
+   0,
+   0
+  ],
+  "func_8008E0B8": [
+   8,
+   8
+  ],
+  "func_8008E144": [
+   8,
+   8
+  ],
+  "func_8008E26C": [
+   8,
+   8
+  ],
+  "func_8008E3C0": [
+   8,
+   8
+  ],
+  "func_8008E408": [
+   0,
+   0
+  ],
+  "func_8008FFB8": [
+   0,
+   0
+  ],
+  "func_8008FFD0": [
+   8,
+   8
+  ],
+  "func_8009002C": [
+   8,
+   8
+  ],
+  "func_80090284": [
+   8,
+   8
+  ],
+  "func_80090770": [
+   2,
+   0
+  ],
+  "func_80090E9C": [
+   8,
+   8
+  ],
+  "func_80090F44": [
+   8,
+   8
+  ],
+  "func_80091AF0": [
+   0,
+   0
+  ],
+  "func_80091AF8": [
+   0,
+   0
+  ],
+  "func_80091B00": [
+   8,
+   8
+  ],
+  "func_80091BA8": [
+   8,
+   8
+  ],
+  "func_80091BFC": [
+   0,
+   0
+  ],
+  "func_80091FBC": [
+   8,
+   8
+  ],
+  "func_8009211C": [
+   8,
+   8
+  ],
+  "func_80092278": [
+   8,
+   8
+  ],
+  "func_80092484": [
+   6,
+   8
+  ],
+  "func_80092B80": [
+   8,
+   8
+  ],
+  "func_80092BC8": [
+   0,
+   0
+  ],
+  "func_80092BF4": [
+   0,
+   0
+  ],
+  "func_80092D80": [
+   8,
+   8
+  ],
+  "func_80092DCC": [
+   8,
+   8
+  ],
+  "func_80092FE0": [
+   8,
+   8
+  ],
+  "func_8009309C": [
+   0,
+   0
+  ],
+  "func_800947F0": [
+   8,
+   8
+  ],
+  "func_800949D4": [
+   0,
+   0
+  ],
+  "func_80094A44": [
+   0,
+   0
+  ],
+  "func_80094A4C": [
+   0,
+   0
+  ],
+  "func_80094FC4": [
+   1,
+   1
+  ],
+  "func_800950AC": [
+   8,
+   8
+  ],
+  "func_80095198": [
+   0,
+   0
+  ],
+  "func_800953B4": [
+   0,
+   0
+  ],
+  "func_800953BC": [
+   0,
+   0
+  ],
+  "func_800953C4": [
+   0,
+   0
+  ],
+  "func_800954A0": [
+   0,
+   0
+  ],
+  "func_800956BC": [
+   8,
+   8
+  ],
+  "func_800957F8": [
+   0,
+   0
+  ],
+  "func_800958B8": [
+   0,
+   0
+  ],
+  "func_8009591C": [
+   0,
+   0
+  ],
+  "func_80095CE8": [
+   0,
+   0
+  ],
+  "func_80095CF4": [
+   0,
+   0
+  ],
+  "func_80095CFC": [
+   0,
+   0
+  ],
+  "func_80095EB8": [
+   0,
+   0
+  ],
+  "func_80095EC0": [
+   8,
+   8
+  ],
+  "func_80095EF4": [
+   8,
+   8
+  ],
+  "func_80095F8C": [
+   8,
+   8
+  ],
+  "func_800960CC": [
+   0,
+   0
+  ],
+  "func_80096238": [
+   3,
+   8
+  ],
+  "func_80096288": [
+   8,
+   8
+  ],
+  "func_800966D8": [
+   0,
+   0
+  ],
+  "func_80096B00": [
+   0,
+   0
+  ],
+  "func_80096BBC": [
+   0,
+   0
+  ],
+  "func_80096C28": [
+   0,
+   0
+  ],
+  "func_8009715C": [
+   0,
+   0
+  ],
+  "func_800972BC": [
+   0,
+   0
+  ],
+  "func_800972C4": [
+   0,
+   0
+  ],
+  "func_80097468": [
+   0,
+   0
+  ],
+  "func_8009768C": [
+   0,
+   0
+  ],
+  "func_80097694": [
+   8,
+   8
+  ],
+  "func_80097AC4": [
+   0,
+   0
+  ],
+  "func_80097ACC": [
+   0,
+   0
+  ],
+  "func_80097AD4": [
+   0,
+   0
+  ],
+  "func_80097ADC": [
+   0,
+   0
+  ],
+  "func_80097AE4": [
+   0,
+   0
+  ],
+  "func_80097AEC": [
+   0,
+   0
+  ],
+  "func_80097AF4": [
+   0,
+   0
+  ],
+  "func_80097C98": [
+   0,
+   0
+  ],
+  "func_800986D4": [
+   0,
+   0
+  ],
+  "func_800986DC": [
+   0,
+   0
+  ],
+  "func_80098710": [
+   8,
+   8
+  ],
+  "func_80098860": [
+   0,
+   0
+  ],
+  "func_8009886C": [
+   0,
+   0
+  ],
+  "func_80098A54": [
+   8,
+   8
+  ],
+  "func_80098ADC": [
+   0,
+   0
+  ],
+  "func_80099B30": [
+   7,
+   7
+  ],
+  "func_8009C3F8": [
+   8,
+   8
+  ],
+  "func_8009D444": [
+   0,
+   0
+  ],
+  "func_8009D45C": [
+   7,
+   7
+  ],
+  "func_8009D708": [
+   0,
+   0
+  ],
+  "func_8009D99C": [
+   0,
+   0
+  ],
+  "func_8009E820": [
+   8,
+   8
+  ],
+  "func_8009E8B4": [
+   8,
+   8
+  ],
+  "func_8009E9D8": [
+   8,
+   8
+  ],
+  "func_8009EA68": [
+   8,
+   8
+  ],
+  "func_8009EBB8": [
+   0,
+   0
+  ],
+  "func_800A0F64": [
+   0,
+   0
+  ],
+  "func_800A13C4": [
+   0,
+   0
+  ],
+  "func_800A14FC": [
+   0,
+   0
+  ],
+  "func_800A150C": [
+   0,
+   0
+  ],
+  "func_800A1644": [
+   0,
+   0
+  ],
+  "func_800A1910": [
+   8,
+   6
+  ],
+  "func_800A1A3C": [
+   1,
+   2
+  ],
+  "func_800A1A60": [
+   0,
+   0
+  ],
+  "func_800A1E94": [
+   0,
+   0
+  ],
+  "func_800A2670": [
+   0,
+   0
+  ],
+  "func_800A2678": [
+   0,
+   0
+  ],
+  "func_800A2D44": [
+   0,
+   0
+  ],
+  "func_800A3424": [
+   0,
+   0
+  ],
+  "func_800A3508": [
+   1,
+   1
+  ],
+  "func_800A3518": [
+   1,
+   1
+  ],
+  "func_800A3598": [
+   0,
+   0
+  ],
+  "func_800A35BC": [
+   1,
+   1
+  ],
+  "func_800A35EC": [
+   0,
+   0
+  ],
+  "func_800A35F8": [
+   1,
+   1
+  ],
+  "func_800A361C": [
+   0,
+   0
+  ],
+  "func_800A370C": [
+   0,
+   0
+  ],
+  "func_800A371C": [
+   0,
+   0
+  ],
+  "func_800A43FC": [
+   0,
+   6
+  ],
+  "func_800A44D0": [
+   0,
+   0
+  ],
+  "func_800A44DC": [
+   0,
+   0
+  ],
+  "func_800A44E8": [
+   0,
+   0
+  ],
+  "func_800A464C": [
+   4,
+   4
+  ],
+  "func_800A46CC": [
+   0,
+   0
+  ],
+  "func_800A473C": [
+   8,
+   8
+  ],
+  "func_800A4770": [
+   0,
+   0
+  ],
+  "func_800A47C0": [
+   2,
+   4
+  ],
+  "func_800A48BC": [
+   0,
+   0
+  ],
+  "func_800A4B40": [
+   0,
+   0
+  ],
+  "func_800A4CA8": [
+   0,
+   0
+  ],
+  "func_800A4CB8": [
+   0,
+   0
+  ],
+  "func_800A4E50": [
+   0,
+   0
+  ],
+  "func_800A4E58": [
+   0,
+   0
+  ],
+  "func_800A5014": [
+   0,
+   0
+  ],
+  "func_800A510C": [
+   0,
+   0
+  ],
+  "func_800A5158": [
+   2,
+   8
+  ],
+  "func_800A51D8": [
+   0,
+   0
+  ],
+  "func_800A5488": [
+   8,
+   8
+  ],
+  "func_800A54FC": [
+   0,
+   0
+  ],
+  "func_800A5518": [
+   0,
+   0
+  ],
+  "func_800A553C": [
+   0,
+   0
+  ],
+  "func_800A5560": [
+   0,
+   0
+  ],
+  "func_800A557C": [
+   8,
+   8
+  ],
+  "func_800A5B3C": [
+   8,
+   8
+  ],
+  "func_800A5BB0": [
+   0,
+   0
+  ],
+  "func_800A5D2C": [
+   0,
+   0
+  ],
+  "func_800A6078": [
+   0,
+   0
+  ],
+  "func_800A61B0": [
+   8,
+   8
+  ],
+  "func_800A73FC": [
+   0,
+   0
+  ],
+  "func_800A7428": [
+   0,
+   0
+  ],
+  "func_800A7830": [
+   0,
+   0
+  ],
+  "func_800A785C": [
+   0,
+   0
+  ],
+  "func_800A7884": [
+   0,
+   0
+  ],
+  "func_800A78B0": [
+   0,
+   0
+  ],
+  "func_800A78BC": [
+   8,
+   8
+  ],
+  "func_800A79B8": [
+   0,
+   0
+  ],
+  "func_800A79DC": [
+   0,
+   0
+  ],
+  "func_800A7BF8": [
+   4,
+   4
+  ],
+  "func_800A7D6C": [
+   8,
+   8
+  ],
+  "func_800A7E10": [
+   0,
+   0
+  ],
+  "func_800A8174": [
+   8,
+   8
+  ],
+  "func_800A81FC": [
+   8,
+   8
+  ],
+  "func_800A8284": [
+   0,
+   0
+  ],
+  "func_800A8778": [
+   0,
+   0
+  ],
+  "func_800A8D8C": [
+   0,
+   0
+  ],
+  "func_800A8D94": [
+   0,
+   0
+  ],
+  "func_800A8F38": [
+   8,
+   8
+  ],
+  "func_800A9054": [
+   0,
+   0
+  ],
+  "func_800A928C": [
+   0,
+   0
+  ],
+  "func_800A9710": [
+   0,
+   0
+  ],
+  "func_800A99C0": [
+   0,
+   0
+  ],
+  "func_800AA028": [
+   0,
+   0
+  ],
+  "func_800AA224": [
+   0,
+   0
+  ],
+  "func_800AA44C": [
+   0,
+   0
+  ],
+  "func_800AAB34": [
+   0,
+   0
+  ],
+  "func_800AAB3C": [
+   8,
+   8
+  ],
+  "func_800AB18C": [
+   8,
+   4
+  ],
+  "func_800AB528": [
+   0,
+   0
+  ],
+  "func_800AB53C": [
+   2,
+   0
+  ],
+  "func_800AB638": [
+   0,
+   0
+  ],
+  "func_800AB750": [
+   3,
+   8
+  ],
+  "func_800AB7D0": [
+   0,
+   0
+  ],
+  "func_800ABB58": [
+   2,
+   4
+  ],
+  "func_800AC660": [
+   0,
+   0
+  ],
+  "func_800AC8D4": [
+   8,
+   8
+  ],
+  "func_800ACBC4": [
+   6,
+   8
+  ],
+  "func_800ACFF8": [
+   0,
+   0
+  ],
+  "func_800AD090": [
+   0,
+   0
+  ],
+  "func_800AD5D0": [
+   8,
+   8
+  ],
+  "func_800AD650": [
+   8,
+   8
+  ],
+  "func_800ADCE0": [
+   8,
+   8
+  ],
+  "func_800AED18": [
+   0,
+   0
+  ],
+  "func_800AED20": [
+   2,
+   2
+  ],
+  "func_800AF064": [
+   0,
+   0
+  ],
+  "func_800AF844": [
+   4,
+   6
+  ],
+  "func_800AF8C0": [
+   8,
+   8
+  ],
+  "func_800AFA84": [
+   8,
+   8
+  ],
+  "func_800AFB28": [
+   0,
+   0
+  ],
+  "func_800AFB30": [
+   0,
+   0
+  ],
+  "func_800AFD54": [
+   0,
+   0
+  ],
+  "func_800B0580": [
+   8,
+   8
+  ],
+  "func_800B0618": [
+   0,
+   0
+  ],
+  "func_800B08DC": [
+   0,
+   0
+  ],
+  "func_800B08E4": [
+   0,
+   0
+  ],
+  "func_800B08EC": [
+   0,
+   0
+  ],
+  "func_800B08F4": [
+   0,
+   0
+  ],
+  "func_800B08FC": [
+   8,
+   8
+  ],
+  "func_800B0A88": [
+   8,
+   8
+  ],
+  "func_800B0F60": [
+   0,
+   0
+  ],
+  "func_800B1F28": [
+   0,
+   0
+  ],
+  "func_800B1F30": [
+   0,
+   0
+  ],
+  "func_800B23E0": [
+   0,
+   0
+  ],
+  "func_800B24EC": [
+   8,
+   8
+  ],
+  "func_800B27E4": [
+   8,
+   8
+  ],
+  "func_800B2818": [
+   0,
+   0
+  ],
+  "func_800B2820": [
+   0,
+   0
+  ],
+  "func_800B2BDC": [
+   0,
+   0
+  ],
+  "func_800B2CB4": [
+   2,
+   4
+  ],
+  "func_800B3584": [
+   0,
+   0
+  ],
+  "func_800B3D0C": [
+   0,
+   0
+  ],
+  "func_800B41B8": [
+   0,
+   0
+  ],
+  "func_800B42E8": [
+   0,
+   0
+  ],
+  "func_800B45B4": [
+   0,
+   0
+  ],
+  "func_800B4720": [
+   0,
+   0
+  ],
+  "func_800B4728": [
+   0,
+   0
+  ],
+  "func_800B4730": [
+   0,
+   0
+  ],
+  "func_800B4AE8": [
+   0,
+   0
+  ],
+  "func_800B4AF0": [
+   0,
+   0
+  ],
+  "func_800B4AF8": [
+   0,
+   0
+  ],
+  "func_800B4B00": [
+   0,
+   0
+  ],
+  "func_800B4DA4": [
+   8,
+   8
+  ],
+  "func_800B4E68": [
+   8,
+   8
+  ],
+  "func_800B5570": [
+   0,
+   0
+  ],
+  "func_800B55F4": [
+   0,
+   0
+  ],
+  "func_800B5898": [
+   8,
+   8
+  ],
+  "func_800B5940": [
+   8,
+   8
+  ],
+  "func_800B59E8": [
+   0,
+   0
+  ],
+  "func_800B6014": [
+   0,
+   0
+  ],
+  "func_800B601C": [
+   0,
+   0
+  ],
+  "func_800B61A8": [
+   0,
+   0
+  ],
+  "func_800B669C": [
+   0,
+   0
+  ],
+  "func_800B6748": [
+   8,
+   8
+  ],
+  "func_800B70EC": [
+   0,
+   0
+  ],
+  "func_800B7360": [
+   8,
+   8
+  ],
+  "func_800B73E4": [
+   0,
+   0
+  ],
+  "func_800B7438": [
+   0,
+   0
+  ],
+  "func_800B7498": [
+   0,
+   0
+  ],
+  "func_800B78A4": [
+   8,
+   8
+  ],
+  "func_800B78F0": [
+   0,
+   0
+  ],
+  "func_800B7FF8": [
+   8,
+   8
+  ],
+  "func_800B836C": [
+   0,
+   0
+  ],
+  "func_800B8810": [
+   0,
+   0
+  ],
+  "func_800B90F8": [
+   2,
+   8
+  ],
+  "func_800B912C": [
+   0,
+   0
+  ],
+  "func_800B9284": [
+   0,
+   0
+  ],
+  "func_800B930C": [
+   0,
+   0
+  ],
+  "func_800B9338": [
+   8,
+   8
+  ],
+  "func_800B98D8": [
+   8,
+   8
+  ],
+  "func_800B9B64": [
+   6,
+   8
+  ],
+  "func_800B9F60": [
+   8,
+   8
+  ],
+  "func_800BA2B0": [
+   0,
+   0
+  ],
+  "func_800BA2B8": [
+   8,
+   8
+  ],
+  "func_800BA61C": [
+   8,
+   8
+  ],
+  "func_800BAF90": [
+   0,
+   0
+  ],
+  "func_800BB02C": [
+   0,
+   0
+  ],
+  "func_800BB7F4": [
+   8,
+   8
+  ],
+  "func_800BC21C": [
+   8,
+   8
+  ],
+  "func_800BD080": [
+   4,
+   8
+  ],
+  "func_800BDA24": [
+   8,
+   8
+  ],
+  "func_800BDD90": [
+   4,
+   8
+  ],
+  "func_800BDEB0": [
+   0,
+   0
+  ],
+  "func_800BE4F0": [
+   8,
+   8
+  ],
+  "func_800BE6A4": [
+   8,
+   8
+  ],
+  "func_800BE744": [
+   0,
+   0
+  ],
+  "func_800BEA30": [
+   0,
+   0
+  ],
+  "func_800BEA3C": [
+   0,
+   0
+  ],
+  "func_800BEA58": [
+   0,
+   0
+  ],
+  "func_800BEA6C": [
+   0,
+   0
+  ],
+  "func_800BF01C": [
+   8,
+   8
+  ],
+  "func_800BF778": [
+   0,
+   0
+  ],
+  "func_800BF780": [
+   0,
+   0
+  ],
+  "func_800BFBE8": [
+   3,
+   8
+  ],
+  "func_800BFD8C": [
+   3,
+   8
+  ],
+  "func_800C0294": [
+   0,
+   0
+  ],
+  "func_800C0828": [
+   0,
+   0
+  ],
+  "func_800C15FC": [
+   0,
+   0
+  ],
+  "func_800C1A00": [
+   0,
+   0
+  ],
+  "func_800C1B60": [
+   0,
+   0
+  ],
+  "func_800C2004": [
+   8,
+   8
+  ],
+  "func_800C220C": [
+   8,
+   8
+  ],
+  "func_800C2418": [
+   0,
+   0
+  ],
+  "func_800C2420": [
+   0,
+   0
+  ],
+  "func_800C2428": [
+   0,
+   0
+  ],
+  "func_800C2430": [
+   8,
+   8
+  ],
+  "func_800C26C4": [
+   8,
+   8
+  ],
+  "func_800C2944": [
+   8,
+   8
+  ],
+  "func_800C3578": [
+   0,
+   0
+  ],
+  "func_800C360C": [
+   0,
+   0
+  ],
+  "func_800C36A0": [
+   8,
+   4
+  ],
+  "func_800C4078": [
+   8,
+   2
+  ],
+  "func_800C40E8": [
+   2,
+   6
+  ],
+  "func_800C4180": [
+   2,
+   6
+  ],
+  "func_800C4C9C": [
+   2,
+   4
+  ],
+  "func_800C4CF8": [
+   2,
+   4
+  ],
+  "func_800C54F0": [
+   0,
+   0
+  ],
+  "func_800C7200": [
+   0,
+   0
+  ],
+  "func_800C7300": [
+   0,
+   0
+  ],
+  "func_800C77C4": [
+   8,
+   8
+  ],
+  "func_800C7EC0": [
+   0,
+   0
+  ],
+  "func_800C8738": [
+   0,
+   0
+  ],
+  "func_800C8774": [
+   0,
+   0
+  ],
+  "func_800C8784": [
+   0,
+   0
+  ],
+  "func_800C885C": [
+   0,
+   0
+  ],
+  "func_800C9150": [
+   0,
+   0
+  ],
+  "func_800C9480": [
+   0,
+   0
+  ],
+  "func_800C9590": [
+   8,
+   8
+  ],
+  "func_800CA2F8": [
+   0,
+   0
+  ],
+  "func_800CB718": [
+   0,
+   0
+  ],
+  "func_800CB748": [
+   0,
+   0
+  ],
+  "func_800CB9D0": [
+   0,
+   0
+  ],
+  "func_800CC848": [
+   0,
+   0
+  ],
+  "func_800CC8C8": [
+   8,
+   8
+  ],
+  "func_800CCA04": [
+   8,
+   8
+  ],
+  "func_800CCB40": [
+   8,
+   8
+  ],
+  "func_800CCCCC": [
+   8,
+   8
+  ],
+  "func_800CCEFC": [
+   0,
+   0
+  ],
+  "func_800CD058": [
+   0,
+   0
+  ],
+  "func_800CD0F4": [
+   0,
+   0
+  ],
+  "func_800CD0FC": [
+   0,
+   0
+  ],
+  "func_800CDA60": [
+   0,
+   0
+  ],
+  "func_800CDC3C": [
+   0,
+   0
+  ],
+  "func_800CDDE8": [
+   0,
+   0
+  ],
+  "func_800CDE38": [
+   0,
+   0
+  ],
+  "func_800CDE88": [
+   0,
+   0
+  ],
+  "func_800CDED8": [
+   0,
+   0
+  ],
+  "func_800CEC8C": [
+   0,
+   0
+  ],
+  "func_800CF604": [
+   8,
+   8
+  ],
+  "func_800CFCA8": [
+   8,
+   8
+  ],
+  "func_800CFDEC": [
+   7,
+   8
+  ],
+  "func_800D0380": [
+   0,
+   0
+  ],
+  "func_800D03AC": [
+   0,
+   0
+  ],
+  "func_800D0424": [
+   8,
+   8
+  ],
+  "func_800D0808": [
+   0,
+   0
+  ],
+  "func_800D0810": [
+   8,
+   6
+  ],
+  "func_800D0894": [
+   8,
+   6
+  ],
+  "func_800D09E8": [
+   8,
+   6
+  ],
+  "func_800D0A1C": [
+   0,
+   0
+  ],
+  "func_800D0A34": [
+   8,
+   6
+  ],
+  "func_800D0AA0": [
+   8,
+   6
+  ],
+  "func_800D0B14": [
+   8,
+   6
+  ],
+  "func_800D1004": [
+   8,
+   6
+  ],
+  "func_800D1248": [
+   8,
+   8
+  ],
+  "func_800D14F4": [
+   0,
+   0
+  ],
+  "func_800D169C": [
+   0,
+   0
+  ],
+  "func_800D18C8": [
+   0,
+   0
+  ],
+  "func_800D18D0": [
+   0,
+   0
+  ],
+  "func_800D18D8": [
+   8,
+   8
+  ],
+  "func_800D1AB0": [
+   8,
+   8
+  ],
+  "func_800D2054": [
+   0,
+   0
+  ],
+  "func_800D2128": [
+   8,
+   8
+  ],
+  "func_800D2458": [
+   0,
+   0
+  ],
+  "func_800D2C10": [
+   0,
+   0
+  ],
+  "func_800D2CD4": [
+   0,
+   0
+  ],
+  "func_800D2FA8": [
+   0,
+   0
+  ],
+  "func_800D3430": [
+   0,
+   0
+  ],
+  "func_800D3B20": [
+   0,
+   0
+  ],
+  "func_800D4D84": [
+   8,
+   8
+  ],
+  "func_800D4DFC": [
+   8,
+   8
+  ],
+  "func_800D50E4": [
+   0,
+   0
+  ],
+  "func_800D52C4": [
+   0,
+   0
+  ],
+  "func_800D52CC": [
+   8,
+   8
+  ],
+  "func_800D536C": [
+   0,
+   0
+  ],
+  "func_800D5374": [
+   0,
+   0
+  ],
+  "func_800D5524": [
+   8,
+   8
+  ],
+  "func_800D5828": [
+   0,
+   0
+  ],
+  "func_800D58C4": [
+   0,
+   0
+  ],
+  "func_800D60AC": [
+   0,
+   0
+  ],
+  "func_800D6348": [
+   0,
+   0
+  ],
+  "func_800D63B0": [
+   0,
+   0
+  ],
+  "func_800D6690": [
+   0,
+   0
+  ],
+  "func_800D690C": [
+   0,
+   0
+  ],
+  "func_800D6E00": [
+   8,
+   8
+  ],
+  "func_800D6E74": [
+   0,
+   0
+  ],
+  "func_800D8154": [
+   0,
+   0
+  ],
+  "func_800DA0B4": [
+   0,
+   0
+  ],
+  "func_800DABCC": [
+   0,
+   0
+  ],
+  "func_800DABD4": [
+   0,
+   0
+  ],
+  "func_800DC080": [
+   0,
+   0
+  ],
+  "func_800DC120": [
+   0,
+   0
+  ],
+  "func_800DC1AC": [
+   0,
+   0
+  ],
+  "func_800DC57C": [
+   0,
+   0
+  ],
+  "func_800DC628": [
+   0,
+   0
+  ],
+  "func_800DC994": [
+   0,
+   0
+  ],
+  "func_800DCCD0": [
+   0,
+   0
+  ],
+  "func_800DCCD8": [
+   0,
+   0
+  ],
+  "func_800DCCE0": [
+   0,
+   0
+  ],
+  "func_800DCD50": [
+   0,
+   0
+  ],
+  "func_800DCD58": [
+   0,
+   0
+  ],
+  "func_800DD0A8": [
+   0,
+   0
+  ],
+  "func_800DD0B0": [
+   0,
+   0
+  ],
+  "func_800DD0B8": [
+   0,
+   0
+  ],
+  "func_800DD44C": [
+   0,
+   0
+  ],
+  "func_800DD454": [
+   0,
+   0
+  ],
+  "func_800DD45C": [
+   0,
+   0
+  ],
+  "func_800DDEA4": [
+   8,
+   8
+  ],
+  "func_800DDF28": [
+   8,
+   8
+  ],
+  "func_800DE454": [
+   0,
+   0
+  ],
+  "func_800DE858": [
+   0,
+   0
+  ],
+  "func_800DE860": [
+   8,
+   8
+  ],
+  "func_800DEF60": [
+   0,
+   0
+  ],
+  "func_800E0048": [
+   0,
+   0
+  ],
+  "func_800E0B20": [
+   8,
+   8
+  ],
+  "func_800E114C": [
+   8,
+   8
+  ],
+  "func_800E1500": [
+   8,
+   8
+  ],
+  "func_800E1540": [
+   8,
+   8
+  ],
+  "func_800E15A0": [
+   8,
+   8
+  ],
+  "func_800E1AA0": [
+   8,
+   8
+  ],
+  "func_800E1C30": [
+   8,
+   8
+  ],
+  "func_800E1F80": [
+   0,
+   0
+  ],
+  "func_800E23A4": [
+   8,
+   8
+  ],
+  "func_800E2AC4": [
+   8,
+   8
+  ],
+  "func_800E2C70": [
+   8,
+   8
+  ],
+  "func_800E2CC0": [
+   0,
+   0
+  ],
+  "func_800E2D18": [
+   8,
+   8
+  ],
+  "func_800E2F00": [
+   8,
+   8
+  ],
+  "func_800E30AC": [
+   8,
+   8
+  ],
+  "func_800E30F4": [
+   4,
+   8
+  ],
+  "func_800E313C": [
+   0,
+   0
+  ],
+  "func_800E31D4": [
+   8,
+   8
+  ],
+  "func_800E32CC": [
+   8,
+   8
+  ],
+  "func_800E3430": [
+   8,
+   8
+  ],
+  "func_800E3724": [
+   8,
+   8
+  ],
+  "func_800E397C": [
+   0,
+   0
+  ],
+  "func_800E3984": [
+   0,
+   0
+  ],
+  "func_800E42E8": [
+   0,
+   0
+  ],
+  "func_800E42F0": [
+   0,
+   0
+  ],
+  "func_800E42F8": [
+   0,
+   0
+  ],
+  "func_800E4B50": [
+   0,
+   0
+  ],
+  "func_800E5434": [
+   0,
+   0
+  ],
+  "func_800E5C94": [
+   0,
+   0
+  ],
+  "func_800E5C9C": [
+   8,
+   8
+  ],
+  "func_800E5D64": [
+   0,
+   0
+  ],
+  "func_800E6274": [
+   0,
+   0
+  ],
+  "func_800E627C": [
+   8,
+   8
+  ],
+  "func_800E6460": [
+   8,
+   8
+  ],
+  "func_800E681C": [
+   8,
+   8
+  ],
+  "func_800E6AE8": [
+   0,
+   0
+  ],
+  "func_800E6AF0": [
+   0,
+   0
+  ],
+  "func_800E7030": [
+   0,
+   0
+  ],
+  "func_800E7710": [
+   0,
+   0
+  ],
+  "func_800E79F0": [
+   0,
+   0
+  ],
+  "func_800E79F8": [
+   0,
+   0
+  ],
+  "func_800E7B44": [
+   8,
+   8
+  ],
+  "func_800E7C2C": [
+   0,
+   0
+  ],
+  "func_800E7D04": [
+   0,
+   0
+  ],
+  "func_800E7D0C": [
+   8,
+   6
+  ],
+  "func_800E7DD0": [
+   0,
+   0
+  ],
+  "func_800E8CB0": [
+   0,
+   0
+  ],
+  "func_800E8CB8": [
+   8,
+   8
+  ],
+  "func_800E8D50": [
+   2,
+   4
+  ],
+  "func_800E8F10": [
+   0,
+   0
+  ],
+  "func_800E9234": [
+   8,
+   8
+  ],
+  "func_800E92C8": [
+   0,
+   2
+  ],
+  "func_800E95DC": [
+   8,
+   8
+  ],
+  "func_800E9C70": [
+   2,
+   4
+  ],
+  "func_800E9E2C": [
+   0,
+   0
+  ],
+  "func_800EA108": [
+   0,
+   2
+  ],
+  "func_800EA2DC": [
+   0,
+   0
+  ],
+  "func_800EA3F4": [
+   8,
+   8
+  ],
+  "func_800EAFDC": [
+   0,
+   0
+  ],
+  "func_800EC270": [
+   8,
+   8
+  ],
+  "func_800EC914": [
+   1,
+   2
+  ],
+  "func_800ED66C": [
+   8,
+   8
+  ],
+  "func_800EE7AC": [
+   0,
+   0
+  ],
+  "func_800EE7B4": [
+   0,
+   0
+  ],
+  "func_800EE8AC": [
+   0,
+   0
+  ],
+  "func_800EF5B0": [
+   0,
+   0
+  ],
+  "func_800EF62C": [
+   2,
+   8
+  ],
+  "func_800F0674": [
+   7,
+   3
+  ],
+  "func_800F084C": [
+   7,
+   3
+  ],
+  "func_800F1114": [
+   8,
+   0
+  ],
+  "func_800F1928": [
+   0,
+   0
+  ],
+  "func_800F1D04": [
+   7,
+   3
+  ],
+  "func_800F2710": [
+   0,
+   0
+  ],
+  "func_800F2718": [
+   1,
+   1
+  ],
+  "func_800F2888": [
+   8,
+   6
+  ],
+  "func_800F34D0": [
+   0,
+   0
+  ],
+  "func_800F42C8": [
+   0,
+   0
+  ],
+  "func_800F43B8": [
+   0,
+   0
+  ],
+  "func_800F56E0": [
+   8,
+   8
+  ],
+  "func_800F68A4": [
+   0,
+   0
+  ],
+  "func_800F6928": [
+   0,
+   0
+  ],
+  "func_800F7448": [
+   0,
+   0
+  ],
+  "func_800F7564": [
+   0,
+   0
+  ],
+  "func_800F75B0": [
+   0,
+   0
+  ],
+  "func_800F75D0": [
+   0,
+   0
+  ],
+  "func_800F75EC": [
+   0,
+   0
+  ],
+  "func_800F7604": [
+   0,
+   0
+  ],
+  "func_800F7620": [
+   0,
+   0
+  ],
+  "func_800F7644": [
+   1,
+   0
+  ],
+  "func_800F769C": [
+   0,
+   0
+  ],
+  "func_800F7A98": [
+   0,
+   0
+  ],
+  "func_800F7E30": [
+   0,
+   0
+  ],
+  "func_800F7EB0": [
+   1,
+   2
+  ],
+  "func_800F84B0": [
+   8,
+   8
+  ],
+  "func_800F874C": [
+   0,
+   0
+  ],
+  "func_800F8B68": [
+   0,
+   0
+  ],
+  "func_800F8E90": [
+   0,
+   0
+  ],
+  "func_800F8EC8": [
+   2,
+   8
+  ],
+  "func_800F92C8": [
+   8,
+   8
+  ],
+  "func_800F9398": [
+   0,
+   0
+  ],
+  "func_800FAD50": [
+   8,
+   8
+  ],
+  "func_800FAEE4": [
+   1,
+   2
+  ],
+  "func_800FAF50": [
+   0,
+   0
+  ],
+  "func_800FBE20": [
+   0,
+   0
+  ],
+  "func_800FBE28": [
+   0,
+   0
+  ],
+  "func_800FBE30": [
+   8,
+   2
+  ],
+  "func_800FBE60": [
+   0,
+   0
+  ],
+  "func_800FBED8": [
+   0,
+   0
+  ],
+  "func_800FBF2C": [
+   0,
+   0
+  ],
+  "func_800FC9F8": [
+   8,
+   8
+  ],
+  "func_800FCDF0": [
+   0,
+   0
+  ],
+  "func_800FD00C": [
+   0,
+   0
+  ],
+  "func_800FD014": [
+   0,
+   0
+  ],
+  "func_800FD01C": [
+   0,
+   0
+  ],
+  "func_800FD41C": [
+   0,
+   0
+  ],
+  "func_800FD724": [
+   0,
+   0
+  ],
+  "func_800FD754": [
+   4,
+   2
+  ],
+  "func_800FDF88": [
+   0,
+   0
+  ],
+  "func_800FE73C": [
+   0,
+   0
+  ],
+  "func_800FE788": [
+   0,
+   0
+  ],
+  "func_800FE790": [
+   0,
+   0
+  ],
+  "func_800FE79C": [
+   0,
+   0
+  ],
+  "func_800FEC9C": [
+   0,
+   0
+  ],
+  "func_80100D24": [
+   8,
+   8
+  ],
+  "func_80105B74": [
+   0,
+   0
+  ],
+  "func_80105DA8": [
+   8,
+   8
+  ],
+  "func_80106D94": [
+   2,
+   8
+  ],
+  "func_80107AEC": [
+   0,
+   0
+  ],
+  "func_80108DA8": [
+   2,
+   8
+  ],
+  "func_80109468": [
+   2,
+   8
+  ],
+  "func_80109A60": [
+   2,
+   8
+  ],
+  "func_8010B520": [
+   0,
+   0
+  ],
+  "func_8010C02C": [
+   2,
+   8
+  ],
+  "func_8010C2E4": [
+   0,
+   1
+  ],
+  "func_8010C448": [
+   8,
+   0
+  ],
+  "func_8010C588": [
+   2,
+   0
+  ],
+  "func_8010C7CC": [
+   0,
+   0
+  ],
+  "func_8010C7F4": [
+   2,
+   0
+  ],
+  "func_8010D85C": [
+   0,
+   0
+  ],
+  "func_8010D9CC": [
+   0,
+   0
+  ],
+  "func_8010DAF8": [
+   0,
+   0
+  ],
+  "func_8010DBB8": [
+   0,
+   0
+  ],
+  "func_8010DF90": [
+   0,
+   0
+  ],
+  "func_8010E0FC": [
+   2,
+   8
+  ],
+  "func_8010E4E4": [
+   0,
+   0
+  ],
+  "func_8010E694": [
+   3,
+   8
+  ],
+  "func_8010E72C": [
+   0,
+   0
+  ],
+  "func_8010E828": [
+   0,
+   0
+  ],
+  "func_8010FC60": [
+   0,
+   0
+  ],
+  "func_8010FC70": [
+   0,
+   0
+  ],
+  "func_8010FD60": [
+   0,
+   0
+  ],
+  "game_mode_handler": [
+   0,
+   0
+  ],
+  "game_state_check_handler": [
+   0,
+   0
+  ],
+  "game_timer_pause": [
+   0,
+   0
+  ],
+  "game_timer_reset": [
+   0,
+   0
+  ],
+  "game_timer_resume": [
+   0,
+   0
+  ],
+  "gfx_setup_fc": [
+   1,
+   0
+  ],
+  "graphics_chunk_b": [
+   0,
+   0
+  ],
+  "handbrake_apply": [
+   8,
+   8
+  ],
+  "high_scores_display": [
+   8,
+   3
+  ],
+  "hud_render": [
+   8,
+   8
+  ],
+  "hud_speed_display": [
+   0,
+   0
+  ],
+  "init_state_begin": [
+   1,
+   2
+  ],
+  "init_wait_completion": [
+   0,
+   0
+  ],
+  "input_aux_handler": [
+   0,
+   0
+  ],
+  "input_init_flag_get": [
+   0,
+   0
+  ],
+  "input_new_data_wrapper": [
+   2,
+   2
+  ],
+  "input_status_update": [
+   8,
+   8
+  ],
+  "lap_count_select": [
+   0,
+   0
+  ],
+  "leaderboard_update": [
+   0,
+   0
+  ],
+  "linear_interp": [
+   0,
+   0
+  ],
+  "listener_position_set": [
+   0,
+   0
+  ],
+  "lookup_with_output": [
+   0,
+   0
+  ],
+  "main_menu_input": [
+   8,
+   8
+  ],
+  "main_menu_render": [
+   8,
+   8
+  ],
+  "math_utility": [
+   8,
+   8
+  ],
+  "matrix_scale_apply": [
+   8,
+   8
+  ],
+  "menu_audio_settings": [
+   8,
+   8
+  ],
+  "menu_confirm_dialog": [
+   0,
+   0
+  ],
+  "menu_control_settings": [
+   8,
+   6
+  ],
+  "menu_dialog_close": [
+   8,
+   8
+  ],
+  "menu_item_select": [
+   0,
+   0
+  ],
+  "menu_item_value_get": [
+   0,
+   0
+  ],
+  "menu_load_options": [
+   0,
+   0
+  ],
+  "menu_option_toggle": [
+   0,
+   0
+  ],
+  "menu_options_screen": [
+   0,
+   0
+  ],
+  "menu_render_list": [
+   0,
+   0
+  ],
+  "menu_save_options": [
+   8,
+   6
+  ],
+  "menu_text_input": [
+   0,
+   0
+  ],
+  "menu_transition": [
+   0,
+   0
+  ],
+  "menu_vibration_test": [
+   0,
+   0
+  ],
+  "menu_video_settings": [
+   0,
+   0
+  ],
+  "minimap_render": [
+   0,
+   0
+  ],
+  "mode_byte2_set": [
+   0,
+   0
+  ],
+  "mode_byte_set": [
+   0,
+   0
+  ],
+  "mode_flags_clear": [
+   0,
+   0
+  ],
+  "model_bounds_calc": [
+   8,
+   8
+  ],
+  "model_data_load": [
+   8,
+   8
+  ],
+  "model_transform_setup": [
+   8,
+   8
+  ],
+  "music_fade": [
+   0,
+   0
+  ],
+  "music_tempo_adjust": [
+   0,
+   0
+  ],
+  "music_tempo_set": [
+   0,
+   0
+  ],
+  "music_track_control": [
+   0,
+   0
+  ],
+  "net_session_update": [
+   0,
+   0
+  ],
+  "net_state_validate": [
+   8,
+   6
+  ],
+  "no_catchup": [
+   0,
+   0
+  ],
+  "object_action_clear": [
+   0,
+   0
+  ],
+  "object_activate": [
+   0,
+   0
+  ],
+  "object_byte71_set_sync": [
+   0,
+   0
+  ],
+  "object_byte9_set": [
+   8,
+   8
+  ],
+  "object_counter_decrement": [
+   0,
+   0
+  ],
+  "object_counter_increment": [
+   0,
+   0
+  ],
+  "object_data_allocate": [
+   0,
+   0
+  ],
+  "object_manager_update": [
+   8,
+   8
+  ],
+  "object_process_thunk": [
+   0,
+   0
+  ],
+  "object_render": [
+   0,
+   0
+  ],
+  "object_render_cleanup": [
+   0,
+   0
+  ],
+  "object_type1_create": [
+   0,
+   0
+  ],
+  "object_type7_create": [
+   0,
+   0
+  ],
+  "object_type7_create_alt": [
+   0,
+   0
+  ],
+  "object_type_byte2_get": [
+   0,
+   0
+  ],
+  "object_type_byte3_get": [
+   0,
+   0
+  ],
+  "object_update_full": [
+   8,
+   8
+  ],
+  "param_reshuffle_wrapper": [
+   0,
+   0
+  ],
+  "particle_position_set": [
+   8,
+   8
+  ],
+  "particle_system": [
+   7,
+   7
+  ],
+  "particle_velocity_set": [
+   8,
+   8
+  ],
+  "particles_spawn_emitter": [
+   8,
+   8
+  ],
+  "physics_collision_test": [
+   0,
+   0
+  ],
+  "physics_friction_apply": [
+   8,
+   8
+  ],
+  "physics_init_mode0": [
+   0,
+   0
+  ],
+  "physics_init_mode1": [
+   0,
+   0
+  ],
+  "physics_velocity_clamp": [
+   6,
+   8
+  ],
+  "physics_velocity_integrate_a": [
+   8,
+   8
+  ],
+  "physics_velocity_integrate_b": [
+   8,
+   8
+  ],
+  "physics_velocity_integrate_c": [
+   8,
+   8
+  ],
+  "physics_velocity_integrate_d": [
+   8,
+   8
+  ],
+  "physics_velocity_integrate_e": [
+   8,
+   8
+  ],
+  "physics_velocity_integrate_f": [
+   8,
+   8
+  ],
+  "player_cleanup_slots": [
+   0,
+   0
+  ],
+  "player_conditional_call": [
+   8,
+   8
+  ],
+  "player_conditional_check": [
+   0,
+   0
+  ],
+  "player_flag_clear_process": [
+   0,
+   0
+  ],
+  "player_mode_set": [
+   8,
+   8
+  ],
+  "player_state_clear": [
+   0,
+   0
+  ],
+  "player_state_get": [
+   1,
+   0
+  ],
+  "player_state_set": [
+   8,
+   8
+  ],
+  "players_frame_update": [
+   0,
+   0
+  ],
+  "players_race_update": [
+   8,
+   7
+  ],
+  "pointer_compare_thunk": [
+   8,
+   8
+  ],
+  "pointer_offset8_call": [
+   0,
+   0
+  ],
+  "pointer_offset_wrapper": [
+   0,
+   0
+  ],
+  "pool_linked_list_init": [
+   8,
+   8
+  ],
+  "process_inputs": [
+   0,
+   0
+  ],
+  "race_countdown_display": [
+   0,
+   0
+  ],
+  "race_init_helper": [
+   8,
+   8
+  ],
+  "race_setup_1": [
+   8,
+   8
+  ],
+  "race_setup_2": [
+   8,
+   8
+  ],
+  "random_float": [
+   0,
+   0
+  ],
+  "random_int": [
+   0,
+   0
+  ],
+  "random_seed_init": [
+   0,
+   0
+  ],
+  "render_display_list": [
+   7,
+   7
+  ],
+  "render_helper": [
+   8,
+   8
+  ],
+  "render_large_objects": [
+   2,
+   8
+  ],
+  "render_mode_select": [
+   8,
+   8
+  ],
+  "render_post_process": [
+   1,
+   2
+  ],
+  "replay_update_dual": [
+   0,
+   0
+  ],
+  "resource_alloc_init": [
+   0,
+   0
+  ],
+  "resource_process_thunk": [
+   0,
+   0
+  ],
+  "resource_slot_clear": [
+   8,
+   8
+  ],
+  "resource_slot_get": [
+   0,
+   0
+  ],
+  "resource_slots_clear_multiple": [
+   0,
+   0
+  ],
+  "resource_type_select": [
+   7,
+   3
+  ],
+  "resource_type_select_simple": [
+   0,
+   0
+  ],
+  "resource_update_global": [
+   0,
+   0
+  ],
+  "results_screen_update": [
+   0,
+   2
+  ],
+  "results_time_display": [
+   8,
+   8
+  ],
+  "reverb_setup": [
+   0,
+   0
+  ],
+  "save_load_data": [
+   8,
+   8
+  ],
+  "save_slot_valid": [
+   8,
+   8
+  ],
+  "save_validate": [
+   5,
+   8
+  ],
+  "scene_cleanup_slots": [
+   0,
+   0
+  ],
+  "scheduler_recv": [
+   8,
+   8
+  ],
+  "select_screen_update": [
+   0,
+   0
+  ],
+  "set_catchup": [
+   0,
+   0
+  ],
+  "sfx_position_3d": [
+   0,
+   0
+  ],
+  "sfx_stop": [
+   0,
+   0
+  ],
+  "sfx_volume_set": [
+   0,
+   0
+  ],
+  "sign_extend_call": [
+   0,
+   0
+  ],
+  "slot_deactivate": [
+   8,
+   8
+  ],
+  "slot_value_get": [
+   0,
+   0
+  ],
+  "sound_bank_load": [
+   8,
+   8
+  ],
+  "sound_call_minimal": [
+   8,
+   0
+  ],
+  "sound_call_simple": [
+   0,
+   0
+  ],
+  "sound_control": [
+   8,
+   8
+  ],
+  "sound_handles_array_clear": [
+   3,
+   2
+  ],
+  "sound_handles_clear": [
+   8,
+   8
+  ],
+  "sound_init": [
+   8,
+   8
+  ],
+  "sound_pitch_diff_calc": [
+   0,
+   0
+  ],
+  "sound_pitch_diff_halved": [
+   0,
+   0
+  ],
+  "sound_play_menu": [
+   8,
+   8
+  ],
+  "sound_position_set": [
+   8,
+   8
+  ],
+  "sound_stop": [
+   8,
+   8
+  ],
+  "sound_update_channel": [
+   8,
+   8
+  ],
+  "sound_volume_helper": [
+   0,
+   0
+  ],
+  "speed_mode0_wrapper": [
+   0,
+   0
+  ],
+  "speed_mode1_wrapper": [
+   0,
+   0
+  ],
+  "speed_set": [
+   8,
+   8
+  ],
+  "split_time_display": [
+   0,
+   0
+  ],
+  "stat_lap_complete": [
+   0,
+   0
+  ],
+  "stat_lap_split": [
+   2,
+   0
+  ],
+  "stat_race_end": [
+   0,
+   0
+  ],
+  "stat_race_update": [
+   2,
+   8
+  ],
+  "state_change_preprocess": [
+   0,
+   0
+  ],
+  "state_update_global": [
+   0,
+   0
+  ],
+  "steering_apply": [
+   8,
+   8
+  ],
+  "steering_sensitivity": [
+   0,
+   0
+  ],
+  "string_copy_format": [
+   8,
+   8
+  ],
+  "struct_callback_init": [
+   0,
+   0
+  ],
+  "struct_fields_init": [
+   0,
+   0
+  ],
+  "struct_init_and_call": [
+   0,
+   0
+  ],
+  "sync_acquire_menu": [
+   0,
+   0
+  ],
+  "sync_entry_register": [
+   8,
+   8
+  ],
+  "sync_init_conditional": [
+   0,
+   0
+  ],
+  "sync_maxpath_to_checkpoint": [
+   0,
+   0
+  ],
+  "sync_release_video": [
+   0,
+   0
+  ],
+  "synced_model_render": [
+   0,
+   0
+  ],
+  "task_complete_signal": [
+   0,
+   0
+  ],
+  "time_of_day_select": [
+   0,
+   0
+  ],
+  "tire_sound_update": [
+   0,
+   0
+  ],
+  "tournament_trophy_award": [
+   0,
+   0
+  ],
+  "tournament_unlock_check": [
+   0,
+   0
+  ],
+  "track_collision": [
+   0,
+   0
+  ],
+  "track_collision_edge": [
+   7,
+   7
+  ],
+  "track_collision_wall": [
+   7,
+   7
+  ],
+  "track_info_display": [
+   8,
+   6
+  ],
+  "track_lighting_setup": [
+   8,
+   6
+  ],
+  "track_preview_handler": [
+   8,
+   6
+  ],
+  "track_select_handler": [
+   1,
+   8
+  ],
+  "traction_control": [
+   6,
+   8
+  ],
+  "transmission_ratio_get": [
+   4,
+   4
+  ],
+  "transmission_shift": [
+   4,
+   4
+  ],
+  "validate_and_call": [
+   8,
+   8
+  ],
+  "vector_copy_scale": [
+   8,
+   8
+  ],
+  "vector_diff_process": [
+   6,
+   8
+  ],
+  "vector_normalize_length": [
+   8,
+   8
+  ],
+  "viewport_scale": [
+   8,
+   8
+  ],
+  "visual_objects_update": [
+   8,
+   3
+  ],
+  "vsync_wait": [
+   1,
+   2
+  ],
+  "wheel_params_set": [
+   0,
+   0
+  ],
+  "world_bounds_check": [
+   0,
+   0
+  ],
+  "world_gravity_apply": [
+   8,
+   8
+  ],
+  "world_physics_tick": [
+   1,
+   2
+  ]
+ }
+}

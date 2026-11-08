@@ -1,0 +1,35 @@
+# ADDR NAME MAXCAP SKIP EVERY [e] — untested functions (any entry) + vacuous ones (effect mode)
+800A1BB4 func_800A1BB4 4 0 37
+800CCE5C func_800CCE5C 4 0 37
+800AF06C save_write_data 4 0 37
+800DFB08 mode_select_input 4 0 37
+8010C974 func_8010C974 4 0 37
+800E73D8 func_800E73D8 4 0 37
+800A1F18 track_data_decompress 4 0 37
+800CBE08 menu_back 4 0 37
+800A2D4C track_process_main 4 0 37
+800C7818 draw_speedometer 4 0 37
+800CD104 func_800CD104 4 0 37
+800CC040 func_800CC040 4 0 37
+800B42F0 object_create 4 0 37
+800DC88C attract_mode_handler 4 0 37
+800DC99C attract_demo_handler 4 0 37
+800DCDF4 attract_video_handler 4 0 37
+800DD0C0 func_800DD0C0 4 0 37
+800EF8F4 explosion_effect 4 0 37
+80101D84 func_80101D84 4 0 37
+800DD4AC control_settings 4 0 37
+800DE20C save_settings 4 0 37
+8010A8D0 func_8010A8D0 4 0 37
+800D91A0 func_800D91A0 4 0 37
+8010AEAC func_8010AEAC 4 0 37
+800FD464 game_loop 4 0 37
+800D7D40 render_replay_ui 4 0 1 e
+800D7DC4 render_results_screen 4 0 1 e
+800E7134 func_800E7134 4 0 1 e
+800DFBA0 func_800DFBA0 4 0 1 e
+800A377C track_render_process 4 0 1 e
+800C8B8C hud_setup 4 0 1 e
+800CA3B4 playgame_state_change 4 0 1 e
+800DED78 func_800DED78 4 0 1 e
+800FF724 game_results_input 4 0 1 e

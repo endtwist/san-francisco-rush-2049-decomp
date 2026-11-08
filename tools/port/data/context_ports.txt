@@ -1,0 +1,12 @@
+# tools/port/data/context_ports.txt — decomp group CONTEXT functions ported as
+# their own registered function (gen_all.context_ports; docs/059 sec. 13).
+# Since GEN 1.3 a group's unmatched context definitions are never copied into
+# their callers (they are stand-ins, not necessarily the ROM function); the
+# callers pp_call the ROM address instead. Where nothing registers that address
+# the production build hits the loud stub. A function listed here is ported
+# from the named group's text, registered, and validated ROM-vs-C by the oracle
+# like any other port -- it is NOT byte-matched, its header says so, and its
+# evidence level is whatever the oracle measures. Format: NAME GROUP_JSON # why
+func_800AC9BC     src/blob/groups/func_800AD4C8/group.json        # quadtree descend; callee of handbrake_apply (GEN 1.3 regression: no collision polys in the app). ROM 0x800AC9BC (224 B) read against the text: same quadrant test, child walk, *out store
+audio_frame_sync  src/blob/groups/audio_frame_sync/group.json     # resource-slot load; callee of resource_slot_clear & co (GEN 1.3 regression)
+func_800CBF2C     src/blob/groups/menu_cc040_20261004/group.json  # menu slot bind; callee of menu_item_value_get (GEN 1.3 regression). ROM args are IPA (s0,s1,s3)

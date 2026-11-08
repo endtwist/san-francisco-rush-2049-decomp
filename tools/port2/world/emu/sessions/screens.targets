@@ -1,0 +1,14 @@
+# ADDR NAME MAXCAP SKIP EVERY [e]: post-race screen family (IPA helpers included: full register file is captured)
+80100D5C func_80100D5C 6 0 3 e
+80100E58 func_80100E58 6 4 2 e
+8010221C func_8010221C 6 4 2 e
+80102F30 func_80102F30 6 4 2 e
+80101904 func_80101904 4 0 1 e
+80102448 func_80102448 4 0 1 e
+80102980 func_80102980 4 0 1 e
+80103D28 func_80103D28 4 0 1 e
+80104B14 func_80104B14 4 0 1 e
+80105480 func_80105480 6 200 2000 e
+800DA2C0 func_800DA2C0 6 50 60 e
+800FF298 game_results_render 6 50 60 e
+800CD8EC func_800CD8EC 4 0 1 e

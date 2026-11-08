@@ -1,0 +1,12 @@
+# Link addresses of function-local statics (port.py; docs/058). The decomp
+# keeps these statics inside the function, IDO allocates them in the object's
+# .data/.bss, and without a link map port.py cannot know where. Format:
+#   FUNC.LOCAL 0xADDR   # provenance
+# port.py VERIFIES every entry: the address must be one the function's own
+# retail machine code forms (lui/addiu|load|store pair, port.rom_refs), else
+# the function stays untransformed with that message.
+func_800AAB3C.static_init_done 0x8011EA10  # zlib tr_static_init: .data right after static_bl_desc (0x8011E9FC + 20 B), zlib 1.0.4 source order (zlib_deflate/group.c table note)
+func_800E7710.si_message      0x80150F58  # decomp comment "0x80150F58, only referenced here"
+func_800F0674.op1             0x80156940  # decomp header: retail op1 0x80156940, sp 0x80156948, cnt 0x80156950
+func_800F0674.sp              0x80156948
+func_800F0674.cnt             0x80156950

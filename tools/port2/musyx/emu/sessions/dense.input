@@ -1,0 +1,18 @@
+# title -> START (main menu) -> A x6 (players, mode, track, car, ...) -> race; hold A (gas) to the end.
+# units: controller-0 polls (~2 per video frame in menus)
+0 0
+1800 10
+1816 0
+2400 80
+2416 0
+3000 80
+3016 0
+3600 80
+3616 0
+4200 80
+4216 0
+4800 80
+4816 0
+5400 80
+5416 0
+6600 80

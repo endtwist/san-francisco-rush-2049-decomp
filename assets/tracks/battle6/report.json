@@ -1,0 +1,350 @@
+{
+ "bbox_ft": [
+  [
+   -893.25,
+   -12.0,
+   -1309.1875
+  ],
+  [
+   1019.125,
+   632.8125,
+   693.0
+  ]
+ ],
+ "branch_blocks": 0,
+ "branch_skipped_tris": 0,
+ "census": {
+  "01": 62,
+  "05": 32,
+  "06": 472,
+  "D7": 48,
+  "DE": 65,
+  "DF": 70,
+  "E2": 8,
+  "E3": 105,
+  "E6": 129,
+  "E7": 132,
+  "E8": 64,
+  "F0": 64,
+  "F2": 310,
+  "F3": 65,
+  "F5": 439,
+  "FA": 1,
+  "FB": 1,
+  "FC": 13,
+  "FD": 129
+ },
+ "dump": "dumps/m64-content/battle6_race.bin",
+ "extras": {
+  "aliases": {
+   "aliases": 2,
+   "groups": 5,
+   "state_keys": 4,
+   "unused": 13
+  },
+  "props": {
+   "mapping": {
+    "WEPICON_CANN": {
+     "WEPICON_CANNL1_": 2
+    },
+    "WEPICON_GATT": {
+     "WEPICON_GATTL1_": 8
+    },
+    "WEPICON_GREN": {
+     "WEPICON_GRENL1_": 1
+    },
+    "WEPICON_MINE": {
+     "WEPICON_MINEL1_": 8
+    },
+    "WEPICON_MISS": {
+     "WEPICON_MISSL1_": 8
+    },
+    "WEPICON_POWUP": {
+     "WEPICON_HEALG1": 5,
+     "WEPICON_INVSG1": 2,
+     "WEPICON_SHLDG1": 4
+    },
+    "WEPICON_RAM": {
+     "WEPICON_RAML1_L": 2
+    },
+    "WEPICON_ROCK": {
+     "WEPICON_ROCKL1_": 8
+    },
+    "WEPICON_SONC": {
+     "WEPICON_SONCL1_": 8
+    }
+   },
+   "objects": {
+    "WEPICON_CANNL1_": {
+     "material_source": "frame call @800628B8",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 88
+    },
+    "WEPICON_GATTL1_": {
+     "material_source": "frame call @80062870",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 42
+    },
+    "WEPICON_GRENL1_": {
+     "material_source": "frame call in battle6rice_race.bin (stream bytes identical)",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call in battle6rice_race.bin (stream bytes identical)",
+     "tris": 72
+    },
+    "WEPICON_HEALG1": {
+     "material_source": "frame call in battle6_t14.bin (stream bytes identical)",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call in battle6_t14.bin (stream bytes identical)",
+     "tris": 164
+    },
+    "WEPICON_MINEL1_": {
+     "material_source": "frame call @80062830",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 26
+    },
+    "WEPICON_MISSL1_": {
+     "material_source": "frame call @80062818",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 60
+    },
+    "WEPICON_RAML1_L": {
+     "material_source": "frame call @80062888",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 66
+    },
+    "WEPICON_ROCKL1_": {
+     "material_source": "frame call @800628A0",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 50
+    },
+    "WEPICON_SONCL1_": {
+     "material_source": "frame call @80062858",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 150
+    }
+   },
+   "resolved_records": {
+    "WEPICON_CANN": 1,
+    "WEPICON_GATT": 1,
+    "WEPICON_GREN": 1,
+    "WEPICON_MINE": 1,
+    "WEPICON_MISS": 1,
+    "WEPICON_POWUP": 6,
+    "WEPICON_RAM": 1,
+    "WEPICON_ROCK": 1,
+    "WEPICON_SONC": 1
+   },
+   "rotation_equal": {
+    "WEPICON_CANN": [
+     0,
+     2
+    ],
+    "WEPICON_GATT": [
+     0,
+     8
+    ],
+    "WEPICON_GREN": [
+     0,
+     1
+    ],
+    "WEPICON_MINE": [
+     0,
+     8
+    ],
+    "WEPICON_MISS": [
+     0,
+     8
+    ],
+    "WEPICON_POWUP": [
+     0,
+     11
+    ],
+    "WEPICON_RAM": [
+     0,
+     2
+    ],
+    "WEPICON_ROCK": [
+     0,
+     8
+    ],
+    "WEPICON_SONC": [
+     0,
+     8
+    ]
+   },
+   "stale_tmem_tris": 0,
+   "triangles": 1538,
+   "unresolved_records": {}
+  },
+  "props_export": {
+   "glb_bytes": 243924,
+   "mip_textures": 4,
+   "rice": {
+    "exact": 23,
+    "indices": 1
+   },
+   "rice_mips": {
+    "none": 4
+   },
+   "textures": 24,
+   "triangles": 1538
+  },
+  "sky": null,
+  "sky_export": null
+ },
+ "follow_branch": true,
+ "frame_start": "80062390",
+ "glb_bytes": 271448,
+ "initial_state": {
+  "combine": "FCFFFFFF FFFE793C",
+  "cycle": 1,
+  "geom": "00210405",
+  "omh": "0098ACE0",
+  "oml": "00000000",
+  "tex_level": 0,
+  "tex_on": 1,
+  "tex_tile": 0,
+  "textlod": 0,
+  "textlut": 2
+ },
+ "instance_count": 19,
+ "instances": "80240720",
+ "materials": {
+  "by_tris": {
+   "blend:alpha": 4,
+   "blend:opaque": 972,
+   "cutout": 972,
+   "no_depth_write": 4
+  },
+  "count": 51,
+  "unobserved_tris": 0
+ },
+ "mip_textures": 164,
+ "obhd": "80238678",
+ "obhd_count": 5,
+ "objects": {
+  "DM6L13": {
+   "keys": 16,
+   "material_source": "frame call @80062548",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 253
+  },
+  "DM6L14": {
+   "keys": 15,
+   "material_source": "frame call @80062588",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 284
+  },
+  "DM6L15": {
+   "keys": 15,
+   "material_source": "frame call @800625C8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 192
+  },
+  "DM6L16": {
+   "keys": 8,
+   "material_source": "frame call @80062508",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 164
+  },
+  "DM6L7": {
+   "keys": 5,
+   "material_source": "frame call @800624C8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 83
+  }
+ },
+ "observation_dumps": [
+  "dumps/m64-content/battle6_race.bin",
+  "dumps/content/drive/battle6_t06.bin",
+  "dumps/content/drive/battle6_t14.bin",
+  "dumps/content/drive/battle6_t24.bin",
+  "dumps/content/drive/battle6_t36.bin",
+  "dumps/content/drive/battle6_t50.bin",
+  "dumps/content/drive/battle6_t66.bin",
+  "dumps/m64-content/battle6rice_race.bin"
+ ],
+ "rice": {
+  "dirs": [
+   "/Users/joshuagross/Source/rush-2149-rebuild/dumps/content/rice/user",
+   "/Users/joshuagross/Source/rush-2149-rebuild/dumps/content/rice/content"
+  ],
+  "dumps_indexed": 7206,
+  "mips": {
+   "exact": 21,
+   "none": 143
+  },
+  "result": {
+   "exact": 42
+  }
+ },
+ "shade_tris": 0,
+ "stale_tmem_tris": 0,
+ "state_dependence": {
+  "calls_checked": 5,
+  "differing": {}
+ },
+ "texture_errors": {},
+ "texture_keys": 42,
+ "textures_decoded": 42,
+ "track_id": "DM6",
+ "triangles": 976,
+ "unplaced_instances": {
+  "WEPICON_CANN": 1,
+  "WEPICON_GATT": 1,
+  "WEPICON_GREN": 1,
+  "WEPICON_MINE": 1,
+  "WEPICON_MISS": 1,
+  "WEPICON_POWUP": 6,
+  "WEPICON_RAM": 1,
+  "WEPICON_ROCK": 1,
+  "WEPICON_SONC": 1
+ },
+ "unresolved_tris": 0
+}

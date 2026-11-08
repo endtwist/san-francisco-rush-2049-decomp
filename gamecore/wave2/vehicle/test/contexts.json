@@ -1,0 +1,579 @@
+{
+ "dumps": [
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+   "fixture"
+  ],
+  [
+   "${M64CTL}/a1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/a2.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/ai_live.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/b1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/b2.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/b3.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/c1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_1200.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_1500.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_1800.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_600.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_900.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/full_a.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/full_b.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/menu_dl_main.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/menu_dl_p1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_T4.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_carselect.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_carselect_ds.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_menu.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_new.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_now.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_race.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_race3.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/s_after.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/s_before.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/test_d.bin",
+   "m64ctl"
+  ]
+ ],
+ "contexts": {
+  "func_800D8078": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0,
+   "direct": 48
+  },
+  "func_800E4300": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "func_800EC190": {
+   "fixture": 0,
+   "m64ctl": 5,
+   "w2": 0,
+   "os": 5
+  },
+  "entity_tick_main": {
+   "fixture": 48,
+   "m64ctl": 40,
+   "w2": 0,
+   "os": 20
+  },
+  "entity_lod_select": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "physics_response": {
+   "fixture": 31,
+   "m64ctl": 38,
+   "w2": 0,
+   "os": 0
+  },
+  "func_800C3AD0": {
+   "fixture": 40,
+   "m64ctl": 38,
+   "w2": 0,
+   "os": 12
+  },
+  "func_800E451C": {
+   "fixture": 4,
+   "m64ctl": 14,
+   "w2": 0,
+   "os": 1
+  },
+  "entity_update_callback": {
+   "fixture": 0,
+   "m64ctl": 1,
+   "w2": 0,
+   "os": 0
+  },
+  "func_800D816C": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "func_800E398C": {
+   "fixture": 4,
+   "m64ctl": 14,
+   "w2": 0,
+   "os": 1
+  },
+  "drone_ai_update": {
+   "fixture": 64,
+   "m64ctl": 64,
+   "w2": 0,
+   "os": 20
+  },
+  "race_position_update": {
+   "fixture": 12,
+   "m64ctl": 10,
+   "w2": 0,
+   "os": 0
+  },
+  "drone_target_update": {
+   "fixture": 40,
+   "m64ctl": 44,
+   "w2": 0,
+   "os": 32
+  },
+  "assign_drones": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0,
+   "direct": 48
+  },
+  "stat_race_start": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "func_8010D680": {
+   "fixture": 10,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "car_lod_select": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "differential_output": {
+   "fixture": 3,
+   "m64ctl": 12,
+   "w2": 0,
+   "os": 0
+  },
+  "camera_position_update": {
+   "fixture": 27,
+   "m64ctl": 26,
+   "w2": 0,
+   "os": 20,
+   "direct": 48
+  },
+  "car_render_full": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "wheel_render_full": {
+   "fixture": 41,
+   "m64ctl": 57,
+   "w2": 0,
+   "os": 15
+  },
+  "wheel_torque_apply": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "camera_follow_path": {
+   "fixture": 4,
+   "m64ctl": 14,
+   "w2": 0,
+   "os": 10
+  },
+  "entity_physics_update": {
+   "fixture": 3,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "wheel_setup_initial": {
+   "fixture": 0,
+   "m64ctl": 4,
+   "w2": 0,
+   "os": 2
+  },
+  "camera_auto_follow": {
+   "fixture": 27,
+   "m64ctl": 26,
+   "w2": 0,
+   "os": 0
+  },
+  "func_800C4F68": {
+   "fixture": 34,
+   "m64ctl": 33,
+   "w2": 0,
+   "os": 10
+  },
+  "ghost_race_setup": {
+   "fixture": 0,
+   "m64ctl": 5,
+   "w2": 0,
+   "os": 5,
+   "direct": 48
+  },
+  "func_800E0050": {
+   "fixture": 23,
+   "m64ctl": 14,
+   "w2": 0,
+   "os": 2
+  },
+  "func_800E4B58": {
+   "fixture": 4,
+   "m64ctl": 14,
+   "w2": 0,
+   "os": 1
+  },
+  "func_8010DCFC": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "camera_play_script": {
+   "fixture": 40,
+   "m64ctl": 38,
+   "w2": 0,
+   "os": 12
+  },
+  "camera_transform": {
+   "fixture": 42,
+   "m64ctl": 54,
+   "w2": 0,
+   "os": 0,
+   "direct": 48
+  },
+  "camera_victory": {
+   "fixture": 40,
+   "m64ctl": 38,
+   "w2": 0,
+   "os": 12
+  },
+  "func_800E05F0": {
+   "fixture": 34,
+   "m64ctl": 39,
+   "w2": 0,
+   "os": 2
+  },
+  "func_800CF06C": {
+   "fixture": 40,
+   "m64ctl": 38,
+   "w2": 0,
+   "os": 12
+  },
+  "AdjustSpeed": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "track_collision_setup": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "MaxPathZeroControls": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "drone_set_catchup": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "func_800E543C": {
+   "fixture": 1,
+   "m64ctl": 2,
+   "w2": 0,
+   "os": 0
+  },
+  "suspension_setup": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "func_800E56F8": {
+   "fixture": 13,
+   "m64ctl": 12,
+   "w2": 0,
+   "os": 1
+  },
+  "entity_ai_pathfind": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "drone_collision_avoid": {
+   "fixture": 38,
+   "m64ctl": 36,
+   "w2": 0,
+   "os": 0
+  },
+  "world_velocity_integrate": {
+   "fixture": 21,
+   "m64ctl": 27,
+   "w2": 0,
+   "os": 48
+  },
+  "countdown_handler": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0,
+   "direct": 48
+  },
+  "checkpoint_hit": {
+   "fixture": 2,
+   "m64ctl": 10,
+   "w2": 0,
+   "os": 0
+  },
+  "race_finish": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "tire_compound_set": {
+   "fixture": 0,
+   "m64ctl": 15,
+   "w2": 0,
+   "os": 14
+  },
+  "world_collision_response": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0,
+   "direct": 48
+  },
+  "game_timer_display": {
+   "fixture": 24,
+   "m64ctl": 20,
+   "w2": 0,
+   "os": 0
+  },
+  "func_8010E8B4": {
+   "fixture": 28,
+   "m64ctl": 28,
+   "w2": 0,
+   "os": 0
+  },
+  "car_shadow_render": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "track_texture_load": {
+   "fixture": 16,
+   "m64ctl": 14,
+   "w2": 0,
+   "os": 13
+  },
+  "render_viewport_init": {
+   "fixture": 14,
+   "m64ctl": 14,
+   "w2": 0,
+   "os": 10
+  },
+  "particle_collision": {
+   "fixture": 14,
+   "m64ctl": 14,
+   "w2": 0,
+   "os": 0
+  },
+  "drone_pathfind_main": {
+   "fixture": 19,
+   "m64ctl": 18,
+   "w2": 0,
+   "os": 0
+  },
+  "drone_throttle_calc": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0
+  },
+  "physics_sym": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0,
+   "direct": 48
+  },
+  "finish_state_alt": {
+   "fixture": 0,
+   "m64ctl": 0,
+   "w2": 0,
+   "os": 0,
+   "direct": 48
+  }
+ }
+}

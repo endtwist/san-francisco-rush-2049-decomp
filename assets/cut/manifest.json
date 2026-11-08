@@ -1,0 +1,554 @@
+{
+ "generator": "tools/census/extract_cut.py",
+ "rom_sha1": "3f99351d7bb61656614bdb2aa1a90cfe55d1922c",
+ "items": [
+  {
+   "id": 69,
+   "rom": "0x3C46D0",
+   "rom_len": 10978,
+   "method": "lzss",
+   "decoded_size": 30248,
+   "sha1": "c21db0033992ccd61dde69deca3f1aefd202dc4b",
+   "bin": "res069_results_screen/res069.bin",
+   "kind": "texture pack (OBJS, textures only)",
+   "textures": [
+    {
+     "name": "ALPHABGBOT",
+     "w": 112,
+     "h": 3,
+     "bits": 4,
+     "file": "tex_ALPHABGBOT.png"
+    },
+    {
+     "name": "ALPHABGMID",
+     "w": 112,
+     "h": 12,
+     "bits": 4,
+     "file": "tex_ALPHABGMID.png"
+    },
+    {
+     "name": "ALPHABGTOP",
+     "w": 112,
+     "h": 3,
+     "bits": 4,
+     "file": "tex_ALPHABGTOP.png"
+    },
+    {
+     "name": "BACKWARDON",
+     "w": 16,
+     "h": 16,
+     "bits": 4,
+     "file": "tex_BACKWARDON.png"
+    },
+    {
+     "name": "CARBG",
+     "w": 48,
+     "h": 28,
+     "bits": 4,
+     "file": "tex_CARBG.png"
+    },
+    {
+     "name": "CARBGS",
+     "w": 48,
+     "h": 24,
+     "bits": 4,
+     "file": "tex_CARBGS.png"
+    },
+    {
+     "name": "LAPBGBOT",
+     "w": 80,
+     "h": 3,
+     "bits": 4,
+     "file": "tex_LAPBGBOT.png"
+    },
+    {
+     "name": "LAPBGMID",
+     "w": 80,
+     "h": 11,
+     "bits": 4,
+     "file": "tex_LAPBGMID.png"
+    },
+    {
+     "name": "LAPBGTOP",
+     "w": 80,
+     "h": 17,
+     "bits": 4,
+     "file": "tex_LAPBGTOP.png"
+    },
+    {
+     "name": "NAMEBG",
+     "w": 104,
+     "h": 19,
+     "bits": 8,
+     "file": "tex_NAMEBG.png"
+    },
+    {
+     "name": "ONAMEBG",
+     "w": 96,
+     "h": 15,
+     "bits": 4,
+     "file": "tex_ONAMEBG.png"
+    },
+    {
+     "name": "RECNUMBS",
+     "w": 104,
+     "h": 20,
+     "bits": 8,
+     "file": "tex_RECNUMBS.png"
+    },
+    {
+     "name": "SCORETITLEL",
+     "w": 256,
+     "h": 32,
+     "bits": 8,
+     "file": "tex_SCORETITLEL.png"
+    },
+    {
+     "name": "SCORETITLER",
+     "w": 152,
+     "h": 45,
+     "bits": 8,
+     "file": "tex_SCORETITLER.png"
+    },
+    {
+     "name": "TIMEBG",
+     "w": 72,
+     "h": 19,
+     "bits": 8,
+     "file": "tex_TIMEBG.png"
+    }
+   ],
+   "reachability": "UNREACHABLE: no request of id 0x45 in boot/game/ovl_a/ovl_b; never DMA-d in any observed scenario"
+  },
+  {
+   "id": 70,
+   "rom": "0x3C71C0",
+   "rom_len": 8378,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "sha1": "7af3f0f29566ce76e9baed59408f5c8ec9149664",
+   "bin": "res070_hud_words_english/res070.bin",
+   "kind": "texture pack (OBJS, textures only), language by content",
+   "language": "english",
+   "textures": [
+    {
+     "name": "1STPLACE",
+     "w": 128,
+     "h": 24,
+     "bits": 4,
+     "file": "tex_1STPLACE.png"
+    },
+    {
+     "name": "BONUSTIME4",
+     "w": 128,
+     "h": 16,
+     "bits": 4,
+     "file": "tex_BONUSTIME4.png"
+    },
+    {
+     "name": "ENDPLAC1",
+     "w": 80,
+     "h": 23,
+     "bits": 4,
+     "file": "tex_ENDPLAC1.png"
+    },
+    {
+     "name": "ENDPLACE",
+     "w": 48,
+     "h": 168,
+     "bits": 4,
+     "file": "tex_ENDPLACE.png"
+    },
+    {
+     "name": "GAMEOVER",
+     "w": 144,
+     "h": 27,
+     "bits": 4,
+     "file": "tex_GAMEOVER.png"
+    },
+    {
+     "name": "GEAR",
+     "w": 32,
+     "h": 31,
+     "bits": 4,
+     "file": "tex_GEAR.png"
+    },
+    {
+     "name": "WRONGWAY",
+     "w": 144,
+     "h": 22,
+     "bits": 4,
+     "file": "tex_WRONGWAY.png"
+    }
+   ],
+   "reachability": "UNREACHABLE: no request of id 0x46 (0x46 + language) anywhere; never DMA-d"
+  },
+  {
+   "id": 71,
+   "rom": "0x3C9280",
+   "rom_len": 5677,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "sha1": "9700eb6f052570655c38a6be07fe14a5ac441850",
+   "bin": "res071_hud_words_spanish/res071.bin",
+   "kind": "texture pack (OBJS, textures only), language by content",
+   "language": "spanish",
+   "textures": [
+    {
+     "name": "1STPLACE",
+     "w": 128,
+     "h": 24,
+     "bits": 4,
+     "file": "tex_1STPLACE.png"
+    },
+    {
+     "name": "BONUSTIME4",
+     "w": 128,
+     "h": 16,
+     "bits": 4,
+     "file": "tex_BONUSTIME4.png"
+    },
+    {
+     "name": "ENDPLAC1",
+     "w": 80,
+     "h": 23,
+     "bits": 4,
+     "file": "tex_ENDPLAC1.png"
+    },
+    {
+     "name": "ENDPLACE",
+     "w": 48,
+     "h": 168,
+     "bits": 4,
+     "file": "tex_ENDPLACE.png"
+    },
+    {
+     "name": "GAMEOVER",
+     "w": 144,
+     "h": 27,
+     "bits": 4,
+     "file": "tex_GAMEOVER.png"
+    },
+    {
+     "name": "GEAR",
+     "w": 32,
+     "h": 31,
+     "bits": 4,
+     "file": "tex_GEAR.png"
+    },
+    {
+     "name": "WRONGWAY",
+     "w": 144,
+     "h": 22,
+     "bits": 4,
+     "file": "tex_WRONGWAY.png"
+    }
+   ],
+   "reachability": "UNREACHABLE: no request of id 0x47 (0x46 + language) anywhere; never DMA-d"
+  },
+  {
+   "id": 72,
+   "rom": "0x3CA8B0",
+   "rom_len": 5698,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "sha1": "1a3872dd98151b40c8f55854d390f2007e8086ce",
+   "bin": "res072_hud_words_italian/res072.bin",
+   "kind": "texture pack (OBJS, textures only), language by content",
+   "language": "italian",
+   "textures": [
+    {
+     "name": "1STPLACE",
+     "w": 128,
+     "h": 24,
+     "bits": 4,
+     "file": "tex_1STPLACE.png"
+    },
+    {
+     "name": "BONUSTIME4",
+     "w": 128,
+     "h": 16,
+     "bits": 4,
+     "file": "tex_BONUSTIME4.png"
+    },
+    {
+     "name": "ENDPLAC1",
+     "w": 80,
+     "h": 23,
+     "bits": 4,
+     "file": "tex_ENDPLAC1.png"
+    },
+    {
+     "name": "ENDPLACE",
+     "w": 48,
+     "h": 168,
+     "bits": 4,
+     "file": "tex_ENDPLACE.png"
+    },
+    {
+     "name": "GAMEOVER",
+     "w": 144,
+     "h": 27,
+     "bits": 4,
+     "file": "tex_GAMEOVER.png"
+    },
+    {
+     "name": "GEAR",
+     "w": 32,
+     "h": 31,
+     "bits": 4,
+     "file": "tex_GEAR.png"
+    },
+    {
+     "name": "WRONGWAY",
+     "w": 144,
+     "h": 22,
+     "bits": 4,
+     "file": "tex_WRONGWAY.png"
+    }
+   ],
+   "reachability": "UNREACHABLE: no request of id 0x48 (0x46 + language) anywhere; never DMA-d"
+  },
+  {
+   "id": 73,
+   "rom": "0x3CBF00",
+   "rom_len": 7033,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "sha1": "e3df9f928f272bfa989522b1b39c6609b84744c5",
+   "bin": "res073_hud_words_german/res073.bin",
+   "kind": "texture pack (OBJS, textures only), language by content",
+   "language": "german",
+   "textures": [
+    {
+     "name": "1STPLACE",
+     "w": 128,
+     "h": 24,
+     "bits": 4,
+     "file": "tex_1STPLACE.png"
+    },
+    {
+     "name": "BONUSTIME4",
+     "w": 128,
+     "h": 16,
+     "bits": 4,
+     "file": "tex_BONUSTIME4.png"
+    },
+    {
+     "name": "ENDPLAC1",
+     "w": 80,
+     "h": 23,
+     "bits": 4,
+     "file": "tex_ENDPLAC1.png"
+    },
+    {
+     "name": "ENDPLACE",
+     "w": 48,
+     "h": 168,
+     "bits": 4,
+     "file": "tex_ENDPLACE.png"
+    },
+    {
+     "name": "GAMEOVER",
+     "w": 144,
+     "h": 27,
+     "bits": 4,
+     "file": "tex_GAMEOVER.png"
+    },
+    {
+     "name": "GEAR",
+     "w": 32,
+     "h": 31,
+     "bits": 4,
+     "file": "tex_GEAR.png"
+    },
+    {
+     "name": "WRONGWAY",
+     "w": 144,
+     "h": 22,
+     "bits": 4,
+     "file": "tex_WRONGWAY.png"
+    }
+   ],
+   "reachability": "UNREACHABLE: no request of id 0x49 (0x46 + language) anywhere; never DMA-d"
+  },
+  {
+   "id": 74,
+   "rom": "0x3CDA80",
+   "rom_len": 6862,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "sha1": "62ef68d715e26849ae2ffa6f55a415bdb0b577ad",
+   "bin": "res074_hud_words_dutch/res074.bin",
+   "kind": "texture pack (OBJS, textures only), language by content",
+   "language": "dutch",
+   "textures": [
+    {
+     "name": "1STPLACE",
+     "w": 128,
+     "h": 24,
+     "bits": 4,
+     "file": "tex_1STPLACE.png"
+    },
+    {
+     "name": "BONUSTIME4",
+     "w": 128,
+     "h": 16,
+     "bits": 4,
+     "file": "tex_BONUSTIME4.png"
+    },
+    {
+     "name": "ENDPLAC1",
+     "w": 80,
+     "h": 23,
+     "bits": 4,
+     "file": "tex_ENDPLAC1.png"
+    },
+    {
+     "name": "ENDPLACE",
+     "w": 48,
+     "h": 168,
+     "bits": 4,
+     "file": "tex_ENDPLACE.png"
+    },
+    {
+     "name": "GAMEOVER",
+     "w": 144,
+     "h": 27,
+     "bits": 4,
+     "file": "tex_GAMEOVER.png"
+    },
+    {
+     "name": "GEAR",
+     "w": 32,
+     "h": 31,
+     "bits": 4,
+     "file": "tex_GEAR.png"
+    },
+    {
+     "name": "WRONGWAY",
+     "w": 144,
+     "h": 22,
+     "bits": 4,
+     "file": "tex_WRONGWAY.png"
+    }
+   ],
+   "reachability": "UNREACHABLE: no request of id 0x4A (0x46 + language) anywhere; never DMA-d"
+  },
+  {
+   "id": 75,
+   "rom": "0x3CF550",
+   "rom_len": 8832,
+   "method": "lzss",
+   "decoded_size": 13288,
+   "sha1": "a0699a963a3f2abe8861c47d6637bbc11d71be6a",
+   "bin": "res075_hud_words_french/res075.bin",
+   "kind": "texture pack (OBJS, textures only), language by content",
+   "language": "french",
+   "textures": [
+    {
+     "name": "1STPLACE",
+     "w": 128,
+     "h": 24,
+     "bits": 4,
+     "file": "tex_1STPLACE.png"
+    },
+    {
+     "name": "BONUSTIME4",
+     "w": 128,
+     "h": 16,
+     "bits": 4,
+     "file": "tex_BONUSTIME4.png"
+    },
+    {
+     "name": "ENDPLAC1",
+     "w": 80,
+     "h": 23,
+     "bits": 4,
+     "file": "tex_ENDPLAC1.png"
+    },
+    {
+     "name": "ENDPLACE",
+     "w": 48,
+     "h": 168,
+     "bits": 4,
+     "file": "tex_ENDPLACE.png"
+    },
+    {
+     "name": "GAMEOVER",
+     "w": 144,
+     "h": 27,
+     "bits": 4,
+     "file": "tex_GAMEOVER.png"
+    },
+    {
+     "name": "GEAR",
+     "w": 32,
+     "h": 31,
+     "bits": 4,
+     "file": "tex_GEAR.png"
+    },
+    {
+     "name": "WRONGWAY",
+     "w": 144,
+     "h": 22,
+     "bits": 4,
+     "file": "tex_WRONGWAY.png"
+    }
+   ],
+   "reachability": "UNREACHABLE: no request of id 0x4B (0x46 + language) anywhere; never DMA-d"
+  },
+  {
+   "id": 37,
+   "rom": "0x332650",
+   "rom_len": 962,
+   "method": "deflate",
+   "decoded_size": 3456,
+   "sha1": "2bab5c03fdb23d2739c81fb4271552f759706ca7",
+   "bin": "res037_res053_font15_aero_plain7ka/res037.bin",
+   "kind": "FONT atlas (OBJS)",
+   "textures": [
+    {
+     "name": "AERO-PLAIN7KA64",
+     "w": 64,
+     "h": 52,
+     "bits": 8,
+     "file": "atlas_AERO-PLAIN7KA64.png"
+    }
+   ],
+   "reachability": "NO STATIC SITE: font loader 0x800B4200 loads 0x16+font; every constant font id passed to 0x800B42F0/0x800B4200 is 0-14; never DMA-d"
+  },
+  {
+   "id": 53,
+   "rom": "0x334180",
+   "rom_len": 529,
+   "method": "deflate",
+   "decoded_size": 1072,
+   "sha1": "25ef8c5a44af2dcde3b7fbc7cfdf8fc530f2aa7f",
+   "bin": "res037_res053_font15_aero_plain7ka/res053.bin",
+   "kind": "font metrics for font 15",
+   "reachability": "as res037 (id 0x26+15)"
+  },
+  {
+   "id": 60,
+   "object": "TRK_S5G1",
+   "kind": "untextured F3DEX2 outline (track-select map shape)",
+   "verts": 76,
+   "tris": 50,
+   "duplicate_of": [],
+   "files": [
+    "res060_TRK_S5G1_stunt5_outline/TRK_S5G1.svg",
+    "res060_TRK_S5G1_stunt5_outline/TRK_S5G1.obj",
+    "res060_TRK_S5G1_stunt5_outline/stunt_outlines_S1-S5.png"
+   ],
+   "reachability": "UNREACHABLE: resource 60 is loaded (track select), but the object is never named: ovl_a name table 0x803B8DDC lists TRK_T1-6, D1-8, S1-4, O1, SEL; level tables stop at STUNT 4 (19 levels); no SPIC5 preview texture, no STUNT5 geometry/placement/road/route resource"
+  },
+  {
+   "rom": "0x36BCA8",
+   "size": 8,
+   "bytes": "1d0e3c9278830100",
+   "kind": "inter-resource gap (not a stream)",
+   "reachability": "UNREACHABLE: between res059 end and res060 start"
+  }
+ ]
+}

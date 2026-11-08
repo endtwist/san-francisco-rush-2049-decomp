@@ -1,0 +1,191 @@
+{
+ "body_cmds": "80463DB0",
+ "body_lod_drawn": 0,
+ "body_tris": 156,
+ "car": 9,
+ "dump": "dumps/m64-content/car_08_race.bin",
+ "frame_start": "80062390",
+ "glb_bytes": 88544,
+ "materials": {
+  "blend:alpha": 23,
+  "decal": 1,
+  "no_depth_write": 1,
+  "texgen": 1
+ },
+ "mip_textures": 3,
+ "name": "MINI XS",
+ "nonzero_tile_tris": 96,
+ "rice": {
+  "exact": 23
+ },
+ "rice_mips": {
+  "exact": 2,
+  "none": 1
+ },
+ "shade_tris": 0,
+ "sheen": {
+  "lookat_x_dir": [
+   0,
+   0,
+   127
+  ],
+  "lookat_y_dir": [
+   46,
+   119,
+   0
+  ],
+  "object": "CAR9SHEEN",
+  "textures": [
+   "5D8C63B60938E42E"
+  ],
+  "triangles": 126
+ },
+ "stale_tmem_tris": 0,
+ "texture_failures": {},
+ "textures": 23,
+ "tile_use": {
+  "body/tile0": 156,
+  "wheel/tile0": 80,
+  "wheel/tile2": 96
+ },
+ "triangles": 332,
+ "untextured_body_tris": 0,
+ "wheels": [
+  {
+   "lod": 0,
+   "object": "WHEELWHEEL1_LOD",
+   "rot": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.9998,
+     0.0201
+    ],
+    [
+     0.0,
+     -0.0201,
+     0.9998
+    ]
+   ],
+   "textures": [
+    "A3A6F3072E8F954C",
+    "AEB0AA10C7D7686C"
+   ],
+   "tiles": [
+    0,
+    2
+   ],
+   "translation": [
+    40.0,
+    8.25,
+    48.0
+   ]
+  },
+  {
+   "lod": 0,
+   "object": "WHEELWHEEL1_LOD",
+   "rot": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.9998,
+     0.0201
+    ],
+    [
+     0.0,
+     -0.0201,
+     0.9998
+    ]
+   ],
+   "textures": [
+    "A3A6F3072E8F954C",
+    "AEB0AA10C7D7686C"
+   ],
+   "tiles": [
+    0,
+    2
+   ],
+   "translation": [
+    -40.0,
+    8.25,
+    48.0
+   ]
+  },
+  {
+   "lod": 0,
+   "object": "WHEELWHEEL1_LOD",
+   "rot": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.9999,
+     0.015
+    ],
+    [
+     0.0,
+     -0.015,
+     0.9999
+    ]
+   ],
+   "textures": [
+    "A3A6F3072E8F954C",
+    "AEB0AA10C7D7686C"
+   ],
+   "tiles": [
+    0,
+    2
+   ],
+   "translation": [
+    40.0,
+    7.359,
+    -62.8
+   ]
+  },
+  {
+   "lod": 0,
+   "object": "WHEELWHEEL1_LOD",
+   "rot": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.9999,
+     0.015
+    ],
+    [
+     0.0,
+     -0.015,
+     0.9999
+    ]
+   ],
+   "textures": [
+    "A3A6F3072E8F954C",
+    "AEB0AA10C7D7686C"
+   ],
+   "tiles": [
+    0,
+    2
+   ],
+   "translation": [
+    -40.0,
+    7.359,
+    -62.8
+   ]
+  }
+ ]
+}

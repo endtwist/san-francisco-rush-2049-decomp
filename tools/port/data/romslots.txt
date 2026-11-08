@@ -1,0 +1,39 @@
+# tools/port/data/romslots.txt — locals the decomp source reads uninitialised on
+# some path, kept by the ROM in a stack slot of its own frame (port.py rom_slots;
+# docs/059 sec. 12). Format: FUNC LOCAL FRAME OFFSET  # ROM evidence
+# The port puts LOCAL in the shadow frame at caller_sp - FRAME + OFFSET, so on the
+# uninitialised path it returns/uses what the stack holds there, as the ROM does.
+# port.py verifies FRAME (first addiu sp,sp,-FRAME) and a load of the local's size
+# from OFFSET(sp) in the retail code before using an entry.
+func_800D2C10  best     32   6      # sh v0,6(sp) @800D2CB4 in the loop; blez a2 @800D2C40 -> lh v0,6(sp) @800D2CC8 (empty set)
+func_800BA2B8  closest  56   0x12   # sh a2,0x12(sp) @800BA3D4 when dist < best; lh v0,0x12(sp) @800BA45C (no dist < 1e20)
+func_800BA61C  best     56   0x12   # sh a1,0x12(sp) @800BA72C; lh v0,0x12(sp) @800BA7B4 (same shape as func_800BA2B8)
+func_800C1B60  i        32   0x18   # switch(code) stores sw v1,0x18(sp); codes 10/>=12/<0 jump past it (jump table @80123E94 -> 800C1C50) to lw v1,0x18(sp)
+object_render  mode     0x278 0x274 # type 0/2/3/4/5 store sw a1,0x274(sp); type 1 (and >5) reaches lw a1,0x274(sp) @80087C0C unassigned
+#
+# Mem-resident locals pinned where the ROM puts them, so an out-of-bounds index
+# aliases the same neighbours as in the ROM (STACKOOB on a perturbed collision
+# quadtree: func_800ADCE0 expands n > 36 poly indices into list[36]; docs/059 sec. 12).
+# Evidence: the `addiu rX,sp,OFF` that forms each local's address.
+camera_trigger_check m      0x140 0x11C   # addiu s7,sp,0x11C (func_800C3AD0 mat)
+camera_trigger_check idx    0x140 0x116   # addiu s5,sp,0x116 (outIdx)
+camera_trigger_check quad   0x140 0x112   # addiu a3,sp,0x112 (handbrake_apply quadrant)
+camera_trigger_check h      0x140 0x108   # addiu fp,sp,0x108 (bound)
+camera_trigger_check pt     0x140 0xF4    # addiu s0,sp,0xF4 (hit point)
+camera_trigger_check list   0x140 0xAC    # addiu a2,sp,0xAC (func_800ADCE0 output; list[36..41] alias pt)
+entity_update        m      0x148 0x124   # addiu s7,sp,0x124
+entity_update        idx    0x148 0x11A   # addiu s5,sp,0x11A
+entity_update        quad   0x148 0x116   # addiu a3,sp,0x116
+entity_update        h      0x148 0x10C   # addiu fp,sp,0x10C
+entity_update        pt     0x148 0xFC    # addiu s0,sp,0xFC
+entity_update        list   0x148 0xB4    # addiu a2,sp,0xB4
+func_800A1644 buf 0x68 0x20   # addiu t8,sp,0x20 @800A1698 (the u8 buf[64]); len 0xFF (-1 at the C level u8) overruns it into the ROM frame above -> pinned so the overrun aliases the same bytes (STACKOOB)
+func_800D1AB0  place     0x48 0x30  # addiu v0,sp,0x30 @800D1AF0 (place[num_left++] = slot); STACKOOB on perturbed slots
+func_800D1AB0  dist_tab  0x48 0x18  # addiu s0,sp,0x18 @800D1B98 (dist_tab[place[i]])
+render_large_objects place         0x1D8 0x178  # addiu fp,sp,0x178 @800F9410 (place[slot] = game_car[slot].place)
+render_large_objects cars_in_order 0x1D8 0x188  # addiu s4,sp,0x188 (cars_in_order[i] = index)
+render_large_objects humans        0x1D8 0x1AC  # addiu s7,sp,0x1AC (drone_type == 2 arm)
+render_large_objects drones        0x1D8 0x1A0  # addiu v0,sp,0x1A0 (weight_index loop @800F9568)
+render_large_objects car_in_conflict 0x1D8 0x194  # addiu s2,sp,0x194 @800F96C0 (car_in_conflict[slot] = 0)
+render_large_objects car_distance    0x1D8 0xBC   # addiu ra,sp,0xBC (car_distance[slot][slot2], 24-byte rows)
+render_large_objects delta           0x1D8 0x154  # addiu a2,sp,0x154; lwc1 f2,0x154(sp) (delta[3])

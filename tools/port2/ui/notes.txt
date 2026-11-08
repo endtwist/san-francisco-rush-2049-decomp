@@ -1,0 +1,40 @@
+# hand diagnoses for STATUS.md / known_failures.txt: NAME text (several lines per name are joined)
+game_loop UNTESTABLE as a returning call: on every emulator entry capture the ROM reference reaches the libultra scheduler (eret at 0x8000D294: a blocking osRecvMesg yields the thread) and mipsi has no thread model; the zero-arg survey spins on the VI-retrace flag at 0x8002EB70.
+func_800E73D8 UNTESTABLE as a returning call: the ROM reference yields to the scheduler (eret at 0x8000D294 inside a blocking libultra message call) on every emulator entry capture; mipsi has no thread model.
+func_800DED78 hand override: the provisional body swaps player/index (ROM a0*120 + (s16)a1*24) and took the threshold from the o32 stack; ROM reads it from f18 (IPA). Also uses the rodata 0.1f at 0x80124320 as the ROM does.
+stunt_combo_display hand override of an m2c-style attempt: the per-player flag at 0x8014A96C+i*2056 is a halfword (ROM 800D3E98 sh), not a byte.
+mode_select_input hand-written from the ROM (IPA s0,f12,f28): the attempt missed the osRecvMesg/osJamMesg lock and called the wrong entity function.
+replay_save_prompt m2c seed fixed against the disassembly (tools/port2/ui/wrap.py): slot_state_setup arity, D_80140BDC byte load, func_800B5898(f32,ptr) prototype, the 200.0f store base, entity_audio_update arg.
+input_deadzone_apply w10c near-miss (opcode-identical except load placement) wrapped with its header (tools/port2/ui/wrap.py); input_process_controller called in the parameter order of our validated port of it.
+input_process_controller IPA register parameters s1,s2,s3,a3,s5,s6,s7,fp,f24 (from the group draft's header, confirmed by the ROM arity check).
+slot_state_setup IPA parameter s2; calls sound_update_channel with its IPA parameter t0 (ROM-callee map in test/ipa_maps_ui.txt).
+save_write_data hand decompilation (overrides/save_write_data.c): no usable source (the game.c draft takes 1 parameter where the ROM reads a0-a3 with a2 a float in a GPR, and calls none of the ROM's callees; the work/ attempt is an empty stub). func_80090308 takes its car index from the caller's a0 home slot (ROM-callee map sp+0).
+render_replay_ui IPA parameter s4 (the slot index); every captured context finds all 17 records already free (-1) and the slot word already 0, so the ROM writes nothing.
+func_8010AEAC dot menu-options root research source (complete control flow, gated only on the header buffer size) wrapped with the research's own test capacity; Color4-by-value -> u32 word (tools/port2/ui/wrap.py).
+func_8010A8D0 dot menu-row group (whole flavour: its func_8010A7A4 helper as a static copy; the ROM helper takes IPA registers) with Color4-by-value -> u32 word.
+explosion_effect hand decompilation from the ROM (the name is historical: it is the per-player 3-digit speed readout).
+menu_input_process calls audio_doppler_calc with IPA registers s2 (ptr), s0 (u16): ROM-callee map in test/ipa_maps_ui.txt (found by the emulator entry captures, which the fixture contexts never reached).
+func_800DD0C0 hand decompilation from the ROM (no C anywhere). IPA: no callee-saved saves, parameters in the CALLER's sp+0/sp+4 (argmaps sp+0,sp+4). Only caller control_settings is never reached by any capture, so its evidence is SYNTH (real RDRAM, hand-chosen row/col): oracle-only.
+func_80101D84 hand decompilation from the ROM (stunt results table; no C anywhere). IPA callee func_80100D5C takes t1,t3,t2,t4,a2 (ROM-callee map). Contexts: session stunt3 (stunt savestate, timed run, then the post-run overlays answered until the results screen).
+track_render_process hand override of the bigfish seed: the ROM passes the slot index to func_800A3724 in a3 (IPA, andi a3,fp,0xff in the jal delay slot at 0x800A391C); the seed called it with no argument, so the callee cleared slot record 0 instead of slot N. Found by a battle-savestate entry capture (181 B divergence at 0x80144030+).
+func_8010AEAC its row helper func_8010A7A4 takes IPA a0,s1,s2,s3,s4 (ROM-callee map in test/ipa_maps_ui.txt); the pause-menu captures (session pause) are the first contexts that reach those calls.
+func_800D91A0 NO-SOURCE: 965 instructions, an IPA group with func_800D816C (699 w, reads t2), func_800D8154 (reads at/v1 with t0/t1/t3 live across), func_800D8078, render_replay_ui; real contexts exist (dense/race captures) but no C source, and a from-scratch decompilation of the group was out of reach in this pass.
+func_8010C974 NO-SOURCE: battle radial-damage caller (docs/047, 2636 B); no C and no context (the battle savestate session never fires that weapon).
+func_800A1BB4 one real entry (session stunt3, under track_data_decompress after the stunt run).
+track_data_decompress UNTESTABLE as a returning call: its one real entry (session stunt2) yields to the scheduler (eret at 0x8000D294 in a blocking osRecvMesg) inside the ROM reference; mipsi has no thread model.
+save_settings UNTESTABLE as a returning call: its one real entry (session stunt2, the post-run save overlay) yields to the scheduler (eret at 0x8000D294) inside the ROM reference. Its callee control_settings is validated on the same screen.
+control_settings validated on the 4 stunt2 entries (post-run save overlay) once attract_video_handler was decompiled: before that, the C dispatched to the empty attract_video_handler candidate and lost every write.
+attract_video_handler hand decompilation: the only candidate (work/ attempt) is an empty body. IPA inputs s5 flag, s6 row, s7 col, fp string buffer.
+attract_mode_handler hand decompilation: the only candidate (work/ attempt) is an empty body. IPA inputs s5 row, s6 col, s7 string buffer. No capture enters it (another branch of control_settings than the post-run overlay takes): SYNTH evidence on the 4 real control_settings entry states (row 0, col 0/1, a real string).
+attract_demo_handler hand decompilation: the only candidate is an empty body. IPA inputs s5 flag1, s6 row, s7 col, fp flag2, plus the caller's outgoing stack words sp+8 (title buffer) and sp+12/16/20 (three strings). No capture enters it: SYNTH evidence on the 4 real control_settings entry states (all four flag combinations).
+func_800CCE5C no context: callers drone_target_update (under func_800D91A0) and func_800CCEFC (func_800CD058 / menu_confirm_dialog); no capture reaches either path.
+menu_back no context: only via func_800CBF2C (func_800CC040, menu_item_value_get, props_render) on paths no session reaches.
+track_process_main no context: callers func_800CC040 and func_800CD104 (no jal caller, pointer not in the image).
+draw_speedometer no context: via func_800C7EC8 (func_800C813C) and func_800CCEFC; never entered in any session (idle, menus, race, pause, battle, stunt, stunt2, dense).
+func_800CD104 no context: no jal caller and no static pointer to it in the image.
+func_800CC040 no context: callers billboard_render and func_800F1930 take other branches in every session.
+render_replay_ui VACUOUS: needs a replay in progress (every context finds all 17 records free).
+render_results_screen VACUOUS: the ROM writes nothing on any context (fixture direct calls + one entry per session); no session reaches an active results table.
+hud_setup VACUOUS: the ROM writes nothing on any context (fixture captures + its single boot-time entry per session).
+mode_select_input VACUOUS (as an oracle verdict): the ROM writes nothing on any of its 8 returning contexts (the effectful emulator entries yield to the scheduler inside osRecvMesg and are INVALID).
+func_800DFBA0 VACUOUS: 58 contexts, the ROM writes nothing on any of them.

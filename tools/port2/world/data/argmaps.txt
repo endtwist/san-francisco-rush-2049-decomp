@@ -1,0 +1,15 @@
+# IPA register-parameter maps for batch functions whose ROM callers pass C
+# parameters in non-o32 registers (format of tools/port/data/argmaps.txt:
+# NAME[@PARENT] args=MAP; read by survey.py into test/cases.txt).
+# func_800A3724: `andi t6,a3,0xff` — port arrives in a3 (codex_controller_*_b131 IPA group)
+func_800A3724 args=a3
+# best_times_display: `sll t6,s2,16; sra s2,t6,16` — slot arrives in s2 (codex_player_results IPA group)
+best_times_display args=s2
+# camera_look_at_point: reads lb v0,0x64(s0) at entry — camera object in s0 (camera IPA group)
+camera_look_at_point args=s0
+# func_800D348C: IPA leaf of stunt_combo_display — reads s0 (player record: lh 0x7c6($s0)) and
+# stores its two results through s2/s3 (sw ..,($s2); sw ..,($s3)); caller sets s2=sp+0x164, s3=sp+0x15c
+func_800D348C args=s0,s2,s3
+# func_80100D5C: IPA rectangle helper of the post-race screens; call sites (func_80100E58 / func_80102F30)
+# set a2 = colour bytes pointer, t1 = x, t2 = width, t3 = y, t4 = height (lbu ($a2) at entry; t1-t4 read later)
+func_80100D5C args=t1,t2,a2,t3,t4

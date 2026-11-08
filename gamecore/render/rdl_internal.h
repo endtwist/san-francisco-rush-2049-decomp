@@ -1,0 +1,117 @@
+/* gamecore/render/rdl_internal.h — interpreter state shared by the rdl_*.c
+ * files. Not part of the public API. */
+#ifndef GC_RENDER_RDL_INTERNAL_H
+#define GC_RENDER_RDL_INTERNAL_H
+
+#include "rdl.h"
+
+#define RDL_VBUF       64   /* F3DEX2 has 32; 64 tolerates the docs/018 range */
+#define RDL_MSTACK     32
+#define RDL_CALLSTACK  32   /* F3DEX2 DL stack is 18 deep                     */
+#define RDL_MAXLIGHTS  7
+#define RDL_TMEM_LOADS 64
+
+/* geometry mode bits (F3DEX2) */
+#define RDL_G_ZBUFFER            0x00000001u
+#define RDL_G_SHADE              0x00000004u
+#define RDL_G_CULL_FRONT         0x00000200u
+#define RDL_G_CULL_BACK          0x00000400u
+#define RDL_G_FOG                0x00010000u
+#define RDL_G_LIGHTING           0x00020000u
+#define RDL_G_TEXTURE_GEN        0x00040000u
+#define RDL_G_TEXTURE_GEN_LINEAR 0x00080000u
+#define RDL_G_LOD                0x00100000u
+#define RDL_G_SHADING_SMOOTH     0x00200000u
+#define RDL_G_CLIPPING           0x00800000u
+
+typedef struct {
+    float clip[4], world[3], st[2];
+    uint8_t rgba[4];
+    uint8_t cc, valid;
+} RdlVtxSlot;
+
+typedef struct {
+    uint8_t fmt, siz, pal, cms, cmt, masks, maskt, shifts, shiftt;
+    uint16_t line, tmem, uls, ult, lrs, lrt;
+} RdlTileState;
+
+typedef struct { float col[3], dir[3]; } RdlLight;
+
+/* One TMEM load (for provenance: source address of the bytes a tile reads). */
+typedef struct {
+    uint32_t src;          /* RDRAM address of the first loaded byte       */
+    uint16_t tmem_lo, tmem_hi; /* byte range in TMEM [lo, hi)              */
+    uint8_t  siz, kind;    /* timg size; 0 block, 1 tile, 2 tlut           */
+    uint16_t timg_w, dxt;
+    uint16_t rows;         /* LOADTILE rows                                */
+    uint32_t row_bytes;    /* LOADTILE bytes per row in RDRAM              */
+    uint32_t serial;
+} RdlLoad;
+
+typedef struct RdlObjIndex RdlObjIndex;
+
+typedef struct RdlCtx {
+    const uint8_t *ram; uint32_t size;
+    RdlFrame *f;
+    int decode, no_culldl;
+    uint32_t seg[16];
+    /* RSP */
+    float mv[4][4], proj[4][4], mvp[4][4];
+    float stack[RDL_MSTACK][4][4];
+    int sp, mvp_dirty;
+    RdlVtxSlot vbuf[RDL_VBUF];
+    uint32_t geom;
+    float tex_sc, tex_tc;
+    uint8_t tex_on, tex_tile, tex_level;
+    int16_t vp_scale[4], vp_trans[4];
+    RdlLight light[RDL_MAXLIGHTS + 1];
+    float lookat[2][3];
+    int nlights;
+    float fog_mul, fog_ofs;
+    uint32_t ret[RDL_CALLSTACK], call_target[RDL_CALLSTACK];
+    int32_t  call_idx[RDL_CALLSTACK];   /* RdlFrame.calls index per stack level, -1 */
+    float    clip_x;                    /* x clip-plane scale (widescreen), 1 = N64 */
+    int call_depth;
+    uint32_t texprog;
+    /* RDP */
+    uint32_t om_h, om_l, comb_w0, comb_w1;
+    uint8_t prim[4], env[4], fogc[4], blendc[4];
+    uint32_t fill, key_r, key_gb;
+    uint8_t prim_lod, prim_min;
+    uint16_t prim_z, prim_dz;
+    uint16_t scissor[4];
+    int fb_h_set;
+    uint32_t cimg, zimg; uint16_t cimg_w; uint8_t cimg_siz;
+    uint32_t timg; uint16_t timg_w; uint8_t timg_fmt, timg_siz;
+    RdlTileState tile[8];
+    int rect_tile;
+    uint8_t tmem[4096];
+    uint32_t tmem_word_load[512];   /* serial of the load that last wrote each word (0 never) */
+    RdlLoad loads[RDL_TMEM_LOADS]; int nloads; uint32_t load_serial;
+    int state_dirty;
+    uint32_t tcache_sig[64][6]; int32_t tcache_idx[64]; int tcache_n, tcache_pos;
+    RdlObjIndex *objidx;
+} RdlCtx;
+
+uint8_t  rdl_r8 (const RdlCtx *c, uint32_t a);
+uint16_t rdl_r16(const RdlCtx *c, uint32_t a);
+uint32_t rdl_r32(const RdlCtx *c, uint32_t a);
+uint32_t rdl_seg(const RdlCtx *c, uint32_t a);
+void     rdl_error(RdlCtx *c, const char *fmt, uint32_t a, uint32_t b);
+
+/* rdl_tmem.c */
+void    rdl_tmem_loadblock(RdlCtx *c, uint32_t w0, uint32_t w1);
+void    rdl_tmem_loadtile (RdlCtx *c, uint32_t w0, uint32_t w1);
+void    rdl_tmem_loadtlut (RdlCtx *c, uint32_t w0, uint32_t w1);
+int32_t rdl_tex_for_tile  (RdlCtx *c, int tile);
+
+/* rdl_obj.c */
+void rdl_object_index_build(RdlCtx *c);
+void rdl_object_apply_map(RdlCtx *c, const RdlObjMapEntry *m, uint32_t n);
+int  rdl_object_lookup(const RdlCtx *c, uint32_t stream, int32_t *obj, int32_t *lod);
+void rdl_ctx_free(RdlCtx *c);
+
+/* rdl_util.c */
+int  rdl_combiner_uses_texel(uint32_t w0, uint32_t w1, uint32_t om_h, int texel);
+
+#endif

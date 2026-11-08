@@ -1,0 +1,139 @@
+{
+ "aliases": {},
+ "groups": {
+  "AROWGRN@8022F1B8/tile0": {
+   "axis": "s",
+   "canonical": "C48D868BA24A9499",
+   "cur_at_export": 128,
+   "distinct_keys": 1,
+   "dl": "8022F1B8",
+   "export_key": "C48D868BA24A9499",
+   "keys": [
+    "C48D868BA24A9499",
+    "C48D868BA24A9499",
+    "C48D868BA24A9499",
+    "C48D868BA24A9499",
+    "C48D868BA24A9499",
+    "C48D868BA24A9499",
+    "C48D868BA24A9499",
+    "C48D868BA24A9499"
+   ],
+   "kind": "uv_scroll",
+   "name": "AROWGRN",
+   "objects": [
+    "STUNT2L10",
+    "STUNT2L20",
+    "STUNT2L23",
+    "STUNT2L43",
+    "STUNT2L8"
+   ],
+   "offset_at_export": 32,
+   "offsets": [
+    0,
+    32,
+    64,
+    96,
+    128,
+    160,
+    192,
+    224
+   ],
+   "period": 1024,
+   "rate": 1,
+   "speed_texels_per_s": 240.0,
+   "step": 64,
+   "ticks_per_update": 2,
+   "tile": 0,
+   "triangles": 17,
+   "update_period_s": 0.033333,
+   "uv_note": "tile offset = cur >> 2 in 10.2 texels (base tile; halved per smaller mip tile). Exported UVs are tile-relative at offset_at_export: uv(offset) = uv_export + (offset_at_export - offset) * 8 on the scrolled axis (10.5 units)"
+  },
+  "ROKTFLAME@80279DD0/tile0": {
+   "axis": "s",
+   "canonical": "D8F97EFB9856D4D9",
+   "cur_at_export": 288,
+   "distinct_keys": 1,
+   "dl": "80279DD0",
+   "export_key": "D8F97EFB9856D4D9",
+   "keys": [
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9",
+    "D8F97EFB9856D4D9"
+   ],
+   "kind": "uv_scroll",
+   "name": "ROKTFLAME",
+   "objects": [
+    "COIN_GLOWG1"
+   ],
+   "offset_at_export": 72,
+   "offsets": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    56,
+    64,
+    72,
+    80,
+    88,
+    96,
+    104,
+    112,
+    120
+   ],
+   "period": 512,
+   "rate": 1,
+   "speed_texels_per_s": 60.0,
+   "step": 16,
+   "ticks_per_update": 2,
+   "tile": 0,
+   "triangles": 48,
+   "update_period_s": 0.033333,
+   "uv_note": "tile offset = cur >> 2 in 10.2 texels (base tile; halved per smaller mip tile). Exported UVs are tile-relative at offset_at_export: uv(offset) = uv_export + (offset_at_export - offset) * 8 on the scrolled axis (10.5 units)"
+  }
+ },
+ "note": "docs/062 sec. 8: animated textures. aliases maps every animation-state key to the group's canonical key (state 0); a texture pack overrides <canonical>.png for all states. uv_scroll groups keep one key (the scroll moves the tile origin, not the TMEM image): the renderer animates the UV origin with the listed step/period.",
+ "report": {
+  "flipbook_entries": 5,
+  "scroll_entries": 2,
+  "track_index": 15,
+  "unused": [
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802B72B0"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802B7268"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802B7220"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802B72F8"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802B7364"
+   }
+  ]
+ }
+}

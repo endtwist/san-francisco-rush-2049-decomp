@@ -1,0 +1,63 @@
+# ADDR NAME MAXCAP SKIP EVERY [e] — wave-2 vehicle batch (e = keep only RDRAM-changing activations)
+800D8078 func_800D8078 3 1 211
+800E4300 func_800E4300 6 0 53 e
+800EC190 func_800EC190 3 1 211
+800930A4 entity_tick_main 3 1 211
+80096734 entity_lod_select 6 0 53 e
+800B93A8 physics_response 3 1 211
+800C3AD0 func_800C3AD0 3 1 211
+800E451C func_800E451C 3 1 211
+80090FEC entity_update_callback 3 1 211
+800D816C func_800D816C 6 0 53 e
+800E398C func_800E398C 3 1 211
+80093B20 drone_ai_update 3 1 211
+800BE7BC race_position_update 6 0 53 e
+800D7E88 drone_target_update 3 1 211
+800F4FEC assign_drones 3 1 211
+800FE080 stat_race_start 6 0 1
+8010D680 func_8010D680 3 1 211
+800A4508 car_lod_select 6 0 1
+800AC3D8 differential_output 3 1 211
+800AEB54 camera_position_update 6 0 53 e
+800A6404 car_render_full 6 0 1
+800A6BE4 wheel_render_full 3 1 211
+800AC668 wheel_torque_apply 6 0 53 e
+800C46D0 camera_follow_path 3 1 211
+800908A0 entity_physics_update 3 1 211
+800A4AC4 wheel_setup_initial 3 1 211
+800BE078 camera_auto_follow 3 1 211
+800C4F68 func_800C4F68 3 1 211
+800D510C ghost_race_setup 6 0 1
+800E0050 func_800E0050 3 1 211
+800E4B58 func_800E4B58 3 1 211
+8010DCFC func_8010DCFC 6 0 53 e
+800C5644 camera_play_script 6 0 53 e
+80097CA0 camera_transform 3 1 211
+800C6404 camera_victory 3 1 211
+800E05F0 func_800E05F0 3 1 211
+800CF06C func_800CF06C 3 1 211
+800A2680 AdjustSpeed 6 0 53 e
+800A21A4 track_collision_setup 6 0 1
+800A2378 MaxPathZeroControls 6 0 53 e
+800A2990 drone_set_catchup 6 0 53 e
+800E543C func_800E543C 3 1 211
+800A501C suspension_setup 6 0 1
+800E56F8 func_800E56F8 3 1 211
+800992AC entity_ai_pathfind 6 0 1
+800D6E7C drone_collision_avoid 3 1 211
+800ED804 world_velocity_integrate 6 0 53 e
+800FBC30 countdown_handler 3 1 211
+801073D8 checkpoint_hit 3 1 211
+80107AF4 race_finish 6 0 1
+800A5BB8 tire_compound_set 3 1 211
+800EDACC world_collision_response 3 1 211
+800FECA4 game_timer_display 3 1 211
+8010E8B4 func_8010E8B4 3 1 211
+800A5D34 car_shadow_render 6 0 1
+800F5F90 track_texture_load 3 1 211
+800FA9B4 render_viewport_init 3 1 211
+800B8820 particle_collision 3 1 211
+800D71D0 drone_pathfind_main 3 1 211
+800D8C58 drone_throttle_calc 6 0 53 e
+800B8C14 physics_sym 3 1 211
+800F8B70 finish_state_alt 3 1 211

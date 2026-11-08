@@ -1,0 +1,66 @@
+/* world_collision_response @ 0x800EDACC (540 B) — from SFRush2049-decomp
+ * cloud/work/near_miss_B63/world_collision_response_O2.c (non-matching attempt),
+ * hand-fixed against the ROM: the oracle showed Task.ucode / Task.ucode_data
+ * swapped (ROM: ucode = 0x80028CC0 at +0x10, ucode_data = 0x8002DDF0 at +0x18).
+ * Inventory name is a guess: this builds and submits the RSP graphics task. */
+/* flags: -g0 -O2 -mips2 -G 0 -non_shared -Wab,-r4300_mul */
+typedef unsigned int u32;typedef unsigned char u8;typedef signed char s8;typedef signed short s16;typedef unsigned long long u64;
+typedef union Gfx {struct {u32 w0,w1;} words;u64 align;} Gfx;
+typedef struct Task {u32 type,flags;u64 *ucode_boot;u32 ucode_boot_size;u64 *ucode;u32 ucode_size;u64 *ucode_data;u32 ucode_data_size;u64 *dram_stack;u32 dram_stack_size;u64 *output_buff,*output_buff_size,*data_ptr;u32 data_size;u64 *yield_data_ptr;u32 yield_data_size;} Task;
+typedef union OSTask {Task t;u64 align;} OSTask;
+typedef struct TaskRecord128 {struct TaskRecord128 *next;u32 state,flags;void *framebuffer;OSTask list;void *msgq,*message;u8 opaque[4];u8 event[32];void *next_framebuffer;} TaskRecord128;
+extern Gfx *msgq_ptr,*D_80156BA8;
+extern u32 D_80149438,D_80156BCC,D_80114730,D_8002EB98;
+extern s8 D_8015F72D;
+extern s16 D_8002EB70;
+extern TaskRecord128 D_80156BE0[];
+extern u8 *D_8015B250;
+extern u8 D_80027DD0[],D_80027EA0[],D_8007BA50[],D_80028CC0[],D_8002DDF0[],D_8007CA50[],D_80084A50[],D_8007BE50[],D_8002ECF8[],D_8002E998[],D_8002E960[],D_8002E8E8[];
+extern void world_velocity_integrate(int),osPfsChecker_full(void *),osStartThread(void *);
+extern u32 audio_start(void);
+extern int osJamMesg(void *,void *,int);
+void world_collision_response(void) {
+ TaskRecord128 *record;
+ Gfx *command;
+ u32 display;
+ D_80156BA8=msgq_ptr;
+ D_80156BCC=D_80149438;
+ record=&D_80156BE0[D_8015F72D];
+ world_velocity_integrate(1);
+ display=audio_start();
+ command=msgq_ptr++;
+ command->words.w1=display;
+ command->words.w0=0xDE000000;
+ command=msgq_ptr++;
+ command->words.w1=0;
+ command->words.w0=0xE9000000;
+ command=msgq_ptr++;
+ command->words.w1=0;
+ command->words.w0=0xDF000000;
+ record->list.t.data_ptr=(u64 *)(D_8015B250+0x9CC0);
+ record->list.t.data_size=(msgq_ptr-(Gfx *)(D_8015B250+0x9CC0))*sizeof(Gfx);
+ record->list.t.type=1;
+ record->list.t.ucode_boot=(u64 *)D_80027DD0;
+ record->list.t.ucode_boot_size=D_80027EA0-D_80027DD0;
+ record->list.t.ucode_data_size=2048;
+ record->list.t.dram_stack=(u64 *)D_8007BA50;
+ record->list.t.dram_stack_size=1024;
+ if(D_80114730==0)record->list.t.flags=0;
+ else record->list.t.flags=2;
+ record->list.t.ucode_data=(u64 *)D_8002DDF0;
+ record->list.t.ucode=(u64 *)D_80028CC0;
+ record->list.t.output_buff=(u64 *)D_8007CA50;
+ record->list.t.output_buff_size=(u64 *)D_80084A50;
+ record->list.t.yield_data_ptr=(u64 *)D_8007BE50;
+ record->list.t.yield_data_size=3072;
+ record->next=0;
+ record->flags=99;
+ record->msgq=D_8002ECF8;
+ record->message=record->event;
+ record->framebuffer=record->next_framebuffer;
+ osPfsChecker_full(D_8002E998);
+ D_8002EB70++;
+ osStartThread(D_8002E998);
+ osJamMesg(D_8002E960,record,1);
+ D_8002EB98=*(u32 *)(D_8002E8E8+636);
+}

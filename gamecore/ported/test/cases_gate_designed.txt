@@ -1,0 +1,59 @@
+# gamecore/ported/test/cases_gate_designed.txt — DESIGNED variants (docs/059 sec. 11), gating
+# (gather_cases.py globs test/cases_gate*.txt). Each line is a real dump with a hand-designed
+# argument set / patch that drives a weakly pinned function through the boundary the
+# executed-line mutation pass (tools/port/mutgate.py) showed unpinned. Same rules as every
+# case: the ROM (mipsi) and the port run from the identical state; kept only if they agree.
+# The comment names the survivors each line is aimed at.
+#
+# Input_SetAnalogBounds(pad, x0, x1, y0, y1): PadConfig[pad] at 0x80140BF0 + 32*pad;
+# unk18/1A/1C/1E (+24..+30) written, unk10/unk12 (+16/+18) read for negative maxima.
+# Poison the written halfwords AND the words below the record (an address-arithmetic
+# mutant writes there), set unk10/unk12 to values that differ from 0 and from the args.
+direct Input_SetAnalogBounds ${ROOT}/gamecore/ported/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 1 -1 0 -1 0 patch=w:80140C28:5A5A5A5A,w:80140C2C:5A5A5A5A,w:80140BF4:5A5A5A5A,w:80140BF8:5A5A5A5A,h:80140C20:0030,h:80140C22:0040  # x0<0 / y0<0 store 0 at +24/+26 (addr mutants hit the poison below), x1=0 / y1=0 boundary (<= mutants store unk-1)
+direct Input_SetAnalogBounds ${ROOT}/gamecore/ported/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 2 0 -1 0 -1 patch=w:80140C48:5A5A5A5A,w:80140C4C:5A5A5A5A,h:80140C40:0123,h:80140C42:0456  # x1<0 / y1<0 take unk12-1 / unk10-1; x0=0 / y0=0 boundary
+direct Input_SetAnalogBounds ${ROOT}/gamecore/ported/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 3 -5 77 -6 99 patch=w:80140C68:5A5A5A5A,w:80140C6C:5A5A5A5A,w:80140C34:5A5A5A5A,w:80140C38:5A5A5A5A  # negative minima, positive maxima on pad 3
+direct Input_SetAnalogBounds ${ROOT}/gamecore/ported/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 0 12 -1 34 -1 patch=w:80140C08:5A5A5A5A,w:80140C0C:5A5A5A5A,h:80140C00:8001,h:80140C02:8002  # negative unk10/unk12 (s16 sign) feed the -1 maxima
+#
+# func_800A510C: compares s16 0x8013FEC8 with u8 0x80140A10 and calls suspension_setup on change.
+direct func_800A510C ${M64CTL}/full_a.bin patch=b:80140A10:80,h:8013FEC8:0080  # 128 == 128: no call; a u8->s8 load mutant sees -128 and calls
+direct func_800A510C ${M64CTL}/full_a.bin patch=b:80140A10:80,h:8013FEC8:FF80  # -128 != 128: suspension_setup(128, -128); s16->u16 mutants pass 65408
+direct func_800A510C ${M64CTL}/full_a.bin patch=b:80140A10:03,h:8013FEC8:FFFF  # -1 vs 3: call with a negative new value, store 0xFF
+#
+# func_800C9590(range, calib, raw) = clamp(raw*range/calib, -range, range) (IPA f12,f14,a0).
+# range 0: v is +0/-0 and the clamp bound -0/+0, so a `<` -> `<=` mutant returns the other zero.
+direct func_800C9590 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz f:0.0 f:5.0 7 ipa=f12,f14,a0  # v=+0, -range=-0: `v <= -range` returns -0
+direct func_800C9590 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz f:0.0 f:5.0 -7 ipa=f12,f14,a0  # v=-0, range=+0: `range <= v` returns +0
+direct func_800C9590 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz f:64.0 f:80.0 -200 ipa=f12,f14,a0  # clamps low
+direct func_800C9590 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz f:64.0 f:80.0 200 ipa=f12,f14,a0  # clamps high
+#
+# input_init_flag_get: calls every non-null pointer of the 10-slot table 0x801551E8..0x80155210.
+# Slot 1 -> func_800A510C with a pending change, so a loop-exit mutant (one iteration) misses its write.
+direct input_init_flag_get ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_crashR_05.bin.gz patch=w:801551E8:0,w:801551EC:800A510C,w:801551F0:0,w:801551F4:0,w:801551F8:0,w:801551FC:0,w:80155200:0,w:80155204:0,w:80155208:0,w:8015520C:800A510C,b:80140A10:01,h:8013FEC8:0002  # slots 1 and 9 called
+#
+# func_800D5374: for i < count (s16 0x8014A108): object_activate(entry[i].object); entry[i].object = -1.
+# Objects -1 (object_activate returns at once); the words an address mutant would read/write poisoned.
+direct func_800D5374 ${ROOT}/gamecore/ported/coverage/3/fixtures/track_c_01.bin.gz patch=h:8014A108:0002,w:8014A15C:FFFFFFFF,w:8014A1A8:FFFFFFFF,w:8014A0D4:5A5A5A5A,w:8014A120:5A5A5A5A,w:8014A110:5A5A5A5A,w:8014A1F4:5A5A5A5A  # two entries (entry 2 poisoned: an i <= count mutant activates it);; i*76 and +68 address mutants hit 5A5A5A5A
+direct func_800D5374 ${ROOT}/gamecore/ported/coverage/3/fixtures/track_c_01.bin.gz patch=h:8014A108:FFFF  # negative count: no iteration (an s16->u16 mutant loops 65535 times)
+#
+# --- race ---
+# func_800FE73C: returns 0 if any of the first count (s32 0x801460F4) 24-byte records at *0x80144C48
+# (0x80215B00 in race_t1) is active. Records 0/1 inactive, byte 25 (= record 1 under a `* 24` -> `+ 24` index mutant) set.
+direct func_800FE73C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:801460F4:00000002,b:80215B00:00,b:80215B18:00,b:80215B19:01  # all inactive -> 1
+direct func_800FE73C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:801460F4:00000002,b:80215B00:00,b:80215B18:01  # record 1 active -> 0
+#
+# race_init_helper: in gameplay mode 2 (s32 0x8014A110) it orients cars 1..count-1 from Car[j].f246 (s16).
+direct race_init_helper ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002  # mode 2: the loop runs (mode-test mutant skips it)
+#
+# func_800B9F60(gate, idx, out_gate, out_idx): next path record. race_t1: recs[0].f10 = 43, w0 = 651, gate idx 0.
+direct func_800B9F60 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 42 0x803FFF08 0x803FFF00  # gate 0 (>= boundary), idx+1 == f10: writes f6 / s8 f4
+direct func_800B9F60 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 7 0x803FFF08 0x803FFF00  # gate 0, no match
+direct func_800B9F60 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz -1 650 0x803FFF08 0x803FFF00 patch=h:80151D16:1234  # gate<0, w0 == idx+1: Gate[g].f46 (0x1234); a +4 / -1 mutant takes the other arm
+direct func_800B9F60 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz -1 651 0 0x803FFF00  # gate<0, no match, out_gate NULL
+#
+# func_800D2C10(pos, set): empty path set (n <= 0) returns the never-initialised s16
+# stack slot sp+6 of its 32-byte frame (`lh v0,6(sp)` at 0x800D2CC8; gatefix replaced the
+# invented `best = 0`). Direct calls run with sp = 0x8083F700, so the slot is 0x8083F6E6
+# on both sides: seed it with distinct values (positive, negative: sign extension).
+direct func_800D2C10 ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 0x80111D88 0x2818 patch=h:8083F6E6:1234  # empty set: returns the slot (0x1234)
+direct func_800D2C10 ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 0x801460E0 0x50B0 patch=h:8083F6E6:8001  # empty set: slot 0x8001 sign-extends to -32767
+direct func_800D2C10 ${ROOT}/gamecore/ported/coverage/1/fixtures/entry_race_state_func_800D2C10_0.bin.gz 0x8034A3A0 0xffffffff patch=h:8083F6E6:7FFF,h:8083F6E4:5A5A,h:8083F6E8:A5A5  # set -1 (n at 0x8012E5E0 = 0): slot read, neighbours poisoned (offset mutants)

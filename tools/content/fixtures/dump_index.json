@@ -1,0 +1,834 @@
+{
+ "dumps/content/drive/battle1_t06.bin": {
+  "size": 8388608,
+  "trk": 6
+ },
+ "dumps/content/drive/battle1_t14.bin": {
+  "size": 8388608,
+  "trk": 6
+ },
+ "dumps/content/drive/battle1_t24.bin": {
+  "size": 8388608,
+  "trk": 6
+ },
+ "dumps/content/drive/battle1_t36.bin": {
+  "size": 8388608,
+  "trk": 6
+ },
+ "dumps/content/drive/battle1_t50.bin": {
+  "size": 8388608,
+  "trk": 6
+ },
+ "dumps/content/drive/battle1_t66.bin": {
+  "size": 8388608,
+  "trk": 6
+ },
+ "dumps/content/drive/battle2_t06.bin": {
+  "size": 8388608,
+  "trk": 7
+ },
+ "dumps/content/drive/battle2_t14.bin": {
+  "size": 8388608,
+  "trk": 7
+ },
+ "dumps/content/drive/battle2_t24.bin": {
+  "size": 8388608,
+  "trk": 7
+ },
+ "dumps/content/drive/battle2_t36.bin": {
+  "size": 8388608,
+  "trk": 7
+ },
+ "dumps/content/drive/battle2_t50.bin": {
+  "size": 8388608,
+  "trk": 7
+ },
+ "dumps/content/drive/battle2_t66.bin": {
+  "size": 8388608,
+  "trk": 7
+ },
+ "dumps/content/drive/battle3_t06.bin": {
+  "size": 8388608,
+  "trk": 8
+ },
+ "dumps/content/drive/battle3_t14.bin": {
+  "size": 8388608,
+  "trk": 8
+ },
+ "dumps/content/drive/battle3_t24.bin": {
+  "size": 8388608,
+  "trk": 8
+ },
+ "dumps/content/drive/battle3_t36.bin": {
+  "size": 8388608,
+  "trk": 8
+ },
+ "dumps/content/drive/battle3_t50.bin": {
+  "size": 8388608,
+  "trk": 8
+ },
+ "dumps/content/drive/battle3_t66.bin": {
+  "size": 8388608,
+  "trk": 8
+ },
+ "dumps/content/drive/battle4_t06.bin": {
+  "size": 8388608,
+  "trk": 9
+ },
+ "dumps/content/drive/battle4_t14.bin": {
+  "size": 8388608,
+  "trk": 9
+ },
+ "dumps/content/drive/battle4_t24.bin": {
+  "size": 8388608,
+  "trk": 9
+ },
+ "dumps/content/drive/battle4_t36.bin": {
+  "size": 8388608,
+  "trk": 9
+ },
+ "dumps/content/drive/battle4_t50.bin": {
+  "size": 8388608,
+  "trk": 9
+ },
+ "dumps/content/drive/battle4_t66.bin": {
+  "size": 8388608,
+  "trk": 9
+ },
+ "dumps/content/drive/battle5_t06.bin": {
+  "size": 8388608,
+  "trk": 10
+ },
+ "dumps/content/drive/battle5_t14.bin": {
+  "size": 8388608,
+  "trk": 10
+ },
+ "dumps/content/drive/battle5_t24.bin": {
+  "size": 8388608,
+  "trk": 10
+ },
+ "dumps/content/drive/battle5_t36.bin": {
+  "size": 8388608,
+  "trk": 10
+ },
+ "dumps/content/drive/battle5_t50.bin": {
+  "size": 8388608,
+  "trk": 10
+ },
+ "dumps/content/drive/battle5_t66.bin": {
+  "size": 8388608,
+  "trk": 10
+ },
+ "dumps/content/drive/battle6_t06.bin": {
+  "size": 8388608,
+  "trk": 11
+ },
+ "dumps/content/drive/battle6_t14.bin": {
+  "size": 8388608,
+  "trk": 11
+ },
+ "dumps/content/drive/battle6_t24.bin": {
+  "size": 8388608,
+  "trk": 11
+ },
+ "dumps/content/drive/battle6_t36.bin": {
+  "size": 8388608,
+  "trk": 11
+ },
+ "dumps/content/drive/battle6_t50.bin": {
+  "size": 8388608,
+  "trk": 11
+ },
+ "dumps/content/drive/battle6_t66.bin": {
+  "size": 8388608,
+  "trk": 11
+ },
+ "dumps/content/drive/battle7_t06.bin": {
+  "size": 8388608,
+  "trk": 12
+ },
+ "dumps/content/drive/battle7_t14.bin": {
+  "size": 8388608,
+  "trk": 12
+ },
+ "dumps/content/drive/battle7_t24.bin": {
+  "size": 8388608,
+  "trk": 12
+ },
+ "dumps/content/drive/battle7_t36.bin": {
+  "size": 8388608,
+  "trk": 12
+ },
+ "dumps/content/drive/battle7_t50.bin": {
+  "size": 8388608,
+  "trk": 12
+ },
+ "dumps/content/drive/battle7_t66.bin": {
+  "size": 8388608,
+  "trk": 12
+ },
+ "dumps/content/drive/battle8_t06.bin": {
+  "size": 8388608,
+  "trk": 13
+ },
+ "dumps/content/drive/battle8_t14.bin": {
+  "size": 8388608,
+  "trk": 13
+ },
+ "dumps/content/drive/battle8_t24.bin": {
+  "size": 8388608,
+  "trk": 13
+ },
+ "dumps/content/drive/battle8_t36.bin": {
+  "size": 8388608,
+  "trk": 13
+ },
+ "dumps/content/drive/battle8_t50.bin": {
+  "size": 8388608,
+  "trk": 13
+ },
+ "dumps/content/drive/battle8_t66.bin": {
+  "size": 8388608,
+  "trk": 13
+ },
+ "dumps/content/drive/track1_t06.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/content/drive/track1_t14.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/content/drive/track1_t24.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/content/drive/track1_t36.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/content/drive/track1_t50.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/content/drive/track1_t66.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/content/drive/track2_t06.bin": {
+  "size": 8388608,
+  "trk": 1
+ },
+ "dumps/content/drive/track2_t14.bin": {
+  "size": 8388608,
+  "trk": 1
+ },
+ "dumps/content/drive/track2_t24.bin": {
+  "size": 8388608,
+  "trk": 1
+ },
+ "dumps/content/drive/track2_t36.bin": {
+  "size": 8388608,
+  "trk": 1
+ },
+ "dumps/content/drive/track2_t50.bin": {
+  "size": 8388608,
+  "trk": 1
+ },
+ "dumps/content/drive/track2_t66.bin": {
+  "size": 8388608,
+  "trk": 1
+ },
+ "dumps/content/drive/track3_t06.bin": {
+  "size": 8388608,
+  "trk": 2
+ },
+ "dumps/content/drive/track3_t14.bin": {
+  "size": 8388608,
+  "trk": 2
+ },
+ "dumps/content/drive/track3_t24.bin": {
+  "size": 8388608,
+  "trk": 2
+ },
+ "dumps/content/drive/track3_t36.bin": {
+  "size": 8388608,
+  "trk": 2
+ },
+ "dumps/content/drive/track3_t50.bin": {
+  "size": 8388608,
+  "trk": 2
+ },
+ "dumps/content/drive/track3_t66.bin": {
+  "size": 8388608,
+  "trk": 2
+ },
+ "dumps/content/drive/track4_t06.bin": {
+  "size": 8388608,
+  "trk": 3
+ },
+ "dumps/content/drive/track4_t14.bin": {
+  "size": 8388608,
+  "trk": 3
+ },
+ "dumps/content/drive/track4_t24.bin": {
+  "size": 8388608,
+  "trk": 3
+ },
+ "dumps/content/drive/track4_t36.bin": {
+  "size": 8388608,
+  "trk": 3
+ },
+ "dumps/content/drive/track4_t50.bin": {
+  "size": 8388608,
+  "trk": 3
+ },
+ "dumps/content/drive/track4_t66.bin": {
+  "size": 8388608,
+  "trk": 3
+ },
+ "dumps/content/drive/track5_t06.bin": {
+  "size": 8388608,
+  "trk": 4
+ },
+ "dumps/content/drive/track5_t14.bin": {
+  "size": 8388608,
+  "trk": 4
+ },
+ "dumps/content/drive/track5_t24.bin": {
+  "size": 8388608,
+  "trk": 4
+ },
+ "dumps/content/drive/track5_t36.bin": {
+  "size": 8388608,
+  "trk": 4
+ },
+ "dumps/content/drive/track5_t50.bin": {
+  "size": 8388608,
+  "trk": 4
+ },
+ "dumps/content/drive/track5_t66.bin": {
+  "size": 8388608,
+  "trk": 4
+ },
+ "dumps/content/drive/track6_t06.bin": {
+  "size": 8388608,
+  "trk": 5
+ },
+ "dumps/content/drive/track6_t14.bin": {
+  "size": 8388608,
+  "trk": 5
+ },
+ "dumps/content/drive/track6_t24.bin": {
+  "size": 8388608,
+  "trk": 5
+ },
+ "dumps/content/drive/track6_t36.bin": {
+  "size": 8388608,
+  "trk": 5
+ },
+ "dumps/content/drive/track6_t50.bin": {
+  "size": 8388608,
+  "trk": 5
+ },
+ "dumps/content/drive/track6_t66.bin": {
+  "size": 8388608,
+  "trk": 5
+ },
+ "dumps/m64-content/battle1_race.bin": {
+  "size": 8388608,
+  "trk": 6
+ },
+ "dumps/m64-content/battle1rice_race.bin": {
+  "size": 8388608,
+  "trk": 6
+ },
+ "dumps/m64-content/battle2_race.bin": {
+  "size": 8388608,
+  "trk": 7
+ },
+ "dumps/m64-content/battle2rice_race.bin": {
+  "size": 8388608,
+  "trk": 7
+ },
+ "dumps/m64-content/battle3_race.bin": {
+  "size": 8388608,
+  "trk": 8
+ },
+ "dumps/m64-content/battle3rice_race.bin": {
+  "size": 8388608,
+  "trk": 8
+ },
+ "dumps/m64-content/battle4_race.bin": {
+  "size": 8388608,
+  "trk": 9
+ },
+ "dumps/m64-content/battle4rice_race.bin": {
+  "size": 8388608,
+  "trk": 9
+ },
+ "dumps/m64-content/battle5_race.bin": {
+  "size": 8388608,
+  "trk": 10
+ },
+ "dumps/m64-content/battle5rice_race.bin": {
+  "size": 8388608,
+  "trk": 10
+ },
+ "dumps/m64-content/battle6_race.bin": {
+  "size": 8388608,
+  "trk": 11
+ },
+ "dumps/m64-content/battle6rice_race.bin": {
+  "size": 8388608,
+  "trk": 11
+ },
+ "dumps/m64-content/battle7_race.bin": {
+  "size": 8388608,
+  "trk": 12
+ },
+ "dumps/m64-content/battle8_race.bin": {
+  "size": 8388608,
+  "trk": 13
+ },
+ "dumps/m64-content/car_00_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_00_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_01_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_01_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_02_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_02_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_03_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_03_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_04_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_04_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_05_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_05_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_06_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_06_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_07_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_07_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_08_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_08_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_09_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_09_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_10_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_10_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_11_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_11_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_12_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/car_12_select.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/cs_0.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/cs_1.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/cs_2.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/cs_3.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/cs_4.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/cs_5.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/track2_race.bin": {
+  "size": 8388608,
+  "trk": 1
+ },
+ "dumps/m64-content/track2rice_race.bin": {
+  "size": 8388608,
+  "trk": 1
+ },
+ "dumps/m64-content/track3_race.bin": {
+  "size": 8388608,
+  "trk": 2
+ },
+ "dumps/m64-content/track3rice_race.bin": {
+  "size": 8388608,
+  "trk": 2
+ },
+ "dumps/m64-content/track5_race.bin": {
+  "size": 8388608,
+  "trk": 4
+ },
+ "dumps/m64-content/track5rice_race.bin": {
+  "size": 8388608,
+  "trk": 4
+ },
+ "dumps/m64-content/track6_race.bin": {
+  "size": 8388608,
+  "trk": 5
+ },
+ "dumps/m64-content/track6rice_race.bin": {
+  "size": 8388608,
+  "trk": 5
+ },
+ "dumps/m64-content/ts_t1.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/ts_t2.bin": {
+  "size": 8388608,
+  "trk": 1
+ },
+ "dumps/m64-content/ts_t3.bin": {
+  "size": 8388608,
+  "trk": 3
+ },
+ "dumps/m64-content/ts_t4.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-content/ts_t5.bin": {
+  "size": 8388608,
+  "trk": 2
+ },
+ "dumps/m64-content/ts_t6.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64-stunt/obstacle1_t02.bin": {
+  "size": 8388608,
+  "trk": 18
+ },
+ "dumps/m64-stunt/obstacle1_t04.bin": {
+  "size": 8388608,
+  "trk": 18
+ },
+ "dumps/m64-stunt/obstacle1_t08.bin": {
+  "size": 8388608,
+  "trk": 18
+ },
+ "dumps/m64-stunt/obstacle1rice_t02.bin": {
+  "size": 8388608,
+  "trk": 18
+ },
+ "dumps/m64-stunt/obstacle1rice_t06.bin": {
+  "size": 8388608,
+  "trk": 18
+ },
+ "dumps/m64-stunt/obstacle1riceb_t02.bin": {
+  "size": 8388608,
+  "trk": 18
+ },
+ "dumps/m64-stunt/stunt1_t02.bin": {
+  "size": 8388608,
+  "trk": 14
+ },
+ "dumps/m64-stunt/stunt1_t04.bin": {
+  "size": 8388608,
+  "trk": 14
+ },
+ "dumps/m64-stunt/stunt1_t08.bin": {
+  "size": 8388608,
+  "trk": 14
+ },
+ "dumps/m64-stunt/stunt1rice_t02.bin": {
+  "size": 8388608,
+  "trk": 14
+ },
+ "dumps/m64-stunt/stunt1rice_t06.bin": {
+  "size": 8388608,
+  "trk": 14
+ },
+ "dumps/m64-stunt/stunt1sr_t02.bin": {
+  "size": 8388608,
+  "trk": 14
+ },
+ "dumps/m64-stunt/stunt1sr_t04.bin": {
+  "size": 8388608,
+  "trk": 14
+ },
+ "dumps/m64-stunt/stunt1sr_t08.bin": {
+  "size": 8388608,
+  "trk": 14
+ },
+ "dumps/m64-stunt/stunt2_t02.bin": {
+  "size": 8388608,
+  "trk": 15
+ },
+ "dumps/m64-stunt/stunt2_t04.bin": {
+  "size": 8388608,
+  "trk": 15
+ },
+ "dumps/m64-stunt/stunt2_t08.bin": {
+  "size": 8388608,
+  "trk": 15
+ },
+ "dumps/m64-stunt/stunt2rice_t02.bin": {
+  "size": 8388608,
+  "trk": 15
+ },
+ "dumps/m64-stunt/stunt2rice_t06.bin": {
+  "size": 8388608,
+  "trk": 15
+ },
+ "dumps/m64-stunt/stunt3_t02.bin": {
+  "size": 8388608,
+  "trk": 16
+ },
+ "dumps/m64-stunt/stunt3_t04.bin": {
+  "size": 8388608,
+  "trk": 16
+ },
+ "dumps/m64-stunt/stunt3_t08.bin": {
+  "size": 8388608,
+  "trk": 16
+ },
+ "dumps/m64-stunt/stunt3rice_t02.bin": {
+  "size": 8388608,
+  "trk": 16
+ },
+ "dumps/m64-stunt/stunt3rice_t06.bin": {
+  "size": 8388608,
+  "trk": 16
+ },
+ "dumps/m64-stunt/stunt4_t02.bin": {
+  "size": 8388608,
+  "trk": 17
+ },
+ "dumps/m64-stunt/stunt4_t04.bin": {
+  "size": 8388608,
+  "trk": 17
+ },
+ "dumps/m64-stunt/stunt4_t08.bin": {
+  "size": 8388608,
+  "trk": 17
+ },
+ "dumps/m64-stunt/stunt4rice_t02.bin": {
+  "size": 8388608,
+  "trk": 17
+ },
+ "dumps/m64-stunt/stunt4rice_t06.bin": {
+  "size": 8388608,
+  "trk": 17
+ },
+ "dumps/m64-stunt/stunt4riceb_t02.bin": {
+  "size": 8388608,
+  "trk": 17
+ },
+ "dumps/m64ctl/a1.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/a2.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/ai_live.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/b1.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/b2.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/b3.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/c1.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/fr_1200.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/fr_1500.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/fr_1800.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/fr_600.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/fr_900.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/full_a.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/full_b.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/menu_dl_main.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/menu_dl_main_ds.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/menu_dl_p1.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_T4.bin": {
+  "size": 8388608,
+  "trk": 3
+ },
+ "dumps/m64ctl/rdram_carselect.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_carselect_ds.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_carselect_live.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_menu.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_new.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_new_true.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_now.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_race2.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_race2_true.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_race3.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_true_now.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/rdram_true_race.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/s_after.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/s_before.bin": {
+  "size": 8388608,
+  "trk": 0
+ },
+ "dumps/m64ctl/test_d.bin": {
+  "size": 8388608,
+  "trk": 0
+ }
+}

@@ -1,0 +1,56 @@
+#!/bin/sh
+# gamecore/wave2/world/test.sh — validation of the wave-2 `world` batch ports
+# (behavioural identity with the ROM; docs/040 A.2/B.4, docs/041 sec 4).
+#  1. builds the production library (ports + registry + loud-stub fallback) and
+#     refuses it if it references mipsi;
+#  2. builds the validation oracle (gamecore/ported/rt/oracle.c + mipsi, read-only
+#     reuse) and runs the ROM-vs-C differential over every case in test/cases.txt
+#     (captured real calls found by tools/port2/world/survey.py, direct calls on
+#     real dumps from test/cases_direct.txt, and `entry` lines: real function-entry
+#     states captured by the emulator in tools/port2/world/emu, from the in-repo
+#     subset test/fixtures/ (always) and $W2CAP). Lines whose dump is missing
+#     (/tmp/m64ctl or /tmp/m64-w2-world/cap absent) are skipped and counted;
+#  3. exits nonzero on any FAIL not in known_failures.txt.
+# Env: GC_BUILD_DIR (default $TMPDIR/gamecore-build), M64CTL (default /tmp/m64ctl),
+#      W2CAP (default /tmp/m64-w2-world/cap),
+#      W2_ORACLE_ARGS (e.g. "-v").
+set -u
+D=$(cd "$(dirname "$0")" && pwd)
+ROOT=$(cd "$D/../../.." && pwd)
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
+B="$GCB/wave2-world/make"
+mkdir -p "$B"
+JOBS=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1)
+
+echo "== build (production lib) =="
+if ! make -s -C "$D" -j"$JOBS" BUILD="$B" lib >"$B/build.log" 2>&1; then
+  tail -30 "$B/build.log"; echo "FAIL wave2/world: production library build failed ($B/build.log)"; exit 1
+fi
+tail -1 "$B/build.log"
+if nm "$B/libgamecore_w2world.a" 2>/dev/null | grep -q 'mipsi_'; then
+  echo "FAIL wave2/world: production library references mipsi"; exit 1
+fi
+echo "== build (validation oracle) =="
+if ! make -s -C "$D" -j"$JOBS" BUILD="$B" oracle >"$B/build_oracle.log" 2>&1; then
+  tail -30 "$B/build_oracle.log"; echo "FAIL wave2/world: oracle build failed ($B/build_oracle.log)"; exit 1
+fi
+M64CTL=${M64CTL:-/tmp/m64ctl}
+[ -d "$M64CTL" ] || echo "SKIP: $M64CTL missing — cases on emulator dumps are skipped (fixtures only)"
+echo "== oracle: every port x every available real context =="
+ROOT="$ROOT" M64CTL="$M64CTL" "$B/oracle" "$D/test/cases.txt" -k "$D/known_failures.txt" \
+  -a "$D/test/ipa_maps.txt" -r "$B/report.tsv" -q ${W2_ORACLE_ARGS:-} >"$B/oracle.log" 2>&1
+rc=$?
+grep -E '^(FAIL|KFAIL|XPASS) ' "$B/oracle.log"
+sed -n '/^functions: /,$p' "$B/oracle.log" | grep -v 'ported oracle'
+echo "per-function report: $B/report.tsv   full log: $B/oracle.log"
+# docs/059 evidence gate: the same ports + cases through the shared driver
+# gamecore/ported/rt/oracle.c (caller frame from the ROM disassembly, caller
+# stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
+echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
+M64CTL="$M64CTL" W2CAP="${W2CAP:-/tmp/m64-w2-world/cap}" sh "$ROOT/tools/port/w2_evidence.sh" world "$D" "$B" -- "$D/test/cases.txt" -- -a "$D/test/ipa_maps.txt" || rc=1
+summary=$(grep '^functions: ' "$B/oracle.log")
+if [ $rc -ne 0 ]; then echo "FAIL wave2/world: unexpected oracle FAIL ($summary)"; exit 1; fi
+if grep -q '^SKIP: no oracle case' "$B/oracle.log"; then echo "SKIP wave2/world: no case could run"; exit 0; fi
+echo "PASS wave2/world: $summary"
+exit 0

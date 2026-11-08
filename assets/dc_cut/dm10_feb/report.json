@@ -1,0 +1,65 @@
+{
+ "build": "feb",
+ "level": "DM10",
+ "objects": [
+  {
+   "name": "DM10L2",
+   "placed": true,
+   "position": [
+    0.0,
+    48.0,
+    0.0
+   ],
+   "verts": 776,
+   "tris": 448,
+   "strips": 2,
+   "lod_dist": [
+    2000.0
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "name": "LANDTEX_03",
+   "key": "8E8713A786C8E521",
+   "w": 128,
+   "h": 128,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  },
+  {
+   "name": "RK_BLKS_01",
+   "key": "E7CEA52EE25009DA",
+   "w": 64,
+   "h": 64,
+   "pix": "565",
+   "vq": true,
+   "mip": false,
+   "used": true
+  }
+ ],
+ "pickups": [],
+ "road": {
+  "zero": 0,
+  "nodes": 138,
+  "polys": 253,
+  "verts": 257,
+  "segs": 0,
+  "vidx": 1501,
+  "polylist": 4070
+ },
+ "path": {
+  "nodes": 4,
+  "bytes": 4674,
+  "sha1": "8809c31c1bcda4be633613476b97f3e9668ab422"
+ },
+ "pathback": {
+  "nodes": 4,
+  "bytes": 2748,
+  "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897"
+ },
+ "triangles": 448,
+ "sky_triangles": 0
+}

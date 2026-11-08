@@ -1,0 +1,26 @@
+# ADDR NAME MAXCAP SKIP EVERY — every ui function without a validated context
+800A1BB4 func_800A1BB4 4 0 37
+800CCE5C func_800CCE5C 4 0 37
+800AF06C save_write_data 4 0 37
+800DFB08 mode_select_input 4 0 37
+8010C974 func_8010C974 4 0 37
+800E73D8 func_800E73D8 4 0 37
+800A1F18 track_data_decompress 4 0 37
+800CBE08 menu_back 4 0 37
+800A2D4C track_process_main 4 0 37
+800C7818 draw_speedometer 4 0 37
+800CD104 func_800CD104 4 0 37
+800CC040 func_800CC040 4 0 37
+800B42F0 object_create 4 0 37
+800DC88C attract_mode_handler 4 0 37
+800DC99C attract_demo_handler 4 0 37
+800DCDF4 attract_video_handler 4 0 37
+800DD0C0 func_800DD0C0 4 0 37
+800EF8F4 explosion_effect 4 0 37
+80101D84 func_80101D84 4 0 37
+800DD4AC control_settings 4 0 37
+800DE20C save_settings 4 0 37
+8010A8D0 func_8010A8D0 4 0 37
+800D91A0 func_800D91A0 4 0 37
+8010AEAC func_8010AEAC 4 0 37
+800FD464 game_loop 4 0 37

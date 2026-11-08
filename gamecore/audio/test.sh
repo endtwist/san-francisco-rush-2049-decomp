@@ -1,0 +1,53 @@
+#!/bin/sh
+# gamecore/audio/test.sh — validation for the audio workstream (docs/046).
+# Fixture checks (in-repo, always run):
+#   rush LZ (func_80004AFC) vs RDRAM-resident MusyX pool/proj/sdir,
+#   MusyX ADPCM decode vs reference (HLE) decoder (sample 260),
+#   decoded sample 260 vs emulator AI-DAC capture (corr >= 0.99; the capture
+#   used the HLE RSP plugin, so this checks sample identity, not the decode).
+# Mixer (always): fixtures/mixer_{race,release,multiwrap}_tasks.bin.gz + 6 source mutants
+# that must be killed (release decay constant, single-wrap loop, cubic at 48 kHz).
+# ROM checks (SKIP if the ROM is missing): every LZ file vs the ROM size
+# table, all 195 samples vs reference CRCs, song event parser vs the game's
+# own sequencer cursors in 64 RDRAM snapshots, all 12 songs structural parse.
+# Exit 0 only if every executed check passes. Runs from any cwd.
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+CC=${CC:-cc}
+BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}/audio
+mkdir -p "$BUILD"
+ROM=${RUSH_ROM:-"/Users/joshuagross/Source/rush-2149/San Francisco Rush 2049 (USA).z64"}
+CFLAGS="-std=c11 -O2 -Wall -Wextra -ffp-contract=off"
+$CC $CFLAGS -o "$BUILD/test_audio" "$HERE/test_audio.c" "$HERE/rush_lz.c" \
+    "$HERE/musyx_adpcm.c" "$HERE/musyx_data.c" -lz -lm
+"$BUILD/test_audio" "$HERE/fixtures" "$ROM"
+# high-level mixer + output bridge (docs/063): fixture test, always runs
+$CC $CFLAGS -o "$BUILD/test_mixer" "$HERE/test_mixer.c" "$HERE/mixer.c" "$HERE/audio_out.c" \
+    "$HERE/musyx_adpcm.c" -lz -lm
+"$BUILD/test_mixer" "$HERE/fixtures"
+# mutant self-check (docs/063 sec. 4): each mutated copy of mixer.c must make
+# test_mixer FAIL, so the fixture checks above really see these properties.
+#   decay_F800 / decay_F860: release decay constant 0xF850 changed by one step of 0x10
+#   no_release:  release offsets never added
+#   single_wrap: loop end crossed at most once per subframe (no modulo)
+#   cubic48:     mixer ignores the requested mode (4-point cubic at 48 kHz)
+#   sinc_off:    sinc branch never taken
+MB="$BUILD/mutants"
+mkdir -p "$MB"
+mut() {
+  name=$1; shift
+  sed "$@" "$HERE/mixer.c" > "$MB/$name.c"
+  if cmp -s "$HERE/mixer.c" "$MB/$name.c"; then echo "FAIL mixer mutant $name: sed pattern no longer matches mixer.c"; exit 1; fi
+  $CC $CFLAGS -w -I"$HERE" -o "$MB/$name" "$HERE/test_mixer.c" "$MB/$name.c" "$HERE/audio_out.c" "$HERE/musyx_adpcm.c" -lz -lm
+  if "$MB/$name" "$HERE/fixtures" > "$MB/$name.log" 2>&1; then
+    echo "FAIL mixer mutant $name survived (test_mixer passed on it; $MB/$name.log)"; exit 1
+  fi
+  echo "mixer mutant $name killed: $(grep -m1 '^FAIL' "$MB/$name.log" | cut -c1-120)"
+}
+mut decay_F800  -e 's#63568\.0 / 65536\.0#63488.0 / 65536.0#'
+mut decay_F860  -e 's#63568\.0 / 65536\.0#63584.0 / 65536.0#'
+mut no_release  -e 's#m->base\[k\] += m->last\[v\]\[k\];#;#'
+mut single_wrap -e 's#if (s->end > s->restart) j = s->restart + (k - s->end) % (s->end - s->restart);#;#'
+mut cubic48     -e 's#m->interp = interp_mode;#m->interp = GC_MIX_INTERP_CUBIC;#'
+mut sinc_off    -e 's#if (mode == GC_MIX_INTERP_CUBIC) {#if (1) {#'
+echo "mixer mutants: 6/6 killed"

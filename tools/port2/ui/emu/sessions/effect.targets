@@ -1,0 +1,53 @@
+# ADDR NAME MAXCAP SKIP EVERY [e] — effect mode (keep only activations that write RDRAM) for weakly covered functions
+800A1BB4 func_800A1BB4 3 2 97
+800DED78 func_800DED78 3 2 97
+800AD734 input_process_controller 3 2 97
+800B3F50 object_bytes_sum_global 4 0 1 e
+800CCE5C func_800CCE5C 3 2 97
+800D7D40 render_replay_ui 4 0 1 e
+800ADD58 input_deadzone_apply 3 2 97
+800D7DC4 render_results_screen 4 0 1 e
+800D58CC records_screen 4 0 1 e
+800B0180 cpak_read 4 0 1 e
+800B6BEC menu_input_process 3 2 97
+800C95DC controller_poll 4 0 1 e
+800D6698 credits_screen 4 0 1 e
+800FF724 game_results_input 3 2 97
+800AF06C save_write_data 3 2 97
+800E7038 func_800E7038 4 0 1 e
+800DEF68 mode_select_handler 3 2 97
+800DFB08 mode_select_input 4 0 1 e
+800E7134 func_800E7134 4 0 1 e
+8010C974 func_8010C974 3 2 97
+800CF69C menu_controller_remap 4 0 1 e
+800DFBA0 func_800DFBA0 4 0 1 e
+800E73D8 func_800E73D8 3 2 97
+800A1F18 track_data_decompress 3 2 97
+800CBE08 menu_back 3 2 97
+800D3B28 stunt_combo_display 3 2 97
+800A2D4C track_process_main 3 2 97
+800C7818 draw_speedometer 3 2 97
+800A377C track_render_process 4 0 1 e
+800CD104 func_800CD104 3 2 97
+800B4200 slot_state_setup 3 2 97
+800CC040 func_800CC040 3 2 97
+800B42F0 object_create 4 0 1 e
+800D9058 func_800D9058 4 0 1 e
+800DC88C attract_mode_handler 3 2 97
+800DC99C attract_demo_handler 3 2 97
+800DCDF4 attract_video_handler 3 2 97
+800DD0C0 func_800DD0C0 4 0 1 e
+800EF8F4 explosion_effect 3 2 97
+80101D84 func_80101D84 3 2 97
+800DD4AC control_settings 3 2 97
+800EDDC0 attract_or_transition 4 0 1 e
+800DE20C save_settings 3 2 97
+800C8B8C hud_setup 4 0 1 e
+800CA3B4 playgame_state_change 4 0 1 e
+800DABDC replay_save_prompt 3 2 97
+8010A8D0 func_8010A8D0 3 2 97
+800D91A0 func_800D91A0 4 0 1 e
+800FD024 debug_collision 4 0 1 e
+8010AEAC func_8010AEAC 3 2 97
+800FBF88 countdown 4 0 1 e
+800FD464 game_loop 3 2 97

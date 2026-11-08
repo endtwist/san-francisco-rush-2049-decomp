@@ -1,0 +1,12 @@
+# SESSION FRAMES INPUT STATE|- [TARGETS]
+# Savestates in /tmp/m64-w2-world/states/ are copies of other workstreams' states (/tmp/m64-cov2/states, /tmp/m64-cov3/states).
+stunt 5000 gas /tmp/m64-w2-world/states/stunt_start.st
+ghost 5000 gas /tmp/m64-w2-world/states/ghost_start.st
+circ 6000 gas /tmp/m64-w2-world/states/circ_t1_start.st
+racest 6000 gas /tmp/m64-w2-world/states/race_state.st
+longrace 30000 race -
+menus 9000 menus -
+init 9000 race - /Users/joshuagross/Source/rush-2149-rebuild/tools/port2/world/emu/sessions/init.targets
+initst 3000 gas /tmp/m64-w2-world/states/stunt_start.st /Users/joshuagross/Source/rush-2149-rebuild/tools/port2/world/emu/sessions/init.targets
+initbt 3000 gas /tmp/m64-w2-world/states/battle_start.st /Users/joshuagross/Source/rush-2149-rebuild/tools/port2/world/emu/sessions/init.targets
+screens 30000 race - /Users/joshuagross/Source/rush-2149-rebuild/tools/port2/world/emu/sessions/screens.targets

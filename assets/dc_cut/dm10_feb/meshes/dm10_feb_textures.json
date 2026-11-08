@@ -1,0 +1,38 @@
+{
+ "8E8713A786C8E521": {
+  "cms": 0,
+  "cmt": 0,
+  "dc_txhd": {
+   "fmt": 258,
+   "w24": "08000000",
+   "w28": "00006008"
+  },
+  "fmt": "DC_565",
+  "h": 128,
+  "key": "8E8713A786C8E521",
+  "mip": false,
+  "name": "LANDTEX_03",
+  "png": "textures/8E8713A786C8E521.png",
+  "sha1": "738cedf68313223c3ddfb4584063cdefa32a4f11",
+  "vq": true,
+  "w": 128
+ },
+ "E7CEA52EE25009DA": {
+  "cms": 0,
+  "cmt": 0,
+  "dc_txhd": {
+   "fmt": 258,
+   "w24": "08000000",
+   "w28": "00006008"
+  },
+  "fmt": "DC_565",
+  "h": 64,
+  "key": "E7CEA52EE25009DA",
+  "mip": false,
+  "name": "RK_BLKS_01",
+  "png": "textures/E7CEA52EE25009DA.png",
+  "sha1": "c838f57202c14a83802092e0e897b7082ce8d366",
+  "vq": true,
+  "w": 64
+ }
+}

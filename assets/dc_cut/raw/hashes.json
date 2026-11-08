@@ -1,0 +1,855 @@
+{
+ "1ST_READ.BIN": {
+  "apr": {
+   "file": "1ST_READ.BIN",
+   "sha1": "f0547a9f34d25eae52043082115138f42272ca37",
+   "size": 858148
+  },
+  "aug1": {
+   "file": "1ST_READ.BIN",
+   "sha1": "4c4c22ef22a8cfbd3a82db18e503bb3d9f782ad3",
+   "size": 1123492
+  },
+  "aug7": {
+   "file": "1ST_READ.BIN",
+   "sha1": "851b286b89642952fcdd2be82613cc35bc03f02c",
+   "size": 1131300
+  },
+  "feb": {
+   "file": "1ST_READ.BIN",
+   "sha1": "be1f446b6e8a852cf0115ac75252894d22e3aed5",
+   "size": 591856
+  }
+ },
+ "BATTLE": {
+  "apr": {
+   "file": "BATTLE.KAT",
+   "sha1": "a830fe3dd6cc79bac07d565f481ffde5bada2e67",
+   "size": 151776
+  },
+  "aug1": {
+   "file": "BATTLE.KAT",
+   "sha1": "c152b512777278dec02276327d5bf3e90d7ec1bb",
+   "size": 136864
+  },
+  "aug7": {
+   "file": "BATTLE.KAT",
+   "sha1": "c152b512777278dec02276327d5bf3e90d7ec1bb",
+   "size": 136864
+  }
+ },
+ "DM1": {
+  "apr": {
+   "file": "DM1.ROM",
+   "sha1": "22a9a38c9972379857b1ddce07c5a8c92a925413",
+   "size": 159396
+  },
+  "aug1": {
+   "file": "DM1.LZS",
+   "sha1": "c09b5ae48c9a0fa21eb4024e5c1e4ed5a8f51383",
+   "size": 450335
+  },
+  "aug7": {
+   "file": "DM1.LZS",
+   "sha1": "c09b5ae48c9a0fa21eb4024e5c1e4ed5a8f51383",
+   "size": 450335
+  },
+  "feb": {
+   "file": "DM1.ROM",
+   "sha1": "ff5ebe11b27989d058a8026a56b028196c71f69f",
+   "size": 148548
+  }
+ },
+ "DM10": {
+  "apr": {
+   "file": "DM10.ROM",
+   "sha1": "e7036c85cd79d46d0d1156d6938faa948139c1e5",
+   "size": 101660
+  },
+  "feb": {
+   "file": "DM10.ROM",
+   "sha1": "c56d74243c0228dcddc4d5c19c474e71f6685d5a",
+   "size": 17500
+  }
+ },
+ "DM10PATH": {
+  "apr": {
+   "file": "DM10PATH.ROM",
+   "sha1": "6f8d118172b4fd69d0fcdd741a6a02f82d0023be",
+   "size": 3936
+  },
+  "feb": {
+   "file": "DM10PATH.ROM",
+   "sha1": "8809c31c1bcda4be633613476b97f3e9668ab422",
+   "size": 4674
+  }
+ },
+ "DM10PATHBACK": {
+  "apr": {
+   "file": "DM10PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  },
+  "feb": {
+   "file": "DM10PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  }
+ },
+ "DM10ROAD": {
+  "apr": {
+   "file": "DM10ROAD.ROM",
+   "sha1": "e25ca0f2f3a3a84fe4b09744cfa95515613bab87",
+   "size": 16471
+  },
+  "feb": {
+   "file": "DM10ROAD.ROM",
+   "sha1": "9935ab61eb80defb01fb3428df4edb2657cfb026",
+   "size": 16475
+  }
+ },
+ "DM10WORLDS": {
+  "apr": {
+   "file": "DM10WORLDS.ROM",
+   "sha1": "44fcaeed72af1977947cd3aa41107078385c0bb2",
+   "size": 156
+  },
+  "feb": {
+   "file": "DM10WORLDS.ROM",
+   "sha1": "44fcaeed72af1977947cd3aa41107078385c0bb2",
+   "size": 156
+  }
+ },
+ "DM1PATH": {
+  "apr": {
+   "file": "DM1PATH.ROM",
+   "sha1": "bd0116b94419bbd354a83f39502a9e6daad9021e",
+   "size": 4596
+  },
+  "aug1": {
+   "file": "DM1PATH.LZS",
+   "sha1": "c9cbb839cce6f77501ba246f3c3762a0b5811cc5",
+   "size": 2419
+  },
+  "aug7": {
+   "file": "DM1PATH.LZS",
+   "sha1": "c9cbb839cce6f77501ba246f3c3762a0b5811cc5",
+   "size": 2419
+  },
+  "feb": {
+   "file": "DM1PATH.ROM",
+   "sha1": "32868a0266a009f00ab7c48c392d232ba4fcbfa1",
+   "size": 4596
+  }
+ },
+ "DM1PATHBACK": {
+  "apr": {
+   "file": "DM1PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  },
+  "feb": {
+   "file": "DM1PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  }
+ },
+ "DM1ROAD": {
+  "apr": {
+   "file": "DM1ROAD.ROM",
+   "sha1": "33d47be1ac472c0653ede62aacf72f124f89ced0",
+   "size": 18272
+  },
+  "aug1": {
+   "file": "DM1ROAD.LZS",
+   "sha1": "e086779eb20208b499f0ceefb3b26dad7c2aa27d",
+   "size": 13077
+  },
+  "aug7": {
+   "file": "DM1ROAD.LZS",
+   "sha1": "e086779eb20208b499f0ceefb3b26dad7c2aa27d",
+   "size": 13077
+  },
+  "feb": {
+   "file": "DM1ROAD.ROM",
+   "sha1": "7e9fc815caa83d8ef6bdfa1f77203b1d1b4bbb8b",
+   "size": 26075
+  }
+ },
+ "DM1WORLDS": {
+  "apr": {
+   "file": "DM1WORLDS.ROM",
+   "sha1": "c31590e8ba54e1cc2b3b4ab17180f814cbff22e3",
+   "size": 1056
+  },
+  "aug1": {
+   "file": "DM1WORLDS.LZS",
+   "sha1": "6a5a0ca8ba6fed42a4cfe31ca09ef10823fe9e08",
+   "size": 1020
+  },
+  "aug7": {
+   "file": "DM1WORLDS.LZS",
+   "sha1": "6a5a0ca8ba6fed42a4cfe31ca09ef10823fe9e08",
+   "size": 1020
+  },
+  "feb": {
+   "file": "DM1WORLDS.ROM",
+   "sha1": "0c09e878c8a0dce3a44f8ad7f11c0927164b24fd",
+   "size": 1356
+  }
+ },
+ "DM2": {
+  "apr": {
+   "file": "DM2.ROM",
+   "sha1": "83945d85aef92d9e5e858c8a4cc8305a724270e4",
+   "size": 135388
+  },
+  "aug1": {
+   "file": "DM2.LZS",
+   "sha1": "098a1374e4b916367f7de29af62da3f6ab4074bb",
+   "size": 127658
+  },
+  "feb": {
+   "file": "DM2.ROM",
+   "sha1": "5ca9362e7f06ceb18f5a1af3826078f31abf2bd8",
+   "size": 244492
+  }
+ },
+ "DM2PATH": {
+  "apr": {
+   "file": "DM2PATH.ROM",
+   "sha1": "9fbf8f2358c9ad38f772ff783258329e829a6389",
+   "size": 1726
+  },
+  "aug1": {
+   "file": "DM2PATH.LZS",
+   "sha1": "ff585e521365d563764a9d133f8ef23fb470504c",
+   "size": 1985
+  },
+  "feb": {
+   "file": "DM2PATH.ROM",
+   "sha1": "7e5e8ac3849fd1bc0a420952e284f33c3f4fba13",
+   "size": 4490
+  }
+ },
+ "DM2PATHBACK": {
+  "apr": {
+   "file": "DM2PATHBACK.ROM",
+   "sha1": "44dbc680c0661dd0138489973d5c1a1653bddc6e",
+   "size": 1662
+  },
+  "feb": {
+   "file": "DM2PATHBACK.ROM",
+   "sha1": "3b8a53494e170fc7b8ceba1173fac0fda8da3d8e",
+   "size": 49838
+  }
+ },
+ "DM2ROAD": {
+  "apr": {
+   "file": "DM2ROAD.ROM",
+   "sha1": "402babb7dd1374721a8f9403a9e646c7f1443b96",
+   "size": 36914
+  },
+  "aug1": {
+   "file": "DM2ROAD.LZS",
+   "sha1": "61591a620288235f13d74b5b39cb89daa061d7db",
+   "size": 12418
+  },
+  "feb": {
+   "file": "DM2ROAD.ROM",
+   "sha1": "4eb69e6a136bbff8dafeaf54657a554e6a539585",
+   "size": 40602
+  }
+ },
+ "DM2WORLDS": {
+  "apr": {
+   "file": "DM2WORLDS.ROM",
+   "sha1": "2c343880d672111a1a943f5e673e02cacac73a42",
+   "size": 2456
+  },
+  "aug1": {
+   "file": "DM2WORLDS.LZS",
+   "sha1": "dab7ce2d19d79382b3f6d92c5b8c59a5ff12a7ba",
+   "size": 698
+  },
+  "feb": {
+   "file": "DM2WORLDS.ROM",
+   "sha1": "0aecd0000d9ca5809230663af10c6e4dd3352a39",
+   "size": 1156
+  }
+ },
+ "DM3": {
+  "apr": {
+   "file": "DM3.ROM",
+   "sha1": "e0fe79ad57ef859471be22b60c2796da3220628c",
+   "size": 644988
+  },
+  "aug1": {
+   "file": "DM3.LZS",
+   "sha1": "11c068ea065c561ab85052ca79411c5779a66f62",
+   "size": 390269
+  },
+  "feb": {
+   "file": "DM3.ROM",
+   "sha1": "c748f2d5d47c9abdca4f963a965d188304dcb608",
+   "size": 555476
+  }
+ },
+ "DM3PATH": {
+  "apr": {
+   "file": "DM3PATH.ROM",
+   "sha1": "24fdf927d2b714525cb13f7095aca97918a27934",
+   "size": 5066
+  },
+  "aug1": {
+   "file": "DM3PATH.LZS",
+   "sha1": "3b2f6093582413bd31843313082fc3555dc23cec",
+   "size": 1309
+  },
+  "feb": {
+   "file": "DM3PATH.ROM",
+   "sha1": "24fdf927d2b714525cb13f7095aca97918a27934",
+   "size": 5066
+  }
+ },
+ "DM3PATHBACK": {
+  "apr": {
+   "file": "DM3PATHBACK.ROM",
+   "sha1": "2792f40546a7fe34f51351aad87bdbb4adfb9e23",
+   "size": 976
+  },
+  "feb": {
+   "file": "DM3PATHBACK.ROM",
+   "sha1": "2792f40546a7fe34f51351aad87bdbb4adfb9e23",
+   "size": 976
+  }
+ },
+ "DM3ROAD": {
+  "apr": {
+   "file": "DM3ROAD.ROM",
+   "sha1": "eb295d7e260d8eb52c80c6fcca425531e5a2f178",
+   "size": 19466
+  },
+  "aug1": {
+   "file": "DM3ROAD.LZS",
+   "sha1": "6112ea665f0eb91945ec80c2807b5cb494fdf31e",
+   "size": 22432
+  },
+  "feb": {
+   "file": "DM3ROAD.ROM",
+   "sha1": "6b167036baab5221077c0fbcec16b29bbe1cce11",
+   "size": 24835
+  }
+ },
+ "DM3WORLDS": {
+  "apr": {
+   "file": "DM3WORLDS.ROM",
+   "sha1": "2db45e9e30dba25183af150eb46c19c7b6e4a17a",
+   "size": 1056
+  },
+  "aug1": {
+   "file": "DM3WORLDS.LZS",
+   "sha1": "e1738332461ae5d8cc60eb2ac4cfb0be20e6e74b",
+   "size": 1040
+  },
+  "feb": {
+   "file": "DM3WORLDS.ROM",
+   "sha1": "fa37dd7cbd9db3aa80dfa3ea05fb83830b631b3f",
+   "size": 1856
+  }
+ },
+ "DM4": {
+  "apr": {
+   "file": "DM4.ROM",
+   "sha1": "c32584b0ce536079d1ec2075dc9d853a1efdc8af",
+   "size": 510004
+  },
+  "aug1": {
+   "file": "DM4.LZS",
+   "sha1": "4ed9fb79d3505d37bf41149d2061e0699e20f3af",
+   "size": 538941
+  },
+  "feb": {
+   "file": "DM4.ROM",
+   "sha1": "078f1c6cba8ff1992e2c93b5af4130a501bbea57",
+   "size": 207220
+  }
+ },
+ "DM4PATH": {
+  "apr": {
+   "file": "DM4PATH.ROM",
+   "sha1": "907f6c034955b277e3f3508444e6ea2957f7662a",
+   "size": 2368
+  },
+  "aug1": {
+   "file": "DM4PATH.LZS",
+   "sha1": "8029d1bddaf0ee0a3d2a1ef12faafa4ddbb6071f",
+   "size": 2185
+  },
+  "feb": {
+   "file": "DM4PATH.ROM",
+   "sha1": "907f6c034955b277e3f3508444e6ea2957f7662a",
+   "size": 2368
+  }
+ },
+ "DM4PATHBACK": {
+  "apr": {
+   "file": "DM4PATHBACK.ROM",
+   "sha1": "837d3d5549d07d74ed5124416a93a9839dcb4946",
+   "size": 976
+  },
+  "feb": {
+   "file": "DM4PATHBACK.ROM",
+   "sha1": "837d3d5549d07d74ed5124416a93a9839dcb4946",
+   "size": 976
+  }
+ },
+ "DM4ROAD": {
+  "apr": {
+   "file": "DM4ROAD.ROM",
+   "sha1": "09a1b52b3b219d5f5031c05a47c6833cb4366df2",
+   "size": 16155
+  },
+  "aug1": {
+   "file": "DM4ROAD.LZS",
+   "sha1": "b97748389739bc8e359e9d5c1c34d80659e1848b",
+   "size": 8347
+  },
+  "feb": {
+   "file": "DM4ROAD.ROM",
+   "sha1": "3a25c20992531c6d9d3d372f59802b5d928dc0ac",
+   "size": 22577
+  }
+ },
+ "DM4WORLDS": {
+  "apr": {
+   "file": "DM4WORLDS.ROM",
+   "sha1": "beabaa0d3bcd478f4e6b111984e40c337737c878",
+   "size": 1356
+  },
+  "aug1": {
+   "file": "DM4WORLDS.LZS",
+   "sha1": "98cd5ea66513470644a71f21cde4f858dda4ce12",
+   "size": 1287
+  },
+  "feb": {
+   "file": "DM4WORLDS.ROM",
+   "sha1": "adf5b74b5958f96294fc86f6659cdaac7da1327c",
+   "size": 1356
+  }
+ },
+ "DM5": {
+  "apr": {
+   "file": "DM5.ROM",
+   "sha1": "d26cef0189120cfeb8052b5de36a06a3f8bb5b69",
+   "size": 202404
+  },
+  "aug1": {
+   "file": "DM5.LZS",
+   "sha1": "82fdf2e914e73eb8212d6327aa86329cad949732",
+   "size": 753475
+  },
+  "feb": {
+   "file": "DM5.ROM",
+   "sha1": "8eb110b2391c02d3584c8a57fd491a353f3f04cf",
+   "size": 175348
+  }
+ },
+ "DM5PATH": {
+  "apr": {
+   "file": "DM5PATH.ROM",
+   "sha1": "c32f1c137343f3116733d9b487aa6bd6ec9ed06c",
+   "size": 1912
+  },
+  "aug1": {
+   "file": "DM5PATH.LZS",
+   "sha1": "73f2190162fafc4504bc42bd73b21aa720efaa12",
+   "size": 2428
+  },
+  "feb": {
+   "file": "DM5PATH.ROM",
+   "sha1": "10bfa2734d2c9036bfece7642c88cafe1e1b6177",
+   "size": 14116
+  }
+ },
+ "DM5PATHBACK": {
+  "apr": {
+   "file": "DM5PATHBACK.ROM",
+   "sha1": "6bfefc12a34f8c4b066d81e6cf51d3af1415e478",
+   "size": 1882
+  },
+  "feb": {
+   "file": "DM5PATHBACK.ROM",
+   "sha1": "3b8a53494e170fc7b8ceba1173fac0fda8da3d8e",
+   "size": 49838
+  }
+ },
+ "DM5ROAD": {
+  "apr": {
+   "file": "DM5ROAD.ROM",
+   "sha1": "03d916c5f8320a11a16e0115842ac63551eb6888",
+   "size": 34603
+  },
+  "aug1": {
+   "file": "DM5ROAD.LZS",
+   "sha1": "4a2c98a00aca6b7abeaa3ce521130924304ca7ff",
+   "size": 11730
+  },
+  "feb": {
+   "file": "DM5ROAD.ROM",
+   "sha1": "8069e0b7b68835516ecb5e3c5298e929cd4d81da",
+   "size": 18713
+  }
+ },
+ "DM5WORLDS": {
+  "apr": {
+   "file": "DM5WORLDS.ROM",
+   "sha1": "544d253476efe9ca8007871da42a2df7876df19a",
+   "size": 1356
+  },
+  "aug1": {
+   "file": "DM5WORLDS.LZS",
+   "sha1": "8ce72467a9e1b2f98bf88298b9f73cf38fdbe411",
+   "size": 1329
+  },
+  "feb": {
+   "file": "DM5WORLDS.ROM",
+   "sha1": "619c6f19f4a20e0e07d78a5233ef8cdf21948efc",
+   "size": 1556
+  }
+ },
+ "DM6": {
+  "apr": {
+   "file": "DM6.ROM",
+   "sha1": "c56a0a1a8987f61984aab80d9acc07d066cce905",
+   "size": 118244
+  },
+  "aug1": {
+   "file": "DM6.LZS",
+   "sha1": "96dafc49007720102ef7aa27c0e17ff149db0041",
+   "size": 619444
+  },
+  "feb": {
+   "file": "DM6.ROM",
+   "sha1": "d2a3ff22dc2463a7d95a0c72e15a328807980028",
+   "size": 173684
+  }
+ },
+ "DM6PATH": {
+  "apr": {
+   "file": "DM6PATH.ROM",
+   "sha1": "304aaa795a0f781cc145cd506ecf37e328696322",
+   "size": 4602
+  },
+  "aug1": {
+   "file": "DM6PATH.LZS",
+   "sha1": "4ac79bcc34972fb827cdadb569dcbfa2ab678ab2",
+   "size": 2154
+  },
+  "feb": {
+   "file": "DM6PATH.ROM",
+   "sha1": "304aaa795a0f781cc145cd506ecf37e328696322",
+   "size": 4602
+  }
+ },
+ "DM6PATHBACK": {
+  "apr": {
+   "file": "DM6PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  },
+  "feb": {
+   "file": "DM6PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  }
+ },
+ "DM6ROAD": {
+  "apr": {
+   "file": "DM6ROAD.ROM",
+   "sha1": "22a642f73f7224d1fae1863b3cf464161e8bfbd0",
+   "size": 17384
+  },
+  "aug1": {
+   "file": "DM6ROAD.LZS",
+   "sha1": "d3f580192d9e8b70b839b8821a5e4bd6827b46e5",
+   "size": 24669
+  },
+  "feb": {
+   "file": "DM6ROAD.ROM",
+   "sha1": "dcfab7cc6f27795012a097e507f56b0f2978f641",
+   "size": 18771
+  }
+ },
+ "DM6WORLDS": {
+  "apr": {
+   "file": "DM6WORLDS.ROM",
+   "sha1": "2fb97ebc6a32ef14a832374f514570fed937bda9",
+   "size": 1056
+  },
+  "aug1": {
+   "file": "DM6WORLDS.LZS",
+   "sha1": "9b43eb3d0f94f2bbd59db3f3493a6707377c8b89",
+   "size": 965
+  },
+  "feb": {
+   "file": "DM6WORLDS.ROM",
+   "sha1": "a8a086d8d3b72030b465217e361ca49d9454dde1",
+   "size": 1556
+  }
+ },
+ "DM7": {
+  "apr": {
+   "file": "DM7.ROM",
+   "sha1": "2d0ec1ec4aa1b018c7a78d5f0c511fc721da17f4",
+   "size": 428868
+  },
+  "aug1": {
+   "file": "DM7.LZS",
+   "sha1": "a05b73db18f98afdf5eea34044a951a966a3f9fd",
+   "size": 694221
+  },
+  "feb": {
+   "file": "DM7.ROM",
+   "sha1": "00640d4a7e1ad96c34b7dcaa9dd683350f978ec5",
+   "size": 219044
+  }
+ },
+ "DM7PATH": {
+  "apr": {
+   "file": "DM7PATH.ROM",
+   "sha1": "93897812535e4823e7820a9d7f5ed1e9a08a9ac8",
+   "size": 4572
+  },
+  "aug1": {
+   "file": "DM7PATH.LZS",
+   "sha1": "d62fcac233f67d9f372cb91303bc4238520a8cd9",
+   "size": 1269
+  },
+  "feb": {
+   "file": "DM7PATH.ROM",
+   "sha1": "7e69fb07f22d20662d3d69136a138ce1d0361a03",
+   "size": 4698
+  }
+ },
+ "DM7PATHBACK": {
+  "apr": {
+   "file": "DM7PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  },
+  "feb": {
+   "file": "DM7PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  }
+ },
+ "DM7ROAD": {
+  "apr": {
+   "file": "DM7ROAD.ROM",
+   "sha1": "366007a18d7df6471e3352b43e4359ab0ed54ea1",
+   "size": 35824
+  },
+  "aug1": {
+   "file": "DM7ROAD.LZS",
+   "sha1": "e7ccc008e3d3320f24dd1b06d35500e3b4e46a5f",
+   "size": 9222
+  },
+  "feb": {
+   "file": "DM7ROAD.ROM",
+   "sha1": "fa35e986496852d38241f04932e0d1cd78247e3c",
+   "size": 39264
+  }
+ },
+ "DM7WORLDS": {
+  "apr": {
+   "file": "DM7WORLDS.ROM",
+   "sha1": "d6573fc7913e0b9c24dc5603348f919010c10bd3",
+   "size": 2056
+  },
+  "aug1": {
+   "file": "DM7WORLDS.LZS",
+   "sha1": "5ffa8cf3e2cc197daa280b8451b1dd23d77b08f9",
+   "size": 1043
+  },
+  "feb": {
+   "file": "DM7WORLDS.ROM",
+   "sha1": "1a5be39bc57acb7a12971ddf05782800975f51af",
+   "size": 1656
+  }
+ },
+ "DM8": {
+  "apr": {
+   "file": "DM8.ROM",
+   "sha1": "dd4b4518d228c20dabd42eda134431921d1fbd51",
+   "size": 406020
+  },
+  "aug1": {
+   "file": "DM8.LZS",
+   "sha1": "cd2c2f74e2f53c536ba91ea45a0fb70e76256dc5",
+   "size": 471373
+  },
+  "feb": {
+   "file": "DM8.ROM",
+   "sha1": "cbd513d12a642727f44b9032673cd1266c7b5500",
+   "size": 110812
+  }
+ },
+ "DM8PATH": {
+  "apr": {
+   "file": "DM8PATH.ROM",
+   "sha1": "7c9eaa6b907bbbc18da5a7914f898fc981e04c20",
+   "size": 4788
+  },
+  "aug1": {
+   "file": "DM8PATH.LZS",
+   "sha1": "c2c170502261d78638fc34494b43909d58e020a1",
+   "size": 1229
+  },
+  "feb": {
+   "file": "DM8PATH.ROM",
+   "sha1": "7c9eaa6b907bbbc18da5a7914f898fc981e04c20",
+   "size": 4788
+  }
+ },
+ "DM8PATHBACK": {
+  "apr": {
+   "file": "DM8PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  },
+  "feb": {
+   "file": "DM8PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  }
+ },
+ "DM8ROAD": {
+  "apr": {
+   "file": "DM8ROAD.ROM",
+   "sha1": "c7ce217bf86d0a203653d882e3f5e479fde3da8d",
+   "size": 11673
+  },
+  "aug1": {
+   "file": "DM8ROAD.LZS",
+   "sha1": "eb756d4c4f52ec5b0ab2c2fce7e701ad076d2112",
+   "size": 22683
+  },
+  "feb": {
+   "file": "DM8ROAD.ROM",
+   "sha1": "ba71a53f6b626f15b4cc4ec41dfb9313cc9f654c",
+   "size": 26333
+  }
+ },
+ "DM8WORLDS": {
+  "apr": {
+   "file": "DM8WORLDS.ROM",
+   "sha1": "dfde0903e515a6f0837bbc3f15d95bb7dc4092d4",
+   "size": 2556
+  },
+  "aug1": {
+   "file": "DM8WORLDS.LZS",
+   "sha1": "f3f744c02b215a0f66adb870260e3fcfa160d3a3",
+   "size": 1291
+  },
+  "feb": {
+   "file": "DM8WORLDS.ROM",
+   "sha1": "3f224b2c8f13978f4d3f1f824d320b8b673547c5",
+   "size": 1856
+  }
+ },
+ "DM9": {
+  "apr": {
+   "file": "DM9.ROM",
+   "sha1": "2caee6888b619aeef0714409b5e55d5269bd4e12",
+   "size": 58108
+  },
+  "feb": {
+   "file": "DM9.ROM",
+   "sha1": "7d2c9d04843feb19750f9a34c5834b3cdb6b4cee",
+   "size": 66616
+  }
+ },
+ "DM9PATH": {
+  "apr": {
+   "file": "DM9PATH.ROM",
+   "sha1": "c2d4920cc41838739155f78b0b4e6c52596e92d9",
+   "size": 4536
+  },
+  "feb": {
+   "file": "DM9PATH.ROM",
+   "sha1": "c2d4920cc41838739155f78b0b4e6c52596e92d9",
+   "size": 4536
+  }
+ },
+ "DM9PATHBACK": {
+  "apr": {
+   "file": "DM9PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  },
+  "feb": {
+   "file": "DM9PATHBACK.ROM",
+   "sha1": "082f71d032bae5f819fe7cd5a4dc9ccc7307f897",
+   "size": 2748
+  }
+ },
+ "DM9ROAD": {
+  "apr": {
+   "file": "DM9ROAD.ROM",
+   "sha1": "6bc3f8315aba25579537d1356bce11e562a482f3",
+   "size": 7316
+  },
+  "feb": {
+   "file": "DM9ROAD.ROM",
+   "sha1": "a574fb9a5db8111871f50556c32caff0f9694b41",
+   "size": 24813
+  }
+ },
+ "DM9WORLDS": {
+  "apr": {
+   "file": "DM9WORLDS.ROM",
+   "sha1": "6ef5bda2e4f42584cc197bcb66fd12e44a2801ff",
+   "size": 1956
+  },
+  "feb": {
+   "file": "DM9WORLDS.ROM",
+   "sha1": "dc2d0d8f371f26316e3944c9ed6b103c69118cf8",
+   "size": 1356
+  }
+ },
+ "HUDBATTLE": {
+  "aug1": {
+   "file": "HUDBATTLE.LZS",
+   "sha1": "dd743573694af3ba0482ccda749fcd985fde0d62",
+   "size": 6221
+  },
+  "aug7": {
+   "file": "HUDBATTLE.LZS",
+   "sha1": "dd743573694af3ba0482ccda749fcd985fde0d62",
+   "size": 6221
+  }
+ },
+ "WEAPONS": {
+  "apr": {
+   "file": "WEAPONS.ROM",
+   "sha1": "07876192b16db4153ea6f62961f6c533ebe4d957",
+   "size": 273908
+  },
+  "aug1": {
+   "file": "WEAPONS.LZS",
+   "sha1": "d3e4796daa7ffd5d4cea3aacba4950d81d9641bb",
+   "size": 342860
+  },
+  "aug7": {
+   "file": "WEAPONS.LZS",
+   "sha1": "d3e4796daa7ffd5d4cea3aacba4950d81d9641bb",
+   "size": 342860
+  },
+  "feb": {
+   "file": "WEAPONS.ROM",
+   "sha1": "2e7937623ae2b5bef793f5bb5be1f8fe5355b752",
+   "size": 345516
+  }
+ }
+}

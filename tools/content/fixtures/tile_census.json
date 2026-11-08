@@ -1,0 +1,6712 @@
+{
+ "battle1": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WFX_RIPSMOKE/LOD0": {
+    "inherited_tmem_tris": 4,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 4
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "WPR_MINECAP/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2322,
+   "streams": 153,
+   "tile_nz": 0,
+   "tris": 9817
+  },
+  "frame": {},
+  "frame_tris": 3864
+ },
+ "battle2": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WFX_RIPSMOKE/LOD0": {
+    "inherited_tmem_tris": 4,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 4
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "WPR_MINECAP/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2322,
+   "streams": 147,
+   "tile_nz": 0,
+   "tris": 9458
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "80281A78": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 2335
+ },
+ "battle3": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WFX_RIPSMOKE/LOD0": {
+    "inherited_tmem_tris": 4,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 4
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "WPR_MINECAP/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2322,
+   "streams": 154,
+   "tile_nz": 0,
+   "tris": 10050
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "80296D78": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 4532
+ },
+ "battle4": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WFX_RIPSMOKE/LOD0": {
+    "inherited_tmem_tris": 4,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 4
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "WPR_MINECAP/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2322,
+   "streams": 162,
+   "tile_nz": 0,
+   "tris": 9894
+  },
+  "frame": {},
+  "frame_tris": 3640
+ },
+ "battle5": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WFX_RIPSMOKE/LOD0": {
+    "inherited_tmem_tris": 4,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 4
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "WPR_MINECAP/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2322,
+   "streams": 160,
+   "tile_nz": 0,
+   "tris": 9876
+  },
+  "frame": {},
+  "frame_tris": 3096
+ },
+ "battle6": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WFX_RIPSMOKE/LOD0": {
+    "inherited_tmem_tris": 4,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 4
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "WPR_MINECAP/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2322,
+   "streams": 151,
+   "tile_nz": 0,
+   "tris": 9858
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "80293C58": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 3045
+ },
+ "battle7": {
+  "catalog": {
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WFX_RIPSMOKE/LOD0": {
+    "inherited_tmem_tris": 4,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 4
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "WPR_MINECAP/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 523,
+   "streams": 139,
+   "tile_nz": 0,
+   "tris": 8683
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "80290F58": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 3892
+ },
+ "battle8": {
+  "catalog": {
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WFX_RIPSMOKE/LOD0": {
+    "inherited_tmem_tris": 4,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 4
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "WPR_MINECAP/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 523,
+   "streams": 145,
+   "tile_nz": 0,
+   "tris": 8729
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "80299618": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 3830
+ },
+ "car_00": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR1FRAME1/LOD0": {
+    "inherited_tmem_tris": 181,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 181
+   },
+   "CAR1FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 22
+   },
+   "CAR1HOOD/LOD0": {
+    "inherited_tmem_tris": 27,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 27
+   },
+   "CAR1SHEEN/LOD0": {
+    "inherited_tmem_tris": 119,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 119
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2276,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 28985
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037E880": [
+      [
+       0,
+       0,
+       "2E8DE99C742BE7F9"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17154
+ },
+ "car_01": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR7FRAME1/LOD0": {
+    "inherited_tmem_tris": 166,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 166
+   },
+   "CAR7FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR7HOOD/LOD0": {
+    "inherited_tmem_tris": 29,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 29
+   },
+   "CAR7SHEEN/LOD0": {
+    "inherited_tmem_tris": 146,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 146
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2290,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 28997
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037D900": [
+      [
+       0,
+       0,
+       "E7CEE51F081B7174"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17254
+ },
+ "car_02": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2300,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 29007
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037D9F8": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17372
+ },
+ "car_03": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR7FRAME1/LOD0": {
+    "inherited_tmem_tris": 166,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 166
+   },
+   "CAR7FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR7HOOD/LOD0": {
+    "inherited_tmem_tris": 29,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 29
+   },
+   "CAR7SHEEN/LOD0": {
+    "inherited_tmem_tris": 146,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 146
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2290,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 28997
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037DAF0": [
+      [
+       0,
+       0,
+       "DA4B678D45B59BEF"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17178
+ },
+ "car_04": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR7FRAME1/LOD0": {
+    "inherited_tmem_tris": 166,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 166
+   },
+   "CAR7FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR7HOOD/LOD0": {
+    "inherited_tmem_tris": 29,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 29
+   },
+   "CAR7SHEEN/LOD0": {
+    "inherited_tmem_tris": 146,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 146
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2290,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 28997
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037EB68": [
+      [
+       0,
+       0,
+       "6773469726712E28"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17178
+ },
+ "car_05": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR6FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR6FRAME1/LOD1": {
+    "inherited_tmem_tris": 28,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 28
+   },
+   "CAR6HOOD/LOD0": {
+    "inherited_tmem_tris": 93,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 93
+   },
+   "CAR6SHEEN/LOD0": {
+    "inherited_tmem_tris": 144,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 144
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2366,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 29073
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037E598": [
+      [
+       0,
+       0,
+       "78D731788CA0C871"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17186
+ },
+ "car_06": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR7FRAME1/LOD0": {
+    "inherited_tmem_tris": 166,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 166
+   },
+   "CAR7FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR7HOOD/LOD0": {
+    "inherited_tmem_tris": 29,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 29
+   },
+   "CAR7SHEEN/LOD0": {
+    "inherited_tmem_tris": 146,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 146
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2290,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 28997
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037DDD8": [
+      [
+       0,
+       0,
+       "02187DA88D514222"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17216
+ },
+ "car_07": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR8FRAME1/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR8FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR8HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR8SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2270,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 28981
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037DED0": [
+      [
+       0,
+       0,
+       "9175F81EBBCB463B"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17154
+ },
+ "car_08": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR7FRAME1/LOD0": {
+    "inherited_tmem_tris": 166,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 166
+   },
+   "CAR7FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR7HOOD/LOD0": {
+    "inherited_tmem_tris": 29,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 29
+   },
+   "CAR7SHEEN/LOD0": {
+    "inherited_tmem_tris": 146,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 146
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2290,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 28997
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037DFC8": [
+      [
+       0,
+       0,
+       "A3A6F3072E8F954C"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17178
+ },
+ "car_09": {
+  "catalog": {
+   "CAR10FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR10FRAME1/LOD1": {
+    "inherited_tmem_tris": 37,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "CAR10HOOD/LOD0": {
+    "inherited_tmem_tris": 17,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 17
+   },
+   "CAR10SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2301,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 29009
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037E1B8": [
+      [
+       0,
+       0,
+       "3F8F25E871889E3B"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17190
+ },
+ "car_10": {
+  "catalog": {
+   "CAR11FRAME1/LOD0": {
+    "inherited_tmem_tris": 273,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 273
+   },
+   "CAR11FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR11HOOD/LOD0": {
+    "inherited_tmem_tris": 13,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 13
+   },
+   "CAR11SHEEN/LOD0": {
+    "inherited_tmem_tris": 211,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 211
+   },
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2450,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 29157
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037D808": [
+      [
+       0,
+       0,
+       "A2D627C58370F120"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17522
+ },
+ "car_11": {
+  "catalog": {
+   "CAR12FRAME1/LOD0": {
+    "inherited_tmem_tris": 274,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 274
+   },
+   "CAR12FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR12HOOD/LOD0": {
+    "inherited_tmem_tris": 19,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 19
+   },
+   "CAR12SHEEN/LOD0": {
+    "inherited_tmem_tris": 254,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 254
+   },
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2500,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 29207
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037E788": [
+      [
+       0,
+       0,
+       "B231DDDA16F1BA46"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17610
+ },
+ "car_12": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR7FRAME1/LOD0": {
+    "inherited_tmem_tris": 166,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 166
+   },
+   "CAR7FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR7HOOD/LOD0": {
+    "inherited_tmem_tris": 29,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 29
+   },
+   "CAR7SHEEN/LOD0": {
+    "inherited_tmem_tris": 146,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 146
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2290,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 28997
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037E1B8": [
+      [
+       0,
+       0,
+       "3F8F25E871889E3B"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 288,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 528
+   }
+  },
+  "frame_tris": 17178
+ },
+ "obstacle1": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2300,
+   "streams": 158,
+   "tile_nz": 0,
+   "tris": 20844
+  },
+  "frame": {},
+  "frame_tris": 6814
+ },
+ "stunt1": {
+  "catalog": {
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 501,
+   "streams": 122,
+   "tile_nz": 0,
+   "tris": 8359
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "802962F8": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 9090
+ },
+ "stunt2": {
+  "catalog": {
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 501,
+   "streams": 126,
+   "tile_nz": 0,
+   "tris": 8633
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "80288478": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 9534
+ },
+ "stunt3": {
+  "catalog": {
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 501,
+   "streams": 133,
+   "tile_nz": 0,
+   "tris": 8825
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "80295E38": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 10162
+ },
+ "stunt4": {
+  "catalog": {
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 501,
+   "streams": 126,
+   "tile_nz": 0,
+   "tris": 9222
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8029D178": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 10924
+ },
+ "track1": {
+  "catalog": {
+   "CAR11FRAME1/LOD0": {
+    "inherited_tmem_tris": 273,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 273
+   },
+   "CAR11FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR11HOOD/LOD0": {
+    "inherited_tmem_tris": 13,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 13
+   },
+   "CAR11SHEEN/LOD0": {
+    "inherited_tmem_tris": 211,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 211
+   },
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR7FRAME1/LOD0": {
+    "inherited_tmem_tris": 166,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 166
+   },
+   "CAR7FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR7HOOD/LOD0": {
+    "inherited_tmem_tris": 29,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 29
+   },
+   "CAR7SHEEN/LOD0": {
+    "inherited_tmem_tris": 146,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 146
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2467,
+   "streams": 264,
+   "tile_nz": 0,
+   "tris": 29171
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037D9F8": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ],
+     "8037EC60": [
+      [
+       0,
+       0,
+       "8B765B77CA29A316"
+      ],
+      [
+       2,
+       1,
+       "CC632E81B6A9E436"
+      ]
+     ]
+    },
+    "tile_nz": 192,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 352
+   }
+  },
+  "frame_tris": 12334
+ },
+ "track2": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "FLAG2O1/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O10/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O2/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O3/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O4/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O5/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O6/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O7/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O8/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O9/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2680,
+   "streams": 283,
+   "tile_nz": 0,
+   "tris": 28687
+  },
+  "frame": {},
+  "frame_tris": 10434
+ },
+ "track3": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "FLAG2O1/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O10/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O2/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O3/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O4/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O5/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O6/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O7/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O8/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "FLAG2O9/LOD0": {
+    "inherited_tmem_tris": 38,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 38
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2680,
+   "streams": 274,
+   "tile_nz": 0,
+   "tris": 27851
+  },
+  "frame": {},
+  "frame_tris": 10514
+ },
+ "track4": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR1FRAME1/LOD0": {
+    "inherited_tmem_tris": 181,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 181
+   },
+   "CAR1FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 22
+   },
+   "CAR1HOOD/LOD0": {
+    "inherited_tmem_tris": 27,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 27
+   },
+   "CAR1SHEEN/LOD0": {
+    "inherited_tmem_tris": 119,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 119
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR7FRAME1/LOD0": {
+    "inherited_tmem_tris": 166,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 166
+   },
+   "CAR7FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR7HOOD/LOD0": {
+    "inherited_tmem_tris": 29,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 29
+   },
+   "CAR7SHEEN/LOD0": {
+    "inherited_tmem_tris": 146,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 146
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2345,
+   "streams": 257,
+   "tile_nz": 0,
+   "tris": 29725
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "80380CF8": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 8500
+ },
+ "track5": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2300,
+   "streams": 254,
+   "tile_nz": 0,
+   "tris": 30872
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "8037E078": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 12280
+ },
+ "track6": {
+  "catalog": {
+   "CAR13FRAME1/LOD0": {
+    "inherited_tmem_tris": 176,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 176
+   },
+   "CAR13FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR13HOOD/LOD0": {
+    "inherited_tmem_tris": 25,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 25
+   },
+   "CAR13SHEEN/LOD0": {
+    "inherited_tmem_tris": 158,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 158
+   },
+   "CAR2FRAME1/LOD0": {
+    "inherited_tmem_tris": 168,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 168
+   },
+   "CAR2FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR2HOOD/LOD0": {
+    "inherited_tmem_tris": 35,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 35
+   },
+   "CAR2SHEEN/LOD0": {
+    "inherited_tmem_tris": 150,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 150
+   },
+   "CAR3FRAME1/LOD0": {
+    "inherited_tmem_tris": 195,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 195
+   },
+   "CAR3FRAME1/LOD1": {
+    "inherited_tmem_tris": 16,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 16
+   },
+   "CAR3HOOD/LOD0": {
+    "inherited_tmem_tris": 18,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 18
+   },
+   "CAR3SHEEN/LOD0": {
+    "inherited_tmem_tris": 142,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 142
+   },
+   "CAR4FRAME1/LOD0": {
+    "inherited_tmem_tris": 161,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 167
+   },
+   "CAR4FRAME1/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   },
+   "CAR4HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR4SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "CAR5FRAME1/LOD0": {
+    "inherited_tmem_tris": 172,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 172
+   },
+   "CAR5FRAME1/LOD1": {
+    "inherited_tmem_tris": 24,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 24
+   },
+   "CAR5HOOD/LOD0": {
+    "inherited_tmem_tris": 30,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 33
+   },
+   "CAR5SHEEN/LOD0": {
+    "inherited_tmem_tris": 154,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 154
+   },
+   "CAR9FRAME1/LOD0": {
+    "inherited_tmem_tris": 156,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 156
+   },
+   "CAR9FRAME1/LOD1": {
+    "inherited_tmem_tris": 32,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 32
+   },
+   "CAR9HOOD/LOD0": {
+    "inherited_tmem_tris": 21,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 21
+   },
+   "CAR9SHEEN/LOD0": {
+    "inherited_tmem_tris": 126,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 126
+   },
+   "FIREFIRE/LOD0": {
+    "inherited_tmem_tris": 2,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 2
+   },
+   "SPARKG1/LOD0": {
+    "inherited_tmem_tris": 64,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 64
+   },
+   "WHEELWHEEL1_LOD/LOD0": {
+    "inherited_tmem_tris": 44,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 44
+   },
+   "WHEELWHEEL1_LOD/LOD1": {
+    "inherited_tmem_tris": 20,
+    "multi_loads": {},
+    "tile_nz": 0,
+    "tiles": [],
+    "tris": 20
+   }
+  },
+  "catalog_totals": {
+   "errors": 0,
+   "inherited_tmem_tris": 2300,
+   "streams": 268,
+   "tile_nz": 0,
+   "tris": 45745
+  },
+  "frame": {
+   "WHEELWHEEL1_LOD/LOD0": {
+    "multi_loads": {
+     "802E6A58": [
+      [
+       0,
+       0,
+       "A65425C9CB7C8CA4"
+      ],
+      [
+       2,
+       1,
+       "AEB0AA10C7D7686C"
+      ]
+     ]
+    },
+    "tile_nz": 96,
+    "tiles": [
+     0,
+     2
+    ],
+    "tris": 176
+   }
+  },
+  "frame_tris": 4293
+ }
+}

@@ -1,0 +1,2288 @@
+{
+ "anim_state_update": {
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "anim_state_update<-800B1F30@title.bin.gz #1: diff 6 B ret same",
+   "pass": 0,
+   "total": 80,
+   "verdict": "FAIL"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 80,
+   "total": 80,
+   "verdict": "PASS"
+  }
+ },
+ "best_times_display": {
+  "1": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 4 B ret same",
+   "pass": 9,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "best_times_display<-800D60AC@battle_k1.bin.gz #1: diff 20 B ret same",
+   "pass": 0,
+   "total": 29,
+   "verdict": "FAIL"
+  }
+ },
+ "billboard_render": {
+  "0": {
+   "invalid": 0,
+   "note": "billboard_render(direct)@fr_1500.bin #1: diff 489 B ret same",
+   "pass": 0,
+   "total": 8,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "billboard_render(direct)@fr_1500.bin #1: diff 489 B ret same",
+   "pass": 0,
+   "total": 8,
+   "verdict": "FAIL"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "billboard_render(direct)@fr_1500.bin #1: diff 489 B ret same",
+   "pass": 0,
+   "total": 8,
+   "verdict": "FAIL"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  }
+ },
+ "buffer_swap": {
+  "0": {
+   "invalid": 0,
+   "note": "buffer_swap<-800B1F30@race_t1.bin.gz #1: diff 6 B ret same",
+   "pass": 8,
+   "total": 32,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  }
+ },
+ "camera_look_at_point": {
+  "0": {
+   "invalid": 0,
+   "note": "camera_look_at_point<-800B0868@title.bin.gz #5: diff 5 B ret same",
+   "pass": 39,
+   "total": 104,
+   "verdict": "FAIL"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "camera_look_at_point<-800B0868@rdram_r3_full.bin.gz #1: diff 2 B ret same",
+   "pass": 50,
+   "total": 104,
+   "verdict": "FAIL"
+  }
+ },
+ "display_enable": {
+  "0": {
+   "invalid": 0,
+   "note": "display_enable(direct)@track.bin.gz #1: diff 198584 B ret same",
+   "pass": 0,
+   "total": 12,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "display_enable(direct)@track.bin.gz #1: diff 198584 B ret same",
+   "pass": 0,
+   "total": 12,
+   "verdict": "FAIL"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "display_enable(direct)@track.bin.gz #1: ROM callee audio_reverb_update 0x80095FD8: bad address 0x0000001C at pc 0x80095F00; diff 198585 B ret same",
+   "pass": 0,
+   "total": 12,
+   "verdict": "FAIL"
+  }
+ },
+ "display_list_flush": {
+  "1": {
+   "invalid": 0,
+   "note": "display_list_flush(direct)@title.bin.gz #1: diff 11885 B ret same",
+   "pass": 0,
+   "total": 6,
+   "verdict": "FAIL"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "display_list_flush(direct)@title.bin.gz #1: diff 11885 B ret same",
+   "pass": 0,
+   "total": 6,
+   "verdict": "FAIL"
+  }
+ },
+ "draw_ui_element": {
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  }
+ },
+ "dust_cloud_effect": {
+  "0": {
+   "invalid": 0,
+   "note": "dust_cloud_effect<-800F733C@rdram_r3_full.bin.gz #1: diff 186 B ret same",
+   "pass": 0,
+   "total": 12,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "dust_cloud_effect<-800F733C@rdram_r3_full.bin.gz #1: diff 171 B ret same",
+   "pass": 0,
+   "total": 12,
+   "verdict": "FAIL"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "dust_cloud_effect<-800F733C@rdram_r3_full.bin.gz #1: bad address (0x7E73F687); diff 171 B ret DIFFERENT",
+   "pass": 0,
+   "total": 12,
+   "verdict": "FAIL"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "dust_cloud_effect<-800F733C@rdram_r3_full.bin.gz #1: bad address (0x7E73F687); diff 171 B ret DIFFERENT",
+   "pass": 0,
+   "total": 12,
+   "verdict": "FAIL"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "dust_cloud_effect<-800F733C@rdram_r3_full.bin.gz #1: bad address (0x7E73F687); diff 171 B ret DIFFERENT",
+   "pass": 0,
+   "total": 12,
+   "verdict": "FAIL"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "dust_cloud_effect<-800F733C@rdram_r3_full.bin.gz #1: bad address (0x7E73F687); diff 171 B ret DIFFERENT",
+   "pass": 0,
+   "total": 12,
+   "verdict": "FAIL"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "dust_cloud_effect<-800F733C@rdram_r3_full.bin.gz #1: bad address (0x7E73F687); diff 171 B ret DIFFERENT",
+   "pass": 0,
+   "total": 12,
+   "verdict": "FAIL"
+  }
+ },
+ "emitter_update": {
+  "0": {
+   "invalid": 0,
+   "note": "emitter_update(entry)@emitter_update_0.bin.gz #1: diff 194 B ret same",
+   "pass": 0,
+   "total": 8,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "emitter_update(entry)@emitter_update_0.bin.gz #1: diff 193 B ret same",
+   "pass": 0,
+   "total": 8,
+   "verdict": "FAIL"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "emitter_update(entry)@emitter_update_0.bin.gz #1: diff 193 B ret same",
+   "pass": 0,
+   "total": 8,
+   "verdict": "FAIL"
+  }
+ },
+ "entity_anim_texture": {
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "entity_anim_texture<-800B1F30@race_t1.bin.gz #1: diff 6 B ret same",
+   "pass": 8,
+   "total": 32,
+   "verdict": "FAIL"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "entity_anim_texture<-800B1F30@race_t1.bin.gz #1: diff 6 B ret same",
+   "pass": 8,
+   "total": 32,
+   "verdict": "FAIL"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "entity_anim_texture<-800B0180@rdram_r3_full.bin.gz #1: ROM callee matrix_scale_apply 0x8008D8D8: bad address 0x00000007 at pc 0x8008B290; diff 0 B ret same",
+   "pass": 24,
+   "total": 32,
+   "verdict": "FAIL"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 32,
+   "total": 32,
+   "verdict": "PASS"
+  }
+ },
+ "entity_render_setup": {
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "entity_render_setup<-800B1F30@battle_start.bin.gz #1: diff 1 B ret same",
+   "pass": 0,
+   "total": 10,
+   "verdict": "FAIL"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  }
+ },
+ "func_80087110": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  }
+ },
+ "func_800A3724": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 30,
+   "total": 30,
+   "verdict": "PASS"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 30,
+   "total": 30,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 30,
+   "total": 30,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 30,
+   "total": 30,
+   "verdict": "PASS"
+  }
+ },
+ "func_800A7480": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  }
+ },
+ "func_800B66B0": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 60,
+   "total": 60,
+   "verdict": "PASS"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 60,
+   "total": 60,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 60,
+   "total": 60,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 60,
+   "total": 60,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 60,
+   "total": 60,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 60,
+   "total": 60,
+   "verdict": "PASS"
+  }
+ },
+ "func_800C7578": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 160,
+   "total": 160,
+   "verdict": "PASS"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 160,
+   "total": 160,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 160,
+   "total": 160,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 160,
+   "total": 160,
+   "verdict": "PASS"
+  }
+ },
+ "func_800CBF2C": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  }
+ },
+ "func_800CD798": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 15,
+   "total": 15,
+   "verdict": "PASS"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 15,
+   "total": 15,
+   "verdict": "PASS"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 15,
+   "total": 15,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 15,
+   "total": 15,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 15,
+   "total": 15,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 15,
+   "total": 15,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 15,
+   "total": 15,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 15,
+   "total": 15,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 15,
+   "total": 15,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 15,
+   "total": 15,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 15,
+   "total": 15,
+   "verdict": "PASS"
+  }
+ },
+ "func_800CD8EC": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 31,
+   "total": 31,
+   "verdict": "PASS"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 31,
+   "total": 31,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 31,
+   "total": 31,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 31,
+   "total": 31,
+   "verdict": "PASS"
+  }
+ },
+ "func_800D348C": {
+  "0": {
+   "invalid": 0,
+   "note": "func_800D348C(entry)@func_800D348C_0.bin.gz #1: bad address (0x7FEF8AF6); diff 4 B ret same",
+   "pass": 0,
+   "total": 4,
+   "verdict": "FAIL"
+  }
+ },
+ "func_800D5E64": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 64,
+   "total": 64,
+   "verdict": "PASS"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 64,
+   "total": 64,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 64,
+   "total": 64,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 64,
+   "total": 64,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 64,
+   "total": 64,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 64,
+   "total": 64,
+   "verdict": "PASS"
+  }
+ },
+ "func_800DA2C0": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "func_800DA2C0(entry)@func_800DA2C0_0.bin.gz #1: diff 54 B ret same",
+   "pass": 20,
+   "total": 24,
+   "verdict": "FAIL"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 24,
+   "total": 24,
+   "verdict": "PASS"
+  }
+ },
+ "func_800E762C": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  }
+ },
+ "func_80100B8C": {
+  "2": {
+   "invalid": 1,
+   "note": "",
+   "pass": 4,
+   "total": 4,
+   "verdict": "PASS"
+  }
+ },
+ "func_80100D5C": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 6,
+   "total": 6,
+   "verdict": "PASS"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 6,
+   "total": 6,
+   "verdict": "PASS"
+  }
+ },
+ "func_80102448": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  }
+ },
+ "func_80102980": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  }
+ },
+ "func_80102F30": {
+  "0": {
+   "invalid": 0,
+   "note": "func_80102F30(entry)@func_80102F30_0.bin.gz #1: diff 2039 B ret DIFFERENT",
+   "pass": 0,
+   "total": 4,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "func_80102F30(entry)@func_80102F30_0.bin.gz #1: diff 2039 B ret DIFFERENT",
+   "pass": 0,
+   "total": 4,
+   "verdict": "FAIL"
+  }
+ },
+ "func_80103D28": {},
+ "func_80105480": {
+  "0": {
+   "invalid": 0,
+   "note": "func_80105480(entry)@func_80105480_0.bin.gz #1: diff 4929 B ret DIFFERENT",
+   "pass": 0,
+   "total": 4,
+   "verdict": "FAIL"
+  }
+ },
+ "func_80105EA8": {
+  "0": {
+   "invalid": 0,
+   "note": "func_80105EA8(entry)@func_80105EA8_0.bin.gz #1: diff 31 B ret same",
+   "pass": 0,
+   "total": 5,
+   "verdict": "FAIL"
+  }
+ },
+ "func_80107EDC": {
+  "0": {
+   "invalid": 0,
+   "note": "func_80107EDC(entry)@func_80107EDC_0.bin.gz #1: diff 82 B ret same",
+   "pass": 0,
+   "total": 5,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  }
+ },
+ "func_80108154": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  }
+ },
+ "func_801084D4": {
+  "0": {
+   "invalid": 0,
+   "note": "func_801084D4(entry)@func_801084D4_0.bin.gz #1: diff 23 B ret same",
+   "pass": 0,
+   "total": 5,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 5,
+   "total": 5,
+   "verdict": "PASS"
+  }
+ },
+ "func_80108AB0": {
+  "0": {
+   "invalid": 0,
+   "note": "func_80108AB0(entry)@func_80108AB0_0.bin.gz #1: diff 39 B ret same",
+   "pass": 0,
+   "total": 5,
+   "verdict": "FAIL"
+  }
+ },
+ "func_80109F54": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  }
+ },
+ "func_8010B5D0": {},
+ "func_8010B7FC": {
+  "0": {
+   "invalid": 0,
+   "note": "func_8010B7FC(entry)@func_8010B7FC_0.bin.gz #1: diff 33 B ret same",
+   "pass": 0,
+   "total": 4,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 4,
+   "total": 4,
+   "verdict": "PASS"
+  }
+ },
+ "func_8010BC84": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  }
+ },
+ "func_8010EA08": {},
+ "func_8010F218": {},
+ "func_8010FBE0": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  }
+ },
+ "game_results_render": {
+  "0": {
+   "invalid": 0,
+   "note": "game_results_render(entry)@game_results_render_0.bin.gz #1: diff 1346 B ret same",
+   "pass": 0,
+   "total": 4,
+   "verdict": "FAIL"
+  }
+ },
+ "gfx_setup_e700": {
+  "0": {
+   "invalid": 0,
+   "note": "gfx_setup_e700(direct)@battle_k1.bin.gz #1: diff 30 B ret same",
+   "pass": 0,
+   "total": 12,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 12,
+   "total": 12,
+   "verdict": "PASS"
+  }
+ },
+ "graphics_chunk": {
+  "0": {
+   "invalid": 0,
+   "note": "graphics_chunk<-800F5EF8@battle_k1.bin.gz #1: diff 3 B ret same",
+   "pass": 0,
+   "total": 10,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "graphics_chunk<-800F5EF8@battle_k1.bin.gz #1: diff 7 B ret same",
+   "pass": 0,
+   "total": 10,
+   "verdict": "FAIL"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 10,
+   "total": 10,
+   "verdict": "PASS"
+  }
+ },
+ "highscore_entry_anim": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  }
+ },
+ "object_bytes23_sum": {
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  }
+ },
+ "particle_lifetime_set": {
+  "0": {
+   "invalid": 0,
+   "note": "particle_lifetime_set<-800D71D0@mode.bin.gz #1: diff 425 B ret same",
+   "pass": 0,
+   "total": 20,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 20,
+   "total": 20,
+   "verdict": "PASS"
+  }
+ },
+ "particle_render": {
+  "0": {
+   "invalid": 0,
+   "note": "particle_render<-800B8820@battle_k1.bin.gz #1: diff 4 B ret same",
+   "pass": 0,
+   "total": 20,
+   "verdict": "FAIL"
+  }
+ },
+ "particles_update": {
+  "0": {
+   "invalid": 0,
+   "note": "particles_update(entry)@particles_update_0.bin.gz #1: diff 243 B ret same",
+   "pass": 0,
+   "total": 5,
+   "verdict": "FAIL"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "particles_update(entry)@particles_update_0.bin.gz #1: diff 243 B ret same",
+   "pass": 0,
+   "total": 5,
+   "verdict": "FAIL"
+  }
+ },
+ "place_cars_in_order": {
+  "1": {
+   "invalid": 0,
+   "note": "place_cars_in_order(direct)@rdram_menu.bin #1: diff 2 B ret same",
+   "pass": 0,
+   "total": 8,
+   "verdict": "FAIL"
+  },
+  "10": {
+   "verdict": "UNTESTED"
+  },
+  "11": {
+   "verdict": "UNTESTED"
+  },
+  "12": {
+   "verdict": "UNTESTED"
+  },
+  "13": {
+   "verdict": "UNTESTED"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "8": {
+   "verdict": "UNTESTED"
+  },
+  "9": {
+   "verdict": "UNTESTED"
+  }
+ },
+ "props_render": {
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 3,
+   "total": 3,
+   "verdict": "PASS"
+  }
+ },
+ "render_thread_entry": {
+  "0": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 0,
+   "total": 0,
+   "verdict": "UNTESTED"
+  }
+ },
+ "skid_mark_render": {
+  "1": {
+   "invalid": 0,
+   "note": "skid_mark_render(entry)@skid_mark_render_0.bin.gz #1: diff 66 B ret same",
+   "pass": 20,
+   "total": 22,
+   "verdict": "FAIL"
+  }
+ },
+ "time_result_display": {
+  "2": {
+   "invalid": 0,
+   "note": "time_result_display<-800DABDC@battle_k1.bin.gz #1: diff 109 B ret same",
+   "pass": 0,
+   "total": 20,
+   "verdict": "FAIL"
+  }
+ },
+ "world_effect_update": {
+  "0": {
+   "invalid": 0,
+   "note": "world_effect_update(direct)@battle_k7.bin.gz #1: diff 642 B ret same",
+   "pass": 0,
+   "total": 8,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "world_effect_update(direct)@battle_k7.bin.gz #1: diff 642 B ret same",
+   "pass": 0,
+   "total": 8,
+   "verdict": "FAIL"
+  },
+  "10": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "11": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "12": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "13": {
+   "invalid": 0,
+   "note": "world_effect_update(direct)@battle_k7.bin.gz #1: diff 94 B ret same",
+   "pass": 0,
+   "total": 8,
+   "verdict": "FAIL"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "4": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "5": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "6": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "7": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "8": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  },
+  "9": {
+   "invalid": 0,
+   "note": "",
+   "pass": 8,
+   "total": 8,
+   "verdict": "PASS"
+  }
+ },
+ "world_object_destroy": {
+  "0": {
+   "invalid": 0,
+   "note": "world_object_destroy(entry)@world_object_destroy_0.bin.gz #1: diff 14 B ret same",
+   "pass": 0,
+   "total": 4,
+   "verdict": "FAIL"
+  },
+  "1": {
+   "invalid": 0,
+   "note": "world_object_destroy(entry)@world_object_destroy_0.bin.gz #1: diff 14 B ret same",
+   "pass": 0,
+   "total": 4,
+   "verdict": "FAIL"
+  },
+  "2": {
+   "invalid": 0,
+   "note": "",
+   "pass": 4,
+   "total": 4,
+   "verdict": "PASS"
+  },
+  "3": {
+   "invalid": 0,
+   "note": "",
+   "pass": 4,
+   "total": 4,
+   "verdict": "PASS"
+  }
+ }
+}

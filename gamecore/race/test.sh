@@ -1,0 +1,62 @@
+#!/bin/bash
+# gamecore/race validation: replay of a real emulator race (docs/043-race-logic.md).
+# Fixture replay always runs; the full 6,900-frame trace replay runs if
+# dumps/race/trace_race1.bin exists (otherwise prints SKIP for that part).
+# Then the ROM-vs-C oracle runs (always; fixture fixtures/oracle_base.fix).
+set -e
+D=$(cd "$(dirname "$0")" && pwd)
+# captures archived under dumps/race/ (copies of /tmp/m64-race, docs/066)
+DUMPS_RACE=${DUMPS_RACE:-$(cd "$D/../.." && pwd)/dumps/race}
+B=${TMPDIR:-/tmp}/gc_race_test.$$
+CC=${CC:-cc}
+$CC -std=c11 -O2 -ffp-contract=off -Wall -Wextra -o "$B" \
+    "$D/test_race.c" "$D/race.c" "$D/../core/core.c" "$D/../core/os_shim.c" -lm
+set +e
+# arg 5: the autopilot-driven human race (docs/066 sec. 5: lap-time records, splits, human finish)
+"$B" "$D/fixtures/race1_events.fix" "${RACE_TRACE:-$DUMPS_RACE/trace_race1.bin}" "$D/fixtures/attract_events.fix" "${RACE_ATTRACT_TRACE:-$DUMPS_RACE/trace_attract.bin}" \
+    "${RACE_HUMAN_TRACE:-$DUMPS_RACE/trace_human_auto.bin}"; rc=$?
+rm -f "$B"
+# ROM-vs-C differential oracle (test/oracle_race.c): race_passed_checkpoint and
+# race_rank_update run as original MIPS (mipsi) and as C on synthetic states.
+set -e
+$CC -std=c11 -O2 -ffp-contract=off -Wall -Wextra -o "$B.orc" \
+    "$D/test/oracle_race.c" "$D/test/mipsi.c" "$D/race.c" "$D/../core/core.c" "$D/../core/os_shim.c" -lm
+set +e
+# two base states (docs/066 sec. 2): Track 1 player race (oracle_base.fix)
+# and Track 2 (oracle_track2.fix, cut by `oracle_race --make` from
+# dumps/m64-content/track2_race.bin); ROM branch coverage is printed per run
+"$B.orc" "$D/fixtures/oracle_base.fix"; rc2=$?
+"$B.orc" "$D/fixtures/oracle_track2.fix" || rc2=1
+rm -f "$B.orc"
+# docs/064: ROM-vs-C oracle of the racebattle hand ports with no generated twin
+# (sim step 0x800E6AF8, ...): real emulator states from dumps/ + designed
+# perturbations (test/cases_sim_*.txt), branch coverage; --mutation (env
+# RACE_MUTATION=1) also runs the mutation check (test/mutate_hand.py).
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}/race
+mkdir -p "$GCB"
+G=$(cd "$D/.." && pwd)
+# docs/066 hand ports (each with a Target row in test/race_hand_targets.inc)
+RACE_HAND_SRCS="$D/branch.c $D/replay.c $D/race_modes.c $D/respawn.c $D/race_frame.c $D/player_update.c $D/race_init.c $D/stunt_frame.c $D/drone_catchup.c $D/race_state.c $D/race_countdown.c"
+export DUMPS=${DUMPS:-$(cd "$G/.." && pwd)/dumps}
+set -e
+$CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
+    -I"$G" -I"$G/core" -I"$G/ported/rt" -o "$GCB/oracle_hand" \
+    -I"$D/test" "$D/test/oracle_hand.c" "$D/sim_step.c" $RACE_HAND_SRCS "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_rom.c" \
+    "$G/ported/rt/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+set +e
+cat "$D"/test/cases_sim_*.txt "$D"/test/cases_race_*.txt >"$GCB/cases_hand.txt"
+"$GCB/oracle_hand" "$GCB/cases_hand.txt" -c "$GCB/branches_unexecuted.txt" | grep -v '^INVALID'; rc3=${PIPESTATUS[0]}
+rc4=0
+if [ "${RACE_MUTATION:-0}" = 1 ]; then
+  # one mutate_hand.py run per hand-port file (docs/066 sec. 3); --max high
+  # enough to mutate every site of the largest file (respawn.c)
+  for spec in sim_step.c:sim_step branch.c:branch_remap,branch_map replay.c:replay_step \
+              race_modes.c:route_progress respawn.c:respawn_place,car_reset race_frame.c:frame_players,frame_update \
+              player_update.c:player_update race_init.c:race_init stunt_frame.c:stunt_frame \
+              drone_catchup.c:drone_catchup race_state.c:race_state race_countdown.c:countdown,go_reset,time_limit; do
+    GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_hand.py" "$D/${spec%%:*}" "$GCB/cases_hand.txt" --target "${spec#*:}" --max 3000 || rc4=1
+  done
+  # race.c functions validated by oracle_race (0x800D24C8, 0x800D1AB0 and the C callees)
+  GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_race.py" race_passed_checkpoint,race_rank_update,race_finish_place,race_lap_time_record,race_split_time || rc4=1
+fi
+[ $rc -eq 0 ] && [ $rc2 -eq 0 ] && [ $rc3 -eq 0 ] && [ $rc4 -eq 0 ]

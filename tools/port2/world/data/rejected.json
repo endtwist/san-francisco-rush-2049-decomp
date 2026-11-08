@@ -1,0 +1,4 @@
+{
+ "entity_render_setup": "every transformable candidate PASSes vacuously: the chosen one (and the others) are empty stubs, and on all 10 captured contexts the ROM (692-695 instr) changes no RDRAM byte and returns void. Not accepted; needs a context where the ROM writes, then a real body (2,048 B; src/game/game.c draft does not transform). Emulator sessions (effect mode from the first call) found no activation that writes RDRAM either.",
+ "props_render": "the only transformable candidate is an empty stub; on its 3 captured contexts the ROM takes a 39-instruction early exit that writes nothing. Not accepted (2,180 B, needs hand decompilation + an effectful context). Emulator sessions: 2 activations per race, both the same write-free early exit."
+}

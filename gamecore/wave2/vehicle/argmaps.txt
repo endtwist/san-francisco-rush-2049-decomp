@@ -1,0 +1,24 @@
+# IPA register-parameter maps for wave-2 vehicle functions (-O3 group internals
+# whose ROM callers pass arguments in non-o32 registers). Derived from the
+# entry live-in registers (tools/port2/vehicle/livein.py) + the call sites in
+# the disassembly (tools/port2/vehicle/mdis2.py). Format as
+# tools/port/data/argmaps.txt: NAME args=<one location per C parameter>.
+# Used for oracle capture of NAME and when a port calls NAME as ROM code.
+func_800E451C args=a0,s5,s6
+func_800E4300 args=a2,t2,t5,a1,t0
+func_800E398C args=s7
+func_800E56F8 args=s4
+func_800E0050 args=sp+0
+func_800D6160 args=t0
+drone_throttle_calc args=sp+0
+func_800F1210 args=s2
+func_800F857C args=s0
+camera_follow_path args=a0,a1,a2,s0
+entity_tick_main args=s5,a0
+MP_TargetSteerPos args=s0,f20,f22
+func_800DFBA0 args=s0
+mode_select_handler args=s1
+func_800AD4C8 args=a0,a1,a2,f18
+func_800A3724 args=a3
+func_800D816C args=t2
+audio_doppler_calc args=s2,s0

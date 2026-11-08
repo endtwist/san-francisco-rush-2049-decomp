@@ -1,0 +1,157 @@
+{
+ "bbox_ft": [
+  [
+   -405.1875,
+   -7.0625,
+   -417.125
+  ],
+  [
+   526.625,
+   156.9375,
+   263.875
+  ]
+ ],
+ "branch_blocks": 0,
+ "branch_skipped_tris": 0,
+ "census": {
+  "01": 58,
+  "05": 14,
+  "06": 281,
+  "D7": 19,
+  "DE": 24,
+  "DF": 25,
+  "E2": 3,
+  "E3": 36,
+  "E6": 47,
+  "E7": 47,
+  "E8": 23,
+  "F0": 23,
+  "F2": 118,
+  "F3": 24,
+  "F5": 165,
+  "FC": 3,
+  "FD": 47
+ },
+ "dump": "dumps/m64-content/battle2_race.bin",
+ "extras": {
+  "aliases": {
+   "aliases": 0,
+   "groups": 0,
+   "state_keys": 0,
+   "unused": 6
+  },
+  "props": {
+   "mapping": {},
+   "objects": {},
+   "resolved_records": {},
+   "rotation_equal": {},
+   "stale_tmem_tris": 0,
+   "triangles": 0,
+   "unresolved_records": {
+    "WEPICON_CANN": 1,
+    "WEPICON_GATT": 1,
+    "WEPICON_GREN": 1,
+    "WEPICON_MINE": 1,
+    "WEPICON_MISS": 1,
+    "WEPICON_POWUP": 6,
+    "WEPICON_RAM": 1,
+    "WEPICON_ROCK": 1,
+    "WEPICON_SONC": 1
+   }
+  },
+  "props_export": null,
+  "sky": null,
+  "sky_export": null
+ },
+ "follow_branch": true,
+ "frame_start": "80062390",
+ "glb_bytes": 135904,
+ "initial_state": {
+  "combine": "FCFFFFFF FFFE793C",
+  "cycle": 1,
+  "geom": "00210405",
+  "omh": "0098ACE0",
+  "oml": "00000000",
+  "tex_level": 0,
+  "tex_on": 1,
+  "tex_tile": 0,
+  "textlod": 0,
+  "textlut": 2
+ },
+ "instance_count": 15,
+ "instances": "80232E20",
+ "materials": {
+  "by_tris": {
+   "blend:alpha": 10,
+   "blend:opaque": 566,
+   "cutout": 566,
+   "no_depth_write": 10
+  },
+  "count": 24,
+  "unobserved_tris": 0
+ },
+ "mip_textures": 89,
+ "obhd": "8022EAA0",
+ "obhd_count": 1,
+ "objects": {
+  "DM2L1": {
+   "keys": 24,
+   "material_source": "frame call @800624C8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 576
+  }
+ },
+ "observation_dumps": [
+  "dumps/m64-content/battle2_race.bin",
+  "dumps/content/drive/battle2_t06.bin",
+  "dumps/content/drive/battle2_t14.bin",
+  "dumps/content/drive/battle2_t24.bin",
+  "dumps/content/drive/battle2_t36.bin",
+  "dumps/content/drive/battle2_t50.bin",
+  "dumps/content/drive/battle2_t66.bin",
+  "dumps/m64-content/battle2rice_race.bin"
+ ],
+ "rice": {
+  "dirs": [
+   "/Users/joshuagross/Source/rush-2149-rebuild/dumps/content/rice/user",
+   "/Users/joshuagross/Source/rush-2149-rebuild/dumps/content/rice/content"
+  ],
+  "dumps_indexed": 7206,
+  "mips": {
+   "exact": 14,
+   "none": 75
+  },
+  "result": {
+   "exact": 24
+  }
+ },
+ "shade_tris": 0,
+ "stale_tmem_tris": 0,
+ "state_dependence": {
+  "calls_checked": 1,
+  "differing": {}
+ },
+ "texture_errors": {},
+ "texture_keys": 24,
+ "textures_decoded": 24,
+ "track_id": "DM2",
+ "triangles": 576,
+ "unplaced_instances": {
+  "WEPICON_CANN": 1,
+  "WEPICON_GATT": 1,
+  "WEPICON_GREN": 1,
+  "WEPICON_MINE": 1,
+  "WEPICON_MISS": 1,
+  "WEPICON_POWUP": 6,
+  "WEPICON_RAM": 1,
+  "WEPICON_ROCK": 1,
+  "WEPICON_SONC": 1
+ },
+ "unresolved_tris": 0
+}

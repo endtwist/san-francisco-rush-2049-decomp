@@ -1,0 +1,21 @@
+# race on the track whose music is song 4 (track select +1)
+# generated from the tools/audio/rec route "S A A A R1 W300 A A A G6000" (units: controller-0 polls)
+0 0
+1800 10
+1816 0
+2400 80
+2416 0
+3000 80
+3016 0
+3600 80
+3616 0
+4200 1
+4216 0
+4650 80
+4666 0
+5250 80
+5266 0
+5850 80
+5866 0
+6450 80
+12451 0

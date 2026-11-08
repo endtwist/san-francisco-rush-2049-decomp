@@ -1,0 +1,5 @@
+voice_stop_2 args=a0,a2,t0
+audio_fade_control args=s4
+func_800F857C args=s0
+audio_doppler_calc args=s0,s2
+audio_effect_setup args=s0

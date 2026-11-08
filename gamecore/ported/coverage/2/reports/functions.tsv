@@ -1,0 +1,301 @@
+name	group	addr	size	stock	start	verdict	diffs	cases	findings	lines0	lines	mut0	mut	msites	weak	note
+func_80086A50	memory_res	0x80086A50	1548	context	executed	PASS	40/40	24/0/0/16/0	0	75/279	186/279	20/30	20/30	310/495		
+func_8008705C	render	0x8008705C	180	none	executed	PASS	14/14	24/0/0/1/0	0	31/31	31/31	15/30	15/30	32/32		
+func_80087804	render	0x80087804	220	context	executed	PASS	123/123	24/0/0/5/0	0	28/49	43/49	0/11	1/11	11/11	mutants 1/11	Boundary survivors are equivalent: every `>=`/`<` is a clamp/select where both branches store the same value at equality.
+func_800878E0	render	0x800878E0	296	none	executed	PASS	29/29	24/0/0/9/0	0	21/50	42/50	13/17	20/30	47/63		
+func_8008A148	render	0x8008A148	580	none	executed	PASS	19/19	24/0/0/16/0	0	25/110	66/110	22/30	18/30	148/234		
+func_8008A38C	render	0x8008A38C	88	none	executed	PASS	20/20	24/0/0/17/0	0	11/11	11/11	3/6	3/6	6/6		
+func_8008A3E4	render	0x8008A3E4	136	none	executed	PASS	41/41	24/0/0/17/0	0	25/38	25/38	0/6	0/6	6/6	mutants 0/6	Survivors: 4 equivalent clamp boundaries (x < 0 ? 0 : x; t < a ? t : a) + 2 `-1` arithmetic in the screen-limit clamp (needs an argument above the screen limit; perturbed captures did not hit it).
+func_8008A46C	render	0x8008A46C	472	none	executed	PASS	16/16	2/0/0/0/0	0	19/53	19/53	0/6	0/6	6/79	lines 19/53; mutants 0/6	Boundary survivors are equivalent clamps (as func_8008A3E4).
+sync_release_video	audio	0x8008A6D0	44	none	executed	PASS	8/8	0/1/0/7/0	0	5/5	5/5	-	-	0/0		
+audio_queue_process	audio	0x8008A77C	676	none	not executed	PASS	8/8	0/1/0/0/8	0	0/92	58/92	-	19/30	56/90		EXECUTED (cases_pert_hand.txt): rumble/pak thread entry (never returns); inject= retrace messages, ignore= the stack-local client word; no capture has a pak present, so Pak772.present/request/phase are patched to drive the per-slot state machine.
+dma_wait_complete	audio	0x8008AA40	420	none	not executed	PASS	7/7	0/1/0/0/7	0	0/33	31/33	-	8/19	19/19	mutants 8/19	EXECUTED (cases_pert_hand.txt): scheduler-client thread entry (never returns). oracle2 inject= emulates the first N osRecvMesg as retrace/prenmi/other messages identically for ROM and C, then both stop at the next receive; ignore=8002EB48:4 masks the one word holding the address of its stack-local OSScClient (osScAddClient). The *0x8002AFA0 spin and the audio callback need patch= (another thread's state). Survivors: the spin condition (only its exit is testable: entering it never ends), the frame-clock wrap boundary and stack-local offsets.
+func_8008ABE4	memory_res	0x8008ABE4	144	none	executed	PASS	2/2	0/2/0/0/0	0	6/11	6/11	2/5	2/5	5/36	mutants 2/5	
+pointer_offset_wrapper	game_loop	0x8008AD48	36	none	executed	PASS	24/24	24/0/0/0/0	0	5/5	5/5	0/4	0/4	4/4	mutants 0/4	WEAK BY CONSTRUCTION: void wrapper of strcmp-like func_8008AD04(a+4, b+4) whose result it discards: no RDRAM write and no compared return value, so every mutant is unobservable (equivalent under the oracle contract).
+model_data_load	render	0x8008AE8C	372	context	executed	PASS	44/44	24/0/0/20/0	0	15/44	30/44	8/11	19/30	33/56		
+func_8008B000	render	0x8008B000	216	none	executed	PASS	24/24	6/0/0/18/0	0	14/25	17/25	16/23	18/23	23/39		
+model_transform_setup	render	0x8008B0D8	404	context	executed	PASS	65/65	24/0/0/13/0	0	37/44	37/44	21/30	21/30	48/56		
+model_bounds_calc	render	0x8008B26C	72	context	executed	PASS	157/157	24/0/0/20/0	0	13/13	13/13	4/6	4/6	6/6		
+func_8008B3C8	race	0x8008B3C8	44	context	executed	PASS	40/40	24/0/0/16/0	0	5/5	5/5	0/17	15/17	17/17		
+vector_copy_scale	math	0x8008B474	80	context	executed	PASS	44/44	24/0/0/20/0	0	9/9	9/9	7/15	13/15	15/15		
+vector_normalize_length	math	0x8008B4C4	380	context	executed	PASS	44/44	24/0/0/20/0	0	26/33	33/33	11/30	21/30	214/214		
+euler_to_matrix	render	0x8008D764	268	context	executed	PASS	124/124	24/0/0/20/0	0	28/28	28/28	0/30	26/30	66/66		
+func_8008D870	render	0x8008D870	104	context	executed	PASS	44/44	24/0/0/20/0	0	14/22	17/22	11/12	16/17	17/17		
+matrix_scale_apply	render	0x8008D8D8	100	context	executed	PASS	158/158	24/0/0/18/0	0	9/11	11/11	2/4	5/7	7/7		
+func_8008E098	math	0x8008E098	32	none	executed	PASS	19/19	0/3/0/16/0	0	5/5	5/5	5/5	5/5	5/5		
+func_8008E0B8	math	0x8008E0B8	140	context	executed	PASS	46/46	24/0/0/20/0	0	13/16	13/16	5/17	14/17	17/17		
+sign_extend_call	game_loop	0x8008E398	40	none	executed	PASS	27/27	0/3/0/24/0	0	5/5	5/5	-	-	0/0		
+sound_call_simple	audio	0x80090228	44	none	executed	PASS	25/25	0/2/0/23/0	0	5/5	5/5	-	-	0/0		
+sound_call_minimal	audio	0x80090254	48	context	executed	PASS	76/76	24/0/0/20/0	0	5/5	5/5	-	-	0/0		
+func_80091B00	memory_res	0x80091B00	168	context	executed	PASS	28/28	24/0/0/4/0	0	14/15	14/15	8/16	14/16	16/16		
+scheduler_recv	boot_sched	0x80091C04	160	context	executed	PASS	37/37	24/0/0/13/0	0	20/20	20/20	10/11	10/11	11/11		
+entity_transform_calc	boot_sched	0x80091CA4	440	context	executed	PASS	40/40	24/0/0/16/0	0	11/34	34/34	9/22	23/30	103/103		
+entity_hierarchy_update	race	0x80091F34	136	none	executed	PASS	19/19	0/2/0/17/0	0	7/7	7/7	3/3	3/3	3/3		
+entity_flags_apply	audio	0x80092360	292	context	executed	PASS	40/40	24/0/0/16/0	0	26/26	26/26	30/30	30/30	53/53		
+string_copy_format	game_loop	0x80092E2C	436	context	executed	PASS	68/68	24/0/0/0/0	0	30/43	30/43	7/25	7/25	25/36	mutants 7/25	
+func_800949D4	audio	0x800949D4	112	none	executed	PASS	7/7	0/3/0/4/0	0	13/45	13/45	2/2	2/2	2/22	lines 13/45	
+func_80094A44	audio	0x80094A44	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_80094A4C	audio	0x80094A4C	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+audio_volume_pan	audio	0x80094C28	248	none	executed	PASS	13/13	3/0/0/10/0	0	19/30	22/30	13/23	15/30	30/37		
+audio_channel_reset	audio	0x80094FE8	164	none	executed	PASS	19/19	0/3/0/16/0	0	16/20	20/20	2/11	9/13	13/13		
+pointer_compare_thunk	game_loop	0x8009508C	32	context	executed	PASS	102/102	24/0/0/0/0	0	5/5	5/5	-	-	0/0		
+func_800950AC	audio	0x800950AC	116	context	executed	PASS	167/167	24/0/0/16/0	0	13/14	13/14	7/13	9/13	13/13		
+validate_and_call	game_loop	0x80095120	52	context	executed	PASS	167/167	24/0/0/16/0	0	6/9	6/9	2/2	2/2	2/2		
+sound_volume_helper	audio	0x80095154	68	none	executed	PASS	23/23	0/3/0/20/0	0	6/10	10/10	0/3	5/5	5/5		
+func_80095198	audio	0x80095198	72	none	executed	PASS	7/7	0/3/0/4/0	0	8/8	8/8	0/5	1/5	5/5	mutants 1/5	
+draw_sprites	render	0x8009539C	24	context	executed	PASS	196/196	24/0/0/16/0	0	5/5	5/5	9/9	9/9	9/9		
+music_track_control	audio	0x80095528	404	none	executed	PASS	25/25	0/4/0/21/0	0	8/8	8/8	3/5	3/5	5/5		
+func_800956BC	audio	0x800956BC	80	context	executed	PASS	24/24	24/0/0/0/0	0	10/11	10/11	5/12	5/12	12/12	mutants 5/12	
+func_800957F8	audio	0x800957F8	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800958B8	audio	0x800958B8	100	none	executed	PASS	40/40	24/0/0/16/0	0	13/13	13/13	8/9	8/9	9/9		
+func_8009591C	audio	0x8009591C	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+audio_pitch_adjust	audio	0x800959DC	72	none	not executed	PASS	133/133	0/1/117/16/0	0	0/8	8/8	-	8/8	8/8		EXECUTED (cases_struct.txt, oracle2 direct args=s0): the ROM code takes n in $s0 (IPA: `sw t6,16(s0)` at entry), which is why every earlier direct case faulted at 0x800959E8 (not a wrong node type). n = head/middle/tail nodes of the game's real doubly linked lists (0x80143FF8, 0x80144020).
+func_80095CE8	audio	0x80095CE8	12	none	executed	PASS	18/18	0/2/0/16/0	0	5/5	5/5	-	-	0/0		
+func_80095CF4	audio	0x80095CF4	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_80095CFC	audio	0x80095CFC	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_80095EB8	audio	0x80095EB8	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_80095EC0	audio	0x80095EC0	52	context	executed	PASS	47/47	24/0/0/14/0	0	25/25	25/25	4/4	4/4	4/4		
+func_80095EF4	audio	0x80095EF4	152	context	executed	PASS	32/32	24/0/0/8/0	0	25/29	25/29	11/30	15/30	33/33		
+func_80095F8C	audio	0x80095F8C	76	context	executed	PASS	28/28	24/0/0/4/0	0	21/21	21/21	7/10	7/10	10/10		
+audio_reverb_update	audio	0x80095FD8	244	context	executed	PASS	44/44	24/0/0/16/0	0	34/39	37/39	29/30	27/30	84/88		
+func_800960CC	audio	0x800960CC	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+audio_effect_process	audio	0x800960D4	92	none	executed	PASS	18/18	0/1/0/17/0	0	11/11	11/11	-	-	0/0		
+func_80096238	audio	0x80096238	80	context	executed	PASS	3/3	24/0/0/0/0	0	6/13	6/13	1/1	1/1	1/1	lines 6/13	
+func_80096288	audio	0x80096288	16	context	executed	PASS	24/24	24/0/0/0/0	0	12/24	12/24	0/1	0/1	1/1		
+slot_value_get	game_loop	0x80096298	60	none	executed	PASS	19/19	0/2/0/17/0	0	6/6	6/6	4/4	4/4	4/4		
+audio_loop_control	audio	0x800962D4	184	context	executed	PASS	40/40	24/0/0/16/0	0	18/28	28/28	7/10	14/18	18/18		
+display_list_alloc	render	0x8009638C	92	none	executed	PASS	16/16	0/3/0/15/0	0	13/13	13/13	6/6	6/6	6/6		
+display_list_traverse	render	0x800963E8	468	none	executed	PASS	19/19	0/15/0/4/0	0	18/80	18/80	2/5	2/5	5/15	lines 18/80; mutants 2/5	
+entity_render_mode	render	0x800965BC	284	context	executed	PASS	23/23	10/0/0/13/0	0	13/29	29/29	3/11	26/30	38/38		
+entity_cull_check	game_loop	0x80096A00	256	none	executed	PASS	27/27	0/3/0/24/0	0	24/29	24/29	11/23	11/23	23/30	mutants 11/23	
+lookup_with_output	game_loop	0x80096B5C	96	none	executed	PASS	7/7	0/2/0/5/0	0	15/23	15/23	2/3	2/3	3/8		
+func_800972C4	audio	0x800972C4	88	none	executed	PASS	37/37	24/0/0/13/0	0	11/11	11/11	11/16	15/16	16/16		
+audio_buffer_sync	audio	0x8009731C	104	none	executed	PASS	34/34	24/0/0/10/0	0	13/13	13/13	2/2	2/2	2/2		
+audio_helper	audio	0x80097384	228	context	executed	PASS	40/40	24/0/0/16/0	0	49/53	49/53	22/30	24/30	65/67		
+func_80097468	audio	0x80097468	8	none	executed	KFAIL2	0/3	0/3/0/0/0	0	9/9	9/9	-	-	-		IPA-STUB: ROM 0x80097468 is `jr ra; nop` (8 B; -O3 group audio_heap inlined the body into its callers); the generated port returns heap/default, ROM returns the caller's v0 (3/3 direct cases differ in v0 only)
+audio_dma_sync	audio	0x80097470	124	context	executed	PASS	40/40	24/0/0/16/0	0	9/9	9/9	-	-	0/0		
+audio_task_complete	audio	0x800974EC	416	none	executed	PASS	40/40	24/0/0/16/0	0	30/47	30/47	7/14	7/14	14/61		
+MP_TargetSteerPos	ai	0x80097AFC	412	none	executed	PASS	21/21	3/0/0/18/0	1	9/12	12/12	15/19	17/19	19/19		IPA (s0, f20, f22): needs args=s0,f20,f22 (argmaps2.txt). FINDING (cases_pert_findings.txt): with pan f22 < ~-1.016 the float->unsigned conversion is negative; IDO's inline sequence (bltz after cvt.w.s -> 0xFFFFFFFF) saturates, rt/pp_rt.h pp_f2i_u32 returns (u32)(s32)trunc(v) instead.
+resource_process_thunk	memory_res	0x80098554	32	none	executed	PASS	20/20	0/2/0/18/0	0	5/5	5/5	-	-	0/0		
+param_reshuffle_wrapper	game_loop	0x800985F4	44	none	executed	PASS	3/3	0/1/0/2/0	0	7/7	7/7	0/6	0/6	6/6	mutants 0/6	WEAK BY CONSTRUCTION: passes a pointer to its own stack temp to camera_update_a and returns void; the callee's output lands in the discarded temp, so argument mutants are unobservable.
+pointer_offset8_call	game_loop	0x800986B0	36	none	executed	PASS	10/10	0/2/0/8/0	0	5/5	5/5	2/2	2/2	2/2		
+func_80098710	modes	0x80098710	216	context	executed	PASS	192/192	24/0/0/16/0	0	17/17	17/17	18/26	20/26	26/26		
+entity_state_check	game_loop	0x800987E8	120	context	executed	PASS	114/114	24/0/0/1/0	0	19/20	20/20	13/16	13/16	16/16		
+func_80098A54	race	0x80098A54	136	context	executed	PASS	115/115	24/0/0/20/0	0	27/27	27/27	10/29	24/29	29/29		
+render_display_list	render	0x80099BFC	10236	context	executed	PASS	175/175	24/0/0/17/0	0	313/1011	318/1011	20/30	23/30	855/3313	lines 318/1011	
+gfx_setup_fc	render	0x8009EB10	168	context	executed	PASS	26/26	3/0/0/20/0	0	19/19	19/19	24/30	24/30	35/35		
+Input_ProcessGameplayPad	render	0x800A04C4	2720	context	executed	PASS	29/29	24/0/0/20/0	0	221/352	224/352	19/30	19/30	410/650		
+MP_TargetSpeed	ai	0x800A0F6C	112	none	executed	PASS	19/19	0/3/0/16/0	0	11/11	11/11	-	-	0/0		
+NextMaxPath	ai	0x800A0FDC	520	none	executed	PASS	40/40	24/0/0/16/0	0	34/92	92/92	19/30	24/30	138/138		
+PrevMaxPath	ai	0x800A11E4	96	context	executed	PASS	24/24	24/0/0/0/0	0	9/32	9/32	1/2	1/2	2/7	lines 9/32	
+InitMaxPath	ai	0x800A1244	136	none	executed	PASS	1/1	0/2/0/0/0	0	5/5	5/5	-	-	0/0		
+assign_default_paths	ai	0x800A12CC	112	none	executed	PASS	19/19	0/3/0/16/0	0	11/11	11/11	-	-	0/0		
+sync_maxpath_to_checkpoint	ai	0x800A133C	136	none	executed	PASS	1/1	0/2/0/0/0	0	5/5	5/5	-	-	0/0		
+check_mpath_save	modes	0x800A13E8	276	context	executed	PASS	35/35	24/0/0/11/0	0	14/14	14/14	2/3	2/3	3/3		
+func_800A14FC	modes	0x800A14FC	16	none	executed	PASS	2/2	0/1/0/1/0	0	5/5	5/5	-	-	0/0		
+func_800A150C	modes	0x800A150C	312	none	executed	PASS	22/22	24/3/0/19/0	0	51/52	52/52	17/30	18/30	32/32		
+func_800A1644	modes	0x800A1644	716	none	executed	PASS	16/16	0/2/0/14/0	27	43/54	51/54	20/30	20/30	52/61		FINDING (out-of-domain argument, stack OOB): len > 64 (the local name buffer) overruns the frame; ROM frame vs C shadow frame layout differ. Real pak-name lengths (<= 16) pass.
+func_800A1910	modes	0x800A1910	300	context	executed	PASS	183/183	24/0/0/16/0	0	15/15	15/15	3/8	6/8	8/8		
+func_800A1A3C	modes	0x800A1A3C	36	context	executed	PASS	33/33	5/0/0/16/0	0	5/5	5/5	2/3	3/3	3/3		
+func_800A1A60	modes	0x800A1A60	340	none	not executed	PASS	24/24	0/2/0/0/24	0	0/25	20/25	-	5/16	16/26	mutants 5/16	EXECUTED (cases_pert_hand.txt): every capture has all paks enabled and an initialized OSPfs, so osPfsDeleteFile blocks on SI. A handle -> object with port 0-3 / file is built in the zero area 0x80700000; perturbed: pak disabled (early return) and OSPfs.status = 0 (osPfsDeleteFile returns PFS_ERR_INVALID before any SI access: lock/unlock/error path). The success path (func_800A1910 bookkeeping) needs SI/pak hardware.
+func_800A1E94	modes	0x800A1E94	132	none	executed	PASS	14/14	0/14/0/0/0	0	32/32	32/32	-	-	0/0		
+AdjustSteer	ai	0x800A25C0	176	none	not executed	PASS	66/66	0/3/46/20/0	0	0/14	14/14	-	18/21	21/21		EXECUTED (cases_struct.txt): h = pointer to a struct whose +72 is inside a live tag-0 heap block (found by scanning real captures); the earlier attempt used a handle whose data was not a heap block (REF faulted in the heap free). Structural match, not a proven controller-pak slot.
+func_800A2670	ai	0x800A2670	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800A2678	ai	0x800A2678	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+set_catchup	render	0x800A2CE4	40	none	executed	PASS	1/1	0/1/0/0/0	0	5/5	5/5	0/2	0/2	2/2	mutants 0/2	Single real context (direct, race_t1); the drone_set_catchup ROM callee ignores the mutated third argument on that path.
+no_catchup	render	0x800A2D0C	56	none	not executed	PASS	70/70	0/1/46/20/4	0	0/10	10/10	-	8/8	8/8		EXECUTED (cases_struct.txt + cases_pert_hand.txt): obj = the head object of the real indirect pool list 0x801460E0 (gh_cdown shows the game moving one into catch-up list 0x80144D60); list index byte patched to 1..3 for the other lists.
+audio_start	audio	0x800A48C8	108	none	executed	PASS	30/30	24/0/0/6/0	0	21/21	21/21	5/10	7/10	10/10		
+sound_init	audio	0x800A4934	400	context	executed	PASS	40/40	24/0/0/16/0	0	48/49	48/49	14/30	14/30	63/63	mutants 14/30	
+resource_update_global	memory_res	0x800A4B48	36	none	executed	PASS	18/18	0/2/0/17/0	0	5/5	5/5	-	-	0/0		
+init_wait_completion	game_loop	0x800A4C54	84	none	not executed	PASS	3/3	0/2/0/0/3	0	0/14	8/14	-	0/1	1/2		EXECUTED (cases_pert_hand.txt, oracle2 stopat=800A4BA0:1): its first callee wheel_params_set sets the audio-stop request byte and spins until the audio THREAD clears it; ROM and C both stop at that spin and all 8 MB are compared. Only the first statement is reachable without a second thread (weak by construction).
+func_800A4E58	audio	0x800A4E58	444	none	executed	PASS	23/23	0/3/0/20/0	0	38/38	38/38	25/30	29/30	72/72		
+car_reset_position	race	0x800AA454	692	context	executed	PASS	24/24	24/0/0/0/0	0	20/58	20/58	1/30	1/30	46/119	lines 20/58; mutants 1/30	IPA FOUND by pert regs= (zlib fill_window, -O3 group): the ROM takes s in $s3, not $a0 (`lw s0,20(s3)` at entry). Base captures passed only because the callers had a0 == s3; perturbing a0 made REF ignore it while C dereferenced it. Fixed with argmaps2 `args=s3` (cases_capture lines updated). WEAK: every real context (deflate fill_window called by the -O3 group's driver) takes the strm->avail_in == 0 early return, so nothing is written and mutants in the window/hash bookkeeping are unobservable; perturbing avail_in leaves next_in/window stale (REF faults). Needs a capture during an actual deflate (controller-pak ghost save).
+car_spawn_at_checkpoint	race	0x800AA708	1068	context	executed	PASS	44/44	24/0/0/20/0	0	26/105	56/105	14/30	23/30	156/299		
+resource_slot_get	memory_res	0x800AC820	32	none	executed	PASS	7/7	0/3/0/4/0	0	5/5	5/5	-	-	0/0		
+slot_deactivate	game_loop	0x800AC840	88	context	executed	PASS	182/182	24/0/0/16/0	0	13/13	13/13	5/6	6/6	6/6		
+player_state_get	game_loop	0x800AC898	60	context	executed	PASS	20/20	4/0/0/12/0	0	6/6	6/6	3/4	4/4	4/4		
+save_slot_valid	modes	0x800AF5E0	176	context	executed	PASS	84/84	24/0/0/20/0	0	20/20	20/20	6/6	6/6	6/6		
+save_load_data	modes	0x800AF690	436	context	executed	PASS	44/44	24/0/0/20/0	0	22/25	22/25	20/30	24/30	39/41		
+save_validate	modes	0x800AFB38	540	context	executed	PASS	53/53	24/0/0/16/0	0	20/23	20/23	28/30	28/30	81/81		
+func_800AFD54	modes	0x800AFD54	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+cpak_init	modes	0x800AFD5C	1060	context	executed	PASS	41/41	24/0/0/17/0	0	27/36	33/36	22/30	23/30	42/42		
+pool_linked_list_init	memory_res	0x800B04D0	128	context	executed	PASS	47/47	24/0/0/19/0	0	16/16	16/16	28/28	28/28	28/28		
+struct_fields_init	game_loop	0x800B0550	48	none	executed	PASS	21/21	0/3/0/19/0	0	9/9	9/9	7/8	7/8	8/8		
+func_800B0580	audio	0x800B0580	152	context	executed	PASS	43/43	24/0/0/19/0	0	20/20	20/20	12/15	14/15	15/15		
+func_800B0618	audio	0x800B0618	84	none	executed	PASS	19/19	0/2/0/17/0	0	10/10	10/10	1/1	1/1	1/1		
+audio_voice_set	audio	0x800B066C	508	context	executed	PASS	41/41	24/0/0/17/0	0	31/39	38/39	25/30	25/30	43/47		
+func_800B08FC	audio	0x800B08FC	396	context	executed	PASS	68/68	24/0/0/20/0	0	20/20	20/20	18/30	25/30	90/90		
+func_800B0A88	audio	0x800B0A88	448	context	executed	PASS	68/68	24/0/0/20/0	0	25/25	25/25	16/30	24/30	100/100		
+func_800B0F60	audio	0x800B0F60	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+sound_bank_load	audio	0x800B0F68	364	context	executed	PASS	94/94	24/0/0/6/0	0	29/35	29/35	13/25	17/25	25/27		
+func_800B1F28	audio	0x800B1F28	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800B1F30	audio	0x800B1F30	220	none	executed	PASS	132/132	24/0/0/19/0	0	37/41	41/41	15/21	19/23	23/23		
+music_tempo_set	audio	0x800B200C	980	none	executed	PASS	28/28	2/0/0/16/0	0	40/69	52/69	24/30	24/30	85/111		
+func_800B23E0	audio	0x800B23E0	268	none	executed	PASS	23/23	0/3/0/20/0	0	11/11	11/11	2/3	2/3	3/3		
+func_800B24EC	audio	0x800B24EC	364	context	executed	PASS	26/26	24/0/0/2/0	0	34/45	34/45	11/25	15/25	25/28		
+sfx_stop	audio	0x800B2658	396	none	executed	PASS	30/30	0/6/0/24/0	0	35/38	38/38	9/23	19/23	23/23		
+func_800B27E4	audio	0x800B27E4	52	context	executed	PASS	126/126	24/0/0/13/0	0	13/13	13/13	6/8	8/8	8/8		
+func_800B2818	audio	0x800B2818	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800B2820	audio	0x800B2820	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+sfx_volume_set	audio	0x800B2828	256	none	executed	PASS	212/212	24/0/0/20/0	0	14/14	14/14	10/12	10/12	12/12		
+sfx_position_3d	audio	0x800B2928	692	none	executed	PASS	44/44	24/0/0/20/0	0	43/57	50/57	17/30	19/30	73/76		
+engine_sound_update	audio	0x800B2DF8	1428	context	executed	PASS	36/36	24/0/0/16/0	0	113/125	113/125	23/30	23/30	183/196		
+tire_sound_update	audio	0x800B338C	504	none	executed	PASS	43/43	24/0/0/19/0	0	23/27	23/27	21/30	21/30	32/36		
+func_800B3584	audio	0x800B3584	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+sound_stop	audio	0x800B358C	160	context	executed	PASS	79/79	24/0/0/17/0	0	23/23	23/23	19/20	20/20	20/20		
+collision_sound_play	audio	0x800B362C	216	context	executed	PASS	39/39	24/0/0/15/0	0	19/35	28/35	25/27	29/30	40/62		
+sound_control	audio	0x800B37E8	468	context	executed	PASS	44/44	24/0/0/20/0	0	47/52	48/52	21/30	23/30	122/122		
+crowd_cheer_play	game_loop	0x800B39BC	400	context	executed	PASS	44/44	24/0/0/20/0	0	32/42	37/42	26/30	26/30	158/158		
+ambient_sound_set	audio	0x800B3B4C	448	context	executed	PASS	44/44	24/0/0/20/0	0	40/51	45/51	21/30	23/30	101/101		
+func_800B45B4	audio	0x800B45B4	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+sound_handles_clear	audio	0x800B45BC	176	context	executed	PASS	34/34	24/0/0/10/0	0	35/35	35/35	16/19	16/19	19/19		
+format_string_parse	audio	0x800B466C	180	context	executed	PASS	38/38	24/0/0/0/0	0	44/44	44/44	4/5	4/5	5/5		
+func_800B4720	audio	0x800B4720	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800B4728	audio	0x800B4728	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800B4730	audio	0x800B4730	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800B4AE8	audio	0x800B4AE8	8	none	executed	KFAIL2	0/9	0/9/0/0/0	0	8/26	8/26	-	-	-	lines 8/26	IPA-STUB: ROM is `jr ra; nop` (group frontier_reverb_setup, inlined into reverb_setup); port walks owner->object->resource->fields and faults on owner 0 where ROM returns
+func_800B4AF0	audio	0x800B4AF0	8	none	executed	KFAIL2	0/10	0/10/0/0/0	0	8/28	8/28	-	-	-	lines 8/28	IPA-STUB: as func_800B4AE8
+func_800B4AF8	audio	0x800B4AF8	8	none	executed	KFAIL2	0/5	0/5/0/0/0	0	8/18	8/18	-	-	-	lines 8/18	IPA-STUB: as func_800B4AE8
+func_800B4B00	audio	0x800B4B00	148	none	executed	PASS	11/11	0/22/0/0/0	0	30/30	30/30	12/30	12/30	46/46	mutants 12/30	
+reverb_setup	audio	0x800B4B94	528	none	executed	PASS	7/7	24/4/0/3/0	0	17/27	17/27	4/17	5/17	17/19	mutants 5/17	
+ambient_sounds_clear	audio	0x800B557C	120	context	executed	PASS	37/37	24/0/0/13/0	0	27/27	27/27	4/4	4/4	4/4		
+func_800B5898	audio	0x800B5898	168	context	executed	PASS	102/102	24/0/0/20/0	0	19/19	19/19	27/30	27/30	35/35		
+func_800B5940	audio	0x800B5940	168	context	executed	PASS	44/44	24/0/0/20/0	0	19/19	19/19	25/30	25/30	35/35		
+func_800B59E8	audio	0x800B59E8	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+audio_distance_atten	audio	0x800B5F4C	60	none	executed	PASS	22/22	0/5/0/19/0	0	14/14	14/14	-	-	0/0		
+audio_doppler	audio	0x800B5F88	60	none	executed	PASS	23/23	0/5/0/20/0	0	14/14	14/14	-	-	0/0		
+audio_occlusion	audio	0x800B6024	276	context	executed	PASS	42/42	24/0/0/18/0	0	16/16	16/16	10/17	15/17	17/17		
+entity_audio_update	audio	0x800B6138	112	context	executed	PASS	44/44	24/0/0/20/0	0	23/23	23/23	7/16	14/16	16/16		
+func_800B61A8	audio	0x800B61A8	84	none	executed	PASS	24/24	0/5/0/20/0	0	13/13	13/13	2/2	2/2	2/2		
+render_helper	render	0x800B65B4	232	context	executed	PASS	68/68	24/0/0/20/0	0	10/14	14/14	1/1	1/1	1/1		
+sound_pitch_diff_calc	audio	0x800B7170	48	none	executed	PASS	23/23	0/2/0/21/0	0	5/5	5/5	1/1	1/1	1/1		
+particle_position_set	race	0x800B821C	172	context	executed	PASS	100/100	24/0/0/4/0	0	11/11	11/11	22/22	22/22	22/22		
+func_800B98D8	multiplayer	0x800B98D8	308	context	executed	PASS	121/121	24/0/0/13/0	0	18/21	21/21	13/30	18/30	57/57		
+func_800B9B64	multiplayer	0x800B9B64	516	context	executed	PASS	142/142	24/0/0/14/0	0	47/53	47/53	7/30	18/30	143/143		
+func_800B9F60	race	0x800B9F60	172	context	executed	PASS	180/180	24/0/0/9/0	0	20/36	20/36	1/8	4/8	8/35		
+audio_channel_alloc	race	0x800BA00C	676	context	executed	PASS	132/132	24/0/0/16/0	0	43/43	43/43	20/30	20/30	251/251		
+func_800BA61C	audio	0x800BA61C	424	context	executed	PASS	125/125	24/0/0/14/0	0	52/52	52/52	25/30	25/30	100/100		
+audio_effect_remove	audio	0x800BAD58	136	none	executed	PASS	44/44	24/0/0/20/0	0	14/14	14/14	7/7	7/7	7/7		
+audio_dsp_process	audio	0x800BADE0	388	context	executed	PASS	44/44	24/0/0/20/0	0	33/33	33/33	25/30	25/30	104/104		
+mode_flags_clear	game_loop	0x800BAF64	44	none	executed	PASS	21/21	0/2/0/19/0	0	7/7	7/7	0/4	3/4	4/4		
+func_800BAF90	memory_res	0x800BAF90	8	none	executed	KFAIL2	0/3	0/3/0/0/0	0	17/17	17/17	-	-	-		IPA-STUB: ROM is `jr ra; nop` (group frontier_heap_free_total); port sums free blocks and returns it (ret differs, RDRAM identical)
+audio_output_setup	audio	0x800BAF98	148	context	executed	PASS	40/40	24/0/0/16/0	0	9/9	9/9	-	-	0/0		
+func_800BB02C	audio	0x800BB02C	276	none	executed	PASS	25/25	0/4/0/21/0	0	19/35	28/35	15/26	20/30	34/81		
+music_fade	audio	0x800BE9A0	72	none	executed	PASS	19/19	2/0/0/17/0	0	7/7	7/7	2/4	2/4	4/4		
+music_tempo_adjust	audio	0x800BE9E8	72	none	executed	KFAIL2	0/11	24/0/0/0/0	0	10/10	10/10	-	-	-		VARARGS: printf-style text draw (fcvt = vsprintf); the port stores only the first variadic word and passes ap = its own output buffer, so 2nd+ arguments are garbage; 11/11 contexts on dl_* variants differ in the glyph display list (251-259 B from 0x8014943A)
+race_setup_2	race	0x800BEAA0	908	context	executed	PASS	87/87	24/0/0/1/0	0	98/127	98/127	5/30	9/30	136/182	mutants 9/30	
+results_time_display	render	0x800BF0A4	164	context	executed	PASS	29/29	24/0/0/5/0	0	19/30	22/30	3/10	6/10	10/12		
+func_800C1B60	modes	0x800C1B60	1188	none	executed	PASS	24/24	4/0/0/20/0	16	47/155	91/155	15/30	21/30	237/305		FINDING (out-of-domain argument): stunt code outside the switch's cases (10, >= 12, negative) leaves local `i` uninitialized in the decomp source; ROM uses whatever the register holds, the C port another value (1-byte diff in Stunt.cur). Real codes 0-9/11 pass. IPA (idx $t1, code $a0) via argmaps2.
+func_800C2004	modes	0x800C2004	520	context	executed	PASS	45/45	24/0/0/16/0	0	24/38	38/38	9/30	14/30	65/65	mutants 14/30	IPA (idx in $s1): needs args=s1 (argmaps2.txt); without it CAND faulted on 2/29 stunt contexts.
+func_800C220C	modes	0x800C220C	524	context	executed	PASS	45/45	24/0/0/16/0	0	25/38	38/38	7/30	16/30	65/65		
+func_800C2418	modes	0x800C2418	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800C2420	modes	0x800C2420	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800C2428	modes	0x800C2428	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800C2430	modes	0x800C2430	660	context	executed	PASS	45/45	24/0/0/16/0	0	28/57	53/57	7/30	15/30	115/118		
+func_800C26C4	modes	0x800C26C4	640	context	executed	PASS	47/47	24/0/0/18/0	0	29/51	51/51	7/30	20/30	117/117		
+func_800C2944	modes	0x800C2944	668	context	executed	PASS	45/45	24/0/0/16/0	0	13/57	52/57	1/15	20/30	115/118		
+camera_scene_manager	modes	0x800C2BE0	2456	none	executed	PASS	22/22	4/0/0/18/0	0	85/159	98/159	13/30	23/30	134/196		
+func_800C3578	modes	0x800C3578	148	none	executed	PASS	22/22	2/0/0/20/0	0	11/11	11/11	8/15	12/15	15/15		
+scene_cleanup_slots	game_loop	0x800C70BC	84	none	executed	PASS	17/17	0/3/0/16/0	0	7/7	7/7	-	-	0/0		
+draw_text	render	0x800C734C	556	none	executed	PASS	2/2	0/2/0/0/0	0	29/45	29/45	6/30	6/30	35/60	mutants 6/30	
+draw_number	render	0x800C760C	440	context	executed	PASS	200/200	24/0/0/8/0	0	16/16	16/16	23/30	23/30	32/32		
+player_mode_set	game_loop	0x800C84C0	60	context	executed	PASS	64/64	24/0/0/16/0	0	17/17	17/17	4/7	6/7	7/7		
+func_800C885C	memory_res	0x800C885C	188	none	executed	PASS	18/18	0/2/0/16/0	0	14/14	14/14	-	-	0/0		
+player_cleanup_slots	game_loop	0x800C90E0	112	none	executed	PASS	20/20	0/3/0/17/0	0	23/23	23/23	6/8	6/8	8/8		
+player_state_set	game_loop	0x800C9158	60	context	executed	PASS	65/65	24/0/0/17/0	0	17/17	17/17	4/7	6/7	7/7		
+sync_entry_register	game_loop	0x800C9194	124	context	executed	PASS	39/39	24/0/0/15/0	0	14/14	14/14	6/6	6/6	6/6		
+speed_set	game_loop	0x800C9210	204	context	executed	PASS	40/40	24/0/0/16/0	0	28/37	31/37	10/14	11/15	15/19		
+speed_mode0_wrapper	game_loop	0x800C92DC	88	none	executed	PASS	18/18	0/4/0/16/0	0	5/5	5/5	-	-	0/0		
+resource_slot_clear	memory_res	0x800C9334	72	context	executed	PASS	12/12	24/0/0/0/0	0	5/8	5/8	1/1	0/1	1/1		IPA FOUND by pert regs=: the ROM takes id in $t0 (`or a0,t0,zero` at entry); captures passed because a0 == t0. Fixed with argmaps2 `args=t0`.
+resource_slots_clear_multiple	memory_res	0x800C937C	48	none	executed	PASS	1/1	0/3/0/0/0	0	7/7	7/7	-	-	0/0		
+speed_mode1_wrapper	game_loop	0x800C93AC	88	none	executed	PASS	18/18	0/4/0/16/0	0	5/5	5/5	-	-	0/0		
+game_mode_handler	game_loop	0x800C9AE0	256	none	executed	PASS	24/24	24/0/0/0/24	0	18/22	20/22	-	1/14	14/14	mutants 1/14	PASS on oracle2 (cases_pert_hand.txt): queue 0x8002ECC0 validCount patched (blocks in every capture) and ignore= the one word where it jams the address of a stack local into queue 0x8002ECF8 (formerly KFAIL STACK-ADDR on exactly that word). WEAK BY CONSTRUCTION: the survivors mutate shadow-stack local offsets (_fp+0 message, _fp+32 receive buffer); those locals live below sp (never compared) and the jammed address word is ignore=-masked, so the mutants are unobservable.
+init_state_begin	game_loop	0x800C9BE0	1816	context	executed	PASS	42/42	24/0/0/18/0	0	96/185	96/185	18/30	24/30	78/175		
+func_800CA2F8	game_loop	0x800CA2F8	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+state_change_preprocess	game_loop	0x800CA300	180	none	executed	PASS	19/19	0/3/0/16/0	0	14/27	18/27	-	-	0/0		
+func_800CB9D0	memory_res	0x800CB9D0	516	none	executed	PASS	9/9	0/2/0/7/0	0	34/100	34/100	6/12	6/12	12/96	lines 34/100	
+sound_play_menu	audio	0x800CC3C0	332	context	executed	PASS	64/64	24/0/0/16/0	0	53/63	59/63	21/30	24/30	67/69		
+menu_audio_settings	audio	0x800CED3C	816	context	executed	PASS	30/30	24/0/0/0/6	0	26/61	42/61	0/30	22/30	160/248		Car-car overlap test: no capture has a car within (r1+r2) of car 0, so everything after the distance test was unreached (0/30 at start); cases_pert_hand.txt moves one real car next to car 0 on 4 captures.
+func_800CF604	race	0x800CF604	152	context	executed	PASS	98/98	24/0/0/0/0	0	7/7	7/7	17/20	17/20	20/20		
+func_800D1AB0	race	0x800D1AB0	560	context	executed	PASS	43/43	24/0/0/19/0	33	45/48	48/48	22/30	23/30	121/121		FINDING (out-of-domain state, stack OOB): perturbed slot indices beyond the local arrays write past them; the ROM stack frame and the C shadow frame are laid out differently, so out-of-bounds stack stores land on different data. In-domain slots pass.
+car_setup_confirm	race	0x800D1CE0	884	none	not executed	PASS	28/28	2/3/0/23/0	0	-	50/70	-	17/30	97/178		EXECUTED (oracle2 registry2 = gen/registry.c + manifest held_back ports): held back from the stock registry only because test_prod.c probes its address as 'unported'.
+func_800D2054	race	0x800D2054	212	none	executed	PASS	31/31	4/3/0/24/0	0	15/18	18/18	7/30	18/30	50/50		
+func_800D2128	race	0x800D2128	816	context	executed	PASS	30/30	24/0/0/6/0	0	25/36	26/36	2/17	15/17	17/26		
+func_800D2458	race	0x800D2458	112	none	executed	PASS	27/27	4/2/0/21/0	0	10/10	10/10	10/13	13/13	13/13		
+race_countdown_display	race	0x800D24C8	1120	none	executed	PASS	29/29	4/5/0/20/0	0	68/84	75/84	16/30	21/30	125/125		
+lap_count_select	race	0x800D2928	332	none	executed	PASS	34/34	0/12/0/24/0	0	29/29	29/29	23/30	26/30	72/72		
+split_time_display	render	0x800D2CDC	240	none	executed	PASS	30/30	0/6/0/24/0	0	25/29	29/29	12/30	14/30	54/54	mutants 14/30	
+func_800D4D84	race	0x800D4D84	120	context	executed	PASS	44/44	24/0/0/20/0	0	17/17	17/17	30/30	30/30	44/44		
+players_race_update	race	0x800D5050	148	context	executed	PASS	44/44	24/0/0/20/0	0	13/13	13/13	8/15	8/15	15/15		
+func_800D50E4	race	0x800D50E4	40	none	executed	PASS	22/22	0/2/0/20/0	0	6/6	6/6	2/2	2/2	2/2		
+players_frame_update	game_loop	0x800D5798	144	none	executed	PASS	40/40	24/0/0/16/0	0	15/15	15/15	1/4	2/4	4/4		
+player_state_clear	game_loop	0x800D588C	56	none	executed	PASS	2/2	0/2/0/0/0	0	7/11	7/11	0/1	0/1	1/1		
+high_scores_display	render	0x800D5C90	468	context	executed	PASS	68/68	24/0/0/16/0	0	26/26	26/26	22/30	22/30	67/67		
+credits_scroll	game_loop	0x800D67C0	332	context	executed	PASS	44/44	24/0/0/20/0	0	17/24	17/24	7/7	7/7	7/20		
+func_800D8154	ai	0x800D8154	24	none	executed	PASS	2/2	0/2/0/0/0	0	11/11	11/11	1/1	1/1	1/1		
+continue_prompt	game_loop	0x800DB758	92	none	executed	PASS	18/18	0/3/0/16/0	0	5/5	5/5	1/1	1/1	1/1		
+championship_standings	game_loop	0x800DC248	432	none	executed	PASS	16/16	24/3/0/13/0	0	33/46	39/46	2/14	6/19	19/20	mutants 6/19	
+tournament_trophy_award	game_loop	0x800DC3F8	388	none	executed	PASS	3/3	24/2/0/1/0	0	24/46	24/46	2/6	3/6	6/24		
+sound_handles_array_clear	audio	0x800DC720	116	context	executed	PASS	39/39	22/0/0/16/0	0	28/28	28/28	10/10	10/10	10/10		
+display_settings	render	0x800DDFAC	608	none	executed	PASS	44/44	24/0/0/20/0	0	57/68	57/68	18/30	28/30	145/145		
+replay_update_dual	modes	0x800E2A3C	40	none	executed	PASS	22/22	0/4/0/19/0	0	6/6	6/6	-	-	0/0		
+func_800E5D64	modes	0x800E5D64	1296	none	executed	PASS	18/18	1/0/0/17/0	3	27/81	54/81	20/30	20/30	231/243		FINDING (cases_pert_findings.txt, out-of-domain float): a perturbed negative float converted to u8: the ROM (IDO's unsigned conversion, bltz -> 0xFFFFFFFF) stores 0xFF, rt/pp_rt.h pp_f2i_u8 = (u8)pp_f2i_s32 stores the low byte (0xF1). Same root cause as MP_TargetSteerPos.
+func_800E79F0	memory_res	0x800E79F0	8	none	executed	KFAIL2	0/3	0/3/0/0/0	0	20/20	20/20	-	-	-		IPA-STUB: ROM is `jr ra; nop` (group frontier_heap_max); port returns the largest free block (ret differs)
+func_800E79F8	memory_res	0x800E79F8	160	none	executed	PASS	13/13	0/3/0/10/0	0	9/9	9/9	-	-	0/0		
+func_800E7B44	audio	0x800E7B44	232	context	executed	PASS	42/42	24/0/0/18/0	0	27/31	31/31	21/30	29/30	77/77		
+func_800E7C2C	audio	0x800E7C2C	216	none	executed	PASS	16/16	0/2/0/14/0	0	20/20	20/20	11/13	11/13	13/13		
+func_800E7D04	audio	0x800E7D04	8	none	executed	PASS	2/2	0/2/0/0/0	0	12/12	12/12	3/6	3/6	6/6		
+func_800E7D0C	audio	0x800E7D0C	196	context	executed	PASS	44/44	24/0/0/20/0	0	7/12	7/12	0/1	0/1	1/1		
+race_init_helper	race	0x800EC0DC	180	context	executed	PASS	40/40	24/0/0/20/0	0	12/15	12/15	1/3	1/3	3/15	mutants 1/3	
+func_800EC270	race	0x800EC270	136	context	executed	PASS	133/133	24/0/0/20/0	0	30/30	30/30	18/30	27/30	32/32		
+world_bounds_check	game_loop	0x800ECB68	176	none	executed	PASS	19/19	0/3/0/16/0	0	21/21	21/21	17/30	26/30	42/42		
+world_gravity_apply	race	0x800ECC18	2644	context	executed	PASS	40/40	24/0/0/20/0	0	187/260	192/260	14/30	15/30	750/914		
+mode_byte_set	game_loop	0x800ED764	80	none	executed	PASS	27/27	8/0/0/17/0	0	11/11	11/11	2/4	3/4	4/4		
+mode_byte2_set	game_loop	0x800ED7B4	80	none	executed	PASS	23/23	6/0/0/17/0	0	7/11	11/11	0/1	2/4	4/4		
+sync_init_conditional	game_loop	0x800EE7BC	100	none	executed	PASS	2/2	0/2/0/0/0	0	7/12	7/12	-	-	0/0		
+net_state_validate	multiplayer	0x800F2A28	2728	context	executed	PASS	35/35	24/0/0/11/0	0	182/295	193/295	12/30	20/30	456/575		
+func_800F34D0	multiplayer	0x800F34D0	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+net_session_update	multiplayer	0x800F34D8	3568	none	executed	PASS	42/42	24/0/0/18/0	0	104/159	104/159	16/30	18/30	313/530		
+audio_update_a	audio	0x800F4D94	600	none	executed	PASS	24/24	6/0/0/18/0	0	37/41	38/41	11/30	22/30	72/83		
+func_800F68A4	audio	0x800F68A4	132	none	executed	PASS	20/20	0/2/0/18/0	0	12/12	12/12	10/14	12/14	14/14		
+audio_update_b	audio	0x800F73FC	76	none	executed	PASS	26/26	0/8/0/23/0	0	14/14	14/14	1/2	2/2	2/2		
+linear_interp	ai	0x800F7C20	528	none	executed	PASS	24/24	0/3/0/22/0	0	22/40	27/40	19/30	21/30	72/106		
+audio_update_c	audio	0x800F7E70	64	none	executed	PASS	3/3	0/2/0/1/0	0	6/6	6/6	-	-	0/0		
+func_800F7EB0	audio	0x800F7EB0	140	context	executed	PASS	16/16	5/0/0/11/0	10	18/18	18/18	8/13	12/13	13/13		FINDING (out-of-domain state, aliasing): with the s16 count at 0x8014A108 forced to 32767 the clear loop's u8/f32 stores overwrite the count itself; IDO hoisted the count load (ROM loops 32767 times), the port re-reads it every iteration as the C source says. Real counts (< 3472) never overlap.
+func_800F84B0	audio	0x800F84B0	204	context	executed	PASS	192/192	24/0/0/0/0	0	16/32	16/32	4/4	4/4	4/18		
+func_800F874C	audio	0x800F874C	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800F8EC8	race	0x800F8EC8	1024	context	executed	PASS	44/44	24/0/0/20/0	0	75/78	75/78	23/30	23/30	239/239		
+render_post_process	render	0x800FADE0	260	context	executed	PASS	25/25	5/0/0/20/0	0	19/19	19/19	11/18	18/18	18/18		
+vsync_wait	game_loop	0x800FB234	148	context	executed	PASS	40/40	24/0/0/16/0	0	11/11	11/11	1/1	1/1	1/1		
+game_state_check_handler	game_loop	0x800FBBFC	52	none	executed	PASS	6/6	0/2/0/4/0	0	8/11	8/11	1/1	1/1	1/1		
+random_seed_init	math	0x800FD7E8	244	none	executed	PASS	26/26	0/4/0/22/0	0	31/32	31/32	10/30	29/30	37/37		
+random_int	math	0x800FD8DC	284	none	executed	PASS	23/23	0/3/0/20/0	0	31/35	35/35	19/30	22/30	88/88		
+random_float	math	0x800FD9F8	1424	none	executed	PASS	26/26	0/2/0/24/0	0	66/126	66/126	16/30	18/30	295/495		
+stat_race_end	race	0x800FE4AC	116	none	executed	PASS	18/18	0/2/0/16/0	0	9/9	9/9	3/4	3/4	4/4		
+game_timer_reset	race	0x800FE520	144	none	executed	PASS	27/27	0/3/0/24/0	0	11/11	11/11	7/10	7/10	10/10		
+stat_race_update	race	0x800FE5B0	396	context	executed	PASS	207/207	24/0/0/20/0	0	22/34	32/34	20/30	25/30	54/54		
+func_800FE73C	race	0x800FE73C	76	none	executed	PASS	2/2	0/2/0/0/0	0	11/11	11/11	3/5	3/5	5/5		
+func_800FE788	race	0x800FE788	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800FE790	race	0x800FE790	12	none	executed	PASS	1/1	0/1/0/0/0	0	4/4	4/4	-	-	0/0		
+func_800FE79C	race	0x800FE79C	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	0/0		
+game_timer_pause	race	0x800FE7A4	164	none	executed	PASS	14/14	0/3/0/11/0	0	12/12	12/12	3/3	3/3	3/3		
+game_timer_resume	race	0x800FE848	220	none	executed	PASS	21/21	0/3/0/18/0	0	7/7	7/7	5/9	5/9	9/9		
+stat_lap_complete	race	0x800FE924	220	none	executed	PASS	22/22	0/3/0/19/0	0	7/7	7/7	5/9	5/9	9/9		
+stat_lap_split	race	0x800FEA00	608	context	executed	PASS	18/18	2/0/0/16/0	0	41/59	50/59	12/30	17/30	96/97		
+callback_init	game_loop	0x80100D30	44	none	executed	PASS	23/23	0/3/0/20/0	0	7/7	7/7	2/2	2/2	2/2		
+struct_callback_init	game_loop	0x8010B528	56	none	executed	PASS	44/44	24/0/0/20/0	0	8/8	8/8	4/4	4/4	4/4		
+state_update_global	game_loop	0x8010B560	112	none	executed	PASS	23/23	0/3/0/20/0	0	9/10	10/10	4/5	5/5	5/5		
+steering_apply	game_loop	0x8010C6C8	260	context	executed	PASS	74/74	24/0/0/1/0	0	31/33	31/33	2/30	6/30	98/98	mutants 6/30	
+func_8010D85C	ai	0x8010D85C	368	none	executed	PASS	23/23	0/3/0/20/0	0	43/55	43/55	16/30	17/30	38/42		
+func_8010D9CC	ai	0x8010D9CC	300	none	executed	PASS	23/23	0/4/0/19/0	0	29/29	29/29	10/30	19/30	70/70		
+func_8010DAF8	ai	0x8010DAF8	192	none	executed	PASS	20/20	0/4/0/16/0	0	20/20	20/20	21/30	27/30	36/36		
+func_8010DBB8	ai	0x8010DBB8	324	none	executed	PASS	20/20	0/4/0/16/0	0	22/28	28/28	15/30	21/30	71/71		
+func_8010DF90	ai	0x8010DF90	364	none	executed	PASS	18/18	0/4/0/14/0	6	10/20	10/20	8/16	9/16	16/57		FINDING (out-of-domain state, shift count): a perturbed byte gives `1 << 52`; MIPS sllv uses count & 31 (= 1 << 20), C `1 << n` is UB for n >= 32 (clang produced 0). Real values are player indices < 8. Port-level hardening: emit (n & 31) for variable shifts.
+func_8010E0FC	ai	0x8010E0FC	1000	context	executed	PASS	212/212	24/0/0/20/0	0	27/97	31/97	19/30	23/30	39/182	lines 31/97	
+func_8010E4E4	ai	0x8010E4E4	432	none	executed	PASS	23/23	2/4/0/17/0	0	32/35	32/35	25/30	26/30	65/70		
+func_8010E694	ai	0x8010E694	152	context	executed	PASS	45/45	24/0/0/20/0	0	18/22	22/22	22/30	25/30	31/31		
+func_8010E72C	ai	0x8010E72C	252	none	executed	PASS	23/23	0/4/0/19/0	0	20/23	20/23	15/30	23/30	48/48		
+func_8010E828	ai	0x8010E828	140	none	executed	PASS	31/31	0/11/0/20/0	0	25/31	31/31	7/11	16/19	19/19		
+resource_alloc_init	memory_res	0x8010FC80	64	none	executed	PASS	22/22	0/2/0/20/0	0	8/8	8/8	-	-	0/0		
+synced_model_render	render	0x8010FCC0	92	none	executed	PASS	18/18	0/1/0/17/0	0	7/7	7/7	-	-	0/0		
+struct_init_and_call	game_loop	0x8010FD1C	68	none	executed	PASS	5/5	0/4/0/4/0	0	6/14	6/14	1/1	1/1	1/11	lines 6/14	

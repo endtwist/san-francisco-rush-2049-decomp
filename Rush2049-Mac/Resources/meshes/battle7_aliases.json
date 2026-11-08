@@ -1,0 +1,37 @@
+{
+ "aliases": {},
+ "groups": {},
+ "note": "docs/062 sec. 8: animated textures. aliases maps every animation-state key to the group's canonical key (state 0); a texture pack overrides <canonical>.png for all states. uv_scroll groups keep one key (the scroll moves the tile origin, not the TMEM image): the renderer animates the UV origin with the listed step/period.",
+ "report": {
+  "flipbook_entries": 5,
+  "scroll_entries": 1,
+  "track_index": 12,
+  "unused": [
+   {
+    "dl": "802828B0",
+    "name": "ROKTFLAME",
+    "reason": "no exported stream calls this DL"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802BFD90"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802BFD48"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802BFD00"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802BFDD8"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802BFE44"
+   }
+  ]
+ }
+}

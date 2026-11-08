@@ -1,0 +1,74 @@
+{
+ "aliases": {
+  "49D286C4D09308F4": "41711A7A961379D0",
+  "6AC72E223C2C9F9B": "41711A7A961379D0"
+ },
+ "groups": {
+  "AL_BARRIER1@8022F440/tile0": {
+   "canonical": "41711A7A961379D0",
+   "direction": "forward",
+   "distinct_keys": 3,
+   "dl": "8022F440",
+   "export_key": "49D286C4D09308F4",
+   "frame_at_export": 2,
+   "frame_period_s": 0.25,
+   "frames": [
+    "AL_BARRIER1",
+    "AL_BARRIER1B",
+    "AL_BARRIER1C"
+   ],
+   "images": [
+    "00222208",
+    "80222A08",
+    "802231E8"
+   ],
+   "keys": [
+    "41711A7A961379D0",
+    "6AC72E223C2C9F9B",
+    "49D286C4D09308F4"
+   ],
+   "kind": "flipbook",
+   "name": "AL_BARRIER1",
+   "note": null,
+   "objects": [
+    "DM1L18",
+    "DM1L23"
+   ],
+   "tile": 0,
+   "triangles": 16
+  }
+ },
+ "note": "docs/062 sec. 8: animated textures. aliases maps every animation-state key to the group's canonical key (state 0); a texture pack overrides <canonical>.png for all states. uv_scroll groups keep one key (the scroll moves the tile origin, not the TMEM image): the renderer animates the UV origin with the listed step/period.",
+ "report": {
+  "flipbook_entries": 6,
+  "scroll_entries": 1,
+  "track_index": 6,
+  "unused": [
+   {
+    "dl": "802792D0",
+    "name": "ROKTFLAME",
+    "reason": "no exported stream calls this DL"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802B67B0"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802B6768"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802B6720"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802B67F8"
+   },
+   {
+    "reason": "TXHD pointer-swap flipbook: the frame image replaces the DL pointer at TXHD+0x18; no exported stream calls through it",
+    "txhd": "802B6864"
+   }
+  ]
+ }
+}

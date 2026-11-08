@@ -1,0 +1,114 @@
+[
+ {
+  "file": 6,
+  "rom_start": 227776,
+  "rom_end": 231008,
+  "type": 1,
+  "size": 6856
+ },
+ {
+  "file": 7,
+  "rom_start": 231008,
+  "rom_end": 233760,
+  "type": 1,
+  "size": 12536
+ },
+ {
+  "file": 8,
+  "rom_start": 233760,
+  "rom_end": 236352,
+  "type": 1,
+  "size": 5464
+ },
+ {
+  "file": 9,
+  "rom_start": 236352,
+  "rom_end": 3196272,
+  "type": 0,
+  "size": 2959920
+ },
+ {
+  "file": 10,
+  "rom_start": 3196272,
+  "rom_end": 3204608,
+  "type": 1,
+  "size": 51512
+ },
+ {
+  "file": 11,
+  "rom_start": 3204608,
+  "rom_end": 3220016,
+  "type": 1,
+  "size": 97916
+ },
+ {
+  "file": 12,
+  "rom_start": 3220016,
+  "rom_end": 3246816,
+  "type": 1,
+  "size": 174040
+ },
+ {
+  "file": 13,
+  "rom_start": 3246816,
+  "rom_end": 3257360,
+  "type": 1,
+  "size": 68852
+ },
+ {
+  "file": 14,
+  "rom_start": 3257360,
+  "rom_end": 3267248,
+  "type": 1,
+  "size": 64252
+ },
+ {
+  "file": 15,
+  "rom_start": 3267248,
+  "rom_end": 3275760,
+  "type": 1,
+  "size": 56560
+ },
+ {
+  "file": 16,
+  "rom_start": 3275760,
+  "rom_end": 3283120,
+  "type": 1,
+  "size": 45696
+ },
+ {
+  "file": 17,
+  "rom_start": 3283120,
+  "rom_end": 3300896,
+  "type": 1,
+  "size": 119544
+ },
+ {
+  "file": 18,
+  "rom_start": 3300896,
+  "rom_end": 3314512,
+  "type": 1,
+  "size": 83320
+ },
+ {
+  "file": 19,
+  "rom_start": 3314512,
+  "rom_end": 3332656,
+  "type": 1,
+  "size": 121312
+ },
+ {
+  "file": 20,
+  "rom_start": 3332656,
+  "rom_end": 3334400,
+  "type": 1,
+  "size": 6492
+ },
+ {
+  "file": 21,
+  "rom_start": 3334400,
+  "rom_end": 3338736,
+  "type": 1,
+  "size": 20080
+ }
+]

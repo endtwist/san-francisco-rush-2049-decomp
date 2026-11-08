@@ -1,0 +1,278 @@
+{
+ "anim_state_update": {
+  "bytes": 480,
+  "diffs": 80,
+  "paths": 1,
+  "writing": 80
+ },
+ "best_times_display": {
+  "bytes": 120,
+  "diffs": 29,
+  "paths": 1,
+  "writing": 20
+ },
+ "billboard_render": {
+  "bytes": 3375,
+  "diffs": 8,
+  "paths": 7,
+  "writing": 8
+ },
+ "buffer_swap": {
+  "bytes": 144,
+  "diffs": 32,
+  "paths": 3,
+  "writing": 24
+ },
+ "camera_look_at_point": {
+  "bytes": 171,
+  "diffs": 104,
+  "paths": 4,
+  "writing": 54
+ },
+ "display_enable": {
+  "bytes": 2387889,
+  "diffs": 12,
+  "paths": 7,
+  "writing": 12
+ },
+ "display_list_flush": {
+  "bytes": 68588,
+  "diffs": 6,
+  "paths": 6,
+  "writing": 6
+ },
+ "dust_cloud_effect": {
+  "bytes": 2052,
+  "diffs": 12,
+  "paths": 1,
+  "writing": 12
+ },
+ "emitter_update": {
+  "bytes": 1504,
+  "diffs": 8,
+  "paths": 2,
+  "writing": 8
+ },
+ "entity_anim_texture": {
+  "bytes": 144,
+  "diffs": 32,
+  "paths": 3,
+  "writing": 24
+ },
+ "func_80087110": {
+  "bytes": 39,
+  "diffs": 30,
+  "paths": 3,
+  "writing": 30
+ },
+ "func_800A3724": {
+  "bytes": 675,
+  "diffs": 39,
+  "paths": 1,
+  "writing": 15
+ },
+ "func_800A7480": {
+  "bytes": 83,
+  "diffs": 15,
+  "paths": 1,
+  "writing": 12
+ },
+ "func_800B66B0": {
+  "bytes": 0,
+  "diffs": 60,
+  "paths": 5,
+  "writing": 0
+ },
+ "func_800C7578": {
+  "bytes": 120,
+  "diffs": 160,
+  "paths": 4,
+  "writing": 80
+ },
+ "func_800CD798": {
+  "bytes": 15,
+  "diffs": 15,
+  "paths": 1,
+  "writing": 15
+ },
+ "func_800CD8EC": {
+  "bytes": 6,
+  "diffs": 32,
+  "paths": 3,
+  "writing": 2
+ },
+ "func_800D348C": {
+  "bytes": 143,
+  "diffs": 29,
+  "paths": 20,
+  "writing": 29
+ },
+ "func_800D5E64": {
+  "bytes": 4036,
+  "diffs": 64,
+  "paths": 12,
+  "writing": 31
+ },
+ "func_800DA2C0": {
+  "bytes": 1313,
+  "diffs": 30,
+  "paths": 5,
+  "writing": 10
+ },
+ "func_800E762C": {
+  "bytes": 677,
+  "diffs": 12,
+  "paths": 1,
+  "writing": 12
+ },
+ "func_80100B8C": {
+  "bytes": 514,
+  "diffs": 15,
+  "paths": 1,
+  "writing": 15
+ },
+ "func_80100D5C": {
+  "bytes": 135,
+  "diffs": 6,
+  "paths": 1,
+  "writing": 6
+ },
+ "func_8010221C": {
+  "bytes": 120,
+  "diffs": 4,
+  "paths": 1,
+  "writing": 4
+ },
+ "func_80105480": {
+  "bytes": 10326,
+  "diffs": 16,
+  "paths": 1,
+  "writing": 16
+ },
+ "func_80105EA8": {
+  "bytes": 4635,
+  "diffs": 30,
+  "paths": 4,
+  "writing": 30
+ },
+ "func_80107EDC": {
+  "bytes": 3408,
+  "diffs": 19,
+  "paths": 1,
+  "writing": 19
+ },
+ "func_80108154": {
+  "bytes": 0,
+  "diffs": 12,
+  "paths": 1,
+  "writing": 0
+ },
+ "func_801084D4": {
+  "bytes": 3249,
+  "diffs": 19,
+  "paths": 1,
+  "writing": 19
+ },
+ "func_80108AB0": {
+  "bytes": 622,
+  "diffs": 30,
+  "paths": 3,
+  "writing": 30
+ },
+ "func_80109F54": {
+  "bytes": 0,
+  "diffs": 12,
+  "paths": 1,
+  "writing": 0
+ },
+ "func_8010B5D0": {
+  "bytes": 1728,
+  "diffs": 4,
+  "paths": 1,
+  "writing": 4
+ },
+ "func_8010B7FC": {
+  "bytes": 1794,
+  "diffs": 4,
+  "paths": 1,
+  "writing": 4
+ },
+ "func_8010FBE0": {
+  "bytes": 677,
+  "diffs": 12,
+  "paths": 1,
+  "writing": 12
+ },
+ "game_results_render": {
+  "bytes": 2856,
+  "diffs": 10,
+  "paths": 1,
+  "writing": 10
+ },
+ "gfx_setup_e700": {
+  "bytes": 311,
+  "diffs": 12,
+  "paths": 2,
+  "writing": 12
+ },
+ "graphics_chunk": {
+  "bytes": 70,
+  "diffs": 10,
+  "paths": 1,
+  "writing": 10
+ },
+ "object_bytes23_sum": {
+  "bytes": 0,
+  "diffs": 8,
+  "paths": 2,
+  "writing": 0
+ },
+ "particle_lifetime_set": {
+  "bytes": 7947,
+  "diffs": 20,
+  "paths": 7,
+  "writing": 20
+ },
+ "particle_render": {
+  "bytes": 80,
+  "diffs": 20,
+  "paths": 1,
+  "writing": 20
+ },
+ "particles_update": {
+  "bytes": 7027,
+  "diffs": 28,
+  "paths": 3,
+  "writing": 28
+ },
+ "place_cars_in_order": {
+  "bytes": 29,
+  "diffs": 8,
+  "paths": 3,
+  "writing": 8
+ },
+ "skid_mark_render": {
+  "bytes": 6458,
+  "diffs": 22,
+  "paths": 4,
+  "writing": 2
+ },
+ "time_result_display": {
+  "bytes": 2020,
+  "diffs": 20,
+  "paths": 2,
+  "writing": 20
+ },
+ "world_effect_update": {
+  "bytes": 5156,
+  "diffs": 8,
+  "paths": 4,
+  "writing": 8
+ },
+ "world_object_destroy": {
+  "bytes": 197,
+  "diffs": 17,
+  "paths": 5,
+  "writing": 17
+ }
+}

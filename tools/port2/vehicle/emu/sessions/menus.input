@@ -1,0 +1,22 @@
+# title -> START -> main menu; walk the main menu items downwards entering each (A) and leaving (B)
+0 0
+1800 10
+1816 0
+2600 4
+2616 0
+3000 80
+3016 0
+3800 40
+3816 0
+4400 4
+4416 0
+4800 80
+4816 0
+5600 40
+5616 0
+6200 4
+6216 0
+6600 80
+6616 0
+7400 40
+7416 0

@@ -1,0 +1,2650 @@
+{
+ "audio_buffer_manage": {
+  "executed_lines": 55,
+  "file": "gamecore/wave2/musyx/gen/audio_buffer_manage.c",
+  "killed": 8,
+  "log": [
+   "'0x80146138u' -> '0x80146139u' line 74: killed (FAIL)",
+   "' + ' -> ' - ' line 71: killed (FAIL)",
+   "'16' -> '17' line 82: killed (FAIL)",
+   "' * ' -> ' + ' line 68: killed (FAIL)",
+   "'8' -> '9' line 77: killed (FAIL)",
+   "'0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)' line 78: killed (FAIL)",
+   "' + ' -> ' - ' line 78: killed (FAIL)",
+   "'0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)' line 81: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "audio_bus_mix": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/audio_bus_mix.c",
+  "killed": 1,
+  "log": [
+   "' + ' -> ' - ' line 242: SURVIVED (PASS)",
+   "'0' -> '1' line 240: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 240: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 245: killed (FAIL)",
+   "'pp_ld_s8(' -> 'pp_ld_u8(' line 246: SURVIVED (PASS)",
+   "'44' -> '45' line 240: SURVIVED (PASS)",
+   "' == ' -> ' != ' line 246: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 240: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "audio_bus_route": {
+  "executed_lines": 55,
+  "file": "gamecore/wave2/musyx/gen/audio_bus_route.c",
+  "killed": 8,
+  "log": [
+   "'0' -> '1' line 75: killed (FAIL)",
+   "'0x80144C48u' -> '0x80144C49u' line 69: killed (FAIL)",
+   "' + ' -> ' - ' line 86: killed (FAIL)",
+   "' + ' -> ' - ' line 75: killed (FAIL)",
+   "'24' -> '25' line 81: killed (FAIL)",
+   "'8' -> '9' line 69: killed (FAIL)",
+   "'3' -> '4' line 77: killed (FAIL)",
+   "' * ' -> ' + ' line 71: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "audio_channel_setup": {
+  "executed_lines": 29,
+  "file": "gamecore/wave2/musyx/gen/audio_channel_setup.c",
+  "killed": 6,
+  "log": [
+   "'80' -> '81' line 59: killed (FAIL)",
+   "'1' -> '2' line 37: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 57: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 54: killed (FAIL)",
+   "' + ' -> ' - ' line 31: killed (FAIL)",
+   "' > ' -> ' >= ' line 33: SURVIVED (PASS)",
+   "'0' -> '1' line 27: killed (FAIL)",
+   "' + ' -> ' - ' line 53: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "audio_doppler_calc": {
+  "executed_lines": 78,
+  "file": "gamecore/wave2/musyx/overrides/audio_doppler_calc.c",
+  "killed": 2,
+  "log": [
+   "' + ' -> ' - ' line 108: killed (FAIL)",
+   "' > ' -> ' >= ' line 80: SURVIVED (PASS)",
+   "'0x8012E6D0u' -> '0x8012E6D1u' line 52: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 100: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 59: SURVIVED (PASS)",
+   "'pp_ld_s16(' -> 'pp_ld_u16(' line 62: SURVIVED (PASS)",
+   "' - ' -> ' + ' line 49: SURVIVED (PASS)",
+   "'0' -> '1' line 80: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "audio_doppler_full": {
+  "executed_lines": 20,
+  "file": "gamecore/wave2/musyx/gen/audio_doppler_full.c",
+  "killed": 1,
+  "log": [
+   "' + ' -> ' - ' line 80: SURVIVED (PASS)",
+   "'0' -> '1' line 26: SURVIVED (PASS)",
+   "' < ' -> ' <= ' line 26: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 80: killed (FAIL)",
+   "' * ' -> ' + ' line 80: SURVIVED (PASS)",
+   "'0x80154368u' -> '0x80154369u' line 80: SURVIVED (PASS)",
+   "'pp_ld_s16(' -> 'pp_ld_u16(' line 26: SURVIVED (PASS)",
+   "'80' -> '81' line 19: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "audio_effect_apply": {
+  "executed_lines": 263,
+  "file": "gamecore/wave2/musyx/gen/audio_effect_apply.c",
+  "killed": 6,
+  "log": [
+   "'0x80153F20u' -> '0x80153F21u' line 200: killed (FAIL)",
+   "'0x800B9D68u' -> '0x800B9D69u' line 290: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 265: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 262: killed (FAIL)",
+   "'1' -> '2' line 282: SURVIVED (PASS)",
+   "'0x801527A4u' -> '0x801527A5u' line 215: killed (FAIL)",
+   "'10' -> '11' line 255: killed (FAIL)",
+   "drop store line 269: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "audio_effect_setup": {
+  "executed_lines": 93,
+  "file": "gamecore/wave2/musyx/gen/audio_effect_setup.c",
+  "killed": 7,
+  "log": [
+   "' + ' -> ' - ' line 207: killed (FAIL)",
+   "' * ' -> ' + ' line 210: killed (FAIL)",
+   "'0x801461E8u' -> '0x801461E9u' line 202: killed (FAIL)",
+   "' * ' -> ' + ' line 203: killed (FAIL)",
+   "' + ' -> ' - ' line 213: killed (FAIL)",
+   "drop store line 194: killed (FAIL)",
+   "' * ' -> ' + ' line 194: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 210: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "audio_fade_control": {
+  "executed_lines": 11,
+  "file": "gamecore/wave2/musyx/overrides/audio_fade_control.c",
+  "killed": 2,
+  "log": [
+   "'8' -> '9' line 41: SURVIVED (PASS)",
+   "'0x80091FBCu' -> '0x80091FBDu' line 40: killed (FAIL)",
+   "' + ' -> ' - ' line 41: killed (FAIL)",
+   "'0x80146138u' -> '0x80146139u' line 16: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 18: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 17: SURVIVED (PASS)",
+   "'2' -> '3' line 18: SURVIVED (PASS)",
+   "'8' -> '9' line 17: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "audio_frame_update": {
+  "executed_lines": 106,
+  "file": "gamecore/wave2/musyx/gen/audio_frame_update.c",
+  "killed": 8,
+  "log": [
+   "'0x8011B5ACu' -> '0x8011B5ADu' line 101: killed (FAIL)",
+   "' * ' -> ' + ' line 118: killed (FAIL)",
+   "' + ' -> ' - ' line 105: killed (FAIL)",
+   "' * ' -> ' + ' line 104: killed (FAIL)",
+   "' * ' -> ' + ' line 94: killed (FAIL)",
+   "' + ' -> ' - ' line 118: killed (FAIL)",
+   "'0x8008D93Cu' -> '0x8008D93Du' line 114: killed (FAIL)",
+   "'0' -> '1' line 110: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "audio_interrupt_handler": {
+  "executed_lines": 21,
+  "file": "gamecore/wave2/musyx/gen/audio_interrupt_handler.c",
+  "killed": 1,
+  "log": [
+   "'0x8039156Cu' -> '0x8039156Du' line 28: killed (FAIL)"
+  ],
+  "mutants": 1
+ },
+ "audio_mixer_main": {
+  "executed_lines": 109,
+  "file": "gamecore/wave2/musyx/gen/audio_mixer_main.c",
+  "killed": 4,
+  "log": [
+   "'0x80151CE8u' -> '0x80151CE9u' line 83: SURVIVED (PASS)",
+   "'8' -> '9' line 82: SURVIVED (PASS)",
+   "'0x80151CE8u' -> '0x80151CE9u' line 124: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 128: killed (FAIL)",
+   "'0x80151CE8u' -> '0x80151CE9u' line 79: killed (TIMEOUT)",
+   "'5' -> '6' line 93: killed (FAIL)",
+   "'0x80151CE8u' -> '0x80151CE9u' line 139: SURVIVED (PASS)",
+   "'0x80151CE8u' -> '0x80151CE9u' line 90: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "audio_priority_find": {
+  "executed_lines": 30,
+  "file": "gamecore/wave2/musyx/gen/audio_priority_find.c",
+  "killed": 1,
+  "log": [
+   "' + ' -> ' - ' line 40: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 27: SURVIVED (PASS)",
+   "'0x80151CE8u' -> '0x80151CE9u' line 36: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 42: SURVIVED (PASS)",
+   "'pp_ld_s16(' -> 'pp_ld_u16(' line 41: SURVIVED (PASS)",
+   "'12' -> '13' line 41: killed (FAIL)",
+   "' + ' -> ' - ' line 41: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 42: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "audio_state_save": {
+  "executed_lines": 52,
+  "file": "gamecore/wave2/musyx/gen/audio_state_save.c",
+  "killed": 6,
+  "log": [
+   "'0' -> '1' line 76: SURVIVED (PASS)",
+   "' == ' -> ' != ' line 51: killed (FAIL)",
+   "' + ' -> ' - ' line 83: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 60: killed (FAIL)",
+   "' * ' -> ' + ' line 55: killed (FAIL)",
+   "'1' -> '2' line 59: killed (FAIL)",
+   "' * ' -> ' + ' line 64: killed (FAIL)",
+   "' * ' -> ' + ' line 59: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "audio_stream_control": {
+  "executed_lines": 26,
+  "file": "gamecore/wave2/musyx/overrides/audio_stream_control.c",
+  "killed": 5,
+  "log": [
+   "'9' -> '10' line 30: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 20: killed (FAIL)",
+   "drop store line 26: killed (FAIL)",
+   "'1' -> '2' line 18: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 32: killed (FAIL)",
+   "'8' -> '9' line 22: killed (FAIL)",
+   "drop store line 36: SURVIVED (PASS)",
+   "drop store line 35: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "audio_timing_sync": {
+  "executed_lines": 35,
+  "file": "gamecore/wave2/musyx/gen/audio_timing_sync.c",
+  "killed": 8,
+  "log": [
+   "' == ' -> ' != ' line 53: killed (FAIL)",
+   "'12' -> '13' line 55: killed (FAIL)",
+   "'0x80146138u' -> '0x80146139u' line 57: killed (FAIL)",
+   "'2' -> '3' line 58: killed (FAIL)",
+   "' + ' -> ' - ' line 53: killed (FAIL)",
+   "'8' -> '9' line 58: killed (FAIL)",
+   "'24' -> '25' line 52: killed (FAIL)",
+   "'0' -> '1' line 56: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "audio_update_d": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/overrides/audio_update_d.c",
+  "killed": 3,
+  "log": [
+   "'0x8011472Cu' -> '0x8011472Du' line 14: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 14: SURVIVED (PASS)",
+   "'1' -> '2' line 13: SURVIVED (PASS)",
+   "'0' -> '1' line 14: SURVIVED (PASS)",
+   "'0x80114728u' -> '0x80114729u' line 18: SURVIVED (PASS)",
+   "'0x800F857Cu' -> '0x800F857Du' line 12: killed (FAIL)",
+   "'0x800B45BCu' -> '0x800B45BDu' line 13: killed (FAIL)",
+   "'0' -> '1' line 12: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "engine_sound_sync": {
+  "executed_lines": 75,
+  "file": "gamecore/wave2/musyx/overrides/engine_sound_sync.c",
+  "killed": 7,
+  "log": [
+   "' * ' -> ' + ' line 52: killed (FAIL)",
+   "' + ' -> ' - ' line 61: killed (FAIL)",
+   "'4' -> '5' line 47: killed (FAIL)",
+   "'4' -> '5' line 80: killed (FAIL)",
+   "'0x80098A54u' -> '0x80098A55u' line 49: killed (FAIL)",
+   "' + ' -> ' - ' line 57: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 39: killed (FAIL)",
+   "' - ' -> ' + ' line 48: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800105C4": {
+  "executed_lines": 14,
+  "file": "gamecore/wave2/musyx/gen/func_800105C4.c",
+  "killed": 6,
+  "log": [
+   "'0x80038020u' -> '0x80038021u' line 16: SURVIVED (PASS)",
+   "'0' -> '1' line 19: killed (FAIL)",
+   "'1' -> '2' line 18: killed (FAIL)",
+   "'0x80037FA0u' -> '0x80037FA1u' line 19: SURVIVED (PASS)",
+   "'0x80010450u' -> '0x80010451u' line 20: killed (FAIL)",
+   "'0x80037FF8u' -> '0x80037FF9u' line 18: killed (FAIL)",
+   "'0x80006A00u' -> '0x80006A01u' line 18: killed (FAIL)",
+   "'0x80038020u' -> '0x80038021u' line 20: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8001061C": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_8001061C.c",
+  "killed": 1,
+  "log": [
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'0x80038020u' -> '0x80038021u' line 16: SURVIVED (PASS)",
+   "drop store line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 3
+ },
+ "func_80010714": {
+  "executed_lines": 29,
+  "file": "gamecore/wave2/musyx/gen/func_80010714.c",
+  "killed": 2,
+  "log": [
+   "'0x80037FA0u' -> '0x80037FA1u' line 35: SURVIVED (PASS)",
+   "'0x80037FA8u' -> '0x80037FA9u' line 35: SURVIVED (PASS)",
+   "'0x800084E0u' -> '0x800084E1u' line 38: killed (FAIL)",
+   "' + ' -> ' - ' line 35: SURVIVED (PASS)",
+   "'0x800145DCu' -> '0x800145DDu' line 40: killed (FAIL)",
+   "drop store line 35: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 36: SURVIVED (PASS)",
+   "'0x80037FA8u' -> '0x80037FA9u' line 34: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_800107E0": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_800107E0.c",
+  "killed": 7,
+  "log": [
+   "'1' -> '2' line 23: killed (FAIL)",
+   "'0x80014E10u' -> '0x80014E11u' line 16: killed (FAIL)",
+   "'0x8001C390u' -> '0x8001C391u' line 21: killed (FAIL)",
+   "'0x800199F4u' -> '0x800199F5u' line 18: killed (FAIL)",
+   "'0x8004BE94u' -> '0x8004BE95u' line 19: SURVIVED (PASS)",
+   "'0x8002C630u' -> '0x8002C631u' line 23: killed (FAIL)",
+   "'0x8001C1D8u' -> '0x8001C1D9u' line 20: killed (FAIL)",
+   "'0x8001E0C0u' -> '0x8001E0C1u' line 22: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80010A00": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80010A00.c",
+  "killed": 1,
+  "log": [
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
+   "'0x8002C630u' -> '0x8002C631u' line 16: killed (FAIL)"
+  ],
+  "mutants": 2
+ },
+ "func_80010A14": {
+  "executed_lines": 12,
+  "file": "gamecore/wave2/musyx/gen/func_80010A14.c",
+  "killed": 4,
+  "log": [
+   "' != ' -> ' == ' line 16: killed (FAIL)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
+   "'0x8004F810u' -> '0x8004F811u' line 18: killed (FAIL)",
+   "'0x8002C630u' -> '0x8002C631u' line 16: killed (FAIL)"
+  ],
+  "mutants": 5
+ },
+ "func_80011074": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80011074.c",
+  "killed": 2,
+  "log": [
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'0x800382E8u' -> '0x800382E9u' line 16: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 16: killed (FAIL)"
+  ],
+  "mutants": 3
+ },
+ "func_800110C4": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_800110C4.c",
+  "killed": 3,
+  "log": [
+   "'0x80011074u' -> '0x80011075u' line 16: killed (FAIL)",
+   "'0x800382F0u' -> '0x800382F1u' line 17: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 17: killed (FAIL)",
+   "'0' -> '1' line 17: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_8001144C": {
+  "executed_lines": 12,
+  "file": "gamecore/wave2/musyx/gen/func_8001144C.c",
+  "killed": 7,
+  "log": [
+   "'1' -> '2' line 17: killed (FAIL)",
+   "' + ' -> ' - ' line 17: killed (FAIL)",
+   "'0x8003801Cu' -> '0x8003801Du' line 16: killed (FAIL)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'0x800382D8u' -> '0x800382D9u' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 17: killed (FAIL)",
+   "'0x8003801Cu' -> '0x8003801Du' line 19: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80011848": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_80011848.c",
+  "killed": 5,
+  "log": [
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
+   "'0x8003802Cu' -> '0x8003802Du' line 19: killed (FAIL)",
+   "'0' -> '1' line 16: killed (TIMEOUT)",
+   "'0x8003801Cu' -> '0x8003801Du' line 19: killed (FAIL)",
+   "' != ' -> ' == ' line 16: killed (TIMEOUT)",
+   "'0x800382CCu' -> '0x800382CDu' line 16: killed (TIMEOUT)"
+  ],
+  "mutants": 6
+ },
+ "func_80011894": {
+  "executed_lines": 13,
+  "file": "gamecore/wave2/musyx/gen/func_80011894.c",
+  "killed": 7,
+  "log": [
+   "drop store line 18: killed (FAIL)",
+   "'0x8003802Cu' -> '0x8003802Du' line 17: killed (FAIL)",
+   "drop store line 19: killed (FAIL)",
+   "'0' -> '1' line 20: killed (FAIL)",
+   "'0x80038038u' -> '0x80038039u' line 19: killed (FAIL)",
+   "' & ' -> ' | ' line 18: killed (FAIL)",
+   "'0x80038028u' -> '0x80038029u' line 20: SURVIVED (PASS)",
+   "'0x8003803Cu' -> '0x8003803Du' line 18: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800118C0": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_800118C0.c",
+  "killed": 2,
+  "log": [
+   "' != ' -> ' == ' line 16: killed (FAIL)",
+   "'0x800382CDu' -> '0x800382CEu' line 16: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
+   "'0' -> '1' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_800119E0": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_800119E0.c",
+  "killed": 3,
+  "log": [
+   "'0x800382D0u' -> '0x800382D1u' line 16: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 16: SURVIVED (PASS)",
+   "'0x800382D4u' -> '0x800382D5u' line 16: killed (FAIL)",
+   "'0x80011910u' -> '0x80011911u' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_80011A10": {
+  "executed_lines": 14,
+  "file": "gamecore/wave2/musyx/gen/func_80011A10.c",
+  "killed": 6,
+  "log": [
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 20: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "'32' -> '33' line 20: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 18: killed (FAIL)",
+   "' + ' -> ' - ' line 20: killed (FAIL)",
+   "' + ' -> ' - ' line 17: killed (FAIL)",
+   "'0' -> '1' line 17: killed (FAIL)",
+   "'92' -> '93' line 16: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80011A3C": {
+  "executed_lines": 13,
+  "file": "gamecore/wave2/musyx/gen/func_80011A3C.c",
+  "killed": 8,
+  "log": [
+   "'80' -> '81' line 17: killed (FAIL)",
+   "' + ' -> ' - ' line 17: killed (FAIL)",
+   "'72' -> '73' line 20: killed (FAIL)",
+   "'84' -> '85' line 19: killed (FAIL)",
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "'88' -> '89' line 18: killed (FAIL)",
+   "' + ' -> ' - ' line 19: killed (FAIL)",
+   "' + ' -> ' - ' line 18: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80011C84": {
+  "executed_lines": 11,
+  "file": "gamecore/wave2/musyx/gen/func_80011C84.c",
+  "killed": 5,
+  "log": [
+   "'1' -> '2' line 18: killed (FAIL)",
+   "' + ' -> ' - ' line 18: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 16: killed (FAIL)",
+   "'0' -> '1' line 18: killed (FAIL)",
+   "'0x80011A10u' -> '0x80011A11u' line 17: killed (FAIL)",
+   "'0x80038294u' -> '0x80038295u' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 7
+ },
+ "func_80011CD8": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80011CD8.c",
+  "killed": 3,
+  "log": [
+   "' != ' -> ' == ' line 16: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'0x800382CCu' -> '0x800382CDu' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_80011D24": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80011D24.c",
+  "killed": 2,
+  "log": [
+   "' != ' -> ' == ' line 16: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 16: SURVIVED (PASS)",
+   "'0x80038028u' -> '0x80038029u' line 16: SURVIVED (PASS)",
+   "'0' -> '1' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_800121BC": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_800121BC.c",
+  "killed": 4,
+  "log": [
+   "'0x80038338u' -> '0x80038339u' line 17: killed (FAIL)",
+   "'0x8003833Cu' -> '0x8003833Du' line 16: killed (FAIL)",
+   "'0x8003801Cu' -> '0x8003801Du' line 16: killed (FAIL)",
+   "'0x8003801Cu' -> '0x8003801Du' line 17: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_80012200": {
+  "executed_lines": 16,
+  "file": "gamecore/wave2/musyx/gen/func_80012200.c",
+  "killed": 6,
+  "log": [
+   "' + ' -> ' - ' line 17: SURVIVED (PASS)",
+   "'16' -> '17' line 19: SURVIVED (PASS)",
+   "'16' -> '17' line 21: killed (FAIL)",
+   "'0' -> '1' line 19: killed (FAIL)",
+   "'0' -> '1' line 17: killed (FAIL)",
+   "' != ' -> ' == ' line 19: killed (FAIL)",
+   "'0x80038344u' -> '0x80038345u' line 17: killed (FAIL)",
+   "' + ' -> ' - ' line 21: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80012234": {
+  "executed_lines": 51,
+  "file": "gamecore/wave2/musyx/overrides/func_80012234.c",
+  "killed": 23,
+  "log": [
+   "'4' -> '5' line 43: killed (FAIL)",
+   "'0' -> '1' line 38: killed (FAIL)",
+   "' + ' -> ' - ' line 64: killed (FAIL)",
+   "' + ' -> ' - ' line 63: killed (FAIL)",
+   "' + ' -> ' - ' line 31: killed (FAIL)",
+   "drop store line 57: SURVIVED (PASS)",
+   "'4' -> '5' line 39: killed (FAIL)",
+   "' * ' -> ' + ' line 62: killed (FAIL)",
+   "' != ' -> ' == ' line 28: killed (FAIL)",
+   "' + ' -> ' - ' line 30: killed (FAIL)",
+   "' + ' -> ' - ' line 54: killed (FAIL)",
+   "' + ' -> ' - ' line 65: killed (FAIL)",
+   "drop store line 61: killed (FAIL)",
+   "' + ' -> ' - ' line 61: killed (FAIL)",
+   "'8' -> '9' line 31: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 62: killed (FAIL)",
+   "' != ' -> ' == ' line 35: killed (FAIL)",
+   "' + ' -> ' - ' line 61: killed (FAIL)",
+   "' == ' -> ' != ' line 29: killed (FAIL)",
+   "drop store line 39: killed (FAIL)",
+   "' + ' -> ' - ' line 55: killed (FAIL)",
+   "drop store line 60: killed (FAIL)",
+   "'0' -> '1' line 62: killed (FAIL)",
+   "' != ' -> ' == ' line 42: killed (FAIL)"
+  ],
+  "mutants": 24
+ },
+ "func_8001261C": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_8001261C.c",
+  "killed": 4,
+  "log": [
+   "'0x80038350u' -> '0x80038351u' line 16: killed (FAIL)",
+   "'0x8003834Cu' -> '0x8003834Du' line 17: killed (FAIL)",
+   "'0x8003801Cu' -> '0x8003801Du' line 16: killed (FAIL)",
+   "'0x8003801Cu' -> '0x8003801Du' line 17: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_80012660": {
+  "executed_lines": 35,
+  "file": "gamecore/wave2/musyx/gen/func_80012660.c",
+  "killed": 5,
+  "log": [
+   "'0x80038358u' -> '0x80038359u' line 25: SURVIVED (PASS)",
+   "drop store line 48: killed (FAIL)",
+   "'0' -> '1' line 45: killed (FAIL)",
+   "drop store line 49: killed (FAIL)",
+   "' + ' -> ' - ' line 20: SURVIVED (PASS)",
+   "' == ' -> ' != ' line 25: killed (FAIL)",
+   "'0x80038358u' -> '0x80038359u' line 40: killed (FAIL)",
+   "' + ' -> ' - ' line 49: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_80013964": {
+  "executed_lines": 16,
+  "file": "gamecore/wave2/musyx/gen/func_80013964.c",
+  "killed": 5,
+  "log": [
+   "'0x80038034u' -> '0x80038035u' line 20: killed (FAIL)",
+   "' + ' -> ' - ' line 17: killed (FAIL)",
+   "'0x800382D8u' -> '0x800382D9u' line 18: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 17: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 18: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 18: SURVIVED (PASS)",
+   "drop store line 18: SURVIVED (PASS)",
+   "'0' -> '1' line 22: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80013C84": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_80013C84.c",
+  "killed": 6,
+  "log": [
+   "' * ' -> ' + ' line 21: killed (FAIL)",
+   "' != ' -> ' == ' line 19: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 17: SURVIVED (PASS)",
+   "drop store line 21: killed (FAIL)",
+   "' + ' -> ' - ' line 21: killed (FAIL)",
+   "' + ' -> ' - ' line 22: killed (FAIL)",
+   "' + ' -> ' - ' line 21: killed (FAIL)",
+   "' + ' -> ' - ' line 19: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_80013D70": {
+  "executed_lines": 19,
+  "file": "gamecore/wave2/musyx/gen/func_80013D70.c",
+  "killed": 8,
+  "log": [
+   "'0x8002C630u' -> '0x8002C631u' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 25: killed (FAIL)",
+   "'0x800382A0u' -> '0x800382A1u' line 20: killed (FAIL)",
+   "' == ' -> ' != ' line 18: killed (FAIL)",
+   "'0x800139D4u' -> '0x800139D5u' line 25: killed (FAIL)",
+   "'0x8001B154u' -> '0x8001B155u' line 22: killed (FAIL)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'1' -> '2' line 26: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800140F8": {
+  "executed_lines": 12,
+  "file": "gamecore/wave2/musyx/gen/func_800140F8.c",
+  "killed": 5,
+  "log": [
+   "'0x80038024u' -> '0x80038025u' line 18: SURVIVED (PASS)",
+   "'0x80038020u' -> '0x80038021u' line 17: SURVIVED (PASS)",
+   "'0x80013DECu' -> '0x80013DEDu' line 19: killed (FAIL)",
+   "'0x80038008u' -> '0x80038009u' line 19: killed (FAIL)",
+   "'0' -> '1' line 17: killed (FAIL)",
+   "'65535' -> '65536' line 16: killed (FAIL)",
+   "drop store line 17: SURVIVED (PASS)",
+   "'0' -> '1' line 18: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80014374": {
+  "executed_lines": 21,
+  "file": "gamecore/wave2/musyx/gen/func_80014374.c",
+  "killed": 5,
+  "log": [
+   "' & ' -> ' | ' line 27: killed (FAIL)",
+   "'524288' -> '524289' line 32: SURVIVED (PASS)",
+   "'1' -> '2' line 38: killed (FAIL)",
+   "'131072' -> '131073' line 22: SURVIVED (PASS)",
+   "'262144' -> '262145' line 27: SURVIVED (PASS)",
+   "' & ' -> ' | ' line 22: killed (FAIL)",
+   "' & ' -> ' | ' line 17: killed (FAIL)",
+   "' & ' -> ' | ' line 32: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80014550": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_80014550.c",
+  "killed": 7,
+  "log": [
+   "'0x80038368u' -> '0x80038369u' line 17: killed (FAIL)",
+   "'0' -> '1' line 17: SURVIVED (PASS)",
+   "'0x800075E0u' -> '0x800075E1u' line 17: killed (FAIL)",
+   "'0x80038368u' -> '0x80038369u' line 16: killed (FAIL)",
+   "'0x80006A00u' -> '0x80006A01u' line 16: killed (FAIL)",
+   "'1' -> '2' line 16: killed (FAIL)",
+   "'0x80038380u' -> '0x80038381u' line 16: killed (FAIL)",
+   "'0' -> '1' line 17: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80014594": {
+  "executed_lines": 13,
+  "file": "gamecore/wave2/musyx/gen/func_80014594.c",
+  "killed": 6,
+  "log": [
+   "' + ' -> ' - ' line 20: killed (FAIL)",
+   "drop store line 20: killed (FAIL)",
+   "'1' -> '2' line 18: SURVIVED (PASS)",
+   "'0x80038368u' -> '0x80038369u' line 18: killed (FAIL)",
+   "'0x80007270u' -> '0x80007271u' line 18: killed (FAIL)",
+   "'0' -> '1' line 18: killed (FAIL)",
+   "' == ' -> ' != ' line 16: killed (FAIL)",
+   "'0x8002C5DCu' -> '0x8002C5DDu' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_800145DC": {
+  "executed_lines": 15,
+  "file": "gamecore/wave2/musyx/gen/func_800145DC.c",
+  "killed": 7,
+  "log": [
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'0x80038368u' -> '0x80038369u' line 20: killed (FAIL)",
+   "'1' -> '2' line 18: killed (FAIL)",
+   "'0x8002C5DCu' -> '0x8002C5DDu' line 16: SURVIVED (PASS)",
+   "' > ' -> ' >= ' line 16: killed (FAIL)",
+   "'0x800075E0u' -> '0x800075E1u' line 20: killed (FAIL)",
+   "'0' -> '1' line 20: killed (FAIL)",
+   "drop store line 18: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80014624": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80014624.c",
+  "killed": 3,
+  "log": [
+   "'1' -> '2' line 16: SURVIVED (PASS)",
+   "'0x80038368u' -> '0x80038369u' line 16: killed (FAIL)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'0x80007270u' -> '0x80007271u' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_800146AC": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_800146AC.c",
+  "killed": 1,
+  "log": [
+   "'0' -> '1' line 16: killed (FAIL)"
+  ],
+  "mutants": 1
+ },
+ "func_800146B4": {
+  "executed_lines": 32,
+  "file": "gamecore/wave2/musyx/gen/func_800146B4.c",
+  "killed": 7,
+  "log": [
+   "' * ' -> ' + ' line 43: killed (FAIL)",
+   "'16' -> '17' line 28: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 25: killed (FAIL)",
+   "drop store line 24: killed (FAIL)",
+   "'36' -> '37' line 21: killed (FAIL)",
+   "'2' -> '3' line 43: killed (FAIL)",
+   "' + ' -> ' - ' line 29: killed (FAIL)",
+   "' * ' -> ' + ' line 20: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800148F8": {
+  "executed_lines": 12,
+  "file": "gamecore/wave2/musyx/gen/func_800148F8.c",
+  "killed": 5,
+  "log": [
+   "'0' -> '1' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "' * ' -> ' + ' line 17: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 19: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 18: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 19: killed (FAIL)",
+   "' * ' -> ' + ' line 16: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800149BC": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_800149BC.c",
+  "killed": 1,
+  "log": [
+   "'0x80011C84u' -> '0x80011C85u' line 16: killed (FAIL)"
+  ],
+  "mutants": 1
+ },
+ "func_800149DC": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_800149DC.c",
+  "killed": 6,
+  "log": [
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'1' -> '2' line 16: killed (FAIL)",
+   "'0x80038294u' -> '0x80038295u' line 16: killed (FAIL)",
+   "' * ' -> ' + ' line 16: killed (FAIL)"
+  ],
+  "mutants": 6
+ },
+ "func_80014A74": {
+  "executed_lines": 11,
+  "file": "gamecore/wave2/musyx/gen/func_80014A74.c",
+  "killed": 7,
+  "log": [
+   "' + ' -> ' - ' line 18: killed (FAIL)",
+   "'70' -> '71' line 18: SURVIVED (PASS)",
+   "'64' -> '65' line 18: killed (FAIL)",
+   "'0x8001E0E0u' -> '0x8001E0E1u' line 18: killed (FAIL)",
+   "'0x80038294u' -> '0x80038295u' line 17: killed (FAIL)",
+   "' * ' -> ' + ' line 17: killed (FAIL)",
+   "' + ' -> ' - ' line 18: killed (FAIL)",
+   "'66' -> '67' line 18: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80014AF0": {
+  "executed_lines": 13,
+  "file": "gamecore/wave2/musyx/gen/func_80014AF0.c",
+  "killed": 5,
+  "log": [
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 16: killed (FAIL)",
+   "'0' -> '1' line 16: SURVIVED (PASS)",
+   "'0x80038294u' -> '0x80038295u' line 19: killed (FAIL)",
+   "' + ' -> ' - ' line 19: killed (FAIL)",
+   "' * ' -> ' + ' line 19: killed (FAIL)",
+   "'1' -> '2' line 19: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80014B3C": {
+  "executed_lines": 16,
+  "file": "gamecore/wave2/musyx/gen/func_80014B3C.c",
+  "killed": 4,
+  "log": [
+   "' != ' -> ' == ' line 19: killed (FAIL)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 16: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
+   "'0' -> '1' line 21: killed (FAIL)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 19: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_80014CAC": {
+  "executed_lines": 15,
+  "file": "gamecore/wave2/musyx/gen/func_80014CAC.c",
+  "killed": 3,
+  "log": [
+   "' & ' -> ' | ' line 17: SURVIVED (PASS)",
+   "'0x80038014u' -> '0x80038015u' line 20: killed (FAIL)",
+   "' != ' -> ' == ' line 18: killed (FAIL)",
+   "' != ' -> ' == ' line 18: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_80014CFC": {
+  "executed_lines": 8,
+  "file": "gamecore/wave2/musyx/overrides/func_80014CFC.c",
+  "killed": 6,
+  "log": [
+   "'4' -> '5' line 13: killed (VACUOUS)",
+   "' + ' -> ' - ' line 13: killed (VACUOUS)",
+   "'0' -> '1' line 12: killed (VACUOUS)",
+   "drop store line 13: killed (VACUOUS)",
+   "drop store line 12: killed (VACUOUS)",
+   "' + ' -> ' - ' line 12: killed (VACUOUS)"
+  ],
+  "mutants": 6
+ },
+ "func_80014D1C": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80014D1C.c",
+  "killed": 2,
+  "log": [
+   "'1' -> '2' line 16: killed (FAIL)",
+   "'0x80038291u' -> '0x80038292u' line 16: killed (FAIL)"
+  ],
+  "mutants": 2
+ },
+ "func_80014E00": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80014E00.c",
+  "killed": 1,
+  "log": [
+   "'0x8002C604u' -> '0x8002C605u' line 16: killed (FAIL)"
+  ],
+  "mutants": 1
+ },
+ "func_80014E10": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80014E10.c",
+  "killed": 1,
+  "log": [
+   "'0x80038390u' -> '0x80038391u' line 16: SURVIVED (PASS)",
+   "'0' -> '1' line 16: killed (FAIL)"
+  ],
+  "mutants": 2
+ },
+ "func_80014F14": {
+  "executed_lines": 19,
+  "file": "gamecore/wave2/musyx/gen/func_80014F14.c",
+  "killed": 6,
+  "log": [
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 23: SURVIVED (PASS)",
+   "'0x80014E64u' -> '0x80014E65u' line 20: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 18: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 21: killed (FAIL)",
+   "'65535' -> '65536' line 18: killed (TIMEOUT)",
+   "' * ' -> ' + ' line 23: killed (FAIL)",
+   "'0x8001671Cu' -> '0x8001671Du' line 23: killed (FAIL)",
+   "'8' -> '9' line 23: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80014F80": {
+  "executed_lines": 11,
+  "file": "gamecore/wave2/musyx/gen/func_80014F80.c",
+  "killed": 1,
+  "log": [
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 18: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 18: SURVIVED (PASS)",
+   "'65535' -> '65536' line 18: killed (FAIL)"
+  ],
+  "mutants": 3
+ },
+ "func_80014FEC": {
+  "executed_lines": 11,
+  "file": "gamecore/wave2/musyx/gen/func_80014FEC.c",
+  "killed": 1,
+  "log": [
+   "' != ' -> ' == ' line 18: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 18: SURVIVED (PASS)",
+   "'65535' -> '65536' line 18: killed (FAIL)"
+  ],
+  "mutants": 3
+ },
+ "func_80015058": {
+  "executed_lines": 11,
+  "file": "gamecore/wave2/musyx/gen/func_80015058.c",
+  "killed": 1,
+  "log": [
+   "'65535' -> '65536' line 18: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 18: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 18: SURVIVED (PASS)"
+  ],
+  "mutants": 3
+ },
+ "func_800150C8": {
+  "executed_lines": 15,
+  "file": "gamecore/wave2/musyx/gen/func_800150C8.c",
+  "killed": 3,
+  "log": [
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 21: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 17: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 18: killed (FAIL)",
+   "'65535' -> '65536' line 18: killed (TIMEOUT)",
+   "'0x80016998u' -> '0x80016999u' line 20: killed (FAIL)"
+  ],
+  "mutants": 5
+ },
+ "func_80015120": {
+  "executed_lines": 15,
+  "file": "gamecore/wave2/musyx/gen/func_80015120.c",
+  "killed": 3,
+  "log": [
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 21: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 17: SURVIVED (PASS)",
+   "'65535' -> '65536' line 18: killed (TIMEOUT)",
+   "'0x80015F28u' -> '0x80015F29u' line 20: killed (FAIL)",
+   "' != ' -> ' == ' line 18: killed (FAIL)"
+  ],
+  "mutants": 5
+ },
+ "func_80015178": {
+  "executed_lines": 11,
+  "file": "gamecore/wave2/musyx/gen/func_80015178.c",
+  "killed": 1,
+  "log": [
+   "'65535' -> '65536' line 18: killed (TIMEOUT)",
+   "' != ' -> ' == ' line 18: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 17: SURVIVED (PASS)"
+  ],
+  "mutants": 3
+ },
+ "func_800151D0": {
+  "executed_lines": 11,
+  "file": "gamecore/wave2/musyx/gen/func_800151D0.c",
+  "killed": 1,
+  "log": [
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 17: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 18: SURVIVED (PASS)",
+   "'65535' -> '65536' line 18: killed (TIMEOUT)"
+  ],
+  "mutants": 3
+ },
+ "func_80015228": {
+  "executed_lines": 16,
+  "file": "gamecore/wave2/musyx/gen/func_80015228.c",
+  "killed": 5,
+  "log": [
+   "' != ' -> ' == ' line 19: killed (FAIL)",
+   "'0x800162ACu' -> '0x800162ADu' line 21: killed (FAIL)",
+   "'0x8001605Cu' -> '0x8001605Du' line 17: killed (FAIL)",
+   "'65535' -> '65536' line 19: killed (TIMEOUT)",
+   "'0x80014CACu' -> '0x80014CADu' line 17: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 19: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 21: SURVIVED (PASS)"
+  ],
+  "mutants": 7
+ },
+ "func_800152A8": {
+  "executed_lines": 20,
+  "file": "gamecore/wave2/musyx/gen/func_800152A8.c",
+  "killed": 5,
+  "log": [
+   "' != ' -> ' == ' line 18: killed (FAIL)",
+   "'65535' -> '65536' line 18: killed (FAIL)",
+   "'0x800163A8u' -> '0x800163A9u' line 25: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 25: SURVIVED (PASS)",
+   "' >= ' -> ' > ' line 23: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 18: killed (FAIL)"
+  ],
+  "mutants": 6
+ },
+ "func_800162AC": {
+  "executed_lines": 27,
+  "file": "gamecore/wave2/musyx/gen/func_800162AC.c",
+  "killed": 4,
+  "log": [
+   "'8' -> '9' line 27: killed (FAIL)",
+   "' + ' -> ' - ' line 29: SURVIVED (PASS)",
+   "'0' -> '1' line 28: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 25: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 27: killed (FAIL)",
+   "' == ' -> ' != ' line 23: killed (FAIL)",
+   "' < ' -> ' <= ' line 18: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 21: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800163A8": {
+  "executed_lines": 37,
+  "file": "gamecore/wave2/musyx/gen/func_800163A8.c",
+  "killed": 2,
+  "log": [
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 34: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 24: SURVIVED (PASS)",
+   "'4' -> '5' line 31: SURVIVED (PASS)",
+   "'0' -> '1' line 29: SURVIVED (PASS)",
+   "'0' -> '1' line 34: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 34: SURVIVED (PASS)",
+   "'2' -> '3' line 29: killed (FAIL)",
+   "'1' -> '2' line 45: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800164D0": {
+  "executed_lines": 27,
+  "file": "gamecore/wave2/musyx/gen/func_800164D0.c",
+  "killed": 6,
+  "log": [
+   "'0' -> '1' line 23: killed (FAIL)",
+   "'0x80042228u' -> '0x80042229u' line 20: killed (FAIL)",
+   "'31' -> '32' line 28: killed (FAIL)",
+   "'0x80042230u' -> '0x80042231u' line 17: SURVIVED (PASS)",
+   "'128' -> '129' line 20: SURVIVED (PASS)",
+   "'0x80042230u' -> '0x80042231u' line 24: killed (FAIL)",
+   "'0x80014594u' -> '0x80014595u' line 22: killed (FAIL)",
+   "' + ' -> ' - ' line 24: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80016BF8": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80016BF8.c",
+  "killed": 3,
+  "log": [
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 16: SURVIVED (PASS)",
+   "'4' -> '5' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)",
+   "' - ' -> ' + ' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "'4' -> '5' line 16: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 7
+ },
+ "func_80016CE0": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80016CE0.c",
+  "killed": 1,
+  "log": [
+   "' - ' -> ' + ' line 16: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 16: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 3
+ },
+ "func_80016E40": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80016E40.c",
+  "killed": 4,
+  "log": [
+   "'4' -> '5' line 16: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "' - ' -> ' + ' line 16: killed (FAIL)",
+   "'4' -> '5' line 16: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 16: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 16: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 7
+ },
+ "func_80017018": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80017018.c",
+  "killed": 2,
+  "log": [
+   "'0' -> '1' line 16: SURVIVED (PASS)",
+   "' - ' -> ' + ' line 16: killed (FAIL)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 16: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 7
+ },
+ "func_80017108": {
+  "executed_lines": 21,
+  "file": "gamecore/wave2/musyx/gen/func_80017108.c",
+  "killed": 4,
+  "log": [
+   "'2' -> '3' line 26: killed (FAIL)",
+   "' + ' -> ' - ' line 25: SURVIVED (PASS)",
+   "drop store line 18: killed (FAIL)",
+   "'0' -> '1' line 25: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 26: SURVIVED (PASS)",
+   "'0' -> '1' line 23: killed (FAIL)",
+   "'0' -> '1' line 22: killed (FAIL)",
+   "drop store line 19: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_800171C0": {
+  "executed_lines": 22,
+  "file": "gamecore/wave2/musyx/gen/func_800171C0.c",
+  "killed": 7,
+  "log": [
+   "'256' -> '257' line 20: killed (FAIL)",
+   "' + ' -> ' - ' line 25: killed (FAIL)",
+   "'0' -> '1' line 25: killed (FAIL)",
+   "' + ' -> ' - ' line 25: SURVIVED (PASS)",
+   "drop store line 22: killed (FAIL)",
+   "'0x800426B0u' -> '0x800426B1u' line 19: killed (FAIL)",
+   "'0x800426B0u' -> '0x800426B1u' line 27: killed (FAIL)",
+   "'0x800426B0u' -> '0x800426B1u' line 25: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8001729C": {
+  "executed_lines": 39,
+  "file": "gamecore/wave2/musyx/gen/func_8001729C.c",
+  "killed": 6,
+  "log": [
+   "drop store line 27: killed (FAIL)",
+   "'0' -> '1' line 20: killed (FAIL)",
+   "' + ' -> ' - ' line 41: SURVIVED (PASS)",
+   "drop store line 42: killed (FAIL)",
+   "'0' -> '1' line 39: SURVIVED (PASS)",
+   "'0' -> '1' line 37: killed (FAIL)",
+   "' + ' -> ' - ' line 17: killed (FAIL)",
+   "' + ' -> ' - ' line 42: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8001734C": {
+  "executed_lines": 21,
+  "file": "gamecore/wave2/musyx/gen/func_8001734C.c",
+  "killed": 7,
+  "log": [
+   "' != ' -> ' == ' line 24: killed (FAIL)",
+   "' + ' -> ' - ' line 26: killed (FAIL)",
+   "'0x8001FA18u' -> '0x8001FA19u' line 26: killed (FAIL)",
+   "' + ' -> ' - ' line 27: SURVIVED (PASS)",
+   "'8' -> '9' line 20: killed (FAIL)",
+   "'0' -> '1' line 18: killed (FAIL)",
+   "'8' -> '9' line 26: killed (FAIL)",
+   "'3964' -> '3965' line 23: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800173B4": {
+  "executed_lines": 28,
+  "file": "gamecore/wave2/musyx/gen/func_800173B4.c",
+  "killed": 7,
+  "log": [
+   "'0x80043EB0u' -> '0x80043EB1u' line 24: killed (FAIL)",
+   "' + ' -> ' - ' line 26: killed (FAIL)",
+   "'0' -> '1' line 21: killed (FAIL)",
+   "drop store line 31: killed (FAIL)",
+   "'0' -> '1' line 28: killed (FAIL)",
+   "'0' -> '1' line 22: SURVIVED (PASS)",
+   "drop store line 21: killed (FAIL)",
+   "' != ' -> ' == ' line 29: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80017470": {
+  "executed_lines": 27,
+  "file": "gamecore/wave2/musyx/gen/func_80017470.c",
+  "killed": 6,
+  "log": [
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'0' -> '1' line 29: SURVIVED (PASS)",
+   "'4' -> '5' line 18: killed (FAIL)",
+   "' != ' -> ' == ' line 29: killed (FAIL)",
+   "' + ' -> ' - ' line 18: SURVIVED (PASS)",
+   "'0' -> '1' line 22: killed (FAIL)",
+   "' + ' -> ' - ' line 26: killed (FAIL)",
+   "'4' -> '5' line 18: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800174D0": {
+  "executed_lines": 29,
+  "file": "gamecore/wave2/musyx/gen/func_800174D0.c",
+  "killed": 7,
+  "log": [
+   "drop store line 23: killed (FAIL)",
+   "'0x8004BE80u' -> '0x8004BE81u' line 27: killed (FAIL)",
+   "drop store line 30: killed (FAIL)",
+   "'0' -> '1' line 30: killed (FAIL)",
+   "' + ' -> ' - ' line 17: SURVIVED (PASS)",
+   "'4' -> '5' line 33: killed (FAIL)",
+   "' != ' -> ' == ' line 17: killed (FAIL)",
+   "drop store line 27: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80017540": {
+  "executed_lines": 38,
+  "file": "gamecore/wave2/musyx/gen/func_80017540.c",
+  "killed": 7,
+  "log": [
+   "'0x800201D0u' -> '0x800201D1u' line 49: killed (FAIL)",
+   "'0' -> '1' line 46: killed (FAIL)",
+   "'3964' -> '3965' line 45: killed (FAIL)",
+   "'0' -> '1' line 48: killed (FAIL)",
+   "' == ' -> ' != ' line 49: killed (FAIL)",
+   "' != ' -> ' == ' line 46: killed (FAIL)",
+   "' + ' -> ' - ' line 48: SURVIVED (PASS)",
+   "'8' -> '9' line 49: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800175A8": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_800175A8.c",
+  "killed": 2,
+  "log": [
+   "'0' -> '1' line 16: killed (FAIL)",
+   "drop store line 16: killed (FAIL)",
+   "'0x8004BE84u' -> '0x8004BE85u' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 3
+ },
+ "func_800175B4": {
+  "executed_lines": 22,
+  "file": "gamecore/wave2/musyx/gen/func_800175B4.c",
+  "killed": 4,
+  "log": [
+   "' * ' -> ' + ' line 24: killed (FAIL)",
+   "' + ' -> ' - ' line 32: SURVIVED (PASS)",
+   "' == ' -> ' != ' line 24: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 32: killed (FAIL)",
+   "'0x80043EB8u' -> '0x80043EB9u' line 24: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 32: SURVIVED (PASS)",
+   "'1' -> '2' line 20: killed (FAIL)",
+   "'8' -> '9' line 22: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80017644": {
+  "executed_lines": 16,
+  "file": "gamecore/wave2/musyx/gen/func_80017644.c",
+  "killed": 4,
+  "log": [
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 19: SURVIVED (PASS)",
+   "'8' -> '9' line 17: SURVIVED (PASS)",
+   "'4033' -> '4034' line 19: killed (FAIL)",
+   "'0x80043EB8u' -> '0x80043EB9u' line 19: killed (FAIL)",
+   "' < ' -> ' <= ' line 17: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 19: SURVIVED (PASS)",
+   "' & ' -> ' | ' line 19: killed (FAIL)",
+   "'0' -> '1' line 19: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80018A30": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80018A30.c",
+  "killed": 2,
+  "log": [
+   "'0x8004BE80u' -> '0x8004BE81u' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "'3944' -> '3945' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 3
+ },
+ "func_80018C2C": {
+  "executed_lines": 20,
+  "file": "gamecore/wave2/musyx/gen/func_80018C2C.c",
+  "killed": 0,
+  "log": [
+   "' != ' -> ' == ' line 94: SURVIVED (PASS)"
+  ],
+  "mutants": 1
+ },
+ "func_80018D40": {
+  "executed_lines": 20,
+  "file": "gamecore/wave2/musyx/gen/func_80018D40.c",
+  "killed": 0,
+  "log": [
+   "' != ' -> ' == ' line 94: SURVIVED (PASS)"
+  ],
+  "mutants": 1
+ },
+ "func_80018E2C": {
+  "executed_lines": 79,
+  "file": "gamecore/wave2/musyx/gen/func_80018E2C.c",
+  "killed": 3,
+  "log": [
+   "'0x8002C630u' -> '0x8002C631u' line 123: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 123: SURVIVED (PASS)",
+   "'0x80014594u' -> '0x80014595u' line 125: killed (FAIL)",
+   "'0x800145DCu' -> '0x800145DDu' line 127: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_80018E6C": {
+  "executed_lines": 96,
+  "file": "gamecore/wave2/musyx/gen/func_80018E6C.c",
+  "killed": 4,
+  "log": [
+   "' + ' -> ' - ' line 126: SURVIVED (PASS)",
+   "' < ' -> ' <= ' line 124: SURVIVED (PASS)",
+   "'0' -> '1' line 126: killed (FAIL)",
+   "'0' -> '1' line 124: killed (FAIL)",
+   "'8' -> '9' line 124: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 126: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 126: killed (FAIL)",
+   "'0x80043EB8u' -> '0x80043EB9u' line 126: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80018F20": {
+  "executed_lines": 30,
+  "file": "gamecore/wave2/musyx/gen/func_80018F20.c",
+  "killed": 8,
+  "log": [
+   "'0x80043EB8u' -> '0x80043EB9u' line 39: killed (FAIL)",
+   "' != ' -> ' == ' line 35: killed (FAIL)",
+   "' & ' -> ' | ' line 37: killed (FAIL)",
+   "' + ' -> ' - ' line 39: killed (FAIL)",
+   "'0' -> '1' line 37: killed (FAIL)",
+   "' * ' -> ' + ' line 39: killed (FAIL)",
+   "'4034' -> '4035' line 39: killed (FAIL)",
+   "' == ' -> ' != ' line 37: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80018FEC": {
+  "executed_lines": 30,
+  "file": "gamecore/wave2/musyx/gen/func_80018FEC.c",
+  "killed": 5,
+  "log": [
+   "'4032' -> '4033' line 39: killed (FAIL)",
+   "' != ' -> ' == ' line 35: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 39: killed (FAIL)",
+   "' & ' -> ' | ' line 37: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 39: killed (FAIL)",
+   "' == ' -> ' != ' line 37: SURVIVED (PASS)",
+   "'0x80043EB8u' -> '0x80043EB9u' line 39: killed (FAIL)",
+   "'1' -> '2' line 39: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800190AC": {
+  "executed_lines": 31,
+  "file": "gamecore/wave2/musyx/gen/func_800190AC.c",
+  "killed": 7,
+  "log": [
+   "'0x80043EB8u' -> '0x80043EB9u' line 39: killed (FAIL)",
+   "' != ' -> ' == ' line 35: killed (FAIL)",
+   "' + ' -> ' - ' line 39: killed (FAIL)",
+   "' + ' -> ' - ' line 39: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 40: killed (FAIL)",
+   "' * ' -> ' + ' line 40: killed (FAIL)",
+   "'0' -> '1' line 37: killed (FAIL)",
+   "' == ' -> ' != ' line 37: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80019194": {
+  "executed_lines": 23,
+  "file": "gamecore/wave2/musyx/gen/func_80019194.c",
+  "killed": 0,
+  "log": [
+   "' != ' -> ' == ' line 37: SURVIVED (PASS)"
+  ],
+  "mutants": 1
+ },
+ "func_800198C8": {
+  "executed_lines": 77,
+  "file": "gamecore/wave2/musyx/gen/func_800198C8.c",
+  "killed": 3,
+  "log": [
+   "' + ' -> ' - ' line 89: SURVIVED (PASS)",
+   "'0x8001824Cu' -> '0x8001824Du' line 97: killed (FAIL)",
+   "'0x8004BE78u' -> '0x8004BE79u' line 90: SURVIVED (PASS)",
+   "' < ' -> ' <= ' line 85: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 87: SURVIVED (PASS)",
+   "'0x80018AECu' -> '0x80018AEDu' line 94: killed (FAIL)",
+   "' + ' -> ' - ' line 91: SURVIVED (PASS)",
+   "'0x80018634u' -> '0x80018635u' line 95: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800199F4": {
+  "executed_lines": 39,
+  "file": "gamecore/wave2/musyx/gen/func_800199F4.c",
+  "killed": 8,
+  "log": [
+   "' * ' -> ' + ' line 51: killed (FAIL)",
+   "'0x80043EB8u' -> '0x80043EB9u' line 51: killed (FAIL)",
+   "' + ' -> ' - ' line 51: killed (FAIL)",
+   "'0x80043EB8u' -> '0x80043EB9u' line 50: killed (FAIL)",
+   "' + ' -> ' - ' line 50: killed (FAIL)",
+   "'4033' -> '4034' line 51: killed (FAIL)",
+   "'1' -> '2' line 51: killed (FAIL)",
+   "'4032' -> '4033' line 50: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8001B154": {
+  "executed_lines": 13,
+  "file": "gamecore/wave2/musyx/gen/func_8001B154.c",
+  "killed": 5,
+  "log": [
+   "'0' -> '1' line 16: SURVIVED (PASS)",
+   "'0x8004BE90u' -> '0x8004BE91u' line 18: killed (FAIL)",
+   "'3' -> '4' line 18: killed (FAIL)",
+   "' * ' -> ' + ' line 18: killed (FAIL)",
+   "'0x8004F808u' -> '0x8004F809u' line 16: SURVIVED (PASS)",
+   "'0x8004F808u' -> '0x8004F809u' line 18: killed (FAIL)",
+   "' != ' -> ' == ' line 16: killed (FAIL)",
+   "drop store line 18: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_8001B29C": {
+  "executed_lines": 14,
+  "file": "gamecore/wave2/musyx/gen/func_8001B29C.c",
+  "killed": 2,
+  "log": [
+   "'0x8001EDF4u' -> '0x8001EDF5u' line 19: killed (FAIL)",
+   "'1' -> '2' line 18: killed (FAIL)",
+   "' != ' -> ' == ' line 20: SURVIVED (PASS)"
+  ],
+  "mutants": 3
+ },
+ "func_8001B3A0": {
+  "executed_lines": 14,
+  "file": "gamecore/wave2/musyx/gen/func_8001B3A0.c",
+  "killed": 2,
+  "log": [
+   "' != ' -> ' == ' line 20: SURVIVED (PASS)",
+   "'0x8001EDF4u' -> '0x8001EDF5u' line 19: killed (FAIL)",
+   "'1' -> '2' line 18: killed (FAIL)"
+  ],
+  "mutants": 3
+ },
+ "func_8001B7C0": {
+  "executed_lines": 14,
+  "file": "gamecore/wave2/musyx/gen/func_8001B7C0.c",
+  "killed": 2,
+  "log": [
+   "'0x8001EDF4u' -> '0x8001EDF5u' line 19: killed (FAIL)",
+   "'1' -> '2' line 18: killed (FAIL)",
+   "' != ' -> ' == ' line 20: SURVIVED (PASS)"
+  ],
+  "mutants": 3
+ },
+ "func_8001B8C4": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_8001B8C4.c",
+  "killed": 2,
+  "log": [
+   "'1' -> '2' line 18: killed (FAIL)",
+   "'0x8001EDF4u' -> '0x8001EDF5u' line 21: killed (FAIL)",
+   "'0x8002C630u' -> '0x8002C631u' line 19: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 19: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 22: SURVIVED (PASS)"
+  ],
+  "mutants": 5
+ },
+ "func_8001C1D8": {
+  "executed_lines": 59,
+  "file": "gamecore/wave2/musyx/gen/func_8001C1D8.c",
+  "killed": 5,
+  "log": [
+   "'0' -> '1' line 24: killed (FAIL)",
+   "' + ' -> ' - ' line 43: SURVIVED (PASS)",
+   "'0x8004BEB8u' -> '0x8004BEB9u' line 44: killed (FAIL)",
+   "'0x8004F300u' -> '0x8004F301u' line 57: killed (FAIL)",
+   "'72' -> '73' line 36: SURVIVED (PASS)",
+   "'0x8004F300u' -> '0x8004F301u' line 49: SURVIVED (PASS)",
+   "'0' -> '1' line 42: killed (FAIL)",
+   "'0x8004BEB8u' -> '0x8004BEB9u' line 37: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8001C3CC": {
+  "executed_lines": 14,
+  "file": "gamecore/wave2/musyx/gen/func_8001C3CC.c",
+  "killed": 1,
+  "log": [
+   "' == ' -> ' != ' line 20: killed (FAIL)",
+   "'0x8004FA18u' -> '0x8004FA19u' line 18: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 20: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 20: SURVIVED (PASS)",
+   "'0' -> '1' line 20: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 20: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 18: SURVIVED (PASS)",
+   "'0' -> '1' line 18: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_8001C508": {
+  "executed_lines": 13,
+  "file": "gamecore/wave2/musyx/gen/func_8001C508.c",
+  "killed": 0,
+  "log": [
+   "'0' -> '1' line 17: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 19: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 17: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 19: SURVIVED (PASS)",
+   "'0x8004FA18u' -> '0x8004FA19u' line 17: SURVIVED (PASS)",
+   "'1' -> '2' line 19: SURVIVED (PASS)",
+   "' < ' -> ' <= ' line 17: SURVIVED (PASS)",
+   "'0' -> '1' line 19: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_8001D578": {
+  "executed_lines": 12,
+  "file": "gamecore/wave2/musyx/gen/func_8001D578.c",
+  "killed": 2,
+  "log": [
+   "'0x8004FD50u' -> '0x8004FD51u' line 51: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 52: killed (FAIL)",
+   "'0' -> '1' line 52: killed (FAIL)"
+  ],
+  "mutants": 3
+ },
+ "func_8001D928": {
+  "executed_lines": 11,
+  "file": "gamecore/wave2/musyx/gen/func_8001D928.c",
+  "killed": 3,
+  "log": [
+   "'0' -> '1' line 18: killed (FAIL)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'0' -> '1' line 17: killed (FAIL)",
+   "'0x800502A8u' -> '0x800502A9u' line 17: SURVIVED (PASS)",
+   "'0x8004FF20u' -> '0x8004FF21u' line 16: SURVIVED (PASS)",
+   "'0x80050430u' -> '0x80050431u' line 18: SURVIVED (PASS)"
+  ],
+  "mutants": 6
+ },
+ "func_8001DDE0": {
+  "executed_lines": 22,
+  "file": "gamecore/wave2/musyx/gen/func_8001DDE0.c",
+  "killed": 3,
+  "log": [
+   "'0x8001DC08u' -> '0x8001DC09u' line 147: killed (FAIL)",
+   "'0' -> '1' line 49: killed (FAIL)",
+   "'0x8004FD50u' -> '0x8004FD51u' line 48: SURVIVED (PASS)",
+   "'24' -> '25' line 43: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 49: killed (FAIL)"
+  ],
+  "mutants": 5
+ },
+ "func_8001E0C0": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_8001E0C0.c",
+  "killed": 2,
+  "log": [
+   "'0x8004FD54u' -> '0x8004FD55u' line 17: SURVIVED (PASS)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'0x8004FD50u' -> '0x8004FD51u' line 16: SURVIVED (PASS)",
+   "'0' -> '1' line 17: killed (FAIL)",
+   "drop store line 16: SURVIVED (PASS)",
+   "drop store line 17: SURVIVED (PASS)"
+  ],
+  "mutants": 6
+ },
+ "func_8001E688": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_8001E688.c",
+  "killed": 0,
+  "log": [],
+  "mutants": 0
+ },
+ "func_8001E930": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_8001E930.c",
+  "killed": 0,
+  "log": [
+   "drop store line 16: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 2
+ },
+ "func_8001E9A0": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_8001E9A0.c",
+  "killed": 0,
+  "log": [],
+  "mutants": 0
+ },
+ "func_8001E9B0": {
+  "executed_lines": 22,
+  "file": "gamecore/wave2/musyx/gen/func_8001E9B0.c",
+  "killed": 7,
+  "log": [
+   "'0x80050C50u' -> '0x80050C51u' line 19: killed (FAIL)",
+   "'0' -> '1' line 29: killed (FAIL)",
+   "'0' -> '1' line 21: killed (FAIL)",
+   "' + ' -> ' - ' line 26: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 26: killed (FAIL)",
+   "drop store line 19: killed (FAIL)",
+   "'0x80050A50u' -> '0x80050A51u' line 20: killed (FAIL)",
+   "drop store line 18: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8001EAA0": {
+  "executed_lines": 16,
+  "file": "gamecore/wave2/musyx/gen/func_8001EAA0.c",
+  "killed": 5,
+  "log": [
+   "'8' -> '9' line 20: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 18: killed (FAIL)",
+   "' == ' -> ' != ' line 20: killed (FAIL)",
+   "'8' -> '9' line 22: SURVIVED (PASS)",
+   "'0' -> '1' line 26: killed (FAIL)",
+   "' < ' -> ' <= ' line 22: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 20: killed (FAIL)",
+   "'0' -> '1' line 18: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8001EAEC": {
+  "executed_lines": 15,
+  "file": "gamecore/wave2/musyx/gen/func_8001EAEC.c",
+  "killed": 5,
+  "log": [
+   "' + ' -> ' - ' line 19: killed (FAIL)",
+   "'1' -> '2' line 19: killed (FAIL)",
+   "' == ' -> ' != ' line 21: killed (TIMEOUT)",
+   "'0x80050A4Cu' -> '0x80050A4Du' line 19: killed (FAIL)",
+   "drop store line 19: killed (FAIL)"
+  ],
+  "mutants": 5
+ },
+ "func_8001EB10": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_8001EB10.c",
+  "killed": 4,
+  "log": [
+   "'96' -> '97' line 17: killed (FAIL)",
+   "' + ' -> ' - ' line 17: killed (FAIL)",
+   "'0x80021844u' -> '0x80021845u' line 16: killed (FAIL)",
+   "' != ' -> ' == ' line 17: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_8001ECE0": {
+  "executed_lines": 45,
+  "file": "gamecore/wave2/musyx/gen/func_8001ECE0.c",
+  "killed": 7,
+  "log": [
+   "' + ' -> ' - ' line 58: killed (FAIL)",
+   "drop store line 54: killed (FAIL)",
+   "' != ' -> ' == ' line 56: killed (FAIL)",
+   "'0' -> '1' line 49: killed (FAIL)",
+   "'8' -> '9' line 41: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 37: killed (FAIL)",
+   "'0x80050C54u' -> '0x80050C55u' line 48: killed (FAIL)",
+   "drop store line 53: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8001EDF4": {
+  "executed_lines": 27,
+  "file": "gamecore/wave2/musyx/gen/func_8001EDF4.c",
+  "killed": 3,
+  "log": [
+   "'1' -> '2' line 42: killed (FAIL)",
+   "'0' -> '1' line 39: killed (FAIL)",
+   "' != ' -> ' == ' line 36: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 39: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_8001EE34": {
+  "executed_lines": 18,
+  "file": "gamecore/wave2/musyx/gen/func_8001EE34.c",
+  "killed": 8,
+  "log": [
+   "'0' -> '1' line 21: killed (FAIL)",
+   "'0x8004FA18u' -> '0x8004FA19u' line 17: killed (FAIL)",
+   "'0' -> '1' line 19: killed (FAIL)",
+   "' * ' -> ' + ' line 23: killed (FAIL)",
+   "'0x800504C8u' -> '0x800504C9u' line 19: killed (FAIL)",
+   "'65535' -> '65536' line 25: killed (FAIL)",
+   "' + ' -> ' - ' line 23: killed (FAIL)",
+   "' + ' -> ' - ' line 19: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8001EE9C": {
+  "executed_lines": 12,
+  "file": "gamecore/wave2/musyx/gen/func_8001EE9C.c",
+  "killed": 1,
+  "log": [
+   "' & ' -> ' | ' line 18: SURVIVED (PASS)",
+   "' == ' -> ' != ' line 19: killed (FAIL)",
+   "'1' -> '2' line 19: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 19: SURVIVED (PASS)",
+   "'96' -> '97' line 18: SURVIVED (PASS)",
+   "'2' -> '3' line 19: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 19: SURVIVED (PASS)",
+   "'0x800504C8u' -> '0x800504C9u' line 18: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_8001F7EC": {
+  "executed_lines": 19,
+  "file": "gamecore/wave2/musyx/gen/func_8001F7EC.c",
+  "killed": 8,
+  "log": [
+   "'0' -> '1' line 17: killed (FAIL)",
+   "' + ' -> ' - ' line 19: killed (FAIL)",
+   "' - ' -> ' + ' line 24: killed (FAIL)",
+   "'0x80050440u' -> '0x80050441u' line 19: killed (FAIL)",
+   "' * ' -> ' + ' line 20: killed (FAIL)",
+   "' * ' -> ' + ' line 19: killed (FAIL)",
+   "'0' -> '1' line 19: killed (FAIL)",
+   "'0x8004FA18u' -> '0x8004FA19u' line 17: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8001F864": {
+  "executed_lines": 41,
+  "file": "gamecore/wave2/musyx/gen/func_8001F864.c",
+  "killed": 4,
+  "log": [
+   "'0' -> '1' line 55: killed (FAIL)",
+   "'0x800504C3u' -> '0x800504C4u' line 56: killed (FAIL)",
+   "'0' -> '1' line 56: killed (FAIL)",
+   "'0x800504C2u' -> '0x800504C3u' line 55: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_8001F898": {
+  "executed_lines": 29,
+  "file": "gamecore/wave2/musyx/gen/func_8001F898.c",
+  "killed": 7,
+  "log": [
+   "'0x8001467Cu' -> '0x8001467Du' line 73: killed (FAIL)",
+   "' + ' -> ' - ' line 69: killed (FAIL)",
+   "'189' -> '190' line 69: killed (FAIL)",
+   "'1' -> '2' line 70: killed (FAIL)",
+   "'0x8004BEB8u' -> '0x8004BEB9u' line 68: killed (FAIL)",
+   "drop store line 72: killed (FAIL)",
+   "' + ' -> ' - ' line 68: killed (FAIL)",
+   "'65535' -> '65536' line 65: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_8001F9D0": {
+  "executed_lines": 43,
+  "file": "gamecore/wave2/musyx/gen/func_8001F9D0.c",
+  "killed": 5,
+  "log": [
+   "' + ' -> ' - ' line 65: killed (FAIL)",
+   "' & ' -> ' | ' line 64: killed (FAIL)",
+   "'36' -> '37' line 64: SURVIVED (PASS)",
+   "'40' -> '41' line 65: killed (FAIL)",
+   "'0x8001F6ECu' -> '0x8001F6EDu' line 66: killed (FAIL)",
+   "' + ' -> ' - ' line 64: SURVIVED (PASS)",
+   "drop store line 65: killed (FAIL)",
+   "drop store line 64: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_8001FA18": {
+  "executed_lines": 98,
+  "file": "gamecore/wave2/musyx/gen/func_8001FA18.c",
+  "killed": 4,
+  "log": [
+   "'0x8004BEB8u' -> '0x8004BEB9u' line 124: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 126: killed (FAIL)",
+   "'0x8004BEB8u' -> '0x8004BEB9u' line 120: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 120: killed (TIMEOUT)",
+   "' + ' -> ' - ' line 120: SURVIVED (PASS)",
+   "'255' -> '256' line 119: killed (FAIL)",
+   "' & ' -> ' | ' line 119: killed (FAIL)",
+   "'16' -> '17' line 120: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_8001FAE4": {
+  "executed_lines": 61,
+  "file": "gamecore/wave2/musyx/gen/func_8001FAE4.c",
+  "killed": 4,
+  "log": [
+   "drop store line 84: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 84: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 82: killed (FAIL)",
+   "' * ' -> ' + ' line 80: SURVIVED (PASS)",
+   "'0x8004FA18u' -> '0x8004FA19u' line 76: killed (FAIL)",
+   "'0' -> '1' line 78: killed (FAIL)",
+   "' != ' -> ' == ' line 78: killed (FAIL)",
+   "'76' -> '77' line 80: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_8001FE58": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_8001FE58.c",
+  "killed": 4,
+  "log": [
+   "'0x8001B8C4u' -> '0x8001B8C5u' line 21: killed (FAIL)",
+   "'0x8002C630u' -> '0x8002C631u' line 18: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 18: SURVIVED (PASS)",
+   "'0x80014594u' -> '0x80014595u' line 20: killed (FAIL)",
+   "'1' -> '2' line 17: SURVIVED (PASS)",
+   "'0x800145DCu' -> '0x800145DDu' line 22: killed (FAIL)"
+  ],
+  "mutants": 6
+ },
+ "func_8001FEA4": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_8001FEA4.c",
+  "killed": 4,
+  "log": [
+   "'1' -> '2' line 17: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 18: SURVIVED (PASS)",
+   "'0x8002C630u' -> '0x8002C631u' line 18: killed (FAIL)",
+   "'0x800145DCu' -> '0x800145DDu' line 22: killed (FAIL)",
+   "'0x80014594u' -> '0x80014595u' line 20: killed (FAIL)",
+   "'0x8001B7C0u' -> '0x8001B7C1u' line 21: killed (FAIL)"
+  ],
+  "mutants": 6
+ },
+ "func_8001FF4C": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_8001FF4C.c",
+  "killed": 4,
+  "log": [
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 18: SURVIVED (PASS)",
+   "'0x8001B3A0u' -> '0x8001B3A1u' line 21: killed (FAIL)",
+   "'1' -> '2' line 17: SURVIVED (PASS)",
+   "'0x800145DCu' -> '0x800145DDu' line 22: killed (FAIL)",
+   "'0x80014594u' -> '0x80014595u' line 20: killed (FAIL)",
+   "'0x8002C630u' -> '0x8002C631u' line 18: killed (FAIL)"
+  ],
+  "mutants": 6
+ },
+ "func_8001FFA0": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_8001FFA0.c",
+  "killed": 4,
+  "log": [
+   "'0x8001B4A4u' -> '0x8001B4A5u' line 21: killed (FAIL)",
+   "'0x80014594u' -> '0x80014595u' line 20: killed (FAIL)",
+   "'0x8002C630u' -> '0x8002C631u' line 18: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 18: SURVIVED (PASS)",
+   "'0x800145DCu' -> '0x800145DDu' line 22: killed (FAIL)",
+   "'1' -> '2' line 17: SURVIVED (PASS)"
+  ],
+  "mutants": 6
+ },
+ "func_8001FFF4": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_8001FFF4.c",
+  "killed": 4,
+  "log": [
+   "'0x800145DCu' -> '0x800145DDu' line 22: killed (FAIL)",
+   "'0x8001B29Cu' -> '0x8001B29Du' line 21: killed (FAIL)",
+   "'0x8002C630u' -> '0x8002C631u' line 18: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 18: SURVIVED (PASS)",
+   "'1' -> '2' line 17: SURVIVED (PASS)",
+   "'0x80014594u' -> '0x80014595u' line 20: killed (FAIL)"
+  ],
+  "mutants": 6
+ },
+ "func_80020174": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_80020174.c",
+  "killed": 4,
+  "log": [
+   "'0x800145DCu' -> '0x800145DDu' line 22: killed (FAIL)",
+   "'0x8002C630u' -> '0x8002C631u' line 18: killed (FAIL)",
+   "'0x8001B1D0u' -> '0x8001B1D1u' line 21: killed (FAIL)",
+   "'0x80014594u' -> '0x80014595u' line 20: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 18: SURVIVED (PASS)",
+   "'1' -> '2' line 17: SURVIVED (PASS)"
+  ],
+  "mutants": 6
+ },
+ "func_800201D0": {
+  "executed_lines": 13,
+  "file": "gamecore/wave2/musyx/gen/func_800201D0.c",
+  "killed": 3,
+  "log": [
+   "'1' -> '2' line 16: killed (FAIL)",
+   "'0x8001EDF4u' -> '0x8001EDF5u' line 16: killed (FAIL)",
+   "' != ' -> ' == ' line 16: killed (FAIL)"
+  ],
+  "mutants": 3
+ },
+ "func_80020274": {
+  "executed_lines": 16,
+  "file": "gamecore/wave2/musyx/gen/func_80020274.c",
+  "killed": 7,
+  "log": [
+   "'0x8001FAE4u' -> '0x8001FAE5u' line 21: killed (FAIL)",
+   "'0x80018E6Cu' -> '0x80018E6Du' line 19: killed (FAIL)",
+   "'0x800145DCu' -> '0x800145DDu' line 22: killed (FAIL)",
+   "'0x80014594u' -> '0x80014595u' line 18: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
+   "'0x8002C630u' -> '0x8002C631u' line 16: killed (FAIL)",
+   "'0' -> '1' line 21: killed (FAIL)",
+   "'0x8001D578u' -> '0x8001D579u' line 20: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8002043C": {
+  "executed_lines": 14,
+  "file": "gamecore/wave2/musyx/gen/func_8002043C.c",
+  "killed": 4,
+  "log": [
+   "'0x8001B9F8u' -> '0x8001B9F9u' line 19: killed (FAIL)",
+   "'0x800145DCu' -> '0x800145DDu' line 20: killed (FAIL)",
+   "'0x8002C630u' -> '0x8002C631u' line 16: killed (FAIL)",
+   "'0x80014594u' -> '0x80014595u' line 18: killed (FAIL)",
+   "'0' -> '1' line 19: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
+   "'0' -> '1' line 19: SURVIVED (PASS)"
+  ],
+  "mutants": 7
+ },
+ "func_80020494": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_80020494.c",
+  "killed": 8,
+  "log": [
+   "'0x8002C630u' -> '0x8002C631u' line 16: killed (FAIL)",
+   "'21' -> '22' line 20: killed (FAIL)",
+   "'0' -> '1' line 20: killed (FAIL)",
+   "'22' -> '23' line 22: killed (FAIL)",
+   "'0x80014594u' -> '0x80014595u' line 18: killed (FAIL)",
+   "'0' -> '1' line 22: killed (FAIL)",
+   "'0x8001B9F8u' -> '0x8001B9F9u' line 22: killed (FAIL)",
+   "'0x800145DCu' -> '0x800145DDu' line 23: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80020518": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80020518.c",
+  "killed": 0,
+  "log": [
+   "'0x8004F2F8u' -> '0x8004F2F9u' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 1
+ },
+ "func_80020558": {
+  "executed_lines": 14,
+  "file": "gamecore/wave2/musyx/gen/func_80020558.c",
+  "killed": 3,
+  "log": [
+   "'0x800145DCu' -> '0x800145DDu' line 20: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
+   "'0x80014594u' -> '0x80014595u' line 18: killed (FAIL)",
+   "'0x8002C630u' -> '0x8002C631u' line 16: SURVIVED (PASS)",
+   "'0x80014BF8u' -> '0x80014BF9u' line 19: killed (FAIL)"
+  ],
+  "mutants": 5
+ },
+ "func_800205E4": {
+  "executed_lines": 7,
+  "file": "gamecore/wave2/musyx/overrides/func_800205E4.c",
+  "killed": 1,
+  "log": [
+   "'0x80014D1Cu' -> '0x80014D1Du' line 11: killed (FAIL)"
+  ],
+  "mutants": 1
+ },
+ "func_80020820": {
+  "executed_lines": 29,
+  "file": "gamecore/wave2/musyx/gen/func_80020820.c",
+  "killed": 6,
+  "log": [
+   "' * ' -> ' + ' line 28: killed (FAIL)",
+   "'132' -> '133' line 39: killed (FAIL)",
+   "'0x80055000u' -> '0x80055001u' line 28: SURVIVED (PASS)",
+   "'0' -> '1' line 38: killed (FAIL)",
+   "'0x80020610u' -> '0x80020611u' line 34: killed (FAIL)",
+   "'129' -> '130' line 34: SURVIVED (PASS)",
+   "'0x80020610u' -> '0x80020611u' line 40: killed (FAIL)",
+   "'0x80020610u' -> '0x80020611u' line 36: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_8002106C": {
+  "executed_lines": 44,
+  "file": "gamecore/wave2/musyx/gen/func_8002106C.c",
+  "killed": 3,
+  "log": [
+   "'0' -> '1' line 41: SURVIVED (PASS)",
+   "'256' -> '257' line 34: killed (FAIL)",
+   "'0' -> '1' line 45: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 20: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 29: SURVIVED (PASS)",
+   "'0' -> '1' line 50: killed (FAIL)",
+   "' * ' -> ' + ' line 41: SURVIVED (PASS)",
+   "'196' -> '197' line 30: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80021428": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80021428.c",
+  "killed": 4,
+  "log": [
+   "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)",
+   "' * ' -> ' + ' line 16: killed (FAIL)",
+   "'196' -> '197' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_80021448": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80021448.c",
+  "killed": 4,
+  "log": [
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "'214' -> '215' line 16: killed (FAIL)",
+   "' * ' -> ' + ' line 16: killed (FAIL)",
+   "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_80021468": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80021468.c",
+  "killed": 4,
+  "log": [
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "'232' -> '233' line 16: killed (FAIL)",
+   "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)",
+   "' * ' -> ' + ' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_80021488": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80021488.c",
+  "killed": 4,
+  "log": [
+   "' * ' -> ' + ' line 16: killed (FAIL)",
+   "'250' -> '251' line 16: killed (FAIL)",
+   "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_800214A8": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_800214A8.c",
+  "killed": 4,
+  "log": [
+   "'268' -> '269' line 16: killed (FAIL)",
+   "' * ' -> ' + ' line 16: killed (FAIL)",
+   "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_800214C8": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_800214C8.c",
+  "killed": 1,
+  "log": [
+   "' * ' -> ' + ' line 16: SURVIVED (PASS)",
+   "'286' -> '287' line 16: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)",
+   "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_800214E8": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_800214E8.c",
+  "killed": 1,
+  "log": [
+   "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)",
+   "'304' -> '305' line 16: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 4
+ },
+ "func_80021508": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80021508.c",
+  "killed": 2,
+  "log": [
+   "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)",
+   "' * ' -> ' + ' line 16: SURVIVED (PASS)",
+   "'322' -> '323' line 16: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 16: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_80021528": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80021528.c",
+  "killed": 1,
+  "log": [
+   "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)",
+   "' * ' -> ' + ' line 16: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)",
+   "'340' -> '341' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 4
+ },
+ "func_800218CC": {
+  "executed_lines": 21,
+  "file": "gamecore/wave2/musyx/gen/func_800218CC.c",
+  "killed": 6,
+  "log": [
+   "'0' -> '1' line 18: killed (FAIL)",
+   "' < ' -> ' <= ' line 20: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 22: killed (FAIL)",
+   "'0x800561E0u' -> '0x800561E1u' line 27: killed (FAIL)",
+   "' * ' -> ' + ' line 27: killed (FAIL)",
+   "' < ' -> ' <= ' line 25: killed (FAIL)",
+   "'16' -> '17' line 20: SURVIVED (PASS)",
+   "'0' -> '1' line 25: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80021B9C": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_80021B9C.c",
+  "killed": 5,
+  "log": [
+   "'0x8002193Cu' -> '0x8002193Du' line 17: killed (FAIL)",
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "' * ' -> ' + ' line 16: killed (FAIL)",
+   "'1' -> '2' line 16: killed (FAIL)",
+   "'6' -> '7' line 16: killed (FAIL)"
+  ],
+  "mutants": 5
+ },
+ "func_80021BC0": {
+  "executed_lines": 11,
+  "file": "gamecore/wave2/musyx/gen/func_80021BC0.c",
+  "killed": 3,
+  "log": [
+   "'0x8001F6ECu' -> '0x8001F6EDu' line 17: killed (FAIL)",
+   "'1' -> '2' line 18: killed (FAIL)",
+   "'0x8001EB10u' -> '0x8001EB11u' line 16: killed (FAIL)"
+  ],
+  "mutants": 3
+ },
+ "func_8002243C": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_8002243C.c",
+  "killed": 2,
+  "log": [
+   "'16' -> '17' line 16: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)",
+   "'0' -> '1' line 17: killed (FAIL)",
+   "' * ' -> ' + ' line 16: SURVIVED (PASS)",
+   "'15' -> '16' line 16: SURVIVED (PASS)",
+   "'40' -> '41' line 16: killed (FAIL)",
+   "' >> ' -> ' << ' line 16: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_8002245C": {
+  "executed_lines": 19,
+  "file": "gamecore/wave2/musyx/gen/func_8002245C.c",
+  "killed": 8,
+  "log": [
+   "' != ' -> ' == ' line 18: killed (FAIL)",
+   "'0' -> '1' line 26: killed (FAIL)",
+   "'0' -> '1' line 17: killed (FAIL)",
+   "' + ' -> ' - ' line 20: killed (FAIL)",
+   "' >> ' -> ' << ' line 20: killed (FAIL)",
+   "'40' -> '41' line 20: killed (FAIL)",
+   "' * ' -> ' + ' line 17: killed (FAIL)",
+   "' + ' -> ' - ' line 24: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800225FC": {
+  "executed_lines": 16,
+  "file": "gamecore/wave2/musyx/gen/func_800225FC.c",
+  "killed": 6,
+  "log": [
+   "'4' -> '5' line 22: killed (FAIL)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 20: SURVIVED (PASS)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "' >> ' -> ' << ' line 16: killed (FAIL)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 22: SURVIVED (PASS)",
+   "'127' -> '128' line 16: killed (FAIL)",
+   "'192' -> '193' line 17: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80022678": {
+  "executed_lines": 21,
+  "file": "gamecore/wave2/musyx/gen/func_80022678.c",
+  "killed": 4,
+  "log": [
+   "' < ' -> ' <= ' line 24: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 24: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 22: SURVIVED (PASS)",
+   "'pp_ld_u16(' -> 'pp_ld_s16(' line 24: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 30: killed (FAIL)",
+   "'0' -> '1' line 30: killed (FAIL)",
+   "' >> ' -> ' << ' line 25: killed (FAIL)",
+   "' + ' -> ' - ' line 25: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_80022A78": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_80022A78.c",
+  "killed": 6,
+  "log": [
+   "'128' -> '129' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "drop store line 16: killed (FAIL)",
+   "'0' -> '1' line 17: killed (FAIL)",
+   "' | ' -> ' & ' line 16: killed (FAIL)",
+   "'36' -> '37' line 16: killed (FAIL)"
+  ],
+  "mutants": 6
+ },
+ "func_80023520": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80023520.c",
+  "killed": 3,
+  "log": [
+   "'0x800233B0u' -> '0x800233B1u' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 16: killed (FAIL)",
+   "'48' -> '49' line 16: killed (FAIL)"
+  ],
+  "mutants": 3
+ },
+ "func_80023544": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80023544.c",
+  "killed": 2,
+  "log": [
+   "'0x800233B0u' -> '0x800233B1u' line 16: killed (FAIL)",
+   "'0' -> '1' line 16: killed (FAIL)"
+  ],
+  "mutants": 2
+ },
+ "func_80023E9C": {
+  "executed_lines": 190,
+  "file": "gamecore/wave2/musyx/overrides/func_80023E9C.c",
+  "killed": 23,
+  "log": [
+   "'4' -> '5' line 197: killed (FAIL)",
+   "'0' -> '1' line 159: killed (FAIL)",
+   "drop store line 143: killed (FAIL)",
+   "'0' -> '1' line 143: killed (FAIL)",
+   "' + ' -> ' - ' line 139: killed (FAIL)",
+   "' >= ' -> ' > ' line 193: killed (FAIL)",
+   "'16' -> '17' line 125: killed (FAIL)",
+   "'0' -> '1' line 149: killed (FAIL)",
+   "' + ' -> ' - ' line 169: killed (FAIL)",
+   "drop store line 111: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 116: killed (FAIL)",
+   "drop store line 213: killed (FAIL)",
+   "'0' -> '1' line 141: killed (FAIL)",
+   "'16' -> '17' line 124: killed (FAIL)",
+   "' + ' -> ' - ' line 166: killed (FAIL)",
+   "'0x800217E4u' -> '0x800217E5u' line 137: killed (FAIL)",
+   "' & ' -> ' | ' line 111: killed (FAIL)",
+   "' + ' -> ' - ' line 210: killed (FAIL)",
+   "' + ' -> ' - ' line 123: killed (FAIL)",
+   "' == ' -> ' != ' line 187: killed (FAIL)",
+   "'0' -> '1' line 232: killed (FAIL)",
+   "' + ' -> ' - ' line 144: killed (FAIL)",
+   "'0' -> '1' line 189: killed (FAIL)",
+   "' & ' -> ' | ' line 152: killed (FAIL)"
+  ],
+  "mutants": 24
+ },
+ "func_80024FB0": {
+  "executed_lines": 9,
+  "file": "gamecore/wave2/musyx/gen/func_80024FB0.c",
+  "killed": 2,
+  "log": [
+   "' != ' -> ' == ' line 16: killed (FAIL)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
+   "'0' -> '1' line 16: killed (FAIL)",
+   "'0x80038290u' -> '0x80038291u' line 16: SURVIVED (PASS)"
+  ],
+  "mutants": 4
+ },
+ "func_800250AC": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_800250AC.c",
+  "killed": 7,
+  "log": [
+   "'0x800586A8u' -> '0x800586A9u' line 17: killed (FAIL)",
+   "'0x800586A8u' -> '0x800586A9u' line 16: killed (FAIL)",
+   "'0x800586C0u' -> '0x800586C1u' line 16: killed (FAIL)",
+   "'0x800075E0u' -> '0x800075E1u' line 17: killed (FAIL)",
+   "'1' -> '2' line 16: killed (FAIL)",
+   "'0' -> '1' line 17: killed (FAIL)",
+   "'0x80006A00u' -> '0x80006A01u' line 16: killed (FAIL)",
+   "'0' -> '1' line 17: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_800254D4": {
+  "executed_lines": 12,
+  "file": "gamecore/wave2/musyx/gen/func_800254D4.c",
+  "killed": 0,
+  "log": [
+   "' + ' -> ' - ' line 36: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 36: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 36: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 36: SURVIVED (PASS)",
+   "'0x80056230u' -> '0x80056231u' line 36: SURVIVED (PASS)",
+   "'4608' -> '4609' line 36: SURVIVED (PASS)"
+  ],
+  "mutants": 6
+ },
+ "func_8002574C": {
+  "executed_lines": 10,
+  "file": "gamecore/wave2/musyx/gen/func_8002574C.c",
+  "killed": 0,
+  "log": [
+   "' * ' -> ' + ' line 26: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 26: SURVIVED (PASS)",
+   "'0' -> '1' line 26: SURVIVED (PASS)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 26: SURVIVED (PASS)",
+   "'0x8002D480u' -> '0x8002D481u' line 26: SURVIVED (PASS)"
+  ],
+  "mutants": 5
+ },
+ "func_80025D84": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_80025D84.c",
+  "killed": 5,
+  "log": [
+   "'2' -> '3' line 27: killed (TIMEOUT)",
+   "' < ' -> ' <= ' line 19: killed (TIMEOUT)",
+   "'2' -> '3' line 19: killed (TIMEOUT)",
+   "'0' -> '1' line 21: killed (TIMEOUT)",
+   "'pp_ld_u8(' -> 'pp_ld_s8(' line 21: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 21: killed (TIMEOUT)",
+   "' * ' -> ' + ' line 21: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 21: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_80025DC0": {
+  "executed_lines": 42,
+  "file": "gamecore/wave2/musyx/gen/func_80025DC0.c",
+  "killed": 3,
+  "log": [
+   "'0x8001061Cu' -> '0x8001061Du' line 90: killed (FAIL)",
+   "'1' -> '2' line 96: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 87: SURVIVED (PASS)",
+   "'0' -> '1' line 89: killed (FAIL)",
+   "'0x8002D480u' -> '0x8002D481u' line 87: SURVIVED (PASS)",
+   "' & ' -> ' | ' line 96: killed (FAIL)",
+   "drop store line 89: SURVIVED (PASS)",
+   "'0x8002D484u' -> '0x8002D485u' line 92: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_80025EB0": {
+  "executed_lines": 28,
+  "file": "gamecore/wave2/musyx/gen/func_80025EB0.c",
+  "killed": 4,
+  "log": [
+   "'40' -> '41' line 17: killed (FAIL)",
+   "'0' -> '1' line 38: killed (FAIL)",
+   "'400' -> '401' line 18: SURVIVED (PASS)",
+   "'0x80008590u' -> '0x80008591u' line 16: killed (FAIL)",
+   "' + ' -> ' - ' line 18: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 23: killed (FAIL)",
+   "'4512' -> '4513' line 33: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 32: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_80096130": {
+  "executed_lines": 18,
+  "file": "gamecore/wave2/musyx/overrides/func_80096130.c",
+  "killed": 4,
+  "log": [
+   "'0' -> '1' line 21: SURVIVED (PASS)",
+   "'12' -> '13' line 22: killed (FAIL)",
+   "' * ' -> ' + ' line 25: killed (FAIL)",
+   "'0x80138670u' -> '0x80138671u' line 25: SURVIVED (PASS)",
+   "drop store line 22: killed (FAIL)",
+   "'1' -> '2' line 18: SURVIVED (PASS)",
+   "'pp_ld_s16(' -> 'pp_ld_u16(' line 17: SURVIVED (PASS)",
+   "'0x80152770u' -> '0x80152771u' line 18: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800B0EA0": {
+  "executed_lines": 20,
+  "file": "gamecore/wave2/musyx/gen/func_800B0EA0.c",
+  "killed": 4,
+  "log": [
+   "' & ' -> ' | ' line 25: killed (FAIL)",
+   "' * ' -> ' + ' line 27: SURVIVED (PASS)",
+   "' & ' -> ' | ' line 25: killed (FAIL)",
+   "' + ' -> ' - ' line 25: SURVIVED (PASS)",
+   "' & ' -> ' | ' line 26: killed (FAIL)",
+   "'255' -> '256' line 22: SURVIVED (PASS)",
+   "' * ' -> ' + ' line 27: killed (FAIL)",
+   "' * ' -> ' + ' line 26: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "func_800B3704": {
+  "executed_lines": 26,
+  "file": "gamecore/wave2/musyx/gen/func_800B3704.c",
+  "killed": 5,
+  "log": [
+   "'40' -> '41' line 27: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 29: killed (FAIL)",
+   "' + ' -> ' - ' line 32: SURVIVED (PASS)",
+   "'1' -> '2' line 29: killed (FAIL)",
+   "'0' -> '1' line 32: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 21: killed (FAIL)",
+   "' + ' -> ' - ' line 26: killed (FAIL)",
+   "' + ' -> ' - ' line 22: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800B59F0": {
+  "executed_lines": 15,
+  "file": "gamecore/wave2/musyx/gen/func_800B59F0.c",
+  "killed": 2,
+  "log": [
+   "' == ' -> ' != ' line 27: killed (FAIL)",
+   "'0x8011AC94u' -> '0x8011AC95u' line 27: SURVIVED (PASS)",
+   "'32' -> '33' line 19: SURVIVED (PASS)",
+   "'0' -> '1' line 27: killed (FAIL)"
+  ],
+  "mutants": 4
+ },
+ "func_800F7F3C": {
+  "executed_lines": 66,
+  "file": "gamecore/wave2/musyx/gen/func_800F7F3C.c",
+  "killed": 4,
+  "log": [
+   "' == ' -> ' != ' line 24: SURVIVED (PASS)",
+   "'0x8014A108u' -> '0x8014A109u' line 80: killed (FAIL)",
+   "'0x8014A250u' -> '0x8014A251u' line 95: SURVIVED (PASS)",
+   "'0x8014A110u' -> '0x8014A111u' line 24: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 86: SURVIVED (PASS)",
+   "drop store line 99: killed (FAIL)",
+   "'6' -> '7' line 57: killed (FAIL)",
+   "' < ' -> ' <= ' line 20: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "func_800F857C": {
+  "executed_lines": 17,
+  "file": "gamecore/wave2/musyx/gen/func_800F857C.c",
+  "killed": 0,
+  "log": [
+   "'0x80138870u' -> '0x80138871u' line 51: SURVIVED (PASS)",
+   "' == ' -> ' != ' line 51: SURVIVED (PASS)"
+  ],
+  "mutants": 2
+ },
+ "music_control": {
+  "executed_lines": 70,
+  "file": "gamecore/wave2/musyx/gen/music_control.c",
+  "killed": 5,
+  "log": [
+   "' * ' -> ' + ' line 55: SURVIVED (PASS)",
+   "'0x8011B558u' -> '0x8011B559u' line 55: killed (FAIL)",
+   "'2' -> '3' line 56: killed (FAIL)",
+   "' + ' -> ' - ' line 56: killed (FAIL)",
+   "'20' -> '21' line 70: killed (FAIL)",
+   "'536' -> '537' line 51: killed (FAIL)",
+   "'pp_ld_s16(' -> 'pp_ld_u16(' line 34: SURVIVED (PASS)",
+   "'2' -> '3' line 81: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "music_seq_load": {
+  "executed_lines": 80,
+  "file": "gamecore/wave2/musyx/gen/music_seq_load.c",
+  "killed": 8,
+  "log": [
+   "'0x8011ADC0u' -> '0x8011ADC1u' line 53: killed (FAIL)",
+   "'0x8008D870u' -> '0x8008D871u' line 72: killed (FAIL)",
+   "'4' -> '5' line 55: killed (FAIL)",
+   "' + ' -> ' - ' line 72: killed (FAIL)",
+   "' + ' -> ' - ' line 94: killed (FAIL)",
+   "'0' -> '1' line 64: killed (FAIL)",
+   "drop store line 82: killed (FAIL)",
+   "'0x80151AE8u' -> '0x80151AE9u' line 44: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "sound_bank_unload": {
+  "executed_lines": 65,
+  "file": "gamecore/wave2/musyx/gen/sound_bank_unload.c",
+  "killed": 6,
+  "log": [
+   "'0' -> '1' line 100: killed (FAIL)",
+   "'0' -> '1' line 98: killed (FAIL)",
+   "'0x8013FE90u' -> '0x8013FE91u' line 56: killed (FAIL)",
+   "'0x80123498u' -> '0x80123499u' line 58: killed (FAIL)",
+   "'32' -> '33' line 59: SURVIVED (PASS)",
+   "'pp_ld_s16(' -> 'pp_ld_u16(' line 101: SURVIVED (PASS)",
+   "'1' -> '2' line 56: killed (FAIL)",
+   "' == ' -> ' != ' line 60: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "sound_loop_set": {
+  "executed_lines": 27,
+  "file": "gamecore/wave2/musyx/overrides/sound_loop_set.c",
+  "killed": 7,
+  "log": [
+   "'0' -> '1' line 23: killed (FAIL)",
+   "'0' -> '1' line 23: SURVIVED (PASS)",
+   "' != ' -> ' == ' line 24: killed (FAIL)",
+   "'0x800B3B4Cu' -> '0x800B3B4Du' line 39: killed (FAIL)",
+   "' != ' -> ' == ' line 35: killed (FAIL)",
+   "' + ' -> ' - ' line 31: killed (FAIL)",
+   "'2' -> '3' line 34: killed (FAIL)",
+   "'0' -> '1' line 35: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "sound_position_update": {
+  "executed_lines": 29,
+  "file": "gamecore/wave2/musyx/gen/sound_position_update.c",
+  "killed": 3,
+  "log": [
+   "'8' -> '9' line 61: killed (FAIL)",
+   "' + ' -> ' - ' line 59: killed (FAIL)",
+   "' == ' -> ' != ' line 56: SURVIVED (PASS)",
+   "'2' -> '3' line 60: killed (FAIL)",
+   "' >= ' -> ' > ' line 39: SURVIVED (PASS)",
+   "'16' -> '17' line 35: SURVIVED (PASS)",
+   "'pp_ld_s8(' -> 'pp_ld_u8(' line 56: SURVIVED (PASS)",
+   "'20' -> '21' line 56: SURVIVED (PASS)"
+  ],
+  "mutants": 8
+ },
+ "sound_priority_set": {
+  "executed_lines": 55,
+  "file": "gamecore/wave2/musyx/gen/sound_priority_set.c",
+  "killed": 8,
+  "log": [
+   "'24' -> '25' line 82: killed (FAIL)",
+   "'0x80146138u' -> '0x80146139u' line 76: killed (FAIL)",
+   "' + ' -> ' - ' line 69: killed (FAIL)",
+   "' + ' -> ' - ' line 69: killed (FAIL)",
+   "' + ' -> ' - ' line 80: killed (FAIL)",
+   "' == ' -> ' != ' line 72: killed (FAIL)",
+   "' * ' -> ' + ' line 69: killed (FAIL)",
+   "' + ' -> ' - ' line 86: killed (FAIL)"
+  ],
+  "mutants": 8
+ },
+ "voice_stop_2": {
+  "executed_lines": 31,
+  "file": "gamecore/wave2/musyx/overrides/voice_stop_2.c",
+  "killed": 4,
+  "log": [
+   "' + ' -> ' - ' line 30: SURVIVED (PASS)",
+   "'0x800A2504u' -> '0x800A2505u' line 42: killed (FAIL)",
+   "' + ' -> ' - ' line 31: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 24: killed (FAIL)",
+   "' + ' -> ' - ' line 25: killed (FAIL)",
+   "' >= ' -> ' > ' line 22: SURVIVED (PASS)",
+   "' + ' -> ' - ' line 43: killed (FAIL)"
+  ],
+  "mutants": 7
+ }
+}

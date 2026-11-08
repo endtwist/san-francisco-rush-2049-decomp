@@ -1,0 +1,13 @@
+# title -> START -> A x6 (players, mode, track, car ...) -> race (tools/port2/musyx/emu race flow)
+# gas held, released, re-applied: engine at several RPMs. Units: controller-0 polls.
+1800 1815 0 10
+2400 2415 0 80
+3000 3015 0 80
+3600 3615 0 80
+4200 4215 0 80
+4800 4815 0 80
+5400 5415 0 80
+6600 9600 0 80
+11000 14000 0 80
+14000 15000 0 0
+15000 18000 0 80

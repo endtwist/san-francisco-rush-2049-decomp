@@ -1,0 +1,46 @@
+image,addr,kind,rom_symbols_name,rom_symbols_size,conveyor_size,note
+static,0x800013D4,rom_symbols_only,func_800013D4,8,,inside viEnableAccum (0x800013C0+28)
+static,0x800013EC,rom_symbols_only,func_800013EC,8,,inside viDisableAccum (0x800013DC+24)
+static,0x800014E8,rom_symbols_only,func_800014E8,8,,inside viUpdateTime (0x800013F4+252)
+static,0x80001534,rom_symbols_only,func_80001534,8,,inside viScheduleTick (0x800014F0+76)
+static,0x80001570,rom_symbols_only,func_80001570,8,,inside viAddTicks (0x8000153C+60)
+static,0x800015AC,rom_symbols_only,func_800015AC,8,,inside viGetTimeToDeadline (0x80001578+68)
+static,0x800015B4,rom_symbols_only,func_800015B4,8,,inside viGetTimeToDeadline (0x80001578+68)
+static,0x800015E4,rom_symbols_only,func_800015E4,12,,inside viStub (0x800015DC+20)
+static,0x80001EC4,rom_symbols_only,func_80001EC4,8,,inside get_viewport_pos (0x80001E84+72)
+static,0x80001F24,rom_symbols_only,func_80001F24,8,,inside get_viewport_offset (0x80001ECC+96)
+static,0x8000CF90,rom_symbols_only,handle_CpU,52,,inside __osSendInterrupt (0x8000CEDC+232)
+static,0x800277D0,rom_symbols_only,func_800277D0,244,,outside conveyor text
+static,0x800278C4,rom_symbols_only,func_800278C4,640,,outside conveyor text
+static,0x80027B44,rom_symbols_only,func_80027B44,652,,outside conveyor text
+static,0x8002C5E0,rom_symbols_only,dcache_create_dirty_8002C5E0,28,,outside conveyor text
+static,0x8000D298,conveyor_only,,,8,__osExceptionPanic
+static,0x800013C0,size_differs,func_800013C0,20,28,viEnableAccum
+static,0x800013DC,size_differs,func_800013DC,16,24,viDisableAccum
+static,0x800013F4,size_differs,func_800013F4,244,252,viUpdateTime
+static,0x800014F0,size_differs,func_800014F0,68,76,viScheduleTick
+static,0x8000153C,size_differs,func_8000153C,52,60,viAddTicks
+static,0x80001578,size_differs,func_80001578,52,68,viGetTimeToDeadline
+static,0x800015DC,size_differs,func_800015DC,8,20,viStub
+static,0x80001E84,size_differs,func_80001E84,64,72,get_viewport_pos
+static,0x80001ECC,size_differs,func_80001ECC,88,96,get_viewport_offset
+static,0x8000CEDC,size_differs,send_mesg,180,232,__osSendInterrupt
+static,0x8000D11C,size_differs,__osDispatchThread,388,380,__osDispatchThread
+game,0x80102440,rom_symbols_only,func_80102440,8,,in opaque run op_80102440 (+8 B)
+game,0x80103D18,rom_symbols_only,func_80103D18,8,,in opaque run op_80103d18 (+16 B)
+game,0x80103D20,rom_symbols_only,func_80103D20,8,,in opaque run op_80103d18 (+16 B)
+game,0x801046FC,rom_symbols_only,func_801046FC,8,,in opaque run op_801046fc (+860 B)
+game,0x80104704,rom_symbols_only,func_80104704,1040,,in opaque run op_801046fc (+860 B)
+game,0x80105478,rom_symbols_only,func_80105478,8,,in opaque run op_80105478 (+8 B)
+game,0x8010A534,rom_symbols_only,func_8010A534,8,,in opaque run op_8010a534 (+8 B)
+game,0x8010C024,rom_symbols_only,func_8010C024,8,,in opaque run op_8010c024 (+8 B)
+game,0x8010C7E4,rom_symbols_only,func_8010C7E4,8,,in opaque run op_8010c7e4 (+16 B)
+game,0x8010C7EC,rom_symbols_only,func_8010C7EC,8,,in opaque run op_8010c7e4 (+16 B)
+game,0x8010E8AC,rom_symbols_only,func_8010E8AC,8,,in opaque run op_8010e8ac (+8 B)
+game,0x8010F210,rom_symbols_only,func_8010F210,8,,in opaque run op_8010f210 (+8 B)
+game,0x8010FBA4,rom_symbols_only,func_8010FBA4,8,,in opaque run op_8010fba4 (+16 B)
+game,0x8010FBAC,rom_symbols_only,func_8010FBAC,8,,in opaque run op_8010fba4 (+16 B)
+game,0x80104A58,conveyor_only,,,188,highscore_entry_anim
+game,0x8010FD60,size_differs,func_8010FD60,32,28,func_8010FD60
+ovl1,0x803AF744,size_differs,ovl1_func_803AF744,572,564,func_803AF744
+ovl2,0x803936A8,size_differs,ovl2_func_803936A8,1176,1164,func_803936A8

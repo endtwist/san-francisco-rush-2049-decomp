@@ -1,0 +1,42 @@
+[
+ {
+  "name": "stunt1",
+  "px_diff_pct": 0.0022786458333333335,
+  "px_diff_gt4_pct": 0.001953125,
+  "f32_floor_pct": 0.0009765625,
+  "f32_floor_gt4_pct": 0.0009765625,
+  "ok": true
+ },
+ {
+  "name": "stunt2",
+  "px_diff_pct": 0.0013020833333333335,
+  "px_diff_gt4_pct": 0.0,
+  "f32_floor_pct": 0.001953125,
+  "f32_floor_gt4_pct": 0.0006510416666666667,
+  "ok": true
+ },
+ {
+  "name": "stunt3",
+  "px_diff_pct": 0.011393229166666666,
+  "px_diff_gt4_pct": 0.007161458333333333,
+  "f32_floor_pct": 0.0078125,
+  "f32_floor_gt4_pct": 0.0048828125,
+  "ok": true
+ },
+ {
+  "name": "stunt4",
+  "px_diff_pct": 0.0006510416666666667,
+  "px_diff_gt4_pct": 0.00032552083333333337,
+  "f32_floor_pct": 0.0009765625,
+  "f32_floor_gt4_pct": 0.0006510416666666667,
+  "ok": true
+ },
+ {
+  "name": "obstacle1",
+  "px_diff_pct": 0.00032552083333333337,
+  "px_diff_gt4_pct": 0.00032552083333333337,
+  "f32_floor_pct": 0.0,
+  "f32_floor_gt4_pct": 0.0,
+  "ok": true
+ }
+]

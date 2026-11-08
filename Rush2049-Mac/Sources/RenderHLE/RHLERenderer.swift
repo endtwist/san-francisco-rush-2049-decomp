@@ -1,0 +1,488 @@
+// RenderHLE — Metal renderer for the normalized draw list (docs/065 sec. 4, 12).
+//
+// App API (docs/065 sec. 12):
+//   let r = RHLERenderer(device: dev, colorFormat: .bgra8Unorm, depthFormat: .depth32Float,
+//                        resources: resourcesFolderURL)!          // precompiles every census pipeline
+//   r.config.aspect = Float(view.bounds.width / view.bounds.height)
+//   per frame:  let frame = try RHLEFrame(packed: blob)            // rdl_pack_frame()
+//               r.encode(frame, into: encoder, width: w, height: h) // inside the app's render pass
+//   offscreen:  r.render(frame, width: 640, height: 476) -> RGBA8 bytes
+//
+// What it does per draw: combiner key -> generated fragment function (uber
+// fallback), render mode -> blend/depth state, tiles -> key-indexed texture
+// cache (resources folder replacements at any resolution), object calls ->
+// GLB substitutes from the resources folder (same MV/P/viewport), widescreen
+// (3D widened, 2D centred 4:3), hi-res (framebuffer-normalized positions,
+// N64 mip selection at native resolution).
+
+import Foundation
+import Metal
+import simd
+
+struct RHLEDrawU {
+    var c0 = SIMD4<Int32>(), c1 = SIMD4<Int32>(), a0 = SIMD4<Int32>(), a1 = SIMD4<Int32>()
+    var prim = SIMD4<Float>(), env = SIMD4<Float>(), fogc = SIMD4<Float>(), blendc = SIMD4<Float>(), fill = SIMD4<Float>()
+    var tile: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>) =
+        (.zero, .zero, .zero, .zero, .zero, .zero, .zero, .zero)
+    var tsize: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>) =
+        (.zero, .zero, .zero, .zero, .zero, .zero, .zero, .zero)
+    var mode = SIMD4<Int32>(), bl0 = SIMD4<Int32>(), bl1 = SIMD4<Int32>(), lod = SIMD4<Int32>()
+    var misc = SIMD4<Float>()
+}
+
+struct RHLEGlbU {
+    var mvpf = matrix_identity_float4x4
+    var mv = matrix_identity_float4x4
+    var factor = SIMD4<Float>(1, 1, 1, 1)
+    var lightCol: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>) = (.zero, .zero, .zero)
+    var lightDir: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>) = (.zero, .zero, .zero)
+    var flags = SIMD4<Int32>()
+    var fog = SIMD4<Float>()
+}
+
+public struct RHLERenderStats {
+    public var drawsSubmitted = 0
+    public var drawsSkipped = 0       // depth-buffer clears drawn into the z image, empty draws
+    public var triangles = 0
+    public var generatedDraws = 0     // drawn with a generated combiner function
+    public var uberDraws = 0          // drawn with the uber fallback
+    public var uberKeys: Set<String> = []
+    public var unmodelled = 0         // draws using RDP features not modelled (detail/sharpen LOD)
+    public var objectsHidden = 0
+    public var callsSubstituted = 0   // object calls drawn from a GLB
+    public var texturesBound = 0
+    public var texturesSubstituted = 0
+    public var pipelines = 0
+}
+
+public struct RHLEConfig {
+    /// Output aspect (width/height); 4/3 = original. Wider values widen the
+    /// 3D view (pair with RdlParams.clip_x_scale / rdl_set_host_view so the
+    /// geometry outside 4:3 is not culled) and keep 2D rects 4:3 centred.
+    public var aspect: Float = 4.0 / 3.0
+    /// Draws attributed to these object names are not drawn.
+    public var hiddenObjects: Set<String> = []
+    /// Draw models/<OBJ>_LOD<n>.glb / <OBJ>.glb instead of the game's geometry.
+    public var substituteModels = true
+    /// Validation: false forces the uber combiner for every draw.
+    public var useGenerated = true
+    public init() {}
+}
+
+public final class RHLERenderer {
+    public let device: MTLDevice
+    let queue: MTLCommandQueue
+    let library: MTLLibrary
+    public let colorFormat: MTLPixelFormat
+    public let depthFormat: MTLPixelFormat
+    public let sampleCount: Int
+    var pipelines: [String: MTLRenderPipelineState] = [:]
+    var depthStates: [String: MTLDepthStencilState] = [:]
+    var samplers: [String: MTLSamplerState] = [:]
+    public var stats = RHLERenderStats()
+    public var config = RHLEConfig()
+    public let textures: RHLETextureCache
+    public let models: RHLEModelLibrary
+    var ring: [MTLBuffer] = []
+    var ringIndex = 0
+    let dummy: MTLTexture
+
+    /// Single resources folder (docs/056 sec. 9): textures/<KEY>.png,
+    /// textures/aliases.json, models/<OBJ>[_LOD<n>].glb.
+    public var resources: URL? {
+        get { textures.resources }
+        set { textures.setResources(newValue); models.setResources(newValue) }
+    }
+
+    public init?(device: MTLDevice? = nil, colorFormat: MTLPixelFormat = .rgba8Unorm, depthFormat: MTLPixelFormat = .depth32Float,
+                 sampleCount: Int = 1, resources: URL? = nil, precompile: Bool = true) {
+        guard let dev = device ?? MTLCreateSystemDefaultDevice(), let q = dev.makeCommandQueue() else { return nil }
+        self.device = dev
+        queue = q
+        self.colorFormat = colorFormat
+        self.depthFormat = depthFormat
+        self.sampleCount = sampleCount
+        do { library = try dev.makeLibrary(source: RHLEShaders.librarySource, options: nil) } catch {
+            FileHandle.standardError.write("RHLE shader compile failed: \(error)\n".data(using: .utf8)!)
+            return nil
+        }
+        textures = RHLETextureCache(device: dev, resources: resources)
+        models = RHLEModelLibrary(device: dev, resources: resources)
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 1, height: 1, mipmapped: false)
+        let t = dev.makeTexture(descriptor: d)!
+        var w: UInt32 = 0xFFFFFFFF
+        t.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: &w, bytesPerRow: 4)
+        dummy = t
+        if precompile { _ = self.precompile() }
+    }
+
+    // MARK: pipelines
+
+    public enum BlendKind: Int { case opaque = 0, alpha = 1, additive = 2, mulDst = 3 }
+
+    /// Create every pipeline the census lists (generated functions x blend
+    /// kind), plus the uber fallback and the GLB-substitute variants, so
+    /// nothing is compiled while the game runs. Returns (count, ms).
+    @discardableResult
+    public func precompile() -> (pipelines: Int, ms: Double) {
+        let t0 = Date()
+        for (fn, bk) in RHLECombinersGen.pipelines {
+            _ = pipeline(fragment: fn, blend: BlendKind(rawValue: bk) ?? .opaque, glb: false)
+            _ = pipeline(fragment: fn, blend: BlendKind(rawValue: bk) ?? .opaque, glb: true)
+        }
+        for bk in [BlendKind.opaque, .alpha, .additive, .mulDst] { _ = pipeline(fragment: "rhle_fs", blend: bk, glb: false) }
+        return (pipelines.count, Date().timeIntervalSince(t0) * 1000)
+    }
+
+    func pipeline(fragment: String, blend: BlendKind, glb: Bool) -> MTLRenderPipelineState? {
+        let key = "\(fragment)|\(blend.rawValue)|\(glb ? 1 : 0)"
+        if let p = pipelines[key] { return p }
+        guard let ff = library.makeFunction(name: fragment) else { return nil }
+        let d = MTLRenderPipelineDescriptor()
+        d.vertexFunction = library.makeFunction(name: glb ? "rhle_vs_glb" : "rhle_vs")
+        d.fragmentFunction = ff
+        d.colorAttachments[0].pixelFormat = colorFormat
+        d.depthAttachmentPixelFormat = depthFormat
+        d.rasterSampleCount = sampleCount
+        let ca = d.colorAttachments[0]!
+        switch blend {
+        case .opaque: ca.isBlendingEnabled = false
+        case .alpha:
+            ca.isBlendingEnabled = true
+            ca.sourceRGBBlendFactor = .sourceAlpha; ca.destinationRGBBlendFactor = .oneMinusSourceAlpha
+            ca.sourceAlphaBlendFactor = .zero; ca.destinationAlphaBlendFactor = .one
+        case .additive:
+            ca.isBlendingEnabled = true
+            ca.sourceRGBBlendFactor = .sourceAlpha; ca.destinationRGBBlendFactor = .one
+            ca.sourceAlphaBlendFactor = .zero; ca.destinationAlphaBlendFactor = .one
+        case .mulDst:
+            ca.isBlendingEnabled = true
+            ca.sourceRGBBlendFactor = .sourceAlpha; ca.destinationRGBBlendFactor = .zero
+            ca.sourceAlphaBlendFactor = .zero; ca.destinationAlphaBlendFactor = .one
+        }
+        let p = try? device.makeRenderPipelineState(descriptor: d)
+        pipelines[key] = p
+        stats.pipelines = pipelines.count
+        return p
+    }
+
+    func depthState(compare: Bool, update: Bool) -> MTLDepthStencilState? {
+        let key = "\(compare)\(update)"
+        if let s = depthStates[key] { return s }
+        let d = MTLDepthStencilDescriptor()
+        d.depthCompareFunction = compare ? .lessEqual : .always
+        d.isDepthWriteEnabled = update
+        let s = device.makeDepthStencilState(descriptor: d)
+        depthStates[key] = s
+        return s
+    }
+
+    /// Address modes follow the docs/062 effective mode of the decoded image:
+    /// a clamped axis was decoded at tile size (mask repeats inside baked in),
+    /// a wrapped/mirrored axis at its 2^mask period.
+    func sampler(modeS: Int, modeT: Int, linear: Bool, mip: Bool = false) -> MTLSamplerState? {
+        func mode(_ m: Int) -> MTLSamplerAddressMode { m == 2 ? .clampToEdge : (m == 1 ? .mirrorRepeat : .repeat) }
+        let key = "\(modeS)\(modeT)\(linear)\(mip)"
+        if let s = samplers[key] { return s }
+        let d = MTLSamplerDescriptor()
+        d.sAddressMode = mode(modeS); d.tAddressMode = mode(modeT)
+        d.minFilter = linear ? .linear : .nearest
+        d.magFilter = linear ? .linear : .nearest
+        if mip { d.mipFilter = .linear }
+        d.normalizedCoordinates = true
+        let s = device.makeSamplerState(descriptor: d)
+        samplers[key] = s
+        return s
+    }
+
+    static func shiftFactor(_ sh: Int) -> Float {
+        if sh == 0 { return 1 }
+        if sh <= 10 { return 1 / Float(1 << sh) }
+        return Float(1 << (16 - sh))
+    }
+
+    /// Final-cycle blender -> fixed-function blend kind (docs/065 sec. 4.3).
+    /// Mirrored by tools/render/gen_combiners.py blend_kind().
+    static func blendKind(omL: UInt32, cycle: Int) -> (BlendKind, finalInShader: Bool, bl0: SIMD4<Int32>, bl1: SIMD4<Int32>, cyc0InShader: Bool) {
+        let forceBl = omL & 0x4000 != 0
+        let bl0 = SIMD4<Int32>(Int32((omL >> 30) & 3), Int32((omL >> 26) & 3), Int32((omL >> 22) & 3), Int32((omL >> 18) & 3))
+        let bl1c = SIMD4<Int32>(Int32((omL >> 28) & 3), Int32((omL >> 24) & 3), Int32((omL >> 20) & 3), Int32((omL >> 16) & 3))
+        let finalBl = cycle == 1 ? bl1c : bl0
+        var bl1 = finalBl
+        let cyc0 = cycle == 1 && bl0.x != 1 && bl0.z != 1 && !(bl0.x == 0 && bl0.z == 0 && bl0.y == 0)
+        // Final blender cycle. In-shader formula: rgb = P*A + M*B.
+        //  - M = MEM with FORCE_BL: fixed-function blending (shader outputs P, A).
+        //  - M = MEM without FORCE_BL (AA opaque surfaces): opaque P (edge AA ignored).
+        //  - no MEM operand: evaluated in the shader, written opaque.
+        //  - copy / fill: pass-through.
+        var blend = BlendKind.opaque
+        var inShader = true
+        let passP = finalBl.x == 1 ? Int32(0) : finalBl.x
+        if cycle <= 1 {
+            if finalBl.z == 1 || finalBl.x == 1 {
+                if forceBl && finalBl.z == 1 {
+                    inShader = false
+                    switch finalBl.w {
+                    case 0: blend = .alpha        // P*A + MEM*(1-A)
+                    case 1, 2: blend = .additive  // P*A + MEM*(MEM_A|1)
+                    default: blend = .mulDst      // P*A + MEM*0
+                    }
+                } else {
+                    bl1 = SIMD4(0, 3, passP, 0)   // 0*0 + P*1
+                }
+            }
+        } else {
+            bl1 = SIMD4(0, 3, 0, 0)               // combined colour as is
+        }
+        return (blend, inShader, bl0, bl1, cyc0)
+    }
+
+    // MARK: per-draw state
+
+    struct DrawState {
+        var u = RHLEDrawU()
+        var fragment = "rhle_fs"
+        var generated = false
+        var blend = BlendKind.opaque
+        var zcmp = false, zupd = false, decal = false
+        var linear = false
+    }
+
+    func drawState(_ d: RHLEDraw, sx: Float) -> DrawState {
+        var s = DrawState()
+        let omH = d.omH, omL = d.omL
+        let cyc = Int((omH >> 20) & 3)
+        let w0 = d.combW0, w1 = d.combW1
+        s.u.c0 = SIMD4(Int32((w0 >> 20) & 0xF), Int32((w1 >> 28) & 0xF), Int32((w0 >> 15) & 0x1F), Int32((w1 >> 15) & 0x7))
+        s.u.a0 = SIMD4(Int32((w0 >> 12) & 0x7), Int32((w1 >> 12) & 0x7), Int32((w0 >> 9) & 0x7), Int32((w1 >> 9) & 0x7))
+        s.u.c1 = SIMD4(Int32((w0 >> 5) & 0xF), Int32((w1 >> 24) & 0xF), Int32(w0 & 0x1F), Int32((w1 >> 6) & 0x7))
+        s.u.a1 = SIMD4(Int32((w1 >> 21) & 0x7), Int32((w1 >> 3) & 0x7), Int32((w1 >> 18) & 0x7), Int32(w1 & 0x7))
+        func c4(_ a: SIMD4<UInt8>) -> SIMD4<Float> { SIMD4(Float(a.x), Float(a.y), Float(a.z), Float(a.w)) / 255 }
+        s.u.prim = c4(d.prim); s.u.env = c4(d.env); s.u.fogc = c4(d.fogc); s.u.blendc = c4(d.blendc)
+        let f16 = d.fillColor >> 16
+        s.u.fill = SIMD4(Float((f16 >> 11) & 31) / 31, Float((f16 >> 6) & 31) / 31, Float((f16 >> 1) & 31) / 31, 1)
+        s.linear = ((omH >> 12) & 3) == 2 && cyc != 2
+        var ac: Int32 = 0
+        if omL & 3 == 1 { ac = 1 }
+        let forceBl = omL & 0x4000 != 0
+        if omL & 0x2000 != 0 && !forceBl { ac = 2 }       // ALPHA_CVG_SEL: texture-edge cut-out
+        s.u.mode = SIMD4(Int32(cyc), Int32(d.kind), ac, 0)
+        let bk = RHLERenderer.blendKind(omL: omL, cycle: cyc)
+        s.u.bl0 = bk.bl0; s.u.bl1 = bk.bl1
+        if bk.cyc0InShader { s.u.mode.w = 1 }
+        s.blend = bk.0
+        s.u.misc = SIMD4(Float(d.primLod) / 255, (omL & 4) != 0 ? Float(d.primZ) / 32767 : -1, bk.finalInShader ? 1 : 0, sx)
+        s.zcmp = (omL >> 4) & 1 == 1 && d.geomBits & 1 == 1 || ((omL >> 4) & 1 == 1 && d.kind != 0)
+        s.zupd = (omL >> 5) & 1 == 1
+        s.decal = (omL >> 10) & 3 == 3
+        // fragment function: generated per combiner key, else uber
+        if cyc == 3 { s.fragment = "rhle_fs_fill"; s.generated = true }
+        else if cyc == 2 { s.fragment = "rhle_fs_copy"; s.generated = true }
+        else if let fn = RHLECombinersGen.functions[RHLECombinersGen.Key(w0: w0, w1: w1, cycle: UInt32(cyc))] {
+            s.fragment = fn; s.generated = true
+        }
+        if !config.useGenerated { s.fragment = "rhle_fs"; s.generated = false }
+        return s
+    }
+
+    // MARK: encode
+
+    func vertexBuffer(_ data: Data) -> MTLBuffer? {
+        let n = max(16, data.count)
+        if ring.count < 3 { ring.append(device.makeBuffer(length: n, options: .storageModeShared)!) }
+        ringIndex = (ringIndex + 1) % ring.count
+        if ring[ringIndex].length < n { ring[ringIndex] = device.makeBuffer(length: n * 3 / 2, options: .storageModeShared)! }
+        let b = ring[ringIndex]
+        data.withUnsafeBytes { b.contents().copyMemory(from: $0.baseAddress!, byteCount: data.count) }
+        return b
+    }
+
+    /// Encode one frame into an open render pass of `width` x `height` target
+    /// pixels (colour + depth attachments in this renderer's formats). The
+    /// renderer keeps up to 3 frames of vertex data in flight.
+    public func encode(_ frame: RHLEFrame, into enc: MTLRenderCommandEncoder, width: Int, height: Int, onlyDraw: Int? = nil) {
+        textures.beginFrame()
+        guard let vbuf = vertexBuffer(frame.vertexData) else { return }
+        enc.setVertexBuffer(vbuf, offset: 0, index: 0)
+        enc.setCullMode(.none)    // face culling was done by the interpreter (ucode semantics)
+        enc.setDepthClipMode(.clamp)  // F3DEX2.NoN: no near clipping; the RDP clamps z (HUD 3D icons)
+        let fbW = Float(frame.fbW), fbH = Float(frame.fbH)
+        let sx = Float(width) / fbW, sy = Float(height) / fbH
+        let squeeze = (4.0 / 3.0) / config.aspect
+        // substituted object calls
+        var subst: [Int: RHLEModel] = [:]       // call index -> model
+        if config.substituteModels && !models.isEmpty {
+            for (ci, c) in frame.calls.enumerated() where c.objectIndex >= 0 && c.objectIndex < frame.objects.count {
+                if let m = models.model(name: frame.objects[c.objectIndex].name, lod: c.lod) { subst[ci] = m }
+            }
+        }
+        var zimg: UInt32 = 0
+        let lastCimg = frame.draws.last?.cimgAddr ?? 0
+        for (i, d) in frame.draws.enumerated() {
+            if let only = onlyDraw, i > only { break }
+            if d.n == 0 { stats.drawsSkipped += 1; continue }
+            let name = frame.objectName(ofDraw: d)
+            if !name.isEmpty && config.hiddenObjects.contains(name) { stats.objectsHidden += 1; continue }
+            if d.kind == 2 && i + 1 < frame.draws.count && zimg == 0 && d.cimgAddr != lastCimg { zimg = d.cimgAddr }
+            if d.kind == 2 && d.cimgAddr == zimg && zimg != 0 { stats.drawsSkipped += 1; continue }   // z clear
+            if d.call >= 0, let m = subst[d.call] {
+                let c = frame.calls[d.call]
+                if i == c.firstDraw { drawModel(m, call: c, frame: frame, enc: enc, width: width, height: height, sx: sx, sy: sy, squeeze: squeeze) }
+                continue
+            }
+            var xform = SIMD4<Float>(squeeze, 0, 0, 0)
+            enc.setVertexBytes(&xform, length: MemoryLayout<SIMD4<Float>>.stride, index: 1)
+            var s = drawState(d, sx: sx)
+            if (d.omH >> 17) & 3 != 0 && (d.omH >> 20) & 3 == 1 && d.omH & 0x10000 != 0 { stats.unmodelled += 1 }
+            let cyc = Int((d.omH >> 20) & 3)
+            var tiles = [SIMD4<Float>](repeating: .zero, count: 8), tsizes = [SIMD4<Float>](repeating: .zero, count: 8)
+            let lodOn = cyc == 1 && (d.omH & 0x10000) != 0 && d.kind == 0
+            for k in 0..<8 {
+                guard k < d.tiles.count else {
+                    enc.setFragmentTexture(dummy, index: k)
+                    enc.setFragmentSamplerState(sampler(modeS: 2, modeT: 2, linear: false), index: k)
+                    continue
+                }
+                let t = d.tiles[k]
+                var tile = SIMD4<Float>(RHLERenderer.shiftFactor(t.shifts), RHLERenderer.shiftFactor(t.shiftt),
+                                        Float(t.uls) / 4, Float(t.ult) / 4)
+                if d.kind == 1 { tile.x = 1; tile.y = 1 }   // rects: st already per-pixel texel coords
+                var tsize = SIMD4<Float>(1, 1, s.linear ? 1 : 0, 0)
+                var tex: MTLTexture = dummy
+                var modeS = (t.cms & 2 != 0 || t.masks == 0) ? 2 : (t.cms & 1), modeT = (t.cmt & 2 != 0 || t.maskt == 0) ? 2 : (t.cmt & 1)
+                var mip = false
+                if k < d.tex.count, d.tex[k] >= 0, let e = textures.texture(d.tex[k], of: frame) {
+                    tex = e.texture
+                    mip = e.mipmapped
+                    stats.texturesBound += 1
+                    if e.substituted { stats.texturesSubstituted += 1 }
+                    // sample in the ORIGINAL texel space even when substituted
+                    let info = frame.textures[d.tex[k]]
+                    tsize = SIMD4(Float(info.w), Float(info.h), s.linear ? 1 : 0, 1)
+                    modeS = info.modeS; modeT = info.modeT
+                }
+                tiles[k] = tile; tsizes[k] = tsize
+                enc.setFragmentTexture(tex, index: k)
+                enc.setFragmentSamplerState(sampler(modeS: modeS, modeT: modeT, linear: s.linear || mip, mip: mip), index: k)
+            }
+            s.u.tile = (tiles[0], tiles[1], tiles[2], tiles[3], tiles[4], tiles[5], tiles[6], tiles[7])
+            s.u.tsize = (tsizes[0], tsizes[1], tsizes[2], tsizes[3], tsizes[4], tsizes[5], tsizes[6], tsizes[7])
+            s.u.lod = SIMD4(lodOn ? 1 : 0, Int32(max(0, d.tiles.count - 1)), 0, 0)
+            guard setState(s, d: d, enc: enc, width: width, height: height, sx: sx, sy: sy, squeeze: squeeze, glb: false) else { continue }
+            enc.setFragmentBytes(&s.u, length: MemoryLayout<RHLEDrawU>.stride, index: 0)
+            enc.drawPrimitives(type: .triangle, vertexStart: d.first, vertexCount: d.n)
+            stats.drawsSubmitted += 1
+            stats.triangles += d.n / 3
+            if s.generated { stats.generatedDraws += 1 } else {
+                stats.uberDraws += 1
+                stats.uberKeys.insert(String(format: "%06X:%08X:c%d", d.combW0, d.combW1, cyc))
+            }
+        }
+        textures.endFrame()
+    }
+
+    /// Pipeline, depth, bias, scissor. false = nothing visible (skip).
+    func setState(_ s: DrawState, d: RHLEDraw, enc: MTLRenderCommandEncoder, width: Int, height: Int, sx: Float, sy: Float,
+                  squeeze: Float, glb: Bool) -> Bool {
+        guard let ps = pipeline(fragment: s.fragment, blend: s.blend, glb: glb) else { return false }
+        enc.setRenderPipelineState(ps)
+        enc.setDepthStencilState(depthState(compare: s.zcmp, update: s.zupd))
+        if s.decal { enc.setDepthBias(-4, slopeScale: -1, clamp: 0) } else { enc.setDepthBias(0, slopeScale: 0, clamp: 0) }
+        // scissor (10.2 fb px -> target px). Widescreen: a full-width scissor
+        // opens to the whole target; a partial one follows the centred 4:3 squeeze.
+        let fbW = Float(width) / sx
+        func mapX(_ fbx: Float) -> Float { (Float(width) / 2) + (fbx * sx - Float(width) / 2) * squeeze }
+        let fullW = d.scissor[0] == 0 && Float(d.scissor[2]) / 4 >= fbW
+        let x0 = fullW ? 0 : max(0, Int(mapX(Float(d.scissor[0]) / 4))), y0 = max(0, Int(Float(d.scissor[1]) / 4 * sy))
+        let x1 = fullW ? width : min(width, Int(mapX(Float(d.scissor[2]) / 4).rounded(.up)))
+        let y1 = min(height, Int((Float(d.scissor[3]) / 4 * sy).rounded(.up)))
+        if x1 <= x0 || y1 <= y0 { stats.drawsSkipped += 1; return false }
+        enc.setScissorRect(MTLScissorRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0))
+        return true
+    }
+
+    /// GLB substitute for one object call (docs/065 sec. 6).
+    func drawModel(_ m: RHLEModel, call c: RHLEObjCall, frame: RHLEFrame, enc: MTLRenderCommandEncoder, width: Int, height: Int,
+                   sx: Float, sy: Float, squeeze: Float) {
+        guard c.drawCount > 0 else { return }
+        stats.callsSubstituted += 1
+        // N64 viewport -> framebuffer clip (same mapping as the interpreter's fb_pos)
+        let W = Float(frame.fbW), H = Float(frame.fbH)
+        let vsx = Float(c.vpScale.x) / 4, vsy = Float(c.vpScale.y) / 4, vtx = Float(c.vpTrans.x) / 4, vty = Float(c.vpTrans.y) / 4
+        let F = simd_float4x4(SIMD4(2 * vsx / W, 0, 0, 0), SIMD4(0, 2 * vsy / H, 0, 0), SIMD4(0, 0, 0.5, 0),
+                              SIMD4(2 * vtx / W - 1, 1 - 2 * vty / H, 0.5, 1))
+        var g = RHLEGlbU()
+        g.mvpf = F * c.proj * c.mv            // simd matrices are the N64 row-vector matrices transposed
+        g.mv = c.mv
+        let nl = min(2, c.nlights)
+        func l4(_ v: SIMD3<Float>) -> SIMD4<Float> { SIMD4(v.x, v.y, v.z, 0) }
+        g.lightCol = (l4(c.lightCol[0]), l4(c.lightCol[1]), l4(c.lightCol[2]))
+        g.lightDir = (l4(c.lightDir[0]), l4(c.lightDir[1]), l4(c.lightDir[2]))
+        g.fog = SIMD4(c.fogMul, c.fogOfs, squeeze, 0)
+        for p in m.primitives {
+            let d = frame.draws[c.firstDraw + min(max(0, p.drawIndex), c.drawCount - 1)]
+            var s = drawState(d, sx: sx)
+            g.factor = p.factor
+            g.flags = SIMD4(p.hasColor ? 1 : 0, (!p.hasColor && p.hasNormal && d.geomBits & 0x20000 != 0) ? 1 : 0,
+                            d.geomBits & 0x10000 != 0 ? 1 : 0, Int32(nl))
+            // TEXEL0/1 = the GLB texture in its own normalized space:
+            // tc = uv*W - 0.5*bilinear (+0.5 in sample_tile) -> uv
+            let lin: Float = p.linear ? 1 : 0
+            let tw = Float(p.texW), th = Float(p.texH)
+            let tile = SIMD4<Float>(tw, th, 0.5 * lin, 0.5 * lin), tsize = SIMD4<Float>(tw, th, lin, 1)
+            s.u.tile = (tile, tile, .zero, .zero, .zero, .zero, .zero, .zero)
+            s.u.tsize = (tsize, tsize, .zero, .zero, .zero, .zero, .zero, .zero)
+            s.u.lod = .zero
+            let tex = p.texture ?? dummy
+            for k in 0..<8 {
+                enc.setFragmentTexture(k < 2 ? tex : dummy, index: k)
+                enc.setFragmentSamplerState(sampler(modeS: p.wrapS, modeT: p.wrapT, linear: p.linear), index: k)
+            }
+            guard setState(s, d: d, enc: enc, width: width, height: height, sx: sx, sy: sy, squeeze: squeeze, glb: true) else { continue }
+            enc.setVertexBuffer(p.vertices, offset: 0, index: 0)
+            enc.setVertexBytes(&g, length: MemoryLayout<RHLEGlbU>.stride, index: 1)
+            enc.setFragmentBytes(&s.u, length: MemoryLayout<RHLEDrawU>.stride, index: 0)
+            if let ib = p.indices {
+                enc.drawIndexedPrimitives(type: .triangle, indexCount: p.indexCount, indexType: .uint32, indexBuffer: ib, indexBufferOffset: 0)
+                stats.triangles += p.indexCount / 3
+            } else {
+                enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: p.vertexCount)
+                stats.triangles += p.vertexCount / 3
+            }
+            stats.drawsSubmitted += 1
+        }
+        enc.setVertexBuffer(ring[ringIndex], offset: 0, index: 0)   // restore the draw-list vertices
+    }
+
+    // MARK: offscreen
+
+    /// Render the frame into a width x height RGBA8 image (tools, tests).
+    public func render(_ frame: RHLEFrame, width: Int, height: Int, clear: SIMD4<Double> = .init(0, 0, 0, 1),
+                       onlyDraw: Int? = nil) -> [UInt8]? {
+        let cd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: colorFormat, width: width, height: height, mipmapped: false)
+        cd.usage = [.renderTarget, .shaderRead]
+        cd.storageMode = .shared
+        let dd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: depthFormat, width: width, height: height, mipmapped: false)
+        dd.usage = .renderTarget
+        dd.storageMode = .private
+        guard let color = device.makeTexture(descriptor: cd), let depth = device.makeTexture(descriptor: dd),
+              let cb = queue.makeCommandBuffer() else { return nil }
+        let rp = MTLRenderPassDescriptor()
+        rp.colorAttachments[0].texture = color
+        rp.colorAttachments[0].loadAction = .clear
+        rp.colorAttachments[0].clearColor = MTLClearColor(red: clear.x, green: clear.y, blue: clear.z, alpha: clear.w)
+        rp.colorAttachments[0].storeAction = .store
+        rp.depthAttachment.texture = depth
+        rp.depthAttachment.loadAction = .clear
+        rp.depthAttachment.clearDepth = 1.0
+        rp.depthAttachment.storeAction = .dontCare
+        guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return nil }
+        encode(frame, into: enc, width: width, height: height, onlyDraw: onlyDraw)
+        enc.endEncoding()
+        cb.commit()
+        cb.waitUntilCompleted()
+        var out = [UInt8](repeating: 0, count: width * height * 4)
+        out.withUnsafeMutableBytes { color.getBytes($0.baseAddress!, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0) }
+        return out
+    }
+}

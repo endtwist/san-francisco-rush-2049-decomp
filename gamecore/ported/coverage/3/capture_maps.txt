@@ -1,0 +1,12 @@
+# coverage/3 capture-argument IPA maps (oracle3 -A): ROM entry register/stack location of each
+# C parameter, for -O3 static callees whose callers do not use o32. Applied only to capture
+# lines without args=. Found with tools/ipascan.py (ROM read-before-write at entry) and the
+# call-site disassembly; every map is validated by PASSing differentials in cases_pregs.txt.
+# These belong in the standard discovery (tools/port/discover.py args=) — see the report.
+8009C8F0 sp+0,a1,a2,a3,s7,t0,t1
+800A9390 s4,s7
+800A928C a0,t1,a1
+800AA224 a1,a0
+800A8284 a0,t5,s5
+800A8778 a0,a2,t0
+80098874 s0

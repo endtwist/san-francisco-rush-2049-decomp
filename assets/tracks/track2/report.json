@@ -1,0 +1,1857 @@
+{
+ "bbox_ft": [
+  [
+   -2806.4375,
+   -281.0,
+   -7888.375
+  ],
+  [
+   5047.5,
+   529.75,
+   -1276.4375
+  ]
+ ],
+ "branch_blocks": 4,
+ "branch_skipped_tris": 18,
+ "census": {
+  "01": 1172,
+  "05": 589,
+  "06": 9004,
+  "D7": 1094,
+  "DE": 1428,
+  "DF": 1541,
+  "E0": 2,
+  "E2": 218,
+  "E3": 2107,
+  "E6": 2824,
+  "E7": 2868,
+  "E8": 1400,
+  "F0": 1400,
+  "F2": 6922,
+  "F3": 1424,
+  "F5": 9746,
+  "FA": 1,
+  "FB": 1,
+  "FC": 299,
+  "FD": 2824
+ },
+ "dump": "dumps/m64-content/track2_race.bin",
+ "extras": {
+  "aliases": {
+   "aliases": 6,
+   "groups": 24,
+   "state_keys": 12,
+   "unused": 6
+  },
+  "props": {
+   "mapping": {
+    "CONE1": {
+     "CONE1G1": 12
+    },
+    "CONE1_FW": {
+     "CONE1G1": 9
+    },
+    "CURVEHIT": {
+     "CURVEHITG1": 9
+    },
+    "FLAG2_GRN_OFF1": {
+     "FLAG2O1": 4,
+     "FLAG2O10": 2
+    },
+    "FLAG2_GRN_OFF2": {
+     "FLAG2O10": 2,
+     "FLAG2O9": 1
+    },
+    "FLAG2_RED_OFF1": {
+     "FLAG2O1": 4,
+     "FLAG2O10": 2
+    },
+    "FLAG2_RED_OFF2": {
+     "FLAG2O10": 2,
+     "FLAG2O9": 1
+    },
+    "GETOFF": {
+     "GETOFFG1": 6
+    },
+    "GOLDCOIN": {
+     "COIN_GLOWG1+GOLDCOING_COIN": 22
+    },
+    "METER": {
+     "METERG2": 96
+    },
+    "MPH45HIT": {
+     "MPH45HITG1": 9
+    },
+    "NOPARK": {
+     "NOPARKG1": 15
+    },
+    "RAT": {
+     "RATG1": 15
+    },
+    "SILVERCOIN": {
+     "COIN_GLOWG1+SILVERCOINS_COI": 14
+    },
+    "SLOWHIT": {
+     "SLOWHITG1": 3
+    },
+    "STOPHIT": {
+     "STOPHITG1": 10
+    },
+    "THINKHIT": {
+     "THINKHITG1": 6
+    }
+   },
+   "objects": {
+    "COIN_GLOWG1": {
+     "material_source": "frame call @80063690",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 48
+    },
+    "CONE1G1": {
+     "material_source": "frame call @80062FB8",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 38
+    },
+    "CURVEHITG1": {
+     "material_source": "frame call in track2_t06.bin (stream bytes identical)",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call in track2_t06.bin (stream bytes identical)",
+     "tris": 8
+    },
+    "FLAG2O1": {
+     "material_source": "frame call in track2_t06.bin (stream bytes identical)",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call in track2_t06.bin (stream bytes identical)",
+     "tris": 38
+    },
+    "FLAG2O10": {
+     "material_source": "frame call @800625A8",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 38
+    },
+    "FLAG2O9": {
+     "material_source": "frame call @80062560",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 38
+    },
+    "GETOFFG1": {
+     "material_source": "frame call @800626E0",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 8
+    },
+    "GOLDCOING_COIN": {
+     "material_source": "frame call @800632A8",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 4
+    },
+    "METERG2": {
+     "material_source": "frame call @80062738",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 4
+    },
+    "MPH45HITG1": {
+     "material_source": "frame call @80062E20",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 8
+    },
+    "NOPARKG1": {
+     "material_source": "frame call @80062B90",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 8
+    },
+    "RATG1": {
+     "material_source": "frame call in track2_t14.bin (stream bytes identical)",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call in track2_t14.bin (stream bytes identical)",
+     "tris": 4
+    },
+    "SILVERCOINS_COI": {
+     "material_source": "frame call @800632C0",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 4
+    },
+    "SLOWHITG1": {
+     "material_source": "frame call @800628B8",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 8
+    },
+    "STOPHITG1": {
+     "material_source": "frame call @80062C58",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 8
+    },
+    "THINKHITG1": {
+     "material_source": "frame call @80062E08",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 8
+    }
+   },
+   "resolved_records": {
+    "CONE1": 9,
+    "CONE1_FW": 8,
+    "CURVEHIT": 2,
+    "FLAG2_GRN_OFF1": 3,
+    "FLAG2_GRN_OFF2": 2,
+    "FLAG2_RED_OFF1": 4,
+    "FLAG2_RED_OFF2": 3,
+    "GETOFF": 5,
+    "GOLDCOIN": 8,
+    "METER": 32,
+    "MPH45HIT": 2,
+    "NOPARK": 4,
+    "RAT": 6,
+    "SILVERCOIN": 8,
+    "SLOWHIT": 1,
+    "STOPHIT": 2,
+    "THINKHIT": 4
+   },
+   "rotation_equal": {
+    "CONE1": [
+     12,
+     12
+    ],
+    "CONE1_FW": [
+     6,
+     9
+    ],
+    "CURVEHIT": [
+     0,
+     9
+    ],
+    "FLAG2_GRN_OFF1": [
+     6,
+     6
+    ],
+    "FLAG2_GRN_OFF2": [
+     3,
+     3
+    ],
+    "FLAG2_RED_OFF1": [
+     6,
+     6
+    ],
+    "FLAG2_RED_OFF2": [
+     3,
+     3
+    ],
+    "GETOFF": [
+     3,
+     6
+    ],
+    "GOLDCOIN": [
+     0,
+     22
+    ],
+    "METER": [
+     33,
+     96
+    ],
+    "MPH45HIT": [
+     0,
+     9
+    ],
+    "NOPARK": [
+     0,
+     15
+    ],
+    "RAT": [
+     0,
+     15
+    ],
+    "SILVERCOIN": [
+     0,
+     14
+    ],
+    "SLOWHIT": [
+     0,
+     3
+    ],
+    "STOPHIT": [
+     0,
+     10
+    ],
+    "THINKHIT": [
+     0,
+     6
+    ]
+   },
+   "stale_tmem_tris": 0,
+   "triangles": 2246,
+   "unresolved_records": {
+    "COLLISION": 88,
+    "GUARDRAIL": 2,
+    "GUARDRAIL_FW": 4,
+    "RATCONE": 1,
+    "SHATPANE": 4,
+    "WINDMILL": 1,
+    "WINDMILL2": 1
+   }
+  },
+  "props_export": {
+   "glb_bytes": 319568,
+   "mip_textures": 0,
+   "rice": {
+    "crop": 1,
+    "exact": 17,
+    "none": 2
+   },
+   "rice_mips": {},
+   "textures": 20,
+   "triangles": 2246
+  },
+  "sky": {
+   "SKYSKY": {
+    "anchor_xz": [
+     2434.46337890625,
+     -2799.39990234375
+    ],
+    "camera_consensus": 23,
+    "drawn_first": true,
+    "linear_dev_from_identity_over_16": 0.0,
+    "material_source": "frame call @800624A8",
+    "stale": 0,
+    "tris": 50,
+    "world_y_offset": 0.0
+   }
+  },
+  "sky_export": {
+   "glb_bytes": 37676,
+   "mip_textures": 0,
+   "rice": {
+    "exact": 11
+   },
+   "rice_mips": {},
+   "textures": 11,
+   "triangles": 50
+  }
+ },
+ "follow_branch": true,
+ "frame_start": "80062390",
+ "glb_bytes": 3422892,
+ "initial_state": {
+  "combine": "FCFFFFFF FFFE793C",
+  "cycle": 1,
+  "geom": "00210405",
+  "omh": "0098ACE0",
+  "oml": "00000000",
+  "tex_level": 0,
+  "tex_on": 1,
+  "tex_tile": 0,
+  "textlod": 0,
+  "textlut": 2
+ },
+ "instance_count": 321,
+ "instances": "80329F00",
+ "materials": {
+  "by_tris": {
+   "blend:alpha": 358,
+   "blend:opaque": 18239,
+   "cutout": 18239,
+   "no_depth_write": 358
+  },
+  "count": 427,
+  "unobserved_tris": 10060
+ },
+ "mip_textures": 888,
+ "obhd": "802984A0",
+ "obhd_count": 124,
+ "objects": {
+  "TRACK2L21762": {
+   "keys": 6,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 144
+  },
+  "TRACK2L21830": {
+   "keys": 31,
+   "material_source": "frame call in track2_t36.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 267
+  },
+  "TRACK2L23151": {
+   "keys": 3,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 32
+  },
+  "TRACK2L24984": {
+   "keys": 6,
+   "material_source": "frame call @80062520",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 112
+  },
+  "TRACK2L25384": {
+   "keys": 18,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 160
+  },
+  "TRACK2L25458": {
+   "keys": 31,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 362
+  },
+  "TRACK2L25619": {
+   "keys": 30,
+   "material_source": "frame call @800628A8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 1,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 219
+  },
+  "TRACK2L25621": {
+   "keys": 52,
+   "material_source": "frame call @80062C18",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 352
+  },
+  "TRACK2L25623": {
+   "keys": 13,
+   "material_source": "frame call @80062CA0",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 64
+  },
+  "TRACK2L25625": {
+   "keys": 13,
+   "material_source": "frame call @80062CE0",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 88
+  },
+  "TRACK2L25627": {
+   "keys": 18,
+   "material_source": "frame call @80062DF8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 383
+  },
+  "TRACK2L25629": {
+   "keys": 8,
+   "material_source": "frame call in track2_t06.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 107
+  },
+  "TRACK2L25631": {
+   "keys": 9,
+   "material_source": "frame call in track2_t06.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 41
+  },
+  "TRACK2L25633": {
+   "keys": 14,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 226
+  },
+  "TRACK2L25635": {
+   "keys": 16,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 189
+  },
+  "TRACK2L25639": {
+   "keys": 29,
+   "material_source": "frame call in track2_t36.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 439
+  },
+  "TRACK2L25641": {
+   "keys": 38,
+   "material_source": "frame call in track2_t36.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 394
+  },
+  "TRACK2L25643": {
+   "keys": 17,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 2,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 134
+  },
+  "TRACK2L25645": {
+   "keys": 21,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 295
+  },
+  "TRACK2L25647": {
+   "keys": 27,
+   "material_source": "frame call in track2_t36.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 364
+  },
+  "TRACK2L25649": {
+   "keys": 26,
+   "material_source": "frame call in track2_t36.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 231
+  },
+  "TRACK2L25651": {
+   "keys": 22,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 222
+  },
+  "TRACK2L25655": {
+   "keys": 16,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 166
+  },
+  "TRACK2L25657": {
+   "keys": 12,
+   "material_source": "frame call in track2_t36.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 97
+  },
+  "TRACK2L25659": {
+   "keys": 5,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 126
+  },
+  "TRACK2L25661": {
+   "keys": 9,
+   "material_source": "frame call in track2_t36.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 73
+  },
+  "TRACK2L25663": {
+   "keys": 5,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 65
+  },
+  "TRACK2L25665": {
+   "keys": 7,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 268
+  },
+  "TRACK2L25667": {
+   "keys": 12,
+   "material_source": "frame call in track2_t36.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 326
+  },
+  "TRACK2L25671": {
+   "keys": 16,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 336
+  },
+  "TRACK2L25673": {
+   "keys": 15,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 270
+  },
+  "TRACK2L25675": {
+   "keys": 17,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 351
+  },
+  "TRACK2L25677": {
+   "keys": 12,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 163
+  },
+  "TRACK2L25679": {
+   "keys": 14,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 246
+  },
+  "TRACK2L25681": {
+   "keys": 8,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 253
+  },
+  "TRACK2L25683": {
+   "keys": 11,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 185
+  },
+  "TRACK2L25685": {
+   "keys": 13,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 3,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 168
+  },
+  "TRACK2L25687": {
+   "keys": 17,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 85
+  },
+  "TRACK2L25689": {
+   "keys": 15,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 85
+  },
+  "TRACK2L25695": {
+   "keys": 14,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 223
+  },
+  "TRACK2L25697": {
+   "keys": 8,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 159
+  },
+  "TRACK2L25701": {
+   "keys": 2,
+   "material_source": "frame call @80062EE8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 10
+  },
+  "TRACK2L25703": {
+   "keys": 9,
+   "material_source": "frame call @80062F68",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 162
+  },
+  "TRACK2L25705": {
+   "keys": 12,
+   "material_source": "frame call @80062FA8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 218
+  },
+  "TRACK2L25719": {
+   "keys": 21,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 414
+  },
+  "TRACK2L25721": {
+   "keys": 11,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 187
+  },
+  "TRACK2L25723": {
+   "keys": 13,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 138
+  },
+  "TRACK2L25725": {
+   "keys": 11,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 169
+  },
+  "TRACK2L25727": {
+   "keys": 16,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 158
+  },
+  "TRACK2L25729": {
+   "keys": 24,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 99
+  },
+  "TRACK2L25731": {
+   "keys": 3,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 8
+  },
+  "TRACK2L25734": {
+   "keys": 6,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 116
+  },
+  "TRACK2L25735": {
+   "keys": 6,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 60
+  },
+  "TRACK2L25736": {
+   "keys": 17,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 135
+  },
+  "TRACK2L25737": {
+   "keys": 10,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 229
+  },
+  "TRACK2L25738": {
+   "keys": 13,
+   "material_source": "frame call @80062EA8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 258
+  },
+  "TRACK2L25743": {
+   "keys": 9,
+   "material_source": "frame call in track2_t06.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 51
+  },
+  "TRACK2L25770": {
+   "keys": 3,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 420
+  },
+  "TRACK2L25772": {
+   "keys": 8,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 136
+  },
+  "TRACK2L25776": {
+   "keys": 9,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 142
+  },
+  "TRACK2L25798": {
+   "keys": 6,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 672
+  },
+  "TRACK2L25804": {
+   "keys": 8,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 110
+  },
+  "TRACK2L25806": {
+   "keys": 3,
+   "material_source": "frame call @80063030",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 120
+  },
+  "TRACK2L25808": {
+   "keys": 5,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 8,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 182
+  },
+  "TRACK2L25811": {
+   "keys": 1,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 62
+  },
+  "TRACK2L25812": {
+   "keys": 1,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 44
+  },
+  "TRACK2L25905": {
+   "keys": 3,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 3,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 106
+  },
+  "TRACK2L25933": {
+   "keys": 6,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 2,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 167
+  },
+  "TRACK2L25934": {
+   "keys": 6,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 4,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 235
+  },
+  "TRACK2L25935": {
+   "keys": 1,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 2
+  },
+  "TRACK2L25938": {
+   "keys": 17,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 209
+  },
+  "TRACK2L25943": {
+   "keys": 29,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 8,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 242
+  },
+  "TRACK2L25944": {
+   "keys": 12,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 2,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 90
+  },
+  "TRACK2L25945": {
+   "keys": 12,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 164
+  },
+  "TRACK2L25946": {
+   "keys": 16,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 159
+  },
+  "TRACK2L25947": {
+   "keys": 20,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 170
+  },
+  "TRACK2L25948": {
+   "keys": 19,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 193
+  },
+  "TRACK2L25949": {
+   "keys": 8,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 54
+  },
+  "TRACK2L25950": {
+   "keys": 9,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 144
+  },
+  "TRACK2L25951": {
+   "keys": 3,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 20
+  },
+  "TRACK2L25952": {
+   "keys": 17,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 179
+  },
+  "TRACK2L25953": {
+   "keys": 5,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 26
+  },
+  "TRACK2L25954": {
+   "keys": 21,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 312
+  },
+  "TRACK2L25955": {
+   "keys": 6,
+   "material_source": "frame call in track2_t36.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 42
+  },
+  "TRACK2L25957": {
+   "keys": 4,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 126
+  },
+  "TRACK2L25958": {
+   "keys": 6,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 113
+  },
+  "TRACK2L25959": {
+   "keys": 2,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 9
+  },
+  "TRACK2L25960": {
+   "keys": 5,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 24
+  },
+  "TRACK2L25961": {
+   "keys": 5,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 88
+  },
+  "TRACK2L25962": {
+   "keys": 6,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 130
+  },
+  "TRACK2L25963": {
+   "keys": 9,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 103
+  },
+  "TRACK2L25964": {
+   "keys": 3,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 25
+  },
+  "TRACK2L25965": {
+   "keys": 6,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 103
+  },
+  "TRACK2L25966": {
+   "keys": 6,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 65
+  },
+  "TRACK2L25967": {
+   "keys": 12,
+   "material_source": "frame call in track2_t06.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 178
+  },
+  "TRACK2L25968": {
+   "keys": 10,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 228
+  },
+  "TRACK2L25969": {
+   "keys": 3,
+   "material_source": "frame call in track2_t06.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 27
+  },
+  "TRACK2L25970": {
+   "keys": 7,
+   "material_source": "frame call @80062E68",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 125
+  },
+  "TRACK2L25971": {
+   "keys": 14,
+   "material_source": "frame call @80062DB8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 182
+  },
+  "TRACK2L25972": {
+   "keys": 3,
+   "material_source": "frame call in track2_t06.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 15
+  },
+  "TRACK2L25973": {
+   "keys": 4,
+   "material_source": "frame call @80062D78",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 32
+  },
+  "TRACK2L25974": {
+   "keys": 9,
+   "material_source": "frame call @80062D38",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 72
+  },
+  "TRACK2L25975": {
+   "keys": 19,
+   "material_source": "frame call @80062B40",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 240
+  },
+  "TRACK2L25976": {
+   "keys": 39,
+   "material_source": "frame call @80062B80",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 298
+  },
+  "TRACK2L25977": {
+   "keys": 20,
+   "material_source": "frame call @80062868",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 128
+  },
+  "TRACK2L25978": {
+   "keys": 21,
+   "material_source": "frame call @80062828",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 132
+  },
+  "TRACK2L25979": {
+   "keys": 2,
+   "material_source": "frame call @800624E0",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 10
+  },
+  "TRACK2L25980": {
+   "keys": 6,
+   "material_source": "frame call @80062728",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 58
+  },
+  "TRACK2L25981": {
+   "keys": 29,
+   "material_source": "frame call @80062BD8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 2,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 205
+  },
+  "TRACK2L25982": {
+   "keys": 10,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 208
+  },
+  "TRACK2L25984": {
+   "keys": 5,
+   "material_source": "frame call in track2_t36.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 25
+  },
+  "TRACK2L25985": {
+   "keys": 14,
+   "material_source": "frame call @80062F28",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 95
+  },
+  "TRACK2L25988": {
+   "keys": 3,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 61
+  },
+  "TRACK2L25989": {
+   "keys": 1,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 38
+  },
+  "TRACK2L25991": {
+   "keys": 7,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 144
+  },
+  "TRACK2WATER01": {
+   "keys": 1,
+   "material_source": "frame call in track2_t14.bin",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 7
+  },
+  "TRACK2WATER02": {
+   "keys": 1,
+   "material_source": "not drawn in any captured frame: venue default state",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 19
+  }
+ },
+ "observation_dumps": [
+  "dumps/m64-content/track2_race.bin",
+  "dumps/content/drive/track2_t06.bin",
+  "dumps/content/drive/track2_t14.bin",
+  "dumps/content/drive/track2_t24.bin",
+  "dumps/content/drive/track2_t36.bin",
+  "dumps/content/drive/track2_t50.bin",
+  "dumps/content/drive/track2_t66.bin",
+  "dumps/m64-content/track2rice_race.bin"
+ ],
+ "rice": {
+  "dirs": [
+   "/Users/joshuagross/Source/rush-2149-rebuild/dumps/content/rice/user",
+   "/Users/joshuagross/Source/rush-2149-rebuild/dumps/content/rice/content"
+  ],
+  "dumps_indexed": 7206,
+  "mips": {
+   "exact": 134,
+   "none": 754
+  },
+  "result": {
+   "crop": 4,
+   "exact": 237,
+   "none": 7
+  }
+ },
+ "shade_tris": 35,
+ "stale_tmem_tris": 0,
+ "state_dependence": {
+  "calls_checked": 26,
+  "differing": {}
+ },
+ "texture_errors": {},
+ "texture_keys": 248,
+ "textures_decoded": 248,
+ "track_id": "TRACK2",
+ "triangles": 18597,
+ "unplaced_instances": {
+  "COLLISION": 88,
+  "CONE1": 9,
+  "CONE1_FW": 8,
+  "CURVEHIT": 2,
+  "FLAG2_GRN_OFF1": 3,
+  "FLAG2_GRN_OFF2": 2,
+  "FLAG2_RED_OFF1": 4,
+  "FLAG2_RED_OFF2": 3,
+  "GETOFF": 5,
+  "GOLDCOIN": 8,
+  "GUARDRAIL": 2,
+  "GUARDRAIL_FW": 4,
+  "METER": 32,
+  "MPH45HIT": 2,
+  "NOPARK": 4,
+  "RAT": 6,
+  "RATCONE": 1,
+  "SHATPANE": 4,
+  "SILVERCOIN": 8,
+  "SLOWHIT": 1,
+  "STOPHIT": 2,
+  "THINKHIT": 4,
+  "WINDMILL": 1,
+  "WINDMILL2": 1
+ },
+ "unresolved_tris": 0
+}

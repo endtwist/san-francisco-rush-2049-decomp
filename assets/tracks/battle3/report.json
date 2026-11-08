@@ -1,0 +1,386 @@
+{
+ "bbox_ft": [
+  [
+   -1048.9375,
+   -68.875,
+   -890.4375
+  ],
+  [
+   1049.75,
+   748.4375,
+   944.875
+  ]
+ ],
+ "branch_blocks": 0,
+ "branch_skipped_tris": 0,
+ "census": {
+  "01": 69,
+  "05": 16,
+  "06": 576,
+  "D7": 45,
+  "DE": 61,
+  "DF": 69,
+  "E2": 9,
+  "E3": 93,
+  "E6": 118,
+  "E7": 123,
+  "E8": 57,
+  "F0": 57,
+  "F2": 312,
+  "F3": 61,
+  "F5": 430,
+  "FA": 1,
+  "FB": 1,
+  "FC": 12,
+  "FD": 118
+ },
+ "dump": "dumps/m64-content/battle3_race.bin",
+ "extras": {
+  "aliases": {
+   "aliases": 9,
+   "groups": 2,
+   "state_keys": 11,
+   "unused": 6
+  },
+  "props": {
+   "mapping": {
+    "WEPICON_CANN": {
+     "WEPICON_CANNL1_": 8
+    },
+    "WEPICON_GATT": {
+     "WEPICON_GATTL1_": 8
+    },
+    "WEPICON_GREN": {
+     "WEPICON_GRENL1_": 8
+    },
+    "WEPICON_MINE": {
+     "WEPICON_MINEL1_": 8
+    },
+    "WEPICON_MISS": {
+     "WEPICON_MISSL1_": 8
+    },
+    "WEPICON_POWUP": {
+     "WEPICON_HEALG1": 5,
+     "WEPICON_INVSG1": 2,
+     "WEPICON_SHLDG1": 4
+    },
+    "WEPICON_RAM": {
+     "WEPICON_RAML1_L": 8
+    },
+    "WEPICON_ROCK": {
+     "WEPICON_ROCKL1_": 8
+    },
+    "WEPICON_SONC": {
+     "WEPICON_SONCL1_": 8
+    }
+   },
+   "objects": {
+    "WEPICON_CANNL1_": {
+     "material_source": "frame call @80063000",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 88
+    },
+    "WEPICON_GATTL1_": {
+     "material_source": "frame call @80062FB8",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 42
+    },
+    "WEPICON_GRENL1_": {
+     "material_source": "frame call @80063018",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 72
+    },
+    "WEPICON_HEALG1": {
+     "material_source": "frame call in battle3_t14.bin (stream bytes identical)",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call in battle3_t14.bin (stream bytes identical)",
+     "tris": 164
+    },
+    "WEPICON_MINEL1_": {
+     "material_source": "frame call @80062FE8",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 26
+    },
+    "WEPICON_MISSL1_": {
+     "material_source": "frame call @80062FA0",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 60
+    },
+    "WEPICON_RAML1_L": {
+     "material_source": "frame call @80062F88",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 66
+    },
+    "WEPICON_ROCKL1_": {
+     "material_source": "frame call @80062F70",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 50
+    },
+    "WEPICON_SONCL1_": {
+     "material_source": "frame call @80062FD0",
+     "stale": 0,
+     "texture_errors": {},
+     "texture_state": "frame call",
+     "tris": 150
+    }
+   },
+   "resolved_records": {
+    "WEPICON_CANN": 1,
+    "WEPICON_GATT": 1,
+    "WEPICON_GREN": 1,
+    "WEPICON_MINE": 1,
+    "WEPICON_MISS": 1,
+    "WEPICON_POWUP": 7,
+    "WEPICON_RAM": 1,
+    "WEPICON_ROCK": 1,
+    "WEPICON_SONC": 1
+   },
+   "rotation_equal": {
+    "WEPICON_CANN": [
+     0,
+     8
+    ],
+    "WEPICON_GATT": [
+     0,
+     8
+    ],
+    "WEPICON_GREN": [
+     0,
+     8
+    ],
+    "WEPICON_MINE": [
+     0,
+     8
+    ],
+    "WEPICON_MISS": [
+     0,
+     8
+    ],
+    "WEPICON_POWUP": [
+     0,
+     11
+    ],
+    "WEPICON_RAM": [
+     0,
+     8
+    ],
+    "WEPICON_ROCK": [
+     0,
+     8
+    ],
+    "WEPICON_SONC": [
+     0,
+     8
+    ]
+   },
+   "stale_tmem_tris": 0,
+   "triangles": 1702,
+   "unresolved_records": {}
+  },
+  "props_export": {
+   "glb_bytes": 260408,
+   "mip_textures": 4,
+   "rice": {
+    "exact": 23,
+    "indices": 1
+   },
+   "rice_mips": {
+    "none": 4
+   },
+   "textures": 24,
+   "triangles": 1702
+  },
+  "sky": null,
+  "sky_export": null
+ },
+ "follow_branch": true,
+ "frame_start": "80062390",
+ "glb_bytes": 236224,
+ "initial_state": {
+  "combine": "FCFFFFFF FFFE793C",
+  "cycle": 1,
+  "geom": "00210405",
+  "omh": "0098ACE0",
+  "oml": "00000000",
+  "tex_level": 0,
+  "tex_on": 1,
+  "tex_tile": 0,
+  "textlod": 0,
+  "textlut": 2
+ },
+ "instance_count": 23,
+ "instances": "80244420",
+ "materials": {
+  "by_tris": {
+   "blend:alpha": 18,
+   "blend:opaque": 1150,
+   "cutout": 1150,
+   "no_depth_write": 18
+  },
+  "count": 31,
+  "unobserved_tris": 0
+ },
+ "mip_textures": 103,
+ "obhd": "8023B730",
+ "obhd_count": 8,
+ "objects": {
+  "DM3L44": {
+   "keys": 5,
+   "material_source": "frame call @80062508",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 61
+  },
+  "DM3L47": {
+   "keys": 17,
+   "material_source": "frame call @80062548",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 264
+  },
+  "DM3L48": {
+   "keys": 18,
+   "material_source": "frame call @80062588",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 542
+  },
+  "DM3L49": {
+   "keys": 16,
+   "material_source": "frame call @800625C8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 265
+  },
+  "DM3L51": {
+   "keys": 2,
+   "material_source": "frame call @80062608",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 8
+  },
+  "DM3L52": {
+   "keys": 1,
+   "material_source": "frame call @80062688",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 10
+  },
+  "DM3L53": {
+   "keys": 1,
+   "material_source": "frame call @80062648",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 2
+  },
+  "DM3L54": {
+   "keys": 1,
+   "material_source": "frame call @800624C8",
+   "multi_texture_loads": {},
+   "nonzero_tile_tris": 0,
+   "shade": 0,
+   "stale": 0,
+   "tiles": [
+    0
+   ],
+   "tris": 16
+  }
+ },
+ "observation_dumps": [
+  "dumps/m64-content/battle3_race.bin",
+  "dumps/content/drive/battle3_t06.bin",
+  "dumps/content/drive/battle3_t14.bin",
+  "dumps/content/drive/battle3_t24.bin",
+  "dumps/content/drive/battle3_t36.bin",
+  "dumps/content/drive/battle3_t50.bin",
+  "dumps/content/drive/battle3_t66.bin",
+  "dumps/m64-content/battle3rice_race.bin"
+ ],
+ "rice": {
+  "dirs": [
+   "/Users/joshuagross/Source/rush-2149-rebuild/dumps/content/rice/user",
+   "/Users/joshuagross/Source/rush-2149-rebuild/dumps/content/rice/content"
+  ],
+  "dumps_indexed": 7206,
+  "mips": {
+   "exact": 5,
+   "none": 98
+  },
+  "result": {
+   "exact": 31
+  }
+ },
+ "shade_tris": 0,
+ "stale_tmem_tris": 0,
+ "state_dependence": {
+  "calls_checked": 8,
+  "differing": {}
+ },
+ "texture_errors": {},
+ "texture_keys": 31,
+ "textures_decoded": 31,
+ "track_id": "DM3",
+ "triangles": 1168,
+ "unplaced_instances": {
+  "WEPICON_CANN": 1,
+  "WEPICON_GATT": 1,
+  "WEPICON_GREN": 1,
+  "WEPICON_MINE": 1,
+  "WEPICON_MISS": 1,
+  "WEPICON_POWUP": 7,
+  "WEPICON_RAM": 1,
+  "WEPICON_ROCK": 1,
+  "WEPICON_SONC": 1
+ },
+ "unresolved_tris": 0
+}

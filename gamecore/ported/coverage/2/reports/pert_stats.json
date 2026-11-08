@@ -1,0 +1,2141 @@
+{
+ "AdjustSteer": {
+  "base_ctx": 46,
+  "cands": 167,
+  "fails": [],
+  "kept": 20,
+  "valid": 93
+ },
+ "InitMaxPath": {
+  "base_ctx": 1,
+  "cands": 69,
+  "fails": [],
+  "kept": 0,
+  "valid": 67
+ },
+ "Input_ProcessGameplayPad": {
+  "base_ctx": 9,
+  "cands": 162,
+  "fails": [],
+  "kept": 20,
+  "valid": 136
+ },
+ "MP_TargetSpeed": {
+  "base_ctx": 3,
+  "cands": 141,
+  "fails": [],
+  "kept": 16,
+  "valid": 112
+ },
+ "MP_TargetSteerPos": {
+  "base_ctx": 3,
+  "cands": 82,
+  "fails": [
+   "capture MP_TargetSteerPos ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 80097CA0 1 0 args=s0,f20,f22 regs=f22:C61C4000  # reg-arg2 r1 of ctx 1/1 (parent camera_transform, cov2)"
+  ],
+  "kept": 18,
+  "valid": 80
+ },
+ "NextMaxPath": {
+  "base_ctx": 24,
+  "cands": 132,
+  "fails": [],
+  "kept": 16,
+  "valid": 66
+ },
+ "PrevMaxPath": {
+  "base_ctx": 24,
+  "cands": 74,
+  "fails": [],
+  "kept": 0,
+  "valid": 68
+ },
+ "ambient_sound_set": {
+  "base_ctx": 24,
+  "cands": 137,
+  "fails": [],
+  "kept": 20,
+  "valid": 134
+ },
+ "ambient_sounds_clear": {
+  "base_ctx": 24,
+  "cands": 60,
+  "fails": [],
+  "kept": 13,
+  "valid": 41
+ },
+ "assign_default_paths": {
+  "base_ctx": 3,
+  "cands": 151,
+  "fails": [],
+  "kept": 16,
+  "valid": 114
+ },
+ "audio_buffer_sync": {
+  "base_ctx": 24,
+  "cands": 79,
+  "fails": [],
+  "kept": 10,
+  "valid": 37
+ },
+ "audio_channel_alloc": {
+  "base_ctx": 116,
+  "cands": 116,
+  "fails": [],
+  "kept": 16,
+  "valid": 112
+ },
+ "audio_channel_reset": {
+  "base_ctx": 3,
+  "cands": 129,
+  "fails": [],
+  "kept": 16,
+  "valid": 120
+ },
+ "audio_distance_atten": {
+  "base_ctx": 3,
+  "cands": 130,
+  "fails": [],
+  "kept": 19,
+  "valid": 108
+ },
+ "audio_dma_sync": {
+  "base_ctx": 24,
+  "cands": 164,
+  "fails": [],
+  "kept": 16,
+  "valid": 97
+ },
+ "audio_doppler": {
+  "base_ctx": 3,
+  "cands": 135,
+  "fails": [],
+  "kept": 20,
+  "valid": 109
+ },
+ "audio_dsp_process": {
+  "base_ctx": 24,
+  "cands": 60,
+  "fails": [],
+  "kept": 20,
+  "valid": 60
+ },
+ "audio_effect_process": {
+  "base_ctx": 1,
+  "cands": 122,
+  "fails": [],
+  "kept": 17,
+  "valid": 78
+ },
+ "audio_effect_remove": {
+  "base_ctx": 24,
+  "cands": 60,
+  "fails": [],
+  "kept": 20,
+  "valid": 47
+ },
+ "audio_helper": {
+  "base_ctx": 24,
+  "cands": 171,
+  "fails": [],
+  "kept": 16,
+  "valid": 92
+ },
+ "audio_loop_control": {
+  "base_ctx": 24,
+  "cands": 136,
+  "fails": [],
+  "kept": 16,
+  "valid": 83
+ },
+ "audio_occlusion": {
+  "base_ctx": 24,
+  "cands": 128,
+  "fails": [],
+  "kept": 18,
+  "valid": 99
+ },
+ "audio_output_setup": {
+  "base_ctx": 24,
+  "cands": 127,
+  "fails": [],
+  "kept": 16,
+  "valid": 57
+ },
+ "audio_pitch_adjust": {
+  "base_ctx": 117,
+  "cands": 159,
+  "fails": [],
+  "kept": 16,
+  "valid": 76
+ },
+ "audio_queue_process": {
+  "base_ctx": 0,
+  "fails": []
+ },
+ "audio_reverb_update": {
+  "base_ctx": 28,
+  "cands": 87,
+  "fails": [],
+  "kept": 16,
+  "valid": 42
+ },
+ "audio_start": {
+  "base_ctx": 24,
+  "cands": 74,
+  "fails": [],
+  "kept": 6,
+  "valid": 36
+ },
+ "audio_task_complete": {
+  "base_ctx": 24,
+  "cands": 159,
+  "fails": [],
+  "kept": 16,
+  "valid": 101
+ },
+ "audio_update_a": {
+  "base_ctx": 6,
+  "cands": 125,
+  "fails": [],
+  "kept": 18,
+  "valid": 108
+ },
+ "audio_update_b": {
+  "base_ctx": 3,
+  "cands": 166,
+  "fails": [],
+  "kept": 23,
+  "valid": 149
+ },
+ "audio_update_c": {
+  "base_ctx": 2,
+  "cands": 69,
+  "fails": [],
+  "kept": 1,
+  "valid": 69
+ },
+ "audio_voice_set": {
+  "base_ctx": 24,
+  "cands": 66,
+  "fails": [],
+  "kept": 17,
+  "valid": 33
+ },
+ "audio_volume_pan": {
+  "base_ctx": 3,
+  "cands": 100,
+  "fails": [],
+  "kept": 10,
+  "valid": 83
+ },
+ "callback_init": {
+  "base_ctx": 3,
+  "cands": 78,
+  "fails": [],
+  "kept": 20,
+  "valid": 71
+ },
+ "camera_scene_manager": {
+  "base_ctx": 4,
+  "cands": 136,
+  "fails": [],
+  "kept": 18,
+  "valid": 136
+ },
+ "car_reset_position": {
+  "base_ctx": 24,
+  "cands": 125,
+  "fails": [],
+  "kept": 0,
+  "valid": 52
+ },
+ "car_setup_confirm": {
+  "base_ctx": 5,
+  "cands": 135,
+  "fails": [],
+  "kept": 23,
+  "valid": 132
+ },
+ "car_spawn_at_checkpoint": {
+  "base_ctx": 24,
+  "cands": 154,
+  "fails": [],
+  "kept": 20,
+  "valid": 104
+ },
+ "championship_standings": {
+  "base_ctx": 3,
+  "cands": 92,
+  "fails": [],
+  "kept": 13,
+  "valid": 87
+ },
+ "check_mpath_save": {
+  "base_ctx": 24,
+  "cands": 141,
+  "fails": [],
+  "kept": 11,
+  "valid": 94
+ },
+ "collision_sound_play": {
+  "base_ctx": 24,
+  "cands": 109,
+  "fails": [],
+  "kept": 15,
+  "valid": 32
+ },
+ "continue_prompt": {
+  "base_ctx": 2,
+  "cands": 65,
+  "fails": [],
+  "kept": 16,
+  "valid": 56
+ },
+ "cpak_init": {
+  "base_ctx": 24,
+  "cands": 155,
+  "fails": [],
+  "kept": 17,
+  "valid": 137
+ },
+ "credits_scroll": {
+  "base_ctx": 24,
+  "cands": 92,
+  "fails": [],
+  "kept": 20,
+  "valid": 79
+ },
+ "crowd_cheer_play": {
+  "base_ctx": 24,
+  "cands": 80,
+  "fails": [],
+  "kept": 20,
+  "valid": 78
+ },
+ "display_list_alloc": {
+  "base_ctx": 1,
+  "cands": 79,
+  "fails": [],
+  "kept": 15,
+  "valid": 49
+ },
+ "display_list_traverse": {
+  "base_ctx": 15,
+  "cands": 178,
+  "fails": [],
+  "kept": 4,
+  "valid": 158
+ },
+ "display_settings": {
+  "base_ctx": 24,
+  "cands": 163,
+  "fails": [],
+  "kept": 20,
+  "valid": 163
+ },
+ "dma_wait_complete": {
+  "base_ctx": 0,
+  "fails": []
+ },
+ "draw_number": {
+  "base_ctx": 192,
+  "cands": 73,
+  "fails": [],
+  "kept": 8,
+  "valid": 54
+ },
+ "draw_sprites": {
+  "base_ctx": 180,
+  "cands": 66,
+  "fails": [],
+  "kept": 16,
+  "valid": 47
+ },
+ "draw_text": {
+  "base_ctx": 2,
+  "cands": 68,
+  "fails": [],
+  "kept": 0,
+  "valid": 52
+ },
+ "engine_sound_update": {
+  "base_ctx": 20,
+  "cands": 89,
+  "fails": [],
+  "kept": 16,
+  "valid": 46
+ },
+ "entity_audio_update": {
+  "base_ctx": 24,
+  "cands": 132,
+  "fails": [],
+  "kept": 20,
+  "valid": 106
+ },
+ "entity_cull_check": {
+  "base_ctx": 3,
+  "cands": 152,
+  "fails": [],
+  "kept": 24,
+  "valid": 146
+ },
+ "entity_flags_apply": {
+  "base_ctx": 24,
+  "cands": 83,
+  "fails": [],
+  "kept": 16,
+  "valid": 52
+ },
+ "entity_hierarchy_update": {
+  "base_ctx": 2,
+  "cands": 72,
+  "fails": [],
+  "kept": 17,
+  "valid": 64
+ },
+ "entity_render_mode": {
+  "base_ctx": 10,
+  "cands": 145,
+  "fails": [],
+  "kept": 13,
+  "valid": 138
+ },
+ "entity_state_check": {
+  "base_ctx": 113,
+  "cands": 51,
+  "fails": [],
+  "kept": 1,
+  "valid": 48
+ },
+ "entity_transform_calc": {
+  "base_ctx": 24,
+  "cands": 135,
+  "fails": [],
+  "kept": 16,
+  "valid": 134
+ },
+ "euler_to_matrix": {
+  "base_ctx": 104,
+  "cands": 124,
+  "fails": [],
+  "kept": 20,
+  "valid": 117
+ },
+ "format_string_parse": {
+  "base_ctx": 38,
+  "cands": 32,
+  "fails": [],
+  "kept": 0,
+  "valid": 23
+ },
+ "func_80086A50": {
+  "base_ctx": 24,
+  "cands": 97,
+  "fails": [],
+  "kept": 16,
+  "valid": 60
+ },
+ "func_8008705C": {
+  "base_ctx": 13,
+  "cands": 77,
+  "fails": [],
+  "kept": 1,
+  "valid": 45
+ },
+ "func_80087804": {
+  "base_ctx": 118,
+  "cands": 65,
+  "fails": [],
+  "kept": 5,
+  "valid": 65
+ },
+ "func_800878E0": {
+  "base_ctx": 20,
+  "cands": 78,
+  "fails": [],
+  "kept": 9,
+  "valid": 66
+ },
+ "func_8008A148": {
+  "base_ctx": 3,
+  "cands": 76,
+  "fails": [],
+  "kept": 16,
+  "valid": 58
+ },
+ "func_8008A38C": {
+  "base_ctx": 3,
+  "cands": 74,
+  "fails": [],
+  "kept": 17,
+  "valid": 65
+ },
+ "func_8008A3E4": {
+  "base_ctx": 24,
+  "cands": 96,
+  "fails": [],
+  "kept": 17,
+  "valid": 96
+ },
+ "func_8008A46C": {
+  "base_ctx": 16,
+  "cands": 78,
+  "fails": [],
+  "kept": 0,
+  "valid": 78
+ },
+ "func_8008ABE4": {
+  "base_ctx": 2,
+  "cands": 69,
+  "fails": [],
+  "kept": 0,
+  "valid": 40
+ },
+ "func_8008B000": {
+  "base_ctx": 6,
+  "cands": 133,
+  "fails": [],
+  "kept": 18,
+  "valid": 124
+ },
+ "func_8008B3C8": {
+  "base_ctx": 24,
+  "cands": 100,
+  "fails": [],
+  "kept": 16,
+  "valid": 95
+ },
+ "func_8008D870": {
+  "base_ctx": 24,
+  "cands": 54,
+  "fails": [],
+  "kept": 20,
+  "valid": 54
+ },
+ "func_8008E098": {
+  "base_ctx": 3,
+  "cands": 24,
+  "fails": [],
+  "kept": 16,
+  "valid": 24
+ },
+ "func_8008E0B8": {
+  "base_ctx": 26,
+  "cands": 122,
+  "fails": [],
+  "kept": 20,
+  "valid": 118
+ },
+ "func_80091B00": {
+  "base_ctx": 24,
+  "cands": 115,
+  "fails": [],
+  "kept": 4,
+  "valid": 115
+ },
+ "func_800949D4": {
+  "base_ctx": 3,
+  "cands": 74,
+  "fails": [],
+  "kept": 4,
+  "valid": 23
+ },
+ "func_80094A44": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_80094A4C": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800950AC": {
+  "base_ctx": 151,
+  "cands": 111,
+  "fails": [],
+  "kept": 16,
+  "valid": 106
+ },
+ "func_80095198": {
+  "base_ctx": 3,
+  "cands": 66,
+  "fails": [],
+  "kept": 4,
+  "valid": 66
+ },
+ "func_800956BC": {
+  "base_ctx": 24,
+  "cands": 69,
+  "fails": [],
+  "kept": 0,
+  "valid": 18
+ },
+ "func_800957F8": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800958B8": {
+  "base_ctx": 24,
+  "cands": 80,
+  "fails": [],
+  "kept": 16,
+  "valid": 79
+ },
+ "func_8009591C": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_80095CE8": {
+  "base_ctx": 2,
+  "cands": 32,
+  "fails": [],
+  "kept": 16,
+  "valid": 32
+ },
+ "func_80095CF4": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_80095CFC": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_80095EB8": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_80095EC0": {
+  "base_ctx": 33,
+  "cands": 51,
+  "fails": [],
+  "kept": 14,
+  "valid": 40
+ },
+ "func_80095EF4": {
+  "base_ctx": 24,
+  "cands": 132,
+  "fails": [],
+  "kept": 8,
+  "valid": 97
+ },
+ "func_80095F8C": {
+  "base_ctx": 24,
+  "cands": 133,
+  "fails": [],
+  "kept": 4,
+  "valid": 103
+ },
+ "func_800960CC": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_80096238": {
+  "base_ctx": 3,
+  "cands": 62,
+  "fails": [],
+  "kept": 0,
+  "valid": 23
+ },
+ "func_80096288": {
+  "base_ctx": 24,
+  "cands": 76,
+  "fails": [],
+  "kept": 0,
+  "valid": 76
+ },
+ "func_800972C4": {
+  "base_ctx": 24,
+  "cands": 124,
+  "fails": [],
+  "kept": 13,
+  "valid": 123
+ },
+ "func_80098710": {
+  "base_ctx": 176,
+  "cands": 133,
+  "fails": [],
+  "kept": 16,
+  "valid": 127
+ },
+ "func_80098A54": {
+  "base_ctx": 95,
+  "cands": 114,
+  "fails": [],
+  "kept": 20,
+  "valid": 107
+ },
+ "func_800A14FC": {
+  "base_ctx": 1,
+  "cands": 2,
+  "fails": [],
+  "kept": 1,
+  "valid": 2
+ },
+ "func_800A150C": {
+  "base_ctx": 3,
+  "cands": 122,
+  "fails": [],
+  "kept": 19,
+  "valid": 113
+ },
+ "func_800A1644": {
+  "base_ctx": 2,
+  "cands": 119,
+  "fails": [
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff  # arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff  # arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xb7  # arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F6DC:3  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F782:FF,b:8083F775:3  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F74C:76,b:8083F791:7F  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F7A8:A  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F6CE:FF  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F74A:3  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F79A:4  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F70B:7F  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F791:75  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F78A:47,b:8083F748:4,b:8083F76D:3  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F72A:7F  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F79B:1,b:8083F770:1  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff patch=b:8083F721:4,b:8083F798:FF,b:8083F706:80  # pert r2 of arg2 r1 of ctx 2/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff patch=b:8083F7B6:1  # pert r2 of arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff patch=b:8083F7B6:3,b:8083F7B2:FF  # pert r2 of arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff patch=b:8083F7B4:4,b:8083F7B6:1D  # pert r2 of arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff patch=b:8083F7B6:7F  # pert r2 of arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff patch=b:8083F7B5:FF,b:8083F7B2:4  # pert r2 of arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff patch=b:8083F7B2:7F,b:8083F7B6:3  # pert r2 of arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff patch=b:8083F7B5:D5,b:8083F7B4:7F  # pert r2 of arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff patch=b:8083F7B2:6D  # pert r2 of arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff patch=b:8083F7B5:3,b:8083F7B6:FF  # pert r2 of arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff patch=b:8083F7B4:80  # pert r2 of arg2 r1 of ctx 1/1",
+   "direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff patch=b:8083F7B2:FF  # pert r2 of arg2 r1 of ctx 1/1"
+  ],
+  "kept": 14,
+  "valid": 109
+ },
+ "func_800A1910": {
+  "base_ctx": 167,
+  "cands": 147,
+  "fails": [],
+  "kept": 16,
+  "valid": 139
+ },
+ "func_800A1A3C": {
+  "base_ctx": 17,
+  "cands": 94,
+  "fails": [],
+  "kept": 16,
+  "valid": 94
+ },
+ "func_800A1A60": {
+  "base_ctx": 0,
+  "fails": []
+ },
+ "func_800A1E94": {
+  "base_ctx": 14,
+  "cands": 25,
+  "fails": [],
+  "kept": 0,
+  "valid": 25
+ },
+ "func_800A2670": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800A2678": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800A4E58": {
+  "base_ctx": 3,
+  "cands": 80,
+  "fails": [],
+  "kept": 20,
+  "valid": 80
+ },
+ "func_800AFD54": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800B0580": {
+  "base_ctx": 24,
+  "cands": 60,
+  "fails": [],
+  "kept": 19,
+  "valid": 38
+ },
+ "func_800B0618": {
+  "base_ctx": 2,
+  "cands": 78,
+  "fails": [],
+  "kept": 17,
+  "valid": 61
+ },
+ "func_800B08FC": {
+  "base_ctx": 48,
+  "cands": 166,
+  "fails": [],
+  "kept": 20,
+  "valid": 143
+ },
+ "func_800B0A88": {
+  "base_ctx": 48,
+  "cands": 166,
+  "fails": [],
+  "kept": 20,
+  "valid": 155
+ },
+ "func_800B0F60": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800B1F28": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800B1F30": {
+  "base_ctx": 113,
+  "cands": 152,
+  "fails": [],
+  "kept": 19,
+  "valid": 116
+ },
+ "func_800B23E0": {
+  "base_ctx": 3,
+  "cands": 58,
+  "fails": [],
+  "kept": 20,
+  "valid": 54
+ },
+ "func_800B24EC": {
+  "base_ctx": 24,
+  "cands": 145,
+  "fails": [],
+  "kept": 2,
+  "valid": 139
+ },
+ "func_800B27E4": {
+  "base_ctx": 113,
+  "cands": 43,
+  "fails": [],
+  "kept": 13,
+  "valid": 35
+ },
+ "func_800B2818": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800B2820": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800B3584": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800B45B4": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800B4720": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800B4728": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800B4730": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800B4B00": {
+  "base_ctx": 11,
+  "cands": 47,
+  "fails": [],
+  "kept": 0,
+  "valid": 15
+ },
+ "func_800B5898": {
+  "base_ctx": 82,
+  "cands": 76,
+  "fails": [],
+  "kept": 20,
+  "valid": 76
+ },
+ "func_800B5940": {
+  "base_ctx": 24,
+  "cands": 78,
+  "fails": [],
+  "kept": 20,
+  "valid": 75
+ },
+ "func_800B59E8": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800B61A8": {
+  "base_ctx": 4,
+  "cands": 67,
+  "fails": [],
+  "kept": 20,
+  "valid": 51
+ },
+ "func_800B98D8": {
+  "base_ctx": 108,
+  "cands": 153,
+  "fails": [],
+  "kept": 13,
+  "valid": 148
+ },
+ "func_800B9B64": {
+  "base_ctx": 128,
+  "cands": 132,
+  "fails": [],
+  "kept": 14,
+  "valid": 129
+ },
+ "func_800B9F60": {
+  "base_ctx": 171,
+  "cands": 91,
+  "fails": [],
+  "kept": 9,
+  "valid": 79
+ },
+ "func_800BA61C": {
+  "base_ctx": 111,
+  "cands": 58,
+  "fails": [],
+  "kept": 14,
+  "valid": 58
+ },
+ "func_800BB02C": {
+  "base_ctx": 4,
+  "cands": 159,
+  "fails": [],
+  "kept": 21,
+  "valid": 128
+ },
+ "func_800C1B60": {
+  "base_ctx": 4,
+  "cands": 145,
+  "fails": [
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C3578 1 0 args=t1,a0,a1 regs=a0:16  # reg-arg1 r1 of ctx 1/1 (parent func_800C3578, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C3578 1 0 args=t1,a0,a1 regs=a0:C  # reg-arg1 r1 of ctx 1/1 (parent func_800C3578, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C54F0 1 0 args=t1,a0,a1 regs=a0:FFFFFFFF  # reg-arg1 r1 of ctx 3/1 (parent func_800C54F0, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C54F0 1 0 args=t1,a0,a1 regs=a0:7FFFFFFF  # reg-arg1 r1 of ctx 4/1 (parent func_800C54F0, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C3578 1 0 args=t1,a0,a1 regs=a0:16 patch=h:80152084:4  # pert r2 of reg-arg1 r1 of ctx 1/1 (parent func_800C3578, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C3578 1 0 args=t1,a0,a1 regs=a0:16 patch=h:80152084:18,w:801520A8:80000000  # pert r2 of reg-arg1 r1 of ctx 1/1 (parent func_800C3578, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C3578 1 0 args=t1,a0,a1 regs=a0:16 patch=w:801520A8:7FFFFFFF,h:80152084:4  # pert r2 of reg-arg1 r1 of ctx 1/1 (parent func_800C3578, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C3578 1 0 args=t1,a0,a1 regs=a0:16 patch=w:801520A8:2  # pert r2 of reg-arg1 r1 of ctx 1/1 (parent func_800C3578, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C3578 1 0 args=t1,a0,a1 regs=a0:C patch=h:80152070:1F  # pert r2 of reg-arg1 r1 of ctx 1/1 (parent func_800C3578, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C3578 1 0 args=t1,a0,a1 regs=a0:C patch=h:80152070:1C  # pert r2 of reg-arg1 r1 of ctx 1/1 (parent func_800C3578, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C3578 1 0 args=t1,a0,a1 regs=a0:C patch=h:80152070:C614  # pert r2 of reg-arg1 r1 of ctx 1/1 (parent func_800C3578, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C3578 1 0 args=t1,a0,a1 regs=a0:C patch=h:80152070:2  # pert r2 of reg-arg1 r1 of ctx 1/1 (parent func_800C3578, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C54F0 1 0 args=t1,a0,a1 regs=a0:FFFFFFFF patch=h:80152056:2  # pert r2 of reg-arg1 r1 of ctx 3/1 (parent func_800C54F0, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C54F0 1 0 args=t1,a0,a1 regs=a0:FFFFFFFF patch=h:80152056:1F58  # pert r2 of reg-arg1 r1 of ctx 3/1 (parent func_800C54F0, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C54F0 1 0 args=t1,a0,a1 regs=a0:FFFFFFFF patch=h:80152056:27  # pert r2 of reg-arg1 r1 of ctx 3/1 (parent func_800C54F0, cov2)",
+   "capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C54F0 1 0 args=t1,a0,a1 regs=a0:FFFFFFFF patch=h:80152056:8000  # pert r2 of reg-arg1 r1 of ctx 3/1 (parent func_800C54F0, cov2)"
+  ],
+  "kept": 20,
+  "valid": 144
+ },
+ "func_800C2004": {
+  "base_ctx": 29,
+  "cands": 156,
+  "fails": [],
+  "kept": 16,
+  "valid": 155
+ },
+ "func_800C220C": {
+  "base_ctx": 29,
+  "cands": 142,
+  "fails": [],
+  "kept": 16,
+  "valid": 141
+ },
+ "func_800C2418": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800C2420": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800C2428": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800C2430": {
+  "base_ctx": 29,
+  "cands": 139,
+  "fails": [],
+  "kept": 16,
+  "valid": 138
+ },
+ "func_800C26C4": {
+  "base_ctx": 29,
+  "cands": 138,
+  "fails": [],
+  "kept": 18,
+  "valid": 138
+ },
+ "func_800C2944": {
+  "base_ctx": 29,
+  "cands": 142,
+  "fails": [],
+  "kept": 16,
+  "valid": 141
+ },
+ "func_800C3578": {
+  "base_ctx": 2,
+  "cands": 148,
+  "fails": [],
+  "kept": 20,
+  "valid": 148
+ },
+ "func_800C885C": {
+  "base_ctx": 2,
+  "cands": 152,
+  "fails": [],
+  "kept": 16,
+  "valid": 88
+ },
+ "func_800CA2F8": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800CB9D0": {
+  "base_ctx": 2,
+  "cands": 100,
+  "fails": [],
+  "kept": 7,
+  "valid": 67
+ },
+ "func_800CF604": {
+  "base_ctx": 98,
+  "cands": 53,
+  "fails": [],
+  "kept": 0,
+  "valid": 52
+ },
+ "func_800D1AB0": {
+  "base_ctx": 24,
+  "cands": 168,
+  "fails": [
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF  # pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0  # pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:FF  # pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:28,b:8015BDC7:3  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:3,b:8015BDC7:3C  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:7FFFFFFF  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8015BDD8:3F000000,w:8083F6E8:2B  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8015BDD8:BF800000  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,b:8015BDC7:80,w:8083F6E8:2  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:4  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,b:8015254F:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:2,b:8015254F:54  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,b:8015254F:4  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:D6EB5C71,b:8015254F:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:C2C80000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:FFFFFFFF  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:2,w:80152560:461C4000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:82877138  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:C61C4000,w:8083F644:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:42C80000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:BF800000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:BF800000,w:8083F644:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:468B629D  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:DD  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:460A0152  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:3F800000  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:6E  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:470A0152  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:4689FF52  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:80  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:468B629D,b:8015CCA7:80  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:16,w:8015CCB8:460A0152  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:DD,w:8015CCB8:4689FF52  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)"
+  ],
+  "kept": 19,
+  "valid": 162
+ },
+ "func_800D2054": {
+  "base_ctx": 7,
+  "cands": 171,
+  "fails": [],
+  "kept": 24,
+  "valid": 171
+ },
+ "func_800D2128": {
+  "base_ctx": 24,
+  "cands": 86,
+  "fails": [],
+  "kept": 6,
+  "valid": 80
+ },
+ "func_800D2458": {
+  "base_ctx": 6,
+  "cands": 63,
+  "fails": [],
+  "kept": 21,
+  "valid": 62
+ },
+ "func_800D4D84": {
+  "base_ctx": 24,
+  "cands": 77,
+  "fails": [],
+  "kept": 20,
+  "valid": 76
+ },
+ "func_800D50E4": {
+  "base_ctx": 2,
+  "cands": 32,
+  "fails": [],
+  "kept": 20,
+  "valid": 28
+ },
+ "func_800D8154": {
+  "base_ctx": 2,
+  "cands": 16,
+  "fails": [],
+  "kept": 0,
+  "valid": 16
+ },
+ "func_800E5D64": {
+  "base_ctx": 1,
+  "cands": 122,
+  "fails": [
+   "capture func_800E5D64 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:8014257C:80142530,w:8014A978:C61C4000  # pert r1 of ctx 1/1 (parent func_800E6AF8, cov2)",
+   "capture func_800E5D64 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:8014A978:C61C4000  # pert r1 of ctx 1/1 (parent func_800E6AF8, cov2)",
+   "capture func_800E5D64 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:8014A97C:C2C60000  # pert r1 of ctx 1/1 (parent func_800E6AF8, cov2)"
+  ],
+  "kept": 17,
+  "valid": 85
+ },
+ "func_800E79F8": {
+  "base_ctx": 3,
+  "cands": 113,
+  "fails": [],
+  "kept": 10,
+  "valid": 67
+ },
+ "func_800E7B44": {
+  "base_ctx": 24,
+  "cands": 133,
+  "fails": [],
+  "kept": 18,
+  "valid": 128
+ },
+ "func_800E7C2C": {
+  "base_ctx": 2,
+  "cands": 64,
+  "fails": [],
+  "kept": 14,
+  "valid": 37
+ },
+ "func_800E7D04": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800E7D0C": {
+  "base_ctx": 24,
+  "cands": 99,
+  "fails": [],
+  "kept": 20,
+  "valid": 99
+ },
+ "func_800EC270": {
+  "base_ctx": 113,
+  "cands": 121,
+  "fails": [],
+  "kept": 20,
+  "valid": 114
+ },
+ "func_800F34D0": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800F68A4": {
+  "base_ctx": 2,
+  "cands": 156,
+  "fails": [],
+  "kept": 18,
+  "valid": 128
+ },
+ "func_800F7EB0": {
+  "base_ctx": 5,
+  "cands": 53,
+  "fails": [
+   "capture func_800F7EB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800FB2C8 1 0 patch=h:8014A108:7FFF  # pert r1 of ctx 1/1 (parent display_list_flush, cov2)",
+   "capture func_800F7EB0 ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:7F11  # pert r1 of ctx 5/1 (parent display_list_flush, m64ctl)",
+   "capture func_800F7EB0 ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:7FFF  # pert r1 of ctx 5/1 (parent display_list_flush, m64ctl)",
+   "capture func_800F7EB0 ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:1AC5  # pert r1 of ctx 5/1 (parent display_list_flush, m64ctl)",
+   "capture func_800F7EB0 ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:5938  # pert r1 of ctx 5/1 (parent display_list_flush, m64ctl)",
+   "capture func_800F7EB0 ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:4B12  # pert r1 of ctx 5/1 (parent display_list_flush, m64ctl)",
+   "capture func_800F7EB0 ${COV2VAR}/dl_title.bin 800FB2C8 1 0 patch=h:8014A108:7FFF  # pert r1 of ctx 2/1 (parent display_list_flush, variant)",
+   "capture func_800F7EB0 ${COV2VAR}/dl_title.bin 800FB2C8 1 0 patch=h:8014A108:1F53  # pert r1 of ctx 2/1 (parent display_list_flush, variant)",
+   "capture func_800F7EB0 ${M64CTL}/fr_600.bin 800FB2C8 1 0 patch=h:8014A108:258D  # pert r1 of ctx 4/1 (parent display_list_flush, m64ctl)",
+   "capture func_800F7EB0 ${M64CTL}/fr_600.bin 800FB2C8 1 0 patch=h:8014A108:541E  # pert r1 of ctx 4/1 (parent display_list_flush, m64ctl)"
+  ],
+  "kept": 11,
+  "valid": 53
+ },
+ "func_800F84B0": {
+  "base_ctx": 192,
+  "cands": 137,
+  "fails": [],
+  "kept": 0,
+  "valid": 137
+ },
+ "func_800F874C": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800F8EC8": {
+  "base_ctx": 24,
+  "cands": 80,
+  "fails": [],
+  "kept": 20,
+  "valid": 76
+ },
+ "func_800FE73C": {
+  "base_ctx": 2,
+  "cands": 107,
+  "fails": [],
+  "kept": 0,
+  "valid": 99
+ },
+ "func_800FE788": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_800FE790": {
+  "base_ctx": 1,
+  "cands": 27,
+  "fails": [],
+  "kept": 0,
+  "valid": 27
+ },
+ "func_800FE79C": {
+  "base_ctx": 2,
+  "cands": 0,
+  "fails": [],
+  "kept": 0,
+  "valid": 0
+ },
+ "func_8010D85C": {
+  "base_ctx": 3,
+  "cands": 146,
+  "fails": [],
+  "kept": 20,
+  "valid": 120
+ },
+ "func_8010D9CC": {
+  "base_ctx": 4,
+  "cands": 162,
+  "fails": [],
+  "kept": 19,
+  "valid": 141
+ },
+ "func_8010DAF8": {
+  "base_ctx": 4,
+  "cands": 151,
+  "fails": [],
+  "kept": 16,
+  "valid": 125
+ },
+ "func_8010DBB8": {
+  "base_ctx": 4,
+  "cands": 149,
+  "fails": [],
+  "kept": 16,
+  "valid": 129
+ },
+ "func_8010DF90": {
+  "base_ctx": 4,
+  "cands": 139,
+  "fails": [
+   "direct func_8010DF90 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:801527BC:34  # pert r1 of ctx 2/1",
+   "direct func_8010DF90 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:801527BC:34,h:80384892:3,b:80153E87:1  # pert r2 of pert r1 of ctx 2/1",
+   "direct func_8010DF90 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:801527BC:34,w:8014D44C:1  # pert r2 of pert r1 of ctx 2/1",
+   "direct func_8010DF90 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:801527BC:34,w:8014D44C:1,w:8012E744:0  # pert r3 of pert r2 of pert r1 of ctx 2/1",
+   "direct func_8010DF90 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:801527BC:34,w:8014D44C:1,w:8012E744:80000044  # pert r3 of pert r2 of pert r1 of ctx 2/1",
+   "direct func_8010DF90 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:801527BC:34,w:8014D44C:1,w:8012E744:8000003C  # pert r3 of pert r2 of pert r1 of ctx 2/1"
+  ],
+  "kept": 14,
+  "valid": 106
+ },
+ "func_8010E0FC": {
+  "base_ctx": 192,
+  "cands": 130,
+  "fails": [],
+  "kept": 20,
+  "valid": 116
+ },
+ "func_8010E4E4": {
+  "base_ctx": 6,
+  "cands": 52,
+  "fails": [],
+  "kept": 17,
+  "valid": 44
+ },
+ "func_8010E694": {
+  "base_ctx": 25,
+  "cands": 158,
+  "fails": [],
+  "kept": 20,
+  "valid": 134
+ },
+ "func_8010E72C": {
+  "base_ctx": 4,
+  "cands": 155,
+  "fails": [],
+  "kept": 19,
+  "valid": 131
+ },
+ "func_8010E828": {
+  "base_ctx": 11,
+  "cands": 175,
+  "fails": [],
+  "kept": 20,
+  "valid": 122
+ },
+ "game_mode_handler": {
+  "base_ctx": 0,
+  "fails": []
+ },
+ "game_state_check_handler": {
+  "base_ctx": 2,
+  "cands": 58,
+  "fails": [],
+  "kept": 4,
+  "valid": 53
+ },
+ "game_timer_pause": {
+  "base_ctx": 3,
+  "cands": 66,
+  "fails": [],
+  "kept": 11,
+  "valid": 56
+ },
+ "game_timer_reset": {
+  "base_ctx": 3,
+  "cands": 159,
+  "fails": [],
+  "kept": 24,
+  "valid": 147
+ },
+ "game_timer_resume": {
+  "base_ctx": 3,
+  "cands": 116,
+  "fails": [],
+  "kept": 18,
+  "valid": 98
+ },
+ "gfx_setup_fc": {
+  "base_ctx": 6,
+  "cands": 67,
+  "fails": [],
+  "kept": 20,
+  "valid": 66
+ },
+ "high_scores_display": {
+  "base_ctx": 52,
+  "cands": 148,
+  "fails": [],
+  "kept": 16,
+  "valid": 105
+ },
+ "init_state_begin": {
+  "base_ctx": 24,
+  "cands": 168,
+  "fails": [],
+  "kept": 18,
+  "valid": 151
+ },
+ "init_wait_completion": {
+  "base_ctx": 0,
+  "fails": []
+ },
+ "lap_count_select": {
+  "base_ctx": 10,
+  "cands": 111,
+  "fails": [],
+  "kept": 24,
+  "valid": 98
+ },
+ "linear_interp": {
+  "base_ctx": 2,
+  "cands": 143,
+  "fails": [],
+  "kept": 22,
+  "valid": 94
+ },
+ "lookup_with_output": {
+  "base_ctx": 2,
+  "cands": 57,
+  "fails": [],
+  "kept": 5,
+  "valid": 45
+ },
+ "matrix_scale_apply": {
+  "base_ctx": 140,
+  "cands": 160,
+  "fails": [],
+  "kept": 18,
+  "valid": 154
+ },
+ "menu_audio_settings": {
+  "base_ctx": 24,
+  "cands": 145,
+  "fails": [],
+  "kept": 0,
+  "valid": 136
+ },
+ "mode_byte2_set": {
+  "base_ctx": 6,
+  "cands": 145,
+  "fails": [],
+  "kept": 17,
+  "valid": 142
+ },
+ "mode_byte_set": {
+  "base_ctx": 10,
+  "cands": 127,
+  "fails": [],
+  "kept": 17,
+  "valid": 124
+ },
+ "mode_flags_clear": {
+  "base_ctx": 2,
+  "cands": 116,
+  "fails": [],
+  "kept": 19,
+  "valid": 116
+ },
+ "model_bounds_calc": {
+  "base_ctx": 137,
+  "cands": 140,
+  "fails": [],
+  "kept": 20,
+  "valid": 135
+ },
+ "model_data_load": {
+  "base_ctx": 24,
+  "cands": 135,
+  "fails": [],
+  "kept": 20,
+  "valid": 132
+ },
+ "model_transform_setup": {
+  "base_ctx": 52,
+  "cands": 122,
+  "fails": [],
+  "kept": 13,
+  "valid": 120
+ },
+ "music_fade": {
+  "base_ctx": 2,
+  "cands": 128,
+  "fails": [],
+  "kept": 17,
+  "valid": 116
+ },
+ "music_tempo_set": {
+  "base_ctx": 12,
+  "cands": 148,
+  "fails": [],
+  "kept": 16,
+  "valid": 115
+ },
+ "music_track_control": {
+  "base_ctx": 4,
+  "cands": 92,
+  "fails": [],
+  "kept": 21,
+  "valid": 91
+ },
+ "net_session_update": {
+  "base_ctx": 24,
+  "cands": 153,
+  "fails": [],
+  "kept": 18,
+  "valid": 146
+ },
+ "net_state_validate": {
+  "base_ctx": 24,
+  "cands": 98,
+  "fails": [],
+  "kept": 11,
+  "valid": 87
+ },
+ "no_catchup": {
+  "base_ctx": 46,
+  "cands": 182,
+  "fails": [],
+  "kept": 20,
+  "valid": 108
+ },
+ "param_reshuffle_wrapper": {
+  "base_ctx": 1,
+  "cands": 78,
+  "fails": [],
+  "kept": 2,
+  "valid": 42
+ },
+ "particle_position_set": {
+  "base_ctx": 96,
+  "cands": 59,
+  "fails": [],
+  "kept": 4,
+  "valid": 59
+ },
+ "player_cleanup_slots": {
+  "base_ctx": 3,
+  "cands": 67,
+  "fails": [],
+  "kept": 17,
+  "valid": 50
+ },
+ "player_mode_set": {
+  "base_ctx": 48,
+  "cands": 90,
+  "fails": [],
+  "kept": 16,
+  "valid": 85
+ },
+ "player_state_clear": {
+  "base_ctx": 2,
+  "cands": 56,
+  "fails": [],
+  "kept": 0,
+  "valid": 20
+ },
+ "player_state_get": {
+  "base_ctx": 8,
+  "cands": 54,
+  "fails": [],
+  "kept": 12,
+  "valid": 54
+ },
+ "player_state_set": {
+  "base_ctx": 48,
+  "cands": 89,
+  "fails": [],
+  "kept": 17,
+  "valid": 87
+ },
+ "players_frame_update": {
+  "base_ctx": 24,
+  "cands": 178,
+  "fails": [],
+  "kept": 16,
+  "valid": 135
+ },
+ "players_race_update": {
+  "base_ctx": 24,
+  "cands": 100,
+  "fails": [],
+  "kept": 20,
+  "valid": 100
+ },
+ "pointer_compare_thunk": {
+  "base_ctx": 102,
+  "cands": 104,
+  "fails": [],
+  "kept": 0,
+  "valid": 96
+ },
+ "pointer_offset8_call": {
+  "base_ctx": 2,
+  "cands": 61,
+  "fails": [],
+  "kept": 8,
+  "valid": 22
+ },
+ "pointer_offset_wrapper": {
+  "base_ctx": 24,
+  "cands": 110,
+  "fails": [],
+  "kept": 0,
+  "valid": 106
+ },
+ "pool_linked_list_init": {
+  "base_ctx": 28,
+  "cands": 63,
+  "fails": [],
+  "kept": 19,
+  "valid": 37
+ },
+ "race_countdown_display": {
+  "base_ctx": 9,
+  "cands": 162,
+  "fails": [],
+  "kept": 20,
+  "valid": 144
+ },
+ "race_init_helper": {
+  "base_ctx": 20,
+  "cands": 173,
+  "fails": [],
+  "kept": 20,
+  "valid": 159
+ },
+ "race_setup_2": {
+  "base_ctx": 86,
+  "cands": 145,
+  "fails": [],
+  "kept": 1,
+  "valid": 137
+ },
+ "random_float": {
+  "base_ctx": 2,
+  "cands": 126,
+  "fails": [],
+  "kept": 24,
+  "valid": 112
+ },
+ "random_int": {
+  "base_ctx": 3,
+  "cands": 119,
+  "fails": [],
+  "kept": 20,
+  "valid": 106
+ },
+ "random_seed_init": {
+  "base_ctx": 4,
+  "cands": 124,
+  "fails": [],
+  "kept": 22,
+  "valid": 123
+ },
+ "render_display_list": {
+  "base_ctx": 158,
+  "cands": 164,
+  "fails": [],
+  "kept": 17,
+  "valid": 122
+ },
+ "render_helper": {
+  "base_ctx": 48,
+  "cands": 78,
+  "fails": [],
+  "kept": 20,
+  "valid": 72
+ },
+ "render_post_process": {
+  "base_ctx": 5,
+  "cands": 163,
+  "fails": [],
+  "kept": 20,
+  "valid": 163
+ },
+ "replay_update_dual": {
+  "base_ctx": 3,
+  "cands": 108,
+  "fails": [],
+  "kept": 19,
+  "valid": 86
+ },
+ "resource_alloc_init": {
+  "base_ctx": 2,
+  "cands": 123,
+  "fails": [],
+  "kept": 20,
+  "valid": 95
+ },
+ "resource_process_thunk": {
+  "base_ctx": 2,
+  "cands": 153,
+  "fails": [],
+  "kept": 18,
+  "valid": 139
+ },
+ "resource_slot_clear": {
+  "base_ctx": 12,
+  "cands": 40,
+  "fails": [],
+  "kept": 0,
+  "valid": 30
+ },
+ "resource_slot_get": {
+  "base_ctx": 3,
+  "cands": 120,
+  "fails": [],
+  "kept": 4,
+  "valid": 120
+ },
+ "resource_slots_clear_multiple": {
+  "base_ctx": 1,
+  "cands": 76,
+  "fails": [],
+  "kept": 0,
+  "valid": 49
+ },
+ "resource_update_global": {
+  "base_ctx": 1,
+  "cands": 154,
+  "fails": [],
+  "kept": 17,
+  "valid": 135
+ },
+ "results_time_display": {
+  "base_ctx": 24,
+  "cands": 147,
+  "fails": [],
+  "kept": 5,
+  "valid": 118
+ },
+ "reverb_setup": {
+  "base_ctx": 4,
+  "cands": 73,
+  "fails": [],
+  "kept": 3,
+  "valid": 37
+ },
+ "save_load_data": {
+  "base_ctx": 24,
+  "cands": 157,
+  "fails": [],
+  "kept": 20,
+  "valid": 142
+ },
+ "save_slot_valid": {
+  "base_ctx": 64,
+  "cands": 90,
+  "fails": [],
+  "kept": 20,
+  "valid": 83
+ },
+ "save_validate": {
+  "base_ctx": 37,
+  "cands": 75,
+  "fails": [],
+  "kept": 16,
+  "valid": 62
+ },
+ "scene_cleanup_slots": {
+  "base_ctx": 1,
+  "cands": 115,
+  "fails": [],
+  "kept": 16,
+  "valid": 79
+ },
+ "scheduler_recv": {
+  "base_ctx": 24,
+  "cands": 78,
+  "fails": [],
+  "kept": 13,
+  "valid": 53
+ },
+ "set_catchup": {
+  "base_ctx": 1,
+  "cands": 67,
+  "fails": [],
+  "kept": 0,
+  "valid": 56
+ },
+ "sfx_position_3d": {
+  "base_ctx": 24,
+  "cands": 174,
+  "fails": [],
+  "kept": 20,
+  "valid": 167
+ },
+ "sfx_stop": {
+  "base_ctx": 6,
+  "cands": 159,
+  "fails": [],
+  "kept": 24,
+  "valid": 149
+ },
+ "sfx_volume_set": {
+  "base_ctx": 192,
+  "cands": 98,
+  "fails": [],
+  "kept": 20,
+  "valid": 90
+ },
+ "sign_extend_call": {
+  "base_ctx": 3,
+  "cands": 160,
+  "fails": [],
+  "kept": 24,
+  "valid": 159
+ },
+ "slot_deactivate": {
+  "base_ctx": 166,
+  "cands": 80,
+  "fails": [],
+  "kept": 16,
+  "valid": 39
+ },
+ "slot_value_get": {
+  "base_ctx": 2,
+  "cands": 51,
+  "fails": [],
+  "kept": 17,
+  "valid": 50
+ },
+ "sound_bank_load": {
+  "base_ctx": 88,
+  "cands": 149,
+  "fails": [],
+  "kept": 6,
+  "valid": 141
+ },
+ "sound_call_minimal": {
+  "base_ctx": 56,
+  "cands": 136,
+  "fails": [],
+  "kept": 20,
+  "valid": 136
+ },
+ "sound_call_simple": {
+  "base_ctx": 2,
+  "cands": 156,
+  "fails": [],
+  "kept": 23,
+  "valid": 152
+ },
+ "sound_control": {
+  "base_ctx": 24,
+  "cands": 140,
+  "fails": [],
+  "kept": 20,
+  "valid": 124
+ },
+ "sound_handles_array_clear": {
+  "base_ctx": 23,
+  "cands": 78,
+  "fails": [],
+  "kept": 16,
+  "valid": 56
+ },
+ "sound_handles_clear": {
+  "base_ctx": 24,
+  "cands": 62,
+  "fails": [],
+  "kept": 10,
+  "valid": 47
+ },
+ "sound_init": {
+  "base_ctx": 24,
+  "cands": 98,
+  "fails": [],
+  "kept": 16,
+  "valid": 97
+ },
+ "sound_pitch_diff_calc": {
+  "base_ctx": 2,
+  "cands": 86,
+  "fails": [],
+  "kept": 21,
+  "valid": 79
+ },
+ "sound_play_menu": {
+  "base_ctx": 48,
+  "cands": 160,
+  "fails": [],
+  "kept": 16,
+  "valid": 81
+ },
+ "sound_stop": {
+  "base_ctx": 62,
+  "cands": 73,
+  "fails": [],
+  "kept": 17,
+  "valid": 44
+ },
+ "sound_volume_helper": {
+  "base_ctx": 3,
+  "cands": 130,
+  "fails": [],
+  "kept": 20,
+  "valid": 130
+ },
+ "speed_mode0_wrapper": {
+  "base_ctx": 2,
+  "cands": 114,
+  "fails": [],
+  "kept": 16,
+  "valid": 97
+ },
+ "speed_mode1_wrapper": {
+  "base_ctx": 2,
+  "cands": 122,
+  "fails": [],
+  "kept": 16,
+  "valid": 105
+ },
+ "speed_set": {
+  "base_ctx": 24,
+  "cands": 147,
+  "fails": [],
+  "kept": 16,
+  "valid": 121
+ },
+ "split_time_display": {
+  "base_ctx": 6,
+  "cands": 168,
+  "fails": [],
+  "kept": 24,
+  "valid": 152
+ },
+ "stat_lap_complete": {
+  "base_ctx": 3,
+  "cands": 135,
+  "fails": [],
+  "kept": 19,
+  "valid": 122
+ },
+ "stat_lap_split": {
+  "base_ctx": 2,
+  "cands": 129,
+  "fails": [],
+  "kept": 16,
+  "valid": 111
+ },
+ "stat_race_end": {
+  "base_ctx": 2,
+  "cands": 80,
+  "fails": [],
+  "kept": 16,
+  "valid": 50
+ },
+ "stat_race_update": {
+  "base_ctx": 187,
+  "cands": 163,
+  "fails": [],
+  "kept": 20,
+  "valid": 160
+ },
+ "state_change_preprocess": {
+  "base_ctx": 3,
+  "cands": 138,
+  "fails": [],
+  "kept": 16,
+  "valid": 129
+ },
+ "state_update_global": {
+  "base_ctx": 3,
+  "cands": 75,
+  "fails": [],
+  "kept": 20,
+  "valid": 67
+ },
+ "steering_apply": {
+  "base_ctx": 73,
+  "cands": 142,
+  "fails": [],
+  "kept": 1,
+  "valid": 130
+ },
+ "string_copy_format": {
+  "base_ctx": 68,
+  "cands": 147,
+  "fails": [],
+  "kept": 0,
+  "valid": 147
+ },
+ "struct_callback_init": {
+  "base_ctx": 24,
+  "cands": 99,
+  "fails": [],
+  "kept": 20,
+  "valid": 93
+ },
+ "struct_fields_init": {
+  "base_ctx": 2,
+  "cands": 59,
+  "fails": [],
+  "kept": 19,
+  "valid": 52
+ },
+ "struct_init_and_call": {
+  "base_ctx": 1,
+  "cands": 37,
+  "fails": [],
+  "kept": 4,
+  "valid": 34
+ },
+ "sync_entry_register": {
+  "base_ctx": 24,
+  "cands": 68,
+  "fails": [],
+  "kept": 15,
+  "valid": 44
+ },
+ "sync_init_conditional": {
+  "base_ctx": 2,
+  "cands": 33,
+  "fails": [],
+  "kept": 0,
+  "valid": 33
+ },
+ "sync_maxpath_to_checkpoint": {
+  "base_ctx": 1,
+  "cands": 67,
+  "fails": [],
+  "kept": 0,
+  "valid": 65
+ },
+ "sync_release_video": {
+  "base_ctx": 1,
+  "cands": 92,
+  "fails": [],
+  "kept": 7,
+  "valid": 85
+ },
+ "synced_model_render": {
+  "base_ctx": 1,
+  "cands": 132,
+  "fails": [],
+  "kept": 17,
+  "valid": 98
+ },
+ "tire_sound_update": {
+  "base_ctx": 24,
+  "cands": 168,
+  "fails": [],
+  "kept": 19,
+  "valid": 129
+ },
+ "tournament_trophy_award": {
+  "base_ctx": 2,
+  "cands": 37,
+  "fails": [],
+  "kept": 1,
+  "valid": 31
+ },
+ "validate_and_call": {
+  "base_ctx": 151,
+  "cands": 54,
+  "fails": [],
+  "kept": 16,
+  "valid": 54
+ },
+ "vector_copy_scale": {
+  "base_ctx": 24,
+  "cands": 122,
+  "fails": [],
+  "kept": 20,
+  "valid": 111
+ },
+ "vector_normalize_length": {
+  "base_ctx": 24,
+  "cands": 122,
+  "fails": [],
+  "kept": 20,
+  "valid": 116
+ },
+ "vsync_wait": {
+  "base_ctx": 24,
+  "cands": 86,
+  "fails": [],
+  "kept": 16,
+  "valid": 62
+ },
+ "world_bounds_check": {
+  "base_ctx": 3,
+  "cands": 108,
+  "fails": [],
+  "kept": 16,
+  "valid": 92
+ },
+ "world_gravity_apply": {
+  "base_ctx": 20,
+  "cands": 167,
+  "fails": [],
+  "kept": 20,
+  "valid": 157
+ }
+}

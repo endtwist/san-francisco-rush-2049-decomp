@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""report.py — the project-wide evidence table (docs/056 sec. 3.1, docs/059).
+
+  report.py [--short] [--md FILE] [--tsv FILE] [--w2-status]
+
+Reads the per-function oracle reports of the last runs in $GC_BUILD_DIR
+(default $TMPDIR/gamecore-build):
+  wave 1   ported/report.tsv                     (gamecore/ported/test.sh)
+  wave 2   wave2-<batch>/*/evidence/report.tsv   (gamecore/wave2/<batch>/test.sh,
+                                                  tools/port/w2_evidence.sh)
+  mutation ported/mutation_gate.json             (tools/port/mutgate.py, test.sh --mutation)
+           wave2-<batch>/*/evidence/mutation_gate.json (tools/port/mutgate_w2.py)
+and prints ONE table with the true count. Levels (docs/056 3.1):
+  V1  every differential identical AND the ROM wrote >0 compared bytes
+      in some differential (or the function returns a value that varies across
+      differentials and its ROM code has no non-stack store and no call)
+  V2  V1 + ROM conditional-branch outcome coverage >= 80 % + contexts from >= 2 dumps
+      -> the headline VALIDATED count is V2+ (docs/059 sec. 9); V1 alone is
+         reported as 'V1 only' (one written byte is not enough)
+  V3  V2 + executed-line mutant kill rate >= 80 % (>= 1 mutant)
+VACUOUS (all differentials identical, no evidence), FAIL, KFAIL and UNTESTED are
+never counted. --tsv writes one row per function (default $GCB/evidence.tsv);
+--md writes the tables as Markdown; --w2-status rewrites the "Evidence
+(docs/059)" section of every gamecore/wave2/<batch>/STATUS.md.
+"""
+import glob, json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+TMP = os.environ.get('TMPDIR', '/tmp')
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(TMP, 'gamecore-build')).rstrip('/')
+CRITICAL = ['physics', 'race', 'ai', 'track', 'camera', 'input', 'battle']
+BATCHES = ['loop', 'musyx', 'ui', 'vehicle', 'world']
+
+
+def read_tsv(p):
+    rows = []
+    with open(p) as f:
+        hdr = f.readline().rstrip('\n').split('\t')
+        for l in f:
+            t = l.rstrip('\n').split('\t')
+            rows.append(dict(zip(hdr, t)))
+    return rows
+
+
+def registry_names(paths):
+    names = []
+    for p in paths:
+        if os.path.exists(p):
+            names += re.findall(r'^\s+&pp_info_(\w+),', open(p).read(), re.M)
+    return list(dict.fromkeys(names))
+
+
+def subsystems():
+    sub = {}
+    man = json.load(open(os.path.join(ROOT, 'gamecore/ported/gen/manifest.json')))['functions']
+    for n, r in man.items():
+        sub[n] = r.get('subsystem', 'unknown')
+    tri = json.load(open(os.path.join(ROOT, 'tools/port2/triage.json')))['functions']
+    for r in (tri.values() if isinstance(tri, dict) else tri):
+        sub.setdefault(r['name'], r.get('subsystem') or 'unknown')
+    return sub
+
+
+def level(r, mut):
+    if r.get('verdict') not in ('PASS', 'XPASS'):
+        return 'V0'
+    bt = int(r.get('br_total') or 0)
+    bo = int(r.get('br_outcomes') or 0)
+    brc = 1.0 if bt == 0 else bo / (2.0 * bt)
+    ctx = int(r.get('contexts') or 0)
+    if brc < 0.8 or ctx < 2:
+        return 'V1'
+    m = mut.get(r['name'])
+    if not m or not m.get('mutants') or m['killed'] / m['mutants'] < 0.8:
+        return 'V2'
+    return 'V3'
+
+
+def collect():
+    sub = subsystems()
+    mut = {}
+    mp = os.path.join(GCB, 'ported/mutation_gate.json')
+    if os.path.exists(mp):
+        mut = json.load(open(mp))
+    parts = []
+    w1 = os.path.join(GCB, 'ported/report.tsv')
+    reg1 = registry_names([os.path.join(ROOT, 'gamecore/ported/gen/registry.c')])
+    parts.append(('wave1', w1, reg1))
+    for b in BATCHES:
+        cand = sorted(glob.glob(os.path.join(GCB, 'wave2-%s/*/evidence/report.tsv' % b)), key=os.path.getmtime)
+        D = os.path.join(ROOT, 'gamecore/wave2', b)
+        regs = registry_names([os.path.join(D, x) for x in ('registry.c', 'gen/registry.c', 'unvalidated/registry_all.c')])
+        parts.append(('wave2/' + b, cand[-1] if cand else None, regs))
+    rows = []
+    for part, path, reg in parts:
+        pmut = mut
+        if part != 'wave1':      # wave 2: tools/port/mutgate_w2.py, next to the evidence report
+            mp2 = os.path.join(os.path.dirname(path), 'mutation_gate.json') if path else ''
+            pmut = json.load(open(mp2)) if mp2 and os.path.exists(mp2) else {}
+        got = {}
+        if path and os.path.exists(path):
+            for r in read_tsv(path):
+                got[r['name']] = r
+        for n in reg or list(got):
+            r = dict(got.get(n, {'name': n, 'verdict': 'UNTESTED', 'evidence': 'NONE'}))
+            r['part'] = part
+            r['subsystem'] = sub.get(n, 'unknown')
+            if r['verdict'] == 'UNTESTED' and not path:
+                r['verdict'] = 'NOREPORT'
+            m = pmut.get(n)
+            r['level'] = level(r, pmut)
+            bt = int(r.get('br_total') or 0)
+            r['br_cov'] = '' if r['verdict'] in ('UNTESTED', 'NOREPORT') else ('%.0f' % (100.0 if bt == 0 else 50.0 * int(r.get('br_outcomes') or 0) / bt))
+            it = int(r.get('insn_total') or 0)
+            r['insn_cov'] = '' if not it else '%.0f' % (100.0 * int(r.get('insn_exec') or 0) / it)
+            r['kill'] = '' if not m or not m.get('mutants') else '%d/%d' % (m['killed'], m['mutants'])
+            rows.append(r)
+    return rows, mut, parts
+
+
+def counts(rs, name):
+    c = lambda f: sum(1 for r in rs if f(r))
+    return [name, len(rs), c(lambda r: r['level'] in ('V2', 'V3')), c(lambda r: r['level'] == 'V1'),
+            c(lambda r: r['level'] == 'V2'), c(lambda r: r['level'] == 'V3'), c(lambda r: r['verdict'] == 'VACUOUS'),
+            c(lambda r: r['verdict'] == 'FAIL'), c(lambda r: r['verdict'] == 'KFAIL'),
+            c(lambda r: r['verdict'] in ('UNTESTED', 'NOREPORT'))]
+
+
+def table(rows, key):
+    groups = {}
+    for r in rows:
+        groups.setdefault(key(r), []).append(r)
+    out = [counts(groups[g], g) for g in sorted(groups, key=lambda g: (-len(groups[g]), g))]
+    out.append(counts(rows, '**total**'))
+    return out
+
+
+# headline (docs/059 sec. 9): VALIDATED = V2 or better. One written byte (V1)
+# is reported, never the headline; V1 / V2 / V3 are disjoint columns.
+HDR = ['', 'ported', 'VALIDATED (V2+)', 'V1 only', 'V2', 'V3', 'VACUOUS', 'FAIL', 'KFAIL', 'UNTESTED']
+
+
+def fmt_md(t, first):
+    h = [first] + HDR[1:]
+    s = '| ' + ' | '.join(h) + ' |\n|' + '---|' * len(h) + '\n'
+    for r in t:
+        s += '| ' + ' | '.join(str(x) for x in r) + ' |\n'
+    return s
+
+
+def fmt_txt(t, first):
+    h = [first] + HDR[1:]
+    w = [max(len(str(x)) for x in col) for col in zip(h, *t)]
+    s = '  '.join(str(x).ljust(w[i]) for i, x in enumerate(h)) + '\n'
+    for r in t:
+        s += '  '.join(str(x).ljust(w[i]) for i, x in enumerate(r)) + '\n'
+    return s
+
+
+def killdist(rows, mut, crit_only):
+    rs = [r for r in rows if r['part'] == 'wave1' and r['level'] in ('V1', 'V2', 'V3')
+          and (not crit_only or r['subsystem'] in CRITICAL)]
+    have = [mut[r['name']] for r in rs if r['name'] in mut and mut[r['name']].get('mutants')]
+    nosite = sum(1 for r in rs if r['name'] in mut and not mut[r['name']].get('mutants'))
+    if not have:
+        return None
+    b = [0] * 5   # 0-20,20-50,50-80,80-100,100
+    k = m = 0
+    for h in have:
+        q = h['killed'] / h['mutants']; k += h['killed']; m += h['mutants']
+        b[0 if q < 0.2 else 1 if q < 0.5 else 2 if q < 0.8 else 3 if q < 1 else 4] += 1
+    return dict(functions=len(rs), measured=len(have), nosite=nosite, killed=k, mutants=m, buckets=b,
+                ge80=b[3] + b[4], unmeasured=len(rs) - len(have) - nosite)
+
+
+def main():
+    a = sys.argv[1:]
+    rows, mut, parts = collect()
+    tp = table(rows, lambda r: r['part'])
+    ts = table([r for r in rows], lambda r: r['subsystem'])
+    tot = tp[-1]
+    lines = []
+    lines.append('PROJECT: %d ported functions (wave 1 + wave 2) | %d VALIDATED (V2+: >=80%% ROM branch outcomes, >=2 dumps) '
+                 '| by level: V1 only %d, V2 %d, V3 %d | %d VACUOUS | %d FAIL | %d KFAIL | %d UNTESTED'
+                 % (tot[1], tot[2], tot[3], tot[4], tot[5], tot[6], tot[7], tot[8], tot[9]))
+    missing = [p for p, path, _ in parts if not path or not os.path.exists(path)]
+    if missing:
+        lines.append('  (no report yet for: %s — run their test.sh with this GC_BUILD_DIR)' % ', '.join(missing))
+    print('\n'.join(lines))
+    print(fmt_txt(tp, 'part'), end='')
+    # VACUOUS split (docs/059 sec. 13): a ROM body with no non-stack store, no call
+    # and a void return can never make the ROM write -- no context exists
+    # that gives it evidence (151 of them are the 2-instruction `jr ra; nop`). The
+    # rest are missing a context where the ROM writes: the worklist.
+    vac = [r for r in rows if r['verdict'] == 'VACUOUS']
+    nop = [r for r in vac if str(r.get('stores', '')) == '0' and str(r.get('calls', '')) == '0'
+           and 'void' in (r.get('note') or '')]
+    if vac:
+        print('VACUOUS breakdown: %d ROM no-effect bodies (void, no store, no call; %d are `jr ra; nop`) | %d need a context where the ROM writes (or a varying return)'
+              % (len(nop), sum(1 for r in nop if str(r.get('insn_total')) == '2'), len(vac) - len(nop)))
+    kd = killdist(rows, mut, False)
+    kc = killdist(rows, mut, True)
+    for lab, k in (('all VALIDATED wave-1', kd), ('gameplay-critical (%s)' % '/'.join(CRITICAL), kc)):
+        if k:
+            print('mutation %s: %d functions, %d measured, %d no mutable executed site, %d not run | killed %d/%d = %.0f%% | '
+                  'per-function kill rate <20%%:%d 20-50%%:%d 50-80%%:%d 80-99%%:%d 100%%:%d | >=80%%: %d/%d'
+                  % (lab, k['functions'], k['measured'], k['nosite'], k['unmeasured'], k['killed'], k['mutants'],
+                     100.0 * k['killed'] / max(k['mutants'], 1), *k['buckets'], k['ge80'], k['measured']))
+    if '--short' in a:
+        return
+    print(fmt_txt(ts, 'subsystem'), end='')
+    tsv = a[a.index('--tsv') + 1] if '--tsv' in a else os.path.join(GCB, 'evidence.tsv')
+    cols = ['part', 'name', 'addr', 'subsystem', 'verdict', 'evidence', 'level', 'diff_pass', 'diff_total', 'contexts',
+            'ref_changed', 'write_diffs', 'ret_distinct', 'stores', 'calls', 'br_total', 'br_cov', 'insn_cov', 'kill', 'note']
+    with open(tsv, 'w') as f:
+        f.write('\t'.join(cols) + '\n')
+        for r in rows:
+            f.write('\t'.join(str(r.get(c, '')) for c in cols) + '\n')
+    print('per-function evidence: %s' % tsv)
+    if '--md' in a:
+        md = a[a.index('--md') + 1]
+        with open(md, 'w') as f:
+            f.write('\n'.join(lines) + '\n\n' + fmt_md(tp, 'part') + '\n' + fmt_md(ts, 'subsystem'))
+        print('markdown: %s' % md)
+    if '--w2-status' in a:
+        for b in BATCHES:
+            if b == 'musyx':     # gamecore/wave2/musyx belongs to the musyx lane: its STATUS.md is theirs
+                continue
+            p = os.path.join(ROOT, 'gamecore/wave2', b, 'STATUS.md')
+            rs = [r for r in rows if r['part'] == 'wave2/' + b]
+            if not os.path.exists(p) or not rs:
+                continue
+            s = open(p).read()
+            s = re.sub(r'\n<!-- evidence:begin -->.*<!-- evidence:end -->\n', '\n', s, flags=re.S)
+            t = table(rs, lambda r: r['subsystem'])
+            sec = ['', '<!-- evidence:begin -->', '## Evidence (docs/059) — reclassification by the shared oracle', '',
+                   'Written by `tools/port/report.py --w2-status` from `tools/port/w2_evidence.sh` (run by this batch\'s '
+                   '`test.sh`). The verdict above is this batch\'s own oracle; this section is the gate\'s: the same ports and '
+                   'cases through `gamecore/ported/rt/oracle.c` (caller frame replicated from the ROM disassembly, caller '
+                   'stack compared). **VACUOUS** = every differential identical but the ROM wrote 0 compared bytes in all of '
+                   'them (and no varying return from store/call-free code): no evidence, not counted as validated.', '',
+                   fmt_md(t, 'subsystem')]
+            vac = [r for r in rs if r['verdict'] == 'VACUOUS']
+            if vac:
+                sec.append('VACUOUS (%d): ' % len(vac) + ', '.join('`%s` (%s)' % (r['name'], (r.get('note') or '').split('; ')[-1]) for r in vac))
+                sec.append('')
+            oth = [r for r in rs if r['verdict'] in ('FAIL', 'KFAIL')]
+            if oth:
+                sec.append('FAIL/KFAIL under the shared oracle: ' + ', '.join('`%s` %s' % (r['name'], r['verdict']) for r in oth))
+                sec.append('')
+            sec.append('<!-- evidence:end -->')
+            open(p, 'w').write(s.rstrip('\n') + '\n' + '\n'.join(sec) + '\n')
+            print('updated %s' % p)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,14 @@
+(dbg) Core: BPT: 0x800BD814 executed
+
+PC at 0x800BD814.
+Breakpoint @ PC 0x800bd814 triggered on 0x00000000 [  X]
+(dbg) PC: 800BD814
+(dbg) General Purpose Registers:
+ $r0                0 [1m $at FFFFFFFF80120028 [0m
+[1m  v0 0000000000000014 [0m  v1                0 
+[1m  a0 FFFFFFFF8014E710 [0m[1m  a1 FFFFFFFF80031C1A [0m
+  a2                0   a3                0 
+[1m  t0 FFFFFFFF8014A250 [0m[1m  t1 FFFFFFFF8011A368 [0m
+[1m  t2 FFFFFFFF802A49A8 [0m[1m  t3 0000000000001085 [0m
+[1m  t4 0000000000003001 [0m[1m  t5 0000000000003085 [0m
+--

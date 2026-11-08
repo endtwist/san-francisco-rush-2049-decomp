@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""survey.py — real call contexts for the wave-2 `world` batch.
+
+Same method as tools/port/discover.py (read-only reuse of
+gamecore/ported/rt/survey.c + mipsi.c, built into our own build dir): every
+game function (tools/port/data/functable.json) is run with zero args in mipsi
+on every distinct full 8 MB dump (repo fixtures + /tmp/m64ctl + $PP_EXTRA_DUMPS
++ /tmp/m64-w2-world/*.bin); a parent that reaches a batch target is a capture
+context. Writes
+  tools/port2/world/data/reach.json        raw reach for the batch targets
+  gamecore/wave2/world/test/cases.txt      oracle case lines (rt/oracle.c format)
+usage: survey.py [--hits 8] [--max-fixture-cases 10] [--max-other-cases 10] [--per-dump-parents 3]
+"""
+import concurrent.futures, glob, gzip, hashlib, json, os, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
+RT = os.path.join(ROOT, 'gamecore/ported/rt')
+OUT = os.path.join(ROOT, 'gamecore/wave2/world')
+M64 = os.environ.get('M64CTL', '/tmp/m64ctl')
+W2 = '/tmp/m64-w2-world'
+BUILD = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build')).rstrip('/'), 'wave2-world')
+RAM = 0x800000
+
+
+def opt(name, default):
+    a = sys.argv
+    return int(a[a.index(name) + 1]) if name in a else default
+
+
+def batch():
+    out = []
+    for l in open(os.path.join(ROOT, 'tools/port2/batches/world.txt')):
+        if l.startswith('#') or not l.strip():
+            continue
+        t = l.split()
+        out.append((t[1], int(t[0], 16), int(t[2])))
+    return out
+
+
+def read_dump(p):
+    d = gzip.open(p).read() if p.endswith('.gz') else open(p, 'rb').read()
+    if len(d) != RAM:
+        return None
+    if not (d[0x400] == 0x3C and d[0x401] == 0x08):
+        b = bytearray(d)
+        b[0::4], b[1::4], b[2::4], b[3::4] = d[3::4], d[2::4], d[1::4], d[0::4]
+        d = bytes(b)
+    return d
+
+
+def placeholder(p):
+    if p.startswith(ROOT + '/'):
+        return '${ROOT}/' + os.path.relpath(p, ROOT)
+    if p.startswith(M64.rstrip('/') + '/'):
+        return '${M64CTL}/' + os.path.relpath(p, M64)
+    return p
+
+
+def candidate_dumps():
+    fx = sorted(glob.glob(os.path.join(ROOT, 'gamecore/*/fixtures/*.bin.gz')) +
+                glob.glob(os.path.join(ROOT, 'gamecore/*/fixtures/*.bin')) +
+                glob.glob(os.path.join(OUT, 'fixtures/*.bin.gz')))
+    other = sorted(p for p in glob.glob(os.path.join(M64, '*.bin')) if os.path.getsize(p) == RAM)
+    other += sorted(p for p in glob.glob(os.path.join(W2, '*.bin')) if os.path.getsize(p) == RAM)
+    other += [p for p in os.environ.get('PP_EXTRA_DUMPS', '').split(':') if p]
+    return [(p, 'fixture') for p in fx] + [(p, 'm64ctl') for p in other]
+
+
+def main():
+    os.makedirs(BUILD, exist_ok=True)
+    survey = os.path.join(BUILD, 'survey')
+    subprocess.run(['cc', '-O2', '-o', survey, os.path.join(RT, 'survey.c'), os.path.join(RT, 'mipsi.c'),
+                    '-lz', '-lm'], check=True)
+    table = json.load(open(os.path.join(ROOT, 'tools/port/data/functable.json')))
+    by_addr = {v['addr']: k for k, v in table.items()}
+    targets = {n for n, _, _ in batch()}
+    addrs = os.path.join(BUILD, 'addrs.txt')
+    open(addrs, 'w').write('\n'.join('%08X' % v['addr'] for v in table.values()) + '\n')
+    seen, dumps = {}, []
+    for p, kind in candidate_dumps():
+        d = read_dump(p)
+        if d is None:
+            continue
+        h = hashlib.sha256(d).hexdigest()
+        if h in seen:
+            continue
+        seen[h] = p
+        dumps.append((p, kind))
+    print('%d distinct dumps' % len(dumps))
+
+    def run(pk):
+        return pk, subprocess.run([survey, pk[0], addrs, str(opt('--budget', 3000000))], capture_output=True, text=True).stdout
+    reach = {}
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 4) as ex:
+        for (p, kind), out in ex.map(run, dumps):
+            for line in out.splitlines():
+                parent, ok, ic, hl = (line.split('\t') + [''] * 4)[:4]
+                if ok != '1' or not hl:
+                    continue
+                for e in hl.split(','):
+                    a, n = e.split(':')
+                    tn = by_addr[int(a, 16)]
+                    if tn in targets:
+                        reach.setdefault(tn, []).append((placeholder(p), kind, by_addr[int(parent, 16)],
+                                                         int(parent, 16), int(n), int(ic)))
+    json.dump(reach, open(os.path.join(HERE, 'data', 'reach.json'), 'w'), indent=0, sort_keys=True)
+    write_cases(reach)
+
+
+def write_cases(reach=None):
+    if reach is None:
+        reach = json.load(open(os.path.join(HERE, 'data', 'reach.json')))
+    per_dump = opt('--per-dump-parents', 3)
+    max_fx = opt('--max-fixture-cases', 10)
+    max_other = opt('--max-other-cases', 10)
+    hits = opt('--hits', 8)
+    lines = ['# GENERATED by tools/port2/world/survey.py — oracle cases for gamecore/wave2/world/test.sh.',
+             '# capture NAME DUMP PARENTHEX MAXHITS  # parent name, dump kind']
+    amap = {}
+    ap = os.path.join(HERE, 'data', 'argmaps.txt')
+    if os.path.exists(ap):
+        for l in open(ap):
+            if l.strip() and not l.startswith('#'):
+                amap[l.split()[0]] = l.split()[1]
+    for n, addr, size in batch():
+        ctx = sorted(reach.get(n, []), key=lambda x: (x[5], x[2]))
+        chosen = {'fixture': [], 'm64ctl': []}
+        per = {}
+        for p, kind, pname, paddr, nh, ic in ctx:
+            lst = per.setdefault(p, [])
+            cap = max_fx if kind == 'fixture' else max_other
+            if len(lst) >= per_dump or pname in lst or len(chosen[kind]) >= cap or pname == n:
+                continue
+            lst.append(pname)
+            chosen[kind].append((p, pname, paddr))
+        for kind in ('fixture', 'm64ctl'):
+            for p, pname, paddr in chosen[kind]:
+                am = amap.get('%s@%s' % (n, pname), amap.get(n, ''))
+                lines.append('capture %s %s %08X %d %s # parent %s, %s' % (n, p, paddr, hits, am, pname, kind))
+    for fn in ('cases_direct.txt', 'cases_entry.txt'):     # direct calls; emulator entry captures (entries.py)
+        extra = os.path.join(OUT, 'test', fn)
+        if os.path.exists(extra):
+            lines += [l.rstrip('\n') for l in open(extra) if l.strip() and not l.startswith('#')]
+    tmp = os.path.join(OUT, 'test', '.cases.txt.tmp')
+    open(tmp, 'w').write('\n'.join(lines) + '\n')
+    os.replace(tmp, os.path.join(OUT, 'test', 'cases.txt'))          # atomic: oracles may be reading
+    # ROM-callee IPA maps: wave-1's (read-only) + ours (data/callee_maps.txt: ADDR map)
+    ipa = [l for l in open(os.path.join(ROOT, 'gamecore/ported/test/ipa_maps.txt')) if l[:1] not in '#\n']
+    cm = os.path.join(HERE, 'data', 'callee_maps.txt')
+    if os.path.exists(cm):
+        ipa += [l for l in open(cm) if l[:1] not in '#\n']
+    ipa.append('# GENERATED by tools/port2/world/survey.py (gamecore/ported/test/ipa_maps.txt + '
+               'tools/port2/world/data/callee_maps.txt); this comment must stay LAST\n')
+    tmp = os.path.join(OUT, 'test', '.ipa_maps.txt.tmp')
+    open(tmp, 'w').write(''.join(ipa))
+    os.replace(tmp, os.path.join(OUT, 'test', 'ipa_maps.txt'))
+    print('wrote %d case lines; %d/%d targets reached' % (len(lines) - 2, sum(1 for n, _, _ in batch() if reach.get(n)),
+                                                          len(batch())))
+
+
+if __name__ == '__main__':
+    write_cases() if '--cases-only' in sys.argv else main()
