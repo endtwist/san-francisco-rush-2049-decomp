@@ -15,8 +15,8 @@ Every function of the task is a hand port on the RDRAM mirror (N64 addresses
 in, callees through `pp_call`), validated ROM-vs-C by
 `gamecore/physics/test/oracle_physai.c` over real emulator states and
 designed perturbations of them, with ROM branch-outcome coverage and a
-mutation check. Numbers: §6 (filled from `test.sh` and
-`test/mutate_physai.py` of this pass).
+mutation check: all 19 at V3 (≥ 80 % ROM branch outcomes, ≥ 2 dumps,
+≥ 80 % mutants killed), numbers in §6.
 
 | function | addr | bytes | port |
 |---|---|---|---|
@@ -159,7 +159,53 @@ reserve its 16-byte home area in the caller frames, as the ROM does.
 
 ## 6. Numbers
 
-(filled in from the final runs; see the end of this document)
+Final run of this pass (`GC_BUILD_DIR=/tmp/physai-build sh gamecore/physics/test.sh`,
+exit 0; mutation `test/mutate_physai.py` over the same case files):
+
+| target | addr | differentials identical (invalid = parent did not reach it) | ROM wrote bytes in | branch outcomes | mutants killed | level |
+|---|---|---|---|---|---|---|
+| phase_a | 0x800CF06C | 467/467 | 460 | 16/16 100 % | 10/10 (2 eq, 4 frame) | V3 |
+| phase_b | 0x800E23A4 | 1475/1475 | 1474 | 41/46 89.1 % | 14/14 (2 eq) | V3 |
+| phase_c | 0x800E1C30 | 1055/1055 | 1054 | 14/14 100 % | 15/15 (1 frame) | V3 |
+| phase_d | 0x800E1AA0 | 1475/1475 | 1027 | 20/20 100 % | 15/15 (1 eq) | V3 |
+| phase_e | 0x800E15A0 | 1139/1139 | 1020 | 22/22 100 % | 12/13 92.3 % (3 eq) | V3 |
+| phase_f | 0x800E1540 | 299/299 | 298 | no branches | 16/16 | V3 |
+| phase_g | 0x800E114C | 1643/1643 | 1643 | 36/36 100 % | 15/15 (1 eq) | V3 |
+| wheel_pre_pass | 0x800C6404 | 707/707 | 634 | 59/62 95.2 % | 10/12 83.3 % (3 eq, 1 frame) | V3 |
+| wheel_force | 0x800C6AA0 | 4108/4108 (+1 xfail §5) | 4108 | 66/70 94.3 % | 12/12 (1 eq, 3 frame) | V3 |
+| contact_impulse | 0x800BCEE4 | 1224/1224 | 1216 | no branches | 10/11 90.9 % (4 eq, 1 frame) | V3 |
+| input_smooth | 0x800E2F00 | 1146/1146 | 711 | 16/16 100 % | 14/16 87.5 % | V3 |
+| pre_sub | 0x800E31D4 | 978/978 | 441 | 12/12 100 % | 15/15 (1 eq) | V3 |
+| flag_reset | 0x800CF290 | 168/168 | 168 | no branches | 14/14 (2 eq) | V3 |
+| ground_speed | 0x8008B3C8 | 341/341 | leaf, return varies | no branches | 9/9 (1 eq) | V3 |
+| phase_a_tail | 0x800CED3C | 1139/1139 | 253 | 29/30 96.7 % | 11/11 (4 eq, 1 frame) | V3 |
+| ai_drive | 0x800E4B58 | 1331/1331 | 1290 | 58/64 90.6 % | 15/15 (1 eq) | V3 |
+| ai_steer_target | 0x800E398C | 1128/1128 | 1128 | 61/74 82.4 % | 12/13 92.3 % (2 eq, 1 frame) | V3 |
+| ai_path_search | 0x800E451C | 996/996 | 921 | 40/42 95.2 % | 14/14 (2 frame) | V3 |
+| ai_path_nearest | 0x800E4300 | 528/528 | leaf, return varies (396 frame words) | 20/22 90.9 % | 10/10 (3 eq, 3 frame) | V3 |
+
+Total mutants 243/253 killed (96.0 %) before the three reviewed
+phase_a_tail equivalents; every target >= 80 %. Equivalent = identical
+object code, or listed with its reason in `test/equivalent_mutants.txt`
+(clamp comparisons at their own bound, a flag only tested against zero, a
+4th loop element landing on a frame local that is overwritten before any
+read). Surviving non-equivalent mutants: phase_e `r[3] -> r[4]` (host array
+size), wheel_pre_pass inline floor (`!=`/`-`: no state reaches a negative
+wheel coordinate inside the collision grid), contact_impulse and
+ai_steer_target loop bounds writing one frame word, input_smooth `gear < 0 ->
+<= 0` (gear 0 never reaches the torque curve with a different rpm scale) and
+the pp_call argument count.
+
+Not reached outcomes (union of both case files), besides the infeasible ones
+of §3: phase_b 0x800E2748/54/60/2998/29F4 (all four wheel codes 8 together
+with the gear-lock and [0x80142DB0] combinations), wheel_pre_pass 3 and
+wheel_force 4 (empty cell lists / grid misses), ai_steer_target 13 (traffic
+loop corner cases: an other car exactly on the prev target, k below
+[0x80124420] with |t.x| small), ai_path_search 0x800E4824 (a path segment
+shorter than 0.01 ft at the selected point), phase_a_tail 0x800CEE34.
+
+Legacy suites in the same `test.sh`: `test_physics` 3,359 checks,
+`test/oracle.c` 15,042 checks (unchanged), `scan_literals` 0 findings.
 
 ## 7. Registration
 

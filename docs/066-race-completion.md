@@ -73,6 +73,14 @@ ROM details the ports model rather than idealise:
   the value; the ROM reads the byte at +5 of `**(*(*slot)+0x28)` (the same chain
   race_frame_update uses). The hand port follows the ROM.
 - 0x800EB90C's camera choice uses the IDO unsigned float conversion (pp_f2i_u32).
+- **Stubbed callees** (`stub=ADDR[:V0]` on a case line, new in oracle_hand): mipsi stops
+  with `eret` inside libultra message-queue code (0x800C813C ping, 0x800C9BE0 /
+  0x800FAF6C / 0x800FB2C8 setup, 0x800B6138, 0x800E7DD0's callers ...). For the cases
+  that test 0x800FBF88's own setup / end-of-race logic those callees are replaced by
+  the **same** stub on both sides (REF reaches it in mipsi, CAND through pp_call ->
+  mipsi; the hook returns at once with v0 = V0), so the comparison still covers every
+  store and branch of the function under test. The stubbed callee itself is not under
+  test there (it is validated, or not, on its own).
 
 0x800D24C8 / 0x800D1AB0 stay in `race.c` with their own oracle `test/oracle_race.c`
 (6,432 + 4,000 synthetic states per base); it now prints ROM branch coverage (the race
