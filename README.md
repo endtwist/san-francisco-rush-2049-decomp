@@ -19,6 +19,12 @@ Honest numbers — see `docs/051`, `docs/056`, `docs/059` for the audited detail
 | Match the ROM with good branch coverage (V2+) | ~20–25% |
 | Owner's bar — V3, no stubs | ~12–15% |
 
+Latest batch (Nov 8): physics phases A–G, wheel forces, contact impulse and the full AI driver
+(path search + look-ahead) reach V3; the battle HUD overlay is complete (49/49, V3 on the 7.8 KB
+weapon HUD); the per-frame sim step is V3; the renderer has per-combiner shaders, a keyed texture
+cache with hi-res replacement and per-object model substitution. Race respawn/init/modes and the
+gate follow-ups were cut short by a usage limit and resume next session.
+
 The Mac app (`Rush2049-Mac/`) drives the decompiled physics, AI, race logic, HUD and input,
 with every venue (6 race tracks, 8 battle arenas, 4 stunt arenas, obstacle course) and all
 13 cars. It is not yet a self-running game: the main loop, display-list builders and most of
