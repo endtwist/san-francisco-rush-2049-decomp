@@ -10,6 +10,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 u32 pp_func_80026640(u32 st, u32 c, u32 out)
 {
     PP_FRAME(fp, 0xE0);

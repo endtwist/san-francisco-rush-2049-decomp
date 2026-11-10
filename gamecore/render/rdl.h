@@ -165,6 +165,31 @@ typedef struct {
     char     first_error[160];
 } RdlStats;
 
+/* Draw-time interpolation support (docs/065 sec. 17). One record per distinct
+ * vertex transform state the interpreter used (a new one at every matrix /
+ * viewport change and at every DL-call edge): what rdl_blend needs to
+ * re-transform a vertex with a blend of two frames' matrices. Presentation
+ * only: nothing here is written back to the game. */
+typedef struct {
+    float    mv[4][4];        /* modelview at G_VTX (model -> world)               */
+    float    proj[4][4];      /* projection x camera                               */
+    float    mvp[4][4];       /* the product the vertices were transformed with    */
+    float    pload[4][4];     /* last G_MTX LOAD|PROJECTION                        */
+    float    pmul[4][4];      /* product of the G_MTX MUL|PROJECTION since it      */
+                              /*   (proj = pmul * pload; identity when none)       */
+    int16_t  vp_scale[4], vp_trans[4];
+    uint32_t mv_src;          /* address of the G_MTX that last changed mv (0 none) */
+    uint32_t key_obj;         /* identity: OBHD record of the innermost object call,*/
+                              /*   else the innermost G_DL target, 0 top level     */
+    uint32_t key_occ;         /* occurrence of key_obj among this frame's instances */
+    uint32_t key_sub;         /* transform ordinal inside that instance            */
+    int32_t  call;            /* RdlFrame.calls index, -1 none                     */
+    uint8_t  pmul_n;          /* number of projection MULs folded into pmul        */
+    uint8_t  forced_mvp;      /* G_MV_MATRIX forced the MVP: not decomposable      */
+    uint8_t  ortho;           /* pload has no perspective divide (2D / HUD)        */
+    uint8_t  hud;             /* created inside the HUD list (RdlParams.hud_lo/hi) */
+} RdlXform;
+
 typedef struct {
     RdlVertex  *verts;   uint32_t nverts,   cap_verts;
     RdlDraw    *draws;   uint32_t ndraws,   cap_draws;
@@ -178,6 +203,11 @@ typedef struct {
     uint16_t    fb_w, fb_h;  /* framebuffer dims used for pos[] (scissor)  */
     /* viewport as last set (s16, 1/4 px) */
     int16_t     vp_scale[4], vp_trans[4];
+    /* --- docs/065 sec. 17 (append-only): per-vertex transform provenance --- */
+    RdlXform   *xforms;  uint32_t nxforms,  cap_xforms;
+    float     (*vmodel)[3];   /* per vertex (parallel to verts): model-space x,y,z */
+    int32_t    *vxf;          /* per vertex: xforms index, -1 = screen space (rects) */
+    uint32_t    cap_vaux;
 } RdlFrame;
 
 /* ---- API ------------------------------------------------------------ */
@@ -201,6 +231,10 @@ typedef struct {
                                      OBHD scan only fills streams the map lacks */
     uint32_t       nobjmap;
     int            no_scan;       /* with objmap: do not run the OBHD scan at all */
+    /* --- docs/065 sec. 17 (append-only) --- */
+    uint32_t       hud_lo, hud_hi;/* the game's 2D / HUD list [lo, hi) (live build: 0x80124FE8
+                                     buffer the frame end called); transform states created
+                                     inside a call into it are marked hud (never blended) */
 } RdlParams;
 
 /* Interpret one frame display list. Returns 0 on success (frame->stats.errors
@@ -262,6 +296,73 @@ int rdl_host_scenery_cull(int vp, const float eye[3]);
 int rdl_host_scenery_cull_rom(int vp, const float eye[3], int rom_force_all);
 /* x clip scale for RdlParams.clip_x_scale from the host aspect (>= 1). */
 float rdl_host_clip_x_scale(void);
+
+/* ---- draw-time HLE interpolation (docs/065 sec. 17, rdl_blend.c) ----------
+ * The app keeps the last two interpreted game frames A (older) and B (newer)
+ * and draws B with its vertices re-transformed by a blend of the two frames'
+ * matrices at the present time t in [0,1] (tick-accumulator fraction):
+ *   - every transform state of B is matched to one of A by identity
+ *     (object record / DL target + occurrence + ordinal, i.e. the same object
+ *     instance across LOD switches), else by matrix-pool slot (offset of the
+ *     modelview G_MTX source below the frame DL) when the two matrices are
+ *     close; an identified instance whose occurrence moved (emission order
+ *     changed) or snaps is re-paired with the nearest blendable instance of
+ *     the same object; unmatched states (pop-in) draw B unblended;
+ *   - modelview: decomposed to translation + rotation quaternion + scale,
+ *     lerp / slerp; projection: camera (pmul) decomposed the same way, the
+ *     loaded projection lerped element-wise;
+ *   - no blend (B exact) for screen-space rects, orthographic (2D / HUD)
+ *     states, states inside the game's HUD list (3D HUD icons), forced MVPs, and snaps: translation / eye jump > the threshold
+ *     or rotation > the angle (teleport, respawn, camera cut);
+ *   - t <= 0 transforms with A's own MVP (bit-identical to frame A for the
+ *     same model vertex), t >= 1 copies B's vertices (bit-identical to B).
+ * Reads only the two frame copies; never touches game memory. */
+typedef struct RdlBlendFrame RdlBlendFrame;
+typedef struct {
+    float move_snap;          /* world units; 0 -> 250                             */
+    float rot_snap_deg;       /* degrees;     0 -> 150                             */
+    float slot_close;         /* slot-fallback acceptance distance; 0 -> 20        */
+} RdlBlendParams;
+typedef struct {
+    uint32_t xforms;          /* B's transform states                              */
+    uint32_t by_identity, by_slot, unmatched, snapped, screen2d, forced;
+    uint32_t verts, verts_blended;
+    uint32_t by_nearest;      /* re-paired with the nearest instance of the same object */
+    uint32_t verts_rect, verts_unmatched, verts_snapped;   /* drawn as B (rdl_blend_verts) */
+} RdlBlendStats;
+/* Copy what blending needs out of an interpreted frame (verts, xforms,
+ * per-vertex provenance, fb size, dl_start). The RdlFrame may be freed. */
+RdlBlendFrame *rdl_blend_keep(const RdlFrame *f);
+void     rdl_blend_free(RdlBlendFrame *b);
+uint32_t rdl_blend_nverts(const RdlBlendFrame *b);
+/* Match B's transform states against A's (stored in B; A must stay alive while
+ * B blends against it). a == NULL clears the match. */
+void     rdl_blend_match(const RdlBlendFrame *a, RdlBlendFrame *b, const RdlBlendParams *p, RdlBlendStats *st);
+/* B's vertices at time t as packed RDLF vertex records (40 B each, layout of
+ * rdl_pack.c), out must hold rdl_blend_nverts(b) * 40 bytes. */
+void     rdl_blend_verts(const RdlBlendFrame *a, const RdlBlendFrame *b, float t, uint8_t *out, RdlBlendStats *st);
+/* Why B's matched state i is drawn unblended (diagnostics): 0 blended, -1
+ * unmatched, else one of: */
+enum { RDL_SNAP_2D = 1, RDL_SNAP_FORCED, RDL_SNAP_PROJ_SHAPE, RDL_SNAP_MV_NOT_TRS, RDL_SNAP_MOVE, RDL_SNAP_ROT,
+       RDL_SNAP_CAM_NOT_TRS, RDL_SNAP_CAM_CUT, RDL_SNAP_PROJ_JUMP };
+int      rdl_blend_snap_reason(const RdlBlendFrame *a, const RdlBlendFrame *b, uint32_t i, const RdlBlendParams *p);
+/* Index of the A state matched to B's state i (-1 none), and whether it snaps. */
+int32_t  rdl_blend_matched(const RdlBlendFrame *b, uint32_t i, int *snap);
+/* Endpoint proof on a matched pair (tools/render/test_blend.c, the app's
+ * RUSH_SELFTEST=hleinterp):
+ *   t1_*: rdl_blend_verts(t = 1) vs `packed_b_verts` (the RDLF vertex section
+ *         rdl_pack_frame wrote for B; NULL = B's own vertices): bytes differing;
+ *   t0_*: rdl_blend_verts(t = 0) vs frame A, over every matched, unsnapped
+ *         state pair whose vertex runs hold the same model vertices in the same
+ *         order (same geometry drawn under both): vertices compared / not
+ *         bit-identical in pos[4];
+ *   mid_nonfinite: non-finite values at t = 0.5. */
+typedef struct {
+    uint32_t t1_bytes, t1_diff;
+    uint32_t t0_pairs, t0_verts, t0_diff;
+    uint32_t mid_verts, mid_nonfinite;
+} RdlBlendCheck;
+void     rdl_blend_selfcheck(const RdlBlendFrame *a, const RdlBlendFrame *b, const uint8_t *packed_b_verts, RdlBlendCheck *o);
 
 /* Serialise a frame into one contiguous little-endian blob ("RDLF" v1, layout
  * in rdl_pack.c / docs/065 sec. 12) that the Metal renderer reads directly

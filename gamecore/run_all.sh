@@ -1,16 +1,25 @@
 #!/bin/sh
-# gamecore/run_all.sh — run every gamecore/*/test.sh, print a pass/fail/skip
-# table, exit nonzero if any subsystem fails. Owned by the core workstream
-# (docs/041).
+# gamecore/run_all.sh — run every gamecore test suite in ONE build dir, print a
+# pass/fail/skip table, exit nonzero if any suite fails (docs/041, docs/071).
 #
-# Status per subsystem:
-#   PASS  test.sh exited 0
-#   SKIP  test.sh exited 0 and printed only SKIP lines as its verdict
-#         (no "PASS" line), or the directory has no test.sh
-#   FAIL  test.sh exited nonzero (or timed out)
-# Logs: $GC_BUILD_DIR/logs/<subsystem>.log (default ${TMPDIR:-/tmp}/gamecore-build).
-# Options: -v  print each failing log in full.
-#          --lib also build libgamecore.a via the Makefile (reported as "lib").
+# Suites: every gamecore/*/test.sh, except that gamecore/wave2 is SHARDED into
+# its batches (gamecore/wave2/<batch>/test.sh, one row and one timeout each:
+# the aggregate wave2/test.sh exceeded a 15-minute cap on a cold build dir).
+# Status per suite:
+#   PASS  test.sh exited 0 (and printed a PASS line, or no verdict line at all)
+#   SKIP  test.sh exited 0 and printed only SKIP lines as its verdict, or the
+#         directory has no test.sh
+#   FAIL  test.sh exited nonzero, or exceeded its timeout (rc=124)
+# Logs: $GC_BUILD_DIR/logs/<suite>.log (default ${TMPDIR:-/tmp}/gamecore-build;
+#       "/" in a suite name becomes "-").
+# Timeouts (seconds, wall clock, the whole process group is killed):
+#   GC_TEST_TIMEOUT            default for every suite (900)
+#   per-suite defaults below (measured cold-build times x ~2), each overridable
+#   by GC_TEST_TIMEOUT_<suite> with "/" -> "_" (e.g. GC_TEST_TIMEOUT_wave2_musyx=0
+#   disables it); 0 disables.
+# Options: -v      print each failing log in full
+#          --lib   also build libgamecore.a via the Makefile (reported as "lib")
+#          --only S[,S..]  run only these suites (names as in the table)
 set -u
 ROOT=$(cd "$(dirname "$0")" && pwd)
 BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
@@ -18,43 +27,77 @@ BUILD=$(echo "$BUILD" | sed 's#//*#/#g; s#/$##')
 export GC_BUILD_DIR="$BUILD"
 LOGS="$BUILD/logs"
 mkdir -p "$LOGS"
-VERBOSE=0; LIB=0
-for a in "$@"; do
-  case "$a" in -v) VERBOSE=1 ;; --lib) LIB=1 ;; *) echo "unknown option $a" >&2; exit 2 ;; esac
+VERBOSE=0; LIB=0; ONLY=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -v) VERBOSE=1 ;; --lib) LIB=1 ;;
+    --only) shift; ONLY=",${1:-},";;
+    *) echo "unknown option $1" >&2; exit 2 ;;
+  esac
+  shift
 done
 
-# per-test timeout (seconds); 0 disables
-TIMEOUT=${GC_TEST_TIMEOUT:-900}
+DEFAULT_TIMEOUT=${GC_TEST_TIMEOUT:-900}
+suite_timeout() {
+  v=$(echo "$1" | tr '/-' '__')
+  eval "o=\${GC_TEST_TIMEOUT_$v:-}"
+  if [ -n "$o" ]; then echo "$o"; return; fi
+  case "$1" in
+    ported)       echo 2700 ;;   # wave-1 oracle over ~22k case lines (+ regcheck)
+    physics)      echo 2400 ;;   # physai oracle, single process
+    wave2/musyx)  echo 3600 ;;   # 457 ports x real contexts + evidence + mixer
+    wave2/*)      echo 1800 ;;
+    race|objects|render) echo 1800 ;;
+    *)            echo "$DEFAULT_TIMEOUT" ;;
+  esac
+}
+# run "$@" with a wall-clock limit; the child gets its own process group so the
+# sharded oracles it forks die with it. rc 124 = timed out.
 run_with_timeout() {
-  if [ "$TIMEOUT" -gt 0 ] && command -v timeout >/dev/null 2>&1; then
-    timeout "$TIMEOUT" "$@"
-  elif [ "$TIMEOUT" -gt 0 ] && command -v gtimeout >/dev/null 2>&1; then
-    gtimeout "$TIMEOUT" "$@"
-  else
-    "$@"
-  fi
+  t=$1; shift
+  if [ "$t" -le 0 ]; then "$@"; return $?; fi
+  if command -v timeout >/dev/null 2>&1; then timeout -k 10 "$t" "$@"; return $?; fi
+  if command -v gtimeout >/dev/null 2>&1; then gtimeout -k 10 "$t" "$@"; return $?; fi
+  perl -e '$t = shift; $pid = fork; if (!$pid) { setpgrp(0, 0); exec @ARGV; exit 127 }
+           $SIG{ALRM} = sub { kill "TERM", -$pid; sleep 5; kill "KILL", -$pid; exit 124 };
+           alarm $t; waitpid($pid, 0); exit($? >> 8)' "$t" "$@"
 }
 
 npass=0; nfail=0; nskip=0
 table=""
-add_row() { table="$table$(printf '%-12s %-5s %s' "$1" "$2" "$3")
+add_row() { table="$table$(printf '%-14s %-5s %s' "$1" "$2" "$3")
 "; }
 
+SUITES=""
 for dir in "$ROOT"/*/; do
   name=$(basename "$dir")
-  t="$dir/test.sh"
+  if [ "$name" = wave2 ]; then
+    for b in "$ROOT"/wave2/*/; do [ -f "$b/test.sh" ] && SUITES="$SUITES wave2/$(basename "$b")"; done
+  else
+    SUITES="$SUITES $name"
+  fi
+done
+
+for name in $SUITES; do
+  case "$ONLY" in "") ;; *",$name,"*) ;; *) continue ;; esac
+  t="$ROOT/$name/test.sh"
   if [ ! -f "$t" ]; then
     add_row "$name" "SKIP" "no test.sh"
     nskip=$((nskip + 1)); continue
   fi
-  log="$LOGS/$name.log"
+  log="$LOGS/$(echo "$name" | tr '/' '-').log"
+  to=$(suite_timeout "$name")
   start=$(date +%s)
-  run_with_timeout sh "$t" >"$log" 2>&1
+  run_with_timeout "$to" sh "$t" >"$log" 2>&1
   rc=$?
   secs=$(( $(date +%s) - start ))
   summary=$(grep -E '^(PASS|FAIL|SKIP)' "$log" | tail -1)
   [ -z "$summary" ] && summary=$(tail -1 "$log")
-  if [ $rc -ne 0 ]; then
+  if [ $rc -eq 124 ]; then
+    add_row "$name" "FAIL" "TIMEOUT after ${secs}s (limit ${to}s)  $summary"
+    nfail=$((nfail + 1))
+    if [ $VERBOSE -eq 1 ]; then echo "===== $name ($log) ====="; cat "$log"; fi
+  elif [ $rc -ne 0 ]; then
     add_row "$name" "FAIL" "rc=$rc ${secs}s  $summary"
     nfail=$((nfail + 1))
     if [ $VERBOSE -eq 1 ]; then echo "===== $name ($log) ====="; cat "$log"; fi
@@ -80,8 +123,8 @@ if [ $LIB -eq 1 ]; then
   fi
 fi
 
-printf '%-12s %-5s %s\n' "subsystem" "state" "detail"
-printf '%-12s %-5s %s\n' "---------" "-----" "------"
+printf '%-14s %-5s %s\n' "suite" "state" "detail"
+printf '%-14s %-5s %s\n' "-----" "-----" "------"
 printf '%s' "$table"
-echo "total: $npass pass, $nfail fail, $nskip skip   (logs: $LOGS)"
+echo "total: $npass pass, $nfail fail, $nskip skip   (build: $BUILD, logs: $LOGS)"
 [ $nfail -eq 0 ]

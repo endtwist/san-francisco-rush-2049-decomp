@@ -41,7 +41,9 @@ if nm "$B/libgamecore_w2loop.a" 2>/dev/null | grep -q ' [TD] _*mipsi_'; then
   echo "FAIL wave2/loop: port library defines mipsi symbols"; exit 1
 fi
 
-M64CTL=${M64CTL:-/tmp/m64ctl}
+# archived copies first (docs/056 sec. 9: tests prefer dumps/), /tmp as a fallback
+M64CTL=${M64CTL:-$( [ -d "$ROOT/dumps/m64ctl" ] && echo "$ROOT/dumps/m64ctl" || echo /tmp/m64ctl)}
+W2CAP=${W2CAP:-$( [ -d "$ROOT/dumps/m64-w2-loop/cap" ] && echo "$ROOT/dumps/m64-w2-loop/cap" || echo /tmp/m64-w2-loop/cap)}
 [ -d "$M64CTL" ] || echo "SKIP: $M64CTL missing — oracle runs on repo fixtures only (emulator-dump cases skipped)"
 echo "== oracle: every wave2/loop function x every available real context =="
 ROOT="$ROOT" M64CTL="$M64CTL" "$B/oracle" "$D/test/cases.txt" -k "$D/known_failures.txt" \
@@ -54,5 +56,8 @@ echo "per-function report: $B/report.tsv   full log: $B/oracle.log"
 # gamecore/ported/rt/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
 echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
-M64CTL="$M64CTL" W2CAP="${W2CAP:-/tmp/m64-w2-loop/cap}" sh "$ROOT/tools/port/w2_evidence.sh" loop "$D" "$B" -- "$D/test/cases.txt" -- -a "$D/test/ipa_maps.txt" -s "$D/test/os_stubs.txt" || rc=1
+M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" loop "$D" "$B" -- "$D/test/cases.txt" "$D/test/cases_designed.txt" -- -a "$D/test/ipa_maps.txt" -s "$D/test/os_stubs.txt" || rc=1
+# docs/071: the hand ports that shadow this batch's ports in the merged production
+# dispatch must agree with the ROM on this batch's cases (-x cross-check)
+M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/xcheck_w2.sh" loop "$D" "$B" -- "$B/evidence/cases_all.txt" -- -a "$D/test/ipa_maps.txt" -s "$D/test/os_stubs.txt" || rc=1
 exit $rc

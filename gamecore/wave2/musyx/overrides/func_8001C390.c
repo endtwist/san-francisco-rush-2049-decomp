@@ -7,6 +7,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_func_8001C390(void)
 {
     u32 n = pp_ld_u8(0x8004FA18u);

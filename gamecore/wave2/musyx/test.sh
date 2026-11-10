@@ -28,7 +28,9 @@ W2CAP=${W2CAP:-$( [ -d "$ROOT/dumps/m64-w2-musyx/cap" ] && echo "$ROOT/dumps/m64
 [ -d "$M64CTL" ] || echo "SKIP: $M64CTL missing — emulator-dump cases skipped, fixtures only"
 [ -d "$W2CAP" ] || echo "SKIP: $W2CAP missing — real function-entry captures skipped (tools/port2/musyx/emu/run_session.sh recreates them)"
 # all cases: parent captures + direct0 (cases.txt) and real function-entry captures (cases_entry.txt)
-cat "$D/cases.txt" "$D/cases_entry.txt" > "$B/cases_all.txt"
+# + cases_boot.txt (tools/port2/musyx/boot_cases.py): real power-on entries of the audio start-up
+#   path (w2cap captures archived in dumps/musyx/cap, docs/063 sec. 11)
+cat "$D/cases.txt" "$D/cases_entry.txt" "$D/cases_boot.txt" > "$B/cases_all.txt"
 NREG=$(grep -c '^    &pp_info_' "$D/registry.c")
 echo "== oracle: $NREG musyx ports x every available real context ($JOBS shards) =="
 # shard by function (heaviest functions spread round-robin in cases.txt order)
@@ -64,8 +66,9 @@ grep -h 'case lines skipped' "$B"/shard*.log | awk '{s += $(NF-5)} END {if (s) p
 echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
 # + cases_designed.txt (tools/port2/musyx/designed.py): patch= perturbations of real dumps for
 # the MusyX engine paths no capture reaches (SoundMacro VM + command handlers, sample-cache
-# list); only the shared driver implements patch=
-M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" musyx "$D" "$B" -- "$D/cases.txt" "$D/cases_entry.txt" "$D/cases_designed.txt" -- -a "$D/ipa_maps.txt" || rc=1
+# list); only the shared driver implements patch=. + cases_boot.txt / cases_boot_designed.txt:
+# the start-up path and the sound-command thread func_800992AC (inject=, docs/063 sec. 11)
+M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" musyx "$D" "$B" -- "$D/cases.txt" "$D/cases_entry.txt" "$D/cases_designed.txt" "$D/cases_boot.txt" "$D/cases_boot_designed.txt" -- -a "$D/ipa_maps.txt" || rc=1
 # high-level mixer (docs/063): fixture checks + the mixer mutants (release decay constant,
 # multi-wrap loop modulo, sinc vs cubic at 48 kHz) that its test must kill; archived fixtures
 echo "== audio mixer (gamecore/audio/test.sh: fixtures + 6 mixer mutants) =="

@@ -48,6 +48,18 @@ def rank(rel, name):
     return (tier, rel.count('/'), rel)
 
 
+REACH_EXTRA = [(0x8002C5E0, 'func_8002C5E0', 28),   # D-cache line walk (cache 0xD), returns end
+               # GSM 06.10 speech decoder assembly islands (docs/034 sec. 4): RPE decoding,
+               # long-term synthesis, short-term synthesis
+               (0x800277D0, 'func_800277D0', 236), (0x800278C4, 'func_800278C4', 180),
+               (0x80027B44, 'func_80027B44', 652),
+               # game-side audio start-up, the boot's first audio stub (docs/072 sec. 6)
+               (0x800A5D34, 'func_800A5D34', 836),
+               # the next boot reach (docs/063 sec. 11): libultra AI rate set-up (engine start)
+               # and the game's sound-command thread (thread id 10, the boot's second audio stub)
+               (0x8000BF00, 'osAiSetFrequency', 324), (0x800992AC, 'func_800992AC', 2180)]
+
+
 def main():
     rows = [r for r in csv.DictReader(open(os.path.join(ROOT, 'tools/plan/inventory/functions.csv')))
             if r['image'] == 'static' and r['subsystem'] == 'audio'
@@ -75,6 +87,10 @@ def main():
             nc += 1
         total += int(r['size'])
         lines.append('0x%s %s %s %s' % (r['addr'][2:].upper(), r['name'], r['size'], ' '.join(toks) if toks else '-'))
+    # reach-order additions (docs/063 sec. 8): engine functions the native audio run hit as
+    # loud stubs that the inventory does not list as audio (hand decompiled, overrides/)
+    for a, n, sz in REACH_EXTRA:
+        lines.append('0x%08X %s %d -' % (a, n, sz))
     hdr = ('# MusyX CPU-engine residue (tools/port2/musyx/engine_batch.py): %d static audio functions the\n'
            '# matching repo has not matched, %d bytes; %d with >= 1 C candidate. Format as batches/musyx.txt.\n'
            % (len(rows), total, nc))

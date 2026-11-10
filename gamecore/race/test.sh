@@ -9,8 +9,12 @@ D=$(cd "$(dirname "$0")" && pwd)
 DUMPS_RACE=${DUMPS_RACE:-$(cd "$D/../.." && pwd)/dumps/race}
 B=${TMPDIR:-/tmp}/gc_race_test.$$
 CC=${CC:-cc}
-$CC -std=c11 -O2 -ffp-contract=off -Wall -Wextra -o "$B" \
-    "$D/test_race.c" "$D/race.c" "$D/../core/core.c" "$D/../core/os_shim.c" -lm
+# race.c keeps ROM stack frames on the pp_rt shadow stack (race_rank_update):
+# pp_registry.c provides the scratch memory, pp_fallback_stub.c the (unused) call fallback
+PPRT="$D/../ported/rt/pp_registry.c $D/../ported/rt/pp_fallback_stub.c $D/test/pp_empty_registry.c"
+PPINC="-I$D/../core -I$D/.. -I$D/../ported/rt"
+$CC -std=gnu11 -O2 -ffp-contract=off -Wall -Wextra $PPINC -o "$B" \
+    "$D/test_race.c" "$D/race.c" $PPRT "$D/../core/core.c" "$D/../core/os_shim.c" -lm
 set +e
 # arg 5: the autopilot-driven human race (docs/066 sec. 5: lap-time records, splits, human finish)
 "$B" "$D/fixtures/race1_events.fix" "${RACE_TRACE:-$DUMPS_RACE/trace_race1.bin}" "$D/fixtures/attract_events.fix" "${RACE_ATTRACT_TRACE:-$DUMPS_RACE/trace_attract.bin}" \
@@ -19,8 +23,8 @@ rm -f "$B"
 # ROM-vs-C differential oracle (test/oracle_race.c): race_passed_checkpoint and
 # race_rank_update run as original MIPS (mipsi) and as C on synthetic states.
 set -e
-$CC -std=c11 -O2 -ffp-contract=off -Wall -Wextra -o "$B.orc" \
-    "$D/test/oracle_race.c" "$D/test/mipsi.c" "$D/race.c" "$D/../core/core.c" "$D/../core/os_shim.c" -lm
+$CC -std=gnu11 -O2 -ffp-contract=off -Wall -Wextra $PPINC -o "$B.orc" \
+    "$D/test/oracle_race.c" "$D/test/mipsi.c" "$D/race.c" $PPRT "$D/../core/core.c" "$D/../core/os_shim.c" -lm
 set +e
 # two base states (docs/066 sec. 2): Track 1 player race (oracle_base.fix)
 # and Track 2 (oracle_track2.fix, cut by `oracle_race --make` from
@@ -36,7 +40,7 @@ GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}/race
 mkdir -p "$GCB"
 G=$(cd "$D/.." && pwd)
 # docs/066 hand ports (each with a Target row in test/race_hand_targets.inc)
-RACE_HAND_SRCS="$D/branch.c $D/replay.c $D/race_modes.c $D/respawn.c $D/race_frame.c $D/player_update.c $D/race_init.c $D/stunt_frame.c $D/drone_catchup.c $D/race_state.c $D/race_countdown.c"
+RACE_HAND_SRCS="$D/race.c $D/branch.c $D/replay.c $D/race_modes.c $D/respawn.c $D/race_frame.c $D/player_update.c $D/race_init.c $D/stunt_frame.c $D/drone_catchup.c $D/race_state.c $D/race_countdown.c"
 export DUMPS=${DUMPS:-$(cd "$G/.." && pwd)/dumps}
 set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
@@ -50,6 +54,10 @@ rc4=0
 if [ "${RACE_MUTATION:-0}" = 1 ]; then
   # one mutate_hand.py run per hand-port file (docs/066 sec. 3); --max high
   # enough to mutate every site of the largest file (respawn.c)
+  # race.c under oracle_hand: 0x800ECC18 and 0x800D1CE0 with their call
+  # trampolines (the rest of race.c is oracle_race's, below)
+  GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_hand.py" "$D/race.c" "$GCB/cases_hand.txt" --target distance_update,finish_place \
+      --funcs race_distance_update,call_branch_remap,race_finish_place,call_music_get,call_music_set --max 3000 || rc4=1
   for spec in sim_step.c:sim_step branch.c:branch_remap,branch_map replay.c:replay_step \
               race_modes.c:route_progress respawn.c:respawn_place,car_reset race_frame.c:frame_players,frame_update \
               player_update.c:player_update race_init.c:race_init stunt_frame.c:stunt_frame \

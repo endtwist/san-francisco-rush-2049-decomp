@@ -15,6 +15,11 @@ what the game passes there:
   ground_speed x3     <- phase G 0x800E114C(car)
   ai_drive, ai_steer_target, ai_path_search x3, ai_path_nearest x4
                       <- car update 0x800E56F8 (IPA: slot in s4)
+  face_contact x40    <- phase A 0x800CF06C (its wall pre-pass 0x800C6404
+                         calls 0x800C5644 once per nearby face, and it
+                         recurses): the wall-contact states WALLS (docs/067
+                         sec. 10, cars driven into walls), K = 1..40;
+                         K = 1..3 on every state of LIST
 Parents that do not reach a target on a state (e.g. an AI target for a
 human car) are counted NOHIT/invalid by the oracle, not as evidence.
 The designed perturbations live in cases_physai_pert.txt (gen_pert_physai.py).
@@ -46,6 +51,14 @@ PER_CAR = [
     ('input_smooth', '800E32CC'), ('pre_sub', '800E32CC'), ('flag_reset', '800D0424'),
     ('ground_speed', '800E114C:1'), ('ground_speed', '800E114C:2'), ('ground_speed', '800E114C:3'),
 ]
+# wall-contact states (docs/067 sec. 10): the app harness with 0x800C5644 as
+# ROM code, full throttle (stunt1: steer +50 after tick 200), RDRAM saved
+# before a tick in which 0x800C36A0 applied a contact
+WALLS = ['walls/%s.bin' % n for n in (
+    'battle1_t0001', 'battle1_t0121', 'battle1_t0241', 'battle1_t0361', 'battle4_t0000', 'battle4_t0120',
+    'battle4_t0240', 'battle4_t0360', 'obstacle1_t0000', 'obstacle1_t0144', 'obstacle1_t0264', 'obstacle1_t0384',
+    'stunt1s_t0304', 'track2_t0303', 'track2_t0423', 'track2_t0543', 'track2_t0663')]
+
 PER_SLOT = [('ai_drive', '800E56F8'), ('ai_steer_target', '800E56F8'),
             ('ai_path_search', '800E56F8:1'), ('ai_path_search', '800E56F8:2'), ('ai_path_search', '800E56F8:3'),
             ('ai_path_nearest', '800E56F8:1'), ('ai_path_nearest', '800E56F8:2'),
@@ -62,6 +75,12 @@ def main():
                 out.append('%s ${DUMPS}/%s a=car:%d cap=%s' % (name, d, car, cap))
             for name, cap in PER_SLOT:
                 out.append('%s ${DUMPS}/%s preg=s4:%d cap=%s' % (name, d, car, cap))
+    for d in LIST + WALLS:
+        if not os.path.exists(os.path.join(DUMPS, d)):
+            continue
+        for car in range(6):
+            for k in range(1, 41 if d in WALLS else 4):
+                out.append('face_contact ${DUMPS}/%s a=car:%d cap=800CF06C:%d' % (d, car, k))
     open(os.path.join(HERE, 'cases_physai_real.txt'), 'w').write('\n'.join(out) + '\n')
     print('%d lines' % (len(out) - 1))
 

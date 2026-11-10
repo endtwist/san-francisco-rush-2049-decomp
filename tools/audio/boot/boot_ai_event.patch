@@ -1,0 +1,56 @@
+--- a/gamecore/boot/boot_os.c
++++ b/gamecore/boot/boot_os.c
+@@ -96,6 +96,19 @@
+ static int g_sp_pending, g_dp_pending, g_si_pending;
+ static u32 g_compare;                  /* COP0 Compare (__osSetCompare) */
+ static int g_compare_armed;
++/* AI (docs/063 sec. 11 proposal): the 2-entry DMA FIFO; the head buffer plays for len/4 frames at
++ * the rate osAiSetFrequency programmed (VI clock / (AI_DACRATE + 1)); when it ends the next one
++ * starts and OS_EVENT_AI (6) is delivered (the AI interrupt). */
++extern u32 gc_ai_dacrate;
++static u32 g_ai_len[2]; static int g_ai_n;
++static u64 g_ai_end;                      /* COUNT at which the head buffer ends (0 = idle) */
++static u64 ai_count_len(u32 len)
++{
++    u32 clock = (u32)pp_ld_s32(0x8002C368u);          /* osViClock */
++    u64 rate_num = clock, rate_den = gc_ai_dacrate + 1u;   /* frames/s = clock / (dacrate + 1) */
++    if (!clock || !gc_ai_dacrate) return 781250u;
++    return (u64)(len / 4u) * 46875000ull * rate_den / rate_num;
++}
+ 
+ static const char *tname(const BootThread *t)
+ {
+@@ -316,7 +329,12 @@
+         /* the next of: COUNT reaches COMPARE (timer interrupt), VI retrace */
+         u64 next_vi = (u64)(g_field + 1) * 781250u;
+         u32 to_cmp = g_compare - (u32)g_count;
+-        if (g_compare_armed && to_cmp != 0 && g_count + to_cmp <= next_vi) {
++        if (g_ai_n && g_ai_end <= next_vi && (!g_compare_armed || to_cmp == 0 || g_ai_end <= g_count + to_cmp)) {
++            if (g_ai_end > g_count) g_count = g_ai_end;
++            g_ai_len[0] = g_ai_len[1]; g_ai_n--;
++            g_ai_end = g_ai_n ? g_count + ai_count_len(g_ai_len[0]) : 0;
++            post_event(6 /* OS_EVENT_AI */);
++        } else if (g_compare_armed && to_cmp != 0 && g_count + to_cmp <= next_vi) {
+             g_count += to_cmp;
+             g_compare_armed = 0;
+             post_event(3 /* OS_EVENT_COUNTER */);
+@@ -744,7 +762,10 @@
+     pp_st_u32(mb + 0x10, n); pp_st_u32(mb + 0x14, 0);
+     if (dir == 0) {
+         boot_stats.pi_dmas++;
+-        if (boot_res_pi_read(dev, v, n) != 0)
++        /* the cartridge is PI domain 1: callers pass the offset, the bus address 0x10000000 | off,
++         * or (MusyX's sample streaming) osRomBase | off = 0xB0000000 | off; the cart offset is the
++         * low 28 bits (docs/063 sec. 11 proposal) */
++        if (boot_res_pi_read(dev & 0x0FFFFFFFu, v, n) != 0)
+             gc_fatal("boot: PI DMA cart 0x%08X -> 0x%08X (%u bytes): not in the resources folder", dev, v, n);
+     }
+     k_send(mq, mb, 0, 0);
+@@ -847,6 +868,7 @@
+     u32 reg = pp_ld_u8(0x8002C3C0u) != 0 ? buf - 0x2000u : buf;
+     pp_st_u8(0x8002C3C0u, ((buf + size) & 0x1FFFu) == 0 ? 1 : 0);
+     (void)reg;   /* AI_DRAM_ADDR_REG; played = reg + (flag was set ? 0x2000 : 0) = buf */
++    if (g_ai_n < 2) { g_ai_len[g_ai_n++] = size; if (g_ai_n == 1) g_ai_end = g_count + ai_count_len(size); }
+     if (g_cfg && g_cfg->hooks.audio) g_cfg->hooks.audio(g_cfg->hooks.user, buf, size);
+     r.i = 0; return r;
+ }

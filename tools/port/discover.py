@@ -29,6 +29,12 @@ BUILD = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get(
 RAM = 0x800000
 
 
+
+def registry_table(ft):
+    """functable.json is keyed by the decomp symbol; registry names (cases, argmaps,
+    manifest) are its `name` when tools/port/data/names.tsv renames it"""
+    return {v.get('name', k): v for k, v in ft.items()}
+
 def opt(name, default):
     a = sys.argv
     return int(a[a.index(name) + 1]) if name in a else default
@@ -115,7 +121,7 @@ def write_ipa_maps(table, argmaps):
 def remap():
     """--remap: rewrite only the args= field of the existing cases.txt (and
     ipa_maps.txt) from argmaps.txt, without re-running the survey."""
-    table = json.load(open(os.path.join(HERE, 'data', 'functable.json')))
+    table = registry_table(json.load(open(os.path.join(HERE, 'data', 'functable.json'))))
     argmaps, parent_maps = load_argmaps(table)
     cf = os.path.join(PORTED, 'test', 'cases.txt')
     out = []
@@ -142,7 +148,7 @@ def main():
     if r.returncode:
         sys.exit(r.stderr)
     survey = os.path.join(BUILD, 'survey')
-    table = json.load(open(os.path.join(HERE, 'data', 'functable.json')))
+    table = registry_table(json.load(open(os.path.join(HERE, 'data', 'functable.json'))))
     manifest = json.load(open(os.path.join(PORTED, 'gen', 'manifest.json')))['functions']
     ported = {n for n, rec in manifest.items() if rec.get('compiles') and not rec.get('held_back')}
     by_addr = {v['addr']: k for k, v in table.items()}

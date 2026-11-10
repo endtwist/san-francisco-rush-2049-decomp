@@ -52,7 +52,7 @@ not pin, not port defects.
 | func_800E0050 | 0x800E0050 | 1440 | attempt `cloud/work/frontier/w10d/func_800E0050/best.c` | PASS | 48/48 | 1202 | 35 capture, 2 capos, 3 entryos / 25 dumps | 7/12 (58%) of 98 exec lines |  |
 | func_800E4B58 | 0x800E4B58 | 2268 | attempt `cloud/work/ipa-groups/codex_path_search_a7/group.c` | PASS | 44/44 | 1671 | 17 capture, 1 capos, 3 entryos / 18 dumps | 7/12 (58%) of 187 exec lines |  |
 | func_8010DCFC | 0x8010DCFC | 660 | - | UNTESTED | - |  | none | - | no context: reached only through pointer tables (0x80117808..); never entered in any emulator session |
-| camera_play_script | 0x800C5644 | 3520 | attempt `work/game/state/camera_play_script/base.c` | VACUOUS | - |  | 66 capture, 12 capos, 14 entryos / 39 dumps | - | VACUOUS: 3520 B; every capture (fixtures + 10 emulator entries, ~1.4 M calls seen) takes a path that writes nothing to RDRAM; its only candidate is an empty stub - needs a from-scratch decompilation plus a context that reaches the writing path |
+| face_contact (car body vs collision face; decomp label camera_play_script is wrong; hand port physics/pa_face_contact.c, docs/067 sec. 10) | 0x800C5644 | 3520 | attempt `work/game/state/camera_play_script/base.c` | VACUOUS | - |  | 66 capture, 12 capos, 14 entryos / 39 dumps | - | VACUOUS: 3520 B; every capture (fixtures + 10 emulator entries, ~1.4 M calls seen) takes a path that writes nothing to RDRAM; its only candidate is an empty stub - needs a from-scratch decompilation plus a context that reaches the writing path |
 | camera_transform | 0x80097CA0 | 2228 | hand `tools/port2/vehicle/hand/camera_transform.c` | PASS | 147/147 | 1026 | 96 capture, 48 diros, 3 entryos / 51 dumps | 11/12 (92%) of 260 exec lines |  |
 | camera_victory | 0x800C6404 | 1468 | hand `tools/port2/vehicle/hand/camera_victory.c` | PASS | 141/141 | 3274 | 66 capture, 12 capos, 3 entryos / 28 dumps | 6/12 (50%) of 109 exec lines |  |
 | func_800E05F0 | 0x800E05F0 | 1328 | attempt `cloud/work/frontier/w12c/func_800E05F0/best.c` | PASS | 121/121 | 1293 | 71 capture, 2 capos, 3 entryos / 51 dumps | 5/12 (42%) of 70 exec lines |  |
@@ -117,13 +117,13 @@ Written by `tools/port/report.py --w2-status` from `tools/port/w2_evidence.sh` (
 
 | subsystem | ported | VALIDATED (V2+) | V1 only | V2 | V3 | VACUOUS | FAIL | KFAIL | UNTESTED |
 |---|---|---|---|---|---|---|---|---|---|
-| physics | 19 | 4 | 13 | 1 | 3 | 2 | 0 | 0 | 0 |
-| ai | 8 | 1 | 7 | 1 | 0 | 0 | 0 | 0 | 0 |
+| physics | 19 | 5 | 12 | 2 | 3 | 2 | 0 | 0 | 0 |
+| ai | 8 | 2 | 6 | 1 | 1 | 0 | 0 | 0 | 0 |
 | race | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | camera | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | track | 5 | 0 | 4 | 0 | 0 | 1 | 0 | 0 | 0 |
 | unknown | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **total** | 49 | 5 | 41 | 2 | 3 | 3 | 0 | 0 | 0 |
+| **total** | 49 | 7 | 39 | 3 | 4 | 3 | 0 | 0 | 0 |
 
 VACUOUS (3): `track_collision_setup` (return value constant), `car_render_full` (return value constant), `wheel_render_full` (return varies but ROM code has stores/calls)
 

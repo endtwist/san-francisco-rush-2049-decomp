@@ -41,8 +41,8 @@ direct func_800D5374 ${ROOT}/gamecore/ported/coverage/3/fixtures/track_c_01.bin.
 direct func_800FE73C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:801460F4:00000002,b:80215B00:00,b:80215B18:00,b:80215B19:01  # all inactive -> 1
 direct func_800FE73C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:801460F4:00000002,b:80215B00:00,b:80215B18:01  # record 1 active -> 0
 #
-# race_init_helper: in gameplay mode 2 (s32 0x8014A110) it orients cars 1..count-1 from Car[j].f246 (s16).
-direct race_init_helper ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002  # mode 2: the loop runs (mode-test mutant skips it)
+# race_frame_players: in gameplay mode 2 (s32 0x8014A110) it orients cars 1..count-1 from Car[j].f246 (s16).
+direct race_frame_players ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002  # mode 2: the loop runs (mode-test mutant skips it)
 #
 # func_800B9F60(gate, idx, out_gate, out_idx): next path record. race_t1: recs[0].f10 = 43, w0 = 651, gate idx 0.
 direct func_800B9F60 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 42 0x803FFF08 0x803FFF00  # gate 0 (>= boundary), idx+1 == f10: writes f6 / s8 f4

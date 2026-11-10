@@ -11,6 +11,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_voice_stop_2(u32 a0, u32 a2, u32 t0)
 {
     u32 t9 = pp_ld_u32(t0);

@@ -9,7 +9,12 @@
  *              glyph records at *0x80149800, optional kerning) are drawn with func_80087110,
  *              switching the texture page with object_render when the glyph's page changes.
  *              Written against the disassembly (tools/port2/musyx/mdisasm.py audio_doppler_calc).
- *   params   : (s0, s2) — capture argmap `args=s0,s2`.
+ *   params   : PPArg order (string = s2, length = s0) — capture argmap `args=s2,s0`, the order
+ *              every C caller uses (wave2/ui menu_input_process, wave2/vehicle
+ *              world_velocity_integrate; ROM caller 0x800B6C3C..44: `lw s2,376(sp)` string,
+ *              `andi s0,v0,0xFFFF` length). Was (s0, s2) until the merge (docs/071 sec. 3):
+ *              the same two registers in the opposite PPArg order, so a merged registry
+ *              swapped string and length for the other lanes' callers.
  *   callees  : sound_update_channel 0x800B3D18 (IPA register param t0; ipa_maps.txt),
  *              func_8008A3E4, func_800878E0, func_8008705C, func_8008A148, object_render
  *              0x80087A08 (11 args), func_80087110 (6 args).
@@ -37,6 +42,7 @@ static u32 f2u_rz(f32 f)
     return 0xFFFFFFFFu;
 }
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_audio_doppler_calc(u32 s0in, u32 s2in)
 {
     u32 s0 = s0in & 0xFFFF, str = s2in, t2;
@@ -123,7 +129,7 @@ void pp_audio_doppler_calc(u32 s0in, u32 s2in)
 PPRet pp_thunk_audio_doppler_calc(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_audio_doppler_calc(a[0].v.i, a[1].v.i);
+    pp_audio_doppler_calc(a[1].v.i /* s0 length */, a[0].v.i /* s2 string */);
     return r;
 }
 const PPPortInfo pp_info_audio_doppler_calc = { "audio_doppler_calc", 0x800B6788u, "ii", 'v', 32, pp_thunk_audio_doppler_calc, 'o' };

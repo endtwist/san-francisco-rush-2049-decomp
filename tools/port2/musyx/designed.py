@@ -11,7 +11,9 @@ oracle_w2.c has no patch= support.
 
 Writes gamecore/wave2/musyx/cases_designed.txt.  usage: designed.py
 """
-import gzip, os, struct
+import glob, gzip, os, struct, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import designed_audio as DA  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
@@ -447,6 +449,31 @@ def main():
             emitter_cases(p, lines, range(k * 3, k * 3 + 3))
             alloc_cases(p, lines, k < 2)
             cache_cases(p, lines, 4 if k < 2 else 2)
+            # the audio-frame path of the native run (docs/063 sec. 8; designed_audio.py);
+            # the stunt dump's frame callback context-switches in every variant (skipped)
+            d = load(p)
+            if 'stunt1' not in p:
+                DA.frame_cases(ph(p), d, lines)
+            DA.unlock_cases(ph(p), d, lines)
+            if k < 2:
+                DA.cachewalk_cases(ph(p), lines)
+            DA.synth_cases(ph(p), d, lines, 2 if k < 2 else 1)
+            DA.voiceupd_cases(ph(p), d, lines, 2 if k < 2 else 1)
+            DA.gsm_island_cases(ph(p), d, lines, (k * 2, k * 2 + 1))
+            DA.seek_cases(ph(p), d, lines)
+            DA.boot_init_cases(ph(p), d, lines)
+    for p in sorted(glob.glob(os.path.join(ROOT, 'dumps/musyx/rec/menuwav/rdram_f0*.bin.gz'))):
+        d = load(p)
+        DA.audio_cases(p, ph(p), d, lines, False)
+        DA.frame_capture_cases(ph(p), d, lines)
+    # song captures (tools/audio/rec/run.sh from other lanes' savestates; docs/063 sec. 9):
+    # races with songs 0 / 1 / 2 / 4, stunt (song 8), battle, the jukebox (every song id), the
+    # stunt round's end (results screen, song 5; docs/063 sec. 15); real frame-callback contexts
+    for p in sorted(glob.glob(os.path.join(ROOT, 'dumps/musyx/songs/*/rdram_f*.bin.gz'))):
+        d = load(p)
+        DA.frame_capture_cases(ph(p), d, lines)
+        if p.endswith('f01500.bin.gz') or 'song5_stunt_results/rdram_f10000' in p:
+            DA.audio_cases(p, ph(p), d, lines, False)
     open(OUTP, 'w').write('\n'.join(lines) + '\n')
     print('%s: %d lines' % (OUTP, len(lines) - 2))
 

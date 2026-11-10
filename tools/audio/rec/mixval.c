@@ -18,6 +18,7 @@
 
 extern double gc_mixer_center_bias;
 extern uint32_t gc_mixer_voice_mask;
+extern int gc_mixer_sat_mode;
 static uint8_t* g_ram;
 static uint8_t vs_get(void* c, uint32_t a) { (void)c; return g_ram[a & 0x7FFFFF]; }
 static void vs_put(void* c, uint32_t a, uint8_t v) { (void)c; g_ram[a & 0x7FFFFF] = v; }
@@ -40,6 +41,7 @@ int main(int argc, char** argv)
     int interp = argc > 2 ? atoi(argv[2]) : 0, effects = argc > 3 ? atoi(argv[3]) : 1;
     long first = argc > 4 ? atol(argv[4]) : 0, count = argc > 5 ? atol(argv[5]) : 1L << 30;
     if (getenv("MIX_VMASK")) gc_mixer_voice_mask = (uint32_t)strtoul(getenv("MIX_VMASK"), 0, 0);
+    if (getenv("MIX_SAT")) gc_mixer_sat_mode = atoi(getenv("MIX_SAT"));   /* -1 off, 0 final, 1 per voice */
     if (getenv("MIX_CENTER")) gc_mixer_center_bias = atof(getenv("MIX_CENTER"));
     FILE* f = fopen(argv[1], "rb");
     if (!f) { perror(argv[1]); return 2; }
@@ -58,6 +60,9 @@ int main(int argc, char** argv)
     if (wo) wav_hdr(wo, 0, 22047);
     if (wr) wav_hdr(wr, 0, 22047);
     uint32_t wframes = 0;
+    int clipst = getenv("MIX_CLIPSTAT") != NULL;
+    long nover = 0, nover_fs = 0, nref_fs = 0;
+    double ec = 0, ew = 0;
     double see = 0, sss = 0, sxy = 0, sxx = 0, syy = 0;
     double* corrs = malloc(sizeof(double) * 2000000);
     long ncorr = 0, ntask = 0, nsfd = 0, nsilent = 0;
@@ -108,6 +113,17 @@ int main(int argc, char** argv)
             for (int i = 0; i < 384; i++) {
                 double ref = (int16_t)(rb[2 * i] << 8 | rb[2 * i + 1]);
                 double ours = o[i] * 32768.0;
+                if (clipst) {   /* MIX_CLIPSTAT: what the reference holds where the float mix leaves s16 */
+                    if (fabs(ref) >= 32767) nref_fs++;
+                    if (ours > 32767 || ours < -32768) {
+                        nover++;
+                        if (fabs(ref) >= 32767) nover_fs++;
+                        double c = ours > 32767 ? 32767 : -32768;
+                        double wv = (double)(int16_t)(int32_t)lrint(ours);
+                        ec += (c - ref) * (c - ref); ew += (wv - ref) * (wv - ref);
+                        if (nover <= 20) printf("over: task %ld sfd %u i %d ours %.0f ref %.0f\n", tn, s, i, ours, ref);
+                    }
+                }
                 if (ours > 32767) ours = 32767;
                 if (ours < -32768) ours = -32768;
                 see += (ours - ref) * (ours - ref); sss += ref * ref;
@@ -127,6 +143,10 @@ int main(int argc, char** argv)
     if (wh) { fseek(wh, 0, SEEK_SET); wav_hdr(wh, hframes, (uint32_t)hrate); fclose(wh); }
     if (wo) { fseek(wo, 0, SEEK_SET); wav_hdr(wo, wframes, 22047); fclose(wo); }
     if (wr) { fseek(wr, 0, SEEK_SET); wav_hdr(wr, wframes, 22047); fclose(wr); }
+    if (clipst)
+        printf("CLIPSTAT samples over s16 in the float mix: %ld; of them reference at full scale: %ld; reference full-scale samples overall: %ld; "
+               "rms error there: clamp %.0f, s16 wrap %.0f\n", nover, nover_fs, nref_fs,
+               nover ? sqrt(ec / nover) : 0.0, nover ? sqrt(ew / nover) : 0.0);
     qsort(corrs, ncorr, sizeof(double), cmpd);
     printf("tasks %ld sfd %ld (quiet %ld)  SNR %.2f dB  corr %.5f  gain %.4f  subframe corr p10 %.4f median %.4f min %.4f\n",
            ntask, nsfd, nsilent, 10 * log10(sss / (see + 1e-9)), sxy / sqrt(sxx * syy + 1e-9), sxy / (sxx + 1e-9),

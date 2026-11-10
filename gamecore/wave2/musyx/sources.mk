@@ -435,6 +435,7 @@ W2_SRCS := \
   overrides/engine_sound_sync.c \
   overrides/func_80012234.c \
   overrides/func_80012730.c \
+  overrides/func_80012D18.c \
   overrides/func_80014650.c \
   overrides/func_80014BD8.c \
   overrides/func_80014BF8.c \
@@ -443,6 +444,7 @@ W2_SRCS := \
   overrides/func_80014D08.c \
   overrides/func_80014D14.c \
   overrides/func_8001989C.c \
+  overrides/func_8001A658.c \
   overrides/func_8001C390.c \
   overrides/func_8001C860.c \
   overrides/func_8001E0D4.c \
@@ -454,7 +456,14 @@ W2_SRCS := \
   overrides/func_80026558.c \
   overrides/func_80026640.c \
   overrides/func_800268D0.c \
+  overrides/func_800277D0.c \
+  overrides/func_800278C4.c \
+  overrides/func_80027B44.c \
+  overrides/func_8002C5E0.c \
   overrides/func_80096130.c \
+  overrides/func_800992AC.c \
+  overrides/func_800A5D34.c \
+  overrides/osAiSetFrequency.c \
   overrides/sound_loop_set.c \
   overrides/voice_stop_2.c \
   registry.c

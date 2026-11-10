@@ -1,0 +1,85 @@
+/* gamecore/boot/boot.h — the game boots from its OWN decompiled spine on the
+ * host (docs/072). The host provides only hardware:
+ *   - power-on: the IPL3 copy of cartridge 0x1000..0x101000 to 0x80000400 and
+ *     the boot-info words at 0x80000300 (boot_res.c)
+ *   - the CPU's thread switch (libultra's __osDispatchThread): every N64
+ *     thread runs on its own host thread, exactly one at a time (boot_os.c)
+ *   - VI retrace, SP/DP task completion, SI controller reads, PI DMA from the
+ *     single resources folder (boot_os.c, boot_res.c)
+ *   - endpoints: gfx / audio RSP task -> hooks, osViSwapBuffer -> present hook
+ * Everything else — boot thread, idle thread, main thread, the scheduler, the
+ * loader / sim / game threads, game_loop 0x800FD464 and what it calls — is
+ * game code dispatched through pp_call (hand > merged registry > shim > stub).
+ *
+ * Hand ports: boot_spine.c, boot_sched.c; registration: boot_adapters.c
+ * (hand_boot_register(), installed by boot_install()). */
+#ifndef GC_BOOT_H
+#define GC_BOOT_H
+#include "pp_rt.h"
+
+/* ---- host hardware hooks (all optional) ---------------------------------- */
+typedef struct {
+    /* once per VI retrace (60 Hz field), after the VI manager ran; return
+     * nonzero to stop the machine (boot_run returns) */
+    int  (*retrace)(void *user, u32 field);
+    /* controller state for port `ch` (0..3) at SI read time: buttons, stick */
+    void (*pad)(void *user, int ch, u16 *buttons, s8 *x, s8 *y, int *present);
+    /* RSP task started (osSpTaskStartGo): type 1 gfx, 2 audio; task = OSTask
+     * address on the mirror (type, flags, ucode..., data_ptr at +0x30) */
+    void (*sp_task)(void *user, u32 task, u32 type);
+    /* VI shows a new framebuffer (the swap took effect at this retrace) */
+    void (*present)(void *user, u32 framebuffer, u32 vimode);
+    /* AI: osAiSetNextBuffer(addr, len) */
+    void (*audio)(void *user, u32 addr, u32 len);
+    void *user;
+} BootHooks;
+
+typedef struct {
+    const char *resources;       /* the single resources folder (has data/boot.bin) */
+    BootHooks hooks;
+    int verbose;                 /* 1: thread switches / events to stderr */
+} BootConfig;
+
+/* Power on and run until a hook asks to stop (or every thread is dead).
+ * Returns 0 on a clean stop, -1 on a resource error. */
+int  boot_run(const BootConfig *cfg);
+/* install the boot hand entries (also done by boot_run) */
+void boot_install(void);
+const PPPortInfo *const *hand_boot_register(void);
+
+/* ---- kernel API used by the hand ports ------------------------------------ */
+/* busy-wait in game code (e.g. game_loop's spin on __osScTaskCount): on the
+ * N64 the spinning thread keeps the CPU and hardware time passes; here the
+ * next hardware event is delivered (it may preempt the caller). */
+void boot_os_spin(void);
+/* the idle thread's `b .` loop: the host hardware clock (never returns) */
+void boot_os_idle(void) __attribute__((noreturn));
+u32  boot_os_field(void);            /* VI retraces since power-on */
+int  boot_os_thread_count(void);
+u32  boot_os_stack_high_water(void); /* deepest thread shadow-stack use (bytes) */
+u32  boot_os_stack_slice(void);      /* per-thread shadow-stack slice (bytes) */
+const char *boot_os_current_name(void);
+#include <stdio.h>
+void boot_os_dump(FILE *f);         /* every thread: state, the queue it waits on */
+
+/* stats for the runner */
+typedef struct { u32 gfx_tasks, audio_tasks, swaps, si_reads, pi_dmas, res_loads, inflates, ai_events; } BootStats;
+extern BootStats boot_stats;
+
+/* overlay-aware dispatch (boot_overlay.c): image 1 front end, 2 battle */
+void boot_overlay_install(void);
+void boot_overlay_add(const PPPortInfo *p, int image);
+void boot_frontend_install(void);    /* boot_frontend.c: image-A ports */
+
+/* ---- resources (boot_res.c) ----------------------------------------------- */
+int  boot_res_open(const char *dir);         /* 0 ok */
+int  boot_res_power_on(void);                /* IPL3: data/boot.bin -> 0x80000400, boot info */
+/* code image / resource loaders (decoded bytes from the resources folder) */
+long boot_res_load_code(u32 rom, u32 dst);   /* data/code_<rom>.bin -> dst; bytes or -1 */
+long boot_res_load_by_rom(u32 rom, u32 dst, u32 maxlen); /* resource whose table rom == rom */
+int  boot_res_pi_read(u32 rom, u32 dst, u32 len);        /* raw cartridge bytes (raw resources) */
+/* which overlay image is resident at 0x8038A400: 0 none, 1 ovl_a (front end), 2 ovl_b (battle HUD) */
+extern int boot_res_overlay;
+long boot_res_consumed(u32 rom);   /* LZSS: compressed bytes the ROM decoder reads (MANIFEST) */
+extern u32 boot_res_overlay_rom;
+#endif

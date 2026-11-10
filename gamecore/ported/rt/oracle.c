@@ -279,17 +279,33 @@ static void args_from_cpu(const MipsCpu *c, const char *sig, PPArg *a)
         else { uint64_t u = (uint64_t)w[0] << 32 | w[1];
                if (k == 'd') memcpy(&a[i].v.d, &u, 8); else a[i].v.l = u; }
     }
+    /* docs/073 sec. 5: the words after the signature, as the ROM caller placed
+     * them (a vararg callee walks them: text_printf 0x800BE9E8, sprintf
+     * 0x800B4360): o32 slots continue in a0..a3, then the caller's outgoing
+     * area at sp+16.. Every remaining PPArg is filled ('i' words; a slot past
+     * the mirror + scratch stack reads 0), so a port never reads an
+     * uninitialised argument. */
+    int i = (int)strlen(sig);
+    for (; i < PP_MAXARGS; i++, slot++) {
+        uint32_t v = 0, at = sp + 4u * (uint32_t)slot;
+        if (slot < 4) v = (uint32_t)c->r[4 + slot];
+        else if ((at >> 29) == 4 && (at & 0x1FFFFFFFu) + 4 <= PP_MEM_SIZE) v = pp_ld_u32(at);   /* RDRAM or the oracle's stack */
+        a[i].k = 'i'; a[i].v.i = v;
+    }
 }
 
 /* o32 placement for a direct call; register args also go to their home slots
  * (IPA functions such as func_800DD0C0 read their parameters from sp+0/sp+4).
  * Returns the number of stack words used. */
+static int g_nargs = -1;   /* direct line: the number of arguments it gives (>= the signature: varargs) */
 static int cpu_from_args(MipsCpu *c, const char *sig, const PPArg *a)
 {
     int slot = 0, nf = 0, fp_ok = 1;
     uint32_t sp = (uint32_t)c->r[29];
-    for (int i = 0; sig[i]; i++) {
-        char k = sig[i];
+    int ns = (int)strlen(sig), n = g_nargs > ns ? g_nargs : ns;
+    if (n > PP_MAXARGS) n = PP_MAXARGS;
+    for (int i = 0; i < n; i++) {
+        char k = i < ns ? sig[i] : (a[i].k == 'f' ? 'i' : a[i].k);   /* variadic float = its word */
         if (k == 'd' || k == 'l') slot = (slot + 1) & ~1;
         if ((k == 'f' || k == 'd') && fp_ok && nf < 2) {
             int fr = 12 + 2 * nf;
@@ -465,7 +481,9 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
     memset(&cr, 0, sizeof cr);
     int cfault = 0;
     pp_fault_jmp = &jb;
-    if (setjmp(jb) == 0) cr = impl->fn(args);
+    pp_port_reset();
+    if (g_nargs > (int)strlen(impl->sig)) pp_call_nargs = g_nargs;   /* direct line with variadic words */
+    if (setjmp(jb) == 0) cr = pp_run_port(impl, args);
     else cfault = 1;
     pp_fault_jmp = NULL;
     int c_stopped = g_stopped;
@@ -715,7 +733,9 @@ static void capture_diff(const MipsCpu *c0)
     /* patch= is the perturbed state AT the entry: applied before the C
      * arguments are read, so stack-passed arguments see it on both sides */
     apply_ops(g_pops, g_npops);
-    PPArg a[16];
+    PPArg a[PP_MAXARGS];
+    memset(a, 0, sizeof a);
+    for (int i = 0; i < PP_MAXARGS; i++) a[i].k = 'i';
     if (g_argmap[0]) args_from_map(&c, g_info->sig, a);
     else args_from_cpu(&c, g_info->sig, a);
     /* REF/CAND stacks always live in the (uncompared) scratch area: an entry
@@ -827,7 +847,8 @@ static void loop_case(char *rest)
     pp_sp = sp; pp_prefer_ports = 0;
     lp_side = 1; lp_hits = 0;
     jmp_buf jb; int cfault = 0; pp_fault_jmp = &jb;
-    if (setjmp(jb) == 0) g_info->fn(args); else cfault = 1;
+    pp_port_reset();
+    if (setjmp(jb) == 0) pp_run_port(g_info, args); else cfault = 1;
     pp_fault_jmp = NULL;
     int cstopped = cfault && strstr(pp_fault_msg, "stopped at") != NULL;
     long nd = 0; uint32_t first = 0;
@@ -1096,11 +1117,11 @@ int main(int argc, char **argv)
             g_ckey[0] = 0;
             capture_diff(&c);
         } else {
-            PPArg a[16];
+            PPArg a[PP_MAXARGS];
             apply_ops(g_pops, g_npops); g_npops = 0;
             char *p = line + off, *sv = NULL;
             int n = 0;
-            for (char *tok = strtok_r(p, " \t\n", &sv); tok && n < 16; tok = strtok_r(NULL, " \t\n", &sv)) {
+            for (char *tok = strtok_r(p, " \t\n", &sv); tok && n < PP_MAXARGS; tok = strtok_r(NULL, " \t\n", &sv)) {
                 if (strchr(tok, '=')) continue;
                 if (!strncmp(tok, "f:", 2)) { a[n].k = 'f'; a[n].v.f = strtof(tok + 2, 0); }
                 else if (!strncmp(tok, "d:", 2)) { a[n].k = 'd'; a[n].v.d = strtod(tok + 2, 0); }
@@ -1108,11 +1129,13 @@ int main(int argc, char **argv)
                 else { a[n].k = 'i'; a[n].v.i = (uint32_t)strtoll(tok, 0, 0); }
                 n++;
             }
-            for (; n < 16; n++) { a[n].k = 'i'; a[n].v.i = 0; }
+            g_nargs = n;
+            for (; n < PP_MAXARGS; n++) { a[n].k = 'i'; a[n].v.i = 0; }
             snprintf(cname, sizeof cname, "%s(direct)@%s%s", name, base, tag);
             g_case = cname; g_hits = 1;
             g_ckey[0] = 0;
             differential(NULL, a, PP_STACK_TOP);
+            g_nargs = -1;
         }
     case_done:
         mipsi_clear_hooks();

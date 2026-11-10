@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""tools/port/mutarchive.py — durable mutation evidence (docs/073 sec. 9).
+
+The executed-line mutation passes (tools/port/mutgate.py for wave 1,
+tools/port/mutgate_w2.py per wave-2 batch) take 30-60 min and write into a
+build directory ($GC_BUILD_DIR/ported/mutation_gate.json,
+$GC_BUILD_DIR/wave2-<batch>/*/evidence/mutation_gate.json). The default scripts
+(gamecore/run_all.sh) do not run them, so a fresh build dir had no V3 at all and
+two counts of the same tree disagreed (docs/070 vs docs/059: wave-2 V3).
+
+This tool archives each lane's mutation results in the repository,
+tools/port/data/mutation/<part>.json (part = wave1, wave2-loop, wave2-musyx,
+wave2-ui, wave2-vehicle, wave2-world), every function entry stamped with
+  src      the port source the mutants were applied to (repo-relative)
+  src_sha  sha256 of that source when it was archived
+tools/port/report.py reads a fresh build-dir result first and otherwise the
+archive, counting an archived entry ONLY while its source still has that sha
+(a regenerated or edited port loses its V3 until the pass runs again).
+
+  mutarchive.py [--gcb DIR]... [--part P=FILE]... [--backfill]
+    --gcb DIR    collect DIR/ported/mutation_gate.json and
+                 DIR/wave2-<b>/*/evidence/mutation_gate.json (default $GC_BUILD_DIR)
+    --part P=F   one explicit file for part P (e.g. wave2-musyx=/tmp/x/mutation_gate.json)
+    --backfill   archive a result only for functions whose source has not been
+                 modified since that JSON was written (mtime), for results
+                 produced before this tool existed
+Entries merge into the existing archive per function (newest run wins).
+mutgate.py / mutgate_w2.py call this at the end of every run.
+"""
+import glob, hashlib, json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+ARCH = os.path.join(HERE, 'data', 'mutation')
+BATCHES = ['loop', 'musyx', 'ui', 'vehicle', 'world']
+
+
+def sha(path):
+    return hashlib.sha256(open(path, 'rb').read()).hexdigest()
+
+
+def wave1_sources():
+    man = json.load(open(os.path.join(ROOT, 'gamecore/ported/gen/manifest.json')))['functions']
+    out = {}
+    for n, r in man.items():
+        f = r.get('override_file') if r.get('override') else r.get('file')
+        if f:
+            out[n] = os.path.join(ROOT, 'gamecore/ported', f)
+    return out
+
+
+def source_of(part, name, entry, w1):
+    s = entry.get('source')
+    if s:
+        return s if os.path.isabs(s) else os.path.join(ROOT, s)
+    if part == 'wave1':
+        return w1.get(name)
+    return None
+
+
+def archive(part, path, backfill, w1):
+    data = json.load(open(path))
+    t = os.path.getmtime(path)
+    ap = os.path.join(ARCH, part + '.json')
+    old = json.load(open(ap)) if os.path.exists(ap) else {}
+    n = skipped = 0
+    for name, e in data.items():
+        src = source_of(part, name, e, w1)
+        if not src or not os.path.exists(src):
+            skipped += 1
+            continue
+        if backfill and os.path.getmtime(src) > t:
+            skipped += 1      # changed since that run: not this source's evidence
+            continue
+        e = {k: v for k, v in e.items() if k != 'source'}
+        e['src'] = os.path.relpath(src, ROOT)
+        e['src_sha'] = sha(src)
+        old[name] = e
+        n += 1
+    os.makedirs(ARCH, exist_ok=True)
+    with open(ap, 'w') as f:
+        json.dump(old, f, indent=0, sort_keys=True)
+    print('mutarchive: %-14s %4d entries archived from %s (%d skipped)' % (part, n, path, skipped))
+
+
+def main():
+    a = sys.argv[1:]
+    backfill = '--backfill' in a
+    gcbs = [a[i + 1] for i, x in enumerate(a) if x == '--gcb']
+    parts = [a[i + 1] for i, x in enumerate(a) if x == '--part']
+    if not gcbs and not parts:
+        gcbs = [os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build'))]
+    w1 = wave1_sources()
+    todo = []
+    for g in gcbs:
+        g = g.rstrip('/')
+        p = os.path.join(g, 'ported/mutation_gate.json')
+        if os.path.exists(p):
+            todo.append(('wave1', p))
+        for b in BATCHES:
+            c = sorted(glob.glob(os.path.join(g, 'wave2-%s/*/evidence/mutation_gate.json' % b)), key=os.path.getmtime)
+            if c:
+                todo.append(('wave2-' + b, c[-1]))
+    for x in parts:
+        k, _, v = x.partition('=')
+        todo.append((k, v))
+    if not todo:
+        print('mutarchive: no mutation_gate.json found (nothing archived)')
+        return 0
+    for part, path in todo:
+        archive(part, path, backfill, w1)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

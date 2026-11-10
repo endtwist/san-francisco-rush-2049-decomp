@@ -384,14 +384,14 @@ direct func_800A4E58 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
 direct func_800A4E58 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
 direct func_800A4E58 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz
 # race_passed_checkpoint / lap record / finish placer on the real human car
-direct race_countdown_display ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014A250 f:31.5
-direct race_countdown_display ${COV2VAR}/rc_final.bin 0x8014A250 f:95.25
-direct race_countdown_display ${COV2VAR}/rc_unarmed.bin 0x8014A250 f:40
-direct race_countdown_display ${COV2VAR}/rc_lastlap.bin 0x8014A250 f:64
-direct race_countdown_display ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014AA58 f:31.5
-direct car_setup_confirm ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 f:95.25
-direct car_setup_confirm ${COV2VAR}/rc_final.bin 0 f:95.25
-direct car_setup_confirm ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 f:120
+direct race_passed_checkpoint ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014A250 f:31.5
+direct race_passed_checkpoint ${COV2VAR}/rc_final.bin 0x8014A250 f:95.25
+direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014A250 f:40
+direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014A250 f:64
+direct race_passed_checkpoint ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014AA58 f:31.5
+direct race_finish_place ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 f:95.25
+direct race_finish_place ${COV2VAR}/rc_final.bin 0 f:95.25
+direct race_finish_place ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 f:120
 direct linear_interp ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1
 direct linear_interp ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0 2
 direct linear_interp ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1 4

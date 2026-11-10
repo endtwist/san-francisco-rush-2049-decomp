@@ -1,6 +1,6 @@
 80095800 s0
 800B3D18 t0
-800B6788 s0,s2
+800B6788 s2,s0
 800F857C s0
 800953CC s4
 800B4738 a0,a2,t0
@@ -39,4 +39,5 @@
 800B4200 s2
 800C9210 f20,f22,s1,s2
 800ACB74 t0,a2,a3,a1
+800959DC s0
 # merged: gamecore/wave2/musyx entries (first; IPA register params of musyx functions called as ROM code) + gamecore/ported/test/ipa_maps.txt (wave 1, read-only); this comment must stay LAST

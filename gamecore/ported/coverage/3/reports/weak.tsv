@@ -69,7 +69,7 @@ object_byte71_set_sync	objects	kill<50%	7	11	33%
 object_byte9_set	objects	lines<50%	30	64	75%	
 object_data_allocate	objects	kill<50%	27	51	8%	
 object_render	objects	unexecuted	0	1029		FINDING (cases_findings.txt): reads uninitialized mode when type is not 0/2/3/4/5; REF==CAND only at -O0
-object_update_full	objects	kill<50%	12	12	12%	
+car_physics_pipeline	objects	kill<50%	12	12	12%	
 race_setup_1	objects	lines<50%	76	171	58%	
 car_select_handler	physics	kill<50%	22	41	42%	
 func_8008B424	physics	kill<50%	8	8	8%	
@@ -98,13 +98,13 @@ physics_velocity_integrate_e	physics	lines<50%,kill<50%	35	123	17%
 physics_velocity_integrate_f	physics	lines<50%,kill<50%	35	123	25%	
 wheel_params_set	physics	unexecuted	0	31		single-threaded oracle cannot run it: func_800958B8 sets 0x8011028C=1 and only the audio thread clears it; the ROM then spins forever (REF budget exhausted; the port would hang the same way)
 collision_check_thunk	track	kill<50%	5	5	0%	
-entity_update	track	kill<50%	99	148	42%	
+wheel_force	track	kill<50%	99	148	42%	
 func_8009D708	track	kill<50%	62	67	42%	
 func_800D0A1C	track	kill<50%	5	5	25%	
 func_800D0AA0	track	lines<50%	11	23	83%	
-particle_system	track	lines<50%	552	1409	58%	
-track_collision	track	kill<50%	17	18	0%	
-track_collision_edge	track	kill<50%	19	22	20%	
-track_collision_wall	track	lines<50%,kill<50%	641	1772	42%	
+track_geometry_process	track	lines<50%	552	1409	58%	
+scene_chain_visible	track	kill<50%	17	18	0%	
+scene_node_visible	track	kill<50%	19	22	20%	
+scene_walk	track	lines<50%,kill<50%	641	1772	42%	
 track_lighting_setup	track	kill<50%	26	26	14%	
 track_select_handler	track	kill<50%	52	76	8%	

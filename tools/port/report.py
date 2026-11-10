@@ -10,6 +10,10 @@ Reads the per-function oracle reports of the last runs in $GC_BUILD_DIR
                                                   tools/port/w2_evidence.sh)
   mutation ported/mutation_gate.json             (tools/port/mutgate.py, test.sh --mutation)
            wave2-<batch>/*/evidence/mutation_gate.json (tools/port/mutgate_w2.py)
+           else the archive tools/port/data/mutation/<part>.json (tools/port/mutarchive.py,
+           written by every mutation run; docs/073 sec. 9): an archived entry counts
+           only while its port source still has the archived sha256, so the default
+           scripts reproduce the same V3 count from any build dir
 and prints ONE table with the true count. Levels (docs/056 3.1):
   V1  every differential identical AND the ROM wrote >0 compared bytes
       in some differential (or the function returns a value that varies across
@@ -77,12 +81,45 @@ def level(r, mut):
     return 'V3'
 
 
+_SHA = {}
+
+
+def _sha(path):
+    if path not in _SHA:
+        import hashlib
+        _SHA[path] = hashlib.sha256(open(path, 'rb').read()).hexdigest() if os.path.exists(path) else ''
+    return _SHA[path]
+
+
+MUTSRC = {}   # part -> 'build dir' | 'archive' | 'none' (+ stale count)
+
+
+def mutation(part, fresh):
+    """the part's mutation evidence: a fresh build-dir result (this run's
+    mutgate) wins; else the repo archive, entries whose source changed since
+    they were measured dropped (docs/073 sec. 9)."""
+    if fresh and os.path.exists(fresh):
+        MUTSRC[part] = 'build dir %s' % fresh
+        return json.load(open(fresh))
+    ap = os.path.join(HERE, 'data', 'mutation', part.replace('/', '-') + '.json')
+    if not os.path.exists(ap):
+        MUTSRC[part] = 'none'
+        return {}
+    arch = json.load(open(ap))
+    out, stale = {}, 0
+    for n, e in arch.items():
+        src = os.path.join(ROOT, e.get('src', ''))
+        if e.get('src') and _sha(src) == e.get('src_sha'):
+            out[n] = e
+        else:
+            stale += 1
+    MUTSRC[part] = 'archive %s (%d entries, %d stale: source changed since measured)' % (os.path.relpath(ap, ROOT), len(out), stale)
+    return out
+
+
 def collect():
     sub = subsystems()
-    mut = {}
-    mp = os.path.join(GCB, 'ported/mutation_gate.json')
-    if os.path.exists(mp):
-        mut = json.load(open(mp))
+    mut = mutation('wave1', os.path.join(GCB, 'ported/mutation_gate.json'))
     parts = []
     w1 = os.path.join(GCB, 'ported/report.tsv')
     reg1 = registry_names([os.path.join(ROOT, 'gamecore/ported/gen/registry.c')])
@@ -97,7 +134,7 @@ def collect():
         pmut = mut
         if part != 'wave1':      # wave 2: tools/port/mutgate_w2.py, next to the evidence report
             mp2 = os.path.join(os.path.dirname(path), 'mutation_gate.json') if path else ''
-            pmut = json.load(open(mp2)) if mp2 and os.path.exists(mp2) else {}
+            pmut = mutation(part, mp2)
         got = {}
         if path and os.path.exists(path):
             for r in read_tsv(path):
@@ -187,6 +224,8 @@ def main():
     missing = [p for p, path, _ in parts if not path or not os.path.exists(path)]
     if missing:
         lines.append('  (no report yet for: %s — run their test.sh with this GC_BUILD_DIR)' % ', '.join(missing))
+    for p, _, _ in parts:
+        lines.append('  mutation evidence %-13s %s' % (p + ':', MUTSRC.get(p, 'none')))
     print('\n'.join(lines))
     print(fmt_txt(tp, 'part'), end='')
     # VACUOUS split (docs/059 sec. 13): a ROM body with no non-stack store, no call

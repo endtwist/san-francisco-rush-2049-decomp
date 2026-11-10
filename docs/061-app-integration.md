@@ -1,7 +1,453 @@
 # 061 — gamecore in the Mac app (play-testable build)
 
-> **Update 2026-11-08 (app lane, pass 3) — read sec. P3 first**, then sec. 0
-> (pass 2). Where they conflict, P3 wins; sections 1–7 are the pass-1 record.
+> **Update 2026-11-09 (pass 6 / batch 8: draw-time HLE interpolation, the ROM
+> frame sync in gcb_step, audit fixes) — read sec. P6 first**, then P5, P4, P3,
+> sec. 0 (pass 2). Where they conflict, the newer pass wins; sections 1–7 are the
+> pass-1 record.
+
+## P6. Pass 6 (batch 8): HLE interpolation, the ROM frame sync, audit fixes
+
+Build dir `GC_BUILD_DIR=/tmp/app-build6`. Evidence under `dumps/render/app_b8/`
+and `dumps/render/app_gate/b8_{start,end}/` (gitignored, local). Renderer side:
+docs/065 sec. 16.9 and 17.
+
+### P6.0 Boot gate (tools/playable/run --modes)
+
+Recorded before any change (`app_gate/b8_start/modes_table.txt`) and after
+(`app_gate/b8_end/`):
+
+```
+mode         fields  frames   first_own_stub_field   first_own_stub      stubs  final_state
+attract      1800    291      -1                     -                   ?      0x00000008(DIED)   (unchanged)
+battle       2400    203      422                    0x8039842C -> 0x80397AD8   1 -> 5   0x00000020
+menu_audio   1800    892      -1                     -                   0      0x00000800
+menu_options 1800    892      -1                     -                   0      0x00000200
+menu_video   1800    243      502                    0x8010F218          1      0x00001000
+obstacle / race / stunt: as battle (203 frames, field 422)
+title_menu   1200    591      -1                     -                   0      0x00000010
+title        900     439      -1                     -                   0      0x40000000
+```
+
+Title: full scripted length, 0 stubs. Frames before the first own stub: equal
+to the start value in every mode (203 / 243 / 892 / 591 / 439). The first stub of
+the four mode scripts moved from 0x8039842C to 0x80397AD8 players_entry_layout
+(then 0x80396FA0, 0x80394DD8, 0x800D91A0, an indirect call at 0x803A9EEC) at the
+same field because another lane ported 0x8039842C meanwhile; this pass touched
+nothing the runner links (gamecore/boot, gamecore/ported). `other_lanes.txt`
+got a status note: none of its five audio entries is reached; the players-screen
+stubs are the playable worklist's own.
+
+### P6.1 gcb_step runs the ROM frame sync 0x800C9AE0
+
+P5 called only its callee viUpdateTime. Now per game frame (every 2nd tick):
+
+1. the frame sync port 0x800C9AE0 (game_mode_handler, production dispatch): render
+   flag 0x80035472 = 1, jams message 2750 into the main queue 0x8002ECF8, drains and
+   then **blocks** on 0x8002ECC0. A wrapper on osRecvMesg 0x80007270, installed only
+   while the port runs, is the scheduling point: the main thread runs there —
+   consumes 2750, frame begin 0x800EDDC0 (world_trigger_activate 0x800EE5DC's
+   retrace branch), 0x80035470 = 1, jams 0x80142D90 (0xABF) into 0x8002ECC0 — then
+   the shim receives it and the port continues: 0x80035471 = 1, 0x80035470 = 0,
+   0x801497F4 = gfx cursor, **viUpdateTime**, **process_inputs 0x800C997C**, 0x800C9528;
+2. race_frame_update 0x800FA9B4 (HOST call site as before);
+3. prep 0x800B811C + draw 0x800A04C4 (live);
+4. the main thread's reaction to the next frame sync's 2750, applied right after
+   the draw as on the N64 (the game thread posts it immediately): render flag 0,
+   frame end 0x800EDACC, frame index 0x8015F72D ^= 1, RSP depth 0x80114730 += 1, the
+   task completed (P5), its done message (type 2) handled: 0x80115BCC ^= 1,
+   0x80114730 -= 1. The port's own 2750 is then only consumed.
+
+Changes against P5: process_inputs now runs once per game frame from the frame sync
+(its only ROM callers are game_mode_handler, game_loop and control_settings), not
+per tick from gcb (kept per tick only for gcb_step without GCB_STEP_RACE); the frame
+index alternates (P5 built every frame into buffer 0); the frame begin runs before
+race_frame_update (ROM order) instead of after. Not modelled: 0x80151AE0 (retraces
+since the frame begin; no ported reader) and the VI framebuffer conditions of the
+retrace branch (taken every game frame). Dev switch `GCB_NO_FRAMESYNC=1` = no frame
+sync at all.
+
+`RUSH_SELFTEST=framesync` (T2, 600 ticks, live, AI on):
+
+| | stray opcode byte at 0x803417E0 | field delta (osScDeltaTime / s per field) | frame syncs / served waits / live frames |
+|---|---|---|---|
+| default | **0 ticks** (word stays F2xxxxxx) | 2 ×299 (first frame 3: the start image's phase) | 300 / 300 / 300, 0 faults |
+| `GCB_NO_FRAMESYNC=1` (control) | 597 ticks, first at tick 4 (`F32E8000`, docs/073 sec. 8) | raw counter 11666… | — |
+
+The check discriminates; the stray word is gone. (0x8002EB98 itself holds the raw
+counter again after each frame end — the ROM's frame end stores it there; the
+delta is read from osScDeltaTime.) Shim notes seen: the start images caught the
+game thread parked on 0x8002ECC0 ("waiter left parked"), as expected.
+
+### P6.2 Draw-time HLE interpolation (owner decision)
+
+`HLEView` (Renderer.swift) keeps the last two live frames (RDLF blob + the
+gamecore/render blend copy from `gcb_hle_build_ex` + the gcb tick each frame was
+ended at, `gcb_live_frame_tick`) and, at every display refresh (60/120 Hz), draws
+the newer frame with its vertices from `gcb_hle_blend_verts(prev, cur, f)`:
+f = (T − lag − tick_cur) / (tick_cur − tick_prev), T = gcb ticks + the tick
+accumulator's fraction (Game.pullState → `renderer.presentTick`), lag = EMA of
+the measured arrival lag of built frames. Matching (object identity → matrix-pool
+slot → nearest instance), TRS/quaternion blending of the modelview and the
+camera, HUD / 2D / pop-in / snap rules: docs/065 sec. 17. No blend for captured or
+boot frames, across loads (`gcb_session`), in fixed-step runs (screenshots draw the
+newest frame exactly) or when off (I key, `RUSH_HLE_INTERP=0`). The label shows f
+and the match counts; `RUSH_HLE_TRACE=interp` logs them.
+
+| check | result |
+|---|---|
+| `RUSH_SELFTEST=hleinterp` (T2, stunt 1, battle 1; 79 pairs each) | t = 1 byte-identical to frame N+1's RDLF vertices (33.9 MB compared, 0 differ); t = 0 bit-identical to frame N on 655,112 identical-geometry vertices; t = 0.25/0.5/0.75 finite; **all 8 MB identical after each of 160 ticks with and without interpolation** (control: two runs without agree) — PASS ×3 |
+| offscreen images, first pair | t = 1 == frame N+1 pixel for pixel (3/3); `docs/061-p6-hle-interp-stunt1.png` (N, t = 0.5, N+1) |
+| `tools/render/test_blend` (render test.sh step 16) | 11/11 checks on each archived pair (endpoints, HUD rects, teleport, camera cut, pop-in, self-blend, purity) |
+| app, T2 live, 10 s | 73–102 of every 120 refreshes blended (the others hold f = 1 until the next build has decoded its textures), arrival lag about 1.1 ticks |
+| `swift test` | 12/12 (new `testHLEInterpolationEndpoints`) |
+
+### P6.3 Audit fixes
+
+| finding | fix | evidence |
+|---|---|---|
+| walls self-test asserted only min y | asserts each venue's tick-880 position == docs/067 sec. 10 "port t=880" within 0.01 per axis (table rounding 0.005 + margin) plus inside | 5/5: max deviation 0.0037–0.0049 (the table's rounding), exit 0 — with the frame-sync change |
+| race-clock set "kills trunc->lrint in every case it claims" was only shown for the set | `mutate_live.py --claims` runs each `_trunc` case alone against the mutant; the old 0.0006 s case did **not** kill it (ms byte stays in the clock's stack frame); replaced by 0.0096 s (hundredths) + 599.9996 s (tens of minutes), old line kept unclaimed | 4/4 pairs killed (docs/065 sec. 16.9), render test.sh step 14b |
+
+### P6.4 The four sound STUBs (task item 4): dropped
+
+The audio lane documents the sound-command thread func_800992AC (docs/063 sec. 11,
+hand port VALIDATED 468/468) and its snapshot-path host model in gamecore/audio
+(`gc_sound_cmd_attach` / `gc_sound_cmd_drain`, `gc_audio_vi_tick` now drains it,
+`gc_audio_vi_reset`); docs/063 lists "the app does not call gc_audio_vi_tick yet"
+as open. The P5 "handle 0x2" faults of 0x800E0050 / 0x80091E5C / 0x80091F34 /
+0x80091CA4 were that thread never running (the 128-block command pool ran dry,
+func_80091B00 returned NULL; audio_thread.c). Now:
+
+- `gcb_init` (snapshot path, not boot) calls `gc_sound_cmd_attach()` last;
+- the audio side per tick is `gc_audio_vi_tick()`, and `gc_audio_vi_reset()` runs
+  at every load (replaces gcb's own copy of the sequence and its carry);
+- the four STUB entries, `GCB_SOUND_STUBS_OFF` and their comments are deleted from
+  gcb.c (`GCB_AUDIO_SNDCMD=0` = the P5 sequence without the thread, dev only).
+
+| check | result |
+|---|---|
+| walls, 5 venues x 900 ticks, production ports of the four | **0 faults** (P5: 400–800 per run); positions == docs/067 (max dev 0.0049) |
+| `RUSH_SELFTEST=audio` vs `tools/audio/native/prove.sh 2400` (PASS) | **byte-identical** native48.wav (7,683,180 bytes) |
+| app, T2 live, 10 s, CoreAudio recorded | 584 audio tasks in 583 ticks, underrun 0, dropped 0, 0 faults |
+| every self-test / `swift test` | exit 0 ×6 / 12 of 12, 0 faults |
+
+### P6.5 Checks
+
+| check | result |
+|---|---|
+| `RUSH_SELFTEST=physics / interp / walls / audio / framesync / hleinterp` | exit 0 ×6 (`dumps/render/app_b8/selftest_*.txt`) |
+| `swift test` | 12/12 |
+| `gamecore/render/test.sh` | ALL PASS (77 PASS lines; steps 1–13, 14b, 15, 16) |
+| `tools/playable/run --modes` | P6.0 |
+
+### P6.6 ROM logic vs stand-in (pass 6 changes)
+
+| piece | state |
+|---|---|
+| frame sync | **ROM** 0x800C9AE0 port (viUpdateTime, process_inputs, 0x800C9528); the main thread's statements around it HOST-sequenced (thread scheduling), their bodies ROM (frame begin / end ports) |
+| HLE interpolation | HOST presentation on the interpreted frames (never in game memory) |
+| sound calls 0x800E0050 / 0x80091E5C / 0x80091F34 / 0x80091CA4 | **ROM** production ports (STUBs removed); the sound-command thread's scheduling = the audio lane's host model (gc_sound_cmd_attach) |
+
+### P6.7 For other lanes
+
+- **race / battle:** an opponent car (`CAR3FRAME1`) is emitted on every third game
+  frame only, on Track 2 and battle 1 through gcb (also with `GCB_NO_FRAMESYNC=1`
+  and without the gfx-thread toggles, so not from this pass): check against the
+  ROM. Every live frame of a run can be saved with
+  `RUSH_SELFTEST=hleinterp RUSH_SELFTEST_DUMPALL=<dir>` (8 MB + trailer each).
+- **audio:** the app now calls `gc_audio_vi_tick` / `gc_audio_vi_reset` and
+  `gc_sound_cmd_attach` (docs/063 sec. "Not done" item 1 can go); the four sound
+  STUBs are gone (P6.4).
+- **frontend / boot:** the four mode scripts now stop at 0x80397AD8 players_entry_layout (field 422).
+
+## P5. Pass 5: walls, music, the game's own boot in the app, audit fixes
+
+Build dir `GC_BUILD_DIR=/tmp/app-build6`. Evidence archived under
+`dumps/render/app_*` (gitignored, local). Screenshots `docs/061-p5-*.png`
+(local only, gitignored).
+
+### P5.0 Boot gate (tools/playable/run --modes)
+
+Recorded **before any change** (`dumps/render/app_gate/start/`): every mode
+`frames before first own stub = 0`, first "own" stub 0x80020598 at field 1;
+title 900 fields, 3 such stubs. Those three (0x80020598, 0x80010840,
+0x8001536C) are MusyX start-up functions newly reached because the audio lane's
+port of 0x800A5D34 audio_threads_init now runs (wave2/musyx override); they
+are VACUOUS in wave2/musyx and kept out of production — the audio lane's, so
+`tools/playable/other_lanes.txt` was out of date. With them listed the start
+value is the docs/072 table (172 frames per mode, title -1).
+
+**After** (`dumps/render/app_gate/end/modes_table.txt`, other_lanes.txt updated
+honestly; the boot lane added scripts and fields meanwhile):
+
+```
+mode         fields  frames   first_own_stub_field   first_own_stub stubs  final_state
+attract      1800    291      -1                     0x00000000   ?      0x00000008(DIED)   (new script; dies at field 601, docs/072 sec. 5)
+battle       2400    203      422                    0x8039842C   2      0x00000020
+menu_audio   1800    892      -1                     0x00000000   1      0x00000800
+menu_options 1800    892      -1                     0x00000000   1      0x00000200
+menu_video   1800    243      502                    0x8010F218   2      0x00001000
+obstacle     2400    203      422                    0x8039842C   2      0x00000020
+race         2400    203      422                    0x8039842C   2      0x00000020
+stunt        2400    203      422                    0x8039842C   2      0x00000020
+title_menu   1200    591      -1                     0x00000000   1      0x00000010
+title        900     439      -1                     0x00000000   0      0x40000000
+```
+
+Title: full scripted length, **0 stubs**. Every mode >= its start value (0, and
+172 with the corrected list). other_lanes.txt now also lists 0x800178B0 (MusyX
+sequence constructor, wave2/musyx UNTESTED, reached at field 302 when START on
+the title starts music) as the audio lane's. Nothing under gamecore/boot or
+gamecore/ported was changed by this pass.
+
+### P5.1 Walls (face contact 0x800C5644 live in the app)
+
+The merged production library carries `phys_face_contact` (physai lane,
+docs/067 sec. 10; `hand/physai_adapters.c`), so `./build.sh` makes it live.
+`RUSH_SELFTEST=walls` (new; exit 0) runs the docs/067 end-to-end case inside
+the app (AI on, full throttle, 900 ticks; stunt 1 stick +50 from tick 200):
+
+| venue | app, tick 880 (ROM x, y, z) | speed | faults | docs/067 port t=880 |
+|---|---|---|---|---|
+| battle1 | (-520.37, -13.73, 231.39) | 2.0 | 0 | same |
+| battle4 | (365.98, -10.80, -445.70) | 160.3 | 0 | same |
+| obstacle1 | (5252.15, 160.65, -3731.08) | 30.3 | 0 | same |
+| stunt1 | (750.53, 0.52, -387.26) | 133.9 | 0 | same |
+| track2 | (1706.22, 150.52, -2699.61) | 1.7 | 0 | same |
+
+Bit-identical to the physai lane's harness, and unchanged by this pass's
+frame-sync / audio changes. Screenshots (`RUSH_VENUE=<v> RUSH_AUTOGAS=1`,
+frame 880): the car sits against the wall in every venue
+(`061-p5-walls-{battle1,battle4,stunt1,obstacle1,track2}.png`, plus
+`061-p5-walls-battle1-hle.png` = the game's own frame via HLE live).
+
+### P5.2 Audio: the decompiled MusyX engine plays in the app
+
+- `gcb_step` runs the audio side once per tick, before the sim (the audio thread
+  outranks the game threads): the `gc_audio_vi_tick` sequence (audio_thread.h:
+  scheduler audio tasks, AI interrupts at the DAC rate, retrace -> MusyX frame
+  callback 0x80013DEC, DMA list, RSP stage -> mixer -> ring). gcb owns the
+  AI-interrupt carry and restarts it with every start image (the library's
+  carry is a function-local static: two runs from one image in one process
+  differed — found by the stronger interp check, P5.4). `gcb_audio_vi_tick()` =
+  the same without the sim (menus). The 0x8000DF80 RSP hook sends audio tasks
+  to `gc_audio_sp_task_start`. Pending messages a start image caught are handled
+  at load (`audio_resume`, same order as tools/audio/native).
+- **Resources folder serves the cartridge.** `tools/playable/make_resources.py
+  Rush2049-Mac/Resources` installed `Resources/data` (187 files, never committed:
+  `Rush2049-Mac/.gitignore`). `gcb_resources_init` maps `boot.bin` and every
+  raw resource of MANIFEST.txt into the PI (`gc_pi_map_file`): the MusyX sample
+  streamer's KSEG1 reads land in `009.bin` (the raw sample bank). No ROM image is
+  opened; audio is driven only when the folder is mapped.
+- **Menus**: the app loads `Resources/start/snap_menu_music.gz` (main menu, song
+  6 = `dumps/musyx/rec/menuwav/rdram_f02400`, the native proof's start state;
+  `scripts/make_snapshots.sh`) and runs one audio VI frame per 1/60 s tick.
+- **Race**: the live gfx task the frame end 0x800EDACC submits used to stay in
+  the scheduler's 8-entry task queue (nothing ran it), so after 8 game frames
+  the audio thread could not post its task (race music stopped after 16 tasks).
+  gcb now completes that task as `__scTaskComplete` does (HOST: the HLE renderer
+  is the RCP): out of the queue, done message to its queue. 120 ticks = 120 audio
+  tasks on T1, T2, T4, battle 1, stunt 1, obstacle 1.
+- **AudioOutput**: jitter buffer (start at 50 ms queued; a callback that cannot
+  be served whole outputs silence and re-primes, so the stream is never split),
+  `RUSH_AUDIO_REC=file.wav` records what the device pulls, `RUSH_QUIT_AFTER=s`.
+
+Proof (`scripts/check_audio.sh`):
+
+| check | result |
+|---|---|
+| tools/audio/native/prove.sh 2400 (audio lane) | PASS: SFD gate 4595/4595 blocks identical, 48 kHz metrics PASS, 0 stubs |
+| `RUSH_SELFTEST=audio` (the app's path headless, 2400 VI frames) | **byte-identical to the proof's native48.wav** (7,683,180 bytes), 2401 tasks, 0 faults, 20x real time |
+| the app itself, 45 s on the menus, CoreAudio 48 kHz, recorded, first 40 s vs the emulator's RSP output (tools/audio/rec/check.py) | **PASS**: env_r 0.997, env 0.15 dB, spec 0.999 / 0.997, onsets 143/143 at 0 ms, pitch 0.36 cents (same as the native proof); underrun fill 0, dropped 0 |
+| race (T2, 20 s live) | non-silent, RMS 0.25–0.34 per second, 1176 tasks in 1175 ticks |
+
+Before the jitter buffer the live recording had 18,290 frames of underrun fill
+and failed the envelope gate (0.61); that is why it exists. Found on the way
+(audio lane): the native output itself clips (peak 2.148, 21,764 clipped
+samples in 40 s, identical in the proof).
+
+Still STUB (labelled): the four sound calls 0x800E0050 / 0x80091E5C /
+0x80091F34 / 0x80091CA4. Measured with the engine running: their production
+ports fault on handle 0x2 400–800 times per 900-tick run in every venue
+(`GCB_SOUND_STUBS_OFF=1` dev switch). In the boot path (P5.3) they are not
+installed. Owner: audio / vehicle lane.
+
+### P5.3 RUSH_BOOT=1: the game boots from its own main loop in the app
+
+`gcb_boot_start(resources)` runs gamecore/boot `boot_run` on a host thread
+(16 MB stack); the host gives only hardware (boot.h hooks): one VI field per
+app tick (`gcb_boot_tick`, wall-time 60 Hz; the boot thread waits in the
+retrace hook), pad 1 = keyboard (`gcb_set_pad`), **audio SP tasks ->
+`gc_audio_sp_task_start`** (mixer -> AudioOutput), gfx SP tasks -> a copy of
+the mirror taken when the scheduler starts the task -> the HLE feed (source 3,
+interpreted off-thread like a live frame). Exclusive per process (boot_run
+installs blocking OS entries); the sound STUBs and the 0x8000DF80 hook are not
+installed. `RUSH_BOOT_SCRIPT=tools/playable/scripts/<x>.txt` replays a runner
+script (unattended screenshots).
+
+| | |
+|---|---|
+| ![title](061-p5-boot-title.png) field 249: the game's controller-pak screen, its own frame (77 draws) | ![menu](061-p5-boot-mainmenu.png) field 600: START GAME menu (title_menu script) |
+| ![race 1790](061-p5-boot-race-1790.png) race script, field 1790: options screen (state 0x200; the script's row choice is unverified, docs/072) | |
+
+Debug line (boot): field, game frames, state, gfx / audio tasks, stubs (0 on
+these runs). Audio tasks under boot: **0** so far — the booted game has not
+posted an audio task yet (audio lane: MusyX start-up under boot_run).
+
+### P5.4 Live-lane audit fixes
+
+| finding | fix | evidence |
+|---|---|---|
+| race clock trunc.w.s vs rounding untested (rdl_hud.c) | 3 oracle cases (59.9996 s: trunc `00:59.99` vs round `01:00.00`; 9.9996 s; 0.0006 s) + mutation operator trunc -> round | 65/65 oracle cases; the trunc->round mutant is **killed** by clock_59.9996s_trunc (docs/065 sec. 16.8) |
+| stale dumps/render/live/mutate_live.txt | rerun on current sources | 236/295 killed, 59 survivors listed |
+| SelfTest.interp compared final positions only | FNV-1a 64 of all 8 MB after each of 120 ticks, with vs without queries, plus a control (two runs without queries) | first run of the new check FAILED (control too): the audio AI carry static (P5.2) and the 2-tick phase counted since process start; both now reset per start image; `RUSH_SELFTEST=interp` exit 0 |
+| rdl_tmem.c LOADTILE wrap | hardware order: rows to `& 0xFFF` in order, later rows win (the old bound kept the first rows) | tools/render/test_tmem.c 4011/4011 vs an unbounded write-order model; old code fails 8/11 designed cases (render test.sh step 15) |
+
+Also fixed in gcb (docs/073 sec. 8, app item): the frame sync. gcb counts the
+VI field into the scheduler's retrace counter sc+0x27C (0x8002EB64) every tick
+and calls the ROM's `viUpdateTime` 0x800013F4 (the callee of the frame sync
+0x800C9AE0 that game_loop runs first) before `race_frame_update`, so
+0x8002EB98 is the field delta (2), not the raw counter; this removes the
+F2 -> F3 display-list carry docs/073 found. The Track 1 car-variant XOR images
+are applied to the base bytes before any audio work runs (load order fix).
+
+### P5.5 HLE interpolation: not yet, and why (measured)
+
+Presentation interpolation stays on the stand-in scene (P4.1). For the HLE path
+the plan was: blend the car poses into a scratch copy of the mirror and run the
+gfx-task build on it. Measured with `dumps/render/app_interp/probe_interp.c`
+(T2, battle 1, stunt 1, 40 ticks): writing car+0x22C (+10 ft), +0x2EC (10°
+yaw) or +0x238 into the copy changes **0 bytes** of the frame the build writes.
+The build draws render-side state that `race_frame_update` derived earlier
+(object and camera matrices), so blending poses alone cannot move anything.
+Needed first: the map of that derived state (which the race/camera lanes'
+ports write), or running the frame update itself on blended input on the copy
+(game logic on a scratch mirror: a design decision for the owner). HLE frames
+remain at the game's 30 Hz.
+
+### P5.6 Checks
+
+| check | result |
+|---|---|
+| `swift test` | 11/11 (`testAudioDrivenPerTick` replaces the "silent" test: menu image 120 VI frames >= 119 tasks, non-silent, 0 faults; race T2 60 ticks >= 59 tasks) |
+| `RUSH_SELFTEST=physics / interp / walls / audio` | exit 0 / 0 / 0 / 0 |
+| `gamecore/render/test.sh` | ALL PASS (steps 1–13, 15) |
+| `tools/playable/run --modes` | P5.0 |
+
+### P5.7 ROM logic vs stand-in (pass 5 changes)
+
+| piece | state |
+|---|---|
+| music / sfx | **ROM**: decompiled MusyX engine (production ports) driven per tick; RSP stage = high-level mixer (owner decision); host delivers thread messages (`gc_audio_vi_tick` order) — HOST call site |
+| menu music start state | STAND-IN start image (menu song playing) until the app boots through boot_run by default |
+| engine-sound / voice ops | STUB (4 calls, handles fault), labelled |
+| frame sync | ROM `viUpdateTime` (shim, docs/060); field count = HOST (VI + the scheduler's first statement) |
+| live gfx task completion | HOST (scheduler + RCP, `__scTaskComplete` semantics) |
+| RUSH_BOOT=1 | **ROM** boot / scheduler / game_loop / front end (gamecore/boot + production ports); host = hardware hooks |
+
+### P5.8 For other lanes
+
+- **audio:** (1) under boot_run the game posts no audio task yet; (2)
+  0x800178B0 / 0x80020598 / 0x80010840 / 0x8001536C (MusyX start-up, sequence
+  constructor) are reached by the boot runner and are not in production; (3)
+  `gc_audio_vi_tick` keeps its AI carry in a function-local static — a
+  `gc_audio_vi_reset()` would let gcb call it directly again; (4) the native
+  output clips (peak 2.1); (5) the four sound-call ports fault on handle 0x2
+  with the engine running.
+- **race/camera:** the derived render state map (P5.5) is what HLE
+  interpolation needs.
+- **boot:** nothing changed in gamecore/boot; the app now uses `boot_run`
+  through `BootHooks` (sp_task / retrace / pad) as documented.
+
+## P4. Pass 4: live frames + render interpolation
+
+### P4.1 Render interpolation (presentation only) — `Sources/Game/Interp.swift`
+
+The sim stays at 60 Hz ticks scheduled from wall time; the view now runs at the
+screen's rate (`preferredFramesPerSecond = screen.maximumFramesPerSecond`, 120
+on ProMotion). Each car keeps the pose of its **own** last two updates and is
+drawn blended by how far wall time has moved past its newest one:
+
+    T = ticks run + accumulator fraction (tickAccum * 60)
+    f = clamp((T - t1) / (t1 - t0), 0, 1);   pose = lerp(pos), slerp(axes)
+
+- player: updated every tick → f = the fraction;
+- AI cars: race_sim_step updates them round-robin with a doubled dt, each one
+  every 2nd tick → blended over its own 2-tick interval;
+- an update is a change of the car's mirror pose (pos or M); jumps > 60 ft
+  (re-place / respawn) are not blended;
+- camera: the stand-in chase camera follows the blended player pose.
+
+Nothing is written back. `RUSH_SELFTEST=interp` (exit 0) checks it on real ticks
+(T2, AI on, 120 ticks): measured cadence player 119/119 gaps of 1 tick, each AI
+car 59/59 gaps of 2 ticks; f = 1 equals the mirror pose; mid-interval poses lie
+on the segment with orthonormal axes; the mirror is identical with and without
+interpolation queries. I toggles it (`RUSH_INTERP=0` = off). Fixed-step runs
+(screenshots, autopilot) draw f = 1, i.e. exactly the old images.
+
+HLE frames are shown at the game's own frame rate (one live build per game
+frame); see docs/065 sec. 16.7.
+
+### P4.2 Live frames in the HLE view (docs/065 sec. 16)
+
+G = HLE on/off, **L = live / captured** (default live; `RUSH_HLE_LIVE=0` =
+captured). In live mode `gcb_step` runs the game's own per-frame gfx-task
+build (frame begin 0x800EDDC0, prep 0x800B811C, draw 0x800A04C4, end
+0x800EDACC — all decompiled, whole-8 MB ROM oracle 58/58) once per game frame
+(every 2nd tick, after `race_frame_update`); that task is interpreted on a
+background queue (4–14 ms per frame) and drawn by RenderHLE. The build runs
+whenever live is on, also with the stand-in view shown (the ROM builds every
+frame; prep/draw update game state such as the scenery node flags and the text
+state). The game's own HUD
+(speedo, clock, lap, coins, map, position) is part of that frame. The label
+says LIVE with build / fault / stub counts; CAPTURED says why.
+
+| | |
+|---|---|
+| ![live](065-live-t2-tick600.png) G (live): the game's own frame, T2 tick 600 | ![stand-in](061-p4-standin-interp-t2.png) default: stand-in scene, interpolated, labelled STAND-IN |
+
+New bridge API (`gcb.h`): `gcb_live_enable`, `gcb_live_enabled`,
+`gcb_live_info` (frames, faults, task, DL range, stub calls). `gcb_init` also
+installs `rdl_hud_vararg_ports()` (gamecore/render: sprintf 0x800B4360 and
+text printf 0x800BE9E8 hand ports; the generated ports drop varargs, so every
+HUD number was garbage — docs/065 sec. 16.2 says why they are not a lane
+table entry).
+
+### P4.3 Build: follow the merge pass (docs/071)
+
+`scripts/build_gamecore.sh` + `gcb.c` were still linking the pre-merge layout
+(wave-2 archives with renamed registries + adapter lanes compiled again); with
+the merged production library that gave 705 duplicate symbols. Now:
+
+- `libgamecore_ported.a` is taken as is: merged registry (wave 1 + wave 2 PASS
+  sets; KFAIL/FAIL rows left out by merge.py), every adapter lane, HAND_SRCS;
+- a libgamecore object whose globals are all defined by the ported archive is
+  dropped (same source), partial overlap = error; weak defaults are allowed;
+- libgamecore gets `-I ported/rt -I ported` (gamecore/render/rdl_live.c,
+  gamecore/boot and gamecore/audio units use the runtime headers);
+- `gcb_init`: `pp_hand_install()` (merged + lanes) + this file's adapters; the
+  `pp_registry_w2_*` merge and the known-fail list are gone (merge.py does it).
+
+### P4.4 Evidence
+
+| check | result |
+|---|---|
+| `swift test` | **11/11** (new: `testHLELiveFrames`: 20 live builds in 40 ticks, all new frames, 0 faults, < 20 s; `testHLECapturedFrame`: captured path unchanged) |
+| `RUSH_SELFTEST=interp` | exit 0 (numbers above) |
+| `RUSH_SELFTEST=physics` | unchanged |
+| app, T2, autopilot, 600 ticks, G live | 299 live builds = 299 game frames, 0 faults, 2 stub calls per build (0x80007D20 VI registers) |
+| app, T4 / stunt 2 / battle 3, 400 ticks, G live | 199 live frames each, 0 faults, 4–11 ms per build (docs/065 sec. 16.5 screenshots) |
+| gamecore/render/test.sh | ALL PASS (steps 1–13) |
+
+### P4.5 ROM logic vs stand-in (pass 4 changes only)
+
+| piece | state |
+|---|---|
+| renderer G (live) | **ROM** frame build (decompiled, oracle-identical), drawn by the HLE renderer; call site HOST (the gfx / game threads are not ported; gamecore/boot's spine will call it) |
+| renderer G (captured, L) | the start image's own frame, frozen |
+| render interpolation | HOST presentation (blend of ROM poses; never written back) |
+| stand-in scene | STAND-IN (extracted meshes + host chase camera), labelled on screen |
+
 
 ## P3. Pass 3: what changed, what is ROM logic, what is a stand-in
 

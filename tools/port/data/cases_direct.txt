@@ -32,8 +32,8 @@ direct entity_hierarchy_update ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz
 direct client_sync ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 f:0.75
 direct stat_lap_complete ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 f:-0.5
 direct game_timer_resume ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 f:2.0
-# car_setup_confirm(slot, score) is held back (data/holdback.txt); its cases
+# race_finish_place(slot, score) is held back (data/holdback.txt); its cases
 # live here so they run the moment it is released
-direct car_setup_confirm ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 f:123.5
-direct car_setup_confirm ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 6 f:99.25
-direct car_setup_confirm ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 2 f:10.0
+direct race_finish_place ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 f:123.5
+direct race_finish_place ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 6 f:99.25
+direct race_finish_place ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 2 f:10.0

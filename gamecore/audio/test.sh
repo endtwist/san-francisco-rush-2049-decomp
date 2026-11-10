@@ -5,7 +5,7 @@
 #   MusyX ADPCM decode vs reference (HLE) decoder (sample 260),
 #   decoded sample 260 vs emulator AI-DAC capture (corr >= 0.99; the capture
 #   used the HLE RSP plugin, so this checks sample identity, not the decode).
-# Mixer (always): fixtures/mixer_{race,release,multiwrap}_tasks.bin.gz + 6 source mutants
+# Mixer (always): fixtures/mixer_{race,release,multiwrap,clip}_tasks.bin.gz + 7 source mutants
 # that must be killed (release decay constant, single-wrap loop, cubic at 48 kHz).
 # ROM checks (SKIP if the ROM is missing): every LZ file vs the ROM size
 # table, all 195 samples vs reference CRCs, song event parser vs the game's
@@ -32,6 +32,7 @@ $CC $CFLAGS -o "$BUILD/test_mixer" "$HERE/test_mixer.c" "$HERE/mixer.c" "$HERE/a
 #   single_wrap: loop end crossed at most once per subframe (no modulo)
 #   cubic48:     mixer ignores the requested mode (4-point cubic at 48 kHz)
 #   sinc_off:    sinc branch never taken
+#   no_sat:      the finished mix is not saturated to s16 (docs/063 sec. 13)
 MB="$BUILD/mutants"
 mkdir -p "$MB"
 mut() {
@@ -50,4 +51,5 @@ mut no_release  -e 's#m->base\[k\] += m->last\[v\]\[k\];#;#'
 mut single_wrap -e 's#if (s->end > s->restart) j = s->restart + (k - s->end) % (s->end - s->restart);#;#'
 mut cubic48     -e 's#m->interp = interp_mode;#m->interp = GC_MIX_INTERP_CUBIC;#'
 mut sinc_off    -e 's#if (mode == GC_MIX_INTERP_CUBIC) {#if (1) {#'
-echo "mixer mutants: 6/6 killed"
+mut no_sat      -e 's#if (gc_mixer_sat_mode >= 0) y = #if (0) y = #'
+echo "mixer mutants: 7/7 killed"

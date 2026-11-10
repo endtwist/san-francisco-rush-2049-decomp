@@ -31,6 +31,7 @@
 #define NEXTV(v)   (0x800504C8u + 4u * (u32)(v) + 1u)
 #define FREEL(v)   (0x80050440u + 4u * (u32)(v))
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 s32 pp_func_8001F13C(u32 a0, u32 a1, u32 a2, u32 a3)
 {
     const s32 prio = (s32)(a0 & 0xFF), maxinst = (s32)(a1 & 0xFF);

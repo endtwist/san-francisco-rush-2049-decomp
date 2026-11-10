@@ -1,0 +1,44 @@
+# tools/playable/other_lanes.txt — stubs the playable runner reaches that belong
+# to other lanes (docs/072 sec. 6); the runner reports them but "frames before
+# first own stub" skips them. ADDR LANE NAME
+#
+# Status (frontend batch, docs/072 sec. 6): none of these is reached any more on
+# any tools/playable/scripts/*.txt run: the audio lane registered ports of all
+# five while this batch ran (at the start of the batch 0x80020598, 0x80010840 and
+# 0x8001536C were reached at field 1 through the audio lane's port of 0x800A5D34
+# and were not listed here, which made every mode report frames_before=0).
+# Kept so that an older ported build classifies them correctly.
+#
+# Status (ported lane, batch 8, docs/059 sec. 14; GC_BUILD_DIR=/tmp/ported-build6, `tools/playable/run --modes`):
+# still none of the lines below is reached. Every stub the scripts reach is the front end's own
+# (docs/072 sec. 5: 0x80394DD8 players_draw, 0x800D91A0, 0x803A9EEC / 0x803A6B50 indirect, 0x8038E5DC,
+# 0x8010F218 VIDEO draw callback), so nothing is added here. Not a stub, recorded for the owner:
+# `attract` DIES at field 601 (state 4 -> 8) inside the wave-2 ui port playgame_state_change 0x800CA3B4,
+# right after func_80095EF4 returned (pp_fault bad address 0x0000000C = a NULL record + 12); states of
+# fields 598/600 archived in dumps/ported/boot/attract_f00598/600.bin.gz for the ROM-vs-C diagnosis.
+#
+# Status (frontend batch 8, docs/072 sec. 6): still none reached, also not by the discovery runs
+# (tools/playable/run --discover) up to car select. Not a stub, so not listed here: the attract run
+# (and every future race load) dies in the wave-2 ui lane's port of 0x800CA3B4 (its static copy of
+# 0x80095FD8 calls 0x80095EF4 with one argument; docs/072 sec. 4.7).
+# Status (app batch 8, docs/061 P6; GC_BUILD_DIR=/tmp/app-build6): still none of the
+# five below is reached on any script. The first stub of the four mode scripts is
+# now 0x80397AD8 players_entry_layout at field 422 (then 0x80396FA0, 0x80394DD8,
+# 0x800D91A0, indirect 0x803A9EEC; was 0x8039842C at the start of this batch, ported
+# meanwhile by another lane): front-end players screen (overlay image A), the
+# playable worklist's own stubs, not another lane's, so not listed. frames_before
+# unchanged (203 per mode; title 900 fields, 0 stubs).
+#
+# Audio lane, batch 8 (docs/063 sec. 14, 16): still none reached; the --modes table is unchanged
+# from the start of the batch (dumps/musyx/boot/batch8/modes_{start,end}.txt). The audio-side
+# gaps under boot_run are not stubs and so do not show here: the boot kernel delivers no AI
+# "buffer done" interrupt (audio=0 in every SUMMARY; proposal tools/audio/boot/boot_ai_event.patch,
+# with it 1 task per field and song 6 plays), and boot_os.c t_pi_start_dma still passes KSEG1
+# cartridge addresses unmasked (same patch). Boot vs ROM divergence seen on the way (not audio):
+# without input the ROM goes start-up (state 2) -> state 4 (song 6) at field ~229, the boot goes
+# to 0x40000000 at field 210 and waits for START.
+0x800A5D34 audio audio_threads_init (creates the two MusyX threads)
+0x800992AC audio music_thread_main (scheduler client, MusyX frame)
+0x80020598 audio MusyX start-up callee of 0x800A5D34 (func_80020598(0x8011EAAC))
+0x80010840 audio MusyX start-up callee of 0x800A5D34 (func_80010840(0x5622 = 22050 Hz, ..): synth init)
+0x8001536C audio MusyX start-up callee of 0x800A5D34 (func_8001536C: sound-group registration for the 4 ids at 0x8011F0A2)

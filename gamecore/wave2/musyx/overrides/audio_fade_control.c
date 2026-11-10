@@ -11,6 +11,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_audio_fade_control(u32 s4)
 {
     const u32 active = 0x80146160u, freel = 0x80146138u;

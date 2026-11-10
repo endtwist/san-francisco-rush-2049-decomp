@@ -22,6 +22,7 @@
 #define NREC     0x80038028u
 #define RECS     0x8003802Cu
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 u32 pp_func_80012234(u32 id)
 {
     u32 head = pp_ld_u32(ACTIVE), n, fr, c, r;

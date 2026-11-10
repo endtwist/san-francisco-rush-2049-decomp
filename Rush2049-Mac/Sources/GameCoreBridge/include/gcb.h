@@ -99,13 +99,26 @@ uint32_t gcb_game_state(void);              /* 0x801174B4 */
  * the car is still driven by the ROM physics. */
 int8_t gcb_autopilot_stick(int ahead);
 
-/* ---- audio (docs/063 sec. 5): gamecore/audio high-level mixer bridge.
- * Silent until the MusyX CPU engine runs natively and submits tasks. */
+/* ---- audio (docs/063 sec. 5-8): gamecore/audio high-level mixer bridge.
+ * gcb_step drives the audio side once per tick (gc_audio_vi_tick: audio
+ * thread -> decompiled MusyX frame callback, AI thread, DMA list, RSP stage ->
+ * mixer -> ring). gcb_audio_vi_tick = the same for one VI frame without the
+ * sim (menus). RUSH_AUDIO_DRIVE=0 / gcb_audio_drive(0): not driven. */
+void     gcb_audio_drive(int on);
+int      gcb_audio_driving(void);
+int      gcb_audio_vi_tick(void);                   /* one VI frame: field count + audio side */
+long     gcb_audio_vi_ticks(void);
+long     gcb_audio_faults(void);                    /* audio ticks the fault guard caught */
+/* The single resources folder: serve cartridge (PI) reads from
+ * <dir>/data (boot.bin + raw resources, MANIFEST.txt). Returns files mapped
+ * or -1 (no data/MANIFEST.txt). */
+int      gcb_resources_init(const char *dir);
 void     gcb_audio_init(double rate, int interp);   /* interp: 0 cubic, 1 sinc (GC_MIX_INTERP_*) */
 int      gcb_audio_render(float *interleaved_lr, int frames);  /* real-time thread */
 void     gcb_audio_set_gain(float g);
 int      gcb_audio_buffered(void);
 unsigned gcb_audio_underruns(void);
+unsigned gcb_audio_dropped(void);                   /* frames lost to a full ring */
 long     gcb_audio_tasks(void);                     /* audio OSTasks submitted */
 int      gcb_audio_submit_task(uint32_t data_ptr, uint32_t nsfd);
 
@@ -125,6 +138,78 @@ void  gcb_hle_set_aspect(float aspect);   /* docs/065 sec. 7 host view (4/3 = RO
 int   gcb_hle_frame(uint64_t *hash, uint32_t *task, int *source, size_t *packed_len);
 long gcb_gfx_tasks(void);
 
+/* ---- HLE live (docs/065 sec. 16, docs/061 P4) ----
+ * When enabled (default; RUSH_HLE_LIVE=0 or gcb_live_enable(0) = captured
+ * frame), gcb_step runs the ROM's per-frame gfx-task build (frame begin
+ * 0x800EDDC0 inside the frame sync 0x800C9AE0's wait, prep 0x800B811C + draw
+ * 0x800A04C4 after race_frame_update, frame end 0x800EDACC) on the mirror once
+ * per game frame (every 2nd tick) and its OSTask becomes the HLE source 1
+ * (live). docs/061 P6. */
+typedef struct {
+    int      enabled;
+    long     frames, faults;      /* builds done / faulted */
+    uint32_t task, dl, dl_end;    /* last OSTask + main DL range */
+    long     stub_calls;          /* loud-stub calls in the last build */
+    int      nstubs;
+    uint32_t stub_addr[8];
+} GcbLiveInfo;
+void gcb_live_enable(int on);
+int  gcb_live_enabled(void);
+void gcb_live_info(GcbLiveInfo *out);
+/* gcb tick at which the newest live frame was ended (its time stamp for
+ * draw-time interpolation), 0 none yet */
+long gcb_live_frame_tick(void);
+long gcb_session(void);          /* start-image loads so far (frames of different sessions never blend) */
+/* frame sync 0x800C9AE0 calls / blocking waits the main thread served (docs/061 P6) */
+long gcb_framesync_calls(void);
+long gcb_framesync_blocks(void);
+
+/* ---- draw-time HLE interpolation (docs/065 sec. 17, docs/061 P6) ----
+ * gcb_hle_build_ex also returns the frame's blend copy (vertices + per-vertex
+ * transform provenance). Keep the last two (prev = older, cur = newer):
+ * gcb_hle_blend_match(prev, cur) once when cur arrives, then per display
+ * refresh gcb_hle_blend_verts(prev, cur, t) writes cur's vertices (RDLF
+ * 40-byte records) re-transformed with the blend of the two frames' matrices
+ * at t (0 = prev's transforms, 1 = cur exactly). Presentation only. */
+typedef struct {
+    uint32_t xforms, by_identity, by_slot, unmatched, snapped, screen2d, forced;
+    uint32_t verts, verts_blended;
+    uint32_t by_nearest, verts_rect, verts_unmatched, verts_snapped;
+} GcbBlendStats;
+int      gcb_hle_build_ex(void *rdram_copy, uint32_t task, uint8_t **packed, size_t *len, void **blend);
+void     gcb_hle_blend_free(void *blend);
+uint32_t gcb_hle_blend_nverts(void *blend);
+void     gcb_hle_blend_match(void *prev, void *cur, GcbBlendStats *st);
+int      gcb_hle_blend_verts(void *prev, void *cur, float t, uint8_t *out, size_t cap, GcbBlendStats *st);
+/* endpoint proof (gamecore/render rdl_blend_selfcheck): t = 1 vs the packed
+ * frame's vertex section (bytes differing), t = 0 vs prev on identical
+ * geometry (vertices not bit-identical), t = 0.5 non-finite values */
+typedef struct {
+    uint32_t t1_bytes, t1_diff, t0_pairs, t0_verts, t0_diff, mid_verts, mid_nonfinite;
+} GcbBlendCheck;
+void     gcb_hle_blend_check(void *prev, void *cur, const uint8_t *packed_cur_verts, GcbBlendCheck *out);
+int      gcb_hle_save_snapshot(void *rdram_copy, const char *path_gz);   /* does not free */
+
+/* ---- threaded boot path (docs/072, docs/061 P5): RUSH_BOOT=1 ----
+ * The game boots from its own decompiled spine (gamecore/boot boot_run) on a
+ * host thread; gcb_boot_tick grants one VI field (call at 60 Hz); pads from
+ * gcb_set_pad; audio tasks -> mixer; each gfx task -> the HLE feed (source 3).
+ * Exclusive with gcb_step / snapshots in one process. */
+typedef struct {
+    int      running;
+    uint32_t field;               /* VI field the boot thread is at */
+    long     granted;             /* fields granted by the host */
+    uint32_t frames;              /* game_loop passes (0x80142AFC) */
+    uint32_t state;               /* game state 0x801174B4 */
+    long     gfx_tasks, audio_tasks;
+    int      stubs;               /* distinct loud stubs reached (process) */
+    uint32_t stub_addr[8];
+} GcbBootInfo;
+int  gcb_boot_start(const char *resources_dir);
+int  gcb_booted(void);
+long gcb_boot_tick(void);
+void gcb_boot_info(GcbBootInfo *out);
+
 /* counters for the debug overlay */
 long  gcb_port_calls(void);
 long  gcb_unported_calls(void);
@@ -132,6 +217,7 @@ int   gcb_registry_size(void);
 int   gcb_hand_lane_entries(void);   /* entries from ported/hand built-ins + discovered lanes */
 
 /* raw mirror access for diagnostics */
+uint64_t gcb_mirror_hash(void);            /* FNV-1a 64 of all 8 MB */
 float    gcb_rf32(uint32_t addr);
 uint32_t gcb_ru32(uint32_t addr);
 void     gcb_wf32(uint32_t addr, float v);

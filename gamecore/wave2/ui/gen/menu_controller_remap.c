@@ -1,10 +1,18 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; gamecore/wave2/ui/STATUS.md)
- *   function : menu_controller_remap
- *   ROM addr : 0x800CF69C   size: 1548 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/near_miss_B100/menu_controller_remap_counters.c : menu_controller_remap (attempt, slice)
- *   oracle   : PASS 46/46 differentials on gamecore/wave2/ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in gamecore/wave2/ui/overrides/). Do not edit: fix the override. */
+/* gamecore/wave2/ui/overrides/menu_controller_remap.c — HAND FIX of the chosen attempt (wave-2 ui).
+ *   ROM addr : 0x800CF69C   size: 1548 bytes   (name is the decomp's; the code is the per-frame
+ *              car reset check run from race_frame_update 0x800FA9B4: fell below y = -190,
+ *              stuck/wrong-way timer, then func_800C4F68 / func_800C54F0 re-placement)
+ *   started from: attempt SFRush2049-decomp/cloud/work/near_miss_B100/menu_controller_remap_counters.c
+ *              (slice; the generated file this replaces), ONE fix:
+ *   fix      : the car loop bound. ROM 0x800CF744 lui v1,0x8015 / 0x800CF748 lb v1,0x2744(v1):
+ *              the car count is the s8 at 0x80152744 (the same count players_frame_update,
+ *              camera_race_setup and race_drone_catchup read). The attempt read 0x80152544,
+ *              which is 0 on every race state, so the whole per-car loop never ran: no car was
+ *              ever reset. Found by tools/port/newcaps.py on the emulator states
+ *              dumps/physai/walls/{battle1,battle4,track2}_* (docs/059 sec. 14): REF writes 38 B
+ *              (vehicle+1740 state = 1, then 0x800C54F0's re-placement), the attempt wrote 0.
+ *   validation: gamecore/wave2/ui/test.sh (+ test/cases_gate_newcaps.txt), ROM-vs-C.
+ * Copied to gen/ by tools/port2/ui/choose.py (overrides win). */
 #include "pp_rt.h"
 
 void pp_menu_controller_remap(void);
@@ -34,7 +42,7 @@ void pp_menu_controller_remap(void)
                     }
                 return;
             }
-        for ((car_index = (s16)(((s16)(0)))); (((s32)(car_index)) < ((s32)(pp_ld_s8(0x80152544u)))); (car_index++))
+        for ((car_index = (s16)(((s16)(0)))); (((s32)(car_index)) < ((s32)(pp_ld_s8(0x80152744u) /* ROM 0x800CF748 lb v1,0x2744(0x80150000) */))); (car_index++))
             {
                 (owner = (s16)(pp_ld_s16(((0x8014A250u + (u32)(car_index) * 2056u) + 1990 /*Vehicle2056.owner*/))));
                 (vehicle = (u32)((0x8014A250u + (u32)(owner) * 2056u)));

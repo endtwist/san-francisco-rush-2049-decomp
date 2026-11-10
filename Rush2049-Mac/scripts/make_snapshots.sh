@@ -29,3 +29,9 @@ mk track4 /tmp/m64ctl/rdram_T4.bin
 for t in 1 2 3 4 5 6 7 8; do mk battle$t $C/battle${t}_race.bin; done
 for t in 1 2 3 4; do mk stunt$t $S/stunt${t}_t02.bin; done
 mk obstacle1 $S/obstacle1_t02.bin
+# Main menu with the menu song playing (song 6; docs/063 sec. 8: the native audio
+# proof's start state, recorded by tools/audio/rec/run.sh menuwav, archived in
+# dumps/musyx/rec/menuwav). The app's menus play their music from this image
+# until the game boots through its own spine (docs/061 P5).
+M=$APP/../dumps/musyx/rec/menuwav/rdram_f02400.bin.gz
+gunzip -c "$M" > "$B/menu_music.bin" && mk menu_music "$B/menu_music.bin"

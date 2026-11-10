@@ -138,11 +138,11 @@ Written by `tools/port/report.py --w2-status` from `tools/port/w2_evidence.sh` (
 |---|---|---|---|---|---|---|---|---|---|
 | frontend | 20 | 3 | 10 | 2 | 1 | 2 | 0 | 0 | 5 |
 | modes | 13 | 0 | 7 | 0 | 0 | 1 | 0 | 0 | 5 |
-| input | 10 | 1 | 7 | 1 | 0 | 1 | 0 | 0 | 1 |
-| unknown | 4 | 0 | 3 | 0 | 0 | 1 | 0 | 0 | 0 |
+| input | 10 | 2 | 7 | 2 | 0 | 0 | 0 | 0 | 1 |
+| unknown | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | hud | 3 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 1 |
-| **total** | 50 | 4 | 28 | 3 | 1 | 6 | 0 | 0 | 12 |
+| **total** | 50 | 5 | 29 | 4 | 1 | 4 | 0 | 0 | 12 |
 
-VACUOUS (6): `object_bytes_sum_global` (return varies but ROM code has stores/calls), `hud_setup` (void), `render_replay_ui` (void), `render_results_screen` (void), `mode_select_input` (void), `func_800DFBA0` (void)
+VACUOUS (4): `object_bytes_sum_global` (return varies but ROM code has stores/calls), `hud_setup` (void), `render_replay_ui` (void), `render_results_screen` (void)
 
 <!-- evidence:end -->

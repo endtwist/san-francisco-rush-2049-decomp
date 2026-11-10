@@ -1116,6 +1116,7 @@
    "verified_at": "2026-10-06"
   },
   "matched": true,
+  "name": "contact_impulse",
   "size": 412,
   "source": "src/blob/camera_collision_avoid.c",
   "subsystem": "camera"
@@ -1325,6 +1326,7 @@
    "verified_at": "2026-10-06"
   },
   "matched": true,
+  "name": "race_stunt_frame",
   "size": 2456,
   "source": "src/blob/camera_scene_manager.c",
   "subsystem": "modes"
@@ -1776,6 +1778,7 @@
    "verified_at": "2026-10-06"
   },
   "matched": true,
+  "name": "race_finish_place",
   "size": 884,
   "source": "src/blob/car_setup_confirm.c",
   "subsystem": "race"
@@ -2745,6 +2748,7 @@
    "verified_at": "2026-10-06"
   },
   "matched": true,
+  "name": "wheel_force",
   "size": 1564,
   "source": "src/blob/entity_update.c",
   "subsystem": "track"
@@ -13923,6 +13927,7 @@
    "verified_at": "2026-10-06"
   },
   "matched": true,
+  "name": "coll_quad_find",
   "size": 216,
   "source": "src/blob/handbrake_apply.c",
   "subsystem": "track"
@@ -14287,6 +14292,7 @@
    "verified_at": "2026-10-02"
   },
   "matched": true,
+  "name": "car_car_contact",
   "size": 816,
   "source": "src/blob/menu_audio_settings.c",
   "subsystem": "audio"
@@ -14545,6 +14551,7 @@
    "verified_at": "2026-10-01"
   },
   "matched": true,
+  "name": "matrix_renormalise",
   "size": 228,
   "source": "src/blob/menu_video_settings.c",
   "subsystem": "frontend"
@@ -15116,6 +15123,7 @@
    "verified_at": "2026-09-23"
   },
   "matched": true,
+  "name": "car_physics_pipeline",
   "size": 96,
   "source": "src/blob/object_update_full.c",
   "subsystem": "objects"
@@ -15192,6 +15200,7 @@
    "verified_at": "2026-10-05"
   },
   "matched": true,
+  "name": "track_geometry_process",
   "size": 2900,
   "source": "src/blob/particle_system.c",
   "subsystem": "track"
@@ -15733,6 +15742,7 @@
    "verified_at": "2026-10-06"
   },
   "matched": true,
+  "name": "race_passed_checkpoint",
   "size": 1120,
   "source": "src/blob/race_countdown_display.c",
   "subsystem": "race"
@@ -15758,6 +15768,7 @@
    "verified_at": "2026-09-28"
   },
   "matched": true,
+  "name": "race_frame_players",
   "size": 180,
   "source": "src/blob/race_init_helper.c",
   "subsystem": "race"
@@ -15906,6 +15917,7 @@
    "verified_at": "2026-10-04"
   },
   "matched": true,
+  "name": "race_drone_catchup",
   "size": 5652,
   "source": "src/blob/render_large_objects.c",
   "subsystem": "objects"
@@ -17214,6 +17226,7 @@
    "verified_at": "2026-09-30"
   },
   "matched": true,
+  "name": "scene_chain_visible",
   "size": 200,
   "source": "src/blob/track_collision.c",
   "subsystem": "track"
@@ -17230,6 +17243,7 @@
    "verified_at": "2026-09-27"
   },
   "matched": true,
+  "name": "scene_node_visible",
   "size": 112,
   "source": "src/blob/track_collision_edge.c",
   "subsystem": "track"
@@ -17256,6 +17270,7 @@
    "verified_at": "2026-10-05"
   },
   "matched": true,
+  "name": "scene_walk",
   "size": 2712,
   "source": "src/blob/track_collision_wall.c",
   "subsystem": "track"
@@ -17634,6 +17649,7 @@
    "verified_at": "2026-10-05"
   },
   "matched": true,
+  "name": "race_distance_update",
   "size": 2644,
   "source": "src/blob/world_gravity_apply.c",
   "subsystem": "race"
@@ -17659,6 +17675,7 @@
    "verified_at": "2026-10-06"
   },
   "matched": true,
+  "name": "race_init",
   "size": 1564,
   "source": "src/blob/world_physics_tick.c",
   "subsystem": "physics"

@@ -135,6 +135,15 @@ static void test_os(void)
     GC_CHECK(osPiStartDma(&io, 0, OS_READ, 0x10B00004, gc_ptr(0x80200000, 8), 8, &dq) == 0, "osPiStartDma");
     GC_CHECK(gc_r8(0x80200000) == 20 && gc_r8(0x80200007) == 27, "DMA bytes = file[16+4..]");
     GC_CHECK(osRecvMesg(&dq, &m, OS_MESG_NOBLOCK) == 0 && m == (OSMesg)&io, "DMA completion msg");
+    /* docs/073 sec. 6: a KSEG1 cartridge address (0xB0xxxxxx, as MusyX passes
+     * it) is the same cartridge byte: PI_CART_ADDR = (0xB0000000 | dev) &
+     * 0x1FFFFFFF (ROM 0x8000DF14..DF24) -> ROM offset dev & 0x0FFFFFFF; the
+     * message keeps the caller's devAddr */
+    gc_w32(0x80200000, 0);
+    GC_CHECK(osPiStartDma(&io, 0, OS_READ, 0xB0B00004, gc_ptr(0x80200000, 8), 8, &dq) == 0, "osPiStartDma 0xB0xxxxxx");
+    GC_CHECK(gc_r8(0x80200000) == 20 && gc_r8(0x80200007) == 27, "DMA 0xB0B00004 = ROM 0x00B00004");
+    GC_CHECK(io.devAddr == 0xB0B00004u, "DMA message keeps the original devAddr");
+    GC_CHECK(osRecvMesg(&dq, &m, OS_MESG_NOBLOCK) == 0, "DMA completion msg (0xB0xxxxxx)");
     remove(asset);
     gc_pi_unmap_all();
 }
@@ -176,6 +185,26 @@ static void test_ground_truth(void)
     }
 }
 
+/* docs/073 sec. 7: GC_STUB counts every execution, cumulatively */
+static void stub_site_a(void) { GC_STUB("test_core: stub site A (expected)"); }
+static void stub_site_b(void) { GC_STUB("test_core: stub site B (expected)"); }
+static void test_stubs(void)
+{
+    long t0 = gc_stub_total();
+    for (int i = 0; i < 3; i++) stub_site_a();
+    stub_site_b();
+    GC_CHECK(gc_stub_total() - t0 == 4, "GC_STUB cumulative total counts every execution");
+    long a = -1;
+    for (const GcStubSite* st = gc_stub_sites(); st; st = st->next)
+        if (strstr(st->why, "site A")) a = st->count;
+    GC_CHECK(a == 3, "GC_STUB per-site count");
+    gc_stub_frame_mark();
+    GC_CHECK(gc_stub_frame_total() == 0, "new frame window starts at 0");
+    stub_site_a();
+    GC_CHECK(gc_stub_frame_total() == 1, "per-frame view counts this frame only");
+    GC_CHECK(gc_stub_total() - t0 == 5, "frame mark does not reset the cumulative total");
+}
+
 int main(void)
 {
     const char* t = getenv("TMPDIR");
@@ -186,5 +215,6 @@ int main(void)
     test_dumps();
     test_os();
     test_ground_truth();
+    test_stubs();
     return gc_test_summary("core");
 }

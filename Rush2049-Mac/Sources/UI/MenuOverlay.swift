@@ -10,6 +10,7 @@ import GameCoreBridge
 
 struct UIState {
     var screen: UIScreen = .title
+    var audioLabel = "AUDIO: DECOMPILED MUSYX ENGINE + HIGH-LEVEL MIXER; ENGINE-SOUND / VOICE CALLS STUBBED"
     var menuIndex: Int = 0
     var countdown: Float = 0
     var racing: Bool = false
@@ -237,8 +238,11 @@ class MenuOverlay: NSView {
         let unlit = NSColor(white: 0.25, alpha: 0.55)
         if let hl = ui.hleLabel {
             // HLE view: the game's own frame (incl. its HUD) is on screen; only labels here
-            at(4, 8, hl.uppercased(), gold, small: true, scale: 0.8)
-            at(4, 222, "AUDIO: MIXER LINKED, SILENT UNTIL THE MUSYX ENGINE PORT RUNS", dim, small: true, scale: 1.0)
+            // label (two lines above the debug line, clear of the game's own HUD)
+            let parts = hl.components(separatedBy: " - ")
+            at(4, 204, parts[0].uppercased(), gold, small: true, scale: 0.75)
+            if parts.count > 1 { at(4, 213, parts[1...].joined(separator: " - ").uppercased(), gold, small: true, scale: 0.75) }
+            at(4, 222, ui.audioLabel, dim, small: true, scale: 1.0)
             at(4, 231, ui.debugLine.uppercased(), dim, small: true, scale: 0.9)
             return
         }
@@ -271,8 +275,8 @@ class MenuOverlay: NSView {
             }
         }
         // loud labels
-        at(4, 213, "SCENE: STAND-IN MESHES + HOST CAMERA (G = GAME DL VIA HLE RENDERER)", dim, small: true, scale: 1.0)
-        at(4, 222, "AUDIO: MIXER LINKED, SILENT UNTIL THE MUSYX ENGINE PORT RUNS", dim, small: true, scale: 1.0)
+        at(4, 213, "SCENE: STAND-IN MESHES + HOST CAMERA, INTERPOLATED (G = GAME'S OWN FRAME VIA HLE)", dim, small: true, scale: 1.0)
+        at(4, 222, ui.audioLabel, dim, small: true, scale: 1.0)
         let dbg = ui.debugLine.uppercased()
         at(4, 231, dbg, dim, small: true, scale: 0.9)
     }

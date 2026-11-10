@@ -652,7 +652,7 @@ static int check_addrs(void)
  * port nor a shim runs as ROM code here (counted: "rom" > 0 means the chain
  * is not fully native; production would hit a loud stub there). ---------- */
 static const struct { const char *name, *dump; } g_chains[] = {
-    { "world_physics_tick",     "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
+    { "race_init",     "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
     { "physics_collision_test", "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
     { "players_race_update",    "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
     { "players_frame_update",   "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
@@ -661,7 +661,7 @@ static const struct { const char *name, *dump; } g_chains[] = {
     { "MP_TargetSpeed",         "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
     { "players_frame_update",   "${M64CTL}/ai_live.bin" },
     { "MP_TargetSpeed",         "${M64CTL}/ai_live.bin" },
-    { "world_physics_tick",     "${M64CTL}/ai_live.bin" },
+    { "race_init",     "${M64CTL}/ai_live.bin" },
     { "menu_save_options",      "${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz" },
     { "player_cleanup_slots",   "${ROOT}/gamecore/frontend/fixtures/car.bin.gz" },
 };

@@ -249,6 +249,9 @@ def main():
     k = sum(out[n]['killed'] for n in names if n in out)
     print('mutation: %d functions, %d/%d mutants killed (%.0f%%) on executed lines -> %s (%.0fs)'
           % (len(names), k, m, 100.0 * k / max(m, 1), outp, time.time() - t0))
+    # durable copy (docs/073 sec. 9): report.py counts V3 from the archive when a
+    # build dir has no mutation run of its own
+    subprocess.run([sys.executable, os.path.join(HERE, 'mutarchive.py'), '--part', 'wave1=' + outp])
 
 
 if __name__ == '__main__':

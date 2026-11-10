@@ -98,6 +98,9 @@ typedef struct {
 /* diagnostics: centre offset of the source position (see pos0) */
 double gc_mixer_center_bias = 1.0;
 u32 gc_mixer_voice_mask = 0xFFFFFFFFu;  /* diagnostics: voices to mix */
+/* diagnostics (docs/063 sec. 13): 0 = saturate the finished mix to s16 (the model), 1 = also
+ * saturate after every voice's accumulation (the alternative tested and rejected), -1 = off */
+int gc_mixer_sat_mode = 0;
 
 static void gather(const u8* r, u32 cs, u8* dst, int cap, int* len)
 {
@@ -312,6 +315,8 @@ int gc_mixer_render_sfd(GcMixer* m, const u8* r, u32 sfd, float* out, int cap)
                 out[2 * i]     += (float)(x * (env[0] + des[0] * tau));
                 out[2 * i + 1] += (float)(x * (env[1] + des[1] * tau));
             }
+            if (gc_mixer_sat_mode == 1)
+                for (i = 0; i < 2 * nout; i++) out[i] = out[i] > 32767.0f ? 32767.0f : out[i] < -32768.0f ? -32768.0f : out[i];
             if (m->effects) {
                 for (i = 0; i < GC_MIXER_SUBFRAME; i++) {
                     float x = interp(s, pos0 + step * i, GC_MIX_INTERP_CUBIC, 1.0);
@@ -334,7 +339,16 @@ int gc_mixer_render_sfd(GcMixer* m, const u8* r, u32 sfd, float* out, int cap)
         if (outp) break;
     }
     for (i = 0; i < GC_MIXER_SUBFRAME; i++) m->cc0_carry[i] = send0[i];
-    for (i = 0; i < 2 * nout; i++) out[i] = out[i] / 32768.0f * m->gain;
+    /* The game's mix is s16: wherever the summed voices leave the s16 range the reference
+     * output (the emulator's RSP) holds exactly 32767 / -32768 (98 % of its full-scale samples
+     * coincide with a float sum outside s16; clamping them gives 1.4 k rms error there, s16
+     * wrap-around 60 k: docs/063 sec. 13). So the finished mix saturates to s16 here, before
+     * the host's master gain (a volume control, 1.0 = N64 level). */
+    for (i = 0; i < 2 * nout; i++) {
+        float y = out[i];
+        if (gc_mixer_sat_mode >= 0) y = y > 32767.0f ? 32767.0f : y < -32768.0f ? -32768.0f : y;
+        out[i] = y / 32768.0f * m->gain;
+    }
     if (m->out_rate > 0) {
         t = tau0 + nout * ratio;
         m->phase = t - GC_MIXER_SUBFRAME;

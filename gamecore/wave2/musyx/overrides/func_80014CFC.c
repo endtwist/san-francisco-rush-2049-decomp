@@ -6,6 +6,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_func_80014CFC(u32 a0, u32 a1)
 {
     /* sw a0,0(sp); sw a1,4(sp): spills both arguments to the caller's home slots */

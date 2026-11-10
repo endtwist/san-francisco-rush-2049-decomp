@@ -62,7 +62,7 @@ static uint32_t task_cimg(const uint8_t *r, uint32_t size, uint32_t task)
 {
     uint32_t dp, ds;
     rdl_task_dl(r, task, &dp, &ds, NULL, NULL);
-    RdlParams p = { r, size, dp, 0, 0, 0, NULL, 0, 0, NULL, 0, 0 };
+    RdlParams p = { r, size, dp, 0, 0, 0, NULL, 0, 0, NULL, 0, 0, 0, 0 };
     RdlFrame fr;
     rdl_run_frame(&p, &fr);
     uint32_t c = fr.ndraws ? fr.draws[fr.ndraws - 1].cimg : 0;
@@ -597,7 +597,7 @@ static int census(const char *out, int nfiles, char **files)
         for (int ti = 0; ti < nt; ti++) {
             uint32_t dp, ds;
             rdl_task_dl(r, tasks[ti], &dp, &ds, NULL, NULL);
-            RdlParams p = { r, size, dp, 1, 1, 0, NULL, 0, 0, NULL, 0, 0 };
+            RdlParams p = { r, size, dp, 1, 1, 0, NULL, 0, 0, NULL, 0, 0, 0, 0 };
             RdlFrame fr;
             rdl_run_frame(&p, &fr);
             frames++;
@@ -744,7 +744,7 @@ int main(int argc, char **argv)
             printf("gfx tasks: %d (%08X %08X); using %08X: ucode %08X data %08X dl %08X size 0x%X\n", nt, tasks[0],
                    nt > 1 ? tasks[1] : 0, task, uc, ud, dl, ds);
     }
-    RdlParams p = { r, size, dl, 3, 1, 0, trace, nocull, 0, NULL, 0, 0 };   /* identity: driver tables + labelled OBHD-scan fallback */
+    RdlParams p = { r, size, dl, 3, 1, 0, trace, nocull, 0, NULL, 0, 0, 0, 0 };   /* identity: driver tables + labelled OBHD-scan fallback */
     p.clip_x_scale = clipx;
     if (use_scan) p.build_objects = 2;          /* phase-1 OBHD scan only (comparison) */
     static RdlObjMapEntry map[8192];

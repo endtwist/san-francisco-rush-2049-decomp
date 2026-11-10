@@ -29,6 +29,7 @@ static f32 sqrt_rom(f32 x)        /* 0x8000E3C0 (sqrtf) */
 
 static f32 bits_f32(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_func_8001C860(u32 e, u32 vol, u32 dop, u32 px, u32 py, u32 pz)
 {
     PP_FRAME(fp, 0xC8);

@@ -26,6 +26,35 @@ void gc_stub_note(const char* file, int line, const char* why)
     fprintf(stderr, "STUB: %s:%d %s\n", file, line, why);
 }
 
+/* GC_STUB sites: cumulative per process (docs/073 sec. 7) */
+static GcStubSite* s_stub_head;
+static GcStubSite** s_stub_tail = &s_stub_head;
+void gc_stub_hit(GcStubSite* site, const char* file, int line, const char* why)
+{
+    if (site->count++ == 0) {
+        site->file = file; site->line = line; site->why = why; site->mark = 0; site->next = NULL;
+        *s_stub_tail = site; s_stub_tail = &site->next;
+        gc_stub_note(file, line, why);
+    }
+}
+const GcStubSite* gc_stub_sites(void) { return s_stub_head; }
+long gc_stub_total(void)
+{
+    long t = 0;
+    for (const GcStubSite* s = s_stub_head; s; s = s->next) t += s->count;
+    return t;
+}
+void gc_stub_frame_mark(void)
+{
+    for (GcStubSite* s = s_stub_head; s; s = s->next) s->mark = s->count;
+}
+long gc_stub_frame_total(void)
+{
+    long t = 0;
+    for (const GcStubSite* s = s_stub_head; s; s = s->next) t += s->count - s->mark;
+    return t;
+}
+
 /* ---- RDRAM mirror ------------------------------------------------------- */
 int gc_rdram_init(void)
 {

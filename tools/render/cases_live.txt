@@ -1,0 +1,100 @@
+# tools/render/cases_live.txt — rdl_frame_oracle cases (docs/065 sec. 16).
+# The ROM's whole per-frame gfx-task build (begin 0x800EDDC0, prep 0x800B811C,
+# draw 0x800A04C4(0), end 0x800EDACC) in mipsi vs the production C dispatch;
+# PASS = all 8 MB identical. Real states + designed perturbations.
+#   DUMP [poke=ADDR:SIZE:HEX,..] [steps=bde] [name=LABEL] [xfail]
+#
+# ---- real states (race / stunt / battle / pause / boot attract) ----
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz name=race_t1_a
+${ROOT}/tools/render/pairs/race_t2_a.bin.gz name=race_t2_a
+${ROOT}/tools/render/pairs/boot_8s.bin.gz name=boot_8s
+${ROOT}/dumps/render/pairs/battle_a.bin.gz name=battle_a_2views
+${ROOT}/dumps/render/pairs/stunt_a.bin.gz name=stunt_a
+${ROOT}/dumps/render/pairs/pause_a.bin.gz name=pause_a
+${ROOT}/dumps/render/pairs/pause_b.bin.gz name=pause_b
+# ---- single steps (each thread's half alone) ----
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz steps=b name=race_t1_begin_only
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz steps=bd name=race_t1_begin_draw
+# ---- designed perturbations ----
+# race clock 0x8010761C: value / clamp / tens-of-minutes wrap / option off / state gates
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:42FB0000 name=clock_125.5s
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:C2000000 name=clock_negative_clamps_0
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:470CA000 name=clock_36000s_wrap
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:4560FFD7 name=clock_3599.99s
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=8015723C:1:00 name=clock_option_off
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801174B4:4:00400008 name=gstate_bit3_set
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801174B4:4:00000000 name=gstate_not_racing
+${ROOT}/dumps/render/pairs/battle_a.bin.gz poke=801543CC:4:44160000 name=battle_clock_600s_font2
+# text printf 0x800BE9E8 / sprintf 0x800B4360 varargs: "LAP %d/%d" total laps
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=80152734:2:0005 name=laps_total_5
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=80152734:2:000C name=laps_total_12
+# scenery mask 0x8009EBC0: invisible-track option (all scenery off), wrong mask words
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=8014061A:1:01 name=scenery_off_t1
+${ROOT}/tools/render/pairs/race_t2_a.bin.gz poke=8014061A:1:01 name=scenery_off_t2
+${ROOT}/tools/render/pairs/race_t2_a.bin.gz poke=8012E700:4:00000000,8012E744:4:80000000 name=node_flags_poisoned_t2
+# ---- known-different: unported callees (not this lane) ----
+# front-end overlay functions (0x803Axxxx, menus) and results element 0x80104704
+${ROOT}/tools/render/pairs/menu_after_start.bin.gz name=menu_after_start xfail
+${ROOT}/tools/render/pairs/menu_tracksel.bin.gz name=menu_tracksel xfail
+${ROOT}/dumps/render/pairs/results_a.bin.gz name=results_a xfail
+# ---- more perturbations (mutation survivors of tools/render/mutate_live.py) ----
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801174B4:4:00000001 name=gstate_bit0_only
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:4415FFF0 name=clock_599.999s
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:426FFEFA name=clock_59.999s
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:411FFBE7 name=clock_9.999s
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:3F7FBE77 name=clock_0.999s
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:45BB7FFE name=clock_5999.999s
+# trunc.w.s vs rounding (docs/061 P5 audit): t*1000 has a fraction >= .5 and the
+# rounded value carries into a DRAWN digit: 59.9996 s -> 59999.598 ms: ROM trunc
+# draws "00:59.99", round-to-nearest would draw "01:00.00"; 9.9996 s ->
+# "00:09.99" vs "00:10.00"; 0.0096 s -> 9.6 ms: "00:00.00" vs "00:00.01" (hundredths
+# digit); 599.9996 s (0x4415FFF9) -> 599999.56 ms: "09:59.99" vs "10:00.00" (tens of
+# minutes). Every `_trunc` case must kill the trunc -> round mutant on its own
+# (tools/render/mutate_live.py --claims, render test.sh step 14b). The former
+# 0.0006 s case changed only the ms byte the clock writes into its own stack
+# frame and never draws: it did not kill the mutant (docs/065 sec. 16.9) and
+# is kept as a plain value case without the claim.
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:426FFF97 name=clock_59.9996s_trunc
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:411FFE5D name=clock_9.9996s_trunc
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:3C1D4952 name=clock_0.0096s_trunc
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:4415FFF9 name=clock_599.9996s_trunc
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:3A1D4952 name=clock_0.0006s_ms_byte_only
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=80118E24:4:00000001,80118E20:4:00000002 name=justify_state_dirty
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=80115C88:4:00000020,80115C8C:4:00000030 name=clock_pos_row1_moved
+# ---- single functions (call=): the hand ports alone, ROM vs C ----
+# race clock 0x8010761C, 2-screen font/row path (no real 2-player race state exists);
+# the 2D list cursor 0x80149438 (closed after a frame) is opened on a scratch buffer
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=8010761C poke=80149438:4:80700400,80151AD0:2:0002 args=i:0 name=clock_call_two_screens
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=8010761C poke=80149438:4:80700400,80151AD0:2:0003,80115C98:4:00000010 args=i:0 name=clock_call_three_screens
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=8010761C poke=80149438:4:80700400,801543CC:4:42F6E666 args=i:0 name=clock_call_123.45s
+# sprintf 0x800B4360 / text printf 0x800BE9E8: varargs layouts incl. flags, '*', precision, %%, l/h, doubles
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:%d/8 args=i:80700000,i:80700100,i:7 name=sprintf_d8
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:LAP_%d/%d args=i:80700000,i:80700100,i:1,i:3 name=sprintf_lap
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:%5d|%-4d|%03d|%x|%X|%c|%s str=80700200:ABC args=i:80700000,i:80700100,i:FFFFFFF9,i:12,i:5,i:BEEF,i:CAFE,i:41,i:80700200 name=sprintf_flags
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:%*d|%.3d|%%|%ld|%hd|%d args=i:80700000,i:80700100,i:6,i:2A,i:7,i:1E240,i:12345,i:9 name=sprintf_star_prec_len
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:%.*d|%#x|%+d|%_d args=i:80700000,i:80700100,i:4,i:2A,i:FF,i:5,i:6 name=sprintf_prec_star_flags
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:%d%d%d%d%d%d%d%d args=i:80700000,i:80700100,i:1,i:2,i:3,i:4,i:5,i:6,i:7,i:8 name=sprintf_8_args
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:%.2f|%d args=i:80700000,i:80700100,d:400921FB54442D18,i:5 name=sprintf_double
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:%d|%.2f args=i:80700000,i:80700100,i:5,d:C05EDD2F1A9FBE77 name=sprintf_int_then_double
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:no_conversions args=i:80700000,i:80700100 name=sprintf_plain
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:100%%_%d%% args=i:80700000,i:80700100,i:9 name=sprintf_percent
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800BE9E8 str=80700100:LAP_%d/%d args=i:40,i:50,i:80700100,i:2,i:5 name=text_printf_lap
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800BE9E8 str=80700100:%d:%d:%d:%d:%d args=i:FFF0,i:30,i:80700100,i:1,i:2,i:3,i:4,i:5 name=text_printf_5_args_neg_x
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800BE9E8 str=80700100:%.1f args=i:20,i:20,i:80700100,d:4024000000000000 name=text_printf_double
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800BE9E8 str=80700100:%d|%.1f args=i:20,i:20,i:80700100,i:3,d:4024000000000000 name=text_printf_int_double
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800BE9E8 str=80700100:%*d args=i:10010,i:20020,i:80700100,i:5,i:7 name=text_printf_star_xy_high_bits
+# scenery mask 0x8009EBC0 alone: real eye, poisoned node flags, scenery off
+${ROOT}/tools/render/pairs/race_t2_a.bin.gz call=8009EBC0 poke=8012E744:4:80000000,8012E788:4:00000000 args=i:0,i:80150B94,i:0 name=scenery_call_poisoned
+${ROOT}/tools/render/pairs/race_t2_a.bin.gz call=8009EBC0 args=i:0,i:80150B94,i:1 name=scenery_call_force_all
+${ROOT}/tools/render/pairs/race_t2_a.bin.gz call=8009EBC0 poke=8014061A:1:01 args=i:0,i:80150B94,i:0 name=scenery_call_off
+${ROOT}/tools/render/pairs/race_t2_a.bin.gz call=8009EBC0 poke=80150B94:4:C7000000 args=i:0,i:80150B94,i:0 name=scenery_call_eye_outside
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:%.0f|%d args=i:80700000,i:80700100,d:4330000000000001,i:3 name=sprintf_double_low_word
+# %lld: the ROM's vsprintf prints "1|1|1", the fcvt port (gen/fcvt.c, shim 0x80002CD0, not this lane)
+# reads differently from the SAME slots -> xfail until the port owner looks (no game format uses ll)
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:%d|%lld|%d args=i:80700000,i:80700100,i:1,l:0000000100000002,i:3 name=sprintf_long_long_fcvt_port xfail
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800BE9E8 str=80700100:%.0f args=i:20,i:20,i:80700100,d:4330000000000001 name=text_printf_double_low_word
+${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=8010761C poke=80149438:4:80700400,80118E24:4:00000001 args=i:0 name=clock_call_justify_v_dirty
+# scenery mask through the app's host-view hook (rdl_scenery_cull_hook -> rdl_host_scenery_cull_rom, 4:3)
+${ROOT}/tools/render/pairs/race_t2_a.bin.gz hook=1 name=race_t2_app_cull_hook
+${ROOT}/tools/render/pairs/race_t2_a.bin.gz hook=1 call=8009EBC0 args=i:0,i:80150B94,i:1 name=scenery_call_hook_force_all
+${ROOT}/tools/render/pairs/race_t2_a.bin.gz hook=1 call=8009EBC0 poke=8012E744:4:80000000,8012E788:4:00000000 args=i:0,i:80150B94,i:0 name=scenery_call_hook_poisoned

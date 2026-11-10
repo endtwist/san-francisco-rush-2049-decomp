@@ -1,5 +1,22 @@
 # 065 — Renderer lane: high-level F3DEX2 → Metal (phase 1 + phase 2)
 
+> **Update 2026-11-09 (batch 8) — read sec. 17 first:** draw-time HLE
+> interpolation (the last two live frames, matched per transform state,
+> modelview / camera blended at display rate; t = 0 / t = 1 bit-identical to the
+> two frames; game memory untouched), and sec. 16.9 (every race-clock case that
+> claims trunc vs round now kills that mutant on its own).
+
+> **Update 2026-11-09 (phase 3, live) — read sec. 16 first.** The game's own
+> per-frame gfx-task build now runs natively: every byte it writes (main DL,
+> 2D/HUD list, matrix pool, OSTask) is identical to the ROM's (whole-8 MB
+> oracle, 58/58 cases + 4 xfail; mutation 235/294 killed, every survivor an
+> equivalent mutant), and the app draws these **live** frames through
+> RenderHLE (docs/061 P4). Four hand ports were needed (0x8009EBC0 scenery
+> mask, 0x8010761C race clock, 0x800B4360 sprintf, 0x800BE9E8 text printf;
+> the last two fix a vararg loss in the generated ports that garbled every
+> HUD number). Interpreter: TMEM-bounded loads (a stray-written LOADBLOCK
+> took 4–9 s per frame).
+
 **Phase 2 outcome (sec. 12–14).** The renderer now has a clean app API: gamecore
 packs each interpreted frame into one blob (`rdl_pack_frame`, "RDLF" v1) and
 `RHLERenderer.encode(frame, into:width:height:)` draws it into the app's render
@@ -914,3 +931,343 @@ The renderer lane stays **V1**.
 | `gamecore/render/rdl_obj.c` | provenance rank merge |
 | `gamecore/render/Makefile` | `replay` target (builds `gamecore/ported` lib into `$GC_BUILD_DIR/ported`) |
 | `RenderHLE/RHLEDrawList.swift` | `RHLEObject.source`, `.fromEmission` |
+
+
+# Phase 3 (live)
+
+## 16. Live per-frame gfx-task build
+
+### 16.1 What builds a frame (traced from the ROM)
+
+The frame DL root used in sec. 15 (the task at `0x80156BF0 + 128*idx`, DL at
+the frame base + 0x9CC0) is written in four steps on two ROM threads:
+
+| step | ROM | thread | writes |
+|---|---|---|---|
+| begin | 0x800EDDC0 | gfx thread, VI event | main-DL header: segment 6, static init DLs, z/colour clear, scissor/viewport per layout; 2D/HUD list begin 0x800A4934 (buffer `0x80124FE8 + 19200*idx`), text state reset 0x800EDCE8 |
+| prep | 0x800B811C | game thread | per-view camera finalise (0x80150B70 blocks), HUD elements + text into the 2D list (speedo 0x800EF8F4, race clock 0x8010761C, lap/position/coins via 0x800B7A40, 0x80107EDC, ...) |
+| draw | 0x800A04C4(0) | game thread | lights, per-view scene `func_8009F058` → 0x8009EBC0 scenery mask → 0x8009DD88 → 0x8009C8F0 (sec. 15), RDP reset, HUD sprite list 0x80140BF0 into the 2D list |
+| end | 0x800EDACC | gfx thread, message 2750 | text console 0x800ED804, 2D close 0x800A48C8, `G_DL(2D)` + FULLSYNC + ENDDL, OSTask fill, submit |
+
+All four, and every callee they reach on race / stunt / battle / pause frames,
+are C ports in the production library once the four hand ports of 16.2 are
+registered. `gamecore/render/rdl_live.c` (`rdl_live_build`) only sequences
+them on the mirror as the two threads do and reports the task, the DL ranges
+and the per-view emission range (for `rdl_emit_objmap`, sec. 15). It links the
+ported runtime and is therefore not part of `librender.a`.
+
+### 16.2 Hand ports (gamecore/render/rdl_hud.c, gamecore/ported/hand/render_adapters.c)
+
+0x8009EBC0 / 0x8010761C registered through `hand_render_register()`
+(auto-discovered; `HAND_SRCS` in `render_adapters.mk` adds gamecore/track for
+0x8009EBC0); the two vararg ports through `rdl_hud_vararg_ports()` (below):
+
+| addr | what | why a hand port | source |
+|---|---|---|---|
+| 0x8009EBC0 | per-road-stretch scenery mask | loud stub #3 in STUBS.md (no generated port) | gamecore/track `trk_scenery_cull` (track lane, FLAGS-validated) behind `rdl_scenery_cull_hook` (NULL = ROM call; the app points it at `rdl_host_scenery_cull_rom` so a wide view may force scenery on, opt-in `RUSH_WIDE_SCENERY=1`) |
+| 0x8010761C | race clock "MM:SS.hh" HUD element | loud stub #8 (matched-decomp name `lap_complete` is wrong) | hand port from the ROM code 0x8010761C..0x80107AEC: the gfx-lock message pair around the font select, IPA font argument (s2), string buffers on the ROM frame. gamecore/hud `hud_elapsed_time` was the call-level model |
+| 0x800B4360 | sprintf wrapper (`fcvt_wrapper`) | the generated port passes only the format: `va_list` = its own frame, every `%d` read garbage (the lap counter `%d/8` printed `1073741824/8`) | ROM: spill a1..a3 to the caller's home slots, `vsprintf(buf, fmt, &a2)`; the port lays the caller's PPArgs out as the o32 slots the ROM walks (doubles 8-aligned); the count comes from the format string (a thunk is not told how many args the caller passed) |
+| 0x800BE9E8 | text printf (x, y, fmt, ...) (`music_tempo_adjust`) | same vararg loss (`LAP %d/%d` drew `LAP 1279348768/8`) | ROM: `vsprintf` into a 256-byte frame buffer with ap = &a3, then draw_text 0x800B71D4((s16)x, (s16)y, buf) |
+
+Only these two generated ports are varargs (`grep _a_arg` over every
+fcvt-calling port; both are KFAIL "VARARGS" in `ported/known_failures.txt`).
+
+**Registration of the two vararg ports.** 0x8009EBC0 and 0x8010761C are in
+the auto-discovered lane table (`hand_render_register`). The vararg ports are
+**not**: the ported gate's capture harness builds only the registry
+signature's PPArgs (`"ii"` / `"iii"`; `rt/oracle.c args_from_cpu` leaves the
+rest of `a[16]` uninitialised and drops a2/a3), so no correct vararg port can
+agree there — registered as a lane they gave `XCHECK ... 1/18 agree
+(DIVERGES)` and would fail `ported/test.sh`. They are exported as
+`rdl_hud_vararg_ports()` and installed by their users: the app (`gcb_init`),
+`rdl_frame_oracle` and `rdl_live` (which pass every argument and validate them
+ROM-vs-C, 21 `call=` cases + every HUD frame). With them out of the lane table
+the gate is unchanged (both stay KFAIL, no XCHECK line). **For the oracle /
+port owner:** VARARGS-class captures need the o32 slots beyond the signature
+(a2/a3 + the caller's outgoing area) as PPArgs; then these two can move into
+`render_adapters.c`. port.py should treat `...` functions (spill +
+`&lastarg`) — see the two ROM sequences above.
+
+### 16.3 Validation (V1 evidence; the hand ports are oracle-validated)
+
+`tools/render/rdl_frame_oracle` (`make -C gamecore/render oracle`):
+REF = the ROM's four steps in mipsi (libultra thread/message/VI calls go to the
+same host shims production uses — no game semantics), C = `rdl_live_build`
+through the production dispatch (no ROM code). **PASS = all 8 MB identical.**
+A loud stub in the C chain shows up as a difference. `call=` cases run one
+function alone (ROM vs `pp_call`).
+
+| set | result |
+|---|---|
+| real frames: race T1/T2, boot attract, battle (2 views), stunt, pause a/b; begin-only, begin+draw | PASS |
+| clock: 125.5 s, negative (clamp), 36000 s (tens-of-minutes wrap), 3599.99, 599.999, 59.999, 9.999, 0.999, 5999.999 s, option off, game-state gates (bit 3, bit 0, not racing), dirty justification, moved anchor, battle 600 s | PASS |
+| laps total 5 / 12 (`LAP %d/%d`), scenery off T1/T2, poisoned node flags | PASS |
+| `call=` (29 cases): clock with 2 and 3 screens (font 2 / other row; no 2-player race capture exists), dirty justification; sprintf with flags / width / `*` / precision / `%%` / l, h / 8 args / doubles in either position (incl. a double whose low word shows); text printf incl. doubles and s16 x/y; scenery mask poisoned / force_all / off / eye outside every stretch, directly and through the app's host-view hook (`hook=1`) | PASS |
+| **total** `tools/render/cases_live.txt` | **58/58 PASS + 4 XFAIL** (62 cases) |
+| census (dumps/m64-content, m64-stunt, m64ctl rdram_*): 104 frames | **76/104 identical**; the 28 others are menus whose front-end overlay functions (0x803A4340, 0x803A44FC, 0x803AECE4, 0x803AE1C0: ovl1 code, not ported) are loud stubs — not renderer code |
+| `rdl_live` (rebuild the newest frame of each pair on its own post-frame RDRAM, compare with the bytes the ROM wrote) | main DL identical on **11/11 pairs**; 2D/HUD list identical on **7/7** race / stunt / pause / boot / battle pairs (menus and results differ through the unported callees); battle_a: 12 matrix-pool bytes differ (the dump is taken after the frame; on the same state the oracle is identical) |
+
+XFAIL (stay listed so they flip when the callees land): menu_after_start and
+menu_tracksel (overlay functions), results_a (0x80104704 results element,
+IPA s5 input), and `%lld` through sprintf: the ROM's vsprintf prints `1|1|1`,
+the fcvt port (gen/fcvt.c via shim 0x80002CD0, not this lane) reads the SAME
+slots differently — **for the port owner**; no game format uses `ll`.
+
+Mutation (`tools/render/mutate_live.py`, `test.sh --mutation`; every operator
+site in rdl_hud.c and render_adapters.c — relational/equality flips, +/-,
+&&/||, literal ±1, statement deletion; frame sizes, pp_call argument counts
+and the single-threaded gfx-lock pair excluded): **235/294 killed**; the 59
+survivors are all equivalent (list: `dumps/render/live/mutate_live.txt`):
+callback return values no caller reads; the clamp `ms < 0 → 0` vs `≤`/`1` and
+the never-drawn 9th clock character (stack only); stack-buffer offsets;
+`'8'`→`'7'/'9'` for the width probe (monospace digits); the vertical
+justification 3 vs 2 (the text code tests only 1 and 4); over-counting
+variants of the vararg bound (extra slots are never read) and its caps; the
+union read `.d`/`.l`; `'f'` PPArgs (C promotes floats in varargs); the unused
+`vp` argument of the scenery mask; PPRet zero-fill.
+Ran: frame cases + `call=` cases (mutation found the gaps that the
+`call=` cases, the dirty-stack fill (0xA5) and `hook=1` now close).
+
+Only stub left in the C chain on every frame: 0x80007D20
+`osViSetSpecialFeatures` (VI registers; the REF side treats it the same way).
+
+### 16.4 Interpreter: TMEM-bounded loads (the "3–8 s per frame")
+
+With live frames the interpreter took 4–9 s on every frame after the first.
+Cause: one LOADBLOCK with `lrs < uls` (`F32F0000 0007C07C`) at 0x803417E0 in
+a scene sub-DL; the 12-bit difference underflowed to ~2^32 texels. The word
+is not the ROM's (`F206C000 0007C07C` in the start image): a stray store from
+`camera_smooth_follow` (called from `race_setup_1` inside `race_frame_update`,
+found with a hardware watchpoint) on Track 2 after 4 ticks. Fix on the
+renderer side, not a workaround of game logic: TMEM holds 4 KB, so a
+LOADBLOCK copies at most 2048 texels (12-bit wrap), a LOADTILE at most one
+TMEM's worth (10-bit coordinate wrap, rows past 4 KB wrap). The state is
+archived as `dumps/render/live/t2_live_tick4.bin.gz` (test.sh step 13:
+interprets in < 1 s, 0 errors). Build per live frame in the app: 8–14 ms
+(interpretation + texture decode + RDLF parse, background queue).
+**For the race/camera owner:** the stray store is a real bug in that chain
+(the camera port writes through a pointer that, in the snapshot-started run,
+points into a DL).
+
+The batch-5 "flat textures + translucent rectangle" problem is gone (docs/061
+P3.3); on live frames all textures are decoded (e.g. 479 textures, 114 from
+`Resources/textures`). The tall translucent bar on the left of the race HUD is
+the game's own (it is in the emulator frame, `tools/render/pairs/race_t2_a.png`).
+
+### 16.5 App wiring (docs/061 P4)
+
+`gcb_step` runs `rdl_live_build(RDL_LIVE_ALL)` once per game frame (every 2nd
+tick, right after `race_frame_update`); the OSTask becomes HLE source 1
+(live); `gcb_hle_snapshot` carries the task + emission range so
+`gcb_hle_build` identifies objects at emission (`rdl_emit_objmap`). G = HLE on/off,
+L = live / captured, default live (`RUSH_HLE_LIVE=0` = captured). HOST: the
+call site (the two ROM threads are not ported) and running begin → draw → end
+in one go. The boot lane's main-loop spine (gamecore/boot) calls the same four
+ROM functions; when the app boots from it, this call site goes away and the
+hand ports stay.
+
+| | |
+|---|---|
+| ![live T2 tick 600](065-live-t2-tick600.png) live frame, T2, tick 600: the game's own frame build (scene + HUD: speed 168, clock 00:23.03, LAP 1/3, coins, map) | ![live T2 tick 120](065-live-t2-tick120.png) tick 120 |
+| ![live T4](065-live-t4.png) T4, tick 400 (11 ms per build) | ![live stunt 2](065-live-stunt2.png) stunt 2, tick 400 (stunt HUD: 4:59 timer) |
+
+### 16.6 Files (phase 3)
+
+| path | change |
+|---|---|
+| `gamecore/render/rdl_live.c/.h` | new: `rdl_live_build` (begin/prep/draw/end sequence, emission range), `rdl_live_check` (rebuild vs dump bytes) |
+| `gamecore/render/rdl_hud.c` | new: hand ports 0x8010761C, 0x800B4360, 0x800BE9E8; `rdl_hud_vararg_ports()` |
+| `gamecore/ported/hand/render_adapters.c/.mk` | new: lane registration of 0x8009EBC0 (→ gamecore/track) and 0x8010761C |
+| `gamecore/render/rdl_tmem.c` | TMEM-bounded LOADBLOCK / LOADTILE |
+| `gamecore/render/Makefile` | `live`, `oracle` targets; drops a stale adapter object when rdl_hud.c changes |
+| `gamecore/render/test.sh` | step 13 (live oracle, rdl_live, TMEM bound), step 14 `--mutation` |
+| `tools/render/rdl_frame_oracle.c` | new: whole-frame ROM-vs-C oracle, `call=` single-function cases, `--trace`, `--log=ADDR`, `--rom=` bisection, `DUMP2D=` |
+| `tools/render/rdl_live.c` | new: CLI for `rdl_live_check` |
+| `tools/render/cases_live.txt` | new: 62 cases |
+| `dumps/render/live/mutate_live.txt` | last mutation run (per-mutant verdicts) |
+| `tools/render/mutate_live.py` | new: mutation kill check |
+| `dumps/render/live/t2_live_tick4.bin.gz` | new: live state with the stray-written LOADBLOCK |
+
+### 16.7 Open items
+
+- Front-end overlay functions (0x803Axxxx) and 0x80104704 (results) make
+  menu / results frames differ: owners front end / results.
+- HLE frames are presented at the game's own frame rate (one build per game
+  frame = 30 Hz); render interpolation (docs/061 P4.1) applies to the stand-in
+  scene. Interpolating the HLE path would mean building presentation frames
+  from blended state on a scratch mirror — not done.
+- `RUSH_WIDE_SCENERY=1` forces scenery on through the live call site; it
+  writes node flags in the mirror, so it stays opt-in.
+
+### 16.8 Live-lane audit fixes (2026-11-09, app/render workstream; docs/061 P5)
+
+- **Race clock trunc.w.s vs rounding.** New oracle cases in
+  `tools/render/cases_live.txt`: 59.9996 s (0x426FFF97, 59999.598 ms: the
+  ROM's trunc draws `00:59.99`, round-to-nearest would draw `01:00.00`),
+  9.9996 s (`00:09.99` vs `00:10.00`) and 0.0006 s (undrawn ms byte only);
+  all three ROM == C (65/65 cases). `tools/render/mutate_live.py` gained the
+  operator `pp_f2i_s32( -> (s32)__builtin_lrint(` ("trunc.w.s -> round.w.s"):
+  **killed by clock_59.9996s_trunc**.
+- **`dumps/render/live/mutate_live.txt` refreshed** from the current sources:
+  236/295 killed, 59 survivors (was 235/294 against older line numbers). The
+  survivors are listed there; most are return values no caller reads (the
+  element callback's `return 1`), stack-buffer offsets inside the ROM frame
+  and the vararg slot bound `14`; next case-design worklist.
+- **LOADTILE destination wrap.** The sec. 16.4 bound ("rows past 4 KB") kept the
+  FIRST rows of a wrapping rectangle; on the RDP the later rows wrap over the
+  earlier ones and win. `rdl_tmem_loadtile` now writes rows in order to
+  `(dst + r*pitch + k) & 0xFFF` (32-bit: `& 0x7FF` + 0x800 half) and skips only
+  writes a later one overwrites (rows r and r + 2T, T = M / gcd(pitch mod M, M),
+  hit the same bytes with the same odd-row swap; inside a row only the last
+  4096 bytes survive). `tools/render/test_tmem.c` (test.sh step 15) checks it
+  against an unbounded model of the write order: 4011/4011 cases identical
+  (11 designed: 1.25x / 16x wraps, pitch 0, overlapping rows, odd pitch, 32-bit,
+  4-bit; 4000 seeded random); the previous code fails 8 of the 11 designed
+  cases. No captured frame uses LOADTILE (sec. 3 census), so no frame changes.
+- **rdl_hud.c header** brought up to date with docs/073 sec. 5 (the vararg
+  ports are registered; PP_MAXARGS 32).
+- **HLE interpolation: measured why not yet** (docs/061 P5.5). On a scratch copy,
+  writing a blended car pose (car+0x22C position, +0x2EC rotation, +0x238)
+  changes **0 bytes** of the frame the build emits (T2, battle 1, stunt 1 after
+  40 ticks; `dumps/render/app_interp/probe_interp.c`): the gfx-task build reads
+  render-side state that `race_frame_update` derived earlier (object / camera
+  matrices), not the car poses. A blended HLE frame therefore needs the map of
+  that derived state (or running the frame update on blended input on the copy),
+  not just a pose write.
+
+`gamecore/render/test.sh`: ALL PASS (steps 1–13 and 15) on GC_BUILD_DIR=/tmp/app-build6.
+
+### 16.9 Race-clock claims: every `_trunc` case kills trunc -> round alone (batch 8 audit)
+
+The P5 audit said the three `_trunc` cases tell the ROM's trunc.w.s from
+round-to-nearest; the mutation run only showed that the SET killed the mutant
+(first failing case: `clock_59.9996s_trunc`). `tools/render/mutate_live.py
+--claims` now builds every `trunc.w.s -> round.w.s` mutant and runs each case
+whose name ends in `_trunc` ALONE (render test.sh step 14b, `mutate_live_claims.txt`):
+
+| case | value | ROM (trunc) | round | killed alone |
+|---|---|---|---|---|
+| clock_59.9996s_trunc | 0x426FFF97 | 00:59.99 | 01:00.00 | yes |
+| clock_9.9996s_trunc | 0x411FFE5D | 00:09.99 | 00:10.00 | yes |
+| clock_0.0006s_trunc (old) | 0x3A1D4952 | ms byte 0 | ms byte 1 | **no**: the ms byte is written into the clock's own stack frame and never drawn; the 8 MB compare never sees it |
+| clock_0.0096s_trunc (new) | 0x3C1D4952 | 00:00.00 | 00:00.01 | yes |
+| clock_599.9996s_trunc (new) | 0x4415FFF9 | 09:59.99 | 10:00.00 | yes |
+
+The 0.0006 s line stays as a plain value case renamed `clock_0.0006s_ms_byte_only`
+(no claim). Result: **4/4 (mutant, claimed case) pairs killed**; live frame
+oracle 67/67 cases as expected (was 65 + the two new lines). Full mutation run
+refreshed on the new case set (`dumps/render/live/mutate_live.txt`): 236/295
+killed, 59 survivors (unchanged list: dead return values, stack-buffer offsets,
+the vararg slot bound).
+
+## 17. Draw-time HLE interpolation (batch 8, owner decision)
+
+The game builds 30 frames a second; the app's display runs at 60/120 Hz. The
+P5 measurement (docs/061 P5.5) showed that writing blended car poses into a
+scratch mirror moves nothing (the frame build reads render-side state derived
+earlier), so interpolation is done at **draw time on the interpreted frames**,
+never in game memory.
+
+### 17.1 What the interpreter records (rdl_interp.c, rdl.h `RdlXform`)
+
+A new transform-state record at every matrix / viewport change and every DL-call
+edge, holding: MV, P, the MVP the vertices were transformed with, the projection
+split `P = pmul * pload` (last `G_MTX LOAD|PROJECTION`, product of the MULs since;
+Rush loads the perspective and multiplies the camera rotation in — pmul is the
+camera, translation 0, the camera translation lives in every MV), the viewport,
+the modelview `G_MTX` source address (matrix-pool slot), flags (forced MVP,
+orthographic pload, inside the HUD list), and an identity key: the OBHD record of
+the innermost identified object call (the same record across LOD switches), else
+the innermost G_DL target, plus its occurrence among this frame's instances and
+the state's ordinal inside the instance. Per vertex (parallel to `verts`): the
+model-space position and the state index (-1 for screen-space rects). Nothing
+else in the interpreter changed: the frame bytes, draws and packs are identical
+(render test.sh steps 1–13 unchanged).
+
+### 17.2 Matching and blending (rdl_blend.c)
+
+`rdl_blend_keep` copies a frame's vertices + provenance; `rdl_blend_match(A, B)`
+pairs each state of B (newer) with one of A (older):
+
+1. identity key (object record / target, occurrence, ordinal);
+2. else the matrix-pool slot (`dl_start - mv_src`) when the two modelviews are
+   within 20 units;
+3. an identified instance whose identity partner snaps or is missing is re-paired
+   with the nearest blendable instance of the same object and ordinal (instances
+   of one model emitted in another order: smoke puffs, battle pickups);
+4. else unmatched (pop-in): drawn as B.
+
+Not blended (B exact): screen-space rects (HUD text, sprites, fills), states
+inside the game's 2D/HUD list (the live build's list buffer, passed as
+`RdlParams.hud_lo/hi` through the snapshot trailer), orthographic states, forced
+MVPs, and snaps: modelview translation or camera eye jump > 250 units, rotation
+> 150°. The thresholds are measured: the fastest legitimate motion in the runs
+below is 64 units per game frame (Track 2 camera), spinning wheels turn 75–110°
+per frame (75° snapped them), slerp is only meaningful below 180°.
+
+`rdl_blend_verts(A, B, t)`: per matched state, MV = T lerp + R slerp + S lerp
+(+ the homogeneous w a few modelviews carry: the gold coin's MV has w = 10),
+P = blend(pmul, same decomposition) * lerp(pload); vertices re-transformed in
+the interpreter's arithmetic order, viewport as B. **t = 0** uses A's own MVP and
+viewport (bit-identical to frame A for the same model vertex); **t >= 1** copies
+B's vertices (bit-identical to B). Lighting, fog, texture coordinates and colours
+are B's. Output: RDLF vertex records (40 B), uploaded instead of the frame's own.
+
+### 17.3 App (docs/061 P6)
+
+`gcb_hle_build_ex` returns the blend copy; `HLEView` keeps the last two live
+frames with the gcb tick each was ended at, matches on arrival and per display
+refresh blends at `f = (T - lag - tick_B) / (tick_B - tick_A)`, T = gcb ticks +
+tick-accumulator fraction, lag = EMA of the measured build/arrival lag (without
+it every frame arrived at f >= 1 and nothing blended). No blend across start-image
+loads (session id), for captured / boot frames, fixed-step runs (screenshots draw
+B exactly) or with I / `RUSH_HLE_INTERP=0`. GLB-substituted objects keep B's call
+matrices (open item).
+
+### 17.4 Evidence
+
+`RUSH_SELFTEST=hleinterp` (app, real live frames, 160 ticks = 79 frame pairs per
+venue, every pair also blended at t = 0.25 / 0.5 / 0.75):
+
+| venue | states: identity / nearest / slot / unmatched / snapped | t=1 bytes differing | t=0 vertices compared / not bit-identical | t=0.5 vertices blended / rects / unmatched / snapped | 8 MB identical with/without interpolation (161 hashes) |
+|---|---|---|---|---|---|
+| track2 | 11113 / 2 / 92 / 3064 / 0 | 0 of 10,958,640 | 204,551 / 0 | 213,810 / 32,706 / 27,450 / 0 | yes (control deterministic) |
+| stunt1 | 10157 / 4 / 1215 / 1156 / 2 | 0 of 19,755,000 | 432,248 / 0 | 474,441 / 19,434 / 0 / 0 | yes |
+| battle1 | 3977 / 602 / 101 / 1353 / 226 | 0 of 3,189,360 | 18,313 / 0 | 19,632 / 32,706 / 27,396 / 0 | yes |
+
+Offscreen renders of the first pair (`dumps/render/app_b8/interp/*.png`): t = 1
+image == frame N+1 pixel for pixel in all three venues; `docs/061-p6-hle-interp-stunt1.png`
+(frame N | t = 0.5 | frame N+1). The unmatched vertices are real pop-in: on
+Track 2 and battle 1 an opponent car (`CAR3FRAME1`, ~900 vertices) is emitted on
+every third game frame only (period 3 in every run, also without the frame-sync
+change and without the gfx-thread toggles: not caused by this lane; for the
+race / battle lanes to check against the ROM).
+
+`tools/render/test_blend` (render test.sh step 16, archived pairs
+`dumps/render/app_b8/interp/{track2,stunt1,battle1}_live_{a,b}.bin.gz`), each
+pair: t = 1 == `rdl_pack_frame(B)` vertex section; t = 0 bit-identical on
+identical geometry (2811 / 5880 / 333 vertices); t = 0.5 finite; HUD rects and
+unmatched / snapped states == B; self-blend (B against B) reproduces B within
+4.2e-4 of w; teleport (A's translations +1000) -> no state blends with its own
+partner, t = 0.5 == B; camera cut (A's camera translation +1000) -> every camera
+state snaps; pop-in (A without half of its states) -> those B states draw B; the
+RDRAM images are unchanged. 11/11 checks on all three pairs (battle 1's
+pop-in check has no vertices in the cut half: weak there, strong on the other two).
+
+App, live (`RUSH_HLE_TRACE=interp`, Track 2, autogas, 10 s): 73–102 of every 120
+display refreshes drawn blended (the rest hold f = 1 while the next build is
+still decoding textures), arrival lag about 1.1 ticks; `swift test`
+`testHLEInterpolationEndpoints` (11 pairs, t = 1 / t = 0 exact, mirror hash
+unchanged by blending).
+
+### 17.5 Files
+
+`gamecore/render/rdl_blend.c` (new), `rdl.h` (RdlXform, RdlFrame / RdlParams
+append-only fields, blend API), `rdl_internal.h`, `rdl_interp.c` (provenance),
+`rdl_live.{c,h}` (`dl2_buf_end`), `Makefile` (`blendtest`), `test.sh` (steps 14b,
+16); `tools/render/test_blend.c` (new), `tools/render/mutate_live.py`
+(`--claims`), `tools/render/cases_live.txt`, `tools/render/rdl_dump.c` /
+`rdl_replay.c` (initialisers for the new RdlParams fields).
+
+`gamecore/render/test.sh`: **ALL PASS** (77 PASS lines; steps 1–13, 14b, 15, 16)
+on GC_BUILD_DIR=/tmp/app-build6.

@@ -3,6 +3,7 @@
 extern const PPPortInfo pp_info_audio_thread_entry;
 extern const PPPortInfo pp_info_inflate_io_wait;
 extern const PPPortInfo pp_info_lzss_decode;
+extern const PPPortInfo pp_info_osAiSetFrequency;
 extern const PPPortInfo pp_info___osContRamWrite;
 extern const PPPortInfo pp_info_func_80010450;
 extern const PPPortInfo pp_info_func_800105C4;
@@ -49,6 +50,7 @@ extern const PPPortInfo pp_info_func_800123A8;
 extern const PPPortInfo pp_info_func_8001261C;
 extern const PPPortInfo pp_info_func_80012660;
 extern const PPPortInfo pp_info_func_80012730;
+extern const PPPortInfo pp_info_func_80012D18;
 extern const PPPortInfo pp_info_func_80013964;
 extern const PPPortInfo pp_info_func_800139D4;
 extern const PPPortInfo pp_info_func_80013C84;
@@ -200,6 +202,7 @@ extern const PPPortInfo pp_info_func_80019ED0;
 extern const PPPortInfo pp_info_func_80019F48;
 extern const PPPortInfo pp_info_func_8001A270;
 extern const PPPortInfo pp_info_func_8001A5D8;
+extern const PPPortInfo pp_info_func_8001A658;
 extern const PPPortInfo pp_info_func_8001B154;
 extern const PPPortInfo pp_info_func_8001B1D0;
 extern const PPPortInfo pp_info_func_8001B29C;
@@ -423,6 +426,10 @@ extern const PPPortInfo pp_info_func_80026360;
 extern const PPPortInfo pp_info_func_80026558;
 extern const PPPortInfo pp_info_func_80026640;
 extern const PPPortInfo pp_info_func_800268D0;
+extern const PPPortInfo pp_info_func_800277D0;
+extern const PPPortInfo pp_info_func_800278C4;
+extern const PPPortInfo pp_info_func_80027B44;
+extern const PPPortInfo pp_info_func_8002C5E0;
 extern const PPPortInfo pp_info_audio_channel_setup;
 extern const PPPortInfo pp_info_audio_channel_priority;
 extern const PPPortInfo pp_info_sound_position_update;
@@ -437,6 +444,8 @@ extern const PPPortInfo pp_info_audio_state_save;
 extern const PPPortInfo pp_info_func_80096130;
 extern const PPPortInfo pp_info_audio_frame_sync;
 extern const PPPortInfo pp_info_engine_sound_sync;
+extern const PPPortInfo pp_info_func_800992AC;
+extern const PPPortInfo pp_info_func_800A5D34;
 extern const PPPortInfo pp_info_audio_frame_update;
 extern const PPPortInfo pp_info_func_800B0EA0;
 extern const PPPortInfo pp_info_sound_bank_unload;
@@ -461,6 +470,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_audio_thread_entry,
     &pp_info_inflate_io_wait,
     &pp_info_lzss_decode,
+    &pp_info_osAiSetFrequency,
     &pp_info___osContRamWrite,
     &pp_info_func_80010450,
     &pp_info_func_800105C4,
@@ -507,6 +517,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_8001261C,
     &pp_info_func_80012660,
     &pp_info_func_80012730,
+    &pp_info_func_80012D18,
     &pp_info_func_80013964,
     &pp_info_func_800139D4,
     &pp_info_func_80013C84,
@@ -658,6 +669,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_80019F48,
     &pp_info_func_8001A270,
     &pp_info_func_8001A5D8,
+    &pp_info_func_8001A658,
     &pp_info_func_8001B154,
     &pp_info_func_8001B1D0,
     &pp_info_func_8001B29C,
@@ -881,6 +893,10 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_80026558,
     &pp_info_func_80026640,
     &pp_info_func_800268D0,
+    &pp_info_func_800277D0,
+    &pp_info_func_800278C4,
+    &pp_info_func_80027B44,
+    &pp_info_func_8002C5E0,
     &pp_info_audio_channel_setup,
     &pp_info_audio_channel_priority,
     &pp_info_sound_position_update,
@@ -895,6 +911,8 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_80096130,
     &pp_info_audio_frame_sync,
     &pp_info_engine_sound_sync,
+    &pp_info_func_800992AC,
+    &pp_info_func_800A5D34,
     &pp_info_audio_frame_update,
     &pp_info_func_800B0EA0,
     &pp_info_sound_bank_unload,
@@ -917,4 +935,4 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_audio_update_d,
     0
 };
-const int pp_registry_count = 457;
+const int pp_registry_count = 466;

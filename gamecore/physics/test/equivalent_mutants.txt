@@ -9,3 +9,4 @@ ai_path_nearest	while (i < 0) i += 	< -> <=	i == 0 becomes n and the next loop s
 phase_a_tail	STF(p + 4 * k, LDF(a + 0x794 + 4 * k) + LDF(p + 4 * k));	< -> <=	the 4th element lands on q+0 (frame), which 0x800A61B0 overwrites before any read
 phase_a_tail	STF(p + 4 * k, LDF(p + 4 * k) - LDF(b + 0x794 + 4 * k));	< -> <=	the 4th element lands on q+0 (frame), overwritten by 0x800A61B0 before any read
 phase_a_tail	STF(d + 4 * k, LDF(car + 0x794 + 4 * k) - LDF(o + 0x794 + 4 * k));	< -> <=	the 4th element lands on p+0 (frame), which 0x8009E820 overwrites before any read; the l sum reads d[0..2] only
+face_contact	for (u32 i = 0; i < 4; i++) {	< -> <=	a 5th corner pass writes d and pts[4] (frame), both overwritten (0x800A61B0 into d, the pushed corners into pts[4]) before any read; 0x800A61B0 only writes its output

@@ -227,7 +227,7 @@ int main(int argc, char **argv)
     for (int t = 0; t < nt && t < 4; t++) {
         uint32_t dp, ds, uc, ud;
         rdl_task_dl(orig, tasks[t], &dp, &ds, &uc, &ud);
-        RdlParams p = { orig, 0x800000, dp, 3, 0, 0, NULL, 1, 0, map, nmap, 0 };
+        RdlParams p = { orig, 0x800000, dp, 3, 0, 0, NULL, 1, 0, map, nmap, 0, 0, 0 };
         RdlFrame fr;
         if (rdl_run_frame(&p, &fr) < 0) continue;
         int tn = 0, unattr = 0;
@@ -278,7 +278,7 @@ int main(int argc, char **argv)
         for (int pass = 0; pass < 2; pass++) {
             uint32_t dp, ds, uc, ud;
             rdl_task_dl(orig, tasks[best_task], &dp, &ds, &uc, &ud);
-            RdlParams p = { orig, 0x800000, dp, 1, 0, 0, NULL, pass, 0, emap, nemap, 1 };
+            RdlParams p = { orig, 0x800000, dp, 1, 0, 0, NULL, pass, 0, emap, nemap, 1, 0, 0 };
             RdlFrame fr;
             if (rdl_run_frame(&p, &fr) < 0) continue;
             int e = 0;

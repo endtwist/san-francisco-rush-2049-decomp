@@ -36,3 +36,10 @@ $(BUILD)/libgamecore_w2_musyx.a: $(OBJS)
 	@rm -f $@ && ar rcs $@ $(OBJS) && echo "built $@"
 clean:
 	rm -rf $(BUILD)
+
+# production port sources of this batch (absolute paths), one per line:
+# read by tools/port/merge.py, which merges them into gamecore/ported's ONE
+# production registry (docs/071). Same set as the `lib` archive.
+.PHONY: list-ports
+list-ports:
+	@for f in $(filter-out registry.c,$(W2_SRCS)); do echo "$(HERE)/$$f"; done

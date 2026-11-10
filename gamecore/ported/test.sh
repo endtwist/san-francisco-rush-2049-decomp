@@ -56,6 +56,16 @@ if nm "$B/libgamecore_ported.a" 2>/dev/null | grep -q 'mipsi_'; then
 fi
 if ! make -s -C "$D" BUILD="$B" prodcheck 2>&1 | tee "$B/prodcheck.log" | grep -v '^STUB:'; then :; fi
 grep -q '^PASS ported production smoke test' "$B/prodcheck.log" || { echo "FAIL ported: production smoke test"; exit 1; }
+echo "== registry conflict check (docs/071: merged registry, hand lanes, call signatures, IPA maps) =="
+grep -E '^merge:' "$B/merge/merge.log"
+make -s -C "$D" BUILD="$B" regcheck >"$B/regcheck_make.log" 2>&1; rcr=$?
+grep -E '^(PASS|ERROR|regcheck)' "$B/regcheck_make.log"
+[ $rcr -eq 0 ] || { echo "FAIL ported: registry conflict check (log: $B/regcheck_make.log)"; exit 1; }
+
+echo "== wave-2 integration overrides (overrides/wave2, docs/073 sec. 4) =="
+sh "$D/test/w2ovr.sh" >"$B/w2ovr.log" 2>&1; w2r=$?
+grep -E '^(PASS|FAIL|w2ovr)' "$B/w2ovr.log"
+[ $w2r -eq 0 ] || { echo "FAIL ported: wave-2 integration override validation (log: $B/w2ovr.log)"; exit 1; }
 
 echo "== build (validation oracle) =="
 if ! make -s -C "$D" -j"$NCPU" BUILD="$B" oracle >"$B/build_oracle.log" 2>&1; then
@@ -101,7 +111,14 @@ awk -F'\t' -v total="$(grep -c '^    &pp_info_' "$D/gen/registry.c")" 'NR > 1 { 
   END { printf "functions: %d ported | %d PASS with ROM-written bytes (V1+; %d XPASS) | %d FAIL | %d KFAIL (known) | %d VACUOUS (not counted) | %d UNTESTED | V1+ %d/%d = %.1f%% (headline VALIDATED = V2+: see the project table below)\n",
           total, v["PASS"] + v["XPASS"], v["XPASS"], v["FAIL"], v["KFAIL"], v["VACUOUS"], total - v["PASS"] - v["XPASS"] - v["FAIL"] - v["KFAIL"] - v["VACUOUS"], v["PASS"] + v["XPASS"], total, 100.0 * (v["PASS"] + v["XPASS"]) / total;
         printf "differentials: %d pass, %d fail, %d invalid (REF faulted); %d case lines skipped (dump missing)\n", dp, dt - dp, inv, sk }' "$B/report.tsv"
-grep -h '^hand-port cross-check' "$B"/shard*.log | awk '{c += $4; a += $7} END {if (c) printf "hand-port cross-check: %d functions compared, %d agree on every input\n", c, a}'
+# docs/071: a hand port wins over the generated one in production only where it
+# agrees with the ROM on every -x cross-check line; a diverging hand entry must
+# be demoted (removed from its lane's table) or fixed
+if grep -q '^XCHECK.*(DIVERGES)' "$B/oracle.log"; then
+  grep '^XCHECK.*(DIVERGES)' "$B/oracle.log"
+  echo "FAIL ported: hand port(s) above disagree with the ROM but win production dispatch"; rc=1
+fi
+grep -h '^hand-port cross-check' "$B"/shard*.log | awk '{c += $3; a += $6} END {if (c) printf "hand-port cross-check: %d functions compared, %d agree on every input\n", c, a}'
 echo "per-function report: $B/report.tsv   unexecuted ROM branches: $B/branches_unexecuted.txt   log: $B/oracle.log"
 echo "== project-wide evidence (tools/port/report.py) =="
 python3 "$ROOT/tools/port/report.py" --short || true

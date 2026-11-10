@@ -6,6 +6,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_func_80014BF8(void)
 {
     pp_call_v(0x80011074u, "", "func_80011074", 0);

@@ -49,7 +49,7 @@ capture track_lighting_setup ${ROOT}/gamecore/ported/coverage/3/fixtures/cov2_st
 capture track_select_handler ${M64CTL}/a1.bin 800E56F8 8 poke=80154390:1.0:f # perturbed 80154390=1.0 (was 0x0)
 capture track_select_handler ${M64CTL}/a1.bin 800E56F8 8 poke=80154390:-1.0:f # perturbed 80154390=-1.0 (was 0x0)
 capture transmission_ratio_get ${M64CTL}/test_d.bin 800B2DF8 8 poke=8014A110:0x2:w # perturbed 8014A110=0x2 (was 0x0)
-capture world_physics_tick ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_mmR2_08.bin.gz 800FB2C8 8 poke=801543CA:0x1:h # perturbed 801543CA=0x1 (was 0x6)
+capture race_init ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_mmR2_08.bin.gz 800FB2C8 8 poke=801543CA:0x1:h # perturbed 801543CA=0x1 (was 0x6)
 direct func_800A9710 ${M64CTL}/c1.bin 0x80287020 0x80288700 0x00000001 ipa=t4,a0,t0 # IPA map fitted by tools/ipafit.py (livein + differential)
 direct func_800A9710 ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 0x802ED7A0 0x802EEE80 0x00000000 ipa=t4,a0,t0 # IPA map fitted by tools/ipafit.py (livein + differential)
 direct func_800A9710 ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_5700.bin.gz 0x802749E0 0x802760C0 0x00000000 ipa=t4,a0,t0 # IPA map fitted by tools/ipafit.py (livein + differential)

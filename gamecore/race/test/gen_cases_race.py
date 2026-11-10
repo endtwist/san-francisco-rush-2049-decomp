@@ -1005,7 +1005,211 @@ def countdown():
     return {"countdown": cd, "go_reset": gr, "time_limit": tl}
 
 
+def _fbits(v):
+    import struct
+    return struct.unpack(">I", struct.pack(">f", v))[0]
+
+
+DIST_EXTRA = ["race/branch_state_b8n28.bin", "race/branch_state_b6n93.bin",   # more frames on branches 8 / 6
+              "race/attract_full_1700.bin", "race/attract_full_5700.bin", "m64ctl/fr_600.bin"]
+
+
+def distance():
+    """0x800ECC18 race distance update (race.c) incl. its branch path (the
+    0x800D3430 call): every track's in-race state, the four states with the
+    local player on a Track 1 branch (real: the ROM's own distance update put
+    it there), attract states; designed: the car moved onto points of every
+    branch (searched from the main road or along the branch), onto main-road
+    nodes outside / inside the 5-node window, far away (lost), laps and
+    checkpoint variants, locked / untracked records."""
+    out = []
+    CAR0, REC0 = 0x8014A250, 0x80152818
+    for dump in TRACKS + BRANCH_STATES + DIST_EXTRA:
+        path = os.path.join(DUMPS, dump)
+        if not os.path.exists(path):
+            continue
+        d = load(path)
+        out.append("distance_update ${DUMPS}/%s # real state" % dump)
+        ncar = s8(d, 0x80152744)
+        if ncar <= 0:
+            continue
+        main, pts = u16(d, ROAD), u32(d, ROAD + 4)
+        nb, brs = u8(d, ROAD + 8), u32(d, ROAD + 0xC)
+        cars = sorted({0, ncar - 1})
+        for ci in cars:
+            slot = s16(d, CAR0 + ci * 0x808 + 0x7C6)
+            if slot < 0 or slot > 7:
+                continue
+            car, rec = CAR0 + slot * 0x808, REC0 + slot * 0x3B8
+            mn = s16(d, rec + 0xFE)
+
+            def pos(x, y, z):
+                return [p(car + 0x22C, 4, _fbits(x)), p(car + 0x230, 4, _fbits(y)), p(car + 0x234, 4, _fbits(z))]
+
+            def L(pk, note):
+                out.append("distance_update ${DUMPS}/%s poke=%s # car %d slot %d: %s" % (dump, ",".join(pk), ci, slot, note))
+            # onto every branch (type 2 is skipped by the ROM's all-branch search)
+            for a in range(nb):
+                br = brs + 16 * a
+                cnt, bp = u16(d, br + 0xA), u32(d, br + 0xC)
+                for j in sorted({0, cnt // 2, max(cnt - 1, 0)}):
+                    x, y, z = s16(d, bp + 6 * j), s16(d, bp + 6 * j + 2), s16(d, bp + 6 * j + 4)
+                    L(pos(x + 0.75, y + 0.5, z - 0.25) + [p(rec + 0xFA, 2, -1)], "on branch %d pt %d, searched from main" % (a, j))
+                    L(pos(x + 0.75, y + 0.5, z - 0.25) + [p(rec + 0xFA, 2, a), p(rec + 0xFC, 2, max(j - 2, 0))],
+                      "on branch %d pt %d, along branch from %d" % (a, j, max(j - 2, 0)))
+                    if j == cnt // 2:
+                        L(pos(x + 30.0, y, z + 30.0) + [p(rec + 0xFA, 2, a), p(rec + 0xFC, 2, j)], "near branch %d pt %d (d2 ~1800)" % (a, j))
+                        L(pos(x, y, z) + [p(rec + 0xFA, 2, a), p(rec + 0xFC, 2, max(cnt - 3, 0))], "branch %d, node near end (window clamp)" % a)
+                        L(pos(x, y, z) + [p(br, 1, 2), p(rec + 0xFA, 2, -1)], "branch %d typed 2 (skipped)" % a)
+            # main road nodes in / out of the 5-node window, node != mainnode
+            for m in sorted({(mn + 2) % main, (mn + 12) % main, (mn + 60) % main, (mn + main // 2) % main}):
+                x, y, z = s16(d, pts + 6 * m), s16(d, pts + 6 * m + 2), s16(d, pts + 6 * m + 4)
+                L(pos(x + 1.5, y, z + 1.5), "main node %d (mainnode %d)" % (m, mn))
+                L(pos(x + 1.5, y, z + 1.5) + [p(rec + 0xFA, 2, -1), p(rec + 0xFC, 2, (m + main - 1) % main)], "main node %d, node %d != mainnode" % (m, (m + main - 1) % main))
+            L(pos(90000.0, 0.0, 90000.0), "lost (far from every node)")
+            L(pos(90000.0, 0.0, 90000.0) + [p(rec + 0xFA, 2, 0), p(rec + 0xFC, 2, 0)], "lost on branch 0")
+            for laps in (0, 1, 2, 3):
+                L([p(car + 0x7E8, 1, laps)], "laps %d" % laps)
+            ncp = s16(d, 0x80151CE8 + 8)
+            if ncp > 2:
+                L([p(car + 0x7E2, 2, ncp - 1), p(car + 0x7E4, 2, 0), p(car + 0x7E8, 1, 1)], "last cp %d next 0 (wrap)" % (ncp - 1))
+                L([p(car + 0x7E2, 2, 1), p(car + 0x7E4, 2, 2), p(car + 0x7E8, 1, 2)], "cp 1 -> 2, lap 2")
+            L([p(rec + 0xEF, 1, 1)], "record locked")
+            L([p(rec + 0x358, 1, 1)], "untracked (rec+0x358)")
+            # --- mutation discriminators (docs/066 sec. 13) ---
+            # the remap result observed: checkpoint window opened to the whole
+            # road (last cp 0, next cp -1 < last), car on branch points
+            wide = [p(car + 0x7E2, 2, 0), p(car + 0x7E4, 2, -1), p(car + 0x7E8, 1, 0)]
+            for a in range(nb):
+                br = brs + 16 * a
+                cnt, bp = u16(d, br + 0xA), u32(d, br + 0xC)
+                for j in sorted({cnt // 3, cnt // 2, max(cnt - 2, 0)}):
+                    x, y, z = s16(d, bp + 6 * j), s16(d, bp + 6 * j + 2), s16(d, bp + 6 * j + 4)
+                    L(pos(x + 0.75, y, z + 0.25) + wide + [p(rec + 0xFA, 2, -1)], "branch %d pt %d, whole-road window, from main" % (a, j))
+                    L(pos(x + 0.75, y, z + 0.25) + wide + [p(rec + 0xFA, 2, a), p(rec + 0xFC, 2, max(j - 1, 0))],
+                      "branch %d pt %d, whole-road window, along branch" % (a, j))
+                    # window clamp near the branch end (cnt - node < 6 boundary)
+                    for back in (5, 6, 7):
+                        if j == max(cnt - 2, 0) and cnt - back >= 0:
+                            L(pos(x, y, z) + wide + [p(rec + 0xFA, 2, a), p(rec + 0xFC, 2, cnt - back)],
+                              "branch %d end, node cnt-%d" % (a, back))
+                # the map fails (typed node, untyped next): the ROM's locals keep the inputs
+                if cnt > 2 and nb > 1:
+                    c = (a + 1) % nb
+                    x, y, z = s16(d, bp + 6 * (cnt // 2)), s16(d, bp + 6 * (cnt // 2) + 2), s16(d, bp + 6 * (cnt // 2) + 4)
+                    for ty, cty in ((1, 0), (1, 1), (3, 0)):
+                        L(pos(x, y, z) + wide + [p(rec + 0xFA, 2, a), p(rec + 0xFC, 2, cnt // 2), p(br, 1, ty), p(br + 1, 1, c),
+                                                 p(brs + 16 * c, 1, cty)],
+                          "branch %d typed %d -> node %d typed %d (map may fail)" % (a, ty, c, cty))
+            # exact threshold distances: straight above a main node in the window
+            m = (mn + 2) % main
+            x, y, z = s16(d, pts + 6 * m), s16(d, pts + 6 * m + 2), s16(d, pts + 6 * m + 4)
+            for up in (50, 100, 200, 199, 201):
+                L(pos(x, y + up, z), "main node %d + %d up (d2 = %d)" % (m, up, up * up))
+                L(pos(x, y + up, z) + wide, "main node %d + %d up, whole-road window" % (m, up))
+            # exact ties: midpoint of two consecutive main nodes (integer coordinates)
+            ties = 0
+            for k in range(main - 1):
+                q0 = [s16(d, pts + 6 * k + 2 * c) for c in range(3)]
+                q1 = [s16(d, pts + 6 * (k + 1) + 2 * c) for c in range(3)]
+                if all((q0[c] + q1[c]) % 2 == 0 for c in range(3)) and q0 != q1:
+                    mid = [(q0[c] + q1[c]) // 2 for c in range(3)]
+                    L(pos(*mid) + [p(rec + 0xFE, 2, (k - 1) % main), p(rec + 0xFC, 2, (k - 1) % main), p(rec + 0xFA, 2, -1)] + wide,
+                      "tie: midpoint of main nodes %d/%d (window)" % (k, k + 1))
+                    L(pos(*mid) + [p(rec + 0xFE, 2, (k - 40) % main), p(rec + 0xFC, 2, (k - 1) % main), p(rec + 0xFA, 2, -1)] + wide,
+                      "tie: midpoint of main nodes %d/%d (from node, mainnode far)" % (k, k + 1))
+                    ties += 1
+                    if ties >= 3:
+                        break
+            # node != mainnode widening: mainnode far behind, node just behind the car
+            for m in sorted({(mn + 40) % main, (mn + 200) % main}):
+                x, y, z = s16(d, pts + 6 * m), s16(d, pts + 6 * m + 2), s16(d, pts + 6 * m + 4)
+                for nd in ((m - 2) % main, (m - 4) % main, (m + 1) % main):
+                    L(pos(x + 1.5, y, z - 1.5) + wide + [p(rec + 0xFA, 2, -1), p(rec + 0xFC, 2, nd)],
+                      "main node %d, node %d, mainnode %d" % (m, nd, mn))
+            # laps > 0 with the last checkpoint before the finish (second segment loop)
+            if ncp > 3:
+                for fin, lc, loop in ((3, 2, 0), (3, 2, 1), (ncp - 1, 1, 0), (2, 1, 1)):
+                    L([p(0x80151CE8 + 4, 2, fin), p(0x80151CE8 + 2, 2, loop), p(car + 0x7E2, 2, lc), p(car + 0x7E4, 2, -1),
+                       p(car + 0x7E8, 1, 1)], "laps 1, finish cp %d, last cp %d, loop %d" % (fin, lc, loop))
+            if slot > 0:
+                L([p(rec - 0x100, 4, _fbits(5.0)), p(car + 0x7E8, 1, 1)], "word before REC_DIST of this record's neighbour poisoned")
+    return {"distance_update": out}
+
+
+def finish():
+    """0x800D1CE0 finish placing (race.c race_finish_place; production callers:
+    0x800D24C8, the elimination path of 0x800E543C) on real race states:
+    every slot finishing with 0..all records locked, finish times in every
+    order (incl. ties), records out of the running order with laps short,
+    human finishers (music fade when every local player is in; mode 2 =
+    player 0 only), and fields of 7 / 8 cars where the ROM's frame arrays
+    alias (times[7] = list[0..1]; the fade path saves k over list[7])."""
+    out = []
+    CAR0, REC0 = 0x8014A250, 0x80152818
+    bases = ["m64ctl/rdram_race.bin", "m64-content/track2_race.bin", "race/attract_full_3700.bin",
+             "m64-content/track5_race.bin", "race/branch_state_b6.bin", "m64ctl/fr_600.bin"]
+    import random
+    rng = random.Random(0x1CE0)
+    for dump in bases:
+        path = os.path.join(DUMPS, dump)
+        if not os.path.exists(path):
+            continue
+        d = load(path)
+        n0 = s8(d, 0x80152744)
+        if n0 <= 0:
+            continue
+
+        def L(slot, t, pk, note):
+            out.append("finish_place ${DUMPS}/%s poke=%s args=%X,%X # %s" % (dump, ",".join(pk), slot, _fbits(t), note))
+        # random fields: 2..6 cars (the game's real maximum; with 7 or 8 cars the
+        # ROM's rank update 0x800D1AB0 indexes its slot-indexed dist[] over its
+        # own list[] and faults on the garbage slot -> not ROM-reachable)
+        for n in sorted({min(n0, 6), 2, 4, 5, 6}):
+            for it in range(24):
+                pk = [p(0x80152744, 1, n)]
+                slots = list(range(8))
+                if it % 2:                       # permute the slots of the n racing cars (slots >= 6
+                    head = slots[:n]             # in the rank list fault the ROM: see above)
+                    rng.shuffle(head)
+                    slots = head + slots[n:]
+                for i in range(8):
+                    pk.append(p(CAR0 + i * 0x808 + 0x7C6, 2, slots[i]))
+                nlock = rng.randrange(0, n + 1) if it > 1 else (n if it == 0 else 0)
+                locked = set(rng.sample(range(8), min(nlock, 8)))
+                me = rng.randrange(n)
+                for s_ in range(8):
+                    r = REC0 + s_ * 0x3B8
+                    pk += [p(r + 0xEF, 1, 1 if s_ in locked else rng.choice((0, 0, -1))),
+                           p(r + 0xF0, 4, _fbits(rng.choice((60.0, 61.5, 75.25, 90.0, 61.5, 120.125)))),
+                           p(r + 0x359, 1, 1 if rng.randrange(5) == 0 else 0),
+                           p(r + 0x100, 4, _fbits(rng.uniform(100.0, 9000.0))),
+                           p(r + 0xEE, 1, 0x7F)]
+                    c = CAR0 + s_ * 0x808
+                    pk += [p(c + 0x7CC, 1, 2 if rng.randrange(3) == 0 else 1), p(c + 0x7E8, 1, rng.randrange(0, 4))]
+                pk += [p(0x80152734, 2, 3), p(0x8014A108, 2, rng.choice((1, 2))), p(0x8014A110, 4, rng.choice((0, 1, 2, 2))),
+                       p(0x80152718, 1, rng.choice((0, 0, 1))), p(0x801543CA, 2, n)]
+                slot = slots[me] if it % 3 else me
+                L(slot, rng.choice((58.0, 61.5, 200.0)), pk, "n %d, %d locked, random #%d" % (n, nlock, it))
+        # 7 cars, all locked (rank update returns at once: no unlocked record),
+        # the finisher human and the last local player in -> fade path, which
+        # saves k over list[7]. (8 locked records: times[7] overwrites list[0..1]
+        # and the ROM faults on the garbage slot -- not ROM-reachable.)
+        for slot in (0, 3, 6):
+            for mode, nh in ((0, 1), (2, 2), (0, 2), (2, 1)):
+                for fade in (0, 1):
+                    pk = [p(0x80152744, 1, 7)] + [p(CAR0 + i * 0x808 + 0x7C6, 2, i) for i in range(8)]
+                    for s_ in range(7):
+                        r = REC0 + s_ * 0x3B8
+                        pk += [p(r + 0xEF, 1, 1), p(r + 0xF0, 4, _fbits(100.0 - 3.0 * s_)), p(r + 0x359, 1, 1 if s_ == 2 else 0),
+                               p(r + 0xEE, 1, 0x7F), p(CAR0 + s_ * 0x808 + 0x7CC, 1, 2 if s_ in (slot, 0) else 1)]
+                    pk += [p(0x8014A108, 2, nh), p(0x8014A110, 4, mode), p(0x80152718, 1, fade), p(0x801543CA, 2, 7), p(0x80152734, 2, 3)]
+                    L(slot, 50.0, pk, "7 cars all locked, finisher %d human, mode %d, humans %d, fade done %d" % (slot, mode, nh, fade))
+    return {"finish_place": out}
+
+
 def main():
+    only = set(sys.argv[1:])               # optional: generate only these targets
     sets = {}
     sets.update(frame())
     sets.update(player())
@@ -1019,7 +1223,11 @@ def main():
     sets.update(route())
     sets.update(branch())
     sets.update(replay())
+    sets.update(distance())
+    sets.update(finish())
     for t, ls in sets.items():
+        if only and t not in only:
+            continue
         out = os.path.join(HERE, "cases_race_%s.txt" % t)
         with open(out, "w") as f:
             f.write("# generated by gen_cases_race.py (docs/066)\n" + "\n".join(ls) + "\n")

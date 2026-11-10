@@ -6,6 +6,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_func_80014650(void)
 {
     /* func_800075E0(0x80038368, 0, 0) — libultra osRecvMesg-style call on the audio queue */

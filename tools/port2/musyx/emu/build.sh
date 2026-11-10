@@ -3,7 +3,7 @@
 # (own copy of the debugger-enabled mupen64plus core + config; never touches /tmp/m64ctl).
 set -e
 H=$(cd "$(dirname "$0")" && pwd)
-O=/tmp/m64-w2-musyx
+O=${W2_HOME:-/tmp/m64-w2-musyx}
 mkdir -p $O/cfg $O/cap
 CORE_SRC=${W2_DBG_CORE:-/tmp/m64core-dbg/projects/unix/libmupen64plus.dylib}
 [ -f $O/libmupen64plus.dylib ] || cp "$CORE_SRC" $O/libmupen64plus.dylib

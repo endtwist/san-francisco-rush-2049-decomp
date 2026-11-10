@@ -176,6 +176,18 @@ static void put_pass_case(int car_i, const PassCase* p)
     gc_w8(race_rec(slot) + REC_OUT, (u8)p->out);
     gc_w16(RACE_G_TOTAL_LAPS, (u16)p->total);
     gc_w8(RACE_G_LAPS_LEFT, (u8)p->lapsleft);
+    /* the human-finish stores (rec+0x308/0x309/0x311 bit 0/0x30C, car+0x7EA/
+     * 0x7EB, car+0x7D4 bit 3) already hold their final values in the base
+     * states, so deleting any of them went unseen (mutate_race.py with the
+     * gc_w* delete operator, docs/066 sec. 3): poison them (no rng draw, so
+     * the case sequence is unchanged) */
+    {
+        u32 r = race_rec(slot);
+        gc_w8(r + REC_F308, 0x5A); gc_w8(r + REC_F309, 0xA5);
+        gc_w8(r + REC_F311, 0x5A);  gc_wf32(r + REC_F30C, 1234.5f);
+        gc_w8(car + CAR_DONE_A, 0x5A); gc_w8(car + CAR_DONE_B, 0xA5);
+        gc_w32(car + CAR_FLAGS, gc_r32(car + CAR_FLAGS) | 8u);
+    }
 }
 
 /* ---- one differential run ----------------------------------------------- */

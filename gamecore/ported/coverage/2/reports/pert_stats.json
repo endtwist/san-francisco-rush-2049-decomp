@@ -236,7 +236,7 @@
   "kept": 20,
   "valid": 71
  },
- "camera_scene_manager": {
+ "race_stunt_frame": {
   "base_ctx": 4,
   "cands": 136,
   "fails": [],
@@ -250,7 +250,7 @@
   "kept": 0,
   "valid": 52
  },
- "car_setup_confirm": {
+ "race_finish_place": {
   "base_ctx": 5,
   "cands": 135,
   "fails": [],
@@ -1098,39 +1098,39 @@
   "base_ctx": 24,
   "cands": 168,
   "fails": [
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF  # pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0  # pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:FF  # pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:28,b:8015BDC7:3  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:3,b:8015BDC7:3C  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:7FFFFFFF  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8015BDD8:3F000000,w:8083F6E8:2B  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8015BDD8:BF800000  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,b:8015BDC7:80,w:8083F6E8:2  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:4  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,b:8015254F:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:2,b:8015254F:54  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,b:8015254F:4  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:D6EB5C71,b:8015254F:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:C2C80000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:FFFFFFFF  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:2,w:80152560:461C4000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:82877138  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:C61C4000,w:8083F644:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:42C80000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:BF800000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:BF800000,w:8083F644:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:468B629D  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:DD  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:460A0152  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:3F800000  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:6E  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:470A0152  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:4689FF52  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:80  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:468B629D,b:8015CCA7:80  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:16,w:8015CCB8:460A0152  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)",
-   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:DD,w:8015CCB8:4689FF52  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent car_setup_confirm, cov2)"
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF  # pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0  # pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:FF  # pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:28,b:8015BDC7:3  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:3,b:8015BDC7:3C  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:7FFFFFFF  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8015BDD8:3F000000,w:8083F6E8:2B  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8015BDD8:BF800000  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,b:8015BDC7:80,w:8083F6E8:2  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 1 0 patch=h:8014AA16:28,b:80152B71:2,w:80152CD0:3F000000,b:8015C031:FF,w:8083F6E8:4  # pert r3 of pert r2 of pert r1 of ctx 3/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,b:8015254F:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:2,b:8015254F:54  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,b:8015254F:4  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:D6EB5C71,b:8015254F:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:C2C80000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:FFFFFFFF  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:2,w:80152560:461C4000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:8083F644:82877138  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:C61C4000,w:8083F644:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:42C80000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:BF800000  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 1 0 patch=h:8014C22E:FFFF,b:801527B9:FF,w:80152560:BF800000,w:8083F644:2  # pert r3 of pert r2 of pert r1 of ctx 7/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:468B629D  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:DD  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:460A0152  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:3F800000  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:6E  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:470A0152  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:4689FF52  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:80  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,w:8015CCB8:468B629D,b:8015CCA7:80  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:16,w:8015CCB8:460A0152  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)",
+   "capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 1 0 patch=b:80152B71:4,h:8014AA16:2C,b:8015CF11:0,b:8015CCA7:DD,w:8015CCB8:4689FF52  # pert r3 of pert r2 of pert r1 of ctx 4/1 (parent race_finish_place, cov2)"
   ],
   "kept": 19,
   "valid": 162
@@ -1473,7 +1473,7 @@
   "kept": 18,
   "valid": 154
  },
- "menu_audio_settings": {
+ "car_car_contact": {
   "base_ctx": 24,
   "cands": 145,
   "fails": [],
@@ -1655,14 +1655,14 @@
   "kept": 19,
   "valid": 37
  },
- "race_countdown_display": {
+ "race_passed_checkpoint": {
   "base_ctx": 9,
   "cands": 162,
   "fails": [],
   "kept": 20,
   "valid": 144
  },
- "race_init_helper": {
+ "race_frame_players": {
   "base_ctx": 20,
   "cands": 173,
   "fails": [],
@@ -2131,7 +2131,7 @@
   "kept": 16,
   "valid": 92
  },
- "world_gravity_apply": {
+ "race_distance_update": {
   "base_ctx": 20,
   "cands": 167,
   "fails": [],

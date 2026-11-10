@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mutate_hand.py SRC.c CASES [--target NAME] [--max N] [--jobs J]
+"""mutate_hand.py SRC.c CASES [--target NAME] [--max N] [--jobs J] [--funcs F1,F2]
 
 Mutation check of a racebattle hand port against oracle_hand (docs/064):
 every mutant of SRC.c (one operator at one site, sites in the code body only,
@@ -7,6 +7,9 @@ comments and the #define block excluded) is compiled into a private
 oracle_hand and run over CASES; killed = the oracle FAILs (or crashes /
 times out). A mutant whose object code is identical to the original's is
 EQUIVALENT and not counted. Prints the kill rate and every survivor.
+
+--funcs restricts the mutation sites to the bodies of the named C functions
+(race.c: only race_distance_update is under oracle_hand; docs/066 sec. 13).
 
 Env: GC_BUILD_DIR (scratch, default /tmp/racebattle-build), DUMPS."""
 import argparse, concurrent.futures as cf, hashlib, os, re, subprocess, sys
@@ -26,13 +29,14 @@ CFLAGS = "-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w".spli
 
 
 def incs():
-    return ["-I" + GC + "/ported", "-I" + GC + "/ported/rt", "-I" + GC + "/core", "-I" + GC, "-I" + HERE]
+    # -I race/: race.c includes "race.h" by its own name (the mutant is compiled from a scratch copy)
+    return ["-I" + GC + "/ported", "-I" + GC + "/ported/rt", "-I" + GC + "/core", "-I" + GC, "-I" + GC + "/race", "-I" + HERE]
 
 
 def others(src):
     rt = GC + "/ported/rt/"
     # every race hand port with a Target row (docs/064, docs/066)
-    hand = [GC + "/race/" + f for f in ("sim_step.c", "branch.c", "replay.c", "respawn.c", "race_modes.c", "race_frame.c", "player_update.c", "race_init.c", "stunt_frame.c", "drone_catchup.c", "race_state.c", "race_countdown.c")]
+    hand = [GC + "/race/" + f for f in ("race.c", "sim_step.c", "branch.c", "replay.c", "respawn.c", "race_modes.c", "race_frame.c", "player_update.c", "race_init.c", "stunt_frame.c", "drone_catchup.c", "race_state.c", "race_countdown.c")]
     hand = [h for h in hand if os.path.exists(h) and os.path.abspath(h) != os.path.abspath(src)]
     return [HERE + "/oracle_hand.c", rt + "pp_registry.c", rt + "pp_fallback_rom.c", rt + "mipsi.c",
             GC + "/core/core.c", GC + "/core/os_shim.c"] + hand
@@ -66,8 +70,18 @@ def mutants(lines):
                 nl = code[:m.start()] + new + code[m.end():] + l[len(code):]
                 if nl != l:
                     yield i, nl, "%s -> %s" % (m.group(0), new)
-        if re.match(r"^\s*pp_(st|call)_\w+\(.*\);\s*$", code):
+        if re.match(r"^\s*(pp_(st|call)_\w+|gc_w\w*)\(.*\);\s*$", code):
             yield i, re.sub(r"\S.*", "/* deleted */;", l, count=1), "delete statement"
+
+
+def ranges(lines, funcs):
+    """line index ranges [start, end) of each named top-level function body"""
+    out = []
+    for f in funcs:
+        st = next(i for i, l in enumerate(lines) if re.match(r"^\w[\w\s\*]*\b%s\(" % re.escape(f), l))
+        en = next(i for i in range(st + 1, len(lines)) if lines[i].startswith("}")) + 1
+        out.append((st, en))
+    return out
 
 
 def build(src_text, srcname, tag, scratch):
@@ -89,12 +103,17 @@ def main():
     ap.add_argument("src"); ap.add_argument("cases")
     ap.add_argument("--target"); ap.add_argument("--max", type=int, default=400)
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--funcs", help="F1,F2 — only sites inside these function bodies")
     ap.add_argument("--range", help="A:B — only mutants A..B-1 (split a long run; sum the parts)")
     a = ap.parse_args()
     scratch = os.environ.get("GC_BUILD_DIR", "/tmp/racebattle-build")
     lines = open(a.src).read().split("\n")
     _, (h0, _, _) = build("\n".join(lines), a.src, "orig", scratch)
-    ms = list(mutants(lines))[: a.max]
+    ms = list(mutants(lines))
+    if a.funcs:
+        rs = ranges(lines, a.funcs.split(","))
+        ms = [m for m in ms if any(s0 <= m[0] < e0 for s0, e0 in rs)]
+    ms = ms[: a.max]
     lo, hi = 0, len(ms)
     if a.range:
         lo, hi = (int(x) for x in a.range.split(":"))

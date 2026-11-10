@@ -173,7 +173,8 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
     memset(&cr, 0, sizeof cr);
     int cfault = 0;
     pp_fault_jmp = &jb;
-    if (setjmp(jb) == 0) cr = impl->fn(args);
+    pp_port_reset();
+    if (setjmp(jb) == 0) cr = pp_run_port(impl, args);
     else cfault = 1;
     pp_fault_jmp = NULL;
     long ndiff = 0; uint32_t first = 0;

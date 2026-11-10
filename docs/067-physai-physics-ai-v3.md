@@ -210,7 +210,7 @@ Legacy suites in the same `test.sh`: `test_physics` 3,359 checks,
 ## 7. Registration
 
 `gamecore/ported/hand/physai_adapters.c` exports `hand_physai_register()`
-(18 entries, origin 'h', signatures of the generated twins where they
+(18 entries, origin 'h' — 19 with 0x800C5644, sec. 10 — signatures of the generated twins where they
 exist). The four AI functions are IPA in the ROM; their only callers are the
 driver and the path search, which pass them as plain arguments in the ROM's
 order (as the wave2/vehicle generated callers also do). 0x8008B3C8 is not
@@ -238,3 +238,76 @@ generated ports (0x800B9338 next point, 0x800DC080 previous point,
 their original relative paths, and `MANIFEST.sha256`; `run_physai.sh`
 uses them by default and fails if the manifest does not match. No new
 emulator capture was needed.
+
+## 10. 0x800C5644 — car body vs collision face (walls)
+
+Symptom: cars drove through walls in every venue. Cause: the wall pre-pass
+0x800C6404 calls 0x800C5644(car, face, &hit) for every nearby face; it was
+unported (production loud stub, returns 0), so the contact record was never
+filled and the contact routine 0x800C36A0 never ran. The decomp and
+`ported/STUBS.md` called it "camera_play_script"; it is not camera code.
+
+Port: `physics/pa_face_contact.c` (`phys_face_contact`), from the ROM
+disassembly (880 words). The four body corners (car+0x274 by the s8 order
+0x801174C4) and the same corners pushed along the car's up axis (scale -3
+for face types 5/6, else -4.5/-0.5 against [0x80123F8C]) go into face space
+(vertex 0 decoded at 1/32, basis 0x800AD650, 0x800A61B0); each of the 8 box
+edges (s8 table 0x801174CC) that crosses the face plane is clipped against
+the face outline (decoded lazily, x/z of each vertex); trigger types 4
+(water: 0x803914B4 in modes 4/6, car+0x640), 7 (respawn 0x800C54F0) and 3
+(respawn + sound 0x80092360, then return) are gated by the slot record
++0x358/+0x359 and car+0x6C4 == -1; other faces keep the deepest edge whose
+corner moves into the face. The result goes into the contact record, or, if
+the record already holds a face, 0x800C36A0 (IPA s1 car, s2 record) applies
+the shallower/other one and the function recurses (through pp_call). ROM
+details kept: the frame is ROM-exact (PP_FRAME_ROM 608, locals at the ROM's
+offsets, values the ROM keeps in memory re-read from there); the moving
+corner index k (0..7) indexes the 4-entry corner table as the ROM does;
+pv[1] is read even for n < 2 (stale stack, as in the ROM); type 3 returns
+at its first clipped edge even when the trigger is not armed. Not mirrored:
+the ROM's spills of car/face/record into the caller's home slots (entry
+sp+0..8; never read by anyone else; the C pre-pass keeps its record at its
+own sp, so writing them in production would corrupt it) — FRAME, sec. 2.
+
+States: no archived capture reaches the writing path (899 real calls, all
+write nothing). 17 wall-contact states were saved with the app harness
+(`physics/tools/wall_dumps.c`: headless gcb, 0x800C5644 run as ROM code, full throttle; stunt1 steered +50
+after tick 200), before a tick in which 0x800C36A0 applied a contact:
+`dumps/physai/walls/` (battle1 x4, battle4 x4, obstacle1 x4, stunt1 x1,
+track2 x4; MANIFEST updated, README). Cases: `gen_cases_physai.py` K = 1..40
+under phase A on every car of the wall states, K = 1..3 on every older
+state; `gen_pert_physai.py` 17 seeds (writing captures) x {types 3/4/7 x
+armed / +0x359 / +0x358 / car+0x6C4, type 4 x modes 6/4/0, type 3 x kind 6
+/ sound byte, vertex count 0/1/2/5/6/9/13, record pre-filled with a
+shallower / deeper face (recursion both ways)}. New oracle operators
+`apoke=N+O:S:H` / `abits=N+O:S:AND:OR` edit memory at argument N + O after
+the capture (the face's type / count, the car's 0x6C4, the record).
+
+| target | addr | differentials identical | ROM wrote bytes in | branch outcomes | mutants killed | level |
+|---|---|---|---|---|---|---|
+| face_contact | 0x800C5644 | 2049/2049 (3392 NOHIT) | 315 | 105/106 99.1 % | 13/13 (2 eq, 1 reviewed eq) | V3 |
+
+The one outcome not reached is infeasible: 0x800C5E10 (p0.y == p1.y right
+after p0.y * p1.y < 0). Reviewed equivalent: corner loop `< 4 -> <= 4` (a
+5th pass writes d and pts[4], both overwritten before any read).
+
+End to end (`/tmp/walls/h.c` against a libgamecore_app.a built from this
+tree, 900 ticks, full throttle, player car): every logged position (45 per
+run) is identical to the run with 0x800C5644 as ROM code; before the port
+the cars left the venue (y = -199.5).
+
+| venue | before (stub) t=880 | port t=880 | ROM 0x800C5644 t=880 | 0x800C36A0 calls port / ROM* |
+|---|---|---|---|---|
+| battle1 | (-264.1, -199.5, 2469.2) | (-520.37, -13.73, 231.39) v 2.0 | same | 2629 / 2565 |
+| battle4 | (-1496.8, -199.5, -638.4) | (365.98, -10.80, -445.70) | same | 1442 / 1427 |
+| obstacle1 | (-774.2, -199.5, 545.8) | (5252.15, 160.65, -3731.08) | same | 948 / 866 |
+| stunt1 (+50 after 200) | (840.0, 0.5, -974.9) | (750.53, 0.52, -387.26) | same | 9 / 9 |
+| track2 | (312.1, -199.5, -2799.2) | (1706.22, 150.52, -2699.61) v 1.7 | same | 565 / 564 |
+
+\* the harness counts calls dispatched through pp_call; the ROM function's
+own calls to 0x800C36A0 before recursing stay inside mipsi, so the port
+counts exactly one more per recursion (same difference in 0x800C5644
+calls). `ported/STUBS.md` was regenerated (`ported/stubs.sh`): 0x800C5644
+is no longer a stub. Open: 0x803914B4 (water hit, modes 4/6) is a battle
+overlay function; outside battle it is whatever overlay is loaded, as in
+the ROM.

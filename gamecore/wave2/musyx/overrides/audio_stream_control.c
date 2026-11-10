@@ -12,6 +12,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_audio_stream_control(s32 handle, u32 value_bits)
 {
     u32 idx, rec, v, node;

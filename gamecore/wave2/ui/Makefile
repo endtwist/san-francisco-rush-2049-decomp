@@ -51,3 +51,10 @@ $(BUILD)/host/%.o: $(GC)/core/%.c
 	@$(CC) $(HOST_CFLAGS) -c $< -o $@
 clean:
 	rm -rf $(BUILD)
+
+# production port sources of this batch (absolute paths), one per line:
+# read by tools/port/merge.py, which merges them into gamecore/ported's ONE
+# production registry (docs/071). Same set as the `lib` archive.
+.PHONY: list-ports
+list-ports:
+	@for f in $(GEN_SRCS); do echo "$$f"; done

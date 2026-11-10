@@ -1,7 +1,14 @@
 # gamecore/ported/Makefile — builds the mechanically ported functions (docs/058).
 #
-#   make            -> $(BUILD)/libgamecore_ported.a   PRODUCTION: generated +
-#                      override ports, registry, loud-stub fallback (no mipsi)
+#   make            -> $(BUILD)/libgamecore_ported.a   THE PRODUCTION LIBRARY (docs/071):
+#                      ONE merged registry (tools/port/merge.py: wave 1 gen +
+#                      overrides + every wave-2 batch's lib set, one entry per
+#                      ROM address), the hand adapters (pp_hand_install() runs
+#                      from pp_rt_init / the first pp_call) + the hand-port
+#                      sources they need, host shims, loud-stub fallback (no mipsi).
+#                      Consumers also link core.c/os_shim.c + $(SHIM_DEPS).
+#   make regcheck   -> registry conflict check (test/regcheck.c + tools/port/regcheck.py)
+#   make stubscan   -> $(BUILD)/stubscan: production stub inventory on real dumps (STUBS.md)
 #   make oracle     -> $(BUILD)/oracle    VALIDATION: same objects + ROM-in-mipsi
 #                      fallback + hand-port adapters + the differential oracle
 #   make survey     -> $(BUILD)/survey    context discovery tool (tools/port/discover.py)
@@ -36,6 +43,25 @@ PORT_SRCS := $(PP_GEN_SRCS) $(PP_OVR_SRCS) gen/registry.c rt/pp_registry.c
 PORT_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(PORT_SRCS))
 STUB_OBJ  := $(BUILD)/obj/rt/pp_fallback_stub.o
 LIB       := $(BUILD)/libgamecore_ported.a
+
+# ---- the merged production registry (docs/071) ----------------------------
+# tools/port/merge.py writes $(MERGE)/{registry_prod.c,sources.mk,manifest.tsv,
+# merge.log} (only when they change) and fails on any unresolved conflict
+# (same ROM address from two parts, same pp_info symbol twice). Run for every
+# goal except the validation-only ones.
+MERGE     := $(BUILD)/merge
+NOMERGE_GOALS := oracle survey shimoracle clean list list-oracle-link
+ifneq ($(filter-out $(NOMERGE_GOALS),$(if $(MAKECMDGOALS),$(MAKECMDGOALS),all)),)
+MERGE_OUT := $(shell python3 $(GC)/../tools/port/merge.py --out $(MERGE) 2>&1 || echo MERGE-FAILED)
+ifneq ($(findstring MERGE-FAILED,$(MERGE_OUT)),)
+$(error tools/port/merge.py failed: $(MERGE_OUT))
+endif
+include $(MERGE)/sources.mk
+endif
+# object of a production port source: ours under obj/, wave 2 under obj/wave2/
+prod_obj = $(if $(filter $(ROOT)/%,$(1)),$(patsubst $(ROOT)/%.c,$(BUILD)/obj/%.o,$(1)),$(patsubst $(GC)/wave2/%.c,$(BUILD)/obj/wave2/%.o,$(1)))
+PROD_PORT_OBJS := $(foreach f,$(PP_PROD_SRCS),$(call prod_obj,$(f)))
+PROD_REG_OBJ   := $(BUILD)/obj/merge/registry_prod.o
 
 # ---- host shims (docs/060; owner: shims workstream) -----------------------
 # libc/libm/libultra callees of the ports: a shim table consulted by the
@@ -79,14 +105,26 @@ VAL_OBJS  := $(patsubst %.c,$(BUILD)/obj/%.o,$(VAL_SRCS)) $(BUILD)/obj/gen_hand/
 CORE_SRCS := $(GC)/core/core.c $(GC)/core/os_shim.c
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
 
-.PHONY: all lib oracle survey prodcheck shimcheck shimoracle clean list list-oracle-link
+.PHONY: all lib oracle survey prodcheck regcheck stubscan shimcheck shimoracle clean list list-oracle-link
 all lib: $(LIB)
 
-$(LIB): $(PORT_OBJS) $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS)
+# production = merged ports + merged registry + runtime + shims + shim table ->
+# loud stub + every hand adapter lane and the hand-port sources it needs
+PROD_HAND_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,hand/hand_adapters.c $(patsubst $(ROOT)/%,%,$(HAND_ADAPTERS))) \
+                  $(BUILD)/obj/gen_hand/hand_discovered.o $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS))
+PROD_OBJS := $(PROD_PORT_OBJS) $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(PROD_HAND_OBJS)
+$(LIB): $(PROD_OBJS)
 	@mkdir -p $(dir $@)
 	@rm -f $@
-	@$(AR) rcs $@ $(PORT_OBJS) $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS)
-	@echo "built $@ ($(words $(PORT_OBJS)) objects + $(words $(SHIM_OBJS)) shim objects + shim table -> loud-stub fallback)"
+	@$(AR) rcs $@ $(PROD_OBJS)
+	@echo "built $@ (merged registry: $(words $(PROD_PORT_OBJS)) port objects, $(words $(PROD_HAND_OBJS)) hand adapter/source objects, $(words $(SHIM_OBJS)) shim objects -> loud-stub fallback)"
+
+$(BUILD)/obj/wave2/%.o: $(GC)/wave2/%.c $(ROOT)/rt/pp_rt.h
+	@mkdir -p $(dir $@)
+	@$(CC) $(PP_CFLAGS) -c $< -o $@
+$(PROD_REG_OBJ): $(MERGE)/registry_prod.c $(ROOT)/rt/pp_rt.h
+	@mkdir -p $(dir $@)
+	@$(CC) $(PP_CFLAGS) -c $< -o $@
 
 $(BUILD)/obj/shims/%.o: $(ROOT)/shims/%.c $(ROOT)/rt/pp_rt.h $(ROOT)/shims/pp_shims.h
 	@mkdir -p $(dir $@)
@@ -134,6 +172,21 @@ prodcheck: $(BUILD)/prodcheck
 	$(BUILD)/prodcheck
 $(BUILD)/prodcheck: $(ROOT)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
 	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lm
+
+# registry conflict check (docs/071 sec. 4): runtime table checks (regcheck.c)
+# + call-site signatures and IPA register maps (tools/port/regcheck.py)
+regcheck: $(BUILD)/regcheck
+	@$(BUILD)/regcheck -selftest 2>/dev/null || exit 1
+	@$(BUILD)/regcheck $(BUILD)/dispatch.tsv > $(BUILD)/regcheck.log 2>&1; rc=$$?; cat $(BUILD)/regcheck.log; \
+	  python3 $(GC)/../tools/port/regcheck.py $(BUILD)/dispatch.tsv $(MERGE)/sources.mk || rc=1; exit $$rc
+$(BUILD)/regcheck: $(ROOT)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lz -lm
+
+# production stub inventory (docs/071 sec. 6): tools/port/stubs.py runs it over
+# the real dumps and writes STUBS.md
+stubscan: $(BUILD)/stubscan
+$(BUILD)/stubscan: $(ROOT)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lz -lm
 
 # shims (docs/060): production smoke test (no mipsi) and ROM-vs-shim oracle
 shimcheck: $(BUILD)/shimcheck

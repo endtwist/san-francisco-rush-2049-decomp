@@ -67,6 +67,9 @@
 
 static void deadline(f32 s) { pp_call_v(0x800014F0u, "f", "func_800014F0", 1, pp_af(s)); }
 static s32 deadline_passed(void) { return (s32)pp_call_i(0x800015BCu, "", "func_800015BC", 0); }
+/* the ROM sets a0 = 0, a1 = 1 before the jal; 0x800C813C passes both through
+ * to 0x800A377C, which homes and branches on a1 (0x800A37B4, 0x800A3A44):
+ * signature "ii" (docs/073 sec. 4) */
 static void ping(void) { pp_call_v(0x800C813Cu, "ii", "func_800C813C", 2, pp_ai(0), pp_ai(1)); }
 static void over(void) { pp_st_s8(G_OVER, 1); pp_st_s8(G_OVER2, 1); }
 static void sfx(s32 id, s32 b) { pp_call_v(0x800B61A8u, "iiii", "func_800B61A8", 4, pp_ai((u32)id), pp_ai(0), pp_ai((u32)b), pp_ai(0)); }
@@ -77,7 +80,7 @@ static void end_race(void)
 }
 static void music_fade(void)     /* 0x800F7F3C + 0x800C9210 (s1 1, s2 0, f20 0.0, f22 3.0) */
 {
-    pp_call_v(0x800C9210u, "iiff", "func_800C9210", 4, pp_ai(1), pp_ai(0), pp_af(0.0f), pp_af(3.0f));
+    pp_call_v(0x800C9210u, "ffii", "func_800C9210", 4, pp_af(0.0f), pp_af(3.0f), pp_ai(1), pp_ai(0));   /* IPA f20,f22,s1,s2 */
 }
 
 static void pre_go(void)
@@ -272,7 +275,7 @@ setup:
         if (pp_call_i(0x800FB2C8u, "ii", "func_800FB2C8", 2, pp_ai(1), pp_ai(0)) != 0) {
             pp_st_s8(G_FIRST, 1);
             pp_st_u32(G_REQ, 0x200000u);
-            pp_call_v(0x800B6138u, "i", "func_800B6138", 1, pp_ai(0));
+            pp_call_v(0x800B6138u, "", "func_800B6138", 0);   /* a0 = 0 in the ROM; never read */
             pre_go();
         } else {
             ping();

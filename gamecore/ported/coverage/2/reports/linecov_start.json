@@ -1580,8 +1580,8 @@
 ],
 "unexecuted": []
 },
-"camera_scene_manager": {
-"file": "gen/modes/camera_scene_manager.c",
+"race_stunt_frame": {
+"file": "gen/modes/race_stunt_frame.c",
 "first": 580,
 "last": 739,
 "code_lines": 159,
@@ -1819,8 +1819,8 @@
 86
 ]
 },
-"car_setup_confirm": {
-"file": "gen/race/car_setup_confirm.c",
+"race_finish_place": {
+"file": "gen/race/race_finish_place.c",
 "first": 13,
 "last": 83,
 "code_lines": 0,
@@ -8201,8 +8201,8 @@
 34
 ]
 },
-"menu_audio_settings": {
-"file": "gen/audio/menu_audio_settings.c",
+"car_car_contact": {
+"file": "gen/audio/car_car_contact.c",
 "first": 13,
 "last": 74,
 "code_lines": 61,
@@ -9379,8 +9379,8 @@
 ],
 "unexecuted": []
 },
-"race_countdown_display": {
-"file": "gen/race/race_countdown_display.c",
+"race_passed_checkpoint": {
+"file": "gen/race/race_passed_checkpoint.c",
 "first": 14,
 "last": 98,
 "code_lines": 84,
@@ -9474,8 +9474,8 @@
 93
 ]
 },
-"race_init_helper": {
-"file": "gen/race/race_init_helper.c",
+"race_frame_players": {
+"file": "gen/race/race_frame_players.c",
 "first": 13,
 "last": 28,
 "code_lines": 15,
@@ -12728,8 +12728,8 @@
 ],
 "unexecuted": []
 },
-"world_gravity_apply": {
-"file": "gen/race/world_gravity_apply.c",
+"race_distance_update": {
+"file": "gen/race/race_distance_update.c",
 "first": 13,
 "last": 273,
 "code_lines": 260,

@@ -1,0 +1,9 @@
+# fields 1800
+# menu_video: main menu row 4 VIDEO (state 0x1000): START (300), START (360), 4 x D-pad down, A
+300 1000 0 0 6
+360 1000 0 0 6
+420 0400 0 0 6
+440 0400 0 0 6
+460 0400 0 0 6
+480 0400 0 0 6
+500 8000 0 0 6

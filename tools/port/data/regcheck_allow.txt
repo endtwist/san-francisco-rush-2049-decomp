@@ -1,0 +1,69 @@
+# tools/port/data/regcheck_allow.txt — signature disagreements the registry check
+# (tools/port/regcheck.py, `make -C gamecore/ported regcheck`, docs/071 sec. 4)
+# tolerates. Format:  KIND 0xADDR [CALLER-FILE.c] # reason
+#   CALLSIG  a call site's PPArg signature differs from the dispatch target's
+#   CALLRET  a call site reads a return value of another class than the port returns
+#   IPAMAP   two lanes map one ROM address to different register orders
+# Every line is an OPEN item: resolve it (override of the caller or the callee,
+# validated on the oracle against the ROM's live-in registers / v0) and delete
+# the line. The check fails on any disagreement not listed here.
+# ---- baseline (regcheck.py --baseline): open disagreements, each a worklist item
+CALLSIG 0x80018E2C func_80096238.c # call "ii" vs registry port "i" (more args)
+CALLSIG 0x80096238 resource_update_global.c # call "i" vs registry port "" (more args)
+CALLSIG 0x80096238 init_wait_completion.c # call "i" vs registry port "" (more args)
+CALLSIG 0x800AED64 camera_collision_check.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
+CALLRET 0x800AF5E0 save_load_data.c # pp_call_i reads a void return
+CALLRET 0x800AF5E0 func_800B08FC.c # pp_call_i reads a void return
+CALLRET 0x800AF5E0 func_800B0A88.c # pp_call_i reads a void return
+CALLSIG 0x800B3704 sound_control.c # call "iiii" vs registry port "iii" (more args)
+CALLSIG 0x800B3704 ambient_sound_set.c # call "iiii" vs registry port "iii" (more args)
+CALLSIG 0x800B0F68 camera_shake_start.c # call "iiiii" vs registry port "iiii" (more args)
+CALLSIG 0x800AED64 camera_fov_control.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
+CALLSIG 0x800AED64 camera_aspect_ratio.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
+CALLSIG 0x800CE358 car_car_contact.c # call "iiiiif" vs registry port "iiiii" (more args)
+CALLSIG 0x800D197C race_passed_checkpoint.c # call "ifiiiii" vs registry port "ifiii" (more args)
+CALLSIG 0x800BCBB8 func_800E23A4.c # call "iiiififfffffif" vs registry port "iiiififfffffi" (more args)
+CALLSIG 0x800B0F68 func_8010D85C.c # call "iiiii" vs registry port "iiii" (more args)
+CALLSIG 0x800A5908 func_800A5A40.c # call "iiiifffff" vs registry port "iiiffffff" (arg kinds differ)
+CALLSIG 0x800ADD58 entity_iterate.c # call "iiiiii" vs registry port "iiifii" (arg kinds differ)
+CALLSIG 0x800D71D0 func_800D7634.c # call "ii" vs registry port "" (more args)
+CALLSIG 0x800C9210 func_800D7634.c # call "iiff" vs registry port "ffii" (arg kinds differ)
+CALLSIG 0x800D6160 func_800D7634.c # call "ii" vs registry port "i" (more args)
+CALLSIG 0x800D6E00 func_800D7634.c # call "ii" vs registry port "i" (more args)
+CALLSIG 0x800B5F88 func_800DB1E0.c # call "ii" vs registry port "i" (more args)
+CALLSIG 0x800B5F4C func_800F87A0.c # call "" vs registry port "i" (fewer args)
+CALLSIG 0x800BE7BC game_results_exit.c # call "iiii" vs registry port "iii" (more args)
+CALLRET 0x800AF5E0 audio_frame_update.c # pp_call_i reads a void return
+CALLRET 0x800AF5E0 music_seq_load.c # pp_call_i reads a void return
+CALLSIG 0x800B0F68 sound_bank_unload.c # call "iiiii" vs registry port "iiii" (more args)
+CALLSIG 0x800B466C voice_stop_2.c # call "iiii" vs registry port "ii" (more args)
+CALLSIG 0x800A2504 voice_stop_2.c # call "iiii" vs registry port "iii" (more args)
+CALLSIG 0x800DCDF4 control_settings.c # call "iiiiii" vs registry port "iiii" (more args)
+CALLSIG 0x800B6138 countdown.c # call "i" vs registry port "" (more args)
+CALLSIG 0x800D6160 countdown.c # call "" vs registry port "i" (fewer args)
+CALLSIG 0x800C9210 countdown.c # call "" vs registry port "ffii" (fewer args)
+CALLSIG 0x80095EF4 playgame_state_change.c # call "i" vs registry port "iii" (fewer args)
+CALLSIG 0x800A3424 playgame_state_change.c # call "iii" vs registry port "ii" (more args)
+CALLSIG 0x800C84FC playgame_state_change.c # call "iiiii" vs registry port "iiffi" (arg kinds differ)
+CALLSIG 0x800B3F50 replay_save_prompt.c # call "i" vs registry port "" (more args)
+CALLSIG 0x800B8374 replay_save_prompt.c # call "ii" vs registry port "" (more args)
+CALLSIG 0x8008B32C replay_save_prompt.c # call "iii" vs registry port "iif" (arg kinds differ)
+CALLSIG 0x800B6138 replay_save_prompt.c # call "i" vs registry port "" (more args)
+CALLSIG 0x800AED64 save_write_data.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
+CALLSIG 0x800A2D0C track_render_process.c # call "" vs registry port "ii" (fewer args)
+CALLSIG 0x8038A408 entity_physics_update.c # call "i" vs hand port "ii" (fewer args)
+CALLSIG 0x8001FE58 camera_transform.c # call "ii" vs registry port "i" (more args)
+CALLSIG 0x8001FEA4 camera_transform.c # call "iii" vs registry port "ii" (more args)
+CALLRET 0x80020518 camera_transform.c # pp_call_i reads a void return
+CALLSIG 0x800B8374 particle_collision.c # call "i" vs registry port "" (more args)
+CALLSIG 0x800B8374 drone_pathfind_main.c # call "i" vs registry port "" (more args)
+CALLSIG 0x800AED64 func_800E0050.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
+CALLSIG 0x800AED64 func_800E05F0.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
+CALLSIG 0x800F45F8 track_texture_load.c # call "ii" vs registry port "if" (arg kinds differ)
+CALLSIG 0x800AED64 render_viewport_init.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
+CALLSIG 0x800AED64 func_800D5E64.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
+CALLSIG 0x800AED64 camera_look_at_point.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
+CALLSIG 0x800FEE04 game_results_render.c # call "i" vs registry port "" (more args)
+CALLSIG 0x800D197C hand_adapters.c # call "ifiiiii" vs registry port "ifiii" (more args)
+CALLSIG 0x800CE358 pa_phase_a_tail.c # call "iiiiif" vs registry port "iiiii" (more args)
+CALLSIG 0x800BCBB8 pa_phase_b.c # call "iiiififfffffif" vs registry port "iiiififfffffi" (more args)

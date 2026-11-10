@@ -17,7 +17,7 @@ direct camera_cinematic_mode ${M64CTL}/menu_dl_p1.bin 0x00000001 0x00000000 0x00
 direct camera_cinematic_mode ${ROOT}/gamecore/ported/coverage/3/fixtures/track_c_01.bin.gz 0x8083FEEC 0x8083FE2F 0x00000000 0x801497F0 # args from dispatch_handler
 direct camera_cinematic_mode ${ROOT}/gamecore/ported/coverage/3/fixtures/content_track2rice_race.bin.gz 0x00000001 0x00000000 0x00000000 0x801497F0 # args from dispatch_handler
 direct camera_update_c ${M64CTL}/full_b.bin f:0.5699627995491028 # args from func_800BFD8C
-direct camera_update_c ${M64CTL}/test_d.bin f:-5.272705078125 # args from track_collision_wall
+direct camera_update_c ${M64CTL}/test_d.bin f:-5.272705078125 # args from scene_walk
 direct camera_update_c ${ROOT}/gamecore/ported/coverage/3/fixtures/stunt_obstacle1_t04.bin.gz f:0.06666546314954758 # args from func_800BFD8C
 direct camera_update_c ${M64CTL}/cars/car_03.bin f:0.0 # args from Input_ProcessGameplayPad
 direct car_angular_velocity_clamp ${ROOT}/gamecore/ported/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 0x80289B20 0x00000000 0xFFFFFFFF 0x00000000 0x00000000 0x00000000 0x00000000 # args from car_spawn_at_checkpoint
@@ -284,10 +284,10 @@ direct menu_vibration_test ${M64CTL}/a1.bin 0x8014A250 0x8014A250 # args from tr
 direct menu_vibration_test ${M64CTL}/b1.bin 0x8014A250 0x8014A250 # args from track_select_handler
 direct menu_vibration_test ${M64CTL}/b3.bin 0x8014A250 0x8014A250 # args from track_select_handler
 direct menu_vibration_test ${M64CTL}/s_before.bin 0x8014A250 0x8014A250 # args from track_select_handler
-direct menu_video_settings ${M64CTL}/rdram_new.bin 0x8014A250 # args from menu_control_settings
-direct menu_video_settings ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0x8014A344 # args from func_800D0424
-direct menu_video_settings ${M64CTL}/b2.bin 0x8014A250 # args from track_select_handler
-direct menu_video_settings ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_crashR_05.bin.gz 0x8014A250 # args from menu_control_settings
+direct matrix_renormalise ${M64CTL}/rdram_new.bin 0x8014A250 # args from menu_control_settings
+direct matrix_renormalise ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0x8014A344 # args from func_800D0424
+direct matrix_renormalise ${M64CTL}/b2.bin 0x8014A250 # args from track_select_handler
+direct matrix_renormalise ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_crashR_05.bin.gz 0x8014A250 # args from menu_control_settings
 direct minimap_render ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # generic args
 direct minimap_render ${M64CTL}/fr_1200.bin 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # args from func_800D2FA8
 direct minimap_render ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_mmA_17.bin.gz 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # args from func_800D2FA8
@@ -365,7 +365,7 @@ direct sync_acquire_menu ${ROOT}/gamecore/ported/coverage/3/fixtures/stunt_obsta
 direct sync_acquire_menu ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_mmA_17.bin.gz  # args from sync_acquire_menu
 direct time_of_day_select ${M64CTL}/cars/car_01.bin 0x00000001 0x00000001 0x00000001 0x00000001 0x00000000 # generic args
 direct time_of_day_select ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_mmA_17.bin.gz 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # args from func_800D2FA8
-direct track_collision ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_3700.bin.gz 0x80133094 0x00000000 # args from track_collision
-direct track_collision ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_crashR_15.bin.gz 0x8012EC0C 0x00000000 # args from track_collision_edge
-direct track_collision ${M64CTL}/cars/car_07.bin 0x8012F4D0 0x00000001 # args from track_collision_edge
-direct track_collision ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_5700.bin.gz 0x80130878 0x00000000 # args from track_collision_edge
+direct scene_chain_visible ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_3700.bin.gz 0x80133094 0x00000000 # args from scene_chain_visible
+direct scene_chain_visible ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_crashR_15.bin.gz 0x8012EC0C 0x00000000 # args from scene_node_visible
+direct scene_chain_visible ${M64CTL}/cars/car_07.bin 0x8012F4D0 0x00000001 # args from scene_node_visible
+direct scene_chain_visible ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_5700.bin.gz 0x80130878 0x00000000 # args from scene_node_visible

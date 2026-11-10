@@ -1081,15 +1081,15 @@ capture entity_state_check ${COV2VAR}/rc_lastlap.bin 80098FB8 8  # parent func_8
 capture entity_state_check ${COV2VAR}/rc_unarmed.bin 80098FB8 8  # parent func_80098FB8, variant
 capture entity_state_check ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 80098FB8 8  # parent func_80098FB8, fixture
 capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800E543C 8  # parent func_800E543C, cov2
-capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
+capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800ECC18 8  # parent race_distance_update, cov2
 capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 80098AE4 8  # parent engine_sound_sync, cov2
 capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 80098AE4 8  # parent engine_sound_sync, cov2
-capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
+capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800ECC18 8  # parent race_distance_update, cov2
 capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800C46D0 8  # parent camera_follow_path, cov2, parent faults later
 capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800C46D0 8  # parent camera_follow_path, cov2, parent faults later
 capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C46D0 8  # parent camera_follow_path, cov2, parent faults later
@@ -1097,11 +1097,11 @@ capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 80
 capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 80098AE4 8  # parent engine_sound_sync, cov2
 capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 80098AE4 8  # parent engine_sound_sync, cov2
 capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 80098AE4 8  # parent engine_sound_sync, cov2
-capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
+capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800ECC18 8  # parent race_distance_update, cov2
 capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 80098AE4 8  # parent engine_sound_sync, cov2
-capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
+capture func_80098A54 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800ECC18 8  # parent race_distance_update, cov2
 capture func_80098A54 ${COV2VAR}/aiflags_mainmenu.bin 800C46D0 8  # parent camera_follow_path, variant, parent faults later
-capture func_80098A54 ${COV2VAR}/dl_battle.bin 800ECC18 8  # parent world_gravity_apply, variant
+capture func_80098A54 ${COV2VAR}/dl_battle.bin 800ECC18 8  # parent race_distance_update, variant
 capture func_80098A54 ${COV2VAR}/dl_battle_k3.bin 80098AE4 8  # parent engine_sound_sync, variant
 capture func_80098A54 ${COV2VAR}/dl_car.bin 800C46D0 8  # parent camera_follow_path, variant, parent faults later
 capture render_display_list ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800A04C4 8 args=s4,s1,s0,s3,s5 # parent Input_ProcessGameplayPad, cov2, parent faults later
@@ -1694,30 +1694,30 @@ capture func_800B24EC ${COV2VAR}/aiflags_mainmenu.bin 800B2658 8  # parent sfx_s
 capture func_800B24EC ${COV2VAR}/dl_battle.bin 800B2658 8  # parent sfx_stop, variant
 capture func_800B24EC ${COV2VAR}/dl_battle_k3.bin 800B2658 8  # parent sfx_stop, variant
 capture func_800B24EC ${COV2VAR}/dl_car.bin 800B2658 8  # parent sfx_stop, variant
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800B27E4 ${COV2VAR}/aiflags_mainmenu.bin 800EC2F8 8  # parent world_physics_tick, variant
-capture func_800B27E4 ${COV2VAR}/dl_battle.bin 800EC2F8 8  # parent world_physics_tick, variant
-capture func_800B27E4 ${COV2VAR}/dl_battle_k3.bin 800EC2F8 8  # parent world_physics_tick, variant
-capture func_800B27E4 ${COV2VAR}/dl_car.bin 800EC2F8 8  # parent world_physics_tick, variant
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800B27E4 ${COV2VAR}/aiflags_mainmenu.bin 800EC2F8 8  # parent race_init, variant
+capture func_800B27E4 ${COV2VAR}/dl_battle.bin 800EC2F8 8  # parent race_init, variant
+capture func_800B27E4 ${COV2VAR}/dl_battle_k3.bin 800EC2F8 8  # parent race_init, variant
+capture func_800B27E4 ${COV2VAR}/dl_car.bin 800EC2F8 8  # parent race_init, variant
 capture sfx_volume_set ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800BC1E8 8  # parent player_flag_clear_process, cov2
 capture sfx_volume_set ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800BC1E8 8  # parent player_flag_clear_process, cov2
 capture sfx_volume_set ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800BC1E8 8  # parent player_flag_clear_process, cov2
@@ -2222,53 +2222,53 @@ capture func_800B9B64 ${COV2VAR}/dl_title.bin 800B9D68 8 args=t1,t2,a0,a3,t0 # p
 capture func_800B9B64 ${COV2VAR}/dl_track.bin 800B9D68 8 args=t1,t2,a0,a3,t0 # parent physics_friction_apply, variant, parent faults later
 capture func_800B9B64 ${COV2VAR}/gmq_mainmenu.bin 800B9D68 8 args=t1,t2,a0,a3,t0 # parent physics_friction_apply, variant, parent faults later
 capture func_800B9B64 ${COV2VAR}/pakname_race.bin 800B9D68 8 args=t1,t2,a0,a3,t0 # parent physics_friction_apply, variant
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800ECC18 8  # parent race_distance_update, cov2
 capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
 capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
 capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800BA7C4 8  # parent audio_mixer_main, cov2
 capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2, parent faults later
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2, parent faults later
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800ECC18 8  # parent race_distance_update, cov2, parent faults later
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800ECC18 8  # parent race_distance_update, cov2, parent faults later
 capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
 capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800B9F60 ${COV2VAR}/aiflags_mainmenu.bin 800ECC18 8  # parent world_gravity_apply, variant, parent faults later
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800B9F60 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800B9F60 ${COV2VAR}/aiflags_mainmenu.bin 800ECC18 8  # parent race_distance_update, variant, parent faults later
 capture func_800B9F60 ${COV2VAR}/dl_battle.bin 800CF69C 8  # parent menu_controller_remap, variant
 capture func_800B9F60 ${COV2VAR}/dl_battle_k3.bin 800CF69C 8  # parent menu_controller_remap, variant
-capture func_800B9F60 ${COV2VAR}/dl_car.bin 800ECC18 8  # parent world_gravity_apply, variant, parent faults later
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
+capture func_800B9F60 ${COV2VAR}/dl_car.bin 800ECC18 8  # parent race_distance_update, variant, parent faults later
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800ECC18 8  # parent race_distance_update, cov2
 capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800BA7C4 8  # parent audio_mixer_main, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800ECC18 8  # parent race_distance_update, cov2
 capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800BAAA0 8  # parent audio_effect_apply, cov2, parent faults later
 capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800BAAA0 8  # parent audio_effect_apply, cov2, parent faults later
 capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800BA7C4 8  # parent audio_mixer_main, cov2
 capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800BA7C4 8  # parent audio_mixer_main, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture audio_channel_alloc ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800ECC18 8  # parent race_distance_update, cov2
 capture audio_channel_alloc ${COV2VAR}/aiflags_mainmenu.bin 800BAAA0 8  # parent audio_effect_apply, variant, parent faults later
-capture audio_channel_alloc ${COV2VAR}/dl_battle.bin 800ECC18 8  # parent world_gravity_apply, variant
-capture audio_channel_alloc ${COV2VAR}/dl_battle_k3.bin 800ECC18 8  # parent world_gravity_apply, variant
+capture audio_channel_alloc ${COV2VAR}/dl_battle.bin 800ECC18 8  # parent race_distance_update, variant
+capture audio_channel_alloc ${COV2VAR}/dl_battle_k3.bin 800ECC18 8  # parent race_distance_update, variant
 capture audio_channel_alloc ${COV2VAR}/dl_car.bin 800BAAA0 8  # parent audio_effect_apply, variant, parent faults later
 capture func_800BA61C ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800BA7C4 8  # parent audio_mixer_main, cov2
 capture func_800BA61C ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800BA7C4 8  # parent audio_mixer_main, cov2
@@ -2444,130 +2444,130 @@ capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.g
 capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C3578 8 args=t1,a0,a1 # parent func_800C3578, cov2
 capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C54F0 8 args=t1,a0,a1 # parent func_800C54F0, cov2
 capture func_800C1B60 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C54F0 8 args=t1,a0,a1 # parent func_800C54F0, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C2004 ${COV2VAR}/aiflags_mainmenu.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, variant
-capture func_800C2004 ${COV2VAR}/dl_battle.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, variant
-capture func_800C2004 ${COV2VAR}/dl_battle_k3.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, variant
-capture func_800C2004 ${COV2VAR}/dl_car.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, variant
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, cov2
-capture func_800C220C ${COV2VAR}/aiflags_mainmenu.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, variant
-capture func_800C220C ${COV2VAR}/dl_battle.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, variant
-capture func_800C220C ${COV2VAR}/dl_battle_k3.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, variant
-capture func_800C220C ${COV2VAR}/dl_car.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, variant
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2430 ${COV2VAR}/aiflags_mainmenu.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture func_800C2430 ${COV2VAR}/dl_battle.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture func_800C2430 ${COV2VAR}/dl_battle_k3.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture func_800C2430 ${COV2VAR}/dl_car.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C26C4 ${COV2VAR}/aiflags_mainmenu.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture func_800C26C4 ${COV2VAR}/dl_battle.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture func_800C26C4 ${COV2VAR}/dl_battle_k3.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture func_800C26C4 ${COV2VAR}/dl_car.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, cov2
-capture func_800C2944 ${COV2VAR}/aiflags_mainmenu.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture func_800C2944 ${COV2VAR}/dl_battle.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture func_800C2944 ${COV2VAR}/dl_battle_k3.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture func_800C2944 ${COV2VAR}/dl_car.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, variant
-capture camera_scene_manager ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture camera_scene_manager ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture camera_scene_manager ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800FBF88 8  # parent countdown, cov2
-capture camera_scene_manager ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800FBF88 8  # parent countdown, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C2004 ${COV2VAR}/aiflags_mainmenu.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, variant
+capture func_800C2004 ${COV2VAR}/dl_battle.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, variant
+capture func_800C2004 ${COV2VAR}/dl_battle_k3.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, variant
+capture func_800C2004 ${COV2VAR}/dl_car.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, variant
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, cov2
+capture func_800C220C ${COV2VAR}/aiflags_mainmenu.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, variant
+capture func_800C220C ${COV2VAR}/dl_battle.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, variant
+capture func_800C220C ${COV2VAR}/dl_battle_k3.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, variant
+capture func_800C220C ${COV2VAR}/dl_car.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, variant
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2430 ${COV2VAR}/aiflags_mainmenu.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture func_800C2430 ${COV2VAR}/dl_battle.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture func_800C2430 ${COV2VAR}/dl_battle_k3.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture func_800C2430 ${COV2VAR}/dl_car.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C26C4 ${COV2VAR}/aiflags_mainmenu.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture func_800C26C4 ${COV2VAR}/dl_battle.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture func_800C26C4 ${COV2VAR}/dl_battle_k3.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture func_800C26C4 ${COV2VAR}/dl_car.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, cov2
+capture func_800C2944 ${COV2VAR}/aiflags_mainmenu.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture func_800C2944 ${COV2VAR}/dl_battle.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture func_800C2944 ${COV2VAR}/dl_battle_k3.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture func_800C2944 ${COV2VAR}/dl_car.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, variant
+capture race_stunt_frame ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_stunt_frame ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_stunt_frame ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800FBF88 8  # parent countdown, cov2
+capture race_stunt_frame ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800FBF88 8  # parent countdown, cov2
 capture func_800C3578 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800C54F0 8  # parent func_800C54F0, cov2
 capture func_800C3578 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800C54F0 8  # parent func_800C54F0, cov2
 capture draw_number ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800CDEEC 8 args=s1,s2 # parent menu_save_options, cov2
@@ -2786,42 +2786,42 @@ capture sound_play_menu ${COV2VAR}/aiflags_mainmenu.bin 800EE8B4 8  # parent wor
 capture sound_play_menu ${COV2VAR}/dl_battle.bin 800EE8B4 8  # parent world_effect_update, variant
 capture sound_play_menu ${COV2VAR}/dl_battle_k3.bin 800EE8B4 8  # parent world_effect_update, variant
 capture sound_play_menu ${COV2VAR}/dl_car.bin 800EE8B4 8  # parent world_effect_update, variant
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800E543C 8  # parent func_800E543C, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800E543C 8  # parent func_800E543C, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800E543C 8  # parent func_800E543C, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800E543C 8  # parent func_800E543C, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800E543C 8  # parent func_800E543C, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800E543C 8  # parent func_800E543C, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800E543C 8  # parent func_800E543C, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
-capture menu_audio_settings ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800E543C 8  # parent func_800E543C, cov2
-capture menu_audio_settings ${COV2VAR}/dl_battle.bin 800E543C 8  # parent func_800E543C, variant
-capture menu_audio_settings ${COV2VAR}/dl_battle_k3.bin 800E56F8 8  # parent func_800E56F8, variant
-capture menu_audio_settings ${COV2VAR}/dl_race_t1.bin 800E56F8 8  # parent func_800E56F8, variant
-capture menu_audio_settings ${COV2VAR}/dl_title.bin 800E543C 8  # parent func_800E543C, variant
-capture menu_audio_settings ${COV2VAR}/gmq_battle.bin 800E543C 8  # parent func_800E543C, variant
-capture menu_audio_settings ${COV2VAR}/pakname_race.bin 800E56F8 8  # parent func_800E56F8, variant
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800E543C 8  # parent func_800E543C, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800E543C 8  # parent func_800E543C, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800E543C 8  # parent func_800E543C, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800E543C 8  # parent func_800E543C, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800E543C 8  # parent func_800E543C, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800E543C 8  # parent func_800E543C, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800E543C 8  # parent func_800E543C, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
+capture car_car_contact ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800E543C 8  # parent func_800E543C, cov2
+capture car_car_contact ${COV2VAR}/dl_battle.bin 800E543C 8  # parent func_800E543C, variant
+capture car_car_contact ${COV2VAR}/dl_battle_k3.bin 800E56F8 8  # parent func_800E56F8, variant
+capture car_car_contact ${COV2VAR}/dl_race_t1.bin 800E56F8 8  # parent func_800E56F8, variant
+capture car_car_contact ${COV2VAR}/dl_title.bin 800E543C 8  # parent func_800E543C, variant
+capture car_car_contact ${COV2VAR}/gmq_battle.bin 800E543C 8  # parent func_800E543C, variant
+capture car_car_contact ${COV2VAR}/pakname_race.bin 800E56F8 8  # parent func_800E56F8, variant
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
-capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
+capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800ECC18 8  # parent race_distance_update, cov2
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
-capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
+capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ECC18 8  # parent race_distance_update, cov2
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 80107AF4 8  # parent race_finish, cov2
-capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
-capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2
+capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800ECC18 8  # parent race_distance_update, cov2
+capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800ECC18 8  # parent race_distance_update, cov2
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
-capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2, parent faults later
-capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800ECC18 8  # parent world_gravity_apply, cov2, parent faults later
+capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800ECC18 8  # parent race_distance_update, cov2, parent faults later
+capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800ECC18 8  # parent race_distance_update, cov2, parent faults later
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
@@ -2830,36 +2830,36 @@ capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.g
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
 capture func_800CF604 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800CF69C 8  # parent menu_controller_remap, cov2
-capture func_800CF604 ${COV2VAR}/aiflags_mainmenu.bin 800ECC18 8  # parent world_gravity_apply, variant, parent faults later
+capture func_800CF604 ${COV2VAR}/aiflags_mainmenu.bin 800ECC18 8  # parent race_distance_update, variant, parent faults later
 capture func_800CF604 ${COV2VAR}/dl_battle.bin 800CF69C 8  # parent menu_controller_remap, variant
 capture func_800CF604 ${COV2VAR}/dl_battle_k3.bin 800CF69C 8  # parent menu_controller_remap, variant
-capture func_800CF604 ${COV2VAR}/dl_car.bin 800ECC18 8  # parent world_gravity_apply, variant, parent faults later
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800D1CE0 8  # parent car_setup_confirm, cov2
-capture func_800D1AB0 ${COV2VAR}/aiflags_mainmenu.bin 800D1CE0 8  # parent car_setup_confirm, variant
-capture func_800D1AB0 ${COV2VAR}/dl_battle.bin 800D1CE0 8  # parent car_setup_confirm, variant
-capture func_800D1AB0 ${COV2VAR}/dl_battle_k3.bin 800D1CE0 8  # parent car_setup_confirm, variant
-capture func_800D1AB0 ${COV2VAR}/dl_car.bin 800D1CE0 8  # parent car_setup_confirm, variant
-capture car_setup_confirm ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture car_setup_confirm ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture func_800CF604 ${COV2VAR}/dl_car.bin 800ECC18 8  # parent race_distance_update, variant, parent faults later
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800D1CE0 8  # parent race_finish_place, cov2
+capture func_800D1AB0 ${COV2VAR}/aiflags_mainmenu.bin 800D1CE0 8  # parent race_finish_place, variant
+capture func_800D1AB0 ${COV2VAR}/dl_battle.bin 800D1CE0 8  # parent race_finish_place, variant
+capture func_800D1AB0 ${COV2VAR}/dl_battle_k3.bin 800D1CE0 8  # parent race_finish_place, variant
+capture func_800D1AB0 ${COV2VAR}/dl_car.bin 800D1CE0 8  # parent race_finish_place, variant
+capture race_finish_place ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_finish_place ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
 capture func_800D2054 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
 capture func_800D2054 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
 capture func_800D2054 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
@@ -2892,10 +2892,10 @@ capture func_800D2458 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.
 capture func_800D2458 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
 capture func_800D2458 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
 capture func_800D2458 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_countdown_display ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture race_countdown_display ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture race_countdown_display ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_countdown_display ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_passed_checkpoint ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_passed_checkpoint ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_passed_checkpoint ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_passed_checkpoint ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
 capture func_800D4D84 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
 capture func_800D4D84 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
 capture func_800D4D84 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800E56F8 8  # parent func_800E56F8, cov2
@@ -3159,78 +3159,78 @@ capture func_800E7D0C ${COV2VAR}/aiflags_mainmenu.bin 800EEA7C 8  # parent game_
 capture func_800E7D0C ${COV2VAR}/dl_battle.bin 800EEA7C 8  # parent game_late_init, variant
 capture func_800E7D0C ${COV2VAR}/dl_battle_k3.bin 800EEA7C 8  # parent game_late_init, variant
 capture func_800E7D0C ${COV2VAR}/dl_car.bin 800EEA7C 8  # parent game_late_init, variant
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800FBF88 8  # parent countdown, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800FBF88 8  # parent countdown, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800FBF88 8  # parent countdown, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2, parent faults later
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2, parent faults later
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
-capture race_init_helper ${COV2VAR}/aiflags_mainmenu.bin 800FA9B4 8  # parent render_viewport_init, variant, parent faults later
-capture race_init_helper ${COV2VAR}/dl_battle.bin 800FA9B4 8  # parent render_viewport_init, variant
-capture race_init_helper ${COV2VAR}/dl_battle_k3.bin 800FA9B4 8  # parent render_viewport_init, variant
-capture race_init_helper ${COV2VAR}/dl_car.bin 800FA9B4 8  # parent render_viewport_init, variant, parent faults later
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800EC2F8 8  # parent world_physics_tick, cov2
-capture func_800EC270 ${COV2VAR}/aiflags_mainmenu.bin 800EC2F8 8  # parent world_physics_tick, variant
-capture func_800EC270 ${COV2VAR}/dl_battle.bin 800EC2F8 8  # parent world_physics_tick, variant
-capture func_800EC270 ${COV2VAR}/dl_battle_k3.bin 800EC2F8 8  # parent world_physics_tick, variant
-capture func_800EC270 ${COV2VAR}/dl_car.bin 800EC2F8 8  # parent world_physics_tick, variant
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2, parent faults later
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2, parent faults later
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
-capture world_gravity_apply ${COV2VAR}/aiflags_mainmenu.bin 800F8EC8 8  # parent func_800F8EC8, variant, parent faults later
-capture world_gravity_apply ${COV2VAR}/dl_battle.bin 800F8EC8 8  # parent func_800F8EC8, variant
-capture world_gravity_apply ${COV2VAR}/dl_battle_k3.bin 800F8EC8 8  # parent func_800F8EC8, variant
-capture world_gravity_apply ${COV2VAR}/dl_car.bin 800F8EC8 8  # parent func_800F8EC8, variant, parent faults later
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800FBF88 8  # parent countdown, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800FBF88 8  # parent countdown, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800FBF88 8  # parent countdown, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2, parent faults later
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2, parent faults later
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800FA9B4 8  # parent render_viewport_init, cov2
+capture race_frame_players ${COV2VAR}/aiflags_mainmenu.bin 800FA9B4 8  # parent render_viewport_init, variant, parent faults later
+capture race_frame_players ${COV2VAR}/dl_battle.bin 800FA9B4 8  # parent render_viewport_init, variant
+capture race_frame_players ${COV2VAR}/dl_battle_k3.bin 800FA9B4 8  # parent render_viewport_init, variant
+capture race_frame_players ${COV2VAR}/dl_car.bin 800FA9B4 8  # parent render_viewport_init, variant, parent faults later
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800EC2F8 8  # parent race_init, cov2
+capture func_800EC270 ${COV2VAR}/aiflags_mainmenu.bin 800EC2F8 8  # parent race_init, variant
+capture func_800EC270 ${COV2VAR}/dl_battle.bin 800EC2F8 8  # parent race_init, variant
+capture func_800EC270 ${COV2VAR}/dl_battle_k3.bin 800EC2F8 8  # parent race_init, variant
+capture func_800EC270 ${COV2VAR}/dl_car.bin 800EC2F8 8  # parent race_init, variant
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2, parent faults later
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2, parent faults later
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz 800F8EC8 8  # parent func_800F8EC8, cov2
+capture race_distance_update ${COV2VAR}/aiflags_mainmenu.bin 800F8EC8 8  # parent func_800F8EC8, variant, parent faults later
+capture race_distance_update ${COV2VAR}/dl_battle.bin 800F8EC8 8  # parent func_800F8EC8, variant
+capture race_distance_update ${COV2VAR}/dl_battle_k3.bin 800F8EC8 8  # parent func_800F8EC8, variant
+capture race_distance_update ${COV2VAR}/dl_car.bin 800F8EC8 8  # parent func_800F8EC8, variant, parent faults later
 capture mode_byte_set ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ED804 8  # parent world_velocity_integrate, cov2, parent faults later
 capture mode_byte_set ${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz 800ED804 8  # parent world_velocity_integrate, cov2, parent faults later
 capture mode_byte_set ${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz 800ED804 8  # parent world_velocity_integrate, cov2, parent faults later

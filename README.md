@@ -10,20 +10,22 @@ function is validated against the original ROM code; nothing is invented.
 
 ## Status (November 2026)
 
-Honest numbers — see `docs/051`, `docs/056`, `docs/059` for the audited detail.
+Measured counts (docs/070, clean run) — see `docs/051`, `docs/056`, `docs/059` for the audited detail.
 
 | | |
 |---|---|
 | Functions in the game (all code images) | 2,126 |
-| Have C that compiles (generated, ported or hand-written) | ~75–80% |
-| Match the ROM with good branch coverage (V2+) | ~20–25% |
-| Owner's bar — V3, no stubs | ~12–15% |
+| Have C that compiles (generated, ported or hand-written) | ~80–85% |
+| Match the ROM with good branch coverage (V2+) | 652 of 1,604 ported (~31% of all 2,126 functions incl. hand ports) |
+| Owner's bar — V3, no stubs | 421 of 1,604 ported (plus hand-validated overlays) |
 
 Latest batch (Nov 8): physics phases A–G, wheel forces, contact impulse and the full AI driver
 (path search + look-ahead) reach V3; the battle HUD overlay is complete (49/49, V3 on the 7.8 KB
 weapon HUD); the per-frame sim step is V3; the renderer has per-combiner shaders, a keyed texture
 cache with hi-res replacement and per-object model substitution. Race respawn/init/modes and the
 gate follow-ups were cut short by a usage limit and resume next session.
+
+Status (Nov 9, batch 8): the game boots from its own decompiled code; title, main menu, players and SELECT MODE run as real C and every mode reaches SELECT TRACK. Music plays from the decompiled MusyX engine. Cars collide with walls (0x800C5644 ported). The live renderer draws the game's own display lists with draw-time interpolation. Known open: an app-side wall-position regression from batch 8 (frame-sync host model), track/car select and race loading from boot.
 
 The Mac app (`Rush2049-Mac/`) drives the decompiled physics, AI, race logic, HUD and input,
 with every venue (6 race tracks, 8 battle arenas, 4 stunt arenas, obstacle course) and all

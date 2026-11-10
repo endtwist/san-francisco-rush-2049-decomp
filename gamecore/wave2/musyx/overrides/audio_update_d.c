@@ -7,6 +7,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_audio_update_d(void)
 {
     pp_call_v(0x800F857Cu, "i", "func_800F857C", 1, pp_ai(0));

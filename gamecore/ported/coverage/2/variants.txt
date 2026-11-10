@@ -21,10 +21,10 @@ dl_midway    ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz w 80149438 8
 # AI path-reset flags (MP_TargetSpeed 0x8011ED04 / assign_default_paths
 # 0x8011ED00): set -> the heap free of the path block at 0x8038A400.
 aiflags_mainmenu ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz b 8011ED04 1 b 8011ED00 1
-# race_passed_checkpoint (race_countdown_display @0x800D24C8) on the race_t1
+# race_passed_checkpoint (race_passed_checkpoint @0x800D24C8) on the race_t1
 # capture: car 0 (0x8014A250) is the human, lap counting armed, last cp 0 = finish.
 #  rc_final: laps (car+0x7E8) = 2 of 3 -> the crossing completes the race (finish placer
-#            car_setup_confirm, place announcer, music end)
+#            race_finish_place, place announcer, music end)
 #  rc_unarmed: armed (car+0x7DC) = 0 -> the arming path, no lap
 #  rc_lastlap: laps = 1 -> "final lap" banner path (laps-to-go 1)
 rc_final   ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz b 8014AA38 2

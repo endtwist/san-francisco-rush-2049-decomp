@@ -1,0 +1,21 @@
+# Roots of the production stub inventory (gamecore/ported/test/stubscan.c, docs/071 sec. 6).
+# ADDR SIG NAME [ARG...]  -- run in this order, every frame, on every dump.
+# 0x800FD464 is the game's main loop (game_loop, entered from the game thread
+# 0x800024FC): UNPORTED, so it is the first stub; the rest are the per-frame
+# callees game_loop's own code calls (ROM 0x800FD464..0x800FD71C jal order),
+# run unconditionally: game_loop's conditions are not modelled until it is
+# ported. Left out: sound_control 0x800B37E8 / sound_stop 0x800B358C (state-
+# transition sound commands, not per-frame).
+800FD464 -  game_loop
+800C9AE0 -  game_mode_handler
+800EDDC0 -  attract_or_transition
+800C997C -  process_inputs
+800CA3B4 -  playgame_state_change
+800FD238 -  input_aux_handler
+800DB81C -  RaceStateMachine_Update
+800F733C -  UpdateActiveObjects
+800B0868 -  PhysicsObjectList_Update
+800B811C -  Effects_UpdateEmitters
+800A04C4 i  Input_ProcessGameplayPad 0
+800FBF88 -  race_state_update
+800FBC30 -  countdown_handler

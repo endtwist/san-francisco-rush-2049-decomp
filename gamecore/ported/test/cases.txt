@@ -1374,7 +1374,7 @@ capture func_80098A54 ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 80098AE4
 capture func_80098A54 ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 80098AE4 8  # parent engine_sound_sync, fixture
 capture func_80098A54 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 80098AE4 8  # parent engine_sound_sync, fixture
 capture func_80098A54 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 80098FB8 8  # parent func_80098FB8, fixture
-capture func_80098A54 ${M64CTL}/rdram_new.bin 800ECC18 8  # parent world_gravity_apply, m64ctl
+capture func_80098A54 ${M64CTL}/rdram_new.bin 800ECC18 8  # parent race_distance_update, m64ctl
 capture func_80098A54 ${M64CTL}/rdram_new.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
 capture func_80098A54 ${M64CTL}/rdram_T4.bin 80098AE4 8  # parent engine_sound_sync, m64ctl
 capture func_80098A54 ${M64CTL}/full_b.bin 80098AE4 8  # parent engine_sound_sync, m64ctl
@@ -1428,20 +1428,20 @@ capture func_8009C3F8 ${M64CTL}/c1.bin 8009C5BC 8 args=f16,a0 # parent camera_up
 capture func_8009C3F8 ${M64CTL}/fr_1200.bin 8009C5BC 8 args=f16,a0 # parent camera_update_c, m64ctl
 capture camera_update_d ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 8009F058 8  # parent func_8009F058, fixture
 capture camera_update_d ${M64CTL}/rdram_carselect_ds.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture particle_system ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture particle_system ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture particle_system ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture particle_system ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture particle_system ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture particle_system ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture particle_system ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture particle_system ${M64CTL}/fr_1200.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture particle_system ${M64CTL}/menu_dl_p1.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture particle_system ${M64CTL}/fr_900.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture particle_system ${M64CTL}/menu_dl_main.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture particle_system ${M64CTL}/s_after.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture particle_system ${M64CTL}/rdram_carselect.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture particle_system ${M64CTL}/rdram_carselect_ds.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture track_geometry_process ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture track_geometry_process ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture track_geometry_process ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture track_geometry_process ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture track_geometry_process ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture track_geometry_process ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture track_geometry_process ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture track_geometry_process ${M64CTL}/fr_1200.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture track_geometry_process ${M64CTL}/menu_dl_p1.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture track_geometry_process ${M64CTL}/fr_900.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture track_geometry_process ${M64CTL}/menu_dl_main.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture track_geometry_process ${M64CTL}/s_after.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture track_geometry_process ${M64CTL}/rdram_carselect.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture track_geometry_process ${M64CTL}/rdram_carselect_ds.bin 8009F058 8  # parent func_8009F058, m64ctl
 capture func_8009D45C ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 8009F058 8  # parent func_8009F058, fixture
 capture func_8009D45C ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 8009F058 8  # parent func_8009F058, fixture
 capture func_8009D45C ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 8009F058 8  # parent func_8009F058, fixture
@@ -1456,34 +1456,34 @@ capture func_8009D45C ${M64CTL}/menu_dl_main.bin 8009F058 8  # parent func_8009F
 capture func_8009D45C ${M64CTL}/s_after.bin 8009F058 8  # parent func_8009F058, m64ctl
 capture func_8009D45C ${M64CTL}/rdram_carselect.bin 8009F058 8  # parent func_8009F058, m64ctl
 capture func_8009D45C ${M64CTL}/rdram_carselect_ds.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_edge ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_edge ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_edge ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_edge ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_edge ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_edge ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_edge ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_edge ${M64CTL}/fr_1200.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_edge ${M64CTL}/menu_dl_p1.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_edge ${M64CTL}/fr_900.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_edge ${M64CTL}/menu_dl_main.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_edge ${M64CTL}/s_after.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_edge ${M64CTL}/rdram_carselect.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_edge ${M64CTL}/rdram_carselect_ds.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_wall ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_wall ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_wall ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_wall ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_wall ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_wall ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_wall ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 8009F058 8  # parent func_8009F058, fixture
-capture track_collision_wall ${M64CTL}/fr_1200.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_wall ${M64CTL}/menu_dl_p1.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_wall ${M64CTL}/fr_900.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_wall ${M64CTL}/menu_dl_main.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_wall ${M64CTL}/s_after.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_wall ${M64CTL}/rdram_carselect.bin 8009F058 8  # parent func_8009F058, m64ctl
-capture track_collision_wall ${M64CTL}/rdram_carselect_ds.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_node_visible ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_node_visible ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_node_visible ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_node_visible ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_node_visible ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_node_visible ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_node_visible ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_node_visible ${M64CTL}/fr_1200.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_node_visible ${M64CTL}/menu_dl_p1.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_node_visible ${M64CTL}/fr_900.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_node_visible ${M64CTL}/menu_dl_main.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_node_visible ${M64CTL}/s_after.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_node_visible ${M64CTL}/rdram_carselect.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_node_visible ${M64CTL}/rdram_carselect_ds.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_walk ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_walk ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_walk ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_walk ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_walk ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_walk ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_walk ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 8009F058 8  # parent func_8009F058, fixture
+capture scene_walk ${M64CTL}/fr_1200.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_walk ${M64CTL}/menu_dl_p1.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_walk ${M64CTL}/fr_900.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_walk ${M64CTL}/menu_dl_main.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_walk ${M64CTL}/s_after.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_walk ${M64CTL}/rdram_carselect.bin 8009F058 8  # parent func_8009F058, m64ctl
+capture scene_walk ${M64CTL}/rdram_carselect_ds.bin 8009F058 8  # parent func_8009F058, m64ctl
 capture func_8009E820 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800BEAA0 8  # parent race_setup_2, fixture
 capture func_8009E820 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800AEB54 8  # parent camera_position_update, fixture
 capture func_8009E820 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800B7FF8 8  # parent func_800B7FF8, fixture
@@ -1496,7 +1496,7 @@ capture func_8009E820 ${M64CTL}/fr_1800.bin 800EB90C 8  # parent func_800EB90C, 
 capture func_8009E820 ${M64CTL}/test_d.bin 800E847C 8  # parent func_800E847C, m64ctl
 capture func_8009E820 ${M64CTL}/fr_1500.bin 800E847C 8  # parent func_800E847C, m64ctl
 capture func_8009E820 ${M64CTL}/fr_1800.bin 800E847C 8  # parent func_800E847C, m64ctl
-capture func_8009E820 ${M64CTL}/test_d.bin 800EC0DC 8  # parent race_init_helper, m64ctl
+capture func_8009E820 ${M64CTL}/test_d.bin 800EC0DC 8  # parent race_frame_players, m64ctl
 capture func_8009E820 ${M64CTL}/fr_600.bin 800E847C 8  # parent func_800E847C, m64ctl
 capture func_8009E820 ${M64CTL}/s_after.bin 800E847C 8  # parent func_800E847C, m64ctl
 capture func_8009E820 ${M64CTL}/fr_1200.bin 800E847C 8  # parent func_800E847C, m64ctl
@@ -2080,22 +2080,22 @@ capture func_800AC8D4 ${M64CTL}/menu_dl_main.bin 800B0C48 8  # parent audio_fram
 capture func_800AC8D4 ${M64CTL}/menu_dl_p1.bin 800B0C48 8  # parent audio_frame_update, m64ctl
 capture func_800AC8D4 ${M64CTL}/rdram_carselect.bin 800B0C48 8  # parent audio_frame_update, m64ctl
 capture func_800AC8D4 ${M64CTL}/rdram_carselect_ds.bin 800B0C48 8  # parent audio_frame_update, m64ctl
-capture handbrake_apply ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800AEB54 8  # parent camera_position_update, fixture
-capture handbrake_apply ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800AEB54 8  # parent camera_position_update, fixture
-capture handbrake_apply ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800AEB54 8  # parent camera_position_update, fixture
-capture handbrake_apply ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800AEB54 8  # parent camera_position_update, fixture
-capture handbrake_apply ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800AEB54 8  # parent camera_position_update, fixture
-capture handbrake_apply ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800AEB54 8  # parent camera_position_update, fixture
-capture handbrake_apply ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800EB90C 8  # parent func_800EB90C, fixture
-capture handbrake_apply ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800AEB54 8  # parent camera_position_update, fixture
-capture handbrake_apply ${M64CTL}/full_a.bin 800EB90C 8  # parent func_800EB90C, m64ctl
-capture handbrake_apply ${M64CTL}/fr_1500.bin 800EB90C 8  # parent func_800EB90C, m64ctl
-capture handbrake_apply ${M64CTL}/rdram_race.bin 800EB90C 8  # parent func_800EB90C, m64ctl
-capture handbrake_apply ${M64CTL}/rdram_race3.bin 800EB90C 8  # parent func_800EB90C, m64ctl
-capture handbrake_apply ${M64CTL}/fr_1800.bin 800EB90C 8  # parent func_800EB90C, m64ctl
-capture handbrake_apply ${M64CTL}/ai_live.bin 800EB90C 8  # parent func_800EB90C, m64ctl
-capture handbrake_apply ${M64CTL}/full_b.bin 800EB90C 8  # parent func_800EB90C, m64ctl
-capture handbrake_apply ${M64CTL}/rdram_new.bin 800EB90C 8  # parent func_800EB90C, m64ctl
+capture coll_quad_find ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800AEB54 8  # parent camera_position_update, fixture
+capture coll_quad_find ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800AEB54 8  # parent camera_position_update, fixture
+capture coll_quad_find ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800AEB54 8  # parent camera_position_update, fixture
+capture coll_quad_find ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800AEB54 8  # parent camera_position_update, fixture
+capture coll_quad_find ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800AEB54 8  # parent camera_position_update, fixture
+capture coll_quad_find ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800AEB54 8  # parent camera_position_update, fixture
+capture coll_quad_find ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800EB90C 8  # parent func_800EB90C, fixture
+capture coll_quad_find ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800AEB54 8  # parent camera_position_update, fixture
+capture coll_quad_find ${M64CTL}/full_a.bin 800EB90C 8  # parent func_800EB90C, m64ctl
+capture coll_quad_find ${M64CTL}/fr_1500.bin 800EB90C 8  # parent func_800EB90C, m64ctl
+capture coll_quad_find ${M64CTL}/rdram_race.bin 800EB90C 8  # parent func_800EB90C, m64ctl
+capture coll_quad_find ${M64CTL}/rdram_race3.bin 800EB90C 8  # parent func_800EB90C, m64ctl
+capture coll_quad_find ${M64CTL}/fr_1800.bin 800EB90C 8  # parent func_800EB90C, m64ctl
+capture coll_quad_find ${M64CTL}/ai_live.bin 800EB90C 8  # parent func_800EB90C, m64ctl
+capture coll_quad_find ${M64CTL}/full_b.bin 800EB90C 8  # parent func_800EB90C, m64ctl
+capture coll_quad_find ${M64CTL}/rdram_new.bin 800EB90C 8  # parent func_800EB90C, m64ctl
 capture vector_diff_process ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800E56F8 8 args=t0,a2,a3,a1 # parent func_800E56F8, fixture
 capture vector_diff_process ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800E56F8 8 args=t0,a2,a3,a1 # parent func_800E56F8, fixture
 capture vector_diff_process ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800E56F8 8 args=t0,a2,a3,a1 # parent func_800E56F8, fixture
@@ -2411,22 +2411,22 @@ capture func_800B24EC ${M64CTL}/b3.bin 800B2658 8  # parent sfx_stop, m64ctl
 capture func_800B24EC ${M64CTL}/rdram_now.bin 800B2658 8  # parent sfx_stop, m64ctl
 capture func_800B24EC ${M64CTL}/fr_600.bin 800B2658 8  # parent sfx_stop, m64ctl
 capture func_800B24EC ${M64CTL}/test_d.bin 800B2658 8  # parent sfx_stop, m64ctl
-capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800B27E4 ${M64CTL}/fr_1200.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800B27E4 ${M64CTL}/fr_900.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800B27E4 ${M64CTL}/menu_dl_main.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800B27E4 ${M64CTL}/menu_dl_p1.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800B27E4 ${M64CTL}/rdram_carselect.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800B27E4 ${M64CTL}/rdram_carselect_ds.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800B27E4 ${M64CTL}/s_after.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800B27E4 ${M64CTL}/fr_600.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
+capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800B27E4 ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800B27E4 ${M64CTL}/fr_1200.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800B27E4 ${M64CTL}/fr_900.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800B27E4 ${M64CTL}/menu_dl_main.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800B27E4 ${M64CTL}/menu_dl_p1.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800B27E4 ${M64CTL}/rdram_carselect.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800B27E4 ${M64CTL}/rdram_carselect_ds.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800B27E4 ${M64CTL}/s_after.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800B27E4 ${M64CTL}/fr_600.bin 800EC2F8 8  # parent race_init, m64ctl
 capture func_800B2CB4 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800B2DF8 8  # parent engine_sound_update, fixture
 capture func_800B2CB4 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800B338C 8  # parent tire_sound_update, fixture
 capture func_800B2CB4 ${M64CTL}/test_d.bin 800B2DF8 8  # parent engine_sound_update, m64ctl
@@ -3014,25 +3014,25 @@ capture func_800B9F60 ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800CF69C
 capture func_800B9F60 ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800CF69C 8  # parent menu_controller_remap, fixture
 capture func_800B9F60 ${M64CTL}/full_b.bin 800CF69C 8  # parent menu_controller_remap, m64ctl
 capture func_800B9F60 ${M64CTL}/rdram_T4.bin 800CF69C 8  # parent menu_controller_remap, m64ctl
-capture func_800B9F60 ${M64CTL}/rdram_new.bin 800ECC18 8  # parent world_gravity_apply, m64ctl
+capture func_800B9F60 ${M64CTL}/rdram_new.bin 800ECC18 8  # parent race_distance_update, m64ctl
 capture func_800B9F60 ${M64CTL}/rdram_new.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
-capture func_800B9F60 ${M64CTL}/test_d.bin 800ECC18 8  # parent world_gravity_apply, m64ctl
-capture func_800B9F60 ${M64CTL}/fr_1500.bin 800ECC18 8  # parent world_gravity_apply, m64ctl
-capture func_800B9F60 ${M64CTL}/fr_1800.bin 800ECC18 8  # parent world_gravity_apply, m64ctl
+capture func_800B9F60 ${M64CTL}/test_d.bin 800ECC18 8  # parent race_distance_update, m64ctl
+capture func_800B9F60 ${M64CTL}/fr_1500.bin 800ECC18 8  # parent race_distance_update, m64ctl
+capture func_800B9F60 ${M64CTL}/fr_1800.bin 800ECC18 8  # parent race_distance_update, m64ctl
 capture func_800B9F60 ${M64CTL}/test_d.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
-capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800ECC18 8  # parent world_gravity_apply, fixture
-capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800ECC18 8  # parent world_gravity_apply, fixture
-capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800ECC18 8  # parent world_gravity_apply, fixture
-capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800ECC18 8  # parent world_gravity_apply, fixture
-capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800ECC18 8  # parent world_gravity_apply, fixture
-capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800ECC18 8  # parent world_gravity_apply, fixture
+capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800ECC18 8  # parent race_distance_update, fixture
+capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800ECC18 8  # parent race_distance_update, fixture
+capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800ECC18 8  # parent race_distance_update, fixture
+capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800ECC18 8  # parent race_distance_update, fixture
+capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800ECC18 8  # parent race_distance_update, fixture
+capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800ECC18 8  # parent race_distance_update, fixture
 capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
 capture audio_channel_alloc ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
-capture audio_channel_alloc ${M64CTL}/rdram_new.bin 800ECC18 8  # parent world_gravity_apply, m64ctl
+capture audio_channel_alloc ${M64CTL}/rdram_new.bin 800ECC18 8  # parent race_distance_update, m64ctl
 capture audio_channel_alloc ${M64CTL}/rdram_new.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
-capture audio_channel_alloc ${M64CTL}/test_d.bin 800ECC18 8  # parent world_gravity_apply, m64ctl
-capture audio_channel_alloc ${M64CTL}/fr_1500.bin 800ECC18 8  # parent world_gravity_apply, m64ctl
-capture audio_channel_alloc ${M64CTL}/fr_1800.bin 800ECC18 8  # parent world_gravity_apply, m64ctl
+capture audio_channel_alloc ${M64CTL}/test_d.bin 800ECC18 8  # parent race_distance_update, m64ctl
+capture audio_channel_alloc ${M64CTL}/fr_1500.bin 800ECC18 8  # parent race_distance_update, m64ctl
+capture audio_channel_alloc ${M64CTL}/fr_1800.bin 800ECC18 8  # parent race_distance_update, m64ctl
 capture audio_channel_alloc ${M64CTL}/test_d.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
 capture audio_channel_alloc ${M64CTL}/fr_1500.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
 capture audio_channel_alloc ${M64CTL}/fr_1800.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
@@ -3164,22 +3164,22 @@ capture camera_follow_target ${M64CTL}/ai_live.bin 800E56F8 8  # parent func_800
 capture camera_follow_target ${M64CTL}/fr_1800.bin 800E56F8 8  # parent func_800E56F8, m64ctl
 capture camera_follow_target ${M64CTL}/test_d.bin 800E56F8 8  # parent func_800E56F8, m64ctl
 capture camera_follow_target ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture camera_collision_avoid ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture camera_collision_avoid ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture camera_collision_avoid ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture camera_collision_avoid ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture camera_collision_avoid ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture camera_collision_avoid ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture camera_collision_avoid ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture camera_collision_avoid ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture camera_collision_avoid ${M64CTL}/fr_1500.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture camera_collision_avoid ${M64CTL}/rdram_T4.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture camera_collision_avoid ${M64CTL}/full_a.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture camera_collision_avoid ${M64CTL}/rdram_new.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture camera_collision_avoid ${M64CTL}/ai_live.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture camera_collision_avoid ${M64CTL}/fr_1800.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture camera_collision_avoid ${M64CTL}/test_d.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture camera_collision_avoid ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture contact_impulse ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture contact_impulse ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture contact_impulse ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture contact_impulse ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture contact_impulse ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture contact_impulse ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture contact_impulse ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture contact_impulse ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture contact_impulse ${M64CTL}/fr_1500.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture contact_impulse ${M64CTL}/rdram_T4.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture contact_impulse ${M64CTL}/full_a.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture contact_impulse ${M64CTL}/rdram_new.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture contact_impulse ${M64CTL}/ai_live.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture contact_impulse ${M64CTL}/fr_1800.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture contact_impulse ${M64CTL}/test_d.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture contact_impulse ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent func_800E56F8, m64ctl
 capture func_800BD080 ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800BD2C8 8  # parent race_setup_1, fixture
 capture func_800BD080 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800BD2C8 8  # parent race_setup_1, fixture
 capture func_800BD080 ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800FA9B4 8  # parent render_viewport_init, fixture
@@ -3435,86 +3435,86 @@ capture camera_process_input ${M64CTL}/test_d.bin 800B2DF8 8  # parent engine_so
 capture camera_process_input ${M64CTL}/fr_600.bin 800B2DF8 8  # parent engine_sound_update, m64ctl
 capture camera_process_input ${M64CTL}/test_d.bin 800B338C 8  # parent tire_sound_update, m64ctl
 capture camera_process_input ${M64CTL}/fr_600.bin 800B338C 8  # parent tire_sound_update, m64ctl
-capture func_800C2004 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800C2BE0 8  # parent camera_scene_manager, fixture
-capture func_800C2004 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C2BE0 8  # parent camera_scene_manager, fixture
-capture func_800C2004 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800C2BE0 8  # parent camera_scene_manager, fixture
-capture func_800C2004 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800C2BE0 8  # parent camera_scene_manager, fixture
-capture func_800C2004 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800C2BE0 8  # parent camera_scene_manager, fixture
-capture func_800C2004 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800C2BE0 8  # parent camera_scene_manager, fixture
-capture func_800C2004 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800C2BE0 8  # parent camera_scene_manager, fixture
-capture func_800C2004 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800C2BE0 8  # parent camera_scene_manager, fixture
-capture func_800C2004 ${M64CTL}/rdram_menu.bin 800C2BE0 8  # parent camera_scene_manager, m64ctl
-capture func_800C2004 ${M64CTL}/a1.bin 800C2BE0 8  # parent camera_scene_manager, m64ctl
-capture func_800C2004 ${M64CTL}/a2.bin 800C2BE0 8  # parent camera_scene_manager, m64ctl
-capture func_800C2004 ${M64CTL}/ai_live.bin 800C2BE0 8  # parent camera_scene_manager, m64ctl
-capture func_800C2004 ${M64CTL}/b1.bin 800C2BE0 8  # parent camera_scene_manager, m64ctl
-capture func_800C2004 ${M64CTL}/b2.bin 800C2BE0 8  # parent camera_scene_manager, m64ctl
-capture func_800C2004 ${M64CTL}/b3.bin 800C2BE0 8  # parent camera_scene_manager, m64ctl
-capture func_800C2004 ${M64CTL}/c1.bin 800C2BE0 8  # parent camera_scene_manager, m64ctl
-capture func_800C220C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, fixture
-capture func_800C220C ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, fixture
-capture func_800C220C ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, fixture
-capture func_800C220C ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, fixture
-capture func_800C220C ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, fixture
-capture func_800C220C ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, fixture
-capture func_800C220C ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, fixture
-capture func_800C220C ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800C2BE0 8 args=s1 # parent camera_scene_manager, fixture
-capture func_800C220C ${M64CTL}/rdram_menu.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, m64ctl
-capture func_800C220C ${M64CTL}/a1.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, m64ctl
-capture func_800C220C ${M64CTL}/a2.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, m64ctl
-capture func_800C220C ${M64CTL}/ai_live.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, m64ctl
-capture func_800C220C ${M64CTL}/b1.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, m64ctl
-capture func_800C220C ${M64CTL}/b2.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, m64ctl
-capture func_800C220C ${M64CTL}/b3.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, m64ctl
-capture func_800C220C ${M64CTL}/c1.bin 800C2BE0 8 args=s1 # parent camera_scene_manager, m64ctl
-capture func_800C2430 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2430 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2430 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2430 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2430 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2430 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2430 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2430 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2430 ${M64CTL}/rdram_menu.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2430 ${M64CTL}/a1.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2430 ${M64CTL}/a2.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2430 ${M64CTL}/ai_live.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2430 ${M64CTL}/b1.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2430 ${M64CTL}/b2.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2430 ${M64CTL}/b3.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2430 ${M64CTL}/c1.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C26C4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C26C4 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C26C4 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C26C4 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C26C4 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C26C4 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C26C4 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C26C4 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C26C4 ${M64CTL}/rdram_menu.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C26C4 ${M64CTL}/a1.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C26C4 ${M64CTL}/a2.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C26C4 ${M64CTL}/ai_live.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C26C4 ${M64CTL}/b1.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C26C4 ${M64CTL}/b2.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C26C4 ${M64CTL}/b3.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C26C4 ${M64CTL}/c1.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2944 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2944 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2944 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2944 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2944 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2944 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2944 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2944 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800C2BE0 8 args=t1 # parent camera_scene_manager, fixture
-capture func_800C2944 ${M64CTL}/rdram_menu.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2944 ${M64CTL}/a1.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2944 ${M64CTL}/a2.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2944 ${M64CTL}/ai_live.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2944 ${M64CTL}/b1.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2944 ${M64CTL}/b2.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2944 ${M64CTL}/b3.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
-capture func_800C2944 ${M64CTL}/c1.bin 800C2BE0 8 args=t1 # parent camera_scene_manager, m64ctl
+capture func_800C2004 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C2004 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C2004 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C2004 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C2004 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C2004 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C2004 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C2004 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C2004 ${M64CTL}/rdram_menu.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C2004 ${M64CTL}/a1.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C2004 ${M64CTL}/a2.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C2004 ${M64CTL}/ai_live.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C2004 ${M64CTL}/b1.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C2004 ${M64CTL}/b2.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C2004 ${M64CTL}/b3.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C2004 ${M64CTL}/c1.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C220C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C220C ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C220C ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C220C ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C220C ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C220C ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C220C ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C220C ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800C2BE0 8 args=s1 # parent race_stunt_frame, fixture
+capture func_800C220C ${M64CTL}/rdram_menu.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C220C ${M64CTL}/a1.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C220C ${M64CTL}/a2.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C220C ${M64CTL}/ai_live.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C220C ${M64CTL}/b1.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C220C ${M64CTL}/b2.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C220C ${M64CTL}/b3.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C220C ${M64CTL}/c1.bin 800C2BE0 8 args=s1 # parent race_stunt_frame, m64ctl
+capture func_800C2430 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2430 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2430 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2430 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2430 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2430 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2430 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2430 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2430 ${M64CTL}/rdram_menu.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2430 ${M64CTL}/a1.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2430 ${M64CTL}/a2.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2430 ${M64CTL}/ai_live.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2430 ${M64CTL}/b1.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2430 ${M64CTL}/b2.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2430 ${M64CTL}/b3.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2430 ${M64CTL}/c1.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C26C4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C26C4 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C26C4 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C26C4 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C26C4 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C26C4 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C26C4 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C26C4 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C26C4 ${M64CTL}/rdram_menu.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C26C4 ${M64CTL}/a1.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C26C4 ${M64CTL}/a2.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C26C4 ${M64CTL}/ai_live.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C26C4 ${M64CTL}/b1.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C26C4 ${M64CTL}/b2.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C26C4 ${M64CTL}/b3.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C26C4 ${M64CTL}/c1.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2944 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2944 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2944 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2944 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2944 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2944 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2944 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2944 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800C2BE0 8 args=t1 # parent race_stunt_frame, fixture
+capture func_800C2944 ${M64CTL}/rdram_menu.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2944 ${M64CTL}/a1.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2944 ${M64CTL}/a2.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2944 ${M64CTL}/ai_live.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2944 ${M64CTL}/b1.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2944 ${M64CTL}/b2.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2944 ${M64CTL}/b3.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
+capture func_800C2944 ${M64CTL}/c1.bin 800C2BE0 8 args=t1 # parent race_stunt_frame, m64ctl
 capture func_800C36A0 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800E56F8 8 args=s1,s2 # parent func_800E56F8, fixture
 capture func_800C36A0 ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8 args=s1,s2 # parent func_800E56F8, fixture
 capture func_800C36A0 ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8 args=s1,s2 # parent func_800E56F8, fixture
@@ -3573,22 +3573,22 @@ capture func_800C4CF8 ${M64CTL}/fr_600.bin 800E543C 8  # parent func_800E543C, m
 capture func_800C4CF8 ${M64CTL}/test_d.bin 800E543C 8  # parent func_800E543C, m64ctl
 capture func_800C4CF8 ${M64CTL}/test_d.bin 800FB2C8 8  # parent display_list_flush, m64ctl
 capture func_800C4CF8 ${M64CTL}/fr_600.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capture entity_update ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture entity_update ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture entity_update ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture entity_update ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture entity_update ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture entity_update ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture entity_update ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture entity_update ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture entity_update ${M64CTL}/fr_1500.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture entity_update ${M64CTL}/rdram_T4.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture entity_update ${M64CTL}/full_a.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture entity_update ${M64CTL}/rdram_new.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture entity_update ${M64CTL}/ai_live.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture entity_update ${M64CTL}/fr_1800.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture entity_update ${M64CTL}/test_d.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture entity_update ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture wheel_force ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture wheel_force ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture wheel_force ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture wheel_force ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture wheel_force ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture wheel_force ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture wheel_force ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture wheel_force ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture wheel_force ${M64CTL}/rdram_T4.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture wheel_force ${M64CTL}/full_a.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture wheel_force ${M64CTL}/rdram_new.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture wheel_force ${M64CTL}/ai_live.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture wheel_force ${M64CTL}/fr_1800.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture wheel_force ${M64CTL}/test_d.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent func_800E56F8, m64ctl
 capture draw_number ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800CDEEC 8 args=s1,s2 # parent menu_save_options, fixture
 capture draw_number ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800CDEEC 8 args=s1,s2 # parent menu_save_options, fixture
 capture draw_number ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800CDEEC 8 args=s1,s2 # parent menu_save_options, fixture
@@ -3862,22 +3862,22 @@ capture menu_save_options ${M64CTL}/fr_900.bin 800EEA7C 8  # parent game_late_in
 capture menu_save_options ${M64CTL}/fr_600.bin 800EEA7C 8  # parent game_late_init, m64ctl
 capture menu_save_options ${M64CTL}/test_d.bin 800EEA7C 8  # parent game_late_init, m64ctl
 capture menu_save_options ${M64CTL}/s_before.bin 800EEA7C 8  # parent game_late_init, m64ctl
-capture menu_audio_settings ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture menu_audio_settings ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture menu_audio_settings ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture menu_audio_settings ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture menu_audio_settings ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture menu_audio_settings ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture menu_audio_settings ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture menu_audio_settings ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture menu_audio_settings ${M64CTL}/fr_1500.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture menu_audio_settings ${M64CTL}/rdram_T4.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture menu_audio_settings ${M64CTL}/full_a.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture menu_audio_settings ${M64CTL}/rdram_new.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture menu_audio_settings ${M64CTL}/ai_live.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture menu_audio_settings ${M64CTL}/fr_1800.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture menu_audio_settings ${M64CTL}/test_d.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture menu_audio_settings ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_car_contact ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_car_contact ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_car_contact ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_car_contact ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_car_contact ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_car_contact ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_car_contact ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_car_contact ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_car_contact ${M64CTL}/fr_1500.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_car_contact ${M64CTL}/rdram_T4.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_car_contact ${M64CTL}/full_a.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_car_contact ${M64CTL}/rdram_new.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_car_contact ${M64CTL}/ai_live.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_car_contact ${M64CTL}/fr_1800.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_car_contact ${M64CTL}/test_d.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_car_contact ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent func_800E56F8, m64ctl
 capture menu_control_settings ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800E543C 8  # parent func_800E543C, fixture
 capture menu_control_settings ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800E543C 8  # parent func_800E543C, fixture
 capture menu_control_settings ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800E543C 8  # parent func_800E543C, fixture
@@ -3928,9 +3928,9 @@ capture func_800CFDEC ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800
 capture func_800CFDEC ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800EB90C 8  # parent func_800EB90C, fixture
 capture func_800CFDEC ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800EB90C 8  # parent func_800EB90C, fixture
 capture func_800CFDEC ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800EB90C 8  # parent func_800EB90C, fixture
-capture func_800CFDEC ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800EC0DC 8  # parent race_init_helper, fixture
-capture func_800CFDEC ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800EC0DC 8  # parent race_init_helper, fixture
-capture func_800CFDEC ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800EC0DC 8  # parent race_init_helper, fixture
+capture func_800CFDEC ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800EC0DC 8  # parent race_frame_players, fixture
+capture func_800CFDEC ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800EC0DC 8  # parent race_frame_players, fixture
+capture func_800CFDEC ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800EC0DC 8  # parent race_frame_players, fixture
 capture func_800CFDEC ${M64CTL}/a1.bin 800E56F8 8  # parent func_800E56F8, m64ctl
 capture func_800CFDEC ${M64CTL}/a2.bin 800E56F8 8  # parent func_800E56F8, m64ctl
 capture func_800CFDEC ${M64CTL}/b1.bin 800E56F8 8  # parent func_800E56F8, m64ctl
@@ -4154,22 +4154,22 @@ capture func_800D18D8 ${M64CTL}/b2.bin 800D197C 8  # parent car_stats_display, m
 capture func_800D18D8 ${M64CTL}/b3.bin 800D197C 8  # parent car_stats_display, m64ctl
 capture func_800D18D8 ${M64CTL}/c1.bin 800D197C 8  # parent car_stats_display, m64ctl
 capture func_800D18D8 ${M64CTL}/fr_1200.bin 800D197C 8  # parent car_stats_display, m64ctl
-capture func_800D1AB0 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800D1CE0 8  # parent car_setup_confirm, fixture
+capture func_800D1AB0 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800D1CE0 8  # parent race_finish_place, fixture
 capture func_800D1AB0 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
-capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800D1CE0 8  # parent car_setup_confirm, fixture
-capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800D1CE0 8  # parent car_setup_confirm, fixture
-capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800D1CE0 8  # parent car_setup_confirm, fixture
-capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800D1CE0 8  # parent car_setup_confirm, fixture
-capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800D1CE0 8  # parent car_setup_confirm, fixture
-capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800D1CE0 8  # parent car_setup_confirm, fixture
-capture func_800D1AB0 ${M64CTL}/a1.bin 800D1CE0 8  # parent car_setup_confirm, m64ctl
-capture func_800D1AB0 ${M64CTL}/a2.bin 800D1CE0 8  # parent car_setup_confirm, m64ctl
-capture func_800D1AB0 ${M64CTL}/b1.bin 800D1CE0 8  # parent car_setup_confirm, m64ctl
-capture func_800D1AB0 ${M64CTL}/b2.bin 800D1CE0 8  # parent car_setup_confirm, m64ctl
-capture func_800D1AB0 ${M64CTL}/b3.bin 800D1CE0 8  # parent car_setup_confirm, m64ctl
-capture func_800D1AB0 ${M64CTL}/c1.bin 800D1CE0 8  # parent car_setup_confirm, m64ctl
-capture func_800D1AB0 ${M64CTL}/rdram_now.bin 800D1CE0 8  # parent car_setup_confirm, m64ctl
-capture func_800D1AB0 ${M64CTL}/s_before.bin 800D1CE0 8  # parent car_setup_confirm, m64ctl
+capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800D1CE0 8  # parent race_finish_place, fixture
+capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800D1CE0 8  # parent race_finish_place, fixture
+capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800D1CE0 8  # parent race_finish_place, fixture
+capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800D1CE0 8  # parent race_finish_place, fixture
+capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800D1CE0 8  # parent race_finish_place, fixture
+capture func_800D1AB0 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800D1CE0 8  # parent race_finish_place, fixture
+capture func_800D1AB0 ${M64CTL}/a1.bin 800D1CE0 8  # parent race_finish_place, m64ctl
+capture func_800D1AB0 ${M64CTL}/a2.bin 800D1CE0 8  # parent race_finish_place, m64ctl
+capture func_800D1AB0 ${M64CTL}/b1.bin 800D1CE0 8  # parent race_finish_place, m64ctl
+capture func_800D1AB0 ${M64CTL}/b2.bin 800D1CE0 8  # parent race_finish_place, m64ctl
+capture func_800D1AB0 ${M64CTL}/b3.bin 800D1CE0 8  # parent race_finish_place, m64ctl
+capture func_800D1AB0 ${M64CTL}/c1.bin 800D1CE0 8  # parent race_finish_place, m64ctl
+capture func_800D1AB0 ${M64CTL}/rdram_now.bin 800D1CE0 8  # parent race_finish_place, m64ctl
+capture func_800D1AB0 ${M64CTL}/s_before.bin 800D1CE0 8  # parent race_finish_place, m64ctl
 capture func_800D2128 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800D2458 8  # parent func_800D2458, fixture
 capture func_800D2128 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800D2458 8  # parent func_800D2458, fixture
 capture func_800D2128 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800D2458 8  # parent func_800D2458, fixture
@@ -4230,7 +4230,7 @@ capture battle_mode_setup ${M64CTL}/s_before.bin 800E847C 8  # parent func_800E8
 capture battle_mode_setup ${M64CTL}/test_d.bin 800E847C 8  # parent func_800E847C, m64ctl
 capture battle_mode_setup ${M64CTL}/fr_1500.bin 800E847C 8  # parent func_800E847C, m64ctl
 capture battle_mode_setup ${M64CTL}/fr_1800.bin 800E847C 8  # parent func_800E847C, m64ctl
-capture battle_mode_setup ${M64CTL}/test_d.bin 800EC0DC 8  # parent race_init_helper, m64ctl
+capture battle_mode_setup ${M64CTL}/test_d.bin 800EC0DC 8  # parent race_frame_players, m64ctl
 capture battle_mode_setup ${M64CTL}/fr_600.bin 800E847C 8  # parent func_800E847C, m64ctl
 capture battle_mode_setup ${M64CTL}/s_after.bin 800E847C 8  # parent func_800E847C, m64ctl
 capture battle_mode_setup ${M64CTL}/fr_1200.bin 800E847C 8  # parent func_800E847C, m64ctl
@@ -4377,22 +4377,22 @@ capture func_800DDF28 ${M64CTL}/b2.bin 800DDFAC 8  # parent display_settings, m6
 capture func_800DDF28 ${M64CTL}/b3.bin 800DDFAC 8  # parent display_settings, m64ctl
 capture func_800DDF28 ${M64CTL}/c1.bin 800DDFAC 8  # parent display_settings, m64ctl
 capture func_800DDF28 ${M64CTL}/fr_1200.bin 800DDFAC 8  # parent display_settings, m64ctl
-capture func_800DE860 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800F93A0 8  # parent render_large_objects, fixture
-capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800F93A0 8  # parent render_large_objects, fixture
-capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800F93A0 8  # parent render_large_objects, fixture
-capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800F93A0 8  # parent render_large_objects, fixture
-capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800F93A0 8  # parent render_large_objects, fixture
-capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800F93A0 8  # parent render_large_objects, fixture
-capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800F93A0 8  # parent render_large_objects, fixture
-capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800F93A0 8  # parent render_large_objects, fixture
-capture func_800DE860 ${M64CTL}/a1.bin 800F93A0 8  # parent render_large_objects, m64ctl
-capture func_800DE860 ${M64CTL}/a2.bin 800F93A0 8  # parent render_large_objects, m64ctl
-capture func_800DE860 ${M64CTL}/b1.bin 800F93A0 8  # parent render_large_objects, m64ctl
-capture func_800DE860 ${M64CTL}/b2.bin 800F93A0 8  # parent render_large_objects, m64ctl
-capture func_800DE860 ${M64CTL}/b3.bin 800F93A0 8  # parent render_large_objects, m64ctl
-capture func_800DE860 ${M64CTL}/c1.bin 800F93A0 8  # parent render_large_objects, m64ctl
-capture func_800DE860 ${M64CTL}/rdram_now.bin 800F93A0 8  # parent render_large_objects, m64ctl
-capture func_800DE860 ${M64CTL}/s_before.bin 800F93A0 8  # parent render_large_objects, m64ctl
+capture func_800DE860 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800F93A0 8  # parent race_drone_catchup, fixture
+capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800F93A0 8  # parent race_drone_catchup, fixture
+capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800F93A0 8  # parent race_drone_catchup, fixture
+capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800F93A0 8  # parent race_drone_catchup, fixture
+capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800F93A0 8  # parent race_drone_catchup, fixture
+capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800F93A0 8  # parent race_drone_catchup, fixture
+capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800F93A0 8  # parent race_drone_catchup, fixture
+capture func_800DE860 ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800F93A0 8  # parent race_drone_catchup, fixture
+capture func_800DE860 ${M64CTL}/a1.bin 800F93A0 8  # parent race_drone_catchup, m64ctl
+capture func_800DE860 ${M64CTL}/a2.bin 800F93A0 8  # parent race_drone_catchup, m64ctl
+capture func_800DE860 ${M64CTL}/b1.bin 800F93A0 8  # parent race_drone_catchup, m64ctl
+capture func_800DE860 ${M64CTL}/b2.bin 800F93A0 8  # parent race_drone_catchup, m64ctl
+capture func_800DE860 ${M64CTL}/b3.bin 800F93A0 8  # parent race_drone_catchup, m64ctl
+capture func_800DE860 ${M64CTL}/c1.bin 800F93A0 8  # parent race_drone_catchup, m64ctl
+capture func_800DE860 ${M64CTL}/rdram_now.bin 800F93A0 8  # parent race_drone_catchup, m64ctl
+capture func_800DE860 ${M64CTL}/s_before.bin 800F93A0 8  # parent race_drone_catchup, m64ctl
 capture main_menu_input ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800DEC8C 8  # parent main_menu_render, fixture
 capture main_menu_input ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800DEC8C 8  # parent main_menu_render, fixture
 capture main_menu_input ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800DEC8C 8  # parent main_menu_render, fixture
@@ -4553,22 +4553,22 @@ capture func_800E23A4 ${M64CTL}/ai_live.bin 800E56F8 8  # parent func_800E56F8, 
 capture func_800E23A4 ${M64CTL}/fr_1800.bin 800E56F8 8  # parent func_800E56F8, m64ctl
 capture func_800E23A4 ${M64CTL}/test_d.bin 800E56F8 8  # parent func_800E56F8, m64ctl
 capture func_800E23A4 ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture object_update_full ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture object_update_full ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture object_update_full ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture object_update_full ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture object_update_full ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture object_update_full ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture object_update_full ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture object_update_full ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
-capture object_update_full ${M64CTL}/fr_1500.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture object_update_full ${M64CTL}/rdram_T4.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture object_update_full ${M64CTL}/full_a.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture object_update_full ${M64CTL}/rdram_new.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture object_update_full ${M64CTL}/ai_live.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture object_update_full ${M64CTL}/fr_1800.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture object_update_full ${M64CTL}/test_d.bin 800E56F8 8  # parent func_800E56F8, m64ctl
-capture object_update_full ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_physics_pipeline ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_physics_pipeline ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_physics_pipeline ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_physics_pipeline ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_physics_pipeline ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_physics_pipeline ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_physics_pipeline ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_physics_pipeline ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
+capture car_physics_pipeline ${M64CTL}/fr_1500.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_physics_pipeline ${M64CTL}/rdram_T4.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_physics_pipeline ${M64CTL}/full_a.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_physics_pipeline ${M64CTL}/rdram_new.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_physics_pipeline ${M64CTL}/ai_live.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_physics_pipeline ${M64CTL}/fr_1800.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_physics_pipeline ${M64CTL}/test_d.bin 800E56F8 8  # parent func_800E56F8, m64ctl
+capture car_physics_pipeline ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent func_800E56F8, m64ctl
 capture func_800E2AC4 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
 capture func_800E2AC4 ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
 capture func_800E2AC4 ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent func_800E56F8, fixture
@@ -4836,11 +4836,11 @@ capture func_800E8CB8 ${M64CTL}/rdram_race3.bin 800EB90C 8  # parent func_800EB9
 capture func_800E8CB8 ${M64CTL}/ai_live.bin 800EB90C 8  # parent func_800EB90C, m64ctl
 capture func_800E8CB8 ${M64CTL}/full_b.bin 800EB90C 8  # parent func_800EB90C, m64ctl
 capture func_800E8D50 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800EB90C 8  # parent func_800EB90C, fixture
-capture func_800E8D50 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800EC0DC 8  # parent race_init_helper, fixture
+capture func_800E8D50 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800EC0DC 8  # parent race_frame_players, fixture
 capture func_800E8D50 ${M64CTL}/fr_600.bin 800EB90C 8  # parent func_800EB90C, m64ctl
 capture func_800E8D50 ${M64CTL}/test_d.bin 800EB90C 8  # parent func_800EB90C, m64ctl
-capture func_800E8D50 ${M64CTL}/test_d.bin 800EC0DC 8  # parent race_init_helper, m64ctl
-capture func_800E8D50 ${M64CTL}/fr_600.bin 800EC0DC 8  # parent race_init_helper, m64ctl
+capture func_800E8D50 ${M64CTL}/test_d.bin 800EC0DC 8  # parent race_frame_players, m64ctl
+capture func_800E8D50 ${M64CTL}/fr_600.bin 800EC0DC 8  # parent race_frame_players, m64ctl
 capture func_800E9234 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800FADE0 8  # parent render_post_process, fixture
 capture func_800E9234 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800FADE0 8  # parent render_post_process, fixture
 capture func_800E9234 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800FADE0 8  # parent render_post_process, fixture
@@ -4858,7 +4858,7 @@ capture func_800E9234 ${M64CTL}/c1.bin 800FADE0 8  # parent render_post_process,
 capture func_800E9234 ${M64CTL}/rdram_now.bin 800FADE0 8  # parent render_post_process, m64ctl
 capture func_800E9234 ${M64CTL}/s_before.bin 800FADE0 8  # parent render_post_process, m64ctl
 capture func_800E92C8 ${M64CTL}/fr_1800.bin 800EB90C 8 args=s0,f22,f24,s4 # parent func_800EB90C, m64ctl
-capture func_800E92C8 ${M64CTL}/fr_1800.bin 800EC0DC 8 args=s0,f22,f24,s4 # parent race_init_helper, m64ctl
+capture func_800E92C8 ${M64CTL}/fr_1800.bin 800EC0DC 8 args=s0,f22,f24,s4 # parent race_frame_players, m64ctl
 capture func_800E95DC ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800FADE0 8  # parent render_post_process, fixture
 capture func_800E95DC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800FADE0 8  # parent render_post_process, fixture
 capture func_800E95DC ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800FADE0 8  # parent render_post_process, fixture
@@ -4876,13 +4876,13 @@ capture func_800E95DC ${M64CTL}/c1.bin 800FADE0 8  # parent render_post_process,
 capture func_800E95DC ${M64CTL}/rdram_now.bin 800FADE0 8  # parent render_post_process, m64ctl
 capture func_800E95DC ${M64CTL}/s_before.bin 800FADE0 8  # parent render_post_process, m64ctl
 capture func_800E9C70 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800EB90C 8  # parent func_800EB90C, fixture
-capture func_800E9C70 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800EC0DC 8  # parent race_init_helper, fixture
+capture func_800E9C70 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800EC0DC 8  # parent race_frame_players, fixture
 capture func_800E9C70 ${M64CTL}/fr_600.bin 800EB90C 8  # parent func_800EB90C, m64ctl
 capture func_800E9C70 ${M64CTL}/test_d.bin 800EB90C 8  # parent func_800EB90C, m64ctl
-capture func_800E9C70 ${M64CTL}/test_d.bin 800EC0DC 8  # parent race_init_helper, m64ctl
-capture func_800E9C70 ${M64CTL}/fr_600.bin 800EC0DC 8  # parent race_init_helper, m64ctl
+capture func_800E9C70 ${M64CTL}/test_d.bin 800EC0DC 8  # parent race_frame_players, m64ctl
+capture func_800E9C70 ${M64CTL}/fr_600.bin 800EC0DC 8  # parent race_frame_players, m64ctl
 capture func_800EA108 ${M64CTL}/fr_1800.bin 800EB90C 8  # parent func_800EB90C, m64ctl
-capture func_800EA108 ${M64CTL}/fr_1800.bin 800EC0DC 8  # parent race_init_helper, m64ctl
+capture func_800EA108 ${M64CTL}/fr_1800.bin 800EC0DC 8  # parent race_frame_players, m64ctl
 capture func_800EA3F4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800EB90C 8  # parent func_800EB90C, fixture
 capture func_800EA3F4 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800EB90C 8  # parent func_800EB90C, fixture
 capture func_800EA3F4 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800EB90C 8  # parent func_800EB90C, fixture
@@ -4899,60 +4899,60 @@ capture func_800EA3F4 ${M64CTL}/ai_live.bin 800EB90C 8  # parent func_800EB90C, 
 capture func_800EA3F4 ${M64CTL}/full_b.bin 800EB90C 8  # parent func_800EB90C, m64ctl
 capture func_800EA3F4 ${M64CTL}/rdram_new.bin 800EB90C 8  # parent func_800EB90C, m64ctl
 capture func_800EA3F4 ${M64CTL}/rdram_T4.bin 800EB90C 8  # parent func_800EB90C, m64ctl
-capture race_init_helper ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800FA9B4 8  # parent render_viewport_init, fixture
-capture race_init_helper ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800FBF88 8  # parent countdown, fixture
-capture race_init_helper ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800FA9B4 8  # parent render_viewport_init, fixture
-capture race_init_helper ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800FBF88 8  # parent countdown, fixture
-capture race_init_helper ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800FA9B4 8  # parent render_viewport_init, fixture
-capture race_init_helper ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800FA9B4 8  # parent render_viewport_init, fixture
-capture race_init_helper ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800FBF88 8  # parent countdown, fixture
-capture race_init_helper ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800FBF88 8  # parent countdown, fixture
-capture race_init_helper ${M64CTL}/test_d.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
-capture race_init_helper ${M64CTL}/test_d.bin 800FD024 8  # parent debug_collision, m64ctl
-capture race_init_helper ${M64CTL}/fr_1500.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
-capture race_init_helper ${M64CTL}/fr_1500.bin 800FBF88 8  # parent countdown, m64ctl
-capture race_init_helper ${M64CTL}/fr_1800.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
-capture race_init_helper ${M64CTL}/fr_1800.bin 800FBF88 8  # parent countdown, m64ctl
-capture race_init_helper ${M64CTL}/fr_600.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
-capture race_init_helper ${M64CTL}/fr_600.bin 800FD024 8  # parent debug_collision, m64ctl
-capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800EC2F8 8  # parent world_physics_tick, fixture
-capture func_800EC270 ${M64CTL}/fr_1200.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800EC270 ${M64CTL}/fr_900.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800EC270 ${M64CTL}/menu_dl_main.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800EC270 ${M64CTL}/menu_dl_p1.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800EC270 ${M64CTL}/rdram_carselect.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800EC270 ${M64CTL}/rdram_carselect_ds.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800EC270 ${M64CTL}/s_after.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture func_800EC270 ${M64CTL}/fr_600.bin 800EC2F8 8  # parent world_physics_tick, m64ctl
-capture world_physics_tick ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800FB2C8 8  # parent display_list_flush, fixture
-capture world_physics_tick ${M64CTL}/test_d.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capture world_physics_tick ${M64CTL}/fr_600.bin 800FB2C8 8  # parent display_list_flush, m64ctl
+capture race_frame_players ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800FA9B4 8  # parent render_viewport_init, fixture
+capture race_frame_players ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800FBF88 8  # parent countdown, fixture
+capture race_frame_players ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800FA9B4 8  # parent render_viewport_init, fixture
+capture race_frame_players ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800FBF88 8  # parent countdown, fixture
+capture race_frame_players ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800FA9B4 8  # parent render_viewport_init, fixture
+capture race_frame_players ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800FA9B4 8  # parent render_viewport_init, fixture
+capture race_frame_players ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800FBF88 8  # parent countdown, fixture
+capture race_frame_players ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800FBF88 8  # parent countdown, fixture
+capture race_frame_players ${M64CTL}/test_d.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
+capture race_frame_players ${M64CTL}/test_d.bin 800FD024 8  # parent debug_collision, m64ctl
+capture race_frame_players ${M64CTL}/fr_1500.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
+capture race_frame_players ${M64CTL}/fr_1500.bin 800FBF88 8  # parent countdown, m64ctl
+capture race_frame_players ${M64CTL}/fr_1800.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
+capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 8  # parent countdown, m64ctl
+capture race_frame_players ${M64CTL}/fr_600.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
+capture race_frame_players ${M64CTL}/fr_600.bin 800FD024 8  # parent debug_collision, m64ctl
+capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800EC270 ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800EC2F8 8  # parent race_init, fixture
+capture func_800EC270 ${M64CTL}/fr_1200.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800EC270 ${M64CTL}/fr_900.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800EC270 ${M64CTL}/menu_dl_main.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800EC270 ${M64CTL}/menu_dl_p1.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800EC270 ${M64CTL}/rdram_carselect.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800EC270 ${M64CTL}/rdram_carselect_ds.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800EC270 ${M64CTL}/s_after.bin 800EC2F8 8  # parent race_init, m64ctl
+capture func_800EC270 ${M64CTL}/fr_600.bin 800EC2F8 8  # parent race_init, m64ctl
+capture race_init ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800FB2C8 8  # parent display_list_flush, fixture
+capture race_init ${M64CTL}/test_d.bin 800FB2C8 8  # parent display_list_flush, m64ctl
+capture race_init ${M64CTL}/fr_600.bin 800FB2C8 8  # parent display_list_flush, m64ctl
 capture func_800EC914 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800FB2C8 8  # parent display_list_flush, fixture
 capture func_800EC914 ${M64CTL}/test_d.bin 800FB2C8 8  # parent display_list_flush, m64ctl
 capture func_800EC914 ${M64CTL}/fr_600.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capture world_gravity_apply ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
-capture world_gravity_apply ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
-capture world_gravity_apply ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
-capture world_gravity_apply ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
-capture world_gravity_apply ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
-capture world_gravity_apply ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
-capture world_gravity_apply ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
-capture world_gravity_apply ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
-capture world_gravity_apply ${M64CTL}/a1.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
-capture world_gravity_apply ${M64CTL}/a2.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
-capture world_gravity_apply ${M64CTL}/b1.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
-capture world_gravity_apply ${M64CTL}/b2.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
-capture world_gravity_apply ${M64CTL}/b3.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
-capture world_gravity_apply ${M64CTL}/c1.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
-capture world_gravity_apply ${M64CTL}/rdram_now.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
-capture world_gravity_apply ${M64CTL}/s_before.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
+capture race_distance_update ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
+capture race_distance_update ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
+capture race_distance_update ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
+capture race_distance_update ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
+capture race_distance_update ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
+capture race_distance_update ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
+capture race_distance_update ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
+capture race_distance_update ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800F8EC8 8  # parent func_800F8EC8, fixture
+capture race_distance_update ${M64CTL}/a1.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
+capture race_distance_update ${M64CTL}/a2.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
+capture race_distance_update ${M64CTL}/b1.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
+capture race_distance_update ${M64CTL}/b2.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
+capture race_distance_update ${M64CTL}/b3.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
+capture race_distance_update ${M64CTL}/c1.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
+capture race_distance_update ${M64CTL}/rdram_now.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
+capture race_distance_update ${M64CTL}/s_before.bin 800F8EC8 8  # parent func_800F8EC8, m64ctl
 capture func_800ED66C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 80108AB0 8  # parent func_80108AB0, fixture
 capture func_800ED66C ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 80108AB0 8  # parent func_80108AB0, fixture
 capture func_800ED66C ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 80108AB0 8  # parent func_80108AB0, fixture
@@ -5121,32 +5121,32 @@ capture func_800F8EC8 ${M64CTL}/fr_1800.bin 800FA9B4 8  # parent render_viewport
 capture func_800F8EC8 ${M64CTL}/fr_1800.bin 800FBF88 8  # parent countdown, m64ctl
 capture func_800F8EC8 ${M64CTL}/fr_600.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
 capture func_800F8EC8 ${M64CTL}/fr_600.bin 800FD024 8  # parent debug_collision, m64ctl
-capture func_800F92C8 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, fixture
-capture func_800F92C8 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, fixture
-capture func_800F92C8 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, fixture
-capture func_800F92C8 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, fixture
-capture func_800F92C8 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, fixture
-capture func_800F92C8 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, fixture
-capture func_800F92C8 ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, fixture
-capture func_800F92C8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, fixture
-capture func_800F92C8 ${M64CTL}/rdram_new.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, m64ctl
-capture func_800F92C8 ${M64CTL}/fr_1500.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, m64ctl
-capture func_800F92C8 ${M64CTL}/fr_1800.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, m64ctl
-capture func_800F92C8 ${M64CTL}/rdram_T4.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, m64ctl
-capture func_800F92C8 ${M64CTL}/s_after.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, m64ctl
-capture func_800F92C8 ${M64CTL}/fr_1200.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, m64ctl
-capture func_800F92C8 ${M64CTL}/fr_900.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, m64ctl
-capture func_800F92C8 ${M64CTL}/menu_dl_main.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent render_large_objects, m64ctl
-capture render_large_objects ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800FA9B4 8  # parent render_viewport_init, fixture
-capture render_large_objects ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800FD024 8  # parent debug_collision, fixture
-capture render_large_objects ${M64CTL}/test_d.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
-capture render_large_objects ${M64CTL}/test_d.bin 800FD024 8  # parent debug_collision, m64ctl
-capture render_large_objects ${M64CTL}/fr_1500.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
-capture render_large_objects ${M64CTL}/fr_1500.bin 800FBF88 8  # parent countdown, m64ctl
-capture render_large_objects ${M64CTL}/fr_1800.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
-capture render_large_objects ${M64CTL}/fr_1800.bin 800FBF88 8  # parent countdown, m64ctl
-capture render_large_objects ${M64CTL}/fr_600.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
-capture render_large_objects ${M64CTL}/fr_600.bin 800FD024 8  # parent debug_collision, m64ctl
+capture func_800F92C8 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, fixture
+capture func_800F92C8 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, fixture
+capture func_800F92C8 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, fixture
+capture func_800F92C8 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, fixture
+capture func_800F92C8 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, fixture
+capture func_800F92C8 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, fixture
+capture func_800F92C8 ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, fixture
+capture func_800F92C8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, fixture
+capture func_800F92C8 ${M64CTL}/rdram_new.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, m64ctl
+capture func_800F92C8 ${M64CTL}/fr_1500.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, m64ctl
+capture func_800F92C8 ${M64CTL}/fr_1800.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, m64ctl
+capture func_800F92C8 ${M64CTL}/rdram_T4.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, m64ctl
+capture func_800F92C8 ${M64CTL}/s_after.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, m64ctl
+capture func_800F92C8 ${M64CTL}/fr_1200.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, m64ctl
+capture func_800F92C8 ${M64CTL}/fr_900.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, m64ctl
+capture func_800F92C8 ${M64CTL}/menu_dl_main.bin 800F93A0 8 args=f12,f14,f16,f18,f20 # parent race_drone_catchup, m64ctl
+capture race_drone_catchup ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800FA9B4 8  # parent render_viewport_init, fixture
+capture race_drone_catchup ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800FD024 8  # parent debug_collision, fixture
+capture race_drone_catchup ${M64CTL}/test_d.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
+capture race_drone_catchup ${M64CTL}/test_d.bin 800FD024 8  # parent debug_collision, m64ctl
+capture race_drone_catchup ${M64CTL}/fr_1500.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
+capture race_drone_catchup ${M64CTL}/fr_1500.bin 800FBF88 8  # parent countdown, m64ctl
+capture race_drone_catchup ${M64CTL}/fr_1800.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
+capture race_drone_catchup ${M64CTL}/fr_1800.bin 800FBF88 8  # parent countdown, m64ctl
+capture race_drone_catchup ${M64CTL}/fr_600.bin 800FA9B4 8  # parent render_viewport_init, m64ctl
+capture race_drone_catchup ${M64CTL}/fr_600.bin 800FD024 8  # parent debug_collision, m64ctl
 capture func_800FAD50 ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800FADE0 8  # parent render_post_process, fixture
 capture func_800FAD50 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800FADE0 8  # parent render_post_process, fixture
 capture func_800FAD50 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800FADE0 8  # parent render_post_process, fixture
@@ -5366,6 +5366,6 @@ direct entity_hierarchy_update ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz
 direct client_sync ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 f:0.75
 direct stat_lap_complete ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 f:-0.5
 direct game_timer_resume ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 f:2.0
-direct car_setup_confirm ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 f:123.5
-direct car_setup_confirm ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 6 f:99.25
-direct car_setup_confirm ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 2 f:10.0
+direct race_finish_place ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 f:123.5
+direct race_finish_place ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 6 f:99.25
+direct race_finish_place ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 2 f:10.0

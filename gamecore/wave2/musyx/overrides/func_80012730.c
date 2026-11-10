@@ -45,6 +45,7 @@ static void dma_call(void)
 #define DMA_ENTRY(len, src, dst) do { pp_st_u32(REQ(4), (src)); pp_st_u32(REQ(0), (len)); pp_st_u32(REQ(8), (dst)); \
                                       pp_st_u16(NREQ, (u16)(pp_ld_u16(NREQ) + 1)); } while (0)
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_func_80012730(u32 out, u32 a1, u32 a2, u32 tag)
 {
     PP_FRAME(fp, 0x80);

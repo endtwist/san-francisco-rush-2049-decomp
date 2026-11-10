@@ -40,3 +40,20 @@ Read-only inputs: `SFRush2049-decomp/` (never written, never built),
 | `mutgate.py` | executed-line mutation over every VALIDATED function (`test.sh --mutation`) |
 | `discrim.py` | discriminating contexts (poison / read / arg perturbations of real states) -> test/cases_gate.txt |
 | `w2_evidence.sh` | relinks a wave-2 batch with the shared oracle driver and gates its cases (called by the batch test.sh) |
+
+## Merge / production tools (docs/071-merge.md)
+
+| tool | what |
+|---|---|
+| `merge.py` | the ONE production registry: wave 1 + every wave-2 batch's `list-ports` set, one entry per ROM address; keeps out wave-2 KFAIL/FAIL/UNTESTED and `data/holdback.txt`; fails on address/symbol collisions not resolved in `data/merge_policy.txt`. Run by `gamecore/ported/Makefile` (`$BUILD/merge/`) |
+| `regcheck.py` | static half of `make -C gamecore/ported regcheck`: call-site signatures / return classes vs the dispatch target, IPA register-map conflicts across lanes; `data/regcheck_allow.txt` = open baseline (stale lines fail too); `--baseline` rewrites it |
+| `xcheck_w2.sh` | hand-vs-ROM `-x` cross-check of the wave-2 functions a hand adapter shadows (called by wave2 loop/ui/vehicle test.sh) |
+| `stubs.py` | production stub inventory -> `gamecore/ported/STUBS.md` (static reach + `test/stubscan` on every real dump; roots in `data/stub_roots.txt`); run via `gamecore/ported/stubs.sh` |
+
+## Integration tools (docs/073-integration.md)
+
+| tool | what |
+|---|---|
+| `mutarchive.py` | durable mutation evidence: `data/mutation/<part>.json` (each entry stamped with its port source sha256); run by `mutgate.py` / `mutgate_w2.py`; `report.py` counts an archived entry only while the source sha matches, so `run_all.sh` alone reproduces the V3 count |
+| `data/varargs.txt` | vararg ROM functions (0x800B4360, 0x800BE9E8): regcheck accepts extra arguments after the fixed signature |
+| `merge.py` wave-2 overrides | `gamecore/ported/overrides/wave2/<batch>/<file>.c` replaces the batch's file in production; validated by `gamecore/ported/test/w2ovr.sh` |

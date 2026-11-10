@@ -33,6 +33,7 @@
  *   race_split_time         0x800D2458  oracle only (local-player path; no emulator capture)
  * ==========================================================================*/
 #include "race.h"
+#include "ported/rt/pp_rt.h"
 #include <math.h>
 #include <stdio.h>
 
@@ -62,19 +63,33 @@ static void call_distance_update(void)
 static void call_branch_remap(s32 b, s32 n, s32* ob, s32* on)
 {
     if (race_hooks.branch_remap) { race_hooks.branch_remap(b, n, ob, on); return; }
-    GC_STUB("0x800D3430 branch remap (-> 0x800D2FA8) not decompiled: branch node kept");
-    (void)b; (void)n; (void)ob; (void)on;
+    /* No hook: the ROM call itself (0x800ED2D4..0x800ED2EC in 0x800ECC18):
+     * a0 = branch, a1 = node, a2 = &branch (sp+0xC4), a3 = &node (sp+0xC0),
+     * fifth argument (sp+0x10) = 0; v0 is not used. Both out words live in
+     * 0x800ECC18's 0xF0-byte frame, modelled at the ROM's sp (PP_FRAME_ROM),
+     * so the callee (0x800D3430: race_branch_remap in branch.c in production,
+     * the ROM code under the oracle) runs at the ROM's own stack pointer. */
+    if (!pp_sp) pp_rt_init();
+    PP_FRAME_ROM(fp, 0xF0);
+    pp_st_s32(fp + 0xC4, b);
+    pp_st_s32(fp + 0xC0, n);
+    pp_st_s32(fp + 0x10, 0);
+    pp_call_v(0x800D3430u, "iiiii", "race_branch_remap", 5, pp_ai((u32)b), pp_ai((u32)n), pp_ai(fp + 0xC4u),
+              pp_ai(fp + 0xC0u), pp_ai(0));
+    *ob = pp_ld_s32(fp + 0xC4);
+    *on = pp_ld_s32(fp + 0xC0);
 }
 static f32 call_music_get(void)
 {
     if (race_hooks.music_get) return race_hooks.music_get();
-    GC_STUB("0x80001578 music volume get not wired (audio subsystem)");
-    return 0.0f;
+    /* no hook: the ROM call (jal 0x80001578, result in f0), dispatched like
+     * every other callee (production: whatever 0x80001578 resolves to) */
+    return pp_call_f(0x80001578u, "", "music_get", 0);
 }
 static void call_music_set(f32 v)
 {
     if (race_hooks.music_set) { race_hooks.music_set(v); return; }
-    GC_STUB("0x8000153C music volume set not wired (audio subsystem)");
+    pp_call_v(0x8000153Cu, "f", "music_set", 1, pp_af(v));   /* the ROM call, f12 = v */
 }
 
 /* ---- 0x8008B3C8: vec3 magnitude ------------------------------------------
@@ -92,18 +107,28 @@ f32 race_vec_mag(const f32 v[3])
  * marked REC_OUT>0 that have not finished are skipped and also do not take
  * a place in this pass. Selection sort, descending distance; ties keep the
  * earlier list entry (strict `<`, ROM `slt` at 0x800D1C40 — this is what
- * decides ties). The ROM swaps list entries with a triple XOR
- * (0x800D1CA0..0x800D1CD4), which zeroes list[i] when best == i. That entry
- * is never read again (later passes start at i+1) and the list is a stack
- * local, so the quirk has NO observable effect: a plain swap is equivalent
- * (tools/race/mutate_check.sh shows that mutation surviving every test). The
- * XOR form is kept only to mirror the disassembly. */
+ * decides ties).
+ *
+ * Both arrays are locals of the ROM's 0x48-byte frame and are modelled there
+ * (PP_FRAME_ROM on the shadow stack, docs/071 sec. 3), not as host arrays:
+ *   list s16 [cnt] at sp+0x30, indexed by the running count;
+ *   dist s32 [slot] at sp+0x18, indexed by the car's SLOT (car+0x7C6), not
+ *   by the list position. dist[6] / dist[7] therefore alias list[0..1] /
+ *   list[2..3], and a count > 12 or a slot > 11 runs past the frame into the
+ *   caller's frame — the ROM does exactly that, so the C does too (an earlier
+ *   version used host arrays list[8] / dist[8]: memory-unsafe on such states,
+ *   and blind to the aliasing; docs/071 sec. 1 demoted it).
+ * The ROM swaps list entries with a triple XOR (0x800D1CA0..0x800D1CD4),
+ * which zeroes list[i] when best == i; reproduced as written. The ROM also
+ * uses s0 / s1 without saving them (its callers are IPA-compiled around
+ * that); host C has no callee-visible equivalent. */
 void race_rank_update(void)
 {
+    if (!pp_sp) pp_rt_init();   /* hosts that never ran the pp runtime (test_race, oracle_race) */
+    PP_FRAME_ROM(fp, 0x48);
+    const u32 list = fp + 0x30, dist = fp + 0x18;
     s32 n = gc_rs8(RACE_G_NUM_CARS);
     s16 nskip = 0, cnt = 0;
-    s16 list[8];
-    s32 dist[8];
     s16 i, j;
 
     for (i = 0; i < n; i++) {
@@ -115,34 +140,52 @@ void race_rank_update(void)
             nskip++;
             continue;
         }
-        if (gc_rs8(rec + REC_LOCKED) != 1)
-            list[cnt++] = slot;
+        if (gc_rs8(rec + REC_LOCKED) != 1) {
+            pp_st_s16(list + (u32)cnt * 2u, slot);
+            cnt++;
+        }
     }
     if (cnt == 0) return;
-    for (i = 0; i < cnt; i++)
-        dist[list[i]] = (s32)gc_rf32(race_rec(list[i]) + REC_DIST);
+    for (i = 0; i < cnt; i++) {
+        s16 s = pp_ld_s16(list + (u32)i * 2u);
+        pp_st_s32(dist + (u32)(s32)s * 4u, (s32)gc_rf32(race_rec(s) + REC_DIST));
+    }
     for (i = 0; i < cnt; i++) {
         s16 best = i;
         for (j = (s16)(i + 1); j < cnt; j++)
-            if (dist[list[best]] < dist[list[j]]) best = j;
-        gc_w8(race_rec(list[best]) + REC_PLACE, (u8)(i + n - cnt - nskip));
-        list[best] ^= list[i];
-        list[i] ^= list[best];
-        list[best] ^= list[i];
+            if (pp_ld_s32(dist + (u32)(s32)pp_ld_s16(list + (u32)best * 2u) * 4u) <
+                pp_ld_s32(dist + (u32)(s32)pp_ld_s16(list + (u32)j * 2u) * 4u)) best = j;
+        u32 pb = list + (u32)best * 2u, pi = list + (u32)i * 2u;
+        gc_w8(race_rec(pp_ld_s16(pb)) + REC_PLACE, (u8)(i + n - cnt - nskip));
+        pp_st_s16(pb, (s16)(pp_ld_s16(pb) ^ pp_ld_s16(pi)));
+        pp_st_s16(pi, (s16)(pp_ld_s16(pi) ^ pp_ld_s16(pb)));
+        pp_st_s16(pb, (s16)(pp_ld_s16(pb) ^ pp_ld_s16(pi)));
     }
 }
 
 /* ---- 0x800D1CE0 race_finish_place (884 B) --------------------------------
  * Called when `slot` crosses the line on its last lap with race time t.
  * Locks the slot, then re-sorts all locked slots by finish time (bubble
- * sort, ascending) and assigns places 0..k; finally re-ranks the rest. */
+ * sort, ascending) and assigns places 0..k; finally re-ranks the rest.
+ *
+ * Both arrays are locals of the ROM's 0x88-byte frame, modelled there
+ * (PP_FRAME_ROM, as race_rank_update): list s16 [k] at sp+0x70, times f32
+ * [k] at sp+0x54. times[7] (sp+0x70) aliases list[0..1], and the music-fade
+ * path saves k (s16) at sp+0x7E = list[7] and the loop index (0) at sp+0x86
+ * around its two calls; with 8 locked records the ROM therefore sorts and
+ * places with those clobbered entries, and with more it writes past its frame.
+ * The C does the same (host arrays list[8]/times[8] were blind to the
+ * aliasing and memory-unsafe past 8). */
 void race_finish_place(s32 slot, f32 t)
 {
     u32 rec0 = race_rec(slot);
     s32 n, total;
     s16 i, k = -1, fincount = 0;
-    s16 list[8];
-    f32 times[8];
+    if (!pp_sp) pp_rt_init();   /* hosts that never ran the pp runtime (test_race, oracle_race) */
+    PP_FRAME_ROM(fp, 0x88);
+    const u32 list = fp + 0x70, times = fp + 0x54;
+#define LIST(i) (list + (u32)(s32)(i) * 2u)
+#define TIMES(i) (times + (u32)(s32)(i) * 4u)
     const f32 nine = 9.0f;
     const f32 base = gc_rf32(RACE_K_FINISH_BASE);   /* 5999.999f */
 
@@ -156,9 +199,9 @@ void race_finish_place(s32 slot, f32 t)
         u32 cc;
         if (gc_rs8(r + REC_LOCKED) != 1) continue;
         k++;
-        list[k] = s;
+        pp_st_s16(LIST(k), s);
         cc = race_car(s);                         /* car indexed by slot */
-        times[k] = gc_rf32(r + REC_FINTIME);
+        pp_st_f32(TIMES(k), gc_rf32(r + REC_FINTIME));
         if (gc_rs8(cc + CAR_KIND) == 2) {
             if (gc_rs32(RACE_G_GAME_MODE) != 2 || cc == race_car(0))
                 fincount++;
@@ -167,7 +210,7 @@ void race_finish_place(s32 slot, f32 t)
         if (gc_rs8(r + REC_OUT) > 0 && gc_rs8(cc + CAR_LAPS) < total) {
             f32 lap = gc_rf32(RACE_G_LAP_LENGTH);
             s32 q = (s32)(nine * lap);
-            times[k] = (base + (f32)q) - gc_rf32(r + REC_DIST);
+            pp_st_f32(TIMES(k), (base + (f32)q) - gc_rf32(r + REC_DIST));
         }
     }
 
@@ -176,7 +219,10 @@ void race_finish_place(s32 slot, f32 t)
             (gc_rs32(RACE_G_GAME_MODE) == 2 && fincount == 1)) {
             if (gc_rs8(RACE_G_MUSIC_DONE) == 0) {
                 gc_w8(RACE_G_MUSIC_DONE, 1);
+                pp_st_s16(fp + 0x86, 0);      /* sh t0 (loop index, 0 here), 0x86(sp) */
+                pp_st_s16(fp + 0x7E, k);      /* sh t3 (k), 0x7E(sp) = list[7] */
                 call_music_set(1.0f - call_music_get());
+                k = pp_ld_s16(fp + 0x7E);     /* reloaded after the calls */
             }
         }
     }
@@ -186,16 +232,17 @@ void race_finish_place(s32 slot, f32 t)
         for (a = 0; a < k; a++) {
             s16 m = (s16)(k - a);
             for (b = 0; b < m; b++) {
-                if (times[b + 1] < times[b]) {
-                    f32 tf = times[b]; s16 ts = list[b];
-                    times[b] = times[b + 1]; times[b + 1] = tf;
-                    list[b] = list[b + 1];   list[b + 1] = ts;
+                f32 t1 = pp_ld_f32(TIMES(b + 1)), t0 = pp_ld_f32(TIMES(b));
+                if (t1 < t0) {                /* ROM order: both lists loaded, then stored */
+                    s16 l0 = pp_ld_s16(LIST(b)), l1 = pp_ld_s16(LIST(b + 1));
+                    pp_st_f32(TIMES(b), t1); pp_st_f32(TIMES(b + 1), t0);
+                    pp_st_s16(LIST(b + 1), l0); pp_st_s16(LIST(b), l1);
                 }
             }
         }
     }
     for (i = 0; i < k + 1; i++) {
-        s16 s = list[i];
+        s16 s = pp_ld_s16(LIST(i));
         u32 r = race_rec(s);
         if (gc_rs8(r + REC_OUT) > 0 &&
             gc_rs8(race_car(s) + CAR_LAPS) < gc_rs16(RACE_G_TOTAL_LAPS))
@@ -204,6 +251,8 @@ void race_finish_place(s32 slot, f32 t)
             gc_w8(r + REC_PLACE, (u8)i);
     }
     race_rank_update();
+#undef LIST
+#undef TIMES
 }
 
 /* ---- 0x800D2054 race_lap_time_record (212 B) -----------------------------
@@ -526,7 +575,7 @@ void race_distance_update(void)
         rec = race_rec(slot);
         if (gc_rs8(rec + REC_LOCKED) == 1) continue;
 
-        p[0] = (s16)(s32)gc_rf32(car + CAR_POS + 0);
+        p[0] = (s16)(s32)gc_rf32(car + CAR_POS);
         p[1] = (s16)(s32)gc_rf32(car + CAR_POS + 4);
         p[2] = (s16)(s32)gc_rf32(car + CAR_POS + 8);
         best2 = gc_rf32(RACE_K_HUGE);
@@ -617,21 +666,22 @@ void race_distance_update(void)
             along = 0.0f;
         } else {
             s32 nxt;
-            f32 dir[3], rel[3];
+            f32 dir[3], rx, rz;
             u32 na, nb;
             race_road_next(-1, best, NULL, &nxt);
             na = road_node(nxt); nb = road_node(best);
-            dir[0] = (f32)(gc_rs16(na + 0) - gc_rs16(nb + 0));
-            dir[1] = (f32)(gc_rs16(na + 2) - gc_rs16(nb + 2));
+            /* the ROM also forms dir[1] = dy (overwritten with 0 before the
+             * normalize) and rel[1] = car y - node y (never read): not
+             * observable, so not written here (mutation: docs/066 sec. 13) */
+            dir[0] = (f32)(gc_rs16(na) - gc_rs16(nb));
             dir[1] = 0.0f;
             dir[2] = (f32)(gc_rs16(na + 4) - gc_rs16(nb + 4));
             race_vec_normalize(dir);
-            rel[0] = gc_rf32(car + CAR_POS + 0) - (f32)gc_rs16(nb + 0);
-            rel[1] = gc_rf32(car + CAR_POS + 4) - (f32)gc_rs16(nb + 2);
-            rel[2] = gc_rf32(car + CAR_POS + 8) - (f32)gc_rs16(nb + 4);
+            rx = gc_rf32(car + CAR_POS) - (f32)gc_rs16(nb);
+            rz = gc_rf32(car + CAR_POS + 8) - (f32)gc_rs16(nb + 4);
             {
-                f32 zz = dir[2] * rel[2];
-                f32 xx = rel[0] * dir[0];
+                f32 zz = dir[2] * rz;
+                f32 xx = rx * dir[0];
                 along = zz + xx;
             }
         }

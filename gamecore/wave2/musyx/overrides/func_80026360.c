@@ -18,6 +18,7 @@ static const struct { s32 mic; u32 inva; u32 b; } K[8] = {
     {  4, 0x7ADEu, 0x0147936Cu }, {  4, 0x740Cu, 0x040D6B40u },
 };
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_func_80026360(u32 a0, u32 a1, u32 a2, u32 a3)
 {
     u32 dst = a0 + 0x168u + ((u32)(s32)pp_ld_s16(a0 + 0x188u) << 4);

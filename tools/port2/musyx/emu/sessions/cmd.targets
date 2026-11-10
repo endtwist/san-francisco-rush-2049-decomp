@@ -1,0 +1,16 @@
+# ADDR NAME MAXCAP SKIP EVERY — sound-command thread 0x800992AC in play (docs/063 sec. 11): after the lock receive + every opcode handler
+80099390 cmdthr 40 0 29
+800993B4 cmdop00 6 0 13
+800993EC cmdop01 6 0 13
+8009941C cmdop02 6 0 13
+800995F0 cmdop03 6 0 13
+800996E4 cmdop04 6 0 13
+80099810 cmdop05 6 0 13
+80099878 cmdop06 6 0 13
+800998CC cmdop07 6 0 13
+80099940 cmdop08 6 0 13
+8009999C cmdop09 6 0 13
+80099A04 cmdop10 6 0 13
+80099AB0 cmdop11 6 0 13
+800154A4 func_800154A4 4 0 1
+80020274 func_80020274 4 0 1

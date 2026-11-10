@@ -54,7 +54,7 @@ func_80106B3C override
 func_8010A53C override
 func_8010B9C8 override
 func_800B4FB0 override
-func_800C813C 0 PASS 20/20 
+func_800C813C override # cand 0 + "ii" pass-through fix (docs/073 sec. 4)
 func_800F1210 override
 func_80100564 override
 world_trigger_activate 2 PASS 48/48 # (manual: k=1 refused as empty stub)

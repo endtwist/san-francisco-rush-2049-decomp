@@ -2,7 +2,7 @@ name	subsystem	verdict_before	verdict	diffs	invalid	cases_std	cases_real	cases_d
 camera_blend_between	camera	PASS	PASS	43/43	0	16	8	0	0	0	0	0	37	43	46	12	7	58%	line 52: ' < ' -> ' <= ': SURVIVED | line 44: ' + ' -> ' - ': SURVIVED | line 23: ' + ' -> ' - ': SURVIVED | line 31: ' > ' -> ' >= ': SURVIVED | line 27: ' + 12)' -> ' + 16)': SURVIVED		
 camera_cinematic_mode	camera	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	6	6	2	1	50%	line 16: '0x800B74A0u' -> '0x800B74A4u': SURVIVED		
 camera_clip_planes	camera	PASS	PASS	157/157	0	12	8	0	1	0	0	0	41	44	51	12	9	75%	line 54: ' + ' -> ' - ': SURVIVED | line 63: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': SURVIVED | line 57: ' < ' -> ' <= ': SURVIVED		
-camera_collision_avoid	camera	PASS	PASS	128/128	0	16	8	0	0	0	0	0	22	22	22	12	10	83%	line 27: ' + ' -> ' - ': SURVIVED | line 29: ' + ' -> ' - ': SURVIVED		
+contact_impulse	camera	PASS	PASS	128/128	0	16	8	0	0	0	0	0	22	22	22	12	10	83%	line 27: ' + ' -> ' - ': SURVIVED | line 29: ' + ' -> ' - ': SURVIVED		
 camera_collision_check	camera	PASS	PASS	4/4	0	2	1	0	1	0	0	0	7	8	9	1	1	100%			
 camera_dolly	camera	PASS	PASS	132/132	0	16	8	0	1	0	0	0	155	172	216	12	10	83%	line 165: ' < ' -> ' <= ': SURVIVED | line 52: ' + ' -> ' - ': SURVIVED		
 camera_follow_target	camera	KFAIL	XPASS	100/100	0	16	4	0	1	0	0	0	64	67	77	12	9	75%	line 77: ' + ' -> ' - ': SURVIVED | line 40: '0x1.4000000000000p+3f' -> '(0x1.4000000000000p+3f * 1.0001f)': SURVIVED | line 58: ' + ' -> ' - ': SURVIVED		

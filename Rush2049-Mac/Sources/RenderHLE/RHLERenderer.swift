@@ -299,10 +299,14 @@ public final class RHLERenderer {
 
     /// Encode one frame into an open render pass of `width` x `height` target
     /// pixels (colour + depth attachments in this renderer's formats). The
-    /// renderer keeps up to 3 frames of vertex data in flight.
-    public func encode(_ frame: RHLEFrame, into enc: MTLRenderCommandEncoder, width: Int, height: Int, onlyDraw: Int? = nil) {
+    /// renderer keeps up to 3 frames of vertex data in flight. `vertices`
+    /// (same count and layout as frame.vertexData) replaces the frame's own:
+    /// draw-time interpolation (gcb_hle_blend_verts, docs/065 sec. 17).
+    public func encode(_ frame: RHLEFrame, into enc: MTLRenderCommandEncoder, width: Int, height: Int, onlyDraw: Int? = nil,
+                       vertices: Data? = nil) {
         textures.beginFrame()
-        guard let vbuf = vertexBuffer(frame.vertexData) else { return }
+        let vdata = (vertices?.count == frame.vertexData.count) ? vertices! : frame.vertexData
+        guard let vbuf = vertexBuffer(vdata) else { return }
         enc.setVertexBuffer(vbuf, offset: 0, index: 0)
         enc.setCullMode(.none)    // face culling was done by the interpreter (ucode semantics)
         enc.setDepthClipMode(.clamp)  // F3DEX2.NoN: no near clipping; the RDP clamps z (HUD 3D icons)
@@ -458,7 +462,7 @@ public final class RHLERenderer {
 
     /// Render the frame into a width x height RGBA8 image (tools, tests).
     public func render(_ frame: RHLEFrame, width: Int, height: Int, clear: SIMD4<Double> = .init(0, 0, 0, 1),
-                       onlyDraw: Int? = nil) -> [UInt8]? {
+                       onlyDraw: Int? = nil, vertices: Data? = nil) -> [UInt8]? {
         let cd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: colorFormat, width: width, height: height, mipmapped: false)
         cd.usage = [.renderTarget, .shaderRead]
         cd.storageMode = .shared
@@ -477,7 +481,7 @@ public final class RHLERenderer {
         rp.depthAttachment.clearDepth = 1.0
         rp.depthAttachment.storeAction = .dontCare
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return nil }
-        encode(frame, into: enc, width: width, height: height, onlyDraw: onlyDraw)
+        encode(frame, into: enc, width: width, height: height, onlyDraw: onlyDraw, vertices: vertices)
         enc.endEncoding()
         cb.commit()
         cb.waitUntilCompleted()

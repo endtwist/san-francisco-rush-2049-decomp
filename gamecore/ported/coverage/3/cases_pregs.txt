@@ -2,7 +2,7 @@
 # registers so a parent that takes arguments runs on real objects/parameters; args= IPA maps
 # for -O3 static callees found by ROM read-before-write analysis at entry (tools/ipascan.py);
 # slot-0..15 stack replication). The target is entered only by the ROM's own call.
-#  - particle_system: real render path (Input_ProcessGameplayPad 0x800A04C4 / func_8009F058) on
+#  - track_geometry_process: real render path (Input_ProcessGameplayPad 0x800A04C4 / func_8009F058) on
 #    race/menu dumps; IPA map from the call site 0x8009E5F0 (gp = caller slot sp+0, node = s7,
 #    view = t0, pal = t1).
 #  - deflate internals (subsystems inflate/physics, misnamed car_crash_*): compress() 0x800AAE68
@@ -10,8 +10,8 @@
 #    windowBits 10, memLevel 4, out len = in len) on real RAM bytes; output into the zero region
 #    0x80740000 (inside the compared 8 MB). Input bytes are real RAM but not a real ghost record:
 #    no dump holds a pending ghost (*(0x80140800) is 0 in all 1798 dumps scanned).
-capture particle_system ${ROOT}/gamecore/ported/coverage/3/fixtures/content_car_12_race.bin.gz 800A04C4 8 60 args=sp+0,a1,a2,a3,s7,t0,t1 # real render path (game frame render entry Input_ProcessGameplayPad), IPA map from the call site 0x8009E5F0
-capture particle_system ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 8009F058 8 args=sp+0,a1,a2,a3,s7,t0,t1 # std context + IPA map
+capture track_geometry_process ${ROOT}/gamecore/ported/coverage/3/fixtures/content_car_12_race.bin.gz 800A04C4 8 60 args=sp+0,a1,a2,a3,s7,t0,t1 # real render path (game frame render entry Input_ProcessGameplayPad), IPA map from the call site 0x8009E5F0
+capture track_geometry_process ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 8009F058 8 args=sp+0,a1,a2,a3,s7,t0,t1 # std context + IPA map
 capture func_800AA028 ${ROOT}/gamecore/ported/coverage/3/fixtures/content_car_12_race.bin.gz 800AAE68 3 pregs=a0:0x8013A028,a1:0x300,a2:0x80740000,a3:0x300,sp+16:9,sp+20:10,sp+24:4 # compress() with the game's parameters (func_800CC50C @0x800CC5DC: level 9, windowBits 10, memLevel 4, out len = in len) on real RAM bytes 0x8013A028+0x300
 capture func_800AA224 ${ROOT}/gamecore/ported/coverage/3/fixtures/content_car_12_race.bin.gz 800AAE68 3 pregs=a0:0x80144030,a1:0x1200,a2:0x80740000,a3:0x1200,sp+16:9,sp+20:10,sp+24:4 args=a1,a0 # compress() with the game's parameters (func_800CC50C @0x800CC5DC: level 9, windowBits 10, memLevel 4, out len = in len) on real RAM bytes 0x80144030+0x1200; IPA map from ROM read-before-write at entry
 capture func_800AA224 ${ROOT}/gamecore/ported/coverage/3/fixtures/content_car_12_race.bin.gz 800AAE68 3 pregs=a0:0x80700000,a1:0x900,a2:0x80740000,a3:0x900,sp+16:9,sp+20:10,sp+24:4 args=a1,a0 # compress() with the game's parameters (func_800CC50C @0x800CC5DC: level 9, windowBits 10, memLevel 4, out len = in len) on real RAM bytes 0x80700000+0x900; IPA map from ROM read-before-write at entry

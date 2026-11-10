@@ -21,7 +21,9 @@
 #include "m64p_plugin.h"
 #include "m64p_debugger.h"
 
-#define HOME "/tmp/m64-w2-musyx"
+/* W2_HOME overrides the home (each lane its own emulator copy, e.g. /tmp/m64-audio/w2) */
+static const char *home_path(const char *leaf) { static char b[4][512]; static int k; const char *h = getenv("W2_HOME"); k = (k + 1) & 3;
+    snprintf(b[k], sizeof b[k], "%s%s", h && *h ? h : "/tmp/m64-w2-musyx", leaf); return b[k]; }
 typedef m64p_error (*pfn_CoreStartup)(int, const char*, const char*, void*, ptr_DebugCallback, void*, ptr_StateCallback);
 static m64p_error (*DoCommand)(m64p_command, int, void*);
 static void *(*MemGetPointer)(int);
@@ -191,7 +193,7 @@ int main(int argc, char **argv)
             T[NT].effect = md[0] == 'e'; NT++; }
     }
     if (tf) fclose(tf);
-    void *core = dlopen(HOME "/libmupen64plus.dylib", RTLD_NOW);
+    void *core = dlopen(home_path("/libmupen64plus.dylib"), RTLD_NOW);
     if (!core) { fprintf(stderr, "dlopen core: %s\n", dlerror()); return 1; }
     pfn_CoreStartup Startup = (pfn_CoreStartup)sym(core, "CoreStartup");
     DoCommand = sym(core, "CoreDoCommand");
@@ -205,10 +207,10 @@ int main(int argc, char **argv)
     FILE *rf = fopen(argv[1], "rb"); if (!rf) { fprintf(stderr, "ROM\n"); return 1; }
     fseek(rf, 0, SEEK_END); long n = ftell(rf); fseek(rf, 0, SEEK_SET);
     unsigned char *rom = malloc(n); if (fread(rom, 1, n, rf) != (size_t)n) return 1; fclose(rf);
-    if (Startup(0x020000, HOME "/cfg", "/opt/homebrew/Cellar/mupen64plus/2.6.0/share/mupen64plus", NULL, DebugCallback, NULL, StateCallback)) return 1;
+    if (Startup(0x020000, home_path("/cfg"), "/opt/homebrew/Cellar/mupen64plus/2.6.0/share/mupen64plus", NULL, DebugCallback, NULL, StateCallback)) return 1;
     SetCallbacks(dbg_init, dbg_update, dbg_vi);
     if (DoCommand(M64CMD_ROM_OPEN, (int)n, rom)) { fprintf(stderr, "ROM_OPEN\n"); return 1; }
-    const char *plugins[] = { HOME "/w2nullvideo.dylib", HOME "/w2input.dylib",
+    const char *plugins[] = { home_path("/w2nullvideo.dylib"), home_path("/w2input.dylib"),
         "/opt/homebrew/Cellar/mupen64plus/2.6.0/lib/mupen64plus/mupen64plus-rsp-hle.dylib" };
     m64p_plugin_type types[] = { M64PLUGIN_GFX, M64PLUGIN_INPUT, M64PLUGIN_RSP };
     for (int i = 0; i < 3; i++) {

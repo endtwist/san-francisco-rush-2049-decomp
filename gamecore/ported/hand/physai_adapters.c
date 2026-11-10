@@ -18,6 +18,10 @@
  * AI driver 0x800E4B58 and the path search, which pass them as plain
  * arguments in that order (as do the wave2/vehicle generated callers), so
  * the adapters take them as o32 arguments.
+ * 0x800C5644 (car body vs one collision face, recursive; the decomp's
+ * "camera_play_script" label is wrong) takes o32 a0..a2 as its caller
+ * 0x800C6404 passes them; its recursion goes through pp_call, i.e. back
+ * through this table.
  * Not registered: 0x8008B3C8 (|v|): already registered as race_vec_mag by
  * hand_adapters.c; phys_ground_speed is the same function.
  *
@@ -45,6 +49,7 @@ static PPRet hp_phys_contact_impulse(const PPArg *a)
 {
     RET0; phys_contact_impulse(AI(0), AI(1), AI(2), a[3].v.f, AI(4), AI(5), AI(6), AI(7)); return r;
 }
+static PPRet hp_phys_face_contact(const PPArg *a) { RET0; phys_face_contact(AI(0), AI(1), AI(2)); return r; }
 static PPRet hp_ai_path_search(const PPArg *a) { RET0; ai_path_search(AI(0), AI(1), AI(2)); return r; }
 static PPRet hp_ai_path_nearest(const PPArg *a)
 {
@@ -66,6 +71,7 @@ HI(E2F00, "phys_input_smooth",   0x800E2F00u, "i",        'v', hp_phys_input_smo
 HI(E31D4, "phys_pre_sub",        0x800E31D4u, "i",        'v', hp_phys_pre_sub)
 HI(CF290, "phys_flag_reset",     0x800CF290u, "i",        'v', hp_phys_flag_reset)
 HI(CED3C, "phys_phase_a_tail",   0x800CED3Cu, "i",        'v', hp_phys_phase_a_tail)
+HI(C5644, "phys_face_contact",   0x800C5644u, "iii",      'v', hp_phys_face_contact)
 HI(E4B58, "ai_drive",            0x800E4B58u, "i",        'v', hp_ai_drive)
 HI(E398C, "ai_steer_target",     0x800E398Cu, "i",        'v', hp_ai_steer_target)
 HI(E451C, "ai_path_search",      0x800E451Cu, "iii",      'v', hp_ai_path_search)
@@ -74,7 +80,7 @@ HI(E4300, "ai_path_nearest",     0x800E4300u, "iiiii",    'i', hp_ai_path_neares
 static const PPPortInfo *const pp_hand_physai_registry[] = {
     &hpi_CF06C, &hpi_E23A4, &hpi_E1C30, &hpi_E1AA0, &hpi_E15A0, &hpi_E1540, &hpi_E114C, &hpi_C6404,
     &hpi_C6AA0, &hpi_BCEE4, &hpi_E2F00, &hpi_E31D4, &hpi_CF290, &hpi_CED3C, &hpi_E4B58, &hpi_E398C,
-    &hpi_E451C, &hpi_E4300,
+    &hpi_E451C, &hpi_E4300, &hpi_C5644,
     0 };
 
 /* Auto-discovery entry point (docs/059 sec. 12). */

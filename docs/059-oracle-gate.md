@@ -456,3 +456,151 @@ Open: port.py varargs model (`car_stats_display` with extra args); `audio_frame_
 path (needs an OS-level harness: PI DMA + message queues); `func_80098FB8` (loop) evidence lines
 are re-findable now that `audio_pitch_adjust`'s s0 map exists (rerun `evidence_ctx.py --batch
 loop --names func_80098FB8`); new real captures for the wave-2 V1-only functions.
+
+## 14. Port hygiene and new evidence (ported lane, batch 8)
+
+Build dir `GC_BUILD_DIR=/tmp/ported-build6`, `M64CTL=$PWD/dumps/m64ctl`. All suites green:
+`gamecore/ported/test.sh` (production smoke 1483/1483, regcheck 0 errors, oracle 0 FAIL, 34,812
+agreeing differentials), `gamecore/ported/shims/test.sh` (35 PASS, smoke 220/220, chains incl.
+`race_init`), `gamecore/wave2/{loop,ui,vehicle,world}/test.sh` (0 FAIL, xchecks pass),
+`gamecore/wave2/musyx/test.sh` (run read-only for the count).
+
+### 14.1 func_800C813C "ii" folded into the loop batch
+
+The integration override of docs/073 sec. 4 is now the batch's own hand fix
+`gamecore/wave2/loop/overrides/func_800C813C.c` (choice.txt `override`; gen/registry.c and
+gen/sources.mk as `gen.py select` writes them — the select run's re-stamping of 46 unrelated gen
+files by port.py 1.4 was reverted to keep their mutation shas). The 40 designed a0/a1 lines moved to
+`gamecore/wave2/loop/test/cases_designed.txt`, passed by `loop/test.sh` to the shared-driver
+evidence step. `gamecore/ported/overrides/wave2/loop/func_800C813C.c` is deleted; `w2ovr.sh` reports
+0 integration overrides (`test/cases_w2ovr.txt` keeps only its header). Result: func_800C813C
+PASS 60/60 VALIDATED (V1: 7/22 ROM branch outcomes; mutation 4/8).
+
+### 14.2 Evidence names for misnamed registry entries
+
+`tools/port/data/names.tsv` (PART ADDR SYMBOL NAME # evidence) is the one table; the decomp symbol
+names stay evidence for boundaries only. 23 rows; names follow the validated hand port of the
+owning lane at the same address where one exists:
+
+| addr | was | now | evidence |
+|---|---|---|---|
+| 0x800ACA9C | handbrake_apply | coll_quad_find | docs/044 1.2: climb QNode.next to the node containing (x,y), descend via 0x800AC9BC; the wheel ground query's collision-poly fetch |
+| 0x800BCEE4 | camera_collision_avoid | contact_impulse | docs/067 (physics/pa_contact_impulse.c) |
+| 0x8009DC50 / DD18 / DD88 | track_collision / _edge / _wall | scene_chain_visible / scene_node_visible / scene_walk | docs/044 1.1, docs/065: render scene walker, no collision |
+| 0x800C6AA0 | entity_update | wheel_force | docs/067, docs/044 1.2 |
+| 0x800C2BE0 | camera_scene_manager | race_stunt_frame | docs/066, docs/048 |
+| 0x800EC2F8 | world_physics_tick | race_init | docs/066 |
+| 0x800D1CE0 | car_setup_confirm | race_finish_place | docs/066, docs/043 |
+| 0x800F93A0 | render_large_objects | race_drone_catchup | docs/066 |
+| 0x800CF290 | menu_video_settings | matrix_renormalise | docs/067 |
+| 0x800CED3C | menu_audio_settings | car_car_contact | docs/067 (phase A tail) |
+| 0x800D24C8 | race_countdown_display | race_passed_checkpoint | docs/066, docs/043 |
+| 0x800ECC18 | world_gravity_apply | race_distance_update | docs/066, docs/043 |
+| 0x800EC0DC | race_init_helper | race_frame_players | docs/066 |
+| 0x800E2A64 | object_update_full | car_physics_pipeline | docs/067 sec. 2, docs/040 A.3 |
+| 0x8009C8F0 | particle_system | track_geometry_process | docs/044 1.1 (the symbol_addrs name is right, the matched C symbol is not) |
+| wave-2 ui 0x800D3B28 / 0x800A377C / 0x800FBF88 | stunt_combo_display / track_render_process / countdown | race_respawn_place / pak_manager / race_state_update | docs/066, docs/048 |
+| wave-2 vehicle 0x800C6404 / 0x800FA9B4 / 0x80096734 | camera_victory / render_viewport_init / entity_lod_select | wheel_pre_pass / race_frame_update / dl_relocate | docs/067, docs/066, docs/044 |
+
+- **Applied: the 17 wave-1 rows** (`tools/port/rename.py`, idempotent): port files and their
+  identifiers (`tools/port/names.py canon()`; decomp references — `src/...` paths, `file.c:symbol`
+  — are kept), registry.c / sources.mk / manifest.json, fninfo.tsv, every gating case / map / data
+  file (test/, coverage/, tools/port/data/*.txt), the mutation archive keys, and the
+  `pp_lookup_name` roots of the shim tests. `functable.json` stays keyed by the decomp symbol (port.py
+  resolves symbols through it, unmodified) and carries `name`; `gen_all.py` ports the symbol and emits
+  it under the name, `functable.py` re-applies names.tsv, `discover.py` keys by name. Checked: a full
+  `gen_all.py` run reproduces every gen/ source byte for byte. `romslots.txt` (a port.py input) stays
+  keyed by symbol. Other ports' `pp_call` labels are diagnostic strings of their own sources and were
+  not touched (that would change their evidence). The 14 renamed ports with mutation entries were
+  re-measured by `mutgate.py --names` (54/76 killed), not re-stamped: wave-1 V3 stays 327 -> 333 below.
+- **Recorded, not applied: the 6 wave-2 rows.** Their batches key ~10 more artefacts by inventory name
+  (selection.json, emu session targets, triage.json, unvalidated/registry_all.c, hand/ wrappers of
+  tools/port2); they belong with the next regen of each batch (`tools/port2/batches/<b>.txt` column 2).
+
+### 14.3 States of the booted game (tools/port/bootcap.sh)
+
+`tools/port/bootcap.c` boots the decompiled game exactly as `tools/playable/run` (its source list is
+read from that script; tools/playable is not edited), writes the 8 MB mirror at chosen fields and the
+ports the run enters (`pp_port_reach_hook`, a NULL-default observer added to `rt/pp_registry.c`
+`pp_run_port`). Archived in `dumps/ported/boot/`: 24 states (title 300/800, race-script
+150..2399 incl. players screen 430/600/1200/2399, menu_audio / menu_options / menu_video, battle
+1200, attract 200/400/580/598/600) and `<script>.reach.txt` (title 345 ports reached, menus ~525,
+race 517). Union: 541 ports; 113 of them in this lane's parts (wave 1 + loop/ui/vehicle/world) were V1-only, VACUOUS or UNTESTED (musyx: audio lane).
+These are starting states only: ROM code and C port run from the identical state.
+
+### 14.4 Real captures on the new states (tools/port/newcaps.py)
+
+For every VACUOUS / V1-only function (wave 1: `$GCB/ported/report.tsv`; `--batch B`: the batch's
+evidence report, its oracle, options and IPA map): `survey` finds capture parents on the new states
+(`dumps/ported/boot`, `dumps/physai/walls`, `dumps/physai/race`, `dumps/render/live`), every
+candidate runs ROM vs C (`oracle -S`), and a line is kept only if the port agrees and it adds
+evidence the function lacked (ROM-written bytes / new ROM branch outcomes / a second dump),
+greedily over the function's existing lines. Output `test/cases_gate_newcaps.txt` per part, gating
+(wave 1 via gather_cases' `cases_gate*` glob, wave 2 via `w2_evidence.sh`).
+
+| part | lines | functions | of which on booted-game states |
+|---|---|---|---|
+| wave1 | 45 | 32 | 2 |
+| loop | 24 | 8 | 3 |
+| ui | 19 | 10 | 2 |
+| vehicle | 25 | 15 | 3 |
+| world | 13 | 6 | 1 |
+
+Level changes: wave 1 `car_car_contact`, `entity_transform_calc`, `func_8008B640`, `func_80091B00`,
+`func_800950AC`, `func_800B2BDC` V1 -> V3, `entity_collision_detect`, `func_800C4180`,
+`resource_type_select` V1 -> V2; loop `func_800E847C` -> V3, `func_800E7FA0` -> V2,
+`func_80108F40` VACUOUS -> V1; ui `mode_select_input` VACUOUS -> V2, `func_800DFBA0` VACUOUS -> V1;
+vehicle `func_8010E8B4` -> V3, `func_800E4B58` -> V2. Mutation measured for every newly V2 function.
+
+**Finding (fixed): wave-2 ui `menu_controller_remap` 0x800CF69C** (a misnomer: the per-frame car
+reset check run from race_frame_update 0x800FA9B4). On 9 emulator battle / track-2 states the ROM
+writes 38 B (vehicle+1740 state = 1, then 0x800C54F0's re-placement), the port 0 B. The chosen
+attempt bounds its car loop by the s8 at **0x80152544**; the ROM reads **0x80152744**
+(0x800CF744 `lui v1,0x8015` / 0x800CF748 `lb v1,0x2744(v1)`, the car count every other port reads).
+0x80152544 is 0 on race states, so the loop never ran: no car was ever reset. Fixed as
+`gamecore/wave2/ui/overrides/menu_controller_remap.c` (copied to gen/ as choose.py does): PASS on all
+old lines + 3 kept new lines (still V1: branch outcomes). The second candidate finding,
+`mode_select_input` on track-2 states, was this tool's own error (capture lines without the
+function's IPA map s0,f12,f28; newcaps now takes `args=` from the function's existing captures,
+else the batch's `-a` map) — with the map it agrees and is V2.
+
+What the zero-argument survey cannot give: the 236 wave-1 VACUOUS (154 are `jr ra` / no-effect
+bodies; pure float helpers such as func_8008C680/8008C720 atan pieces return a value but call a
+helper, so the return-only rule does not apply) gained nothing; the reached parents call them with
+the same early-out arguments.
+
+### 14.5 Count and boot gate
+
+`python3 tools/port/report.py` (default scripts, this build dir; docs/070):
+
+| | ported | V2+ | V1 only | V2 | V3 | VACUOUS | KFAIL | UNTESTED |
+|---|---|---|---|---|---|---|---|---|
+| start (after 14.1-14.2) | 1604 | 638 | 466 | 225 | 413 | 346 | 13 | 141 |
+| end | 1604 | **652** | 455 | 231 | **421** | 343 | 13 | 141 |
+
+`tools/playable/run --modes` frames before the first own stub, start -> end (the boot lane's players
+screen landed meanwhile; first own stub moved 0x8039842C -> 0x80394DD8, same field):
+
+| mode | start | end |
+|---|---|---|
+| title (900 fields) | 439, 0 stubs | 439, 0 stubs |
+| title_menu / menu_audio / menu_options | 591 / 892 / 892 | 591 / 892 / 892 |
+| menu_video | 243 | 243 |
+| race / battle / stunt / obstacle | 203 | 203 |
+| attract | 291 (DIED field 601) | 291 (DIED field 601) |
+
+### 14.6 Other fixes
+
+- `tools/port/xcheck_w2.sh`: links only the production shim objects (shims/test.sh builds
+  `shim_oracle.o` into the same directory; the vehicle xcheck failed to link after a shims run).
+- `tools/port/w2_evidence.sh`: adds `test/cases_gate_newcaps.txt` like `cases_gate_evidence.txt`.
+
+### 14.7 Open
+
+- attract DIES at field 601 (state 4 -> 8) inside the ui port `playgame_state_change` 0x800CA3B4
+  after `func_80095EF4` returns (NULL record + 12). States 598/600 archived
+  (`dumps/ported/boot/attract_f00598/600.bin.gz`); a direct call with 0x801174B4 poked to 8 makes the
+  oracle process itself die (fatal pp_fault outside the guarded run) — the next step is a capture
+  under the real caller. Pre-existing (same field at the start of the batch).
+- the 6 wave-2 renames (14.2); perturbation rounds (`evidence_ctx.py`) seeded from the new real
+  contexts instead of the 8 reference fixtures.

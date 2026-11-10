@@ -114,7 +114,8 @@ int main(int argc, char **argv)
     pp_sp = sp; pp_prefer_ports = 0;
     g_side = 1; g_hits = 0;
     jmp_buf jb; int cfault = 0; pp_fault_jmp = &jb;
-    if (setjmp(jb) == 0) info->fn(args); else cfault = 1;
+    pp_port_reset();
+    if (setjmp(jb) == 0) pp_run_port(info, args); else cfault = 1;
     pp_fault_jmp = NULL;
     int cstopped = cfault && strstr(pp_fault_msg, "stopped at") != NULL;
     long nd = 0; uint32_t first = 0;

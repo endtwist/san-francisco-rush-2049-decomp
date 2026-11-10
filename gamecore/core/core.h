@@ -280,10 +280,23 @@ void* osPhysicalToVirtual(u32 addr);
 
 /* ---- 6. stubs + test helpers -------------------------------------------- */
 /* Usage: GC_STUB("0x8009DC50 track collision not decompiled");
- * Prints "STUB: <file>:<line> <why>" to stderr the first time it executes. */
+ * Prints "STUB: <file>:<line> <why>" to stderr the first time it executes and
+ * counts EVERY execution (docs/073 sec. 7): per-site totals are cumulative for
+ * the process (nothing resets them); gc_stub_frame_mark() starts a per-frame
+ * window that gc_stub_frame_total() / GcStubSite.count - .mark report. */
+typedef struct GcStubSite {
+    const char* file; int line; const char* why;
+    long count;                 /* cumulative executions */
+    long mark;                  /* count at the last gc_stub_frame_mark() */
+    struct GcStubSite* next;    /* registration order (first hit first) */
+} GcStubSite;
 void gc_stub_note(const char* file, int line, const char* why);
-#define GC_STUB(why) do { static int gc__once_; if (!gc__once_) { gc__once_ = 1; \
-    gc_stub_note(__FILE__, __LINE__, (why)); } } while (0)
+void gc_stub_hit(GcStubSite* site, const char* file, int line, const char* why);
+const GcStubSite* gc_stub_sites(void);   /* list head, first-hit order */
+long gc_stub_total(void);                /* cumulative executions, all sites */
+void gc_stub_frame_mark(void);
+long gc_stub_frame_total(void);          /* executions since the last mark */
+#define GC_STUB(why) do { static GcStubSite gc__site_; gc_stub_hit(&gc__site_, __FILE__, __LINE__, (why)); } while (0)
 
 /* Fatal error with message (used by accessors for out-of-range addrs). */
 void gc_fatal(const char* fmt, ...)

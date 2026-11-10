@@ -6,6 +6,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 u32 pp_func_8001989C(u32 a0)
 {
     u32 w = pp_ld_u32(a0);

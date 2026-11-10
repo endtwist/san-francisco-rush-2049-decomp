@@ -76,7 +76,14 @@ static PPRet hb_800F7E70(const PPArg *a) { RET0; (void)a; m_800F7E70_score_reset
 static PPRet hb_800C55E4(const PPArg *a) { RET0; m_800C55E4_kill_credit((s32)AI(0), (s32)AI(1), (s32)AI(2)); return r; }
 static PPRet hb_8010C974(const PPArg *a) { RET0; { PP_FRAME(fp, 0x188); b_8010C974_bomb(AI(0), (s32)AI(1), fp); } return r; }
 
-#define HI(id, nm, ad, sg, rt, fn) static const PPPortInfo hbi_##id = { nm, ad, sg, rt, 32, fn, 'h' };
+/* Registration fix (docs/073 sec. 1): an image-B function is only that
+ * function while image B is resident (the front end shares the addresses).
+ * Overlay-range entries dispatch through pp_ovl_dispatch(2, ...): image B
+ * resident -> the battle port; otherwise the resident image's code (ROM in
+ * validation, loud stub in production). Main-image entries run directly. */
+#define HI(id, nm, ad, sg, rt, fn) \
+    static PPRet hbo_##id(const PPArg *a) { return ((ad) >= PP_OVL_LO && (ad) < PP_OVL_HI) ? pp_ovl_dispatch(2, fn, a) : fn(a); } \
+    static const PPPortInfo hbi_##id = { nm, ad, sg, rt, 32, hbo_##id, 'h' };
 HI(A400,  "ovl2_empty_8038A400", 0x8038A400u, "", 'v', hb_b_8038A400)
 HI(A408,  "battle_scorch_place", 0x8038A408u, "ii", 'v', hb_8038A408)
 HI(A8CC,  "battle_scorch_reset", 0x8038A8CCu, "", 'v', hb_b_8038A8CC_scorch_reset)

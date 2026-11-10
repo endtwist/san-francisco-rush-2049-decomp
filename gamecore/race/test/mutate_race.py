@@ -16,7 +16,9 @@ GC = os.path.abspath(os.path.join(RACE, ".."))
 sys.path.insert(0, HERE)
 from mutate_hand import mutants  # noqa: E402
 
-CFLAGS = "-std=c11 -O2 -ffp-contract=off -w".split()
+CFLAGS = "-std=gnu11 -O2 -ffp-contract=off -w".split()
+# race.c keeps ROM frames on the pp_rt shadow stack (race_rank_update)
+PPINC = ["-I" + os.path.join(GC, "core"), "-I" + GC, "-I" + os.path.join(GC, "ported", "rt")]
 
 
 def ranges(lines, funcs):
@@ -27,6 +29,10 @@ def ranges(lines, funcs):
         en = next(i for i in range(st + 1, len(lines)) if lines[i].startswith("}")) + 1
         out.append((st, en))
     return out
+
+
+PPRT = [os.path.join(GC, "ported", "rt", "pp_registry.c"), os.path.join(GC, "ported", "rt", "pp_fallback_stub.c"),
+        os.path.join(HERE, "pp_empty_registry.c")]
 
 
 def main():
@@ -46,7 +52,7 @@ def main():
         c = os.path.join(d, "race.c")
         open(c, "w").write(text)
         o = os.path.join(d, "race.o")
-        if subprocess.run(["cc", "-c"] + CFLAGS + ["-I" + RACE, c, "-o", o], capture_output=True).returncode:
+        if subprocess.run(["cc", "-c"] + CFLAGS + ["-I" + RACE] + PPINC + [c, "-o", o], capture_output=True).returncode:
             return None, None
         return o, hashlib.sha1(open(o, "rb").read()).hexdigest()
 
@@ -62,7 +68,7 @@ def main():
             return k, "equivalent"
         exe = os.path.join(scratch, "m%d" % k, "oracle")
         r = subprocess.run(["cc"] + CFLAGS + ["-o", exe, os.path.join(HERE, "oracle_race.c"), os.path.join(HERE, "mipsi.c"), o,
-                                               os.path.join(GC, "core", "core.c"), os.path.join(GC, "core", "os_shim.c"), "-lm"],
+                                               os.path.join(GC, "core", "core.c"), os.path.join(GC, "core", "os_shim.c")] + PPINC + PPRT + ["-lm"],
                            capture_output=True)
         if r.returncode:
             return k, "uncompilable"

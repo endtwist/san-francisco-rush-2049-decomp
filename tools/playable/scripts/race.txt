@@ -1,0 +1,14 @@
+# fields 2400
+# race (SINGLE RACE): boot -> start-up screen -> title; START (300) -> state 4; START (360) -> main menu (0x10, rows
+# PLAYERS / RECORDS / OPTIONS / AUDIO / VIDEO / WEB SITE / CHEATS / DEBUG / PATH EDITOR / EXIT GAME, read
+# from the ported menu text 0x803ADDA8); A (420) on PLAYERS -> players screen (0x20); A (480) -> SELECT MODE
+# (0x40, items SINGLE RACE / PRACTICE / GHOST RACE / CIRCUIT / STUNT / OBSTACLE / BATTLE); 0 x D-pad down
+# and A -> SELECT TRACK (0x80); A -> car select (0x100); A -> race load (0x40000) (docs/072 sec. 5).
+300 1000 0 0 6
+360 1000 0 0 6
+420 8000 0 0 6
+480 8000 0 0 6
+540 8000 0 0 6
+600 8000 0 0 6
+660 8000 0 0 6
+720 8000 0 0 6

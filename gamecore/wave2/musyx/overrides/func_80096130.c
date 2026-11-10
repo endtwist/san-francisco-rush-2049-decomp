@@ -8,6 +8,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_func_80096130(s32 index)
 {
     u32 slot = 0x80156D38u + (u32)index * 20u;

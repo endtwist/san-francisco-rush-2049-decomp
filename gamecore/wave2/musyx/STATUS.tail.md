@@ -79,10 +79,32 @@ tools/port2/musyx/try.py NAME MUTANT.c`): every surviving mutant was checked to 
 | func_8001F13C | voice allocation / stealing / free list | 3888 (8 perturbations x ids x prio x max x class, two priority levels) | 9 / 1 (second-loop early stop: equivalent) |
 | func_80012730 | sample range -> cache-line pieces + PI DMA requests | 148 (resident, top-up, new lines, 3/4 pieces) | 7 / 5 (s4 == 0 garbage path, equal-source order, spills only a 4th phase-1 piece would clobber, 0x600 boundary: equivalent) |
 
-Evidence gate after these: 213 PASS VALIDATED (was 204), 0 FAIL. Still **not decompiled**:
-`func_80012D18` (3148 B, called once from the per-frame synth at 0x80013A78) and
-`func_8001A658` (2812 B, the per-voice update loop: SoundMacro VM call, LFO/envelope
-updates, 26 calls) — both "NOT BUILT" in the table.
+Evidence gate after these: 213 PASS VALIDATED (was 204), 0 FAIL.
+
+### Audio-to-sound pass (2026-11-09, docs/063 sec. 7-9)
+
+The rest of the engine residue and the stubs the decompiled audio path hits when it runs
+natively (tools/audio/native, reach order), hand decompiled from the disassembly. All are
+VALIDATED by the shared evidence oracle; `status.py` now takes the evidence-oracle verdict for
+a function the batch oracle cannot run (no patch= support): those rows say "evidence oracle
+only". Designed cases: `tools/port2/musyx/designed_audio.py` (called by designed.py).
+
+| function | what | cases (pass) | branch outcomes | notes |
+|---|---|---|---|---|
+| func_80012D18 | one voice state -> SFD voice record (3148 B) | 111 real + loop-edge grid / formats / resident (1,400+) | 59..68 / 92 | ceiling ~70/92: 22 outcomes are IDO trap guards (div by the constant 192, the f64->u32 sequence's IRIX arm, s32/32 rounding of a masked value) that cannot execute on the R4300 |
+| func_8001A658 | per-voice update + group faders (2812 B) | 20 real + 350 designed | 110 / 130 (85 %) | |
+| func_80013DEC | audio frame callback (nonmatching attempt, now oracle-checked) | 126+ designed on 4 dumps + frame-safe queue state | 30+ / 40 | every subframe-loop arm incl. wrap / cap |
+| func_80014650 | engine lock release (osJamMesg 0x80038368) | 21 | — | |
+| func_8002C5E0 | D-cache line walk (cache 0xD), returns the end | 35 | 2 / 2 | first loud stub of the native run |
+| func_800277D0 | GSM RPE decoding + grid positioning (asm island) | 78 | 8 / 8 | |
+| func_800278C4 | GSM long-term synthesis (asm island) | 77 | 8 / 8 | |
+| func_80027B44 | GSM short-term synthesis + de-emphasis (asm island, 4 interpolation phases) | 44 | — | the island has no saturation in the lattice: modelled |
+| func_80018B3C | sequencer tempo-map seek | 28 | | |
+| func_800A5D34 | game-side audio start-up (creates the DMA-list and audio threads, resources 6/7/8, engine start) | 55 (36 REF-invalid) | | the boot's first audio stub (docs/072 sec. 6); first-call path checked with the running thread at priority 0x7F |
+
+Real contexts for every function the native run executes: `capture NAME DUMP 80013DEC 4
+pre=<frame-safe state>` on the menuwav and song dumps (dumps/musyx/rec/menuwav,
+dumps/musyx/songs), 113 functions (tools/port2/musyx/native_reach.txt).
 
 Also: `func_800B59F0` had a passing candidate (cloud/work/frontier/w10e best.c, 68/68) that the
 first selection run missed (no context at selection time); re-selected. All 68 contexts take its

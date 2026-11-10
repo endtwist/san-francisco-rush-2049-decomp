@@ -20,3 +20,20 @@
 MusyX audio task and the reference block the forwarded HLE plugin writes; comparison only).
 `rec/run.sh SESSION FRAMES` records `rec/sched/SESSION.sched`; `rec/validate.sh` checks
 `gamecore/audio/mixer.c` against the recordings (N64-rate per-subframe + 48 kHz metrics).
+
+## native/ — the decompiled engine, headless (docs/063 sec. 8)
+
+- `native/build.sh`: production library (`gamecore/ported make lib`) + any musyx batch port
+  production lacks (`gen_table.py`, every musyx call counted) + `gamecore/audio`.
+- `native/native DUMP FRAMES OUTDIR [ROM]`: runs `gc_audio_vi_tick` per VI frame from a real
+  RDRAM dump; writes `native48.wav` (48 kHz, the app path), `native22.wav` (N64 rate), `sfd.bin`
+  (every SFD + referenced sample bytes), `calls.tsv`; lists loud stubs hit.
+- `native/compare_sfd.py`, `native/snr.py`, `native/prove.sh` (the gate: SFDs identical to the
+  emulator's, audio within the sec. 4 tolerances).
+
+## rec/ additions
+
+- `M64STATE=path`: load an archived savestate at frame 0 (other lanes' `dumps/*/states`).
+- `M64POKE="frame:addr:hexbytes;..."`: designed RDRAM writes.
+- `run.sh` wall-clock cap `M64REC_TIMEOUT` (default 60 s).
+- Song routes and captures: docs/063 sec. 9, `dumps/musyx/songs/`.

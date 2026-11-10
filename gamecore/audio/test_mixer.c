@@ -338,6 +338,48 @@ static void check_interp48(void)
     free(a); free(b);
 }
 
+/* Saturation (docs/063 sec. 13): fixtures/mixer_clip_tasks.bin.gz = race session tasks
+ * 900..931 (rec/race), where the summed voices leave the s16 range (31 samples from task 908
+ * on; the reference holds 32767 / -32768 at 26 of them). The finished mix must saturate:
+ * nothing beyond full scale, the reference's full-scale samples met within a small error. */
+static void check_clip(void)
+{
+    GcMixer m;
+    long off = 0;
+    int ti = 0, nfs = 0, nboth = 0, nbeyond = 0;
+    double e = 0;
+    if (!load_fixture("mixer_clip_tasks.bin.gz")) return;
+    gc_mixer_init(&m, 0, GC_MIX_INTERP_CUBIC);
+    memset(g_ram, 0, GC_RDRAM_SIZE);
+    for (;; ti++) {
+        Task t;
+        u32 s;
+        off = next_task(off, &t);
+        if (off < 0) break;
+        for (s = 0; s < t.nsfd && s < t.nout; s++) {
+            float o[2 * 256];
+            int n = gc_mixer_render_sfd(&m, g_ram, t.data_ptr + s * 0xA10, o, 256), i;
+            if (n != 192 || ti < 8) continue;
+            for (i = 0; i < 384; i++) {
+                double r = (s16)(t.ref[s][2 * i] << 8 | t.ref[s][2 * i + 1]), y = o[i] * 32768.0;
+                if (y > 32767.0 || y < -32768.0) nbeyond++;
+                if (fabs(r) >= 32767) {
+                    nfs++;
+                    e += (y - r) * (y - r);
+                    if (fabs(y) >= 32767) nboth++;
+                }
+            }
+        }
+    }
+    e = nfs ? sqrt(e / nfs) : 0;
+    printf("saturation: %d reference full-scale samples, %d of them full scale here, rms error there %.0f; %d samples beyond s16\n",
+           nfs, nboth, e, nbeyond);
+    CHECK(nfs >= 20, "only %d full-scale reference samples in the clip fixture", nfs);
+    CHECK(nbeyond == 0, "%d output samples beyond s16 full scale (the mix must saturate)", nbeyond);
+    CHECK(nboth * 10 >= nfs * 8, "only %d of %d reference full-scale samples reproduced", nboth, nfs);
+    CHECK(e < 2000, "rms error %.0f at the reference's full-scale samples", e);
+}
+
 int main(int argc, char** argv)
 {
     int nbad, n;
@@ -424,6 +466,7 @@ int main(int argc, char** argv)
     check_release();
     check_multiwrap();
     check_interp48();
+    check_clip();
     printf("test_mixer: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

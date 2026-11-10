@@ -2,7 +2,7 @@
  *   function : osSetEventMesgAlt   (really osSetEventMesg (libultra 2.0, PRENMI))
  *   ROM addr : 0x80006E10   image: static (boot segment, 0x80000400)
  *   source   : SFRush2049-decomp/src/rom/lib_7a10.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.1 (c17a3b7533) + shims pre-pass
+ *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
  * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
 #include "pp_rt.h"
 

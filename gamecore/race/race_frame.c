@@ -26,6 +26,9 @@
  * patterns, exactly as the ROM's registers hold them (lui immediates). */
 #include "ported/rt/pp_rt.h"
 #include "race/race.h"
+#include <string.h>
+
+static f32 bits_f32(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 
 #define G_MODE       0x8014A110u
 #define G_NHUMANS    0x8014A108u   /* s16 local players */
@@ -96,7 +99,7 @@ void race_frame_update(void)
                 pp_st_s8(rec + 0x35E, prev);
                 pp_st_f32(m + 0x84, x); pp_st_f32(m + 0x88, y); pp_st_f32(m + 0x8C, z);
             }
-            pp_call_v(0x800AF06Cu, "iiii", "func_800AF06C", 4, pp_ai(slot_at), pp_ai(1), pp_ai(0x3F800000u), pp_ai(0));
+            pp_call_v(0x800AF06Cu, "iifi", "func_800AF06C", 4, pp_ai(slot_at), pp_ai(1), pp_af(1.0f), pp_ai(0));
             pp_call_v(0x800D5524u, "i", "func_800D5524", 1, pp_ai(car));
             s32 m2;
             if (pp_ld_s8(car + 0x7CC) == 2) {
@@ -113,8 +116,11 @@ void race_frame_update(void)
             } else {
                 s32 sl = pp_ld_s16(car + 0x7C6);
                 if (pp_ld_s8(G_SFX_ON) != 0)
-                    pp_call_v(0x800AED64u, "iiiiiiiiii", "func_800AED64", 10, pp_ai(car + 0x22C), pp_ai(0x801141B0u),
-                              pp_ai(0x43C80000u), pp_ai(0), pp_ai(0x3F800000u), pp_ai(0), pp_ai(0x2D), pp_ai((u32)sl),
+                    /* args 2..6 are f32 (o32: after the int first argument they travel in
+                     * a1..a3 / the stack as raw words); the ROM loads a1 with the word
+                     * 0x801141B0, passed through unchanged as its f32 bit pattern */
+                    pp_call_v(0x800AED64u, "ifffffiiii", "func_800AED64", 10, pp_ai(car + 0x22C), pp_af(bits_f32(0x801141B0u)),
+                              pp_af(400.0f), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai(0x2D), pp_ai((u32)sl),
                               pp_ai(0), pp_ai(0x80));
                 m2 = pp_ld_s32(G_MODE);
             }

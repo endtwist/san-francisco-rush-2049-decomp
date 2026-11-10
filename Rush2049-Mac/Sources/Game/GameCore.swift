@@ -54,6 +54,12 @@ final class GameCore {
 
     private init() {
         gcb_init()
+        // cartridge (PI) reads of the decompiled code -> <resources>/data (MANIFEST.txt;
+        // written once by tools/playable/make_resources.py): no ROM image is opened
+        let nres = gcb_resources_init(ResourceFolder.url.path)
+        FileHandle.standardError.write(Data((nres >= 0
+            ? "[resources] data/: \(nres) cartridge ranges mapped (boot.bin + raw resources)\n"
+            : "[resources] data/MANIFEST.txt missing: run tools/playable/make_resources.py \(ResourceFolder.url.path)\n").utf8))
         // char widths for the HUD text sink: ROM font metrics (big: ids 1/4, small: 12)
         let f = ROMFont.shared; f.loadIfNeeded()
         for (id, small) in [(1, false), (4, false), (12, true), (2, true)] {
@@ -85,12 +91,33 @@ final class GameCore {
             ok = gcb_load_snapshot(u.path) == 8 * 1024 * 1024
         }
         if !ok { return fail("snapshot load failed for \(v.name)") }
+        menuStateLoaded = false
         carIndex = Int(gcb_car_body(Int32(gcb_player_car())))
         frame = 0
         loaded = true
         log("[gamecore] \(v.name): \(v.note); player car body \(carIndex) (\(carName(carIndex))), cars \(gcb_num_cars()), track id \(gcb_track_id())")
         return true
     }
+
+    /// Menus: the main-menu RDRAM image with the menu song playing
+    /// (Resources/start/snap_menu_music.gz, docs/061 P5). From here the
+    /// decompiled MusyX engine plays the music (gcb_audio_vi_tick per tick).
+    /// Not a race: `loaded` stays false.
+    private(set) var menuStateLoaded = false
+    @discardableResult
+    func loadMenuState() -> Bool {
+        loaded = false
+        guard let u = Self.resourceURL("snap_menu_music", "gz"), gcb_load_snapshot(u.path) == 8 * 1024 * 1024 else {
+            menuStateLoaded = false
+            log("[gamecore] menu state snap_menu_music.gz missing: menus are silent (scripts/make_snapshots.sh)")
+            return false
+        }
+        menuStateLoaded = true
+        log("[gamecore] menu state loaded (main menu, song 6): menu music from the decompiled MusyX engine")
+        return true
+    }
+    /// One VI frame of the audio side without the sim (menus).
+    func audioTick() { gcb_audio_vi_tick() }
 
     private func fail(_ s: String) -> Bool { log("[gamecore] ERROR: \(s)"); loaded = false; return false }
     func log(_ s: String) { FileHandle.standardError.write(Data((s + "\n").utf8)) }

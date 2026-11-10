@@ -39,6 +39,7 @@ static u32 getbits(Bits *b, s32 n)
     return x;
 }
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 u32 pp_func_800268D0(u32 st, u32 out)
 {
     PP_FRAME(fp, 0xF8);

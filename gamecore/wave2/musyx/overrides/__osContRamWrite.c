@@ -15,6 +15,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 s32 pp___osContRamWrite(u32 mq, s32 channel, u16 address, u32 buffer, s32 force)
 {
     s32 ret;

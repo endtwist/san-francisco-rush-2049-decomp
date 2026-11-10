@@ -273,6 +273,8 @@ def main():
         k = sum(out[n]['killed'] for n in names if n in out)
         print('mutation wave2/%s: %d functions, %d/%d mutants killed (%.0f%%) on executed lines -> %s (%.0fs)'
               % (b, len(names), k, m, 100.0 * k / max(m, 1), outp, time.time() - t0))
+        # durable copy (docs/073 sec. 9), read by report.py when a build dir has none
+        subprocess.run([sys.executable, os.path.join(HERE, 'mutarchive.py'), '--part', 'wave2-%s=%s' % (b, outp)])
 
 
 if __name__ == '__main__':

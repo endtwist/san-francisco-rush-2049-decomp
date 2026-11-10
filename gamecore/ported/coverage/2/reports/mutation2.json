@@ -614,7 +614,7 @@
    "' + ' -> ' - ' line 65: killed"
   ]
  },
- "car_setup_confirm": {
+ "race_finish_place": {
   "sites_total": 178,
   "sites_executed": 97,
   "mutants": 30,
@@ -902,7 +902,7 @@
    "' + ' -> ' - ' line 184: killed"
   ]
  },
- "camera_scene_manager": {
+ "race_stunt_frame": {
   "sites_total": 196,
   "sites_executed": 134,
   "mutants": 30,
@@ -4315,7 +4315,7 @@
    "' * ' -> ' + ' line 17: killed"
   ]
  },
- "menu_audio_settings": {
+ "car_car_contact": {
   "sites_total": 248,
   "sites_executed": 160,
   "mutants": 30,
@@ -4689,7 +4689,7 @@
    "' + 4 /*Pool.count*/)' -> ' + 8 /*Pool.count*/)' line 25: killed"
   ]
  },
- "race_countdown_display": {
+ "race_passed_checkpoint": {
   "sites_total": 125,
   "sites_executed": 125,
   "mutants": 30,
@@ -4727,7 +4727,7 @@
    "' == ' -> ' != ' line 86: killed"
   ]
  },
- "race_init_helper": {
+ "race_frame_players": {
   "sites_total": 15,
   "sites_executed": 3,
   "mutants": 3,
@@ -6314,7 +6314,7 @@
    "' + ' -> ' - ' line 36: killed"
   ]
  },
- "world_gravity_apply": {
+ "race_distance_update": {
   "sites_total": 914,
   "sites_executed": 750,
   "mutants": 30,

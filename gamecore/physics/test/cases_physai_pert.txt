@@ -15937,3 +15937,446 @@ wheel_force ${DUMPS}/m64ctl/rdram_race3.bin cap=800E56F8:2 ppoke=803CEA8E:2:4A0 
 wheel_force ${DUMPS}/m64ctl/rdram_race3.bin cap=800E56F8:3 ppoke=803CEA8E:2:4A0  # poly attr edit: list overruns the 36-entry buffer into the frame locals
 wheel_force ${DUMPS}/m64ctl/rdram_race3.bin cap=800E56F8:4 ppoke=803CEA8E:2:4A0  # poly attr edit: list overruns the 36-entry buffer into the frame locals
 wheel_force ${DUMPS}/m64ctl/rdram_T4.bin cap=800E56F8:3 ppoke=80152460:4:80401493 xfail=FALLBACK_SP  # garbage poly lists: callee reads uninitialised stack (fallback sp gap)
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153A51:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80153A51:1:0,80153A50:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153A51:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80153A51:1:0,80153A50:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153A51:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80153A51:1:0,80153A50:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:0,8014A110:4:6  # type 4 armed, mode 6
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:0,8014A110:4:4  # type 4 armed, mode 4
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:0,80153EAF:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:0,80153EAF:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153A51:1:0,80153A50:1:0,80153EAF:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 apoke=2+0:4:80239738,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/battle1_t0001.bin a=car:4 cap=800CF06C:4 apoke=2+0:4:80239738,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,8014A110:4:6  # type 4 armed, mode 6
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,8014A110:4:4  # type 4 armed, mode 4
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 apoke=2+0:4:80239738,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/battle1_t0121.bin a=car:3 cap=800CF06C:5 apoke=2+0:4:80239738,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:6  # type 4 armed, mode 6
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:4  # type 4 armed, mode 4
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 apoke=2+0:4:80239738,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:0 cap=800CF06C:1 apoke=2+0:4:80239738,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,8014A110:4:6  # type 4 armed, mode 6
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,8014A110:4:4  # type 4 armed, mode 4
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 apoke=2+0:4:80239738,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/battle1_t0241.bin a=car:3 cap=800CF06C:2 apoke=2+0:4:80239738,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80152F29:1:0,80152F28:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80152F29:1:0,80152F28:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152F29:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80152F29:1:0,80152F28:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,8014A110:4:6  # type 4 armed, mode 6
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,8014A110:4:4  # type 4 armed, mode 4
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,80153E97:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,80153E97:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,80153E97:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 apoke=2+0:4:80239738,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/battle1_t0361.bin a=car:1 cap=800CF06C:3 apoke=2+0:4:80239738,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80152F29:1:0,80152F28:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80152F29:1:0,80152F28:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152F29:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80152F29:1:0,80152F28:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,8014A110:4:6  # type 4 armed, mode 6
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,8014A110:4:4  # type 4 armed, mode 4
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,80153E97:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,80153E97:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,80153E97:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 apoke=2+0:4:802577D4,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/battle4_t0000.bin a=car:1 cap=800CF06C:2 apoke=2+0:4:802577D4,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:6  # type 4 armed, mode 6
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:4  # type 4 armed, mode 4
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 apoke=2+0:4:802577D4,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/battle4_t0120.bin a=car:0 cap=800CF06C:3 apoke=2+0:4:802577D4,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:6  # type 4 armed, mode 6
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:4  # type 4 armed, mode 4
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 apoke=2+0:4:802577D4,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/battle4_t0240.bin a=car:0 cap=800CF06C:4 apoke=2+0:4:802577D4,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:6  # type 4 armed, mode 6
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:4  # type 4 armed, mode 4
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 apoke=2+0:4:802577D4,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/battle4_t0360.bin a=car:0 cap=800CF06C:5 apoke=2+0:4:802577D4,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=801532E1:1:0,801532E0:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=801532E1:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=801532E1:1:0,801532E0:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=801532E1:1:0,801532E0:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=801532E1:1:0,801532E0:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=801532E1:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=801532E1:1:0,801532E0:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=801532E1:1:0,801532E0:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=801532E1:1:0,801532E0:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=801532E1:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=801532E1:1:0,801532E0:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=801532E1:1:0,801532E0:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=801532E1:1:0,801532E0:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=801532E1:1:0,801532E0:1:0,80153E9F:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=801532E1:1:0,801532E0:1:0,80153E9F:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=801532E1:1:0,801532E0:1:0,80153E9F:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 apoke=2+0:4:8029B7B8,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/obstacle1_t0000.bin a=car:2 cap=800CF06C:7 apoke=2+0:4:8029B7B8,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80152F29:1:0,80152F28:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80152F29:1:0,80152F28:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152F29:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80152F29:1:0,80152F28:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,80153E97:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,80153E97:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152F29:1:0,80152F28:1:0,80153E97:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 apoke=2+0:4:8029B7B8,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/obstacle1_t0144.bin a=car:1 cap=800CF06C:4 apoke=2+0:4:8029B7B8,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 apoke=2+0:4:8029B7B8,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/obstacle1_t0264.bin a=car:3 cap=800CF06C:1 apoke=2+0:4:8029B7B8,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80153699:1:0,80153698:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80153699:1:0,80153698:1:0,80153EA7:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 apoke=2+0:4:8029B7B8,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/obstacle1_t0384.bin a=car:3 cap=800CF06C:9 apoke=2+0:4:8029B7B8,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 apoke=2+0:4:8024F850,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/stunt1s_t0304.bin a=car:0 cap=800CF06C:8 apoke=2+0:4:8024F850,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 apoke=2+0:4:803D7B98,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/track2_t0303.bin a=car:0 cap=800CF06C:7 apoke=2+0:4:803D7B98,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 apoke=2+0:4:803D7B98,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/track2_t0423.bin a=car:0 cap=800CF06C:3 apoke=2+0:4:803D7B98,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 3, trigger armed
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 3, record +0x359 set
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 3, record +0x358 set
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 3, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 4, trigger armed
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 4, record +0x359 set
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 4, record +0x358 set
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 4, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0  # type 7, trigger armed
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:1  # type 7, record +0x359 set
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:1  # type 7, record +0x358 set
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:7 apoke=0+6C4:2:0 ppoke=80152B71:1:0,80152B70:1:0  # type 7, car+0x6C4 != -1
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:4 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,8014A110:4:0  # type 4 armed, mode 0
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:1  # type 3 armed, slot kind 6, sound byte 1
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:6,8010FFC0:1:0  # type 3 armed, slot kind 6, sound byte 0
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+0:2:FFF0:3 apoke=0+6C4:2:FFFF ppoke=80152B71:1:0,80152B70:1:0,80153E8F:1:0,8010FFC0:1:1  # type 3 armed, slot kind 0, sound byte 1
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:0  # face vertex count 0 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:1  # face vertex count 1 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:2  # face vertex count 2 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:5  # face vertex count 5 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:6  # face vertex count 6 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:9  # face vertex count 9 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 abits=1+2:2:FFF0:D  # face vertex count 13 (unrolled outline decode, n < 3)
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 apoke=2+0:4:803D7B98,2+2C:4:0  # contact record already holds face 0 of the table, shallower: apply + recurse
+face_contact ${DUMPS}/walls/track2_t0663.bin a=car:0 cap=800CF06C:3 apoke=2+0:4:803D7B98,2+2C:4:49742400  # contact record already holds face 0 of the table, deeper (1e6): apply + recurse

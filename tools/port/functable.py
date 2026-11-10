@@ -67,6 +67,13 @@ def main():
     for f in table.values():
         f['subsystem'] = subsys.get(f['addr'], 'unknown')
     out = {k: {kk: vv for kk, vv in v.items() if kk != 'words'} for k, v in sorted(table.items())}
+    # evidence names (tools/port/data/names.tsv, docs/059 sec. 14): the key stays the decomp
+    # symbol (port.py resolves symbols through this table); `name` = the registry name
+    sys.path.insert(0, HERE)
+    import names as N
+    for _p, a, s, n, _e in N.load('wave1'):
+        if s in out and out[s]['addr'] == a:
+            out[s]['name'] = n
     os.makedirs(os.path.join(HERE, 'data'), exist_ok=True)
     json.dump(out, open(os.path.join(HERE, 'data', 'functable.json'), 'w'), indent=1, sort_keys=True)
     nm = sum(1 for f in table.values() if f['matched'])

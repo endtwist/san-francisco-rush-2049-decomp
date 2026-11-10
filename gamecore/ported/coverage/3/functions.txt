@@ -12,7 +12,7 @@ camera_blend_between
 camera_build_view_matrix
 camera_cinematic_mode
 camera_clip_planes
-camera_collision_avoid
+contact_impulse
 camera_collision_check
 camera_dolly
 camera_first_person
@@ -58,7 +58,7 @@ entity_collision_detect
 entity_flag_check
 entity_spawn_callback
 entity_transform_apply
-entity_update
+wheel_force
 exhaust_smoke_effect
 func_8008A704
 func_8008B424
@@ -204,7 +204,7 @@ func_800FD01C
 func_800FD41C
 func_80109468
 func_8010C7F4
-handbrake_apply
+coll_quad_find
 hud_render
 hud_speed_display
 input_aux_handler
@@ -227,7 +227,7 @@ menu_save_options
 menu_text_input
 menu_transition
 menu_vibration_test
-menu_video_settings
+matrix_renormalise
 minimap_render
 object_action_clear
 object_activate
@@ -245,8 +245,8 @@ object_type7_create
 object_type7_create_alt
 object_type_byte2_get
 object_type_byte3_get
-object_update_full
-particle_system
+car_physics_pipeline
+track_geometry_process
 particle_velocity_set
 particles_spawn_emitter
 physics_collision_test
@@ -263,7 +263,7 @@ physics_velocity_integrate_f
 player_flag_clear_process
 process_inputs
 race_setup_1
-render_large_objects
+race_drone_catchup
 render_mode_select
 resource_type_select
 resource_type_select_simple
@@ -276,9 +276,9 @@ steering_sensitivity
 sync_acquire_menu
 time_of_day_select
 tournament_unlock_check
-track_collision
-track_collision_edge
-track_collision_wall
+scene_chain_visible
+scene_node_visible
+scene_walk
 track_info_display
 track_lighting_setup
 track_preview_handler
@@ -290,4 +290,4 @@ vector_diff_process
 viewport_scale
 visual_objects_update
 wheel_params_set
-world_physics_tick
+race_init

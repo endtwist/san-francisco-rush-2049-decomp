@@ -400,7 +400,7 @@ capture func_8001C1D8 ${M64CTL}/ai_live.bin 800107E0 8  # parent func_800107E0, 
 capture func_8001F898 ${M64CTL}/ai_live.bin 8001C580 8  # parent func_8001C580, m64ctl
 capture func_8001D084 ${M64CTL}/ai_live.bin 8001D4CC 8  # parent func_8001D4CC, m64ctl
 capture audio_bus_mix ${M64CTL}/ai_live.bin 800C9BE0 8  # parent init_state_begin, m64ctl
-capture audio_doppler_calc ${M64CTL}/ai_live.bin 80107EDC 8 args=s0,s2 # parent func_80107EDC, m64ctl
+capture audio_doppler_calc ${M64CTL}/ai_live.bin 80107EDC 8 args=s2,s0 # parent func_80107EDC, m64ctl
 capture func_80011074 ${M64CTL}/ai_live.bin 80014BF8 8  # parent func_80014BF8, m64ctl
 capture func_80014550 ${M64CTL}/ai_live.bin 80014434 8  # parent func_80014434, m64ctl
 capture func_80014594 ${M64CTL}/ai_live.bin 800158D8 8  # parent func_800158D8, m64ctl
@@ -1448,7 +1448,7 @@ capture func_8001C1D8 ${M64CTL}/fr_1500.bin 800107E0 8  # parent func_800107E0, 
 capture func_8001F898 ${M64CTL}/fr_1500.bin 8001C580 8  # parent func_8001C580, m64ctl
 capture func_8001D084 ${M64CTL}/fr_1500.bin 8001D4CC 8  # parent func_8001D4CC, m64ctl
 capture audio_bus_mix ${M64CTL}/fr_1500.bin 800C9BE0 8  # parent init_state_begin, m64ctl
-capture audio_doppler_calc ${M64CTL}/fr_1500.bin 80107EDC 8 args=s0,s2 # parent func_80107EDC, m64ctl
+capture audio_doppler_calc ${M64CTL}/fr_1500.bin 80107EDC 8 args=s2,s0 # parent func_80107EDC, m64ctl
 capture func_80011074 ${M64CTL}/fr_1500.bin 80014BF8 8  # parent func_80014BF8, m64ctl
 capture func_80014550 ${M64CTL}/fr_1500.bin 80014434 8  # parent func_80014434, m64ctl
 capture func_80014594 ${M64CTL}/fr_1500.bin 800158D8 8  # parent func_800158D8, m64ctl
@@ -1611,7 +1611,7 @@ capture func_8001F898 ${M64CTL}/fr_1800.bin 8001C580 8  # parent func_8001C580, 
 capture func_800201D0 ${M64CTL}/fr_1800.bin 800987E8 8  # parent entity_state_check, m64ctl
 capture func_8001D084 ${M64CTL}/fr_1800.bin 8001D4CC 8  # parent func_8001D4CC, m64ctl
 capture audio_bus_mix ${M64CTL}/fr_1800.bin 800C9BE0 8  # parent init_state_begin, m64ctl
-capture audio_doppler_calc ${M64CTL}/fr_1800.bin 80107EDC 8 args=s0,s2 # parent func_80107EDC, m64ctl
+capture audio_doppler_calc ${M64CTL}/fr_1800.bin 80107EDC 8 args=s2,s0 # parent func_80107EDC, m64ctl
 capture func_80011074 ${M64CTL}/fr_1800.bin 80014BF8 8  # parent func_80014BF8, m64ctl
 capture func_80011CD8 ${M64CTL}/fr_1800.bin 80013DEC 8  # parent func_80013DEC, m64ctl
 capture func_80014550 ${M64CTL}/fr_1800.bin 80014434 8  # parent func_80014434, m64ctl
@@ -1938,7 +1938,7 @@ capture func_8001EB10 ${M64CTL}/full_a.bin 8001F898 8  # parent func_8001F898, m
 capture func_800149BC ${M64CTL}/full_a.bin 8001C580 8  # parent func_8001C580, m64ctl
 capture func_8001F898 ${M64CTL}/full_a.bin 8001C580 8  # parent func_8001C580, m64ctl
 capture audio_bus_mix ${M64CTL}/full_a.bin 800C9BE0 8  # parent init_state_begin, m64ctl
-capture audio_doppler_calc ${M64CTL}/full_a.bin 80107EDC 8 args=s0,s2 # parent func_80107EDC, m64ctl
+capture audio_doppler_calc ${M64CTL}/full_a.bin 80107EDC 8 args=s2,s0 # parent func_80107EDC, m64ctl
 capture func_80011C1C ${M64CTL}/full_a.bin 8001C580 8  # parent func_8001C580, m64ctl
 capture func_8001467C ${M64CTL}/full_a.bin 8001F954 8  # parent func_8001F954, m64ctl
 capture func_80014A0C ${M64CTL}/full_a.bin 8001C580 8  # parent func_8001C580, m64ctl
@@ -2024,7 +2024,7 @@ capture func_8001EB10 ${M64CTL}/full_b.bin 8001F898 8  # parent func_8001F898, m
 capture func_800149BC ${M64CTL}/full_b.bin 8001C580 8  # parent func_8001C580, m64ctl
 capture func_8001F898 ${M64CTL}/full_b.bin 8001C580 8  # parent func_8001C580, m64ctl
 capture audio_bus_mix ${M64CTL}/full_b.bin 800C9BE0 8  # parent init_state_begin, m64ctl
-capture audio_doppler_calc ${M64CTL}/full_b.bin 80107EDC 8 args=s0,s2 # parent func_80107EDC, m64ctl
+capture audio_doppler_calc ${M64CTL}/full_b.bin 80107EDC 8 args=s2,s0 # parent func_80107EDC, m64ctl
 capture func_80018E2C ${M64CTL}/full_b.bin 80096238 8  # parent func_80096238, m64ctl
 capture func_80018E2C ${M64CTL}/full_b.bin 800A4B48 8  # parent resource_update_global, m64ctl
 capture func_80011C1C ${M64CTL}/full_b.bin 8001C580 8  # parent func_8001C580, m64ctl
@@ -2295,7 +2295,7 @@ direct func_800202C4 ${M64CTL}/menu_dl_p1.bin # direct0, m64ctl
 capture func_80016E40 ${M64CTL}/rdram_T4.bin 80016E68 8  # parent func_80016E68, m64ctl
 capture func_800B0EA0 ${M64CTL}/rdram_T4.bin 800B10D4 8  # parent sound_bank_unload, m64ctl
 capture audio_bus_mix ${M64CTL}/rdram_T4.bin 800C9BE0 8  # parent init_state_begin, m64ctl
-capture audio_doppler_calc ${M64CTL}/rdram_T4.bin 80107EDC 8 args=s0,s2 # parent func_80107EDC, m64ctl
+capture audio_doppler_calc ${M64CTL}/rdram_T4.bin 80107EDC 8 args=s2,s0 # parent func_80107EDC, m64ctl
 capture func_8001FEA4 ${M64CTL}/rdram_T4.bin 80097CA0 8  # parent camera_transform, m64ctl
 capture func_8001FEA4 ${M64CTL}/rdram_T4.bin 80098554 8  # parent resource_process_thunk, m64ctl
 capture func_8001FF4C ${M64CTL}/rdram_T4.bin 80097CA0 8  # parent camera_transform, m64ctl
@@ -2611,7 +2611,7 @@ capture func_80011D24 ${M64CTL}/rdram_menu.bin 80013DEC 8  # parent func_80013DE
 capture func_80013C84 ${M64CTL}/rdram_menu.bin 80013DEC 8  # parent func_80013DEC, m64ctl
 capture func_80016E40 ${M64CTL}/rdram_menu.bin 80016E68 8  # parent func_80016E68, m64ctl
 capture audio_bus_mix ${M64CTL}/rdram_menu.bin 800C9BE0 8  # parent init_state_begin, m64ctl
-capture audio_doppler_calc ${M64CTL}/rdram_menu.bin 80107EDC 8 args=s0,s2 # parent func_80107EDC, m64ctl
+capture audio_doppler_calc ${M64CTL}/rdram_menu.bin 80107EDC 8 args=s2,s0 # parent func_80107EDC, m64ctl
 capture func_80013D70 ${M64CTL}/rdram_menu.bin 80013DEC 8  # parent func_80013DEC, m64ctl
 capture func_80015F28 ${M64CTL}/rdram_menu.bin 800154A4 8  # parent func_800154A4, m64ctl
 capture func_800178B0 ${M64CTL}/rdram_menu.bin 8001558C 8  # parent func_8001558C, m64ctl
@@ -2690,7 +2690,7 @@ direct func_8001E790 ${M64CTL}/rdram_menu.bin # direct0, m64ctl
 direct func_800202C4 ${M64CTL}/rdram_menu.bin # direct0, m64ctl
 capture func_80016E40 ${M64CTL}/rdram_new.bin 80016E68 8  # parent func_80016E68, m64ctl
 capture audio_bus_mix ${M64CTL}/rdram_new.bin 800C9BE0 8  # parent init_state_begin, m64ctl
-capture audio_doppler_calc ${M64CTL}/rdram_new.bin 80107EDC 8 args=s0,s2 # parent func_80107EDC, m64ctl
+capture audio_doppler_calc ${M64CTL}/rdram_new.bin 80107EDC 8 args=s2,s0 # parent func_80107EDC, m64ctl
 capture func_80018E2C ${M64CTL}/rdram_new.bin 80096238 8  # parent func_80096238, m64ctl
 capture func_80018E2C ${M64CTL}/rdram_new.bin 800A4B48 8  # parent resource_update_global, m64ctl
 capture func_800154A4 ${M64CTL}/rdram_new.bin 80096238 8  # parent func_80096238, m64ctl
@@ -2872,7 +2872,7 @@ capture func_80012200 ${M64CTL}/rdram_race.bin 80013DEC 8  # parent func_80013DE
 capture func_80013964 ${M64CTL}/rdram_race.bin 80013DEC 8  # parent func_80013DEC, m64ctl
 capture func_80016E40 ${M64CTL}/rdram_race.bin 80016E68 8  # parent func_80016E68, m64ctl
 capture func_8001C508 ${M64CTL}/rdram_race.bin 80013DEC 8  # parent func_80013DEC, m64ctl
-capture audio_doppler_calc ${M64CTL}/rdram_race.bin 80107EDC 8 args=s0,s2 # parent func_80107EDC, m64ctl
+capture audio_doppler_calc ${M64CTL}/rdram_race.bin 80107EDC 8 args=s2,s0 # parent func_80107EDC, m64ctl
 capture func_800118C0 ${M64CTL}/rdram_race.bin 80013DEC 8  # parent func_80013DEC, m64ctl
 capture func_80018E2C ${M64CTL}/rdram_race.bin 80096238 8  # parent func_80096238, m64ctl
 capture func_80018E2C ${M64CTL}/rdram_race.bin 800A4B48 8  # parent resource_update_global, m64ctl
@@ -3134,7 +3134,7 @@ capture func_8001B7C0 ${M64CTL}/s_before.bin 8001FEA4 8  # parent func_8001FEA4,
 capture func_8001B8C4 ${M64CTL}/s_before.bin 8001FE58 8  # parent func_8001FE58, m64ctl
 capture func_8001FAE4 ${M64CTL}/s_before.bin 80020274 8  # parent func_80020274, m64ctl
 capture func_800B3704 ${M64CTL}/s_before.bin 800B3B4C 8  # parent ambient_sound_set, m64ctl
-capture audio_doppler_calc ${M64CTL}/s_before.bin 800EF288 8 args=s0,s2 # parent func_800EF288, m64ctl
+capture audio_doppler_calc ${M64CTL}/s_before.bin 800EF288 8 args=s2,s0 # parent func_800EF288, m64ctl
 capture func_80018C2C ${M64CTL}/s_before.bin 80018D00 8  # parent func_80018D00, m64ctl
 capture func_80018D40 ${M64CTL}/s_before.bin 80018E2C 8  # parent func_80018E2C, m64ctl
 capture func_80018E6C ${M64CTL}/s_before.bin 80020274 8  # parent func_80020274, m64ctl
@@ -11364,7 +11364,7 @@ capture func_8001F898 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 8001C580
 capture func_800B59F0 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800B8C14 8  # parent physics_sym, fixture
 capture audio_mixer_main ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800BAAA0 8  # parent audio_effect_apply, fixture
 capture func_8001D084 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 8001D4CC 8  # parent func_8001D4CC, fixture
-capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 8010761C 8 args=s0,s2 # parent lap_complete, fixture
+capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 8010761C 8 args=s2,s0 # parent lap_complete, fixture
 capture audio_effect_apply ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800BAD58 8  # parent audio_effect_remove, fixture
 capture func_80011074 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 80014BF8 8  # parent func_80014BF8, fixture
 capture func_80014550 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 80014434 8  # parent func_80014434, fixture
@@ -11574,7 +11574,7 @@ capture func_8001F898 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 8001C580
 capture func_800B59F0 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800B8C14 8  # parent physics_sym, fixture
 capture audio_mixer_main ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800BAAA0 8  # parent audio_effect_apply, fixture
 capture func_8001D084 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 8001D4CC 8  # parent func_8001D4CC, fixture
-capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 8010761C 8 args=s0,s2 # parent lap_complete, fixture
+capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 8010761C 8 args=s2,s0 # parent lap_complete, fixture
 capture audio_effect_apply ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800BAD58 8  # parent audio_effect_remove, fixture
 capture func_80011074 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 80014BF8 8  # parent func_80014BF8, fixture
 capture func_80011CD8 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 80013DEC 8  # parent func_80013DEC, fixture
@@ -11776,7 +11776,7 @@ capture func_800201D0 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 80017540
 capture func_800B59F0 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800B8C14 8  # parent physics_sym, fixture
 capture audio_mixer_main ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800BAAA0 8  # parent audio_effect_apply, fixture
 capture func_8001D084 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 8001D4CC 8  # parent func_8001D4CC, fixture
-capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 8010761C 8 args=s0,s2 # parent lap_complete, fixture
+capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 8010761C 8 args=s2,s0 # parent lap_complete, fixture
 capture audio_effect_apply ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800BAD58 8  # parent audio_effect_remove, fixture
 capture func_80011074 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 80014BF8 8  # parent func_80014BF8, fixture
 capture func_80014550 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 80014434 8  # parent func_80014434, fixture
@@ -11973,7 +11973,7 @@ capture func_800B59F0 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800B8C14
 capture audio_mixer_main ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800BAAA0 8  # parent audio_effect_apply, fixture
 capture func_80017540 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800198C8 8  # parent func_800198C8, fixture
 capture func_8001D084 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 8001D4CC 8  # parent func_8001D4CC, fixture
-capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 8010761C 8 args=s0,s2 # parent lap_complete, fixture
+capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 8010761C 8 args=s2,s0 # parent lap_complete, fixture
 capture audio_effect_apply ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800BAD58 8  # parent audio_effect_remove, fixture
 capture func_80011074 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 80014BF8 8  # parent func_80014BF8, fixture
 capture func_80014550 ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 80014434 8  # parent func_80014434, fixture
@@ -12209,7 +12209,7 @@ capture func_80017540 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 80019
 capture func_8001D084 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 8001D4CC 8  # parent func_8001D4CC, fixture
 capture func_8001FA18 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 80018E6C 8  # parent func_80018E6C, fixture
 capture func_8001FAE4 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 80020274 8  # parent func_80020274, fixture
-capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 8010761C 8 args=s0,s2 # parent lap_complete, fixture
+capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 8010761C 8 args=s2,s0 # parent lap_complete, fixture
 capture audio_effect_apply ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 800BAD58 8  # parent audio_effect_remove, fixture
 capture func_8001734C ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 80018E6C 8  # parent func_80018E6C, fixture
 capture func_80011074 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 80014BF8 8  # parent func_80014BF8, fixture
@@ -12464,7 +12464,7 @@ capture func_80017540 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800198C8
 capture func_8001D084 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 8001D4CC 8  # parent func_8001D4CC, fixture
 capture func_8001FA18 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 80018E6C 8  # parent func_80018E6C, fixture
 capture func_8001FAE4 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 80020274 8  # parent func_80020274, fixture
-capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 8010761C 8 args=s0,s2 # parent lap_complete, fixture
+capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 8010761C 8 args=s2,s0 # parent lap_complete, fixture
 capture audio_effect_apply ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800BAD58 8  # parent audio_effect_remove, fixture
 capture func_800118C0 ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 80013DEC 8  # parent func_80013DEC, fixture
 capture func_8001734C ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 80018E6C 8  # parent func_80018E6C, fixture
@@ -13540,8 +13540,8 @@ capture func_8001FAE4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 80020274 8
 capture audio_bus_mix ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800C9BE0 8  # parent init_state_begin, fixture
 capture audio_bus_mix ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800B4E68 8  # parent func_800B4E68, fixture
 capture audio_bus_mix ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800B4FB0 8  # parent func_800B4FB0, fixture
-capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 80107EDC 8 args=s0,s2 # parent func_80107EDC, fixture
-capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 8010761C 8 args=s0,s2 # parent lap_complete, fixture
+capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 80107EDC 8 args=s2,s0 # parent func_80107EDC, fixture
+capture audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 8010761C 8 args=s2,s0 # parent lap_complete, fixture
 capture func_800118C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 80013DEC 8  # parent func_80013DEC, fixture
 capture func_8001734C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 80018E6C 8  # parent func_80018E6C, fixture
 capture func_80011CD8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 80013DEC 8  # parent func_80013DEC, fixture
@@ -14862,8 +14862,8 @@ capture func_80017540 ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800
 capture func_8001FAE4 ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 80020274 8  # parent func_80020274, fixture
 capture audio_bus_mix ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800C9BE0 8  # parent init_state_begin, fixture
 capture audio_bus_mix ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800B4E68 8  # parent func_800B4E68, fixture
-capture audio_doppler_calc ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 80107EDC 8 args=s0,s2 # parent func_80107EDC, fixture
-capture audio_doppler_calc ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 8010761C 8 args=s0,s2 # parent lap_complete, fixture
+capture audio_doppler_calc ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 80107EDC 8 args=s2,s0 # parent func_80107EDC, fixture
+capture audio_doppler_calc ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 8010761C 8 args=s2,s0 # parent lap_complete, fixture
 capture func_800118C0 ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 80013DEC 8  # parent func_80013DEC, fixture
 capture func_80011CD8 ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 80013DEC 8  # parent func_80013DEC, fixture
 capture func_80014624 ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 80013DEC 8  # parent func_80013DEC, fixture

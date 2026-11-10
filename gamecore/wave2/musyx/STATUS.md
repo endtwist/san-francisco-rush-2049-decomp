@@ -8,13 +8,14 @@ Bar: behavioural identity with the ROM (docs/040 A.2/B.4). Oracle = wave-1 mipsi
 
 | verdict | functions |
 |---|---|
-| NOT BUILT | 2 |
-| PASS | 266 |
-| UNTESTED | 191 |
+| PASS | 344 |
+| UNTESTED | 122 |
 
-Of the PASS functions, 112 never saw the ROM write RDRAM on any context ("ROM wrote 0 B": the evidence is the return value only, or only an early-out path was reached) — weaker than a PASS with writes; their kill rates show how much of the body was exercised.
+PASS split by oracle: **287 PASS from the batch oracle** (`test.sh` "PASS wave2-musyx oracle: N/..." — the number to quote) + 57 rows with no batch-oracle context whose verdict is the shared evidence oracle's VALIDATED on designed / inject= cases (cases_designed.txt, cases_boot_designed.txt).
 
-Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (67%).
+Of the PASS functions, 121 never saw the ROM write RDRAM on any context ("ROM wrote 0 B": the evidence is the return value only, or only an early-out path was reached) — weaker than a PASS with writes; their kill rates show how much of the body was exercised.
+
+Mutation (PASS functions with >=1 mutant on an executed line): 785/1162 killed (68%).
 
 ## Functions
 
@@ -38,7 +39,7 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_80013C84 | 0x80013C84 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 5399 B | 10 fx + 10 emu + 146 direct0 | 6/8 (75%; 17 exec lines) |  |
 | func_800140F8 | 0x800140F8 | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 292 B | 0 fx + 0 emu + 146 direct0 | 5/8 (62%; 12 exec lines) |  |
 | func_80014140 | 0x80014140 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014488, func_800144F0; ROM live-in: none |
-| func_80014374 | 0x80014374 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800143C0, func_80014434; ROM live-in: a0 |
+| func_80014374 | 0x80014374 | matched_c `src/rom/lib_11640.c` | PASS 8/8, ROM wrote 0 B | 0 fx + 0 emu | 5/8 (62%; 21 exec lines) |  |
 | func_800146AC | 0x800146AC | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 1/1 (100%; 9 exec lines) |  |
 | func_800148F8 | 0x800148F8 | standalone `cloud/matches/boot_tail/func_800148F8.c` | PASS 6/6, ROM wrote 18 B | 0 fx + 0 emu + 6 entry | 5/8 (62%; 12 exec lines) |  |
 | func_800149DC | 0x800149DC | matched_c `src/rom/lib_11640.c` | PASS 6/6, ROM wrote 6 B | 0 fx + 0 emu + 6 entry | 6/6 (100%; 9 exec lines) |  |
@@ -89,12 +90,12 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_80021F68 | 0x80021F68 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
 | func_8002243C | 0x8002243C | matched_c `src/rom/lib_22300.c` | PASS 16/16, ROM wrote 42 B | 6 fx + 10 emu | 2/8 (25%; 10 exec lines) |  |
 | func_8002245C | 0x8002245C | matched_c `src/rom/lib_22300.c` | PASS 6/6, ROM wrote 6 B | 0 fx + 0 emu + 6 entry | 8/8 (100%; 19 exec lines) |  |
-| func_800224B0 | 0x800224B0 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_800225AC | 0x800225AC | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_800225DC | 0x800225DC | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
+| func_800224B0 | 0x800224B0 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_800225AC | 0x800225AC | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_800225DC | 0x800225DC | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80022A78 | 0x80022A78 | matched_c `src/rom/lib_22300.c` | PASS 6/6, ROM wrote 6 B | 0 fx + 0 emu + 6 entry | 6/6 (100%; 10 exec lines) |  |
-| func_80023710 | 0x80023710 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80023734 | 0x80023734 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
+| func_80023710 | 0x80023710 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80023734 | 0x80023734 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80024BF0 | 0x80024BF0 | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001C860; ROM live-in: a0,a1,a2 |
 | func_80024D04 | 0x80024D04 | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2 |
 | func_80024D74 | 0x80024D74 | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001D5C0; ROM live-in: a0,a1 |
@@ -135,7 +136,7 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_8001EDF4 | 0x8001EDF4 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 3/4 (75%; 27 exec lines) |  |
 | func_8001F864 | 0x8001F864 | matched_c `src/rom/lib_1f5b0.c` | PASS 166/166, ROM wrote 13818 B | 10 fx + 10 emu + 146 direct0 | 4/4 (100%; 41 exec lines) |  |
 | func_80020820 | 0x80020820 | matched_c `src/rom/lib_21210.c` | PASS 20/20, ROM wrote 96 B | 10 fx + 10 emu | 6/8 (75%; 29 exec lines) |  |
-| func_80022C58 | 0x80022C58 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
+| func_80022C58 | 0x80022C58 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80024C9C | 0x80024C9C | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001C860; ROM live-in: a0 |
 | func_80025EB0 | 0x80025EB0 | matched_c `src/rom/lib_26ab0.c` | PASS 40/40, ROM wrote 600 B | 10 fx + 10 emu | 4/8 (50%; 28 exec lines) |  |
 | sound_position_update | 0x800951E0 | attempt `cloud/work/frontier/w7b/sound_position_update/best.c` | PASS 87/87, ROM wrote 8 B | 10 fx + 10 emu | 3/8 (38%; 29 exec lines) |  |
@@ -143,7 +144,7 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | audio_effect_setup | 0x80095800 | attempt `cloud/work/ipa-groups/codex_effect_lists_b132/group.c` | PASS 8/8, ROM wrote 247 B | 0 fx + 2 emu + 6 entry | 7/8 (88%; 93 exec lines) |  |
 | func_800119E0 | 0x800119E0 | matched_c `src/rom/lib_11640.c` | PASS 125/125, ROM wrote 379 B | 0 fx + 0 emu + 125 direct0 | 3/4 (75%; 9 exec lines) |  |
 | func_800149BC | 0x800149BC | matched_c `src/rom/lib_11640.c` | PASS 20/20, ROM wrote 164 B | 10 fx + 10 emu | 1/1 (100%; 9 exec lines) |  |
-| func_80018B3C | 0x80018B3C | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80018634; ROM live-in: a0 |
+| func_80018B3C | 0x80018B3C | matched_c `src/rom/lib_17dc0.c` | PASS 52/52 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80019194 | 0x80019194 | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 0/1 (0%; 23 exec lines) |  |
 | func_80019C8C | 0x80019C8C | matched_c `src/rom/lib_1a660.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80019ED0; ROM live-in: a0,a1,a2 |
 | func_8001B29C | 0x8001B29C | matched_c `src/rom/lib_1a660.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 2/3 (67%; 14 exec lines) |  |
@@ -168,15 +169,15 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_80021508 | 0x80021508 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 2/4 (50%; 9 exec lines) |  |
 | func_80021528 | 0x80021528 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 1/4 (25%; 9 exec lines) |  |
 | func_80021BC0 | 0x80021BC0 | matched_c `src/rom/lib_22300.c` | PASS 16/16, ROM wrote 510 B | 6 fx + 10 emu | 3/3 (100%; 11 exec lines) |  |
-| func_80023818 | 0x80023818 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80023844 | 0x80023844 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80023870 | 0x80023870 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_8002389C | 0x8002389C | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_800238C8 | 0x800238C8 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_800238F4 | 0x800238F4 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80023920 | 0x80023920 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_8002394C | 0x8002394C | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80023978 | 0x80023978 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
+| func_80023818 | 0x80023818 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80023844 | 0x80023844 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80023870 | 0x80023870 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_8002389C | 0x8002389C | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_800238C8 | 0x800238C8 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_800238F4 | 0x800238F4 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80023920 | 0x80023920 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_8002394C | 0x8002394C | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80023978 | 0x80023978 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | audio_channel_setup | 0x80094888 | attempt `cloud/work/frontier/w11h/audio_channel_setup/best.c` | PASS 36/36, ROM wrote 180 B | 0 fx + 6 emu + 6 entry | 6/8 (75%; 29 exec lines) |  |
 | audio_bus_route | 0x8009570C | attempt `cloud/work/ipa-groups/codex_audio_value_a158/group.c` | PASS 6/6, ROM wrote 146 B | 0 fx + 0 emu + 6 entry | 8/8 (100%; 55 exec lines) |  |
 | audio_timing_sync | 0x80095924 | attempt `cloud/work/ipa-groups/codex_audio_queue_a31/group.c` | PASS 6/6, ROM wrote 156 B | 0 fx + 0 emu + 6 entry | 8/8 (100%; 35 exec lines) |  |
@@ -193,7 +194,7 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_8001FA18 | 0x8001FA18 | matched_c `src/rom/lib_1f5b0.c` | PASS 96/96, ROM wrote 3341 B | 10 fx + 10 emu | 4/8 (50%; 98 exec lines) |  |
 | func_8001FAE4 | 0x8001FAE4 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 1190 B | 10 fx + 10 emu | 4/8 (50%; 61 exec lines) |  |
 | func_80021B9C | 0x80021B9C | matched_c `src/rom/lib_22300.c` | PASS 22/22, ROM wrote 104 B | 5 fx + 10 emu | 5/5 (100%; 10 exec lines) |  |
-| func_80021BF0 | 0x80021BF0 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
+| func_80021BF0 | 0x80021BF0 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_800225FC | 0x800225FC | matched_c `src/rom/lib_22300.c` | PASS 6/6, ROM wrote 22 B | 0 fx + 0 emu + 6 entry | 6/8 (75%; 16 exec lines) |  |
 | func_80022678 | 0x80022678 | matched_c `src/rom/lib_22300.c` | PASS 18/18, ROM wrote 71 B | 2 fx + 10 emu | 4/8 (50%; 21 exec lines) |  |
 | func_800B3704 | 0x800B3704 | attempt `cloud/work/dot_pool_object/func_800B3704.c` | PASS 100/100, ROM wrote 3651 B | 10 fx + 10 emu | 5/8 (62%; 26 exec lines) |  |
@@ -204,7 +205,7 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_8001734C | 0x8001734C | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 1968 B | 10 fx + 10 emu | 7/8 (88%; 21 exec lines) |  |
 | func_80023520 | 0x80023520 | matched_c `src/rom/lib_22300.c` | PASS 19/19, ROM wrote 144 B | 0 fx + 10 emu + 6 entry | 3/3 (100%; 9 exec lines) |  |
 | func_80023544 | 0x80023544 | matched_c `src/rom/lib_22300.c` | PASS 2/2, ROM wrote 16 B | 1 fx + 1 emu | 2/2 (100%; 9 exec lines) |  |
-| func_80010A40 | 0x80010A40 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu + 3 entry |  | REF faults on every captured entry (3 invalid); ROM live-in: a0 |
+| func_80010A40 | 0x80010A40 | matched_c `src/rom/lib_11640.c` | PASS 27/27, ROM wrote 0 B | 0 fx + 0 emu + 3 entry |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80010D74 | 0x80010D74 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014488; ROM live-in: none |
 | func_80011074 | 0x80011074 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 2/3 (67%; 9 exec lines) |  |
 | func_80011CD8 | 0x80011CD8 | matched_c `src/rom/lib_11640.c` | PASS 101/101, ROM wrote 0 B | 10 fx + 10 emu + 98 direct0 | 3/4 (75%; 9 exec lines) |  |
@@ -222,7 +223,7 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | audio_frame_update | 0x800B0C48 | draft_c `src/blob/groups/audio_frame_update/group.c` | PASS 30/30, ROM wrote 4294 B | 10 fx + 10 emu | 8/8 (100%; 106 exec lines) |  |
 | func_80010628 | 0x80010628 | matched_c `src/rom/lib_11050.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80025AB4; ROM live-in: a0,a1,a2 |
 | func_80010714 | 0x80010714 | matched_c `src/rom/lib_11050.c` | PASS 20/20, ROM wrote 360 B | 10 fx + 10 emu | 2/8 (25%; 29 exec lines) |  |
-| func_80010C68 | 0x80010C68 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 10 fx + 10 emu + 3 entry |  | REF faults on every captured entry (23 invalid); ROM live-in: a0 |
+| func_80010C68 | 0x80010C68 | matched_c `src/rom/lib_11640.c` | PASS 2/2, ROM wrote 0 B | 10 fx + 10 emu + 3 entry |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_800110C4 | 0x800110C4 | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 | 3/4 (75%; 10 exec lines) |  |
 | func_80014434 | 0x80014434 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2,a3 |
 | func_800164D0 | 0x800164D0 | matched_c `src/rom/lib_16320.c` | PASS 6/6, ROM wrote 303 B | 0 fx + 0 emu + 6 entry | 6/8 (75%; 27 exec lines) |  |
@@ -256,7 +257,7 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | sound_bank_unload | 0x800B10D4 | attempt `cloud/work/frontier/w10e/sound_bank_unload/best.c` | PASS 30/30, ROM wrote 480 B | 10 fx + 10 emu | 6/8 (75%; 65 exec lines) |  |
 | audio_doppler_full | 0x800B61FC | attempt `cloud/work/frontier/w10b/audio_doppler_full/base.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 1/8 (12%; 20 exec lines) |  |
 | __osContRamWrite | 0x8000F680 | HAND override (`overrides/__osContRamWrite.c`) | UNTESTED  | 0 fx + 0 emu + 6 entry |  | REF faults on every captured entry (6 invalid); ROM live-in: a0,a1,a2,a3 |
-| func_800143C0 | 0x800143C0 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 10 fx + 10 emu + 3 entry |  | REF faults on every captured entry (23 invalid); ROM live-in: a0,a1,a2,a3 |
+| func_800143C0 | 0x800143C0 | matched_c `src/rom/lib_11640.c` | PASS 2/2, ROM wrote 0 B | 10 fx + 10 emu + 3 entry |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80014488 | 0x80014488 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80010980; ROM live-in: none |
 | func_800144F0 | 0x800144F0 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800109C0; ROM live-in: none |
 | func_80014F14 | 0x80014F14 | matched_c `src/rom/lib_15a10.c` | PASS 6/6, ROM wrote 2253 B | 0 fx + 0 emu + 6 entry | 6/8 (75%; 19 exec lines) |  |
@@ -301,12 +302,12 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | inflate_io_wait | 0x80004A10 | attempt `cloud/work/static_C21/module.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: lzss_decode; ROM live-in: none |
 | lzss_decode | 0x80004AFC | attempt `cloud/work/static_C20/lzss_decode.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1 |
 | func_80010450 | 0x80010450 | attempt `cloud/work/boot_tail/BT02-followon/host_behavior.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 |  |  |
-| func_80010840 | 0x80010840 | attempt `cloud/work/boot_tail/BT02-final-small/nonmatch/func_80010840.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: car_shadow_render; ROM live-in: a0,a1,a2,a3 |
+| func_80010840 | 0x80010840 | attempt `cloud/work/boot_tail/BT02-final-small/nonmatch/func_80010840.c` | PASS 2/2 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_800108E0 | 0x800108E0 | attempt `cloud/work/boot_tail/BT02-final-small/nonmatch/func_800108E0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: car_shadow_render; ROM live-in: a0,a1,a2,a3 |
-| func_80010DD8 | 0x80010DD8 | attempt `cloud/work/boot_tail/BT02-medium/nonmatch/func_80010DD8.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014198; ROM live-in: a0,a1 |
+| func_80010DD8 | 0x80010DD8 | attempt `cloud/work/boot_tail/BT02-medium/nonmatch/func_80010DD8.c` | PASS 6/6, ROM wrote 91 B | 0 fx + 0 emu |  |  |
 | func_80010E80 | 0x80010E80 | attempt `cloud/work/boot_tail/BT02-context-pair/nonmatch/func_80010E80.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80011104 | 0x80011104 | attempt `cloud/work/boot_tail/BT02-audio-final/nonmatch/func_80011104.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014198; ROM live-in: a0,a1 |
-| func_800114C0 | 0x800114C0 | attempt `cloud/work/boot_tail/BT02-audio-final/nonmatch/func_800114C0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014198; ROM live-in: a0,a1,a2 |
+| func_80011104 | 0x80011104 | attempt `cloud/work/boot_tail/BT02-audio-final/nonmatch/func_80011104.c` | PASS 1/1, ROM wrote 125 B | 0 fx + 0 emu |  |  |
+| func_800114C0 | 0x800114C0 | attempt `cloud/work/boot_tail/BT02-audio-final/nonmatch/func_800114C0.c` | PASS 1/1, ROM wrote 4315 B | 0 fx + 0 emu |  |  |
 | func_80011910 | 0x80011910 | attempt `cloud/work/boot_tail/BT02-larger/nonmatch/func_80011910.c` | PASS 20/20, ROM wrote 60 B | 10 fx + 10 emu |  |  |
 | func_80011A64 | 0x80011A64 | attempt `cloud/work/boot_tail/BT02-next-pair/nonmatch/func_80011A64.c` | PASS 111/111, ROM wrote 226 B | 10 fx + 10 emu |  |  |
 | func_80011C1C | 0x80011C1C | attempt `cloud/work/boot_tail/BT02-medium/nonmatch/func_80011C1C.c` | PASS 20/20, ROM wrote 173 B | 10 fx + 10 emu |  |  |
@@ -315,11 +316,11 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_80012234 | 0x80012234 | HAND override (`overrides/func_80012234.c`) | PASS 111/111, ROM wrote 0 B | 10 fx + 10 emu | 23/24 (96%; 51 exec lines) |  |
 | func_800123A8 | 0x800123A8 | attempt `cloud/work/boot_tail/BT02-audio-pair/nonmatch/func_800123A8.c` | PASS 1/1, ROM wrote 72 B | 10 fx + 10 emu |  |  |
 | func_80012730 | 0x80012730 | HAND override (`overrides/func_80012730.c`) | PASS 125/125, ROM wrote 2186 B | 10 fx + 10 emu |  |  |
-| func_80012D18 | 0x80012D18 | — (no transformable candidate) | NOT BUILT  | 10 fx + 10 emu |  | no usable candidate:  — needs hand decompilation |
+| func_80012D18 | 0x80012D18 | HAND override (`overrides/func_80012D18.c`) | PASS 111/111, ROM wrote 4684 B | 10 fx + 10 emu |  |  |
 | func_800139D4 | 0x800139D4 | attempt `cloud/work/boot_tail/BT02-audio-final/nonmatch/func_800139D4.c` | PASS 20/20, ROM wrote 2730 B | 10 fx + 10 emu |  |  |
-| func_80013DEC | 0x80013DEC | attempt `cloud/work/boot_tail/BT02-audio-remaining/nonmatch/func_80013DEC.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
-| func_80014198 | 0x80014198 | attempt `cloud/work/boot_tail/BT02-audio-remaining/nonmatch/func_80014198.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800143C0, func_80014434; ROM live-in: a0,a1,a2,a3 |
-| func_80014650 | 0x80014650 | HAND override (`overrides/func_80014650.c`) | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80013DEC; ROM live-in: none |
+| func_80013DEC | 0x80013DEC | attempt `cloud/work/boot_tail/BT02-audio-remaining/nonmatch/func_80013DEC.c` | PASS 252/252 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80014198 | 0x80014198 | attempt `cloud/work/boot_tail/BT02-audio-remaining/nonmatch/func_80014198.c` | PASS 1/1, ROM wrote 4462 B | 0 fx + 0 emu |  |  |
+| func_80014650 | 0x80014650 | HAND override (`overrides/func_80014650.c`) | PASS 63/63 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_8001467C | 0x8001467C | attempt `cloud/work/boot_tail/BT03-low/func_8001467C.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_8001489C | 0x8001489C | attempt `cloud/work/boot_tail/BT03-low-medium/func_8001489C.c` | PASS 20/20, ROM wrote 132 B | 6 fx + 10 emu |  |  |
 | func_80014A0C | 0x80014A0C | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014A0C_NONMATCH.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
@@ -327,30 +328,30 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_80014BF8 | 0x80014BF8 | HAND override (`overrides/func_80014BF8.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_80014C60 | 0x80014C60 | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014C60_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001C508; ROM live-in: a0,a1 |
 | func_80014CF4 | 0x80014CF4 | HAND override (`overrides/func_80014CF4.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80014CFC | 0x80014CFC | HAND override (`overrides/func_80014CFC.c`) | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800162AC; ROM live-in: a0 |
+| func_80014CFC | 0x80014CFC | HAND override (`overrides/func_80014CFC.c`) | PASS 9/9, ROM wrote 0 B | 0 fx + 0 emu | 6/6 (100%; 8 exec lines) |  |
 | func_80014D08 | 0x80014D08 | HAND override (`overrides/func_80014D08.c`) | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_80014D14 | 0x80014D14 | HAND override (`overrides/func_80014D14.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80014E1C | 0x80014E1C | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014E1C_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014E64, func_80014E90, func_80014EBC ...; ROM live-in: a0,a1 |
-| func_80014E64 | 0x80014E64 | attempt `cloud/work/boot_tail/BT03-low-B/func_80014E64.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014F14; ROM live-in: a0,a1 |
-| func_80014E90 | 0x80014E90 | attempt `cloud/work/boot_tail/BT03-low-B/func_80014E90.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014F80; ROM live-in: a0,a1 |
+| func_80014E1C | 0x80014E1C | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014E1C_NONMATCH.c` | PASS 6/6, ROM wrote 0 B | 0 fx + 0 emu |  |  |
+| func_80014E64 | 0x80014E64 | attempt `cloud/work/boot_tail/BT03-low-B/func_80014E64.c` | PASS 10/10, ROM wrote 0 B | 0 fx + 0 emu |  |  |
+| func_80014E90 | 0x80014E90 | attempt `cloud/work/boot_tail/BT03-low-B/func_80014E90.c` | PASS 2/2, ROM wrote 0 B | 0 fx + 0 emu |  |  |
 | func_80014EBC | 0x80014EBC | attempt `cloud/work/boot_tail/BT03-low-B/func_80014EBC.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014FEC; ROM live-in: a0,a1 |
 | func_80014EE8 | 0x80014EE8 | attempt `cloud/work/boot_tail/BT03-low-B/func_80014EE8.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80015058; ROM live-in: a0,a1 |
-| func_80015318 | 0x80015318 | attempt `cloud/work/boot_tail/BT03-low-B/func_80015318.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001536C; ROM live-in: a0,a1 |
+| func_80015318 | 0x80015318 | attempt `cloud/work/boot_tail/BT03-low-B/func_80015318.c` | PASS 4/4, ROM wrote 147 B | 0 fx + 0 emu |  |  |
 | func_80015348 | 0x80015348 | attempt `cloud/work/boot_tail/BT03-low-B/func_80015348.c` | PASS 11/11, ROM wrote 11 B | 1 fx + 10 emu |  |  |
-| func_8001536C | 0x8001536C | attempt `cloud/work/boot_tail/BT03-low-registry/func_8001536C_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800979A0, car_shadow_render; ROM live-in: a0,a1,a2,a3 |
-| func_800154A4 | 0x800154A4 | attempt `cloud/work/boot_tail/BT03-low-resource/func_800154A4_NONMATCH.c` | PASS 160/160, ROM wrote 63058 B | 4 fx + 10 emu + 146 direct0 |  |  |
+| func_8001536C | 0x8001536C | attempt `cloud/work/boot_tail/BT03-low-registry/func_8001536C_NONMATCH.c` | PASS 6/6, ROM wrote 2996 B | 0 fx + 0 emu |  |  |
+| func_800154A4 | 0x800154A4 | attempt `cloud/work/boot_tail/BT03-low-resource/func_800154A4_NONMATCH.c` | PASS 164/164, ROM wrote 64709 B | 4 fx + 10 emu + 146 direct0 |  |  |
 | func_8001558C | 0x8001558C | attempt `cloud/work/boot_tail/BT03-low-registers/func_8001558C_NONMATCH.c` | PASS 19/19, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_800156E8 | 0x800156E8 | attempt `cloud/work/boot_tail/BT03-low-C/func_800156E8.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80019490, func_800979A0; ROM live-in: a0,a1 |
+| func_800156E8 | 0x800156E8 | attempt `cloud/work/boot_tail/BT03-low-C/func_800156E8.c` | PASS 2/2, ROM wrote 815 B | 0 fx + 0 emu |  |  |
 | func_80015720 | 0x80015720 | attempt `cloud/work/boot_tail/BT03-low-larger/func_80015720_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014FEC; ROM live-in: a0,a1 |
 | func_800158D8 | 0x800158D8 | attempt `cloud/work/boot_tail/BT03-low-removal/func_800158D8_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80015178; ROM live-in: a0 |
 | func_80015A0C | 0x80015A0C | attempt `cloud/work/boot_tail/BT03-low-final-resource/func_80015A0C_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80015058; ROM live-in: a0,a1,a2 |
 | func_80015C0C | 0x80015C0C | attempt `cloud/work/boot_tail/BT03-low-registers/func_80015C0C_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800151D0; ROM live-in: a0 |
-| func_80015D68 | 0x80015D68 | attempt `cloud/work/boot_tail/BT03-low-insert-pair/func_80015D68_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014F80; ROM live-in: a0,a1 |
+| func_80015D68 | 0x80015D68 | attempt `cloud/work/boot_tail/BT03-low-insert-pair/func_80015D68_NONMATCH.c` | PASS 2/2, ROM wrote 16 B | 0 fx + 0 emu |  |  |
 | func_80015F28 | 0x80015F28 | attempt `cloud/work/boot_tail/BT03-low-removal/func_80015F28_NONMATCH.c` | PASS 20/20, ROM wrote 40 B | 10 fx + 10 emu |  |  |
-| func_8001605C | 0x8001605C | attempt `cloud/work/boot_tail/BT03-low-registry/func_8001605C_NONMATCH.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1 |
+| func_8001605C | 0x8001605C | attempt `cloud/work/boot_tail/BT03-low-registry/func_8001605C_NONMATCH.c` | PASS 6/6, ROM wrote 10 B | 10 fx + 10 emu |  |  |
 | func_800161A0 | 0x800161A0 | attempt `cloud/work/boot_tail/BT03-low-registry/func_800161A0_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800163A8; ROM live-in: a0 |
 | func_8001661C | 0x8001661C | attempt `cloud/work/boot_tail/BT03-low-removal/func_8001661C_NONMATCH.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_8001671C | 0x8001671C | attempt `cloud/work/boot_tail/BT03-low-insert-pair/func_8001671C_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014F14; ROM live-in: a0,a1 |
+| func_8001671C | 0x8001671C | attempt `cloud/work/boot_tail/BT03-low-insert-pair/func_8001671C_NONMATCH.c` | PASS 6/6, ROM wrote 49 B | 0 fx + 0 emu |  |  |
 | func_80016998 | 0x80016998 | attempt `cloud/work/boot_tail/BT03-low-final-resource/func_80016998_NONMATCH.c` | PASS 160/160, ROM wrote 50164 B | 10 fx + 10 emu |  |  |
 | func_80016C20 | 0x80016C20 | attempt `cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016C20.c` | PASS 20/20, ROM wrote 72 B | 10 fx + 10 emu |  |  |
 | func_80016CF0 | 0x80016CF0 | attempt `cloud/work/boot_tail/BT03-low-sample-pair/nonmatch/func_80016CF0.c` | PASS 33/33, ROM wrote 372 B | 5 fx + 10 emu |  |  |
@@ -361,8 +362,8 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_80017720 | 0x80017720 | attempt `cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_80017720.c` | PASS 10/10, ROM wrote 0 B | 0 fx + 10 emu |  |  |
 | func_800177EC | 0x800177EC | attempt `cloud/work/boot_tail/BT03-high/nonmatch/func_800177EC.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80017D38; ROM live-in: a0,a1 |
 | func_80017824 | 0x80017824 | attempt `cloud/work/boot_tail/BT03-high/nonmatch/func_80017824.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80018634; ROM live-in: a0,a1 |
-| func_8001785C | 0x8001785C | attempt `cloud/work/boot_tail/BT03-high-medium/nonmatch/func_8001785C.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1 |
-| func_800178B0 | 0x800178B0 | attempt `cloud/work/boot_tail/BT03-sequence-constructor/func_800178B0.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2,a3 |
+| func_8001785C | 0x8001785C | attempt `cloud/work/boot_tail/BT03-high-medium/nonmatch/func_8001785C.c` | PASS 6/6, ROM wrote 381 B | 10 fx + 10 emu |  |  |
+| func_800178B0 | 0x800178B0 | attempt `cloud/work/boot_tail/BT03-sequence-constructor/func_800178B0.c` | PASS 3/3, ROM wrote 1911 B | 10 fx + 10 emu |  |  |
 | func_80017D38 | 0x80017D38 | attempt `cloud/work/boot_tail/BT03-high-sequence-events/nonmatch/func_80017D38.c` | PASS 158/158, ROM wrote 2081 B | 10 fx + 10 emu + 138 direct0 |  |  |
 | func_800180A0 | 0x800180A0 | attempt `cloud/work/boot_tail/BT03-high-medium-tail/nonmatch/func_800180A0.c` | PASS 158/158, ROM wrote 6819 B | 10 fx + 10 emu + 138 direct0 |  |  |
 | func_80018184 | 0x80018184 | attempt `cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_80018184.c` | PASS 158/158, ROM wrote 3745 B | 10 fx + 10 emu + 138 direct0 |  |  |
@@ -381,7 +382,7 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_80019F48 | 0x80019F48 | attempt `cloud/work/boot_tail/BT03-constructor-pair/nonmatch/func_80019F48.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001A270; ROM live-in: a0,a1,a2,a3 |
 | func_8001A270 | 0x8001A270 | attempt `cloud/work/boot_tail/BT03-constructor-pair/nonmatch/func_8001A270.c` | PASS 20/20, ROM wrote 1375 B | 10 fx + 10 emu |  |  |
 | func_8001A5D8 | 0x8001A5D8 | attempt `cloud/work/boot_tail/BT03-high-routing/nonmatch/func_8001A5D8.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_8001A658 | 0x8001A658 | — (no transformable candidate) | NOT BUILT  | 10 fx + 10 emu |  | no usable candidate:  — needs hand decompilation |
+| func_8001A658 | 0x8001A658 | HAND override (`overrides/func_8001A658.c`) | PASS 20/20, ROM wrote 451 B | 10 fx + 10 emu |  |  |
 | func_8001B1D0 | 0x8001B1D0 | attempt `cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_8001B1D0.c` | PASS 20/20, ROM wrote 1386 B | 10 fx + 10 emu |  |  |
 | func_8001B4A4 | 0x8001B4A4 | attempt `cloud/work/boot_tail/BT03-high-chains/nonmatch/func_8001B4A4.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_8001B5F4 | 0x8001B5F4 | attempt `cloud/work/boot_tail/BT03-high-chains/nonmatch/func_8001B5F4.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
@@ -392,7 +393,7 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_8001C390 | 0x8001C390 | HAND override (`overrides/func_8001C390.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_8001C580 | 0x8001C580 | attempt `cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/func_8001C580.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8002574C; ROM live-in: a0,a1,a2,a3 |
 | func_8001C77C | 0x8001C77C | attempt `cloud/work/boot_tail/BT03-high-service/nonmatch/func_8001C77C.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80025670; ROM live-in: a0,a1,a2,a3 |
-| func_8001C860 | 0x8001C860 | HAND override (`overrides/func_8001C860.c`) | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001D1F4, func_8001DDE0; ROM live-in: a0,a1,a2,a3 |
+| func_8001C860 | 0x8001C860 | HAND override (`overrides/func_8001C860.c`) | PASS 108/108 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_8001CC9C | 0x8001CC9C | attempt `cloud/work/boot_tail/BT03-high/nonmatch/func_8001CC9C.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001CCDC; ROM live-in: a0 |
 | func_8001CCDC | 0x8001CCDC | attempt `cloud/work/boot_tail/BT03-chain-dispatch/func_8001CCDC_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001D1F4, func_8001DC08, func_8001DDE0; ROM live-in: a0,a1,a2,a3 |
 | func_8001D0F0 | 0x8001D0F0 | attempt `cloud/work/boot_tail/BT03-high-medium-tail/nonmatch/func_8001D0F0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a2,a3 |
@@ -417,7 +418,7 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_80020200 | 0x80020200 | attempt `cloud/work/boot_tail/BT03-high-next/nonmatch/func_80020200.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0 |
 | func_8002021C | 0x8002021C | attempt `cloud/work/boot_tail/BT03-high-params/nonmatch/func_8002021C.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
 | func_800202C4 | 0x800202C4 | attempt `cloud/work/boot_tail/BT03-high-runtime/nonmatch/func_800202C4.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 |  |  |
-| func_80020598 | 0x80020598 | attempt `cloud/work/boot_tail/BT03-high-init/nonmatch/func_80020598.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: car_shadow_render; ROM live-in: a0 |
+| func_80020598 | 0x80020598 | attempt `cloud/work/boot_tail/BT03-high-init/nonmatch/func_80020598.c` | PASS 1/1, ROM wrote 32 B | 0 fx + 0 emu |  |  |
 | func_800205E4 | 0x800205E4 | HAND override (`overrides/func_800205E4.c`) | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu | 1/1 (100%; 7 exec lines) |  |
 | func_80020610 | 0x80020610 | attempt `cloud/work/boot_tail/C13-medium/nonmatch/func_80020610.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_800206AC | 0x800206AC | attempt `cloud/work/boot_tail/C13-controller-remainder/nonmatch/func_800206AC.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8002165C; ROM live-in: a0,a1,a2,a3 |
@@ -435,50 +436,57 @@ Mutation (PASS functions with >=1 mutant on an executed line): 774/1148 killed (
 | func_800217E4 | 0x800217E4 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/func_800217E4.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
 | func_80021844 | 0x80021844 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/func_80021844.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_8002193C | 0x8002193C | attempt `cloud/work/boot_tail/BT05-core-pair/nonmatch/func_8002193C.c` | PASS 23/23, ROM wrote 72 B | 10 fx + 10 emu |  |  |
-| func_80021C58 | 0x80021C58 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021C58.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80021CDC | 0x80021CDC | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021CDC.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80021D5C | 0x80021D5C | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021D5C.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80021DF8 | 0x80021DF8 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021DF8.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80021E74 | 0x80021E74 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021E74.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80021F08 | 0x80021F08 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80021F08.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80021F84 | 0x80021F84 | attempt `cloud/work/boot_tail/BT05-timed-pair/nonmatch/func_80021F84.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80022160 | 0x80022160 | attempt `cloud/work/boot_tail/BT05-resource-pair/nonmatch/func_80022160.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
+| func_80021C58 | 0x80021C58 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021C58.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80021CDC | 0x80021CDC | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021CDC.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80021D5C | 0x80021D5C | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021D5C.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80021DF8 | 0x80021DF8 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021DF8.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80021E74 | 0x80021E74 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021E74.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80021F08 | 0x80021F08 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80021F08.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80021F84 | 0x80021F84 | attempt `cloud/work/boot_tail/BT05-timed-pair/nonmatch/func_80021F84.c` | PASS 108/108 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80022160 | 0x80022160 | attempt `cloud/work/boot_tail/BT05-resource-pair/nonmatch/func_80022160.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80022324 | 0x80022324 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80022324.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
 | func_800223D0 | 0x800223D0 | attempt `cloud/work/boot_tail/BT05-medium/nonmatch/func_800223D0.c` | PASS 9/9, ROM wrote 24 B | 0 fx + 6 emu |  |  |
-| func_80022514 | 0x80022514 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80022514.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80022580 | 0x80022580 | attempt `cloud/work/boot_tail/BT05-wrappers/nonmatch/func_80022580.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a1 |
-| func_8002279C | 0x8002279C | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/func_8002279C.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
+| func_80022514 | 0x80022514 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80022514.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80022580 | 0x80022580 | attempt `cloud/work/boot_tail/BT05-wrappers/nonmatch/func_80022580.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_8002279C | 0x8002279C | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/func_8002279C.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80022874 | 0x80022874 | attempt `cloud/work/boot_tail/BT05-resource-pair/nonmatch/func_80022874.c` | PASS 33/33, ROM wrote 1106 B | 5 fx + 10 emu |  |  |
 | func_80022A40 | 0x80022A40 | attempt `cloud/work/boot_tail/BT05-wrappers/nonmatch/func_80022A40.c` | PASS 20/20, ROM wrote 132 B | 6 fx + 10 emu |  |  |
 | func_80022A98 | 0x80022A98 | attempt `cloud/work/boot_tail/BT05-timed-pair/nonmatch/func_80022A98.c` | PASS 5/5, ROM wrote 20 B | 0 fx + 5 emu |  |  |
-| func_80022CD4 | 0x80022CD4 | attempt `cloud/work/boot_tail/BT05-conditional-pitch/literal_address_baseline.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80022F24 | 0x80022F24 | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/func_80022F24.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_8002300C | 0x8002300C | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/func_8002300C.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1,a2 |
-| func_800230B0 | 0x800230B0 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_800230B0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_80023190 | 0x80023190 | attempt `cloud/work/boot_tail/BT05-medium/nonmatch/func_80023190.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
+| func_80022CD4 | 0x80022CD4 | attempt `cloud/work/boot_tail/BT05-conditional-pitch/literal_address_baseline.c` | PASS 96/96 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80022F24 | 0x80022F24 | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/func_80022F24.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_8002300C | 0x8002300C | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/func_8002300C.c` | PASS 240/240 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_800230B0 | 0x800230B0 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_800230B0.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80023190 | 0x80023190 | attempt `cloud/work/boot_tail/BT05-medium/nonmatch/func_80023190.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_8002321C | 0x8002321C | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/func_8002321C.c` | PASS 13/13, ROM wrote 2 B | 1 fx + 10 emu |  |  |
-| func_800232A4 | 0x800232A4 | attempt `cloud/work/boot_tail/BT05-larger-pair/nonmatch/func_800232A4.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
+| func_800232A4 | 0x800232A4 | attempt `cloud/work/boot_tail/BT05-larger-pair/nonmatch/func_800232A4.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_800233B0 | 0x800233B0 | attempt `cloud/work/boot_tail/BT05-larger-trio/nonmatch/func_800233B0.c` | PASS 11/11, ROM wrote 80 B | 10 fx + 10 emu |  |  |
-| func_80023564 | 0x80023564 | attempt `cloud/work/boot_tail/BT05-larger-pair/nonmatch/func_80023564.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
+| func_80023564 | 0x80023564 | attempt `cloud/work/boot_tail/BT05-larger-pair/nonmatch/func_80023564.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80023754 | 0x80023754 | attempt `cloud/work/boot_tail/BT05-control-dispatch/nonmatch/func_80023754.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2,a3 |
-| func_800239A4 | 0x800239A4 | attempt `cloud/work/boot_tail/BT05-larger-trio/nonmatch/func_800239A4.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
+| func_800239A4 | 0x800239A4 | attempt `cloud/work/boot_tail/BT05-larger-trio/nonmatch/func_800239A4.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80023AD4 | 0x80023AD4 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023AD4.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023BDC, func_80023DB8; ROM live-in: a0,a1,a2 |
 | func_80023B50 | 0x80023B50 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023B50.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023BDC, func_80023D70; ROM live-in: a0,a1,a2,a3 |
-| func_80023BDC | 0x80023BDC | attempt `cloud/work/boot_tail/BT05-mapped-macro-dispatch/nonmatch/func_80023BDC.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1,a2,t9 |
-| func_80023D70 | 0x80023D70 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80023D70.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a1 |
-| func_80023DB8 | 0x80023DB8 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023DB8.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1,a2 |
+| func_80023BDC | 0x80023BDC | attempt `cloud/work/boot_tail/BT05-mapped-macro-dispatch/nonmatch/func_80023BDC.c` | PASS 600/600 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80023D70 | 0x80023D70 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80023D70.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80023DB8 | 0x80023DB8 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023DB8.c` | PASS 240/240 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80023E9C | 0x80023E9C | HAND override (`overrides/func_80023E9C.c`) | PASS 108/108, ROM wrote 232 B | 10 fx + 10 emu | 23/24 (96%; 190 exec lines) |  |
 | func_80024988 | 0x80024988 | attempt `cloud/work/boot_tail/BT05-core-pair/nonmatch/func_80024988.c` | PASS 20/20, ROM wrote 72 B | 10 fx + 10 emu |  |  |
 | func_80024FD4 | 0x80024FD4 | attempt `cloud/work/boot_tail/BT07-medium/func_80024FD4_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a2,a3 |
-| func_8002517C | 0x8002517C | HAND override (`overrides/func_8002517C.c`) | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8002574C; ROM live-in: none |
+| func_8002517C | 0x8002517C | HAND override (`overrides/func_8002517C.c`) | PASS 20/20 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_800252AC | 0x800252AC | attempt `cloud/work/boot_tail/BT07-stream-pair/func_800252AC.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a2,a3 |
 | func_800255F0 | 0x800255F0 | attempt `cloud/work/boot_tail/BT07-followon/func_800255F0_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
 | func_80025AB4 | 0x80025AB4 | attempt `cloud/work/boot_tail/BT07-stream-pair/func_80025AB4.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
 | func_80025F74 | 0x80025F74 | attempt `cloud/work/boot_tail/BT07-decoder-facing-callers/func_80025F74.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8002574C; ROM live-in: a0 |
-| func_80026360 | 0x80026360 | HAND override (`overrides/func_80026360.c`) | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80026558; ROM live-in: a0,a1,a2,a3 |
-| func_80026558 | 0x80026558 | HAND override (`overrides/func_80026558.c`) | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80026640, func_800268D0; ROM live-in: a0,a1,a2,a3 |
-| func_80026640 | 0x80026640 | HAND override (`overrides/func_80026640.c`) | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a2 |
-| func_800268D0 | 0x800268D0 | HAND override (`overrides/func_800268D0.c`) | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80025F74; ROM live-in: a0,a1 |
+| func_80026360 | 0x80026360 | HAND override (`overrides/func_80026360.c`) | PASS 32/32 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80026558 | 0x80026558 | HAND override (`overrides/func_80026558.c`) | PASS 16/16 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80026640 | 0x80026640 | HAND override (`overrides/func_80026640.c`) | PASS 16/16 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_800268D0 | 0x800268D0 | HAND override (`overrides/func_800268D0.c`) | PASS 64/64 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_8002C5E0 | 0x8002C5E0 | HAND override (`overrides/func_8002C5E0.c`) | PASS 170/170 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_800277D0 | 0x800277D0 | HAND override (`overrides/func_800277D0.c`) | PASS 138/138 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_800278C4 | 0x800278C4 | HAND override (`overrides/func_800278C4.c`) | PASS 119/119 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_80027B44 | 0x80027B44 | HAND override (`overrides/func_80027B44.c`) | PASS 68/68 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| func_800A5D34 | 0x800A5D34 | HAND override (`overrides/func_800A5D34.c`) | PASS 249/249 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| osAiSetFrequency | 0x8000BF00 | HAND override (`overrides/osAiSetFrequency.c`) | PASS 12/12, ROM wrote 0 B | 0 fx + 0 emu |  |  |
+| func_800992AC | 0x800992AC | HAND override (`overrides/func_800992AC.c`) | PASS 468/468 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 
 ## How this batch was produced (reproducible)
 
@@ -561,10 +569,32 @@ tools/port2/musyx/try.py NAME MUTANT.c`): every surviving mutant was checked to 
 | func_8001F13C | voice allocation / stealing / free list | 3888 (8 perturbations x ids x prio x max x class, two priority levels) | 9 / 1 (second-loop early stop: equivalent) |
 | func_80012730 | sample range -> cache-line pieces + PI DMA requests | 148 (resident, top-up, new lines, 3/4 pieces) | 7 / 5 (s4 == 0 garbage path, equal-source order, spills only a 4th phase-1 piece would clobber, 0x600 boundary: equivalent) |
 
-Evidence gate after these: 213 PASS VALIDATED (was 204), 0 FAIL. Still **not decompiled**:
-`func_80012D18` (3148 B, called once from the per-frame synth at 0x80013A78) and
-`func_8001A658` (2812 B, the per-voice update loop: SoundMacro VM call, LFO/envelope
-updates, 26 calls) — both "NOT BUILT" in the table.
+Evidence gate after these: 213 PASS VALIDATED (was 204), 0 FAIL.
+
+### Audio-to-sound pass (2026-11-09, docs/063 sec. 7-9)
+
+The rest of the engine residue and the stubs the decompiled audio path hits when it runs
+natively (tools/audio/native, reach order), hand decompiled from the disassembly. All are
+VALIDATED by the shared evidence oracle; `status.py` now takes the evidence-oracle verdict for
+a function the batch oracle cannot run (no patch= support): those rows say "evidence oracle
+only". Designed cases: `tools/port2/musyx/designed_audio.py` (called by designed.py).
+
+| function | what | cases (pass) | branch outcomes | notes |
+|---|---|---|---|---|
+| func_80012D18 | one voice state -> SFD voice record (3148 B) | 111 real + loop-edge grid / formats / resident (1,400+) | 59..68 / 92 | ceiling ~70/92: 22 outcomes are IDO trap guards (div by the constant 192, the f64->u32 sequence's IRIX arm, s32/32 rounding of a masked value) that cannot execute on the R4300 |
+| func_8001A658 | per-voice update + group faders (2812 B) | 20 real + 350 designed | 110 / 130 (85 %) | |
+| func_80013DEC | audio frame callback (nonmatching attempt, now oracle-checked) | 126+ designed on 4 dumps + frame-safe queue state | 30+ / 40 | every subframe-loop arm incl. wrap / cap |
+| func_80014650 | engine lock release (osJamMesg 0x80038368) | 21 | — | |
+| func_8002C5E0 | D-cache line walk (cache 0xD), returns the end | 35 | 2 / 2 | first loud stub of the native run |
+| func_800277D0 | GSM RPE decoding + grid positioning (asm island) | 78 | 8 / 8 | |
+| func_800278C4 | GSM long-term synthesis (asm island) | 77 | 8 / 8 | |
+| func_80027B44 | GSM short-term synthesis + de-emphasis (asm island, 4 interpolation phases) | 44 | — | the island has no saturation in the lattice: modelled |
+| func_80018B3C | sequencer tempo-map seek | 28 | | |
+| func_800A5D34 | game-side audio start-up (creates the DMA-list and audio threads, resources 6/7/8, engine start) | 55 (36 REF-invalid) | | the boot's first audio stub (docs/072 sec. 6); first-call path checked with the running thread at priority 0x7F |
+
+Real contexts for every function the native run executes: `capture NAME DUMP 80013DEC 4
+pre=<frame-safe state>` on the menuwav and song dumps (dumps/musyx/rec/menuwav,
+dumps/musyx/songs), 113 functions (tools/port2/musyx/native_reach.txt).
 
 Also: `func_800B59F0` had a passing candidate (cloud/work/frontier/w10e best.c, 68/68) that the
 first selection run missed (no context at selection time); re-selected. All 68 contexts take its

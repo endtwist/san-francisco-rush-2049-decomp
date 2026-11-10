@@ -1,5 +1,13 @@
 # gamecore/frontend — STATUS
 
+**Superseded on the boot path (docs/072 sec. 11, 2026-11-09).** The game now boots from its own
+decompiled main loop (`gamecore/boot`); there the players screen (0x8039842C and its callees) and
+SELECT MODE (0x80399D10, 0x803998C0, 0x803993EC, 0x80399394) run as oracle-validated pp-style hand
+ports (`gamecore/boot/boot_players.c`, `boot_mode.c`). The T1 / T3 code below (mirror API `fe_*`,
+register-level `fe_t3_gen.c`) is not used by the boot run; it stays as a reading aid and for the
+app's old front-end path until that is retired. Each further screen is replaced the same way as the
+boot run reaches it (docs/072 sec. 5).
+
 Findings doc: `docs/042-frontend-screens.md`. Run `./test.sh` (from any cwd): 179
 differential scenarios vs the ROM's own code + the app-API navigation demo + pixel
 checks. Last run (2026-11-07): all pass, ~15 s.
@@ -86,3 +94,12 @@ Everything outside the allowlist: 3D objects/models (0x8008xxxx, 0x800B24EC, ...
 (0x80092360 + wrappers), screen setup/teardown (0x8038DFEC, 0x803A0FD8, 0x803A0498, ...),
 DL building of text (0x800B71D4 is a platform service -> FeUiCmd), UI frame driver's
 sprite-element path, progression (0x800F7644), boot. See docs/042 "Open items".
+
+## Boot-path ports (frontend batch, docs/072)
+
+The playable boot (`gamecore/boot`) does not use `fe_t3_gen.c`. Overlay functions it
+reaches are re-ported as real C in the pp runtime, oracle-validated against the ROM
+(`gamecore/boot/test.sh`): main menu set-up 0x8038FFD8, update 0x8038F79C, UI callback
+0x803AE1C0, text layer 0x803ADDA8 (supersedes the T3 / T1 code here for the boot path),
+title_pos_calc 0x800A6244 (supersedes `fe_title_pos_calc_800A6244` for the boot path).
+Next in reach order: the players handler 0x8039842C and its statics (docs/072 sec. 5).

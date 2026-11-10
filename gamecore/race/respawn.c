@@ -45,7 +45,8 @@ void race_car_reset(s32 action_w, s32 index_w)
     if (pp_ld_s8(G_ELIM) != 0 && pp_ld_s8(rec + 0x359) == 0 && action == 2) {
         pp_st_s8(rec + 0x359, 1);
         pp_st_s8(car + 0x640, 0);
-        pp_call_v(0x800D1CE0u, "ii", "race_finish_place", 2, pp_ai((u32)index), pp_ai(pp_ld_u32(rec + 4)));
+        /* o32 (int, float): a1 carries the f32 bits of rec+4 */
+        pp_call_v(0x800D1CE0u, "if", "race_finish_place", 2, pp_ai((u32)index), pp_af(pp_ld_f32(rec + 4)));
         pp_st_s16(car + 0x71C, 1);
         return;
     }
@@ -145,7 +146,7 @@ static void place_at(u32 car, u32 pt)       /* x, y + 3.0, z from s16 points */
 static void checkpoint(u32 car)
 {
     if ((s32)pp_call_i(0x800015BCu, "", "viDeadlinePassed", 0) == 0)
-        pp_call_v(0x800D24C8u, "ii", "race_passed_checkpoint", 2, pp_ai(car), pp_ai(pp_ld_u32(car + 0x714)));
+        pp_call_v(0x800D24C8u, "if", "race_passed_checkpoint", 2, pp_ai(car), pp_af(pp_ld_f32(car + 0x714)));
 }
 static void orient_on_path(s32 arena, s32 idx, s32 node, u32 car)
 {

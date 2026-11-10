@@ -21,7 +21,7 @@
  *              │    ├─ 0x80092360 sfx_play                (hook)
  *              │    └─ 0x800D197C hud_message             (hook)
  *              ├─ 0x800ECC18 race_distance_update
- *              │    └─ 0x800D3430 branch remap            (hook: NOT decompiled)
+ *              │    └─ 0x800D3430 branch remap            (pp_call: branch.c race_branch_remap)
  *              └─ 0x800D1AB0 race_rank_update
  * ==========================================================================*/
 #ifndef GAMECORE_RACE_H
@@ -129,15 +129,18 @@ typedef struct RaceHooks {
     /* 0x800ECC18 race distance update. Default (NULL) = the decompiled
      * race_distance_update(); tests may override it. */
     void (*distance_update)(void);
-    /* 0x800D3430 branch-node remap used when a car is on a road branch —
-     * NOT decompiled (calls 0x800D2FA8); default = loud stub, no change. */
+    /* 0x800D3430 branch-node remap used when a car is on a road branch.
+     * Default (NULL) = the ROM call itself through pp_call (branch.c
+     * race_branch_remap in production; ROM code under the oracle), with the
+     * out words in 0x800ECC18's frame (docs/066 sec. 13). Tests may override. */
     void (*branch_remap)(s32 branch, s32 node, s32* out_branch, s32* out_node);
-    /* 0x80001578 / 0x8000153C music volume get/set (finish fade) — audio */
+    /* 0x80001578 / 0x8000153C music volume get/set (finish fade) — audio.
+     * Default (NULL) = pp_call to the ROM addresses. */
     f32  (*music_get)(void);
     void (*music_set)(f32 v);
 } RaceHooks;
 
-extern RaceHooks race_hooks;     /* zero-initialised = stubs */
+extern RaceHooks race_hooks;     /* zero-initialised: sfx/hud/format_time loud stubs, distance/branch/music the ROM calls */
 
 /* ---- decompiled functions ---------------------------------------------- */
 void race_check_checkpoints(void);                  /* 0x800F8EC8 */

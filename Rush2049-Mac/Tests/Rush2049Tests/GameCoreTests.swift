@@ -8,7 +8,7 @@ final class GameCoreTests: XCTestCase {
         .appendingPathComponent("../../Resources/start").standardized.path
     static let all = Int32(GCB_STEP_INPUT | GCB_STEP_RACE | GCB_STEP_AI)
 
-    override func setUp() { gcb_init() }
+    override func setUp() { gcb_init(); gcb_resources_init("\(Self.res)/..") }   // cartridge reads -> Resources/data
 
     func load(_ name: String) {
         XCTAssertEqual(gcb_load_snapshot("\(Self.res)/snap_\(name).gz"), 8 * 1024 * 1024, name)
@@ -95,38 +95,119 @@ final class GameCoreTests: XCTestCase {
         }
     }
 
-    /// Audio bridge (docs/063 sec. 5) is linked and renders. No audio task is
-    /// submitted by any ported code yet (MusyX engine not native): silence.
-    func testAudioBridgeLinkedAndSilent() {
-        load("track2")
+    /// Audio (docs/061 P5): gcb_step drives the decompiled MusyX engine once per
+    /// tick (gc_audio_vi_tick). Menus: the main-menu image plays the menu song
+    /// (tasks every frame, non-silent output, no guarded fault). Race: the
+    /// engine keeps posting a task every frame on the start image, no fault.
+    func testAudioDrivenPerTick() throws {
         gcb_audio_init(48000, 1)
+        XCTAssertGreaterThanOrEqual(gcb_resources_init("\(Self.res)/.."), 2, "Resources/data (make_resources.py): boot.bin + sample bank")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: "\(Self.res)/snap_menu_music.gz"), "snap_menu_music.gz missing")
+        load("menu_music")
+        let t0 = gcb_audio_tasks(), f0 = gcb_audio_faults()
+        var buf = [Float](repeating: 0, count: 2 * 4096)
+        var peak: Float = 0, frames = 0
+        for _ in 0..<120 {
+            gcb_audio_vi_tick()
+            while true { let n = Int(gcb_audio_render(&buf, 4096)); frames += n; for i in 0..<(2 * n) { peak = max(peak, abs(buf[i])) }; if n < 4096 { break } }
+        }
+        XCTAssertGreaterThanOrEqual(gcb_audio_tasks() - t0, 119, "one audio task per VI frame")
+        XCTAssertGreaterThan(frames, 120 * 790, "48 kHz frames queued (800 per VI frame)")
+        XCTAssertGreaterThan(peak, 0.01, "menu music is not silent")
+        XCTAssertEqual(gcb_audio_faults(), f0)
+        load("track2")
+        let t1 = gcb_audio_tasks()
         for _ in 0..<60 { gcb_step(Self.all) }
-        var buf = [Float](repeating: 1, count: 2 * 512)
-        XCTAssertEqual(gcb_audio_render(&buf, 512), 0, "no frames queued")
-        XCTAssertEqual(buf.max(), 0)
-        XCTAssertEqual(gcb_audio_tasks(), 0, "no audio task reached the RSP hook")
-        XCTAssertGreaterThanOrEqual(gcb_audio_underruns(), 512)
+        XCTAssertEqual(gcb_audio_faults(), f0, "no guarded fault in the race audio ticks")
+        // the live gfx task is completed by the host (scheduler + RCP), so the scheduler
+        // queue never fills and the audio thread posts its task every frame
+        XCTAssertGreaterThanOrEqual(gcb_audio_tasks() - t1, 59, "race music: one audio task per VI frame")
     }
 
-    /// HLE renderer feed (docs/065 phase 2): the captured frame DL is
-    /// interpreted and packed ("RDLF" blob for RenderHLE); unchanged content
-    /// is not rebuilt (probe hash).
-    func testHLEFrameFromMirror() {
+    /// HLE renderer feed, CAPTURED mode (live off): the start image's
+    /// VI-displayed task is interpreted and packed ("RDLF" blob for RenderHLE);
+    /// unchanged content is not rebuilt (probe hash).
+    func testHLECapturedFrame() {
+        gcb_live_enable(0)
+        defer { gcb_live_enable(1) }
         load("track2")
         var h: UInt64 = 0, task: UInt32 = 0, src: Int32 = 0, len = 0
         let n = gcb_hle_frame(&h, &task, &src, &len)
         XCTAssertGreaterThan(n, 100, "draws")
-        XCTAssertEqual(src, 2, "VI-displayed task (no ported code submits gfx tasks)")
+        XCTAssertEqual(src, 2, "VI-displayed task of the captured image")
         XCTAssertGreaterThan(len, 100_000, "packed RDLF frame built")
         let h1 = h, task1 = task
-        // DL builders not ported: the HLE source is the captured frame (the RDRAM
-        // image as loaded), not the live mirror, whose stale command stream would
-        // point at buffers ported per-frame code has since rewritten.
         for _ in 0..<10 { gcb_step(Self.all) }
         XCTAssertEqual(gcb_hle_frame(&h, &task, &src, &len), n, "same draw count")
         XCTAssertEqual(task, task1, "same VI-displayed task")
         XCTAssertEqual(h, h1, "captured frame: content unchanged by ticks")
         XCTAssertEqual(len, 0, "unchanged content is not rebuilt")
+    }
+
+    /// HLE LIVE (docs/065 sec. 16): gcb_step runs the game's own per-frame
+    /// gfx-task build once per game frame (every 2nd tick); every build is a
+    /// new frame (race clock in the HUD list advances), no faults, and the
+    /// interpreter stays fast on every frame (TMEM-bounded loads).
+    func testHLELiveFrames() {
+        gcb_live_enable(1)
+        load("track2")
+        var h: UInt64 = 0, task: UInt32 = 0, src: Int32 = 0, len = 0
+        var hashes = Set<UInt64>()
+        let t0 = Date()
+        for i in 0..<40 {
+            gcb_set_pad(0, 0x8000, 0, 0)
+            gcb_step(Self.all)
+            if i % 2 == 1 {
+                XCTAssertGreaterThan(gcb_hle_frame(&h, &task, &src, &len), 100, "draws, tick \(i)")
+                XCTAssertEqual(src, 1, "live task")
+                hashes.insert(h)
+            }
+        }
+        var li = GcbLiveInfo(); gcb_live_info(&li)
+        XCTAssertEqual(li.frames, 20, "one build per game frame")
+        XCTAssertEqual(li.faults, 0)
+        XCTAssertGreaterThanOrEqual(hashes.count, 15, "frames change as the game runs")
+        XCTAssertLessThan(Date().timeIntervalSince(t0), 20, "20 live builds + interpretations")
+    }
+
+    /// Draw-time HLE interpolation (docs/065 sec. 17): consecutive live frames,
+    /// t = 1 == frame N+1's packed vertices, t = 0 == frame N on identical
+    /// geometry, blending never touches the mirror; one frame sync per game frame.
+    func testHLEInterpolationEndpoints() {
+        gcb_live_enable(1)
+        load("track2")
+        var prev: UnsafeMutableRawPointer? = nil
+        var pairs = 0, t0v = 0
+        let fs0 = gcb_framesync_calls()
+        for i in 0..<24 {
+            gcb_set_pad(0, 0x8000, 0, 0)
+            gcb_step(Self.all)
+            guard i % 2 == 1 else { continue }
+            var h: UInt64 = 0, task: UInt32 = 0, src: Int32 = 0
+            XCTAssertGreaterThan(gcb_hle_probe(&h, &task, &src), 100)
+            var blob: UnsafeMutablePointer<UInt8>? = nil; var len = 0; var bh: UnsafeMutableRawPointer? = nil
+            _ = gcb_hle_build_ex(gcb_hle_snapshot(), task, &blob, &len, &bh)
+            if let p = prev, let c = bh, let b = blob {
+                let before = gcb_mirror_hash()
+                var st = GcbBlendStats(); gcb_hle_blend_match(p, c, &st)
+                var ck = GcbBlendCheck()
+                let ov = Int(UnsafeRawPointer(b).load(fromByteOffset: 52, as: UInt32.self))
+                gcb_hle_blend_check(p, c, b + ov, &ck)
+                XCTAssertEqual(ck.t1_diff, 0, "t=1 == frame N+1")
+                XCTAssertEqual(ck.t0_diff, 0, "t=0 == frame N")
+                XCTAssertEqual(ck.mid_nonfinite, 0)
+                XCTAssertEqual(gcb_mirror_hash(), before, "blending never touches game memory")
+                XCTAssertGreaterThan(st.by_identity, st.xforms / 2)
+                pairs += 1; t0v += Int(ck.t0_verts)
+            }
+            gcb_hle_free(blob)
+            if let p = prev { gcb_hle_blend_free(p) }
+            prev = bh
+        }
+        if let p = prev { gcb_hle_blend_free(p) }
+        XCTAssertEqual(pairs, 11)
+        XCTAssertGreaterThan(t0v, 1000)
+        XCTAssertEqual(gcb_framesync_calls() - fs0, 12, "ROM frame sync 0x800C9AE0 once per game frame")
     }
 
     /// Steering through the ROM input chain turns the car.

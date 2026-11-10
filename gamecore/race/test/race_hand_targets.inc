@@ -46,13 +46,22 @@ static u32 run_countdown(const u32 *a) { (void)a; race_countdown(); return 0; }
 static u32 run_go_reset(const u32 *a) { (void)a; race_go_reset(); return 0; }
 static u32 run_time_limit(const u32 *a) { (void)a; f32 f = race_time_limit(); u32 w; memcpy(&w, &f, 4); return w; }
 
+/* race.c 0x800ECC18 (docs/043 / docs/066 sec. 13): the distance update with its
+ * branch path (0x800D3430 call modelled at the ROM's frame) */
+void race_distance_update(void);
+static u32 run_distance_update(const u32 *a) { (void)a; race_distance_update(); return 0; }
+
+/* race.c 0x800D1CE0 (o32: a0 = slot, a1 = the f32 finish time's bits) */
+void race_finish_place(s32 slot, f32 t);
+static u32 run_finish_place(const u32 *a) { f32 t; memcpy(&t, &a[1], 4); race_finish_place((s32)a[0], t); return 0; }
+
 #define RACE_HAND_TARGETS \
     { "countdown", 0x800FBF2Cu, 0x5Cu, run_countdown, NULL, 0 }, \
     { "go_reset", 0x800FBE60u, 0x78u, run_go_reset, NULL, 0 }, \
     { "time_limit", 0x800FBED8u, 0x54u, run_time_limit, NULL, 2 }, \
-    { "race_state", 0x800FBF88u, 0xA70u, run_race_state, "800D6160=t0;800C9210=s1,s2,f20,f22", 0 }, \
+    { "race_state", 0x800FBF88u, 0xA70u, run_race_state, "800D6160=t0;800C9210=f20,f22,s1,s2", 0 }, \
     { "drone_catchup", 0x800F93A0u, 0x1614u, run_drone_catchup, "800F92C8=f12,f14,f16,f18,f20", 0 }, \
-    { "stunt_frame", 0x800C2BE0u, 0x998u, run_stunt_frame, "800C1B60=t1,a0;800C2944=t1;800C26C4=t1;800C2430=t1;800C220C=s1;800C2004=s1", 0 }, \
+    { "stunt_frame", 0x800C2BE0u, 0x998u, run_stunt_frame, "800C1B60=t1,a0,a1;800C2944=t1;800C26C4=t1;800C2430=t1;800C220C=s1;800C2004=s1", 0 }, \
     { "race_init", 0x800EC2F8u, 0x61Cu, run_race_init, NULL, 0 }, \
     { "player_update", 0x800EB90Cu, 0x7D0u, run_player_update, NULL, 0 }, \
     { "frame_players", 0x800EC0DCu, 0xB4u, run_frame_players, NULL, 0 }, \
@@ -62,4 +71,6 @@ static u32 run_time_limit(const u32 *a) { (void)a; f32 f = race_time_limit(); u3
     { "route_progress", 0x800D169Cu, 0x22Cu, run_route_progress, NULL, 0 }, \
     { "replay_step", 0x800E5D64u, 0x510u, run_replay_step, NULL, 1 }, \
     { "branch_remap", 0x800D3430u, 0x5Cu, run_branch_remap, NULL, 1 }, \
-    { "branch_map", 0x800D2FA8u, 0x488u, run_branch_map, NULL, 1 },
+    { "branch_map", 0x800D2FA8u, 0x488u, run_branch_map, NULL, 1 }, \
+    { "distance_update", 0x800ECC18u, 0xA54u, run_distance_update, NULL, 0 }, \
+    { "finish_place", 0x800D1CE0u, 0x374u, run_finish_place, NULL, 0 },

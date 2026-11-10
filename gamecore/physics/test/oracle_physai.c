@@ -36,6 +36,9 @@
  *   spoke=O:S:H,.. bytes at the captured sp + O after the capture (e.g. the
  *                  caller's home slots sp+0..15, which the ROM writes first)
  *   reg=aN:H,..    override argument register N (0..3) after the capture
+ *   apoke=N+O:S:H,.. bytes at argument N's value + O (hex) after the capture
+ *                  (e.g. a field of the face 0x800C5644 is called with)
+ *   abits=N+O:S:AND:OR,.. v = (v & AND) | OR on the S-byte value there
  *   preg=rN:H,..   parent registers before the capture run (IPA, e.g. s4:2)
  *   xfail=TAG      expected disagreement (not evidence), see docs/059 sec. 8
  * Usage: oracle_physai CASEFILE [-f NAME] [-v] [-c covreport] [-D] [-m ipa_maps]
@@ -79,6 +82,7 @@ static u32 w_phys_contact_impulse(const u32 *a)
     phys_contact_impulse(a[0], a[1], a[2], U2F(a[3]), a[4], a[5], a[6], a[7]);
     return 0;
 }
+static u32 w_phys_face_contact(const u32 *a) { phys_face_contact(a[0], a[1], a[2]); return 0; }
 static u32 w_ai_steer_target(const u32 *a) { ai_steer_target(a[0]); return 0; }
 static u32 w_ai_path_search(const u32 *a) { ai_path_search(a[0], a[1], a[2]); return 0; }
 static u32 w_ai_path_nearest(const u32 *a) { return (u32)ai_path_nearest(a[0], a[1], a[2], a[3], a[4]); }
@@ -99,6 +103,7 @@ static Target T[] = {
     { "flag_reset",     0x800CF290u, 228,  'v', w_phys_flag_reset },
     { "ground_speed",   0x8008B3C8u, 44,   'f', w_phys_ground_speed },
     { "phase_a_tail",   0x800CED3Cu, 816,  'v', w_phys_phase_a_tail },
+    { "face_contact",   0x800C5644u, 3520, 'v', w_phys_face_contact },
     { "ai_drive",       0x800E4B58u, 2268, 'v', w_ai_drive },
     { "ai_steer_target",0x800E398Cu, 2396, 'v', w_ai_steer_target, "s7" },
     { "ai_path_search", 0x800E451Cu, 1588, 'v', w_ai_path_search, "a0,s5,s6" },
@@ -229,7 +234,7 @@ static int cap_hook(MipsCpu *cpu, uint32_t addr, void *user)
 }
 
 typedef struct {
-    char dump[1024], args[1024], cap[64], preg[256], poke[4096], ppoke[4096], pokef[2048], ppokef[2048], reg[256], xfail[64], rep[4096], bits[1024], spoke[512];
+    char dump[1024], args[1024], cap[64], preg[256], poke[4096], ppoke[4096], pokef[2048], ppokef[2048], reg[256], xfail[64], rep[4096], bits[1024], spoke[512], apoke[1024], abits[1024];
 } Case;
 
 static int load_state(const char *dump)
@@ -301,6 +306,24 @@ static void case_run(Target *t, const Case *k, int lineno)
         }
     }
     if (k->ppokef[0] && apply_pokef(k->ppokef)) return;
+    for (int pass = 0; pass < 2; pass++) {   /* apoke= / abits=: argument-relative, after the capture */
+        const char *sp_ = pass ? k->abits : k->apoke;
+        if (!sp_[0]) continue;
+        char buf[1024]; snprintf(buf, sizeof buf, "%s", sp_); char *sv = NULL;
+        for (char *tk = strtok_r(buf, ",", &sv); tk; tk = strtok_r(NULL, ",", &sv)) {
+            unsigned an, o, sz; unsigned long long v, om = 0;
+            int ok = pass ? sscanf(tk, "%u+%x:%u:%llx:%llx", &an, &o, &sz, &v, &om) == 5
+                          : sscanf(tk, "%u+%x:%u:%llx", &an, &o, &sz, &v) == 4;
+            if (!ok || an >= 12 || sz > 8) { fprintf(stderr, "bad apoke/abits %s\n", tk); return; }
+            u32 a = (args[an] + o) & 0x1FFFFFFFu;
+            if (pass) {
+                unsigned long long x = 0;
+                for (unsigned b = 0; b < sz; b++) x = x << 8 | mipsi_mem[a + b];
+                v = (x & v) | om;
+            }
+            for (unsigned b = 0; b < sz; b++) mipsi_mem[a + b] = (u8)(v >> (8 * (sz - 1 - b)));
+        }
+    }
     if (k->reg[0]) {   /* override argument N (index into the target's argument list) */
         char buf[256]; snprintf(buf, sizeof buf, "%s", k->reg); char *save = NULL;
         for (char *tk = strtok_r(buf, ",", &save); tk; tk = strtok_r(NULL, ",", &save)) {
@@ -436,7 +459,7 @@ static void getopt_kv(const char *tok, Case *k)
 {
 #define KV(key, field) if (!strncmp(tok, key "=", sizeof key)) { snprintf(k->field, sizeof k->field, "%s", tok + sizeof key); return; }
     KV("a", args) KV("cap", cap) KV("poke", poke) KV("ppoke", ppoke) KV("pokef", pokef) KV("ppokef", ppokef)
-    KV("reg", reg) KV("preg", preg) KV("xfail", xfail) KV("rep", rep) KV("bits", bits) KV("spoke", spoke)
+    KV("reg", reg) KV("preg", preg) KV("xfail", xfail) KV("rep", rep) KV("bits", bits) KV("spoke", spoke) KV("apoke", apoke) KV("abits", abits)
 #undef KV
     fprintf(stderr, "unknown option %s\n", tok);
 }

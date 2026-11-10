@@ -79,4 +79,4 @@ sound_position_set	physics	PASS	PASS	112/112	0	16	8	0	0	0	0	0	7	7	7	6	5	83%	line
 transmission_ratio_get	physics	PASS	PASS	115/115	0	8	8	0	1	0	0	0	196	203	315	12	8	67%	line 148: ' + ' -> ' - ': SURVIVED | line 182: ' != ' -> ' == ': SURVIVED | line 178: ' + 0 /*Place.name*/)' -> ' + 4 /*Place.name*/)': SURVIVED | line 119: ' * ' -> ' + ': SURVIVED		
 transmission_shift	physics	PASS	PASS	107/107	0	8	8	0	0	0	0	0	18	18	18	12	11	92%	line 19: ' + ' -> ' - ': SURVIVED		
 wheel_params_set	physics	UNTESTED	UNTESTED	0/0	0	0	0	0	0	0	0	0	0	0	31	0	0			unexecuted	single-threaded oracle cannot run it: func_800958B8 sets 0x8011028C=1 and only the audio thread clears it; the ROM then spins forever (REF budget exhausted; the port would hang the same way)
-world_physics_tick	physics	PASS	PASS	10/10	0	3	6	0	1	0	0	0	95	101	155	12	9	75%	line 114: ' * ' -> ' + ': SURVIVED | line 156: ' + ' -> ' - ': SURVIVED | line 117: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED		
+race_init	physics	PASS	PASS	10/10	0	3	6	0	1	0	0	0	95	101	155	12	9	75%	line 114: ' * ' -> ' + ': SURVIVED | line 156: ' + ' -> ' - ': SURVIVED | line 117: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED		

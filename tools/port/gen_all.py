@@ -22,6 +22,7 @@ embed a static copy of <name> calls the override's extern pp_<name> instead.
 import concurrent.futures, hashlib, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import port
+import names
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = port.ROOT
@@ -163,9 +164,10 @@ def main():
             print('WARNING: context port %s: %s' % (n, 'not in functable' if v is None else 'is matched (drop it from context_ports.txt)'))
             continue
         table[n] = dict(v, context_port=True, lock={'source': g})
-    for name, v in sorted(table.items(), key=lambda kv: kv[1]['addr']):
+    for sym, v in sorted(table.items(), key=lambda kv: kv[1]['addr']):
         if not v['matched'] and not v.get('context_port'):
             continue
+        name = v.get('name', sym)   # registry name: evidence name (data/names.tsv) or the decomp symbol
         subsys = v.get('subsystem') or 'unknown'
         rec = {'addr': '0x%08X' % v['addr'], 'size': v['size'], 'subsystem': subsys,
                'source': v['lock']['source'], 'override': name in ovr}
@@ -174,16 +176,20 @@ def main():
         out = os.path.join(GEN, subsys, name + '.c')
         err, text = None, None
         tmp = os.path.join(SCR, 'gen_tmp.c')
+        if sym != name:
+            rec['symbol'] = sym
         for f in sources_for(v):
             try:
-                got = port.port(f, tmp, only=[name], scratch=SCR, extern_direct=set(ovr),
-                                header=header(name, v, f, subsys),
-                                no_copy=group_context(v) | (set(ctxp) - {name}))
-                if name in got:
+                got = port.port(f, tmp, only=[sym], scratch=SCR, extern_direct=set(ovr),
+                                header=header(sym, v, f, subsys),
+                                no_copy=group_context(v) | (set(ctxp) - {sym}))
+                if sym in got:
                     err = None
                     rec['source_file'] = os.path.relpath(f, ROOT)
-                    rec['static_copies'] = sorted(g for g in got if g != name and g not in ovr)
+                    rec['static_copies'] = sorted(g for g in got if g != sym and g not in ovr)
                     text = open(tmp).read()
+                    if sym != name:
+                        text = names.canon(text, sym, name)
                     break
                 err = 'not defined in ' + os.path.basename(f)
             except port.Unsupported as e:

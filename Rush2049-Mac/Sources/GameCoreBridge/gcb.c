@@ -13,6 +13,18 @@ void race_frame_update(void);   /* gamecore/race/race_frame.c 0x800FA9B4 */
 #include "track/track_collision.h"
 #include "track/track_mem.h"
 #include "physics/car_physics.h"
+#include "render/rdl_live.h"
+#include "audio/audio_thread.h"   /* gc_sound_cmd_attach (gcb_init), gc_audio_vi_tick */
+/* gamecore/ported/hand/render_adapters.c: host decision for the scenery-mask
+ * call site 0x8009EBC0 (NULL = the ROM call; set to librender's
+ * rdl_host_scenery_cull_rom so a wide view may force scenery on). */
+extern int (*rdl_scenery_cull_hook)(int vp, const float eye[3], int rom_force_all);
+int rdl_host_scenery_cull_rom(int vp, const float eye[3], int rom_force_all);
+/* gamecore/render/rdl_hud.c: hand ports of the two vararg text functions
+ * (0x800B4360 sprintf, 0x800BE9E8 text printf; ROM-vs-C validated by
+ * tools/render/rdl_frame_oracle). Not in the auto-discovered lane table: the
+ * ported gate cannot pass varargs (docs/065 sec. 16.2). Installed here. */
+const PPPortInfo *const *rdl_hud_vararg_ports(void);
 void car_pre_phase(Car* car);   /* car_prephase.c 0x800E32CC */
 void car_integrate(Car* car);   /* car_integrate.c 0x800D0424 */
 #include <math.h>
@@ -22,12 +34,11 @@ void car_integrate(Car* car);   /* car_integrate.c 0x800D0424 */
 #include <stddef.h>
 #include <zlib.h>
 
-/* ---- merged dispatch table ---------------------------------------------
- * wave-1 table (pp_registry) is consulted by the runtime directly; the
- * wave-2 tables (renamed by scripts/build_gamecore.sh) and the hand adapters
- * below go into the runtime's hand table, which is searched first. */
-#define W2(n) extern const PPPortInfo *const pp_registry_w2_##n[]; extern const int pp_registry_count_w2_##n;
-W2(vehicle) W2(world) W2(loop) W2(ui)
+/* ---- dispatch table -------------------------------------------------------
+ * Since the merge pass (docs/071) libgamecore_ported.a carries the ONE merged
+ * registry (wave 1 + wave 2 PASS sets; KFAIL/FAIL/UNTESTED rows left out by
+ * tools/port/merge.py) and every hand adapter lane (pp_hand_install). This
+ * file only adds its own adapters below on top (hand table, searched first). */
 
 /* libultra __sinf/__cosf: gamecore/physics/helpers.c gc_rom_sinf/gc_rom_cosf,
  * ROM-oracle bit-exact on 75,023 inputs (physics/STATUS.md). */
@@ -99,31 +110,13 @@ static PPRet h_route_next(const PPArg *a)
 }
 static const PPPortInfo hi_route = { "route_next(watchdog)", 0x800B9338u, "ii", 'i', 16, h_route_next, 'h' };
 
-/* 0x800E0050 engine-sound sync (wave-2 PASS) drives MusyX emitters through
- * sound handles; AUDIO IS NOT PORTED in the app, and with no live sound
- * system its handles are garbage (faults on 0x2). STUB: skip it. */
-static PPRet h_engine_sound(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    GC_STUB("engine sound 0x800E0050 skipped: audio not ported in the app");
-    return r;
-}
-static const PPPortInfo hi_esnd = { "engine_sound(STUB)", 0x800E0050u, "i", 'v', 32, h_engine_sound, 'h' };
-
-/* Sound-voice table ops (table 0x80110244 under the audio mutex 0x80142728;
- * callers: engine sound 0x800E0050, sound layers in 0x800E05F0):
- * 0x80091E5C client_sync (pitch), 0x80091F34 (style), 0x80091CA4 (3-D
- * position). AUDIO IS NOT PORTED: the voice handles in a snapshot refer to a
- * sound system that is not running and fault (0x2). STUB them. */
-static PPRet h_voice_stub(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    GC_STUB("sound voice ops 0x80091E5C/0x80091F34/0x80091CA4 skipped: audio not ported in the app");
-    return r;
-}
-static const PPPortInfo hi_v1 = { "client_sync(STUB)", 0x80091E5Cu, "if", 'v', 32, h_voice_stub, 'h' };
-static const PPPortInfo hi_v2 = { "voice_style(STUB)", 0x80091F34u, "if", 'v', 32, h_voice_stub, 'h' };
-static const PPPortInfo hi_v3 = { "voice_pos(STUB)", 0x80091CA4u, "iffff", 'v', 32, h_voice_stub, 'h' };
+/* The four sound STUBs of P5 (0x800E0050 engine-sound sync, 0x80091E5C
+ * client_sync, 0x80091F34, 0x80091CA4) are gone (docs/061 P6.4): their
+ * "handle 0x2" faults were the sound-command thread func_800992AC never
+ * running in this path (the 128-block command pool ran dry, docs/063 sec. 11 /
+ * gamecore/audio/audio_thread.c). gcb_init attaches the audio lane's
+ * sound-command thread model (gc_sound_cmd_attach) and the audio side runs
+ * gc_audio_vi_tick; the production ports run with 0 faults. */
 
 /* 0x800AC9BC quadtree descend: gamecore/track trk_grid_descend (validated
  * PAIR, track/STATUS.md). The wave-1 port of 0x800ACA9C (handbrake_apply.c,
@@ -143,25 +136,7 @@ static const PPPortInfo hi_grid = { "trk_grid_descend(hand)", 0x800AC9BCu, "iiii
 
 static const PPPortInfo hi_car_update, hi_car_controls, hi_sim_step, hi_sp_task;
 static const PPPortInfo *g_car_update_port;
-static int g_table_n, g_hand_lanes, g_w2_shadowed;
-
-/* wave-2 attempt ports go in only where no validated hand port exists
- * (docs/058 rule: the hand port stays primary), and never when their own
- * gate row says KFAIL/FAIL (e.g. 0x8008EA10 entity_spawn_init: wrong
- * signature and body, faults on every real call from 0x800B0180). */
-extern const unsigned gcb_w2_known_fail[];   /* scripts/build_gamecore.sh, from wave2 STATUS.md */
-static int g_w2_known_fail;
-static void add_w2(const PPPortInfo *const *t, int n)
-{
-    for (int i = 0; i < n; i++) {
-        if (!t[i]) continue;
-        if (pp_lookup_hand(t[i]->addr)) { g_w2_shadowed++; continue; }
-        int bad = 0;
-        for (int k = 0; gcb_w2_known_fail[k]; k++) if (gcb_w2_known_fail[k] == t[i]->addr) bad = 1;
-        if (bad) { g_w2_known_fail++; continue; }   /* KFAIL row: loud stub instead */
-        pp_hand_add(t[i]);
-    }
-}
+static int g_table_n, g_hand_lanes;
 
 int gcb_init(void)
 {
@@ -174,22 +149,28 @@ int gcb_init(void)
      *    race hooks pointed at pp_call (scripts/build_gamecore.sh links them). */
     pp_hand_install();
     g_hand_lanes = pp_hand_count();
-    for (int i = 0; i < pp_registry_count_w2_vehicle; i++)   /* the port the car-update guard wraps */
-        if (pp_registry_w2_vehicle[i] && pp_registry_w2_vehicle[i]->addr == 0x800E56F8u) g_car_update_port = pp_registry_w2_vehicle[i];
-    /* 2. wave-2 tables (renamed by scripts/build_gamecore.sh) under the hand ports. */
-    add_w2(pp_registry_w2_vehicle, pp_registry_count_w2_vehicle);
-    add_w2(pp_registry_w2_world, pp_registry_count_w2_world);
-    add_w2(pp_registry_w2_loop, pp_registry_count_w2_loop);
-    add_w2(pp_registry_w2_ui, pp_registry_count_w2_ui);
+    g_car_update_port = pp_lookup(0x800E56F8u);   /* the port the car-update guard wraps (before mine go in) */
+    /* 2. (wave 2 is part of the merged registry, docs/071) */
     /* 3. this file's adapters (gamecore hand ports with marshalling, the HOST
-     *    guard/watchdog wrappers and the audio STUBs); they replace an entry
-     *    with the same address. */
+     *    guard/watchdog wrappers); they replace an entry with the same address. */
     static const PPPortInfo *const mine[] = {
-        &hi_sinf, &hi_cosf, &hi_pre, &hi_int, &hi_edge, &hi_grid, &hi_route, &hi_esnd,
-        &hi_v1, &hi_v2, &hi_v3, &hi_car_update, &hi_car_controls, &hi_sp_task, 0 };   /* 0x800E6AF8: ported/hand built-in */
-    pp_hand_add_list(mine);
+        &hi_sinf, &hi_cosf, &hi_pre, &hi_int, &hi_edge, &hi_grid, &hi_route,
+        &hi_car_update, &hi_car_controls, 0 };
+    pp_hand_add_list(mine);   /* 0x800E6AF8: ported/hand built-in */
+    const char *bt = getenv("RUSH_BOOT");
+    int boot = bt && bt[0] == '1';
+    /* the threaded boot path has real threads and its own RSP endpoints
+     * (boot_os.c osSpTaskStartGo -> gcb's sp_task hook): no 0x8000DF80 hook */
+    if (!boot) pp_hand_add(&hi_sp_task);
+    pp_hand_add_list(rdl_hud_vararg_ports());   /* HUD numbers: "%d" etc. (generated ports drop varargs) */
+    /* snapshot path (no threads): the sound-command thread func_800992AC runs
+     * right after every send to its queue / lock, as its priority 10 makes the
+     * N64 do (gamecore/audio gc_sound_cmd_attach: wraps 0x800075E0 / 0x80007440;
+     * last, so it chains to every entry installed above). Not for boot_run. */
+    if (!boot) gc_sound_cmd_attach();
     g_table_n = pp_hand_count();
     trk_mem_attach(gc_rdram);   /* gamecore/track reads the same mirror */
+    rdl_scenery_cull_hook = rdl_host_scenery_cull_rom;   /* 4:3 host view = the ROM call exactly */
     pp_use_hand = 1;
     pp_prefer_ports = 1;
     return 0;
@@ -202,7 +183,8 @@ long gcb_unported_calls(void) { return pp_unported_calls; }
 
 static void capture_keep(void);
 static uint32_t g_cap_task, g_last_gfx_task;
-long gcb_load_snapshot(const char *path)
+static long g_audio_tasks, g_gfx_tasks;
+static long load_image(const char *path)
 {
     gcb_init();
     size_t L = strlen(path);
@@ -211,19 +193,21 @@ long gcb_load_snapshot(const char *path)
         if (!f) return -1;
         int n = gzread(f, gc_rdram, GC_RDRAM_SIZE);
         gzclose(f);
-        if (n != (int)GC_RDRAM_SIZE) return -1;
         /* stored already de-swapped (big-endian), see scripts/make_snapshot.sh */
-        capture_keep();
-        return n;
+        return n == (int)GC_RDRAM_SIZE ? n : -1;
     }
-    long n = gc_rdram_load_dump(path);
+    return gc_rdram_load_dump(path);
+}
+long gcb_load_snapshot(const char *path)
+{
+    long n = load_image(path);
     if (n == (long)GC_RDRAM_SIZE) capture_keep();
     return n;
 }
 
 long gcb_load_snapshot_xor(const char *base, const char *x)
 {
-    long n = gcb_load_snapshot(base);
+    long n = load_image(base);   /* the XOR image applies to the base bytes as stored */
     if (n != (long)GC_RDRAM_SIZE) return -1;
     gzFile f = gzopen(x, "rb");
     if (!f) return -1;
@@ -358,14 +342,280 @@ static void guarded_call0(u32 addr, const char *name, void (*native)(void))
     pp_fault_jmp = prev;
 }
 
-static long g_ticks_run;
+/* ---- live gfx-task build (docs/065 sec. 16, docs/061 P4) -------------------
+ * HLE live: once per game frame (every 2nd tick, after race_frame_update) the
+ * ROM's own frame build runs on the mirror through the production dispatch:
+ * frame begin 0x800EDDC0 (gfx thread), prep 0x800B811C + draw 0x800A04C4(0)
+ * (game thread), frame end 0x800EDACC (gfx thread) — gamecore/render
+ * rdl_live_build. Oracle: tools/render/rdl_frame_oracle, whole 8 MB identical
+ * to the ROM on every race/stunt/battle/pause frame (gamecore/render/test.sh).
+ * The OSTask it fills is the HLE source 1 (live). HOST: the call sites (the two
+ * ROM threads are not ported): since docs/061 P6 the begin runs where the main
+ * thread runs it (inside the frame sync's blocking wait), prep + draw after
+ * race_frame_update, the end right after the draw (the main thread's reaction
+ * to the next frame sync's message 2750); see "game frame" below. */
+static long g_ticks_run, g_ticks_since_load;
+static long g_session;   /* start-image loads (interpolation never blends across them) */
+long gcb_session(void) { return g_session; }
+static int g_live_on = -1;          /* -1: from RUSH_HLE_LIVE (default on) */
+static void live_frame_init_env(void) { const char *e = getenv("RUSH_HLE_LIVE"); g_live_on = !(e && e[0] == '0'); }
+static RdlLiveFrame g_live;
+static long g_live_frames, g_live_faults;
+static uint32_t g_live_task, g_live_emit_a, g_live_emit_b;
+/* The frame end 0x800EDACC submits the frame's OSScTask (task - 0x10) to the
+ * scheduler's task queue (sc + 0x78). In this path the scheduler thread does
+ * not run; the HLE renderer is the RSP/RDP that "executes" the task, so the
+ * host completes it as __scTaskComplete does: the task leaves the queue and
+ * its done message (sctask +0x54) goes to its queue (+0x50). Without this the
+ * 8-entry queue filled with gfx tasks after 8 game frames and the audio thread
+ * could no longer post its task (race music stopped after 16 tasks). Other
+ * messages keep their order. HOST (platform: scheduler + RCP for gfx tasks). */
+static void complete_gfx_task(u32 ostask)
+{
+    PP_FRAME(fp, 8);
+    const u32 tq = 0x8002E8E8u + 0x78u, sct = ostask - 0x10u;
+    s32 n = (s32)gc_r32(tq + 8);
+    for (s32 i = 0; i < n; i++) {
+        if ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(tq), pp_ai(fp), pp_ai(0)) != 0) break;
+        u32 m = pp_ld_u32(fp);   /* fp: shadow stack */
+        if (m == sct) {
+            u32 q = gc_r32(sct + 0x50);
+            if (q) pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(q), pp_ai(gc_r32(sct + 0x54)), pp_ai(0));
+        } else pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(tq), pp_ai(m), pp_ai(0));
+    }
+}
+/* ---- game frame: the three ROM threads around the frame sync (docs/061 P6) ----
+ * Per game frame (every 2nd tick) the ROM runs, across three threads:
+ *   game thread  game_loop 0x800FD464 -> frame sync 0x800C9AE0
+ *                (game_mode_handler): render flag 0x80035472 = 1, jam message
+ *                2750 (0xABE, its own frame) into the main queue 0x8002ECF8,
+ *                0x80035471 = 0, drain 0x8002ECC0, BLOCK on 0x8002ECC0 ...
+ *   main thread  world_trigger_activate 0x800EE5DC, on 2750: 0x80035472 = 0,
+ *                frame end 0x800EDACC (previous frame), frame index 0x8015F72D
+ *                ^= 1, RSP queue depth 0x80114730 += 1; on the next retrace
+ *                (type 1, taken branch): frame begin 0x800EDDC0, 0x80035470 = 1,
+ *                jam 0x80142D90 (type 0xABF) into 0x8002ECC0; on the gfx task's
+ *                done message (type 2): 0x80115BCC ^= 1, 0x80114730 -= 1;
+ *   game thread  ... wakes: drain, 0x80035471 = 1, 0x80035470 = 0, 0x801497F4 =
+ *                gfx cursor, viUpdateTime 0x800013F4, process_inputs 0x800C997C,
+ *                0x800C9528; then the state handler (race: race_frame_update),
+ *                prep 0x800B811C + draw 0x800A04C4, and loops to the next frame
+ *                sync, whose first half (above) lets the main thread end this
+ *                frame right away.
+ * gcb runs the game thread's whole frame sync as the ROM port (0x800C9AE0,
+ * production dispatch) and plays the main thread's statements around it
+ * (HOST: thread scheduling; their ROM bodies are the frame begin / end ports
+ * and the flag / queue statements listed). The blocking receive is the
+ * scheduling point: a wrapper on osRecvMesg 0x80007270, installed only while
+ * 0x800C9AE0 runs, lets the main thread run there (consume 2750, frame begin,
+ * post 0xABF) before the shim receives. The main thread's reaction to the NEXT
+ * frame sync's 2750 (frame end) is applied right after the draw, which is when
+ * the ROM applies it (the game thread posts it immediately after the draw);
+ * the port's own 2750 is then only consumed (render flag 0). Not modelled:
+ * 0x80151AE0 (retraces since the last frame begin; no ported reader) and the
+ * framebuffer conditions of the retrace branch (VI hardware; taken every game
+ * frame). Live off (L, RUSH_HLE_LIVE=0, dev): the handshake runs, the frame
+ * begin / draw / end do not. GCB_NO_FRAMESYNC=1 (dev): the old path without
+ * any frame sync, to reproduce docs/073 sec. 8. */
+#define Q_MAIN        0x8002ECF8u
+#define Q_FSYNC       0x8002ECC0u
+#define A_FS_CURRENT  0x80035470u
+#define A_FS_RENDER   0x80035472u
+#define A_FRAMEIDX    0x8015F72Du
+#define A_RSPQ_DEPTH  0x80114730u
+#define A_DONE_TOGGLE 0x80115BCCu
+#define A_MSG_ABF     0x80142D90u
+static RdlLiveFrame g_live_b, g_live_d, g_live_e;   /* begin / draw / end steps of this frame */
+static int g_frame_drawn;    /* a frame was begun + drawn since load (its end is owed) */
+static int g_end_applied;    /* the main thread's 2750 reaction for the last frame was applied after the draw */
+static long g_live_tick;     /* gcb tick of the newest live frame (interpolation time stamp) */
+static long g_fs_calls, g_fs_blocks;
+static int live_on(void) { if (g_live_on < 0) live_frame_init_env(); return g_live_on; }
+static int live_step(unsigned steps, RdlLiveFrame *o)
+{
+    u32 sp = pp_sp;
+    int rc = rdl_live_build(steps, o);
+    pp_sp = sp;
+    if (rc != 0) {
+        g_live_faults++;
+        snprintf(g_last_fault, sizeof g_last_fault, "live gfx build: %s", o->fault_msg);
+        if (g_live_faults <= 20) fprintf(stderr, "GCB LIVE FAULT #%ld: %s\n", g_live_faults, o->fault_msg);
+    }
+    return rc;
+}
+static u32 recv_nb(u32 q, u32 *msg)
+{
+    PP_FRAME(fp, 8);
+    if ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(q), pp_ai(fp), pp_ai(0)) != 0) return 0;
+    *msg = pp_ld_u32(fp);
+    return 1;
+}
+/* main thread, message type 2750 (0xABE): the frame end of the drawn frame */
+static void main_on_frame_done(void)
+{
+    gc_w8(A_FS_RENDER, 0);
+    if (!g_frame_drawn) return;
+    g_frame_drawn = 0;
+    if (!live_on()) return;
+    if (live_step(RDL_LIVE_END, &g_live_e) != 0) return;
+    gc_w8(A_FRAMEIDX, (u8)(gc_r8(A_FRAMEIDX) ^ 1u));
+    gc_w32(A_RSPQ_DEPTH, gc_r32(A_RSPQ_DEPTH) + 1u);
+    /* the reported frame: draw step's DL / emission range, end step's task */
+    g_live = g_live_d;
+    g_live.task = g_live_e.task; g_live.dl_end = g_live_e.dl_end;
+    if (g_live_e.dl2_end) g_live.dl2_end = g_live_e.dl2_end;
+    const RdlLiveFrame *parts[3] = { &g_live_b, &g_live_d, &g_live_e };
+    g_live.stub_calls = 0; g_live.nstubs = 0;
+    for (int k = 0; k < 3; k++) {
+        g_live.stub_calls += parts[k]->stub_calls;
+        for (int i = 0; i < parts[k]->nstubs; i++) {
+            int j = 0;
+            while (j < g_live.nstubs && g_live.stub_addr[j] != parts[k]->stub_addr[i]) j++;
+            if (j == g_live.nstubs) { if (j >= 16) continue; g_live.stub_addr[j] = parts[k]->stub_addr[i]; g_live.stub_count[j] = 0; g_live.nstubs++; }
+            g_live.stub_count[j] += parts[k]->stub_count[i];
+        }
+    }
+    g_live_frames++;
+    g_live_tick = g_ticks_run;
+    g_live_task = g_live.task;
+    g_live_emit_a = g_live.emit_a; g_live_emit_b = g_live.emit_b;
+    g_last_gfx_task = g_live.task;   /* HLE source 1 */
+    g_gfx_tasks++;
+    complete_gfx_task(g_live.task);  /* RCP done -> type-2 message to the main queue */
+}
+/* main thread: everything queued for it (2750, task done, stale retraces) */
+static void main_drain(int consume_only_2750)
+{
+    u32 m;
+    while (recv_nb(Q_MAIN, &m)) {
+        s16 type = m >= 0x80000000u ? pp_ld_s16(m) : 0;   /* may point into the shadow stack */
+        if (type == 2750) {
+            if (consume_only_2750 && g_end_applied) { gc_w8(A_FS_RENDER, 0); g_end_applied = 0; }
+            else main_on_frame_done();
+        } else if (type == 2) {
+            gc_w32(A_DONE_TOGGLE, gc_r32(A_DONE_TOGGLE) ^ 1u);
+            gc_w32(A_RSPQ_DEPTH, gc_r32(A_RSPQ_DEPTH) - 1u);
+        }
+        /* type 1 (a retrace a start image caught): the begin below is this frame's */
+    }
+}
+/* main thread, retrace (type 1), taken branch: frame begin + wake the game thread */
+static void main_on_retrace(void)
+{
+    if (live_on() && live_step(RDL_LIVE_BEGIN, &g_live_b) == 0) g_frame_drawn = 1;
+    else memset(&g_live_b, 0, sizeof g_live_b);
+    gc_w8(A_FS_CURRENT, 1);
+    pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(Q_FSYNC), pp_ai(A_MSG_ABF), pp_ai(1));
+}
+/* osRecvMesg wrapper while 0x800C9AE0 runs: the game thread's blocking wait
+ * on 0x8002ECC0 is where the main thread runs. The receive itself is the
+ * production one: a hand / registry entry if any, else the shim table behind
+ * pp_unported_call (shims.c pp_shim_mq_recv). */
+PPRet pp_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args);
+static const PPPortInfo *g_recv_orig;
+static PPRet fs_recv_wrap(const PPArg *a)
+{
+    if (a[0].v.i == Q_FSYNC && a[2].v.i == 1 && gc_r32(Q_FSYNC + 8u) == 0) {
+        g_fs_blocks++;
+        main_drain(1);
+        main_on_retrace();
+    }
+    if (g_recv_orig) return g_recv_orig->fn(a);
+    return pp_unported_call(0x80007270u, "iii", "osRecvMesg", 3, a);
+}
+static void frame_sync(void)
+{
+    static const PPPortInfo wrap = { "osRecvMesg(frame-sync wait)", 0x80007270u, "iii", 'i', 32, fs_recv_wrap, 'h' };
+    static const PPPortInfo *merged[4096];
+    const PPPortInfo *const *saved = pp_hand_table;
+    g_recv_orig = pp_lookup(0x80007270u);
+    int n = 0;
+    merged[n++] = &wrap;
+    for (int i = 0; saved && saved[i] && n < 4095; i++) merged[n++] = saved[i];
+    merged[n] = NULL;
+    pp_hand_table = merged;
+    g_fs_calls++;
+    pp_call_v(0x800C9AE0u, "", "game_mode_handler", 0);
+    pp_hand_table = saved;
+}
+static void frame_sync_guarded(void)
+{
+    const PPPortInfo *const *saved = pp_hand_table;
+    guarded_call0(0x800C9AE0u, "frame sync (game_mode_handler)", frame_sync);
+    pp_hand_table = saved;   /* also after a fault inside the port */
+}
+/* game thread after the state handler: prep + draw; then the next frame
+ * sync's first half posts 2750 and the main thread ends this frame */
+static void frame_draw_and_end(void)
+{
+    if (g_frame_drawn && live_on()) {
+        if (live_step(RDL_LIVE_DRAW, &g_live_d) != 0) g_frame_drawn = 0;
+    }
+    main_on_frame_done();
+    g_end_applied = 1;
+}
+long gcb_framesync_calls(void) { return g_fs_calls; }
+long gcb_framesync_blocks(void) { return g_fs_blocks; }
+long gcb_live_frame_tick(void) { return g_live_tick; }
+void gcb_live_enable(int on) { g_live_on = on ? 1 : 0; if (!on) g_last_gfx_task = 0; }
+int  gcb_live_enabled(void) { if (g_live_on < 0) live_frame_init_env(); return g_live_on; }
+void gcb_live_info(GcbLiveInfo *o)
+{
+    memset(o, 0, sizeof *o);
+    o->enabled = gcb_live_enabled();
+    o->frames = g_live_frames; o->faults = g_live_faults;
+    o->task = g_live_task; o->dl = g_live.dl; o->dl_end = g_live.dl_end;
+    o->stub_calls = g_live.stub_calls; o->nstubs = g_live.nstubs;
+    for (int i = 0; i < g_live.nstubs && i < 8; i++) o->stub_addr[i] = g_live.stub_addr[i];
+}
+
 long gcb_ticks(void) { return g_ticks_run; }
 long gcb_ai_skipped(void) { return g_ai_skipped; }
+
+/* ---- VI retrace (platform, class h) + frame sync --------------------------
+ * The N64's VI interrupt reaches the scheduler, whose retrace handler
+ * __scHandleRetrace 0x80000880 first counts the field: sc+0x27C (OSSched at
+ * 0x8002E8E8; = 0x8002EB64, the counter viUpdateTime reads). The scheduler
+ * thread does not run in the snapshot path, so gcb counts the field itself,
+ * once per 1/60 s tick (HOST: the VI hardware + that one statement; the
+ * handler's swap / client messages are not modelled here — the audio client
+ * gets its retrace message from gc_audio_vi_tick).
+ * At the start of every game frame the ROM's game_loop 0x800FD464 runs the
+ * frame sync 0x800C9AE0; gcb_step runs that port itself (with the main thread
+ * played around its blocking wait, "game frame" section above), whose callee
+ * viUpdateTime 0x800013F4 (shim, docs/060) turns the raw counter that the
+ * frame end 0x800EDACC left in 0x8002EB98 into the field delta (2) and
+ * osScDeltaTime. Without it 0x8002EB98 held the raw counter and the
+ * texture-scroll writer 0x800BD104 carried into a display-list opcode byte
+ * (docs/073 sec. 8; RUSH_SELFTEST=framesync, docs/061 P6). */
+#define GCB_SC_RETRACE_COUNT 0x8002EB64u
+static void vi_retrace(void) { gc_w32(GCB_SC_RETRACE_COUNT, gc_r32(GCB_SC_RETRACE_COUNT) + 1u); }
+
+/* ---- audio side per VI frame (docs/063 sec. 7/8) ---------------------------
+ * gamecore/audio gc_audio_vi_tick(): the audio thread (scheduler retrace ->
+ * MusyX frame callback *0x8011EAA8), the AI thread (buffer-done interrupts at
+ * the DAC rate), the DMA-list thread and the RSP stage (audio OSTask ->
+ * high-level mixer -> audio_out ring -> AudioOutput.swift). The decompiled
+ * MusyX engine does the work; the host only delivers the messages. Proven
+ * against the emulator by tools/audio/native/prove.sh (same call, same
+ * library). Runs once per 1/60 s tick in gcb_step and gcb_audio_vi_tick. */
+static int g_audio_drive = -1;     /* -1: from RUSH_AUDIO_DRIVE (default on) */
+static long g_audio_vi_ticks, g_audio_faults;
+static void audio_vi(void);
+static void audio_resume(void);
+void gcb_audio_drive(int on) { g_audio_drive = on ? 1 : 0; }
+static int g_res_mapped;           /* cartridge ranges served from <resources>/data */
+/* driven only when the resources folder serves cartridge reads (the engine
+ * streams samples from the raw sample-bank resource; without it a PI read
+ * would be unresolved) */
+int  gcb_audio_driving(void) { if (g_audio_drive < 0) { const char *e = getenv("RUSH_AUDIO_DRIVE"); g_audio_drive = !(e && e[0] == '0'); } return g_audio_drive && g_res_mapped > 0; }
 
 int gcb_step(int flags)
 {
     g_handphys = (flags & GCB_STEP_HANDPHYS) != 0;
     g_ai_enabled = (flags & GCB_STEP_AI) != 0;
+    vi_retrace();
+    audio_vi();   /* the audio thread outranks the game threads: it runs first on a retrace */
     if (flags & GCB_STEP_INPUT) {
         /* osContGetReadData is host I/O; the three ROM routines after it turn
          * the pad bytes into the game's controller state. HOST: they are run
@@ -374,7 +624,9 @@ int gcb_step(int flags)
          * 0x800E681C is called by the sim step itself. */
         in_pad_read(g_pads, NULL);       /* 0x800E73D8 */
         in_pad_process();                /* 0x800E7134 */
-        in_process_inputs();             /* 0x800C997C (calls controller_poll) */
+        /* 0x800C997C process_inputs is the frame sync's (0x800C9AE0, once per
+         * game frame) in the ROM; per tick only when no game frame runs here */
+        if (!(flags & GCB_STEP_RACE)) in_process_inputs();
     }
     /* ROM: the sim thread 0x800E7808 calls 0x800E6AF8 once per 1/60 s tick.
      * race_sim_step (gamecore/race/sim_step.c, V3, docs/064) does the clock,
@@ -393,7 +645,14 @@ int gcb_step(int flags)
          * HOST call site: its ROM caller is the race state handler 0x800FBF88
          * on the game thread (not ported), which runs once per rendered game
          * frame = every 2nd sim tick in every capture (docs/064 sec. 1). */
-        if ((g_ticks_run & 1) == 0) guarded_call0(0x800FA9B4u, "race_frame_update", race_frame_update);
+        if ((++g_ticks_since_load & 1) == 0) {   /* every 2nd tick from the start image (deterministic per load) */
+            static int nofs = -1;
+            if (nofs < 0) { const char *e = getenv("GCB_NO_FRAMESYNC"); nofs = e && e[0] == '1'; }
+            if (!nofs) frame_sync_guarded();   /* ROM frame sync 0x800C9AE0 (+ main thread around it) */
+            else if (g_frame_drawn == 0 && live_on() && live_step(RDL_LIVE_BEGIN, &g_live_b) == 0) g_frame_drawn = 1;
+            guarded_call0(0x800FA9B4u, "race_frame_update", race_frame_update);
+            frame_draw_and_end();   /* prep + draw, then the frame end (HLE live) */
+        }
         /* BRIDGE (docs/064 sec. 4 "still a bridge rule"): GO. In the ROM the
          * flip is requested in 0x800FBF88 at 0x800FC230 (0x801174B8 =
          * 0x400000) and applied by the state switch 0x800CA3B4; neither is
@@ -413,17 +672,105 @@ int gcb_step(int flags)
  * nothing produces audio tasks and the output is silence: music and sfx are
  * only as complete as the MusyX engine port (docs/063 sec. 6). */
 #include "audio/audio_out.h"
-static long g_audio_tasks, g_gfx_tasks;
 void gcb_audio_init(double rate, int interp) { gc_audio_init(rate, interp); }
 int  gcb_audio_render(float *out, int frames) { return gc_audio_render(out, frames); }
 void gcb_audio_set_gain(float g) { gc_audio_set_gain(g); }
 int  gcb_audio_buffered(void) { return gc_audio_buffered(); }
 unsigned gcb_audio_underruns(void) { return gc_audio_underruns(); }
+unsigned gcb_audio_dropped(void) { return gc_audio_dropped(); }
 long gcb_audio_tasks(void) { return g_audio_tasks; }
 int  gcb_audio_submit_task(uint32_t data_ptr, uint32_t nsfd)
 {
     g_audio_tasks++;
     return gc_audio_submit_task(gc_rdram, data_ptr, nsfd);
+}
+#include "audio/audio_thread.h"
+static void count_task(u32 data, u32 nsfd) { (void)data; (void)nsfd; g_audio_tasks++; }
+/* gc_audio_vi_tick's sequence with the AI-interrupt carry owned here: the
+ * gamecore/audio function keeps its fractional carry in a function-local
+ * static that no start-image load can reset, so two runs from the same image
+ * in one process posted the AI interrupts on different ticks (found by
+ * RUSH_SELFTEST=interp's whole-mirror compare). Same calls, same order
+ * (audio_thread.h); the carry restarts at 0 with every start image, as the
+ * native proof's process does. Audio lane: a gc_audio_vi_reset() would let gcb
+ * call gc_audio_vi_tick again (docs/061 P5). */
+static double g_ai_acc;
+/* Since docs/061 P6 the audio side is the library's gc_audio_vi_tick (with the
+ * sound-command thread func_800992AC: retrace -> per-frame sound update
+ * func_80098FB8, queued commands) and gc_audio_vi_reset at every load (the
+ * carry and the thread's held message restart, as the comment above wanted).
+ * GCB_AUDIO_SNDCMD=0 (dev): the P5 sequence below, without the sound thread. */
+static int audio_sndcmd(void) { static int v = -1; if (v < 0) { const char *e = getenv("GCB_AUDIO_SNDCMD"); v = !(e && e[0] == '0'); } return v; }
+static void audio_vi_body(void)
+{
+    if (audio_sndcmd()) { gc_audio_vi_tick(); return; }
+    gc_audio_sched_audio_tasks();                  /* a task already posted runs first */
+    for (g_ai_acc += GC_AUD_AI_PER_VI; g_ai_acc >= 1.0; g_ai_acc -= 1.0)
+        gc_audio_ai_step();
+    gc_audio_post_retrace();
+    while (gc_audio_thread_step() >= 0)
+        ;
+    gc_dma_thread_step();                          /* PI completions of the frame's requests */
+    gc_audio_sched_audio_tasks();
+}
+static void audio_vi(void)
+{
+    if (!gcb_audio_driving()) return;
+    gc_audio_task_hook = count_task;
+    long f = g_faults;
+    guarded_call0(0, "audio VI tick (gc_audio_vi_tick)", audio_vi_body);
+    if (g_faults != f) g_audio_faults++;
+    g_audio_vi_ticks++;
+}
+int  gcb_audio_vi_tick(void) { vi_retrace(); audio_vi(); return 0; }
+/* After a start image is loaded: messages the capture caught pending (a
+ * retrace the audio thread had not taken yet, a task the scheduler had not
+ * run) are handled before the first new retrace, as on the N64 the moment
+ * the threads run again (same order as tools/audio/native). */
+static void audio_resume_body(void)
+{
+    while (gc_audio_thread_step() >= 0) { gc_dma_thread_step(); gc_audio_sched_audio_tasks(); }
+    gc_dma_thread_step();
+    gc_audio_sched_audio_tasks();
+}
+static void audio_resume(void)
+{
+    g_ai_acc = 0;
+    if (audio_sndcmd()) gc_audio_vi_reset();
+    if (!gcb_audio_driving()) return;
+    gc_audio_task_hook = count_task;
+    guarded_call0(0, "audio resume", audio_resume_body);
+}
+long gcb_audio_vi_ticks(void) { return g_audio_vi_ticks; }
+long gcb_audio_faults(void) { return g_audio_faults; }
+
+/* ---- the single resources folder (docs/056 sec. 9, docs/072 sec. 1) --------
+ * <resources>/data is written once by tools/playable/make_resources.py.
+ * Cartridge reads the decompiled code makes through the PI (osPiStartDma
+ * shim -> gc_pi_read: the MusyX sample streamer, raw resources) are served
+ * from its files: boot.bin (cartridge 0x1000..0x101000) and every resource
+ * the MANIFEST lists with method "raw" (bytes as stored on the cartridge, at
+ * the ROM offset the game's own table gives). No ROM image is opened. */
+int gcb_resources_init(const char *dir)
+{
+    char p[1024], line[512];
+    snprintf(p, sizeof p, "%s/data/MANIFEST.txt", dir);
+    FILE *f = fopen(p, "r");
+    if (!f) return -1;
+    gc_pi_unmap_all();
+    int n = 0;
+    while (fgets(line, sizeof line, f)) {
+        char name[64], id[16], meth[16];
+        unsigned rom, size;
+        if (line[0] == '#') continue;
+        if (sscanf(line, "%63s %15s %x %15s %x", name, id, &rom, meth, &size) != 5) continue;
+        if (strcmp(meth, "raw") && strcmp(meth, "ipl3")) continue;
+        snprintf(p, sizeof p, "%s/data/%s", dir, name);
+        if (gc_pi_map_file(rom, size, p, 0) == 0) n++;
+    }
+    fclose(f);
+    g_res_mapped = n;
+    return n;
 }
 
 /* ---- RSP task hook (platform equivalent of the RSP) ----------------------
@@ -439,12 +786,113 @@ static PPRet h_sp_task_load(const PPArg *a)
     u32 t = a[0].v.i;
     if (!gc_addr_valid(t, 0x40)) return r;
     u32 type = gc_r32(t + 0x00);
-    if (type == 2) gcb_audio_submit_task(gc_r32(t + 0x30), gc_r32(t + 0x34));   /* data_ptr, data_size */
+    if (type == 2) gc_audio_sp_task_start(t);   /* RSP stage: SFD blocks -> mixer (gamecore/audio) */
     else if (type == 1) { g_last_gfx_task = t; g_gfx_tasks++; }
     return r;
 }
 static const PPPortInfo hi_sp_task = { "osSpTaskLoad(hle)", 0x8000DF80u, "i", 'v', 32, h_sp_task_load, 'h' };
 long gcb_gfx_tasks(void) { return g_gfx_tasks; }
+
+/* ---- threaded boot path (docs/072, docs/061 P5) ----------------------------
+ * RUSH_BOOT=1: instead of a start image + gcb_step, the game boots from its
+ * own decompiled spine (gamecore/boot boot_run: IPL3 copy of data/boot.bin,
+ * boot thread, scheduler, game_loop 0x800FD464 ...) on a host thread. The
+ * host provides only hardware (boot.h hooks):
+ *   retrace  one VI field per host tick: the boot thread waits until the app
+ *            granted the field (gcb_boot_tick, 60 Hz from wall time);
+ *   pad      port 0 = gcb_set_pad, four controllers present (as every capture);
+ *   sp_task  the RSP: an audio task (type 2) goes to gc_audio_sp_task_start
+ *            (high-level mixer -> audio_out ring -> AudioOutput.swift); a gfx
+ *            task (type 1) is the frame the HLE renderer shows: the mirror is
+ *            copied at that moment (the DL is complete when the scheduler
+ *            starts the task) and interpreted off-thread like a live frame.
+ * Exclusive per process: boot_run installs blocking OS entries (threads,
+ * queues) in the dispatch, which the snapshot path (gcb_step) does not use. */
+#include "boot/boot.h"
+#include <pthread.h>
+static int g_boot;
+static pthread_mutex_t g_bm = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_bc = PTHREAD_COND_INITIALIZER;
+static long g_boot_granted;
+static int g_boot_stop, g_boot_rc = 1, g_boot_alive;
+static u32 g_boot_field_now;
+static u8 *g_boot_img;
+static uint32_t g_boot_task;
+static long g_boot_gfx, g_boot_audio;
+static char g_boot_dir[1024];
+static int bh_retrace(void *u, u32 field)
+{
+    (void)u;
+    pthread_mutex_lock(&g_bm);
+    g_boot_field_now = field;
+    while (!g_boot_stop && (long)field >= g_boot_granted) pthread_cond_wait(&g_bc, &g_bm);
+    int stop = g_boot_stop;
+    pthread_mutex_unlock(&g_bm);
+    return stop;
+}
+static void bh_pad(void *u, int ch, u16 *b, s8 *x, s8 *y, int *present)
+{
+    (void)u;
+    *present = 1;
+    if (ch < 0 || ch > 3) return;
+    *b = g_pads[ch].button; *x = g_pads[ch].stick_x; *y = g_pads[ch].stick_y;
+}
+static void bh_sp(void *u, u32 task, u32 type)
+{
+    (void)u;
+    if (type == 2) { gc_audio_task_hook = count_task; gc_audio_sp_task_start(task); g_boot_audio++; return; }
+    if (type != 1) return;
+    pthread_mutex_lock(&g_bm);
+    if (g_boot_img) { memcpy(g_boot_img, gc_rdram, GC_RDRAM_SIZE); g_boot_task = task; g_boot_gfx++; }
+    pthread_mutex_unlock(&g_bm);
+}
+static void *boot_thread(void *arg)
+{
+    (void)arg;
+    BootConfig cfg; memset(&cfg, 0, sizeof cfg);
+    cfg.resources = g_boot_dir;
+    cfg.hooks.retrace = bh_retrace; cfg.hooks.pad = bh_pad; cfg.hooks.sp_task = bh_sp;
+    g_boot_rc = boot_run(&cfg);
+    pthread_mutex_lock(&g_bm); g_boot_alive = 0; pthread_mutex_unlock(&g_bm);
+    fprintf(stderr, "[gcb boot] boot_run returned %d\n", g_boot_rc);
+    return NULL;
+}
+int gcb_boot_start(const char *resources)
+{
+    gcb_init();
+    if (g_boot) return 0;
+    snprintf(g_boot_dir, sizeof g_boot_dir, "%s", resources);
+    g_boot_img = (u8 *)calloc(1, GC_RDRAM_SIZE);
+    if (!g_boot_img) return -1;
+    g_boot = 1; g_boot_alive = 1;
+    pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setstacksize(&at, 16u << 20);
+    pthread_t t;
+    if (pthread_create(&t, &at, boot_thread, NULL) != 0) { g_boot = 0; g_boot_alive = 0; return -1; }
+    pthread_detach(t);
+    return 0;
+}
+int gcb_booted(void) { return g_boot; }
+long gcb_boot_tick(void)
+{
+    pthread_mutex_lock(&g_bm);
+    long f = ++g_boot_granted;
+    pthread_cond_broadcast(&g_bc);
+    pthread_mutex_unlock(&g_bm);
+    return f;
+}
+void gcb_boot_info(GcbBootInfo *o)
+{
+    memset(o, 0, sizeof *o);
+    o->running = g_boot && g_boot_alive;
+    o->field = g_boot_field_now;
+    o->granted = g_boot_granted;
+    o->frames = gc_r32(0x80142AFCu);        /* game_loop passes */
+    o->state = gc_r32(0x801174B4u);
+    o->gfx_tasks = g_boot_gfx; o->audio_tasks = g_boot_audio;
+    u32 a[64]; long n[64]; const char *l[64];
+    o->stubs = pp_stub_stats(a, n, l, 64);
+    for (int i = 0; i < o->stubs && i < 8; i++) o->stub_addr[i] = a[i];
+}
 
 /* ---- HLE renderer feed (docs/065 sec. 10 phase 2) -------------------------
  * Source of the frame DL:
@@ -467,10 +915,15 @@ static u8 *g_capture;   /* RDRAM image as loaded (big-endian) */
 static void capture_keep(void)
 {
     g_cap_task = 0; g_last_gfx_task = 0;   /* new session: VI task found again */
+    g_ticks_since_load = 0;
+    g_live_task = 0; g_live_emit_a = g_live_emit_b = 0; g_live_frames = g_live_faults = 0;   /* per session */
+    g_frame_drawn = 0; g_end_applied = 0; g_live_tick = 0;
+    g_session++;
     if (!g_capture) g_capture = (u8 *)malloc(GC_RDRAM_SIZE);
     if (g_capture) memcpy(g_capture, gc_rdram, GC_RDRAM_SIZE);
+    audio_resume();
 }
-static const u8 *hle_src(int src) { return src == 1 || !g_capture ? gc_rdram : g_capture; }
+static const u8 *hle_src(int src) { if (g_boot) return g_boot_img; return src == 1 || !g_capture ? gc_rdram : g_capture; }
 
 static uint32_t task_cimg(const u8 *rd, uint32_t task)
 {
@@ -488,6 +941,7 @@ static uint32_t task_cimg(const u8 *rd, uint32_t task)
 
 static uint32_t pick_task(int *src)
 {
+    if (g_boot) { *src = g_boot_task ? 3 : 0; return g_boot_task; }   /* boot path: the frame the scheduler started */
     if (g_last_gfx_task) { *src = 1; return g_last_gfx_task; }
     *src = 2;
     if (g_cap_task) return g_cap_task;
@@ -503,7 +957,16 @@ static uint32_t pick_task(int *src)
 
 /* Fast probe (no texture decode): which task, how many draws, and a content
  * hash of geometry + draw state (FNV-1a). */
+static int hle_probe(uint64_t *hash, uint32_t *task_out, int *source);
 int gcb_hle_probe(uint64_t *hash, uint32_t *task_out, int *source)
+{
+    if (!g_boot) return hle_probe(hash, task_out, source);
+    pthread_mutex_lock(&g_bm);   /* the boot thread copies new frames into g_boot_img */
+    int n = hle_probe(hash, task_out, source);
+    pthread_mutex_unlock(&g_bm);
+    return n;
+}
+static int hle_probe(uint64_t *hash, uint32_t *task_out, int *source)
 {
     int src = 0;
     uint32_t task = pick_task(&src);
@@ -532,8 +995,22 @@ int gcb_hle_probe(uint64_t *hash, uint32_t *task_out, int *source)
 /* Copy of the mirror for an off-thread build (free with gcb_hle_build). */
 void *gcb_hle_snapshot(void)
 {
-    void *c = malloc(GC_RDRAM_SIZE);
-    if (c) memcpy(c, hle_src(g_last_gfx_task ? 1 : 2), GC_RDRAM_SIZE);
+    u8 *c = (u8 *)malloc(GC_RDRAM_SIZE + 32);
+    if (!c) return NULL;
+    if (g_boot) {
+        pthread_mutex_lock(&g_bm);
+        memcpy(c, g_boot_img, GC_RDRAM_SIZE);
+        pthread_mutex_unlock(&g_bm);
+        memset(c + GC_RDRAM_SIZE, 0, 32);   /* no emission range (identity by scan) */
+        return c;
+    }
+    int live = g_last_gfx_task != 0;
+    memcpy(c, hle_src(live ? 1 : 2), GC_RDRAM_SIZE);
+    /* trailer: the live build's task + per-view emission range (object identity, docs/065 sec. 15)
+     * + its 2D / HUD list range (never blended, docs/065 sec. 17) */
+    uint32_t tr[8] = { live ? g_live_task : 0, live ? g_live_emit_a : 0, live ? g_live_emit_b : 0, 0x4C495645u,
+                       live ? g_live.dl2 : 0, live ? g_live.dl2_buf_end : 0, 0, 0 };
+    memcpy(c + GC_RDRAM_SIZE, tr, sizeof tr);
     return c;
 }
 
@@ -544,22 +1021,87 @@ void *gcb_hle_snapshot(void)
  * gcb_hle_free). Returns draws, or 0 on failure. */
 int gcb_hle_build(void *rdram_copy, uint32_t task, uint8_t **out, size_t *len)
 {
+    return gcb_hle_build_ex(rdram_copy, task, out, len, NULL);
+}
+/* Same, and (blend != NULL) the frame's interpolation copy (rdl_blend_keep:
+ * vertices + transform provenance; docs/065 sec. 17) for gcb_hle_blend_*. */
+int gcb_hle_build_ex(void *rdram_copy, uint32_t task, uint8_t **out, size_t *len, void **blend)
+{
+    if (blend) *blend = NULL;
     const uint8_t *r = (const uint8_t *)rdram_copy;
     uint32_t dl, ds;
     rdl_task_dl(r, task, &dl, &ds, NULL, NULL);
     RdlParams p; memset(&p, 0, sizeof p);
     p.rdram = r; p.rdram_size = GC_RDRAM_SIZE; p.dl_start = dl; p.build_objects = 1; p.decode_textures = 1;
     p.clip_x_scale = rdl_host_clip_x_scale();   /* widescreen: wider G_CULLDL / clip (docs/065 sec. 7) */
+    /* live frame: object identity at emission time (rdl_emit_objmap over the
+     * per-view emission range the build just wrote, docs/065 sec. 15) */
+    static RdlObjMapEntry om[2048];
+    uint32_t tr[8];
+    memcpy(tr, r + GC_RDRAM_SIZE, sizeof tr);
+    if (tr[3] == 0x4C495645u && tr[0] == task && tr[5] > tr[4] && tr[4] >= 0x80000000u) { p.hud_lo = tr[4]; p.hud_hi = tr[5]; }
+    if (tr[3] == 0x4C495645u && tr[0] == task && tr[2] > tr[1] && tr[1] >= 0x80000000u && (tr[2] & 0x7FFFFFu) <= GC_RDRAM_SIZE) {
+        uint32_t amb = 0;
+        uint32_t n = rdl_emit_objmap(r, GC_RDRAM_SIZE, r + (tr[1] & 0x7FFFFFu), tr[2] - tr[1], om, 2048, &amb);
+        if (n) { p.objmap = om; p.nobjmap = n; }
+    }
     RdlFrame fr;
     memset(&fr, 0, sizeof fr);
     int n = 0;
     *out = NULL; *len = 0;
-    if (rdl_run_frame(&p, &fr) >= 0 && rdl_pack_frame(&fr, out, len) == 0) n = (int)fr.ndraws;
+    if (rdl_run_frame(&p, &fr) >= 0 && rdl_pack_frame(&fr, out, len) == 0) {
+        n = (int)fr.ndraws;
+        if (blend) *blend = rdl_blend_keep(&fr);
+    }
     rdl_frame_free(&fr);
     free(rdram_copy);
     return n;
 }
 void gcb_hle_free(void *p) { free(p); }
+
+/* ---- draw-time HLE interpolation (docs/065 sec. 17, docs/061 P6) -----------
+ * The app keeps the last two built frames' blend copies; these only read
+ * them (presentation: the mirror is never touched). */
+static void blend_stats_out(const RdlBlendStats *s, GcbBlendStats *o)
+{
+    if (!o) return;
+    o->xforms = s->xforms; o->by_identity = s->by_identity; o->by_slot = s->by_slot; o->unmatched = s->unmatched;
+    o->snapped = s->snapped; o->screen2d = s->screen2d; o->forced = s->forced; o->verts = s->verts; o->verts_blended = s->verts_blended;
+    o->by_nearest = s->by_nearest; o->verts_rect = s->verts_rect; o->verts_unmatched = s->verts_unmatched; o->verts_snapped = s->verts_snapped;
+}
+void gcb_hle_blend_free(void *b) { rdl_blend_free((RdlBlendFrame *)b); }
+uint32_t gcb_hle_blend_nverts(void *b) { return rdl_blend_nverts((const RdlBlendFrame *)b); }
+void gcb_hle_blend_match(void *prev, void *cur, GcbBlendStats *st)
+{
+    RdlBlendStats s;
+    rdl_blend_match((const RdlBlendFrame *)prev, (RdlBlendFrame *)cur, NULL, &s);
+    blend_stats_out(&s, st);
+}
+void gcb_hle_blend_check(void *prev, void *cur, const uint8_t *packed_cur_verts, GcbBlendCheck *o)
+{
+    RdlBlendCheck c;
+    rdl_blend_selfcheck((const RdlBlendFrame *)prev, (const RdlBlendFrame *)cur, packed_cur_verts, &c);
+    o->t1_bytes = c.t1_bytes; o->t1_diff = c.t1_diff; o->t0_pairs = c.t0_pairs; o->t0_verts = c.t0_verts;
+    o->t0_diff = c.t0_diff; o->mid_verts = c.mid_verts; o->mid_nonfinite = c.mid_nonfinite;
+}
+/* the mirror + trailer gcb_hle_snapshot returns, gzip'd (tests archive live pairs) */
+int gcb_hle_save_snapshot(void *rdram_copy, const char *path)
+{
+    gzFile g = gzopen(path, "wb6");
+    if (!g) return -1;
+    int ok = gzwrite(g, rdram_copy, GC_RDRAM_SIZE + 32) == GC_RDRAM_SIZE + 32;
+    gzclose(g);
+    return ok ? 0 : -1;
+}
+int gcb_hle_blend_verts(void *prev, void *cur, float t, uint8_t *out, size_t cap, GcbBlendStats *st)
+{
+    const RdlBlendFrame *b = (const RdlBlendFrame *)cur;
+    if (!b || cap < (size_t)rdl_blend_nverts(b) * 40u) return -1;
+    RdlBlendStats s; memset(&s, 0, sizeof s);
+    rdl_blend_verts((const RdlBlendFrame *)prev, b, t, out, &s);
+    blend_stats_out(&s, st);
+    return (int)rdl_blend_nverts(b);
+}
 
 /* Host view (docs/065 sec. 7): output aspect of the MTKView drawable. 4/3
  * reproduces the ROM; wider widens the RSP x clip for the next build. */
@@ -568,7 +1110,11 @@ void gcb_hle_set_aspect(float aspect)
     RdlHostView v = *rdl_host_view();
     if (v.aspect == aspect) return;
     v.aspect = aspect < 4.0f / 3.0f ? 4.0f / 3.0f : aspect;
-    v.scenery_force_all = 0;   /* the scenery-mask call site (scene walker) is not ported */
+    /* the scenery-mask call site 0x8009EBC0 runs in the live build (hand port,
+     * render_adapters.c -> rdl_scenery_cull_hook). Forcing scenery on writes
+     * node flags in the mirror, so it stays opt-in: RUSH_WIDE_SCENERY=1. */
+    const char *ws = getenv("RUSH_WIDE_SCENERY");
+    v.scenery_force_all = ws && ws[0] == '1';
     rdl_set_host_view(&v);
 }
 
@@ -638,6 +1184,13 @@ void  gcb_checkpoint(int i, float p[3])
 void gcb_hud_speed_digits(float v, char out[4]) { char d[3]; hud_speed_digits(v, d); memcpy(out, d, 3); out[3] = 0; }
 void gcb_hud_clock(float s, char out[10]) { hud_clock_chars(s, out); out[9] = 0; }
 
+/* FNV-1a 64 over the whole 8 MB mirror (tests: "nothing written back") */
+uint64_t gcb_mirror_hash(void)
+{
+    uint64_t h = 1469598103934665603ull;
+    for (u32 i = 0; i < GC_RDRAM_SIZE; i++) { h ^= gc_rdram[i]; h *= 1099511628211ull; }
+    return h;
+}
 float    gcb_rf32(uint32_t a) { return gc_rf32(a); }
 uint32_t gcb_ru32(uint32_t a) { return gc_r32(a); }
 void     gcb_wf32(uint32_t a, float v) { gc_wf32(a, v); }

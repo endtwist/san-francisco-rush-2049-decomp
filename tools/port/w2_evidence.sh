@@ -42,6 +42,9 @@ cc -o "$E/oracle" $OBJS "$E/oracle.o" -lz -lm || { echo "FAIL wave2/$BATCH evide
 #   docs/059 sec. 13): gating here, in the shared-driver step, not in the batch's own oracle
 EVC="$D/test/cases_gate_evidence.txt"
 [ -f "$EVC" ] && CASES="$CASES $EVC"
+# + real captures on the new states (tools/port/newcaps.py --batch, docs/059 sec. 14): gating
+NCC="$D/test/cases_gate_newcaps.txt"
+[ -f "$NCC" ] && CASES="$CASES $NCC"
 cat $CASES > "$E/cases_all.txt"
 # manifest for the wave-2 mutation pass (tools/port/mutgate_w2.py): link objects,
 # oracle options, batch dir, the dump locations

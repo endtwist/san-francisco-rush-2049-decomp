@@ -107,7 +107,8 @@ static PPRet hand_race_sim_step(const PPArg *a) { RET0; (void)a; race_sim_step()
 #define H(nm, ad, sg, rt, fn) static const PPPortInfo hi_##fn = { nm, ad, sg, rt, 32, fn, 'h' };
 H("race_check_checkpoints", 0x800F8EC8u, "", 'v', hand_race_check_checkpoints)
 H("race_passed_checkpoint", 0x800D24C8u, "if", 'v', hand_race_passed_checkpoint)
-H("race_rank_update", 0x800D1AB0u, "", 'v', hand_race_rank_update)
+H("race_rank_update", 0x800D1AB0u, "", 'v', hand_race_rank_update)   /* not registered: see pp_hand_builtin */
+static const PPPortInfo *const pp_hand_demoted[] __attribute__((unused)) = { &hi_hand_race_rank_update, 0 };
 H("race_lap_time_record", 0x800D2054u, "if", 'v', hand_race_lap_time_record)
 H("race_split_time", 0x800D2458u, "if", 'v', hand_race_split_time)
 H("race_distance_update", 0x800ECC18u, "", 'v', hand_race_distance_update)
@@ -121,7 +122,13 @@ H("race_vec_mag", 0x8008B3C8u, "i", 'f', hand_race_vec_mag)
 H("race_sim_step", 0x800E6AF8u, "", 'v', hand_race_sim_step)
 
 static const PPPortInfo *const pp_hand_builtin[] = {
-    &hi_hand_race_check_checkpoints, &hi_hand_race_passed_checkpoint, &hi_hand_race_rank_update,
+    /* race_rank_update (0x800D1AB0) DEMOTED by the merge (docs/071 sec. 1): the
+     * generated func_800D1AB0 (ROM arrays pinned at their stack offsets) agrees
+     * with the ROM on all 92 oracle lines; the hand port diverged on 20 (the
+     * STACKOOB perturbations: n > 8 overruns its host arrays list[8]/dist[8],
+     * which crashed the -x cross-check once callees ran at the ROM's sp).
+     * Hand ports win only where they agree on the oracle. */
+    &hi_hand_race_check_checkpoints, &hi_hand_race_passed_checkpoint,
     &hi_hand_race_lap_time_record, &hi_hand_race_split_time, &hi_hand_race_distance_update,
     &hi_hand_race_road_length, &hi_hand_race_road_next, &hi_hand_race_car_tracked,
     &hi_hand_race_vec_normalize, &hi_hand_race_car_snapshot, &hi_hand_race_record_init,
@@ -132,13 +139,23 @@ static const PPPortInfo *const pp_hand_builtin[] = {
 #define PP_HAND_MAX 1024
 static const PPPortInfo *g_hand_tab[PP_HAND_MAX + 1];
 static int g_hand_n;
+static const PPPortInfo *g_rep[PP_HAND_MAX][2];   /* replaced (was, now): docs/071 regcheck */
+static int g_nrep;
+int pp_hand_replacements(const PPPortInfo **was, const PPPortInfo **now, int max)
+{
+    for (int i = 0; i < g_nrep && i < max && i < PP_HAND_MAX; i++) { was[i] = g_rep[i][0]; now[i] = g_rep[i][1]; }
+    return g_nrep;
+}
 
 void pp_hand_add(const PPPortInfo *info)
 {
     if (!info) return;
     for (int i = 0; i < g_hand_n; i++)
         if (g_hand_tab[i]->addr == info->addr) {
+            if (g_hand_tab[i] == info) return;   /* the same entry installed twice (e.g. a lane table + an app list): no-op */
             fprintf(stderr, "hand: 0x%08X %s replaced by %s\n", info->addr, g_hand_tab[i]->name, info->name);
+            if (g_nrep < PP_HAND_MAX) { g_rep[g_nrep][0] = g_hand_tab[i]; g_rep[g_nrep][1] = info; }
+            g_nrep++;
             g_hand_tab[i] = info;
             return;
         }

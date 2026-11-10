@@ -35,7 +35,9 @@ echo "== build (validation oracle) =="
 if ! make -s -C "$D" -j"$JOBS" BUILD="$B" oracle >"$B/build_oracle.log" 2>&1; then
   tail -30 "$B/build_oracle.log"; echo "FAIL wave2/world: oracle build failed ($B/build_oracle.log)"; exit 1
 fi
-M64CTL=${M64CTL:-/tmp/m64ctl}
+# archived copies first (docs/056 sec. 9: tests prefer dumps/), /tmp as a fallback
+M64CTL=${M64CTL:-$( [ -d "$ROOT/dumps/m64ctl" ] && echo "$ROOT/dumps/m64ctl" || echo /tmp/m64ctl)}
+W2CAP=${W2CAP:-$( [ -d "$ROOT/dumps/m64-w2-world/cap" ] && echo "$ROOT/dumps/m64-w2-world/cap" || echo /tmp/m64-w2-world/cap)}
 [ -d "$M64CTL" ] || echo "SKIP: $M64CTL missing — cases on emulator dumps are skipped (fixtures only)"
 echo "== oracle: every port x every available real context =="
 ROOT="$ROOT" M64CTL="$M64CTL" "$B/oracle" "$D/test/cases.txt" -k "$D/known_failures.txt" \
@@ -48,7 +50,7 @@ echo "per-function report: $B/report.tsv   full log: $B/oracle.log"
 # gamecore/ported/rt/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
 echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
-M64CTL="$M64CTL" W2CAP="${W2CAP:-/tmp/m64-w2-world/cap}" sh "$ROOT/tools/port/w2_evidence.sh" world "$D" "$B" -- "$D/test/cases.txt" -- -a "$D/test/ipa_maps.txt" || rc=1
+M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" world "$D" "$B" -- "$D/test/cases.txt" -- -a "$D/test/ipa_maps.txt" || rc=1
 summary=$(grep '^functions: ' "$B/oracle.log")
 if [ $rc -ne 0 ]; then echo "FAIL wave2/world: unexpected oracle FAIL ($summary)"; exit 1; fi
 if grep -q '^SKIP: no oracle case' "$B/oracle.log"; then echo "SKIP wave2/world: no case could run"; exit 0; fi

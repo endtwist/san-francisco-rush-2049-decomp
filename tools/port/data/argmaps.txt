@@ -47,3 +47,8 @@ sound_update_channel args=t0
 audio_pitch_adjust args=s0
 camera_aspect_ratio args=s0
 camera_build_view_matrix args=a0,s3
+# integrate 2026-11-09 (docs/073 sec. 3): score / stunt helpers of race_stunt_frame
+# 0x800C2BE0 (race_stunt_frame group), already in test/capture_maps.txt for
+# captures; here so the ROM fallback places them when a port calls them.
+func_800C1B60 args=t1,a0,a1
+func_800C2004 args=s1

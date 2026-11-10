@@ -36,6 +36,14 @@ MODE, DIFF, CLOCK, LAST_T, RR_IDX, RR_LIST, RR_COUNT = 0x8014A110, 0x801543C8, 0
 AI_GAS, AI_BRAKE, AI_PREV, AI_NCARS = 0x80153F68, 0x80153F48, 0x80153F88, 0x80152744
 
 
+FC_SEEDS = [(('walls/%s.bin' % d), c, k) for d, c, k in (
+    ('battle1_t0001', 4, 4), ('battle1_t0121', 3, 5), ('battle1_t0241', 0, 1), ('battle1_t0241', 3, 2),
+    ('battle1_t0361', 1, 3), ('battle4_t0000', 1, 2), ('battle4_t0120', 0, 3), ('battle4_t0240', 0, 4),
+    ('battle4_t0360', 0, 5), ('obstacle1_t0000', 2, 7), ('obstacle1_t0144', 1, 4), ('obstacle1_t0264', 3, 1),
+    ('obstacle1_t0384', 3, 9), ('stunt1s_t0304', 0, 8), ('track2_t0303', 0, 7), ('track2_t0423', 0, 3),
+    ('track2_t0663', 0, 3))]
+
+
 class Dump:
     """an RDRAM dump: big-endian, or the emulators' 32-bit-word-swapped form"""
     def __init__(self, path):
@@ -422,6 +430,40 @@ def main():
         # these garbage polys (docs/067 sec. 5). Not evidence; tracked.
         add('wheel_force', 'm64ctl/rdram_T4.bin', 'cap=800E56F8:3', 'ppoke=80152460:4:80401493 xfail=FALLBACK_SP',
             'garbage poly lists: callee reads uninitialised stack (fallback sp gap)')
+    # ---------------- face contact 0x800C5644 (docs/067 sec. 10)
+    # seeds: the real captures (wall states, car, K-th entry under phase A)
+    # whose ROM run writes the contact record (gen_cases_physai.py WALLS, found
+    # by running those real cases with -v); every variant edits the entry
+    # state through the call's own arguments (apoke/abits: a0 car, a1 face,
+    # a2 the pre-pass's contact record) or the trigger's globals
+    for st, c, k in FC_SEEDS:
+        if not os.path.exists(os.path.join(DUMPS, st)):
+            continue
+        D = Dump(os.path.join(DUMPS, st))
+        slot = D.h(car(c) + 0x7C6)
+        R = RECS + 952 * slot
+        kind = 0x80153E8F + 8 * slot
+        cap = 'a=car:%d cap=800CF06C:%d' % (c, k)
+        armed = [P(R + 857, 1, 0), P(R + 856, 1, 0)]
+        arm = 'apoke=0+6C4:2:FFFF'
+        battle = st.startswith('walls/battle')
+        for t in (3, 4, 7):
+            ty = 'abits=1+0:2:FFF0:%X' % t
+            add('face_contact', st, cap, '%s %s %s' % (ty, arm, opts(post=armed)), 'type %d, trigger armed' % t)
+            add('face_contact', st, cap, '%s %s %s' % (ty, arm, opts(post=[P(R + 857, 1, 1)])), 'type %d, record +0x359 set' % t)
+            add('face_contact', st, cap, '%s %s %s' % (ty, arm, opts(post=[P(R + 857, 1, 0), P(R + 856, 1, 1)])), 'type %d, record +0x358 set' % t)
+            add('face_contact', st, cap, '%s apoke=0+6C4:2:0 %s' % (ty, opts(post=armed)), 'type %d, car+0x6C4 != -1' % t)
+        for m in ((6, 4, 0) if battle else (0,)):
+            add('face_contact', st, cap, 'abits=1+0:2:FFF0:4 %s %s' % (arm, opts(post=armed + [P(MODE, 4, m)])), 'type 4 armed, mode %d' % m)
+        for kv, snd in ((6, 1), (6, 0), (0, 1)):
+            add('face_contact', st, cap, 'abits=1+0:2:FFF0:3 %s %s' % (arm, opts(post=armed + [P(kind, 1, kv), P(0x8010FFC0, 1, snd)])),
+                'type 3 armed, slot kind %d, sound byte %d' % (kv, snd))
+        for n in (0, 1, 2, 5, 6, 9, 13):
+            add('face_contact', st, cap, 'abits=1+2:2:FFF0:%X' % n, 'face vertex count %d (unrolled outline decode, n < 3)' % n)
+        faces = D.w(FACES_PTR)
+        for dep, why in ((0, 'shallower'), (0x49742400, 'deeper (1e6)')):
+            add('face_contact', st, cap, 'apoke=2+0:4:%X,2+2C:4:%X' % (faces, dep),
+                'contact record already holds face 0 of the table, %s: apply + recurse' % why)
     open(os.path.join(HERE, 'cases_physai_pert.txt'), 'w').write('\n'.join(out) + '\n')
     print('%d lines' % (len(out) - 1))
 

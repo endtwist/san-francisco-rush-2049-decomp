@@ -28,7 +28,11 @@ typedef struct {
     float clip[4], world[3], st[2];
     uint8_t rgba[4];
     uint8_t cc, valid;
+    float model[3];     /* model-space position (docs/065 sec. 17)          */
+    int32_t xf;         /* RdlFrame.xforms index at load                   */
 } RdlVtxSlot;
+
+#define RDL_INST_HASH 4096   /* instance occurrence counters (power of 2)   */
 
 typedef struct {
     uint8_t fmt, siz, pal, cms, cmt, masks, maskt, shifts, shiftt;
@@ -58,6 +62,7 @@ typedef struct RdlCtx {
     /* RSP */
     float mv[4][4], proj[4][4], mvp[4][4];
     float stack[RDL_MSTACK][4][4];
+    uint32_t stack_src[RDL_MSTACK];     /* mv_src per pushed matrix (sec. 17) */
     int sp, mvp_dirty;
     RdlVtxSlot vbuf[RDL_VBUF];
     uint32_t geom;
@@ -91,6 +96,15 @@ typedef struct RdlCtx {
     int state_dirty;
     uint32_t tcache_sig[64][6]; int32_t tcache_idx[64]; int tcache_n, tcache_pos;
     RdlObjIndex *objidx;
+    /* docs/065 sec. 17: transform provenance */
+    float pload[4][4], pmul[4][4];
+    int pmul_n, forced_mvp, xf_dirty;
+    int32_t xf_cur;
+    uint32_t mv_src;
+    uint32_t inst_key[RDL_CALLSTACK], inst_occ[RDL_CALLSTACK], inst_sub[RDL_CALLSTACK];
+    uint32_t top_sub;
+    uint32_t hud_lo, hud_hi;            /* physical, [lo, hi) */
+    uint32_t occ_key[RDL_INST_HASH], occ_cnt[RDL_INST_HASH];
 } RdlCtx;
 
 uint8_t  rdl_r8 (const RdlCtx *c, uint32_t a);

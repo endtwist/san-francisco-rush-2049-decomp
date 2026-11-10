@@ -27,6 +27,19 @@
 #      exactly the frame's object-call sequence (all pairs + census dumps);
 #      rdl_emit_objmap of the emitted bytes identifies every object call;
 #      at 16:9 the host scenery decision reaches the ROM call site
+#  13. live per-frame gfx-task build (docs/065 sec. 16): the ROM's frame
+#      begin/prep/draw/end in mipsi vs the production C dispatch (hand ports
+#      gamecore/ported/hand/render_adapters.c), whole 8 MB identical on real
+#      states + designed perturbations (tools/render/cases_live.txt); and
+#      rdl_live: the bytes written equal the ROM's own frame in each dump
+#      (main DL on every pair); TMEM bound: a live state with a stray-written
+#      LOADBLOCK interprets in < 1 s
+#  14. (--mutation) mutation kill of the hand ports (tools/render/mutate_live.py)
+#  15. LOADTILE destination wrap: tools/render/test_tmem.c (docs/061 P5)
+#  14b. claimed trunc.w.s cases: every `_trunc` case of cases_live.txt kills the
+#      trunc -> round mutant on its own (tools/render/mutate_live.py --claims)
+#  16. draw-time HLE interpolation (docs/065 sec. 17): tools/render/test_blend.c
+#      on archived consecutive live frame pairs (dumps/render/app_b8/interp)
 # Render steps SKIP without /opt/homebrew/bin/python3.13 or swiftc (Metal).
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -218,5 +231,48 @@ if make -s -C "$HERE" replay >/dev/null 2>&1; then
   else bad "replay 16:9: $r169 vs 4:3 $r43"; fi
 else
   skip "replay (gamecore/ported library did not build)"
+fi
+# 13. live gfx-task build
+if make -s -C "$HERE" live oracle >/dev/null 2>&1; then
+  if ROOT="$ROOT" "$B/rdl_frame_oracle" "$ROOT/tools/render/cases_live.txt" -q > "$OUT/live_oracle.txt" 2>/dev/null; then
+    pass "live frame oracle: $(tail -1 "$OUT/live_oracle.txt" | sed 's/^PASS rdl_frame_oracle: //') (ROM frame build in mipsi == production C, all 8 MB; xfail = unported front-end overlay / results callees)"
+  else cat "$OUT/live_oracle.txt" | grep -v '^PASS' | head -20; bad "live frame oracle"; fi
+  lok=0; lbad=0
+  for dump in "$ROOT"/tools/render/pairs/*.bin.gz "$ROOT"/dumps/render/pairs/*.bin.gz; do
+    line=$("$B/rdl_live" "$dump" 2>/dev/null || true)
+    if echo "$line" | grep -q "main DL \([0-9]*\)/\1 cmds, 0 differ"; then lok=$((lok+1)); else lbad=$((lbad+1)); echo "  $line"; fi
+  done
+  [ $lbad = 0 ] && pass "rdl_live: main DL rebuilt byte-identical to the ROM's on $lok/$lok pairs" || bad "rdl_live: $lbad pairs differ in the main DL"
+  LV="$ROOT/dumps/render/live/t2_live_tick4.bin.gz"
+  if [ -f "$LV" ]; then
+    t0=$(date +%s); "$B/rdl_dump" "$LV" --task 0 -q > "$OUT/live_tmem.txt" 2>&1 || true; t1=$(date +%s)
+    if grep -q "errors 0" "$OUT/live_tmem.txt" && [ $((t1-t0)) -le 1 ]; then pass "TMEM bound: stray LOADBLOCK state interprets in $((t1-t0)) s, 0 errors"
+    else cat "$OUT/live_tmem.txt"; bad "TMEM bound ($((t1-t0)) s)"; fi
+  fi
+else
+  bad "live/oracle build"
+fi
+# 15. LOADTILE destination wrap (& 0xFFF, later rows win) vs a direct model of the RDP write order
+if make -s -C "$HERE" tmemtest >/dev/null 2>&1 && line=$("$B/test_tmem" | tail -1) && echo "$line" | grep -q '^PASS'; then pass "${line#PASS }"
+else echo "${line:-test_tmem did not build}"; bad "test_tmem (LOADTILE wrap)"; fi
+# 14b. the race-clock cases that claim trunc vs round each kill the mutant alone
+if OUT="$OUT" python3 "$ROOT/tools/render/mutate_live.py" --claims > "$OUT/mutate_claims.log" 2>&1; then pass "$(grep '^mutate_live --claims' "$OUT/mutate_claims.log")"
+else tail -8 "$OUT/mutate_claims.log"; bad "mutate_live --claims (a _trunc case does not kill trunc -> round)"; fi
+# 16. draw-time HLE interpolation on archived consecutive live frames
+if make -s -C "$HERE" blendtest >/dev/null 2>&1; then
+  nb=0
+  for a in "$ROOT"/dumps/render/app_b8/interp/*_live_a.bin.gz; do
+    [ -f "$a" ] || continue
+    b=${a%_a.bin.gz}_b.bin.gz; v=$(basename "$a" _live_a.bin.gz); nb=$((nb+1))
+    if "$B/test_blend" "$a" "$b" > "$OUT/blend_$v.txt" 2>&1; then
+      pass "test_blend $v: $(grep -c '^PASS' "$OUT/blend_$v.txt") checks ($(grep '^match' "$OUT/blend_$v.txt" | sed 's/^match: //'))"
+    else grep '^FAIL' "$OUT/blend_$v.txt"; bad "test_blend $v"; fi
+  done
+  [ $nb = 0 ] && skip "test_blend (no archived live pairs in dumps/render/app_b8/interp)"
+else bad "test_blend build"; fi
+# 14. mutation (slow; opt-in)
+if [ "${1:-}" = "--mutation" ]; then
+  if OUT="$OUT" python3 "$ROOT/tools/render/mutate_live.py" > "$OUT/mutate_live.log" 2>&1; then pass "$(grep '^mutate_live' "$OUT/mutate_live.log")"
+  else tail -5 "$OUT/mutate_live.log"; bad "mutate_live"; fi
 fi
 [ $fail = 0 ] && echo "render: ALL PASS" || { echo "render: FAILURES"; exit 1; }

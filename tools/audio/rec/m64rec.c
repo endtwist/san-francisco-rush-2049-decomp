@@ -8,6 +8,11 @@
  *      M64DUMPS     "f1,f2,..." VI frames at which to dump 8 MB RDRAM
  *                   (OUTDIR/rdram_fNNNNN.bin, raw = host-endian words)
  *      M64SHOTS     "f1,f2,..." VI frames at which to take a screenshot
+ *      M64POKE      "frame:addr:hexbytes;..." write N64 bytes into RDRAM at that VI frame (designed
+ *                   state, e.g. the per-player track-unlock array 0x80150DD8 = what the ALL
+ *                   TRACKS cheat produces, docs/054 sec. 3)
+ *      M64STATE     savestate to load at the first frame (other lanes' archived states,
+ *                   e.g. dumps/render/states/battle_start.st: battle / stunt / track select)
  * M64REC_DIR is set to OUTDIR for the plugins.
  */
 #include <dlfcn.h>
@@ -40,8 +45,37 @@ static unsigned parse_list(const char *s, unsigned *v)
     return n;
 }
 
+static const char *g_state;
+static int g_state_done;
+
+static char g_poke[4096];
+
+static void do_pokes(unsigned frame)
+{
+    char buf[4096], *save = NULL;
+    snprintf(buf, sizeof buf, "%s", g_poke);
+    for (char *t = strtok_r(buf, ";", &save); t; t = strtok_r(NULL, ";", &save)) {
+        unsigned f = (unsigned)strtoul(t, &t, 10);
+        if (f != frame || *t != ':') continue;
+        unsigned a = (unsigned)strtoul(t + 1, &t, 16) & 0x7FFFFF;
+        if (*t != ':') continue;
+        unsigned char *r = MemGetPointer(M64P_DBG_PTR_RDRAM);
+        for (t++; t[0] && t[1] && r; t += 2, a++) {
+            char h[3] = {t[0], t[1], 0};
+            r[a ^ 3] = (unsigned char)strtoul(h, NULL, 16);
+        }
+        fprintf(stderr, "poke at frame %u done\n", frame);
+    }
+}
+
 static void FrameCallback(unsigned frame)
 {
+    if (g_poke[0]) do_pokes(frame);
+    if (g_state && !g_state_done) {
+        g_state_done = 1;
+        if (DoCommand(M64CMD_STATE_LOAD, 0, (void *)g_state)) fprintf(stderr, "STATE_LOAD %s failed\n", g_state);
+        else fprintf(stderr, "state %s loaded at frame %u\n", g_state, frame);
+    }
     for (unsigned i = 0; i < g_ndumps; i++) if (g_dumps[i] == frame) {
         unsigned char *r = MemGetPointer(M64P_DBG_PTR_RDRAM);
         char p[600]; snprintf(p, sizeof p, "%s/rdram_f%05u.bin", g_out, frame);
@@ -63,6 +97,8 @@ int main(int argc, char **argv)
     if (getenv("M64REC_CFG")) snprintf(cfg, sizeof cfg, "%s", getenv("M64REC_CFG"));
     g_ndumps = parse_list(getenv("M64DUMPS"), g_dumps);
     g_nshots = parse_list(getenv("M64SHOTS"), g_shots);
+    g_state = getenv("M64STATE");
+    if (getenv("M64POKE")) snprintf(g_poke, sizeof g_poke, "%s", getenv("M64POKE"));
 
     void *core = dlopen("/opt/homebrew/opt/mupen64plus/lib/libmupen64plus.dylib", RTLD_NOW);
     if (!core) { fprintf(stderr, "dlopen core: %s\n", dlerror()); return 1; }

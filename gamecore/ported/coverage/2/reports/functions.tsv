@@ -194,7 +194,7 @@ func_800C2428	modes	0x800C2428	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	-	-	
 func_800C2430	modes	0x800C2430	660	context	executed	PASS	45/45	24/0/0/16/0	0	28/57	53/57	7/30	15/30	115/118		
 func_800C26C4	modes	0x800C26C4	640	context	executed	PASS	47/47	24/0/0/18/0	0	29/51	51/51	7/30	20/30	117/117		
 func_800C2944	modes	0x800C2944	668	context	executed	PASS	45/45	24/0/0/16/0	0	13/57	52/57	1/15	20/30	115/118		
-camera_scene_manager	modes	0x800C2BE0	2456	none	executed	PASS	22/22	4/0/0/18/0	0	85/159	98/159	13/30	23/30	134/196		
+race_stunt_frame	modes	0x800C2BE0	2456	none	executed	PASS	22/22	4/0/0/18/0	0	85/159	98/159	13/30	23/30	134/196		
 func_800C3578	modes	0x800C3578	148	none	executed	PASS	22/22	2/0/0/20/0	0	11/11	11/11	8/15	12/15	15/15		
 scene_cleanup_slots	game_loop	0x800C70BC	84	none	executed	PASS	17/17	0/3/0/16/0	0	7/7	7/7	-	-	0/0		
 draw_text	render	0x800C734C	556	none	executed	PASS	2/2	0/2/0/0/0	0	29/45	29/45	6/30	6/30	35/60	mutants 6/30	
@@ -215,14 +215,14 @@ func_800CA2F8	game_loop	0x800CA2F8	8	none	executed	PASS	2/2	0/2/0/0/0	0	4/4	4/4	
 state_change_preprocess	game_loop	0x800CA300	180	none	executed	PASS	19/19	0/3/0/16/0	0	14/27	18/27	-	-	0/0		
 func_800CB9D0	memory_res	0x800CB9D0	516	none	executed	PASS	9/9	0/2/0/7/0	0	34/100	34/100	6/12	6/12	12/96	lines 34/100	
 sound_play_menu	audio	0x800CC3C0	332	context	executed	PASS	64/64	24/0/0/16/0	0	53/63	59/63	21/30	24/30	67/69		
-menu_audio_settings	audio	0x800CED3C	816	context	executed	PASS	30/30	24/0/0/0/6	0	26/61	42/61	0/30	22/30	160/248		Car-car overlap test: no capture has a car within (r1+r2) of car 0, so everything after the distance test was unreached (0/30 at start); cases_pert_hand.txt moves one real car next to car 0 on 4 captures.
+car_car_contact	audio	0x800CED3C	816	context	executed	PASS	30/30	24/0/0/0/6	0	26/61	42/61	0/30	22/30	160/248		Car-car overlap test: no capture has a car within (r1+r2) of car 0, so everything after the distance test was unreached (0/30 at start); cases_pert_hand.txt moves one real car next to car 0 on 4 captures.
 func_800CF604	race	0x800CF604	152	context	executed	PASS	98/98	24/0/0/0/0	0	7/7	7/7	17/20	17/20	20/20		
 func_800D1AB0	race	0x800D1AB0	560	context	executed	PASS	43/43	24/0/0/19/0	33	45/48	48/48	22/30	23/30	121/121		FINDING (out-of-domain state, stack OOB): perturbed slot indices beyond the local arrays write past them; the ROM stack frame and the C shadow frame are laid out differently, so out-of-bounds stack stores land on different data. In-domain slots pass.
-car_setup_confirm	race	0x800D1CE0	884	none	not executed	PASS	28/28	2/3/0/23/0	0	-	50/70	-	17/30	97/178		EXECUTED (oracle2 registry2 = gen/registry.c + manifest held_back ports): held back from the stock registry only because test_prod.c probes its address as 'unported'.
+race_finish_place	race	0x800D1CE0	884	none	not executed	PASS	28/28	2/3/0/23/0	0	-	50/70	-	17/30	97/178		EXECUTED (oracle2 registry2 = gen/registry.c + manifest held_back ports): held back from the stock registry only because test_prod.c probes its address as 'unported'.
 func_800D2054	race	0x800D2054	212	none	executed	PASS	31/31	4/3/0/24/0	0	15/18	18/18	7/30	18/30	50/50		
 func_800D2128	race	0x800D2128	816	context	executed	PASS	30/30	24/0/0/6/0	0	25/36	26/36	2/17	15/17	17/26		
 func_800D2458	race	0x800D2458	112	none	executed	PASS	27/27	4/2/0/21/0	0	10/10	10/10	10/13	13/13	13/13		
-race_countdown_display	race	0x800D24C8	1120	none	executed	PASS	29/29	4/5/0/20/0	0	68/84	75/84	16/30	21/30	125/125		
+race_passed_checkpoint	race	0x800D24C8	1120	none	executed	PASS	29/29	4/5/0/20/0	0	68/84	75/84	16/30	21/30	125/125		
 lap_count_select	race	0x800D2928	332	none	executed	PASS	34/34	0/12/0/24/0	0	29/29	29/29	23/30	26/30	72/72		
 split_time_display	render	0x800D2CDC	240	none	executed	PASS	30/30	0/6/0/24/0	0	25/29	29/29	12/30	14/30	54/54	mutants 14/30	
 func_800D4D84	race	0x800D4D84	120	context	executed	PASS	44/44	24/0/0/20/0	0	17/17	17/17	30/30	30/30	44/44		
@@ -246,10 +246,10 @@ func_800E7B44	audio	0x800E7B44	232	context	executed	PASS	42/42	24/0/0/18/0	0	27/
 func_800E7C2C	audio	0x800E7C2C	216	none	executed	PASS	16/16	0/2/0/14/0	0	20/20	20/20	11/13	11/13	13/13		
 func_800E7D04	audio	0x800E7D04	8	none	executed	PASS	2/2	0/2/0/0/0	0	12/12	12/12	3/6	3/6	6/6		
 func_800E7D0C	audio	0x800E7D0C	196	context	executed	PASS	44/44	24/0/0/20/0	0	7/12	7/12	0/1	0/1	1/1		
-race_init_helper	race	0x800EC0DC	180	context	executed	PASS	40/40	24/0/0/20/0	0	12/15	12/15	1/3	1/3	3/15	mutants 1/3	
+race_frame_players	race	0x800EC0DC	180	context	executed	PASS	40/40	24/0/0/20/0	0	12/15	12/15	1/3	1/3	3/15	mutants 1/3	
 func_800EC270	race	0x800EC270	136	context	executed	PASS	133/133	24/0/0/20/0	0	30/30	30/30	18/30	27/30	32/32		
 world_bounds_check	game_loop	0x800ECB68	176	none	executed	PASS	19/19	0/3/0/16/0	0	21/21	21/21	17/30	26/30	42/42		
-world_gravity_apply	race	0x800ECC18	2644	context	executed	PASS	40/40	24/0/0/20/0	0	187/260	192/260	14/30	15/30	750/914		
+race_distance_update	race	0x800ECC18	2644	context	executed	PASS	40/40	24/0/0/20/0	0	187/260	192/260	14/30	15/30	750/914		
 mode_byte_set	game_loop	0x800ED764	80	none	executed	PASS	27/27	8/0/0/17/0	0	11/11	11/11	2/4	3/4	4/4		
 mode_byte2_set	game_loop	0x800ED7B4	80	none	executed	PASS	23/23	6/0/0/17/0	0	7/11	11/11	0/1	2/4	4/4		
 sync_init_conditional	game_loop	0x800EE7BC	100	none	executed	PASS	2/2	0/2/0/0/0	0	7/12	7/12	-	-	0/0		

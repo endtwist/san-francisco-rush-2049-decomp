@@ -24,7 +24,7 @@ TARGETS = {
     'wheel_force': 'physics/pa_wheel_force.c', 'contact_impulse': 'physics/pa_contact_impulse.c',
     'input_smooth': 'physics/pa_input_smooth.c', 'pre_sub': 'physics/pa_pre_sub.c',
     'flag_reset': 'physics/pa_flag_reset.c', 'ground_speed': 'physics/pa_ground_speed.c',
-    'phase_a_tail': 'physics/pa_phase_a_tail.c', 'ai_drive': 'ai/ai_drive.c',
+    'phase_a_tail': 'physics/pa_phase_a_tail.c', 'face_contact': 'physics/pa_face_contact.c', 'ai_drive': 'ai/ai_drive.c',
     'ai_steer_target': 'ai/ai_steer_target.c', 'ai_path_search': 'ai/ai_path_search.c',
     'ai_path_nearest': 'ai/ai_path_nearest.c',
 }

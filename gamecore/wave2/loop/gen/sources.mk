@@ -22,7 +22,7 @@ W2_SRCS := \
   gen/state_utility.c \
   gen/func_800B9740.c \
   overrides/entity_iterate.c \
-  gen/func_800C813C.c \
+  overrides/func_800C813C.c \
   gen/func_800C8918.c \
   gen/func_800CC50C.c \
   gen/func_800D11BC.c \

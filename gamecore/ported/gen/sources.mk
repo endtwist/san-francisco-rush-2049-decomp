@@ -198,14 +198,14 @@ PP_GEN_SRCS := \
   gen/objects/func_8009C3F8.c \
   gen/camera/camera_update_c.c \
   gen/camera/camera_update_d.c \
-  gen/track/particle_system.c \
+  gen/track/track_geometry_process.c \
   gen/track/func_8009D444.c \
   gen/track/func_8009D45C.c \
   gen/track/func_8009D708.c \
   gen/track/func_8009D99C.c \
-  gen/track/track_collision.c \
-  gen/track/track_collision_edge.c \
-  gen/track/track_collision_wall.c \
+  gen/track/scene_chain_visible.c \
+  gen/track/scene_node_visible.c \
+  gen/track/scene_walk.c \
   gen/physics/func_8009E820.c \
   gen/physics/func_8009E8B4.c \
   gen/physics/func_8009E9D8.c \
@@ -340,7 +340,7 @@ PP_GEN_SRCS := \
   gen/game_loop/player_state_get.c \
   gen/unknown/func_800AC8D4.c \
   gen/track/func_800AC9BC.c \
-  gen/track/handbrake_apply.c \
+  gen/track/coll_quad_find.c \
   gen/track/vector_diff_process.c \
   gen/track/func_800ACBC4.c \
   gen/track/traction_control.c \
@@ -487,7 +487,7 @@ PP_GEN_SRCS := \
   gen/unknown/func_800BC21C.c \
   gen/camera/camera_dolly.c \
   gen/camera/camera_follow_target.c \
-  gen/camera/camera_collision_avoid.c \
+  gen/camera/contact_impulse.c \
   gen/objects/func_800BD080.c \
   gen/objects/camera_smooth_follow.c \
   gen/objects/race_setup_1.c \
@@ -536,7 +536,7 @@ PP_GEN_SRCS := \
   gen/modes/func_800C2430.c \
   gen/modes/func_800C26C4.c \
   gen/modes/func_800C2944.c \
-  gen/modes/camera_scene_manager.c \
+  gen/modes/race_stunt_frame.c \
   gen/modes/func_800C3578.c \
   gen/unknown/func_800C360C.c \
   gen/effects/effect_system_init.c \
@@ -549,7 +549,7 @@ PP_GEN_SRCS := \
   gen/unknown/func_800C4CF8.c \
   gen/unknown/func_800C54F0.c \
   gen/effects/effect_cleanup.c \
-  gen/track/entity_update.c \
+  gen/track/wheel_force.c \
   gen/game_loop/scene_cleanup_slots.c \
   gen/unknown/func_800C7200.c \
   gen/unknown/func_800C7300.c \
@@ -619,8 +619,8 @@ PP_GEN_SRCS := \
   gen/frontend/menu_load_options.c \
   gen/frontend/menu_options_screen.c \
   gen/unknown/func_800CEC8C.c \
-  gen/audio/menu_audio_settings.c \
-  gen/frontend/menu_video_settings.c \
+  gen/audio/car_car_contact.c \
+  gen/frontend/matrix_renormalise.c \
   gen/frontend/menu_control_settings.c \
   gen/race/func_800CF604.c \
   gen/unknown/func_800CFCA8.c \
@@ -654,7 +654,7 @@ PP_GEN_SRCS := \
   gen/race/func_800D2054.c \
   gen/race/func_800D2128.c \
   gen/race/func_800D2458.c \
-  gen/race/race_countdown_display.c \
+  gen/race/race_passed_checkpoint.c \
   gen/race/lap_count_select.c \
   gen/frontend/difficulty_select.c \
   gen/unknown/func_800D2C10.c \
@@ -741,7 +741,7 @@ PP_GEN_SRCS := \
   gen/unknown/func_800E1F80.c \
   gen/unknown/func_800E23A4.c \
   gen/modes/replay_update_dual.c \
-  gen/objects/object_update_full.c \
+  gen/objects/car_physics_pipeline.c \
   gen/physics/func_800E2AC4.c \
   gen/physics/func_800E2C70.c \
   gen/physics/func_800E2CC0.c \
@@ -794,12 +794,12 @@ PP_GEN_SRCS := \
   gen/unknown/func_800EA2DC.c \
   gen/unknown/func_800EA3F4.c \
   gen/unknown/func_800EAFDC.c \
-  gen/race/race_init_helper.c \
+  gen/race/race_frame_players.c \
   gen/race/func_800EC270.c \
-  gen/physics/world_physics_tick.c \
+  gen/physics/race_init.c \
   gen/unknown/func_800EC914.c \
   gen/game_loop/world_bounds_check.c \
-  gen/race/world_gravity_apply.c \
+  gen/race/race_distance_update.c \
   gen/unknown/func_800ED66C.c \
   gen/game_loop/mode_byte_set.c \
   gen/game_loop/mode_byte2_set.c \
@@ -854,7 +854,7 @@ PP_GEN_SRCS := \
   gen/race/func_800F8EC8.c \
   gen/objects/func_800F92C8.c \
   gen/objects/func_800F9398.c \
-  gen/objects/render_large_objects.c \
+  gen/objects/race_drone_catchup.c \
   gen/unknown/func_800FAD50.c \
   gen/render/render_post_process.c \
   gen/unknown/func_800FAEE4.c \

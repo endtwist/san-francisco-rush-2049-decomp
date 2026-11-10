@@ -16,6 +16,18 @@ driver (3 laps + finish: lap-time records, best lap and splits replay bit-exact)
 RDRAM states with the player's car on two branch roads (shortcuts) taken by the ROM's
 own distance update.
 
+**Second pass (resumed run, sec. 13).** The two hand ports the merge demoted (docs/071
+sec. 1) are fixed or explained: race_rank_update keeps its arrays in the ROM frame and
+agrees 92/92 on the gamecore/ported -x cross-check (now registered from
+race_adapters.c); race_stunt_frame's 5 "divergences" are a gap in the ported oracle's IPA
+map file, not in the port (33/33 with the two missing rows; it stays demoted until the
+registry owner adds them). The distance update's branch path (the 0x800D3430 call) was
+a loud stub in production: it is now the ROM call, validated with the update itself
+(0x800ECC18, 5,580/5,580 incl. real branch states). race_finish_place 0x800D1CE0 (a
+production loud stub, STUBS.md "car_setup_confirm") is ROM-frame exact, validated
+directly (720/720) and registered. Call-site signatures fixed to the ROM's o32 classes
+(7 regcheck allow-list lines are now stale: sec. 12).
+
 ## 1. Functions
 
 | ROM | size | C (gamecore/race/) | what it is (names in older notes were wrong where marked) |
@@ -36,6 +48,8 @@ own distance update.
 | 0x800FBF2C | 92 | `race_countdown.c` `race_countdown` | countdown digit; requests the GO state when it reaches 0 (**the GO trigger**) |
 | 0x800FBE60 | 120 | `race_countdown.c` `race_go_reset` | at GO: lead timer/flag cleared, start positions stored |
 | 0x800FBED8 | 84 | `race_countdown.c` `race_time_limit` | race deadline (s): mode 2 per-course table, else 600 |
+| 0x800ECC18 | 2,644 | `race.c` `race_distance_update` (docs/043) | race distance; branch path calls 0x800D3430 (sec. 13) |
+| 0x800D1CE0 | 884 | `race.c` `race_finish_place` (docs/043) | finish lock + placing of finished records (gen name `car_setup_confirm` is wrong) |
 
 Every port reads all tables and literal-pool data from the mirror at the ROM addresses
 (slot table, road graph, route points, bounds rows, handicap table, initial-distance
@@ -95,24 +109,34 @@ as mutate_hand.py, restricted to the named function bodies, killed = oracle_race
 | target | ROM | differentials identical | invalid | dumps | ROM branch outcomes | mutation kill | level |
 |---|---|---|---|---|---|---|---|
 | sim_step | 0x800E6AF8 | 398/398 | 26 | 9 | 62/62 = 100 % | 169/176 = 96.0 % | V3 |
-| race_passed_checkpoint | 0x800D24C8 | 6,432/6,432 per base, 2 bases | 0 | 2 | 60/60 = 100 % | 220/237 = 92.8 % (race.c set) | V3 |
+| race_passed_checkpoint | 0x800D24C8 | 6,432/6,432 per base, 2 bases | 0 | 2 | 60/60 = 100 % | 278/304 = 91.4 % (race.c oracle_race set, gc_w* deletions included) | V3 |
 | race_rank_update | 0x800D1AB0 | 4,000/4,000 per base, 2 bases | 0 | 2 | 21/24 = 87.5 % | (same set) | V3 |
-| respawn_place | 0x800D3B28 | 3,040/3,040 | 0 | 15 | 146/176 = 83.0 % | MUT_RESPAWN | LVL_RESPAWN |
-| car_reset | 0x800E543C | 830/830 | 74 | 12 | 24/24 = 100 % | (respawn.c set) | LVL_RESPAWN |
+| respawn_place | 0x800D3B28 | 3,496/3,496 | 0 | 15 | 146/176 = 83.0 % | 757/901 = 84.0 % (respawn.c set) | V3 |
+| car_reset | 0x800E543C | 830/830 | 74 | 12 | 24/24 = 100 % | (respawn.c set) | V3 |
 | race_init | 0x800EC2F8 | 710/710 | 0 | 10 | 40/40 = 100 % | 352/391 = 90.0 % | V3 |
 | replay_step | 0x800E5D64 | 600/600 | 48 | 4 | 38/44 = 86.4 % | 188/199 = 94.5 % | V3 |
 | player_update | 0x800EB90C | 794/794 | 88 | 11 | 74/78 = 94.9 % | 237/268 = 88.4 % | V3 |
 | drone_catchup | 0x800F93A0 | 2,113/2,113 | 0 | 13 | 148/162 = 91.4 % | 229/273 = 83.9 % | V3 |
-| branch_remap | 0x800D3430 | 936/936 | 0 | 6 | 4/4 = 100 % | 99/110 = 90.0 % (branch.c set) | V3 |
-| branch_map | 0x800D2FA8 | 1,325/1,325 | 1 | 6 | 57/66 = 86.4 % | (branch.c set) | V3 |
+| branch_remap | 0x800D3430 | 956/956 | 0 | 6 | 4/4 = 100 % | 99/110 = 90.0 % (branch.c set) | V3 |
+| branch_map | 0x800D2FA8 | 1,345/1,345 | 1 | 6 | 57/66 = 86.4 % | (branch.c set) | V3 |
 | stunt_frame | 0x800C2BE0 | 508/508 | 0 | 4 | 124/128 = 96.9 % | 291/321 = 90.7 % | V3 |
 | route_progress | 0x800D169C | 440/440 | 0 | 11 | 16/16 = 100 % | 61/67 = 91.0 % | V3 |
-| frame_update | 0x800FA9B4 | 1,632/1,632 | 173 | 13 | 46/48 = 95.8 % | MUT_FRAME | LVL_FRAME |
-| frame_players | 0x800EC0DC | 72/72 | 6 | 13 | 6/6 = 100 % | (race_frame.c set) | LVL_FRAME |
-| race_state | 0x800FBF88 | 616/616 | 181 | 8 | 133/154 = 86.4 % | MUT_STATE | LVL_STATE |
+| frame_update | 0x800FA9B4 | 2,316/2,316 | 205 | 13 | 46/48 = 95.8 % | 165/193 = 85.5 % (race_frame.c set) | V3 |
+| frame_players | 0x800EC0DC | 84/84 | 6 | 13 | 6/6 = 100 % | (race_frame.c set) | V3 |
+| race_state | 0x800FBF88 | 758/758 | 203 | 8 | 141/154 = 91.6 % | 259/314 = 82.5 % | V3 |
 | countdown | 0x800FBF2C | 98/98 | 0 | 7 | 2/2 = 100 % | 45/45 = 100 % (race_countdown.c set) | V3 |
 | go_reset | 0x800FBE60 | 49/49 | 0 | 7 | 4/4 = 100 % | (same set) | V3 |
 | time_limit | 0x800FBED8 | 105/105 (f32 result in f0 compared) | 0 | 7 | 6/6 = 100 % | (same set) | V3 |
+| distance_update | 0x800ECC18 | 5,580/5,580 | 0 | 13 | 95/100 = 95.0 % | 236/276 = 85.5 % (race.c oracle_hand set) | V3 |
+| finish_place | 0x800D1CE0 | 720/720 (+ 196 finish locks via 0x800D24C8) | 0 | 6 | 41/44 = 93.2 % | (same set; and the oracle_race set) | V3 |
+
+Numbers of this table are from the second pass (resumed run): `GC_BUILD_DIR=/tmp/race-build6
+gamecore/race/test.sh` all VALIDATED, rc 0; mutation runs per file as in test.sh
+(`RACE_MUTATION=1`). mutate_hand.py gained `--funcs` (sites restricted to named function
+bodies; used for race.c) and a delete operator for `gc_w*` stores (race.c writes through
+core accessors); the latter exposed 7 finish-store deletions oracle_race did not see
+(the base states already held the final values): `put_pass_case` now poisons those
+fields, all 7 are killed.
 
 Surviving mutants that are equivalent by construction (not removable by any state):
 the extra-argument count passed to `pp_call_*` beyond the callee's signature (every
@@ -194,6 +218,24 @@ buttons are synthetic.
   They are real states for the branch remap/map (every node around the car), frame
   update and respawn cases (all identical to the ROM).
 
+**Second pass.** `trace_branch.bin` (the driver run that produced the two branch states,
+1,612 frames, trace format + lap ranges) is archived: car 0 is on branch 8 for 26 frames
+(nodes 27-28, REC_MAINNODE 411-412 = the remapped main-road node, REC_DIST 8,071 -> 8,091)
+and on branch 6 for 204 frames (nodes 90-93, main ~461), i.e. the ROM's 0x800D3430 output
+recorded per frame. Two more real states from that run, `branch_state_b8n28.bin` (branch
+8 node 28) and `branch_state_b6n93.bin`, are archived and used by the distance-update
+cases (sec. 13). A scan of every race trace (`trace_race1`, `trace_attract`,
+`trace_human_auto`) shows no AI car ever on a branch road (the drones follow the main
+road), so the human autopilot is the only source of branch ground truth. Three new
+autopilot runs this pass tried to drive a complete shortcut (Track 1 branch 1 from main
+point 29, branch 3 from 138, branch 0 from 200): branch 1 was never reached in the
+frame budget (the race starts past point 29), on branch 3 the car crashed against the
+wall at its entry (point ~160) and recovered on the main road, branch 0 overlaps the main
+road in x/z and the ROM never classified the car on it. A complete traversal therefore
+still needs a better driver (speed control on the branch entry); it would add ground
+truth but no code path the oracle does not already run (sec. 13: every branch of every
+track graph, remap observed through the whole-road window).
+
 ## 6. Respawn, reset, checkpoint (0x800D3B28, 0x800E543C, 0x800D24C8)
 
 `respawn.c` (from the earlier pass of this workstream): placement on the road graph or the
@@ -263,16 +305,82 @@ handicap with distinct table entries, clock < 5 s, race-over and last-human flag
 
 ## 12. Registration, production notes, remaining
 
-- `gamecore/ported/hand/race_adapters.c` exports `hand_race_register()` with all 13
-  ports (origin 'h'). `race_adapters.mk` (adds HAND_SRCS) lists only branch/replay/
-  race_modes/respawn and is outside this workstream's paths, so the newer sources are
-  `#include`d into the adapter unit (as sim_step.c is into hand_adapters.c). If the .mk
-  ever lists them, delete those includes. `race.h` declares every port.
+- `gamecore/ported/hand/race_adapters.c` exports `hand_race_register()` with 17 ports
+  (origin 'h'): the 16 of the first pass minus race_stunt_frame, plus race_rank_update
+  0x800D1AB0 and race_finish_place 0x800D1CE0 (race.c). `race_adapters.mk` (adds
+  HAND_SRCS) lists only branch/replay/race_modes/respawn and is outside this workstream's
+  paths, so the newer sources are `#include`d into the adapter unit (as sim_step.c is
+  into hand_adapters.c). If the .mk ever lists them, delete those includes. `race.h`
+  declares every port. `make regcheck`: 0 errors from the registry side; dispatch has
+  0x800D1AB0 and 0x800D1CE0 as hand entries; gamecore/ported -x: all 50 hand ports that
+  shadow a registry entry agree (incl. 0x800D1AB0 92/92, 0x800ECC18 137/137, 0x800D3430
+  32/32, 0x800D2FA8 14/14).
+- **race_stunt_frame stays demoted** (docs/071 sec. 1). Its 5 diverging -x lines come
+  from the ported oracle's fallback IPA file: `gamecore/ported/test/ipa_maps.txt` has no
+  row for 0x800C1B60 (`t1,a0,a1`) or 0x800C2004 (`s1`) — they exist only in
+  `test/capture_maps.txt` — so under -x the ROM score callee gets t1 = 0 and the code in
+  a1 (the diverging bytes are player 0's trick-count slots: code 0 instead of 6). With
+  the two rows in front of the generated file's trailing comment (the oracle stops
+  reading at it) the hand port agrees 33/33. **Owner action (registry):** add
+  `800C1B60 t1,a0,a1` and `800C2004 s1` to `tools/port/data/argmaps.txt` (ipa_maps.txt
+  is generated from it), then re-add `&hr_stunt_frame` to `race_hand_table`.
+- **Stale regcheck allow-list lines (owner action, tools/port/data/regcheck_allow.txt
+  lines 88-94):** the race call sites now pass the ROM's o32 classes, so these 7 lines
+  must be deleted (regcheck.py reports them STALE): 0x800AF06C / 0x800AED64
+  race_frame.c (f32 args as floats; 0x800AED64's a1 is the word 0x801141B0 passed as its
+  f32 bit pattern), 0x800C813C / 0x800B6138 race_state.c (no parameters: a0/a1 set but
+  never read), 0x800C9210 race_state.c ("ffii" = IPA f20, f22, s1, s2 — the old "iiff"
+  order passed the wrong values in production), 0x800D24C8 respawn.c ("if"),
+  0x800C1B60 stunt_frame.c ("iii"). Nothing else in regcheck is from this workstream
+  (the remaining error, 0x803914B4 in physics/pa_face_contact.c, is not ours).
 - Production dispatch of the IPA callees (sec. 2) passes the IPA values positionally;
   a production port of 0x800C1B60 / 0x800C9210 / 0x800F92C8 / 0x800D6160 must take
-  them in that order: (player, code), (s1, s2, f20, f22), (in1, in2, x, out1, out2),
+  them in that order: (player, code, a1), (f20, f22, s1, s2), (in1, in2, x, out1, out2),
   (t0).
-- Remaining: the branch states cover two branches of Track 1 (the oracle covers every
-  node of all 6 track graphs incl. designed branch topologies); a capture of a complete
-  shortcut traversal (the autopilot got stuck at branch 6 node 93) and lap captures on
-  the other tracks would add more ground truth but no new code path.
+- race.c hooks: `branch_remap` and `music_get` / `music_set` now default to the ROM call
+  through pp_call (production: whatever the address dispatches to; validation: the ROM
+  code). sfx / HUD banner / split formatter stay hooks (pp_hand_install_hooks wires them
+  to pp_call in production).
+- Remaining: a complete shortcut traversal capture (sec. 5); lap captures on tracks
+  2-6 (more ground truth, no new code path).
+
+## 13. Second pass: the distance update's branch path, finish placing, the demotions
+
+**0x800D3430 call in 0x800ECC18.** race.c's `call_branch_remap` was a loud stub unless a
+host wired a hook (none did: production reached the stub whenever a car was on a branch
+road and the branch node was kept as the main-road node). It is now the ROM call itself:
+`a0` = branch, `a1` = node, `a2`/`a3` = the addresses of the two words at sp+0xC4 /
+sp+0xC0 of 0x800ECC18's 0xF0-byte frame (PP_FRAME_ROM), fifth argument 0 at sp+0x10;
+the callee writes the remapped (branch, node) there and the C reads them back. To
+validate it the whole update became an oracle_hand target (`distance_update`, race.c
+linked into oracle_hand): every track's in-race state, the four real branch states,
+attract states, and designed cases — the car moved onto three points of every branch of
+every track graph (searched from the main road and along the branch), the checkpoint
+window opened to the whole road (last cp 0, next cp -1) so the remap result is
+accepted, window-clamp boundaries near a branch end, typed / chained branch records,
+exact threshold distances straight above a main node (50/100/200 units = 2,500 /
+10,000 / 40,000), exact ties at integer midpoints of consecutive nodes, node !=
+mainnode widening, laps / checkpoint loops, locked and untracked records. 5,580/5,580
+identical, 95/100 ROM branch outcomes. Two dead ROM computations (dir[1] before it is
+zeroed, rel[1] never read) are no longer written in C (not observable). Survivors
+(40/276): the shadow-frame placement of the remap words and the fifth argument (the
+callee always writes both outputs: storing the inputs first is the ROM's locals, not
+observable), `<`/`<=` at float distance comparisons where no integer-coordinate state
+gives equality inside the search order, argument counts, array sizes.
+
+**0x800D1CE0 race_finish_place** keeps its two arrays in the ROM's 0x88-byte frame:
+list s16 at sp+0x70, times f32 at sp+0x54 — times[7] aliases list[0..1], and the
+music-fade path saves k (s16) at sp+0x7E = list[7] and the loop index at sp+0x86
+around its two calls. With 8 locked records the ROM's times[7] overwrites list[0..1]
+and it faults on the garbage slot; with 7 or 8 cars race_rank_update's slot-indexed
+dist[6..7] overwrite its own list (docs/071) and it faults too: those fields are not
+ROM-reachable (the game races at most 6 cars), so the cases use 2-6 cars plus 7-car
+fields with every record locked (rank update returns at once) for the fade path. New
+oracle_hand target `finish_place` (a0 = slot, a1 = f32 bits): 720/720, 0 invalid,
+41/44 outcomes. It was a production loud stub (STUBS.md "car_setup_confirm": no
+generated port; callers 0x800E543C elimination, 0x800D24C8); it is registered now.
+
+**race_rank_update** (docs/071 demotion: host arrays list[8]/dist[8] overran for n > 8)
+keeps list s16 at sp+0x30 (count-indexed) and dist s32 at sp+0x18 (slot-indexed:
+dist[6]/[7] alias list[0..3]) in its 0x48-byte ROM frame, the triple-XOR swap as
+written. oracle_race unchanged (4,000 states x 2 bases); gamecore/ported -x 92/92.

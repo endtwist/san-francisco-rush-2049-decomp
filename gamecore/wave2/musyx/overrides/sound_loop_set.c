@@ -12,6 +12,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_sound_loop_set(void)
 {
     PP_FRAME(fp, 0x90);

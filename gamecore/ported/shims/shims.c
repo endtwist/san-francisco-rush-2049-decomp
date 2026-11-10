@@ -256,8 +256,16 @@ s32 pp_shim_osPiStartDma(u32 mb, s32 pri, s32 dir, u32 devAddr, u32 vAddr, u32 n
         note_once(0x80008630u, "osPiStartDma OS_WRITE (cartridge write) — hardware-only, not performed (docs/060)");
         return 0;
     }
-    if (gc_pi_dma_to_rdram(devAddr, vAddr, nbytes) != 0)
-        gc_fatal("osPiStartDma shim: DMA ROM 0x%08X -> 0x%08X (%u bytes) unresolved", devAddr, vAddr, nbytes);
+    /* docs/073 sec. 6: the cartridge byte the PI reads. The PI manager's DMA
+     * routine (0x8000DDA0) writes PI_CART_ADDR = (handle base 0xB0000000 |
+     * devAddr) & 0x1FFFFFFF (0x8000DF08..DF24); the cartridge domain starts at
+     * physical 0x10000000, so ROM offset = devAddr & 0x0FFFFFFF for both forms
+     * callers use (a ROM offset, or a KSEG1 cartridge address 0xB0xxxxxx as
+     * the MusyX sample streamer passes). mb->devAddr above keeps the caller's
+     * value, as the ROM's message does. */
+    u32 rom = devAddr & 0x0FFFFFFFu;
+    if (gc_pi_dma_to_rdram(rom, vAddr, nbytes) != 0)
+        gc_fatal("osPiStartDma shim: DMA cart 0x%08X (ROM 0x%08X) -> 0x%08X (%u bytes) unresolved", devAddr, rom, vAddr, nbytes);
     pp_shim_mq_send(mq, mb, 0);
     return 0;
 }

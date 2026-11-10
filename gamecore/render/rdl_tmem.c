@@ -45,7 +45,13 @@ void rdl_tmem_loadblock(RdlCtx *c, uint32_t w0, uint32_t w1)
     const RdlTileState *t = &c->tile[(w1 >> 24) & 7];
     uint32_t uls = (w0 >> 12) & 0xFFF, ult = w0 & 0xFFF;
     uint32_t lrs = (w1 >> 12) & 0xFFF, dxt = w1 & 0xFFF;
-    uint32_t texels = lrs - uls + 1;
+    /* the 12-bit fields wrap; TMEM holds 4 KB, so no LOADBLOCK can deposit
+     * more than 2048 texels (4096 bytes at 16 bit) — bound the copy there.
+     * A garbage command (lrs < uls: seen when ported per-frame code wrote a
+     * stray word into a scene DL, docs/065 sec. 16.6) otherwise asked for
+     * ~2^32 texels and took seconds per frame. */
+    uint32_t texels = ((lrs - uls) & 0xFFFu) + 1;
+    if (texels > 2048) texels = 2048;
     uint32_t siz = c->timg_siz;
     uint32_t bytes = (texels << siz) >> 1;
     uint32_t src = c->timg + (((ult * c->timg_w + uls) << siz) >> 1);
@@ -74,16 +80,32 @@ void rdl_tmem_loadblock(RdlCtx *c, uint32_t w0, uint32_t w1)
     note_load(c, &l);
 }
 
+/* LOADTILE: every row r (0..h-1) of the rectangle is written in order to
+ * TMEM byte (dst + r*pitch + k) & 0xFFF (32-bit: the halves at & 0x7FF and
+ * + 0x800), odd rows with their 32-bit word halves swapped (^ 4) — the
+ * hardware's destination wrap: later rows / bytes that wrap land on earlier
+ * ones and win. Bounded without changing that result: rows r and r + 2T
+ * (T = M / gcd(pitch mod M, M), M the wrap modulus) write the same TMEM bytes
+ * with the same swap, so only the last 2T rows can survive; inside a row, byte
+ * k and k + 4096 land on the same byte, so only the last 4096 bytes of a row
+ * survive (a row is at most 1024 texels = 2048 bytes at 16 bit, so that bound
+ * never cuts real data). (Not reached by any captured frame: docs/065 sec. 3
+ * census, LOADTILE never seen.) */
+static uint32_t gcd_u32(uint32_t a, uint32_t b) { while (b) { uint32_t t = a % b; a = b; b = t; } return a; }
 void rdl_tmem_loadtile(RdlCtx *c, uint32_t w0, uint32_t w1)
 {
     const RdlTileState *t = &c->tile[(w1 >> 24) & 7];
     uint32_t uls = ((w0 >> 12) & 0xFFF) >> 2, ult = (w0 & 0xFFF) >> 2;
     uint32_t lrs = ((w1 >> 12) & 0xFFF) >> 2, lrt = (w1 & 0xFFF) >> 2;
-    uint32_t w = lrs - uls + 1, h = lrt - ult + 1, siz = c->timg_siz;
+    uint32_t w = ((lrs - uls) & 0x3FFu) + 1, h = ((lrt - ult) & 0x3FFu) + 1, siz = c->timg_siz;   /* 10-bit texel coords wrap */
     uint32_t row_bytes = (w << siz) >> 1;
     uint32_t pitch = (uint32_t)t->line * 8;
     uint32_t dst = (uint32_t)t->tmem * 8;
-    for (uint32_t r = 0; r < h; r++) {
+    uint32_t M = siz == 3 ? 0x800u : 0x1000u;
+    uint32_t period2 = 2u * (M / gcd_u32(pitch % M, M));
+    uint32_t r0 = h > period2 ? h - period2 : 0;
+    uint32_t k0 = row_bytes > 4096 ? row_bytes - 4096 : 0;
+    for (uint32_t r = r0; r < h; r++) {
         uint32_t src = c->timg + ((((ult + r) * c->timg_w + uls) << siz) >> 1);
         if (siz == 3) {
             for (uint32_t i = 0; i < w; i++) {
@@ -94,9 +116,9 @@ void rdl_tmem_loadtile(RdlCtx *c, uint32_t w0, uint32_t w1)
                 mark(c, a); mark(c, 0x800 + a);
             }
         } else {
-            for (uint32_t k = 0; k < row_bytes; k++) {
-                uint32_t a = (dst + r * pitch + k) ^ ((r & 1) ? 4u : 0u);
-                c->tmem[a & 0xFFF] = rdl_r8(c, src + k);
+            for (uint32_t k = k0; k < row_bytes; k++) {
+                uint32_t a = ((dst + r * pitch + k) ^ ((r & 1) ? 4u : 0u)) & 0xFFF;
+                c->tmem[a] = rdl_r8(c, src + k);
                 mark(c, a);
             }
         }

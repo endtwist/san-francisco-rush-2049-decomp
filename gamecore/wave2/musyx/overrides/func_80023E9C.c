@@ -102,6 +102,7 @@ static u32 handler(u32 v, u32 op)
 #undef H3
 }
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_func_80023E9C(u32 v)
 {
     u32 f = pp_ld_u32(v + 0x24), t, i;

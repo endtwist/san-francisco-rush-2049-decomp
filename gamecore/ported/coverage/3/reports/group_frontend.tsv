@@ -50,7 +50,7 @@ menu_render_list	frontend	UNTESTED	PASS	1/1	0	0	0	0	0	0	0	1	0	7	10	3	1	33%	line 
 menu_save_options	frontend	PASS	PASS	22/22	0	14	8	0	0	0	0	0	48	48	51	12	11	92%	line 28: ' + 0 /*ListHead.unk0*/)' -> ' + 4 /*ListHead.unk0*/)': SURVIVED		
 menu_transition	frontend	UNTESTED	PASS	1/1	0	0	0	0	0	0	0	1	0	6	122	3	2	67%	line 136: ' + 36 /*Obj.h36*/)' -> ' + 40 /*Obj.h36*/)': SURVIVED	lines<50%	
 menu_vibration_test	frontend	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	45	45	12	2	17%	line 48: ' + ' -> ' - ': SURVIVED | line 51: ' + ' -> ' - ': SURVIVED | line 55: ' + ' -> ' - ': SURVIVED | line 54: ' * ' -> ' + ': SURVIVED | line 38: ' * ' -> ' + ': SURVIVED | line 52: ' * ' -> ' + ': SURVIVED | line 39: ' * ' -> ' + ': SURVIVED | line 37: ' * ' -> ' + ': SURVIVED | line 53: ' + ' -> ' - ': SURVIVED | line 34: ' + ' -> ' - ': SURVIVED	kill<50%	
-menu_video_settings	frontend	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	19	19	12	12	100%			
+matrix_renormalise	frontend	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	19	19	12	12	100%			
 object_manager_update	frontend	PASS	PASS	80/80	0	16	8	0	0	0	0	0	56	56	78	12	7	58%	line 40: ' != ' -> ' == ': SURVIVED | line 69: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED | line 78: ' > ' -> ' >= ': SURVIVED | line 25: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED | line 42: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED		
 object_type1_create	frontend	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	12	12	2	2	100%			
 object_type7_create	frontend	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	12	12	2	2	100%			

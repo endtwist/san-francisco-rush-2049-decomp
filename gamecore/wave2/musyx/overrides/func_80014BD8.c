@@ -6,6 +6,7 @@
  */
 #include "pp_rt.h"
 
+/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_func_80014BD8(u32 a0)
 {
     /* a0 is not touched before the jal: func_80010E80 receives this function's a0 */

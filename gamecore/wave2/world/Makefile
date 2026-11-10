@@ -79,3 +79,10 @@ list:
 	@for f in $(PORT_SRCS); do echo "$$f"; done
 clean:
 	rm -rf $(BUILD)
+
+# production port sources of this batch (absolute paths), one per line:
+# read by tools/port/merge.py, which merges them into gamecore/ported's ONE
+# production registry (docs/071). Same set as the `lib` archive.
+.PHONY: list-ports
+list-ports:
+	@for f in $(PORT_SRCS); do echo "$$f"; done

@@ -91,6 +91,17 @@ static RdlVertex *push_verts(RdlCtx *c, uint32_t n)
     RdlVertex *v = grow(f->verts, &f->cap_verts, f->nverts + n, sizeof *v);
     if (!v) return NULL;
     f->verts = v;
+    /* per-vertex transform provenance (docs/065 sec. 17), parallel arrays */
+    if (f->nverts + n > f->cap_vaux) {
+        uint32_t cap = f->cap_verts;
+        float (*m)[3] = realloc(f->vmodel, (size_t)cap * sizeof *m);
+        if (!m) return NULL;
+        f->vmodel = m;
+        int32_t *x = realloc(f->vxf, (size_t)cap * sizeof *x);
+        if (!x) return NULL;
+        f->vxf = x;
+        f->cap_vaux = cap;
+    }
     RdlVertex *out = &f->verts[f->nverts];
     f->nverts += n;
     return out;
@@ -222,9 +233,59 @@ static void fb_pos(const RdlCtx *c, const float clip[4], float out[4])
     out[3] = w;
 }
 
+/* Instance identity of the innermost DL call (docs/065 sec. 17). */
+static void inst_enter(RdlCtx *c, int depth, uint32_t key)
+{
+    uint32_t h = (key * 2654435761u) >> 20 & (RDL_INST_HASH - 1);
+    for (uint32_t k = 0; k < RDL_INST_HASH; k++, h = (h + 1) & (RDL_INST_HASH - 1)) {
+        if (c->occ_cnt[h] == 0 || c->occ_key[h] == key) {
+            c->occ_key[h] = key;
+            c->inst_key[depth] = key;
+            c->inst_occ[depth] = c->occ_cnt[h]++;
+            c->inst_sub[depth] = 0;
+            break;
+        }
+    }
+    c->xf_dirty = 1;
+}
+
+/* A new transform-state record when matrices / viewport / instance changed. */
+static void xform_snapshot(RdlCtx *c)
+{
+    RdlFrame *f = c->f;
+    RdlXform *x = grow(f->xforms, &f->cap_xforms, f->nxforms + 1, sizeof *x);
+    if (!x) { c->xf_cur = -1; return; }
+    f->xforms = x;
+    x = &f->xforms[f->nxforms];
+    memset(x, 0, sizeof *x);
+    memcpy(x->mv, c->mv, sizeof x->mv);
+    memcpy(x->proj, c->proj, sizeof x->proj);
+    memcpy(x->mvp, c->mvp, sizeof x->mvp);
+    memcpy(x->pload, c->pload, sizeof x->pload);
+    memcpy(x->pmul, c->pmul, sizeof x->pmul);
+    memcpy(x->vp_scale, c->vp_scale, sizeof x->vp_scale);
+    memcpy(x->vp_trans, c->vp_trans, sizeof x->vp_trans);
+    x->mv_src = c->mv_src;
+    x->pmul_n = (uint8_t)(c->pmul_n > 255 ? 255 : c->pmul_n);
+    x->forced_mvp = (uint8_t)c->forced_mvp;
+    /* no perspective divide: w column of the loaded projection = (0,0,0,1) */
+    x->ortho = c->pload[0][3] == 0.f && c->pload[1][3] == 0.f && c->pload[2][3] == 0.f && c->pload[3][3] != 0.f;
+    for (int k = 0; k < c->call_depth && c->hud_hi > c->hud_lo; k++)
+        if (c->call_target[k] >= c->hud_lo && c->call_target[k] < c->hud_hi) { x->hud = 1; break; }
+    int d = c->call_depth - 1;
+    if (d >= 0) { x->key_obj = c->inst_key[d]; x->key_occ = c->inst_occ[d]; x->key_sub = c->inst_sub[d]++; }
+    else        { x->key_obj = 0; x->key_occ = 0; x->key_sub = c->top_sub++; }
+    uint32_t o; int32_t oi, lod, call;
+    current_object(c, &o, &oi, &lod, &call);
+    x->call = call;
+    c->xf_cur = (int32_t)f->nxforms++;
+    c->xf_dirty = 0;
+}
+
 static void load_vertices(RdlCtx *c, uint32_t addr, int n, int v0)
 {
     if (c->mvp_dirty) mvp_update(c);
+    if (c->xf_dirty || c->xf_cur < 0) xform_snapshot(c);
     for (int i = 0; i < n; i++) {
         int slot = v0 + i;
         if (slot < 0 || slot >= RDL_VBUF) { rdl_error(c, "G_VTX slot %u out of range at %08x", slot, addr); return; }
@@ -234,6 +295,8 @@ static void load_vertices(RdlCtx *c, uint32_t addr, int n, int v0)
         float sc = (int16_t)rdl_r16(c, a + 8), tc = (int16_t)rdl_r16(c, a + 10);
         uint8_t r = rdl_r8(c, a + 12), g = rdl_r8(c, a + 13), b = rdl_r8(c, a + 14), al = rdl_r8(c, a + 15);
         float in[4] = { x, y, z, 1.f };
+        s->model[0] = x; s->model[1] = y; s->model[2] = z;
+        s->xf = c->xf_cur;
         for (int j = 0; j < 4; j++) {
             s->clip[j] = in[0] * c->mvp[0][j] + in[1] * c->mvp[1][j] + in[2] * c->mvp[2][j] + c->mvp[3][j];
             if (j < 3) s->world[j] = in[0] * c->mv[0][j] + in[1] * c->mv[1][j] + in[2] * c->mv[2][j] + c->mv[3][j];
@@ -327,7 +390,10 @@ static void emit_tri(RdlCtx *c, int i0, int i1, int i2, uint32_t at)
     RdlDraw *d = batch(c, RDL_KIND_TRIS, at);
     RdlVertex *o = push_verts(c, 3);
     if (!d || !o) { rdl_error(c, "out of memory at %08x", at, 0); return; }
+    uint32_t base = c->f->nverts - 3;
     for (int k = 0; k < 3; k++) {
+        memcpy(c->f->vmodel[base + k], v[k]->model, sizeof v[k]->model);
+        c->f->vxf[base + k] = v[k]->xf;
         memcpy(o[k].clip, v[k]->clip, sizeof o[k].clip);
         fb_pos(c, v[k]->clip, o[k].pos);
         memcpy(o[k].world, v[k]->world, sizeof o[k].world);
@@ -352,9 +418,12 @@ static void emit_rect(RdlCtx *c, int kind, float x0, float y0, float x1, float y
     else       { ss[0] = s0; ss[1] = s0; ss[2] = s1; ss[3] = s1; ts[0] = t0; ts[1] = t1; ts[2] = t1; ts[3] = t0; }
     static const int idx[6] = { 0, 1, 2, 0, 2, 3 };
     float z = (c->om_l & 4) ? (float)c->prim_z / 32767.f : 0.f;   /* G_ZS_PRIM */
+    uint32_t base = c->f->nverts - 6;
     for (int k = 0; k < 6; k++) {
         int i = idx[k];
         RdlVertex *v = &o[k];
+        c->f->vmodel[base + k][0] = c->f->vmodel[base + k][1] = c->f->vmodel[base + k][2] = 0.f;
+        c->f->vxf[base + k] = -1;   /* screen space: never blended */
         memset(v, 0, sizeof *v);
         v->pos[0] = 2.f * xs[i] / W - 1.f;
         v->pos[1] = 1.f - 2.f * ys[i] / H;
@@ -392,6 +461,7 @@ static void movemem(RdlCtx *c, uint32_t w0, uint32_t w1)
         }
         memcpy(c->f->vp_scale, c->vp_scale, sizeof c->vp_scale);
         memcpy(c->f->vp_trans, c->vp_trans, sizeof c->vp_trans);
+        c->xf_dirty = 1;
         break;
     case 10: { /* G_MV_LIGHT: ofs 0 lookatX, 24 lookatY, (n+2)*24 light n */
         int n = (int)(ofs / 24);
@@ -408,6 +478,7 @@ static void movemem(RdlCtx *c, uint32_t w0, uint32_t w1)
     case 14: /* G_MV_MATRIX (force MVP) */
         mtx_read(c, a, c->mvp);
         c->mvp_dirty = 0;
+        c->forced_mvp = 1; c->xf_dirty = 1;
         break;
     default:
         rdl_error(c, "G_MOVEMEM index %u unhandled (w1 %08x)", idx, w1);
@@ -467,8 +538,10 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
     for (int i = 0; i < RDL_CALLSTACK; i++) c->call_idx[i] = -1;
     f->dl_start = p->dl_start | 0x80000000u;
     f->fb_w = 320; f->fb_h = 240;
-    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c->mv[i][j] = c->proj[i][j] = (i == j);
+    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c->mv[i][j] = c->proj[i][j] = c->pload[i][j] = c->pmul[i][j] = (i == j);
     c->mvp_dirty = 1;
+    c->xf_cur = -1; c->xf_dirty = 1;
+    if (p->hud_hi > p->hud_lo) { c->hud_lo = phys(p->hud_lo); c->hud_hi = phys(p->hud_lo) + (p->hud_hi - p->hud_lo); }
     c->tex_sc = c->tex_tc = 1.f;
     c->vp_scale[0] = 160 * 4; c->vp_scale[1] = 120 * 4; c->vp_trans[0] = 160 * 4; c->vp_trans[1] = 120 * 4;
     c->state_dirty = 1;
@@ -592,8 +665,9 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
         case 0xD8: { /* G_POPMTX: w1 = bytes */
             uint32_t k = w1 / 64;
             if (k == 0) k = 1;
-            while (k-- && c->sp > 0) { memcpy(c->mv, c->stack[--c->sp], sizeof c->mv); f->stats.mtx_pops++; }
+            while (k-- && c->sp > 0) { --c->sp; memcpy(c->mv, c->stack[c->sp], sizeof c->mv); c->mv_src = c->stack_src[c->sp]; f->stats.mtx_pops++; }
             c->mvp_dirty = 1;
+            c->forced_mvp = 0; c->xf_dirty = 1;
             break; }
         case 0xD9: /* G_GEOMETRYMODE: clear ~w0 bits, set w1 */
             c->geom = (c->geom & (w0 | 0xFF000000u)) | w1;
@@ -605,18 +679,27 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
             mtx_read(c, rdl_seg(c, w1), m);
             f->stats.mtx_loads++;
             if (pr & 4) {                      /* projection */
-                if (pr & 2) memcpy(c->proj, m, sizeof m);
-                else { mtx_mul(c->proj, m, c->proj); f->stats.mtx_mul++; }
+                if (pr & 2) {
+                    memcpy(c->proj, m, sizeof m);
+                    memcpy(c->pload, m, sizeof m);   /* sec. 17: proj = pmul * pload */
+                    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c->pmul[i][j] = (i == j);
+                    c->pmul_n = 0;
+                } else {
+                    mtx_mul(c->proj, m, c->proj); f->stats.mtx_mul++;
+                    mtx_mul(c->pmul, m, c->pmul); c->pmul_n++;
+                }
             } else {
                 if (pr & 1) {
-                    if (c->sp < RDL_MSTACK) memcpy(c->stack[c->sp++], c->mv, sizeof c->mv);
+                    if (c->sp < RDL_MSTACK) { c->stack_src[c->sp] = c->mv_src; memcpy(c->stack[c->sp++], c->mv, sizeof c->mv); }
                     else rdl_error(c, "matrix stack overflow at %08x", at, 0);
                     f->stats.mtx_pushes++;
                 }
                 if (pr & 2) memcpy(c->mv, m, sizeof m);
                 else { mtx_mul(c->mv, m, c->mv); f->stats.mtx_mul++; }
+                c->mv_src = rdl_seg(c, w1) | 0x80000000u;
             }
             c->mvp_dirty = 1;
+            c->forced_mvp = 0; c->xf_dirty = 1;
             break; }
         case 0xDB: moveword(c, w0, w1); break;
         case 0xDC: movemem(c, w0, w1); break;
@@ -637,11 +720,15 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
                     ci = new_call(c, tgt, oi, ol, at);
                 }
             }
+            /* instance identity (sec. 17): object record when identified, else the target */
+            uint32_t ikey = ci >= 0 && f->calls[ci].object_idx >= 0 ? f->objects[f->calls[ci].object_idx].entry
+                                                                    : (tgt | 0x80000000u);
             if (push) {
                 if (c->call_depth >= RDL_CALLSTACK) { rdl_error(c, "DL call stack overflow at %08x", at, 0); goto done; }
                 c->ret[c->call_depth] = pc;
                 c->call_target[c->call_depth] = tgt;
                 c->call_idx[c->call_depth] = ci;
+                inst_enter(c, c->call_depth, ikey);
                 c->call_depth++;
                 f->stats.dl_calls++;
             } else {
@@ -651,6 +738,8 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
                 if (c->call_depth > 0) {
                     c->call_target[c->call_depth - 1] = tgt;
                     if (ci >= 0) c->call_idx[c->call_depth - 1] = ci;
+                    /* keep the instance of an identified object across its own branches */
+                    if (ci >= 0 || c->call_idx[c->call_depth - 1] < 0) inst_enter(c, c->call_depth - 1, ikey);
                 }
             }
             pc = tgt;
@@ -659,6 +748,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
         enddl:
             if (c->call_depth == 0) goto done;
             c->call_depth--;
+            c->xf_dirty = 1;   /* sec. 17: back in the parent instance */
             pc = c->ret[c->call_depth];
             if (c->call_idx[c->call_depth] >= 0) c->state_dirty = 1;   /* call edge */
             c->call_idx[c->call_depth] = -1;
@@ -745,6 +835,7 @@ void rdl_frame_free(RdlFrame *f)
     if (!f) return;
     for (uint32_t i = 0; i < f->ntextures; i++) free(f->textures[i].rgba);
     free(f->verts); free(f->draws); free(f->textures); free(f->objects); free(f->obj_calls); free(f->calls);
+    free(f->xforms); free(f->vmodel); free(f->vxf);
     memset(f, 0, sizeof *f);
 }
 

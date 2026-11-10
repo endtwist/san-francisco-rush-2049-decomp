@@ -6,8 +6,8 @@
 capture camera_trigger_check ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_3700.bin.gz 800FB2C8 1 3 patch=b:8022B94B:10
 capture camera_trigger_check ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_3700.bin.gz 800FB2C8 1 3 patch=b:8022B94B:0
 capture camera_trigger_check ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_5700.bin.gz 800FB2C8 1 0 patch=h:802C64A2:0 xfail=NAN
-capture entity_update ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=h:803CEA8E:4A0
-capture entity_update ${M64CTL}/rdram_T4.bin 800E56F8 1 2 patch=w:80152460:80401493
+capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=h:803CEA8E:4A0
+capture wheel_force ${M64CTL}/rdram_T4.bin 800E56F8 1 2 patch=w:80152460:80401493
 capture func_800BA61C ${COV2VAR}/dl_battle_k3.bin 800BA7C4 1 3 regs=a0:4
 direct func_800D2C10 ${ROOT}/gamecore/ported/coverage/1/fixtures/entry_race_state_func_800D2C10_0.bin.gz 0x8034A3A0 0xffffffff
 capture func_800E5D64 ${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:8014A97C:BF800000
@@ -20,7 +20,7 @@ direct music_track_control ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz f:
 direct music_track_control ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz f:-1.0 1 0x7fffffff 1
 direct music_track_control ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz f:-1.0 0x3 0 1
 direct music_track_control ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz f:-0.5 0 1 0
-capture render_large_objects ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=h:8014D23E:6
+capture race_drone_catchup ${ROOT}/gamecore/ported/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=h:8014D23E:6
 # ---- evidence_ctx.py findings (gatefix, 2026-11-08; docs/059 sec. 13), diagnosed ----
 # func_800ACFF8 / menu_load_options: a float input word poisoned to FFFFFFFF (NaN) -> NaN results; REF and CAND differ only in NaN bits (oracle-checked).
 direct func_800ACFF8 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz f:0.29552020666133955 f:0.955336489125606 0x803BB3BC patch=w:803BB3C8:FFFFFFFF xfail=NAN

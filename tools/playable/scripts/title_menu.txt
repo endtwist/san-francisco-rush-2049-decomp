@@ -1,0 +1,4 @@
+# fields 1200
+# boot -> start-up screen -> title; START at 300 -> state 4; START at 360 -> main menu (state 0x10)
+300 1000 0 0 6
+360 1000 0 0 6

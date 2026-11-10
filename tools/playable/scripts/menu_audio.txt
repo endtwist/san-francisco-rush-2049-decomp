@@ -1,0 +1,8 @@
+# fields 1800
+# menu_audio: main menu row 3 AUDIO (state 0x800): START (300), START (360), 3 x D-pad down, A
+300 1000 0 0 6
+360 1000 0 0 6
+420 0400 0 0 6
+440 0400 0 0 6
+460 0400 0 0 6
+480 8000 0 0 6

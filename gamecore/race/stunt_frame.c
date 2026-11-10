@@ -60,7 +60,9 @@
 
 static void score(s32 i, s32 code)
 {
-    pp_call_v(0x800C1B60u, "ii", "func_800C1B60", 2, pp_ai((u32)i), pp_ai((u32)code));
+    /* IPA t1 = player, a0 = code, a1 = a scratch register the callee
+     * zeroes before reading (registry sig "iii"; the value is never used) */
+    pp_call_v(0x800C1B60u, "iii", "func_800C1B60", 3, pp_ai((u32)i), pp_ai((u32)code), pp_ai(0));
 }
 
 static void inc(u32 a) { pp_st_s32(a, pp_ld_s32(a) + 1); }
@@ -173,7 +175,7 @@ void race_stunt_frame(void)
      * previous callee left below this frame; a shadow frame of the same size
      * puts the ROM callees' frames at the same addresses, so the C sees the
      * same stale word (docs/056 sec. 9: model the ROM). */
-    PP_FRAME(fp, 0x70);                                                   /* frame */
+    PP_FRAME_ROM(fp, 0x70);                                                 /* frame */
     (void)fp;
     s32 i;
     if (pp_ld_s8(G_LANDING) != 0) {

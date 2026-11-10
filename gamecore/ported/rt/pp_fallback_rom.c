@@ -44,15 +44,77 @@ static int place_ipa(MipsCpu *c, u32 addr, int n, const PPArg *args)
     return 0;
 }
 
+/* ROM frame size of the function at addr: its first `addiu sp,sp,-N` (0 if
+ * none before a `jr ra` in the first 16 instructions). */
+static u32 rom_frame_of(u32 addr)
+{
+    for (int i = 0; i < 16; i++) {
+        u32 a = (addr + 4u * (u32)i) & 0x1FFFFFFFu;
+        if (!gc_rdram || a + 4 > GC_RDRAM_SIZE) return 0;
+        u32 w = (u32)gc_rdram[a] << 24 | (u32)gc_rdram[a + 1] << 16 | (u32)gc_rdram[a + 2] << 8 | gc_rdram[a + 3];
+        if ((w >> 16) == 0x27BDu && (w & 0x8000u)) return 0x10000u - (w & 0xFFFFu);
+        if (w == 0x03E00008u) return 0;
+    }
+    return 0;
+}
+
+/* Stack pointer of a ROM callee (docs/071 sec. 5) -- the ROM's own, not a gap.
+ *   1. the innermost live shadow frame is ROM-exact (PP_FRAME_ROM, pp_sp ==
+ *      pp_frame_rom_sp): its bottom is the ROM caller's sp with the o32
+ *      outgoing-argument area free -> pp_sp exactly, as on the N64;
+ *   2. a port is running (pp_call / pp_run_port record it and pp_sp at its
+ *      entry E): exact = E - F, F = the caller's ROM frame (its first `addiu
+ *      sp,sp,-N`), used whenever every C frame ends above the callee's
+ *      home/outgoing area (exact + out <= pp_sp: packed generated frames are
+ *      smaller than the ROM's). A packed C frame of the ROM's size is NOT
+ *      taken as the ROM layout (race/branch.c's 0x20 frame inside the 0x800D3430
+ *      adapter matches that wrapper's ROM frame by coincidence and keeps its
+ *      locals where the ROM has the callee's outgoing area);
+ *   3. otherwise (C frame as big as / bigger than the ROM's: a romslots port
+ *      with extra locals, a nested C helper; or no running port recorded) just
+ *      below every C frame, at pp_sp - out: never over a live C local.
+ * The old fixed 0x100 gap is gone.
+ * out = the o32 outgoing area of this call: 16 + the stack-passed words. */
+u32 pp_fallback_sp(int out)
+{
+    if (pp_frame_rom_sp && pp_frame_rom_sp == pp_sp) return pp_sp & ~7u;
+    const PPPortInfo *cur = pp_cur_port;
+    if (cur) {
+        u32 rf = rom_frame_of(cur->addr);
+        u32 exact = (pp_cur_entry_sp - rf) & ~7u;
+        if (rf && exact + (u32)out <= pp_sp) return exact;
+    }
+    return (pp_sp - (u32)out) & ~7u;
+}
+
+static int out_words(int n, const PPArg *args, u32 addr)
+{
+    int slot = 0, fp_ok = 1, nf = 0, maxw = 4;
+    for (int k = 0; k < g_nipa; k++)
+        if (g_ipa[k].addr == addr) {
+            const char *q = g_ipa[k].map;
+            while ((q = strstr(q, "sp+")) != NULL) { int o = (int)strtoul(q + 3, 0, 0); if (o / 4 + 1 > maxw) maxw = o / 4 + 1; q += 3; }
+            return maxw;
+        }
+    for (int i = 0; i < n; i++) {
+        char k = args[i].k;
+        if (k == 'd' || k == 'l') slot = (slot + 1) & ~1;
+        if ((k == 'f' || k == 'd') && fp_ok && nf < 2) { nf++; slot += k == 'd' ? 2 : 1; continue; }
+        fp_ok = 0;
+        slot += (k == 'd' || k == 'l') ? 2 : 1;
+    }
+    return slot > maxw ? slot : maxw;
+}
+
 PPRet pp_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
 {
     PPRet r;
     memset(&r, 0, sizeof r);
     (void)sig;
-    /* o32: run the ROM callee in mipsi, stack just below the shadow stack */
+    /* o32: run the ROM callee in mipsi at the ROM's stack pointer (pp_fallback_sp) */
     MipsCpu c;
     mipsi_init(&c);
-    u32 sp = ((pp_sp - 0x100) & ~7u);
+    u32 sp = pp_fallback_sp(4 * out_words(n, args, addr));
     c.r[29] = SX(sp);
     int slot = 0, fp_ok = 1, nf = 0;
     if (place_ipa(&c, addr, n, args)) n = 0;   /* args already placed */

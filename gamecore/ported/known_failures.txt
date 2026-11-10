@@ -61,7 +61,7 @@ func_800D18C8   IPA-STUB: ROM 0x800D18C8 is `jr ra; nop` (8 B, physics); port wr
 #  (UNINIT is retired, gatefix: every such local turned out to be a ROM STACK
 #           slot read before it is written; port.py now models the slot,
 #           tools/port/data/romslots.txt, and those lines agree and count.)
-#  (STACKOOB is retired, gatefix: func_800A1644, func_800D1AB0 and render_large_objects pin their
+#  (STACKOOB is retired, gatefix: func_800A1644, func_800D1AB0 and race_drone_catchup pin their
 #           arrays at the ROM offsets, tools/port/data/romslots.txt; all 61 lines agree.)
 #  ALIAS    perturbed count overlaps the array it clears; IDO hoisted the load.
 #  LIVEINV0 the ROM path returns (or uses) a register the function never writes, i.e. the
@@ -70,7 +70,7 @@ func_800D18C8   IPA-STUB: ROM 0x800D18C8 is `jr ra; nop` (8 B, physics); port wr
 #           port's own shadow frame in C (port.py varargs model; open).
 #  (QTREE is retired, gatefix: root-caused by trace as STACKOOB -- the perturbed
 #           quadtree makes func_800ADCE0 expand n = 45 / 55 / 75 poly indices into
-#           the 36-entry list[] of camera_trigger_check / entity_update, and the
+#           the 36-entry list[] of camera_trigger_check / wheel_force, and the
 #           overflow aliases the ROM's neighbouring locals (pt, h, quad, idx, m).
 #           port.py now pins those locals at their ROM offsets
 #           (tools/port/data/romslots.txt), so the overflow aliases the same

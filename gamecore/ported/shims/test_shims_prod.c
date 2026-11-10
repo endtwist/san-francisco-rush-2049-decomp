@@ -176,6 +176,17 @@ int main(void)
         CHECK(rr == 0 && pp_ld_u8(DST + 10) == 30 && pp_ld_u8(DST + 63) == (u8)189, "PI DMA bytes");
         pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(Q), pp_ai(MSG), pp_ai(0));
         CHECK(pp_ld_u32(MSG) == IOM && pp_ld_u16(IOM) == 0xB && pp_ld_u32(IOM + 0x10) == 64, "PI completion message");
+        /* docs/073 sec. 6: a KSEG1 cartridge address (the MusyX sample
+         * streamer's form) reads the same cartridge bytes: PI_CART_ADDR =
+         * (0xB0000000 | dev) & 0x1FFFFFFF (ROM 0x8000DF08..DF24), ROM offset =
+         * dev & 0x0FFFFFFF; the message keeps the caller's address */
+        pp_zero(DST, 64);
+        rr = (s32)pp_call_i(0x80008630u, "iiiiiii", "__osPiRawStartDma", 7, pp_ai(IOM), pp_ai(0), pp_ai(0),
+                            pp_ai(0xB0B00010u), pp_ai(DST), pp_ai(16), pp_ai(Q));
+        CHECK(rr == 0 && pp_ld_u8(DST) == 48 && pp_ld_u8(DST + 15) == 93, "PI DMA from cartridge address 0xB0B00010 = ROM 0x00B00010");
+        CHECK(pp_ld_u32(IOM + 0xC) == 0xB0B00010u, "PI message keeps devAddr 0xB0B00010");
+        pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(Q), pp_ai(MSG), pp_ai(0));
+        CHECK(pp_ld_u32(MSG) == IOM, "PI completion message (0xB0xxxxxx)");
         gc_pi_unmap_all();
         remove(tmp);
         CHECK(pp_shim_calls - sc >= 15, "spot checks did not go through the shim table");
@@ -183,7 +194,7 @@ int main(void)
 
         /* 3. chains (native, production dispatch) */
         static const Chain chains[] = {
-            { "world_physics_tick",     "gamecore/battle/fixtures/race_t1.bin.gz", 0 },
+            { "race_init",     "gamecore/battle/fixtures/race_t1.bin.gz", 0 },
             { "physics_collision_test", "gamecore/battle/fixtures/race_t1.bin.gz", 0 },
             { "players_race_update",    "gamecore/battle/fixtures/race_t1.bin.gz", 0 },
             { "players_frame_update",   "gamecore/battle/fixtures/race_t1.bin.gz", 0 },

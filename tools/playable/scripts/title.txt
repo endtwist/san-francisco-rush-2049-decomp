@@ -1,0 +1,2 @@
+# fields 900
+# boot -> start-up screen (3 s jingle deadline) -> title ("press start"), no input

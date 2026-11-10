@@ -58,4 +58,5 @@ void phys_pre_sub(u32 car);        /* 0x800E31D4 */
 void phys_flag_reset(u32 car);     /* 0x800CF290 */
 f32  phys_ground_speed(u32 vec);   /* 0x8008B3C8 */
 void phys_phase_a_tail(u32 car);   /* 0x800CED3C */
+void phys_face_contact(u32 car, u32 face, u32 hit); /* 0x800C5644 (recursive) */
 #endif

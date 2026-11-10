@@ -17,7 +17,7 @@ import GameCoreBridge
 // as many ticks as wall time asks for (fixed step 1 tick/frame with
 // RUSH_FIXEDSTEP=1, RUSH_SHOT or RUSH_AUTOPILOT, for reproducible runs).
 
-enum GameState { case menu, mainMenu, modeSelect, carSelect, trackSelect, race, results, paused }
+enum GameState { case menu, mainMenu, modeSelect, carSelect, trackSelect, race, results, paused, boot }
 
 class Game {
     var state: GameState
@@ -38,6 +38,7 @@ class Game {
     var finishFrame: Int? = nil
     var tickAccum: Double = 0
     var lastTick: CFTimeInterval = 0
+    let interp = PoseInterpolator()   // presentation-only render interpolation (Interp.swift)
     lazy var fixedStep: Bool = env["RUSH_FIXEDSTEP"] == "1" || env["RUSH_SHOT"] != nil || env["RUSH_AUTOPILOT"] == "1"
 
     init() {
@@ -54,15 +55,65 @@ class Game {
         if let c = env["RUSH_CAR"], let i = Int(c) { selectedCar = max(0, min(max(romCarNames.count, 1) - 1, i)) }
     }
 
-    func run() { startTime = CACurrentMediaTime() }
+    // RUSH_BOOT=1: the game boots from its own decompiled spine (gcb_boot_*, docs/061 P5)
+    lazy var bootMode: Bool = env["RUSH_BOOT"] == "1"
+    var bootScript: [(field: Int, buttons: UInt16, x: Int8, y: Int8, hold: Int)] = []
+
+    func run() {
+        startTime = CACurrentMediaTime()
+        if bootMode {
+            // pad script (tools/playable/scripts format: FIELD BUTTONS_HEX [X Y] [HOLD]) for unattended runs
+            if let p = env["RUSH_BOOT_SCRIPT"], let txt = try? String(contentsOfFile: p, encoding: .utf8) {
+                for line in txt.split(separator: "\n") {
+                    let code = line.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).first ?? ""
+                    let f = code.split(whereSeparator: { $0 == " " || $0 == "\t" })
+                    guard f.count >= 2, let fl = Int(f[0]), let b = UInt16(f[1], radix: 16) else { continue }
+                    bootScript.append((fl, b, f.count > 2 ? Int8(f[2]) ?? 0 : 0, f.count > 3 ? Int8(f[3]) ?? 0 : 0, f.count > 4 ? Int(f[4]) ?? 0 : 0))
+                }
+            }
+            state = .boot
+            renderer.hleEnabled = true
+            renderer.useScene = true
+            lastTick = CACurrentMediaTime()
+            let rc = gcb_boot_start(ResourceFolder.url.path)
+            FileHandle.standardError.write(Data("[boot] gcb_boot_start(\(ResourceFolder.url.path)) = \(rc); script steps \(bootScript.count)\n".utf8))
+        }
+    }
+
+    /// Boot path: one VI field per 1/60 s tick (wall time; fixed step = 1 per frame).
+    func updateBoot(held: Set<UInt16>) {
+        var ticks = 1
+        if !fixedStep {
+            let now = CACurrentMediaTime()
+            tickAccum += min(now - lastTick, 0.25)
+            lastTick = now
+            ticks = Int(tickAccum * 60)
+            tickAccum -= Double(ticks) / 60
+        }
+        for _ in 0..<ticks {
+            var pad = PadInput.shared.poll(keys: held)
+            var bi = GcbBootInfo(); gcb_boot_info(&bi)
+            let f = Int(bi.granted)
+            for st in bootScript where st.field <= f {
+                if st.hold > 0 && f >= st.field + st.hold { pad.buttons = 0 } else { pad.buttons |= st.buttons }
+                pad.sx = st.x; pad.sy = st.y
+            }
+            gcb_set_pad(0, pad.buttons, pad.sx, pad.sy)
+            gcb_boot_tick()
+        }
+    }
     func quit() { running = false }
 
     // MARK: frame
 
     func update() {
+        if let q = env["RUSH_QUIT_AFTER"], let sec = Double(q), CACurrentMediaTime() - startTime > sec {
+            NSApp.terminate(nil); return
+        }
         if paused { return }
         let pressed = inputHandler?.pressedKeys ?? []
         let held = inputHandler?.currentKeys ?? []
+        if state != .race && state != .results && state != .boot && !(state == .menu && env["RUSH_VENUE"] != nil) { menuAudio() }
 
         switch state {
         case .menu:
@@ -75,6 +126,7 @@ class Game {
         case .race: updateRace(pressed: pressed, held: held)
         case .results: updateResults(pressed: pressed)
         case .paused: break
+        case .boot: updateBoot(held: held)
         }
         syncUIState()
         uiOverlay?.update(ui)
@@ -91,9 +143,43 @@ class Game {
         case .race: ui.screen = .race
         case .results: ui.screen = .results
         case .paused: break
+        case .boot:
+            ui.screen = .race
+            ui.racing = true
+            ui.hleLabel = renderer.hleLabel ?? "HLE: waiting for the first gfx task"
+            var bi = GcbBootInfo(); gcb_boot_info(&bi)
+            ui.audioLabel = bi.audio_tasks > 0 ? "AUDIO: THE BOOTED GAME'S RSP AUDIO TASKS -> HIGH-LEVEL MIXER" : "AUDIO: RSP AUDIO TASKS -> HIGH-LEVEL MIXER; THE BOOTED GAME HAS POSTED NONE YET"
+            let stubs = (0..<min(Int(bi.stubs), 4)).map { i in String(format: "%08X", withUnsafeBytes(of: bi.stub_addr) { $0.load(fromByteOffset: i * 4, as: UInt32.self) }) }
+            ui.debugLine = String(format: "BOOT (game's own spine)  field %u  game frames %u  state %08X  gfx %ld  audio tasks %ld  stubs %d %@  %@",
+                                  bi.field, bi.frames, bi.state, bi.gfx_tasks, bi.audio_tasks, bi.stubs,
+                                  stubs.joined(separator: " "), AudioOutput.shared.status)
+            return
         }
         ui.carName = carName(core.loaded ? core.carIndex : selectedCar)
         ui.trackName = allVenues[selectedVenue].name
+    }
+
+    // MARK: menu music (docs/061 P5)
+    // The menus run on the main-menu RDRAM image with the menu song playing
+    // (GameCore.loadMenuState); every 1/60 s tick the audio side runs one VI
+    // frame (gcb_audio_vi_tick: decompiled MusyX engine -> mixer -> AudioOutput).
+    // Same wall-time tick schedule as the race (fixed step: 1 tick per frame).
+    var menuTickAccum: Double = 0
+    var menuLastTick: CFTimeInterval = 0
+    func menuAudio() {
+        if !core.menuStateLoaded {
+            guard core.loadMenuState() else { return }
+            menuTickAccum = 0; menuLastTick = CACurrentMediaTime()
+        }
+        var ticks = 1
+        if !fixedStep {
+            let now = CACurrentMediaTime()
+            menuTickAccum += min(now - menuLastTick, 0.25)
+            menuLastTick = now
+            ticks = Int(menuTickAccum * 60)
+            menuTickAccum -= Double(ticks) / 60
+        }
+        for _ in 0..<ticks { core.audioTick() }
     }
 
     // MARK: menus (title / main / mode: decompiled ROM front end, unchanged)
@@ -168,7 +254,9 @@ class Game {
         renderer.freeOrbit = env["RUSH_ORBIT"] == "1"
         finishFrame = nil
         tickAccum = 0; lastTick = CACurrentMediaTime()
+        interp.reset()
         state = .race
+        recordPoses()
         pullState()
     }
 
@@ -179,6 +267,8 @@ class Game {
         if pressed.contains(8) { renderer.freeOrbit.toggle() }                                   // C: camera
         if pressed.contains(35) { paused.toggle() }                                              // P
         if pressed.contains(5) { renderer.hleEnabled.toggle() }                                  // G: HLE renderer (game DL)
+        if pressed.contains(37) { gcb_live_enable(gcb_live_enabled() != 0 ? 0 : 1) }             // L: HLE live / captured frame
+        if pressed.contains(34) { interp.enabled.toggle(); renderer.hle?.interpEnabled = interp.enabled }   // I: render interpolation (stand-in + HLE)
 
         // ticks due this frame (60 Hz sim, docs/064)
         var ticks = 1
@@ -189,7 +279,7 @@ class Game {
             ticks = Int(tickAccum * 60)
             tickAccum -= Double(ticks) / 60
         }
-        for _ in 0..<ticks { raceTick() }
+        for _ in 0..<ticks { raceTick(); recordPoses() }
         pullState()
         let me = core.car(core.playerIndex).raw
         if me.finished == 1 && finishFrame == nil { finishFrame = core.frame }
@@ -210,16 +300,37 @@ class Game {
         core.step()
     }
 
+    /// After each tick: every car's mirror pose into the interpolator (its own update times).
+    func recordPoses() {
+        let t = Double(core.frame)
+        for i in 0..<core.numCars {
+            let c = core.car(i)
+            interp.record(i, PoseSample(pos: c.pos, fwd: c.fwd, left: c.left, up: c.up), tick: t)
+        }
+    }
+
+    /// Render time in ticks: ticks run + the accumulator's fraction of the next one
+    /// (fixed-step runs draw the newest state: fraction 1).
+    var renderTick: Double { Double(core.frame) + (fixedStep ? 1 : min(1, max(0, tickAccum * 60))) }
+
+    /// Blended car poses for this display frame (presentation only, Interp.swift).
+    func interpolatedPoses() -> [Renderer.CarPose] {
+        let T = renderTick
+        return (0..<core.numCars).map { i in
+            let c = core.car(i)
+            let s = interp.pose(i, at: T) ?? PoseSample(pos: c.pos, fwd: c.fwd, left: c.left, up: c.up)
+            return Renderer.CarPose(body: core.body(ofCar: i), pos: s.pos, fwd: s.fwd, left: s.left, up: s.up)
+        }
+    }
+
     /// Copy mirror state into the render proxy, car poses and HUD state.
     func pullState() {
         let pi = core.playerIndex
-        var poses: [Renderer.CarPose] = []
-        for i in 0..<core.numCars {
-            let c = core.car(i)
-            if i != pi && !core.aiEnabled && c.raw.kind != 2 { /* AI frozen: still drawn where it stands */ }
-            poses.append(Renderer.CarPose(body: core.body(ofCar: i), pos: c.pos, fwd: c.fwd, left: c.left, up: c.up))
-        }
-        renderer.carPoses = poses
+        renderer.carPoses = interpolatedPoses()
+        // HLE draw-time interpolation clock (docs/061 P6): gcb ticks + the accumulator
+        // fraction, same units as gcb_live_frame_tick; fixed-step runs draw the newest
+        // frame exactly (no blend)
+        renderer.presentTick = fixedStep ? nil : Double(gcb_ticks()) + min(1, max(0, tickAccum * 60))
         renderer.playerIndex = pi
         let me = core.car(pi).raw
         ui.racing = true
@@ -240,10 +351,11 @@ class Game {
             }
         } else { ui.minimapDots = [] }
         ui.venueKind = allVenues[selectedVenue].kind.rawValue
-        ui.debugLine = String(format: "%@  car %@  tick %d  gear %d rpm %d  AI %@  faults %d  ports %d  %@  %@",
+        ui.debugLine = String(format: "%@  car %@  tick %d  gear %d rpm %d  AI %@  faults %d  ports %d  %@  %@  interp %@",
                               allVenues[selectedVenue].name, carName(core.carIndex), core.frame, me.gear, me.rpm,
                               core.aiEnabled ? "on" : "off (dev switch)", core.faults, Int(gcb_registry_size()),
-                              AudioOutput.shared.status, core.useHandPhysics ? "handphys" : "")
+                              AudioOutput.shared.status, core.useHandPhysics ? "handphys" : "",
+                              interp.enabled ? String(format: "on f=%.2f", interp.factor(pi, at: renderTick)) : "off")
         ui.hleLabel = renderer.hleLabel
     }
 

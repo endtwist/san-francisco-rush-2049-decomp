@@ -39,7 +39,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         mtkView.depthStencilPixelFormat = .depth32Float
         mtkView.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         mtkView.framebufferOnly = false          // in-app screenshots read the drawable back
-        mtkView.preferredFramesPerSecond = 60    // game ticks are scheduled by wall time (Game.update)
+        // display rate = the screen's (ProMotion 120 Hz): ticks are scheduled by wall time
+        // (Game.update, 60 Hz sim) and cars/camera are drawn interpolated (Interp.swift)
+        mtkView.preferredFramesPerSecond = max(60, screen.maximumFramesPerSecond)
         Screenshotter.shared.view = mtkView
         
         window.contentView = mtkView
@@ -61,8 +63,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         window.makeKey()
         NSApp.activate(ignoringOtherApps: true)
         
-        // Audio: gamecore high-level mixer -> CoreAudio (docs/063). Silent until the
-        // MusyX CPU engine port submits audio tasks (docs/061 sec. 7).
+        // Audio: decompiled MusyX engine (driven per tick by gcb) -> gamecore
+        // high-level mixer -> CoreAudio (docs/063, docs/061 P5).
         AudioOutput.shared.start()
 
         // Start game loop
@@ -70,6 +72,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     func applicationWillTerminate(_ aNotification: Notification) {
+        AudioOutput.shared.saveRecording()
         game.quit()
     }
 }
@@ -85,6 +88,11 @@ extension AppDelegate: MTKViewDelegate {
 }
 
 if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "physics" { exit(SelfTest.run()) }
+if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "interp" { exit(SelfTest.interp()) }
+if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "audio" { exit(SelfTest.audio()) }
+if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "walls" { exit(SelfTest.walls()) }
+if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "framesync" { exit(SelfTest.framesync()) }
+if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "hleinterp" { exit(SelfTest.hleinterp()) }
 
 // Explicit entry point (no nib/Info.plist, so the delegate must be set manually)
 let app = NSApplication.shared

@@ -81,11 +81,9 @@ Written by `tools/port/report.py --w2-status` from `tools/port/w2_evidence.sh` (
 
 | subsystem | ported | VALIDATED (V2+) | V1 only | V2 | V3 | VACUOUS | FAIL | KFAIL | UNTESTED |
 |---|---|---|---|---|---|---|---|---|---|
-| unknown | 49 | 21 | 23 | 15 | 6 | 1 | 0 | 0 | 4 |
+| unknown | 49 | 23 | 22 | 16 | 7 | 0 | 0 | 0 | 4 |
 | game_loop | 14 | 5 | 8 | 5 | 0 | 0 | 0 | 1 | 0 |
-| **total** | 63 | 26 | 31 | 20 | 6 | 1 | 0 | 1 | 4 |
-
-VACUOUS (1): `func_80108F40` (return value constant)
+| **total** | 63 | 28 | 30 | 21 | 7 | 0 | 0 | 1 | 4 |
 
 FAIL/KFAIL under the shared oracle: `entity_spawn_init` KFAIL
 

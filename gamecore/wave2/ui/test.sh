@@ -33,7 +33,9 @@ if ! make -s -C "$D" -j"$JOBS" BUILD="$B" oracle >"$B/build_oracle.log" 2>&1; th
   tail -30 "$B/build_oracle.log"; echo "FAIL wave2/ui: oracle build failed"; exit 1
 fi
 tail -1 "$B/build_oracle.log"
-M64CTL=${M64CTL:-/tmp/m64ctl}
+# archived copies first (docs/056 sec. 9: tests prefer dumps/), /tmp as a fallback
+M64CTL=${M64CTL:-$( [ -d "$ROOT/dumps/m64ctl" ] && echo "$ROOT/dumps/m64ctl" || echo /tmp/m64ctl)}
+W2CAP=${W2CAP:-$( [ -d "$ROOT/dumps/m64-w2-ui/cap" ] && echo "$ROOT/dumps/m64-w2-ui/cap" || echo /tmp/m64-w2-ui/cap)}
 [ -d "$M64CTL" ] || echo "SKIP: $M64CTL missing — oracle runs on repo fixtures only"
 echo "== oracle: every candidate x every available real context =="
  # ROM-callee register maps: ours first (the wave-1 file ends with the comment that stops the reader)
@@ -54,7 +56,10 @@ done
 # gamecore/ported/rt/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
 echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
-M64CTL="$M64CTL" W2CAP="${W2CAP:-/tmp/m64-w2-ui/cap}" sh "$ROOT/tools/port/w2_evidence.sh" ui "$D" "$B" -- "$D/test/cases.txt" -- -a "$B/ipa_maps.txt" || rc=1
+M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" ui "$D" "$B" -- "$D/test/cases.txt" -- -a "$B/ipa_maps.txt" || rc=1
+# docs/071: the hand ports that shadow this batch's ports in the merged production
+# dispatch must agree with the ROM on this batch's cases (-x cross-check)
+M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/xcheck_w2.sh" ui "$D" "$B" -- "$B/evidence/cases_all.txt" -- -a "$B/ipa_maps.txt" || rc=1
 echo "per-function report: $B/report.tsv   full log: $B/oracle.log"
 [ $rc -ne 0 ] && exit $rc
 [ $bad -ne 0 ] && exit 1
