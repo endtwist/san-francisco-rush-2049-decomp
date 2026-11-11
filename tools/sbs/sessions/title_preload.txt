@@ -1,0 +1,13 @@
+# sbs title_preload (docs/081 sec. 5, D2): notice -> A -> title with its attract-demo preload -> MAIN MENU ->
+# race 1P TRACK 1 (as race1p, through the title).
+@include _to_mainmenu_title.inc
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080
+waitstate 40 2000
+wait 30
+@include _track_car_go.inc
+auto 0 -1 10
+wait 600
+quit

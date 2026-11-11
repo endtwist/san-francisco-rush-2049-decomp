@@ -213,7 +213,8 @@ for k in range(7):
 
 # the car-select sections (one generator per source file, same helpers / globals)
 import os
-for part in ('car', 'carsetup', 'tracksetup', 'trackframe', 'carfns1', 'carfns2', 'cheats'):
+for part in ('car', 'carsetup', 'tracksetup', 'trackframe', 'carfns1', 'carfns2', 'cheats',
+             'trackdraw', 'cardraw', 'plydraw', 'menudraw', 'mainui', 'video', 'attract'):
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_cases_fe10_%s.py' % part)
     if os.path.exists(f):
         exec(compile(open(f).read(), f, 'exec'))

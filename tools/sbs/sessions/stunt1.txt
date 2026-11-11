@@ -1,0 +1,25 @@
+# sbs stunt1 (docs/081): 4 pads, no pak. Boot notice -> title -> MAIN MENU -> PLAYERS -> JUST PLAY -> SELECT MODE
+# down x4 = STUNT -> default arena -> default car -> stunt run: gas, steering sweeps, wings (Z), ~35 s.
+@include _to_mainmenu_nopak.inc
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080
+waitstate 40 2000
+wait 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+@include _track_car_go.inc
+hold 0 00000080
+wait 300
+hold 0 00500080
+wait 150
+hold 0 00000080
+wait 300
+hold 0 00B000A0
+wait 200
+hold 0 00000080
+wait 200
+quit

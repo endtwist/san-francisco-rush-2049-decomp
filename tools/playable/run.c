@@ -23,6 +23,7 @@
 #include <stdarg.h>
 #include <unistd.h>
 #include <signal.h>
+#include "../sbs/sbs_runner.h"   /* --sbs-* side-by-side hooks (docs/081); inert without the flags */
 
 typedef struct { u32 field; u16 buttons; s8 x, y; u32 hold; int pad; } Step;
 static Step g_steps[4096];
@@ -96,6 +97,7 @@ static int on_retrace(void *user, u32 field)
             pp_ld_u32(0x80142AFCu), boot_stats.swaps, boot_stats.gfx_tasks, boot_stats.audio_tasks,
             boot_stats.si_reads, boot_stats.res_loads);
     if (g_stop_at_stub && g_first_own_field != 0xFFFFFFFFu) return 1;
+    if (sbs_on && sbs_retrace()) return 1;
     return field >= g_fields;
 }
 
@@ -162,6 +164,7 @@ static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
 {
     (void)user;
     *present = 1;   /* four controllers, as in every emulator capture (bitpattern 0x0F) */
+    if (sbs_on && sbs_pad(ch, b, x, y)) return;
     u32 f = boot_os_field();
     for (int i = 0; i < g_nsteps; i++) {
         if (g_steps[i].field > f) break;
@@ -194,6 +197,7 @@ int main(int argc, char **argv)
     BootConfig cfg; memset(&cfg, 0, sizeof cfg);
     cfg.resources = getenv("RUSH_RESOURCES");
     const char *report = NULL;
+    int sbs_k;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--resources") && i + 1 < argc) cfg.resources = argv[++i];
         else if (!strcmp(argv[i], "--fields") && i + 1 < argc) g_fields = (u32)strtoul(argv[++i], 0, 0);
@@ -206,6 +210,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--dump-on-die") && i + 1 < argc) g_dump_on_die = argv[++i];
         else if (!strcmp(argv[i], "--other") && i + 1 < argc) load_other(argv[++i]);
         else if (!strcmp(argv[i], "--dump-first") && i + 2 < argc) { g_dump_state = (u32)strtoul(argv[++i], 0, 16); g_dump_first = argv[++i]; }
+        else if ((sbs_k = sbs_arg(argc, argv, i)) != 0) i += sbs_k;
         else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) { g_timeout = (unsigned)strtoul(argv[++i], 0, 0); g_timeout_set = 1; }
         else { fprintf(stderr, "run: unknown argument %s\n", argv[i]); return 2; }
     }
@@ -225,6 +230,7 @@ int main(int argc, char **argv)
         extern void (*race_load_spin_hook)(void);
         race_load_spin_hook = boot_os_spin;
     }
+    sbs_start();
     int rc = boot_run(&cfg);
     if (rc != 0) { fprintf(stderr, "run: boot failed (%d)\n", rc); return 1; }
     poll_stubs(boot_os_field());
@@ -238,6 +244,7 @@ int main(int argc, char **argv)
         boot_stats.pi_dmas, boot_stats.res_loads, boot_stats.inflates, boot_os_thread_count(),
         boot_os_stack_high_water(), boot_os_stack_slice(), pp_ld_u32(0x801174B4u), pp_ld_s32(0x8014A110u), pp_ld_s16(0x8014A108u));
     if (cfg.verbose || g_trace) boot_os_dump(stdout);
+    sbs_finish();
     if (g_rep) fclose(g_rep);
     fflush(stdout);
     _exit(0);   /* the N64 threads are parked host threads: do not unwind them */

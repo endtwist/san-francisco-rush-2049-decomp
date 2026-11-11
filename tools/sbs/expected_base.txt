@@ -1,0 +1,151 @@
+# tools/sbs/expected_base.txt — hand-maintained expected-different RDRAM ranges (docs/081 sec. 4).
+# LO HI CLASS reason. LO inclusive, HI exclusive. Every entry says WHY the two sides cannot hold the
+# same bytes there; a range is never added just because it differs. KNOWN:* entries are real
+# divergences filed for their owner (docs/081 sec. 6): masked so later frames can still be compared,
+# reported by the gate as KNOWN (remove the line when the owner's fix lands).
+#
+# --- known divergences (filed) ---
+#
+# D3 audio-engine phase (docs/081 sec. 5): the MusyX audio thread runs one audio frame per AI interrupt and
+# its sample streamer DMAs per audio frame; the two sides' AI interrupts fall at different VI phases (the
+# AI is not in the sync, sec. 3), so from the first music start (sbs frame 216 on the race1p path) the engine
+# state at a game_loop entry is a different audio frame. Masked so the game logic stays comparable.
+#
+# --- by construction: no such hardware / host-side bookkeeping (docs/072 sec. 8) ---
+80000000 800002B0 LOW_VECTORS exception vectors / IPL3 boot-info leftovers: the emulator's IPL3 writes there; the host synthesises only the 4-word preambles (docs/077 sec. 5)
+8002C380 8002C39C PI_MANAGER __osPiMgrState: no PI manager thread on the host, DMA completes at osPiStartDma (docs/072 sec. 8)
+8002C3D8 8002C3E8 OS_SCHED_LISTS __osActiveQueue / __osRunQueue / __osRunningThread / __osFaultedThread: thread scheduling is host-side (the running-thread word is written on switches, but at a game_loop entry the emulator may be inside the exception dispatcher)
+# D3 windows: the audio engine is NOT compared (docs/081 sec. 4, audio visibility). Measured inside the lockstep:
+# 19,813 words differ over 105 dump pairs, in changing places frame by frame; masking only the measured runs left new
+# differences in the next frames (block 0x8004C000 at frame 136), so the windows stay whole until the audio thread
+# is synced (SBS_SYNC_AUDIO livelocks today, sec. 3).
+80038020 80038040 KNOWN:D3 MusyX AI thread output state (current / next buffer)
+800382B0 80038368 KNOWN:D3 MusyX output ring / played-sample state
+80040000 80058000 KNOWN:D3 MusyX engine: voices, sequencer, mixer state (231 words differed in 9 of 42 sampled frames)
+80152758 8015275C KNOWN:D3 audio command queue 0x80152750 validCount
+80153F10 80153F18 KNOWN:D3 audio streaming request record (0x8008ABE4 / 0x8008AC74)
+80161440 80161448 KNOWN:D3 MusyX sample-streamer DMA request (written via __osPiRawStartDma from 0x8008ABE4)
+801A8520 80200000 KNOWN:D3 audio command lists, ADPCM state, MusyX sample-stream buffers (streamed by PI DMA per audio frame)
+80214000 80219000 KNOWN:D3 audio heap records
+8002C420 8002C430 VI_CONTEXT __OSViContext x.scale / y (viCurr 0x8002C400): computed by __osViSwapContext for the VI registers; the host VI is a platform equivalent (owner decision docs/056 sec. 9)
+8002C450 8002C460 VI_CONTEXT __OSViContext x.scale / y (viNext 0x8002C430): as above
+80037A98 80037A9C PI_MANAGER __osPiDmaMesg: PI manager message (no PI manager on the host)
+80037C78 80037C90 PI_MANAGER __osPiMesgQueue: the PI manager's command queue state (no PI manager on the host)
+8002EE08 8002F140 PI_MANAGER the PI manager's request queue 0x8002EE08 (its waiter is the PI thread) and its 200-message buffer 0x8002EE20: no PI manager on the host
+80037DB0 80037F60 EXCEPTION_CONTEXT __osExceptionSaveArea (0x1B0): register save area of the exception preamble; the host takes no CPU exceptions
+800367E0 80036860 SP_TASK_COPY osSpTaskLoad's private OSTask copy (ucode / data pointers turned physical for the RSP DMA): the host's osSpTaskLoad hands the task to the renderer / mixer directly (docs/072 sec. 8)
+80200000 80200008 IPL3_PROBE RDRAM probe words (0xFFFFFFFF) the emulator's IPL3 / osGetMemSize leave at the 2 MB step; the host's power-on does not probe
+80400000 80400008 IPL3_PROBE as above, 4 MB step
+80600000 80600008 IPL3_PROBE as above, 6 MB step
+803FD000 80400000 IPL3_RESIDUE the IPL3 stage's stack / work area below 4 MB: written by the emulator's boot code before the game's entry point, never by the game; the host's power-on does not run IPL3
+#
+# --- by construction: RCP output (docs/075 venue_diff_classes) ---
+#
+# --- by construction: the host serves decoded resources (docs/072 sec. 8, docs/074) ---
+80084A50 80086A50 HOST_INFLATE_WINDOWS the ROM inflate's cartridge input windows: the host serves inflate output from resource files
+80035430 80035440 HOST_INFLATE inflate DMA queue 0x80035428 validCount/first/msgCount/msg: the ROM's inflate refills its window by PI DMA, the host does not
+8002F160 8002F180 HOST_INFLATE message buffer of the inflate DMA queue 0x80035428
+80035488 800354F0 HOST_INFLATE LZSS / inflate decoder state (DMA request, input pointers into the cartridge windows): the host serves decoded output from resource files
+#
+# --- COUNT-derived times: the emulator's COUNT runs with executed instructions (CountPerOp), the
+#     host's COUNT is VI-exact (field x 781250); values read from COUNT can never match ---
+8002E8E0 8002E8E8 TIME_COUNT __osScRetraceTime (osGetTime at the retrace)
+8002EB78 8002EB94 TIME_COUNT scheduler RSP / RDP / audio task start / end times (osGetTime)
+80037C50 80037C64 TIME_COUNT VI time accumulator / last count / __osTimerCounter
+80124F70 80124F74 TIME_COUNT __osScFrameTimeResult: frame time profile (COUNT)
+#
+# --- RCP / interrupt delivery timing at the snapshot: the emulator schedules SP / DP / AI / SI
+#     completions in CPU cycles, the host completes a task at the next hardware step; which events
+#     are queued or which task is "current" when the game thread enters game_loop differs ---
+8002E934 8002E938 RCP_EVENT_TIMING scheduler interrupt queue 0x8002E928 validCount/first/msgCount/msg [narrowed to the measured run, docs/081 sec. 4]
+8002E940 8002E960 RCP_EVENT_TIMING scheduler interrupt queue ring (8 messages) [narrowed to the measured run, docs/081 sec. 4]
+8002E96C 8002E970 RCP_EVENT_TIMING scheduler command queue 0x8002E960 validCount/first/msgCount/msg [narrowed to the measured run, docs/081 sec. 4]
+8002E978 8002E998 RCP_EVENT_TIMING scheduler command queue ring (8 messages) [narrowed to the measured run, docs/081 sec. 4]
+8002EB5C 8002EB60 RCP_EVENT_TIMING scheduler current RSP / RDP task pointers [narrowed to the measured run, docs/081 sec. 4]
+8002ED00 8002ED08 RCP_EVENT_TIMING retrace queue 0x8002ECF8 validCount/first/msgCount/msg [narrowed to the measured run, docs/081 sec. 4]
+8002ED10 8002EE00 RCP_EVENT_TIMING retrace message rings (queues 0x8002ECC0 x60 / 0x8002ECF8): ring phase = events delivered so far, and half the messages are addresses on the posting thread's stack (shadow stacks on the host) [narrowed to the measured run, docs/081 sec. 4]
+8015523C 80155240 RCP_EVENT_TIMING audio OSScTask (0x80155238) state word [narrowed to the measured run, docs/081 sec. 4]
+80156BE4 80156BE8 RCP_EVENT_TIMING gfx OSScTask (0x80156BE0) state word [narrowed to the measured run, docs/081 sec. 4]
+80156C64 80156C68 RCP_EVENT_TIMING gfx OSScTask (0x80156C60) state word [narrowed to the measured run, docs/081 sec. 4]
+801497D8 801497DC SI_TIMING pad lock queue 0x801497D0 validCount/first: held while the sim thread waits for an SI read (the emulator completes SI DMA after its cycle delay, the host at the next hardware step) [narrowed to the measured run, docs/081 sec. 4]
+8017A4A4 8017A4A8 RCP_EVENT_TIMING sim thread scheduler-client queue 0x8017A498 validCount/first: pending retrace messages [narrowed to the measured run, docs/081 sec. 4]
+801427B4 801427B8 RCP_EVENT_TIMING gfx thread queue 0x801427A8 validCount/first (render sync) [narrowed to the measured run, docs/081 sec. 4]
+80152794 80152798 RCP_EVENT_TIMING audio thread queue 0x80152788 validCount/first [narrowed to the measured run, docs/081 sec. 4]
+80035464 80035468 SI_TIMING SI event queue 0x80035458 validCount/first: SI completions delivered so far (see the pad lock queue) [narrowed to the measured run, docs/081 sec. 4]
+800366AC 800366B0 RCP_EVENT_TIMING VI manager queue 0x800366A0 validCount/first: retrace / counter events delivered so far [narrowed to the measured run, docs/081 sec. 4]
+80151AE0 80151AE4 EVENT_PHASE retraces since the last frame start (the event thread 0x800EE5DC resets it at a frame start and counts every retrace; both sides do the same stores per frame, docs/081 sec. 5): its value at the snapshot depends on whether that retrace was handled before or after the game thread's game_loop entry [narrowed to the measured run, docs/081 sec. 4]
+801460C8 801460DC EVENT_PHASE one-hot ring of camera_transform 0x80097CA0 (each call sets the next slot and clears the previous), advanced by its game-thread call and its gfx-thread call (ra 0x80098FB8); both sides make the same stores (watch, docs/081 sec. 5), the gfx thread's call falls on the other side of the game_loop entry (RDP-done timing) [narrowed to the measured run, docs/081 sec. 4]
+80144DB8 80144DBC EVENT_PHASE camera_transform 0x80097CA0 call counter (incremented with the one-hot ring above; same stores on both sides, the gfx-thread call falls on the other side of the game_loop entry) [narrowed to the measured run, docs/081 sec. 4]
+#
+# --- AI / MusyX output ring: advances per AI interrupt; the emulator (no audio plugin: core AI timing)
+#     and the host's AI FIFO model (docs/072 sec. 8) raise AI interrupts at different points of a frame,
+#     so which buffer is current / how many samples were played differs at the snapshot ---
+#
+# --- boot phase: latched before the first game_loop entry (the first sync point; the host's boot runs in
+#     no time, then waits to the emulator's VI of that entry) ---
+80111958 8011195C BOOT_TIMING VI tick at the first menu-sound start (game_loop's sound timer base), latched during boot
+80111964 80111968 BOOT_TIMING sim-thread pad reads mod 30 (0x80111964, re-query cadence): reads during boot differ (the emulator's sim thread reads while the main thread inflates; the host's boot is instant)
+#
+80038200 80038208 AI_TIMING AI thread queue 0x800381F8 validCount/first
+80038288 8003828C AI_TIMING MusyX output ring index
+8003829C 800382A4 AI_TIMING MusyX output ring state
+80152748 8015274C AI_TIMING audio clock (f32 seconds of audio output)
+80155278 80155280 AI_TIMING audio OSScTask output buffer pointer / index (which ring buffer this audio frame mixes into)
+800367C0 800367C8 AI_TIMING libultra AI state: the physical address of the buffer last given to the AI (which ring buffer = AI phase)
+#
+# --- addresses of stack locals stored in globals (the host's thread stacks are shadow stacks) ---
+8002EB48 8002EB4C STACK_ADDRESS scheduler word holding the address of a message on the posting thread's stack
+800366B8 800366CC RCP_EVENT_TIMING VI manager queue 0x800366A0 message ring (5 x OSMesg: retrace vs counter event objects): which event object was queued last (attract frame 2624)
+#
+# --- message rings whose phase is set during boot (before the first sync point) ---
+80142B70 80142D70 RCP_EVENT_TIMING render-sync queue 0x801427A8 message ring (128 x OSSched*, msgCount 0x80): which slot the next message lands in = messages delivered since boot; the boot phase differs (the slot written per frame differs by 2 from frame 0 on, docs/081 sec. 5) [narrowed to the measured run, docs/081 sec. 4]
+#
+# --- RSP audio output (owner decision docs/056 sec. 9: the RSP mixer stage is a high-level host mixer) ---
+801A6D20 801A8520 RCP_AUDIO_OUT the 8 AI output buffers (0x300 bytes each) the audio RSP task mixes PCM into: RSP output, the host mixes outside the mirror
+# (dynamic) LOAD_IN_FLIGHT: buffers of resource slots not loaded yet, computed per frame from the slot table (sbs_common.h sbs_inflight)
+#
+# --- BOOT:* (frames 0..2 only, sbs_common.h SBS_BOOT_N): state of the boot, before the first sync point. The emulator
+#     spends 24 VIs in IPL3 + boot with the sim / SI / VI threads running; the host boots in no time and then waits
+#     to the emulator's VI. Each range below differs only in frames 0..2 (measured, race1p / title / attract) ---
+8002AFA0 8002AFA4 BOOT:FIRST_FRAMES __osScCurAudioTask+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
+8002C4B0 8002C4B4 BOOT:FIRST_FRAMES __osSiInitialized+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
+8002EBA4 8002EBA8 BOOT:FIRST_FRAMES gViLastTick+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
+80036790 800367B0 BOOT:FIRST_FRAMES gViModeTempBuffer+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
+80037A98 80037AC8 BOOT:FIRST_FRAMES __osPiDmaMesg+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
+80037AE0 80037AE4 BOOT:FIRST_FRAMES __osPfsRequestType+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
+80037B08 80037B20 BOOT:FIRST_FRAMES __osContQueryMsgQ+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
+80037C30 80037C38 BOOT:FIRST_FRAMES __osMotorPifBuf+0x100 differs in frame(s) 0 only (boot ordering before the first sync point)
+80037C78 80037CB0 BOOT:FIRST_FRAMES __osPiMesgQueue+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
+80038218 80038220 BOOT:FIRST_FRAMES __osPfsBuffer+0x2B8 differs in frame(s) 0 only (boot ordering before the first sync point)
+80111950 80111968 BOOT:FIRST_FRAMES gWaitCompleteStatus+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
+8014613C 80146144 BOOT:FIRST_FRAMES gObjectArrayEnd+0x139C differs in frame(s) 0 only (boot ordering before the first sync point)
+80146164 80146170 BOOT:FIRST_FRAMES gObjectArrayEnd+0x13C4 differs in frame(s) 0 only (boot ordering before the first sync point)
+80149440 80149450 BOOT:FIRST_FRAMES gDisplayListPtr+0x8 differs in frame(s) 0 only (boot ordering before the first sync point)
+8014A968 8014A96C BOOT:FIRST_FRAMES gTrackDataB+0x718 differs in frame(s) 0 only (boot ordering before the first sync point)
+8014B170 8014B174 BOOT:FIRST_FRAMES gTrackDataB+0xF20 differs in frame(s) 0 only (boot ordering before the first sync point)
+8014B978 8014B97C BOOT:FIRST_FRAMES gTrackDataB+0x1728 differs in frame(s) 0 only (boot ordering before the first sync point)
+8014C180 8014C184 BOOT:FIRST_FRAMES gTrackDataB+0x1F30 differs in frame(s) 0 only (boot ordering before the first sync point)
+8014C988 8014C98C BOOT:FIRST_FRAMES gTrackDataB+0x2738 differs in frame(s) 0 only (boot ordering before the first sync point)
+8014D190 8014D194 BOOT:FIRST_FRAMES gTrackDataB+0x2F40 differs in frame(s) 0 only (boot ordering before the first sync point)
+80150F18 80150F30 BOOT:FIRST_FRAMES gTorqueFix+0x54 differs in frame(s) 0 only (boot ordering before the first sync point)
+801527B0 801527C8 BOOT:FIRST_FRAMES gPlayerCarState2+0x40 differs in frame(s) 0 only (boot ordering before the first sync point)
+8015523C 80155268 BOOT:FIRST_FRAMES gCurrentLapTimes+0x11C differs in frame(s) 0 only (boot ordering before the first sync point)
+80155278 8015528C BOOT:FIRST_FRAMES gCurrentLapTimes+0x158 differs in frame(s) 0 only (boot ordering before the first sync point)
+80156BB0 80156BC8 BOOT:FIRST_FRAMES gObjectSlotTable+0x1F8 differs in frame(s) 0 only (boot ordering before the first sync point)
+80156CF0 80156D24 BOOT:FIRST_FRAMES gPlayerStatusArray+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
+8017A4B8 8017A4C0 BOOT:FIRST_FRAMES gVoiceTable+0xA4B8 differs in frame(s) 0 only (boot ordering before the first sync point)
+8017A4D0 8017A4D8 BOOT:FIRST_FRAMES gVoiceTable+0xA4D0 differs in frame(s) 1 only (boot ordering before the first sync point)
+800368D0 80036A80 PI_MANAGER the PI manager thread's OSThread (thread created by osCreatePiManager): no PI manager thread on the host (docs/072 sec. 8)
+# BOOT:* additions (frames 0..2 of all modes after the audio narrowing; boot-time audio / OS state)
+8002C364 8002C368 BOOT:FIRST_FRAMES differs in frame(s) 2 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)
+800382F8 80038318 BOOT:FIRST_FRAMES differs in frame(s) 0 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)
+8004BE90 8004BE94 BOOT:FIRST_FRAMES differs in frame(s) 0 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)
+8004F698 8004F6A8 BOOT:FIRST_FRAMES differs in frame(s) 0 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)
+8004F6C0 8004F6D0 BOOT:FIRST_FRAMES differs in frame(s) 0 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)
+8004F6E8 8004F6F8 BOOT:FIRST_FRAMES differs in frame(s) 0 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)
+8004F710 8004F720 BOOT:FIRST_FRAMES differs in frame(s) 0 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)
+8004F738 8004F748 BOOT:FIRST_FRAMES differs in frame(s) 0 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)
+8004F760 8004F770 BOOT:FIRST_FRAMES differs in frame(s) 0 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)
+8004F788 8004F798 BOOT:FIRST_FRAMES differs in frame(s) 0 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)
+8004F7B0 8004F7C0 BOOT:FIRST_FRAMES differs in frame(s) 0 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)
+8004F7D8 8004F7E8 BOOT:FIRST_FRAMES differs in frame(s) 0 only (boot ordering before the first sync point; audio init runs during the emulator's 24-VI boot)

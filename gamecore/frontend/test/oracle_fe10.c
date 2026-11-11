@@ -42,6 +42,7 @@ typedef struct {
     int pass, fail, invalid, writes; long changed;
     u32 ret0; int nret, rvary;    /* return-value evidence (docs/059 sec. 2) */
     u8 *cov;
+    u8 *code;                     /* the ROM code bytes, copied from the first case's dump (coverage decode) */
 } Target;
 
 /* the fe10 hand ports under test (gamecore/frontend/fe10_*.c) */
@@ -188,6 +189,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     if (gc_rdram_load_dump(path) != (long)GC_RDRAM_SIZE) { printf("SKIP %s line %d: %s missing\n", t->name, lineno, path); return; }
     if (pokes && apply_pokes(pokes)) return;
     memcpy(g_snap, mipsi_mem, PP_MEM_SIZE);
+    if (!t->code) { t->code = malloc(t->size); memcpy(t->code, g_snap + (t->addr & 0x1FFFFFFFu), t->size); }
 
     /* REF */
     MipsCpu c; mipsi_init(&c);
@@ -261,7 +263,8 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
 static int pure_rom(const Target *t)
 {
     for (u32 o = t->addr & 0x1FFFFFFFu, e = o + t->size; o < e; o += 4) {
-        u32 w = (u32)g_snap[o] << 24 | (u32)g_snap[o + 1] << 16 | (u32)g_snap[o + 2] << 8 | g_snap[o + 3];
+        const u8 *b = t->code ? t->code + (o - (t->addr & 0x1FFFFFFFu)) : g_snap + o;
+        u32 w = (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
         u32 op = w >> 26, base = (w >> 21) & 31;
         if ((op >= 0x28 && op <= 0x2F) || op == 0x38 || op == 0x39 || op == 0x3C || op == 0x3D || op == 0x3F)
             if (base != 29) return 0;                                   /* store, not sp-relative */
@@ -289,8 +292,9 @@ static void coverage(Target *t, FILE *rep)
     int nb = 0, seen = 0, exec = 0, n = (int)(t->size / 4);
     for (int i = 0; i < n; i++) {
         if (t->cov[i] & 1) exec++;
-        u32 o = (t->addr & 0x1FFFFFFFu) + 4 * (u32)i;
-        u32 w = (u32)g_snap[o] << 24 | (u32)g_snap[o + 1] << 16 | (u32)g_snap[o + 2] << 8 | g_snap[o + 3];
+        /* decoded from the target's own first dump: the last case's snapshot may hold another overlay image */
+        const u8 *b = t->code ? t->code + 4 * i : g_snap + (t->addr & 0x1FFFFFFFu) + 4 * (u32)i;
+        u32 w = (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
         if (!is_cond_branch(w)) continue;
         nb++;
         int tk = (t->cov[i] & 2) != 0, nt = (t->cov[i] & 4) != 0;

@@ -862,6 +862,17 @@ static PPRet t_os_initialize(const PPArg *a)
     };
     for (u32 v = 0x80000000u; v <= 0x80000180u; v += 0x80)
         for (u32 i = 0; i < 4; i++) pp_st_u32(v + 4 * i, pre[i]);
+    /* the ROM's mirror stores after the TLB / FPU set-up (0x80008018..0x800080D0; found by the sbs
+     * side-by-side comparison, docs/081 D1): osClockRate (u64 0x8002C360) = osClockRate * 3 / 4
+     * (__ll_mul then __ull_div); osResetType (0x8000030C) == 0 -> bzero osAppNMIBuffer 0x8000031C (64);
+     * osViClock (0x8002C368) by osTvType (0x80000300): PAL 0 -> 0x02F5B2D2, MPAL 2 -> 0x02E6025C,
+     * else NTSC 0x02E6D354 */
+    pp_st_u64(0x8002C360u, pp_ld_u64(0x8002C360u) * 3u / 4u);
+    if (pp_ld_u32(0x8000030Cu) == 0) pp_zero(0x8000031Cu, 0x40);
+    {
+        u32 tv = pp_ld_u32(0x80000300u);
+        pp_st_u32(0x8002C368u, tv == 0 ? 0x02F5B2D2u : tv == 2 ? 0x02E6025Cu : 0x02E6D354u);
+    }
     return r;
 }
 

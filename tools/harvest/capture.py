@@ -13,7 +13,8 @@ tools/harvest/sessions (searched first; @include finds .inc files in both).
 Every session runs from power-on in the shard's own emulator /tmp/m64-harvest-NAME
 (tools/harvest/emu/build.sh NAME), each inside one tools/harvest/slot.sh slot.
 Output: dumps/harvest10/NAME/<session>/  cap/<fn>_<k>.bin.gz + .regs + cap/manifest.tsv,
-trace.log, *.cov, emu.log. Poke steps in a script are preconditions: the manifest lists
+trace.log, *.cov, emu.log. A re-run of a session never wipes the earlier run (kept case lines
+point into it): it goes to <session>/run-YYYYmmdd-HHMMSS/ (run_dir()). Poke steps in a script are preconditions: the manifest lists
 them per capture and feed.py excludes them from comparison (ignore=)."""
 import argparse, glob, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -105,18 +106,40 @@ def plan(rows, per_session, per_fn, only_sessions, shard):
     return out
 
 
+def run_dir(shard, sess):
+    """Output dir of a new run of SESS. Never deletes or reuses an earlier run: kept case lines
+    reference ${ROOT}/dumps/harvest10/SHARD/<run>/cap/FN_k.* and must keep resolving. The first
+    run of a session is dumps/harvest10/SHARD/SESS/ (the layout of every earlier run); every later
+    run of the same session goes to a timestamped subdir SESS/run-YYYYmmdd-HHMMSS[-n]/, which
+    feed.py finds like any other run (it globs every */cap/manifest.tsv under the shard)."""
+    base = os.path.join(ROOT, 'dumps/harvest10', shard, sess)
+    if not os.path.exists(base):
+        os.makedirs(os.path.join(base, 'cap'))
+        return base
+    stamp = time.strftime('run-%Y%m%d-%H%M%S')
+    for n in range(1000):
+        out = os.path.join(base, stamp + ('-%d' % n if n else ''))
+        try:
+            os.makedirs(out)          # atomic: two concurrent runs never share a dir
+        except FileExistsError:
+            continue
+        os.makedirs(os.path.join(out, 'cap'))
+        return out
+    sys.exit('capture.py: no free run dir under ' + base)
+
+
 def run(shard, sess, targets, rom, gfx):
     emu = '/tmp/m64-harvest-' + shard
-    out = os.path.join(ROOT, 'dumps/harvest10', shard, sess)
-    shutil.rmtree(out, ignore_errors=True)
-    os.makedirs(os.path.join(out, 'cap'))
+    out = run_dir(shard, sess)
+    print('%-8s %-10s -> %s' % (shard, sess, os.path.relpath(out, ROOT)), flush=True)
     lines = expand(find_script(sess + '.txt'))
     env = dict(os.environ, M64COV_DIR=emu, M64COV_GFX=gfx)
     for l in lines:
         m = re.match(r'#env\s+(\w+)=(\S+)', l)
         if m:
             env[m.group(1)] = m.group(2)
-    sd = os.path.join(emu, 'sess', sess)
+    # emulator-side scratch (cfg + save) is per run, so concurrent runs of one session never collide
+    sd = os.path.join(emu, 'sess', sess + '.' + os.path.basename(out) if out != os.path.join(ROOT, 'dumps/harvest10', shard, sess) else sess)
     shutil.rmtree(sd, ignore_errors=True)
     os.makedirs(os.path.join(sd, 'cfg'))
     os.makedirs(os.path.join(sd, 'save'))
@@ -134,8 +157,9 @@ def run(shard, sess, targets, rom, gfx):
     open(script, 'w').writelines(lines)
     t0 = time.time()
     with open(os.path.join(out, 'emu.log'), 'w') as log:
-        rc = subprocess.call(['sh', os.path.join(HERE, 'slot.sh'), os.path.join(emu, 'm64cov'), rom, script, out],
-                             env=env, stdout=log, stderr=log, timeout=7200)
+        # the time limit covers the session only, not the wait for a slot (slot.sh timeout ...)
+        rc = subprocess.call(['sh', os.path.join(HERE, 'slot.sh'), 'timeout', '7200', os.path.join(emu, 'm64cov'), rom, script, out],
+                             env=env, stdout=log, stderr=log)
     man = os.path.join(out, 'cap/manifest.tsv')
     caps = sum(1 for l in open(man) if l.strip() and not l.startswith(('#', 'name'))) if os.path.exists(man) else 0
     tr = open(os.path.join(out, 'trace.log')).read() if os.path.exists(os.path.join(out, 'trace.log')) else ''

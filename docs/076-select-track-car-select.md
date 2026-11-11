@@ -249,3 +249,114 @@ Result (`tools/gate/first_frame_keys.sh --runs c02`):
   - Owner: render / object ports. Repro: register `&e_sndrel`, then
     `GC_BUILD_DIR=/tmp/x tools/gate/playable_keys.sh v00`.
 - **The UI draw callbacks** (sec. 6).
+
+## 11. Lane fedraw: the UI draw callbacks and the remaining menu stubs (V3)
+
+Every own stub that `tools/playable/run --modes` reported on the menu path is now a validated hand port. In the
+modes table every menu / race script runs with **0 stubs** (`dumps/fedraw/modes_start.txt` -> `modes_end.txt`);
+the attract animation task 0x800C0AC0 is ported and validated but held back from registration (sec. 11.3):
+
+| mode | first own stub before (field) | after | stubs before -> after |
+|---|---|---|---|
+| race | 0x80394DD8 players draw (422) | 0x800C0AC0 at 690 (state 0x200000, race scene; held back) | 8 -> 1 |
+| stunt | 0x80394DD8 (422) | none | 7 -> 0 |
+| battle | 0x80394DD8 (422) | none | 8 -> 0 |
+| obstacle | 0x803A5358 CHEATS draw (598) | 0x800C0AC0 at 1760 (state 0x200000; held back) | 9 -> 1 |
+| menu_video | 0x8010F218 VIDEO callback (502) | none | 1 -> 0 |
+| attract | 0x800C0AC0 attract animation task (610) | 0x800C0AC0 (ported, held back: sec. 11.3) | 1 -> 1 |
+| title, title_menu, menu_options, menu_audio | none | none | 0 -> 0 |
+
+No menu screen (title, main menu, options / audio / video, players, SELECT MODE, CHEATS, SELECT TRACK, car
+select) reaches an own stub any more; the only one left on any script is the held-back 0x800C0AC0 (attract, and
+the race scene of race / obstacle). Stunt / battle run 1200 frames stub-free (was 203); the race-frame stubs
+0x8008C884 / 0x800DFBA0 of the start table are gone (raceframe lane, in parallel). Verdict PASS.
+
+### 11.1 Ports
+
+One file per group (`gamecore/frontend/fe10_<group>.c`, entries `fe10_<group>_entries` in
+`hand/fe10_adapters.c`, `hand/fe10_adapters.mk`; oracle `test/fe10_{w,t}_<group>.inc`, cases
+`test/gen_cases_fe10_<group>.py`). Overlay functions origin 'A', main-image functions origin 'h'.
+Oracle (all differentials identical, 8 MB + return value + logged stub calls), ROM branch outcomes, mutation
+(per file; survivors with reasons in `dumps/fedraw/mutation_<group>.txt`):
+
+| group | function | role | oracle | branch outcomes | mutation (file) |
+|---|---|---|---|---|---|
+| trackdraw | 0x803AE63C | SELECT TRACK venue box | 894/894 | 38/38 | 502/507 = 99.0 % |
+| | 0x803AE940 | arrows | 686/686 | 39/42 | |
+| | 0x803AECE4 | row texts | 261/261 | 52/54 | |
+| cardraw | 0x803A3DA4 | car-select stat bars | 669/669 | 30/30 | 675/708 = 95.3 % |
+| | 0x803A4134 | list cells | 548/548 | 20/20 | |
+| | 0x803A3A6C | stat-bar colour | 429/429 | 24/24 | |
+| | 0x803A4340 | one-player labels | 176/176 | 14/16 | |
+| | 0x803A44FC | names / stat rows / ghost list / waiting text | 251/251 | 62/68 | |
+| plydraw | 0x80394DD8 | players-screen draw (player in the caller's sp+0 word) | 242/242 | 176/184 | 473/517 = 91.5 % |
+| menudraw | 0x803A5358 | CHEATS draw | 58/58 | 28/28 | 1173/1218 = 96.3 % |
+| | 0x803A6B50 | SELECT MODE draw | 56/56 | 22/22 | |
+| | 0x803A9EEC | players-screen panels | 31/31 | 22/22 | |
+| | 0x803A7B58 (s2) | player panel | 241/241 | 141/146 | |
+| | 0x803A87D4 (s3) | wait panel | 66/66 | 20/20 | |
+| | 0x803A8B74 (sp+0) | name entry | 54/54 | 24/28 | |
+| | 0x803A9088 (s2) | car / ghost panel | 220/220 | 115/118 | |
+| mainui | 0x800D91A0 | name-entry board frame | 677/677 | 214/216 | 418/443 = 94.4 % |
+| | 0x800D816C (t2) | board | 148/148 | 91/100 | |
+| | 0x800D8C58 (sp+0) | board set-up | 9/9 | 20/20 | |
+| | 0x800D7D40 (s4) | clear | 9/9 | 4/4 | |
+| | 0x800D7DC4 | close | 7/7 | 4/4 | |
+| video | 0x8010F218 | VIDEO blit callback | 68/68 | 22/22 | 408/436 = 93.6 % |
+| | 0x8010EA08 | screen-adjust view | 120/120 | 42/46 | |
+| attract | 0x800C0AC0 | keyframe animation task (task, flag) | 842/842 | 129/130 | 778/827 = 94.1 % |
+| | 0x800C00E0 (s1) | rotation step | 730/730 | 18/18 | |
+| | 0x800C04CC (a3) | position step | 684/684 (50 INVALID: designed trunc.w.s overflows) | 29/30 | |
+
+Open branch outcomes are dead arms (IDO float->u32 trap retries, sign tests after unsigned loads, divide traps on
+constants, loop guards); each port's header / mutation file names them. Full run summary:
+`dumps/fedraw/oracle_full.txt`.
+
+Base states: the load10 emulator dumps, `gamecore/frontend/fixtures/*`, m64ctl dumps; new emulator captures from
+power-on with pad input only for VIDEO and attract (`dumps/fedraw/emu_{video,attract}_*.bin.gz` + `.prog`), and
+two states with the name-entry board built by the ROM's own 0x800D8C58 in mipsi (`dumps/fedraw/mainui_mkbuilt.c`).
+Display-list cursor 0x80149438 is 0 in every between-frame capture: the draw cases point it at a free page.
+
+Findings:
+- `slot_state_setup` 0x800B4200 takes its font in s2 (set in the jal delay slot): IPA map `800B4200=s2`.
+- 0x800D8078 (registered, wave2/vehicle) is on the name-entry path; its port is provisional.
+- 0x800B4360 (sprintf, generated port, known VARARGS KFAIL) is called by these draws; with 2..n int words it works.
+- `test/oracle_fe10.c` decoded branch coverage from the last case's snapshot, which may hold the other overlay
+  image ("branches 0"); it now decodes from each target's own first dump.
+
+### 11.2 sbs D5 (race1p frame 327, byte 0x802F114F): stack residue on the SELECT TRACK set-up frame
+
+The alpha byte 0x8038A820 copies from its sp+0x4C word (sec. 3, `stack_residue()`) is the game thread's word
+0x80031C4C (emulator write watch, `tools/sbs/sbs.sh watch OUT 80031C4C 80031C50 324 327`; fe_track_screen's
+ROM sp is 0x80031C60, from the saved ra 0x800FD320 of SELECT MODE at 0x80031C94). Its last writers before the
+venue draw:
+- **set-up frame (326):** 0x800B37E8 (sound_control, called last by the set-up 0x8038DFEC) spills its a1 = 0
+  into the set-up's home slot sp+4. Fixed: `fe_track_setup` mirrors that spill (`pp_st_u32(fp + 4, 0)`). The
+  first divergence moves 327 -> 328.
+- **steady frames (327..):** the previous frame's 0x800A04C4 (Input_ProcessGameplayPad, frame 0x100, called by
+  game_loop 0x800FD464) saves the game thread's s3 (always 0) at its sp+0x5C = game_loop sp - 0xA4. In the C
+  shadow stack this slot is game_loop fp - 0x8C, because the generated dispatcher 0x800FD238 keeps no 0x18 ROM
+  frame. The mirror belongs to `gamecore/boot/boot_spine.c` (boot lane, not this lane's file):
+  `dumps/fedraw/boot_spine_residue.patch`. With it (tested in a copy of the tree) the first divergence moves to
+  frame **379**: 0x80156BB8 (the loader queue's validCount: 1 in the ROM, 0 here) at the SELECT TRACK -> car
+  select load request, a thread-timing difference outside the front end. The gate cannot pass anyway while the
+  KNOWN timeline split D7 (rng_seed at frame 529) stands.
+
+### 11.3 0x800C0AC0 held back (ported, validated, not registered)
+
+`fe10_attract.c` keeps its three entries in `fe10_attract_pending[]` (`fe10_attract_entries` is empty), as
+0x80390D2C was held in sec. 10. With them registered (run of this lane, all ports in):
+- `tools/playable/run --modes`: every script 0 stubs, attract included (attract 1800 fields, no death).
+- `tools/gate/playable_keys.sh`: c02 / v00 car_records_6_7 +29 bytes. These are the race scene's animated objects
+  (entities 0x8014DFA0.., tasks with function 0x800C0AC0 in the list 0x801391F0, identical in both): at the first
+  race frame ours have taken one animation step (S+4 time = 0.0333) where the emulator's are still at time 0.
+  The port matches the ROM on all 570 race-grid tasks of the load10 captures (`/tmp`-only case file, made from
+  every `*_grid` / `*_load_09` dump's task list), so the extra step is a call-count / sampling difference at the
+  race start, not the port.
+- `RUSH_SELFTEST=walls` (app_selftest, no_rom): obstacle1 at tick 880 is (1.61, -1.70, 23.05) instead of the
+  reference (1313.32, 0.52, 48.34); every other venue unchanged. That reference (docs/075 sec. 5) was derived
+  with 0x800C0AC0 a silent stub (only the physics functions were swapped for ROM code), i.e. with obstacle 1's
+  moving obstacles frozen.
+Bisected with `FE10_SKIP=<group>` (only `attract` restores both). To register: move the entries, then re-derive
+the walls reference with the obstacles animated (emulator drive of venue 18) and settle the first-race-frame step
+with the load10 / timing owners.

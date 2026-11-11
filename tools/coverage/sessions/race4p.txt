@@ -1,4 +1,6 @@
-# 4P SINGLE RACE (controllers 2-4), four-way split screen, autopilot on all ports, pause walk, then QUIT
+# 4P SINGLE RACE TRACK 1 (controllers 1-4), four-way split screen, autopilot on all ports, pause walk, then QUIT.
+# The shipped menu has no 3P / 4P SINGLE RACE: _mp_race_enable.inc pokes the SELECT MODE enable byte (precondition).
+# Before batch 11 this script landed on STUNT 1 (venue 14); that session is now stunt4p.txt.
 #env M64COV_PADS=1:mem,1:mem,1:mem,1:mem
 waitstate 8 3000
 phase frontend
@@ -12,6 +14,7 @@ press 0 0001 4 30
 shot players4
 press 0 0080
 waitstate 20 2000
+@include _mp_race_enable.inc
 wait 30
 press 0 0080 4 30
 press 1 0080 4 30
@@ -32,6 +35,8 @@ press 3 0080 4 20
 phase load
 waitstate 400000 3000
 phase race
+# venue check: 0 = TRACK 1 (trace: OK; TIMEOUT = wrong venue)
+waitw 8014978C FF000000 00000000 5
 auto 0 -1 10
 auto 1 -1 10
 auto 2 -1 10

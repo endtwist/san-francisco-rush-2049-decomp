@@ -10,6 +10,13 @@
 #include "fe10_w_carfns1.inc"
 #include "fe10_w_carfns2.inc"
 #include "fe10_w_cheats.inc"
+#include "fe10_w_trackdraw.inc"
+#include "fe10_w_cardraw.inc"
+#include "fe10_w_plydraw.inc"
+#include "fe10_w_menudraw.inc"
+#include "fe10_w_mainui.inc"
+#include "fe10_w_video.inc"
+#include "fe10_w_attract.inc"
 
 /* name, ROM address, ROM size (bytes), wrapper, IPA maps, return compare (1 v0), argregs */
 static Target T[] = {
@@ -21,4 +28,11 @@ static Target T[] = {
 #include "fe10_t_carfns1.inc"
 #include "fe10_t_carfns2.inc"
 #include "fe10_t_cheats.inc"
+#include "fe10_t_trackdraw.inc"
+#include "fe10_t_cardraw.inc"
+#include "fe10_t_plydraw.inc"
+#include "fe10_t_menudraw.inc"
+#include "fe10_t_mainui.inc"
+#include "fe10_t_video.inc"
+#include "fe10_t_attract.inc"
 };

@@ -1291,7 +1291,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_camera_collision_check,
     &pp_info_func_800AF064,
     &pp_info_camera_smooth_lerp,
-    &pp_info_save_slot_valid,
+    &pp_info_save_slot_valid,   /* override */
     &pp_info_save_load_data,
     &pp_info_func_800AF844,
     &pp_info_func_800AF8C0,

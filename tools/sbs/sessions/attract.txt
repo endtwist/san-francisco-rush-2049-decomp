@@ -1,0 +1,4 @@
+# sbs attract (docs/081): power-on, no input: start-up screen, NO CONTROLLER PAK notice, then the attract
+# cycle (demo races, credit pages) for ~100 s.
+wait 3000
+quit

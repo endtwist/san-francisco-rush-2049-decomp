@@ -1,0 +1,60 @@
+# 3P SINGLE RACE TRACK 3 (controllers 1-3), three-way split screen, autopilot on the three ports, pause walk, QUIT.
+# The shipped menu has no 3P / 4P SINGLE RACE: _mp_race_enable.inc pokes the SELECT MODE enable byte (precondition).
+# (batch 11; the 3P path without the poke lands on STUNT 1, venue 14, like stunt4p.txt with 4 players)
+#env M64COV_PADS=1:mem,1:mem,1:mem,0:none
+waitstate 8 3000
+phase frontend
+wait 60
+press 0 0010
+waitstate 10 2000
+wait 30
+press 0 0001 4 30
+press 0 0001 4 30
+shot players3
+press 0 0080
+waitstate 20 2000
+@include _mp_race_enable.inc
+wait 30
+press 0 0080 4 30
+press 1 0080 4 30
+press 2 0080 4 30
+waitstate 40 2000
+wait 30
+press 0 0080
+waitstate 80 2000
+wait 30
+press 0 0001 4 30
+press 0 0001 4 30
+wait 30
+press 0 0080
+waitstate 100 2000
+wait 60
+press 0 0080 4 20
+press 1 0080 4 20
+press 2 0080 4 20
+phase load
+waitstate 400000 3000
+phase race
+# venue check: 2 = TRACK 3 (trace: OK; TIMEOUT = wrong venue)
+waitw 8014978C FF000000 02000000 5
+auto 0 -1 10
+auto 1 -1 10
+auto 2 -1 10
+wait 3000
+shot race3
+auto 0 0
+auto 1 0
+auto 2 0
+phase pause
+@include _pause_walk.inc
+phase race
+auto 0 -1 10
+auto 1 -1 10
+auto 2 -1 10
+wait 2000
+auto 0 0
+auto 1 0
+auto 2 0
+phase pause_quit
+@include _pause_quit.inc
+quit

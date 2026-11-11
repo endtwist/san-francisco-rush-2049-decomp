@@ -855,11 +855,11 @@ static const PPPortInfo e_stats = { "fe_car_stats", 0x8039E444u, "i", 'v', 32, t
 static PPRet t_sndrel(const PPArg *a) { RET0; fe_car_snd_release((s32)a[0].v.i); return r; }
 static const PPPortInfo e_sndrel = { "fe_car_snd_release", 0x80390D2Cu, "i", 'v', 32, t_sndrel, 'A' };
 static const PPPortInfo e_wheels = { "fe_car_wheels", 0x80390A28u, "ii", 'v', 32, t_wheels, 'A' };
-/* 0x80390D2C (fe_car_snd_release) is ported and oracle-validated but NOT registered yet (docs/076 sec. 10):
- * dispatched, its ROM-exact release of the previous car's model resource on a car change makes the C render walk
- * (pp_particle_system, gen/track/scene_walk.c) read the released model directory and fault (the ROM's menu code run in
- * mipsi faults the same way, so the cause is downstream: the render / object ports). Until that is fixed the address
- * stays a LOUD stub (reported in every run's stub list), so a car change keeps the model resource. Register it by
- * adding &e_sndrel below. */
-const PPPortInfo *const fe10_carfns2_entries[] = { &e_frame, &e_model, &e_snd, &e_tint, &e_stats, &e_wheels, NULL };
-const PPPortInfo *const fe10_carfns2_pending[] = { &e_sndrel, NULL };
+/* 0x80390D2C (fe_car_snd_release) is registered (docs/082 item 2). It used to be held back because the render walk
+ * faulted after a car change; the cause was not this function: 0x800AF5E0 (the node allocator wrapper the car-model
+ * builder 0x800B15B4 calls) returned nothing in its generated port, so the car's node handles 0x80139320 + 64 car were 0
+ * and the release path's 0x80090228 (CARMDL+2, 1) freed node 0 instead of the car's node, leaving the car's nodes
+ * linked to the released model directory. Fixed by gamecore/ported/overrides/save_slot_valid.c (returns v0).
+ * fe10_carfns2_pending[] is kept, empty, for any future held-back entry. */
+const PPPortInfo *const fe10_carfns2_entries[] = { &e_frame, &e_model, &e_snd, &e_tint, &e_stats, &e_wheels, &e_sndrel, NULL };
+const PPPortInfo *const fe10_carfns2_pending[] = { NULL };

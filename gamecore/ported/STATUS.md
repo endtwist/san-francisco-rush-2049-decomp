@@ -45,12 +45,13 @@ Origin: mechanical translation of byte-matched C. Oracle verdicts (gate rules `d
 | audio_frame_sync | 0x80097798 | context port (data/context_ports.txt). Registering it makes the app's track2 race write the frame display list (Rush2049-Mac GameCoreTests.testHLEFrameFromMirror asserts the DL does NOT change: "DL builders not ported"; verified both ways 2026-11-08). Its allocate path (audio_dma_sync PI DMA + osRecvMesg thread switch) has NO oracle evidence (mipsi REF faults "eret"); only the found-slot path agrees (5 direct lines, VACUOUS). Release once the alloc path is validated and the app lane updates that assertion. |
 | race_finish_place | 0x800D1CE0 | 0x800D1CE0 is served in production by the race lane's hand port race_finish_place (race_adapters.c, docs/066 sec. 13; test_prod.c asserts it since docs/073 sec. 2). The generated port stays out until a gen/ regen (tools/port/regen.sh) adds it to the wave-1 registry, where the hand port then gets the -x cross-check over its cases; until then the race oracle (720/720) is its evidence. |
 
-## Overrides (4)
+## Overrides (5)
 
 - `car_stats_display` -> `overrides/car_stats_display.c`
 - `func_800BDA24` -> `overrides/func_800BDA24.c`
 - `pointer_compare_thunk` -> `overrides/pointer_compare_thunk.c`
 - `pointer_offset_wrapper` -> `overrides/pointer_offset_wrapper.c`
+- `save_slot_valid` -> `overrides/save_slot_valid.c`
 
 ## Functions
 
@@ -414,7 +415,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | camera_collision_check | 0x800AEFE0 | 132 | camera | gen | PASS | V1 | 2/2 |  |  | - |  |  |
 | func_800AF064 | 0x800AF064 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | camera_smooth_lerp | 0x800AF51C | 196 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| save_slot_valid | 0x800AF5E0 | 176 | modes | gen | PASS | V1 | 40/40 |  |  | - |  |  |
+| save_slot_valid | 0x800AF5E0 | 176 | modes | override | PASS | V1 | 40/40 |  |  | - |  |  |
 | save_load_data | 0x800AF690 | 436 | modes | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | func_800AF844 | 0x800AF844 | 124 | unknown | gen | PASS | V1 | 22/22 |  |  | - |  |  |
 | func_800AF8C0 | 0x800AF8C0 | 452 | effects | gen | PASS | V1 | 40/40 |  |  | - |  |  |

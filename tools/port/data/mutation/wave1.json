@@ -328,6 +328,27 @@
 "src": "gamecore/ported/gen/audio/audio_buffer_sync.c",
 "src_sha": "f8fa46c86c2d1aa064a599c069c9b74cba5ec465640e8bf8913c3d870996319e"
 },
+"audio_channel_alloc": {
+"code_lines": 43,
+"equivalent": 2,
+"executed_lines": 43,
+"killed": 5,
+"log": [
+"' + ' -> ' - ' line 26: EQUIVALENT (identical object)",
+"' != ' -> ' == ' line 42: killed",
+"' + ' -> ' - ' line 38: killed",
+"' + ' -> ' - ' line 37: killed",
+"' + ' -> ' - ' line 40: killed",
+"' + ' -> ' - ' line 50: killed",
+"' + ' -> ' - ' line 35: EQUIVALENT (identical object)",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 44: SURVIVED"
+],
+"mutants": 6,
+"sites_executed": 251,
+"sites_total": 251,
+"src": "gamecore/ported/gen/race/audio_channel_alloc.c",
+"src_sha": "a0e1175fc0c96b648ced799f234da3d82e7148ee148a7e0422fdd756dc737480"
+},
 "audio_channel_reset": {
 "code_lines": 20,
 "equivalent": 1,
@@ -1005,18 +1026,18 @@
 "code_lines": 27,
 "equivalent": 1,
 "executed_lines": 23,
-"killed": 0,
+"killed": 6,
 "log": [
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 33: EQUIVALENT (identical object)",
-"' > ' -> ' >= ' line 20: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' == ' -> ' != ' line 25: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' < ' -> ' <= ' line 31: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' - ' -> ' + ' line 33: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' == ' -> ' != ' line 25: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' == ' -> ' != ' line 25: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' == ' -> ' != ' line 25: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car"
+"' > ' -> ' >= ' line 20: killed",
+"' == ' -> ' != ' line 25: killed",
+"' < ' -> ' <= ' line 31: killed",
+"' - ' -> ' + ' line 33: SURVIVED",
+"' == ' -> ' != ' line 25: killed",
+"' == ' -> ' != ' line 25: killed",
+"' == ' -> ' != ' line 25: killed"
 ],
-"mutants": 0,
+"mutants": 7,
 "sites_executed": 13,
 "sites_total": 13,
 "src": "gamecore/ported/gen/camera/camera_reset.c",
@@ -1188,6 +1209,18 @@
 "sites_total": 16,
 "src": "gamecore/ported/gen/camera/camera_update_b.c",
 "src_sha": "b54a62b99504861d60b85865f5ec62f4bbcd16057fd1d8942db42e9a271c3c23"
+},
+"camera_update_c": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 0,
+"log": [],
+"mutants": 0,
+"sites_executed": 0,
+"sites_total": 0,
+"src": "gamecore/ported/gen/camera/camera_update_c.c",
+"src_sha": "a49f26aed77ac931ebb6cf9a60f3af9f63fb6d21f15ce4f8f9a5a355a8f21a45"
 },
 "camera_update_d": {
 "code_lines": 48,
@@ -2673,6 +2706,27 @@
 "sites_total": 17,
 "src": "gamecore/ported/gen/race/func_8008B3C8.c",
 "src_sha": "def9e4d0c49732c416e87386b15d0f4c8bf897046165e72a17b92c750b0db87e"
+},
+"func_8008B424": {
+"code_lines": 8,
+"equivalent": 2,
+"executed_lines": 8,
+"killed": 5,
+"log": [
+"' < ' -> ' <= ' line 17: SURVIVED",
+"' + ' -> ' - ' line 16: EQUIVALENT (identical object)",
+"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 19: killed",
+"' * ' -> ' + ' line 16: killed",
+"' * ' -> ' + ' line 16: killed",
+"' + ' -> ' - ' line 16: EQUIVALENT (identical object)",
+"' * ' -> ' + ' line 16: killed",
+"' + ' -> ' - ' line 16: killed"
+],
+"mutants": 6,
+"sites_executed": 19,
+"sites_total": 19,
+"src": "gamecore/ported/gen/physics/func_8008B424.c",
+"src_sha": "15e6fcff38e776becb3c7ea6f42a9e870b398825c8a0ea85a6f6427346a27a79"
 },
 "func_8008B640": {
 "code_lines": 13,
@@ -7260,18 +7314,18 @@
 "code_lines": 23,
 "equivalent": 0,
 "executed_lines": 23,
-"killed": 0,
+"killed": 8,
 "log": [
-"' == ' -> ' != ' line 30: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' == ' -> ' != ' line 22: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' == ' -> ' != ' line 18: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' == ' -> ' != ' line 26: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"'0x1.0000000000000p-2f' -> '(0x1.0000000000000p-2f * 1.0001f)' line 28: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"'0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)' line 32: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' + ' -> ' - ' line 17: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"'0x1.8000000000000p-1f' -> '(0x1.8000000000000p-1f * 1.0001f)' line 20: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car"
+"' == ' -> ' != ' line 30: killed",
+"' == ' -> ' != ' line 22: killed",
+"' == ' -> ' != ' line 18: killed",
+"' == ' -> ' != ' line 26: killed",
+"'0x1.0000000000000p-2f' -> '(0x1.0000000000000p-2f * 1.0001f)' line 28: killed",
+"'0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)' line 32: killed",
+"' + ' -> ' - ' line 17: killed",
+"'0x1.8000000000000p-1f' -> '(0x1.8000000000000p-1f * 1.0001f)' line 20: killed"
 ],
-"mutants": 0,
+"mutants": 8,
 "sites_executed": 10,
 "sites_total": 10,
 "src": "gamecore/ported/gen/track/func_800D0AA0.c",
@@ -7318,6 +7372,27 @@
 "sites_total": 202,
 "src": "gamecore/ported/gen/unknown/func_800D1004.c",
 "src_sha": "8f2c94c53c374eac899ce37330ca44f2db6a8db78ce3f4ebf87ac9479eaa6bde"
+},
+"func_800D1248": {
+"code_lines": 49,
+"equivalent": 1,
+"executed_lines": 49,
+"killed": 6,
+"log": [
+"' < ' -> ' <= ' line 58: killed",
+"' + ' -> ' - ' line 60: killed",
+"' + ' -> ' - ' line 48: killed",
+"' + ' -> ' - ' line 41: killed",
+"' + ' -> ' - ' line 42: killed",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 24: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 31: SURVIVED",
+"' + ' -> ' - ' line 38: killed"
+],
+"mutants": 7,
+"sites_executed": 76,
+"sites_total": 76,
+"src": "gamecore/ported/gen/unknown/func_800D1248.c",
+"src_sha": "7343fd6ba2a2b018be31223cf715a5f364b9ac1da1fd7920d15a024903e6dad6"
 },
 "func_800D14F4": {
 "code_lines": 40,
@@ -11497,6 +11572,27 @@
 "src": "gamecore/ported/gen/physics/physics_velocity_integrate_a.c",
 "src_sha": "bc776a8639f5f10d9f48a425c387ac8517a5e3647fd1d42946b94ed201635238"
 },
+"physics_velocity_integrate_b": {
+"code_lines": 11,
+"equivalent": 0,
+"executed_lines": 11,
+"killed": 4,
+"log": [
+"' >= ' -> ' > ' line 153: SURVIVED",
+"' + ' -> ' - ' line 151: killed",
+"' + ' -> ' - ' line 150: killed",
+"' + ' -> ' - ' line 152: killed",
+"' != ' -> ' == ' line 153: killed",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 151: SURVIVED",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 150: SURVIVED",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 152: SURVIVED"
+],
+"mutants": 8,
+"sites_executed": 40,
+"sites_total": 40,
+"src": "gamecore/ported/gen/physics/physics_velocity_integrate_b.c",
+"src_sha": "cf49a005024aadac56c61557d16d08918ae5782a3efd2c91e56bdf55f9fb5ddf"
+},
 "physics_velocity_integrate_c": {
 "code_lines": 16,
 "equivalent": 0,
@@ -12271,18 +12367,18 @@
 "executed_lines": 20,
 "killed": 6,
 "log": [
-"' == ' -> ' != ' line 22: killed",
-"' + ' -> ' - ' line 29: killed",
-"' != ' -> ' == ' line 17: killed",
-"' * ' -> ' + ' line 29: killed",
-"' + ' -> ' - ' line 29: killed",
-"' * ' -> ' + ' line 29: killed"
+"' + ' -> ' - ' line 28: killed",
+"' != ' -> ' == ' line 16: killed",
+"' == ' -> ' != ' line 21: killed",
+"' * ' -> ' + ' line 28: killed",
+"' + ' -> ' - ' line 28: killed",
+"' * ' -> ' + ' line 28: killed"
 ],
 "mutants": 6,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/ported/gen/modes/save_slot_valid.c",
-"src_sha": "9c8e99abc3e37eff5487227e1a619e093178c96a112c18a3196fd5282ba34f1c"
+"src": "gamecore/ported/overrides/save_slot_valid.c",
+"src_sha": "bed386f3dcb71eb2a46b5964cf7893e221d20f0070d18bd4d71583241c5849b7"
 },
 "save_validate": {
 "code_lines": 23,
@@ -12304,6 +12400,27 @@
 "sites_total": 81,
 "src": "gamecore/ported/gen/modes/save_validate.c",
 "src_sha": "fe8ac1f4746ab14d8085796c11ba2c84fec0de9db5d4a7fb71af5edacbd37a94"
+},
+"scene_chain_visible": {
+"code_lines": 18,
+"equivalent": 1,
+"executed_lines": 17,
+"killed": 5,
+"log": [
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 23: killed",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 21: killed",
+"' + ' -> ' - ' line 19: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 25: killed",
+"' + ' -> ' - ' line 23: SURVIVED",
+"' + ' -> ' - ' line 21: killed",
+"' + 0 /*TrackNode.flags*/)' -> ' + 4 /*TrackNode.flags*/)' line 19: killed",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 25: SURVIVED"
+],
+"mutants": 7,
+"sites_executed": 20,
+"sites_total": 20,
+"src": "gamecore/ported/gen/track/scene_chain_visible.c",
+"src_sha": "43c01702509a4ff582e87839ff171a682165b74713c7464639df614a3bce03bc"
 },
 "scene_cleanup_slots": {
 "code_lines": 7,
@@ -12379,6 +12496,18 @@
 "sites_total": 11,
 "src": "gamecore/ported/gen/boot_sched/scheduler_recv.c",
 "src_sha": "8c3687443cc28b99fb1a9a80774d2e4bd6f2e4a0f9296c18fe5cfabec994cbdb"
+},
+"select_screen_update": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 0,
+"log": [],
+"mutants": 0,
+"sites_executed": 0,
+"sites_total": 0,
+"src": "gamecore/ported/gen/frontend/select_screen_update.c",
+"src_sha": "fbc160666ff278bd9a97a1e1e4fe6cd32b28454a6a8790aac19cd997598de96c"
 },
 "sfx_position_3d": {
 "code_lines": 57,
@@ -12928,18 +13057,18 @@
 "code_lines": 33,
 "equivalent": 3,
 "executed_lines": 33,
-"killed": 0,
+"killed": 4,
 "log": [
-"' + ' -> ' - ' line 40: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' - ' -> ' + ' line 41: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' + ' -> ' - ' line 40: killed",
+"' - ' -> ' + ' line 41: killed",
 "' + ' -> ' - ' line 36: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 23: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
-"' <= ' -> ' < ' line 44: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' + ' -> ' - ' line 23: killed",
+"' <= ' -> ' < ' line 44: SURVIVED",
 "' + ' -> ' - ' line 39: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 29: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' + ' -> ' - ' line 29: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 22: EQUIVALENT (identical object)"
 ],
-"mutants": 0,
+"mutants": 5,
 "sites_executed": 98,
 "sites_total": 98,
 "src": "gamecore/ported/gen/game_loop/steering_apply.c",

@@ -39,8 +39,22 @@ def sh(cmd, **kw):
 
 
 def body(src, name):
-    i = src.find(' pp_%s(' % name, src.find('mechanically ported'))
+    """[i, j) = the port's own code in SRC (mutation sites and executed lines are counted only there).
+    Generated ports: from the definition after the generator's "mechanically ported" marker up to the
+    thunk. Hand overrides (no marker; e.g. world dust_cloud_effect, particles_update): the whole
+    file from the end of the #include block up to the thunk, so their static helpers count too.
+    Before batch 11 the marker search returned -1 for overrides and the pass measured 0 sites."""
     j = src.find('\nPPRet pp_thunk_%s' % name)
+    if j < 0:
+        j = len(src)
+    mk = src.find('mechanically ported')
+    if mk >= 0:
+        i = src.find(' pp_%s(' % name, mk)
+        if 0 <= i < j:
+            return i, j
+    i = 0
+    for m in re.finditer(r'(?m)^[ \t]*#[ \t]*include\b.*$', src[:j]):
+        i = m.end()
     return i, j
 
 

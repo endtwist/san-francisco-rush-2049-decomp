@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """feed.py — turn a shard's entry captures into gating oracle cases (docs/080).
 
-  feed.py --shard NAME [--names a,b] [--keep K] [--jobs J] [--prune]
+  feed.py --shard NAME [--names a,b] [--runs r1,r2] [--keep K] [--jobs J] [--prune]
 
 Input: dumps/harvest10/NAME/<session>/cap/manifest.tsv (capture.py) and the shard's
 function table tools/harvest/shards/NAME.tsv (oracle part per function).
@@ -24,7 +24,7 @@ Output (one file per shard and part, no two shards share a file; gating, auto-gl
     gamecore/ported/test/cases_gate_harvest_NAME.txt
     gamecore/wave2/<b>/test/cases_gate_harvest_NAME.txt
 --prune deletes captures that no kept line and no finding uses (disk)."""
-import argparse, glob, os, subprocess, sys
+import argparse, glob, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -78,9 +78,32 @@ def oc(br):
     return s
 
 
+MAX_IGNORE = 64     # gamecore/ported/rt/oracle.c ORACLE_MAX_IGN (the oracle exits on more)
+
+
+def ignore_ranges(pokes):
+    """manifest pokes 'ADDR:LEN,..' (one per poke step, so the same bytes repeat when a script pokes
+    them several times) -> the ignore= value: unique, sorted, overlapping / adjacent ranges merged."""
+    rs = []
+    for p in pokes.split(','):
+        a, _, n = p.partition(':')
+        if a and n:
+            rs.append((int(a, 16) & 0x7FFFFF, int(n)))
+    out = []
+    for a, n in sorted(set(rs)):
+        if out and a <= out[-1][0] + out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], a + n - out[-1][0]))
+        else:
+            out.append((a, n))
+    if len(out) > MAX_IGNORE:
+        sys.exit('feed.py: %d distinct poke ranges > oracle limit %d: %s' % (len(out), MAX_IGNORE, pokes))
+    return ','.join('%08X:%d' % (0x80000000 | a, n) for a, n in out)
+
+
 def run(exe, opts, env, cfile, name):
-    r = subprocess.run(['sh', os.path.join(HERE, 'slot.sh'), exe, cfile, '-f', name, '-S'] + opts,
-                       capture_output=True, text=True, env=dict(os.environ, ROOT=ROOT, **env), timeout=3600)
+    # time limit inside the slot: waiting for a slot on a busy machine must not count
+    r = subprocess.run(['sh', os.path.join(HERE, 'slot.sh'), 'timeout', '3600', exe, cfile, '-f', name, '-S'] + opts,
+                       capture_output=True, text=True, env=dict(os.environ, ROOT=ROOT, **env))
     out = {}
     for l in r.stdout.splitlines():
         if l.startswith('SIG '):
@@ -140,7 +163,7 @@ def judge(job):
         if args:
             l += ' ' + args
         if c['pokes'] != '-':
-            l += ' ignore=' + ','.join('%s:%s' % tuple(p.split(':')) for p in c['pokes'].split(','))
+            l += ' ignore=' + ignore_ranges(c['pokes'])
         l += '  # harvest10 %s %s phase=%s frame=%s hit=%s ra=0x%s%s' % (
             c['shard'], c['session'], c['phase'], c['frame'], c['hit'], c['ra'],
             ' poked(precondition)=' + c['pokes'] if c['pokes'] != '-' else '')
@@ -187,12 +210,19 @@ def main():
     ap.add_argument('--keep', type=int, default=4)
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--prune', action='store_true')
+    ap.add_argument('--runs', default='', help='only candidates of these runs (comma list of substrings of the '
+                    'run path under the shard, e.g. race4p/run-20261111): a re-feed after one new session '
+                    'judges only its captures; the baseline is unchanged')
     a = ap.parse_args()
     rows = {r['name']: r for r in read_tsv(os.path.join(HERE, 'shards', a.shard + '.tsv'))}
     want = set(a.names.split(',')) if a.names else None
     cands = {}
-    for man in sorted(glob.glob(os.path.join(ROOT, 'dumps/harvest10', a.shard, '*', 'cap', 'manifest.tsv'))):
-        sess = man.split(os.sep)[-3]
+    sdir = os.path.join(ROOT, 'dumps/harvest10', a.shard)
+    # every run: SESS/cap (first run) and SESS/run-*/cap (later runs, capture.run_dir) at any depth
+    for man in sorted(glob.glob(os.path.join(sdir, '**', 'cap', 'manifest.tsv'), recursive=True)):
+        sess = os.path.relpath(os.path.dirname(os.path.dirname(man)), sdir)
+        if a.runs and not any(x in sess for x in a.runs.split(',')):
+            continue
         for r in read_tsv(man):
             if r['name'].startswith('#') or r['name'] not in rows or (want and r['name'] not in want):
                 continue
@@ -238,15 +268,23 @@ def main():
                     for tok in l.split('  #')[0].split():
                         used.add(tok)
         print('wrote %s (%d lines)' % (os.path.relpath(path, ROOT), sum(len(v) for v in prev.values())))
-    fp = os.path.join(ROOT, 'dumps/harvest10', a.shard, 'findings.txt')
+    fp = os.path.join(ROOT, 'dumps/harvest10', a.shard, 'findings.txt' if not (a.runs or a.names) else
+                      'findings_%s.txt' % time.strftime('%Y%m%d-%H%M%S'))   # a partial feed never overwrites the full list
     with open(fp, 'w') as f:
         f.write('# C != ROM on a real entry capture (harvest10 feed, shard %s). Diagnose; never gating as-is.\n' % a.shard)
         for part, l in allfinds:
             f.write('%s\t%s\n' % (part, l))
     print('findings: %d -> %s' % (len(allfinds), os.path.relpath(fp, ROOT)))
     if a.prune:
+        # a capture is in use if ANY harvest case file of any part / shard references it (not just
+        # the files this run wrote), or a finding of this run does
+        for cf in (glob.glob(os.path.join(ROOT, 'gamecore/ported/test/cases_gate_harvest_*.txt')) +
+                   glob.glob(os.path.join(ROOT, 'gamecore/wave2/*/test/cases_gate_harvest_*.txt'))):
+            for l in open(cf):
+                for tok in l.split('  #')[0].split():
+                    used.add(tok)
         n = 0
-        for b in glob.glob(os.path.join(ROOT, 'dumps/harvest10', a.shard, '*', 'cap', '*.bin.gz')):
+        for b in glob.glob(os.path.join(sdir, '**', 'cap', '*.bin.gz'), recursive=True):
             rel = '${ROOT}/' + os.path.relpath(b, ROOT)
             if rel not in used:
                 os.remove(b)

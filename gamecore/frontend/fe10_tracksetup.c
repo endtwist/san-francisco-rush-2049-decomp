@@ -771,6 +771,13 @@ void fe_track_setup(void)
     CV(0x800B8374u, "", "particle_lifetime_set", 0);
     CV(0x8038C93Cu, "", "fe_track_screen_objects", 0);
     pp_st_u32(0x803B7CD0u, CI(0x800B37E8u, "iiii", "sound_control", 4, A(0), A(0), A(0x803B7A6Cu), A(0x11)));
+    /* 0x800B37E8 spills its a1 (0) into this frame's home slot sp + 4 (sw a1, 0x44 / sh, frame 0x40).
+     * That word is the slot 0x8038A820 reads its alpha byte from later in the frame
+     * (fe10_track.c stack_residue()): on the set-up frame the ROM's residue is this 0
+     * (docs/081 D5: sbs race1p frame 327, byte 0x802F114F; emulator watch of the
+     * game-thread slot 0x80031C4C, docs/076 sec. 11). A C callee has no ROM frame,
+     * so the spill is mirrored here. */
+    pp_st_u32(fp + 4, 0);
 
     /* the selection's index among the accepted venues */
     {

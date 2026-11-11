@@ -16,9 +16,6 @@ CALLSIG 0x80018E2C func_80096238.c # call "ii" vs registry port "i" (more args)
 CALLSIG 0x80096238 resource_update_global.c # call "i" vs registry port "" (more args)
 CALLSIG 0x80096238 init_wait_completion.c # call "i" vs registry port "" (more args)
 CALLSIG 0x800AED64 camera_collision_check.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
-CALLRET 0x800AF5E0 save_load_data.c # pp_call_i reads a void return
-CALLRET 0x800AF5E0 func_800B08FC.c # pp_call_i reads a void return
-CALLRET 0x800AF5E0 func_800B0A88.c # pp_call_i reads a void return
 CALLSIG 0x800B3704 sound_control.c # call "iiii" vs registry port "iii" (more args)
 CALLSIG 0x800B3704 ambient_sound_set.c # call "iiii" vs registry port "iii" (more args)
 CALLSIG 0x800B0F68 camera_shake_start.c # call "iiiii" vs registry port "iiii" (more args)
@@ -36,8 +33,6 @@ CALLSIG 0x800D6160 func_800D7634.c # call "ii" vs registry port "i" (more args)
 CALLSIG 0x800D6E00 func_800D7634.c # call "ii" vs registry port "i" (more args)
 CALLSIG 0x800B5F88 func_800DB1E0.c # call "ii" vs registry port "i" (more args)
 CALLSIG 0x800BE7BC game_results_exit.c # call "iiii" vs registry port "iii" (more args)
-CALLRET 0x800AF5E0 audio_frame_update.c # pp_call_i reads a void return
-CALLRET 0x800AF5E0 music_seq_load.c # pp_call_i reads a void return
 CALLSIG 0x800B0F68 sound_bank_unload.c # call "iiiii" vs registry port "iiii" (more args)
 CALLSIG 0x800B466C voice_stop_2.c # call "iiii" vs registry port "ii" (more args)
 CALLSIG 0x800A2504 voice_stop_2.c # call "iiii" vs registry port "iii" (more args)

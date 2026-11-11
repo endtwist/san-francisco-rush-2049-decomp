@@ -65,8 +65,8 @@ def main():
         kn = os.path.join(ROOT, 'gamecore/ported/known_failures.txt') if part == 'wave1' else \
             os.path.join(os.path.dirname(exe), 'known.txt')
         brf = os.path.join(wd, 'branches_%s.txt' % part.replace('/', '_'))
-        subprocess.run(['sh', os.path.join(HERE, 'slot.sh'), exe, cf, '-f', ','.join(names), '-r', rep, '-k', kn, '-C', brf] + opts,
-                       capture_output=True, text=True, env=dict(os.environ, ROOT=ROOT, **env), timeout=7200)
+        subprocess.run(['sh', os.path.join(HERE, 'slot.sh'), 'timeout', '7200', exe, cf, '-f', ','.join(names), '-r', rep, '-k', kn, '-C', brf] + opts,
+                       capture_output=True, text=True, env=dict(os.environ, ROOT=ROOT, **env))
         if os.path.exists(rep):
             for r in read_tsv(rep):
                 after[r['name']] = r

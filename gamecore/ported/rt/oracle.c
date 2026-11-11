@@ -334,7 +334,10 @@ typedef struct { char k; uint32_t a; uint32_t v; } POp;
 static POp g_pops[64], g_pre[64];
 static int g_npops, g_npre;
 static char g_regs[512], g_pregs[512];
-static uint32_t g_ign_a[16], g_ign_n[16]; static int g_nign;
+/* ignore= ranges: tools/harvest/feed.py merges duplicates; more than ORACLE_MAX_IGN (or an
+ * ignore= value longer than the option buffer) is a hard error, never a silent truncation */
+#define ORACLE_MAX_IGN 64
+static uint32_t g_ign_a[ORACLE_MAX_IGN], g_ign_n[ORACLE_MAX_IGN]; static int g_nign;
 static uint32_t g_stop_addr; static int g_stop_k, g_stop_n, g_stopped;
 static uint32_t g_inj_v[32]; static int g_inj_n;
 static uint32_t g_os_stubs[256]; static int g_nos;
@@ -1066,9 +1069,16 @@ int main(int argc, char **argv)
             g_stop_k = 1;
             while ((t = strtok_r(NULL, ":", &sv)) && g_inj_n < 32) g_inj_v[g_inj_n++] = (uint32_t)strtoul(t, 0, 16); }
           g_nign = 0;
-          if (opt(line, "ignore=", b, sizeof b)) { char *sv = NULL;
-            for (char *t = strtok_r(b, ",", &sv); t && g_nign < 16; t = strtok_r(NULL, ",", &sv)) {
-              unsigned a, n; if (sscanf(t, "%x:%u", &a, &n) == 2) { g_ign_a[g_nign] = a & 0x7FFFFF; g_ign_n[g_nign++] = n; } } } }
+          { static char ib[ORACLE_MAX_IGN * 24];
+            if (opt(line, "ignore=", ib, sizeof ib)) { char *sv = NULL;
+              if (strlen(ib) >= sizeof ib - 1) {
+                  fprintf(stderr, "oracle: ignore= value too long (> %zu chars) in: %.200s\n", sizeof ib - 2, line); exit(2); }
+              for (char *t = strtok_r(ib, ",", &sv); t; t = strtok_r(NULL, ",", &sv)) {
+                unsigned a, n; if (sscanf(t, "%x:%u", &a, &n) != 2) {
+                    fprintf(stderr, "oracle: bad ignore= range '%s' in: %.200s\n", t, line); exit(2); }
+                if (g_nign >= ORACLE_MAX_IGN) {
+                    fprintf(stderr, "oracle: more than %d ignore= ranges in: %.200s\n", ORACLE_MAX_IGN, line); exit(2); }
+                g_ign_a[g_nign] = a & 0x7FFFFF; g_ign_n[g_nign++] = n; } } } }
         if (is_cap) {
             unsigned parent = 0; int maxh = 4, skip = 0;
             sscanf(line + off, "%x %d %d", &parent, &maxh, &skip);

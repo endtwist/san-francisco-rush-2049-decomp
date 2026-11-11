@@ -5,7 +5,7 @@ Lane harvest10. Owned: `tools/harvest/`, the harvest case files
 `dumps/harvest10/` (local, gitignored), `docs/080-*`. Read with docs/059 (oracle gate, evidence levels,
 VACUOUS), docs/070 (count), docs/079 (reach map, `tools/coverage/`).
 
-Status: **phase 1 — shared tooling, shards, pilot.** The worklist is split into four shards that run in
+Status: **phase 1 — shared tooling, shards, pilot; batch 11 tooling fixes in sec. 8.** The worklist is split into four shards that run in
 parallel (sec. 4); their results go into sec. 6 as they land.
 
 ## 1. Problem
@@ -51,7 +51,7 @@ Also: `-S` signature lines now carry `ret=` (the REF return value), used by the 
 | `worklist.py` | `tools/coverage/data/gaps.tsv` x `evidence.tsv` x `reach/*.tsv` -> `data/worklist.tsv` (VACUOUS first, then V1, each by gap score = feature impact x severity x log calls), `data/worklist_dropped.tsv` (+ why), `shards/<shard>.tsv`. Exclusions: `data/exclude.tsv` (fe10 / load10 / crash10 functions), the ovl1 menu overlay (fe10), lane-level rows with no registry port |
 | `emu/caphook.c`, `emu/patch_cap.py`, `emu/build.sh` | entry capture compiled into a private copy of `harness/m64core-dbg` (on top of the cov10 call counter; harness/ is never touched). Core in `/tmp/m64-harvest10`, per shard copy in `/tmp/m64-harvest-<shard>` |
 | `tools/coverage/emu/m64cov.c` | the cov10 frontend, extended: with `M64COV_CAPTARGETS` it arms the captures, reports frames / phases / pokes to the hook (optional symbols: the plain cov10 core still works) |
-| `capture.py` | per function the sessions where the game enters it most (default 3), runs each session (cov10 scripts, or `tools/harvest/sessions/` first) from power-on in the shard's emulator |
+| `capture.py` | per function the sessions where the game enters it most (default 3), runs each session (cov10 scripts, or `tools/harvest/sessions/` first) from power-on in the shard's emulator. Never deletes an earlier run (batch 11): the first run of a session is `<session>/`, every later one `<session>/run-YYYYmmdd-HHMMSS/` (sec. 8) |
 | `feed.py` | each capture -> candidate `entry` line, judged ROM vs C by the part's oracle (`-S`); kept only if it agrees and adds evidence; C != ROM -> `dumps/harvest10/<shard>/findings.txt` |
 | `eval.py` | reruns the part oracle over all gating lines of the shard's functions; `eval/eval.tsv` before -> after; `eval/branches_<part>.txt` (unexecuted outcomes, input of the next capture round) |
 | `run.sh --shard NAME` | capture -> feed -> eval for one shard |
@@ -187,7 +187,7 @@ exposed it. After the fix every 3P/4P capture agrees and wave2/world passes 46/4
 - func_8008705C 5/8, track_geometry_process 68/100, func_8008A148 11/16, func_80099B30 3/4: round 1 caught the
   missing outcomes in race2p (guided captures, frontend frames 388-590), but re-running a session under the
   SAME name replaces its directory (capture.py) and those captures were lost; four later re-runs
-  (render_b_*, render_c_*) never sampled those activations again. Re-run sessions only under a new name.
+  (render_b_*, render_c_*) never sampled those activations again. Re-run sessions only under a new name. (Fixed in batch 11, sec. 8: re-runs go to `<session>/run-*/`.)
 - high_scores_display, game_results_render, particle_render: every capture is "not run" by the oracle (REF
   invalid / skipped), so no capture can add evidence; not diagnosed further.
 - render_display_list 103/194, Input_ProcessGameplayPad 52/114, func_80109468 65/114, race_setup_1 38/74,
@@ -337,7 +337,7 @@ unreachable (a2 comes from `lbu`), its other outcomes need controller-pak states
 lines only.
 
 Tooling fixed: `feed.py` keeps earlier kept lines (incl. `direct`) on re-feed and protects referenced
-captures on prune. Remaining hazard: `capture.py` deletes a session's directory on re-capture.
+captures on prune. Remaining hazard: `capture.py` deletes a session's directory on re-capture (fixed in batch 11, sec. 8).
 
 Mutation NOT valid yet: the finishing run called `mutgate.py --names` without first running
 `gather_cases.py` (sec. 7), so wave 1 reported 0/0 mutants; vehicle `func_8010D680` 2/5. Re-run with
@@ -448,3 +448,96 @@ GC_BUILD_DIR=... python3 tools/port/gather_cases.py $GCB/ported/cases_all.txt $G
 GC_BUILD_DIR=... python3 tools/port/mutgate.py --names a,b --per 8     # wave 1 V3 (mutgate_w2.py for wave 2)
 GC_BUILD_DIR=... python3 tools/port/report.py                          # the count
 ```
+
+## 8. Batch 11: tooling lane (pipeline fixes from batch 10, then used)
+
+Owner: lane "tooling" (batch 11). Build dirs: `/tmp/tool-base` (fresh full ported + wave-2 build at the start,
+the "before" count), `/tmp/tool-g1` (the gate). Local logs and run scripts: `dumps/harvest10/tooling/`.
+
+### 8.1 Fixes
+
+| problem (batch 10) | fix |
+|---|---|
+| `capture.py` re-run of a session wiped `dumps/harvest10/<shard>/<session>/` (render lost its round-1 race2p captures) | `capture.run_dir()`: the first run of a session is `<session>/`, every later run `<session>/run-YYYYmmdd-HHMMSS[-n]/` (atomic mkdir, never reused, never deleted); the emulator scratch dir is per run too. `feed.py` globs every `**/cap/manifest.tsv` under the shard (session = run path), `--prune` walks every run and keeps any capture referenced by ANY `cases_gate_harvest_*.txt` of any part (it used to look only at the files it had just written) |
+| `mutgate_w2.py` measured 0 sites in wave-2 hand overrides: `body()` looked for the generator's "mechanically ported" marker | `body()`: generated ports as before; a file without the marker is measured from the end of its `#include` block to the thunk (static helpers count). 39 VALIDATED hand overrides (loop 16, ui 6, world 17) had no valid record and are measured now (8.3) |
+| `fninfo.tsv` had no ROM size for most wave-2 MusyX ports, so `capture.py` never armed a guided capture for them (the shard used its own wrapper `shards/musyx_capture.py`) | `tools/port/fninfo.py` adds the ROM range each wave-2 port header states (`function : NAME  ROM addr 0x...  size N`): 185 sizes (all musyx; loop/ui/vehicle/world were already covered; only `osAiSetFrequency` has none), incl. 0x80021150 (728), 0x80020A04 (932), 0x80012D18 (3148). The wrapper is marked superseded. The oracle reads the same table (`-z`): the musyx evidence was unchanged by it (286 VALIDATED / 60 VACUOUS before and after) |
+| 3P / 4P sessions (`race4p`, `misc_race3p`, `render_3p`, `render_4p`) raced on venue 14 (STUNT 1) | not a script bug: the shipped SELECT MODE has no 3P / 4P SINGLE RACE (8.2). `_mp_race_enable.inc` pokes the menu enable byte (precondition); every such script checks the venue in its race phase (`waitw 8014978C FF000000 VV000000 5`: trace `ok` / `TIMEOUT`) |
+| feed lines carried the same `ignore=` range once per poke step (up to 13x `8002C630:1`), and the oracle silently kept only the first 16 ranges (and silently truncated an `ignore=` value longer than its 511-byte buffer) | `feed.ignore_ranges()`: unique, sorted, overlapping / adjacent merged (11 existing lines rewritten, max 2 ranges now); `oracle.c`: `ORACLE_MAX_IGN` 64, its own buffer, exit 2 with a message on more ranges, a too-long value or a malformed range |
+| a mutation run in a stale build dir (objects other lanes added since the build: LINK ERROR on every mutant) was archived as 0/0 over valid records (walls: camera_reset, func_800D0AA0, steering_apply) | `mutarchive.py` refuses a result with 0 mutants whose log shows LINK ERROR / coverage build failed / no source (prints `NOT archived: failed run`); `--drop-invalid` removed the 3 such entries. It fired again in this batch: `save_slot_valid.c` (another lane) landed after the `/tmp/tool-base` build and the wave-1 pass linked against the live source list; nothing was archived from it |
+| machine-wide slots: long jobs of other lanes kept winning the mkdir race against older waiters | `slot.sh` serves waiters first come, first served (ticket queue `/tmp/harvest-slots/queue`). Note in the file: replace it with `mv`, never rewrite in place (a running `sh` re-reads its script by byte offset) |
+
+### 8.2 3P / 4P: the menu has no track race
+
+`fe_mode_enabled` 0x80399394 (gamecore/boot/boot_mode.c) returns s8 `0x803B4679[players * 7 + mode]`. In every
+frontend capture (fresh profile):
+
+| players | SINGLE RACE | 1 | 2 | 3 | STUNT | OBSTACLE | BATTLE |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0 |
+| 2 | 1 | 1 | 0 | 0 | 1 | 0 | 1 |
+| 3, 4 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
+
+So with 3 or 4 players the cursor lands on STUNT and SELECT TRACK on STUNT 1 (venue 14): the batch-10 "4P T1"
+race was a 4P stunt. No input reaches a 3P / 4P track race. `tools/coverage/sessions/_mp_race_enable.inc` pokes
+`0x803B468E` / `0x803B4695` (SINGLE RACE of rows 3 / 4) to 1 on the players screen; the race then runs the game's
+own code with 3 / 4 local players. The poke is menu data, never an output of a tested function; feed.py turns it into
+`ignore=803B468E:1,803B4695:1`. Measured venues: race4p 0 (TRACK 1), race3p 2 (TRACK 3), misc_race3p 0, render_3p 1,
+render_4p 3, musyx_g_race4p / render_b_race4p (include race4p) 0; the old input-only path is kept as `stunt4p`
+(venue 14). In 3P / 4P, pause QUIT goes straight to state 0x02000000, so the scripts' GAME OVER steps time out
+(2 TIMEOUTs, harmless).
+
+### 8.3 Results
+
+**MusyX guided captures (fninfo sizes).** 75 musyx-shard functions got a ROM size from the headers (the
+"159" of the batch-10 note counted every port, not the shard); 54 of them were below V2 and were armed in
+6 sessions (`musyx_g_race1p`, `_race4p` (stopped: the 4P race with 54 guided targets ran at ~1 frame/s on the
+loaded machine; its 119 captures were used), `_jukebox`, `_crash`, `_t5`, `_battle5`; all in `run-*` dirs):
+768 captures, 3,636 candidate lines, **2 kept, 0 findings**. func_8001EF8C 12 -> 13 of 18 outcomes;
+func_80021150 one more line (no new outcome). No function moved: rounds 3-4 of sec. 6.y had already run
+guided captures through the wrapper, and the missing outcomes are game data the scripts never produce
+(LFO controllers, portamento, combine modes 1/2: sec. 6.y).
+
+**3P / 4P track races.** Recaptured in `<session>/run-20261111-094920/` (the earlier STUNT-1 captures stay where
+the case lines point): walls race4p (80 targets, 310 captures), render_3p / render_4p (32, 121 / 111), misc_race3p
+(117, 320); fed with `feed.py --runs` (only those runs' candidates). **22 new lines, 0 findings**: walls
+func_8008B424 4, input_deadzone_apply 2, func_800E7134 1, entity_update_callback 1 (pads 3-4 analog paths);
+render camera_fov_control, func_80109468, camera_look_at_point, skid_mark_render 1 each; misc func_8009F058 3,
+string_copy_format 3, menu_options_screen 2, func_800F56E0 1 (-> V2), func_80109F54 1.
+
+**Mutation.** Wave 2 (`mutgate_w2.py --names`, `/tmp/tool-base`): loop 18 functions 90/126, ui 7 32/42, world 18
+96/127, musyx 31 9/10 (28 of them have no mutable executed site). Wave 1 (`mutgate.py --names`, after the fresh
+`/tmp/tool-g1` ported run, i.e. `gather_cases.py` had just put every harvest line into `cases_all.txt`): 65 V2
+functions without a valid record + the 4 walls functions, 43/54 killed; 57 have no mutable executed site (0
+sites: thunks, constant returns). **21 functions V2 -> V3** (list and kill rates: docs/070 2026-11-11). Below
+80 %: physics_velocity_integrate_b 4/8, scene_chain_visible 5/7; loop RaceStateMachine_Update 5/8,
+func_800B4FB0 6/8, func_800DB1E0 3/8, func_800EF288 3/7, func_80100564 6/8, func_80106B3C 6/8,
+func_8010A7A4 4/7, game_results_exit 4/8, game_results_update 3/7, slot_state_lookup 4/8; ui
+attract_video_handler 4/8, explosion_effect 3/6, func_800DD0C0 6/8; world camera_look_at_point 5/8,
+display_list_flush 4/8, dust_cloud_effect 5/8, func_800D348C 4/8, func_80105480 6/8, func_80105EA8 5/8,
+func_80108AB0 5/8, func_8010B5D0 5/8, particle_render 5/7, skid_mark_render 5/7. `car_stats_display` (wave-1
+override) still measures 0 executed lines in `mutgate.py`'s instrumented run although it is V2: not diagnosed
+(mutgate.py is not this lane's file).
+
+**Count** (docs/070 2026-11-11): V2+ 802 -> **803**, V3 501 -> **522**, VACUOUS 265 -> 265.
+**Reach map** (`tools/coverage`, 16 sessions, evidence from `/tmp/tool-g1`): 1,343 entered; gaps (entered, below
+V3) 1,009 -> **909** (docs/079 sec. 4 regenerated; most of the drop is the committed evidence snapshot catching up
+with the batch-10 harvest).
+
+### 8.4 Commands (batch 11)
+
+```
+python3 tools/port/fninfo.py                                     # + wave-2 header sizes
+GC_BUILD_DIR=... python3 tools/harvest/capture.py --shard S --names ... --sessions s1,s2 --sessions-per-fn 99
+sh tools/harvest/slot.sh sh -c "python3 tools/harvest/feed.py --shard S --runs race4p/run-2026 --names ... --jobs 1"
+GC_BUILD_DIR=... python3 tools/port/mutgate_w2.py <batch> --names ... --per 8      # hand overrides measured now
+python3 tools/port/mutarchive.py --drop-invalid                  # failed-run 0/0 entries out of the archive
+sh tools/harvest/slot.sh timeout 5400 python3 tools/coverage/run_sessions.py race4p race3p stunt4p --gfx null
+python3 tools/coverage/reachmap.py build; python3 tools/coverage/reachmap.py evidence --build-dir /tmp/tool-g1; sh tools/coverage/run_all.sh
+```
+
+Lessons: (1) put a job's time limit inside the slot (`slot.sh timeout N cmd`), never around it: on a loaded machine
+the wait for a slot ate a 1800 s limit and killed a coverage session the moment it started (capture.py, feed.py
+and eval.py now do this); (2) a whole feed / eval in ONE slot (`HARVEST_IN_SLOT`, nested slot.sh calls reuse it)
+instead of one slot per oracle call (108 queue waits for one musyx feed); (3) the cov10 core stalls at the pause
+of a 4P track race (2 of 2 runs, glide and null), the harvest core does not; (4) `eval.py --names` rewrites
+`eval.tsv` / `branches_*.txt` with only those names (the musyx `eval.tsv` was merged back by hand).

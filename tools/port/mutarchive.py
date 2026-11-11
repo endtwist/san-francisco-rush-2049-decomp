@@ -24,7 +24,10 @@ archive, counting an archived entry ONLY while its source still has that sha
     --backfill   archive a result only for functions whose source has not been
                  modified since that JSON was written (mtime), for results
                  produced before this tool existed
-Entries merge into the existing archive per function (newest run wins).
+Entries merge into the existing archive per function (newest run wins), except a result
+whose run failed (0 mutants and LINK ERROR / coverage build failed / no source in its log):
+that is refused, so a stale-build run never replaces a valid record with 0/0.
+  mutarchive.py --drop-invalid   remove such entries already in the archive (batch 11 clean-up)
 mutgate.py / mutgate_w2.py call this at the end of every run.
 """
 import glob, hashlib, json, os, sys
@@ -58,16 +61,31 @@ def source_of(part, name, entry, w1):
     return None
 
 
+INVALID = ('LINK ERROR', 'coverage build/run failed', 'no source/compile command found')
+
+
+def invalid(e):
+    """a result that measured nothing because the RUN failed (a stale build dir: LINK ERROR on every
+    mutant; no coverage build; no source), not because the function has no mutable executed site.
+    Never archived: it would replace a valid record with 0/0 (docs/080 sec. 6.1, batch 11)."""
+    return e.get('mutants', 0) == 0 and any(any(x in l for x in INVALID) for l in e.get('log', []))
+
+
 def archive(part, path, backfill, w1):
     data = json.load(open(path))
     t = os.path.getmtime(path)
     ap = os.path.join(ARCH, part + '.json')
     old = json.load(open(ap)) if os.path.exists(ap) else {}
-    n = skipped = 0
+    n = skipped = bad = 0
     for name, e in data.items():
         src = source_of(part, name, e, w1)
         if not src or not os.path.exists(src):
             skipped += 1
+            continue
+        if invalid(e):
+            bad += 1
+            print('mutarchive: %-14s %s NOT archived: failed run (%s)' % (part, name, next(
+                l for l in e['log'] if any(x in l for x in INVALID))[:90].replace('\n', ' ')))
             continue
         if backfill and os.path.getmtime(src) > t:
             skipped += 1      # changed since that run: not this source's evidence
@@ -80,11 +98,22 @@ def archive(part, path, backfill, w1):
     os.makedirs(ARCH, exist_ok=True)
     with open(ap, 'w') as f:
         json.dump(old, f, indent=0, sort_keys=True)
-    print('mutarchive: %-14s %4d entries archived from %s (%d skipped)' % (part, n, path, skipped))
+    print('mutarchive: %-14s %4d entries archived from %s (%d skipped, %d failed runs refused)' % (part, n, path, skipped, bad))
 
 
 def main():
     a = sys.argv[1:]
+    if '--drop-invalid' in a:
+        for ap in sorted(glob.glob(os.path.join(ARCH, '*.json'))):
+            d = json.load(open(ap))
+            bad = sorted(n for n, e in d.items() if invalid(e))
+            for n in bad:
+                del d[n]
+            if bad:
+                with open(ap, 'w') as f:
+                    json.dump(d, f, indent=0, sort_keys=True)
+            print('mutarchive: %s: dropped %d failed-run entries %s' % (os.path.basename(ap), len(bad), ' '.join(bad)))
+        return 0
     backfill = '--backfill' in a
     gcbs = [a[i + 1] for i, x in enumerate(a) if x == '--gcb']
     parts = [a[i + 1] for i, x in enumerate(a) if x == '--part']

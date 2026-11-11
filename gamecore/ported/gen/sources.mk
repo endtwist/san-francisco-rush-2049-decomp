@@ -354,7 +354,6 @@ PP_GEN_SRCS := \
   gen/camera/camera_collision_check.c \
   gen/unknown/func_800AF064.c \
   gen/camera/camera_smooth_lerp.c \
-  gen/modes/save_slot_valid.c \
   gen/modes/save_load_data.c \
   gen/unknown/func_800AF844.c \
   gen/effects/func_800AF8C0.c \
@@ -930,5 +929,6 @@ PP_GEN_SRCS := \
 PP_OVR_SRCS := \
   overrides/pointer_offset_wrapper.c \
   overrides/pointer_compare_thunk.c \
+  overrides/save_slot_valid.c \
   overrides/func_800BDA24.c \
   overrides/car_stats_display.c \

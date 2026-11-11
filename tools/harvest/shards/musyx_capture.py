@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """musyx_capture.py — capture.py for the musyx shard with ROM sizes for the wave-2 MusyX ports.
 
+SUPERSEDED (batch 11): tools/port/fninfo.py now reads the same wave-2 port headers, so
+tools/port/data/fninfo.tsv carries these sizes and plain capture.py arms the guided captures.
+Kept for the rounds 3-4 command lines of docs/080; it adds nothing any more.
+
   musyx_capture.py [capture.py args]      (same arguments as tools/harvest/capture.py)
 
 capture.py gives a function a guided capture (follow the activation to its return, record its

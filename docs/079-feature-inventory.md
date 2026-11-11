@@ -8,9 +8,9 @@ Read with docs/070 (evidence count), docs/059 (oracle gate) and docs/056 sec. 3.
 
 ## 1. Result in one paragraph
 
-14 scripted emulator sessions (111,805 game frames, about 62 minutes of play at 30 frames/s) drive
+16 scripted emulator sessions (123,483 game frames, about 69 minutes of play at 30 frames/s; batch 11 added race3p, stunt4p and made race4p a real 4P track race) drive
 the real ROM from power-on through 37 of the 46 inventoried features (several only partly):
-1P/2P/4P races, practice, ghost, circuit, stunt, 2P battle, pause (walk, RESTART, QUIT), results
+1P/2P races, 3P/4P track races (menu enable poke) and 4P stunt, practice, ghost, circuit, stunt, 2P battle, pause (walk, RESTART, QUIT), results
 with name entry and best laps, RACE AGAIN, attract/demo, the OPTIONS/AUDIO/VIDEO/RECORDS screens,
 CHEATS (main-menu code plus five cheat codes), Controller Pak player creation (a note is written to
 the pak image), no-pak and Rumble Pak boots. A counter built into a private emulator core logs every
@@ -22,6 +22,11 @@ the docs/070 report and the hand-port lanes' own levels together (sec. 3.3). 193
 ports checked end to end only. 70 have no port and no evidence anywhere (UNPORTED). 127 are platform
 code (shims 36, libgcc 3, libultra 88). That leaves 1,009 entered functions below V3. 116 V3
 functions were never entered.
+**Refresh 2026-11-11 (batch 11, tooling lane; evidence from `/tmp/tool-g1`, docs/070 batch-11 section; sessions
+race3p / stunt4p added, race4p a real 4P track race, sec. 3.1.1):** entered 1,343; V3 434, V2 241, V1 307,
+VACUOUS 57, UNTESTED 7, KFAIL 2, LANE 96, E2E 4, SHIM 36, NATIVE 3, PLATFORM 88, UNPORTED 68: **909 entered
+functions below V3** (sec. 4 tables and the top-30 ranking are regenerated; the paragraph above and the hand-grouped
+sec. 7 list are the batch-10 text).
 The ranked worklist is in sec. 7. Its top three items:
 - the ovl1 front end: 55 entered functions with no port, led by car select 0x8039D494 / 0x80390DCC;
 - wall and track collision around the (V3) face-contact port: `track_collision_edge` 0x8009DD18,
@@ -55,26 +60,26 @@ lock tables of docs/047 and docs/054, and the docs of each lane (043, 046-049, 0
 
 | feature | impact | entry from boot | anchors | sessions/phases | status |
 |---|---|---|---|---|---|
-| boot: Power-on boot, threads, scheduler, resource loader | 5 | power on | 0x800020F0 LANE-, 0x800FD464 LANE+, 0x800CA3B4 V1+, 0x800FD238 V1+, 0x800AC75C LANE-, 0x80097798 LANE+, 0x80097164 V3+, 0x800E7808 LANE- | */boot, */nopak_boot | reached |
+| boot: Power-on boot, threads, scheduler, resource loader | 5 | power on | 0x800020F0 LANE-, 0x800FD464 LANE+, 0x800CA3B4 V1+, 0x800FD238 V2+, 0x800AC75C LANE-, 0x80097798 LANE+, 0x80097164 V3+, 0x800E7808 LANE- | */boot, */nopak_boot | reached |
 | title: Title screen, PRESS START, legal/licence text | 5 | boot -> state 0x8 | 0x800FD024 V1+, 0x8038F454 LANE+ | attract/title | reached |
 | attract_demo: Attract mode / demo races (no input at title) | 3 | title, no input ~20 s | - | attract/attract | reached |
 | frontend_menus: Front end: MAIN MENU, PLAYER n, SELECT MODE, SELECT TRACK, car select | 5 | title START -> 0x10 -> 0x20 -> 0x40 -> 0x80 -> 0x100 | 0x80390418 LANE+, 0x8039842C LANE+, 0x80399D10 LANE+, 0x8038E5DC LANE+, 0x803A1EAC LANE+, 0x800A04C4 V1+, 0x803ADDA8 LANE+, 0x803A6B50 LANE+ | */frontend, */frontend2, */mode, */menu_after, */after | reached |
 | race_load: Race loading (track/car resources, 0x80000 -> 0x200000) | 5 | car select A | 0x800FBF88 V3+ | */load, */restart_load | reached |
 | race_1p: Single race, 1 player (6 tracks, 3 laps, drones, finish) | 5 | SELECT MODE SINGLE RACE -> track -> car | 0x800FBF88 V3+, 0x800D24C8 V3+, 0x800D1CE0 V3+, 0x800D2054 V3+, 0x800D2458 V3+, 0x800ECC18 V3+, 0x800D0424 V3+, 0x800E2AC4 V3+, 0x800E4B58 V3+ | race1p/race, race1p/finish | reached (TRACK 1 only; tracks 2-6 not yet scripted) |
 | physics_ai: Car physics, collisions, drones (AI), respawn | 5 | any race | 0x800D0424 V3+, 0x800CF06C V3+, 0x800E23A4 V3+, 0x800E1C30 V3+, 0x800E1AA0 V3+, 0x800E15A0 V3+, 0x800E1540 V3+, 0x800E114C V3+, 0x800C6404 V3+, 0x800C6AA0 V3+, 0x800BCEE4 V3+, 0x800C5644 V3+, 0x800E2F00 V3+, 0x800E31D4 V3+, 0x800CED3C V3+, 0x800E4B58 V3+, 0x800E398C V3+, 0x800E451C V3+, 0x800E4300 V3+ | race1p/race, race4p/race | reached |
-| track_world: Track render, streaming/culling, animated objects, water, collision | 5 | any race | 0x800A377C V1+, 0x8009C8F0 V1+, 0x80096734 V1+, 0x8009DC50 VACUOUS+, 0x8009DD18 VACUOUS+, 0x800C5644 V3+ | race1p/race | reached (TRACK 1) |
+| track_world: Track render, streaming/culling, animated objects, water, collision | 5 | any race | 0x800A377C V1+, 0x8009C8F0 V1+, 0x80096734 V1+, 0x8009DC50 V2+, 0x8009DD18 V3+, 0x800C5644 V3+ | race1p/race | reached (TRACK 1) |
 | hud_race: Race HUD: speed, place, lap, clock, minimap, splits, WRONG WAY | 5 | any race | - | race1p/race | reached |
 | camera: Per-player cameras (VIEW button cycles views) | 4 | race, C-buttons / VIEW | - | race1p/race, race4p/race | partial (default view only; VIEW button not pressed in any session) |
 | pause: Pause menu (CONTINUE OPTIONS CONTROLS AUDIO VIDEO RUMBLE PAK RESTART QUIT) | 4 | race START | - | */pause | reached (walk + resume; sub-screens not opened) |
 | restart_quit: RESTART and QUIT from pause; RACE AGAIN from results | 4 | pause -> RESTART / QUIT | - | */pause_restart, */pause_quit, */race_again | reached |
-| results_hiscore: Results, best-laps table, GAME OVER menu, high-score name entry | 4 | finish a race | 0x80101D84 V1+, 0x800D1CE0 V3+ | race1p/finish, race1p/name_entry, race1p/results, race2p/results | reached |
+| results_hiscore: Results, best-laps table, GAME OVER menu, high-score name entry | 4 | finish a race | 0x80101D84 V3+, 0x800D1CE0 V3+ | race1p/finish, race1p/name_entry, race1p/results, race2p/results | reached |
 | multiplayer_2p: 2-player split screen (controller 2) | 4 | MAIN MENU PLAYERS 2 | - | race2p/race, race2p/finish, race2p/results | reached |
-| multiplayer_4p: 3-4 player split screen (controllers 3-4) | 4 | MAIN MENU PLAYERS 4 | - | race4p/race, race4p/pause | reached (4P; 3P not scripted) |
+| multiplayer_4p: 3-4 player split screen (controllers 3-4) | 4 | MAIN MENU PLAYERS 3 / 4 (SELECT MODE offers STUNT and BATTLE only: table 0x803B4679; track races via the precondition poke _mp_race_enable.inc) | - | race4p/race, race3p/race, race3p/pause, stunt4p/race, stunt4p/pause | reached (4P TRACK 1, 3P TRACK 3 with the SELECT MODE enable poke; 4P STUNT 1 by input; the cov10 core stalls at the 4P track-race pause, so race4p has no pause phase) |
 | controller_absent: Controller removed / not attached messages | 2 | players > attached controllers, or unplug | - | - | not-reached (needs a session with fewer pads than players) |
 | practice: Practice mode | 3 | SELECT MODE PRACTICE | - | practice/race, practice/race_again | reached |
 | ghost_race: Ghost race: record, play back, SAVE GHOST to Controller Pak | 3 | SELECT MODE GHOST RACE | 0x800E5D64 V3+ | ghost/race, ghost/finish, ghost/results | partial (record run + results; SAVE GHOST to pak and playback against a ghost not scripted) |
 | circuit: Circuit mode (BEGINNER..EXTREME), circuit codes, circuit results | 3 | SELECT MODE CIRCUIT -> circuit select 0x4000 | 0x8039C140 UNPORTED+, 0x8039B120 LANE+ | circuit/race, circuit/finish, circuit/results | partial (BEGINNER race 1 to the finish + circuit results; later races, codes not reached) |
-| stunt: Stunt mode: tricks, wings, bonus multipliers, stunt scoring | 4 | SELECT MODE STUNT | 0x800C1B60 V1+, 0x800C2004 V2+, 0x800C220C V1+, 0x800C2430 V1+, 0x800C26C4 V2+, 0x800C2BE0 V3+ | stunt/stunt, stunt/results | reached |
+| stunt: Stunt mode: tricks, wings, bonus multipliers, stunt scoring | 4 | SELECT MODE STUNT | 0x800C1B60 V1+, 0x800C2004 V2+, 0x800C220C V2+, 0x800C2430 V2+, 0x800C26C4 V2+, 0x800C2BE0 V3+ | stunt/stunt, stunt/results | reached |
 | obstacle: Obstacle course (OBSTACLE 1) | 3 | SELECT MODE OBSTACLE (locked until unlocked) | - | - | not-reached (OBSTACLE locked in the 1P/2P mode rows; the cheats session turns ALL TRACKS on, which acts at the next unl_recompute in the results flow (docs/054): next step = finish a race with the cheat on, then SELECT MODE) |
 | battle: Battle mode (2-4P): weapons, coins, health, battle scoring | 4 | PLAYERS 2 -> SELECT MODE BATTLE -> BATTLE 1 | 0x800FA9B4 V3+, 0x8038FCE0 V1+, 0x80390F60 V2+, 0x8038AA8C V3+, 0x80392894 V2+, 0x80392FE4 V2+ | battle2p/battle, battle2p/battle_end | reached (BATTLE 1, 2P) |
 | battle_scoring_variants: Battle scoring variants (POINTS / MINUTES / NEG POINTS / DEATHS options) | 3 | battle options before the match | - | - | not-reached (defaults only) |
@@ -85,7 +90,7 @@ lock tables of docs/047 and docs/054, and the docs of each lane (043, 046-049, 0
 | options_menus: OPTIONS / CONTROLS / AUDIO / VIDEO screens (main menu and pause) | 3 | MAIN MENU OPTIONS / AUDIO / VIDEO | 0x800CE358 V1+, 0x800CF290 V3+ | options/options, options/audio, options/video | reached (main menu; pause sub-screens not opened) |
 | records_stats: RECORDS / STATISTICS screens | 2 | MAIN MENU RECORDS | 0x803AC54C UNPORTED- | options/records | reached (two pages) |
 | pal_50hz: PAL FREQUENCY 50/60 Hz option (TESTING 60HZ FREQUENCY...) | 2 | VIDEO -> PAL FREQUENCY | 0x80001DFC LANE+, 0x800E5D64 V3+ | options/video | partial (VIDEO screen walked with A/right; the 50 Hz switch itself is not confirmed) |
-| pak_save: Controller Pak: create player note, save/load records, settings, ghosts | 4 | PLAYER n -> CREATE PLAYER / SELECT PLAYER | 0x800A2D4C UNTESTED+, 0x800A377C V1+, 0x800A1A60 VACUOUS-, 0x800A1F18 UNTESTED+, 0x800A2990 UNPORTED-, 0x800CCEFC VACUOUS+ | pakcreate/pak_manager, pakcreate/create_player, pakcreate/pause_quit, pakcreate/after | reached (CREATE PLAYER: name entry, note NRUE/5D written to the fresh pak image; then a race and quit). Loading an existing note, ghosts on pak not reached |
+| pak_save: Controller Pak: create player note, save/load records, settings, ghosts | 4 | PLAYER n -> CREATE PLAYER / SELECT PLAYER | 0x800A2D4C UNTESTED+, 0x800A377C V1+, 0x800A1A60 VACUOUS-, 0x800A1F18 VACUOUS+, 0x800A2990 UNPORTED-, 0x800CCEFC VACUOUS+ | pakcreate/pak_manager, pakcreate/create_player, pakcreate/pause_quit, pakcreate/after | reached (CREATE PLAYER: name entry, note NRUE/5D written to the fresh pak image; then a race and quit). Loading an existing note, ghosts on pak not reached |
 | pak_errors: Controller Pak error paths: none, full, damaged, wrong pak, repair | 2 | PLAYER n with no/full/corrupt pak | - | paknone/nopak_boot, paknone/pak_none, rumble/nopak_boot | partial (no pak: boot notice NO CONTROLLER PAK DETECTED / CONTINUE WITHOUT SAVING, PLAYER 1 screen; full/damaged/wrong pak not reached) |
 | rumble: Rumble Pak (detect, INSERT RUMBLE PAK NOW, rumble on impacts) | 3 | rumble pak in a controller; pause RUMBLE PAK | 0x80009F20 SHIM+, 0x8000A194 SHIM+, 0x800A3A44 not-in-inventory- | rumble/pak_status, rumble/pause_rumble, rumble/race | partial (rumble pak in controller 1, race with wall impacts, pause RUMBLE PAK item; INSERT RUMBLE PAK NOW banner seen in pakcreate when the pak row was switched to controller 2) |
 | unlocks: Unlocks (tracks, cars, parts, circuits), CONGRATULATIONS screen, persistence | 3 | earn coins/points/places; profile load | 0x800F2A28 V1+, 0x800F7564 V2-, 0x800F7644 V2+, 0x800F6040 not-in-inventory-, 0x800F6234 not-in-inventory- | race1p/results, circuit/results | partial (no unlock earned) |
@@ -131,7 +136,7 @@ fresh. A `phase NAME` step writes the call counters of the phase that is ending 
 `dumps/cov10/runs/<session>/<phase>.cov`. `trace.log` records every game-state change and every
 step, including any `waitstate` TIMEOUT. A timeout does not stop the run: the reach of the run is
 still valid, only the label of that phase is less precise. Shots go to `.../shots/*.png`. Run
-time is 1-3 minutes per session, about 100 game frames/s. The 14 sessions run in about 5 minutes
+time is 1-3 minutes per session, about 100 game frames/s. The 14 batch-10 sessions run in about 5 minutes
 with 6 in parallel.
 
 | session | frames | what it does (see the script header) |
@@ -144,12 +149,22 @@ with 6 in parallel.
 | stunt | 11,289 | STUNT 1 with gas, steering sweeps and wings until the time limit (2,184 points, tricks), GAME OVER |
 | battle2p | 15,430 | PLAYERS 2, BATTLE, BATTLE 1, both players drive and fire, pause walk, QUIT |
 | race2p | 7,171 | 2P split-screen T1, both on the autopilot to the finish, results |
-| race4p | 8,225 | 4P split-screen T1 (controllers 2-4), autopilot x4, pause walk, QUIT |
+| race4p | 4,024+ | 4P SINGLE RACE TRACK 1 (venue 0 checked) through the SELECT MODE enable poke `_mp_race_enable.inc` (batch 11; the shipped menu has no 3P / 4P track race, sec. 3.1.1), autopilot x4; the cov10 core stalls at the 4P track-race pause (2 of 2 runs), so the table has boot / frontend / load / race only |
+| race3p | 9,003 | 3P SINGLE RACE TRACK 3 (venue 2 checked) through the same poke, autopilot x3, pause walk, QUIT (3P QUIT goes straight to 0x02000000: 2 TIMEOUTs on the GAME OVER steps) |
+| stunt4p | 6,876 | the batch-10 race4p script unchanged: PLAYERS 4 + A lands on STUNT 1 (venue 14 checked), four-way split screen, autopilot x4, pause walk, QUIT |
 | options | 3,688 | MAIN MENU RECORDS (2 pages), OPTIONS, AUDIO (MUSIC TRACK jukebox), VIDEO |
 | cheats | 6,883 | main-menu code -> CHEATS item; codes CAR COLLISIONS, TRACK ORIENTATION, SUPER SPEED, ALL TRACKS, FOG COLOR; race (upside-down track) |
 | pakcreate | 11,771 | PLAYER 1 -> CREATE PLAYER -> name entry; note `NRUE`/`5D` written to the fresh pak; race; QUIT |
 | paknone | 1,467 | no pak: NO CONTROLLER PAK DETECTED / CONTINUE WITHOUT SAVING, PLAYER 1 screen |
 | rumble | 3,490 | Rumble Pak in controller 1: boot notice, race with wall hits, pause RUMBLE PAK item |
+
+#### 3.1.1 3P / 4P: the shipped menu has no track race (batch 11)
+
+SELECT MODE asks `fe_mode_enabled` 0x80399394 = s8 `0x803B4679[players * 7 + mode]`; with 3 or 4 players only STUNT (4)
+and BATTLE (6) are 1, so PLAYERS 3 / 4 + A lands on STUNT and SELECT TRACK on STUNT 1 (venue 14). The batch-10
+race4p row ("4P split-screen T1") was in fact a 4P stunt; it is kept as `stunt4p`. `race4p` / `race3p` reach a track
+through a precondition poke of the two SINGLE RACE enable bytes (0x803B468E, 0x803B4695; menu data, never compared:
+docs/080 sec. 8.2), and every 3P / 4P script checks the venue byte s8 0x8014978C in its race phase (`waitw`).
 
 ### 3.2 Counting function entries: an instrumented core, not breakpoints or PC sampling
 
@@ -244,93 +259,93 @@ per frame, mapped to the first feature whose `reach` lists that phase.
 
 Class columns: V3 / V2 / V1 / VACUOUS / UNTESTED / KFAIL / FAIL / LANE / E2E / SHIM / NATIVE / PLATFORM / UNPORTED (sec. 3.3).
 
-**Entered by the real game in these sessions: 1342 of 2130 inventory functions.**
+**Entered by the real game in these sessions: 1343 of 2130 inventory functions.**
 
 | set | functions | V3 | V2 | V1 | VACUOUS | UNTESTED | KFAIL | FAIL | LANE | E2E | SHIM | NATIVE | PLATFORM | UNPORTED |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| entered (all sessions) | 1342 | 333 | 193 | 380 | 130 | 8 | 3 | 0 | 95 | 3 | 36 | 3 | 88 | 70 |
-| never entered | 788 | 116 | 67 | 62 | 209 | 127 | 10 | 0 | 23 | 0 | 6 | 14 | 37 | 117 |
-| whole inventory | 2130 | 449 | 260 | 442 | 339 | 135 | 13 | 0 | 118 | 3 | 42 | 17 | 125 | 187 |
+| entered (all sessions) | 1343 | 434 | 241 | 307 | 57 | 7 | 2 | 0 | 96 | 4 | 36 | 3 | 88 | 68 |
+| never entered | 787 | 116 | 69 | 63 | 205 | 127 | 10 | 0 | 23 | 0 | 6 | 14 | 37 | 117 |
+| whole inventory | 2130 | 550 | 310 | 370 | 262 | 134 | 12 | 0 | 119 | 4 | 42 | 17 | 125 | 185 |
 
 Per feature (functions entered in the feature's session phases; "unique" = not entered by boot/title/front-end):
 
 | feature | impact | entered | V3 | V2 | V1 | VACUOUS | UNTESTED | KFAIL | FAIL | LANE | E2E | SHIM | NATIVE | PLATFORM | UNPORTED | unique | unique below V3 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| boot | 5 | 569 | 102 | 65 | 154 | 79 | 2 | 0 | 0 | 45 | 2 | 33 | 2 | 82 | 3 | 0 | 0 |
-| title | 5 | 594 | 198 | 77 | 148 | 64 | 1 | 1 | 0 | 35 | 2 | 25 | 3 | 38 | 2 | 0 | 0 |
-| attract_demo | 3 | 699 | 234 | 95 | 181 | 71 | 1 | 1 | 0 | 41 | 3 | 27 | 3 | 39 | 3 | 34 | 20 |
-| frontend_menus | 5 | 1034 | 282 | 140 | 277 | 115 | 3 | 3 | 0 | 77 | 3 | 29 | 3 | 52 | 50 | 69 | 51 |
-| race_load | 5 | 772 | 234 | 108 | 229 | 88 | 1 | 3 | 0 | 37 | 2 | 26 | 3 | 38 | 3 | 53 | 42 |
-| race_1p | 5 | 704 | 199 | 87 | 233 | 84 | 1 | 3 | 0 | 28 | 1 | 24 | 3 | 38 | 3 | 77 | 61 |
-| physics_ai | 5 | 729 | 208 | 94 | 238 | 87 | 1 | 3 | 0 | 28 | 1 | 24 | 3 | 38 | 4 | 87 | 68 |
-| track_world | 5 | 703 | 199 | 86 | 233 | 84 | 1 | 3 | 0 | 28 | 1 | 24 | 3 | 38 | 3 | 77 | 61 |
-| hud_race | 5 | 703 | 199 | 86 | 233 | 84 | 1 | 3 | 0 | 28 | 1 | 24 | 3 | 38 | 3 | 77 | 61 |
-| camera | 4 | 729 | 208 | 94 | 238 | 87 | 1 | 3 | 0 | 28 | 1 | 24 | 3 | 38 | 4 | 87 | 68 |
-| pause | 4 | 623 | 176 | 84 | 197 | 70 | 1 | 3 | 0 | 23 | 1 | 25 | 3 | 37 | 3 | 67 | 53 |
-| restart_quit | 4 | 872 | 249 | 123 | 278 | 97 | 4 | 3 | 0 | 31 | 3 | 26 | 3 | 46 | 9 | 114 | 98 |
-| results_hiscore | 4 | 722 | 215 | 91 | 233 | 87 | 0 | 1 | 0 | 22 | 2 | 26 | 3 | 38 | 4 | 56 | 49 |
-| multiplayer_2p | 4 | 733 | 207 | 90 | 244 | 87 | 1 | 3 | 0 | 28 | 1 | 25 | 3 | 38 | 6 | 91 | 74 |
-| multiplayer_4p | 4 | 579 | 171 | 75 | 174 | 69 | 1 | 2 | 0 | 18 | 1 | 24 | 3 | 38 | 3 | 45 | 32 |
-| practice | 3 | 570 | 169 | 69 | 176 | 69 | 0 | 2 | 0 | 20 | 1 | 21 | 3 | 38 | 2 | 47 | 34 |
-| ghost_race | 3 | 737 | 209 | 87 | 249 | 86 | 3 | 3 | 0 | 28 | 1 | 25 | 3 | 38 | 5 | 113 | 86 |
-| circuit | 3 | 736 | 206 | 93 | 246 | 87 | 1 | 3 | 0 | 28 | 1 | 25 | 3 | 38 | 5 | 101 | 81 |
-| stunt | 4 | 665 | 186 | 88 | 211 | 84 | 1 | 2 | 0 | 22 | 1 | 24 | 3 | 38 | 5 | 64 | 48 |
-| battle | 4 | 507 | 136 | 72 | 149 | 64 | 0 | 2 | 0 | 16 | 1 | 23 | 3 | 38 | 3 | 35 | 28 |
-| race_options | 3 | 409 | 89 | 51 | 115 | 55 | 0 | 1 | 0 | 36 | 0 | 22 | 0 | 38 | 2 | 7 | 7 |
-| ai_difficulty | 3 | 703 | 199 | 86 | 233 | 84 | 1 | 3 | 0 | 28 | 1 | 24 | 3 | 38 | 3 | 77 | 61 |
-| options_menus | 3 | 491 | 100 | 60 | 150 | 71 | 1 | 1 | 0 | 39 | 0 | 24 | 0 | 41 | 4 | 32 | 27 |
-| records_stats | 2 | 387 | 83 | 46 | 106 | 57 | 0 | 1 | 0 | 23 | 0 | 21 | 0 | 37 | 13 | 11 | 11 |
-| pal_50hz | 2 | 384 | 83 | 46 | 110 | 54 | 0 | 1 | 0 | 24 | 0 | 23 | 0 | 39 | 4 | 8 | 7 |
-| pak_save | 4 | 820 | 200 | 99 | 235 | 104 | 6 | 2 | 0 | 63 | 1 | 28 | 3 | 56 | 23 | 84 | 77 |
-| pak_errors | 2 | 612 | 130 | 68 | 155 | 90 | 1 | 1 | 0 | 61 | 2 | 28 | 0 | 40 | 36 | 0 | 0 |
-| rumble | 3 | 873 | 242 | 103 | 241 | 99 | 3 | 3 | 0 | 64 | 3 | 30 | 3 | 45 | 37 | 60 | 47 |
-| unlocks | 3 | 719 | 213 | 90 | 233 | 87 | 0 | 1 | 0 | 22 | 2 | 26 | 3 | 38 | 4 | 56 | 49 |
-| cheats | 2 | 681 | 207 | 90 | 195 | 74 | 0 | 3 | 0 | 43 | 1 | 23 | 3 | 39 | 3 | 57 | 41 |
-| credits | 2 | 699 | 234 | 95 | 181 | 71 | 1 | 1 | 0 | 41 | 3 | 27 | 3 | 39 | 3 | 34 | 20 |
-| sfx_engine | 4 | 729 | 208 | 94 | 238 | 87 | 1 | 3 | 0 | 28 | 1 | 24 | 3 | 38 | 4 | 87 | 68 |
-| sfx_positional | 4 | 703 | 199 | 86 | 233 | 84 | 1 | 3 | 0 | 28 | 1 | 24 | 3 | 38 | 3 | 77 | 61 |
-| speech | 3 | 704 | 199 | 87 | 233 | 84 | 1 | 3 | 0 | 28 | 1 | 24 | 3 | 38 | 3 | 77 | 61 |
-| music | 4 | 807 | 253 | 113 | 223 | 91 | 1 | 2 | 0 | 49 | 3 | 27 | 3 | 39 | 3 | 50 | 32 |
-| slowdown_timestep | 4 | 544 | 160 | 70 | 159 | 68 | 0 | 2 | 0 | 16 | 1 | 24 | 3 | 38 | 3 | 34 | 23 |
-| long_session | 3 | 581 | 175 | 72 | 178 | 68 | 0 | 3 | 0 | 21 | 1 | 21 | 3 | 37 | 2 | 51 | 38 |
+| boot | 5 | 569 | 146 | 87 | 130 | 37 | 2 | 0 | 0 | 45 | 2 | 33 | 2 | 82 | 3 | 0 | 0 |
+| title | 5 | 594 | 249 | 93 | 118 | 28 | 1 | 0 | 0 | 34 | 3 | 25 | 3 | 38 | 2 | 0 | 0 |
+| attract_demo | 3 | 699 | 291 | 119 | 139 | 33 | 1 | 0 | 0 | 40 | 4 | 27 | 3 | 39 | 3 | 34 | 18 |
+| frontend_menus | 5 | 1034 | 362 | 178 | 223 | 53 | 2 | 2 | 0 | 78 | 4 | 29 | 3 | 52 | 48 | 69 | 46 |
+| race_load | 5 | 778 | 305 | 142 | 185 | 34 | 1 | 2 | 0 | 37 | 3 | 26 | 3 | 38 | 2 | 59 | 42 |
+| race_1p | 5 | 704 | 261 | 116 | 191 | 36 | 1 | 2 | 0 | 27 | 2 | 24 | 3 | 38 | 3 | 77 | 56 |
+| physics_ai | 5 | 715 | 269 | 118 | 191 | 36 | 1 | 2 | 0 | 28 | 2 | 24 | 3 | 38 | 3 | 80 | 56 |
+| track_world | 5 | 703 | 261 | 115 | 191 | 36 | 1 | 2 | 0 | 27 | 2 | 24 | 3 | 38 | 3 | 77 | 56 |
+| hud_race | 5 | 703 | 261 | 115 | 191 | 36 | 1 | 2 | 0 | 27 | 2 | 24 | 3 | 38 | 3 | 77 | 56 |
+| camera | 4 | 715 | 269 | 118 | 191 | 36 | 1 | 2 | 0 | 28 | 2 | 24 | 3 | 38 | 3 | 80 | 56 |
+| pause | 4 | 625 | 227 | 116 | 159 | 28 | 1 | 2 | 0 | 23 | 2 | 25 | 3 | 37 | 2 | 64 | 48 |
+| restart_quit | 4 | 932 | 339 | 171 | 233 | 45 | 3 | 2 | 0 | 50 | 4 | 27 | 3 | 47 | 8 | 117 | 88 |
+| results_hiscore | 4 | 722 | 277 | 121 | 192 | 37 | 0 | 1 | 0 | 20 | 3 | 26 | 3 | 38 | 4 | 56 | 43 |
+| multiplayer_2p | 4 | 733 | 272 | 121 | 200 | 36 | 1 | 2 | 0 | 28 | 2 | 25 | 3 | 38 | 5 | 91 | 66 |
+| multiplayer_4p | 4 | 657 | 253 | 117 | 163 | 29 | 1 | 2 | 0 | 23 | 2 | 24 | 3 | 38 | 2 | 85 | 55 |
+| practice | 3 | 570 | 218 | 92 | 145 | 28 | 0 | 1 | 0 | 20 | 2 | 21 | 3 | 38 | 2 | 47 | 32 |
+| ghost_race | 3 | 737 | 279 | 116 | 202 | 35 | 3 | 2 | 0 | 27 | 2 | 25 | 3 | 38 | 5 | 113 | 73 |
+| circuit | 3 | 736 | 271 | 122 | 204 | 36 | 1 | 2 | 0 | 27 | 2 | 25 | 3 | 38 | 5 | 101 | 73 |
+| stunt | 4 | 665 | 248 | 113 | 173 | 35 | 1 | 1 | 0 | 22 | 2 | 24 | 3 | 38 | 5 | 64 | 40 |
+| battle | 4 | 507 | 178 | 92 | 125 | 26 | 0 | 1 | 0 | 17 | 2 | 23 | 3 | 38 | 2 | 35 | 26 |
+| race_options | 3 | 409 | 125 | 66 | 93 | 26 | 0 | 1 | 0 | 36 | 0 | 22 | 0 | 38 | 2 | 7 | 6 |
+| ai_difficulty | 3 | 703 | 261 | 115 | 191 | 36 | 1 | 2 | 0 | 27 | 2 | 24 | 3 | 38 | 3 | 77 | 56 |
+| options_menus | 3 | 491 | 145 | 76 | 127 | 33 | 1 | 1 | 0 | 39 | 0 | 24 | 0 | 41 | 4 | 32 | 23 |
+| records_stats | 2 | 387 | 115 | 63 | 87 | 27 | 0 | 1 | 0 | 23 | 0 | 21 | 0 | 37 | 13 | 11 | 11 |
+| pal_50hz | 2 | 384 | 114 | 62 | 91 | 26 | 0 | 1 | 0 | 24 | 0 | 23 | 0 | 39 | 4 | 8 | 6 |
+| pak_save | 4 | 820 | 266 | 132 | 197 | 45 | 5 | 2 | 0 | 61 | 2 | 28 | 3 | 56 | 23 | 84 | 69 |
+| pak_errors | 2 | 612 | 183 | 93 | 126 | 42 | 1 | 1 | 0 | 61 | 2 | 28 | 0 | 40 | 35 | 0 | 0 |
+| rumble | 3 | 873 | 308 | 138 | 196 | 44 | 3 | 2 | 0 | 64 | 4 | 30 | 3 | 45 | 36 | 60 | 45 |
+| unlocks | 3 | 719 | 275 | 120 | 192 | 37 | 0 | 1 | 0 | 20 | 3 | 26 | 3 | 38 | 4 | 56 | 43 |
+| cheats | 2 | 681 | 262 | 118 | 157 | 30 | 0 | 2 | 0 | 42 | 2 | 23 | 3 | 39 | 3 | 57 | 39 |
+| credits | 2 | 699 | 291 | 119 | 139 | 33 | 1 | 0 | 0 | 40 | 4 | 27 | 3 | 39 | 3 | 34 | 18 |
+| sfx_engine | 4 | 715 | 269 | 118 | 191 | 36 | 1 | 2 | 0 | 28 | 2 | 24 | 3 | 38 | 3 | 80 | 56 |
+| sfx_positional | 4 | 703 | 261 | 115 | 191 | 36 | 1 | 2 | 0 | 27 | 2 | 24 | 3 | 38 | 3 | 77 | 56 |
+| speech | 3 | 704 | 261 | 116 | 191 | 36 | 1 | 2 | 0 | 27 | 2 | 24 | 3 | 38 | 3 | 77 | 56 |
+| music | 4 | 807 | 320 | 141 | 179 | 41 | 1 | 1 | 0 | 48 | 4 | 27 | 3 | 39 | 3 | 50 | 28 |
+| slowdown_timestep | 4 | 592 | 230 | 96 | 148 | 28 | 0 | 2 | 0 | 21 | 2 | 22 | 3 | 38 | 2 | 58 | 37 |
+| long_session | 3 | 581 | 224 | 94 | 148 | 28 | 0 | 2 | 0 | 20 | 2 | 21 | 3 | 37 | 2 | 51 | 36 |
 
 
 Top 30 of the raw function ranking (score = feature impact x class severity x (1 + log10(1 + calls)); names follow the lanes where registered):
 
 | # | score | feature | class | function | subsystem | calls | hottest phase (calls/frame) |
 |---|---|---|---|---|---|---|---|
-| 1 | 185.4 | frontend_menus | UNPORTED | ovl1 0x8039D494 `func_8039D494` | frontend | 151525 | race4p/frontend |
-| 2 | 179.2 | frontend_menus | UNPORTED | ovl1 0x80390DCC `func_80390DCC` | frontend | 93756 | race4p/frontend |
-| 3 | 171.0 | physics_ai | UNPORTED | game 0x8008C884 `entity_render_setup` | render | 50266 | race4p/race |
-| 4 | 165.2 | restart_quit | UNPORTED | static 0x8000E3C0 `sqrtf` | libm | 760662 | race4p/pause_quit |
-| 5 | 160.4 | frontend_menus | UNPORTED | ovl1 0x803A4134 `func_803A4134` | frontend | 22176 | pakcreate/mode |
-| 6 | 156.2 | frontend_menus | UNPORTED | ovl1 0x803A3DA4 `func_803A3DA4` | frontend | 16044 | race4p/frontend |
-| 7 | 155.3 | multiplayer_2p | UNPORTED | static 0x8000D2B0 `bcopy` | libc | 296770 | race2p/race |
-| 8 | 152.4 | frontend_menus | UNPORTED | ovl1 0x803A3A6C `func_803A3A6C` | frontend | 12033 | race4p/frontend |
-| 9 | 146.1 | frontend_menus | VACUOUS | game 0x8009508C `race_load_cmp_name` | game_loop | 2018980 | race4p/frontend |
-| 10 | 145.8 | frontend_menus | UNPORTED | game 0x80100E58 `func_80100E58` | unknown | 7218 | pakcreate/after |
-| 11 | 138.1 | frontend_menus | VACUOUS | game 0x80092C58 `entity_name_copy` | unknown | 798536 | race4p/frontend |
-| 12 | 138.0 | frontend_menus | UNPORTED | ovl1 0x8039D6A4 `func_8039D6A4` | frontend | 3979 | race4p/frontend |
-| 13 | 137.4 | frontend_menus | VACUOUS | static 0x800214C8 `func_800214C8` | audio | 744913 | pakcreate/after |
-| 14 | 136.8 | frontend_menus | UNPORTED | ovl1 0x8039D300 `func_8039D300` | frontend | 3644 | race4p/frontend |
-| 15 | 135.4 | frontend_menus | UNPORTED | ovl1 0x8039EF08 `func_8039EF08` | frontend | 3256 | pakcreate/mode |
-| 16 | 134.4 | title | VACUOUS | game 0x8010C02C `func_8010C02C` | unknown | 523070 | attract/title |
-| 17 | 133.3 | frontend_menus | UNPORTED | ovl1 0x8039E444 `func_8039E444` | frontend | 2768 | pakcreate/mode |
-| 18 | 133.3 | frontend_menus | UNPORTED | ovl1 0x8039ED20 `func_8039ED20` | frontend | 2768 | pakcreate/mode |
-| 19 | 131.6 | multiplayer_2p | VACUOUS | static 0x80021150 `func_80021150` | audio | 16895875 | race2p/race |
-| 20 | 131.1 | restart_quit | VACUOUS | game 0x8009DD18 `track_collision_edge` | track | 15625873 | race4p/pause_quit |
-| 21 | 130.4 | frontend_menus | VACUOUS | game 0x80095120 `validate_and_call` | game_loop | 332604 | stunt/frontend |
-| 22 | 126.9 | multiplayer_2p | VACUOUS | game 0x80096288 `func_80096288` | audio | 8543194 | race2p/finish |
-| 23 | 126.9 | stunt | KFAIL | game 0x800B4360 `fcvt_wrapper` | unknown | 220382 | stunt/results |
-| 24 | 123.6 | title | VACUOUS | game 0x8008C720 `func_8008C720` | unknown | 151917 | attract/title |
-| 25 | 119.8 | frontend_menus | VACUOUS | game 0x800A6BE4 `wheel_render_full` | physics | 97461 | race1p/frontend |
-| 26 | 118.5 | frontend_menus | UNPORTED | ovl1 0x8039A448 `func_8039A448` | frontend | 894 | circuit/frontend |
-| 27 | 117.5 | restart_quit | KFAIL | game 0x8008EA10 `entity_spawn_init` | game_loop | 75128 | race1p/race_again |
-| 28 | 117.5 | multiplayer_2p | KFAIL | game 0x800BE9E8 `music_tempo_adjust` | audio | 74518 | race2p/race |
-| 29 | 117.0 | stunt | VACUOUS | game 0x80097694 `func_80097694` | frontend | 2068690 | stunt/results |
-| 30 | 116.9 | multiplayer_2p | VACUOUS | static 0x80020FDC `func_80020FDC` | audio | 2029656 | race2p/race |
+| 1 | 208.8 | physics_ai | UNPORTED | static 0x8000E3C0 `sqrtf` | libm | 913182 | race4p/race |
+| 2 | 195.4 | physics_ai | UNPORTED | static 0x8000D2B0 `bcopy` | libc | 326636 | race4p/race |
+| 3 | 188.5 | frontend_menus | UNPORTED | ovl1 0x8039D494 `func_8039D494` | frontend | 192546 | race4p/frontend |
+| 4 | 181.0 | frontend_menus | UNPORTED | ovl1 0x80390DCC `func_80390DCC` | frontend | 107744 | race4p/frontend |
+| 5 | 160.4 | frontend_menus | UNPORTED | ovl1 0x803A4134 `func_803A4134` | frontend | 22192 | pakcreate/mode |
+| 6 | 159.3 | frontend_menus | UNPORTED | ovl1 0x803A3DA4 `func_803A3DA4` | frontend | 20352 | race4p/frontend |
+| 7 | 155.5 | frontend_menus | UNPORTED | ovl1 0x803A3A6C `func_803A3A6C` | frontend | 15264 | race4p/frontend |
+| 8 | 151.4 | physics_ai | KFAIL | game 0x800BE9E8 `music_tempo_adjust` | audio | 113768 | race4p/race |
+| 9 | 148.9 | physics_ai | E2E | game 0x800AD4C8 `race_frame_edge_near` | track | 2779782 | race4p/race |
+| 10 | 147.3 | physics_ai | VACUOUS | static 0x80020FDC `func_80020FDC` | audio | 2319139 | race4p/race |
+| 11 | 147.3 | physics_ai | VACUOUS | static 0x80019AD4 `func_80019AD4` | audio | 2313026 | race4p/race |
+| 12 | 147.3 | physics_ai | VACUOUS | static 0x800214E8 `func_800214E8` | audio | 2313026 | race4p/race |
+| 13 | 147.3 | physics_ai | VACUOUS | static 0x80021508 `func_80021508` | audio | 2313026 | race4p/race |
+| 14 | 147.3 | physics_ai | VACUOUS | static 0x80021528 `func_80021528` | audio | 2313026 | race4p/race |
+| 15 | 145.8 | frontend_menus | UNPORTED | game 0x80100E58 `func_80100E58` | unknown | 7218 | pakcreate/after |
+| 16 | 141.1 | frontend_menus | UNPORTED | ovl1 0x8039D6A4 `func_8039D6A4` | frontend | 5055 | race4p/frontend |
+| 17 | 139.4 | frontend_menus | UNPORTED | ovl1 0x8039D300 `func_8039D300` | frontend | 4441 | race4p/frontend |
+| 18 | 138.5 | physics_ai | VACUOUS | static 0x800214C8 `func_800214C8` | audio | 838208 | race4p/race |
+| 19 | 136.6 | frontend_menus | UNPORTED | ovl1 0x8039EF08 `func_8039EF08` | frontend | 3560 | pakcreate/mode |
+| 20 | 135.2 | title | VACUOUS | game 0x8010C02C `func_8010C02C` | unknown | 577192 | attract/title |
+| 21 | 133.3 | frontend_menus | UNPORTED | ovl1 0x8039E444 `func_8039E444` | frontend | 2768 | pakcreate/mode |
+| 22 | 133.3 | frontend_menus | UNPORTED | ovl1 0x8039ED20 `func_8039ED20` | frontend | 2768 | pakcreate/mode |
+| 23 | 128.6 | restart_quit | VACUOUS | game 0x80096288 `func_80096288` | audio | 10919901 | race3p/pause_quit |
+| 24 | 128.2 | stunt | KFAIL | game 0x800B4360 `fcvt_wrapper` | unknown | 256346 | stunt/results |
+| 25 | 126.8 | physics_ai | VACUOUS | static 0x8001D928 `func_8001D928` | audio | 218433 | race4p/race |
+| 26 | 126.8 | physics_ai | VACUOUS | static 0x8001DC08 `func_8001DC08` | audio | 218433 | race4p/race |
+| 27 | 126.8 | physics_ai | VACUOUS | static 0x8001DDE0 `func_8001DDE0` | audio | 218433 | race4p/race |
+| 28 | 126.8 | physics_ai | VACUOUS | static 0x800118C0 `func_800118C0` | audio | 218417 | race4p/race |
+| 29 | 126.8 | physics_ai | VACUOUS | static 0x80011CD8 `func_80011CD8` | audio | 218417 | race4p/race |
+| 30 | 126.8 | physics_ai | VACUOUS | static 0x8001C3CC `func_8001C3CC` | audio | 218417 | race4p/race |
 
-The full ranked list (1,009 gaps, with every phase that enters each function) is in
+The full ranked list (909 gaps as of 2026-11-11; 1,009 in batch 10, with every phase that enters each function) is in
 `tools/coverage/data/gaps.tsv`. Machine-readable data: `tools/coverage/data/reachmap.json`. Per-session
 function counts by phase: `tools/coverage/data/reach/<session>.tsv`.
 
@@ -385,7 +400,7 @@ function counts by phase: `tools/coverage/data/reach/<session>.tsv`.
 sh tools/coverage/run_all.sh
 #   -> tools/coverage/data/{reachmap.md, reachmap.json, gaps.tsv}; prints "OK cov10: ..."
 
-# full capture: build the private emulator, run all 14 sessions, rebuild reach/*.tsv, report
+# full capture: build the private emulator, run all 16 sessions, rebuild reach/*.tsv, report
 #   needs harness/m64core-dbg (local only), Homebrew mupen64plus 2.6.0, the ROM (repo root or $RUSH_ROM)
 sh tools/coverage/run_all.sh --capture          # prints SKIP for the capture step when those are missing
 COV_JOBS=4 sh tools/coverage/run_all.sh --capture
@@ -435,7 +450,7 @@ full/damaged/wrong-pak, Expansion-Pak-less boot, debug menu / path editor.
 
 ## 8. Remaining
 
-- **More sessions:** tracks 2-6, STUNT 2-4, battle arenas 2-8, 3P, obstacle, car setup, race
+- **More sessions:** tracks 2-6, STUNT 2-4, battle arenas 2-8, obstacle, car setup, race
   settings (LAPS, BACKWARD, MIRROR, DIFFICULTY), ghost save to pak and ghost playback, the second
   circuit race and circuit codes, and every pause sub-screen. Also long sessions (many races per
   power-on, for the pool, timer and heap limits) and PAL 50 Hz actually switched. Each one is a
@@ -445,5 +460,5 @@ full/damaged/wrong-pak, Expansion-Pak-less boot, debug menu / path editor.
   arena paths of docs/069.
 - **Thread entry points** are invisible to the jump counter. An eret hook in the same core would add
   them.
-- **Frame-time behaviour** (slowdown_timestep) is reached by race4p but not measured. The next step
+- **Frame-time behaviour** (slowdown_timestep) is reached by race4p / stunt4p but not measured. The next step
   is to log dt 0x8002EB94 per frame in `m64cov`.

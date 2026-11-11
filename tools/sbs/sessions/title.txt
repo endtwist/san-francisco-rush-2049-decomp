@@ -1,0 +1,3 @@
+# title: power-on, no input
+wait 900
+quit

@@ -33,20 +33,26 @@ static const PPPortInfo *const g_core[] = { &fe10_8038E5DC, &fe10_8038B940, &fe1
 /* per-group lists of the further SELECT TRACK / car-select statics (gamecore/frontend/fe10_<group>.c) */
 extern const PPPortInfo *const fe10_tracksetup_entries[], *const fe10_trackframe_entries[],
     *const fe10_carfns1_entries[], *const fe10_carfns2_entries[], *const fe10_cheats_entries[];
+/* lane fedraw (docs/076 sec. 11): the UI draw callbacks and the remaining menu functions */
+extern const PPPortInfo *const fe10_trackdraw_entries[], *const fe10_cardraw_entries[], *const fe10_plydraw_entries[],
+    *const fe10_menudraw_entries[], *const fe10_mainui_entries[], *const fe10_video_entries[], *const fe10_attract_entries[];
 const PPPortInfo *const *hand_fe10_register(void)
 {
-    static const PPPortInfo *tab[64];
+    static const PPPortInfo *tab[256];
     if (!tab[0]) {
         const PPPortInfo *const *lists[] = { g_core, fe10_tracksetup_entries, fe10_trackframe_entries,
-                                             fe10_carfns1_entries, fe10_carfns2_entries, fe10_cheats_entries };
-        static const char *const names[] = { "core", "tracksetup", "trackframe", "carfns1", "carfns2", "cheats" };
+                                             fe10_carfns1_entries, fe10_carfns2_entries, fe10_cheats_entries,
+                                             fe10_trackdraw_entries, fe10_cardraw_entries, fe10_plydraw_entries,
+                                             fe10_menudraw_entries, fe10_mainui_entries, fe10_video_entries, fe10_attract_entries };
+        static const char *const names[] = { "core", "tracksetup", "trackframe", "carfns1", "carfns2", "cheats",
+                                             "trackdraw", "cardraw", "plydraw", "menudraw", "mainui", "video", "attract" };
         /* development only: FE10_SKIP=group[,group] leaves a group's addresses unregistered (with
          * tools/playable/run --discover they then run as ROM code: bisecting a run difference) */
         const char *skip = getenv("FE10_SKIP");
         int n = 0;
         for (unsigned k = 0; k < sizeof lists / sizeof lists[0]; k++)
             if (!skip || !strstr(skip, names[k]))
-            for (int i = 0; lists[k][i] && n < 63; i++) tab[n++] = lists[k][i];
+            for (int i = 0; lists[k][i] && n < 255; i++) tab[n++] = lists[k][i];
         tab[n] = NULL;
     }
     return tab;

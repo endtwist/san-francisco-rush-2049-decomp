@@ -1,5 +1,9 @@
 # render shard (docs/080 sec 6): 4P split screen HUD. Intended SINGLE RACE TRACK 4; MEASURED in the captures: venue 14 (STUNT 1) -- the 4P menu path lands on STUNT (kept: 4P HUD on an arena).
 # pad 0 wrecks in a wall twice, pause walk, QUIT
+# batch 11: SINGLE RACE with 3 / 4 players is not offered by the shipped SELECT MODE (table 0x803B4679,
+# tools/coverage/sessions/_mp_race_enable.inc); runs before batch 11 (top-level <session>/cap) landed on
+# STUNT 1 (venue 14). The include pokes the menu enable byte (precondition, ignore= on the lines); runs in
+# <session>/run-*/ are the track race, venue 3 (checked in the race phase).
 #env M64COV_PADS=1:mem,1:mem,1:mem,1:mem
 waitstate 8 3000
 phase frontend
@@ -12,6 +16,7 @@ press 0 0001 4 30
 press 0 0001 4 30
 press 0 0080
 waitstate 20 2000
+@include _mp_race_enable.inc
 wait 30
 press 0 0080 4 30
 press 1 0080 4 30
@@ -36,6 +41,8 @@ press 3 0080 4 20
 phase load
 waitstate 400000 3000
 phase race
+# venue check (trace OK / TIMEOUT): s8 0x8014978C == 3
+waitw 8014978C FF000000 03000000 5
 auto 1 -1 10
 auto 2 -1 10
 auto 3 -1 10
