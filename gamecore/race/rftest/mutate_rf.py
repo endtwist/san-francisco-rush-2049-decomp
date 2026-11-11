@@ -72,8 +72,9 @@ def mutants(lines, per, keep):
                 g = m.group(0)
                 # the PPArg count of a pp_call (its 4th argument) is not a program site: the
                 # same arguments are placed either way and the callee's dead argument
-                # registers are not observable (docs/082 sec. 1.3); not mutated
-                if rep is None and re.search(r"pp_call_\w+\(0x[0-9A-Fa-f]+u?, \"[^\"]*\", \"[^\"]*\", $", code[:m.start()]):
+                # registers are not observable (docs/082 sec. 1.3); not mutated. fe10_attract.c spells
+                # pp_call_v as its CV(addr, sig, lbl, n, ...) macro: same 4th argument (batch 11 audit)
+                if rep is None and re.search(r"(?:pp_call_\w+|\bCV)\(0x[0-9A-Fa-f]+u?, \"[^\"]*\", \"[^\"]*\", $", code[:m.start()]):
                     continue
                 if rep is None:
                     v = m.group(1)

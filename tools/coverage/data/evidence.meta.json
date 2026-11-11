@@ -1,5 +1,5 @@
 {
  "source": "tools/port/report.py --tsv",
- "GC_BUILD_DIR": "/tmp/tool-g1",
+ "GC_BUILD_DIR": "/tmp/verify11/gc",
  "rows": 1604
 }

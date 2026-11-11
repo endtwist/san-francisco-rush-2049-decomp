@@ -27,6 +27,27 @@ race3p / stunt4p added, race4p a real 4P track race, sec. 3.1.1):** entered 1,34
 VACUOUS 57, UNTESTED 7, KFAIL 2, LANE 96, E2E 4, SHIM 36, NATIVE 3, PLATFORM 88, UNPORTED 68: **909 entered
 functions below V3** (sec. 4 tables and the top-30 ranking are regenerated; the paragraph above and the hand-grouped
 sec. 7 list are the batch-10 text).
+**Refresh 2026-11-11 (batch 11, integration; evidence from `/tmp/int11-g1`):** new class **EMPTY** (verified
+`jr ra; nop`, docs/056 sec. 9; counted as done with V3, never a gap) and the fe10 / fedraw group files
+(`gamecore/frontend/fe10_*.c`) now read by `lane_evidence.py` (their registered ports were UNPORTED here; 0x800C0AC0 /
+0x800C04CC / 0x800C00E0 now map to the one registered port fe10_attract.c). Entered 1,343: V3 434, EMPTY 3, V2 241,
+V1 307, VACUOUS 54, UNTESTED 7, KFAIL 2, LANE 134, E2E 4, SHIM 36, NATIVE 3, PLATFORM 88, UNPORTED 30: **906 entered
+functions below V3 / EMPTY**. Whole inventory: 550 V3 + 152 EMPTY = 702 done of 2,130. **Not player-reachable:**
+race3p / race4p are flagged in `features.json` (`not_player_reachable`, sec. 3.1.1); 1 entered function
+(0x800C54F0, V3) is entered only by them, so 1,342 entered functions are player-reachable and all 906 gaps are; a gap's
+hottest phase is now taken from a player-reachable session when it has one (277 gaps had been attributed to race4p).
+**Refresh 2026-11-11 (batch 11 audit fixes; evidence from the independent gate build `/tmp/verify11/gc`):**
+`lane_evidence.py` now reads the per-row level tokens of docs/082 item 1 (sec. 1.2 and the shipped fe10_attract.c
+per-function table sec. 1.3.1) and of the docs/076 sec. 11.1 fedraw table (new `level` column), and `reachmap.py`
+drops a `report.py` row whose port is not the `registry_prod.c` entry of its address (tools/port/merge.py manifest)
+when a hand port of the address is registered: the shipped implementation wins (0x800DFBA0 was V1 and 0x800DFB08 V3
+from the non-shipped wave2/ui `unvalidated/` twins, docs/082 sec. 1.7). 28 functions change class: the raceframe six
+(0x8008C884, 0x800C0AC0 / 0x800C04CC / 0x800C00E0, 0x800DFBA0, 0x800DFB08) and the 22 non-attract fedraw ports
+LANE -> V3 (0x800DFBA0 V1 -> V3, 0x800DFB08 keeps V3 with the shipped source). Entered 1,343: V3 459, EMPTY 3, V2 241,
+V1 306, VACUOUS 54, UNTESTED 7, KFAIL 2, LANE 110, E2E 4, SHIM 36, NATIVE 3, PLATFORM 88, UNPORTED 30: **881 entered
+functions below V3 / EMPTY**. Whole inventory: 578 V3 + 152 EMPTY = 730 done of 2,130 (VACUOUS 111, LANE 136).
+The fedraw V3s rest on per-file mutation (docs/076 sec. 11.1); the tables of sec. 4 / 7 below were not re-copied
+(current lists: `tools/coverage/data/gaps.tsv`, `reachmap.md`).
 The ranked worklist is in sec. 7. Its top three items:
 - the ovl1 front end: 55 entered functions with no port, led by car select 0x8039D494 / 0x80390DCC;
 - wall and track collision around the (V3) face-contact port: `track_collision_edge` 0x8009DD18,
@@ -165,6 +186,11 @@ and BATTLE (6) are 1, so PLAYERS 3 / 4 + A lands on STUNT and SELECT TRACK on ST
 race4p row ("4P split-screen T1") was in fact a 4P stunt; it is kept as `stunt4p`. `race4p` / `race3p` reach a track
 through a precondition poke of the two SINGLE RACE enable bytes (0x803B468E, 0x803B4695; menu data, never compared:
 docs/080 sec. 8.2), and every 3P / 4P script checks the venue byte s8 0x8014978C in its race phase (`waitw`).
+**These two sessions are not player-reachable** (the shipped game never offers a 3P / 4P SINGLE RACE): `features.json`
+lists them under `not_player_reachable`, feature `multiplayer_4p` says so in its status, and `reachmap.py` reports the
+entered functions they add on their own separately (the "only in not-player-reachable sessions" row of sec. 4: 1
+function, 0x800C54F0, V3), marks every gap with a `reachable` column (gaps.tsv; the "player-reachable" column of the
+top-gap table) and attributes a gap to a player-reachable phase first. `stunt4p` (4P STUNT 1 by input) is reachable.
 
 ### 3.2 Counting function entries: an instrumented core, not breakpoints or PC sampling
 

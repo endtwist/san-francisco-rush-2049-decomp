@@ -297,6 +297,7 @@ after_sound:
             CV(0x800B0868u, "", "PhysicsObjectList_Update", 0);
             CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
             CV(0x800A04C4u, "i", "Input_ProcessGameplayPad", 1, A(0));
+            pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 (docs/076 sec. 11) */
             return 1;   /* the ROM returns 1 here without the frame-counter increment */
         }
     }
@@ -311,6 +312,7 @@ after_sound:
         CV(0x800B0868u, "", "PhysicsObjectList_Update", 0);
         CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
         CV(0x800A04C4u, "i", "Input_ProcessGameplayPad", 1, A(0));
+        pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 (docs/076 sec. 11) */
         pp_st_u32(fp + 0x54, 1);
     }
     pp_st_u32(0x80142AFCu, pp_ld_u32(0x80142AFCu) + 1);

@@ -254,7 +254,7 @@ Result (`tools/gate/first_frame_keys.sh --runs c02`):
 
 Every own stub that `tools/playable/run --modes` reported on the menu path is now a validated hand port. In the
 modes table every menu / race script runs with **0 stubs** (`dumps/fedraw/modes_start.txt` -> `modes_end.txt`);
-the attract animation task 0x800C0AC0 is ported and validated but held back from registration (sec. 11.3):
+the attract animation task 0x800C0AC0 is ported and validated (held back in batch 10, registered in batch 11: sec. 11.3):
 
 | mode | first own stub before (field) | after | stubs before -> after |
 |---|---|---|---|
@@ -279,34 +279,51 @@ One file per group (`gamecore/frontend/fe10_<group>.c`, entries `fe10_<group>_en
 Oracle (all differentials identical, 8 MB + return value + logged stub calls), ROM branch outcomes, mutation
 (per file; survivors with reasons in `dumps/fedraw/mutation_<group>.txt`):
 
-| group | function | role | oracle | branch outcomes | mutation (file) |
-|---|---|---|---|---|---|
-| trackdraw | 0x803AE63C | SELECT TRACK venue box | 894/894 | 38/38 | 502/507 = 99.0 % |
-| | 0x803AE940 | arrows | 686/686 | 39/42 | |
-| | 0x803AECE4 | row texts | 261/261 | 52/54 | |
-| cardraw | 0x803A3DA4 | car-select stat bars | 669/669 | 30/30 | 675/708 = 95.3 % |
-| | 0x803A4134 | list cells | 548/548 | 20/20 | |
-| | 0x803A3A6C | stat-bar colour | 429/429 | 24/24 | |
-| | 0x803A4340 | one-player labels | 176/176 | 14/16 | |
-| | 0x803A44FC | names / stat rows / ghost list / waiting text | 251/251 | 62/68 | |
-| plydraw | 0x80394DD8 | players-screen draw (player in the caller's sp+0 word) | 242/242 | 176/184 | 473/517 = 91.5 % |
-| menudraw | 0x803A5358 | CHEATS draw | 58/58 | 28/28 | 1173/1218 = 96.3 % |
-| | 0x803A6B50 | SELECT MODE draw | 56/56 | 22/22 | |
-| | 0x803A9EEC | players-screen panels | 31/31 | 22/22 | |
-| | 0x803A7B58 (s2) | player panel | 241/241 | 141/146 | |
-| | 0x803A87D4 (s3) | wait panel | 66/66 | 20/20 | |
-| | 0x803A8B74 (sp+0) | name entry | 54/54 | 24/28 | |
-| | 0x803A9088 (s2) | car / ghost panel | 220/220 | 115/118 | |
-| mainui | 0x800D91A0 | name-entry board frame | 677/677 | 214/216 | 418/443 = 94.4 % |
-| | 0x800D816C (t2) | board | 148/148 | 91/100 | |
-| | 0x800D8C58 (sp+0) | board set-up | 9/9 | 20/20 | |
-| | 0x800D7D40 (s4) | clear | 9/9 | 4/4 | |
-| | 0x800D7DC4 | close | 7/7 | 4/4 | |
-| video | 0x8010F218 | VIDEO blit callback | 68/68 | 22/22 | 408/436 = 93.6 % |
-| | 0x8010EA08 | screen-adjust view | 120/120 | 42/46 | |
-| attract | 0x800C0AC0 | keyframe animation task (task, flag) | 842/842 | 129/130 | 778/827 = 94.1 % |
-| | 0x800C00E0 (s1) | rotation step | 730/730 | 18/18 | |
-| | 0x800C04CC (a3) | position step | 684/684 (50 INVALID: designed trunc.w.s overflows) | 29/30 | |
+| group | function | role | oracle | branch outcomes | mutation (file) | level |
+|---|---|---|---|---|---|---|
+| trackdraw | 0x803AE63C | SELECT TRACK venue box | 894/894 | 38/38 | 502/507 = 99.0 % | V3 (file mutation >= 80 %) |
+| | 0x803AE940 | arrows | 686/686 | 39/42 | | V3 (file mutation >= 80 %) |
+| | 0x803AECE4 | row texts | 261/261 | 52/54 | | V3 (file mutation >= 80 %) |
+| cardraw | 0x803A3DA4 | car-select stat bars | 669/669 | 30/30 | 675/708 = 95.3 % | V3 (file mutation >= 80 %) |
+| | 0x803A4134 | list cells | 548/548 | 20/20 | | V3 (file mutation >= 80 %) |
+| | 0x803A3A6C | stat-bar colour | 429/429 | 24/24 | | V3 (file mutation >= 80 %) |
+| | 0x803A4340 | one-player labels | 176/176 | 14/16 | | V3 (file mutation >= 80 %) |
+| | 0x803A44FC | names / stat rows / ghost list / waiting text | 251/251 | 62/68 | | V3 (file mutation >= 80 %) |
+| plydraw | 0x80394DD8 | players-screen draw (player in the caller's sp+0 word) | 242/242 | 176/184 | 473/517 = 91.5 % | V3 (file mutation >= 80 %) |
+| menudraw | 0x803A5358 | CHEATS draw | 58/58 | 28/28 | 1173/1218 = 96.3 % | V3 (file mutation >= 80 %) |
+| | 0x803A6B50 | SELECT MODE draw | 56/56 | 22/22 | | V3 (file mutation >= 80 %) |
+| | 0x803A9EEC | players-screen panels | 31/31 | 22/22 | | V3 (file mutation >= 80 %) |
+| | 0x803A7B58 (s2) | player panel | 241/241 | 141/146 | | V3 (file mutation >= 80 %) |
+| | 0x803A87D4 (s3) | wait panel | 66/66 | 20/20 | | V3 (file mutation >= 80 %) |
+| | 0x803A8B74 (sp+0) | name entry | 54/54 | 24/28 | | V3 (file mutation >= 80 %) |
+| | 0x803A9088 (s2) | car / ghost panel | 220/220 | 115/118 | | V3 (file mutation >= 80 %) |
+| mainui | 0x800D91A0 | name-entry board frame | 677/677 | 214/216 | 418/443 = 94.4 % | V3 (file mutation >= 80 %) |
+| | 0x800D816C (t2) | board | 148/148 | 91/100 | | V3 (file mutation >= 80 %) |
+| | 0x800D8C58 (sp+0) | board set-up | 9/9 | 20/20 | | V3 (file mutation >= 80 %) |
+| | 0x800D7D40 (s4) | clear | 9/9 | 4/4 | | V3 (file mutation >= 80 %) |
+| | 0x800D7DC4 | close | 7/7 | 4/4 | | V3 (file mutation >= 80 %) |
+| video | 0x8010F218 | VIDEO blit callback | 68/68 | 22/22 | 408/436 = 93.6 % | V3 (file mutation >= 80 %) |
+| | 0x8010EA08 | screen-adjust view | 120/120 | 42/46 | | V3 (file mutation >= 80 %) |
+| attract | 0x800C0AC0 | keyframe animation task (task, flag) | 842/842 | 129/130 | 778/827 = 94.1 % | (sec. 11.1.1) |
+| | 0x800C00E0 (s1) | rotation step | 730/730 | 18/18 | | (sec. 11.1.1) |
+| | 0x800C04CC (a3) | position step | 684/684 (50 INVALID: designed trunc.w.s overflows) | 29/30 | | (sec. 11.1.1) |
+
+The `level` column is what `tools/coverage/lane_evidence.py` reads. The non-attract groups' V3 rests on the
+per-file kill rate (every function of the file under one rate), not on a per-function measurement.
+
+#### 11.1.1 attract (0x800C0AC0 / 0x800C04CC / 0x800C00E0): per-function mutation (batch 11 audit)
+
+`mutate_fe10.py` measures the whole file. Per function, on the raceframe case set (docs/082 sec. 1.3.1,
+`gamecore/race/rftest/mutate_rf.py`, all sites, PPArg counts of `CV(...)` not counted):
+
+| addr | function | killed / counted | level |
+|---|---|---|---|
+| 0x800C0AC0 | fe_attract_anim (+ helpers) | 485/548 = 88.5 % | V3 |
+| 0x800C04CC | att_pos | 198/227 = 87.2 % | V3 |
+| 0x800C00E0 | att_rot | 82/99 = 82.8 % (79.6 % with the count mutants counted) | V3 (margin) |
+
+Whole file on the fe10 case set, re-measured after the batch-11 comment edit changed the file's hash
+(`dumps/fedraw/mutation_attract.txt`): 778/827 = 94.1 % (9 equivalent), the same as before the edit.
 
 Open branch outcomes are dead arms (IDO float->u32 trap retries, sign tests after unsigned loads, divide traps on
 constants, loop guards); each port's header / mutation file names them. Full run summary:
@@ -342,7 +359,32 @@ venue draw:
   select load request, a thread-timing difference outside the front end. The gate cannot pass anyway while the
   KNOWN timeline split D7 (rng_seed at frame 529) stands.
 
-### 11.3 0x800C0AC0 held back (ported, validated, not registered)
+  **Batch 11:** the patch is applied in `gamecore/boot/boot_spine.c` (both pad-update call sites of game_loop; the
+  ROM prologue of 0x800A04C4 is `addiu sp, sp, -0x100` with the callee-saved spills at sp+0x5C..0x74, checked in the
+  ROM bytes). `tools/sbs/gate.sh`: frames 0..378 compared clean, first unexpected difference at frame **379**
+  (16 KB block 0x80154000: the loader-queue validCount 0x80156BB8), timeline KNOWN D7 at 529; verdict still FAIL.
+
+### 11.3 0x800C0AC0 registered (batch 11 integration)
+
+Held back during batch 10 (below, kept for the record); registered in batch 11 as the one port of 0x800C0AC0 /
+0x800C04CC / 0x800C00E0 (the raceframe duplicate was dropped, docs/082 sec. 1.4). What it exposed, settled:
+- **walls obstacle1.** `tools/gate/walls_rom.sh` with `ROM=800C5644:iii,800CF69C,800E543C:ii,800C0AC0:ii` (face
+  contact, reset check, car reset AND the animation task as the ROM's own code in mipsi) gives the same trajectory as
+  the ports at every 20th tick in all five venues (`dumps/int11/walls_rom.txt` == `walls_port.txt`; 28 350 ROM calls
+  of 0x800C0AC0). New reference obstacle1 tick 880 = (1.6136, -1.6979, 23.0457) in `SelfTest.swift`; the other four
+  venues are unchanged.
+- **first race frame (+29 bytes in car_records_6_7 of c02 / v00).** Snapshot timing, not a call-count difference.
+  The emulator's `NAME_grid` is taken at the first controller poll with state 0x200000: the sim thread (RUNNING)
+  reads the pads at a retrace while the game thread (OSThread 0x800344E0, RUNNABLE) is preempted mid-frame. Its saved
+  context unwinds (ROM prologues) to string_copy_format <- 0x8010E0FC <- PhysicsObjectList_Update 0x800B0868+0x44 (the
+  task-function jalr) <- game_loop+0x258 in both v00 and c02: the object walk of the first race frame is under way and
+  has not reached the 21 animation tasks (all at time 0). Our run (traced: every 0x800C0AC0 call with state and frame
+  counter) makes no call during the load (state 0x80000) and the first walk in the first frame with state 0x200000,
+  21 calls once per frame, the same order as the ROM's list; `tools/playable` dumps at the retrace after that frame,
+  so 15 of the 21 tasks show one step (time 0.0333). The 29 bytes are those entities' matrix / position (E+0x14..+0x42)
+  and E+0x64. Entered with this justification in `tools/gate/playable_keys_known.txt` (and the first_frame_keys sets).
+
+#### 11.3.1 Batch-10 note (held back)
 
 `fe10_attract.c` keeps its three entries in `fe10_attract_pending[]` (`fe10_attract_entries` is empty), as
 0x80390D2C was held in sec. 10. With them registered (run of this lane, all ports in):

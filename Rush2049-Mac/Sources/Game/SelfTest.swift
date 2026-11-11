@@ -227,7 +227,11 @@ extension SelfTest {
 // 0x800E543C run as ROM code in mipsi gives the same trajectories (every 20th
 // tick, 4 decimals; dumps/standalone/walls_rom.txt == walls_port.txt) as the
 // production ports. obstacle1 re-derived the same way after the start became
-// the real OBSTACLE mode (docs/076 sec. 9; dumps/fe10/walls_rom.txt == walls_port.txt).
+// the real OBSTACLE mode (docs/076 sec. 9), and again in batch 11 once the animated-object
+// task 0x800C0AC0 was registered (the old value was measured with obstacle 1's moving
+// obstacles frozen: the task was a silent stub): ROM=800C5644:iii,800CF69C,800E543C:ii,800C0AC0:ii
+// gives the same trajectory as the ports at every 20th tick in all five venues
+// (dumps/int11/walls_rom.txt == walls_port.txt).
 // (The docs/061 P7 references were measured from the old
 // mid-race start snapshots and no longer apply.)
 extension SelfTest {
@@ -236,7 +240,7 @@ extension SelfTest {
         let cases: [(String, Int, Int8, SIMD3<Float>)] = [
             ("battle1", 0, 0, SIMD3(-530.3752, -13.7386, 230.9771)),
             ("battle4", 0, 0, SIMD3(-334.8482, -10.8014, -306.6339)),
-            ("obstacle1", 0, 0, SIMD3(1313.3232, 0.5182, 48.3428)),   // OBSTACLE mode 5 via CHEATS (docs/076 sec. 9): dumps/fe10/walls_rom.txt == walls_port.txt
+            ("obstacle1", 0, 0, SIMD3(1.6136, -1.6979, 23.0457)),     // OBSTACLE mode 5 via CHEATS; re-derived batch 11 with the animation task 0x800C0AC0 registered and also run as ROM code: dumps/int11/walls_rom.txt == walls_port.txt
             ("stunt1", 200, 50, SIMD3(290.0857, 71.6910, -922.9639)),
             ("track2", 0, 0, SIMD3(1258.3375, 153.3345, -2366.4429))]
         var ok = true

@@ -1,0 +1,31 @@
+# deadcode V3: RECORDS -> A on TOTALS, then page with RIGHT. Prediction: func_803AD57C switch on page
+# (0x803BA880+8) enters the page drawers func_803AD0D4 (case 0), func_803ACF5C (1), ... func_803AAF0C (12).
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mainmenu.inc
+press 0 0004 4 30
+press 0 0080 4 90
+shot rec0
+phase totals
+press 0 0080 4 90
+shot tot0
+press 0 0001 4 40
+press 0 0001 4 40
+press 0 0001 4 40
+shot tot3
+press 0 0001 4 40
+press 0 0001 4 40
+press 0 0001 4 40
+press 0 0001 4 40
+shot tot7
+press 0 0001 4 40
+press 0 0001 4 40
+press 0 0001 4 40
+press 0 0001 4 40
+press 0 0001 4 40
+press 0 0001 4 40
+shot tot13
+press 0 0004 4 40
+press 0 0001 4 40
+press 0 0001 4 40
+shot tot15
+quit

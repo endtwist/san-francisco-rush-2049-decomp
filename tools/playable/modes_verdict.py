@@ -18,9 +18,14 @@ for ln in open(known_p):
 fails = 0
 for ln in open(tab):
     c = ln.split()
-    if len(c) < 9 or c[0] in ('mode', '#'):
+    if not c or c[0] in ('mode', '#') or c[0].startswith('#'):
         continue
-    m, final, states = c[0], c[6], c[-1]
+    if len(c) < 8:   # malformed row (should not happen): never a silent pass
+        print('FAIL  %-10s %-14s row=%r' % (c[0], 'BAD_ROW', ln.strip())); fails += 1
+        continue
+    # columns: mode fields frames first_own_stub_field first_own_stub stubs final_state game_mode [states]
+    # (states is empty when the run produced no STATE lines, e.g. boot failed)
+    m, final, states = c[0], c[6], (c[8] if len(c) > 8 else '')
     issues = []
     if '(TIMEOUT)' in final: issues.append('TIMEOUT')
     elif '(DIED)' in final: issues.append('DIED')

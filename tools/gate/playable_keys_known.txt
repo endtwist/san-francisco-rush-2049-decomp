@@ -2,6 +2,16 @@
 # the emulator (tools/gate/playable_keys.sh, docs/076 sec. 7). Only race-load structures the menus do not touch:
 # car_records_6_7 bit 0 of +0x14 per 0x70-byte entry (and c02's +0x246..), set by the race load; the app's own start has
 # the same sets (tools/gate/key_structures_known.txt, owner load10).
-v00 car_records_6_7 8014DA64,8014DAD4,8014DB44,8014DBB4,8014DC24,8014DC94,8014DD04,8014DD74,8014DE54,8014DEC4,8014DF34  # race load (load10), as the app start
+# Snapshot timing (batch 11, 0x800C0AC0 registered): the emulator's NAME_grid is taken at the first controller poll with
+# state 0x200000, i.e. while the sim thread (id 5, RUNNING) reads the pads at a retrace and the game thread (id 7, OSThread
+# 0x800344E0, state RUNNABLE) is preempted in the middle of the first race frame: its saved context unwinds (ROM prologues)
+# to string_copy_format <- 0x8010E0FC <- PhysicsObjectList_Update 0x800B0868 +0x44 (the task fn jalr) <- game_loop +0x258
+# (v00 and c02 grid), so the object walk is in progress and has not reached the 21 animation tasks (all at S+4 time 0).
+# tools/playable dumps at the retrace AFTER that frame (host threads run a frame between retraces), when the same walk
+# has called 0x800C0AC0 once per task (15 of 21 move: time 0.0333). Call count before the first race frame: 0 on both
+# sides (no 0x800C0AC0 call during the load state 0x80000 in our run; every task at time 0 in the emulator); the first
+# call is in the first race frame on both. Not a call-path difference; the bytes are the animated entities' matrix /
+# position (E+0x14..+0x42) and E+0x64 of one step.
+v00 car_records_6_7 8014DA64,8014DAD4,8014DB44,8014DBB4,8014DC24,8014DC94,8014DD04,8014DD74,8014DE54,8014DEC4,8014DF34,8014E04A,8014E04E,8014E074,8014E0BA,8014E0BE,8014E0E4,8014E208-8014E209,8014E20C-8014E20D,8014E210,8014E234,8014E255-8014E257,8014E25D-8014E25F,8014E26D-8014E26F,8014E275-8014E277,8014E27A-8014E27B,8014E27E,8014E281-8014E282  # race load (load10), as the app start; + the 29 bytes 8014E04A..8014E282 (anim entities E+0x14..+0x42 / +0x64): snapshot timing, see header
 v14 car_records_6_7 8014D284,8014D2F4,8014D364,8014D3D4,8014D444,8014D4B4,8014D524,8014D594,8014D604,8014D674,8014D6E4,8014D754,8014D7C4,8014D834,8014D8A4,8014D914  # race load (load10), as the app start
-c02 car_records_6_7 8014D284,8014D444,8014D4C6-8014D4C7,8014D4CC-8014D4CF,8014D4DC-8014D4DF,8014D4E6-8014D4E7,8014D754,8014D7C4,8014D834,8014DA64,8014DAD4,8014DB44,8014DBB4,8014DC24,8014DC94,8014DD04,8014DD74,8014DE54,8014DEC4,8014DF34  # race load (load10), as the app start
+c02 car_records_6_7 8014D284,8014D444,8014D4C6-8014D4C7,8014D4CC-8014D4CF,8014D4DC-8014D4DF,8014D4E6-8014D4E7,8014D754,8014D7C4,8014D834,8014DA64,8014DAD4,8014DB44,8014DBB4,8014DC24,8014DC94,8014DD04,8014DD74,8014DE54,8014DEC4,8014DF34,8014E04A,8014E04E,8014E074,8014E0BA,8014E0BE,8014E0E4,8014E208-8014E209,8014E20C-8014E20D,8014E210,8014E234,8014E255-8014E257,8014E25D-8014E25F,8014E26D-8014E26F,8014E275-8014E277,8014E27A-8014E27B,8014E27E,8014E281-8014E282  # race load (load10), as the app start; + the 29 bytes 8014E04A..8014E282 (anim entities E+0x14..+0x42 / +0x64): snapshot timing, see header

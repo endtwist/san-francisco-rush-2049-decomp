@@ -1,0 +1,16 @@
+# deadcode V2: hold Z (pad bit 0x0020 = N64 0x2000) during a 1P race. Prediction: input_deadzone_apply
+# 0x800ADD58 guard (pad & 0x2000) @0x800AE228 -> steering_sensitivity entered.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mode1p.inc
+@include _track_car_go.inc
+phase race
+auto 0 -1 10
+wait 600
+auto 0 0
+phase zhold
+hold 0 00A0
+wait 300
+release 0
+wait 30
+shot z
+quit

@@ -1,150 +1,881 @@
 {
- "about": "cov10 feature inventory (docs/079). Hand-authored; one record per player-visible feature. Fields: id, name, category, impact (5 = every game session, 4 = a main mode or always-on system, 3 = secondary mode/screen, 2 = rare path, 1 = developer-only), entry (path from power-on, as the player does it), sources (docs / ROM string ids that define it), rom_functions (anchors named in the docs: 'ADDR name (doc)'; ovl1/ovl2 anchors carry 'overlay'), reach (session/phase specs of tools/coverage/sessions whose measured function sets implement it; 'session' alone = every phase), status (reached / partial / not-reached + why). The measured sets, evidence classes and gaps are computed by reachmap.py report into data/reachmap.json.",
+ "about": "cov10 feature inventory (docs/079). Hand-authored; one record per player-visible feature. Fields: id, name, category, impact (5 = every game session, 4 = a main mode or always-on system, 3 = secondary mode/screen, 2 = rare path, 1 = developer-only), entry (path from power-on, as the player does it), sources (docs / ROM string ids that define it), rom_functions (anchors named in the docs: 'ADDR name (doc)'; ovl1/ovl2 anchors carry 'overlay'), reach (session/phase specs of tools/coverage/sessions whose measured function sets implement it; 'session' alone = every phase), status (reached / partial / not-reached + why). The measured sets, evidence classes and gaps are computed by reachmap.py report into data/reachmap.json. not_player_reachable: sessions whose path needs a memory poke the shipped game never makes (a menu entry it does not offer); their functions are measured and kept, but flagged, and counted separately (reachmap.py: \"reachable\" column of gaps.tsv, the player-reachable entered count).",
  "features": [
-  {"id": "boot", "name": "Power-on boot, threads, scheduler, resource loader", "category": "system", "impact": 5,
-   "entry": "power on", "sources": ["docs/072", "docs/074"],
-   "rom_functions": ["0x800020F0 boot_main (072)", "0x800FD464 game_loop (042/072)", "0x800CA3B4 state change (042)", "0x800FD238 state dispatcher (042)", "0x800AC75C loader thread (072)", "0x80097798 resource request (072)", "0x80097164 resource loader (056)", "0x800E7808 sim thread (072)"],
-   "reach": ["*/boot", "*/nopak_boot"], "status": "reached"},
-  {"id": "title", "name": "Title screen, PRESS START, legal/licence text", "category": "frontend", "impact": 5,
-   "entry": "boot -> state 0x8", "sources": ["docs/042", "strings PRESS START, 1999 MIDWAY..."],
-   "rom_functions": ["0x800FD024 attract/title state 0x8 (042)", "0x8038F454 post-title (042, ovl1)"], "overlay": "ovl1",
-   "reach": ["attract/title"], "status": "reached"},
-  {"id": "attract_demo", "name": "Attract mode / demo races (no input at title)", "category": "mode", "impact": 3,
-   "entry": "title, no input ~20 s", "sources": ["docs/043 (7 attract races, 6 tracks)", "string DEMO"],
-   "rom_functions": [], "reach": ["attract/attract"], "status": "reached"},
-  {"id": "frontend_menus", "name": "Front end: MAIN MENU, PLAYER n, SELECT MODE, SELECT TRACK, car select", "category": "frontend", "impact": 5,
-   "entry": "title START -> 0x10 -> 0x20 -> 0x40 -> 0x80 -> 0x100", "sources": ["docs/027", "docs/039", "docs/042"],
-   "rom_functions": ["0x80390418 MAIN MENU 0x10 (042)", "0x8039842C PLAYER 1 0x20 (042)", "0x80399D10 SELECT MODE 0x40 (042)", "0x8038E5DC SELECT TRACK 0x80 (042)", "0x803A1EAC car select 0x100 (042)", "0x800A04C4 UI frame driver (040)", "0x803ADDA8 main-menu draw (040)", "0x803A6B50 mode-select draw (040)"], "overlay": "ovl1",
-   "reach": ["*/frontend", "*/frontend2", "*/mode", "*/menu_after", "*/after"], "status": "reached"},
-  {"id": "race_load", "name": "Race loading (track/car resources, 0x80000 -> 0x200000)", "category": "system", "impact": 5,
-   "entry": "car select A", "sources": ["docs/042", "docs/064"],
-   "rom_functions": ["0x800FBF88 race_state_update / race loading (042/066)"], "reach": ["*/load", "*/restart_load"], "status": "reached"},
-  {"id": "race_1p", "name": "Single race, 1 player (6 tracks, 3 laps, drones, finish)", "category": "mode", "impact": 5,
-   "entry": "SELECT MODE SINGLE RACE -> track -> car", "sources": ["docs/043", "docs/066", "docs/064"],
-   "rom_functions": ["0x800FBF88 race_state_update (066)", "0x800D24C8 race_passed_checkpoint (066)", "0x800D1CE0 race_finish_place (066)", "0x800D2054 race_lap_time_record (066)", "0x800D2458 race_split_time (066)", "0x800ECC18 (066)", "0x800D0424 car integrator (040)", "0x800E2AC4 engine model (040)", "0x800E4B58 AI driver (040)"],
-   "reach": ["race1p/race", "race1p/finish"], "status": "reached (TRACK 1 only; tracks 2-6 not yet scripted)"},
-  {"id": "physics_ai", "name": "Car physics, collisions, drones (AI), respawn", "category": "gameplay", "impact": 5,
-   "entry": "any race", "sources": ["docs/021", "docs/022", "docs/032", "docs/033", "docs/067"],
-   "rom_functions": ["0x800D0424 integrator (040)", "0x800CF06C phase_a (067)", "0x800E23A4 phase_b (067)", "0x800E1C30 phase_c (067)", "0x800E1AA0 phase_d (067)", "0x800E15A0 phase_e (067)", "0x800E1540 phase_f (067)", "0x800E114C phase_g (067)", "0x800C6404 wheel_pre_pass (067)", "0x800C6AA0 wheel_force (067)", "0x800BCEE4 contact_impulse (067)", "0x800C5644 face_contact, car body vs collision face = walls (067/077 sec. 10)", "0x800E2F00 input_smooth (067)", "0x800E31D4 pre_sub (067)", "0x800CED3C phase_a_tail (067)", "0x800E4B58 ai_drive (067)", "0x800E398C ai_steer_target (067)", "0x800E451C ai_path_search (067)", "0x800E4300 ai_path_nearest (067)"],
-   "reach": ["race1p/race", "race4p/race"], "status": "reached"},
-  {"id": "track_world", "name": "Track render, streaming/culling, animated objects, water, collision", "category": "render", "impact": 5,
-   "entry": "any race", "sources": ["docs/044", "docs/045"],
-   "rom_functions": ["0x800A377C track_render_process (040)", "0x8009C8F0 track_geometry_process (040)", "0x80096734 DL interpreter (040)", "0x8009DC50 track collision (040)", "0x8009DD18 track_collision_edge (inventory name)", "0x800C5644 face_contact (067)"],
-   "reach": ["race1p/race"], "status": "reached (TRACK 1)"},
-  {"id": "hud_race", "name": "Race HUD: speed, place, lap, clock, minimap, splits, WRONG WAY", "category": "hud", "impact": 5,
-   "entry": "any race", "sources": ["docs/049", "strings LAP %d/%d, WRONG WAY"],
-   "rom_functions": [], "reach": ["race1p/race"], "status": "reached"},
-  {"id": "camera", "name": "Per-player cameras (VIEW button cycles views)", "category": "gameplay", "impact": 4,
-   "entry": "race, C-buttons / VIEW", "sources": ["controls strings VIEW"], "rom_functions": [],
-   "reach": ["race1p/race", "race4p/race"], "status": "partial (default view only; VIEW button not pressed in any session)"},
-  {"id": "pause", "name": "Pause menu (CONTINUE OPTIONS CONTROLS AUDIO VIDEO RUMBLE PAK RESTART QUIT)", "category": "frontend", "impact": 4,
-   "entry": "race START", "sources": ["strings PAUSED, PLAYER %d PAUSED"], "rom_functions": [],
-   "reach": ["*/pause"], "status": "reached (walk + resume; sub-screens not opened)"},
-  {"id": "restart_quit", "name": "RESTART and QUIT from pause; RACE AGAIN from results", "category": "frontend", "impact": 4,
-   "entry": "pause -> RESTART / QUIT", "sources": ["strings RESTART, QUIT, RACE AGAIN"], "rom_functions": [],
-   "reach": ["*/pause_restart", "*/pause_quit", "*/race_again"], "status": "reached"},
-  {"id": "results_hiscore", "name": "Results, best-laps table, GAME OVER menu, high-score name entry", "category": "frontend", "impact": 4,
-   "entry": "finish a race", "sources": ["docs/066", "strings ENTER YOUR NAME, GAME OVER, BEST LAPS, LAP TIMES"],
-   "rom_functions": ["0x80101D84 results draw (048)", "0x800D1CE0 race_finish_place (066)"],
-   "reach": ["race1p/finish", "race1p/name_entry", "race1p/results", "race2p/results"], "status": "reached"},
-  {"id": "multiplayer_2p", "name": "2-player split screen (controller 2)", "category": "multiplayer", "impact": 4,
-   "entry": "MAIN MENU PLAYERS 2", "sources": ["docs/047 (mode-lock rows by player count)"], "rom_functions": [],
-   "reach": ["race2p/race", "race2p/finish", "race2p/results"], "status": "reached"},
-  {"id": "multiplayer_4p", "name": "3-4 player split screen (controllers 3-4)", "category": "multiplayer", "impact": 4,
-   "entry": "MAIN MENU PLAYERS 3 / 4 (SELECT MODE offers STUNT and BATTLE only: table 0x803B4679; track races via the precondition poke _mp_race_enable.inc)", "sources": ["docs/079"], "rom_functions": [],
-   "reach": ["race4p/race", "race3p/race", "race3p/pause", "stunt4p/race", "stunt4p/pause"], "status": "reached (4P TRACK 1, 3P TRACK 3 with the SELECT MODE enable poke; 4P STUNT 1 by input; the cov10 core stalls at the 4P track-race pause, so race4p has no pause phase)"},
-  {"id": "controller_absent", "name": "Controller removed / not attached messages", "category": "error", "impact": 2,
-   "entry": "players > attached controllers, or unplug", "sources": ["strings A CONTROLLER HAS BEEN REMOVED, CONTROLLER %d IS NOT ATTACHED"], "rom_functions": [],
-   "reach": [], "status": "not-reached (needs a session with fewer pads than players)"},
-  {"id": "practice", "name": "Practice mode", "category": "mode", "impact": 3,
-   "entry": "SELECT MODE PRACTICE", "sources": ["strings PRACTICE"], "rom_functions": [],
-   "reach": ["practice/race", "practice/race_again"], "status": "reached"},
-  {"id": "ghost_race", "name": "Ghost race: record, play back, SAVE GHOST to Controller Pak", "category": "mode", "impact": 3,
-   "entry": "SELECT MODE GHOST RACE", "sources": ["docs/048", "strings SAVE GHOST, GHOST SAVED ON CONTROLLER PAK %s"],
-   "rom_functions": ["0x800E5D64 ghost_frame (048)"], "reach": ["ghost/race", "ghost/finish", "ghost/results"], "status": "partial (record run + results; SAVE GHOST to pak and playback against a ghost not scripted)"},
-  {"id": "circuit", "name": "Circuit mode (BEGINNER..EXTREME), circuit codes, circuit results", "category": "mode", "impact": 3,
-   "entry": "SELECT MODE CIRCUIT -> circuit select 0x4000", "sources": ["docs/054", "strings CIRCUIT RESULTS, CIRCUIT CODE, WRITE IT DOWN!"],
-   "rom_functions": ["0x8039C140 circuit select (042, ovl1)", "0x8039B120 unl_circuit_progress (054, ovl1)"], "overlay": "ovl1",
-   "reach": ["circuit/race", "circuit/finish", "circuit/results"], "status": "partial (BEGINNER race 1 to the finish + circuit results; later races, codes not reached)"},
-  {"id": "stunt", "name": "Stunt mode: tricks, wings, bonus multipliers, stunt scoring", "category": "mode", "impact": 4,
-   "entry": "SELECT MODE STUNT", "sources": ["docs/048", "docs/053", "strings BACK FLIP .. PAPYRAY BONUS X1000"],
-   "rom_functions": ["0x800C1B60 stunt_award (048)", "0x800C2004 stunt_detect_wheelie (048)", "0x800C220C stunt_detect_endo (048)", "0x800C2430 flips (048)", "0x800C26C4 spin (048)", "0x800C2BE0 stunt detector (048)"],
-   "reach": ["stunt/stunt", "stunt/results"], "status": "reached"},
-  {"id": "obstacle", "name": "Obstacle course (OBSTACLE 1)", "category": "mode", "impact": 3,
-   "entry": "SELECT MODE OBSTACLE (locked until unlocked)", "sources": ["docs/053", "docs/054"], "rom_functions": [],
-   "reach": [], "status": "not-reached (OBSTACLE locked in the 1P/2P mode rows; the cheats session turns ALL TRACKS on, which acts at the next unl_recompute in the results flow (docs/054): next step = finish a race with the cheat on, then SELECT MODE)"},
-  {"id": "battle", "name": "Battle mode (2-4P): weapons, coins, health, battle scoring", "category": "mode", "impact": 4,
-   "entry": "PLAYERS 2 -> SELECT MODE BATTLE -> BATTLE 1", "sources": ["docs/047", "docs/068"],
-   "rom_functions": ["0x800FA9B4 battle gate (047)", "0x8038FCE0 battle frame update (047, ovl2)", "0x80390F60 pickup respawn + armour flash pass, NOT a HUD draw (047:208, ovl2)", "0x8038AA8C per-player weapon HUD (068, ovl2)", "0x80392894 score/stunt text (047/068, ovl2)", "0x80392FE4 health bar HUD callback (068, ovl2)"], "overlay": "ovl2",
-   "reach": ["battle2p/battle", "battle2p/battle_end"], "status": "reached (BATTLE 1, 2P)"},
-  {"id": "battle_scoring_variants", "name": "Battle scoring variants (POINTS / MINUTES / NEG POINTS / DEATHS options)", "category": "mode", "impact": 3,
-   "entry": "battle options before the match", "sources": ["strings BATTLE MODE, POINTS, MINUTES, NEG POINTS"], "rom_functions": [],
-   "reach": [], "status": "not-reached (defaults only)"},
-  {"id": "race_options", "name": "Race settings: laps, drones, difficulty, handicap, deaths, fog, wind, gravity", "category": "options", "impact": 3,
-   "entry": "track select / OPTIONS", "sources": ["strings LAPS, DRONES, DIFFICULTY, HANDICAP, FOG, WIND, GRAVITY"], "rom_functions": [],
-   "reach": ["options/options"], "status": "partial (main-menu OPTIONS = HUD/display items: PLAYER ARROWS, TRACK MAP, RADAR, TIME..; LAPS/BACKWARD live on SELECT TRACK and were left at defaults)"},
-  {"id": "backward_mirror", "name": "Backward and mirror tracks", "category": "options", "impact": 3,
-   "entry": "race settings BACKWARD / MIRROR", "sources": ["strings BACKWARD, MIRROR"], "rom_functions": [],
-   "reach": [], "status": "not-reached"},
-  {"id": "ai_difficulty", "name": "AI difficulty (NORMAL / ADVANCED / EXTREME), catch-up", "category": "options", "impact": 3,
-   "entry": "race settings DIFFICULTY", "sources": ["docs/066 drone_catchup", "strings NORMAL ADVANCED EXTREME"], "rom_functions": [],
-   "reach": ["race1p/race"], "status": "partial (default difficulty)"},
-  {"id": "car_setup", "name": "Car setup: paint (COLOR 1-3, TEAM, SHEEN), tires, rims, horn, transmission, engine, frame, wings", "category": "frontend", "impact": 3,
-   "entry": "car select -> setup", "sources": ["strings TRANSMISSION .. SHEEN, RIM 1..21, horn names"], "rom_functions": [],
-   "reach": [], "status": "not-reached (default car taken with A)"},
-  {"id": "options_menus", "name": "OPTIONS / CONTROLS / AUDIO / VIDEO screens (main menu and pause)", "category": "options", "impact": 3,
-   "entry": "MAIN MENU OPTIONS / AUDIO / VIDEO", "sources": ["docs/063 (AUDIO jukebox)", "strings EFFECTS VOLUME .. RESET TO DEFAULTS"],
-   "rom_functions": ["0x800CE358 menu_options_screen (inventory name)", "0x800CF290 menu_video_settings (inventory name)"],
-   "reach": ["options/options", "options/audio", "options/video"], "status": "reached (main menu; pause sub-screens not opened)"},
-  {"id": "records_stats", "name": "RECORDS / STATISTICS screens", "category": "frontend", "impact": 2,
-   "entry": "MAIN MENU RECORDS", "sources": ["docs/039 (records draw)", "strings BEST LAPS .. TOTAL STATS"],
-   "rom_functions": ["0x803AC54C circuits records draw (039, ovl1)"], "overlay": "ovl1", "reach": ["options/records"], "status": "reached (two pages)"},
-  {"id": "pal_50hz", "name": "PAL FREQUENCY 50/60 Hz option (TESTING 60HZ FREQUENCY...)", "category": "options", "impact": 2,
-   "entry": "VIDEO -> PAL FREQUENCY", "sources": ["strings PAL FREQUENCY, 50HZ, 60HZ, TESTING 60HZ FREQUENCY", "docs/048 ghost PAL/NTSC fix-up", "docs/072 VI mode index 0x80001DFC"],
-   "rom_functions": ["0x80001DFC VI mode index (072)", "0x800E5D64 ghost_frame PAL rate fix-up (048)"], "reach": ["options/video"], "status": "partial (VIDEO screen walked with A/right; the 50 Hz switch itself is not confirmed)"},
-  {"id": "pak_save", "name": "Controller Pak: create player note, save/load records, settings, ghosts", "category": "save", "impact": 4,
-   "entry": "PLAYER n -> CREATE PLAYER / SELECT PLAYER", "sources": ["docs/048", "strings CREATE PLAYER .. ENTER YOUR NAME"],
-   "rom_functions": ["0x800A2D4C pak_create (048)", "0x800A377C pak manager / osPfsInitPak (048)", "0x800A1A60 pak note state check (048)", "0x800A1F18 pak flush (048)", "0x800A2990 osPfsReadWriteFile caller (048)", "0x800CCEFC profile loader (054)"],
-   "reach": ["pakcreate/pak_manager", "pakcreate/create_player", "pakcreate/pause_quit", "pakcreate/after"], "status": "reached (CREATE PLAYER: name entry, note NRUE/5D written to the fresh pak image; then a race and quit). Loading an existing note, ghosts on pak not reached"},
-  {"id": "pak_errors", "name": "Controller Pak error paths: none, full, damaged, wrong pak, repair", "category": "save", "impact": 2,
-   "entry": "PLAYER n with no/full/corrupt pak", "sources": ["strings NO CONTROLLER PAK .. REPAIR SUCCESSFUL"], "rom_functions": [],
-   "reach": ["paknone/nopak_boot", "paknone/pak_none", "rumble/nopak_boot"], "status": "partial (no pak: boot notice NO CONTROLLER PAK DETECTED / CONTINUE WITHOUT SAVING, PLAYER 1 screen; full/damaged/wrong pak not reached)"},
-  {"id": "rumble", "name": "Rumble Pak (detect, INSERT RUMBLE PAK NOW, rumble on impacts)", "category": "save", "impact": 3,
-   "entry": "rumble pak in a controller; pause RUMBLE PAK", "sources": ["strings RUMBLE PAK DETECTED, INSERT RUMBLE PAK NOW", "docs/048 0x800A3A44 rumble-pak state 10"],
-   "rom_functions": ["0x80009F20 osMotorInit", "0x8000A194 osMotorStart", "0x800A3A44 rumble-pak state 10 (048)"], "reach": ["rumble/pak_status", "rumble/pause_rumble", "rumble/race"], "status": "partial (rumble pak in controller 1, race with wall impacts, pause RUMBLE PAK item; INSERT RUMBLE PAK NOW banner seen in pakcreate when the pak row was switched to controller 2)"},
-  {"id": "unlocks", "name": "Unlocks (tracks, cars, parts, circuits), CONGRATULATIONS screen, persistence", "category": "save", "impact": 3,
-   "entry": "earn coins/points/places; profile load", "sources": ["docs/054"],
-   "rom_functions": ["0x800F2A28 unl_recompute (054)", "0x800F7564 unl_any_circuit (054)", "0x800F7644 unl_any_track (054)", "0x800F6040 unl_snapshot (054)", "0x800F6234 unl_diff_new (054)"],
-   "reach": ["race1p/results", "circuit/results"], "status": "partial (no unlock earned)"},
-  {"id": "cheats", "name": "Cheat codes (button codes at the main menu, CHEATS screen 0x2000)", "category": "options", "impact": 2,
-   "entry": "MAIN MENU code entry", "sources": ["docs/054", "docs/055"],
-   "rom_functions": ["0x8038F648 unl_cheat_code_step (054, ovl1)", "0x8039C910 unl_cheats_screen (054, ovl1)"], "overlay": "ovl1",
-   "reach": ["cheats/cheat_code", "cheats/cheats_screen", "cheats/race"], "status": "reached (main-menu code, CHEATS screen, codes 0/3/5/15/20 set; race with CAR COLLISIONS OFF, UPSIDE-DOWN, SUPER SPEED, FOG COLOR)"},
-  {"id": "debug_menu", "name": "Debug menu / PATH EDITOR (developer items of MAIN MENU)", "category": "developer", "impact": 1,
-   "entry": "MAIN MENU items 7/8 when enabled", "sources": ["docs/055"], "rom_functions": [], "reach": [], "status": "not-reached"},
-  {"id": "credits", "name": "Credits screen / scroll", "category": "frontend", "impact": 2,
-   "entry": "complete circuits (route unknown)", "sources": ["strings PROGRAMMERS .. SPECIAL THANKS", "docs/063 (credits song not captured)"],
-   "rom_functions": ["0x800D6698 credits_screen (inventory name)", "0x800D67C0 credits_scroll (inventory name; KFAIL in docs/056)"], "reach": ["attract/attract"], "status": "partial (the attract cycle shows the PROGRAMMERS.. credit pages over the demo races, dumps/cov10 paknone shots; the end-of-circuit credits roll is not reached)"},
-  {"id": "sfx_engine", "name": "Engine sound pitch (per car, per player)", "category": "audio", "impact": 4,
-   "entry": "any race", "sources": ["docs/063"], "rom_functions": ["0x800E0050 engine sound (063)"], "reach": ["race1p/race", "race4p/race"], "status": "reached"},
-  {"id": "sfx_positional", "name": "Positional SFX, Doppler, crash/collision sounds, horn", "category": "audio", "impact": 4,
-   "entry": "any race", "sources": ["docs/046", "docs/063"], "rom_functions": [], "reach": ["race1p/race"], "status": "reached"},
-  {"id": "speech", "name": "Announcer speech samples", "category": "audio", "impact": 3,
-   "entry": "race start / finish / battle", "sources": ["docs/046 (speech data not located)"], "rom_functions": [],
-   "reach": ["race1p/race", "race1p/finish"], "status": "partial"},
-  {"id": "music", "name": "Music per song (12 songs; menus, races, results, credits; AUDIO jukebox)", "category": "audio", "impact": 4,
-   "entry": "menus, races, AUDIO -> MUSIC TRACK", "sources": ["docs/046", "docs/063"], "rom_functions": ["0x8008AA40 audio thread (040)"],
-   "reach": ["attract/attract", "options/audio"], "status": "partial (songs of the sessions run only)"},
-  {"id": "slowdown_timestep", "name": "Slowdown / variable time step (dt 0x8002EB94) under load", "category": "system", "impact": 4,
-   "entry": "4P split screen, busy scenes", "sources": ["docs/064", "tools/race/emu (game clock 0x8002EB90, dt 0x8002EB94)"], "rom_functions": [],
-   "reach": ["race4p/race"], "status": "partial (reached; frame-time behaviour not measured)"},
-  {"id": "long_session", "name": "Long-session limits: pools, timers (clock wrap), heaps", "category": "system", "impact": 3,
-   "entry": "many races in one power-on", "sources": ["docs/065 clock wrap 36000 s case", "docs/059 heap-free fix"], "rom_functions": [],
-   "reach": ["race1p/race_again", "practice/race_again"], "status": "partial (2 races per power-on only)"},
-  {"id": "expansion_pak", "name": "Memory Expansion Pak checks (MEMORY EXPANSION PAK ENHANCED / REQUIRES)", "category": "system", "impact": 2,
-   "entry": "boot with/without 8 MB", "sources": ["strings MEMORY EXPANSION PAK ENHANCED"], "rom_functions": [], "reach": [], "status": "not-reached (sessions always have 8 MB)"},
-  {"id": "web_site", "name": "WEB SITE screen", "category": "frontend", "impact": 1, "entry": "MAIN MENU WEB SITE (when shown)", "sources": ["docs/055"], "rom_functions": [], "reach": [], "status": "not-reached"},
-  {"id": "languages", "name": "Language select (English, Spanish, Italian, German, Dutch, French)", "category": "options", "impact": 2,
-   "entry": "OPTIONS LANGUAGE", "sources": ["resources 000-005 strings_*"], "rom_functions": [], "reach": [], "status": "not-reached"}
- ]
+  {
+   "id": "boot",
+   "name": "Power-on boot, threads, scheduler, resource loader",
+   "category": "system",
+   "impact": 5,
+   "entry": "power on",
+   "sources": [
+    "docs/072",
+    "docs/074"
+   ],
+   "rom_functions": [
+    "0x800020F0 boot_main (072)",
+    "0x800FD464 game_loop (042/072)",
+    "0x800CA3B4 state change (042)",
+    "0x800FD238 state dispatcher (042)",
+    "0x800AC75C loader thread (072)",
+    "0x80097798 resource request (072)",
+    "0x80097164 resource loader (056)",
+    "0x800E7808 sim thread (072)"
+   ],
+   "reach": [
+    "*/boot",
+    "*/nopak_boot"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "title",
+   "name": "Title screen, PRESS START, legal/licence text",
+   "category": "frontend",
+   "impact": 5,
+   "entry": "boot -> state 0x8",
+   "sources": [
+    "docs/042",
+    "strings PRESS START, 1999 MIDWAY..."
+   ],
+   "rom_functions": [
+    "0x800FD024 attract/title state 0x8 (042)",
+    "0x8038F454 post-title (042, ovl1)"
+   ],
+   "overlay": "ovl1",
+   "reach": [
+    "attract/title"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "attract_demo",
+   "name": "Attract mode / demo races (no input at title)",
+   "category": "mode",
+   "impact": 3,
+   "entry": "title, no input ~20 s",
+   "sources": [
+    "docs/043 (7 attract races, 6 tracks)",
+    "string DEMO"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "attract/attract"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "frontend_menus",
+   "name": "Front end: MAIN MENU, PLAYER n, SELECT MODE, SELECT TRACK, car select",
+   "category": "frontend",
+   "impact": 5,
+   "entry": "title START -> 0x10 -> 0x20 -> 0x40 -> 0x80 -> 0x100",
+   "sources": [
+    "docs/027",
+    "docs/039",
+    "docs/042"
+   ],
+   "rom_functions": [
+    "0x80390418 MAIN MENU 0x10 (042)",
+    "0x8039842C PLAYER 1 0x20 (042)",
+    "0x80399D10 SELECT MODE 0x40 (042)",
+    "0x8038E5DC SELECT TRACK 0x80 (042)",
+    "0x803A1EAC car select 0x100 (042)",
+    "0x800A04C4 UI frame driver (040)",
+    "0x803ADDA8 main-menu draw (040)",
+    "0x803A6B50 mode-select draw (040)"
+   ],
+   "overlay": "ovl1",
+   "reach": [
+    "*/frontend",
+    "*/frontend2",
+    "*/mode",
+    "*/menu_after",
+    "*/after"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "race_load",
+   "name": "Race loading (track/car resources, 0x80000 -> 0x200000)",
+   "category": "system",
+   "impact": 5,
+   "entry": "car select A",
+   "sources": [
+    "docs/042",
+    "docs/064"
+   ],
+   "rom_functions": [
+    "0x800FBF88 race_state_update / race loading (042/066)"
+   ],
+   "reach": [
+    "*/load",
+    "*/restart_load"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "race_1p",
+   "name": "Single race, 1 player (6 tracks, 3 laps, drones, finish)",
+   "category": "mode",
+   "impact": 5,
+   "entry": "SELECT MODE SINGLE RACE -> track -> car",
+   "sources": [
+    "docs/043",
+    "docs/066",
+    "docs/064"
+   ],
+   "rom_functions": [
+    "0x800FBF88 race_state_update (066)",
+    "0x800D24C8 race_passed_checkpoint (066)",
+    "0x800D1CE0 race_finish_place (066)",
+    "0x800D2054 race_lap_time_record (066)",
+    "0x800D2458 race_split_time (066)",
+    "0x800ECC18 (066)",
+    "0x800D0424 car integrator (040)",
+    "0x800E2AC4 engine model (040)",
+    "0x800E4B58 AI driver (040)"
+   ],
+   "reach": [
+    "race1p/race",
+    "race1p/finish"
+   ],
+   "status": "reached (TRACK 1 only; tracks 2-6 not yet scripted)"
+  },
+  {
+   "id": "physics_ai",
+   "name": "Car physics, collisions, drones (AI), respawn",
+   "category": "gameplay",
+   "impact": 5,
+   "entry": "any race",
+   "sources": [
+    "docs/021",
+    "docs/022",
+    "docs/032",
+    "docs/033",
+    "docs/067"
+   ],
+   "rom_functions": [
+    "0x800D0424 integrator (040)",
+    "0x800CF06C phase_a (067)",
+    "0x800E23A4 phase_b (067)",
+    "0x800E1C30 phase_c (067)",
+    "0x800E1AA0 phase_d (067)",
+    "0x800E15A0 phase_e (067)",
+    "0x800E1540 phase_f (067)",
+    "0x800E114C phase_g (067)",
+    "0x800C6404 wheel_pre_pass (067)",
+    "0x800C6AA0 wheel_force (067)",
+    "0x800BCEE4 contact_impulse (067)",
+    "0x800C5644 face_contact, car body vs collision face = walls (067/077 sec. 10)",
+    "0x800E2F00 input_smooth (067)",
+    "0x800E31D4 pre_sub (067)",
+    "0x800CED3C phase_a_tail (067)",
+    "0x800E4B58 ai_drive (067)",
+    "0x800E398C ai_steer_target (067)",
+    "0x800E451C ai_path_search (067)",
+    "0x800E4300 ai_path_nearest (067)"
+   ],
+   "reach": [
+    "race1p/race",
+    "race4p/race"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "track_world",
+   "name": "Track render, streaming/culling, animated objects, water, collision",
+   "category": "render",
+   "impact": 5,
+   "entry": "any race",
+   "sources": [
+    "docs/044",
+    "docs/045"
+   ],
+   "rom_functions": [
+    "0x800A377C track_render_process (040)",
+    "0x8009C8F0 track_geometry_process (040)",
+    "0x80096734 DL interpreter (040)",
+    "0x8009DC50 track collision (040)",
+    "0x8009DD18 track_collision_edge (inventory name)",
+    "0x800C5644 face_contact (067)"
+   ],
+   "reach": [
+    "race1p/race"
+   ],
+   "status": "reached (TRACK 1)"
+  },
+  {
+   "id": "hud_race",
+   "name": "Race HUD: speed, place, lap, clock, minimap, splits, WRONG WAY",
+   "category": "hud",
+   "impact": 5,
+   "entry": "any race",
+   "sources": [
+    "docs/049",
+    "strings LAP %d/%d, WRONG WAY"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "race1p/race"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "camera",
+   "name": "Per-player cameras (VIEW button cycles views)",
+   "category": "gameplay",
+   "impact": 4,
+   "entry": "race, C-buttons / VIEW",
+   "sources": [
+    "controls strings VIEW"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "race1p/race",
+    "race4p/race"
+   ],
+   "status": "partial (default view only; VIEW button not pressed in any session)"
+  },
+  {
+   "id": "pause",
+   "name": "Pause menu (CONTINUE OPTIONS CONTROLS AUDIO VIDEO RUMBLE PAK RESTART QUIT)",
+   "category": "frontend",
+   "impact": 4,
+   "entry": "race START",
+   "sources": [
+    "strings PAUSED, PLAYER %d PAUSED"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "*/pause"
+   ],
+   "status": "reached (walk + resume; sub-screens not opened)"
+  },
+  {
+   "id": "restart_quit",
+   "name": "RESTART and QUIT from pause; RACE AGAIN from results",
+   "category": "frontend",
+   "impact": 4,
+   "entry": "pause -> RESTART / QUIT",
+   "sources": [
+    "strings RESTART, QUIT, RACE AGAIN"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "*/pause_restart",
+    "*/pause_quit",
+    "*/race_again"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "results_hiscore",
+   "name": "Results, best-laps table, GAME OVER menu, high-score name entry",
+   "category": "frontend",
+   "impact": 4,
+   "entry": "finish a race",
+   "sources": [
+    "docs/066",
+    "strings ENTER YOUR NAME, GAME OVER, BEST LAPS, LAP TIMES"
+   ],
+   "rom_functions": [
+    "0x80101D84 results draw (048)",
+    "0x800D1CE0 race_finish_place (066)"
+   ],
+   "reach": [
+    "race1p/finish",
+    "race1p/name_entry",
+    "race1p/results",
+    "race2p/results"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "multiplayer_2p",
+   "name": "2-player split screen (controller 2)",
+   "category": "multiplayer",
+   "impact": 4,
+   "entry": "MAIN MENU PLAYERS 2",
+   "sources": [
+    "docs/047 (mode-lock rows by player count)"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "race2p/race",
+    "race2p/finish",
+    "race2p/results"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "multiplayer_4p",
+   "name": "3-4 player split screen (controllers 3-4)",
+   "category": "multiplayer",
+   "impact": 4,
+   "entry": "MAIN MENU PLAYERS 3 / 4 (SELECT MODE offers STUNT and BATTLE only: table 0x803B4679; track races via the precondition poke _mp_race_enable.inc)",
+   "sources": [
+    "docs/079"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "race4p/race",
+    "race3p/race",
+    "race3p/pause",
+    "stunt4p/race",
+    "stunt4p/pause"
+   ],
+   "status": "reached; NOT player-reachable for the track races: 4P TRACK 1 / 3P TRACK 3 need the SELECT MODE enable poke 0x803B468E / 0x803B4695 (the shipped menu offers no 3P / 4P SINGLE RACE, docs/080 sec. 8.2); 4P STUNT 1 by input is player-reachable (stunt4p); the cov10 core stalls at the 4P track-race pause, so race4p has no pause phase"
+  },
+  {
+   "id": "controller_absent",
+   "name": "Controller removed / not attached messages",
+   "category": "error",
+   "impact": 2,
+   "entry": "players > attached controllers, or unplug",
+   "sources": [
+    "strings A CONTROLLER HAS BEEN REMOVED, CONTROLLER %d IS NOT ATTACHED"
+   ],
+   "rom_functions": [],
+   "reach": [],
+   "status": "not-reached (needs a session with fewer pads than players)"
+  },
+  {
+   "id": "practice",
+   "name": "Practice mode",
+   "category": "mode",
+   "impact": 3,
+   "entry": "SELECT MODE PRACTICE",
+   "sources": [
+    "strings PRACTICE"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "practice/race",
+    "practice/race_again"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "ghost_race",
+   "name": "Ghost race: record, play back, SAVE GHOST to Controller Pak",
+   "category": "mode",
+   "impact": 3,
+   "entry": "SELECT MODE GHOST RACE",
+   "sources": [
+    "docs/048",
+    "strings SAVE GHOST, GHOST SAVED ON CONTROLLER PAK %s"
+   ],
+   "rom_functions": [
+    "0x800E5D64 ghost_frame (048)"
+   ],
+   "reach": [
+    "ghost/race",
+    "ghost/finish",
+    "ghost/results"
+   ],
+   "status": "partial (record run + results; SAVE GHOST to pak and playback against a ghost not scripted)"
+  },
+  {
+   "id": "circuit",
+   "name": "Circuit mode (BEGINNER..EXTREME), circuit codes, circuit results",
+   "category": "mode",
+   "impact": 3,
+   "entry": "SELECT MODE CIRCUIT -> circuit select 0x4000",
+   "sources": [
+    "docs/054",
+    "strings CIRCUIT RESULTS, CIRCUIT CODE, WRITE IT DOWN!"
+   ],
+   "rom_functions": [
+    "0x8039C140 circuit select (042, ovl1)",
+    "0x8039B120 unl_circuit_progress (054, ovl1)"
+   ],
+   "overlay": "ovl1",
+   "reach": [
+    "circuit/race",
+    "circuit/finish",
+    "circuit/results"
+   ],
+   "status": "partial (BEGINNER race 1 to the finish + circuit results; later races, codes not reached)"
+  },
+  {
+   "id": "stunt",
+   "name": "Stunt mode: tricks, wings, bonus multipliers, stunt scoring",
+   "category": "mode",
+   "impact": 4,
+   "entry": "SELECT MODE STUNT",
+   "sources": [
+    "docs/048",
+    "docs/053",
+    "strings BACK FLIP .. PAPYRAY BONUS X1000"
+   ],
+   "rom_functions": [
+    "0x800C1B60 stunt_award (048)",
+    "0x800C2004 stunt_detect_wheelie (048)",
+    "0x800C220C stunt_detect_endo (048)",
+    "0x800C2430 flips (048)",
+    "0x800C26C4 spin (048)",
+    "0x800C2BE0 stunt detector (048)"
+   ],
+   "reach": [
+    "stunt/stunt",
+    "stunt/results"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "obstacle",
+   "name": "Obstacle course (OBSTACLE 1)",
+   "category": "mode",
+   "impact": 3,
+   "entry": "SELECT MODE OBSTACLE (locked until unlocked)",
+   "sources": [
+    "docs/053",
+    "docs/054"
+   ],
+   "rom_functions": [],
+   "reach": [],
+   "status": "not-reached (OBSTACLE locked in the 1P/2P mode rows; the cheats session turns ALL TRACKS on, which acts at the next unl_recompute in the results flow (docs/054): next step = finish a race with the cheat on, then SELECT MODE)"
+  },
+  {
+   "id": "battle",
+   "name": "Battle mode (2-4P): weapons, coins, health, battle scoring",
+   "category": "mode",
+   "impact": 4,
+   "entry": "PLAYERS 2 -> SELECT MODE BATTLE -> BATTLE 1",
+   "sources": [
+    "docs/047",
+    "docs/068"
+   ],
+   "rom_functions": [
+    "0x800FA9B4 battle gate (047)",
+    "0x8038FCE0 battle frame update (047, ovl2)",
+    "0x80390F60 pickup respawn + armour flash pass, NOT a HUD draw (047:208, ovl2)",
+    "0x8038AA8C per-player weapon HUD (068, ovl2)",
+    "0x80392894 score/stunt text (047/068, ovl2)",
+    "0x80392FE4 health bar HUD callback (068, ovl2)"
+   ],
+   "overlay": "ovl2",
+   "reach": [
+    "battle2p/battle",
+    "battle2p/battle_end"
+   ],
+   "status": "reached (BATTLE 1, 2P)"
+  },
+  {
+   "id": "battle_scoring_variants",
+   "name": "Battle scoring variants (POINTS / MINUTES / NEG POINTS / DEATHS options)",
+   "category": "mode",
+   "impact": 3,
+   "entry": "battle options before the match",
+   "sources": [
+    "strings BATTLE MODE, POINTS, MINUTES, NEG POINTS"
+   ],
+   "rom_functions": [],
+   "reach": [],
+   "status": "not-reached (defaults only)"
+  },
+  {
+   "id": "race_options",
+   "name": "Race settings: laps, drones, difficulty, handicap, deaths, fog, wind, gravity",
+   "category": "options",
+   "impact": 3,
+   "entry": "track select / OPTIONS",
+   "sources": [
+    "strings LAPS, DRONES, DIFFICULTY, HANDICAP, FOG, WIND, GRAVITY"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "options/options"
+   ],
+   "status": "partial (main-menu OPTIONS = HUD/display items: PLAYER ARROWS, TRACK MAP, RADAR, TIME..; LAPS/BACKWARD live on SELECT TRACK and were left at defaults)"
+  },
+  {
+   "id": "backward_mirror",
+   "name": "Backward and mirror tracks",
+   "category": "options",
+   "impact": 3,
+   "entry": "race settings BACKWARD / MIRROR",
+   "sources": [
+    "strings BACKWARD, MIRROR"
+   ],
+   "rom_functions": [],
+   "reach": [],
+   "status": "not-reached"
+  },
+  {
+   "id": "ai_difficulty",
+   "name": "AI difficulty (NORMAL / ADVANCED / EXTREME), catch-up",
+   "category": "options",
+   "impact": 3,
+   "entry": "race settings DIFFICULTY",
+   "sources": [
+    "docs/066 drone_catchup",
+    "strings NORMAL ADVANCED EXTREME"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "race1p/race"
+   ],
+   "status": "partial (default difficulty)"
+  },
+  {
+   "id": "car_setup",
+   "name": "Car setup: paint (COLOR 1-3, TEAM, SHEEN), tires, rims, horn, transmission, engine, frame, wings",
+   "category": "frontend",
+   "impact": 3,
+   "entry": "car select -> setup",
+   "sources": [
+    "strings TRANSMISSION .. SHEEN, RIM 1..21, horn names"
+   ],
+   "rom_functions": [],
+   "reach": [],
+   "status": "not-reached (default car taken with A)"
+  },
+  {
+   "id": "options_menus",
+   "name": "OPTIONS / CONTROLS / AUDIO / VIDEO screens (main menu and pause)",
+   "category": "options",
+   "impact": 3,
+   "entry": "MAIN MENU OPTIONS / AUDIO / VIDEO",
+   "sources": [
+    "docs/063 (AUDIO jukebox)",
+    "strings EFFECTS VOLUME .. RESET TO DEFAULTS"
+   ],
+   "rom_functions": [
+    "0x800CE358 menu_options_screen (inventory name)",
+    "0x800CF290 menu_video_settings (inventory name)"
+   ],
+   "reach": [
+    "options/options",
+    "options/audio",
+    "options/video"
+   ],
+   "status": "reached (main menu; pause sub-screens not opened)"
+  },
+  {
+   "id": "records_stats",
+   "name": "RECORDS / STATISTICS screens",
+   "category": "frontend",
+   "impact": 2,
+   "entry": "MAIN MENU RECORDS",
+   "sources": [
+    "docs/039 (records draw)",
+    "strings BEST LAPS .. TOTAL STATS"
+   ],
+   "rom_functions": [
+    "0x803AC54C circuits records draw (039, ovl1)"
+   ],
+   "overlay": "ovl1",
+   "reach": [
+    "options/records"
+   ],
+   "status": "reached (two pages)"
+  },
+  {
+   "id": "pal_50hz",
+   "name": "PAL FREQUENCY 50/60 Hz option (TESTING 60HZ FREQUENCY...)",
+   "category": "options",
+   "impact": 2,
+   "entry": "VIDEO -> PAL FREQUENCY",
+   "sources": [
+    "strings PAL FREQUENCY, 50HZ, 60HZ, TESTING 60HZ FREQUENCY",
+    "docs/048 ghost PAL/NTSC fix-up",
+    "docs/072 VI mode index 0x80001DFC"
+   ],
+   "rom_functions": [
+    "0x80001DFC VI mode index (072)",
+    "0x800E5D64 ghost_frame PAL rate fix-up (048)"
+   ],
+   "reach": [
+    "options/video"
+   ],
+   "status": "partial (VIDEO screen walked with A/right; the 50 Hz switch itself is not confirmed)"
+  },
+  {
+   "id": "pak_save",
+   "name": "Controller Pak: create player note, save/load records, settings, ghosts",
+   "category": "save",
+   "impact": 4,
+   "entry": "PLAYER n -> CREATE PLAYER / SELECT PLAYER",
+   "sources": [
+    "docs/048",
+    "strings CREATE PLAYER .. ENTER YOUR NAME"
+   ],
+   "rom_functions": [
+    "0x800A2D4C pak_create (048)",
+    "0x800A377C pak manager / osPfsInitPak (048)",
+    "0x800A1A60 pak note state check (048)",
+    "0x800A1F18 pak flush (048)",
+    "0x800A2990 osPfsReadWriteFile caller (048)",
+    "0x800CCEFC profile loader (054)"
+   ],
+   "reach": [
+    "pakcreate/pak_manager",
+    "pakcreate/create_player",
+    "pakcreate/pause_quit",
+    "pakcreate/after"
+   ],
+   "status": "reached (CREATE PLAYER: name entry, note NRUE/5D written to the fresh pak image; then a race and quit). Loading an existing note, ghosts on pak not reached"
+  },
+  {
+   "id": "pak_errors",
+   "name": "Controller Pak error paths: none, full, damaged, wrong pak, repair",
+   "category": "save",
+   "impact": 2,
+   "entry": "PLAYER n with no/full/corrupt pak",
+   "sources": [
+    "strings NO CONTROLLER PAK .. REPAIR SUCCESSFUL"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "paknone/nopak_boot",
+    "paknone/pak_none",
+    "rumble/nopak_boot"
+   ],
+   "status": "partial (no pak: boot notice NO CONTROLLER PAK DETECTED / CONTINUE WITHOUT SAVING, PLAYER 1 screen; full/damaged/wrong pak not reached)"
+  },
+  {
+   "id": "rumble",
+   "name": "Rumble Pak (detect, INSERT RUMBLE PAK NOW, rumble on impacts)",
+   "category": "save",
+   "impact": 3,
+   "entry": "rumble pak in a controller; pause RUMBLE PAK",
+   "sources": [
+    "strings RUMBLE PAK DETECTED, INSERT RUMBLE PAK NOW",
+    "docs/048 0x800A3A44 rumble-pak state 10"
+   ],
+   "rom_functions": [
+    "0x80009F20 osMotorInit",
+    "0x8000A194 osMotorStart",
+    "0x800A3A44 rumble-pak state 10 (048)"
+   ],
+   "reach": [
+    "rumble/pak_status",
+    "rumble/pause_rumble",
+    "rumble/race"
+   ],
+   "status": "partial (rumble pak in controller 1, race with wall impacts, pause RUMBLE PAK item; INSERT RUMBLE PAK NOW banner seen in pakcreate when the pak row was switched to controller 2)"
+  },
+  {
+   "id": "unlocks",
+   "name": "Unlocks (tracks, cars, parts, circuits), CONGRATULATIONS screen, persistence",
+   "category": "save",
+   "impact": 3,
+   "entry": "earn coins/points/places; profile load",
+   "sources": [
+    "docs/054"
+   ],
+   "rom_functions": [
+    "0x800F2A28 unl_recompute (054)",
+    "0x800F7564 unl_any_circuit (054)",
+    "0x800F7644 unl_any_track (054)",
+    "0x800F6040 unl_snapshot (054)",
+    "0x800F6234 unl_diff_new (054)"
+   ],
+   "reach": [
+    "race1p/results",
+    "circuit/results"
+   ],
+   "status": "partial (no unlock earned)"
+  },
+  {
+   "id": "cheats",
+   "name": "Cheat codes (button codes at the main menu, CHEATS screen 0x2000)",
+   "category": "options",
+   "impact": 2,
+   "entry": "MAIN MENU code entry",
+   "sources": [
+    "docs/054",
+    "docs/055"
+   ],
+   "rom_functions": [
+    "0x8038F648 unl_cheat_code_step (054, ovl1)",
+    "0x8039C910 unl_cheats_screen (054, ovl1)"
+   ],
+   "overlay": "ovl1",
+   "reach": [
+    "cheats/cheat_code",
+    "cheats/cheats_screen",
+    "cheats/race"
+   ],
+   "status": "reached (main-menu code, CHEATS screen, codes 0/3/5/15/20 set; race with CAR COLLISIONS OFF, UPSIDE-DOWN, SUPER SPEED, FOG COLOR)"
+  },
+  {
+   "id": "debug_menu",
+   "name": "Debug menu / PATH EDITOR (developer items of MAIN MENU)",
+   "category": "developer",
+   "impact": 1,
+   "entry": "MAIN MENU items 7/8 when enabled",
+   "sources": [
+    "docs/055"
+   ],
+   "rom_functions": [],
+   "reach": [],
+   "status": "not-reached"
+  },
+  {
+   "id": "credits",
+   "name": "Credits screen / scroll",
+   "category": "frontend",
+   "impact": 2,
+   "entry": "complete circuits (route unknown)",
+   "sources": [
+    "strings PROGRAMMERS .. SPECIAL THANKS",
+    "docs/063 (credits song not captured)"
+   ],
+   "rom_functions": [
+    "0x800D6698 credits_screen (inventory name)",
+    "0x800D67C0 credits_scroll (inventory name; KFAIL in docs/056)"
+   ],
+   "reach": [
+    "attract/attract"
+   ],
+   "status": "partial (the attract cycle shows the PROGRAMMERS.. credit pages over the demo races, dumps/cov10 paknone shots; the end-of-circuit credits roll is not reached)"
+  },
+  {
+   "id": "sfx_engine",
+   "name": "Engine sound pitch (per car, per player)",
+   "category": "audio",
+   "impact": 4,
+   "entry": "any race",
+   "sources": [
+    "docs/063"
+   ],
+   "rom_functions": [
+    "0x800E0050 engine sound (063)"
+   ],
+   "reach": [
+    "race1p/race",
+    "race4p/race"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "sfx_positional",
+   "name": "Positional SFX, Doppler, crash/collision sounds, horn",
+   "category": "audio",
+   "impact": 4,
+   "entry": "any race",
+   "sources": [
+    "docs/046",
+    "docs/063"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "race1p/race"
+   ],
+   "status": "reached"
+  },
+  {
+   "id": "speech",
+   "name": "Announcer speech samples",
+   "category": "audio",
+   "impact": 3,
+   "entry": "race start / finish / battle",
+   "sources": [
+    "docs/046 (speech data not located)"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "race1p/race",
+    "race1p/finish"
+   ],
+   "status": "partial"
+  },
+  {
+   "id": "music",
+   "name": "Music per song (12 songs; menus, races, results, credits; AUDIO jukebox)",
+   "category": "audio",
+   "impact": 4,
+   "entry": "menus, races, AUDIO -> MUSIC TRACK",
+   "sources": [
+    "docs/046",
+    "docs/063"
+   ],
+   "rom_functions": [
+    "0x8008AA40 audio thread (040)"
+   ],
+   "reach": [
+    "attract/attract",
+    "options/audio"
+   ],
+   "status": "partial (songs of the sessions run only)"
+  },
+  {
+   "id": "slowdown_timestep",
+   "name": "Slowdown / variable time step (dt 0x8002EB94) under load",
+   "category": "system",
+   "impact": 4,
+   "entry": "4P split screen, busy scenes",
+   "sources": [
+    "docs/064",
+    "tools/race/emu (game clock 0x8002EB90, dt 0x8002EB94)"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "race4p/race"
+   ],
+   "status": "partial (reached; frame-time behaviour not measured)"
+  },
+  {
+   "id": "long_session",
+   "name": "Long-session limits: pools, timers (clock wrap), heaps",
+   "category": "system",
+   "impact": 3,
+   "entry": "many races in one power-on",
+   "sources": [
+    "docs/065 clock wrap 36000 s case",
+    "docs/059 heap-free fix"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "race1p/race_again",
+    "practice/race_again"
+   ],
+   "status": "partial (2 races per power-on only)"
+  },
+  {
+   "id": "expansion_pak",
+   "name": "Memory Expansion Pak checks (MEMORY EXPANSION PAK ENHANCED / REQUIRES)",
+   "category": "system",
+   "impact": 2,
+   "entry": "boot with/without 8 MB",
+   "sources": [
+    "strings MEMORY EXPANSION PAK ENHANCED"
+   ],
+   "rom_functions": [],
+   "reach": [],
+   "status": "not-reached (sessions always have 8 MB)"
+  },
+  {
+   "id": "web_site",
+   "name": "WEB SITE screen",
+   "category": "frontend",
+   "impact": 1,
+   "entry": "MAIN MENU WEB SITE (when shown)",
+   "sources": [
+    "docs/055"
+   ],
+   "rom_functions": [],
+   "reach": [],
+   "status": "not-reached"
+  },
+  {
+   "id": "languages",
+   "name": "Language select (English, Spanish, Italian, German, Dutch, French)",
+   "category": "options",
+   "impact": 2,
+   "entry": "OPTIONS LANGUAGE",
+   "sources": [
+    "resources 000-005 strings_*"
+   ],
+   "rom_functions": [],
+   "reach": [],
+   "status": "not-reached"
+  }
+ ],
+ "not_player_reachable": {
+  "race4p": "4P SINGLE RACE: not offered by the shipped game (SELECT MODE enable 0x803B4695 = 0 for 4 players, docs/080 sec. 8.2); reached only with the precondition poke of tools/coverage/sessions/_mp_race_enable.inc",
+  "race3p": "3P SINGLE RACE: not offered by the shipped game (SELECT MODE enable 0x803B468E = 0 for 3 players, docs/080 sec. 8.2); reached only with the precondition poke of tools/coverage/sessions/_mp_race_enable.inc"
+ }
 }

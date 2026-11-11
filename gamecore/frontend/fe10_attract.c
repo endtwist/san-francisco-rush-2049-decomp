@@ -497,7 +497,9 @@ static const PPPortInfo at_800C0AC0 = { "fe_attract_anim", 0x800C0AC0u, "ii", 'v
 static const PPPortInfo at_800C00E0 = { "att_rot", 0x800C00E0u, "i", 'v', 32, t_att_rot, 'h' };
 static const PPPortInfo at_800C04CC = { "att_pos", 0x800C04CCu, "i", 'v', 32, t_att_pos, 'h' };
 /* Registered (batch 11). The one port of these three addresses: the raceframe lane's duplicate (race/rf_anim.c)
- * was cross-run on this file's case set and failed 6 attract cases (frame-animated objects with task frame counter and frame count 0x7FFF:
- * 3 bytes of the colour table 0x8012E714 + 0x44 * slot not written), while this port passed the raceframe set too
- * (gamecore/race/rftest: 2690 / 1253 / 1525 cases), so rf_anim.c was deleted and rftest runs this file. */
+ * was cross-run on this file's case set and failed 6 attract cases (frame-animated objects with task frame counter and frame count 0x7FFF):
+ * the ROM computes the next frame t9 + 1 as 32 bits (0x8000) and compares it with slt, so it resets the counter
+ * and leaves the colour table 0x8012E714 + 0x44 * slot alone; rf_anim.c truncated it to 16 bits (-0x8000), kept
+ * counting and wrote the colour table (0x80130EA8: ROM 0x30, rf_anim.c 0x00). This port passed the raceframe set too
+ * (gamecore/race/rftest: 2690 / 1253 / 1525 cases), so rf_anim.c was deleted and rftest runs this file (docs/082 sec. 1.4). */
 const PPPortInfo *const fe10_attract_entries[] = { &at_800C0AC0, &at_800C00E0, &at_800C04CC, NULL };

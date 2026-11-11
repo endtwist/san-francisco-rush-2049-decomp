@@ -1,0 +1,155 @@
+{
+ "_doc": "docs/083: hand-checked meaning of the top guard groups (key = conditions.json key or key prefix ending in '*'). cond_id groups several sites into one unscripted condition for the ranking.",
+ "groups": {
+  "game:0x800A5D34@0x800A5F3C": {
+   "feature": "expansion_pak",
+   "cond_id": "no Expansion Pak (4 MB boot)",
+   "condition": "audio re-init: hud_setup 0x800C8B8C is called again with other voice counts (8,8 instead of 16,16) by playgame_state_change 0x800CA7E0/0x800CAAAC when s8 0x80156994 (Expansion Pak flag, docs/054/077) == 0; already-initialised byte 0x8011EAA4 != 0 -> MusyX shutdown + re-init"
+  },
+  "game:0x800C8B8C@0x800C8BEC": {
+   "feature": "expansion_pak",
+   "cond_id": "no Expansion Pak (4 MB boot)",
+   "condition": "audio voice parameters differ from the current ones (only the no-Expansion-Pak 8-voice configuration differs) -> shutdown func_800C8918"
+  },
+  "ptr:0x8039A304<-ovl1:0x8039A2A0": {
+   "feature": "pak_errors",
+   "cond_id": "Controller Pak event callback (pak inserted/removed/error during the pak manager poll)",
+   "condition": "callback 0x800DE20C stored in 0x80144008 by state-2 handler 0x8039A2A0; the pak manager 0x800A377C calls it via jalr with events 0xA..0xD (osPfsInitPak result paths); no session produced such an event"
+  },
+  "game:0x800FD238@0x800FD3D0": {
+   "feature": "pak_save",
+   "cond_id": "hold START (A/START bit) at power-on -> game state 0x04000000",
+   "condition": "game state 0x04000000 (dispatcher input_aux_handler); set only by state-2 handler 0x8039A2A0 @0x8039A358 on its first pass when a controller's held word (0x80156978+4i) has bit 0 set (docs/042: A/START = bits 0-1)"
+  },
+  "static:0x80023E9C@0x8002D964:*": {
+   "feature": "music",
+   "cond_id": "MusyX command never issued by the game (dispatcher 0x80023E9C, jump table 0x8002D964)",
+   "condition": "MusyX command id (u8 at 0x80056228 & 0x7F) of an SDK command the game never sends"
+  },
+  "ovl1:0x803AD57C@0x803B998C:*": {
+   "feature": "records_stats",
+   "cond_id": "RECORDS -> TOTALS: STATS row values other than the default",
+   "condition": "TOTALS screen STATS row selection (switch at 0x803AD57C on 0x803BA880+8)"
+  },
+  "game:0x800CC040@0x800CC154": {
+   "feature": "ghost_race",
+   "cond_id": "ghost playback (race against a recorded ghost)",
+   "condition": "ghost slot match (u8 fields +7/+9 of the GHOST_SLOT_TABLE entry) - guess from the gamecore name of 0x80152698"
+  },
+  "ovl1:0x8039C140@0x8039C334": {
+   "feature": "circuit",
+   "cond_id": "circuit select: flag at +0x3414 of the selected circuit row set",
+   "condition": "circuit select (state 0x4000) byte t8+0x3414 != 0 (circuit-row flag; locked/code-entered circuit - guess)"
+  },
+  "static:0x80002CD0@*": {
+   "feature": "unknown",
+   "cond_id": "printf %f of NaN / inf / huge values (libc)",
+   "condition": "libc float formatting special cases"
+  },
+  "ovl1:0x80390DCC@0x80390F38": {
+   "feature": "car_setup",
+   "cond_id": "scroll cars on car select (validated)",
+   "condition": "car-select model slot already loaded when the selection changes -> release previous model (func_80390D2C)"
+  },
+  "game:0x800ADD58@0x800AE228": {
+   "feature": "camera",
+   "cond_id": "Z trigger during a race (prediction FAILED, sec. 6)",
+   "condition": "pad & 0x2000 (Z) at 0x800AE228 plus outer guards (pad pointer, sp+0x1A0) not met by holding Z in 1P"
+  },
+  "ovl1:0x80390418@0x803B9404:9": {
+   "feature": "debug_menu",
+   "cond_id": "hidden MAIN MENU item 9 EXIT GAME (enable-table byte 0x803B65ED = 0)",
+   "condition": "MAIN MENU switch case 9 = EXIT GAME, hidden by the build-constant enable table 0x803B65E4 (docs/055)"
+  },
+  "table:0x80117530*": {
+   "feature": "battle",
+   "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+  },
+  "ovl1:0x8039BB80@*": {
+   "feature": "unlocks",
+   "cond_id": "unlock earned (CONGRATULATIONS screens)",
+   "condition": "unlock flags 0x803B3424/0x803B3428 (UNL_CS_EXIT block) set by an earned unlock"
+  },
+  "static:0x80000780@0x80000800": {
+   "feature": "unknown",
+   "cond_id": "reset button (PRE-NMI)",
+   "condition": "scheduler PRE-NMI message (console RESET pressed)"
+  },
+  "game:0x800F45F8@0x800F4768": {
+   "feature": "unlocks",
+   "cond_id": "unlock earned (CONGRATULATIONS screens)",
+   "condition": "unlock check against the 0x80154640 progression block"
+  },
+  "game:0x800F1210@*": {
+   "feature": "race_1p",
+   "cond_id": "switch on 0x80140B20 value 1/4 (track/venue index - guess)",
+   "condition": "switch on (u32 0x80140B20 - 1): cases 0 and 3 never selected (meaning of 0x80140B20 not established)"
+  },
+  "game:0x800F64D4@*": {
+   "feature": "race_1p",
+   "cond_id": "switch on 0x80140B20 value 1/4 (track/venue index - guess)",
+   "condition": "switch on (u32 0x80140B20 - 1): cases 0 and 3 never selected (meaning of 0x80140B20 not established)"
+  },
+  "game:0x80105480@*": {
+   "feature": "race_1p",
+   "cond_id": "switch on 0x80140B20 value 1/4 (track/venue index - guess)",
+   "condition": "switch on (u32 0x80140B20 - 1): cases 0 and 3 never selected (meaning of 0x80140B20 not established)"
+  },
+  "game:0x80102F30@*": {
+   "feature": "battle",
+   "cond_id": "game mode 6 (BATTLE) path not taken in BATTLE 1 2P",
+   "condition": "switch on game mode 0x8014A110 case 6 (6 = battle, docs/047)"
+  },
+  "game:0x800F5EF8@*": {
+   "feature": "obstacle",
+   "cond_id": "game mode 5 (OBSTACLE, guess: the one mode no session played)",
+   "condition": "switch on game mode 0x8014A110 (docs/042) case 5"
+  },
+  "game:0x800D3B28@*": {
+   "feature": "obstacle",
+   "cond_id": "game mode 5 (OBSTACLE, guess: the one mode no session played)",
+   "condition": "switch on game mode 0x8014A110 (docs/042) case 5"
+  },
+  "table:label<-game:0x80094888*": {
+   "feature": "battle",
+   "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+  },
+  "table:far<-game:0x80094888*": {
+   "feature": "battle",
+   "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+  },
+  "table:0x80118BB8<-game:0x80094888": {
+   "feature": "battle",
+   "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+  },
+  "table:0x80118BBC<-game:0x80094888": {
+   "feature": "battle",
+   "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+  },
+  "table:0x801180D8<-game:0x80094888": {
+   "feature": "battle",
+   "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+  },
+  "table:0x80112AB8+0x1C<-game:0x800D91A0": {
+   "feature": "results_hiscore",
+   "cond_id": "core state 0x400 handler 0x800D91A0 table entries (results/continue flow variants)",
+   "condition": "entry of a table used by the state-0x400 handler 0x800D91A0 (docs/042 core states); which index selects them not established"
+  },
+  "table:0x80113614<-game:0x800D91A0": {
+   "feature": "results_hiscore",
+   "cond_id": "core state 0x400 handler 0x800D91A0 table entries (results/continue flow variants)",
+   "condition": "entry of a table used by the state-0x400 handler 0x800D91A0 (docs/042 core states); which index selects them not established"
+  }
+ },
+ "functions": {
+  "game:0x800DE20C": {
+   "feature": "pak_errors"
+  }
+ }
+}

@@ -40,7 +40,7 @@ MINPHASE = 300      # frames; shorter phases (boot, load) only attribute what ru
 
 # evidence classes, worst first (severity used for the gap ranking)
 SEVERITY = {'UNPORTED': 6, 'FAIL': 6, 'KFAIL': 5, 'UNTESTED': 5, 'VACUOUS': 4, 'E2E': 4, 'V1': 3, 'LANE': 3,
-            'PLATFORM': 3, 'SHIM': 2, 'NATIVE': 1, 'V2': 1, 'V3': 0}
+            'PLATFORM': 3, 'SHIM': 2, 'NATIVE': 1, 'V2': 1, 'V3': 0, 'EMPTY': 0}
 
 
 def load_inventory():
@@ -192,13 +192,39 @@ def load_evidence():
     return by_addr, by_name
 
 
-CRANK = {'V3': 10, 'V2': 9, 'V1': 8, 'LANE': 7, 'VACUOUS': 6, 'E2E': 5, 'KFAIL': 4, 'UNTESTED': 3, 'FAIL': 2}
+_PROD = None
+
+
+def prod_registry():
+    """{addr: (part, name)} of the ONE production registry (registry_prod.c, docs/071): the port that ships
+    for each address of the merged wave 1 + wave 2 table. tools/port/merge.py writes it into a scratch dir."""
+    global _PROD
+    if _PROD is None:
+        import tempfile
+        out = tempfile.mkdtemp(prefix='reachmap-merge-')
+        subprocess.check_call([sys.executable, os.path.join(ROOT, 'tools/port/merge.py'), '--out', out],
+                              stdout=subprocess.DEVNULL)
+        _PROD = {int(r['addr'], 16): (r['part'], r['name'])
+                 for r in csv.DictReader(open(os.path.join(out, 'manifest.tsv')), delimiter='\t')}
+    return _PROD
+
+
+def shipped(r):
+    """is this report.py row the port registry_prod.c ships for its address (same part and name)?"""
+    a = int(r['addr'], 16) if r.get('addr') else None
+    return a is not None and prod_registry().get(a) == (r['part'], r['name'])
+
+
+CRANK = {'EMPTY': 10, 'V3': 10, 'V2': 9, 'V1': 8, 'LANE': 7, 'VACUOUS': 6, 'E2E': 5, 'KFAIL': 4, 'UNTESTED': 3, 'FAIL': 2}
 
 
 def ev_class(f, by_addr, by_name, lane):
     """-> (class, source, lane_name). The strongest of: the docs/070 evidence row (generated ports) and
     the lane evidence (lane_evidence.py: hand-port registries + lane level tables). A lane V3 beats a
-    weaker generated-twin row; a generated V1 beats a lane port without a stated level."""
+    weaker generated-twin row; a generated V1 beats a lane port without a stated level. A report row whose
+    port does not ship (not the registry_prod.c entry of its address, e.g. a wave2/<batch>/unvalidated/
+    candidate) is not evidence for the address when a lane hand port of it is registered: the shipped
+    implementation wins (batch 11 audit: 0x800DFBA0 / 0x800DFB08, docs/082 sec. 1.7)."""
     cands = []
     r = None
     if f['image'] in ('static', 'game'):
@@ -210,7 +236,7 @@ def ev_class(f, by_addr, by_name, lane):
                     break
     if r is not None:
         lv = r['level']
-        if lv in ('V1', 'V2', 'V3'):
+        if lv in ('V1', 'V2', 'V3', 'EMPTY'):     # EMPTY (verified): docs/056 sec. 9, tools/port/empty.py
             c = lv
         elif r['verdict'] in ('FAIL', 'KFAIL', 'UNTESTED'):
             c = r['verdict']
@@ -218,6 +244,8 @@ def ev_class(f, by_addr, by_name, lane):
             c = 'VACUOUS' if r['evidence'] == 'VACUOUS' else 'UNTESTED'
         cands.append((c, 'report:' + r['part']))
     le, lname = lane.get(f['image'], f['start'])
+    if r is not None and cands and lane.registered(f['image'], f['start']) and not shipped(r):
+        cands = []                                  # non-shipped twin of a registered hand port
     if le:
         cands.append((le['level'], 'lane:' + le['source']))
     if cands:
@@ -277,6 +305,8 @@ def cmd_report(a):
             n = int(c) + int(j)
             if n:
                 reach[s][ph][(img, int(ad, 16))] = n
+    # sessions the shipped game cannot reach without a precondition poke (features.json not_player_reachable)
+    npr = set(json.load(open(FEAT)).get('not_player_reachable', {}))
     # every function entered anywhere
     entered = defaultdict(int)
     where = defaultdict(Counter)
@@ -315,12 +345,14 @@ def cmd_report(a):
     gaps = []
     for k, n in entered.items():
         c = cls.get(k)
-        if c is None or c == 'V3':
+        if c is None or c in ('V3', 'EMPTY'):     # done = V3 + EMPTY (docs/056 sec. 9)
             continue
         f = fidx[k]
         # attribution: the phase that calls k most per frame ("hottest"); its feature = the first feature
         # (features.json order) whose reach lists that phase; else the highest-impact feature reaching k
         cand = [pn for pn in where[k].items() if pframes.get(pn[0], 0) >= MINPHASE] or list(where[k].items())
+        # attribute to a player-reachable phase when the function has one (not to a precondition-poke session)
+        cand = [pn for pn in cand if pn[0].split('/')[0] not in npr] or cand
         hot = max(cand, key=lambda pn: pn[1] / max(1, pframes.get(pn[0], 1)))[0]
         hs, hp = hot.split('/')
         best = None
@@ -340,7 +372,8 @@ def cmd_report(a):
         score = imp * SEVERITY[c] * (1 + math.log10(1 + n))
         gaps.append({'image': k[0], 'addr': '0x%08X' % k[1], 'name': lname.get(k, f['name']), 'inventory_name': f['name'],
                      'subsystem': f['subsystem'], 'class': c, 'source': csrc[k], 'calls': n, 'feature': best['id'] if best else '-', 'impact': imp,
-                     'score': round(score, 2), 'hot_phase': hot, 'phases': [p for p, _ in where[k].most_common(6)], 'n_phases': len(where[k])})
+                     'score': round(score, 2), 'hot_phase': hot, 'phases': [p for p, _ in where[k].most_common(6)], 'n_phases': len(where[k]),
+                     'reachable': any(p.split('/')[0] not in npr for p in where[k])})
     gaps.sort(key=lambda g: (-g['score'], -g['calls']))
     # summary per feature
     summ = []
@@ -361,27 +394,34 @@ def cmd_report(a):
     total = Counter(cls[k] for k in entered if k in cls)
     allc = Counter(cls.values())
     never = Counter(c for k, c in cls.items() if k not in entered)
+    reach_ok = {k for k in entered if any(p.split('/')[0] not in npr for p in where[k])}
     out = {'sessions': {s: sorted(phs) for s, phs in reach.items()}, 'entered_total': len(entered),
+           'not_player_reachable_sessions': sorted(npr), 'entered_player_reachable': len(reach_ok),
+           'entered_only_not_player_reachable': sorted('%s:0x%08X' % k for k in entered if k not in reach_ok),
+           'entered_only_npr_classes': dict(Counter(cls[k] for k in entered if k not in reach_ok and k in cls)),
            'entered_classes': dict(total), 'inventory_classes': dict(allc), 'never_entered_classes': dict(never), 'features': summ, 'gaps': gaps,
            'never_entered': sorted('%s:0x%08X' % k for k in cls if k not in entered)}
     jp = a.json or os.path.join(DATA, 'reachmap.json')
     json.dump(out, open(jp, 'w'), indent=1)
     with open(os.path.join(DATA, 'gaps.tsv'), 'w') as f:
-        f.write('rank\tscore\tfeature\timpact\tclass\tlevel_source\timage\taddr\tname\tinventory_name\tsubsystem\tcalls\thot_phase\tphases\n')
+        f.write('rank\tscore\tfeature\timpact\tclass\tlevel_source\timage\taddr\tname\tinventory_name\tsubsystem\tcalls\thot_phase\tphases\treachable\n')
         for i, g in enumerate(gaps, 1):
-            f.write('%d\t%.2f\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%s\t%s\n' % (i, g['score'], g['feature'], g['impact'], g['class'], g['source'],
-                    g['image'], g['addr'], g['name'], g['inventory_name'], g['subsystem'], g['calls'], g['hot_phase'], ' '.join(g['phases'][:6])))
+            f.write('%d\t%.2f\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%s\t%s\t%s\n' % (i, g['score'], g['feature'], g['impact'], g['class'], g['source'],
+                    g['image'], g['addr'], g['name'], g['inventory_name'], g['subsystem'], g['calls'], g['hot_phase'], ' '.join(g['phases'][:6]),
+                    'yes' if g['reachable'] else 'no (only %s: precondition poke)' % '/'.join(sorted(npr))))
     with open(os.path.join(DATA, 'levels.tsv'), 'w') as f:      # every inventory function: class + level source
         f.write('image\taddr\tname\tclass\tlevel_source\tentered_calls\n')
         for k in sorted(cls, key=lambda k: (k[1], k[0])):
             f.write('%s\t0x%08X\t%s\t%s\t%s\t%d\n' % (k[0], k[1], lname.get(k, fidx[k]['name']), cls[k], csrc[k], entered.get(k, 0)))
     md = render_md(out, fres, reach, cls, fidx, a.top)
     open(a.md or os.path.join(DATA, 'reachmap.md'), 'w').write(md)
-    print('entered %d functions in %d sessions; gaps (entered, below V3) %d; report -> %s' % (
-        len(entered), len(reach), len(gaps), a.md or os.path.join(DATA, 'reachmap.md')))
+    print('entered %d functions in %d sessions (%d player-reachable; %d only in not-player-reachable %s); '
+          'gaps (entered, below V3/EMPTY) %d (%d player-reachable); report -> %s' % (
+        len(entered), len(reach), len(reach_ok), len(entered) - len(reach_ok), '/'.join(sorted(npr)), len(gaps),
+        sum(1 for g in gaps if g['reachable']), a.md or os.path.join(DATA, 'reachmap.md')))
 
 
-ORDER = ['V3', 'V2', 'V1', 'VACUOUS', 'UNTESTED', 'KFAIL', 'FAIL', 'LANE', 'E2E', 'SHIM', 'NATIVE', 'PLATFORM', 'UNPORTED']
+ORDER = ['V3', 'EMPTY', 'V2', 'V1', 'VACUOUS', 'UNTESTED', 'KFAIL', 'FAIL', 'LANE', 'E2E', 'SHIM', 'NATIVE', 'PLATFORM', 'UNPORTED']
 
 
 def crow(c):
@@ -410,6 +450,8 @@ def render_md(out, fres, reach, cls, fidx, top):
     L.append('| set | functions | ' + ' | '.join(ORDER) + ' |')
     L.append('|---|---|' + '---|' * len(ORDER))
     L.append('| entered (all sessions) | %d | %s |' % (out['entered_total'], crow(out['entered_classes'])))
+    L.append('| of which only in not-player-reachable sessions (%s: precondition poke, docs/080 sec. 8.2) | %d | %s |' % (
+        '/'.join(out['not_player_reachable_sessions']), len(out['entered_only_not_player_reachable']), crow(out['entered_only_npr_classes'])))
     L.append('| never entered | %d | %s |' % (len(cls) - out['entered_total'], crow(out['never_entered_classes'])))
     L.append('| whole inventory | %d | %s |' % (len(cls), crow(out['inventory_classes'])))
     L.append('')
@@ -419,17 +461,17 @@ def render_md(out, fres, reach, cls, fidx, top):
     for s in out['features']:
         if not s['reached']:
             continue
-        ub = sum(v for k, v in s['unique_classes'].items() if k != 'V3')
+        ub = sum(v for k, v in s['unique_classes'].items() if k not in ('V3', 'EMPTY'))
         L.append('| %s | %d | %d | %s | %d | %d |' % (s['id'], s['impact'], s['functions'], crow(s['classes']), s['unique_functions'], ub))
     L.append('')
     nr = [s['id'] for s in out['features'] if not s['reached']]
     L.append('Features with no session yet (%d): %s\n' % (len(nr), ', '.join(nr)))
     L.append('Top %d gaps (entered by the real game, below V3; score = feature impact x class severity x (1 + log10(1 + calls))):\n' % top)
-    L.append('| # | score | feature | class | function | subsystem | calls | hottest phase (calls/frame) |')
-    L.append('|---|---|---|---|---|---|---|---|')
+    L.append('| # | score | feature | class | function | subsystem | calls | hottest phase (calls/frame) | player-reachable |')
+    L.append('|---|---|---|---|---|---|---|---|---|')
     for i, g in enumerate(out['gaps'][:top], 1):
-        L.append('| %d | %.1f | %s | %s | %s %s `%s` | %s | %d | %s |' % (i, g['score'], g['feature'], g['class'], g['image'], g['addr'],
-                 g['name'], g['subsystem'], g['calls'], g['hot_phase']))
+        L.append('| %d | %.1f | %s | %s | %s %s `%s` | %s | %d | %s | %s |' % (i, g['score'], g['feature'], g['class'], g['image'], g['addr'],
+                 g['name'], g['subsystem'], g['calls'], g['hot_phase'], 'yes' if g['reachable'] else '**no**'))
     L.append('')
     return '\n'.join(L) + '\n'
 

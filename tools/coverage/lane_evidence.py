@@ -4,11 +4,14 @@
 
 Sources, machine-readable first:
   1. production adapter registries gamecore/ported/hand/*_adapters.c (every `"name", 0xADDRu`
-     PPPortInfo / HI() entry) -> the function has a registered hand port (class LANE);
+     PPPortInfo / HI() entry) -> the function has a registered hand port (class LANE); also the
+     fe10 / fedraw group files gamecore/frontend/fe10_*.c (entries of their fe10_<group>_entries[]);
      snapfree_/load10_adapters.c (race-load ports) are end-to-end checked only -> E2E.
   2. per-function level tables (markdown rows holding an address and a V1/V2/V3 token; the
      last token of the row wins): gamecore/race/STATUS.md, docs/066 (race), docs/067 (physai),
-     docs/077 sec. 10 (0x800C5644 face contact).
+     docs/077 sec. 10 (0x800C5644 face contact), docs/082 item 1 (raceframe: sec. 1.2 table and the
+     shipped fe10_attract.c per-function table sec. 1.3.1; rows of sec. 1.4 on are not read) and
+     docs/076 sec. 11.1 (fedraw port table, `level` column).
   3. battle (docs/068 sec. 8 rule): every `validated` row of gamecore/battle/STATUS.md is V2
      ("V2 until mutation is run"), the docs/068 mutation table rows with kill >= 80 % are V3,
      the docs/068 "still below 80 %" table rows are V1. ovl2 addresses.
@@ -33,6 +36,7 @@ class Lane:
     def __init__(self):
         self.ev = {}       # (imghint, addr) -> dict(level, source, name)
         self.names = {}    # (imghint, addr) -> lane name
+        self.reg = {}      # (imghint, addr) -> registry file of a hand port installed at run time
 
     def put(self, img, a, level, source, name=None):
         k = (img, a)
@@ -46,6 +50,11 @@ class Lane:
         """image: static/game/ovl1/ovl2"""
         img = image if a >= OVL_LO and image in ('ovl1', 'ovl2') else '*'
         return self.ev.get((img, a)), self.names.get((img, a))
+
+    def registered(self, image, a):
+        """the hand-adapter registry file that installs a port of this address (pp_hand_install), or None"""
+        img = image if a >= OVL_LO and image in ('ovl1', 'ovl2') else '*'
+        return self.reg.get((img, a))
 
 
 def _img(a, hint):
@@ -63,11 +72,37 @@ def load():
         for m in re.finditer(r'"([A-Za-z_0-9]+)",\s*0x(8[0-9A-Fa-f]{7})u', open(p).read()):
             a = int(m.group(2), 16)
             L.put(_img(a, hint), a, lvl, rel, m.group(1))
+            L.reg.setdefault((_img(a, hint), a), rel)
+    # 1b. the fe10 / fedraw group files (gamecore/frontend/fe10_<group>.c): their PPPortInfo entries are
+    # registered through the fe10_<group>_entries[] lists that hand/fe10_adapters.c concatenates; entries
+    # kept in a *_pending[] list are not registered and not counted (batch 11)
+    for p in sorted(glob.glob(os.path.join(ROOT, 'gamecore/frontend/fe10_*.c'))):
+        rel = os.path.relpath(p, ROOT)
+        src = open(p).read()
+        info = {m.group(1): (m.group(2), int(m.group(3), 16)) for m in re.finditer(
+            r'PPPortInfo\s+(\w+)\s*=\s*\{\s*"([A-Za-z_0-9]+)",\s*0x(8[0-9A-Fa-f]{7})u', src)}
+        for m in re.finditer(r'fe10_\w+_entries\[\]\s*=\s*\{([^}]*)\}', src):
+            for v in re.findall(r'&(\w+)', m.group(1)):
+                if v in info:
+                    nm, a = info[v]
+                    L.put(_img(a, 'ovl1'), a, 'LANE', rel, nm)
+                    L.reg.setdefault((_img(a, 'ovl1'), a), rel)
     # 2. level tables
-    for src, hint in (('gamecore/race/STATUS.md', 'ovl1'), ('docs/066-race-completion.md', 'ovl1'),
-                      ('docs/067-physai-physics-ai-v3.md', 'ovl1'), ('docs/077-race-load-v3.md', 'ovl1')):
+    # (source, overlay hint, first line of the read section, first line after it); None = whole file
+    for src, hint, beg, end in (('gamecore/race/STATUS.md', 'ovl1', None, None),
+                                ('docs/066-race-completion.md', 'ovl1', None, None),
+                                ('docs/067-physai-physics-ai-v3.md', 'ovl1', None, None),
+                                ('docs/077-race-load-v3.md', 'ovl1', None, None),
+                                ('docs/082-raceframe.md', 'ovl1', '## Item 1', '### 1.4'),
+                                ('docs/076-select-track-car-select.md', 'ovl1', '### 11.1', '### 11.2')):
+        inside = beg is None
         for i, l in enumerate(_rd(src), 1):
-            if not l.startswith('|'):
+            if beg is not None:
+                if l.startswith(beg):
+                    inside = True
+                elif end is not None and l.startswith(end):
+                    inside = False
+            if not inside or not l.startswith('|'):
                 continue
             lv = re.findall(r'\bV([123])\b', l)
             cells = [c.strip() for c in l.strip('|').split('|')]

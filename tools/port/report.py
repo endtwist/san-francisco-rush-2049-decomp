@@ -22,6 +22,10 @@ and prints ONE table with the true count. Levels (docs/056 3.1):
       -> the headline VALIDATED count is V2+ (docs/059 sec. 9); V1 alone is
          reported as 'V1 only' (one written byte is not enough)
   V3  V2 + executed-line mutant kill rate >= 80 % (>= 1 mutant)
+EMPTY (verified, docs/056 sec. 9, 2026-11-11): ROM body exactly `jr ra; nop` (ROM bytes),
+      empty C body, and no caller reads v0 / f0 after the call (tools/port/empty.py: scan of
+      every call site). Its own class (no mutation sites, so never V3), counted with V3 as
+      "done = V3 + EMPTY", and never counted as VACUOUS / UNTESTED.
 VACUOUS (all differentials identical, no evidence), FAIL, KFAIL and UNTESTED are
 never counted. --tsv writes one row per function (default $GCB/evidence.tsv);
 --md writes the tables as Markdown; --w2-status rewrites the "Evidence
@@ -153,15 +157,27 @@ def collect():
             r['insn_cov'] = '' if not it else '%.0f' % (100.0 * int(r.get('insn_exec') or 0) / it)
             r['kill'] = '' if not m or not m.get('mutants') else '%d/%d' % (m['killed'], m['mutants'])
             rows.append(r)
+    # EMPTY (verified): docs/056 sec. 9; tools/port/empty.py (ROM bytes + C body + every call site)
+    import empty
+    for r in rows:
+        r['empty'] = ''
+    for n, (st, why) in empty.classify(rows).items():
+        for r in rows:
+            if r['name'] == n and st != '-':
+                r['empty'] = st if st == 'EMPTY' else 'DISQUALIFIED: ' + why
+                if st == 'EMPTY':
+                    r['level'] = 'EMPTY'
     return rows, mut, parts
 
 
 def counts(rs, name):
     c = lambda f: sum(1 for r in rs if f(r))
     return [name, len(rs), c(lambda r: r['level'] in ('V2', 'V3')), c(lambda r: r['level'] == 'V1'),
-            c(lambda r: r['level'] == 'V2'), c(lambda r: r['level'] == 'V3'), c(lambda r: r['verdict'] == 'VACUOUS'),
+            c(lambda r: r['level'] == 'V2'), c(lambda r: r['level'] == 'V3'), c(lambda r: r['level'] == 'EMPTY'),
+            c(lambda r: r['level'] in ('V3', 'EMPTY')),
+            c(lambda r: r['verdict'] == 'VACUOUS' and r['level'] != 'EMPTY'),
             c(lambda r: r['verdict'] == 'FAIL'), c(lambda r: r['verdict'] == 'KFAIL'),
-            c(lambda r: r['verdict'] in ('UNTESTED', 'NOREPORT'))]
+            c(lambda r: r['verdict'] in ('UNTESTED', 'NOREPORT') and r['level'] != 'EMPTY')]
 
 
 def table(rows, key):
@@ -175,7 +191,7 @@ def table(rows, key):
 
 # headline (docs/059 sec. 9): VALIDATED = V2 or better. One written byte (V1)
 # is reported, never the headline; V1 / V2 / V3 are disjoint columns.
-HDR = ['', 'ported', 'VALIDATED (V2+)', 'V1 only', 'V2', 'V3', 'VACUOUS', 'FAIL', 'KFAIL', 'UNTESTED']
+HDR = ['', 'ported', 'VALIDATED (V2+)', 'V1 only', 'V2', 'V3', 'EMPTY', 'done (V3+EMPTY)', 'VACUOUS', 'FAIL', 'KFAIL', 'UNTESTED']
 
 
 def fmt_md(t, first):
@@ -219,8 +235,12 @@ def main():
     tot = tp[-1]
     lines = []
     lines.append('PROJECT: %d ported functions (wave 1 + wave 2) | %d VALIDATED (V2+: >=80%% ROM branch outcomes, >=2 dumps) '
-                 '| by level: V1 only %d, V2 %d, V3 %d | %d VACUOUS | %d FAIL | %d KFAIL | %d UNTESTED'
-                 % (tot[1], tot[2], tot[3], tot[4], tot[5], tot[6], tot[7], tot[8], tot[9]))
+                 '| by level: V1 only %d, V2 %d, V3 %d | %d EMPTY (verified) | %d VACUOUS | %d FAIL | %d KFAIL | %d UNTESTED'
+                 % (tot[1], tot[2], tot[3], tot[4], tot[5], tot[6], tot[8], tot[9], tot[10], tot[11]))
+    lines.append('done = V3 + EMPTY = %d + %d = %d (docs/056 sec. 9)' % (tot[5], tot[6], tot[7]))
+    dq = [r for r in rows if r.get('empty', '').startswith('DISQUALIFIED')]
+    if dq:
+        lines.append('jr-ra-nop bodies NOT EMPTY (%d): %s' % (len(dq), '; '.join('%s (%s)' % (r['name'], r['empty'][14:]) for r in dq)))
     missing = [p for p, path, _ in parts if not path or not os.path.exists(path)]
     if missing:
         lines.append('  (no report yet for: %s — run their test.sh with this GC_BUILD_DIR)' % ', '.join(missing))
@@ -232,11 +252,11 @@ def main():
     # and a void return can never make the ROM write -- no context exists
     # that gives it evidence (151 of them are the 2-instruction `jr ra; nop`). The
     # rest are missing a context where the ROM writes: the worklist.
-    vac = [r for r in rows if r['verdict'] == 'VACUOUS']
+    vac = [r for r in rows if r['verdict'] == 'VACUOUS' and r['level'] != 'EMPTY']
     nop = [r for r in vac if str(r.get('stores', '')) == '0' and str(r.get('calls', '')) == '0'
            and 'void' in (r.get('note') or '')]
     if vac:
-        print('VACUOUS breakdown: %d ROM no-effect bodies (void, no store, no call; %d are `jr ra; nop`) | %d need a context where the ROM writes (or a varying return)'
+        print('VACUOUS breakdown (EMPTY excluded): %d ROM no-effect bodies (void, no store, no call; %d are 2 instructions) | %d need a context where the ROM writes (or a varying return)'
               % (len(nop), sum(1 for r in nop if str(r.get('insn_total')) == '2'), len(vac) - len(nop)))
     kd = killdist(rows, mut, False)
     kc = killdist(rows, mut, True)
@@ -251,7 +271,7 @@ def main():
     print(fmt_txt(ts, 'subsystem'), end='')
     tsv = a[a.index('--tsv') + 1] if '--tsv' in a else os.path.join(GCB, 'evidence.tsv')
     cols = ['part', 'name', 'addr', 'subsystem', 'verdict', 'evidence', 'level', 'diff_pass', 'diff_total', 'contexts',
-            'ref_changed', 'write_diffs', 'ret_distinct', 'stores', 'calls', 'br_total', 'br_cov', 'insn_cov', 'kill', 'note']
+            'ref_changed', 'write_diffs', 'ret_distinct', 'stores', 'calls', 'br_total', 'br_cov', 'insn_cov', 'kill', 'note', 'empty']
     with open(tsv, 'w') as f:
         f.write('\t'.join(cols) + '\n')
         for r in rows:
@@ -280,7 +300,7 @@ def main():
                    'stack compared). **VACUOUS** = every differential identical but the ROM wrote 0 compared bytes in all of '
                    'them (and no varying return from store/call-free code): no evidence, not counted as validated.', '',
                    fmt_md(t, 'subsystem')]
-            vac = [r for r in rs if r['verdict'] == 'VACUOUS']
+            vac = [r for r in rs if r['verdict'] == 'VACUOUS' and r['level'] != 'EMPTY']
             if vac:
                 sec.append('VACUOUS (%d): ' % len(vac) + ', '.join('`%s` (%s)' % (r['name'], (r.get('note') or '').split('; ')[-1]) for r in vac))
                 sec.append('')

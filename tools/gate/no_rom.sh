@@ -58,6 +58,7 @@ cat > "$SB" <<EOF
   (subpath "$ROOT/dc-versions") (subpath "$ROOT/harness") (subpath "/tmp/m64ctl")
   (subpath "$RES/start"))
 EOF
+# NB: call as "sbx env VAR=x cmd" -- under sh (POSIX mode) "VAR=x sbx cmd" leaves VAR set after the function returns.
 sbx() { sandbox-exec -f "$SB" "$@"; }
 
 # ---- 0. canary + resources folder ------------------------------------------------
@@ -93,7 +94,7 @@ else bad "loader closure: $(tail -1 "$LOG/closure.txt") (see $LOG/closure.txt)";
 # ---- 2. boot gate, sandboxed ------------------------------------------------------
 # build outside (compilers), run inside
 make -s -C "$ROOT/gamecore/ported" lib GC_BUILD_DIR="$GC_BUILD_DIR" >/dev/null 2>"$LOG/build_ported.txt"
-RUSH_CARTLOG="$LOG/cart_modes.log" RUSH_GUARD_CODE=1 sbx "$ROOT/tools/playable/run" --resources "$RES" --modes > "$LOG/modes_table.txt" 2>"$LOG/modes.err"
+sbx env RUSH_CARTLOG="$LOG/cart_modes.log" RUSH_GUARD_CODE=1 "$ROOT/tools/playable/run" --resources "$RES" --modes > "$LOG/modes_table.txt" 2>"$LOG/modes.err"
 cp -r "$GC_BUILD_DIR/playable/modes" "$LOG/modes_logs" 2>/dev/null
 if python3 - "$ROOT/dumps/romfree/modes_table_start.txt" "$LOG/modes_table.txt" > "$LOG/boot_gate.txt" 2>&1 <<'PY'
 import sys
@@ -135,7 +136,7 @@ if [ $NOAPP = 0 ]; then
     BIN="$APP/.build/debug/Rush2049"
     blocked=0
     for t in physics walls interp framesync hleinterp audio; do
-      RUSH_CARTLOG="$LOG/cart_app.log" RUSH_SELFTEST=$t RUSH_SELFTEST_OUT="$LOG/selftest_$t.out" sbx "$BIN" > "$LOG/selftest_$t.txt" 2>&1
+      sbx env RUSH_CARTLOG="$LOG/cart_app.log" RUSH_SELFTEST=$t RUSH_SELFTEST_OUT="$LOG/selftest_$t.out" "$BIN" > "$LOG/selftest_$t.txt" 2>&1
       rc=$?; last=$(grep -v '^\s*$' "$LOG/selftest_$t.txt" | tail -1 | cut -c1-140)
       if [ $rc = 0 ]; then ok "app RUSH_SELFTEST=$t (no ROM, no snapshots): $last"
       elif grep -qiE 'snap_|Resources/start|start image|snapshot' "$LOG/selftest_$t.txt"; then

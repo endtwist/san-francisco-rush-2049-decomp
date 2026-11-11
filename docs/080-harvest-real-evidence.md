@@ -485,6 +485,11 @@ own code with 3 / 4 local players. The poke is menu data, never an output of a t
 render_4p 3, musyx_g_race4p / render_b_race4p (include race4p) 0; the old input-only path is kept as `stunt4p`
 (venue 14). In 3P / 4P, pause QUIT goes straight to state 0x02000000, so the scripts' GAME OVER steps time out
 (2 TIMEOUTs, harmless).
+**Not player-reachable (batch 11 integration):** the 3P / 4P track-race sessions (coverage `race3p`, `race4p`; harvest
+`race4p`, `misc_race3p`, `render_3p`, `render_4p`, `musyx_g_race4p`, `render_b_race4p`) exist only through this
+precondition poke. Their evidence lines are real ROM-vs-C comparisons and stay, but the paths are flagged as not
+player-reachable: `tools/coverage/features.json` `not_player_reachable` (race3p, race4p), counted apart in
+`reachmap.py` (docs/079 sec. 3.1.1: 1 entered function only there, 0x800C54F0; no gap depends on them alone).
 
 ### 8.3 Results
 
@@ -508,7 +513,12 @@ string_copy_format 3, menu_options_screen 2, func_800F56E0 1 (-> V2), func_80109
 96/127, musyx 31 9/10 (28 of them have no mutable executed site). Wave 1 (`mutgate.py --names`, after the fresh
 `/tmp/tool-g1` ported run, i.e. `gather_cases.py` had just put every harvest line into `cases_all.txt`): 65 V2
 functions without a valid record + the 4 walls functions, 43/54 killed; 57 have no mutable executed site (0
-sites: thunks, constant returns). **21 functions V2 -> V3** (list and kill rates: docs/070 2026-11-11). Below
+sites: thunks, constant returns). **21 functions V2 -> V3** (list and kill rates: docs/070 2026-11-11). Not all
+of the wave-2 ones are hand overrides: func_800979A0 is a generated port (`gamecore/wave2/loop/gen/func_800979A0.c`,
+`tools/port2/loop/gen.py` output with the "mechanically ported" marker; record `src` in
+`tools/port/data/mutation/wave2-loop.json`), measured on the generated-port path as before the body fix; likewise
+func_80101D84, object_bytes23_sum and the three musyx functions are `gen/` ports. Of the 15 wave-2 V3s, 8 are hand
+overrides (docs/070 lists which). Below
 80 %: physics_velocity_integrate_b 4/8, scene_chain_visible 5/7; loop RaceStateMachine_Update 5/8,
 func_800B4FB0 6/8, func_800DB1E0 3/8, func_800EF288 3/7, func_80100564 6/8, func_80106B3C 6/8,
 func_8010A7A4 4/7, game_results_exit 4/8, game_results_update 3/7, slot_state_lookup 4/8; ui

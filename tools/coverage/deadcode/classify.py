@@ -377,14 +377,14 @@ FEATURE_RULES = [
     (r"stunt|trick|wing", "stunt"),
     (r"battle|weapon|coin", "battle"),
     (r"lang", "languages"),
-    (r"pal|Pal|50|osViModePal|Mpal|mpal|vi_mode|ViMode", "pal_50hz"),
+    (r"\bPAL\b|osViModePal|Mpal|osTvType|get_tv_offset", "pal_50hz"),
     (r"unlock|congrat", "unlocks"),
     (r"circuit", "circuit"),
     (r"cheat", "cheats"),
     (r"highscore|name_entry|hiscore|record", "results_hiscore"),
     (r"pause", "pause"),
     (r"camera|cam_", "camera"),
-    (r"music|song|seq|Seq|snd|sfx|audio|voice|speech", "music"),
+    (r"music|song|\bseq|snd_|sfx|voice|speech", "music"),
     (r"car_select|carsel|paint|color|tire|rim|horn|setup", "car_setup"),
     (r"mirror|backward|reverse", "backward_mirror"),
     (r"expansion|osGetMemSize|mem_size|8mb", "expansion_pak"),
@@ -530,7 +530,10 @@ def main():
 
     # ---- overlay-ambiguous calls: from static/game code into 0x8038A400.. resolves to both
     def ovl_ambiguous(s, d):
-        return nodes[s]["image"] in ("static", "game") and nodes[d]["image"] in ("ovl1", "ovl2")
+        if not (nodes[s]["image"] in ("static", "game") and nodes[d]["image"] in ("ovl1", "ovl2")):
+            return False
+        other = "ovl2" if nodes[d]["image"] == "ovl1" else "ovl1"
+        return "%s:%s" % (other, d.split(":")[1]) in nodes   # both overlays have a function here
 
     # ---- classify roots (direct reference from entered code) ------------------------------
     cls, evid, cond, feat, root_of = {}, {}, {}, {}, {}
@@ -693,10 +696,23 @@ def main():
         text = n["name"] + " " + evid.get(k, "") + " " + cond.get(k, "")
         feat[k] = feature_for(text, n["subsystem"])
     OVERRIDES = json.load(open(HERE / "overrides.json")) if (HERE / "overrides.json").exists() else {}
-    for gk, ov in OVERRIDES.get("groups", {}).items():
-        for k in list(cond_groups.get(gk, {}).get("roots", set())) + list(cond_groups.get(gk, {}).get("trans", set())):
+    def ov_for(key):
+        G = OVERRIDES.get("groups", {})
+        if key in G:
+            return G[key]
+        for gk, ov in G.items():
+            if gk.endswith("*") and key.startswith(gk[:-1]):
+                return ov
+        return None
+    cond_id = {}
+    for key, cg in cond_groups.items():
+        ov = ov_for(key)
+        if not ov:
+            continue
+        cg["cond_id"] = ov.get("cond_id", key)
+        for k in list(cg.get("roots", set())) + list(cg.get("trans", set())):
             feat[k] = ov["feature"]
-            cond[k] = ov.get("condition", cond[k])
+            cond[k] = ov.get("condition", cond[k]) + " [" + ov.get("cond_id", "") + "]"
     for fk, ov in OVERRIDES.get("functions", {}).items():
         if fk in cls:
             if "feature" in ov:
@@ -737,6 +753,28 @@ def main():
                        "functions": sorted(allk), "features": collections.Counter(feat[x] for x in allk).most_common(3),
                        "sites": cg["site"][:5]})
     groups.sort(key=lambda x: -x["unlocks"])
+    # aggregate sites into unscripted conditions (cond_id from overrides; else caller + guard)
+    agg = collections.OrderedDict()
+    for key, cg in cond_groups.items():
+        cid = cg.get("cond_id")
+        if not cid:
+            c0 = sorted(cg["roots"])[0]
+            sub = nodes[c0]["subsystem"]
+            if nodes[c0]["image"] == "static" and MUSYX[0] <= nodes[c0]["addr"] < 0x80027DD0:
+                cid = "MusyX-internal state never reached (library)"
+            else:
+                cid = "%s: %s" % (nodes[cg["caller"]]["name"] if cg["caller"] else key, cg["desc"][:100])
+        a = agg.setdefault(cid, {"cond_id": cid, "functions": set(), "sites": [], "features": collections.Counter()})
+        a["functions"] |= set(cg["roots"]) | set(cg.get("trans", set()))
+        a["sites"].append(key)
+    ranked = []
+    for a in agg.values():
+        a["features"] = collections.Counter(feat[x] for x in a["functions"]).most_common(2)
+        a["n"] = len(a["functions"])
+        a["functions"] = sorted(a["functions"])
+        ranked.append(a)
+    ranked.sort(key=lambda a: -a["n"])
+    json.dump(ranked, open(HERE / "conditions_ranked.json", "w"), indent=1)
     json.dump(groups, open(G.OUT / "conditions.json", "w"), indent=1)
     c = collections.Counter(cls[k] for k in never)
     print("never entered:", len(never), dict(sorted(c.items())))

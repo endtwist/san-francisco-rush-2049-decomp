@@ -6,9 +6,9 @@
 
 | addr | size | port | file | callers / convention |
 |---|---|---|---|---|
-| 0x800C0AC0 | 2 876 | `rf_anim_object_update(task, mode)` — animated level-object task (decomp label "camera_update" is wrong) | race/rf_anim.c | physics object list 0x800B0868 `fn(task, 1)`; o32 |
-| 0x800C04CC | 860 | `rf_anim_path_position(obj)` | race/rf_anim.c | 0x800C0AC0; IPA a3 |
-| 0x800C00E0 | 436 | `rf_anim_path_orient(obj)` | race/rf_anim.c | 0x800C0AC0; IPA s1 |
+| 0x800C0AC0 | 2 876 | `rf_anim_object_update(task, mode)` — animated level-object task (decomp label "camera_update" is wrong) | shipped: frontend/fe10_attract.c `fe_attract_anim`; race/rf_anim.c deleted in batch 11 (sec. 1.4) | physics object list 0x800B0868 `fn(task, 1)`; o32 |
+| 0x800C04CC | 860 | `rf_anim_path_position(obj)` | shipped: frontend/fe10_attract.c `att_pos`; race/rf_anim.c deleted (sec. 1.4) | 0x800C0AC0; IPA a3 |
+| 0x800C00E0 | 436 | `rf_anim_path_orient(obj)` | shipped: frontend/fe10_attract.c `att_rot`; race/rf_anim.c deleted (sec. 1.4) | 0x800C0AC0; IPA s1 |
 | 0x800DFBA0 | 1 192 | `rf_car_surface_layers(car)` — per-wheel surface sound layers | race/rf_sound.c | 0x800E05F0 (s0 = car in the jal delay slot); IPA s0 |
 | 0x800DFB08 | 152 | `rf_layer_update(state, level, style)` | race/rf_sound.c | 0x800DFBA0; IPA s0, f12, f28 |
 | 0x8008C884 | 2 048 | `rf_car_quad(task, a1)` — per-car ground quad (battle marker / shadow) | race/rf_quad.c | per-car draw pass 0x800B1F30 `fn(rec+0x110+24k, 0)`; o32 |
@@ -53,14 +53,18 @@ frames `dumps/load10/emu/*_grid` of all 19 venues + c01..c12 / x00. Cases (`gen_
   __osThreadTail): in every capture it is waiting, and a send would yield (eret into
   __osDispatchThread) which mipsi has no scheduler for.
 
-| target | identical | invalid (REF fault / no hit) | ROM wrote | branch outcomes | mutation (all sites) |
-|---|---|---|---|---|---|
-| 0x800C0AC0 anim | 2 690 / 2 690 | 332 | 2 338 cases | 126/130 = 96.9 % | 403/445 = 90.6 % |
-| 0x800C04CC pos | 1 253 / 1 253 | 523 (trunc.w.s faults on NaN keys, both sides) | 960 | 29/30 = 96.7 % | 147/163 = 90.2 % |
-| 0x800C00E0 orient | 1 525 / 1 525 | 293 (no hit) | 858 | 18/18 = 100 % | 73/78 = 93.6 % |
-| 0x800DFBA0 layers | 1 946 / 1 946 | 0 | 922 | 61/64 = 95.3 % | 110/118 = 93.2 % |
-| 0x800DFB08 layer | 1 084 / 1 084 | 412 (no hit) | 568 | 4/4 = 100 % | 24/25 = 96.0 % |
-| 0x8008C884 quad | 1 378 / 1 378 | 0 | 1 332 | 51/52 = 98.1 % | 298/320 = 93.1 % |
+The anim / pos / orient rows were measured on the deleted `race/rf_anim.c` (sec. 1.4), not on the shipped
+port. The shipped `frontend/fe10_attract.c` passes the same case set (sec. 1.4 table); its own mutation rates
+per function are in sec. 1.3.1.
+
+| target | identical | invalid (REF fault / no hit) | ROM wrote | branch outcomes | mutation (all sites) | level |
+|---|---|---|---|---|---|---|
+| 0x800C0AC0 anim (rf_anim.c, deleted) | 2 690 / 2 690 | 332 | 2 338 cases | 126/130 = 96.9 % | 403/445 = 90.6 % (rf_anim.c) | (deleted port; shipped: sec. 1.3.1) |
+| 0x800C04CC pos (rf_anim.c, deleted) | 1 253 / 1 253 | 523 (trunc.w.s faults on NaN keys, both sides) | 960 | 29/30 = 96.7 % | 147/163 = 90.2 % (rf_anim.c) | (deleted port; shipped: sec. 1.3.1) |
+| 0x800C00E0 orient (rf_anim.c, deleted) | 1 525 / 1 525 | 293 (no hit) | 858 | 18/18 = 100 % | 73/78 = 93.6 % (rf_anim.c) | (deleted port; shipped: sec. 1.3.1) |
+| 0x800DFBA0 layers | 1 946 / 1 946 | 0 | 922 | 61/64 = 95.3 % | 110/118 = 93.2 % | V3 (race/rf_sound.c) |
+| 0x800DFB08 layer | 1 084 / 1 084 | 412 (no hit) | 568 | 4/4 = 100 % | 24/25 = 96.0 % | V3 (race/rf_sound.c) |
+| 0x8008C884 quad | 1 378 / 1 378 | 0 | 1 332 | 51/52 = 98.1 % | 298/320 = 93.1 % | V3 (race/rf_quad.c) |
 
 Open outcomes: anim 0x800C0DC4 / 0x800C1294 / 0x800C1504 never taken, 0x800C1458 never falls
 through; pos 0x800C0684 (the 3-iteration trunc loop's exit at its first test: structural); layers
@@ -76,14 +80,53 @@ store the same value), the 3-iteration loop bounds over a 4th dead lane, frame-l
 (`fp + 0xC0` -> `fp - 0xC0` writes and reads the same moved slot), flag-bit neighbours that no state
 reaches, and osRecvMesg's block flag 1 -> 2 (any nonzero blocks).
 
-### 1.4 Registration conflict with the fedraw lane (open, coordinator)
+#### 1.3.1 The shipped port `frontend/fe10_attract.c`, per function (batch 11 audit)
 
-While this pass ran, the fedraw lane registered its own ports of 0x800C0AC0 / 0x800C04CC /
-0x800C00E0 (`gamecore/frontend/fe10_attract.c`, `fe_attract_anim` / `att_pos` / `att_rot`, through
-fe10_adapters.c). regcheck forbids two hand registrations of one address, so
-`raceframe_adapters.c` registers only 0x800DFBA0 / 0x800DFB08 / 0x8008C884; rf_anim.c stays an
-independent port validated by rftest (table above). Swapping either set in gives the same
-RUSH_SELFTEST=walls result. One of the two should be dropped.
+The sec. 1.2 / 1.3 anim / pos / orient rows measured the deleted rf_anim.c. Re-measured on the shipped file:
+`GC_BUILD_DIR=/tmp/fix11-mut/raceframe sh tools/harvest/slot.sh timeout 14400 python3
+gamecore/race/rftest/mutate_rf.py <cases_rf_*.txt> --only anim,pos,orient --per 100000` (every site of each
+target's own function bodies; record with survivors: `dumps/raceframe/mutation_fe10_attract.txt`).
+The first run counted the PPArg count of fe10_attract.c's `CV(addr, sig, lbl, n, ...)` calls (its spelling of
+`pp_call_v`) as sites, which the sec. 1.3 rule excludes for `pp_call_*`; `mutate_rf.py` now applies the rule to
+`CV(` too. No count mutant was killed, so only the denominators change.
+
+| addr | function (fe10_attract.c) | killed / counted | run 1 (count mutants counted) | level |
+|---|---|---|---|---|
+| 0x800C0AC0 | `fe_attract_anim` + colour / turn / att_ctrl / att_sound / att_keys | 485/548 = 88.5 % | 485/568 = 85.4 % | V3 |
+| 0x800C04CC | `att_pos` | 198/227 = 87.2 % | 198/228 = 86.8 % | V3 |
+| 0x800C00E0 | `att_rot` | 82/99 = 82.8 % | 82/103 = 79.6 % | V3 (margin: only with the sec. 1.3 count rule) |
+
+0x800C00E0 is above 80 % only under the documented PPArg-count rule; counted the run-1 way it is 79.6 % and
+would not be V3. Its 17 survivors: the three stores of dx / dy / dz into its own ROM frame (fp + 0x44 / 0x48 /
+0x4C: delete, offset + 1, `+` -> `-`) and `out = fp + 0x50` (frame-local, 10), the near test `< r2` vs `<=`
+(needs r2 exactly on the rodata bound), `dz * dz` -> `dz + dz`, the third argument 1 -> 2 of both
+0x800BFBE8 calls, flag neighbours 8 -> 9 and 0x20 -> 0x21, and the loop-flag test 2 -> 3. The fe10 case set
+(docs/076 sec. 11.1.1) measures the whole file, not per function.
+
+### 1.4 Registration conflict with the fedraw lane (resolved, batch 11 integration)
+
+While this pass ran, the fedraw lane ported the same three functions (`gamecore/frontend/fe10_attract.c`,
+`fe_attract_anim` / `att_pos` / `att_rot`). Batch 11 cross-ran each port on the other's oracle and case set
+(`/tmp/int11-xrun`, the oracles unchanged, only the C side swapped):
+
+| port | raceframe oracle (anim / pos / orient) | fe10 oracle (attract / att_rot / att_pos) |
+|---|---|---|
+| fe10_attract.c | 2 690 / 1 253 / 1 525 identical | 842 / 730 / 684 identical |
+| rf_anim.c | 2 690 / 1 253 / 1 525 identical | **836 / 842 FAIL** (6 designed cases), 730 / 684 identical |
+
+The 6 failures (`/tmp/int11-xrun/fe_rf.out`): frame-animated objects (model texture ids 0x169 / 0x16D / 0x100)
+with the task frame counter (task+4) and the frame count (obj+0x5A) both 0x7FFF. The ROM computes the next frame
+`t9 + 1` as a 32-bit value (0x8000) and compares it with the frame count by `slt`: 0x8000 is not less than 0x7FFF,
+so it resets the counter to 0 and leaves the colour table 0x8012E714 + 0x44 * slot alone. rf_anim.c truncated the
+sum to 16 bits (`s16 fr = (s16)(RS16(task + 4) + 1)`, i.e. -0x8000), took the "less than" arm, stored 0x8000 as
+the counter and wrote the colour table: 3 bytes differ from the ROM (0x80130EA8: ROM 0x30, rf_anim.c 0x00;
+the counter 0x80138A4C: ROM 0x0000, rf_anim.c 0x8000; 0x8014E060: ROM 0x01, rf_anim.c 0x81). fe10_attract.c
+matches the ROM on all three, and also mirrors the ROM's a0 / a1 spill into the caller's home slots. **Kept: fe10_attract.c**, registered (`fe10_attract_entries`, via hand/fe10_adapters.c).
+`race/rf_anim.c` is deleted, with its declarations (raceframe.h), adapters and mk line
+(hand/raceframe_adapters.c / .mk). The raceframe case set is merged into the kept port's validation: `rftest`
+(`run_rf.sh`, `oracle_rf.c`, `mutate_rf.py`) now builds and mutates `frontend/fe10_attract.c` for the targets
+anim / pos / orient, so the one port runs both case sets in every `gamecore/run_all.sh` (fe10 via
+`frontend/test_fe10.sh`, raceframe via `race/test.sh`).
 
 ### 1.5 Reach after this pass (`tools/playable/run --modes`, `dumps/raceframe/modes.txt`)
 
@@ -104,9 +147,23 @@ any mode.
 - `slots+0x10`: the first_frame_keys runs v00..v18 / c01..c12 now MATCH (the item 2 fix); the
   listed deviations in `tools/gate/key_structures_known.txt` (load10 owner) must be removed.
 - `RUSH_SELFTEST=walls` obstacle1 lands at (1.6, -1.7, 23.1) vs (1313.3, 0.5, 48.3): same with the
-  raceframe table empty and with either 0x800C0AC0 port; not this lane.
+  raceframe table empty and with either 0x800C0AC0 port; not this lane. (Batch 11: the old reference had the
+  task as a silent stub; re-derived with the task registered AND run as ROM code, docs/076 sec. 11.3.)
 - `no_rom.sh --strict` app steps "load failed / child died": the app binary
   (`Rush2049-Mac/.build`) is shared and was rebuilt by other lanes during the run.
+
+### 1.7 Twins of 0x800DFBA0 / 0x800DFB08 in wave2/ui (audit, batch 11)
+
+Both addresses also have a wave-2 ui candidate: `gamecore/wave2/ui/unvalidated/func_800DFBA0.c` and
+`gamecore/wave2/ui/unvalidated/mode_select_input.c` (0x800DFB08; its header still says `overrides/`). Neither ships:
+`unvalidated/` is linked only into the wave2/ui oracle (`gamecore/wave2/ui/Makefile`, `make oracle`), not into the
+batch's `list-ports` set, so `tools/port/merge.py` never puts them in `registry_prod.c`. The shipped
+implementations are the hand ports in `race/rf_sound.c` (`rf_car_surface_layers`, `rf_layer_update`), registered in
+`gamecore/ported/hand/raceframe_adapters.c` and installed by `pp_hand_install()` ahead of the registry. Their
+evidence is this document (sec. 1.2 / 1.3: V3). `tools/port/report.py` still lists the twins (wave2/ui
+func_800DFBA0 V1 1/4, mode_select_input V3 5/6, a 152-byte function whose oracle verdict in wave2/ui/STATUS.md is
+VACUOUS); the coverage map (`tools/coverage/reachmap.py`) no longer takes a report row whose port is not in the
+production registry when a shipped hand port exists for the address.
 
 ## Item 3: pre-GO airborne drift
 

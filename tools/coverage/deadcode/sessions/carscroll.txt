@@ -1,0 +1,21 @@
+# deadcode V5: scroll through cars on car select (sessions always took the default car).
+# Prediction: car-select model streaming 0x80390DCC guard (slot loaded flag CONF+0x2C8 row) @0x80390F38 ->
+# func_80390D2C (release the previous car model) and sound_call_simple.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mode1p.inc
+press 0 0080
+waitstate 80 2000
+wait 30
+press 0 0080
+waitstate 100 2000
+wait 60
+phase carscroll
+press 0 0001 4 90
+press 0 0001 4 90
+press 0 0001 4 90
+shot c3
+press 0 0002 4 90
+press 0 0002 4 90
+press 0 0001 4 120
+shot c4
+quit

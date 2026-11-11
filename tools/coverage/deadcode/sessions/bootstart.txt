@@ -1,0 +1,12 @@
+# deadcode V6: hold START on controller 1 from power-on. Prediction: state-2 handler 0x8039A2A0 sees bit 0 of a
+# controller's held word (0x80156978 + 4i) on its first pass and sets next state 0x04000000 (jal 0x800B5570,
+# a0 = 0x04000000 @0x8039A358); the state-0x04000000 handler func_803990D0 (Controller Pak manager screen, guess) is entered.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+hold 0 0010
+phase boot2
+wait 400
+shot b400
+release 0
+wait 200
+shot b600
+quit

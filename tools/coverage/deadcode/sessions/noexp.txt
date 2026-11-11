@@ -1,0 +1,15 @@
+# deadcode V1: boot WITHOUT the Expansion Pak (4 MB). Prediction (docs/083): playgame_state_change 0x800CA3B4
+# calls hud_setup(8,8,0) when s8 0x80156994 (Expansion Pak flag) == 0 -> parameters differ from boot's (16,16)
+# -> audio shutdown func_800C8918 and the MusyX re-init path of 0x800A5D34 (func_80020274, func_800202C4).
+#cfg DisableExtraMem=True
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+phase boot2
+wait 600
+shot t600
+press 0 0010
+wait 600
+shot t1200
+press 0 0010
+wait 300
+shot t1500
+quit

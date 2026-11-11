@@ -1,0 +1,132 @@
+{
+ "game:0x800C878C": {
+  "theme": "debug/developer menus or overlays",
+  "label": "EXIT GAME action: sound-thread command (docs/055: commands 1 = stop music and 7 = stop voices; which of the two functions sends which is not checked)",
+  "interesting": "INTERESTING: hidden MAIN MENU item 9 EXIT GAME. Gate: build-constant enable table 0x803B65E4 (byte 9 = 0, docs/055). Forced on, it stops music and voices, calls the empty hook 0x800EE7AC and rebuilds the menu: there is nothing to exit to on N64 (arcade/PC leftover)."
+ },
+ "game:0x800C87F4": {
+  "theme": "debug/developer menus or overlays",
+  "label": "EXIT GAME action: the other sound-thread command (see 0x800C878C)",
+  "interesting": "INTERESTING: part of hidden EXIT GAME (see 0x800C878C)"
+ },
+ "game:0x800EE7AC": {
+  "theme": "debug/developer menus or overlays",
+  "label": "EXIT GAME hook: empty function (jr ra) called last by the EXIT GAME case",
+  "interesting": "INTERESTING: the place an 'exit to host' action would go in a native port (see 0x800C878C)"
+ },
+ "ovl1:0x803990D0": {
+  "theme": "rare path of a live feature",
+  "label": "Controller Pak manager screen (game state 0x04000000): 'CONTROLLER PAK / CONTROLLER n (NO RUSH 2049 NOTE / NOT CONNECTED)' - validated by emulator, sec. 6",
+  "interesting": "INTERESTING: hold START (A/START bit) on any controller at power-on; state-2 handler 0x8039A2A0 then sets state 0x04000000. Standard N64 pak manager, hidden by a button combo; worth exposing in the port."
+ },
+ "game:0x800C8918": {
+  "theme": "rare path of a live feature",
+  "label": "audio shutdown before a voice-count change (validated: entered when booting without the Expansion Pak)",
+  "interesting": "INTERESTING: low-memory (no Expansion Pak) mode: playgame_state_change reconfigures audio to 8 voices when s8 0x80156994 == 0; an optional '4 MB console' mode for the port."
+ },
+ "game:0x800DE20C": {
+  "theme": "rare path of a live feature",
+  "label": "Controller Pak event callback (stored at 0x80144008, called by the pak manager 0x800A377C via jalr with events 0xA..0xD); name save_settings is a guess",
+  "interesting": ""
+ },
+ "game:0x800A0F6C": {
+  "theme": "unused variants of live functions",
+  "label": "overlay entry/release helper: osRecvMesg, call 0x8038A400 (overlay entry) with a1=0x8038A400, osJamMesg, clear an 0x8012xxxx loaded flag; twin of 0x800A12CC (the rushtherock name MP_TargetSpeed does not fit the body)",
+  "interesting": ""
+ },
+ "game:0x800A12CC": {
+  "theme": "unused variants of live functions",
+  "label": "overlay entry/release helper, twin of 0x800A0F6C for the other overlay flag (name assign_default_paths does not fit the body)",
+  "interesting": ""
+ },
+ "game:0x800A133C": {
+  "theme": "unused variants of live functions",
+  "label": "overlay loader variant: identical code to InitMaxPath 0x800A1244 (live ovl1 loader, docs/067 sec. 8) with other fixed load/bss addresses (0x803C....)",
+  "interesting": ""
+ },
+ "game:0x800F7E70": {
+  "theme": "unused variants of live functions",
+  "label": "battle score reset, main-image copy (docs/068 lists it as battle score reset; the race uses another path)",
+  "interesting": ""
+ },
+ "ovl1:0x8038FF90": {
+  "theme": "unused variants of live functions",
+  "label": "cheat_seq_select: the cheat menu inlines this code instead of calling it (docs/055)",
+  "interesting": ""
+ },
+ "ovl2:0x8038A400": {
+  "theme": "stubs (compiled-out bodies)",
+  "label": "battle-HUD overlay entry stub (jr ra at the overlay base; called by input_aux_handler for game state 0x40000000, which the battle flow does not use)",
+  "interesting": ""
+ },
+ "game:0x800EE8B4": {
+  "theme": "unknown",
+  "label": "unreferenced update routine reading osTvType (0x80000300) and calling get_tv_offset: TV-standard (NTSC/PAL/MPAL) dependent screen/effect setup - guess",
+  "interesting": ""
+ },
+ "ovl1:0x803AD0D4": {
+  "theme": "rare path of a live feature",
+  "label": "RECORDS -> TOTALS page drawer, case 0 of the 0x803AD57C switch",
+  "interesting": ""
+ },
+ "ovl1:0x803ACF5C": {
+  "theme": "rare path of a live feature",
+  "label": "RECORDS -> TOTALS page drawer, case 1 of the 0x803AD57C switch",
+  "interesting": ""
+ },
+ "ovl1:0x803ACD5C": {
+  "theme": "rare path of a live feature",
+  "label": "RECORDS -> TOTALS page drawer, case 4 of the 0x803AD57C switch",
+  "interesting": ""
+ },
+ "ovl1:0x803ACA94": {
+  "theme": "rare path of a live feature",
+  "label": "RECORDS -> TOTALS page drawer, case 5 of the 0x803AD57C switch",
+  "interesting": ""
+ },
+ "ovl1:0x803AC7F4": {
+  "theme": "rare path of a live feature",
+  "label": "RECORDS -> TOTALS page drawer, case 7 of the 0x803AD57C switch",
+  "interesting": ""
+ },
+ "ovl1:0x803AC54C": {
+  "theme": "rare path of a live feature",
+  "label": "RECORDS -> TOTALS page drawer, case 8 of the 0x803AD57C switch",
+  "interesting": "INTERESTING: TOTALS pages the STATS row never offered in our sessions (cases 8-12 not reached by cycling STATS on TRACK 1; gate unknown: possibly other TRACK row values or pak records) - guess"
+ },
+ "ovl1:0x803ABEC8": {
+  "theme": "rare path of a live feature",
+  "label": "RECORDS -> TOTALS page drawer, case 9 of the 0x803AD57C switch",
+  "interesting": "INTERESTING: TOTALS pages the STATS row never offered in our sessions (cases 8-12 not reached by cycling STATS on TRACK 1; gate unknown: possibly other TRACK row values or pak records) - guess"
+ },
+ "ovl1:0x803AB848": {
+  "theme": "rare path of a live feature",
+  "label": "RECORDS -> TOTALS page drawer, case 10 of the 0x803AD57C switch",
+  "interesting": "INTERESTING: TOTALS pages the STATS row never offered in our sessions (cases 8-12 not reached by cycling STATS on TRACK 1; gate unknown: possibly other TRACK row values or pak records) - guess"
+ },
+ "ovl1:0x803AB5FC": {
+  "theme": "rare path of a live feature",
+  "label": "RECORDS -> TOTALS page drawer, case 11 of the 0x803AD57C switch",
+  "interesting": "INTERESTING: TOTALS pages the STATS row never offered in our sessions (cases 8-12 not reached by cycling STATS on TRACK 1; gate unknown: possibly other TRACK row values or pak records) - guess"
+ },
+ "ovl1:0x803AAF0C": {
+  "theme": "rare path of a live feature",
+  "label": "RECORDS -> TOTALS page drawer, case 12 of the 0x803AD57C switch",
+  "interesting": "INTERESTING: TOTALS pages the STATS row never offered in our sessions (cases 8-12 not reached by cycling STATS on TRACK 1; gate unknown: possibly other TRACK row values or pak records) - guess"
+ },
+ "game:0x80102980": {
+  "theme": "rare path of a live feature",
+  "label": "game-mode-6 (BATTLE) case of the 0x80102F30 switch, not taken in BATTLE 1 2P - purpose unknown",
+  "interesting": ""
+ },
+ "game:0x800CBF2C": {
+  "theme": "rare path of a live feature",
+  "label": "ghost-slot handler (guess from the gamecore name GHOST_SLOT_TABLE of 0x80152698): reached when two slot fields match",
+  "interesting": ""
+ },
+ "ovl1:0x8039B214": {
+  "theme": "rare path of a live feature",
+  "label": "circuit-select action for a flagged circuit row (+0x3414) - guess: locked or code-entered circuit",
+  "interesting": ""
+ }
+}

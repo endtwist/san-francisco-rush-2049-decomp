@@ -1,0 +1,1872 @@
+[
+ {
+  "cond_id": "MusyX-internal state never reached (library)",
+  "functions": [
+   "static:0x8000FB90",
+   "static:0x8000FCB0",
+   "static:0x8000FDA0",
+   "static:0x8000FE00",
+   "static:0x8000FF60",
+   "static:0x800100C0",
+   "static:0x80014C18",
+   "static:0x80014C40",
+   "static:0x80014C60",
+   "static:0x80014D1C",
+   "static:0x80014EBC",
+   "static:0x80014EE8",
+   "static:0x80015348",
+   "static:0x80015720",
+   "static:0x800158D8",
+   "static:0x80015A0C",
+   "static:0x80015C0C",
+   "static:0x800161A0",
+   "static:0x8001661C",
+   "static:0x80016EE0",
+   "static:0x80016F58",
+   "static:0x80016F80",
+   "static:0x80017410",
+   "static:0x800177EC",
+   "static:0x80017824",
+   "static:0x80018C2C",
+   "static:0x80018F20",
+   "static:0x80018FA4",
+   "static:0x80018FEC",
+   "static:0x8001906C",
+   "static:0x800190AC",
+   "static:0x80019144",
+   "static:0x80019194",
+   "static:0x80019370",
+   "static:0x80019490",
+   "static:0x80019AA8",
+   "static:0x80019BE4",
+   "static:0x80019C8C",
+   "static:0x80019F48",
+   "static:0x8001C19C",
+   "static:0x8001C860",
+   "static:0x8001CC9C",
+   "static:0x8001CCC0",
+   "static:0x8001CCDC",
+   "static:0x8001D084",
+   "static:0x8001D944",
+   "static:0x8001DA74",
+   "static:0x8001E940",
+   "static:0x800205E4",
+   "static:0x80024BF0",
+   "static:0x80024C9C"
+  ],
+  "sites": [
+   "static:0x8000C11C@0x8000C144",
+   "static:0x8000D5C0@0x8000D610",
+   "static:0x8000DF80@0x8000E090",
+   "static:0x8000DF80@0x8000E0B0",
+   "static:0x8000DF80@0x8000E148",
+   "static:0x8000DF80@0x8000E180",
+   "static:0x8001C3CC@0x8001C404",
+   "static:0x8001C3CC@0x8001C454",
+   "static:0x8001C508@0x8001C53C",
+   "static:0x80014FEC@0x80015038",
+   "static:0x80015058@0x800150A8",
+   "static:0x800154A4@0x80015544",
+   "static:0x80014FEC@0x80015020",
+   "static:0x80015178@0x800151B0",
+   "static:0x80015058@0x8001508C",
+   "static:0x800151D0@0x80015208",
+   "static:0x800163A8@0x8001646C",
+   "static:0x8001A270@0x8001A2EC",
+   "static:0x80017D38@0x80017FE4",
+   "static:0x80017D38@0x80017E34",
+   "static:0x80018634@0x800188B0",
+   "static:0x8001A658@0x8001B078",
+   "static:0x8001A658@0x8001B080",
+   "static:0x80017D38@0x80017E78",
+   "static:0x8001A658@0x8001A948",
+   "static:0x80019ED0@0x80019F00",
+   "static:0x8001A270@0x8001A49C",
+   "static:0x800178B0@0x80017A4C",
+   "static:0x8001DDE0@0x8001DE60",
+   "static:0x8001DC08@0x8001DD08",
+   "static:0x8001DDE0@0x8001DE44",
+   "static:0x8001DDE0@0x8001DF88",
+   "static:0x8001DDE0@0x8001DED0",
+   "static:0x8002193C@0x80021AB0",
+   "game:0x8008AA40@0x8008AB88"
+  ],
+  "features": [
+   [
+    "music",
+    45
+   ],
+   [
+    "boot",
+    6
+   ]
+  ],
+  "n": 51
+ },
+ {
+  "cond_id": "MusyX command never issued by the game (dispatcher 0x80023E9C, jump table 0x8002D964)",
+  "functions": [
+   "static:0x80014D30",
+   "static:0x8001B744",
+   "static:0x800206AC",
+   "static:0x80020DA8",
+   "static:0x80021548",
+   "static:0x800215A8",
+   "static:0x8002165C",
+   "static:0x80021700",
+   "static:0x80021BF0",
+   "static:0x80021C58",
+   "static:0x80021CDC",
+   "static:0x80021D5C",
+   "static:0x80021DF8",
+   "static:0x80021E74",
+   "static:0x80021F08",
+   "static:0x80021F68",
+   "static:0x80021F84",
+   "static:0x80022160",
+   "static:0x80022324",
+   "static:0x800224B0",
+   "static:0x80022514",
+   "static:0x80022580",
+   "static:0x800225AC",
+   "static:0x800225DC",
+   "static:0x8002279C",
+   "static:0x80022C58",
+   "static:0x80022CD4",
+   "static:0x8002300C",
+   "static:0x800230B0",
+   "static:0x80023190",
+   "static:0x80023710",
+   "static:0x80023734",
+   "static:0x80023754",
+   "static:0x80023818",
+   "static:0x80023844",
+   "static:0x80023870",
+   "static:0x8002389C",
+   "static:0x800238C8",
+   "static:0x800238F4",
+   "static:0x80023920",
+   "static:0x8002394C",
+   "static:0x80023978",
+   "static:0x800239A4",
+   "static:0x80023AD4",
+   "static:0x80023B50",
+   "static:0x80023BDC",
+   "static:0x80023D70",
+   "static:0x80023DB8"
+  ],
+  "sites": [
+   "static:0x80023E9C@0x8002D964:1",
+   "static:0x80023E9C@0x8002D964:2",
+   "static:0x80023E9C@0x8002D964:3",
+   "static:0x80023E9C@0x8002D964:10",
+   "static:0x80023E9C@0x8002D964:19",
+   "static:0x80023E9C@0x8002D964:6",
+   "static:0x80023E9C@0x8002D964:40",
+   "static:0x80023E9C@0x8002D964:41",
+   "static:0x80023E9C@0x8002D964:5",
+   "static:0x80023E9C@0x8002D964:8",
+   "static:0x80023E9C@0x8002D964:9",
+   "static:0x80023E9C@0x8002D964:57",
+   "static:0x80023E9C@0x8002D964:55",
+   "static:0x80023E9C@0x8002D964:54",
+   "static:0x80023E9C@0x8002D964:50",
+   "static:0x80023E9C@0x8002D964:51",
+   "static:0x80023E9C@0x8002D964:26",
+   "static:0x80023E9C@0x8002D964:80",
+   "static:0x80023E9C@0x8002D964:31",
+   "static:0x80023E9C@0x8002D964:29",
+   "static:0x80023E9C@0x8002D964:14",
+   "static:0x80023E9C@0x8002D964:11",
+   "static:0x80023E9C@0x8002D964:53",
+   "static:0x80023E9C@0x8002D964:52",
+   "static:0x80023E9C@0x8002D964:64",
+   "static:0x80023E9C@0x8002D964:65",
+   "static:0x80023E9C@0x8002D964:66",
+   "static:0x80023E9C@0x8002D964:67",
+   "static:0x80023E9C@0x8002D964:68",
+   "static:0x80023E9C@0x8002D964:69",
+   "static:0x80023E9C@0x8002D964:70",
+   "static:0x80023E9C@0x8002D964:71",
+   "static:0x80023E9C@0x8002D964:72",
+   "static:0x80023E9C@0x8002D964:27",
+   "static:0x80023E9C@0x8002D964:96",
+   "static:0x80023E9C@0x8002D964:101",
+   "static:0x80023E9C@0x8002D964:112"
+  ],
+  "features": [
+   [
+    "music",
+    48
+   ]
+  ],
+  "n": 48
+ },
+ {
+  "cond_id": "no Expansion Pak (4 MB boot)",
+  "functions": [
+   "game:0x800A4B6C",
+   "game:0x800A4C54",
+   "game:0x800C8918",
+   "static:0x800108E0",
+   "static:0x800109C0",
+   "static:0x80010D3C",
+   "static:0x80011074",
+   "static:0x800110C4",
+   "static:0x8001144C",
+   "static:0x80011848",
+   "static:0x800121BC",
+   "static:0x8001261C",
+   "static:0x80014140",
+   "static:0x80014434",
+   "static:0x800144F0",
+   "static:0x800146AC",
+   "static:0x80018E6C",
+   "static:0x8001D4CC",
+   "static:0x8001D578",
+   "static:0x8001E0D4",
+   "static:0x8001FAE4",
+   "static:0x80020274",
+   "static:0x800202C4"
+  ],
+  "sites": [
+   "game:0x800C8B8C@0x800C8BEC",
+   "game:0x800A5D34@0x800A5F3C"
+  ],
+  "features": [
+   [
+    "expansion_pak",
+    23
+   ]
+  ],
+  "n": 23
+ },
+ {
+  "cond_id": "Controller Pak event callback (pak inserted/removed/error during the pak manager poll)",
+  "functions": [
+   "game:0x800A7428",
+   "game:0x800DC88C",
+   "game:0x800DC99C",
+   "game:0x800DCCE0",
+   "game:0x800DCD58",
+   "game:0x800DCDF4",
+   "game:0x800DD0C0",
+   "game:0x800DD45C",
+   "game:0x800DD4AC",
+   "game:0x800DDEA4",
+   "game:0x800DDF28",
+   "game:0x800DDFAC",
+   "game:0x800DE20C",
+   "game:0x8010B528",
+   "static:0x8000BE50"
+  ],
+  "sites": [
+   "ptr:0x8039A304<-ovl1:0x8039A2A0"
+  ],
+  "features": [
+   [
+    "pak_errors",
+    15
+   ]
+  ],
+  "n": 15
+ },
+ {
+  "cond_id": "RECORDS -> TOTALS: STATS row values other than the default",
+  "functions": [
+   "ovl1:0x803AAF0C",
+   "ovl1:0x803AB5FC",
+   "ovl1:0x803AB848",
+   "ovl1:0x803ABEC8",
+   "ovl1:0x803AC330",
+   "ovl1:0x803AC54C",
+   "ovl1:0x803AC7F4",
+   "ovl1:0x803ACA94",
+   "ovl1:0x803ACD5C",
+   "ovl1:0x803ACF5C",
+   "ovl1:0x803AD0D4"
+  ],
+  "sites": [
+   "ovl1:0x803AD57C@0x803B998C:12",
+   "ovl1:0x803AD57C@0x803B998C:11",
+   "ovl1:0x803AD57C@0x803B998C:10",
+   "ovl1:0x803AD57C@0x803B998C:9",
+   "ovl1:0x803AD57C@0x803B998C:8",
+   "ovl1:0x803AD57C@0x803B998C:7",
+   "ovl1:0x803AD57C@0x803B998C:5",
+   "ovl1:0x803AD57C@0x803B998C:4",
+   "ovl1:0x803AD57C@0x803B998C:1",
+   "ovl1:0x803AD57C@0x803B998C:0"
+  ],
+  "features": [
+   [
+    "records_stats",
+    11
+   ]
+  ],
+  "n": 11
+ },
+ {
+  "cond_id": "hold START (A/START bit) at power-on -> game state 0x04000000",
+  "functions": [
+   "ovl1:0x80398B40",
+   "ovl1:0x80398BF0",
+   "ovl1:0x80398C3C",
+   "ovl1:0x80398E70",
+   "ovl1:0x803990D0",
+   "ovl1:0x8039A24C",
+   "ovl1:0x803A6F2C",
+   "ovl1:0x803A7180",
+   "ovl1:0x803A7620",
+   "ovl1:0x803A7918"
+  ],
+  "sites": [
+   "game:0x800FD238@0x800FD3D0"
+  ],
+  "features": [
+   [
+    "pak_save",
+    10
+   ]
+  ],
+  "n": 10
+ },
+ {
+  "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
+  "functions": [
+   "game:0x800CD798",
+   "game:0x800F7C20",
+   "game:0x8010C7F4",
+   "game:0x8010C974",
+   "game:0x8010D9CC",
+   "game:0x8010DAF8",
+   "game:0x8010DBB8",
+   "game:0x8010DF90"
+  ],
+  "sites": [
+   "table:0x80118BB8<-game:0x80094888",
+   "table:0x80118BBC<-game:0x80094888",
+   "table:0x80117530+0x278<-game:0x80094888",
+   "table:0x80117530+0x3F8<-game:0x80094888",
+   "table:0x801180D8<-game:0x80094888",
+   "table:0x80117530+0x8<-game:0x80094888"
+  ],
+  "features": [
+   [
+    "battle",
+    8
+   ]
+  ],
+  "n": 8
+ },
+ {
+  "cond_id": "printf %f of NaN / inf / huge values (libc)",
+  "functions": [
+   "static:0x80002730",
+   "static:0x800028A0",
+   "static:0x80002BF0",
+   "static:0x80002C60",
+   "static:0x80003C3C",
+   "static:0x80004674",
+   "static:0x80004878"
+  ],
+  "sites": [
+   "static:0x80002CD0@0x8000342C",
+   "static:0x80002CD0@0x8000314C",
+   "static:0x80002CD0@0x8002D558:37",
+   "static:0x80002CD0@0x8000319C"
+  ],
+  "features": [
+   [
+    "unknown",
+    7
+   ]
+  ],
+  "n": 7
+ },
+ {
+  "cond_id": "unlock earned (CONGRATULATIONS screens)",
+  "functions": [
+   "game:0x800CD6E0",
+   "game:0x800F43B8",
+   "ovl1:0x8039B908",
+   "ovl1:0x8039B988",
+   "ovl1:0x8039BA28",
+   "ovl1:0x8039BAE0"
+  ],
+  "sites": [
+   "game:0x800F45F8@0x800F4768",
+   "ovl1:0x8039BB80@0x8039BDC0",
+   "ovl1:0x8039BB80@0x8039BBC0"
+  ],
+  "features": [
+   [
+    "unlocks",
+    6
+   ]
+  ],
+  "n": 6
+ },
+ {
+  "cond_id": "ghost playback (race against a recorded ghost)",
+  "functions": [
+   "game:0x800CB9D0",
+   "game:0x800CBBD4",
+   "game:0x800CBE08",
+   "game:0x800CBF2C",
+   "static:0x8000697C"
+  ],
+  "sites": [
+   "game:0x800CC040@0x800CC154"
+  ],
+  "features": [
+   [
+    "ghost_race",
+    5
+   ]
+  ],
+  "n": 5
+ },
+ {
+  "cond_id": "switch on 0x80140B20 value 1/4 (track/venue index - guess)",
+  "functions": [
+   "game:0x800F0F44",
+   "game:0x800F1930",
+   "game:0x800F2718",
+   "game:0x80103D28",
+   "game:0x80104B14"
+  ],
+  "sites": [
+   "game:0x800F1210@0x800F1774",
+   "game:0x800F64D4@0x80124604:3",
+   "game:0x800F64D4@0x80124604:0",
+   "game:0x80105480@0x801248A0:0",
+   "game:0x80105480@0x801248A0:3"
+  ],
+  "features": [
+   [
+    "race_1p",
+    5
+   ]
+  ],
+  "n": 5
+ },
+ {
+  "cond_id": "circuit select: flag at +0x3414 of the selected circuit row set",
+  "functions": [
+   "game:0x800DC248",
+   "game:0x800DC57C",
+   "game:0x800FE080",
+   "ovl1:0x8039B214"
+  ],
+  "sites": [
+   "ovl1:0x8039C140@0x8039C334"
+  ],
+  "features": [
+   [
+    "circuit",
+    4
+   ]
+  ],
+  "n": 4
+ },
+ {
+  "cond_id": "scroll cars on car select (validated)",
+  "functions": [
+   "game:0x80090228",
+   "game:0x800FE4AC",
+   "ovl1:0x80390D2C"
+  ],
+  "sites": [
+   "ovl1:0x80390DCC@0x80390F38"
+  ],
+  "features": [
+   [
+    "car_setup",
+    3
+   ]
+  ],
+  "n": 3
+ },
+ {
+  "cond_id": "func_800C813C: selected through function pointer held by func_800C813C",
+  "functions": [
+   "game:0x800949D4",
+   "game:0x80094A54",
+   "game:0x80094C28"
+  ],
+  "sites": [
+   "ptr:0x800C8340<-game:0x800C813C",
+   "ptr:0x800C8320<-game:0x800C813C"
+  ],
+  "features": [
+   [
+    "music",
+    3
+   ]
+  ],
+  "n": 3
+ },
+ {
+  "cond_id": "track_process_main: NOT(u32 sp+0x110 != u8 u32 u32 (t6 + t7)+0x8+0x0+0x11) @0x800A3078",
+  "functions": [
+   "game:0x800A2680",
+   "static:0x8000A700",
+   "static:0x8000A8D8"
+  ],
+  "sites": [
+   "game:0x800A2D4C@0x800A3078"
+  ],
+  "features": [
+   [
+    "pak_errors",
+    2
+   ],
+   [
+    "physics_ai",
+    1
+   ]
+  ],
+  "n": 3
+ },
+ {
+  "cond_id": "Z trigger during a race (prediction FAILED, sec. 6)",
+  "functions": [
+   "game:0x800ACFF8",
+   "game:0x800AD090",
+   "game:0x800AD128"
+  ],
+  "sites": [
+   "game:0x800ADD58@0x800AE228"
+  ],
+  "features": [
+   [
+    "camera",
+    3
+   ]
+  ],
+  "n": 3
+ },
+ {
+  "cond_id": "hidden MAIN MENU item 9 EXIT GAME (enable-table byte 0x803B65ED = 0)",
+  "functions": [
+   "game:0x800C878C",
+   "game:0x800C87F4",
+   "game:0x800EE7AC"
+  ],
+  "sites": [
+   "ovl1:0x80390418@0x803B9404:9"
+  ],
+  "features": [
+   [
+    "debug_menu",
+    3
+   ]
+  ],
+  "n": 3
+ },
+ {
+  "cond_id": "core state 0x400 handler 0x800D91A0 table entries (results/continue flow variants)",
+  "functions": [
+   "game:0x800FF724",
+   "game:0x800FFDE8",
+   "game:0x80100564"
+  ],
+  "sites": [
+   "table:0x80112AB8+0x1C<-game:0x800D91A0",
+   "table:0x80113614<-game:0x800D91A0"
+  ],
+  "features": [
+   [
+    "results_hiscore",
+    3
+   ]
+  ],
+  "n": 3
+ },
+ {
+  "cond_id": "transmission_ratio_get: NOT(s16 sp+0xA6 != -2) @0x800AC110",
+  "functions": [
+   "game:0x800A7C9C",
+   "game:0x800AB53C"
+  ],
+  "sites": [
+   "game:0x800ABCC8@0x800AC110"
+  ],
+  "features": [
+   [
+    "physics_ai",
+    2
+   ]
+  ],
+  "n": 2
+ },
+ {
+  "cond_id": "func_8039338C: (0x80146154[OPT+0x4C] != 0x80146160[OPT+0x58]) @0x80393A50 AND/OR (u32 0x80146154[OPT+0x4C] == 0) @0",
+  "functions": [
+   "game:0x800C734C",
+   "game:0x800F769C"
+  ],
+  "sites": [
+   "ovl1:0x8039338C@0x80393A50"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ],
+   [
+    "track_world",
+    1
+   ]
+  ],
+  "n": 2
+ },
+ {
+  "cond_id": "game mode 5 (OBSTACLE, guess: the one mode no session played)",
+  "functions": [
+   "game:0x800D2A74",
+   "game:0x800F4B8C"
+  ],
+  "sites": [
+   "game:0x800D3B28@0x800D45D8",
+   "game:0x800F5EF8@0x801245E4:5"
+  ],
+  "features": [
+   [
+    "obstacle",
+    2
+   ]
+  ],
+  "n": 2
+ },
+ {
+  "cond_id": "race_setup_2: selected through table entry held by race_setup_2",
+  "functions": [
+   "game:0x8010C588",
+   "game:0x8010C7CC"
+  ],
+  "sites": [
+   "table:0x80117518+0x8<-game:0x800BEAA0",
+   "table:0x80117518+0xC<-game:0x800BEAA0"
+  ],
+  "features": [
+   [
+    "car_setup",
+    2
+   ]
+  ],
+  "n": 2
+ },
+ {
+  "cond_id": "car_shadow_render: selected through table entry held by car_shadow_render",
+  "functions": [
+   "game:0x8010FC70",
+   "game:0x8010FCC0"
+  ],
+  "sites": [
+   "table:0x8011EAAC+0xC<-game:0x800A5D34",
+   "table:0x8011EAAC+0x1C<-game:0x800A5D34"
+  ],
+  "features": [
+   [
+    "track_world",
+    1
+   ],
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 2
+ },
+ {
+  "cond_id": "func_8039842C: switch on u32 u32 sp+0x74+0x0 (cases < 7): case 4 of jump table 0x803B94EC",
+  "functions": [
+   "game:0x800CD058",
+   "ovl1:0x80395E8C"
+  ],
+  "sites": [
+   "ovl1:0x8039842C@0x803B94EC:4"
+  ],
+  "features": [
+   [
+    "frontend_menus",
+    2
+   ]
+  ],
+  "n": 2
+ },
+ {
+  "cond_id": "reset button (PRE-NMI)",
+  "functions": [
+   "static:0x80000F88",
+   "static:0x80007B80"
+  ],
+  "sites": [
+   "static:0x80000780@0x80000800"
+  ],
+  "features": [
+   [
+    "unknown",
+    2
+   ]
+  ],
+  "n": 2
+ },
+ {
+  "cond_id": "__scExec: NOT(u32 sp+0x28 == u32 sp+0x24) @0x80000F24",
+  "functions": [
+   "static:0x80007B00",
+   "static:0x8000D740"
+  ],
+  "sites": [
+   "static:0x80000E20@0x80000F24"
+  ],
+  "features": [
+   [
+    "boot",
+    2
+   ]
+  ],
+  "n": 2
+ },
+ {
+  "cond_id": "func_8009F058: NOT(u32 s0+0x8 == 0) @0x8009F408",
+  "functions": [
+   "static:0x80008A60",
+   "static:0x80008BB4"
+  ],
+  "sites": [
+   "game:0x8009F058@0x8009F408"
+  ],
+  "features": [
+   [
+    "boot",
+    2
+   ]
+  ],
+  "n": 2
+ },
+ {
+  "cond_id": "osCreateThread: selected through function pointer held by osCreateThread",
+  "functions": [
+   "static:0x8000D298",
+   "static:0x8000FBA0"
+  ],
+  "sites": [
+   "ptr:0x80006FC4<-static:0x80006F30"
+  ],
+  "features": [
+   [
+    "boot",
+    2
+   ]
+  ],
+  "n": 2
+ },
+ {
+  "cond_id": "track_process_main: selected through function pointer held by track_process_main",
+  "functions": [
+   "game:0x8008A6A4"
+  ],
+  "sites": [
+   "ptr:0x800A2EE4<-game:0x800A2D4C"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "entity_render_mode: selected through function pointer held by entity_render_mode",
+  "functions": [
+   "game:0x8008AD6C"
+  ],
+  "sites": [
+   "ptr:0x80096658<-game:0x800965BC"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8038A408: NOT(s8 0x80399A70 == 0) @0x8038A754",
+  "functions": [
+   "game:0x8008C874"
+  ],
+  "sites": [
+   "ovl2:0x8038A408@0x8038A754"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "entity_spawn_init: NOT(a2@entry == 0) @0x8008EB98",
+  "functions": [
+   "game:0x8008E408"
+  ],
+  "sites": [
+   "game:0x8008EA10@0x8008EB98"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8038AA8C: ((u8 s7+0x384 < 9) == 0) @0x8038AE14 AND/OR switch on u8 s7+0x384 (cases < 9): case 0 of jump table ",
+  "functions": [
+   "game:0x80090770"
+  ],
+  "sites": [
+   "ovl2:0x8038AA8C@0x8038AE14"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8039BE48: NOT((s8 0x80154451 < 3) == 0) @0x8039BF20",
+  "functions": [
+   "game:0x80092BC8"
+  ],
+  "sites": [
+   "ovl1:0x8039BE48@0x8039BF20"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "entity_render_mode: NOT(u32 u32 (t9 + t6)+0x0+0x20 == 0) @0x80096670",
+  "functions": [
+   "game:0x800963E8"
+  ],
+  "sites": [
+   "game:0x800965BC@0x80096670"
+  ],
+  "features": [
+   [
+    "track_world",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_80096CA8: (t0 == 0) @0x80096D58",
+  "functions": [
+   "game:0x80096BBC"
+  ],
+  "sites": [
+   "game:0x80096CA8@0x80096D58"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800C813C: (draw_ui_element() != 0) @0x800C83B0 AND/OR (draw_ui_element() == 0) @0x800C839C",
+  "functions": [
+   "game:0x800A25C0"
+  ],
+  "sites": [
+   "game:0x800C813C@0x800C83B0"
+  ],
+  "features": [
+   [
+    "physics_ai",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800C813C: NOT(u32 u32 u32 0x80152028[HEAD]+0x0+0x0 != 0) @0x800C8308 AND/OR (u32 0x80152028[HEAD] == 0) @0x800",
+  "functions": [
+   "game:0x800A2990"
+  ],
+  "sites": [
+   "game:0x800C813C@0x800C8308"
+  ],
+  "features": [
+   [
+    "ai_difficulty",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "countdown_handler: ((((0 + 1) + 1) < s16 0x8014A108[NPL]) != 0) @0x800FBC8C",
+  "functions": [
+   "game:0x800A4770"
+  ],
+  "sites": [
+   "game:0x800FBC30@0x800FBC8C"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "viewport_setup: (u32 0x8002B014[gViewportDataPtr] != 0) @0x80001C58",
+  "functions": [
+   "game:0x800A7508"
+  ],
+  "sites": [
+   "static:0x80001B44@0x80001C58"
+  ],
+  "features": [
+   [
+    "car_setup",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8039E444: ((u32 sp+0x8C + 1) != 11) @0x8039ED08 AND/OR (u32 (((t9 << 2) + 0x803BA060[CONF+0x38]) + (u32 fp+0x0",
+  "functions": [
+   "game:0x800A79B8"
+  ],
+  "sites": [
+   "ovl1:0x8039E444@0x8039ED08"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8039E444: NOT(s16 (((t6 - s6) << 2) + 0x803B2618[CAM+0x6C])+0x0 == -1) @0x8039E548",
+  "functions": [
+   "game:0x800A7AE4"
+  ],
+  "sites": [
+   "ovl1:0x8039E444@0x8039E548"
+  ],
+  "features": [
+   [
+    "physics_ai",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "car_crash_response: NOT(u32 sp+0xB4 == 0) @0x800A9AF4",
+  "functions": [
+   "game:0x800A8D9C"
+  ],
+  "sites": [
+   "game:0x800A99C8@0x800A9AF4"
+  ],
+  "features": [
+   [
+    "physics_ai",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8039E444: NOT(u32 0x803B25C8[CAM+0x1C] != -1) @0x8039E5AC",
+  "functions": [
+   "game:0x800AB70C"
+  ],
+  "sites": [
+   "ovl1:0x8039E444@0x8039E5AC"
+  ],
+  "features": [
+   [
+    "physics_ai",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8038E114: NOT(fpcc true) @0x8038ED40",
+  "functions": [
+   "game:0x800AEFE0"
+  ],
+  "sites": [
+   "ovl2:0x8038E114@0x8038ED40"
+  ],
+  "features": [
+   [
+    "camera",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "physics_sym: NOT((s8 ((t9 << 4) + 0x80156CF0[gPlayerStatusArray])+0x0 < 1) == s8 0x8011AD6C) @0x800B9000",
+  "functions": [
+   "game:0x800B574C"
+  ],
+  "sites": [
+   "game:0x800B8C14@0x800B9000"
+  ],
+  "features": [
+   [
+    "music",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "race_position_update: NOT(((u8 a0@entry+0x0 ^ 0xFF) < 1) == 0) @0x800BE84C",
+  "functions": [
+   "game:0x800BE4F0"
+  ],
+  "sites": [
+   "game:0x800BE7BC@0x800BE84C"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8039E444: (u32 (((t9 << 2) + 0x803BA060[CONF+0x38]) + (u32 fp+0x0 << 2))+0x0 == 5) @0x8039E510 AND/OR (u32 (((",
+  "functions": [
+   "game:0x800BEA30"
+  ],
+  "sites": [
+   "ovl1:0x8039E444@0x8039E510"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8038D3A4: NOT(s16 a3@entry+0x386 > 0) @0x8038D448",
+  "functions": [
+   "game:0x800C55E4"
+  ],
+  "sites": [
+   "ovl2:0x8038D3A4@0x8038D448"
+  ],
+  "features": [
+   [
+    "track_world",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800C813C: (u32 u32 s2+0x0+0x48 != 0) @0x800C832C",
+  "functions": [
+   "game:0x800C7110"
+  ],
+  "sites": [
+   "game:0x800C813C@0x800C832C"
+  ],
+  "features": [
+   [
+    "track_world",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "playgame_state_change: (u32 u32 u32 0x8012E6E0[A_GFX2IDX+0x20]+0x0+0x0 != 0) @0x800CA7BC AND/OR NOT(u32 0x8012E6E0[A_GFX2ID",
+  "functions": [
+   "game:0x800C7308"
+  ],
+  "sites": [
+   "game:0x800CA3B4@0x800CA7BC"
+  ],
+  "features": [
+   [
+    "track_world",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800CCEFC: (u32 u32 u32 u32 sp+0x54+0x8+0x0+0x48 != 0) @0x800CCF74",
+  "functions": [
+   "game:0x800C7818"
+  ],
+  "sites": [
+   "game:0x800CCEFC@0x800CCF74"
+  ],
+  "features": [
+   [
+    "hud_race",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800C813C: NOT(func_800950AC() != 0) @0x800C82B0",
+  "functions": [
+   "game:0x800C7EC8"
+  ],
+  "sites": [
+   "game:0x800C813C@0x800C82B0"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "playgame_state_change: NOT(s8 0x80156994[ATTR] != 0) @0x800CA450",
+  "functions": [
+   "game:0x800C885C"
+  ],
+  "sites": [
+   "game:0x800CA3B4@0x800CA450"
+  ],
+  "features": [
+   [
+    "race_load",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "ghost_race_setup: NOT(s8 u32 u32 u32 a0+0x0+0x28+0x0+0x5 <= 0) @0x800D51E8",
+  "functions": [
+   "game:0x800CBE8C"
+  ],
+  "sites": [
+   "game:0x800D510C@0x800D51E8"
+  ],
+  "features": [
+   [
+    "ghost_race",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_803A0498: NOT(fpcc false) @0x803A05C4 AND/OR (s6 == 0) @0x803A05A8",
+  "functions": [
+   "game:0x800CC804"
+  ],
+  "sites": [
+   "ovl1:0x803A0498@0x803A05C4"
+  ],
+  "features": [
+   [
+    "frontend_menus",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800CCEFC: (draw_speedometer() != 0) @0x800CCFA8 AND/OR (draw_speedometer() == 0) @0x800CCF94",
+  "functions": [
+   "game:0x800CCE5C"
+  ],
+  "sites": [
+   "game:0x800CCEFC@0x800CCFA8"
+  ],
+  "features": [
+   [
+    "ai_difficulty",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8039338C: NOT(u32 s0+0x0 == 0) @0x80393924",
+  "functions": [
+   "game:0x800CD544"
+  ],
+  "sites": [
+   "ovl1:0x8039338C@0x80393924"
+  ],
+  "features": [
+   [
+    "frontend_menus",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_803A1EAC: NOT(u32 0x8014A110[gTrackDataA] == 6) @0x803A28D0",
+  "functions": [
+   "game:0x800CDCAC"
+  ],
+  "sites": [
+   "ovl1:0x803A1EAC@0x803A28D0"
+  ],
+  "features": [
+   [
+    "frontend_menus",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "render_viewport_init: NOT(func_80390F60() != 5) @0x800FAA30",
+  "functions": [
+   "game:0x800D169C"
+  ],
+  "sites": [
+   "game:0x800FA9B4@0x800FAA30"
+  ],
+  "features": [
+   [
+    "physics_ai",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800D7634: NOT((s8 ((t6 << 4) + 0x80156CF0[gPlayerStatusArray])+0x0 < 1) == s8 0x8011064C) @0x800D7C48",
+  "functions": [
+   "game:0x800D67C0"
+  ],
+  "sites": [
+   "game:0x800D7634@0x800D7C48"
+  ],
+  "features": [
+   [
+    "credits",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800D91A0: (func_800D8078() == 0) @0x800D9C54 AND/OR (10 != s16 s0+0x0) @0x800D9BE0",
+  "functions": [
+   "game:0x800D8078"
+  ],
+  "sites": [
+   "game:0x800D91A0@0x800D9C54"
+  ],
+  "features": [
+   [
+    "physics_ai",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800D91A0: NOT(s16 u32 sp+0x90+0x0 != 11) @0x800D97BC AND/OR (s8 (u32 sp+0x88 + s16 u32 sp+0x90+0x0)+0x0 != 0) ",
+  "functions": [
+   "game:0x800D8154"
+  ],
+  "sites": [
+   "game:0x800D91A0@0x800D97BC"
+  ],
+  "features": [
+   [
+    "physics_ai",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800D91A0: (s8 (0 + 0x8015418C[gPlayerRacePositionFlags])+0x0 != 0) @0x800D9578",
+  "functions": [
+   "game:0x800D816C"
+  ],
+  "sites": [
+   "game:0x800D91A0@0x800D9578"
+  ],
+  "features": [
+   [
+    "physics_ai",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800D91A0: NOT((u32 0x801174B4[gstate] & (0x7C030000 | 0xFFFE)) == 0) @0x800D96EC",
+  "functions": [
+   "game:0x800D8C58"
+  ],
+  "sites": [
+   "game:0x800D91A0@0x800D96EC"
+  ],
+  "features": [
+   [
+    "ai_difficulty",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800D91A0: (0 != 1) @0x800D9258 AND/OR ((u32 0x801174B4[gstate] & (0x7C030000 | 0xFFFE)) == 0) @0x800D9208",
+  "functions": [
+   "game:0x800D9058"
+  ],
+  "sites": [
+   "game:0x800D91A0@0x800D9258"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "replay_save_prompt: ((u32 0x801174B4[gstate] & (0x7C030000 | 0xFFFE)) == 0) @0x800DADC8",
+  "functions": [
+   "game:0x800DA174"
+  ],
+  "sites": [
+   "game:0x800DABDC@0x800DADC8"
+  ],
+  "features": [
+   [
+    "track_world",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_800EB028: switch on u8 a0@entry+0x35D (cases < 11): case 9 of jump table 0x8012451C",
+  "functions": [
+   "game:0x800E8F10"
+  ],
+  "sites": [
+   "game:0x800EB028@0x8012451C:9"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "finish_state_alt: NOT(s8 0x80157244[gRaceResetFlag] == 0) @0x800F8C38",
+  "functions": [
+   "game:0x800F7448"
+  ],
+  "sites": [
+   "game:0x800F8B70@0x800F8C38"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8039C140: (func_800F7564() == 0) @0x8039C6D4 AND/OR NOT(u32 s5+0x0 != 2) @0x8039C648",
+  "functions": [
+   "game:0x800F7564"
+  ],
+  "sites": [
+   "ovl1:0x8039C140@0x8039C6D4"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "random_float: NOT(s8 t0+0x640 == 0) @0x800FDB0C",
+  "functions": [
+   "game:0x800FD8DC"
+  ],
+  "sites": [
+   "game:0x800FD9F8@0x800FDB0C"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8039C140: NOT((u32 0x8015694C[UNL_IN_EDGE] & 0x7) == 0) @0x8039C2B0",
+  "functions": [
+   "game:0x800FEC60"
+  ],
+  "sites": [
+   "ovl1:0x8039C140@0x8039C2B0"
+  ],
+  "features": [
+   [
+    "frontend_menus",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "drone_pathfind_main: selected through table entry held by drone_pathfind_main",
+  "functions": [
+   "game:0x800FECA4"
+  ],
+  "sites": [
+   "table:0x801105E4+0x1C<-game:0x800D71D0"
+  ],
+  "features": [
+   [
+    "ai_difficulty",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "game_loop: selected through table entry held by game_loop",
+  "functions": [
+   "game:0x80100D30"
+  ],
+  "sites": [
+   "table:0x801146C4+0x1C<-game:0x800FD464"
+  ],
+  "features": [
+   [
+    "boot",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "game mode 6 (BATTLE) path not taken in BATTLE 1 2P",
+  "functions": [
+   "game:0x80102980"
+  ],
+  "sites": [
+   "game:0x80102F30@0x80124864:6"
+  ],
+  "features": [
+   [
+    "battle",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8038E5DC: switch on u16 (0x803C0000 + (s16 0x803BA85A[CURSOR] << 1))+0xFFFFA8B0 (cases < 21): case 12 of jump ",
+  "functions": [
+   "ovl1:0x8038B388"
+  ],
+  "sites": [
+   "ovl1:0x8038E5DC@0x803B9354:12"
+  ],
+  "features": [
+   [
+    "frontend_menus",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_803931C0: (a0@entry == 1) @0x803931DC",
+  "functions": [
+   "ovl1:0x80392F28"
+  ],
+  "sites": [
+   "ovl1:0x803931C0@0x803931DC"
+  ],
+  "features": [
+   [
+    "frontend_menus",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_803A1EAC: switch on u32 (0x803C0000 + ((t9 << 2) + (t6 << 2)))+0xFFFFA060 (cases < 19): case 16 of jump table ",
+  "functions": [
+   "ovl1:0x8039E200"
+  ],
+  "sites": [
+   "ovl1:0x803A1EAC@0x803B9740:16"
+  ],
+  "features": [
+   [
+    "frontend_menus",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_803A5948: (u32 s0+0x0 == 1) @0x803A65BC",
+  "functions": [
+   "ovl1:0x803A5658"
+  ],
+  "sites": [
+   "ovl1:0x803A5948@0x803A65BC"
+  ],
+  "features": [
+   [
+    "frontend_menus",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_803A9EEC: switch on u32 u32 sp+0x80+0x0 (cases < 7): case 4 of jump table 0x803B9890",
+  "functions": [
+   "ovl1:0x803A9088"
+  ],
+  "sites": [
+   "ovl1:0x803A9EEC@0x803B9890:4"
+  ],
+  "features": [
+   [
+    "frontend_menus",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "input_aux_handler: other overlay loaded (address shared by ovl1/ovl2)",
+  "functions": [
+   "ovl2:0x8038A400"
+  ],
+  "sites": [
+   "ovl-ambiguous:game:0x800FD238@0x800FD264"
+  ],
+  "features": [
+   [
+    "battle",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8038AA8C: NOT(func_8038AA14() != 0) @0x8038AB50",
+  "functions": [
+   "ovl2:0x8038A95C"
+  ],
+  "sites": [
+   "ovl2:0x8038AA8C@0x8038AB50"
+  ],
+  "features": [
+   [
+    "battle",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8038AA8C: NOT(s8 (0x803A0000 + s16 a0@entry+0x8)+0xFFFF9118 != 1) @0x8038AB38",
+  "functions": [
+   "ovl2:0x8038AA14"
+  ],
+  "sites": [
+   "ovl2:0x8038AA8C@0x8038AB38"
+  ],
+  "features": [
+   [
+    "battle",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8038E114: NOT(u32 s5+0x60 == 0) @0x8038F21C",
+  "functions": [
+   "ovl2:0x8038D498"
+  ],
+  "sites": [
+   "ovl2:0x8038E114@0x8038F21C"
+  ],
+  "features": [
+   [
+    "battle",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "func_8038FCE0: NOT(u32 0x80152BA4[gCarDeltaTime] == 0) @0x8038FE78",
+  "functions": [
+   "ovl2:0x8038F938"
+  ],
+  "sites": [
+   "ovl2:0x8038FCE0@0x8038FE78"
+  ],
+  "features": [
+   [
+    "battle",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "world_trigger_activate: (s16 u32 (sp + -56)+0x30+0x0 == 4) @0x800EE618",
+  "functions": [
+   "static:0x80001E58"
+  ],
+  "sites": [
+   "game:0x800EE5DC@0x800EE618"
+  ],
+  "features": [
+   [
+    "track_world",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "inflate_block: NOT(inflate_dynamic() != 0) @0x80006624",
+  "functions": [
+   "static:0x8000595C"
+  ],
+  "sites": [
+   "static:0x800064D4@0x80006624"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "__scHandleRSP: NOT((u32 u32 (sp + -40)+0x24+0x4 & 0x10) == 0) @0x80000994",
+  "functions": [
+   "static:0x80007730"
+  ],
+  "sites": [
+   "static:0x80000950@0x80000994"
+  ],
+  "features": [
+   [
+    "boot",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "track_render_process: NOT(osPfsInitPak() == 0) @0x800A3B8C",
+  "functions": [
+   "static:0x8000A2F0"
+  ],
+  "sites": [
+   "game:0x800A377C@0x800A3B8C"
+  ],
+  "features": [
+   [
+    "pak_errors",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "osPfsChecker: (__osPfsRWInode() == 3) @0x8000B558 AND/OR (__osPfsRWInode() == 0) @0x8000B550",
+  "functions": [
+   "static:0x8000BBF0"
+  ],
+  "sites": [
+   "static:0x8000B3E0@0x8000B558"
+  ],
+  "features": [
+   [
+    "pak_errors",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "dll_update: NOT((u32 sp+0x1C <u u32 u32 (sp + -40)+0x24+0x14) == 0) @0x8000C1B8 AND/OR ((0 <u u32 u32 (sp + -40)",
+  "functions": [
+   "static:0x8000C294"
+  ],
+  "sites": [
+   "static:0x8000C11C@0x8000C1B8"
+  ],
+  "features": [
+   [
+    "boot",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "dll_update: NOT(u32 u32 sp+0x24+0xC == 0) @0x8000C264 AND/OR (u32 u32 sp+0x24+0x8 != 0) @0x8000C25C",
+  "functions": [
+   "static:0x8000C308"
+  ],
+  "sites": [
+   "static:0x8000C11C@0x8000C264"
+  ],
+  "features": [
+   [
+    "boot",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "object_render: (u32 (sp + -632)+0x2A0 != 0) @0x80087A2C",
+  "functions": [
+   "static:0x8000D994"
+  ],
+  "sites": [
+   "game:0x80087A08@0x80087A2C"
+  ],
+  "features": [
+   [
+    "unknown",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "__osContBuildPacket: NOT((osGetTime() <u (0x01650000 | 0xA0BC)) == 0) @0x800094A0",
+  "functions": [
+   "static:0x8000E3D0"
+  ],
+  "sites": [
+   "static:0x80009450@0x800094A0"
+  ],
+  "features": [
+   [
+    "controller_absent",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "osPfsInitPak: NOT((u16 sp+0x60 & 0x1) != 0) @0x80009D18",
+  "functions": [
+   "static:0x8000EC70"
+  ],
+  "sites": [
+   "static:0x80009C10@0x80009D18"
+  ],
+  "features": [
+   [
+    "pak_errors",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "osPfsInitPak: NOT(u16 sp+0x68 == u16 sp+0x66) @0x80009CE0 AND/OR (u16 sp+0x6A != u16 sp+0x64) @0x80009CD4",
+  "functions": [
+   "static:0x8000EFC0"
+  ],
+  "sites": [
+   "static:0x80009C10@0x80009CE0"
+  ],
+  "features": [
+   [
+    "pak_errors",
+    1
+   ]
+  ],
+  "n": 1
+ },
+ {
+  "cond_id": "osPfsChecker: NOT(osPfsReadWriteFile_pages() != 2) @0x8000B420",
+  "functions": [
+   "static:0x8000F124"
+  ],
+  "sites": [
+   "static:0x8000B3E0@0x8000B420"
+  ],
+  "features": [
+   [
+    "pak_errors",
+    1
+   ]
+  ],
+  "n": 1
+ }
+]
