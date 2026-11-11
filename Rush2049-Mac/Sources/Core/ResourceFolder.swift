@@ -9,8 +9,9 @@ import Foundation
 //   textures/<KEY>.png         extracted textures, docs/062 key (any resolution)
 //   models/<OBJ>[_LOD<n>].glb  per-object meshes (none yet; docs/065 sec. 6)
 //   meshes/<name>_mesh.json    stand-in scene meshes (venues, cars) + <name>_textures.json
-//   start/snap_*.gz            start-state RDRAM images (stand-in for boot / race init)
-//   frontend/  ui/  dev/       front-end RAM slices + strings, ROM font, self-test data
+//   ui/  dev/                  ROM font, self-test data
+// (no RAM snapshots: every venue, the menus and the front-end state start from
+// the game's own code, docs/075)
 //   data/<id>.bin              game data resources served behind 0x80097164 (data lane)
 //
 // Location, first that exists: $RUSH_RESOURCES; <executable dir>/Resources;

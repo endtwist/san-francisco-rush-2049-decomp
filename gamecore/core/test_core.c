@@ -12,6 +12,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 static char tmpdir[512];
 static void tmp_path(char* out, size_t n, const char* name)
@@ -157,8 +160,14 @@ static void test_ground_truth(void)
         GC_CHECK(memcmp(gc_rom_data() + 0x20, "Rush 2049", 9) == 0, "ROM internal name");
         GC_CHECK_U32(gc_rom_r32(0x1000), GC_BOOT_ENTRY_WORD, "ROM[0x1000] boot entry word");
         gc_rdram_clear();
-        GC_CHECK(gc_pi_dma_to_rdram(0x1000, 0x80000400, 0x100) == 0, "PI DMA from ROM image");
-        GC_CHECK_U32(gc_r32(0x80000404), gc_rom_r32(0x1004), "DMA'd boot code");
+        /* docs/074: a development tool's loaded ROM image is the last resort
+         * after the manifest (test_resources left one open: 0x1000..0x1040 is
+         * code there, so a read of it is refused even with the ROM loaded) */
+        long r0 = gc_rom_image_reads();
+        GC_CHECK(gc_pi_dma_to_rdram(0x2000, 0x80000400, 0x100) == 0, "PI DMA from ROM image (dev tool)");
+        GC_CHECK_U32(gc_r32(0x80000404), gc_rom_r32(0x2004), "DMA'd ROM bytes");
+        GC_CHECK(gc_rom_image_reads() > r0, "ROM-image reads are counted");
+        if (gc_res_is_open()) GC_CHECK(gc_pi_dma_to_rdram(0x1000, 0x80000400, 0x10) != 0, "code range refused even with a ROM image");
     }
     const char* dumps[2] = { GC_DUMP_RACE_PATH, GC_DUMP_CARSELECT_PATH };
     for (int i = 0; i < 2; i++) {
@@ -205,6 +214,75 @@ static void test_stubs(void)
     GC_CHECK(gc_stub_total() - t0 == 5, "frame mark does not reset the cumulative total");
 }
 
+/* docs/074: v2 manifest, cartridge reads by name, loud misses, code guard */
+static void test_resources(void)
+{
+    char dir[600], d2[700], p[800];
+    tmp_path(dir, sizeof dir, "gc_res_test");
+    snprintf(d2, sizeof d2, "%s/data", dir);
+    mkdir(dir, 0755); mkdir(d2, 0755);
+    snprintf(p, sizeof p, "%s/data/MANIFEST.txt", dir);
+    FILE* f = fopen(p, "w");
+    fputs("# rush2049-resources v1\n", f);
+    fclose(f);
+    GC_CHECK(gc_res_open(dir) == -2, "pre-074 manifest refused (-2)");
+    f = fopen(p, "w");
+    fputs("# rush2049-resources v2 (test)\n"
+          "-\t-\t0x001000\tsegment\t0x40\t-\t0x80000400\tboot\tseg\t-\n"
+          "-\t-\t0x001000\ttext\t0x20\t-\t0x80000400\tboot\tcode\t-\n"
+          "sec.bin\t-\t0x001020\tdata\t0x20\t-\t0x80000420\tboot\tdata\t-\n"
+          "r7.bin\t7\t0x100000\traw\t0x10\t-\t-\t-\traw res\t-\n"
+          "r8.bin\t8\t0x200000\tlzss\t0x8\t-\t-\t-\tlz res\t0x5\n", f);
+    fclose(f);
+    snprintf(p, sizeof p, "%s/data/sec.bin", dir);
+    f = fopen(p, "wb"); for (int i = 0; i < 0x20; i++) fputc(0xA0 + i, f); fclose(f);
+    snprintf(p, sizeof p, "%s/data/r7.bin", dir);
+    f = fopen(p, "wb"); for (int i = 0; i < 0x10; i++) fputc(i, f); fclose(f);
+    GC_CHECK(gc_res_open(dir) == 0, "v2 manifest opens");
+    int n = 0;
+    gc_res_entries(&n);
+    GC_CHECK(n == 5, "5 entries");
+    const GcResEntry* e = gc_res_find(0x200000, NULL);
+    GC_CHECK(e && e->id == 8 && !strcmp(e->kind, "lzss") && e->consumed == 5, "find lzss by rom, consumed column");
+    e = gc_res_find_name("boot", "data", 0);
+    GC_CHECK(e && e->linear && e->vram == 0x80000420u, "boot data section is linear");
+    u8 b[8];
+    GC_CHECK(gc_res_cart_read(0x100004, b, 4) == 0 && b[0] == 4 && b[3] == 7, "raw cartridge read by name");
+    GC_CHECK(gc_res_cart_read(0x001024, b, 2) == 0 && b[0] == 0xA4, "boot data cartridge read");
+    GC_CHECK(gc_res_cart_read(0x001004, b, 4) == -3, "code range -> -3 (not shipped)");
+    GC_CHECK(gc_res_cart_read(0x300000, b, 4) == -1, "uncovered range -> -1");
+    GC_CHECK(gc_res_cart_read(0x10000C, b, 8) == -1, "range running past the entry -> -1");
+    /* gc_pi_read: manifest first; with no ROM image loaded a miss fails */
+    if (!gc_rom_data()) {
+        gc_rdram_clear();
+        GC_CHECK(gc_pi_dma_to_rdram(0x100000, 0x80200000, 16) == 0 && gc_r8(0x8020000F) == 15, "PI DMA from the manifest");
+        GC_CHECK(gc_pi_dma_to_rdram(0x300000, 0x80200000, 4) != 0, "PI DMA miss fails (no ROM image)");
+    }
+    /* code guard: a read of a protected code page stops the process (exit 86) */
+    for (int k = 0; k < 3; k++) {
+        fflush(NULL);
+        pid_t c = fork();
+        if (c == 0) {
+            setenv("RUSH_GUARD_CODE", "1", 1);
+            gc_rdram_init();
+            gc_guard_add(0x80100000u, 0x20000u);
+            if (k == 2) {          /* a store releases the span (memory reused), then reads pass */
+                long b0 = gc_guard_protected_bytes();
+                gc_rdram[0x108000] = 0x5A;
+                _exit(b0 > 0 && gc_guard_protected_bytes() == 0 && gc_rdram[0x108000] == 0x5A ? 0 : 3);
+            }
+            volatile u8 x = k ? gc_rdram[0x140000] : gc_rdram[0x108000];
+            (void)x;
+            _exit(0);
+        }
+        int st = 0;
+        waitpid(c, &st, 0);
+        if (k == 0) GC_CHECK(WIFEXITED(st) && WEXITSTATUS(st) == 86, "code guard stops a read of code (exit 86)");
+        else if (k == 1) GC_CHECK(WIFEXITED(st) && WEXITSTATUS(st) == 0, "code guard lets data reads through");
+        else GC_CHECK(WIFEXITED(st) && WEXITSTATUS(st) == 0, "a store into code releases the span (memory reused)");
+    }
+}
+
 int main(void)
 {
     const char* t = getenv("TMPDIR");
@@ -214,6 +292,7 @@ int main(void)
     test_accessors();
     test_dumps();
     test_os();
+    test_resources();
     test_ground_truth();
     test_stubs();
     return gc_test_summary("core");

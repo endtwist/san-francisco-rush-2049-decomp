@@ -177,6 +177,7 @@ $(BUILD)/prodcheck: $(ROOT)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD
 # + call-site signatures and IPA register maps (tools/port/regcheck.py)
 regcheck: $(BUILD)/regcheck
 	@$(BUILD)/regcheck -selftest 2>/dev/null || exit 1
+	@python3 $(GC)/../tools/port/regcheck.py --selftest || exit 1
 	@$(BUILD)/regcheck $(BUILD)/dispatch.tsv > $(BUILD)/regcheck.log 2>&1; rc=$$?; cat $(BUILD)/regcheck.log; \
 	  python3 $(GC)/../tools/port/regcheck.py $(BUILD)/dispatch.tsv $(MERGE)/sources.mk || rc=1; exit $$rc
 $(BUILD)/regcheck: $(ROOT)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)

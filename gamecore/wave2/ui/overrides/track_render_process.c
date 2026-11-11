@@ -2,6 +2,11 @@
  *   ROM addr : 0x800A377C   size: 3200 bytes
  *   started from: SFRush2049-decomp/cloud/work/bigfish/seeds/track_render_process.c : track_render_process (attempt, port.py slice)
  *   why: the ROM passes the slot index to func_800A3724 in a3 (IPA: andi a3,fp,0xff in the jal delay slot at 0x800A391C); the attempt called it with no argument, so the callee cleared slot record 0 instead of slot N (first diverging state: battle-session entry capture)
+ *   why (2, docs/073 sec. 13; tools/port/regcheck.py CALLSIG fewer args): no_catchup 0x800A2D0C
+ *     (signature "ii"; the ROM reads only a1) was called with no argument. ROM 0x800A4338
+ *     `lw t0, 0x128(sp)`, 0x800A4340 `move a1, t0`, 0x800A4348 `jal 0x800A2D0C`: a1 = the
+ *     pointer saved at sp+0x128 (the candidate's sp128). a0 (left over from func_800A1644)
+ *     is not read by the ROM's no_catchup: passed as 0.
  * Fixed by hand against the ROM disassembly (tools/port2/ui/mipsdis.py track_render_process);
  * validated by the oracle (gamecore/wave2/ui/test.sh). */
 #include "pp_rt.h"
@@ -592,7 +597,7 @@ block_111:
         pp_st_s8(((u32)((((u32)(((u32)(temp_s0_2))) + (u32)((54)) * 1u)))), ((s8)(0)));
 block_114:
         pp_st_s32(((u32)((((u32)(((u32)(temp_s0_2))) + (u32)((72)) * 1u)))), 0);
-        ((s32)pp_call_i(0x800A2D0Cu, "", "no_catchup", 0));
+        ((s32)pp_call_i(0x800A2D0Cu, "ii", "no_catchup", 2, pp_ai((u32)(0)), pp_ai((u32)(sp128))));   /* ROM: a1 = t0 = sp+0x128; a0 not read */
 block_115:
         (temp_t6 = (s32)((sp1A8 + 1)));
         (sp7C += (u32)(40) * 1u);

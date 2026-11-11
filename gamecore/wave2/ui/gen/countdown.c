@@ -1,10 +1,21 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; gamecore/wave2/ui/STATUS.md)
- *   function : countdown
- *   ROM addr : 0x800FBF88   size: 2672 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/r5_d/countdown_draft.c : countdown (attempt, slice)
- *   oracle   : PASS 15/15 differentials on gamecore/wave2/ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in gamecore/wave2/ui/overrides/). Do not edit: fix the override. */
+/* gamecore/wave2/ui/overrides/countdown.c — HAND override (wave-2 ui).
+ *   ROM addr : 0x800FBF88   size: 2672 bytes
+ *   started from: SFRush2049-decomp/cloud/work/r5_d/countdown_draft.c : countdown (attempt, port.py slice),
+ *                 the previous gen/ file, with TWO call fixes (found by tools/port/regcheck.py,
+ *                 CALLSIG fewer args; docs/073 sec. 13):
+ *   why/fix 1: func_800D6160 (IPA: mode in t0, map `800D6160 t0`, signature "i") was called
+ *     with no argument. ROM 0x800FC21C `jal 0x800D6160`, delay slot 0x800FC220 `move t0, zero`:
+ *     the argument is 0.
+ *   why/fix 2: speed_set 0x800C9210 (IPA map f20,f22,s1,s2 = blend, amount, first, second;
+ *     signature "ffii") was called with no arguments at both sites. ROM: 0x800FC274
+ *     `lui at,0x4040; mtc1 at,f22` (f22 = 3.0; the only write of f22 in the function, and
+ *     the block 0x800FC268.. has no entry from outside before the calls), then
+ *     0x800FC78C/0x800FC7C8 `mtc1 zero, f20`, s1 = 1 (0x800FC790 addiu s1,zero,1 /
+ *     0x800FC7CC move s1,s4 with s4 = 1, the value the candidate stores to 0x8013FECB),
+ *     s2 = 0 (delay slots 0x800FC798 / 0x800FC7D4 `move s2, zero`):
+ *     speed_set(0.0f, 3.0f, 1, 0).
+ * Fixed by hand against the ROM disassembly (tools/port2/ui/mipsdis.py countdown);
+ * validated by the oracle (gamecore/wave2/ui/test.sh + test/cases_designed.txt). */
 #include "pp_rt.h"
 
 void pp_countdown(void);
@@ -103,7 +114,7 @@ L7:
                                     pp_call_v(0x800014F0u, "f", "viScheduleTick", 1, pp_af(pp_call_f(0x800FBED8u, "", "func_800FBED8", 0)));
                                 }
                 pp_call_v(0x800B61A8u, "iiii", "func_800B61A8", 4, pp_ai((u32)(78)), pp_ai((u32)(0)), pp_ai((u32)(1)), pp_ai((u32)(0)));
-                pp_call_v(0x800D6160u, "", "func_800D6160", 0);
+                pp_call_v(0x800D6160u, "i", "func_800D6160", 1, pp_ai((u32)(0)));   /* ROM: t0 = 0 (delay slot 0x800FC220) */
                 pp_call_v(0x800FBE60u, "", "func_800FBE60", 0);
                 pp_st_s32(0x801174B8u, 4194304);
                 pp_st_f32(0x8014401Cu, pp_ld_f32(0x801543CCu));
@@ -256,7 +267,7 @@ L7:
                                                     }
                                                 pp_st_s8(0x8013FECBu, ((s8)(1)));
                                                 pp_call_v(0x800F7F3Cu, "", "func_800F7F3C", 0);
-                                                pp_call_v(0x800C9210u, "", "speed_set", 0);
+                                                pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af(0.0f), pp_af(3.0f), pp_ai((u32)(1)), pp_ai((u32)(0)));   /* ROM: f20 = 0, f22 = 3.0, s1 = 1, s2 = 0 */
                                             }
                                     }
                                 else
@@ -266,7 +277,7 @@ L7:
                                                 {
                                                     pp_st_s8(0x8013FECBu, ((s8)(1)));
                                                     pp_call_v(0x800F7F3Cu, "", "func_800F7F3C", 0);
-                                                    pp_call_v(0x800C9210u, "", "speed_set", 0);
+                                                    pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af(0.0f), pp_af(3.0f), pp_ai((u32)(1)), pp_ai((u32)(0)));   /* ROM: f20 = 0, f22 = 3.0, s1 = 1, s2 = 0 */
                                                 }
                                             for ((i = (s32)(0)); (i < ((s32)(pp_ld_s16(0x8014A108u)))); (i++))
                                                 {
@@ -323,4 +334,4 @@ PPRet pp_thunk_countdown(const PPArg *a)
     pp_countdown();
     return r;
 }
-const PPPortInfo pp_info_countdown = { "countdown", 0x800FBF88u, "", 'v', 32, pp_thunk_countdown, 'g' };
+const PPPortInfo pp_info_countdown = { "countdown", 0x800FBF88u, "", 'v', 32, pp_thunk_countdown, 'o' };

@@ -1,5 +1,7 @@
-# Rush2049-Mac/.gitignore — publishing policy (root .gitignore): no ROM-derived
-# bytes in the public repo. Resources/data is the cartridge data + code images
-# written locally by tools/playable/make_resources.py (docs/072 sec. 1).
-Resources/data/
+# Rush2049-Mac/.gitignore — publishing policy (owner decision, docs/056 sec 9):
+# the extracted game DATA in Resources/data is published so a clone runs as is;
+# no code images are shipped (MANIFEST.txt marks text/ucode as not shipped).
+# The 16-byte exception-vector stub below is four MIPS instructions, so it stays
+# local until the host synthesises it (batch 10).
+Resources/data/code/boot/exc_preamble_8000C980.bin
 .gamecore/

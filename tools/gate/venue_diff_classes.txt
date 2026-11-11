@@ -1,0 +1,16 @@
+# tools/gate/venue_diff_classes.txt — classes of the first-race-frame RDRAM differences between
+# the game's own start (gcb_standalone_start) and the emulator (docs/075 sec. 4). "LO HI CLASS",
+# first match wins (after the CODE:* classes of the manifest's text / ucode sections).
+800586D0 8007BA50 RCP_GFX_POOLS        # the two per-frame gfx pools (task data_ptr 0x80062390 / 0x80073D50 inside): DLs, matrices, vertices of the frame being built
+8007BA50 8007CA50 RCP_RSP_STACK_YIELD  # OSTask dram_stack 0x8007BA50 (0x400) + yield_data 0x8007BE50 (0xC00): written by the RSP
+8007CA50 80084A50 RCP_RDP_FIFO         # OSTask output_buff 0x8007CA50..0x80084A50: the F3DEX2 FIFO the RSP writes for the RDP
+80084A50 80086A50 HOST_INFLATE_WINDOWS # the ROM inflate's cartridge input windows 0x80084A50 / 0x80085A50 (refill 0x80004A10); the host serves PI reads from named files
+8017AEC0 801A1EC0 RCP_ZBUFFER          # the z-buffer (cleared to 0xFFFC by the RDP): RDP output, not drawn by the HLE renderer
+807BB3C0 80800000 RCP_FRAMEBUFFERS     # the two colour framebuffers (OSScTask +0xC: 0x807BB3C0 / 0x807DDA00)
+80000000 80000400 LOW_VECTORS          # exception-vector / IPL code the emulator's RDRAM holds at 0x80000000.. (code; the host installs no N64 exception handlers)
+8002C000 8003A000 OS_THREADS_QUEUES    # libultra / scheduler state: OSThread contexts + N64 stacks, message queues, VI / PI managers, timers. The boot runs the N64 threads as host threads (saved register contexts, stack contents, queue order at the stop point differ by construction)
+80042000 800586D0 AUDIO_ENGINE         # MusyX synth / voice / sequencer state (voice records 0x8004FA18.., gamecore/wave2/musyx): music + engine-sound position, time-dependent (the ROM reaches the first race frame at field ~1000, the standalone start at 552)
+80125000 8012B800 FRAME_STATIC_DLS     # static per-frame display lists in bss (F3DEX2 commands e7 / fa / df.. in both): rebuilt every frame, frame phase / content differ
+8012E900 80130600 MENU_OBJECT_FLAGS    # 0x44-byte object records, flag 0x80: set by the SELECT TRACK screen (emulator: all set at SELECT TRACK, all clear at car select); the ROM's car-select overlay code (0x803A1EAC / 0x803A0FD8, unported) clears them, the standalone start's car-select outputs do not (docs/075 sec. 6)
+801A1EC0 801D1000 AUDIO_BUFFERS        # sample / stream buffers referenced from 0x801A9xxx / 0x801ABxxx (the audio heap): time-dependent content
+80214000 80219000 AUDIO_HEAP_STATE     # audio heap records referenced from the OS / MusyX state (0x800336B8.., 0x80038350): time-dependent

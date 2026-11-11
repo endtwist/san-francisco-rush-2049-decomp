@@ -1,10 +1,21 @@
 /* gamecore/core/core.c — RDRAM mirror, dump loader, ROM image, test helpers.
  * API + contracts: core.h. Validation: core/test_core.c (run by core/test.sh). */
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE 1   /* MAP_ANON, sigaction on glibc under -std=c11 */
+#endif
 #include "core.h"
 
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <signal.h>
+#include <unistd.h>
+#include <sys/mman.h>
+#include <sys/ucontext.h>
+#if defined(__APPLE__) || defined(__GLIBC__)
+#include <execinfo.h>
+#define GC_HAVE_BACKTRACE 1
+#endif
 
 u8* gc_rdram = NULL;
 int gc_test_failures = 0;
@@ -56,23 +67,34 @@ long gc_stub_frame_total(void)
 }
 
 /* ---- RDRAM mirror ------------------------------------------------------- */
+/* The mirror is an anonymous mapping (zero-filled, page-aligned) so the code
+ * guard (sec. 7) can mprotect whole pages of it. Other tools may point
+ * gc_rdram at their own buffer (mipsi oracles); only our mapping is freed. */
+static u8* s_rdram_mine;
+static void guard_reset(void);
 int gc_rdram_init(void)
 {
     if (gc_rdram) return 0;
-    gc_rdram = (u8*)calloc(1, GC_RDRAM_SIZE);
-    if (!gc_rdram) gc_fatal("cannot allocate %u-byte RDRAM mirror", GC_RDRAM_SIZE);
+    void* m = mmap(NULL, GC_RDRAM_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (m == MAP_FAILED) gc_fatal("cannot allocate %u-byte RDRAM mirror", GC_RDRAM_SIZE);
+    gc_rdram = s_rdram_mine = (u8*)m;
     return 0;
 }
 
 void gc_rdram_clear(void)
 {
     gc_rdram_init();
+    guard_reset();
     memset(gc_rdram, 0, GC_RDRAM_SIZE);
 }
 
 void gc_rdram_free(void)
 {
-    free(gc_rdram);
+    if (gc_rdram && gc_rdram == s_rdram_mine) {
+        guard_reset();
+        munmap(gc_rdram, GC_RDRAM_SIZE);
+        s_rdram_mine = NULL;
+    }
     gc_rdram = NULL;
 }
 
@@ -297,12 +319,17 @@ int gc_fixture_save(const char* path, const GcSlice* slices, int count)
 static u8* s_rom = NULL;
 static u32 s_rom_size = 0;
 
+static long s_rom_reads;
+long gc_rom_image_reads(void) { return s_rom_reads; }
+
 int gc_rom_load(const char* path)
 {
     if (!path) path = getenv("GC_ROM");
     if (!path) path = GC_ROM_DEFAULT_PATH;
+    gc_cart_log("ROM-OPEN", 0, 0, 0, path);       /* every attempt (docs/074 no_rom gate) */
     FILE* f = fopen(path, "rb");
     if (!f) return -1;
+    gc_cart_log("ROM-LOAD", 0, 0, 0, path);
     long n = file_size(f);
     if (n <= 0 || n > 0x4000000) { fclose(f); return -1; }
     u8* buf = (u8*)malloc((size_t)n);
@@ -320,12 +347,14 @@ int gc_rom_load(const char* path)
     return 0;
 }
 
-const u8* gc_rom_data(void) { return s_rom; }
+/* every hand-out of the image counts as a ROM-image read (docs/074) */
+const u8* gc_rom_data(void) { if (s_rom) s_rom_reads++; return s_rom; }
 u32 gc_rom_size(void) { return s_rom_size; }
 
 static const u8* rom_at(u32 off, u32 len)
 {
     if (!s_rom) gc_fatal("ROM read 0x%X before gc_rom_load()", off);
+    s_rom_reads++;
     if (off > s_rom_size || len > s_rom_size - off)
         gc_fatal("ROM read out of range: 0x%X+0x%X", off, len);
     return s_rom + off;
@@ -334,6 +363,315 @@ u8  gc_rom_r8 (u32 o) { return *rom_at(o, 1); }
 u16 gc_rom_r16(u32 o) { return gc_be16(rom_at(o, 2)); }
 u32 gc_rom_r32(u32 o) { return gc_be32(rom_at(o, 4)); }
 f32 gc_rom_rf32(u32 o) { return gc_bef32(rom_at(o, 4)); }
+
+/* ---- 7. resources folder: manifest, cartridge log, code guard ----------- */
+/* docs/074. Contract in core.h sec. 7. */
+#define GC_RES_MAX 1024
+static GcResEntry s_res[GC_RES_MAX];
+static int s_res_n = -1;               /* -1: no manifest open */
+static char s_res_dir[1024];
+
+static u32 res_hex(const char* t)
+{
+    if (!t || !*t || *t == '-') return 0;
+    return (u32)strtoul(t, NULL, 16);
+}
+
+int gc_res_open(const char* dir)
+{
+    if (!dir) return -1;
+    if (s_res_n >= 0 && !strcmp(dir, s_res_dir)) return 0;
+    char p[1200];
+    snprintf(p, sizeof p, "%s/data/MANIFEST.txt", dir);
+    FILE* f = fopen(p, "r");
+    if (!f) return -1;
+    char line[1024];
+    if (!fgets(line, sizeof line, f) || strncmp(line, "# rush2049-resources v2", 23) != 0) {
+        fclose(f);
+        fprintf(stderr, "gamecore: %s is not a v2 resources manifest (a pre-docs/074 folder): "
+                        "rerun python3 tools/standalone/extract.py %s\n", p, dir);
+        return -2;
+    }
+    int n = 0;
+    while (fgets(line, sizeof line, f)) {
+        if (line[0] == '#' || line[0] == '\n') continue;
+        char* col[10] = { 0 };
+        int k = 0;
+        char* c = line;
+        while (k < 10) {
+            col[k++] = c;
+            char* t = strchr(c, '\t');
+            if (!t) { char* nl = strchr(c, '\n'); if (nl) *nl = 0; break; }
+            *t = 0; c = t + 1;
+        }
+        if (k < 10 || n >= GC_RES_MAX) continue;
+        GcResEntry* e = &s_res[n];
+        memset(e, 0, sizeof *e);
+        snprintf(e->file, sizeof e->file, "%s", col[0]);
+        e->id = col[1][0] == '-' ? -1 : atoi(col[1]);
+        e->rom = res_hex(col[2]);
+        snprintf(e->kind, sizeof e->kind, "%s", col[3]);
+        e->size = res_hex(col[4]);
+        e->vram = res_hex(col[6]);
+        snprintf(e->image, sizeof e->image, "%s", col[7]);
+        e->consumed = res_hex(col[9]);
+        n++;
+    }
+    fclose(f);
+    /* linear: raw resources, the segment and every section of a segment */
+    for (int i = 0; i < n; i++) {
+        GcResEntry* e = &s_res[i];
+        if (!strcmp(e->kind, "raw") || !strcmp(e->kind, "segment")) { e->linear = 1; continue; }
+        for (int j = 0; j < n; j++)
+            if (!strcmp(s_res[j].kind, "segment") && !strcmp(s_res[j].image, e->image)) e->linear = 1;
+    }
+    s_res_n = n;
+    snprintf(s_res_dir, sizeof s_res_dir, "%s", dir);
+    return 0;
+}
+
+int gc_res_is_open(void) { return s_res_n >= 0; }
+const char* gc_res_dir(void) { return s_res_n >= 0 ? s_res_dir : NULL; }
+const GcResEntry* gc_res_entries(int* count) { if (count) *count = s_res_n < 0 ? 0 : s_res_n; return s_res; }
+
+static int res_is_keyed(const char* k)
+{
+    return !strcmp(k, "raw") || !strcmp(k, "lzss") || !strcmp(k, "deflate") ||
+           !strcmp(k, "image") || !strcmp(k, "segment");
+}
+
+const GcResEntry* gc_res_find(u32 rom, const char* kind)
+{
+    for (int i = 0; i < s_res_n; i++) {
+        const GcResEntry* e = &s_res[i];
+        if (e->rom != rom) continue;
+        if (kind ? !strcmp(e->kind, kind) : res_is_keyed(e->kind)) return e;
+    }
+    return NULL;
+}
+
+const GcResEntry* gc_res_find_name(const char* image, const char* kind, int nth)
+{
+    for (int i = 0; i < s_res_n; i++) {
+        const GcResEntry* e = &s_res[i];
+        if (strcmp(e->image, image) || (kind && strcmp(e->kind, kind))) continue;
+        if (nth-- == 0) return e;
+    }
+    return NULL;
+}
+
+static FILE* res_fopen(const GcResEntry* e)
+{
+    if (!e || s_res_n < 0 || e->file[0] == '-') return NULL;
+    char p[1300];
+    snprintf(p, sizeof p, "%s/data/%s", s_res_dir, e->file);
+    return fopen(p, "rb");
+}
+
+long gc_res_file_size(const GcResEntry* e)
+{
+    FILE* f = res_fopen(e);
+    if (!f) return -1;
+    long n = file_size(f);
+    fclose(f);
+    return n;
+}
+
+long gc_res_read(const GcResEntry* e, u32 off, void* dst, u32 len)
+{
+    FILE* f = res_fopen(e);
+    if (!f) return -1;
+    long sz = file_size(f);
+    if (len == 0) len = sz > (long)off ? (u32)(sz - (long)off) : 0;
+    if ((long)off + (long)len > sz || fseek(f, (long)off, SEEK_SET) != 0 ||
+        fread(dst, 1, len, f) != len) { fclose(f); return -1; }
+    fclose(f);
+    return (long)len;
+}
+
+int gc_res_cart_read(u32 rom, void* dst, u32 len)
+{
+    u8* out = (u8*)dst;
+    while (len) {
+        const GcResEntry* hit = NULL;
+        for (int i = 0; i < s_res_n; i++) {
+            const GcResEntry* e = &s_res[i];
+            if (!e->linear || !e->size || !strcmp(e->kind, "segment") || !strcmp(e->kind, "bss")) continue;   /* raw, ipl3, text, ucode */
+            if (rom >= e->rom && rom - e->rom < e->size) { hit = e; break; }
+        }
+        if (!hit) return -1;
+        if (hit->file[0] == '-') return -3;          /* text / ucode: code is not shipped */
+        u32 within = rom - hit->rom, n = hit->size - within;
+        if (n > len) n = len;
+        if (gc_res_read(hit, within, out, n) != (long)n) return -1;
+        out += n; rom += n; len -= n;
+    }
+    return 0;
+}
+
+/* -- cartridge access log -- */
+static FILE* s_cart_log;
+static int s_cart_log_state;           /* 0 unknown, 1 on, -1 off */
+static const char* s_cart_who;
+static long s_cart_n;
+void gc_cart_ctx(const char* who) { s_cart_who = who; }
+static void cart_log_close(void)
+{
+    if (s_cart_log) {
+        fprintf(s_cart_log, "# summary accesses=%ld rom_image_reads=%ld\n", s_cart_n, s_rom_reads);
+        fclose(s_cart_log);
+        s_cart_log = NULL;
+    }
+}
+void gc_cart_log(const char* kind, u32 rom, u32 len, u32 dst, const char* served)
+{
+    if (s_cart_log_state == 0) {
+        const char* p = getenv("RUSH_CARTLOG");
+        s_cart_log = p && *p ? fopen(p, "a") : NULL;
+        s_cart_log_state = s_cart_log ? 1 : -1;
+        if (s_cart_log) {
+            setvbuf(s_cart_log, NULL, _IOLBF, 0);
+            fprintf(s_cart_log, "# pid %d kind rom len dst served_by who\n", (int)getpid());
+            atexit(cart_log_close);
+        }
+    }
+    s_cart_n++;
+    if (s_cart_log_state > 0)
+        fprintf(s_cart_log, "%s\t0x%06X\t0x%X\t0x%08X\t%s\t%s\n", kind, rom, len, dst,
+                served ? served : "-", s_cart_who ? s_cart_who : "-");
+}
+
+/* -- code guard -- */
+const char* (*gc_guard_who)(void);
+#define GC_GUARD_MAX 64
+static struct { u32 lo, hi; } s_guard[GC_GUARD_MAX];   /* protected physical page spans */
+static int s_guard_n;
+static int s_guard_on = -1;
+static long s_guard_bytes;
+static size_t guard_page(void) { long p = sysconf(_SC_PAGESIZE); return p > 0 ? (size_t)p : 4096u; }
+
+static void guard_set(u32 lo, u32 hi, int prot);
+/* 1 if the faulting access was a store (arm64: ESR WnR bit; x86-64: page
+ * fault error code bit 1), 0 load, -1 unknown */
+static int guard_is_write(void* uc)
+{
+#if defined(__APPLE__) && defined(__aarch64__)
+    ucontext_t* u = (ucontext_t*)uc;
+    return (int)((u->uc_mcontext->__es.__esr >> 6) & 1);
+#elif defined(__APPLE__) && defined(__x86_64__)
+    ucontext_t* u = (ucontext_t*)uc;
+    return (int)((u->uc_mcontext->__es.__err >> 1) & 1);
+#else
+    (void)uc;
+    return -1;
+#endif
+}
+
+static void guard_handler(int sig, siginfo_t* si, void* uc)
+{
+    u8* a = (u8*)si->si_addr;
+    if (s_rdram_mine && a >= s_rdram_mine && a < s_rdram_mine + GC_RDRAM_SIZE) {
+        u32 phys = (u32)(a - s_rdram_mine);
+        for (int i = 0; i < s_guard_n; i++) {
+            if (phys < s_guard[i].lo || phys >= s_guard[i].hi) continue;
+            /* A STORE into a code range means the game reuses that memory
+             * (an overlay region freed back to the heap: the heap free fills
+             * the block, docs/074 sec. 5): on the N64 nothing stores into
+             * resident code, so the image is gone there. Release the span and
+             * retry the store. A LOAD is a read of code bytes: a bug. */
+            if (guard_is_write(uc) == 1) {
+                char msg[200];
+                const char* who = gc_guard_who ? gc_guard_who() : NULL;
+                int n = snprintf(msg, sizeof msg, "gamecore code guard: store at N64 0x%08X by %s: span 0x%08X..0x%08X "
+                                 "released (memory reused)\n", 0x80000000u | phys, who ? who : "?",
+                                 0x80000000u | s_guard[i].lo, 0x80000000u | s_guard[i].hi);
+                if (n > 0) { ssize_t w = write(2, msg, (size_t)n); (void)w; }
+                gc_cart_log("GUARD-RELEASE", 0, s_guard[i].hi - s_guard[i].lo, 0x80000000u | phys, who);
+                guard_set(s_guard[i].lo, s_guard[i].hi, PROT_READ | PROT_WRITE);
+                s_guard_bytes -= s_guard[i].hi - s_guard[i].lo;
+                s_guard[i] = s_guard[--s_guard_n];
+                return;
+            }
+            char msg[400];
+            const char* who = gc_guard_who ? gc_guard_who() : NULL;
+            int n = snprintf(msg, sizeof msg,
+                             "gamecore CODE GUARD: access to code bytes (not shipped) at N64 0x%08X "
+                             "(guarded span 0x%08X..0x%08X) by %s\n",
+                             0x80000000u | phys, 0x80000000u | s_guard[i].lo, 0x80000000u | s_guard[i].hi,
+                             who ? who : "?");
+            if (n > 0) { ssize_t w = write(2, msg, (size_t)n); (void)w; }
+            gc_cart_log("CODE-GUARD", 0, 0, 0x80000000u | phys, who);
+            cart_log_close();
+#ifdef GC_HAVE_BACKTRACE
+            void* bt[48];
+            int k = backtrace(bt, 48);
+            backtrace_symbols_fd(bt, k, 2);
+#endif
+            _exit(86);
+        }
+    }
+    signal(sig, SIG_DFL);                 /* not ours: the default action on re-fault */
+}
+
+int gc_guard_enabled(void)
+{
+    if (s_guard_on < 0) {
+        const char* e = getenv("RUSH_GUARD_CODE");
+        s_guard_on = e && *e && *e != '0';
+        if (s_guard_on) {
+            struct sigaction sa;
+            memset(&sa, 0, sizeof sa);
+            sa.sa_sigaction = guard_handler;
+            sa.sa_flags = SA_SIGINFO;
+            sigemptyset(&sa.sa_mask);
+            sigaction(SIGSEGV, &sa, NULL);
+            sigaction(SIGBUS, &sa, NULL);
+        }
+    }
+    return s_guard_on;
+}
+
+static void guard_set(u32 lo, u32 hi, int prot)
+{
+    if (hi > lo) mprotect(s_rdram_mine + lo, hi - lo, prot);
+}
+
+void gc_guard_add(u32 addr, u32 len)
+{
+    if (!gc_guard_enabled() || !len) return;
+    gc_rdram_init();
+    if (gc_rdram != s_rdram_mine || s_guard_n >= GC_GUARD_MAX) return;
+    size_t pg = guard_page();
+    u32 p = GC_PHYS(addr);
+    u32 lo = (u32)((p + pg - 1) / pg * pg), hi = (u32)((p + len) / pg * pg);
+    if (hi <= lo) return;
+    s_guard[s_guard_n].lo = lo; s_guard[s_guard_n].hi = hi; s_guard_n++;
+    s_guard_bytes += hi - lo;
+    guard_set(lo, hi, PROT_NONE);
+}
+
+void gc_guard_remove_overlapping(u32 addr, u32 len)
+{
+    if (s_guard_n <= 0 || !s_rdram_mine) return;
+    u32 p = GC_PHYS(addr), q = p + len;
+    for (int i = 0; i < s_guard_n; ) {
+        if (s_guard[i].lo < q && p < s_guard[i].hi) {
+            guard_set(s_guard[i].lo, s_guard[i].hi, PROT_READ | PROT_WRITE);
+            s_guard_bytes -= s_guard[i].hi - s_guard[i].lo;
+            s_guard[i] = s_guard[--s_guard_n];
+        } else i++;
+    }
+}
+
+static void guard_reset(void)
+{
+    if (s_rdram_mine)
+        for (int i = 0; i < s_guard_n; i++) guard_set(s_guard[i].lo, s_guard[i].hi, PROT_READ | PROT_WRITE);
+    s_guard_n = 0;
+    s_guard_bytes = 0;
+}
+
+long gc_guard_protected_bytes(void) { return s_guard_bytes; }
 
 /* ---- test helpers ------------------------------------------------------- */
 int gc_check_impl(int ok, const char* what, const char* file, int line)

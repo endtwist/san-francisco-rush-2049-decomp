@@ -239,7 +239,8 @@ u32 pp_shim_osVirtualToPhysical(u32 a)
  * piHandle = 0). The ROM then queues mb to the PI manager thread, which DMAs
  * and finally does osSendMesg(mb->retQueue, mb, NOBLOCK). Host binding: the
  * DMA runs synchronously through core (gc_pi_dma_to_rdram: mapped extracted
- * files, else the ROM image; unresolved ranges abort loudly) and the
+ * files, else the resources manifest by name (docs/074); a development tool's
+ * loaded ROM image only as a counted last resort; unresolved ranges abort loudly) and the
  * completion message is posted to retQueue immediately; the PI manager's
  * command queue is not touched (no PI thread). */
 s32 pp_shim_osPiStartDma(u32 mb, s32 pri, s32 dir, u32 devAddr, u32 vAddr, u32 nbytes, u32 mq)
@@ -264,8 +265,12 @@ s32 pp_shim_osPiStartDma(u32 mb, s32 pri, s32 dir, u32 devAddr, u32 vAddr, u32 n
      * the MusyX sample streamer passes). mb->devAddr above keeps the caller's
      * value, as the ROM's message does. */
     u32 rom = devAddr & 0x0FFFFFFFu;
+    /* docs/074: served from the resources folder by name (core gc_pi_read);
+     * the access log names the caller (shims run inside the caller's port) */
+    gc_cart_ctx(pp_cur_port && pp_cur_port->name ? pp_cur_port->name : "osPiStartDma(shim)");
     if (gc_pi_dma_to_rdram(rom, vAddr, nbytes) != 0)
-        gc_fatal("osPiStartDma shim: DMA cart 0x%08X (ROM 0x%08X) -> 0x%08X (%u bytes) unresolved", devAddr, rom, vAddr, nbytes);
+        gc_fatal("osPiStartDma shim: cartridge 0x%06X..0x%06X (devAddr 0x%08X -> 0x%08X, %u bytes): not served by the "
+                 "resources folder (docs/074)", rom, rom + nbytes, devAddr, vAddr, nbytes);
     pp_shim_mq_send(mq, mb, 0);
     return 0;
 }

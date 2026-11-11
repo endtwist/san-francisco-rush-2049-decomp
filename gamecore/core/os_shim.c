@@ -128,6 +128,16 @@ int gc_pi_map_file(u32 romOff, u32 size, const char* path, u32 fileOff)
     s_pi[s_pi_n].fileOff = fileOff;
     s_pi[s_pi_n].path = p;
     s_pi_n++;
+    /* docs/074: the folder a caller maps files from is the resources folder;
+     * open its manifest so reads no mapped file covers resolve by name */
+    if (!gc_res_is_open()) {
+        const char* d = strstr(p, "/data/");
+        if (d) {
+            char dir[1024];
+            size_t k = (size_t)(d - p);
+            if (k < sizeof dir) { memcpy(dir, p, k); dir[k] = 0; gc_res_open(dir); }
+        }
+    }
     return 0;
 }
 
@@ -137,9 +147,15 @@ void gc_pi_unmap_all(void)
     s_pi_n = 0;
 }
 
+/* Every cartridge read of the host layer ends here (docs/074): mapped files,
+ * then the resources manifest by name, then — development tools only, when
+ * they loaded one — the ROM image (counted, logged ROM-IMAGE). A range none
+ * of them serves returns -1 and the caller aborts naming it. */
 int gc_pi_read(u32 romOff, void* dst, u32 size)
 {
     u8* out = (u8*)dst;
+    const u32 rom0 = romOff, size0 = size;
+    const char* served = "map";
     while (size) {
         /* (a) registered extracted-file regions (latest registration wins) */
         int hit = -1;
@@ -161,21 +177,40 @@ int gc_pi_read(u32 romOff, void* dst, u32 size)
             out += n; romOff += n; size -= n;
             continue;
         }
-        /* (b) ROM image (dev/validation) */
+        /* (b) the resources manifest */
+        if (!gc_res_is_open()) { const char* e = getenv("RUSH_RESOURCES"); if (e) gc_res_open(e); }
+        if (gc_res_is_open()) {
+            int rc = gc_res_cart_read(romOff, out, size);
+            if (rc == 0) { served = "manifest"; size = 0; break; }
+            if (rc == -3) {
+                fprintf(stderr, "gamecore PI: cartridge 0x%06X+0x%X is code (text / ucode of a code image): "
+                                "code is not shipped in the resources folder (docs/074)\n", romOff, size);
+                gc_cart_log("pi-CODE", romOff, size, 0, "-");
+                return -1;
+            }
+        }
+        /* (c) a ROM image a development tool loaded (never the app) */
         const u8* rom = gc_rom_data();
         if (rom && romOff < gc_rom_size()) {
             u32 n = gc_rom_size() - romOff;
             if (n > size) n = size;
-            /* don't run past the start of a later registered region */
             for (int i = 0; i < s_pi_n; i++)
                 if (s_pi[i].rom > romOff && s_pi[i].rom - romOff < n) n = s_pi[i].rom - romOff;
             memcpy(out, rom + romOff, n);
+            gc_cart_log("ROM-IMAGE", romOff, n, 0, "rom-image");
+            served = "rom-image+";
             out += n; romOff += n; size -= n;
             continue;
         }
-        fprintf(stderr, "gamecore PI: ROM 0x%X unresolved (no mapped file, no ROM image)\n",
-                romOff);
+        fprintf(stderr, "gamecore PI: cartridge 0x%06X+0x%X: no mapped file, no resources-manifest entry%s "
+                        "(docs/074)\n", romOff, size, gc_res_is_open() ? "" : " (no resources folder open)");
+        gc_cart_log("pi-MISSING", romOff, size, 0, "-");
         return -1;
+    }
+    {
+        const u8* d0 = (const u8*)dst;
+        u32 dn = gc_rdram && d0 >= gc_rdram && d0 < gc_rdram + GC_RDRAM_SIZE ? 0x80000000u | (u32)(d0 - gc_rdram) : 0;
+        gc_cart_log("pi", rom0, size0, dn, served);
     }
     return 0;
 }

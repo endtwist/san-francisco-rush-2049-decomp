@@ -40,6 +40,8 @@
 #      trunc -> round mutant on its own (tools/render/mutate_live.py --claims)
 #  16. draw-time HLE interpolation (docs/065 sec. 17): tools/render/test_blend.c
 #      on archived consecutive live frame pairs (dumps/render/app_b8/interp)
+#  16b. mid-points: tools/render/test_blend_mid.c (independent reference +
+#      designed perturbations; mutation kill: tools/render/mutate_blend.py)
 # Render steps SKIP without /opt/homebrew/bin/python3.13 or swiftc (Metal).
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -270,6 +272,16 @@ if make -s -C "$HERE" blendtest >/dev/null 2>&1; then
   done
   [ $nb = 0 ] && skip "test_blend (no archived live pairs in dumps/render/app_b8/interp)"
 else bad "test_blend build"; fi
+# 16b. mid-points t in (0,1) vs an independent double-precision reference (docs/061 P7)
+if make -s -C "$HERE" blendmid >/dev/null 2>&1; then
+  for a in "$ROOT"/dumps/render/app_b8/interp/*_live_a.bin.gz; do
+    [ -f "$a" ] || continue
+    b=${a%_a.bin.gz}_b.bin.gz; v=$(basename "$a" _live_a.bin.gz)
+    if "$B/test_blend_mid" "$a" "$b" > "$OUT/blendmid_$v.txt" 2>&1; then
+      pass "test_blend_mid $v: $(grep -c '^PASS' "$OUT/blendmid_$v.txt") checks ($(grep '^PASS recorded' "$OUT/blendmid_$v.txt" | sed 's/^PASS recorded pair: //; s/;.*//'))"
+    else grep '^FAIL' "$OUT/blendmid_$v.txt"; bad "test_blend_mid $v"; fi
+  done
+else bad "test_blend_mid build"; fi
 # 14. mutation (slow; opt-in)
 if [ "${1:-}" = "--mutation" ]; then
   if OUT="$OUT" python3 "$ROOT/tools/render/mutate_live.py" > "$OUT/mutate_live.log" 2>&1; then pass "$(grep '^mutate_live' "$OUT/mutate_live.log")"

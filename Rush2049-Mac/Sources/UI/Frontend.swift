@@ -1,52 +1,48 @@
 import Foundation
 import RushFrontend
+import GameCoreBridge
 
 // MARK: - Decompiled Front-End Bridge
 //
 // Runs the ROM's decompiled menu logic (RushFrontend C target —
 // menu_input_mode_select 0x80399D10, byte-faithful, RAM-model shims)
-// against live RDRAM slices. The app feeds it button words (the game's
+// against RDRAM slices of the game's own SELECT MODE state (docs/075:
+// gcb_standalone_read, power-on boot from the resources folder to SELECT MODE;
+// no RAM snapshot). The app feeds it button words (the game's
 // own encoding: UP=0x800, DOWN=0x4000, A=0x2, B=0x4) and reads back
 // the selection / confirm state exactly as the game would.
 
 final class Frontend {
     static let shared = Frontend()
 
-    let romStrings: [String]       // string table @ 0x8019D934 (374 entries)
+    /// the game's string table (pointer at 0x8017A4E0 + 0x10, 374 entries),
+    /// read through fe_str from the same RAM slices
+    private(set) var romStrings: [String] = []
     var loaded = false
 
     // key-edge state for button-word translation
     private var prevKeys: Set<UInt16> = []
 
-    private init() {
-        // string table from rom_strings.json (extracted from RDRAM)
-        if let url = ResourceFolder.file("frontend", "rom_strings.json"),
-           let data = try? Data(contentsOf: url),
-           let arr = try? JSONSerialization.jsonObject(with: data) as? [String] {
-            romStrings = arr
-        } else {
-            romStrings = []
-        }
-    }
+    private init() {}
 
     func loadIfNeeded() {
         guard !loaded else { return }
-        func res(_ name: String) -> Data? {
-            guard let url = ResourceFolder.file("frontend", "\(name).bin") else { return nil }
-            return try? Data(contentsOf: url)
-        }
-        guard let g = res("fe_globals"), let m = res("fe_module_state") else {
-            FileHandle.standardError.write(Data("[fe] RAM slices not found\n".utf8))
+        // fe_globals = 0x80110000..0x801A0000, fe_module_state = 0x803B0000..0x803C0000
+        // of the game's SELECT MODE screen (the front-end module resident)
+        var rq = standaloneRequest(stop: Int32(GCB_SA_MODESELECT))
+        var g = [UInt8](repeating: 0, count: 0x90000), m = [UInt8](repeating: 0, count: 0x10000)
+        let res = ResourceFolder.url.path
+        guard gcb_standalone_read(res, &rq, 0x80110000, &g, g.count) == g.count,
+              gcb_standalone_read(res, &rq, 0x803B0000, &m, m.count) == m.count else {
+            FileHandle.standardError.write(Data("[fe] SELECT MODE state not reached (resources folder?)\n".utf8))
             return
         }
-        g.withUnsafeBytes { gb in
-            m.withUnsafeBytes { mb in
-                fe_init(gb.baseAddress?.assumingMemoryBound(to: UInt8.self),
-                        mb.baseAddress?.assumingMemoryBound(to: UInt8.self))
-            }
+        g.withUnsafeBufferPointer { gb in
+            m.withUnsafeBufferPointer { mb in fe_init(gb.baseAddress, mb.baseAddress) }
         }
+        romStrings = (0..<374).map { String(cString: fe_str(Int32($0))) }
         loaded = true
-        FileHandle.standardError.write(Data(String(format: "[fe] decompiled menu logic loaded (first string idx %d, selection %d)\n", fe_first_string_index(), fe_selection()).utf8))
+        FileHandle.standardError.write(Data(String(format: "[fe] decompiled menu logic loaded on the game's SELECT MODE state (first string idx %d, selection %d)\n", fe_first_string_index(), fe_selection()).utf8))
     }
 
     /// Translate keyboard edges -> game button word, tick the decompiled

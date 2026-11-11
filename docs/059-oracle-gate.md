@@ -604,3 +604,16 @@ screen landed meanwhile; first own stub moved 0x8039842C -> 0x80394DD8, same fie
   under the real caller. Pre-existing (same field at the start of the batch).
 - the 6 wave-2 renames (14.2); perturbation rounds (`evidence_ctx.py`) seeded from the new real
   contexts instead of the 8 reference fixtures.
+
+## 15. Per-case C-side time limit, rename fixpoint (fixport, 2026-11-10)
+
+- **Watchdog** (`rt/mipsi.c`, docs/073 sec. 13.3): every oracle linking the rt interpreter
+  fails an armed C run (`pp_fault_jmp` set) after `PP_CASE_SECONDS` of CPU (default 60, 0 =
+  off) as a CAND fault "oracle watchdog: ..." and continues with the next case; the count
+  restarts at every driver-level (REF) mipsi_call. An infinite-loop mutant is therefore killed
+  by FAIL within the limit instead of hanging until the mutation pass's subprocess timeout
+  (300–1800 s; the 15-minute hang of the audit). Self-test `test/wd_selftest.c` in `test.sh`.
+- **regcheck** (docs/073 sec. 13.2): fewer-argument CALLSIG lines are never allow-listable;
+  inlined routine copies (INLSIG) are checked against the dispatch signature.
+- **rename.py --check** in `test.sh` (docs/073 sec. 13.4): the evidence names (sec. 14.2) are
+  at their fixpoint; a second run changes nothing.

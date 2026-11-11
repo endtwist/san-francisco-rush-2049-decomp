@@ -1,7 +1,17 @@
 #!/usr/bin/env python3
 """tools/port/rename.py — apply tools/port/data/names.tsv to the tree (idempotent).
 
-  rename.py [--part wave1] [--dry]
+  rename.py [--part wave1] [--dry | --check]
+
+Idempotent: a second run changes nothing (`--check` = dry run that exits 1 if
+any file would change; run it after every rename / regen). The conventions it
+keeps (docs/059 sec. 14.2), which a blind token substitution would break:
+  - functable.json stays KEYED BY THE DECOMP SYMBOL (port.py resolves symbols
+    through it) and carries `name`;
+  - gen/manifest.json is keyed by NAME and keeps `"symbol": SYMBOL` (gen_all.py
+    writes it so);
+  - port.py / gen_all.py inputs keyed by symbol are not renamed: romslots.txt
+    (FUNC LOCAL ...), linkaddrs.txt (FUNC.LOCAL), context_ports.txt (SYMBOL GROUP).
 
 For every row SYMBOL -> NAME of the part (only `wave1` is implemented; wave-2 rows
 are recorded in names.tsv and wait for their batch's regen, see docs/059 sec. 14):
@@ -29,7 +39,10 @@ import names as N
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 P = os.path.join(ROOT, 'gamecore/ported')
-DRY = '--dry' in sys.argv
+CHECK = '--check' in sys.argv
+DRY = '--dry' in sys.argv or CHECK
+# port.py / gen_all.py inputs keyed by the decomp symbol: never renamed
+SYMBOL_KEYED = ('romslots.txt', 'linkaddrs.txt', 'context_ports.txt', 'names.tsv')
 changed = []
 
 
@@ -65,18 +78,37 @@ def main():
             changed.append('rm ' + os.path.relpath(src, ROOT))
             if not DRY:
                 os.remove(src)
-    # 2. functable.json
+    # 2. functable.json: keyed by the decomp symbol, `name` = the evidence name
     ft = os.path.join(HERE, 'data', 'functable.json')
-    t = json.load(open(ft))
+    raw = open(ft).read()
+    t = json.loads(raw)
     for s, n in rows:
+        if s not in t and n in t:          # an earlier rename.py re-keyed it: undo
+            v = t.pop(n)
+            v.pop('symbol', None)
+            t[s] = v
         if s in t:
-            v = t.pop(s)
-            assert v['addr'] == addrs[s], (s, hex(v['addr']))
-            v['symbol'] = s
-            t[n] = v
-    put(ft, json.dumps(t, indent=1, sort_keys=True) + '\n' if open(ft).read().endswith('\n') else json.dumps(t, indent=1, sort_keys=True))
-    # 3. registry, build list, manifest, fninfo, data/case/map files, JSON/TSV evidence
-    files = [os.path.join(P, 'gen', f) for f in ('registry.c', 'sources.mk', 'manifest.json')]
+            assert t[s]['addr'] == addrs[s], (s, hex(t[s]['addr']))
+            t[s]['name'] = n
+    put(ft, json.dumps(t, indent=1, sort_keys=True) + ('\n' if raw.endswith('\n') else ''))
+    # 2b. gen/manifest.json: keyed by the name, "symbol" = the decomp symbol, "file" = the renamed port
+    mf = os.path.join(P, 'gen', 'manifest.json')
+    if os.path.exists(mf):
+        raw = open(mf).read()
+        m = json.loads(raw)
+        fns = m.get('functions', m)
+        for s, n in rows:
+            if s in fns and n not in fns:
+                fns[n] = fns.pop(s)
+            if n in fns:
+                fns[n]['symbol'] = s
+                if 'file' in fns[n]:
+                    fns[n]['file'] = N.path_re(s).sub(lambda mm: mm.group(1) + n + '.c', fns[n]['file'])
+        put(mf, json.dumps(m, indent=1, sort_keys=True) + ('\n' if raw.endswith('\n') else '')
+            if raw == json.dumps(json.loads(raw), indent=1, sort_keys=True) + ('\n' if raw.endswith('\n') else '')
+            else json.dumps(m, indent=1) + ('\n' if raw.endswith('\n') else ''))
+    # 3. registry, build list, fninfo, data/case/map files, JSON/TSV evidence
+    files = [os.path.join(P, 'gen', f) for f in ('registry.c', 'sources.mk')]
     files += [os.path.join(HERE, 'data', 'fninfo.tsv'), os.path.join(P, 'known_failures.txt'),
               os.path.join(HERE, 'data', 'mutation', 'wave1.json')]
     files += glob.glob(os.path.join(HERE, 'data', '*.txt'))
@@ -84,7 +116,7 @@ def main():
     for ext in ('txt', 'json', 'tsv'):
         files += glob.glob(os.path.join(P, 'coverage', '**', '*.' + ext), recursive=True)
     for f in sorted(set(files)):
-        if os.path.basename(f) == 'names.tsv':
+        if os.path.basename(f) in SYMBOL_KEYED:
             continue
         put(f, sub_all(open(f).read(), rows))
     # 4. registry-name string literals (pp_lookup_name roots) in test/shim C sources
@@ -93,7 +125,11 @@ def main():
     for c in changed:
         print(('would change ' if DRY else 'changed ') + c)
     print('rename: %d rows, %d files %s' % (len(rows), len(changed), 'to change' if DRY else 'changed'))
+    if CHECK and changed:
+        print('FAIL rename.py --check: the tree is not at the rename fixpoint (a run would change the files above)')
+        return 1
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

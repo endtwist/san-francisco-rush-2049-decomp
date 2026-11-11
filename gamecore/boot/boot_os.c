@@ -776,8 +776,12 @@ static PPRet t_pi_start_dma(const PPArg *a)
          * cartridge offset is devAddr & 0x0FFFFFFF for a plain offset and for
          * the KSEG1 address MusyX's sample streaming builds (docs/073 sec. 6);
          * the message keeps the caller's devAddr (mb + 0xC above) */
-        if (boot_res_pi_read(dev & 0x0FFFFFFFu, v, n) != 0)
-            gc_fatal("boot: PI DMA cart 0x%08X -> 0x%08X (%u bytes): not in the resources folder", dev, v, n);
+        int rc = boot_res_pi_read(dev & 0x0FFFFFFFu, v, n);
+        if (rc != 0)
+            gc_fatal("boot: PI DMA cartridge 0x%06X..0x%06X (devAddr 0x%08X -> 0x%08X, %u bytes): %s (docs/074)",
+                     dev & 0x0FFFFFFFu, (dev & 0x0FFFFFFFu) + n, dev, v, n,
+                     rc == -3 ? "the range is code (text / ucode), which the resources folder does not ship"
+                              : "no resources-manifest entry serves this range");
     }
     k_send(mq, mb, 0, 0);
     return r;
@@ -797,7 +801,7 @@ static PPRet t_pi_read_io(const PPArg *a)
     if (phys >= 0x10000000u && phys < 0x10C00000u) {
         PP_FRAME(fp, 8);
         if (boot_res_pi_read(rom, fp, 4) != 0)
-            gc_fatal("boot: osPiReadIo cartridge 0x%08X: not in the resources folder", rom);
+            gc_fatal("boot: osPiReadIo cartridge 0x%06X..0x%06X: no resources-manifest entry serves it (docs/074)", rom, rom + 4);
         w = pp_ld_u32(fp);
     } else {
         w = (phys & 0xFFFFu) | (phys & 0xFFFFu) << 16;
@@ -943,6 +947,7 @@ const PPPortInfo *const boot_os_entries[] = {
 int boot_run(const BootConfig *cfg)
 {
     g_cfg = cfg;
+    boot_res_thread_name = boot_os_current_name;     /* names the thread in the cartridge log (docs/074) */
     if (boot_res_open(cfg->resources) != 0) return -1;
     pp_rt_init();
     boot_install();

@@ -1,10 +1,19 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : func_800F87A0
- *   ROM addr : 0x800F87A0   size: 968 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/s20261004/B/g87A0/group.c:func_800F87A0 (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle).
- * Hand fixes go in gamecore/wave2/loop/overrides/func_800F87A0.c. */
+/* OVERRIDE (hand fix of the chosen candidate) — wave2/loop.
+ *   function : func_800F87A0   ROM addr 0x800F87A0   size 968 bytes
+ *   source   : candidate 0 (SFRush2049-decomp cloud/work/s20261004/B/g87A0/group.c,
+ *              attempt, not byte-matched; port.py 1.1 c17a3b7533, sliced) with ONE fix.
+ *   fix      : the candidate called audio_distance_atten 0x800B5F4C with no argument;
+ *              the ROM port reads a0 (0x800B5F50 andi t6,a0,0x400: sound 0x28 vs 0x27).
+ *              The ROM loads a0 = *(s32 *)0x80149784 (the button word) at
+ *              0x800F8ABC/0x800F8AC0 and leaves it untouched up to both calls
+ *              (0x800F8AD0 jal, delay slot nop; 0x800F8B1C jal, delay slot nop; the
+ *              only instructions between are andi t7/t6 on a0). So both calls pass
+ *              `buttons` (the candidate's local holding that word). Without it the
+ *              1024 (left) path played sound 0x27 instead of 0x28.
+ *              Found by tools/port/regcheck.py (CALLSIG fewer args; docs/073 sec. 13).
+ *   validation: gamecore/wave2/loop/test.sh — the batch's capture cases plus the designed
+ *              lines of test/cases_designed.txt (button word 0x400 / 0x800, ROM-vs-C).
+ * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
 #include "pp_rt.h"
 
 void pp_func_800F87A0(void);
@@ -115,7 +124,7 @@ void pp_func_800F87A0(void)
                 (buttons = (s32)(pp_ld_s32(0x80149784u)));
                 if ((buttons & 1024))
                     {
-                        pp_call_v(0x800B5F4Cu, "", "audio_distance_atten", 0);
+                        pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai((u32)(buttons)));   /* ROM: a0 = *(s32 *)0x80149784 */
                         do
                             {
                                 if ((({ u32 _t1 = 0x801391E0u; s32 _o = pp_ld_s32(_t1); s32 _n = (s32)(_o - 1); pp_st_s32(_t1, _n); _n; }) < 0))
@@ -128,7 +137,7 @@ void pp_func_800F87A0(void)
                 else
                     if ((buttons & 2048))
                         {
-                            pp_call_v(0x800B5F4Cu, "", "audio_distance_atten", 0);
+                            pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai((u32)(buttons)));   /* ROM: a0 = *(s32 *)0x80149784 */
                             do
                                 {
                                     if ((({ u32 _t2 = 0x801391E0u; s32 _o = pp_ld_s32(_t2); s32 _n = (s32)(_o + 1); pp_st_s32(_t2, _n); _n; }) >= 7))
@@ -148,4 +157,4 @@ PPRet pp_thunk_func_800F87A0(const PPArg *a)
     pp_func_800F87A0();
     return r;
 }
-const PPPortInfo pp_info_func_800F87A0 = { "func_800F87A0", 0x800F87A0u, "", 'v', 32, pp_thunk_func_800F87A0, 'g' };
+const PPPortInfo pp_info_func_800F87A0 = { "func_800F87A0", 0x800F87A0u, "", 'v', 32, pp_thunk_func_800F87A0, 'o' };

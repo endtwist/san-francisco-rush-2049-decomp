@@ -1,16 +1,30 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; gamecore/wave2/ui/STATUS.md)
- *   function : playgame_state_change
- *   ROM addr : 0x800CA3B4   size: 2544 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/ipa-groups/codex_heap_parent_a15/group.c : playgame_state_change (attempt, whole)
- *   oracle   : PASS 52/52 differentials on gamecore/wave2/ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in gamecore/wave2/ui/overrides/). Do not edit: fix the override. */
+/* gamecore/wave2/ui/overrides/playgame_state_change.c — HAND override (wave-2 ui).
+ *   ROM addr : 0x800CA3B4   size: 2544 bytes
+ *   started from: SFRush2049-decomp/cloud/work/ipa-groups/codex_heap_parent_a15/group.c :
+ *                 playgame_state_change (attempt, port.py whole), the previous gen/ file
+ *   why: that candidate carried its OWN copy of the heap free 0x80095FD8 (named
+ *     audio_reverb_update) with ONE parameter, and that copy called the block lookup
+ *     0x80095EF4 with one argument (the heap) where the ROM passes three:
+ *       0x80095FD8: a0 = a1 (the address); jal 0x80095F8C (heap containing it);
+ *                   a0 = v0 (heap), a1 = address, a2 = tag (caller's a2, untouched);
+ *                   jal 0x80095EF4 (block lookup: heap, address, tag).
+ *     With addr = tag = 0 the lookup returned NULL and the copy stored through
+ *     NULL+0xC: the playable attract run died at field 601 (state 8), and every
+ *     race load (display_enable(1) with the image-B overlay resident) would too.
+ *   fix: the copy is gone. display_enable 0x800C8FA4 (inlined here, both paths)
+ *     calls the heap free exactly as the ROM does — 0x800C8FE4..0x800C8FF0 and
+ *     0x800C90A0..0x800C90AC: a1 = 0x8038A400 (lui 0x8039; addiu -0x5C00),
+ *     a2 = 0 (delay slot `move a2, zero`) — through the dispatch to the validated
+ *     wave-1 port audio_reverb_update(address, tag) (signature "ii", IPA map
+ *     a1,a2; gamecore/ported/gen/audio/audio_reverb_update.c). Everything else
+ *     is the candidate unchanged.
+ * Validated by the oracle (gamecore/wave2/ui/test.sh: the batch cases + the designed
+ * lines of test/cases_designed.txt that drive display_enable into the free). */
 #include "pp_rt.h"
 
 static void pp_PrevMaxPath(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, u32 loaded, u32 rom);
 static void pp_InitMaxPath(void);
 static void pp_display_enable(s32 arg0);
-static void pp_audio_reverb_update(u32 arg1);
 static void pp_func_80096288(s32 a, s32 b, s32 c);
 static void pp_sound_update_channel(s32 force);
 static s32 pp_func_80097694(s32 arg0, s8 arg1);
@@ -54,7 +68,7 @@ void pp_display_enable(s32 arg0)
                         if (pp_ld_s8(0x8011ED04u))
                             {
                                 ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(((u32)(0x80152770u)))), pp_ai((u32)(((u32)((((u32)(0))))))), pp_ai((u32)(1))));
-                                pp_audio_reverb_update(((u32)(2151195648u)));
+                                pp_call_v(0x80095FD8u, "ii", "audio_reverb_update", 2, pp_ai((u32)(0x8038A400u)), pp_ai((u32)(0)));   /* ROM: a1 = 0x8038A400, a2 = 0 */
                                 ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x80152770u)))), pp_ai((u32)((((u32)(0))))), pp_ai((u32)(0))));
                                 pp_st_s8(0x8011ED04u, ((s8)(0)));
                             }
@@ -68,70 +82,12 @@ void pp_display_enable(s32 arg0)
                     if (pp_ld_s8(0x8011ED00u))
                         {
                             ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(((u32)(0x80152770u)))), pp_ai((u32)(((u32)((((u32)(0))))))), pp_ai((u32)(1))));
-                            pp_audio_reverb_update(((u32)(2151195648u)));
+                            pp_call_v(0x80095FD8u, "ii", "audio_reverb_update", 2, pp_ai((u32)(0x8038A400u)), pp_ai((u32)(0)));   /* ROM: a1 = 0x8038A400, a2 = 0 */
                             ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x80152770u)))), pp_ai((u32)((((u32)(0))))), pp_ai((u32)(0))));
                             pp_st_s8(0x8011ED00u, ((s8)(0)));
                         }
                     pp_st_s32(0x801174C0u, 0);
                 }
-    }
-}
-
-static /* audio_reverb_update @ 0x80095FD8: mechanically ported by port.py */
-void pp_audio_reverb_update(u32 arg1)
-{
-    {
-        u32 temp_v0_3;
-        u32 temp_v0;
-        u32 temp_a0;
-        u32 temp_t7;
-        u32 temp_t9;
-        u32 temp_v0_2;
-        u32 var_v0;
-        (temp_v0 = (u32)(pp_call_i(0x80095F8Cu, "i", "func_80095F8C", 1, pp_ai((u32)(arg1)))));
-        (temp_v0_2 = (u32)(pp_call_i(0x80095EF4u, "i", "func_80095EF4", 1, pp_ai((u32)(temp_v0)))));
-        pp_call_v(0x80095EC0u, "ii", "func_80095EC0", 2, pp_ai((u32)(((u32)(((u32)(((u32)(temp_v0_2))) + (u32)(32) * 1u))))), pp_ai((u32)(pp_ld_s32(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((12)) * 1u))))))));
-        (temp_v0_3 = (u32)(pp_ld_u32(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((16)) * 1u)))))));
-        if ((temp_v0_3 != ((u32)((((u32)(0)))))))
-            {
-                pp_st_s32(temp_v0_3, 0);
-            }
-        (temp_a0 = (u32)(pp_ld_u32(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((4)) * 1u)))))));
-        if ((((temp_a0 != (((u32)(0))))) && ((((s32)(pp_ld_s8(((u32)((((u32)(((u32)(temp_a0))) + (u32)((20)) * 1u))))))) == 0))))
-            {
-                (temp_t7 = (u32)(pp_ld_u32(((u32)((((u32)(((u32)(temp_a0))) + (u32)((4)) * 1u)))))));
-                pp_st_u32(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((4)) * 1u)))), temp_t7);
-                if ((temp_t7 != (((u32)(0)))))
-                    {
-                        pp_st_u32(((u32)((((u32)(((u32)(temp_t7))) + (u32)((8)) * 1u)))), temp_v0_2);
-                    }
-                else
-                    {
-                        pp_st_u32(((u32)((((u32)(((u32)(temp_v0))) + (u32)((12)) * 1u)))), temp_v0_2);
-                    }
-                pp_st_s32(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((12)) * 1u)))), ((s32)((((pp_ld_s32(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((12)) * 1u))))) + pp_ld_s32(((u32)((((u32)(((u32)(temp_a0))) + (u32)((12)) * 1u)))))) + 32)))));
-                pp_call_v(0x80095EC0u, "ii", "func_80095EC0", 2, pp_ai((u32)(temp_a0)), pp_ai((u32)(32)));
-            }
-        (var_v0 = (u32)(pp_ld_u32(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((8)) * 1u)))))));
-        pp_st_u32(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((16)) * 1u)))), ((u32)((((u32)(0))))));
-        pp_st_s8(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((20)) * 1u)))), ((s8)(0)));
-        pp_st_s8(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((21)) * 1u)))), ((s8)(0)));
-        pp_st_s8(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((22)) * 1u)))), ((s8)(0)));
-        if ((((var_v0 != (((u32)(0))))) && ((((s32)(pp_ld_s8(((u32)((((u32)(((u32)(var_v0))) + (u32)((20)) * 1u))))))) == 0))))
-            {
-                (temp_t9 = (u32)(pp_ld_u32(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((4)) * 1u)))))));
-                pp_st_u32(((u32)((((u32)(((u32)(var_v0))) + (u32)((4)) * 1u)))), temp_t9);
-                if ((temp_t9 != (((u32)(0)))))
-                    {
-                        pp_st_u32(((u32)((((u32)(((u32)(temp_t9))) + (u32)((8)) * 1u)))), var_v0);
-                    }
-                else
-                    {
-                        pp_st_u32(((u32)((((u32)(((u32)(temp_v0))) + (u32)((12)) * 1u)))), var_v0);
-                    }
-                pp_st_s32(((u32)((((u32)(((u32)(var_v0))) + (u32)((12)) * 1u)))), ((s32)((((pp_ld_s32(((u32)((((u32)(((u32)(var_v0))) + (u32)((12)) * 1u))))) + pp_ld_s32(((u32)((((u32)(((u32)(temp_v0_2))) + (u32)((12)) * 1u)))))) + 32)))));
-                pp_call_v(0x80095EC0u, "ii", "func_80095EC0", 2, pp_ai((u32)(temp_v0_2)), pp_ai((u32)(32)));
-            }
     }
 }
 
@@ -650,4 +606,4 @@ PPRet pp_thunk_playgame_state_change(const PPArg *a)
     pp_playgame_state_change();
     return r;
 }
-const PPPortInfo pp_info_playgame_state_change = { "playgame_state_change", 0x800CA3B4u, "", 'v', 32, pp_thunk_playgame_state_change, 'g' };
+const PPPortInfo pp_info_playgame_state_change = { "playgame_state_change", 0x800CA3B4u, "", 'v', 32, pp_thunk_playgame_state_change, 'o' };

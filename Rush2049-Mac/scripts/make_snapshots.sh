@@ -1,6 +1,8 @@
 #!/bin/bash
-# Rush2049-Mac/scripts/make_snapshots.sh — builds Resources/start/snap_*.gz (the single
-# resources folder, docs/061 sec. 1)
+# Rush2049-Mac/scripts/make_snapshots.sh — builds the RAM-snapshot TEST FIXTURES
+# dumps/standalone/fixtures/start/snap_*.gz (docs/075 sec. 7: the app has no start
+# snapshots any more; it starts every venue from the game's own code. These images
+# feed development oracles only, e.g. tools/gate/main_thread_oracle.sh)
 # from in-race RDRAM dumps captured from the real ROM in mupen64plus by other
 # workstreams (read-only inputs; docs/061 sec 3 lists provenance per venue):
 #   /tmp/m64-content/dumps   (docs/050: car_NN_race = Track 1 start grid, car NN;
@@ -13,7 +15,7 @@ set -euo pipefail
 APP="$(cd "$(dirname "$0")/.." && pwd)"
 GC="$(cd "$APP/../gamecore" && pwd)"
 B="${GC_BUILD_DIR:-/tmp/app-build}/snap"; mkdir -p "$B"
-OUT="$APP/Resources/start"; mkdir -p "$OUT"
+OUT="$APP/../dumps/standalone/fixtures/start"; mkdir -p "$OUT"
 cc -O2 -std=c11 -I"$GC/core" "$APP/Tools/snapshot_tool.c" "$GC/core/core.c" "$GC/core/os_shim.c" -lz -o "$B/snapshot_tool"
 C=/tmp/m64-content/dumps; S=/tmp/m64-stunt/dumps
 mk() { "$B/snapshot_tool" "$2" "$B/$1.raw" && gzip -9 -c "$B/$1.raw" > "$OUT/snap_$1.gz" && echo "snap_$1.gz <- $2"; }

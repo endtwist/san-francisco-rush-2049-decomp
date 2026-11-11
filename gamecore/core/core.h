@@ -244,8 +244,11 @@ OSTime osGetTime(void);
 /* PI DMA. The N64 copies ROM[devAddr..+size) to RDRAM[vAddr]. Here the
  * source is resolved, in order, through:
  *   (a) regions registered with gc_pi_map_file() (extracted asset files),
- *   (b) the ROM image, if gc_rom_load() succeeded (dev/validation only).
- * Unresolved ranges abort loudly. Completion message is posted to mq
+ *   (b) the resources manifest (gc_res_cart_read; opened by gc_res_open, else
+ *       from $RUSH_RESOURCES or the folder of the first gc_pi_map_file path),
+ *   (c) the ROM image, ONLY if a development tool called gc_rom_load()
+ *       (counted: gc_rom_image_reads, logged ROM-IMAGE; never in the app).
+ * Unresolved ranges abort loudly (the range is named). Completion message is posted to mq
  * immediately (DMA is synchronous on the host). */
 typedef struct OSIoMesgHdr { u16 type; u8 pri; u8 status; OSMesgQueue* retQueue; } OSIoMesgHdr;
 typedef struct OSIoMesg {
@@ -319,6 +322,70 @@ int gc_check_u32_impl(u32 got, u32 want, const char* what,
 #define GC_CHECK_U32(g, w, what)      gc_check_u32_impl((g), (w), (what), __FILE__, __LINE__)
 /* Print "PASS n checks" / "FAIL k of n" and return the process exit code. */
 int gc_test_summary(const char* suite);
+
+/* ---- 7. the resources folder: manifest, cartridge log, code guard -------- */
+/* docs/074. At run time every cartridge read is served from a named file of
+ * the single resources folder (<dir>/data, written by the dev-only extractor
+ * tools/standalone/extract.py). <dir>/data/MANIFEST.txt (first line
+ * "# rush2049-resources v2") has one TSV line per entry:
+ *   file id rom kind size sha1 vram image note consumed
+ * kinds: raw (cartridge bytes [rom, rom+size) = the file), lzss / deflate (a
+ * resource decoded; served by the loader endpoints, keyed by rom), segment
+ * (the linear boot segment the IPL3 copies) / image (a DEFLATE code image
+ * inflate_rom writes), and the sections of a segment / image: ipl3 (a data
+ * section of the linear boot segment: shipped file loaded at vram, and the
+ * cartridge bytes [rom, rom+size)), data (a data section of a DEFLATE image:
+ * shipped file loaded at vram), text / ucode (code: NOT shipped, file "-"),
+ * bss (zeroed by game code; documentation). Nothing here is compiled in. */
+typedef struct {
+    char file[112];   /* relative to <dir>/data; "-" = not shipped */
+    int  id;          /* resource id, -1 = none */
+    u32  rom;         /* cartridge offset (segment / its sections: linear cartridge address) */
+    char kind[12];
+    u32  size;
+    u32  vram;        /* RDRAM address (segment / image / sections), 0 = none */
+    char image[24];   /* owning segment / image name ("-" = none) */
+    u32  consumed;    /* cartridge bytes the ROM decoder reads (lzss / deflate / image) */
+    int  linear;      /* 1: bytes sit linearly on the cartridge (raw, segment + its sections) */
+} GcResEntry;
+/* Parse <dir>/data/MANIFEST.txt. 0 ok; -1 missing; -2 not a v2 manifest
+ * (a pre-074 folder: rerun the extractor). Idempotent for the same dir. */
+int  gc_res_open(const char* dir);
+int  gc_res_is_open(void);
+const char* gc_res_dir(void);
+const GcResEntry* gc_res_entries(int* count);
+/* first entry of `kind` (NULL: raw / lzss / deflate / image / segment) whose key == rom */
+const GcResEntry* gc_res_find(u32 rom, const char* kind);
+const GcResEntry* gc_res_find_name(const char* image, const char* kind, int nth);
+/* file bytes [off, off+len) of an entry into dst; len 0 = to the end.
+ * Returns bytes read, -1 on error (missing / short file). */
+long gc_res_read(const GcResEntry* e, u32 off, void* dst, u32 len);
+long gc_res_file_size(const GcResEntry* e);
+/* Raw cartridge bytes [rom, rom+len) from the linear entries (raw resources,
+ * shipped boot-segment data sections). 0 ok; -1 no entry covers the range;
+ * -3 the range is code (text / ucode, not shipped). Callers make -1 / -3 a
+ * LOUD fatal naming the range. */
+int  gc_res_cart_read(u32 rom, void* dst, u32 len);
+
+/* Cartridge access log ($RUSH_CARTLOG = file): one TSV line per access
+ *   kind rom len dst served_by who
+ * kind: pi (PI DMA), readio, ipl3, inflate, lzss, res (decoded resource),
+ * ROM-IMAGE (a read served from a loaded ROM image: dev tools only),
+ * ROM-OPEN / ROM-LOAD (gc_rom_load tried / opened a ROM file). `who` = the caller's context
+ * (gc_cart_ctx). A summary line is appended at exit. */
+void gc_cart_ctx(const char* who);          /* who is making the next accesses (static string) */
+void gc_cart_log(const char* kind, u32 rom, u32 len, u32 dst, const char* served);
+long gc_rom_image_reads(void);             /* reads served from a ROM image so far */
+
+/* Code guard ($RUSH_GUARD_CODE=1, development check, docs/074 sec. 5): the
+ * RDRAM mirror is page-aligned and every whole page inside a code range
+ * (text / ucode of the loaded images) is mprotect'ed PROT_NONE. Any read or
+ * write of it stops the process with the N64 address and gc_guard_who(). */
+int  gc_guard_enabled(void);
+void gc_guard_add(u32 addr, u32 len);
+void gc_guard_remove_overlapping(u32 addr, u32 len);
+long gc_guard_protected_bytes(void);
+extern const char* (*gc_guard_who)(void);
 
 #ifdef __cplusplus
 }

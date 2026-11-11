@@ -53,13 +53,15 @@ for f in "$D"/gen/*.c; do
   if [ "$v" != PASS ]; then echo "FAIL wave2/ui: validated function $n is ${v:-missing} (must be PASS)"; bad=1; fi
 done
 # docs/059 evidence gate: the same ports + cases through the shared driver
+# (+ test/cases_designed.txt: hand-designed perturbations, docs/073 sec. 13; their os=1
+# lines use test/os_stubs.txt)
 # gamecore/ported/rt/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
 echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
-M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" ui "$D" "$B" -- "$D/test/cases.txt" -- -a "$B/ipa_maps.txt" || rc=1
+M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" ui "$D" "$B" -- "$D/test/cases.txt" "$D/test/cases_designed.txt" -- -a "$B/ipa_maps.txt" -s "$D/test/os_stubs.txt" || rc=1
 # docs/071: the hand ports that shadow this batch's ports in the merged production
 # dispatch must agree with the ROM on this batch's cases (-x cross-check)
-M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/xcheck_w2.sh" ui "$D" "$B" -- "$B/evidence/cases_all.txt" -- -a "$B/ipa_maps.txt" || rc=1
+M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/xcheck_w2.sh" ui "$D" "$B" -- "$B/evidence/cases_all.txt" -- -a "$B/ipa_maps.txt" -s "$D/test/os_stubs.txt" || rc=1
 echo "per-function report: $B/report.tsv   full log: $B/oracle.log"
 [ $rc -ne 0 ] && exit $rc
 [ $bad -ne 0 ] && exit 1

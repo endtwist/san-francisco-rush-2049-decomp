@@ -15,6 +15,22 @@ Checks, each an ERROR unless allow-listed in tools/port/data/regcheck_allow.txt:
   IPAMAP    two IPA register maps (any lane's ipa/argmap/capture map file) give
             the same ROM address different register orders: the lanes disagree on
             the PPArg order of that function (the 0x800B6788 class of bug)
+  INLSIG    an inlined copy of a shared ROM routine (port.py emits callees as
+            `static /* NAME @ 0xADDR: ... */ RET pp_NAME(PARAMS)` in the caller's
+            file) whose parameter list differs from the routine's canonical
+            signature: the dispatch target's when the address is registered,
+            else the majority of all copies in the production sources. The
+            caller's copy then calls with a different ABI than the ROM (the
+            0x800CA3B4 heap-free bug, docs/073: a 1-parameter copy of the heap
+            free 0x80095FD8, whose ROM takes address+tag in a1/a2, calling the
+            block lookup 0x80095EF4 with one argument where the ROM passes three)
+  CALLSIG   (also) a pp_call site to an UNREGISTERED address whose signature
+            differs from the canonical inlined-copy signature of that address
+A CALLSIG with FEWER arguments than the target reads is never allow-listable
+(docs/073 sec. 13): the port then reads argument slots the ROM caller filled and
+the C caller did not (0 instead of the ROM's register) -- the class of the
+0x800CA3B4 heap-free bug, which a baseline allow-list line had hidden. The fix is
+always the caller passing what the ROM passes (or the target's signature).
 Not errors (docs/073): a call that passes MORE arguments than the target reads,
 with the target's signature as prefix, when the target is
   - an overlay address (0x8038A400..0x803BB380): whatever image is resident
@@ -23,6 +39,8 @@ with the target's signature as prefix, when the target is
     follow the fixed signature; the port lays them out as the ROM's o32 slots).
 These are counted as OVLARGS / VARARGS lines in the summary.
 Allow-list lines:  KIND 0xADDR [CALLER-FILE-BASENAME] reason...
+`regcheck.py --selftest`: the heap-free bug shape must be reported (run by make regcheck).
+Env REGCHECK_ALLOW: another allow-list file (selftest).
 """
 import os, re, sys, glob
 
@@ -84,7 +102,7 @@ def statement_level(txt, pos):
 
 def load_allow():
     allow = []
-    p = os.path.join(HERE, 'data', 'regcheck_allow.txt')
+    p = os.environ.get('REGCHECK_ALLOW') or os.path.join(HERE, 'data', 'regcheck_allow.txt')
     if os.path.exists(p):
         for line in open(p):
             t = line.split()
@@ -128,6 +146,65 @@ def ipa_files():
     return sorted(set(out))
 
 
+DEF_RE = re.compile(r'/\*\s*(\w+)\s*@\s*(0x[0-9A-Fa-f]{8}):[^*]*\*/\s*(?:static\s+)?(?:inline\s+)?'
+                    r'((?:const\s+)?\w+(?:\s*\*)?)\s+pp_(\w+)\s*\(([^)]*)\)\s*\{')
+
+
+def ckind(t):
+    t = t.replace('const', '').replace('volatile', '').strip()
+    if '*' in t:
+        return 'i'
+    t = t.split()[0] if t.split() else t
+    return {'f32': 'f', 'float': 'f', 'f64': 'd', 'double': 'd', 'u64': 'l', 's64': 'l',
+            'void': 'v'}.get(t, 'i')
+
+
+def param_sig(params):
+    params = params.strip()
+    if params in ('', 'void'):
+        return ''
+    out = ''
+    for p in params.split(','):
+        p = p.strip()
+        if p == '...':
+            continue
+        typ = re.sub(r'\w+\s*$', '', p) if re.search(r'\w\s+\**\s*\w+$', p) else p
+        out += ckind(typ if typ.strip() else p)
+    return out
+
+
+def inline_copies(files):
+    """[(addr, name, sig, file, line)] of every port.py-style function definition."""
+    out = []
+    for f in files:
+        txt = open(f, errors='replace').read()
+        for m in DEF_RE.finditer(txt):
+            if int(m.group(2), 16) == 0:   # local helper of the decomp source, not a ROM routine
+                continue
+            out.append((int(m.group(2), 16), m.group(1), param_sig(m.group(5)), f,
+                        txt.count('\n', 0, m.start()) + 1))
+    return out
+
+
+def canonical_sigs(copies, hand, reg):
+    """addr -> (sig, origin): dispatch signature, else the strict majority of the copies."""
+    canon, votes = {}, {}
+    for a, _n, s, _f, _l in copies:
+        votes.setdefault(a, {}).setdefault(s, 0)
+        votes[a][s] += 1
+    for a, v in votes.items():
+        t = hand.get(a) or reg.get(a)
+        if t:
+            canon[a] = (t[1], '%s port' % t[4])
+            continue
+        best = sorted(v.items(), key=lambda kv: -kv[1])
+        if len(best) == 1 or best[0][1] > best[1][1]:
+            canon[a] = (best[0][0], 'majority of %d copies' % sum(v.values()))
+        else:
+            canon[a] = (None, 'copies tie: ' + ', '.join('"%s" x%d' % kv for kv in best))
+    return canon
+
+
 def main():
     disp, mk = sys.argv[1], sys.argv[2]
     hand, reg = load_dispatch(disp)
@@ -136,12 +213,42 @@ def main():
     nsites = 0
     varargs = load_varargs()
     extra = {'OVLARGS': 0, 'VARARGS': 0}
-    for f in sources(mk):
+    files = sources(mk)
+    copies = inline_copies(files)
+    canon = canonical_sigs(copies, hand, reg)
+    ninl = 0
+    for a, n, s, f, line in copies:
+        csig, origin = canon[a]
+        if a in varargs or (OVL_LO <= a < OVL_HI and csig is not None and s.startswith(csig)):
+            continue
+        ninl += 1
+        if csig == s:
+            continue
+        where = '%s:%d' % (os.path.relpath(f, ROOT), line)
+        if csig is None:
+            msg = 'INLSIG 0x%08X %s: copy "%s" at %s, %s' % (a, n, s, where, origin)
+        else:
+            why = 'fewer params' if len(s) < len(csig) else 'more params' if len(s) > len(csig) else 'param kinds differ'
+            msg = 'INLSIG 0x%08X %s: inlined copy "%s" vs %s "%s" (%s) at %s' % (a, n, s, origin, csig, why, where)
+        if allowed(allow, 'INLSIG', a, f): allowed_n += 1
+        else: errs.append(msg)
+    for f in files:
         txt = open(f, errors='replace').read()
         for m in CALL_RE.finditer(txt):
             kind, addr, sig = m.group(1) or '', int(m.group(2), 16), m.group(3)
             t = hand.get(addr) or reg.get(addr)
             if not t:
+                c = canon.get(addr)
+                if c and c[0] is not None and c[0] != sig and addr not in varargs and \
+                        not (OVL_LO <= addr < OVL_HI and sig.startswith(c[0])):
+                    nsites += 1
+                    why = 'fewer args' if len(sig) < len(c[0]) else 'more args' if len(sig) > len(c[0]) else 'arg kinds differ'
+                    where = '%s:%d' % (os.path.relpath(f, ROOT), txt.count('\n', 0, m.start()) + 1)
+                    msg = 'CALLSIG 0x%08X: call "%s" vs unregistered routine "%s" (%s; %s) at %s' % (addr, sig, c[0], c[1], why, where)
+                    if len(sig) < len(c[0]):
+                        errs.append(msg + ' [never allow-listable]')
+                    elif allowed(allow, 'CALLSIG', addr, f): allowed_n += 1
+                    else: errs.append(msg)
                 continue
             nsites += 1
             name, tsig, tret = t[0], t[1], t[2]
@@ -153,7 +260,9 @@ def main():
                 why = 'fewer args' if len(sig) < len(tsig) and tsig.startswith(sig) else \
                       'more args' if len(sig) > len(tsig) and sig.startswith(tsig) else 'arg kinds differ'
                 msg = 'CALLSIG 0x%08X %s: call "%s" vs %s port "%s" (%s) at %s' % (addr, name, sig, t[4], tsig, why, where)
-                if allowed(allow, 'CALLSIG', addr, f): allowed_n += 1
+                if why == 'fewer args' or (len(sig) < len(tsig)):
+                    errs.append(msg + ' [never allow-listable]')   # the target reads slots the caller never filled
+                elif allowed(allow, 'CALLSIG', addr, f): allowed_n += 1
                 else: errs.append(msg)
             rk = kind or 'any'
             bad = (rk == 'f' and tret not in 'f') or (rk == 'd' and tret != 'd') or \
@@ -181,6 +290,8 @@ def main():
         # worklist item; the check then fails only on NEW ones)
         out, seen = [], set()
         for e in errs:
+            if e.endswith('[never allow-listable]'):
+                continue
             kind, addr = e.split()[0], e.split()[1]
             m = re.search(r' at (\S+?):\d+$', e)
             f = os.path.basename(m.group(1)) if m else ''
@@ -199,13 +310,75 @@ def main():
     for i, (k, a, f) in enumerate(allow):
         if i not in USED:   # resolved: the allow-list must shrink with the worklist
             errs.append('STALE allow-list line %s 0x%08X %s: no such disagreement any more (delete it)' % (k, a, f or ''))
+    # informational: the same fewer-arguments class in wave-2 files outside production
+    # (shadowed candidates, unvalidated/): printed, never an error
+    prod = set(files)
+    other = sorted(f for f in (glob.glob(os.path.join(GC, 'wave2', '*', d, '*.c')) for d in ('gen', 'overrides', 'unvalidated'))
+                   for f in f if os.path.abspath(f) not in prod)
+    nnote = 0
+    for f in other:
+        txt = open(f, errors='replace').read()
+        for m in CALL_RE.finditer(txt):
+            addr, sig = int(m.group(2), 16), m.group(3)
+            t = hand.get(addr) or reg.get(addr)
+            tsig = t[1] if t else (canon.get(addr) or (None,))[0]
+            if tsig is not None and len(sig) < len(tsig) :
+                nnote += 1
+                print('NOTE non-production CALLSIG 0x%08X: call "%s" vs "%s" (fewer args) at %s:%d'
+                      % (addr, sig, tsig, os.path.relpath(f, ROOT), txt.count('\n', 0, m.start()) + 1))
     for e in errs:
         print('ERROR ' + e)
     print('regcheck.py: %d pp_call sites to registered ports checked (%d overlay calls with the full register state, '
-          '%d vararg calls), %d IPA-mapped addresses, %d allow-listed, %d errors'
-          % (nsites, extra['OVLARGS'], extra['VARARGS'], len(maps), allowed_n, len(errs)))
+          '%d vararg calls), %d inlined routine copies checked, %d IPA-mapped addresses, %d allow-listed, %d errors'
+          ' (%d non-production wave-2 files scanned, %d notes)'
+          % (nsites, extra['OVLARGS'], extra['VARARGS'], ninl, len(maps), allowed_n, len(errs), len(other), nnote))
     return 1 if errs else 0
 
 
+SELFTEST_SRC = r'''#include "pp_rt.h"
+static void pp_audio_reverb_update(u32 arg1);
+static /* audio_reverb_update @ 0x80095FD8: mechanically ported by port.py */
+void pp_audio_reverb_update(u32 arg1)
+{
+    u32 h = (u32)(pp_call_i(0x80095F8Cu, "i", "func_80095F8C", 1, pp_ai(arg1)));
+    u32 b = (u32)(pp_call_i(0x80095EF4u, "i", "func_80095EF4", 1, pp_ai(h)));
+    pp_st_u32(b + 12, 0);
+}
+'''
+
+
+def selftest():
+    """the 0x800CA3B4 heap-free bug shape (docs/073 sec. 13) must be reported, even
+    with allow-list lines for both disagreements."""
+    import subprocess, tempfile
+    d = tempfile.mkdtemp(prefix='regcheck_selftest.')
+    src = os.path.join(d, 'regcheck_selftest_caller.c')
+    open(src, 'w').write(SELFTEST_SRC)
+    open(os.path.join(d, 'dispatch.tsv'), 'w').write(
+        'addr\tname\tsig\tret\torigin\ttier\n'
+        '0x80095EF4\tfunc_80095EF4\tiii\ti\tg\tregistry\n'
+        '0x80095F8C\tfunc_80095F8C\ti\ti\tg\tregistry\n'
+        '0x80095FD8\taudio_reverb_update\tii\tv\tg\tregistry\n')
+    open(os.path.join(d, 'sources.mk'), 'w').write('PP_PROD_SRCS := %s\n' % src)
+    open(os.path.join(d, 'allow.txt'), 'w').write(
+        'CALLSIG 0x80095EF4 regcheck_selftest_caller.c # the baseline line that hid the bug\n'
+        'INLSIG 0x80095FD8 regcheck_selftest_caller.c # would hide the copy, CALLSIG must still fire\n')
+    r = subprocess.run([sys.executable, os.path.abspath(__file__), os.path.join(d, 'dispatch.tsv'),
+                        os.path.join(d, 'sources.mk')], capture_output=True, text=True,
+                       env=dict(os.environ, REGCHECK_ALLOW=os.path.join(d, 'allow.txt')))
+    mine = [l for l in r.stdout.splitlines() if 'regcheck_selftest_caller.c' in l]
+    ok = any('CALLSIG 0x80095EF4' in l and 'never allow-listable' in l for l in mine)
+    r2 = subprocess.run([sys.executable, os.path.abspath(__file__), os.path.join(d, 'dispatch.tsv'),
+                         os.path.join(d, 'sources.mk')], capture_output=True, text=True,
+                        env=dict(os.environ, REGCHECK_ALLOW=os.devnull))
+    ok2 = any('INLSIG 0x80095FD8' in l and 'fewer params' in l for l in r2.stdout.splitlines())
+    print('%s regcheck.py selftest: 1-arg call of the 3-arg block lookup from an inlined heap-free copy '
+          'reported despite an allow-list line%s; the 1-parameter copy of the 2-parameter heap free reported (INLSIG)%s'
+          % ('PASS' if ok and ok2 else 'FAIL', '' if ok else ' (NOT reported)', '' if ok2 else ' (NOT reported)'))
+    return 0 if ok and ok2 else 1
+
+
 if __name__ == '__main__':
+    if '--selftest' in sys.argv:
+        sys.exit(selftest())
     sys.exit(main())

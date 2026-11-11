@@ -1,7 +1,7 @@
 /* gamecore/boot/boot.h — the game boots from its OWN decompiled spine on the
  * host (docs/072). The host provides only hardware:
- *   - power-on: the IPL3 copy of cartridge 0x1000..0x101000 to 0x80000400 and
- *     the boot-info words at 0x80000300 (boot_res.c)
+ *   - power-on: the IPL3 copy (the boot segment's data sections from the
+ *     resources folder, docs/074) and the boot-info words at 0x80000300 (boot_res.c)
  *   - the CPU's thread switch (libultra's __osDispatchThread): every N64
  *     thread runs on its own host thread, exactly one at a time (boot_os.c)
  *   - VI retrace, SP/DP task completion, SI controller reads, PI DMA from the
@@ -35,7 +35,7 @@ typedef struct {
 } BootHooks;
 
 typedef struct {
-    const char *resources;       /* the single resources folder (has data/boot.bin) */
+    const char *resources;       /* the single resources folder (data/MANIFEST.txt v2, docs/074) */
     BootHooks hooks;
     int verbose;                 /* 1: thread switches / events to stderr */
 } BootConfig;
@@ -73,13 +73,14 @@ void boot_frontend_install(void);    /* boot_frontend.c: image-A ports */
 
 /* ---- resources (boot_res.c) ----------------------------------------------- */
 int  boot_res_open(const char *dir);         /* 0 ok */
-int  boot_res_power_on(void);                /* IPL3: data/boot.bin -> 0x80000400, boot info */
+int  boot_res_power_on(void);                /* IPL3: boot-segment data sections, boot info (docs/074) */
 /* code image / resource loaders (decoded bytes from the resources folder) */
-long boot_res_load_code(u32 rom, u32 dst);   /* data/code_<rom>.bin -> dst; bytes or -1 */
+long boot_res_load_code(u32 rom, u32 dst);   /* code image <rom>: data sections -> dst, code zeroed; image size or -1 */
 long boot_res_load_by_rom(u32 rom, u32 dst, u32 maxlen); /* resource whose table rom == rom */
 int  boot_res_pi_read(u32 rom, u32 dst, u32 len);        /* raw cartridge bytes (raw resources) */
 /* which overlay image is resident at 0x8038A400: 0 none, 1 ovl_a (front end), 2 ovl_b (battle HUD) */
 extern int boot_res_overlay;
 long boot_res_consumed(u32 rom);   /* LZSS: compressed bytes the ROM decoder reads (MANIFEST) */
+extern const char *(*boot_res_thread_name)(void);   /* cartridge-log thread names (boot_run sets it) */
 extern u32 boot_res_overlay_rom;
 #endif

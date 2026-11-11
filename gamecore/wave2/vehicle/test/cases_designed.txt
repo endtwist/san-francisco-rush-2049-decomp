@@ -1,0 +1,26 @@
+# gamecore/wave2/vehicle/test/cases_designed.txt — hand-designed lines (not generated), run by
+# test.sh in the shared-driver evidence step (tools/port/w2_evidence.sh, docs/059).
+#
+# entity_physics_update 0x800908A0 (overrides/entity_physics_update.c, docs/073 sec. 13): the
+# overlay call 0x8038A408 (image B, battle_scorch_place) gets a0 = car + 8 and a1 = (s16)
+# node->state (ROM 0x80090A90 lh a1,8(a3)). Node 0x80138A30 (the real node of the battle
+# captures): state = car s, count = 3 (-> 4 after the increment: the scorch frame), id = 5
+# (an object with a transform), car s active (+1600). Battle dumps: image B resident, 2
+# players, 0x80156994 set. Lines 1-12: cars 0..3. Lines 13-15: car 1 with its first tire
+# value (+0x5EC) = 100.0 (> 8.0: the ROM's scorch_place returns for car 1, not for car 0):
+# the previous port (a1 unfilled = 0) places a mark there and FAILs.
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x80138A30 1 poke=0x80138A38:2:0,0x80138A34:2:3,0x80138A36:2:5,0x8014A890:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x80138A30 1 poke=0x80138A38:2:1,0x80138A34:2:3,0x80138A36:2:5,0x8014B098:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x80138A30 1 poke=0x80138A38:2:2,0x80138A34:2:3,0x80138A36:2:5,0x8014B8A0:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x80138A30 1 poke=0x80138A38:2:3,0x80138A34:2:3,0x80138A36:2:5,0x8014C0A8:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0x80138A30 1 poke=0x80138A38:2:0,0x80138A34:2:3,0x80138A36:2:5,0x8014A890:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0x80138A30 1 poke=0x80138A38:2:1,0x80138A34:2:3,0x80138A36:2:5,0x8014B098:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0x80138A30 1 poke=0x80138A38:2:2,0x80138A34:2:3,0x80138A36:2:5,0x8014B8A0:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0x80138A30 1 poke=0x80138A38:2:3,0x80138A34:2:3,0x80138A36:2:5,0x8014C0A8:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 0x80138A30 1 poke=0x80138A38:2:0,0x80138A34:2:3,0x80138A36:2:5,0x8014A890:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 0x80138A30 1 poke=0x80138A38:2:1,0x80138A34:2:3,0x80138A36:2:5,0x8014B098:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 0x80138A30 1 poke=0x80138A38:2:2,0x80138A34:2:3,0x80138A36:2:5,0x8014B8A0:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 0x80138A30 1 poke=0x80138A38:2:3,0x80138A34:2:3,0x80138A36:2:5,0x8014C0A8:1:1 os=1  # designed: scorch_place(car + 8, car)
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x80138A30 1 poke=0x80138A38:2:1,0x80138A34:2:3,0x80138A36:2:5,0x8014B098:1:1,0x8014B044:4:0x42C80000 os=1  # designed: car 1 gate (+0x5EC = 100.0) discriminates a1
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0x80138A30 1 poke=0x80138A38:2:1,0x80138A34:2:3,0x80138A36:2:5,0x8014B098:1:1,0x8014B044:4:0x42C80000 os=1  # designed: car 1 gate (+0x5EC = 100.0) discriminates a1
+direct entity_physics_update ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 0x80138A30 1 poke=0x80138A38:2:1,0x80138A34:2:3,0x80138A36:2:5,0x8014B098:1:1,0x8014B044:4:0x42C80000 os=1  # designed: car 1 gate (+0x5EC = 100.0) discriminates a1

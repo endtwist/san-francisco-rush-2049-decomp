@@ -8,7 +8,8 @@ import GameController
 // ROM code in gamecore/input (pad_read 0x800E73D8, pad_process 0x800E7134,
 // process_inputs 0x800C997C, car_controls 0x800E681C -> car_pedals/car_steer),
 // including the button remap table (RDRAM 0x8011FAD4) and the player's
-// control config (PlayerRec gas/brake/steer/gear masks in the snapshot:
+// control config (PlayerRec gas/brake/steer/gear masks, written by the
+// car-select end 0x800D7E88 from the profile, docs/075:
 // gas = A, brake = B, gear up = R, gear down = C-down, reverse = C-left).
 
 enum N64Button {

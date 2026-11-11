@@ -27,6 +27,8 @@
 #          MUT_PER=N   mutants per function for --mutation (default 8).
 # Env: PP_NATIVE=1 also runs every case natively (informational).
 #      PP_ORACLE_ARGS="-v" for per-differential output. JOBS=N shard count.
+#      PP_CASE_SECONDS=N CPU seconds one C-side run may take before the oracle fails it
+#      (rt/mipsi.c watchdog, default 60, 0 = off; docs/059 sec. 15).
 #      M64CTL (default $ROOT/dumps/m64ctl, else /tmp/m64ctl), W2CAP locate the big emulator dumps.
 #      GC_BUILD_DIR (default $TMPDIR/gamecore-build) for build outputs.
 set -u
@@ -66,6 +68,17 @@ echo "== wave-2 integration overrides (overrides/wave2, docs/073 sec. 4) =="
 sh "$D/test/w2ovr.sh" >"$B/w2ovr.log" 2>&1; w2r=$?
 grep -E '^(PASS|FAIL|w2ovr)' "$B/w2ovr.log"
 [ $w2r -eq 0 ] || { echo "FAIL ported: wave-2 integration override validation (log: $B/w2ovr.log)"; exit 1; }
+
+echo "== evidence names at their fixpoint (tools/port/rename.py --check, docs/059 sec. 14.2) =="
+python3 "$ROOT/tools/port/rename.py" --check >"$B/rename_check.log" 2>&1 || { cat "$B/rename_check.log"; echo "FAIL ported: rename.py would change the tree"; exit 1; }
+tail -1 "$B/rename_check.log"
+
+echo "== per-case C-side watchdog (rt/mipsi.c, PP_CASE_SECONDS; docs/059 sec. 15) =="
+if ! cc -O2 -std=gnu11 -fwrapv -I"$D/rt" -o "$B/wd_selftest" "$D/test/wd_selftest.c" "$D/rt/mipsi.c" -lm >"$B/wd_selftest.log" 2>&1 \
+   || ! "$B/wd_selftest" >>"$B/wd_selftest.log" 2>&1; then
+  cat "$B/wd_selftest.log"; echo "FAIL ported: watchdog self-test"; exit 1
+fi
+grep -E '^(PASS|FAIL)' "$B/wd_selftest.log"
 
 echo "== build (validation oracle) =="
 if ! make -s -C "$D" -j"$NCPU" BUILD="$B" oracle >"$B/build_oracle.log" 2>&1; then

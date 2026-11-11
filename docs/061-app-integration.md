@@ -1,9 +1,219 @@
 # 061 — gamecore in the Mac app (play-testable build)
 
-> **Update 2026-11-09 (pass 6 / batch 8: draw-time HLE interpolation, the ROM
-> frame sync in gcb_step, audit fixes) — read sec. P6 first**, then P5, P4, P3,
-> sec. 0 (pass 2). Where they conflict, the newer pass wins; sections 1–7 are the
-> pass-1 record.
+> **Update (pass 8 / snapfree: no RAM snapshots at run time) — read sec. P8 first**,
+> then P7 (appfix: the walls "regression", the main thread modelled statement for
+> statement and ROM-checked, blend mid-points, the app gate), P6, P5, P4, P3, sec. 0
+> (pass 2). Where they conflict, the newer pass wins; sections 1–7 are the pass-1
+> record. Every mention of `Resources/start/snap_*.gz`, `snap_menu_music.gz` or
+> `Resources/frontend/` below is history: those files are development fixtures under
+> `dumps/standalone/fixtures/` now.
+
+## P8. Pass 8 (snapfree): every start from the game's own code (docs/075)
+
+* **Venues / cars**: `GameCore.load(venue:car:)` -> `gcb_standalone_start` (fork): power-on
+  boot from the resources folder, the game's own menus to SELECT TRACK, the SELECT TRACK and
+  car-select outputs (gamecore/race/race_menu.c, labelled scaffolding: the ROM statements of
+  0x8038E5DC / 0x803A0FD8 / 0x803A1EAC / 0x803A3A1C on main-image state), the game's own state
+  changes 0x80 -> 0x100 -> 0x40000 and race load, stop at the first race frame (0x200000). The
+  session starts pre-GO on the grid (GO ~3.5 s later), not mid-race as the old images did.
+  `Venue.snapshot` / `.note` are gone; `Venue.index` is the game's venue index.
+* **Menus**: `loadMenuState` = the game's own main menu (field 410, the song the game started).
+  **Front end**: `Frontend` loads its RAM slices from the game's own SELECT MODE state
+  (`gcb_standalone_read`, field 530) and the string table through `fe_str`
+  (`rom_strings.json` is gone). **Car names**: the game's data section
+  (`gcb_resource_ram_read`, table 0x80110D70).
+* **HOST** (new): the fork + pipe, a 6-entry cache of start states, finishing the gfx task the
+  boot left in flight at the stop point (sec. 2 of docs/075), the pad script timings.
+* **Validation**: first race frame vs the emulator after the same menu choices, all 19 venues +
+  12 more cars, every range classified (docs/075 sec. 4); key structures byte-identical; drive
+  after GO matches the emulator (sec. 5). Real differences fixed on the way: control mapping
+  (0x800D7E88(0)), battle team colours (0x800B2928(1) in the car-select set-up), 0x8013A074 in
+  stunt / battle, BATTLE rec+0x42 / table 0x80110E78, the skipped 0x100 state change.
+* **Self-tests / swift tests** adapted to the grid start (docs/075 sec. 5); walls references
+  re-derived and ROM-checked with tools/gate/walls_rom.sh from the new start.
+* tools/gate/main_thread_oracle.sh runs on the fixture images (`dumps/standalone/fixtures/start`).
+
+## P7. Pass 7 (appfix): walls, the main thread, blend mid-points, the app gate
+
+Build dir `GC_BUILD_DIR=/tmp/appfix-build6`. Evidence: `dumps/render/appfix/`
+(gitignored, local). Gate: **`tools/gate/app_selftest.sh`** (P7.5).
+
+### P7.0 Boot gate (tools/playable/run --modes)
+
+Start (`dumps/render/app_gate/fix_start/modes_table.txt`) and end (`fix_end/`):
+
+```
+mode         fields  frames   first_own_stub_field   first_own_stub stubs  final_state
+attract      1800    291->292 -1 -> 602              - -> 0x800F6AB8 ?->2  0x00000008(DIED) -> 0x00000008 (other lanes' tree changed meanwhile; not linked to anything this pass touched)
+battle       2400    203      422                    0x80394DD8   5      0x00000080
+menu_audio   1800    892      -1                     -            0      0x00000800
+menu_options 1800    892      -1                     -            0      0x00000200
+menu_video   1800    243      502                    0x8010F218   1      0x00001000
+obstacle / race / stunt: as battle (203 frames, field 422, state 0x80)
+title_menu   1200    591      -1                     -            0      0x00000010
+title        900     439      -1                     -            0      0x40000000
+```
+
+Title: full run, 0 own stubs. Every mode's frames-before-first-stub >= its start
+value; race / stunt / battle / obstacle reach state 0x80 as at the start. The
+runner links nothing this pass changed (gcb.c, gamecore/render tools, tools/gate).
+
+### P7.1 The walls "regression" is the ROM: the car-reset check now runs
+
+`RUSH_SELFTEST=walls` failed on battle 1 ((-137.93, -13.73, 41.15) vs docs/067's
+(-520.37, -13.73, 231.39)) and Track 2. Bisect (harnesses: `dumps/render/appfix/bisect_w.c`,
+`tools/gate/walls_rom.{c,sh}`):
+
+| run | battle1 t=880 | track2 t=880 |
+|---|---|---|
+| current gcb.c + current library | (-137.93, -13.73, 41.15) | (1601.18, 150.45, -2585.90) |
+| `GCB_NO_FRAMESYNC=1` / `GCB_AUDIO_SNDCMD=0` / `RUSH_HLE_LIVE=0` / `RUSH_AUDIO_DRIVE=0` (each, and combined) | same | same |
+| **docs/067-era gcb.c** (`/tmp/walls/newapp/gcb.c`) + current library | same | same |
+| docs/067-era gcb.c + docs/067-era library | (-520.37, -13.73, 231.39) | (1706.22, 150.52, -2699.61) |
+
+So no gcb.c change of batch 8 moves the cars: the library does. A watchpoint on
+the player car's position: at tick 538 car_update 0x800E56F8 -> **race_car_reset
+0x800E543C(2, 0) -> race_respawn_place**, requested by record +0x358 = 2 / +0x359 =
+0xFF, which **0x800CF69C** (the per-frame car-reset check run from
+race_frame_update; the decomp calls it "menu_controller_remap") wrote at tick 537.
+Batch 8's ported lane fixed that function's car-loop bound (`wave2/ui/overrides/
+menu_controller_remap.c`: the count is the s8 at 0x80152744; the old attempt read
+0x80152544 = 0, so no car was ever reset — found on the very wall states of
+docs/067). The player sits against a wall from tick ~140; the game's stuck-car
+logic re-places it after ~400 ticks and it drives off. That is ROM behaviour:
+
+| check (`tools/gate/walls_rom.sh`, 5 venues, every 20th tick, 4 decimals) | result |
+|---|---|
+| `ROM=800CF69C,800E543C:ii,800C5644:iii` (reset check, car reset, face contact as ROM code in mipsi) | **identical trajectories** to the production ports in all 5 venues (`walls_port.txt` == `walls_rom_reset_contact.txt`; 2250 / 44 / 107,656 ROM calls) |
+| control `NOOP=800CF69C` (no reset check: the tree docs/067 measured) | docs/067's t=880 column exactly: (-520.3681, -13.7293, 231.3859), (1706.2159, 150.5204, -2699.6057), the other three unchanged |
+
+Bisecting "until walls match docs/067" would mean reintroducing the 0x80152544 bug:
+not done (owner rule: model the ROM). Instead **the walls self-test now asserts the
+ROM-checked positions** (0.01 per axis; it already asserted positions since P6.3,
+plus inside-the-venue and 0 faults), and prints the docs/067 deviation for
+reference:
+
+| venue | t=880 reference (ROM-checked) | docs/067 (no reset check) |
+|---|---|---|
+| battle1 | (-137.3904, -13.7297, 39.4852) | (-520.37, -13.73, 231.39) |
+| battle4 | (365.9802, -10.7963, -445.6975) | same |
+| obstacle1 | (5252.1548, 160.6477, -3731.0776) | same |
+| stunt1 | (750.5321, 0.5161, -387.2613) | same |
+| track2 | (1599.5385, 150.4432, -2585.5679) | (1706.22, 150.52, -2699.61) |
+
+(battle1 / track2 differ from the bisect rows above by the frame phase of P7.2.)
+
+### P7.2 The main thread, statement for statement (world_trigger_activate 0x800EE5DC)
+
+gcb.c's three hand-played fragments became one handler, `main_thread_msg`, that
+follows the ROM disassembly (`tools/playable/mdis.py 0x800EE5DC fn`):
+
+| | before (P6) | now (ROM) |
+|---|---|---|
+| done message (type 2) toggle | 0x80115BCC (a word that holds 6 on every start image: it went 6 <-> 7) | **0x801161CC** (800EE774 `lui t7,0x8011; lw t7,0x61CC(t7); xori; sw 0x61CC(at)`) |
+| retrace (type 1) | always taken | taken iff osViGetNextFramebuffer == osViGetCurrentFramebuffer (the VI contexts `__osViCurr/__osViNext->framep`, 0x8002C460/4) && !(s8)0x80035471 && !(s8)0x80035470 && !(s8)0x80035472 && sc+0x27C (0x8002EB64) != 0x8002EB98 && *0x80114730 < 2 (unsigned) |
+| taken branch | begin, 0x80035470 = 1, "osJamMesg" | 0x80151AE0 = 0, begin 0x800EDDC0, 0x80035470 = 1, **osSendMesg** 0x800075E0 (0x8002ECC0, 0x80142D90, block 1) |
+| 0x80151AE0 | not modelled | `+= 1` on every retrace, taken or not (every field: the scheduler is created with numFields 1) |
+| 2750 / unknown types | as ROM | as ROM (type 4, pre-NMI, ends in a spin loop: counted, not run) |
+
+Scheduling (HOST, unchanged in kind): the frame sync's blocking wait is where the
+main thread runs (its queue, then this field's retrace); a wait whose retrace is
+not taken leaves the queue empty and the receive's block policy reports it
+(`gcb_framesync_notaken`, 0 in every run). The game thread's CPU time stays the one
+host assumption (2 fields per frame), now **checked**: on the field between two
+frames gcb evaluates the ROM condition and counts it if it would have been taken
+(`gcb_framesync_early`, 0 in every run: 0x80035471 = 1 there).
+
+**Frame phase from the ROM.** Every start image has the game thread parked in the
+wait (0x80035470/71/72 = 0), RSP depth 1, field count = frame-end copy + 1, no swap
+pending, and the field's retrace message (sc, type 1) still in the main queue. The
+ROM therefore begins the next frame at once; P6 began it at tick 2 (its first
+osScDeltaTime was 3 fields). The phase is now the first tick whose retrace branch
+is taken (tick 1 on all six images), then every 2nd tick: the field delta is **2
+from the first frame** (framesync: 2 x 300). Still one field later than the ROM
+(field 0 of the image, which no tick represents); the image's queued retrace is
+consumed in the first wait, not taken there (0x80035472 is already 1). Not modelled
+(platform): osViSwapBuffer and the VI context swap (the HLE renderer presents).
+
+**ROM oracle** `tools/gate/main_thread_oracle.{c,sh}`: one message in the main queue
+of a real start image (track2, battle1, stunt1, obstacle1), then gcb's handler
+(`gcb_test_main_thread_msg`, ROM statements only; begin / end = production ports)
+vs **0x800EE5DC itself in mipsi** (its osRecvMesg, conditions, VI calls, begin /
+end, osSendMesg all ROM code; only osStartThread / osStopThread go to the host shims
+as in rdl_frame_oracle; parked waiters detached on both sides). 20 designed cases
+per image: retrace with each of the six conditions false in turn (incl. depth
+0xFFFFFFFF unsigned, 0x80035472 = 0x80 signed byte), all true, 0x80151AE0 near
+overflow taken / not taken; done message at depth 1 / 0 (wraps) / index 1; 2750 at
+index 0 / 1 / render flag 1 / depth 0xFFFFFFFF; unknown type.
+
+| check | result |
+|---|---|
+| all 8 MB identical after each case | **80/80** |
+| ROM branch outcomes of 0x800EE5DC reached | **19/20** (the one left: 0x800EE618 taken = type 4, the spin loop) |
+| mutation (`tools/gate/mutate_main_thread.py`, 24 mutants: the old toggle address, toggle ^2, no depth +-1, frame index not flipped / forced, each retrace condition dropped or altered, signed depth, 0x80151AE0 not reset / not counted, no begin / end, 0x80035470 not set, message / queue swapped, type confusion) | **24/24 killed** (the "render flag kept" mutant survived the first case set; the 2750-with-render-flag-1 case was added for it) |
+
+`RUSH_SELFTEST=framesync` now also asserts, per game frame: 0x8015F72D flips, the
+live task alternates between the two task records (0x80156BF0 / 0x80156C70), the
+done toggle 0x801161CC flips once (the previous frame's task), 0x80115BCC keeps its
+value, 0 waits not taken, 0 early fields, the phase found, field delta 2 from the
+first frame. **Deleting the frame-index flip now fails it** (frame index wrong 150,
+task not alternating 298; checked with the mutated gcb.c built into the app), and
+the oracle kills the same mutant.
+
+### P7.3 Blend mid-points vs an independent reference (task item 3)
+
+`tools/render/test_blend_mid.c` (docs/065 sec. 17.6): double-precision log/exp-map
+reference of the 17.2 contract on every blended vertex at six t in (0, 1), plus five
+designed perturbations; **0 vertices outside 2e-4** on the three archived pairs
+(worst 1.4e-5). `tools/render/mutate_blend.py`: **28/28 mutants of the blend math
+killed by test_blend_mid alone** (test_blend's endpoint checks alone: 10/28).
+
+### P7.4 Changes
+
+| file | change |
+|---|---|
+| `Rush2049-Mac/Sources/GameCoreBridge/gcb.c` | main_thread_msg (P7.2), ROM retrace condition + phase, 0x801161CC, osSendMesg, 0x80151AE0; `gcb_framesync_notaken/early/phase`, `gcb_main_thread_counts`, `gcb_test_main_thread_msg` (gcb.h) |
+| `Sources/Game/SelfTest.swift` | walls: ROM-checked references, faults asserted, PASS line; framesync: P7.2 assertions |
+| `tools/gate/` (new) | `app_selftest.sh`, `walls_rom.{c,sh}`, `main_thread_oracle.{c,sh}`, `mutate_main_thread.py` |
+| `tools/render/` | `test_blend_mid.c`, `mutate_blend.py` |
+| `gamecore/render/` | Makefile `blendmid` (BLEND_SRC for mutants), test.sh step 16b |
+
+### P7.5 The app gate: tools/gate/app_selftest.sh
+
+`GC_BUILD_DIR=/tmp/<key>-build6 tools/gate/app_selftest.sh`: builds the app's
+gamecore library into $GC_BUILD_DIR (`scripts/build_gamecore.sh`) and the app,
+makes the resources folder if missing, runs `swift test`, `RUSH_SELFTEST` =
+physics, walls, interp, framesync, hleinterp, audio, the main-thread ROM oracle and
+(when the archived live pairs exist locally) test_blend_mid; logs under
+`$GC_BUILD_DIR/gate/app_selftest/`; summary of every step; **exit != 0 on any
+failure** (a failed build stops it). `--quick` skips hleinterp / audio (not for
+gates). This pass, end of work: **ALL PASS** (13 steps, 85 s; swift test 12/12;
+`dumps/render/appfix/app_selftest/`). `gamecore/render/test.sh`: ALL PASS (80 PASS
+lines, incl. 16b).
+
+### P7.6 ROM logic vs stand-in (pass 7 changes)
+
+| piece | state |
+|---|---|
+| main thread message handling (0x800EE5DC) | **ROM** statements (ROM-oracle 80/80, 19/20 outcomes, 24/24 mutants); WHEN it runs = HOST scheduling |
+| frame phase | **ROM** condition decides the first frame; the 2-field cadence = HOST CPU-time assumption, checked every field |
+| VI framebuffer swap | not modelled (platform; HLE renderer presents) |
+| walls reference | ROM code (mipsi) for 0x800CF69C / 0x800E543C / 0x800C5644 == production ports |
+
+### P7.7 For other lanes
+
+- **physai (docs/067 sec. 10):** the "port t=880" column for battle 1 and Track 2
+  was measured before the batch-8 fix of 0x800CF69C (no car was ever reset); with
+  the ROM's reset check both cars are re-placed after sitting at the wall
+  (battle 1 at tick ~538). `NOOP=800CF69C tools/gate/walls_rom.sh` reproduces the
+  old numbers; the ROM-checked ones are in P7.1.
+- **loop (wave2/loop world_trigger_activate, 0x800EE5DC):** the generated port
+  toggles **0x80115BCC** in the type-2 branch; the ROM toggles **0x801161CC**
+  (800EE774..800EE78C). Its oracle row (4/6 outcomes) never reaches type 2.
+  `tools/gate/main_thread_oracle.c` has ready-made type-2 cases. Same file: the
+  call at 0x800075E0 is osSendMesg (label says osJamMesg; behaviour unaffected).
+- **ui / port lane:** the 0x800CF69C fix is confirmed end to end against ROM code
+  (P7.1).
 
 ## P6. Pass 6 (batch 8): HLE interpolation, the ROM frame sync, audit fixes
 

@@ -261,3 +261,141 @@ manual run left (docs/059).
   `tools/port/{regcheck.py, merge.py, report.py, stubs.py, mutgate.py, mutgate_w2.py}`,
   `tools/port/data/{regcheck_allow.txt, argmaps.txt, holdback.txt}`; single lines:
   `gamecore/race/race_state.c` `ping()`, `gamecore/render/rdl_live.c` stub reset + its read.
+
+## 13. fixport: the heap-free bug, the call-signature audit, oracle time limit, rename fixpoint
+
+Workstream "fixport" (2026-11-10). Build dir `GC_BUILD_DIR=/tmp/fixport-build6`. No new
+emulator capture: every state used is archived (repo fixtures, `dumps/m64ctl`, the batch
+capture archives).
+
+### 13.1 The bug: 0x800CA3B4 playgame_state_change frees the overlay with a broken copy
+
+The wave-2 ui port of `playgame_state_change` (attempt from `codex_heap_parent_a15/group.c`)
+carried its own static copy of the heap free 0x80095FD8 (registry name `audio_reverb_update`)
+with ONE parameter, and that copy called the block lookup 0x80095EF4 with one argument (the
+heap). The ROM:
+
+```
+0x800C8FE4  lui a1,0x8039 ; addiu a1,a1,-0x5C00   a1 = 0x8038A400 (resident overlay block)
+0x800C8FEC  jal 0x80095FD8 ; (delay) move a2,zero  a2 = tag 0
+0x80095FE0  jal 0x80095F8C ; (delay) move a0,a1   heap containing the address
+0x80095FEC  jal 0x80095EF4 ; (delay) move a0,v0   lookup(heap, a1 = address, a2 = tag)
+```
+
+(same at 0x800C90A0..0x800C90AC, the display_enable(0) path). With address = tag = 0 the
+lookup returned NULL and the copy stored through NULL+0xC: `tools/playable` attract died at
+field 601 (state 8, `display_enable(0)`: image A freed before image B loads), and every race /
+battle load (`display_enable(1)` with image B resident) would have died the same way.
+
+Fix: `gamecore/wave2/ui/overrides/playgame_state_change.c` (+ `gen/` copy): the copy is gone;
+both display_enable paths call the dispatch exactly as the ROM does,
+`pp_call_v(0x80095FD8, "ii", .., 0x8038A400, 0)` -> the validated wave-1 port
+`audio_reverb_update(address, tag)` (IPA map a1,a2). Everything else is the candidate unchanged.
+
+Validation (`gamecore/wave2/ui/test/cases_designed.txt`, shared driver, run by `ui/test.sh`):
+18 direct lines that drive the state change into the free — states 1/2/4 on 5 image-B dumps
+(battle_k1, race_t1, rdram_T4, rdram_menu, rdram_true_race) and state 8 on 3 image-A dumps
+(menu_dl_main_ds, rdram_carselect, rdram_carselect_ds); pokes: the requested state
+0x801174B8, 0x8002EB70 = 0 (the s16 tire_compound_set 0x800A5BB8 spins on until another
+thread clears it); `os=1` (osRecvMesg / osJamMesg return at once); `stopat=0x800A0FDC:1`
+(NextMaxPath, PrevMaxPath's first call after the free: RDRAM compared there). **Fixed port
+18/18 identical to the ROM (0.6–2.4 MB written per line); the previous port FAILs 18/18.**
+Evidence report: playgame_state_change PASS 70/70 VALIDATED. (rdram_true_now.bin is not used:
+the ROM itself faults in the lookup on it.)
+
+Boot gate (`tools/playable/run --modes`), before -> after:
+
+| mode | frames before first own stub | final state | note |
+|---|---|---|---|
+| attract | 291 -> 292 | 0x8 **(DIED at field 601)** -> 0x8, runs all 1800 fields (891 frames) | next own stub: field 602 0x800F6AB8 props_render, 0x800BB9B0 |
+| title | 439 -> 439, 0 own stubs | 0x40000000 | unchanged |
+| race / stunt / obstacle / battle | 203 -> 203 | 0x80 (1>2>40000000>4>10>20>40>80) | unchanged, first stub 0x80394DD8 at 422 |
+| menu_audio / options / video, title_menu | unchanged | | |
+
+### 13.2 regcheck catches the class
+
+Why `make regcheck` did not catch it: the CALLSIG line for the 1-argument lookup call was in
+the baseline allow-list (`CALLSIG 0x80095EF4 playgame_state_change.c`), and inlined copies
+were not checked at all. `tools/port/regcheck.py` now:
+
+- **CALLSIG with FEWER arguments than the target reads is never allow-listable** (the port
+  reads slots the ROM caller filled and the C caller did not); `--baseline` refuses to write
+  such lines. The same check covers calls to UNREGISTERED addresses against the canonical
+  signature of their inlined copies.
+- **INLSIG**: every port.py-style function definition (`/* NAME @ 0xADDR: ... */ RET pp_X(..)`)
+  in the production sources is compared with the routine's canonical signature (dispatch
+  signature; for unregistered addresses the strict majority of all copies). 1,800 copies.
+- informational NOTE lines for the same fewer-arguments class in wave-2 files outside
+  production (shadowed candidates, `unvalidated/`): 168 files scanned, 1 note (the shadowed
+  vehicle candidate of 13.3).
+- `regcheck.py --selftest` (run by `make regcheck`): the heap-free shape with allow-list lines
+  for both disagreements must still be reported.
+
+The audit (every production source + every wave-2 gen/overrides/unvalidated file) found the
+fewer-arguments class 5 more times, all in production wave-2 ports, all hidden by baseline
+lines; all fixed against the ROM, each with designed lines that fail the previous port:
+
+| caller (batch) | call | ROM evidence | fix | designed lines (prev. port) |
+|---|---|---|---|---|
+| func_800F87A0 (loop) | audio_distance_atten 0x800B5F4C "" vs "i" | a0 = *(s32*)0x80149784 loaded at 0x800F8ABC/C0, untouched to both jals | pass `buttons` | 6: button 0x400 plays 0x28 not 0x27 (3 FAIL; 0x800 agrees either way) |
+| countdown (ui) | speed_set 0x800C9210 "" vs "ffii" (IPA f20,f22,s1,s2) x2 | f22 = 3.0 at 0x800FC274 (only write), f20 = 0 at 0x800FC78C/C8, s1 = 1, s2 = 0 in the delay slots | speed_set(0, 3.0, 1, 0) | 12 (both sites; modes 0/1/3 and mode 2 + VI deadline): 12 FAIL |
+| countdown (ui) | func_800D6160 "" vs "i" (IPA t0) | delay slot 0x800FC220 `move t0, zero` | pass 0 | 3, not discriminating (an unfilled t0 is 0 too) |
+| track_render_process = pak_manager (ui) | no_catchup 0x800A2D0C "" vs "ii" | a1 = lw 0x128(sp) at 0x800A4338/40; a0 not read | (0, sp128) | none: the controller-pak path needs a pak answering; no archived or designed state reaches it (ROM-grounded by disassembly only) |
+| entity_physics_update (vehicle) | overlay 0x8038A408 battle_scorch_place "i" vs "ii" | a1 = lh 8(a3) at 0x80090A90 (node->state) | pass (s16)node->state | 15: car 1 gated off (+0x5EC = 100.0) -> 3 FAIL |
+
+Countdown is shadowed in production by the race lane's hand port (race_state_update); the
+ui xcheck ran it on the new designed lines: agrees. Files: `gamecore/wave2/ui/overrides/
+{playgame_state_change,countdown}.c`, `track_render_process.c` (second fix), `gen/` copies;
+`gamecore/wave2/loop/overrides/func_800F87A0.c` (choice.txt `override`, gen file removed);
+`gamecore/wave2/vehicle/overrides/entity_physics_update.c` (assemble.py); designed lines in
+`gamecore/wave2/{ui,loop,vehicle}/test/cases_designed.txt` (ui and vehicle test.sh now pass them
+to the evidence step; ui gets `test/os_stubs.txt`).
+
+The INLSIG findings that are not this class are allow-listed with the reason (17 copies that
+take a parameter where the ROM routine is `jr ra; nop` and the registry port takes none: the
+decomp helper of that name is a body the ROM inlined into the caller; PrevMaxPath's copy in
+playgame_state_change elides the two constant `k:0` slots of the IPA map, same values as the
+ROM sets at 0x800C9020..54). Six stale CALLSIG lines removed.
+
+Mutation re-measured for the 5 changed ports (`mutgate_w2.py --names`, archived):
+playgame_state_change 3/6, countdown 5/8 (was 2/8), track_render_process 2/5 (was 1/8),
+func_800F87A0 8/8, entity_physics_update 4/6 (was 4/7).
+
+### 13.3 Per-case time limit in every oracle
+
+`gamecore/ported/rt/mipsi.c`: a C-side watchdog shared by every oracle that links the rt
+interpreter (rt/oracle.c and the wave-2 batch copies, w2_evidence/xcheck/w2ovr, boot's
+oracle_boot.c and lzss_check, race oracle_hand, physai, the mutation passes): SIGPROF every
+250 ms of CPU; the count resets whenever no C side is armed (`pp_fault_jmp` NULL), the jmp_buf
+changes, or a driver-level (REF) mipsi_call starts; after `PP_CASE_SECONDS` (default 60, 0 =
+off) of one armed C run it fails the run like a fault (`pp_fault_msg` = "oracle watchdog: ...",
+longjmp) and the driver goes on with the next case. ROM sides were already bounded by the
+mipsi instruction budgets. No driver source changed; production links no mipsi.
+Checks: `gamecore/ported/test/wd_selftest.c` (in `ported/test.sh`): a hang fails in 1.2 s
+with PP_CASE_SECONDS=1, the next case gets a fresh budget, a second hang is caught too. A real
+infinite-loop mutant of func_800F87A0 under the loop batch's shared oracle: FAIL after 3 s
+(PP_CASE_SECONDS=3), next case PASS. No false trips at the default: ported 34,812
+differentials, wave-2 ui/loop/vehicle/world, boot, race, physics suites all PASS.
+Not covered (own interpreters, not in my paths): `gamecore/race/test/oracle_race.c` and the
+battle harness (their own test/mipsi.c copies).
+
+### 13.4 rename.py at its fixpoint
+
+`tools/port/rename.py` re-keyed `functable.json` by the evidence name, rewrote the
+`"symbol"` fields and `static_copies` of `gen/manifest.json` and the symbol-keyed
+`romslots.txt` — the opposite of what `gen_all.py` / `functable.py` / port.py expect (docs/059
+sec. 14.2), so every run after a regen changed 3 files. Now: functable stays keyed by symbol
+with `name`; manifest keyed by name with `"symbol"` kept; port.py inputs keyed by symbol
+(`romslots.txt`, `linkaddrs.txt`, `context_ports.txt`) are never substituted. `rename.py
+--check` (dry run, exit 1 on any change) is in `ported/test.sh`: `17 rows, 0 files to change`.
+
+### 13.5 Results
+
+`gamecore/ported/test.sh` PASS (2 min 45 s; regcheck 0 errors, 98 allow-listed; wave 1 930
+ported, 0 FAIL); `gamecore/wave2/{ui,loop,vehicle,world}/test.sh` PASS (ui evidence 1558/1558
+differentials, loop 3168/3197 = the KFAIL entity_spawn_init only, vehicle 3417/3417, world
+1215/1215); `gamecore/boot/test.sh` PASS; race / physics test.sh PASS.
+
+Open: the attract run's next own stubs (field 602: 0x800F6AB8 props_render, 0x800BB9B0);
+the pak_manager no_catchup call has no reaching state; `oracle_race.c` / battle harness have
+no C-side watchdog (own interpreter copies).

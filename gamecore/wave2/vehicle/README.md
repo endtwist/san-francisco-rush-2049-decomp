@@ -12,9 +12,12 @@ gen/<name>.c          GENERATED: the oracle-chosen candidate, transformed by
                       tools/port/port.py (wave 1, used read-only as a library)
 gen/registry.c        GENERATED pp_call registry of these ports (sorted by addr)
 gen/sources.mk        GENERATED build list
-overrides/<name>.c    host-C hand fixes (replace gen/<name>.c; none so far — hand
-                      decompilations live as IDO-style C in tools/port2/vehicle/hand/
-                      and go through the same transform)
+overrides/<name>.c    host-C hand fixes (replace gen/<name>.c in the build and the
+                      registry: tools/port2/vehicle/assemble.py). One so far:
+                      entity_physics_update (the 0x8038A408 overlay call's second
+                      argument, docs/073 sec. 13). Hand decompilations live as IDO-style
+                      C in tools/port2/vehicle/hand/ and go through the same transform
+test/cases_designed.txt  hand-designed lines (shared-driver evidence step of test.sh)
 mutation.json         executed-line mutation results (copy of the build-dir file, status.py)
 rt/w2_oracle.c        oracle: copy of gamecore/ported/rt/oracle.c + OS-stub case
                       modes (capos/diros), VACUOUS verdict, W2_DIFF/W2_TRACE/W2_PEEK

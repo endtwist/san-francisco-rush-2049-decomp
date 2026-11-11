@@ -1,11 +1,14 @@
 import Foundation
+import QuartzCore
 import GameCoreBridge
 
 // MARK: - gamecore session (docs/061)
 //
-// The game runs on gamecore's 8 MB RDRAM mirror. A session starts from an
-// in-race RDRAM image captured from the real ROM (Resources/snap_*.gz, see
-// scripts/make_snapshots.sh for provenance) and then every frame runs the
+// The game runs on gamecore's 8 MB RDRAM mirror. A session starts from the
+// game's OWN code (docs/075): power-on boot from the resources folder, the
+// game's title / main menu / players / SELECT MODE screens, the SELECT TRACK +
+// car-select outputs, then the game's own race load up to the first race frame
+// (gcb_standalone_start; no RAM snapshot, no ROM). Then every frame runs the
 // decompiled code through GameCoreBridge.gcb_step: input chain -> per-car
 // update (ROM physics + ROM AI) -> race logic (clock, checkpoints, laps,
 // places). Swift only feeds pads, reads state, and draws.
@@ -15,21 +18,27 @@ enum VenueKind: String { case race = "RACE", battle = "BATTLE", stunt = "STUNT",
 struct Venue {
     let name: String        // display name
     let mesh: String        // <mesh>_mesh.json + <mesh>_textures.json
-    let snapshot: String    // snap_<snapshot>.gz
+    let index: Int          // the game's venue index (SELECT TRACK, s8 0x8014978C)
     let kind: VenueKind
-    let note: String        // provenance of the start state
 }
 
-let allVenues: [Venue] = [
-    Venue(name: "TRACK 1", mesh: "track1", snapshot: "t1_car00", kind: .race, note: "start grid, pre-GO (docs/050 car_NN_race)"),
-    Venue(name: "TRACK 2", mesh: "track2", snapshot: "track2", kind: .race, note: "in race t=13.1s (docs/050)"),
-    Venue(name: "TRACK 3", mesh: "track3", snapshot: "track3", kind: .race, note: "in race t=12.9s (docs/050)"),
-    Venue(name: "TRACK 4", mesh: "track4", snapshot: "track4", kind: .race, note: "in race t=11.4s (rdram_T4)"),
-    Venue(name: "TRACK 5", mesh: "track5", snapshot: "track5", kind: .race, note: "in race t=13.1s (docs/050)"),
-    Venue(name: "TRACK 6", mesh: "track6", snapshot: "track6", kind: .race, note: "in race t=13.2s (docs/050)"),
-] + (1...8).map { Venue(name: "BATTLE \($0)", mesh: "battle\($0)", snapshot: "battle\($0)", kind: .battle, note: "battle t=13s (docs/050)") }
-  + (1...4).map { Venue(name: "STUNT \($0)", mesh: "stunt\($0)", snapshot: "stunt\($0)", kind: .stunt, note: "stunt t=0.5s (docs/053)") }
-  + [Venue(name: "OBSTACLE 1", mesh: "obstacle1", snapshot: "obstacle1", kind: .obstacle, note: "t=0.7s (docs/053)")]
+/// The 19 venues in the game's own index order (0-5 tracks, 6-13 battle arenas,
+/// 14-17 stunt arenas, 18 obstacle course; docs/075 sec. 2).
+let allVenues: [Venue] = (1...6).map { Venue(name: "TRACK \($0)", mesh: "track\($0)", index: $0 - 1, kind: .race) }
+  + (1...8).map { Venue(name: "BATTLE \($0)", mesh: "battle\($0)", index: $0 + 5, kind: .battle) }
+  + (1...4).map { Venue(name: "STUNT \($0)", mesh: "stunt\($0)", index: $0 + 13, kind: .stunt) }
+  + [Venue(name: "OBSTACLE 1", mesh: "obstacle1", index: 18, kind: .obstacle)]
+
+/// The standalone start (docs/075): the request for a venue / the menus.
+func standaloneRequest(venue: Int, car: Int) -> GcbStandaloneReq {
+    var rq = GcbStandaloneReq(); gcb_standalone_venue(Int32(venue), Int32(car), &rq); return rq
+}
+func standaloneRequest(stop: Int32) -> GcbStandaloneReq {
+    var rq = GcbStandaloneReq(); rq.stop = stop; return rq
+}
+func gcbError(_ i: GcbStandaloneInfo) -> String {
+    withUnsafeBytes(of: i.error) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+}
 
 /// ROM -> app frame. ROM world: x east, y up, z south. App: x east, y = ROM z, z up.
 @inline(__always) func romToApp(_ x: Float, _ y: Float, _ z: Float) -> SIMD3<Float> { SIMD3(x, z, y) }
@@ -69,51 +78,46 @@ final class GameCore {
         }
     }
 
-    /// Start-state images live in <resources>/start (ResourceFolder).
-    static func resourceURL(_ name: String, _ ext: String) -> URL? { ResourceFolder.file("start", "\(name).\(ext)") }
-
-    /// Load a venue's start state. On Track 1 every car has its own captured
-    /// start grid (car index 0..12); other venues run the car that was
-    /// captured there (gcb_car_body(0) tells which).
+    /// Start a venue from the game's own code (docs/075): power-on boot, the
+    /// game's menus up to SELECT TRACK, the menus' outputs for this venue and
+    /// car (gamecore/race/race_menu.c), the game's own race load; the session
+    /// starts on the first race frame (pre-GO grid). car = the game's car index
+    /// (0-12, the car-name table order).
     @discardableResult
     func load(venue v: Venue, car: Int) -> Bool {
         venue = v
-        var ok = false
-        if v.mesh == "track1" {
-            let c = max(0, min(12, car))
-            guard let base = Self.resourceURL("snap_t1_car00", "gz") else { return fail("snap_t1_car00.gz missing") }
-            if c == 0 {
-                ok = gcb_load_snapshot(base.path) == 8 * 1024 * 1024
-            } else if let x = Self.resourceURL(String(format: "snap_t1_car%02d.xor", c), "gz") {
-                ok = gcb_load_snapshot_xor(base.path, x.path) == 8 * 1024 * 1024
-            }
-        } else if let u = Self.resourceURL("snap_\(v.snapshot)", "gz") {
-            ok = gcb_load_snapshot(u.path) == 8 * 1024 * 1024
+        var rq = standaloneRequest(venue: v.index, car: max(0, min(max(romCarNames.count, 1) - 1, car)))
+        var info = GcbStandaloneInfo()
+        let t0 = CACurrentMediaTime()
+        guard gcb_standalone_start(ResourceFolder.url.path, &rq, &info) == 0 else {
+            return fail("standalone start failed for \(v.name): \(gcbError(info))")
         }
-        if !ok { return fail("snapshot load failed for \(v.name)") }
         menuStateLoaded = false
         carIndex = Int(gcb_car_body(Int32(gcb_player_car())))
         frame = 0
         loaded = true
-        log("[gamecore] \(v.name): \(v.note); player car body \(carIndex) (\(carName(carIndex))), cars \(gcb_num_cars()), track id \(gcb_track_id())")
+        log(String(format: "[gamecore] %@: started by the game's own race load (field %u, %u game frames, state %08X, %.2f s); player car body %d (%@), cars %d, track id %d",
+                   v.name, info.field, info.frames, info.state, CACurrentMediaTime() - t0, carIndex, carName(carIndex), gcb_num_cars(), gcb_track_id()))
         return true
     }
 
-    /// Menus: the main-menu RDRAM image with the menu song playing
-    /// (Resources/start/snap_menu_music.gz, docs/061 P5). From here the
-    /// decompiled MusyX engine plays the music (gcb_audio_vi_tick per tick).
-    /// Not a race: `loaded` stays false.
+    /// Menus: the game's own main menu (docs/075: power-on boot from the
+    /// resources folder to the main menu, the menu song started by the game).
+    /// From here the decompiled MusyX engine plays the music (gcb_audio_vi_tick
+    /// per tick). Not a race: `loaded` stays false.
     private(set) var menuStateLoaded = false
     @discardableResult
     func loadMenuState() -> Bool {
         loaded = false
-        guard let u = Self.resourceURL("snap_menu_music", "gz"), gcb_load_snapshot(u.path) == 8 * 1024 * 1024 else {
+        var rq = standaloneRequest(stop: Int32(GCB_SA_MAINMENU))
+        var info = GcbStandaloneInfo()
+        guard gcb_standalone_start(ResourceFolder.url.path, &rq, &info) == 0 else {
             menuStateLoaded = false
-            log("[gamecore] menu state snap_menu_music.gz missing: menus are silent (scripts/make_snapshots.sh)")
+            log("[gamecore] main menu start failed: \(gcbError(info)): menus are silent")
             return false
         }
         menuStateLoaded = true
-        log("[gamecore] menu state loaded (main menu, song 6): menu music from the decompiled MusyX engine")
+        log(String(format: "[gamecore] main menu reached by the game's own boot (field %u, %u game frames): menu music from the decompiled MusyX engine", info.field, info.frames))
         return true
     }
     /// One VI frame of the audio side without the sim (menus).
@@ -181,22 +185,24 @@ final class GameCore {
 func carName(_ i: Int) -> String { (0..<romCarNames.count).contains(i) ? romCarNames[i] : "CAR \(i)" }
 
 /// Car names = the game's own text, read at run time (nothing compiled in):
-/// the ROM's car-name pointer table at 0x80110D70 (-> strings 0x8011FA5C..,
-/// docs/050) in the Track 1 start image Resources/start/snap_t1_car00.gz,
-/// one entry per Track 1 car start state present (snap_t1_car00 + carNN.xor).
-/// The live mirror is not touched (gcb_snapshot_read).
+/// the car-name pointer table at 0x80110D70 (-> strings 0x8011FA5C.., docs/050)
+/// in the game's initial data section (resources folder, gcb_resource_ram_read;
+/// no snapshot, the live mirror is not touched). The table ends where its
+/// entries stop pointing at strings of the image data (13 cars; the next word
+/// is a float).
 let romCarNames: [String] = {
-    guard let base = GameCore.resourceURL("snap_t1_car00", "gz") else { return [] }
-    var n = 1
-    while GameCore.resourceURL(String(format: "snap_t1_car%02d.xor", n), "gz") != nil { n += 1 }
     let lo: UInt32 = 0x80110000, size = 0x10000
     var buf = [UInt8](repeating: 0, count: size)
-    guard gcb_snapshot_read(base.path, lo, &buf, size) == size else { return [] }
+    guard gcb_resource_ram_read(ResourceFolder.url.path, lo, &buf, size) == size else { return [] }
     func r32(_ a: UInt32) -> UInt32 { let o = Int(a - lo); return buf[o..<o+4].reduce(0) { $0 << 8 | UInt32($1) } }
-    return (0..<n).compactMap { i in
+    var out: [String] = []
+    for i in 0..<64 {
         let p = r32(0x80110D70 + UInt32(i) * 4)
-        guard p >= lo, p < lo + UInt32(size) else { return nil }
+        guard p >= lo, p < lo + UInt32(size) else { break }
         let o = Int(p - lo)
-        return String(decoding: buf[o...].prefix { $0 != 0 }.prefix(24), as: UTF8.self)
+        let s = buf[o...].prefix { $0 != 0 }.prefix(24)
+        guard !s.isEmpty, s.allSatisfy({ $0 >= 0x20 && $0 < 0x7F }) else { break }
+        out.append(String(decoding: s, as: UTF8.self))
     }
+    return out
 }()

@@ -1,0 +1,57 @@
+# gamecore/wave2/ui/test/cases_designed.txt — hand-designed lines (not generated), run by test.sh
+# in the shared-driver evidence step (tools/port/w2_evidence.sh, docs/059; os=1 lines use
+# test/os_stubs.txt). docs/073 sec. 13: the call-signature fixes of the fixport pass.
+#
+# playgame_state_change 0x800CA3B4 (overrides/playgame_state_change.c): the inlined
+# display_enable frees the resident overlay block 0x8038A400 through the heap free 0x80095FD8
+# (a1 = 0x8038A400, a2 = 0). State transitions 1/2/4 call display_enable(1) (image B
+# resident: flag 0x8011ED04 set, 0x801174C0 == 0); state 8 calls display_enable(0) (image A
+# resident: flag 0x8011ED00 set, 0x801174C0 != 0) — the path the playable attract run died
+# on at field 601. Pokes: 0x801174B8 = the requested state; 0x8002EB70 = 0 (the s16 that
+# tire_compound_set 0x800A5BB8 spins on until another thread clears it). os=1: osRecvMesg /
+# osJamMesg return at once. stopat=0x800A0FDC:1 = NextMaxPath, called by PrevMaxPath right
+# after the free (the overlay reload): RDRAM compared there, the free's effects included.
+# The previous port (1-parameter heap-free copy, 1-argument block lookup) FAILs all of them.
+# (rdram_true_now.bin is not used: the ROM itself faults in the block lookup on it.)
+direct playgame_state_change ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz poke=0x801174B8:4:1,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz poke=0x801174B8:4:2,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz poke=0x801174B8:4:4,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x801174B8:4:1,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x801174B8:4:2,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x801174B8:4:4,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/rdram_T4.bin poke=0x801174B8:4:1,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/rdram_T4.bin poke=0x801174B8:4:2,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/rdram_T4.bin poke=0x801174B8:4:4,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/rdram_menu.bin poke=0x801174B8:4:1,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/rdram_menu.bin poke=0x801174B8:4:2,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/rdram_menu.bin poke=0x801174B8:4:4,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/rdram_true_race.bin poke=0x801174B8:4:1,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/rdram_true_race.bin poke=0x801174B8:4:2,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/rdram_true_race.bin poke=0x801174B8:4:4,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/menu_dl_main_ds.bin poke=0x801174B8:4:8,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/rdram_carselect.bin poke=0x801174B8:4:8,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+direct playgame_state_change ${M64CTL}/rdram_carselect_ds.bin poke=0x801174B8:4:8,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
+#
+# countdown 0x800FBF88 (overrides/countdown.c): speed_set 0x800C9210(f20 = 0.0, f22 = 3.0,
+# s1 = 1, s2 = 0). Pokes reach the state-0x400000 block: start 0x8014401C = 0, now
+# 0x801543CC = 1000.0 (> start + 3.0), 0x8013FECB = 0, 0x80142699 = 0, every car's byte +239
+# set (0x80152907, 8 x 952). Mode 0x8014A110 in {0,1,3}: first call site; mode 2 with the VI
+# deadline 0x8002EB9C = 0 (viDeadlinePassed): second call site. The previous port (no
+# arguments) FAILs all of them (3 bytes at 0x80142DE0).
+direct countdown ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz poke=0x8014A110:4:0,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
+direct countdown ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz poke=0x8014A110:4:1,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
+direct countdown ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz poke=0x8014A110:4:3,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
+direct countdown ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x8014A110:4:0,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
+direct countdown ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x8014A110:4:1,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
+direct countdown ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x8014A110:4:3,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
+direct countdown ${M64CTL}/rdram_T4.bin poke=0x8014A110:4:0,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
+direct countdown ${M64CTL}/rdram_T4.bin poke=0x8014A110:4:1,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
+direct countdown ${M64CTL}/rdram_T4.bin poke=0x8014A110:4:3,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
+direct countdown ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz poke=0x8014A110:4:2,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x8002EB9C:4:0 os=1  # designed: speed_set(0, 3.0, 1, 0), second call site (viDeadlinePassed)
+direct countdown ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x8014A110:4:2,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x8002EB9C:4:0 os=1  # designed: speed_set(0, 3.0, 1, 0), second call site (viDeadlinePassed)
+direct countdown ${M64CTL}/rdram_T4.bin poke=0x8014A110:4:2,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x8002EB9C:4:0 os=1  # designed: speed_set(0, 3.0, 1, 0), second call site (viDeadlinePassed)
+# func_800D6160 (IPA t0 = 0): state 0x100000, stopped at func_800FBE60, the next call. Not
+# discriminating (an unfilled t0 is 0 too); evidence that the explicit argument agrees.
+direct countdown ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz poke=0x801174B4:4:0x100000 os=1 stopat=0x800FBE60:1  # designed: func_800D6160(t0 = 0)
+direct countdown ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x801174B4:4:0x100000 os=1 stopat=0x800FBE60:1  # designed: func_800D6160(t0 = 0)
+direct countdown ${M64CTL}/rdram_T4.bin poke=0x801174B4:4:0x100000 os=1 stopat=0x800FBE60:1  # designed: func_800D6160(t0 = 0)

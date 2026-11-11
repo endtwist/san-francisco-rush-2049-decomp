@@ -29,6 +29,9 @@ typedef struct {
 /* Start-up: runtime + merged registries (wave 1 + wave 2 + hand adapters). */
 int  gcb_init(void);
 /* Load an 8 MB RDRAM image (raw .bin, or gzip .bin.gz). Returns bytes or -1. */
+/* RDRAM image files: DEVELOPMENT TOOLS / TEST FIXTURES ONLY (dumps/, docs/075 sec. 7).
+ * The app never calls them: its sessions start from the game's own code
+ * (gcb_standalone_start below). */
 long gcb_load_snapshot(const char *path);
 /* Load base image then XOR a second gzip image over it (Track 1 car variants,
  * scripts/make_snapshots.sh). */
@@ -163,6 +166,19 @@ long gcb_session(void);          /* start-image loads so far (frames of differen
 /* frame sync 0x800C9AE0 calls / blocking waits the main thread served (docs/061 P6) */
 long gcb_framesync_calls(void);
 long gcb_framesync_blocks(void);
+/* docs/061 P7: frame-sync waits whose retrace branch was not taken (should be
+ * 0), fields between frames whose ROM retrace branch WOULD have been taken
+ * (the host's 2-fields-per-frame assumption; should be 0), the frame phase
+ * (parity of the ticks since load, -1 unknown), main-thread messages handled
+ * [2750, 2 (task done), 1 (retrace), other] */
+long gcb_framesync_notaken(void);
+long gcb_framesync_early(void);
+int  gcb_framesync_phase(void);
+void gcb_main_thread_counts(long o[4]);
+/* tools/gate/main_thread_oracle.c: one main-queue message through the ROM
+ * statements of world_trigger_activate 0x800EE5DC (frame_drawn: the 2750 end is
+ * owed). Returns the message type, -1 if the queue is empty. */
+int  gcb_test_main_thread_msg(int frame_drawn);
 
 /* ---- draw-time HLE interpolation (docs/065 sec. 17, docs/061 P6) ----
  * gcb_hle_build_ex also returns the frame's blend copy (vertices + per-vertex
@@ -209,6 +225,54 @@ int  gcb_boot_start(const char *resources_dir);
 int  gcb_booted(void);
 long gcb_boot_tick(void);
 void gcb_boot_info(GcbBootInfo *out);
+
+
+/* ---- standalone start (docs/075): no snapshot, no ROM ----
+ * A venue starts from the game's OWN code: power-on boot from the resources
+ * folder (gamecore/boot boot_run), the game's title / main menu / players
+ * screen / SELECT MODE (real C) driven by a pad script, then at SELECT TRACK
+ * the outputs of SELECT TRACK and car select (gamecore/race/race_menu.c, the
+ * ROM statements of 0x8038E5DC / 0x803A0FD8 / 0x803A1EAC, labelled scaffolding
+ * until the front-end lane ports them) and the car-select confirm's request
+ * 0x40000; then the game's own race load (0x800CA3B4 -> 0x800FBF88 ->
+ * 0x800FB2C8 -> ...) until the first race frame (state 0x200000). Runs in a
+ * forked child (boot_run is exclusive per process: it installs blocking OS
+ * entries); the parent gets the child's mirror at the stop point. */
+typedef struct { uint32_t addr; uint32_t size; uint32_t value; } GcbPoke;
+enum { GCB_SA_MAINMENU = 0, GCB_SA_GRID = 1, GCB_SA_MODESELECT = 2 };
+enum { GCB_SA_RACE = 0, GCB_SA_STUNT = 1, GCB_SA_BATTLE = 2 };   /* SELECT MODE path */
+typedef struct {
+    int stop;                     /* GCB_SA_MAINMENU (field 410) / GCB_SA_MODESELECT (field 530) / GCB_SA_GRID */
+    int grid_delay;               /* extra VI fields after the first race frame */
+    int max_fields;               /* 0 = 3000 */
+    int path;                     /* GCB_SA_RACE (SINGLE RACE, 1 player) / _STUNT (1) / _BATTLE (2 players) */
+    int venue;                    /* 0-5 TRACK 1-6, 6-13 BATTLE 1-8, 14-17 STUNT 1-4, 18 OBSTACLE 1 */
+    int car[4];                   /* car per human player */
+    const GcbPoke *pokes; int npokes;   /* development: extra writes at SELECT TRACK (normally 0) */
+} GcbStandaloneReq;
+typedef struct {
+    int      ok;                  /* 1: the mirror holds the stop state */
+    uint32_t field, frames, state;    /* VI field, game_loop passes, 0x801174B4 at the stop */
+    uint32_t inject_field, grid_field;
+    int      stubs;               /* loud stubs reached (distinct) */
+    uint32_t stub_addr[16];
+    char     error[160];
+} GcbStandaloneInfo;
+/* the request for one app venue (path / venue / humans as docs/075 sec. 2.3) */
+void gcb_standalone_venue(int venue, int car, GcbStandaloneReq *out);
+/* fork + run; the parent's mirror becomes the child's at the stop point (a new
+ * session, as a load). 0 ok, -1 error (info->error). The last few start states
+ * are kept in memory (deterministic; requests without pokes). */
+int  gcb_standalone_start(const char *resources_dir, const GcbStandaloneReq *rq, GcbStandaloneInfo *info);
+/* bytes [addr, addr+len) of that start state, live mirror untouched. len or -1. */
+long gcb_standalone_read(const char *resources_dir, const GcbStandaloneReq *rq, uint32_t addr, void *out, long len);
+/* the same in THIS process (exclusive: boot_run installs blocking entries; for
+ * tools and the child). */
+int  gcb_standalone_run(const char *resources_dir, const GcbStandaloneReq *rq, GcbStandaloneInfo *info);
+/* bytes [addr, addr+len) of the game's initial RDRAM image as the resources
+ * folder defines it (code-image data sections; no boot run, live mirror
+ * untouched). len or -1. */
+long gcb_resource_ram_read(const char *resources_dir, uint32_t addr, void *out, long len);
 
 /* counters for the debug overlay */
 long  gcb_port_calls(void);

@@ -82,6 +82,12 @@ blendtest: $(BUILD)/test_blend
 $(BUILD)/test_blend: $(TOOLS)/test_blend.c $(BUILD)/librender.a $(HERE)/rdl.h $(TRK)
 	$(CC) $(CFLAGS) -Wno-sign-compare -I$(HERE) -o $@ $(TOOLS)/test_blend.c $(TRK) $(BUILD)/librender.a -lz -lm
 
+# docs/061 P7: mid-point blend vs an independent double-precision reference.
+# BLEND_SRC (optional): a (mutated) rdl_blend.c linked ahead of librender.a.
+blendmid: $(BUILD)/test_blend_mid
+$(BUILD)/test_blend_mid: $(TOOLS)/test_blend_mid.c $(BUILD)/librender.a $(HERE)/rdl.h $(TRK) FORCE
+	$(CC) $(CFLAGS) -Wno-sign-compare -I$(HERE) -o $@ $(TOOLS)/test_blend_mid.c $(BLEND_SRC) $(TRK) $(BUILD)/librender.a -lz -lm
+
 clean:
 	rm -rf $(BUILD)
-.PHONY: all clean replay live oracle tmemtest blendtest FORCE
+.PHONY: all clean replay live oracle tmemtest blendtest blendmid FORCE

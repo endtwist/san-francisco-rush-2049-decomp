@@ -1,36 +1,47 @@
 import XCTest
 import GameCoreBridge
 
-/// gamecore-in-the-app checks (docs/061). Start states come from the single
-/// resources folder, Rush2049-Mac/Resources/start (scripts/make_snapshots.sh).
+/// gamecore-in-the-app checks (docs/061). Every start state comes from the
+/// game's own code (docs/075): power-on boot from the single resources folder
+/// Rush2049-Mac/Resources, the game's menus, the game's race load
+/// (gcb_standalone_start); no RAM snapshot.
 final class GameCoreTests: XCTestCase {
     static let res = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        .appendingPathComponent("../../Resources/start").standardized.path
+        .appendingPathComponent("../../Resources").standardized.path
     static let all = Int32(GCB_STEP_INPUT | GCB_STEP_RACE | GCB_STEP_AI)
+    static let venues = ["track1": 0, "track2": 1, "track3": 2, "track4": 3, "track5": 4, "track6": 5,
+                         "battle1": 6, "battle2": 7, "battle3": 8, "battle4": 9, "battle5": 10, "battle6": 11, "battle7": 12, "battle8": 13,
+                         "stunt1": 14, "stunt2": 15, "stunt3": 16, "stunt4": 17, "obstacle1": 18]
 
-    override func setUp() { gcb_init(); gcb_resources_init("\(Self.res)/..") }   // cartridge reads -> Resources/data
+    override func setUp() { gcb_init(); gcb_resources_init(Self.res) }   // cartridge reads -> Resources/data
 
-    func load(_ name: String) {
-        XCTAssertEqual(gcb_load_snapshot("\(Self.res)/snap_\(name).gz"), 8 * 1024 * 1024, name)
+    /// the game's own start of a venue (first race frame), car c
+    func load(_ name: String, car: Int32 = 0) {
+        var rq = GcbStandaloneReq(); gcb_standalone_venue(Int32(Self.venues[name]!), car, &rq)
+        var info = GcbStandaloneInfo()
+        XCTAssertEqual(gcb_standalone_start(Self.res, &rq, &info), 0, name)
+        XCTAssertEqual(info.state, 0x200000, "\(name): first race frame")
+    }
+    /// tick to GO (state 0x400000) with gas held
+    func toGo() {
+        for _ in 0..<900 where gcb_ru32(0x801174B4) & 0x400000 == 0 { gcb_set_pad(0, 0x8000, 0, 0); gcb_step(Self.all) }
+        XCTAssertNotEqual(gcb_ru32(0x801174B4) & 0x400000, 0, "GO reached")
     }
 
-    /// Every venue snapshot loads, has the player car and the expected track id.
+    /// Every venue starts, has the player car and the expected track id.
     func testAllVenuesLoad() {
-        let ids: [String: Int16] = ["track2": 24, "track3": 25, "track4": 26, "track5": 27, "track6": 33, "t1_car00": 15]
-        for v in ["t1_car00", "track2", "track3", "track4", "track5", "track6",
-                  "battle1", "battle2", "battle3", "battle4", "battle5", "battle6", "battle7", "battle8",
-                  "stunt1", "stunt2", "stunt3", "stunt4", "obstacle1"] {
+        let ids: [String: Int16] = ["track2": 24, "track3": 25, "track4": 26, "track5": 27, "track6": 33, "track1": 15]
+        for v in Self.venues.keys.sorted() {
             load(v)
             XCTAssertGreaterThanOrEqual(gcb_num_cars(), 1, v)
             if let id = ids[v] { XCTAssertEqual(Int16(gcb_track_id()), id, v) }
         }
     }
 
-    /// Track 1 car variants: XOR images give the selected car body in slot 0.
+    /// Track 1 car selection: the car-select outputs give the selected car body in slot 0.
     func testTrack1CarSelection() {
-        for c in 1...12 {
-            let x = String(format: "\(Self.res)/snap_t1_car%02d.xor.gz", c)
-            XCTAssertEqual(gcb_load_snapshot_xor("\(Self.res)/snap_t1_car00.gz", x), 8 * 1024 * 1024)
+        for c in 0...12 {
+            load("track1", car: Int32(c))
             XCTAssertEqual(Int(gcb_car_body(0)), c)
         }
     }
@@ -40,8 +51,9 @@ final class GameCoreTests: XCTestCase {
     /// straight (-x) and stays on the road surface (y ~ 531 ft). AI runs so
     /// the grid car ahead drives off (with AI frozen the player rams it).
     func testPlayerDrivesOnTrack1() {
-        load("t1_car00")
+        load("track1")
         var c0 = GcbCar(); gcb_car(0, &c0)
+        toGo()
         for _ in 0..<240 { gcb_set_pad(0, 0x8000, 0, 0); gcb_step(Int32(GCB_STEP_INPUT | GCB_STEP_RACE | GCB_STEP_AI)) }
         var c1 = GcbCar(); gcb_car(0, &c1)
         XCTAssertLessThan(c1.pos.0, c0.pos.0 - 100, "car moved west along the start straight")
@@ -56,7 +68,7 @@ final class GameCoreTests: XCTestCase {
     /// locks a place and records a finish time. The pre-docs/064 version ran
     /// with AI frozen (a host switch the ROM does not have); it is gone.
     func testOneLapFinishAIOn() {
-        XCTAssertEqual(gcb_load_snapshot_xor("\(Self.res)/snap_t1_car00.gz", "\(Self.res)/snap_t1_car05.xor.gz"), 8 * 1024 * 1024)
+        load("track1", car: 5)
         gcb_set_laps_to_win(1)
         let skipped0 = gcb_ai_skipped()
         var c = GcbCar()
@@ -82,6 +94,7 @@ final class GameCoreTests: XCTestCase {
     /// schedule period, and the player's equals it.
     func testSimStepDrivesTicks() {
         load("track2")
+        toGo()
         let t0 = Int32(bitPattern: gcb_ru32(0x80143FF4))
         for _ in 0..<30 { gcb_set_pad(0, 0x8000, 0, 0); gcb_step(Self.all) }
         let t1 = Int32(bitPattern: gcb_ru32(0x80143FF4))
@@ -101,9 +114,10 @@ final class GameCoreTests: XCTestCase {
     /// engine keeps posting a task every frame on the start image, no fault.
     func testAudioDrivenPerTick() throws {
         gcb_audio_init(48000, 1)
-        XCTAssertGreaterThanOrEqual(gcb_resources_init("\(Self.res)/.."), 2, "Resources/data (make_resources.py): boot.bin + sample bank")
-        try XCTSkipUnless(FileManager.default.fileExists(atPath: "\(Self.res)/snap_menu_music.gz"), "snap_menu_music.gz missing")
-        load("menu_music")
+        XCTAssertGreaterThanOrEqual(gcb_resources_init(Self.res), 2, "Resources/data: sample bank + boot ipl3 sections")
+        var rq = GcbStandaloneReq(); rq.stop = Int32(GCB_SA_MAINMENU)
+        var info = GcbStandaloneInfo()
+        XCTAssertEqual(gcb_standalone_start(Self.res, &rq, &info), 0, "the game's main menu")
         let t0 = gcb_audio_tasks(), f0 = gcb_audio_faults()
         var buf = [Float](repeating: 0, count: 2 * 4096)
         var peak: Float = 0, frames = 0
@@ -133,7 +147,7 @@ final class GameCoreTests: XCTestCase {
         load("track2")
         var h: UInt64 = 0, task: UInt32 = 0, src: Int32 = 0, len = 0
         let n = gcb_hle_frame(&h, &task, &src, &len)
-        XCTAssertGreaterThan(n, 100, "draws")
+        XCTAssertGreaterThan(n, 50, "draws (the frame the VI shows at the first race frame: 76 on Track 2)")
         XCTAssertEqual(src, 2, "VI-displayed task of the captured image")
         XCTAssertGreaterThan(len, 100_000, "packed RDLF frame built")
         let h1 = h, task1 = task
@@ -210,13 +224,24 @@ final class GameCoreTests: XCTestCase {
         XCTAssertEqual(gcb_framesync_calls() - fs0, 12, "ROM frame sync 0x800C9AE0 once per game frame")
     }
 
-    /// Steering through the ROM input chain turns the car.
+    /// Steering through the ROM input chain turns the car: from GO, 90 ticks of
+    /// gas, then 60 ticks of gas + stick right; the heading (body nose axis = row 2
+    /// of M) turns by more than 10 degrees, a run without the stick by less than 2.
     func testSteeringTurnsCar() {
-        load("track2")
-        for f in 0..<120 { gcb_set_pad(0, 0x8000, f > 30 ? 80 : 0, 0); gcb_step(Int32(GCB_STEP_INPUT | GCB_STEP_RACE)) }
-        var c = GcbCar(); gcb_car(0, &c)
-        XCTAssertGreaterThan(abs(c.vel.2), 10, "lateral (z) velocity after steering")
-        XCTAssertGreaterThan(c.steer, 0.5)
+        func heading(_ steer: Int8) -> (Float, Float) {
+            load("track2")
+            toGo()
+            for _ in 0..<90 { gcb_set_pad(0, 0x8000, 0, 0); gcb_step(Int32(GCB_STEP_INPUT | GCB_STEP_RACE)) }
+            var a = GcbCar(); gcb_car(0, &a)
+            for _ in 0..<60 { gcb_set_pad(0, 0x8000, steer, 0); gcb_step(Int32(GCB_STEP_INPUT | GCB_STEP_RACE)) }
+            var b = GcbCar(); gcb_car(0, &b)
+            let d = max(-1, min(1, a.M.6 * b.M.6 + a.M.7 * b.M.7 + a.M.8 * b.M.8))
+            return (acos(d) * 180 / .pi, b.steer)
+        }
+        let (turned, steer) = heading(80), (straight, _) = heading(0)
+        XCTAssertGreaterThan(turned, 10, "heading change with the stick (deg)")
+        XCTAssertLessThan(straight, 2, "heading change without the stick (deg)")
+        XCTAssertGreaterThan(steer, 0.5)
     }
 
     /// Hand ports (gamecore/physics car_pre_phase + car_integrate) and the
@@ -239,6 +264,7 @@ final class GameCoreTests: XCTestCase {
     /// Race logic: the race clock advances 1/60 s per step and HUD text comes out.
     func testRaceClockAndHud() {
         load("track2")
+        toGo()
         let t0 = gcb_race_time()
         for _ in 0..<60 { gcb_set_pad(0, 0x8000, 0, 0); gcb_step(Int32(GCB_STEP_INPUT | GCB_STEP_RACE)) }
         XCTAssertEqual(gcb_race_time() - t0, 1.0, accuracy: 0.001)

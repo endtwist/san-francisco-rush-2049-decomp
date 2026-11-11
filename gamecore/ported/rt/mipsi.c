@@ -9,6 +9,11 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <setjmp.h>
+#define fd_set mipsi_sys_fd_set      /* the interpreter has its own fd_set() */
+#include <signal.h>
+#include <sys/time.h>
+#undef fd_set
 
 uint8_t *mipsi_mem;
 uint8_t *mipsi_cov;                  /* ROM coverage bits (see mipsi.h), NULL = off */
@@ -462,8 +467,63 @@ static void step(MipsCpu *c, uint32_t *npc_p, int *in_delay, uint32_t *delay_tar
     *npc_p = npc;
 }
 
+/* ---- per-case watchdog of the C side (docs/059 sec. 15) -------------------
+ * The ROM side is bounded by mipsi_call's instruction budget; the C side of a
+ * differential (a port, a hand port, a mutant) is not. Every validation driver
+ * that links this file arms `pp_fault_jmp` (pp_registry.c) around its C run and
+ * runs its REF side here with it disarmed. So: a SIGPROF tick every
+ * WD_TICK_MS of process CPU; the tick resets the count whenever the C side is
+ * not running (pp_fault_jmp NULL), the jmp_buf changed, or a driver-level
+ * mipsi_call started since the last tick (mipsi_wd_gen); once one C run has
+ * used PP_CASE_SECONDS of CPU (default 60, 0 = off) the tick fails it like a
+ * fault: pp_fault_msg = "oracle watchdog: ...", longjmp(*pp_fault_jmp) — the
+ * driver records a CAND fault, i.e. FAIL, and goes on with the next case (an
+ * infinite-loop mutant is killed instead of hanging the run). Installed by the
+ * first mipsi_call; never in production (production links no mipsi). Weak
+ * references: a tool linking mipsi without pp_registry.c just never fires. */
+extern jmp_buf *pp_fault_jmp __attribute__((weak));
+extern char pp_fault_msg[200] __attribute__((weak));
+#define WD_TICK_MS 250
+volatile unsigned long mipsi_wd_gen, mipsi_wd_fired;
+static volatile unsigned long wd_seen_gen, wd_ticks;
+static void *volatile wd_seen_jmp;
+static long wd_limit_ticks = -1;
+static void wd_tick(int sig)
+{
+    (void)sig;
+    jmp_buf *j = &pp_fault_jmp ? pp_fault_jmp : NULL;
+    if (!j || (void *)j != wd_seen_jmp || mipsi_wd_gen != wd_seen_gen) {
+        wd_seen_jmp = j; wd_seen_gen = mipsi_wd_gen; wd_ticks = 0; return;
+    }
+    if ((long)++wd_ticks < wd_limit_ticks) return;
+    wd_ticks = 0; mipsi_wd_fired++;
+    if (&pp_fault_msg) {
+        static const char m[] = "oracle watchdog: C side exceeded the per-case CPU limit PP_CASE_SECONDS (infinite loop?)";
+        memcpy(pp_fault_msg, m, sizeof m);
+    }
+    pp_fault_jmp = NULL;   /* the driver re-arms per run */
+    longjmp(*j, 1);
+}
+void mipsi_watchdog_install(void)
+{
+    if (wd_limit_ticks >= 0) return;
+    const char *e = getenv("PP_CASE_SECONDS");
+    double sec = e && *e ? atof(e) : 60.0;
+    wd_limit_ticks = sec > 0 ? (long)(sec * 1000.0 / WD_TICK_MS + 0.999) : 0;
+    if (!wd_limit_ticks) return;
+    struct sigaction sa; memset(&sa, 0, sizeof sa);
+    sa.sa_handler = wd_tick;
+    sa.sa_flags = SA_RESTART | SA_NODEFER;   /* NODEFER: longjmp out of the handler leaves SIGPROF unblocked */
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGPROF, &sa, NULL);
+    struct itimerval it = { { 0, WD_TICK_MS * 1000 }, { 0, WD_TICK_MS * 1000 } };
+    setitimer(ITIMER_PROF, &it, NULL);
+}
+
 int mipsi_call(MipsCpu *c, uint32_t addr, uint64_t budget)
 {
+    if (wd_limit_ticks < 0) mipsi_watchdog_install();
+    if (!(&pp_fault_jmp && pp_fault_jmp)) mipsi_wd_gen++;   /* a driver-level (REF) run: new case */
     uint64_t start = c->icount;
     uint32_t saved_ra = (uint32_t)c->r[31];
     c->r[31] = SX32(MIPSI_RET_MAGIC);

@@ -6,8 +6,9 @@ import Metal
 
 // MARK: - In-app numeric check (docs/061 sec 4): RUSH_SELFTEST=physics
 //
-// Same start (Track 1 start grid, car 0 FORMULA 1 pose from the ROM snapshot),
-// same input (full gas, no steering, 300 frames = 5 s at 60 Hz):
+// Same start (Track 1 first race frame, car 0 FORMULA 1, the game's own race
+// load: docs/075), same input (full gas, no steering, 480 ticks = 8 s at 60 Hz;
+// GO comes ~3.5 s after the first race frame):
 //   OLD-DECOMP = the pre-fix RushPhysics harness trajectory (docs/028); the
 //          old Swift approximation column was removed with Sources/Physics
 //          (invented behaviour, moved to Legacy/, docs/061 sec. 0)
@@ -20,18 +21,19 @@ import Metal
 enum SelfTest {
     static func run() -> Int32 {
         let core = GameCore.shared
+        let n = 480
         func romRun(hand: Bool) -> [(Float, SIMD3<Float>)] {
             guard core.load(venue: allVenues[0], car: 0) else { return [] }
             core.aiEnabled = true; core.useHandPhysics = hand   // AI on: the grid car ahead drives off
             var out: [(Float, SIMD3<Float>)] = []
-            for _ in 0..<300 {
+            for _ in 0..<n {
                 core.setPad(buttons: N64Button.A, sx: 0, sy: 0); core.step()
                 let c = core.car(core.playerIndex); out.append((c.speed, c.pos))
             }
             return out
         }
         let rom = romRun(hand: false), hand = romRun(hand: true)
-        guard rom.count == 300, hand.count == 300 else { print("selftest: snapshot load failed"); return 2 }
+        guard rom.count == n, hand.count == n else { print("selftest: venue start failed"); return 2 }
         let start = romToApp(1905.0, 531.1, 1889.0)   // T1 grid pose of car 0 (app frame)
         // OLD-DECOMP: the pre-fix RushPhysics harness trajectory the old app
         // replayed (decomp_trajectory.json, docs/028: [t, E, U, S] at 30 Hz,
@@ -47,7 +49,7 @@ enum SelfTest {
         var csv = "frame,t,old_decomp_dist,rom_speed,rom_x,rom_y,rom_z,hand_equal\n"
         print("frame   t   | OLD-DECOMP dist |  ROM speed  dist | HAND==ROM")
         var allEqual = true
-        for f in 0..<300 {
+        for f in 0..<n {
             let eq = rom[f].0 == hand[f].0 && rom[f].1 == hand[f].1
             allEqual = allEqual && eq
             let t = Float(f + 1) / 60
@@ -58,15 +60,16 @@ enum SelfTest {
             }
         }
         if let p = ProcessInfo.processInfo.environment["RUSH_SELFTEST_OUT"] { try? csv.write(toFile: p, atomically: true, encoding: .utf8) }
-        let moved = rom[299].1.x < start.x - 100 && abs(rom[299].1.z - start.z) < 10
-        print("ROM car moved forward on the road: \(moved); HAND ports == wave-1 ports on all 300 frames: \(allEqual); faults: \(core.faults)")
+        let moved = rom[n - 1].1.x < start.x - 100 && abs(rom[n - 1].1.z - start.z) < 10
+        print("ROM car moved forward on the road: \(moved); HAND ports == wave-1 ports on all \(n) frames: \(allEqual); faults: \(core.faults)")
         return (moved && allEqual) ? 0 : 1
     }
 }
 
 // MARK: - RUSH_SELFTEST=interp: render interpolation (Interp.swift, presentation only)
 //
-// Real ticks on the Track 2 start image (AI on, full gas): every car's pose is
+// Real ticks on Track 2 (the game's own start, docs/075; AI on, full gas, ticked
+// to GO = state 0x400000 first, so that every car drives): every car's pose is
 // recorded after each tick exactly as Game.updateRace does. Checks:
 //   1. update cadence seen in the mirror: the player changes every tick, each
 //      AI car every 2nd tick (race_sim_step round-robin with double dt);
@@ -83,6 +86,9 @@ extension SelfTest {
         func run(query: Bool) -> (ok: Bool, final: [SIMD3<Float>], hashes: [UInt64], log: String) {
             runNo += 1
             guard core.load(venue: allVenues[1], car: 0) else { return (false, [], [], "load failed") }
+            core.aiEnabled = true
+            for _ in 0..<900 where gcb_ru32(0x801174B4) & 0x400000 == 0 { core.setPad(buttons: N64Button.A, sx: 0, sy: 0); core.step() }
+            core.frame = 0
             var hashes: [UInt64] = [gcb_mirror_hash()]
             core.aiEnabled = true
             let ip = PoseInterpolator()
@@ -152,13 +158,15 @@ extension SelfTest {
 // MARK: - RUSH_SELFTEST=audio: menu music from the decompiled MusyX engine (docs/061 P5)
 //
 // Exactly the app's path, headless: the resources folder (gcb_resources_init:
-// sample bank = data/009.bin, no ROM image), the main-menu start image
-// (GameCore.loadMenuState -> snap_menu_music.gz = dumps/musyx/rec/menuwav/
-// rdram_f02400), then per VI frame gcb_audio_vi_tick() and the 48 kHz ring
-// drained as tools/audio/native does. Writes $RUSH_SELFTEST_OUT (default
-// /tmp/rush_selftest_audio48.wav). With RUSH_AUDIO_REF=<native48.wav of
-// tools/audio/native/prove.sh, same frame count> the two must be identical
-// sample for sample. Frames: RUSH_SELFTEST_FRAMES (default 2400 = 40 s).
+// sample bank, no ROM image), the game's own main menu (GameCore.loadMenuState:
+// power-on boot from the resources folder to the main menu at field 410, the
+// menu song started by the game itself; docs/075), then per VI frame
+// gcb_audio_vi_tick() and the 48 kHz ring drained as tools/audio/native does.
+// Writes $RUSH_SELFTEST_OUT (default /tmp/rush_selftest_audio48.wav). With
+// RUSH_AUDIO_REF=<a 48 kHz reference from the same start state, same frame
+// count> the two must be identical sample for sample (the native proof of
+// tools/audio/native/prove.sh starts from the emulator's field 2400 instead).
+// Frames: RUSH_SELFTEST_FRAMES (default 2400 = 40 s).
 extension SelfTest {
     static func audio() -> Int32 {
         let env = ProcessInfo.processInfo.environment
@@ -206,23 +214,31 @@ extension SelfTest {
     }
 }
 
-// MARK: - RUSH_SELFTEST=walls: cars stop at walls (0x800C5644 face contact, docs/067 sec. 10)
+// MARK: - RUSH_SELFTEST=walls: cars stop at walls (0x800C5644 face contact, docs/067 sec. 10, docs/061 P7)
 //
-// The docs/067 end-to-end run inside the app: start image, AI on, full throttle,
-// 900 ticks (stunt 1: stick +50 from tick 200). Asserted per venue: the tick-880
-// position equals docs/067 sec. 10's "port t=880" column within 0.01 per axis
-// (the table prints 2 decimals: 0.005 rounding + margin) and the player stays
+// The docs/067 end-to-end run inside the app: the game's own start (first race
+// frame after the game's race load, car 0; docs/075), AI on, full throttle, 900
+// ticks (stunt 1: stick +50 from tick 200). Asserted per venue: the tick-880
+// position equals the reference below within 0.01 per axis, and the player stays
 // inside the venue (y above the -199.5 bay floor every car fell to while
 // 0x800C5644 was a stub).
+// Reference (docs/075 sec. 5): tools/gate/walls_rom.sh from the same start with
+// the face contact 0x800C5644, the car-reset check 0x800CF69C and the car reset
+// 0x800E543C run as ROM code in mipsi gives the same trajectories (every 20th
+// tick, 4 decimals; dumps/standalone/walls_rom.txt == walls_port.txt) as the
+// production ports. (The docs/061 P7 references were measured from the old
+// mid-race start snapshots and no longer apply.)
 extension SelfTest {
     static func walls() -> Int32 {
         let core = GameCore.shared
         let cases: [(String, Int, Int8, SIMD3<Float>)] = [
-            ("battle1", 0, 0, SIMD3(-520.37, -13.73, 231.39)), ("battle4", 0, 0, SIMD3(365.98, -10.80, -445.70)),
-            ("obstacle1", 0, 0, SIMD3(5252.15, 160.65, -3731.08)), ("stunt1", 200, 50, SIMD3(750.53, 0.52, -387.26)),
-            ("track2", 0, 0, SIMD3(1706.22, 150.52, -2699.61))]
+            ("battle1", 0, 0, SIMD3(-530.3752, -13.7386, 230.9771)),
+            ("battle4", 0, 0, SIMD3(-334.8482, -10.8014, -306.6339)),
+            ("obstacle1", 0, 0, SIMD3(5263.3999, 152.8880, -3739.7688)),
+            ("stunt1", 200, 50, SIMD3(290.0857, 71.6910, -922.9639)),
+            ("track2", 0, 0, SIMD3(1258.3375, 153.3345, -2366.4429))]
         var ok = true
-        print("venue      tick-880 position (ROM x, y, z)      speed faults | docs/067 port t=880")
+        print("venue      tick-880 position (ROM x, y, z)      speed faults | reference (ROM-checked, docs/075 sec. 5)")
         for (name, after, sx, ref) in cases {
             guard let v = allVenues.first(where: { $0.mesh == name }), core.load(venue: v, car: 0) else { print("\(name): load failed"); ok = false; continue }
             core.aiEnabled = true
@@ -238,19 +254,22 @@ extension SelfTest {
             let tol: Float = 0.01
             let dev = max(abs(at880.pos.0 - ref.x), abs(at880.pos.1 - ref.y), abs(at880.pos.2 - ref.z))
             let atRef = dev <= tol
-            ok = ok && inside && atRef
-            print(String(format: "%@ (%9.2f, %8.2f, %9.2f) %6.1f %5d | (%.2f, %.2f, %.2f) max dev %.4f %@  %@", name.padding(toLength: 10, withPad: " ", startingAt: 0) as NSString,
-                         at880.pos.0, at880.pos.1, at880.pos.2, at880.speed, core.faults - f0, ref.x, ref.y, ref.z, dev,
-                         atRef ? "== docs/067" : "DIFFERS from docs/067",
+            let faults = core.faults - f0
+            ok = ok && inside && atRef && faults == 0
+            print(String(format: "%@ (%9.2f, %8.2f, %9.2f) %6.1f %5d | (%.4f, %.4f, %.4f) max dev %.4f %@  %@", name.padding(toLength: 10, withPad: " ", startingAt: 0) as NSString,
+                         at880.pos.0, at880.pos.1, at880.pos.2, at880.speed, faults, ref.x, ref.y, ref.z, dev,
+                         atRef ? "OK" : "DIFFERS",
                          inside ? "inside (min y \(String(format: "%.1f", minY)))" : "FELL OUT (min y \(minY))"))
         }
+        print("walls: \(ok ? "PASS" : "FAIL")")
         return ok ? 0 : 1
     }
 }
 
 // MARK: - RUSH_SELFTEST=framesync: the ROM frame sync 0x800C9AE0 in gcb_step (docs/061 P6, docs/073 sec. 8)
 //
-// Track 2 start image, AI on, full gas, 600 ticks (300 game frames), HLE live on.
+// Track 2 from the game's own start (first race frame, docs/075), AI on, full gas,
+// 600 ticks (300 game frames), HLE live on.
 // Per game frame gcb_step runs the frame sync 0x800C9AE0 (ROM port) with the main
 // thread played around its blocking wait. Checks after every tick:
 //   - the G_SETTILESIZE word at 0x803417E0 (Track 2 texture scroll record, docs/073
@@ -258,7 +277,19 @@ extension SelfTest {
 //     count in the field delta 0x8002EB98);
 //   - after each game frame viUpdateTime's field delta is 2 (osScDeltaTime / seconds per field);
 //   - one frame sync and one served blocking wait per game frame, every live
-//     frame built and ended, 0 faults.
+//     frame built and ended, 0 faults;
+//   - the main thread (docs/061 P7, tools/gate/main_thread_oracle.c): every wait's
+//     retrace branch taken, no field between frames in which the ROM branch would
+//     have been taken, the frame phase found on the first tick, the field delta 2
+//     from the second frame on (the first frame's delta is the boot run's own phase
+//     at the stop point: the fields since the boot's last frame end; the ROM's own
+//     first frames after the race load have 2, 2, 5, 2.. (emulator, docs/075 sec. 5));
+//     per game frame the frame index 0x8015F72D flips and the live task alternates
+//     between the two task records (A, B, A, B: the double buffer), the done toggle
+//     0x801161CC flips once per frame from the second frame on (one gfx task done per
+//     frame; the start state can hold the boot's last task-done message, taken in
+//     the first frame's wait) and 0x80115BCC (not the main thread's) keeps its start
+//     value.
 // With GCB_NO_FRAMESYNC=1 (dev switch: no frame sync at all) the same run must
 // show the stray word (RUSH_SELFTEST_EXPECT_STRAY=1 inverts the verdict): the
 // check discriminates.
@@ -275,15 +306,31 @@ extension SelfTest {
         let fs0 = gcb_framesync_calls(), bl0 = gcb_framesync_blocks(), f0 = core.faults
         var li0 = GcbLiveInfo(); gcb_live_info(&li0)
         var stray = 0, firstStray = -1, badDelta = 0, deltas = [UInt32: Int]()
+        let idx0 = gcb_ru8(0x8015F72D), tog0 = gcb_ru32(0x801161CC), other0 = gcb_ru32(0x80115BCC)
+        var lastFrames = li0.frames, framesSeen = 0, badIdx = 0, badTask = 0, badTog = 0, prevTog = tog0
+        var tasks: [UInt32] = []
+        let ft0 = gcb_framesync_notaken(), fe0 = gcb_framesync_early()
         for t in 1...600 {
             core.setPad(buttons: N64Button.A, sx: 0, sy: 0); core.step()
+            var lt = GcbLiveInfo(); gcb_live_info(&lt)
+            if lt.frames != lastFrames {
+                lastFrames = lt.frames; framesSeen += 1
+                // after frame k (1-based) the index has flipped k times; from frame 2 on the done
+                // toggle flips once per frame (frame k-1's task done message is taken in frame k's wait)
+                if gcb_ru8(0x8015F72D) != idx0 ^ UInt8(framesSeen & 1) { badIdx += 1 }
+                let tog = gcb_ru32(0x801161CC)
+                if framesSeen >= 2 && tog == prevTog { badTog += 1; if badTog <= 3 { print(String(format: "framesync: frame %d (tick %d): done toggle 0x801161CC did not flip (%08X)", framesSeen, t, tog)) } }
+                prevTog = tog
+                tasks.append(lt.task)
+                if tasks.count >= 3 && (tasks[tasks.count - 1] != tasks[tasks.count - 3] || tasks[tasks.count - 1] == tasks[tasks.count - 2]) { badTask += 1 }
+            }
             let w = gcb_ru32(a)
             if w >> 24 != 0xF2 { stray += 1; if firstStray < 0 { firstStray = t; print(String(format: "framesync: tick %d: word at %08X = %08X (opcode byte %02X)", t, a, w, w >> 24)) } }
             // viUpdateTime's field delta, as osScDeltaTime 0x8002EB94 / seconds per field 0x8002AFB8 (0x8002EB98
             // itself is overwritten with the raw counter by the frame end 0x800EDACC, as in the ROM)
             if t % 2 == 0 {
                 let d = UInt32((gcb_rf32(0x8002EB94) / gcb_rf32(0x8002AFB8)).rounded())
-                deltas[d, default: 0] += 1; if d != 2 && t > 2 { badDelta += 1 }   // first frame: the start image's own last-tick phase
+                deltas[d, default: 0] += 1; if d != 2 && t > 2 { badDelta += 1 }   // from the second frame (docs/075 sec. 5)
             }
         }
         var li = GcbLiveInfo(); gcb_live_info(&li)
@@ -296,7 +343,17 @@ extension SelfTest {
             print("framesync: control (GCB_NO_FRAMESYNC=1): stray word reproduced: \(ok)")
             return ok ? 0 : 1
         }
+        let notaken = gcb_framesync_notaken() - ft0, early = gcb_framesync_early() - fe0
+        var mt = [Int](repeating: 0, count: 4)
+        do { var c: (Int, Int, Int, Int) = (0, 0, 0, 0); withUnsafeMutablePointer(to: &c) { $0.withMemoryRebound(to: Int.self, capacity: 4) { gcb_main_thread_counts($0) } }; mt = [c.0, c.1, c.2, c.3] }
+        let other = gcb_ru32(0x80115BCC)
+        print(String(format: "framesync: main thread: phase %d, waits not taken %ld, early fields %ld, messages so far 2750/done/retrace/other %d/%d/%d/%d; frames seen %d: frame index wrong %d, task not alternating %d (tasks %@), done toggle 0x801161CC wrong %d, 0x80115BCC %08X -> %08X",
+                     gcb_framesync_phase(), notaken, early, mt[0], mt[1], mt[2], mt[3], framesSeen, badIdx, badTask,
+                     Set(tasks).sorted().map { String(format: "%08X", $0) }.joined(separator: ","), badTog, other0, other))
         let ok = stray == 0 && badDelta == 0 && fs == 300 && bl == 300 && frames >= 299 && li.faults == 0 && faults == 0
+            && notaken == 0 && early == 0 && gcb_framesync_phase() >= 0 && framesSeen >= 299 && badIdx == 0 && badTask == 0
+            && Set(tasks).count == 2 && badTog == 0 && other == other0
+        print("framesync: \(ok ? "PASS" : "FAIL")")
         return ok ? 0 : 1
     }
 }

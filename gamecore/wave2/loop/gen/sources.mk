@@ -51,7 +51,7 @@ W2_SRCS := \
   gen/func_800F1930.c \
   gen/func_800F207C.c \
   gen/func_800F45F8.c \
-  gen/func_800F87A0.c \
+  overrides/func_800F87A0.c \
   gen/init_state_continue.c \
   gen/debug_stats.c \
   overrides/game_results_update.c \

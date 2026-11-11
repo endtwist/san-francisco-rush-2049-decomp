@@ -65,4 +65,4 @@ func_800D5A04 0 UNTESTED 0/0
 func_800D7634 0 PASS 37/37 
 func_800DB1E0 override
 RaceStateMachine_Update override
-func_800F87A0 0 PASS 20/20 
+func_800F87A0 override # cand 0 + audio_distance_atten(buttons) argument fix (docs/073 sec. 13)

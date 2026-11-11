@@ -1271,3 +1271,32 @@ append-only fields, blend API), `rdl_internal.h`, `rdl_interp.c` (provenance),
 
 `gamecore/render/test.sh`: **ALL PASS** (77 PASS lines; steps 1–13, 14b, 15, 16)
 on GC_BUILD_DIR=/tmp/app-build6.
+
+### 17.6 Mid-points against an independent reference (docs/061 P7)
+
+`test_blend` checks only the endpoints and the no-blend rules: a mutant of the blend
+math itself (slerp weights, lerp direction, projection blend, multiplication order)
+passed it (10 of 28 mutants killed). `tools/render/test_blend_mid.c` (render test.sh
+step 16b, Makefile `blendmid`) recomputes every blended vertex at t = 0.1, 0.25,
+0.37, 0.5, 0.75, 0.9 in double precision from the two recorded `RdlXform`
+records and the 17.2 contract, with a different algorithm: rotation by the log /
+exp map of the relative rotation matrix (Rodrigues; no quaternions), row-norm
+scales with the reflection kept on row 0, w divided out and lerped, the camera
+split the same way, B's viewport; tolerance 2e-4 of the record's magnitude.
+Unblended vertices must be B's records exactly. Because the recorded pairs leave
+branches idle (small rotations take the nlerp branch, w = 1, constant projection,
+centred equal viewports), five designed perturbations of copies of the states run
+as well: A rotated 100°; A / B at -110° / -130° about z (opposite quaternion
+signs: the short-arc flip); A with w = 2; A's projection load 4 % narrower;
+off-centre viewports that differ between A and B.
+
+| pair | blended states | vertices x 6 t | worst error screen / world | designed cases |
+|---|---|---|---|---|
+| track2 | 178 | 17,190 | 1.3e-6 / 8.8e-6 | 5/5 PASS |
+| stunt1 | 163 | 37,116 | 1.2e-5 / 9.7e-6 | 5/5 PASS |
+| battle1 | 121 | 2,070 | 1.0e-5 / 6.4e-6 | 5/5 PASS |
+
+Mutation (`tools/render/mutate_blend.py`, 28 mutants of rdl_blend.c: TRS / slerp /
+quaternion extraction / compose / projection / multiplication order / viewport /
+t clamp / world position): **test_blend_mid kills 28/28 (100 %)**; test_blend alone
+10/28. Log: `dumps/render/appfix/mutate_blend.txt`.

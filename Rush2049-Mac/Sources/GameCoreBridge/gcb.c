@@ -384,18 +384,25 @@ static void complete_gfx_task(u32 ostask)
         } else pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(tq), pp_ai(m), pp_ai(0));
     }
 }
-/* ---- game frame: the three ROM threads around the frame sync (docs/061 P6) ----
- * Per game frame (every 2nd tick) the ROM runs, across three threads:
+/* ---- game frame: the three ROM threads around the frame sync (docs/061 P6, P7) ----
+ * Per game frame the ROM runs, across three threads:
  *   game thread  game_loop 0x800FD464 -> frame sync 0x800C9AE0
  *                (game_mode_handler): render flag 0x80035472 = 1, jam message
  *                2750 (0xABE, its own frame) into the main queue 0x8002ECF8,
  *                0x80035471 = 0, drain 0x8002ECC0, BLOCK on 0x8002ECC0 ...
- *   main thread  world_trigger_activate 0x800EE5DC, on 2750: 0x80035472 = 0,
- *                frame end 0x800EDACC (previous frame), frame index 0x8015F72D
- *                ^= 1, RSP queue depth 0x80114730 += 1; on the next retrace
- *                (type 1, taken branch): frame begin 0x800EDDC0, 0x80035470 = 1,
- *                jam 0x80142D90 (type 0xABF) into 0x8002ECC0; on the gfx task's
- *                done message (type 2): 0x80115BCC ^= 1, 0x80114730 -= 1;
+ *   main thread  world_trigger_activate 0x800EE5DC, one message per call
+ *                (main_thread_msg below, statement for statement):
+ *                2750: 0x80035472 = 0, frame end 0x800EDACC, frame index
+ *                  0x8015F72D ^= 1, RSP queue depth 0x80114730 += 1;
+ *                1 (retrace, every VI field: osCreateScheduler numFields 1):
+ *                  if osViGetNextFramebuffer == osViGetCurrentFramebuffer &&
+ *                  !0x80035471 && !0x80035470 && !0x80035472 && sc+0x27C
+ *                  (0x8002EB64) != 0x8002EB98 (field of the last frame end) &&
+ *                  0x80114730 < 2 (unsigned): 0x80151AE0 = 0, frame begin
+ *                  0x800EDDC0, 0x80035470 = 1, osSendMesg(0x8002ECC0,
+ *                  0x80142D90 (type 0xABF), 1); then always 0x80151AE0 += 1;
+ *                2 (gfx task done): 0x801161CC ^= 1, 0x80114730 -= 1
+ *                  (ROM 0x800EE774: lui t7,0x8011; lw t7,0x61CC(t7); xori; sw);
  *   game thread  ... wakes: drain, 0x80035471 = 1, 0x80035470 = 0, 0x801497F4 =
  *                gfx cursor, viUpdateTime 0x800013F4, process_inputs 0x800C997C,
  *                0x800C9528; then the state handler (race: race_frame_update),
@@ -403,33 +410,48 @@ static void complete_gfx_task(u32 ostask)
  *                sync, whose first half (above) lets the main thread end this
  *                frame right away.
  * gcb runs the game thread's whole frame sync as the ROM port (0x800C9AE0,
- * production dispatch) and plays the main thread's statements around it
- * (HOST: thread scheduling; their ROM bodies are the frame begin / end ports
- * and the flag / queue statements listed). The blocking receive is the
- * scheduling point: a wrapper on osRecvMesg 0x80007270, installed only while
- * 0x800C9AE0 runs, lets the main thread run there (consume 2750, frame begin,
- * post 0xABF) before the shim receives. The main thread's reaction to the NEXT
- * frame sync's 2750 (frame end) is applied right after the draw, which is when
- * the ROM applies it (the game thread posts it immediately after the draw);
- * the port's own 2750 is then only consumed (render flag 0). Not modelled:
- * 0x80151AE0 (retraces since the last frame begin; no ported reader) and the
- * framebuffer conditions of the retrace branch (VI hardware; taken every game
- * frame). Live off (L, RUSH_HLE_LIVE=0, dev): the handshake runs, the frame
- * begin / draw / end do not. GCB_NO_FRAMESYNC=1 (dev): the old path without
- * any frame sync, to reproduce docs/073 sec. 8. */
+ * production dispatch) and the main thread's message handler as
+ * main_thread_msg (the ROM statements; frame begin / end = the production
+ * ports through rdl_live_build). HOST: the thread scheduling, i.e. WHEN each
+ * runs: the blocking receive is the scheduling point (a wrapper on osRecvMesg
+ * 0x80007270, installed only while 0x800C9AE0 runs, lets the main thread take
+ * the queued 2750 / done messages and this field's retrace there); the main
+ * thread's reaction to the NEXT frame sync's 2750 (frame end) is applied right
+ * after the draw, which is when the ROM applies it (the game thread posts it
+ * immediately after the draw); the port's own 2750 is then only consumed
+ * (render flag 0). The game thread's CPU time is the host's one assumption: a
+ * game frame takes 2 fields (every capture, docs/064 sec. 1), so between two
+ * frame syncs 0x80035471 stays 1 and the retrace of the field in between is
+ * not taken (its ROM condition says so; gcb_framesync_early() counts fields in
+ * which it would have been). The frame PHASE is the ROM's: after a start image
+ * (game thread parked in the wait, flags 0) the first game frame runs in the
+ * first field whose retrace branch is taken (field 1 on every start image),
+ * then every 2nd field. Not modelled (platform): osViSwapBuffer and the VI
+ * context swap (the HLE renderer presents; the framebuffer condition reads the
+ * VI contexts as the start image left them: no swap pending on any of them).
+ * Live off (L, RUSH_HLE_LIVE=0, dev): the handshake runs, the frame begin /
+ * draw / end do not. GCB_NO_FRAMESYNC=1 (dev): the old path without any frame
+ * sync (every 2nd tick from the image), to reproduce docs/073 sec. 8. */
 #define Q_MAIN        0x8002ECF8u
 #define Q_FSYNC       0x8002ECC0u
 #define A_FS_CURRENT  0x80035470u
+#define A_FS_PENDING  0x80035471u
 #define A_FS_RENDER   0x80035472u
 #define A_FRAMEIDX    0x8015F72Du
 #define A_RSPQ_DEPTH  0x80114730u
-#define A_DONE_TOGGLE 0x80115BCCu
+#define A_DONE_TOGGLE 0x801161CCu
 #define A_MSG_ABF     0x80142D90u
+#define A_RETRACES    0x80151AE0u   /* fields since the last frame begin */
+#define A_SC_FIELDS   0x8002EB64u   /* sc (0x8002E8E8) + 0x27C: retrace count */
+#define A_END_FIELD   0x8002EB98u   /* the frame end's copy of the retrace count */
+#define A_VI_CURR     0x8002C460u   /* __osViCurr */
+#define A_VI_NEXT     0x8002C464u   /* __osViNext */
 static RdlLiveFrame g_live_b, g_live_d, g_live_e;   /* begin / draw / end steps of this frame */
 static int g_frame_drawn;    /* a frame was begun + drawn since load (its end is owed) */
 static int g_end_applied;    /* the main thread's 2750 reaction for the last frame was applied after the draw */
 static long g_live_tick;     /* gcb tick of the newest live frame (interpolation time stamp) */
-static long g_fs_calls, g_fs_blocks;
+static long g_fs_calls, g_fs_blocks, g_fs_notaken, g_fs_early, g_mt_msgs[4];
+static int g_frame_phase = -1;   /* parity of g_ticks_since_load of the game frames; -1 = not yet known */
 static int live_on(void) { if (g_live_on < 0) live_frame_init_env(); return g_live_on; }
 static int live_step(unsigned steps, RdlLiveFrame *o)
 {
@@ -450,16 +472,10 @@ static u32 recv_nb(u32 q, u32 *msg)
     *msg = pp_ld_u32(fp);
     return 1;
 }
-/* main thread, message type 2750 (0xABE): the frame end of the drawn frame */
-static void main_on_frame_done(void)
+/* host side of a frame end: report the frame to the HLE feed, and the RCP
+ * "runs" its task (complete_gfx_task: done message type 2 to the main queue) */
+static void frame_report(void)
 {
-    gc_w8(A_FS_RENDER, 0);
-    if (!g_frame_drawn) return;
-    g_frame_drawn = 0;
-    if (!live_on()) return;
-    if (live_step(RDL_LIVE_END, &g_live_e) != 0) return;
-    gc_w8(A_FRAMEIDX, (u8)(gc_r8(A_FRAMEIDX) ^ 1u));
-    gc_w32(A_RSPQ_DEPTH, gc_r32(A_RSPQ_DEPTH) + 1u);
     /* the reported frame: draw step's DL / emission range, end step's task */
     g_live = g_live_d;
     g_live.task = g_live_e.task; g_live.dl_end = g_live_e.dl_end;
@@ -483,42 +499,105 @@ static void main_on_frame_done(void)
     g_gfx_tasks++;
     complete_gfx_task(g_live.task);  /* RCP done -> type-2 message to the main queue */
 }
-/* main thread: everything queued for it (2750, task done, stale retraces) */
-static void main_drain(int consume_only_2750)
+/* message type 2750 (0xABE), ROM 0x800EE73C: render flag 0, frame end, frame
+ * index ^= 1, RSP queue depth += 1. HOST gate: no end is owed for a frame that
+ * was never begun + drawn since the start image (the image's game thread was
+ * parked in the wait; its own last frame was ended before the capture), and
+ * none when live building is off (dev). */
+static void main_on_frame_done(int host)
+{
+    gc_w8(A_FS_RENDER, 0);
+    if (!g_frame_drawn) return;
+    g_frame_drawn = 0;
+    if (!live_on()) return;
+    if (live_step(RDL_LIVE_END, &g_live_e) != 0) return;
+    gc_w8(A_FRAMEIDX, (u8)(gc_r8(A_FRAMEIDX) ^ 1u));
+    gc_w32(A_RSPQ_DEPTH, gc_r32(A_RSPQ_DEPTH) + 1u);
+    if (host) frame_report();
+}
+/* the retrace branch's condition, ROM 0x800EE668..0x800EE6EC */
+static int retrace_branch_taken(void)
+{
+    u32 cur = gc_r32(gc_r32(A_VI_CURR) + 4u);   /* osViGetCurrentFramebuffer 0x80007790: __osViCurr->framep */
+    u32 nxt = gc_r32(gc_r32(A_VI_NEXT) + 4u);   /* osViGetNextFramebuffer 0x800077D0: __osViNext->framep */
+    return nxt == cur && (s8)gc_r8(A_FS_PENDING) == 0 && (s8)gc_r8(A_FS_CURRENT) == 0 && (s8)gc_r8(A_FS_RENDER) == 0
+        && gc_r32(A_SC_FIELDS) != gc_r32(A_END_FIELD) && gc_r32(A_RSPQ_DEPTH) < 2u;
+}
+/* message type 1 (retrace), ROM 0x800EE668..0x800EE738 */
+static int main_on_retrace(void)
+{
+    int taken = retrace_branch_taken();
+    if (taken) {
+        gc_w32(A_RETRACES, 0);
+        if (live_on() && live_step(RDL_LIVE_BEGIN, &g_live_b) == 0) g_frame_drawn = 1;
+        else memset(&g_live_b, 0, sizeof g_live_b);
+        gc_w8(A_FS_CURRENT, 1);
+        pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(Q_FSYNC), pp_ai(A_MSG_ABF), pp_ai(1));
+    }
+    gc_w32(A_RETRACES, gc_r32(A_RETRACES) + 1u);
+    return taken;
+}
+/* world_trigger_activate 0x800EE5DC after its osRecvMesg: one message.
+ * host = 0: the ROM statements only (tools/gate/main_thread_oracle.c compares
+ * them with the ROM function run in mipsi); host = 1: also the HOST parts (the
+ * end owed after the draw already applied; frame report + RCP). */
+static int main_thread_msg(u32 m, int host)
+{
+    s16 type = m >= 0x80000000u ? pp_ld_s16(m) : 0;   /* may point into the shadow stack */
+    switch (type) {
+    case 2750:
+        g_mt_msgs[0]++;
+        if (host && g_end_applied) { gc_w8(A_FS_RENDER, 0); g_end_applied = 0; }
+        else main_on_frame_done(host);
+        break;
+    case 2:
+        g_mt_msgs[1]++;
+        gc_w32(A_DONE_TOGGLE, gc_r32(A_DONE_TOGGLE) ^ 1u);
+        gc_w32(A_RSPQ_DEPTH, gc_r32(A_RSPQ_DEPTH) - 1u);
+        break;
+    case 1:
+        g_mt_msgs[2]++;
+        main_on_retrace();
+        break;
+    default:   /* 4 (pre-NMI: 0x800EE630, ends in a spin loop) or not a ROM message type */
+        g_mt_msgs[3]++;
+        break;
+    }
+    return type;
+}
+/* main thread: everything queued for it (the frame sync's 2750, task done) */
+static void main_drain(void)
 {
     u32 m;
-    while (recv_nb(Q_MAIN, &m)) {
-        s16 type = m >= 0x80000000u ? pp_ld_s16(m) : 0;   /* may point into the shadow stack */
-        if (type == 2750) {
-            if (consume_only_2750 && g_end_applied) { gc_w8(A_FS_RENDER, 0); g_end_applied = 0; }
-            else main_on_frame_done();
-        } else if (type == 2) {
-            gc_w32(A_DONE_TOGGLE, gc_r32(A_DONE_TOGGLE) ^ 1u);
-            gc_w32(A_RSPQ_DEPTH, gc_r32(A_RSPQ_DEPTH) - 1u);
-        }
-        /* type 1 (a retrace a start image caught): the begin below is this frame's */
-    }
+    while (recv_nb(Q_MAIN, &m)) main_thread_msg(m, 1);
 }
-/* main thread, retrace (type 1), taken branch: frame begin + wake the game thread */
-static void main_on_retrace(void)
+/* tools/gate/main_thread_oracle.c: one message from the main queue through the
+ * ROM statements only (frame_drawn: the 2750 end is owed) */
+int gcb_test_main_thread_msg(int frame_drawn)
 {
-    if (live_on() && live_step(RDL_LIVE_BEGIN, &g_live_b) == 0) g_frame_drawn = 1;
-    else memset(&g_live_b, 0, sizeof g_live_b);
-    gc_w8(A_FS_CURRENT, 1);
-    pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(Q_FSYNC), pp_ai(A_MSG_ABF), pp_ai(1));
+    u32 m;
+    g_frame_drawn = frame_drawn;
+    if (!recv_nb(Q_MAIN, &m)) return -1;
+    return main_thread_msg(m, 0);
 }
 /* osRecvMesg wrapper while 0x800C9AE0 runs: the game thread's blocking wait
- * on 0x8002ECC0 is where the main thread runs. The receive itself is the
- * production one: a hand / registry entry if any, else the shim table behind
- * pp_unported_call (shims.c pp_shim_mq_recv). */
+ * on 0x8002ECC0 is where the main thread runs (its queue, then this field's
+ * retrace). The receive itself is the production one: a hand / registry entry
+ * if any, else the shim table behind pp_unported_call (shims.c
+ * pp_shim_mq_recv). If the retrace branch is not taken the queue stays empty
+ * and the receive's block policy reports it (the ROM game thread would wait
+ * for a later field; gcb cannot suspend a port). */
 PPRet pp_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args);
 static const PPPortInfo *g_recv_orig;
 static PPRet fs_recv_wrap(const PPArg *a)
 {
     if (a[0].v.i == Q_FSYNC && a[2].v.i == 1 && gc_r32(Q_FSYNC + 8u) == 0) {
         g_fs_blocks++;
-        main_drain(1);
-        main_on_retrace();
+        main_drain();
+        if (!main_on_retrace()) {
+            g_fs_notaken++;
+            if (g_fs_notaken <= 20) fprintf(stderr, "GCB: frame sync wait: retrace branch not taken (game thread would wait a field)\n");
+        }
     }
     if (g_recv_orig) return g_recv_orig->fn(a);
     return pp_unported_call(0x80007270u, "iii", "osRecvMesg", 3, a);
@@ -551,11 +630,15 @@ static void frame_draw_and_end(void)
     if (g_frame_drawn && live_on()) {
         if (live_step(RDL_LIVE_DRAW, &g_live_d) != 0) g_frame_drawn = 0;
     }
-    main_on_frame_done();
+    main_on_frame_done(1);
     g_end_applied = 1;
 }
 long gcb_framesync_calls(void) { return g_fs_calls; }
 long gcb_framesync_blocks(void) { return g_fs_blocks; }
+long gcb_framesync_notaken(void) { return g_fs_notaken; }
+long gcb_framesync_early(void) { return g_fs_early; }
+int  gcb_framesync_phase(void) { return g_frame_phase; }
+void gcb_main_thread_counts(long o[4]) { for (int i = 0; i < 4; i++) o[i] = g_mt_msgs[i]; }
 long gcb_live_frame_tick(void) { return g_live_tick; }
 void gcb_live_enable(int on) { g_live_on = on ? 1 : 0; if (!on) g_last_gfx_task = 0; }
 int  gcb_live_enabled(void) { if (g_live_on < 0) live_frame_init_env(); return g_live_on; }
@@ -645,9 +728,26 @@ int gcb_step(int flags)
          * HOST call site: its ROM caller is the race state handler 0x800FBF88
          * on the game thread (not ported), which runs once per rendered game
          * frame = every 2nd sim tick in every capture (docs/064 sec. 1). */
-        if ((++g_ticks_since_load & 1) == 0) {   /* every 2nd tick from the start image (deterministic per load) */
-            static int nofs = -1;
-            if (nofs < 0) { const char *e = getenv("GCB_NO_FRAMESYNC"); nofs = e && e[0] == '1'; }
+        static int nofs = -1;
+        if (nofs < 0) { const char *e = getenv("GCB_NO_FRAMESYNC"); nofs = e && e[0] == '1'; }
+        ++g_ticks_since_load;
+        int frame;
+        if (nofs) frame = (g_ticks_since_load & 1) == 0;   /* dev: every 2nd tick from the image */
+        else {
+            /* the phase is the ROM's: the first field whose retrace branch is
+             * taken (start image: the game thread is parked in the wait); then
+             * every 2nd field (HOST: a game frame takes 2 fields of CPU time) */
+            if (g_frame_phase < 0 && retrace_branch_taken()) g_frame_phase = (int)(g_ticks_since_load & 1);
+            frame = g_frame_phase >= 0 && (int)(g_ticks_since_load & 1) == g_frame_phase;
+            if (!frame) {
+                /* this field's retrace on the main thread while the game thread
+                 * computes its frame: the ROM branch is not taken (0x80035471 = 1),
+                 * only the field count 0x80151AE0 advances */
+                if (retrace_branch_taken()) g_fs_early++;
+                else main_on_retrace();
+            }
+        }
+        if (frame) {
             if (!nofs) frame_sync_guarded();   /* ROM frame sync 0x800C9AE0 (+ main thread around it) */
             else if (g_frame_drawn == 0 && live_on() && live_step(RDL_LIVE_BEGIN, &g_live_b) == 0) g_frame_drawn = 1;
             guarded_call0(0x800FA9B4u, "race_frame_update", race_frame_update);
@@ -894,6 +994,290 @@ void gcb_boot_info(GcbBootInfo *o)
     for (int i = 0; i < o->stubs && i < 8; i++) o->stub_addr[i] = a[i];
 }
 
+/* ---- standalone start (docs/075) -------------------------------------------
+ * No snapshot: the game's own boot, its title / main menu / players screen /
+ * SELECT MODE (C ports, gamecore/boot), the SELECT TRACK + car-select outputs
+ * (gamecore/race/race_menu.c, labelled scaffolding), the game's own race load.
+ * HOST parts: the pad script (the timings of tools/playable/scripts/{race,
+ * stunt,battle}.txt: START 300 / 360, A 420 on PLAYERS, A 480 on the players
+ * screen (battle: D-right 400 = 2 players, A on pad 2 too), D-down x item and A
+ * on SELECT MODE; four pads, no Controller Pak, docs/072 sec. 8), the moment
+ * the outputs are written (the first game_mode_handler 0x800C9AE0 entry in
+ * state 0x80 = where the car-select confirm would run its handler), the stop
+ * point (the first retrace at which 0x801174B4 holds 0x200000, + delay), and
+ * fork() so that boot_run's blocking OS entries never reach this process. */
+#include <unistd.h>
+#include <sys/wait.h>
+extern void (*race_load_spin_hook)(void);   /* gamecore/race/race_load.c */
+void race_menu_track_select(s32 venue);     /* gamecore/race/race_menu.c */
+void race_menu_car_setup(s32 p);
+void race_menu_car_confirm(s32 p, s32 c);
+void race_menu_car_setup_begin(void);
+void race_menu_car_select_end(void);
+static const GcbStandaloneReq *g_sa_rq;
+static GcbStandaloneInfo *g_sa_info;
+static int g_sa_injected, g_sa_done;
+typedef struct { u32 f0, f1; u16 b; int pad; } SaPress;
+static int sa_script(int path, SaPress *o)
+{
+    int n = 0;
+    o[n++] = (SaPress){ 300, 306, 0x1000, 0 };   /* START: start-up / title */
+    o[n++] = (SaPress){ 360, 366, 0x1000, 0 };   /* START: main menu */
+    if (path == GCB_SA_BATTLE) o[n++] = (SaPress){ 400, 406, 0x0100, 0 };   /* PLAYERS row: 2 */
+    o[n++] = (SaPress){ 420, 426, 0x8000, 0 };   /* A: PLAYERS -> players screen */
+    o[n++] = (SaPress){ 480, 486, 0x8000, 0 };   /* A: players screen -> SELECT MODE */
+    if (path == GCB_SA_BATTLE) o[n++] = (SaPress){ 480, 486, 0x8000, 1 };
+    int downs = path == GCB_SA_STUNT ? 4 : path == GCB_SA_BATTLE ? 3 : 0;
+    u32 f = 540;
+    for (int i = 0; i < downs; i++, f += 20) o[n++] = (SaPress){ f, f + 6, 0x0400, 0 };   /* D-down */
+    o[n++] = (SaPress){ f, f + 6, 0x8000, 0 };   /* A: the mode -> SELECT TRACK */
+    return n;
+}
+static void sa_pad(void *u, int ch, u16 *b, s8 *x, s8 *y, int *present)
+{
+    (void)u;
+    *present = 1; *b = 0; *x = 0; *y = 0;
+    SaPress ps[16]; int n = sa_script(g_sa_rq->path, ps);
+    u32 f = boot_os_field();
+    for (int i = 0; i < n; i++) if (ps[i].pad == ch && f >= ps[i].f0 && f < ps[i].f1) *b |= ps[i].b;
+}
+/* game thread: the outputs at the first game_mode_handler entry in SELECT TRACK */
+static int g_sa_phase;   /* 0: SELECT TRACK not yet seen; 1: track confirmed (0x100 requested); 2: car select confirmed */
+static void sa_reach(const PPPortInfo *p)
+{
+    if (g_sa_phase >= 2 || !p || p->addr != 0x800C9AE0u) return;
+    const GcbStandaloneReq *rq = g_sa_rq;
+    if (rq->stop != GCB_SA_GRID) return;
+    u32 st = gc_r32(0x801174B4u), rqs = gc_r32(0x801174B8u);
+    if (g_sa_phase == 0 && st == 0x80u && rqs == 0x80u) {
+        /* SELECT TRACK, its first frame: the venue as the screen leaves it, then the
+         * screen's confirm (0x8038E754..0x8038E760): 0x800B5FC4() (sound),
+         * 0x800B5570(0x100) -> the game's own state change into car select */
+        g_sa_phase = 1; g_sa_injected = 1; g_sa_info->inject_field = boot_os_field();
+        race_menu_track_select(rq->venue);
+        pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai(3));   /* a0: the A press (game encoding 3) */
+        pp_call_v(0x800B5570u, "i", "set_next_game_state", 1, pp_ai(0x100));
+        return;
+    }
+    if (g_sa_phase == 1 && st == 0x100u && rqs == 0x100u) {
+        /* car select, its first frame (the handler 0x803A1EAC is overlay code, not
+         * ported): the set-up 0x803A0FD8, every player's confirm on its car, the
+         * final frame's 0x800D7E88(0), then the request 0x800B5570(0x40000)
+         * (0x803A1F90) -> the game's own race load */
+        g_sa_phase = 2;
+        race_menu_car_setup_begin();
+        int humans = gc_r16(0x8014A108u);
+        for (int i = 0; i < humans && i < 4; i++) race_menu_car_setup(i);
+        for (int i = 0; i < humans && i < 4; i++) race_menu_car_confirm(i, rq->car[i]);
+        race_menu_car_select_end();
+        for (int i = 0; i < rq->npokes; i++) {
+            const GcbPoke *k = &rq->pokes[i];
+            if (k->size == 1) gc_w8(k->addr, (u8)k->value); else if (k->size == 2) gc_w16(k->addr, (u16)k->value); else gc_w32(k->addr, k->value);
+        }
+        pp_call_v(0x800B5570u, "i", "set_next_game_state", 1, pp_ai(0x40000));
+    }
+}
+static int sa_retrace(void *u, u32 field)
+{
+    (void)u;
+    const GcbStandaloneReq *rq = g_sa_rq; GcbStandaloneInfo *in = g_sa_info;
+    u32 st = gc_r32(0x801174B4u);
+    static int trace = -1, seen;
+    if (trace < 0) { const char *e = getenv("GCB_SA_TRACE"); trace = e && e[0] == '1'; }
+    if (trace) {   /* dev: every loud stub with the field / state of its first call */
+        u32 a[256]; long c[256]; const char *l[256];
+        int n = pp_stub_stats(a, c, l, 256);
+        for (int i = seen; i < n && i < 256; i++)
+            fprintf(stderr, "SA-STUB field=%u state=0x%08X addr=0x%08X label=%s\n", field, st, a[i], l[i] ? l[i] : "?");
+        if (n > seen) seen = n;
+    }
+    u32 maxf = rq->max_fields > 0 ? (u32)rq->max_fields : 3000u;
+    if (field >= maxf) { snprintf(in->error, sizeof in->error, "stop point not reached by field %u (state 0x%08X)", field, st); return 1; }
+    if (rq->stop == GCB_SA_MAINMENU || rq->stop == GCB_SA_MODESELECT) {
+        /* the main menu (0x10, entered at field ~362 by the START at 360) before the A at 420;
+         * SELECT MODE (0x40, entered at field ~482) before the first D-down / A at 540 */
+        u32 want = rq->stop == GCB_SA_MAINMENU ? 0x10u : 0x40u, at = rq->stop == GCB_SA_MAINMENU ? 410u : 530u;
+        if (field >= at) {
+            if (st != want) { snprintf(in->error, sizeof in->error, "field %u: state 0x%08X, not 0x%X", field, st, want); return 1; }
+            in->ok = 1; in->inject_field = field; g_sa_done = 1; return 1;
+        }
+        return 0;
+    }
+    if (g_sa_injected && !in->grid_field && (st & 0x200000u)) in->grid_field = field;
+    /* the stop: the first retrace of the first race frame (state 0x200000) + delay */
+    if (in->grid_field && field >= in->grid_field + (u32)(rq->grid_delay > 0 ? rq->grid_delay : 0)) {
+        in->ok = 1; g_sa_done = 1; return 1;
+    }
+    return 0;
+}
+static void sa_fill_info(GcbStandaloneInfo *in)
+{
+    in->field = boot_os_field();
+    in->frames = gc_r32(0x80142AFCu);
+    in->state = gc_r32(0x801174B4u);
+    u32 a[64]; long n[64]; const char *l[64];
+    in->stubs = pp_stub_stats(a, n, l, 64);
+    for (int i = 0; i < in->stubs && i < 16; i++) in->stub_addr[i] = a[i];
+}
+void gcb_standalone_venue(int venue, int car, GcbStandaloneReq *o)
+{
+    memset(o, 0, sizeof *o);
+    o->stop = GCB_SA_GRID;
+    o->venue = venue;
+    for (int i = 0; i < 4; i++) o->car[i] = car;
+    /* docs/075 sec. 2.3: tracks + OBSTACLE 1 through SINGLE RACE (one player;
+     * OBSTACLE mode 5 is locked on a fresh profile, the venue index is what
+     * SELECT TRACK leaves), stunt arenas through STUNT, battle arenas through
+     * BATTLE (the ROM's mode table 0x803B4679 needs two players) */
+    o->path = (venue >= 14 && venue <= 17) ? GCB_SA_STUNT : (venue >= 6 && venue <= 13) ? GCB_SA_BATTLE : GCB_SA_RACE;
+}
+int gcb_standalone_run(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info)
+{
+    memset(info, 0, sizeof *info);
+    setenv("RUSH_BOOT", "1", 1);   /* gcb_init: no snapshot-path hooks */
+    gcb_init();
+    g_sa_rq = rq; g_sa_info = info; g_sa_injected = 0; g_sa_done = 0; g_sa_phase = 0;
+    race_load_spin_hook = boot_os_spin;
+    pp_port_reach_hook = sa_reach;
+    BootConfig cfg; memset(&cfg, 0, sizeof cfg);
+    cfg.resources = resources;
+    cfg.hooks.retrace = sa_retrace; cfg.hooks.pad = sa_pad;
+    int rc = boot_run(&cfg);
+    pp_port_reach_hook = NULL;
+    sa_fill_info(info);
+    if (rc != 0 && !info->error[0]) snprintf(info->error, sizeof info->error, "boot_run failed (%d): resources folder?", rc);
+    return info->ok ? 0 : -1;
+}
+static int read_full(int fd, void *buf, size_t n)
+{
+    u8 *p = (u8 *)buf;
+    while (n) { ssize_t r = read(fd, p, n); if (r <= 0) return -1; p += r; n -= (size_t)r; }
+    return 0;
+}
+static int write_full(int fd, const void *buf, size_t n)
+{
+    const u8 *p = (const u8 *)buf;
+    while (n) { ssize_t r = write(fd, p, n); if (r <= 0) return -1; p += r; n -= (size_t)r; }
+    return 0;
+}
+/* fork + run in the child; the child's mirror comes back through a pipe. The
+ * hand entries gcb_init installed for the snapshot-free step path are either
+ * replaced by boot_install in the child (osSendMesg / osJamMesg: boot_os) or
+ * never reached by the boot (0x8000DF80), so the child runs exactly the
+ * boot configuration (tools/gate/standalone_app --fork == without: same bytes). */
+static int sa_fork(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info, u8 *img)
+{
+    memset(info, 0, sizeof *info);
+    gcb_init();
+    int fd[2];
+    if (pipe(fd) != 0) { snprintf(info->error, sizeof info->error, "pipe failed"); return -1; }
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid < 0) { close(fd[0]); close(fd[1]); snprintf(info->error, sizeof info->error, "fork failed"); return -1; }
+    if (pid == 0) {
+        close(fd[0]);
+        GcbStandaloneInfo ci;
+        gcb_standalone_run(resources, rq, &ci);
+        write_full(fd[1], &ci, sizeof ci);
+        if (ci.ok) write_full(fd[1], gc_rdram, GC_RDRAM_SIZE);
+        close(fd[1]);
+        _exit(ci.ok ? 0 : 1);   /* the N64 threads are parked host threads: never unwind */
+    }
+    close(fd[1]);
+    int bad = read_full(fd[0], info, sizeof *info);
+    if (!bad && info->ok && read_full(fd[0], img, GC_RDRAM_SIZE)) bad = 1;
+    close(fd[0]);
+    int status = 0; waitpid(pid, &status, 0);
+    if (bad) { if (!info->error[0]) snprintf(info->error, sizeof info->error, "child died (status 0x%X)", status); info->ok = 0; return -1; }
+    return info->ok ? 0 : -1;
+}
+/* HOST: a few start states are kept in memory (the run is deterministic: the
+ * same request gives the same bytes), so the self-tests' repeated loads of
+ * one venue cost one boot. Requests with development pokes are not cached. */
+typedef struct { GcbStandaloneReq key; char res[512]; u8 *img; GcbStandaloneInfo info; unsigned long used; } SaCache;
+static SaCache g_sa_cache[6];
+static unsigned long g_sa_clock;
+static int sa_same(const SaCache *c, const char *res, const GcbStandaloneReq *rq)
+{
+    const GcbStandaloneReq *k = &c->key;
+    return c->img && !strcmp(c->res, res) && k->stop == rq->stop && k->grid_delay == rq->grid_delay && k->max_fields == rq->max_fields
+        && k->path == rq->path && k->venue == rq->venue && !memcmp(k->car, rq->car, sizeof k->car);
+}
+static const u8 *sa_image(const char *res, const GcbStandaloneReq *rq, GcbStandaloneInfo *info)
+{
+    int cache = rq->npokes == 0 && strlen(res) < sizeof g_sa_cache[0].res;
+    if (cache)
+        for (int i = 0; i < 6; i++)
+            if (sa_same(&g_sa_cache[i], res, rq)) { g_sa_cache[i].used = ++g_sa_clock; *info = g_sa_cache[i].info; return g_sa_cache[i].img; }
+    int v = 0;
+    for (int i = 1; i < 6; i++) if (g_sa_cache[i].used < g_sa_cache[v].used) v = i;
+    SaCache *c = &g_sa_cache[v];
+    if (!c->img) c->img = (u8 *)malloc(GC_RDRAM_SIZE);
+    if (!c->img) { memset(info, 0, sizeof *info); snprintf(info->error, sizeof info->error, "out of memory"); return NULL; }
+    c->used = 0; c->res[0] = 0;
+    if (sa_fork(res, rq, info, c->img) != 0) return NULL;
+    if (cache) { c->key = *rq; c->key.pokes = NULL; snprintf(c->res, sizeof c->res, "%s", res); c->info = *info; c->used = ++g_sa_clock; }
+    return c->img;
+}
+/* HOST: at the stop point (a retrace hook) the boot's RCP may still hold the
+ * gfx task the game thread just submitted (the scheduler's RSP queue sc+0x78,
+ * RSP queue depth 0x80114730 = 1). On the N64 the RCP finishes it within the
+ * field and the scheduler posts the task's done message to the main queue (the
+ * emulator's first race frame shows exactly that: sc+0x78 empty, the same
+ * task's done message 0x80156CBC queued in 0x8002ECF8). gcb_step plays the RCP
+ * synchronously (complete_gfx_task after each host frame), so the session
+ * starts by finishing that task the same way. */
+static void sa_finish_inflight(void)
+{
+    const u32 tq = 0x8002E8E8u + 0x78u;
+    s32 n = (s32)gc_r32(tq + 8), first = (s32)gc_r32(tq + 0xC), cnt = (s32)gc_r32(tq + 0x10);
+    u32 msg = gc_r32(tq + 0x14), done[8]; int nd = 0;
+    for (s32 i = 0; i < n && cnt > 0 && nd < 8; i++) {
+        u32 sct = gc_r32(msg + 4u * (u32)((first + i) % cnt));
+        if (sct >= 0x80000000u && sct < 0x80800000u && gc_r32(sct + 0x10u) == 1u) done[nd++] = sct;
+    }
+    for (int i = 0; i < nd; i++) complete_gfx_task(done[i] + 0x10u);
+}
+int gcb_standalone_start(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info)
+{
+    const u8 *img = sa_image(resources, rq, info);
+    if (!img) return -1;
+    memcpy(gc_rdram, img, GC_RDRAM_SIZE);
+    if (rq->stop == GCB_SA_GRID) sa_finish_inflight();
+    capture_keep();   /* a new session, as a load */
+    return 0;
+}
+long gcb_standalone_read(const char *resources, const GcbStandaloneReq *rq, uint32_t addr, void *out, long len)
+{
+    GcbStandaloneInfo info;
+    u32 off = addr - 0x80000000u;
+    if (len <= 0 || off >= GC_RDRAM_SIZE || off + (u32)len > GC_RDRAM_SIZE) return -1;
+    const u8 *img = sa_image(resources, rq, &info);
+    if (!img) return -1;
+    memcpy(out, img + off, (size_t)len);
+    return len;
+}
+
+/* initial RDRAM bytes from the resources folder: the code-image data sections
+ * (manifest kinds data / ipl3) at their vram (docs/074) */
+long gcb_resource_ram_read(const char *resources, uint32_t addr, void *out, long len)
+{
+    if (gc_res_open(resources) != 0 || len <= 0) return -1;
+    int n = 0; const GcResEntry *e = gc_res_entries(&n);
+    memset(out, 0, (size_t)len);
+    long got = 0;
+    for (int i = 0; i < n; i++) {
+        if (strcmp(e[i].kind, "data") && strcmp(e[i].kind, "ipl3")) continue;
+        if (!e[i].vram || !strcmp(e[i].file, "-")) continue;
+        u32 lo = e[i].vram, hi = e[i].vram + e[i].size;
+        u32 a = addr > lo ? addr : lo, b = addr + (u32)len < hi ? addr + (u32)len : hi;
+        if (a >= b) continue;
+        if (gc_res_read(&e[i], a - lo, (u8 *)out + (a - addr), b - a) != (long)(b - a)) return -1;
+        got += b - a;
+    }
+    return got == len ? len : -1;
+}
+
 /* ---- HLE renderer feed (docs/065 sec. 10 phase 2) -------------------------
  * Source of the frame DL:
  *  1. a gfx task that ported code handed to the RSP hook above (live mirror,
@@ -917,7 +1301,7 @@ static void capture_keep(void)
     g_cap_task = 0; g_last_gfx_task = 0;   /* new session: VI task found again */
     g_ticks_since_load = 0;
     g_live_task = 0; g_live_emit_a = g_live_emit_b = 0; g_live_frames = g_live_faults = 0;   /* per session */
-    g_frame_drawn = 0; g_end_applied = 0; g_live_tick = 0;
+    g_frame_drawn = 0; g_end_applied = 0; g_live_tick = 0; g_frame_phase = -1;
     g_session++;
     if (!g_capture) g_capture = (u8 *)malloc(GC_RDRAM_SIZE);
     if (g_capture) memcpy(g_capture, gc_rdram, GC_RDRAM_SIZE);

@@ -4,9 +4,12 @@ A work-in-progress decompilation of **San Francisco Rush 2049 (N64, USA)** into 
 platform-clean C, plus a native macOS app (Swift + Metal) that runs it. Every decompiled
 function is validated against the original ROM code; nothing is invented.
 
-> **Bring your own ROM.** This repository contains no ROMs, disc images, RAM dumps or game
-> screenshots. Extracted assets (meshes, textures, audio) are included for development.
-> Tests that need emulator RAM dumps print `SKIP` when the dumps are absent.
+> **No ROM needed to run.** The app runs from the compiled decomp plus `Rush2049-Mac/Resources`
+> (extracted game data, textures, meshes, audio), which is included. No ROMs, disc images,
+> compiled game code, RAM dumps or game screenshots are in this repository. The ROM is a
+> development tool only (extractors, ROM-vs-C tests); tests that need emulator RAM dumps print `SKIP`.
+> One 16-byte boot exception stub (four MIPS instructions) is not yet published; until the host
+> synthesises it (next batch), regenerate it with `tools/standalone/extract.py` from your own ROM.
 
 ## Status (November 2026)
 
@@ -25,7 +28,7 @@ weapon HUD); the per-frame sim step is V3; the renderer has per-combiner shaders
 cache with hi-res replacement and per-object model substitution. Race respawn/init/modes and the
 gate follow-ups were cut short by a usage limit and resume next session.
 
-Status (Nov 9, batch 8): the game boots from its own decompiled code; title, main menu, players and SELECT MODE run as real C and every mode reaches SELECT TRACK. Music plays from the decompiled MusyX engine. Cars collide with walls (0x800C5644 ported). The live renderer draws the game's own display lists with draw-time interpolation. Known open: an app-side wall-position regression from batch 8 (frame-sync host model), track/car select and race loading from boot.
+Status (Nov 10, batch 9): standalone runtime — no ROM file and no RAM snapshots at run time. Every venue and car starts from the game's own boot, menus and race load (menu choices injected by labelled scaffolding until track/car select are ported), validated against emulator first-race frames. Every cartridge read is served from named files in `Resources/data`. The attract demo runs its full length (heap-free bug fixed). Known open: track/car select and race-load ports at V3, the menu-input scaffolding's extra profile writes, three race-frame stubs.
 
 The Mac app (`Rush2049-Mac/`) drives the decompiled physics, AI, race logic, HUD and input,
 with every venue (6 race tracks, 8 battle arenas, 4 stunt arenas, obstacle course) and all

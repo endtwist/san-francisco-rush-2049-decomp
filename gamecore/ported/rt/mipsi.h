@@ -77,4 +77,9 @@ extern unsigned long mipsi_mmio_n;
  * taken (any branch/jump; the oracle counts only conditional ones). */
 extern uint8_t *mipsi_cov;
 extern uint32_t mipsi_cov_lo, mipsi_cov_n;
+/* per-case C-side watchdog (mipsi.c, docs/059 sec. 15): env PP_CASE_SECONDS
+ * (CPU seconds per armed C run, default 60, 0 = off); installed by the first
+ * mipsi_call; mipsi_wd_fired counts the C runs it failed. */
+void mipsi_watchdog_install(void);
+extern volatile unsigned long mipsi_wd_gen, mipsi_wd_fired;
 #endif
