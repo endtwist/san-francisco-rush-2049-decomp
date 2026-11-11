@@ -1,0 +1,46 @@
+/* Rush2049-Win/src/util.h — host helpers: resources folder, files, PNG, JSON, time.
+ * Host code only (the Mac app's ResourceFolder.swift, RHLEImage, Foundation). */
+#ifndef RUSH_UTIL_H
+#define RUSH_UTIL_H
+#include <stddef.h>
+#include <stdint.h>
+
+/* ---- the single resources folder (Rush2049-Mac/Resources/README.md) ----
+ * First that has a textures/ subfolder: $RUSH_RESOURCES, <exe dir>/Resources,
+ * <exe dir>/../../Rush2049-Mac/Resources (dev tree: Rush2049-Win/build/x.exe).
+ * Forward slashes, no trailing slash. */
+const char *res_dir(void);
+/* "<res>/<sub>/<name>" into a static rotating buffer if the file exists, else NULL. */
+const char *res_file(const char *sub, const char *name);
+
+/* whole file -> malloc'd buffer (NUL-terminated as a convenience); NULL on error */
+unsigned char *read_file(const char *path, size_t *len);
+
+/* seconds since an arbitrary start (monotonic, high resolution) */
+double now_s(void);
+
+/* ---- PNG (8-bit gray / gray+alpha / RGB / RGBA / palette, non-interlaced) ----
+ * Decode to straight-alpha RGBA8 (malloc'd, w*h*4). Gray -> R=G=B=v, A=255.
+ * png_load_gray: the first channel only (w*h bytes) — the ROM font sheets. */
+unsigned char *png_load(const char *path, int *w, int *h);
+unsigned char *png_decode(const unsigned char *data, size_t len, int *w, int *h);
+unsigned char *png_load_gray(const char *path, int *w, int *h);
+/* RGBA8 (top row first) -> PNG file; 0 ok */
+int png_write(const char *path, int w, int h, const unsigned char *rgba);
+
+/* ---- JSON (DOM, read only) ---- */
+typedef enum { JS_NULL, JS_BOOL, JS_NUM, JS_STR, JS_ARR, JS_OBJ } JsType;
+typedef struct Js {
+    JsType type;
+    double num;            /* JS_NUM, JS_BOOL (0/1) */
+    char *str;             /* JS_STR */
+    char *key;             /* member name when inside an object */
+    struct Js *kids;       /* JS_ARR / JS_OBJ: array of n children */
+    int n;
+} Js;
+Js *json_parse(const char *text);           /* NULL on syntax error */
+void json_free(Js *j);
+const Js *json_get(const Js *obj, const char *key);   /* member or NULL */
+double json_num(const Js *j, double dflt);  /* number value or dflt */
+
+#endif

@@ -24,7 +24,9 @@
  * come from the ROM file ($GC_ROM / the repo's .z64) on top of the manifest
  * data, every such read logged ROM-IMAGE (docs/074 sec. 6). */
 #include "boot.h"
+#ifndef _WIN32
 #include <dlfcn.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -65,7 +67,11 @@ int boot_res_open(const char *dir)
     }
     gc_guard_who = who;
     /* an interpreter build exports mipsi_call (static executables export their globals) */
+#ifdef _WIN32
+    g_dev = 0;   /* Windows builds never link the interpreter (mipsi) */
+#else
     g_dev = dlsym(RTLD_DEFAULT, "mipsi_call") != NULL;
+#endif
     if (g_dev) {
         if (gc_rom_load(NULL) != 0)
             gc_fatal("boot: interpreter build (mipsi linked): the development ROM file ($GC_ROM or %s) is needed for code images",

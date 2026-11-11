@@ -271,6 +271,12 @@ int  gcb_standalone_run(const char *resources_dir, const GcbStandaloneReq *rq, G
  * folder defines it (code-image data sections; no boot run, live mirror
  * untouched). len or -1. */
 long gcb_resource_ram_read(const char *resources_dir, uint32_t addr, void *out, long len);
+#ifdef _WIN32
+/* Windows has no fork(): gcb_standalone_start re-runs this executable as
+ * `exe --gcb-sa-child <in> <out>`. The app's main() must call this first when
+ * argv[1] is "--gcb-sa-child" (it never returns to the caller in that case). */
+int  gcb_sa_child_main(int argc, char **argv);
+#endif
 
 /* counters for the debug overlay */
 long  gcb_port_calls(void);
