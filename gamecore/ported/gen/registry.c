@@ -956,7 +956,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_8008ABE4,
     &pp_info_task_complete_signal,
     &pp_info_func_8008AD04,
-    &pp_info_pointer_offset_wrapper,
+    &pp_info_pointer_offset_wrapper,   /* override */
     &pp_info_func_8008AE10,
     &pp_info_func_8008AE2C,
     &pp_info_func_8008AE48,
@@ -1056,7 +1056,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_input_new_data_wrapper,
     &pp_info_func_80094FC4,
     &pp_info_audio_channel_reset,
-    &pp_info_pointer_compare_thunk,
+    &pp_info_pointer_compare_thunk,   /* override */
     &pp_info_func_800950AC,
     &pp_info_validate_and_call,
     &pp_info_sound_volume_helper,
@@ -1585,7 +1585,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_800D18C8,
     &pp_info_func_800D18D0,
     &pp_info_func_800D18D8,
-    &pp_info_car_stats_display,
+    &pp_info_car_stats_display,   /* override */
     &pp_info_func_800D1AB0,
     &pp_info_func_800D2054,
     &pp_info_func_800D2128,

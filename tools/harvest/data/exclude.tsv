@@ -1,0 +1,16 @@
+# harvest10 exclusions (docs/080): functions owned by lanes running in parallel. Not harvested.
+addr	reason
+0x800C0AC0	load10 lane
+0x8008C884	load10 lane (entity_render_setup)
+0x8008EA10	load10/crash10 lane (entity_spawn_init)
+0x800AEB54	load10 lane (race_frame_human_visibility, load10_adapters.c)
+0x800A9390	crash10 lane
+0x800A99C8	crash10 lane
+0x800A51E0	crash10 lane
+0x800D138C	crash10 lane (crash10_adapters.c)
+0x800E0B20	crash10 lane (crash10_adapters.c)
+0x800E3724	crash10 lane (crash10_adapters.c)
+0x800E56F8	crash10 lane (crash10_adapters.c)
+0x800D3B28	crash10 lane (respawn: race_respawn_place)
+0x8038B940	fe10 lane (fe10_adapters.c)
+0x8038E5DC	fe10 lane (fe10_adapters.c)

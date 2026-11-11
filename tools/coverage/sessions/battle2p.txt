@@ -1,0 +1,189 @@
+# 2P BATTLE (mode 6, needs 2 players; tools/battle/emu/README.md path): MAIN MENU players -> 2, JUST PLAY x2,
+# SELECT MODE up-wrap to BATTLE, track BATTLE 1, cars; both players drive + fire (Z), to the end
+#env M64COV_PADS=1:mem,1:mem,0:none,0:none
+waitstate 8 3000
+phase frontend
+wait 60
+press 0 0010
+waitstate 10 2000
+wait 30
+press 0 0001 4 30
+shot players2
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080 4 30
+press 1 0080 4 30
+waitstate 40 2000
+wait 30
+press 0 0008 4 30
+shot mode_battle
+press 0 0080
+waitstate 80 2000
+wait 30
+shot track_select
+press 0 0080
+waitstate 100 2000
+wait 60
+shot car_select
+press 0 0080 4 20
+press 1 0080 4 20
+phase load
+waitstate 400000 3000
+phase battle
+hold 0 00000040
+hold 1 00000040
+wait 90
+hold 0 00600080
+hold 1 00A00080
+wait 250
+hold 0 000000A0
+hold 1 000000A0
+wait 200
+hold 0 00A000A0
+hold 1 006000A0
+wait 250
+hold 0 00000040
+hold 1 00000040
+wait 60
+hold 0 007F00A0
+hold 1 008100A0
+wait 300
+hold 0 000000A0
+hold 1 000000A0
+wait 300
+hold 0 00C00080
+hold 1 00400080
+wait 200
+hold 0 000000A0
+hold 1 000000A0
+wait 400
+hold 0 00400040
+hold 1 00C00040
+wait 90
+hold 0 000000A0
+hold 1 000000A0
+wait 500
+hold 0 00B000A0
+hold 1 005000A0
+wait 300
+hold 0 00000040
+hold 1 00000040
+wait 90
+hold 0 00600080
+hold 1 00A00080
+wait 250
+hold 0 000000A0
+hold 1 000000A0
+wait 200
+hold 0 00A000A0
+hold 1 006000A0
+wait 250
+hold 0 00000040
+hold 1 00000040
+wait 60
+hold 0 007F00A0
+hold 1 008100A0
+wait 300
+hold 0 000000A0
+hold 1 000000A0
+wait 300
+hold 0 00C00080
+hold 1 00400080
+wait 200
+hold 0 000000A0
+hold 1 000000A0
+wait 400
+hold 0 00400040
+hold 1 00C00040
+wait 90
+hold 0 000000A0
+hold 1 000000A0
+wait 500
+hold 0 00B000A0
+hold 1 005000A0
+wait 300
+shot battle_run
+release
+phase pause
+@include _pause_walk.inc
+phase battle
+hold 0 00000040
+hold 1 00000040
+wait 90
+hold 0 00600080
+hold 1 00A00080
+wait 250
+hold 0 000000A0
+hold 1 000000A0
+wait 200
+hold 0 00A000A0
+hold 1 006000A0
+wait 250
+hold 0 00000040
+hold 1 00000040
+wait 60
+hold 0 007F00A0
+hold 1 008100A0
+wait 300
+hold 0 000000A0
+hold 1 000000A0
+wait 300
+hold 0 00C00080
+hold 1 00400080
+wait 200
+hold 0 000000A0
+hold 1 000000A0
+wait 400
+hold 0 00400040
+hold 1 00C00040
+wait 90
+hold 0 000000A0
+hold 1 000000A0
+wait 500
+hold 0 00B000A0
+hold 1 005000A0
+wait 300
+hold 0 00000040
+hold 1 00000040
+wait 90
+hold 0 00600080
+hold 1 00A00080
+wait 250
+hold 0 000000A0
+hold 1 000000A0
+wait 200
+hold 0 00A000A0
+hold 1 006000A0
+wait 250
+hold 0 00000040
+hold 1 00000040
+wait 60
+hold 0 007F00A0
+hold 1 008100A0
+wait 300
+hold 0 000000A0
+hold 1 000000A0
+wait 300
+hold 0 00C00080
+hold 1 00400080
+wait 200
+hold 0 000000A0
+hold 1 000000A0
+wait 400
+hold 0 00400040
+hold 1 00C00040
+wait 90
+hold 0 000000A0
+hold 1 000000A0
+wait 500
+hold 0 00B000A0
+hold 1 005000A0
+wait 300
+release
+phase battle_end
+waitstate 2000000 600
+shot battle_end
+phase pause_quit
+@include _pause_quit.inc
+quit

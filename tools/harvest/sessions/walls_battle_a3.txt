@@ -1,0 +1,76 @@
+# harvest10 walls (docs/080 sec 6): 2P BATTLE on the arena 2 RIGHT presses from BATTLE 1 (arena walls, car-on-car,
+# airborne off the arena ramps). Same menu path as tools/coverage/sessions/battle2p.txt. Inputs only, no pokes.
+#env M64COV_PADS=1:mem,1:mem,0:none,0:none
+waitstate 8 3000
+phase frontend
+wait 60
+press 0 0010
+waitstate 10 2000
+wait 30
+press 0 0001 4 30
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080 4 30
+press 1 0080 4 30
+waitstate 40 2000
+wait 30
+press 0 0008 4 30
+press 0 0080
+waitstate 80 2000
+wait 30
+press 0 0001 4 30
+press 0 0001 4 30
+shot track_select
+press 0 0080
+waitstate 100 2000
+wait 60
+press 0 0080 4 20
+press 1 0080 4 20
+phase load
+waitstate 400000 3000
+wait 30
+dump battle_start
+phase battle
+hold 0 00000080
+hold 1 00000080
+wait 120
+hold 0 00400080
+hold 1 00C00080
+wait 150
+hold 0 000000A0
+hold 1 000000A0
+wait 200
+hold 0 007F00A0
+hold 1 008100A0
+wait 300
+hold 0 00000040
+hold 1 00000040
+wait 90
+hold 0 00C000A0
+hold 1 004000A0
+wait 300
+hold 0 000000A0
+hold 1 000000A0
+wait 400
+hold 0 00300080
+hold 1 00D00080
+wait 400
+hold 0 00000040
+hold 1 007F0040
+wait 90
+hold 0 008100A0
+hold 1 000000A0
+wait 500
+hold 0 00000080
+hold 1 00000080
+wait 600
+hold 0 00600080
+hold 1 00A00080
+wait 600
+release
+phase battle_end
+waitstate 2000000 1200
+phase pause_quit
+@include _pause_quit.inc
+quit

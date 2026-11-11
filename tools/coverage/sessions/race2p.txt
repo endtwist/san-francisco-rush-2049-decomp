@@ -1,0 +1,46 @@
+# 2P SINGLE RACE split screen, TRACK 1: both players on the autopilot to the finish, then results
+#env M64COV_PADS=1:mem,1:mem,0:none,0:none
+waitstate 8 3000
+phase frontend
+wait 60
+press 0 0010
+waitstate 10 2000
+wait 30
+press 0 0001 4 30
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080 4 30
+press 1 0080 4 30
+waitstate 40 2000
+wait 30
+press 0 0080
+waitstate 80 2000
+wait 30
+press 0 0080
+waitstate 100 2000
+wait 60
+press 0 0080 4 20
+press 1 0080 4 20
+phase load
+waitstate 400000 3000
+phase race
+auto 0 -1 10
+auto 1 -1 10
+waitstate 2000000 10000
+phase finish
+wait 120
+auto 0 0
+auto 1 0
+shot finish
+press 0 0080 4 30
+press 0 0010 4 60
+press 1 0080 4 30
+press 1 0010 4 60
+phase results
+press 0 0080 4 120
+shot r1
+press 0 0080 4 120
+shot r2
+wait 300
+quit

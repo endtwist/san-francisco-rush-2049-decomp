@@ -1,0 +1,16 @@
+# fields 1200
+# key-structure gate run v14 (docs/076): as dumps/load10/emu/v14.prog: STUNT (SELECT MODE D-down x4),
+# venue 14 = the SELECT TRACK default of STUNT, car 0 (two D-right presses), A.
+300 1000 0 0 6
+360 1000 0 0 6
+420 8000 0 0 6
+480 8000 0 0 6
+540 0400 0 0 6
+560 0400 0 0 6
+580 0400 0 0 6
+600 0400 0 0 6
+620 8000 0 0 6
+680 8000 0 0 6
+740 0100 0 0 6
+780 0100 0 0 6
+840 8000 0 0 6

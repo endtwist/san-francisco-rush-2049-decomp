@@ -21,7 +21,6 @@ PP_GEN_SRCS := \
   gen/memory_res/func_8008ABE4.c \
   gen/unknown/task_complete_signal.c \
   gen/unknown/func_8008AD04.c \
-  gen/game_loop/pointer_offset_wrapper.c \
   gen/unknown/func_8008AE10.c \
   gen/unknown/func_8008AE2C.c \
   gen/unknown/func_8008AE48.c \
@@ -121,7 +120,6 @@ PP_GEN_SRCS := \
   gen/input/input_new_data_wrapper.c \
   gen/unknown/func_80094FC4.c \
   gen/audio/audio_channel_reset.c \
-  gen/game_loop/pointer_compare_thunk.c \
   gen/audio/func_800950AC.c \
   gen/game_loop/validate_and_call.c \
   gen/audio/sound_volume_helper.c \
@@ -649,7 +647,6 @@ PP_GEN_SRCS := \
   gen/physics/func_800D18C8.c \
   gen/physics/func_800D18D0.c \
   gen/physics/func_800D18D8.c \
-  gen/physics/car_stats_display.c \
   gen/race/func_800D1AB0.c \
   gen/race/func_800D2054.c \
   gen/race/func_800D2128.c \
@@ -931,4 +928,7 @@ PP_GEN_SRCS := \
   gen/unknown/func_8010FD60.c \
 
 PP_OVR_SRCS := \
+  overrides/pointer_offset_wrapper.c \
+  overrides/pointer_compare_thunk.c \
   overrides/func_800BDA24.c \
+  overrides/car_stats_display.c \

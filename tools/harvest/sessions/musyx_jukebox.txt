@@ -1,0 +1,89 @@
+# musyx shard: AUDIO menu jukebox (docs/063 sec. 11.6) — every song id 0..11 in turn, each played ~600 fields,
+# then the AUDIO rows (music / sfx volume, stereo) swept both ways while a song plays. No pokes.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mainmenu.inc
+phase audio
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0080 4 90
+shot audio_menu
+press 0 0004 4 30
+press 0 0004 4 30
+phase song1
+press 0 0001 4 600
+phase song2
+press 0 0001 4 600
+phase song3
+press 0 0001 4 600
+phase song4
+press 0 0001 4 600
+phase song5
+press 0 0001 4 600
+phase song6
+press 0 0001 4 600
+phase song7
+press 0 0001 4 600
+phase song8
+press 0 0001 4 600
+phase song9
+press 0 0001 4 600
+phase song10
+press 0 0001 4 600
+phase song11
+press 0 0001 4 600
+phase song12
+press 0 0001 4 600
+phase song13
+press 0 0001 4 600
+phase song14
+press 0 0001 4 600
+phase volumes
+press 0 0008 4 30
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0008 4 30
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0001 4 60
+press 0 0002 4 60
+press 0 0001 4 60
+shot audio_after
+press 0 0040 4 120
+wait 120
+quit

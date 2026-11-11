@@ -4,7 +4,7 @@
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CTL="${M64SF:-/tmp/m64-snapfree}"
-mkdir -p "$CTL"/{cfg,home,cap}
+mkdir -p "$CTL"/cfg "$CTL"/home "$CTL"/cap
 clang -O1 -I/opt/homebrew/include -o "$CTL/m64sf" "$HERE/m64sf.c"
 clang -O1 -shared -I/opt/homebrew/include -o "$CTL/sfinput.dylib" "$HERE/sfinput.c"
 [ -f "$CTL/cfg/mupen64plus.cfg" ] || sed -e "s#/tmp/m64ctl#$CTL#g" -e "s#/tmp/texdump#$CTL/texdump#" /tmp/m64cfg3/mupen64plus.cfg > "$CTL/cfg/mupen64plus.cfg"

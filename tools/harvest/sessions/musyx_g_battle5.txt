@@ -1,0 +1,2 @@
+# musyx shard guided run on another shard's track route (read-only include of render_battle5.txt): track-specific songs / reverb / ambience
+@include render_battle5.txt

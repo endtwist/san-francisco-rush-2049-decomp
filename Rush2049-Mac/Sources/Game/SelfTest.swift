@@ -226,7 +226,9 @@ extension SelfTest {
 // the face contact 0x800C5644, the car-reset check 0x800CF69C and the car reset
 // 0x800E543C run as ROM code in mipsi gives the same trajectories (every 20th
 // tick, 4 decimals; dumps/standalone/walls_rom.txt == walls_port.txt) as the
-// production ports. (The docs/061 P7 references were measured from the old
+// production ports. obstacle1 re-derived the same way after the start became
+// the real OBSTACLE mode (docs/076 sec. 9; dumps/fe10/walls_rom.txt == walls_port.txt).
+// (The docs/061 P7 references were measured from the old
 // mid-race start snapshots and no longer apply.)
 extension SelfTest {
     static func walls() -> Int32 {
@@ -234,7 +236,7 @@ extension SelfTest {
         let cases: [(String, Int, Int8, SIMD3<Float>)] = [
             ("battle1", 0, 0, SIMD3(-530.3752, -13.7386, 230.9771)),
             ("battle4", 0, 0, SIMD3(-334.8482, -10.8014, -306.6339)),
-            ("obstacle1", 0, 0, SIMD3(5263.3999, 152.8880, -3739.7688)),
+            ("obstacle1", 0, 0, SIMD3(1313.3232, 0.5182, 48.3428)),   // OBSTACLE mode 5 via CHEATS (docs/076 sec. 9): dumps/fe10/walls_rom.txt == walls_port.txt
             ("stunt1", 200, 50, SIMD3(290.0857, 71.6910, -922.9639)),
             ("track2", 0, 0, SIMD3(1258.3375, 153.3345, -2366.4429))]
         var ok = true
@@ -472,5 +474,122 @@ extension SelfTest {
             allOK = allOK && ok
         }
         return allOK ? 0 : 1
+    }
+}
+
+// MARK: - RUSH_SELFTEST=crash: wreck -> explosion -> wreck timer -> respawn (docs/078)
+//
+// The 'drop' wreck of tools/gate/crash_capture.py, in the app: the game's own start (TRACK 1,
+// car 0, first race frame, docs/075), no input; when the player car's clock car+0x714 reaches
+// the value the ROM capture had at its poke (-3.0167 s, pre-GO, the car at rest on its grid
+// spot) the car is lifted 600 ft (the same write: f32 car+0x230 += 600), then 640 ticks.
+// The ROM reference (dumps/crash10/drop.crf.gz, the emulator from power-on, polls 1365..1590)
+// is a stationary pre-GO car on both sides (docs/075 sec. 4: the start is the ROM's), so the
+// wreck chain can be compared per car-clock tick:
+//   crash byte car+0x640 set at car clock 2.716667 (crash detection 0x800E0B20, landing),
+//   wreck state rec+0x358 = 1 at 2.733334 (wreck timer 0x800D138C), respawn at 6.25
+//   (0x800E543C -> 0x800D3B28: car+0x6C4 = 1, crash byte cleared), the car placed at
+//   6.283334 (1308.0338, 527.9786, 1867.6000) and its next three positions (+-0.01 ft);
+//   explosion: within 0.5 s of the crash the player's effect record 0x80154660 + slot*0x190
+//   holds the ROM's four explosion entity handles (+0, +0x54, +0xA8, +0xFC; ROM: 6 ticks
+//   after the crash, for ~0.7 s) and the fire entity (+0x150, until the respawn): run by the
+//   game loop's PhysicsObjectList_Update 0x800B0868 that gcb_step calls after the race frame
+//   update (docs/078 sec. 6). RUSH_SELFTEST_CRASH_EXPLOSION=0 reports it without asserting.
+// Live renderer (HLE live on): the live frames built between the crash and the respawn are
+// counted, and the draws attributed to explosion objects (OBJS names containing "EXPLO")
+// reported; RUSH_SELFTEST_DUMPDIR=D also renders the live frames 0.4 s and 0.9 s after the
+// crash offscreen to D/crash_*.png (compare: the emulator's screenshots, docs/078 sec. 6).
+// Exit 0 iff every assertion holds.
+extension SelfTest {
+    static func crash() -> Int32 {
+        let env = ProcessInfo.processInfo.environment
+        let core = GameCore.shared
+        guard let v = allVenues.first(where: { $0.mesh == "track1" }), core.load(venue: v, car: 0) else { print("crash: load failed"); return 2 }
+        core.aiEnabled = true
+        gcb_live_enable(1)
+        let slot = UInt32(core.playerIndex)
+        let car = 0x8014A250 + slot * 0x808, rec = 0x80152818 + slot * 0x3B8, fx = 0x80154660 + slot * 0x190
+        func f32(_ a: UInt32) -> Float { Float(bitPattern: gcb_ru32(a)) }
+        func s8(_ a: UInt32) -> Int8 { Int8(truncatingIfNeeded: gcb_ru32(a & ~3) >> (24 - 8 * (a & 3))) }
+        func s16(_ a: UInt32) -> Int16 { Int16(truncatingIfNeeded: gcb_ru32(a & ~3) >> (16 - 8 * (a & 2))) }
+        func near(_ a: Float, _ b: Float, _ e: Float) -> Bool { abs(a - b) <= e }
+        let f0 = core.faults
+        var dropped = false
+        var tCrash: Float? = nil, tState1: Float? = nil, tRespawn: Float? = nil
+        var placed: [Float: SIMD3<Float>] = [:]
+        var fxHandles = 0, fxFire = false, fxChecked = false
+        var liveFrames = 0, explosionDraws = 0, lastLive = gcb_live_frame_tick()
+        var explosionNames = Set<String>()
+        var shots = [Float(0.4): false, Float(0.9): false]
+        let dumpDir = env["RUSH_SELFTEST_DUMPDIR"]
+        for _ in 0..<1100 {
+            if !dropped && f32(car + 0x714) > -3.025 {   // the capture's poke: addf car+0x230 600 at car clock -3.016667
+                gcb_wf32(car + 0x230, f32(car + 0x230) + 600); dropped = true
+            }
+            core.setPad(buttons: 0, sx: 0, sy: 0); core.step()
+            let t = f32(car + 0x714)
+            if tCrash == nil && s8(car + 0x640) != 0 { tCrash = t }
+            if tState1 == nil && s8(rec + 0x358) == 1 { tState1 = t }
+            if tRespawn == nil && tCrash != nil && s16(car + 0x6C4) == 1 { tRespawn = t }
+            if let r = tRespawn, t > r + 0.02, t < r + 0.1 { placed[(t * 60).rounded() / 60] = SIMD3(f32(car + 0x22C), f32(car + 0x230), f32(car + 0x234)) }
+            if let c = tCrash, !fxChecked, t <= c + 0.5 {   // ROM: filled 6 ticks after the crash, freed after ~0.7 s
+                fxHandles = max(fxHandles, [0, 0x54, 0xA8, 0xFC].filter { gcb_ru32(fx + UInt32($0)) != 0xFFFF_FFFF }.count)
+                fxFire = fxFire || gcb_ru32(fx + 0x150) != 0xFFFF_FFFF
+                if t >= c + 0.5 { fxChecked = true }
+            }
+            // live frames between the crash and the respawn
+            let tk = gcb_live_frame_tick()
+            if let c = tCrash, tRespawn == nil, tk != lastLive {
+                lastLive = tk
+                var h: UInt64 = 0, task: UInt32 = 0, src: Int32 = 0
+                if gcb_hle_probe(&h, &task, &src) > 0, src == 1, let snap = gcb_hle_snapshot() {
+                    var blob: UnsafeMutablePointer<UInt8>? = nil; var len = 0
+                    _ = gcb_hle_build(snap, task, &blob, &len)
+                    let data = blob.map { Data(bytes: $0, count: len) } ?? Data()
+                    gcb_hle_free(blob)   // the build frees the snapshot copy
+                    if let fr = try? RHLEFrame(packed: data) {
+                        liveFrames += 1
+                        let ex = fr.draws.filter { fr.objectName(ofDraw: $0).uppercased().contains("EXPLO") }
+                        explosionDraws += ex.count
+                        for d in ex { explosionNames.insert(fr.objectName(ofDraw: d)) }
+                        for (at, done) in shots where !done && t >= c + at {
+                            shots[at] = true
+                            if let d = dumpDir, let r = RHLERenderer(device: MTLCreateSystemDefaultDevice()!, colorFormat: .bgra8Unorm, depthFormat: .depth32Float, resources: ResourceFolder.url),
+                               let px = r.render(fr, width: 640, height: 476, vertices: nil) {
+                                _ = RHLEImage.writePNG(URL(fileURLWithPath: "\(d)/crash_\(String(format: "%.1f", at))s.png"), w: 640, h: 476, rgba: px)
+                            }
+                        }
+                    }
+                }
+            } else if tk != lastLive { lastLive = tk }
+            if let r = tRespawn, t > r + 0.2 { break }
+        }
+        let faults = core.faults - f0
+        let refPlaced: [(Float, SIMD3<Float>)] = [(6.283334, SIMD3(1308.0338, 527.9786, 1867.6000)), (6.300000, SIMD3(1307.0681, 527.9470, 1867.6000)),
+                                                  (6.316667, SIMD3(1306.1028, 527.9050, 1867.6000)), (6.333333, SIMD3(1305.1379, 527.8528, 1867.6000))]
+        let eps: Float = 0.0005
+        let okCrash = tCrash.map { near($0, 2.716667, eps) } ?? false
+        let okState = tState1.map { near($0, 2.733334, eps) } ?? false
+        let okResp = tRespawn.map { near($0, 6.25, eps) } ?? false
+        var okPlace = true
+        for (t, p) in refPlaced {
+            let q = placed.first(where: { near($0.key, t, 0.002) })?.value
+            let dev = q.map { max(abs($0.x - p.x), abs($0.y - p.y), abs($0.z - p.z)) } ?? .infinity
+            okPlace = okPlace && dev <= 0.01
+            print(String(format: "crash: car clock %.4f  ours %@  ROM (%.4f, %.4f, %.4f)  max dev %.4f", t,
+                         q.map { String(format: "(%.4f, %.4f, %.4f)", $0.x, $0.y, $0.z) } ?? "missing", p.x, p.y, p.z, dev))
+        }
+        let okFx = fxHandles == 4 && fxFire
+        print(String(format: "crash: crash byte at car clock %@ (ROM 2.7167) %@; wreck state 1 at %@ (ROM 2.7333) %@; respawn at %@ (ROM 6.2500) %@",
+                     tCrash.map { String(format: "%.4f", $0) } ?? "never", okCrash ? "OK" : "DIFFERS",
+                     tState1.map { String(format: "%.4f", $0) } ?? "never", okState ? "OK" : "DIFFERS",
+                     tRespawn.map { String(format: "%.4f", $0) } ?? "never", okResp ? "OK" : "DIFFERS"))
+        print("crash: respawn placement \(okPlace ? "OK" : "DIFFERS"); explosion: \(fxHandles)/4 entity handles + fire \(fxFire ? "yes" : "no") (ROM 4 + yes) \(okFx ? "OK" : "MISSING")")
+        print("crash: live renderer: \(liveFrames) live frames between crash and respawn, \(explosionDraws) draws of explosion objects \(explosionNames.sorted()); faults \(faults)")
+        let strictFx = env["RUSH_SELFTEST_CRASH_EXPLOSION"] != "0"
+        if !okFx && !strictFx { print("crash: explosion not asserted (RUSH_SELFTEST_CRASH_EXPLOSION=0)") }
+        let ok = okCrash && okState && okResp && okPlace && (okFx || !strictFx) && faults == 0 && liveFrames > 0
+        print("crash: \(ok ? "PASS" : "FAIL")")
+        return ok ? 0 : 1
     }
 }

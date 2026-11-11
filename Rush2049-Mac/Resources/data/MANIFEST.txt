@@ -4,7 +4,7 @@
 # file	id	rom	kind	size	sha1	vram	image	note	consumed
 -	-	0x001000	segment	0x2E4E0	-	0x80000400	boot	IPL3 copy (power-on): only the data sections below are loaded; code is not shipped; the rest of the 1 MB copy is zeroed by the entry (boot bss) or overwritten by the game image	-
 -	-	0x001000	text	0xC580	-	0x80000400	boot	libultra / libc / scheduler / inflate / LZSS code	-
-code/boot/exc_preamble_8000C980.bin	-	0x00D580	ipl3	0x10	68766dbbe2654d716878cb411d1fdfb243a210d9	0x8000C980	boot	__osExceptionPreamble: 4 instruction words that osInitialize 0x80007E80 copies AS DATA to the exception vectors 0x80000000/80/100/180 (docs/074 sec. 4)	-
+-	-	0x00D580	text	0x10	-	0x8000C980	boot	__osExceptionPreamble: 4 instruction words osInitialize 0x80007E80 copies to the exception vectors; not shipped, the host synthesises them (gamecore/boot/boot_os.c t_os_initialize, docs/077 sec. 5)	-
 -	-	0x00D590	text	0x1AE40	-	0x8000C990	boot	libultra + MusyX boot-tail code	-
 -	-	0x0283D0	text	0xEC	-	0x800277D0	boot	GSM 06.10 asm island func_800277D0	-
 code/boot/gsm_exp_table_800278BC.bin	-	0x0284BC	ipl3	0x8	c6b59cc56ad11042099303045dbd7b2b92738fc2	0x800278BC	boot	8 x s8 table inside asm island func_800277D0 (its port reads 0x800278BC + xmaxc)	-
@@ -15,7 +15,9 @@ code/boot/gsm_qlb_table_80027978.bin	-	0x028578	ipl3	0x8	7db77227a2e7ba399d9d9df
 -	-	0x028AA0	ucode	0xE20	-	0x80027EA0	boot	RSP microcode text no CPU code references (decodes as RSP code)	-
 -	-	0x0298C0	ucode	0x1390	-	0x80028CC0	boot	gfx OSTask.ucode, F3DEX2.NoN.fifo 2.08	-
 -	-	0x02AC50	ucode	0xF30	-	0x8002A050	boot	audio OSTask.ucode (N64 RSP mixer)	-
-code/boot/boot_data_1_8002AF80.bin	-	0x02BB80	ipl3	0x2E70	c8e93a47a3474b12eff58a8a3c50662d7f0323cf	0x8002AF80	boot	boot .data/.rodata: overlay ROM pointers 0x8002B020/24, deflate tables, libc strings	-
+code/boot/boot_data_1_8002AF80.bin	-	0x02BB80	ipl3	0x1660	b395a26ceead5a88fbeace758c8febeb79081298	0x8002AF80	boot	boot .data/.rodata: overlay ROM pointers 0x8002B020/24, deflate tables, libc strings	-
+-	-	0x02D1E0	text	0x1C	-	0x8002C5E0	boot	func_8002C5E0: D-cache walk (7 instructions) inside the boot data block; jal-ed from 6 sites, C port gamecore/wave2/musyx/overrides/func_8002C5E0.c; not shipped (docs/077 sec. 11)	-
+code/boot/boot_data_1b_8002C5FC.bin	-	0x02D1FC	ipl3	0x17F4	528dca3a2d51d02bc8417488ccf600116990c257	0x8002C5FC	boot	boot .data/.rodata after func_8002C5E0	-
 -	-	0x02E9F0	ucode	0x420	-	0x8002DDF0	boot	gfx OSTask.ucode_data (RSP DMEM image)	-
 -	-	0x02EE10	ucode	0x230	-	0x8002E210	boot	audio OSTask.ucode_data (RSP DMEM image)	-
 code/boot/boot_data_2_8002E440.bin	-	0x02F040	ipl3	0x4A0	4c96b978d291467af1073cc962130146d972e61e	0x8002E440	boot	build stamp, default DLs, resource size table 0x8002E580, language byte 0x8002E860	-

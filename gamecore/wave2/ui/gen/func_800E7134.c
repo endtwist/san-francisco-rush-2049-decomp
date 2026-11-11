@@ -1,10 +1,17 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; gamecore/wave2/ui/STATUS.md)
- *   function : func_800E7134
- *   ROM addr : 0x800E7134   size: 676 bytes   image: game
- *   source   : SFRush2049-decomp/src/blob/groups/controller_poll/group.c : func_800E7134 (draft_c, whole)
- *   oracle   : PASS 33/33 differentials on gamecore/wave2/ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in gamecore/wave2/ui/overrides/). Do not edit: fix the override. */
+/* gamecore/wave2/ui/overrides/func_800E7134.c — HAND FIX of the chosen draft (wave-2 ui).
+ *   ROM addr : 0x800E7134   size: 676 bytes (per-frame controller read: 4 pads -> stick bytes,
+ *              button words, analog floats)
+ *   started from: gen/func_800E7134.c (SFRush2049-decomp src/blob/groups/controller_poll/group.c,
+ *              draft_c, whole), ONE fix:
+ *   fix      : the per-pad analog float pair. ROM: t3 = 0x80140620 (0x800E7198/0x800E71A8); per pad
+ *              0x800E7364 swc1 f0,0(t3) (x = func_800C9590(1, calib[0], raw[0])), then
+ *              0x800E7398 addiu t3,t3,8 and, in the bne delay slot, 0x800E73A0 swc1 f0,-4(t3)
+ *              (y = func_800C9590(1, calib[1], raw[1])): pad i writes 0x80140620+8i (x) and +4 (y).
+ *              The draft wrote every x to 0x80140620 / 0x80140624 and only the last pad's y once
+ *              after the loop, so pads 2-4's analog values were never stored (and pad 1's y was
+ *              overwritten by pad 2's x). Evidence: harvest10 walls (docs/080 sec 6) entry captures
+ *              walls_carcar / walls_4p_v14 with 2-4 pads: REF writes 0x80140628/30/38, port 0.
+ * Copied to gen/ by tools/port2/ui/choose.py (overrides win). */
 #include "pp_rt.h"
 
 static void pp_controller_poll(void);
@@ -245,10 +252,10 @@ void pp_func_800E7134(void)
                 (var_t2 = (u32)(((u32)(var_t2) + (u32)(1) * 4u)));
                 (var_t5 = (u32)(((u32)(var_t5) + (u32)(1) * 4u)));
                 (var_s0 = (u32)(((u32)(var_s0) + (u32)(1) * 4u)));
-                (var_t3 = (u32)(0x80140624u));
+                (var_t3 = (u32)(((u32)(var_t3) + (u32)(8))));   /* ROM 0x800E7398 addiu t3,t3,8 */
+                pp_st_f32((var_t3 - 4u), temp_f0);              /* ROM 0x800E73A0 swc1 f0,-4(t3) (delay slot) */
             }
         while ((var_t0 != 4));
-        pp_st_f32(0x80140624u, temp_f0);
         ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x801497A8u)))), pp_ai((u32)((((u32)(0))))), pp_ai((u32)(0))));
     }
 }

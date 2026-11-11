@@ -42,8 +42,8 @@ GAME_ROM = 0xB0CB10                                # main 0x80002238: inflate_ro
 # (vram_lo, vram_hi, kind, name, note)
 BOOT = [
     (0x80000400, 0x8000C980, 'text', 'boot_text_0', 'libultra / libc / scheduler / inflate / LZSS code'),
-    (0x8000C980, 0x8000C990, 'data', 'exc_preamble',
-     '__osExceptionPreamble: 4 instruction words that osInitialize 0x80007E80 copies AS DATA to the exception vectors 0x80000000/80/100/180 (docs/074 sec. 4)'),
+    (0x8000C980, 0x8000C990, 'text', 'exc_preamble',
+     '__osExceptionPreamble: 4 instruction words osInitialize 0x80007E80 copies to the exception vectors; not shipped, the host synthesises them (gamecore/boot/boot_os.c t_os_initialize, docs/077 sec. 5)'),
     (0x8000C990, 0x800277D0, 'text', 'boot_text_1', 'libultra + MusyX boot-tail code'),
     (0x800277D0, 0x800278BC, 'text', 'gsm_island_0', 'GSM 06.10 asm island func_800277D0'),
     (0x800278BC, 0x800278C4, 'data', 'gsm_exp_table', '8 x s8 table inside asm island func_800277D0 (its port reads 0x800278BC + xmaxc)'),
@@ -54,7 +54,9 @@ BOOT = [
     (0x80027EA0, 0x80028CC0, 'ucode', 'rsp_unreferenced', 'RSP microcode text no CPU code references (decodes as RSP code)'),
     (0x80028CC0, 0x8002A050, 'ucode', 'f3dex2_text', 'gfx OSTask.ucode, F3DEX2.NoN.fifo 2.08'),
     (0x8002A050, 0x8002AF80, 'ucode', 'audio_ucode_text', 'audio OSTask.ucode (N64 RSP mixer)'),
-    (0x8002AF80, 0x8002DDF0, 'data', 'boot_data_1', 'boot .data/.rodata: overlay ROM pointers 0x8002B020/24, deflate tables, libc strings'),
+    (0x8002AF80, 0x8002C5E0, 'data', 'boot_data_1', 'boot .data/.rodata: overlay ROM pointers 0x8002B020/24, deflate tables, libc strings'),
+    (0x8002C5E0, 0x8002C5FC, 'text', 'func_8002C5E0', 'func_8002C5E0: D-cache walk (7 instructions) inside the boot data block; jal-ed from 6 sites, C port gamecore/wave2/musyx/overrides/func_8002C5E0.c; not shipped (docs/077 sec. 11)'),
+    (0x8002C5FC, 0x8002DDF0, 'data', 'boot_data_1b', 'boot .data/.rodata after func_8002C5E0'),
     (0x8002DDF0, 0x8002E210, 'ucode', 'f3dex2_data', 'gfx OSTask.ucode_data (RSP DMEM image)'),
     (0x8002E210, 0x8002E440, 'ucode', 'audio_ucode_data', 'audio OSTask.ucode_data (RSP DMEM image)'),
     (0x8002E440, 0x8002E8E0, 'data', 'boot_data_2', 'build stamp, default DLs, resource size table 0x8002E580, language byte 0x8002E860'),

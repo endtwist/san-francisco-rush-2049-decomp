@@ -1,0 +1,5 @@
+image,addr,end,name,subsystem,why
+static,0x800277D0,0x800277D4,func_800277D0,audio,in the evidence report (musyx override) but past the last inventory row of the static image; exact-start match only
+static,0x800278C4,0x800278C8,func_800278C4,audio,same
+static,0x80027B44,0x80027B48,func_80027B44,audio,same
+static,0x8002C5E0,0x8002C5E4,func_8002C5E0,audio,D-cache walk (docs/063); called ~0.2-0.9 M times per session

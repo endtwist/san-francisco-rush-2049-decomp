@@ -1,0 +1,58 @@
+# render shard (docs/080 sec 6): 1P STUNT on STUNT 3 (venue 16, locked on a fresh profile: unlocked by the CHEATS
+# menu ALL TRACKS code, render_alltracks.inc, input only), SELECT TRACK D-Right x2. Ramps, airborne wings (Z),
+# wall wrecks, to the time limit, results.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include render_alltracks.inc
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080
+waitstate 40 2000
+wait 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0080
+waitstate 80 2000
+wait 30
+press 0 0001 4 30
+press 0 0001 4 30
+wait 30
+dump track_sel
+press 0 0080
+waitstate 100 2000
+wait 60
+press 0 0080
+phase load
+waitstate 400000 3000
+phase stunt
+hold 0 00000080
+wait 300
+hold 0 00500080
+wait 150
+hold 0 000000A0
+wait 400
+hold 0 00B000A0
+wait 200
+hold 0 00000080
+wait 400
+@include render_crash.inc
+hold 0 000000A0
+wait 600
+hold 0 00D00080
+wait 200
+@include render_crash.inc
+phase stunt2
+hold 0 00000080
+waitstate 2800000 9000
+release
+phase results
+wait 120
+press 0 0080 4 60
+press 0 0010 4 60
+press 0 0080 4 120
+press 0 0080 4 120
+press 0 0080 4 120
+wait 300
+quit

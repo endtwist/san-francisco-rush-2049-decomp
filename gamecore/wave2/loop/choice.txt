@@ -57,7 +57,7 @@ func_800B4FB0 override
 func_800C813C override # cand 0 + "ii" pass-through fix (docs/073 sec. 4)
 func_800F1210 override
 func_80100564 override
-world_trigger_activate 2 PASS 48/48 # (manual: k=1 refused as empty stub)
+world_trigger_activate override # (manual: k=1 refused as empty stub; k=2 toggled 0x80115BCC, ROM 0x801161CC: harvest misc, docs/080 sec. 6)
 func_800F1930 0 PASS 27/27 
 game_late_init 1 PASS 25/25 # (manual: k=0 refused as empty stub; tools/port2/loop/try.sh)
 debug_stats 2 PASS 6/6 

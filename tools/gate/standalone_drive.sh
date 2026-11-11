@@ -11,5 +11,5 @@ if [ "$1" = "--nobuild" ]; then shift; else "$APP/scripts/build_gamecore.sh" >"$
 BIN="$OUT/standalone_drive"
 cc -O2 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I "$APP/Sources/GameCoreBridge/include" -I "$GC" -I "$GC/core" -I "$GC/ported/rt" \
    -o "$BIN" "$HERE/standalone_drive.c" "$APP/Sources/GameCoreBridge/gcb.c" -L "$APP/.gamecore" -lgamecore_app -lz -lm -lpthread
-export PP_STUB_QUIET=1
+export PP_STUB_QUIET=${PP_STUB_QUIET:-1}
 exec "$BIN" --resources "${RUSH_RESOURCES:-$APP/Resources}" "$@"

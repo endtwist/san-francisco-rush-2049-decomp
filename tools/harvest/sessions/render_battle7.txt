@@ -1,0 +1,54 @@
+# render shard (docs/080 sec 6): 2P BATTLE on BATTLE 7 (venue 12, locked on a fresh profile: unlocked by the CHEATS menu ALL TRACKS code, render_alltracks.inc, input only; SELECT TRACK D-Right x6).
+# Both players drive + fire (Z); pad 0 wrecks in walls (battle explosion debris, effect type 5); pause, QUIT.
+#env M64COV_PADS=1:mem,1:mem,0:none,0:none
+@include render_alltracks.inc
+press 0 0001 4 30
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080 4 30
+press 1 0080 4 30
+waitstate 40 2000
+wait 30
+press 0 0008 4 30
+press 0 0080
+waitstate 80 2000
+wait 30
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0001 4 30
+wait 30
+dump track_sel
+press 0 0080
+waitstate 100 2000
+wait 60
+press 0 0080 4 20
+press 1 0080 4 20
+phase load
+waitstate 400000 3000
+phase battle
+hold 1 00A000A0
+@include render_crash.inc
+hold 0 007F00A0
+hold 1 008100A0
+wait 300
+hold 0 000000A0
+hold 1 000000A0
+wait 300
+hold 0 00C00080
+hold 1 00400020
+wait 200
+@include render_crash.inc
+hold 0 00400040
+hold 1 00C00040
+wait 90
+hold 0 00B000A0
+hold 1 005000A0
+wait 400
+release
+phase pause_quit
+@include _pause_quit.inc
+quit

@@ -67,4 +67,31 @@ if [ "${RACE_MUTATION:-0}" = 1 ]; then
   # race.c functions validated by oracle_race (0x800D24C8, 0x800D1AB0 and the C callees)
   GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_race.py" race_passed_checkpoint,race_rank_update,race_finish_place,race_lap_time_record,race_split_time || rc4=1
 fi
-[ $rc -eq 0 ] && [ $rc2 -eq 0 ] && [ $rc3 -eq 0 ] && [ $rc4 -eq 0 ]
+# docs/077 (load10 lane): ROM-vs-C oracle of the race-load hand ports (race_load.c) and the
+# race-frame port 0x800AEB54 (load_frame.c) on the
+# real-menu emulator captures dumps/load10/emu (SKIP lines when absent), designed
+# perturbations, branch coverage; RACE_MUTATION=1 also runs test/mutate_load.py per port.
+# Then the first-race-frame key structures of the app's standalone start vs the emulator
+# (tools/gate/first_frame_keys.sh: SKIP without the captures).
+set -e
+$CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
+    -I"$G" -I"$G/core" -I"$G/ported/rt" -o "$GCB/oracle_load" "$D/test/oracle_load.c" "$D/race_load.c" "$D/load_frame.c" \
+    "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_rom.c" "$G/ported/rt/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+set +e
+cat "$D"/test/cases_load_*.txt >"$GCB/cases_load.txt"
+rc5=0
+if [ -f "$DUMPS/load10/emu/v00_grid.bin.gz" ]; then
+  perl -e 'alarm shift; exec @ARGV' 1800 "$GCB/oracle_load" "$GCB/cases_load.txt" -i "$G/ported/test/ipa_maps.txt" -c "$GCB/branches_unexecuted_load.txt" | grep -v '^INVALID'; rc5=${PIPESTATUS[0]}
+  if [ "${RACE_MUTATION:-0}" = 1 ]; then
+    for spec in slots_reset:race_load_slots_reset,spin_gfx_count venue:race_load_venue,vt_req ghosts:race_load_ghosts \
+                cmp_name:race_load_cmp_name cmp_name4:race_load_cmp_name4 slot_release:race_load_slot_release; do
+      GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_load.py" "$GCB/cases_load.txt" --target "${spec%%:*}" --funcs "${spec#*:}" --max 400 || rc4=1
+    done
+    GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_load.py" "$GCB/cases_load.txt" --src "$D/load_frame.c" --target visibility --funcs race_frame_human_visibility || rc4=1
+    GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_load.py" "$GCB/cases_load.txt" --src "$D/load_frame.c" --target edge_near --funcs race_frame_edge_near || rc4=1
+  fi
+else
+  echo "SKIP oracle_load: no captures in $DUMPS/load10/emu (development data)"
+fi
+GC_BUILD_DIR="$GCB/keys-build" bash "$G/../tools/gate/first_frame_keys.sh"; rc6=$?
+[ $rc -eq 0 ] && [ $rc2 -eq 0 ] && [ $rc3 -eq 0 ] && [ $rc4 -eq 0 ] && [ $rc5 -eq 0 ] && [ $rc6 -eq 0 ]

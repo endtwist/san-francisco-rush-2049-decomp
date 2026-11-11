@@ -49,20 +49,24 @@ if [ -z "$MODES" ]; then
 fi
 # all modes: one run per script, summary table
 mkdir -p "$OUT/modes"
-printf '%-12s %-7s %-8s %-22s %-12s %-6s %-22s %-9s %s\n' mode fields frames first_own_stub_field first_own_stub stubs final_state game_mode states
+printf '%-12s %-7s %-8s %-22s %-12s %-6s %-22s %-9s %s\n' mode fields frames first_own_stub_field first_own_stub stubs final_state game_mode states | tee "$OUT/modes/table.txt"
 for s in "$HERE"/scripts/*.txt; do
   n=$(basename "$s" .txt)
   F=$(grep -oE '^#\s*fields\s+[0-9]+' "$s" | grep -oE '[0-9]+' || echo 1800)
   "$BIN" --resources "$RES" --other "$HERE/other_lanes.txt" --script "$s" --name "$n" --fields "$F" "${ARGS[@]}" > "$OUT/modes/$n.log" 2>"$OUT/modes/$n.err" || true
-  L=$(grep -E '^(SUMMARY|DIED)' "$OUT/modes/$n.log" | tail -1)
+  L=$(grep -E '^(SUMMARY|DIED|TIMEOUT)' "$OUT/modes/$n.log" | tail -1)
   P=$(grep '^PLAYABLE' "$OUT/modes/$n.log" | tail -1)
   fs=$(echo "$P" | grep -oE 'first_own_stub_field=[^ ]+' | cut -d= -f2)
   fa=$(echo "$P" | grep -oE 'first_own_stub=[^ ]+' | cut -d= -f2)
   fb=$(echo "$P" | grep -oE 'frames_before=[^ ]+' | cut -d= -f2)
   ns=$(echo "$L" | grep -oE ' stubs=[0-9]+' | cut -d= -f2)
   st=$(echo "$L" | grep -oE ' state=[^ ]+' | cut -d= -f2)
-  case "$L" in DIED*) st="$st(DIED)";; esac
+  case "$L" in DIED*) st="$st(DIED)";; TIMEOUT*) st="$st(TIMEOUT)";; esac
   gm=$(echo "$L" | grep -oE ' game_mode=[-0-9]+' | cut -d= -f2)
   sp=$(grep '^STATE' "$OUT/modes/$n.log" | grep -oE ' state=0x[0-9A-F]+' | cut -d= -f2 | sed 's/^0x0*//; s/^$/0/' | tr '\n' '>' | sed 's/>$//')
-  printf '%-12s %-7s %-8s %-22s %-12s %-6s %-22s %-9s %s\n' "$n" "$F" "${fb:-?}" "${fs:-?}" "${fa:-?}" "${ns:-?}" "${st:-?}" "${gm:--}" "$sp"
+  printf '%-12s %-7s %-8s %-22s %-12s %-6s %-22s %-9s %s\n' "$n" "$F" "${fb:-?}" "${fs:-?}" "${fa:-?}" "${ns:-?}" "${st:-?}" "${gm:--}" "$sp" | tee -a "$OUT/modes/table.txt"
 done
+# verdict (docs/076 sec. 5): a DIED / TIMEOUT run, or a race-mode script that never reaches the first race
+# frame 0x200000, FAILs (exit 1) unless listed in tools/playable/known_issues.txt; lines start with '#'
+python3 "$HERE/modes_verdict.py" "$OUT/modes/table.txt" | sed 's/^/# /'
+exit ${PIPESTATUS[0]}

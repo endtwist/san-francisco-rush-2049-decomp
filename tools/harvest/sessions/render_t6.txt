@@ -1,0 +1,45 @@
+# render shard (docs/080 sec 6): 1P SINGLE RACE on TRACK 6 (venue 5, locked on a fresh profile: unlocked by the
+# CHEATS menu ALL TRACKS code, render_alltracks.inc, input only), SELECT TRACK D-Right x5; wall wrecks (explosion,
+# smoke, sparks, debris), autopilot laps, pause, QUIT
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include render_alltracks.inc
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080
+waitstate 40 2000
+wait 30
+press 0 0080
+waitstate 80 2000
+wait 30
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0001 4 30
+wait 30
+dump track_sel
+press 0 0080
+waitstate 100 2000
+wait 60
+press 0 0080
+phase load
+waitstate 400000 3000
+phase crash
+@include render_crash.inc
+@include render_crash.inc
+phase race
+auto 0 -1 10
+wait 2400
+auto 0 0
+phase crash2
+@include render_crash.inc
+phase race2
+auto 0 -1 10
+wait 1800
+auto 0 0
+phase pause
+@include _pause_walk.inc
+phase pause_quit
+@include _pause_quit.inc
+quit

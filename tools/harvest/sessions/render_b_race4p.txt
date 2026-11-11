@@ -1,0 +1,4 @@
+# render shard (docs/080 sec 6): a second capture run of tools/coverage/sessions/race4p.txt under its own session
+# name (capture.py replaces a session directory it reruns; kept lines of the first run stay valid)
+#env M64COV_PADS=1:mem,1:mem,1:mem,1:mem
+@include race4p.txt

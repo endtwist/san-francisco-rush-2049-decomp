@@ -1,0 +1,85 @@
+# MAIN MENU sub-screens: RECORDS, OPTIONS, AUDIO (MUSIC TRACK jukebox), VIDEO (PAL FREQUENCY); right = change value, B = back
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mainmenu.inc
+phase records
+press 0 0004 4 30
+press 0 0080 4 90
+shot records0
+press 0 0001 4 40
+shot records1
+press 0 0004 4 40
+press 0 0080 4 90
+shot records2
+press 0 0001 4 40
+press 0 0001 4 40
+shot records3
+press 0 0040 4 60
+shot records_back
+phase options
+waitstate 10 600
+press 0 0004 4 30
+shot mm_options
+press 0 0080 4 90
+shot options0
+press 0 0001 4 30
+press 0 0004 4 30
+press 0 0001 4 30
+press 0 0004 4 30
+press 0 0001 4 30
+press 0 0004 4 30
+press 0 0001 4 30
+press 0 0004 4 30
+press 0 0001 4 30
+shot options1
+press 0 0004 4 30
+press 0 0001 4 30
+press 0 0004 4 30
+press 0 0001 4 30
+press 0 0004 4 30
+press 0 0001 4 30
+shot options2
+press 0 0040 4 60
+phase audio
+waitstate 10 600
+press 0 0004 4 30
+shot mm_audio
+press 0 0080 4 90
+shot audio0
+press 0 0002 4 30
+press 0 0004 4 30
+press 0 0002 4 30
+press 0 0004 4 30
+shot audio1
+press 0 0001 4 200
+press 0 0001 4 200
+press 0 0001 4 200
+press 0 0001 4 200
+shot audio2
+press 0 0004 4 30
+press 0 0001 4 30
+press 0 0004 4 30
+press 0 0001 4 60
+press 0 0004 4 30
+press 0 0001 4 60
+shot audio3
+press 0 0040 4 60
+phase video
+waitstate 10 600
+press 0 0004 4 30
+shot mm_video
+press 0 0080 4 90
+shot video0
+press 0 0001 4 30
+press 0 0004 4 30
+press 0 0001 4 30
+press 0 0004 4 30
+press 0 0001 4 30
+shot video1
+press 0 0080 4 120
+shot video2
+press 0 0080 4 120
+shot video3
+press 0 0040 4 60
+shot video_back
+wait 120
+quit

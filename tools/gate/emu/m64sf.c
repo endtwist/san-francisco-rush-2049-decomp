@@ -20,6 +20,8 @@
  *   watchne ADDR MASK VAL PATH     until (u32 ADDR & MASK) != VAL, then dump PATH (now) and
  *                                  PATH.prev (the RDRAM at the previous poll)
  *   shot PATH                 640x480 RGB raw (bottom-up)
+ *   btn BTN N [PORT]          buttons = BTN for N polls, not released (load10)
+ *   everydump ADDR MASK VAL N PREFIX  until (u32 ADDR & MASK) == VAL: dump every N polls to PREFIX_KK.bin
  *   quit
  * RDRAM dumps are written BIG-ENDIAN (N64 order), unlike the content tools. */
 #include <dlfcn.h>
@@ -84,6 +86,20 @@ static int step(const char *l)
         if (!g_phase) { g_phase = 1; sf_buttons[port & 3] = a; g_release_at = g_polls + b; g_wait_until = g_release_at + 12; return 0; }
         if (g_polls >= g_release_at) sf_buttons[port & 3] = 0;
         return g_polls >= g_wait_until;
+    }
+    if (!strcmp(op, "btn")) {   /* btn BTN N [PORT]: buttons = BTN for N polls, no release (load10: cheat codes, holds) */
+        unsigned port = 0; sscanf(l, "%*s %x %u %u", &a, &b, &port);
+        if (!g_phase) { g_phase = 1; sf_buttons[port & 3] = a; g_wait_until = g_polls + b; }
+        return g_polls >= g_wait_until;
+    }
+    if (!strcmp(op, "everydump")) {   /* everydump ADDR MASK VAL N PREFIX: until (u32 ADDR & MASK) == VAL, dump every N polls to PREFIX_KK.bin (load10) */
+        static unsigned k, next;
+        sscanf(l, "%*s %x %x %x %u %299s", &a, &b, &c, &k, p);
+        static unsigned idx;
+        if (!g_phase) { g_phase = 1; idx = 0; next = g_polls; }
+        if ((rd32(a) & b) == c) return 1;
+        if (g_polls >= next) { char pp[320]; snprintf(pp, sizeof pp, "%s_%02u.bin", p, idx++); dump(pp); next = g_polls + k; }
+        return 0;
     }
     if (!strcmp(op, "poke") || !strcmp(op, "pokeh") || !strcmp(op, "pokeb")) {
         sscanf(l, "%*s %x %x", &a, &b);

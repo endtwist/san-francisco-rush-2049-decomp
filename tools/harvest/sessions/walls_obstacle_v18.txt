@@ -1,0 +1,82 @@
+# harvest10 walls (docs/080 sec 6), round 2: 1P OBSTACLE on venue 18. ALL TRACKS cheat first (locked on a fresh
+# profile); venue verified in the start dump (s8 0x8014978C). Inputs only, no pokes.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include walls_inc_alltracks_main.inc
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080 4 30
+waitstate 40 2000
+wait 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0080
+waitstate 80 2000
+wait 30
+shot track_select
+press 0 0080
+waitstate 100 2000
+wait 60
+press 0 0080 4 20
+phase load
+waitstate 400000 3000
+wait 30
+dump start
+phase drive
+hold 0 00000080
+wait 250
+hold 0 00400080
+wait 250
+hold 0 000000A0
+wait 250
+hold 0 007F00A0
+wait 250
+hold 0 00000040
+wait 250
+hold 0 00C000A0
+wait 250
+hold 0 000000A0
+wait 250
+hold 0 00300080
+wait 250
+hold 0 00000040
+wait 250
+hold 0 008100A0
+wait 250
+hold 0 00000080
+wait 250
+hold 0 00600080
+wait 250
+hold 0 00000080
+wait 250
+hold 0 00400080
+wait 250
+hold 0 000000A0
+wait 250
+hold 0 007F00A0
+wait 250
+hold 0 00000040
+wait 250
+hold 0 00C000A0
+wait 250
+hold 0 000000A0
+wait 250
+hold 0 00300080
+wait 250
+hold 0 00000040
+wait 250
+hold 0 008100A0
+wait 250
+hold 0 00000080
+wait 250
+hold 0 00600080
+wait 250
+release
+phase end
+waitstate 2000000 900
+phase pause_quit
+@include _pause_quit.inc
+quit

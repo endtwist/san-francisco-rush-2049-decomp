@@ -1,0 +1,111 @@
+# Cheats (docs/054): main-menu code (hold L+R+C-Up+C-Right, Z) shows CHEATS under VIDEO; on the CHEATS screen
+# enter the codes of CAR COLLISIONS (0), TRACK ORIENTATION (3), SUPER SPEED (5), ALL TRACKS (15), FOG COLOR (20) and
+# switch each ON with D-Right; then a single race on TRACK 1 with the cheats active, pause -> QUIT
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mainmenu.inc
+phase cheat_code
+@chord 0 3900 0020
+wait 60
+shot main_with_cheats
+# cursor PLAYERS -> CHEATS (5 downs), A
+press 0 0004 4 20
+press 0 0004 4 20
+press 0 0004 4 20
+press 0 0004 4 20
+press 0 0004 4 20
+shot cheats_sel
+press 0 0080 4 90
+shot cheats0
+phase cheats_screen
+wait 40
+@chord 0 2000 0020
+@chord 0 1000 0020
+@chord 0 2000 0020
+@chord 0 1000 0020
+wait 20
+press 0 0001 4 30
+shot cheat_0
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+wait 40
+@chord 0 3000 0100
+@chord 0 3000 0200
+@chord 0 3000 0800
+@chord 0 3000 0400
+@chord 0 3000 0020
+wait 20
+press 0 0001 4 30
+shot cheat_3
+press 0 0004 4 12
+press 0 0004 4 12
+wait 40
+@chord 0 0000 0020
+@chord 0 3000 0020
+@chord 0 0000 0400
+@chord 0 3000 0400
+@chord 0 0000 0800
+@chord 0 0000 0800
+@chord 0 0000 0800
+wait 20
+press 0 0001 4 30
+shot cheat_5
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+wait 40
+@chord 0 3900 0020
+@chord 0 3600 0020
+@chord 0 3A00 0020
+@chord 0 3500 0020
+wait 20
+press 0 0001 4 30
+shot cheat_15
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+wait 40
+@chord 0 0900 2000
+@chord 0 0600 1000
+@chord 0 0000 0100
+@chord 0 0000 0200
+@chord 0 0000 0100
+@chord 0 0000 0200
+wait 20
+press 0 0001 4 30
+shot cheat_20
+press 0 0040 4 90
+waitstate 10 600
+shot back_main
+phase frontend2
+# PLAYERS -> PLAYER 1 JUST PLAY -> SELECT MODE (main-menu cursor back to PLAYERS: 5 ups)
+press 0 0008 4 20
+press 0 0008 4 20
+press 0 0008 4 20
+press 0 0008 4 20
+press 0 0008 4 20
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080
+waitstate 40 2000
+wait 30
+shot mode_cheats
+@include _track_car_go.inc
+phase race
+auto 0 -1 10
+wait 1800
+shot cheat_race
+auto 0 0
+phase pause_quit
+@include _pause_quit.inc
+quit

@@ -460,25 +460,25 @@
 "src_sha": "80d53c5bf2848f02e944b590801424c14b7b7ee95eec2633a7eca8ce45e1f26a"
 },
 "func_801084D4": {
-"code_lines": 109,
+"code_lines": 110,
 "equivalent": 2,
-"executed_lines": 59,
-"killed": 2,
+"executed_lines": 107,
+"killed": 4,
 "log": [
-"' <= ' -> ' < ' line 68: SURVIVED",
-"' + ' -> ' - ' line 65: SURVIVED",
-"' < ' -> ' <= ' line 61: SURVIVED",
-"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 116: killed",
-"' + ' -> ' - ' line 44: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 57: SURVIVED",
-"' + ' -> ' - ' line 114: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 45: EQUIVALENT (identical object)"
+"' + ' -> ' - ' line 93: SURVIVED",
+"' + ' -> ' - ' line 89: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 108: killed",
+"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 122: killed",
+"' + ' -> ' - ' line 88: EQUIVALENT (identical object)",
+"' == ' -> ' != ' line 46: killed",
+"' + ' -> ' - ' line 65: killed",
+"' < ' -> ' <= ' line 69: SURVIVED"
 ],
 "mutants": 6,
-"sites_executed": 32,
-"sites_total": 162,
-"src": "gamecore/wave2/world/gen/func_801084D4.c",
-"src_sha": "a6b6ee657d580fb4c00437fc76a29857174ef6abecf97aa149d25fd8160175a1"
+"sites_executed": 163,
+"sites_total": 163,
+"src": "gamecore/wave2/world/overrides/func_801084D4.c",
+"src_sha": "97110b73ab701931fef2aa2d75d127934a80f0124762888028f56c4c327a6e8c"
 },
 "func_80108AB0": {
 "code_lines": 0,
@@ -491,6 +491,27 @@
 "sites_total": 0,
 "src": "gamecore/wave2/world/overrides/func_80108AB0.c",
 "src_sha": "c782202bcc59653a0e258b2b24adaaf17f8b1929cca030c7c469137dfc1a973e"
+},
+"func_80109F54": {
+"code_lines": 161,
+"equivalent": 0,
+"executed_lines": 124,
+"killed": 6,
+"log": [
+"' + ' -> ' - ' line 72: killed",
+"' + ' -> ' - ' line 105: SURVIVED",
+"' == ' -> ' != ' line 113: killed",
+"' + ' -> ' - ' line 166: killed",
+"' + ' -> ' - ' line 174: killed",
+"' + ' -> ' - ' line 95: killed",
+"' + ' -> ' - ' line 122: SURVIVED",
+"' + ' -> ' - ' line 106: killed"
+],
+"mutants": 8,
+"sites_executed": 127,
+"sites_total": 148,
+"src": "gamecore/wave2/world/overrides/func_80109F54.c",
+"src_sha": "f4952ac18da53daa1460b4e7271361451b1b4f94724b3292e8ac2425420c3ae3"
 },
 "func_8010B5D0": {
 "code_lines": 0,
@@ -637,7 +658,7 @@
 "sites_executed": 0,
 "sites_total": 0,
 "src": "gamecore/wave2/world/overrides/particles_update.c",
-"src_sha": "cf053b4b3544635cd7888ff6757c79f894eb652f3c41a8bf5a611fbb22e2e155"
+"src_sha": "7e8955a1ec56618bdc84c5a7924dfb6cafc1b3bc0c0d94b35395a65c17bfb25e"
 },
 "place_cars_in_order": {
 "code_lines": 32,

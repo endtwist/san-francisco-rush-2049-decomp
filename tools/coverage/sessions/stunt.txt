@@ -1,0 +1,50 @@
+# 1P STUNT (mode 4), default stunt arena: gas + steering sweeps + wings (Z) to jump ramps; run to the time limit
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mode1p.inc
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+shot mode_stunt
+@include _track_car_go.inc
+phase stunt
+hold 0 00000080
+wait 300
+hold 0 00500080
+wait 150
+hold 0 00000080
+wait 400
+hold 0 00B000A0
+wait 200
+hold 0 00000080
+wait 400
+hold 0 00300080
+wait 300
+hold 0 000000A0
+wait 300
+shot stunt_run
+auto 0 0
+hold 0 00000080
+wait 600
+hold 0 00D00080
+wait 200
+hold 0 00000080
+wait 900
+phase pause
+@include _pause_walk.inc
+phase stunt
+hold 0 00000080
+waitstate 2800000 12000
+release
+phase results
+wait 120
+shot stunt_end
+press 0 0080 4 60
+press 0 0010 4 60
+press 0 0080 4 120
+shot r1
+press 0 0080 4 120
+shot r2
+press 0 0080 4 120
+wait 300
+quit

@@ -11,7 +11,7 @@
 # lack: per-function caller-frame replication from the ROM disassembly, caller
 # stack comparison, and the evidence rule — VALIDATED only if the ROM wrote >0
 # compared bytes in some differential (or returns a varying value with no
-# stores/calls); an all-pass function without that is VACUOUS, never a pass.
+# non-stack stores); an all-pass function without that is VACUOUS, never a pass.
 # Report: BUILD_DIR/evidence/report.tsv (read by tools/port/report.py).
 # FAILs the batch's known_failures.txt does not list may be listed (with the
 # evidence) in tools/port/data/w2_known/<batch>.txt — a gate-owned overlay for
@@ -45,6 +45,9 @@ EVC="$D/test/cases_gate_evidence.txt"
 # + real captures on the new states (tools/port/newcaps.py --batch, docs/059 sec. 14): gating
 NCC="$D/test/cases_gate_newcaps.txt"
 [ -f "$NCC" ] && CASES="$CASES $NCC"
+# + real function-entry captures from the scripted sessions (tools/harvest, docs/080):
+#   one file per harvest shard, gating
+for HC in "$D"/test/cases_gate_harvest_*.txt; do [ -f "$HC" ] && CASES="$CASES $HC"; done
 cat $CASES > "$E/cases_all.txt"
 # manifest for the wave-2 mutation pass (tools/port/mutgate_w2.py): link objects,
 # oracle options, batch dir, the dump locations

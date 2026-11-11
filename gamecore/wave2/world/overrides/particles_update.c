@@ -3,6 +3,10 @@
  *   source   : hand-decompiled from the ROM disassembly. The inventory name is a guess:
  *              the src/game drafts (a generic particle integrator) describe a different
  *              function and fail on every real state (243-261 bytes differ).
+ * Fix (harvest10 render, docs/080 sec 6): the per-player camera record was 0x80150B70 + p*184; the ROM
+ *   computes p*152 (0x800B7B5C sll 2 / addu / sll 2 / subu / sll 3 = 19*8*p; the camera array stride 0x98,
+ *   as battle_hud2.c and the generated track ports). Player >= 1 icons differed (3P/4P entry captures
+ *   render_3p/render_4p particles_update_0..3: 176 bytes at 0x80154214.., player 1's icon record).
  * Per-frame task handler (arg = task record, unused; returns 1): for each of the
  * 0x80151AD0 players and each of 2 HUD icons (records of 52 bytes at 0x801541A8 +
  * player*104), lazily builds the icon's model (string_copy_format / func_8008E26C /
@@ -38,7 +42,7 @@ s32 pp_particles_update(s32 arg0)
         s32 p = 0;
         do {
             u32 icons = 0x801541A8u + (u32)p * 104u;
-            u32 sp6c = 0x80150B70u + (u32)p * 184u;
+            u32 sp6c = 0x80150B70u + (u32)p * 152u;   /* camera record, stride 0x98 (ROM 0x800B7B5C..7B88: ((p*5)*4 - p)*8) */
             s32 k = 0;
             do {
                 u32 s0p = icons + (u32)k * 52u;

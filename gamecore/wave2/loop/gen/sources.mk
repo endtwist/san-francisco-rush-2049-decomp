@@ -42,7 +42,7 @@ W2_SRCS := \
   overrides/func_800EB028.c \
   gen/func_800EB90C.c \
   gen/world_trigger_check.c \
-  gen/world_trigger_activate.c \
+  overrides/world_trigger_activate.c \
   gen/game_late_init.c \
   overrides/func_800EF288.c \
   overrides/func_800F0914.c \

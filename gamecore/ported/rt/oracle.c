@@ -47,8 +47,8 @@
  *
  * Evidence (docs/056 3.1 + docs/059): a function is VALIDATED only if some
  * valid differential had the ROM write >0 compared bytes, or it returns a value
- * that differs across differentials AND its ROM code has no non-stack store and
- * no call. Otherwise every PASS is VACUOUS: reported, never counted as a pass.
+ * that differs across differentials AND its ROM code has no non-stack store
+ * (calls allowed since harvest10, docs/080). Otherwise every PASS is VACUOUS: reported, never counted as a pass.
  * Per function the report also carries the ROM-side coverage of REF runs
  * (conditional-branch outcomes, instructions) and the distinct dumps used.
  *
@@ -674,10 +674,14 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
         g_sigh = h;
     }
     unsigned long ref_mmio = mipsi_mmio_n;
+    /* REF return value for -S (harvest10 feed: distinct return values are evidence) */
+    unsigned long long ref_ret = g_info->ret == 'i' ? (unsigned long long)((uint32_t)r.r[2] & (g_info->rbits == 32 ? 0xFFFFFFFFu : ((1u << g_info->rbits) - 1)))
+                               : g_info->ret == 'f' ? (unsigned long long)r.f[0]
+                               : g_info->ret == 'd' ? ((unsigned long long)r.f[1] << 32 | r.f[0]) : 0ull;
     pp_prefer_ports = 0;
     int ok = run_c(g_info, args, sp, &r, &ndiff, &first, &cfault, &retok);
-    if (g_sigs) printf("SIG %d %d %016llx %s mmio=%lu chg=%ld br=%s\n", g_lineno, g_hits, (unsigned long long)g_sigh, ok ? "PASS" : "FAIL", ref_mmio,
-                       changed, g_brs[0] ? g_brs : "-");
+    if (g_sigs) printf("SIG %d %d %016llx %s mmio=%lu chg=%ld br=%s ret=%llx\n", g_lineno, g_hits, (unsigned long long)g_sigh, ok ? "PASS" : "FAIL", ref_mmio,
+                       changed, g_brs[0] ? g_brs : "-", ref_ret);
     if (g_xf && (ok || strcmp(g_xftag, "NAN") || g_nanonly)) {
         /* listed per-case known failure: no evidence, no verdict */
         if (ok) g_xfpass++; else g_xfexp++;
@@ -1169,7 +1173,12 @@ int main(int argc, char **argv)
         FnStat *s = &g_stat[i];
         const char *v, *ev = "NONE";
         char vnote[240]; vnote[0] = 0;
-        int validated = s->wdiffs > 0 || (p->ret != 'v' && s->ret_varies && !s->st.stores && !s->st.calls);
+        /* return-value evidence (harvest10, docs/080): a function whose ROM code has no
+         * non-stack store is pure in the runs where the ROM wrote nothing; a return value
+         * that varies across differentials and is identical in every one of them is the
+         * function's output, compared (v0 masked to the C width, f0, f0:f1). Calls are
+         * allowed (they wrote nothing either: wdiffs == 0). Was: no store AND no call. */
+        int validated = s->wdiffs > 0 || (p->ret != 'v' && s->ret_varies && !s->st.stores);
         if (s->pass + s->fail == 0) { v = "UNTESTED"; nunt++; }
         else {
             ntested++;
@@ -1179,7 +1188,7 @@ int main(int argc, char **argv)
                     v = "VACUOUS"; nvac++;
                     snprintf(vnote, sizeof vnote, "ROM wrote 0 compared bytes in all %d differentials; %s", s->pass,
                              p->ret == 'v' ? "void" : !s->ret_varies ? "return value constant" :
-                             "return varies but ROM code has stores/calls");
+                             "return varies but ROM code has non-stack stores");
                 }
                 /* a known failure whose failing contexts were skipped (dump
                  * missing) is not evidence of a fix: plain PASS, no XPASS */

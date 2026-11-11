@@ -21,6 +21,8 @@
 #  2. tools/playable/run --modes on Rush2049-Mac/Resources: boot gate vs the recorded start
 #     (dumps/romfree/modes_table_start.txt): title 0 own stubs and frames >= start, every
 #     mode frames-before-first-stub >= start, race / stunt / battle reach SELECT TRACK (0x80);
+#     2b: tools/playable/modes_verdict.py: no DIED / TIMEOUT, race-mode scripts reach 0x200000
+#     (exceptions only as listed in tools/playable/known_issues.txt);
 #  3. app self-tests (physics walls interp framesync hleinterp audio; the app is built
 #     outside the sandbox first by tools/gate/app_selftest.sh's build steps): run with
 #     Resources/start hidden. A self-test that fails only because it needs a start
@@ -74,7 +76,9 @@ else
   if [ -n "$stale" ]; then bad "resources folder: pre-074 code images present ($stale)"
   elif [ -n "$chk" ]; then bad "resources folder: sha1 mismatch / missing file: $chk"
   elif [ "$nc" != 0 ]; then bad "resources folder: $nc code sections are shipped"
-  else ok "resources folder: v2 manifest, $nf named files, sha1 verified, no code shipped"; fi
+  # docs/077 sec. 11: shipped data files vs the function inventory's code ranges (not file names)
+  elif ! cs=$(python3 "$ROOT/tools/standalone/check_shipped_code.py" "$RES" 2>&1); then bad "resources folder: code inside shipped data: $(echo "$cs" | head -3 | tr '\n' ' ')"
+  else ok "resources folder: v2 manifest, $nf named files, sha1 verified, no code shipped ($(echo "$cs" | tail -1 | cut -d: -f2-))"; fi
 fi
 
 # ---- 1. static scan ---------------------------------------------------------------
@@ -119,6 +123,11 @@ sys.exit(1 if bad else 0)
 PY
 then ok "boot gate (sandboxed, code guard on): $(tail -1 "$LOG/boot_gate.txt"); title $(awk '$1=="title"{print $3" frames / "$6" own stubs"}' "$LOG/modes_table.txt")"
 else bad "boot gate: $(grep -v '^[a-z_]* *start' "$LOG/boot_gate.txt" | tr '\n' ';')"; fi
+# 2b. the --modes verdict (docs/076 sec. 5): DIED / TIMEOUT, or a race-mode script not reaching the
+# first race frame 0x200000, fails unless listed in tools/playable/known_issues.txt
+if python3 "$ROOT/tools/playable/modes_verdict.py" "$LOG/modes_table.txt" > "$LOG/modes_verdict.txt" 2>&1
+then ok "modes verdict: $(tail -1 "$LOG/modes_verdict.txt") ($(grep -c '^KNOWN' "$LOG/modes_verdict.txt") known: $(grep '^KNOWN' "$LOG/modes_verdict.txt" | awk '{print $2"/"$3}' | tr '\n' ' '))"
+else bad "modes verdict: $(grep '^FAIL' "$LOG/modes_verdict.txt" | tr -s ' ' | tr '\n' ';')"; fi
 
 # ---- 3. app self-tests, sandboxed, Resources/start hidden -------------------------
 if [ $NOAPP = 0 ]; then

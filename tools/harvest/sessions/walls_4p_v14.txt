@@ -1,0 +1,68 @@
+# harvest10 walls (docs/080 sec 6): 4 players, SELECT MODE A, SELECT TRACK one D-Right, A. MEASURED: this path reaches
+# venue 14 (s8 0x8014978C = 14, stunt arena 1) with 4 players, not TRACK 2: four autopilots with different look-ahead and
+#env M64COV_PADS=1:mem,1:mem,1:mem,1:mem
+waitstate 8 3000
+phase frontend
+wait 60
+press 0 0010
+waitstate 10 2000
+wait 30
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080 4 30
+press 1 0080 4 30
+press 2 0080 4 30
+press 3 0080 4 30
+waitstate 40 2000
+wait 30
+press 0 0080
+waitstate 80 2000
+wait 30
+press 0 0001 4 30
+press 0 0080
+waitstate 100 2000
+wait 60
+press 0 0080 4 20
+press 1 0080 4 20
+press 2 0080 4 20
+press 3 0080 4 20
+phase load
+waitstate 400000 3000
+wait 30
+dump race_start
+phase race
+hold 0 00400080
+hold 1 00C00080
+hold 2 00400080
+hold 3 00C00080
+wait 60
+auto 0 -1 10
+auto 1 -1 4
+auto 2 -1 16
+auto 3 -1 7
+wait 600
+auto 1 1 6
+auto 3 1 6
+wait 60
+auto 1 -1 4
+auto 3 -1 7
+wait 900
+auto 0 1 6
+auto 2 1 6
+wait 60
+auto 0 -1 10
+auto 2 -1 16
+waitstate 2000000 8000
+phase finish
+auto 0 0
+auto 1 0
+auto 2 0
+auto 3 0
+wait 120
+phase pause_quit
+@include _pause_quit.inc
+quit

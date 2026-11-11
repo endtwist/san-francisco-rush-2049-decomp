@@ -16,9 +16,9 @@ this document (sec. 7).
 | cartridge reads | every one is served from a **named file** through the v2 manifest `Resources/data/MANIFEST.txt`; a read with no entry is a loud fatal naming the range; code ranges are refused by name ("code is not shipped") |
 | inventory | sec. 1 + the generated table `docs/074-cartridge-inventory.md` (205 rows: every cartridge range, its purpose, the consumer seen in the runs, the file). Observed classes: power-on IPL3 copy, `inflate_rom 0x80006814` of the three code images, the loader 0x80097164 methods 0 / 1 / 2, MusyX sample streaming (15 584 PI DMAs into `res/009` in the gate's runs), `osPiReadIo` past the cartridge (open bus) |
 | code images | not shipped. Boot segment, game image and both overlays are split into code (text / RSP ucode: 930 188 bytes dropped) and data (8 files, 140 KB: initialised data, rodata, tables, strings; the game image's 85 KB data block is `code/gamecode/data_8010FD80.bin`); data is loaded at its original address, code ranges are zeroed, bss is zeroed by the game's own code (sec. 3) |
-| instruction-byte reads | static scan: 0 (`tools/standalone/scan_code_reads.py`, 1 823 files); dynamic code guard (mprotect of every code page of the mirror) over all 10 boot scripts: 0 reads. Three sites read bytes **inside code ranges** that are data the game treats as data; they are listed as findings and shipped as 8- / 16-byte sections (sec. 3.2) |
+| instruction-byte reads | static scan: 0 (`tools/standalone/scan_code_reads.py`, 1 823 files); dynamic code guard (mprotect of every code page of the mirror) over all 10 boot scripts: 0 reads. Three sites read bytes **inside code ranges** that are data the game treats as data; they are listed as findings (sec. 3.2): the two GSM tables are shipped as 8-byte sections, the exception preamble is synthesised by the host since batch 10 (no instruction word is shipped) |
 | equivalence | `tools/standalone/equiv.sh`: the new loader leaves the RDRAM mirror **byte-identical outside the code ranges** to the pre-074 loader (whole code images + 1 MB boot.bin) at all 63 checkpoints of the 10 pad scripts |
-| gate | `tools/gate/no_rom.sh`: sandboxed (ROM images, dumps, `Resources/start` unreadable), code guard on: **PASS** — boot gate no regression, 0 ROM-image opens / reads, 0 misses, 0 guard stops; app self-tests PASS with the snapshots readable and the ROM denied, BLOCKED (need start snapshots: snapfree) with `Resources/start` hidden (sec. 6) |
+| gate | `tools/gate/no_rom.sh`: sandboxed (ROM images, dumps, `Resources/start` unreadable), code guard on: **PASS** — boot gate no regression, 0 ROM-image opens / reads, 0 misses, 0 guard stops; app self-tests PASS with the ROM denied (sec. 6). *Batch-10 note:* the "BLOCKED with `Resources/start` hidden" state of this pass is stale: since docs/075 every self-test starts from the game's own boot (`Resources/start` no longer exists) and PASSES under `--strict` |
 | boot gate | unchanged: title 439 frames / 0 own stubs; race / stunt / obstacle / battle 203 frames before the first own stub, SELECT TRACK (0x80) reached; attract 292 (start values recorded before any change, `dumps/romfree/modes_table_start.txt`) |
 | tests | `gamecore/core/test.sh` 95 checks PASS (new: manifest, cartridge reads by name, loud misses, code guard read / store); `gamecore/ported/shims/test.sh` PASS (35 shims); `gamecore/boot/test.sh` PASS (oracle 72 functions, `lzss_check` 48/48 on the v2 folder, smoke); `tools/gate/app_selftest.sh`: every self-test PASS, `swift test` see sec. 7 |
 
@@ -136,7 +136,7 @@ addresses it already used (the resource tables are read from the mirror / the ma
 
 | image | code (not shipped) | data (shipped, at vram) | bss (zeroed by) |
 |---|---|---|---|
-| boot segment, cartridge 0x1000 -> 0x80000400 (IPL3) | 0x80000400..0x800277D0 libultra / libc / scheduler / decoders / MusyX boot tail (splat.us.yaml: code to ROM 0x283D0); 0x800277D0..0x80027DD0 the GSM asm islands (disassembly); RSP microcode 0x80027DD0..0x8002AF80 (rspboot, an unreferenced RSP text, F3DEX2 text, audio ucode text) and 0x8002DDF0..0x8002E440 (F3DEX2 / audio DMEM images) — the RSP stage is high level on the host | 0x8002AF80..0x8002DDF0 `boot_data_1` (overlay ROM pointers, deflate tables, libc strings), 0x8002E440..0x8002E8E0 `boot_data_2` (build stamp, default DLs, resource size table 0x8002E580, language byte 0x8002E860), + the three 8 / 16-byte sections of 3.2 | 0x8002E8E0..0x80086A50 by the entry 0x80000400 |
+| boot segment, cartridge 0x1000 -> 0x80000400 (IPL3) | 0x80000400..0x800277D0 libultra / libc / scheduler / decoders / MusyX boot tail (splat.us.yaml: code to ROM 0x283D0); 0x800277D0..0x80027DD0 the GSM asm islands (disassembly); RSP microcode 0x80027DD0..0x8002AF80 (rspboot, an unreferenced RSP text, F3DEX2 text, audio ucode text) and 0x8002DDF0..0x8002E440 (F3DEX2 / audio DMEM images) — the RSP stage is high level on the host | 0x8002AF80..0x8002DDF0 `boot_data_1` (overlay ROM pointers, deflate tables, libc strings), 0x8002E440..0x8002E8E0 `boot_data_2` (build stamp, default DLs, resource size table 0x8002E580, language byte 0x8002E860), + the two 8-byte sections of 3.2 (the 16-byte exception preamble is code, synthesised by the host, docs/077 sec. 5) | 0x8002E8E0..0x80086A50 by the entry 0x80000400 |
 | game image 0xB0CB10 -> 0x80086A50 | 0x80086A50..0x8010FD80 (main 0x80002238 invalidates the I-cache over exactly this; incl. 10 small opaque code runs of the conveyor; 0x8010FD7C..80 is zero padding, asserted) | 0x8010FD80..0x801249F0 (main invalidates the D-cache over it): the 85 KB block, resource tables, strings, jump tables | 0x801249F0..0x8017A640 by main (bzero after inflate_rom) |
 | overlay A *(0x8002B020) = 0xB5C534 -> 0x8038A400 | ..0x803AF978 (extents.json `text_end`) | 0x803AF978..0x803B9A50 | ..0x803BAE20 by the overlay loader 0x800A11E4 (its arguments) |
 | overlay B *(0x8002B024) = 0xB6FEC4 -> 0x8038A400 | ..0x80393B34 | 0x80393B34..0x80394F70 | ..0x8039B440 by 0x800A11E4 |
@@ -156,7 +156,7 @@ shipped as its own small section (kind `ipl3`) instead of being a bug in the por
 
 | site | bytes | why it is data | shipped as |
 |---|---|---|---|
-| `osInitialize 0x80007E80` (`boot_os.c t_os_initialize`) copies 16 bytes from 0x8000C980 to the exception vectors 0x80000000/80/100/180 | `__osExceptionPreamble`: `lui k0,0x8001; addiu k0,k0,-0x3670; jr k0; nop` | libultra copies these instruction words as data; nothing on the host executes or reads the vectors afterwards | `code/boot/exc_preamble_8000C980.bin` (the only instruction words shipped; 16 bytes) |
+| `osInitialize 0x80007E80` (`boot_os.c t_os_initialize`) copies 16 bytes from 0x8000C980 to the exception vectors 0x80000000/80/100/180 | `__osExceptionPreamble`: `lui k0,0x8001; addiu k0,k0,-0x3670; jr k0; nop` | libultra copies these instruction words as data; nothing on the host executes or reads the vectors afterwards batch 10: **not shipped** — manifest kind `text`; `boot_os.c t_os_initialize` writes the four words itself (a jump through k0 to the handler 0x8000C990), docs/077 sec. 5 |
 | `func_800277D0` (GSM asm island; `gamecore/wave2/musyx/overrides/func_800277D0.c`) reads `0x800278BC + xmaxc` | 8 x s8 exponent / mantissa table inside the island | the asm locates it PC-relatively (`bltzal`); index 0..7 | `code/boot/gsm_exp_table_800278BC.bin` |
 | `func_800278C4` (`overrides/func_800278C4.c`) reads `0x80027978 + 2 bc` | 4 x u16 QLB table after the island | bc is a 2-bit GSM field (0..3); the port's note on bc > 3 reading the following code would read zeros now (unreachable from a GSM bitstream) | `code/boot/gsm_qlb_table_80027978.bin` |
 
@@ -240,18 +240,20 @@ Runs inside `sandbox-exec` with file reads DENIED for `*.z64 / *.n64 / *.v64 / *
    `dumps/romfree/modes_table_start.txt` (title 0 own stubs and frames >= start; every mode frames
    before the first own stub >= start; race / stunt / battle reach SELECT TRACK);
 3. app self-tests with `Resources/start` hidden: PASS, or BLOCKED when a start snapshot is needed
-   (`--strict`: BLOCKED fails); 3b: the same with the snapshots readable (ROM still denied) must PASS;
+   (`--strict`: BLOCKED fails; since docs/075 no self-test needs one, so step 3 PASSES); 3b: the same with the snapshots readable (ROM still denied) must PASS;
 4. the access logs: zero `ROM-OPEN` / `ROM-LOAD` / `ROM-IMAGE`, zero `pi-MISSING` / `pi-CODE`, zero
    `CODE-GUARD`, every summary `rom_image_reads=0`.
 
 Result (this tree, archived `dumps/romfree/no_rom_gate.txt`): **PASS**. Steps 0-2 PASS (boot table
 `dumps/romfree/modes_table_no_rom.txt` = the start table); 3: all six self-tests BLOCKED (start
 snapshots); 3b: all six PASS; 4: 15 879 accesses, all by named files, 0 ROM-image opens / reads,
-0 misses, 0 guard stops (1 guard release, attract, sec. 5).
+0 misses, 0 guard stops (1 guard release, attract, sec. 5). *Batch 10 (docs/077 sec. 7): step 3 is no
+longer BLOCKED — every self-test PASSES with `Resources/start` hidden (it does not exist since
+docs/075); the current gate result is in docs/077.*
 
 ## 7. Coordination (snapfree and other lanes)
 
-* **snapfree (docs/075)**: with `Resources/start` hidden every app self-test is BLOCKED: they all
+* **snapfree (docs/075)** *(stale since batch 9: the self-tests start from the game's own boot and PASS with `Resources/start` hidden; kept for history)*: with `Resources/start` hidden every app self-test is BLOCKED: they all
   start from `start/snap_*.gz` (physics / walls / interp / framesync / hleinterp: venue images;
   audio: `snap_menu_music.gz`). `Resources/frontend/fe_globals.bin` / `fe_module_state.bin` are
   front-end RAM slices too (RushFrontend), not cartridge data. `tools/gate/standalone.sh` boots on

@@ -79,8 +79,8 @@ final class GameCore {
     }
 
     /// Start a venue from the game's own code (docs/075): power-on boot, the
-    /// game's menus up to SELECT TRACK, the menus' outputs for this venue and
-    /// car (gamecore/race/race_menu.c), the game's own race load; the session
+    /// game's own menus driven by pad presses for this venue and car (docs/076
+    /// sec. 10), the game's own race load; the session
     /// starts on the first race frame (pre-GO grid). car = the game's car index
     /// (0-12, the car-name table order).
     @discardableResult

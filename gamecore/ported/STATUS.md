@@ -10,28 +10,28 @@ Origin: mechanical translation of byte-matched C. Oracle verdicts (gate rules `d
 
 | subsystem | functions | bytes | PASS (V1+) | V2+ | V3 | VACUOUS | KFAIL | FAIL | UNTESTED |
 |---|---|---|---|---|---|---|---|---|---|
-| unknown | 334 | 60408 | 207 | 163 | 0 | 124 | 1 | 0 | 2 |
-| audio | 109 | 21144 | 80 | 62 | 0 | 24 | 5 | 0 | 0 |
-| physics | 81 | 26816 | 64 | 48 | 0 | 15 | 1 | 0 | 1 |
-| frontend | 66 | 14252 | 37 | 28 | 0 | 27 | 0 | 0 | 2 |
-| game_loop | 46 | 7632 | 35 | 23 | 0 | 11 | 0 | 0 | 0 |
-| objects | 41 | 25524 | 36 | 23 | 0 | 3 | 2 | 0 | 0 |
-| race | 34 | 13572 | 30 | 22 | 0 | 4 | 0 | 0 | 0 |
-| render | 32 | 20656 | 30 | 19 | 0 | 2 | 0 | 0 | 0 |
-| track | 31 | 16564 | 26 | 20 | 0 | 5 | 0 | 0 | 0 |
-| camera | 30 | 13936 | 26 | 15 | 0 | 3 | 1 | 0 | 0 |
-| modes | 27 | 12728 | 22 | 14 | 0 | 5 | 0 | 0 | 0 |
-| ai | 22 | 5792 | 17 | 13 | 0 | 5 | 0 | 0 | 0 |
-| input | 19 | 4420 | 17 | 13 | 0 | 2 | 0 | 0 | 0 |
-| memory_res | 15 | 3152 | 9 | 6 | 0 | 4 | 2 | 0 | 0 |
-| inflate | 11 | 6528 | 11 | 5 | 0 | 0 | 0 | 0 | 0 |
-| effects | 9 | 2000 | 9 | 4 | 0 | 0 | 0 | 0 | 0 |
-| math | 7 | 2584 | 7 | 5 | 0 | 0 | 0 | 0 | 0 |
-| hud | 5 | 4920 | 4 | 2 | 0 | 1 | 0 | 0 | 0 |
-| multiplayer | 5 | 7128 | 4 | 1 | 0 | 1 | 0 | 0 | 0 |
-| battle | 4 | 884 | 4 | 3 | 0 | 0 | 0 | 0 | 0 |
-| boot_sched | 2 | 600 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| **total** | **930** | **271240** | **677** | **491** | **0** | **236** | **12** | **0** | **5** |
+| unknown | 334 | 60408 | 122 | 0 | 0 | 0 | 0 | 0 | 212 |
+| audio | 109 | 21144 | 43 | 0 | 0 | 0 | 0 | 0 | 66 |
+| physics | 81 | 26816 | 49 | 0 | 0 | 0 | 0 | 0 | 32 |
+| frontend | 66 | 14252 | 16 | 0 | 0 | 0 | 0 | 0 | 50 |
+| game_loop | 46 | 7632 | 15 | 0 | 0 | 0 | 0 | 0 | 31 |
+| objects | 41 | 25524 | 15 | 0 | 0 | 0 | 0 | 0 | 26 |
+| race | 34 | 13572 | 20 | 0 | 0 | 0 | 0 | 0 | 14 |
+| render | 32 | 20656 | 17 | 0 | 0 | 0 | 0 | 0 | 15 |
+| track | 31 | 16564 | 15 | 0 | 0 | 0 | 0 | 0 | 16 |
+| camera | 30 | 13936 | 19 | 0 | 0 | 0 | 1 | 0 | 10 |
+| modes | 27 | 12728 | 13 | 0 | 0 | 0 | 0 | 0 | 14 |
+| ai | 22 | 5792 | 5 | 0 | 0 | 0 | 0 | 0 | 17 |
+| input | 19 | 4420 | 13 | 0 | 0 | 0 | 0 | 0 | 6 |
+| memory_res | 15 | 3152 | 4 | 0 | 0 | 0 | 0 | 0 | 11 |
+| inflate | 11 | 6528 | 4 | 0 | 0 | 0 | 0 | 0 | 7 |
+| effects | 9 | 2000 | 7 | 0 | 0 | 0 | 0 | 0 | 2 |
+| math | 7 | 2584 | 3 | 0 | 0 | 0 | 0 | 0 | 4 |
+| hud | 5 | 4920 | 3 | 0 | 0 | 0 | 0 | 0 | 2 |
+| multiplayer | 5 | 7128 | 3 | 0 | 0 | 0 | 0 | 0 | 2 |
+| battle | 4 | 884 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| boot_sched | 2 | 600 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **total** | **930** | **271240** | **390** | **0** | **0** | **0** | **1** | **0** | **539** |
 
 ## Not ported (0 of 932 matched)
 
@@ -45,9 +45,12 @@ Origin: mechanical translation of byte-matched C. Oracle verdicts (gate rules `d
 | audio_frame_sync | 0x80097798 | context port (data/context_ports.txt). Registering it makes the app's track2 race write the frame display list (Rush2049-Mac GameCoreTests.testHLEFrameFromMirror asserts the DL does NOT change: "DL builders not ported"; verified both ways 2026-11-08). Its allocate path (audio_dma_sync PI DMA + osRecvMesg thread switch) has NO oracle evidence (mipsi REF faults "eret"); only the found-slot path agrees (5 direct lines, VACUOUS). Release once the alloc path is validated and the app lane updates that assertion. |
 | race_finish_place | 0x800D1CE0 | 0x800D1CE0 is served in production by the race lane's hand port race_finish_place (race_adapters.c, docs/066 sec. 13; test_prod.c asserts it since docs/073 sec. 2). The generated port stays out until a gen/ regen (tools/port/regen.sh) adds it to the wave-1 registry, where the hand port then gets the -x cross-check over its cases; until then the race oracle (720/720) is its evidence. |
 
-## Overrides (1)
+## Overrides (4)
 
+- `car_stats_display` -> `overrides/car_stats_display.c`
 - `func_800BDA24` -> `overrides/func_800BDA24.c`
+- `pointer_compare_thunk` -> `overrides/pointer_compare_thunk.c`
+- `pointer_offset_wrapper` -> `overrides/pointer_offset_wrapper.c`
 
 ## Functions
 
@@ -55,933 +58,933 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 
 | function | addr | size | subsystem | origin | oracle | level | diffs | ROM B | dumps | br | kill | hand x-check |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| func_80086A50 | 0x80086A50 | 1548 | memory_res | gen | PASS | V1 | 56/56 | 478 | 40 | 31/42 |  |  |
-| func_8008705C | 0x8008705C | 180 | render | gen | PASS | V1 | 14/14 | 69 | 13 | 5/8 |  |  |
-| func_80087804 | 0x80087804 | 220 | render | gen | PASS | V2 | 238/238 | 0 | 38 | 20/22 |  |  |
-| func_800878E0 | 0x800878E0 | 296 | render | gen | PASS | V2 | 29/29 | 135 | 20 | 12/14 |  |  |
-| object_render | 0x80087A08 | 10048 | objects | gen | PASS | V1 | 3/3 | 20 | 2 | 20/214 |  |  |
-| func_8008A148 | 0x8008A148 | 580 | render | gen | PASS | V1 | 19/19 | 275 | 3 | 9/16 |  |  |
-| func_8008A38C | 0x8008A38C | 88 | render | gen | PASS | V2 | 35/35 | 801 | 3 | 2/2 |  |  |
-| func_8008A3E4 | 0x8008A3E4 | 136 | render | gen | PASS | V2 | 58/58 | 126 | 24 | 8/8 |  |  |
-| func_8008A46C | 0x8008A46C | 472 | render | gen | PASS | V1 | 20/20 | 40 | 1 | 11/12 |  |  |
-| func_8008A644 | 0x8008A644 | 96 | unknown | gen | PASS | V2 | 4/4 | 69 | 3 | 2/2 |  |  |
-| func_8008A6A4 | 0x8008A6A4 | 44 | unknown | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| sync_release_video | 0x8008A6D0 | 44 | audio | gen | PASS | V2 | 9/9 | 28 | 2 | - |  |  |
-| func_8008A6FC | 0x8008A6FC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_8008A704 | 0x8008A704 | 112 | input | gen | PASS | V2 | 30/30 | 38 | 23 | 2/2 |  |  |
-| func_8008A774 | 0x8008A774 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| audio_queue_process | 0x8008A77C | 676 | audio | gen | PASS | V1 | 9/9 | 118 | 4 | 19/38 |  |  |
-| controller_rumble_thunk | 0x8008AA20 | 32 | input | gen | PASS | V2 | 4/4 | 4 | 4 | - |  |  |
-| dma_wait_complete | 0x8008AA40 | 420 | audio | gen | PASS | V1 | 7/7 | 55 | 3 | 9/16 |  |  |
-| func_8008ABE4 | 0x8008ABE4 | 144 | memory_res | gen | VACUOUS | V0 | 2/2 | 0 | 2 | 1/2 |  |  |
-| task_complete_signal | 0x8008AC74 | 144 | unknown | gen | PASS | V2 | 5/5 | 32 | 3 | 2/2 |  |  |
-| func_8008AD04 | 0x8008AD04 | 68 | unknown | gen | PASS | V2 | 96/96 | 0 | 17 | 8/8 |  |  |
-| pointer_offset_wrapper | 0x8008AD48 | 36 | game_loop | gen | VACUOUS | V0 | 24/24 | 0 | 24 | - |  |  |
-| func_8008AE10 | 0x8008AE10 | 28 | unknown | gen | PASS | V2 | 3/3 | 0 | 2 | - |  |  |
-| func_8008AE2C | 0x8008AE2C | 28 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_8008AE48 | 0x8008AE48 | 28 | unknown | gen | PASS | V2 | 2/2 | 6 | 2 | - |  |  |
-| func_8008AE64 | 0x8008AE64 | 40 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| model_data_load | 0x8008AE8C | 372 | render | gen | PASS | V2 | 67/67 | 107 | 38 | 12/14 |  |  |
-| func_8008B000 | 0x8008B000 | 216 | render | gen | PASS | V1 | 26/26 | 46 | 2 | 6/8 |  |  |
-| model_transform_setup | 0x8008B0D8 | 404 | render | gen | PASS | V2 | 84/84 | 78 | 40 | 12/14 |  |  |
-| model_bounds_calc | 0x8008B26C | 72 | render | gen | PASS | V2 | 274/274 | 102 | 40 | 2/2 |  |  |
-| func_8008B2B4 | 0x8008B2B4 | 48 | unknown | gen | PASS | V2 | 2/2 | 8 | 2 | - |  |  |
-| func_8008B2E4 | 0x8008B2E4 | 72 | unknown | gen | PASS | V2 | 32/32 | 128 | 8 | - |  |  |
-| func_8008B32C | 0x8008B32C | 116 | unknown | gen | PASS | V2 | 55/55 | 1020 | 15 | 5/6 |  |  |
-| func_8008B3A0 | 0x8008B3A0 | 40 | unknown | gen | VACUOUS | V0 | 8/8 | 0 | 8 | - |  |  |
-| func_8008B3C8 | 0x8008B3C8 | 44 | race | gen | PASS | V2 | 56/56 | 0 | 40 | - |  | 56/56 |
-| func_8008B3F4 | 0x8008B3F4 | 48 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | 1/2 |  |  |
-| func_8008B424 | 0x8008B424 | 80 | physics | gen | VACUOUS | V0 | 24/24 | 0 | 24 | 1/2 |  |  |
-| vector_copy_scale | 0x8008B474 | 80 | math | gen | PASS | V2 | 60/60 | 106 | 40 | - |  |  |
-| vector_normalize_length | 0x8008B4C4 | 380 | math | gen | PASS | V2 | 60/60 | 615 | 40 | 2/2 |  |  |
-| func_8008B640 | 0x8008B640 | 92 | unknown | gen | PASS | V2 | 14/14 | 110 | 2 | - |  |  |
-| physics_velocity_integrate_a | 0x8008B69C | 712 | physics | gen | PASS | V1 | 130/130 | 33 | 24 | 15/22 |  |  |
-| physics_velocity_integrate_b | 0x8008B964 | 288 | physics | gen | VACUOUS | V0 | 23/23 | 0 | 22 | 6/6 |  |  |
-| physics_velocity_integrate_c | 0x8008BA84 | 264 | physics | gen | PASS | V2 | 91/91 | 500 | 22 | 2/2 |  |  |
-| physics_velocity_integrate_d | 0x8008BB8C | 264 | physics | gen | PASS | V2 | 31/31 | 15 | 22 | 2/2 |  |  |
-| physics_velocity_integrate_e | 0x8008BC94 | 264 | physics | gen | PASS | V2 | 27/27 | 9 | 22 | 2/2 |  |  |
-| physics_velocity_integrate_f | 0x8008BD9C | 264 | physics | gen | PASS | V2 | 27/27 | 9 | 22 | 2/2 |  |  |
-| func_8008BEA4 | 0x8008BEA4 | 464 | unknown | gen | PASS | V1 | 29/29 | 256 | 23 | 11/14 |  |  |
-| func_8008C074 | 0x8008C074 | 1232 | unknown | gen | PASS | V2 | 31/31 | 454208 | 21 | 54/58 |  |  |
-| func_8008C544 | 0x8008C544 | 156 | unknown | gen | PASS | V2 | 9/9 | 108 | 9 | - |  |  |
-| func_8008C5E0 | 0x8008C5E0 | 160 | unknown | gen | PASS | V2 | 18/18 | 0 | 16 | - |  |  |
-| func_8008C680 | 0x8008C680 | 160 | unknown | gen | VACUOUS | V0 | 18/18 | 0 | 16 | 4/4 |  |  |
-| func_8008C720 | 0x8008C720 | 72 | unknown | gen | VACUOUS | V0 | 17/17 | 0 | 15 | 1/2 |  |  |
-| func_8008C768 | 0x8008C768 | 268 | unknown | gen | VACUOUS | V0 | 26/26 | 0 | 16 | 12/12 |  |  |
-| func_8008C874 | 0x8008C874 | 16 | unknown | gen | PASS | V2 | 2/2 | 2 | 2 | - |  |  |
-| func_8008D084 | 0x8008D084 | 20 | unknown | gen | UNTESTED | V0 | 0/0 | 0 | 0 |  |  |  |
-| func_8008D098 | 0x8008D098 | 24 | unknown | gen | PASS | V2 | 3/3 | 2 | 2 | - |  |  |
-| func_8008D0B0 | 0x8008D0B0 | 16 | unknown | gen | PASS | V2 | 3/3 | 1 | 2 | - |  |  |
-| func_8008D0C0 | 0x8008D0C0 | 96 | unknown | gen | PASS | V2 | 72/72 | 96 | 15 | 6/6 |  |  |
-| math_utility | 0x8008D6B0 | 76 | objects | gen | PASS | V2 | 33/33 | 88 | 24 | - |  |  |
-| func_8008D6FC | 0x8008D6FC | 104 | unknown | gen | PASS | V2 | 22/22 | 112 | 13 | 4/4 |  |  |
-| euler_to_matrix | 0x8008D764 | 268 | render | gen | PASS | V2 | 188/188 | 3226 | 40 | - |  |  |
-| func_8008D870 | 0x8008D870 | 104 | render | gen | PASS | V2 | 60/60 | 434 | 40 | 2/2 |  |  |
-| matrix_scale_apply | 0x8008D8D8 | 100 | render | gen | PASS | V2 | 274/274 | 49 | 40 | 4/4 |  |  |
-| func_8008E06C | 0x8008E06C | 44 | unknown | gen | PASS | V2 | 18/18 | 8 | 9 | - |  |  |
-| func_8008E098 | 0x8008E098 | 32 | math | gen | PASS | V2 | 20/20 | 0 | 2 | - |  |  |
-| func_8008E0B8 | 0x8008E0B8 | 140 | math | gen | PASS | V1 | 62/62 | 662 | 40 | 1/2 |  |  |
-| func_8008E144 | 0x8008E144 | 88 | unknown | gen | PASS | V2 | 16/16 | 0 | 15 | 4/4 |  |  |
-| render_mode_select | 0x8008E19C | 208 | frontend | gen | PASS | V2 | 34/34 | 66 | 21 | 5/6 |  |  |
-| func_8008E26C | 0x8008E26C | 300 | unknown | gen | PASS | V2 | 17/17 | 242 | 14 | 10/10 |  |  |
-| sign_extend_call | 0x8008E398 | 40 | game_loop | gen | PASS | V2 | 28/28 | 526 | 2 | - |  |  |
-| func_8008E3C0 | 0x8008E3C0 | 72 | unknown | gen | PASS | V2 | 19/19 | 25 | 17 | 5/6 |  |  |
-| func_8008E408 | 0x8008E408 | 1544 | unknown | gen | PASS | V2 | 7/7 | 372 | 4 | 31/38 |  |  |
-| func_8008FFB8 | 0x8008FFB8 | 24 | unknown | gen | PASS | V2 | 2/2 | 11 | 2 | - |  |  |
-| func_8008FFD0 | 0x8008FFD0 | 92 | unknown | gen | PASS | V2 | 25/25 | 0 | 15 | 5/6 |  |  |
-| func_8009002C | 0x8009002C | 92 | unknown | gen | PASS | V2 | 17/17 | 0 | 14 | 6/6 |  |  |
-| entity_spawn_callback | 0x80090088 | 416 | objects | gen | PASS | V2 | 45/45 | 439 | 21 | 16/20 |  |  |
-| sound_call_simple | 0x80090228 | 44 | audio | gen | PASS | V2 | 25/25 | 694 | 2 | - |  |  |
-| sound_call_minimal | 0x80090254 | 48 | audio | gen | PASS | V2 | 76/76 | 381 | 17 | - |  |  |
-| func_80090284 | 0x80090284 | 132 | unknown | gen | PASS | V2 | 25/25 | 158 | 17 | 4/4 |  |  |
-| func_80090770 | 0x80090770 | 44 | unknown | gen | PASS | V1 | 2/2 | 2 | 1 | - |  |  |
-| entity_transform_apply | 0x8009079C | 260 | objects | gen | PASS | V2 | 180/180 | 1548 | 20 | 16/20 |  |  |
-| entity_collision_detect | 0x80090B68 | 820 | track | gen | PASS | V2 | 52/52 | 416 | 3 | 16/18 |  |  |
-| func_80090E9C | 0x80090E9C | 168 | physics | gen | PASS | V2 | 94/94 | 1776 | 21 | 6/6 |  |  |
-| func_80090F44 | 0x80090F44 | 168 | physics | gen | PASS | V2 | 100/100 | 2031 | 22 | 6/6 |  |  |
-| func_80091AF0 | 0x80091AF0 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80091AF8 | 0x80091AF8 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80091B00 | 0x80091B00 | 168 | memory_res | gen | PASS | V2 | 49/49 | 55 | 44 | 9/10 |  |  |
-| func_80091BA8 | 0x80091BA8 | 84 | unknown | gen | PASS | V2 | 26/26 | 0 | 16 | 4/4 |  |  |
-| func_80091BFC | 0x80091BFC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| scheduler_recv | 0x80091C04 | 160 | boot_sched | gen | PASS | V2 | 53/53 | 166 | 40 | 4/4 |  |  |
-| entity_transform_calc | 0x80091CA4 | 440 | boot_sched | gen | PASS | V2 | 61/61 | 220 | 41 | 32/36 |  |  |
-| client_sync | 0x80091E5C | 216 | unknown | gen | PASS | V2 | 57/57 | 891 | 6 | 4/4 |  |  |
-| entity_hierarchy_update | 0x80091F34 | 136 | race | gen | PASS | V2 | 21/21 | 365 | 4 | - |  |  |
-| func_80091FBC | 0x80091FBC | 352 | unknown | gen | PASS | V1 | 34/34 | 367 | 18 | 21/36 |  |  |
-| func_8009211C | 0x8009211C | 348 | unknown | gen | PASS | V1 | 27/27 | 150 | 21 | 23/36 |  |  |
-| func_80092278 | 0x80092278 | 232 | camera | gen | PASS | V2 | 23/23 | 707 | 22 | 2/2 |  |  |
-| entity_flags_apply | 0x80092360 | 292 | audio | gen | PASS | V2 | 56/56 | 2659 | 38 | - |  |  |
-| func_80092484 | 0x80092484 | 112 | unknown | gen | PASS | V2 | 19/19 | 2 | 11 | 2/2 |  |  |
-| func_80092B80 | 0x80092B80 | 72 | unknown | gen | PASS | V2 | 19/19 | 0 | 18 | 2/2 |  |  |
-| func_80092BC8 | 0x80092BC8 | 44 | unknown | gen | PASS | V2 | 2/2 | 8 | 2 | - |  |  |
-| func_80092BF4 | 0x80092BF4 | 100 | unknown | gen | PASS | V2 | 3/3 | 24 | 2 | - |  |  |
-| entity_name_copy | 0x80092C58 | 296 | unknown | gen | VACUOUS | V0 | 41/41 | 0 | 17 | 15/18 |  |  |
-| func_80092D80 | 0x80092D80 | 76 | unknown | gen | PASS | V2 | 29/29 | 0 | 17 | 4/4 |  |  |
-| func_80092DCC | 0x80092DCC | 96 | unknown | gen | PASS | V2 | 23/23 | 154 | 17 | 10/10 |  |  |
-| string_copy_format | 0x80092E2C | 436 | game_loop | gen | VACUOUS | V0 | 90/90 | 0 | 41 | 14/20 |  |  |
-| func_80092FE0 | 0x80092FE0 | 188 | unknown | gen | PASS | V2 | 18/18 | 384 | 17 | - |  |  |
-| func_8009309C | 0x8009309C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800947F0 | 0x800947F0 | 152 | unknown | gen | PASS | V2 | 35/35 | 167 | 16 | 2/2 |  |  |
-| func_800949D4 | 0x800949D4 | 112 | audio | gen | VACUOUS | V0 | 7/7 | 0 | 3 | 2/12 |  |  |
-| func_80094A44 | 0x80094A44 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_80094A4C | 0x80094A4C | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| audio_volume_pan | 0x80094C28 | 248 | audio | gen | PASS | V1 | 21/21 | 293 | 3 | 12/18 |  |  |
-| Input_SetPadEnabledFlag | 0x80094D20 | 72 | input | gen | PASS | V2 | 36/36 | 12 | 24 | 2/2 |  |  |
-| Input_SetPadSecondaryFlag | 0x80094D68 | 72 | input | gen | PASS | V2 | 26/26 | 2 | 24 | 2/2 |  |  |
-| input_status_update | 0x80094DB0 | 80 | input | gen | VACUOUS | V0 | 24/24 | 0 | 24 | 3/6 |  |  |
-| Input_SetAnalogBounds | 0x80094E00 | 136 | input | gen | PASS | V2 | 39/39 | 116 | 24 | 8/8 |  |  |
-| Input_InitPadHandlers | 0x80094E88 | 64 | input | gen | PASS | V2 | 4/4 | 36 | 4 | - |  |  |
-| Input_ApplyPadConfig | 0x80094EC8 | 192 | input | gen | PASS | V2 | 24/24 | 240 | 24 | - |  |  |
-| input_new_data_wrapper | 0x80094F88 | 60 | input | gen | PASS | V2 | 96/96 | 16 | 11 | 2/2 |  |  |
-| func_80094FC4 | 0x80094FC4 | 36 | unknown | gen | VACUOUS | V0 | 9/9 | 0 | 3 | - |  |  |
-| audio_channel_reset | 0x80094FE8 | 164 | audio | gen | PASS | V2 | 54/54 | 690 | 3 | 8/8 |  |  |
-| pointer_compare_thunk | 0x8009508C | 32 | game_loop | gen | VACUOUS | V0 | 156/156 | 0 | 40 | - |  |  |
-| func_800950AC | 0x800950AC | 116 | audio | gen | PASS | V2 | 246/246 | 0 | 41 | 13/16 |  |  |
-| validate_and_call | 0x80095120 | 52 | game_loop | gen | VACUOUS | V0 | 241/241 | 0 | 40 | 2/4 |  |  |
-| sound_volume_helper | 0x80095154 | 68 | audio | gen | PASS | V1 | 23/23 | 198 | 3 | 3/4 |  |  |
-| func_80095198 | 0x80095198 | 72 | audio | gen | PASS | V2 | 7/7 | 0 | 2 | 4/4 |  |  |
-| draw_sprites | 0x8009539C | 24 | render | gen | PASS | V2 | 317/317 | 0 | 40 | - |  |  |
-| func_800953B4 | 0x800953B4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800953BC | 0x800953BC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800953C4 | 0x800953C4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800954A0 | 0x800954A0 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| music_track_control | 0x80095528 | 404 | audio | gen | PASS | V1 | 71/71 | 611 | 3 | 10/16 |  |  |
-| func_800956BC | 0x800956BC | 80 | audio | gen | VACUOUS | V0 | 40/40 | 0 | 32 | 5/8 |  |  |
-| func_800957F8 | 0x800957F8 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800958B8 | 0x800958B8 | 100 | audio | gen | PASS | V2 | 40/40 | 237 | 24 | 5/6 |  |  |
-| func_8009591C | 0x8009591C | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| audio_pitch_adjust | 0x800959DC | 72 | audio | gen | PASS | V2 | 133/133 | 2852 | 23 | - |  |  |
-| func_80095CE8 | 0x80095CE8 | 12 | audio | gen | PASS | V2 | 18/18 | 0 | 2 | - |  |  |
-| func_80095CF4 | 0x80095CF4 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_80095CFC | 0x80095CFC | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_80095EB8 | 0x80095EB8 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_80095EC0 | 0x80095EC0 | 52 | audio | gen | PASS | V2 | 63/63 | 34867 | 40 | 4/4 |  |  |
-| func_80095EF4 | 0x80095EF4 | 152 | audio | gen | PASS | V2 | 55/55 | 0 | 40 | 19/22 |  |  |
-| func_80095F8C | 0x80095F8C | 76 | audio | gen | PASS | V2 | 45/45 | 0 | 40 | 8/8 |  |  |
-| audio_reverb_update | 0x80095FD8 | 244 | audio | gen | PASS | V2 | 59/59 | 1032057 | 40 | 12/14 |  |  |
-| func_800960CC | 0x800960CC | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| audio_effect_process | 0x800960D4 | 92 | audio | gen | PASS | V2 | 18/18 | 343999 | 2 | - |  |  |
-| func_80096238 | 0x80096238 | 80 | audio | gen | PASS | V2 | 14/14 | 156148 | 14 | 2/2 |  |  |
-| func_80096288 | 0x80096288 | 16 | audio | gen | VACUOUS | V0 | 40/40 | 0 | 40 | 1/2 |  |  |
-| slot_value_get | 0x80096298 | 60 | game_loop | gen | VACUOUS | V0 | 19/19 | 0 | 2 | - |  |  |
-| audio_loop_control | 0x800962D4 | 184 | audio | gen | PASS | V2 | 69/69 | 103 | 40 | 7/8 |  |  |
-| display_list_alloc | 0x8009638C | 92 | render | gen | PASS | V2 | 17/17 | 22 | 2 | - |  |  |
-| display_list_traverse | 0x800963E8 | 468 | render | gen | PASS | V1 | 21/21 | 2 | 1 | 12/32 |  |  |
-| entity_render_mode | 0x800965BC | 284 | render | gen | PASS | V2 | 23/23 | 21379 | 9 | 11/12 |  |  |
-| func_800966D8 | 0x800966D8 | 92 | unknown | gen | PASS | V2 | 4/4 | 714 | 3 | 8/8 |  |  |
-| entity_cull_check | 0x80096A00 | 256 | game_loop | gen | PASS | V2 | 70/70 | 1827 | 2 | 18/22 |  |  |
-| func_80096B00 | 0x80096B00 | 92 | unknown | gen | PASS | V2 | 6/6 | 0 | 5 | 8/8 |  |  |
-| lookup_with_output | 0x80096B5C | 96 | game_loop | gen | PASS | V1 | 9/9 | 12 | 2 | 4/8 |  |  |
-| func_80096BBC | 0x80096BBC | 108 | unknown | gen | PASS | V2 | 4/4 | 68 | 2 | 6/6 |  |  |
-| func_80096C28 | 0x80096C28 | 128 | unknown | gen | PASS | V2 | 5/5 | 105 | 3 | 8/8 |  |  |
-| func_8009715C | 0x8009715C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800972BC | 0x800972BC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800972C4 | 0x800972C4 | 88 | audio | gen | PASS | V2 | 37/37 | 35 | 24 | 4/4 |  |  |
-| audio_buffer_sync | 0x8009731C | 104 | audio | gen | PASS | V2 | 34/34 | 4 | 24 | - |  |  |
-| audio_helper | 0x80097384 | 228 | audio | gen | PASS | V1 | 58/58 | 1468 | 39 | 11/14 |  |  |
-| func_80097468 | 0x80097468 | 8 | audio | gen | KFAIL | V0 | 0/3 | 0 | 2 | - |  |  |
-| audio_dma_sync | 0x80097470 | 124 | audio | gen | PASS | V1 | 55/55 | 1638 | 40 | 1/2 |  |  |
-| audio_task_complete | 0x800974EC | 416 | audio | gen | PASS | V1 | 49/49 | 1886 | 24 | 7/14 |  |  |
-| func_8009768C | 0x8009768C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80097694 | 0x80097694 | 260 | frontend | gen | VACUOUS | V0 | 24/24 | 0 | 24 | 3/34 |  |  |
-| func_80097AC4 | 0x80097AC4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80097ACC | 0x80097ACC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80097AD4 | 0x80097AD4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80097ADC | 0x80097ADC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80097AE4 | 0x80097AE4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80097AEC | 0x80097AEC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80097AF4 | 0x80097AF4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| MP_TargetSteerPos | 0x80097AFC | 412 | ai | gen | PASS | V1 | 24/24 | 1260 | 2 | 7/14 |  |  |
-| func_80097C98 | 0x80097C98 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| resource_process_thunk | 0x80098554 | 32 | memory_res | gen | PASS | V2 | 20/20 | 428 | 2 | - |  |  |
-| camera_update_a | 0x80098574 | 128 | camera | gen | PASS | V2 | 80/80 | 42 | 24 | 4/4 |  |  |
-| param_reshuffle_wrapper | 0x800985F4 | 44 | game_loop | gen | PASS | V2 | 15/15 | 187 | 3 | - |  |  |
-| camera_update_b | 0x80098620 | 144 | camera | gen | PASS | V2 | 156/156 | 1392 | 21 | 4/4 |  |  |
-| pointer_offset8_call | 0x800986B0 | 36 | game_loop | gen | PASS | V2 | 11/11 | 103 | 2 | - |  |  |
-| func_800986D4 | 0x800986D4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800986DC | 0x800986DC | 52 | unknown | gen | PASS | V2 | 26/26 | 0 | 2 | 2/2 |  |  |
-| func_80098710 | 0x80098710 | 216 | modes | gen | PASS | V2 | 308/308 | 0 | 40 | 10/10 |  |  |
-| entity_state_check | 0x800987E8 | 120 | game_loop | gen | VACUOUS | V0 | 152/152 | 0 | 39 | 5/6 |  |  |
-| func_80098860 | 0x80098860 | 12 | unknown | gen | PASS | V2 | 3/3 | 19 | 2 | - |  |  |
-| func_8009886C | 0x8009886C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| entity_flag_check | 0x80098874 | 100 | battle | gen | PASS | V2 | 3/3 | 47 | 2 | 2/2 |  |  |
-| func_80098A54 | 0x80098A54 | 136 | race | gen | PASS | V2 | 197/197 | 1933 | 38 | 2/2 |  | 197/197 |
-| func_80098ADC | 0x80098ADC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80099B30 | 0x80099B30 | 204 | effects | gen | PASS | V1 | 160/160 | 4155 | 20 | 3/4 |  |  |
-| render_display_list | 0x80099BFC | 10236 | render | gen | PASS | V1 | 299/299 | 16540 | 38 | 103/194 |  |  |
-| func_8009C3F8 | 0x8009C3F8 | 452 | objects | gen | VACUOUS | V0 | 24/24 | 0 | 24 | 3/12 |  |  |
-| camera_update_c | 0x8009C5BC | 36 | camera | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| camera_update_d | 0x8009C5E0 | 784 | camera | gen | PASS | V1 | 31/31 | 233 | 2 | 8/16 |  |  |
-| track_geometry_process | 0x8009C8F0 | 2900 | track | gen | PASS | V1 | 135/135 | 6297 | 15 | 68/100 |  |  |
-| func_8009D444 | 0x8009D444 | 24 | track | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_8009D45C | 0x8009D45C | 684 | track | gen | PASS | V1 | 223/223 | 5053 | 20 | 7/14 |  |  |
-| func_8009D708 | 0x8009D708 | 660 | track | gen | PASS | V2 | 5/5 | 163 | 4 | 4/4 |  |  |
-| func_8009D99C | 0x8009D99C | 692 | track | gen | PASS | V2 | 8/8 | 98 | 4 | 12/14 |  |  |
-| scene_chain_visible | 0x8009DC50 | 200 | track | gen | VACUOUS | V0 | 4/4 | 0 | 4 | 7/8 |  |  |
-| scene_node_visible | 0x8009DD18 | 112 | track | gen | VACUOUS | V0 | 160/160 | 0 | 20 | 3/6 |  |  |
-| scene_walk | 0x8009DD88 | 2712 | track | gen | PASS | V1 | 121/121 | 70760 | 19 | 55/102 |  |  |
-| func_8009E820 | 0x8009E820 | 148 | physics | gen | PASS | V2 | 154/154 | 1658 | 20 | - |  |  |
-| func_8009E8B4 | 0x8009E8B4 | 292 | physics | gen | PASS | V1 | 56/56 | 332 | 22 | 3/4 |  |  |
-| func_8009E9D8 | 0x8009E9D8 | 144 | physics | gen | PASS | V2 | 35/35 | 126 | 22 | 2/2 |  |  |
-| func_8009EA68 | 0x8009EA68 | 168 | physics | gen | PASS | V2 | 166/166 | 3168 | 22 | 6/6 |  |  |
-| gfx_setup_fc | 0x8009EB10 | 168 | render | gen | PASS | V1 | 26/26 | 451 | 3 | 4/6 |  |  |
-| func_8009EBB8 | 0x8009EBB8 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| Input_ProcessGameplayPad | 0x800A04C4 | 2720 | render | gen | PASS | V1 | 35/35 | 222870 | 15 | 52/114 |  |  |
-| func_800A0F64 | 0x800A0F64 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| MP_TargetSpeed | 0x800A0F6C | 112 | ai | gen | PASS | V2 | 19/19 | 1557999 | 3 | 2/2 |  |  |
-| NextMaxPath | 0x800A0FDC | 520 | ai | gen | PASS | V2 | 40/40 | 424 | 24 | 19/22 |  |  |
-| PrevMaxPath | 0x800A11E4 | 96 | ai | gen | VACUOUS | V0 | 40/40 | 0 | 40 | 1/2 |  |  |
-| InitMaxPath | 0x800A1244 | 136 | ai | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| assign_default_paths | 0x800A12CC | 112 | ai | gen | PASS | V2 | 19/19 | 2124450 | 3 | 2/2 |  |  |
-| sync_maxpath_to_checkpoint | 0x800A133C | 136 | ai | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800A13C4 | 0x800A13C4 | 36 | unknown | gen | PASS | V2 | 2/2 | 2 | 2 | - |  |  |
-| check_mpath_save | 0x800A13E8 | 276 | modes | gen | PASS | V1 | 67/67 | 110 | 38 | 4/8 |  |  |
-| func_800A14FC | 0x800A14FC | 16 | modes | gen | PASS | V2 | 3/3 | 2 | 2 | - |  |  |
-| func_800A150C | 0x800A150C | 312 | modes | gen | PASS | V2 | 29/29 | 149 | 2 | 28/30 |  |  |
-| func_800A1644 | 0x800A1644 | 716 | modes | gen | PASS | V1 | 45/45 | 12386 | 2 | 30/38 |  |  |
-| func_800A1910 | 0x800A1910 | 300 | modes | gen | PASS | V2 | 283/283 | 0 | 35 | 18/20 |  |  |
-| func_800A1A3C | 0x800A1A3C | 36 | modes | gen | PASS | V2 | 33/33 | 0 | 5 | - |  |  |
-| func_800A1A60 | 0x800A1A60 | 340 | modes | gen | VACUOUS | V0 | 24/24 | 0 | 4 | 4/8 |  |  |
-| func_800A1E94 | 0x800A1E94 | 132 | modes | gen | PASS | V2 | 15/15 | 0 | 2 | 2/2 |  |  |
-| AdjustSteer | 0x800A25C0 | 176 | ai | gen | PASS | V2 | 67/67 | 28041781 | 23 | 2/2 |  |  |
-| func_800A2670 | 0x800A2670 | 8 | ai | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800A2678 | 0x800A2678 | 8 | ai | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| set_catchup | 0x800A2CE4 | 40 | render | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| no_catchup | 0x800A2D0C | 56 | render | gen | PASS | V2 | 69/69 | 836 | 23 | - |  |  |
-| func_800A2D44 | 0x800A2D44 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800A3424 | 0x800A3424 | 228 | unknown | gen | PASS | V1 | 4/4 | 5 | 2 | 7/14 |  |  |
-| func_800A3508 | 0x800A3508 | 16 | unknown | gen | VACUOUS | V0 | 5/5 | 0 | 2 | - |  |  |
-| func_800A3518 | 0x800A3518 | 128 | unknown | gen | PASS | V2 | 10/10 | 0 | 3 | 10/10 |  |  |
-| func_800A3598 | 0x800A3598 | 36 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800A35BC | 0x800A35BC | 48 | unknown | gen | VACUOUS | V0 | 5/5 | 0 | 2 | - |  |  |
-| func_800A35EC | 0x800A35EC | 12 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800A35F8 | 0x800A35F8 | 36 | unknown | gen | VACUOUS | V0 | 5/5 | 0 | 2 | - |  |  |
-| func_800A361C | 0x800A361C | 36 | unknown | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800A370C | 0x800A370C | 16 | frontend | gen | PASS | V2 | 4/4 | 48 | 4 | - |  |  |
-| func_800A371C | 0x800A371C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800A43FC | 0x800A43FC | 212 | unknown | gen | PASS | V2 | 22/22 | 27 | 9 | 17/20 |  |  |
-| func_800A44D0 | 0x800A44D0 | 12 | unknown | gen | PASS | V2 | 2/2 | 8 | 2 | - |  |  |
-| func_800A44DC | 0x800A44DC | 12 | unknown | gen | PASS | V2 | 2/2 | 2 | 2 | - |  |  |
-| func_800A44E8 | 0x800A44E8 | 32 | frontend | gen | PASS | V2 | 4/4 | 27 | 4 | - |  |  |
-| func_800A464C | 0x800A464C | 128 | unknown | gen | PASS | V2 | 65/65 | 0 | 6 | 11/12 |  |  |
-| func_800A46CC | 0x800A46CC | 112 | unknown | gen | PASS | V2 | 6/6 | 8 | 2 | 14/14 |  |  |
-| func_800A473C | 0x800A473C | 52 | unknown | gen | PASS | V2 | 21/21 | 128 | 17 | 4/4 |  |  |
-| func_800A4770 | 0x800A4770 | 80 | unknown | gen | PASS | V2 | 3/3 | 2 | 2 | 8/8 |  |  |
-| func_800A47C0 | 0x800A47C0 | 252 | unknown | gen | PASS | V1 | 49/49 | 33255 | 5 | 15/28 |  |  |
-| func_800A48BC | 0x800A48BC | 12 | unknown | gen | PASS | V2 | 2/2 | 8 | 2 | - |  |  |
-| audio_start | 0x800A48C8 | 108 | audio | gen | PASS | V2 | 32/32 | 68 | 24 | 2/2 |  |  |
-| sound_init | 0x800A4934 | 400 | audio | gen | PASS | V2 | 56/56 | 1113 | 40 | 5/6 |  |  |
-| func_800A4B40 | 0x800A4B40 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| resource_update_global | 0x800A4B48 | 36 | memory_res | gen | PASS | V1 | 18/18 | 861356 | 1 | - |  |  |
-| wheel_params_set | 0x800A4B6C | 232 | physics | gen | UNTESTED | V0 |  |  |  |  |  |  |
-| init_wait_completion | 0x800A4C54 | 84 | game_loop | gen | PASS | V1 | 3/3 | 8 | 3 | 0/4 |  |  |
-| func_800A4CA8 | 0x800A4CA8 | 16 | unknown | gen | PASS | V2 | 2/2 | 8 | 2 | - |  |  |
-| func_800A4CB8 | 0x800A4CB8 | 408 | unknown | gen | PASS | V2 | 41/41 | 10301 | 3 | 4/4 |  |  |
-| func_800A4E50 | 0x800A4E50 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800A4E58 | 0x800A4E58 | 444 | audio | gen | PASS | V2 | 23/23 | 771332 | 3 | 10/12 |  |  |
-| func_800A5014 | 0x800A5014 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800A510C | 0x800A510C | 76 | physics | gen | PASS | V2 | 64/64 | 120655 | 4 | 2/2 |  |  |
-| func_800A5158 | 0x800A5158 | 128 | physics | gen | VACUOUS | V0 | 16/16 | 0 | 15 | 1/2 |  |  |
-| func_800A51D8 | 0x800A51D8 | 8 | physics | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| car_damage_visual | 0x800A51E0 | 680 | physics | gen | PASS | V1 | 18/18 | 339625 | 15 | 42/54 |  |  |
-| func_800A5488 | 0x800A5488 | 116 | unknown | gen | PASS | V2 | 16/16 | 70 | 16 | 2/2 |  |  |
-| func_800A54FC | 0x800A54FC | 28 | unknown | gen | PASS | V1 | 4/4 | 12 | 1 | - |  |  |
-| func_800A5518 | 0x800A5518 | 36 | unknown | gen | PASS | V2 | 2/2 | 10 | 2 | - |  |  |
-| func_800A553C | 0x800A553C | 36 | unknown | gen | PASS | V2 | 2/2 | 16 | 2 | - |  |  |
-| func_800A5560 | 0x800A5560 | 28 | unknown | gen | PASS | V2 | 2/2 | 8 | 2 | - |  |  |
-| func_800A557C | 0x800A557C | 456 | unknown | gen | VACUOUS | V0 | 34/34 | 0 | 16 | 9/10 |  |  |
-| exhaust_smoke_effect | 0x800A5744 | 452 | effects | gen | PASS | V1 | 26/26 | 568 | 25 | 6/8 |  |  |
-| func_800A5B3C | 0x800A5B3C | 116 | unknown | gen | PASS | V2 | 16/16 | 398 | 16 | - |  |  |
-| func_800A5BB0 | 0x800A5BB0 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800A5D2C | 0x800A5D2C | 8 | physics | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800A6078 | 0x800A6078 | 28 | physics | gen | PASS | V2 | 4/4 | 0 | 4 | - |  |  |
-| car_lights_render | 0x800A6094 | 284 | physics | gen | PASS | V2 | 108/108 | 92 | 8 | 4/4 |  |  |
-| func_800A61B0 | 0x800A61B0 | 148 | frontend | gen | PASS | V2 | 80/80 | 818 | 24 | - |  |  |
-| func_800A73FC | 0x800A73FC | 44 | unknown | gen | PASS | V2 | 6/6 | 4 | 2 | 2/2 |  |  |
-| func_800A7428 | 0x800A7428 | 88 | unknown | gen | PASS | V1 | 2/2 | 16 | 1 | - |  |  |
-| viewport_scale | 0x800A7508 | 808 | camera | gen | PASS | V1 | 25/25 | 100 | 24 | 16/36 |  |  |
-| func_800A7830 | 0x800A7830 | 44 | unknown | gen | PASS | V2 | 2/2 | 8 | 2 | - |  |  |
-| func_800A785C | 0x800A785C | 40 | unknown | gen | PASS | V2 | 2/2 | 8 | 2 | - |  |  |
-| func_800A7884 | 0x800A7884 | 44 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800A78B0 | 0x800A78B0 | 12 | unknown | gen | PASS | V2 | 2/2 | 3 | 2 | - |  |  |
-| func_800A78BC | 0x800A78BC | 252 | unknown | gen | PASS | V2 | 100/100 | 6126 | 17 | 12/14 |  |  |
-| func_800A79B8 | 0x800A79B8 | 36 | unknown | gen | PASS | V2 | 3/3 | 11 | 2 | - |  |  |
-| func_800A79DC | 0x800A79DC | 24 | unknown | gen | PASS | V2 | 2/2 | 2 | 2 | - |  |  |
-| car_mass_set | 0x800A7AE4 | 276 | physics | gen | PASS | V2 | 44/44 | 198 | 4 | 10/10 |  |  |
-| func_800A7BF8 | 0x800A7BF8 | 164 | physics | gen | PASS | V2 | 142/142 | 0 | 10 | 11/12 |  |  |
-| car_gear_shift | 0x800A7C9C | 208 | physics | gen | VACUOUS | V0 | 3/3 | 0 | 1 | 4/6 |  |  |
-| func_800A7D6C | 0x800A7D6C | 132 | unknown | gen | PASS | V2 | 24/24 | 258 | 16 | 2/2 |  |  |
-| object_process_thunk | 0x800A7DF0 | 32 | objects | gen | PASS | V2 | 4/4 | 42 | 4 | - |  |  |
-| func_800A7E10 | 0x800A7E10 | 704 | unknown | gen | PASS | V2 | 14/14 | 706 | 2 | 2/2 |  |  |
-| car_cg_height_set | 0x800A80D0 | 164 | physics | gen | PASS | V2 | 26/26 | 598 | 25 | 6/6 |  |  |
-| func_800A8174 | 0x800A8174 | 136 | inflate | gen | PASS | V2 | 50/50 | 102 | 25 | 4/4 |  |  |
-| func_800A81FC | 0x800A81FC | 136 | inflate | gen | PASS | V2 | 48/48 | 10038 | 24 | 6/6 |  |  |
-| func_800A8284 | 0x800A8284 | 1268 | inflate | gen | PASS | V1 | 3/3 | 2887 | 1 | 23/24 |  |  |
-| func_800A8778 | 0x800A8778 | 1556 | inflate | gen | PASS | V2 | 7/7 | 307 | 2 | 35/40 |  |  |
-| func_800A8D8C | 0x800A8D8C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800A8D94 | 0x800A8D94 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| car_collision_init | 0x800A8D9C | 412 | physics | gen | PASS | V1 | 25/25 | 156 | 24 | 4/6 |  |  |
-| func_800A8F38 | 0x800A8F38 | 44 | inflate | gen | PASS | V2 | 192/192 | 0 | 24 | 2/2 |  |  |
-| car_collision_update | 0x800A8F64 | 240 | physics | gen | PASS | V2 | 25/25 | 8574 | 24 | 7/8 |  |  |
-| func_800A9054 | 0x800A9054 | 568 | inflate | gen | PASS | V1 | 43/43 | 6587 | 1 | 32/34 |  |  |
-| func_800A928C | 0x800A928C | 260 | inflate | gen | PASS | V1 | 31/31 | 124 | 1 | 15/18 |  |  |
-| car_crash_detect | 0x800A9390 | 896 | physics | gen | PASS | V1 | 7/7 | 2305 | 1 | 31/38 |  |  |
-| func_800A9710 | 0x800A9710 | 688 | inflate | gen | PASS | V1 | 39/39 | 129 | 4 | 33/58 |  |  |
-| func_800A99C0 | 0x800A99C0 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| car_crash_response | 0x800A99C8 | 1632 | physics | gen | PASS | V2 | 31/31 | 13646 | 25 | 26/32 |  |  |
-| func_800AA028 | 0x800AA028 | 508 | inflate | gen | PASS | V1 | 42/42 | 205 | 1 | 10/14 |  |  |
-| func_800AA224 | 0x800AA224 | 552 | inflate | gen | PASS | V1 | 51/51 | 102 | 1 | 41/42 |  |  |
-| func_800AA44C | 0x800AA44C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| car_reset_position | 0x800AA454 | 692 | race | gen | PASS | V1 | 42/42 | 14 | 40 | 13/44 |  |  |
-| car_spawn_at_checkpoint | 0x800AA708 | 1068 | race | gen | PASS | V1 | 63/63 | 2168 | 40 | 17/46 |  |  |
-| func_800AAB34 | 0x800AAB34 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800AAB3C | 0x800AAB3C | 812 | inflate | gen | PASS | V2 | 16/16 | 30192 | 16 | 32/40 |  |  |
-| car_angular_velocity_clamp | 0x800AAE68 | 804 | physics | gen | PASS | V1 | 4/4 | 18080 | 4 | 5/10 |  |  |
-| func_800AB18C | 0x800AB18C | 924 | physics | gen | PASS | V1 | 26/26 | 13 | 14 | 3/32 |  |  |
-| func_800AB528 | 0x800AB528 | 20 | physics | gen | PASS | V2 | 4/4 | 30 | 4 | - |  |  |
-| func_800AB53C | 0x800AB53C | 252 | physics | gen | VACUOUS | V0 | 3/3 | 0 | 1 | 7/12 |  |  |
-| func_800AB638 | 0x800AB638 | 212 | physics | gen | PASS | V2 | 18/18 | 84 | 6 | - |  |  |
-| engine_rpm_calc | 0x800AB70C | 68 | physics | gen | PASS | V2 | 4/4 | 66 | 4 | - |  |  |
-| func_800AB750 | 0x800AB750 | 128 | objects | gen | PASS | V2 | 128/128 | 1415 | 16 | - |  |  |
-| func_800AB7D0 | 0x800AB7D0 | 8 | objects | gen | KFAIL | V0 | 0/2 | 0 | 1 | - |  |  |
-| engine_torque_calc | 0x800AB7D8 | 896 | physics | gen | PASS | V1 | 140/140 | 3301 | 15 | 29/44 |  |  |
-| func_800ABB58 | 0x800ABB58 | 120 | physics | gen | PASS | V2 | 116/116 | 0 | 9 | 4/4 |  |  |
-| transmission_shift | 0x800ABBD0 | 248 | physics | gen | PASS | V2 | 100/100 | 696 | 10 | 4/4 |  |  |
-| transmission_ratio_get | 0x800ABCC8 | 1808 | physics | gen | PASS | V1 | 115/115 | 4411 | 11 | 68/92 |  |  |
-| func_800AC660 | 0x800AC660 | 8 | objects | gen | KFAIL | V0 | 0/2 | 0 | 2 | - |  |  |
-| resource_slot_get | 0x800AC820 | 32 | memory_res | gen | VACUOUS | V0 | 7/7 | 0 | 2 | - |  |  |
-| slot_deactivate | 0x800AC840 | 88 | game_loop | gen | PASS | V2 | 230/230 | 376 | 40 | - |  |  |
-| player_state_get | 0x800AC898 | 60 | game_loop | gen | VACUOUS | V0 | 20/20 | 0 | 4 | - |  |  |
-| func_800AC8D4 | 0x800AC8D4 | 232 | unknown | gen | PASS | V2 | 18/18 | 530 | 17 | 2/2 |  |  |
-| func_800AC9BC | 0x800AC9BC | 224 | track | gen | PASS | V2 | 33/33 | 22 | 16 | 11/12 |  |  |
-| coll_quad_find | 0x800ACA9C | 216 | track | gen | PASS | V2 | 131/131 | 78 | 23 | 10/12 |  |  |
-| vector_diff_process | 0x800ACB74 | 80 | track | gen | PASS | V2 | 152/152 | 1665 | 13 | - |  |  |
-| func_800ACBC4 | 0x800ACBC4 | 84 | track | gen | PASS | V2 | 152/152 | 1715 | 13 | 2/2 |  |  |
-| traction_control | 0x800ACC18 | 992 | track | gen | PASS | V2 | 130/130 | 5035 | 14 | 15/18 |  |  |
-| func_800ACFF8 | 0x800ACFF8 | 152 | track | gen | PASS | V2 | 2/2 | 39 | 2 | - |  |  |
-| func_800AD090 | 0x800AD090 | 152 | track | gen | PASS | V1 | 1/1 | 5 | 1 | - |  |  |
-| steering_sensitivity | 0x800AD128 | 928 | track | gen | PASS | V2 | 6/6 | 229 | 2 | 21/24 |  |  |
-| func_800AD5D0 | 0x800AD5D0 | 128 | track | gen | PASS | V2 | 235/235 | 1071 | 23 | 10/10 |  |  |
-| func_800AD650 | 0x800AD650 | 228 | track | gen | PASS | V2 | 166/166 | 2910 | 23 | - |  |  |
-| func_800ADCE0 | 0x800ADCE0 | 120 | track | gen | PASS | V2 | 60/60 | 462 | 23 | 7/8 |  |  |
-| func_800AED18 | 0x800AED18 | 8 | camera | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800AED20 | 0x800AED20 | 68 | camera | gen | PASS | V2 | 67/67 | 489 | 9 | 2/2 |  |  |
-| camera_target_track | 0x800AED64 | 636 | camera | gen | PASS | V1 | 67/67 | 5545 | 9 | 8/14 |  |  |
-| camera_collision_check | 0x800AEFE0 | 132 | camera | gen | PASS | V1 | 4/4 | 267 | 1 | 3/4 |  |  |
-| func_800AF064 | 0x800AF064 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| camera_smooth_lerp | 0x800AF51C | 196 | camera | gen | PASS | V2 | 6/6 | 6163 | 6 | 4/4 |  |  |
-| save_slot_valid | 0x800AF5E0 | 176 | modes | gen | PASS | V2 | 124/124 | 2766 | 39 | 4/4 |  |  |
-| save_load_data | 0x800AF690 | 436 | modes | gen | PASS | V2 | 100/100 | 4222 | 40 | 7/8 |  |  |
-| func_800AF844 | 0x800AF844 | 124 | unknown | gen | PASS | V1 | 22/22 | 327 | 8 | 3/4 |  |  |
-| func_800AF8C0 | 0x800AF8C0 | 452 | effects | gen | PASS | V2 | 90/90 | 1795 | 15 | 2/2 |  |  |
-| func_800AFA84 | 0x800AFA84 | 164 | objects | gen | PASS | V2 | 140/140 | 1229 | 18 | 13/16 |  |  |
-| func_800AFB28 | 0x800AFB28 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800AFB30 | 0x800AFB30 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| save_validate | 0x800AFB38 | 540 | modes | gen | PASS | V2 | 77/77 | 8603 | 21 | 15/18 |  |  |
-| func_800AFD54 | 0x800AFD54 | 8 | modes | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| cpak_init | 0x800AFD5C | 1060 | modes | gen | PASS | V2 | 58/58 | 2145 | 40 | 26/32 |  |  |
-| pool_linked_list_init | 0x800B04D0 | 128 | memory_res | gen | PASS | V2 | 61/61 | 9553 | 40 | 6/6 |  |  |
-| struct_fields_init | 0x800B0550 | 48 | game_loop | gen | PASS | V1 | 17/17 | 1295 | 1 | - |  |  |
-| func_800B0580 | 0x800B0580 | 152 | audio | gen | PASS | V2 | 59/59 | 45242 | 40 | 4/4 |  |  |
-| func_800B0618 | 0x800B0618 | 84 | audio | gen | PASS | V2 | 19/19 | 40409 | 2 | 4/4 |  |  |
-| audio_voice_set | 0x800B066C | 508 | audio | gen | PASS | V2 | 57/57 | 2211 | 40 | 16/20 |  |  |
-| PhysicsObjectList_Update | 0x800B0868 | 116 | physics | gen | PASS | V2 | 4/4 | 1096 | 4 | 9/10 |  |  |
-| func_800B08DC | 0x800B08DC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800B08E4 | 0x800B08E4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800B08EC | 0x800B08EC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800B08F4 | 0x800B08F4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800B08FC | 0x800B08FC | 396 | audio | gen | PASS | V2 | 106/106 | 2058 | 40 | 6/6 |  |  |
-| func_800B0A88 | 0x800B0A88 | 448 | audio | gen | PASS | V2 | 123/123 | 2337 | 40 | 6/6 |  |  |
-| func_800B0F60 | 0x800B0F60 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| sound_bank_load | 0x800B0F68 | 364 | audio | gen | PASS | V2 | 156/156 | 300 | 40 | 14/16 |  |  |
-| func_800B1F28 | 0x800B1F28 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800B1F30 | 0x800B1F30 | 220 | audio | gen | PASS | V2 | 132/132 | 5668 | 24 | 7/8 |  |  |
-| music_tempo_set | 0x800B200C | 980 | audio | gen | PASS | V1 | 33/33 | 110 | 1 | 24/30 |  |  |
-| func_800B23E0 | 0x800B23E0 | 268 | audio | gen | PASS | V1 | 50/50 | 196 | 2 | 4/8 |  |  |
-| func_800B24EC | 0x800B24EC | 364 | audio | gen | PASS | V2 | 45/45 | 70 | 40 | 15/16 |  |  |
-| sfx_stop | 0x800B2658 | 396 | audio | gen | PASS | V2 | 34/34 | 343 | 2 | 14/14 |  |  |
-| func_800B27E4 | 0x800B27E4 | 52 | audio | gen | PASS | V2 | 190/190 | 8173 | 40 | 2/2 |  |  |
-| func_800B2818 | 0x800B2818 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800B2820 | 0x800B2820 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| sfx_volume_set | 0x800B2828 | 256 | audio | gen | PASS | V2 | 212/212 | 81 | 24 | 2/2 |  |  |
-| sfx_position_3d | 0x800B2928 | 692 | audio | gen | PASS | V1 | 46/46 | 4395 | 24 | 14/18 |  |  |
-| func_800B2BDC | 0x800B2BDC | 216 | unknown | gen | PASS | V2 | 2/2 | 122 | 2 | 2/2 |  |  |
-| func_800B2CB4 | 0x800B2CB4 | 108 | unknown | gen | PASS | V2 | 43/43 | 4 | 4 | 5/6 |  |  |
-| listener_position_set | 0x800B2D20 | 216 | objects | gen | PASS | V2 | 44/44 | 2255 | 4 | 5/6 |  |  |
-| engine_sound_update | 0x800B2DF8 | 1428 | audio | gen | PASS | V2 | 90/90 | 101425 | 36 | 78/94 |  |  |
-| tire_sound_update | 0x800B338C | 504 | audio | gen | PASS | V1 | 45/45 | 83476 | 26 | 13/18 |  |  |
-| func_800B3584 | 0x800B3584 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| sound_stop | 0x800B358C | 160 | audio | gen | PASS | V2 | 95/95 | 2656 | 40 | 10/10 |  |  |
-| collision_sound_play | 0x800B362C | 216 | audio | gen | PASS | V1 | 56/56 | 613 | 40 | 3/4 |  |  |
-| sound_control | 0x800B37E8 | 468 | audio | gen | PASS | V2 | 60/60 | 2840 | 40 | 16/18 |  |  |
-| crowd_cheer_play | 0x800B39BC | 400 | game_loop | gen | PASS | V2 | 60/60 | 4240 | 38 | 7/8 |  |  |
-| ambient_sound_set | 0x800B3B4C | 448 | audio | gen | PASS | V2 | 98/98 | 18160 | 40 | 10/12 |  |  |
-| func_800B3D0C | 0x800B3D0C | 12 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| sound_update_channel | 0x800B3D18 | 488 | frontend | gen | PASS | V1 | 28/28 | 1142 | 23 | 20/26 |  |  |
-| object_type_byte2_get | 0x800B3F00 | 40 | frontend | gen | PASS | V2 | 5/5 | 512 | 4 | - |  |  |
-| object_type_byte3_get | 0x800B3F28 | 40 | objects | gen | PASS | V2 | 5/5 | 507 | 4 | - |  |  |
-| object_manager_update | 0x800B3FA4 | 532 | frontend | gen | PASS | V1 | 93/93 | 1261 | 24 | 25/38 |  |  |
-| func_800B41B8 | 0x800B41B8 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| object_byte9_set | 0x800B41C0 | 64 | objects | gen | PASS | V2 | 40/40 | 38 | 20 | - |  |  |
-| func_800B42E8 | 0x800B42E8 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| fcvt_wrapper | 0x800B4360 | 44 | unknown | gen | KFAIL | V0 | 0/18 | 269 | 18 | - |  | 18/18 |
-| func_800B45B4 | 0x800B45B4 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| sound_handles_clear | 0x800B45BC | 176 | audio | gen | PASS | V2 | 45/45 | 630 | 40 | 11/12 |  |  |
-| format_string_parse | 0x800B466C | 180 | audio | gen | PASS | V2 | 55/55 | 0 | 40 | 7/8 |  |  |
-| func_800B4720 | 0x800B4720 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800B4728 | 0x800B4728 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800B4730 | 0x800B4730 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800B4AE8 | 0x800B4AE8 | 8 | audio | gen | KFAIL | V0 | 0/9 | 0 | 1 | - |  |  |
-| func_800B4AF0 | 0x800B4AF0 | 8 | audio | gen | KFAIL | V0 | 0/10 | 0 | 1 | - |  |  |
-| func_800B4AF8 | 0x800B4AF8 | 8 | audio | gen | KFAIL | V0 | 0/5 | 0 | 1 | - |  |  |
-| func_800B4B00 | 0x800B4B00 | 148 | audio | gen | PASS | V2 | 14/14 | 0 | 2 | 2/2 |  |  |
-| reverb_setup | 0x800B4B94 | 528 | audio | gen | VACUOUS | V0 | 7/7 | 0 | 3 | 9/30 |  |  |
-| func_800B4DA4 | 0x800B4DA4 | 196 | unknown | gen | PASS | V1 | 28/28 | 16 | 12 | 3/6 |  |  |
-| func_800B4E68 | 0x800B4E68 | 328 | unknown | gen | PASS | V1 | 22/22 | 275 | 21 | 14/18 |  |  |
-| func_800B5570 | 0x800B5570 | 12 | frontend | gen | PASS | V2 | 4/4 | 4 | 4 | - |  |  |
-| ambient_sounds_clear | 0x800B557C | 120 | audio | gen | PASS | V2 | 53/53 | 555 | 40 | 6/6 |  |  |
-| func_800B55F4 | 0x800B55F4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| visual_objects_update | 0x800B55FC | 140 | objects | gen | PASS | V1 | 18/18 | 1 | 18 | 6/8 |  |  |
-| func_800B5898 | 0x800B5898 | 168 | audio | gen | PASS | V2 | 217/217 | 2866 | 38 | 6/6 |  |  |
-| func_800B5940 | 0x800B5940 | 168 | audio | gen | PASS | V2 | 77/77 | 1189 | 24 | 6/6 |  |  |
-| func_800B59E8 | 0x800B59E8 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| audio_distance_atten | 0x800B5F4C | 60 | audio | gen | PASS | V2 | 22/22 | 1047 | 2 | 2/2 |  |  |
-| audio_doppler | 0x800B5F88 | 60 | audio | gen | PASS | V2 | 22/22 | 1052 | 2 | 2/2 |  |  |
-| resource_type_select | 0x800B5FC4 | 80 | frontend | gen | PASS | V2 | 18/18 | 804 | 17 | 4/4 |  |  |
-| func_800B6014 | 0x800B6014 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800B601C | 0x800B601C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| audio_occlusion | 0x800B6024 | 276 | audio | gen | PASS | V2 | 58/58 | 323 | 40 | - |  |  |
-| entity_audio_update | 0x800B6138 | 112 | audio | gen | PASS | V2 | 60/60 | 942657 | 37 | 4/4 |  |  |
-| func_800B61A8 | 0x800B61A8 | 84 | audio | gen | PASS | V2 | 24/24 | 871 | 4 | 4/4 |  |  |
-| render_helper | 0x800B65B4 | 232 | render | gen | PASS | V1 | 100/100 | 359 | 40 | 4/8 |  |  |
-| func_800B669C | 0x800B669C | 20 | unknown | gen | PASS | V1 | 4/4 | 8 | 1 | - |  |  |
-| func_800B6748 | 0x800B6748 | 64 | unknown | gen | PASS | V2 | 16/16 | 59 | 16 | - |  |  |
-| func_800B70EC | 0x800B70EC | 60 | unknown | gen | PASS | V1 | 2/2 | 6 | 2 | 2/4 |  |  |
-| sound_pitch_diff_calc | 0x800B7170 | 48 | audio | gen | PASS | V2 | 24/24 | 210 | 2 | - |  |  |
-| sound_pitch_diff_halved | 0x800B71A0 | 52 | frontend | gen | PASS | V2 | 76/76 | 1428 | 8 | - |  |  |
-| func_800B7360 | 0x800B7360 | 132 | unknown | gen | PASS | V2 | 20/20 | 109 | 16 | 7/8 |  |  |
-| func_800B73E4 | 0x800B73E4 | 84 | unknown | gen | PASS | V2 | 8/8 | 27 | 3 | 4/4 |  |  |
-| func_800B7438 | 0x800B7438 | 96 | unknown | gen | PASS | V1 | 6/6 | 20 | 1 | 4/6 |  |  |
-| func_800B7498 | 0x800B7498 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| dispatch_handler | 0x800B74A0 | 1028 | unknown | gen | PASS | V1 | 30/30 | 112 | 21 | 19/46 |  |  |
-| func_800B78A4 | 0x800B78A4 | 76 | unknown | gen | PASS | V2 | 20/20 | 0 | 18 | 10/10 |  |  |
-| func_800B78F0 | 0x800B78F0 | 336 | unknown | gen | PASS | V2 | 16/16 | 40 | 7 | 15/18 |  |  |
-| func_800B7FF8 | 0x800B7FF8 | 208 | effects | gen | PASS | V1 | 23/23 | 133 | 23 | 14/22 |  |  |
-| particles_spawn_emitter | 0x800B80C8 | 84 | effects | gen | PASS | V2 | 44/44 | 38 | 24 | 2/2 |  |  |
-| Effects_UpdateEmitters | 0x800B811C | 256 | effects | gen | PASS | V1 | 23/23 | 487 | 23 | 4/6 |  |  |
-| particle_position_set | 0x800B821C | 172 | race | gen | PASS | V2 | 164/164 | 1291 | 40 | 6/6 |  |  |
-| particle_velocity_set | 0x800B82C8 | 164 | physics | gen | PASS | V2 | 63/63 | 1321 | 23 | 8/8 |  |  |
-| func_800B836C | 0x800B836C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800B8810 | 0x800B8810 | 16 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800B90F8 | 0x800B90F8 | 52 | physics | gen | PASS | V2 | 20/20 | 32 | 17 | 4/4 |  |  |
-| func_800B912C | 0x800B912C | 104 | physics | gen | PASS | V2 | 4/4 | 3095413 | 4 | - |  |  |
-| physics_collision_test | 0x800B9194 | 240 | physics | gen | PASS | V2 | 7/7 | 881 | 6 | 7/8 |  |  |
-| func_800B9284 | 0x800B9284 | 136 | physics | gen | PASS | V2 | 17/17 | 39 | 4 | 6/6 |  |  |
-| func_800B930C | 0x800B930C | 44 | physics | gen | PASS | V2 | 9/9 | 0 | 4 | 2/2 |  |  |
-| func_800B9338 | 0x800B9338 | 112 | physics | gen | PASS | V2 | 163/163 | 0 | 22 | 2/2 |  |  |
-| func_800B98D8 | 0x800B98D8 | 308 | multiplayer | gen | PASS | V2 | 141/141 | 164 | 27 | 26/32 |  |  |
-| physics_velocity_clamp | 0x800B9A0C | 344 | physics | gen | PASS | V2 | 165/165 | 417 | 16 | 21/24 |  |  |
-| func_800B9B64 | 0x800B9B64 | 516 | multiplayer | gen | PASS | V1 | 254/254 | 626 | 27 | 27/34 |  |  |
-| physics_friction_apply | 0x800B9D68 | 504 | physics | gen | PASS | V2 | 35/35 | 151 | 22 | 14/14 |  |  |
-| func_800B9F60 | 0x800B9F60 | 172 | race | gen | PASS | V2 | 314/314 | 354 | 39 | 8/8 |  | 314/314 |
-| audio_channel_alloc | 0x800BA00C | 676 | race | gen | VACUOUS | V0 | 184/184 | 0 | 34 | 16/16 |  | 184/184 |
-| func_800BA2B0 | 0x800BA2B0 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800BA2B8 | 0x800BA2B8 | 436 | unknown | gen | PASS | V2 | 152/152 | 0 | 18 | 19/20 |  |  |
-| func_800BA61C | 0x800BA61C | 424 | audio | gen | PASS | V2 | 217/217 | 0 | 40 | 19/20 |  |  |
-| audio_effect_remove | 0x800BAD58 | 136 | audio | gen | PASS | V2 | 43/43 | 11301 | 24 | 2/2 |  |  |
-| audio_dsp_process | 0x800BADE0 | 388 | audio | gen | PASS | V2 | 60/60 | 2950011 | 40 | 26/26 |  |  |
-| mode_flags_clear | 0x800BAF64 | 44 | game_loop | gen | PASS | V2 | 21/21 | 33039 | 2 | - |  |  |
-| func_800BAF90 | 0x800BAF90 | 8 | memory_res | gen | KFAIL | V0 | 0/3 | 0 | 2 | - |  |  |
-| audio_output_setup | 0x800BAF98 | 148 | audio | gen | PASS | V2 | 57/57 | 1 | 40 | 7/8 |  |  |
-| func_800BB02C | 0x800BB02C | 276 | audio | gen | PASS | V2 | 62/62 | 1597 | 3 | 10/12 |  |  |
-| camera_reset | 0x800BB69C | 344 | camera | gen | PASS | V1 | 10/10 | 38 | 7 | 18/24 |  |  |
-| func_800BB7F4 | 0x800BB7F4 | 64 | camera | gen | PASS | V2 | 24/24 | 400 | 24 | 2/2 |  |  |
-| camera_lerp_position | 0x800BB834 | 380 | camera | gen | PASS | V2 | 6/6 | 637 | 6 | 7/8 |  |  |
-| player_flag_clear_process | 0x800BC1E8 | 52 | battle | gen | PASS | V2 | 4/4 | 58536 | 4 | - |  |  |
-| func_800BC21C | 0x800BC21C | 160 | unknown | gen | PASS | V2 | 74/74 | 0 | 18 | 7/8 |  |  |
-| camera_dolly | 0x800BC2BC | 2300 | camera | gen | PASS | V2 | 141/141 | 1671 | 20 | 42/48 |  |  |
-| camera_follow_target | 0x800BCBB8 | 812 | camera | gen | PASS | V2 | 150/150 | 3156 | 17 | 20/24 |  |  |
-| contact_impulse | 0x800BCEE4 | 412 | camera | gen | PASS | V2 | 128/128 | 2909 | 20 | - |  | 128/128 |
-| func_800BD080 | 0x800BD080 | 132 | objects | gen | PASS | V2 | 64/64 | 124 | 10 | 13/16 |  |  |
-| camera_smooth_follow | 0x800BD104 | 452 | objects | gen | PASS | V2 | 93/93 | 407 | 23 | 30/36 |  |  |
-| race_setup_1 | 0x800BD2C8 | 1884 | objects | gen | PASS | V1 | 66/66 | 3758 | 15 | 37/74 |  |  |
-| func_800BDA24 | 0x800BDA24 | 132 | unknown | override | PASS | V2 | 80/80 | 0 | 17 | 16/16 |  |  |
-| camera_shake_start | 0x800BDAA8 | 744 | camera | gen | PASS | V1 | 8/8 | 368 | 7 | 19/40 |  |  |
-| func_800BDD90 | 0x800BDD90 | 108 | camera | gen | PASS | V1 | 63/63 | 365 | 17 | 1/2 |  |  |
-| camera_shake_update | 0x800BDDFC | 180 | camera | gen | PASS | V2 | 102/102 | 2040 | 24 | 8/10 |  |  |
-| func_800BDEB0 | 0x800BDEB0 | 12 | camera | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| camera_zoom_fov | 0x800BDEBC | 444 | camera | gen | PASS | V1 | 32/32 | 1323 | 23 | 19/26 |  |  |
-| camera_cinematic_mode | 0x800BE4B4 | 60 | camera | gen | PASS | V2 | 4/4 | 169 | 4 | - |  |  |
-| func_800BE4F0 | 0x800BE4F0 | 436 | unknown | gen | PASS | V2 | 24/24 | 595 | 19 | 41/44 |  |  |
-| func_800BE6A4 | 0x800BE6A4 | 160 | unknown | gen | PASS | V1 | 123/123 | 915 | 18 | 5/14 |  |  |
-| func_800BE744 | 0x800BE744 | 120 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | 4/14 |  |  |
-| music_fade | 0x800BE9A0 | 72 | audio | gen | PASS | V1 | 19/19 | 5707 | 1 | - |  |  |
-| music_tempo_adjust | 0x800BE9E8 | 72 | audio | gen | KFAIL | V0 | 0/11 | 1685 | 4 | - |  | 11/11 |
-| func_800BEA30 | 0x800BEA30 | 12 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800BEA3C | 0x800BEA3C | 28 | unknown | gen | PASS | V2 | 2/2 | 13 | 2 | - |  |  |
-| func_800BEA58 | 0x800BEA58 | 20 | unknown | gen | PASS | V2 | 2/2 | 10 | 2 | - |  |  |
-| func_800BEA6C | 0x800BEA6C | 52 | unknown | gen | PASS | V2 | 3/3 | 141 | 2 | 4/4 |  |  |
-| race_setup_2 | 0x800BEAA0 | 908 | race | gen | PASS | V1 | 162/162 | 6 | 32 | 35/46 |  |  |
-| camera_blend_between | 0x800BEE2C | 496 | camera | gen | PASS | V2 | 48/48 | 25 | 22 | 16/18 |  |  |
-| func_800BF01C | 0x800BF01C | 8 | unknown | gen | VACUOUS | V0 | 16/16 | 0 | 16 | - |  |  |
-| results_screen_update | 0x800BF024 | 128 | frontend | gen | PASS | V2 | 101/101 | 851 | 8 | 2/2 |  |  |
-| results_time_display | 0x800BF0A4 | 164 | render | gen | PASS | V1 | 55/55 | 26 | 40 | 6/8 |  |  |
-| leaderboard_update | 0x800BF148 | 128 | unknown | gen | PASS | V2 | 19/19 | 39 | 5 | 2/2 |  |  |
-| camera_fov_control | 0x800BF1C8 | 240 | objects | gen | PASS | V1 | 41/41 | 18 | 16 | 8/12 |  |  |
-| camera_clip_planes | 0x800BF2B8 | 220 | camera | gen | PASS | V1 | 176/176 | 845 | 14 | 4/6 |  |  |
-| camera_aspect_ratio | 0x800BF394 | 200 | objects | gen | PASS | V1 | 14/14 | 53 | 1 | 3/6 |  |  |
-| func_800BF778 | 0x800BF778 | 8 | objects | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800BF780 | 0x800BF780 | 184 | objects | gen | PASS | V2 | 24/24 | 523 | 3 | 2/2 |  |  |
-| camera_first_person | 0x800BF838 | 944 | objects | gen | PASS | V2 | 17/17 | 1253 | 3 | 5/6 |  |  |
-| func_800BFBE8 | 0x800BFBE8 | 384 | objects | gen | PASS | V1 | 89/89 | 1164 | 17 | 3/4 |  |  |
-| select_screen_update | 0x800BFD68 | 36 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800BFD8C | 0x800BFD8C | 852 | objects | gen | PASS | V2 | 111/111 | 1172 | 17 | 25/26 |  |  |
-| func_800C0294 | 0x800C0294 | 568 | objects | gen | PASS | V2 | 19/19 | 255 | 4 | 11/12 |  |  |
-| func_800C0828 | 0x800C0828 | 52 | objects | gen | PASS | V1 | 1/1 | 6 | 1 | - |  |  |
-| camera_build_view_matrix | 0x800C085C | 612 | objects | gen | PASS | V1 | 43/43 | 904 | 2 | 8/12 |  |  |
-| func_800C15FC | 0x800C15FC | 8 | camera | gen | KFAIL | V0 | 0/2 | 0 | 2 | - |  |  |
-| camera_process_input | 0x800C1604 | 1020 | camera | gen | PASS | V2 | 177/177 | 4721 | 9 | 41/46 |  |  |
-| func_800C1A00 | 0x800C1A00 | 352 | unknown | gen | PASS | V2 | 17/17 | 145 | 3 | 7/8 |  |  |
-| func_800C1B60 | 0x800C1B60 | 1188 | modes | gen | PASS | V1 | 80/80 | 6119 | 2 | 29/70 |  |  |
-| func_800C2004 | 0x800C2004 | 520 | modes | gen | PASS | V2 | 64/64 | 233 | 40 | 26/32 |  |  |
-| func_800C220C | 0x800C220C | 524 | modes | gen | PASS | V1 | 62/62 | 240 | 41 | 25/32 |  |  |
-| func_800C2418 | 0x800C2418 | 8 | modes | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800C2420 | 0x800C2420 | 8 | modes | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800C2428 | 0x800C2428 | 8 | modes | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800C2430 | 0x800C2430 | 660 | modes | gen | PASS | V1 | 61/61 | 88 | 40 | 23/30 |  |  |
-| func_800C26C4 | 0x800C26C4 | 640 | modes | gen | PASS | V2 | 64/64 | 102 | 40 | 24/30 |  |  |
-| func_800C2944 | 0x800C2944 | 668 | modes | gen | PASS | V1 | 63/63 | 89 | 40 | 23/30 |  |  |
-| race_stunt_frame | 0x800C2BE0 | 2456 | modes | gen | PASS | V1 | 34/34 | 894 | 3 | 92/128 |  | 34/34 |
-| func_800C3578 | 0x800C3578 | 148 | modes | gen | PASS | V2 | 22/22 | 2084 | 2 | 2/2 |  |  |
-| func_800C360C | 0x800C360C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| effect_system_init | 0x800C3614 | 140 | effects | gen | PASS | V2 | 4/4 | 16 | 4 | 2/2 |  |  |
-| func_800C36A0 | 0x800C36A0 | 1072 | unknown | gen | PASS | V1 | 19/19 | 1019 | 13 | 14/20 |  |  |
-| func_800C4078 | 0x800C4078 | 112 | unknown | gen | PASS | V2 | 18/18 | 10 | 12 | - |  |  |
-| func_800C40E8 | 0x800C40E8 | 152 | unknown | gen | PASS | V2 | 24/24 | 294 | 6 | - |  |  |
-| func_800C4180 | 0x800C4180 | 128 | unknown | gen | PASS | V2 | 32/32 | 121 | 8 | 4/4 |  |  |
-| camera_trigger_check | 0x800C4200 | 1232 | camera | gen | PASS | V2 | 103/103 | 2826 | 11 | 35/42 |  |  |
-| func_800C4C9C | 0x800C4C9C | 92 | unknown | gen | PASS | V2 | 21/21 | 88 | 3 | - |  |  |
-| func_800C4CF8 | 0x800C4CF8 | 624 | unknown | gen | PASS | V2 | 57/57 | 374 | 4 | 14/14 |  |  |
-| func_800C54F0 | 0x800C54F0 | 244 | unknown | gen | PASS | V2 | 7/7 | 206 | 3 | 9/10 |  |  |
-| effect_cleanup | 0x800C55E4 | 96 | effects | gen | PASS | V1 | 4/4 | 23 | 4 | 3/4 |  | 4/4 |
-| wheel_force | 0x800C6AA0 | 1564 | track | gen | PASS | V1 | 130/130 | 1993 | 21 | 45/70 |  | 130/130 |
-| scene_cleanup_slots | 0x800C70BC | 84 | game_loop | gen | PASS | V1 | 17/17 | 80 | 1 | - |  |  |
-| func_800C7200 | 0x800C7200 | 256 | unknown | gen | PASS | V1 | 4/4 | 16 | 2 | 5/10 |  |  |
-| func_800C7300 | 0x800C7300 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| object_render_cleanup | 0x800C7308 | 68 | objects | gen | PASS | V1 | 4/4 | 9 | 2 | 3/4 |  |  |
-| draw_text | 0x800C734C | 556 | render | gen | VACUOUS | V0 | 2/2 | 0 | 2 | 8/26 |  |  |
-| draw_number | 0x800C760C | 440 | render | gen | PASS | V2 | 328/328 | 2918 | 40 | - |  |  |
-| func_800C77C4 | 0x800C77C4 | 84 | unknown | gen | PASS | V2 | 20/20 | 40 | 17 | - |  |  |
-| func_800C7EC0 | 0x800C7EC0 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| player_mode_set | 0x800C84C0 | 60 | game_loop | gen | PASS | V1 | 96/96 | 129 | 40 | 3/4 |  |  |
-| hud_speed_display | 0x800C84FC | 572 | hud | gen | PASS | V2 | 46/46 | 4218 | 4 | 10/12 |  |  |
-| func_800C8738 | 0x800C8738 | 60 | unknown | gen | PASS | V2 | 4/4 | 0 | 3 | 4/4 |  |  |
-| func_800C8774 | 0x800C8774 | 16 | unknown | gen | PASS | V2 | 2/2 | 22 | 2 | - |  |  |
-| func_800C8784 | 0x800C8784 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| object_type7_create | 0x800C878C | 104 | frontend | gen | PASS | V2 | 4/4 | 19 | 4 | - |  |  |
-| object_type1_create | 0x800C87F4 | 104 | frontend | gen | PASS | V2 | 4/4 | 16 | 4 | - |  |  |
-| func_800C885C | 0x800C885C | 188 | memory_res | gen | PASS | V2 | 19/19 | 66039 | 2 | 4/4 |  |  |
-| player_cleanup_slots | 0x800C90E0 | 112 | game_loop | gen | PASS | V2 | 59/59 | 1430 | 3 | 6/6 |  |  |
-| func_800C9150 | 0x800C9150 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| player_state_set | 0x800C9158 | 60 | game_loop | gen | PASS | V1 | 97/97 | 130 | 40 | 3/4 |  |  |
-| sync_entry_register | 0x800C9194 | 124 | game_loop | gen | PASS | V2 | 55/55 | 481 | 40 | - |  |  |
-| speed_set | 0x800C9210 | 204 | game_loop | gen | PASS | V1 | 88/88 | 1004 | 40 | 4/6 |  |  |
-| speed_mode0_wrapper | 0x800C92DC | 88 | game_loop | gen | PASS | V2 | 18/18 | 242 | 2 | - |  |  |
-| resource_slot_clear | 0x800C9334 | 72 | memory_res | gen | VACUOUS | V0 | 60/60 | 0 | 20 | 2/2 |  |  |
-| resource_slots_clear_multiple | 0x800C937C | 48 | memory_res | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| speed_mode1_wrapper | 0x800C93AC | 88 | game_loop | gen | PASS | V2 | 18/18 | 294 | 2 | - |  |  |
-| draw_minimap | 0x800C9404 | 124 | hud | gen | PASS | V2 | 31/31 | 216 | 24 | - |  |  |
-| func_800C9480 | 0x800C9480 | 168 | unknown | gen | PASS | V2 | 3/3 | 1440 | 3 | 4/4 |  |  |
-| input_init_flag_get | 0x800C9528 | 104 | input | gen | PASS | V2 | 54/54 | 2352 | 4 | 6/6 |  |  |
-| func_800C9590 | 0x800C9590 | 76 | input | gen | PASS | V2 | 188/188 | 0 | 23 | 4/4 |  |  |
-| process_inputs | 0x800C997C | 356 | input | gen | PASS | V2 | 4/4 | 8 | 4 | 8/10 |  |  |
-| game_mode_handler | 0x800C9AE0 | 256 | game_loop | gen | PASS | V1 | 24/24 | 466 | 12 | 3/4 |  |  |
-| init_state_begin | 0x800C9BE0 | 1816 | game_loop | gen | PASS | V2 | 45/45 | 125 | 27 | 15/18 |  |  |
-| func_800CA2F8 | 0x800CA2F8 | 8 | game_loop | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| state_change_preprocess | 0x800CA300 | 180 | game_loop | gen | PASS | V1 | 20/20 | 34538488 | 3 | 7/10 |  |  |
-| hud_render | 0x800CADA4 | 2420 | hud | gen | PASS | V1 | 21/21 | 5240 | 13 | 31/68 |  |  |
-| func_800CB718 | 0x800CB718 | 48 | unknown | gen | PASS | V2 | 3/3 | 2 | 2 | - |  |  |
-| func_800CB748 | 0x800CB748 | 600 | unknown | gen | PASS | V1 | 43/43 | 6127 | 3 | 11/22 |  |  |
-| menu_render_list | 0x800CB9A0 | 48 | frontend | gen | VACUOUS | V0 | 1/1 | 0 | 1 | 1/2 |  |  |
-| func_800CB9D0 | 0x800CB9D0 | 516 | memory_res | gen | PASS | V1 | 10/10 | 20 | 2 | 9/26 |  |  |
-| menu_item_select | 0x800CBBD4 | 564 | frontend | gen | PASS | V1 | 43/43 | 1121 | 5 | 15/20 |  |  |
-| menu_transition | 0x800CBE8C | 160 | frontend | gen | VACUOUS | V0 | 1/1 | 0 | 1 | 1/4 |  |  |
+| func_80086A50 | 0x80086A50 | 1548 | memory_res | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008705C | 0x8008705C | 180 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80087804 | 0x80087804 | 220 | render | gen | PASS | V1 | 112/112 |  |  | - |  |  |
+| func_800878E0 | 0x800878E0 | 296 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_render | 0x80087A08 | 10048 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008A148 | 0x8008A148 | 580 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008A38C | 0x8008A38C | 88 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008A3E4 | 0x8008A3E4 | 136 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008A46C | 0x8008A46C | 472 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008A644 | 0x8008A644 | 96 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008A6A4 | 0x8008A6A4 | 44 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sync_release_video | 0x8008A6D0 | 44 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008A6FC | 0x8008A6FC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008A704 | 0x8008A704 | 112 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008A774 | 0x8008A774 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_queue_process | 0x8008A77C | 676 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| controller_rumble_thunk | 0x8008AA20 | 32 | input | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| dma_wait_complete | 0x8008AA40 | 420 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008ABE4 | 0x8008ABE4 | 144 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| task_complete_signal | 0x8008AC74 | 144 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008AD04 | 0x8008AD04 | 68 | unknown | gen | PASS | V1 | 54/54 |  |  | - |  |  |
+| pointer_offset_wrapper | 0x8008AD48 | 36 | game_loop | override | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008AE10 | 0x8008AE10 | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008AE2C | 0x8008AE2C | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008AE48 | 0x8008AE48 | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008AE64 | 0x8008AE64 | 40 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| model_data_load | 0x8008AE8C | 372 | render | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008B000 | 0x8008B000 | 216 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| model_transform_setup | 0x8008B0D8 | 404 | render | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| model_bounds_calc | 0x8008B26C | 72 | render | gen | PASS | V1 | 92/92 |  |  | - |  |  |
+| func_8008B2B4 | 0x8008B2B4 | 48 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008B2E4 | 0x8008B2E4 | 72 | unknown | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| func_8008B32C | 0x8008B32C | 116 | unknown | gen | PASS | V1 | 55/55 |  |  | - |  |  |
+| func_8008B3A0 | 0x8008B3A0 | 40 | unknown | gen | PASS | V1 | 8/8 |  |  | - |  |  |
+| func_8008B3C8 | 0x8008B3C8 | 44 | race | gen | PASS | V1 | 16/16 |  |  | - |  | 16/16 |
+| func_8008B3F4 | 0x8008B3F4 | 48 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008B424 | 0x8008B424 | 80 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| vector_copy_scale | 0x8008B474 | 80 | math | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| vector_normalize_length | 0x8008B4C4 | 380 | math | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008B640 | 0x8008B640 | 92 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| physics_velocity_integrate_a | 0x8008B69C | 712 | physics | gen | PASS | V1 | 80/80 |  |  | - |  |  |
+| physics_velocity_integrate_b | 0x8008B964 | 288 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| physics_velocity_integrate_c | 0x8008BA84 | 264 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| physics_velocity_integrate_d | 0x8008BB8C | 264 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| physics_velocity_integrate_e | 0x8008BC94 | 264 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| physics_velocity_integrate_f | 0x8008BD9C | 264 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008BEA4 | 0x8008BEA4 | 464 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008C074 | 0x8008C074 | 1232 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008C544 | 0x8008C544 | 156 | unknown | gen | PASS | V1 | 8/8 |  |  | - |  |  |
+| func_8008C5E0 | 0x8008C5E0 | 160 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008C680 | 0x8008C680 | 160 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008C720 | 0x8008C720 | 72 | unknown | gen | PASS | V1 | 17/17 |  |  | - |  |  |
+| func_8008C768 | 0x8008C768 | 268 | unknown | gen | PASS | V1 | 25/25 |  |  | - |  |  |
+| func_8008C874 | 0x8008C874 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008D084 | 0x8008D084 | 20 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008D098 | 0x8008D098 | 24 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008D0B0 | 0x8008D0B0 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008D0C0 | 0x8008D0C0 | 96 | unknown | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| math_utility | 0x8008D6B0 | 76 | objects | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008D6FC | 0x8008D6FC | 104 | unknown | gen | PASS | V1 | 21/21 |  |  | - |  |  |
+| euler_to_matrix | 0x8008D764 | 268 | render | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| func_8008D870 | 0x8008D870 | 104 | render | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| matrix_scale_apply | 0x8008D8D8 | 100 | render | gen | PASS | V1 | 90/90 |  |  | - |  |  |
+| func_8008E06C | 0x8008E06C | 44 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008E098 | 0x8008E098 | 32 | math | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008E0B8 | 0x8008E0B8 | 140 | math | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008E144 | 0x8008E144 | 88 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| render_mode_select | 0x8008E19C | 208 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008E26C | 0x8008E26C | 300 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| sign_extend_call | 0x8008E398 | 40 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008E3C0 | 0x8008E3C0 | 72 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8008E408 | 0x8008E408 | 1544 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008FFB8 | 0x8008FFB8 | 24 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8008FFD0 | 0x8008FFD0 | 92 | unknown | gen | PASS | V1 | 22/22 |  |  | - |  |  |
+| func_8009002C | 0x8009002C | 92 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| entity_spawn_callback | 0x80090088 | 416 | objects | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| sound_call_simple | 0x80090228 | 44 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sound_call_minimal | 0x80090254 | 48 | audio | gen | PASS | V1 | 22/22 |  |  | - |  |  |
+| func_80090284 | 0x80090284 | 132 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_80090770 | 0x80090770 | 44 | unknown | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| entity_transform_apply | 0x8009079C | 260 | objects | gen | PASS | V1 | 128/128 |  |  | - |  |  |
+| entity_collision_detect | 0x80090B68 | 820 | track | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80090E9C | 0x80090E9C | 168 | physics | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| func_80090F44 | 0x80090F44 | 168 | physics | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| func_80091AF0 | 0x80091AF0 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80091AF8 | 0x80091AF8 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80091B00 | 0x80091B00 | 168 | memory_res | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_80091BA8 | 0x80091BA8 | 84 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_80091BFC | 0x80091BFC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| scheduler_recv | 0x80091C04 | 160 | boot_sched | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| entity_transform_calc | 0x80091CA4 | 440 | boot_sched | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| client_sync | 0x80091E5C | 216 | unknown | gen | PASS | V1 | 17/17 |  |  | - |  |  |
+| entity_hierarchy_update | 0x80091F34 | 136 | race | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_80091FBC | 0x80091FBC | 352 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8009211C | 0x8009211C | 348 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_80092278 | 0x80092278 | 232 | camera | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| entity_flags_apply | 0x80092360 | 292 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_80092484 | 0x80092484 | 112 | unknown | gen | PASS | V1 | 17/17 |  |  | - |  |  |
+| func_80092B80 | 0x80092B80 | 72 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_80092BC8 | 0x80092BC8 | 44 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80092BF4 | 0x80092BF4 | 100 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| entity_name_copy | 0x80092C58 | 296 | unknown | gen | PASS | V1 | 29/29 |  |  | - |  |  |
+| func_80092D80 | 0x80092D80 | 76 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_80092DCC | 0x80092DCC | 96 | unknown | gen | PASS | V1 | 20/20 |  |  | - |  |  |
+| string_copy_format | 0x80092E2C | 436 | game_loop | gen | PASS | V1 | 22/22 |  |  | - |  |  |
+| func_80092FE0 | 0x80092FE0 | 188 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8009309C | 0x8009309C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800947F0 | 0x800947F0 | 152 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800949D4 | 0x800949D4 | 112 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80094A44 | 0x80094A44 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80094A4C | 0x80094A4C | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_volume_pan | 0x80094C28 | 248 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| Input_SetPadEnabledFlag | 0x80094D20 | 72 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| Input_SetPadSecondaryFlag | 0x80094D68 | 72 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| input_status_update | 0x80094DB0 | 80 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| Input_SetAnalogBounds | 0x80094E00 | 136 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| Input_InitPadHandlers | 0x80094E88 | 64 | input | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| Input_ApplyPadConfig | 0x80094EC8 | 192 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| input_new_data_wrapper | 0x80094F88 | 60 | input | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| func_80094FC4 | 0x80094FC4 | 36 | unknown | gen | PASS | V1 | 5/5 |  |  | - |  |  |
+| audio_channel_reset | 0x80094FE8 | 164 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| pointer_compare_thunk | 0x8009508C | 32 | game_loop | override | PASS | V1 | 54/54 |  |  | - |  |  |
+| func_800950AC | 0x800950AC | 116 | audio | gen | PASS | V1 | 74/74 |  |  | - |  |  |
+| validate_and_call | 0x80095120 | 52 | game_loop | gen | PASS | V1 | 74/74 |  |  | - |  |  |
+| sound_volume_helper | 0x80095154 | 68 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80095198 | 0x80095198 | 72 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| draw_sprites | 0x8009539C | 24 | render | gen | PASS | V1 | 122/122 |  |  | - |  |  |
+| func_800953B4 | 0x800953B4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800953BC | 0x800953BC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800953C4 | 0x800953C4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800954A0 | 0x800954A0 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| music_track_control | 0x80095528 | 404 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800956BC | 0x800956BC | 80 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800957F8 | 0x800957F8 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800958B8 | 0x800958B8 | 100 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8009591C | 0x8009591C | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_pitch_adjust | 0x800959DC | 72 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80095CE8 | 0x80095CE8 | 12 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80095CF4 | 0x80095CF4 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80095CFC | 0x80095CFC | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80095EB8 | 0x80095EB8 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80095EC0 | 0x80095EC0 | 52 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_80095EF4 | 0x80095EF4 | 152 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_80095F8C | 0x80095F8C | 76 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| audio_reverb_update | 0x80095FD8 | 244 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800960CC | 0x800960CC | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_effect_process | 0x800960D4 | 92 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80096238 | 0x80096238 | 80 | audio | gen | PASS | V1 | 11/11 |  |  | - |  |  |
+| func_80096288 | 0x80096288 | 16 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| slot_value_get | 0x80096298 | 60 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_loop_control | 0x800962D4 | 184 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| display_list_alloc | 0x8009638C | 92 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| display_list_traverse | 0x800963E8 | 468 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| entity_render_mode | 0x800965BC | 284 | render | gen | PASS | V1 | 5/5 |  |  | - |  |  |
+| func_800966D8 | 0x800966D8 | 92 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| entity_cull_check | 0x80096A00 | 256 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80096B00 | 0x80096B00 | 92 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| lookup_with_output | 0x80096B5C | 96 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80096BBC | 0x80096BBC | 108 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80096C28 | 0x80096C28 | 128 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8009715C | 0x8009715C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800972BC | 0x800972BC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800972C4 | 0x800972C4 | 88 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_buffer_sync | 0x8009731C | 104 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_helper | 0x80097384 | 228 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_80097468 | 0x80097468 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_dma_sync | 0x80097470 | 124 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| audio_task_complete | 0x800974EC | 416 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8009768C | 0x8009768C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80097694 | 0x80097694 | 260 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_80097AC4 | 0x80097AC4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80097ACC | 0x80097ACC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80097AD4 | 0x80097AD4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80097ADC | 0x80097ADC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80097AE4 | 0x80097AE4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80097AEC | 0x80097AEC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80097AF4 | 0x80097AF4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| MP_TargetSteerPos | 0x80097AFC | 412 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80097C98 | 0x80097C98 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| resource_process_thunk | 0x80098554 | 32 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| camera_update_a | 0x80098574 | 128 | camera | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| param_reshuffle_wrapper | 0x800985F4 | 44 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| camera_update_b | 0x80098620 | 144 | camera | gen | PASS | V1 | 116/116 |  |  | - |  |  |
+| pointer_offset8_call | 0x800986B0 | 36 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800986D4 | 0x800986D4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800986DC | 0x800986DC | 52 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80098710 | 0x80098710 | 216 | modes | gen | PASS | V1 | 116/116 |  |  | - |  |  |
+| entity_state_check | 0x800987E8 | 120 | game_loop | gen | PASS | V1 | 44/44 |  |  | - |  |  |
+| func_80098860 | 0x80098860 | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8009886C | 0x8009886C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| entity_flag_check | 0x80098874 | 100 | battle | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80098A54 | 0x80098A54 | 136 | race | gen | PASS | V1 | 82/82 |  |  | - |  | 82/82 |
+| func_80098ADC | 0x80098ADC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80099B30 | 0x80099B30 | 204 | effects | gen | PASS | V1 | 112/112 |  |  | - |  |  |
+| render_display_list | 0x80099BFC | 10236 | render | gen | PASS | V1 | 112/112 |  |  | - |  |  |
+| func_8009C3F8 | 0x8009C3F8 | 452 | objects | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| camera_update_c | 0x8009C5BC | 36 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| camera_update_d | 0x8009C5E0 | 784 | camera | gen | PASS | V1 | 4/4 |  |  | - |  |  |
+| track_geometry_process | 0x8009C8F0 | 2900 | track | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| func_8009D444 | 0x8009D444 | 24 | track | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8009D45C | 0x8009D45C | 684 | track | gen | PASS | V1 | 112/112 |  |  | - |  |  |
+| func_8009D708 | 0x8009D708 | 660 | track | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8009D99C | 0x8009D99C | 692 | track | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| scene_chain_visible | 0x8009DC50 | 200 | track | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| scene_node_visible | 0x8009DD18 | 112 | track | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| scene_walk | 0x8009DD88 | 2712 | track | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| func_8009E820 | 0x8009E820 | 148 | physics | gen | PASS | V1 | 98/98 |  |  | - |  |  |
+| func_8009E8B4 | 0x8009E8B4 | 292 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8009E9D8 | 0x8009E9D8 | 144 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_8009EA68 | 0x8009EA68 | 168 | physics | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| gfx_setup_fc | 0x8009EB10 | 168 | render | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_8009EBB8 | 0x8009EBB8 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| Input_ProcessGameplayPad | 0x800A04C4 | 2720 | render | gen | PASS | V1 | 6/6 |  |  | - |  |  |
+| func_800A0F64 | 0x800A0F64 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| MP_TargetSpeed | 0x800A0F6C | 112 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| NextMaxPath | 0x800A0FDC | 520 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| PrevMaxPath | 0x800A11E4 | 96 | ai | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| InitMaxPath | 0x800A1244 | 136 | ai | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| assign_default_paths | 0x800A12CC | 112 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sync_maxpath_to_checkpoint | 0x800A133C | 136 | ai | gen | PASS | V1 | 1/1 |  |  | - |  |  |
+| func_800A13C4 | 0x800A13C4 | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| check_mpath_save | 0x800A13E8 | 276 | modes | gen | PASS | V1 | 14/14 |  |  | - |  |  |
+| func_800A14FC | 0x800A14FC | 16 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A150C | 0x800A150C | 312 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A1644 | 0x800A1644 | 716 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A1910 | 0x800A1910 | 300 | modes | gen | PASS | V1 | 94/94 |  |  | - |  |  |
+| func_800A1A3C | 0x800A1A3C | 36 | modes | gen | PASS | V1 | 9/9 |  |  | - |  |  |
+| func_800A1A60 | 0x800A1A60 | 340 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A1E94 | 0x800A1E94 | 132 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| AdjustSteer | 0x800A25C0 | 176 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A2670 | 0x800A2670 | 8 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A2678 | 0x800A2678 | 8 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| set_catchup | 0x800A2CE4 | 40 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| no_catchup | 0x800A2D0C | 56 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A2D44 | 0x800A2D44 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A3424 | 0x800A3424 | 228 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A3508 | 0x800A3508 | 16 | unknown | gen | PASS | V1 | 5/5 |  |  | - |  |  |
+| func_800A3518 | 0x800A3518 | 128 | unknown | gen | PASS | V1 | 5/5 |  |  | - |  |  |
+| func_800A3598 | 0x800A3598 | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A35BC | 0x800A35BC | 48 | unknown | gen | PASS | V1 | 5/5 |  |  | - |  |  |
+| func_800A35EC | 0x800A35EC | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A35F8 | 0x800A35F8 | 36 | unknown | gen | PASS | V1 | 5/5 |  |  | - |  |  |
+| func_800A361C | 0x800A361C | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A370C | 0x800A370C | 16 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A371C | 0x800A371C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A43FC | 0x800A43FC | 212 | unknown | gen | PASS | V1 | 6/6 |  |  | - |  |  |
+| func_800A44D0 | 0x800A44D0 | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A44DC | 0x800A44DC | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A44E8 | 0x800A44E8 | 32 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A464C | 0x800A464C | 128 | unknown | gen | PASS | V1 | 52/52 |  |  | - |  |  |
+| func_800A46CC | 0x800A46CC | 112 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A473C | 0x800A473C | 52 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800A4770 | 0x800A4770 | 80 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A47C0 | 0x800A47C0 | 252 | unknown | gen | PASS | V1 | 6/6 |  |  | - |  |  |
+| func_800A48BC | 0x800A48BC | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_start | 0x800A48C8 | 108 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sound_init | 0x800A4934 | 400 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800A4B40 | 0x800A4B40 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| resource_update_global | 0x800A4B48 | 36 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| wheel_params_set | 0x800A4B6C | 232 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| init_wait_completion | 0x800A4C54 | 84 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A4CA8 | 0x800A4CA8 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A4CB8 | 0x800A4CB8 | 408 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A4E50 | 0x800A4E50 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A4E58 | 0x800A4E58 | 444 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A5014 | 0x800A5014 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A510C | 0x800A510C | 76 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A5158 | 0x800A5158 | 128 | physics | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| func_800A51D8 | 0x800A51D8 | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_damage_visual | 0x800A51E0 | 680 | physics | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| func_800A5488 | 0x800A5488 | 116 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800A54FC | 0x800A54FC | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A5518 | 0x800A5518 | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A553C | 0x800A553C | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A5560 | 0x800A5560 | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A557C | 0x800A557C | 456 | unknown | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| exhaust_smoke_effect | 0x800A5744 | 452 | effects | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800A5B3C | 0x800A5B3C | 116 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800A5BB0 | 0x800A5BB0 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A5D2C | 0x800A5D2C | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A6078 | 0x800A6078 | 28 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_lights_render | 0x800A6094 | 284 | physics | gen | PASS | V1 | 48/48 |  |  | - |  |  |
+| func_800A61B0 | 0x800A61B0 | 148 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800A73FC | 0x800A73FC | 44 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A7428 | 0x800A7428 | 88 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| viewport_scale | 0x800A7508 | 808 | camera | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800A7830 | 0x800A7830 | 44 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A785C | 0x800A785C | 40 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A7884 | 0x800A7884 | 44 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A78B0 | 0x800A78B0 | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A78BC | 0x800A78BC | 252 | unknown | gen | PASS | V1 | 60/60 |  |  | - |  |  |
+| func_800A79B8 | 0x800A79B8 | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A79DC | 0x800A79DC | 24 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_mass_set | 0x800A7AE4 | 276 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A7BF8 | 0x800A7BF8 | 164 | physics | gen | PASS | V1 | 52/52 |  |  | - |  |  |
+| car_gear_shift | 0x800A7C9C | 208 | physics | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_800A7D6C | 0x800A7D6C | 132 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| object_process_thunk | 0x800A7DF0 | 32 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A7E10 | 0x800A7E10 | 704 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_cg_height_set | 0x800A80D0 | 164 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800A8174 | 0x800A8174 | 136 | inflate | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| func_800A81FC | 0x800A81FC | 136 | inflate | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| func_800A8284 | 0x800A8284 | 1268 | inflate | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A8778 | 0x800A8778 | 1556 | inflate | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A8D8C | 0x800A8D8C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A8D94 | 0x800A8D94 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_collision_init | 0x800A8D9C | 412 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800A8F38 | 0x800A8F38 | 44 | inflate | gen | PASS | V1 | 128/128 |  |  | - |  |  |
+| car_collision_update | 0x800A8F64 | 240 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800A9054 | 0x800A9054 | 568 | inflate | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A928C | 0x800A928C | 260 | inflate | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_crash_detect | 0x800A9390 | 896 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A9710 | 0x800A9710 | 688 | inflate | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800A99C0 | 0x800A99C0 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_crash_response | 0x800A99C8 | 1632 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800AA028 | 0x800AA028 | 508 | inflate | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800AA224 | 0x800AA224 | 552 | inflate | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800AA44C | 0x800AA44C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_reset_position | 0x800AA454 | 692 | race | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| car_spawn_at_checkpoint | 0x800AA708 | 1068 | race | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800AAB34 | 0x800AAB34 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800AAB3C | 0x800AAB3C | 812 | inflate | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| car_angular_velocity_clamp | 0x800AAE68 | 804 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800AB18C | 0x800AB18C | 924 | physics | gen | PASS | V1 | 20/20 |  |  | - |  |  |
+| func_800AB528 | 0x800AB528 | 20 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800AB53C | 0x800AB53C | 252 | physics | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_800AB638 | 0x800AB638 | 212 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| engine_rpm_calc | 0x800AB70C | 68 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800AB750 | 0x800AB750 | 128 | objects | gen | PASS | V1 | 88/88 |  |  | - |  |  |
+| func_800AB7D0 | 0x800AB7D0 | 8 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| engine_torque_calc | 0x800AB7D8 | 896 | physics | gen | PASS | V1 | 96/96 |  |  | - |  |  |
+| func_800ABB58 | 0x800ABB58 | 120 | physics | gen | PASS | V1 | 48/48 |  |  | - |  |  |
+| transmission_shift | 0x800ABBD0 | 248 | physics | gen | PASS | V1 | 50/50 |  |  | - |  |  |
+| transmission_ratio_get | 0x800ABCC8 | 1808 | physics | gen | PASS | V1 | 50/50 |  |  | - |  |  |
+| func_800AC660 | 0x800AC660 | 8 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| resource_slot_get | 0x800AC820 | 32 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| slot_deactivate | 0x800AC840 | 88 | game_loop | gen | PASS | V1 | 48/48 |  |  | - |  |  |
+| player_state_get | 0x800AC898 | 60 | game_loop | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_800AC8D4 | 0x800AC8D4 | 232 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800AC9BC | 0x800AC9BC | 224 | track | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| coll_quad_find | 0x800ACA9C | 216 | track | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| vector_diff_process | 0x800ACB74 | 80 | track | gen | PASS | V1 | 112/112 |  |  | - |  |  |
+| func_800ACBC4 | 0x800ACBC4 | 84 | track | gen | PASS | V1 | 112/112 |  |  | - |  |  |
+| traction_control | 0x800ACC18 | 992 | track | gen | PASS | V1 | 80/80 |  |  | - |  |  |
+| func_800ACFF8 | 0x800ACFF8 | 152 | track | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800AD090 | 0x800AD090 | 152 | track | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| steering_sensitivity | 0x800AD128 | 928 | track | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800AD5D0 | 0x800AD5D0 | 128 | track | gen | PASS | V1 | 110/110 |  |  | - |  |  |
+| func_800AD650 | 0x800AD650 | 228 | track | gen | PASS | V1 | 110/110 |  |  | - |  |  |
+| func_800ADCE0 | 0x800ADCE0 | 120 | track | gen | PASS | V1 | 17/17 |  |  | - |  |  |
+| func_800AED18 | 0x800AED18 | 8 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800AED20 | 0x800AED20 | 68 | camera | gen | PASS | V1 | 18/18 |  |  | - |  |  |
+| camera_target_track | 0x800AED64 | 636 | camera | gen | PASS | V1 | 18/18 |  |  | - |  |  |
+| camera_collision_check | 0x800AEFE0 | 132 | camera | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_800AF064 | 0x800AF064 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| camera_smooth_lerp | 0x800AF51C | 196 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| save_slot_valid | 0x800AF5E0 | 176 | modes | gen | PASS | V1 | 40/40 |  |  | - |  |  |
+| save_load_data | 0x800AF690 | 436 | modes | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800AF844 | 0x800AF844 | 124 | unknown | gen | PASS | V1 | 22/22 |  |  | - |  |  |
+| func_800AF8C0 | 0x800AF8C0 | 452 | effects | gen | PASS | V1 | 40/40 |  |  | - |  |  |
+| func_800AFA84 | 0x800AFA84 | 164 | objects | gen | PASS | V1 | 105/105 |  |  | - |  |  |
+| func_800AFB28 | 0x800AFB28 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800AFB30 | 0x800AFB30 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| save_validate | 0x800AFB38 | 540 | modes | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| func_800AFD54 | 0x800AFD54 | 8 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| cpak_init | 0x800AFD5C | 1060 | modes | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| pool_linked_list_init | 0x800B04D0 | 128 | memory_res | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| struct_fields_init | 0x800B0550 | 48 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B0580 | 0x800B0580 | 152 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B0618 | 0x800B0618 | 84 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_voice_set | 0x800B066C | 508 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| PhysicsObjectList_Update | 0x800B0868 | 116 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B08DC | 0x800B08DC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B08E4 | 0x800B08E4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B08EC | 0x800B08EC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B08F4 | 0x800B08F4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B08FC | 0x800B08FC | 396 | audio | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| func_800B0A88 | 0x800B0A88 | 448 | audio | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| func_800B0F60 | 0x800B0F60 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sound_bank_load | 0x800B0F68 | 364 | audio | gen | PASS | V1 | 59/59 |  |  | - |  |  |
+| func_800B1F28 | 0x800B1F28 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B1F30 | 0x800B1F30 | 220 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| music_tempo_set | 0x800B200C | 980 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B23E0 | 0x800B23E0 | 268 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B24EC | 0x800B24EC | 364 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| sfx_stop | 0x800B2658 | 396 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B27E4 | 0x800B27E4 | 52 | audio | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| func_800B2818 | 0x800B2818 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B2820 | 0x800B2820 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sfx_volume_set | 0x800B2828 | 256 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sfx_position_3d | 0x800B2928 | 692 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B2BDC | 0x800B2BDC | 216 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B2CB4 | 0x800B2CB4 | 108 | unknown | gen | PASS | V1 | 42/42 |  |  | - |  |  |
+| listener_position_set | 0x800B2D20 | 216 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| engine_sound_update | 0x800B2DF8 | 1428 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| tire_sound_update | 0x800B338C | 504 | audio | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_800B3584 | 0x800B3584 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sound_stop | 0x800B358C | 160 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| collision_sound_play | 0x800B362C | 216 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| sound_control | 0x800B37E8 | 468 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| crowd_cheer_play | 0x800B39BC | 400 | game_loop | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| ambient_sound_set | 0x800B3B4C | 448 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B3D0C | 0x800B3D0C | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sound_update_channel | 0x800B3D18 | 488 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| object_type_byte2_get | 0x800B3F00 | 40 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_type_byte3_get | 0x800B3F28 | 40 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_manager_update | 0x800B3FA4 | 532 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B41B8 | 0x800B41B8 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_byte9_set | 0x800B41C0 | 64 | objects | gen | PASS | V1 | 30/30 |  |  | - |  |  |
+| func_800B42E8 | 0x800B42E8 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| fcvt_wrapper | 0x800B4360 | 44 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B45B4 | 0x800B45B4 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sound_handles_clear | 0x800B45BC | 176 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| format_string_parse | 0x800B466C | 180 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B4720 | 0x800B4720 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B4728 | 0x800B4728 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B4730 | 0x800B4730 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B4AE8 | 0x800B4AE8 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B4AF0 | 0x800B4AF0 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B4AF8 | 0x800B4AF8 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B4B00 | 0x800B4B00 | 148 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| reverb_setup | 0x800B4B94 | 528 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B4DA4 | 0x800B4DA4 | 196 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B4E68 | 0x800B4E68 | 328 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B5570 | 0x800B5570 | 12 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| ambient_sounds_clear | 0x800B557C | 120 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B55F4 | 0x800B55F4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| visual_objects_update | 0x800B55FC | 140 | objects | gen | PASS | V1 | 11/11 |  |  | - |  |  |
+| func_800B5898 | 0x800B5898 | 168 | audio | gen | PASS | V1 | 83/83 |  |  | - |  |  |
+| func_800B5940 | 0x800B5940 | 168 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B59E8 | 0x800B59E8 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_distance_atten | 0x800B5F4C | 60 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_doppler | 0x800B5F88 | 60 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| resource_type_select | 0x800B5FC4 | 80 | frontend | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| func_800B6014 | 0x800B6014 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B601C | 0x800B601C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_occlusion | 0x800B6024 | 276 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| entity_audio_update | 0x800B6138 | 112 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B61A8 | 0x800B61A8 | 84 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| render_helper | 0x800B65B4 | 232 | render | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| func_800B669C | 0x800B669C | 20 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B6748 | 0x800B6748 | 64 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B70EC | 0x800B70EC | 60 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sound_pitch_diff_calc | 0x800B7170 | 48 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sound_pitch_diff_halved | 0x800B71A0 | 52 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B7360 | 0x800B7360 | 132 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B73E4 | 0x800B73E4 | 84 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B7438 | 0x800B7438 | 96 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B7498 | 0x800B7498 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| dispatch_handler | 0x800B74A0 | 1028 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B78A4 | 0x800B78A4 | 76 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B78F0 | 0x800B78F0 | 336 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B7FF8 | 0x800B7FF8 | 208 | effects | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| particles_spawn_emitter | 0x800B80C8 | 84 | effects | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| Effects_UpdateEmitters | 0x800B811C | 256 | effects | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| particle_position_set | 0x800B821C | 172 | race | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| particle_velocity_set | 0x800B82C8 | 164 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B836C | 0x800B836C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B8810 | 0x800B8810 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B90F8 | 0x800B90F8 | 52 | physics | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| func_800B912C | 0x800B912C | 104 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| physics_collision_test | 0x800B9194 | 240 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B9284 | 0x800B9284 | 136 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B930C | 0x800B930C | 44 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800B9338 | 0x800B9338 | 112 | physics | gen | PASS | V1 | 128/128 |  |  | - |  |  |
+| func_800B98D8 | 0x800B98D8 | 308 | multiplayer | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| physics_velocity_clamp | 0x800B9A0C | 344 | physics | gen | PASS | V1 | 111/111 |  |  | - |  |  |
+| func_800B9B64 | 0x800B9B64 | 516 | multiplayer | gen | PASS | V1 | 112/112 |  |  | - |  |  |
+| physics_friction_apply | 0x800B9D68 | 504 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800B9F60 | 0x800B9F60 | 172 | race | gen | PASS | V1 | 122/122 |  |  | - |  | 122/122 |
+| audio_channel_alloc | 0x800BA00C | 676 | race | gen | PASS | V1 | 52/52 |  |  | - |  | 52/52 |
+| func_800BA2B0 | 0x800BA2B0 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BA2B8 | 0x800BA2B8 | 436 | unknown | gen | PASS | V1 | 128/128 |  |  | - |  |  |
+| func_800BA61C | 0x800BA61C | 424 | audio | gen | PASS | V1 | 80/80 |  |  | - |  |  |
+| audio_effect_remove | 0x800BAD58 | 136 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_dsp_process | 0x800BADE0 | 388 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| mode_flags_clear | 0x800BAF64 | 44 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BAF90 | 0x800BAF90 | 8 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_output_setup | 0x800BAF98 | 148 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800BB02C | 0x800BB02C | 276 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| camera_reset | 0x800BB69C | 344 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BB7F4 | 0x800BB7F4 | 64 | camera | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| camera_lerp_position | 0x800BB834 | 380 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| player_flag_clear_process | 0x800BC1E8 | 52 | battle | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BC21C | 0x800BC21C | 160 | unknown | gen | PASS | V1 | 44/44 |  |  | - |  |  |
+| camera_dolly | 0x800BC2BC | 2300 | camera | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| camera_follow_target | 0x800BCBB8 | 812 | camera | gen | KFAIL | V0 | 62/64 |  |  | - |  |  |
+| contact_impulse | 0x800BCEE4 | 412 | camera | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| func_800BD080 | 0x800BD080 | 132 | objects | gen | PASS | V1 | 52/52 |  |  | - |  |  |
+| camera_smooth_follow | 0x800BD104 | 452 | objects | gen | PASS | V1 | 31/31 |  |  | - |  |  |
+| race_setup_1 | 0x800BD2C8 | 1884 | objects | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800BDA24 | 0x800BDA24 | 132 | unknown | override | PASS | V1 | 77/77 |  |  | - |  |  |
+| camera_shake_start | 0x800BDAA8 | 744 | camera | gen | PASS | V1 | 3/3 |  |  | - |  |  |
+| func_800BDD90 | 0x800BDD90 | 108 | camera | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| camera_shake_update | 0x800BDDFC | 180 | camera | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| func_800BDEB0 | 0x800BDEB0 | 12 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| camera_zoom_fov | 0x800BDEBC | 444 | camera | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| camera_cinematic_mode | 0x800BE4B4 | 60 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BE4F0 | 0x800BE4F0 | 436 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800BE6A4 | 0x800BE6A4 | 160 | unknown | gen | PASS | V1 | 107/107 |  |  | - |  |  |
+| func_800BE744 | 0x800BE744 | 120 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| music_fade | 0x800BE9A0 | 72 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| music_tempo_adjust | 0x800BE9E8 | 72 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BEA30 | 0x800BEA30 | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BEA3C | 0x800BEA3C | 28 | unknown | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_800BEA58 | 0x800BEA58 | 20 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BEA6C | 0x800BEA6C | 52 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| race_setup_2 | 0x800BEAA0 | 908 | race | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| camera_blend_between | 0x800BEE2C | 496 | camera | gen | PASS | V1 | 21/21 |  |  | - |  |  |
+| func_800BF01C | 0x800BF01C | 8 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| results_screen_update | 0x800BF024 | 128 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| results_time_display | 0x800BF0A4 | 164 | render | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| leaderboard_update | 0x800BF148 | 128 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| camera_fov_control | 0x800BF1C8 | 240 | objects | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| camera_clip_planes | 0x800BF2B8 | 220 | camera | gen | PASS | V1 | 85/85 |  |  | - |  |  |
+| camera_aspect_ratio | 0x800BF394 | 200 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BF778 | 0x800BF778 | 8 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BF780 | 0x800BF780 | 184 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| camera_first_person | 0x800BF838 | 944 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BFBE8 | 0x800BFBE8 | 384 | objects | gen | PASS | V1 | 47/47 |  |  | - |  |  |
+| select_screen_update | 0x800BFD68 | 36 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800BFD8C | 0x800BFD8C | 852 | objects | gen | PASS | V1 | 47/47 |  |  | - |  |  |
+| func_800C0294 | 0x800C0294 | 568 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C0828 | 0x800C0828 | 52 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| camera_build_view_matrix | 0x800C085C | 612 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C15FC | 0x800C15FC | 8 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| camera_process_input | 0x800C1604 | 1020 | camera | gen | PASS | V1 | 48/48 |  |  | - |  |  |
+| func_800C1A00 | 0x800C1A00 | 352 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C1B60 | 0x800C1B60 | 1188 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C2004 | 0x800C2004 | 520 | modes | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800C220C | 0x800C220C | 524 | modes | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800C2418 | 0x800C2418 | 8 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C2420 | 0x800C2420 | 8 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C2428 | 0x800C2428 | 8 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C2430 | 0x800C2430 | 660 | modes | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800C26C4 | 0x800C26C4 | 640 | modes | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800C2944 | 0x800C2944 | 668 | modes | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| race_stunt_frame | 0x800C2BE0 | 2456 | modes | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| func_800C3578 | 0x800C3578 | 148 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C360C | 0x800C360C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| effect_system_init | 0x800C3614 | 140 | effects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C36A0 | 0x800C36A0 | 1072 | unknown | gen | PASS | V1 | 12/12 |  |  | - |  |  |
+| func_800C4078 | 0x800C4078 | 112 | unknown | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| func_800C40E8 | 0x800C40E8 | 152 | unknown | gen | PASS | V1 | 23/23 |  |  | - |  |  |
+| func_800C4180 | 0x800C4180 | 128 | unknown | gen | PASS | V1 | 23/23 |  |  | - |  |  |
+| camera_trigger_check | 0x800C4200 | 1232 | camera | gen | PASS | V1 | 23/23 |  |  | - |  |  |
+| func_800C4C9C | 0x800C4C9C | 92 | unknown | gen | PASS | V1 | 21/21 |  |  | - |  |  |
+| func_800C4CF8 | 0x800C4CF8 | 624 | unknown | gen | PASS | V1 | 21/21 |  |  | - |  |  |
+| func_800C54F0 | 0x800C54F0 | 244 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| effect_cleanup | 0x800C55E4 | 96 | effects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| wheel_force | 0x800C6AA0 | 1564 | track | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| scene_cleanup_slots | 0x800C70BC | 84 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C7200 | 0x800C7200 | 256 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C7300 | 0x800C7300 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_render_cleanup | 0x800C7308 | 68 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| draw_text | 0x800C734C | 556 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| draw_number | 0x800C760C | 440 | render | gen | PASS | V1 | 128/128 |  |  | - |  |  |
+| func_800C77C4 | 0x800C77C4 | 84 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800C7EC0 | 0x800C7EC0 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| player_mode_set | 0x800C84C0 | 60 | game_loop | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| hud_speed_display | 0x800C84FC | 572 | hud | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C8738 | 0x800C8738 | 60 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C8774 | 0x800C8774 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C8784 | 0x800C8784 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_type7_create | 0x800C878C | 104 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_type1_create | 0x800C87F4 | 104 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C885C | 0x800C885C | 188 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| player_cleanup_slots | 0x800C90E0 | 112 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C9150 | 0x800C9150 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| player_state_set | 0x800C9158 | 60 | game_loop | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| sync_entry_register | 0x800C9194 | 124 | game_loop | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| speed_set | 0x800C9210 | 204 | game_loop | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| speed_mode0_wrapper | 0x800C92DC | 88 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| resource_slot_clear | 0x800C9334 | 72 | memory_res | gen | PASS | V1 | 48/48 |  |  | - |  |  |
+| resource_slots_clear_multiple | 0x800C937C | 48 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| speed_mode1_wrapper | 0x800C93AC | 88 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| draw_minimap | 0x800C9404 | 124 | hud | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800C9480 | 0x800C9480 | 168 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| input_init_flag_get | 0x800C9528 | 104 | input | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800C9590 | 0x800C9590 | 76 | input | gen | PASS | V1 | 128/128 |  |  | - |  |  |
+| process_inputs | 0x800C997C | 356 | input | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| game_mode_handler | 0x800C9AE0 | 256 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| init_state_begin | 0x800C9BE0 | 1816 | game_loop | gen | PASS | V1 | 3/3 |  |  | - |  |  |
+| func_800CA2F8 | 0x800CA2F8 | 8 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| state_change_preprocess | 0x800CA300 | 180 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| hud_render | 0x800CADA4 | 2420 | hud | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800CB718 | 0x800CB718 | 48 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CB748 | 0x800CB748 | 600 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| menu_render_list | 0x800CB9A0 | 48 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CB9D0 | 0x800CB9D0 | 516 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| menu_item_select | 0x800CBBD4 | 564 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| menu_transition | 0x800CBE8C | 160 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800CBF2C | 0x800CBF2C | 276 | unknown | gen | UNTESTED | V0 |  |  |  |  |  |  |
-| sound_play_menu | 0x800CC3C0 | 332 | audio | gen | PASS | V2 | 99/99 | 2411 | 40 | 13/16 |  |  |
-| menu_item_value_get | 0x800CC804 | 68 | frontend | gen | UNTESTED | V0 |  |  |  |  |  |  |
-| func_800CC848 | 0x800CC848 | 128 | frontend | gen | VACUOUS | V0 | 2/2 | 0 | 1 | 4/6 |  |  |
-| func_800CC8C8 | 0x800CC8C8 | 316 | frontend | gen | PASS | V1 | 194/194 | 121 | 24 | 7/10 |  |  |
-| func_800CCA04 | 0x800CCA04 | 316 | frontend | gen | PASS | V1 | 194/194 | 121 | 24 | 7/10 |  |  |
-| func_800CCB40 | 0x800CCB40 | 396 | frontend | gen | VACUOUS | V0 | 184/184 | 0 | 23 | 1/4 |  |  |
-| func_800CCCCC | 0x800CCCCC | 400 | frontend | gen | PASS | V2 | 96/96 | 1560 | 24 | 12/14 |  |  |
-| func_800CCEFC | 0x800CCEFC | 348 | frontend | gen | VACUOUS | V0 | 2/2 | 0 | 2 | 1/12 |  |  |
-| func_800CD058 | 0x800CD058 | 156 | frontend | gen | PASS | V1 | 18/18 | 3341 | 2 | 1/4 |  |  |
-| func_800CD0F4 | 0x800CD0F4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800CD0FC | 0x800CD0FC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| menu_confirm_dialog | 0x800CD544 | 412 | frontend | gen | UNTESTED | V0 |  |  |  |  |  |  |
-| menu_dialog_close | 0x800CD6E0 | 104 | frontend | gen | PASS | V2 | 28/28 | 36 | 24 | - |  |  |
-| object_data_allocate | 0x800CD748 | 80 | objects | gen | PASS | V2 | 5/5 | 4 | 4 | - |  |  |
-| func_800CDA60 | 0x800CDA60 | 48 | objects | gen | PASS | V1 | 8/8 | 0 | 1 | - |  |  |
-| object_byte71_set_sync | 0x800CDA90 | 80 | objects | gen | PASS | V2 | 11/11 | 3 | 8 | 2/2 |  |  |
-| menu_text_input | 0x800CDAE0 | 348 | input | gen | PASS | V1 | 12/12 | 14 | 4 | 4/10 |  |  |
-| func_800CDC3C | 0x800CDC3C | 112 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | 3/6 |  |  |
-| menu_option_toggle | 0x800CDCAC | 316 | frontend | gen | PASS | V2 | 10/10 | 9 | 2 | 10/10 |  |  |
-| func_800CDDE8 | 0x800CDDE8 | 80 | frontend | gen | VACUOUS | V0 | 2/2 | 0 | 2 | 3/6 |  |  |
-| func_800CDE38 | 0x800CDE38 | 80 | frontend | gen | PASS | V2 | 5/5 | 0 | 2 | 6/6 |  |  |
-| func_800CDE88 | 0x800CDE88 | 80 | frontend | gen | VACUOUS | V0 | 1/1 | 0 | 1 | 3/6 |  |  |
-| func_800CDED8 | 0x800CDED8 | 20 | frontend | gen | VACUOUS | V0 | 8/8 | 0 | 8 | - |  |  |
-| menu_save_options | 0x800CDEEC | 768 | frontend | gen | PASS | V2 | 21/21 | 523 | 20 | 14/16 |  |  |
-| menu_load_options | 0x800CE1EC | 364 | frontend | gen | PASS | V1 | 3/3 | 60 | 2 | 6/8 |  |  |
-| menu_options_screen | 0x800CE358 | 2356 | frontend | gen | PASS | V1 | 14/14 | 284 | 1 | 62/108 |  |  |
-| func_800CEC8C | 0x800CEC8C | 176 | unknown | gen | PASS | V2 | 20/20 | 0 | 5 | 11/12 |  |  |
-| car_car_contact | 0x800CED3C | 816 | audio | gen | PASS | V2 | 55/55 | 124 | 43 | 26/30 |  | 55/55 |
-| matrix_renormalise | 0x800CF290 | 228 | frontend | gen | PASS | V2 | 4/4 | 62 | 4 | - |  | 4/4 |
-| menu_control_settings | 0x800CF374 | 656 | frontend | gen | PASS | V2 | 51/51 | 13715 | 18 | 4/4 |  |  |
-| func_800CF604 | 0x800CF604 | 152 | race | gen | PASS | V2 | 177/177 | 0 | 40 | 8/8 |  | 177/177 |
-| func_800CFCA8 | 0x800CFCA8 | 324 | unknown | gen | PASS | V2 | 18/18 | 21 | 18 | 18/22 |  |  |
-| func_800CFDEC | 0x800CFDEC | 136 | unknown | gen | PASS | V2 | 34/34 | 171 | 13 | 5/6 |  |  |
-| menu_vibration_test | 0x800CFE74 | 408 | frontend | gen | PASS | V2 | 16/16 | 284 | 7 | 2/2 |  |  |
-| track_select_handler | 0x800D000C | 884 | track | gen | PASS | V1 | 36/36 | 99 | 11 | 16/24 |  |  |
-| func_800D0380 | 0x800D0380 | 44 | unknown | gen | PASS | V2 | 2/2 | 3 | 2 | - |  |  |
-| func_800D03AC | 0x800D03AC | 48 | unknown | gen | PASS | V2 | 14/14 | 22 | 3 | - |  |  |
-| sound_position_set | 0x800D03DC | 72 | physics | gen | PASS | V2 | 100/100 | 3172 | 22 | - |  |  |
-| func_800D0424 | 0x800D0424 | 996 | physics | gen | PASS | V2 | 26/26 | 2450 | 21 | 15/16 |  |  |
-| func_800D0808 | 0x800D0808 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800D0810 | 0x800D0810 | 132 | unknown | gen | PASS | V2 | 25/25 | 560 | 13 | 6/6 |  |  |
-| func_800D0894 | 0x800D0894 | 80 | unknown | gen | PASS | V2 | 24/24 | 96 | 12 | - |  |  |
-| track_preview_handler | 0x800D08E4 | 260 | track | gen | PASS | V2 | 104/104 | 2331 | 18 | - |  |  |
-| func_800D09E8 | 0x800D09E8 | 52 | track | gen | PASS | V2 | 104/104 | 860 | 18 | - |  |  |
-| func_800D0A1C | 0x800D0A1C | 24 | track | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800D0A34 | 0x800D0A34 | 108 | track | gen | PASS | V2 | 54/54 | 0 | 18 | 4/4 |  |  |
-| func_800D0AA0 | 0x800D0AA0 | 116 | track | gen | VACUOUS | V0 | 50/50 | 0 | 18 | 4/8 |  |  |
-| func_800D0B14 | 0x800D0B14 | 140 | track | gen | PASS | V2 | 68/68 | 0 | 18 | - |  |  |
-| track_info_display | 0x800D0BA0 | 1124 | track | gen | PASS | V2 | 50/50 | 14861 | 18 | 8/8 |  |  |
-| func_800D1004 | 0x800D1004 | 440 | unknown | gen | PASS | V1 | 30/30 | 17900 | 13 | 1/2 |  |  |
-| func_800D1248 | 0x800D1248 | 324 | unknown | gen | VACUOUS | V0 | 16/16 | 0 | 16 | 1/6 |  |  |
-| car_select_handler | 0x800D138C | 360 | physics | gen | PASS | V1 | 25/25 | 2 | 24 | 8/18 |  |  |
-| func_800D14F4 | 0x800D14F4 | 424 | physics | gen | PASS | V2 | 28/28 | 348 | 4 | 5/6 |  |  |
-| func_800D169C | 0x800D169C | 556 | physics | gen | PASS | V2 | 8/8 | 11 | 4 | 13/16 |  | 8/8 |
-| func_800D18C8 | 0x800D18C8 | 8 | physics | gen | KFAIL | V0 | 0/2 | 0 | 2 | - |  |  |
-| func_800D18D0 | 0x800D18D0 | 8 | physics | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800D18D8 | 0x800D18D8 | 164 | physics | gen | PASS | V1 | 24/24 | 240 | 24 | 1/2 |  |  |
-| car_stats_display | 0x800D197C | 308 | physics | gen | PASS | V1 | 42/42 | 2142 | 4 | 6/8 |  |  |
-| func_800D1AB0 | 0x800D1AB0 | 560 | race | gen | PASS | V2 | 92/92 | 186 | 39 | 23/26 |  | 92/92 |
-| func_800D2054 | 0x800D2054 | 212 | race | gen | PASS | V2 | 58/58 | 361 | 4 | 10/12 |  | 58/58 |
-| func_800D2128 | 0x800D2128 | 816 | race | gen | PASS | V1 | 47/47 | 15 | 40 | 15/48 |  |  |
-| func_800D2458 | 0x800D2458 | 112 | race | gen | PASS | V2 | 27/27 | 304 | 4 | - |  | 27/27 |
-| race_passed_checkpoint | 0x800D24C8 | 1120 | race | gen | PASS | V1 | 48/48 | 1348 | 6 | 37/60 |  | 48/48 |
-| lap_count_select | 0x800D2928 | 332 | race | gen | PASS | V2 | 101/101 | 478 | 2 | 16/16 |  |  |
-| difficulty_select | 0x800D2A74 | 412 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | 10/16 |  |  |
-| func_800D2C10 | 0x800D2C10 | 196 | unknown | gen | PASS | V2 | 20/20 | 0 | 3 | 6/6 |  |  |
-| func_800D2CD4 | 0x800D2CD4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| split_time_display | 0x800D2CDC | 240 | render | gen | PASS | V2 | 65/65 | 352 | 2 | 11/12 |  |  |
-| time_of_day_select | 0x800D2DCC | 200 | frontend | gen | VACUOUS | V0 | 2/2 | 0 | 2 | 1/6 |  |  |
-| minimap_render | 0x800D2E94 | 276 | hud | gen | VACUOUS | V0 | 3/3 | 0 | 3 | 1/10 |  |  |
-| func_800D2FA8 | 0x800D2FA8 | 1160 | unknown | gen | PASS | V1 | 14/14 | 98 | 5 | 35/66 |  | 14/14 |
-| func_800D3430 | 0x800D3430 | 92 | unknown | gen | PASS | V2 | 32/32 | 236 | 2 | 4/4 |  | 32/32 |
-| func_800D3B20 | 0x800D3B20 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800D4D84 | 0x800D4D84 | 120 | race | gen | PASS | V2 | 60/60 | 1116 | 40 | - |  | 60/60 |
-| func_800D4DFC | 0x800D4DFC | 248 | unknown | gen | PASS | V2 | 64/64 | 1433 | 16 | - |  |  |
-| battle_mode_setup | 0x800D4EF4 | 348 | battle | gen | PASS | V2 | 34/34 | 223 | 21 | 5/6 |  |  |
-| players_race_update | 0x800D5050 | 148 | race | gen | PASS | V2 | 52/52 | 7440 | 32 | 5/6 |  |  |
-| func_800D50E4 | 0x800D50E4 | 40 | race | gen | PASS | V2 | 22/22 | 78 | 2 | - |  |  |
-| func_800D52C4 | 0x800D52C4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800D52CC | 0x800D52CC | 8 | input | gen | VACUOUS | V0 | 20/20 | 0 | 14 | - |  |  |
-| object_activate | 0x800D52D4 | 152 | objects | gen | PASS | V1 | 5/5 | 76 | 4 | 3/4 |  |  |
-| func_800D536C | 0x800D536C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800D5374 | 0x800D5374 | 328 | input | gen | PASS | V2 | 26/26 | 533 | 4 | 8/8 |  |  |
-| player_conditional_call | 0x800D54BC | 36 | unknown | gen | PASS | V2 | 86/86 | 343 | 13 | - |  |  |
-| player_conditional_check | 0x800D54E0 | 68 | unknown | gen | PASS | V2 | 19/19 | 347 | 2 | 2/2 |  |  |
-| func_800D5524 | 0x800D5524 | 628 | unknown | gen | PASS | V2 | 21/21 | 250 | 18 | 14/16 |  |  |
-| players_frame_update | 0x800D5798 | 144 | game_loop | gen | PASS | V2 | 52/52 | 215 | 24 | 5/6 |  |  |
-| func_800D5828 | 0x800D5828 | 100 | unknown | gen | PASS | V2 | 8/8 | 111 | 2 | - |  |  |
-| player_state_clear | 0x800D588C | 56 | game_loop | gen | PASS | V2 | 14/14 | 139 | 3 | 2/2 |  |  |
-| func_800D58C4 | 0x800D58C4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| high_scores_display | 0x800D5C90 | 468 | render | gen | PASS | V1 | 106/106 | 4864 | 30 | 6/12 |  |  |
-| func_800D60AC | 0x800D60AC | 180 | unknown | gen | PASS | V2 | 3/3 | 204 | 3 | 10/10 |  |  |
-| physics_init_mode0 | 0x800D6290 | 92 | physics | gen | PASS | V2 | 6/6 | 86 | 4 | - |  |  |
-| physics_init_mode1 | 0x800D62EC | 92 | physics | gen | PASS | V2 | 4/4 | 37 | 4 | - |  |  |
-| func_800D6348 | 0x800D6348 | 104 | unknown | gen | PASS | V2 | 2/2 | 12 | 2 | - |  |  |
-| func_800D63B0 | 0x800D63B0 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| object_action_clear | 0x800D63B8 | 52 | objects | gen | PASS | V2 | 4/4 | 29 | 4 | - |  |  |
-| func_800D6690 | 0x800D6690 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| credits_scroll | 0x800D67C0 | 332 | game_loop | gen | PASS | V1 | 61/61 | 7269 | 40 | 4/8 |  |  |
-| func_800D690C | 0x800D690C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800D6E00 | 0x800D6E00 | 116 | unknown | gen | PASS | V2 | 16/16 | 124 | 16 | - |  |  |
-| func_800D6E74 | 0x800D6E74 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800D8154 | 0x800D8154 | 24 | ai | gen | PASS | V2 | 3/3 | 0 | 2 | 2/2 |  |  |
-| func_800DA0B4 | 0x800DA0B4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800DABCC | 0x800DABCC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800DABD4 | 0x800DABD4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| continue_prompt | 0x800DB758 | 92 | game_loop | gen | PASS | V2 | 18/18 | 185 | 2 | - |  |  |
-| object_type7_create_alt | 0x800DB7B4 | 104 | objects | gen | PASS | V2 | 4/4 | 21 | 4 | - |  |  |
-| func_800DC080 | 0x800DC080 | 160 | unknown | gen | PASS | V2 | 13/13 | 0 | 3 | 7/8 |  |  |
-| func_800DC120 | 0x800DC120 | 140 | unknown | gen | VACUOUS | V0 | 2/2 | 0 | 1 | 6/10 |  |  |
-| func_800DC1AC | 0x800DC1AC | 156 | unknown | gen | PASS | V2 | 26/26 | 33 | 2 | 8/8 |  |  |
-| championship_standings | 0x800DC248 | 432 | game_loop | gen | PASS | V2 | 20/20 | 86209 | 2 | 17/18 |  |  |
-| tournament_trophy_award | 0x800DC3F8 | 388 | game_loop | gen | PASS | V2 | 3/3 | 1 | 2 | 10/12 |  |  |
-| func_800DC57C | 0x800DC57C | 172 | unknown | gen | PASS | V1 | 6/6 | 11 | 1 | 5/8 |  |  |
-| func_800DC628 | 0x800DC628 | 248 | unknown | gen | PASS | V2 | 16/16 | 577 | 2 | 10/12 |  |  |
-| sound_handles_array_clear | 0x800DC720 | 116 | audio | gen | PASS | V2 | 36/36 | 1254 | 20 | 7/8 |  |  |
-| tournament_unlock_check | 0x800DC794 | 248 | frontend | gen | PASS | V2 | 2/2 | 110 | 2 | 4/4 |  |  |
-| func_800DC994 | 0x800DC994 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800DCCD0 | 0x800DCCD0 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800DCCD8 | 0x800DCCD8 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800DCCE0 | 0x800DCCE0 | 112 | frontend | gen | PASS | V2 | 5/5 | 43 | 4 | 2/2 |  |  |
-| func_800DCD50 | 0x800DCD50 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800DCD58 | 0x800DCD58 | 156 | frontend | gen | PASS | V2 | 12/12 | 589 | 7 | 4/4 |  |  |
-| func_800DD0A8 | 0x800DD0A8 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800DD0B0 | 0x800DD0B0 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800DD0B8 | 0x800DD0B8 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800DD44C | 0x800DD44C | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800DD454 | 0x800DD454 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800DD45C | 0x800DD45C | 80 | frontend | gen | PASS | V2 | 16/16 | 27 | 4 | 4/4 |  |  |
-| func_800DDEA4 | 0x800DDEA4 | 132 | unknown | gen | PASS | V1 | 70/70 | 0 | 17 | 7/10 |  |  |
-| func_800DDF28 | 0x800DDF28 | 132 | unknown | gen | PASS | V1 | 66/66 | 0 | 16 | 6/10 |  |  |
-| display_settings | 0x800DDFAC | 608 | render | gen | PASS | V2 | 44/44 | 950 | 24 | 15/18 |  |  |
-| func_800DE454 | 0x800DE454 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800DE858 | 0x800DE858 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800DE860 | 0x800DE860 | 844 | unknown | gen | PASS | V2 | 41/41 | 300 | 17 | 47/58 |  |  |
-| main_menu_input | 0x800DEBAC | 224 | input | gen | PASS | V1 | 22/22 | 182 | 16 | 1/2 |  |  |
-| main_menu_render | 0x800DEC8C | 236 | frontend | gen | PASS | V2 | 59/59 | 2215 | 20 | 5/6 |  |  |
-| func_800DEF60 | 0x800DEF60 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800E0048 | 0x800E0048 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800E0B20 | 0x800E0B20 | 1580 | physics | gen | PASS | V1 | 64/64 | 23 | 25 | 68/106 |  |  |
-| func_800E114C | 0x800E114C | 948 | physics | gen | PASS | V2 | 50/50 | 938 | 21 | 35/36 |  | 50/50 |
-| func_800E1500 | 0x800E1500 | 64 | unknown | gen | PASS | V2 | 16/16 | 154 | 16 | - |  |  |
-| func_800E1540 | 0x800E1540 | 96 | unknown | gen | PASS | V2 | 16/16 | 313 | 16 | - |  | 16/16 |
-| func_800E15A0 | 0x800E15A0 | 1280 | unknown | gen | PASS | V1 | 27/27 | 180 | 20 | 15/22 |  | 27/27 |
-| func_800E1AA0 | 0x800E1AA0 | 400 | unknown | gen | PASS | V2 | 21/21 | 36 | 19 | 18/20 |  | 21/21 |
-| func_800E1C30 | 0x800E1C30 | 848 | unknown | gen | PASS | V2 | 23/23 | 507 | 18 | 12/14 |  | 23/23 |
-| func_800E1F80 | 0x800E1F80 | 1060 | unknown | gen | PASS | V2 | 43/43 | 458 | 4 | 17/20 |  |  |
-| func_800E23A4 | 0x800E23A4 | 1688 | unknown | gen | PASS | V1 | 61/61 | 11912 | 18 | 30/46 |  | 61/61 |
-| replay_update_dual | 0x800E2A3C | 40 | modes | gen | PASS | V2 | 22/22 | 2849 | 3 | - |  |  |
-| car_physics_pipeline | 0x800E2A64 | 96 | objects | gen | PASS | V2 | 44/44 | 16851 | 21 | - |  |  |
-| func_800E2AC4 | 0x800E2AC4 | 428 | physics | gen | PASS | V2 | 44/44 | 299 | 21 | 15/16 |  |  |
-| func_800E2C70 | 0x800E2C70 | 80 | physics | gen | PASS | V2 | 44/44 | 14 | 21 | - |  |  |
-| func_800E2CC0 | 0x800E2CC0 | 88 | physics | gen | VACUOUS | V0 | 4/4 | 0 | 4 | 2/6 |  |  |
-| func_800E2D18 | 0x800E2D18 | 488 | physics | gen | PASS | V1 | 44/44 | 0 | 21 | 6/12 |  |  |
-| func_800E2F00 | 0x800E2F00 | 428 | physics | gen | PASS | V2 | 48/48 | 43 | 21 | 14/16 |  | 48/48 |
-| func_800E30AC | 0x800E30AC | 72 | physics | gen | PASS | V2 | 35/35 | 5 | 18 | 4/4 |  |  |
-| func_800E30F4 | 0x800E30F4 | 72 | physics | gen | PASS | V2 | 40/40 | 4 | 16 | 4/4 |  |  |
-| func_800E313C | 0x800E313C | 152 | physics | gen | PASS | V1 | 7/7 | 9 | 1 | 2/6 |  |  |
-| func_800E31D4 | 0x800E31D4 | 248 | physics | gen | PASS | V2 | 42/42 | 12 | 21 | 10/12 |  | 42/42 |
-| func_800E32CC | 0x800E32CC | 356 | physics | gen | PASS | V2 | 45/45 | 811 | 20 | 10/10 |  |  |
-| func_800E3430 | 0x800E3430 | 756 | physics | gen | PASS | V2 | 48/48 | 490 | 22 | 30/36 |  |  |
-| func_800E3724 | 0x800E3724 | 600 | physics | gen | PASS | V1 | 49/49 | 18251 | 23 | 21/34 |  |  |
-| func_800E397C | 0x800E397C | 8 | physics | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800E3984 | 0x800E3984 | 8 | physics | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800E42E8 | 0x800E42E8 | 8 | physics | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800E42F0 | 0x800E42F0 | 8 | physics | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800E42F8 | 0x800E42F8 | 8 | physics | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800E4B50 | 0x800E4B50 | 8 | physics | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800E5434 | 0x800E5434 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800E5C94 | 0x800E5C94 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800E5C9C | 0x800E5C9C | 200 | unknown | gen | PASS | V2 | 29/29 | 18 | 17 | 10/12 |  |  |
-| func_800E5D64 | 0x800E5D64 | 1296 | modes | gen | PASS | V1 | 43/43 | 308 | 1 | 26/44 |  | 43/43 |
-| func_800E6274 | 0x800E6274 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800E627C | 0x800E627C | 484 | input | gen | PASS | V1 | 36/36 | 36 | 24 | 14/28 |  |  |
-| func_800E6460 | 0x800E6460 | 956 | input | gen | PASS | V1 | 45/45 | 38 | 24 | 20/42 |  |  |
-| func_800E681C | 0x800E681C | 716 | input | gen | PASS | V2 | 33/33 | 26 | 20 | 40/46 |  |  |
-| func_800E6AE8 | 0x800E6AE8 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800E6AF0 | 0x800E6AF0 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800E7030 | 0x800E7030 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800E7710 | 0x800E7710 | 248 | unknown | gen | PASS | V1 | 35/35 | 191 | 3 | 1/2 |  |  |
-| object_counter_decrement | 0x800E7914 | 108 | objects | gen | PASS | V2 | 16/16 | 12 | 4 | 2/2 |  |  |
-| object_counter_increment | 0x800E7980 | 112 | objects | gen | PASS | V1 | 43/43 | 78 | 4 | 1/2 |  |  |
-| func_800E79F0 | 0x800E79F0 | 8 | memory_res | gen | KFAIL | V0 | 0/3 | 0 | 2 | - |  |  |
-| func_800E79F8 | 0x800E79F8 | 160 | memory_res | gen | PASS | V2 | 25/25 | 45 | 3 | 9/10 |  |  |
-| func_800E7B44 | 0x800E7B44 | 232 | audio | gen | PASS | V2 | 58/58 | 207343 | 40 | 2/2 |  |  |
-| func_800E7C2C | 0x800E7C2C | 216 | audio | gen | PASS | V1 | 16/16 | 2131 | 2 | 4/8 |  |  |
-| func_800E7D04 | 0x800E7D04 | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800E7D0C | 0x800E7D0C | 196 | audio | gen | PASS | V1 | 98/98 | 386156 | 38 | 2/4 |  |  |
-| func_800E7DD0 | 0x800E7DD0 | 464 | unknown | gen | VACUOUS | V0 | 4/4 | 0 | 4 | 15/34 |  |  |
-| func_800E8CB0 | 0x800E8CB0 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800E8CB8 | 0x800E8CB8 | 152 | unknown | gen | PASS | V1 | 34/34 | 223 | 18 | 3/4 |  |  |
-| func_800E8D50 | 0x800E8D50 | 448 | unknown | gen | PASS | V1 | 37/37 | 658 | 5 | 9/12 |  |  |
-| func_800E8F10 | 0x800E8F10 | 804 | unknown | gen | PASS | V2 | 3/3 | 113 | 2 | 5/6 |  |  |
-| func_800E9234 | 0x800E9234 | 148 | unknown | gen | PASS | V2 | 42/42 | 212 | 18 | 2/2 |  |  |
-| func_800E92C8 | 0x800E92C8 | 788 | unknown | gen | PASS | V1 | 46/46 | 587 | 4 | 17/22 |  |  |
-| func_800E95DC | 0x800E95DC | 1684 | camera | gen | PASS | V1 | 34/34 | 1669 | 24 | 13/20 |  |  |
-| func_800E9C70 | 0x800E9C70 | 444 | unknown | gen | PASS | V2 | 8/8 | 13 | 5 | 7/8 |  |  |
-| func_800E9E2C | 0x800E9E2C | 732 | unknown | gen | PASS | V1 | 39/39 | 3362 | 2 | 6/22 |  |  |
-| func_800EA108 | 0x800EA108 | 468 | unknown | gen | PASS | V2 | 32/32 | 1630 | 4 | 5/6 |  |  |
-| func_800EA2DC | 0x800EA2DC | 280 | unknown | gen | PASS | V2 | 4/4 | 191 | 3 | 2/2 |  |  |
-| func_800EA3F4 | 0x800EA3F4 | 3048 | unknown | gen | PASS | V2 | 24/24 | 473 | 18 | 56/70 |  |  |
-| func_800EAFDC | 0x800EAFDC | 76 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | 1/2 |  |  |
-| race_frame_players | 0x800EC0DC | 180 | race | gen | PASS | V2 | 135/135 | 13502 | 28 | 5/6 |  | 135/135 |
-| func_800EC270 | 0x800EC270 | 136 | race | gen | PASS | V2 | 197/197 | 2207 | 40 | 6/6 |  | 197/197 |
-| race_init | 0x800EC2F8 | 1564 | physics | gen | PASS | V2 | 11/11 | 109976 | 7 | 32/40 |  | 11/11 |
-| func_800EC914 | 0x800EC914 | 596 | unknown | gen | PASS | V2 | 4/4 | 26 | 4 | 16/20 |  |  |
-| world_bounds_check | 0x800ECB68 | 176 | game_loop | gen | PASS | V1 | 31/31 | 0 | 1 | 5/6 |  |  |
-| race_distance_update | 0x800ECC18 | 2644 | race | gen | PASS | V1 | 139/139 | 1587 | 38 | 75/100 |  | 139/139 |
-| func_800ED66C | 0x800ED66C | 248 | unknown | gen | PASS | V1 | 22/22 | 15 | 19 | 3/10 |  |  |
-| mode_byte_set | 0x800ED764 | 80 | game_loop | gen | PASS | V2 | 27/27 | 55 | 4 | 2/2 |  |  |
-| mode_byte2_set | 0x800ED7B4 | 80 | game_loop | gen | PASS | V2 | 25/25 | 30 | 3 | 2/2 |  |  |
-| func_800EE7AC | 0x800EE7AC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800EE7B4 | 0x800EE7B4 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| sync_init_conditional | 0x800EE7BC | 100 | game_loop | gen | PASS | V1 | 2/2 | 2 | 2 | 1/2 |  |  |
-| effect_spawn | 0x800EE820 | 108 | effects | gen | PASS | V2 | 60/60 | 329 | 20 | 2/2 |  |  |
-| collision_check_thunk | 0x800EE88C | 32 | track | gen | PASS | V2 | 4/4 | 481 | 4 | - |  |  |
-| func_800EE8AC | 0x800EE8AC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800EF5B0 | 0x800EF5B0 | 124 | unknown | gen | PASS | V2 | 4/4 | 166 | 2 | 2/2 |  |  |
-| func_800EF62C | 0x800EF62C | 712 | unknown | gen | PASS | V1 | 62/62 | 796 | 12 | 23/32 |  |  |
-| func_800F0674 | 0x800F0674 | 472 | unknown | gen | PASS | V1 | 95/95 | 175 | 13 | 35/52 |  |  |
-| func_800F084C | 0x800F084C | 200 | unknown | gen | PASS | V2 | 10/10 | 40 | 10 | 5/6 |  |  |
-| func_800F1114 | 0x800F1114 | 252 | unknown | gen | PASS | V1 | 11/11 | 24 | 8 | 12/16 |  |  |
-| func_800F1928 | 0x800F1928 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800F1D04 | 0x800F1D04 | 888 | unknown | gen | PASS | V1 | 52/52 | 1039 | 12 | 9/38 |  |  |
-| func_800F2710 | 0x800F2710 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800F2718 | 0x800F2718 | 368 | unknown | gen | PASS | V2 | 9/9 | 703 | 5 | 25/28 |  |  |
-| func_800F2888 | 0x800F2888 | 416 | unknown | gen | PASS | V1 | 19/19 | 76 | 8 | 14/18 |  |  |
-| net_state_validate | 0x800F2A28 | 2728 | multiplayer | gen | PASS | V1 | 72/72 | 505 | 35 | 71/146 |  |  |
-| func_800F34D0 | 0x800F34D0 | 8 | multiplayer | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| net_session_update | 0x800F34D8 | 3568 | multiplayer | gen | PASS | V1 | 42/42 | 4657 | 24 | 83/172 |  |  |
-| func_800F42C8 | 0x800F42C8 | 240 | unknown | gen | PASS | V2 | 42/42 | 7211 | 2 | 2/2 |  |  |
-| func_800F43B8 | 0x800F43B8 | 576 | unknown | gen | PASS | V2 | 44/44 | 363 | 3 | 20/22 |  |  |
-| graphics_chunk_b | 0x800F4B8C | 520 | unknown | gen | PASS | V2 | 43/43 | 318 | 3 | 18/22 |  |  |
-| audio_update_a | 0x800F4D94 | 600 | audio | gen | PASS | V1 | 61/61 | 487 | 2 | 17/24 |  |  |
-| func_800F56E0 | 0x800F56E0 | 2072 | unknown | gen | PASS | V1 | 38/38 | 344 | 15 | 84/116 |  |  |
-| track_lighting_setup | 0x800F5EF8 | 152 | track | gen | PASS | V2 | 23/23 | 120 | 17 | 2/2 |  |  |
-| func_800F68A4 | 0x800F68A4 | 132 | audio | gen | PASS | V2 | 21/21 | 2065 | 2 | 4/4 |  |  |
-| func_800F6928 | 0x800F6928 | 400 | unknown | gen | PASS | V1 | 38/38 | 628 | 2 | 10/18 |  |  |
-| UpdateActiveObjects | 0x800F733C | 192 | objects | gen | PASS | V2 | 44/44 | 7664 | 5 | 9/10 |  |  |
-| audio_update_b | 0x800F73FC | 76 | audio | gen | PASS | V2 | 26/26 | 239120 | 3 | 4/4 |  |  |
-| func_800F7448 | 0x800F7448 | 284 | unknown | gen | PASS | V2 | 2/2 | 52 | 2 | - |  |  |
-| func_800F7564 | 0x800F7564 | 76 | unknown | gen | PASS | V2 | 4/4 | 0 | 2 | 6/6 |  |  |
-| func_800F75B0 | 0x800F75B0 | 32 | unknown | gen | PASS | V2 | 3/3 | 0 | 3 | - |  |  |
-| func_800F75D0 | 0x800F75D0 | 28 | unknown | gen | PASS | V2 | 5/5 | 0 | 4 | - |  |  |
-| func_800F75EC | 0x800F75EC | 24 | unknown | gen | PASS | V2 | 7/7 | 0 | 3 | - |  |  |
-| func_800F7604 | 0x800F7604 | 28 | unknown | gen | PASS | V2 | 4/4 | 0 | 3 | - |  |  |
-| func_800F7620 | 0x800F7620 | 36 | unknown | gen | PASS | V2 | 8/8 | 0 | 4 | - |  |  |
-| func_800F7644 | 0x800F7644 | 88 | unknown | gen | PASS | V2 | 3/3 | 0 | 3 | 5/6 |  |  |
-| func_800F769C | 0x800F769C | 1020 | unknown | gen | PASS | V1 | 5/5 | 3 | 4 | 17/26 |  |  |
-| func_800F7A98 | 0x800F7A98 | 392 | unknown | gen | PASS | V2 | 7/7 | 0 | 7 | 13/16 |  |  |
-| linear_interp | 0x800F7C20 | 528 | ai | gen | PASS | V1 | 26/26 | 71 | 2 | 10/16 |  |  |
-| func_800F7E30 | 0x800F7E30 | 64 | unknown | gen | PASS | V2 | 2/2 | 2 | 2 | - |  | 2/2 |
-| audio_update_c | 0x800F7E70 | 64 | audio | gen | PASS | V2 | 3/3 | 20 | 2 | - |  | 3/3 |
-| func_800F7EB0 | 0x800F7EB0 | 140 | audio | gen | PASS | V2 | 16/16 | 1037 | 5 | 5/6 |  |  |
-| func_800F84B0 | 0x800F84B0 | 204 | audio | gen | PASS | V1 | 323/323 | 0 | 40 | 13/28 |  |  |
-| func_800F874C | 0x800F874C | 8 | audio | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800F8B68 | 0x800F8B68 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| camera_race_setup | 0x800F8D9C | 244 | camera | gen | PASS | V1 | 42/42 | 2189 | 2 | 5/8 |  |  |
-| func_800F8E90 | 0x800F8E90 | 56 | unknown | gen | PASS | V2 | 4/4 | 11 | 3 | - |  |  |
-| func_800F8EC8 | 0x800F8EC8 | 1024 | race | gen | PASS | V2 | 48/48 | 2543 | 20 | 29/36 |  | 48/48 |
-| func_800F92C8 | 0x800F92C8 | 208 | objects | gen | PASS | V1 | 131/131 | 0 | 23 | 9/12 |  |  |
-| func_800F9398 | 0x800F9398 | 8 | objects | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| race_drone_catchup | 0x800F93A0 | 5652 | objects | gen | PASS | V2 | 57/57 | 520 | 11 | 135/162 |  | 57/57 |
-| func_800FAD50 | 0x800FAD50 | 144 | unknown | gen | PASS | V2 | 16/16 | 430 | 16 | - |  |  |
-| render_post_process | 0x800FADE0 | 260 | render | gen | PASS | V2 | 25/25 | 1606 | 5 | 4/4 |  |  |
-| func_800FAEE4 | 0x800FAEE4 | 108 | unknown | gen | PASS | V2 | 15/15 | 80 | 3 | - |  |  |
-| func_800FAF50 | 0x800FAF50 | 28 | unknown | gen | PASS | V2 | 9/9 | 10 | 2 | - |  |  |
-| vsync_wait | 0x800FB234 | 148 | game_loop | gen | PASS | V2 | 43/43 | 531 | 27 | 2/2 |  |  |
-| game_state_check_handler | 0x800FBBFC | 52 | game_loop | gen | VACUOUS | V0 | 6/6 | 0 | 2 | 1/2 |  |  |
-| func_800FBE20 | 0x800FBE20 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800FBE28 | 0x800FBE28 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800FBE30 | 0x800FBE30 | 48 | unknown | gen | VACUOUS | V0 | 10/10 | 0 | 10 | 3/4 |  |  |
-| func_800FBE60 | 0x800FBE60 | 120 | unknown | gen | PASS | V2 | 4/4 | 171 | 3 | 4/4 |  | 4/4 |
-| func_800FBED8 | 0x800FBED8 | 84 | unknown | gen | PASS | V2 | 4/4 | 0 | 2 | 5/6 |  | 4/4 |
-| func_800FBF2C | 0x800FBF2C | 92 | unknown | gen | PASS | V2 | 9/9 | 21 | 2 | 2/2 |  | 9/9 |
-| func_800FC9F8 | 0x800FC9F8 | 1016 | frontend | gen | PASS | V2 | 64/64 | 119327 | 23 | 30/32 |  |  |
-| func_800FCDF0 | 0x800FCDF0 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800FD00C | 0x800FD00C | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800FD014 | 0x800FD014 | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| func_800FD01C | 0x800FD01C | 8 | frontend | gen | VACUOUS | V0 | 4/4 | 0 | 4 | - |  |  |
-| input_aux_handler | 0x800FD238 | 484 | frontend | gen | PASS | V1 | 11/11 | 2227 | 9 | 27/34 |  |  |
-| func_800FD41C | 0x800FD41C | 72 | frontend | gen | PASS | V2 | 5/5 | 0 | 4 | 2/2 |  |  |
-| func_800FD724 | 0x800FD724 | 48 | unknown | gen | PASS | V2 | 2/2 | 0 | 2 | - |  |  |
-| func_800FD754 | 0x800FD754 | 148 | unknown | gen | PASS | V1 | 6/6 | 90 | 6 | 3/4 |  |  |
-| random_seed_init | 0x800FD7E8 | 244 | math | gen | PASS | V2 | 26/26 | 91 | 2 | 5/6 |  |  |
-| random_int | 0x800FD8DC | 284 | math | gen | PASS | V2 | 50/50 | 526 | 2 | 7/8 |  |  |
-| random_float | 0x800FD9F8 | 1424 | math | gen | PASS | V1 | 62/62 | 700 | 1 | 40/72 |  |  |
-| func_800FDF88 | 0x800FDF88 | 248 | unknown | gen | PASS | V2 | 16/16 | 244 | 2 | 2/2 |  |  |
-| stat_race_end | 0x800FE4AC | 116 | race | gen | PASS | V2 | 18/18 | 401434 | 2 | - |  |  |
-| game_timer_reset | 0x800FE520 | 144 | race | gen | PASS | V2 | 28/28 | 844 | 3 | 4/4 |  |  |
-| stat_race_update | 0x800FE5B0 | 396 | race | gen | PASS | V1 | 235/235 | 387 | 27 | 18/30 |  |  |
-| func_800FE73C | 0x800FE73C | 76 | race | gen | PASS | V2 | 4/4 | 0 | 2 | 5/6 |  |  |
-| func_800FE788 | 0x800FE788 | 8 | race | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| func_800FE790 | 0x800FE790 | 12 | race | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_800FE79C | 0x800FE79C | 8 | race | gen | VACUOUS | V0 | 2/2 | 0 | 2 | - |  |  |
-| game_timer_pause | 0x800FE7A4 | 164 | race | gen | PASS | V2 | 14/14 | 20 | 3 | 6/6 |  |  |
-| game_timer_resume | 0x800FE848 | 220 | race | gen | PASS | V2 | 93/93 | 1768 | 3 | 4/4 |  |  |
-| stat_lap_complete | 0x800FE924 | 220 | race | gen | PASS | V2 | 96/96 | 1700 | 3 | 4/4 |  |  |
-| stat_lap_split | 0x800FEA00 | 608 | race | gen | PASS | V1 | 67/67 | 3334 | 1 | 18/20 |  |  |
-| resource_type_select_simple | 0x800FEC60 | 60 | frontend | gen | PASS | V2 | 4/4 | 184 | 4 | 2/2 |  |  |
-| func_800FEC9C | 0x800FEC9C | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80100D24 | 0x80100D24 | 12 | unknown | gen | VACUOUS | V0 | 32/32 | 0 | 16 | - |  |  |
-| callback_init | 0x80100D30 | 44 | game_loop | gen | PASS | V2 | 23/23 | 424 | 3 | - |  |  |
-| func_80105B74 | 0x80105B74 | 564 | unknown | gen | PASS | V2 | 43/43 | 604 | 3 | 27/28 |  |  |
-| func_80105DA8 | 0x80105DA8 | 256 | unknown | gen | PASS | V2 | 69/69 | 31 | 18 | 8/10 |  |  |
-| func_80106D94 | 0x80106D94 | 1604 | unknown | gen | PASS | V1 | 79/79 | 432 | 12 | 45/88 |  |  |
-| func_80107AEC | 0x80107AEC | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_80108DA8 | 0x80108DA8 | 408 | unknown | gen | PASS | V2 | 55/55 | 376 | 13 | 14/16 |  |  |
-| func_80109468 | 0x80109468 | 1528 | hud | gen | PASS | V1 | 18/18 | 7 | 15 | 62/114 |  |  |
-| func_80109A60 | 0x80109A60 | 1268 | unknown | gen | PASS | V1 | 132/132 | 317 | 12 | 41/54 |  |  |
-| func_8010B520 | 0x8010B520 | 8 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| struct_callback_init | 0x8010B528 | 56 | game_loop | gen | PASS | V2 | 44/44 | 500 | 24 | - |  |  |
-| state_update_global | 0x8010B560 | 112 | game_loop | gen | PASS | V2 | 23/23 | 343 | 3 | 4/4 |  |  |
-| func_8010C02C | 0x8010C02C | 696 | unknown | gen | VACUOUS | V0 | 41/41 | 0 | 9 | 12/24 |  |  |
-| func_8010C2E4 | 0x8010C2E4 | 356 | unknown | gen | PASS | V1 | 16/16 | 7 | 7 | 8/24 |  |  |
-| func_8010C448 | 0x8010C448 | 320 | unknown | gen | PASS | V2 | 26/26 | 4 | 10 | 8/10 |  |  |
-| func_8010C588 | 0x8010C588 | 320 | unknown | gen | PASS | V2 | 4/4 | 4 | 2 | 8/10 |  |  |
-| steering_apply | 0x8010C6C8 | 260 | game_loop | gen | VACUOUS | V0 | 114/114 | 0 | 36 | 5/6 |  |  |
-| func_8010C7CC | 0x8010C7CC | 40 | unknown | gen | VACUOUS | V0 | 1/1 | 0 | 1 | - |  |  |
-| func_8010C7F4 | 0x8010C7F4 | 384 | battle | gen | PASS | V1 | 40/40 | 1998 | 1 | 3/6 |  | 40/40 |
-| func_8010D85C | 0x8010D85C | 368 | ai | gen | PASS | V1 | 69/69 | 674 | 2 | 8/12 |  |  |
-| func_8010D9CC | 0x8010D9CC | 300 | ai | gen | PASS | V2 | 24/24 | 540 | 3 | 2/2 |  |  |
-| func_8010DAF8 | 0x8010DAF8 | 192 | ai | gen | PASS | V2 | 20/20 | 357 | 3 | 2/2 |  |  |
-| func_8010DBB8 | 0x8010DBB8 | 324 | ai | gen | PASS | V2 | 20/20 | 298 | 3 | 4/4 |  |  |
-| func_8010DF90 | 0x8010DF90 | 364 | ai | gen | PASS | V2 | 34/34 | 60 | 3 | 5/6 |  |  |
-| func_8010E0FC | 0x8010E0FC | 1000 | ai | gen | PASS | V2 | 264/264 | 3345 | 30 | 16/20 |  |  |
-| func_8010E4E4 | 0x8010E4E4 | 432 | ai | gen | PASS | V2 | 28/28 | 810 | 5 | 9/10 |  |  |
-| func_8010E694 | 0x8010E694 | 152 | ai | gen | PASS | V1 | 47/47 | 632 | 25 | 3/4 |  |  |
-| func_8010E72C | 0x8010E72C | 252 | ai | gen | PASS | V2 | 24/24 | 729 | 3 | 2/2 |  |  |
-| func_8010E828 | 0x8010E828 | 140 | ai | gen | PASS | V2 | 29/29 | 347 | 3 | 7/8 |  |  |
-| sync_acquire_menu | 0x8010FBB4 | 44 | frontend | gen | PASS | V2 | 4/4 | 4 | 4 | - |  |  |
-| func_8010FC60 | 0x8010FC60 | 16 | unknown | gen | PASS | V2 | 3/3 | 12 | 3 | - |  |  |
-| func_8010FC70 | 0x8010FC70 | 16 | unknown | gen | PASS | V2 | 2/2 | 8 | 2 | - |  |  |
-| resource_alloc_init | 0x8010FC80 | 64 | memory_res | gen | PASS | V2 | 22/22 | 636 | 2 | - |  |  |
-| synced_model_render | 0x8010FCC0 | 92 | render | gen | PASS | V2 | 18/18 | 296740 | 2 | - |  |  |
-| struct_init_and_call | 0x8010FD1C | 68 | game_loop | gen | VACUOUS | V0 | 5/5 | 0 | 1 | 2/2 |  |  |
-| func_8010FD60 | 0x8010FD60 | 28 | unknown | gen | PASS | V2 | 3/3 | 0 | 3 | - |  |  |
+| sound_play_menu | 0x800CC3C0 | 332 | audio | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| menu_item_value_get | 0x800CC804 | 68 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CC848 | 0x800CC848 | 128 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CC8C8 | 0x800CC8C8 | 316 | frontend | gen | PASS | V1 | 128/128 |  |  | - |  |  |
+| func_800CCA04 | 0x800CCA04 | 316 | frontend | gen | PASS | V1 | 128/128 |  |  | - |  |  |
+| func_800CCB40 | 0x800CCB40 | 396 | frontend | gen | PASS | V1 | 128/128 |  |  | - |  |  |
+| func_800CCCCC | 0x800CCCCC | 400 | frontend | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| func_800CCEFC | 0x800CCEFC | 348 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CD058 | 0x800CD058 | 156 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CD0F4 | 0x800CD0F4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CD0FC | 0x800CD0FC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| menu_confirm_dialog | 0x800CD544 | 412 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| menu_dialog_close | 0x800CD6E0 | 104 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| object_data_allocate | 0x800CD748 | 80 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CDA60 | 0x800CDA60 | 48 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_byte71_set_sync | 0x800CDA90 | 80 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| menu_text_input | 0x800CDAE0 | 348 | input | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CDC3C | 0x800CDC3C | 112 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| menu_option_toggle | 0x800CDCAC | 316 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CDDE8 | 0x800CDDE8 | 80 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CDE38 | 0x800CDE38 | 80 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CDE88 | 0x800CDE88 | 80 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CDED8 | 0x800CDED8 | 20 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| menu_save_options | 0x800CDEEC | 768 | frontend | gen | PASS | V1 | 14/14 |  |  | - |  |  |
+| menu_load_options | 0x800CE1EC | 364 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| menu_options_screen | 0x800CE358 | 2356 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800CEC8C | 0x800CEC8C | 176 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_car_contact | 0x800CED3C | 816 | audio | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| matrix_renormalise | 0x800CF290 | 228 | frontend | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| menu_control_settings | 0x800CF374 | 656 | frontend | gen | PASS | V1 | 24/24 |  |  | - |  |  |
+| func_800CF604 | 0x800CF604 | 152 | race | gen | PASS | V1 | 77/77 |  |  | - |  | 77/77 |
+| func_800CFCA8 | 0x800CFCA8 | 324 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800CFDEC | 0x800CFDEC | 136 | unknown | gen | PASS | V1 | 24/24 |  |  | - |  |  |
+| menu_vibration_test | 0x800CFE74 | 408 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| track_select_handler | 0x800D000C | 884 | track | gen | PASS | V1 | 9/9 |  |  | - |  |  |
+| func_800D0380 | 0x800D0380 | 44 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D03AC | 0x800D03AC | 48 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sound_position_set | 0x800D03DC | 72 | physics | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| func_800D0424 | 0x800D0424 | 996 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800D0808 | 0x800D0808 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D0810 | 0x800D0810 | 132 | unknown | gen | PASS | V1 | 24/24 |  |  | - |  |  |
+| func_800D0894 | 0x800D0894 | 80 | unknown | gen | PASS | V1 | 24/24 |  |  | - |  |  |
+| track_preview_handler | 0x800D08E4 | 260 | track | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| func_800D09E8 | 0x800D09E8 | 52 | track | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| func_800D0A1C | 0x800D0A1C | 24 | track | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D0A34 | 0x800D0A34 | 108 | track | gen | PASS | V1 | 24/24 |  |  | - |  |  |
+| func_800D0AA0 | 0x800D0AA0 | 116 | track | gen | PASS | V1 | 24/24 |  |  | - |  |  |
+| func_800D0B14 | 0x800D0B14 | 140 | track | gen | PASS | V1 | 24/24 |  |  | - |  |  |
+| track_info_display | 0x800D0BA0 | 1124 | track | gen | PASS | V1 | 24/24 |  |  | - |  |  |
+| func_800D1004 | 0x800D1004 | 440 | unknown | gen | PASS | V1 | 24/24 |  |  | - |  |  |
+| func_800D1248 | 0x800D1248 | 324 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| car_select_handler | 0x800D138C | 360 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800D14F4 | 0x800D14F4 | 424 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D169C | 0x800D169C | 556 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D18C8 | 0x800D18C8 | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D18D0 | 0x800D18D0 | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D18D8 | 0x800D18D8 | 164 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| car_stats_display | 0x800D197C | 308 | physics | override | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D1AB0 | 0x800D1AB0 | 560 | race | gen | PASS | V1 | 16/16 |  |  | - |  | 16/16 |
+| func_800D2054 | 0x800D2054 | 212 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D2128 | 0x800D2128 | 816 | race | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800D2458 | 0x800D2458 | 112 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| race_passed_checkpoint | 0x800D24C8 | 1120 | race | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| lap_count_select | 0x800D2928 | 332 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| difficulty_select | 0x800D2A74 | 412 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D2C10 | 0x800D2C10 | 196 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D2CD4 | 0x800D2CD4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| split_time_display | 0x800D2CDC | 240 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| time_of_day_select | 0x800D2DCC | 200 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| minimap_render | 0x800D2E94 | 276 | hud | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D2FA8 | 0x800D2FA8 | 1160 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D3430 | 0x800D3430 | 92 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D3B20 | 0x800D3B20 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D4D84 | 0x800D4D84 | 120 | race | gen | PASS | V1 | 16/16 |  |  | - |  | 16/16 |
+| func_800D4DFC | 0x800D4DFC | 248 | unknown | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| battle_mode_setup | 0x800D4EF4 | 348 | battle | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| players_race_update | 0x800D5050 | 148 | race | gen | PASS | V1 | 15/15 |  |  | - |  |  |
+| func_800D50E4 | 0x800D50E4 | 40 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D52C4 | 0x800D52C4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D52CC | 0x800D52CC | 8 | input | gen | PASS | V1 | 20/20 |  |  | - |  |  |
+| object_activate | 0x800D52D4 | 152 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D536C | 0x800D536C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D5374 | 0x800D5374 | 328 | input | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| player_conditional_call | 0x800D54BC | 36 | unknown | gen | PASS | V1 | 86/86 |  |  | - |  |  |
+| player_conditional_check | 0x800D54E0 | 68 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D5524 | 0x800D5524 | 628 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| players_frame_update | 0x800D5798 | 144 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D5828 | 0x800D5828 | 100 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| player_state_clear | 0x800D588C | 56 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D58C4 | 0x800D58C4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| high_scores_display | 0x800D5C90 | 468 | render | gen | PASS | V1 | 38/38 |  |  | - |  |  |
+| func_800D60AC | 0x800D60AC | 180 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| physics_init_mode0 | 0x800D6290 | 92 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| physics_init_mode1 | 0x800D62EC | 92 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D6348 | 0x800D6348 | 104 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D63B0 | 0x800D63B0 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_action_clear | 0x800D63B8 | 52 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D6690 | 0x800D6690 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| credits_scroll | 0x800D67C0 | 332 | game_loop | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800D690C | 0x800D690C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D6E00 | 0x800D6E00 | 116 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800D6E74 | 0x800D6E74 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800D8154 | 0x800D8154 | 24 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DA0B4 | 0x800DA0B4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DABCC | 0x800DABCC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DABD4 | 0x800DABD4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| continue_prompt | 0x800DB758 | 92 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_type7_create_alt | 0x800DB7B4 | 104 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DC080 | 0x800DC080 | 160 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DC120 | 0x800DC120 | 140 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DC1AC | 0x800DC1AC | 156 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| championship_standings | 0x800DC248 | 432 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| tournament_trophy_award | 0x800DC3F8 | 388 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DC57C | 0x800DC57C | 172 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DC628 | 0x800DC628 | 248 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sound_handles_array_clear | 0x800DC720 | 116 | audio | gen | PASS | V1 | 5/5 |  |  | - |  |  |
+| tournament_unlock_check | 0x800DC794 | 248 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DC994 | 0x800DC994 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DCCD0 | 0x800DCCD0 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DCCD8 | 0x800DCCD8 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DCCE0 | 0x800DCCE0 | 112 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DCD50 | 0x800DCD50 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DCD58 | 0x800DCD58 | 156 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DD0A8 | 0x800DD0A8 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DD0B0 | 0x800DD0B0 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DD0B8 | 0x800DD0B8 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DD44C | 0x800DD44C | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DD454 | 0x800DD454 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DD45C | 0x800DD45C | 80 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DDEA4 | 0x800DDEA4 | 132 | unknown | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| func_800DDF28 | 0x800DDF28 | 132 | unknown | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| display_settings | 0x800DDFAC | 608 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DE454 | 0x800DE454 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DE858 | 0x800DE858 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800DE860 | 0x800DE860 | 844 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| main_menu_input | 0x800DEBAC | 224 | input | gen | PASS | V1 | 22/22 |  |  | - |  |  |
+| main_menu_render | 0x800DEC8C | 236 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800DEF60 | 0x800DEF60 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E0048 | 0x800E0048 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E0B20 | 0x800E0B20 | 1580 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E114C | 0x800E114C | 948 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E1500 | 0x800E1500 | 64 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E1540 | 0x800E1540 | 96 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E15A0 | 0x800E15A0 | 1280 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E1AA0 | 0x800E1AA0 | 400 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E1C30 | 0x800E1C30 | 848 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E1F80 | 0x800E1F80 | 1060 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E23A4 | 0x800E23A4 | 1688 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| replay_update_dual | 0x800E2A3C | 40 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_physics_pipeline | 0x800E2A64 | 96 | objects | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| func_800E2AC4 | 0x800E2AC4 | 428 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E2C70 | 0x800E2C70 | 80 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E2CC0 | 0x800E2CC0 | 88 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E2D18 | 0x800E2D18 | 488 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E2F00 | 0x800E2F00 | 428 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E30AC | 0x800E30AC | 72 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E30F4 | 0x800E30F4 | 72 | physics | gen | PASS | V1 | 22/22 |  |  | - |  |  |
+| func_800E313C | 0x800E313C | 152 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E31D4 | 0x800E31D4 | 248 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E32CC | 0x800E32CC | 356 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E3430 | 0x800E3430 | 756 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E3724 | 0x800E3724 | 600 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E397C | 0x800E397C | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E3984 | 0x800E3984 | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E42E8 | 0x800E42E8 | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E42F0 | 0x800E42F0 | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E42F8 | 0x800E42F8 | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E4B50 | 0x800E4B50 | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E5434 | 0x800E5434 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E5C94 | 0x800E5C94 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E5C9C | 0x800E5C9C | 200 | unknown | gen | PASS | V1 | 24/24 |  |  | - |  |  |
+| func_800E5D64 | 0x800E5D64 | 1296 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E6274 | 0x800E6274 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E627C | 0x800E627C | 484 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E6460 | 0x800E6460 | 956 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E681C | 0x800E681C | 716 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E6AE8 | 0x800E6AE8 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E6AF0 | 0x800E6AF0 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E7030 | 0x800E7030 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E7710 | 0x800E7710 | 248 | unknown | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| object_counter_decrement | 0x800E7914 | 108 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_counter_increment | 0x800E7980 | 112 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E79F0 | 0x800E79F0 | 8 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E79F8 | 0x800E79F8 | 160 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E7B44 | 0x800E7B44 | 232 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E7C2C | 0x800E7C2C | 216 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E7D04 | 0x800E7D04 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E7D0C | 0x800E7D0C | 196 | audio | gen | PASS | V1 | 14/14 |  |  | - |  |  |
+| func_800E7DD0 | 0x800E7DD0 | 464 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E8CB0 | 0x800E8CB0 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E8CB8 | 0x800E8CB8 | 152 | unknown | gen | PASS | V1 | 21/21 |  |  | - |  |  |
+| func_800E8D50 | 0x800E8D50 | 448 | unknown | gen | PASS | V1 | 6/6 |  |  | - |  |  |
+| func_800E8F10 | 0x800E8F10 | 804 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800E9234 | 0x800E9234 | 148 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E92C8 | 0x800E92C8 | 788 | unknown | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_800E95DC | 0x800E95DC | 1684 | camera | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800E9C70 | 0x800E9C70 | 444 | unknown | gen | PASS | V1 | 6/6 |  |  | - |  |  |
+| func_800E9E2C | 0x800E9E2C | 732 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800EA108 | 0x800EA108 | 468 | unknown | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_800EA2DC | 0x800EA2DC | 280 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800EA3F4 | 0x800EA3F4 | 3048 | unknown | gen | PASS | V1 | 22/22 |  |  | - |  |  |
+| func_800EAFDC | 0x800EAFDC | 76 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| race_frame_players | 0x800EC0DC | 180 | race | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| func_800EC270 | 0x800EC270 | 136 | race | gen | PASS | V1 | 64/64 |  |  | - |  | 64/64 |
+| race_init | 0x800EC2F8 | 1564 | physics | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| func_800EC914 | 0x800EC914 | 596 | unknown | gen | PASS | V1 | 3/3 |  |  | - |  |  |
+| world_bounds_check | 0x800ECB68 | 176 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| race_distance_update | 0x800ECC18 | 2644 | race | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| func_800ED66C | 0x800ED66C | 248 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| mode_byte_set | 0x800ED764 | 80 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| mode_byte2_set | 0x800ED7B4 | 80 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800EE7AC | 0x800EE7AC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800EE7B4 | 0x800EE7B4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sync_init_conditional | 0x800EE7BC | 100 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| effect_spawn | 0x800EE820 | 108 | effects | gen | PASS | V1 | 14/14 |  |  | - |  |  |
+| collision_check_thunk | 0x800EE88C | 32 | track | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800EE8AC | 0x800EE8AC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800EF5B0 | 0x800EF5B0 | 124 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800EF62C | 0x800EF62C | 712 | unknown | gen | PASS | V1 | 20/20 |  |  | - |  |  |
+| func_800F0674 | 0x800F0674 | 472 | unknown | gen | PASS | V1 | 80/80 |  |  | - |  |  |
+| func_800F084C | 0x800F084C | 200 | unknown | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| func_800F1114 | 0x800F1114 | 252 | unknown | gen | PASS | V1 | 8/8 |  |  | - |  |  |
+| func_800F1928 | 0x800F1928 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F1D04 | 0x800F1D04 | 888 | unknown | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| func_800F2710 | 0x800F2710 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F2718 | 0x800F2718 | 368 | unknown | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_800F2888 | 0x800F2888 | 416 | unknown | gen | PASS | V1 | 14/14 |  |  | - |  |  |
+| net_state_validate | 0x800F2A28 | 2728 | multiplayer | gen | PASS | V1 | 14/14 |  |  | - |  |  |
+| func_800F34D0 | 0x800F34D0 | 8 | multiplayer | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| net_session_update | 0x800F34D8 | 3568 | multiplayer | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F42C8 | 0x800F42C8 | 240 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F43B8 | 0x800F43B8 | 576 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| graphics_chunk_b | 0x800F4B8C | 520 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_update_a | 0x800F4D94 | 600 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F56E0 | 0x800F56E0 | 2072 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| track_lighting_setup | 0x800F5EF8 | 152 | track | gen | PASS | V1 | 14/14 |  |  | - |  |  |
+| func_800F68A4 | 0x800F68A4 | 132 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F6928 | 0x800F6928 | 400 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| UpdateActiveObjects | 0x800F733C | 192 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_update_b | 0x800F73FC | 76 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F7448 | 0x800F7448 | 284 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F7564 | 0x800F7564 | 76 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F75B0 | 0x800F75B0 | 32 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F75D0 | 0x800F75D0 | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F75EC | 0x800F75EC | 24 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F7604 | 0x800F7604 | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F7620 | 0x800F7620 | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F7644 | 0x800F7644 | 88 | unknown | gen | PASS | V1 | 1/1 |  |  | - |  |  |
+| func_800F769C | 0x800F769C | 1020 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F7A98 | 0x800F7A98 | 392 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| linear_interp | 0x800F7C20 | 528 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F7E30 | 0x800F7E30 | 64 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_update_c | 0x800F7E70 | 64 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F7EB0 | 0x800F7EB0 | 140 | audio | gen | PASS | V1 | 3/3 |  |  | - |  |  |
+| func_800F84B0 | 0x800F84B0 | 204 | audio | gen | PASS | V1 | 128/128 |  |  | - |  |  |
+| func_800F874C | 0x800F874C | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F8B68 | 0x800F8B68 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| camera_race_setup | 0x800F8D9C | 244 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F8E90 | 0x800F8E90 | 56 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800F8EC8 | 0x800F8EC8 | 1024 | race | gen | PASS | V1 | 10/10 |  |  | - |  | 10/10 |
+| func_800F92C8 | 0x800F92C8 | 208 | objects | gen | PASS | V1 | 91/91 |  |  | - |  |  |
+| func_800F9398 | 0x800F9398 | 8 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| race_drone_catchup | 0x800F93A0 | 5652 | objects | gen | UNTESTED | V0 |  |  |  |  |  |  |
+| func_800FAD50 | 0x800FAD50 | 144 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| render_post_process | 0x800FADE0 | 260 | render | gen | PASS | V1 | 3/3 |  |  | - |  |  |
+| func_800FAEE4 | 0x800FAEE4 | 108 | unknown | gen | PASS | V1 | 3/3 |  |  | - |  |  |
+| func_800FAF50 | 0x800FAF50 | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| vsync_wait | 0x800FB234 | 148 | game_loop | gen | PASS | V1 | 3/3 |  |  | - |  |  |
+| game_state_check_handler | 0x800FBBFC | 52 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FBE20 | 0x800FBE20 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FBE28 | 0x800FBE28 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FBE30 | 0x800FBE30 | 48 | unknown | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| func_800FBE60 | 0x800FBE60 | 120 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FBED8 | 0x800FBED8 | 84 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FBF2C | 0x800FBF2C | 92 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FC9F8 | 0x800FC9F8 | 1016 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| func_800FCDF0 | 0x800FCDF0 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FD00C | 0x800FD00C | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FD014 | 0x800FD014 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FD01C | 0x800FD01C | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| input_aux_handler | 0x800FD238 | 484 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FD41C | 0x800FD41C | 72 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FD724 | 0x800FD724 | 48 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FD754 | 0x800FD754 | 148 | unknown | gen | PASS | V1 | 6/6 |  |  | - |  |  |
+| random_seed_init | 0x800FD7E8 | 244 | math | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| random_int | 0x800FD8DC | 284 | math | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| random_float | 0x800FD9F8 | 1424 | math | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FDF88 | 0x800FDF88 | 248 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| stat_race_end | 0x800FE4AC | 116 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| game_timer_reset | 0x800FE520 | 144 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| stat_race_update | 0x800FE5B0 | 396 | race | gen | PASS | V1 | 80/80 |  |  | - |  |  |
+| func_800FE73C | 0x800FE73C | 76 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FE788 | 0x800FE788 | 8 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FE790 | 0x800FE790 | 12 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FE79C | 0x800FE79C | 8 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| game_timer_pause | 0x800FE7A4 | 164 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| game_timer_resume | 0x800FE848 | 220 | race | gen | PASS | V1 | 1/1 |  |  | - |  |  |
+| stat_lap_complete | 0x800FE924 | 220 | race | gen | PASS | V1 | 1/1 |  |  | - |  |  |
+| stat_lap_split | 0x800FEA00 | 608 | race | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| resource_type_select_simple | 0x800FEC60 | 60 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_800FEC9C | 0x800FEC9C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80100D24 | 0x80100D24 | 12 | unknown | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| callback_init | 0x80100D30 | 44 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80105B74 | 0x80105B74 | 564 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80105DA8 | 0x80105DA8 | 256 | unknown | gen | PASS | V1 | 64/64 |  |  | - |  |  |
+| func_80106D94 | 0x80106D94 | 1604 | unknown | gen | PASS | V1 | 40/40 |  |  | - |  |  |
+| func_80107AEC | 0x80107AEC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_80108DA8 | 0x80108DA8 | 408 | unknown | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| func_80109468 | 0x80109468 | 1528 | hud | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| func_80109A60 | 0x80109A60 | 1268 | unknown | gen | PASS | V1 | 80/80 |  |  | - |  |  |
+| func_8010B520 | 0x8010B520 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| struct_callback_init | 0x8010B528 | 56 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| state_update_global | 0x8010B560 | 112 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010C02C | 0x8010C02C | 696 | unknown | gen | PASS | V1 | 41/41 |  |  | - |  |  |
+| func_8010C2E4 | 0x8010C2E4 | 356 | unknown | gen | PASS | V1 | 1/1 |  |  | - |  |  |
+| func_8010C448 | 0x8010C448 | 320 | unknown | gen | PASS | V1 | 24/24 |  |  | - |  |  |
+| func_8010C588 | 0x8010C588 | 320 | unknown | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| steering_apply | 0x8010C6C8 | 260 | game_loop | gen | PASS | V1 | 44/44 |  |  | - |  |  |
+| func_8010C7CC | 0x8010C7CC | 40 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010C7F4 | 0x8010C7F4 | 384 | battle | gen | PASS | V1 | 2/2 |  |  | - |  |  |
+| func_8010D85C | 0x8010D85C | 368 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010D9CC | 0x8010D9CC | 300 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010DAF8 | 0x8010DAF8 | 192 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010DBB8 | 0x8010DBB8 | 324 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010DF90 | 0x8010DF90 | 364 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010E0FC | 0x8010E0FC | 1000 | ai | gen | PASS | V1 | 80/80 |  |  | - |  |  |
+| func_8010E4E4 | 0x8010E4E4 | 432 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010E694 | 0x8010E694 | 152 | ai | gen | PASS | V1 | 11/11 |  |  | - |  |  |
+| func_8010E72C | 0x8010E72C | 252 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010E828 | 0x8010E828 | 140 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sync_acquire_menu | 0x8010FBB4 | 44 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010FC60 | 0x8010FC60 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010FC70 | 0x8010FC70 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| resource_alloc_init | 0x8010FC80 | 64 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| synced_model_render | 0x8010FCC0 | 92 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| struct_init_and_call | 0x8010FD1C | 68 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| func_8010FD60 | 0x8010FD60 | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |

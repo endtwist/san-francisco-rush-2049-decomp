@@ -7,6 +7,8 @@
  *                       [--delay N] [--fork] [--dump FILE] [--max N]
  *   --menu FILE  extra "ADDR SIZE VALUE" writes at SELECT TRACK (development)
  *   --path race|stunt|battle  override the SELECT MODE path of gcb_standalone_venue
+ *   --cars C0,C1,C2,C3  per-player cars (default: --car for every player); the emulator's
+ *                battle runs leave player 2 on the car-select start cursor, car 2 (docs/077)
  * Prints one SA line (ok, fields, state, stubs). Development / gate tool. */
 #include "gcb.h"
 #include <stdio.h>
@@ -17,6 +19,7 @@ extern unsigned char *gc_rdram;
 
 int main(int argc, char **argv)
 {
+    int cars[4] = { -1, -1, -1, -1 };
     const char *res = getenv("RUSH_RESOURCES"), *menu = NULL, *dump = NULL;
     int venue = -1, car = 0, fk = 0, path = -1;
     GcbStandaloneReq rq; memset(&rq, 0, sizeof rq); rq.stop = GCB_SA_GRID;
@@ -31,6 +34,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--max") && i + 1 < argc) rq.max_fields = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--dump") && i + 1 < argc) dump = argv[++i];
         else if (!strcmp(argv[i], "--fork")) fk = 1;
+        else if (!strcmp(argv[i], "--cars") && i + 1 < argc) { char *q = argv[++i]; for (int k = 0; k < 4 && *q; k++) { cars[k] = (int)strtol(q, &q, 10); if (*q == ',') q++; } }
         else if (!strcmp(argv[i], "--path") && i + 1 < argc) { i++; path = !strcmp(argv[i], "stunt") ? 1 : !strcmp(argv[i], "battle") ? 2 : 0; }
         else { fprintf(stderr, "standalone_app: unknown argument %s\n", argv[i]); return 2; }
     }
@@ -47,6 +51,7 @@ int main(int argc, char **argv)
     }
     if (venue >= 0) { int st = rq.stop, gd = rq.grid_delay, mx = rq.max_fields; gcb_standalone_venue(venue, car, &rq); rq.stop = st; rq.grid_delay = gd; rq.max_fields = mx; }
     if (path >= 0) rq.path = path;
+    for (int k = 0; k < 4; k++) if (cars[k] >= 0) rq.car[k] = cars[k];
     rq.pokes = pk; rq.npokes = np;
     GcbStandaloneInfo in;
     int rc = fk ? gcb_standalone_start(res, &rq, &in) : gcb_standalone_run(res, &rq, &in);

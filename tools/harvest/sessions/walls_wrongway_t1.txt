@@ -1,0 +1,39 @@
+# harvest10 walls (docs/080 sec 6), round 2: 1P SINGLE RACE TRACK 1 (venue 0): drive the WRONG WAY (autopilot with
+# negative look-ahead), park nose-first against walls at full gas (stuck timer -> reset/re-placement), reverse, then
+# back on the line. Targets car_reset_position / the stuck-reset path of 0x800CF69C / respawn 0x800D1248. Inputs only.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mode1p.inc
+@include _track_car_go.inc
+wait 30
+dump race_start
+phase race
+auto 0 -1 10
+wait 300
+auto 0 -1 -12
+wait 900
+auto 0 0
+hold 0 007F0080
+wait 600
+release 0
+wait 400
+hold 0 00000040
+wait 120
+auto 0 1 6
+wait 400
+auto 0 0
+hold 0 00810080
+wait 700
+release 0
+wait 500
+auto 0 -1 -20
+wait 900
+auto 0 -1 10
+wait 1200
+auto 0 0
+hold 0 00000080
+wait 900
+release 0
+wait 900
+phase pause_quit
+@include _pause_quit.inc
+quit

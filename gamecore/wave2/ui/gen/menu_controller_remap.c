@@ -11,6 +11,13 @@
  *              ever reset. Found by tools/port/newcaps.py on the emulator states
  *              dumps/physai/walls/{battle1,battle4,track2}_* (docs/059 sec. 14): REF writes 38 B
  *              (vehicle+1740 state = 1, then 0x800C54F0's re-placement), the attempt wrote 0.
+ *   fix 2    : (harvest10 walls, docs/080 sec 6) the per-player respawn-heading target point when the
+ *              car's route segment (model+0xFA) is >= 0: the ROM reads the child route's point array at
+ *              +0xC of the 16-byte child record (0x800CFB58 lw t8,0xc(s5=0x801407F0); 0x800CFB68 /
+ *              0x800CFB90 / 0x800CFBB4 lw tN,0xc(v0)); the attempt read +4, i.e. a wrong pointer (CAND
+ *              faulted at 0xFF00011A.. on 6 real entry captures in walls_t2/t4/t5/t6/walls_carcar;
+ *              REF writes Model952+868 (angle)). Only the child path; the seg < 0 path (+4 of the root
+ *              0x801407F0, 0x800CFBE0 lw t0,4(s5)) was right.
  *   validation: gamecore/wave2/ui/test.sh (+ test/cases_gate_newcaps.txt), ROM-vs-C.
  * Copied to gen/ by tools/port2/ui/choose.py (overrides win). */
 #include "pp_rt.h"
@@ -120,9 +127,9 @@ void pp_menu_controller_remap(void)
                     pp_call_v(0x800B9F60u, "iiii", "func_800B9F60", 4, pp_ai((u32)(pp_ld_s32((_fp + 24)))), pp_ai((u32)(pp_ld_s32((_fp + 28)))), pp_ai((u32)((_fp + 24))), pp_ai((u32)((_fp + 28))));
                 if ((pp_ld_s32((_fp + 24)) >= 0))
                     {
-                        pp_st_f32(((_fp + 0) + 0 /*Vec3.x*/), (((f32)(((s32)(pp_ld_s16(((pp_ld_u32(((pp_ld_u32((0x801407F0u + 12 /*Route16.children*/)) + (u32)(pp_ld_s32((_fp + 24))) * 16u) + 4 /*Route16.points*/)) + (u32)(pp_ld_s32((_fp + 28))) * 6u) + 0 /*Point6.x*/)))))) - pp_ld_f32(((model + 8 /*Model952.position*/) + 0 /*Vec3.x*/))));
-                        pp_st_f32(((_fp + 0) + 4 /*Vec3.y*/), (((f32)(((s32)(pp_ld_s16(((pp_ld_u32(((pp_ld_u32((0x801407F0u + 12 /*Route16.children*/)) + (u32)(pp_ld_s32((_fp + 24))) * 16u) + 4 /*Route16.points*/)) + (u32)(pp_ld_s32((_fp + 28))) * 6u) + 2 /*Point6.y*/)))))) - pp_ld_f32(((model + 8 /*Model952.position*/) + 4 /*Vec3.y*/))));
-                        pp_st_f32(((_fp + 0) + 8 /*Vec3.z*/), (((f32)(((s32)(pp_ld_s16(((pp_ld_u32(((pp_ld_u32((0x801407F0u + 12 /*Route16.children*/)) + (u32)(pp_ld_s32((_fp + 24))) * 16u) + 4 /*Route16.points*/)) + (u32)(pp_ld_s32((_fp + 28))) * 6u) + 4 /*Point6.z*/)))))) - pp_ld_f32(((model + 8 /*Model952.position*/) + 8 /*Vec3.z*/))));
+                        pp_st_f32(((_fp + 0) + 0 /*Vec3.x*/), (((f32)(((s32)(pp_ld_s16(((pp_ld_u32(((pp_ld_u32((0x801407F0u + 12 /*Route16.children*/)) + (u32)(pp_ld_s32((_fp + 24))) * 16u) + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 lw tN,0xc(v0)*/)) + (u32)(pp_ld_s32((_fp + 28))) * 6u) + 0 /*Point6.x*/)))))) - pp_ld_f32(((model + 8 /*Model952.position*/) + 0 /*Vec3.x*/))));
+                        pp_st_f32(((_fp + 0) + 4 /*Vec3.y*/), (((f32)(((s32)(pp_ld_s16(((pp_ld_u32(((pp_ld_u32((0x801407F0u + 12 /*Route16.children*/)) + (u32)(pp_ld_s32((_fp + 24))) * 16u) + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 lw tN,0xc(v0)*/)) + (u32)(pp_ld_s32((_fp + 28))) * 6u) + 2 /*Point6.y*/)))))) - pp_ld_f32(((model + 8 /*Model952.position*/) + 4 /*Vec3.y*/))));
+                        pp_st_f32(((_fp + 0) + 8 /*Vec3.z*/), (((f32)(((s32)(pp_ld_s16(((pp_ld_u32(((pp_ld_u32((0x801407F0u + 12 /*Route16.children*/)) + (u32)(pp_ld_s32((_fp + 24))) * 16u) + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 lw tN,0xc(v0)*/)) + (u32)(pp_ld_s32((_fp + 28))) * 6u) + 4 /*Point6.z*/)))))) - pp_ld_f32(((model + 8 /*Model952.position*/) + 8 /*Vec3.z*/))));
                     }
                 else
                     {

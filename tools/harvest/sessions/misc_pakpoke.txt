@@ -1,0 +1,77 @@
+# harvest misc (docs/080 sec. 6): Controller Pak error/edge states via precondition pokes (docs/080 sec. 3.2).
+# A fresh pak in controller 1; at the PLAYER 1 screen the pak manager has filled the per-port pak state
+# 0x80144030 (+p*0x304, docs/048 sec. 4). Each phase pokes ONE input field of port 0's state to a value the
+# hardware gives for another pak, then walks to CREATE PLAYER (DOWN, A, DOWN, A as pakcreate.txt) and backs out:
+#   +0x78 0x801440A8 free bytes (osPfsFreeBlocks): 0 = full pak, 0x800 = 8 pages (< the 9-page player note),
+#         0x7B00 = 123 pages (fresh pak) — read by 0x800A3598 / 0x800A35BC (free pages vs 0x800A3508(0x810))
+#   +0x00 0x80144030 / +0x05 0x80144035 / +0x06 0x80144036 byte flags read by 0x800A361C / 0x800A35F8 /
+#         0x80094FC4 (all 0 on a fresh pak in a harvest attract capture; set to 1 for one phase, then restored)
+# Poked bytes are never compared nor counted (feed.py ignore=); outputs are never poked.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mainmenu.inc
+press 0 0080
+waitstate 20 2000
+wait 90
+shot k_players
+phase pk_full
+poke 801440A8 00000000
+wait 30
+press 0 0004 4 30
+press 0 0080 4 120
+press 0 0004 4 30
+press 0 0080 4 150
+shot k_full1
+press 0 0080 4 150
+shot k_full2
+press 0 0040 4 90
+press 0 0040 4 90
+shot k_full3
+phase pk_small
+poke 801440A8 00000800
+wait 30
+press 0 0004 4 30
+press 0 0080 4 150
+shot k_small1
+press 0 0080 4 150
+shot k_small2
+press 0 0040 4 90
+press 0 0040 4 90
+phase pk_fresh
+poke 801440A8 00007B00
+wait 30
+press 0 0004 4 30
+press 0 0080 4 150
+shot k_fresh1
+press 0 0040 4 90
+press 0 0040 4 90
+phase pk_flag5
+pokeb 80144035 01
+wait 60
+press 0 0004 4 30
+press 0 0080 4 150
+shot k_flag5
+press 0 0040 4 90
+press 0 0040 4 90
+pokeb 80144035 00
+phase pk_flag6
+pokeb 80144036 01
+wait 60
+press 0 0004 4 30
+press 0 0080 4 150
+shot k_flag6
+press 0 0040 4 90
+press 0 0040 4 90
+pokeb 80144036 00
+phase pk_flag0
+pokeb 80144030 01
+wait 60
+press 0 0004 4 30
+press 0 0080 4 150
+shot k_flag0
+press 0 0040 4 90
+press 0 0040 4 90
+pokeb 80144030 00
+phase pk_after
+wait 120
+shot k_after
+quit

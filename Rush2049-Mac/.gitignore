@@ -1,7 +1,5 @@
 # Rush2049-Mac/.gitignore — publishing policy (owner decision, docs/056 sec 9):
 # the extracted game DATA in Resources/data is published so a clone runs as is;
-# no code images are shipped (MANIFEST.txt marks text/ucode as not shipped).
-# The 16-byte exception-vector stub below is four MIPS instructions, so it stays
-# local until the host synthesises it (batch 10).
-Resources/data/code/boot/exc_preamble_8000C980.bin
+# no code is shipped (MANIFEST.txt marks text/ucode as not shipped; the 16-byte
+# exception-vector preamble is synthesised by the host since batch 10, docs/077 sec. 5).
 .gamecore/

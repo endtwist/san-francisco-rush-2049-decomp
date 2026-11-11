@@ -648,21 +648,21 @@
 },
 "func_8010D680": {
 "code_lines": 81,
-"equivalent": 4,
-"executed_lines": 36,
+"equivalent": 3,
+"executed_lines": 48,
 "killed": 2,
 "log": [
 "' + ' -> ' - ' line 41: SURVIVED",
+"' < ' -> ' <= ' line 76: SURVIVED",
 "' + ' -> ' - ' line 37: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 35: EQUIVALENT (identical object)",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 31: SURVIVED",
 "' + ' -> ' - ' line 30: killed",
 "' != ' -> ' == ' line 74: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 44: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 34: EQUIVALENT (identical object)"
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 44: EQUIVALENT (identical object)"
 ],
-"mutants": 4,
-"sites_executed": 44,
+"mutants": 5,
+"sites_executed": 51,
 "sites_total": 54,
 "src": "gamecore/wave2/vehicle/gen/func_8010D680.c",
 "src_sha": "9f1221223e062c1c76142a00c43a600db51d8887a19e799dfb5f5e6ae4d8e72b"

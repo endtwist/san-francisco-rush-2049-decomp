@@ -1,0 +1,13 @@
+# fields 1100
+# key-structure gate run v00 (docs/076): the same menu choices as the emulator capture
+# dumps/load10/emu/v00.prog (SINGLE RACE, venue 0 = the SELECT TRACK default, car 0 = two D-right
+# presses from the car-select start cursor, CAR_MOVES of tools/gate/emu/capture_load10.py), A.
+300 1000 0 0 6
+360 1000 0 0 6
+420 8000 0 0 6
+480 8000 0 0 6
+540 8000 0 0 6
+600 8000 0 0 6
+660 0100 0 0 6
+700 0100 0 0 6
+760 8000 0 0 6

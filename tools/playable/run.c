@@ -8,6 +8,7 @@
  *
  * usage: run [--resources DIR] [--fields N] [--script FILE] [--name NAME]
  *            [--report FILE] [--trace] [--verbose] [--stop-at-stub] [--dump-on-die FILE]
+ *            [--dump-first STATE_HEX FILE] [--timeout SECONDS]
  * script lines (later lines win from their field on; '#' comments):
  *   FIELD BUTTONS_HEX [STICK_X STICK_Y] [HOLD] [PAD]   pad PAD (0..3, default 0 = pad 1) from FIELD on
  *        (HOLD = number of fields the buttons stay down, then released;
@@ -35,6 +36,9 @@ static u32 g_gfx_seen;
 static u32 g_other[256]; static int g_nother;
 static const char *g_dump_on_die;   /* --dump-on-die FILE: the 8 MB mirror at the fault (big-endian) */
 static u32 g_first_own_field = 0xFFFFFFFFu, g_first_own_addr, g_frames_at_own;
+static unsigned g_timeout;
+static int g_timeout_set, g_rep_fd = -1;
+static const char *g_dump_first; static u32 g_dump_state; static int g_dumped;   /* --dump-first STATE FILE */
 
 static int is_other(u32 a) { for (int i = 0; i < g_nother; i++) if (g_other[i] == a) return 1; return 0; }
 static void load_other(const char *p)
@@ -50,7 +54,7 @@ static void out(const char *fmt, ...)
 {
     va_list ap;
     va_start(ap, fmt); vprintf(fmt, ap); va_end(ap);
-    if (g_rep) { va_start(ap, fmt); vfprintf(g_rep, fmt, ap); va_end(ap); }
+    if (g_rep) { va_start(ap, fmt); vfprintf(g_rep, fmt, ap); va_end(ap); fflush(g_rep); }
     fflush(stdout);
 }
 
@@ -73,6 +77,15 @@ static int on_retrace(void *user, u32 field)
     (void)user;
     poll_stubs(field);
     u32 st = pp_ld_u32(0x801174B4u), pv = pp_ld_u32(0x801174B8u);
+    if (g_dump_first && !g_dumped && (st & g_dump_state)) {
+        /* the mirror (big-endian, as the emulator dumps) at the first retrace whose state has a
+         * bit of STATE: the first race frame 0x200000 for the key-structure gate (docs/076) */
+        FILE *d = fopen(g_dump_first, "wb");
+        if (!d || fwrite(gc_rdram, 1, GC_RDRAM_SIZE, d) != GC_RDRAM_SIZE) { fprintf(stderr, "run: cannot write %s\n", g_dump_first); _exit(2); }
+        fclose(d);
+        g_dumped = 1;
+        out("DUMP %s field=%u state=0x%08X %s\n", g_name, field, st, g_dump_first);
+    }
     if (st != g_last_state || pv != g_last_prev) {
         out("STATE %s field=%u state=0x%08X prev=0x%08X frames=%u swaps=%u gfx=%u\n", g_name, field, st, pv,
             pp_ld_u32(0x80142AFCu), boot_stats.swaps, boot_stats.gfx_tasks);
@@ -101,6 +114,48 @@ static void on_abort(int sig)
     if (g_rep) fclose(g_rep);
     fflush(stdout);
     _exit(3);
+}
+
+/* --timeout SECONDS (default $PLAYABLE_TIMEOUT, else 600; 0 = no limit): a wall-clock
+ * limit, so a game-side endless loop (no retrace ever reaches on_retrace, e.g. battle's
+ * pickup_respawn for(;;) at state 0x400000, docs/076 sec. 5) is reported as TIMEOUT
+ * instead of hanging the --modes table. The SIGALRM handler is async-signal-safe: it
+ * formats into a local buffer by hand and write(2)s it (no stdio, no malloc); the game
+ * words it reports are plain loads from the mirror. */
+static char *ts_str(char *p, const char *s) { while (*s) *p++ = *s++; return p; }
+static char *ts_dec(char *p, long v)
+{
+    char t[24]; int n = 0;
+    if (v < 0) { *p++ = '-'; v = -v; }
+    do { t[n++] = (char)('0' + v % 10); v /= 10; } while (v && n < 23);
+    while (n) *p++ = t[--n];
+    return p;
+}
+static char *ts_hex(char *p, u32 v)
+{
+    p = ts_str(p, "0x");
+    for (int i = 7; i >= 0; i--) *p++ = "0123456789ABCDEF"[(v >> (4 * i)) & 15];
+    return p;
+}
+static void on_timeout(int sig)
+{
+    (void)sig;
+    char buf[512], *p = buf;
+    p = ts_str(p, "PLAYABLE "); p = ts_str(p, g_name);
+    p = ts_str(p, " first_own_stub_field="); p = ts_dec(p, g_first_own_field == 0xFFFFFFFFu ? -1 : (long)g_first_own_field);
+    p = ts_str(p, " first_own_stub="); p = ts_hex(p, g_first_own_addr);
+    p = ts_str(p, " frames_before="); p = ts_dec(p, g_first_own_field == 0xFFFFFFFFu ? (long)pp_ld_u32(0x80142AFCu) : (long)g_frames_at_own);
+    p = ts_str(p, "\nTIMEOUT "); p = ts_str(p, g_name);
+    p = ts_str(p, " field="); p = ts_dec(p, (long)boot_os_field());
+    p = ts_str(p, " frames="); p = ts_dec(p, (long)pp_ld_u32(0x80142AFCu));
+    p = ts_str(p, " stubs="); p = ts_dec(p, g_nstubs_seen);
+    p = ts_str(p, " state="); p = ts_hex(p, pp_ld_u32(0x801174B4u));
+    p = ts_str(p, " game_mode="); p = ts_dec(p, (long)pp_ld_s32(0x8014A110u));
+    p = ts_str(p, "\n");
+    ssize_t r = write(1, buf, (size_t)(p - buf));
+    if (g_rep_fd >= 0) r = write(g_rep_fd, buf, (size_t)(p - buf));
+    (void)r;
+    _exit(4);
 }
 
 static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
@@ -150,6 +205,8 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--stop-at-stub")) g_stop_at_stub = 1;
         else if (!strcmp(argv[i], "--dump-on-die") && i + 1 < argc) g_dump_on_die = argv[++i];
         else if (!strcmp(argv[i], "--other") && i + 1 < argc) load_other(argv[++i]);
+        else if (!strcmp(argv[i], "--dump-first") && i + 2 < argc) { g_dump_state = (u32)strtoul(argv[++i], 0, 16); g_dump_first = argv[++i]; }
+        else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) { g_timeout = (unsigned)strtoul(argv[++i], 0, 0); g_timeout_set = 1; }
         else { fprintf(stderr, "run: unknown argument %s\n", argv[i]); return 2; }
     }
     if (!cfg.resources) { fprintf(stderr, "run: --resources DIR (or $RUSH_RESOURCES) required\n"); return 2; }
@@ -158,6 +215,16 @@ int main(int argc, char **argv)
     cfg.hooks.pad = on_pad;
     cfg.hooks.sp_task = on_sp;
     signal(SIGABRT, on_abort);
+    signal(SIGALRM, on_timeout);
+    if (!g_timeout_set) { const char *e = getenv("PLAYABLE_TIMEOUT"); g_timeout = e ? (unsigned)strtoul(e, 0, 0) : 600u; }
+    if (g_rep) g_rep_fd = fileno(g_rep);
+    if (g_timeout) alarm(g_timeout);   /* 0: no limit */
+    {   /* the gfx-task busy-waits of ported code outside game_loop (race load
+         * 0x800A5BB8, SELECT TRACK leave 0x8038B940) hand hardware time on
+         * through the boot kernel, as gcb.c does for the app (docs/076) */
+        extern void (*race_load_spin_hook)(void);
+        race_load_spin_hook = boot_os_spin;
+    }
     int rc = boot_run(&cfg);
     if (rc != 0) { fprintf(stderr, "run: boot failed (%d)\n", rc); return 1; }
     poll_stubs(boot_os_field());

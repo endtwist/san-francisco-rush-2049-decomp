@@ -109,7 +109,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_800EB028,   /* override */
     &pp_info_func_800EB90C,
     &pp_info_world_trigger_check,
-    &pp_info_world_trigger_activate,
+    &pp_info_world_trigger_activate,   /* override */
     &pp_info_game_late_init,
     &pp_info_func_800EF288,   /* override */
     &pp_info_func_800F0914,   /* override */

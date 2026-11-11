@@ -1,0 +1,24 @@
+# No Controller Pak in controller 1: boot notice (CONTINUE WITHOUT SAVING), PLAYER 1 screen -> CONTROLLER PAK row,
+# CREATE PLAYER -> error messages, back
+#env M64COV_PADS=1:none,0:none,0:none,0:none
+@include _to_mainmenu_nopak.inc
+press 0 0080
+waitstate 20 2000
+wait 60
+shot n_players
+phase pak_none
+press 0 0004 4 30
+press 0 0080 4 120
+shot n_pakrow
+press 0 0004 4 30
+shot n_create_sel
+press 0 0080 4 150
+shot n_create0
+press 0 0080 4 150
+shot n_create1
+press 0 0080 4 150
+shot n_create2
+press 0 0040 4 90
+shot n_back
+wait 120
+quit

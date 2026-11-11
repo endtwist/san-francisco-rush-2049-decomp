@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""lane_evidence.py — evidence of the hand-port lanes that tools/port/report.py does not count
+(docs/079 sec. 3.3). Used by reachmap.py; run alone to rewrite data/lane_evidence.tsv.
+
+Sources, machine-readable first:
+  1. production adapter registries gamecore/ported/hand/*_adapters.c (every `"name", 0xADDRu`
+     PPPortInfo / HI() entry) -> the function has a registered hand port (class LANE);
+     snapfree_/load10_adapters.c (race-load ports) are end-to-end checked only -> E2E.
+  2. per-function level tables (markdown rows holding an address and a V1/V2/V3 token; the
+     last token of the row wins): gamecore/race/STATUS.md, docs/066 (race), docs/067 (physai),
+     docs/077 sec. 10 (0x800C5644 face contact).
+  3. battle (docs/068 sec. 8 rule): every `validated` row of gamecore/battle/STATUS.md is V2
+     ("V2 until mutation is run"), the docs/068 mutation table rows with kill >= 80 % are V3,
+     the docs/068 "still below 80 %" table rows are V1. ovl2 addresses.
+  4. boot lane docs/072 (`boot_*.c` file table: boot spine, scheduler, VI, gfx, libultra,
+     front-end overlay rows) and unlocks docs/054 (function table) -> LANE, no level stated.
+Each address keeps the strongest claim and the source that made it."""
+import glob, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+OVL_LO = 0x8038A400
+RANK = {'V3': 9, 'V2': 8, 'V1': 7, 'LANE': 6, 'E2E': 5}
+ADDR = re.compile(r'0x(8[0-9A-Fa-f]{7})')
+
+
+def _rd(p):
+    p = os.path.join(ROOT, p)
+    return open(p).read().splitlines() if os.path.exists(p) else []
+
+
+class Lane:
+    def __init__(self):
+        self.ev = {}       # (imghint, addr) -> dict(level, source, name)
+        self.names = {}    # (imghint, addr) -> lane name
+
+    def put(self, img, a, level, source, name=None):
+        k = (img, a)
+        cur = self.ev.get(k)
+        if cur is None or RANK[level] > RANK[cur['level']]:
+            self.ev[k] = {'level': level, 'source': source}
+        if name and k not in self.names:
+            self.names[k] = name
+
+    def get(self, image, a):
+        """image: static/game/ovl1/ovl2"""
+        img = image if a >= OVL_LO and image in ('ovl1', 'ovl2') else '*'
+        return self.ev.get((img, a)), self.names.get((img, a))
+
+
+def _img(a, hint):
+    return hint if a >= OVL_LO else '*'
+
+
+def load():
+    L = Lane()
+    # 1. adapter registries
+    for p in sorted(glob.glob(os.path.join(ROOT, 'gamecore/ported/hand/*_adapters.c'))):
+        rel = os.path.relpath(p, ROOT)
+        base = os.path.basename(p)
+        hint = 'ovl2' if base.startswith('battle') else 'ovl1'
+        lvl = 'E2E' if base.startswith(('snapfree', 'load10')) else 'LANE'
+        for m in re.finditer(r'"([A-Za-z_0-9]+)",\s*0x(8[0-9A-Fa-f]{7})u', open(p).read()):
+            a = int(m.group(2), 16)
+            L.put(_img(a, hint), a, lvl, rel, m.group(1))
+    # 2. level tables
+    for src, hint in (('gamecore/race/STATUS.md', 'ovl1'), ('docs/066-race-completion.md', 'ovl1'),
+                      ('docs/067-physai-physics-ai-v3.md', 'ovl1'), ('docs/077-race-load-v3.md', 'ovl1')):
+        for i, l in enumerate(_rd(src), 1):
+            if not l.startswith('|'):
+                continue
+            lv = re.findall(r'\bV([123])\b', l)
+            cells = [c.strip() for c in l.strip('|').split('|')]
+            ads = next((ADDR.findall(c) for c in cells if ADDR.search(c)), [])   # first cell with an address
+            if not lv or not ads:
+                continue
+            if src.startswith('docs/077') and '0x800C5644' not in l:
+                continue                     # docs/077: only the sec. 10 face-contact row (race-load ports are E2E)
+            nm = cells[0].strip('`* ') if cells and not ADDR.match(cells[0]) else None
+            for a_ in ads:
+                a = int(a_, 16)
+                L.put(_img(a, hint), a, 'V' + lv[-1], '%s:%d' % (src, i), nm)
+    # 3. battle
+    for i, l in enumerate(_rd('gamecore/battle/STATUS.md'), 1):
+        if l.startswith('|') and 'validated' in l:
+            cells = [c.strip() for c in l.strip('|').split('|')]
+            for a_ in ADDR.findall(cells[1] if len(cells) > 1 else ''):
+                a = int(a_, 16)
+                L.put(_img(a, 'ovl2'), a, 'V2', 'gamecore/battle/STATUS.md:%d (V2 per docs/068 sec. 8)' % i,
+                      cells[0].replace('**main**', '').strip())
+    d68 = _rd('docs/068-battle-completion.md')
+    sect = None
+    for i, l in enumerate(d68, 1):
+        if l.startswith('**Mutation (V3)**'):
+            sect = 'mut'
+        elif l.startswith('**Still below 80 %'):
+            sect = 'v1'
+        elif l.startswith('## '):
+            sect = None
+        if sect and l.startswith('| 0x8'):
+            cells = [c.strip() for c in l.strip('|').split('|')]
+            ads = [int(x, 16) for x in ADDR.findall(cells[0])]
+            if sect == 'mut':
+                m = re.search(r'(\d+)/(\d+)', cells[1])
+                if m and int(m.group(1)) >= 0.8 * int(m.group(2)):
+                    for a in ads:
+                        L.put(_img(a, 'ovl2'), a, 'V3', 'docs/068-battle-completion.md:%d' % i)
+            else:
+                for a in ads:              # V1 overrides the blanket V2 of the STATUS rows
+                    k = (_img(a, 'ovl2'), a)
+                    if k in L.ev and L.ev[k]['level'] == 'V2':
+                        L.ev[k] = {'level': 'V1', 'source': 'docs/068-battle-completion.md:%d' % i}
+    # 4. boot lane + unlocks (LANE, no level stated)
+    for i, l in enumerate(_rd('docs/072-boot-main-loop.md'), 1):
+        if re.match(r'\| `boot_\w+\.c`', l):
+            for a_ in ADDR.findall(l):
+                a = int(a_, 16)
+                L.put(_img(a, 'ovl1'), a, 'LANE', 'docs/072-boot-main-loop.md:%d' % i)
+    for i, l in enumerate(_rd('docs/054-unlocks-cheats.md'), 1):
+        if l.startswith('| 0x8') and '`' in l:
+            nm = re.search(r'`(\w+)`', l)
+            for a_ in ADDR.findall(l.split('|')[1]):
+                a = int(a_, 16)
+                L.put(_img(a, 'ovl1'), a, 'LANE', 'docs/054-unlocks-cheats.md:%d' % i, nm.group(1) if nm else None)
+    return L
+
+
+if __name__ == '__main__':
+    L = load()
+    out = os.path.join(HERE, 'data/lane_evidence.tsv')
+    with open(out, 'w') as f:
+        f.write('image\taddr\tlevel\tname\tsource\n')
+        for (img, a), e in sorted(L.ev.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+            f.write('%s\t0x%08X\t%s\t%s\t%s\n' % (img, a, e['level'], L.names.get((img, a), ''), e['source']))
+    print('%d lane entries -> %s' % (len(L.ev), out))

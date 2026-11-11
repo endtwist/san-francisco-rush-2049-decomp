@@ -1,0 +1,2131 @@
+image	addr	name	class	level_source	entered_calls
+static	0x80000400	entrypoint	LANE	lane:docs/072-boot-main-loop.md:156	0
+static	0x80000450	osCreateScheduler	LANE	lane:docs/072-boot-main-loop.md:157	14
+static	0x800005D4	osScAddClient	SHIM	docs/060 shim table	70
+static	0x8000063C	__scMain	LANE	lane:docs/072-boot-main-loop.md:157	0
+static	0x80000780	__scSchedule	LANE	lane:docs/072-boot-main-loop.md:157	396232
+static	0x80000880	__scHandleRetrace	LANE	lane:docs/072-boot-main-loop.md:157	198298
+static	0x80000950	__scHandleRSP	LANE	lane:docs/072-boot-main-loop.md:157	294809
+static	0x80000ACC	__scHandleRDP	LANE	lane:docs/072-boot-main-loop.md:157	96875
+static	0x80000BA4	__scTaskReady	LANE	lane:docs/072-boot-main-loop.md:157	884805
+static	0x80000C54	__scExecTask	LANE	lane:docs/072-boot-main-loop.md:157	391684
+static	0x80000D6C	__scAppendList	LANE	lane:docs/072-boot-main-loop.md:157	294823
+static	0x80000E20	__scExec	LANE	lane:docs/072-boot-main-loop.md:157	294823
+static	0x80000F88	__scHandlePreNMI	LANE	lane:docs/072-boot-main-loop.md:157	0
+static	0x80000FE8	__scScheduleCore	LANE	lane:docs/072-boot-main-loop.md:157	1082739
+static	0x80001350	viTickStart	LANE	lane:docs/072-boot-main-loop.md:156	14
+static	0x800013C0	viEnableAccum	LANE	lane:docs/072-boot-main-loop.md:158	13
+static	0x800013DC	viDisableAccum	LANE	lane:docs/072-boot-main-loop.md:158	13
+static	0x800013F4	viUpdateTime	SHIM	docs/060 shim table	96889
+static	0x800014F0	viScheduleTick	LANE	lane:docs/072-boot-main-loop.md:158	125
+static	0x8000153C	viAddTicks	LANE	lane:docs/072-boot-main-loop.md:158	4
+static	0x80001578	viGetTimeToDeadline	SHIM	docs/060 shim table	18562
+static	0x800015BC	viDeadlinePassed	SHIM	docs/060 shim table	28987
+static	0x800015DC	viStub	UNPORTED	-	0
+static	0x800015F0	display_update	LANE	lane:docs/072-boot-main-loop.md:158	30
+static	0x80001B44	viewport_setup	LANE	lane:docs/072-boot-main-loop.md:158	14
+static	0x80001D60	display_mode_tick	LANE	lane:docs/072-boot-main-loop.md:157	96875
+static	0x80001DFC	get_tv_offset	LANE	lane:docs/072-boot-main-loop.md:156	28
+static	0x80001E58	apply_display_mode	UNPORTED	-	0
+static	0x80001E84	get_viewport_pos	UNPORTED	-	0
+static	0x80001ECC	get_viewport_offset	UNPORTED	-	0
+static	0x80001F2C	update_viewport	SHIM	docs/060 shim table	16
+static	0x800020F0	main	LANE	lane:docs/072-boot-main-loop.md:156	0
+static	0x800021A4	idle_thread_entry	LANE	lane:docs/072-boot-main-loop.md:156	0
+static	0x80002238	game_init	LANE	lane:docs/072-boot-main-loop.md:156	0
+static	0x800024FC	audio_thread_entry	LANE	lane:docs/072-boot-main-loop.md:156	0
+static	0x80002540	dma_queue_init	LANE	lane:docs/072-boot-main-loop.md:156	14
+static	0x80002598	dma_wait	LANE	lane:docs/072-boot-main-loop.md:156	1495
+static	0x8000262C	dma_signal	LANE	lane:docs/072-boot-main-loop.md:156	1495
+static	0x80002660	lzss_decompress	LANE	lane:docs/072-boot-main-loop.md:156	506
+static	0x800026C0	inflate_decompress	LANE	lane:docs/072-boot-main-loop.md:156	989
+static	0x80002730	memchr	SHIM	docs/060 shim table	0
+static	0x80002790	memset	SHIM	docs/060 shim table	21855
+static	0x800028A0	modf	UNPORTED	-	0
+static	0x80002A64	modff	SHIM	docs/060 shim table	5676
+static	0x80002BF0	__isinf	SHIM	docs/060 shim table	0
+static	0x80002C60	__isnan	SHIM	docs/060 shim table	0
+static	0x80002CD0	fcvt	SHIM	docs/060 shim table	327751
+static	0x80003C3C	__ecvt_internal	UNPORTED	-	0
+static	0x80004674	__round_helper	UNPORTED	-	0
+static	0x80004878	__write_exponent	LANE	docs/072 inflate endpoints	0
+static	0x80004990	sprintf	SHIM	docs/060 shim table	32851
+static	0x800049F0	__setfpcsr	LANE	lane:docs/072-boot-main-loop.md:156	42
+static	0x80004A10	inflate_io_wait	UNTESTED	report:wave2/musyx	2895
+static	0x80004AFC	lzss_decode	LANE	lane:docs/072-boot-main-loop.md:156	506
+static	0x80004D50	inflate_flush_window	LANE	docs/072 inflate endpoints	1003
+static	0x80004D6C	huft_alloc	LANE	docs/072 inflate endpoints	163013
+static	0x80004D98	huft_build	LANE	docs/072 inflate endpoints	12306
+static	0x80005464	inflate_free_window	LANE	docs/072 inflate endpoints	4110
+static	0x8000595C	inflate_stored	LANE	docs/072 inflate endpoints	0
+static	0x80005B7C	inflate_fixed	LANE	docs/072 inflate endpoints	24
+static	0x80005D44	inflate_dynamic	LANE	docs/072 inflate endpoints	4086
+static	0x800064D4	inflate_block	LANE	docs/072 inflate endpoints	4110
+static	0x80006678	inflate_loop	LANE	docs/072 inflate endpoints	1003
+static	0x800066D4	inflate_read_bits	LANE	docs/072 inflate endpoints	11339
+static	0x80006814	inflate_entry	LANE	lane:docs/072-boot-main-loop.md:156	1003
+static	0x8000697C	inflate_entry_alt	LANE	docs/072 inflate endpoints	0
+static	0x80006A00	osCreateMesgQueue	SHIM	docs/060 shim table	420
+static	0x80006A30	osSetEventMesg	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x80006BB0	vi_manager_main	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x80006D40	osSetThreadPri	PLATFORM	libultra, docs/056 sec. 9	44
+static	0x80006DA0	osSetIntMask	PLATFORM	libultra, docs/056 sec. 9	44
+static	0x80006E10	osSetEventMesgAlt	SHIM	docs/060 shim table	126
+static	0x80006ED0	osSetTimerIntr	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x80006F30	osCreateThread	PLATFORM	libultra, docs/056 sec. 9	182
+static	0x80007080	osStartThread	SHIM	docs/060 shim table	2445707
+static	0x800071D0	osSetGlobalIntMask	SHIM	docs/060 shim table	228
+static	0x80007270	osRecvMesg	SHIM	docs/060 shim table	10010054
+static	0x800073B0	osGetTime	PLATFORM	libultra, docs/056 sec. 9	493121
+static	0x80007440	osSendMesg	SHIM	docs/060 shim table	72936
+static	0x80007590	osViSetMode	PLATFORM	libultra, docs/056 sec. 9	96875
+static	0x800075E0	osJamMesg	SHIM	docs/060 shim table	7668216
+static	0x80007730	osSpTaskYielded	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x80007790	osViGetCurrentFramebuffer	PLATFORM	libultra, docs/056 sec. 9	294753
+static	0x800077D0	osViGetFramebuffer	PLATFORM	libultra, docs/056 sec. 9	294753
+static	0x80007810	osInvalICache	PLATFORM	libultra, docs/056 sec. 9	294823
+static	0x80007840	osViModeTableGet	PLATFORM	libultra, docs/056 sec. 9	294823
+static	0x8000794C	osViModeNtscLan1	PLATFORM	libultra, docs/056 sec. 9	294823
+static	0x80007AB4	osViModeNtscLpn1	PLATFORM	libultra, docs/056 sec. 9	294823
+static	0x80007B00	osDpSetNextBuffer	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x80007B80	osDpWait	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x80007C00	strchr	UNPORTED	-	0
+static	0x80007C40	strlen	SHIM	docs/060 shim table	842648
+static	0x80007C68	memcpy	SHIM	docs/060 shim table	19510235
+static	0x80007CA0	osWritebackDCache	SHIM	docs/060 shim table	508136
+static	0x80007D20	osViSetSpecialFeatures	PLATFORM	libultra, docs/056 sec. 9	194338
+static	0x80007E80	__osInitialize_common	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x80008128	__osPiReadDeviceType	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x800081D0	osPiRawReadWord	PLATFORM	libultra, docs/056 sec. 9	224
+static	0x80008210	osCreatePiManager	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x80008380	osCreateViManager	PLATFORM	libultra, docs/056 sec. 9	84
+static	0x80008460	osInvalICache_full	PLATFORM	libultra, docs/056 sec. 9	1031
+static	0x800084E0	osInvalDCache	PLATFORM	libultra, docs/056 sec. 9	222353
+static	0x80008590	bzero	SHIM	docs/060 shim table	134
+static	0x80008630	__osPiRawStartDma	SHIM	docs/060 shim table	88679
+static	0x800086F0	osWritebackDCache_full	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000870C	osWritebackDCacheAll	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x80008730	sinf	SHIM	docs/060 shim table	6820117
+static	0x800088F0	cosf	SHIM	docs/060 shim table	6534670
+static	0x80008A60	guOrthoF	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x80008BB4	guOrtho	SHIM	docs/060 shim table	0
+static	0x80008C20	guPerspectiveF	PLATFORM	libultra, docs/056 sec. 9	126777
+static	0x80008E50	guPerspective	SHIM	docs/060 shim table	126777
+static	0x80008EB0	guLookAtF	SHIM	docs/060 shim table	253554
+static	0x80009168	guLookAt	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x800091E0	guMtxF2L	SHIM	docs/060 shim table	253554
+static	0x800092E0	guMtxL2F	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x80009394	guMtxIdentF	SHIM	docs/060 shim table	507108
+static	0x8000941C	guMtxIdent	SHIM	docs/060 shim table	126777
+static	0x80009450	__osContBuildPacket	SHIM	docs/060 shim table	14
+static	0x800095AC	__osContGetStatus	PLATFORM	libultra, docs/056 sec. 9	6621
+static	0x80009658	__osContRamReset	PLATFORM	libultra, docs/056 sec. 9	6607
+static	0x80009730	osContStartQuery	PLATFORM	libultra, docs/056 sec. 9	6607
+static	0x800097AC	osContGetQuery	PLATFORM	libultra, docs/056 sec. 9	6607
+static	0x800097D0	osContStartReadData2	PLATFORM	libultra, docs/056 sec. 9	197975
+static	0x80009854	osContGetReadData	PLATFORM	libultra, docs/056 sec. 9	197975
+static	0x800098E0	__osPackReadData	PLATFORM	libultra, docs/056 sec. 9	6721
+static	0x800099B0	osDpGetCounters	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x800099F0	__fixdfdi	NATIVE	libgcc helper	0
+static	0x80009A0C	__fixsfdi	NATIVE	libgcc helper	0
+static	0x80009A28	__fixunsdfdi	NATIVE	libgcc helper	0
+static	0x80009AC8	__fixunssfdi	NATIVE	libgcc helper	0
+static	0x80009B64	__floatdidf	NATIVE	libgcc helper	0
+static	0x80009B7C	__floatdisf	NATIVE	libgcc helper	0
+static	0x80009B94	__floatundidf	NATIVE	libgcc helper	0
+static	0x80009BC8	__floatundisf	NATIVE	libgcc helper	221093
+static	0x80009C00	osPhysicalToVirtual	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x80009C10	osPfsInitPak	PLATFORM	libultra, docs/056 sec. 9	18
+static	0x80009E18	__osTimerInterrupt	PLATFORM	libultra, docs/056 sec. 9	18
+static	0x80009F20	osMotorInit	SHIM	docs/060 shim table	82
+static	0x8000A088	__osMotorAccess	PLATFORM	libultra, docs/056 sec. 9	3
+static	0x8000A194	osMotorStart	SHIM	docs/060 shim table	3
+static	0x8000A2F0	osMotorStop	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000A350	osPfsAllocate	PLATFORM	libultra, docs/056 sec. 9	2
+static	0x8000A520	osPfsDeleteFile	SHIM	docs/060 shim table	273
+static	0x8000A700	osPfsRename	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000A8D8	osPfsFindFile	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000A970	osPfsReadWriteFile	PLATFORM	libultra, docs/056 sec. 9	1
+static	0x8000ACA4	__osPfsDeclearPage	PLATFORM	libultra, docs/056 sec. 9	1
+static	0x8000ADF0	osPfsGetFileStat	PLATFORM	libultra, docs/056 sec. 9	22
+static	0x8000AEC4	osPfsGetFileSize	PLATFORM	libultra, docs/056 sec. 9	4
+static	0x8000B240	osPfsFreeBlocks	PLATFORM	libultra, docs/056 sec. 9	19
+static	0x8000B3E0	osPfsChecker	PLATFORM	libultra, docs/056 sec. 9	17
+static	0x8000B918	__osPfsCheckPages	PLATFORM	libultra, docs/056 sec. 9	17
+static	0x8000BBF0	__osPfsPageCheck	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000BD90	osPfsChecker_full	SHIM	docs/060 shim table	152868
+static	0x8000BE50	osPfsReAllocate	SHIM	docs/060 shim table	0
+static	0x8000BE70	osAiSetNextBuffer	LANE	lane:gamecore/ported/hand/audio_adapters.c	379027
+static	0x8000BF00	osAiSetFrequency	VACUOUS	report:wave2/musyx	14
+static	0x8000C050	dll_remove	PLATFORM	libultra, docs/056 sec. 9	152868
+static	0x8000C090	dll_init	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000C11C	dll_update	PLATFORM	libultra, docs/056 sec. 9	32
+static	0x8000C294	dll_reschedule	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000C308	dll_insert	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000C490	dll_get_priority	PLATFORM	libultra, docs/056 sec. 9	28
+static	0x8000C4B0	__osDisableInt	SHIM	docs/060 shim table	22169921
+static	0x8000C520	__osRestoreInt	SHIM	docs/060 shim table	22169753
+static	0x8000C540	osViInit	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000C660	osGetActiveQueue	PLATFORM	libultra, docs/056 sec. 9	198312
+static	0x8000C670	__osViSwapContext	PLATFORM	libultra, docs/056 sec. 9	198312
+static	0x8000C970	osGetCount	PLATFORM	libultra, docs/056 sec. 9	691419
+static	0x8000C980	__osException	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000C990	__osExceptionPreamble	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000CEDC	__osSendInterrupt	PLATFORM	libultra, docs/056 sec. 9	1279588
+static	0x8000CFC4	__osCleanupThread	PLATFORM	libultra, docs/056 sec. 9	4984324
+static	0x8000D0C4	__osEnqueueThread	PLATFORM	libultra, docs/056 sec. 9	10133716
+static	0x8000D10C	__osPopThread	PLATFORM	libultra, docs/056 sec. 9	9985373
+static	0x8000D11C	__osDispatchThread	PLATFORM	libultra, docs/056 sec. 9	6262659
+static	0x8000D298	__osExceptionPanic	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000D2A0	bzero_alt	UNPORTED	-	0
+static	0x8000D2B0	bcopy	UNPORTED	-	296770
+static	0x8000D5C0	osVirtualToPhysical	SHIM	docs/060 shim table	3041019
+static	0x8000D640	__osSpSetStatus	PLATFORM	libultra, docs/056 sec. 9	589646
+static	0x8000D650	__osSpSetPc	PLATFORM	libultra, docs/056 sec. 9	294823
+static	0x8000D680	__osSpDma	PLATFORM	libultra, docs/056 sec. 9	589646
+static	0x8000D710	__osSpDeviceBusy	PLATFORM	libultra, docs/056 sec. 9	1474087
+static	0x8000D740	osDpIsBusy	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000D770	__osSetSR	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000D780	__osGetSR	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000D790	__osSetFpcCsr	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000D7A0	osPiReadIo	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000D7F0	osPiWriteWord	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000D840	__osTlbFlush	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000D890	__osTlbInit	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000D8F0	__lshrdi3	NATIVE	libgcc helper	0
+static	0x8000D91C	__umoddi3	NATIVE	libgcc helper	0
+static	0x8000D958	__udivdi3	NATIVE	libgcc helper	221107
+static	0x8000D994	__ashldi3	NATIVE	libgcc helper	0
+static	0x8000D9C0	__umoddi3_alt	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000D9FC	__divdi3	NATIVE	libgcc helper	0
+static	0x8000DA58	__muldi3	NATIVE	libgcc helper	221107
+static	0x8000DA88	__qdivrem	NATIVE	libgcc helper	0
+static	0x8000DAE8	__moddi3	NATIVE	libgcc helper	0
+static	0x8000DB84	__ashrdi3	NATIVE	libgcc helper	0
+static	0x8000DBB0	osCauseGet	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000DBC0	osPiInit	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000DC10	osPiGetAccess	PLATFORM	libultra, docs/056 sec. 9	224
+static	0x8000DC54	osPiReleaseAccess	PLATFORM	libultra, docs/056 sec. 9	224
+static	0x8000DC80	osPiReadWord	PLATFORM	libultra, docs/056 sec. 9	224
+static	0x8000DCD0	osPiStartDma	PLATFORM	libultra, docs/056 sec. 9	88679
+static	0x8000DDA0	osPiSetDeviceTiming	SHIM	docs/060 shim table	0
+static	0x8000DF80	osSpTaskLoad_full	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000E390	__osInsertTimer	PLATFORM	libultra, docs/056 sec. 9	88679
+static	0x8000E3C0	sqrtf	UNPORTED	-	760662
+static	0x8000E3D0	osSetTimer	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000E4B0	__osSiRawStartDma	PLATFORM	libultra, docs/056 sec. 9	221868
+static	0x8000E560	osSiInit	PLATFORM	libultra, docs/056 sec. 9	14
+static	0x8000E5B0	__osSiGetAccess	PLATFORM	libultra, docs/056 sec. 9	206532
+static	0x8000E5F4	__osSiRelAccess	PLATFORM	libultra, docs/056 sec. 9	206532
+static	0x8000E620	osContStartReadData	PLATFORM	libultra, docs/056 sec. 9	40
+static	0x8000E6F0	__osContBuildRequest	PLATFORM	libultra, docs/056 sec. 9	40
+static	0x8000E7B4	__osContParseResponse	PLATFORM	libultra, docs/056 sec. 9	40
+static	0x8000E850	__osPfsSelectBank	PLATFORM	libultra, docs/056 sec. 9	41
+static	0x8000E8D0	__osContRamRead	PLATFORM	libultra, docs/056 sec. 9	1405
+static	0x8000EB00	__osSumcalc	PLATFORM	libultra, docs/056 sec. 9	40
+static	0x8000EB74	__osIdCheckSum	PLATFORM	libultra, docs/056 sec. 9	17
+static	0x8000EC70	__osRepairId	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000EFC0	__osCheckId	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000F124	__osGetId	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000F2D0	osPfsReadWriteFile_pages	PLATFORM	libultra, docs/056 sec. 9	315
+static	0x8000F3A4	__osPfsRWInode	PLATFORM	libultra, docs/056 sec. 9	76
+static	0x8000F680	__osContRamWrite	UNTESTED	report:wave2/musyx	445
+static	0x8000F8D0	bcmp	UNPORTED	-	333
+static	0x8000F9F0	__osContAddressCrc	PLATFORM	libultra, docs/056 sec. 9	1853
+static	0x8000FAC0	__osContDataCrc	PLATFORM	libultra, docs/056 sec. 9	1850
+static	0x8000FB60	__osAiDeviceBusy	PLATFORM	libultra, docs/056 sec. 9	379027
+static	0x8000FB90	__osSetCompare	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000FBA0	osDestroyThread	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000FCB0	__osProbeTLB	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000FD70	__osSiDeviceBusy	PLATFORM	libultra, docs/056 sec. 9	28
+static	0x8000FDA0	__osResetGlobalIntMask	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000FE00	__osEPiRawWriteIo	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x8000FF60	__osEPiRawReadIo	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x800100C0	__osSetGlobalIntMask	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x80010110	osYieldThread	LANE	lane:gamecore/ported/hand/audio_adapters.c	247816
+static	0x80010160	osPfsIsPlug	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x800102EC	__osPfsRequestData	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x800103A0	func_800103A0	PLATFORM	libultra, docs/056 sec. 9	0
+static	0x80010450	func_80010450	VACUOUS	report:wave2/musyx	0
+static	0x800105C4	func_800105C4	V1	report:wave2/musyx	0
+static	0x8001061C	func_8001061C	VACUOUS	report:wave2/musyx	0
+static	0x80010628	func_80010628	UNTESTED	report:wave2/musyx	0
+static	0x80010714	func_80010714	V1	report:wave2/musyx	0
+static	0x800107E0	func_800107E0	V1	report:wave2/musyx	14
+static	0x80010840	func_80010840	V1	report:wave2/musyx	14
+static	0x800108E0	func_800108E0	UNTESTED	report:wave2/musyx	0
+static	0x80010980	func_80010980	UNTESTED	report:wave2/musyx	0
+static	0x800109C0	func_800109C0	UNTESTED	report:wave2/musyx	0
+static	0x80010A00	func_80010A00	VACUOUS	report:wave2/musyx	0
+static	0x80010A0C	func_80010A0C	UNTESTED	report:wave2/musyx	0
+static	0x80010A14	func_80010A14	VACUOUS	report:wave2/musyx	0
+static	0x80010A40	func_80010A40	V1	report:wave2/musyx	0
+static	0x80010C68	func_80010C68	V1	report:wave2/musyx	14
+static	0x80010D3C	func_80010D3C	UNTESTED	report:wave2/musyx	0
+static	0x80010D74	func_80010D74	UNTESTED	report:wave2/musyx	0
+static	0x80010DD8	func_80010DD8	V1	report:wave2/musyx	14
+static	0x80010E80	func_80010E80	VACUOUS	report:wave2/musyx	0
+static	0x80011074	func_80011074	VACUOUS	report:wave2/musyx	0
+static	0x800110C4	func_800110C4	VACUOUS	report:wave2/musyx	0
+static	0x80011104	func_80011104	V1	report:wave2/musyx	14
+static	0x8001144C	func_8001144C	V3	report:wave2/musyx	0
+static	0x800114C0	func_800114C0	V1	report:wave2/musyx	14
+static	0x80011848	func_80011848	V1	report:wave2/musyx	0
+static	0x80011894	func_80011894	V2	report:wave2/musyx	197948
+static	0x800118C0	func_800118C0	VACUOUS	report:wave2/musyx	197948
+static	0x80011910	func_80011910	V1	report:wave2/musyx	197948
+static	0x800119E0	func_800119E0	V2	report:wave2/musyx	197948
+static	0x80011A10	func_80011A10	V3	report:wave2/musyx	57963
+static	0x80011A3C	func_80011A3C	V3	report:wave2/musyx	6867
+static	0x80011A64	func_80011A64	V1	report:wave2/musyx	3962703
+static	0x80011C1C	func_80011C1C	V3	report:wave2/musyx	57963
+static	0x80011C84	func_80011C84	V3	report:wave2/musyx	57963
+static	0x80011CD8	func_80011CD8	VACUOUS	report:wave2/musyx	197948
+static	0x80011D24	func_80011D24	V2	report:wave2/musyx	197948
+static	0x80011D74	func_80011D74	V1	report:wave2/musyx	3962703
+static	0x80011F60	func_80011F60	V1	report:wave2/musyx	14
+static	0x800121BC	func_800121BC	V2	report:wave2/musyx	0
+static	0x80012200	func_80012200	V3	report:wave2/musyx	197948
+static	0x80012234	func_80012234	V1	report:wave2/musyx	3962703
+static	0x800123A8	func_800123A8	V1	report:wave2/musyx	14
+static	0x8001261C	func_8001261C	V2	report:wave2/musyx	0
+static	0x80012660	func_80012660	V1	report:wave2/musyx	12547
+static	0x80012730	func_80012730	V3	report:wave2/musyx	4066866
+static	0x80012D18	func_80012D18	V1	report:wave2/musyx	3962703
+static	0x80013964	func_80013964	V2	report:wave2/musyx	197948
+static	0x800139D4	func_800139D4	V1	report:wave2/musyx	378987
+static	0x80013C84	func_80013C84	V1	report:wave2/musyx	197948
+static	0x80013D70	func_80013D70	V1	report:wave2/musyx	378987
+static	0x80013DEC	func_80013DEC	V2	report:wave2/musyx	197962
+static	0x800140F8	func_800140F8	V2	report:wave2/musyx	14
+static	0x80014140	func_80014140	UNTESTED	report:wave2/musyx	0
+static	0x80014198	func_80014198	V1	report:wave2/musyx	14
+static	0x80014374	func_80014374	V1	report:wave2/musyx	14
+static	0x800143C0	func_800143C0	V1	report:wave2/musyx	14
+static	0x80014434	func_80014434	UNTESTED	report:wave2/musyx	0
+static	0x80014488	func_80014488	UNTESTED	report:wave2/musyx	0
+static	0x800144F0	func_800144F0	UNTESTED	report:wave2/musyx	0
+static	0x80014550	func_80014550	VACUOUS	report:wave2/musyx	14
+static	0x80014594	func_80014594	V1	report:wave2/musyx	585626
+static	0x800145DC	func_800145DC	V1	report:wave2/musyx	585626
+static	0x80014624	func_80014624	V2	report:wave2/musyx	197962
+static	0x80014650	func_80014650	V2	report:wave2/musyx	197962
+static	0x8001467C	func_8001467C	V3	report:wave2/musyx	5529212
+static	0x800146AC	func_800146AC	VACUOUS	report:wave2/musyx	0
+static	0x800146B4	func_800146B4	V1	report:wave2/musyx	57963
+static	0x8001489C	func_8001489C	V1	report:wave2/musyx	6867
+static	0x800148F8	func_800148F8	V1	report:wave2/musyx	928
+static	0x800149BC	func_800149BC	V2	report:wave2/musyx	57963
+static	0x800149DC	func_800149DC	V3	report:wave2/musyx	399
+static	0x80014A04	func_80014A04	UNTESTED	report:wave2/musyx	0
+static	0x80014A0C	func_80014A0C	V3	report:wave2/musyx	2025250
+static	0x80014A74	func_80014A74	V3	report:wave2/musyx	2025250
+static	0x80014AF0	func_80014AF0	V1	report:wave2/musyx	44624
+static	0x80014B3C	func_80014B3C	V1	report:wave2/musyx	264
+static	0x80014BB0	func_80014BB0	UNTESTED	report:wave2/musyx	0
+static	0x80014BD8	func_80014BD8	VACUOUS	report:wave2/musyx	0
+static	0x80014BF8	func_80014BF8	VACUOUS	report:wave2/musyx	0
+static	0x80014C18	func_80014C18	UNTESTED	report:wave2/musyx	0
+static	0x80014C40	func_80014C40	UNTESTED	report:wave2/musyx	0
+static	0x80014C60	func_80014C60	UNTESTED	report:wave2/musyx	0
+static	0x80014CAC	func_80014CAC	VACUOUS	report:wave2/musyx	98
+static	0x80014CF4	func_80014CF4	VACUOUS	report:wave2/musyx	14
+static	0x80014CFC	func_80014CFC	VACUOUS	report:wave2/musyx	2342
+static	0x80014D08	func_80014D08	VACUOUS	report:wave2/musyx	476
+static	0x80014D14	func_80014D14	VACUOUS	report:wave2/musyx	189488
+static	0x80014D1C	func_80014D1C	V2	report:wave2/musyx	0
+static	0x80014D30	func_80014D30	UNTESTED	report:wave2/musyx	0
+static	0x80014E00	func_80014E00	VACUOUS	report:wave2/musyx	0
+static	0x80014E10	func_80014E10	V2	report:wave2/musyx	14
+static	0x80014E1C	func_80014E1C	V1	report:wave2/musyx	2381
+static	0x80014E64	func_80014E64	VACUOUS	report:wave2/musyx	2354
+static	0x80014E90	func_80014E90	VACUOUS	report:wave2/musyx	27
+static	0x80014EBC	func_80014EBC	UNTESTED	report:wave2/musyx	0
+static	0x80014EE8	func_80014EE8	UNTESTED	report:wave2/musyx	0
+static	0x80014F14	func_80014F14	V1	report:wave2/musyx	98
+static	0x80014F80	func_80014F80	VACUOUS	report:wave2/musyx	98
+static	0x80014FEC	func_80014FEC	VACUOUS	report:wave2/musyx	98
+static	0x80015058	func_80015058	VACUOUS	report:wave2/musyx	98
+static	0x800150C8	func_800150C8	V1	report:wave2/musyx	28
+static	0x80015120	func_80015120	V1	report:wave2/musyx	28
+static	0x80015178	func_80015178	VACUOUS	report:wave2/musyx	28
+static	0x800151D0	func_800151D0	VACUOUS	report:wave2/musyx	28
+static	0x80015228	func_80015228	V1	report:wave2/musyx	98
+static	0x800152A8	func_800152A8	V1	report:wave2/musyx	28
+static	0x80015318	func_80015318	V2	report:wave2/musyx	56
+static	0x80015348	func_80015348	V2	report:wave2/musyx	0
+static	0x8001536C	func_8001536C	V1	report:wave2/musyx	98
+static	0x800154A4	func_800154A4	V1	report:wave2/musyx	28
+static	0x80015574	func_80015574	UNTESTED	report:wave2/musyx	0
+static	0x8001558C	func_8001558C	VACUOUS	report:wave2/musyx	42
+static	0x800156E8	func_800156E8	V2	report:wave2/musyx	42
+static	0x80015720	func_80015720	UNTESTED	report:wave2/musyx	0
+static	0x800158D8	func_800158D8	UNTESTED	report:wave2/musyx	0
+static	0x80015A0C	func_80015A0C	UNTESTED	report:wave2/musyx	0
+static	0x80015C0C	func_80015C0C	UNTESTED	report:wave2/musyx	0
+static	0x80015D68	func_80015D68	V1	report:wave2/musyx	27
+static	0x80015F28	func_80015F28	V1	report:wave2/musyx	16
+static	0x8001605C	func_8001605C	V1	report:wave2/musyx	98
+static	0x800161A0	func_800161A0	UNTESTED	report:wave2/musyx	0
+static	0x800162AC	func_800162AC	V1	report:wave2/musyx	2342
+static	0x800163A8	func_800163A8	V1	report:wave2/musyx	476
+static	0x800164D0	func_800164D0	V1	report:wave2/musyx	56
+static	0x8001661C	func_8001661C	VACUOUS	report:wave2/musyx	0
+static	0x8001671C	func_8001671C	V1	report:wave2/musyx	2354
+static	0x80016998	func_80016998	V1	report:wave2/musyx	478
+static	0x80016BF8	func_80016BF8	V3	report:wave2/musyx	209665
+static	0x80016C20	func_80016C20	V1	report:wave2/musyx	57963
+static	0x80016CE0	func_80016CE0	V3	report:wave2/musyx	358071
+static	0x80016CF0	func_80016CF0	V1	report:wave2/musyx	57963
+static	0x80016E40	func_80016E40	V3	report:wave2/musyx	6491
+static	0x80016E68	func_80016E68	V3	report:wave2/musyx	12522
+static	0x80016EE0	func_80016EE0	UNTESTED	report:wave2/musyx	0
+static	0x80016F58	func_80016F58	UNTESTED	report:wave2/musyx	0
+static	0x80016F80	func_80016F80	VACUOUS	report:wave2/musyx	0
+static	0x80017018	func_80017018	V2	report:wave2/musyx	31332
+static	0x80017040	func_80017040	V1	report:wave2/musyx	3734
+static	0x80017108	func_80017108	V2	report:wave2/musyx	14
+static	0x800171C0	func_800171C0	V1	report:wave2/musyx	14
+static	0x8001729C	func_8001729C	V1	report:wave2/musyx	28
+static	0x8001734C	func_8001734C	V3	report:wave2/musyx	28
+static	0x800173B4	func_800173B4	V1	report:wave2/musyx	54229
+static	0x80017410	func_80017410	V1	report:wave2/musyx	0
+static	0x80017470	func_80017470	V3	report:wave2/musyx	53791
+static	0x800174D0	func_800174D0	V3	report:wave2/musyx	53855
+static	0x80017540	func_80017540	V3	report:wave2/musyx	182540
+static	0x800175A8	func_800175A8	V2	report:wave2/musyx	14
+static	0x800175B4	func_800175B4	V1	report:wave2/musyx	42
+static	0x80017644	func_80017644	VACUOUS	report:wave2/musyx	28
+static	0x80017720	func_80017720	VACUOUS	report:wave2/musyx	1650
+static	0x800177EC	func_800177EC	UNTESTED	report:wave2/musyx	0
+static	0x80017824	func_80017824	UNTESTED	report:wave2/musyx	0
+static	0x8001785C	func_8001785C	V2	report:wave2/musyx	84
+static	0x800178B0	func_800178B0	V1	report:wave2/musyx	42
+static	0x80017D38	func_80017D38	V1	report:wave2/musyx	182540
+static	0x800180A0	func_800180A0	V1	report:wave2/musyx	182540
+static	0x80018184	func_80018184	V3	report:wave2/musyx	182540
+static	0x8001824C	func_8001824C	VACUOUS	report:wave2/musyx	182540
+static	0x80018448	func_80018448	VACUOUS	report:wave2/musyx	182540
+static	0x80018634	func_80018634	V1	report:wave2/musyx	182540
+static	0x8001897C	func_8001897C	VACUOUS	report:wave2/musyx	182540
+static	0x80018A30	func_80018A30	VACUOUS	report:wave2/musyx	182540
+static	0x80018AEC	func_80018AEC	VACUOUS	report:wave2/musyx	182540
+static	0x80018B3C	func_80018B3C	V3	report:wave2/musyx	4
+static	0x80018B8C	func_80018B8C	UNTESTED	report:wave2/musyx	0
+static	0x80018BEC	func_80018BEC	UNTESTED	report:wave2/musyx	0
+static	0x80018C2C	func_80018C2C	VACUOUS	report:wave2/musyx	0
+static	0x80018D00	func_80018D00	UNTESTED	report:wave2/musyx	0
+static	0x80018D40	func_80018D40	VACUOUS	report:wave2/musyx	28
+static	0x80018E2C	func_80018E2C	V1	report:wave2/musyx	28
+static	0x80018E6C	func_80018E6C	V2	report:wave2/musyx	0
+static	0x80018EB4	func_80018EB4	UNTESTED	report:wave2/musyx	0
+static	0x80018F20	func_80018F20	V1	report:wave2/musyx	0
+static	0x80018FA4	func_80018FA4	UNTESTED	report:wave2/musyx	0
+static	0x80018FEC	func_80018FEC	VACUOUS	report:wave2/musyx	0
+static	0x8001906C	func_8001906C	UNTESTED	report:wave2/musyx	0
+static	0x800190AC	func_800190AC	V1	report:wave2/musyx	0
+static	0x80019144	func_80019144	UNTESTED	report:wave2/musyx	0
+static	0x80019194	func_80019194	VACUOUS	report:wave2/musyx	0
+static	0x80019370	func_80019370	UNTESTED	report:wave2/musyx	0
+static	0x800193C8	func_800193C8	UNTESTED	report:wave2/musyx	0
+static	0x80019420	func_80019420	UNTESTED	report:wave2/musyx	0
+static	0x80019490	func_80019490	UNTESTED	report:wave2/musyx	0
+static	0x80019850	func_80019850	UNTESTED	report:wave2/musyx	0
+static	0x8001989C	func_8001989C	UNTESTED	report:wave2/musyx	0
+static	0x800198C8	func_800198C8	V1	report:wave2/musyx	189488
+static	0x800199F4	func_800199F4	V3	report:wave2/musyx	14
+static	0x80019A60	func_80019A60	VACUOUS	report:wave2/musyx	56
+static	0x80019AA8	func_80019AA8	UNTESTED	report:wave2/musyx	0
+static	0x80019AD4	func_80019AD4	VACUOUS	report:wave2/musyx	2025250
+static	0x80019BE4	func_80019BE4	UNTESTED	report:wave2/musyx	0
+static	0x80019C8C	func_80019C8C	UNTESTED	report:wave2/musyx	0
+static	0x80019ED0	func_80019ED0	VACUOUS	report:wave2/musyx	57963
+static	0x80019F48	func_80019F48	UNTESTED	report:wave2/musyx	0
+static	0x8001A270	func_8001A270	V1	report:wave2/musyx	57963
+static	0x8001A5D8	func_8001A5D8	VACUOUS	report:wave2/musyx	2025250
+static	0x8001A658	func_8001A658	V3	report:wave2/musyx	189488
+static	0x8001B154	func_8001B154	V1	report:wave2/musyx	189488
+static	0x8001B1D0	func_8001B1D0	V1	report:wave2/musyx	3734
+static	0x8001B29C	func_8001B29C	VACUOUS	report:wave2/musyx	131641
+static	0x8001B3A0	func_8001B3A0	VACUOUS	report:wave2/musyx	130376
+static	0x8001B4A4	func_8001B4A4	VACUOUS	report:wave2/musyx	118780
+static	0x8001B5F4	func_8001B5F4	VACUOUS	report:wave2/musyx	0
+static	0x8001B744	func_8001B744	UNTESTED	report:wave2/musyx	0
+static	0x8001B7C0	func_8001B7C0	VACUOUS	report:wave2/musyx	195718
+static	0x8001B8C4	func_8001B8C4	V1	report:wave2/musyx	55892
+static	0x8001B968	func_8001B968	UNTESTED	report:wave2/musyx	0
+static	0x8001B9F8	func_8001B9F8	V1	report:wave2/musyx	339
+static	0x8001BDB8	func_8001BDB8	VACUOUS	report:wave2/musyx	182540
+static	0x8001BE14	func_8001BE14	V1	report:wave2/musyx	0
+static	0x8001C19C	func_8001C19C	V1	report:wave2/musyx	0
+static	0x8001C1D8	func_8001C1D8	V2	report:wave2/musyx	14
+static	0x8001C390	func_8001C390	V3	report:wave2/musyx	14
+static	0x8001C3CC	func_8001C3CC	VACUOUS	report:wave2/musyx	197948
+static	0x8001C508	func_8001C508	VACUOUS	report:wave2/musyx	197948
+static	0x8001C580	func_8001C580	UNTESTED	report:wave2/musyx	0
+static	0x8001C770	func_8001C770	UNTESTED	report:wave2/musyx	0
+static	0x8001C77C	func_8001C77C	UNTESTED	report:wave2/musyx	0
+static	0x8001C7F4	func_8001C7F4	UNTESTED	report:wave2/musyx	0
+static	0x8001C860	func_8001C860	V3	report:wave2/musyx	0
+static	0x8001CC9C	func_8001CC9C	UNTESTED	report:wave2/musyx	0
+static	0x8001CCC0	func_8001CCC0	UNTESTED	report:wave2/musyx	0
+static	0x8001CCDC	func_8001CCDC	UNTESTED	report:wave2/musyx	0
+static	0x8001D084	func_8001D084	UNTESTED	report:wave2/musyx	0
+static	0x8001D0F0	func_8001D0F0	UNTESTED	report:wave2/musyx	0
+static	0x8001D1C0	func_8001D1C0	UNTESTED	report:wave2/musyx	0
+static	0x8001D1F4	func_8001D1F4	UNTESTED	report:wave2/musyx	0
+static	0x8001D3F0	func_8001D3F0	UNTESTED	report:wave2/musyx	0
+static	0x8001D460	func_8001D460	UNTESTED	report:wave2/musyx	0
+static	0x8001D4CC	func_8001D4CC	UNTESTED	report:wave2/musyx	0
+static	0x8001D518	func_8001D518	UNTESTED	report:wave2/musyx	0
+static	0x8001D578	func_8001D578	VACUOUS	report:wave2/musyx	0
+static	0x8001D5C0	func_8001D5C0	UNTESTED	report:wave2/musyx	0
+static	0x8001D660	func_8001D660	UNTESTED	report:wave2/musyx	0
+static	0x8001D764	func_8001D764	UNTESTED	report:wave2/musyx	0
+static	0x8001D8B0	func_8001D8B0	UNTESTED	report:wave2/musyx	0
+static	0x8001D928	func_8001D928	VACUOUS	report:wave2/musyx	197962
+static	0x8001D944	func_8001D944	UNTESTED	report:wave2/musyx	0
+static	0x8001DA74	func_8001DA74	UNTESTED	report:wave2/musyx	0
+static	0x8001DC08	func_8001DC08	VACUOUS	report:wave2/musyx	197962
+static	0x8001DDE0	func_8001DDE0	VACUOUS	report:wave2/musyx	197962
+static	0x8001E0C0	func_8001E0C0	VACUOUS	report:wave2/musyx	14
+static	0x8001E0D4	func_8001E0D4	UNTESTED	report:wave2/musyx	0
+static	0x8001E0E0	func_8001E0E0	V1	report:wave2/musyx	2025250
+static	0x8001E440	func_8001E440	V1	report:wave2/musyx	330608
+static	0x8001E50C	func_8001E50C	V1	report:wave2/musyx	2025250
+static	0x8001E688	func_8001E688	V1	report:wave2/musyx	9827619
+static	0x8001E740	func_8001E740	UNTESTED	report:wave2/musyx	0
+static	0x8001E768	func_8001E768	UNTESTED	report:wave2/musyx	0
+static	0x8001E790	func_8001E790	V3	report:wave2/musyx	94
+static	0x8001E7BC	func_8001E7BC	V2	report:wave2/musyx	744913
+static	0x8001E864	func_8001E864	VACUOUS	report:wave2/musyx	135012
+static	0x8001E930	func_8001E930	V3	report:wave2/musyx	26885
+static	0x8001E940	func_8001E940	UNTESTED	report:wave2/musyx	0
+static	0x8001E9A0	func_8001E9A0	V2	report:wave2/musyx	11574
+static	0x8001E9B0	func_8001E9B0	V1	report:wave2/musyx	14
+static	0x8001EAA0	func_8001EAA0	VACUOUS	report:wave2/musyx	1858135
+static	0x8001EAEC	func_8001EAEC	V1	report:wave2/musyx	57963
+static	0x8001EB10	func_8001EB10	V1	report:wave2/musyx	68907
+static	0x8001ECE0	func_8001ECE0	V1	report:wave2/musyx	57963
+static	0x8001EDF4	func_8001EDF4	VACUOUS	report:wave2/musyx	1858135
+static	0x8001EE34	func_8001EE34	V2	report:wave2/musyx	14
+static	0x8001EE9C	func_8001EE9C	VACUOUS	report:wave2/musyx	10944
+static	0x8001EF8C	func_8001EF8C	V1	report:wave2/musyx	57963
+static	0x8001F13C	func_8001F13C	V2	report:wave2/musyx	57963
+static	0x8001F6EC	func_8001F6EC	V1	report:wave2/musyx	10944
+static	0x8001F7EC	func_8001F7EC	V1	report:wave2/musyx	14
+static	0x8001F864	func_8001F864	V2	report:wave2/musyx	14
+static	0x8001F898	func_8001F898	V1	report:wave2/musyx	0
+static	0x8001F954	func_8001F954	UNTESTED	report:wave2/musyx	0
+static	0x8001F9D0	func_8001F9D0	V2	report:wave2/musyx	264
+static	0x8001FA18	func_8001FA18	V1	report:wave2/musyx	292
+static	0x8001FAE4	func_8001FAE4	V1	report:wave2/musyx	0
+static	0x8001FBB0	func_8001FBB0	UNTESTED	report:wave2/musyx	0
+static	0x8001FD2C	func_8001FD2C	UNTESTED	report:wave2/musyx	0
+static	0x8001FE58	func_8001FE58	V1	report:wave2/musyx	2037
+static	0x8001FEA4	func_8001FEA4	V1	report:wave2/musyx	195718
+static	0x8001FEF8	func_8001FEF8	UNTESTED	report:wave2/musyx	0
+static	0x8001FF4C	func_8001FF4C	VACUOUS	report:wave2/musyx	130376
+static	0x8001FFA0	func_8001FFA0	V1	report:wave2/musyx	118780
+static	0x8001FFF4	func_8001FFF4	VACUOUS	report:wave2/musyx	131641
+static	0x80020048	func_80020048	UNTESTED	report:wave2/musyx	0
+static	0x80020174	func_80020174	V1	report:wave2/musyx	3734
+static	0x800201D0	func_800201D0	VACUOUS	report:wave2/musyx	1225436
+static	0x80020200	func_80020200	UNTESTED	report:wave2/musyx	0
+static	0x8002021C	func_8002021C	UNTESTED	report:wave2/musyx	0
+static	0x80020274	func_80020274	V1	report:wave2/musyx	0
+static	0x800202C4	func_800202C4	VACUOUS	report:wave2/musyx	0
+static	0x80020370	func_80020370	UNTESTED	report:wave2/musyx	0
+static	0x800203EC	func_800203EC	UNTESTED	report:wave2/musyx	0
+static	0x8002043C	func_8002043C	V1	report:wave2/musyx	14
+static	0x80020494	func_80020494	V1	report:wave2/musyx	311
+static	0x80020518	func_80020518	VACUOUS	report:wave2/musyx	15
+static	0x80020528	func_80020528	UNTESTED	report:wave2/musyx	0
+static	0x80020558	func_80020558	VACUOUS	report:wave2/musyx	0
+static	0x80020598	func_80020598	V1	report:wave2/musyx	14
+static	0x800205E4	func_800205E4	V2	report:wave2/musyx	0
+static	0x80020610	func_80020610	V1	report:wave2/musyx	904528
+static	0x800206AC	func_800206AC	UNTESTED	report:wave2/musyx	0
+static	0x80020820	func_80020820	V1	report:wave2/musyx	4406
+static	0x80020A04	func_80020A04	V1	report:wave2/musyx	16895875
+static	0x80020DA8	func_80020DA8	UNTESTED	report:wave2/musyx	0
+static	0x80020F4C	func_80020F4C	V1	report:wave2/musyx	78215
+static	0x80020F98	func_80020F98	V3	report:wave2/musyx	57963
+static	0x80020FDC	func_80020FDC	VACUOUS	report:wave2/musyx	2029656
+static	0x80021028	func_80021028	VACUOUS	report:wave2/musyx	54229
+static	0x8002106C	func_8002106C	VACUOUS	report:wave2/musyx	57963
+static	0x80021150	func_80021150	VACUOUS	report:wave2/musyx	16895875
+static	0x80021428	func_80021428	VACUOUS	report:wave2/musyx	2025250
+static	0x80021448	func_80021448	VACUOUS	report:wave2/musyx	2010002
+static	0x80021468	func_80021468	VACUOUS	report:wave2/musyx	2010002
+static	0x80021488	func_80021488	VACUOUS	report:wave2/musyx	2004708
+static	0x800214A8	func_800214A8	VACUOUS	report:wave2/musyx	2025250
+static	0x800214C8	func_800214C8	VACUOUS	report:wave2/musyx	744913
+static	0x800214E8	func_800214E8	VACUOUS	report:wave2/musyx	2025250
+static	0x80021508	func_80021508	VACUOUS	report:wave2/musyx	2025250
+static	0x80021528	func_80021528	VACUOUS	report:wave2/musyx	2025250
+static	0x80021548	func_80021548	VACUOUS	report:wave2/musyx	0
+static	0x800215A8	func_800215A8	UNTESTED	report:wave2/musyx	0
+static	0x8002165C	func_8002165C	UNTESTED	report:wave2/musyx	0
+static	0x80021700	func_80021700	UNTESTED	report:wave2/musyx	0
+static	0x80021764	func_80021764	VACUOUS	report:wave2/musyx	15846
+static	0x800217E4	func_800217E4	V1	report:wave2/musyx	57963
+static	0x80021844	func_80021844	V1	report:wave2/musyx	68907
+static	0x800218CC	func_800218CC	V2	report:wave2/musyx	14
+static	0x8002193C	func_8002193C	V3	report:wave2/musyx	82234
+static	0x80021B9C	func_80021B9C	V3	report:wave2/musyx	66388
+static	0x80021BC0	func_80021BC0	V2	report:wave2/musyx	10680
+static	0x80021BF0	func_80021BF0	V1	report:wave2/musyx	0
+static	0x80021C58	func_80021C58	V3	report:wave2/musyx	0
+static	0x80021CDC	func_80021CDC	V3	report:wave2/musyx	0
+static	0x80021D5C	func_80021D5C	V2	report:wave2/musyx	0
+static	0x80021DF8	func_80021DF8	V3	report:wave2/musyx	0
+static	0x80021E74	func_80021E74	V3	report:wave2/musyx	0
+static	0x80021F08	func_80021F08	V3	report:wave2/musyx	0
+static	0x80021F68	func_80021F68	VACUOUS	report:wave2/musyx	0
+static	0x80021F84	func_80021F84	V1	report:wave2/musyx	0
+static	0x80022160	func_80022160	V3	report:wave2/musyx	0
+static	0x80022324	func_80022324	VACUOUS	report:wave2/musyx	0
+static	0x800223D0	func_800223D0	V1	report:wave2/musyx	5129
+static	0x8002243C	func_8002243C	V3	report:wave2/musyx	8600
+static	0x8002245C	func_8002245C	V1	report:wave2/musyx	3592
+static	0x800224B0	func_800224B0	V3	report:wave2/musyx	0
+static	0x80022514	func_80022514	V3	report:wave2/musyx	0
+static	0x80022580	func_80022580	V3	report:wave2/musyx	0
+static	0x800225AC	func_800225AC	V3	report:wave2/musyx	0
+static	0x800225DC	func_800225DC	V3	report:wave2/musyx	0
+static	0x800225FC	func_800225FC	V1	report:wave2/musyx	186
+static	0x80022678	func_80022678	V3	report:wave2/musyx	15660
+static	0x8002279C	func_8002279C	V2	report:wave2/musyx	0
+static	0x80022874	func_80022874	V1	report:wave2/musyx	57963
+static	0x80022A40	func_80022A40	V3	report:wave2/musyx	6867
+static	0x80022A78	func_80022A78	V3	report:wave2/musyx	399
+static	0x80022A98	func_80022A98	V3	report:wave2/musyx	8053
+static	0x80022C58	func_80022C58	V3	report:wave2/musyx	0
+static	0x80022CD4	func_80022CD4	V1	report:wave2/musyx	0
+static	0x80022F24	func_80022F24	V1	report:wave2/musyx	928
+static	0x8002300C	func_8002300C	V3	report:wave2/musyx	0
+static	0x800230B0	func_800230B0	V1	report:wave2/musyx	0
+static	0x80023190	func_80023190	V3	report:wave2/musyx	0
+static	0x8002321C	func_8002321C	V1	report:wave2/musyx	11594
+static	0x800232A4	func_800232A4	V3	report:wave2/musyx	20
+static	0x800233B0	func_800233B0	V1	report:wave2/musyx	11574
+static	0x80023520	func_80023520	V3	report:wave2/musyx	7787
+static	0x80023544	func_80023544	V2	report:wave2/musyx	3787
+static	0x80023564	func_80023564	V1	report:wave2/musyx	94
+static	0x80023710	func_80023710	V3	report:wave2/musyx	0
+static	0x80023734	func_80023734	V3	report:wave2/musyx	0
+static	0x80023754	func_80023754	UNTESTED	report:wave2/musyx	0
+static	0x80023818	func_80023818	V3	report:wave2/musyx	0
+static	0x80023844	func_80023844	V3	report:wave2/musyx	0
+static	0x80023870	func_80023870	V3	report:wave2/musyx	0
+static	0x8002389C	func_8002389C	V3	report:wave2/musyx	0
+static	0x800238C8	func_800238C8	V3	report:wave2/musyx	0
+static	0x800238F4	func_800238F4	V3	report:wave2/musyx	0
+static	0x80023920	func_80023920	V3	report:wave2/musyx	0
+static	0x8002394C	func_8002394C	V3	report:wave2/musyx	0
+static	0x80023978	func_80023978	V3	report:wave2/musyx	0
+static	0x800239A4	func_800239A4	V2	report:wave2/musyx	0
+static	0x80023AD4	func_80023AD4	UNTESTED	report:wave2/musyx	0
+static	0x80023B50	func_80023B50	UNTESTED	report:wave2/musyx	0
+static	0x80023BDC	func_80023BDC	V1	report:wave2/musyx	0
+static	0x80023D70	func_80023D70	V3	report:wave2/musyx	0
+static	0x80023DB8	func_80023DB8	V3	report:wave2/musyx	0
+static	0x80023E9C	func_80023E9C	V3	report:wave2/musyx	2023515
+static	0x80024988	func_80024988	V1	report:wave2/musyx	57963
+static	0x80024BF0	func_80024BF0	UNTESTED	report:wave2/musyx	0
+static	0x80024C9C	func_80024C9C	UNTESTED	report:wave2/musyx	0
+static	0x80024D04	func_80024D04	UNTESTED	report:wave2/musyx	0
+static	0x80024D74	func_80024D74	UNTESTED	report:wave2/musyx	0
+static	0x80024FB0	func_80024FB0	VACUOUS	report:wave2/musyx	0
+static	0x80024FD4	func_80024FD4	UNTESTED	report:wave2/musyx	0
+static	0x8002506C	func_8002506C	UNTESTED	report:wave2/musyx	0
+static	0x800250AC	func_800250AC	V2	report:wave2/musyx	0
+static	0x800250F0	func_800250F0	UNTESTED	report:wave2/musyx	0
+static	0x80025120	func_80025120	UNTESTED	report:wave2/musyx	0
+static	0x80025150	func_80025150	UNTESTED	report:wave2/musyx	0
+static	0x8002517C	func_8002517C	V2	report:wave2/musyx	0
+static	0x800251A8	func_800251A8	UNTESTED	report:wave2/musyx	0
+static	0x80025264	func_80025264	UNTESTED	report:wave2/musyx	0
+static	0x800252AC	func_800252AC	UNTESTED	report:wave2/musyx	0
+static	0x800254D4	func_800254D4	VACUOUS	report:wave2/musyx	0
+static	0x80025594	func_80025594	UNTESTED	report:wave2/musyx	0
+static	0x800255F0	func_800255F0	UNTESTED	report:wave2/musyx	0
+static	0x80025670	func_80025670	UNTESTED	report:wave2/musyx	0
+static	0x8002574C	func_8002574C	VACUOUS	report:wave2/musyx	0
+static	0x800259A8	func_800259A8	UNTESTED	report:wave2/musyx	0
+static	0x80025AB4	func_80025AB4	UNTESTED	report:wave2/musyx	0
+static	0x80025C68	func_80025C68	UNTESTED	report:wave2/musyx	0
+static	0x80025D84	func_80025D84	VACUOUS	report:wave2/musyx	0
+static	0x80025DC0	func_80025DC0	VACUOUS	report:wave2/musyx	0
+static	0x80025EB0	func_80025EB0	V1	report:wave2/musyx	0
+static	0x80025F74	func_80025F74	UNTESTED	report:wave2/musyx	0
+static	0x800262BC	func_800262BC	UNTESTED	report:wave2/musyx	0
+static	0x80026328	func_80026328	UNTESTED	report:wave2/musyx	0
+static	0x80026348	func_80026348	UNTESTED	report:wave2/musyx	0
+static	0x80026360	func_80026360	V3	report:wave2/musyx	0
+static	0x80026558	func_80026558	V2	report:wave2/musyx	0
+static	0x80026640	func_80026640	V3	report:wave2/musyx	0
+static	0x800268D0	func_800268D0	V3	report:wave2/musyx	0
+static	0x800277D0	func_800277D0	V3	report:wave2/musyx	0
+static	0x800278C4	func_800278C4	V2	report:wave2/musyx	0
+static	0x80027B44	func_80027B44	V3	report:wave2/musyx	0
+static	0x8002C5E0	func_8002C5E0	V3	report:wave2/musyx	4035639
+game	0x80086A50	func_80086A50	V1	report:wave1	2957553
+game	0x8008705C	func_8008705C	V1	report:wave1	5404246
+game	0x80087110	func_80087110	V1	report:wave2/world	7712170
+game	0x80087804	func_80087804	V2	report:wave1	4953396
+game	0x800878E0	func_800878E0	V3	report:wave1	4798891
+game	0x80087A08	object_render	V1	report:wave1	3858270
+game	0x8008A148	func_8008A148	V1	report:wave1	3850328
+game	0x8008A38C	func_8008A38C	V2	report:wave1	599439
+game	0x8008A3E4	func_8008A3E4	V2	report:wave1	3325309
+game	0x8008A46C	func_8008A46C	V1	report:wave1	374365
+game	0x8008A644	func_8008A644	V3	report:wave1	163596
+game	0x8008A6A4	func_8008A6A4	VACUOUS	report:wave1	0
+game	0x8008A6D0	sync_release_video	V2	report:wave1	0
+game	0x8008A6FC	func_8008A6FC	VACUOUS	report:wave1	0
+game	0x8008A704	func_8008A704	V2	report:wave1	31811
+game	0x8008A774	func_8008A774	VACUOUS	report:wave1	0
+game	0x8008A77C	audio_queue_process	V1	report:wave1	0
+game	0x8008AA20	controller_rumble_thunk	V2	report:wave1	0
+game	0x8008AA40	dma_wait_complete	V1	report:wave1	0
+game	0x8008ABE4	func_8008ABE4	VACUOUS	report:wave1	122836
+game	0x8008AC74	task_complete_signal	V2	report:wave1	0
+game	0x8008AD04	func_8008AD04	V3	report:wave1	2019018
+game	0x8008AD48	race_load_cmp_name4	VACUOUS	report:wave1	33
+game	0x8008AD6C	func_8008AD6C	V3	report:wave2/loop	0
+game	0x8008AE10	func_8008AE10	V3	report:wave1	0
+game	0x8008AE2C	func_8008AE2C	VACUOUS	report:wave1	0
+game	0x8008AE48	func_8008AE48	V3	report:wave1	0
+game	0x8008AE64	func_8008AE64	VACUOUS	report:wave1	0
+game	0x8008AE8C	model_data_load	V2	report:wave1	1716408
+game	0x8008B000	func_8008B000	V1	report:wave1	10661
+game	0x8008B0D8	model_transform_setup	V3	report:wave1	2909809
+game	0x8008B26C	model_bounds_calc	V2	report:wave1	1725845
+game	0x8008B2B4	func_8008B2B4	V3	report:wave1	0
+game	0x8008B2E4	func_8008B2E4	V3	report:wave1	4
+game	0x8008B32C	func_8008B32C	V3	report:wave1	657595
+game	0x8008B3A0	func_8008B3A0	VACUOUS	report:wave1	13500
+game	0x8008B3C8	race_vec_mag	V3	report:wave1	1554590
+game	0x8008B3F4	func_8008B3F4	VACUOUS	report:wave1	0
+game	0x8008B424	func_8008B424	VACUOUS	report:wave1	227474
+game	0x8008B474	vector_copy_scale	V3	report:wave1	226511
+game	0x8008B4C4	vector_normalize_length	V3	report:wave1	16642
+game	0x8008B640	func_8008B640	V3	report:wave1	8335
+game	0x8008B69C	physics_velocity_integrate_a	V1	report:wave1	932935
+game	0x8008B964	physics_velocity_integrate_b	VACUOUS	report:wave1	186587
+game	0x8008BA84	physics_velocity_integrate_c	V2	report:wave1	186587
+game	0x8008BB8C	physics_velocity_integrate_d	V2	report:wave1	186587
+game	0x8008BC94	physics_velocity_integrate_e	V2	report:wave1	186587
+game	0x8008BD9C	physics_velocity_integrate_f	V2	report:wave1	186587
+game	0x8008BEA4	func_8008BEA4	V1	report:wave1	221207
+game	0x8008C074	func_8008C074	V3	report:wave1	2580520
+game	0x8008C544	func_8008C544	V3	report:wave1	162556
+game	0x8008C5E0	func_8008C5E0	V3	report:wave1	301171
+game	0x8008C680	func_8008C680	VACUOUS	report:wave1	301171
+game	0x8008C720	func_8008C720	VACUOUS	report:wave1	151917
+game	0x8008C768	func_8008C768	VACUOUS	report:wave1	308003
+game	0x8008C874	func_8008C874	V3	report:wave1	0
+game	0x8008C884	entity_render_setup	UNPORTED	-	50266
+game	0x8008D084	func_8008D084	UNTESTED	report:wave1	0
+game	0x8008D098	func_8008D098	V3	report:wave1	0
+game	0x8008D0B0	func_8008D0B0	V3	report:wave1	0
+game	0x8008D0C0	func_8008D0C0	V3	report:wave1	46435
+game	0x8008D120	entity_process_main	V1	report:wave2/loop	221207
+game	0x8008D6B0	math_utility	V3	report:wave1	4307475
+game	0x8008D6FC	func_8008D6FC	V3	report:wave1	950625
+game	0x8008D764	euler_to_matrix	V3	report:wave1	869516
+game	0x8008D870	func_8008D870	V3	report:wave1	568069
+game	0x8008D8D8	matrix_scale_apply	V2	report:wave1	1181801
+game	0x8008D93C	anim_state_update	V1	report:wave2/world	884828
+game	0x8008E06C	func_8008E06C	V3	report:wave1	336190
+game	0x8008E098	func_8008E098	V3	report:wave1	0
+game	0x8008E0B8	func_8008E0B8	V1	report:wave1	113970
+game	0x8008E144	func_8008E144	V3	report:wave1	100053
+game	0x8008E19C	render_mode_select	V2	report:wave1	100531
+game	0x8008E26C	func_8008E26C	V3	report:wave1	100531
+game	0x8008E398	sign_extend_call	V2	report:wave1	2416
+game	0x8008E3C0	func_8008E3C0	V3	report:wave1	167916
+game	0x8008E408	func_8008E408	V3	report:wave1	0
+game	0x8008EA10	entity_spawn_init	KFAIL	report:wave2/loop	75128
+game	0x8008FFB8	func_8008FFB8	V2	report:wave1	0
+game	0x8008FFD0	func_8008FFD0	V2	report:wave1	90780
+game	0x8009002C	func_8009002C	V3	report:wave1	91794
+game	0x80090088	entity_spawn_callback	V3	report:wave1	91794
+game	0x80090228	sound_call_simple	V2	report:wave1	0
+game	0x80090254	sound_call_minimal	V2	report:wave1	2350
+game	0x80090284	func_80090284	V3	report:wave1	1357
+game	0x80090308	func_80090308	V3	report:wave2/loop	36
+game	0x80090770	func_80090770	V1	report:wave1	0
+game	0x8009079C	entity_transform_apply	V3	report:wave1	993
+game	0x800908A0	entity_physics_update	V1	report:wave2/vehicle	1209
+game	0x80090B68	entity_collision_detect	V2	report:wave1	527
+game	0x80090E9C	func_80090E9C	V3	report:wave1	1808564
+game	0x80090F44	func_80090F44	V3	report:wave1	1898574
+game	0x80090FEC	entity_update_callback	V1	report:wave2/vehicle	3627
+game	0x80091874	entity_anim_texture	V1	report:wave2/world	96350
+game	0x80091AF0	func_80091AF0	VACUOUS	report:wave1	0
+game	0x80091AF8	func_80091AF8	VACUOUS	report:wave1	0
+game	0x80091B00	func_80091B00	V3	report:wave1	450217
+game	0x80091BA8	func_80091BA8	V3	report:wave1	3044234
+game	0x80091BFC	func_80091BFC	VACUOUS	report:wave1	0
+game	0x80091C04	scheduler_recv	V3	report:wave1	155815
+game	0x80091CA4	entity_transform_calc	V3	report:wave1	1331389
+game	0x80091E5C	client_sync	V2	report:wave1	76883
+game	0x80091F34	entity_hierarchy_update	V3	report:wave1	0
+game	0x80091FBC	func_80091FBC	V1	report:wave1	478873
+game	0x8009211C	func_8009211C	V1	report:wave1	475134
+game	0x80092278	func_80092278	V3	report:wave1	3189
+game	0x80092360	entity_flags_apply	V3	report:wave1	1052
+game	0x80092484	func_80092484	V2	report:wave1	96380
+game	0x800924F4	buffer_swap	V1	report:wave2/world	96350
+game	0x80092B80	func_80092B80	V3	report:wave1	221337
+game	0x80092BC8	func_80092BC8	V3	report:wave1	0
+game	0x80092BF4	func_80092BF4	V3	report:wave1	0
+game	0x80092C58	entity_name_copy	VACUOUS	report:wave1	798536
+game	0x80092D80	func_80092D80	V3	report:wave1	2374338
+game	0x80092DCC	func_80092DCC	V3	report:wave1	17933
+game	0x80092E2C	string_copy_format	VACUOUS	report:wave1	17933
+game	0x80092FE0	func_80092FE0	V3	report:wave1	228477
+game	0x8009309C	func_8009309C	VACUOUS	report:wave1	0
+game	0x800930A4	entity_tick_main	V1	report:wave2/vehicle	70978
+game	0x80093B20	drone_ai_update	V1	report:wave2/vehicle	221207
+game	0x800947F0	func_800947F0	V2	report:wave1	95601
+game	0x80094888	audio_channel_setup	V1	report:wave2/musyx	11944
+game	0x800949D4	func_800949D4	VACUOUS	report:wave1	0
+game	0x80094A44	func_80094A44	VACUOUS	report:wave1	0
+game	0x80094A4C	func_80094A4C	VACUOUS	report:wave1	0
+game	0x80094A54	audio_channel_priority	UNTESTED	report:wave2/musyx	0
+game	0x80094C28	audio_volume_pan	V1	report:wave1	0
+game	0x80094D20	Input_SetPadEnabledFlag	V3	report:wave1	1485598
+game	0x80094D68	Input_SetPadSecondaryFlag	V2	report:wave1	1485598
+game	0x80094DB0	input_status_update	VACUOUS	report:wave1	1485598
+game	0x80094E00	Input_SetAnalogBounds	V2	report:wave1	1485598
+game	0x80094E88	Input_InitPadHandlers	V3	report:wave1	0
+game	0x80094EC8	Input_ApplyPadConfig	V3	report:wave1	1485598
+game	0x80094F88	input_new_data_wrapper	V3	report:wave1	91457
+game	0x80094FC4	func_80094FC4	VACUOUS	report:wave1	2949
+game	0x80094FE8	audio_channel_reset	V3	report:wave1	940
+game	0x8009508C	race_load_cmp_name	VACUOUS	report:wave1	2018980
+game	0x800950AC	func_800950AC	V3	report:wave1	831239
+game	0x80095120	validate_and_call	VACUOUS	report:wave1	332604
+game	0x80095154	sound_volume_helper	V1	report:wave1	0
+game	0x80095198	func_80095198	V2	report:wave1	0
+game	0x800951E0	sound_position_update	V1	report:wave2/musyx	1548632
+game	0x8009539C	draw_sprites	V3	report:wave1	9592187
+game	0x800953B4	func_800953B4	VACUOUS	report:wave1	0
+game	0x800953BC	func_800953BC	VACUOUS	report:wave1	0
+game	0x800953C4	func_800953C4	VACUOUS	report:wave1	0
+game	0x800953CC	audio_fade_control	V1	report:wave2/musyx	231706
+game	0x800954A0	func_800954A0	VACUOUS	report:wave1	0
+game	0x800954A8	gfx_setup_e700	V3	report:wave2/world	15
+game	0x80095528	music_track_control	V1	report:wave1	297
+game	0x800956BC	func_800956BC	VACUOUS	report:wave1	571025
+game	0x8009570C	audio_bus_route	V1	report:wave2/musyx	118969
+game	0x800957F8	func_800957F8	VACUOUS	report:wave1	0
+game	0x80095800	audio_effect_setup	V1	report:wave2/musyx	3139
+game	0x800958B8	func_800958B8	V3	report:wave1	36
+game	0x8009591C	func_8009591C	VACUOUS	report:wave1	0
+game	0x80095924	audio_timing_sync	V1	report:wave2/musyx	2097
+game	0x800959DC	audio_pitch_adjust	V3	report:wave1	869
+game	0x80095A24	sound_priority_set	V1	report:wave2/musyx	131055
+game	0x80095B10	audio_stream_control	V1	report:wave2/musyx	128481
+game	0x80095BFC	audio_buffer_manage	V1	report:wave2/musyx	192520
+game	0x80095CE8	func_80095CE8	V2	report:wave1	0
+game	0x80095CF4	func_80095CF4	VACUOUS	report:wave1	0
+game	0x80095CFC	func_80095CFC	VACUOUS	report:wave1	0
+game	0x80095D04	audio_state_save	V1	report:wave2/musyx	3880
+game	0x80095EB8	func_80095EB8	VACUOUS	report:wave1	0
+game	0x80095EC0	func_80095EC0	V3	report:wave1	4840
+game	0x80095EF4	func_80095EF4	V2	report:wave1	5292
+game	0x80095F8C	func_80095F8C	V2	report:wave1	5356
+game	0x80095FD8	audio_reverb_update	V3	report:wave1	2408
+game	0x800960CC	func_800960CC	VACUOUS	report:wave1	0
+game	0x800960D4	audio_effect_process	V2	report:wave1	1083
+game	0x80096130	race_load_slot_release	V1	report:wave2/musyx	840
+game	0x80096238	func_80096238	V3	report:wave1	28
+game	0x80096288	func_80096288	VACUOUS	report:wave1	8543194
+game	0x80096298	slot_value_get	VACUOUS	report:wave1	42
+game	0x800962D4	audio_loop_control	V2	report:wave1	1466
+game	0x8009638C	display_list_alloc	V3	report:wave1	743
+game	0x800963E8	display_list_traverse	V1	report:wave1	0
+game	0x800965BC	entity_render_mode	V3	report:wave1	2861
+game	0x800966D8	func_800966D8	V3	report:wave1	9674
+game	0x80096734	entity_lod_select	V1	report:wave2/vehicle	9674
+game	0x80096A00	entity_cull_check	V2	report:wave1	911
+game	0x80096B00	func_80096B00	V3	report:wave1	4679
+game	0x80096B5C	lookup_with_output	V1	report:wave1	4679
+game	0x80096BBC	func_80096BBC	V3	report:wave1	0
+game	0x80096C28	func_80096C28	V3	report:wave1	942
+game	0x80096CA8	func_80096CA8	V1	report:wave2/loop	1431
+game	0x8009715C	func_8009715C	VACUOUS	report:wave1	0
+game	0x80097164	func_80097164	V3	report:wave2/loop	1431
+game	0x800972BC	func_800972BC	VACUOUS	report:wave1	0
+game	0x800972C4	func_800972C4	V3	report:wave1	1431
+game	0x8009731C	audio_buffer_sync	V3	report:wave1	1418
+game	0x80097384	audio_helper	V1	report:wave1	2349
+game	0x80097468	func_80097468	KFAIL	report:wave1	0
+game	0x80097470	audio_dma_sync	V1	report:wave1	2059
+game	0x800974EC	audio_task_complete	V1	report:wave1	276
+game	0x8009768C	func_8009768C	VACUOUS	report:wave1	0
+game	0x80097694	func_80097694	VACUOUS	report:wave1	2068690
+game	0x80097798	audio_frame_sync	LANE	lane:docs/072-boot-main-loop.md:156	1417
+game	0x800979A0	func_800979A0	V2	report:wave2/loop	42
+game	0x80097AC4	func_80097AC4	VACUOUS	report:wave1	0
+game	0x80097ACC	func_80097ACC	VACUOUS	report:wave1	0
+game	0x80097AD4	func_80097AD4	VACUOUS	report:wave1	0
+game	0x80097ADC	func_80097ADC	VACUOUS	report:wave1	0
+game	0x80097AE4	func_80097AE4	VACUOUS	report:wave1	0
+game	0x80097AEC	func_80097AEC	VACUOUS	report:wave1	0
+game	0x80097AF4	func_80097AF4	VACUOUS	report:wave1	0
+game	0x80097AFC	MP_TargetSteerPos	V1	report:wave1	3734
+game	0x80097C98	func_80097C98	VACUOUS	report:wave1	0
+game	0x80097CA0	camera_transform	V1	report:wave2/vehicle	197948
+game	0x80098554	resource_process_thunk	V2	report:wave1	0
+game	0x80098574	camera_update_a	V3	report:wave1	1746580
+game	0x800985F4	param_reshuffle_wrapper	V2	report:wave1	0
+game	0x80098620	camera_update_b	V3	report:wave1	1548632
+game	0x800986B0	pointer_offset8_call	V3	report:wave1	0
+game	0x800986D4	func_800986D4	VACUOUS	report:wave1	0
+game	0x800986DC	func_800986DC	V2	report:wave1	0
+game	0x80098710	func_80098710	V3	report:wave1	1548632
+game	0x800987E8	entity_state_check	VACUOUS	report:wave1	500558
+game	0x80098860	func_80098860	V3	report:wave1	0
+game	0x8009886C	func_8009886C	VACUOUS	report:wave1	0
+game	0x80098874	entity_flag_check	V3	report:wave1	4
+game	0x800988D8	func_800988D8	V2	report:wave2/loop	197948
+game	0x80098A54	race_vec_normalize	V3	report:wave1	1477347
+game	0x80098ADC	func_80098ADC	VACUOUS	report:wave1	0
+game	0x80098AE4	engine_sound_sync	V1	report:wave2/musyx	197948
+game	0x80098FB8	func_80098FB8	V2	report:wave2/loop	197948
+game	0x800992AC	entity_ai_pathfind	V3	report:wave2/musyx	0
+game	0x80099B30	func_80099B30	V1	report:wave1	750524
+game	0x80099BFC	render_display_list	V1	report:wave1	890368
+game	0x8009C3F8	func_8009C3F8	VACUOUS	report:wave1	208720
+game	0x8009C5BC	camera_update_c	VACUOUS	report:wave1	0
+game	0x8009C5E0	camera_update_d	V1	report:wave1	113365
+game	0x8009C8F0	particle_system	V1	report:wave1	11149823
+game	0x8009D444	func_8009D444	VACUOUS	report:wave1	0
+game	0x8009D45C	func_8009D45C	V1	report:wave1	7653747
+game	0x8009D708	func_8009D708	V3	report:wave1	955304
+game	0x8009D99C	func_8009D99C	V3	report:wave1	3888197
+game	0x8009DC50	track_collision	VACUOUS	report:wave1	4529
+game	0x8009DD18	track_collision_edge	VACUOUS	report:wave1	15625873
+game	0x8009DD88	track_collision_wall	V1	report:wave1	699170
+game	0x8009E820	func_8009E820	V3	report:wave1	5884782
+game	0x8009E8B4	func_8009E8B4	V1	report:wave1	126777
+game	0x8009E9D8	func_8009E9D8	V3	report:wave1	126777
+game	0x8009EA68	func_8009EA68	V2	report:wave1	1868453
+game	0x8009EB10	gfx_setup_fc	V1	report:wave1	5124
+game	0x8009EBB8	func_8009EBB8	VACUOUS	report:wave1	0
+game	0x8009EBC0	trk_scenery_cull	LANE	lane:gamecore/ported/hand/render_adapters.c	126777
+game	0x8009F058	func_8009F058	V1	report:wave2/loop	126777
+game	0x800A04C4	Input_ProcessGameplayPad	V1	report:wave1	96861
+game	0x800A0F64	func_800A0F64	VACUOUS	report:wave1	0
+game	0x800A0F6C	MP_TargetSpeed	V2	report:wave1	0
+game	0x800A0FDC	NextMaxPath	V3	report:wave1	64
+game	0x800A11E4	PrevMaxPath	VACUOUS	report:wave1	66
+game	0x800A1244	InitMaxPath	VACUOUS	report:wave1	33
+game	0x800A12CC	assign_default_paths	V2	report:wave1	0
+game	0x800A133C	sync_maxpath_to_checkpoint	VACUOUS	report:wave1	0
+game	0x800A13C4	func_800A13C4	V3	report:wave1	0
+game	0x800A13E8	check_mpath_save	V1	report:wave1	26
+game	0x800A14FC	func_800A14FC	V2	report:wave1	0
+game	0x800A150C	func_800A150C	V2	report:wave1	2
+game	0x800A1644	func_800A1644	V1	report:wave1	2
+game	0x800A1910	unl_memcmp	V2	report:wave1	120
+game	0x800A1A3C	func_800A1A3C	V3	report:wave1	4078
+game	0x800A1A60	func_800A1A60	VACUOUS	report:wave1	0
+game	0x800A1BB4	func_800A1BB4	V1	report:wave2/ui	3
+game	0x800A1C6C	func_800A1C6C	LANE	inventory gamecore_state (stale; no registry entry)	7
+game	0x800A1DD4	func_800A1DD4	LANE	inventory gamecore_state (stale; no registry entry)	9
+game	0x800A1E94	func_800A1E94	V2	report:wave1	290
+game	0x800A1F18	track_data_decompress	UNTESTED	report:wave2/ui	6
+game	0x800A21A4	track_collision_setup	VACUOUS	report:wave2/vehicle	18
+game	0x800A2378	MaxPathZeroControls	UNPORTED	-	6
+game	0x800A2504	slot_state_lookup	V2	report:wave2/loop	7661
+game	0x800A25C0	AdjustSteer	V3	report:wave1	0
+game	0x800A2670	func_800A2670	VACUOUS	report:wave1	0
+game	0x800A2678	func_800A2678	VACUOUS	report:wave1	0
+game	0x800A2680	AdjustSpeed	UNPORTED	-	0
+game	0x800A2990	drone_set_catchup	UNPORTED	-	0
+game	0x800A2CE4	set_catchup	VACUOUS	report:wave1	0
+game	0x800A2D0C	no_catchup	V3	report:wave1	1
+game	0x800A2D44	func_800A2D44	VACUOUS	report:wave1	0
+game	0x800A2D4C	track_process_main	UNTESTED	report:wave2/ui	1
+game	0x800A3424	func_800A3424	V1	report:wave1	17
+game	0x800A3508	func_800A3508	VACUOUS	report:wave1	2442
+game	0x800A3518	func_800A3518	V3	report:wave1	2186
+game	0x800A3598	func_800A3598	VACUOUS	report:wave1	0
+game	0x800A35BC	func_800A35BC	VACUOUS	report:wave1	2186
+game	0x800A35EC	func_800A35EC	VACUOUS	report:wave1	0
+game	0x800A35F8	func_800A35F8	VACUOUS	report:wave1	2949
+game	0x800A361C	func_800A361C	VACUOUS	report:wave1	3901
+game	0x800A3640	func_800A3640	V1	report:wave2/loop	17
+game	0x800A370C	func_800A370C	V3	report:wave1	0
+game	0x800A371C	func_800A371C	VACUOUS	report:wave1	0
+game	0x800A3724	func_800A3724	V2	report:wave2/world	56
+game	0x800A377C	track_render_process	V1	report:wave2/ui	31811
+game	0x800A43FC	func_800A43FC	V2	report:wave1	6621
+game	0x800A44D0	func_800A44D0	V2	report:wave1	0
+game	0x800A44DC	func_800A44DC	V2	report:wave1	0
+game	0x800A44E8	func_800A44E8	V3	report:wave1	0
+game	0x800A4508	car_lod_select	V1	report:wave2/vehicle	14
+game	0x800A464C	func_800A464C	V2	report:wave1	4419
+game	0x800A46CC	func_800A46CC	V3	report:wave1	0
+game	0x800A473C	func_800A473C	V3	report:wave1	284304
+game	0x800A4770	func_800A4770	V3	report:wave1	0
+game	0x800A47C0	func_800A47C0	V1	report:wave1	11
+game	0x800A48BC	func_800A48BC	V2	report:wave1	0
+game	0x800A48C8	audio_start	V2	report:wave1	96903
+game	0x800A4934	sound_init	V3	report:wave1	97168
+game	0x800A4AC4	wheel_setup_initial	V2	report:wave2/vehicle	76
+game	0x800A4B40	func_800A4B40	VACUOUS	report:wave1	0
+game	0x800A4B48	resource_update_global	V1	report:wave1	0
+game	0x800A4B6C	wheel_params_set	UNTESTED	report:wave1	0
+game	0x800A4C54	init_wait_completion	V1	report:wave1	0
+game	0x800A4CA8	func_800A4CA8	V2	report:wave1	0
+game	0x800A4CB8	func_800A4CB8	V3	report:wave1	14
+game	0x800A4E50	func_800A4E50	VACUOUS	report:wave1	0
+game	0x800A4E58	func_800A4E58	V3	report:wave1	28
+game	0x800A5014	func_800A5014	VACUOUS	report:wave1	0
+game	0x800A501C	suspension_setup	V1	report:wave2/vehicle	14
+game	0x800A510C	func_800A510C	V2	report:wave1	14
+game	0x800A5158	func_800A5158	VACUOUS	report:wave1	130
+game	0x800A51D8	func_800A51D8	VACUOUS	report:wave1	0
+game	0x800A51E0	car_damage_visual	V1	report:wave1	130
+game	0x800A5488	func_800A5488	V3	report:wave1	146
+game	0x800A54FC	func_800A54FC	V1	report:wave1	0
+game	0x800A5518	func_800A5518	V3	report:wave1	0
+game	0x800A553C	func_800A553C	V3	report:wave1	0
+game	0x800A5560	func_800A5560	V2	report:wave1	0
+game	0x800A557C	func_800A557C	VACUOUS	report:wave1	2838
+game	0x800A5744	exhaust_smoke_effect	V1	report:wave1	946
+game	0x800A5908	arb_rate_set	V2	report:wave2/loop	946
+game	0x800A5A40	func_800A5A40	V1	report:wave2/loop	525
+game	0x800A5B3C	func_800A5B3C	V3	report:wave1	50
+game	0x800A5BB0	func_800A5BB0	VACUOUS	report:wave1	0
+game	0x800A5BB8	race_load_slots_reset	V1	report:wave2/vehicle	130
+game	0x800A5D2C	func_800A5D2C	VACUOUS	report:wave1	0
+game	0x800A5D34	car_shadow_render	V2	report:wave2/musyx	14
+game	0x800A6078	func_800A6078	V3	report:wave1	0
+game	0x800A6094	car_lights_render	V3	report:wave1	167281
+game	0x800A61B0	func_800A61B0	V3	report:wave1	25785617
+game	0x800A6244	brake_light_update	LANE	lane:docs/072-boot-main-loop.md:162	109912
+game	0x800A6404	car_render_full	VACUOUS	report:wave2/vehicle	24
+game	0x800A6BE4	wheel_render_full	VACUOUS	report:wave2/vehicle	97461
+game	0x800A73FC	func_800A73FC	V2	report:wave1	0
+game	0x800A7428	func_800A7428	V1	report:wave1	0
+game	0x800A7480	func_800A7480	V3	report:wave2/world	348
+game	0x800A7508	viewport_scale	V1	report:wave1	0
+game	0x800A7830	func_800A7830	V3	report:wave1	0
+game	0x800A785C	func_800A785C	V3	report:wave1	0
+game	0x800A7884	func_800A7884	VACUOUS	report:wave1	0
+game	0x800A78B0	func_800A78B0	V3	report:wave1	0
+game	0x800A78BC	func_800A78BC	V2	report:wave1	46496
+game	0x800A79B8	func_800A79B8	V3	report:wave1	0
+game	0x800A79DC	func_800A79DC	V3	report:wave1	0
+game	0x800A79F4	func_800A79F4	V3	report:wave2/loop	3145
+game	0x800A7AE4	car_mass_set	V3	report:wave1	0
+game	0x800A7BF8	func_800A7BF8	V3	report:wave1	2197
+game	0x800A7C9C	car_gear_shift	VACUOUS	report:wave1	0
+game	0x800A7D6C	func_800A7D6C	V3	report:wave1	4456
+game	0x800A7DF0	object_process_thunk	V2	report:wave1	0
+game	0x800A7E10	func_800A7E10	V2	report:wave1	3573
+game	0x800A80D0	car_cg_height_set	V3	report:wave1	2
+game	0x800A8174	func_800A8174	V3	report:wave1	1
+game	0x800A81FC	func_800A81FC	V3	report:wave1	3
+game	0x800A8284	func_800A8284	V1	report:wave1	2
+game	0x800A8778	func_800A8778	V3	report:wave1	4
+game	0x800A8D8C	func_800A8D8C	VACUOUS	report:wave1	0
+game	0x800A8D94	func_800A8D94	VACUOUS	report:wave1	0
+game	0x800A8D9C	car_collision_init	V1	report:wave1	0
+game	0x800A8F38	func_800A8F38	V3	report:wave1	587
+game	0x800A8F64	car_collision_update	V3	report:wave1	7
+game	0x800A9054	func_800A9054	V1	report:wave1	6
+game	0x800A928C	func_800A928C	V1	report:wave1	659
+game	0x800A9390	car_crash_detect	V1	report:wave1	6
+game	0x800A9710	func_800A9710	V1	report:wave1	4
+game	0x800A99C0	func_800A99C0	VACUOUS	report:wave1	0
+game	0x800A99C8	car_crash_response	V3	report:wave1	2
+game	0x800AA028	func_800AA028	V1	report:wave1	1388
+game	0x800AA224	func_800AA224	V1	report:wave1	1237
+game	0x800AA44C	func_800AA44C	VACUOUS	report:wave1	0
+game	0x800AA454	car_reset_position	V1	report:wave1	41
+game	0x800AA708	car_spawn_at_checkpoint	V1	report:wave1	1
+game	0x800AAB34	func_800AAB34	VACUOUS	report:wave1	0
+game	0x800AAB3C	func_800AAB3C	V3	report:wave1	1
+game	0x800AAE68	car_angular_velocity_clamp	V1	report:wave1	1
+game	0x800AB18C	func_800AB18C	V1	report:wave1	68181
+game	0x800AB528	func_800AB528	V2	report:wave1	0
+game	0x800AB53C	func_800AB53C	VACUOUS	report:wave1	0
+game	0x800AB638	func_800AB638	V3	report:wave1	33
+game	0x800AB70C	engine_rpm_calc	V2	report:wave1	0
+game	0x800AB750	func_800AB750	V3	report:wave1	505372
+game	0x800AB7D0	func_800AB7D0	KFAIL	report:wave1	0
+game	0x800AB7D8	engine_torque_calc	V1	report:wave1	1733
+game	0x800ABB58	func_800ABB58	V2	report:wave1	1151
+game	0x800ABBD0	transmission_shift	V3	report:wave1	1726
+game	0x800ABCC8	transmission_ratio_get	V1	report:wave1	5608
+game	0x800AC3D8	differential_output	V1	report:wave2/vehicle	725
+game	0x800AC660	func_800AC660	KFAIL	report:wave1	0
+game	0x800AC668	wheel_torque_apply	UNPORTED	-	0
+game	0x800AC6F4	fp_call_wrapper	V2	report:wave2/loop	0
+game	0x800AC75C	brake_force_apply	LANE	lane:docs/072-boot-main-loop.md:156	0
+game	0x800AC820	resource_slot_get	VACUOUS	report:wave1	0
+game	0x800AC840	slot_deactivate	V3	report:wave1	337
+game	0x800AC898	player_state_get	VACUOUS	report:wave1	7183
+game	0x800AC8D4	func_800AC8D4	V3	report:wave1	172
+game	0x800AC9BC	func_800AC9BC	V2	report:wave1	2559828
+game	0x800ACA9C	handbrake_apply	V2	report:wave1	2559828
+game	0x800ACB74	vector_diff_process	V3	report:wave1	713782
+game	0x800ACBC4	func_800ACBC4	V3	report:wave1	1784455
+game	0x800ACC18	traction_control	V3	report:wave1	356891
+game	0x800ACFF8	func_800ACFF8	V3	report:wave1	0
+game	0x800AD090	func_800AD090	V1	report:wave1	0
+game	0x800AD128	steering_sensitivity	V3	report:wave1	0
+game	0x800AD4C8	func_800AD4C8	LANE	inventory gamecore_state (stale; no registry entry)	2436355
+game	0x800AD5D0	func_800AD5D0	V2	report:wave1	8846044
+game	0x800AD650	func_800AD650	V3	report:wave1	8874241
+game	0x800AD734	input_process_controller	V1	report:wave2/ui	833876
+game	0x800ADCE0	func_800ADCE0	V3	report:wave1	1720784
+game	0x800ADD58	input_deadzone_apply	V1	report:wave2/ui	73348
+game	0x800AEB54	race_frame_human_visibility	E2E	lane:gamecore/ported/hand/load10_adapters.c	53835
+game	0x800AED18	func_800AED18	VACUOUS	report:wave1	0
+game	0x800AED20	func_800AED20	V3	report:wave1	387
+game	0x800AED64	camera_target_track	V1	report:wave1	387
+game	0x800AEFE0	camera_collision_check	V1	report:wave1	0
+game	0x800AF064	func_800AF064	VACUOUS	report:wave1	0
+game	0x800AF06C	save_write_data	V1	report:wave2/ui	39
+game	0x800AF51C	camera_smooth_lerp	V3	report:wave1	33
+game	0x800AF5E0	save_slot_valid	V3	report:wave1	2395
+game	0x800AF690	save_load_data	V2	report:wave1	172
+game	0x800AF844	func_800AF844	V1	report:wave1	45934
+game	0x800AF8C0	func_800AF8C0	V3	report:wave1	145688
+game	0x800AFA84	func_800AFA84	V3	report:wave1	134847
+game	0x800AFB28	func_800AFB28	VACUOUS	report:wave1	0
+game	0x800AFB30	func_800AFB30	VACUOUS	report:wave1	0
+game	0x800AFB38	save_validate	V3	report:wave1	45961
+game	0x800AFD54	func_800AFD54	VACUOUS	report:wave1	0
+game	0x800AFD5C	cpak_init	V3	report:wave1	221093
+game	0x800B0180	cpak_read	V1	report:wave2/ui	221093
+game	0x800B04D0	pool_linked_list_init	V3	report:wave1	127
+game	0x800B0550	struct_fields_init	V1	report:wave1	6
+game	0x800B0580	func_800B0580	V3	report:wave1	54
+game	0x800B0618	func_800B0618	V3	report:wave1	0
+game	0x800B066C	audio_voice_set	V3	report:wave1	96861
+game	0x800B0868	PhysicsObjectList_Update	V3	report:wave1	96861
+game	0x800B08DC	func_800B08DC	VACUOUS	report:wave1	0
+game	0x800B08E4	func_800B08E4	VACUOUS	report:wave1	0
+game	0x800B08EC	func_800B08EC	VACUOUS	report:wave1	0
+game	0x800B08F4	func_800B08F4	VACUOUS	report:wave1	0
+game	0x800B08FC	func_800B08FC	V2	report:wave1	344
+game	0x800B0A88	func_800B0A88	V2	report:wave1	344
+game	0x800B0C48	audio_frame_update	V1	report:wave2/musyx	172
+game	0x800B0EA0	func_800B0EA0	V1	report:wave2/musyx	18492
+game	0x800B0F60	func_800B0F60	VACUOUS	report:wave1	0
+game	0x800B0F68	sound_bank_load	V2	report:wave1	215
+game	0x800B10D4	sound_bank_unload	V1	report:wave2/musyx	201
+game	0x800B15B4	music_seq_load	V1	report:wave2/musyx	201
+game	0x800B1B48	music_control	V1	report:wave2/musyx	33
+game	0x800B1F28	func_800B1F28	VACUOUS	report:wave1	0
+game	0x800B1F30	func_800B1F30	V3	report:wave1	114
+game	0x800B200C	music_tempo_set	V1	report:wave1	172
+game	0x800B23E0	func_800B23E0	V1	report:wave1	0
+game	0x800B24EC	func_800B24EC	V2	report:wave1	283999
+game	0x800B2658	sfx_stop	V3	report:wave1	29
+game	0x800B27E4	func_800B27E4	V3	report:wave1	172
+game	0x800B2818	func_800B2818	VACUOUS	report:wave1	0
+game	0x800B2820	func_800B2820	VACUOUS	report:wave1	0
+game	0x800B2828	sfx_volume_set	V3	report:wave1	458
+game	0x800B2928	sfx_position_3d	V1	report:wave1	45
+game	0x800B2BDC	func_800B2BDC	V3	report:wave1	33
+game	0x800B2CB4	func_800B2CB4	V3	report:wave1	201
+game	0x800B2D20	listener_position_set	V2	report:wave1	92
+game	0x800B2DF8	engine_sound_update	V2	report:wave1	33
+game	0x800B338C	tire_sound_update	V1	report:wave1	33
+game	0x800B3584	func_800B3584	VACUOUS	report:wave1	0
+game	0x800B358C	sound_stop	V3	report:wave1	1245
+game	0x800B362C	collision_sound_play	V1	report:wave1	14152
+game	0x800B3704	func_800B3704	V1	report:wave2/musyx	3145
+game	0x800B37E8	sound_control	V3	report:wave1	334
+game	0x800B39BC	crowd_cheer_play	V3	report:wave1	11223
+game	0x800B3B4C	ambient_sound_set	V2	report:wave1	199
+game	0x800B3D0C	func_800B3D0C	VACUOUS	report:wave1	0
+game	0x800B3D18	sound_update_channel	V1	report:wave1	8530093
+game	0x800B3F00	object_type_byte2_get	V3	report:wave1	1196
+game	0x800B3F28	object_type_byte3_get	V3	report:wave1	0
+game	0x800B3F50	object_bytes_sum_global	VACUOUS	report:wave2/ui	146909
+game	0x800B3FA4	object_manager_update	V1	report:wave1	1914985
+game	0x800B41B8	func_800B41B8	VACUOUS	report:wave1	0
+game	0x800B41C0	object_byte9_set	V3	report:wave1	226246
+game	0x800B4200	slot_state_setup	V1	report:wave2/ui	1130014
+game	0x800B42E8	func_800B42E8	VACUOUS	report:wave1	0
+game	0x800B42F0	object_create	V2	report:wave2/ui	95692
+game	0x800B4360	fcvt_wrapper	KFAIL	report:wave1	220382
+game	0x800B438C	voice_stop	UNTESTED	report:wave2/musyx	22
+game	0x800B45B4	func_800B45B4	VACUOUS	report:wave1	0
+game	0x800B45BC	sound_handles_clear	V3	report:wave1	78
+game	0x800B466C	format_string_parse	V3	report:wave1	7710
+game	0x800B4720	func_800B4720	VACUOUS	report:wave1	0
+game	0x800B4728	func_800B4728	VACUOUS	report:wave1	0
+game	0x800B4730	func_800B4730	VACUOUS	report:wave1	0
+game	0x800B4738	voice_stop_2	V1	report:wave2/musyx	7040
+game	0x800B4818	audio_bus_mix	VACUOUS	report:wave2/musyx	25234
+game	0x800B4AE8	func_800B4AE8	KFAIL	report:wave1	0
+game	0x800B4AF0	func_800B4AF0	KFAIL	report:wave1	0
+game	0x800B4AF8	func_800B4AF8	KFAIL	report:wave1	0
+game	0x800B4B00	func_800B4B00	V2	report:wave1	180
+game	0x800B4B94	reverb_setup	VACUOUS	report:wave1	492
+game	0x800B4DA4	func_800B4DA4	V1	report:wave1	38
+game	0x800B4E68	func_800B4E68	V1	report:wave1	35
+game	0x800B4FB0	func_800B4FB0	V2	report:wave2/loop	35
+game	0x800B5570	func_800B5570	V2	report:wave1	130
+game	0x800B557C	ambient_sounds_clear	V3	report:wave1	71
+game	0x800B55F4	func_800B55F4	VACUOUS	report:wave1	0
+game	0x800B55FC	visual_objects_update	V1	report:wave1	59
+game	0x800B5688	func_800B5688	V1	report:wave2/loop	1
+game	0x800B574C	sound_loop_set	V1	report:wave2/musyx	0
+game	0x800B5898	func_800B5898	V2	report:wave1	372590
+game	0x800B5940	func_800B5940	V2	report:wave1	24749
+game	0x800B59E8	func_800B59E8	VACUOUS	report:wave1	0
+game	0x800B59F0	func_800B59F0	VACUOUS	report:wave2/musyx	513
+game	0x800B5F4C	audio_distance_atten	V2	report:wave1	128
+game	0x800B5F88	audio_doppler	V2	report:wave1	113
+game	0x800B5FC4	resource_type_select	V2	report:wave1	123
+game	0x800B6014	func_800B6014	VACUOUS	report:wave1	0
+game	0x800B601C	func_800B601C	VACUOUS	report:wave1	0
+game	0x800B6024	audio_occlusion	V3	report:wave1	149
+game	0x800B6138	entity_audio_update	V3	report:wave1	149
+game	0x800B61A8	func_800B61A8	V3	report:wave1	29
+game	0x800B61FC	audio_doppler_full	VACUOUS	report:wave2/musyx	100162
+game	0x800B65B4	render_helper	V1	report:wave1	928265
+game	0x800B669C	func_800B669C	V1	report:wave1	84598
+game	0x800B66B0	func_800B66B0	V1	report:wave2/world	2204120
+game	0x800B6748	func_800B6748	V3	report:wave1	100150
+game	0x800B6788	audio_doppler_calc	V1	report:wave2/musyx	2204120
+game	0x800B6BEC	menu_input_process	V1	report:wave2/ui	2204120
+game	0x800B70EC	func_800B70EC	V1	report:wave1	0
+game	0x800B7128	object_bytes23_sum	VACUOUS	report:wave2/world	0
+game	0x800B7170	sound_pitch_diff_calc	V3	report:wave1	15548
+game	0x800B71A0	sound_pitch_diff_halved	V3	report:wave1	72326
+game	0x800B71D4	state_utility	V1	report:wave2/loop	2180853
+game	0x800B7360	func_800B7360	V3	report:wave1	2224334
+game	0x800B73E4	func_800B73E4	V2	report:wave1	14
+game	0x800B7438	func_800B7438	V1	report:wave1	14
+game	0x800B7498	func_800B7498	VACUOUS	report:wave1	0
+game	0x800B74A0	dispatch_handler	V1	report:wave1	2185297
+game	0x800B78A4	unl_bitcount	V3	report:wave1	118084
+game	0x800B78F0	func_800B78F0	V3	report:wave1	117424
+game	0x800B7A40	particles_update	V1	report:wave2/world	45595
+game	0x800B7FF8	func_800B7FF8	V1	report:wave1	100160
+game	0x800B80C8	particles_spawn_emitter	V3	report:wave1	124859
+game	0x800B811C	Effects_UpdateEmitters	V1	report:wave1	100160
+game	0x800B821C	particle_position_set	V3	report:wave1	5423
+game	0x800B82C8	particle_velocity_set	V3	report:wave1	712
+game	0x800B836C	func_800B836C	VACUOUS	report:wave1	0
+game	0x800B8374	particle_lifetime_set	V2	report:wave2/world	73
+game	0x800B8650	particle_render	V1	report:wave2/world	1
+game	0x800B8810	func_800B8810	VACUOUS	report:wave1	0
+game	0x800B8820	particle_collision	V1	report:wave2/vehicle	1
+game	0x800B8C14	physics_sym	V1	report:wave2/vehicle	513
+game	0x800B90F8	func_800B90F8	V2	report:wave1	19
+game	0x800B912C	func_800B912C	V2	report:wave1	19
+game	0x800B9194	physics_collision_test	V3	report:wave1	33
+game	0x800B9284	func_800B9284	V2	report:wave1	30
+game	0x800B930C	func_800B930C	V3	report:wave1	0
+game	0x800B9338	func_800B9338	V2	report:wave1	1418388
+game	0x800B93A8	physics_response	V3	report:wave2/vehicle	77
+game	0x800B9740	func_800B9740	V2	report:wave2/loop	75
+game	0x800B98D8	func_800B98D8	V3	report:wave1	1439
+game	0x800B9A0C	physics_velocity_clamp	V3	report:wave1	592
+game	0x800B9B64	func_800B9B64	V1	report:wave1	1184
+game	0x800B9D68	physics_friction_apply	V3	report:wave1	75
+game	0x800B9F60	race_road_next	V3	report:wave1	12204373
+game	0x800BA00C	race_road_length	LANE	lane:gamecore/ported/hand/hand_adapters.c	171276
+game	0x800BA2B0	func_800BA2B0	VACUOUS	report:wave1	0
+game	0x800BA2B8	func_800BA2B8	V3	report:wave1	1820
+game	0x800BA46C	audio_priority_find	VACUOUS	report:wave2/musyx	6825
+game	0x800BA61C	func_800BA61C	V3	report:wave1	497
+game	0x800BA7C4	audio_mixer_main	VACUOUS	report:wave2/musyx	75
+game	0x800BAAA0	audio_effect_apply	VACUOUS	report:wave2/musyx	75
+game	0x800BAD58	audio_effect_remove	V3	report:wave1	33
+game	0x800BADE0	audio_dsp_process	V3	report:wave1	75
+game	0x800BAF64	mode_flags_clear	V3	report:wave1	0
+game	0x800BAF90	func_800BAF90	KFAIL	report:wave1	0
+game	0x800BAF98	audio_output_setup	V2	report:wave1	359
+game	0x800BB02C	func_800BB02C	V3	report:wave1	194
+game	0x800BB140	audio_interrupt_handler	V1	report:wave2/musyx	43
+game	0x800BB69C	camera_reset	V1	report:wave1	33
+game	0x800BB7F4	func_800BB7F4	V3	report:wave1	33
+game	0x800BB834	camera_lerp_position	V3	report:wave1	33
+game	0x800BB9B0	race_load_venue	E2E	lane:gamecore/ported/hand/snapfree_adapters.c	999
+game	0x800BC1E8	player_flag_clear_process	V2	report:wave1	0
+game	0x800BC21C	func_800BC21C	V2	report:wave1	926805
+game	0x800BC2BC	camera_dolly	V3	report:wave1	1185880
+game	0x800BCBB8	camera_follow_target	V2	report:wave1	1185880
+game	0x800BCEE4	phys_contact_impulse	V3	report:wave1	1185880
+game	0x800BD080	func_800BD080	V3	report:wave1	33791
+game	0x800BD104	camera_smooth_follow	V2	report:wave1	146308
+game	0x800BD2C8	race_setup_1	V1	report:wave1	55226
+game	0x800BDA24	func_800BDA24	V3	report:wave1	758
+game	0x800BDAA8	camera_shake_start	V1	report:wave1	33
+game	0x800BDD90	func_800BDD90	V1	report:wave1	203693
+game	0x800BDDFC	camera_shake_update	V2	report:wave1	1627780
+game	0x800BDEB0	func_800BDEB0	VACUOUS	report:wave1	0
+game	0x800BDEBC	camera_zoom_fov	V1	report:wave1	11453
+game	0x800BE078	camera_auto_follow	V1	report:wave2/vehicle	11453
+game	0x800BE4B4	camera_cinematic_mode	V2	report:wave1	0
+game	0x800BE4F0	func_800BE4F0	V3	report:wave1	0
+game	0x800BE6A4	func_800BE6A4	V1	report:wave1	41370
+game	0x800BE744	func_800BE744	VACUOUS	report:wave1	310
+game	0x800BE7BC	race_position_update	V1	report:wave2/vehicle	38752
+game	0x800BE9A0	music_fade	V1	report:wave1	4847
+game	0x800BE9E8	music_tempo_adjust	KFAIL	report:wave1	74518
+game	0x800BEA30	func_800BEA30	VACUOUS	report:wave1	0
+game	0x800BEA3C	func_800BEA3C	V3	report:wave1	55460
+game	0x800BEA58	func_800BEA58	V3	report:wave1	0
+game	0x800BEA6C	func_800BEA6C	V3	report:wave1	0
+game	0x800BEAA0	race_setup_2	V1	report:wave1	216755
+game	0x800BEE2C	camera_blend_between	V3	report:wave1	137215
+game	0x800BF01C	func_800BF01C	VACUOUS	report:wave1	409276
+game	0x800BF024	results_screen_update	V2	report:wave1	1955
+game	0x800BF0A4	results_time_display	V1	report:wave1	3128
+game	0x800BF148	leaderboard_update	V2	report:wave1	4145
+game	0x800BF1C8	camera_fov_control	V1	report:wave1	60736
+game	0x800BF2B8	camera_clip_planes	V1	report:wave1	406132
+game	0x800BF394	camera_aspect_ratio	V1	report:wave1	754
+game	0x800BF45C	camera_look_at_point	V1	report:wave2/world	561140
+game	0x800BF778	func_800BF778	VACUOUS	report:wave1	0
+game	0x800BF780	func_800BF780	V3	report:wave1	56394
+game	0x800BF838	camera_first_person	V3	report:wave1	3419
+game	0x800BFBE8	func_800BFBE8	V1	report:wave1	169412
+game	0x800BFD68	select_screen_update	VACUOUS	report:wave1	0
+game	0x800BFD8C	func_800BFD8C	V3	report:wave1	168294
+game	0x800C00E0	camera_free_look	LANE	inventory gamecore_state (stale; no registry entry)	168294
+game	0x800C0294	func_800C0294	V3	report:wave1	904
+game	0x800C04CC	camera_track_spline	LANE	inventory gamecore_state (stale; no registry entry)	541024
+game	0x800C0828	func_800C0828	V1	report:wave1	1118
+game	0x800C085C	camera_build_view_matrix	V1	report:wave1	1118
+game	0x800C0AC0	camera_update	LANE	inventory gamecore_state (stale; no registry entry)	1154305
+game	0x800C15FC	func_800C15FC	KFAIL	report:wave1	0
+game	0x800C1604	camera_process_input	V3	report:wave1	680
+game	0x800C1A00	func_800C1A00	V2	report:wave1	10
+game	0x800C1B60	func_800C1B60	V1	report:wave1	160
+game	0x800C2004	func_800C2004	V2	report:wave1	12884
+game	0x800C220C	func_800C220C	V1	report:wave1	12884
+game	0x800C2418	func_800C2418	VACUOUS	report:wave1	0
+game	0x800C2420	func_800C2420	VACUOUS	report:wave1	0
+game	0x800C2428	func_800C2428	VACUOUS	report:wave1	0
+game	0x800C2430	func_800C2430	V1	report:wave1	12884
+game	0x800C26C4	func_800C26C4	V2	report:wave1	12884
+game	0x800C2944	func_800C2944	V1	report:wave1	12884
+game	0x800C2BE0	race_stunt_frame	V3	lane:gamecore/race/STATUS.md:31	7606
+game	0x800C3578	func_800C3578	V3	report:wave1	14
+game	0x800C360C	func_800C360C	VACUOUS	report:wave1	0
+game	0x800C3614	effect_system_init	V3	report:wave1	0
+game	0x800C36A0	func_800C36A0	V1	report:wave1	50715
+game	0x800C3AD0	func_800C3AD0	V1	report:wave2/vehicle	5645226
+game	0x800C4078	func_800C4078	V3	report:wave1	52
+game	0x800C40E8	func_800C40E8	V3	report:wave1	206
+game	0x800C4180	func_800C4180	V2	report:wave1	206
+game	0x800C4200	camera_trigger_check	V3	report:wave1	314
+game	0x800C46D0	camera_follow_path	V1	report:wave2/vehicle	206
+game	0x800C4C9C	func_800C4C9C	V3	report:wave1	128
+game	0x800C4CF8	func_800C4CF8	V2	report:wave1	120
+game	0x800C4F68	func_800C4F68	V1	report:wave2/vehicle	213
+game	0x800C54F0	func_800C54F0	V3	report:wave1	0
+game	0x800C55E4	battle_kill_credit	V3	lane:docs/068-battle-completion.md:383	0
+game	0x800C5644	phys_face_contact	V3	lane:docs/067-physai-physics-ai-v3.md:288	2366942
+game	0x800C6404	phys_wheel_pre_pass	V3	lane:docs/067-physai-physics-ai-v3.md:174	296724
+game	0x800C69C0	entity_iterate	V2	report:wave2/loop	66803
+game	0x800C6AA0	phys_wheel_force	V3	lane:docs/067-physai-physics-ai-v3.md:175	1186896
+game	0x800C70BC	scene_cleanup_slots	V1	report:wave1	31
+game	0x800C7110	draw_ui_element	UNPORTED	-	0
+game	0x800C7200	func_800C7200	V1	report:wave1	1
+game	0x800C7300	func_800C7300	VACUOUS	report:wave1	0
+game	0x800C7308	object_render_cleanup	V1	report:wave1	0
+game	0x800C734C	draw_text	VACUOUS	report:wave1	0
+game	0x800C7578	func_800C7578	V2	report:wave2/world	9555
+game	0x800C760C	draw_number	V3	report:wave1	741
+game	0x800C77C4	func_800C77C4	V3	report:wave1	71
+game	0x800C7818	draw_speedometer	UNTESTED	report:wave2/ui	0
+game	0x800C7EC0	func_800C7EC0	VACUOUS	report:wave1	0
+game	0x800C7EC8	func_800C7EC8	UNPORTED	-	0
+game	0x800C813C	func_800C813C	V1	report:wave2/loop	31797
+game	0x800C84C0	player_mode_set	V1	report:wave1	183
+game	0x800C84FC	hud_speed_display	V3	report:wave1	14
+game	0x800C8738	func_800C8738	V3	report:wave1	14
+game	0x800C8774	func_800C8774	V3	report:wave1	0
+game	0x800C8784	func_800C8784	VACUOUS	report:wave1	0
+game	0x800C878C	object_type7_create	V3	report:wave1	0
+game	0x800C87F4	object_type1_create	V3	report:wave1	0
+game	0x800C885C	func_800C885C	V2	report:wave1	0
+game	0x800C8918	func_800C8918	UNTESTED	report:wave2/loop	0
+game	0x800C8B8C	hud_setup	LANE	lane:docs/072-boot-main-loop.md:159	14
+game	0x800C8FA4	display_enable	V1	report:wave2/world	95
+game	0x800C90E0	player_cleanup_slots	V2	report:wave1	79
+game	0x800C9150	func_800C9150	VACUOUS	report:wave1	0
+game	0x800C9158	player_state_set	V1	report:wave1	325
+game	0x800C9194	sync_entry_register	V3	report:wave1	93
+game	0x800C9210	speed_set	V1	report:wave1	297
+game	0x800C92DC	speed_mode0_wrapper	V2	report:wave1	29
+game	0x800C9334	resource_slot_clear	VACUOUS	report:wave1	144
+game	0x800C937C	resource_slots_clear_multiple	VACUOUS	report:wave1	48
+game	0x800C93AC	speed_mode1_wrapper	V2	report:wave1	0
+game	0x800C9404	draw_minimap	V2	report:wave1	14
+game	0x800C9480	func_800C9480	V3	report:wave1	14
+game	0x800C9528	input_init_flag_get	V3	report:wave1	96889
+game	0x800C9590	func_800C9590	V3	report:wave1	2361256
+game	0x800C95DC	controller_poll	V2	report:wave2/ui	97182
+game	0x800C997C	process_inputs	V3	report:wave1	97154
+game	0x800C9AE0	game_mode_handler	V1	report:wave1	96903
+game	0x800C9BE0	init_state_begin	V3	report:wave1	85
+game	0x800CA2F8	func_800CA2F8	VACUOUS	report:wave1	0
+game	0x800CA300	state_change_preprocess	V1	report:wave1	265
+game	0x800CA3B4	playgame_state_change	V1	report:wave2/ui	97112
+game	0x800CADA4	hud_render	V1	report:wave1	53835
+game	0x800CB718	func_800CB718	V3	report:wave1	0
+game	0x800CB748	func_800CB748	V1	report:wave1	1
+game	0x800CB9A0	menu_render_list	VACUOUS	report:wave1	0
+game	0x800CB9D0	func_800CB9D0	V1	report:wave1	0
+game	0x800CBBD4	menu_item_select	V1	report:wave1	0
+game	0x800CBE08	menu_back	UNTESTED	report:wave2/ui	0
+game	0x800CBE8C	menu_transition	VACUOUS	report:wave1	0
+game	0x800CBF2C	func_800CBF2C	UNTESTED	report:wave1	0
+game	0x800CC040	func_800CC040	UNTESTED	report:wave2/ui	1
+game	0x800CC3C0	sound_play_menu	V3	report:wave1	1018
+game	0x800CC50C	func_800CC50C	UNTESTED	report:wave2/loop	1
+game	0x800CC804	menu_item_value_get	UNTESTED	report:wave1	0
+game	0x800CC848	func_800CC848	VACUOUS	report:wave1	0
+game	0x800CC8C8	func_800CC8C8	V1	report:wave1	399
+game	0x800CCA04	func_800CCA04	V1	report:wave1	399
+game	0x800CCB40	func_800CCB40	VACUOUS	report:wave1	23431
+game	0x800CCCCC	func_800CCCCC	V3	report:wave1	57
+game	0x800CCE5C	func_800CCE5C	UNTESTED	report:wave2/ui	0
+game	0x800CCEFC	func_800CCEFC	VACUOUS	report:wave1	17
+game	0x800CD058	func_800CD058	V1	report:wave1	0
+game	0x800CD0F4	func_800CD0F4	VACUOUS	report:wave1	0
+game	0x800CD0FC	func_800CD0FC	VACUOUS	report:wave1	0
+game	0x800CD104	func_800CD104	UNTESTED	report:wave2/ui	1
+game	0x800CD544	menu_confirm_dialog	UNTESTED	report:wave1	0
+game	0x800CD6E0	menu_dialog_close	V3	report:wave1	0
+game	0x800CD748	object_data_allocate	V2	report:wave1	1
+game	0x800CD798	func_800CD798	V1	report:wave2/world	0
+game	0x800CD8EC	func_800CD8EC	V1	report:wave2/world	16
+game	0x800CDA60	func_800CDA60	V1	report:wave1	2652
+game	0x800CDA90	object_byte71_set_sync	V2	report:wave1	18
+game	0x800CDAE0	menu_text_input	V1	report:wave1	17
+game	0x800CDC3C	func_800CDC3C	VACUOUS	report:wave1	12
+game	0x800CDCAC	menu_option_toggle	V3	report:wave1	0
+game	0x800CDDE8	func_800CDDE8	VACUOUS	report:wave1	16
+game	0x800CDE38	func_800CDE38	V3	report:wave1	18
+game	0x800CDE88	func_800CDE88	VACUOUS	report:wave1	17
+game	0x800CDED8	func_800CDED8	VACUOUS	report:wave1	12
+game	0x800CDEEC	menu_save_options	V3	report:wave1	14
+game	0x800CE1EC	menu_load_options	V1	report:wave1	18
+game	0x800CE358	menu_options_screen	V1	report:wave1	1420
+game	0x800CEC8C	func_800CEC8C	V2	report:wave1	76638
+game	0x800CED3C	phys_phase_a_tail	V3	report:wave1	296724
+game	0x800CF06C	phys_phase_a	V3	report:wave2/vehicle	296724
+game	0x800CF290	phys_flag_reset	V3	report:wave1	28
+game	0x800CF374	menu_control_settings	V3	report:wave1	254
+game	0x800CF604	race_car_tracked	V3	report:wave1	636930
+game	0x800CF69C	menu_controller_remap	V1	report:wave2/ui	53835
+game	0x800CFCA8	func_800CFCA8	V3	report:wave1	69358
+game	0x800CFDEC	func_800CFDEC	V3	report:wave1	12899
+game	0x800CFE74	menu_vibration_test	V3	report:wave1	657
+game	0x800D000C	track_select_handler	V1	report:wave1	1342
+game	0x800D0380	func_800D0380	V3	report:wave1	0
+game	0x800D03AC	func_800D03AC	V3	report:wave1	0
+game	0x800D03DC	sound_position_set	V3	report:wave1	1600769
+game	0x800D0424	func_800D0424	V3	report:wave1	296724
+game	0x800D0808	func_800D0808	VACUOUS	report:wave1	0
+game	0x800D0810	func_800D0810	V3	report:wave1	254
+game	0x800D0894	func_800D0894	V3	report:wave1	254
+game	0x800D08E4	track_preview_handler	V3	report:wave1	1016
+game	0x800D09E8	func_800D09E8	V3	report:wave1	1016
+game	0x800D0A1C	func_800D0A1C	VACUOUS	report:wave1	0
+game	0x800D0A34	func_800D0A34	V3	report:wave1	254
+game	0x800D0AA0	func_800D0AA0	VACUOUS	report:wave1	254
+game	0x800D0B14	func_800D0B14	V3	report:wave1	254
+game	0x800D0BA0	track_info_display	V3	report:wave1	254
+game	0x800D1004	func_800D1004	V1	report:wave1	254
+game	0x800D11BC	func_800D11BC	V2	report:wave2/loop	254
+game	0x800D1248	func_800D1248	VACUOUS	report:wave1	297813
+game	0x800D138C	car_select_handler	V1	report:wave1	297813
+game	0x800D14F4	func_800D14F4	V2	report:wave1	82
+game	0x800D169C	race_route_progress	V3	lane:gamecore/race/STATUS.md:32	0
+game	0x800D18C8	func_800D18C8	KFAIL	report:wave1	0
+game	0x800D18D0	func_800D18D0	VACUOUS	report:wave1	0
+game	0x800D18D8	func_800D18D8	V1	report:wave1	4
+game	0x800D197C	car_stats_display	V1	report:wave1	4
+game	0x800D1AB0	race_rank_update	V3	report:wave1	36417
+game	0x800D1CE0	race_finish_place	V3	lane:gamecore/race/STATUS.md:37	18
+game	0x800D2054	race_lap_time_record	V3	report:wave1	62
+game	0x800D2128	func_800D2128	V1	report:wave1	210892
+game	0x800D2458	race_split_time	V3	report:wave1	16
+game	0x800D24C8	race_passed_checkpoint	V3	lane:gamecore/race/STATUS.md:47	503
+game	0x800D2928	lap_count_select	V3	report:wave1	41
+game	0x800D2A74	difficulty_select	VACUOUS	report:wave1	0
+game	0x800D2C10	func_800D2C10	V2	report:wave1	17
+game	0x800D2CD4	func_800D2CD4	VACUOUS	report:wave1	0
+game	0x800D2CDC	split_time_display	V2	report:wave1	29
+game	0x800D2DCC	time_of_day_select	VACUOUS	report:wave1	58
+game	0x800D2E94	minimap_render	VACUOUS	report:wave1	29
+game	0x800D2FA8	race_branch_map	V3	lane:gamecore/race/STATUS.md:30	82
+game	0x800D3430	race_branch_remap	V3	report:wave1	82
+game	0x800D348C	func_800D348C	V1	report:wave2/world	33
+game	0x800D3B20	func_800D3B20	VACUOUS	report:wave1	0
+game	0x800D3B28	race_respawn_place	V3	lane:gamecore/race/STATUS.md:24	213
+game	0x800D4D84	race_car_snapshot	V3	report:wave1	297812
+game	0x800D4DFC	func_800D4DFC	V3	report:wave1	265204
+game	0x800D4EF4	battle_mode_setup	V3	report:wave1	55246
+game	0x800D5050	players_race_update	V3	report:wave1	80986
+game	0x800D50E4	func_800D50E4	V3	report:wave1	0
+game	0x800D510C	ghost_race_setup	UNPORTED	-	11
+game	0x800D52C4	func_800D52C4	VACUOUS	report:wave1	0
+game	0x800D52CC	func_800D52CC	VACUOUS	report:wave1	140661
+game	0x800D52D4	object_activate	V1	report:wave1	0
+game	0x800D536C	func_800D536C	VACUOUS	report:wave1	0
+game	0x800D5374	func_800D5374	V3	report:wave1	45
+game	0x800D54BC	player_conditional_call	V3	report:wave1	135345
+game	0x800D54E0	player_conditional_check	V2	report:wave1	0
+game	0x800D5524	func_800D5524	V3	report:wave1	460
+game	0x800D5798	players_frame_update	V2	report:wave1	45
+game	0x800D5828	func_800D5828	V3	report:wave1	207
+game	0x800D588C	player_state_clear	V3	report:wave1	0
+game	0x800D58C4	func_800D58C4	VACUOUS	report:wave1	0
+game	0x800D58CC	records_screen	V3	report:wave2/ui	32
+game	0x800D5A04	func_800D5A04	V2	report:wave2/loop	2
+game	0x800D5BB0	best_times_display	V2	report:wave2/world	133
+game	0x800D5C90	high_scores_display	V1	report:wave1	1750
+game	0x800D5E64	func_800D5E64	V3	report:wave2/world	238
+game	0x800D60AC	func_800D60AC	V3	report:wave1	6
+game	0x800D6160	func_800D6160	V1	report:wave2/loop	25
+game	0x800D6290	physics_init_mode0	V2	report:wave1	0
+game	0x800D62EC	physics_init_mode1	V2	report:wave1	0
+game	0x800D6348	func_800D6348	V3	report:wave1	0
+game	0x800D63B0	func_800D63B0	VACUOUS	report:wave1	0
+game	0x800D63B8	object_action_clear	V3	report:wave1	0
+game	0x800D63EC	func_800D63EC	V1	report:wave2/loop	28
+game	0x800D6530	func_800D6530	V3	report:wave2/loop	39
+game	0x800D6690	func_800D6690	VACUOUS	report:wave1	0
+game	0x800D6698	credits_screen	V1	report:wave2/ui	1
+game	0x800D67C0	credits_scroll	V1	report:wave1	0
+game	0x800D690C	func_800D690C	VACUOUS	report:wave1	0
+game	0x800D6914	func_800D6914	V2	report:wave2/loop	1311
+game	0x800D6E00	func_800D6E00	V3	report:wave1	15
+game	0x800D6E74	func_800D6E74	VACUOUS	report:wave1	0
+game	0x800D6E7C	drone_collision_avoid	V2	report:wave2/vehicle	1
+game	0x800D71D0	drone_pathfind_main	V1	report:wave2/vehicle	1
+game	0x800D7634	func_800D7634	V1	report:wave2/loop	1311
+game	0x800D7D40	render_replay_ui	LANE	lane:docs/072-boot-main-loop.md:163	48
+game	0x800D7DC4	render_results_screen	LANE	lane:docs/072-boot-main-loop.md:163	12
+game	0x800D7E88	drone_target_update	V1	report:wave2/vehicle	25
+game	0x800D8078	func_800D8078	V1	report:wave2/vehicle	0
+game	0x800D8154	func_800D8154	V3	report:wave1	0
+game	0x800D816C	func_800D816C	UNPORTED	-	0
+game	0x800D8C58	drone_throttle_calc	UNPORTED	-	0
+game	0x800D9058	func_800D9058	V1	report:wave2/ui	0
+game	0x800D91A0	func_800D91A0	UNPORTED	-	2072
+game	0x800DA0B4	func_800DA0B4	VACUOUS	report:wave1	0
+game	0x800DA0BC	func_800DA0BC	V1	report:wave2/loop	1
+game	0x800DA174	time_result_display	V1	report:wave2/world	0
+game	0x800DA2C0	func_800DA2C0	V1	report:wave2/world	605
+game	0x800DABCC	func_800DABCC	VACUOUS	report:wave1	0
+game	0x800DABD4	func_800DABD4	VACUOUS	report:wave1	0
+game	0x800DABDC	replay_save_prompt	V1	report:wave2/ui	1
+game	0x800DB1E0	func_800DB1E0	V1	report:wave2/loop	605
+game	0x800DB758	continue_prompt	V3	report:wave1	0
+game	0x800DB7B4	object_type7_create_alt	V3	report:wave1	0
+game	0x800DB81C	RaceStateMachine_Update	V2	report:wave2/loop	52744
+game	0x800DC080	func_800DC080	V2	report:wave1	197
+game	0x800DC120	func_800DC120	VACUOUS	report:wave1	1
+game	0x800DC1AC	func_800DC1AC	V3	report:wave1	11
+game	0x800DC248	championship_standings	V2	report:wave1	0
+game	0x800DC3F8	tournament_trophy_award	V2	report:wave1	1
+game	0x800DC57C	func_800DC57C	V1	report:wave1	0
+game	0x800DC628	func_800DC628	V2	report:wave1	1
+game	0x800DC720	sound_handles_array_clear	V3	report:wave1	107
+game	0x800DC794	tournament_unlock_check	V3	report:wave1	27
+game	0x800DC88C	attract_mode_handler	UNTESTED	report:wave2/ui	0
+game	0x800DC994	func_800DC994	VACUOUS	report:wave1	0
+game	0x800DC99C	attract_demo_handler	UNTESTED	report:wave2/ui	0
+game	0x800DCCD0	func_800DCCD0	VACUOUS	report:wave1	0
+game	0x800DCCD8	func_800DCCD8	VACUOUS	report:wave1	0
+game	0x800DCCE0	func_800DCCE0	V2	report:wave1	0
+game	0x800DCD50	func_800DCD50	VACUOUS	report:wave1	0
+game	0x800DCD58	func_800DCD58	V3	report:wave1	0
+game	0x800DCDF4	attract_video_handler	V1	report:wave2/ui	0
+game	0x800DD0A8	func_800DD0A8	VACUOUS	report:wave1	0
+game	0x800DD0B0	func_800DD0B0	VACUOUS	report:wave1	0
+game	0x800DD0B8	func_800DD0B8	VACUOUS	report:wave1	0
+game	0x800DD0C0	func_800DD0C0	V2	report:wave2/ui	0
+game	0x800DD44C	func_800DD44C	VACUOUS	report:wave1	0
+game	0x800DD454	func_800DD454	VACUOUS	report:wave1	0
+game	0x800DD45C	func_800DD45C	V3	report:wave1	0
+game	0x800DD4AC	control_settings	V1	report:wave2/ui	0
+game	0x800DDEA4	func_800DDEA4	V1	report:wave1	0
+game	0x800DDF28	func_800DDF28	V1	report:wave1	0
+game	0x800DDFAC	display_settings	V3	report:wave1	0
+game	0x800DE20C	save_settings	UNTESTED	report:wave2/ui	0
+game	0x800DE454	func_800DE454	VACUOUS	report:wave1	0
+game	0x800DE45C	func_800DE45C	V3	report:wave2/loop	14
+game	0x800DE858	func_800DE858	VACUOUS	report:wave1	0
+game	0x800DE860	func_800DE860	V2	report:wave1	39703
+game	0x800DEBAC	main_menu_input	V1	report:wave1	140634
+game	0x800DEC8C	main_menu_render	V2	report:wave1	112617
+game	0x800DED78	func_800DED78	V1	report:wave2/ui	336750
+game	0x800DEF60	func_800DEF60	VACUOUS	report:wave1	0
+game	0x800DEF68	mode_select_handler	V1	report:wave2/ui	67391
+game	0x800DFB08	mode_select_input	V2	report:wave2/ui	612
+game	0x800DFBA0	func_800DFBA0	V1	report:wave2/ui	67391
+game	0x800E0048	func_800E0048	VACUOUS	report:wave1	0
+game	0x800E0050	func_800E0050	V1	report:wave2/vehicle	128603
+game	0x800E05F0	func_800E05F0	V1	report:wave2/vehicle	297813
+game	0x800E0B20	func_800E0B20	V1	report:wave1	296470
+game	0x800E114C	phys_phase_g	V3	report:wave1	296470
+game	0x800E1500	func_800E1500	V3	report:wave1	296470
+game	0x800E1540	phys_phase_f	V3	report:wave1	296470
+game	0x800E15A0	phys_phase_e	V3	lane:docs/067-physai-physics-ai-v3.md:171	296470
+game	0x800E1AA0	phys_phase_d	V3	report:wave1	296470
+game	0x800E1C30	phys_phase_c	V3	report:wave1	296470
+game	0x800E1F80	func_800E1F80	V2	report:wave1	6
+game	0x800E23A4	phys_phase_b	V3	lane:docs/067-physai-physics-ai-v3.md:168	296470
+game	0x800E2A3C	replay_update_dual	V2	report:wave1	0
+game	0x800E2A64	object_update_full	V2	report:wave1	296470
+game	0x800E2AC4	func_800E2AC4	V3	report:wave1	296470
+game	0x800E2C70	func_800E2C70	V3	report:wave1	296470
+game	0x800E2CC0	func_800E2CC0	VACUOUS	report:wave1	0
+game	0x800E2D18	func_800E2D18	V1	report:wave1	296470
+game	0x800E2F00	phys_input_smooth	V3	report:wave1	296470
+game	0x800E30AC	func_800E30AC	V3	report:wave1	49116
+game	0x800E30F4	func_800E30F4	V3	report:wave1	184507
+game	0x800E313C	func_800E313C	V1	report:wave1	172
+game	0x800E31D4	phys_pre_sub	V3	report:wave1	296470
+game	0x800E32CC	func_800E32CC	V3	report:wave1	296470
+game	0x800E3430	func_800E3430	V3	report:wave1	296470
+game	0x800E3724	func_800E3724	V1	report:wave1	296470
+game	0x800E397C	func_800E397C	VACUOUS	report:wave1	0
+game	0x800E3984	func_800E3984	VACUOUS	report:wave1	0
+game	0x800E398C	ai_steer_target	V3	lane:docs/067-physai-physics-ai-v3.md:183	157162
+game	0x800E42E8	func_800E42E8	VACUOUS	report:wave1	0
+game	0x800E42F0	func_800E42F0	VACUOUS	report:wave1	0
+game	0x800E42F8	func_800E42F8	VACUOUS	report:wave1	0
+game	0x800E4300	ai_path_nearest	V3	lane:docs/067-physai-physics-ai-v3.md:185	6456
+game	0x800E451C	ai_path_search	V3	lane:docs/067-physai-physics-ai-v3.md:184	203693
+game	0x800E4B50	func_800E4B50	VACUOUS	report:wave1	0
+game	0x800E4B58	ai_drive	V3	lane:docs/067-physai-physics-ai-v3.md:182	157162
+game	0x800E5434	func_800E5434	VACUOUS	report:wave1	0
+game	0x800E543C	race_car_reset	V3	lane:gamecore/race/STATUS.md:25	213
+game	0x800E56F8	func_800E56F8	V1	report:wave2/vehicle	297813
+game	0x800E5C94	func_800E5C94	VACUOUS	report:wave1	0
+game	0x800E5C9C	func_800E5C9C	V2	report:wave1	140634
+game	0x800E5D64	race_replay_step	V3	lane:gamecore/race/STATUS.md:27	13461
+game	0x800E6274	func_800E6274	VACUOUS	report:wave1	0
+game	0x800E627C	func_800E627C	V1	report:wave1	140634
+game	0x800E6460	func_800E6460	V1	report:wave1	140634
+game	0x800E681C	func_800E681C	V3	report:wave1	112617
+game	0x800E6AE8	func_800E6AE8	VACUOUS	report:wave1	0
+game	0x800E6AF0	func_800E6AF0	VACUOUS	report:wave1	0
+game	0x800E6AF8	race_sim_step	V3	lane:gamecore/race/STATUS.md:23	112645
+game	0x800E7030	func_800E7030	VACUOUS	report:wave1	0
+game	0x800E7038	func_800E7038	V1	report:wave2/ui	28
+game	0x800E7134	func_800E7134	V1	report:wave2/ui	197975
+game	0x800E73D8	func_800E73D8	LANE	lane:docs/072-boot-main-loop.md:156	197975
+game	0x800E762C	func_800E762C	V1	report:wave2/world	27
+game	0x800E7710	func_800E7710	V1	report:wave1	14
+game	0x800E7808	render_thread_entry	LANE	lane:docs/072-boot-main-loop.md:156	0
+game	0x800E7914	object_counter_decrement	V3	report:wave1	0
+game	0x800E7980	object_counter_increment	V1	report:wave1	0
+game	0x800E79F0	func_800E79F0	KFAIL	report:wave1	0
+game	0x800E79F8	func_800E79F8	V2	report:wave1	0
+game	0x800E7A98	func_800E7A98	UNTESTED	report:wave2/loop	0
+game	0x800E7B44	func_800E7B44	V3	report:wave1	14
+game	0x800E7C2C	func_800E7C2C	V1	report:wave1	0
+game	0x800E7D04	func_800E7D04	VACUOUS	report:wave1	0
+game	0x800E7D0C	func_800E7D0C	V1	report:wave1	14
+game	0x800E7DD0	func_800E7DD0	VACUOUS	report:wave1	548
+game	0x800E7FA0	func_800E7FA0	V2	report:wave2/loop	221048
+game	0x800E847C	func_800E847C	V3	report:wave2/loop	55246
+game	0x800E8CB0	func_800E8CB0	VACUOUS	report:wave1	0
+game	0x800E8CB8	func_800E8CB8	V1	report:wave1	70905
+game	0x800E8D50	func_800E8D50	V1	report:wave1	5278
+game	0x800E8F10	func_800E8F10	V3	report:wave1	0
+game	0x800E9234	func_800E9234	V2	report:wave1	58
+game	0x800E92C8	func_800E92C8	V1	report:wave1	4480
+game	0x800E95DC	func_800E95DC	V1	report:wave1	1334
+game	0x800E9C70	func_800E9C70	V3	report:wave1	3447
+game	0x800E9E2C	func_800E9E2C	V1	report:wave1	386
+game	0x800EA108	func_800EA108	V2	report:wave1	2989
+game	0x800EA2DC	func_800EA2DC	V3	report:wave1	213
+game	0x800EA3F4	func_800EA3F4	V3	report:wave1	64181
+game	0x800EAFDC	func_800EAFDC	VACUOUS	report:wave1	713
+game	0x800EB028	func_800EB028	V2	report:wave2/loop	73912
+game	0x800EB690	world_object_destroy	V1	report:wave2/world	46
+game	0x800EB90C	race_player_update	V3	lane:gamecore/race/STATUS.md:28	55246
+game	0x800EC0DC	race_frame_players	V3	lane:gamecore/race/STATUS.md:33	55246
+game	0x800EC190	func_800EC190	V1	report:wave2/vehicle	20
+game	0x800EC270	race_record_init	V3	report:wave1	172
+game	0x800EC2F8	race_init	V3	report:wave1	33
+game	0x800EC914	func_800EC914	V3	report:wave1	33
+game	0x800ECB68	world_bounds_check	V1	report:wave1	0
+game	0x800ECC18	race_distance_update	V3	lane:gamecore/race/STATUS.md:36	36399
+game	0x800ED66C	func_800ED66C	V1	report:wave1	143332
+game	0x800ED764	mode_byte_set	V3	report:wave1	4352
+game	0x800ED7B4	mode_byte2_set	V2	report:wave1	1498
+game	0x800ED804	world_velocity_integrate	V1	report:wave2/vehicle	96889
+game	0x800EDACC	world_collision_response	V3	report:wave2/vehicle	96889
+game	0x800EDCE8	world_trigger_check	V1	report:wave2/loop	97154
+game	0x800EDDC0	attract_or_transition	V1	report:wave2/ui	97154
+game	0x800EE5DC	world_trigger_activate	V1	report:wave2/loop	391642
+game	0x800EE7AC	func_800EE7AC	VACUOUS	report:wave1	0
+game	0x800EE7B4	func_800EE7B4	VACUOUS	report:wave1	0
+game	0x800EE7BC	sync_init_conditional	V1	report:wave1	0
+game	0x800EE820	effect_spawn	V3	report:wave1	14
+game	0x800EE88C	collision_check_thunk	V2	report:wave1	0
+game	0x800EE8AC	func_800EE8AC	VACUOUS	report:wave1	0
+game	0x800EE8B4	world_effect_update	V1	report:wave2/world	0
+game	0x800EEA7C	game_late_init	V1	report:wave2/loop	14
+game	0x800EEDB0	emitter_update	V1	report:wave2/world	45595
+game	0x800EF288	func_800EF288	V1	report:wave2/loop	45595
+game	0x800EF5B0	func_800EF5B0	V3	report:wave1	11007
+game	0x800EF62C	func_800EF62C	V1	report:wave1	118292
+game	0x800EF8F4	explosion_effect	V1	report:wave2/ui	45595
+game	0x800EFEA8	dust_cloud_effect	V1	report:wave2/world	59158
+game	0x800F0100	skid_mark_render	V1	report:wave2/world	53867
+game	0x800F0674	func_800F0674	V1	report:wave1	126
+game	0x800F084C	func_800F084C	V2	report:wave1	6
+game	0x800F0914	func_800F0914	V1	report:wave2/loop	10
+game	0x800F0F44	func_800F0F44	V1	report:wave2/loop	0
+game	0x800F1114	func_800F1114	V1	report:wave1	11
+game	0x800F1210	func_800F1210	V1	report:wave2/loop	22
+game	0x800F1928	func_800F1928	VACUOUS	report:wave1	0
+game	0x800F1930	func_800F1930	V1	report:wave2/loop	0
+game	0x800F1D04	func_800F1D04	V1	report:wave1	5
+game	0x800F207C	func_800F207C	V1	report:wave2/loop	782
+game	0x800F2710	func_800F2710	VACUOUS	report:wave1	0
+game	0x800F2718	func_800F2718	V2	report:wave1	0
+game	0x800F2888	func_800F2888	V1	report:wave1	7
+game	0x800F2A28	unl_recompute	V1	report:wave1	23
+game	0x800F34D0	func_800F34D0	VACUOUS	report:wave1	0
+game	0x800F34D8	net_session_update	V1	report:wave1	4
+game	0x800F42C8	func_800F42C8	V2	report:wave1	1
+game	0x800F43B8	func_800F43B8	V2	report:wave1	0
+game	0x800F45F8	func_800F45F8	V1	report:wave2/loop	1
+game	0x800F497C	graphics_chunk	V1	report:wave2/world	1
+game	0x800F4B8C	graphics_chunk_b	V2	report:wave1	0
+game	0x800F4D94	audio_update_a	V1	report:wave1	2
+game	0x800F4FEC	assign_drones	V1	report:wave2/vehicle	1
+game	0x800F54C0	place_cars_in_order	V1	report:wave2/world	1
+game	0x800F56E0	func_800F56E0	V1	report:wave1	6
+game	0x800F5EF8	track_lighting_setup	V2	report:wave1	11
+game	0x800F5F90	track_texture_load	V1	report:wave2/vehicle	11
+game	0x800F64D4	billboard_render	V1	report:wave2/world	3619
+game	0x800F68A4	func_800F68A4	V3	report:wave1	0
+game	0x800F6928	func_800F6928	V1	report:wave1	27313
+game	0x800F6AB8	race_load_ghosts	E2E	lane:gamecore/ported/hand/snapfree_adapters.c	33
+game	0x800F733C	UpdateActiveObjects	V2	report:wave1	96861
+game	0x800F73FC	audio_update_b	V3	report:wave1	0
+game	0x800F7448	func_800F7448	V3	report:wave1	0
+game	0x800F7564	unl_any_circuit	V2	report:wave1	0
+game	0x800F75B0	func_800F75B0	V3	report:wave1	289
+game	0x800F75D0	func_800F75D0	V3	report:wave1	221
+game	0x800F75EC	func_800F75EC	V3	report:wave1	15
+game	0x800F7604	func_800F7604	V3	report:wave1	221
+game	0x800F7620	func_800F7620	V3	report:wave1	17
+game	0x800F7644	unl_any_circuit	V2	report:wave1	2950
+game	0x800F769C	func_800F769C	V1	report:wave1	0
+game	0x800F7A98	func_800F7A98	V2	report:wave1	576
+game	0x800F7C20	linear_interp	V1	report:wave1	0
+game	0x800F7E30	battle_score_add	V3	report:wave1	9
+game	0x800F7E70	battle_score_reset	V3	lane:docs/068-battle-completion.md:382	0
+game	0x800F7EB0	func_800F7EB0	V3	report:wave1	33
+game	0x800F7F3C	func_800F7F3C	V1	report:wave2/musyx	54
+game	0x800F84B0	func_800F84B0	V1	report:wave1	88187
+game	0x800F857C	func_800F857C	VACUOUS	report:wave2/musyx	26
+game	0x800F874C	func_800F874C	VACUOUS	report:wave1	0
+game	0x800F8754	audio_update_d	V1	report:wave2/musyx	1
+game	0x800F87A0	func_800F87A0	V1	report:wave2/loop	12582
+game	0x800F8B68	func_800F8B68	VACUOUS	report:wave1	0
+game	0x800F8B70	finish_state_alt	V1	report:wave2/vehicle	14112
+game	0x800F8D9C	camera_race_setup	V1	report:wave1	1411
+game	0x800F8E90	func_800F8E90	V3	report:wave1	34
+game	0x800F8EC8	race_check_checkpoints	V3	report:wave1	39703
+game	0x800F92C8	func_800F92C8	V1	report:wave1	111262
+game	0x800F9398	func_800F9398	VACUOUS	report:wave1	0
+game	0x800F93A0	race_drone_catchup	V3	lane:gamecore/race/STATUS.md:29	39703
+game	0x800FA9B4	race_frame_update	V3	lane:gamecore/race/STATUS.md:33	53835
+game	0x800FAD50	func_800FAD50	V3	report:wave1	38
+game	0x800FADE0	render_post_process	V3	report:wave1	33
+game	0x800FAEE4	func_800FAEE4	V3	report:wave1	33
+game	0x800FAF50	func_800FAF50	V2	report:wave1	0
+game	0x800FAF6C	init_state_continue	V1	report:wave2/loop	13
+game	0x800FB234	vsync_wait	V3	report:wave1	33
+game	0x800FB2C8	display_list_flush	V1	report:wave2/world	999
+game	0x800FBBFC	game_state_check_handler	VACUOUS	report:wave1	0
+game	0x800FBC30	countdown_handler	V1	report:wave2/vehicle	93599
+game	0x800FBE20	func_800FBE20	VACUOUS	report:wave1	0
+game	0x800FBE28	func_800FBE28	VACUOUS	report:wave1	0
+game	0x800FBE30	func_800FBE30	VACUOUS	report:wave1	49495
+game	0x800FBE60	race_go_reset	V3	report:wave1	33
+game	0x800FBED8	race_time_limit	V3	report:wave1	8
+game	0x800FBF2C	race_countdown	V3	lane:gamecore/race/STATUS.md:35	1391
+game	0x800FBF88	race_state_update	V3	lane:gamecore/race/STATUS.md:34	67544
+game	0x800FC9F8	func_800FC9F8	V2	report:wave1	26292
+game	0x800FCDF0	func_800FCDF0	VACUOUS	report:wave1	0
+game	0x800FCDF8	debug_stats	V1	report:wave2/loop	6442
+game	0x800FD00C	func_800FD00C	VACUOUS	report:wave1	0
+game	0x800FD014	func_800FD014	VACUOUS	report:wave1	0
+game	0x800FD01C	func_800FD01C	VACUOUS	report:wave1	0
+game	0x800FD024	debug_collision	V1	report:wave2/ui	6423
+game	0x800FD238	input_aux_handler	V1	report:wave1	26292
+game	0x800FD41C	func_800FD41C	V3	report:wave1	0
+game	0x800FD464	game_loop	LANE	lane:docs/072-boot-main-loop.md:156	97126
+game	0x800FD724	func_800FD724	V3	report:wave1	0
+game	0x800FD754	func_800FD754	V1	report:wave1	4524
+game	0x800FD7E8	random_seed_init	V3	report:wave1	17
+game	0x800FD8DC	random_int	V2	report:wave1	0
+game	0x800FD9F8	random_float	V1	report:wave1	9
+game	0x800FDF88	func_800FDF88	V2	report:wave1	1
+game	0x800FE080	stat_race_start	UNPORTED	-	0
+game	0x800FE4AC	stat_race_end	V3	report:wave1	0
+game	0x800FE520	game_timer_reset	V3	report:wave1	0
+game	0x800FE5B0	stat_race_update	V1	report:wave1	306673
+game	0x800FE73C	func_800FE73C	V3	report:wave1	0
+game	0x800FE788	func_800FE788	VACUOUS	report:wave1	0
+game	0x800FE790	func_800FE790	VACUOUS	report:wave1	0
+game	0x800FE79C	func_800FE79C	VACUOUS	report:wave1	0
+game	0x800FE7A4	game_timer_pause	V3	report:wave1	0
+game	0x800FE848	game_timer_resume	V2	report:wave1	0
+game	0x800FE924	stat_lap_complete	V2	report:wave1	0
+game	0x800FEA00	stat_lap_split	V1	report:wave1	2
+game	0x800FEC60	resource_type_select_simple	V2	report:wave1	0
+game	0x800FEC9C	func_800FEC9C	VACUOUS	report:wave1	0
+game	0x800FECA4	game_timer_display	V1	report:wave2/vehicle	0
+game	0x800FEE04	game_results_update	V2	report:wave2/loop	1310
+game	0x800FF298	game_results_render	V1	report:wave2/world	1310
+game	0x800FF724	game_results_input	V1	report:wave2/ui	0
+game	0x800FFDE8	game_results_exit	V1	report:wave2/loop	0
+game	0x80100564	func_80100564	V2	report:wave2/loop	0
+game	0x80100B8C	func_80100B8C	V1	report:wave2/world	6404
+game	0x80100D24	func_80100D24	VACUOUS	report:wave1	30434
+game	0x80100D30	callback_init	V3	report:wave1	0
+game	0x80100D5C	func_80100D5C	V3	report:wave2/world	118271
+game	0x80100E58	func_80100E58	UNPORTED	-	7218
+game	0x80101904	func_80101904	UNPORTED	-	1684
+game	0x80101D84	func_80101D84	V1	report:wave2/ui	1993
+game	0x8010221C	func_8010221C	V1	report:wave2/world	12579
+game	0x80102448	func_80102448	UNPORTED	-	612
+game	0x80102980	func_80102980	UNPORTED	-	0
+game	0x80102F30	func_80102F30	UNPORTED	-	14111
+game	0x80103D28	func_80103D28	UNPORTED	-	0
+game	0x80104A58	highscore_entry_anim	UNPORTED	-	0
+game	0x80104B14	func_80104B14	UNPORTED	-	0
+game	0x80105480	func_80105480	V1	report:wave2/world	3608
+game	0x80105B74	func_80105B74	V3	report:wave1	52719
+game	0x80105DA8	func_80105DA8	V3	report:wave1	210928
+game	0x80105EA8	func_80105EA8	V1	report:wave2/world	52719
+game	0x80106874	func_80106874	V1	report:wave2/loop	1378
+game	0x80106B3C	func_80106B3C	V2	report:wave2/loop	52719
+game	0x80106D94	func_80106D94	V1	report:wave1	170744
+game	0x801073D8	checkpoint_hit	V1	report:wave2/vehicle	37095
+game	0x8010761C	hud_race_clock	LANE	lane:gamecore/ported/hand/render_adapters.c	37075
+game	0x80107AEC	func_80107AEC	VACUOUS	report:wave1	0
+game	0x80107AF4	race_finish	V1	report:wave2/vehicle	37075
+game	0x80107EDC	func_80107EDC	V1	report:wave2/world	37075
+game	0x80108154	func_80108154	VACUOUS	report:wave2/world	42686
+game	0x801084D4	func_801084D4	V1	report:wave2/world	37075
+game	0x80108AB0	func_80108AB0	V1	report:wave2/world	37075
+game	0x80108DA8	func_80108DA8	V2	report:wave1	31900
+game	0x80108F40	func_80108F40	V1	report:wave2/loop	255200
+game	0x80109468	func_80109468	V1	report:wave1	37085
+game	0x80109A60	func_80109A60	V1	report:wave1	296680
+game	0x80109F54	func_80109F54	VACUOUS	report:wave2/world	37085
+game	0x8010A53C	func_8010A53C	V2	report:wave2/loop	257
+game	0x8010A7A4	func_8010A7A4	V2	report:wave2/loop	4440
+game	0x8010A8D0	func_8010A8D0	V1	report:wave2/ui	604
+game	0x8010AEAC	func_8010AEAC	V1	report:wave2/ui	604
+game	0x8010B520	func_8010B520	VACUOUS	report:wave1	0
+game	0x8010B528	struct_callback_init	V3	report:wave1	0
+game	0x8010B560	state_update_global	V3	report:wave1	18
+game	0x8010B5D0	func_8010B5D0	V1	report:wave2/world	3262
+game	0x8010B7FC	func_8010B7FC	V1	report:wave2/world	2388
+game	0x8010B9C8	func_8010B9C8	V2	report:wave2/loop	686
+game	0x8010BC84	func_8010BC84	UNPORTED	-	188
+game	0x8010C02C	func_8010C02C	VACUOUS	report:wave1	523070
+game	0x8010C2E4	func_8010C2E4	V1	report:wave1	56940
+game	0x8010C448	func_8010C448	V2	report:wave1	324
+game	0x8010C588	func_8010C588	V3	report:wave1	0
+game	0x8010C6C8	steering_apply	VACUOUS	report:wave1	694812
+game	0x8010C7CC	func_8010C7CC	VACUOUS	report:wave1	0
+game	0x8010C7F4	battle_mine_trigger	V2	lane:gamecore/battle/STATUS.md:45 (V2 per docs/068 sec. 8)	0
+game	0x8010C974	battle_bomb	V2	lane:gamecore/battle/STATUS.md:56 (V2 per docs/068 sec. 8)	0
+game	0x8010D3C0	battle_pickup	V2	lane:gamecore/battle/STATUS.md:44 (V2 per docs/068 sec. 8)	8
+game	0x8010D680	func_8010D680	V1	report:wave2/vehicle	140928
+game	0x8010D85C	func_8010D85C	V1	report:wave1	14
+game	0x8010D9CC	func_8010D9CC	V3	report:wave1	0
+game	0x8010DAF8	func_8010DAF8	V3	report:wave1	0
+game	0x8010DBB8	func_8010DBB8	V3	report:wave1	0
+game	0x8010DCFC	func_8010DCFC	UNPORTED	-	1
+game	0x8010DF90	func_8010DF90	V3	report:wave1	0
+game	0x8010E0FC	func_8010E0FC	V2	report:wave1	986400
+game	0x8010E4E4	func_8010E4E4	V3	report:wave1	151
+game	0x8010E694	func_8010E694	V1	report:wave1	53672
+game	0x8010E72C	func_8010E72C	V3	report:wave1	1
+game	0x8010E828	func_8010E828	V3	report:wave1	4
+game	0x8010E8B4	func_8010E8B4	V3	report:wave2/vehicle	513
+game	0x8010EA08	func_8010EA08	UNPORTED	-	512
+game	0x8010F218	func_8010F218	UNPORTED	-	512
+game	0x8010FBB4	sync_acquire_menu	V2	report:wave1	197920
+game	0x8010FBE0	func_8010FBE0	V2	report:wave2/world	197934
+game	0x8010FC60	func_8010FC60	V2	report:wave1	14
+game	0x8010FC70	func_8010FC70	V2	report:wave1	0
+game	0x8010FC80	resource_alloc_init	V2	report:wave1	154
+game	0x8010FCC0	synced_model_render	V2	report:wave1	0
+game	0x8010FD1C	struct_init_and_call	VACUOUS	report:wave1	49900
+game	0x8010FD60	func_8010FD60	V2	report:wave1	98
+ovl1	0x8038A400	func_8038A400	LANE	lane:docs/072-boot-main-loop.md:161	256
+ovl2	0x8038A400	ovl2_empty_8038A400	LANE	lane:gamecore/ported/hand/battle_adapters.c	0
+ovl2	0x8038A408	battle_scorch_place	V2	lane:gamecore/battle/STATUS.md:50 (V2 per docs/068 sec. 8)	31
+ovl1	0x8038A62C	func_8038A62C	UNPORTED	-	0
+ovl1	0x8038A634	func_8038A634	UNPORTED	-	2575
+ovl1	0x8038A820	func_8038A820	UNPORTED	-	2562
+ovl2	0x8038A8CC	battle_scorch_reset	V2	lane:gamecore/battle/STATUS.md:34 (V2 per docs/068 sec. 8)	33
+ovl2	0x8038A95C	HUD handle release (IPA)	V2	lane:gamecore/battle/STATUS.md:35 (V2 per docs/068 sec. 8)	0
+ovl2	0x8038AA14	battle_lock_release	V2	lane:gamecore/battle/STATUS.md:36 (V2 per docs/068 sec. 8)	0
+ovl2	0x8038AA8C	battle_player_hud	V3	lane:docs/068-battle-completion.md:380	13268
+ovl1	0x8038ACB0	func_8038ACB0	UNPORTED	-	162448
+ovl1	0x8038AE50	func_8038AE50	UNPORTED	-	38
+ovl1	0x8038AEA8	func_8038AEA8	UNPORTED	-	0
+ovl1	0x8038AEB0	func_8038AEB0	UNPORTED	-	13
+ovl1	0x8038B388	func_8038B388	UNPORTED	-	0
+ovl1	0x8038B3EC	func_8038B3EC	UNPORTED	-	2562
+ovl1	0x8038B834	func_8038B834	UNPORTED	-	306
+ovl1	0x8038B930	func_8038B930	UNPORTED	-	0
+ovl1	0x8038B938	func_8038B938	UNPORTED	-	0
+ovl1	0x8038B940	fe_track_leave	LANE	lane:gamecore/ported/hand/fe10_adapters.c	12
+ovl1	0x8038BBB4	func_8038BBB4	UNPORTED	-	2574
+ovl1	0x8038C5EC	func_8038C5EC	UNPORTED	-	2574
+ovl2	0x8038C910	battle_hud_attach	V2	lane:gamecore/battle/STATUS.md:37 (V2 per docs/068 sec. 8)	2
+ovl1	0x8038C934	func_8038C934	UNPORTED	-	0
+ovl1	0x8038C93C	func_8038C93C	UNPORTED	-	13
+ovl2	0x8038CA24	battle_player_reset	V2	lane:gamecore/battle/STATUS.md:16 (V2 per docs/068 sec. 8)	2
+ovl2	0x8038CB10	ovl2_empty_8038CB10	LANE	lane:gamecore/ported/hand/battle_adapters.c	0
+ovl2	0x8038CB18	ovl2_empty_8038CB18	LANE	lane:gamecore/ported/hand/battle_adapters.c	0
+ovl2	0x8038CB20	battle_smoke_trails	V1	lane:docs/068-battle-completion.md:403	6526
+ovl1	0x8038CCE4	func_8038CCE4	UNPORTED	-	0
+ovl1	0x8038CCEC	func_8038CCEC	UNPORTED	-	0
+ovl1	0x8038CCF4	func_8038CCF4	UNPORTED	-	0
+ovl1	0x8038CCFC	func_8038CCFC	UNPORTED	-	0
+ovl1	0x8038CD04	func_8038CD04	UNPORTED	-	0
+ovl1	0x8038CD0C	func_8038CD0C	UNPORTED	-	0
+ovl1	0x8038CD14	func_8038CD14	UNPORTED	-	13
+ovl2	0x8038D054	battle_spawn_particle	V2	lane:gamecore/battle/STATUS.md:24 (V2 per docs/068 sec. 8)	3
+ovl2	0x8038D1A8	battle_init_fx_pools	V2	lane:gamecore/battle/STATUS.md:17 (V2 per docs/068 sec. 8)	1
+ovl2	0x8038D200	place_object (IPA)	V2	lane:gamecore/battle/STATUS.md:25 (V2 per docs/068 sec. 8)	19
+ovl2	0x8038D328	fx_create (IPA)	V2	lane:gamecore/battle/STATUS.md:18 (V2 per docs/068 sec. 8)	16
+ovl2	0x8038D3A4	battle_apply_damage	V2	lane:gamecore/battle/STATUS.md:19 (V2 per docs/068 sec. 8)	3
+ovl2	0x8038D498	sonic_ring (IPA)	V2	lane:gamecore/battle/STATUS.md:26 (V2 per docs/068 sec. 8)	0
+ovl2	0x8038D798	battle_radial_damage	V2	lane:gamecore/battle/STATUS.md:20 (V2 per docs/068 sec. 8)	3
+ovl2	0x8038DA78	sweep_hit (IPA)	V1	lane:docs/068-battle-completion.md:404	19
+ovl2	0x8038DDDC	battle_homing_steer	V1	lane:docs/068-battle-completion.md:405	6
+ovl1	0x8038DFEC	func_8038DFEC	UNPORTED	-	13
+ovl2	0x8038E088	wrec_release_fx (IPA)	V2	lane:gamecore/battle/STATUS.md:21 (V2 per docs/068 sec. 8)	16
+ovl2	0x8038E114	battle_weapons_update	V1	lane:docs/068-battle-completion.md:406	6526
+ovl1	0x8038E5DC	fe_track_screen	LANE	lane:gamecore/ported/hand/fe10_adapters.c	2574
+ovl1	0x8038F454	func_8038F454	LANE	lane:docs/072-boot-main-loop.md:161	3033
+ovl2	0x8038F560	ovl2_empty_8038F560	LANE	lane:gamecore/ported/hand/battle_adapters.c	0
+ovl2	0x8038F568	battle_auto_aim	V1	lane:docs/068-battle-completion.md:407	11356
+ovl1	0x8038F648	unl_cheat_code_step	LANE	lane:docs/072-boot-main-loop.md:161	2431
+ovl1	0x8038F734	func_8038F734	UNPORTED	-	0
+ovl1	0x8038F73C	func_8038F73C	UNPORTED	-	0
+ovl1	0x8038F744	func_8038F744	LANE	lane:docs/072-boot-main-loop.md:161	40796
+ovl1	0x8038F79C	func_8038F79C	LANE	lane:docs/072-boot-main-loop.md:162	1950
+ovl2	0x8038F938	status_fx (IPA)	V2	lane:gamecore/battle/STATUS.md:30 (V2 per docs/068 sec. 8)	0
+ovl2	0x8038FCD8	ovl2_empty_8038FCD8	LANE	lane:gamecore/ported/hand/battle_adapters.c	0
+ovl2	0x8038FCE0	battle_frame	V1	lane:docs/068-battle-completion.md:408	6526
+ovl1	0x8038FF90	func_8038FF90	LANE	inventory gamecore_state (stale; no registry entry)	0
+ovl1	0x8038FFD0	func_8038FFD0	UNPORTED	-	0
+ovl1	0x8038FFD8	func_8038FFD8	LANE	lane:docs/072-boot-main-loop.md:162	18
+ovl1	0x80390418	func_80390418	LANE	lane:docs/072-boot-main-loop.md:161	1950
+ovl2	0x803908D0	battle_init	V2	lane:gamecore/battle/STATUS.md:38 (V2 per docs/068 sec. 8)	1
+ovl1	0x80390A28	func_80390A28	UNPORTED	-	58
+ovl2	0x80390B00	ovl2_empty_80390B00	LANE	lane:gamecore/ported/hand/battle_adapters.c	0
+ovl2	0x80390B08	ovl2_empty_80390B08	LANE	lane:gamecore/ported/hand/battle_adapters.c	0
+ovl2	0x80390B10	battle_shield_respawn	V2	lane:gamecore/battle/STATUS.md:41 (V2 per docs/068 sec. 8)	6526
+ovl1	0x80390BB8	func_80390BB8	UNPORTED	-	0
+ovl1	0x80390BC0	func_80390BC0	UNPORTED	-	29
+ovl1	0x80390D2C	func_80390D2C	UNPORTED	-	0
+ovl2	0x80390D38	battle_health_respawn	V2	lane:gamecore/battle/STATUS.md:40 (V2 per docs/068 sec. 8)	6526
+ovl1	0x80390DCC	func_80390DCC	UNPORTED	-	93756
+ovl2	0x80390F60	battle_pickups_frame	V2	lane:gamecore/battle/STATUS.md:42 (V2 per docs/068 sec. 8)	6526
+ovl2	0x8039133C	battle_pickup_setup	V2	lane:gamecore/battle/STATUS.md:43 (V2 per docs/068 sec. 8)	1
+ovl1	0x80391470	func_80391470	UNPORTED	-	12
+ovl2	0x80391490	battle_counter_inc	V2	lane:gamecore/battle/STATUS.md:22 (V2 per docs/068 sec. 8)	8
+ovl2	0x803914A8	battle_counter_clear	V2	lane:gamecore/battle/STATUS.md:22 (V2 per docs/068 sec. 8)	1
+ovl2	0x803914B4	battle_hit_event	V2	lane:gamecore/battle/STATUS.md:23 (V2 per docs/068 sec. 8)	9
+ovl1	0x8039156C	func_8039156C	UNPORTED	-	12
+ovl1	0x803915E0	func_803915E0	UNPORTED	-	0
+ovl1	0x803915E8	func_803915E8	UNPORTED	-	364
+ovl2	0x80391640	ovl2_empty_80391640	LANE	lane:gamecore/ported/hand/battle_adapters.c	0
+ovl2	0x80391648	ovl2_empty_80391648	LANE	lane:gamecore/ported/hand/battle_adapters.c	0
+ovl2	0x80391650	battle_status_icons	V2	lane:gamecore/battle/STATUS.md:51 (V2 per docs/068 sec. 8)	7124
+ovl2	0x80391864	battle_weapon_icons	V2	lane:gamecore/battle/STATUS.md:52 (V2 per docs/068 sec. 8)	7124
+ovl2	0x80391B00	battle_icons	V2	lane:gamecore/battle/STATUS.md:53 (V2 per docs/068 sec. 8)	15644
+ovl1	0x803923B0	func_803923B0	UNPORTED	-	365
+ovl2	0x8039244C	battle_hud_teardown	V2	lane:gamecore/battle/STATUS.md:39 (V2 per docs/068 sec. 8)	3
+ovl2	0x803925C8	ovl2_empty_803925C8	LANE	lane:gamecore/ported/hand/battle_adapters.c	0
+ovl2	0x803925D0	battle_hud_setup	V2	lane:gamecore/battle/STATUS.md:47 (V2 per docs/068 sec. 8)	3
+ovl2	0x80392894	stunt_score_hud	V2	lane:gamecore/battle/STATUS.md:54 (V2 per docs/068 sec. 8)	8520
+ovl1	0x80392F28	func_80392F28	UNPORTED	-	0
+ovl2	0x80392FE4	battle_healthbar	V2	lane:gamecore/battle/STATUS.md:55 (V2 per docs/068 sec. 8)	28504
+ovl1	0x80393004	func_80393004	UNPORTED	-	374
+ovl1	0x803930B8	func_803930B8	UNPORTED	-	366
+ovl1	0x803931C0	func_803931C0	UNPORTED	-	1
+ovl1	0x803932D4	func_803932D4	UNPORTED	-	0
+ovl1	0x803932DC	func_803932DC	UNPORTED	-	0
+ovl1	0x803932E4	func_803932E4	UNPORTED	-	1
+ovl1	0x8039338C	func_8039338C	UNPORTED	-	365
+ovl2	0x80393518	battle_ammo_hud	V2	lane:gamecore/battle/STATUS.md:46 (V2 per docs/068 sec. 8)	7124
+ovl2	0x803936A8	battle_scoreboard_hud	V2	lane:gamecore/battle/STATUS.md:48 (V2 per docs/068 sec. 8)	7124
+ovl1	0x80393B34	func_80393B34	UNPORTED	-	0
+ovl1	0x80393B3C	func_80393B3C	UNPORTED	-	1
+ovl1	0x80394058	func_80394058	UNPORTED	-	365
+ovl1	0x80394564	func_80394564	LANE	lane:docs/072-boot-main-loop.md:163	2139
+ovl1	0x80394834	func_80394834	LANE	lane:docs/072-boot-main-loop.md:163	2085
+ovl1	0x803949C4	func_803949C4	UNPORTED	-	0
+ovl1	0x803949CC	func_803949CC	LANE	lane:docs/072-boot-main-loop.md:163	12
+ovl1	0x80394B00	func_80394B00	LANE	lane:docs/072-boot-main-loop.md:163	36
+ovl1	0x80394DD8	func_80394DD8	LANE	inventory gamecore_state (stale; no registry entry)	2706
+ovl1	0x80395E14	func_80395E14	UNPORTED	-	0
+ovl1	0x80395E1C	func_80395E1C	UNPORTED	-	0
+ovl1	0x80395E24	func_80395E24	LANE	lane:docs/072-boot-main-loop.md:163	1982
+ovl1	0x80395E8C	func_80395E8C	UNPORTED	-	0
+ovl1	0x803968B8	func_803968B8	UNPORTED	-	0
+ovl1	0x803968C0	func_803968C0	LANE	inventory gamecore_state (stale; no registry entry)	458
+ovl1	0x80396ED8	func_80396ED8	UNPORTED	-	0
+ovl1	0x80396EE0	func_80396EE0	UNPORTED	-	0
+ovl1	0x80396EE8	func_80396EE8	LANE	lane:docs/072-boot-main-loop.md:163	154
+ovl1	0x80396F44	func_80396F44	LANE	lane:docs/072-boot-main-loop.md:163	1444
+ovl1	0x80396FA0	func_80396FA0	LANE	lane:docs/072-boot-main-loop.md:163	1976
+ovl1	0x80397AD8	func_80397AD8	LANE	lane:docs/072-boot-main-loop.md:163	17
+ovl1	0x80397FF4	func_80397FF4	UNPORTED	-	0
+ovl1	0x80397FFC	func_80397FFC	LANE	lane:docs/072-boot-main-loop.md:163	12
+ovl1	0x8039842C	func_8039842C	LANE	lane:docs/072-boot-main-loop.md:163	2072
+ovl1	0x80398B38	func_80398B38	UNPORTED	-	0
+ovl1	0x80398B40	func_80398B40	UNPORTED	-	0
+ovl1	0x80398BE0	func_80398BE0	UNPORTED	-	0
+ovl1	0x80398BE8	func_80398BE8	UNPORTED	-	0
+ovl1	0x80398BF0	func_80398BF0	UNPORTED	-	0
+ovl1	0x80398C34	func_80398C34	UNPORTED	-	0
+ovl1	0x80398C3C	func_80398C3C	UNPORTED	-	0
+ovl1	0x80398E70	func_80398E70	UNPORTED	-	0
+ovl1	0x803990D0	func_803990D0	UNPORTED	-	0
+ovl1	0x80399384	func_80399384	UNPORTED	-	0
+ovl1	0x8039938C	func_8039938C	UNPORTED	-	0
+ovl1	0x80399394	func_80399394	LANE	lane:docs/072-boot-main-loop.md:164	19281
+ovl1	0x803993EC	func_803993EC	LANE	lane:docs/072-boot-main-loop.md:164	1290
+ovl1	0x803998B8	func_803998B8	UNPORTED	-	0
+ovl1	0x803998C0	func_803998C0	LANE	lane:docs/072-boot-main-loop.md:164	12
+ovl1	0x80399D10	func_80399D10	LANE	lane:docs/072-boot-main-loop.md:164	1290
+ovl1	0x8039A24C	func_8039A24C	UNPORTED	-	0
+ovl1	0x8039A2A0	func_8039A2A0	LANE	lane:docs/072-boot-main-loop.md:161	1365
+ovl1	0x8039A440	func_8039A440	UNPORTED	-	0
+ovl1	0x8039A448	func_8039A448	UNPORTED	-	894
+ovl1	0x8039A4D4	func_8039A4D4	UNPORTED	-	82
+ovl1	0x8039B004	func_8039B004	UNPORTED	-	0
+ovl1	0x8039B00C	func_8039B00C	UNPORTED	-	1
+ovl1	0x8039B120	unl_circuit_progress	LANE	lane:docs/054-unlocks-cheats.md:34	1
+ovl1	0x8039B214	func_8039B214	UNPORTED	-	0
+ovl1	0x8039B558	func_8039B558	UNPORTED	-	0
+ovl1	0x8039B560	func_8039B560	UNPORTED	-	1
+ovl1	0x8039B908	func_8039B908	UNPORTED	-	0
+ovl1	0x8039B988	func_8039B988	UNPORTED	-	0
+ovl1	0x8039BA20	func_8039BA20	UNPORTED	-	0
+ovl1	0x8039BA28	func_8039BA28	UNPORTED	-	0
+ovl1	0x8039BAE0	func_8039BAE0	UNPORTED	-	0
+ovl1	0x8039BB80	func_8039BB80	UNPORTED	-	1
+ovl1	0x8039BE48	func_8039BE48	UNPORTED	-	1
+ovl1	0x8039C140	func_8039C140	UNPORTED	-	82
+ovl1	0x8039C900	func_8039C900	UNPORTED	-	0
+ovl1	0x8039C908	func_8039C908	UNPORTED	-	0
+ovl1	0x8039C910	unl_cheats_screen	LANE	lane:docs/054-unlocks-cheats.md:33	1197
+ovl1	0x8039D044	func_8039D044	UNPORTED	-	0
+ovl1	0x8039D04C	func_8039D04C	UNPORTED	-	0
+ovl1	0x8039D054	func_8039D054	UNPORTED	-	0
+ovl1	0x8039D05C	func_8039D05C	UNPORTED	-	12
+ovl1	0x8039D300	func_8039D300	UNPORTED	-	3644
+ovl1	0x8039D494	func_8039D494	UNPORTED	-	151525
+ovl1	0x8039D6A4	func_8039D6A4	UNPORTED	-	3979
+ovl1	0x8039E200	func_8039E200	UNPORTED	-	0
+ovl1	0x8039E3BC	func_8039E3BC	UNPORTED	-	17
+ovl1	0x8039E444	func_8039E444	UNPORTED	-	2768
+ovl1	0x8039ED20	func_8039ED20	UNPORTED	-	2768
+ovl1	0x8039EF00	func_8039EF00	UNPORTED	-	0
+ovl1	0x8039EF08	func_8039EF08	UNPORTED	-	3256
+ovl1	0x8039FF04	func_8039FF04	UNPORTED	-	17
+ovl1	0x803A0498	func_803A0498	UNPORTED	-	12
+ovl1	0x803A0FD8	func_803A0FD8	UNPORTED	-	12
+ovl1	0x803A1EAC	func_803A1EAC	LANE	inventory gamecore_state (stale; no registry entry)	3256
+ovl1	0x803A3A6C	func_803A3A6C	UNPORTED	-	12033
+ovl1	0x803A3D9C	func_803A3D9C	UNPORTED	-	0
+ovl1	0x803A3DA4	func_803A3DA4	UNPORTED	-	16044
+ovl1	0x803A4134	func_803A4134	UNPORTED	-	22176
+ovl1	0x803A4340	func_803A4340	LANE	inventory gamecore_state (stale; no registry entry)	3244
+ovl1	0x803A44EC	func_803A44EC	UNPORTED	-	0
+ovl1	0x803A44F4	func_803A44F4	UNPORTED	-	0
+ovl1	0x803A44FC	func_803A44FC	LANE	inventory gamecore_state (stale; no registry entry)	3244
+ovl1	0x803A5350	func_803A5350	UNPORTED	-	0
+ovl1	0x803A5358	func_803A5358	UNPORTED	-	1196
+ovl1	0x803A5658	func_803A5658	UNPORTED	-	0
+ovl1	0x803A5938	func_803A5938	UNPORTED	-	0
+ovl1	0x803A5940	func_803A5940	UNPORTED	-	0
+ovl1	0x803A5948	func_803A5948	UNPORTED	-	81
+ovl1	0x803A6A28	func_803A6A28	LANE	lane:docs/072-boot-main-loop.md:161	1350
+ovl1	0x803A6B50	func_803A6B50	LANE	inventory gamecore_state (stale; no registry entry)	1278
+ovl1	0x803A6F14	func_803A6F14	UNPORTED	-	0
+ovl1	0x803A6F1C	func_803A6F1C	UNPORTED	-	0
+ovl1	0x803A6F24	func_803A6F24	UNPORTED	-	0
+ovl1	0x803A6F2C	func_803A6F2C	UNPORTED	-	0
+ovl1	0x803A7180	func_803A7180	UNPORTED	-	0
+ovl1	0x803A7620	func_803A7620	UNPORTED	-	0
+ovl1	0x803A7918	func_803A7918	UNPORTED	-	0
+ovl1	0x803A7B58	func_803A7B58	LANE	inventory gamecore_state (stale; no registry entry)	1959
+ovl1	0x803A87D4	func_803A87D4	UNPORTED	-	272
+ovl1	0x803A8B6C	func_803A8B6C	UNPORTED	-	0
+ovl1	0x803A8B74	func_803A8B74	UNPORTED	-	458
+ovl1	0x803A9088	func_803A9088	UNPORTED	-	0
+ovl1	0x803A9EDC	func_803A9EDC	UNPORTED	-	0
+ovl1	0x803A9EE4	func_803A9EE4	UNPORTED	-	0
+ovl1	0x803A9EEC	func_803A9EEC	LANE	inventory gamecore_state (stale; no registry entry)	2060
+ovl1	0x803AA3D8	func_803AA3D8	UNPORTED	-	364
+ovl1	0x803AAF0C	func_803AAF0C	UNPORTED	-	0
+ovl1	0x803AB5FC	func_803AB5FC	UNPORTED	-	0
+ovl1	0x803AB848	func_803AB848	UNPORTED	-	0
+ovl1	0x803ABEC8	func_803ABEC8	UNPORTED	-	0
+ovl1	0x803AC330	func_803AC330	UNPORTED	-	0
+ovl1	0x803AC54C	func_803AC54C	UNPORTED	-	0
+ovl1	0x803AC7F4	func_803AC7F4	UNPORTED	-	0
+ovl1	0x803ACA8C	func_803ACA8C	UNPORTED	-	0
+ovl1	0x803ACA94	func_803ACA94	UNPORTED	-	0
+ovl1	0x803ACD5C	func_803ACD5C	UNPORTED	-	0
+ovl1	0x803ACF5C	func_803ACF5C	UNPORTED	-	0
+ovl1	0x803AD0D4	func_803AD0D4	UNPORTED	-	0
+ovl1	0x803AD574	func_803AD574	UNPORTED	-	0
+ovl1	0x803AD57C	func_803AD57C	UNPORTED	-	364
+ovl1	0x803ADDA8	func_803ADDA8	LANE	lane:docs/072-boot-main-loop.md:162	1933
+ovl1	0x803AE1C0	func_803AE1C0	LANE	lane:docs/072-boot-main-loop.md:162	1933
+ovl1	0x803AE51C	func_803AE51C	LANE	lane:docs/072-boot-main-loop.md:161	3000
+ovl1	0x803AE62C	func_803AE62C	UNPORTED	-	0
+ovl1	0x803AE634	func_803AE634	UNPORTED	-	0
+ovl1	0x803AE63C	func_803AE63C	UNPORTED	-	20600
+ovl1	0x803AE940	func_803AE940	UNPORTED	-	20600
+ovl1	0x803AECC4	func_803AECC4	UNPORTED	-	0
+ovl1	0x803AECCC	func_803AECCC	UNPORTED	-	0
+ovl1	0x803AECD4	func_803AECD4	UNPORTED	-	0
+ovl1	0x803AECDC	func_803AECDC	UNPORTED	-	0
+ovl1	0x803AECE4	func_803AECE4	LANE	inventory gamecore_state (stale; no registry entry)	2562
+ovl1	0x803AF744	func_803AF744	LANE	lane:docs/072-boot-main-loop.md:161	242

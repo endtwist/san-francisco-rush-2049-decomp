@@ -1,0 +1,6 @@
+# tools/playable/known_issues.txt — --modes verdict exceptions (tools/playable/modes_verdict.py).
+# MODE KIND OWNER NOTE    (KIND: TIMEOUT | DIED | NO_RACE_FRAME). A listed issue is reported as KNOWN, not FAIL;
+# remove the line when the owner's fix lands (an unlisted TIMEOUT/DIED or a race-mode script that does not reach
+# the first race frame 0x200000 FAILs the gate).
+# (none) -- the battle pickup_respawn hang (load10, docs/077 sec. 11.2: pickup count 0 at s8 0x80399AE0) is gone since the
+# SELECT TRACK / car-select statics run as C (docs/076): the count is 8 at the first race frame, as in the emulator (v06).

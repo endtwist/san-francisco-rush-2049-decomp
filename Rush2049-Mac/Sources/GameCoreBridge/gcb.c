@@ -751,6 +751,11 @@ int gcb_step(int flags)
             if (!nofs) frame_sync_guarded();   /* ROM frame sync 0x800C9AE0 (+ main thread around it) */
             else if (g_frame_drawn == 0 && live_on() && live_step(RDL_LIVE_BEGIN, &g_live_b) == 0) g_frame_drawn = 1;
             guarded_call0(0x800FA9B4u, "race_frame_update", race_frame_update);
+            /* ROM game_loop 0x800FD464 runs these after the race frame (0x800FD6A4..):
+             * object updates; without them explosions never start (docs/078 sec 4).
+             * TODO: ROM also runs 0x800FBC30 first and skips both on state-change frames. */
+            guarded_call0(0x800F733Cu, "UpdateActiveObjects", NULL);
+            guarded_call0(0x800B0868u, "PhysicsObjectList_Update", NULL);
             frame_draw_and_end();   /* prep + draw, then the frame end (HLE live) */
         }
         /* BRIDGE (docs/064 sec. 4 "still a bridge rule"): GO. In the ROM the
@@ -994,87 +999,139 @@ void gcb_boot_info(GcbBootInfo *o)
     for (int i = 0; i < o->stubs && i < 8; i++) o->stub_addr[i] = a[i];
 }
 
-/* ---- standalone start (docs/075) -------------------------------------------
- * No snapshot: the game's own boot, its title / main menu / players screen /
- * SELECT MODE (C ports, gamecore/boot), the SELECT TRACK + car-select outputs
- * (gamecore/race/race_menu.c, labelled scaffolding), the game's own race load.
- * HOST parts: the pad script (the timings of tools/playable/scripts/{race,
- * stunt,battle}.txt: START 300 / 360, A 420 on PLAYERS, A 480 on the players
- * screen (battle: D-right 400 = 2 players, A on pad 2 too), D-down x item and A
- * on SELECT MODE; four pads, no Controller Pak, docs/072 sec. 8), the moment
- * the outputs are written (the first game_mode_handler 0x800C9AE0 entry in
- * state 0x80 = where the car-select confirm would run its handler), the stop
- * point (the first retrace at which 0x801174B4 holds 0x200000, + delay), and
- * fork() so that boot_run's blocking OS entries never reach this process. */
+/* ---- standalone start (docs/075, docs/076 sec. 10) ----------------------------
+ * No snapshot and no injected menu state: the game's own boot and every menu screen
+ * it shows on the way (title, main menu, CHEATS when a choice is locked, players
+ * screen, SELECT MODE, SELECT TRACK, car select: C ports, gamecore/boot +
+ * gamecore/frontend/fe10_*.c), driven by controller presses only, then the game's own
+ * race load. The menu choices are made the way a player (and the emulator captures,
+ * tools/gate/emu/capture_load10.py) makes them:
+ *   START 300 / 360 -> main menu;
+ *   [a locked venue (TRACK 5/6, BATTLE 5-8, STUNT 2-4, OBSTACLE) or car (6-12) on a
+ *    fresh profile: the CHEATS-menu code (code record 21) on the main menu, D-down x5,
+ *    A -> CHEATS; item 14 ALL CARS / 15 ALL TRACKS: D-down to it, its code, D-right =
+ *    ON; B -> main menu, D-up x5 -> PLAYERS. The code steps are the CHEATS screen's own
+ *    code records, read from the mirror (ovl_a data 0x803B3460, 0xA4 bytes each: +0
+ *    count, +4 held words, +0x54 pressed words, game button bits)];
+ *   [battle: D-right = 2 players] A -> players screen, A (battle: A on pad 2 too) ->
+ *   SELECT MODE D-down x {race 0, battle 3, stunt 4, obstacle 5} A -> SELECT TRACK
+ *   D-right x (venue - the mode's first venue) A -> car select D-right x the car's
+ *   position in the screen's own car order (fresh profile 2 3 0 1 4 5; with ALL CARS
+ *   2 3 0 1 7 4 5 6 8 9 10 11 12) A (battle: pad 2 first).
+ * HOST parts: the pad (four pads, no Controller Pak, docs/072 sec. 8), the stop point
+ * (the first retrace at which 0x801174B4 holds 0x200000, + delay), and fork() so that
+ * boot_run's blocking OS entries never reach this process. The development pokes
+ * (rq->pokes) are written at the first car-select frame. */
 #include <unistd.h>
 #include <sys/wait.h>
 extern void (*race_load_spin_hook)(void);   /* gamecore/race/race_load.c */
-void race_menu_track_select(s32 venue);     /* gamecore/race/race_menu.c */
-void race_menu_car_setup(s32 p);
-void race_menu_car_confirm(s32 p, s32 c);
-void race_menu_car_setup_begin(void);
-void race_menu_car_select_end(void);
 static const GcbStandaloneReq *g_sa_rq;
 static GcbStandaloneInfo *g_sa_info;
 static int g_sa_injected, g_sa_done;
 typedef struct { u32 f0, f1; u16 b; int pad; } SaPress;
-static int sa_script(int path, SaPress *o)
+#define SA_MAXP 512
+static SaPress g_sa_p[SA_MAXP];
+static int g_sa_np = -1;   /* -1: not built yet (the cheat codes are read once the main menu is resident) */
+/* game button bits -> N64 controller word (via the mupen64plus BUTTONS layout, as the captures) */
+static u16 sa_raw(u32 g)
 {
-    int n = 0;
-    o[n++] = (SaPress){ 300, 306, 0x1000, 0 };   /* START: start-up / title */
-    o[n++] = (SaPress){ 360, 366, 0x1000, 0 };   /* START: main menu */
-    if (path == GCB_SA_BATTLE) o[n++] = (SaPress){ 400, 406, 0x0100, 0 };   /* PLAYERS row: 2 */
-    o[n++] = (SaPress){ 420, 426, 0x8000, 0 };   /* A: PLAYERS -> players screen */
-    o[n++] = (SaPress){ 480, 486, 0x8000, 0 };   /* A: players screen -> SELECT MODE */
-    if (path == GCB_SA_BATTLE) o[n++] = (SaPress){ 480, 486, 0x8000, 1 };
-    int downs = path == GCB_SA_STUNT ? 4 : path == GCB_SA_BATTLE ? 3 : 0;
-    u32 f = 540;
-    for (int i = 0; i < downs; i++, f += 20) o[n++] = (SaPress){ f, f + 6, 0x0400, 0 };   /* D-down */
-    o[n++] = (SaPress){ f, f + 6, 0x8000, 0 };   /* A: the mode -> SELECT TRACK */
-    return n;
+    static const u32 tab[][2] = { {0x1, 0x10}, {0x2, 0x80}, {0x4, 0x40}, {0x80, 0x20}, {0x100, 0x2000}, {0x200, 0x1000},
+                                  {0x400, 0x8}, {0x800, 0x4}, {0x1000, 0x2}, {0x2000, 0x1}, {0x4000, 0x800},
+                                  {0x8000, 0x400}, {0x10000, 0x200}, {0x20000, 0x100} };
+    u32 m = 0;
+    for (unsigned i = 0; i < sizeof tab / sizeof tab[0]; i++) if (g & tab[i][0]) m |= tab[i][1];
+    return (u16)(((m & 0xFF) << 8) | (m >> 8));
+}
+static void sa_add(u32 *f, u16 b, u32 hold, u32 gap, int pad)
+{
+    if (g_sa_np < SA_MAXP) g_sa_p[g_sa_np++] = (SaPress){ *f, *f + hold, b, pad };
+    *f += gap;
+}
+static void sa_code(u32 *f, int k)
+{
+    u32 r = 0x803B3460u + 0xA4u * (u32)k;
+    int n = gc_r8(r);
+    for (int i = 0; i < n && i < 20; i++) {
+        u16 h = sa_raw(gc_r32(r + 4 + 4 * (u32)i)), p = sa_raw(gc_r32(r + 0x54 + 4 * (u32)i));
+        if (h) sa_add(f, h, 8, 8, 0);
+        sa_add(f, (u16)(h | p), 12, 28, 0);
+    }
+}
+static void sa_build(const GcbStandaloneReq *rq)
+{
+    static const int cm[13] = { 2, 3, 0, 1, 4, 5, -1, -1, -1, -1, -1, -1, -1 };          /* fresh profile */
+    static const int cma[13] = { 2, 3, 0, 1, 5, 6, 7, 4, 8, 9, 10, 11, 12 };             /* with ALL CARS */
+    int path = rq->path, v = rq->venue;
+    int locked_v = v == 4 || v == 5 || (v >= 10 && v <= 13) || (v >= 15 && v <= 18);
+    int locked_c = 0;
+    for (int k = 0; k < (path == GCB_SA_BATTLE ? 2 : 1); k++) if (rq->car[k] >= 6) locked_c = 1;
+    g_sa_np = 0;
+    u32 f = 300;
+    sa_add(&f, 0x1000, 6, 60, 0); sa_add(&f, 0x1000, 6, 60, 0);   /* START x2 -> main menu (~362) */
+    if (rq->stop == GCB_SA_MAINMENU) return;
+    if ((locked_v || locked_c) && rq->stop == GCB_SA_GRID) {
+        sa_code(&f, 21); f += 40;                              /* the CHEATS-menu code */
+        for (int i = 0; i < 5; i++) sa_add(&f, 0x0400, 6, 20, 0);
+        sa_add(&f, 0x8000, 6, 80, 0);                          /* A -> CHEATS */
+        int sel = 0, items[2], ni = 0;
+        if (locked_c) items[ni++] = 14;
+        if (locked_v) items[ni++] = 15;
+        for (int j = 0; j < ni; j++) {
+            while (sel < items[j]) { sa_add(&f, 0x0400, 6, 20, 0); sel++; }
+            f += 20; sa_code(&f, items[j]); f += 20;
+            sa_add(&f, 0x0100, 6, 30, 0);                      /* D-right = ON */
+        }
+        sa_add(&f, 0x4000, 6, 80, 0);                          /* B -> main menu */
+        for (int i = 0; i < 5; i++) sa_add(&f, 0x0800, 6, 20, 0);   /* D-up x5 -> PLAYERS */
+        f += 40;
+    }
+    if (f < 420) f = 420;
+    /* PLAYERS row: D-right = 2 players, 20 fields before the A (after the D-ups when CHEATS ran) */
+    if (path == GCB_SA_BATTLE) { u32 g = f - 20; sa_add(&g, 0x0100, 6, 0, 0); }
+    sa_add(&f, 0x8000, 6, 60, 0);                              /* A -> players screen */
+    if (path == GCB_SA_BATTLE) { u32 g = f; sa_add(&g, 0x8000, 6, 0, 1); }
+    sa_add(&f, 0x8000, 6, 60, 0);                              /* A -> SELECT MODE */
+    if (rq->stop == GCB_SA_MODESELECT) return;
+    int downs = path == GCB_SA_STUNT ? 4 : path == GCB_SA_BATTLE ? 3 : path == GCB_SA_OBSTACLE ? 5 : 0;
+    int first = path == GCB_SA_STUNT ? 14 : path == GCB_SA_BATTLE ? 6 : path == GCB_SA_OBSTACLE ? 18 : 0;
+    for (int i = 0; i < downs; i++) sa_add(&f, 0x0400, 6, 20, 0);
+    sa_add(&f, 0x8000, 6, 60, 0);                              /* A -> SELECT TRACK */
+    for (int i = 0; i < v - first; i++) sa_add(&f, 0x0100, 6, 30, 0);   /* D-right x venue offset */
+    f += 30;
+    sa_add(&f, 0x8000, 6, 100, 0);                             /* A -> car select */
+    for (int k = (path == GCB_SA_BATTLE ? 1 : 0); k >= 0; k--) {
+        int c = rq->car[k] < 0 ? 2 : rq->car[k] > 12 ? 12 : rq->car[k];
+        int mv = locked_c ? cma[c] : cm[c];
+        if (mv < 0) mv = 0;
+        for (int i = 0; i < mv; i++) sa_add(&f, 0x0100, 6, 40, k);
+    }
+    f += 20;
+    if (path == GCB_SA_BATTLE) sa_add(&f, 0x8000, 6, 20, 1);   /* player 2 confirms first (pad 2) */
+    sa_add(&f, 0x8000, 6, 60, 0);                              /* A: the race */
 }
 static void sa_pad(void *u, int ch, u16 *b, s8 *x, s8 *y, int *present)
 {
     (void)u;
     *present = 1; *b = 0; *x = 0; *y = 0;
-    SaPress ps[16]; int n = sa_script(g_sa_rq->path, ps);
     u32 f = boot_os_field();
-    for (int i = 0; i < n; i++) if (ps[i].pad == ch && f >= ps[i].f0 && f < ps[i].f1) *b |= ps[i].b;
-}
-/* game thread: the outputs at the first game_mode_handler entry in SELECT TRACK */
-static int g_sa_phase;   /* 0: SELECT TRACK not yet seen; 1: track confirmed (0x100 requested); 2: car select confirmed */
-static void sa_reach(const PPPortInfo *p)
-{
-    if (g_sa_phase >= 2 || !p || p->addr != 0x800C9AE0u) return;
-    const GcbStandaloneReq *rq = g_sa_rq;
-    if (rq->stop != GCB_SA_GRID) return;
-    u32 st = gc_r32(0x801174B4u), rqs = gc_r32(0x801174B8u);
-    if (g_sa_phase == 0 && st == 0x80u && rqs == 0x80u) {
-        /* SELECT TRACK, its first frame: the venue as the screen leaves it, then the
-         * screen's confirm (0x8038E754..0x8038E760): 0x800B5FC4() (sound),
-         * 0x800B5570(0x100) -> the game's own state change into car select */
-        g_sa_phase = 1; g_sa_injected = 1; g_sa_info->inject_field = boot_os_field();
-        race_menu_track_select(rq->venue);
-        pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai(3));   /* a0: the A press (game encoding 3) */
-        pp_call_v(0x800B5570u, "i", "set_next_game_state", 1, pp_ai(0x100));
+    /* build once the main menu's overlay (the CHEAT code records) is resident: field 400 */
+    if (g_sa_np < 0 && f >= 400) sa_build(g_sa_rq);
+    if (g_sa_np < 0) {   /* before field 400: only the two STARTs */
+        if ((f >= 300 && f < 306) || (f >= 360 && f < 366)) *b = ch == 0 ? 0x1000 : 0;
         return;
     }
-    if (g_sa_phase == 1 && st == 0x100u && rqs == 0x100u) {
-        /* car select, its first frame (the handler 0x803A1EAC is overlay code, not
-         * ported): the set-up 0x803A0FD8, every player's confirm on its car, the
-         * final frame's 0x800D7E88(0), then the request 0x800B5570(0x40000)
-         * (0x803A1F90) -> the game's own race load */
-        g_sa_phase = 2;
-        race_menu_car_setup_begin();
-        int humans = gc_r16(0x8014A108u);
-        for (int i = 0; i < humans && i < 4; i++) race_menu_car_setup(i);
-        for (int i = 0; i < humans && i < 4; i++) race_menu_car_confirm(i, rq->car[i]);
-        race_menu_car_select_end();
-        for (int i = 0; i < rq->npokes; i++) {
-            const GcbPoke *k = &rq->pokes[i];
-            if (k->size == 1) gc_w8(k->addr, (u8)k->value); else if (k->size == 2) gc_w16(k->addr, (u16)k->value); else gc_w32(k->addr, k->value);
-        }
-        pp_call_v(0x800B5570u, "i", "set_next_game_state", 1, pp_ai(0x40000));
+    for (int i = 0; i < g_sa_np; i++) if (g_sa_p[i].pad == ch && f >= g_sa_p[i].f0 && f < g_sa_p[i].f1) *b |= g_sa_p[i].b;
+}
+/* game thread: the development pokes at the first car-select frame (game_mode_handler entry) */
+static void sa_reach(const PPPortInfo *p)
+{
+    if (g_sa_injected || !p || p->addr != 0x800C9AE0u) return;
+    if (gc_r32(0x801174B4u) != 0x100u) return;
+    const GcbStandaloneReq *rq = g_sa_rq;
+    g_sa_injected = 1; g_sa_info->inject_field = boot_os_field();
+    for (int i = 0; i < rq->npokes; i++) {
+        const GcbPoke *k = &rq->pokes[i];
+        if (k->size == 1) gc_w8(k->addr, (u8)k->value); else if (k->size == 2) gc_w16(k->addr, (u16)k->value); else gc_w32(k->addr, k->value);
     }
 }
 static int sa_retrace(void *u, u32 field)
@@ -1125,18 +1182,18 @@ void gcb_standalone_venue(int venue, int car, GcbStandaloneReq *o)
     o->stop = GCB_SA_GRID;
     o->venue = venue;
     for (int i = 0; i < 4; i++) o->car[i] = car;
-    /* docs/075 sec. 2.3: tracks + OBSTACLE 1 through SINGLE RACE (one player;
-     * OBSTACLE mode 5 is locked on a fresh profile, the venue index is what
-     * SELECT TRACK leaves), stunt arenas through STUNT, battle arenas through
+    /* tracks through SINGLE RACE, OBSTACLE 1 through OBSTACLE (unlocked on the CHEATS
+     * screen, docs/076 sec. 10), stunt arenas through STUNT, battle arenas through
      * BATTLE (the ROM's mode table 0x803B4679 needs two players) */
-    o->path = (venue >= 14 && venue <= 17) ? GCB_SA_STUNT : (venue >= 6 && venue <= 13) ? GCB_SA_BATTLE : GCB_SA_RACE;
+    o->path = (venue >= 14 && venue <= 17) ? GCB_SA_STUNT : (venue >= 6 && venue <= 13) ? GCB_SA_BATTLE
+            : venue == 18 ? GCB_SA_OBSTACLE : GCB_SA_RACE;
 }
 int gcb_standalone_run(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info)
 {
     memset(info, 0, sizeof *info);
     setenv("RUSH_BOOT", "1", 1);   /* gcb_init: no snapshot-path hooks */
     gcb_init();
-    g_sa_rq = rq; g_sa_info = info; g_sa_injected = 0; g_sa_done = 0; g_sa_phase = 0;
+    g_sa_rq = rq; g_sa_info = info; g_sa_injected = 0; g_sa_done = 0; g_sa_np = -1;
     race_load_spin_hook = boot_os_spin;
     pp_port_reach_hook = sa_reach;
     BootConfig cfg; memset(&cfg, 0, sizeof cfg);

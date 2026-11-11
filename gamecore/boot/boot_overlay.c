@@ -74,5 +74,8 @@ void boot_overlay_install(void)
     for (int i = 0; i < pp_registry_count && n < 1024; i++)
         if (pp_registry[i]->addr >= OVL_LO && pp_registry[i]->addr < OVL_HI && !pp_lookup_hand(pp_registry[i]->addr))
             found[n++] = pp_registry[i];
-    for (int i = 0; i < n; i++) boot_overlay_add(found[i], 2);
+    /* origin 'A': an image-A (front-end) port registered through the global
+     * hand table (lane fe10, gamecore/ported/hand/fe10_adapters.c, docs/076);
+     * every other overlay-range entry is an image-B port */
+    for (int i = 0; i < n; i++) boot_overlay_add(found[i], found[i]->origin == 'A' ? 1 : 2);
 }

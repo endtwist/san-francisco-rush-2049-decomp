@@ -841,12 +841,27 @@ static PPRet t_vi_special(const PPArg *a)
 /* osInitialize 0x80007E80 (mirror part). The COP0/FPU/SP register writes,
  * the PIF handshake and the clock-rate probe are hardware. RDRAM writes:
  * __osFinalrom (0x800367D0) = 1; the exception vectors 0x80000000/80/100/180
- * get the 16-byte preamble from 0x8000C980 (code, copied as data). */
+ * get the 16-byte __osExceptionPreamble that libultra copies from 0x8000C980
+ * as data. That source is code (not shipped, docs/074 sec. 3.2, docs/077 sec. 5),
+ * so the host synthesises the same four words: a jump through k0 to the
+ * exception handler __osException 0x8000C990 (the word after the preamble):
+ *   lui k0, hi(handler); addiu k0, k0, lo(handler); jr k0; nop
+ * Nothing on the host executes the vectors; they are written because the ROM
+ * writes them (RDRAM state). */
+#define EXC_HANDLER 0x8000C990u
 static PPRet t_os_initialize(const PPArg *a)
 {
     RET0; (void)a;
     pp_st_u32(0x800367D0u, 1);
-    for (u32 v = 0x80000000u; v <= 0x80000180u; v += 0x80) pp_copy(v, 0x8000C980u, 16);
+    u32 hi = (EXC_HANDLER + 0x8000u) >> 16, lo = EXC_HANDLER & 0xFFFFu;   /* addiu sign-extends lo */
+    const u32 pre[4] = {
+        0x3C000000u | (26u << 16) | hi,              /* lui   k0, hi       (0x3C1A8001) */
+        0x24000000u | (26u << 21) | (26u << 16) | lo,/* addiu k0, k0, lo   (0x275AC990) */
+        (26u << 21) | 0x08u,                         /* jr    k0           (0x03400008) */
+        0u                                           /* nop */
+    };
+    for (u32 v = 0x80000000u; v <= 0x80000180u; v += 0x80)
+        for (u32 i = 0; i < 4; i++) pp_st_u32(v + 4 * i, pre[i]);
     return r;
 }
 

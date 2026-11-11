@@ -83,6 +83,27 @@
 "src": "gamecore/wave2/musyx/overrides/audio_doppler_calc.c",
 "src_sha": "65aec040156e1fb13ca763aace820347f118e91a4e3e8c5834f53f3dc6be8f65"
 },
+"audio_effect_apply": {
+"code_lines": 123,
+"equivalent": 2,
+"executed_lines": 123,
+"killed": 6,
+"log": [
+"' < ' -> ' <= ' line 257: killed",
+"' + ' -> ' - ' line 255: killed",
+"' + ' -> ' - ' line 245: killed",
+"' * ' -> ' + ' line 251: killed",
+"' + ' -> ' - ' line 265: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 216: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 191: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 266: killed"
+],
+"mutants": 6,
+"sites_executed": 87,
+"sites_total": 87,
+"src": "gamecore/wave2/musyx/gen/audio_effect_apply.c",
+"src_sha": "ef263b2ed1b95be988efb3bc5f4446dbc1888fdf0a0ca51f987a679a8e9ecb9d"
+},
 "audio_effect_setup": {
 "code_lines": 28,
 "equivalent": 1,
@@ -223,10 +244,10 @@
 "audio_update_d": {
 "code_lines": 9,
 "equivalent": 0,
-"executed_lines": 6,
-"killed": 0,
+"executed_lines": 9,
+"killed": 1,
 "log": [
-"' != ' -> ' == ' line 15: SURVIVED"
+"' != ' -> ' == ' line 15: killed"
 ],
 "mutants": 1,
 "sites_executed": 1,
@@ -493,21 +514,21 @@
 },
 "func_80011A64": {
 "code_lines": 49,
-"equivalent": 2,
-"executed_lines": 32,
-"killed": 5,
+"equivalent": 0,
+"executed_lines": 49,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 36: killed",
 "' + ' -> ' - ' line 33: killed",
+"' + ' -> ' - ' line 40: killed",
+"' + ' -> ' - ' line 21: killed",
+"' + ' -> ' - ' line 42: killed",
 "' + ' -> ' - ' line 37: killed",
 "'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 57: SURVIVED",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 19: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 28: killed",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 30: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 35: killed"
+"' + ' -> ' - ' line 23: killed"
 ],
-"mutants": 6,
-"sites_executed": 56,
+"mutants": 8,
+"sites_executed": 86,
 "sites_total": 86,
 "src": "gamecore/wave2/musyx/gen/func_80011A64.c",
 "src_sha": "8d5fb06c6953dfcf1b9b7bd8ca0bfaa910fda257c27b4016009f3547a021cd4a"
@@ -574,8 +595,8 @@
 "func_80011F60": {
 "code_lines": 20,
 "equivalent": 2,
-"executed_lines": 15,
-"killed": 3,
+"executed_lines": 20,
+"killed": 4,
 "log": [
 "' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
 "' * ' -> ' + ' line 17: killed",
@@ -583,11 +604,11 @@
 "' * ' -> ' + ' line 18: killed",
 "' + ' -> ' - ' line 22: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 30: SURVIVED",
-"' < ' -> ' <= ' line 24: SURVIVED",
-"' * ' -> ' + ' line 23: killed"
+"' + ' -> ' - ' line 26: killed",
+"' < ' -> ' <= ' line 24: killed"
 ],
 "mutants": 6,
-"sites_executed": 17,
+"sites_executed": 38,
 "sites_total": 38,
 "src": "gamecore/wave2/musyx/gen/func_80011F60.c",
 "src_sha": "ad530ae76fa3958004c3713dea0cd5bf364934ae3d5bfe33189ff9f9e218597a"
@@ -649,20 +670,20 @@
 "func_800123A8": {
 "code_lines": 20,
 "equivalent": 2,
-"executed_lines": 15,
-"killed": 3,
+"executed_lines": 20,
+"killed": 5,
 "log": [
 "' * ' -> ' + ' line 17: killed",
 "' * ' -> ' + ' line 18: SURVIVED",
 "' * ' -> ' + ' line 19: killed",
 "' + ' -> ' - ' line 24: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
-"' < ' -> ' <= ' line 25: SURVIVED",
-"' + ' -> ' - ' line 31: SURVIVED",
-"' * ' -> ' + ' line 24: killed"
+"' + ' -> ' - ' line 28: killed",
+"' + ' -> ' - ' line 29: killed",
+"' + ' -> ' - ' line 27: killed"
 ],
 "mutants": 6,
-"sites_executed": 17,
+"sites_executed": 38,
 "sites_total": 38,
 "src": "gamecore/wave2/musyx/gen/func_800123A8.c",
 "src_sha": "cb9198fb93770b14bfe2cd169bfaade731dac70f0a9891c60f59c7099604777a"
@@ -682,20 +703,20 @@
 "func_80012660": {
 "code_lines": 40,
 "equivalent": 4,
-"executed_lines": 31,
+"executed_lines": 37,
 "killed": 4,
 "log": [
 "' + ' -> ' - ' line 48: killed",
 "' + ' -> ' - ' line 23: killed",
 "' + ' -> ' - ' line 38: killed",
+"' + ' -> ' - ' line 27: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 39: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 20: EQUIVALENT (identical object)",
 "' != ' -> ' == ' line 21: killed",
-"' + ' -> ' - ' line 46: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 45: EQUIVALENT (identical object)"
+"' + ' -> ' - ' line 46: EQUIVALENT (identical object)"
 ],
 "mutants": 4,
-"sites_executed": 25,
+"sites_executed": 30,
 "sites_total": 32,
 "src": "gamecore/wave2/musyx/gen/func_80012660.c",
 "src_sha": "3c03da3206c18b21211c6339e72773e0063a9da3bff36e3c32dd2b3e1ab4fe3a"
@@ -856,6 +877,30 @@
 "src": "gamecore/wave2/musyx/gen/func_800140F8.c",
 "src_sha": "8cfa1998a1aa7be6b29e844bc37ce0bffb96fa98ccc94a74628636c82ce36b37"
 },
+"func_80014374": {
+"code_lines": 29,
+"equivalent": 0,
+"executed_lines": 29,
+"killed": 0,
+"log": [],
+"mutants": 0,
+"sites_executed": 0,
+"sites_total": 0,
+"src": "gamecore/wave2/musyx/gen/func_80014374.c",
+"src_sha": "8ef33d536ba3f633649efbf7a74659fbb7badaa54e4d6bc9c1e4e8437025e257"
+},
+"func_80014550": {
+"code_lines": 6,
+"equivalent": 0,
+"executed_lines": 6,
+"killed": 0,
+"log": [],
+"mutants": 0,
+"sites_executed": 0,
+"sites_total": 0,
+"src": "gamecore/wave2/musyx/gen/func_80014550.c",
+"src_sha": "2b2369a028de3a77c1c7595ee3632c70788c2d4a2caccf03eecf52ac90880d06"
+},
 "func_80014594": {
 "code_lines": 9,
 "equivalent": 0,
@@ -934,20 +979,20 @@
 "func_800146B4": {
 "code_lines": 33,
 "equivalent": 0,
-"executed_lines": 28,
+"executed_lines": 33,
 "killed": 8,
 "log": [
+"' + ' -> ' - ' line 35: killed",
 "' + ' -> ' - ' line 30: killed",
 "' + ' -> ' - ' line 22: killed",
 "' + ' -> ' - ' line 24: killed",
 "' + ' -> ' - ' line 21: killed",
 "' + ' -> ' - ' line 25: killed",
 "' + ' -> ' - ' line 20: killed",
-"' + ' -> ' - ' line 27: killed",
-"' + ' -> ' - ' line 26: killed"
+"' + ' -> ' - ' line 27: killed"
 ],
 "mutants": 8,
-"sites_executed": 80,
+"sites_executed": 107,
 "sites_total": 107,
 "src": "gamecore/wave2/musyx/gen/func_800146B4.c",
 "src_sha": "e07953e72c696395c651732adb3d95923b84e73eef1591743bfd913b58aa0e1c"
@@ -1129,6 +1174,44 @@
 "src": "gamecore/wave2/musyx/gen/func_80014E10.c",
 "src_sha": "98a3ebeae5873daa8341f4afa40f7d85b1497cbc852736276400fcae04d17589"
 },
+"func_80014E64": {
+"code_lines": 5,
+"equivalent": 2,
+"executed_lines": 5,
+"killed": 4,
+"log": [
+"' + ' -> ' - ' line 16: killed",
+"' + ' -> ' - ' line 16: EQUIVALENT (identical object)",
+"' + 0 /*ResourceOffsets.offsets*/)' -> ' + 4 /*ResourceOffsets.offsets*/)' line 16: killed",
+"' + ' -> ' - ' line 16: EQUIVALENT (identical object)",
+"' * ' -> ' + ' line 16: killed",
+"' * ' -> ' + ' line 16: killed"
+],
+"mutants": 4,
+"sites_executed": 6,
+"sites_total": 6,
+"src": "gamecore/wave2/musyx/gen/func_80014E64.c",
+"src_sha": "f01b2b6e55b456b741b8905badfd5ca351243bde19af22b1bf73198e875c83e3"
+},
+"func_80014E90": {
+"code_lines": 5,
+"equivalent": 1,
+"executed_lines": 5,
+"killed": 5,
+"log": [
+"' + ' -> ' - ' line 16: killed",
+"' + ' -> ' - ' line 16: EQUIVALENT (identical object)",
+"' + 0 /*ResourceOffsets.offsets*/)' -> ' + 4 /*ResourceOffsets.offsets*/)' line 16: killed",
+"' + ' -> ' - ' line 16: killed",
+"' * ' -> ' + ' line 16: killed",
+"' * ' -> ' + ' line 16: killed"
+],
+"mutants": 5,
+"sites_executed": 6,
+"sites_total": 6,
+"src": "gamecore/wave2/musyx/gen/func_80014E90.c",
+"src_sha": "414f5f71b8851a9282815197587dda0c232f50c88f7c01c5c3b8d293961e906c"
+},
 "func_80014F14": {
 "code_lines": 15,
 "equivalent": 0,
@@ -1145,6 +1228,23 @@
 "sites_total": 4,
 "src": "gamecore/wave2/musyx/gen/func_80014F14.c",
 "src_sha": "8e1f9fe10ae217505b94a08fe355b84fc0fbd7a564573ec665f1955c7850538d"
+},
+"func_80014F80": {
+"code_lines": 15,
+"equivalent": 0,
+"executed_lines": 15,
+"killed": 4,
+"log": [
+"' != ' -> ' == ' line 21: killed",
+"' != ' -> ' == ' line 18: killed",
+"' + ' -> ' - ' line 23: killed",
+"' * ' -> ' + ' line 23: killed"
+],
+"mutants": 4,
+"sites_executed": 4,
+"sites_total": 4,
+"src": "gamecore/wave2/musyx/gen/func_80014F80.c",
+"src_sha": "e9de4668b1093f0916a4dd1d081062f79424e7dff595adf1966e66c8cd32948f"
 },
 "func_800150C8": {
 "code_lines": 11,
@@ -1372,6 +1472,27 @@
 "sites_total": 25,
 "src": "gamecore/wave2/musyx/gen/func_800164D0.c",
 "src_sha": "62210b04a961ec42a5033f15b2f53b889fbe2a466a9c255dc9cdac315de44b5b"
+},
+"func_8001671C": {
+"code_lines": 60,
+"equivalent": 2,
+"executed_lines": 53,
+"killed": 4,
+"log": [
+"' < ' -> ' <= ' line 52: killed",
+"' + ' -> ' - ' line 63: killed",
+"' + ' -> ' - ' line 39: SURVIVED",
+"' + ' -> ' - ' line 64: killed",
+"' < ' -> ' <= ' line 33: killed",
+"' - ' -> ' + ' line 57: SURVIVED",
+"' + ' -> ' - ' line 25: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 65: EQUIVALENT (identical object)"
+],
+"mutants": 6,
+"sites_executed": 60,
+"sites_total": 64,
+"src": "gamecore/wave2/musyx/gen/func_8001671C.c",
+"src_sha": "8e0b1f24fe245fe97d6fd9f47f203c32cce29df528fb603e7b5b98383eba8aa8"
 },
 "func_80016998": {
 "code_lines": 41,
@@ -1879,23 +2000,44 @@
 "src": "gamecore/wave2/musyx/gen/func_80018184.c",
 "src_sha": "94110ea1f788f16a0cc73b335a065e1d1c32846f0fabe4d04da84bc31000ba6e"
 },
+"func_8001824C": {
+"code_lines": 74,
+"equivalent": 2,
+"executed_lines": 74,
+"killed": 4,
+"log": [
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 57: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 64: killed",
+"' >= ' -> ' > ' line 53: SURVIVED",
+"' + ' -> ' - ' line 41: killed",
+"' + ' -> ' - ' line 71: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 75: SURVIVED",
+"' + ' -> ' - ' line 73: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 58: EQUIVALENT (identical object)"
+],
+"mutants": 6,
+"sites_executed": 132,
+"sites_total": 132,
+"src": "gamecore/wave2/musyx/gen/func_8001824C.c",
+"src_sha": "8f8fe325645361e46e2cb60e4db031517556fd74ccc150cd92b2c26756452535"
+},
 "func_80018634": {
 "code_lines": 96,
-"equivalent": 0,
-"executed_lines": 28,
-"killed": 7,
+"equivalent": 1,
+"executed_lines": 83,
+"killed": 6,
 "log": [
+"' + ' -> ' - ' line 69: killed",
 "' + ' -> ' - ' line 100: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 40: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 63: killed",
 "' < ' -> ' <= ' line 26: killed",
-"' + ' -> ' - ' line 28: killed",
-"' + ' -> ' - ' line 101: killed",
-"' + ' -> ' - ' line 31: killed (timeout)",
-"' + ' -> ' - ' line 102: killed",
-"' + 296 /*Context.tracks*/)' -> ' + 300 /*Context.tracks*/)' line 100: killed",
-"' + 296 /*Context.tracks*/)' -> ' + 300 /*Context.tracks*/)' line 28: SURVIVED"
+"' + ' -> ' - ' line 83: killed",
+"' + ' -> ' - ' line 51: SURVIVED",
+"' + ' -> ' - ' line 28: killed"
 ],
-"mutants": 8,
-"sites_executed": 51,
+"mutants": 7,
+"sites_executed": 262,
 "sites_total": 300,
 "src": "gamecore/wave2/musyx/gen/func_80018634.c",
 "src_sha": "3400ebf64845b507b2e8f4d230c5322c47b8c4d28f94965f36b6b0447cd2c044"
@@ -2035,6 +2177,24 @@
 "src": "gamecore/wave2/musyx/gen/func_800199F4.c",
 "src_sha": "49774d1d26e39183ea8ecc95d9b6e95bcd3a7d9434a04a907e20d42d7332e9df"
 },
+"func_80019A60": {
+"code_lines": 7,
+"equivalent": 0,
+"executed_lines": 7,
+"killed": 5,
+"log": [
+"' + ' -> ' - ' line 18: killed",
+"' == ' -> ' != ' line 16: killed",
+"' * ' -> ' + ' line 18: killed",
+"' * ' -> ' + ' line 18: killed",
+"' * ' -> ' + ' line 18: killed"
+],
+"mutants": 5,
+"sites_executed": 5,
+"sites_total": 5,
+"src": "gamecore/wave2/musyx/gen/func_80019A60.c",
+"src_sha": "5c522876ef2a16765cc3ba6c9a3edd43e553cf0bb7482344f1382f394b1f4a1a"
+},
 "func_8001A270": {
 "code_lines": 63,
 "equivalent": 2,
@@ -2051,6 +2211,25 @@
 "sites_total": 50,
 "src": "gamecore/wave2/musyx/gen/func_8001A270.c",
 "src_sha": "a4d13acd1aeb989a555ce0ecec70a6f4c70d9ff6aa4d49210305ed0d0c22773a"
+},
+"func_8001A5D8": {
+"code_lines": 15,
+"equivalent": 0,
+"executed_lines": 15,
+"killed": 6,
+"log": [
+"' != ' -> ' == ' line 22: killed",
+"' + ' -> ' - ' line 19: killed",
+"' + ' -> ' - ' line 24: killed",
+"' + 92 /*VoicePrefix.pitch5C*/)' -> ' + 96 /*VoicePrefix.pitch5C*/)' line 19: killed",
+"' - ' -> ' + ' line 24: killed",
+"' * ' -> ' + ' line 24: killed"
+],
+"mutants": 6,
+"sites_executed": 6,
+"sites_total": 6,
+"src": "gamecore/wave2/musyx/gen/func_8001A5D8.c",
+"src_sha": "3722a7f9e6a50244efe4339d230339d17c14c47e28935643d71b530d47a06ea8"
 },
 "func_8001A658": {
 "code_lines": 253,
@@ -2090,21 +2269,21 @@
 },
 "func_8001B1D0": {
 "code_lines": 17,
-"equivalent": 0,
-"executed_lines": 15,
-"killed": 7,
+"equivalent": 2,
+"executed_lines": 17,
+"killed": 5,
 "log": [
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 25: EQUIVALENT (identical object)",
 "' == ' -> ' != ' line 24: killed",
 "' != ' -> ' == ' line 20: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 23: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 26: killed",
 "' == ' -> ' != ' line 22: killed",
-"' + 2 /*Preset.high*/)' -> ' + 6 /*Preset.high*/)' line 26: killed",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 26: killed",
-"' + ' -> ' - ' line 26: SURVIVED",
-"' + 5 /*Preset.middle*/)' -> ' + 9 /*Preset.middle*/)' line 26: killed"
+"' + ' -> ' - ' line 25: killed",
+"' + ' -> ' - ' line 23: SURVIVED"
 ],
-"mutants": 8,
-"sites_executed": 17,
+"mutants": 6,
+"sites_executed": 23,
 "sites_total": 23,
 "src": "gamecore/wave2/musyx/gen/func_8001B1D0.c",
 "src_sha": "425b6e9791eb0abf25edd4079dd5482f110f01120022fab402320908e1fca8c1"
@@ -2354,6 +2533,27 @@
 "src": "gamecore/wave2/musyx/gen/func_8001E7BC.c",
 "src_sha": "412a093d44c8a84bf0662e5cfa9475b00434c9b33c9962c65510f9fc951af7ff"
 },
+"func_8001E864": {
+"code_lines": 34,
+"equivalent": 0,
+"executed_lines": 34,
+"killed": 7,
+"log": [
+"' + ' -> ' - ' line 40: killed",
+"' - ' -> ' + ' line 36: killed",
+"' + ' -> ' - ' line 28: killed",
+"' == ' -> ' != ' line 30: killed",
+"' < ' -> ' <= ' line 34: SURVIVED",
+"' >= ' -> ' > ' line 43: killed",
+"' != ' -> ' == ' line 21: killed",
+"' + ' -> ' - ' line 27: killed"
+],
+"mutants": 8,
+"sites_executed": 12,
+"sites_total": 12,
+"src": "gamecore/wave2/musyx/gen/func_8001E864.c",
+"src_sha": "d60d683a04c6cd8714f168f1bbaeaa04b97547e0084a584df51964abd4ad1780"
+},
 "func_8001E930": {
 "code_lines": 5,
 "equivalent": 0,
@@ -2400,6 +2600,27 @@
 "sites_total": 14,
 "src": "gamecore/wave2/musyx/gen/func_8001E9B0.c",
 "src_sha": "ace9f7d2a2901233a6bbee21b2d8e8b43d5323813766f7702050f35044f9687d"
+},
+"func_8001EAA0": {
+"code_lines": 15,
+"equivalent": 1,
+"executed_lines": 15,
+"killed": 6,
+"log": [
+"' != ' -> ' == ' line 18: killed",
+"' == ' -> ' != ' line 20: killed",
+"' < ' -> ' <= ' line 22: SURVIVED",
+"' + ' -> ' - ' line 24: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 20: killed",
+"' + ' -> ' - ' line 22: killed",
+"' + 0 /*SequenceNode.next*/)' -> ' + 4 /*SequenceNode.next*/)' line 24: killed",
+"' + 8 /*SequenceNode.key*/)' -> ' + 12 /*SequenceNode.key*/)' line 20: killed"
+],
+"mutants": 7,
+"sites_executed": 9,
+"sites_total": 9,
+"src": "gamecore/wave2/musyx/gen/func_8001EAA0.c",
+"src_sha": "04a78a459872d873ddd45b2df8afd62bd5dbc00fc9cf4d471ee797eb0ad5074d"
 },
 "func_8001EAEC": {
 "code_lines": 11,
@@ -2480,6 +2701,27 @@
 "src": "gamecore/wave2/musyx/gen/func_8001EE34.c",
 "src_sha": "eab0a36268805a84190d039a339b145291e3d2cbc9773ffe21eb22f4a460aab2"
 },
+"func_8001EE9C": {
+"code_lines": 28,
+"equivalent": 0,
+"executed_lines": 27,
+"killed": 8,
+"log": [
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 28: killed",
+"' + ' -> ' - ' line 18: killed",
+"' + ' -> ' - ' line 30: killed",
+"' + ' -> ' - ' line 26: killed",
+"' + ' -> ' - ' line 22: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 25: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 21: killed",
+"' + ' -> ' - ' line 38: killed"
+],
+"mutants": 8,
+"sites_executed": 70,
+"sites_total": 78,
+"src": "gamecore/wave2/musyx/gen/func_8001EE9C.c",
+"src_sha": "5bc49deef8e5ddbb491cf4fbb2ede0895a612544993186cbea9aa228b77408f5"
+},
 "func_8001EF8C": {
 "code_lines": 58,
 "equivalent": 1,
@@ -2524,21 +2766,21 @@
 },
 "func_8001F6EC": {
 "code_lines": 33,
-"equivalent": 1,
-"executed_lines": 13,
+"equivalent": 3,
+"executed_lines": 27,
 "killed": 4,
 "log": [
-"' + ' -> ' - ' line 20: SURVIVED",
+"' + ' -> ' - ' line 20: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 40: EQUIVALENT (identical object)",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 39: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 25: killed",
+"' + ' -> ' - ' line 30: killed",
 "' + ' -> ' - ' line 44: killed",
 "' + ' -> ' - ' line 21: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 23: killed",
-"' + ' -> ' - ' line 19: SURVIVED",
-"' + ' -> ' - ' line 22: SURVIVED",
-"' * ' -> ' + ' line 20: killed",
-"' + 96 /*VoiceState.identifier60*/)' -> ' + 100 /*VoiceState.identifier60*/)' line 44: killed"
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 26: SURVIVED"
 ],
-"mutants": 7,
-"sites_executed": 13,
+"mutants": 5,
+"sites_executed": 34,
 "sites_total": 38,
 "src": "gamecore/wave2/musyx/gen/func_8001F6EC.c",
 "src_sha": "53a246bee1e4aa9f695226c0517ba9effa161095e0696532dfd6cf950d0e0900"
@@ -2712,6 +2954,20 @@
 "src": "gamecore/wave2/musyx/gen/func_80020174.c",
 "src_sha": "58c9340cfa8c0cb5b4fb73cba6df1ec86f721e43d3758c9e98e8565a78803754"
 },
+"func_800201D0": {
+"code_lines": 9,
+"equivalent": 0,
+"executed_lines": 9,
+"killed": 1,
+"log": [
+"' != ' -> ' == ' line 16: killed"
+],
+"mutants": 1,
+"sites_executed": 1,
+"sites_total": 1,
+"src": "gamecore/wave2/musyx/gen/func_800201D0.c",
+"src_sha": "9f24083be621b6195eb31267ad6f773a91d8927ed36a4150444776838fbe5f94"
+},
 "func_80020274": {
 "code_lines": 12,
 "equivalent": 1,
@@ -2754,6 +3010,18 @@
 "src": "gamecore/wave2/musyx/gen/func_80020494.c",
 "src_sha": "1170d1cce7c959826a047668971cd554baeb330d5f917cd4f35afde32bbccd4f"
 },
+"func_80020518": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 0,
+"log": [],
+"mutants": 0,
+"sites_executed": 0,
+"sites_total": 0,
+"src": "gamecore/wave2/musyx/gen/func_80020518.c",
+"src_sha": "65a6f226d908530d281fac4940efecbbb1e74d1668ba64925b46898e0dec756d"
+},
 "func_80020598": {
 "code_lines": 5,
 "equivalent": 0,
@@ -2781,19 +3049,20 @@
 "func_80020610": {
 "code_lines": 12,
 "equivalent": 0,
-"executed_lines": 8,
-"killed": 6,
+"executed_lines": 12,
+"killed": 7,
 "log": [
 "' != ' -> ' == ' line 16: killed",
+"' + ' -> ' - ' line 22: killed",
 "' + ' -> ' - ' line 18: SURVIVED",
+"' * ' -> ' + ' line 22: killed",
 "' * ' -> ' + ' line 18: killed",
+"' + ' -> ' - ' line 22: killed",
 "' + ' -> ' - ' line 18: killed",
-"' * ' -> ' + ' line 18: killed",
-"' + ' -> ' - ' line 18: killed",
-"' * ' -> ' + ' line 18: killed"
+"' * ' -> ' + ' line 22: killed"
 ],
-"mutants": 7,
-"sites_executed": 7,
+"mutants": 8,
+"sites_executed": 11,
 "sites_total": 11,
 "src": "gamecore/wave2/musyx/gen/func_80020610.c",
 "src_sha": "276b9b1e9a10d6ba45adc513fb450e926316786d5f1524bfb45b52d7bda32131"
@@ -2801,18 +3070,20 @@
 "func_80020820": {
 "code_lines": 31,
 "equivalent": 0,
-"executed_lines": 25,
-"killed": 3,
+"executed_lines": 31,
+"killed": 2,
 "log": [
 "' != ' -> ' == ' line 17: killed",
+"' + ' -> ' - ' line 21: SURVIVED",
 "' < ' -> ' <= ' line 26: SURVIVED",
+"' < ' -> ' <= ' line 19: SURVIVED",
 "' + ' -> ' - ' line 28: SURVIVED",
+"' * ' -> ' + ' line 21: SURVIVED",
 "' * ' -> ' + ' line 28: killed",
-"' + ' -> ' - ' line 28: killed",
-"' * ' -> ' + ' line 28: SURVIVED"
+"' + ' -> ' - ' line 21: SURVIVED"
 ],
-"mutants": 6,
-"sites_executed": 6,
+"mutants": 8,
+"sites_executed": 13,
 "sites_total": 13,
 "src": "gamecore/wave2/musyx/gen/func_80020820.c",
 "src_sha": "29450cc161c7c1c363d4e5726f869c867f636eb528efe7fb99d5604ff77eadf0"
@@ -2841,17 +3112,19 @@
 "func_80020F4C": {
 "code_lines": 12,
 "equivalent": 0,
-"executed_lines": 8,
-"killed": 4,
+"executed_lines": 12,
+"killed": 6,
 "log": [
 "' + ' -> ' - ' line 18: SURVIVED",
 "' != ' -> ' == ' line 16: killed",
+"' + ' -> ' - ' line 22: killed",
 "' * ' -> ' + ' line 18: killed",
+"' * ' -> ' + ' line 22: killed",
 "' + ' -> ' - ' line 18: killed",
 "' * ' -> ' + ' line 18: killed"
 ],
-"mutants": 5,
-"sites_executed": 5,
+"mutants": 7,
+"sites_executed": 7,
 "sites_total": 7,
 "src": "gamecore/wave2/musyx/gen/func_80020F4C.c",
 "src_sha": "917ae2d2a47b5a7d3f2518cf65f20a44ccaf1d4f6ffce6a7f2dc3ab1c649ad40"
@@ -2877,6 +3150,102 @@
 "src": "gamecore/wave2/musyx/gen/func_80020F98.c",
 "src_sha": "a918e43b8c87cfa7a9f18a6c5e15a0ec547f7c7d9cfb07274ecee86609d7b2da"
 },
+"func_8002106C": {
+"code_lines": 40,
+"equivalent": 0,
+"executed_lines": 40,
+"killed": 7,
+"log": [
+"' + ' -> ' - ' line 43: killed",
+"' + ' -> ' - ' line 22: killed",
+"' + ' -> ' - ' line 27: killed",
+"' + ' -> ' - ' line 31: killed",
+"' + ' -> ' - ' line 49: SURVIVED",
+"' + ' -> ' - ' line 30: killed",
+"' + ' -> ' - ' line 32: killed",
+"' + ' -> ' - ' line 28: killed"
+],
+"mutants": 8,
+"sites_executed": 324,
+"sites_total": 324,
+"src": "gamecore/wave2/musyx/gen/func_8002106C.c",
+"src_sha": "f6cc69193e5097fec14bf10034ef489e2134d7d183971a7801dd4eae87952760"
+},
+"func_80021428": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 2,
+"log": [
+"' + ' -> ' - ' line 16: killed",
+"' * ' -> ' + ' line 16: killed"
+],
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
+"src": "gamecore/wave2/musyx/gen/func_80021428.c",
+"src_sha": "ac04df7f6db560f30f9ed2ba083a149b18892b5c1a86f5b2ab5983fc832302ac"
+},
+"func_80021448": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 2,
+"log": [
+"' + ' -> ' - ' line 16: killed",
+"' * ' -> ' + ' line 16: killed"
+],
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
+"src": "gamecore/wave2/musyx/gen/func_80021448.c",
+"src_sha": "993208c48426e66d550793ad66e916d00d4da741e7fa51e0781ce89c2aba652f"
+},
+"func_80021468": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 2,
+"log": [
+"' + ' -> ' - ' line 16: killed",
+"' * ' -> ' + ' line 16: killed"
+],
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
+"src": "gamecore/wave2/musyx/gen/func_80021468.c",
+"src_sha": "8af7f6d31d02b25f577128d63a2139c3053b744179351b20d18b73d55dcabd36"
+},
+"func_80021488": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 2,
+"log": [
+"' + ' -> ' - ' line 16: killed",
+"' * ' -> ' + ' line 16: killed"
+],
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
+"src": "gamecore/wave2/musyx/gen/func_80021488.c",
+"src_sha": "689f8ebdc3033e6e523b76f489c3e9eff95c91e15d5d3856f6e9f4af9fe031d6"
+},
+"func_800214A8": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 2,
+"log": [
+"' + ' -> ' - ' line 16: killed",
+"' * ' -> ' + ' line 16: killed"
+],
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
+"src": "gamecore/wave2/musyx/gen/func_800214A8.c",
+"src_sha": "9119d4620dadb6bf2f94b260956815373acf29d1883a819d813d04b5c2e97901"
+},
 "func_800217E4": {
 "code_lines": 18,
 "equivalent": 0,
@@ -2901,20 +3270,20 @@
 "func_80021844": {
 "code_lines": 23,
 "equivalent": 0,
-"executed_lines": 17,
-"killed": 1,
+"executed_lines": 23,
+"killed": 3,
 "log": [
+"' + ' -> ' - ' line 24: SURVIVED",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 22: SURVIVED",
 "' + ' -> ' - ' line 31: SURVIVED",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 20: SURVIVED",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 20: killed",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 29: SURVIVED",
 "' + ' -> ' - ' line 17: SURVIVED",
 "' + ' -> ' - ' line 19: killed",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 31: SURVIVED",
-"' + ' -> ' - ' line 20: SURVIVED",
-"' + ' -> ' - ' line 29: SURVIVED"
+"' * ' -> ' + ' line 24: killed"
 ],
 "mutants": 8,
-"sites_executed": 35,
+"sites_executed": 41,
 "sites_total": 41,
 "src": "gamecore/wave2/musyx/gen/func_80021844.c",
 "src_sha": "e68b6ed32deedb5d4741e8cf1c879cb48906e300778441817bcaa6bf97ba1d79"
@@ -3180,8 +3549,8 @@
 "func_800223D0": {
 "code_lines": 24,
 "equivalent": 1,
-"executed_lines": 21,
-"killed": 5,
+"executed_lines": 24,
+"killed": 4,
 "log": [
 "' + ' -> ' - ' line 29: killed",
 "' + ' -> ' - ' line 19: EQUIVALENT (identical object)",
@@ -3189,11 +3558,11 @@
 "' + ' -> ' - ' line 21: killed",
 "' + ' -> ' - ' line 33: killed",
 "' > ' -> ' >= ' line 27: SURVIVED",
-"' + 40 /*MacroState.field28*/)' -> ' + 44 /*MacroState.field28*/)' line 29: killed",
-"' + 0 /*MacroCommand.word*/)' -> ' + 4 /*MacroCommand.word*/)' line 19: killed"
+"' + ' -> ' - ' line 24: SURVIVED",
+"' + 40 /*MacroState.field28*/)' -> ' + 44 /*MacroState.field28*/)' line 29: killed"
 ],
 "mutants": 7,
-"sites_executed": 13,
+"sites_executed": 15,
 "sites_total": 15,
 "src": "gamecore/wave2/musyx/gen/func_800223D0.c",
 "src_sha": "583766c6ddd3597f1edeec5ffa598272dd0ee1ad0b470ef8de7d4890fa9c2049"
@@ -3518,18 +3887,21 @@
 },
 "func_80022F24": {
 "code_lines": 16,
-"equivalent": 2,
-"executed_lines": 8,
+"equivalent": 5,
+"executed_lines": 16,
 "killed": 3,
 "log": [
 "' + ' -> ' - ' line 18: EQUIVALENT (identical object)",
-"' + 0 /*MacroCommand.word*/)' -> ' + 4 /*MacroCommand.word*/)' line 18: killed",
-"' + ' -> ' - ' line 18: EQUIVALENT (identical object)",
-"' * ' -> ' + ' line 18: killed",
-"' != ' -> ' == ' line 18: killed"
+"' + ' -> ' - ' line 20: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 21: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 25: killed",
+"' + ' -> ' - ' line 22: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 24: killed",
+"' + 0 /*MacroCommand.word*/)' -> ' + 4 /*MacroCommand.word*/)' line 18: killed"
 ],
 "mutants": 3,
-"sites_executed": 5,
+"sites_executed": 43,
 "sites_total": 43,
 "src": "gamecore/wave2/musyx/gen/func_80022F24.c",
 "src_sha": "b611d4d2555d96cc52d51415cd978feb2e2b156053197375a94a558d4e72912c"
@@ -3981,7 +4353,7 @@
 "func_80024988": {
 "code_lines": 63,
 "equivalent": 0,
-"executed_lines": 55,
+"executed_lines": 62,
 "killed": 8,
 "log": [
 "' + ' -> ' - ' line 61: killed",
@@ -3994,7 +4366,7 @@
 "' + ' -> ' - ' line 54: killed"
 ],
 "mutants": 8,
-"sites_executed": 54,
+"sites_executed": 60,
 "sites_total": 62,
 "src": "gamecore/wave2/musyx/gen/func_80024988.c",
 "src_sha": "60d0cc73e55a01abc7e231491b30fde7dedab2dc36bde579a794d09f3d890d36"
@@ -4574,6 +4946,27 @@
 "src": "gamecore/wave2/musyx/gen/func_800F7F3C.c",
 "src_sha": "3d25f0317ce97a76733d6db159face48785c130536e42df81cd9b7eda86013a9"
 },
+"func_800F857C": {
+"code_lines": 50,
+"equivalent": 1,
+"executed_lines": 50,
+"killed": 7,
+"log": [
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 66: killed",
+"' == ' -> ' != ' line 77: killed",
+"' + ' -> ' - ' line 79: killed",
+"' == ' -> ' != ' line 51: killed",
+"' == ' -> ' != ' line 55: killed",
+"' < ' -> ' <= ' line 81: EQUIVALENT (identical object)",
+"' == ' -> ' != ' line 60: killed",
+"' + ' -> ' - ' line 65: killed"
+],
+"mutants": 7,
+"sites_executed": 42,
+"sites_total": 42,
+"src": "gamecore/wave2/musyx/gen/func_800F857C.c",
+"src_sha": "5d0cc9e48a975a70add751f072bde524bd1f68426d36f64918f39cfd6cfbda48"
+},
 "music_control": {
 "code_lines": 76,
 "equivalent": 2,
@@ -4598,20 +4991,20 @@
 "music_seq_load": {
 "code_lines": 91,
 "equivalent": 0,
-"executed_lines": 76,
+"executed_lines": 89,
 "killed": 8,
 "log": [
+"' + ' -> ' - ' line 88: killed",
 "' + ' -> ' - ' line 53: killed",
 "' + ' -> ' - ' line 95: killed",
 "' + ' -> ' - ' line 67: killed",
 "' * ' -> ' + ' line 37: killed",
 "' + ' -> ' - ' line 42: killed",
 "' + ' -> ' - ' line 45: killed",
-"' + ' -> ' - ' line 79: killed",
-"' + ' -> ' - ' line 65: killed"
+"' + ' -> ' - ' line 79: killed"
 ],
 "mutants": 8,
-"sites_executed": 209,
+"sites_executed": 243,
 "sites_total": 252,
 "src": "gamecore/wave2/musyx/gen/music_seq_load.c",
 "src_sha": "996c85f3666a341c70357c7e4127261658ea537e87d22689652de588fb786d91"
@@ -4659,20 +5052,20 @@
 "sound_position_update": {
 "code_lines": 40,
 "equivalent": 0,
-"executed_lines": 25,
+"executed_lines": 37,
 "killed": 6,
 "log": [
 "' + ' -> ' - ' line 35: SURVIVED",
+"' + ' -> ' - ' line 49: killed",
 "' + ' -> ' - ' line 52: killed",
 "' + ' -> ' - ' line 62: killed",
 "' + ' -> ' - ' line 59: SURVIVED",
+"' + ' -> ' - ' line 47: killed",
 "' + ' -> ' - ' line 30: killed",
-"' + ' -> ' - ' line 60: killed",
-"' + ' -> ' - ' line 56: killed",
-"' + ' -> ' - ' line 61: killed"
+"' + ' -> ' - ' line 60: killed"
 ],
 "mutants": 8,
-"sites_executed": 51,
+"sites_executed": 71,
 "sites_total": 71,
 "src": "gamecore/wave2/musyx/gen/sound_position_update.c",
 "src_sha": "240bd495c48fe0de99f60e2553b1fd97f1da189a1c88e402d9d1bf331f76e49b"

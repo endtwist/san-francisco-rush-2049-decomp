@@ -1,0 +1,2 @@
+# musyx shard guided re-run of the cov10 session race1p (new name: the first run's kept captures stay on disk)
+@include race1p.txt

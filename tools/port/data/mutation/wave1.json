@@ -441,12 +441,12 @@
 "audio_helper": {
 "code_lines": 53,
 "equivalent": 2,
-"executed_lines": 49,
-"killed": 5,
+"executed_lines": 53,
+"killed": 6,
 "log": [
 "' + ' -> ' - ' line 42: killed",
 "' + ' -> ' - ' line 27: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 26: SURVIVED",
+"' + ' -> ' - ' line 26: killed",
 "' + ' -> ' - ' line 57: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 56: killed",
 "' + ' -> ' - ' line 59: killed",
@@ -454,7 +454,7 @@
 "' + ' -> ' - ' line 24: killed"
 ],
 "mutants": 6,
-"sites_executed": 65,
+"sites_executed": 67,
 "sites_total": 67,
 "src": "gamecore/ported/gen/audio/audio_helper.c",
 "src_sha": "6b5ab437f7d44c8284e73acd6bf9fb9c89d16a86c4b636f124787596ce76f2ba"
@@ -789,20 +789,20 @@
 "camera_build_view_matrix": {
 "code_lines": 44,
 "equivalent": 1,
-"executed_lines": 34,
-"killed": 5,
+"executed_lines": 41,
+"killed": 6,
 "log": [
+"' + ' -> ' - ' line 40: killed",
 "' + ' -> ' - ' line 20: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 41: killed",
 "' + ' -> ' - ' line 27: killed",
 "' + ' -> ' - ' line 34: killed",
 "' + ' -> ' - ' line 21: SURVIVED",
-"' + ' -> ' - ' line 43: SURVIVED",
-"' + ' -> ' - ' line 35: killed",
-"' + ' -> ' - ' line 53: killed",
-"' + ' -> ' - ' line 30: killed"
+"' + ' -> ' - ' line 43: killed",
+"' + ' -> ' - ' line 35: killed"
 ],
 "mutants": 7,
-"sites_executed": 203,
+"sites_executed": 209,
 "sites_total": 211,
 "src": "gamecore/ported/gen/objects/camera_build_view_matrix.c",
 "src_sha": "96f4bd22a2c1c6db08ef27510a08812f777f8735e2738d20a3c437ab8b56700b"
@@ -1005,18 +1005,18 @@
 "code_lines": 27,
 "equivalent": 1,
 "executed_lines": 23,
-"killed": 6,
+"killed": 0,
 "log": [
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 33: EQUIVALENT (identical object)",
-"' > ' -> ' >= ' line 20: killed",
-"' == ' -> ' != ' line 25: killed",
-"' < ' -> ' <= ' line 31: killed",
-"' - ' -> ' + ' line 33: SURVIVED",
-"' == ' -> ' != ' line 25: killed",
-"' == ' -> ' != ' line 25: killed",
-"' == ' -> ' != ' line 25: killed"
+"' > ' -> ' >= ' line 20: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' == ' -> ' != ' line 25: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' < ' -> ' <= ' line 31: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' - ' -> ' + ' line 33: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' == ' -> ' != ' line 25: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' == ' -> ' != ' line 25: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' == ' -> ' != ' line 25: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car"
 ],
-"mutants": 7,
+"mutants": 0,
 "sites_executed": 13,
 "sites_total": 13,
 "src": "gamecore/ported/gen/camera/camera_reset.c",
@@ -1517,25 +1517,16 @@
 "src_sha": "1fae1e38ea6768b39653b5c53aafe5039c3540fb26b71cf5aed6e3d85c95a97c"
 },
 "car_stats_display": {
-"code_lines": 35,
-"equivalent": 1,
-"executed_lines": 35,
-"killed": 6,
-"log": [
-"' + ' -> ' - ' line 53: killed",
-"' < ' -> ' <= ' line 45: killed",
-"' + ' -> ' - ' line 40: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 36: killed",
-"' + ' -> ' - ' line 47: killed",
-"' + ' -> ' - ' line 39: SURVIVED",
-"' + ' -> ' - ' line 35: killed",
-"' + ' -> ' - ' line 33: killed"
-],
-"mutants": 7,
-"sites_executed": 47,
-"sites_total": 47,
-"src": "gamecore/ported/gen/physics/car_stats_display.c",
-"src_sha": "3e5df5616f135b1e52d572e223fcf6736e2e0e70bc0d056d002f6e31945cdeea"
+"code_lines": 10,
+"equivalent": 0,
+"executed_lines": 0,
+"killed": 0,
+"log": [],
+"mutants": 0,
+"sites_executed": 0,
+"sites_total": 6,
+"src": "gamecore/ported/overrides/car_stats_display.c",
+"src_sha": "7afb9e5c0dc039e8ead725174f9d8d9a16ecdd2e9f815321c86295d7250e7368"
 },
 "championship_standings": {
 "code_lines": 46,
@@ -1630,20 +1621,20 @@
 "collision_sound_play": {
 "code_lines": 35,
 "equivalent": 0,
-"executed_lines": 28,
-"killed": 8,
+"executed_lines": 35,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 42: killed",
+"' + ' -> ' - ' line 35: killed",
 "' + ' -> ' - ' line 41: killed",
+"' + ' -> ' - ' line 37: killed",
 "' + ' -> ' - ' line 18: killed",
+"' + ' -> ' - ' line 38: SURVIVED",
 "' + ' -> ' - ' line 31: killed",
-"' + ' -> ' - ' line 28: killed",
-"' + ' -> ' - ' line 21: killed",
-"' + ' -> ' - ' line 40: killed",
-"' + ' -> ' - ' line 45: killed"
+"' + ' -> ' - ' line 28: killed"
 ],
 "mutants": 8,
-"sites_executed": 40,
+"sites_executed": 62,
 "sites_total": 62,
 "src": "gamecore/ported/gen/audio/collision_sound_play.c",
 "src_sha": "7a5b5b02292d948f7958a8b4f61e5d899893e7742c517bca070eaa2ea6e1c78e"
@@ -2133,6 +2124,27 @@
 "src": "gamecore/ported/gen/race/entity_hierarchy_update.c",
 "src_sha": "f12cae281f0c67884448954f1ea24e0ac48e9265505d453afc9a789b861b746f"
 },
+"entity_name_copy": {
+"code_lines": 39,
+"equivalent": 0,
+"executed_lines": 36,
+"killed": 5,
+"log": [
+"' + ' -> ' - ' line 25: SURVIVED",
+"' - ' -> ' + ' line 39: SURVIVED",
+"' < ' -> ' <= ' line 30: SURVIVED",
+"' != ' -> ' == ' line 26: killed",
+"' > ' -> ' >= ' line 35: killed",
+"' + ' -> ' - ' line 37: killed",
+"' == ' -> ' != ' line 21: killed",
+"' + ' -> ' - ' line 28: killed"
+],
+"mutants": 8,
+"sites_executed": 16,
+"sites_total": 16,
+"src": "gamecore/ported/gen/unknown/entity_name_copy.c",
+"src_sha": "da0dd75744261cf83f5d4e4dc931f795144028724d563278087bdcb97de7acb7"
+},
 "entity_render_mode": {
 "code_lines": 29,
 "equivalent": 0,
@@ -2174,6 +2186,27 @@
 "sites_total": 60,
 "src": "gamecore/ported/gen/objects/entity_spawn_callback.c",
 "src_sha": "8674e12eda5dee8180c6a6d0b158a9a496bab4f8b1bb8c1da9c4d2d0e9a907a2"
+},
+"entity_state_check": {
+"code_lines": 20,
+"equivalent": 0,
+"executed_lines": 20,
+"killed": 8,
+"log": [
+"' == ' -> ' != ' line 21: killed",
+"' + ' -> ' - ' line 23: killed",
+"' != ' -> ' == ' line 18: killed",
+"' + ' -> ' - ' line 25: killed",
+"' + ' -> ' - ' line 26: killed",
+"' + ' -> ' - ' line 21: killed",
+"' * ' -> ' + ' line 23: killed",
+"' * ' -> ' + ' line 25: killed"
+],
+"mutants": 8,
+"sites_executed": 16,
+"sites_total": 16,
+"src": "gamecore/ported/gen/game_loop/entity_state_check.c",
+"src_sha": "3eafbe0dee56faf93cf451a5edd643e4fce5ba5a58ce57d8b0807c6eb4b17651"
 },
 "entity_transform_apply": {
 "code_lines": 31,
@@ -2280,20 +2313,20 @@
 "func_80086A50": {
 "code_lines": 279,
 "equivalent": 2,
-"executed_lines": 186,
+"executed_lines": 237,
 "killed": 6,
 "log": [
+"' + ' -> ' - ' line 128: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 133: killed",
 "' + ' -> ' - ' line 107: killed",
 "' + ' -> ' - ' line 165: killed",
 "' + ' -> ' - ' line 265: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 191: killed",
 "' + ' -> ' - ' line 92: killed",
-"' + ' -> ' - ' line 86: killed",
-"' + ' -> ' - ' line 109: EQUIVALENT (identical object)",
-"' <= ' -> ' < ' line 42: killed"
+"' + ' -> ' - ' line 86: killed"
 ],
 "mutants": 6,
-"sites_executed": 310,
+"sites_executed": 411,
 "sites_total": 495,
 "src": "gamecore/ported/gen/memory_res/func_80086A50.c",
 "src_sha": "6464fc79ba78b510f061f93d29c8751954c604f5a067a6842f677f656d9b9dc0"
@@ -2604,6 +2637,22 @@
 "src": "gamecore/ported/gen/unknown/func_8008B32C.c",
 "src_sha": "67a18a56e62d44b808341cf6f10dc9726059e782a6ad25537558a741c9806d52"
 },
+"func_8008B3A0": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 3,
+"log": [
+"' + ' -> ' - ' line 16: killed",
+"' * ' -> ' + ' line 16: killed",
+"' * ' -> ' + ' line 16: killed"
+],
+"mutants": 3,
+"sites_executed": 3,
+"sites_total": 3,
+"src": "gamecore/ported/gen/unknown/func_8008B3A0.c",
+"src_sha": "52f83eac7e5012b6b5a872918e297adec14598b0452922d0d8aac5dd207286a7"
+},
 "func_8008B3C8": {
 "code_lines": 5,
 "equivalent": 2,
@@ -2729,6 +2778,62 @@
 "sites_total": 22,
 "src": "gamecore/ported/gen/unknown/func_8008C5E0.c",
 "src_sha": "7d792c79e24a90520887aed3b67855f920df460b42e6378b9e3f6d0b09a3062e"
+},
+"func_8008C680": {
+"code_lines": 13,
+"equivalent": 0,
+"executed_lines": 13,
+"killed": 6,
+"log": [
+"' < ' -> ' <= ' line 33: SURVIVED",
+"' - ' -> ' + ' line 37: killed",
+"' < ' -> ' <= ' line 29: SURVIVED",
+"' - ' -> ' + ' line 35: killed",
+"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 37: killed",
+"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 35: killed",
+"' + ' -> ' - ' line 37: killed",
+"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 37: killed"
+],
+"mutants": 8,
+"sites_executed": 9,
+"sites_total": 9,
+"src": "gamecore/ported/gen/unknown/func_8008C680.c",
+"src_sha": "94ed6166247515cb70e8feccb60193b6211b6b2ecc5a29fdb63882ca2dad48ae"
+},
+"func_8008C720": {
+"code_lines": 9,
+"equivalent": 0,
+"executed_lines": 9,
+"killed": 0,
+"log": [
+"' > ' -> ' >= ' line 16: SURVIVED"
+],
+"mutants": 1,
+"sites_executed": 1,
+"sites_total": 1,
+"src": "gamecore/ported/gen/unknown/func_8008C720.c",
+"src_sha": "02dca164b3cb0b2c840538a486707f0cc852cb98417d2be081ffedda98fdab66"
+},
+"func_8008C768": {
+"code_lines": 29,
+"equivalent": 0,
+"executed_lines": 29,
+"killed": 4,
+"log": [
+"' == ' -> ' != ' line 18: killed",
+"' > ' -> ' >= ' line 36: SURVIVED",
+"' + ' -> ' - ' line 34: killed",
+"' < ' -> ' <= ' line 28: SURVIVED",
+"' >= ' -> ' > ' line 30: SURVIVED",
+"' == ' -> ' != ' line 16: killed",
+"' > ' -> ' >= ' line 22: SURVIVED",
+"' - ' -> ' + ' line 32: killed"
+],
+"mutants": 8,
+"sites_executed": 9,
+"sites_total": 9,
+"src": "gamecore/ported/gen/unknown/func_8008C768.c",
+"src_sha": "78b9bbb4ca3e907dcb4691600a684abe743372a014b54b66621003ad240e8bf4"
 },
 "func_8008C874": {
 "code_lines": 5,
@@ -3376,6 +3481,22 @@
 "src": "gamecore/ported/gen/unknown/func_800947F0.c",
 "src_sha": "32e8d97f7988974c89de0347284028fea73a9a9bb030bfed694a540bffe45ad5"
 },
+"func_80094FC4": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 2,
+"log": [
+"' + ' -> ' - ' line 16: SURVIVED",
+"' * ' -> ' + ' line 16: killed",
+"' * ' -> ' + ' line 16: killed"
+],
+"mutants": 3,
+"sites_executed": 3,
+"sites_total": 3,
+"src": "gamecore/ported/gen/unknown/func_80094FC4.c",
+"src_sha": "9c07504220c9ae18b9d106d542424689cc69944278c0958aa9f10eed7ccbfbe2"
+},
 "func_800950AC": {
 "code_lines": 14,
 "equivalent": 1,
@@ -3414,6 +3535,27 @@
 "sites_total": 5,
 "src": "gamecore/ported/gen/audio/func_80095198.c",
 "src_sha": "eaecdac8a4d7c113845aac78e7a5af426fa914bad62dc133ec60ad513f05f72d"
+},
+"func_800956BC": {
+"code_lines": 11,
+"equivalent": 1,
+"executed_lines": 11,
+"killed": 7,
+"log": [
+"' + ' -> ' - ' line 17: killed",
+"' + ' -> ' - ' line 19: killed",
+"' + 12 /*.head*/)' -> ' + 16 /*.head*/)' line 17: killed",
+"' + 12 /*Node.key*/)' -> ' + 16 /*Node.key*/)' line 19: killed",
+"' != ' -> ' == ' line 17: killed",
+"' == ' -> ' != ' line 19: killed",
+"' + ' -> ' - ' line 17: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 19: EQUIVALENT (identical object)"
+],
+"mutants": 7,
+"sites_executed": 12,
+"sites_total": 12,
+"src": "gamecore/ported/gen/audio/func_800956BC.c",
+"src_sha": "aafc8bccf2c16b3d050e4f4720e8610830b378930bd06d80fa807c8b4d9e6774"
 },
 "func_800958B8": {
 "code_lines": 13,
@@ -3723,10 +3865,31 @@
 "src": "gamecore/ported/gen/effects/func_80099B30.c",
 "src_sha": "ddd6a9191f85f51b23f68b68163fd63f28f090db443ff012fa165825602af39b"
 },
+"func_8009C3F8": {
+"code_lines": 54,
+"equivalent": 0,
+"executed_lines": 51,
+"killed": 6,
+"log": [
+"' + ' -> ' - ' line 38: killed",
+"' * ' -> ' + ' line 42: killed",
+"' >= ' -> ' > ' line 27: SURVIVED",
+"'0x1.921fb60000000p+0f' -> '(0x1.921fb60000000p+0f * 1.0001f)' line 29: killed",
+"' < ' -> ' <= ' line 48: SURVIVED",
+"' + ' -> ' - ' line 59: killed",
+"' - ' -> ' + ' line 35: killed",
+"' + ' -> ' - ' line 54: killed"
+],
+"mutants": 8,
+"sites_executed": 60,
+"sites_total": 70,
+"src": "gamecore/ported/gen/objects/func_8009C3F8.c",
+"src_sha": "934032defa293e408ea6da31b7d52ef8e8a12e164545c062c12feb49f581c540"
+},
 "func_8009D45C": {
 "code_lines": 68,
 "equivalent": 1,
-"executed_lines": 54,
+"executed_lines": 65,
 "killed": 5,
 "log": [
 "' + ' -> ' - ' line 59: EQUIVALENT (identical object)",
@@ -3739,7 +3902,7 @@
 "' + ' -> ' - ' line 55: killed"
 ],
 "mutants": 7,
-"sites_executed": 132,
+"sites_executed": 144,
 "sites_total": 144,
 "src": "gamecore/ported/gen/track/func_8009D45C.c",
 "src_sha": "1728d6b505d2cd36aa0fc4d67dc8860432949b656dfa55bbd5f922a8ff68d25e"
@@ -3992,20 +4155,20 @@
 "func_800A3424": {
 "code_lines": 36,
 "equivalent": 0,
-"executed_lines": 29,
+"executed_lines": 33,
 "killed": 6,
 "log": [
 "' + ' -> ' - ' line 23: killed",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 20: killed",
 "' != ' -> ' == ' line 18: killed",
 "' < ' -> ' <= ' line 30: SURVIVED",
-"' >= ' -> ' > ' line 37: SURVIVED",
+"' >= ' -> ' > ' line 37: killed",
 "' + ' -> ' - ' line 26: killed",
-"' + ' -> ' - ' line 32: killed",
-"' != ' -> ' == ' line 21: killed"
+"' + ' -> ' - ' line 39: SURVIVED",
+"' + ' -> ' - ' line 32: killed"
 ],
 "mutants": 8,
-"sites_executed": 47,
+"sites_executed": 56,
 "sites_total": 60,
 "src": "gamecore/ported/gen/unknown/func_800A3424.c",
 "src_sha": "96b61c898ba6ce34472981dbf87b3eb333f7f1ad5efb3d56be77143030884c13"
@@ -4030,6 +4193,25 @@
 "sites_total": 10,
 "src": "gamecore/ported/gen/unknown/func_800A3518.c",
 "src_sha": "77c7a0ce58217ce1100f65e8730aaa308e990234ffb9faa8bcce41443a2e1a5b"
+},
+"func_800A35BC": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 6,
+"log": [
+"' * ' -> ' + ' line 16: killed",
+"' + ' -> ' - ' line 16: killed",
+"' + ' -> ' - ' line 16: killed",
+"' * ' -> ' + ' line 16: killed",
+"' + ' -> ' - ' line 16: killed",
+"' + 255)' -> ' + 259)' line 16: killed"
+],
+"mutants": 6,
+"sites_executed": 6,
+"sites_total": 6,
+"src": "gamecore/ported/gen/unknown/func_800A35BC.c",
+"src_sha": "2759330ac77fd021134406140c80c15f0fb06552242dfe08d38c90044b03bf06"
 },
 "func_800A370C": {
 "code_lines": 7,
@@ -4372,6 +4554,27 @@
 "sites_total": 0,
 "src": "gamecore/ported/gen/unknown/func_800A5560.c",
 "src_sha": "81dc45b31aae6618795f0fbbc074c6ee1f82fafe4ba691e405ce7a2d5601ea16"
+},
+"func_800A557C": {
+"code_lines": 36,
+"equivalent": 2,
+"executed_lines": 33,
+"killed": 2,
+"log": [
+"' >= ' -> ' > ' line 26: SURVIVED",
+"' + ' -> ' - ' line 31: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 28: SURVIVED",
+"' + ' -> ' - ' line 39: EQUIVALENT (identical object)",
+"' * ' -> ' + ' line 40: killed",
+"' * ' -> ' + ' line 41: killed",
+"' > ' -> ' >= ' line 21: SURVIVED",
+"' < ' -> ' <= ' line 33: SURVIVED"
+],
+"mutants": 6,
+"sites_executed": 62,
+"sites_total": 62,
+"src": "gamecore/ported/gen/unknown/func_800A557C.c",
+"src_sha": "b7b7c16b13ce06ba84b2265588a491a9e9a4c9cc732cc3dd914400c6afcec969"
 },
 "func_800A5B3C": {
 "code_lines": 14,
@@ -5422,16 +5625,20 @@
 "func_800B4DA4": {
 "code_lines": 19,
 "equivalent": 0,
-"executed_lines": 10,
-"killed": 3,
+"executed_lines": 19,
+"killed": 4,
 "log": [
+"' + ' -> ' - ' line 22: killed",
 "' < ' -> ' <= ' line 27: SURVIVED",
+"' + ' -> ' - ' line 24: SURVIVED",
 "' == ' -> ' != ' line 17: killed",
 "' + ' -> ' - ' line 29: killed",
-"' * ' -> ' + ' line 29: killed"
+"' < ' -> ' <= ' line 20: SURVIVED",
+"' * ' -> ' + ' line 22: killed",
+"' * ' -> ' + ' line 24: SURVIVED"
 ],
-"mutants": 4,
-"sites_executed": 4,
+"mutants": 8,
+"sites_executed": 11,
 "sites_total": 11,
 "src": "gamecore/ported/gen/unknown/func_800B4DA4.c",
 "src_sha": "20f798284b4ccc5ea1ec7f1a4a8f806f0491b0a1feef99809736aeea2ea5bc1c"
@@ -5439,7 +5646,7 @@
 "func_800B4E68": {
 "code_lines": 52,
 "equivalent": 1,
-"executed_lines": 44,
+"executed_lines": 52,
 "killed": 6,
 "log": [
 "' + ' -> ' - ' line 29: killed",
@@ -6279,7 +6486,7 @@
 "' > ' -> ' >= ' line 196: SURVIVED",
 "' + ' -> ' - ' line 186: killed",
 "' > ' -> ' >= ' line 199: SURVIVED",
-"' - ' -> ' + ' line 202: killed (timeout)",
+"' - ' -> ' + ' line 202: killed",
 "' + ' -> ' - ' line 194: killed",
 "' - ' -> ' + ' line 198: killed",
 "' + ' -> ' - ' line 195: killed",
@@ -6377,21 +6584,21 @@
 },
 "func_800C36A0": {
 "code_lines": 74,
-"equivalent": 3,
-"executed_lines": 70,
-"killed": 5,
+"equivalent": 2,
+"executed_lines": 74,
+"killed": 6,
 "log": [
 "' + ' -> ' - ' line 82: killed",
 "' + ' -> ' - ' line 36: killed",
+"' + ' -> ' - ' line 77: killed",
 "' + ' -> ' - ' line 25: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 78: killed",
 "' + ' -> ' - ' line 64: killed",
 "' + ' -> ' - ' line 53: killed",
-"' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 83: killed",
-"' + ' -> ' - ' line 46: EQUIVALENT (identical object)"
+"' + ' -> ' - ' line 23: EQUIVALENT (identical object)"
 ],
-"mutants": 5,
-"sites_executed": 527,
+"mutants": 6,
+"sites_executed": 545,
 "sites_total": 545,
 "src": "gamecore/ported/gen/unknown/func_800C36A0.c",
 "src_sha": "2f211b9424163fff8a1cff12a15998f287cac61bdb8fd61baa3dbcdb2dae7b9b"
@@ -7049,6 +7256,27 @@
 "src": "gamecore/ported/gen/track/func_800D0A34.c",
 "src_sha": "0c4b788fb2af4cfc43e9472adfa8ad47238e60e6d6eee3157f3053fc144b9953"
 },
+"func_800D0AA0": {
+"code_lines": 23,
+"equivalent": 0,
+"executed_lines": 23,
+"killed": 0,
+"log": [
+"' == ' -> ' != ' line 30: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' == ' -> ' != ' line 22: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' == ' -> ' != ' line 18: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' == ' -> ' != ' line 26: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"'0x1.0000000000000p-2f' -> '(0x1.0000000000000p-2f * 1.0001f)' line 28: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"'0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)' line 32: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' + ' -> ' - ' line 17: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"'0x1.8000000000000p-1f' -> '(0x1.8000000000000p-1f * 1.0001f)' line 20: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car"
+],
+"mutants": 0,
+"sites_executed": 10,
+"sites_total": 10,
+"src": "gamecore/ported/gen/track/func_800D0AA0.c",
+"src_sha": "e256cdc4ed5f538cb9a9b5e4ff4771a2a16c3364179f01cdf0fd12061b7cdb5e"
+},
 "func_800D0B14": {
 "code_lines": 10,
 "equivalent": 0,
@@ -7073,20 +7301,20 @@
 "func_800D1004": {
 "code_lines": 42,
 "equivalent": 0,
-"executed_lines": 36,
+"executed_lines": 42,
 "killed": 8,
 "log": [
 "' + ' -> ' - ' line 45: killed",
 "' + ' -> ' - ' line 17: killed",
 "' + ' -> ' - ' line 24: killed",
 "' + ' -> ' - ' line 21: killed",
+"' + ' -> ' - ' line 38: killed",
 "' + ' -> ' - ' line 52: killed",
 "' + ' -> ' - ' line 49: killed",
-"' + ' -> ' - ' line 53: killed",
-"' + ' -> ' - ' line 22: killed"
+"' + ' -> ' - ' line 53: killed"
 ],
 "mutants": 8,
-"sites_executed": 190,
+"sites_executed": 202,
 "sites_total": 202,
 "src": "gamecore/ported/gen/unknown/func_800D1004.c",
 "src_sha": "8f2c94c53c374eac899ce37330ca44f2db6a8db78ce3f4ebf87ac9479eaa6bde"
@@ -8321,21 +8549,21 @@
 },
 "func_800E8D50": {
 "code_lines": 31,
-"equivalent": 2,
-"executed_lines": 28,
+"equivalent": 1,
+"executed_lines": 29,
 "killed": 5,
 "log": [
 "' + ' -> ' - ' line 23: killed",
 "' == ' -> ' != ' line 34: killed",
 "' < ' -> ' <= ' line 37: killed",
 "' + ' -> ' - ' line 18: killed",
+"' + ' -> ' - ' line 35: SURVIVED",
 "' + ' -> ' - ' line 40: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 27: SURVIVED",
-"' + ' -> ' - ' line 39: killed",
-"' + ' -> ' - ' line 42: EQUIVALENT (identical object)"
+"' + ' -> ' - ' line 39: killed"
 ],
-"mutants": 6,
-"sites_executed": 67,
+"mutants": 7,
+"sites_executed": 71,
 "sites_total": 79,
 "src": "gamecore/ported/gen/unknown/func_800E8D50.c",
 "src_sha": "c3de7ec4fe5a8e2ea7598f481c2fd88484624a76eb07aebd8a236b7f53872aab"
@@ -8385,20 +8613,20 @@
 "func_800E92C8": {
 "code_lines": 95,
 "equivalent": 1,
-"executed_lines": 73,
-"killed": 6,
+"executed_lines": 88,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 106: killed",
 "' + ' -> ' - ' line 80: killed",
 "' - ' -> ' + ' line 79: killed",
 "' + ' -> ' - ' line 74: killed",
+"' + ' -> ' - ' line 60: killed",
 "' + ' -> ' - ' line 34: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 92: killed",
-"' + ' -> ' - ' line 44: killed",
-"' + ' -> ' - ' line 36: SURVIVED"
+"' + ' -> ' - ' line 63: killed",
+"' + ' -> ' - ' line 92: killed"
 ],
 "mutants": 7,
-"sites_executed": 221,
+"sites_executed": 286,
 "sites_total": 312,
 "src": "gamecore/ported/gen/unknown/func_800E92C8.c",
 "src_sha": "df65f7b1d00c40b75ccf4fd4ff7dce907e5b5405675902554444868e4f419aec"
@@ -8528,6 +8756,27 @@
 "sites_total": 1090,
 "src": "gamecore/ported/gen/unknown/func_800EA3F4.c",
 "src_sha": "b086c126eda2130c366b8451ce1b76d43f67862c86a9a4aefade29bbedbc1703"
+},
+"func_800EAFDC": {
+"code_lines": 14,
+"equivalent": 0,
+"executed_lines": 14,
+"killed": 7,
+"log": [
+"' < ' -> ' <= ' line 21: SURVIVED",
+"' + ' -> ' - ' line 20: killed",
+"' - ' -> ' + ' line 23: killed",
+"' * ' -> ' + ' line 20: killed",
+"' + ' -> ' - ' line 20: killed",
+"' + ' -> ' - ' line 20: killed",
+"' * ' -> ' + ' line 20: killed",
+"' * ' -> ' + ' line 20: killed"
+],
+"mutants": 8,
+"sites_executed": 9,
+"sites_total": 9,
+"src": "gamecore/ported/gen/unknown/func_800EAFDC.c",
+"src_sha": "e92880a9c8aef4efe5d399f6cc7f3547463be01bc163abef6a3381de7d32fc5c"
 },
 "func_800EC270": {
 "code_lines": 30,
@@ -8737,20 +8986,20 @@
 "func_800F2888": {
 "code_lines": 53,
 "equivalent": 0,
-"executed_lines": 40,
-"killed": 4,
+"executed_lines": 44,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 57: SURVIVED",
-"' + ' -> ' - ' line 47: SURVIVED",
+"' + ' -> ' - ' line 47: killed",
 "' + ' -> ' - ' line 35: killed",
 "' < ' -> ' <= ' line 33: killed",
 "' < ' -> ' <= ' line 31: killed",
-"' + ' -> ' - ' line 49: SURVIVED",
-"' + ' -> ' - ' line 45: SURVIVED",
+"' + ' -> ' - ' line 49: killed",
+"' + ' -> ' - ' line 45: killed",
 "' + ' -> ' - ' line 23: killed"
 ],
 "mutants": 8,
-"sites_executed": 46,
+"sites_executed": 48,
 "sites_total": 60,
 "src": "gamecore/ported/gen/unknown/func_800F2888.c",
 "src_sha": "354ce236b0963113810e2aea5ae289ed770cba55724e59d5295a7725dfe2a7eb"
@@ -9153,7 +9402,7 @@
 "func_800F92C8": {
 "code_lines": 27,
 "equivalent": 0,
-"executed_lines": 24,
+"executed_lines": 25,
 "killed": 2,
 "log": [
 "' < ' -> ' <= ' line 18: SURVIVED",
@@ -10077,7 +10326,7 @@
 "input_aux_handler": {
 "code_lines": 94,
 "equivalent": 0,
-"executed_lines": 73,
+"executed_lines": 82,
 "killed": 0,
 "log": [],
 "mutants": 0,
@@ -10204,15 +10453,20 @@
 "lookup_with_output": {
 "code_lines": 23,
 "equivalent": 0,
-"executed_lines": 15,
-"killed": 2,
+"executed_lines": 23,
+"killed": 8,
 "log": [
+"' != ' -> ' == ' line 30: killed",
 "' == ' -> ' != ' line 22: killed",
-"' != ' -> ' == ' line 18: SURVIVED",
-"' != ' -> ' == ' line 24: killed"
+"' != ' -> ' == ' line 18: killed",
+"' != ' -> ' == ' line 24: killed",
+"' + ' -> ' - ' line 32: killed",
+"' + ' -> ' - ' line 34: killed",
+"' * ' -> ' + ' line 32: killed",
+"' * ' -> ' + ' line 34: killed"
 ],
-"mutants": 3,
-"sites_executed": 3,
+"mutants": 8,
+"sites_executed": 8,
 "sites_total": 8,
 "src": "gamecore/ported/gen/game_loop/lookup_with_output.c",
 "src_sha": "4887a2c547c600787afdda888ca82bf698d7327b9591c924db6d1dfafd4a1986"
@@ -10509,6 +10763,27 @@
 "sites_total": 89,
 "src": "gamecore/ported/gen/frontend/menu_vibration_test.c",
 "src_sha": "89ce9c7170b4cee32b1f565ca29ff5e91012b8b205d29201a2ea553847f38a32"
+},
+"minimap_render": {
+"code_lines": 20,
+"equivalent": 1,
+"executed_lines": 20,
+"killed": 6,
+"log": [
+"' == ' -> ' != ' line 45: killed",
+"' < ' -> ' <= ' line 49: SURVIVED",
+"' + ' -> ' - ' line 56: killed",
+"' + ' -> ' - ' line 55: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 49: EQUIVALENT (identical object)",
+"' + 12 /*.nodes*/)' -> ' + 16 /*.nodes*/)' line 56: killed",
+"' + ' -> ' - ' line 55: killed",
+"' + ' -> ' - ' line 49: killed"
+],
+"mutants": 7,
+"sites_executed": 32,
+"sites_total": 32,
+"src": "gamecore/ported/gen/hud/minimap_render.c",
+"src_sha": "ab12d4c82f024ae7939ca140b2807353ae16ad8569ff5a0b1d87b8dbcbc40127"
 },
 "mode_byte2_set": {
 "code_lines": 11,
@@ -11408,6 +11683,23 @@
 "src": "gamecore/ported/gen/game_loop/player_state_clear.c",
 "src_sha": "0370bf04be77da329add968581cef046bda2ad0da41518dbcb2e1eaba0e49b65"
 },
+"player_state_get": {
+"code_lines": 6,
+"equivalent": 0,
+"executed_lines": 6,
+"killed": 4,
+"log": [
+"' + ' -> ' - ' line 46: killed",
+"' * ' -> ' + ' line 46: killed",
+"' + ' -> ' - ' line 46: killed",
+"' + 1 /*ResSlot.state*/)' -> ' + 5 /*ResSlot.state*/)' line 46: killed"
+],
+"mutants": 4,
+"sites_executed": 4,
+"sites_total": 4,
+"src": "gamecore/ported/gen/game_loop/player_state_get.c",
+"src_sha": "f8887de12c6059500dc8b2026a232c05a655c5a2fb29a508764672e0dba35fb2"
+},
 "player_state_set": {
 "code_lines": 17,
 "equivalent": 0,
@@ -11465,6 +11757,18 @@
 "sites_total": 15,
 "src": "gamecore/ported/gen/race/players_race_update.c",
 "src_sha": "d9dd5215b5aa840746b48389e31cee435dca63e6a5b293d8a6bbe78f6203e25f"
+},
+"pointer_compare_thunk": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 0,
+"log": [],
+"mutants": 0,
+"sites_executed": 0,
+"sites_total": 0,
+"src": "gamecore/ported/overrides/pointer_compare_thunk.c",
+"src_sha": "64a77d150fccbd552d2f5083a9c1ee2195319433480ea71e8e8d09203079639d"
 },
 "pointer_offset8_call": {
 "code_lines": 5,
@@ -11922,20 +12226,20 @@
 "results_time_display": {
 "code_lines": 30,
 "equivalent": 0,
-"executed_lines": 26,
-"killed": 5,
+"executed_lines": 30,
+"killed": 8,
 "log": [
 "' != ' -> ' == ' line 20: killed",
-"' + ' -> ' - ' line 27: SURVIVED",
+"' + ' -> ' - ' line 33: killed",
+"' + ' -> ' - ' line 27: killed",
 "' + ' -> ' - ' line 22: killed",
-"' + 16 /*.type*/)' -> ' + 20 /*.type*/)' line 27: SURVIVED",
+"' + 60 /*.link*/)' -> ' + 64 /*.link*/)' line 33: killed",
+"' + 16 /*.type*/)' -> ' + 20 /*.type*/)' line 27: killed",
 "' + 16 /*.type*/)' -> ' + 20 /*.type*/)' line 22: killed",
-"' != ' -> ' == ' line 27: killed",
-"' == ' -> ' != ' line 22: killed",
-"' + ' -> ' - ' line 22: SURVIVED"
+"' != ' -> ' == ' line 27: killed"
 ],
 "mutants": 8,
-"sites_executed": 10,
+"sites_executed": 12,
 "sites_total": 12,
 "src": "gamecore/ported/gen/render/results_time_display.c",
 "src_sha": "371ee1f4337fb1c20e5875759e73b13dd6a1ff5f3975109550f628051b046ea7"
@@ -12013,6 +12317,27 @@
 "src": "gamecore/ported/gen/game_loop/scene_cleanup_slots.c",
 "src_sha": "80f3f58f90907b9946926c9ca13688f67e095d465b2eb3626996e6b1bbc79a8d"
 },
+"scene_node_visible": {
+"code_lines": 22,
+"equivalent": 2,
+"executed_lines": 19,
+"killed": 5,
+"log": [
+"' + ' -> ' - ' line 21: EQUIVALENT (identical object)",
+"' >= ' -> ' > ' line 29: SURVIVED",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 28: EQUIVALENT (identical object)",
+"' * ' -> ' + ' line 21: killed",
+"' * ' -> ' + ' line 29: killed",
+"' + ' -> ' - ' line 28: killed",
+"' * ' -> ' + ' line 29: killed",
+"' * ' -> ' + ' line 28: killed"
+],
+"mutants": 6,
+"sites_executed": 10,
+"sites_total": 10,
+"src": "gamecore/ported/gen/track/scene_node_visible.c",
+"src_sha": "78edf6fb19e10f51b469f90db674b466aedb500db4757fb68a3dcd147fd88e14"
+},
 "scene_walk": {
 "code_lines": 363,
 "equivalent": 5,
@@ -12058,20 +12383,20 @@
 "sfx_position_3d": {
 "code_lines": 57,
 "equivalent": 1,
-"executed_lines": 50,
+"executed_lines": 57,
 "killed": 6,
 "log": [
+"' + ' -> ' - ' line 39: killed",
 "' + ' -> ' - ' line 47: killed",
 "' + ' -> ' - ' line 63: killed",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 46: SURVIVED",
 "' + ' -> ' - ' line 52: killed",
 "' < ' -> ' <= ' line 21: killed",
 "' + ' -> ' - ' line 67: killed",
-"' + ' -> ' - ' line 25: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 28: killed"
+"' + ' -> ' - ' line 25: EQUIVALENT (identical object)"
 ],
 "mutants": 7,
-"sites_executed": 73,
+"sites_executed": 76,
 "sites_total": 76,
 "src": "gamecore/ported/gen/audio/sfx_position_3d.c",
 "src_sha": "0f92e9664376beef73e6b1b9063c3efbac35f2b3e56f872bdc2f8cbbbeb9bc47"
@@ -12148,6 +12473,23 @@
 "sites_total": 6,
 "src": "gamecore/ported/gen/game_loop/slot_deactivate.c",
 "src_sha": "72d6e0f6d67349e209ced7bbb71e1c698a04da368b9371a57044b609773c1d02"
+},
+"slot_value_get": {
+"code_lines": 6,
+"equivalent": 0,
+"executed_lines": 6,
+"killed": 4,
+"log": [
+"' + ' -> ' - ' line 46: killed",
+"' * ' -> ' + ' line 46: killed",
+"' + ' -> ' - ' line 46: killed",
+"' + 12 /*ResSlot.data*/)' -> ' + 16 /*ResSlot.data*/)' line 46: killed"
+],
+"mutants": 4,
+"sites_executed": 4,
+"sites_total": 4,
+"src": "gamecore/ported/gen/game_loop/slot_value_get.c",
+"src_sha": "6946decdc5be12c4e051c8b96460c2aa8f14a69e722d7585803c87b68766dfe5"
 },
 "sound_bank_load": {
 "code_lines": 35,
@@ -12370,20 +12712,20 @@
 "sound_update_channel": {
 "code_lines": 41,
 "equivalent": 2,
-"executed_lines": 33,
+"executed_lines": 41,
 "killed": 6,
 "log": [
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 88: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 68: killed",
 "' < ' -> ' <= ' line 66: killed",
+"' + ' -> ' - ' line 85: killed",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 64: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 74: killed",
 "' != ' -> ' == ' line 58: killed",
-"' * ' -> ' + ' line 61: killed",
-"' + ' -> ' - ' line 78: killed",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 90: EQUIVALENT (identical object)"
+"' * ' -> ' + ' line 61: killed"
 ],
 "mutants": 6,
-"sites_executed": 45,
+"sites_executed": 63,
 "sites_total": 63,
 "src": "gamecore/ported/gen/frontend/sound_update_channel.c",
 "src_sha": "e07f5d6376cf1b6ddddaf39c0bdb0dea0bf9ef77ca436027668e5bcc9fac6ddf"
@@ -12555,7 +12897,7 @@
 "state_change_preprocess": {
 "code_lines": 27,
 "equivalent": 0,
-"executed_lines": 19,
+"executed_lines": 20,
 "killed": 0,
 "log": [],
 "mutants": 0,
@@ -12581,6 +12923,27 @@
 "sites_total": 5,
 "src": "gamecore/ported/gen/game_loop/state_update_global.c",
 "src_sha": "b9539d213ac546f210e0aa3f19380229ce32e5f9c12f24926472a2634185569f"
+},
+"steering_apply": {
+"code_lines": 33,
+"equivalent": 3,
+"executed_lines": 33,
+"killed": 0,
+"log": [
+"' + ' -> ' - ' line 40: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' - ' -> ' + ' line 41: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' + ' -> ' - ' line 36: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 23: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' <= ' -> ' < ' line 44: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"' + ' -> ' - ' line 39: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 29: LINK ERROR clang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_carfns1.o'\nclang: error: no such file or directory: '/tmp/harvest-walls-build/ported/host/frontend/fe10_car",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 22: EQUIVALENT (identical object)"
+],
+"mutants": 0,
+"sites_executed": 98,
+"sites_total": 98,
+"src": "gamecore/ported/gen/game_loop/steering_apply.c",
+"src_sha": "fee47625c20ae0639f67efc05aaea489a3a0fa7f48ae1f0784cecba206e370c0"
 },
 "steering_sensitivity": {
 "code_lines": 105,
@@ -12727,6 +13090,27 @@
 "sites_total": 7,
 "src": "gamecore/ported/gen/unknown/task_complete_signal.c",
 "src_sha": "834f937c907d0b5c7f1f0a25b75f9c7c5435a9783ca1657cd2edd1daaf4f2586"
+},
+"time_of_day_select": {
+"code_lines": 19,
+"equivalent": 0,
+"executed_lines": 19,
+"killed": 7,
+"log": [
+"' + ' -> ' - ' line 54: killed",
+"' == ' -> ' != ' line 45: killed",
+"' + ' -> ' - ' line 55: killed",
+"' < ' -> ' <= ' line 49: SURVIVED",
+"' + 12 /*.nodes*/)' -> ' + 16 /*.nodes*/)' line 55: killed",
+"' + ' -> ' - ' line 55: killed",
+"' * ' -> ' + ' line 55: killed",
+"' + ' -> ' - ' line 55: killed"
+],
+"mutants": 8,
+"sites_executed": 17,
+"sites_total": 17,
+"src": "gamecore/ported/gen/frontend/time_of_day_select.c",
+"src_sha": "5584f2ed7ef2f1fcd8427f278d525ade2d08be9c138a427f58c2b88937808e93"
 },
 "tire_sound_update": {
 "code_lines": 27,

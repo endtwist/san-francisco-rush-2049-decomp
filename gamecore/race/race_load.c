@@ -29,12 +29,13 @@
 #include "ported/rt/pp_rt.h"
 
 void (*race_load_spin_hook)(void);
+#define SPIN_NO_HOOK() pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", 0x800A5BB8u)
 
 static void spin_gfx_count(void)
 {
     while (pp_ld_s16(0x8002EB70u) != 0) {
         if (!race_load_spin_hook)
-            pp_fault("0x800A5BB8: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", 0x800A5BB8u);
+            SPIN_NO_HOOK();
         race_load_spin_hook();
     }
 }
@@ -42,7 +43,7 @@ static void spin_gfx_count(void)
 /* 0x800A5BB8 */
 void race_load_slots_reset(void)
 {
-    PP_FRAME_ROM(fp, 0x40);
+    PP_FRAME_ROM(fp, 0x40);   /* frame */
     u32 msg = fp + 0x34;
     if ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80035440u), pp_ai(msg), pp_ai(0)) == -1)
         pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80035440u), pp_ai(msg), pp_ai(1));
@@ -85,20 +86,21 @@ void race_load_slots_reset(void)
  *                -> data word 0x80153F20 (+0x1F done)
  *   +0x24        the shared resources requested (synchronously, slot kind 0):
  *                unless state 0x100: 0x4C (mode 6 or an arena), then unless
- *                attract-only (state 8 and !s8 0x80156994): 0x44, then
- *                idx 0x12: 0x4E; tracks 0-5: attract ? 0x4E + (track + 0x52)
- *                : 0x4F; then 0x4D; always 0x3E; attract or venue >= 6:
+ *                state 8 without the Expansion Pak (s8 0x80156994, docs/054;
+ *                batch 9 called it "attract"): 0x44, then
+ *                idx 0x12: 0x4E; tracks 0-5: pak ? 0x4E + (track + 0x52)
+ *                : 0x4F; then 0x4D; always 0x3E; pak or venue >= 6:
  *                0x50 + 0x3D, else 0x51; 0x40; 2+ viewports: 0x42 (+0x41 when
- *                attract or venue >= 6); mode 6: 0x3F, mode 4: 0x43
+ *                pak or venue >= 6); mode 6: 0x3F, mode 4: 0x43
  *   +0x25..27    set with +0x24      +0x00 the one-time set-up done
  * One-time set-up (first call that finds everything resident): 0x800BB834
- * ((s16) idx), 0x800BB69C(), s16 0x80159D90 = -1, the venue's table entry
+ * ((s16) idx), 0x800BB69C(), s16 0x80149D90 = -1, the venue's table entry
  * 0x8011A924[idx] -> 0x800A473C(sp+0x34, entry), 0x80092C58(sp+0x30,
  * 0x80149818, *(*0x801497FC), 0x14, 0x8008AD48) -> 0x80149B80 = *v0,
  * 0x800AC3D8(0x80149B80, -1), 0x800AB638, 0x800B2BDC, 0x800B338C, unless
  * state 0x100 or quiet: 0x800BB140(0); 0x800B2928(!(state & 0x100)),
  * u8 0x80110680 = u8 0x80110681 = 0, 0x800BADE0, 0x800BAD58, tracks 0-5:
- * 0x800B9284; 0x800B0580, 0x800B9194, 0x800AF51C; attract or an arena entry
+ * 0x800B9284; 0x800B0580, 0x800B9194, 0x800AF51C; the pak or an arena entry
  * (>= 0x8011A93C): the battle overlay's 0x8038A8CC.
  * Frame 0xA8 (ROM): sp+0x9C chunk iterator, sp+0x94 base, sp+0x34 / sp+0x30
  * out records, sp+0x20 the table entry pointer, sp+0x10 the 5th argument. */
@@ -115,9 +117,9 @@ static u32 slot_data(u32 s) { return pp_ld_u32(0x80156D44u + s * 20u); }
 /* 0x800BB9B0 */
 s32 race_load_venue(s32 idx, s32 async, s32 quiet)
 {
-    PP_FRAME_ROM(sp, 0xA8);
+    PP_FRAME_ROM(sp, 0xA8);   /* frame */
     pp_st_u32(sp + 0xA8, (u32)idx);
-    pp_st_u32(sp + 0xAC, (u32)async);
+    pp_st_u32(sp + 0xAC, (u32)async);   /* frame */
     pp_st_u32(sp + 0xB0, (u32)quiet);
     u32 s;
     if (pp_ld_s8(VT + 4) == 0) { pp_st_u32(VT + 8, vt_req(idx + 0x65, async)); pp_st_u8(VT + 4, 1); }
@@ -206,7 +208,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     pp_call_v(0x800BB834u, "i", "camera_lerp_position", 1, pp_ai((u32)(s32)(s16)pp_ld_s16(sp + 0xAA)));
     pp_call_v(0x800BB69Cu, "", "camera_reset", 0);
     u32 ent = 0x8011A924u + (u32)pp_ld_s32(sp + 0xA8) * 4u;
-    pp_st_s16(0x80159D90u, -1);
+    pp_st_s16(0x80149D90u, -1);   /* 800BC0A4: lui 0x8015 + -0x6270 (load10: was 0x80159D90) */
     pp_st_u32(sp + 0x20, ent);
     pp_call_i(0x800A473Cu, "ii", "func_800A473C", 2, pp_ai(sp + 0x34), pp_ai(pp_ld_u32(ent)));
     u32 r = pp_call_i(0x80092C58u, "iiiii", "entity_name_copy", 5, pp_ai(sp + 0x30), pp_ai(pp_ld_u32(0x80149818u)),
@@ -237,7 +239,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
 }
 
 /* ---- 0x800F6AB8 ghost-race set-up (mode 2) ---------------------------------
- * Runs only in game mode 2 (s32 0x8014A110). n = attract (s8 0x80156994) ? 4 : 2
+ * Runs only in game mode 2 (s32 0x8014A110). n = Expansion Pak (s8 0x80156994) ? 4 : 2
  * ghost slots. Once (s8 0x80114734): the slot pointer tables 0x801409F0[i] =
  * 0x80140A18 + 0x30 i and 0x80142500[i] = 0x80142530 + 0x58 i (i < n; the ROM's
  * 4-way unrolled loop stores the same words in the same order). Attract (s8
@@ -276,7 +278,7 @@ static void rl_memset(u32 d, u32 n) { pp_call_i(0x80002790u, "iii", "memset", 3,
 /* 0x800F6AB8 */
 void race_load_ghosts(void)
 {
-    PP_FRAME_ROM(sp, 0xB8);
+    PP_FRAME_ROM(sp, 0xB8);   /* frame */
     s32 n = pp_ld_s8(0x80156994u) ? 4 : 2;
     pp_st_u32(sp + 0xA0, (u32)n);
     if (pp_ld_s32(0x8014A110u) != 2) return;
@@ -422,7 +424,7 @@ s32 race_load_cmp_name4(u32 a, u32 b)
 /* 0x80096130 */
 void race_load_slot_release(s32 i)
 {
-    PP_FRAME_ROM(sp, 0x48);
+    PP_FRAME_ROM(sp, 0x48);   /* frame */
     pp_st_u32(sp + 0x48, (u32)i);
     u32 s = 0x80156D38u + (u32)i * 20u;
     u32 data = pp_ld_u32(s + 0xC);

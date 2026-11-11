@@ -230,25 +230,23 @@ void gcb_boot_info(GcbBootInfo *out);
 /* ---- standalone start (docs/075): no snapshot, no ROM ----
  * A venue starts from the game's OWN code: power-on boot from the resources
  * folder (gamecore/boot boot_run), the game's title / main menu / players
- * screen / SELECT MODE (real C) driven by a pad script, then at SELECT TRACK
- * the outputs of SELECT TRACK and car select (gamecore/race/race_menu.c, the
- * ROM statements of 0x8038E5DC / 0x803A0FD8 / 0x803A1EAC, labelled scaffolding
- * until the front-end lane ports them) and the car-select confirm's request
- * 0x40000; then the game's own race load (0x800CA3B4 -> 0x800FBF88 ->
+ * screen / SELECT MODE / SELECT TRACK / car select (real C, CHEATS when the
+ * venue or car is locked) driven by a pad script only (docs/076 sec. 10);
+ * then the game's own race load (0x800CA3B4 -> 0x800FBF88 ->
  * 0x800FB2C8 -> ...) until the first race frame (state 0x200000). Runs in a
  * forked child (boot_run is exclusive per process: it installs blocking OS
  * entries); the parent gets the child's mirror at the stop point. */
 typedef struct { uint32_t addr; uint32_t size; uint32_t value; } GcbPoke;
 enum { GCB_SA_MAINMENU = 0, GCB_SA_GRID = 1, GCB_SA_MODESELECT = 2 };
-enum { GCB_SA_RACE = 0, GCB_SA_STUNT = 1, GCB_SA_BATTLE = 2 };   /* SELECT MODE path */
+enum { GCB_SA_RACE = 0, GCB_SA_STUNT = 1, GCB_SA_BATTLE = 2, GCB_SA_OBSTACLE = 3 };   /* SELECT MODE path */
 typedef struct {
     int stop;                     /* GCB_SA_MAINMENU (field 410) / GCB_SA_MODESELECT (field 530) / GCB_SA_GRID */
     int grid_delay;               /* extra VI fields after the first race frame */
     int max_fields;               /* 0 = 3000 */
-    int path;                     /* GCB_SA_RACE (SINGLE RACE, 1 player) / _STUNT (1) / _BATTLE (2 players) */
+    int path;                     /* GCB_SA_RACE (SINGLE RACE, 1 player) / _STUNT (1) / _BATTLE (2 players) / _OBSTACLE (1, via CHEATS) */
     int venue;                    /* 0-5 TRACK 1-6, 6-13 BATTLE 1-8, 14-17 STUNT 1-4, 18 OBSTACLE 1 */
     int car[4];                   /* car per human player */
-    const GcbPoke *pokes; int npokes;   /* development: extra writes at SELECT TRACK (normally 0) */
+    const GcbPoke *pokes; int npokes;   /* development: extra writes at the first car-select frame (normally 0) */
 } GcbStandaloneReq;
 typedef struct {
     int      ok;                  /* 1: the mirror holds the stop state */

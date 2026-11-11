@@ -1,0 +1,2 @@
+# musyx shard guided re-run of the cov10 session battle2p (new name: the first run's kept captures stay on disk)
+@include battle2p.txt

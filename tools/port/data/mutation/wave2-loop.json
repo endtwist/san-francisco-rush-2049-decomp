@@ -59,20 +59,20 @@
 "entity_process_main": {
 "code_lines": 111,
 "equivalent": 0,
-"executed_lines": 31,
-"killed": 4,
+"executed_lines": 105,
+"killed": 8,
 "log": [
+"' + ' -> ' - ' line 67: killed",
+"' + ' -> ' - ' line 90: killed",
+"' + ' -> ' - ' line 46: killed",
 "' == ' -> ' != ' line 35: killed",
-"' + ' -> ' - ' line 42: killed",
-"' + ' -> ' - ' line 26: SURVIVED",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 37: SURVIVED",
-"' + ' -> ' - ' line 27: SURVIVED",
-"' + ' -> ' - ' line 41: killed",
-"' + ' -> ' - ' line 39: SURVIVED",
-"' + 6 /*Visual.objnum*/)' -> ' + 10 /*Visual.objnum*/)' line 42: killed"
+"' + ' -> ' - ' line 122: killed",
+"' + ' -> ' - ' line 60: killed",
+"' + ' -> ' - ' line 70: killed",
+"' + ' -> ' - ' line 42: killed"
 ],
 "mutants": 8,
-"sites_executed": 24,
+"sites_executed": 350,
 "sites_total": 359,
 "src": "gamecore/wave2/loop/gen/entity_process_main.c",
 "src_sha": "bd50d5a5a1d458531f037ca6bd4fbc39ce8c6ab38cb0959178ddcc0080956a74"
@@ -131,20 +131,20 @@
 "func_80096CA8": {
 "code_lines": 106,
 "equivalent": 2,
-"executed_lines": 83,
-"killed": 4,
+"executed_lines": 106,
+"killed": 6,
 "log": [
 "' + ' -> ' - ' line 75: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 61: killed",
-"' != ' -> ' == ' line 95: SURVIVED",
+"' != ' -> ' == ' line 95: killed",
 "' < ' -> ' <= ' line 109: killed",
 "' + ' -> ' - ' line 70: killed",
 "' + ' -> ' - ' line 76: killed",
 "' + ' -> ' - ' line 85: EQUIVALENT (identical object)",
-"' != ' -> ' == ' line 47: SURVIVED"
+"' != ' -> ' == ' line 47: killed"
 ],
 "mutants": 6,
-"sites_executed": 132,
+"sites_executed": 204,
 "sites_total": 204,
 "src": "gamecore/wave2/loop/gen/func_80096CA8.c",
 "src_sha": "c525c10a61188b8eb5bde54e1dd490d145d85f1db7a4e27aab800448298cd96c"
@@ -311,20 +311,20 @@
 "func_800B5688": {
 "code_lines": 35,
 "equivalent": 0,
-"executed_lines": 27,
-"killed": 6,
+"executed_lines": 35,
+"killed": 8,
 "log": [
-"' != ' -> ' == ' line 38: SURVIVED",
+"' != ' -> ' == ' line 38: killed",
 "' != ' -> ' == ' line 27: killed",
-"' != ' -> ' == ' line 34: SURVIVED",
+"' != ' -> ' == ' line 34: killed",
+"' + ' -> ' - ' line 30: killed",
 "' != ' -> ' == ' line 19: killed",
 "' + ' -> ' - ' line 32: killed",
 "' + ' -> ' - ' line 26: killed",
-"' * ' -> ' + ' line 32: killed",
-"' * ' -> ' + ' line 26: killed"
+"' * ' -> ' + ' line 30: killed"
 ],
 "mutants": 8,
-"sites_executed": 8,
+"sites_executed": 10,
 "sites_total": 10,
 "src": "gamecore/wave2/loop/gen/func_800B5688.c",
 "src_sha": "2e618c92ce933a91a0ca9d215dc33e78846770ec54561a0de62826b0c2c46bf3"
@@ -521,16 +521,16 @@
 "func_800DA0BC": {
 "code_lines": 39,
 "equivalent": 0,
-"executed_lines": 31,
-"killed": 5,
+"executed_lines": 39,
+"killed": 8,
 "log": [
 "' + ' -> ' - ' line 37: killed",
 "' != ' -> ' == ' line 39: killed",
-"' + ' -> ' - ' line 38: SURVIVED",
-"' != ' -> ' == ' line 46: SURVIVED",
-"' != ' -> ' == ' line 48: killed (timeout)",
+"' + ' -> ' - ' line 38: killed",
+"' != ' -> ' == ' line 46: killed",
+"' != ' -> ' == ' line 48: killed",
 "' + ' -> ' - ' line 44: killed",
-"' != ' -> ' == ' line 27: SURVIVED",
+"' != ' -> ' == ' line 27: killed",
 "' * ' -> ' + ' line 37: killed"
 ],
 "mutants": 8,
@@ -989,24 +989,24 @@
 },
 "world_trigger_activate": {
 "code_lines": 45,
-"equivalent": 4,
-"executed_lines": 25,
-"killed": 3,
+"equivalent": 3,
+"executed_lines": 29,
+"killed": 4,
 "log": [
-"' == ' -> ' != ' line 37: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 23: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 44: killed",
-"' + ' -> ' - ' line 17: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 22: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 37: SURVIVED",
-"' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
-"' + 1)' -> ' + 5)' line 44: killed"
+"' - ' -> ' + ' line 58: killed",
+"' + ' -> ' - ' line 48: killed",
+"' == ' -> ' != ' line 41: killed",
+"' + ' -> ' - ' line 21: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 26: EQUIVALENT (identical object)",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 27: EQUIVALENT (identical object)",
+"' + 1)' -> ' + 5)' line 48: killed",
+"' + ' -> ' - ' line 41: SURVIVED"
 ],
-"mutants": 4,
-"sites_executed": 16,
+"mutants": 5,
+"sites_executed": 17,
 "sites_total": 19,
-"src": "gamecore/wave2/loop/gen/world_trigger_activate.c",
-"src_sha": "253707c169d0f05ce2698868144c6e6e1d66595c6bb80842ddb73967287252d0"
+"src": "gamecore/wave2/loop/overrides/world_trigger_activate.c",
+"src_sha": "a911c4032ae6023ed130d7717cf5e9a2ba8415a17c85f8f51ca46787819007bb"
 },
 "world_trigger_check": {
 "code_lines": 15,

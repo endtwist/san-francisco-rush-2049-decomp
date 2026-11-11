@@ -24,13 +24,13 @@ static const PPPortInfo hsi_A5BB8 = { "race_load_slots_reset", 0x800A5BB8u, "", 
 static const PPPortInfo hsi_BB9B0 = { "race_load_venue", 0x800BB9B0u, "iii", 'i', 32, hs_venue, 'h' };
 static const PPPortInfo hsi_F6AB8 = { "race_load_ghosts", 0x800F6AB8u, "", 'v', 32, hs_ghosts, 'h' };
 
-/* The registry types these two comparators 'v' (the generated ports dropped the
- * strcmp result, race_load.c); the hand entries keep the registry's signature
- * (regcheck: a hand entry must match the registry entry it shadows) and still
- * return the ROM's v0 in PPRet.i, which the indirect call of bsearch 0x80092C58
- * reads. The registry's 'v' should become 'i' (owner: tools/port, docs/075 sec. 9). */
-static const PPPortInfo hsi_9508C = { "race_load_cmp_name", 0x8009508Cu, "ii", 'v', 32, hs_cmp, 'h' };
-static const PPPortInfo hsi_8AD48 = { "race_load_cmp_name4", 0x8008AD48u, "ii", 'v', 32, hs_cmp4, 'h' };
+/* These two comparators return the strcmp v0 that the indirect call of bsearch
+ * 0x80092C58 reads (race_load.c). The registry types them 'i' since the
+ * harvest misc overrides gamecore/ported/overrides/pointer_compare_thunk.c and
+ * pointer_offset_wrapper.c (docs/080 sec. 6; the generated ports had dropped the
+ * result); the hand entries match the registry entry they shadow (regcheck). */
+static const PPPortInfo hsi_9508C = { "race_load_cmp_name", 0x8009508Cu, "ii", 'i', 32, hs_cmp, 'h' };
+static const PPPortInfo hsi_8AD48 = { "race_load_cmp_name4", 0x8008AD48u, "ii", 'i', 32, hs_cmp4, 'h' };
 
 static const PPPortInfo hsi_96130 = { "race_load_slot_release", 0x80096130u, "i", 'v', 32, hs_release, 'h' };
 
