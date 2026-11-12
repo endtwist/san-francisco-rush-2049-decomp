@@ -38,14 +38,14 @@ image	addr	level	name	source
 *	0x8000BE70	LANE	osAiSetNextBuffer	gamecore/ported/hand/audio_adapters.c
 *	0x80010110	LANE	osYieldThread	gamecore/ported/hand/audio_adapters.c
 *	0x8008AD48	E2E	race_load_cmp_name4	gamecore/ported/hand/snapfree_adapters.c
-*	0x8008B3C8	V3	race_vec_mag	docs/067-physai-physics-ai-v3.md:180
+*	0x8008B3C8	V3	race_vec_mag	gamecore/race/STATUS.md:55
 *	0x8008C884	V3	rf_car_quad	docs/082-raceframe.md:67
 *	0x8008E398	LANE		docs/072-boot-main-loop.md:162
-*	0x8008EA10	LANE	crash_effect_spawn	gamecore/ported/hand/crash10_adapters.c
+*	0x8008EA10	V3	crash_effect_spawn	docs/078-crash-wreck-respawn.md:109
 *	0x8009508C	E2E	race_load_cmp_name	gamecore/ported/hand/snapfree_adapters.c
 *	0x80096130	E2E	race_load_slot_release	gamecore/ported/hand/snapfree_adapters.c
 *	0x80097798	LANE		docs/072-boot-main-loop.md:156
-*	0x80098A54	LANE	race_vec_normalize	gamecore/ported/hand/hand_adapters.c
+*	0x80098A54	V3	race_vec_normalize	gamecore/race/STATUS.md:54
 *	0x800992AC	LANE		docs/072-boot-main-loop.md:159
 *	0x8009EBC0	LANE	trk_scenery_cull	gamecore/ported/hand/render_adapters.c
 *	0x800A1910	LANE	unl_memcmp	docs/054-unlocks-cheats.md:29
@@ -55,8 +55,8 @@ image	addr	level	name	source
 *	0x800AD4C8	E2E	race_frame_edge_near	gamecore/ported/hand/load10_adapters.c
 *	0x800AEB54	E2E	race_frame_human_visibility	gamecore/ported/hand/load10_adapters.c
 *	0x800B78A4	LANE	unl_bitcount	docs/054-unlocks-cheats.md:28
-*	0x800B9F60	LANE	race_road_next	gamecore/ported/hand/hand_adapters.c
-*	0x800BA00C	LANE	race_road_length	gamecore/ported/hand/hand_adapters.c
+*	0x800B9F60	V3	race_road_next	gamecore/race/STATUS.md:52
+*	0x800BA00C	V3	race_road_length	gamecore/race/STATUS.md:51
 *	0x800BB9B0	E2E	race_load_venue	gamecore/ported/hand/snapfree_adapters.c
 *	0x800BCEE4	V3	phys_contact_impulse	docs/067-physai-physics-ai-v3.md:176
 *	0x800C00E0	V3	att_rot	docs/082-raceframe.md:97
@@ -73,18 +73,18 @@ image	addr	level	name	source
 *	0x800CED3C	V3	phys_phase_a_tail	docs/067-physai-physics-ai-v3.md:181
 *	0x800CF06C	V3	phys_phase_a	docs/067-physai-physics-ai-v3.md:167
 *	0x800CF290	V3	phys_flag_reset	docs/067-physai-physics-ai-v3.md:179
-*	0x800CF604	LANE	race_car_tracked	gamecore/ported/hand/hand_adapters.c
-*	0x800D138C	LANE	crash_wreck_timer	gamecore/ported/hand/crash10_adapters.c
+*	0x800CF604	V3	race_car_tracked	gamecore/race/STATUS.md:53
+*	0x800D138C	V3	crash_wreck_timer	docs/078-crash-wreck-respawn.md:108
 *	0x800D169C	V3	race_route_progress	gamecore/race/STATUS.md:32
 *	0x800D1AB0	V3	race_rank_update	gamecore/race/STATUS.md:38
 *	0x800D1CE0	V3	race_finish_place	gamecore/race/STATUS.md:37
-*	0x800D2054	LANE	race_lap_time_record	gamecore/ported/hand/hand_adapters.c
-*	0x800D2458	LANE	race_split_time	gamecore/ported/hand/hand_adapters.c
+*	0x800D2054	V3	race_lap_time_record	gamecore/race/STATUS.md:59
+*	0x800D2458	V3	race_split_time	gamecore/race/STATUS.md:61
 *	0x800D24C8	V3	race_passed_checkpoint	gamecore/race/STATUS.md:47
 *	0x800D2FA8	V3	race_branch_map	gamecore/race/STATUS.md:30
 *	0x800D3430	V3	race_branch_remap	gamecore/race/STATUS.md:30
 *	0x800D3B28	V3	race_respawn_place	gamecore/race/STATUS.md:24
-*	0x800D4D84	LANE	race_car_snapshot	gamecore/ported/hand/hand_adapters.c
+*	0x800D4D84	V3	race_car_snapshot	gamecore/race/STATUS.md:56
 *	0x800D7D40	V3	fe_mainui_clear	docs/076-select-track-car-select.md:303
 *	0x800D7DC4	V3	fe_mainui_close	docs/076-select-track-car-select.md:304
 *	0x800D816C	V3	fe_mainui_board	docs/076-select-track-car-select.md:301
@@ -92,7 +92,7 @@ image	addr	level	name	source
 *	0x800D91A0	V3	fe_mainui_frame	docs/076-select-track-car-select.md:300
 *	0x800DFB08	V3	rf_layer_update	docs/082-raceframe.md:66
 *	0x800DFBA0	V3	rf_car_surface_layers	docs/082-raceframe.md:65
-*	0x800E0B20	LANE	crash_detect	gamecore/ported/hand/crash10_adapters.c
+*	0x800E0B20	V3	crash_detect	docs/078-crash-wreck-respawn.md:107
 *	0x800E114C	V3	phys_phase_g	docs/067-physai-physics-ai-v3.md:173
 *	0x800E1540	V3	phys_phase_f	docs/067-physai-physics-ai-v3.md:172
 *	0x800E15A0	V3	phys_phase_e	docs/067-physai-physics-ai-v3.md:171
@@ -112,7 +112,7 @@ image	addr	level	name	source
 *	0x800E7808	LANE		docs/072-boot-main-loop.md:156
 *	0x800EB90C	V3	race_player_update	gamecore/race/STATUS.md:28
 *	0x800EC0DC	V3	race_frame_players	gamecore/race/STATUS.md:33
-*	0x800EC270	LANE	race_record_init	gamecore/ported/hand/hand_adapters.c
+*	0x800EC270	V3	race_record_init	gamecore/race/STATUS.md:57
 *	0x800EC2F8	V3	race_init	gamecore/race/STATUS.md:26
 *	0x800ECC18	V3	race_distance_update	gamecore/race/STATUS.md:36
 *	0x800F2A28	LANE	unl_recompute	docs/054-unlocks-cheats.md:23
@@ -126,7 +126,7 @@ image	addr	level	name	source
 *	0x800F7644	LANE	unl_any_circuit	docs/054-unlocks-cheats.md:24
 *	0x800F7E30	V3	battle_score_add	docs/068-battle-completion.md:381
 *	0x800F7E70	V3	battle_score_reset	docs/068-battle-completion.md:382
-*	0x800F8EC8	LANE	race_check_checkpoints	gamecore/ported/hand/hand_adapters.c
+*	0x800F8EC8	V3	race_check_checkpoints	gamecore/race/STATUS.md:46
 *	0x800F93A0	V3	race_drone_catchup	gamecore/race/STATUS.md:29
 *	0x800FA9B4	V3	race_frame_update	gamecore/race/STATUS.md:33
 *	0x800FBE60	V3	race_go_reset	gamecore/race/STATUS.md:35
@@ -136,90 +136,90 @@ image	addr	level	name	source
 *	0x800FD464	LANE		docs/072-boot-main-loop.md:156
 *	0x8010761C	LANE	hud_race_clock	gamecore/ported/hand/render_adapters.c
 *	0x8010C7F4	V2	battle_mine_trigger	gamecore/battle/STATUS.md:45 (V2 per docs/068 sec. 8)
-*	0x8010C974	V2	battle_bomb	gamecore/battle/STATUS.md:56 (V2 per docs/068 sec. 8)
-*	0x8010D3C0	V2	battle_pickup	gamecore/battle/STATUS.md:44 (V2 per docs/068 sec. 8)
+*	0x8010C974	V3	battle_bomb	docs/068-battle-completion.md:385
+*	0x8010D3C0	V3	battle_pickup	docs/068-battle-completion.md:386
 *	0x8010EA08	V3	fe_video_adjust	docs/076-select-track-car-select.md:306
 *	0x8010F218	V3	fe_video_draw	docs/076-select-track-car-select.md:305
 *	0x80142728	LANE		docs/072-boot-main-loop.md:159
 ovl1	0x8038A400	LANE		docs/072-boot-main-loop.md:161
 ovl2	0x8038A400	LANE	ovl2_empty_8038A400	gamecore/ported/hand/battle_adapters.c
-ovl2	0x8038A408	V2	battle_scorch_place	gamecore/battle/STATUS.md:50 (V2 per docs/068 sec. 8)
-ovl1	0x8038A634	LANE	fe_track_light	gamecore/frontend/fe10_trackframe.c
-ovl1	0x8038A820	LANE	fe_track_venue_draw	gamecore/frontend/fe10_trackframe.c
-ovl2	0x8038A8CC	V2	battle_scorch_reset	gamecore/battle/STATUS.md:34 (V2 per docs/068 sec. 8)
+ovl2	0x8038A408	V3	battle_scorch_place	docs/068-battle-completion.md:387
+ovl1	0x8038A634	V3	fe_track_light	docs/076-select-track-car-select.md:353
+ovl1	0x8038A820	V3	fe_track_venue_draw	docs/076-select-track-car-select.md:354
+ovl2	0x8038A8CC	V3	battle_scorch_reset	docs/068-battle-completion.md:388
 ovl2	0x8038A95C	V2	HUD handle release (IPA)	gamecore/battle/STATUS.md:35 (V2 per docs/068 sec. 8)
 ovl2	0x8038AA14	V2	battle_lock_release	gamecore/battle/STATUS.md:36 (V2 per docs/068 sec. 8)
 ovl2	0x8038AA8C	V3	battle_player_hud	docs/068-battle-completion.md:380
-ovl1	0x8038ACB0	LANE	fe_track_row_ok	gamecore/frontend/fe10_tracksetup.c
-ovl1	0x8038AE50	LANE	fe_track_snd_stop	gamecore/frontend/fe10_trackframe.c
-ovl1	0x8038AEB0	LANE	fe_track_venue_load	gamecore/frontend/fe10_trackframe.c
-ovl1	0x8038B388	LANE	fe_track_snd_release	gamecore/frontend/fe10_trackframe.c
-ovl1	0x8038B3EC	LANE	fe_track_venue_anim	gamecore/frontend/fe10_trackframe.c
-ovl1	0x8038B834	LANE	fe_track_venue_ok	gamecore/frontend/fe10_tracksetup.c
-ovl1	0x8038B940	LANE	fe_track_leave	gamecore/ported/hand/fe10_adapters.c
-ovl1	0x8038BBB4	LANE	fe_track_rows	gamecore/frontend/fe10_trackframe.c
-ovl1	0x8038C5EC	LANE	fe_track_frame	gamecore/frontend/fe10_trackframe.c
-ovl2	0x8038C910	V2	battle_hud_attach	gamecore/battle/STATUS.md:37 (V2 per docs/068 sec. 8)
-ovl1	0x8038C93C	LANE	fe_track_screen_objects	gamecore/frontend/fe10_tracksetup.c
-ovl2	0x8038CA24	V2	battle_player_reset	gamecore/battle/STATUS.md:16 (V2 per docs/068 sec. 8)
+ovl1	0x8038ACB0	V3	fe_track_row_ok	docs/076-select-track-car-select.md:355
+ovl1	0x8038AE50	V3	fe_track_snd_stop	docs/076-select-track-car-select.md:356
+ovl1	0x8038AEB0	V3	fe_track_venue_load	docs/076-select-track-car-select.md:357
+ovl1	0x8038B388	V3	fe_track_snd_release	docs/076-select-track-car-select.md:358
+ovl1	0x8038B3EC	V3	fe_track_venue_anim	docs/076-select-track-car-select.md:359
+ovl1	0x8038B834	V3	fe_track_venue_ok	docs/076-select-track-car-select.md:360
+ovl1	0x8038B940	V3	fe_track_leave	docs/076-select-track-car-select.md:361
+ovl1	0x8038BBB4	V3	fe_track_rows	docs/076-select-track-car-select.md:362
+ovl1	0x8038C5EC	V3	fe_track_frame	docs/076-select-track-car-select.md:363
+ovl2	0x8038C910	V3	battle_hud_attach	docs/068-battle-completion.md:391
+ovl1	0x8038C93C	V3	fe_track_screen_objects	docs/076-select-track-car-select.md:364
+ovl2	0x8038CA24	V3	battle_player_reset	docs/068-battle-completion.md:392
 ovl2	0x8038CB10	LANE	ovl2_empty_8038CB10	gamecore/ported/hand/battle_adapters.c
 ovl2	0x8038CB18	LANE	ovl2_empty_8038CB18	gamecore/ported/hand/battle_adapters.c
-ovl2	0x8038CB20	V1	battle_smoke_trails	docs/068-battle-completion.md:403
-ovl1	0x8038CD14	LANE	fe_track_venue_models	gamecore/frontend/fe10_tracksetup.c
-ovl2	0x8038D054	V2	battle_spawn_particle	gamecore/battle/STATUS.md:24 (V2 per docs/068 sec. 8)
-ovl2	0x8038D1A8	V2	battle_init_fx_pools	gamecore/battle/STATUS.md:17 (V2 per docs/068 sec. 8)
-ovl2	0x8038D200	V2	place_object (IPA)	gamecore/battle/STATUS.md:25 (V2 per docs/068 sec. 8)
-ovl2	0x8038D328	V2	fx_create (IPA)	gamecore/battle/STATUS.md:18 (V2 per docs/068 sec. 8)
-ovl2	0x8038D3A4	V2	battle_apply_damage	gamecore/battle/STATUS.md:19 (V2 per docs/068 sec. 8)
+ovl2	0x8038CB20	V1	battle_smoke_trails	docs/068-battle-completion.md:438
+ovl1	0x8038CD14	V3	fe_track_venue_models	docs/076-select-track-car-select.md:365
+ovl2	0x8038D054	V3	battle_spawn_particle	docs/068-battle-completion.md:393
+ovl2	0x8038D1A8	V3	battle_init_fx_pools	docs/068-battle-completion.md:394
+ovl2	0x8038D200	V3	place_object (IPA)	docs/068-battle-completion.md:395
+ovl2	0x8038D328	V3	fx_create (IPA)	docs/068-battle-completion.md:396
+ovl2	0x8038D3A4	V3	battle_apply_damage	docs/068-battle-completion.md:397
 ovl2	0x8038D498	V2	sonic_ring (IPA)	gamecore/battle/STATUS.md:26 (V2 per docs/068 sec. 8)
 ovl2	0x8038D798	V2	battle_radial_damage	gamecore/battle/STATUS.md:20 (V2 per docs/068 sec. 8)
-ovl2	0x8038DA78	V1	sweep_hit (IPA)	docs/068-battle-completion.md:404
-ovl2	0x8038DDDC	V1	battle_homing_steer	docs/068-battle-completion.md:405
-ovl1	0x8038DFEC	LANE	fe_track_setup	gamecore/frontend/fe10_tracksetup.c
-ovl2	0x8038E088	V2	wrec_release_fx (IPA)	gamecore/battle/STATUS.md:21 (V2 per docs/068 sec. 8)
-ovl2	0x8038E114	V1	battle_weapons_update	docs/068-battle-completion.md:406
-ovl1	0x8038E5DC	LANE	fe_track_screen	gamecore/ported/hand/fe10_adapters.c
+ovl2	0x8038DA78	V1	sweep_hit (IPA)	docs/068-battle-completion.md:439
+ovl2	0x8038DDDC	V1	battle_homing_steer	docs/068-battle-completion.md:440
+ovl1	0x8038DFEC	V3	fe_track_setup	docs/076-select-track-car-select.md:366
+ovl2	0x8038E088	V3	wrec_release_fx (IPA)	docs/068-battle-completion.md:400
+ovl2	0x8038E114	V1	battle_weapons_update	docs/068-battle-completion.md:441
+ovl1	0x8038E5DC	V3	fe_track_screen	docs/076-select-track-car-select.md:367
 ovl1	0x8038F454	LANE		docs/072-boot-main-loop.md:161
 ovl2	0x8038F560	LANE	ovl2_empty_8038F560	gamecore/ported/hand/battle_adapters.c
-ovl2	0x8038F568	V1	battle_auto_aim	docs/068-battle-completion.md:407
+ovl2	0x8038F568	V1	battle_auto_aim	docs/068-battle-completion.md:442
 ovl1	0x8038F648	LANE	unl_cheat_code_step	docs/072-boot-main-loop.md:161
 ovl1	0x8038F744	LANE		docs/072-boot-main-loop.md:161
 ovl1	0x8038F79C	LANE		docs/072-boot-main-loop.md:162
-ovl2	0x8038F938	V2	status_fx (IPA)	gamecore/battle/STATUS.md:30 (V2 per docs/068 sec. 8)
+ovl2	0x8038F938	V3	status_fx (IPA)	docs/068-battle-completion.md:401
 ovl2	0x8038FCD8	LANE	ovl2_empty_8038FCD8	gamecore/ported/hand/battle_adapters.c
-ovl2	0x8038FCE0	V1	battle_frame	docs/068-battle-completion.md:408
+ovl2	0x8038FCE0	V1	battle_frame	docs/068-battle-completion.md:443
 ovl1	0x8038FFD8	LANE		docs/072-boot-main-loop.md:162
 ovl1	0x80390418	LANE		docs/072-boot-main-loop.md:161
 ovl2	0x803908D0	V2	battle_init	gamecore/battle/STATUS.md:38 (V2 per docs/068 sec. 8)
 ovl1	0x803909C0	LANE	unl_main_menu_code_tail	docs/054-unlocks-cheats.md:32
 ovl1	0x803909DC	LANE	unl_main_menu_code_tail	docs/054-unlocks-cheats.md:32
-ovl1	0x80390A28	LANE	fe_car_wheels	gamecore/frontend/fe10_carfns2.c
+ovl1	0x80390A28	V3	fe_car_wheels	docs/076-select-track-car-select.md:368
 ovl2	0x80390B00	LANE	ovl2_empty_80390B00	gamecore/ported/hand/battle_adapters.c
 ovl2	0x80390B08	LANE	ovl2_empty_80390B08	gamecore/ported/hand/battle_adapters.c
-ovl2	0x80390B10	V2	battle_shield_respawn	gamecore/battle/STATUS.md:41 (V2 per docs/068 sec. 8)
-ovl1	0x80390BC0	LANE	fe_car_snd_alloc	gamecore/frontend/fe10_carfns2.c
-ovl1	0x80390D2C	LANE	fe_car_snd_release	gamecore/frontend/fe10_carfns2.c
-ovl2	0x80390D38	V2	battle_health_respawn	gamecore/battle/STATUS.md:40 (V2 per docs/068 sec. 8)
-ovl1	0x80390DCC	LANE	fe_car_model	gamecore/frontend/fe10_carfns2.c
-ovl2	0x80390F60	V2	battle_pickups_frame	gamecore/battle/STATUS.md:42 (V2 per docs/068 sec. 8)
-ovl2	0x8039133C	V2	battle_pickup_setup	gamecore/battle/STATUS.md:43 (V2 per docs/068 sec. 8)
-ovl1	0x80391470	LANE	fe_car_80391470	gamecore/frontend/fe10_carfns1.c
-ovl2	0x80391490	V2	battle_counter_inc	gamecore/battle/STATUS.md:22 (V2 per docs/068 sec. 8)
-ovl2	0x803914A8	V2	battle_counter_clear	gamecore/battle/STATUS.md:22 (V2 per docs/068 sec. 8)
-ovl2	0x803914B4	V2	battle_hit_event	gamecore/battle/STATUS.md:23 (V2 per docs/068 sec. 8)
-ovl1	0x8039156C	LANE	fe_car_8039156C	gamecore/frontend/fe10_carfns1.c
+ovl2	0x80390B10	V3	battle_shield_respawn	docs/068-battle-completion.md:417
+ovl1	0x80390BC0	V3	fe_car_snd_alloc	docs/076-select-track-car-select.md:369
+ovl1	0x80390D2C	V1	fe_car_snd_release	docs/076-select-track-car-select.md:370
+ovl2	0x80390D38	V3	battle_health_respawn	docs/068-battle-completion.md:418
+ovl1	0x80390DCC	V3	fe_car_model	docs/076-select-track-car-select.md:371
+ovl2	0x80390F60	V3	battle_pickups_frame	docs/068-battle-completion.md:403
+ovl2	0x8039133C	V3	battle_pickup_setup	docs/068-battle-completion.md:404
+ovl1	0x80391470	V3	fe_car_80391470	docs/076-select-track-car-select.md:372
+ovl2	0x80391490	V3	battle_counter_inc	docs/068-battle-completion.md:405
+ovl2	0x803914A8	V3	battle_counter_clear	docs/068-battle-completion.md:406
+ovl2	0x803914B4	V3	battle_hit_event	docs/068-battle-completion.md:407
+ovl1	0x8039156C	V3	fe_car_8039156C	docs/076-select-track-car-select.md:373
 ovl2	0x80391640	LANE	ovl2_empty_80391640	gamecore/ported/hand/battle_adapters.c
 ovl2	0x80391648	LANE	ovl2_empty_80391648	gamecore/ported/hand/battle_adapters.c
-ovl2	0x80391650	V2	battle_status_icons	gamecore/battle/STATUS.md:51 (V2 per docs/068 sec. 8)
-ovl2	0x80391864	V2	battle_weapon_icons	gamecore/battle/STATUS.md:52 (V2 per docs/068 sec. 8)
-ovl2	0x80391B00	V2	battle_icons	gamecore/battle/STATUS.md:53 (V2 per docs/068 sec. 8)
-ovl2	0x8039244C	V2	battle_hud_teardown	gamecore/battle/STATUS.md:39 (V2 per docs/068 sec. 8)
+ovl2	0x80391650	V3	battle_status_icons	docs/068-battle-completion.md:408
+ovl2	0x80391864	V3	battle_weapon_icons	docs/068-battle-completion.md:409
+ovl2	0x80391B00	V3	battle_icons	docs/068-battle-completion.md:410
+ovl2	0x8039244C	V3	battle_hud_teardown	docs/068-battle-completion.md:411
 ovl2	0x803925C8	LANE	ovl2_empty_803925C8	gamecore/ported/hand/battle_adapters.c
-ovl2	0x803925D0	V2	battle_hud_setup	gamecore/battle/STATUS.md:47 (V2 per docs/068 sec. 8)
-ovl2	0x80392894	V2	stunt_score_hud	gamecore/battle/STATUS.md:54 (V2 per docs/068 sec. 8)
-ovl2	0x80392FE4	V2	battle_healthbar	gamecore/battle/STATUS.md:55 (V2 per docs/068 sec. 8)
-ovl2	0x80393518	V2	battle_ammo_hud	gamecore/battle/STATUS.md:46 (V2 per docs/068 sec. 8)
-ovl2	0x803936A8	V2	battle_scoreboard_hud	gamecore/battle/STATUS.md:48 (V2 per docs/068 sec. 8)
+ovl2	0x803925D0	V3	battle_hud_setup	docs/068-battle-completion.md:412
+ovl2	0x80392894	V3	stunt_score_hud	docs/068-battle-completion.md:413
+ovl2	0x80392FE4	V3	battle_healthbar	docs/068-battle-completion.md:414
+ovl2	0x80393518	V3	battle_ammo_hud	docs/068-battle-completion.md:415
+ovl2	0x803936A8	V3	battle_scoreboard_hud	docs/068-battle-completion.md:416
 ovl1	0x80394564	LANE		docs/072-boot-main-loop.md:163
 ovl1	0x80394834	LANE		docs/072-boot-main-loop.md:163
 ovl1	0x803949CC	LANE		docs/072-boot-main-loop.md:163
@@ -238,20 +238,20 @@ ovl1	0x803998C0	LANE		docs/072-boot-main-loop.md:164
 ovl1	0x80399D10	LANE		docs/072-boot-main-loop.md:164
 ovl1	0x8039A2A0	LANE		docs/072-boot-main-loop.md:161
 ovl1	0x8039B120	LANE	unl_circuit_progress	docs/054-unlocks-cheats.md:34
-ovl1	0x8039C910	LANE	fe_cheats_screen	gamecore/frontend/fe10_cheats.c
-ovl1	0x8039D05C	LANE	fe_car_leave	gamecore/frontend/fe10_carfns1.c
-ovl1	0x8039D300	LANE	fe_car_8039D300	gamecore/frontend/fe10_carfns1.c
-ovl1	0x8039D494	LANE	fe_car_8039D494	gamecore/frontend/fe10_carfns1.c
-ovl1	0x8039D6A4	LANE	fe_car_8039D6A4	gamecore/frontend/fe10_carfns1.c
-ovl1	0x8039E200	LANE	fe_car_8039E200	gamecore/frontend/fe10_carfns1.c
-ovl1	0x8039E3BC	LANE	fe_car_8039E3BC	gamecore/frontend/fe10_carfns1.c
-ovl1	0x8039E444	LANE	fe_car_stats	gamecore/frontend/fe10_carfns2.c
-ovl1	0x8039ED20	LANE	fe_car_tint	gamecore/frontend/fe10_carfns2.c
-ovl1	0x8039EF08	LANE	fe_car_frame	gamecore/frontend/fe10_carfns2.c
-ovl1	0x8039FF04	LANE	fe_car_8039FF04	gamecore/frontend/fe10_carfns1.c
-ovl1	0x803A0498	LANE	fe_car_803A0498	gamecore/frontend/fe10_carfns1.c
-ovl1	0x803A0FD8	LANE	fe_car_setup	gamecore/ported/hand/fe10_adapters.c
-ovl1	0x803A1EAC	LANE	fe_car_screen	gamecore/ported/hand/fe10_adapters.c
+ovl1	0x8039C910	V3	fe_cheats_screen	docs/076-select-track-car-select.md:374
+ovl1	0x8039D05C	V3	fe_car_leave	docs/076-select-track-car-select.md:375
+ovl1	0x8039D300	V3	fe_car_8039D300	docs/076-select-track-car-select.md:376
+ovl1	0x8039D494	V3	fe_car_8039D494	docs/076-select-track-car-select.md:377
+ovl1	0x8039D6A4	V3	fe_car_8039D6A4	docs/076-select-track-car-select.md:378
+ovl1	0x8039E200	V3	fe_car_8039E200	docs/076-select-track-car-select.md:379
+ovl1	0x8039E3BC	V3	fe_car_8039E3BC	docs/076-select-track-car-select.md:380
+ovl1	0x8039E444	V2	fe_car_stats	docs/076-select-track-car-select.md:381
+ovl1	0x8039ED20	V2	fe_car_tint	docs/076-select-track-car-select.md:382
+ovl1	0x8039EF08	V3	fe_car_frame	docs/076-select-track-car-select.md:383
+ovl1	0x8039FF04	V3	fe_car_8039FF04	docs/076-select-track-car-select.md:384
+ovl1	0x803A0498	V3	fe_car_803A0498	docs/076-select-track-car-select.md:385
+ovl1	0x803A0FD8	V3	fe_car_setup	docs/076-select-track-car-select.md:386
+ovl1	0x803A1EAC	V3	fe_car_screen	docs/076-select-track-car-select.md:387
 ovl1	0x803A3A6C	V3	fe_cd_colour	docs/076-select-track-car-select.md:289
 ovl1	0x803A3DA4	V3	fe_cd_bars	docs/076-select-track-car-select.md:287
 ovl1	0x803A4134	V3	fe_cd_cells	docs/076-select-track-car-select.md:288

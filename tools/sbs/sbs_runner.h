@@ -52,18 +52,18 @@ static int sbs_stop_now;
 static uint32_t sbs_w_lo, sbs_w_hi, sbs_w_from, sbs_w_to, sbs_w_active, sbs_w_pending, sbs_w_last_addr;
 static uintptr_t sbs_w_pg_lo, sbs_w_pg_hi;
 static void sbs_protect(int on);
-typedef struct { uint32_t target, vi, thr; } SbsSync;
+typedef struct { uint32_t target, vi, thr, aux; } SbsSync;   /* aux: 0x8000BE70 entries: COUNT to the next VI */
 static SbsSync *sbs_sync; static uint32_t sbs_nsync, sbs_ksync, sbs_sync_lost, sbs_kload;
 static void sbs_sync_load(const char *path)
 {
     FILE *f = fopen(path, "r");
     if (!f) { fprintf(stderr, "run: cannot open %s\n", path); exit(2); }
-    char l[256]; unsigned t, v, nn, th; uint32_t cap = 0;
+    char l[256]; unsigned t, v, nn, th, ax; uint32_t cap = 0;
     while (fgets(l, sizeof l, f)) {
-        th = 0;
-        if (sscanf(l, "%x %u %u %x", &t, &v, &nn, &th) < 2) continue;
+        th = 0; ax = 0;
+        if (sscanf(l, "%x %u %u %x %u", &t, &v, &nn, &th, &ax) < 2) continue;
         if (sbs_nsync == cap) { cap = cap ? cap * 2 : 4096; sbs_sync = realloc(sbs_sync, cap * sizeof *sbs_sync); }
-        sbs_sync[sbs_nsync++] = (SbsSync){ t, v, th };
+        sbs_sync[sbs_nsync++] = (SbsSync){ t, v, th, ax };
     }
     fclose(f);
 }
@@ -75,12 +75,21 @@ static void sbs_sync_load(const char *path)
 /* Stream 1 (audio) is OFF by default (SBS_SYNC_AUDIO=1 turns it on): delaying an audio frame livelocks
  * the runner, because the ported streamer busy-waits (dma_wait_complete) for DMA work the delayed frame
  * would issue, without letting hardware time pass (docs/081 sec. 5, D3/D7) */
-#define SBS_NSTREAM 2
-static const uint32_t sbs_st_target[SBS_NSTREAM] = { 0x800E6AF8u, 0x8008ABE4u };
-static const uint32_t sbs_st_thread[SBS_NSTREAM] = { 0x80034840u, 0x80035260u };
-static int sbs_st_on(int q) { if (q == 0) return 1; const char *e = getenv("SBS_SYNC_AUDIO"); return e && e[0] == '1'; }
+/* stream 2 = the sim thread's osContGetReadData 0x80009854 (its pad read's SI completed; docs/089 D10),
+ * on unless SBS_SYNC_PAD=0 */
+
+#define SBS_NSTREAM 3
+static const uint32_t sbs_st_target[SBS_NSTREAM] = { 0x800E6AF8u, 0x8008ABE4u, 0x80009854u };
+static const uint32_t sbs_st_thread[SBS_NSTREAM] = { 0x80034840u, 0x80035260u, 0x80034840u };
+static int sbs_st_on(int q)
+{
+    if (q == 0) return 1;
+    if (q == 2) { const char *e = getenv("SBS_SYNC_PAD"); return !e || e[0] != '0'; }
+    const char *e = getenv("SBS_SYNC_AUDIO"); return e && e[0] == '1';
+}
 static uint32_t *sbs_stidx[SBS_NSTREAM], sbs_stn[SBS_NSTREAM], sbs_stdone[SBS_NSTREAM];
 static uint32_t sbs_sim_order_waits, sbs_sim_order_gaveup, sbs_kdone;
+static u32 sbs_gate_thr, sbs_gate_need; static s32 sbs_gate_pri;   /* the stream thread waiting at priority 1 */
 static void sbs_sim_index(void)
 {
     for (int q = 0; q < SBS_NSTREAM; q++) {
@@ -98,7 +107,15 @@ static uint32_t sbs_st_before(int q, uint32_t k)
 }
 static int sbs_st_behind(uint32_t k)
 {
-    for (int q = 0; q < SBS_NSTREAM; q++) if (sbs_stdone[q] < sbs_st_before(q, k)) return 1;
+    for (int q = 0; q < SBS_NSTREAM; q++) {
+        if (q == 2) {   /* pad reads are matched by field (see sbs_sync_point): only this field's read counts */
+            uint32_t s2 = sbs_stdone[q], f = boot_os_field();
+            while (s2 < sbs_stn[q] && sbs_sync[sbs_stidx[q][s2]].vi < f) s2++;
+            if (s2 < sbs_st_before(q, k) && sbs_sync[sbs_stidx[q][s2]].vi == f) return 1;
+            continue;
+        }
+        if (sbs_stdone[q] < sbs_st_before(q, k)) return 1;
+    }
     return 0;
 }
 static uint32_t sbs_sync_skips, sbs_sync_misses;
@@ -136,8 +153,7 @@ static void sbs_wait_blocked(uint32_t v)
 {
     u32 t = pp_ld_u32(0x8002C3E0u);
     s32 pri = pp_ld_s32(t + 4);
-    pp_call_v(0x80008380u, "ii", "osSetThreadPri", 2, pp_ai(0), pp_ai(1));
-        pp_st_s32(t + 4, pri);   /* the kernel keeps priority 1 host-side; RDRAM keeps the game's value (no injection) */
+    boot_os_set_host_pri(0, 1);   /* host-side only: RDRAM keeps the game's priority (batch 12) */
     while (boot_os_field() < v) { boot_os_spin(); pp_call_v(0x80010110u, "", "osYieldThread", 0); }
     /* the emulator completes an SI read within the same VI (cycles); the host delivers SI done at the
      * next hardware step. If the sim thread still waits on the SI queue 0x80035458, deliver it now, so
@@ -145,7 +161,7 @@ static void sbs_wait_blocked(uint32_t v)
     /* off by default since the sim-step ordering (it moved race1p's lockstep end from 529 to 507 and
      * stunt1's from 617 to 739): SBS_SI_DRAIN=1 */
     if (getenv("SBS_SI_DRAIN")) for (int i = 0; i < 4 && sbs_waits_on(0x80035458u) && boot_os_field() == v; i++) boot_os_spin();
-    pp_call_v(0x80008380u, "ii", "osSetThreadPri", 2, pp_ai(0), pp_ai((u32)pri));
+    boot_os_set_host_pri(0, pri);
 }
 /* the k-th sync call: spin the host clock to the emulator's VI count of the same call */
 static void sbs_sync_point(uint32_t addr)
@@ -159,6 +175,7 @@ static void sbs_sync_point(uint32_t addr)
         if (sbs_kload >= sbs_nsync) return;
         uint32_t v = sbs_sync[sbs_kload++].vi;
         if (sbs_frames_f && getenv("SBS_LOADLOG")) fprintf(sbs_frames_f, "LOAD k=%u host=%u emu=%u n=%u slot=%d\n", sbs_kload - 1, boot_os_field(), v, sbs_n, pp_ld_s32(0x801569ACu));
+        if (sbs_frames_f && getenv("SBS_LOADLOG") && atoi(getenv("SBS_LOADLOG")) > 1) boot_os_dump(sbs_frames_f);   /* who waits where */
         if (boot_os_field() < v) sbs_wait_blocked(v);   /* the emulator's loader computes in the background */
         if (boot_os_field() > v && sbs_frames_f) fprintf(sbs_frames_f, "LATE load k=%u host=%u emu=%u n=%u\n", sbs_kload - 1, boot_os_field(), v, sbs_n);
         return;
@@ -168,6 +185,15 @@ static void sbs_sync_point(uint32_t addr)
         /* the s-th step of stream q: in the emulator it ran at VI vi after the game thread's sequence
          * entry need-1. Wait (as a blocked thread at priority 1) for that VI, then let the game thread
          * reach that point (yield, no time; give up when nothing moves) */
+        if (q == 2) {
+            /* pad reads: at most one per retrace on both sides, but the boot reads differ (the emulator's
+             * sim thread reads during its 24-VI boot, BOOT_TIMING 0x80111964): match by VI field. Skip the
+             * emulator's reads of earlier fields; no read in this field there -> not ordered */
+            uint32_t f = boot_os_field(), s2 = sbs_stdone[q];
+            while (s2 < sbs_stn[q] && sbs_sync[sbs_stidx[q][s2]].vi < f) s2++;
+            sbs_stdone[q] = s2;
+            if (s2 >= sbs_stn[q] || sbs_sync[sbs_stidx[q][s2]].vi != f) return;
+        }
         uint32_t s = sbs_stdone[q]++;
         if (s >= sbs_stn[q]) return;
         uint32_t need = sbs_stidx[q][s], vi = sbs_sync[need].vi;
@@ -180,16 +206,20 @@ static void sbs_sync_point(uint32_t addr)
         if (q == 0 && getenv("SBS_SIM_RACE_ONLY") && !((pp_ld_u32(0x801174B4u) | pp_ld_u32(0x801174B8u)) & 0x700000u)) return;
         sbs_sim_order_waits++;
         u32 t = pp_ld_u32(0x8002C3E0u); s32 pri = pp_ld_s32(t + 4);
-        pp_call_v(0x80008380u, "ii", "osSetThreadPri", 2, pp_ai(0), pp_ai(1));
-        pp_st_s32(t + 4, pri);   /* the kernel keeps priority 1 host-side; RDRAM keeps the game's value (no injection) */
+        /* wait at priority 1 until the game thread passes the point; it releases this thread at once there
+         * (sbs_gate_*, end of the game-side path): the pad read (q 2) holds the pad lock 0x801497D0 */
+        /* recorded BEFORE lowering: lowering switches to the game thread at once when it is runnable */
+        if (boot_os_field() >= vi) { sbs_gate_thr = t; sbs_gate_need = need; sbs_gate_pri = pri; }   /* the game side releases the pad read at its point */
+        boot_os_set_host_pri(0, 1);   /* host-side only: RDRAM keeps the game's priority */
         while (boot_os_field() < vi) { boot_os_spin(); pp_call_v(0x80010110u, "", "osYieldThread", 0); }
         uint32_t last = sbs_kdone; int still = 0;
         while (sbs_kdone < need && still < 3) {
             pp_call_v(0x80010110u, "", "osYieldThread", 0);
             if (sbs_kdone == last) still++; else { still = 0; last = sbs_kdone; }
         }
+        sbs_gate_thr = 0;
         if (sbs_kdone < need) sbs_sim_order_gaveup++;
-        pp_call_v(0x80008380u, "ii", "osSetThreadPri", 2, pp_ai(0), pp_ai((u32)pri));
+        boot_os_set_host_pri(0, pri);
         return;
     }
     if (!sbs_is_sync(addr)) return;
@@ -230,20 +260,27 @@ static void sbs_sync_point(uint32_t addr)
         sbs_wait_blocked(e->vi);
     }
     while (boot_os_field() < e->vi) boot_os_spin();   /* busy: the emulator's CPU is still working (the watch stays armed) */
-    /* every race_sim_step the emulator ran before this point must have run here too: deliver the
-     * pending events of this VI (an SI completion the sim thread waits for) as a blocked thread */
+    /* every stream step the emulator ran before this point must have run here too (D4: race_sim_step;
+     * batch 12: the sim thread's pad read, docs/089 sec. 2): yield as a blocked thread, letting in-field
+     * hardware events (the SI completion the sim waits for) pass, never a retrace */
     if (sbs_st_behind(k)) {
         u32 t = pp_ld_u32(0x8002C3E0u); s32 pri = pp_ld_s32(t + 4);
-        pp_call_v(0x80008380u, "ii", "osSetThreadPri", 2, pp_ai(0), pp_ai(1));
-        pp_st_s32(t + 4, pri);   /* the kernel keeps priority 1 host-side; RDRAM keeps the game's value (no injection) */
+        boot_os_set_host_pri(0, 1);   /* host-side only: RDRAM keeps the game's priority (batch 12) */
         for (int i = 0; i < 8 && sbs_st_behind(k) && boot_os_field() == e->vi; i++) {
             pp_call_v(0x80010110u, "", "osYieldThread", 0);
-            if (sbs_st_behind(k)) boot_os_spin();
+            /* only in-field events: a missing step must not start the next field here (batch 12: with the
+             * pad-read stream a read the host cannot make yet, e.g. before its osContInit wait ended,
+             * pushed whole frames one field late) */
+            if (sbs_st_behind(k) && !boot_os_spin_in_field()) break;
         }
-        pp_call_v(0x80008380u, "ii", "osSetThreadPri", 2, pp_ai(0), pp_ai((u32)pri));
+        boot_os_set_host_pri(0, pri);
     }
     if (boot_os_field() > e->vi && sbs_frames_f) fprintf(sbs_frames_f, "LATE k=%u %08X host=%u emu=%u n=%u\n", sbs_ksync - 1, addr, boot_os_field(), e->vi, sbs_n);
     sbs_kdone = k + 1;   /* the game thread has passed point k (its waits are over) */
+    /* a stream thread waiting (priority 1) for this point resumes at once at its own priority: in the
+     * emulator it is higher than the game thread and runs as soon as it may, lower threads (the loader)
+     * do not get in between (race1p frame 471: the sim thread held the pad lock meanwhile) */
+    if (sbs_gate_thr && sbs_kdone >= sbs_gate_need) { u32 gt = sbs_gate_thr; sbs_gate_thr = 0; boot_os_set_host_pri(gt, sbs_gate_pri); }
 }
 
 static void sbs_protect(int on)
@@ -364,6 +401,12 @@ static void sbs_rearm(void)
 static void sbs_reach(const PPPortInfo *p)
 {
     sbs_rearm();
+    {   /* SBS_RCALLS=A,B,..: log every port entry of those ROM addresses ("CALL addr field n thread") into
+         * frames.txt, the runner's side of the emulator's SBS_CALLS (diagnostics, docs/089) */
+        static uint32_t rc[16]; static int nrc = -1;
+        if (nrc < 0) { nrc = 0; const char *e = getenv("SBS_RCALLS"); while (e && *e && nrc < 16) { rc[nrc++] = (uint32_t)strtoul(e, (char **)&e, 16); if (*e == ',') e++; else break; } }
+        for (int i = 0; i < nrc; i++) if (rc[i] == p->addr && sbs_frames_f) { fprintf(sbs_frames_f, "CALL %08X %u %u %08X\n", p->addr, boot_os_field(), sbs_n, pp_ld_u32(0x8002C3E0u)); break; }
+    }
     sbs_sync_point(p->addr);
     if (p->addr != 0x800FD464u) return;
     uint32_t n = sbs_n;
@@ -420,6 +463,49 @@ static int sbs_arg(int argc, char **argv, int i)
     }
     return 0;
 }
+/* the emulator's AI timing (docs/089 sec. 3, D7). mupen64plus (harness/m64core-dbg
+ * src/device/rcp/ai/ai_controller.c get_dma_duration) plays a buffer for
+ *   AI_LEN * (cpu_counts_per_sec / (4 * samples_per_sec))   counts, integer division, where
+ *   samples_per_sec = vi_clock / (1 + AI_DACRATE), cpu_counts_per_sec = vi_delay * 60,
+ *   vi_delay = (VI_V_SYNC + 1) * ((vi_clock / 60) / (VI_V_SYNC + 1))   (vi_controller.c), and AI DMA modifier 1.0.
+ * For the game's 22047 Hz (dacrate 2207) that is 551 counts per byte instead of 551.84: a buffer of 768
+ * bytes plays 0.52173 VI fields there, 0.52245 on the host (which uses vi_clock / (1 + dacrate)
+ * exactly). Over the window the AI interrupts drift by most of a field against the retraces, and MusyX
+ * builds each frame's subframes up to the AI play position: the voice state, and the sound-ended check
+ * the sim thread reads (D7), follow the AI phase. The AI buffer also starts when the AI thread calls
+ * osAiSetNextBuffer, which in the emulator is CPU time into a VI field, on the host at the field's COUNT.
+ * So in side-by-side runs the host's AI plays the b-th buffer until the emulator's b-th buffer ended:
+ * the emulator logs every osAiSetNextBuffer of the AI thread 0x80038040 (the priming call 0x80010B6C and
+ * one per AI interrupt 0x80010C1C) with its VI and the COUNT left to the next VI interrupt (sync.txt
+ * "8000BE70 vi n thread togo"); end = start + the duration above, mapped onto the host's fields
+ * (781250 counts each). Without those entries: only the duration. SBS_AI_EMU=0: off. */
+extern u32 gc_ai_dacrate;
+static uint32_t *sbs_ai_idx, sbs_ai_n, sbs_ai_b;
+static u64 sbs_ai_len(u32 len, u64 now, u64 dflt)
+{
+    u32 clock = (u32)pp_ld_s32(0x8002C368u);              /* osViClock */
+    u32 next = pp_ld_u32(0x8002C464u), modep = next ? pp_ld_u32(next + 8) : 0;
+    u32 vsync = modep ? pp_ld_u32(modep + 0x10) : 0;      /* OSViMode.comRegs.vSync */
+    if (!clock || !gc_ai_dacrate || !vsync) return dflt;
+    u64 cpl = ((u64)clock / 60u) / (vsync + 1u), delay = (vsync + 1u) * cpl;
+    u64 sps = clock / ((u64)gc_ai_dacrate + 1u);
+    u64 per = (delay * 60u) / (4u * sps);
+    u64 emu = (u64)len * per;                              /* emulator counts */
+    u64 dur = (emu * 781250u + delay / 2) / delay;         /* in host counts */
+    uint32_t b = sbs_ai_b++;
+    u64 r = dur;
+    if (b < sbs_ai_n) {
+        const SbsSync *e = &sbs_sync[sbs_ai_idx[b]];
+        u64 togo = e->aux > delay ? delay : e->aux;
+        u64 start = (u64)(e->vi + 1u) * 781250u - (togo * 781250u + delay / 2) / delay;
+        u64 end = start + dur;
+        r = end > now ? end - now : 1;
+    }
+    static int ailog = -1;
+    if (ailog < 0) { const char *g = getenv("SBS_AILOG"); ailog = g && g[0] == '1'; }
+    if (ailog && sbs_frames_f) fprintf(sbs_frames_f, "AISTART b=%u field=%u now=%llu dflt=%llu dur=%llu ret=%llu emu_vi=%u togo=%u n=%u\n", b, boot_os_field(), (unsigned long long)now, (unsigned long long)dflt, (unsigned long long)dur, (unsigned long long)r, b < sbs_ai_n ? sbs_sync[sbs_ai_idx[b]].vi : 0, b < sbs_ai_n ? sbs_sync[sbs_ai_idx[b]].aux : 0, sbs_n);
+    return r;
+}
 static void sbs_start(void)
 {
     if (!sbs_on) { if (sbs_watch_f) { fprintf(stderr, "run: --sbs-watch needs --sbs-out\n"); exit(2); } return; }
@@ -437,6 +523,15 @@ static void sbs_start(void)
         sigaction(SIGBUS, &sa, NULL); sigaction(SIGSEGV, &sa, NULL);
     }
     pp_port_reach_hook = sbs_reach;
+    if (sbs_sync) {
+        const char *g = getenv("SBS_AI_EMU");
+        if (!g || g[0] != '0') {
+            boot_os_ai_len_hook = sbs_ai_len;
+            sbs_ai_idx = malloc(sizeof(uint32_t) * (sbs_nsync + 1));
+            for (uint32_t i = 0; i < sbs_nsync; i++) if (sbs_sync[i].target == 0x8000BE70u && sbs_sync[i].thr == 0x80038040u) sbs_ai_idx[sbs_ai_n++] = i;
+            if (sbs_frames_f) fprintf(sbs_frames_f, "AIMODEL emulator buffer starts: %u\n", sbs_ai_n);
+        }
+    }
 }
 static int sbs_pad(int ch, u16 *b, s8 *x, s8 *y)
 {
@@ -454,7 +549,7 @@ static int sbs_retrace(void)
 }
 static void sbs_finish(void)
 {
-    if (sbs_frames_f && sbs_sync) fprintf(sbs_frames_f, "SYNCSTATS points=%u used=%u skipped_emu=%u host_unmatched=%u lost=%u sim_steps=%u/%u audio_frames=%u/%u order_waits=%u gaveup=%u\n", sbs_nsync, sbs_ksync, sbs_sync_skips, sbs_sync_misses, sbs_sync_lost, sbs_stdone[0], sbs_stn[0], sbs_stdone[1], sbs_stn[1], sbs_sim_order_waits, sbs_sim_order_gaveup);
+    if (sbs_frames_f && sbs_sync) fprintf(sbs_frames_f, "SYNCSTATS points=%u used=%u skipped_emu=%u host_unmatched=%u lost=%u sim_steps=%u/%u audio_frames=%u/%u pad_reads=%u/%u order_waits=%u gaveup=%u\n", sbs_nsync, sbs_ksync, sbs_sync_skips, sbs_sync_misses, sbs_sync_lost, sbs_stdone[0], sbs_stn[0], sbs_stdone[1], sbs_stn[1], sbs_stdone[2], sbs_stn[2], sbs_sim_order_waits, sbs_sim_order_gaveup);
     if (sbs_frames_f) fclose(sbs_frames_f);
     if (sbs_hash_f) fclose(sbs_hash_f);
     if (sbs_watch_f && sbs_watch_f != (FILE *)1) fclose(sbs_watch_f);

@@ -9,7 +9,7 @@ ROOT=$(cd "$D/../.." && pwd)
 GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 export GC_BUILD_DIR="$GCB"
-NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1)
+NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
 make -s -C "$D" -j"$NCPU" lib >/dev/null && make -s -C "$D" "$GCB/ported/stubscan" "$GCB/ported/regcheck" >/dev/null \
   || { echo "FAIL stubs: build"; exit 1; }
 W=--write; [ "${1:-}" = "--check" ] && W=

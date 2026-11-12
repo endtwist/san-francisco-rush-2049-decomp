@@ -171,7 +171,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("oracle", nargs="?"); ap.add_argument("cases", nargs="?", default=os.path.join(HERE, "cases_boot.txt"))
     ap.add_argument("--file"); ap.add_argument("--max", type=int, default=3000)
-    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--jobs", type=int, default=min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4"))))
     a = ap.parse_args()
     scratch = os.environ.get("GC_BUILD_DIR", "/tmp/boot-build6") + "/boot-test"
     files = [a.file] if a.file else [os.path.join(BOOT, f) for f in FUNCS]

@@ -667,7 +667,6 @@ PP_GEN_SRCS := \
   gen/race/players_race_update.c \
   gen/race/func_800D50E4.c \
   gen/unknown/func_800D52C4.c \
-  gen/input/func_800D52CC.c \
   gen/objects/object_activate.c \
   gen/unknown/func_800D536C.c \
   gen/input/func_800D5374.c \
@@ -932,3 +931,4 @@ PP_OVR_SRCS := \
   overrides/save_slot_valid.c \
   overrides/func_800BDA24.c \
   overrides/car_stats_display.c \
+  overrides/func_800D52CC.c \

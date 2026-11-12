@@ -102,7 +102,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src"); ap.add_argument("cases")
     ap.add_argument("--target"); ap.add_argument("--max", type=int, default=400)
-    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--jobs", type=int, default=min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4"))))
     ap.add_argument("--funcs", help="F1,F2 — only sites inside these function bodies")
     ap.add_argument("--range", help="A:B — only mutants A..B-1 (split a long run; sum the parts)")
     a = ap.parse_args()

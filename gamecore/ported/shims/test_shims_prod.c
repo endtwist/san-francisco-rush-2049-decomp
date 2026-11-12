@@ -142,6 +142,8 @@ int main(void)
         CHECK(pp_ld_u32(B) == 0xABABABABu && pp_ld_u8(B + 4) == 0xAB && pp_ld_u8(B + 5) == '7', "memset");
         f32 s = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(0.5f));
         CHECK(s > 0.4794f && s < 0.4795f, "sinf(0.5) = %g", (double)s);
+        f32 q = pp_call_f(0x8000E3C0u, "f", "sqrtf", 1, pp_af(2.25f));
+        CHECK(q == 1.5f, "sqrtf(2.25) = %g", (double)q);
         /* queues: send (0x800075E0) x2, jam (0x80007440), recv order = jam, send1, send2 */
         const u32 Q = 0x807F0400u, MB = 0x807F0440u, MSG = 0x807F0480u;
         pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(Q), pp_ai(MB), pp_ai(4));

@@ -11,4 +11,6 @@ title_preload 401 D2 attract-demo setup frame timing (sync granularity), docs/08
 # D7: frame 528 in the race pre-start: the sim thread's engine-sound step 0x800E0050 calls the sound-active
 # check 0x800BF148 (voice lookup 0x80091BA8) and, when the previous sound has ended, draws 2 RNG values. Ours
 # finds it ended 2 frames earlier: the audio engine's voice state runs on the AI phase, which is not synced (D3).
-race1p 529 D7 sound-ended check reads audio-engine state on a different AI phase (D3), docs/081 sec. 5 D7
+# batch 12 (docs/089 sec. 3): the host's AI now plays each buffer until the emulator's ended (AI phase
+# synced); the split moved from 529 to 558 (RNG in the race pre-start, not yet attributed: D7 residual).
+race1p 558 D7 RNG split in the race pre-start after the AI phase sync (residual of D7, not yet attributed), docs/089 sec. 3

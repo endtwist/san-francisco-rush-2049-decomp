@@ -1,0 +1,52 @@
+# Two GHOST RACEs in one power-on (docs/083 sec. 4 row 10, recommendation 6; batch 12, docs/085): TRACK 1 to the finish
+# (records a ghost), name entry, results, GAME OVER menu -> RACE AGAIN, second race against the recorded ghost (ghost
+# playback, 0x800CC040 site 0x800CC154) to the finish, results.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mode1p.inc
+press 0 0004 4 30
+press 0 0004 4 30
+shot g2_mode_ghost
+@include _track_car_go.inc
+phase race
+auto 0 -1 10
+waitstate 2000000 9000
+phase finish
+wait 120
+auto 0 0
+shot g2_finish
+phase name_entry
+press 0 0080 4 30
+press 0 0010 4 60
+shot g2_name
+phase results
+wait 300
+shot g2_res0
+press 0 0080 4 120
+shot g2_res1
+press 0 0080 4 120
+shot g2_res2
+press 0 0080 4 120
+press 0 0004 4 30
+shot g2_race_again
+press 0 0080 4 60
+phase restart_load
+waitstate 400000 3000
+phase race2
+auto 0 -1 10
+wait 300
+shot g2_race2_ghost
+waitstate 2000000 9000
+phase finish2
+wait 120
+auto 0 0
+shot g2_finish2
+press 0 0080 4 30
+press 0 0010 4 60
+phase results2
+wait 300
+shot g2_res2_0
+press 0 0080 4 120
+shot g2_res2_1
+press 0 0080 4 120
+wait 300
+quit

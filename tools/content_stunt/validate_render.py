@@ -39,7 +39,7 @@ import render, locate, gamecam
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 _SSHOTS = next(p for p in (os.path.join(ROOT, 'dumps', 'content', 'shots', 'stunt'), '/tmp/m64-stunt/shots') if os.path.isdir(p) or p.startswith('/tmp'))
-RES = os.path.join(ROOT, 'Rush2049-Mac', 'Resources', 'meshes')   # single resources folder
+RES = os.path.join(ROOT, 'tools', 'content', 'meshes')   # single resources folder
 IDS = {'stunt1': 'STUNT1', 'stunt2': 'STUNT2', 'stunt3': 'STUNT3', 'stunt4': 'STUNT4', 'obstacle1': 'OBSTACLE1'}
 # HUD + player car regions in the 640x480 emulator frame (stunt HUD: speed /
 # coin counters top-left, timer top-right, trick box bottom; obstacle HUD:

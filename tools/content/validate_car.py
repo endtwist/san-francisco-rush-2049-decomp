@@ -12,7 +12,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 def main():
     name = sys.argv[1]
-    res = os.path.join(ROOT, 'Rush2049-Mac', 'Resources', 'meshes')
+    res = os.path.join(ROOT, 'tools', 'content', 'meshes')
     mesh = json.load(open(os.path.join(res, name + '_mesh.json')))
     man, tex = render.load_textures(os.path.join(res, name + '_textures.json'), res)
     views = []

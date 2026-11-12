@@ -100,12 +100,12 @@
 80000000 800002B0 LOW_VECTORS exception vectors / IPL3 boot-info leftovers: the emulator's IPL3 writes there; the host synthesises only the 4-word preambles (docs/077 sec. 5)
 8002C380 8002C39C PI_MANAGER __osPiMgrState: no PI manager thread on the host, DMA completes at osPiStartDma (docs/072 sec. 8)
 8002C3D8 8002C3E8 OS_SCHED_LISTS __osActiveQueue / __osRunQueue / __osRunningThread / __osFaultedThread: thread scheduling is host-side (the running-thread word is written on switches, but at a game_loop entry the emulator may be inside the exception dispatcher)
+80040000 80058000 KNOWN:D3 MusyX engine: voices, sequencer, mixer state (batch 12, AI phase synced: differs in 3 of 558 race1p frames, docs/089 sec. 3.3)
+80152758 8015275C KNOWN:D3 audio command queue 0x80152750 validCount (batch 12: race1p never, obstacle frame 177)
+80153F10 80153F18 KNOWN:D3 audio streaming request record (0x8008ABE4 / 0x8008AC74) (batch 12: race1p never, obstacle frame 177)
+80161440 80161448 KNOWN:D3 MusyX sample-streamer DMA request (written via __osPiRawStartDma from 0x8008ABE4) (batch 12: race1p never, obstacle frame 177)
 80038020 80038040 KNOWN:D3 MusyX AI thread output state (current / next buffer)
 800382B0 80038368 KNOWN:D3 MusyX output ring / played-sample state
-80040000 80058000 KNOWN:D3 MusyX engine: voices, sequencer, mixer state (231 words differed in 9 of 42 sampled frames)
-80152758 8015275C KNOWN:D3 audio command queue 0x80152750 validCount
-80153F10 80153F18 KNOWN:D3 audio streaming request record (0x8008ABE4 / 0x8008AC74)
-80161440 80161448 KNOWN:D3 MusyX sample-streamer DMA request (written via __osPiRawStartDma from 0x8008ABE4)
 801A8520 80200000 KNOWN:D3 audio command lists, ADPCM state, MusyX sample-stream buffers (streamed by PI DMA per audio frame)
 80214000 80219000 KNOWN:D3 audio heap records
 8002C420 8002C430 VI_CONTEXT __OSViContext x.scale / y (viCurr 0x8002C400): computed by __osViSwapContext for the VI registers; the host VI is a platform equivalent (owner decision docs/056 sec. 9)
@@ -137,7 +137,6 @@
 8015523C 80155240 RCP_EVENT_TIMING audio OSScTask (0x80155238) state word [narrowed to the measured run, docs/081 sec. 4]
 80156BE4 80156BE8 RCP_EVENT_TIMING gfx OSScTask (0x80156BE0) state word [narrowed to the measured run, docs/081 sec. 4]
 80156C64 80156C68 RCP_EVENT_TIMING gfx OSScTask (0x80156C60) state word [narrowed to the measured run, docs/081 sec. 4]
-801497D8 801497DC SI_TIMING pad lock queue 0x801497D0 validCount/first: held while the sim thread waits for an SI read (the emulator completes SI DMA after its cycle delay, the host at the next hardware step) [narrowed to the measured run, docs/081 sec. 4]
 8017A4A4 8017A4A8 RCP_EVENT_TIMING sim thread scheduler-client queue 0x8017A498 validCount/first: pending retrace messages [narrowed to the measured run, docs/081 sec. 4]
 801427B4 801427B8 RCP_EVENT_TIMING gfx thread queue 0x801427A8 validCount/first (render sync) [narrowed to the measured run, docs/081 sec. 4]
 80152794 80152798 RCP_EVENT_TIMING audio thread queue 0x80152788 validCount/first [narrowed to the measured run, docs/081 sec. 4]
@@ -169,6 +168,7 @@
 80037C78 80037CB0 BOOT:FIRST_FRAMES __osPiMesgQueue+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
 80038218 80038220 BOOT:FIRST_FRAMES __osPfsBuffer+0x2B8 differs in frame(s) 0 only (boot ordering before the first sync point)
 80111950 80111968 BOOT:FIRST_FRAMES gWaitCompleteStatus+0x0 differs in frame(s) 0 only (boot ordering before the first sync point)
+801497D8 801497DC BOOT:FIRST_FRAMES pad lock queue 0x801497D0 validCount differs in frame(s) 0 only (the sim thread holds it across its SI read at the first entry; from frame 1 the pad-read stream orders it, docs/089 sec. 2)
 8014613C 80146144 BOOT:FIRST_FRAMES gObjectArrayEnd+0x139C differs in frame(s) 0 only (boot ordering before the first sync point)
 80146164 80146170 BOOT:FIRST_FRAMES gObjectArrayEnd+0x13C4 differs in frame(s) 0 only (boot ordering before the first sync point)
 80149440 80149450 BOOT:FIRST_FRAMES gDisplayListPtr+0x8 differs in frame(s) 0 only (boot ordering before the first sync point)

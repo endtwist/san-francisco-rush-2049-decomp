@@ -103,12 +103,12 @@
   },
   "game:0x800F5EF8@*": {
    "feature": "obstacle",
-   "cond_id": "game mode 5 (OBSTACLE, guess: the one mode no session played)",
+   "cond_id": "game mode 5 = OBSTACLE (verified, batch 12: docs/083 sec. 7.2)",
    "condition": "switch on game mode 0x8014A110 (docs/042) case 5"
   },
   "game:0x800D3B28@*": {
    "feature": "obstacle",
-   "cond_id": "game mode 5 (OBSTACLE, guess: the one mode no session played)",
+   "cond_id": "game mode 5 = OBSTACLE (verified, batch 12: docs/083 sec. 7.2)",
    "condition": "switch on game mode 0x8014A110 (docs/042) case 5"
   },
   "table:label<-game:0x80094888*": {

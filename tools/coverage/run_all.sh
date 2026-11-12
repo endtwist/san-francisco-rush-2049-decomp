@@ -27,5 +27,11 @@ f = json.load(open(os.path.join(d, 'features.json')))['features']
 assert r['entered_total'] > 0 and r['gaps'], 'empty reach map'
 ids = {x['id'] for x in f}
 assert len(ids) == len(f), 'duplicate feature id'
-print('OK cov10: %d features, %d sessions, %d functions entered, %d gaps' % (len(f), len(r['sessions']), r['entered_total'], len(r['gaps'])))
+assert not r.get('dead_but_entered'), 'dead (docs/083 a/b/e) but entered: %s' % r['dead_but_entered']
+dead = set(r['dead'])
+assert not [g for g in r['gaps'] if '%s:%s' % (g['image'], g['addr']) in dead], 'dead function in gaps'
+hw = r.get('hwonly_live', {'v3': 0, 'functions': 0})
+print('OK cov10: %d features, %d sessions, %d functions entered (%d blind spots), %d gaps, %d dead, live done %d of %d, V3 %d (%d HWONLY excluded), thin V3 %d, attribution weaker %d' % (
+    len(f), len(r['sessions']), r['entered_total'], len(r['entered_blind_spot']), len(r['gaps']), r['dead_total'], r['done_live'],
+    r['live_total'], r['inventory_classes'].get('V3', 0), hw['v3'], r['thin_evidence']['total'], len(r['attribution']['weaker'])))
 PY

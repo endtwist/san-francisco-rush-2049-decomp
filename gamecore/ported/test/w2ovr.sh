@@ -25,7 +25,7 @@ PRT="$D/rt"
 M64CTL=${M64CTL:-$( [ -d "$ROOT/dumps/m64ctl" ] && echo "$ROOT/dumps/m64ctl" || echo /tmp/m64ctl)}
 export ROOT M64CTL
 CF="-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$PRT -I$ROOT/gamecore/core -I$ROOT/gamecore"
-NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1)
+NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
 rc=0; n=0
 cc $CF -c "$PRT/oracle.c" -o "$B/oracle.o" || { echo "FAIL w2ovr: oracle.c compile"; exit 1; }
 for o in "$D"/overrides/wave2/*/*.c; do

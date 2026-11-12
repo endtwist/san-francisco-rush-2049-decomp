@@ -110,6 +110,8 @@ public final class RHLEFrame {
     public let textures: [RHLETextureInfo]
     public let objects: [RHLEObject]
     public let calls: [RHLEObjCall]
+    /// DEV-ONLY prototype (RUSH_XTRACK, not original): camera eye (N64 world) of this frame's view 0
+    public var xtEye: SIMD3<Float>? = nil
     public let vertexCount: Int
     /// Raw 40-byte vertex records (f32 pos[4], f32 st[2], f32 world[3], u8 rgba[4]).
     public let vertexData: Data

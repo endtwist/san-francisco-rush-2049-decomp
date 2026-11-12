@@ -8,7 +8,12 @@
  * RDRAM + the return value compared; VALIDATED needs ROM writes (or a varying
  * return of a pure function); ROM branch-outcome coverage per function.
  *
- * Case lines:  NAME DUMP [poke=ADDR:SIZE:HEX,..] [args=HEX,..] [stub=ADDR[:V0],..]
+ * Case lines:  NAME DUMP [poke=ADDR:SIZE:HEX,..] [args=HEX,..] [stub=ADDR[:V0],..] [spin=N]
+ *   spin: the gfx-task count s16 0x8002EB70 (poked nonzero by the case) drops to 0 at its N-th
+ *         read (REF: mipsi read observer) / at the first host spin-hook call (CAND:
+ *         race_load_spin_hook, as gamecore/race/test/oracle_load.c, docs/077): the ROM's busy-wait
+ *         runs (both outcomes) instead of being excluded (HWONLY rule, docs/056 sec. 9: force the
+ *         status where cheap; batch 12 integration, docs/070).
  *   args: o32 words a0..a3 then stack words sp+16..; a word written f:HEX
  *         is a float argument (REF: f12 / f14 for the first two FP-class
  *         args, as o32 passes floats when the first argument is a float).
@@ -161,6 +166,21 @@ static void set_stubs(const char *spec)
     }
 }
 
+/* spin=N (see the header) */
+#define GFXCNT 0x0002EB70u
+extern void (*race_load_spin_hook)(void);
+static int g_spin_n, g_spin_reads, g_spin_calls;
+static void spin_rd(uint32_t phys, int sz, int fp)
+{
+    (void)fp;
+    if (phys <= GFXCNT + 1 && phys + (u32)sz > GFXCNT && ++g_spin_reads >= g_spin_n) { mipsi_mem[GFXCNT] = 0; mipsi_mem[GFXCNT + 1] = 0; }
+}
+static void spin_host(void)
+{
+    if (++g_spin_calls > 1000) pp_fault("spin: the gfx-task wait does not end after the count dropped to 0", 0x8002EB70u);
+    mipsi_mem[GFXCNT] = 0; mipsi_mem[GFXCNT + 1] = 0;
+}
+
 static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
 {
     char path[1024]; expand(dump, path, sizeof path);
@@ -215,7 +235,10 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         }
     }
     mipsi_cov = t->cov; mipsi_cov_lo = t->addr; mipsi_cov_n = t->size;  /* bytes */
+    g_spin_reads = 0;
+    mipsi_rd_hook = g_spin_n ? spin_rd : NULL;
     int rr = mipsi_call(&c, t->addr, 400000000ull);
+    mipsi_rd_hook = NULL;
     mipsi_cov = NULL; mipsi_cov_n = 0;
     if (rr) { t->invalid++; printf("INVALID %s line %d: REF fault %s\n", t->name, lineno, c.fault_msg); return; }
     memcpy(g_ref, mipsi_mem, PP_MEM_SIZE);
@@ -226,11 +249,14 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     /* CAND */
     memcpy(mipsi_mem, g_snap, PP_MEM_SIZE);
     pp_sp = PP_STACK_TOP - 0x800;
+    void (*spin_saved)(void) = race_load_spin_hook;
+    if (g_spin_n) { race_load_spin_hook = spin_host; g_spin_calls = 0; }
     jmp_buf jb; pp_fault_jmp = &jb;
     int cf = 0;
     volatile u32 c_v0 = 0;
     if (setjmp(jb) == 0) c_v0 = t->run(g_args); else cf = 1;
     pp_fault_jmp = NULL;
+    race_load_spin_hook = spin_saved;
     long nd = 0; u32 first = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) if (mipsi_mem[i] != g_ref[i]) { if (!nd) first = i; nd++; }
     int rvd = !cf && g_nargs >= 0 && t->retcmp && c_v0 != ref_v0;
@@ -338,15 +364,17 @@ int main(int argc, char **argv)
     while (fgets(line, sizeof line, f)) {
         ln++;
         char *h = strchr(line, '#'); if (h) *h = 0;
-        char name[64], dump[1024], extra[4096] = "", extra2[1024] = "", extra3[1024] = "";
-        int k = sscanf(line, "%63s %1023s %4095s %1023s %1023s", name, dump, extra, extra2, extra3);
+        char name[64], dump[1024], extra[4096] = "", extra2[1024] = "", extra3[1024] = "", extra4[64] = "";
+        int k = sscanf(line, "%63s %1023s %4095s %1023s %1023s %63s", name, dump, extra, extra2, extra3, extra4);
         if (k < 2) continue;
         if (!selected(only, name)) continue;
         Target *t = find(name);
         if (!t) { printf("FAIL unknown target %s line %d\n", name, ln); continue; }
         const char *pk = NULL, *ag = NULL, *sb = NULL;
-        const char *ex[3] = { extra, extra2, extra3 };
-        for (int e = 0; e < 3 && e < k - 2; e++) {
+        const char *ex[4] = { extra, extra2, extra3, extra4 };
+        g_spin_n = 0;
+        for (int e = 0; e < 4 && e < k - 2; e++) {
+            if (!strncmp(ex[e], "spin=", 5)) g_spin_n = atoi(ex[e] + 5);
             if (!strncmp(ex[e], "poke=", 5)) pk = ex[e] + 5;
             if (!strncmp(ex[e], "args=", 5)) ag = ex[e] + 5;
             if (!strncmp(ex[e], "stub=", 5)) sb = ex[e] + 5;

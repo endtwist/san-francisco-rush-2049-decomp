@@ -30,7 +30,7 @@ def others():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cases'); ap.add_argument('--funcs', required=True); ap.add_argument('--target', required=True)
-    ap.add_argument('--max', type=int, default=400); ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
+    ap.add_argument('--max', type=int, default=400); ap.add_argument('--jobs', type=int, default=min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4"))))
     ap.add_argument('--ipa', default=os.path.join(GC, 'ported', 'test', 'ipa_maps.txt'))
     ap.add_argument('--src', default=SRC, help='the hand-port file (default race/race_load.c; race/load_frame.c)')
     a = ap.parse_args()

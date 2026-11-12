@@ -1,12 +1,61 @@
 # 061 — gamecore in the Mac app (play-testable build)
 
-> **Update (pass 8 / snapfree: no RAM snapshots at run time) — read sec. P8 first**,
+> **Current state (batch 12): read sec. P9 first.** The app has ONE view, the live renderer
+> (docs/084): the game's own display lists, built by the decompiled frame code each game frame and
+> drawn by RenderHLE. The extracted-mesh "stand-in" scene, its host chase camera, the view switch
+> **G** / `RUSH_RENDER`, the camera key **C**, `RUSH_ORBIT` / `RUSH_CAMDIST` / `RUSH_INTERP` and the
+> host-drawn race HUD are gone; `Rush2049-Mac/Legacy/` and `Resources/meshes/` are gone from the app
+> (meshes: `tools/content/meshes/`). Every mention of them in P1..P8 and sec. 0..7 below is history
+> The app now starts with the game's own power-on boot and menus (no host front end; the app sets
+> `RUSH_BOOT=1` itself for that run, `RUSH_VENUE` is the developer quick start) and the keyboard produces every N64 button.
+>
+> **Update (pass 8 / snapfree: no RAM snapshots at run time) — read sec. P8 next**,
 > then P7 (appfix: the walls "regression", the main thread modelled statement for
 > statement and ROM-checked, blend mid-points, the app gate), P6, P5, P4, P3, sec. 0
 > (pass 2). Where they conflict, the newer pass wins; sections 1–7 are the pass-1
 > record. Every mention of `Resources/start/snap_*.gz`, `snap_menu_music.gz` or
 > `Resources/frontend/` below is history: those files are development fixtures under
 > `dumps/standalone/fixtures/` now.
+
+## P9. Batch 12: the live renderer is the only view (docs/084)
+
+What runs now (owner decisions docs/056 sec. 9 "One renderer" and "App cleanup"; details docs/084):
+
+| piece | now | removed (history below) |
+|---|---|---|
+| view | the live renderer only: the decompiled frame code builds the game's F3DEX2 display lists every game frame; RenderHLE (`Sources/RenderHLE`) draws them, with draw-time interpolation (P6.2) | the stand-in scene (`SceneAssets.swift`, `Rush2049.metal`, `Interp.swift` pose blend, host chase / orbit camera) and the **G** switch between the two |
+| HUD | the game's own HUD inside its frame DL | the host-drawn speedo / clock / minimap / LAP-POS block and its `gcb_hud_*` / `gcb_minimap_*` side channel |
+| resources | `Rush2049-Mac/Resources`: `textures/<KEY>.png` (+ `aliases.json`), `models/<OBJ>.glb` replacements, `ui/`, `dev/`, `data/` (Resources/README.md) | `Resources/meshes/` (moved to `tools/content/meshes/`: content-tool data, the app never reads it), `Rush2049-Mac/Legacy/` (deleted; the pre-gamecore Swift approximation, never compiled) |
+| starts | every venue / car from the game's own code (P8, docs/075) | RAM snapshots |
+
+**Start (batch 12, owner decision docs/056 sec. 9):** `swift run` / the app boots the game from power-on
+with its own decompiled spine (the former `RUSH_BOOT=1` path, P5.3): start-up screens, controller-pak
+notice, title, the game's own menus, its SELECT TRACK / car select and race load. The host-drawn front end
+(Swift title / MAIN MENU via `Sources/RushFrontend` / START GAME list / debug car + track selector /
+results screen, `Frontend.swift`, the menu-music image of `menuAudio`) is removed. The default run is exactly
+the validated `RUSH_BOOT=1` configuration: `GameCore.init` sets `RUSH_BOOT=1` before `gcb_init` unless
+`RUSH_VENUE` or `RUSH_SELFTEST` is set, so `gcb_init` leaves out the snapshot-path hooks (`hi_sp_task`
+0x8000DF80, `gc_sound_cmd_attach`); the quick start and the self-tests keep them (batch 12 audit fix). Developer quick start: `RUSH_VENUE=<key|index> [RUSH_CAR=n]` (straight into a race started by
+the game's own code, docs/075; the xtrack prototype runs as `RUSH_VENUE=track1 RUSH_XTRACK=sf`).
+
+Keys: the pad mapping (every N64 button, for the docs/054 codes) is the table in `Rush2049-Mac/README.md`
+"Controls" (`Sources/Input/PadInput.swift`): arrows / WASD = stick + D-pad, and in a race (state word
+0x801174B4 = 0x200000 / 0x400000) also A / B; X = A, Escape / Backspace = B, Return = START, Space / Z = Z,
+Q = L, E = R, I / K / J / L = C-Up / C-Down / C-Left / C-Right. Host keys, quick-start race only: **R**
+restart, **H** AI on/off, **P** pause, **F5** live / captured frame (`RUSH_HLE_LIVE=0` starts captured),
+**F6** draw-time interpolation (`RUSH_HLE_INTERP=0` starts off). The old Esc selector and sec. 2's keys
+(C orbit, X reverse, Q gear down, Z/Space only Z) are history.
+
+Environment switches that remain: `RUSH_VENUE`, `RUSH_CAR`, `RUSH_AI`, `RUSH_AUTOPILOT` (test driver),
+`RUSH_BOOT_SCRIPT` (scripted pad on the boot path), `RUSH_BOOT` (set by the app itself for the boot run), `RUSH_SHOT` / `RUSH_SHOT_QUIT`, `RUSH_SELFTEST=…`,
+`RUSH_RESOURCES`, `RUSH_GUARD_CODE=1`, `RUSH_HLE_LIVE`, `RUSH_HLE_INTERP`, `RUSH_HLE_TRACE`,
+`RUSH_SHOW_EXIT_GAME`, `RUSH_FIXEDSTEP`, `RUSH_PERF`, audio switches `RUSH_AUDIO*`. `RUSH_XTRACK` is a
+development prototype (gated, off by default; not part of the gates). Gone: `RUSH_RENDER`,
+`RUSH_ORBIT`, `RUSH_CAMDIST`, `RUSH_INTERP`, `RUSH_SCREEN`, `RUSH_AUTORACE`.
+
+Self-tests (`tools/gate/app_selftest.sh`): physics, walls, interp (now the live view's `LiveBlendClock`
+on real live frames), framesync, hleinterp, audio (not in the gate: `RUSH_SELFTEST=crash`, docs/078 sec. 5); XCTest `testRaceClock` replaces
+`testRaceClockAndHud` (docs/084 sec. 1).
 
 ## P8. Pass 8 (snapfree): every start from the game's own code (docs/075)
 
@@ -955,6 +1004,9 @@ host rules listed in sec. 6 are V1 (inferred from dumps), stated as such.
 
 ## 1. How to run
 
+*(pass-1 record; current switches and keys: sec. P9. `RUSH_CAMDIST`, `RUSH_ORBIT`, the C key and the
+stand-in scene below no longer exist.)*
+
 ```
 cd Rush2049-Mac
 ./build.sh                       # gamecore lib + swift build (GC_BUILD_DIR, default /tmp/app061-build)
@@ -1078,6 +1130,9 @@ lap=1, place 1st, finish time 77.11 s.
 
 ## 5. What is ROM logic vs stand-in
 
+*(pass-1 record. Since batch 12 the host HUD rows below are gone: the HUD is the game's own, in its frame
+DL drawn by the live renderer; sec. P9.)*
+
 | piece | source | state |
 |---|---|---|
 | car physics (pre-phase, phases A–G, integrator, engine, wheels, track collision) | wave-1/2 ports under 0x800E56F8 → 0x800E3724; hand pre_phase/integrate optional | ROM |
@@ -1114,6 +1169,9 @@ does its job with these rules, each from RDRAM evidence:
    skips that frame), counted, shown in the debug line, first 20 logged.
 
 ## 7. Known issues
+
+*(pass-1 record, mostly superseded: P5..P9 and docs/084 sec. 4 hold the current list. The chase-camera,
+host-HUD and stand-in items no longer apply: there is no host camera or host HUD.)*
 
 - **AI** drives the racing line from the grid and through the first turns, but
   some AI cars eventually tumble/leave the road, and car slot 5 hits a fault

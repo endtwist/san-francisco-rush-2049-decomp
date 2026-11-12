@@ -15,8 +15,12 @@ OUT="$GCB/playable"; mkdir -p "$OUT"
 make -s -C "$GC/ported" lib GC_BUILD_DIR="$GCB" >/dev/null
 CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wno-unused-function -I$GC/ported/rt -I$GC/ported -I$GC/core -I$GC/boot -I$GC"
 SRCS="$GC/boot/boot_os.c $GC/boot/boot_res.c $GC/boot/boot_spine.c $GC/boot/boot_sched.c $GC/boot/boot_libultra.c $GC/boot/boot_vi.c $GC/boot/boot_gfx.c $GC/boot/boot_overlay.c $GC/boot/boot_frontend.c $GC/boot/boot_menu.c $GC/boot/boot_players.c $GC/boot/boot_mode.c $GC/boot/boot_adapters.c $HERE/run.c"
+# every header the sources include (cc -MM: run.c -> tools/sbs/sbs_runner.h -> sbs_common.h, boot.h, ...),
+# so editing any of them rebuilds run_bin (docs/089; batch 12). The explicit list is the fallback.
+HDRS=$(cc $CF -MM $SRCS 2>/dev/null | tr ' \\' '\n\n' | grep '\.h$' | sort -u)
+[ -n "$HDRS" ] || HDRS="$GC/boot/boot.h $ROOT/tools/sbs/sbs_runner.h $ROOT/tools/sbs/sbs_common.h"
 NEED=0; [ -x "$OUT/run_bin" ] || NEED=1
-for s in $SRCS "$GC/boot/boot.h" "$GCB/ported/libgamecore_ported.a"; do [ "$s" -nt "$OUT/run_bin" ] && NEED=1; done
+for s in $SRCS $HDRS "$GCB/ported/libgamecore_ported.a"; do [ "$s" -nt "$OUT/run_bin" ] && NEED=1; done
 if [ $NEED = 1 ]; then
   cc $CF -o "$OUT/run_bin" $SRCS "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/os_shim.c" \
      "$GC/physics/helpers.c" "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" \
@@ -27,7 +31,7 @@ BIN="$OUT/run_bin"
 case " $* " in *" --discover "*)
   # development-only reach discovery (tools/playable/discover.c): unported calls run as ROM code in mipsi
   BIN="$OUT/run_discover"; DN=0; [ -x "$BIN" ] || DN=1
-  for s in $SRCS "$HERE/discover.c" "$GC/ported/rt/mipsi.c" "$GCB/ported/libgamecore_ported.a"; do [ "$s" -nt "$BIN" ] && DN=1; done
+  for s in $SRCS $HDRS "$HERE/discover.c" "$GC/ported/rt/mipsi.c" "$GCB/ported/libgamecore_ported.a"; do [ "$s" -nt "$BIN" ] && DN=1; done
   [ $DN = 1 ] && cc $CF -o "$BIN" $SRCS "$HERE/discover.c" "$GC/ported/rt/mipsi.c" "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/os_shim.c" \
      "$GC/physics/helpers.c" "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" \
      "$GC/physics/physics_host.c" -lz -lm -lpthread;;

@@ -20,7 +20,7 @@ def drop(mesh, names):
     return dict(mesh, triangles=keep)
 
 def main():
-    res = os.path.join(ROOT, 'Rush2049-Mac', 'Resources', 'meshes')
+    res = os.path.join(ROOT, 'tools', 'content', 'meshes')
     n64 = preview.load(os.path.join(res, 'battle1_mesh.json'))
     aug = preview.load(os.path.join(ROOT, 'assets/dc_cut/dm1_aug/meshes/dm1_aug_mesh.json'))
     apr = preview.load(os.path.join(ROOT, 'assets/dc_cut/dm1_apr/meshes/dm1_apr_mesh.json'))

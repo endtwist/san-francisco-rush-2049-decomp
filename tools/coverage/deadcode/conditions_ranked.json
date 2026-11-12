@@ -623,7 +623,7 @@
   "n": 2
  },
  {
-  "cond_id": "game mode 5 (OBSTACLE, guess: the one mode no session played)",
+  "cond_id": "game mode 5 = OBSTACLE (verified, batch 12: docs/083 sec. 7.2)",
   "functions": [
    "game:0x800D2A74",
    "game:0x800F4B8C"

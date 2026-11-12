@@ -16,6 +16,12 @@
  *   shot NAME              screenshot -> OUTDIR/NAME.raw (640x480 RGB bottom-up; real gfx plugin only)
  *   dump NAME              8 MB RDRAM (word-swapped as mupen keeps it) -> OUTDIR/NAME.rdram
  *   save PATH | load PATH  savestate
+ *   pak P none|mem|rumble  hot-plug (batch 12, docs/085): change the pak in controller P while running; the
+ *                          core removes the old pak at its next poll and inserts the new one 20 polls later
+ *                          (needs the batch-12 covinput: covin_set_pak)
+ *   present P 0|1          unplug / plug controller P (covin_set_present)
+ *   reset [hard]           RESET button: soft reset (PRE-NMI, then the CPU restarts at the boot vector);
+ *                          `reset hard` = power cycle. Counters keep counting into the running phase
  *   auto P SIGN [AHEAD]    closed-loop autopilot for local player P (docs/066 driver of the race lane:
  *                          nearest main-road point of the 0x801407F0 graph, aim AHEAD points on, heading
  *                          from player record 0x80152818+P*0x3B8 basis +0x50, A = gas, B + opposite lock
@@ -55,6 +61,7 @@ static void (*cov_reset)(void);
 static int (*cap_init)(const char *, const char *);
 static void (*cap_frame)(unsigned), (*cap_phase)(const char *), (*cap_poke)(unsigned, unsigned), (*cap_finish)(void);
 static volatile unsigned *pad;
+static int (*set_pak)(int, int), (*set_present)(int, int);   /* covinput hot-plug (optional) */
 static const char *OUT;
 static FILE *trace;
 static char **lines; static int nlines, pc;
@@ -164,6 +171,19 @@ static void step(unsigned frame)
         }
         else if (!strcmp(cmd, "save")) DoCommand(M64CMD_STATE_SAVE, 1, a);
         else if (!strcmp(cmd, "load")) DoCommand(M64CMD_STATE_LOAD, 1, a);
+        else if (!strcmp(cmd, "pak")) {
+            int t = !strcmp(b, "mem") ? PLUGIN_MEMPAK : !strcmp(b, "rumble") ? PLUGIN_RUMBLE_PAK : PLUGIN_NONE;
+            int rc = set_pak ? set_pak(atoi(a) & 3, t) : -2;
+            if (rc) fprintf(trace, "S %u FAILED pak (rc %d: covinput without covin_set_pak or not initialised)\n", frame, rc);
+        }
+        else if (!strcmp(cmd, "present")) {
+            int rc = set_present ? set_present(atoi(a) & 3, atoi(b) != 0) : -2;
+            if (rc) fprintf(trace, "S %u FAILED present (rc %d)\n", frame, rc);
+        }
+        else if (!strcmp(cmd, "reset")) {
+            m64p_error e = DoCommand(M64CMD_RESET, !strcmp(a, "hard") ? 1 : 0, NULL);
+            if (e != M64ERR_SUCCESS) fprintf(trace, "S %u FAILED reset (m64p error %d)\n", frame, e);
+        }
         else if (!strcmp(cmd, "auto")) { int p = atoi(a) & 3; g_auto[p] = atoi(b); g_ahead[p] = c[0] ? atoi(c) : 10; if (!g_auto[p]) pad[p] = 0; }
         else if (!strcmp(cmd, "quit")) { quitting = 1; return; }
         else fprintf(trace, "S %u UNKNOWN %s", frame, l);
@@ -242,6 +262,7 @@ int main(int argc, char **argv)
         void *h = dlopen(plugins[i], RTLD_NOW); if (!h) { fprintf(stderr, "dlopen %s: %s\n", plugins[i], dlerror()); return 1; }
         if (i == 1) {
             pad = sym(h, "covin_pad");
+            set_pak = dlsym(h, "covin_set_pak"); set_present = dlsym(h, "covin_set_present");
             int *present = sym(h, "covin_present"), *pak = sym(h, "covin_pak");
             const char *pads = getenv("M64COV_PADS") ? getenv("M64COV_PADS") : "1:mem,0:none,0:none,0:none";
             for (int p = 0; p < 4 && *pads; p++) {

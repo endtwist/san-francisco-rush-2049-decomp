@@ -7,9 +7,9 @@ usage: export.py <rdram.bin> <ROM_ID> <name> [--rice <texture_dump dir>]...
   name:   stunt1..stunt4 | obstacle1 (output stem; only these are accepted)
 
 Writes (only paths owned by this task):
-  Rush2049-Mac/Resources/meshes/<name>_mesh.json (+ materials), meshes/<name>_textures.json,
+  tools/content/meshes/<name>_mesh.json (+ materials), tools/content/meshes/<name>_textures.json,
   Rush2049-Mac/Resources/textures/<KEY>.png (single resources folder),
-  meshes/<name>_{props,sky}_mesh.json + _textures.json, meshes/<name>_aliases.json
+  tools/content/meshes/<name>_{props,sky}_mesh.json + _textures.json, meshes/<name>_aliases.json
   assets/tracks/<name>/{<name>.glb, <name>_textures.json, <name>_branch_skipped.json,
                         textures/<name>_tex_<KEY>.png, report.json}
 Untextured shade-only geometry (combiner reads no texel / G_TEXTURE off,

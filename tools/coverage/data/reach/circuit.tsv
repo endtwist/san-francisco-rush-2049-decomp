@@ -2960,6 +2960,7 @@ finish	game	0x800F733C	218	0	0
 finish	game	0x800FBC30	218	0	0
 finish	game	0x800FBF88	218	0	0
 finish	game	0x800FD464	218	0	0
+finish	game	0x80104704	64	0	0
 finish	game	0x80105480	218	0	0
 finish	game	0x8010E0FC	3488	0	0
 finish	game	0x8010E694	218	0	0
@@ -3528,5 +3529,4 @@ results	static	0x80023544	31	0	0
 results	static	0x80023E9C	15366	0	0
 results	static	0x80024988	349	0	0
 results	static	0x8002C5E0	31225	0	0
-#unmapped	game	0x80104704	64
 #unmapped	static	0x800001D0	1

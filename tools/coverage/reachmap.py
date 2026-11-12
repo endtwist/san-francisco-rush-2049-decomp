@@ -14,6 +14,17 @@ the project evidence levels (docs/079).
 `report` needs only committed files (works from a clean checkout); `build` needs the local
 session output of run_sessions.py; `evidence` needs a gamecore build dir.
 
+Batch 12 (docs/085):
+  - dead code out of the denominators: docs/083 classes a / b / e (tools/coverage/deadcode/classify.tsv,
+    + data/dead_extra.tsv) are their own DEAD column, never a gap; data/dead.tsv lists them
+  - counter blind spots: docs/083 class f (thread entries, entrypoint, exception, jr targets, inventory
+    split) count as entered (entered_by = blind-spot); 0x801046FC / 0x80104704 added (extra_functions.csv)
+  - per-implementation attribution: when a hand adapter runs at an address (data/dispatch.tsv, the
+    production table of `make -C gamecore/ported regcheck`, copied by `evidence`), the shadowed
+    registry port's report row is not evidence, and only lane claims of the running hand port count;
+    data/attribution.tsv lists every such address, with the counted-before class
+  - data/thin_evidence.tsv: V3 rows on < 3 counted mutants or sampled mutants < 5 % of executed sites
+
 Counting method (docs/079 sec. 3.2): the private emulator core counts every TAKEN jump with a
 link register (JAL, JALR, BxxAL) by target = a CALL, and every taken J by target = a JUMP.
 A function is ENTERED in a phase when it has calls > 0, or jumps > 0 at its exact start (tail
@@ -35,6 +46,11 @@ INV = os.path.join(ROOT, 'tools/plan/inventory/functions.csv')
 EVID = os.path.join(DATA, 'evidence.tsv')
 FEAT = os.path.join(HERE, 'features.json')
 RUNS = os.path.join(ROOT, 'dumps/cov10/runs')
+DEADCLS = os.path.join(HERE, 'deadcode/classify.tsv')
+DEADX = os.path.join(DATA, 'dead_extra.tsv')
+DISPATCH = os.path.join(DATA, 'dispatch.tsv')
+DEAD_CLASSES = ('a', 'b', 'e')     # docs/083: no reference / only from dead code / library with no path
+THIN_MUTANTS, THIN_SAMPLE = 3, 0.05
 OVL_LO, OVL_HI = 0x8038A400, 0x803C0000
 MINPHASE = 300      # frames; shorter phases (boot, load) only attribute what runs nowhere else
 
@@ -177,8 +193,15 @@ def cmd_evidence(a):
     subprocess.check_call([sys.executable, os.path.join(ROOT, 'tools/port/report.py'), '--tsv', tmp], env=env,
                           stdout=subprocess.DEVNULL)
     os.replace(tmp, EVID)
+    gcb = env.get('GC_BUILD_DIR') or os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build')
+    dsp = os.path.join(gcb, 'ported/dispatch.tsv')
+    if os.path.exists(dsp):           # production dispatch table (gamecore/ported `make regcheck`, docs/071 sec. 4)
+        import shutil
+        shutil.copyfile(dsp, DISPATCH)
+    else:
+        print('WARNING: no %s (run make -C gamecore/ported regcheck with this GC_BUILD_DIR): data/dispatch.tsv kept' % dsp)
     meta = {'source': 'tools/port/report.py --tsv', 'GC_BUILD_DIR': env.get('GC_BUILD_DIR', '(default)'),
-            'rows': sum(1 for _ in open(EVID)) - 1}
+            'rows': sum(1 for _ in open(EVID)) - 1, 'dispatch': dsp if os.path.exists(dsp) else '(kept)'}
     json.dump(meta, open(os.path.join(DATA, 'evidence.meta.json'), 'w'), indent=1)
     print('evidence.tsv: %d rows' % meta['rows'])
 
@@ -217,15 +240,81 @@ def shipped(r):
 
 CRANK = {'EMPTY': 10, 'V3': 10, 'V2': 9, 'V1': 8, 'LANE': 7, 'VACUOUS': 6, 'E2E': 5, 'KFAIL': 4, 'UNTESTED': 3, 'FAIL': 2}
 
+# lane of a claim source / hand registry file (per-implementation attribution, batch 12)
+LANE_OF = [('gamecore/ported/hand/hand_adapters.c', 'race'), ('gamecore/ported/hand/race_adapters.c', 'race'),
+           ('gamecore/race/', 'race'), ('docs/066', 'race'), ('docs/043', 'race'), ('docs/064', 'race'),
+           ('gamecore/ported/hand/physai_adapters.c', 'physai'), ('docs/067', 'physai'), ('docs/077', 'physai'),
+           ('gamecore/ported/hand/battle_adapters.c', 'battle'), ('gamecore/battle/', 'battle'), ('docs/068', 'battle'),
+           ('gamecore/ported/hand/raceframe_adapters.c', 'raceframe'), ('docs/082', 'raceframe+fe10'),
+           ('gamecore/ported/hand/fe10_adapters.c', 'fe10'), ('gamecore/frontend/fe10_', 'fe10'), ('docs/076', 'fe10'),
+           ('gamecore/ported/hand/crash10_adapters.c', 'crash10'), ('docs/078', 'crash10'),
+           ('gamecore/ported/hand/snapfree_adapters.c', 'load'), ('gamecore/ported/hand/load10_adapters.c', 'load'),
+           ('docs/075', 'load'), ('gamecore/ported/hand/render_adapters.c', 'render'),
+           ('gamecore/ported/hand/audio_adapters.c', 'audio'), ('docs/072', 'boot'), ('docs/054', 'unlocks')]
+PREFIXES = ('race_', 'phys_', 'battle_', 'crash_', 'hand_', 'rf_', 'fe10_')
 
-def ev_class(f, by_addr, by_name, lane):
-    """-> (class, source, lane_name). The strongest of: the docs/070 evidence row (generated ports) and
-    the lane evidence (lane_evidence.py: hand-port registries + lane level tables). A lane V3 beats a
-    weaker generated-twin row; a generated V1 beats a lane port without a stated level. A report row whose
-    port does not ship (not the registry_prod.c entry of its address, e.g. a wave2/<batch>/unvalidated/
-    candidate) is not evidence for the address when a lane hand port of it is registered: the shipped
-    implementation wins (batch 11 audit: 0x800DFBA0 / 0x800DFB08, docs/082 sec. 1.7)."""
-    cands = []
+
+def lane_of(src):
+    for pre, ln in LANE_OF:
+        if src.startswith(pre):
+            return ln
+    return '?'
+
+
+def _norm(n):
+    n = re.sub(r'\(.*?\)', '', (n or '').strip('`* ').lower()).strip()
+    for p in PREFIXES:
+        if n.startswith(p):
+            n = n[len(p):]
+    return n
+
+
+def name_match(claim_name, impl_name):
+    if not claim_name:
+        return False
+    return _norm(impl_name) in {_norm(x) for x in re.split(r'\s*/\s*', claim_name)}
+
+
+_DISP = None
+
+
+def dispatch():
+    """{addr: {'hand': name|None, 'registry': name|None, 'tier': hand|registry|shadowed}} from data/dispatch.tsv"""
+    global _DISP
+    if _DISP is None:
+        _DISP = {}
+        if os.path.exists(DISPATCH):
+            for r in csv.DictReader(open(DISPATCH), delimiter='\t'):
+                d = _DISP.setdefault(int(r['addr'], 16), {'hand': None, 'registry': None, 'tier': None})
+                if r['tier'] == 'hand':
+                    d['hand'] = r['name']
+                else:
+                    d['registry'], d['tier'] = r['name'], r['tier']
+    return _DISP
+
+
+def _report_class(r):
+    lv = r['level']
+    if lv in ('V1', 'V2', 'V3', 'EMPTY'):     # EMPTY (verified): docs/056 sec. 9, tools/port/empty.py
+        return lv
+    if r['verdict'] in ('FAIL', 'KFAIL', 'UNTESTED'):
+        return r['verdict']
+    return 'VACUOUS' if r['evidence'] == 'VACUOUS' else 'UNTESTED'
+
+
+def ev_class(f, by_addr, by_name, lane, attrib=None):
+    """-> (class, source, lane_name). The strongest claim on the code that RUNS at the address:
+      - the docs/070 evidence row (generated / wave-2 port) when it is the production registry entry and no
+        hand adapter shadows it;
+      - the lane evidence (lane_evidence.py) of the running hand adapter: its registration (LANE / E2E) and
+        the lane's level rows that name it or come from its lane (batch 12, docs/085). A lane V3 that names
+        another implementation (e.g. docs/067 ground_speed at 0x8008B3C8, where race_vec_mag runs) is not
+        counted. With no hand adapter at the address, every lane claim counts as before (IPA helpers of a
+        hand port: battle ovl2).
+    A report row whose port does not ship (not the registry_prod.c entry, e.g. wave2/<b>/unvalidated/) is
+    not evidence when a hand port is registered (batch 11 audit). attrib (dict) gets the details, incl. the
+    batch-11 class (`old`: strongest of report row + every lane claim)."""
+    cands, old = [], []
     r = None
     if f['image'] in ('static', 'game'):
         r = by_addr.get(f['start'])
@@ -234,24 +323,47 @@ def ev_class(f, by_addr, by_name, lane):
                 if n in by_name and not by_name[n]['addr']:
                     r = by_name[n]
                     break
+    a = f['start']
+    regfile = lane.registered(f['image'], a)
+    d = dispatch().get(a, {}) if (f['image'] in ('static', 'game') or regfile) else {}
+    hand = d.get('hand') if (regfile or f['image'] in ('static', 'game')) else None
+    rep = None
     if r is not None:
-        lv = r['level']
-        if lv in ('V1', 'V2', 'V3', 'EMPTY'):     # EMPTY (verified): docs/056 sec. 9, tools/port/empty.py
-            c = lv
-        elif r['verdict'] in ('FAIL', 'KFAIL', 'UNTESTED'):
-            c = r['verdict']
-        else:
-            c = 'VACUOUS' if r['evidence'] == 'VACUOUS' else 'UNTESTED'
-        cands.append((c, 'report:' + r['part']))
-    le, lname = lane.get(f['image'], f['start'])
-    if r is not None and cands and lane.registered(f['image'], f['start']) and not shipped(r):
-        cands = []                                  # non-shipped twin of a registered hand port
+        rep = (_report_class(r), 'report:' + r['part'])
+        old.append(rep)
+        shadowed = hand is not None and r.get('addr') and d.get('registry') == r['name']
+        if shadowed or (regfile and not shipped(r)):
+            rep = None                                   # code that does not run at this address
+        if attrib is not None and shadowed:
+            attrib['shadowed'] = (r['part'], r['name'], _report_class(r), r.get('kill', ''), r.get('mutants', ''),
+                                  r.get('hand_pass', ''), r.get('hand_total', ''))
+    if rep:
+        cands.append(rep)
+    le, lname = lane.get(f['image'], a)
     if le:
+        old.append((le['level'], 'lane:' + le['source']))
+    if hand is not None:
+        hl = lane_of(regfile or '')
+        ok, bad = [], []
+        for c in lane.all_claims(f['image'], a):
+            cl = lane_of(c['source'])
+            if c['source'] == regfile or name_match(c['name'], hand) or (hl != '?' and hl in cl.split('+')):
+                ok.append(c)
+            else:
+                bad.append(c)
+        for c in ok:
+            cands.append((c['level'], 'lane:' + c['source']))
+        if not ok:                                       # registered at run time by a list lane_evidence does not parse
+            cands.append(('LANE', 'dispatch.tsv: hand %s (no lane level)' % hand))
+        if attrib is not None:
+            attrib.update(hand=hand, regfile=regfile, excluded=bad)
+    elif le:
         cands.append((le['level'], 'lane:' + le['source']))
+    if attrib is not None:
+        attrib['old'] = max(old, key=lambda cs: CRANK[cs[0]]) if old else None
     if cands:
         c, src = max(cands, key=lambda cs: CRANK[cs[0]])
         return c, src, lname
-    a = f['start']
     if f['image'] in ('static', 'game') and a in SHIMS:
         return 'SHIM', 'docs/060 shim table', None
     if f['image'] in ('static', 'game') and a in BOOTSPINE:
@@ -265,6 +377,22 @@ def ev_class(f, by_addr, by_name, lane):
     if f['subsystem'] == 'libultra':
         return 'PLATFORM', 'libultra, docs/056 sec. 9', None
     return 'UNPORTED', '-', None
+
+
+def load_dead():
+    """{(image, addr): (class, evidence, feature)} of docs/083: dead (a/b/e) and blind spots (f)"""
+    dead, blind = {}, {}
+    if os.path.exists(DEADCLS):
+        for r in csv.DictReader((l for l in open(DEADCLS) if not l.startswith('#')), delimiter='\t'):
+            k = (r['image'], int(r['addr'], 16))
+            if r['class'] in DEAD_CLASSES:
+                dead[k] = (r['class'], r['evidence'], r['feature'])
+            elif r['class'] == 'f':
+                blind[k] = ('f', r['evidence'], r['feature'])
+    if os.path.exists(DEADX):
+        for r in csv.DictReader((l for l in open(DEADX) if not l.startswith('#')), delimiter='\t'):
+            dead[(r['image'], int(r['addr'], 16))] = (r['class'], r['evidence'], '-')
+    return dead, blind
 
 
 def _addrs(path, lo=None, hi=None):
@@ -307,21 +435,57 @@ def cmd_report(a):
                 reach[s][ph][(img, int(ad, 16))] = n
     # sessions the shipped game cannot reach without a precondition poke (features.json not_player_reachable)
     npr = set(json.load(open(FEAT)).get('not_player_reachable', {}))
-    # every function entered anywhere
-    entered = defaultdict(int)
+    # every function entered anywhere (by the jump counter)
+    counted = defaultdict(int)
     where = defaultdict(Counter)
     for s, phs in reach.items():
         for ph, d in phs.items():
             for k, n in d.items():
-                entered[k] += n
+                counted[k] += n
                 where[k]['%s/%s' % (s, ph)] += n
+    # docs/083: dead (a/b/e: out of the denominators, own column) and counter blind spots (f: entered)
+    dead, blind = load_dead()
+    dead = {k: v for k, v in dead.items() if k in fidx}
+    blind = {k: v for k, v in blind.items() if k in fidx and k not in counted}
+    dead_but_entered = sorted(k for k in dead if k in counted)
+    for k in dead_but_entered:                  # the counter wins over the static classification: entered, not dead
+        print('WARNING: %s:0x%08X is docs/083 class %s (dead) but the counter entered it %d times: counted as entered'
+              % (k[0], k[1], dead[k][0], counted[k]))
+        del dead[k]
+    entered = dict(counted)
+    for k in blind:
+        entered[k] = 0
+    entered_by = {k: ('counter' if k in counted else 'blind-spot (docs/083 class f)') for k in entered}
     lane = lane_evidence.load()
-    cls, csrc, lname = {}, {}, {}
+    cls, csrc, lname, attrib = {}, {}, {}, {}
     for r in fns:
         k = (r['image'], r['start'])
-        cls[k], csrc[k], ln = ev_class(r, by_addr, by_name, lane)
+        at = {}
+        cls[k], csrc[k], ln = ev_class(r, by_addr, by_name, lane, at)
+        attrib[k] = at
         if ln:
             lname[k] = ln
+    live = [k for k in cls if k not in dead]
+    # HWONLY (docs/056 sec. 9, batch 12): the live functions whose level rests on a branch denominator with
+    # HWONLY outcomes excluded — report rows (evidence.tsv `hwonly`) and lane rows whose source line says so
+    hwk = {}
+    _lines = {}
+    for k in live:
+        src = csrc.get(k) or ''
+        n = 0
+        if src.startswith('report:'):
+            rr = by_addr.get(k[1]) if k[0] in ('static', 'game') else None
+            n = int((rr or {}).get('hwonly') or 0)
+        elif src.startswith('lane:') and ':' in src[5:]:
+            fp, _, ln_ = src[5:].rpartition(':')
+            if ln_.isdigit():
+                if fp not in _lines:
+                    pth = os.path.join(ROOT, fp)
+                    _lines[fp] = open(pth).read().split('\n') if os.path.exists(pth) else []
+                m = re.search(r'\((\d+) HWONLY excluded\)', _lines[fp][int(ln_) - 1] if int(ln_) <= len(_lines[fp]) else '')
+                n = int(m.group(1)) if m else 0
+        if n:
+            hwk[k] = n
     # features -> reached function sets
     fres = []
     for ft in feats:
@@ -336,6 +500,7 @@ def cmd_report(a):
                             fset[k] = fset.get(k, 0) + n
         ft['_set'] = fset
         fres.append(ft)
+    fbyid = {ft['id']: ft for ft in fres}
     # baseline sets for "unique to feature": everything reached by the boot/frontend phases
     base = set()
     for s, phs in reach.items():
@@ -348,32 +513,36 @@ def cmd_report(a):
         if c is None or c in ('V3', 'EMPTY'):     # done = V3 + EMPTY (docs/056 sec. 9)
             continue
         f = fidx[k]
-        # attribution: the phase that calls k most per frame ("hottest"); its feature = the first feature
-        # (features.json order) whose reach lists that phase; else the highest-impact feature reaching k
-        cand = [pn for pn in where[k].items() if pframes.get(pn[0], 0) >= MINPHASE] or list(where[k].items())
-        # attribute to a player-reachable phase when the function has one (not to a precondition-poke session)
-        cand = [pn for pn in cand if pn[0].split('/')[0] not in npr] or cand
-        hot = max(cand, key=lambda pn: pn[1] / max(1, pframes.get(pn[0], 1)))[0]
-        hs, hp = hot.split('/')
-        best = None
-        for ft in fres:
-            for spec in ft.get('reach', []):
-                s_, _, p_ = spec.partition('/')
-                if s_ in (hs, '*') and p_ in (hp, '', '*'):
-                    best = ft
-                    break
-            if best:
-                break
-        if best is None:
+        best, hot = None, '-'
+        if where[k]:
+            # attribution: the phase that calls k most per frame ("hottest"); its feature = the first feature
+            # (features.json order) whose reach lists that phase; else the highest-impact feature reaching k
+            cand = [pn for pn in where[k].items() if pframes.get(pn[0], 0) >= MINPHASE] or list(where[k].items())
+            # attribute to a player-reachable phase when the function has one (not to a precondition-poke session)
+            cand = [pn for pn in cand if pn[0].split('/')[0] not in npr] or cand
+            hot = max(cand, key=lambda pn: pn[1] / max(1, pframes.get(pn[0], 1)))[0]
+            hs, hp = hot.split('/')
             for ft in fres:
-                if k in ft['_set'] and (best is None or ft['impact'] > best['impact']):
-                    best = ft
+                for spec in ft.get('reach', []):
+                    s_, _, p_ = spec.partition('/')
+                    if s_ in (hs, '*') and p_ in (hp, '', '*'):
+                        best = ft
+                        break
+                if best:
+                    break
+            if best is None:
+                for ft in fres:
+                    if k in ft['_set'] and (best is None or ft['impact'] > best['impact']):
+                        best = ft
+        else:                                    # blind spot: no phase; docs/083 feature column
+            best = fbyid.get(blind[k][2])
+            hot = 'blind-spot'
         imp = best['impact'] if best else 1
         score = imp * SEVERITY[c] * (1 + math.log10(1 + n))
         gaps.append({'image': k[0], 'addr': '0x%08X' % k[1], 'name': lname.get(k, f['name']), 'inventory_name': f['name'],
                      'subsystem': f['subsystem'], 'class': c, 'source': csrc[k], 'calls': n, 'feature': best['id'] if best else '-', 'impact': imp,
                      'score': round(score, 2), 'hot_phase': hot, 'phases': [p for p, _ in where[k].most_common(6)], 'n_phases': len(where[k]),
-                     'reachable': any(p.split('/')[0] not in npr for p in where[k])})
+                     'reachable': (not where[k]) or any(p.split('/')[0] not in npr for p in where[k]), 'entered_by': entered_by[k]})
     gaps.sort(key=lambda g: (-g['score'], -g['calls']))
     # summary per feature
     summ = []
@@ -388,37 +557,128 @@ def cmd_report(a):
             hit = [k for k in fidx if k[1] == a_ and (img is None or k[0] == img)]
             k = hit[0] if hit else None
             anchors.append({'addr': ad, 'class': cls.get(k, '?') if k else 'not-in-inventory',
-                            'entered': bool(k and any(k in reach[s][p] for s in reach for p in reach[s]))})
+                            'entered': bool(k and k in entered)})
         summ.append({'id': ft['id'], 'impact': ft['impact'], 'reached': bool(ft['_set']), 'functions': len(ft['_set']),
                      'classes': dict(st), 'unique_functions': len(uniq), 'unique_classes': dict(su), 'anchors': anchors})
     total = Counter(cls[k] for k in entered if k in cls)
-    allc = Counter(cls.values())
-    never = Counter(c for k, c in cls.items() if k not in entered)
-    reach_ok = {k for k in entered if any(p.split('/')[0] not in npr for p in where[k])}
+    allc = Counter(cls[k] for k in live)
+    never = Counter(cls[k] for k in live if k not in entered)
+    dead_cls = Counter(cls[k] for k in dead)
+    reach_ok = {k for k in entered if k in blind or any(p.split('/')[0] not in npr for p in where[k])}
+    done_live = sum(1 for k in live if cls[k] in ('V3', 'EMPTY'))
     out = {'sessions': {s: sorted(phs) for s, phs in reach.items()}, 'entered_total': len(entered),
+           'entered_by_counter': len(counted), 'entered_blind_spot': sorted('%s:0x%08X' % k for k in blind),
            'not_player_reachable_sessions': sorted(npr), 'entered_player_reachable': len(reach_ok),
            'entered_only_not_player_reachable': sorted('%s:0x%08X' % k for k in entered if k not in reach_ok),
            'entered_only_npr_classes': dict(Counter(cls[k] for k in entered if k not in reach_ok and k in cls)),
-           'entered_classes': dict(total), 'inventory_classes': dict(allc), 'never_entered_classes': dict(never), 'features': summ, 'gaps': gaps,
-           'never_entered': sorted('%s:0x%08X' % k for k in cls if k not in entered)}
+           'entered_classes': dict(total), 'inventory_total': len(cls), 'live_total': len(live), 'dead_total': len(dead),
+           'dead_by_docs083_class': dict(Counter(v[0] for v in dead.values())), 'dead_classes': dict(dead_cls),
+           'dead_but_entered': ['%s:0x%08X' % k for k in dead_but_entered],
+           'inventory_classes': dict(allc), 'never_entered_classes': dict(never), 'never_entered_live': sum(never.values()),
+           'done_live': done_live, 'empty_live': allc.get('EMPTY', 0), 'empty_dead': dead_cls.get('EMPTY', 0),
+           'hwonly_live': {'functions': len(hwk), 'v3': sum(1 for k in hwk if cls[k] == 'V3'), 'outcomes': sum(hwk.values()),
+                           'list': sorted('%s:0x%08X %s %d' % (k[0], k[1], cls[k], n) for k, n in hwk.items())},
+           'features': summ, 'gaps': gaps,
+           'never_entered': sorted('%s:0x%08X' % k for k in live if k not in entered),
+           'dead': sorted('%s:0x%08X' % k for k in dead)}
+    # per-implementation attribution (task: hand adapter shadows a registry port)
+    att = []
+    for k, at in attrib.items():
+        if 'hand' not in at or 'shadowed' not in at and not at.get('excluded'):
+            continue
+        oldc = at['old'][0] if at.get('old') else '-'
+        weaker = CRANK.get(oldc, 0) > CRANK.get(cls[k], 0)
+        sp = at.get('shadowed')
+        att.append({'image': k[0], 'addr': '0x%08X' % k[1], 'entered_calls': entered.get(k, 0), 'entered': k in entered,
+                    'dead': k in dead, 'running': at['hand'], 'running_file': at.get('regfile') or '(dispatch.tsv only)',
+                    'running_class': cls[k], 'running_source': csrc[k],
+                    'counted_before': oldc, 'counted_before_source': at['old'][1] if at.get('old') else '-',
+                    'shadowed_port': ('%s:%s %s kill %s' % (sp[0], sp[1], sp[2], sp[3] or '-')) if sp else '-',
+                    'hand_xcheck': ('%s/%s' % (sp[5], sp[6])) if sp and sp[6] not in ('', '0', None) else '-',
+                    'excluded_claims': '; '.join('%s %s (%s)' % (c['level'], c['source'], c['name']) for c in at.get('excluded', [])) or '-',
+                    'weaker': weaker})
+    att.sort(key=lambda r: (not r['weaker'], -r['entered_calls'], r['addr']))
+    out['attribution'] = {'shadowed_addresses': sum(1 for r in att if r['shadowed_port'] != '-'),
+                          'weaker': [r['addr'] for r in att if r['weaker']],
+                          'weaker_entered': [r['addr'] for r in att if r['weaker'] and r['entered']]}
+    # thin evidence: V3 report rows on few mutants / a small sample of the executed sites (report only)
+    thin = []
+    for r in csv.DictReader(open(EVID), delimiter='\t'):
+        if r.get('level') != 'V3':
+            continue
+        mu = int(r.get('mutants') or 0)
+        eq = int(r.get('mut_equiv') or 0)
+        se = int(r.get('sites_exec') or 0)
+        frac = (mu + eq) / se if se else 0.0
+        why = []
+        if mu < THIN_MUTANTS:
+            why.append('%d counted mutant%s (< %d)' % (mu, '' if mu == 1 else 's', THIN_MUTANTS))
+        if se and frac < THIN_SAMPLE:
+            why.append('%d sampled of %d executed sites = %.1f %% (< %d %%)' % (mu + eq, se, 100 * frac, 100 * THIN_SAMPLE))
+        if not why:
+            continue
+        ad = int(r['addr'], 16) if r.get('addr') else None
+        ks = [k for k in fidx if ad is not None and k[1] == ad and k[0] in ('static', 'game')]
+        k = ks[0] if ks else None
+        thin.append({'part': r['part'], 'name': r['name'], 'addr': r.get('addr', ''), 'kill': r.get('kill', ''),
+                     'mutants': mu, 'equivalent': eq, 'sites_exec': se, 'sites_total': r.get('sites_total', ''),
+                     'sampled_pct': '%.1f' % (100 * frac) if se else '-', 'why': '; '.join(why),
+                     'dispatch': r.get('dispatch', '') or '-',
+                     'counted_in_coverage': bool(k and cls[k] == 'V3' and csrc[k] == 'report:' + r['part']),
+                     'entered': bool(k and k in entered), 'dead': bool(k and k in dead)})
+    thin.sort(key=lambda t: (not t['entered'], t['mutants'], t['addr']))
+    out['thin_evidence'] = {'total': len(thin), 'counted_in_coverage': sum(t['counted_in_coverage'] for t in thin),
+                            'entered': sum(t['entered'] for t in thin), 'few_mutants': sum(t['mutants'] < THIN_MUTANTS for t in thin),
+                            'low_sample': sum('sampled of' in t['why'] for t in thin)}
     jp = a.json or os.path.join(DATA, 'reachmap.json')
     json.dump(out, open(jp, 'w'), indent=1)
     with open(os.path.join(DATA, 'gaps.tsv'), 'w') as f:
-        f.write('rank\tscore\tfeature\timpact\tclass\tlevel_source\timage\taddr\tname\tinventory_name\tsubsystem\tcalls\thot_phase\tphases\treachable\n')
+        f.write('rank\tscore\tfeature\timpact\tclass\tlevel_source\timage\taddr\tname\tinventory_name\tsubsystem\tcalls\thot_phase\tphases\treachable\tentered_by\n')
         for i, g in enumerate(gaps, 1):
-            f.write('%d\t%.2f\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%s\t%s\t%s\n' % (i, g['score'], g['feature'], g['impact'], g['class'], g['source'],
+            f.write('%d\t%.2f\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\n' % (i, g['score'], g['feature'], g['impact'], g['class'], g['source'],
                     g['image'], g['addr'], g['name'], g['inventory_name'], g['subsystem'], g['calls'], g['hot_phase'], ' '.join(g['phases'][:6]),
-                    'yes' if g['reachable'] else 'no (only %s: precondition poke)' % '/'.join(sorted(npr))))
+                    'yes' if g['reachable'] else 'no (only %s: precondition poke)' % '/'.join(sorted(npr)), g['entered_by']))
     with open(os.path.join(DATA, 'levels.tsv'), 'w') as f:      # every inventory function: class + level source
-        f.write('image\taddr\tname\tclass\tlevel_source\tentered_calls\n')
+        f.write('image\taddr\tname\tclass\tlevel_source\tentered_calls\tdead\tentered_by\n')
         for k in sorted(cls, key=lambda k: (k[1], k[0])):
-            f.write('%s\t0x%08X\t%s\t%s\t%s\t%d\n' % (k[0], k[1], lname.get(k, fidx[k]['name']), cls[k], csrc[k], entered.get(k, 0)))
+            f.write('%s\t0x%08X\t%s\t%s\t%s\t%d\t%s\t%s\n' % (k[0], k[1], lname.get(k, fidx[k]['name']), cls[k], csrc[k], entered.get(k, 0),
+                    dead[k][0] if k in dead else '-', entered_by.get(k, '-')))
+    with open(os.path.join(DATA, 'dead.tsv'), 'w') as f:        # input for tools/harvest/worklist.py (skip these)
+        f.write('# GENERATED by tools/coverage/reachmap.py report: dead functions (docs/083 class a/b/e + data/dead_extra.tsv), '
+                'out of every coverage denominator and never a gap or a worklist item (docs/085)\n')
+        f.write('image\taddr\tname\tdocs083_class\tevidence_class\tevidence\n')
+        for k in sorted(dead, key=lambda k: (k[1], k[0])):
+            f.write('%s\t0x%08X\t%s\t%s\t%s\t%s\n' % (k[0], k[1], lname.get(k, fidx[k]['name']), dead[k][0], cls[k], dead[k][1]))
+    cols = ['addr', 'image', 'entered', 'entered_calls', 'dead', 'running', 'running_file', 'running_class', 'running_source',
+            'counted_before', 'counted_before_source', 'weaker', 'shadowed_port', 'hand_xcheck', 'excluded_claims']
+    with open(os.path.join(DATA, 'attribution.tsv'), 'w') as f:
+        f.write('# GENERATED by tools/coverage/reachmap.py report (docs/085): addresses where a hand adapter runs in production '
+                '(data/dispatch.tsv) and a registry port is shadowed or a lane claim names another implementation. '
+                'weaker = the running code has weaker evidence than the batch-11 count credited (worklist input); hand_xcheck = '
+                'the wave-1 oracle -x cross-check of the hand adapter on the shadowed port\'s cases (pass/total; agreement only, '
+                'no branch coverage or mutation of the hand code)\n')
+        f.write('\t'.join(cols) + '\n')
+        for r in att:
+            f.write('\t'.join(str(r[c]) for c in cols) + '\n')
+    cols = ['addr', 'part', 'name', 'kill', 'mutants', 'equivalent', 'sites_exec', 'sites_total', 'sampled_pct', 'why', 'dispatch',
+            'counted_in_coverage', 'entered', 'dead']
+    with open(os.path.join(DATA, 'thin_evidence.tsv'), 'w') as f:
+        f.write('# GENERATED by tools/coverage/reachmap.py report (docs/085): V3 rows of tools/port/report.py resting on < %d counted '
+                'mutants or on sampled mutants (counted + equivalent) < %d %% of the executed mutable sites. Report only: levels unchanged\n'
+                % (THIN_MUTANTS, 100 * THIN_SAMPLE))
+        f.write('\t'.join(cols) + '\n')
+        for t in thin:
+            f.write('\t'.join(str(t[c]) for c in cols) + '\n')
     md = render_md(out, fres, reach, cls, fidx, a.top)
     open(a.md or os.path.join(DATA, 'reachmap.md'), 'w').write(md)
-    print('entered %d functions in %d sessions (%d player-reachable; %d only in not-player-reachable %s); '
-          'gaps (entered, below V3/EMPTY) %d (%d player-reachable); report -> %s' % (
-        len(entered), len(reach), len(reach_ok), len(entered) - len(reach_ok), '/'.join(sorted(npr)), len(gaps),
-        sum(1 for g in gaps if g['reachable']), a.md or os.path.join(DATA, 'reachmap.md')))
+    print('entered %d functions (%d by the counter + %d blind spots) in %d sessions (%d player-reachable; %d only in not-player-reachable %s); '
+          'gaps (entered, below V3/EMPTY) %d (%d player-reachable); dead %d (out of the denominators); live inventory %d, done %d '
+          '(V3 %d [%d HWONLY excluded] + EMPTY %d; EMPTY dead %d), VACUOUS %d; attribution: %d shadowed addresses, %d weaker (%d entered); '
+          'thin V3 %d; report -> %s' % (
+        len(entered), len(counted), len(blind), len(reach), len(reach_ok), len(entered) - len(reach_ok), '/'.join(sorted(npr)), len(gaps),
+        sum(1 for g in gaps if g['reachable']), len(dead), len(live), done_live, allc.get('V3', 0), out['hwonly_live']['v3'], allc.get('EMPTY', 0),
+        dead_cls.get('EMPTY', 0), allc.get('VACUOUS', 0), out['attribution']['shadowed_addresses'], len(out['attribution']['weaker']),
+        len(out['attribution']['weaker_entered']), len(thin), a.md or os.path.join(DATA, 'reachmap.md')))
 
 
 ORDER = ['V3', 'EMPTY', 'V2', 'V1', 'VACUOUS', 'UNTESTED', 'KFAIL', 'FAIL', 'LANE', 'E2E', 'SHIM', 'NATIVE', 'PLATFORM', 'UNPORTED']
@@ -440,21 +700,33 @@ def render_md(out, fres, reach, cls, fidx, top):
         L.append('| %s: %s | %d | %s | %s | %s | %s |' % (ft['id'], ft['name'], ft['impact'], ft['entry'], an or '-',
                  ', '.join(ft.get('reach', [])) or '-', ft.get('status', '')))
     L.append('')
-    L.append('Columns: ' + ' / '.join(ORDER) + ' (docs/079 sec. 3.3).\n')
+    L.append('Columns: ' + ' / '.join(ORDER) + ' (docs/079 sec. 3.3); DEAD = docs/083 class a/b/e (no reference anywhere, '
+             'only from dead code, library with no path): out of every denominator (docs/085).\n')
     L.append('| session | phases |')
     L.append('|---|---|')
     for s, phs in sorted(out['sessions'].items()):
         L.append('| %s | %s |' % (s, ', '.join(phs)))
     L.append('')
-    L.append('**Entered by the real game in these sessions: %d of %d inventory functions.**\n' % (out['entered_total'], len(cls)))
-    L.append('| set | functions | ' + ' | '.join(ORDER) + ' |')
-    L.append('|---|---|' + '---|' * len(ORDER))
-    L.append('| entered (all sessions) | %d | %s |' % (out['entered_total'], crow(out['entered_classes'])))
-    L.append('| of which only in not-player-reachable sessions (%s: precondition poke, docs/080 sec. 8.2) | %d | %s |' % (
+    L.append('**Entered by the real game in these sessions: %d of %d live inventory functions** (%d by the jump counter + %d '
+             'counter blind spots, docs/083 class f; %d dead functions are out of the denominator).\n'
+             % (out['entered_total'], out['live_total'], out['entered_by_counter'], len(out['entered_blind_spot']), out['dead_total']))
+    L.append('| set | functions | ' + ' | '.join(ORDER) + ' | DEAD |')
+    L.append('|---|---|' + '---|' * (len(ORDER) + 1))
+    L.append('| entered (all sessions + blind spots) | %d | %s | 0 |' % (out['entered_total'], crow(out['entered_classes'])))
+    L.append('| of which only in not-player-reachable sessions (%s: precondition poke, docs/080 sec. 8.2) | %d | %s | 0 |' % (
         '/'.join(out['not_player_reachable_sessions']), len(out['entered_only_not_player_reachable']), crow(out['entered_only_npr_classes'])))
-    L.append('| never entered | %d | %s |' % (len(cls) - out['entered_total'], crow(out['never_entered_classes'])))
-    L.append('| whole inventory | %d | %s |' % (len(cls), crow(out['inventory_classes'])))
+    L.append('| never entered, live | %d | %s | 0 |' % (out['never_entered_live'], crow(out['never_entered_classes'])))
+    L.append('| dead (evidence class of the dead functions; not counted) | %d | %s | %d |' % (out['dead_total'], crow(out['dead_classes']), out['dead_total']))
+    L.append('| whole inventory, live | %d | %s | %d |' % (out['live_total'], crow(out['inventory_classes']), out['dead_total']))
     L.append('')
+    hw = out.get('hwonly_live', {'functions': 0, 'v3': 0, 'outcomes': 0})
+    L.append('HWONLY (docs/056 sec. 9, tools/port/data/hwonly.tsv): V3 %d (%d HWONLY excluded); %d live functions have %d branch '
+             'outcomes excluded from their denominator (divide-check outcomes proven never to run, and the arms behind them; DMA-busy / PI-SI error status).\n'
+             % (out['inventory_classes'].get('V3', 0), hw['v3'], hw['functions'], hw['outcomes']))
+    L.append('Live inventory: done (V3 + EMPTY) %d of %d; EMPTY live %d, EMPTY dead %d (not counted). Thin V3 (report only): %d. '
+             'Shadowed-registry attribution: %d addresses, running code weaker than the batch-11 count at %d (data/attribution.tsv).\n'
+             % (out['done_live'], out['live_total'], out['empty_live'], out['empty_dead'], out['thin_evidence']['total'],
+                out['attribution']['shadowed_addresses'], len(out['attribution']['weaker'])))
     L.append('Per feature (functions entered in the feature\'s session phases; "unique" = not entered by boot/title/front-end):\n')
     L.append('| feature | impact | entered | ' + ' | '.join(ORDER) + ' | unique | unique below V3 |')
     L.append('|---|---|---|' + '---|' * len(ORDER) + '---|---|')

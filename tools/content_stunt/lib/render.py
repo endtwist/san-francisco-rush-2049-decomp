@@ -11,13 +11,15 @@ import json, sys, os, math
 import numpy as np
 from PIL import Image
 
+RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..', 'Rush2049-Mac', 'Resources')
+
 
 def load_textures(manifest, texdir):
     man = json.load(open(manifest))
     tex = {}
     for k, e in man.items():
-        if 'png' in e:      # single resources folder: manifest dir = <res>/meshes, png = textures/<KEY>.png
-            p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(manifest))), e['png'])
+        if 'png' in e:      # png = textures/<KEY>.png in the app's resources folder (meshes: tools/content/meshes)
+            p = os.path.join(RES_ROOT, e['png'])
             if not os.path.exists(p):
                 continue
             a = np.asarray(Image.open(p).convert('RGBA'), dtype=np.uint8).reshape(-1)

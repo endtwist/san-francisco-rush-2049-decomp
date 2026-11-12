@@ -73,24 +73,10 @@ int   gcb_num_checkpoints(void);
 void  gcb_checkpoint(int i, float pos[3]);
 
 /* HUD (gamecore/hud bodies) */
-void  gcb_hud_speed_digits(float v, char out[4]);   /* 0x800EF8F4 body */
-void  gcb_hud_clock(float seconds, char out[10]);   /* 0x8010761C body */
 
 /* HOST fault guard (gcb.c): faults caught in ported code, last message */
 long  gcb_fault_count(void);
 const char *gcb_last_fault(void);
-/* ROM HUD element callbacks run through a recording text sink
- * (gamecore/hud: 0x800EF8F4 speedo, 0x8010761C race clock). The game's text
- * system is not decompiled; the host draws the recorded calls with the ROM
- * font. char widths per font id come from the host (ROM font metrics). */
-typedef struct { int16_t x, y; int32_t color, font; char s[8]; } GcbText;
-void gcb_set_char_widths(int font, const int32_t widths[128]);
-int  gcb_hud_text(GcbText *out, int max);           /* returns count */
-/* 0x80109468 minimap raster on the game's own MAP element object: writes
- * a size x size 8-bit copy (0..15) of its 4-bit texture; returns size or 0. */
-int  gcb_hud_minimap(uint8_t *out, int max_bytes, int *size);
-/* map transform for car dots: same math as 0x80109468 (min/max/size) */
-int  gcb_minimap_project(float x, float z, int size, float *col, float *row);
 /* car body index (0..12) of race slot i: Config.body 0x80153E88 + i*8 + 1 */
 int  gcb_car_body(int slot);
 int  gcb_track_id(void);                    /* 0x80151CE8 checkpoint header +0 */
@@ -206,7 +192,9 @@ typedef struct {
 void     gcb_hle_blend_check(void *prev, void *cur, const uint8_t *packed_cur_verts, GcbBlendCheck *out);
 int      gcb_hle_save_snapshot(void *rdram_copy, const char *path_gz);   /* does not free */
 
-/* ---- threaded boot path (docs/072, docs/061 P5): RUSH_BOOT=1 ----
+/* ---- threaded boot path (docs/072, docs/061 P5): the app's default run ----
+ * gcb_init must see RUSH_BOOT=1 for this path (GameCore.swift sets it unless
+ * RUSH_VENUE / RUSH_SELFTEST select the snapshot path; gcb_standalone_run sets it).
  * The game boots from its own decompiled spine (gamecore/boot boot_run) on a
  * host thread; gcb_boot_tick grants one VI field (call at 60 Hz); pads from
  * gcb_set_pad; audio tasks -> mixer; each gfx task -> the HLE feed (source 3).
@@ -225,6 +213,13 @@ int  gcb_boot_start(const char *resources_dir);
 int  gcb_booted(void);
 long gcb_boot_tick(void);
 void gcb_boot_info(GcbBootInfo *out);
+/* Optional extra, NOT original behaviour (off by default; docs/084 sec. 3):
+ * "Show EXIT GAME" enables the MAIN MENU's hidden row 9 (enable-table byte
+ * 0x803B65E4+9 = 1 in every load of the front-end image) and reports the game's
+ * call of the empty EXIT GAME hook 0x800EE7AC from that row. Set before
+ * gcb_boot_start; poll gcb_exit_game_requested and quit when it is 1. */
+void gcb_set_exit_game_option(int on);
+int  gcb_exit_game_requested(void);
 
 
 /* ---- standalone start (docs/075): no snapshot, no ROM ----
@@ -287,6 +282,14 @@ void     gcb_wu8(uint32_t addr, uint8_t v);
 uint8_t  gcb_ru8(uint32_t addr);
 int16_t  gcb_rs16(uint32_t addr);
 void     gcb_ws16(uint32_t addr, int16_t v);
+
+/* DEV-ONLY PROTOTYPE, not original behaviour (RUSH_XTRACK=sf, docs/094): swap the
+ * loaded race's road resource for a converted arcade road and put the player at
+ * its segment 0; eye = camera eye of the last view-0 scene build. */
+int  gcb_xtrack_apply(const char *road_bin);
+int  gcb_xtrack_eye(float out[3]);
+int  gcb_xtrack_active(void);
+int  gcb_xtrack_guard(void);   /* per tick: snap the player back onto the converted course (respawn/fall) */
 
 #ifdef __cplusplus
 }

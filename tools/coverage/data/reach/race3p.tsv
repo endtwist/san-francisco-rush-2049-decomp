@@ -3583,6 +3583,7 @@ pause_quit	game	0x800FBE30	1	0	0
 pause_quit	game	0x800FBF88	2434	0	0
 pause_quit	game	0x800FD464	2716	0	0
 pause_quit	game	0x800FE5B0	3384	0	0
+pause_quit	game	0x80104704	7296	0	0
 pause_quit	game	0x80105480	2432	0	0
 pause_quit	game	0x80105B74	282	0	0
 pause_quit	game	0x80105DA8	1128	0	0
@@ -3881,5 +3882,4 @@ pause_quit	static	0x80023544	155	0	0
 pause_quit	static	0x80023E9C	52443	0	0
 pause_quit	static	0x80024988	1616	0	0
 pause_quit	static	0x8002C5E0	105252	0	0
-#unmapped	game	0x80104704	7296
 #unmapped	static	0x800001D0	1

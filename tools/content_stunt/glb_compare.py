@@ -19,7 +19,7 @@ from PIL import Image
 import render, glb_readback
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-RES = os.path.join(ROOT, 'Rush2049-Mac', 'Resources', 'meshes')   # single resources folder
+RES = os.path.join(ROOT, 'tools', 'content', 'meshes')   # single resources folder
 NAMES = ['stunt1', 'stunt2', 'stunt3', 'stunt4', 'obstacle1']
 FT = 0.3048
 

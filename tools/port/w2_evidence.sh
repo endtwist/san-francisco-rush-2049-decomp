@@ -27,7 +27,7 @@ ROOT=$(cd "$HERE/../.." && pwd)
 PRT="$ROOT/gamecore/ported/rt"
 E="$B/evidence"
 mkdir -p "$E"
-NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1)
+NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
 JOBS=${W2_EV_JOBS:-$NCPU}
 
 LINK=$(make -n -B -C "$D" BUILD="$B" oracle 2>/dev/null | grep -E -- "-o +$B/oracle([ \"]|\$)" | tail -1)
@@ -59,12 +59,12 @@ KN="$E/known.txt"
 cat "$D/known_failures.txt" > "$KN" 2>/dev/null
 [ -f "$HERE/data/w2_known/$BATCH.txt" ] && cat "$HERE/data/w2_known/$BATCH.txt" >> "$KN"
 grep -v '^#' "$E/cases_all.txt" | awk 'NF {print $2}' | awk '!s[$0]++' > "$E/fns.txt"
-rm -f "$E"/shard*.log "$E"/shard*.tsv "$E"/shard*.rc
+rm -f "$E"/shard*.log "$E"/shard*.tsv "$E"/shard*.rc "$E"/shard*.cov
 i=0
 while [ $i -lt "$JOBS" ]; do
   F=$(awk -v n="$JOBS" -v k=$i 'NR % n == k' "$E/fns.txt" | paste -sd, -)
   if [ -n "$F" ]; then
-    ( ROOT="$ROOT" "$E/oracle" "$E/cases_all.txt" -k "$KN" -z "$HERE/data/fninfo.tsv" -f "$F" -r "$E/shard$i.tsv" -q "$@" \
+    ( ROOT="$ROOT" "$E/oracle" "$E/cases_all.txt" -k "$KN" -z "$HERE/data/fninfo.tsv" -f "$F" -r "$E/shard$i.tsv" -C "$E/shard$i.cov" -q "$@" \
         >"$E/shard$i.log" 2>&1; echo $? >"$E/shard$i.rc" ) &
   fi
   i=$((i + 1))
@@ -73,6 +73,8 @@ wait
 head -1 "$E/shard0.tsv" > "$E/report.tsv"
 for t in "$E"/shard*.tsv; do tail -n +2 "$t"; done | sort -t"$(printf '\t')" -k2,2 >> "$E/report.tsv"
 cat "$E"/shard*.log > "$E/oracle.log"
+# per-branch never-covered outcomes (oracle -C), read by tools/port/report.py for the HWONLY rule (docs/056, batch 12)
+cat "$E"/shard*.cov > "$E/branches_unexecuted.txt" 2>/dev/null
 rc=0
 for r in "$E"/shard*.rc; do [ "$(cat "$r")" = 0 ] || rc=1; done
 grep -E '^(FAIL|XPASS) ' "$E/oracle.log" | grep -v ' oracle' | sed "s/^/  evidence: /"

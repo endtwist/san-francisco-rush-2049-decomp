@@ -1,0 +1,57 @@
+# Hold START on controller 1 from power-on (docs/083 sec. 4 row 6, recommendation 2; batch 12, docs/085): state 2
+# 0x8039A2A0 sees the held bit on its first pass and sets state 0x04000000, the CONTROLLER PAK manager 0x803990D0
+# (validated, docs/083 sec. 6). Walk its rows: A on each controller row, DOWN/UP inside, B back; controller 2 has a
+# (fresh) Controller Pak too. Then leave the screen (B, START) and go on to the main menu if the game lets it.
+#env M64COV_PADS=1:mem,1:mem,0:none,0:none
+hold 0 0010
+phase pakmgr
+wait 150
+release 0
+wait 200
+shot pm0
+press 0 0080 4 120
+shot pm_c1_a
+press 0 0004 4 40
+press 0 0004 4 40
+shot pm_c1_down
+press 0 0080 4 120
+shot pm_c1_a2
+press 0 0040 4 120
+shot pm_c1_b
+press 0 0040 4 120
+shot pm_c1_b2
+press 0 0004 4 40
+shot pm_c2_sel
+press 0 0080 4 120
+shot pm_c2_a
+press 0 0004 4 40
+press 0 0080 4 120
+shot pm_c2_a2
+press 0 0040 4 120
+press 0 0040 4 120
+press 0 0004 4 40
+press 0 0080 4 120
+shot pm_c3_a
+press 0 0040 4 120
+press 0 0004 4 40
+press 0 0080 4 120
+shot pm_c4_a
+press 0 0040 4 120
+press 0 0008 4 40
+press 0 0008 4 40
+press 0 0008 4 40
+shot pm_top
+phase pakmgr_exit
+press 0 0040 4 150
+shot pm_exit_b
+press 0 0010 4 150
+shot pm_exit_start
+waitstate 8 1500
+phase frontend
+wait 60
+press 0 0010
+waitstate 10 2000
+wait 60
+shot pm_mainmenu
+wait 120
+quit

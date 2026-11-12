@@ -96,7 +96,7 @@ def main():
         hit = sum(1 for a, n in banks if in_rom(ram.rd(a, n), blob))
         flags = sorted({'%04X' % ram.u16(a + 16 * r + 6) for a, n in banks for r in range(n // 16)})
         nbytes = sum(n for a, n in banks)
-        man = json.load(open(os.path.join(ROOT, 'Rush2049-Mac', 'Resources', 'meshes', name + '_textures.json')))
+        man = json.load(open(os.path.join(ROOT, 'tools', 'content', 'meshes', name + '_textures.json')))
         tex_hit = 0
         for k, e in man.items():
             # docs/062: keys are per-tile hashes; 'src' = RDRAM source of the

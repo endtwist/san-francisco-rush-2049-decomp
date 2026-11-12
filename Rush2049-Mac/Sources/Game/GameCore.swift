@@ -17,17 +17,17 @@ enum VenueKind: String { case race = "RACE", battle = "BATTLE", stunt = "STUNT",
 
 struct Venue {
     let name: String        // display name
-    let mesh: String        // <mesh>_mesh.json + <mesh>_textures.json
+    let key: String         // RUSH_VENUE / self-test key: track1..6, battle1..8, stunt1..4, obstacle1
     let index: Int          // the game's venue index (SELECT TRACK, s8 0x8014978C)
     let kind: VenueKind
 }
 
 /// The 19 venues in the game's own index order (0-5 tracks, 6-13 battle arenas,
 /// 14-17 stunt arenas, 18 obstacle course; docs/075 sec. 2).
-let allVenues: [Venue] = (1...6).map { Venue(name: "TRACK \($0)", mesh: "track\($0)", index: $0 - 1, kind: .race) }
-  + (1...8).map { Venue(name: "BATTLE \($0)", mesh: "battle\($0)", index: $0 + 5, kind: .battle) }
-  + (1...4).map { Venue(name: "STUNT \($0)", mesh: "stunt\($0)", index: $0 + 13, kind: .stunt) }
-  + [Venue(name: "OBSTACLE 1", mesh: "obstacle1", index: 18, kind: .obstacle)]
+let allVenues: [Venue] = (1...6).map { Venue(name: "TRACK \($0)", key: "track\($0)", index: $0 - 1, kind: .race) }
+  + (1...8).map { Venue(name: "BATTLE \($0)", key: "battle\($0)", index: $0 + 5, kind: .battle) }
+  + (1...4).map { Venue(name: "STUNT \($0)", key: "stunt\($0)", index: $0 + 13, kind: .stunt) }
+  + [Venue(name: "OBSTACLE 1", key: "obstacle1", index: 18, kind: .obstacle)]
 
 /// The standalone start (docs/075): the request for a venue / the menus.
 func standaloneRequest(venue: Int, car: Int) -> GcbStandaloneReq {
@@ -58,10 +58,20 @@ final class GameCore {
     private(set) var carIndex: Int = 0
     private(set) var loaded = false
     var aiEnabled = true
+    private(set) var xtrackActive = false   // DEV-ONLY prototype (RUSH_XTRACK) applied to this session
     var useHandPhysics = false     // GCB_STEP_HANDPHYS: gamecore/physics hand ports for pre_phase + integrate
     var frame = 0
 
     private init() {
+        // gcb_init reads RUSH_BOOT once: "1" = the threaded boot path's configuration (no snapshot-path
+        // hooks: hi_sp_task 0x8000DF80, gc_sound_cmd_attach). The default app run IS the boot path
+        // (Game.run without RUSH_VENUE), so it gets exactly the validated RUSH_BOOT=1 configuration.
+        // The snapshot-path modes keep the hooks: the RUSH_VENUE quick start (gcb_standalone_start +
+        // gcb_step) and the RUSH_SELFTEST runs. An explicit RUSH_BOOT in the environment is left alone.
+        let env = ProcessInfo.processInfo.environment
+        if env["RUSH_BOOT"] == nil && env["RUSH_VENUE"] == nil && env["RUSH_SELFTEST"] == nil {
+            setenv("RUSH_BOOT", "1", 1)
+        }
         gcb_init()
         // cartridge (PI) reads of the decompiled code -> <resources>/data (MANIFEST.txt;
         // written once by tools/playable/make_resources.py): no ROM image is opened
@@ -69,13 +79,6 @@ final class GameCore {
         FileHandle.standardError.write(Data((nres >= 0
             ? "[resources] data/: \(nres) cartridge ranges mapped (boot.bin + raw resources)\n"
             : "[resources] data/MANIFEST.txt missing: run tools/playable/make_resources.py \(ResourceFolder.url.path)\n").utf8))
-        // char widths for the HUD text sink: ROM font metrics (big: ids 1/4, small: 12)
-        let f = ROMFont.shared; f.loadIfNeeded()
-        for (id, small) in [(1, false), (4, false), (12, true), (2, true)] {
-            var w = [Int32](repeating: 8, count: 128)
-            for c in 32..<127 { w[c] = Int32(f.width(of: String(UnicodeScalar(UInt8(c))), small: small).rounded()) }
-            gcb_set_char_widths(Int32(id), w)
-        }
     }
 
     /// Start a venue from the game's own code (docs/075): power-on boot, the
@@ -93,6 +96,12 @@ final class GameCore {
             return fail("standalone start failed for \(v.name): \(gcbError(info))")
         }
         menuStateLoaded = false
+        // DEV-ONLY PROTOTYPE, not original (AppSettings.xtrack, docs/094): arcade TRACK8 road on TRACK 1
+        xtrackActive = false
+        if AppSettings.xtrack != nil && v.key == "track1" {
+            if gcb_xtrack_apply(AppSettings.xtrackRoad) == 0 { xtrackActive = true; aiEnabled = false }
+            else { log("[xtrack] road swap failed (\(AppSettings.xtrackRoad)); plain TRACK 1") }
+        }
         carIndex = Int(gcb_car_body(Int32(gcb_player_car())))
         frame = 0
         loaded = true
@@ -134,6 +143,7 @@ final class GameCore {
         if aiEnabled { flags |= Int32(GCB_STEP_AI) }
         if useHandPhysics { flags |= Int32(GCB_STEP_HANDPHYS) }
         gcb_step(flags)
+        if xtrackActive { gcb_xtrack_guard() }   // DEV-ONLY prototype: track1 respawn -> back onto the SF loop
         frame += 1
     }
 
@@ -155,31 +165,10 @@ final class GameCore {
         return Int(gcb_car_body(Int32(max(0, slot))))
     }
 
-    var raceTime: Float { gcb_race_time() }
-    var lapsToWin: Int { Int(gcb_laps_to_win()) }
     func setLapsToWin(_ n: Int) { gcb_set_laps_to_win(Int32(n)) }
     var faults: Int { Int(gcb_fault_count()) }
     var lastFault: String { String(cString: gcb_last_fault()) }
 
-    func hudText() -> [GcbText] {
-        var buf = [GcbText](repeating: GcbText(), count: 64)
-        let n = Int(gcb_hud_text(&buf, 64))
-        return Array(buf.prefix(n))
-    }
-
-    func minimap() -> (size: Int, pix: [UInt8])? {
-        var buf = [UInt8](repeating: 0, count: 128 * 128)
-        var size: Int32 = 0
-        let r = gcb_hud_minimap(&buf, Int32(buf.count), &size)
-        guard r > 0 else { return nil }
-        return (Int(size), Array(buf.prefix(Int(size * size))))
-    }
-
-    func minimapProject(romX: Float, romZ: Float, size: Int) -> CGPoint? {
-        var c: Float = 0, r: Float = 0
-        guard gcb_minimap_project(romX, romZ, Int32(size), &c, &r) != 0 else { return nil }
-        return CGPoint(x: CGFloat(c), y: CGFloat(r))
-    }
 }
 
 func carName(_ i: Int) -> String { (0..<romCarNames.count).contains(i) ? romCarNames[i] : "CAR \(i)" }

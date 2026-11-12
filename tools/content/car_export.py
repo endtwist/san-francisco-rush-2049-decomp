@@ -4,9 +4,9 @@
 usage: car_export.py <rdram.bin> <car_index 0..12> [--rice <dir>] [--no-app]
   car_index = the game's car-select index (0x8013A075) = CAR id - 1.
 Writes (NEW files only):
-  Rush2049-Mac/Resources/meshes/car_NN_mesh.json      (app format, 1/16 ft car-local, + materials)
-  Rush2049-Mac/Resources/meshes/car_NN_textures.json  + textures/<KEY>.png (single resources folder)
-  Rush2049-Mac/Resources/meshes/car_NN_sheen.json     SHEEN texgen overlay (docs/062 sec. 10)
+  tools/content/meshes/car_NN_mesh.json      (app format, 1/16 ft car-local, + materials)
+  tools/content/meshes/car_NN_textures.json  + textures/<KEY>.png (single resources folder)
+  tools/content/meshes/car_NN_sheen.json     SHEEN texgen overlay (docs/062 sec. 10)
   assets/cars/car_NN/car_NN.glb  (metres, Y-up, nose +z, x mirrored for handedness)
   assets/cars/car_NN/{textures/*.png, parts.json (sheen/hood), report.json}
 """

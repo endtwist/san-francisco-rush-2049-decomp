@@ -19,7 +19,7 @@ GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/ported"
 mkdir -p "$B"
-JOBS=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1)
+JOBS=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$JOBS" -gt "$M" ] && JOBS=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
 rc=0
 
 echo "== shims: generated sources up to date =="

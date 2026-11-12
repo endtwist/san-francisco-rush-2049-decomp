@@ -133,7 +133,7 @@ def judge(job):
 
 def main():
     global OUT
-    jobs = int(opt('--jobs', str(os.cpu_count() or 4)))
+    jobs = int(opt('--jobs', str(min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4"))))))
     per_dump, hits = int(opt('--per-dump', '3')), int(opt('--hits', '4'))
     EVB, allc = B, os.path.join(B, 'cases_all.txt')
     if '--batch' in sys.argv:

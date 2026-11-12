@@ -95,7 +95,7 @@ def main():
     ap.add_argument("cases")
     ap.add_argument("--only")
     ap.add_argument("--per", type=int, default=16)
-    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--jobs", type=int, default=min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4"))))
     a = ap.parse_args()
     scratch = os.path.join(os.environ.get("GC_BUILD_DIR", "/tmp/physai-build"), "mut")
     os.makedirs(scratch, exist_ok=True)

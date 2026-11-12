@@ -110,11 +110,15 @@ extern u32 gc_ai_dacrate;
 static u32 g_ai_len[2];
 static int g_ai_n;                     /* buffers in the FIFO (0 idle, 2 full) */
 static u64 g_ai_end;                   /* COUNT at which the playing buffer ends */
+/* tools/sbs (side by side with the emulator) replaces the play time of a buffer with the
+ * emulator's own AI timing model (docs/089 sec. 3); NULL in every other run */
+u64 (*boot_os_ai_len_hook)(u32 len, u64 now, u64 dflt);
 static u64 ai_count_len(u32 len)
 {
     u64 clock = (u64)(u32)pp_ld_s32(0x8002C368u);    /* osViClock */
-    if (!clock || !gc_ai_dacrate) return 781250u;    /* no rate programmed yet: one field */
-    return (u64)(len / 4u) * 46875000ull * ((u64)gc_ai_dacrate + 1u) / clock;
+    u64 d = (!clock || !gc_ai_dacrate) ? 781250u     /* no rate programmed yet: one field */
+          : (u64)(len / 4u) * 46875000ull * ((u64)gc_ai_dacrate + 1u) / clock;
+    return boot_os_ai_len_hook ? boot_os_ai_len_hook(len, g_count, d) : d;
 }
 
 static const char *tname(const BootThread *t)
@@ -361,6 +365,24 @@ static void hw_step(void)
 
 void boot_os_spin(void) { hw_step(); }
 
+/* the next hardware event, unless it is the VI retrace (returns 0 then and does
+ * nothing): RSP / RDP / SI completions, an AI buffer end or the timer inside
+ * the current field. tools/sbs uses it to let in-field hardware time pass
+ * without starting a new field (docs/089 sec. 2). */
+int boot_os_spin_in_field(void)
+{
+    if (!g_sp_pending && !g_dp_pending && !g_si_pending) {
+        u64 next_vi = (u64)(g_field + 1) * 781250u;
+        u32 to_cmp = g_compare - (u32)g_count;
+        int ai = g_ai_n && g_ai_end <= next_vi;
+        int cmp = g_compare_armed && to_cmp != 0 && g_count + to_cmp <= next_vi;
+        if (!ai && !cmp) return 0;
+    }
+    hw_step();
+    return 1;
+}
+
+
 void boot_os_idle(void)
 {
     for (;;) hw_step();
@@ -481,13 +503,13 @@ static void k_start_thread(u32 t)
     preempt_check();
 }
 
-static void k_set_pri(u32 t, s32 pri)
+static void k_set_pri_x(u32 t, s32 pri, int mirror)
 {
     BootThread *b = t ? find_thread(t) : g_cur;
     if (!b) gc_fatal("boot: osSetThreadPri on unknown thread 0x%08X", t);
     if (b->pri == pri) return;
     b->pri = pri;
-    pp_st_s32(b->addr + 4, pri);
+    if (mirror) pp_st_s32(b->addr + 4, pri);
     if (b == g_cur) {
         BootThread *h = highest_runnable();
         if (h && h->pri > pri) { b->seq = ++g_seq; mirror_state(b, T_RUNNABLE); switch_to(h); }
@@ -495,6 +517,11 @@ static void k_set_pri(u32 t, s32 pri)
         preempt_check();
     }
 }
+
+static void k_set_pri(u32 t, s32 pri) { k_set_pri_x(t, pri, 1); }
+/* tools/sbs: the scheduling priority of thread t (0: the running one) changes host-side only (the OSThread
+ * priority word in RDRAM keeps the game's value, also while another thread runs; docs/089 sec. 2) */
+void boot_os_set_host_pri(u32 t, s32 pri) { k_set_pri_x(t, pri, 0); }
 
 static void k_stop_thread(u32 t)
 {

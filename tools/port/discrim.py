@@ -272,7 +272,7 @@ def main():
     a = sys.argv[1:]
     below = float(a[a.index('--below') + 1]) if '--below' in a else 0.8
     keep = int(a[a.index('--keep') + 1]) if '--keep' in a else 40
-    jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else os.cpu_count()
+    jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4")))
     exe = a[a.index('--oracle') + 1] if '--oracle' in a else os.path.join(B, 'oracle')
     mut = json.load(open(os.path.join(B, 'mutation_gate.json')))
     man = json.load(open(os.path.join(P, 'gen/manifest.json')))['functions']

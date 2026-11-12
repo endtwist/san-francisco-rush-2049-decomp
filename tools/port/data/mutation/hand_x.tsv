@@ -1,0 +1,15 @@
+# tools/port/mut_hand_x.py: mutation of the hand ports that run in production, through the wave-1 oracle -x
+# (docs/088 sec. 4). ALL sites of CFUNC (not only executed lines): the rate is a lower bound. One row per
+# (name, variant); variant real = the gating cases of cases_all.txt, extra:<file> = plus that case file.
+name	variant	src	cfunc	body_sha256	cases	sites	mutants	killed	equivalent	rate	survivors	measured
+audio_channel_alloc	extra:cases_gate_core12.txt	gamecore/race/race.c	race_road_length	59e58dd8919e31c8	68	8	8	8	0	100%	-	2026-11-11
+audio_channel_alloc	real	gamecore/race/race.c	race_road_length	59e58dd8919e31c8	56	8	8	6	0	75%	' + ' -> ' - ' line 526; ' + ' -> ' - ' line 534	2026-11-11
+func_8008B3C8	real	gamecore/race/race.c	race_vec_mag	a1196a7028065575	56	5	5	5	0	100%	-	2026-11-11
+func_80098A54	real	gamecore/race/race.c	race_vec_normalize	c7cd75182a2a0282	60	9	9	9	0	100%	-	2026-11-11
+func_800B9F60	real	gamecore/race/race.c	race_road_next	51ab8823246b6bb5	74	13	13	12	0	92%	' + ' -> ' - ' line 493	2026-11-11
+func_800CF604	real	gamecore/race/race.c	race_car_tracked	2a19121a7dafbe1c	42	10	10	10	0	100%	-	2026-11-11
+func_800D2054	real	gamecore/race/race.c	race_lap_time_record	31888a3b867d1802	58	19	19	17	0	89%	' < ' -> ' <= ' line 267; ' < ' -> ' <= ' line 274	2026-11-11
+func_800D2458	real	gamecore/race/race.c	race_split_time	0b2a1f8779f77134	27	8	8	8	0	100%	-	2026-11-11
+func_800D4D84	real	gamecore/race/race.c	race_car_snapshot	9add4b781ed00021	60	22	22	22	0	100%	-	2026-11-11
+func_800EC270	real	gamecore/race/race.c	race_record_init	7329fe6ab21a3367	60	17	17	16	0	94%	' + ' -> ' - ' line 741	2026-11-11
+func_800F8EC8	real	gamecore/race/race.c	race_check_checkpoints	e13f55339e7cb673	49	108	98	85	10	87%	' + ' -> ' - ' line 403; ' + ' -> ' - ' line 403; ' + ' -> ' - ' line 403; ' - ' -> ' + ' line 403; ' + 4)' -> ' + 8)' line 403; ' + 4)' -> ' + 8)' line 403; ' + ' -> ' - ' line 408; ' < ' -> ' <= ' line 412; ' * ' -> ' + ' line 416; ' < ' -> ' <= ' line 417; ' + ' -> ' - ' line 418; ' < ' -> ' <= ' line 433; ' - ' -> ' + ' line 433	2026-11-11

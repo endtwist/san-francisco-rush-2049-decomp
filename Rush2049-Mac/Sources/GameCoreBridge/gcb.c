@@ -183,10 +183,65 @@ long gcb_unported_calls(void) { return pp_unported_calls; }
 
 static void capture_keep(void);
 static uint32_t g_cap_task, g_last_gfx_task;
+
+/* ---- code guard and whole-mirror copies (RUSH_GUARD_CODE=1, docs/074 sec. 5, docs/084)
+ * HOST. With the guard on, every whole page of a loaded code range (text / ucode,
+ * zero-filled: code is not shipped) is PROT_NONE in the mirror (gamecore/core
+ * gc_guard_*), and the guard stops the process on any read of it. gcb itself copies
+ * or hashes the whole mirror (start-image transfer from the fork child, the
+ * captured frame, HLE snapshots, the mirror hash, saved snapshots): those copies
+ * must not read the guarded pages. The guarded spans are taken from the kernel
+ * (the protection of the mirror's own mapping), so spans the guard released
+ * (memory reused) are never missed; their bytes are copied as zero, which is what
+ * they hold (pp_zero at load, and a store would have released the span). */
+#include <errno.h>
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
+#define GCB_GUARD_SPANS 64
+typedef struct { u32 lo, hi; } GuardSpan;   /* physical offsets in the mirror, page-aligned */
+/* the PROT_NONE spans of the mirror (none when the guard is off); -1 if the
+ * kernel query fails while the guard holds pages */
+static int guard_spans(GuardSpan *out, int max)
+{
+    if (!gc_guard_enabled() || gc_guard_protected_bytes() <= 0 || !gc_rdram) return 0;
+    mach_vm_address_t base = (mach_vm_address_t)(uintptr_t)gc_rdram, end = base + GC_RDRAM_SIZE, a = base;
+    int n = 0;
+    while (a < end) {
+        mach_vm_address_t ra = a; mach_vm_size_t rs = 0;
+        vm_region_basic_info_data_64_t bi; mach_msg_type_number_t cnt = VM_REGION_BASIC_INFO_COUNT_64; mach_port_t obj = MACH_PORT_NULL;
+        if (mach_vm_region(mach_task_self(), &ra, &rs, VM_REGION_BASIC_INFO_64, (vm_region_info_t)&bi, &cnt, &obj) != KERN_SUCCESS) return -1;
+        if (ra >= end) break;
+        mach_vm_address_t lo = ra < base ? base : ra, hi = ra + rs > end ? end : ra + rs;
+        if (!(bi.protection & VM_PROT_READ) && hi > lo) {
+            if (n > 0 && out[n - 1].hi == (u32)(lo - base)) out[n - 1].hi = (u32)(hi - base);
+            else if (n < max) { out[n].lo = (u32)(lo - base); out[n].hi = (u32)(hi - base); n++; }
+            else return -1;
+        }
+        a = ra + rs;
+    }
+    return n;
+}
+/* a copy of the whole mirror that never reads a guarded page (those read as 0) */
+static void mirror_copy(u8 *dst)
+{
+    GuardSpan sp[GCB_GUARD_SPANS];
+    int n = guard_spans(sp, GCB_GUARD_SPANS);
+    if (n < 0) { fprintf(stderr, "gcb: code guard: cannot query the mirror's page protection\n"); abort(); }
+    u32 at = 0;
+    for (int i = 0; i < n; i++) {
+        if (sp[i].lo > at) memcpy(dst + at, gc_rdram + at, sp[i].lo - at);
+        memset(dst + sp[i].lo, 0, sp[i].hi - sp[i].lo);
+        at = sp[i].hi;
+    }
+    if (at < GC_RDRAM_SIZE) memcpy(dst + at, gc_rdram + at, GC_RDRAM_SIZE - at);
+}
+/* lift every guard span (before the whole mirror is overwritten from a file or an image) */
+static void guard_lift_all(void) { if (gc_guard_protected_bytes() > 0) gc_guard_remove_overlapping(0x80000000u, GC_RDRAM_SIZE); }
 static long g_audio_tasks, g_gfx_tasks;
 static long load_image(const char *path)
 {
     gcb_init();
+    guard_lift_all();   /* the whole mirror is replaced */
     size_t L = strlen(path);
     if (L > 3 && !strcmp(path + L - 3, ".gz")) {
         gzFile f = gzopen(path, "rb");
@@ -241,9 +296,12 @@ int gcb_save_snapshot(const char *path)
 {
     FILE *f = fopen(path, "wb");
     if (!f) return -1;
-    fwrite(gc_rdram, 1, GC_RDRAM_SIZE, f);
-    fclose(f);
-    return 0;
+    u8 *c = (u8 *)malloc(GC_RDRAM_SIZE);
+    if (!c) { fclose(f); return -1; }
+    mirror_copy(c);
+    size_t w = fwrite(c, 1, GC_RDRAM_SIZE, f);
+    free(c);
+    return fclose(f) == 0 && w == GC_RDRAM_SIZE ? 0 : -1;
 }
 
 /* ---- input ---------------------------------------------------------------- */
@@ -899,7 +957,8 @@ static const PPPortInfo hi_sp_task = { "osSpTaskLoad(hle)", 0x8000DF80u, "i", 'v
 long gcb_gfx_tasks(void) { return g_gfx_tasks; }
 
 /* ---- threaded boot path (docs/072, docs/061 P5) ----------------------------
- * RUSH_BOOT=1: instead of a start image + gcb_step, the game boots from its
+ * The app's default run (GameCore.swift sets RUSH_BOOT=1 before gcb_init, so gcb_init
+ * leaves out the snapshot-path hooks): instead of a start image + gcb_step, the game boots from its
  * own decompiled spine (gamecore/boot boot_run: IPL3 copy of data/boot.bin,
  * boot thread, scheduler, game_loop 0x800FD464 ...) on a host thread. The
  * host provides only hardware (boot.h hooks):
@@ -948,7 +1007,7 @@ static void bh_sp(void *u, u32 task, u32 type)
     if (type == 2) { gc_audio_task_hook = count_task; gc_audio_sp_task_start(task); g_boot_audio++; return; }
     if (type != 1) return;
     pthread_mutex_lock(&g_bm);
-    if (g_boot_img) { memcpy(g_boot_img, gc_rdram, GC_RDRAM_SIZE); g_boot_task = task; g_boot_gfx++; }
+    if (g_boot_img) { mirror_copy(g_boot_img); g_boot_task = task; g_boot_gfx++; }
     pthread_mutex_unlock(&g_bm);
 }
 static void *boot_thread(void *arg)
@@ -962,10 +1021,46 @@ static void *boot_thread(void *arg)
     fprintf(stderr, "[gcb boot] boot_run returned %d\n", g_boot_rc);
     return NULL;
 }
+/* ---- optional extra (NOT original behaviour, off by default; docs/084 sec. 3) ----
+ * "Show EXIT GAME": the MAIN MENU's hidden row 9 EXIT GAME (docs/055, docs/083
+ * sec. 7.2 #3). The ROM gates each row with the build-constant enable table
+ * 0x803B65E4 (front-end image data, `01 01 01 01 01 00 00 00 00 00`, reloaded
+ * from the cartridge every time the front-end image is loaded; no instruction
+ * writes it). With the option on, byte +9 is 1 in every load of that image, as
+ * if the image's data had it: the first port reached after a load that left the
+ * front-end image resident (boot_res_overlay == 1, a new inflate) writes it,
+ * before anything can read the table. Everything else is the game's own code:
+ * the menu shows the row (0x803ADDA8), and A on it runs the row-9 case of the
+ * main-menu handler 0x80390418: 0x800C87F4, 0x800C878C (sound-thread commands),
+ * then the empty 0x800EE7AC (jr ra). The native handler: when the game calls
+ * 0x800EE7AC from that case (state 0x10, selected row 0x803B6A68 == 9) the
+ * request flag is set; the app quits to the desktop (Game.updateBoot). The empty
+ * function itself still runs. Boot path only (the app's default run, where GameCore
+ * sets RUSH_BOOT=1 before gcb_init; not the RUSH_VENUE quick start). */
+extern void (*race_load_spin_hook)(void);   /* gamecore/race/race_load.c */
+static volatile int g_exit_game_opt, g_exit_game_req;
+static u32 g_exit_game_seen = 0xFFFFFFFFu;
+static void boot_reach(const PPPortInfo *p)
+{
+    if (!g_exit_game_opt) return;
+    if (boot_res_overlay == 1 && boot_stats.inflates != g_exit_game_seen) {
+        g_exit_game_seen = boot_stats.inflates;
+        gc_w8(0x803B65E4u + 9u, 1);
+    }
+    if (p && p->addr == 0x800EE7ACu && gc_r32(0x801174B4u) == 0x10u && gc_r32(0x803B6A68u) == 9u) g_exit_game_req = 1;
+}
+void gcb_set_exit_game_option(int on) { g_exit_game_opt = on != 0; }
+int  gcb_exit_game_requested(void) { return g_exit_game_req; }
+
 int gcb_boot_start(const char *resources)
 {
     gcb_init();
     if (g_boot) return 0;
+    pp_port_reach_hook = g_exit_game_opt ? boot_reach : NULL;
+    /* the threaded boot can wait where the game spins on the in-flight gfx task count
+     * (gamecore/race/race_load.c 0x800A5BB8, frontend fe10_*): hand hardware time on,
+     * as the standalone child does (gcb_standalone_run) */
+    race_load_spin_hook = boot_os_spin;
     snprintf(g_boot_dir, sizeof g_boot_dir, "%s", resources);
     g_boot_img = (u8 *)calloc(1, GC_RDRAM_SIZE);
     if (!g_boot_img) return -1;
@@ -1221,37 +1316,79 @@ static int write_full(int fd, const void *buf, size_t n)
  * hand entries gcb_init installed for the snapshot-free step path are either
  * replaced by boot_install in the child (osSendMesg / osJamMesg: boot_os) or
  * never reached by the boot (0x8000DF80), so the child runs exactly the
- * boot configuration (tools/gate/standalone_app --fork == without: same bytes). */
-static int sa_fork(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info, u8 *img)
+ * boot configuration (tools/gate/standalone_app --fork == without: same bytes).
+ * Pipe: GcbStandaloneInfo, then (ok only) u32 n + n code-guard spans + the 8 MB
+ * mirror. Code guard (RUSH_GUARD_CODE=1): the child's code pages are PROT_NONE,
+ * and write() from them fails with EFAULT; the child reads its guarded spans
+ * (guard_spans), lifts them (gc_guard_remove_overlapping: those pages hold
+ * zeros) and sends the spans, so the parent re-guards the same pages of the
+ * session it starts (sa_install). A failed write is reported by the child on
+ * stderr and in its exit status, never as a clean exit. */
+#define SA_CHILD_WRITE_FAILED 3
+#define SA_CHILD_GUARD_QUERY 4
+typedef struct { u32 n; GuardSpan s[GCB_GUARD_SPANS]; } SaSpans;
+static int sa_fork(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info, u8 *img, SaSpans *spans)
 {
     memset(info, 0, sizeof *info);
+    memset(spans, 0, sizeof *spans);
     gcb_init();
     int fd[2];
-    if (pipe(fd) != 0) { snprintf(info->error, sizeof info->error, "pipe failed"); return -1; }
+    if (pipe(fd) != 0) { snprintf(info->error, sizeof info->error, "pipe failed: %s", strerror(errno)); return -1; }
     fflush(NULL);
     pid_t pid = fork();
-    if (pid < 0) { close(fd[0]); close(fd[1]); snprintf(info->error, sizeof info->error, "fork failed"); return -1; }
+    if (pid < 0) { close(fd[0]); close(fd[1]); snprintf(info->error, sizeof info->error, "fork failed: %s", strerror(errno)); return -1; }
     if (pid == 0) {
         close(fd[0]);
         GcbStandaloneInfo ci;
         gcb_standalone_run(resources, rq, &ci);
-        write_full(fd[1], &ci, sizeof ci);
-        if (ci.ok) write_full(fd[1], gc_rdram, GC_RDRAM_SIZE);
+        SaSpans cs; memset(&cs, 0, sizeof cs);
+        if (ci.ok) {
+            int n = guard_spans(cs.s, GCB_GUARD_SPANS);
+            if (n < 0) {
+                fprintf(stderr, "gcb standalone child: code guard: cannot query the mirror's page protection\n");
+                _exit(SA_CHILD_GUARD_QUERY);
+            }
+            cs.n = (u32)n;
+            guard_lift_all();   /* the transfer reads every page; the parent re-guards the spans */
+        }
+        const char *what = "info";
+        int bad = write_full(fd[1], &ci, sizeof ci);
+        if (!bad && ci.ok) { what = "code-guard spans"; bad = write_full(fd[1], &cs, sizeof cs); }
+        if (!bad && ci.ok) { what = "8 MB mirror"; bad = write_full(fd[1], gc_rdram, GC_RDRAM_SIZE); }
+        if (bad) {
+            int e = errno;
+            fprintf(stderr, "gcb standalone child: write of the %s to the parent failed: %s\n", what, strerror(e));
+            _exit(SA_CHILD_WRITE_FAILED);
+        }
         close(fd[1]);
         _exit(ci.ok ? 0 : 1);   /* the N64 threads are parked host threads: never unwind */
     }
     close(fd[1]);
+    const char *what = "info";
     int bad = read_full(fd[0], info, sizeof *info);
-    if (!bad && info->ok && read_full(fd[0], img, GC_RDRAM_SIZE)) bad = 1;
+    if (!bad && info->ok) { what = "code-guard spans"; bad = read_full(fd[0], spans, sizeof *spans); }
+    if (!bad && info->ok) { what = "8 MB mirror"; bad = read_full(fd[0], img, GC_RDRAM_SIZE); }
     close(fd[0]);
     int status = 0; waitpid(pid, &status, 0);
-    if (bad) { if (!info->error[0]) snprintf(info->error, sizeof info->error, "child died (status 0x%X)", status); info->ok = 0; return -1; }
+    if (!bad && spans->n > GCB_GUARD_SPANS) bad = 1;
+    if (bad) {
+        char why[96];
+        if (WIFSIGNALED(status)) snprintf(why, sizeof why, "killed by signal %d", WTERMSIG(status));
+        else if (WIFEXITED(status) && WEXITSTATUS(status) == SA_CHILD_WRITE_FAILED) snprintf(why, sizeof why, "exit %d: its write to the pipe failed (child's stderr)", SA_CHILD_WRITE_FAILED);
+        else if (WIFEXITED(status) && WEXITSTATUS(status) == SA_CHILD_GUARD_QUERY) snprintf(why, sizeof why, "exit %d: code-guard page query failed", SA_CHILD_GUARD_QUERY);
+        else if (WIFEXITED(status) && WEXITSTATUS(status) == 86) snprintf(why, sizeof why, "exit 86: code guard stop (child's stderr)");
+        else if (WIFEXITED(status)) snprintf(why, sizeof why, "exit %d", WEXITSTATUS(status));
+        else snprintf(why, sizeof why, "status 0x%X", status);
+        if (!info->error[0] || info->ok) snprintf(info->error, sizeof info->error, "standalone child: no %s from the child (%s)", what, why);
+        info->ok = 0;
+        return -1;
+    }
     return info->ok ? 0 : -1;
 }
 /* HOST: a few start states are kept in memory (the run is deterministic: the
  * same request gives the same bytes), so the self-tests' repeated loads of
  * one venue cost one boot. Requests with development pokes are not cached. */
-typedef struct { GcbStandaloneReq key; char res[512]; u8 *img; GcbStandaloneInfo info; unsigned long used; } SaCache;
+typedef struct { GcbStandaloneReq key; char res[512]; u8 *img; GcbStandaloneInfo info; SaSpans spans; unsigned long used; } SaCache;
 static SaCache g_sa_cache[6];
 static unsigned long g_sa_clock;
 static int sa_same(const SaCache *c, const char *res, const GcbStandaloneReq *rq)
@@ -1260,20 +1397,25 @@ static int sa_same(const SaCache *c, const char *res, const GcbStandaloneReq *rq
     return c->img && !strcmp(c->res, res) && k->stop == rq->stop && k->grid_delay == rq->grid_delay && k->max_fields == rq->max_fields
         && k->path == rq->path && k->venue == rq->venue && !memcmp(k->car, rq->car, sizeof k->car);
 }
-static const u8 *sa_image(const char *res, const GcbStandaloneReq *rq, GcbStandaloneInfo *info)
+static const u8 *sa_image(const char *res, const GcbStandaloneReq *rq, GcbStandaloneInfo *info, const SaSpans **spans)
 {
     int cache = rq->npokes == 0 && strlen(res) < sizeof g_sa_cache[0].res;
     if (cache)
         for (int i = 0; i < 6; i++)
-            if (sa_same(&g_sa_cache[i], res, rq)) { g_sa_cache[i].used = ++g_sa_clock; *info = g_sa_cache[i].info; return g_sa_cache[i].img; }
+            if (sa_same(&g_sa_cache[i], res, rq)) {
+                g_sa_cache[i].used = ++g_sa_clock; *info = g_sa_cache[i].info;
+                if (spans) *spans = &g_sa_cache[i].spans;
+                return g_sa_cache[i].img;
+            }
     int v = 0;
     for (int i = 1; i < 6; i++) if (g_sa_cache[i].used < g_sa_cache[v].used) v = i;
     SaCache *c = &g_sa_cache[v];
     if (!c->img) c->img = (u8 *)malloc(GC_RDRAM_SIZE);
     if (!c->img) { memset(info, 0, sizeof *info); snprintf(info->error, sizeof info->error, "out of memory"); return NULL; }
     c->used = 0; c->res[0] = 0;
-    if (sa_fork(res, rq, info, c->img) != 0) return NULL;
+    if (sa_fork(res, rq, info, c->img, &c->spans) != 0) return NULL;
     if (cache) { c->key = *rq; c->key.pokes = NULL; snprintf(c->res, sizeof c->res, "%s", res); c->info = *info; c->used = ++g_sa_clock; }
+    if (spans) *spans = &c->spans;
     return c->img;
 }
 /* HOST: at the stop point (a retrace hook) the boot's RCP may still hold the
@@ -1297,9 +1439,18 @@ static void sa_finish_inflight(void)
 }
 int gcb_standalone_start(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info)
 {
-    const u8 *img = sa_image(resources, rq, info);
+    const SaSpans *sp = NULL;
+    const u8 *img = sa_image(resources, rq, info, &sp);
     if (!img) return -1;
+    guard_lift_all();   /* the previous session's code pages */
     memcpy(gc_rdram, img, GC_RDRAM_SIZE);
+    /* the code pages the child's boot loaded and guarded, guarded again here */
+    if (sp && sp->n && gc_guard_enabled()) {
+        for (u32 i = 0; i < sp->n; i++) gc_guard_add(0x80000000u | sp->s[i].lo, sp->s[i].hi - sp->s[i].lo);
+        static int said;
+        if (!said++) fprintf(stderr, "[gcb] code guard: %u span(s), %ld bytes of code pages guarded in the session (from the start child)\n",
+                             sp->n, gc_guard_protected_bytes());
+    }
     if (rq->stop == GCB_SA_GRID) sa_finish_inflight();
     capture_keep();   /* a new session, as a load */
     return 0;
@@ -1309,7 +1460,7 @@ long gcb_standalone_read(const char *resources, const GcbStandaloneReq *rq, uint
     GcbStandaloneInfo info;
     u32 off = addr - 0x80000000u;
     if (len <= 0 || off >= GC_RDRAM_SIZE || off + (u32)len > GC_RDRAM_SIZE) return -1;
-    const u8 *img = sa_image(resources, rq, &info);
+    const u8 *img = sa_image(resources, rq, &info, NULL);
     if (!img) return -1;
     memcpy(out, img + off, (size_t)len);
     return len;
@@ -1361,7 +1512,7 @@ static void capture_keep(void)
     g_frame_drawn = 0; g_end_applied = 0; g_live_tick = 0; g_frame_phase = -1;
     g_session++;
     if (!g_capture) g_capture = (u8 *)malloc(GC_RDRAM_SIZE);
-    if (g_capture) memcpy(g_capture, gc_rdram, GC_RDRAM_SIZE);
+    if (g_capture) mirror_copy(g_capture);
     audio_resume();
 }
 static const u8 *hle_src(int src) { if (g_boot) return g_boot_img; return src == 1 || !g_capture ? gc_rdram : g_capture; }
@@ -1446,7 +1597,8 @@ void *gcb_hle_snapshot(void)
         return c;
     }
     int live = g_last_gfx_task != 0;
-    memcpy(c, hle_src(live ? 1 : 2), GC_RDRAM_SIZE);
+    const u8 *src = hle_src(live ? 1 : 2);
+    if (src == gc_rdram) mirror_copy(c); else memcpy(c, src, GC_RDRAM_SIZE);
     /* trailer: the live build's task + per-view emission range (object identity, docs/065 sec. 15)
      * + its 2D / HUD list range (never blended, docs/065 sec. 17) */
     uint32_t tr[8] = { live ? g_live_task : 0, live ? g_live_emit_a : 0, live ? g_live_emit_b : 0, 0x4C495645u,
@@ -1622,14 +1774,19 @@ void  gcb_checkpoint(int i, float p[3])
     for (int k = 0; k < 3; k++) p[k] = gc_rf32(e + CP_POS + 4 * k);
 }
 
-void gcb_hud_speed_digits(float v, char out[4]) { char d[3]; hud_speed_digits(v, d); memcpy(out, d, 3); out[3] = 0; }
-void gcb_hud_clock(float s, char out[10]) { hud_clock_chars(s, out); out[9] = 0; }
 
 /* FNV-1a 64 over the whole 8 MB mirror (tests: "nothing written back") */
 uint64_t gcb_mirror_hash(void)
 {
     uint64_t h = 1469598103934665603ull;
-    for (u32 i = 0; i < GC_RDRAM_SIZE; i++) { h ^= gc_rdram[i]; h *= 1099511628211ull; }
+    GuardSpan sp[GCB_GUARD_SPANS];
+    int n = guard_spans(sp, GCB_GUARD_SPANS), k = 0;
+    if (n < 0) { fprintf(stderr, "gcb: code guard: cannot query the mirror's page protection\n"); abort(); }
+    for (u32 i = 0; i < GC_RDRAM_SIZE; i++) {
+        while (k < n && i >= sp[k].hi) k++;
+        u8 b = (k < n && i >= sp[k].lo) ? 0 : gc_rdram[i];   /* guarded pages hold 0 (see guard_spans) */
+        h ^= b; h *= 1099511628211ull;
+    }
     return h;
 }
 float    gcb_rf32(uint32_t a) { return gc_rf32(a); }
@@ -1639,94 +1796,6 @@ void     gcb_wu8(uint32_t a, uint8_t v) { gc_w8(a, v); }
 uint8_t  gcb_ru8(uint32_t a) { return gc_r8(a); }
 int16_t  gcb_rs16(uint32_t a) { return (int16_t)gc_r16(a); }
 void     gcb_ws16(uint32_t a, int16_t v) { gc_w16(a, (u16)v); }
-
-/* ---- HUD ------------------------------------------------------------------ */
-static int32_t g_widths[8][128];
-static int g_font, g_color, g_spacing;
-static GcbText *g_txt; static int g_ntxt, g_maxtxt;
-void gcb_set_char_widths(int font, const int32_t w[128]) { if (font >= 0 && font < 8) memcpy(g_widths[font], w, sizeof g_widths[font]); }
-static s32 sk_set_font(void *u, s32 id) { s32 o = g_font; g_font = id; return o; }
-static s32 sk_char_width(void *u, s32 ch) { return (ch >= 0 && ch < 128 && g_font >= 0 && g_font < 8) ? g_widths[g_font][ch] + g_spacing : 8; }
-static void sk_hdr23(void *u, u8 *b2, u8 *b3) { *b2 = 0; *b3 = 0; }
-static s32 sk_spacing(void *u, s32 v) { s32 o = g_spacing; g_spacing = v; return o; }
-static void sk_color(void *u, s32 c) { g_color = c; }
-static void sk_draw(void *u, s16 x, s16 y, const char *str)
-{
-    if (g_ntxt >= g_maxtxt) return;
-    GcbText *t = &g_txt[g_ntxt++];
-    t->x = x; t->y = y; t->color = g_color; t->font = g_font;
-    strncpy(t->s, str, sizeof t->s - 1); t->s[sizeof t->s - 1] = 0;
-}
-static void sk_depth(void *u, f32 v) { }
-
-/* find the game's runtime HUD object whose element def calls `cb`
- * (defs @0x80114C54 stride 0x24, objects @0x80146210 stride 0x40) */
-static u32 hud_obj_for(u32 cb)
-{
-    for (int k = 0; k < 128; k++) {
-        u32 d = 0x80114C54u + (u32)k * 0x24u;
-        for (u32 o = 0; o < 0x24; o += 4) if (gc_r32(d + o) == cb) return 0x80146210u + (u32)k * 0x40u;
-    }
-    return 0;
-}
-
-int gcb_hud_text(GcbText *out, int max)
-{
-    static const HudTextSink sink = { 0, sk_set_font, sk_char_width, sk_hdr23, sk_spacing, sk_color, sk_draw, sk_depth };
-    g_txt = out; g_ntxt = 0; g_maxtxt = max;
-    u32 o1 = hud_obj_for(0x800EF8F4u), o2 = hud_obj_for(0x8010761Cu);
-    u32 j0 = gc_r32(HUD_A_JUSTIFY), j1 = gc_r32(HUD_A_JUSTIFY_V);
-    hud_speedo_digits(o1, &sink);      /* obj is not read by either body */
-    hud_elapsed_time(o2, &sink);
-    gc_w32(HUD_A_JUSTIFY, j0); gc_w32(HUD_A_JUSTIFY_V, j1);   /* HOST: no side effects */
-    return g_ntxt;
-}
-
-int gcb_hud_minimap(uint8_t *out, int max_bytes, int *size)
-{
-    /* HOST: the raster is run side-effect free. In a snapshot the MAP
-     * element's sprite may point at memory the frame has since reused (the
-     * HUD is not running), and rastering into it every frame corrupted
-     * track collision data (car fell through Track 1). So: save the bytes it
-     * writes, run 0x80109468, copy the texture out, restore everything. */
-    u32 obj = hud_obj_for(0x80109468u);
-    *size = 0;
-    if (!obj || gc_r32(obj + HUD_OBJ_SPRITE) < 0x80000000u) return 0;
-    int W = gc_rs16(obj + HUD_OBJ_SIZE);
-    if (W <= 0 || W > 128 || W * W > max_bytes) return 0;
-    u32 tex = gc_r32(gc_r32(obj + HUD_OBJ_SPRITE) + 0x18);
-    if (tex < 0x80000000u || !gc_addr_valid(tex, (u32)(W * W / 2))) return 0;
-    static u8 save_tex[128 * 64], save_obj[0x40];
-    u32 save_size = gc_r32(HUD_A_MAP_SIZE);
-    memcpy(save_tex, gc_ptr(tex, (u32)(W * W / 2)), (size_t)(W * W / 2));
-    memcpy(save_obj, gc_ptr(obj, 0x40), 0x40);
-    gc_w32(obj + HUD_OBJ_FLAGS, gc_r32(obj + HUD_OBJ_FLAGS) | 0x10u);   /* request redraw */
-    hud_minimap_raster(obj);
-    for (int r = 0; r < W; r++) for (int c = 0; c < W; c++) {
-        u8 b = gc_r8(tex + (u32)((r * W + c) / 2));
-        out[r * W + c] = (c & 1) ? (b & 0xF) : (b >> 4);
-    }
-    memcpy(gc_ptr(tex, (u32)(W * W / 2)), save_tex, (size_t)(W * W / 2));
-    memcpy(gc_ptr(obj, 0x40), save_obj, 0x40);
-    gc_w32(HUD_A_MAP_SIZE, save_size);
-    *size = W;
-    return W;
-}
-
-int gcb_minimap_project(float x, float z, int W, float *col, float *row)
-{
-    s32 dx = gc_rs16(HUD_A_MAP_MAX) - gc_rs16(HUD_A_MAP_MIN);
-    s32 dz = gc_rs16(HUD_A_MAP_MAX + 4) - gc_rs16(HUD_A_MAP_MIN + 4);
-    if (dx <= 0 || dz <= 0 || W <= 8) return 0;
-    s32 sx, sz;
-    if (dz < dx) { sx = W - 8; sz = dz * sx / dx; } else { sz = W - 8; sx = dx * sz / dz; }
-    s32 ox = (W - sx - 8) / 2 + 4, oz = (W - sz - 8) / 2 + 4;
-    float c = (x - gc_rs16(HUD_A_MAP_MIN)) * sx / dx + ox;
-    float r = (z - gc_rs16(HUD_A_MAP_MIN + 4)) * sz / dz + oz;
-    if (gc_rs8(HUD_A_MIRROR) == 0) c = W - c - 1;
-    *col = c; *row = (float)W - r - 1;   /* texture row as stored (see raster: w - a2 - 1) */
-    return 1;
-}
 
 int gcb_car_body(int slot) { return gc_r8(0x80153E88u + (u32)slot * 8u + 1u); }
 int gcb_track_id(void) { return (s16)gc_r16(RACE_CP_HDR); }
@@ -1760,4 +1829,133 @@ int8_t gcb_autopilot_stick(int ahead)
     float k = a * 2.5f; if (k > 1) k = 1;
     float s = (side > 0 ? 1.0f : -1.0f) * k * 80.0f;   /* sign checked on a full Track 1 lap */
     return (int8_t)s;
+}
+
+/* ======================================================================
+ * DEV-ONLY PROTOTYPE, NOT ORIGINAL GAME BEHAVIOUR ("xtrack", docs/094).
+ * Env RUSH_XTRACK=sf (app side, Game.swift / GameCore.swift): after the game's
+ * own TRACK 1 race load, the road (collision) resource is swapped for the
+ * converted arcade TRACK8 road (tools/xtrack/road_convert.py output), exactly
+ * as tools/xtrack/drive_cmp.c does (= the loader 0x800AB638 re-pointing the
+ * road globals), every car's ground caches are cleared and the player is put
+ * at converted segment 0 (= arcade PATH loop node 14) heading along the loop.
+ * Laps / checkpoints / AI route are track1's and do not fit (accepted).
+ * Nothing here runs unless gcb_xtrack_apply is called.
+ * ====================================================================== */
+static u32 xt_find_free(u32 need, u32 lo, u32 hi)
+{
+    u32 run = 0, start = 0;
+    for (u32 a = lo; a < hi; a += 16) {
+        int z = 1;
+        for (int k = 0; k < 16; k++) if (gc_rdram[(a & 0x7FFFFF) + k]) { z = 0; break; }
+        if (z) { if (!run) start = a; run += 16; if (run >= need) return start; }
+        else run = 0;
+    }
+    return 0;
+}
+
+static float xt_eye[3]; static int xt_eye_ok;
+static u32 xt_base;   /* road header written by the last gcb_xtrack_apply */
+/* 1 while the live road header is still the swapped one (a new race load re-points it) */
+int gcb_xtrack_active(void) { return xt_base && gc_r32(0x801526DC) == xt_base; }
+static int xt_cull_hook(int vp, const float eye[3], int rom_force_all)
+{
+    if (vp == 0) { xt_eye[0] = eye[0]; xt_eye[1] = eye[1]; xt_eye[2] = eye[2]; xt_eye_ok = 1; }
+    return rdl_host_scenery_cull_rom(vp, eye, rom_force_all);
+}
+/* camera eye (world) of the last view-0 scene build; 0 = none yet (dev-only) */
+int gcb_xtrack_eye(float out[3]) { out[0] = xt_eye[0]; out[1] = xt_eye[1]; out[2] = xt_eye[2]; return xt_eye_ok; }
+
+static u32 xt_segs; static int xt_nseg, xt_col = 2; static float xt_M0[9];
+/* put car i at converted segment s (origin = road centre, +4 ft), heading along the segment
+ * (frame row 2), velocity 0: the player's start matrix M0 rotated about world y.
+ * Forward = -(M column xt_col), measured headless (tools/xtrack/proto_drive.c). */
+static void xt_place(int i, int s, float p[3])
+{
+    u32 sg = xt_segs + (u32)s * 132u;
+    float o[3], fw[3];
+    for (int k = 0; k < 3; k++) { o[k] = gc_rf32(sg + 4 * k); fw[k] = gc_rf32(sg + 12 + 24 + 4 * k); }
+    float yaw_t = atan2f(fw[0], fw[2]);
+    float yaw_c = atan2f(-xt_M0[xt_col], -xt_M0[6 + xt_col]);
+    float d = yaw_t - yaw_c, cs = cosf(d), sn = sinf(d), M[9];
+    for (int j = 0; j < 3; j++) {
+        float x = xt_M0[j], y = xt_M0[3 + j], z = xt_M0[6 + j];
+        M[j] = cs * x + sn * z; M[3 + j] = y; M[6 + j] = -sn * x + cs * z;
+    }
+    p[0] = o[0]; p[1] = o[1] + 4.0f; p[2] = o[2];
+    gcb_place_car(i, p, M);
+}
+
+/* DEV-ONLY prototype guard, once per tick while the swap is active: the game's own reset /
+ * respawn still uses TRACK 1's route (phase 2 of docs/094 is open), which throws the car to
+ * track1 coordinates (air / void in the SF course). When the player is > 150 ft (horizontal)
+ * from the polyline of converted segment origins, or > 60 ft below it, it is snapped to the
+ * nearest segment, heading along the loop. Returns 1 when it snapped. */
+int gcb_xtrack_guard(void)
+{
+    if (!gcb_xtrack_active() || !xt_nseg) return 0;
+    int pc = gcb_player_car(); GcbCar c; gcb_car(pc, &c);
+    int best = 0; float bd = 1e30f;
+    float by = 0;
+    for (int s = 0; s < xt_nseg; s++) {   /* horizontal distance to the polyline origin(s) -> origin(s+1) */
+        u32 a = xt_segs + (u32)s * 132u, b = xt_segs + (u32)((s + 1) % xt_nseg) * 132u;
+        float ax = gc_rf32(a), az = gc_rf32(a + 8), bx = gc_rf32(b), bz = gc_rf32(b + 8);
+        float ux = bx - ax, uz = bz - az, L = ux * ux + uz * uz, t = 0;
+        if (L > 1e-3f) { t = ((c.pos[0] - ax) * ux + (c.pos[2] - az) * uz) / L; t = t < 0 ? 0 : t > 1 ? 1 : t; }
+        float dx = ax + t * ux - c.pos[0], dz = az + t * uz - c.pos[2], d = dx * dx + dz * dz;
+        if (d == d && d < bd) { bd = d; best = s; by = gc_rf32(a + 4) + t * (gc_rf32(b + 4) - gc_rf32(a + 4)); }
+    }
+    if (bd > 150.f * 150.f || c.pos[1] < by - 60.f) {
+        float p[3]; xt_place(pc, best, p);
+        fprintf(stderr, "[xtrack] guard: player at (%.0f %.0f %.0f) off the course -> segment %d (%.0f %.0f %.0f)\n",
+                c.pos[0], c.pos[1], c.pos[2], best, p[0], p[1], p[2]);
+        return 1;
+    }
+    return 0;
+}
+
+int gcb_xtrack_apply(const char *road_bin)
+{
+    FILE *f = fopen(road_bin, "rb");
+    if (!f) { fprintf(stderr, "[xtrack] cannot open %s\n", road_bin); return -1; }
+    static u8 buf[4u << 20]; long n = (long)fread(buf, 1, sizeof buf, f); fclose(f);
+    if (n < 16) return -2;
+    u32 flen = (u32)((n + 15) & ~15);
+    u32 base = xt_find_free(flen + 0x10000, 0x80200000u, 0x80800000u);
+    if (!base) { fprintf(stderr, "[xtrack] no free RDRAM range for %u bytes\n", flen); return -3; }
+    base += 0x8000;
+    memcpy(gc_rdram + (base & 0x7FFFFF), buf, (size_t)n);
+    /* = func_800AB638 with D_801526DC = base (tools/xtrack/drive_cmp.c point_road) */
+    u8 *h = gc_rdram + (base & 0x7FFFFF);
+    u32 c[6]; for (int i = 0; i < 6; i++) c[i] = (u32)h[2 * i] << 8 | h[2 * i + 1];
+    u32 segs = base + 16, nodes = segs + c[0] * 132, polys = nodes + c[1] * 20, verts = polys + c[2] * 24;
+    u32 movers = verts + c[3] * 8, vidx = movers + c[4] * 32, plist = vidx + c[5];
+    gc_w32(0x801526DC, base); gc_w32(0x801526F0, base); gc_w32(0x80152034, segs); gc_w32(0x80124EEC, nodes);
+    gc_w32(0x801497F8, polys); gc_w32(0x8015201C, verts); gc_w32(0x801525EC, movers); gc_w16(0x8015267C, (u16)c[4]);
+    gc_w32(0x80152568, vidx); gc_w32(0x80152460, plist);
+    int ncars = gcb_num_cars(), pc = gcb_player_car();
+    for (int i = 0; i < 8; i++) {   /* ground caches (drive_cmp clear_caches) */
+        u32 car = car_addr(i);
+        for (int w = 0; w < 4; w++) { gc_w32(car + 0x3A0 + 4 * w, 0); gc_w16(car + 0x5A0 + 2 * w, 0); }
+        gc_w32(car + 0x648, 0);
+    }
+    /* start pose: segment 0 origin (road centre), heading along the loop */
+    GcbCar pcar; gcb_car(pc, &pcar);
+    const char *fa = getenv("RUSH_XTRACK_FWD");   /* dev knob: which M column is "forward" (default 2) */
+    xt_col = fa ? atoi(fa) : 2;
+    memcpy(xt_M0, pcar.M, sizeof xt_M0);
+    xt_segs = segs; xt_nseg = (int)c[0];
+    float p[3]; xt_place(pc, 0, p);
+    /* the other cars stay out of the way (AI is off in the app's standalone xtrack mode):
+     * parked far below the course */
+    for (int i = 0; i < ncars && i < 8; i++) if (i != pc) {
+        GcbCar oc; gcb_car(i, &oc);
+        float q[3] = { p[0] + 20.0f * (float)i, -5000.0f, p[2] };
+        gcb_place_car(i, q, oc.M);
+    }
+    rdl_scenery_cull_hook = xt_cull_hook;
+    xt_base = base;
+    fprintf(stderr, "[xtrack] DEV PROTOTYPE (not original): road %s (%ld B) at 0x%08X, %u segs %u polys; player car %d at (%.1f %.1f %.1f)\n",
+            road_bin, n, base, c[0], c[2], pc, p[0], p[1], p[2]);
+    return 0;
 }

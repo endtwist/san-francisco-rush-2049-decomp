@@ -16,7 +16,8 @@ GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/wave2-musyx/test"
 mkdir -p "$B"
-JOBS=${W2_JOBS:-$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1)}
+JOBS_NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$JOBS_NCPU" -gt "$M" ] && JOBS_NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
+JOBS=${W2_JOBS:-$JOBS_NCPU}
 echo "== build (musyx oracle) =="
 if ! make -s -C "$D" -j"$JOBS" BUILD="$B" oracle lib >"$B/build.log" 2>&1; then
   tail -30 "$B/build.log"; echo "FAIL wave2-musyx: build failed ($B/build.log)"; exit 1
@@ -68,7 +69,10 @@ echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated)
 # the MusyX engine paths no capture reaches (SoundMacro VM + command handlers, sample-cache
 # list); only the shared driver implements patch=. + cases_boot.txt / cases_boot_designed.txt:
 # the start-up path and the sound-command thread func_800992AC (inject=, docs/063 sec. 11)
-M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" musyx "$D" "$B" -- "$D/cases.txt" "$D/cases_entry.txt" "$D/cases_designed.txt" "$D/cases_boot.txt" "$D/cases_boot_designed.txt" -- -a "$D/ipa_maps.txt" || rc=1
+# + test/cases_designed_audio12.txt (docs/086): designed boundary / poison variants of real
+#   dumps and entry captures for the surviving mutants and VACUOUS functions
+#   + test/cases_designed_audio12_cc.txt (tools/port2/musyx/designed_audio12.py): controller states
+M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" musyx "$D" "$B" -- "$D/cases.txt" "$D/cases_entry.txt" "$D/cases_designed.txt" "$D/cases_boot.txt" "$D/cases_boot_designed.txt" "$D/test/cases_designed_audio12.txt" "$D/test/cases_designed_audio12_cc.txt" -- -a "$D/ipa_maps.txt" || rc=1
 # high-level mixer (docs/063): fixture checks + the mixer mutants (release decay constant,
 # multi-wrap loop modulo, sinc vs cubic at 48 kHz) that its test must kill; archived fixtures
 echo "== audio mixer (gamecore/audio/test.sh: fixtures + 6 mixer mutants) =="

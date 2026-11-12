@@ -21,8 +21,11 @@ Regenerate everything: `python3 export_all.py` (31 assets from dumps/). Stunt/ob
 - `doc062_tables.py` prints the docs/062 tables; `fixtures/mip_summary_last.json` written by t_reextract.
 
 ## docs/062 second pass (2026-11-08) — sec. 7-12
-- Resources: exporters write the single resources folder `Rush2049-Mac/Resources` (`meshes/<name>_mesh.json`,
-  `meshes/<name>_textures.json` with `png`, `textures/<KEY>.png`), paths in `paths.py`.
+- Resources: exporters write the textures into the app's single resources folder `Rush2049-Mac/Resources`
+  (`textures/<KEY>.png`, `textures/aliases.json`) and the meshes into `tools/content/meshes/` (`<name>_mesh.json`,
+  `<name>_textures.json` with `png` = `textures/<KEY>.png` relative to the resources folder, `<name>_aliases.json`;
+  moved out of `Rush2049-Mac/Resources/meshes/` in batch 12: the app does not read them, docs/056 sec. 9 "App
+  cleanup", docs/084), paths in `paths.py`.
 - Captures archived under `dumps/content/` (rice/{user,content,stunt}, shots/{content,stunt}); tests read them.
 - `material.py` + `observe.py`: per-triangle material (`m`) from the render state the frame DL gives each object
   (blend/translucency, alpha compare, depth, fog, texgen, combiner); GLB alphaMode + extras.

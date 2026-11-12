@@ -256,7 +256,7 @@ def main():
     if not a or a[0].startswith('-'):
         sys.exit(__doc__)
     per = int(a[a.index('--per') + 1]) if '--per' in a else 8
-    jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else os.cpu_count()
+    jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4")))
     want = a[a.index('--names') + 1].split(',') if '--names' in a else None
     for b in a[0].split(','):
         t0 = time.time()

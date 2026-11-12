@@ -40,7 +40,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         mtkView.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         mtkView.framebufferOnly = false          // in-app screenshots read the drawable back
         // display rate = the screen's (ProMotion 120 Hz): ticks are scheduled by wall time
-        // (Game.update, 60 Hz sim) and cars/camera are drawn interpolated (Interp.swift)
+        // (Game.update, 60 Hz sim) and the game frames are drawn blended (HLEView draw-time interpolation)
         mtkView.preferredFramesPerSecond = max(60, screen.maximumFramesPerSecond)
         Screenshotter.shared.view = mtkView
         
@@ -81,7 +81,7 @@ extension AppDelegate: MTKViewDelegate {
     func draw(in view: MTKView) {
         game.update()                       // reads held keys + key-down edges since the last frame
         input.update()                      // then clear the edges
-        game.renderer.render(view, deltaTime: 1.0/60.0)
+        game.renderer.render(view)
     }
     
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}

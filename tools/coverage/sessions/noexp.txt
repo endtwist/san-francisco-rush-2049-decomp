@@ -1,0 +1,19 @@
+# No Expansion Pak (4 MB boot, `#cfg DisableExtraMem=True`; docs/083 sec. 4 row 3, recommendation 1; batch 12, docs/085):
+# power-on to the main menu and one 1P SINGLE RACE on TRACK 1 (autopilot, ~60 s), pause -> QUIT.
+# docs/083 sec. 6 validated the boot part (audio shutdown 0x800C8918, MusyX re-init path of 0x800A5D34).
+#cfg DisableExtraMem=True
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mode1p.inc
+shot noexp_mode
+@include _track_car_go.inc
+phase race
+auto 0 -1 10
+wait 1800
+shot noexp_race
+auto 0 0
+phase pause_quit
+@include _pause_quit.inc
+phase after
+wait 300
+shot noexp_after
+quit

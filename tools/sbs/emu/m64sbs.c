@@ -49,6 +49,7 @@ static void (*sbs_watch)(uint32_t, uint32_t, FILE *);
 static void (*sbs_set_frame)(uint32_t);
 static volatile uint32_t *sbs_vi_count;
 static void (*sbs_calllog)(FILE *, const uint32_t *, int);
+static void (*sbs_now)(uint32_t *, uint32_t *);
 static void (*sbs_stackdump)(FILE *);
 static FILE *oslog_f;
 
@@ -171,7 +172,9 @@ static const uint32_t sync_targets[] = { 0x800FD464u /* game_loop */, 0x80001350
     /* resource requests and the venue loader (where the game thread hands work to the loader thread) */
     0x80097798u /* resource_request */, 0x800BB9B0u /* race_load_venue */,
     0x800E6AF8u /* race_sim_step: sim thread only, its order against the game thread's points */,
-    0x8008ABE4u /* the audio thread's per-frame MusyX work (thread 0x80035260): its order, as the sim's */ };
+    0x8008ABE4u /* the audio thread's per-frame MusyX work (thread 0x80035260): its order, as the sim's */,
+    0x80009854u /* osContGetReadData on the sim thread: its pad read's SI completed (docs/089 D10) */,
+    0x8000BE70u /* osAiSetNextBuffer on the AI thread (one per AI interrupt): when the AI interrupts came (docs/089 D7) */ };
 static FILE *sync_f;
 static void on_game_loop(uint32_t target);
 /* message operations sync only on the game thread (OSThread 0x800344E0): where it blocks or hands
@@ -188,6 +191,11 @@ static void on_sync(uint32_t target, uint32_t pc)
      * delivers at the same VI anyway; a busy wait there would starve the loader (docs/081 sec. 3) */
     if (target == 0x800E6AF8u) { if (thr == 0x80034840u && sync_f) fprintf(sync_f, "%08X %u %u %08X\n", target, *sbs_vi_count, sbsn, thr); return; }
     if (target == 0x8008ABE4u) { if (thr == 0x80035260u && sync_f) fprintf(sync_f, "%08X %u %u %08X\n", target, *sbs_vi_count, sbsn, thr); return; }
+    if (target == 0x8000BE70u) {   /* "8000BE70 vi n thread togo": togo = COUNT until the next VI interrupt */
+        if (thr == 0x80038040u && sync_f && sbs_now) { uint32_t c, nv; sbs_now(&c, &nv); fprintf(sync_f, "%08X %u %u %08X %u\n", target, *sbs_vi_count, sbsn, thr, nv - c); }
+        return;
+    }
+    if (target == 0x80009854u) { if (thr == 0x80034840u && sync_f) fprintf(sync_f, "%08X %u %u %08X\n", target, *sbs_vi_count, sbsn, thr); return; }
     if (thr != 0x800344E0u) return;
     if (sync_f) fprintf(sync_f, "%08X %u %u %08X\n", target, *sbs_vi_count, sbsn, thr);
     if (target == 0x800FD464u) on_game_loop(target);
@@ -348,7 +356,7 @@ int main(int argc, char **argv)
     pfn_CoreAttachPlugin Attach = sym(core, "CoreAttachPlugin");
     MemGetPointer = sym(core, "DebugMemGetPointer");
     sbs_set_call_cb = sym(core, "sbs_set_call_cb"); sbs_watch = sym(core, "sbs_watch"); sbs_set_frame = sym(core, "sbs_set_frame"); sbs_vi_count = sym(core, "sbs_vi_count");
-    sbs_calllog = sym(core, "sbs_calllog"); sbs_stackdump = sym(core, "sbs_stackdump");
+    sbs_calllog = sym(core, "sbs_calllog"); sbs_now = sym(core, "sbs_now"); sbs_stackdump = sym(core, "sbs_stackdump");
     if (getenv("SBS_CALLS")) {   /* SBS_CALLS="A,B,..": log every call to those addresses -> OUT/calls.txt */
         static uint32_t t[32]; int n = 0; const char *c = getenv("SBS_CALLS");
         while (*c && n < 32) { char *e; t[n++] = (uint32_t)strtoul(c, &e, 16); if (e == c) break; c = *e == ',' ? e + 1 : e; }

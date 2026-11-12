@@ -341,6 +341,51 @@ Findings:
 - `test/oracle_fe10.c` decoded branch coverage from the last case's snapshot, which may hold the other overlay
   image ("branches 0"); it now decodes from each target's own first dump.
 
+#### 11.1.2 SELECT TRACK / car select / CHEATS groups per function (batch 12, docs/087)
+
+Per-function measurement (`test/mutate_fe10.py --file F --targets T --funcs BODY,HELPERS --per 60 --seed 7`: only that
+function's body and its own static helpers mutated, only its oracle target run). Oracle / outcomes / dumps over the
+batch-12 case set (the sec. 6 cases + the second base states c05 / v06 of `dumps/load10/emu`), `dumps/fe12/fe10_oracle_full.txt`.
+Level: V3 = oracle identical, outcomes >= 80 %, >= 2 dumps, mutation >= 80 %; V2 without the mutation; else V1.
+
+| addr | function (target) | oracle | branch outcomes | dumps | mutation (function) | level |
+|---|---|---|---|---|---|---|
+| 0x8038A634 | fe_track_light (`tf_light`) | 63/63 | 14/14 = 100.0 % (of 30; 16 HWONLY) | 3 | 60/60 = 100.0 % | V3 (16 HWONLY excluded) |
+| 0x8038A820 | fe_track_venue_draw (`tf_venue_draw`) | 70/70 | 71/72 = 98.6 % | 3 | 59/60 = 98.3 % | V3 |
+| 0x8038ACB0 | fe_track_row_ok (`tracksetup_row_ok`) | 237/237 | 38/38 = 100.0 % | 3 | 60/60 = 100.0 % | V3 |
+| 0x8038AE50 | fe_track_snd_stop (`tf_snd_stop`) | 12/12 | 4/4 = 100.0 % | 3 | 12/12 = 100.0 % | V3 |
+| 0x8038AEB0 | fe_track_venue_load (`tf_venue_load`) | 89/89 | 48/48 = 100.0 % | 3 | 60/60 = 100.0 % | V3 |
+| 0x8038B388 | fe_track_snd_release (`tf_snd_release`) | 17/17 | 6/6 = 100.0 % | 3 | 10/11 = 90.9 % | V3 |
+| 0x8038B3EC | fe_track_venue_anim (`tf_venue_anim`) | 81/81 | 25/28 = 89.3 % | 3 | 57/59 = 96.6 % | V3 |
+| 0x8038B834 | fe_track_venue_ok (`tracksetup_venue_ok`) | 192/192 | 18/18 = 100.0 % | 3 | 20/21 = 95.2 % | V3 |
+| 0x8038B940 | fe_track_leave (`track_leave`) | 30/30 | 26/32 = 81.2 % | 3 | 58/60 = 96.7 % | V3 |
+| 0x8038BBB4 | fe_track_rows (`tf_rows`) | 102/102 | 80/88 = 90.9 % | 3 | 57/60 = 95.0 % | V3 |
+| 0x8038C5EC | fe_track_frame (`tf_frame`) | 136/136 | 35/36 = 97.2 % | 3 | 60/60 = 100.0 % | V3 |
+| 0x8038C93C | fe_track_screen_objects (`tracksetup_objects`) | 29/29 | 10/10 = 100.0 % | 3 | 60/60 = 100.0 % | V3 |
+| 0x8038CD14 | fe_track_venue_models (`tracksetup_models`) | 46/46 | 74/95 = 77.9 % (of 96; 1 HWONLY) | 2 | 56/60 = 93.3 % | V1 (1 HWONLY excluded) |
+| 0x8038DFEC | fe_track_setup (`tracksetup`) | 151/151 | 58/60 = 96.7 % | 3 | 58/60 = 96.7 % | V3 |
+| 0x8038E5DC | fe_track_screen (`track`) | 672/672 | 228/228 = 100.0 % | 3 | 56/59 = 94.9 % | V3 |
+| 0x80390A28 | fe_car_wheels (`carwheels`) | 30/30 | 8/8 = 100.0 % | 3 | 46/46 = 100.0 % | V3 |
+| 0x80390BC0 | fe_car_snd_alloc (`carsnd`) | 22/22 | 18/18 = 100.0 % | 3 | 59/60 = 98.3 % | V3 |
+| 0x80390D2C | fe_car_snd_release (`carsndrel`) | 17/17 | 5/8 = 62.5 % | 3 | 20/22 = 90.9 % | V1 |
+| 0x80390DCC | fe_car_model (`carmodel`) | 72/72 | 60/60 = 100.0 % | 3 | 58/60 = 96.7 % | V3 |
+| 0x80391470 | fe_car_80391470 (`car_1470`) | 6/6 | 2/2 = 100.0 % | 3 | 59/59 = 100.0 % | V3 |
+| 0x8039156C | fe_car_8039156C (`car_156c`) | 6/6 | 4/4 = 100.0 % | 3 | 25/25 = 100.0 % | V3 |
+| 0x8039C910 | fe_cheats_screen (`cheats`) | 408/408 | 58/58 = 100.0 % | 3 | 54/55 = 98.2 % | V3 |
+| 0x8039D05C | fe_car_leave (`car_leave`) | 28/28 | 34/34 = 100.0 % | 3 | 55/60 = 91.7 % | V3 |
+| 0x8039D300 | fe_car_8039D300 (`car_d300`) | 21/21 | 2/2 = 100.0 % | 3 | 60/60 = 100.0 % | V3 |
+| 0x8039D494 | fe_car_8039D494 (`car_d494`) | 351/351 | 70/70 = 100.0 % | 3 | 59/60 = 98.3 % | V3 |
+| 0x8039D6A4 | fe_car_8039D6A4 (`car_d6a4`) | 128/128 | 74/82 = 90.2 % | 3 | 52/60 = 86.7 % | V3 |
+| 0x8039E200 | fe_car_8039E200 (`car_e200`) | 736/736 | 52/52 = 100.0 % | 3 | 55/58 = 94.8 % | V3 |
+| 0x8039E3BC | fe_car_8039E3BC (`car_e3bc`) | 28/28 | 4/4 = 100.0 % | 3 | 18/18 = 100.0 % | V3 |
+| 0x8039E444 | fe_car_stats (`carstats`) | 40/40 | 54/58 = 93.1 % | 3 | 42/56 = 75.0 % | V2 |
+| 0x8039ED20 | fe_car_tint (`cartint`) | 18/18 | 6/6 = 100.0 % | 3 | 20/26 = 76.9 % | V2 |
+| 0x8039EF08 | fe_car_frame (`carfrm`) | 191/191 | 115/128 = 89.8 % | 4 | 51/60 = 85.0 % | V3 |
+| 0x8039FF04 | fe_car_8039FF04 (`car_ff04`) | 32/32 | 24/24 = 100.0 % | 3 | 57/60 = 95.0 % | V3 |
+| 0x803A0498 | fe_car_803A0498 (`car_ghosts`) | 161/161 | 239/264 = 90.5 % | 3 | 52/59 = 88.1 % | V3 |
+| 0x803A0FD8 | fe_car_setup (`carsetup`) | 155/155 | 91/96 = 94.8 % | 5 | 60/60 = 100.0 % | V3 |
+| 0x803A1EAC | fe_car_screen (`car`) | 988/988 | 287/292 = 98.3 % | 3 | 55/58 = 94.8 % | V3 |
+
 ### 11.2 sbs D5 (race1p frame 327, byte 0x802F114F): stack residue on the SELECT TRACK set-up frame
 
 The alpha byte 0x8038A820 copies from its sp+0x4C word (sec. 3, `stack_residue()`) is the game thread's word

@@ -11,7 +11,7 @@ import Metal
 // GO comes ~3.5 s after the first race frame):
 //   OLD-DECOMP = the pre-fix RushPhysics harness trajectory (docs/028); the
 //          old Swift approximation column was removed with Sources/Physics
-//          (invented behaviour, moved to Legacy/, docs/061 sec. 0)
+//          (invented behaviour, moved to Legacy/ and deleted in batch 12, docs/061 sec. 0)
 //   ROM  = gamecore (decompiled per-car update on the RDRAM mirror)
 //   HAND = gamecore with gamecore/physics hand ports for car_pre_phase and
 //          car_integrate (GCB_STEP_HANDPHYS) — must equal ROM bit for bit.
@@ -66,92 +66,119 @@ enum SelfTest {
     }
 }
 
-// MARK: - RUSH_SELFTEST=interp: render interpolation (Interp.swift, presentation only)
+// MARK: - RUSH_SELFTEST=interp: the live view's draw-time interpolation clock (docs/084 sec. 1)
 //
-// Real ticks on Track 2 (the game's own start, docs/075; AI on, full gas, ticked
-// to GO = state 0x400000 first, so that every car drives): every car's pose is
-// recorded after each tick exactly as Game.updateRace does. Checks:
-//   1. update cadence seen in the mirror: the player changes every tick, each
-//      AI car every 2nd tick (race_sim_step round-robin with double dt);
-//   2. blend endpoints: f = 0 gives the previous update's pose, f -> 1 the newest
-//      (player: T = t1 + frac; AI: over its own 2-tick interval);
-//   3. mid-interval positions lie on the segment between the two updates and
-//      orientation stays orthonormal;
-//   4. nothing is written back: the mirror is byte-identical with and without
-//      querying interpolated poses (run twice, compare final car states).
+// Ported to the live renderer when the extracted-mesh view and its per-car pose
+// interpolator were removed (docs/056 sec. 9 "One renderer", docs/084). The
+// blending of the game's own vertices is RUSH_SELFTEST=hleinterp; this test covers
+// the part HLEView adds on the display side: LiveBlendClock (Renderer.swift, the
+// same code the view runs) fed with the real live frames of a session.
+// Real ticks on Track 2 (the game's own start, docs/075; AI on, full gas, ticked to
+// GO = state 0x400000 first), live frame build on, 240 ticks; after every tick the
+// app's probe (gcb_hle_probe, as HLEView.update) and a 120 Hz display (two
+// refreshes per tick: T = gcb ticks + 0 and + 0.5). Checks:
+//   1. cadence: a new live game frame every 2nd tick (the game frame = 2 sim
+//      ticks, docs/064), all of them source 1 (LIVE) of one session;
+//   2. endpoints with no arrival lag (frames pushed when they end): f = 0 at the
+//      newest frame's end tick, f = 1 one frame interval later; f in [0, 1] and
+//      non-decreasing between frames;
+//   3. arrival lag: frames pushed 1.5 ticks after they end (a slow off-thread
+//      build): the lag estimate converges to 1.5 and each pair then starts at
+//      f = 0 (+- 0.05) instead of jumping;
+//   4. sessions never blend: after a new start (core.load) the first pair across
+//      the two sessions is not pairable (factor nil);
+//   5. presentation only: all 8 MB of the mirror (FNV-1a 64) identical after every
+//      tick with and without the probes / clock queries, plus a control run.
 extension SelfTest {
     static func interp() -> Int32 {
         let core = GameCore.shared
-        var runNo = 0
-        func run(query: Bool) -> (ok: Bool, final: [SIMD3<Float>], hashes: [UInt64], log: String) {
-            runNo += 1
-            guard core.load(venue: allVenues[1], car: 0) else { return (false, [], [], "load failed") }
+        typealias Stamp = LiveBlendClock.Stamp
+        struct Out { var hashes: [UInt64] = []; var stamps: [Stamp] = []; var ok = true; var log = "" }
+        func run(query: Bool, lag: Double) -> Out? {
+            guard let v = allVenues.first(where: { $0.key == "track2" }), core.load(venue: v, car: 0) else { return nil }
             core.aiEnabled = true
+            gcb_live_enable(1)
             for _ in 0..<900 where gcb_ru32(0x801174B4) & 0x400000 == 0 { core.setPad(buttons: N64Button.A, sx: 0, sy: 0); core.step() }
-            core.frame = 0
-            var hashes: [UInt64] = [gcb_mirror_hash()]
-            core.aiEnabled = true
-            let ip = PoseInterpolator()
-            var lastChange = [Int: [Int]]()
-            var ok = true, log = ""
-            func rec() {
-                for i in 0..<core.numCars {
-                    let c = core.car(i)
-                    ip.record(i, PoseSample(pos: c.pos, fwd: c.fwd, left: c.left, up: c.up), tick: Double(core.frame))
-                }
-            }
-            rec()
-            var prevPos = (0..<core.numCars).map { core.car($0).pos }
-            for _ in 0..<120 {
-                core.setPad(buttons: N64Button.A, sx: 0, sy: 0); core.step(); rec()
-                for i in 0..<core.numCars {
-                    let p = core.car(i).pos
-                    if p != prevPos[i] { lastChange[i, default: []].append(core.frame) }
-                    prevPos[i] = p
-                }
+            var o = Out()
+            o.hashes.append(gcb_mirror_hash())
+            var clk = LiveBlendClock()
+            var lastTick = gcb_live_frame_tick()
+            var pending: [Stamp] = []          // frames "being built" (arrival lag)
+            var prevF: Double? = nil
+            var pairs = 0, starts: [Double] = []
+            for _ in 0..<240 {
+                core.setPad(buttons: N64Button.A, sx: 0, sy: 0); core.step()
                 if query {
-                    for i in 0..<core.numCars {
-                        let cur = core.car(i)
-                        let T1 = Double(core.frame)
-                        guard let a = ip.pose(i, at: T1 + 1e-9), let b = ip.pose(i, at: T1 + 100) else { continue }
-                        // f -> 1 far ahead: newest pose exactly
-                        if b.pos != cur.pos { ok = false; log += "car \(i): f=1 pose != mirror\n" }
-                        // mid-interval: on the segment, orthonormal axes
-                        if let m = ip.pose(i, at: T1 + 0.5) {
-                            let d1 = simd_length(m.pos - a.pos) + simd_length(b.pos - m.pos), d0 = simd_length(b.pos - a.pos)
-                            if abs(d1 - d0) > 1e-3 * max(1, d0) { ok = false; log += "car \(i): mid not on segment\n" }
-                            let o = abs(simd_dot(m.fwd, m.left)) + abs(simd_dot(m.fwd, m.up)) + abs(simd_length(m.fwd) - 1)
-                            if o > 1e-3 { ok = false; log += "car \(i): axes not orthonormal (\(o))\n" }
+                    let tk = gcb_live_frame_tick()
+                    var h: UInt64 = 0, task: UInt32 = 0, src: Int32 = 0
+                    let draws = gcb_hle_probe(&h, &task, &src)      // the view's probe, every refresh in live mode
+                    if tk != lastTick {
+                        lastTick = tk
+                        if draws <= 0 || src != 1 { o.ok = false; o.log += "interp: live frame at tick \(tk): probe draws \(draws) source \(src) (want LIVE)\n" }
+                        let st = Stamp(tick: tk, source: src, session: gcb_session())
+                        o.stamps.append(st)
+                        pending.append(st)
+                    }
+                    for half in [0.0, 0.5] {                         // two display refreshes per tick (120 Hz)
+                        let T = Double(gcb_ticks()) + half
+                        clk.present(T)
+                        while let f = pending.first, Double(f.tick) + lag <= T + 1e-9 {
+                            // the outgoing pair reaches f = 1 one frame interval (+ the lag) after its newer frame ended
+                            if clk.pairable, let p = clk.prev, let c = clk.cur, let k1 = clk.factor(at: Double(2 * c.tick - p.tick) + clk.arrivalLag), abs(k1 - 1) > 1e-9 {
+                                o.ok = false; o.log += "interp: f one interval after tick \(c.tick) = \(k1), want 1\n"
+                            }
+                            pending.removeFirst(); clk.push(f); pairs += clk.pairable ? 1 : 0
+                            prevF = nil
+                            if let k = clk.factor(at: T) { starts.append(k) }
+                        }
+                        guard let k = clk.factor(at: T), let p = clk.prev, let c = clk.cur else { continue }
+                        if !(0...1).contains(k) { o.ok = false; o.log += "interp: f = \(k) out of [0, 1]\n" }
+                        if let pf = prevF, k < pf - 1e-12 { o.ok = false; o.log += "interp: f went back \(pf) -> \(k) at T \(T)\n" }
+                        prevF = k
+                        if lag == 0 {   // endpoints: exact
+                            let want = min(1, max(0, (T - Double(c.tick)) / Double(c.tick - p.tick)))
+                            if abs(k - want) > 1e-12 { o.ok = false; o.log += "interp: f(\(T)) = \(k), want \(want)\n" }
+                            if T == Double(c.tick) && k != 0 { o.ok = false; o.log += "interp: f at the frame's end tick = \(k), want 0\n" }
                         }
                     }
                 }
-                hashes.append(gcb_mirror_hash())   // all 8 MB after the tick (and after any queries)
-                if let d = ProcessInfo.processInfo.environment["RUSH_SELFTEST_DUMPDIR"], hashes.count <= 3 {
-                    gcb_save_snapshot("\(d)/interp_q\(query ? 1 : 0)_r\(runNo)_t\(hashes.count - 1).bin")
-                }
+                o.hashes.append(gcb_mirror_hash())
             }
-            let pi = core.playerIndex
-            for (i, ticks) in lastChange.sorted(by: { $0.key < $1.key }) {
-                let gaps = zip(ticks.dropFirst(), ticks).map { $0 - $1 }
+            if query {
+                let gaps = zip(o.stamps.dropFirst(), o.stamps).map { $0.tick - $1.tick }
                 let hist = Dictionary(grouping: gaps, by: { $0 }).mapValues { $0.count }
-                log += "car \(i)\(i == pi ? " (player)" : ""): \(ticks.count) updates, tick gaps \(hist.sorted { $0.key < $1.key })\n"
-                // player: every tick; AI: every 2nd tick (round-robin, double dt)
-                let want = i == pi ? 1 : 2
-                if gaps.count > 10 && (hist[want] ?? 0) < gaps.count * 8 / 10 { ok = false; log += "  unexpected cadence (want \(want))\n" }
+                let sessions = Set(o.stamps.map { $0.session }).count
+                o.log += String(format: "interp: lag %.1f: %d live frames, tick gaps %@, %d session(s), %d pairs; lag estimate %.3f",
+                                lag, o.stamps.count, "\(hist.sorted { $0.key < $1.key })", sessions, pairs, clk.arrivalLag)
+                if gaps.count < 100 || (hist[2] ?? 0) < gaps.count * 9 / 10 || sessions != 1 { o.ok = false; o.log += "  UNEXPECTED CADENCE (want a frame every 2 ticks, one session)" }
+                if lag > 0 {
+                    let late = starts.suffix(starts.count / 2)   // after the estimate settled
+                    let worst = late.map { abs($0) }.max() ?? 1
+                    o.log += String(format: "; pair start f (second half) max %.3f", worst)
+                    if abs(clk.arrivalLag - lag) > 0.05 || worst > 0.05 { o.ok = false; o.log += "  LAG NOT ABSORBED" }
+                }
+                o.log += "\n"
             }
-            return (ok, (0..<core.numCars).map { core.car($0).pos }, hashes, log)
+            return o
         }
-        // control: the same run without queries twice must already agree (run-to-run determinism)
-        let a = run(query: true), b = run(query: false), c = run(query: false)
+        guard let a = run(query: true, lag: 0), let d = run(query: true, lag: 1.5), let b = run(query: false, lag: 0), let c = run(query: false, lag: 0) else {
+            print("interp: load failed"); return 2
+        }
+        print(a.log + d.log, terminator: "")
+        // 4. sessions never blend: the last frame of one session, then the first of a new one
+        var x = LiveBlendClock()
+        if let last = a.stamps.last { x.push(last) }
+        _ = run(query: false, lag: 0)
+        x.push(Stamp(tick: (a.stamps.last?.tick ?? 0) + 2, source: 1, session: gcb_session()))
+        let sessOK = !x.pairable && x.factor(at: 1e9) == nil && gcb_session() != a.stamps.last?.session
+        print("interp: frames of two sessions never blend: \(sessOK)")
         let determ = b.hashes == c.hashes
-        if !determ { print("interp: CONTROL failed: two identical runs without queries differ (first after tick \(zip(b.hashes, c.hashes).enumerated().first { $0.element.0 != $0.element.1 }?.offset ?? -1))") }
-        // presentation only: the whole 8 MB mirror is byte-identical (FNV-1a 64 of
-        // every byte) after every one of the 120 ticks, with and without queries
         let firstDiff = zip(a.hashes, b.hashes).enumerated().first { $0.element.0 != $0.element.1 }?.offset
-        let pure = a.hashes.count == b.hashes.count && a.hashes.count == 121 && firstDiff == nil && a.final == b.final
-        print(a.log, terminator: "")
-        print("interp: blend checks \(a.ok ? "ok" : "FAILED"); presentation only (all 8 MB of the mirror identical with/without queries after each of \(a.hashes.count - 1) ticks): \(pure)\(firstDiff.map { " (first difference after tick \($0))" } ?? "")")
-        return a.ok && b.ok && pure && determ ? 0 : 1
+        let pure = a.hashes.count == 241 && a.hashes == b.hashes && d.hashes == b.hashes
+        print("interp: presentation only (all 8 MB of the mirror identical with/without the view's probes and clock after each of 240 ticks): \(pure)\(firstDiff.map { " (first difference after tick \($0))" } ?? "") (control \(determ ? "deterministic" : "NOT deterministic"))")
+        let ok = a.ok && d.ok && sessOK && pure && determ
+        print("interp: \(ok ? "PASS" : "FAIL")")
+        return ok ? 0 : 1
     }
 }
 
@@ -246,7 +273,7 @@ extension SelfTest {
         var ok = true
         print("venue      tick-880 position (ROM x, y, z)      speed faults | reference (ROM-checked, docs/075 sec. 5)")
         for (name, after, sx, ref) in cases {
-            guard let v = allVenues.first(where: { $0.mesh == name }), core.load(venue: v, car: 0) else { print("\(name): load failed"); ok = false; continue }
+            guard let v = allVenues.first(where: { $0.key == name }), core.load(venue: v, car: 0) else { print("\(name): load failed"); ok = false; continue }
             core.aiEnabled = true
             var at880 = GcbCar(), minY: Float = 1e9
             let f0 = core.faults
@@ -304,7 +331,7 @@ extension SelfTest {
         let env = ProcessInfo.processInfo.environment
         let expectStray = env["RUSH_SELFTEST_EXPECT_STRAY"] == "1"
         let core = GameCore.shared
-        guard let v = allVenues.first(where: { $0.mesh == "track2" }), core.load(venue: v, car: 0) else { print("framesync: load failed"); return 2 }
+        guard let v = allVenues.first(where: { $0.key == "track2" }), core.load(venue: v, car: 0) else { print("framesync: load failed"); return 2 }
         gcb_live_enable(1)
         core.aiEnabled = true
         let a = UInt32(0x803417E0)
@@ -390,7 +417,7 @@ extension SelfTest {
         let dumpDir = env["RUSH_SELFTEST_DUMPDIR"]
         var allOK = true
         for name in venues {
-            guard let v = allVenues.first(where: { $0.mesh == name }) else { print("hleinterp: no venue \(name)"); return 2 }
+            guard let v = allVenues.first(where: { $0.key == name }) else { print("hleinterp: no venue \(name)"); return 2 }
             struct Tot { var pairs = 0, t1Bytes = 0, t1Diff = 0, t0Pairs = 0, t0Verts = 0, t0Diff = 0, midVerts = 0, midBad = 0
                          var xf = 0, id = 0, slot = 0, unm = 0, snap = 0, s2d = 0, blended = 0, verts = 0
                          var near = 0, vRect = 0, vUnm = 0, vSnap = 0 }
@@ -508,7 +535,7 @@ extension SelfTest {
     static func crash() -> Int32 {
         let env = ProcessInfo.processInfo.environment
         let core = GameCore.shared
-        guard let v = allVenues.first(where: { $0.mesh == "track1" }), core.load(venue: v, car: 0) else { print("crash: load failed"); return 2 }
+        guard let v = allVenues.first(where: { $0.key == "track1" }), core.load(venue: v, car: 0) else { print("crash: load failed"); return 2 }
         core.aiEnabled = true
         gcb_live_enable(1)
         let slot = UInt32(core.playerIndex)

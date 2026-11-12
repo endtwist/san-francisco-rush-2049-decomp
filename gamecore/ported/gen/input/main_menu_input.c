@@ -7,19 +7,8 @@
  * Hand fixes go in gamecore/ported/overrides/main_menu_input.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_func_800D52CC(u32 node);
+void pp_func_800D52CC(u32 node);   /* extern: override in gamecore/ported/overrides/ */
 void pp_main_menu_input(u32 node, u32 a, u32 b, u32 c, u32 d);
-
-static /* func_800D52CC @ 0x800D52CC: mechanically ported by port.py */
-void pp_func_800D52CC(u32 node)
-{
-    {
-        if (node)
-            {
-            }
-        /* if (0) block dropped */
-    }
-}
 
 /* main_menu_input @ 0x800DEBAC: mechanically ported by port.py */
 void pp_main_menu_input(u32 node, u32 a, u32 b, u32 c, u32 d)

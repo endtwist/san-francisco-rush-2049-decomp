@@ -99,6 +99,40 @@ public final class RHLEModelLibrary {
         return m
     }
 
+    /// DEV-ONLY (RUSH_XTRACK prototype): one primitive per distinct material state, so a
+    /// whole-course model costs one draw per texture instead of one per glTF primitive.
+    public static func merged(_ m: RHLEModel, device: MTLDevice) -> RHLEModel {
+        var groups: [String: [RHLEModelPrimitive]] = [:]
+        var order: [String] = []
+        for p in m.primitives {
+            let t = p.texture.map { String(UInt(bitPattern: ObjectIdentifier($0).hashValue)) } ?? "-"
+            let key = "\(t)|\(p.wrapS)|\(p.wrapT)|\(p.linear)|\(p.factor)|\(p.drawIndex)|\(p.hasColor)|\(p.hasNormal)"
+            if groups[key] == nil { order.append(key) }
+            groups[key, default: []].append(p)
+        }
+        var out: [RHLEModelPrimitive] = []
+        for k in order {
+            let ps = groups[k]!
+            var verts = [RHLEModelVertex](); var idx = [UInt32]()
+            for p in ps {
+                let base = UInt32(verts.count)
+                let vp = p.vertices.contents().bindMemory(to: RHLEModelVertex.self, capacity: p.vertexCount)
+                verts.append(contentsOf: UnsafeBufferPointer(start: vp, count: p.vertexCount))
+                if let ib = p.indices {
+                    let ip = ib.contents().bindMemory(to: UInt32.self, capacity: p.indexCount)
+                    for i in 0..<p.indexCount { idx.append(base + ip[i]) }
+                } else { for i in 0..<UInt32(p.vertexCount) { idx.append(base + i) } }
+            }
+            guard let vb = verts.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: max(48, $0.count)) }),
+                  let ib = idx.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: max(4, $0.count)) }) else { continue }
+            let p = ps[0]
+            out.append(RHLEModelPrimitive(vertices: vb, vertexCount: verts.count, indices: ib, indexCount: idx.count, texture: p.texture,
+                                          texW: p.texW, texH: p.texH, wrapS: p.wrapS, wrapT: p.wrapT, linear: p.linear, factor: p.factor,
+                                          drawIndex: p.drawIndex, hasColor: p.hasColor, hasNormal: p.hasNormal))
+        }
+        return RHLEModel(name: m.name, primitives: out)
+    }
+
     // MARK: glTF binary
 
     public static func loadGLB(url: URL, device: MTLDevice, name: String) throws -> RHLEModel {

@@ -1,0 +1,247 @@
+# core12 (batch 12, docs/088): 2P SINGLE RACE split screen TRACK 1, both players press the C buttons / R / L
+# while racing (per-viewport cameras). Inputs only, no pokes. Menu path as race2p.txt.
+#env M64COV_PADS=1:mem,1:mem,0:none,0:none
+waitstate 8 3000
+phase frontend
+wait 60
+press 0 0010
+waitstate 10 2000
+wait 30
+press 0 0001 4 30
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080 4 30
+press 1 0080 4 30
+waitstate 40 2000
+wait 30
+press 0 0080
+waitstate 80 2000
+wait 30
+press 0 0080
+waitstate 100 2000
+wait 60
+press 0 0080 4 20
+press 1 0080 4 20
+phase load
+waitstate 400000 3000
+phase race
+auto 0 -1 10
+auto 1 -1 10
+wait 300
+# C-Up x4 on both pads
+auto 0 0
+auto 1 0
+hold 0 00000880
+hold 1 00000880
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000880
+hold 1 00000880
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000880
+hold 1 00000880
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000880
+hold 1 00000880
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+auto 0 -1 10
+auto 1 -1 10
+wait 150
+# C-Down x4 on both pads
+auto 0 0
+auto 1 0
+hold 0 00000480
+hold 1 00000480
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000480
+hold 1 00000480
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000480
+hold 1 00000480
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000480
+hold 1 00000480
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+auto 0 -1 10
+auto 1 -1 10
+wait 150
+# C-Left x4 on both pads
+auto 0 0
+auto 1 0
+hold 0 00000280
+hold 1 00000280
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000280
+hold 1 00000280
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000280
+hold 1 00000280
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000280
+hold 1 00000280
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+auto 0 -1 10
+auto 1 -1 10
+wait 150
+# C-Right x4 on both pads
+auto 0 0
+auto 1 0
+hold 0 00000180
+hold 1 00000180
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000180
+hold 1 00000180
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000180
+hold 1 00000180
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00000180
+hold 1 00000180
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+auto 0 -1 10
+auto 1 -1 10
+wait 150
+# R x4 on both pads
+auto 0 0
+auto 1 0
+hold 0 00001080
+hold 1 00001080
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00001080
+hold 1 00001080
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00001080
+hold 1 00001080
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00001080
+hold 1 00001080
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+auto 0 -1 10
+auto 1 -1 10
+wait 150
+# L x4 on both pads
+auto 0 0
+auto 1 0
+hold 0 00002080
+hold 1 00002080
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00002080
+hold 1 00002080
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00002080
+hold 1 00002080
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 00002080
+hold 1 00002080
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+auto 0 -1 10
+auto 1 -1 10
+wait 150
+# Z x4 on both pads
+auto 0 0
+auto 1 0
+hold 0 000000A0
+hold 1 000000A0
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 000000A0
+hold 1 000000A0
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 000000A0
+hold 1 000000A0
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+hold 0 000000A0
+hold 1 000000A0
+wait 8
+hold 0 00000080
+hold 1 00000080
+wait 40
+auto 0 -1 10
+auto 1 -1 10
+wait 150
+auto 0 0
+auto 1 0
+phase pause_quit
+@include _pause_quit.inc
+wait 200
+quit

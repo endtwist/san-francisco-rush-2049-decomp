@@ -9,7 +9,8 @@ Sources, machine-readable first:
      snapfree_/load10_adapters.c (race-load ports) are end-to-end checked only -> E2E.
   2. per-function level tables (markdown rows holding an address and a V1/V2/V3 token; the
      last token of the row wins): gamecore/race/STATUS.md, docs/066 (race), docs/067 (physai),
-     docs/077 sec. 10 (0x800C5644 face contact), docs/082 item 1 (raceframe: sec. 1.2 table and the
+     docs/077 sec. 10 (0x800C5644 face contact), docs/078 sec. 4 (crash10 V3 table: crash_detect,
+     crash_wreck_timer, crash_effect_spawn; batch 12 core lane, docs/088), docs/082 item 1 (raceframe: sec. 1.2 table and the
      shipped fe10_attract.c per-function table sec. 1.3.1; rows of sec. 1.4 on are not read) and
      docs/076 sec. 11.1 (fedraw port table, `level` column).
   3. battle (docs/068 sec. 8 rule): every `validated` row of gamecore/battle/STATUS.md is V2
@@ -37,9 +38,12 @@ class Lane:
         self.ev = {}       # (imghint, addr) -> dict(level, source, name)
         self.names = {}    # (imghint, addr) -> lane name
         self.reg = {}      # (imghint, addr) -> registry file of a hand port installed at run time
+        self.claims = {}   # (imghint, addr) -> every claim [dict(level, source, name)] (batch 12: per-implementation
+                           # attribution in reachmap.py; ev/names keep the strongest claim / first name)
 
     def put(self, img, a, level, source, name=None):
         k = (img, a)
+        self.claims.setdefault(k, []).append({'level': level, 'source': source, 'name': name})
         cur = self.ev.get(k)
         if cur is None or RANK[level] > RANK[cur['level']]:
             self.ev[k] = {'level': level, 'source': source}
@@ -55,6 +59,10 @@ class Lane:
         """the hand-adapter registry file that installs a port of this address (pp_hand_install), or None"""
         img = image if a >= OVL_LO and image in ('ovl1', 'ovl2') else '*'
         return self.reg.get((img, a))
+
+    def all_claims(self, image, a):
+        img = image if a >= OVL_LO and image in ('ovl1', 'ovl2') else '*'
+        return self.claims.get((img, a), [])
 
 
 def _img(a, hint):
@@ -93,6 +101,7 @@ def load():
                                 ('docs/066-race-completion.md', 'ovl1', None, None),
                                 ('docs/067-physai-physics-ai-v3.md', 'ovl1', None, None),
                                 ('docs/077-race-load-v3.md', 'ovl1', None, None),
+                                ('docs/078-crash-wreck-respawn.md', 'ovl1', '## 4.', '## 5.'),
                                 ('docs/082-raceframe.md', 'ovl1', '## Item 1', '### 1.4'),
                                 ('docs/076-select-track-car-select.md', 'ovl1', '### 11.1', '### 11.2')):
         inside = beg is None
@@ -145,6 +154,10 @@ def load():
                     k = (_img(a, 'ovl2'), a)
                     if k in L.ev and L.ev[k]['level'] == 'V2':
                         L.ev[k] = {'level': 'V1', 'source': 'docs/068-battle-completion.md:%d' % i}
+                        for c in L.claims.get(k, []):
+                            if c['level'] == 'V2' and 'battle/STATUS.md' in c['source']:
+                                c['level'] = 'V1'
+                                c['source'] += ' -> V1 docs/068-battle-completion.md:%d' % i
     # 4. boot lane + unlocks (LANE, no level stated)
     for i, l in enumerate(_rd('docs/072-boot-main-loop.md'), 1):
         if re.match(r'\| `boot_\w+\.c`', l):

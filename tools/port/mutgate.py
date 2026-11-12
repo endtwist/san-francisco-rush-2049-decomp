@@ -169,7 +169,7 @@ def one(job):
 def main():
     a = sys.argv[1:]
     per = int(a[a.index('--per') + 1]) if '--per' in a else 8
-    jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else os.cpu_count()
+    jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4")))
     rep = {}
     for l in open(os.path.join(B, 'report.tsv')).readlines()[1:]:
         t = l.rstrip('\n').split('\t')

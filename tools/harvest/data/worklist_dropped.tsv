@@ -1,14 +1,15 @@
 # functions VACUOUS/V1 in gaps.tsv left out of the harvest worklist, and why
 class	addr	name	calls	reason
-V1	0x800D138C	car_select_handler	297813	crash10 lane (crash10_adapters.c)
-V1	0x800E56F8	func_800E56F8	297813	crash10 lane (crash10_adapters.c)
-V1	0x800E0B20	func_800E0B20	296470	crash10 lane (crash10_adapters.c)
-V1	0x800E3724	func_800E3724	296470	crash10 lane (crash10_adapters.c)
-V1	0x8038F568	battle_auto_aim	11356	lane-level row (lane:docs/068-battle-completion.md:407): no registry port for the shared oracle
-V1	0x8038CB20	battle_smoke_trails	6526	lane-level row (lane:docs/068-battle-completion.md:403): no registry port for the shared oracle
-V1	0x8038E114	battle_weapons_update	6526	lane-level row (lane:docs/068-battle-completion.md:406): no registry port for the shared oracle
-V1	0x8038FCE0	battle_frame	6526	lane-level row (lane:docs/068-battle-completion.md:408): no registry port for the shared oracle
-V1	0x800A51E0	car_damage_visual	130	crash10 lane
+V1	0x800E56F8	func_800E56F8	559039	crash10 lane (crash10_adapters.c)
+V1	0x800E3724	func_800E3724	557729	crash10 lane (crash10_adapters.c)
+V1	0x8038F568	battle_auto_aim	11356	lane-level row (lane:gamecore/battle/STATUS.md:29 (V2 per docs/068 sec. 8) -> V1 docs/068-battle-completion.md:407): no registry port for the shared oracle
+V1	0x8038CB20	battle_smoke_trails	6526	lane-level row (lane:gamecore/battle/STATUS.md:33 (V2 per docs/068 sec. 8) -> V1 docs/068-battle-completion.md:403): no registry port for the shared oracle
+V1	0x8038E114	battle_weapons_update	6526	lane-level row (lane:gamecore/battle/STATUS.md:31 (V2 per docs/068 sec. 8) -> V1 docs/068-battle-completion.md:406): no registry port for the shared oracle
+V1	0x8038FCE0	battle_frame	6526	lane-level row (lane:gamecore/battle/STATUS.md:32 (V2 per docs/068 sec. 8) -> V1 docs/068-battle-completion.md:408): no registry port for the shared oracle
+V1	0x800A51E0	car_damage_visual	275	crash10 lane
 V1	0x8038DA78	sweep_hit (IPA)	19	lane-level row (lane:docs/068-battle-completion.md:404): no registry port for the shared oracle
-V1	0x8038DDDC	battle_homing_steer	6	lane-level row (lane:docs/068-battle-completion.md:405): no registry port for the shared oracle
-V1	0x800A9390	car_crash_detect	6	crash10 lane
+V1	0x8038DDDC	battle_homing_steer	6	lane-level row (lane:gamecore/battle/STATUS.md:28 (V2 per docs/068 sec. 8) -> V1 docs/068-battle-completion.md:405): no registry port for the shared oracle
+V1	0x800A9390	car_crash_detect	18	crash10 lane
+V1	0x8008A77C	audio_queue_process	0	counter blind spot (docs/083 class f): entered only by thread start / eret / branch, no capture hook
+V1	0x8008AA40	dma_wait_complete	0	counter blind spot (docs/083 class f): entered only by thread start / eret / branch, no capture hook
+V1	0x80010A40	func_80010A40	0	counter blind spot (docs/083 class f): entered only by thread start / eret / branch, no capture hook

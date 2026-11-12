@@ -39,7 +39,7 @@ GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 export GC_BUILD_DIR="$GCB"
 B="$GCB/ported"
 mkdir -p "$B"
-NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1)
+NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
 JOBS=${JOBS:-$NCPU}
 MUT=0
 for a in "$@"; do case "$a" in --mutation) MUT=1;; *) echo "usage: test.sh [--mutation]"; exit 2;; esac; done

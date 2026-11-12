@@ -373,7 +373,9 @@ def info_sources():
     global _SRC
     if _SRC is None:
         _SRC = {}
-        for base in ('gamecore/ported/gen', 'gamecore/ported/overrides', 'gamecore/wave2'):
+        # overrides first: an override replaces its generated body in the build and the registry (docs/058),
+        # so its PPPortInfo is the one that runs (batch 12 core lane, docs/088: the gen file used to win)
+        for base in ('gamecore/ported/overrides', 'gamecore/ported/gen', 'gamecore/wave2'):
             for dp, _, fs in os.walk(os.path.join(ROOT, base)):
                 for f in fs:
                     if not f.endswith('.c'):

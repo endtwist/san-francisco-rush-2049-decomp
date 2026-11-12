@@ -336,7 +336,9 @@
     "strings A CONTROLLER HAS BEEN REMOVED, CONTROLLER %d IS NOT ATTACHED"
    ],
    "rom_functions": [],
-   "reach": [],
+   "reach": [
+    "pakhotplug/unplug"
+   ],
    "status": "not-reached (needs a session with fewer pads than players)"
   },
   {
@@ -371,7 +373,10 @@
    "reach": [
     "ghost/race",
     "ghost/finish",
-    "ghost/results"
+    "ghost/results",
+    "ghost2/race2",
+    "ghost2/finish2",
+    "ghost2/results2"
    ],
    "status": "partial (record run + results; SAVE GHOST to pak and playback against a ghost not scripted)"
   },
@@ -567,7 +572,8 @@
    ],
    "overlay": "ovl1",
    "reach": [
-    "options/records"
+    "options/records",
+    "totals/totals"
    ],
    "status": "reached (two pages)"
   },
@@ -613,7 +619,9 @@
     "pakcreate/pak_manager",
     "pakcreate/create_player",
     "pakcreate/pause_quit",
-    "pakcreate/after"
+    "pakcreate/after",
+    "bootstart/pakmgr",
+    "bootstart/pakmgr_exit"
    ],
    "status": "reached (CREATE PLAYER: name entry, note NRUE/5D written to the fresh pak image; then a race and quit). Loading an existing note, ghosts on pak not reached"
   },
@@ -630,7 +638,9 @@
    "reach": [
     "paknone/nopak_boot",
     "paknone/pak_none",
-    "rumble/nopak_boot"
+    "rumble/nopak_boot",
+    "pakhotplug/hotplug_menu",
+    "pakhotplug/hotplug_player"
    ],
    "status": "partial (no pak: boot notice NO CONTROLLER PAK DETECTED / CONTINUE WITHOUT SAVING, PLAYER 1 screen; full/damaged/wrong pak not reached)"
   },
@@ -674,7 +684,8 @@
    ],
    "reach": [
     "race1p/results",
-    "circuit/results"
+    "circuit/results",
+    "unlock/results"
    ],
    "status": "partial (no unlock earned)"
   },
@@ -844,7 +855,9 @@
     "strings MEMORY EXPANSION PAK ENHANCED"
    ],
    "rom_functions": [],
-   "reach": [],
+   "reach": [
+    "noexp"
+   ],
    "status": "not-reached (sessions always have 8 MB)"
   },
   {
@@ -872,6 +885,25 @@
    "rom_functions": [],
    "reach": [],
    "status": "not-reached"
+  },
+  {
+   "id": "reset_button",
+   "name": "RESET button during play (PRE-NMI) and power cycle",
+   "category": "system",
+   "impact": 2,
+   "entry": "RESET on the console (m64cov `reset` step)",
+   "sources": [
+    "docs/083 sec. 4 row 25",
+    "docs/085"
+   ],
+   "rom_functions": [],
+   "reach": [
+    "resetbtn/reset_race",
+    "resetbtn/reset_boot",
+    "resetbtn/reset_menu",
+    "resetbtn/reset_hard"
+   ],
+   "status": "(batch 12: see docs/085)"
   }
  ],
  "not_player_reachable": {

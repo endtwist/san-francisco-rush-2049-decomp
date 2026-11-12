@@ -38,7 +38,7 @@ PPRT = [os.path.join(GC, "ported", "rt", "pp_registry.c"), os.path.join(GC, "por
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("funcs")
-    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--jobs", type=int, default=min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4"))))
     a = ap.parse_args()
     scratch = os.path.join(os.environ.get("GC_BUILD_DIR", "/tmp/race-build"), "mutrace")
     src = os.path.join(RACE, "race.c")

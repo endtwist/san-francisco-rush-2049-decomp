@@ -1,0 +1,223 @@
+# core12 (batch 12, docs/088): 1P SINGLE RACE TRACK 1, the VIEW / camera buttons pressed while racing.
+# Autopilot drives; every few seconds it is switched off and each C button, R, L and Z is pressed 5 times
+# (with the gas held, 8 frames on / 40 off) so every camera view (cycle) and the look-back / held views run,
+# then C-Down and Z are held 120 frames. Inputs only, no pokes.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mode1p.inc
+@include _track_car_go.inc
+phase race
+auto 0 -1 10
+wait 300
+# C-Up x5
+auto 0 0
+hold 0 00000880
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000880
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000880
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000880
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000880
+wait 8
+hold 0 00000080
+wait 40
+auto 0 -1 10
+wait 150
+# C-Down x5
+auto 0 0
+hold 0 00000480
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000480
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000480
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000480
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000480
+wait 8
+hold 0 00000080
+wait 40
+auto 0 -1 10
+wait 150
+# C-Left x5
+auto 0 0
+hold 0 00000280
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000280
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000280
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000280
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000280
+wait 8
+hold 0 00000080
+wait 40
+auto 0 -1 10
+wait 150
+# C-Right x5
+auto 0 0
+hold 0 00000180
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000180
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000180
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000180
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000180
+wait 8
+hold 0 00000080
+wait 40
+auto 0 -1 10
+wait 150
+# R x5
+auto 0 0
+hold 0 00001080
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00001080
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00001080
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00001080
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00001080
+wait 8
+hold 0 00000080
+wait 40
+auto 0 -1 10
+wait 150
+# L x5
+auto 0 0
+hold 0 00002080
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00002080
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00002080
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00002080
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00002080
+wait 8
+hold 0 00000080
+wait 40
+auto 0 -1 10
+wait 150
+# Z x5
+auto 0 0
+hold 0 000000A0
+wait 8
+hold 0 00000080
+wait 40
+hold 0 000000A0
+wait 8
+hold 0 00000080
+wait 40
+hold 0 000000A0
+wait 8
+hold 0 00000080
+wait 40
+hold 0 000000A0
+wait 8
+hold 0 00000080
+wait 40
+hold 0 000000A0
+wait 8
+hold 0 00000080
+wait 40
+auto 0 -1 10
+wait 150
+# hold C-Down
+auto 0 0
+hold 0 00000480
+wait 120
+hold 0 00000080
+wait 30
+auto 0 -1 10
+wait 120
+# hold Z
+auto 0 0
+hold 0 000000A0
+wait 120
+hold 0 00000080
+wait 30
+auto 0 -1 10
+wait 120
+# hold R
+auto 0 0
+hold 0 00001080
+wait 120
+hold 0 00000080
+wait 30
+auto 0 -1 10
+wait 120
+phase race_view2
+# second round: cycle C-Up 3x then drive on that view
+auto 0 0
+hold 0 00000880
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000880
+wait 8
+hold 0 00000080
+wait 40
+hold 0 00000880
+wait 8
+hold 0 00000080
+wait 40
+auto 0 -1 10
+wait 600
+auto 0 0
+phase pause_quit
+@include _pause_quit.inc
+quit

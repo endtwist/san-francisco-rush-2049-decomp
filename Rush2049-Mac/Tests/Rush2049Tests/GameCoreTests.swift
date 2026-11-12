@@ -261,16 +261,14 @@ final class GameCoreTests: XCTestCase {
         XCTAssertEqual(a, b, "bit-identical trajectory")
     }
 
-    /// Race logic: the race clock advances 1/60 s per step and HUD text comes out.
-    func testRaceClockAndHud() {
+    /// Race logic: the race clock advances 1/60 s per step. (The host HUD text /
+    /// minimap side channel of the removed extracted-mesh view is gone, docs/084:
+    /// the game's own HUD is part of its frame DL.)
+    func testRaceClock() {
         load("track2")
         toGo()
         let t0 = gcb_race_time()
         for _ in 0..<60 { gcb_set_pad(0, 0x8000, 0, 0); gcb_step(Int32(GCB_STEP_INPUT | GCB_STEP_RACE)) }
         XCTAssertEqual(gcb_race_time() - t0, 1.0, accuracy: 0.001)
-        var buf = [GcbText](repeating: GcbText(), count: 64)
-        XCTAssertGreaterThan(gcb_hud_text(&buf, 64), 8)
-        var mm = [UInt8](repeating: 0, count: 128 * 128); var sz: Int32 = 0
-        XCTAssertEqual(gcb_hud_minimap(&mm, Int32(mm.count), &sz), 64)
     }
 }

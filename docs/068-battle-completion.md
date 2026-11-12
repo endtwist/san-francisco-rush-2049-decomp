@@ -381,6 +381,41 @@ validated functions meet it:
 | 0x800F7E30 | 7/7 |
 | 0x800F7E70 | 10/10 |
 | 0x800C55E4 | 9/9 |
+| 0x8010C7F4 | 64/97 = 66 % (`b_8010C7F4_mine_trigger`, cases C7F4_*, batch 12) |
+| 0x8010C974 | 133/160 = 83 % → V3 (`b_8010C974_bomb`, cases C974_*, batch 12) |
+| 0x8010D3C0 | 129/147 = 88 % → V3 (`b_8010D3C0_pickup`, cases D3C0_*, batch 12) |
+| 0x8038A408 | 135/158 = 85 % → V3 (`b_8038A408_scorch_place`, cases 8A408_*, batch 12) |
+| 0x8038A8CC | 17/17 = 100 % → V3 (`b_8038A8CC_scorch_reset`, cases A8CC_*, batch 12) |
+| 0x8038A95C | 21/34 = 62 % (`b_8038A95C_hud_release`, cases A95C_*, batch 12) |
+| 0x8038AA14 | 11/14 = 79 % (`b_8038AA14_lock_release`, cases AA14_*, batch 12) |
+| 0x8038C910 | 60/72 = 83 % → V3 (`b_8038C910_hud_attach`, cases C910_*, batch 12) |
+| 0x8038CA24 | 80/86 = 93 % → V3 (`b_8038CA24_player_battle_reset`, cases CA24_*, batch 12) |
+| 0x8038D054 | 121/136 = 89 % → V3 (`b_8038D054_spawn_particle`, cases D054_*, batch 12) |
+| 0x8038D1A8 | 20/20 = 100 % → V3 (`b_8038D1A8_init_fx_pools`, cases D1A8_*, batch 12) |
+| 0x8038D200 | 109/117 = 93 % → V3 (`b_8038D200_place_object`, cases D200_*, batch 12) |
+| 0x8038D328 | 16/16 = 100 % → V3 (`b_8038D328_fx_create`, cases D328_*, batch 12) |
+| 0x8038D3A4 | 33/40 = 82 % → V3 (`b_8038D3A4_apply_damage`, cases D3A4_*, batch 12) |
+| 0x8038D498 | 123/158 = 78 % (`b_8038D498_sonic_ring`, cases D498_*, batch 12) |
+| 0x8038D798 | 60/106 = 57 % (`b_8038D798_radial_damage`, cases D798_*, batch 12) |
+| 0x8038E088 | 13/13 = 100 % → V3 (`b_8038E088_wrec_release_fx`, cases E088_*, batch 12) |
+| 0x8038F938 | 138/159 = 87 % → V3 (`b_8038F938_status_fx`, cases F938_*, batch 12) |
+| 0x803908D0 | 104/137 = 76 % (`b_803908D0_battle_init`, cases 908D0_*, batch 12) |
+| 0x80390F60 | 116/136 = 85 % → V3 (`b_80390F60_pickups_frame`, cases 90F60_*, batch 12) |
+| 0x8039133C | 68/78 = 87 % → V3 (`b_8039133C_pickup_setup`, cases 9133C_*, batch 12) |
+| 0x80391490 | 7/7 = 100 % → V3 (`b_80391490_counter_inc`, cases 91490_*, batch 12) |
+| 0x803914A8 | 3/3 = 100 % → V3 (`b_803914A8_counter_clear`, cases 914A8_*, batch 12) |
+| 0x803914B4 | 104/111 = 94 % → V3 (`b_803914B4_hit_event`, cases 914B4_*, batch 12) |
+| 0x80391650 | 130/138 = 94 % → V3 (`b_80391650_status_icons`, cases 91650_*, batch 12) |
+| 0x80391864 | 147/160 = 92 % → V3 (`b_80391864_weapon_icons`, cases 91864_*, batch 12) |
+| 0x80391B00 | 129/159 = 81 % → V3 (`b_80391B00_battle_icons`, cases 91B00_*, batch 12) |
+| 0x8039244C | 59/67 = 88 % → V3 (`b_8039244C_hud_teardown`, cases 9244C_*, batch 12) |
+| 0x803925D0 | 143/160 = 89 % → V3 (`b_803925D0_hud_setup`, cases 925D0_*, batch 12) |
+| 0x80392894 | 139/159 = 87 % → V3 (`b_80392894_stunt_hud`, cases 92894_*, batch 12) |
+| 0x80392FE4 | 144/159 = 91 % → V3 (`b_80392FE4_healthbar`, cases 92FE4_*, batch 12) |
+| 0x80393518 | 65/73 = 89 % → V3 (`b_80393518_ammo_hud`, cases 93518_*, batch 12) |
+| 0x803936A8 | 136/159 = 86 % → V3 (`b_803936A8_scoreboard_hud`, cases 936A8_*, batch 12) |
+| 0x80390B10 | 10/10 = 100 % → V3 (shared body `pickup_respawn` + wrapper: b_80390B10_shield_respawn 10/10, batch 12) |
+| 0x80390D38 | 10/10 = 100 % → V3 (shared body `pickup_respawn` + wrapper: b_80390D38_health_respawn 10/10, batch 12) |
 
 For `0x8038AA8C`, an earlier run without the player-2 cases killed 80 %.
 Most of its surviving mutants are equivalent:

@@ -15,9 +15,9 @@ paths are loud and documented, nothing silent.
 | unported callees of `libgamecore_ported.a` (distinct addresses in `pp_call` sites of the 928 registered ports, minus the registry) | **113** |
 | ... in the static image's library code (libc / libm / libultra / scheduler, 0x80000400-0x8000E8D0) | 33 |
 | shimmed now (of the 113) | **31** (all 33 library callees except the two inflate entry points) |
-| shim table entries in total (adds 10 internal callees of the shims: memchr, `__isinf`, `__isnan`, 0x80007440, osWritebackDCache, guMtxF2L, guMtxIdentF, 3 interrupt-mask primitives) | **41** |
-| class a (N64-exact on the mirror) / b (bound to gamecore/core) / h (hardware-only, documented) | 30 / 2 / 9 |
-| ROM-vs-shim oracle: shims with a ROM routine, PASS | **35 / 35** (32 a+b with differentials; 3 h checked for "writes no RDRAM"; 0 FAIL, 0 UNTESTED) |
+| shim table entries in total (adds 10 internal callees of the shims: memchr, `__isinf`, `__isnan`, 0x80007440, osWritebackDCache, guMtxF2L, guMtxIdentF, 3 interrupt-mask primitives; batch 12 adds sqrtf, a wave-2 musyx callee) | **42** |
+| class a (N64-exact on the mirror) / b (bound to gamecore/core) / h (hardware-only, documented) | 31 / 2 / 9 |
+| ROM-vs-shim oracle: shims with a ROM routine, PASS | **36 / 36** (33 a+b with differentials; 3 h checked for "writes no RDRAM"; 0 FAIL, 0 UNTESTED) |
 | differentials | 7,060 direct (synthetic, on a real dump) + 786 captured real calls (48 dumps, 2,581 parent runs); each run ISOLATED and NATIVE |
 | native call chains vs the whole ROM call tree (validation build) | 8 PASS incl. every chain that calls shims (MP_TargetSpeed x2 dumps, menu_save_options, player_cleanup_slots); 2 pure-port chains XFAIL (game ports, not shims); 2 INVALID (ROM context-switches) |
 | production smoke test (`make shimcheck`, no mipsi) | 217/217 checks; 8 chains run natively with **0 library stubs** |
@@ -99,6 +99,7 @@ pre-pass; **hand** = written 1:1 from the disassembly in `shims/shims.c`.
 | 0x8000941C | guMtxIdent | | a | gen | 29 + 150 | |
 | 0x8000BE50 | osPfsReAllocate | **osGetThreadPri** | a | gen | 0 + 200 | |
 | 0x8000D5C0 | osVirtualToPhysical | | a | hand | 48 + 200 | KUSEG/KSEG2 -> TLB: loud, -1 |
+| 0x8000E3C0 | sqrtf | libm `jr ra; sqrt.s f0, f12` | a | hand (host `sqrtf`, IEEE) | 48 + 400 | added batch 12 (docs/088): production used to hit the loud stub (return 0) from wave2/musyx func_8001C860 |
 | 0x800071D0 | osSetGlobalIntMask | | h | no-op, returns 0 | ROM writes no RDRAM (8) | COP0 Status / MI mask |
 | 0x8000C4B0 | __osDisableInt | | h | no-op, returns 0 | ROM writes no RDRAM (8) | COP0 |
 | 0x8000C520 | __osRestoreInt | | h | no-op | ROM writes no RDRAM (8) | COP0 |

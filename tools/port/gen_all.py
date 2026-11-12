@@ -150,7 +150,7 @@ def gen_hash(text):
 
 def main():
     args = sys.argv[1:]
-    jobs = int(args[args.index('--jobs') + 1]) if '--jobs' in args else os.cpu_count() or 4
+    jobs = int(args[args.index('--jobs') + 1]) if '--jobs' in args else min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4")))
     do_cc = '--no-compile' not in args
     os.makedirs(SCR, exist_ok=True)
     table = json.load(open(os.path.join(HERE, 'data', 'functable.json')))

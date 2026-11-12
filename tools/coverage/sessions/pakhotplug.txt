@@ -1,0 +1,98 @@
+# Controller Pak hot-plug (docs/083 sec. 4 row 4, recommendation 3; batch 12, docs/085): the m64cov `pak P TYPE` step
+# changes the pak in controller P while the game runs (the core removes the old pak at its next poll and inserts the new
+# one 20 polls later). Paks are pulled / inserted / swapped for a Rumble Pak on the main menu, on the PLAYER 1 screen
+# and its CONTROLLER PAK row (the pak manager poll, event callback 0x800DE20C via 0x80144008: events 0xA-0xD), and in a
+# race; controller 2 is unplugged and plugged back with `present` (feature controller_absent).
+#env M64COV_PADS=1:mem,1:none,0:none,0:none
+@include _to_mainmenu.inc
+phase hotplug_menu
+pak 0 none
+wait 150
+shot hp_menu_removed
+pak 0 mem
+wait 150
+shot hp_menu_inserted
+pak 1 mem
+wait 150
+pak 0 rumble
+wait 150
+shot hp_menu_rumble
+pak 0 mem
+wait 150
+pak 1 none
+wait 150
+shot hp_menu_back
+phase hotplug_player
+press 0 0080
+waitstate 20 2000
+wait 60
+shot hp_player
+pak 0 none
+wait 150
+shot hp_player_removed
+pak 0 mem
+wait 150
+shot hp_player_inserted
+press 0 0004 4 30
+press 0 0080 4 120
+shot hp_pakrow
+pak 0 none
+wait 150
+shot hp_pakrow_removed
+pak 0 mem
+wait 150
+shot hp_pakrow_inserted
+pak 0 rumble
+wait 150
+shot hp_pakrow_rumble
+press 0 0080 4 120
+shot hp_pakrow_rumble_a
+pak 0 mem
+wait 150
+press 0 0040 4 90
+shot hp_pakrow_back
+press 0 0040 4 90
+shot hp_player_back
+phase frontend2
+waitstate 10 900
+wait 60
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080
+waitstate 40 2000
+wait 30
+shot hp_mode
+@include _track_car_go.inc
+phase race
+auto 0 -1 10
+wait 600
+pak 0 none
+wait 300
+shot hp_race_removed
+pak 0 mem
+wait 300
+shot hp_race_inserted
+pak 0 rumble
+wait 300
+pak 0 mem
+wait 300
+auto 0 0
+phase unplug
+present 1 0
+wait 150
+shot hp_unplug2
+present 1 1
+wait 150
+present 0 0
+wait 150
+shot hp_unplug1
+present 0 1
+wait 150
+shot hp_plug1
+phase pause_quit
+@include _pause_quit.inc
+phase after
+wait 300
+shot hp_after
+quit

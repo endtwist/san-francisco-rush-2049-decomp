@@ -6,14 +6,17 @@
 Each SESSION is tools/coverage/sessions/<name>.txt (default: every file not starting
 with '_'). The script is expanded (@include _x.inc; @chord P HOLD PRESS = one cheat-code
 step), its '#env K=V' lines become the
-emulator environment (pads, paks), the controller-pak save dir is wiped (fresh
+emulator environment (pads, paks), its '#cfg Key=Value' lines patch the session's private
+mupen64plus.cfg (e.g. DisableExtraMem = True: no Expansion Pak; batch 12), the controller-pak save dir is wiped (fresh
 deterministic start), and the cov10 frontend runs it. Output per session in
 dumps/cov10/runs/<name>/: one <phase>.cov per phase (call counts), trace.log (game-state
 changes + every script step), shots/*.png. dumps/ is gitignored (local evidence only);
 reachmap.py turns the .cov files into the committed tools/coverage/data/reach/*.tsv.
 
 Needs the private emulator: tools/coverage/emu/build.sh (exit 2 = SKIP when the local-only
-harness/ tree or the ROM is missing)."""
+harness/ tree or the ROM is missing). Every emulator run goes through tools/harvest/slot.sh (machine-wide
+heavy-job slots) with its time limit inside the slot (`slot.sh timeout N m64cov ...`, docs/080 sec. 8.4;
+COV_TIMEOUT, default 3600 s)."""
 import argparse, glob, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -47,10 +50,14 @@ def run(name, rom, gfx):
     src = os.path.join(SESS, name + '.txt')
     lines = expand(src)
     env = dict(os.environ, M64COV_DIR=D, M64COV_GFX=gfx)
+    cfgpatch = {}
     for l in lines:
         m = re.match(r'#env\s+(\w+)=(\S+)', l)
         if m:
             env[m.group(1)] = m.group(2)
+        m = re.match(r'#cfg\s+(\w+)=(\S+)', l)
+        if m:
+            cfgpatch[m.group(1)] = m.group(2)
     out = os.path.join(ROOT, 'dumps/cov10/runs', name)
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
@@ -60,13 +67,18 @@ def run(name, rom, gfx):
     os.makedirs(os.path.join(sd, 'cfg'))
     os.makedirs(os.path.join(sd, 'save'))
     cfg = open(os.path.join(D, 'cfg/mupen64plus.cfg')).read().replace(os.path.join(D, 'save'), os.path.join(sd, 'save'))
+    for k, v in cfgpatch.items():
+        cfg, n = re.subn(r'^%s = .*$' % k, '%s = %s' % (k, v), cfg, flags=re.M)
+        if not n:
+            sys.exit('%s: #cfg %s: no such key in mupen64plus.cfg' % (name, k))
     open(os.path.join(sd, 'cfg/mupen64plus.cfg'), 'w').write(cfg)
     env['M64COV_CFG'] = os.path.join(sd, 'cfg')
     script = os.path.join(out, 'script.expanded.txt')
     open(script, 'w').writelines(lines)
     t0 = time.time()
     with open(os.path.join(out, 'emu.log'), 'w') as log:
-        rc = subprocess.call([os.path.join(D, 'm64cov'), rom, script, out], env=env, stdout=log, stderr=log, timeout=3600)
+        rc = subprocess.call(['sh', os.path.join(ROOT, 'tools/harvest/slot.sh'), 'timeout', os.environ.get('COV_TIMEOUT', '3600'),
+                              os.path.join(D, 'm64cov'), rom, script, out], env=env, stdout=log, stderr=log)
     dt = time.time() - t0
     sh = os.path.join(out, 'shots')
     os.makedirs(sh, exist_ok=True)

@@ -45,10 +45,11 @@ Origin: mechanical translation of byte-matched C. Oracle verdicts (gate rules `d
 | audio_frame_sync | 0x80097798 | context port (data/context_ports.txt). Registering it makes the app's track2 race write the frame display list (Rush2049-Mac GameCoreTests.testHLEFrameFromMirror asserts the DL does NOT change: "DL builders not ported"; verified both ways 2026-11-08). Its allocate path (audio_dma_sync PI DMA + osRecvMesg thread switch) has NO oracle evidence (mipsi REF faults "eret"); only the found-slot path agrees (5 direct lines, VACUOUS). Release once the alloc path is validated and the app lane updates that assertion. |
 | race_finish_place | 0x800D1CE0 | 0x800D1CE0 is served in production by the race lane's hand port race_finish_place (race_adapters.c, docs/066 sec. 13; test_prod.c asserts it since docs/073 sec. 2). The generated port stays out until a gen/ regen (tools/port/regen.sh) adds it to the wave-1 registry, where the hand port then gets the -x cross-check over its cases; until then the race oracle (720/720) is its evidence. |
 
-## Overrides (5)
+## Overrides (6)
 
 - `car_stats_display` -> `overrides/car_stats_display.c`
 - `func_800BDA24` -> `overrides/func_800BDA24.c`
+- `func_800D52CC` -> `overrides/func_800D52CC.c`
 - `pointer_compare_thunk` -> `overrides/pointer_compare_thunk.c`
 - `pointer_offset_wrapper` -> `overrides/pointer_offset_wrapper.c`
 - `save_slot_valid` -> `overrides/save_slot_valid.c`
@@ -731,7 +732,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | players_race_update | 0x800D5050 | 148 | race | gen | PASS | V1 | 15/15 |  |  | - |  |  |
 | func_800D50E4 | 0x800D50E4 | 40 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800D52C4 | 0x800D52C4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800D52CC | 0x800D52CC | 8 | input | gen | PASS | V1 | 20/20 |  |  | - |  |  |
+| func_800D52CC | 0x800D52CC | 8 | input | override | PASS | V1 | 20/20 |  |  | - |  |  |
 | object_activate | 0x800D52D4 | 152 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800D536C | 0x800D536C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800D5374 | 0x800D5374 | 328 | input | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |

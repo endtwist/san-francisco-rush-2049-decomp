@@ -40,7 +40,7 @@ dlwalk = track_mesh.dlwalk
 LABEL = {'stunt1': 'Stunt 1', 'stunt2': 'Stunt 2', 'stunt3': 'Stunt 3', 'stunt4': 'Stunt 4', 'obstacle1': 'Obstacle 1'}
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-RES = os.path.join(ROOT, 'Rush2049-Mac', 'Resources', 'meshes')   # single resources folder
+RES = os.path.join(ROOT, 'tools', 'content', 'meshes')   # single resources folder
 _paths = _shared('paths')
 DUMPS = os.environ.get('STUNT_DUMPS', os.path.join(ROOT, 'dumps', 'm64-stunt'))
 RICE_USER = _paths.RICE_USER

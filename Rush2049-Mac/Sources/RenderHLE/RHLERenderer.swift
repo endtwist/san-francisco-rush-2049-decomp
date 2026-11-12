@@ -80,6 +80,13 @@ public final class RHLERenderer {
     var depthStates: [String: MTLDepthStencilState] = [:]
     var samplers: [String: MTLSamplerState] = [:]
     public var stats = RHLERenderStats()
+    /// DEV-ONLY PROTOTYPE, NOT ORIGINAL (RUSH_XTRACK, docs/094): when set and the frame has
+    /// xtEye, the game's world-placed object calls (MV without rotation = track geometry /
+    /// scenery / sky) are hidden and this whole-course model (N64 world units) is drawn once
+    /// with MV = camera translation, P / viewport / fog / render state of the first hidden call.
+    public var xtCourse: RHLEModel? = nil
+    public var xtDebug = false
+    private var xtLogged = 0
     public var config = RHLEConfig()
     public let textures: RHLETextureCache
     public let models: RHLEModelLibrary
@@ -320,6 +327,37 @@ public final class RHLERenderer {
                 if let m = models.model(name: frame.objects[c.objectIndex].name, lod: c.lod) { subst[ci] = m }
             }
         }
+        // DEV-ONLY prototype (RUSH_XTRACK): which calls are track1's world (hidden), see xtCourse
+        var xtHide = Set<Int>()
+        var xtDone = false
+        var xtTemplate = -1        // call whose P / viewport / fog / render state the course is drawn with
+        if xtCourse != nil, frame.xtEye != nil {
+            // hidden: every named object call except cars / wheels / sky and the tiny HUD 3D icons
+            // (track1 world chunks TRACK1L*, its props and its pickups)
+            for (ci, c) in frame.calls.enumerated() where c.objectIndex >= 0 && c.objectIndex < frame.objects.count {
+                let nm = frame.objects[c.objectIndex].name
+                // the N64 sky (SKY*) is hidden too: only the arcade course's own sky is drawn
+                if nm.hasPrefix("CAR") || nm.hasPrefix("WHEEL") { if xtTemplate < 0 && nm.hasPrefix("CAR") && c.drawCount > 0 { xtTemplate = ci }; continue }
+                let sc = simd_length(SIMD3(c.mv[0][0], c.mv[0][1], c.mv[0][2]))
+                if sc < 0.1 { continue }
+                xtHide.insert(ci)
+            }
+            // render state of the player's car body (z-buffered, textured); else the first hidden world call
+            if xtTemplate < 0, let h = xtHide.filter({ frame.calls[$0].drawCount > 0 && !frame.objects[frame.calls[$0].objectIndex].name.hasPrefix("SKY") }).min() { xtTemplate = h }
+            xtLogged += 1
+            if xtDebug && (xtLogged == 2 || xtLogged % 300 == 0) {
+                var s = String(format: "[xtrack] frame: %d calls, %d hidden (world), %d draws; eye %.1f %.1f %.1f\n", frame.calls.count, xtHide.count, frame.draws.count,
+                               frame.xtEye!.x, frame.xtEye!.y, frame.xtEye!.z)
+                for (ci, c) in frame.calls.enumerated() where ci < 400 && (xtLogged == 2 || ci < 3 || c.drawCount > 0) {
+                    let nm = c.objectIndex >= 0 && c.objectIndex < frame.objects.count ? frame.objects[c.objectIndex].name : "?"
+                    s += String(format: "  call %d %@ lod %d hide %d draws %d mv diag %.3f %.3f %.3f t %.1f %.1f %.1f p23 %.3f\n", ci, nm, c.lod, xtHide.contains(ci) ? 1 : 0, c.drawCount,
+                                c.mv[0][0], c.mv[1][1], c.mv[2][2], c.mv[3][0], c.mv[3][1], c.mv[3][2], c.proj[2][3])
+                }
+                let orphan = frame.draws.filter { $0.call < 0 && $0.kind == 0 && $0.n > 0 }.count
+                s += "  tri draws without an object call: \(orphan)\n"
+                FileHandle.standardError.write(Data(s.utf8))
+            }
+        }
         var zimg: UInt32 = 0
         let lastCimg = frame.draws.last?.cimgAddr ?? 0
         for (i, d) in frame.draws.enumerated() {
@@ -329,6 +367,19 @@ public final class RHLERenderer {
             if !name.isEmpty && config.hiddenObjects.contains(name) { stats.objectsHidden += 1; continue }
             if d.kind == 2 && i + 1 < frame.draws.count && zimg == 0 && d.cimgAddr != lastCimg { zimg = d.cimgAddr }
             if d.kind == 2 && d.cimgAddr == zimg && zimg != 0 { stats.drawsSkipped += 1; continue }   // z clear
+            if !xtDone && xtTemplate >= 0 && d.call == xtTemplate, let course = xtCourse, let eye = frame.xtEye {
+                // DEV-ONLY prototype (RUSH_XTRACK): the course, in the game's world -> camera frame
+                // measured from this build's own calls: MV = 16 * diag(-1,1,1) * (p - eye), p in feet
+                xtDone = true
+                var c = frame.calls[d.call]
+                let k: Float = 16
+                c.mv = simd_float4x4(SIMD4(-k, 0, 0, 0), SIMD4(0, k, 0, 0), SIMD4(0, 0, k, 0), SIMD4(k * eye.x, -k * eye.y, -k * eye.z, 1))
+                c.firstDraw = i
+                c.drawCount = 1
+                drawModel(course, call: c, frame: frame, enc: enc, width: width, height: height, sx: sx, sy: sy, squeeze: squeeze)
+                enc.setVertexBuffer(vbuf, offset: 0, index: 0)
+            }
+            if d.call >= 0 && xtHide.contains(d.call) { continue }   // DEV-ONLY prototype (RUSH_XTRACK)
             if d.call >= 0, let m = subst[d.call] {
                 let c = frame.calls[d.call]
                 if i == c.firstDraw { drawModel(m, call: c, frame: frame, enc: enc, width: width, height: height, sx: sx, sy: sy, squeeze: squeeze) }

@@ -3,3 +3,5 @@ static,0x800277D0,0x800277D4,func_800277D0,audio,in the evidence report (musyx o
 static,0x800278C4,0x800278C8,func_800278C4,audio,same
 static,0x80027B44,0x80027B48,func_80027B44,audio,same
 static,0x8002C5E0,0x8002C5E4,func_8002C5E0,audio,D-cache walk (docs/063); called ~0.2-0.9 M times per session
+game,0x801046FC,0x80104704,func_801046FC,unknown,docs/083 sec. 3.1 opaque run 0x801046FC: its first 8 bytes are `jr ra; nop` (own function); no jal/j/branch target or data/lui constant equals it (dumps/deadcode/graph.json): dead (data/dead_extra.tsv) - docs/085
+game,0x80104704,0x80104A58,func_80104704,unknown,docs/085: the real function of the opaque run (prologue addiu sp -0x88 at 0x80104704; called by 0x80105480 @0x80105730; the counter logged it as an unmapped target); highscore_entry_anim 0x80104A58 is entered from its body by `b` @0x80104A48

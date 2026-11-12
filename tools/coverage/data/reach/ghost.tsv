@@ -2493,6 +2493,7 @@ race	game	0x800FBE30	6625	0	0
 race	game	0x800FBF88	6627	0	0
 race	game	0x800FD464	6627	0	0
 race	game	0x800FE5B0	22112	0	0
+race	game	0x80104704	1	0	0
 race	game	0x80105480	1	0	0
 race	game	0x80105B74	6624	0	0
 race	game	0x80105DA8	26496	0	0
@@ -2950,6 +2951,7 @@ finish	game	0x800F733C	248	0	0
 finish	game	0x800FBC30	248	0	0
 finish	game	0x800FBF88	248	0	0
 finish	game	0x800FD464	248	0	0
+finish	game	0x80104704	184	0	0
 finish	game	0x80105480	248	0	0
 finish	game	0x8010E0FC	3968	0	0
 finish	game	0x8010E694	248	0	0
@@ -3516,5 +3518,4 @@ results	static	0x80023544	34	0	0
 results	static	0x80023E9C	15452	0	0
 results	static	0x80024988	367	0	0
 results	static	0x8002C5E0	31273	0	0
-#unmapped	game	0x80104704	185
 #unmapped	static	0x800001D0	1

@@ -1,0 +1,82 @@
+# Earn an unlock (docs/083 sec. 4 row 9, recommendation 7; batch 12, docs/085): main-menu cheat code -> CHEATS, code 15
+# ALL TRACKS ON (docs/054 sec. 2: acts at the next unl_recompute, in the results flow 0x800F5F90), then a 1P SINGLE RACE
+# on TRACK 1 to the finish: snapshot -> recompute -> diff shows "CONGRATULATIONS! YOU JUST UNLOCKED" (docs/054 sec. 3).
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _to_mainmenu.inc
+phase cheat_code
+@chord 0 3900 0020
+wait 60
+press 0 0004 4 20
+press 0 0004 4 20
+press 0 0004 4 20
+press 0 0004 4 20
+press 0 0004 4 20
+press 0 0080 4 90
+shot u_cheats0
+phase cheats_screen
+wait 40
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+press 0 0004 4 12
+wait 40
+@chord 0 3900 0020
+@chord 0 3600 0020
+@chord 0 3A00 0020
+@chord 0 3500 0020
+wait 20
+press 0 0001 4 30
+shot u_cheat_15
+press 0 0040 4 90
+waitstate 10 600
+phase frontend2
+press 0 0008 4 20
+press 0 0008 4 20
+press 0 0008 4 20
+press 0 0008 4 20
+press 0 0008 4 20
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080
+waitstate 40 2000
+wait 30
+shot u_mode
+@include _track_car_go.inc
+phase race
+auto 0 -1 10
+waitstate 2000000 9000
+phase finish
+wait 120
+auto 0 0
+shot u_finish
+phase name_entry
+press 0 0080 4 30
+press 0 0010 4 60
+phase results
+wait 300
+shot u_res0
+press 0 0080 4 150
+shot u_res1
+press 0 0080 4 150
+shot u_res2
+press 0 0080 4 150
+shot u_res3
+press 0 0080 4 150
+shot u_res4
+press 0 0080 4 150
+shot u_res5
+wait 300
+shot u_res6
+quit

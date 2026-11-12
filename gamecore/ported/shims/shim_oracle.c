@@ -469,6 +469,7 @@ static void suite_math(void)
         PPArg a[1] = { AF(x) };
         D("sinf", ctx, 1, "f", a);
         D("cosf", ctx, 1, "f", a);
+        D("sqrtf", ctx, 1, "f", a);
         PPArg m[2] = { AF(x), AI(SCR + 0x40) };
         D("modff", ctx, 2, "fi", m);
         f64 dv; u64 u = ((u64)rnd() << 32) | rnd();

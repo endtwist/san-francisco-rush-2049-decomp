@@ -22,7 +22,7 @@ def d(name):
 KEEPK = ['8038C5EC']   # the per-frame 0x8038C5EC rebuilds the row-kind table from the mode: stubbed (both sides) where a case sets a row kind
 
 
-def case(fn, dump, args=None, pokes=None, stubs=None, note=''):
+def case(fn, dump, args=None, pokes=None, stubs=None, note='', spin=None):
     if fn == 'track' and pokes and any(a >= 0x803BA8B0 and a < 0x803BA8F0 for a, n, v in pokes):
         stubs = (stubs or []) + KEEPK
     s = '%s %s' % (fn, d(dump))
@@ -32,6 +32,8 @@ def case(fn, dump, args=None, pokes=None, stubs=None, note=''):
         s += ' args=' + ','.join(a if isinstance(a, str) else '%X' % (a & 0xFFFFFFFF) for a in args)
     if stubs:
         s += ' stub=' + ','.join(stubs)
+    if spin:
+        s += ' spin=%d' % spin      # oracle_fe10 spin=N: the gfx-task count drops to 0 at its N-th read (batch 12)
     if note:
         s += '  # ' + note
     out.append(s)
@@ -218,5 +220,34 @@ for part in ('car', 'carsetup', 'tracksetup', 'trackframe', 'carfns1', 'carfns2'
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_cases_fe10_%s.py' % part)
     if os.path.exists(f):
         exec(compile(open(f).read(), f, 'exec'))
+
+# ---- batch 12 (docs/087): second base state per target ---------------------------------------
+# Every SELECT TRACK / car-select target above ran on ONE dump (fx:track / fx:car, perturbed). The
+# first lines of each target are repeated on two more emulator captures of the same screen from
+# power-on with pad input only (dumps/load10/emu, docs/077: SINGLE RACE c05, BATTLE v06), so each
+# function is compared on >= 2 real states. Lines that cannot run there are listed in SECOND_SKIP.
+SECOND = {'fx:track': ['../dumps/load10/emu/c05_track', '../dumps/load10/emu/v06_track'],
+          'fx:car': ['../dumps/load10/emu/c05_car', '../dumps/load10/emu/v06_car']}
+SECOND_TARGETS = ('track', 'track_leave', 'car', 'carsetup', 'tracksetup', 'tracksetup_venue_ok', 'tracksetup_row_ok',
+                  'tracksetup_objects', 'tracksetup_models', 'tf_frame', 'tf_rows', 'tf_snd_stop', 'tf_snd_release',
+                  'tf_venue_load', 'tf_venue_anim', 'tf_venue_draw', 'tf_light', 'car_leave', 'car_ghosts', 'car_d300',
+                  'car_d494', 'car_e3bc', 'car_ff04', 'car_e200', 'car_156c', 'car_1470', 'car_d6a4', 'carfrm',
+                  'carmodel', 'carsnd', 'cartint', 'carstats', 'carwheels', 'carsndrel', 'cheats')
+# tracksetup_models on v06_track (BATTLE): the ROM faults at 0x8038D594 (null venue resource pointer of the
+# perturbed track venues on an arena state): INVALID, left out
+SECOND_SKIP = {('tracksetup_models', k, 'v06_track') for k in range(1, 5)}
+_n = {}
+for _l in list(out):
+    _t = _l.split()
+    if not _t or _t[0] not in SECOND_TARGETS:
+        continue
+    for _fx, _alts in SECOND.items():
+        if _t[1] == d(_fx) and _n.get(_t[0], 0) < 4:
+            _n[_t[0]] = _n.get(_t[0], 0) + 1
+            for _a in _alts:
+                _new = _l.replace(d(_fx), '${DUMPS}/' + _a[len('../dumps/'):] + '.bin.gz', 1)
+                _new = _new.split('  # ')[0] + '  # second state %s' % os.path.basename(_a)
+                if (_t[0], _n[_t[0]], os.path.basename(_a)) not in SECOND_SKIP:
+                    out.append(_new)
 
 print('\n'.join(out))

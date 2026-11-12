@@ -9,6 +9,7 @@
  * validation in docs/060 and shim_oracle.c. */
 #include "pp_shims.h"
 #include <stdio.h>
+#include <math.h>
 
 /* gamecore/physics/helpers.c: ROM-exact libultra __sinf/__cosf (validated
  * there on 75,023 inputs; re-validated in shim_oracle.c). Linked from
@@ -92,6 +93,10 @@ s32 pp_shim_sprintf(int n, const char *sig, const PPArg *args)
 /* libultra __sinf 0x80008730 / __cosf 0x800088F0 -> gamecore/physics */
 static PPRet t_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_sinf(a[0].v.f); return r; }
 static PPRet t_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_cosf(a[0].v.f); return r; }
+/* libm sqrtf 0x8000E3C0: the ROM body is `jr ra; sqrt.s f0, f12` (16 bytes incl. 2 nops), one
+ * IEEE single-precision square root. Callers: func_8001C860 (wave2/musyx override pp_call) and
+ * inline jal sites in the game image (core12, docs/088). */
+static PPRet t_sqrtf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = sqrtf(a[0].v.f); return r; }
 
 /* ======================================================================
  * class 'a' — scheduler / VI time (asm lib_1050, not byte-matched C)
@@ -331,6 +336,7 @@ INFO(i_isinf,   "__isinf",             0x80002BF0u, "d",   'i', t_isinf, 's')
 INFO(i_isnan,   "__isnan",             0x80002C60u, "d",   'i', t_isnan, 's')
 INFO(i_sinf,    "sinf",                0x80008730u, "f",   'f', t_sinf, 's')
 INFO(i_cosf,    "cosf",                0x800088F0u, "f",   'f', t_cosf, 's')
+INFO(i_sqrtf,   "sqrtf",               0x8000E3C0u, "f",   'f', t_sqrtf, 's')
 INFO(i_viut,    "viUpdateTime",        0x800013F4u, "",    'v', t_viUpdateTime, 's')
 INFO(i_vigt,    "viGetTimeToDeadline", 0x80001578u, "",    'f', t_viGetTimeToDeadline, 's')
 INFO(i_mqc,     "osCreateMesgQueue",   0x80006A00u, "iii", 'v', t_mq_create, 's')
@@ -399,6 +405,7 @@ const PPShim pp_shim_table[] = {
     { 0x8000C4B0u, "__osDisableInt",      NULL,                                   'h', &i_dis, NULL },
     { 0x8000C520u, "__osRestoreInt",      NULL,                                   'h', &i_res, NULL },
     { 0x8000D5C0u, "osVirtualToPhysical", NULL,                                   'a', &i_v2p, NULL },
+    { 0x8000E3C0u, "sqrtf",               "libm sqrt.s",                          'a', &i_sqrtf, NULL },
 };
 const int pp_shim_count = (int)(sizeof pp_shim_table / sizeof pp_shim_table[0]);
 

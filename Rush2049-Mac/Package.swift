@@ -38,19 +38,16 @@ let package = Package(
                 .linkedLibrary("z"),
             ]
         ),
-        .target(
-            name: "RushFrontend",
-            path: "Sources/RushFrontend"
-        ),
         .executableTarget(
             name: "Rush2049",
-            dependencies: ["GameCoreBridge", "RushFrontend"],
+            dependencies: ["GameCoreBridge"],
             path: "Sources",
-            exclude: ["GameCoreBridge", "RushFrontend"]
+            exclude: ["GameCoreBridge"]
             // No game data in the bundle: every asset is read from the single
             // resources folder Rush2049-Mac/Resources (docs/056 sec. 9,
-            // Sources/Core/ResourceFolder.swift). Rush2049.metal is the only
-            // processed resource (SwiftPM compiles it automatically).
+            // Sources/Core/ResourceFolder.swift). No processed resources: the
+            // renderer's Metal shaders are compiled from source at run time
+            // (RenderHLE/RHLEShaders.swift).
         ),
         .testTarget(
             name: "Rush2049Tests",

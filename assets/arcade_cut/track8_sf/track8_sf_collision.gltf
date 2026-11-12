@@ -1,0 +1,417 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "rush-2149-rebuild tools/arcade/export_gltf.py",
+  "extras": {
+   "title": "Rush 2049 SE/TE /TRACKS/TRACK8 (unnamed San Francisco circuit, collision block STUNT_TRACK2) (collision layer)",
+   "units": "feet (game units)",
+   "frame": "glTF (X, Y, Z) = (east, up, south) = roaddat (y, -z, -x)"
+  }
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    2
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "STUNT_TRACK2_surfaces",
+   "mesh": 0
+  },
+  {
+   "name": "STUNT_TRACK2_path_nodes",
+   "mesh": 1
+  },
+  {
+   "name": "block_STUNT_TRACK2",
+   "children": [
+    0,
+    1
+   ],
+   "extras": {
+    "pathstart": 14,
+    "pathend": 219,
+    "pathloop": 14
+   }
+  }
+ ],
+ "meshes": [
+  {
+   "name": "STUNT_TRACK2",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0
+     },
+     "indices": 1,
+     "material": 0,
+     "extras": {
+      "surface_class": "wall_collide",
+      "surfaces": 1149
+     }
+    },
+    {
+     "attributes": {
+      "POSITION": 2
+     },
+     "indices": 3,
+     "material": 5,
+     "extras": {
+      "surface_class": "pavement",
+      "surfaces": 1202
+     }
+    },
+    {
+     "attributes": {
+      "POSITION": 4
+     },
+     "indices": 5,
+     "material": 4,
+     "extras": {
+      "surface_class": "pavement_interp",
+      "surfaces": 121
+     }
+    },
+    {
+     "attributes": {
+      "POSITION": 6
+     },
+     "indices": 7,
+     "material": 2,
+     "extras": {
+      "surface_class": "dirt",
+      "surfaces": 95
+     }
+    },
+    {
+     "attributes": {
+      "POSITION": 8
+     },
+     "indices": 9,
+     "material": 1,
+     "extras": {
+      "surface_class": "water",
+      "surfaces": 16
+     }
+    }
+   ]
+  },
+  {
+   "name": "STUNT_TRACK2_path",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 10
+     },
+     "mode": 3,
+     "material": 6
+    }
+   ]
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 4474,
+   "type": "VEC3",
+   "min": [
+    -8309.474609375,
+    -61.724998474121094,
+    -4460.85009765625
+   ],
+   "max": [
+    1280.0,
+    799.2000122070312,
+    556.2000122070312
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5123,
+   "count": 6528,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 4631,
+   "type": "VEC3",
+   "min": [
+    -8340.4248046875,
+    -57.61912155151367,
+    -4474.3251953125
+   ],
+   "max": [
+    1263.7249755859375,
+    799.2000122070312,
+    864.0999755859375
+   ]
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 6681,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 426,
+   "type": "VEC3",
+   "min": [
+    -4500.0,
+    -7.824999809265137,
+    -4445.0
+   ],
+   "max": [
+    1180.0,
+    52.724693298339844,
+    -2836.47509765625
+   ]
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5123,
+   "count": 552,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 294,
+   "type": "VEC3",
+   "min": [
+    -4529.10009765625,
+    -7.8256025314331055,
+    -4280.0
+   ],
+   "max": [
+    1100.0,
+    63.974998474121094,
+    816.5
+   ]
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5123,
+   "count": 312,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 8,
+   "componentType": 5126,
+   "count": 73,
+   "type": "VEC3",
+   "min": [
+    -4095.09033203125,
+    7.474999904632568,
+    -3179.97509765625
+   ],
+   "max": [
+    1240.0,
+    63.950462341308594,
+    -182.19784545898438
+   ]
+  },
+  {
+   "bufferView": 9,
+   "componentType": 5123,
+   "count": 123,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 10,
+   "componentType": 5126,
+   "count": 220,
+   "type": "VEC3",
+   "min": [
+    -5894.560546875,
+    -0.035359982401132584,
+    -4410.0
+   ],
+   "max": [
+    1140.0,
+    143.1952667236328,
+    469.70562744140625
+   ]
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 53688,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 53688,
+   "byteLength": 13056,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 66744,
+   "byteLength": 55572,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 122316,
+   "byteLength": 13362,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 135680,
+   "byteLength": 5112,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 140792,
+   "byteLength": 1104,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 141896,
+   "byteLength": 3528,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 145424,
+   "byteLength": 624,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 146048,
+   "byteLength": 876,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 146924,
+   "byteLength": 246,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 147172,
+   "byteLength": 2640,
+   "target": 34962
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "track8_sf_collision.bin",
+   "byteLength": 149812
+  }
+ ],
+ "materials": [
+  {
+   "name": "wall_collide",
+   "doubleSided": true,
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.7843137254901961,
+     0.23529411764705882,
+     0.23529411764705882,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 1.0
+   }
+  },
+  {
+   "name": "water",
+   "doubleSided": true,
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.1568627450980392,
+     0.35294117647058826,
+     0.8627450980392157,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 1.0
+   }
+  },
+  {
+   "name": "dirt",
+   "doubleSided": true,
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.5882352941176471,
+     0.43137254901960786,
+     0.23529411764705882,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 1.0
+   }
+  },
+  {
+   "name": "boost",
+   "doubleSided": true,
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.9411764705882353,
+     0.7843137254901961,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 1.0
+   }
+  },
+  {
+   "name": "pavement_interp",
+   "doubleSided": true,
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.47058823529411764,
+     0.47058823529411764,
+     0.6274509803921569,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 1.0
+   }
+  },
+  {
+   "name": "pavement",
+   "doubleSided": true,
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.5490196078431373,
+     0.5490196078431373,
+     0.5490196078431373,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 1.0
+   }
+  },
+  {
+   "name": "path",
+   "doubleSided": true,
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 1.0
+   }
+  }
+ ]
+}

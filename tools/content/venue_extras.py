@@ -6,7 +6,7 @@ tools/content_stunt/export.py:
         placement records (coins, cones, flags, meters, weapon icons...)
   <name>_sky_mesh.json + <name>_sky_textures/       SKY* objects, camera-anchored
   <name>_aliases.json                               animated textures -> stable keys
-All in the single resources folder Rush2049-Mac/Resources/meshes (textures in
+All in the single resources folder tools/content/meshes (textures in
 Resources/textures/<KEY>.png). Mesh files use the app venue schema
 (SceneAssets.loadVenue("<name>_props") / ("<name>_sky") load them unchanged)
 plus 'materials'/'m'. Assets: GLB + PNG under assets/tracks/<name>/{props,sky,anim}/.

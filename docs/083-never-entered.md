@@ -183,7 +183,7 @@ weapon types no session spawned (the contact-mine handler 0x8010C7F4 of docs/047
 | 18 | 3 | results_hiscore | core state 0x400 handler 0x800D91A0 table entries (results/continue flow variants) (2) |
 | 19 | 2 | physics_ai | transmission_ratio_get: NOT(s16 sp+0xA6 != -2) @0x800AC110 (1) |
 | 20 | 2 | unknown | func_8039338C: (0x80146154[OPT+0x4C] != 0x80146160[OPT+0x58]) @0x80393A50 AND/OR (u32 0x80146154[OPT+0x4C] == 0) @0 (1) |
-| 21 | 2 | obstacle | game mode 5 (OBSTACLE, guess: the one mode no session played) (2) |
+| 21 | 2 | obstacle | game mode 5 = OBSTACLE (verified, batch 12: docs/083 sec. 7.2) (2) |
 | 22 | 2 | car_setup | race_setup_2: selected through table entry held by race_setup_2 (2) |
 | 23 | 2 | track_world | car_shadow_render: selected through table entry held by car_shadow_render (2) |
 | 24 | 2 | frontend_menus | func_8039842C: switch on u32 u32 sp+0x74+0x0 (cases < 7): case 4 of jump table 0x803B94EC (1) |
@@ -334,8 +334,8 @@ the bodies gone there is nothing to re-enable.
 |---|---|---|---|
 | game 0x800A4B6C `wheel_params_set` | c* | expansion_pak path: audio voice parameters differ from the current ones (only the no-Expansion-Pak 8-voice con | rule |
 | game 0x800A4C54 `init_wait_completion` | c* | expansion_pak path: audio voice parameters differ from the current ones (only the no-Expansion-Pak 8-voice con | rule |
-| game 0x800D2A74 `difficulty_select` | c | obstacle path: switch on game mode 0x8014A110 (docs/042) case 5 [game mode 5 (OBSTACLE, guess: the one mo | rule |
-| game 0x800F4B8C `graphics_chunk_b` | c | obstacle path: switch on game mode 0x8014A110 (docs/042) case 5 [game mode 5 (OBSTACLE, guess: the one mo | rule |
+| game 0x800D2A74 `difficulty_select` | c | obstacle path: switch on game mode 0x8014A110 (docs/042) case 5 [game mode 5 = OBSTACLE (verified, batch  | rule |
+| game 0x800F4B8C `graphics_chunk_b` | c | obstacle path: switch on game mode 0x8014A110 (docs/042) case 5 [game mode 5 = OBSTACLE (verified, batch  | rule |
 
 #### unused variants of live functions (13)
 
@@ -554,7 +554,7 @@ Ordered by what they would add to the port. "INTERESTING" rows in `labels.tsv` c
 | 3 | **EXIT GAME** (hidden MAIN MENU item 9) | 0x800C87F4, 0x800C878C, 0x800EE7AC | build-constant enable table 0x803B65E4 byte 9 = 0 (docs/055); forcing it on needs a RAM patch | stops music and all voices, calls an empty hook, rebuilds the menu: an arcade/PC "exit" with nothing to exit to on N64. A native port could wire the empty hook to "quit to desktop" | high (docs/055 + listing) |
 | 4 | **Pak hot-plug handling** | 0x800DE20C + 14 | pak inserted / removed / error while the pak manager thread polls (events 0xA-0xD via the callback at 0x80144008) | the game's reaction to pak changes during play (messages, re-scan) - exact screens not established | medium (listing) |
 | 5 | **Extra RECORDS/TOTALS pages** | 0x803AC54C, 0x803ABEC8, 0x803AB848, 0x803AB5FC, 0x803AAF0C (cases 8-12) + 0x803ACA94, 0x803AC7F4 | selector of switch 0x803AD57C (index at 0x803BA880+8) for values the STATS row did not offer | statistics pages no session displayed; content unknown | low (guess) |
-| 6 | **Game mode 5 paths** | 0x800D2A74, 0x800F4B8C | game mode 0x8014A110 == 5; OBSTACLE is the only mode no session played, so mode 5 = OBSTACLE is a guess | per-mode lighting / display setup | guess |
+| 6 | **Game mode 5 paths** | 0x800D2A74, 0x800F4B8C | game mode 0x8014A110 == 5 = **OBSTACLE (verified, batch 12)**: `tools/playable/run` with each SELECT MODE item, 0x8014A110 read in the race (RDRAM at the first race-state 0x400000 field, `--dump-first 400000`, and at the end of the run): SINGLE RACE 0, PRACTICE 1, GHOST RACE 2, CIRCUIT 3 (read at the circuit screen 0x4000 the item leads to), STUNT 4, OBSTACLE 5, BATTLE 6 — the mode value is the SELECT MODE item index. The coverage sessions (emulator counter) still have no OBSTACLE race, so the two functions stay "never entered" | per-mode lighting / display setup | mapping verified; the paths' purpose not |
 | 7 | **Object / weapon types never spawned** | 0x8010C7F4 (contact mine, docs/047), 0x8010C974, 0x8010DBB8, 0x8010DF90, ... | object descriptor table 0x80117530 (stride 0x30) entries for types no session spawned | battle weapons / track objects of arenas and tracks not scripted | medium |
 | 8 | **Unused overlay loader / entry helpers** | 0x800A133C, 0x800A0F6C, 0x800A12CC | no reference | 0x800A133C is byte-for-byte the live ovl1 loader 0x800A1244 with other fixed load and bss addresses (0x803C....); 0x800A0F6C / 0x800A12CC call the overlay entry 0x8038A400 under two loaded flags. Leftovers of an earlier overlay layout - guess | medium (listing) |
 | 9 | **Main-image battle score reset** | 0x800F7E70 | no reference | docs/068 battle score reset in the main image; the shipped flow does not call it | medium |

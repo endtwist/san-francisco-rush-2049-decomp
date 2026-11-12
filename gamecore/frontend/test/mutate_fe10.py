@@ -96,8 +96,44 @@ def ranges(lines, funcs):
     out = []
     for f in funcs:
         st = next(i for i, l in enumerate(lines) if re.match(r"^\w[\w\s\*]*\b%s\(" % re.escape(f), l))
-        en = next(i for i in range(st + 1, len(lines)) if lines[i].startswith("}")) + 1
+        # brace depth (batch 12): a one-line helper `static T f(..) { ... }` used to extend to the
+        # next column-0 "}", i.e. over the following functions
+        depth, started, en = 0, False, None
+        for i in range(st, len(lines)):
+            code = re.sub(r"/\*.*?\*/|//.*$|'.'|\"(\\.|[^\"\\])*\"", "", lines[i])
+            depth += code.count("{") - code.count("}")
+            started = started or "{" in code
+            if started and depth == 0:
+                en = i + 1
+                break
+        if en is None:
+            en = next(i for i in range(st + 1, len(lines)) if lines[i].startswith("}")) + 1
         out.append((st, en))
+    return out
+
+
+_OBJ_CACHE = {}
+
+
+def other_objs(src, scratch):
+    """the unchanged link inputs compiled once per run (batch 12: the per-mutant
+    link used to recompile mipsi / core / the oracle from source every time)"""
+    if src in _OBJ_CACHE:
+        return _OBJ_CACHE[src]
+    d = os.path.join(scratch, "objcache")
+    os.makedirs(d, exist_ok=True)
+    out = []
+    for f in others(src):
+        h = hashlib.sha1((open(f, "rb").read().hex() + " ".join(CFLAGS)).encode()).hexdigest()[:16]
+        o = os.path.join(d, os.path.basename(f)[:-2] + "_" + h + ".o")
+        if not os.path.exists(o):
+            tmp = o + ".%d.tmp" % os.getpid()
+            r = subprocess.run(["cc", "-c"] + CFLAGS + incs() + [f, "-o", tmp], capture_output=True)
+            if r.returncode:
+                raise SystemExit("cannot compile %s:\n%s" % (f, r.stderr.decode()[-2000:]))
+            os.replace(tmp, o)
+        out.append(o)
+    _OBJ_CACHE[src] = out
     return out
 
 
@@ -115,27 +151,38 @@ def build(src_text, srcname, tag, scratch):
     return o, (h, exe, c)
 
 
-def run_file(src, cases, mx, jobs, scratch):
+def run_file(src, cases, mx, jobs, scratch, funcs=None, targets=None, per=0, seed=7, tag=""):
+    """funcs / targets (batch 12): mutate only these bodies and run only these oracle targets
+    (a per-function measurement); per: deterministic random sample of that many mutants"""
+    base = os.path.basename(src)
+    funcs = funcs or FUNCS[base]
+    targets = targets or TARGETS[base]
     lines = open(src).read().split("\n")
-    _, (h0, _, _) = build("\n".join(lines), src, "orig_" + os.path.basename(src), scratch)
+    _, (h0, _, _) = build("\n".join(lines), src, "orig_" + base, scratch)
     ms = list(mutants(lines))
-    rs = ranges(lines, FUNCS[os.path.basename(src)].split(","))
+    rs = ranges(lines, funcs.split(","))
     ms = [m for m in ms if any(s0 <= m[0] < e0 for s0, e0 in rs)][:mx]
+    if per and len(ms) > per:
+        import random
+        random.Random(seed).shuffle(ms)
+        ms = sorted(ms[:per])
+    other_objs(src, scratch)
+    tg = tag or base
 
     def one(k):
         i, nl, what = ms[k]
         t = list(lines); t[i] = nl
-        o, info = build("\n".join(t), src, "%s_m%d" % (os.path.basename(src), k), scratch)
+        o, info = build("\n".join(t), src, "%s_m%d" % (tg, k), scratch)
         if o is None:
             return k, "uncompilable", what
         h, exe, c = info
         if h == h0:
             return k, "equivalent", what
-        r = subprocess.run(["cc", "-O2", "-o", exe, o] + CFLAGS[1:] + incs() + others(src) + ["-lz", "-lm"], capture_output=True)
+        r = subprocess.run(["cc", "-o", exe, o] + other_objs(src, scratch) + ["-lz", "-lm"], capture_output=True)
         if r.returncode:
             return k, "uncompilable", what
         try:
-            r = subprocess.run([exe, cases, "-x", "-f", TARGETS[os.path.basename(src)]], capture_output=True, timeout=600)
+            r = subprocess.run([exe, cases, "-x", "-f", targets], capture_output=True, timeout=600)
             return k, "killed" if r.returncode else "survived", what
         except subprocess.TimeoutExpired:
             return k, "killed", what
@@ -151,8 +198,8 @@ def run_file(src, cases, mx, jobs, scratch):
     eq = sum(v == "equivalent" for v in res.values())
     unc = sum(v == "uncompilable" for v in res.values())
     tot = killed + surv
-    print("MUTATION %s: %d/%d killed = %.1f%% (%d equivalent, %d uncompilable, not counted)" %
-          (os.path.basename(src), killed, tot, 100.0 * killed / tot if tot else 100.0, eq, unc), flush=True)
+    print("MUTATION %s%s: %d/%d killed = %.1f%% (%d equivalent, %d uncompilable, not counted)" %
+          (base, (" [%s: %s]" % (targets, funcs)) if tag else "", killed, tot, 100.0 * killed / tot if tot else 100.0, eq, unc), flush=True)
     return tot == 0 or killed / tot >= 0.8
 
 
@@ -160,13 +207,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("oracle", nargs="?"); ap.add_argument("cases", nargs="?", default=None)
     ap.add_argument("--file"); ap.add_argument("--max", type=int, default=3000)
-    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--jobs", type=int, default=min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4"))))
+    ap.add_argument("--funcs", help="per-function run: bodies to mutate (needs --file, --targets)")
+    ap.add_argument("--targets", help="per-function run: oracle targets to run")
+    ap.add_argument("--per", type=int, default=0, help="random sample of N mutants (seeded)")
+    ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args()
     scratch = os.environ.get("GC_BUILD_DIR", "/tmp/fe10-build") + "/fe10-test"
     files = [a.file] if a.file else [os.path.join(BOOT, f) for f in FUNCS]
     ok = True
     for f in files:
-        ok = run_file(f, a.cases, a.max, a.jobs, scratch) and ok
+        ok = run_file(f, a.cases, a.max, a.jobs, scratch, a.funcs, a.targets, a.per, a.seed,
+                      (a.targets or "") if a.funcs else "") and ok
     return 0 if ok else 1
 
 

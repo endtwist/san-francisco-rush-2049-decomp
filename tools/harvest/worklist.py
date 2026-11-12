@@ -78,8 +78,15 @@ def reach():
     return out
 
 
+def dead():
+    """tools/coverage/data/dead.tsv (docs/085): docs/083 class a/b/e, never a worklist item"""
+    p = os.path.join(COV, 'dead.tsv')
+    return {r['addr'].upper().replace('0X', '0x'): r['docs083_class'] for r in read_tsv(p)} if os.path.exists(p) else {}
+
+
 def main():
     gaps = read_tsv(os.path.join(COV, 'gaps.tsv'))
+    dd = dead()
     ev = {}
     for r in read_tsv(os.path.join(COV, 'evidence.tsv')):
         ev.setdefault(r['addr'].upper().replace('0X', '0x'), r)
@@ -91,6 +98,10 @@ def main():
             continue
         a = g['addr'].upper().replace('0X', '0x')
         why = ex.get(a)
+        if not why and a in dd:
+            why = 'dead code (docs/083 class %s, tools/coverage/data/dead.tsv)' % dd[a]
+        if not why and g.get('entered_by', 'counter') != 'counter':
+            why = 'counter blind spot (docs/083 class f): entered only by thread start / eret / branch, no capture hook'
         if not why and g['image'] == 'ovl1':
             why = 'fe10: ovl1 menu overlay'
         if not why and g['level_source'].startswith('lane:'):

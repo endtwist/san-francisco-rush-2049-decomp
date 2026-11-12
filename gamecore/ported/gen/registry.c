@@ -1607,7 +1607,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_players_race_update,
     &pp_info_func_800D50E4,
     &pp_info_func_800D52C4,
-    &pp_info_func_800D52CC,
+    &pp_info_func_800D52CC,   /* override */
     &pp_info_object_activate,
     &pp_info_func_800D536C,
     &pp_info_func_800D5374,

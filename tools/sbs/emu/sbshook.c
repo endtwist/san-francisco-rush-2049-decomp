@@ -16,6 +16,8 @@
 #include <stdio.h>
 #include "device/r4300/r4300_core.h"
 #include "device/rdram/rdram.h"
+#include "device/r4300/cp0.h"
+#include "device/r4300/interrupt.h"
 
 typedef void (*sbs_call_fn)(uint32_t target, uint32_t pc);   /* pc = the JAL's address */
 static sbs_call_fn g_cb;
@@ -37,7 +39,7 @@ __attribute__((visibility("default"))) void sbs_watch(uint32_t lo, uint32_t hi, 
 
 /* call log (sbs_calllog): every JAL to one of the targets logs
  *   C <target> a0 a1 a2 a3 sp ra [sp+0x10] [sp+0x14] thread=<__osRunningThread>
- * (OS object creation for tools/sbs/gen_expected.py). Stack depth: per running thread
+ * vi=<VI interrupts so far> (OS object creation for tools/sbs/gen_expected.py; the VI for timing studies). Stack depth: per running thread
  * (__osRunningThread 0x8002C3E0) the lowest $sp seen at any call -> sbs_stackdump(). */
 static uint32_t g_log_t[32]; static int g_nlog; static FILE *g_clog;
 static uint32_t g_st_thr[64], g_st_min[64]; static int g_nst;
@@ -57,9 +59,21 @@ static uint32_t rdw(struct r4300_core *r4300, uint32_t a)
     return r4300->rdram->dram[a >> 2];
 }
 
+static struct r4300_core *g_r4300;
+/* COUNT now and the COUNT of the next VI interrupt (where in the VI field the CPU is; docs/089 sec. 3) */
+__attribute__((visibility("default"))) void sbs_now(uint32_t *cnt, uint32_t *nvi)
+{
+    *cnt = *nvi = 0;
+    if (!g_r4300) return;
+    cp0_update_count(g_r4300);
+    *cnt = r4300_cp0_regs(&g_r4300->cp0)[CP0_COUNT_REG];
+    unsigned int *ev = get_event(&g_r4300->cp0.q, VI_INT);
+    *nvi = ev ? *ev : 0;
+}
 void sbs_hit(struct r4300_core *r4300, uint32_t target, int is_call)
 {
     if (is_call != 1) return;
+    g_r4300 = r4300;
     if (g_cb) for (int i = 0; i < g_ncb; i++) if (target == g_cb_target[i]) { g_cb(target, *r4300_pc(r4300)); break; }
     if (!g_clog) return;
     int64_t *r = r4300_regs(r4300);
@@ -70,9 +84,10 @@ void sbs_hit(struct r4300_core *r4300, uint32_t target, int is_call)
     else if (k < g_nst && sp < g_st_min[k] && (sp & 0xFF000000u) == 0x80000000u) g_st_min[k] = sp;
     for (int i = 0; i < g_nlog; i++)
         if (g_log_t[i] == target) {
-            fprintf(g_clog, "C %08X %08X %08X %08X %08X sp=%08X ra=%08X s10=%08X s14=%08X thread=%08X\n", target,
+            uint32_t cnt, nvi; sbs_now(&cnt, &nvi);   /* where in the VI field (docs/089 sec. 3) */
+            fprintf(g_clog, "C %08X %08X %08X %08X %08X sp=%08X ra=%08X s10=%08X s14=%08X thread=%08X vi=%u cnt=%u nvi=%u\n", target,
                     (uint32_t)r[4], (uint32_t)r[5], (uint32_t)r[6], (uint32_t)r[7], sp, (uint32_t)r[31],
-                    rdw(r4300, sp + 0x10), rdw(r4300, sp + 0x14), thr);
+                    rdw(r4300, sp + 0x10), rdw(r4300, sp + 0x14), thr, sbs_vi_count, cnt, nvi);
             break;
         }
 }

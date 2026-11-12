@@ -28,6 +28,8 @@ def find_fn(name):
                     depth += t[j].count("{") - t[j].count("}")
                     if "{" in t[j]: started = True
                     if started and depth == 0:
+                        if j == i:          # one-line body `T f(..) { ...; }`: mutate that line (fe12)
+                            return p, i, i + 1
                         return p, i + 1, j
     sys.exit("function %s not found" % name)
 

@@ -42,34 +42,60 @@ final class PadInput {
     static let kUp: UInt16 = 126, kDown: UInt16 = 125, kLeft: UInt16 = 123, kRight: UInt16 = 124
     static let kW: UInt16 = 13, kS: UInt16 = 1, kA: UInt16 = 0, kD: UInt16 = 2
     static let kE: UInt16 = 14, kQ: UInt16 = 12, kX: UInt16 = 7, kZ: UInt16 = 6, kSpace: UInt16 = 49, kEnter: UInt16 = 36
+    static let kKeypadEnter: UInt16 = 76, kEsc: UInt16 = 53, kBackspace: UInt16 = 51
+    static let kI: UInt16 = 34, kK: UInt16 = 40, kJ: UInt16 = 38, kL: UInt16 = 37
 
-    /// Build port 0's pad from keyboard keys + the first GameController.
-    func poll(keys: Set<UInt16>) -> PadState {
+    /// Build port 0's pad from keyboard keys + the first GameController (batch 12 mapping, README "Controls").
+    /// Host input only: which N64 pad bits / stick bytes the host produces; the game decides the rest.
+    /// Every held key counts in the same tick (the set of held keys, no key repeat), so codes that hold
+    /// several buttons at once (docs/054 sec. 2: e.g. L+R+C-Up+C-Right, then Z) work.
+    ///  - always: arrows / WASD = analog stick X and Y (full range) + the matching D-pad bits;
+    ///    Return / keypad Enter = START; X = A; Escape / Backspace = B; Space or Z = Z; Q = L; E = R;
+    ///    I / K / J / L = C-Up / C-Down / C-Left / C-Right (gear up = R, gear down = C-Down, reverse = C-Left)
+    ///  - racing only (game state 0x200000 / 0x400000, `racing`): Up / W also A (gas), Down / S also B (brake)
+    func poll(keys: Set<UInt16>, racing: Bool) -> PadState {
         var p = PadState()
-        // keyboard
-        if keys.contains(Self.kUp) || keys.contains(Self.kW) { p.buttons |= N64Button.A }      // gas
-        if keys.contains(Self.kDown) || keys.contains(Self.kS) { p.buttons |= N64Button.B }    // brake
-        if keys.contains(Self.kE) { p.buttons |= N64Button.R }                                  // gear up
-        if keys.contains(Self.kQ) { p.buttons |= N64Button.CD }                                 // gear down
-        if keys.contains(Self.kX) { p.buttons |= N64Button.CL }                                 // reverse
-        if keys.contains(Self.kZ) || keys.contains(Self.kSpace) { p.buttons |= N64Button.Z }
-        if keys.contains(Self.kEnter) { p.buttons |= N64Button.START }
+        let up = keys.contains(Self.kUp) || keys.contains(Self.kW)
+        let down = keys.contains(Self.kDown) || keys.contains(Self.kS)
+        let left = keys.contains(Self.kLeft) || keys.contains(Self.kA)
+        let right = keys.contains(Self.kRight) || keys.contains(Self.kD)
+        if up { p.buttons |= N64Button.DU }
+        if down { p.buttons |= N64Button.DD }
+        if left { p.buttons |= N64Button.DL }
+        if right { p.buttons |= N64Button.DR }
+        if keys.contains(Self.kEnter) || keys.contains(Self.kKeypadEnter) { p.buttons |= N64Button.START }
+        if keys.contains(Self.kX) { p.buttons |= N64Button.A }
+        if keys.contains(Self.kEsc) || keys.contains(Self.kBackspace) { p.buttons |= N64Button.B }
+        if keys.contains(Self.kSpace) || keys.contains(Self.kZ) { p.buttons |= N64Button.Z }
+        if keys.contains(Self.kQ) { p.buttons |= N64Button.L }
+        if keys.contains(Self.kE) { p.buttons |= N64Button.R }
+        if keys.contains(Self.kI) { p.buttons |= N64Button.CU }
+        if keys.contains(Self.kK) { p.buttons |= N64Button.CD }
+        if keys.contains(Self.kJ) { p.buttons |= N64Button.CL }
+        if keys.contains(Self.kL) { p.buttons |= N64Button.CR }
+        if racing {
+            if up { p.buttons |= N64Button.A }                                                  // gas
+            if down { p.buttons |= N64Button.B }                                                // brake
+        }
         var target: Float = 0
-        if keys.contains(Self.kLeft) || keys.contains(Self.kA) { target -= 1 }
-        if keys.contains(Self.kRight) || keys.contains(Self.kD) { target += 1 }
-        // HOST: keys are digital; ramp the virtual stick over ~0.15 s so a tap
+        if left { target -= 1 }
+        if right { target += 1 }
+        // HOST: keys are digital; ramp the virtual stick X over ~0.15 s to full range so a tap
         // is not a full-lock jerk (an analog stick does this physically)
         let rate: Float = 1.0 / 9.0
         if target == 0 { steerRamp = 0 } else { steerRamp = max(-1, min(1, steerRamp + (target > 0 ? rate : -rate))) }
         if target != 0 && (steerRamp > 0) != (target > 0) { steerRamp = target * rate }
-        var sx = steerRamp * 80, sy: Float = 0
+        var sx = steerRamp * 80
+        var sy: Float = (up ? 80 : 0) - (down ? 80 : 0)                                         // stick Y (up = +)
 
-        // game controller (extended gamepad)
+        // game controller (extended gamepad): A / B = A / B, right / left trigger = A (gas) / B (brake),
+        // L1 / R1 = L / R, Y = Z, Menu = START, D-pad = D-pad, left stick = analog stick,
+        // right stick = C buttons (C-Up / C-Down / C-Left / C-Right), X = C-Left (reverse)
         if let g = GCController.controllers().first?.extendedGamepad {
             if g.buttonA.isPressed || g.rightTrigger.value > 0.3 { p.buttons |= N64Button.A }
             if g.buttonB.isPressed || g.leftTrigger.value > 0.3 { p.buttons |= N64Button.B }
+            if g.leftShoulder.isPressed { p.buttons |= N64Button.L }
             if g.rightShoulder.isPressed { p.buttons |= N64Button.R }
-            if g.leftShoulder.isPressed { p.buttons |= N64Button.CD }
             if g.buttonX.isPressed { p.buttons |= N64Button.CL }
             if g.buttonY.isPressed { p.buttons |= N64Button.Z }
             if g.buttonMenu.isPressed { p.buttons |= N64Button.START }
@@ -77,9 +103,14 @@ final class PadInput {
             if g.dpad.down.isPressed { p.buttons |= N64Button.DD }
             if g.dpad.left.isPressed { p.buttons |= N64Button.DL }
             if g.dpad.right.isPressed { p.buttons |= N64Button.DR }
+            let rx = g.rightThumbstick.xAxis.value, ry = g.rightThumbstick.yAxis.value
+            if ry > 0.5 { p.buttons |= N64Button.CU }
+            if ry < -0.5 { p.buttons |= N64Button.CD }
+            if rx < -0.5 { p.buttons |= N64Button.CL }
+            if rx > 0.5 { p.buttons |= N64Button.CR }
             let ax = g.leftThumbstick.xAxis.value, ay = g.leftThumbstick.yAxis.value
             if abs(ax) > abs(sx / 80) { sx = ax * 80 }      // N64 stick range ~ +-80
-            sy = ay * 80
+            if abs(ay) > abs(sy / 80) { sy = ay * 80 }
         }
         p.sx = Int8(max(-127, min(127, sx.rounded())))
         p.sy = Int8(max(-127, min(127, sy.rounded())))

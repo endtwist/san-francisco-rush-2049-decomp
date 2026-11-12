@@ -18,7 +18,7 @@ GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/wave2-ui/build"
 mkdir -p "$B"
-JOBS=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1)
+JOBS=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$JOBS" -gt "$M" ] && JOBS=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
 
 echo "== build (production lib) =="
 if ! make -s -C "$D" -j"$JOBS" BUILD="$B" lib >"$B/build.log" 2>&1; then

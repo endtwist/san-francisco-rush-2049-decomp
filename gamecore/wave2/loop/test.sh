@@ -27,7 +27,7 @@ GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/wave2-loop/main"
 mkdir -p "$B"
-JOBS=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1)
+JOBS=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$JOBS" -gt "$M" ] && JOBS=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
 
 [ -f "$D/gen/sources.mk" ] || { echo "FAIL wave2/loop: gen/sources.mk missing — run tools/port2/loop/gen.py select"; exit 1; }
 [ -f "$ROOT/gamecore/ported/rt/mipsi.c" ] || { echo "FAIL wave2/loop: wave-1 runtime gamecore/ported/rt missing"; exit 1; }

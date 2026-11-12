@@ -2,7 +2,7 @@
 """Regenerate every extracted asset with the docs/062 TMEM pipeline.
 
 usage: export_all.py [--scratch DIR] [--only name[,name]] [-j N]
-  default: writes app resources (Rush2049-Mac/Resources: meshes/, textures/, textures/aliases.json) + assets/
+  default: writes app resources (Rush2049-Mac/Resources: textures/, textures/aliases.json; meshes -> tools/content/meshes/) + assets/
   --scratch DIR: assets-style output under DIR only (no app writes) for review.
 Sources: the archived dumps in dumps/ (m64-content, m64ctl, m64-stunt) and the
 Rice texture dumps archived under dumps/content/rice (paths.py; /tmp session dirs only as fallback). Prints one summary line per asset and writes export_summary.json (tools/content/fixtures, or the scratch dir).

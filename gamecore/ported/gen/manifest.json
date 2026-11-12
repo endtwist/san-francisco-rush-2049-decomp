@@ -7265,7 +7265,9 @@
    "compiles": true,
    "file": "gen/input/func_800D52CC.c",
    "gen_hash": "8ce02205a0e1",
-   "override": false,
+   "override": true,
+   "override_file": "overrides/func_800D52CC.c",
+   "override_stale": false,
    "size": 8,
    "source": "src/blob/groups/frontier_main_menu_input/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_main_menu_input/main_menu_input.c",
@@ -10113,14 +10115,12 @@
    "addr": "0x800DEBAC",
    "compiles": true,
    "file": "gen/input/main_menu_input.c",
-   "gen_hash": "92fad7205747",
+   "gen_hash": "322cbddfde67",
    "override": false,
    "size": 224,
    "source": "src/blob/groups/frontier_main_menu_input/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_main_menu_input/main_menu_input.c",
-   "static_copies": [
-    "func_800D52CC"
-   ],
+   "static_copies": [],
    "subsystem": "input",
    "transform": true
   },

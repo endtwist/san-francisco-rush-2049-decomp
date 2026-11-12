@@ -129,7 +129,7 @@ def main():
     a = sys.argv[1:]
     mode = a[a.index('--mode') + 1] if '--mode' in a else 'both'
     keep = int(a[a.index('--keep') + 1]) if '--keep' in a else 12
-    jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else os.cpu_count()
+    jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4")))
     global EVB, OUT
     if '--batch' in a:
         # wave 2 (docs/059 sec. 13): the batch's shared-driver evidence run

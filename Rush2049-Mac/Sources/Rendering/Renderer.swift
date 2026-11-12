@@ -1,74 +1,67 @@
 import Metal
 import MetalKit
-import simd
 import Foundation
 import GameCoreBridge
 
-// MARK: - Renderer (docs/061 sec. 5)
+// MARK: - Renderer (docs/061 sec. 5, docs/084)
 //
-// Two display paths, switched at run time (G key, or RUSH_RENDER=hle):
+// ONE view (owner decision 2026-11-11, docs/056 sec. 9 "One renderer"): the
+// game's own F3DEX2 frame display list, taken from the RDRAM mirror
+// (gcb_hle_frame -> gamecore/render rdl_run_frame), drawn by Sources/RenderHLE
+// (RHLERenderer) into the MTKView. LIVE (default, L toggles): gcb_step runs the
+// game's own per-frame gfx-task build (frame begin/draw/end, decompiled;
+// docs/065 sec. 16) once per game frame and that task is drawn. CAPTURED: the
+// frame the ROM built at the session start, frozen. Labelled on screen.
+// Kept from the live path: per-object model replacement (models/<OBJ>.glb,
+// RHLEModels), texture replacement (textures/<KEY>.png, RHLETextureCache) and
+// draw-time interpolation (HLEView below, I toggles, RUSH_HLE_INTERP=0 off).
 //
-//  1. STAND-IN scene (default): SceneAssets draws the extracted venue mesh and
-//     the 13 car meshes at the poses the ROM physics writes to the mirror, with
-//     a host chase camera. Not the game's draw code.
-//  2. HLE (docs/065 phase 2): the game's own F3DEX2 frame display list, taken
-//     from the RDRAM mirror (gcb_hle_frame -> gamecore/render rdl_run_frame),
-//     drawn by Sources/RenderHLE (RHLERenderer) and shown in the MTKView.
-//     LIVE (default, L toggles): gcb_step runs the game's own per-frame
-//     gfx-task build (frame begin/draw/end, decompiled; docs/065 sec. 16) once
-//     per game frame and that task is drawn. CAPTURED: the frame the ROM built
-//     at capture time (the start image as loaded), frozen. Labelled on screen.
-//
-// The legacy Track-1 path (Renderer.loadTrackMesh: TEX-pointer textures.json,
-// track1.json centreline, box car, fly-through) was removed: docs/062 keys
-// broke its texture lookup and nothing in the gamecore app used it.
+// Removed (docs/084): the extracted-mesh "stand-in" scene (SceneAssets: whole
+// venue / car meshes placed at mirror poses with a host chase camera), its
+// pose interpolator (Interp.swift), its Metal shader and the view switch
+// (G key / RUSH_RENDER). The older Track-1 path (textures.json, track1.json)
+// went before that (docs/062).
 
-struct Vertex {
-    var position: SIMD3<Float>
-    var normal: SIMD3<Float>
-    var texCoord: SIMD2<Float>
-    var color: SIMD4<Float>
-}
+/// Draw-time interpolation clock of the live view (docs/065 sec. 17, docs/061 P6):
+/// which two game frames are blended at a display refresh, and how far.
+/// Pure bookkeeping on the frames' end ticks (gcb_live_frame_tick), shared by
+/// HLEView and RUSH_SELFTEST=interp. Presentation only.
+///  - a pair = the last two frames pushed, both LIVE (source 1), same session
+///    (gcb_session), the newer ended at a later tick;
+///  - present time T = gcb ticks + the accumulator fraction (Game.updateRace);
+///    f = clamp((T - lag - t1) / (t1 - t0), 0, 1): the newest frame is reached
+///    one game-frame interval after it was ended;
+///  - arrival lag: a frame reaches the view only after its off-thread build
+///    (interpretation + texture decode), i.e. some ticks after the game ended
+///    it; the clock runs that much behind (EMA of the measured lag), so each new
+///    pair starts near f = 0 instead of arriving already at f = 1.
+struct LiveBlendClock {
+    struct Stamp: Equatable { let tick: Int; let source: Int32; let session: Int }
+    private(set) var prev: Stamp?, cur: Stamp?
+    private(set) var arrivalLag: Double = 0
+    private var lastPresent: Double?
 
-struct Uniforms {
-    var viewMatrix: matrix_float4x4
-    var projectionMatrix: matrix_float4x4
-    var viewProjectionMatrix: matrix_float4x4
-    var time: Float
-    var padding: SIMD3<Float>
-}
+    /// the present time of this display refresh (nil: no blending this refresh)
+    mutating func present(_ T: Double?) { if let T = T { lastPresent = T } }
 
-/// Host chase camera for the stand-in scene (the ROM camera is not ported).
-struct GameCamera {
-    var position = SIMD3<Float>(0, 0, 10)
-    var target = SIMD3<Float>(0, 0, 0)
-    var up = SIMD3<Float>(0, 0, 1)
-    var aspectRatio: Float = 16.0 / 9.0
-    var fov: Float = 70.0
-
-    func viewMatrix() -> matrix_float4x4 {
-        let f = normalize(target - position)
-        let r = normalize(simd_cross(f, up))
-        let u = simd_cross(r, f)
-        return matrix_float4x4(
-            SIMD4<Float>(r.x, u.x, -f.x, 0),
-            SIMD4<Float>(r.y, u.y, -f.y, 0),
-            SIMD4<Float>(r.z, u.z, -f.z, 0),
-            SIMD4<Float>(-simd_dot(r, position), -simd_dot(u, position), simd_dot(f, position), 1)
-        )
+    /// a newly built frame arrived
+    mutating func push(_ s: Stamp) {
+        if let T = lastPresent, s.source == 1 {
+            let sample = max(0, T - Double(s.tick))
+            arrivalLag = cur == nil ? sample : arrivalLag + 0.2 * (sample - arrivalLag)
+        }
+        prev = cur
+        cur = s
     }
 
-    func projectionMatrix() -> matrix_float4x4 {
-        let near: Float = 0.5, far: Float = 5000
-        let ys = 1 / tan(fov * .pi / 360)
-        let xs = ys / aspectRatio
-        let zs = far / (near - far)
-        return matrix_float4x4(
-            SIMD4<Float>(xs, 0, 0, 0),
-            SIMD4<Float>(0, ys, 0, 0),
-            SIMD4<Float>(0, 0, zs, -1),
-            SIMD4<Float>(0, 0, zs * near, 0)
-        )
+    var pairable: Bool {
+        guard let p = prev, let c = cur else { return false }
+        return p.source == 1 && c.source == 1 && c.tick > p.tick && p.session == c.session
+    }
+
+    func factor(at T: Double?) -> Double? {
+        guard let T = T, pairable, let p = prev, let c = cur else { return nil }
+        return min(1, max(0, (T - arrivalLag - Double(c.tick)) / Double(c.tick - p.tick)))
     }
 }
 
@@ -97,17 +90,34 @@ final class HLEView {
     // each was ended at. Presentation only.
     struct Built { let frame: RHLEFrame; let blend: UnsafeMutableRawPointer?; let tick: Int; let source: Int32; let session: Int }
     private var prevB: Built?, curB: Built?
-    var interpEnabled = ProcessInfo.processInfo.environment["RUSH_HLE_INTERP"] != "0"
+    var interpEnabled = true      // Renderer.interpEnabled sets it (I key, RUSH_HLE_INTERP)
     private(set) var blendStats = GcbBlendStats()
     private(set) var lastFactor: Double = 1
     private var vbuf = Data()
     private let traceInterp = ProcessInfo.processInfo.environment["RUSH_HLE_TRACE"] == "interp"
     private var encodes = 0, blendedEncodes = 0
+    private let perfLog = ProcessInfo.processInfo.environment["RUSH_PERF"] == "1"
+    private var perfAcc: Double = 0, perfN = 0, perfLast: Double = 0, perfGapMax: Double = 0, perfT0: Double = 0
 
     init?(device: MTLDevice) {
         guard let r = RHLERenderer(device: device, colorFormat: .bgra8Unorm, depthFormat: .depth32Float,
                                    resources: ResourceFolder.url) else { return nil }
         rhle = r
+        // DEV-ONLY PROTOTYPE, not original (RUSH_XTRACK, docs/094): the arcade TRACK8 course model,
+        // loaded and uploaded once, off the main thread (no stall of the tick / audio feed)
+        if AppSettings.xtrack != nil {
+            let u = URL(fileURLWithPath: AppSettings.xtrackGLB)
+            r.xtDebug = ProcessInfo.processInfo.environment["RUSH_XTRACK_DEBUG"] == "1"
+            let nomerge = ProcessInfo.processInfo.environment["RUSH_XTRACK_NOMERGE"] == "1"
+            DispatchQueue.global(qos: .utility).async {
+                let lt0 = CACurrentMediaTime()
+                do { let m = try RHLEModelLibrary.loadGLB(url: u, device: device, name: "XTRACK_COURSE")
+                     let mm = nomerge ? m : RHLEModelLibrary.merged(m, device: device)
+                     FileHandle.standardError.write(Data("[xtrack] DEV PROTOTYPE: course model \(u.path): \(m.primitives.count) glTF primitives -> \(mm.primitives.count) draws, loaded in \(String(format: "%.2f", CACurrentMediaTime() - lt0)) s (once, background)\n".utf8))
+                     DispatchQueue.main.async { r.xtCourse = mm } }
+                catch { FileHandle.standardError.write(Data("[xtrack] cannot load \(u.path): \(error) (run tools/xtrack/proto_glb.py)\n".utf8)) }
+            }
+        }
     }
     deinit { if let b = prevB?.blend { gcb_hle_blend_free(b) }; if let b = curB?.blend { gcb_hle_blend_free(b) } }
 
@@ -126,6 +136,8 @@ final class HLEView {
         guard draws > 0, hash != shownHash else { return }
         building = true
         let snap = gcb_hle_snapshot(), t = task, h = hash, src = source, tick = gcb_live_frame_tick(), sess = gcb_session()
+        var xtE: SIMD3<Float>? = nil     // DEV-ONLY prototype (RUSH_XTRACK): camera eye at this snapshot
+        if rhle.xtCourse != nil && gcb_xtrack_active() != 0 { var e: [Float] = [0, 0, 0]; if gcb_xtrack_eye(&e) != 0 { xtE = SIMD3(e[0], e[1], e[2]) } }
         queue.async { [weak self] in
             let t0 = CACurrentMediaTime()
             var blob: UnsafeMutablePointer<UInt8>? = nil
@@ -140,6 +152,7 @@ final class HLEView {
                 guard let self = self else { if let bh = bh { gcb_hle_blend_free(bh) }; return }
                 self.buildMs = ms
                 if let f = f {
+                    f.xtEye = xtE
                     self.frame = f; self.builds += 1
                     self.push(Built(frame: f, blend: bh, tick: tick, source: src, session: sess))
                     // dev: RUSH_HLE_DUMP=out.png also renders the frame offscreen (RHLERenderer.render)
@@ -156,32 +169,21 @@ final class HLEView {
     }
 
     /// Keep the last two built frames; match the newer against the older.
-    /// Arrival lag: a frame reaches the view only after its off-thread build
-    /// (interpretation + texture decode), i.e. some ticks after the game ended
-    /// it; the blend clock runs that much behind (EMA of the measured lag), so
-    /// each new pair starts near f = 0 instead of arriving already at f = 1.
-    private var lastPresentTick: Double?
-    private(set) var arrivalLag: Double = 0
+    private(set) var clock = LiveBlendClock()
+    var arrivalLag: Double { clock.arrivalLag }
     private func push(_ b: Built) {
-        if let T = lastPresentTick, b.source == 1 {
-            let sample = max(0, T - Double(b.tick))
-            arrivalLag = curB == nil ? sample : arrivalLag + 0.2 * (sample - arrivalLag)
-        }
+        clock.push(.init(tick: b.tick, source: b.source, session: b.session))
         if let old = prevB?.blend { gcb_hle_blend_free(old) }
         prevB = curB
         curB = b
         blendStats = GcbBlendStats()
-        if let p = prevB, let pb = p.blend, let cb = b.blend, p.source == 1, b.source == 1, b.tick > p.tick, p.session == b.session {
-            gcb_hle_blend_match(pb, cb, &blendStats)
-        }
+        if clock.pairable, let pb = prevB?.blend, let cb = b.blend { gcb_hle_blend_match(pb, cb, &blendStats) }
     }
 
-    /// Blend factor for present time T (gcb ticks + accumulator fraction): the
-    /// newest frame is reached one game-frame interval after it was ended.
+    /// Blend factor for present time T (LiveBlendClock); nil = draw the newest frame as is.
     func factor(at T: Double?) -> Double? {
-        guard interpEnabled, let T = T, let p = prevB, let c = curB, p.blend != nil, c.blend != nil,
-              p.source == 1, c.source == 1, c.tick > p.tick, p.session == c.session else { return nil }
-        return min(1, max(0, (T - arrivalLag - Double(c.tick)) / Double(c.tick - p.tick)))
+        guard interpEnabled, frame?.xtEye == nil, prevB?.blend != nil, curB?.blend != nil else { return nil }
+        return clock.factor(at: T)
     }
 
     /// Draw into the app's render pass (colour bgra8 + depth32F, drawable size).
@@ -193,7 +195,7 @@ final class HLEView {
         rhle.stats = RHLERenderStats()
         var verts: Data? = nil
         lastFactor = 1
-        if let T = presentTick { lastPresentTick = T }
+        clock.present(presentTick)
         if let k = factor(at: presentTick), k < 1, let p = prevB, let c = curB, c.frame === f {
             let n = Int(gcb_hle_blend_nverts(c.blend)) * 40
             if vbuf.count != n { vbuf = Data(count: n) }
@@ -211,8 +213,17 @@ final class HLEView {
                 blendedEncodes = 0
             }
         }
+        let xt0 = CACurrentMediaTime()
         rhle.encode(f, into: enc, width: width, height: height, vertices: verts)
         lastStats = rhle.stats
+        if perfLog {   // RUSH_PERF=1: CPU time of the frame encode + audio underruns (dev)
+            perfAcc += CACurrentMediaTime() - xt0; perfN += 1
+            if perfLast > 0 { perfGapMax = max(perfGapMax, xt0 - perfLast) }; perfLast = xt0
+            if perfN == 240 {
+                FileHandle.standardError.write(Data(String(format: "[perf] encode %.2f ms/frame avg over 240, max frame gap %.1f ms, %.1f fps; audio underrun frames %u, dropped %u, buffered %d; gcb ticks %ld\n", perfAcc / 240 * 1000, perfGapMax * 1000, 240 / max(1e-6, xt0 - perfT0), gcb_audio_underruns(), gcb_audio_dropped(), gcb_audio_buffered(), gcb_ticks()).utf8))
+                perfAcc = 0; perfN = 0; perfGapMax = 0; perfT0 = xt0
+            }
+        }
     }
 
     var label: String {
@@ -235,87 +246,43 @@ final class HLEView {
     }
 }
 
+
 class Renderer {
     let device: MTLDevice
     let commandQueue: MTLCommandQueue
-    let texturedPipelineState: MTLRenderPipelineState
-    let depthState: MTLDepthStencilState
-    var camera = GameCamera()
 
-    // stand-in scene (docs/061): venue + every car pose from the RDRAM mirror
-    lazy var scene = SceneAssets(device: device)
-    var useScene = false
-    struct CarPose { var body: Int; var pos: SIMD3<Float>; var fwd: SIMD3<Float>; var left: SIMD3<Float>; var up: SIMD3<Float> }
-    var carPoses: [CarPose] = []
-    var playerIndex = 0            // chase-camera target (pose from the mirror)
-    var freeOrbit = false          // overview camera (screenshots of arenas)
-    var meshTime: Float = 0
-
-    // HLE path (G key / RUSH_RENDER=hle)
-    var hleEnabled = ProcessInfo.processInfo.environment["RUSH_RENDER"] == "hle"
+    /// true while a game session is shown (race or the boot path); the menus
+    /// of the Swift selector draw on the overlay over a cleared frame
+    var active = false
+    /// draw-time interpolation (I key; RUSH_HLE_INTERP=0 starts with it off)
+    var interpEnabled = ProcessInfo.processInfo.environment["RUSH_HLE_INTERP"] != "0" {
+        didSet { hle?.interpEnabled = interpEnabled }
+    }
     private(set) var hle: HLEView?
     private var frameNo = 0
-    /// gcb ticks + accumulator fraction at this display refresh (Game.renderTick);
-    /// nil = no draw-time interpolation (boot path, menus)
+    /// gcb ticks + accumulator fraction at this display refresh (Game.updateRace);
+    /// nil = no draw-time interpolation (boot path, fixed-step runs)
     var presentTick: Double?
-    var hleLabel: String? { hleEnabled ? (hle?.label ?? "HLE: renderer unavailable") : nil }
+    var hleLabel: String? { active ? (hle?.label ?? "HLE: renderer unavailable") : nil }
 
-    init(width: Int, height: Int) {
+    init() {
         device = MTLCreateSystemDefaultDevice()!
         commandQueue = device.makeCommandQueue()!
-        camera.aspectRatio = Float(width) / Float(height)
-        depthState = Renderer.createDepthState(device: device)
-        texturedPipelineState = try! Renderer.createPipelineState(device: device)
     }
 
-    static func createPipelineState(device: MTLDevice) throws -> MTLRenderPipelineState {
-        let library = try device.makeDefaultLibrary(bundle: Bundle.module)   // Rush2049.metal (code, not game data)
-        let descriptor = MTLRenderPipelineDescriptor()
-        descriptor.vertexFunction = library.makeFunction(name: "vertex_main")
-        descriptor.fragmentFunction = library.makeFunction(name: "fragment_textured")
-        descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm
-        descriptor.colorAttachments[0].isBlendingEnabled = true
-        descriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
-        descriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
-        descriptor.colorAttachments[0].sourceAlphaBlendFactor = .sourceAlpha
-        descriptor.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
-        descriptor.depthAttachmentPixelFormat = .depth32Float
-        return try device.makeRenderPipelineState(descriptor: descriptor)
-    }
-
-    static func createDepthState(device: MTLDevice) -> MTLDepthStencilState {
-        let descriptor = MTLDepthStencilDescriptor()
-        descriptor.depthCompareFunction = .less
-        descriptor.isDepthWriteEnabled = true
-        return device.makeDepthStencilState(descriptor: descriptor)!
-    }
-
-    func render(_ view: MTKView, deltaTime: Float) {
+    func render(_ view: MTKView) {
         frameNo += 1
         guard let drawable = view.currentDrawable, let commandBuffer = commandQueue.makeCommandBuffer(),
               let rpd = view.currentRenderPassDescriptor else { return }
-        let showHLE = hleEnabled && useScene
-        view.clearColor = useScene && !showHLE ? MTLClearColor(red: 0.35, green: 0.55, blue: 0.85, alpha: 1)
-                                               : MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         rpd.colorAttachments[0].clearColor = view.clearColor
-        camera.aspectRatio = Float(view.drawableSize.width / max(view.drawableSize.height, 1))
-        if showHLE {
-            if hle == nil { hle = HLEView(device: view.device ?? device) }
+        if active {
+            if hle == nil { hle = HLEView(device: view.device ?? device); hle?.interpEnabled = interpEnabled }
             hle?.update(frameNo: frameNo)
         }
         guard let enc = commandBuffer.makeRenderCommandEncoder(descriptor: rpd) else { return }
-        enc.setDepthStencilState(depthState)
-        let white = Self.whiteTexture(device: device)
-        if showHLE {
+        if active {
             hle?.encode(into: enc, width: Int(view.drawableSize.width), height: Int(view.drawableSize.height), presentTick: presentTick)
-        } else if useScene {
-            if carPoses.indices.contains(playerIndex) { updateCamera(for: carPoses[playerIndex], deltaTime: deltaTime) }
-            setUniforms(enc, vp: camera.projectionMatrix() * camera.viewMatrix())
-            scene.drawVenue(encoder: enc, pipeline: texturedPipelineState, white: white)
-            for (i, p) in carPoses.enumerated() {
-                scene.drawCar(slot: i, body: p.body, pos: p.pos, fwd: p.fwd, left: p.left, up: p.up,
-                              encoder: enc, pipeline: texturedPipelineState, white: white)
-            }
         }
         // (menus: the overlay draws the ROM front end over a clear frame)
         enc.endEncoding()
@@ -325,41 +292,5 @@ class Renderer {
             commandBuffer.waitUntilCompleted()
             Screenshotter.shared.capture(texture: drawable.texture, overlay: ov)
         }
-    }
-
-    func updateCamera(for car: CarPose, deltaTime: Float) {
-        let p = car.pos
-        if freeOrbit {
-            meshTime += deltaTime
-            let a = meshTime * 0.15
-            camera.position = p + SIMD3<Float>(cos(a) * 140, sin(a) * 140, 90)
-            camera.target = p
-        } else {
-            let fwd = car.fwd
-            let cd = Float(ProcessInfo.processInfo.environment["RUSH_CAMDIST"] ?? "") ?? 24   // chase distance (ft)
-            camera.position = p - fwd * cd + SIMD3<Float>(0, 0, cd * 10 / 24)
-            camera.target = p + fwd * 30 + SIMD3<Float>(0, 0, 4)
-        }
-        camera.up = SIMD3<Float>(0, 0, 1)
-    }
-
-    func setUniforms(_ enc: MTLRenderCommandEncoder, vp: matrix_float4x4) {
-        var u = Uniforms(viewMatrix: matrix_identity_float4x4, projectionMatrix: matrix_identity_float4x4,
-                         viewProjectionMatrix: vp, time: 0, padding: SIMD3<Float>(0, 0, 0))
-        enc.setVertexBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
-    }
-
-    private static var cachedWhite: MTLTexture? = nil
-    static func whiteTexture(device: MTLDevice) -> MTLTexture {
-        if let t = cachedWhite { return t }
-        let desc = MTLTextureDescriptor()
-        desc.width = 1; desc.height = 1
-        desc.pixelFormat = .rgba8Unorm
-        desc.usage = [.shaderRead]
-        let tex = device.makeTexture(descriptor: desc)!
-        let px: [UInt8] = [255, 255, 255, 255]
-        px.withUnsafeBytes { tex.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: $0.baseAddress!, bytesPerRow: 4) }
-        cachedWhite = tex
-        return tex
     }
 }

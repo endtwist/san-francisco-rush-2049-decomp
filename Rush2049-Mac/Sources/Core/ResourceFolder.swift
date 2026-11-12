@@ -8,7 +8,7 @@ import Foundation
 //
 //   textures/<KEY>.png         extracted textures, docs/062 key (any resolution)
 //   models/<OBJ>[_LOD<n>].glb  per-object meshes (none yet; docs/065 sec. 6)
-//   meshes/<name>_mesh.json    stand-in scene meshes (venues, cars) + <name>_textures.json
+//   (no meshes/: the extracted whole-venue / car meshes are content-tool data in tools/content/meshes, docs/084)
 //   ui/  dev/                  ROM font, self-test data
 // (no RAM snapshots: every venue, the menus and the front-end state start from
 // the game's own code, docs/075)

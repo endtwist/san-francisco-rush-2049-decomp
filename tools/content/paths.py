@@ -38,10 +38,13 @@ SHOTS = _pick(os.path.join(ARCH, 'shots', 'content'), '/tmp/m64-content/shots')
 SSHOTS = _pick(os.path.join(ARCH, 'shots', 'stunt'), '/tmp/m64-stunt/shots')
 
 # The app's single resources folder (docs/056 sec. 9; Rush2049-Mac/Resources/README.md):
-#   meshes/<name>_mesh.json, meshes/<name>_textures.json (entry 'png': 'textures/<KEY>.png'),
-#   textures/<KEY>.png (docs/062 key; shared by every venue/car that uses the image)
+#   textures/<KEY>.png (docs/062 key; shared by every venue/car that uses the image).
+# The extracted whole-venue / car meshes are content-tool data, not app resources (the app does not read them,
+# docs/084; moved out of Rush2049-Mac/Resources by the batch 12 integration, docs/056 sec. 9 "App cleanup"):
+#   tools/content/meshes/<name>_mesh.json, <name>_textures.json (entry 'png': 'textures/<KEY>.png', relative
+#   to RES_ROOT), <name>_aliases.json
 RES_ROOT = os.path.join(ROOT, 'Rush2049-Mac', 'Resources')
-MESHES = os.path.join(RES_ROOT, 'meshes')
+MESHES = os.path.join(ROOT, 'tools', 'content', 'meshes')
 TEXTURES = os.path.join(RES_ROOT, 'textures')
 
 

@@ -66,13 +66,13 @@
 "code_lines": 81,
 "equivalent": 0,
 "executed_lines": 63,
-"killed": 6,
+"killed": 8,
 "log": [
 "' + ' -> ' - ' line 52: killed",
 "' + ' -> ' - ' line 56: killed",
-"' + ' -> ' - ' line 54: SURVIVED",
+"' + ' -> ' - ' line 54: killed",
 "' + ' -> ' - ' line 84: killed",
-"' + ' -> ' - ' line 63: SURVIVED",
+"' + ' -> ' - ' line 63: killed",
 "' + ' -> ' - ' line 76: killed",
 "' + ' -> ' - ' line 66: killed",
 "' + ' -> ' - ' line 78: killed"

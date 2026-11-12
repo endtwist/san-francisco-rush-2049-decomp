@@ -187,3 +187,117 @@ Follow-ups, batch 12:
 - Wave-1 V3 generated ports that have a hand adapter registered at the same address. Production runs the adapter, so the V3 credit may belong to code that does not run.
 - Single-mutant (1/1) V3s. Consider a minimum mutant count.
 - 147 of the 152 EMPTY functions are unreferenced dead code; consider reporting them separately.
+
+## 2026-11-11 — batch 12, integration pass
+
+Lanes: docs/084 (app), 085 (tooling), 086 (audio), 087 (frontend), 088 (core), 089 (sbs); owner decisions docs/056 sec. 9.
+
+**Landed.**
+1. Frontend leftovers: `dumps/fe12/bxmut.sh` and `femut.sh` both wrote `ALLDONE`; `fill_docs.py` + `lane_evidence.py` run
+   (docs/068 35 battle rows, docs/076 sec. 11.1.2 35 fe10 rows). The shared-body runs `pickup_respawn 90B10 / 90D38`
+   hit their 3600 s timeout and wrote nothing: 0x80390B10 / 0x80390D38 rest on their wrappers' 10/10 only.
+2. Patches: `dumps/tooling12/worklist-dead.patch` (worklist.py drops dead.tsv functions and counter blind spots; on the
+   current gaps 3 blind spots dropped, 0 dead: gaps.tsv already excludes them) and `dumps/core12/lane_evidence-docs078.patch`
+   (crash_detect 0x800E0B20, crash_wreck_timer 0x800D138C, crash_effect_spawn 0x8008EA10 now V3 lane claims from docs/078 sec. 4).
+3. Parallelism: every default-to-ncpu knob in the gate path is now `min(ncpu, GC_MAX_JOBS)`, `GC_MAX_JOBS` default **4**:
+   `tools/port/w2_evidence.sh` (`W2_EV_JOBS` still overrides), `gamecore/wave2/{ui,vehicle,world,musyx,loop}/test.sh`
+   (musyx keeps `W2_JOBS`), `gamecore/ported/{test.sh,stubs.sh,test/w2ovr.sh,shims/test.sh}` (ported keeps `JOBS`; its
+   `mutgate.py --jobs` follows), the `--jobs` defaults of `gamecore/{boot,frontend,physics,race}/test/mutate_*.py`, and
+   `tools/port/{mutgate,mutgate_w2,evidence_ctx,discrim,gen_all,newcaps}.py`. Set `GC_MAX_JOBS=N` for a dedicated machine.
+4. `tools/playable/run` rebuilds `run_bin` (and `run_discover`) when any header the sources include changes (`cc -MM`:
+   `tools/sbs/sbs_runner.h`, `sbs_common.h`, `boot.h`, ...; fixed list as fallback).
+5. **HWONLY** (docs/056 sec. 9; narrowed by the batch 12 audit, see "Audit fix" below). `tools/port/hwonly.py scan`
+   writes the single exclusions file `tools/port/data/hwonly.tsv` (addr, branch_pc, outcome, reason, method) for every
+   function in an uncovered-branch list of the gate run (wave 1, the five wave-2 batches — `w2_evidence.sh` now passes
+   `-C` — and fe10). A row is either a hardware status the emulator never produces (`hwreg`: the condition traces only
+   to PI_STATUS / SI_STATUS / SP DMA / AI_STATUS loads masked to busy/error bits; none in an evidence denominator so far)
+   or a compiler trap check whose triggering condition is **provably unreachable**: IDO's `break 7` (divisor == 0), its
+   overflow test (divisor == -1) and `break 6` (numerator == INT_MIN) outcomes are only *candidates*; `hwonly.py`'s
+   Prover (a forward abstract interpretation of the function: per register a signed interval, a non-zero flag and the
+   pcs the fact rests on; branch outcomes refine the tested registers; calls clobber the caller-saved registers; jump
+   tables flow everywhere) keeps one only when the outcome's edge is infeasible on every path, and writes the proof
+   into the row: method `trap-break/<P>` / `trap-ovf/<P>` with P = `const` (e.g. "$a2 = 10 (set at 0x800EFAC4)"),
+   `guard` (a dominating branch, e.g. "$v1 != 0 (guard 0x800FE644)"), `range` (e.g. "$t2 in [0, 65535] (lhu at ...)",
+   never -1) or `arm` (inside a proven-infeasible arm), plus `arm` rows for the branches reachable only through them.
+   Data-dependent checks are not rows (they stay in the denominator). `scan` drops (and reports) any row whose
+   outcome an oracle run covered: none. Accounting: `report.py` excludes a tagged outcome only when that run's oracle
+   `-C` list names it uncovered and prints "V3 = n (m HWONLY excluded)"; `evidence.tsv` gains `hwonly`, `hw_contra`,
+   `level_shown`; `tools/coverage/reachmap.py` reports the HWONLY count (reachmap.md, `hwonly_live`);
+   `dumps/fe12/rows.py` applies it to the fe10 rows. Mutation: the wave-1/2 passes mutate executed C lines only, and
+   the trap checks have no C counterpart, so no mutant sits in a tagged arm. Cheap forcing instead of exclusion:
+   `oracle_fe10.c` gained `spin=N` (as `oracle_load.c`): the gfx-task count 0x8002EB70 drops at its N-th read, so the
+   busy-wait outcomes run; designed cases for `tf_snd_release`. Candidates: `tf_snd_release` V1 -> **V3** (6/6 outcomes
+   by forcing, mutation 10/11), `tf_light` V1 -> **V3 (16 HWONLY excluded)** (14/14, 60/60; proofs: divisor $a2 = 10,
+   numerator in [-255, 255]). `tracksetup_models` is **V1** (74/95 = 77.9 %: 1 proven row; the integration pass had
+   excluded 16 data-dependent outcomes and shown V3). No loader or controller function qualifies: their uncovered
+   outcomes are not status tests.
+
+   **Audit fix (batch 12).** The integration pass had tagged every IDO divide check (452 rows: `trap-break` 256,
+   `trap-ovf` 105, `arm` 91) although whether a divide check fires depends on data; the divisor == -1 outcome is an
+   ordinary division (the oracle even covered it in func_8009F058 @0x8009F2F8), and 6 tagged outcomes were covered.
+   Now **272 rows in 30 functions**:
+
+   | method | rows | proof |
+   |---|---|---|
+   | trap-break/const | 65 | the divisor is a constant != 0 (or the numerator a constant != INT_MIN) on every path |
+   | trap-break/guard | 25 | a dominating branch excludes 0 (`bnez`/`beql`/`blez` ... on the path, or an earlier check of the same divisor whose `break` ends execution) |
+   | trap-break/range | 17 | the value range of the definitions excludes it (e.g. `lhu`+1 in [1, 65536]; an `lhu` numerator is never INT_MIN) |
+   | trap-break/arm | 45 | the `break 6` test inside a proven-infeasible divisor == -1 arm |
+   | trap-ovf/const | 34 | divisor constant != -1 |
+   | trap-ovf/guard | 12 | divisor != -1 by a dominating guard |
+   | trap-ovf/range | 14 | divisor range excludes -1 (e.g. `lhu`, `andi`) |
+   | arm | 60 | the other outcome of those `break 6` tests (reachable only through a proven row) |
+   | hwreg / written | 0 | — |
+
+   Not proven (data-dependent, back in the denominator): 104 `break` outcomes and 45 divisor == -1 outcomes, among
+   them the audit's samples func_800230B0 @0x8002315C, func_8001B154 @0x8001B188, func_80023564 @0x800236CC,
+   audio_update_a @0x800F4EA8, stat_race_update @0x800FE620, func_80109A60 @0x80109B54, and the covered
+   0x80021FE0 / 0x80022E28 / 0x8009F2F8 / 0x8009F344. Levels moved back (`report.py`, `/tmp/int12-g`): V3 -> V1
+   audio_update_a, stat_race_update, func_80109A60, func_8001B154, func_800230B0, func_80023564; V2 -> V1
+   func_8001897C, func_80022CD4, replay_save_prompt, func_80105480; fe10 lane: tracksetup_models V3 -> V1. Still moved
+   by the rule, on proofs (7): func_80010A40 V1 -> V2 (divisor `lhu` range, numerator in [1, 256]), func_80010DD8 V1 -> V2
+   (divisor 192), func_80012D18 V1 -> V2 (all four divides by the constant 192, `addiu a0,zero,0xc0` @0x80013644),
+   func_8002245C V1 -> V3 (`beql v0,zero` guard @0x80022460), music_control V1 -> V3 ($fp = 88 @0x800B1BF0,
+   callee-saved), explosion_effect V1 -> V2 (three divides by the constant 10 @0x800EFAC4), func_801084D4 V1 -> V2
+   (divisor 10). The audit had expected func_80012D18 and explosion_effect back at V1: their divisors are constants,
+   so their trap outcomes are provably unreachable and stay excluded.
+
+6. Game mode 0x8014A110, verified with `tools/playable/run` (each SELECT MODE item, read in the race): SINGLE RACE 0,
+   PRACTICE 1, GHOST RACE 2, CIRCUIT 3, STUNT 4, **OBSTACLE 5**, BATTLE 6 (docs/083 table row and sec. 7.2 #6).
+7. func_8008C720's 1/1 record: written by the frontend lane's targeted wave-1 mutgate run (`/tmp/fe12-g`,
+   `mutation_gate.fe12_names.json`, 19:57) and claimed in docs/087 sec. 5 (V2 0/1 -> V3 1/1): the designed case
+   `cases_gate_fe12.txt` line 34 pokes the 0x8008C680 range constants so atan(+-0) != 0. Valid (source sha matches,
+   the case gates); not changed. Caveat: one mutant, killed only on a state with non-game constants.
+8. docs/061: new sec. P9 (live renderer only, boot by default, keys, switches), history sections labelled.
+9. App cleanup: `Rush2049-Mac/Resources/meshes/` -> `tools/content/meshes/` (`git mv`, 150 files; `paths.MESHES`, the png
+   resolution in both `render.py`, every hard-coded path in tools/content*, tools/dc, docs/STATUS); `Rush2049-Mac/Legacy/`
+   deleted (906 files). `textures/aliases.json` rebuilt from the new place is byte-identical; test_content --quick 525/0,
+   content_stunt 100/0.
+10. Owner additions: the app boots by default (old Swift front end + `Sources/RushFrontend` removed; `RUSH_VENUE` quick
+   start; audit fix: the default run is the validated `RUSH_BOOT=1` configuration — `GameCore.init` sets `RUSH_BOOT=1`
+   before `gcb_init` unless `RUSH_VENUE` / `RUSH_SELFTEST` is set, so the snapshot-path hooks `hi_sp_task` and
+   `gc_sound_cmd_attach` are no longer installed on the boot path (the integration pass had them on it); xtrack via `RUSH_VENUE=track1 RUSH_XTRACK=sf` checked); keyboard + gamepad produce every N64
+   button (table in Rush2049-Mac/README.md; host toggles moved to F5 / F6).
+
+**Gates** (each its own build dir; `RUSH_XTRACK` unset):
+
+| gate | result |
+|---|---|
+| `W2_EV_JOBS=3 GC_BUILD_DIR=/tmp/int12-g sh gamecore/run_all.sh` | **22 pass / 0 fail / 1 skip** (ai: no test.sh), 2256 s |
+| `GC_BUILD_DIR=/tmp/int12-m tools/playable/run --modes` | **PASS**, 0 stubs in every mode |
+| `GC_BUILD_DIR=/tmp/int12-a2 tools/gate/app_selftest.sh` (after the boot/keyboard change) | **ALL PASS** |
+| `GC_BUILD_DIR=/tmp/int12-n tools/gate/no_rom.sh --strict` | **PASS**, 0 ROM-image opens/reads, 0 misses |
+| `GC_BUILD_DIR=/tmp/int12-k tools/gate/playable_keys.sh` | **PASS**, 3 runs, 14 structures, 0 mismatches |
+| `GC_BUILD_DIR=/tmp/int12-sb ... tools/sbs/gate.sh` | **FAIL (expected)**: frames 0..472 clean, first divergence 473 |
+
+**Counts** (`report.py`, `GC_BUILD_DIR=/tmp/int12-g`, after the audit fix): 1604 ported | V2+ 853 | V1 343, V2 259,
+**V3 594 (3 HWONLY excluded)** | EMPTY 153 | done 747 | VACUOUS 103 | 0 FAIL | 13 KFAIL | 139 UNTESTED; HWONLY: 251
+outcomes excluded in 27 functions, 0 contradicted. (Before the fix: V2+ 863 | V1 333, V2 263, V3 600 (12 HWONLY
+excluded) | done 753.)
+**Coverage** (`tools/coverage/run_all.sh --evidence`): live inventory 1664 (dead 468 out), V3 659 (4 HWONLY excluded),
+EMPTY live 6 / dead 147, done 665, VACUOUS 63, LANE 92, entered 1418 (20 blind spots), gaps 819; HWONLY: 27 live
+functions, 259 outcomes. (Before the fix: V3 666 (14 HWONLY excluded), done 672, gaps 813; 45 functions, 397 outcomes.)
+
+**Open.** pickup_respawn shared-body mutation (timed out); sbs divergence at 473; spin cases could also force the gfx
+waits of `tf_venue_anim` / `track_leave` / `car_leave`; status-call tracing (a branch on a libultra status function's
+return) is not implemented because no evidence function needs it.

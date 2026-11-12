@@ -5,9 +5,10 @@ into the single resources folder (docs/056 sec. 9, docs/061 sec. 1):
 
   Rush2049-Mac/Resources/
     textures/<KEY>.png        every extracted venue/car texture, docs/062 key
-    meshes/<name>_mesh.json   stand-in scene meshes (venue / car), triangles
-                              reference textures by key
-    meshes/<name>_textures.json  per-mesh texture table (key -> w, h, cms, cmt, ...)
+  tools/content/meshes/<name>_mesh.json   stand-in scene meshes (venue / car), triangles
+                              reference textures by key (batch 12: moved out of the app's
+                              resources, the app does not read them; docs/056 sec. 9)
+  tools/content/meshes/<name>_textures.json  per-mesh texture table (key -> w, h, cms, cmt, ...)
     start/snap_*.gz           start-state RDRAM images (scripts/make_snapshots.sh)
     frontend/                 fe_globals.bin, fe_module_state.bin, rom_strings.json
     ui/                       ROM font sheets + metrics, menu_bg.png
@@ -18,13 +19,14 @@ into the single resources folder (docs/056 sec. 9, docs/061 sec. 1):
 Legacy-only files (the removed Renderer.loadTrackMesh path: track1.json,
 TEX-pointer textures.json + tex_*.rgba/png, car_mesh*.json, car_textures/,
 flythrough/ground paths, AI route stand-in) go to Rush2049-Mac/Legacy/, which
-the app does not read. Idempotent: skips what is already moved.
+the app does not read (deleted in batch 12). Idempotent: skips what is already moved.
 """
 import json, os, shutil, struct, sys, zlib
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(APP, "Sources", "Resources")
 DST = os.path.join(APP, "Resources")
+MESHES = os.path.join(os.path.dirname(APP), "tools", "content", "meshes")
 LEG = os.path.join(APP, "Legacy", "Resources")
 
 
@@ -47,7 +49,8 @@ def main():
     if not os.path.isdir(SRC):
         print("nothing to migrate (Sources/Resources absent)")
         return 0
-    for d in ("textures", "meshes", "start", "frontend", "ui", "dev", "models", "data"):
+    os.makedirs(MESHES, exist_ok=True)
+    for d in ("textures", "start", "frontend", "ui", "dev", "models", "data"):
         os.makedirs(os.path.join(DST, d), exist_ok=True)
     ntex = ndup = 0
     for name in sorted(os.listdir(SRC)):
@@ -70,7 +73,7 @@ def main():
                         ntex += 1
                     e["png"] = f"textures/{key}.png"
                     e.pop("file", None)
-                json.dump(m, open(os.path.join(DST, "meshes", f"{name}.json"), "w"), indent=1, sort_keys=True)
+                json.dump(m, open(os.path.join(MESHES, f"{name}.json"), "w"), indent=1, sort_keys=True)
                 os.remove(man)
                 for e in m.values():
                     pass
@@ -82,7 +85,7 @@ def main():
                     mv(os.path.join(p, rest), os.path.join(LEG, name, rest))
             os.rmdir(p)
         elif name.endswith("_mesh.json") and not name.startswith("car_mesh"):
-            mv(p, os.path.join(DST, "meshes", name))
+            mv(p, os.path.join(MESHES, name))
         elif name.startswith("snap_"):
             mv(p, os.path.join(DST, "start", name))
         elif name in ("fe_globals.bin", "fe_module_state.bin", "rom_strings.json"):

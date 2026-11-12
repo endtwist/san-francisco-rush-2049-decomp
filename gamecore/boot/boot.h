@@ -55,6 +55,13 @@ void boot_os_spin(void);
 /* the idle thread's `b .` loop: the host hardware clock (never returns) */
 void boot_os_idle(void) __attribute__((noreturn));
 u32  boot_os_field(void);            /* VI retraces since power-on */
+/* thread t's (0: the running one) scheduling priority, host-side only (RDRAM untouched) */
+void boot_os_set_host_pri(u32 t, s32 pri);
+/* the next hardware event if it is not the VI retrace (0: nothing done) */
+int  boot_os_spin_in_field(void);
+/* side-by-side only (tools/sbs): COUNT ticks a buffer of len bytes that starts
+ * playing at COUNT now plays (dflt = the host's hardware model); NULL otherwise */
+extern u64 (*boot_os_ai_len_hook)(u32 len, u64 now, u64 dflt);
 int  boot_os_thread_count(void);
 u32  boot_os_stack_high_water(void); /* deepest thread shadow-stack use (bytes) */
 u32  boot_os_stack_slice(void);      /* per-thread shadow-stack slice (bytes) */

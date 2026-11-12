@@ -13,7 +13,8 @@
 # env: SBS_FRAMES (stop after that sbs frame; default: the session's end), GC_BUILD_DIR (default
 # /tmp/sbs-build), SBS_DIR (emulator, default /tmp/m64-sbs; built by tools/sbs/emu/build.sh),
 # ROM (default the repo's z64), RUSH_RESOURCES (default Rush2049-Mac/Resources), SBS_SLOT=1: run the
-# heavy steps through tools/harvest/slot.sh (shared CPU limit).
+# emulator through tools/harvest/slot.sh (shared CPU limit); SBS_SLOT_RUNNER=1: the runner too (it is
+# one single-threaded process of a few minutes; batch 12 made it optional, docs/089 sec. 6).
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -25,19 +26,21 @@ MASK="$HERE/expected.txt"
 # traced words (frames.txt columns 5..): game state request, frame counter, RNG seed, dt, VI tick (SBS_TRACE adds more)
 TRACE="801174B8,8011735C,8002EB94,8002EB64${SBS_TRACE:+,$SBS_TRACE}"
 SLOT=""; [ "${SBS_SLOT:-0}" = 1 ] && SLOT="$ROOT/tools/harvest/slot.sh"
+RSLOT=""; [ "${SBS_SLOT_RUNNER:-0}" = 1 ] && RSLOT="$ROOT/tools/harvest/slot.sh"
 [ -f "$ROM" ] || { echo "SKIP: no ROM ($ROM)"; exit 2; }
-[ -x "$SBS_DIR/m64sbs" ] || { "$HERE/emu/build.sh" || exit $?; }
+# (re)build when missing or older than its sources (batch 12 added sync entries: an old copy gives a weaker sync)
+{ [ -x "$SBS_DIR/m64sbs" ] && [ "$SBS_DIR/m64sbs" -nt "$HERE/emu/m64sbs.c" ] && [ "$SBS_DIR/m64sbs" -nt "$HERE/emu/sbshook.c" ]; } || { "$HERE/emu/build.sh" || exit $?; }
 python3 "$HERE/gen_expected.py" >/dev/null
 
 emu() {  # emu OUTDIR SCRIPT [env...]
   local o="$1" s="$2"; shift 2
   mkdir -p "$o"
-  env SBS_MASK="$MASK" ${SBS_FRAMES:+SBS_FRAMES=$SBS_FRAMES} SBS_TRACE="$TRACE" "$@" timeout 1800 $SLOT "$SBS_DIR/m64sbs" "$ROM" "$s" "$o" > "$o/stdout.txt" 2>&1
+  env SBS_MASK="$MASK" ${SBS_FRAMES:+SBS_FRAMES=$SBS_FRAMES} SBS_TRACE="$TRACE" "$@" $SLOT timeout 1800 "$SBS_DIR/m64sbs" "$ROM" "$s" "$o" > "$o/stdout.txt" 2>&1
 }
 runner() {  # runner OUTDIR INPUT SYNC LASTFRAME [args...]
   local o="$1" in="$2" sy="$3" last="$4"; shift 4
   mkdir -p "$o"
-  PLAYABLE_TIMEOUT=1800 timeout 1900 $SLOT "$ROOT/tools/playable/run" --resources "$RES" --name sbs --fields 1000000 \
+  PLAYABLE_TIMEOUT=1800 $RSLOT timeout 1900 "$ROOT/tools/playable/run" --resources "$RES" --name sbs --fields 1000000 \
      --sbs-out "$o" --sbs-input-vi "$in" --sbs-sync "$sy" --sbs-mask "$MASK" --sbs-frames "$last" --sbs-trace "$TRACE" "$@" > "$o/stdout.txt" 2>&1
   grep -qE '^(SUMMARY|DIED|TIMEOUT)' "$o/stdout.txt" || { echo "FAIL: runner did not run ($o/stdout.txt):"; grep -v '^hand:' "$o/stdout.txt" | head -20; exit 1; }
 }
