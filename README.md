@@ -41,6 +41,7 @@ game from its own decompiled main loop (`docs/056` §9).
 |---|---|
 | `gamecore/` | The decompiled game, as C on an 8 MB RDRAM mirror. One directory per subsystem (`core`, `physics`, `race`, `track`, `objects`, `audio`, `battle`, `modes`, `hud`, `input`, `frontend`, `unlocks`, `debugmenu`, `render`), plus `ported/` (byte-matched C mechanically ported, wave 1) and `wave2/` (non-matching drafts and machine-decompiled C, behaviour-gated). `run_all.sh` runs every test suite. |
 | `Rush2049-Mac/` | Native macOS app (SwiftPM). `Resources/` is the single resources folder the app reads. |
+| `Rush2049-Win/` | Native Windows app (C, SDL2 + OpenGL 3.3), a port of the Mac app; reads the same `Rush2049-Mac/Resources`. **Tracks the batch 11 Mac app:** it still uses the old front end (`RushFrontend`, removed in batch 12) and the host HUD bridge calls, so it needs a batch-12 update before it builds against `main`. |
 | `tools/` | Extraction (`content/`, `content_stunt/`), port pipelines (`port/`, `port2/`), ROM census (`census/`), audio tools, renderer tools, Dreamcast/arcade readers, planning inventory. |
 | `assets/` | Extracted assets: GLB/mesh JSON/PNG for cars and venues, decoded audio, cut content (`assets/cut`, `assets/dc_cut`). |
 | `docs/` | Project memory: `040` master plan, `041`–`069` workstream reports. Start with `040`, `056` (per-function plan + owner decisions) and `051` (status ledger). |
@@ -58,6 +59,7 @@ the oracle catches them) decide the evidence level (V0–V4, `docs/056`).
 ```sh
 gamecore/run_all.sh                 # all subsystem tests (needs clang; dumps optional)
 cd Rush2049-Mac && ./build.sh       # the Mac app (macOS 13+, Xcode toolchain)
+cd Rush2049-Win && ./build.sh       # the Windows app (Git Bash, llvm-mingw + SDL2; Rush2049-Win/README.md)
 ```
 
 The app reads game data from `Rush2049-Mac/Resources/`. See `docs/061` for controls and

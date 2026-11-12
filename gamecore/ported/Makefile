@@ -116,7 +116,12 @@ PROD_OBJS := $(PROD_PORT_OBJS) $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(S
 $(LIB): $(PROD_OBJS)
 	@mkdir -p $(dir $@)
 	@rm -f $@
+ifeq ($(OS),Windows_NT)
+	$(file >$@.rsp,$(PROD_OBJS))
+	@$(AR) rcs $@ @$@.rsp
+else
 	@$(AR) rcs $@ $(PROD_OBJS)
+endif
 	@echo "built $@ (merged registry: $(words $(PROD_PORT_OBJS)) port objects, $(words $(PROD_HAND_OBJS)) hand adapter/source objects, $(words $(SHIM_OBJS)) shim objects -> loud-stub fallback)"
 
 $(BUILD)/obj/wave2/%.o: $(GC)/wave2/%.c $(ROOT)/rt/pp_rt.h

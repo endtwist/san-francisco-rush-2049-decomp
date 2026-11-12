@@ -1,0 +1,269 @@
+/* Rush2049-Win/src/hle_shaders.c — GLSL 330 core port of
+ * Rush2049-Mac/Sources/RenderHLE/RHLEShaders.swift (prelude + draw-list
+ * vertex shader + uber combiner).
+ *
+ * Only the UBER combiner is ported: RHLECombinersGen.swift's specialised
+ * per-key functions are a Metal performance optimisation that computes the
+ * same (A-B)*C+D. rhle_fs_fill / rhle_fs_copy are covered by the uber
+ * function's cycle-type branches (cyc 3 / cyc 2), exactly as in the Swift.
+ * The GLB-substitute vertex shader (rhle_vs_glb) is not ported (RHLEModels
+ * is not ported: Resources/models is empty).
+ *
+ * Metal -> GL notes:
+ *  - Metal clip z is 0..w (NDC 0..1); the RDLF vertex already holds
+ *    z' = (z+w)/2 for that convention. GL's NDC z is -1..1, so the vertex
+ *    shader writes gl_Position.z = 2 z' - w: with the default glDepthRange
+ *    (0, 1) the window depth is then z'/w, the value Metal produces.
+ *  - setDepthClipMode(.clamp) -> GL_DEPTH_CLAMP (no near/far clipping).
+ *  - [[depth(any)]] -> gl_FragDepth (window depth 0..1, as Metal's
+ *    in.pos.z / misc.y prim depth). in.pos.z -> gl_FragCoord.z.
+ *  - setDepthBias(-4, slopeScale: -1) for decals: a fragment that writes
+ *    depth bypasses glPolygonOffset, so the bias is applied in the shader
+ *    (ext.x = decal): depth - (max |dz/dx|,|dz/dy| + 4 * 2^-24).
+ *  - discard_fragment() -> discard; dfdx/dfdy -> dFdx/dFdy (only lengths
+ *    are used, so GL's y-up window does not matter).
+ *  - t.sample(s, uv) -> textureGrad with the derivatives of st taken in
+ *    uniform control flow (TEXLOD picks the tile per fragment; implicit
+ *    derivatives there are undefined in GLSL).
+ *  - Textures: rows are uploaded top row first, so uv (0,0) is the first
+ *    texel row in both APIs; no flip. */
+#include "hle_internal.h"
+
+static const char *hle_vs_src =
+"#version 330 core\n"
+"layout(location = 0) in vec4 a_pos;\n"     /* RDLF: f32 pos[4] (framebuffer clip, y up, z' = (z+w)/2) */
+"layout(location = 1) in vec2 a_st;\n"      /* f32 st[2] */
+"layout(location = 2) in vec4 a_rgba;\n"    /* u8 rgba[4], normalized */
+"// xform.x: horizontal clip scale (widescreen: (4/3)/(W/H)).\n"
+"uniform vec4 u_xform;\n"
+"out vec2 v_st;\n"
+"out vec4 v_shade;\n"
+"void main() {\n"
+"    vec4 p = a_pos;\n"
+"    p.x *= u_xform.x;\n"
+"    p.z = 2.0 * p.z - p.w;\n"              /* Metal 0..w clip z -> GL -w..w (window depth stays z'/w) */
+"    gl_Position = p;\n"
+"    v_st = a_st;\n"
+"    v_shade = a_rgba;\n"
+"}\n";
+
+static const char *hle_fs_src =
+"#version 330 core\n"
+"layout(std140) uniform DrawU {\n"
+"    ivec4 c0; ivec4 c1;     // colour combiner a,b,c,d (cycle 0 / cycle 1)\n"
+"    ivec4 a0; ivec4 a1;     // alpha combiner\n"
+"    vec4 prim; vec4 env; vec4 fogc; vec4 blendc; vec4 fill;\n"
+"    vec4 tile[8];           // per tile: shift factor s,t ; uls, ult (texels)\n"
+"    vec4 tsize[8];          // per tile: W, H, bilinear, sampled\n"
+"    ivec4 mode;             // cycle type, kind, alpha compare, cycle-0 blender in shader\n"
+"    ivec4 bl0;              // blender cycle 0: P, A, M, B\n"
+"    ivec4 bl1;              // final blender:   P, A, M, B\n"
+"    ivec4 lod;              // TEXLOD on, max level, -, -\n"
+"    vec4 misc;              // prim lod frac, prim depth (<0: none), final blend in shader, target px per fb px\n"
+"    ivec4 ext;              // GL port: x = decal (depth bias)\n"
+"} u;\n"
+"uniform sampler2D x0; uniform sampler2D x1; uniform sampler2D x2; uniform sampler2D x3;\n"
+"uniform sampler2D x4; uniform sampler2D x5; uniform sampler2D x6; uniform sampler2D x7;\n"
+"in vec2 v_st;\n"
+"in vec4 v_shade;\n"
+"layout(location = 0) out vec4 o_color;\n"
+"\n"
+"vec2 g_dsx, g_dsy;       // dFdx/dFdy(st), uniform control flow\n"
+"float g_zslope;          // max |dz/dx|, |dz/dy| (decal bias)\n"
+"\n"
+"vec4 sample_tile(sampler2D t, vec2 st, vec4 tile, vec4 tsize) {\n"
+"    if (tsize.w < 0.5) return vec4(0.0);\n"
+"    vec2 tc = st * tile.xy - tile.zw;            // shifted, minus uls/ult\n"
+"    if (tsize.z > 0.5) tc += 0.5;                // bilinear: N64 texel centres at integers\n"
+"    vec2 k = tile.xy / tsize.xy;\n"
+"    return textureGrad(t, tc / tsize.xy, g_dsx * k, g_dsy * k);\n"
+"}\n"
+"\n"
+"vec4 tile_k(int k, vec2 st) {\n"
+"    switch (k) {\n"
+"        case 0: return sample_tile(x0, st, u.tile[0], u.tsize[0]);\n"
+"        case 1: return sample_tile(x1, st, u.tile[1], u.tsize[1]);\n"
+"        case 2: return sample_tile(x2, st, u.tile[2], u.tsize[2]);\n"
+"        case 3: return sample_tile(x3, st, u.tile[3], u.tsize[3]);\n"
+"        case 4: return sample_tile(x4, st, u.tile[4], u.tsize[4]);\n"
+"        case 5: return sample_tile(x5, st, u.tile[5], u.tsize[5]);\n"
+"        case 6: return sample_tile(x6, st, u.tile[6], u.tsize[6]);\n"
+"        default: return sample_tile(x7, st, u.tile[7], u.tsize[7]);\n"
+"    }\n"
+"}\n"
+"\n"
+"// TEXEL0/TEXEL1. With G_TL_LOD (two-cycle) the RDP picks the tile pair\n"
+"// from the level of detail: texels per pixel at NATIVE resolution\n"
+"// (misc.w = target px per fb px; dFdx is per target px).\n"
+"void rhle_texels(vec2 st, out vec4 t0, out vec4 t1, out float lodfrac, bool need0, bool need1) {\n"
+"    lodfrac = 1.0;\n"
+"    if (u.lod.x != 0) {\n"
+"        vec2 dx = g_dsx * u.misc.w, dy = g_dsy * u.misc.w;   // texels per native px\n"
+"        float l = max(max(length(dx), length(dy)), 1e-6);\n"
+"        int lvl = 0;\n"
+"        float frac = 0.0;\n"
+"        if (l >= 1.0) {\n"
+"            float lg = log2(l);\n"
+"            lvl = min(int(floor(lg)), u.lod.y);\n"
+"            frac = (lvl >= u.lod.y) ? 1.0 : clamp(l / exp2(float(lvl)) - 1.0, 0.0, 1.0);\n"
+"        }\n"
+"        int l1 = min(lvl + 1, u.lod.y);\n"
+"        t0 = tile_k(lvl, st);\n"
+"        t1 = tile_k(l1, st);\n"
+"        lodfrac = frac;\n"
+"    } else {\n"
+"        t0 = need0 ? sample_tile(x0, st, u.tile[0], u.tsize[0]) : vec4(0.0);\n"
+"        t1 = need1 ? sample_tile(x1, st, u.tile[1], u.tsize[1]) : vec4(0.0);\n"
+"    }\n"
+"}\n"
+"\n"
+"vec3 bl_pm(int sel, vec4 inc) {\n"
+"    if (sel == 0) return inc.rgb;\n"
+"    if (sel == 2) return u.blendc.rgb;\n"
+"    if (sel == 3) return u.fogc.rgb;\n"
+"    return vec3(0.0);   // MEM handled by fixed-function blending\n"
+"}\n"
+"float bl_a(int sel, vec4 inc, vec4 shade) {\n"
+"    if (sel == 0) return inc.a;\n"
+"    if (sel == 1) return u.fogc.a;\n"
+"    if (sel == 2) return shade.a;\n"
+"    return 0.0;\n"
+"}\n"
+"float bl_b(int sel, float a) {\n"
+"    if (sel == 0) return 1.0 - a;\n"
+"    if (sel == 2) return 1.0;\n"
+"    if (sel == 1) return 1.0;     // MEM alpha (fb alpha is coverage; ~1)\n"
+"    return 0.0;\n"
+"}\n"
+"\n"
+"// [[depth(any)]] output: prim depth or the fragment's own, decal bias (GL port)\n"
+"void out_depth(float zpos) {\n"
+"    float z = (u.misc.y >= 0.0) ? u.misc.y : zpos;\n"
+"    if (u.ext.x != 0) z -= g_zslope + 4.0 / 16777216.0;\n"
+"    gl_FragDepth = clamp(z, 0.0, 1.0);\n"
+"}\n"
+"\n"
+"// Alpha compare, blender cycle 0 (two-cycle fog), final blender.\n"
+"void rhle_finish(vec4 cmb, vec4 shade, float zpos) {\n"
+"    // alpha compare: 1 = threshold vs blend alpha, 2 = coverage-from-alpha (tex edge)\n"
+"    if (u.mode.z == 1 && cmb.a < max(u.blendc.a, 1.0 / 255.0)) discard;\n"
+"    if (u.mode.z == 2 && cmb.a < 0.5) discard;\n"
+"    if (u.mode.x == 2 && cmb.a < 0.5) discard;\n"
+"    out_depth(zpos);\n"
+"    vec4 inc = cmb;\n"
+"    if (u.mode.w == 1) {\n"
+"        float a = bl_a(u.bl0.y, inc, shade);\n"
+"        float b = bl_b(u.bl0.w, a);\n"
+"        inc.rgb = bl_pm(u.bl0.x, inc) * a + bl_pm(u.bl0.z, inc) * b;\n"
+"    }\n"
+"    if (u.misc.z > 0.5) {                                   // final blend fully in shader\n"
+"        float a = bl_a(u.bl1.y, inc, shade);\n"
+"        float b = bl_b(u.bl1.w, a);\n"
+"        o_color = vec4(bl_pm(u.bl1.x, inc) * a + bl_pm(u.bl1.z, inc) * b, 1.0);\n"
+"    } else {\n"
+"        // P*A + MEM*B via fixed-function blending: rgb = P, alpha = A\n"
+"        o_color = vec4(bl_pm(u.bl1.x, inc), bl_a(u.bl1.y, inc, shade));\n"
+"    }\n"
+"}\n"
+"\n"
+"vec3 cin(int sel, int slot, vec4 cmb, vec4 t0, vec4 t1, vec4 shade, float lodf) {\n"
+"    // slot 0 = A, 1 = B, 2 = C, 3 = D (gbi.h G_CCMUX_*)\n"
+"    switch (sel) {\n"
+"        case 0: return cmb.rgb;\n"
+"        case 1: return t0.rgb;\n"
+"        case 2: return t1.rgb;\n"
+"        case 3: return u.prim.rgb;\n"
+"        case 4: return shade.rgb;\n"
+"        case 5: return u.env.rgb;\n"
+"        default: break;\n"
+"    }\n"
+"    if (slot == 0) { if (sel == 6) return vec3(1.0); return vec3(0.0); }     // 7 = noise -> 0\n"
+"    if (slot == 1) { return vec3(0.0); }                                       // CENTER/K4 unused\n"
+"    if (slot == 2) {\n"
+"        switch (sel) {\n"
+"            case 6: return vec3(1.0);            // SCALE (chroma key, unused)\n"
+"            case 7: return vec3(cmb.a);\n"
+"            case 8: return vec3(t0.a);\n"
+"            case 9: return vec3(t1.a);\n"
+"            case 10: return vec3(u.prim.a);\n"
+"            case 11: return vec3(shade.a);\n"
+"            case 12: return vec3(u.env.a);\n"
+"            case 13: return vec3(lodf);           // LOD fraction\n"
+"            case 14: return vec3(u.misc.x);       // PRIM LOD fraction\n"
+"            default: break;\n"
+"        }\n"
+"        return vec3(0.0);\n"
+"    }\n"
+"    if (sel == 6) return vec3(1.0);\n"
+"    return vec3(0.0);\n"
+"}\n"
+"\n"
+"float ain(int sel, int slot, vec4 cmb, vec4 t0, vec4 t1, vec4 shade, float lodf) {\n"
+"    if (slot == 2) {\n"
+"        switch (sel) {\n"
+"            case 0: return lodf;          // LOD fraction\n"
+"            case 1: return t0.a;\n"
+"            case 2: return t1.a;\n"
+"            case 3: return u.prim.a;\n"
+"            case 4: return shade.a;\n"
+"            case 5: return u.env.a;\n"
+"            case 6: return u.misc.x;\n"
+"            default: break;\n"
+"        }\n"
+"        return 0.0;\n"
+"    }\n"
+"    switch (sel) {\n"
+"        case 0: return cmb.a;\n"
+"        case 1: return t0.a;\n"
+"        case 2: return t1.a;\n"
+"        case 3: return u.prim.a;\n"
+"        case 4: return shade.a;\n"
+"        case 5: return u.env.a;\n"
+"        case 6: return 1.0;\n"
+"        default: break;\n"
+"    }\n"
+"    return 0.0;\n"
+"}\n"
+"\n"
+"vec4 combine(ivec4 c, ivec4 a, vec4 cmb, vec4 t0, vec4 t1, vec4 shade, float lodf) {\n"
+"    vec3 rgb = (cin(c.x, 0, cmb, t0, t1, shade, lodf) - cin(c.y, 1, cmb, t0, t1, shade, lodf))\n"
+"               * cin(c.z, 2, cmb, t0, t1, shade, lodf) + cin(c.w, 3, cmb, t0, t1, shade, lodf);\n"
+"    float al = (ain(a.x, 0, cmb, t0, t1, shade, lodf) - ain(a.y, 1, cmb, t0, t1, shade, lodf))\n"
+"               * ain(a.z, 2, cmb, t0, t1, shade, lodf) + ain(a.w, 3, cmb, t0, t1, shade, lodf);\n"
+"    return clamp(vec4(rgb, al), 0.0, 1.0);\n"
+"}\n"
+"\n"
+"// Uber combiner: any key, selectors from uniforms.\n"
+"void main() {\n"
+"    g_dsx = dFdx(v_st); g_dsy = dFdy(v_st);\n"
+"    g_zslope = max(abs(dFdx(gl_FragCoord.z)), abs(dFdy(gl_FragCoord.z)));\n"
+"    int cyc = u.mode.x;\n"
+"    if (cyc == 3) { o_color = u.fill; out_depth(gl_FragCoord.z); return; }\n"
+"    vec4 t0, t1; float lodfrac;\n"
+"    rhle_texels(v_st, t0, t1, lodfrac, true, true);\n"
+"    vec4 shade = v_shade;\n"
+"    vec4 cmb;\n"
+"    if (cyc == 2) {\n"
+"        cmb = t0;                                          // copy mode\n"
+"    } else {\n"
+"        cmb = combine(u.c0, u.a0, vec4(0.0), t0, t1, shade, lodfrac);\n"
+"        if (cyc == 1) cmb = combine(u.c1, u.a1, cmb, t0, t1, shade, lodfrac);\n"
+"    }\n"
+"    rhle_finish(cmb, shade, gl_FragCoord.z);\n"
+"}\n";
+
+GLuint hle_shaders_program(void)
+{
+    GLuint p = gl_program("hle", hle_vs_src, hle_fs_src);
+    if (!p) return 0;
+    glUseProgram(p);
+    static const char *names[8] = { "x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7" };
+    for (int k = 0; k < 8; k++) {
+        GLint loc = glGetUniformLocation(p, names[k]);
+        if (loc >= 0) glUniform1i(loc, k);
+    }
+    GLuint bi = glGetUniformBlockIndex(p, "DrawU");
+    if (bi != GL_INVALID_INDEX) glUniformBlockBinding(p, bi, 0);
+    glUseProgram(0);
+    return p;
+}

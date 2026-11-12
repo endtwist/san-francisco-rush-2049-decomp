@@ -1,0 +1,367 @@
+/* Rush2049-Win/src/hle.c — HLE display path (port of the Mac app's HLEView,
+ * Rush2049-Mac/Sources/Rendering/Renderer.swift).
+ *
+ * Probe (fast, main thread, every `every` frames) -> on a new content hash,
+ * build (texture decode + docs/062 keys, on a copy of the mirror) and parse
+ * the packed "RDLF" blob on a worker thread -> hle_renderer_encode() into the
+ * caller's framebuffer every frame (docs/065 sec. 12 app API).
+ *
+ * The Swift serial DispatchQueue is one SDL worker thread with a one-slot job
+ * and a one-slot result; DispatchQueue.main.async is the result being picked
+ * up at the start of the next hle_update (main thread). Presentation only. */
+#include "hle.h"
+#include "hle_internal.h"
+#include "util.h"
+#include "gcb.h"
+
+#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    HleFrame *frame;
+    void *blend;
+    long tick;
+    int source;
+    long session;
+} Built;
+
+struct HleView {
+    HleRenderer rhle;
+
+    /* worker */
+    SDL_Thread *thread;
+    SDL_mutex *mx;
+    SDL_cond *cv;
+    int quit;
+    int job_ready;
+    void *job_snap;
+    uint32_t job_task;
+    uint64_t job_hash;
+    int job_src;
+    long job_tick, job_sess;
+    int res_ready;
+    HleFrame *res_frame;
+    void *res_blend;
+    double res_ms;
+    uint64_t res_hash;
+    int res_src;
+    long res_tick, res_sess;
+
+    /* HLEView state */
+    uint64_t hash, shownHash;
+    uint32_t task;
+    int source;
+    int draws;
+    HleFrame *frame;
+    int lastProbe;
+    int building;
+    int builds;
+    double buildMs;
+    HleRenderStats lastStats;
+
+    /* draw-time interpolation (docs/065 sec. 17, docs/061 P6) */
+    Built prevB, curB;
+    int hasPrev, hasCur;
+    int interpEnabled;
+    GcbBlendStats blendStats;
+    double lastFactor;
+    uint8_t *vbuf;
+    size_t vbufLen;
+    int traceInterp, trace1;
+    int encodes, blendedEncodes;
+    int hasLastPresent;
+    double lastPresentTick;
+    double arrivalLag;
+
+    char label[512];
+};
+
+/* ---- worker (Swift: queue.async) ---- */
+
+static int worker_main(void *arg)
+{
+    HleView *h = arg;
+    SDL_LockMutex(h->mx);
+    for (;;) {
+        while (!h->job_ready && !h->quit) SDL_CondWait(h->cv, h->mx);
+        if (h->quit) break;
+        void *snap = h->job_snap;
+        uint32_t t = h->job_task;
+        uint64_t hash = h->job_hash;
+        int src = h->job_src;
+        long tick = h->job_tick, sess = h->job_sess;
+        h->job_ready = 0;
+        h->job_snap = NULL;
+        SDL_UnlockMutex(h->mx);
+
+        double t0 = now_s();
+        uint8_t *blob = NULL;
+        size_t len = 0;
+        void *bh = NULL;
+        (void)gcb_hle_build_ex(snap, t, &blob, &len, &bh);   /* frees snap */
+        HleFrame *f = blob ? hle_frame_parse(blob, len) : NULL;   /* takes blob */
+        double ms = (now_s() - t0) * 1000;
+
+        SDL_LockMutex(h->mx);
+        h->res_frame = f;
+        h->res_blend = bh;
+        h->res_ms = ms;
+        h->res_hash = hash;
+        h->res_src = src;
+        h->res_tick = tick;
+        h->res_sess = sess;
+        h->res_ready = 1;
+    }
+    SDL_UnlockMutex(h->mx);
+    return 0;
+}
+
+/* ---- interpolation bookkeeping ---- */
+
+static void built_free(Built *b)
+{
+    if (b->blend) gcb_hle_blend_free(b->blend);
+    hle_frame_release(b->frame);
+    memset(b, 0, sizeof *b);
+}
+
+/* Keep the last two built frames; match the newer against the older.
+ * Arrival lag: a frame reaches the view only after its off-thread build
+ * (interpretation + texture decode), i.e. some ticks after the game ended
+ * it; the blend clock runs that much behind (EMA of the measured lag), so
+ * each new pair starts near f = 0 instead of arriving already at f = 1. */
+static void push(HleView *h, Built b)
+{
+    if (h->hasLastPresent && b.source == 1) {
+        double sample = h->lastPresentTick - (double)b.tick;
+        if (sample < 0) sample = 0;
+        h->arrivalLag = !h->hasCur ? sample : h->arrivalLag + 0.2 * (sample - h->arrivalLag);
+    }
+    if (h->hasPrev) built_free(&h->prevB);
+    h->prevB = h->curB;
+    h->hasPrev = h->hasCur;
+    h->curB = b;
+    h->hasCur = 1;
+    memset(&h->blendStats, 0, sizeof h->blendStats);
+    const Built *p = &h->prevB;
+    if (h->hasPrev && p->blend && b.blend && p->source == 1 && b.source == 1 && b.tick > p->tick && p->session == b.session)
+        gcb_hle_blend_match(p->blend, b.blend, &h->blendStats);
+}
+
+/* Blend factor for present time T (gcb ticks + accumulator fraction): the
+ * newest frame is reached one game-frame interval after it was ended.
+ * Returns -1 for "no blend" (Swift nil). */
+static double factor_at(const HleView *h, int hasT, double T)
+{
+    if (!h->interpEnabled || !hasT || !h->hasPrev || !h->hasCur) return -1;
+    const Built *p = &h->prevB, *c = &h->curB;
+    if (!p->blend || !c->blend || p->source != 1 || c->source != 1 || c->tick <= p->tick || p->session != c->session) return -1;
+    double k = (T - h->arrivalLag - (double)c->tick) / (double)(c->tick - p->tick);
+    if (k < 0) k = 0;
+    if (k > 1) k = 1;
+    return k;
+}
+
+/* ---- public API ---- */
+
+HleView *hle_create(void)
+{
+    HleView *h = calloc(1, sizeof *h);
+    if (!h) return NULL;
+    if (hle_renderer_init(&h->rhle, res_dir()) != 0) { hle_renderer_free(&h->rhle); free(h); return NULL; }
+    const char *e = getenv("RUSH_HLE_INTERP");
+    h->interpEnabled = !(e && strcmp(e, "0") == 0);
+    e = getenv("RUSH_HLE_TRACE");
+    h->traceInterp = e && strcmp(e, "interp") == 0;
+    h->trace1 = e && strcmp(e, "1") == 0;
+    h->lastProbe = -1000;
+    h->lastFactor = 1;
+    h->mx = SDL_CreateMutex();
+    h->cv = SDL_CreateCond();
+    h->thread = (h->mx && h->cv) ? SDL_CreateThread(worker_main, "rush.hle", h) : NULL;
+    if (!h->thread) {
+        fprintf(stderr, "[hle] worker thread failed: %s\n", SDL_GetError());
+        if (h->cv) SDL_DestroyCond(h->cv);
+        if (h->mx) SDL_DestroyMutex(h->mx);
+        hle_renderer_free(&h->rhle);
+        free(h);
+        return NULL;
+    }
+    return h;
+}
+
+void hle_destroy(HleView *h)
+{
+    if (!h) return;
+    SDL_LockMutex(h->mx);
+    h->quit = 1;
+    SDL_CondSignal(h->cv);
+    SDL_UnlockMutex(h->mx);
+    SDL_WaitThread(h->thread, NULL);   /* a running build finishes first */
+    if (h->job_snap) free(h->job_snap);   /* gcb_hle_snapshot's malloc (never handed to a build) */
+    if (h->res_ready) {
+        hle_frame_release(h->res_frame);
+        if (h->res_blend) gcb_hle_blend_free(h->res_blend);
+    }
+    SDL_DestroyCond(h->cv);
+    SDL_DestroyMutex(h->mx);
+    if (h->hasPrev) built_free(&h->prevB);
+    if (h->hasCur) built_free(&h->curB);
+    hle_frame_release(h->frame);
+    free(h->vbuf);
+    hle_renderer_free(&h->rhle);
+    free(h);
+}
+
+/* Swift: the DispatchQueue.main.async block after a background build. */
+static void take_result(HleView *h)
+{
+    SDL_LockMutex(h->mx);
+    if (!h->res_ready) { SDL_UnlockMutex(h->mx); return; }
+    HleFrame *f = h->res_frame;
+    void *bh = h->res_blend;
+    double ms = h->res_ms;
+    uint64_t hash = h->res_hash;
+    int src = h->res_src;
+    long tick = h->res_tick, sess = h->res_sess;
+    h->res_ready = 0;
+    h->res_frame = NULL;
+    h->res_blend = NULL;
+    SDL_UnlockMutex(h->mx);
+
+    h->buildMs = ms;
+    if (f) {
+        hle_frame_release(h->frame);
+        h->frame = f;                 /* the reference the worker handed over */
+        h->builds++;
+        hle_frame_retain(f);          /* + the Built's */
+        Built b = { f, bh, tick, src, sess };
+        push(h, b);
+        /* dev: RUSH_HLE_DUMP=out.png also renders the frame offscreen (RHLERenderer.render) */
+        const char *dump = getenv("RUSH_HLE_DUMP");
+        if (dump && *dump) {
+            uint8_t *px = hle_renderer_render(&h->rhle, f, 640, 476);
+            if (px) {
+                /* RHLEImage.writePNG writes noneSkipLast: alpha ignored -> opaque */
+                for (size_t i = 3; i < (size_t)640 * 476 * 4; i += 4) px[i] = 255;
+                png_write(dump, 640, 476, px);
+                int lim = f->ntex < 50 ? f->ntex : 50, nz = 0;
+                for (int i = 0; i < lim; i++) { uint32_t nb = 0; if (hle_frame_pixels(f, i, &nb) && nb > 0) nz++; }
+                fprintf(stderr, "[hle] offscreen dump %s; textures %d, first-50 with pixels %d\n", dump, f->ntex, nz);
+                free(px);
+            }
+        }
+    } else if (bh) gcb_hle_blend_free(bh);
+    h->shownHash = hash;
+    h->building = 0;
+}
+
+void hle_update(HleView *h, int frame_no)
+{
+    if (!h) return;
+    take_result(h);
+    if (h->building) return;
+    int every = gcb_live_enabled() != 0 ? 1 : 30;   /* live: a new game frame every 2 ticks */
+    if (frame_no - h->lastProbe >= every) {
+        h->lastProbe = frame_no;
+        uint64_t hv = 0;
+        /* Swift passes &task / &source straight through: they keep their old
+         * values when the probe returns early (gcb leaves them untouched) */
+        uint32_t task = h->task;
+        int src = h->source;
+        h->draws = gcb_hle_probe(&hv, &task, &src);
+        h->task = task;
+        h->source = src;
+        h->hash = hv;
+        if (h->trace1)
+            fprintf(stderr, "[hle] frame %d probe: task %08X src %d draws %d hash %016llx\n", frame_no, (unsigned)h->task,
+                    h->source, h->draws, (unsigned long long)hv);
+    }
+    if (!(h->draws > 0 && h->hash != h->shownHash)) return;
+    void *snap = gcb_hle_snapshot();
+    if (!snap) return;   /* out of memory: try again next frame (the Swift would crash in the build) */
+    h->building = 1;
+    SDL_LockMutex(h->mx);
+    h->job_snap = snap;
+    h->job_task = h->task;
+    h->job_hash = h->hash;
+    h->job_src = h->source;
+    h->job_tick = gcb_live_frame_tick();
+    h->job_sess = gcb_session();
+    h->job_ready = 1;
+    SDL_CondSignal(h->cv);
+    SDL_UnlockMutex(h->mx);
+}
+
+void hle_draw(HleView *h, int width, int height, int has_tick, double present_tick)
+{
+    if (!h || !h->frame) return;
+    HleFrame *f = h->frame;
+    h->rhle.config.aspect = (float)width / (float)(height > 1 ? height : 1);   /* widescreen: 3D widened, 2D 4:3 centred */
+    gcb_hle_set_aspect(h->rhle.config.aspect);                                  /* gamecore/render host view (x clip) for the next build */
+    memset(&h->rhle.stats, 0, sizeof h->rhle.stats);
+    const uint8_t *verts = NULL;
+    h->lastFactor = 1;
+    if (has_tick) { h->lastPresentTick = present_tick; h->hasLastPresent = 1; }
+    double k = factor_at(h, has_tick, present_tick);
+    if (k >= 0 && k < 1 && h->curB.frame == f) {
+        size_t n = (size_t)gcb_hle_blend_nverts(h->curB.blend) * HLE_VERTEX_STRIDE;
+        if (h->vbufLen != n) {
+            uint8_t *nb = realloc(h->vbuf, n ? n : 1);
+            if (nb) { h->vbuf = nb; h->vbufLen = n; }
+        }
+        if (h->vbuf && h->vbufLen == n) {
+            GcbBlendStats st;
+            memset(&st, 0, sizeof st);
+            int rc = gcb_hle_blend_verts(h->prevB.blend, h->curB.blend, (float)k, h->vbuf, n, &st);
+            if (rc >= 0) { verts = h->vbuf; h->lastFactor = k; h->blendStats.verts_blended = st.verts_blended; }
+            /* Swift: RHLERenderer.encode uses the replacement only when its size matches the frame's */
+            if (verts && n != (size_t)f->nverts * HLE_VERTEX_STRIDE) verts = NULL;
+        }
+    }
+    if (h->traceInterp) {
+        h->encodes++;
+        if (verts) h->blendedEncodes++;
+        if (h->encodes % 120 == 0) {
+            const GcbBlendStats *b = &h->blendStats;
+            fprintf(stderr, "[hle] interp: %d of the last 120 refreshes blended; arrival lag %.2f ticks; last f=%.2f, %u/%u vertices, states %u (id %u near %u slot %u new %u snap %u)\n",
+                    h->blendedEncodes, h->arrivalLag, h->lastFactor, b->verts_blended, b->verts, b->xforms, b->by_identity,
+                    b->by_nearest, b->by_slot, b->unmatched, b->snapped);
+            h->blendedEncodes = 0;
+        }
+    }
+    hle_renderer_encode(&h->rhle, f, width, height, verts);
+    h->lastStats = h->rhle.stats;
+}
+
+void hle_set_interp(HleView *h, int on) { if (h) h->interpEnabled = on != 0; }
+int  hle_interp(const HleView *h) { return h ? h->interpEnabled : 0; }
+
+const char *hle_label(HleView *h)
+{
+    if (!h) return "HLE: renderer unavailable";
+    if (!h->frame) return h->draws > 0 ? "HLE: building frame from the game DL (texture decode)..." : "HLE: no gfx task in RDRAM";
+    GcbLiveInfo li;
+    memset(&li, 0, sizeof li);
+    gcb_live_info(&li);
+    char src[200];
+    if (h->source == 3)
+        snprintf(src, sizeof src, "BOOT: the frame the game's own scheduler started (boot_run)");
+    else if (h->source == 1)
+        snprintf(src, sizeof src, "LIVE: game's own frame build, %ld frames, %ld faults, %ld stub calls in last build", li.frames, li.faults, li.stub_calls);
+    else
+        snprintf(src, sizeof src, "%s", li.enabled != 0 ? "CAPTURED start image (live build not run yet)" : "CAPTURED start image (live off: L)");
+    char ip[200];
+    const GcbBlendStats *b = &h->blendStats;
+    if (h->interpEnabled)
+        snprintf(ip, sizeof ip, "  interp f=%.2f (states %u: id %u slot %u new %u snap %u 2d %u)", h->lastFactor, b->xforms,
+                 b->by_identity, b->by_slot, b->unmatched, b->snapped, b->screen2d);
+    else
+        snprintf(ip, sizeof ip, "  interp off");
+    snprintf(h->label, sizeof h->label, "HLE: task %08X, %d draws, %d tris, %d tex (%d from resources), %d builds (%.0f ms) - %s%s",
+             (unsigned)h->task, h->draws, h->lastStats.triangles, h->lastStats.texturesBound, h->lastStats.texturesSubstituted,
+             h->builds, h->buildMs, src, ip);
+    return h->label;
+}

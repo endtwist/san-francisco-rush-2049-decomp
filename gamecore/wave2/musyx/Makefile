@@ -42,4 +42,4 @@ clean:
 # production registry (docs/071). Same set as the `lib` archive.
 .PHONY: list-ports
 list-ports:
-	@for f in $(filter-out registry.c,$(W2_SRCS)); do echo "$(HERE)/$$f"; done
+	@:$(foreach f,$(filter-out registry.c,$(W2_SRCS)),$(info $(HERE)/$(f)))

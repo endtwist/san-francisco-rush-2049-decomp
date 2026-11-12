@@ -1117,8 +1117,14 @@ void gcb_boot_info(GcbBootInfo *o)
  * (the first retrace at which 0x801174B4 holds 0x200000, + delay), and fork() so that
  * boot_run's blocking OS entries never reach this process. The development pokes
  * (rq->pokes) are written at the first car-select frame. */
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <process.h>
+#else
 #include <unistd.h>
 #include <sys/wait.h>
+#endif
 extern void (*race_load_spin_hook)(void);   /* gamecore/race/race_load.c */
 static const GcbStandaloneReq *g_sa_rq;
 static GcbStandaloneInfo *g_sa_info;
@@ -1286,7 +1292,11 @@ void gcb_standalone_venue(int venue, int car, GcbStandaloneReq *o)
 int gcb_standalone_run(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info)
 {
     memset(info, 0, sizeof *info);
+#ifdef _WIN32
+    _putenv_s("RUSH_BOOT", "1");   /* gcb_init: no snapshot-path hooks */
+#else
     setenv("RUSH_BOOT", "1", 1);   /* gcb_init: no snapshot-path hooks */
+#endif
     gcb_init();
     g_sa_rq = rq; g_sa_info = info; g_sa_injected = 0; g_sa_done = 0; g_sa_np = -1;
     race_load_spin_hook = boot_os_spin;
@@ -1300,6 +1310,100 @@ int gcb_standalone_run(const char *resources, const GcbStandaloneReq *rq, GcbSta
     if (rc != 0 && !info->error[0]) snprintf(info->error, sizeof info->error, "boot_run failed (%d): resources folder?", rc);
     return info->ok ? 0 : -1;
 }
+#ifdef _WIN32
+/* HOST (Windows): there is no fork(). The child is a fresh copy of this
+ * executable started with `--gcb-sa-child <in> <out>` (the app's main() hands
+ * it to gcb_sa_child_main before anything else). <in> carries the request,
+ * its pokes and the resources path; the child runs gcb_standalone_run (which
+ * does its own gcb_init, as the forked child's boot_install path does) and
+ * writes the info + the mirror at the stop point to <out>. Same bytes as the
+ * fork: the run is deterministic and only depends on the request and the
+ * resources folder (tools/gate/standalone_app --fork == without). */
+static int sa_tmp_path(char *out, size_t n, const char *tag)
+{
+    char dir[MAX_PATH];
+    DWORD k = GetTempPathA(sizeof dir, dir);
+    if (!k || k >= sizeof dir) return -1;
+    static long seq;
+    snprintf(out, n, "%srush_sa_%lu_%ld_%s.bin", dir, (unsigned long)GetCurrentProcessId(), ++seq, tag);
+    return 0;
+}
+static int sa_fork(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info, u8 *img)
+{
+    memset(info, 0, sizeof *info);
+    gcb_init();
+    char in[MAX_PATH + 64], out[MAX_PATH + 64], exe[MAX_PATH];
+    if (sa_tmp_path(in, sizeof in, "req") || sa_tmp_path(out, sizeof out, "img")
+        || !GetModuleFileNameA(NULL, exe, sizeof exe)) {
+        snprintf(info->error, sizeof info->error, "temp/exe path failed"); return -1;
+    }
+    FILE *f = fopen(in, "wb");
+    if (!f) { snprintf(info->error, sizeof info->error, "cannot write %s", in); return -1; }
+    GcbStandaloneReq r = *rq; r.pokes = NULL;
+    int np = rq->npokes > 0 && rq->pokes ? rq->npokes : 0; r.npokes = np;
+    u32 rl = (u32)strlen(resources);
+    fwrite(&r, sizeof r, 1, f);
+    if (np) fwrite(rq->pokes, sizeof(GcbPoke), (size_t)np, f);
+    fwrite(&rl, sizeof rl, 1, f);
+    fwrite(resources, 1, rl, f);
+    fclose(f);
+    char cmd[3 * MAX_PATH + 256];
+    snprintf(cmd, sizeof cmd, "\"%s\" --gcb-sa-child \"%s\" \"%s\"", exe, in, out);
+    fflush(NULL);
+    STARTUPINFOA si; PROCESS_INFORMATION pi;
+    memset(&si, 0, sizeof si); si.cb = sizeof si;
+    memset(&pi, 0, sizeof pi);
+    if (!CreateProcessA(exe, cmd, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi)) {
+        remove(in);
+        snprintf(info->error, sizeof info->error, "CreateProcess failed (%lu)", (unsigned long)GetLastError()); return -1;
+    }
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD status = 0; GetExitCodeProcess(pi.hProcess, &status);
+    CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    remove(in);
+    int bad = 1;
+    f = fopen(out, "rb");
+    if (f) {
+        bad = fread(info, sizeof *info, 1, f) != 1;
+        if (!bad && info->ok && fread(img, 1, GC_RDRAM_SIZE, f) != GC_RDRAM_SIZE) bad = 1;
+        fclose(f);
+    }
+    remove(out);
+    if (bad) { if (!info->error[0]) snprintf(info->error, sizeof info->error, "child died (status 0x%lX)", (unsigned long)status); info->ok = 0; return -1; }
+    return info->ok ? 0 : -1;
+}
+int gcb_sa_child_main(int argc, char **argv)
+{
+    if (argc < 4) return 2;
+    FILE *f = fopen(argv[2], "rb");
+    if (!f) return 3;
+    static GcbStandaloneReq r;
+    u32 rl = 0;
+    if (fread(&r, sizeof r, 1, f) != 1) { fclose(f); return 3; }
+    GcbPoke *pk = NULL;
+    if (r.npokes > 0) {
+        pk = (GcbPoke *)calloc((size_t)r.npokes, sizeof *pk);
+        if (!pk || fread(pk, sizeof *pk, (size_t)r.npokes, f) != (size_t)r.npokes) { fclose(f); return 3; }
+    }
+    r.pokes = pk;
+    if (fread(&rl, sizeof rl, 1, f) != 1 || rl > 4096) { fclose(f); return 3; }
+    char *res = (char *)calloc(rl + 1, 1);
+    if (!res || fread(res, 1, rl, f) != rl) { fclose(f); return 3; }
+    fclose(f);
+    GcbStandaloneInfo ci;
+    gcb_standalone_run(res, &r, &ci);
+    FILE *o = fopen(argv[3], "wb");
+    if (o) {
+        fwrite(&ci, sizeof ci, 1, o);
+        if (ci.ok) fwrite(gc_rdram, 1, GC_RDRAM_SIZE, o);
+        fclose(o);
+    }
+    fflush(NULL);
+    /* the N64 threads are parked host threads: never unwind (as the forked child's _exit) */
+    TerminateProcess(GetCurrentProcess(), ci.ok ? 0 : 1);
+    return ci.ok ? 0 : 1;
+}
+#else
 static int read_full(int fd, void *buf, size_t n)
 {
     u8 *p = (u8 *)buf;
@@ -1385,6 +1489,7 @@ static int sa_fork(const char *resources, const GcbStandaloneReq *rq, GcbStandal
     }
     return info->ok ? 0 : -1;
 }
+#endif /* _WIN32 */
 /* HOST: a few start states are kept in memory (the run is deterministic: the
  * same request gives the same bytes), so the self-tests' repeated loads of
  * one venue cost one boot. Requests with development pokes are not cached. */

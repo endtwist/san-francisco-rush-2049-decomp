@@ -10,8 +10,13 @@
 #include <stdlib.h>
 #include <signal.h>
 #include <unistd.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>   /* VirtualAlloc mirror; the code guard is POSIX-only (off on Windows) */
+#else
 #include <sys/mman.h>
 #include <sys/ucontext.h>
+#endif
 #if defined(__APPLE__) || defined(__GLIBC__)
 #include <execinfo.h>
 #define GC_HAVE_BACKTRACE 1
@@ -75,8 +80,13 @@ static void guard_reset(void);
 int gc_rdram_init(void)
 {
     if (gc_rdram) return 0;
+#ifdef _WIN32
+    void* m = VirtualAlloc(NULL, GC_RDRAM_SIZE, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    if (!m) gc_fatal("cannot allocate %u-byte RDRAM mirror", GC_RDRAM_SIZE);
+#else
     void* m = mmap(NULL, GC_RDRAM_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (m == MAP_FAILED) gc_fatal("cannot allocate %u-byte RDRAM mirror", GC_RDRAM_SIZE);
+#endif
     gc_rdram = s_rdram_mine = (u8*)m;
     return 0;
 }
@@ -92,7 +102,11 @@ void gc_rdram_free(void)
 {
     if (gc_rdram && gc_rdram == s_rdram_mine) {
         guard_reset();
+#ifdef _WIN32
+        VirtualFree(gc_rdram, 0, MEM_RELEASE);
+#else
         munmap(gc_rdram, GC_RDRAM_SIZE);
+#endif
         s_rdram_mine = NULL;
     }
     gc_rdram = NULL;
@@ -548,6 +562,16 @@ static struct { u32 lo, hi; } s_guard[GC_GUARD_MAX];   /* protected physical pag
 static int s_guard_n;
 static int s_guard_on = -1;
 static long s_guard_bytes;
+#ifdef _WIN32
+/* Windows: no SIGSEGV/ucontext guard; RUSH_GUARD_CODE is a development switch
+ * of the POSIX builds. The guard bookkeeping below stays, protection is off. */
+#define PROT_NONE 0
+#define PROT_READ 1
+#define PROT_WRITE 2
+static size_t guard_page(void) { return 4096u; }
+int gc_guard_enabled(void) { s_guard_on = 0; return 0; }
+static void guard_set(u32 lo, u32 hi, int prot) { (void)lo; (void)hi; (void)prot; }
+#else
 static size_t guard_page(void) { long p = sysconf(_SC_PAGESIZE); return p > 0 ? (size_t)p : 4096u; }
 
 static void guard_set(u32 lo, u32 hi, int prot);
@@ -635,6 +659,8 @@ static void guard_set(u32 lo, u32 hi, int prot)
 {
     if (hi > lo) mprotect(s_rdram_mine + lo, hi - lo, prot);
 }
+
+#endif /* _WIN32 */
 
 void gc_guard_add(u32 addr, u32 len)
 {
