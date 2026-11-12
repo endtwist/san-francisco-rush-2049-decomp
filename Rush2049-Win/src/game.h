@@ -1,10 +1,11 @@
 /* Rush2049-Win/src/game.h — the app's game session (port of Game/Game.swift,
- * Game/GameCore.swift, Game/Interp.swift, Input/PadInput.swift). */
+ * Game/GameCore.swift, Input/PadInput.swift, Core/Settings.swift). */
 #ifndef RUSH_GAME_H
 #define RUSH_GAME_H
 #include <SDL.h>
 
-/* gamecore + resources; GL context current (renderers). 0 ok */
+/* gamecore + resources, then the boot (default) or the RUSH_VENUE quick
+ * start; GL context current (renderers). 0 ok */
 int  game_init(void);
 /* one display frame: held[] / pressed[] are SDL scancode states (pressed =
  * key-down edges since the last call). */

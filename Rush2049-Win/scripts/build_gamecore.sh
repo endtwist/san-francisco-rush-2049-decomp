@@ -17,14 +17,14 @@ set -euo pipefail
 APP="$(cd "$(dirname "$0")/.." && pwd)"
 GC="$(cd "$APP/../gamecore" && pwd)"
 # native tools (clang, make) need Windows-style paths, not /d/...
-winpath() { (cd "$1" && pwd -W); }
+winpath() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }   # Git Bash; other hosts: plain paths
 GCW="$(winpath "$GC")"
 mkdir -p "$APP/.gcbuild"
 export GC_BUILD_DIR="${GC_BUILD_DIR:-$(winpath "$APP/.gcbuild")}"
 B="$GC_BUILD_DIR"
 OUT="$APP/.gamecore"
 mkdir -p "$OUT" "$B/app"
-J=${JOBS:-$(nproc 2>/dev/null || echo 8)}
+J=${JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 8)}
 CC="${CC:-x86_64-w64-mingw32-clang}"
 AR="${AR:-llvm-ar}"
 NM="${NM:-llvm-nm}"

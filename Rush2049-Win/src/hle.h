@@ -23,9 +23,11 @@ void hle_update(HleView *h, int frame_no);
  * (has_tick = 0: no blend). */
 void hle_draw(HleView *h, int width, int height, int has_tick, double present_tick);
 
-/* draw-time interpolation switch (I key; RUSH_HLE_INTERP=0 starts it off) */
+/* draw-time interpolation switch (F6 in a quick-start race; RUSH_HLE_INTERP=0 starts it off) */
 void hle_set_interp(HleView *h, int on);
 int  hle_interp(const HleView *h);
+/* blend factor of the last hle_draw (1 = newest frame, no blend) */
+double hle_last_factor(const HleView *h);
 
 /* one-line status for the overlay ("HLE: task ..., N draws, ... - LIVE: ...") */
 const char *hle_label(HleView *h);

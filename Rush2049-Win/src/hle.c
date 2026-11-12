@@ -338,6 +338,7 @@ void hle_draw(HleView *h, int width, int height, int has_tick, double present_ti
 
 void hle_set_interp(HleView *h, int on) { if (h) h->interpEnabled = on != 0; }
 int  hle_interp(const HleView *h) { return h ? h->interpEnabled : 0; }
+double hle_last_factor(const HleView *h) { return h ? h->lastFactor : 1; }
 
 const char *hle_label(HleView *h)
 {

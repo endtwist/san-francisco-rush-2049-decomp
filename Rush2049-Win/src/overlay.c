@@ -1,9 +1,7 @@
-/* Rush2049-Win/src/overlay.c — port of UI/MenuOverlay.swift + UI/ROMFont.swift.
- *
- * ROM-authentic content: mode list from the string table (decompiled
- * front end), the car names from the game's data, yellow highlight (the ROM's
- * colour 0x16), the decompiled main-menu draw (0x803ADDA8) command list, the
- * ROM HUD callbacks' recorded text calls and the ROM minimap raster.
+/* Rush2049-Win/src/overlay.c — port of UI/MenuOverlay.swift + UI/ROMFont.swift
+ * (batch 12, docs/061 P9): the label overlay. The game draws its own start-up
+ * screens, menus and race HUD (live renderer); the host only labels the frame
+ * at the bottom, clear of the game's HUD: renderer, audio path, debug line.
  *
  * The game's fonts are 4-bit intensity atlases, 96 texels wide, two banks per
  * font (big + small), with per-glyph box metrics. Text is drawn as the RDP
@@ -12,7 +10,6 @@
  * Coordinates here are top-left origin pixels (the Swift code used CoreGraphics
  * y-up; every position below is the same rectangle converted). */
 #include "overlay.h"
-#include "frontend.h"
 #include "gl.h"
 #include "util.h"
 #include <stdio.h>
@@ -77,7 +74,7 @@ static const Glyph *glyph(int c, int small)
     return g->ok ? g : NULL;
 }
 
-float romfont_char_width(int c, int small)
+static float romfont_char_width(int c, int small)
 {
     const Glyph *g = glyph(c, small);
     return g ? (float)(g->x1 - g->x0 + (small ? 1 : 2)) : (small ? 6.0f : 8.0f);
@@ -90,20 +87,13 @@ float romfont_width(const char *s, int small)
     return t;
 }
 
-static float glyph_height(int small)
-{
-    const Glyph *g = glyph('A', small);
-    return g ? (float)(g->y1 - g->y0) : (small ? 12.0f : 15.0f);
-}
-
 /* ------------------------------------------------------------ 2D batch */
 
 typedef struct { float x, y, u, v, r, g, b, a; } V2D;
 #define BATCH_MAX 16384
 static V2D g_v[BATCH_MAX];
 static int g_nv;
-static GLuint g_prog, g_vao, g_vbo, g_white, g_cur_tex, g_menu_bg;
-static int g_menu_bg_w, g_menu_bg_h;
+static GLuint g_prog, g_vao, g_vbo, g_white, g_cur_tex;
 static GLint g_u_screen;
 
 static const char *VS2D =
@@ -138,19 +128,6 @@ static void quad(GLuint tex, float x, float y, float w, float h, float u0, float
 }
 
 typedef struct { float r, g, b, a; } Col;
-static Col col(float r, float g, float b, float a) { Col c = { r, g, b, a }; return c; }
-static Col with_a(Col c, float a) { c.a = a; return c; }
-
-static void fill(float x, float y, float w, float h, Col c) { quad(g_white, x, y, w, h, 0, 0, 1, 1, c.r, c.g, c.b, c.a); }
-static void stroke(float x, float y, float w, float h, float lw, Col c)
-{
-    /* CoreGraphics strokes centre on the path */
-    float hl = lw / 2;
-    fill(x - hl, y - hl, w + lw, lw, c);
-    fill(x - hl, y + h - hl, w + lw, lw, c);
-    fill(x - hl, y + hl, lw, h - lw, c);
-    fill(x + w - hl, y + hl, lw, h - lw, c);
-}
 
 /* string at (x, top y) in font pixels * scale; returns the advance */
 static float text(const char *s, float x, float y, Col c, int small, float scale)
@@ -206,149 +183,17 @@ int overlay_init(void)
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
             free(rgba);
         }
-    const char *bp = res_file("ui", "menu_bg.png");
-    unsigned char *bg = bp ? png_load(bp, &g_menu_bg_w, &g_menu_bg_h) : NULL;
-    if (bg) { g_menu_bg = gl_texture_rgba(g_menu_bg_w, g_menu_bg_h, bg); free(bg); }
     return 0;
 }
 
-/* ---------------------------------------------------------------- screens */
+/* ---------------------------------------------------------------- labels */
 
-static int blink(void) { return ((long long)(now_s() * 2)) % 2 == 0; }
-
-static const Col *C_gold(void) { static Col c = { 0.71f, 0.67f, 0.09f, 1 }; return &c; }      /* highlight 0x16 */
-static const Col *C_silver(void) { static Col c = { 0.61f, 0.65f, 0.78f, 1 }; return &c; }    /* unselected */
-static const Col *C_cyanw(void) { static Col c = { 0.69f, 0.82f, 0.91f, 1 }; return &c; }     /* banner text */
-static const Col *C_dim(void) { static Col c = { 0.35f, 0.38f, 0.47f, 1 }; return &c; }       /* locked */
-
-static void rom_text(const char *s, float x, float y_top, Col c, int small, float S)
-{
-    text(s, x, y_top, c, small, S);
-}
-
-static void menu_chrome(const char *title, float W, float H, float S)
-{
-    fill(0, 0, W, H, col(0, 0, 0.25f, 1));                                  /* navy backdrop */
-    float bw = 390 * S, bh = 62 * S, bx = (W - bw) / 2, by = 7 * S;         /* banner (CG y = H - 69S) */
-    fill(bx, by, bw, bh, col(0, 0.28f, 0.55f, 1));
-    stroke(bx, by, bw, bh, 3 * S, col(0.65f, 0.68f, 0.72f, 1));
-    rom_text(title, (W - romfont_width(title, 0) * S) / 2, 29 * S, *C_cyanw(), 0, S);
-}
-
-static void menu_items(const UIState *ui, float S)
-{
-    float x = 250 * S, rowH = 46 * S;
-    for (int i = 0; i < ui->nItems; i++) {
-        float y = 111 * S + i * rowH;
-        int sel = i == ui->menuIndex, on = ui->itemEnabled[i];
-        rom_text(ui->items[i], x, y, sel ? *C_gold() : (on ? *C_silver() : *C_dim()), 0, S);
-    }
-}
-
-static void race_hud(const UIState *ui, float W, float H)
-{
-    float sc = H / 240.0f, x0 = (W - H * 4.0f / 3.0f) / 2.0f;   /* 4:3 area centred */
-#define AT(X, YTOP, S, C, SMALL, SCALE) text((S), x0 + (X) * sc, (YTOP) * sc, (C), (SMALL), sc * 0.5f * (SCALE))
-    Col gold = *C_gold(), silver = *C_silver(), dim = *C_dim();
-    Col unlit = col(0.25f, 0.25f, 0.25f, 0.55f);
-    char buf[600];
-    if (ui->hleLabel[0]) {
-        /* HLE view: the game's own frame (incl. its HUD) is on screen; labels only */
-        const char *sep = strstr(ui->hleLabel, " - ");
-        char a[600];
-        snprintf(a, sizeof a, "%.*s", sep ? (int)(sep - ui->hleLabel) : (int)strlen(ui->hleLabel), ui->hleLabel);
-        for (char *p = a; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32;
-        AT(4, 204, a, gold, 1, 0.75f);
-        if (sep) {
-            snprintf(buf, sizeof buf, "%s", sep + 3);
-            for (char *p = buf; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32;
-            AT(4, 213, buf, gold, 1, 0.75f);
-        }
-        AT(4, 222, ui->audioLabel, dim, 1, 1.0f);
-        snprintf(buf, sizeof buf, "%s", ui->debugLine);
-        for (char *p = buf; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32;
-        AT(4, 231, buf, dim, 1, 0.9f);
-        return;
-    }
-    for (int i = 0; i < ui->nHudText; i++) {
-        const GcbText *t = &ui->hudText[i];
-        char s[9];
-        memcpy(s, t->s, 8); s[8] = 0;
-        int small = t->font == 12;
-        Col c = t->color == 0 ? unlit : (t->color == 14 ? gold : col(0.85f, 0.9f, 0.95f, 1));
-        AT((float)t->x, (float)t->y, s, c, small, 1.0f);
-    }
-    /* stand-in LAP / POS block (top right), ROM font */
-    if (!strcmp(ui->venueKind, "RACE")) {
-        snprintf(buf, sizeof buf, "LAP %d/%d", ui->lap < ui->totalLaps ? ui->lap : ui->totalLaps, ui->totalLaps);
-        AT(258, 16, buf, silver, 1, 1.0f);
-        snprintf(buf, sizeof buf, "POS %d/%d", ui->position, ui->totalCars);
-        AT(258, 28, buf, silver, 1, 1.0f);
-    } else {
-        AT(258, 16, ui->venueKind, silver, 1, 1.0f);
-    }
-    /* ROM minimap raster (CI4 -> 2 grey levels); dots = stand-in */
-    if (ui->minimapSize > 0) {
-        int n = ui->minimapSize;
-        float px = sc, ox = x0 + 250 * sc, oy = 74 * sc;   /* texture row 0 = top of the sprite */
-        for (int r = 0; r < n; r++)
-            for (int c = 0; c < n; c++)
-                if (ui->minimap[r * n + c]) fill(ox + c * px, oy + r * px, px, px, col(0.85f, 0.85f, 0.85f, 0.85f));
-        for (int i = 0; i < ui->nDots; i++) {
-            Col dc = ui->dots[i].me ? col(0, 0, 1, 1) : col(1, 0, 1, 1);
-            fill(ox + ui->dots[i].x * px - 2 * px, oy + (ui->dots[i].y + 1) * px - 2 * px, 4 * px, 4 * px, dc);
-        }
-    }
-    AT(4, 213, "SCENE: STAND-IN MESHES + HOST CAMERA, INTERPOLATED (G = GAME'S OWN FRAME VIA HLE)", dim, 1, 1.0f);
-    AT(4, 222, ui->audioLabel, dim, 1, 1.0f);
-    snprintf(buf, sizeof buf, "%s", ui->debugLine);
-    for (char *p = buf; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32;
-    AT(4, 231, buf, dim, 1, 0.9f);
-#undef AT
-}
-
-static void main_menu(float W, float H, float S)
-{
-    if (g_menu_bg) {
-        /* the real menu display list rendered by the mini-RDP interpreter (ROM data) */
-        float bw = H * 4.0f / 3.0f;
-        quad(g_menu_bg, (W - bw) / 2, 0, bw, H, 0, 0, 1, 1, 1, 1, 1, 1);
-    }
-    /* DECOMPILED menu_draw_main_menu (0x803ADDA8): N64 320x240 in a centred 4:3 area */
-    float Sy = H / 240.0f, Sx = (H * 4.0f / 3.0f) / 320.0f, xoff = (W - H * 4.0f / 3.0f) / 2.0f;
-    static FeCmd cmds[256];
-    int n = fe_bridge_main_menu_cmds(cmds, 256);
-    for (int i = 0; i < n; i++) {
-        const FeCmd *c = &cmds[i];
-        Col color = c->color == 0x16 ? *C_gold() : c->color == 3 ? *C_dim() : c->color == 0 ? col(0.35f, 0.35f, 0.42f, 1) : *C_silver();
-        float alpha = c->alpha < 0.15f ? 0.15f : (c->alpha > 1 ? 1 : c->alpha);
-        switch (c->type) {
-        case 0: {   /* text: ROM y is the glyph top */
-            int small = c->font != 13;
-            float x = xoff + c->x * Sx;
-            if (c->centered) x -= romfont_width(c->str, small) * Sy / 2;
-            text(c->str, x, c->y * Sy, with_a(color, alpha), small, Sy);
-            break;
-        }
-        case 1:     /* underline bar under the row */
-            fill(xoff + c->x * Sx, c->y * Sy - 2 * Sy, 96 * Sx, 2 * Sy, col(0.88f, 0.88f, 0, alpha * 0.85f));
-            break;
-        case 2:     /* player-count quad: chrome box behind the number */
-            stroke(xoff + c->x * Sx - 2 * Sy, c->y * Sy + Sy, 14 * Sy, 14 * Sy, 1.5f * Sy, with_a(*C_silver(), alpha * 0.6f));
-            break;
-        default: break;
-        }
-    }
-    if (blink()) {
-        const char *s = "PRESS START";
-        rom_text(s, (W - romfont_width(s, 1) * S) / 2, 430 * S, *C_silver(), 1, S);
-    }
-}
+static void upper(char *s) { for (; *s; s++) if (*s >= 'a' && *s <= 'z') *s -= 32; }
 
 void overlay_draw(const UIState *ui, int Wi, int Hi)
 {
     if (!g_prog) return;
-    float W = (float)Wi, H = (float)Hi, S = H / 480.0f;   /* N64-480p scale */
+    float W = (float)Wi, H = (float)Hi;
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
     glEnable(GL_BLEND);
@@ -359,56 +204,24 @@ void overlay_draw(const UIState *ui, int Wi, int Hi)
     glBindVertexArray(g_vao);
     g_cur_tex = g_white;
 
-    switch (ui->screen) {
-    case UI_TITLE:
-        if (blink()) {
-            const char *s = "PRESS START";
-            rom_text(s, (W - romfont_width(s, 0) * S) / 2, 386 * S, *C_gold(), 0, S);
-        }
-        break;
-    case UI_MAINMENU:
-        main_menu(W, H, S);
-        break;
-    case UI_MODESELECT:
-        menu_chrome("START GAME", W, H, S);
-        menu_items(ui, S);
-        break;
-    case UI_CARSELECT:
-    case UI_TRACKSELECT: {
-        menu_chrome(ui->screen == UI_CARSELECT ? "SELECT CAR" : "SELECT TRACK", W, H, S);
-        /* DEBUG SELECTOR (the ROM car/track screens are not wired): compact list */
-        float rowH = 21 * S, x = 210 * S;
-        int first = ui->menuIndex - 8;
-        if (first > ui->nItems - 17) first = ui->nItems - 17;
-        if (first < 0) first = 0;
-        for (int k = first; k < ui->nItems && k < first + 17; k++)
-            rom_text(ui->items[k], x, 90 * S + (k - first) * rowH, k == ui->menuIndex ? *C_gold() : *C_silver(), 1, S);
-        const char *note = ui->screen == UI_CARSELECT ? "DEBUG SELECTOR - CAR APPLIES ON TRACK 1" : "DEBUG SELECTOR - ROM START STATES";
-        rom_text(note, (W - romfont_width(note, 1) * S) / 2, 450 * S, *C_dim(), 1, S);
-        break;
-    }
-    case UI_RACE:
-        race_hud(ui, W, H);
-        break;
-    case UI_RESULTS: {
-        menu_chrome(!strcmp(ui->venueKind, "RACE") ? "RACE COMPLETE" : "SESSION OVER", W, H, S);
-        static const char *pl[8] = { "1ST", "2ND", "3RD", "4TH", "5TH", "6TH", "7TH", "8TH" };
-        int k = ui->finishPosition - 1;
-        if (k < 0) k = 0;
-        if (k > 7) k = 7;
-        char l1[64], l2[64];
-        snprintf(l1, sizeof l1, "%s PLACE", pl[k]);
-        rom_text(l1, (W - romfont_width(l1, 0) * S) / 2, 300 * S, *C_gold(), 0, S);
-        float t = ui->finishTime;
-        snprintf(l2, sizeof l2, "TIME %d:%04.1f", (int)t / 60, fmodf(t, 60.0f));
-        rom_text(l2, (W - romfont_width(l2, 0) * S) / 2, 400 * S, *C_silver(), 0, S);
-        if (blink()) {
-            const char *s = "PRESS START";
-            rom_text(s, (W - romfont_width(s, 1) * S) / 2, 440 * S, *C_gold(), 1, S);
-        }
-        break;
-    }
-    }
+    /* positions are N64 320x240 in a centred 4:3 area; the extracted ROM font
+     * bitmaps are 640x480-sized (MenuOverlay.swift `at`) */
+    float sc = H / 240.0f, x0 = (W - H * 4.0f / 3.0f) / 2.0f;
+#define AT(X, YTOP, S, C, SMALL, SCALE) text((S), x0 + (X) * sc, (YTOP) * sc, (C), (SMALL), sc * 0.5f * (SCALE))
+    const Col gold = { 0.71f, 0.67f, 0.09f, 1 }, dim = { 0.35f, 0.38f, 0.47f, 1 };
+    char a[600], b[600];
+    const char *lab = ui->hleLabel[0] ? ui->hleLabel : "HLE: renderer unavailable";
+    const char *sep = strstr(lab, " - ");
+    snprintf(a, sizeof a, "%.*s", sep ? (int)(sep - lab) : (int)strlen(lab), lab);
+    upper(a);
+    AT(4, 204, a, gold, 1, 0.75f);
+    if (sep) { snprintf(b, sizeof b, "%s", sep + 3); upper(b); AT(4, 213, b, gold, 1, 0.75f); }
+    AT(4, 222, ui->audioLabel ? ui->audioLabel : "", dim, 1, 1.0f);
+    snprintf(b, sizeof b, "%s", ui->debugLine);
+    upper(b);
+    AT(4, 231, b, dim, 1, 0.9f);
+#undef AT
+
     flush();
     glBindVertexArray(0);
     glUseProgram(0);

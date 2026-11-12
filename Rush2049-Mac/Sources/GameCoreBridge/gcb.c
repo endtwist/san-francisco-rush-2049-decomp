@@ -195,12 +195,18 @@ static uint32_t g_cap_task, g_last_gfx_task;
  * (memory reused) are never missed; their bytes are copied as zero, which is what
  * they hold (pp_zero at load, and a store would have released the span). */
 #include <errno.h>
+#ifndef _WIN32
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
+#endif
 #define GCB_GUARD_SPANS 64
 typedef struct { u32 lo, hi; } GuardSpan;   /* physical offsets in the mirror, page-aligned */
 /* the PROT_NONE spans of the mirror (none when the guard is off); -1 if the
  * kernel query fails while the guard holds pages */
+#ifdef _WIN32
+/* Windows: the code guard is off (gamecore/core gc_guard_enabled() == 0): no spans */
+static int guard_spans(GuardSpan *out, int max) { (void)out; (void)max; return 0; }
+#else
 static int guard_spans(GuardSpan *out, int max)
 {
     if (!gc_guard_enabled() || gc_guard_protected_bytes() <= 0 || !gc_rdram) return 0;
@@ -221,6 +227,7 @@ static int guard_spans(GuardSpan *out, int max)
     }
     return n;
 }
+#endif /* _WIN32 */
 /* a copy of the whole mirror that never reads a guarded page (those read as 0) */
 static void mirror_copy(u8 *dst)
 {
@@ -1310,6 +1317,8 @@ int gcb_standalone_run(const char *resources, const GcbStandaloneReq *rq, GcbSta
     if (rc != 0 && !info->error[0]) snprintf(info->error, sizeof info->error, "boot_run failed (%d): resources folder?", rc);
     return info->ok ? 0 : -1;
 }
+/* code-guard spans of a start image (the fork child's guarded code pages; none on Windows) */
+typedef struct { u32 n; GuardSpan s[GCB_GUARD_SPANS]; } SaSpans;
 #ifdef _WIN32
 /* HOST (Windows): there is no fork(). The child is a fresh copy of this
  * executable started with `--gcb-sa-child <in> <out>` (the app's main() hands
@@ -1328,9 +1337,10 @@ static int sa_tmp_path(char *out, size_t n, const char *tag)
     snprintf(out, n, "%srush_sa_%lu_%ld_%s.bin", dir, (unsigned long)GetCurrentProcessId(), ++seq, tag);
     return 0;
 }
-static int sa_fork(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info, u8 *img)
+static int sa_fork(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info, u8 *img, SaSpans *spans)
 {
     memset(info, 0, sizeof *info);
+    memset(spans, 0, sizeof *spans);   /* the code guard is off on Windows: no spans to re-guard */
     gcb_init();
     char in[MAX_PATH + 64], out[MAX_PATH + 64], exe[MAX_PATH];
     if (sa_tmp_path(in, sizeof in, "req") || sa_tmp_path(out, sizeof out, "img")
@@ -1369,7 +1379,12 @@ static int sa_fork(const char *resources, const GcbStandaloneReq *rq, GcbStandal
         fclose(f);
     }
     remove(out);
-    if (bad) { if (!info->error[0]) snprintf(info->error, sizeof info->error, "child died (status 0x%lX)", (unsigned long)status); info->ok = 0; return -1; }
+    if (bad) {
+        if (!info->error[0] || info->ok)
+            snprintf(info->error, sizeof info->error, "standalone child: no start image from the child (exit 0x%lX%s)", (unsigned long)status,
+                     status == 3 ? ": its write failed (child's stderr)" : "");
+        info->ok = 0; return -1;
+    }
     return info->ok ? 0 : -1;
 }
 int gcb_sa_child_main(int argc, char **argv)
@@ -1392,16 +1407,18 @@ int gcb_sa_child_main(int argc, char **argv)
     fclose(f);
     GcbStandaloneInfo ci;
     gcb_standalone_run(res, &r, &ci);
+    /* as the forked child: the info, then (ok only) the mirror; the code guard is
+     * off on Windows (no spans, nothing to lift). A failed write is reported on
+     * stderr and in the exit status (3), never as a clean exit. */
     FILE *o = fopen(argv[3], "wb");
-    if (o) {
-        fwrite(&ci, sizeof ci, 1, o);
-        if (ci.ok) fwrite(gc_rdram, 1, GC_RDRAM_SIZE, o);
-        fclose(o);
-    }
+    int bad = !o || fwrite(&ci, sizeof ci, 1, o) != 1;
+    if (!bad && ci.ok) bad = fwrite(gc_rdram, 1, GC_RDRAM_SIZE, o) != GC_RDRAM_SIZE;
+    if (o && fclose(o) != 0) bad = 1;
+    if (bad) fprintf(stderr, "gcb standalone child: write of the start image to %s failed\n", argv[3]);
     fflush(NULL);
     /* the N64 threads are parked host threads: never unwind (as the forked child's _exit) */
-    TerminateProcess(GetCurrentProcess(), ci.ok ? 0 : 1);
-    return ci.ok ? 0 : 1;
+    TerminateProcess(GetCurrentProcess(), bad ? 3 : ci.ok ? 0 : 1);
+    return bad ? 3 : ci.ok ? 0 : 1;
 }
 #else
 static int read_full(int fd, void *buf, size_t n)
@@ -1430,7 +1447,6 @@ static int write_full(int fd, const void *buf, size_t n)
  * stderr and in its exit status, never as a clean exit. */
 #define SA_CHILD_WRITE_FAILED 3
 #define SA_CHILD_GUARD_QUERY 4
-typedef struct { u32 n; GuardSpan s[GCB_GUARD_SPANS]; } SaSpans;
 static int sa_fork(const char *resources, const GcbStandaloneReq *rq, GcbStandaloneInfo *info, u8 *img, SaSpans *spans)
 {
     memset(info, 0, sizeof *info);
