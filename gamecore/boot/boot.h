@@ -46,6 +46,11 @@ int  boot_run(const BootConfig *cfg);
 /* install the boot hand entries (also done by boot_run) */
 void boot_install(void);
 const PPPortInfo *const *hand_boot_register(void);
+/* the ONLINE screens (boot_online.c; NEW, not original behaviour, docs/103): off unless
+ * boot_online_set(1) is called before boot_run; boot_install() runs boot_online_install() */
+extern int boot_online_on;
+void boot_online_set(int on);
+void boot_online_install(void);
 
 /* ---- kernel API used by the hand ports ------------------------------------ */
 /* busy-wait in game code (e.g. game_loop's spin on __osScTaskCount): on the

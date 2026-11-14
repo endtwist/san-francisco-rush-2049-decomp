@@ -1,0 +1,15 @@
+# online screens (NEW, docs/103): run with --online, dump at the field below
+# dump 830
+# CREATE ROOM scrolled: D-up x2 (wraps to CATCH UP)
+300 1000 0 0 6
+360 1000 0 0 6
+420 0400 0 0 6
+440 0400 0 0 6
+460 0400 0 0 6
+480 0400 0 0 6
+500 0400 0 0 6
+540 8000 0 0 6
+600 0400 0 0 6
+640 8000 0 0 6
+700 0800 0 0 6
+730 0800 0 0 6

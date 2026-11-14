@@ -274,6 +274,8 @@ static void set_env(const char *k, const char *v)
  * "Show EXIT GAME" enables the MAIN MENU's hidden row 9 on the boot path;
  * selecting it quits to the desktop. RUSH_SHOW_EXIT_GAME=1. */
 static int show_exit_game(void) { return env_is("RUSH_SHOW_EXIT_GAME", "1"); }
+/* NEW, NOT original behaviour (docs/103): the ONLINE screens (MAIN MENU row 5). RUSH_ONLINE=1. */
+static int online_screens(void) { return env_is("RUSH_ONLINE", "1"); }
 
 static int start_race(void);
 
@@ -304,6 +306,10 @@ static void start_boot(void)
     if (show_exit_game()) {
         gcb_set_exit_game_option(1);
         fprintf(stderr, "[boot] option Show EXIT GAME on (not original behaviour): MAIN MENU row 9 enabled, it quits to the desktop\n");
+    }
+    if (online_screens()) {
+        gcb_set_online_option(1);
+        fprintf(stderr, "[boot] option Online on (NEW, not original behaviour): MAIN MENU row 5 ONLINE opens the online screens (demo data)\n");
     }
     int rc = gcb_boot_start(res_dir());
     fprintf(stderr, "[boot] gcb_boot_start(%s) = %d; script steps %d\n", res_dir(), rc, G.nscript);

@@ -1058,6 +1058,8 @@ static void boot_reach(const PPPortInfo *p)
 }
 void gcb_set_exit_game_option(int on) { g_exit_game_opt = on != 0; }
 int  gcb_exit_game_requested(void) { return g_exit_game_req; }
+/* the ONLINE screens (NEW, opt-in; gamecore/boot/boot_online.c, docs/103) */
+void gcb_set_online_option(int on) { boot_online_set(on); }
 
 int gcb_boot_start(const char *resources)
 {
