@@ -401,3 +401,12 @@ A compiler jump-table range guard (`sltiu` + branch to the default arm) whose ou
 produce (every caller passes an in-range selector, shown from the call sites) is excluded like the never-taken
 exits of constant-trip loops: a `written` row in tools/port/data/hwonly.tsv with the proof. First case:
 func_800CCB40 0x800CCB44 (selector < 41 from all three callers, docs/108).
+
+### Owner decision (2026-11-14, batch 15): three more never-happens classes
+
+Excluded like the earlier never-taken classes, each row with its proof (tools/port/data/hwonly.tsv, method
+`written`, docs/107): (a) float->int fix-up outcomes that the value's proven range rules out; (b) branches that
+cannot be taken because every caller passes a constant (or the tested value is a callee's constant return);
+(c) pointer / bound tests inside loops with a constant trip count. 38 audio rows applied. NOT included (a
+different class, still proposed in hwonly_proposed.tsv): outcomes that only another thread can trigger
+(spin-waits on a counter another thread changes) — 8 rows.
