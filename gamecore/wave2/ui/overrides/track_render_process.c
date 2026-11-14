@@ -7,6 +7,12 @@
  *     `lw t0, 0x128(sp)`, 0x800A4340 `move a1, t0`, 0x800A4348 `jal 0x800A2D0C`: a1 = the
  *     pointer saved at sp+0x128 (the candidate's sp128). a0 (left over from func_800A1644)
  *     is not read by the ROM's no_catchup: passed as 0.
+ *   why (3, docs/111, the first runs with a Controller Pak): the frame was 48 bytes, but the ROM keeps a
+ *     whole OSPfs at sp+0x138 (memcpy of 0x68 bytes to _fp+8: it ran over the caller's frame); the
+ *     "pfs->queue still 0 after osPfsInitPak -> NOPACK" test at 0x800A3A00 (lw t9, 0x13C(sp)) read a C
+ *     local instead of the OSPfs, so every pak was NOPACK; the two pack-ID compares (0x800A3D68 /
+ *     0x800A3EFC: sp+0x144 = pfs->id) used _fp+16 instead of _fp+20; the osRecvMesg message slots
+ *     (ROM sp+0xFC.., outside the OSPfs) overlapped it. Frame 0x100: layout at the PP_FRAME line.
  * Fixed by hand against the ROM disassembly (tools/port2/ui/mipsdis.py track_render_process);
  * validated by the oracle (gamecore/wave2/ui/test.sh). */
 #include "pp_rt.h"
@@ -16,10 +22,12 @@ void pp_track_render_process(s32 arg0, s32 arg1);
 /* track_render_process @ 0x800A377C: mechanically ported by port.py */
 void pp_track_render_process(s32 arg0, s32 arg1)
 {
-    PP_FRAME(_fp, 48);
+    /* frame (docs/111): _fp+0 = ROM sp+0x130 (per-port flags, sp+0x135, sp+0x136), _fp+8 = sp+0x138 the
+     * local OSPfs (0x68 bytes, to sp+0x1A0), _fp+0x70.. the osRecvMesg message slots (ROM sp+0xFC.. below
+     * sp+0x130; their values are never read) */
+    PP_FRAME(_fp, 0x100);
     {
         s32 sp1A8;
-        s32 sp13C;
         s8 sp12F;
         s8 sp12E;
         u32 sp128;
@@ -183,9 +191,9 @@ block_26:
         (sp12F = (s8)(((s8)(0))));
         ((s32)pp_call_i(0x80007C68u, "iiii", "memcpy", 4, pp_ai((u32)(((_fp + 0) + (u32)(8) * 1u))), pp_ai((u32)(temp_a1)), pp_ai((u32)(104)), pp_ai((u32)(temp_a3))));
 loop_27:
-        (sp13C = (s32)(0));
+        pp_st_s32(_fp + 12, 0);   /* ROM 0x800A39EC sw zero, 0x13C(sp): the local OSPfs's queue (+4) */
         (var_s0 = (s32)(((s32)pp_call_i(0x80009C10u, "iii", "osPfsInitPak", 3, pp_ai((u32)(0x80035458u)), pp_ai((u32)(((_fp + 0) + (u32)(8) * 1u))), pp_ai((u32)(((s32)(var_s8))))))));
-        if ((sp13C != 0))
+        if ((pp_ld_s32(_fp + 12) != 0))   /* osPfsInitPak set pfs->queue (it got past __osPfsGetStatus) */
             {
                 goto block_29;
             }
@@ -235,7 +243,7 @@ loop_37:
         ((s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0x801527E4u)), pp_ai((u32)(1))));
         ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0)), pp_ai((u32)(0))));
 block_40:
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 20))), pp_ai((u32)(1))));
+        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 0x70))), pp_ai((u32)(1))));
         pp_st_s8(((u32)((((u32)(((u32)(sp7C))) + (u32)((0)) * 1u)))), ((s8)(0)));
         goto block_116;
 block_41:
@@ -251,7 +259,7 @@ block_41:
         ((s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0x801527E4u)), pp_ai((u32)(1))));
         ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0)), pp_ai((u32)(0))));
 block_44:
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 24))), pp_ai((u32)(1))));
+        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 0x74))), pp_ai((u32)(1))));
         (temp_v0 = (s32)(((s32)pp_call_i(0x80009C10u, "iii", "osPfsInitPak", 3, pp_ai((u32)(0x80035458u)), pp_ai((u32)(((_fp + 0) + (u32)(8) * 1u))), pp_ai((u32)(((s32)(var_s8))))))));
         (var_s0 = (s32)(temp_v0));
         if ((temp_v0 == 0))
@@ -285,7 +293,7 @@ block_48:
         ((s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0x801527E4u)), pp_ai((u32)(1))));
         ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0)), pp_ai((u32)(0))));
 block_51:
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 28))), pp_ai((u32)(1))));
+        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 0x78))), pp_ai((u32)(1))));
         pp_st_s8(((u32)((((u32)(((u32)(var_s4))) + (u32)((5)) * 1u)))), ((s8)(1)));
         pp_st_s8(((u32)((((u32)(((u32)(var_s4))) + (u32)((9)) * 1u)))), ((s8)(0)));
         pp_st_s8(((u32)((((u32)(((u32)(sp7C))) + (u32)((0)) * 1u)))), ((s8)(0)));
@@ -303,7 +311,7 @@ block_53:
         ((s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0x801527E4u)), pp_ai((u32)(1))));
         ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0)), pp_ai((u32)(0))));
 block_55:
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 32))), pp_ai((u32)(1))));
+        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 0x7C))), pp_ai((u32)(1))));
         goto loop_27;
 block_56:
         pp_st_s8(((u32)((((u32)(((u32)(var_s4))) + (u32)((6)) * 1u)))), ((s8)(0)));
@@ -334,7 +342,7 @@ block_60:
         pp_st_s8(((u32)((((u32)(((u32)(var_s4))) + (u32)((4)) * 1u)))), ((s8)(1)));
         goto block_77;
 block_62:
-        if ((((s32)pp_call_i(0x800A1910u, "iii", "func_800A1910", 3, pp_ai((u32)(((u32)(var_s4) + (u32)(24) * 1u))), pp_ai((u32)((_fp + 16))), pp_ai((u32)(32)))) != 0))
+        if ((((s32)pp_call_i(0x800A1910u, "iii", "func_800A1910", 3, pp_ai((u32)(((u32)(var_s4) + (u32)(24) * 1u))), pp_ai((u32)((_fp + 20))), pp_ai((u32)(32)))) != 0))
             {
                 goto block_77;
             }
@@ -412,7 +420,7 @@ loop_78:
             {
                 goto block_90;
             }
-        if ((((s32)pp_call_i(0x800A1910u, "iii", "func_800A1910", 3, pp_ai((u32)((_fp + 16))), pp_ai((u32)(((u32)(((u32)(var_s0_2))) + (u32)(24) * 1u))), pp_ai((u32)(32)))) != 0))
+        if ((((s32)pp_call_i(0x800A1910u, "iii", "func_800A1910", 3, pp_ai((u32)((_fp + 20))), pp_ai((u32)(((u32)(((u32)(var_s0_2))) + (u32)(24) * 1u))), pp_ai((u32)(32)))) != 0))
             {
                 goto block_90;
             }
@@ -506,7 +514,7 @@ block_96:
         ((s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0x801527E4u)), pp_ai((u32)(1))));
         ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0)), pp_ai((u32)(0))));
 block_99:
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 36))), pp_ai((u32)(1))));
+        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 0x80))), pp_ai((u32)(1))));
         goto block_116;
 block_100:
         if ((((s32)(pp_ld_s8(0x8011194Cu))) != 0))
@@ -517,7 +525,7 @@ block_100:
         ((s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0x801527E4u)), pp_ai((u32)(1))));
         ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)(0)), pp_ai((u32)(0))));
 block_102:
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 40))), pp_ai((u32)(1))));
+        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497D0u)), pp_ai((u32)((_fp + 0x84))), pp_ai((u32)(1))));
         if ((((s32)(pp_ld_s8(((u32)((((u32)(((u32)(var_s4))) + (u32)((8)) * 1u))))))) == 0))
             {
                 goto block_105;

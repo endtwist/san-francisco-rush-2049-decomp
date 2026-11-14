@@ -1081,6 +1081,40 @@ int gcb_boot_start(const char *resources)
     return 0;
 }
 int gcb_booted(void) { return g_boot; }
+
+/* ---- controller accessories (docs/111) ---- */
+int gcb_pak_set(int port, int kind, const char *path) { return boot_pak_insert(port, kind, path); }
+int gcb_pak_kind(int port) { return boot_pak_kind(port); }
+int gcb_rumble(int port) { return boot_pak_motor(port); }
+int gcb_pak_setup(const char *dir)
+{
+    const char *spec = getenv("RUSH_PAK");
+    if (!spec || !*spec) spec = "1:mem";
+    if (!strcmp(spec, "none")) { fprintf(stderr, "[pak] RUSH_PAK=none: no accessories\n"); return 0; }
+    int n = 0;
+    for (const char *c = spec; *c;) {
+        int port = atoi(c) - 1;
+        const char *k = strchr(c, ':');
+        if (port < 0 || port > 3 || !k) { fprintf(stderr, "[pak] RUSH_PAK=%s: expected P:mem|rumble|none,...\n", spec); break; }
+        int kind = !strncmp(k + 1, "mem", 3) ? BOOT_PAK_MEM : !strncmp(k + 1, "rumble", 6) ? BOOT_PAK_RUMBLE : BOOT_PAK_NONE;
+        char path[1200];
+        snprintf(path, sizeof path, "%s/controller_pak_%d.mpk", dir ? dir : ".", port + 1);
+        if (kind == BOOT_PAK_MEM) {
+            int rc = boot_pak_insert(port, kind, dir ? path : NULL);
+            fprintf(stderr, "[pak] controller %d: Controller Pak %s%s\n", port + 1, dir ? path : "(memory)", rc ? " (file not usable: memory only)" : "");
+        } else if (kind == BOOT_PAK_RUMBLE) {
+            boot_pak_insert(port, kind, NULL);
+            fprintf(stderr, "[pak] controller %d: Rumble Pak\n", port + 1);
+        } else {
+            boot_pak_insert(port, kind, NULL);
+        }
+        n += kind != BOOT_PAK_NONE;
+        const char *nx = strchr(c, ',');
+        if (!nx) break;
+        c = nx + 1;
+    }
+    return n;
+}
 long gcb_boot_tick(void)
 {
     pthread_mutex_lock(&g_bm);

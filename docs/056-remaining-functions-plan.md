@@ -384,3 +384,13 @@ Honest caveats on the range:
 - **No observable output (2026-11-13):** a function that can never produce an observable effect (e.g. always returns a constant with no stores, or an empty loop) counts as **done**, like EMPTY, once that is shown from the disassembly and the port matches it. docs/100 lists func_80100D24 and func_800FBE30.
 - **SHIM, PLATFORM, NATIVE count as done (2026-11-13):** SHIM rows (tested against the ROM, nothing to mutate) are done under the NOMUT rule. PLATFORM and NATIVE rows (ROM code the host app replaces, so it never runs and can't be compared to the ROM) are done under a new class **REPLACED**, never reported as V3: each row names its host replacement and the gate that exercises it (e.g. boot, playable modes, side-by-side). A row whose replacement no gate exercises stays not done until one does. Reports show REPLACED and NOMUT as their own columns.
 - **Implemented (2026-11-14, batch 14):** all the 2026-11-13 rules above are in the counting tools (docs/070, "Batch 14, item 1"): NOMUT in `tools/port/report.py`, NOOUT in `tools/port/data/noout.tsv`, REPLACED in `tools/port/replaced.py` → `tools/port/data/replaced.tsv`, never-taken loop exits as `written` rows of `hwonly.tsv`. Live done 844 → 1049. 28 PLATFORM rows stay not done (Controller Pak file system and rumble have no host replacement yet).
+
+### Owner decision (2026-11-14, batch 15): REPLACED covers standard runtime libraries
+
+The REPLACED rule (a named host replacement in a platform-layer file plus a gate that runs it) applies to
+standard runtime-library code generally, not only libultra / libgcc: the N64 SDK (libultra, incl. functions the
+inventory does not tag as libultra, e.g. osYieldThread, __setfpcsr), the C runtime (e.g. __write_exponent inside
+the sprintf shim) and the DEFLATE decompression library (the cartridge-decompressor entry points, replaced by
+the host loading pre-extracted resources). It never applies to game logic. Caveat recorded with the decision:
+the 11 DEFLATE internals on the in-game path that inflates saved ghost data from RAM (through 0x8000697C) stay
+not done until they are ported or replaced (docs/106).

@@ -1,5 +1,6 @@
 import Foundation
 import GameController
+import CoreHaptics
 
 // MARK: - N64 pad synthesis (docs/061 sec 5)
 //
@@ -115,5 +116,51 @@ final class PadInput {
         p.sx = Int8(max(-127, min(127, sx.rounded())))
         p.sy = Int8(max(-127, min(127, sy.rounded())))
         return p
+    }
+}
+
+// MARK: - Controller accessories (docs/111)
+
+extension PadInput {
+    /// The app's data folder (Controller Pak images): ~/Library/Application Support/Rush2049, created on demand.
+    static func dataFolder() -> String {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSTemporaryDirectory())
+        let dir = base.appendingPathComponent("Rush2049", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.path
+    }
+}
+
+/// The Rumble Pak's motor (gcb_rumble, the game's own osMotorStart / osMotorStop through boot_pfs.c) on the
+/// first Game Controller's haptics: a continuous event while the motor runs. No controller, or one without
+/// haptics: nothing happens.
+final class Rumble {
+    static let shared = Rumble()
+    private var on = false
+    private var engine: CHHapticEngine?
+    private var player: CHHapticAdvancedPatternPlayer?
+    private weak var owner: GCController?
+
+    func update(_ want: Bool) {
+        if want == on { return }
+        on = want
+        guard let c = GCController.controllers().first, let haptics = c.haptics else { return }
+        if engine == nil || owner !== c {
+            owner = c
+            player = nil
+            engine = haptics.createEngine(withLocality: .default)
+            try? engine?.start()
+            let ev = CHHapticEvent(eventType: .hapticContinuous,
+                                   parameters: [CHHapticEventParameter(parameterID: .hapticIntensity, value: 1.0),
+                                                CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.4)],
+                                   relativeTime: 0, duration: 30)
+            if let pattern = try? CHHapticPattern(events: [ev], parameters: []) {
+                player = try? engine?.makeAdvancedPlayer(with: pattern)
+                player?.loopEnabled = true
+            }
+        }
+        if want { try? player?.start(atTime: CHHapticTimeImmediate) }
+        else { try? player?.stop(atTime: CHHapticTimeImmediate) }
     }
 }

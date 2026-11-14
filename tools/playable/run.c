@@ -11,6 +11,14 @@
  *            [--dump-first STATE_HEX FILE] [--timeout SECONDS]
  *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: docs/101 mockups)
  *            [--online]   the ONLINE screens (NEW, not original behaviour; docs/103)
+ *            [--pak P:KIND[:FILE]]... [--pak-env] [--pak-dump P FILE]...   (controller accessories, docs/111)
+ * Accessories (docs/111): without --pak / --pak-env every controller has none (status 0x02), as before.
+ *   --pak P:KIND[:FILE]  put an accessory into controller P (1..4) at power-on: none | mem (Controller
+ *                        Pak; FILE = its 32 KB image, created blank when missing; no FILE: in memory) | rumble
+ *   --pak-env            the session's "#env M64COV_PADS=c:kind,..." line (the emulator's pak setup) sets them
+ *   either one turns on the session command "pak P none|mem|rumble" (hot-plug; P 0..3 as in the emulator
+ *   sessions; "mem" puts the same pak back). Lines: "PAKSET field=.. port=.. kind=..", "RUMBLE field=..
+ *   port=.. on=..", at the end "PAK port=.. kind=.. reads=.. writes=.."; --pak-dump writes the image.
  * script lines (later lines win from their field on; '#' comments):
  *   FIELD BUTTONS_HEX [STICK_X STICK_Y] [HOLD] [PAD]   pad PAD (0..3, default 0 = pad 1) from FIELD on
  *        (HOLD = number of fields the buttons stay down, then released;
@@ -54,6 +62,16 @@ static const char *g_dump_first; static u32 g_dump_state; static int g_dumped;  
  * writes the bytes HEX at N64 address ADDR at that field (repeatable), so the game itself draws edited strings/menus */
 static const char *g_dump_at_file; static u32 g_dump_at_field;
 static struct { u32 field, addr; char hex[512]; } g_pokes[32]; static int g_npokes;
+/* controller accessories (docs/111) */
+static int g_pak_on, g_pak_env;
+static int g_pak_kind0[4]; static const char *g_pak_file[4]; static const char *g_pak_dump[4];
+static int pak_kind_of(const char *s)
+{
+    if (!strncmp(s, "mem", 3)) return BOOT_PAK_MEM;
+    if (!strncmp(s, "rumble", 6)) return BOOT_PAK_RUMBLE;
+    return BOOT_PAK_NONE;
+}
+static const char *pak_kind_name(int k) { return k == BOOT_PAK_MEM ? "mem" : k == BOOT_PAK_RUMBLE ? "rumble" : "none"; }
 
 static int is_other(u32 a) { for (int i = 0; i < g_nother; i++) if (g_other[i] == a) return 1; return 0; }
 static void load_other(const char *p)
@@ -83,6 +101,18 @@ static void sess_load(const char *p, int depth)
             const char *sl = strrchr(p, '/');
             snprintf(path, sizeof path, "%.*s%s", sl ? (int)(sl - p + 1) : 0, p, fn);
             sess_load(path, depth + 1); continue;
+        }
+        if (g_pak_env && !strncmp(q, "#env M64COV_PADS=", 17)) {   /* c:kind,... per controller (docs/111) */
+            char *e = q + 17;
+            for (int port = 0; port < 4 && *e && *e != '\n'; port++) {
+                char *c = strchr(e, ':');
+                if (!c) break;
+                g_pak_kind0[port] = pak_kind_of(c + 1);
+                char *n = strchr(c, ',');
+                if (!n) break;
+                e = n + 1;
+            }
+            g_pak_on = 1;
         }
         if (g_nsl < 8192) g_sl[g_nsl++] = strdup(q);
     }
@@ -169,6 +199,11 @@ static void sess_step(u32 field)
         else if (!strcmp(cmd, "phase")) out("PHASE %s field=%u name=%s state=0x%08X\n", g_name, field, a, pp_ld_u32(0x801174B4u));
         else if (!strcmp(cmd, "auto")) { int p = atoi(a) & 3; g_sauto[p] = atoi(b); g_sahead[p] = c[0] ? atoi(c) : 10; if (!g_sauto[p]) g_spad[p] = 0; }
         else if (!strcmp(cmd, "quit")) { g_squit = 1; return; }
+        else if (!strcmp(cmd, "pak") && g_pak_on) {
+            int port = atoi(a) & 3, k = pak_kind_of(b);
+            boot_pak_insert(port, k, k == BOOT_PAK_MEM ? g_pak_file[port] : NULL);
+            out("PAKSET field=%u port=%d kind=%s\n", field, port + 1, pak_kind_name(k));
+        }
         else if (!strcmp(cmd, "shot") || !strcmp(cmd, "dump") || !strcmp(cmd, "pak") || !strcmp(cmd, "present")) {}
         else out("WAIT %s field=%u UNKNOWN line=%d: %s", g_name, field, g_spc, l);
     }
@@ -321,6 +356,12 @@ static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
 }
 
 static void on_sp(void *user, u32 task, u32 type) { (void)user; (void)task; if (type == 1) g_gfx_seen++; }
+static unsigned long g_motor_on[4];
+static void on_motor(int port, int on)
+{
+    if (on) g_motor_on[port & 3]++;
+    out("RUMBLE field=%u port=%d on=%d state=0x%08X\n", boot_os_field(), port + 1, on, pp_ld_u32(0x801174B4u));
+}
 
 static void load_script(const char *p)
 {
@@ -365,9 +406,26 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--dump-first") && i + 2 < argc) { g_dump_state = (u32)strtoul(argv[++i], 0, 16); g_dump_first = argv[++i]; }
         else if ((sbs_k = sbs_arg(argc, argv, i)) != 0) i += sbs_k;
         else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) { g_timeout = (unsigned)strtoul(argv[++i], 0, 0); g_timeout_set = 1; }
+        else if (!strcmp(argv[i], "--pak") && i + 1 < argc) {
+            char *v = argv[++i]; int port = atoi(v) - 1; char *c = strchr(v, ':');
+            if (port < 0 || port > 3 || !c) { fprintf(stderr, "run: --pak P:KIND[:FILE]\n"); return 2; }
+            g_pak_kind0[port] = pak_kind_of(c + 1);
+            char *c2 = strchr(c + 1, ':'); g_pak_file[port] = c2 ? c2 + 1 : NULL;
+            g_pak_on = 1;
+        }
+        else if (!strcmp(argv[i], "--pak-env")) g_pak_env = 1;
+        else if (!strcmp(argv[i], "--pak-dump") && i + 2 < argc) { int port = atoi(argv[++i]) - 1; const char *fn = argv[++i]; if (port >= 0 && port < 4) g_pak_dump[port] = fn; }
         else { fprintf(stderr, "run: unknown argument %s\n", argv[i]); return 2; }
     }
     if (!cfg.resources) { fprintf(stderr, "run: --resources DIR (or $RUSH_RESOURCES) required\n"); return 2; }
+    if (g_pak_env && !g_sess) { fprintf(stderr, "run: --pak-env needs a session script (before it: --pak-env --script FILE)\n"); return 2; }
+    if (g_pak_on) {
+        for (int p = 0; p < 4; p++) if (g_pak_kind0[p] != BOOT_PAK_NONE) {
+            boot_pak_insert(p, g_pak_kind0[p], g_pak_kind0[p] == BOOT_PAK_MEM ? g_pak_file[p] : NULL);
+            out("PAKSET field=0 port=%d kind=%s%s%s\n", p + 1, pak_kind_name(g_pak_kind0[p]), g_pak_file[p] ? " file=" : "", g_pak_file[p] ? g_pak_file[p] : "");
+        }
+        boot_pak_motor_hook = on_motor;
+    }
     if (report) g_rep = fopen(report, "w");
     cfg.hooks.retrace = on_retrace;
     cfg.hooks.pad = on_pad;
@@ -397,6 +455,14 @@ int main(int argc, char **argv)
         boot_stats.pi_dmas, boot_stats.res_loads, boot_stats.inflates, boot_os_thread_count(),
         boot_os_stack_high_water(), boot_os_stack_slice(), pp_ld_u32(0x801174B4u), pp_ld_s32(0x8014A110u), pp_ld_s16(0x8014A108u));
     if (cfg.verbose || g_trace) boot_os_dump(stdout);
+    if (g_pak_on)
+        for (int p = 0; p < 4; p++) {
+            unsigned long r = 0, w = 0; boot_pak_counts(p, &r, &w);
+            if (boot_pak_kind(p) == BOOT_PAK_NONE && !r && !w) continue;
+            out("PAK %s port=%d kind=%s reads=%lu writes=%lu motor_on=%lu\n", g_name, p + 1, pak_kind_name(boot_pak_kind(p)), r, w, g_motor_on[p]);
+            const u8 *img = boot_pak_image(p);
+            if (img && g_pak_dump[p]) { FILE *f = fopen(g_pak_dump[p], "wb"); if (f) { fwrite(img, 1, 0x8000, f); fclose(f); } }
+        }
     sbs_finish();
     if (g_rep) fclose(g_rep);
     fflush(stdout);

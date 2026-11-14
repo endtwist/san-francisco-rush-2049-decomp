@@ -4,18 +4,18 @@ static	0x80004878	__write_exponent	REPLACED	direct	gamecore/ported/shims/gen/fcv
 static	0x800049F0	__setfpcsr	REPLACED	direct	gamecore/boot/boot_spine.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80004AFC	lzss_decode	REPLACED	direct	gamecore/boot/boot_spine.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80006814	inflate_entry	REPLACED	direct	gamecore/boot/boot_spine.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x80006A30	osSetEventMesg	REPLACED	direct	gamecore/boot/boot_os.c (+6)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x80006A30	osSetEventMesg	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80006BB0	vi_manager_main	REPLACED	direct	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x80006D40	osSetThreadPri	REPLACED	direct	gamecore/boot/boot_os.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x80006DA0	osSetIntMask	REPLACED	direct	gamecore/boot/boot_os.c (+3)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x80006D40	osSetThreadPri	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x80006DA0	osSetIntMask	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80006ED0	osSetTimerIntr	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80006F30	osCreateThread	REPLACED	direct	gamecore/boot/boot_os.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x800073B0	osGetTime	REPLACED	direct	gamecore/boot/boot_os.c (+4)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x800073B0	osGetTime	REPLACED	direct	gamecore/boot/boot_os.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80007590	osViSetMode	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x80007730	osSpTaskYielded	REPLACED	direct	gamecore/boot/boot_os.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x80007730	osSpTaskYielded	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80007790	osViGetCurrentFramebuffer	REPLACED	direct	gamecore/boot/boot_os.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x800077D0	osViGetFramebuffer	REPLACED	direct	gamecore/boot/boot_os.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x80007810	osInvalICache	REPLACED	direct	gamecore/boot/boot_os.c (+4)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x80007810	osInvalICache	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80007840	osViModeTableGet	REPLACED	via	inside osViModeNtscLan1	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000794C	osViModeNtscLan1	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80007AB4	osViModeNtscLpn1	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
@@ -26,9 +26,9 @@ static	0x80007E80	__osInitialize_common	REPLACED	direct	gamecore/boot/boot_os.c 
 static	0x80008128	__osPiReadDeviceType	REPLACED	via	inside __osInitialize_common	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x800081D0	osPiRawReadWord	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80008210	osCreatePiManager	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x80008380	osCreateViManager	REPLACED	direct	gamecore/boot/boot_os.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x80008380	osCreateViManager	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80008460	osInvalICache_full	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x800084E0	osInvalDCache	REPLACED	direct	gamecore/boot/boot_os.c (+3)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x800084E0	osInvalDCache	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x800086F0	osWritebackDCache_full	-	-			no host replacement named in the platform layer and no ROM call site
 static	0x8000870C	osWritebackDCacheAll	REPLACED	direct	gamecore/boot/boot_os.c (+3)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80008A60	guOrthoF	REPLACED	direct	gamecore/ported/shims/gen/guOrtho.c	run_all (shim oracle tests)	
@@ -37,10 +37,10 @@ static	0x80009168	guLookAt	-	-			no host replacement named in the platform layer
 static	0x800092E0	guMtxL2F	-	-			no host replacement named in the platform layer and no ROM call site
 static	0x800095AC	__osContGetStatus	REPLACED	direct	gamecore/boot/boot_libultra.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x80009658	__osContRamReset	REPLACED	direct	gamecore/boot/boot_libultra.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x80009730	osContStartQuery	REPLACED	direct	gamecore/boot/boot_libultra.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x800097AC	osContGetQuery	REPLACED	direct	gamecore/boot/boot_libultra.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x80009730	osContStartQuery	REPLACED	direct	gamecore/boot/boot_libultra.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x800097AC	osContGetQuery	REPLACED	direct	gamecore/boot/boot_libultra.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x800097D0	osContStartReadData2	REPLACED	direct	gamecore/boot/boot_libultra.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x80009854	osContGetReadData	REPLACED	direct	gamecore/boot/boot_libultra.c (+3)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x80009854	osContGetReadData	REPLACED	direct	gamecore/boot/boot_libultra.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x800098E0	__osPackReadData	REPLACED	direct	gamecore/boot/boot_libultra.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x800099B0	osDpGetCounters	-	-			no host replacement named in the platform layer and no ROM call site
 static	0x800099F0	__fixdfdi	REPLACED	native	host C compiler native 64-bit / float conversion ops	run_all (every oracle comparison)	
@@ -52,22 +52,22 @@ static	0x80009B7C	__floatdisf	REPLACED	native	host C compiler native 64-bit / fl
 static	0x80009B94	__floatundidf	REPLACED	native	host C compiler native 64-bit / float conversion ops	run_all (every oracle comparison)	
 static	0x80009BC8	__floatundisf	REPLACED	native	host C compiler native 64-bit / float conversion ops	run_all (every oracle comparison)	
 static	0x80009C00	osPhysicalToVirtual	REPLACED	direct	gamecore/core/os_shim.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x80009C10	osPfsInitPak	-	-			no host replacement named in the platform layer; ROM callers: 0x800A377C
-static	0x80009E18	__osTimerInterrupt	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000A088	__osMotorAccess	-	-			no host replacement named in the platform layer; ROM callers: 0x8000A194
-static	0x8000A2F0	osMotorStop	-	-			no host replacement named in the platform layer; ROM callers: 0x800A377C
-static	0x8000A350	osPfsAllocate	-	-			no host replacement named in the platform layer; ROM callers: osPfsRename, osPfsReadWriteFile
-static	0x8000A700	osPfsRename	-	-			no host replacement named in the platform layer; ROM callers: 0x800A2680
-static	0x8000A8D8	osPfsFindFile	-	-			no host replacement named in the platform layer; ROM callers: osPfsRename
-static	0x8000A970	osPfsReadWriteFile	-	-			no host replacement named in the platform layer; ROM callers: 0x800A2E64
-static	0x8000ACA4	__osPfsDeclearPage	-	-			no host replacement named in the platform layer; ROM callers: osPfsReadWriteFile
-static	0x8000ADF0	osPfsGetFileStat	-	-			no host replacement named in the platform layer; ROM callers: osPfsGetFileSize
-static	0x8000AEC4	osPfsGetFileSize	-	-			no host replacement named in the platform layer; ROM callers: 0x800A1F18, 0x800A29A8
-static	0x8000B240	osPfsFreeBlocks	-	-			no host replacement named in the platform layer; ROM callers: osPfsReadWriteFile, 0x800A27AC, 0x800A30AC, 0x800A377C
-static	0x8000B3E0	osPfsChecker	-	-			no host replacement named in the platform layer; ROM callers: osPfsInitPak
-static	0x8000B918	__osPfsCheckPages	-	-			no host replacement named in the platform layer; ROM callers: osPfsChecker
-static	0x8000BBF0	__osPfsPageCheck	-	-			no host replacement named in the platform layer; ROM callers: osPfsChecker
-static	0x8000C050	dll_remove	-	-			no host replacement named in the platform layer; ROM callers: osCreateViManager, 0x8000BD90, osDestroyThread
+static	0x80009C10	osPfsInitPak	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x80009E18	__osTimerInterrupt	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000A088	__osMotorAccess	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000A2F0	osMotorStop	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000A350	osPfsAllocate	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000A700	osPfsRename	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000A8D8	osPfsFindFile	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000A970	osPfsReadWriteFile	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000ACA4	__osPfsDeclearPage	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000ADF0	osPfsGetFileStat	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000AEC4	osPfsGetFileSize	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000B240	osPfsFreeBlocks	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000B3E0	osPfsChecker	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000B918	__osPfsCheckPages	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000BBF0	__osPfsPageCheck	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000C050	dll_remove	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000C090	dll_init	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000C11C	dll_update	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000C294	dll_reschedule	REPLACED	direct	gamecore/boot/boot_libultra.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
@@ -76,13 +76,13 @@ static	0x8000C490	dll_get_priority	REPLACED	via	inside osCreatePiManager, osSetE
 static	0x8000C540	osViInit	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000C660	osGetActiveQueue	REPLACED	direct	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000C670	__osViSwapContext	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000C970	osGetCount	REPLACED	direct	gamecore/boot/boot_os.c (+3)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x8000C970	osGetCount	REPLACED	direct	gamecore/boot/boot_os.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000C980	__osException	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000C990	__osExceptionPreamble	REPLACED	direct	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000CEDC	__osSendInterrupt	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000CFC4	__osCleanupThread	REPLACED	direct	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000D0C4	__osEnqueueThread	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000D10C	__osPopThread	-	-			no host replacement named in the platform layer; ROM callers: 0x80007080, 0x80007270, 0x80007440, 0x800075E0, __osSendInterrupt, __osDispatchThread
+static	0x8000D10C	__osPopThread	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000D11C	__osDispatchThread	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000D298	__osExceptionPanic	REPLACED	direct	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000D640	__osSpSetStatus	REPLACED	via	inside osDpWait, osViModeNtscLan1, osViModeNtscLpn1	modes (tools/playable/run --modes: power-on boot through every game mode)	
@@ -112,32 +112,32 @@ static	0x8000DBC0	osPiInit	REPLACED	direct	gamecore/boot/boot_os.c	modes (tools/
 static	0x8000DC10	osPiGetAccess	REPLACED	via	inside osPiRawReadWord	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000DC54	osPiReleaseAccess	REPLACED	via	inside osPiRawReadWord	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000DC80	osPiReadWord	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000DCD0	osPiStartDma	REPLACED	direct	gamecore/boot/boot_os.c (+6)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x8000DCD0	osPiStartDma	REPLACED	direct	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000DF80	osSpTaskLoad_full	REPLACED	direct	Rush2049-Mac/Sources/GameCoreBridge/gcb.c	selftest (tools/gate/app_selftest.sh)	
 static	0x8000E390	__osInsertTimer	REPLACED	direct	gamecore/boot/boot_libultra.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000E3D0	osSetTimer	REPLACED	direct	gamecore/boot/boot_libultra.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000E4B0	__osSiRawStartDma	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x8000E4B0	__osSiRawStartDma	REPLACED	direct	gamecore/boot/boot_os.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000E560	osSiInit	REPLACED	direct	gamecore/boot/boot_libultra.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000E5B0	__osSiGetAccess	REPLACED	direct	gamecore/boot/boot_libultra.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000E5F4	__osSiRelAccess	REPLACED	direct	gamecore/boot/boot_libultra.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000E620	osContStartReadData	REPLACED	direct	gamecore/boot/boot_libultra.c (+2)	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000E6F0	__osContBuildRequest	REPLACED	via	inside osContStartReadData	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000E7B4	__osContParseResponse	REPLACED	via	inside osContStartReadData	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000E850	__osPfsSelectBank	-	-			no host replacement named in the platform layer; ROM callers: osPfsInitPak, __osTimerInterrupt, 0x8000A194, 0x8000A520, osPfsRename, osPfsGetFileSize
-static	0x8000E8D0	__osContRamRead	-	-			no host replacement named in the platform layer; ROM callers: osPfsInitPak, __osTimerInterrupt, 0x8000A194, osPfsAllocate, 0x8000A520, osPfsRename
-static	0x8000EB00	__osSumcalc	-	-			no host replacement named in the platform layer; ROM callers: __osPfsRWInode
-static	0x8000EB74	__osIdCheckSum	-	-			no host replacement named in the platform layer; ROM callers: osPfsInitPak, __osRepairId, __osCheckId, __osGetId
-static	0x8000EC70	__osRepairId	-	-			no host replacement named in the platform layer; ROM callers: osPfsInitPak, __osGetId
-static	0x8000EFC0	__osCheckId	-	-			no host replacement named in the platform layer; ROM callers: osPfsInitPak, __osGetId
-static	0x8000F124	__osGetId	-	-			no host replacement named in the platform layer; ROM callers: osMotorStop, osPfsChecker
-static	0x8000F2D0	osPfsReadWriteFile_pages	-	-			no host replacement named in the platform layer; ROM callers: osPfsAllocate, 0x8000A520, osPfsGetFileSize, osPfsFreeBlocks, osPfsChecker
-static	0x8000F3A4	__osPfsRWInode	-	-			no host replacement named in the platform layer; ROM callers: 0x8000A520, osPfsRename, osPfsReadWriteFile, osPfsGetFileStat, osPfsFreeBlocks, osPfsChecker
-static	0x8000F9F0	__osContAddressCrc	-	-			no host replacement named in the platform layer; ROM callers: __osMotorAccess, __osContRamRead, 0x8000F680
-static	0x8000FAC0	__osContDataCrc	-	-			no host replacement named in the platform layer; ROM callers: __osContRamRead, 0x8000F680
+static	0x8000E5B0	__osSiGetAccess	REPLACED	direct	gamecore/boot/boot_libultra.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x8000E5F4	__osSiRelAccess	REPLACED	direct	gamecore/boot/boot_libultra.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x8000E620	osContStartReadData	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000E6F0	__osContBuildRequest	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000E7B4	__osContParseResponse	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000E850	__osPfsSelectBank	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000E8D0	__osContRamRead	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000EB00	__osSumcalc	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000EB74	__osIdCheckSum	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000EC70	__osRepairId	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000EFC0	__osCheckId	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000F124	__osGetId	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000F2D0	osPfsReadWriteFile_pages	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000F3A4	__osPfsRWInode	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000F9F0	__osContAddressCrc	REPLACED	direct	gamecore/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
+static	0x8000FAC0	__osContDataCrc	REPLACED	direct	gamecore/boot/boot_pfs.c (+1)	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
 static	0x8000FB60	__osAiDeviceBusy	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000FB90	__osSetCompare	REPLACED	direct	gamecore/boot/boot_os.c (+1)	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000FBA0	osDestroyThread	REPLACED	direct	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000FCB0	__osProbeTLB	-	-			no host replacement named in the platform layer; ROM callers: 0x8000D5C0
+static	0x8000FCB0	__osProbeTLB	REPLACED	doc	gamecore/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000FD70	__osSiDeviceBusy	REPLACED	via	inside osPiReadIo, osPiWriteWord	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000FDA0	__osResetGlobalIntMask	REPLACED	via	inside osSpTaskLoad_full	selftest (tools/gate/app_selftest.sh)	
 static	0x8000FE00	__osEPiRawWriteIo	REPLACED	via	inside osSpTaskLoad_full	selftest (tools/gate/app_selftest.sh)	

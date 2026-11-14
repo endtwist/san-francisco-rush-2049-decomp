@@ -156,6 +156,24 @@ static SDL_GameController *controller(void)
     return g_pad;
 }
 
+/* The Rumble Pak's motor (gcb_rumble: the game's own osMotorStart / osMotorStop, docs/111) on the
+ * first game controller's rumble; renewed while it runs (SDL rumble has a duration). No controller
+ * or no rumble support: nothing happens. */
+static void rumble_update(void)
+{
+    static int on = 0;
+    static Uint32 last;
+    int want = gcb_rumble(0) != 0;
+    SDL_GameController *g = controller();
+    if (!g) { on = 0; return; }
+    Uint32 now = SDL_GetTicks();
+    if (want != on || (want && now - last > 400)) {
+        SDL_GameControllerRumble(g, want ? 0xC000 : 0, want ? 0xC000 : 0, want ? 1000 : 0);
+        on = want;
+        last = now;
+    }
+}
+
 /* Port 0's pad from the held keys + the first game controller (batch 12
  * mapping, PadInput.swift). Every held key counts in the same tick (no key
  * repeat), so codes that hold several buttons at once (docs/054 sec. 2) work.
@@ -311,6 +329,12 @@ static void start_boot(void)
         gcb_set_online_option(1);
         fprintf(stderr, "[boot] option Online on (NEW, not original behaviour): MAIN MENU row 5 ONLINE opens the online screens (demo data)\n");
     }
+    /* controller accessories (docs/111): RUSH_PAK (default "1:mem": a Controller Pak in controller 1, its
+     * 32 KB image in the app's data folder %APPDATA%\Rush2049\Rush2049), before power-on */
+    char *pref = SDL_GetPrefPath("Rush2049", "Rush2049");
+    if (pref) { size_t n = strlen(pref); if (n && (pref[n - 1] == '\\' || pref[n - 1] == '/')) pref[n - 1] = 0; }
+    gcb_pak_setup(pref);
+    if (pref) SDL_free(pref);
     int rc = gcb_boot_start(res_dir());
     fprintf(stderr, "[boot] gcb_boot_start(%s) = %d; script steps %d\n", res_dir(), rc, G.nscript);
 }
@@ -389,6 +413,7 @@ static void update_boot(const Uint8 *held)
         }
         gcb_set_pad(0, pad.buttons, pad.sx, pad.sy);
         gcb_boot_tick();
+        rumble_update();
     }
 }
 
