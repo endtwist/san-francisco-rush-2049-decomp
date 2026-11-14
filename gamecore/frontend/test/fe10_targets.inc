@@ -27,6 +27,8 @@
 #include "fe10_w_ptend.inc"
 #include "fe10_w_ptrum.inc"
 #include "fe10_w_ptcird.inc"
+/* batch 15 lane U (docs/110) */
+#include "fe10_w_ptu.inc"
 
 /* name, ROM address, ROM size (bytes), wrapper, IPA maps, return compare (1 v0), argregs */
 static Target T[] = {
@@ -54,4 +56,6 @@ static Target T[] = {
 #include "fe10_t_ptend.inc"
 #include "fe10_t_ptrum.inc"
 #include "fe10_t_ptcird.inc"
+/* batch 15 lane U (docs/110) */
+#include "fe10_t_ptu.inc"
 };

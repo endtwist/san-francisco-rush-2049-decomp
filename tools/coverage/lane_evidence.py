@@ -133,7 +133,8 @@ def load():
                                 ('docs/076-select-track-car-select.md', 'ovl1', '### 11.1', '### 11.2'),
                                 ('docs/096-lane-b-evidence.md', 'ovl1', '## 2.', '## 4.'),
                                 ('docs/105-post-race-ports.md', 'ovl1', '## 2.', '## 3.'),
-                                ('docs/106-lane-L.md', 'ovl1', '## 2.', '## 5.')):
+                                ('docs/106-lane-L.md', 'ovl1', '## 2.', '## 5.'),
+                                ('docs/110-lane-unattributed.md', 'ovl1', '## 2.', '## 3.')):
         inside = beg is None
         for i, l in enumerate(_rd(src), 1):
             if beg is not None:

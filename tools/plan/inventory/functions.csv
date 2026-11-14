@@ -678,7 +678,7 @@ game,0x8008A38C,0x8008A3E4,88,func_8008A38C,,render,neighbors (low confidence: n
 game,0x8008A3E4,0x8008A46C,136,func_8008A3E4,,render,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_8008A3E4.c,,,,yes,,0,,0,2,,called,same,blob_80086a50
 game,0x8008A46C,0x8008A644,472,func_8008A46C,,render,lock group:gfx_modes,matched,SFRush2049-decomp/src/blob/groups/gfx_modes/rect.c [group gfx_modes],,,,,,2,,4,1,,called,same,blob_80086a50
 game,0x8008A644,0x8008A6A4,96,func_8008A644,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8008A644.c,,,,,,2,,1,3,,called,same,blob_80086a50
-game,0x8008A6A4,0x8008A6D0,44,func_8008A6A4,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8008A6A4.c,,,,yes,,0,,0,0,code:game,address-taken,same,blob_80086a50
+game,0x8008A6A4,0x8008A6D0,44,func_8008A6A4,,memory_res,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_8008A6A4.c,,,,yes,,0,,0,0,code:game,address-taken,same,blob_80086a50
 game,0x8008A6D0,0x8008A6FC,44,sync_release_video,,audio,decomp docs/audio_system_mapping.md (address mention),matched,SFRush2049-decomp/src/blob/sync_release_video.c,,,,,,5,,1,0,,no-ref-found,same,blob_80086a50
 game,0x8008A6FC,0x8008A704,8,func_8008A6FC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8008A6FC.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_80086a50
 game,0x8008A704,0x8008A774,112,func_8008A704,,input,lock group:frontier_rumble_thread,matched,SFRush2049-decomp/src/blob/groups/frontier_rumble_thread/group.c [group frontier_rumble_thread],,,,,,5,,3,1,,called,same,blob_80086a50
@@ -687,7 +687,7 @@ game,0x8008A77C,0x8008AA20,676,audio_queue_process,,audio,name:audio_queue_proce
 game,0x8008AA20,0x8008AA40,32,controller_rumble_thunk,,input,name:controller_rumble_thunk~/controller/,matched,SFRush2049-decomp/src/blob/controller_rumble_thunk.c,,,,,,2,,1,0,,no-ref-found,same,blob_80086a50
 game,0x8008AA40,0x8008ABE4,420,dma_wait_complete,audio_thread_main,audio,gamecore/audio/STATUS.md,matched,SFRush2049-decomp/src/blob/dma_wait_complete.c,not-ported,gamecore/audio/STATUS.md:16,,,yes,5,,4,0,code:game,address-taken,same,blob_80086a50
 game,0x8008ABE4,0x8008AC74,144,func_8008ABE4,,memory_res,lock group:frontier_dma_queue_next,matched,SFRush2049-decomp/src/blob/groups/frontier_dma_queue_next/func_8008ABE4.c [group frontier_dma_queue_next],,,,,,6,,1,2,,called,same,blob_80086a50
-game,0x8008AC74,0x8008AD04,144,task_complete_signal,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/codex_task_complete_signal/group.c [group codex_task_complete_signal],,,,,,7,,4,0,code:game,address-taken,same,blob_80086a50
+game,0x8008AC74,0x8008AD04,144,task_complete_signal,,memory_res,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/groups/codex_task_complete_signal/group.c [group codex_task_complete_signal],,,,,,7,,4,0,code:game,address-taken,same,blob_80086a50
 game,0x8008AD04,0x8008AD48,68,func_8008AD04,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8008AD04.c,source-only,gamecore/unlocks/unlocks.c,,yes,,0,,0,11,,called,same,blob_80086a50
 game,0x8008AD48,0x8008AD6C,36,pointer_offset_wrapper,,game_loop,weak: decomp src/game/game.c (catch-all draft file) defines pointer_offset_wrapper,matched,SFRush2049-decomp/src/blob/pointer_offset_wrapper.c,,,,,,1,,1,0,code:game,address-taken,same,blob_80086a50
 game,0x8008AD6C,0x8008AE10,164,func_8008AD6C,,unknown,none,unmatched,,,,,yes,,0,,0,0,code:game,address-taken,same,blob_80086a50
@@ -721,7 +721,7 @@ game,0x8008C544,0x8008C5E0,156,func_8008C544,,unknown,none,matched,SFRush2049-de
 game,0x8008C5E0,0x8008C680,160,func_8008C5E0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8008C5E0.c,,,,yes,,0,,0,1,,called,same,blob_80086a50
 game,0x8008C680,0x8008C720,160,func_8008C680,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/sol_high_c680/group.c [group sol_high_c680],,,,,,1,,1,2,,called,same,blob_80086a50
 game,0x8008C720,0x8008C768,72,func_8008C720,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8008C720.c,,,,,,2,,1,2,,called,same,blob_80086a50
-game,0x8008C768,0x8008C874,268,func_8008C768,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8008C768.c,source-only,gamecore/battle/src/battle_core.c; gamecore/battle/src/bx_ext.h; gamecore/physics/ai_driver.c,,,,3,,2,8,,called,same,blob_80086a50
+game,0x8008C768,0x8008C874,268,func_8008C768,,math,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_8008C768.c,source-only,gamecore/battle/src/battle_core.c; gamecore/battle/src/bx_ext.h; gamecore/physics/ai_driver.c,,,,3,,2,8,,called,same,blob_80086a50
 game,0x8008C874,0x8008C884,16,func_8008C874,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8008C874.c,,,,yes,,0,,0,1,,called,same,blob_80086a50
 game,0x8008C884,0x8008D084,2048,entity_render_setup,,render,name:entity_render_setup~/render/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,4,,4,0,code:game,address-taken,same,blob_80086a50
 game,0x8008D084,0x8008D098,20,func_8008D084,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8008D084.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_80086a50
@@ -753,7 +753,7 @@ game,0x80090228,0x80090254,44,sound_call_simple,,audio,name:sound_call_simple~/s
 game,0x80090254,0x80090284,48,sound_call_minimal,,audio,name:sound_call_minimal~/sound/,matched,SFRush2049-decomp/src/blob/sound_call_minimal.c,source-only,gamecore/battle/src/battle_core.c; gamecore/battle/src/bx_ext.h; gamecore/frontend/fe_ext.c,,,,2,,1,20,,called,same,blob_8008d0c0
 game,0x80090284,0x80090308,132,func_80090284,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80090284.c,,,,yes,,0,,0,9,,called,same,blob_8008d0c0
 game,0x80090308,0x80090770,1128,func_80090308,,unknown,none,unmatched,,,,,,,5,,5,2,,called,same,blob_8008d0c0
-game,0x80090770,0x8009079C,44,func_80090770,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80090770.c,source-only,gamecore/battle/src/battle_main.c; gamecore/battle/src/bx_ext.h,,yes,,0,,0,5,,called,same,blob_8008d0c0
+game,0x80090770,0x8009079C,44,func_80090770,,battle,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_80090770.c,source-only,gamecore/battle/src/battle_main.c; gamecore/battle/src/bx_ext.h,,yes,,0,,0,5,,called,same,blob_8008d0c0
 game,0x8009079C,0x800908A0,260,entity_transform_apply,,objects,gamecore/objects/STATUS.md,matched,SFRush2049-decomp/src/blob/entity_transform_apply.c,stub,gamecore/objects/STATUS.md:95; gamecore/objects/anim_path.c; gamecore/objects/objects.h,,,,1,,1,17,,called,same,blob_8008d0c0
 game,0x800908A0,0x80090B68,712,entity_physics_update,physics_velocities_L,physics,name:entity_physics_update~/physics/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,6,,4,0,code:game,address-taken,same,blob_8008d0c0
 game,0x80090B68,0x80090E9C,820,entity_collision_detect,,track,name:entity_collision_detect~/collision/,matched,SFRush2049-decomp/src/blob/entity_collision_detect.c,,,,,,2,,2,0,code:game,address-taken,same,blob_8008d0c0
@@ -768,14 +768,14 @@ game,0x80091BA8,0x80091BFC,84,func_80091BA8,,unknown,none,matched,SFRush2049-dec
 game,0x80091BFC,0x80091C04,8,func_80091BFC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80091BFC.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_8008d0c0
 game,0x80091C04,0x80091CA4,160,scheduler_recv,,boot_sched,name:scheduler_recv~/sched/,matched,SFRush2049-decomp/src/blob/groups/entity_lookup/group.c [group entity_lookup],,,,,,5,,4,11,,called,same,blob_8008d0c0
 game,0x80091CA4,0x80091E5C,440,entity_transform_calc,scheduler_jam,boot_sched,name:scheduler_jam~/sched/,matched,SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c [group codex_transform_b109],,,,,,5,,3,9,,called,same,blob_8008d0c0
-game,0x80091E5C,0x80091F34,216,client_sync,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c [group codex_transform_b109],,,,,,6,,3,4,,called,same,blob_8008d0c0
+game,0x80091E5C,0x80091F34,216,client_sync,,audio,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c [group codex_transform_b109],,,,,,6,,3,4,,called,same,blob_8008d0c0
 game,0x80091F34,0x80091FBC,136,entity_hierarchy_update,retrace_sync,race,name:retrace_sync~/race_/,matched,SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c [group codex_transform_b109],,,,,,6,,3,0,,no-ref-found,same,blob_8008d0c0
-game,0x80091FBC,0x8009211C,352,func_80091FBC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80091FBC.c,,,,yes,,0,,0,23,,called,same,blob_8008d0c0
-game,0x8009211C,0x80092278,348,func_8009211C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8009211C.c,,,,yes,,0,,0,25,,called,same,blob_8008d0c0
+game,0x80091FBC,0x8009211C,352,func_80091FBC,,memory_res,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_80091FBC.c,,,,yes,,0,,0,23,,called,same,blob_8008d0c0
+game,0x8009211C,0x80092278,348,func_8009211C,,memory_res,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_8009211C.c,,,,yes,,0,,0,25,,called,same,blob_8008d0c0
 game,0x80092278,0x80092360,232,func_80092278,,camera,lock group:frontier_camera_target_track,matched,SFRush2049-decomp/src/blob/groups/frontier_camera_target_track/group.c [group frontier_camera_target_track],,,,,,1,,2,3,,called,same,blob_8008d0c0
 game,0x80092360,0x80092484,292,entity_flags_apply,frame_sync,audio,gamecore/audio/STATUS.md,matched,SFRush2049-decomp/src/blob/groups/frontier_camera_target_track/group.c [group frontier_camera_target_track],not-ported,gamecore/audio/STATUS.md:20; gamecore/frontend/fe_ext.c; gamecore/race/race.c; gamecore/race/race.h; gamecore/track/track_collision.c,,,,5,,4,29,,called,same,blob_8008d0c0
 game,0x80092484,0x800924F4,112,func_80092484,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80092484.c,,,,yes,,0,,0,2,,called,same,blob_8008d0c0
-game,0x800924F4,0x80092B80,1676,buffer_swap,,unknown,none,unmatched,,,,,,,7,,15,0,code:game,address-taken,same,blob_8008d0c0
+game,0x800924F4,0x80092B80,1676,buffer_swap,,render,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,7,,15,0,code:game,address-taken,same,blob_8008d0c0
 game,0x80092B80,0x80092BC8,72,func_80092B80,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80092B80.c,,,,yes,,0,,0,2,,called,same,blob_8008d0c0
 game,0x80092BC8,0x80092BF4,44,func_80092BC8,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80092BC8.c,,,,yes,,0,,0,1,,called,same,blob_8008d0c0
 game,0x80092BF4,0x80092C58,100,func_80092BF4,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80092BF4.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_8008d0c0
@@ -916,7 +916,7 @@ game,0x8009EA68,0x8009EB10,168,func_8009EA68,,physics,gamecore/physics/STATUS.md
 game,0x8009EB10,0x8009EBB8,168,gfx_setup_fc,,render,name:gfx_setup_fc~/gfx/,matched,SFRush2049-decomp/src/blob/gfx_setup_fc.c,,,,,,1,,2,1,,called,same,blob_8009dd18
 game,0x8009EBB8,0x8009EBC0,8,func_8009EBB8,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8009EBB8.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_8009dd18
 game,0x8009EBC0,0x8009F058,1176,physics_float_calc,,track,gamecore/track/STATUS.md,unmatched,,validated,gamecore/track/STATUS.md:39; gamecore/track/track_render.c; gamecore/track/track_render.h,,yes,,0,,0,1,,called,same,blob_8009dd18
-game,0x8009F058,0x800A04C4,5228,func_8009F058,,unknown,none,unmatched,,,,,,,6,,13,1,,called,same,blob_8009dd18
+game,0x8009F058,0x800A04C4,5228,func_8009F058,,render,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,6,,13,1,,called,same,blob_8009dd18
 game,0x800A04C4,0x800A0F64,2720,Input_ProcessGameplayPad,render_scene,render,decomp src/game/render.c defines render_scene,matched,SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c [group frontier_particle_knot],source-only,gamecore/frontend/fe_draw_mode_select.c; gamecore/frontend/fe_frontend.c; gamecore/frontend/fe_frontend.h,,,yes,7,,10,2,,called,same,blob_8009dd18
 game,0x800A0F64,0x800A0F6C,8,func_800A0F64,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A0F64.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_8009dd18
 game,0x800A0F6C,0x800A0FDC,112,MP_TargetSpeed,,ai,decomp src/game/maxpath.c defines MP_TargetSpeed,matched,SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c [group codex_heap_release_a25],,,,,,5,,3,0,,no-ref-found,same,blob_8009dd18
@@ -950,7 +950,7 @@ game,0x800A2CE4,0x800A2D0C,40,set_catchup,,render,decomp src/game/model.c define
 game,0x800A2D0C,0x800A2D44,56,no_catchup,,render,decomp src/game/model.c defines no_catchup,matched,SFRush2049-decomp/src/blob/no_catchup.c,,,,,,1,,1,2,,called,same,blob_8009dd18
 game,0x800A2D44,0x800A2D4C,8,func_800A2D44,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A2D44.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_8009dd18
 game,0x800A2D4C,0x800A3424,1752,track_process_main,,modes,gamecore/modes/STATUS.md,draft-c,SFRush2049-decomp/src/game/game.c,note,gamecore/modes/STATUS.md:23; gamecore/modes/pak.h,,,yes,13,,15,2,,called,same,blob_8009dd18
-game,0x800A3424,0x800A3508,228,func_800A3424,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A3424.c,,,,yes,,0,,0,6,,called,same,blob_8009dd18
+game,0x800A3424,0x800A3508,228,func_800A3424,,memory_res,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800A3424.c,,,,yes,,0,,0,6,,called,same,blob_8009dd18
 game,0x800A3508,0x800A3518,16,func_800A3508,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A3508.c,,,,yes,,0,,0,4,,called,same,blob_8009dd18
 game,0x800A3518,0x800A3598,128,func_800A3518,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A3518.c,,,,yes,,0,,0,3,,called,same,blob_8009dd18
 game,0x800A3598,0x800A35BC,36,func_800A3598,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A3598.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_8009dd18
@@ -958,10 +958,10 @@ game,0x800A35BC,0x800A35EC,48,func_800A35BC,,unknown,none,matched,SFRush2049-dec
 game,0x800A35EC,0x800A35F8,12,func_800A35EC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A35EC.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_8009dd18
 game,0x800A35F8,0x800A361C,36,func_800A35F8,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A35F8.c,,,,yes,,0,,0,6,,called,same,blob_8009dd18
 game,0x800A361C,0x800A3640,36,func_800A361C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A361C.c,source-only,gamecore/frontend/fe_ext.c,,yes,,0,,0,7,,called,same,blob_8009dd18
-game,0x800A3640,0x800A370C,204,func_800A3640,,unknown,none,provisional,SFRush2049-decomp/cloud/work/frontier/w8b/func_800A3640,,,,,yes,5,,5,1,,called,same,blob_8009dd18
+game,0x800A3640,0x800A370C,204,func_800A3640,,objects,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",provisional,SFRush2049-decomp/cloud/work/frontier/w8b/func_800A3640,,,,,yes,5,,5,1,,called,same,blob_8009dd18
 game,0x800A370C,0x800A371C,16,func_800A370C,,frontend,lock group:menu_save_options,matched,SFRush2049-decomp/src/blob/groups/menu_save_options/save.c [group menu_save_options],,,,yes,,0,,0,0,,no-ref-found,same,blob_8009dd18
 game,0x800A371C,0x800A3724,8,func_800A371C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A371C.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_8009dd18
-game,0x800A3724,0x800A377C,88,func_800A3724,,unknown,none,unmatched,,,,,,,1,,1,2,,called,same,blob_8009dd18
+game,0x800A3724,0x800A377C,88,func_800A3724,,memory_res,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,1,,1,2,,called,same,blob_8009dd18
 game,0x800A377C,0x800A43FC,3200,track_render_process,,modes,gamecore/modes/STATUS.md,draft-c,SFRush2049-decomp/src/game/game.c,other,gamecore/modes/STATUS.md:24; gamecore/track/STATUS.md:48,,,yes,14,,18,2,,called,same,blob_8009dd18
 game,0x800A43FC,0x800A44D0,212,func_800A43FC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A43FC.c,source-only,gamecore/input/input.c,,yes,,0,,0,2,,called,same,blob_8009dd18
 game,0x800A44D0,0x800A44DC,12,func_800A44D0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A44D0.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_8009dd18
@@ -972,7 +972,7 @@ game,0x800A464C,0x800A46CC,128,func_800A464C,,unknown,none,matched,SFRush2049-de
 game,0x800A46CC,0x800A473C,112,func_800A46CC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A46CC.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
 game,0x800A473C,0x800A4770,52,func_800A473C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A473C.c,,,,yes,,0,,0,9,,called,same,blob_800a4508
 game,0x800A4770,0x800A47C0,80,func_800A4770,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A4770.c,,,,yes,,0,,0,1,,called,same,blob_800a4508
-game,0x800A47C0,0x800A48BC,252,func_800A47C0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A47C0.c,,,,yes,,0,,0,4,,called,same,blob_800a4508
+game,0x800A47C0,0x800A48BC,252,func_800A47C0,,libc,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800A47C0.c,,,,yes,,0,,0,4,,called,same,blob_800a4508
 game,0x800A48BC,0x800A48C8,12,func_800A48BC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A48BC.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
 game,0x800A48C8,0x800A4934,108,audio_start,,audio,name:audio_start~/audio/,matched,SFRush2049-decomp/src/blob/audio_start.c,,,,yes,,0,,0,2,,called,same,blob_800a4508
 game,0x800A4934,0x800A4AC4,400,sound_init,,audio,decomp src/game/sound.c defines sound_init,matched,SFRush2049-decomp/src/blob/groups/gfx_modes/init.c [group gfx_modes],,,,,,2,,2,2,,called,same,blob_800a4508
@@ -996,10 +996,10 @@ game,0x800A54FC,0x800A5518,28,func_800A54FC,,unknown,none,matched,SFRush2049-dec
 game,0x800A5518,0x800A553C,36,func_800A5518,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A5518.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
 game,0x800A553C,0x800A5560,36,func_800A553C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A553C.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
 game,0x800A5560,0x800A557C,28,func_800A5560,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A5560.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
-game,0x800A557C,0x800A5744,456,func_800A557C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A557C.c,,,,,,1,,1,1,,called,same,blob_800a4508
+game,0x800A557C,0x800A5744,456,func_800A557C,,math,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800A557C.c,,,,,,1,,1,1,,called,same,blob_800a4508
 game,0x800A5744,0x800A5908,452,exhaust_smoke_effect,,effects,name:exhaust_smoke_effect~/smoke/,matched,SFRush2049-decomp/src/blob/exhaust_smoke_effect.c,,,,,,3,,2,1,,called,same,blob_800a4508
-game,0x800A5908,0x800A5A40,312,arb_rate_set,,unknown,none,unmatched,,,,,,,4,,1,3,,called,same,blob_800a4508
-game,0x800A5A40,0x800A5B3C,252,func_800A5A40,,unknown,none,unmatched,,,,,,,5,,1,6,,called,same,blob_800a4508
+game,0x800A5908,0x800A5A40,312,arb_rate_set,,render,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,4,,1,3,,called,same,blob_800a4508
+game,0x800A5A40,0x800A5B3C,252,func_800A5A40,,render,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,5,,1,6,,called,same,blob_800a4508
 game,0x800A5B3C,0x800A5BB0,116,func_800A5B3C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A5B3C.c,,,,,,6,,1,6,,called,same,blob_800a4508
 game,0x800A5BB0,0x800A5BB8,8,func_800A5BB0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A5BB0.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
 game,0x800A5BB8,0x800A5D2C,372,tire_compound_set,,physics,name:tire_compound_set~/tire/,unmatched,,,,,,,17,,7,4,,called,same,blob_800a4508
@@ -1012,14 +1012,14 @@ game,0x800A6244,0x800A6404,448,brake_light_update,,frontend,gamecore/frontend/ST
 game,0x800A6404,0x800A6BE4,2016,car_render_full,,physics,name:car_render_full~/car_/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,5,,1,2,,called,same,blob_800a4508
 game,0x800A6BE4,0x800A73FC,2072,wheel_render_full,,physics,name:wheel_render_full~/wheel/,unmatched,,,,,,,5,,1,5,,called,same,blob_800a4508
 game,0x800A73FC,0x800A7428,44,func_800A73FC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A73FC.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
-game,0x800A7428,0x800A7480,88,func_800A7428,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A7428.c,,,,yes,,0,,0,1,,called,same,blob_800a4508
+game,0x800A7428,0x800A7480,88,func_800A7428,,render,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800A7428.c,,,,yes,,0,,0,1,,called,same,blob_800a4508
 game,0x800A7480,0x800A7508,136,func_800A7480,,unknown,none,unmatched,,,,,yes,,0,,0,3,,called,same,blob_800a4508
 game,0x800A7508,0x800A7830,808,viewport_scale,,camera,name:viewport_scale~/viewport/,matched,SFRush2049-decomp/src/blob/viewport_scale.c,,,,yes,,0,,0,1,,called,same,blob_800a4508
 game,0x800A7830,0x800A785C,44,func_800A7830,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A7830.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
 game,0x800A785C,0x800A7884,40,func_800A785C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A785C.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
 game,0x800A7884,0x800A78B0,44,func_800A7884,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A7884.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
 game,0x800A78B0,0x800A78BC,12,func_800A78B0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A78B0.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
-game,0x800A78BC,0x800A79B8,252,func_800A78BC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A78BC.c,source-only,gamecore/battle/src/battle_update.c; gamecore/battle/src/battle_weapons.c; gamecore/battle/src/bx_ext.h,,,,1,,1,7,,called,same,blob_800a4508
+game,0x800A78BC,0x800A79B8,252,func_800A78BC,,render,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800A78BC.c,source-only,gamecore/battle/src/battle_update.c; gamecore/battle/src/battle_weapons.c; gamecore/battle/src/bx_ext.h,,,,1,,1,7,,called,same,blob_800a4508
 game,0x800A79B8,0x800A79DC,36,func_800A79B8,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A79B8.c,,,,yes,,0,,0,1,,called,same,blob_800a4508
 game,0x800A79DC,0x800A79F4,24,func_800A79DC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800A79DC.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800a4508
 game,0x800A79F4,0x800A7AE4,240,func_800A79F4,,unknown,none,unmatched,,,,,yes,,0,,0,1,,called,same,blob_800a4508
@@ -1174,9 +1174,9 @@ game,0x800B4AF0,0x800B4AF8,8,func_800B4AF0,,audio,lock group:frontier_reverb_set
 game,0x800B4AF8,0x800B4B00,8,func_800B4AF8,,audio,lock group:frontier_reverb_setup,matched,SFRush2049-decomp/src/blob/groups/frontier_reverb_setup/reverb.c [group frontier_reverb_setup],,,,yes,,0,,0,0,,no-ref-found,same,blob_800b3b4c
 game,0x800B4B00,0x800B4B94,148,func_800B4B00,,audio,lock group:frontier_reverb_setup,matched,SFRush2049-decomp/src/blob/groups/frontier_reverb_setup/reverb.c [group frontier_reverb_setup],,,,yes,,0,,0,1,,called,same,blob_800b3b4c
 game,0x800B4B94,0x800B4DA4,528,reverb_setup,,audio,name:reverb_setup~/reverb/,matched,SFRush2049-decomp/src/blob/groups/frontier_reverb_setup/reverb.c [group frontier_reverb_setup],,,,,,1,,1,4,,called,same,blob_800b3b4c
-game,0x800B4DA4,0x800B4E68,196,func_800B4DA4,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800B4DA4.c,,,,,,4,,3,2,,called,same,blob_800b3b4c
+game,0x800B4DA4,0x800B4E68,196,func_800B4DA4,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800B4DA4.c,,,,,,4,,3,2,,called,same,blob_800b3b4c
 game,0x800B4E68,0x800B4FB0,328,func_800B4E68,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/codex_cleanup_a101/group.c [group codex_cleanup_a101],,,,,,5,,3,1,,called,same,blob_800b3b4c
-game,0x800B4FB0,0x800B5570,1472,func_800B4FB0,,unknown,none,unmatched,,,,,,,17,,9,5,,called,same,blob_800b3b4c
+game,0x800B4FB0,0x800B5570,1472,func_800B4FB0,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,17,,9,5,,called,same,blob_800b3b4c
 game,0x800B5570,0x800B557C,12,func_800B5570,,frontend,gamecore/debugmenu/STATUS.md,matched,SFRush2049-decomp/src/blob/func_800B5570.c,validated,gamecore/debugmenu/STATUS.md:11; gamecore/frontend/STATUS.md:33; gamecore/debugmenu/debugmenu.c; gamecore/debugmenu/debugmenu.h; gamecore/frontend/fe_ext.c; gamecore/frontend/fe_state.c,,yes,,0,,0,13,,called,same,blob_800b3b4c
 game,0x800B557C,0x800B55F4,120,ambient_sounds_clear,,audio,name:ambient_sounds_clear~/ambient/,matched,SFRush2049-decomp/src/blob/ambient_sounds_clear.c,source-only,gamecore/frontend/fe_ext.c,,,,1,,2,12,,called,same,blob_800b3b4c
 game,0x800B55F4,0x800B55FC,8,func_800B55F4,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800B55F4.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800b3b4c
@@ -1198,7 +1198,7 @@ game,0x800B61A8,0x800B61FC,84,func_800B61A8,,audio,neighbors (low confidence: ne
 game,0x800B61FC,0x800B65B4,952,audio_doppler_full,,audio,name:audio_doppler_full~/audio/,unmatched,,,,,,,6,,8,2,,called,same,blob_800b3b4c
 game,0x800B65B4,0x800B669C,232,render_helper,,render,name:render_helper~/render/,matched,SFRush2049-decomp/src/blob/render_helper.c,source-only,gamecore/battle/src/bx_ext.h; gamecore/frontend/fe_ext.c; gamecore/hud/hud.h,,,,3,,1,52,,called,same,blob_800b3b4c
 game,0x800B669C,0x800B66B0,20,func_800B669C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800B669C.c,source-only,gamecore/battle/src/bx_ext.h; gamecore/frontend/fe_ext.c,,yes,,0,,0,26,,called,same,blob_800b3b4c
-game,0x800B66B0,0x800B6748,152,func_800B66B0,,unknown,none,provisional,SFRush2049-decomp/cloud/work/frontier/agentA/func_800B66B0/group_standin,,,,yes,,0,,0,1,,called,same,blob_800b3b4c
+game,0x800B66B0,0x800B6748,152,func_800B66B0,,libc,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",provisional,SFRush2049-decomp/cloud/work/frontier/agentA/func_800B66B0/group_standin,,,,yes,,0,,0,1,,called,same,blob_800b3b4c
 game,0x800B6748,0x800B6788,64,func_800B6748,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/codex_defaults_a16/group.c [group codex_defaults_a16],,,,yes,,0,,0,3,,called,same,blob_800b3b4c
 game,0x800B6788,0x800B6BEC,1124,audio_doppler_calc,,audio,name:audio_doppler_calc~/audio/,unmatched,,,,,,,3,,7,2,,called,same,blob_800b3b4c
 game,0x800B6BEC,0x800B70EC,1280,menu_input_process,,input,name:menu_input_process~/input/,unmatched,,,,,,,5,,8,2,,called,same,blob_800b3b4c
@@ -1211,7 +1211,7 @@ game,0x800B7360,0x800B73E4,132,func_800B7360,,unknown,none,matched,SFRush2049-de
 game,0x800B73E4,0x800B7438,84,func_800B73E4,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/codex_func_800B7438/group.c [group codex_func_800B7438],,,,yes,,0,,0,2,,called,same,blob_800b7360
 game,0x800B7438,0x800B7498,96,func_800B7438,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/codex_func_800B7438/group.c [group codex_func_800B7438],,,,,,1,,1,1,,called,same,blob_800b7360
 game,0x800B7498,0x800B74A0,8,func_800B7498,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800B7498.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800b7360
-game,0x800B74A0,0x800B78A4,1028,dispatch_handler,,unknown,none,matched,SFRush2049-decomp/src/blob/dispatch_handler.c,source-only,gamecore/battle/src/bx_ext.h; gamecore/frontend/fe_ext.c; gamecore/hud/hud.h,,,,2,,3,82,,called,same,blob_800b7360
+game,0x800B74A0,0x800B78A4,1028,dispatch_handler,,render,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/dispatch_handler.c,source-only,gamecore/battle/src/bx_ext.h; gamecore/frontend/fe_ext.c; gamecore/hud/hud.h,,,,2,,3,82,,called,same,blob_800b7360
 game,0x800B78A4,0x800B78F0,76,func_800B78A4,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800B78A4.c,source-only,gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,yes,,0,,0,5,,called,same,blob_800b7360
 game,0x800B78F0,0x800B7A40,336,func_800B78F0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800B78F0.c,,,,,,1,,1,1,,called,same,blob_800b7360
 game,0x800B7A40,0x800B7FF8,1464,particles_update,,effects,decomp src/game/particles.c defines particles_update,draft-c,SFRush2049-decomp/src/game/game.c; src/game/particles.c,,,,,,16,,15,1,,called,same,blob_800b7360
@@ -1233,7 +1233,7 @@ game,0x800B9284,0x800B930C,136,func_800B9284,,physics,neighbors (low confidence:
 game,0x800B930C,0x800B9338,44,func_800B930C,,physics,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_800B930C.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800b7360
 game,0x800B9338,0x800B93A8,112,func_800B9338,,physics,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_800B9338.c,source-only,gamecore/physics/ai_driver.c,,yes,,0,,0,6,,called,same,blob_800b7360
 game,0x800B93A8,0x800B9740,920,physics_response,,physics,name:physics_response~/physics/,unmatched,,,,,,,1,,1,1,,called,same,blob_800b7360
-game,0x800B9740,0x800B98D8,408,func_800B9740,,unknown,none,unmatched,,,,,yes,,0,,0,1,,called,same,blob_800b7360
+game,0x800B9740,0x800B98D8,408,func_800B9740,,track,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,yes,,0,,0,1,,called,same,blob_800b7360
 game,0x800B98D8,0x800B9A0C,308,func_800B98D8,,multiplayer,lock group:frontier_path_graph_links,matched,SFRush2049-decomp/src/blob/groups/frontier_path_graph_links/group.c [group frontier_path_graph_links],,,,yes,,0,,0,3,,called,same,blob_800b7360
 game,0x800B9A0C,0x800B9B64,344,physics_velocity_clamp,,physics,name:physics_velocity_clamp~/physics/,matched,SFRush2049-decomp/src/blob/groups/frontier_path_graph_links/group.c [group frontier_path_graph_links],,,,,,1,,1,1,,called,same,blob_800b7360
 game,0x800B9B64,0x800B9D68,516,func_800B9B64,,multiplayer,lock group:frontier_path_graph_links,matched,SFRush2049-decomp/src/blob/groups/frontier_path_graph_links/group.c [group frontier_path_graph_links],,,,yes,,0,,0,1,,called,same,blob_800b7360
@@ -1258,7 +1258,7 @@ game,0x800BB7F4,0x800BB834,64,func_800BB7F4,,camera,neighbors (low confidence: n
 game,0x800BB834,0x800BB9B0,380,camera_lerp_position,,camera,name:camera_lerp_position~/camera/,matched,SFRush2049-decomp/src/blob/camera_lerp_position.c,,,,,,6,,4,1,,called,same,blob_800b7360
 game,0x800BB9B0,0x800BC1E8,2104,func_800BB9B0,,unknown,none,unmatched,,,,,,,16,,21,2,,called,same,blob_800b7360
 game,0x800BC1E8,0x800BC21C,52,player_flag_clear_process,,battle,name:player_flag_clear_process~/flag_/,matched,SFRush2049-decomp/src/blob/player_flag_clear_process.c,,,,,,17,,1,0,,no-ref-found,same,blob_800b7360
-game,0x800BC21C,0x800BC2BC,160,func_800BC21C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800BC21C.c,,,,yes,,0,,0,1,,called,same,blob_800b7360
+game,0x800BC21C,0x800BC2BC,160,func_800BC21C,,camera,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800BC21C.c,,,,yes,,0,,0,1,,called,same,blob_800b7360
 game,0x800BC2BC,0x800BCBB8,2300,camera_dolly,,camera,name:camera_dolly~/camera/,matched,SFRush2049-decomp/src/blob/camera_dolly.c,,,,,,1,,1,1,,called,same,blob_800b7360
 game,0x800BCBB8,0x800BCEE4,812,camera_follow_target,,camera,name:camera_follow_target~/camera/,matched,SFRush2049-decomp/src/blob/camera_follow_target.c,,,,,,2,,2,1,,called,same,blob_800b7360
 game,0x800BCEE4,0x800BD080,412,camera_collision_avoid,,camera,name:camera_collision_avoid~/camera/,matched,SFRush2049-decomp/src/blob/camera_collision_avoid.c,source-only,gamecore/physics/car_physics.h; gamecore/physics/car_prephase.c; gamecore/physics/helpers.c,unvalidated@docs/051-parallel-wave-1-status.md:61,,,1,,3,1,,called,same,blob_800b7360
@@ -1279,7 +1279,7 @@ game,0x800BE744,0x800BE7BC,120,func_800BE744,,unknown,none,matched,SFRush2049-de
 game,0x800BE7BC,0x800BE9A0,484,race_position_update,,race,name:race_position_update~/race_/,unmatched,,,,,,,3,,4,10,,called,same,blob_800bdd90
 game,0x800BE9A0,0x800BE9E8,72,music_fade,,audio,name:music_fade~/music/,matched,SFRush2049-decomp/src/blob/music_fade.c,,,,,,7,,2,8,,called,same,blob_800bdd90
 game,0x800BE9E8,0x800BEA30,72,music_tempo_adjust,,audio,name:music_tempo_adjust~/music/,matched,SFRush2049-decomp/src/blob/music_tempo_adjust.c,,,,,,7,,2,3,,called,same,blob_800bdd90
-game,0x800BEA30,0x800BEA3C,12,func_800BEA30,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800BEA30.c,,,,yes,,0,,0,2,,called,same,blob_800bdd90
+game,0x800BEA30,0x800BEA3C,12,func_800BEA30,,render,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800BEA30.c,,,,yes,,0,,0,2,,called,same,blob_800bdd90
 game,0x800BEA3C,0x800BEA58,28,func_800BEA3C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800BEA3C.c,source-only,gamecore/frontend/fe_ext.c,,yes,,0,,0,10,,called,same,blob_800bdd90
 game,0x800BEA58,0x800BEA6C,20,func_800BEA58,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800BEA58.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800bdd90
 game,0x800BEA6C,0x800BEAA0,52,func_800BEA6C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800BEA6C.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800bdd90
@@ -1288,7 +1288,7 @@ game,0x800BEE2C,0x800BF01C,496,camera_blend_between,,camera,name:camera_blend_be
 game,0x800BF01C,0x800BF024,8,func_800BF01C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800BF01C.c,,,,yes,,0,,0,3,,called,same,blob_800bdd90
 game,0x800BF024,0x800BF0A4,128,results_screen_update,,frontend,name:results_screen_update~/screen/,matched,SFRush2049-decomp/src/blob/groups/codex_entity_helpers_a10/group.c [group codex_entity_helpers_a10],,,,,,6,,5,7,,called,same,blob_800bdd90
 game,0x800BF0A4,0x800BF148,164,results_time_display,,render,name:results_time_display~/display/,matched,SFRush2049-decomp/src/blob/results_time_display.c,,,,,,5,,4,1,,called,same,blob_800bdd90
-game,0x800BF148,0x800BF1C8,128,leaderboard_update,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/codex_entity_helpers_a10/group.c [group codex_entity_helpers_a10],,,,,,6,,5,3,,called,same,blob_800bdd90
+game,0x800BF148,0x800BF1C8,128,leaderboard_update,,audio,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/groups/codex_entity_helpers_a10/group.c [group codex_entity_helpers_a10],,,,,,6,,5,3,,called,same,blob_800bdd90
 game,0x800BF1C8,0x800BF2B8,240,camera_fov_control,,objects,gamecore/objects/STATUS.md,matched,SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c [group camera_aspect_ratio],stub,gamecore/objects/STATUS.md:91; gamecore/objects/anim_path.c; gamecore/objects/objects.h,,,,7,,3,1,,called,same,blob_800bdd90
 game,0x800BF2B8,0x800BF394,220,camera_clip_planes,,camera,name:camera_clip_planes~/camera/,matched,SFRush2049-decomp/src/blob/groups/codex_entity_helpers_a10/group.c [group codex_entity_helpers_a10],,,,,,5,,4,3,,called,same,blob_800bdd90
 game,0x800BF394,0x800BF45C,200,camera_aspect_ratio,,objects,gamecore/objects/STATUS.md,matched,SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c [group camera_aspect_ratio],stub,gamecore/objects/STATUS.md:91; gamecore/objects/anim_path.c; gamecore/objects/objects.h,,,,7,,2,2,,called,same,blob_800bdd90
@@ -1329,8 +1329,8 @@ game,0x800C4180,0x800C4200,128,func_800C4180,,unknown,none,matched,SFRush2049-de
 game,0x800C4200,0x800C46D0,1232,camera_trigger_check,,camera,name:camera_trigger_check~/camera/,matched,SFRush2049-decomp/src/blob/groups/func_800AD4C8/camera_trigger_check.c [group func_800AD4C8],,,,,,3,,7,4,,called,same,blob_800bdd90
 game,0x800C46D0,0x800C4C9C,1484,camera_follow_path,,camera,name:camera_follow_path~/camera/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,5,,7,2,,called,same,blob_800c46d0
 game,0x800C4C9C,0x800C4CF8,92,func_800C4C9C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800C4C9C.c,,,,yes,,0,,0,2,,called,same,blob_800c46d0
-game,0x800C4CF8,0x800C4F68,624,func_800C4CF8,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800C4CF8.c,,,,,,1,,2,1,,called,same,blob_800c46d0
-game,0x800C4F68,0x800C54F0,1416,func_800C4F68,,unknown,none,unmatched,,,,,,,6,,5,4,,called,same,blob_800c46d0
+game,0x800C4CF8,0x800C4F68,624,func_800C4CF8,,track,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800C4CF8.c,,,,,,1,,2,1,,called,same,blob_800c46d0
+game,0x800C4F68,0x800C54F0,1416,func_800C4F68,,race,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,6,,5,4,,called,same,blob_800c46d0
 game,0x800C54F0,0x800C55E4,244,func_800C54F0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800C54F0.c,source-only,gamecore/track/track_collision.c,,,,7,,3,4,,called,same,blob_800c46d0
 game,0x800C55E4,0x800C5644,96,effect_cleanup,,effects,name:effect_cleanup~/effect/,matched,SFRush2049-decomp/src/blob/effect_cleanup.c,source-only,gamecore/battle/src/battle_core.c; gamecore/battle/src/bx_ext.h,,,,2,,1,1,,called,same,blob_800c46d0
 game,0x800C5644,0x800C6404,3520,camera_play_script,,camera,name:camera_play_script~/camera/,draft-c,SFRush2049-decomp/src/game/game.c,not-ported,gamecore/track/STATUS.md:45,,,,8,yes,8,1,,called,same,blob_800c46d0
@@ -1348,8 +1348,8 @@ game,0x800C760C,0x800C77C4,440,draw_number,,render,name:draw_number~/draw/,match
 game,0x800C77C4,0x800C7818,84,func_800C77C4,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800C77C4.c,,,,yes,,0,,0,4,,called,same,blob_800c46d0
 game,0x800C7818,0x800C7EC0,1704,draw_speedometer,,hud,name:draw_speedometer~/speedo/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,13,,8,2,,called,same,blob_800c46d0
 game,0x800C7EC0,0x800C7EC8,8,func_800C7EC0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800C7EC0.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800c46d0
-game,0x800C7EC8,0x800C813C,628,func_800C7EC8,,unknown,none,unmatched,,,,,,,16,,10,1,,called,same,blob_800c46d0
-game,0x800C813C,0x800C84C0,900,func_800C813C,,unknown,none,unmatched,,source-only,gamecore/frontend/fe_ext.c,,,,17,,10,6,,called,same,blob_800c46d0
+game,0x800C7EC8,0x800C813C,628,func_800C7EC8,,memory_res,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,10,1,,called,same,blob_800c46d0
+game,0x800C813C,0x800C84C0,900,func_800C813C,,memory_res,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,source-only,gamecore/frontend/fe_ext.c,,,,17,,10,6,,called,same,blob_800c46d0
 game,0x800C84C0,0x800C84FC,60,player_mode_set,,game_loop,name:player_mode_set~/mode/,matched,SFRush2049-decomp/src/blob/groups/controller_poll/group.c [group controller_poll],source-only,gamecore/input/input.c,,yes,,0,,0,7,,called,same,blob_800c46d0
 game,0x800C84FC,0x800C8738,572,hud_speed_display,,hud,name:hud_speed_display~/hud/,matched,SFRush2049-decomp/src/blob/hud_speed_display.c,,,,,,6,,3,2,,called,same,blob_800c46d0
 game,0x800C8738,0x800C8774,60,func_800C8738,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800C8738.c,,,,yes,,0,,0,1,,called,same,blob_800c46d0
@@ -1358,7 +1358,7 @@ game,0x800C8784,0x800C878C,8,func_800C8784,,unknown,none,matched,SFRush2049-deco
 game,0x800C878C,0x800C87F4,104,object_type7_create,,frontend,gamecore/debugmenu/STATUS.md,matched,SFRush2049-decomp/src/blob/object_type7_create.c,validated,gamecore/debugmenu/STATUS.md:12; gamecore/debugmenu/debugmenu.c; gamecore/debugmenu/debugmenu.h,,,,5,,3,1,,called,same,blob_800c46d0
 game,0x800C87F4,0x800C885C,104,object_type1_create,,frontend,gamecore/debugmenu/STATUS.md,matched,SFRush2049-decomp/src/blob/object_type1_create.c,validated,gamecore/debugmenu/STATUS.md:12; gamecore/debugmenu/debugmenu.c; gamecore/debugmenu/debugmenu.h,,,,5,,3,1,,called,same,blob_800c46d0
 game,0x800C885C,0x800C8918,188,func_800C885C,,memory_res,lock group:codex_heap_release_a25,matched,SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c [group codex_heap_release_a25],,,,,,5,,3,1,,called,same,blob_800c46d0
-game,0x800C8918,0x800C8B8C,628,func_800C8918,,unknown,none,unmatched,,,,,,,12,,5,1,,called,same,blob_800c46d0
+game,0x800C8918,0x800C8B8C,628,func_800C8918,,audio,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,12,,5,1,,called,same,blob_800c46d0
 game,0x800C8B8C,0x800C8FA4,1048,hud_setup,,hud,name:hud_setup~/hud/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,19,,11,2,,called,same,blob_800c46d0
 game,0x800C8FA4,0x800C90E0,316,display_enable,,render,name:display_enable~/display/,unmatched,,,,,,,14,,4,1,,called,same,blob_800c46d0
 game,0x800C90E0,0x800C9150,112,player_cleanup_slots,,game_loop,weak: decomp src/game/game.c (catch-all draft file) defines player_cleanup_slots,matched,SFRush2049-decomp/src/blob/player_cleanup_slots.c,,,,,,7,,2,2,,called,same,blob_800c46d0
@@ -1383,16 +1383,16 @@ game,0x800CA300,0x800CA3B4,180,state_change_preprocess,,game_loop,name:state_cha
 game,0x800CA3B4,0x800CADA4,2544,playgame_state_change,,frontend,gamecore/frontend/STATUS.md,unmatched,,t3-validated-paths,gamecore/frontend/STATUS.md:48; gamecore/frontend/fe_frontend.h; gamecore/frontend/fe_state.c; gamecore/frontend/fe_t3_gen.c,,,,20,,28,2,,called,same,blob_800c46d0
 game,0x800CADA4,0x800CB718,2420,hud_render,,hud,name:hud_render~/hud/,matched,SFRush2049-decomp/src/blob/hud_render.c,,,,,,3,,7,1,,called,same,blob_800c46d0
 game,0x800CB718,0x800CB748,48,func_800CB718,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800CB718.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800c46d0
-game,0x800CB748,0x800CB9A0,600,func_800CB748,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/frontier_score_insert/func_800CB748.c [group frontier_score_insert],,,,,,6,,6,1,,called,same,blob_800c46d0
+game,0x800CB748,0x800CB9A0,600,func_800CB748,,memory_res,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/groups/frontier_score_insert/func_800CB748.c [group frontier_score_insert],,,,,,6,,6,1,,called,same,blob_800c46d0
 game,0x800CB9A0,0x800CB9D0,48,menu_render_list,,frontend,name:menu_render_list~/menu/,matched,SFRush2049-decomp/src/blob/menu_render_list.c,,,,,,13,,1,0,,no-ref-found,same,blob_800c46d0
 game,0x800CB9D0,0x800CBBD4,516,func_800CB9D0,,memory_res,lock group:codex_heap_release_a25,matched,SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/func_800CB9D0.c [group codex_heap_release_a25],,,,,,5,,6,1,,called,same,blob_800c46d0
 game,0x800CBBD4,0x800CBE08,564,menu_item_select,,frontend,name:menu_item_select~/menu/,matched,SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c [group codex_heap_release_a25],,,,,,5,,4,1,,called,same,blob_800c46d0
 game,0x800CBE08,0x800CBE8C,132,menu_back,,frontend,decomp src/game/menu.c defines menu_back,draft-c,SFRush2049-decomp/src/game/game.c; src/game/menu.c,,,,,,12,,3,1,,called,same,blob_800cbe08
 game,0x800CBE8C,0x800CBF2C,160,menu_transition,,frontend,name:menu_transition~/menu/,matched,SFRush2049-decomp/src/blob/groups/menu_cc040_20261004/group.c [group menu_cc040_20261004],,,,,,6,,4,4,,called,same,blob_800cbe08
-game,0x800CBF2C,0x800CC040,276,func_800CBF2C,,unknown,none,unmatched,,,,,,,14,,6,3,,called,same,blob_800cbe08
+game,0x800CBF2C,0x800CC040,276,func_800CBF2C,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,14,,6,3,,called,same,blob_800cbe08
 game,0x800CC040,0x800CC3C0,896,func_800CC040,,modes,gamecore/modes/STATUS.md,unmatched,,note,gamecore/modes/STATUS.md:26,,,,15,,16,2,,called,same,blob_800cbe08
 game,0x800CC3C0,0x800CC50C,332,sound_play_menu,,audio,name:sound_play_menu~/sound/,matched,SFRush2049-decomp/src/blob/sound_play_menu.c,,,,,,5,,2,5,,called,same,blob_800cbe08
-game,0x800CC50C,0x800CC804,760,func_800CC50C,,unknown,none,unmatched,,,,,,,7,,12,1,,called,same,blob_800cbe08
+game,0x800CC50C,0x800CC804,760,func_800CC50C,,memory_res,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,7,,12,1,,called,same,blob_800cbe08
 game,0x800CC804,0x800CC848,68,menu_item_value_get,,frontend,name:menu_item_value_get~/menu/,matched,SFRush2049-decomp/src/blob/groups/menu_cc040_20261004/group.c [group menu_cc040_20261004],,,,,,15,,1,2,,called,same,blob_800cbe08
 game,0x800CC848,0x800CC8C8,128,func_800CC848,,frontend,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_800CC848.c,,,,,,12,,1,0,,no-ref-found,same,blob_800cbe08
 game,0x800CC8C8,0x800CCA04,316,func_800CC8C8,,frontend,lock group:codex_menu_a104,matched,SFRush2049-decomp/src/blob/groups/codex_menu_a104/group.c [group codex_menu_a104],,,,,,2,,2,2,,called,same,blob_800cbe08
@@ -1448,7 +1448,7 @@ game,0x800D0AA0,0x800D0B14,116,func_800D0AA0,,track,neighbors (low confidence: n
 game,0x800D0B14,0x800D0BA0,140,func_800D0B14,,track,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_800D0B14.c,,,,yes,,0,,0,1,,called,same,blob_800cbe08
 game,0x800D0BA0,0x800D1004,1124,track_info_display,track_info_handler,track,name:track_info_display~/track/,matched,SFRush2049-decomp/src/blob/groups/codex_car_resistance_b114/group.c [group codex_car_resistance_b114],,,,,,1,,6,1,,called,same,blob_800cbe08
 game,0x800D1004,0x800D11BC,440,func_800D1004,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800D1004.c,,,,,,3,,4,1,,called,same,blob_800d1004
-game,0x800D11BC,0x800D1248,140,func_800D11BC,,unknown,none,unmatched,,,,,,,11,,3,2,,called,same,blob_800d1004
+game,0x800D11BC,0x800D1248,140,func_800D11BC,,physics,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,11,,3,2,,called,same,blob_800d1004
 game,0x800D1248,0x800D138C,324,func_800D1248,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800D1248.c,,,,,,12,,2,1,,called,same,blob_800d1004
 game,0x800D138C,0x800D14F4,360,car_select_handler,,physics,name:car_select_handler~/car_/,matched,SFRush2049-decomp/src/blob/car_select_handler.c,,,,,,7,,1,1,,called,same,blob_800d1004
 game,0x800D14F4,0x800D169C,424,func_800D14F4,,physics,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_800D14F4.c,,,,yes,,0,,0,1,,called,same,blob_800d1004
@@ -1472,7 +1472,7 @@ game,0x800D2DCC,0x800D2E94,200,time_of_day_select,,frontend,name:time_of_day_sel
 game,0x800D2E94,0x800D2FA8,276,minimap_render,multiplayer_setup,hud,name:minimap_render~/minimap/,matched,SFRush2049-decomp/src/blob/groups/frontier_path_graph_links/group.c [group frontier_path_graph_links],,,,,,1,,1,1,,called,same,blob_800d1004
 game,0x800D2FA8,0x800D3430,1160,func_800D2FA8,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800D2FA8.c,source-only,gamecore/race/race.c; gamecore/race/race.h,,,,2,yes,3,1,,called,same,blob_800d1004
 game,0x800D3430,0x800D348C,92,func_800D3430,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/dot_entry_dispatch/group.c [group dot_entry_dispatch],source-only,gamecore/race/race.c; gamecore/race/race.h,,,,3,,1,2,,called,same,blob_800d1004
-game,0x800D348C,0x800D3B20,1684,func_800D348C,,unknown,none,unmatched,,,,,,,4,,2,1,,called,same,blob_800d1004
+game,0x800D348C,0x800D3B20,1684,func_800D348C,,race,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,4,,2,1,,called,same,blob_800d1004
 game,0x800D3B20,0x800D3B28,8,func_800D3B20,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800D3B20.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800d1004
 game,0x800D3B28,0x800D4D84,4700,stunt_combo_display,stunt_mode_setup,modes,name:stunt_combo_display~/stunt/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,12,,17,1,,called,same,blob_800d1004
 game,0x800D4D84,0x800D4DFC,120,func_800D4D84,,race,gamecore/race/STATUS.md,matched,SFRush2049-decomp/src/blob/func_800D4D84.c,validated,gamecore/race/STATUS.md:33; gamecore/physics/ai_driver.c; gamecore/race/race.c; gamecore/race/race.h,,yes,,0,,0,1,,called,same,blob_800d1004
@@ -1499,24 +1499,24 @@ game,0x800D5BB0,0x800D5C90,224,best_times_display,,render,name:best_times_displa
 game,0x800D5C90,0x800D5E64,468,high_scores_display,,render,name:high_scores_display~/display/,matched,SFRush2049-decomp/src/blob/groups/frontier_camera_target_track/group.c [group frontier_camera_target_track],,,,,,5,,4,3,,called,same,blob_800d1004
 game,0x800D5E64,0x800D60AC,584,func_800D5E64,,unknown,none,unmatched,,,,,,,7,,4,2,,called,same,blob_800d1004
 game,0x800D60AC,0x800D6160,180,func_800D60AC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800D60AC.c,,,,,,8,,1,1,,called,same,blob_800d1004
-game,0x800D6160,0x800D6290,304,func_800D6160,,unknown,none,unmatched,,,,,,,6,,2,6,,called,same,blob_800d1004
+game,0x800D6160,0x800D6290,304,func_800D6160,,audio,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,6,,2,6,,called,same,blob_800d1004
 game,0x800D6290,0x800D62EC,92,physics_init_mode0,,physics,name:physics_init_mode0~/physics/,matched,SFRush2049-decomp/src/blob/groups/codex_mode_init_a18/ [group codex_mode_init_a18],,,,,,7,,1,0,,no-ref-found,same,blob_800d1004
 game,0x800D62EC,0x800D6348,92,physics_init_mode1,,physics,name:physics_init_mode1~/physics/,matched,SFRush2049-decomp/src/blob/groups/codex_mode_init_a18/ [group codex_mode_init_a18],,,,,,7,,1,0,,no-ref-found,same,blob_800d1004
 game,0x800D6348,0x800D63B0,104,func_800D6348,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800D6348.c,,,,,,5,,3,0,,no-ref-found,same,blob_800d1004
 game,0x800D63B0,0x800D63B8,8,func_800D63B0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800D63B0.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800d1004
 game,0x800D63B8,0x800D63EC,52,object_action_clear,,objects,name:object_action_clear~/object/,matched,SFRush2049-decomp/src/blob/object_action_clear.c,,,,,,1,,1,0,,no-ref-found,same,blob_800d1004
-game,0x800D63EC,0x800D6530,324,func_800D63EC,,unknown,none,unmatched,,,,,,,5,,4,1,,called,same,blob_800d1004
+game,0x800D63EC,0x800D6530,324,func_800D63EC,,render,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,5,,4,1,,called,same,blob_800d1004
 game,0x800D6530,0x800D6690,352,func_800D6530,,unknown,none,unmatched,,,,,,,6,,2,2,,called,same,blob_800d1004
 game,0x800D6690,0x800D6698,8,func_800D6690,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800D6690.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800d6690
 game,0x800D6698,0x800D67C0,296,credits_screen,,frontend,name:credits_screen~/screen/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,5,,7,1,,called,same,blob_800d6690
 game,0x800D67C0,0x800D690C,332,credits_scroll,,game_loop,weak: decomp src/game/game.c (catch-all draft file) defines credits_scroll,matched,SFRush2049-decomp/src/blob/groups/credits_scroll_grp/gr3_c.c [group credits_scroll_grp],,,,,,16,,8,2,,called,same,blob_800d6690
 game,0x800D690C,0x800D6914,8,func_800D690C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800D690C.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800d6690
-game,0x800D6914,0x800D6E00,1260,func_800D6914,,unknown,none,unmatched,,,,,,,2,,7,1,,called,same,blob_800d6690
+game,0x800D6914,0x800D6E00,1260,func_800D6914,,frontend,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,2,,7,1,,called,same,blob_800d6690
 game,0x800D6E00,0x800D6E74,116,func_800D6E00,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800D6E00.c,,,,,,5,,3,2,,called,same,blob_800d6690
 game,0x800D6E74,0x800D6E7C,8,func_800D6E74,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800D6E74.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800d6690
 game,0x800D6E7C,0x800D71D0,852,drone_collision_avoid,loading_tips,ai,name:drone_collision_avoid~/drone/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,16,,6,1,,called,same,blob_800d6690
 game,0x800D71D0,0x800D7634,1124,drone_pathfind_main,pause_menu,ai,name:drone_pathfind_main~/drone/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,20,,18,1,,called,same,blob_800d6690
-game,0x800D7634,0x800D7D40,1804,func_800D7634,,unknown,none,unmatched,,source-only,gamecore/frontend/fe_ext.c,,,,21,,15,2,,called,same,blob_800d6690
+game,0x800D7634,0x800D7D40,1804,func_800D7634,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,source-only,gamecore/frontend/fe_ext.c,,,,21,,15,2,,called,same,blob_800d6690
 game,0x800D7D40,0x800D7DC4,132,render_replay_ui,,modes,name:render_replay_ui~/replay/,unmatched,,,,,,,2,,1,2,,called,same,blob_800d6690
 game,0x800D7DC4,0x800D7E88,196,render_results_screen,,frontend,name:render_results_screen~/screen/,unmatched,,,,,,,3,,2,2,,called,same,blob_800d6690
 game,0x800D7E88,0x800D8078,496,drone_target_update,pause_resume,ai,name:drone_target_update~/drone/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,3,,1,3,,called,same,blob_800d6690
@@ -1524,16 +1524,16 @@ game,0x800D8078,0x800D8154,220,func_800D8078,,ai,neighbors (low confidence: near
 game,0x800D8154,0x800D816C,24,func_800D8154,,ai,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_800D8154.c,,,,yes,,0,,0,1,,called,same,blob_800d6690
 game,0x800D816C,0x800D8C58,2796,func_800D816C,,ai,neighbors (low confidence: nearest classified functions on both sides agree),unmatched,,,,,,,2,,8,1,,called,same,blob_800d6690
 game,0x800D8C58,0x800D9058,1024,drone_throttle_calc,pause_quit,ai,name:drone_throttle_calc~/drone/,provisional,SFRush2049-decomp/cloud/work/frontier/w6d/drone_throttle_calc/best_group,,,,,,20,,10,1,,called,same,blob_800d6690
-game,0x800D9058,0x800D91A0,328,func_800D9058,,unknown,none,unmatched,,,,,,,16,,3,1,,called,same,blob_800d6690
+game,0x800D9058,0x800D91A0,328,func_800D9058,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,3,1,,called,same,blob_800d6690
 game,0x800D91A0,0x800DA0B4,3860,func_800D91A0,,unknown,none,unmatched,,source-only,gamecore/frontend/fe_ext.c,,,,21,,17,3,,called,same,blob_800d6690
 game,0x800DA0B4,0x800DA0BC,8,func_800DA0B4,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800DA0B4.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800d6690
 game,0x800DA0BC,0x800DA174,184,func_800DA0BC,,unknown,none,unmatched,,,,,,,2,,4,1,,called,same,blob_800d6690
 game,0x800DA174,0x800DA2C0,332,time_result_display,,render,name:time_result_display~/display/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,16,,8,2,,called,same,blob_800d6690
-game,0x800DA2C0,0x800DABCC,2316,func_800DA2C0,,unknown,none,unmatched,,,,,,,2,,8,1,,called,same,blob_800d6690
+game,0x800DA2C0,0x800DABCC,2316,func_800DA2C0,,frontend,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,2,,8,1,,called,same,blob_800d6690
 game,0x800DABCC,0x800DABD4,8,func_800DABCC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800DABCC.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800d6690
 game,0x800DABD4,0x800DABDC,8,func_800DABD4,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800DABD4.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800d6690
 game,0x800DABDC,0x800DB1E0,1540,replay_save_prompt,,modes,name:replay_save_prompt~/replay/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,20,,17,1,,called,same,blob_800d6690
-game,0x800DB1E0,0x800DB758,1400,func_800DB1E0,,unknown,none,unmatched,,source-only,gamecore/frontend/fe_ext.c,,,,21,,10,2,,called,same,blob_800d6690
+game,0x800DB1E0,0x800DB758,1400,func_800DB1E0,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,source-only,gamecore/frontend/fe_ext.c,,,,21,,10,2,,called,same,blob_800d6690
 game,0x800DB758,0x800DB7B4,92,continue_prompt,,game_loop,weak: decomp src/game/game.c (catch-all draft file) defines continue_prompt,matched,SFRush2049-decomp/src/blob/groups/codex_vsync_a145/group.c [group codex_vsync_a145],,,,,,6,,1,0,,no-ref-found,same,blob_800d6690
 game,0x800DB7B4,0x800DB81C,104,object_type7_create_alt,,objects,name:object_type7_create_alt~/object/,matched,SFRush2049-decomp/src/blob/object_type7_create_alt.c,,,,,,5,,3,0,,no-ref-found,same,blob_800d6690
 game,0x800DB81C,0x800DC080,2148,RaceStateMachine_Update,,game_loop,name:RaceStateMachine_Update~/state/,unmatched,,,,,,,22,,25,1,,called,same,blob_800d6690
@@ -1542,8 +1542,8 @@ game,0x800DC120,0x800DC1AC,140,func_800DC120,,unknown,none,matched,SFRush2049-de
 game,0x800DC1AC,0x800DC248,156,func_800DC1AC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800DC1AC.c,,,,yes,,0,,0,2,,called,same,blob_800d6690
 game,0x800DC248,0x800DC3F8,432,championship_standings,,game_loop,weak: decomp src/game/game.c (catch-all draft file) defines championship_standings,matched,SFRush2049-decomp/src/blob/groups/championship_standings/group.c [group championship_standings],,,,,,1,,2,1,,called,same,blob_800d6690
 game,0x800DC3F8,0x800DC57C,388,tournament_trophy_award,trophy_award_championship,game_loop,weak: decomp src/game/game.c (catch-all draft file) defines trophy_award_championship,matched,SFRush2049-decomp/src/blob/groups/championship_standings/group.c [group championship_standings],,,,,,1,,1,1,,called,same,blob_800d6690
-game,0x800DC57C,0x800DC628,172,func_800DC57C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800DC57C.c,,,,yes,,0,,0,1,,called,same,blob_800d6690
-game,0x800DC628,0x800DC720,248,func_800DC628,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800DC628.c,,,,yes,,0,,0,2,,called,same,blob_800d6690
+game,0x800DC57C,0x800DC628,172,func_800DC57C,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800DC57C.c,,,,yes,,0,,0,1,,called,same,blob_800d6690
+game,0x800DC628,0x800DC720,248,func_800DC628,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800DC628.c,,,,yes,,0,,0,2,,called,same,blob_800d6690
 game,0x800DC720,0x800DC794,116,sound_handles_array_clear,,audio,name:sound_handles_array_clear~/sound/,matched,SFRush2049-decomp/src/blob/sound_handles_array_clear.c,,,,,,1,,1,10,,called,same,blob_800d6690
 game,0x800DC794,0x800DC88C,248,tournament_unlock_check,unlock_notification,frontend,name:tournament_unlock_check~/unlock/,matched,SFRush2049-decomp/src/blob/tournament_unlock_check.c,source-only,gamecore/battle/src/bx_ext.h,,,,2,,1,3,,called,same,blob_800d6690
 game,0x800DC88C,0x800DC994,264,attract_mode_handler,,frontend,name:attract_mode_handler~/attract/,unmatched,,,,,,,16,,5,1,,called,same,blob_800d6690
@@ -1563,14 +1563,14 @@ game,0x800DD44C,0x800DD454,8,func_800DD44C,,frontend,neighbors (low confidence: 
 game,0x800DD454,0x800DD45C,8,func_800DD454,,frontend,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_800DD454.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800d6690
 game,0x800DD45C,0x800DD4AC,80,func_800DD45C,,frontend,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_800DD45C.c,,,,yes,,0,,0,1,,called,same,blob_800d6690
 game,0x800DD4AC,0x800DDEA4,2552,control_settings,title_screen_handler,frontend,name:title_screen_handler~/title/,unmatched,,,,,,yes,17,,22,2,,called,same,blob_800d6690
-game,0x800DDEA4,0x800DDF28,132,func_800DDEA4,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800DDEA4.c,,,,yes,,0,,0,1,,called,same,blob_800d6690
-game,0x800DDF28,0x800DDFAC,132,func_800DDF28,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800DDF28.c,,,,yes,,0,,0,1,,called,same,blob_800d6690
+game,0x800DDEA4,0x800DDF28,132,func_800DDEA4,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800DDEA4.c,,,,yes,,0,,0,1,,called,same,blob_800d6690
+game,0x800DDF28,0x800DDFAC,132,func_800DDF28,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800DDF28.c,,,,yes,,0,,0,1,,called,same,blob_800d6690
 game,0x800DDFAC,0x800DE20C,608,display_settings,title_logo_handler,render,name:display_settings~/display/,matched,SFRush2049-decomp/src/blob/display_settings.c,,,,,,1,,4,2,,called,same,blob_800d6690
 game,0x800DE20C,0x800DE454,584,save_settings,title_prompt_handler,modes,name:save_settings~/save/,unmatched,,,,,,,18,,9,0,code:ovl1,address-taken,same,blob_800d6690
 game,0x800DE454,0x800DE45C,8,func_800DE454,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800DE454.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800de454
 game,0x800DE45C,0x800DE858,1020,func_800DE45C,,unknown,none,unmatched,,,,,,,6,,4,1,,called,same,blob_800de454
 game,0x800DE858,0x800DE860,8,func_800DE858,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800DE858.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800de454
-game,0x800DE860,0x800DEBAC,844,func_800DE860,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800DE860.c,,,,yes,,0,,0,1,,called,same,blob_800de454
+game,0x800DE860,0x800DEBAC,844,func_800DE860,,race,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800DE860.c,,,,yes,,0,,0,1,,called,same,blob_800de454
 game,0x800DEBAC,0x800DEC8C,224,main_menu_input,main_menu_input_handler,input,name:main_menu_input~/input/,matched,SFRush2049-decomp/src/blob/groups/frontier_main_menu_input/main_menu_input.c [group frontier_main_menu_input],,,,,,5,,3,1,,called,same,blob_800de454
 game,0x800DEC8C,0x800DED78,236,main_menu_render,main_menu_render_handler,frontend,name:main_menu_render~/menu/,matched,SFRush2049-decomp/src/blob/main_menu_render.c,,,,,,6,,1,1,,called,same,blob_800de454
 game,0x800DED78,0x800DEF60,488,func_800DED78,,frontend,neighbors (low confidence: nearest classified functions on both sides agree),provisional,SFRush2049-decomp/cloud/work/frontier/dot_audio_force_20261005,,,,yes,,0,,0,1,,called,same,blob_800de454
@@ -1579,8 +1579,8 @@ game,0x800DEF68,0x800DFB08,2976,mode_select_handler,,frontend,name:mode_select_h
 game,0x800DFB08,0x800DFBA0,152,mode_select_input,mode_select_input_handler,input,name:mode_select_input~/input/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,7,,4,1,,called,same,blob_800de454
 game,0x800DFBA0,0x800E0048,1192,func_800DFBA0,,unknown,none,unmatched,,,,,,,8,,4,1,,called,same,blob_800de454
 game,0x800E0048,0x800E0050,8,func_800E0048,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E0048.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800de454
-game,0x800E0050,0x800E05F0,1440,func_800E0050,,unknown,none,unmatched,,,,,,,7,,9,1,,called,same,blob_800de454
-game,0x800E05F0,0x800E0B20,1328,func_800E05F0,,unknown,none,unmatched,,source-only,gamecore/physics/ai_driver.c; gamecore/race/race.h,,,,9,,13,1,,called,same,blob_800de454
+game,0x800E0050,0x800E05F0,1440,func_800E0050,,audio,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,7,,9,1,,called,same,blob_800de454
+game,0x800E05F0,0x800E0B20,1328,func_800E05F0,,audio,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,source-only,gamecore/physics/ai_driver.c; gamecore/race/race.h,,,,9,,13,1,,called,same,blob_800de454
 game,0x800E0B20,0x800E114C,1580,func_800E0B20,,physics,lock group:codex_large_crash_state,matched,SFRush2049-decomp/src/blob/groups/codex_large_crash_state/group.c [group codex_large_crash_state],source-only,gamecore/physics/car_physics.h,,,,2,,2,1,,called,same,blob_800de454
 game,0x800E114C,0x800E1500,948,func_800E114C,,physics,gamecore/physics/STATUS.md,matched,SFRush2049-decomp/src/blob/func_800E114C.c,compiled-only,gamecore/physics/STATUS.md:21; gamecore/physics/car_physics.h; gamecore/physics/car_pipeline.c; gamecore/physics/harness/harness_main.c,,,,1,,1,1,,called,same,blob_800de454
 game,0x800E1500,0x800E1540,64,func_800E1500,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E1500.c,source-only,gamecore/physics/car_pipeline.c; gamecore/physics/helpers.c,,yes,,0,,0,1,,called,same,blob_800de454
@@ -1588,7 +1588,7 @@ game,0x800E1540,0x800E15A0,96,func_800E1540,,unknown,none,matched,SFRush2049-dec
 game,0x800E15A0,0x800E1AA0,1280,func_800E15A0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E15A0.c,source-only,gamecore/physics/car_physics.h; gamecore/physics/car_pipeline.c,,yes,,0,,0,1,,called,same,blob_800de454
 game,0x800E1AA0,0x800E1C30,400,func_800E1AA0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E1AA0.c,source-only,gamecore/physics/car_physics.h; gamecore/physics/car_pipeline.c,,yes,,0,,0,1,,called,same,blob_800de454
 game,0x800E1C30,0x800E1F80,848,func_800E1C30,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E1C30.c,source-only,gamecore/physics/car_physics.h; gamecore/physics/car_pipeline.c,,,,1,,2,2,,called,same,blob_800de454
-game,0x800E1F80,0x800E23A4,1060,func_800E1F80,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E1F80.c,,,,,,1,,3,1,,called,same,blob_800de454
+game,0x800E1F80,0x800E23A4,1060,func_800E1F80,,physics,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800E1F80.c,,,,,,1,,3,1,,called,same,blob_800de454
 game,0x800E23A4,0x800E2A3C,1688,func_800E23A4,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E23A4.c,source-only,gamecore/physics/car_physics.h; gamecore/physics/car_prephase.c,,,,3,,3,2,,called,same,blob_800de454
 game,0x800E2A3C,0x800E2A64,40,replay_update_dual,,modes,name:replay_update_dual~/replay/,matched,SFRush2049-decomp/src/blob/replay_update_dual.c,,,,,,4,,2,0,,no-ref-found,same,blob_800de454
 game,0x800E2A64,0x800E2AC4,96,object_update_full,,objects,name:object_update_full~/object/,matched,SFRush2049-decomp/src/blob/object_update_full.c,source-only,gamecore/physics/car_physics.h,,,,11,,8,1,,called,same,blob_800de454
@@ -1616,9 +1616,9 @@ game,0x800E4B50,0x800E4B58,8,func_800E4B50,,physics,neighbors (low confidence: n
 game,0x800E4B58,0x800E5434,2268,func_800E4B58,,physics,gamecore/physics/STATUS.md,unmatched,,validated(sub-block),gamecore/physics/STATUS.md:20; gamecore/physics/STATUS.md:20; gamecore/physics/ai_driver.c,fixed+validated@docs/051-parallel-wave-1-status.md:178,,,7,,7,1,,called,same,blob_800de454
 game,0x800E5434,0x800E543C,8,func_800E5434,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E5434.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800de454
 game,0x800E543C,0x800E56F8,700,func_800E543C,,unknown,none,unmatched,,,,,,,13,,4,2,,called,same,blob_800de454
-game,0x800E56F8,0x800E5C94,1436,func_800E56F8,,unknown,none,unmatched,,source-only,gamecore/race/race.h,,,,14,,9,1,,called,same,blob_800de454
+game,0x800E56F8,0x800E5C94,1436,func_800E56F8,,race,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,source-only,gamecore/race/race.h,,,,14,,9,1,,called,same,blob_800de454
 game,0x800E5C94,0x800E5C9C,8,func_800E5C94,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E5C94.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800de454
-game,0x800E5C9C,0x800E5D64,200,func_800E5C9C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E5C9C.c,,,,yes,,0,,0,1,,called,same,blob_800de454
+game,0x800E5C9C,0x800E5D64,200,func_800E5C9C,,physics,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800E5C9C.c,,,,yes,,0,,0,1,,called,same,blob_800de454
 game,0x800E5D64,0x800E6274,1296,func_800E5D64,,modes,gamecore/modes/STATUS.md,matched,SFRush2049-decomp/src/blob/func_800E5D64.c,validated-partial,gamecore/modes/STATUS.md:10; gamecore/modes/ghost.c; gamecore/modes/ghost.h; gamecore/race/race.h,,yes,,0,,0,1,,called,same,blob_800de454
 game,0x800E6274,0x800E627C,8,func_800E6274,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E6274.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800de454
 game,0x800E627C,0x800E6460,484,func_800E627C,,input,gamecore/input/STATUS.md,matched,SFRush2049-decomp/src/blob/groups/func_800E681C/group.c [group func_800E681C],validated-partial,gamecore/input/STATUS.md:16; gamecore/input/input.c; gamecore/input/input.h,,yes,,0,,0,1,,called,same,blob_800de454
@@ -1643,7 +1643,7 @@ game,0x800E7B44,0x800E7C2C,232,func_800E7B44,,audio,lock group:audio_heap,matche
 game,0x800E7C2C,0x800E7D04,216,func_800E7C2C,,audio,lock group:audio_heap,matched,SFRush2049-decomp/src/blob/groups/audio_heap/group.c [group audio_heap],,,,,,5,,4,0,,no-ref-found,same,blob_800e7030
 game,0x800E7D04,0x800E7D0C,8,func_800E7D04,,audio,lock group:audio_heap,matched,SFRush2049-decomp/src/blob/groups/audio_heap/group.c [group audio_heap],,,,yes,,0,,0,0,,no-ref-found,same,blob_800e7030
 game,0x800E7D0C,0x800E7DD0,196,func_800E7D0C,,audio,lock group:audio_heap,matched,SFRush2049-decomp/src/blob/groups/audio_heap/group.c [group audio_heap],,,,,,5,,3,1,,called,same,blob_800e7030
-game,0x800E7DD0,0x800E7FA0,464,func_800E7DD0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E7DD0.c,,,,yes,,0,,0,1,,called,same,blob_800e7030
+game,0x800E7DD0,0x800E7FA0,464,func_800E7DD0,,race,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800E7DD0.c,,,,yes,,0,,0,1,,called,same,blob_800e7030
 game,0x800E7FA0,0x800E847C,1244,func_800E7FA0,,unknown,none,provisional,SFRush2049-decomp/cloud/work/frontier/w2e/func_800E7FA0/grp,,,,yes,,0,,0,1,,called,same,blob_800e7030
 game,0x800E847C,0x800E8CB0,2100,func_800E847C,,unknown,none,unmatched,,source-only,gamecore/race/race.h,,,,4,,8,1,,called,same,blob_800e7030
 game,0x800E8CB0,0x800E8CB8,8,func_800E8CB0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E8CB0.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800e7030
@@ -1654,8 +1654,8 @@ game,0x800E9234,0x800E92C8,148,func_800E9234,,unknown,none,matched,SFRush2049-de
 game,0x800E92C8,0x800E95DC,788,func_800E92C8,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/func_800E92C8/group.c [group func_800E92C8],,,,,,1,,3,3,,called,same,blob_800e7030
 game,0x800E95DC,0x800E9C70,1684,func_800E95DC,,camera,lock group:frontier_steady_camera,matched,SFRush2049-decomp/src/blob/groups/frontier_steady_camera/group.c [group frontier_steady_camera],,,,,,4,,5,2,,called,same,blob_800e7030
 game,0x800E9C70,0x800E9E2C,444,func_800E9C70,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/codex_motion_norm_c24/group.c [group codex_motion_norm_c24],,,,,,4,,2,2,,called,same,blob_800e7030
-game,0x800E9E2C,0x800EA108,732,func_800E9E2C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800E9E2C.c,,,,,,4,,3,1,,called,same,blob_800e7030
-game,0x800EA108,0x800EA2DC,468,func_800EA108,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/func_800E92C8/group.c [group func_800E92C8],,,,,,3,,3,1,,called,same,blob_800e7030
+game,0x800E9E2C,0x800EA108,732,func_800E9E2C,,effects,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800E9E2C.c,,,,,,4,,3,1,,called,same,blob_800e7030
+game,0x800EA108,0x800EA2DC,468,func_800EA108,,effects,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/groups/func_800E92C8/group.c [group func_800E92C8],,,,,,3,,3,1,,called,same,blob_800e7030
 game,0x800EA2DC,0x800EA3F4,280,func_800EA2DC,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/func_800E92C8/group.c [group func_800E92C8],,,,,,4,,3,1,,called,same,blob_800e7030
 game,0x800EA3F4,0x800EAFDC,3048,func_800EA3F4,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/func_800EA3F4/group.c [group func_800EA3F4],,,,,,3,,4,1,,called,same,blob_800e7030
 game,0x800EAFDC,0x800EB028,76,func_800EAFDC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800EAFDC.c,,,,yes,,0,,0,1,,called,same,blob_800e7030
@@ -1669,7 +1669,7 @@ game,0x800EC2F8,0x800EC914,1564,world_physics_tick,,physics,name:world_physics_t
 game,0x800EC914,0x800ECB68,596,func_800EC914,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800EC914.c,,,,yes,,0,,0,1,,called,same,blob_800e7030
 game,0x800ECB68,0x800ECC18,176,world_bounds_check,,game_loop,weak: decomp src/game/game.c (catch-all draft file) defines world_bounds_check,matched,SFRush2049-decomp/src/blob/world_bounds_check.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800e7030
 game,0x800ECC18,0x800ED66C,2644,world_gravity_apply,,race,gamecore/race/STATUS.md,matched,SFRush2049-decomp/src/blob/world_gravity_apply.c,validated,gamecore/race/STATUS.md:27; gamecore/race/race.c; gamecore/race/race.h,,,,4,,5,1,,called,same,blob_800e7030
-game,0x800ED66C,0x800ED764,248,func_800ED66C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800ED66C.c,source-only,gamecore/frontend/fe_ext.c,,,,3,,1,21,,called,same,blob_800e7030
+game,0x800ED66C,0x800ED764,248,func_800ED66C,,render,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800ED66C.c,source-only,gamecore/frontend/fe_ext.c,,,,3,,1,21,,called,same,blob_800e7030
 game,0x800ED764,0x800ED7B4,80,mode_byte_set,,game_loop,name:mode_byte_set~/mode/,matched,SFRush2049-decomp/src/blob/groups/slot_sound/ [group slot_sound],source-only,gamecore/frontend/fe_ext.c,,,,2,,1,5,,called,same,blob_800e7030
 game,0x800ED7B4,0x800ED804,80,mode_byte2_set,,game_loop,name:mode_byte2_set~/mode/,matched,SFRush2049-decomp/src/blob/groups/slot_sound/group.c [group slot_sound],,,,,,2,,1,1,,called,same,blob_800e7030
 game,0x800ED804,0x800EDACC,712,world_velocity_integrate,,physics,name:world_velocity_integrate~/velocity/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,16,,9,1,,called,same,blob_800e7030
@@ -1686,54 +1686,54 @@ game,0x800EE8AC,0x800EE8B4,8,func_800EE8AC,,unknown,none,matched,SFRush2049-deco
 game,0x800EE8B4,0x800EEA7C,456,world_effect_update,,effects,name:world_effect_update~/effect/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,20,,8,0,,no-ref-found,same,blob_800e7030
 game,0x800EEA7C,0x800EEDB0,820,game_late_init,,game_loop,name:game_late_init~/game_/,unmatched,,,,,,,20,,19,1,,called,same,blob_800e7030
 game,0x800EEDB0,0x800EF288,1240,emitter_update,particle_update,effects,name:emitter_update~/emitter/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,16,,9,0,data:game; data:ovl2,address-taken,same,blob_800e7030
-game,0x800EF288,0x800EF5B0,808,func_800EF288,,unknown,none,unmatched,,,,,,,16,,7,0,data:game; data:ovl2,address-taken,same,blob_800e7030
+game,0x800EF288,0x800EF5B0,808,func_800EF288,,hud,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,7,0,data:game; data:ovl2,address-taken,same,blob_800e7030
 game,0x800EF5B0,0x800EF62C,124,func_800EF5B0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800EF5B0.c,source-only,gamecore/hud/hud.c,,,,3,,3,7,,called,same,blob_800ef5b0
-game,0x800EF62C,0x800EF8F4,712,func_800EF62C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800EF62C.c,,,,,,4,,2,0,data:game; data:ovl2,address-taken,same,blob_800ef5b0
+game,0x800EF62C,0x800EF8F4,712,func_800EF62C,,hud,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800EF62C.c,,,,,,4,,2,0,data:game; data:ovl2,address-taken,same,blob_800ef5b0
 game,0x800EF8F4,0x800EFEA8,1460,explosion_effect,,hud,gamecore/hud/STATUS.md,draft-c,SFRush2049-decomp/src/game/game.c,validated-partial,gamecore/hud/STATUS.md:8; gamecore/hud/hud.c; gamecore/hud/hud.h,,,,16,,8,0,data:game; data:ovl2,address-taken,same,blob_800ef5b0
 game,0x800EFEA8,0x800F0100,600,dust_cloud_effect,,effects,name:dust_cloud_effect~/effect/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,16,,5,0,data:game; data:ovl2,address-taken,same,blob_800ef5b0
 game,0x800F0100,0x800F0674,1396,skid_mark_render,,effects,name:skid_mark_render~/skid/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,18,,10,2,,called,same,blob_800ef5b0
-game,0x800F0674,0x800F084C,472,func_800F0674,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F0674.c,,,,,,0,yes,0,1,,called,same,blob_800ef5b0
-game,0x800F084C,0x800F0914,200,func_800F084C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F084C.c,,,,,,1,,1,2,,called,same,blob_800ef5b0
-game,0x800F0914,0x800F0F44,1584,func_800F0914,,unknown,none,unmatched,,,,,,,16,,7,2,,called,same,blob_800ef5b0
-game,0x800F0F44,0x800F1114,464,func_800F0F44,,unknown,none,unmatched,,,,,,,1,,2,2,,called,same,blob_800ef5b0
+game,0x800F0674,0x800F084C,472,func_800F0674,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800F0674.c,,,,,,0,yes,0,1,,called,same,blob_800ef5b0
+game,0x800F084C,0x800F0914,200,func_800F084C,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800F084C.c,,,,,,1,,1,2,,called,same,blob_800ef5b0
+game,0x800F0914,0x800F0F44,1584,func_800F0914,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,7,2,,called,same,blob_800ef5b0
+game,0x800F0F44,0x800F1114,464,func_800F0F44,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,1,,2,2,,called,same,blob_800ef5b0
 game,0x800F1114,0x800F1210,252,func_800F1114,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/func_800F1114_grp/func_800F1114.c [group func_800F1114_grp],,,,,,2,,1,2,,called,same,blob_800ef5b0
-game,0x800F1210,0x800F1928,1816,func_800F1210,,unknown,none,unmatched,,,,,,,17,,13,4,,called,same,blob_800ef5b0
+game,0x800F1210,0x800F1928,1816,func_800F1210,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,17,,13,4,,called,same,blob_800ef5b0
 game,0x800F1928,0x800F1930,8,func_800F1928,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F1928.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800ef5b0
-game,0x800F1930,0x800F1D04,980,func_800F1930,,unknown,none,provisional,SFRush2049-decomp/cloud/work/frontier/dot_billboard_context_20261005,,,,,,18,,3,1,,called,same,blob_800ef5b0
-game,0x800F1D04,0x800F207C,888,func_800F1D04,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F1D04.c,,,,,,1,,2,1,,called,same,blob_800ef5b0
-game,0x800F207C,0x800F2710,1684,func_800F207C,,unknown,none,provisional,SFRush2049-decomp/cloud/work/frontier/dot_billboard_context_20261005,,,,,,7,,6,1,,called,same,blob_800ef5b0
+game,0x800F1930,0x800F1D04,980,func_800F1930,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",provisional,SFRush2049-decomp/cloud/work/frontier/dot_billboard_context_20261005,,,,,,18,,3,1,,called,same,blob_800ef5b0
+game,0x800F1D04,0x800F207C,888,func_800F1D04,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800F1D04.c,,,,,,1,,2,1,,called,same,blob_800ef5b0
+game,0x800F207C,0x800F2710,1684,func_800F207C,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",provisional,SFRush2049-decomp/cloud/work/frontier/dot_billboard_context_20261005,,,,,,7,,6,1,,called,same,blob_800ef5b0
 game,0x800F2710,0x800F2718,8,func_800F2710,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F2710.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800ef5b0
-game,0x800F2718,0x800F2888,368,func_800F2718,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/func_800F2718_grp/func_800F2718.c [group func_800F2718_grp],,,,,,18,,4,1,,called,same,blob_800ef5b0
+game,0x800F2718,0x800F2888,368,func_800F2718,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/groups/func_800F2718_grp/func_800F2718.c [group func_800F2718_grp],,,,,,18,,4,1,,called,same,blob_800ef5b0
 game,0x800F2888,0x800F2A28,416,func_800F2888,,unknown,none,matched,SFRush2049-decomp/src/blob/groups/func_800F2888_grp/func_800F2888.c [group func_800F2888_grp],,,,,,1,,3,1,,called,same,blob_800ef5b0
 game,0x800F2A28,0x800F34D0,2728,net_state_validate,,multiplayer,name:net_state_validate~/net/,matched,SFRush2049-decomp/src/blob/net_state_validate.c,source-only,gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,,,1,,1,5,,called,same,blob_800ef5b0
 game,0x800F34D0,0x800F34D8,8,func_800F34D0,,multiplayer,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_800F34D0.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_800ef5b0
 game,0x800F34D8,0x800F42C8,3568,net_session_update,,multiplayer,name:net_session_update~/net/,matched,SFRush2049-decomp/src/blob/net_session_update.c,,,,yes,,0,,0,6,,called,same,blob_800ef5b0
-game,0x800F42C8,0x800F43B8,240,func_800F42C8,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F42C8.c,,,,,,2,,4,1,,called,same,blob_800ef5b0
-game,0x800F43B8,0x800F45F8,576,func_800F43B8,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F43B8.c,,,,,,3,,1,1,,called,same,blob_800ef5b0
-game,0x800F45F8,0x800F497C,900,func_800F45F8,,unknown,none,unmatched,,,,,,,4,,3,1,,called,same,blob_800ef5b0
-game,0x800F497C,0x800F4B8C,528,graphics_chunk,,unknown,none,unmatched,,,,,,,3,,1,1,,called,same,blob_800ef5b0
-game,0x800F4B8C,0x800F4D94,520,graphics_chunk_b,,unknown,none,matched,SFRush2049-decomp/src/blob/graphics_chunk_b.c,,,,,,3,,1,1,,called,same,blob_800ef5b0
+game,0x800F42C8,0x800F43B8,240,func_800F42C8,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800F42C8.c,,,,,,2,,4,1,,called,same,blob_800ef5b0
+game,0x800F43B8,0x800F45F8,576,func_800F43B8,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800F43B8.c,,,,,,3,,1,1,,called,same,blob_800ef5b0
+game,0x800F45F8,0x800F497C,900,func_800F45F8,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,4,,3,1,,called,same,blob_800ef5b0
+game,0x800F497C,0x800F4B8C,528,graphics_chunk,,race,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,3,,1,1,,called,same,blob_800ef5b0
+game,0x800F4B8C,0x800F4D94,520,graphics_chunk_b,,race,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/graphics_chunk_b.c,,,,,,3,,1,1,,called,same,blob_800ef5b0
 game,0x800F4D94,0x800F4FEC,600,audio_update_a,,audio,name:audio_update_a~/audio/,matched,SFRush2049-decomp/src/blob/audio_update_a.c,,,,,,3,,1,1,,called,same,blob_800ef5b0
 game,0x800F4FEC,0x800F54C0,1236,assign_drones,,ai,decomp src/game/drone.c defines assign_drones,draft-c,SFRush2049-decomp/src/game/drone.c,,,,,,3,,1,1,,called,same,blob_800ef5b0
-game,0x800F54C0,0x800F56E0,544,place_cars_in_order,,unknown,none,unmatched,,,,,,,3,,1,1,,called,same,blob_800ef5b0
+game,0x800F54C0,0x800F56E0,544,place_cars_in_order,,race,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,3,,1,1,,called,same,blob_800ef5b0
 game,0x800F56E0,0x800F5EF8,2072,func_800F56E0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F56E0.c,,,,,,3,,1,1,,called,same,blob_800ef5b0
 game,0x800F5EF8,0x800F5F90,152,track_lighting_setup,,track,name:track_lighting_setup~/track/,matched,SFRush2049-decomp/src/blob/groups/codex_dispatch_a111/group.c [group codex_dispatch_a111],,,,,,4,,6,1,,called,same,blob_800ef5b0
 game,0x800F5F90,0x800F64D4,1348,track_texture_load,,track,name:track_texture_load~/track/,draft-c,SFRush2049-decomp/src/game/game.c,source-only,gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,,,18,,15,1,,called,same,blob_800ef5b0
 game,0x800F64D4,0x800F68A4,976,billboard_render,finish_state_normal,objects,name:billboard_render~/billboard/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,19,,16,1,,called,same,blob_800ef5b0
 game,0x800F68A4,0x800F6928,132,func_800F68A4,,audio,lock group:codex_sound_channel_extra,matched,SFRush2049-decomp/src/blob/groups/codex_sound_channel_extra/group.c [group codex_sound_channel_extra],,,,,,2,,1,0,,no-ref-found,same,blob_800ef5b0
-game,0x800F6928,0x800F6AB8,400,func_800F6928,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F6928.c,,,,,,3,,1,8,,called,same,blob_800ef5b0
+game,0x800F6928,0x800F6AB8,400,func_800F6928,,render,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800F6928.c,,,,,,3,,1,8,,called,same,blob_800ef5b0
 game,0x800F6AB8,0x800F733C,2180,props_render,,render,name:props_render~/render/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,15,,5,1,,called,same,blob_800ef5b0
 game,0x800F733C,0x800F73FC,192,UpdateActiveObjects,update_active_objects,objects,name:UpdateActiveObjects~/object/,matched,SFRush2049-decomp/src/blob/UpdateActiveObjects.c,,,,,yes,1,,1,2,,called,same,blob_800ef5b0
 game,0x800F73FC,0x800F7448,76,audio_update_b,,audio,name:audio_update_b~/audio/,matched,SFRush2049-decomp/src/blob/audio_update_b.c,,,,,,19,,4,0,,no-ref-found,same,blob_800ef5b0
 game,0x800F7448,0x800F7564,284,func_800F7448,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F7448.c,,,,,,2,,1,1,,called,same,blob_800ef5b0
-game,0x800F7564,0x800F75B0,76,func_800F7564,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F7564.c,source-only,gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,yes,,0,,0,1,,called,same,blob_800ef5b0
+game,0x800F7564,0x800F75B0,76,func_800F7564,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800F7564.c,source-only,gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,yes,,0,,0,1,,called,same,blob_800ef5b0
 game,0x800F75B0,0x800F75D0,32,func_800F75B0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F75B0.c,source-only,gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,yes,,0,,0,2,,called,same,blob_800ef5b0
 game,0x800F75D0,0x800F75EC,28,func_800F75D0,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F75D0.c,source-only,gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,yes,,0,,0,2,,called,same,blob_800ef5b0
 game,0x800F75EC,0x800F7604,24,func_800F75EC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F75EC.c,source-only,gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,yes,,0,,0,2,,called,same,blob_800ef5b0
 game,0x800F7604,0x800F7620,28,func_800F7604,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F7604.c,source-only,gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,yes,,0,,0,2,,called,same,blob_800ef5b0
 game,0x800F7620,0x800F7644,36,func_800F7620,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F7620.c,source-only,gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,yes,,0,,0,2,,called,same,blob_800ef5b0
-game,0x800F7644,0x800F769C,88,func_800F7644,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F7644.c,source-only,gamecore/frontend/fe_ext.c; gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,yes,,0,,0,3,,called,same,blob_800ef5b0
-game,0x800F769C,0x800F7A98,1020,func_800F769C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F769C.c,,,,yes,,0,,0,1,,called,same,blob_800ef5b0
+game,0x800F7644,0x800F769C,88,func_800F7644,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800F7644.c,source-only,gamecore/frontend/fe_ext.c; gamecore/unlocks/unlocks.c; gamecore/unlocks/unlocks.h,,yes,,0,,0,3,,called,same,blob_800ef5b0
+game,0x800F769C,0x800F7A98,1020,func_800F769C,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800F769C.c,,,,yes,,0,,0,1,,called,same,blob_800ef5b0
 game,0x800F7A98,0x800F7C20,392,func_800F7A98,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F7A98.c,,,,yes,,0,,0,2,,called,same,blob_800ef5b0
 game,0x800F7C20,0x800F7E30,528,linear_interp,,ai,decomp src/game/drone.c defines linear_interp,matched,SFRush2049-decomp/src/blob/linear_interp.c,,,,,,3,,1,1,,called,same,blob_800ef5b0
 game,0x800F7E30,0x800F7E70,64,func_800F7E30,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800F7E30.c,source-only,gamecore/battle/src/battle_core.c; gamecore/battle/src/battle_hud.c; gamecore/battle/src/bx_ext.h,,yes,,0,,0,2,,called,same,blob_800ef5b0
@@ -1785,7 +1785,7 @@ game,0x800FD754,0x800FD7E8,148,func_800FD754,,unknown,none,matched,SFRush2049-de
 game,0x800FD7E8,0x800FD8DC,244,random_seed_init,,math,name:random_seed_init~/random/,matched,SFRush2049-decomp/src/blob/random_seed_init.c,,,,,,1,,1,1,,called,same,blob_800f8d9c
 game,0x800FD8DC,0x800FD9F8,284,random_int,,math,name:random_int~/random/,matched,SFRush2049-decomp/src/blob/random_int.c,,,,,,1,,1,1,,called,same,blob_800f8d9c
 game,0x800FD9F8,0x800FDF88,1424,random_float,,math,name:random_float~/random/,matched,SFRush2049-decomp/src/blob/random_float.c,,,,,,2,,4,1,,called,same,blob_800f8d9c
-game,0x800FDF88,0x800FE080,248,func_800FDF88,,unknown,none,matched,SFRush2049-decomp/src/blob/func_800FDF88.c,,,,,,2,,2,2,,called,same,blob_800f8d9c
+game,0x800FDF88,0x800FE080,248,func_800FDF88,,race,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_800FDF88.c,,,,,,2,,2,2,,called,same,blob_800f8d9c
 game,0x800FE080,0x800FE4AC,1068,stat_race_start,,race,name:stat_race_start~/race_/,unmatched,,,,,,,3,,5,1,,called,same,blob_800f8d9c
 game,0x800FE4AC,0x800FE520,116,stat_race_end,,race,name:stat_race_end~/race_/,matched,SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c [group codex_heap_release_a25],,,,,,5,,3,1,,called,same,blob_800f8d9c
 game,0x800FE520,0x800FE5B0,144,game_timer_reset,,race,name:game_timer_reset~/timer/,matched,SFRush2049-decomp/src/blob/game_timer_reset.c,,,,,,2,,1,0,,no-ref-found,same,blob_800f8d9c
@@ -1805,8 +1805,8 @@ game,0x800FEE04,0x800FF298,1172,game_results_update,gameover_handler,game_loop,n
 game,0x800FF298,0x800FF724,1164,game_results_render,,render,name:game_results_render~/render/,unmatched,,,,,,,17,,12,0,data:game,address-taken,same,blob_800f8d9c
 game,0x800FF724,0x800FFDE8,1732,game_results_input,,input,name:game_results_input~/input/,unmatched,,,,,,,5,,4,0,data:game,address-taken,same,blob_800f8d9c
 game,0x800FFDE8,0x80100564,1916,game_results_exit,,game_loop,name:game_results_exit~/game_/,unmatched,,,,,,,16,,11,1,,called,same,blob_800f8d9c
-game,0x80100564,0x80100B8C,1576,func_80100564,,unknown,none,unmatched,,,,,,,17,,12,0,data:game,address-taken,same,blob_800f8d9c
-game,0x80100B8C,0x80100D24,408,func_80100B8C,,unknown,none,unmatched,,,,,,,16,,6,0,data:game,address-taken,same,blob_800f8d9c
+game,0x80100564,0x80100B8C,1576,func_80100564,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,17,,12,0,data:game,address-taken,same,blob_800f8d9c
+game,0x80100B8C,0x80100D24,408,func_80100B8C,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,6,0,data:game,address-taken,same,blob_800f8d9c
 game,0x80100D24,0x80100D30,12,func_80100D24,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80100D24.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_80100d24
 game,0x80100D30,0x80100D5C,44,callback_init,,game_loop,weak: decomp src/game/game.c (catch-all draft file) defines callback_init,matched,SFRush2049-decomp/src/blob/callback_init.c,,,,,,2,,1,0,data:game,address-taken,same,blob_80100d24
 game,0x80100D5C,0x80100E58,252,func_80100D5C,,unknown,none,unmatched,,,,,yes,,0,,0,6,,called,same,blob_80100d24
@@ -1815,48 +1815,48 @@ game,0x80101904,0x80101D84,1152,func_80101904,,unknown,none,unmatched,,,,,,,16,,
 game,0x80101D84,0x8010221C,1176,func_80101D84,,modes,gamecore/modes/STATUS.md,unmatched,,note,gamecore/modes/STATUS.md:28,,,,16,,9,1,,called,same,blob_80100d24
 game,0x8010221C,0x80102440,548,func_8010221C,,unknown,none,unmatched,,,,,,,17,,11,1,,called,same,blob_80100d24
 game,0x80102448,0x80102980,1336,func_80102448,,unknown,none,unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
-game,0x80102980,0x80102F30,1456,func_80102980,,unknown,none,unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
+game,0x80102980,0x80102F30,1456,func_80102980,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
 game,0x80102F30,0x80103D18,3560,func_80102F30,,unknown,none,unmatched,,,,,,,18,,12,0,data:game,address-taken,same,blob_80100d24
-game,0x80103D28,0x801046FC,2516,func_80103D28,,unknown,none,unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
+game,0x80103D28,0x801046FC,2516,func_80103D28,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
 game,0x80104A58,0x80104B14,188,highscore_entry_anim,,objects,name:highscore_entry_anim~/anim/,unmatched,,,,,,,7,,3,0,,no-ref-found,absent,blob_80100d24
-game,0x80104B14,0x80105478,2404,func_80104B14,,unknown,none,unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
-game,0x80105480,0x80105B74,1780,func_80105480,,unknown,none,unmatched,,,,,,,17,,12,0,data:game,address-taken,same,blob_80100d24
+game,0x80104B14,0x80105478,2404,func_80104B14,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
+game,0x80105480,0x80105B74,1780,func_80105480,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,17,,12,0,data:game,address-taken,same,blob_80100d24
 game,0x80105B74,0x80105DA8,564,func_80105B74,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80105B74.c,,,,,,1,,1,0,data:game,address-taken,same,blob_80100d24
 game,0x80105DA8,0x80105EA8,256,func_80105DA8,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80105DA8.c,,,,,,2,,1,0,data:game,address-taken,same,blob_80100d24
-game,0x80105EA8,0x80106874,2508,func_80105EA8,,unknown,none,unmatched,,,,,,,16,,10,0,data:game,address-taken,same,blob_80100d24
-game,0x80106874,0x80106B3C,712,func_80106874,,unknown,none,unmatched,,,,,,,16,,9,0,data:game,address-taken,same,blob_80100d24
+game,0x80105EA8,0x80106874,2508,func_80105EA8,,hud,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,10,0,data:game,address-taken,same,blob_80100d24
+game,0x80106874,0x80106B3C,712,func_80106874,,hud,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,9,0,data:game,address-taken,same,blob_80100d24
 game,0x80106B3C,0x80106D94,600,func_80106B3C,,unknown,none,unmatched,,,,,,,16,,7,0,data:game,address-taken,same,blob_80100d24
-game,0x80106D94,0x801073D8,1604,func_80106D94,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80106D94.c,,,,,,2,,1,0,data:game,address-taken,same,blob_80100d24
+game,0x80106D94,0x801073D8,1604,func_80106D94,,hud,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_80106D94.c,,,,,,2,,1,0,data:game,address-taken,same,blob_80100d24
 game,0x801073D8,0x8010761C,580,checkpoint_hit,,race,name:checkpoint_hit~/checkpoint/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,16,,6,0,data:game,address-taken,same,blob_80100d24
 game,0x8010761C,0x80107AEC,1232,lap_complete,hud_draw_race_timer,hud,gamecore/hud/STATUS.md,draft-c,SFRush2049-decomp/src/game/game.c,validated,gamecore/hud/STATUS.md:9; gamecore/hud/hud.c; gamecore/hud/hud.h,,,,16,,8,0,data:game,address-taken,same,blob_80100d24
 game,0x80107AEC,0x80107AF4,8,func_80107AEC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80107AEC.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_80100d24
 game,0x80107AF4,0x80107EDC,1000,race_finish,,race,name:race_finish~/race_/,draft-c,SFRush2049-decomp/src/game/game.c,,,,,,16,,9,0,data:game,address-taken,same,blob_80100d24
-game,0x80107EDC,0x80108154,632,func_80107EDC,,unknown,none,unmatched,,,,,,,16,,6,0,data:game,address-taken,same,blob_80100d24
-game,0x80108154,0x801084D4,896,func_80108154,,unknown,none,unmatched,,,,,,,16,,7,0,data:game,address-taken,same,blob_80100d24
+game,0x80107EDC,0x80108154,632,func_80107EDC,,hud,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,6,0,data:game,address-taken,same,blob_80100d24
+game,0x80108154,0x801084D4,896,func_80108154,,hud,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,7,0,data:game,address-taken,same,blob_80100d24
 game,0x801084D4,0x80108AB0,1500,func_801084D4,,unknown,none,unmatched,,,,,,,16,,9,0,data:game,address-taken,same,blob_80100d24
-game,0x80108AB0,0x80108DA8,760,func_80108AB0,,unknown,none,unmatched,,,,,,,16,,7,0,data:game,address-taken,same,blob_80100d24
+game,0x80108AB0,0x80108DA8,760,func_80108AB0,,hud,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,7,0,data:game,address-taken,same,blob_80100d24
 game,0x80108DA8,0x80108F40,408,func_80108DA8,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80108DA8.c,,,,,,4,,2,0,data:game,address-taken,same,blob_80100d24
-game,0x80108F40,0x80109468,1320,func_80108F40,,unknown,none,unmatched,,,,,,,5,,4,0,data:game,address-taken,same,blob_80100d24
+game,0x80108F40,0x80109468,1320,func_80108F40,,hud,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,5,,4,0,data:game,address-taken,same,blob_80100d24
 game,0x80109468,0x80109A60,1528,func_80109468,,hud,gamecore/hud/STATUS.md,matched,SFRush2049-decomp/src/blob/func_80109468.c,validated-partial,gamecore/hud/STATUS.md:7; gamecore/hud/hud.c; gamecore/hud/hud.h,,,,4,,2,0,data:game,address-taken,same,blob_80100d24
-game,0x80109A60,0x80109F54,1268,func_80109A60,,unknown,none,matched,SFRush2049-decomp/src/blob/func_80109A60.c,,,,,,5,,2,0,data:game,address-taken,same,blob_80100d24
-game,0x80109F54,0x8010A534,1504,func_80109F54,,unknown,none,unmatched,,,,,,,16,,8,0,data:game,address-taken,same,blob_80100d24
+game,0x80109A60,0x80109F54,1268,func_80109A60,,hud,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_80109A60.c,,,,,,5,,2,0,data:game,address-taken,same,blob_80100d24
+game,0x80109F54,0x8010A534,1504,func_80109F54,,hud,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,8,0,data:game,address-taken,same,blob_80100d24
 game,0x8010A53C,0x8010A7A4,616,func_8010A53C,,unknown,none,unmatched,,,,,,,16,,6,0,data:game,address-taken,same,blob_80100d24
-game,0x8010A7A4,0x8010A8D0,300,func_8010A7A4,,unknown,none,provisional,SFRush2049-decomp/cloud/work/ipa-groups/dot_menu_row_caller_20261005,,,,,,7,,2,2,,called,same,blob_80100d24
-game,0x8010A8D0,0x8010AEAC,1500,func_8010A8D0,,unknown,none,unmatched,,,,,,,20,,11,1,,called,same,blob_80100d24
-game,0x8010AEAC,0x8010B520,1652,func_8010AEAC,,unknown,none,unmatched,,,,,,,21,,12,0,data:game,address-taken,same,blob_80100d24
+game,0x8010A7A4,0x8010A8D0,300,func_8010A7A4,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",provisional,SFRush2049-decomp/cloud/work/ipa-groups/dot_menu_row_caller_20261005,,,,,,7,,2,2,,called,same,blob_80100d24
+game,0x8010A8D0,0x8010AEAC,1500,func_8010A8D0,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,20,,11,1,,called,same,blob_80100d24
+game,0x8010AEAC,0x8010B520,1652,func_8010AEAC,,frontend,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,21,,12,0,data:game,address-taken,same,blob_80100d24
 game,0x8010B520,0x8010B528,8,func_8010B520,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8010B520.c,,,,yes,,0,,0,0,,no-ref-found,same,blob_80100d24
 game,0x8010B528,0x8010B560,56,struct_callback_init,,game_loop,weak: decomp src/game/game.c (catch-all draft file) defines struct_callback_init,matched,SFRush2049-decomp/src/blob/struct_callback_init.c,,,,,,2,,1,0,data:game,address-taken,same,blob_80100d24
 game,0x8010B560,0x8010B5D0,112,state_update_global,,game_loop,name:state_update_global~/state/,matched,SFRush2049-decomp/src/blob/state_update_global.c,,,,,,2,,1,0,data:game,address-taken,same,blob_80100d24
-game,0x8010B5D0,0x8010B7FC,556,func_8010B5D0,,unknown,none,unmatched,,,,,,,16,,9,0,data:game,address-taken,same,blob_80100d24
-game,0x8010B7FC,0x8010B9C8,460,func_8010B7FC,,unknown,none,unmatched,,,,,,,16,,9,0,data:game,address-taken,same,blob_80100d24
+game,0x8010B5D0,0x8010B7FC,556,func_8010B5D0,,hud,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,9,0,data:game,address-taken,same,blob_80100d24
+game,0x8010B7FC,0x8010B9C8,460,func_8010B7FC,,frontend,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,16,,9,0,data:game,address-taken,same,blob_80100d24
 game,0x8010B9C8,0x8010BC84,700,func_8010B9C8,,unknown,none,unmatched,,,,,,,16,,9,0,data:game,address-taken,same,blob_80100d24
 game,0x8010BC84,0x8010C024,928,func_8010BC84,,unknown,none,unmatched,,,,,,,16,,9,0,data:game,address-taken,same,blob_80100d24
-game,0x8010C02C,0x8010C2E4,696,func_8010C02C,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8010C02C.c,,,,,,3,,3,0,data:game,address-taken,same,blob_80100d24
-game,0x8010C2E4,0x8010C448,356,func_8010C2E4,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8010C2E4.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_80100d24
+game,0x8010C02C,0x8010C2E4,696,func_8010C02C,,objects,"lane attribution (high): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_8010C02C.c,,,,,,3,,3,0,data:game,address-taken,same,blob_80100d24
+game,0x8010C2E4,0x8010C448,356,func_8010C2E4,,camera,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_8010C2E4.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_80100d24
 game,0x8010C448,0x8010C588,320,func_8010C448,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8010C448.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_80100d24
 game,0x8010C588,0x8010C6C8,320,func_8010C588,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8010C588.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_80100d24
 game,0x8010C6C8,0x8010C7CC,260,steering_apply,,game_loop,weak: decomp src/game/game.c (catch-all draft file) defines steering_apply,matched,SFRush2049-decomp/src/blob/steering_apply.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_80100d24
-game,0x8010C7CC,0x8010C7E4,24,func_8010C7CC,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8010C7CC.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_80100d24
+game,0x8010C7CC,0x8010C7E4,24,func_8010C7CC,,objects,"lane attribution (low): tools/plan/inventory/attribution.tsv, docs/110",matched,SFRush2049-decomp/src/blob/func_8010C7CC.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_80100d24
 game,0x8010C7F4,0x8010C974,384,func_8010C7F4,,battle,gamecore/battle/STATUS.md,matched,SFRush2049-decomp/src/blob/func_8010C7F4.c,validated,gamecore/battle/STATUS.md:41; gamecore/battle/src/battle_main.c,,,,7,,3,0,data:game,address-taken,same,blob_80100d24
 game,0x8010C974,0x8010D3C0,2636,func_8010C974,,battle,gamecore/battle/STATUS.md,unmatched,,not-ported,gamecore/battle/STATUS.md:54,,,,7,,11,0,data:game,address-taken,same,blob_80100d24
 game,0x8010D3C0,0x8010D680,704,func_8010D3C0,,battle,gamecore/battle/STATUS.md,unmatched,,validated,gamecore/battle/STATUS.md:40; gamecore/battle/src/battle_main.c,,,,7,,3,0,data:game,address-taken,same,blob_80100d24
@@ -1876,7 +1876,7 @@ game,0x8010E8B4,0x8010EA08,340,func_8010E8B4,,ai,decomp docs/ai_maxpath_mapping.
 game,0x8010EA08,0x8010F210,2056,func_8010EA08,,unknown,none,unmatched,,,,,,,16,,15,1,,called,same,blob_8010e0fc
 game,0x8010F218,0x8010FBA4,2444,func_8010F218,,unknown,none,unmatched,,,,,,,17,,11,0,data:game,address-taken,same,blob_8010e0fc
 game,0x8010FBB4,0x8010FBE0,44,sync_acquire_menu,,frontend,name:sync_acquire_menu~/menu/,matched,SFRush2049-decomp/src/blob/sync_acquire_menu.c,,,,,,5,,1,0,data:game,address-taken,same,blob_8010e0fc
-game,0x8010FBE0,0x8010FC60,128,func_8010FBE0,,unknown,none,unmatched,,,,,,,5,,2,0,data:game,address-taken,same,blob_8010e0fc
+game,0x8010FBE0,0x8010FC60,128,func_8010FBE0,,audio,"lane attribution (medium): tools/plan/inventory/attribution.tsv, docs/110",unmatched,,,,,,,5,,2,0,data:game,address-taken,same,blob_8010e0fc
 game,0x8010FC60,0x8010FC70,16,func_8010FC60,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8010FC60.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_8010e0fc
 game,0x8010FC70,0x8010FC80,16,func_8010FC70,,unknown,none,matched,SFRush2049-decomp/src/blob/func_8010FC70.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_8010e0fc
 game,0x8010FC80,0x8010FCC0,64,resource_alloc_init,,memory_res,name:resource_alloc_init~/resource/,matched,SFRush2049-decomp/src/blob/resource_alloc_init.c,,,,,,6,,2,0,data:game,address-taken,same,blob_8010e0fc

@@ -71,6 +71,7 @@ image	addr	level	name	source
 *	0x800C5644	V3	phys_face_contact	docs/067-physai-physics-ai-v3.md:288
 *	0x800C6404	V3	phys_wheel_pre_pass	docs/067-physai-physics-ai-v3.md:174
 *	0x800C6AA0	V3	phys_wheel_force	docs/067-physai-physics-ai-v3.md:175
+*	0x800C7EC8	V3	func_800C7EC8	docs/110-lane-unattributed.md:84
 *	0x800C8B8C	V3	hud_setup	docs/096-lane-b-evidence.md:89
 *	0x800CCFC8	LANE	unl_name_cheat	docs/054-unlocks-cheats.md:30
 *	0x800CD01C	LANE	unl_name_cheat	docs/054-unlocks-cheats.md:30
@@ -142,9 +143,12 @@ image	addr	level	name	source
 *	0x80100E58	V3	results_standings_race_draw	docs/106-lane-L.md:84
 *	0x80101904	V3	func_80101904	docs/105-post-race-ports.md:43
 *	0x80102448	V3	func_80102448	docs/105-post-race-ports.md:42
+*	0x80102980	V3	func_80102980	docs/110-lane-unattributed.md:81
 *	0x80102F30	V3	results_laptimes_draw	docs/106-lane-L.md:85
+*	0x80103D28	V3	func_80103D28	docs/110-lane-unattributed.md:82
 *	0x80104704	V3	func_80104704	docs/105-post-race-ports.md:41
 *	0x80104A58	V3	highscore_entry_anim	docs/105-post-race-ports.md:49
+*	0x80104B14	V3	func_80104B14	docs/110-lane-unattributed.md:83
 *	0x8010761C	V3	hud_race_clock	docs/096-lane-b-evidence.md:168
 *	0x8010BC84	V3	func_8010BC84	docs/105-post-race-ports.md:44
 *	0x8010C7F4	V2	battle_mine_trigger	gamecore/battle/STATUS.md:45 (V2 per docs/068 sec. 8)

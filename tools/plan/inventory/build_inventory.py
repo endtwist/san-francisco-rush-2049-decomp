@@ -468,6 +468,20 @@ SRC_GAME_FILE = {
 WEAK_SRC_GAME = {"game", "init", "state"}
 MUSYX_RANGE = (0x8000F680, 0x800277D0)
 
+
+def load_lane_attr():
+    """attribution.tsv (docs/110): hand attribution of functions no rule above classifies, with the evidence
+    (callers / callees / data touched) per row. Applied after every automatic rule except the neighbour guess."""
+    out = {}
+    p = HERE / "attribution.tsv"
+    if p.exists():
+        for r in csv.DictReader(p.open(), delimiter="\t"):
+            out[(r["image"], int(r["addr"], 16))] = (r["subsystem"], f"lane attribution ({r['confidence']}): tools/plan/inventory/attribution.tsv, docs/110")
+    return out
+
+
+LANE_ATTR = load_lane_attr()
+
 PROGRESS_CAT = {"libultra_os": "libultra", "libultra_gu": "libultra",
                 "timer_queue": "libultra", "inflate": "inflate", "libgcc": "libgcc",
                 "libm": "libm", "libc": "libc", "scheduler": "boot_sched",
@@ -901,6 +915,8 @@ def main():
             sub, prov_s = "frontend", "image (ovl1 = front-end module, doc 040)"
         if not sub and r["image"] == "ovl2":
             sub, prov_s = "battle", "image (ovl2 = battle HUD module, doc 040)"
+        if not sub and (r["image"], r["addr"]) in LANE_ATTR:
+            sub, prov_s = LANE_ATTR[(r["image"], r["addr"])]
         r["subsystem"] = sub or ""
         r["subsystem_provenance"] = prov_s or ""
     # neighbor propagation (low confidence) inside the game image
@@ -911,7 +927,7 @@ def main():
                 continue
             def strong(x):
                 pv = x["subsystem_provenance"]
-                return x["subsystem"] and not pv.startswith(("neighbors", "weak:", "image"))
+                return x["subsystem"] and not pv.startswith(("neighbors", "weak:", "image", "lane attribution"))
             prev = next((seq[j]["subsystem"] for j in range(i - 1, -1, -1) if strong(seq[j])), None)
             nxt = next((seq[j]["subsystem"] for j in range(i + 1, len(seq)) if strong(seq[j])), None)
             if prev and prev == nxt:
@@ -1062,7 +1078,7 @@ def write_summary(rows, recon, static_cov, opaque, ovl1_meta, ovl2_meta, blob_lo
       "(not game/init/state.c) defining the name > name keyword > decomp docs/*_mapping.md address mention > "
       "`weak:` src/game/game|init|state.c catch-all drafts > `weak:` static MusyX address range "
       "(docs/046 line 42, 'incl. libultra') > lock group name > image default (ovl1 = frontend, ovl2 = "
-      "battle) > both nearest strongly-classified neighbours agree (low confidence) > unknown. STATUS rows "
+      "battle) > lane attribution (attribution.tsv, evidence per row, docs/110) > both nearest strongly-classified neighbours agree (low confidence) > unknown. STATUS rows "
       "that are verdicts (\"NOT TRACK: ...\") do not assign their directory.\n")
     for img in IMAGE_ORDER:
         rs = by_img[img]

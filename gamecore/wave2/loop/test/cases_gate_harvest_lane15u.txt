@@ -1,0 +1,14 @@
+# gamecore/wave2/loop/test/cases_gate_harvest_lane15u.txt — DESIGNED lines, batch 15 lane U (unattributed functions, docs/110).
+# Real dumps (battle / frontend fixtures, m64ctl dumps, emulator entry captures) with deliberate argument / register /
+# memory edits applied identically to ROM (mipsi) and port; kept only because they agree. Scratch structures at
+# 0x80400000 (unused by these functions' callers in the dumps); words a wrong store or a wrong address would hit are
+# poisoned (5A / A5). Each comment names the branch outcome or the surviving mutant the line is aimed at.
+# Gating (tools/port/w2_evidence.sh globs test/cases_gate_harvest_*.txt).
+capture arb_rate_set ${M64CTL}/a1.bin 800A5A40 1 0 regs=a0:1  # view descriptor 1 (index * 72 above the table base)
+capture arb_rate_set ${M64CTL}/ai_live.bin 800A5A40 1 0 regs=a0:2  # view descriptor 2
+capture func_800B9740 ${M64CTL}/fr_1500.bin 800BAAA0 1 0 patch=h:801407F0:0064,b:801407F8:00,h:8034A436:7D00  # 100 primary vertices, no ranges; vertex 100 (the first non-primary) at x = 32000
+capture func_800B9740 ${M64CTL}/ai_live.bin 800BAAA0 1 0 patch=h:801407F0:0000,b:801407F8:01,w:801407FC:80400000,b:80400000:01,h:8040000A:0001,w:8040000C:8034A1FC  # no primary vertex, one kind-1 range starting exactly at vertex 5 (count 1)
+capture func_800B9740 ${M64CTL}/fr_1800.bin 800BAAA0 1 0 patch=h:801407F0:0000,b:801407F8:02,w:801407FC:80400000,b:80400000:01,h:8040000A:0002,w:8040000C:8034A1FC,b:80400010:02,h:8040001A:0003,w:8040001C:8034A1DE  # range 0 kind 1 from vertex 5 (2 vertices), range 1 kind 2 (ignored)
+direct func_8010A7A4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz -1 160 100 0x8011F70C 0x8011F71C poke=0x80149438:4:0x80380000,0x80116D0C:4:0,0x80116D9C:2:0xFFFF args=a0,s1,s2,s3,s4  # row -1 selected (0x80116D9C = -1, s16): highlighted
+direct func_8010A7A4 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1 40 60 0x8011F70C 0x8011F71C poke=0x80149438:4:0x80380000,0x80116D0C:4:1,0x80116554:4:0x3FC90FDB args=a0,s1,s2,s3,s4  # sliding row 1 at exactly the 0x801248D4 limit: not <, highlight colour
+direct func_8010A7A4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 40 60 0x8011F70C 0x8011F71C poke=0x80149438:4:0x80380000,0x80116D0C:4:1,0x80116554:4:0x3FC90FDA args=a0,s1,s2,s3,s4  # just below the limit: normal colour

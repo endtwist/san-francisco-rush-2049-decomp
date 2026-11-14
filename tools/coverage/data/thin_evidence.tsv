@@ -22,6 +22,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x800B71A0	wave1	sound_pitch_diff_halved	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800F8754	wave2/musyx	audio_update_d	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800FB234	wave1	vsync_wait	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
+0x8010FBE0	wave2/world	func_8010FBE0	1/1	1	1	2	2	100.0	1 counted mutant (< 3)	running	True	True	False
 0x80014CAC	wave2/musyx	func_80014CAC	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800152A8	wave2/musyx	func_800152A8	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x80016E68	wave2/musyx	func_80016E68	2/2	2	1	3	3	100.0	2 counted mutants (< 3)	running	True	True	False

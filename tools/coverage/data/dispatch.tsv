@@ -161,6 +161,10 @@ addr	name	sig	ret	origin	tier
 0x80101904	func_80101904		v	h	hand
 0x8010BC84	func_8010BC84	i	i	h	hand
 0x803A5948	fe_cir_draw	i	i	A	hand
+0x80102980	func_80102980		v	h	hand
+0x80103D28	func_80103D28		v	h	hand
+0x80104B14	func_80104B14		v	h	hand
+0x800C7EC8	func_800C7EC8	i	i	h	hand
 0x800D3430	race_branch_remap	iiiii	i	h	hand
 0x800D2FA8	race_branch_map	iiiiii	i	h	hand
 0x800E5D64	race_replay_step	ii	i	h	hand

@@ -251,7 +251,7 @@ LANE_OF = [('gamecore/ported/hand/hand_adapters.c', 'race'), ('gamecore/ported/h
            ('gamecore/ported/hand/battle_adapters.c', 'battle'), ('gamecore/battle/', 'battle'), ('docs/068', 'battle'),
            ('gamecore/ported/hand/raceframe_adapters.c', 'raceframe'), ('docs/082', 'raceframe+fe10'),
            ('gamecore/ported/hand/fe10_adapters.c', 'fe10'), ('gamecore/frontend/fe10_', 'fe10'), ('docs/076', 'fe10'),
-           ('docs/105', 'fe10'),
+           ('docs/105', 'fe10'), ('docs/110', 'fe10'),
            ('gamecore/ported/hand/crash10_adapters.c', 'crash10'), ('docs/078', 'crash10'),
            ('gamecore/ported/hand/snapfree_adapters.c', 'load'), ('gamecore/ported/hand/load10_adapters.c', 'load'),
            ('docs/075', 'load'), ('gamecore/ported/hand/render_adapters.c', 'render'),

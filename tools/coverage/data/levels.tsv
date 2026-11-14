@@ -682,7 +682,7 @@ game	0x8008A38C	func_8008A38C	V2	report:wave1	967084	-	counter
 game	0x8008A3E4	func_8008A3E4	V2	report:wave1	6507659	-	counter
 game	0x8008A46C	func_8008A46C	V2	report:wave1	571769	-	counter
 game	0x8008A644	func_8008A644	V3	report:wave1	348119	-	counter
-game	0x8008A6A4	func_8008A6A4	VACUOUS	report:wave1	0	-	-
+game	0x8008A6A4	func_8008A6A4	V3	report:wave1	0	-	-
 game	0x8008A6D0	sync_release_video	NOMUT	report:wave1	0	a	-
 game	0x8008A6FC	func_8008A6FC	EMPTY	report:wave1	0	a	-
 game	0x8008A704	func_8008A704	V2	report:wave1	77444	-	counter
@@ -691,7 +691,7 @@ game	0x8008A77C	audio_queue_process	V1	report:wave1	0	-	blind-spot (docs/083 cla
 game	0x8008AA20	controller_rumble_thunk	NOMUT	report:wave1	0	a	-
 game	0x8008AA40	dma_wait_complete	V1	report:wave1	0	-	blind-spot (docs/083 class f)
 game	0x8008ABE4	func_8008ABE4	VACUOUS	report:wave1	206709	-	counter
-game	0x8008AC74	task_complete_signal	V2	report:wave1	0	-	blind-spot (docs/083 class f)
+game	0x8008AC74	task_complete_signal	V3	report:wave1	0	-	blind-spot (docs/083 class f)
 game	0x8008AD04	func_8008AD04	V3	report:wave1	3863193	-	counter
 game	0x8008AD48	race_load_cmp_name4	V3	lane:docs/106-lane-L.md:63	71	-	counter
 game	0x8008AD6C	func_8008AD6C	V3	report:wave2/loop	0	-	-
@@ -757,7 +757,7 @@ game	0x80090228	sound_call_simple	NOMUT	report:wave1	0	-	-
 game	0x80090254	sound_call_minimal	NOMUT	report:wave1	3886	-	counter
 game	0x80090284	func_80090284	V3	report:wave1	3026	-	counter
 game	0x80090308	func_80090308	V3	report:wave2/loop	65	-	counter
-game	0x80090770	func_80090770	V1	report:wave1	0	-	-
+game	0x80090770	func_80090770	V3	report:wave1	0	-	-
 game	0x8009079C	entity_transform_apply	V3	report:wave1	2391	-	counter
 game	0x800908A0	entity_physics_update	V1	report:wave2/vehicle	2108	-	counter
 game	0x80090B68	entity_collision_detect	V3	report:wave1	918	-	counter
@@ -772,10 +772,10 @@ game	0x80091BA8	func_80091BA8	V3	report:wave1	5002199	-	counter
 game	0x80091BFC	func_80091BFC	EMPTY	report:wave1	0	a	-
 game	0x80091C04	scheduler_recv	V3	report:wave1	252869	-	counter
 game	0x80091CA4	entity_transform_calc	V3	report:wave1	2204174	-	counter
-game	0x80091E5C	client_sync	V2	report:wave1	140939	-	counter
+game	0x80091E5C	client_sync	V3	report:wave1	140939	-	counter
 game	0x80091F34	entity_hierarchy_update	V3	report:wave1	0	a	-
-game	0x80091FBC	func_80091FBC	V1	report:wave1	801052	-	counter
-game	0x8009211C	func_8009211C	V1	report:wave1	793280	-	counter
+game	0x80091FBC	func_80091FBC	V3	report:wave1	801052	-	counter
+game	0x8009211C	func_8009211C	V3	report:wave1	793280	-	counter
 game	0x80092278	func_80092278	V3	report:wave1	6312	-	counter
 game	0x80092360	entity_flags_apply	V3	report:wave1	2093	-	counter
 game	0x80092484	func_80092484	V3	report:wave1	158588	-	counter
@@ -954,7 +954,7 @@ game	0x800A2CE4	set_catchup	VACUOUS	report:wave1	0	a	-
 game	0x800A2D0C	no_catchup	V3	report:wave1	1	-	counter
 game	0x800A2D44	func_800A2D44	EMPTY	report:wave1	0	a	-
 game	0x800A2D4C	track_process_main	UNTESTED	report:wave2/ui	1	-	counter
-game	0x800A3424	func_800A3424	V2	report:wave1	33	-	counter
+game	0x800A3424	func_800A3424	V3	report:wave1	33	-	counter
 game	0x800A3508	func_800A3508	V3	report:wave1	4300	-	counter
 game	0x800A3518	func_800A3518	V3	report:wave1	7726	-	counter
 game	0x800A3598	func_800A3598	VACUOUS	report:wave1	0	a	-
@@ -965,7 +965,7 @@ game	0x800A361C	func_800A361C	V3	report:wave1	14813	-	counter
 game	0x800A3640	func_800A3640	V1	report:wave2/loop	67	-	counter
 game	0x800A370C	func_800A370C	V3	report:wave1	0	a	-
 game	0x800A371C	func_800A371C	EMPTY	report:wave1	0	a	-
-game	0x800A3724	func_800A3724	V2	report:wave2/world	126	-	counter
+game	0x800A3724	func_800A3724	V3	report:wave2/world	126	-	counter
 game	0x800A377C	track_render_process	V1	report:wave2/ui	77444	-	counter
 game	0x800A43FC	func_800A43FC	V3	report:wave1	12316	-	counter
 game	0x800A44D0	func_800A44D0	NOMUT	report:wave1	0	a	-
@@ -976,7 +976,7 @@ game	0x800A464C	func_800A464C	V3	report:wave1	10111	-	counter
 game	0x800A46CC	func_800A46CC	V3	report:wave1	0	a	-
 game	0x800A473C	func_800A473C	V3	report:wave1	459437	-	counter
 game	0x800A4770	func_800A4770	V3	report:wave1	162	-	counter
-game	0x800A47C0	func_800A47C0	V1	report:wave1	24	-	counter
+game	0x800A47C0	func_800A47C0	V3	report:wave1	24	-	counter
 game	0x800A48BC	func_800A48BC	NOMUT	report:wave1	0	a	-
 game	0x800A48C8	audio_start	V2	report:wave1	179480	-	counter
 game	0x800A4934	sound_init	V3	report:wave1	179974	-	counter
@@ -1002,7 +1002,7 @@ game	0x800A553C	func_800A553C	V3	report:wave1	0	a	-
 game	0x800A5560	func_800A5560	NOMUT	report:wave1	0	a	-
 game	0x800A557C	func_800A557C	V2	report:wave1	5835	-	counter
 game	0x800A5744	exhaust_smoke_effect	V3	report:wave1	1945	-	counter
-game	0x800A5908	arb_rate_set	V2	report:wave2/loop	1945	-	counter
+game	0x800A5908	arb_rate_set	V3	report:wave2/loop	1945	-	counter
 game	0x800A5A40	func_800A5A40	V1	report:wave2/loop	1005	-	counter
 game	0x800A5B3C	func_800A5B3C	V3	report:wave1	86	-	counter
 game	0x800A5BB0	func_800A5BB0	EMPTY	report:wave1	0	a	-
@@ -1016,14 +1016,14 @@ game	0x800A6244	brake_light_update	V3	lane:docs/096-lane-b-evidence.md:88	229362
 game	0x800A6404	car_render_full	V1	report:wave2/vehicle	39	-	counter
 game	0x800A6BE4	wheel_render_full	V1	report:wave2/vehicle	180532	-	counter
 game	0x800A73FC	func_800A73FC	V2	report:wave1	0	a	-
-game	0x800A7428	func_800A7428	V1	report:wave1	0	-	-
+game	0x800A7428	func_800A7428	V3	report:wave1	0	-	-
 game	0x800A7480	func_800A7480	V3	report:wave2/world	713	-	counter
 game	0x800A7508	viewport_scale	V1	report:wave1	0	-	-
 game	0x800A7830	func_800A7830	V3	report:wave1	0	a	-
 game	0x800A785C	func_800A785C	V3	report:wave1	0	a	-
 game	0x800A7884	func_800A7884	VACUOUS	report:wave1	0	a	-
 game	0x800A78B0	func_800A78B0	V3	report:wave1	0	a	-
-game	0x800A78BC	func_800A78BC	V2	report:wave1	91802	-	counter
+game	0x800A78BC	func_800A78BC	V3	report:wave1	91802	-	counter
 game	0x800A79B8	func_800A79B8	V3	report:wave1	0	-	-
 game	0x800A79DC	func_800A79DC	V3	report:wave1	0	a	-
 game	0x800A79F4	func_800A79F4	V3	report:wave2/loop	5261	-	counter
@@ -1202,7 +1202,7 @@ game	0x800B61A8	func_800B61A8	V3	report:wave1	37	-	counter
 game	0x800B61FC	audio_doppler_full	V1	report:wave2/musyx	184574	-	counter
 game	0x800B65B4	render_helper	V1	report:wave1	1653549	-	counter
 game	0x800B669C	func_800B669C	V3	report:wave1	160704	-	counter
-game	0x800B66B0	func_800B66B0	V1	report:wave2/world	4534133	-	counter
+game	0x800B66B0	func_800B66B0	V3	report:wave2/world	4534133	-	counter
 game	0x800B6748	func_800B6748	V3	report:wave1	192406	-	counter
 game	0x800B6788	audio_doppler_calc	V1	report:wave2/musyx	4534133	-	counter
 game	0x800B6BEC	menu_input_process	V2	report:wave2/ui	4534133	-	counter
@@ -1237,7 +1237,7 @@ game	0x800B9284	func_800B9284	V2	report:wave1	68	-	counter
 game	0x800B930C	func_800B930C	V3	report:wave1	0	a	-
 game	0x800B9338	func_800B9338	V2	report:wave1	2746577	-	counter
 game	0x800B93A8	physics_response	V3	report:wave2/vehicle	145	-	counter
-game	0x800B9740	func_800B9740	V2	report:wave2/loop	143	-	counter
+game	0x800B9740	func_800B9740	V3	report:wave2/loop	143	-	counter
 game	0x800B98D8	func_800B98D8	V3	report:wave1	2943	-	counter
 game	0x800B9A0C	physics_velocity_clamp	V3	report:wave1	1132	-	counter
 game	0x800B9B64	func_800B9B64	V1	report:wave1	2264	-	counter
@@ -1262,7 +1262,7 @@ game	0x800BB7F4	func_800BB7F4	V3	report:wave1	71	-	counter
 game	0x800BB834	camera_lerp_position	V3	report:wave1	71	-	counter
 game	0x800BB9B0	race_load_venue	V3	lane:docs/106-lane-L.md:60	2336	-	counter
 game	0x800BC1E8	player_flag_clear_process	NOMUT	report:wave1	0	a	-
-game	0x800BC21C	func_800BC21C	V2	report:wave1	1764369	-	counter
+game	0x800BC21C	func_800BC21C	V3	report:wave1	1764369	-	counter
 game	0x800BC2BC	camera_dolly	V3	report:wave1	2230916	-	counter
 game	0x800BCBB8	camera_follow_target	V2	report:wave1	2230916	-	counter
 game	0x800BCEE4	phys_contact_impulse	V3	lane:docs/067-physai-physics-ai-v3.md:176	2230916	-	counter
@@ -1283,7 +1283,7 @@ game	0x800BE744	func_800BE744	V3	report:wave1	310	-	counter
 game	0x800BE7BC	race_position_update	V1	report:wave2/vehicle	57937	-	counter
 game	0x800BE9A0	music_fade	V3	report:wave1	16979	-	counter
 game	0x800BE9E8	text_printf / music_tempo_adjust	V3	lane:docs/096-lane-b-evidence.md:170	165154	-	counter
-game	0x800BEA30	func_800BEA30	VACUOUS	report:wave1	0	-	-
+game	0x800BEA30	func_800BEA30	NOMUT	report:wave1	0	-	-
 game	0x800BEA3C	func_800BEA3C	V3	report:wave1	111792	-	counter
 game	0x800BEA58	func_800BEA58	V3	report:wave1	0	a	-
 game	0x800BEA6C	func_800BEA6C	V3	report:wave1	0	a	-
@@ -1333,7 +1333,7 @@ game	0x800C4180	func_800C4180	V3	report:wave1	448	-	counter
 game	0x800C4200	camera_trigger_check	V3	report:wave1	648	-	counter
 game	0x800C46D0	camera_follow_path	V1	report:wave2/vehicle	448	-	counter
 game	0x800C4C9C	func_800C4C9C	V3	report:wave1	317	-	counter
-game	0x800C4CF8	func_800C4CF8	V2	report:wave1	300	-	counter
+game	0x800C4CF8	func_800C4CF8	V3	report:wave1	300	-	counter
 game	0x800C4F68	func_800C4F68	V1	report:wave2/vehicle	457	-	counter
 game	0x800C54F0	func_800C54F0	V3	report:wave1	1	-	counter
 game	0x800C55E4	battle_kill_credit	V3	lane:docs/068-battle-completion.md:383	0	-	-
@@ -1352,7 +1352,7 @@ game	0x800C760C	draw_number	V3	report:wave1	1469	-	counter
 game	0x800C77C4	func_800C77C4	V3	report:wave1	141	-	counter
 game	0x800C7818	draw_speedometer	UNTESTED	report:wave2/ui	0	-	-
 game	0x800C7EC0	func_800C7EC0	EMPTY	report:wave1	0	a	-
-game	0x800C7EC8	func_800C7EC8	UNPORTED	-	0	-	-
+game	0x800C7EC8	func_800C7EC8	V3	lane:docs/110-lane-unattributed.md:84	0	-	-
 game	0x800C813C	func_800C813C	V1	report:wave2/loop	77416	-	counter
 game	0x800C84C0	player_mode_set	V3	report:wave1	336	-	counter
 game	0x800C84FC	hud_speed_display	V3	report:wave1	31	-	counter
@@ -1546,8 +1546,8 @@ game	0x800DC120	func_800DC120	V3	report:wave1	1	-	counter
 game	0x800DC1AC	func_800DC1AC	V3	report:wave1	11	-	counter
 game	0x800DC248	championship_standings	V2	report:wave1	0	-	-
 game	0x800DC3F8	tournament_trophy_award	V2	report:wave1	1	-	counter
-game	0x800DC57C	func_800DC57C	V1	report:wave1	0	-	-
-game	0x800DC628	func_800DC628	V2	report:wave1	1	-	counter
+game	0x800DC57C	func_800DC57C	V3	report:wave1	0	-	-
+game	0x800DC628	func_800DC628	V3	report:wave1	1	-	counter
 game	0x800DC720	sound_handles_array_clear	V3	report:wave1	173	-	counter
 game	0x800DC794	tournament_unlock_check	V3	report:wave1	43	-	counter
 game	0x800DC88C	attract_mode_handler	UNTESTED	report:wave2/ui	0	-	-
@@ -1567,8 +1567,8 @@ game	0x800DD44C	func_800DD44C	EMPTY	report:wave1	0	a	-
 game	0x800DD454	func_800DD454	EMPTY	report:wave1	0	a	-
 game	0x800DD45C	func_800DD45C	V3	report:wave1	0	-	-
 game	0x800DD4AC	control_settings	V1	report:wave2/ui	0	-	-
-game	0x800DDEA4	func_800DDEA4	V1	report:wave1	0	-	-
-game	0x800DDF28	func_800DDF28	V1	report:wave1	0	-	-
+game	0x800DDEA4	func_800DDEA4	V3	report:wave1	0	-	-
+game	0x800DDF28	func_800DDF28	V3	report:wave1	0	-	-
 game	0x800DDFAC	display_settings	V3	report:wave1	0	-	-
 game	0x800DE20C	save_settings	UNTESTED	report:wave2/ui	0	-	-
 game	0x800DE454	func_800DE454	EMPTY	report:wave1	0	a	-
@@ -1673,7 +1673,7 @@ game	0x800EC2F8	race_init	V3	lane:gamecore/race/STATUS.md:26	71	-	counter
 game	0x800EC914	func_800EC914	V3	report:wave1	72	-	counter
 game	0x800ECB68	world_bounds_check	V1	report:wave1	0	a	-
 game	0x800ECC18	race_distance_update	V3	lane:gamecore/race/STATUS.md:36	80911	-	counter
-game	0x800ED66C	func_800ED66C	V1	report:wave1	262750	-	counter
+game	0x800ED66C	func_800ED66C	V3	report:wave1	262750	-	counter
 game	0x800ED764	mode_byte_set	V3	report:wave1	11784	-	counter
 game	0x800ED7B4	mode_byte2_set	V3	report:wave1	6230	-	counter
 game	0x800ED804	world_velocity_integrate	V1	report:wave2/vehicle	179452	-	counter
@@ -1697,7 +1697,7 @@ game	0x800EF8F4	explosion_effect	V2	report:wave2/ui	77906	-	counter
 game	0x800EFEA8	dust_cloud_effect	V2	report:wave2/world	106109	-	counter
 game	0x800F0100	skid_mark_render	V1	report:wave2/world	98417	-	counter
 game	0x800F0674	func_800F0674	V1	report:wave1	189	-	counter
-game	0x800F084C	func_800F084C	V2	report:wave1	9	-	counter
+game	0x800F084C	func_800F084C	V3	report:wave1	9	-	counter
 game	0x800F0914	func_800F0914	V1	report:wave2/loop	15	-	counter
 game	0x800F0F44	func_800F0F44	V1	report:wave2/loop	0	-	-
 game	0x800F1114	func_800F1114	V3	report:wave1	15	-	counter
@@ -1707,7 +1707,7 @@ game	0x800F1930	func_800F1930	V1	report:wave2/loop	0	-	-
 game	0x800F1D04	func_800F1D04	V1	report:wave1	8	-	counter
 game	0x800F207C	func_800F207C	V1	report:wave2/loop	8546	-	counter
 game	0x800F2710	func_800F2710	EMPTY	report:wave1	0	a	-
-game	0x800F2718	func_800F2718	V2	report:wave1	0	-	-
+game	0x800F2718	func_800F2718	V3	report:wave1	0	-	-
 game	0x800F2888	func_800F2888	V3	report:wave1	12	-	counter
 game	0x800F2A28	unl_recompute	V1	report:wave1	36	-	counter
 game	0x800F34D0	func_800F34D0	EMPTY	report:wave1	0	a	-
@@ -1725,18 +1725,18 @@ game	0x800F5EF8	track_lighting_setup	NOMUT	report:wave1	16	-	counter
 game	0x800F5F90	track_texture_load	V1	report:wave2/vehicle	16	-	counter
 game	0x800F64D4	billboard_render	V1	report:wave2/world	8360	-	counter
 game	0x800F68A4	func_800F68A4	V3	report:wave1	0	a	-
-game	0x800F6928	func_800F6928	V1	report:wave1	77199	-	counter
+game	0x800F6928	func_800F6928	V3	report:wave1	77199	-	counter
 game	0x800F6AB8	race_load_ghosts	V3	lane:docs/106-lane-L.md:61	72	-	counter
 game	0x800F733C	UpdateActiveObjects	V3	report:wave1	179396	-	counter
 game	0x800F73FC	audio_update_b	V3	report:wave1	0	a	-
 game	0x800F7448	func_800F7448	V3	report:wave1	0	-	-
-game	0x800F7564	unl_any_circuit	V2	report:wave1	0	-	-
+game	0x800F7564	unl_any_circuit	V3	report:wave1	0	-	-
 game	0x800F75B0	func_800F75B0	V3	report:wave1	493	-	counter
 game	0x800F75D0	func_800F75D0	V3	report:wave1	377	-	counter
 game	0x800F75EC	func_800F75EC	V3	report:wave1	27	-	counter
 game	0x800F7604	func_800F7604	V3	report:wave1	377	-	counter
 game	0x800F7620	func_800F7620	V3	report:wave1	29	-	counter
-game	0x800F7644	unl_any_circuit	V2	report:wave1	4054	-	counter
+game	0x800F7644	unl_any_circuit	V3	report:wave1	4054	-	counter
 game	0x800F769C	func_800F769C	V1	report:wave1	4	-	counter
 game	0x800F7A98	func_800F7A98	V3	report:wave1	1264	-	counter
 game	0x800F7C20	linear_interp	V1	report:wave1	0	-	-
@@ -1789,7 +1789,7 @@ game	0x800FD754	func_800FD754	V3	report:wave1	7803	-	counter
 game	0x800FD7E8	random_seed_init	V3	report:wave1	30	-	counter
 game	0x800FD8DC	random_int	V2	report:wave1	0	-	-
 game	0x800FD9F8	random_float	V1	report:wave1	26	-	counter
-game	0x800FDF88	func_800FDF88	V2	report:wave1	1	-	counter
+game	0x800FDF88	func_800FDF88	V3	report:wave1	1	-	counter
 game	0x800FE080	stat_race_start	UNPORTED	-	0	-	-
 game	0x800FE4AC	stat_race_end	V3	report:wave1	0	-	-
 game	0x800FE520	game_timer_reset	V3	report:wave1	0	a	-
@@ -1810,7 +1810,7 @@ game	0x800FF298	game_results_render	V1	report:wave2/world	1310	-	counter
 game	0x800FF724	game_results_input	V1	report:wave2/ui	0	-	-
 game	0x800FFDE8	game_results_exit	V1	report:wave2/loop	0	-	-
 game	0x80100564	func_80100564	V2	report:wave2/loop	0	-	-
-game	0x80100B8C	func_80100B8C	V1	report:wave2/world	21709	-	counter
+game	0x80100B8C	func_80100B8C	V3	report:wave2/world	21709	-	counter
 game	0x80100D24	func_80100D24	NOOUT	report:wave1	73428	-	counter
 game	0x80100D30	callback_init	V3	report:wave1	0	-	-
 game	0x80100D5C	func_80100D5C	V3	report:wave2/world	128553	-	counter
@@ -1819,13 +1819,13 @@ game	0x80101904	func_80101904	V3	lane:docs/105-post-race-ports.md:43	1684	-	coun
 game	0x80101D84	func_80101D84	V3	report:wave2/ui	458	-	counter
 game	0x8010221C	func_8010221C	V3	report:wave2/world	14196	-	counter
 game	0x80102448	func_80102448	V3	lane:docs/105-post-race-ports.md:42	612	-	counter
-game	0x80102980	func_80102980	UNPORTED	-	0	-	-
+game	0x80102980	func_80102980	V3	lane:docs/110-lane-unattributed.md:81	0	-	-
 game	0x80102F30	results_laptimes_draw	V3	lane:docs/106-lane-L.md:85	16584	-	counter
-game	0x80103D28	func_80103D28	UNPORTED	-	0	-	-
+game	0x80103D28	func_80103D28	V3	lane:docs/110-lane-unattributed.md:82	0	-	-
 game	0x801046FC	func_801046FC	UNPORTED	-	0	a	-
 game	0x80104704	func_80104704	V3	lane:docs/105-post-race-ports.md:41	8539	-	counter
 game	0x80104A58	highscore_entry_anim	V3	lane:docs/105-post-race-ports.md:49	0	-	blind-spot (docs/083 class f)
-game	0x80104B14	func_80104B14	UNPORTED	-	0	-	-
+game	0x80104B14	func_80104B14	V3	lane:docs/110-lane-unattributed.md:83	0	-	-
 game	0x80105480	func_80105480	V1	report:wave2/world	8345	-	counter
 game	0x80105B74	func_80105B74	V3	report:wave1	85030	-	counter
 game	0x80105DA8	func_80105DA8	V3	report:wave1	340204	-	counter
@@ -1840,14 +1840,14 @@ game	0x80107AF4	race_finish	V2	report:wave2/vehicle	69386	-	counter
 game	0x80107EDC	func_80107EDC	V1	report:wave2/world	69386	-	counter
 game	0x80108154	func_80108154	V1	report:wave2/world	89629	-	counter
 game	0x801084D4	func_801084D4	V3	report:wave2/world	69386	-	counter
-game	0x80108AB0	func_80108AB0	V2	report:wave2/world	69386	-	counter
+game	0x80108AB0	func_80108AB0	V3	report:wave2/world	69386	-	counter
 game	0x80108DA8	func_80108DA8	V3	report:wave1	72113	-	counter
 game	0x80108F40	func_80108F40	V1	report:wave2/loop	498520	-	counter
 game	0x80109468	func_80109468	V1	report:wave1	69404	-	counter
 game	0x80109A60	func_80109A60	V1	report:wave1	555232	-	counter
 game	0x80109F54	func_80109F54	V1	report:wave2/world	69404	-	counter
 game	0x8010A53C	func_8010A53C	V3	report:wave2/loop	4180	-	counter
-game	0x8010A7A4	func_8010A7A4	V2	report:wave2/loop	13762	-	counter
+game	0x8010A7A4	func_8010A7A4	V3	report:wave2/loop	13762	-	counter
 game	0x8010A8D0	func_8010A8D0	V1	report:wave2/ui	1935	-	counter
 game	0x8010AEAC	func_8010AEAC	V1	report:wave2/ui	1935	-	counter
 game	0x8010B520	func_8010B520	EMPTY	report:wave1	0	a	-
@@ -1862,7 +1862,7 @@ game	0x8010C2E4	func_8010C2E4	V1	report:wave1	121820	-	counter
 game	0x8010C448	func_8010C448	V3	report:wave1	324	-	counter
 game	0x8010C588	func_8010C588	V3	report:wave1	0	-	-
 game	0x8010C6C8	steering_apply	V3	report:wave1	1250753	-	counter
-game	0x8010C7CC	func_8010C7CC	VACUOUS	report:wave1	0	-	-
+game	0x8010C7CC	func_8010C7CC	NOOUT	report:wave1	0	-	-
 game	0x8010C7F4	battle_mine_trigger	V2	lane:gamecore/battle/STATUS.md:45 (V2 per docs/068 sec. 8)	0	-	-
 game	0x8010C974	battle_bomb	V3	lane:docs/068-battle-completion.md:385	0	-	-
 game	0x8010D3C0	battle_pickup	V3	lane:docs/068-battle-completion.md:386	8	-	counter
@@ -1882,7 +1882,7 @@ game	0x8010E8B4	func_8010E8B4	V3	report:wave2/vehicle	513	-	counter
 game	0x8010EA08	fe_video_adjust	V3	lane:docs/076-select-track-car-select.md:306	512	-	counter
 game	0x8010F218	fe_video_draw	V3	lane:docs/076-select-track-car-select.md:305	512	-	counter
 game	0x8010FBB4	sync_acquire_menu	NOMUT	report:wave1	368055	-	counter
-game	0x8010FBE0	func_8010FBE0	V2	report:wave2/world	368081	-	counter
+game	0x8010FBE0	func_8010FBE0	V3	report:wave2/world	368081	-	counter
 game	0x8010FC60	func_8010FC60	NOMUT	report:wave1	31	-	counter
 game	0x8010FC70	func_8010FC70	NOMUT	report:wave1	3	-	counter
 game	0x8010FC80	resource_alloc_init	NOMUT	report:wave1	335	-	counter

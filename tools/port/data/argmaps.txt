@@ -61,3 +61,4 @@ draw_speedometer args=fp,sp+4
 # batch 15 lane F (docs/108): menu_back 0x800CBE08 takes its handle in s1 (tools/port2/ui/argmaps.txt has it for the
 # captures; here so the ROM fallback places it when func_800CBF2C's port calls it).
 menu_back args=s1
+func_800C7EC8 args=s0
