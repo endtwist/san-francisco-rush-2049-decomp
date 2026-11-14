@@ -1,0 +1,34 @@
+# gamecore/wave2/vehicle/test/cases_gate_harvest_b15g4d.txt — DESIGNED lines, batch 15 lane G4 (gameplay V1/V2/VACUOUS, docs/114).
+# Real dumps / captures with deliberate argument / register / memory edits applied identically to ROM and port; scratch
+# structures at 0x80400000; words a wrong store would hit are poisoned (5A5A5A5A). Kept only because the ROM runs them
+# cleanly and the port agrees. The comment names the outcome each line aims at. Gating (w2_evidence.sh globs
+# test/cases_gate_harvest_*.txt).
+entryos drone_ai_update ${W2CAP}/race/drone_ai_update_1.bin.gz ${W2CAP}/race/drone_ai_update_1.regs patch=w:801174B4:100  # b15g4 brgen equal: ROM outcome(s) 800942B0:f, 800942BC:t, 80094334:f, 80094344:f, 8009434C:t, 800943E0:t
+entry drone_ai_update ${ROOT}/dumps/harvest10/walls/keep/r1/pakcreate/cap/drone_ai_update_4.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/pakcreate/cap/drone_ai_update_4.regs patch=b:80152F2F:1  # b15g4 brgen read: ROM outcome(s) 8009435C:f, 80094378:f
+entryos drone_ai_update ${W2CAP}/race/drone_ai_update_2.bin.gz ${W2CAP}/race/drone_ai_update_2.regs patch=h:801535A8:83,b:8014BA70:85  # b15g4 brgen pair: ROM outcome(s) 80094550:t
+capture drone_ai_update ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800B1F30 1 0 patch=h:80152A7E:FFFF  # b15g4 brgen read2: ROM outcome(s) 80093B88:t
+entryos drone_ai_update ${W2CAP}/race/drone_ai_update_1.bin.gz ${W2CAP}/race/drone_ai_update_1.regs patch=b:80140418:1  # b15g4 brgen read2: ROM outcome(s) 8009463C:t
+entryos entity_lod_select ${W2CAP}/race/entity_lod_select_0.bin.gz ${W2CAP}/race/entity_lod_select_0.regs patch=w:80257410:FFFFFFFF  # b15g4 brgen read2: ROM outcome(s) 80096830:f, 800968A4:f, 800968AC:f
+entryos entity_lod_select ${W2CAP}/race/entity_lod_select_4.bin.gz ${W2CAP}/race/entity_lod_select_4.regs patch=w:802C7C80:7C127FFF,w:802C7C98:86060004  # b15g4 brgen pair: ROM outcome(s) 800967B0:t, 800967BC:t
+entryos entity_lod_select ${W2CAP}/race/entity_lod_select_1.bin.gz ${W2CAP}/race/entity_lod_select_1.regs patch=w:8046B6C8:C6003002  # b15g4 brgen read2: ROM outcome(s) 800967DC:t
+entryos entity_lod_select ${W2CAP}/race/entity_lod_select_0.bin.gz ${W2CAP}/race/entity_lod_select_0.regs patch=w:80257300:C681824  # b15g4 brgen read2: ROM outcome(s) 800967CC:t
+entryos entity_lod_select ${W2CAP}/pause/entity_lod_select_1.bin.gz ${W2CAP}/pause/entity_lod_select_1.regs patch=w:8045BF78:DDFFFFFF  # b15g4 brgen read: ROM outcome(s) 800967F8:t
+diros camera_transform ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz  patch=w:801460F4:0  # b15g4 brgen read: ROM outcome(s) 80097DE0:t, 80098000:t, 8009801C:t
+diros camera_transform ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz  patch=w:80215F6C:80215BF8  # b15g4 brgen read2: ROM outcome(s) 80098214:f, 80098228:f
+diros camera_transform ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz  patch=w:80216234:C0000347  # b15g4 brgen read2: ROM outcome(s) 800981FC:t
+diros camera_transform ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz  patch=w:80215ED8:C0000347  # b15g4 brgen read2: ROM outcome(s) 80098304:t
+diros camera_transform ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz  patch=w:80215DF0:C2C80000  # b15g4 brgen read2: ROM outcome(s) 800980F4:t
+diros camera_transform ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz  patch=b:80215F68:FC  # b15g4 brgen read2: ROM outcome(s) 80097F60:f
+entryos camera_auto_follow ${W2CAP}/race/camera_auto_follow_2.bin.gz ${W2CAP}/race/camera_auto_follow_2.regs patch=b:80149B60:80,b:8019E18E:D2  # b15g4 brgen pair: ROM outcome(s) 800BE11C:f
+entry camera_follow_path ${ROOT}/dumps/harvest10/walls/keep/r1/walls_carcar/cap/camera_follow_path_3.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/walls_carcar/cap/camera_follow_path_3.regs args=a0,a1,a2,s0 patch=h:803D0170:170  # b15g4 brgen read2: ROM outcome(s) 800C4BB4:t, 800C4C44:t
+entry camera_follow_path ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_follow_path_6.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_follow_path_6.regs args=a0,a1,a2,s0 patch=w:80124EEC:80294DA8  # b15g4 brgen read2: ROM outcome(s) 800C4BB4:t, 800C4C44:f
+capture drone_pathfind_main ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800D7634 1 0 patch=w:801102B8:5A5A5A5A,w:801102C0:5A5A5A5A,w:801102C4:5A5A5A5A,w:801102C8:5A5A5A5A,w:801102CC:5A5A5A5A,w:801102D0:5A5A5A5A,w:801102D4:5A5A5A5A,w:801102D8:5A5A5A5A,w:801102DC:5A5A5A5A,w:801102E0:5A5A5A5A,w:801102F8:5A5A5A5A,w:80110300:5A5A5A5A,w:80110304:5A5A5A5A,w:80110308:5A5A5A5A,w:8011030C:5A5A5A5A,w:80110310:5A5A5A5A,w:80110314:5A5A5A5A,w:80110318:5A5A5A5A,w:8011031C:5A5A5A5A,w:80110320:5A5A5A5A,w:80110338:5A5A5A5A,w:80110340:5A5A5A5A,w:80110344:5A5A5A5A,w:80110348:5A5A5A5A,w:8011034C:5A5A5A5A,w:80110350:5A5A5A5A,w:80110354:5A5A5A5A,w:80110358:5A5A5A5A,w:8011035C:5A5A5A5A,w:80110360:5A5A5A5A,w:80110378:5A5A5A5A,w:80110380:5A5A5A5A,w:80110384:5A5A5A5A,w:80110388:5A5A5A5A,w:8011038C:5A5A5A5A,w:80110390:5A5A5A5A,w:80110394:5A5A5A5A,w:80110398:5A5A5A5A,w:8011039C:5A5A5A5A,w:801103A0:5A5A5A5A,w:801103B8:5A5A5A5A,w:801103C0:5A5A5A5A,w:801103C4:5A5A5A5A,w:801103C8:5A5A5A5A,w:801103CC:5A5A5A5A,w:801103D0:5A5A5A5A,w:801103D4:5A5A5A5A,w:801103D8:5A5A5A5A,w:801102BC:A5A5A5A5,w:801102E4:A5A5A5A5,w:801102FC:A5A5A5A5,w:80110324:A5A5A5A5,w:8011033C:A5A5A5A5,w:80110364:A5A5A5A5,w:8011037C:A5A5A5A5,w:801103A4:A5A5A5A5,w:801103BC:A5A5A5A5  # b15g4 brgen poison: ROM outcome(s) 800D725C:t
+diros func_800D8078 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0 patch=h:8014A0F8:2  # b15g4 brgen read2: ROM outcome(s) 800D8104:f, 800D8114:f, 800D8120:f
+diros func_800D8078 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0 patch=h:8014A0F8:10  # b15g4 brgen read2: ROM outcome(s) 800D812C:f, 800D813C:f
+diros assign_drones ${ROOT}/gamecore/frontend/fixtures/car.bin.gz  patch=w:8014A160:801461D0,b:80152570:80  # b15g4 brgen pair: ROM outcome(s) 800F502C:f, 800F50C4:t
+diros assign_drones ${ROOT}/gamecore/frontend/fixtures/car.bin.gz  patch=w:80152920:C57CE4B4,h:8014A158:8000  # b15g4 brgen pair: ROM outcome(s) 800F542C:t
+diros assign_drones ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz  patch=w:80152CD8:41C80000,h:8014A108:8002  # b15g4 brgen pair: ROM outcome(s) 800F5050:t
+capture track_texture_load ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800F64D4 1 0 patch=b:80150E32:81,b:80150EC7:80  # b15g4 brgen pair: ROM outcome(s) 800F62C0:t, 800F6318:t
+capture track_texture_load ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800F64D4 1 0 patch=b:80150EE6:1  # b15g4 brgen read2: ROM outcome(s) 800F634C:t
+capture track_texture_load ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800F64D4 1 0 patch=b:80150F03:1  # b15g4 brgen read2: ROM outcome(s) 800F6380:t
+capture track_texture_load ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800F64D4 1 0 patch=h:8014A108:0  # b15g4 brgen read2: ROM outcome(s) 800F6240:t
