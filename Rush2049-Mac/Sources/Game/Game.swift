@@ -78,6 +78,10 @@ class Game {
             gcb_set_exit_game_option(1)
             FileHandle.standardError.write(Data("[boot] option Show EXIT GAME on (not original behaviour): MAIN MENU row 9 enabled, it quits to the desktop\n".utf8))
         }
+        if AppSettings.online {         // NEW, not original behaviour (docs/103)
+            gcb_set_online_option(1)
+            FileHandle.standardError.write(Data("[boot] option Online on (NEW, not original behaviour): MAIN MENU row 5 ONLINE opens the online screens (demo data)\n".utf8))
+        }
         let rc = gcb_boot_start(ResourceFolder.url.path)
         FileHandle.standardError.write(Data("[boot] gcb_boot_start(\(ResourceFolder.url.path)) = \(rc); script steps \(bootScript.count)\n".utf8))
     }

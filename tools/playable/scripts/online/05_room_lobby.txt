@@ -1,0 +1,13 @@
+# online screens (NEW, docs/103): run with --online, dump at the field below
+# dump 760
+# BROWSE ROOMS: A on SKYLINE CLUB -> ROOM LOBBY
+300 1000 0 0 6
+360 1000 0 0 6
+420 0400 0 0 6
+440 0400 0 0 6
+460 0400 0 0 6
+480 0400 0 0 6
+500 0400 0 0 6
+540 8000 0 0 6
+600 8000 0 0 6
+660 8000 0 0 6

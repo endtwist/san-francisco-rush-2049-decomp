@@ -30,7 +30,9 @@ in `docs/061-app-integration.md` sec. P5 (current), P4, P3 and sec. 0.
 - Optional extras, NOT original behaviour, off by default (docs/084 sec. 3):
   `RUSH_SHOW_EXIT_GAME=1` (or `defaults write Rush2049 ShowExitGame -bool YES`)
   enables the hidden MAIN MENU row EXIT GAME on the boot path, which quits to
-  the desktop. The Controller Pak manager (hold START from power-on) is the
+  the desktop. `RUSH_ONLINE=1` (or `defaults write Rush2049 Online -bool YES`)
+  turns MAIN MENU row 5 into ONLINE, which opens the planned online screens built on
+  the game's own menu code (demo data, no networking yet; NEW, docs/103). The Controller Pak manager (hold START from power-on) is the
   ROM's own but not reached by the port yet (docs/084 sec. 3a).
 - One resources folder: `Resources/` (README there). No ROM step at run time;
   `Resources/data` (cartridge data + code images, never committed) is written

@@ -10,6 +10,7 @@
  *            [--report FILE] [--trace] [--verbose] [--stop-at-stub] [--dump-on-die FILE]
  *            [--dump-first STATE_HEX FILE] [--timeout SECONDS]
  *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: docs/101 mockups)
+ *            [--online]   the ONLINE screens (NEW, not original behaviour; docs/103)
  * script lines (later lines win from their field on; '#' comments):
  *   FIELD BUTTONS_HEX [STICK_X STICK_Y] [HOLD] [PAD]   pad PAD (0..3, default 0 = pad 1) from FIELD on
  *        (HOLD = number of fields the buttons stay down, then released;
@@ -360,6 +361,7 @@ int main(int argc, char **argv)
             g_pokes[g_npokes].field = (u32)strtoul(argv[++i], 0, 0); g_pokes[g_npokes].addr = (u32)strtoul(argv[++i], 0, 16);
             snprintf(g_pokes[g_npokes].hex, sizeof g_pokes[g_npokes].hex, "%s", argv[++i]); g_npokes++;
         }
+        else if (!strcmp(argv[i], "--online")) boot_online_set(1);   /* the ONLINE screens (NEW, docs/103) */
         else if (!strcmp(argv[i], "--dump-first") && i + 2 < argc) { g_dump_state = (u32)strtoul(argv[++i], 0, 16); g_dump_first = argv[++i]; }
         else if ((sbs_k = sbs_arg(argc, argv, i)) != 0) i += sbs_k;
         else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) { g_timeout = (unsigned)strtoul(argv[++i], 0, 0); g_timeout_set = 1; }

@@ -220,6 +220,11 @@ void gcb_boot_info(GcbBootInfo *out);
  * gcb_boot_start; poll gcb_exit_game_requested and quit when it is 1. */
 void gcb_set_exit_game_option(int on);
 int  gcb_exit_game_requested(void);
+/* NEW, NOT original behaviour (off by default; docs/103): the ONLINE screens. MAIN
+ * MENU row 5 becomes ONLINE and leads to the online screens (state 0x10000000),
+ * built on the game's own menu machinery, driven by demo data (no networking yet).
+ * Set before gcb_boot_start (boot path only). */
+void gcb_set_online_option(int on);
 
 
 /* ---- standalone start (docs/075): no snapshot, no ROM ----

@@ -180,4 +180,5 @@ void boot_install(void)
     pp_hand_add_list(boot_os_entries);
     boot_overlay_install();
     boot_frontend_install();
+    boot_online_install();              /* NEW, opt-in (docs/103): nothing unless the online option is on */
 }
