@@ -1,7 +1,7 @@
 image	addr	name	class	level_source	entered_calls	dead	entered_by
 static	0x80000400	entrypoint	LANE	lane:docs/072-boot-main-loop.md:156	0	-	blind-spot (docs/083 class f)
 static	0x80000450	osCreateScheduler	V3	lane:docs/096-lane-b-evidence.md:62	28	-	counter
-static	0x800005D4	osScAddClient	SHIM	docs/060 shim table	140	-	counter
+static	0x800005D4	osScAddClient	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	140	-	counter
 static	0x8000063C	__scMain	LANE	lane:docs/072-boot-main-loop.md:157	0	-	blind-spot (docs/083 class f)
 static	0x80000780	__scSchedule	V3	lane:docs/096-lane-b-evidence.md:63	737016	-	counter
 static	0x80000880	__scHandleRetrace	V3	lane:docs/096-lane-b-evidence.md:64	368935	-	counter
@@ -16,11 +16,11 @@ static	0x80000FE8	__scScheduleCore	V3	lane:docs/096-lane-b-evidence.md:72	201148
 static	0x80001350	viTickStart	V3	lane:docs/096-lane-b-evidence.md:73	28	-	counter
 static	0x800013C0	viEnableAccum	V3	lane:docs/096-lane-b-evidence.md:74	17	-	counter
 static	0x800013DC	viDisableAccum	V3	lane:docs/096-lane-b-evidence.md:75	16	-	counter
-static	0x800013F4	viUpdateTime	SHIM	docs/060 shim table	179452	-	counter
+static	0x800013F4	viUpdateTime	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	179452	-	counter
 static	0x800014F0	viScheduleTick	V3	lane:docs/096-lane-b-evidence.md:76	249	-	counter
 static	0x8000153C	viAddTicks	V3	lane:docs/096-lane-b-evidence.md:77	7	-	counter
-static	0x80001578	viGetTimeToDeadline	SHIM	docs/060 shim table	34654	-	counter
-static	0x800015BC	viDeadlinePassed	SHIM	docs/060 shim table	73434	-	counter
+static	0x80001578	viGetTimeToDeadline	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	34654	-	counter
+static	0x800015BC	viDeadlinePassed	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	73434	-	counter
 static	0x800015DC	viStub	UNPORTED	-	0	e	-
 static	0x800015F0	display_update	V3	lane:docs/096-lane-b-evidence.md:78	51	-	counter
 static	0x80001B44	viewport_setup	V3	lane:docs/096-lane-b-evidence.md:79	28	-	counter
@@ -29,7 +29,7 @@ static	0x80001DFC	get_tv_offset	V3	lane:docs/096-lane-b-evidence.md:81	56	-	coun
 static	0x80001E58	apply_display_mode	LANE	lane:gamecore/frontend/fe10_ptpak.c	2	-	counter
 static	0x80001E84	get_viewport_pos	UNPORTED	-	0	a	-
 static	0x80001ECC	get_viewport_offset	UNPORTED	-	0	a	-
-static	0x80001F2C	update_viewport	SHIM	docs/060 shim table	23	-	counter
+static	0x80001F2C	update_viewport	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	23	-	counter
 static	0x800020F0	main	LANE	lane:docs/072-boot-main-loop.md:156	0	-	blind-spot (docs/083 class f)
 static	0x800021A4	idle_thread_entry	LANE	lane:docs/072-boot-main-loop.md:156	0	-	blind-spot (docs/083 class f)
 static	0x80002238	game_init	LANE	lane:docs/072-boot-main-loop.md:156	0	-	blind-spot (docs/083 class f)
@@ -39,17 +39,17 @@ static	0x80002598	dma_wait	V3	lane:docs/096-lane-b-evidence.md:83	3082	-	counter
 static	0x8000262C	dma_signal	V3	lane:docs/096-lane-b-evidence.md:84	3081	-	counter
 static	0x80002660	lzss_decompress	V3	lane:docs/096-lane-b-evidence.md:85	1052	-	counter
 static	0x800026C0	inflate_decompress	V3	lane:docs/096-lane-b-evidence.md:86	2030	-	counter
-static	0x80002730	memchr	SHIM	docs/060 shim table	0	-	-
-static	0x80002790	memset	SHIM	docs/060 shim table	40600	-	counter
+static	0x80002730	memchr	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	-
+static	0x80002790	memset	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	40600	-	counter
 static	0x800028A0	modf	UNPORTED	-	0	-	-
-static	0x80002A64	modff	SHIM	docs/060 shim table	11670	-	counter
-static	0x80002BF0	__isinf	SHIM	docs/060 shim table	0	-	-
-static	0x80002C60	__isnan	SHIM	docs/060 shim table	0	-	-
-static	0x80002CD0	fcvt	SHIM	docs/060 shim table	613423	-	counter
+static	0x80002A64	modff	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	11670	-	counter
+static	0x80002BF0	__isinf	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	-
+static	0x80002C60	__isnan	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	-
+static	0x80002CD0	fcvt	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	613423	-	counter
 static	0x80003C3C	__ecvt_internal	UNPORTED	-	0	-	-
 static	0x80004674	__round_helper	UNPORTED	-	0	-	-
 static	0x80004878	__write_exponent	LANE	docs/072 inflate endpoints	0	-	-
-static	0x80004990	sprintf	SHIM	docs/060 shim table	45150	-	counter
+static	0x80004990	sprintf	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	45150	-	counter
 static	0x800049F0	__setfpcsr	LANE	lane:docs/072-boot-main-loop.md:156	84	-	counter
 static	0x80004A10	inflate_io_wait	UNTESTED	report:wave2/musyx	5939	-	counter
 static	0x80004AFC	lzss_decode	LANE	lane:docs/072-boot-main-loop.md:156	1052	-	counter
@@ -65,84 +65,84 @@ static	0x80006678	inflate_loop	LANE	docs/072 inflate endpoints	2059	-	counter
 static	0x800066D4	inflate_read_bits	LANE	docs/072 inflate endpoints	25250	-	counter
 static	0x80006814	inflate_entry	LANE	lane:docs/072-boot-main-loop.md:156	2058	-	counter
 static	0x8000697C	inflate_entry_alt	LANE	docs/072 inflate endpoints	1	-	counter
-static	0x80006A00	osCreateMesgQueue	SHIM	docs/060 shim table	846	-	counter
-static	0x80006A30	osSetEventMesg	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x80006BB0	vi_manager_main	PLATFORM	libultra, docs/056 sec. 9	0	-	blind-spot (docs/083 class f)
-static	0x80006D40	osSetThreadPri	PLATFORM	libultra, docs/056 sec. 9	81	-	counter
-static	0x80006DA0	osSetIntMask	PLATFORM	libultra, docs/056 sec. 9	81	-	counter
-static	0x80006E10	osSetEventMesgAlt	SHIM	docs/060 shim table	252	-	counter
-static	0x80006ED0	osSetTimerIntr	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x80006F30	osCreateThread	PLATFORM	libultra, docs/056 sec. 9	364	-	counter
-static	0x80007080	osStartThread	SHIM	docs/060 shim table	4520749	-	counter
-static	0x800071D0	osSetGlobalIntMask	SHIM	docs/060 shim table	438	-	counter
-static	0x80007270	osRecvMesg	SHIM	docs/060 shim table	18044493	-	counter
-static	0x800073B0	osGetTime	PLATFORM	libultra, docs/056 sec. 9	916470	-	counter
-static	0x80007440	osSendMesg	SHIM	docs/060 shim table	123692	-	counter
-static	0x80007590	osViSetMode	PLATFORM	libultra, docs/056 sec. 9	179426	-	counter
-static	0x800075E0	osJamMesg	SHIM	docs/060 shim table	13706043	-	counter
-static	0x80007730	osSpTaskYielded	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x80007790	osViGetCurrentFramebuffer	PLATFORM	libultra, docs/056 sec. 9	547395	-	counter
-static	0x800077D0	osViGetFramebuffer	PLATFORM	libultra, docs/056 sec. 9	547395	-	counter
-static	0x80007810	osInvalICache	PLATFORM	libultra, docs/056 sec. 9	547533	-	counter
-static	0x80007840	osViModeTableGet	PLATFORM	libultra, docs/056 sec. 9	547533	-	counter
-static	0x8000794C	osViModeNtscLan1	PLATFORM	libultra, docs/056 sec. 9	547533	-	counter
-static	0x80007AB4	osViModeNtscLpn1	PLATFORM	libultra, docs/056 sec. 9	547533	-	counter
-static	0x80007B00	osDpSetNextBuffer	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x80007B80	osDpWait	PLATFORM	libultra, docs/056 sec. 9	0	-	-
+static	0x80006A00	osCreateMesgQueue	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	846	-	counter
+static	0x80006A30	osSetEventMesg	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+6) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x80006BB0	vi_manager_main	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)
+static	0x80006D40	osSetThreadPri	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	81	-	counter
+static	0x80006DA0	osSetIntMask	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+3) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	81	-	counter
+static	0x80006E10	osSetEventMesgAlt	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	252	-	counter
+static	0x80006ED0	osSetTimerIntr	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x80006F30	osCreateThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	364	-	counter
+static	0x80007080	osStartThread	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	4520749	-	counter
+static	0x800071D0	osSetGlobalIntMask	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	438	-	counter
+static	0x80007270	osRecvMesg	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	18044493	-	counter
+static	0x800073B0	osGetTime	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+4) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	916470	-	counter
+static	0x80007440	osSendMesg	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	123692	-	counter
+static	0x80007590	osViSetMode	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	179426	-	counter
+static	0x800075E0	osJamMesg	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	13706043	-	counter
+static	0x80007730	osSpTaskYielded	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
+static	0x80007790	osViGetCurrentFramebuffer	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547395	-	counter
+static	0x800077D0	osViGetFramebuffer	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547395	-	counter
+static	0x80007810	osInvalICache	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+4) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter
+static	0x80007840	osViModeTableGet	REPLACED	replaced.tsv: inside osViModeNtscLan1 (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter
+static	0x8000794C	osViModeNtscLan1	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter
+static	0x80007AB4	osViModeNtscLpn1	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter
+static	0x80007B00	osDpSetNextBuffer	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
+static	0x80007B80	osDpWait	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
 static	0x80007C00	strchr	UNPORTED	-	0	e	-
-static	0x80007C40	strlen	SHIM	docs/060 shim table	1798359	-	counter
-static	0x80007C68	memcpy	SHIM	docs/060 shim table	38862942	-	counter
-static	0x80007CA0	osWritebackDCache	SHIM	docs/060 shim table	946171	-	counter
-static	0x80007D20	osViSetSpecialFeatures	PLATFORM	libultra, docs/056 sec. 9	359943	-	counter
-static	0x80007E80	__osInitialize_common	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x80008128	__osPiReadDeviceType	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x800081D0	osPiRawReadWord	PLATFORM	libultra, docs/056 sec. 9	448	-	counter
-static	0x80008210	osCreatePiManager	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x80008380	osCreateViManager	PLATFORM	libultra, docs/056 sec. 9	168	-	counter
-static	0x80008460	osInvalICache_full	PLATFORM	libultra, docs/056 sec. 9	2113	-	counter
-static	0x800084E0	osInvalDCache	PLATFORM	libultra, docs/056 sec. 9	420634	-	counter
-static	0x80008590	bzero	SHIM	docs/060 shim table	286	-	counter
-static	0x80008630	__osPiRawStartDma	SHIM	docs/060 shim table	157981	-	counter
+static	0x80007C40	strlen	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	1798359	-	counter
+static	0x80007C68	memcpy	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	38862942	-	counter
+static	0x80007CA0	osWritebackDCache	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	946171	-	counter
+static	0x80007D20	osViSetSpecialFeatures	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	359943	-	counter
+static	0x80007E80	__osInitialize_common	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x80008128	__osPiReadDeviceType	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x800081D0	osPiRawReadWord	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter
+static	0x80008210	osCreatePiManager	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x80008380	osCreateViManager	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	168	-	counter
+static	0x80008460	osInvalICache_full	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2113	-	counter
+static	0x800084E0	osInvalDCache	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+3) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	420634	-	counter
+static	0x80008590	bzero	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	286	-	counter
+static	0x80008630	__osPiRawStartDma	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	157981	-	counter
 static	0x800086F0	osWritebackDCache_full	PLATFORM	libultra, docs/056 sec. 9	0	e	-
-static	0x8000870C	osWritebackDCacheAll	PLATFORM	libultra, docs/056 sec. 9	0	e	-
-static	0x80008730	sinf	SHIM	docs/060 shim table	12531571	-	counter
-static	0x800088F0	cosf	SHIM	docs/060 shim table	11881498	-	counter
-static	0x80008A60	guOrthoF	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x80008BB4	guOrtho	SHIM	docs/060 shim table	0	-	-
-static	0x80008C20	guPerspectiveF	PLATFORM	libultra, docs/056 sec. 9	226331	-	counter
-static	0x80008E50	guPerspective	SHIM	docs/060 shim table	226331	-	counter
-static	0x80008EB0	guLookAtF	SHIM	docs/060 shim table	452662	-	counter
+static	0x8000870C	osWritebackDCacheAll	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+3) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	e	-
+static	0x80008730	sinf	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	12531571	-	counter
+static	0x800088F0	cosf	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	11881498	-	counter
+static	0x80008A60	guOrthoF	REPLACED	replaced.tsv: gamecore/ported/shims/gen/guOrtho.c (direct); gate run_all (shim oracle tests)	0	-	-
+static	0x80008BB4	guOrtho	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	-
+static	0x80008C20	guPerspectiveF	REPLACED	replaced.tsv: gamecore/ported/shims/gen/guPerspective.c (direct); gate run_all (shim oracle tests)	226331	-	counter
+static	0x80008E50	guPerspective	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	226331	-	counter
+static	0x80008EB0	guLookAtF	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	452662	-	counter
 static	0x80009168	guLookAt	PLATFORM	libultra, docs/056 sec. 9	0	e	-
-static	0x800091E0	guMtxF2L	SHIM	docs/060 shim table	452662	-	counter
+static	0x800091E0	guMtxF2L	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	452662	-	counter
 static	0x800092E0	guMtxL2F	PLATFORM	libultra, docs/056 sec. 9	0	e	-
-static	0x80009394	guMtxIdentF	SHIM	docs/060 shim table	905324	-	counter
-static	0x8000941C	guMtxIdent	SHIM	docs/060 shim table	226331	-	counter
-static	0x80009450	__osContBuildPacket	SHIM	docs/060 shim table	28	-	counter
-static	0x800095AC	__osContGetStatus	PLATFORM	libultra, docs/056 sec. 9	12316	-	counter
-static	0x80009658	__osContRamReset	PLATFORM	libultra, docs/056 sec. 9	12288	-	counter
-static	0x80009730	osContStartQuery	PLATFORM	libultra, docs/056 sec. 9	12288	-	counter
-static	0x800097AC	osContGetQuery	PLATFORM	libultra, docs/056 sec. 9	12288	-	counter
-static	0x800097D0	osContStartReadData2	PLATFORM	libultra, docs/056 sec. 9	368292	-	counter
-static	0x80009854	osContGetReadData	PLATFORM	libultra, docs/056 sec. 9	368292	-	counter
-static	0x800098E0	__osPackReadData	PLATFORM	libultra, docs/056 sec. 9	12487	-	counter
+static	0x80009394	guMtxIdentF	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	905324	-	counter
+static	0x8000941C	guMtxIdent	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	226331	-	counter
+static	0x80009450	__osContBuildPacket	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	28	-	counter
+static	0x800095AC	__osContGetStatus	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12316	-	counter
+static	0x80009658	__osContRamReset	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter
+static	0x80009730	osContStartQuery	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter
+static	0x800097AC	osContGetQuery	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter
+static	0x800097D0	osContStartReadData2	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368292	-	counter
+static	0x80009854	osContGetReadData	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+3) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368292	-	counter
+static	0x800098E0	__osPackReadData	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12487	-	counter
 static	0x800099B0	osDpGetCounters	PLATFORM	libultra, docs/056 sec. 9	0	e	-
-static	0x800099F0	__fixdfdi	NATIVE	libgcc helper	0	e	-
-static	0x80009A0C	__fixsfdi	NATIVE	libgcc helper	0	e	-
-static	0x80009A28	__fixunsdfdi	NATIVE	libgcc helper	0	e	-
-static	0x80009AC8	__fixunssfdi	NATIVE	libgcc helper	0	e	-
-static	0x80009B64	__floatdidf	NATIVE	libgcc helper	0	e	-
-static	0x80009B7C	__floatdisf	NATIVE	libgcc helper	0	e	-
-static	0x80009B94	__floatundidf	NATIVE	libgcc helper	0	e	-
-static	0x80009BC8	__floatundisf	NATIVE	libgcc helper	419565	-	counter
-static	0x80009C00	osPhysicalToVirtual	PLATFORM	libultra, docs/056 sec. 9	0	e	-
+static	0x800099F0	__fixdfdi	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x80009A0C	__fixsfdi	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x80009A28	__fixunsdfdi	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x80009AC8	__fixunssfdi	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x80009B64	__floatdidf	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x80009B7C	__floatdisf	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x80009B94	__floatundidf	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x80009BC8	__floatundisf	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	419565	-	counter
+static	0x80009C00	osPhysicalToVirtual	REPLACED	replaced.tsv: gamecore/core/os_shim.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	e	-
 static	0x80009C10	osPfsInitPak	PLATFORM	libultra, docs/056 sec. 9	58	-	counter
-static	0x80009E18	__osTimerInterrupt	PLATFORM	libultra, docs/056 sec. 9	58	-	counter
-static	0x80009F20	osMotorInit	SHIM	docs/060 shim table	113	-	counter
+static	0x80009E18	__osTimerInterrupt	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	58	-	counter
+static	0x80009F20	osMotorInit	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	113	-	counter
 static	0x8000A088	__osMotorAccess	PLATFORM	libultra, docs/056 sec. 9	8	-	counter
-static	0x8000A194	osMotorStart	SHIM	docs/060 shim table	20	-	counter
+static	0x8000A194	osMotorStart	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	20	-	counter
 static	0x8000A2F0	osMotorStop	PLATFORM	libultra, docs/056 sec. 9	0	-	-
 static	0x8000A350	osPfsAllocate	PLATFORM	libultra, docs/056 sec. 9	2	-	counter
-static	0x8000A520	osPfsDeleteFile	SHIM	docs/060 shim table	849	-	counter
+static	0x8000A520	osPfsDeleteFile	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	849	-	counter
 static	0x8000A700	osPfsRename	PLATFORM	libultra, docs/056 sec. 9	0	-	-
 static	0x8000A8D8	osPfsFindFile	PLATFORM	libultra, docs/056 sec. 9	0	-	-
 static	0x8000A970	osPfsReadWriteFile	PLATFORM	libultra, docs/056 sec. 9	1	-	counter
@@ -153,73 +153,73 @@ static	0x8000B240	osPfsFreeBlocks	PLATFORM	libultra, docs/056 sec. 9	55	-	counte
 static	0x8000B3E0	osPfsChecker	PLATFORM	libultra, docs/056 sec. 9	53	-	counter
 static	0x8000B918	__osPfsCheckPages	PLATFORM	libultra, docs/056 sec. 9	53	-	counter
 static	0x8000BBF0	__osPfsPageCheck	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000BD90	osPfsChecker_full	SHIM	docs/060 shim table	282163	-	counter
-static	0x8000BE50	osPfsReAllocate	SHIM	docs/060 shim table	0	-	-
+static	0x8000BD90	osPfsChecker_full	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	282163	-	counter
+static	0x8000BE50	osPfsReAllocate	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	-
 static	0x8000BE70	osAiSetNextBuffer	V3	lane:docs/096-lane-b-evidence.md:148	704857	-	counter
 static	0x8000BF00	osAiSetFrequency	VACUOUS	report:wave2/musyx	31	-	counter
 static	0x8000C050	dll_remove	PLATFORM	libultra, docs/056 sec. 9	282163	-	counter
-static	0x8000C090	dll_init	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000C11C	dll_update	PLATFORM	libultra, docs/056 sec. 9	59	-	counter
-static	0x8000C294	dll_reschedule	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000C308	dll_insert	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000C490	dll_get_priority	PLATFORM	libultra, docs/056 sec. 9	56	-	counter
-static	0x8000C4B0	__osDisableInt	SHIM	docs/060 shim table	40048139	-	counter
-static	0x8000C520	__osRestoreInt	SHIM	docs/060 shim table	40047804	-	counter
-static	0x8000C540	osViInit	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000C660	osGetActiveQueue	PLATFORM	libultra, docs/056 sec. 9	368963	-	counter
-static	0x8000C670	__osViSwapContext	PLATFORM	libultra, docs/056 sec. 9	368963	-	counter
-static	0x8000C970	osGetCount	PLATFORM	libultra, docs/056 sec. 9	1285405	-	counter
-static	0x8000C980	__osException	PLATFORM	libultra, docs/056 sec. 9	0	-	blind-spot (docs/083 class f)
-static	0x8000C990	__osExceptionPreamble	PLATFORM	libultra, docs/056 sec. 9	0	-	blind-spot (docs/083 class f)
-static	0x8000CEDC	__osSendInterrupt	PLATFORM	libultra, docs/056 sec. 9	2375428	-	counter
-static	0x8000CFC4	__osCleanupThread	PLATFORM	libultra, docs/056 sec. 9	9210660	-	counter
-static	0x8000D0C4	__osEnqueueThread	PLATFORM	libultra, docs/056 sec. 9	18749199	-	counter
+static	0x8000C090	dll_init	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000C11C	dll_update	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	59	-	counter
+static	0x8000C294	dll_reschedule	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
+static	0x8000C308	dll_insert	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
+static	0x8000C490	dll_get_priority	REPLACED	replaced.tsv: inside osCreatePiManager, osSetEventMesg (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	56	-	counter
+static	0x8000C4B0	__osDisableInt	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	40048139	-	counter
+static	0x8000C520	__osRestoreInt	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	40047804	-	counter
+static	0x8000C540	osViInit	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000C660	osGetActiveQueue	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368963	-	counter
+static	0x8000C670	__osViSwapContext	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368963	-	counter
+static	0x8000C970	osGetCount	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+3) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1285405	-	counter
+static	0x8000C980	__osException	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)
+static	0x8000C990	__osExceptionPreamble	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)
+static	0x8000CEDC	__osSendInterrupt	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2375428	-	counter
+static	0x8000CFC4	__osCleanupThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	9210660	-	counter
+static	0x8000D0C4	__osEnqueueThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18749199	-	counter
 static	0x8000D10C	__osPopThread	PLATFORM	libultra, docs/056 sec. 9	18475268	-	counter
-static	0x8000D11C	__osDispatchThread	PLATFORM	libultra, docs/056 sec. 9	11583842	-	counter
-static	0x8000D298	__osExceptionPanic	PLATFORM	libultra, docs/056 sec. 9	0	-	-
+static	0x8000D11C	__osDispatchThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	11583842	-	counter
+static	0x8000D298	__osExceptionPanic	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
 static	0x8000D2A0	bzero_alt	UNPORTED	-	0	-	blind-spot (docs/083 class f)
 static	0x8000D2B0	bcopy	UNPORTED	-	553263	-	counter
-static	0x8000D5C0	osVirtualToPhysical	SHIM	docs/060 shim table	5643769	-	counter
-static	0x8000D640	__osSpSetStatus	PLATFORM	libultra, docs/056 sec. 9	1095066	-	counter
-static	0x8000D650	__osSpSetPc	PLATFORM	libultra, docs/056 sec. 9	547533	-	counter
-static	0x8000D680	__osSpDma	PLATFORM	libultra, docs/056 sec. 9	1095066	-	counter
-static	0x8000D710	__osSpDeviceBusy	PLATFORM	libultra, docs/056 sec. 9	2737616	-	counter
-static	0x8000D740	osDpIsBusy	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000D770	__osSetSR	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000D780	__osGetSR	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000D790	__osSetFpcCsr	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000D7A0	osPiReadIo	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000D7F0	osPiWriteWord	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000D840	__osTlbFlush	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000D890	__osTlbInit	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000D8F0	__lshrdi3	NATIVE	libgcc helper	0	e	-
-static	0x8000D91C	__umoddi3	NATIVE	libgcc helper	0	e	-
-static	0x8000D958	__udivdi3	NATIVE	libgcc helper	419593	-	counter
-static	0x8000D994	__ashldi3	NATIVE	libgcc helper	0	-	-
+static	0x8000D5C0	osVirtualToPhysical	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	5643769	-	counter
+static	0x8000D640	__osSpSetStatus	REPLACED	replaced.tsv: inside osDpWait, osViModeNtscLan1, osViModeNtscLpn1 (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1095066	-	counter
+static	0x8000D650	__osSpSetPc	REPLACED	replaced.tsv: inside osViModeNtscLan1 (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter
+static	0x8000D680	__osSpDma	REPLACED	replaced.tsv: inside osViModeNtscLan1 (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1095066	-	counter
+static	0x8000D710	__osSpDeviceBusy	REPLACED	replaced.tsv: inside __osSpDma, osViModeNtscLan1, osViModeNtscLpn1 (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2737616	-	counter
+static	0x8000D740	osDpIsBusy	REPLACED	replaced.tsv: inside osDpSetNextBuffer (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
+static	0x8000D770	__osSetSR	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000D780	__osGetSR	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000D790	__osSetFpcCsr	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000D7A0	osPiReadIo	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000D7F0	osPiWriteWord	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000D840	__osTlbFlush	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000D890	__osTlbInit	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000D8F0	__lshrdi3	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x8000D91C	__umoddi3	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x8000D958	__udivdi3	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	419593	-	counter
+static	0x8000D994	__ashldi3	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	-	-
 static	0x8000D9C0	__umoddi3_alt	PLATFORM	libultra, docs/056 sec. 9	0	e	-
-static	0x8000D9FC	__divdi3	NATIVE	libgcc helper	0	e	-
-static	0x8000DA58	__muldi3	NATIVE	libgcc helper	419593	-	counter
-static	0x8000DA88	__qdivrem	NATIVE	libgcc helper	0	e	-
-static	0x8000DAE8	__moddi3	NATIVE	libgcc helper	0	e	-
-static	0x8000DB84	__ashrdi3	NATIVE	libgcc helper	0	e	-
-static	0x8000DBB0	osCauseGet	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000DBC0	osPiInit	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000DC10	osPiGetAccess	PLATFORM	libultra, docs/056 sec. 9	448	-	counter
-static	0x8000DC54	osPiReleaseAccess	PLATFORM	libultra, docs/056 sec. 9	448	-	counter
-static	0x8000DC80	osPiReadWord	PLATFORM	libultra, docs/056 sec. 9	448	-	counter
-static	0x8000DCD0	osPiStartDma	PLATFORM	libultra, docs/056 sec. 9	157981	-	counter
-static	0x8000DDA0	osPiSetDeviceTiming	SHIM	docs/060 shim table	0	-	blind-spot (docs/083 class f)
-static	0x8000DF80	osSpTaskLoad_full	PLATFORM	libultra, docs/056 sec. 9	0	-	blind-spot (docs/083 class f)
-static	0x8000E390	__osInsertTimer	PLATFORM	libultra, docs/056 sec. 9	157981	-	counter
-static	0x8000E3C0	sqrtf	SHIM	docs/060 shim table	1357986	-	counter
-static	0x8000E3D0	osSetTimer	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000E4B0	__osSiRawStartDma	PLATFORM	libultra, docs/056 sec. 9	416657	-	counter
-static	0x8000E560	osSiInit	PLATFORM	libultra, docs/056 sec. 9	28	-	counter
-static	0x8000E5B0	__osSiGetAccess	PLATFORM	libultra, docs/056 sec. 9	386192	-	counter
-static	0x8000E5F4	__osSiRelAccess	PLATFORM	libultra, docs/056 sec. 9	386192	-	counter
-static	0x8000E620	osContStartReadData	PLATFORM	libultra, docs/056 sec. 9	83	-	counter
-static	0x8000E6F0	__osContBuildRequest	PLATFORM	libultra, docs/056 sec. 9	83	-	counter
-static	0x8000E7B4	__osContParseResponse	PLATFORM	libultra, docs/056 sec. 9	83	-	counter
+static	0x8000D9FC	__divdi3	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x8000DA58	__muldi3	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	419593	-	counter
+static	0x8000DA88	__qdivrem	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x8000DAE8	__moddi3	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x8000DB84	__ashrdi3	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
+static	0x8000DBB0	osCauseGet	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000DBC0	osPiInit	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000DC10	osPiGetAccess	REPLACED	replaced.tsv: inside osPiRawReadWord (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter
+static	0x8000DC54	osPiReleaseAccess	REPLACED	replaced.tsv: inside osPiRawReadWord (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter
+static	0x8000DC80	osPiReadWord	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter
+static	0x8000DCD0	osPiStartDma	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+6) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	157981	-	counter
+static	0x8000DDA0	osPiSetDeviceTiming	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	blind-spot (docs/083 class f)
+static	0x8000DF80	osSpTaskLoad_full	REPLACED	replaced.tsv: Rush2049-Mac/Sources/GameCoreBridge/gcb.c (direct); gate selftest (tools/gate/app_selftest.sh)	0	-	blind-spot (docs/083 class f)
+static	0x8000E390	__osInsertTimer	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	157981	-	counter
+static	0x8000E3C0	sqrtf	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	1357986	-	counter
+static	0x8000E3D0	osSetTimer	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
+static	0x8000E4B0	__osSiRawStartDma	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	416657	-	counter
+static	0x8000E560	osSiInit	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x8000E5B0	__osSiGetAccess	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	386192	-	counter
+static	0x8000E5F4	__osSiRelAccess	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	386192	-	counter
+static	0x8000E620	osContStartReadData	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	83	-	counter
+static	0x8000E6F0	__osContBuildRequest	REPLACED	replaced.tsv: inside osContStartReadData (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	83	-	counter
+static	0x8000E7B4	__osContParseResponse	REPLACED	replaced.tsv: inside osContStartReadData (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	83	-	counter
 static	0x8000E850	__osPfsSelectBank	PLATFORM	libultra, docs/056 sec. 9	148	-	counter
 static	0x8000E8D0	__osContRamRead	PLATFORM	libultra, docs/056 sec. 9	4249	-	counter
 static	0x8000EB00	__osSumcalc	PLATFORM	libultra, docs/056 sec. 9	112	-	counter
@@ -233,15 +233,15 @@ static	0x8000F680	__osContRamWrite	UNTESTED	report:wave2/musyx	1204	-	counter
 static	0x8000F8D0	bcmp	UNPORTED	-	1021	-	counter
 static	0x8000F9F0	__osContAddressCrc	PLATFORM	libultra, docs/056 sec. 9	5461	-	counter
 static	0x8000FAC0	__osContDataCrc	PLATFORM	libultra, docs/056 sec. 9	5453	-	counter
-static	0x8000FB60	__osAiDeviceBusy	PLATFORM	libultra, docs/056 sec. 9	704857	-	counter
-static	0x8000FB90	__osSetCompare	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000FBA0	osDestroyThread	PLATFORM	libultra, docs/056 sec. 9	0	-	-
+static	0x8000FB60	__osAiDeviceBusy	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	704857	-	counter
+static	0x8000FB90	__osSetCompare	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
+static	0x8000FBA0	osDestroyThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
 static	0x8000FCB0	__osProbeTLB	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000FD70	__osSiDeviceBusy	PLATFORM	libultra, docs/056 sec. 9	56	-	counter
-static	0x8000FDA0	__osResetGlobalIntMask	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000FE00	__osEPiRawWriteIo	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000FF60	__osEPiRawReadIo	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x800100C0	__osSetGlobalIntMask	PLATFORM	libultra, docs/056 sec. 9	0	-	-
+static	0x8000FD70	__osSiDeviceBusy	REPLACED	replaced.tsv: inside osPiReadIo, osPiWriteWord (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	56	-	counter
+static	0x8000FDA0	__osResetGlobalIntMask	REPLACED	replaced.tsv: inside osSpTaskLoad_full (via); gate selftest (tools/gate/app_selftest.sh)	0	-	-
+static	0x8000FE00	__osEPiRawWriteIo	REPLACED	replaced.tsv: inside osSpTaskLoad_full (via); gate selftest (tools/gate/app_selftest.sh)	0	-	-
+static	0x8000FF60	__osEPiRawReadIo	REPLACED	replaced.tsv: inside osSpTaskLoad_full (via); gate selftest (tools/gate/app_selftest.sh)	0	-	-
+static	0x800100C0	__osSetGlobalIntMask	REPLACED	replaced.tsv: inside osSpTaskLoad_full (via); gate selftest (tools/gate/app_selftest.sh)	0	-	-
 static	0x80010110	osYieldThread	LANE	lane:gamecore/ported/hand/audio_adapters.c	451077	-	counter
 static	0x80010160	osPfsIsPlug	PLATFORM	libultra, docs/056 sec. 9	0	e	-
 static	0x800102EC	__osPfsRequestData	PLATFORM	libultra, docs/056 sec. 9	0	e	-
@@ -251,7 +251,7 @@ static	0x800105C4	func_800105C4	V3	report:wave2/musyx	0	e	-
 static	0x8001061C	func_8001061C	VACUOUS	report:wave2/musyx	0	e	-
 static	0x80010628	func_80010628	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80010714	func_80010714	V2	report:wave2/musyx	0	e	-
-static	0x800107E0	func_800107E0	V2	report:wave2/musyx	31	-	counter
+static	0x800107E0	func_800107E0	NOMUT	report:wave2/musyx	31	-	counter
 static	0x80010840	func_80010840	V1	report:wave2/musyx	28	-	counter
 static	0x800108E0	func_800108E0	UNTESTED	report:wave2/musyx	3	-	counter
 static	0x80010980	func_80010980	UNTESTED	report:wave2/musyx	0	e	-
@@ -271,10 +271,10 @@ static	0x80011104	func_80011104	V1	report:wave2/musyx	31	-	counter
 static	0x8001144C	func_8001144C	V3	report:wave2/musyx	3	-	counter
 static	0x800114C0	func_800114C0	V1	report:wave2/musyx	31	-	counter
 static	0x80011848	func_80011848	V1	report:wave2/musyx	3	-	counter
-static	0x80011894	func_80011894	V2	report:wave2/musyx	368232	-	counter
+static	0x80011894	func_80011894	NOMUT	report:wave2/musyx	368232	-	counter
 static	0x800118C0	func_800118C0	VACUOUS	report:wave2/musyx	368235	-	counter
 static	0x80011910	func_80011910	V3	report:wave2/musyx	368232	-	counter
-static	0x800119E0	func_800119E0	V2	report:wave2/musyx	368232	-	counter
+static	0x800119E0	func_800119E0	NOMUT	report:wave2/musyx	368232	-	counter
 static	0x80011A10	func_80011A10	V3	report:wave2/musyx	103384	-	counter
 static	0x80011A3C	func_80011A3C	V3	report:wave2/musyx	13052	-	counter
 static	0x80011A64	func_80011A64	V3	report:wave2/musyx	6917326	-	counter
@@ -284,11 +284,11 @@ static	0x80011CD8	func_80011CD8	VACUOUS	report:wave2/musyx	368232	-	counter
 static	0x80011D24	func_80011D24	V3	report:wave2/musyx	368110	-	counter
 static	0x80011D74	func_80011D74	V3	report:wave2/musyx	6917326	-	counter
 static	0x80011F60	func_80011F60	V3	report:wave2/musyx	31	-	counter
-static	0x800121BC	func_800121BC	V2	report:wave2/musyx	3	-	counter
+static	0x800121BC	func_800121BC	NOMUT	report:wave2/musyx	3	-	counter
 static	0x80012200	func_80012200	V3	report:wave2/musyx	368232	-	counter
 static	0x80012234	func_80012234	V3	report:wave2/musyx	6917326	-	counter
 static	0x800123A8	func_800123A8	V3	report:wave2/musyx	31	-	counter
-static	0x8001261C	func_8001261C	V2	report:wave2/musyx	3	-	counter
+static	0x8001261C	func_8001261C	NOMUT	report:wave2/musyx	3	-	counter
 static	0x80012660	func_80012660	V3	report:wave2/musyx	21295	-	counter
 static	0x80012730	func_80012730	V3	report:wave2/musyx	7151311	-	counter
 static	0x80012D18	func_80012D18	V2	report:wave2/musyx	6917326	-	counter
@@ -297,25 +297,25 @@ static	0x800139D4	func_800139D4	V3	report:wave2/musyx	704776	-	counter
 static	0x80013C84	func_80013C84	V3	report:wave2/musyx	368110	-	counter
 static	0x80013D70	func_80013D70	V3	report:wave2/musyx	704776	-	counter
 static	0x80013DEC	func_80013DEC	V3	report:wave2/musyx	368263	-	counter
-static	0x800140F8	func_800140F8	V2	report:wave2/musyx	31	-	counter
+static	0x800140F8	func_800140F8	NOMUT	report:wave2/musyx	31	-	counter
 static	0x80014140	func_80014140	UNTESTED	report:wave2/musyx	3	-	counter
 static	0x80014198	func_80014198	V1	report:wave2/musyx	31	-	counter
-static	0x80014374	func_80014374	V2	report:wave2/musyx	31	-	counter
+static	0x80014374	func_80014374	NOMUT	report:wave2/musyx	31	-	counter
 static	0x800143C0	func_800143C0	V1	report:wave2/musyx	28	-	counter
 static	0x80014434	func_80014434	UNTESTED	report:wave2/musyx	3	-	counter
 static	0x80014488	func_80014488	UNTESTED	report:wave2/musyx	0	e	-
 static	0x800144F0	func_800144F0	UNTESTED	report:wave2/musyx	3	-	counter
-static	0x80014550	func_80014550	V2	report:wave2/musyx	31	-	counter
+static	0x80014550	func_80014550	NOMUT	report:wave2/musyx	31	-	counter
 static	0x80014594	func_80014594	V3	report:wave2/musyx	961449	-	counter
 static	0x800145DC	func_800145DC	V3	report:wave2/musyx	961449	-	counter
-static	0x80014624	func_80014624	V2	report:wave2/musyx	368263	-	counter
-static	0x80014650	func_80014650	V2	report:wave2/musyx	368263	-	counter
+static	0x80014624	func_80014624	NOMUT	report:wave2/musyx	368263	-	counter
+static	0x80014650	func_80014650	NOMUT	report:wave2/musyx	368263	-	counter
 static	0x8001467C	func_8001467C	V3	report:wave2/musyx	10071448	-	counter
 static	0x800146AC	func_800146AC	VACUOUS	report:wave2/musyx	6	-	counter
 static	0x800146B4	func_800146B4	V3	report:wave2/musyx	103384	-	counter
 static	0x8001489C	func_8001489C	V3	report:wave2/musyx	13052	-	counter
 static	0x800148F8	func_800148F8	V1	report:wave2/musyx	1420	-	counter
-static	0x800149BC	func_800149BC	V2	report:wave2/musyx	103384	-	counter
+static	0x800149BC	func_800149BC	NOMUT	report:wave2/musyx	103384	-	counter
 static	0x800149DC	func_800149DC	V3	report:wave2/musyx	521	-	counter
 static	0x80014A04	func_80014A04	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80014A0C	func_80014A0C	V3	report:wave2/musyx	3546841	-	counter
@@ -333,10 +333,10 @@ static	0x80014CF4	func_80014CF4	EMPTY	report:wave2/musyx	31	-	counter
 static	0x80014CFC	func_80014CFC	VACUOUS	report:wave2/musyx	4795	-	counter
 static	0x80014D08	func_80014D08	VACUOUS	report:wave2/musyx	1045	-	counter
 static	0x80014D14	func_80014D14	EMPTY	report:wave2/musyx	352379	-	counter
-static	0x80014D1C	func_80014D1C	V2	report:wave2/musyx	4	-	counter
+static	0x80014D1C	func_80014D1C	NOMUT	report:wave2/musyx	4	-	counter
 static	0x80014D30	func_80014D30	UNTESTED	report:wave2/musyx	0	-	-
 static	0x80014E00	func_80014E00	VACUOUS	report:wave2/musyx	0	e	-
-static	0x80014E10	func_80014E10	V2	report:wave2/musyx	31	-	counter
+static	0x80014E10	func_80014E10	NOMUT	report:wave2/musyx	31	-	counter
 static	0x80014E1C	func_80014E1C	V3	report:wave2/musyx	4849	-	counter
 static	0x80014E64	func_80014E64	V3	report:wave2/musyx	4811	-	counter
 static	0x80014E90	func_80014E90	V3	report:wave2/musyx	38	-	counter
@@ -353,12 +353,12 @@ static	0x800151D0	func_800151D0	V3	report:wave2/musyx	53	-	counter
 static	0x80015228	func_80015228	V3	report:wave2/musyx	192	-	counter
 static	0x800152A8	func_800152A8	V3	report:wave2/musyx	53	-	counter
 static	0x80015318	func_80015318	V3	report:wave2/musyx	124	-	counter
-static	0x80015348	func_80015348	V2	report:wave2/musyx	12	-	counter
+static	0x80015348	func_80015348	NOMUT	report:wave2/musyx	12	-	counter
 static	0x8001536C	func_8001536C	V3	report:wave2/musyx	192	-	counter
 static	0x800154A4	func_800154A4	V2	report:wave2/musyx	53	-	counter
 static	0x80015574	func_80015574	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001558C	func_8001558C	V1	report:wave2/musyx	68	-	counter
-static	0x800156E8	func_800156E8	V2	report:wave2/musyx	68	-	counter
+static	0x800156E8	func_800156E8	NOMUT	report:wave2/musyx	68	-	counter
 static	0x80015720	func_80015720	UNTESTED	report:wave2/musyx	0	-	-
 static	0x800158D8	func_800158D8	UNTESTED	report:wave2/musyx	0	-	-
 static	0x80015A0C	func_80015A0C	UNTESTED	report:wave2/musyx	0	-	-
@@ -393,7 +393,7 @@ static	0x80017410	func_80017410	V3	report:wave2/musyx	0	-	-
 static	0x80017470	func_80017470	V3	report:wave2/musyx	95348	-	counter
 static	0x800174D0	func_800174D0	V3	report:wave2/musyx	95427	-	counter
 static	0x80017540	func_80017540	V3	report:wave2/musyx	325472	-	counter
-static	0x800175A8	func_800175A8	V2	report:wave2/musyx	31	-	counter
+static	0x800175A8	func_800175A8	NOMUT	report:wave2/musyx	31	-	counter
 static	0x800175B4	func_800175B4	V3	report:wave2/musyx	68	-	counter
 static	0x80017644	func_80017644	V1	report:wave2/musyx	89	-	counter
 static	0x80017720	func_80017720	V3	report:wave2/musyx	2761	-	counter
@@ -416,7 +416,7 @@ static	0x80018BEC	func_80018BEC	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80018C2C	func_80018C2C	VACUOUS	report:wave2/musyx	0	-	-
 static	0x80018D00	func_80018D00	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80018D40	func_80018D40	V1	report:wave2/musyx	89	-	counter
-static	0x80018E2C	func_80018E2C	V2	report:wave2/musyx	41	-	counter
+static	0x80018E2C	func_80018E2C	NOMUT	report:wave2/musyx	41	-	counter
 static	0x80018E6C	func_80018E6C	V2	report:wave2/musyx	6	-	counter
 static	0x80018EB4	func_80018EB4	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80018F20	func_80018F20	V3	report:wave2/musyx	0	-	-
@@ -483,17 +483,17 @@ static	0x8001D5C0	func_8001D5C0	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001D660	func_8001D660	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001D764	func_8001D764	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001D8B0	func_8001D8B0	UNTESTED	report:wave2/musyx	0	e	-
-static	0x8001D928	func_8001D928	V2	report:wave2/musyx	368263	-	counter
+static	0x8001D928	func_8001D928	NOMUT	report:wave2/musyx	368263	-	counter
 static	0x8001D944	func_8001D944	UNTESTED	report:wave2/musyx	0	-	-
 static	0x8001DA74	func_8001DA74	UNTESTED	report:wave2/musyx	0	-	-
 static	0x8001DC08	func_8001DC08	V2	report:wave2/musyx	368263	-	counter
 static	0x8001DDE0	func_8001DDE0	V1	report:wave2/musyx	368263	-	counter
-static	0x8001E0C0	func_8001E0C0	V2	report:wave2/musyx	31	-	counter
+static	0x8001E0C0	func_8001E0C0	NOMUT	report:wave2/musyx	31	-	counter
 static	0x8001E0D4	func_8001E0D4	EMPTY	report:wave2/musyx	3	-	counter
 static	0x8001E0E0	func_8001E0E0	V1	report:wave2/musyx	3546841	-	counter
 static	0x8001E440	func_8001E440	V1	report:wave2/musyx	532707	-	counter
 static	0x8001E50C	func_8001E50C	V1	report:wave2/musyx	3546841	-	counter
-static	0x8001E688	func_8001E688	V2	report:wave2/musyx	17128241	-	counter
+static	0x8001E688	func_8001E688	NOMUT	report:wave2/musyx	17128241	-	counter
 static	0x8001E740	func_8001E740	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001E768	func_8001E768	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001E790	func_8001E790	V3	report:wave2/musyx	133	-	counter
@@ -501,7 +501,7 @@ static	0x8001E7BC	func_8001E7BC	V3	report:wave2/musyx	1282195	-	counter
 static	0x8001E864	func_8001E864	V3	report:wave2/musyx	243052	-	counter
 static	0x8001E930	func_8001E930	V3	report:wave2/musyx	51864	-	counter
 static	0x8001E940	func_8001E940	UNTESTED	report:wave2/musyx	0	-	-
-static	0x8001E9A0	func_8001E9A0	V2	report:wave2/musyx	22576	-	counter
+static	0x8001E9A0	func_8001E9A0	NOMUT	report:wave2/musyx	22576	-	counter
 static	0x8001E9B0	func_8001E9B0	V1	report:wave2/musyx	31	-	counter
 static	0x8001EAA0	func_8001EAA0	V3	report:wave2/musyx	3138922	-	counter
 static	0x8001EAEC	func_8001EAEC	V3	report:wave2/musyx	103384	-	counter
@@ -514,7 +514,7 @@ static	0x8001EF8C	func_8001EF8C	V3	report:wave2/musyx	103384	-	counter
 static	0x8001F13C	func_8001F13C	V2	report:wave2/musyx	103384	-	counter
 static	0x8001F6EC	func_8001F6EC	V3	report:wave2/musyx	21320	-	counter
 static	0x8001F7EC	func_8001F7EC	V3	report:wave2/musyx	31	-	counter
-static	0x8001F864	func_8001F864	V2	report:wave2/musyx	31	-	counter
+static	0x8001F864	func_8001F864	NOMUT	report:wave2/musyx	31	-	counter
 static	0x8001F898	func_8001F898	V1	report:wave2/musyx	0	e	-
 static	0x8001F954	func_8001F954	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001F9D0	func_8001F9D0	V3	report:wave2/musyx	373	-	counter
@@ -522,28 +522,28 @@ static	0x8001FA18	func_8001FA18	V1	report:wave2/musyx	408	-	counter
 static	0x8001FAE4	func_8001FAE4	V1	report:wave2/musyx	6	-	counter
 static	0x8001FBB0	func_8001FBB0	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001FD2C	func_8001FD2C	UNTESTED	report:wave2/musyx	0	e	-
-static	0x8001FE58	func_8001FE58	V2	report:wave2/musyx	3946	-	counter
-static	0x8001FEA4	func_8001FEA4	V2	report:wave2/musyx	326307	-	counter
+static	0x8001FE58	func_8001FE58	NOMUT	report:wave2/musyx	3946	-	counter
+static	0x8001FEA4	func_8001FEA4	NOMUT	report:wave2/musyx	326307	-	counter
 static	0x8001FEF8	func_8001FEF8	UNTESTED	report:wave2/musyx	0	e	-
-static	0x8001FF4C	func_8001FF4C	V2	report:wave2/musyx	204311	-	counter
-static	0x8001FFA0	func_8001FFA0	V2	report:wave2/musyx	204840	-	counter
-static	0x8001FFF4	func_8001FFF4	V2	report:wave2/musyx	207871	-	counter
+static	0x8001FF4C	func_8001FF4C	NOMUT	report:wave2/musyx	204311	-	counter
+static	0x8001FFA0	func_8001FFA0	NOMUT	report:wave2/musyx	204840	-	counter
+static	0x8001FFF4	func_8001FFF4	NOMUT	report:wave2/musyx	207871	-	counter
 static	0x80020048	func_80020048	UNTESTED	report:wave2/musyx	0	e	-
-static	0x80020174	func_80020174	V2	report:wave2/musyx	7371	-	counter
+static	0x80020174	func_80020174	NOMUT	report:wave2/musyx	7371	-	counter
 static	0x800201D0	func_800201D0	V3	report:wave2/musyx	2095812	-	counter
 static	0x80020200	func_80020200	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8002021C	func_8002021C	UNTESTED	report:wave2/musyx	0	e	-
-static	0x80020274	func_80020274	V2	report:wave2/musyx	6	-	counter
+static	0x80020274	func_80020274	NOMUT	report:wave2/musyx	6	-	counter
 static	0x800202C4	func_800202C4	VACUOUS	report:wave2/musyx	6	-	counter
 static	0x80020370	func_80020370	UNTESTED	report:wave2/musyx	0	e	-
 static	0x800203EC	func_800203EC	UNTESTED	report:wave2/musyx	0	e	-
-static	0x8002043C	func_8002043C	V2	report:wave2/musyx	31	-	counter
-static	0x80020494	func_80020494	V2	report:wave2/musyx	567	-	counter
-static	0x80020518	func_80020518	V2	report:wave2/musyx	29	-	counter
+static	0x8002043C	func_8002043C	NOMUT	report:wave2/musyx	31	-	counter
+static	0x80020494	func_80020494	NOMUT	report:wave2/musyx	567	-	counter
+static	0x80020518	func_80020518	NOMUT	report:wave2/musyx	29	-	counter
 static	0x80020528	func_80020528	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80020558	func_80020558	VACUOUS	report:wave2/musyx	0	e	-
-static	0x80020598	func_80020598	V2	report:wave2/musyx	28	-	counter
-static	0x800205E4	func_800205E4	V2	report:wave2/musyx	4	-	counter
+static	0x80020598	func_80020598	NOMUT	report:wave2/musyx	28	-	counter
+static	0x800205E4	func_800205E4	NOMUT	report:wave2/musyx	4	-	counter
 static	0x80020610	func_80020610	V3	report:wave2/musyx	1513665	-	counter
 static	0x800206AC	func_800206AC	UNTESTED	report:wave2/musyx	0	-	-
 static	0x80020820	func_80020820	V3	report:wave2/musyx	8459	-	counter
@@ -574,7 +574,7 @@ static	0x80021844	func_80021844	V3	report:wave2/musyx	124704	-	counter
 static	0x800218CC	func_800218CC	V2	report:wave2/musyx	31	-	counter
 static	0x8002193C	func_8002193C	V3	report:wave2/musyx	151162	-	counter
 static	0x80021B9C	func_80021B9C	V3	report:wave2/musyx	119607	-	counter
-static	0x80021BC0	func_80021BC0	V2	report:wave2/musyx	20947	-	counter
+static	0x80021BC0	func_80021BC0	NOMUT	report:wave2/musyx	20947	-	counter
 static	0x80021BF0	func_80021BF0	V3	report:wave2/musyx	0	-	-
 static	0x80021C58	func_80021C58	V3	report:wave2/musyx	0	-	-
 static	0x80021CDC	func_80021CDC	V3	report:wave2/musyx	0	-	-
@@ -611,7 +611,7 @@ static	0x8002321C	func_8002321C	V1	report:wave2/musyx	22596	-	counter
 static	0x800232A4	func_800232A4	V3	report:wave2/musyx	20	-	counter
 static	0x800233B0	func_800233B0	V1	report:wave2/musyx	22576	-	counter
 static	0x80023520	func_80023520	V3	report:wave2/musyx	15417	-	counter
-static	0x80023544	func_80023544	V2	report:wave2/musyx	7159	-	counter
+static	0x80023544	func_80023544	NOMUT	report:wave2/musyx	7159	-	counter
 static	0x80023564	func_80023564	V1	report:wave2/musyx	133	-	counter
 static	0x80023710	func_80023710	V3	report:wave2/musyx	0	-	-
 static	0x80023734	func_80023734	V3	report:wave2/musyx	0	-	-
@@ -640,11 +640,11 @@ static	0x80024D74	func_80024D74	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80024FB0	func_80024FB0	VACUOUS	report:wave2/musyx	0	e	-
 static	0x80024FD4	func_80024FD4	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8002506C	func_8002506C	UNTESTED	report:wave2/musyx	0	e	-
-static	0x800250AC	func_800250AC	V2	report:wave2/musyx	0	e	-
+static	0x800250AC	func_800250AC	NOMUT	report:wave2/musyx	0	e	-
 static	0x800250F0	func_800250F0	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80025120	func_80025120	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80025150	func_80025150	UNTESTED	report:wave2/musyx	0	e	-
-static	0x8002517C	func_8002517C	V2	report:wave2/musyx	0	e	-
+static	0x8002517C	func_8002517C	NOMUT	report:wave2/musyx	0	e	-
 static	0x800251A8	func_800251A8	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80025264	func_80025264	UNTESTED	report:wave2/musyx	0	e	-
 static	0x800252AC	func_800252AC	UNTESTED	report:wave2/musyx	0	e	-
@@ -683,12 +683,12 @@ game	0x8008A3E4	func_8008A3E4	V2	report:wave1	6507659	-	counter
 game	0x8008A46C	func_8008A46C	V2	report:wave1	571769	-	counter
 game	0x8008A644	func_8008A644	V3	report:wave1	348119	-	counter
 game	0x8008A6A4	func_8008A6A4	VACUOUS	report:wave1	0	-	-
-game	0x8008A6D0	sync_release_video	V2	report:wave1	0	a	-
+game	0x8008A6D0	sync_release_video	NOMUT	report:wave1	0	a	-
 game	0x8008A6FC	func_8008A6FC	EMPTY	report:wave1	0	a	-
 game	0x8008A704	func_8008A704	V2	report:wave1	77444	-	counter
 game	0x8008A774	func_8008A774	EMPTY	report:wave1	0	a	-
 game	0x8008A77C	audio_queue_process	V1	report:wave1	0	-	blind-spot (docs/083 class f)
-game	0x8008AA20	controller_rumble_thunk	V2	report:wave1	0	a	-
+game	0x8008AA20	controller_rumble_thunk	NOMUT	report:wave1	0	a	-
 game	0x8008AA40	dma_wait_complete	V1	report:wave1	0	-	blind-spot (docs/083 class f)
 game	0x8008ABE4	func_8008ABE4	VACUOUS	report:wave1	206709	-	counter
 game	0x8008AC74	task_complete_signal	V2	report:wave1	0	-	blind-spot (docs/083 class f)
@@ -745,16 +745,16 @@ game	0x8008E0B8	func_8008E0B8	V3	report:wave1	215865	-	counter
 game	0x8008E144	func_8008E144	V3	report:wave1	188985	-	counter
 game	0x8008E19C	render_mode_select	V2	report:wave1	190007	-	counter
 game	0x8008E26C	func_8008E26C	V3	report:wave1	190007	-	counter
-game	0x8008E398	sign_extend_call	V2	report:wave1	4028	-	counter
+game	0x8008E398	sign_extend_call	NOMUT	report:wave1	4028	-	counter
 game	0x8008E3C0	func_8008E3C0	V3	report:wave1	330129	-	counter
 game	0x8008E408	func_8008E408	V3	report:wave1	0	-	-
 game	0x8008EA10	crash_effect_spawn	V3	lane:docs/078-crash-wreck-respawn.md:109	134366	-	counter
-game	0x8008FFB8	func_8008FFB8	V2	report:wave1	0	a	-
+game	0x8008FFB8	func_8008FFB8	NOMUT	report:wave1	0	a	-
 game	0x8008FFD0	func_8008FFD0	V3	report:wave1	168922	-	counter
 game	0x8009002C	func_8009002C	V3	report:wave1	170590	-	counter
 game	0x80090088	entity_spawn_callback	V3	report:wave1	170590	-	counter
-game	0x80090228	sound_call_simple	V2	report:wave1	0	-	-
-game	0x80090254	sound_call_minimal	V2	report:wave1	3886	-	counter
+game	0x80090228	sound_call_simple	NOMUT	report:wave1	0	-	-
+game	0x80090254	sound_call_minimal	NOMUT	report:wave1	3886	-	counter
 game	0x80090284	func_80090284	V3	report:wave1	3026	-	counter
 game	0x80090308	func_80090308	V3	report:wave2/loop	65	-	counter
 game	0x80090770	func_80090770	V1	report:wave1	0	-	-
@@ -832,7 +832,7 @@ game	0x800959DC	audio_pitch_adjust	V3	report:wave1	1641	-	counter
 game	0x80095A24	sound_priority_set	V3	report:wave2/musyx	205350	-	counter
 game	0x80095B10	audio_stream_control	V3	report:wave2/musyx	201381	-	counter
 game	0x80095BFC	audio_buffer_manage	V3	report:wave2/musyx	319827	-	counter
-game	0x80095CE8	func_80095CE8	V2	report:wave1	0	a	-
+game	0x80095CE8	func_80095CE8	NOMUT	report:wave1	0	a	-
 game	0x80095CF4	func_80095CF4	EMPTY	report:wave1	0	a	-
 game	0x80095CFC	func_80095CFC	EMPTY	report:wave1	0	a	-
 game	0x80095D04	audio_state_save	V3	report:wave2/musyx	7980	-	counter
@@ -842,7 +842,7 @@ game	0x80095EF4	func_80095EF4	V3	report:wave1	11296	-	counter
 game	0x80095F8C	func_80095F8C	V3	report:wave1	11441	-	counter
 game	0x80095FD8	audio_reverb_update	V3	report:wave1	5272	-	counter
 game	0x800960CC	func_800960CC	EMPTY	report:wave1	0	a	-
-game	0x800960D4	audio_effect_process	V2	report:wave1	2198	-	counter
+game	0x800960D4	audio_effect_process	NOMUT	report:wave1	2198	-	counter
 game	0x80096130	race_load_slot_release	E2E	lane:gamecore/ported/hand/snapfree_adapters.c	1923	-	counter
 game	0x80096238	func_80096238	V3	report:wave1	45	-	counter
 game	0x80096288	func_80096288	VACUOUS	report:wave1	16704888	-	counter
@@ -882,7 +882,7 @@ game	0x80097AF4	func_80097AF4	EMPTY	report:wave1	0	a	-
 game	0x80097AFC	MP_TargetSteerPos	V1	report:wave1	7371	-	counter
 game	0x80097C98	func_80097C98	EMPTY	report:wave1	0	a	-
 game	0x80097CA0	camera_transform	V1	report:wave2/vehicle	368237	-	counter
-game	0x80098554	resource_process_thunk	V2	report:wave1	0	a	-
+game	0x80098554	resource_process_thunk	NOMUT	report:wave1	0	a	-
 game	0x80098574	camera_update_a	V3	report:wave1	2946468	-	counter
 game	0x800985F4	param_reshuffle_wrapper	V2	report:wave1	0	a	-
 game	0x80098620	camera_update_b	V3	report:wave1	2578254	-	counter
@@ -903,7 +903,7 @@ game	0x800992AC	entity_ai_pathfind	V3	report:wave2/musyx	0	-	blind-spot (docs/08
 game	0x80099B30	func_80099B30	V3	report:wave1	1360555	-	counter
 game	0x80099BFC	render_display_list	V1	report:wave1	1600196	-	counter
 game	0x8009C3F8	func_8009C3F8	V2	report:wave1	431505	-	counter
-game	0x8009C5BC	camera_update_c	V2	report:wave1	0	a	-
+game	0x8009C5BC	camera_update_c	NOMUT	report:wave1	0	a	-
 game	0x8009C5E0	camera_update_d	V3	report:wave1	214366	-	counter
 game	0x8009C8F0	particle_system	V1	report:wave1	18659639	-	counter
 game	0x8009D444	func_8009D444	VACUOUS	report:wave1	0	a	-
@@ -914,7 +914,7 @@ game	0x8009DC50	track_collision	V2	report:wave1	10860	-	counter
 game	0x8009DD18	track_collision_edge	V3	report:wave1	26535934	-	counter
 game	0x8009DD88	track_collision_wall	V1	report:wave1	1197889	-	counter
 game	0x8009E820	func_8009E820	V3	report:wave1	11269923	-	counter
-game	0x8009E8B4	func_8009E8B4	V1	report:wave1	226331	-	counter
+game	0x8009E8B4	func_8009E8B4	V3	report:wave1	226331	-	counter
 game	0x8009E9D8	func_8009E9D8	V3	report:wave1	226331	-	counter
 game	0x8009EA68	func_8009EA68	V2	report:wave1	3183684	-	counter
 game	0x8009EB10	gfx_setup_fc	V3	report:wave1	6034	-	counter
@@ -923,15 +923,15 @@ game	0x8009EBC0	trk_scenery_cull	V3	lane:docs/096-lane-b-evidence.md:171	226331	
 game	0x8009F058	func_8009F058	V1	report:wave2/loop	226331	-	counter
 game	0x800A04C4	Input_ProcessGameplayPad	V1	report:wave1	179396	-	counter
 game	0x800A0F64	func_800A0F64	EMPTY	report:wave1	0	a	-
-game	0x800A0F6C	MP_TargetSpeed	V2	report:wave1	0	a	-
+game	0x800A0F6C	MP_TargetSpeed	NOMUT	report:wave1	0	a	-
 game	0x800A0FDC	NextMaxPath	V3	report:wave1	145	-	counter
 game	0x800A11E4	PrevMaxPath	VACUOUS	report:wave1	147	-	counter
 game	0x800A1244	InitMaxPath	VACUOUS	report:wave1	70	-	counter
-game	0x800A12CC	assign_default_paths	V2	report:wave1	0	a	-
+game	0x800A12CC	assign_default_paths	NOMUT	report:wave1	0	a	-
 game	0x800A133C	sync_maxpath_to_checkpoint	VACUOUS	report:wave1	0	a	-
 game	0x800A13C4	func_800A13C4	V3	report:wave1	0	a	-
 game	0x800A13E8	check_mpath_save	V1	report:wave1	37	-	counter
-game	0x800A14FC	func_800A14FC	V2	report:wave1	0	a	-
+game	0x800A14FC	func_800A14FC	NOMUT	report:wave1	0	a	-
 game	0x800A150C	func_800A150C	V2	report:wave1	2	-	counter
 game	0x800A1644	func_800A1644	V2	report:wave1	2	-	counter
 game	0x800A1910	unl_memcmp	V2	report:wave1	190	-	counter
@@ -940,7 +940,7 @@ game	0x800A1A60	func_800A1A60	VACUOUS	report:wave1	0	b	-
 game	0x800A1BB4	func_800A1BB4	V1	report:wave2/ui	3	-	counter
 game	0x800A1C6C	func_800A1C6C	LANE	inventory gamecore_state (stale; no registry entry)	7	-	counter
 game	0x800A1DD4	func_800A1DD4	LANE	inventory gamecore_state (stale; no registry entry)	9	-	counter
-game	0x800A1E94	func_800A1E94	V2	report:wave1	906	-	counter
+game	0x800A1E94	func_800A1E94	NOMUT	report:wave1	906	-	counter
 game	0x800A1F18	track_data_decompress	VACUOUS	report:wave2/ui	6	-	counter
 game	0x800A21A4	track_collision_setup	V1	report:wave2/vehicle	54	-	counter
 game	0x800A2378	MaxPathZeroControls	LANE	lane:gamecore/frontend/fe10_ptpak.c	6	-	counter
@@ -968,8 +968,8 @@ game	0x800A371C	func_800A371C	EMPTY	report:wave1	0	a	-
 game	0x800A3724	func_800A3724	V2	report:wave2/world	126	-	counter
 game	0x800A377C	track_render_process	V1	report:wave2/ui	77444	-	counter
 game	0x800A43FC	func_800A43FC	V3	report:wave1	12316	-	counter
-game	0x800A44D0	func_800A44D0	V2	report:wave1	0	a	-
-game	0x800A44DC	func_800A44DC	V2	report:wave1	0	a	-
+game	0x800A44D0	func_800A44D0	NOMUT	report:wave1	0	a	-
+game	0x800A44DC	func_800A44DC	NOMUT	report:wave1	0	a	-
 game	0x800A44E8	func_800A44E8	V3	report:wave1	0	a	-
 game	0x800A4508	car_lod_select	V1	report:wave2/vehicle	28	-	counter
 game	0x800A464C	func_800A464C	V3	report:wave1	10111	-	counter
@@ -977,7 +977,7 @@ game	0x800A46CC	func_800A46CC	V3	report:wave1	0	a	-
 game	0x800A473C	func_800A473C	V3	report:wave1	459437	-	counter
 game	0x800A4770	func_800A4770	V3	report:wave1	162	-	counter
 game	0x800A47C0	func_800A47C0	V1	report:wave1	24	-	counter
-game	0x800A48BC	func_800A48BC	V2	report:wave1	0	a	-
+game	0x800A48BC	func_800A48BC	NOMUT	report:wave1	0	a	-
 game	0x800A48C8	audio_start	V2	report:wave1	179480	-	counter
 game	0x800A4934	sound_init	V3	report:wave1	179974	-	counter
 game	0x800A4AC4	wheel_setup_initial	V3	report:wave2/vehicle	128	-	counter
@@ -985,7 +985,7 @@ game	0x800A4B40	func_800A4B40	EMPTY	report:wave1	0	a	-
 game	0x800A4B48	resource_update_global	V1	report:wave1	0	a	-
 game	0x800A4B6C	wheel_params_set	UNTESTED	report:wave1	3	-	counter
 game	0x800A4C54	init_wait_completion	V1	report:wave1	3	-	counter
-game	0x800A4CA8	func_800A4CA8	V2	report:wave1	0	a	-
+game	0x800A4CA8	func_800A4CA8	NOMUT	report:wave1	0	a	-
 game	0x800A4CB8	func_800A4CB8	V3	report:wave1	31	-	counter
 game	0x800A4E50	func_800A4E50	EMPTY	report:wave1	0	a	-
 game	0x800A4E58	func_800A4E58	V3	report:wave1	56	-	counter
@@ -999,7 +999,7 @@ game	0x800A5488	func_800A5488	V3	report:wave1	305	-	counter
 game	0x800A54FC	func_800A54FC	V1	report:wave1	0	a	-
 game	0x800A5518	func_800A5518	V3	report:wave1	0	a	-
 game	0x800A553C	func_800A553C	V3	report:wave1	0	a	-
-game	0x800A5560	func_800A5560	V2	report:wave1	0	a	-
+game	0x800A5560	func_800A5560	NOMUT	report:wave1	0	a	-
 game	0x800A557C	func_800A557C	V2	report:wave1	5835	-	counter
 game	0x800A5744	exhaust_smoke_effect	V3	report:wave1	1945	-	counter
 game	0x800A5908	arb_rate_set	V2	report:wave2/loop	1945	-	counter
@@ -1031,8 +1031,8 @@ game	0x800A7AE4	car_mass_set	V3	report:wave1	0	-	-
 game	0x800A7BF8	func_800A7BF8	V3	report:wave1	5259	-	counter
 game	0x800A7C9C	car_gear_shift	VACUOUS	report:wave1	0	-	-
 game	0x800A7D6C	func_800A7D6C	V3	report:wave1	9416	-	counter
-game	0x800A7DF0	object_process_thunk	V2	report:wave1	0	a	-
-game	0x800A7E10	func_800A7E10	V2	report:wave1	8016	-	counter
+game	0x800A7DF0	object_process_thunk	NOMUT	report:wave1	0	a	-
+game	0x800A7E10	func_800A7E10	NOMUT	report:wave1	8016	-	counter
 game	0x800A80D0	car_cg_height_set	V3	report:wave1	6	-	counter
 game	0x800A8174	func_800A8174	V3	report:wave1	3	-	counter
 game	0x800A81FC	func_800A81FC	V3	report:wave1	9	-	counter
@@ -1058,10 +1058,10 @@ game	0x800AAB34	func_800AAB34	EMPTY	report:wave1	0	a	-
 game	0x800AAB3C	func_800AAB3C	V3	report:wave1	3	-	counter
 game	0x800AAE68	car_angular_velocity_clamp	V1	report:wave1	3	-	counter
 game	0x800AB18C	func_800AB18C	V1	report:wave1	112927	-	counter
-game	0x800AB528	func_800AB528	V2	report:wave1	0	a	-
+game	0x800AB528	func_800AB528	NOMUT	report:wave1	0	a	-
 game	0x800AB53C	func_800AB53C	VACUOUS	report:wave1	0	-	-
 game	0x800AB638	func_800AB638	V3	report:wave1	71	-	counter
-game	0x800AB70C	engine_rpm_calc	V2	report:wave1	0	-	-
+game	0x800AB70C	engine_rpm_calc	NOMUT	report:wave1	0	-	-
 game	0x800AB750	func_800AB750	V3	report:wave1	1012576	-	counter
 game	0x800AB7D0	func_800AB7D0	KFAIL	report:wave1	0	a	-
 game	0x800AB7D8	engine_torque_calc	V1	report:wave1	4059	-	counter
@@ -1071,7 +1071,7 @@ game	0x800ABCC8	transmission_ratio_get	V1	report:wave1	12913	-	counter
 game	0x800AC3D8	differential_output	V1	report:wave2/vehicle	1617	-	counter
 game	0x800AC660	func_800AC660	KFAIL	report:wave1	0	a	-
 game	0x800AC668	wheel_torque_apply	UNPORTED	-	0	a	-
-game	0x800AC6F4	fp_call_wrapper	V2	report:wave2/loop	0	a	-
+game	0x800AC6F4	fp_call_wrapper	NOMUT	report:wave2/loop	0	a	-
 game	0x800AC75C	brake_force_apply	LANE	lane:docs/072-boot-main-loop.md:156	0	-	blind-spot (docs/083 class f)
 game	0x800AC820	resource_slot_get	VACUOUS	report:wave1	0	a	-
 game	0x800AC840	slot_deactivate	V3	report:wave1	794	-	counter
@@ -1101,7 +1101,7 @@ game	0x800AF06C	save_write_data	V1	report:wave2/ui	68	-	counter
 game	0x800AF51C	camera_smooth_lerp	V3	report:wave1	71	-	counter
 game	0x800AF5E0	save_slot_valid	V3	report:wave1	5188	-	counter
 game	0x800AF690	save_load_data	V2	report:wave1	386	-	counter
-game	0x800AF844	func_800AF844	V1	report:wave1	90721	-	counter
+game	0x800AF844	func_800AF844	V3	report:wave1	90721	-	counter
 game	0x800AF8C0	func_800AF8C0	V3	report:wave1	268876	-	counter
 game	0x800AFA84	func_800AFA84	V3	report:wave1	256064	-	counter
 game	0x800AFB28	func_800AFB28	EMPTY	report:wave1	0	a	-
@@ -1162,7 +1162,7 @@ game	0x800B41B8	func_800B41B8	EMPTY	report:wave1	0	a	-
 game	0x800B41C0	object_byte9_set	V3	report:wave1	425492	-	counter
 game	0x800B4200	slot_state_setup	V1	report:wave2/ui	1983231	-	counter
 game	0x800B42E8	func_800B42E8	EMPTY	report:wave1	0	a	-
-game	0x800B42F0	object_create	V2	report:wave2/ui	196897	-	counter
+game	0x800B42F0	object_create	NOMUT	report:wave2/ui	196897	-	counter
 game	0x800B4360	sprintf_wrapper / fcvt_wrapper	V3	lane:docs/096-lane-b-evidence.md:169	403119	-	counter
 game	0x800B438C	voice_stop	UNTESTED	report:wave2/musyx	28	-	counter
 game	0x800B45B4	func_800B45B4	EMPTY	report:wave1	0	a	-
@@ -1181,7 +1181,7 @@ game	0x800B4B94	reverb_setup	V3	report:wave1	819	-	counter
 game	0x800B4DA4	func_800B4DA4	V2	report:wave1	57	-	counter
 game	0x800B4E68	func_800B4E68	V3	report:wave1	44	-	counter
 game	0x800B4FB0	func_800B4FB0	V2	report:wave2/loop	44	-	counter
-game	0x800B5570	func_800B5570	V2	report:wave1	255	-	counter
+game	0x800B5570	func_800B5570	NOMUT	report:wave1	255	-	counter
 game	0x800B557C	ambient_sounds_clear	V3	report:wave1	115	-	counter
 game	0x800B55F4	func_800B55F4	EMPTY	report:wave1	0	a	-
 game	0x800B55FC	visual_objects_update	V3	report:wave1	87	-	counter
@@ -1191,9 +1191,9 @@ game	0x800B5898	func_800B5898	V3	report:wave1	612461	-	counter
 game	0x800B5940	func_800B5940	V3	report:wave1	46124	-	counter
 game	0x800B59E8	func_800B59E8	EMPTY	report:wave1	0	a	-
 game	0x800B59F0	func_800B59F0	V1	report:wave2/musyx	513	-	counter
-game	0x800B5F4C	audio_distance_atten	V2	report:wave1	218	-	counter
-game	0x800B5F88	audio_doppler	V2	report:wave1	376	-	counter
-game	0x800B5FC4	resource_type_select	V2	report:wave1	198	-	counter
+game	0x800B5F4C	audio_distance_atten	NOMUT	report:wave1	218	-	counter
+game	0x800B5F88	audio_doppler	NOMUT	report:wave1	376	-	counter
+game	0x800B5FC4	resource_type_select	NOMUT	report:wave1	198	-	counter
 game	0x800B6014	func_800B6014	EMPTY	report:wave1	0	a	-
 game	0x800B601C	func_800B601C	EMPTY	report:wave1	0	a	-
 game	0x800B6024	audio_occlusion	V3	report:wave1	277	-	counter
@@ -1231,7 +1231,7 @@ game	0x800B8810	func_800B8810	VACUOUS	report:wave1	0	a	-
 game	0x800B8820	particle_collision	V1	report:wave2/vehicle	1	-	counter
 game	0x800B8C14	physics_sym	V1	report:wave2/vehicle	513	-	counter
 game	0x800B90F8	func_800B90F8	V3	report:wave1	49	-	counter
-game	0x800B912C	func_800B912C	V2	report:wave1	49	-	counter
+game	0x800B912C	func_800B912C	NOMUT	report:wave1	49	-	counter
 game	0x800B9194	physics_collision_test	V3	report:wave1	71	-	counter
 game	0x800B9284	func_800B9284	V2	report:wave1	68	-	counter
 game	0x800B930C	func_800B930C	V3	report:wave1	0	a	-
@@ -1254,14 +1254,14 @@ game	0x800BAD58	audio_effect_remove	V3	report:wave1	71	-	counter
 game	0x800BADE0	audio_dsp_process	V3	report:wave1	143	-	counter
 game	0x800BAF64	mode_flags_clear	V3	report:wave1	0	a	-
 game	0x800BAF90	func_800BAF90	KFAIL	report:wave1	0	a	-
-game	0x800BAF98	audio_output_setup	V2	report:wave1	803	-	counter
+game	0x800BAF98	audio_output_setup	NOMUT	report:wave1	803	-	counter
 game	0x800BB02C	func_800BB02C	V3	report:wave1	424	-	counter
 game	0x800BB140	audio_interrupt_handler	V1	report:wave2/musyx	88	-	counter
 game	0x800BB69C	camera_reset	V3	report:wave1	71	-	counter
 game	0x800BB7F4	func_800BB7F4	V3	report:wave1	71	-	counter
 game	0x800BB834	camera_lerp_position	V3	report:wave1	71	-	counter
 game	0x800BB9B0	race_load_venue	E2E	lane:gamecore/ported/hand/snapfree_adapters.c	2336	-	counter
-game	0x800BC1E8	player_flag_clear_process	V2	report:wave1	0	a	-
+game	0x800BC1E8	player_flag_clear_process	NOMUT	report:wave1	0	a	-
 game	0x800BC21C	func_800BC21C	V2	report:wave1	1764369	-	counter
 game	0x800BC2BC	camera_dolly	V3	report:wave1	2230916	-	counter
 game	0x800BCBB8	camera_follow_target	V2	report:wave1	2230916	-	counter
@@ -1276,7 +1276,7 @@ game	0x800BDDFC	camera_shake_update	V3	report:wave1	3390288	-	counter
 game	0x800BDEB0	func_800BDEB0	VACUOUS	report:wave1	0	a	-
 game	0x800BDEBC	camera_zoom_fov	V3	report:wave1	32998	-	counter
 game	0x800BE078	camera_auto_follow	V1	report:wave2/vehicle	32998	-	counter
-game	0x800BE4B4	camera_cinematic_mode	V2	report:wave1	0	a	-
+game	0x800BE4B4	camera_cinematic_mode	NOMUT	report:wave1	0	a	-
 game	0x800BE4F0	func_800BE4F0	V3	report:wave1	940	-	counter
 game	0x800BE6A4	func_800BE6A4	V3	report:wave1	85055	-	counter
 game	0x800BE744	func_800BE744	V3	report:wave1	310	-	counter
@@ -1301,7 +1301,7 @@ game	0x800BF778	func_800BF778	EMPTY	report:wave1	0	a	-
 game	0x800BF780	func_800BF780	V3	report:wave1	239292	-	counter
 game	0x800BF838	camera_first_person	V3	report:wave1	17099	-	counter
 game	0x800BFBE8	func_800BFBE8	V3	report:wave1	362907	-	counter
-game	0x800BFD68	select_screen_update	V2	report:wave1	0	a	-
+game	0x800BFD68	select_screen_update	NOMUT	report:wave1	0	a	-
 game	0x800BFD8C	func_800BFD8C	V3	report:wave1	360289	-	counter
 game	0x800C00E0	att_rot	V3	lane:docs/082-raceframe.md:97	360289	-	counter
 game	0x800C0294	func_800C0294	V3	report:wave1	2678	-	counter
@@ -1341,7 +1341,7 @@ game	0x800C5644	phys_face_contact	V3	lane:docs/067-physai-physics-ai-v3.md:288	4
 game	0x800C6404	phys_wheel_pre_pass	V3	lane:docs/067-physai-physics-ai-v3.md:174	558252	-	counter
 game	0x800C69C0	entity_iterate	V3	report:wave2/loop	113723	-	counter
 game	0x800C6AA0	phys_wheel_force	V3	lane:docs/067-physai-physics-ai-v3.md:175	2233008	-	counter
-game	0x800C70BC	scene_cleanup_slots	V2	report:wave1	70	-	counter
+game	0x800C70BC	scene_cleanup_slots	NOMUT	report:wave1	70	-	counter
 game	0x800C7110	draw_ui_element	UNPORTED	-	0	-	-
 game	0x800C7200	func_800C7200	V3	report:wave1	3	-	counter
 game	0x800C7300	func_800C7300	EMPTY	report:wave1	0	a	-
@@ -1361,7 +1361,7 @@ game	0x800C8774	func_800C8774	V3	report:wave1	0	a	-
 game	0x800C8784	func_800C8784	EMPTY	report:wave1	0	a	-
 game	0x800C878C	object_type7_create	V3	report:wave1	0	-	-
 game	0x800C87F4	object_type1_create	V3	report:wave1	0	-	-
-game	0x800C885C	func_800C885C	V2	report:wave1	4	-	counter
+game	0x800C885C	func_800C885C	NOMUT	report:wave1	4	-	counter
 game	0x800C8918	func_800C8918	UNTESTED	report:wave2/loop	3	-	counter
 game	0x800C8B8C	hud_setup	V3	lane:docs/096-lane-b-evidence.md:89	34	-	counter
 game	0x800C8FA4	display_enable	V1	report:wave2/world	210	-	counter
@@ -1370,11 +1370,11 @@ game	0x800C9150	func_800C9150	EMPTY	report:wave1	0	a	-
 game	0x800C9158	player_state_set	V3	report:wave1	624	-	counter
 game	0x800C9194	sync_entry_register	V3	report:wave1	165	-	counter
 game	0x800C9210	speed_set	V3	report:wave1	536	-	counter
-game	0x800C92DC	speed_mode0_wrapper	V2	report:wave1	51	-	counter
+game	0x800C92DC	speed_mode0_wrapper	NOMUT	report:wave1	51	-	counter
 game	0x800C9334	resource_slot_clear	VACUOUS	report:wave1	330	-	counter
 game	0x800C937C	resource_slots_clear_multiple	VACUOUS	report:wave1	110	-	counter
-game	0x800C93AC	speed_mode1_wrapper	V2	report:wave1	0	a	-
-game	0x800C9404	draw_minimap	V2	report:wave1	29	-	counter
+game	0x800C93AC	speed_mode1_wrapper	NOMUT	report:wave1	0	a	-
+game	0x800C9404	draw_minimap	NOMUT	report:wave1	29	-	counter
 game	0x800C9480	func_800C9480	V3	report:wave1	28	-	counter
 game	0x800C9528	input_init_flag_get	V3	report:wave1	179452	-	counter
 game	0x800C9590	func_800C9590	V3	report:wave1	4386352	-	counter
@@ -1383,7 +1383,7 @@ game	0x800C997C	process_inputs	V3	report:wave1	179946	-	counter
 game	0x800C9AE0	game_mode_handler	V2	report:wave1	179480	-	counter
 game	0x800C9BE0	init_state_begin	V3	report:wave1	162	-	counter
 game	0x800CA2F8	func_800CA2F8	EMPTY	report:wave1	0	a	-
-game	0x800CA300	state_change_preprocess	V2	report:wave1	494	-	counter
+game	0x800CA300	state_change_preprocess	NOMUT	report:wave1	494	-	counter
 game	0x800CA3B4	playgame_state_change	V1	report:wave2/ui	179862	-	counter
 game	0x800CADA4	hud_render	V1	report:wave1	98347	-	counter
 game	0x800CB718	func_800CB718	V3	report:wave1	0	a	-
@@ -1417,7 +1417,7 @@ game	0x800CD8EC	func_800CD8EC	V1	report:wave2/world	23	-	counter
 game	0x800CDA60	func_800CDA60	V3	report:wave1	4524	-	counter
 game	0x800CDA90	object_byte71_set_sync	V2	report:wave1	36	-	counter
 game	0x800CDAE0	menu_text_input	V3	report:wave1	35	-	counter
-game	0x800CDC3C	func_800CDC3C	V2	report:wave1	19	-	counter
+game	0x800CDC3C	func_800CDC3C	NOMUT	report:wave1	19	-	counter
 game	0x800CDCAC	menu_option_toggle	V3	report:wave1	0	-	-
 game	0x800CDDE8	func_800CDDE8	VACUOUS	report:wave1	30	-	counter
 game	0x800CDE38	func_800CDE38	V3	report:wave1	31	-	counter
@@ -1504,8 +1504,8 @@ game	0x800D5C90	high_scores_display	V1	report:wave1	3625	-	counter
 game	0x800D5E64	func_800D5E64	V3	report:wave2/world	479	-	counter
 game	0x800D60AC	func_800D60AC	V3	report:wave1	7	-	counter
 game	0x800D6160	func_800D6160	V1	report:wave2/loop	35	-	counter
-game	0x800D6290	physics_init_mode0	V2	report:wave1	0	a	-
-game	0x800D62EC	physics_init_mode1	V2	report:wave1	0	a	-
+game	0x800D6290	physics_init_mode0	NOMUT	report:wave1	0	a	-
+game	0x800D62EC	physics_init_mode1	NOMUT	report:wave1	0	a	-
 game	0x800D6348	func_800D6348	V3	report:wave1	0	a	-
 game	0x800D63B0	func_800D63B0	EMPTY	report:wave1	0	a	-
 game	0x800D63B8	object_action_clear	V3	report:wave1	0	a	-
@@ -1594,8 +1594,8 @@ game	0x800E1AA0	phys_phase_d	V3	lane:docs/067-physai-physics-ai-v3.md:170	557729
 game	0x800E1C30	phys_phase_c	V3	lane:docs/067-physai-physics-ai-v3.md:169	557729	-	counter
 game	0x800E1F80	func_800E1F80	V2	report:wave1	23	-	counter
 game	0x800E23A4	phys_phase_b	V3	lane:docs/067-physai-physics-ai-v3.md:168	557729	-	counter
-game	0x800E2A3C	replay_update_dual	V2	report:wave1	0	a	-
-game	0x800E2A64	object_update_full	V2	report:wave1	557729	-	counter
+game	0x800E2A3C	replay_update_dual	NOMUT	report:wave1	0	a	-
+game	0x800E2A64	object_update_full	NOMUT	report:wave1	557729	-	counter
 game	0x800E2AC4	func_800E2AC4	V3	report:wave1	557729	-	counter
 game	0x800E2C70	func_800E2C70	V3	report:wave1	557729	-	counter
 game	0x800E2CC0	func_800E2CC0	VACUOUS	report:wave1	0	a	-
@@ -1641,7 +1641,7 @@ game	0x800E7808	render_thread_entry	LANE	lane:docs/072-boot-main-loop.md:156	0	-
 game	0x800E7914	object_counter_decrement	V3	report:wave1	0	a	-
 game	0x800E7980	object_counter_increment	V1	report:wave1	0	a	-
 game	0x800E79F0	func_800E79F0	KFAIL	report:wave1	0	a	-
-game	0x800E79F8	func_800E79F8	V2	report:wave1	0	a	-
+game	0x800E79F8	func_800E79F8	NOMUT	report:wave1	0	a	-
 game	0x800E7A98	func_800E7A98	UNTESTED	report:wave2/loop	0	a	-
 game	0x800E7B44	func_800E7B44	V3	report:wave1	28	-	counter
 game	0x800E7C2C	func_800E7C2C	V1	report:wave1	0	a	-
@@ -1685,7 +1685,7 @@ game	0x800EE7AC	func_800EE7AC	EMPTY	report:wave1	0	-	-
 game	0x800EE7B4	func_800EE7B4	EMPTY	report:wave1	0	a	-
 game	0x800EE7BC	sync_init_conditional	V1	report:wave1	0	a	-
 game	0x800EE820	effect_spawn	V3	report:wave1	28	-	counter
-game	0x800EE88C	collision_check_thunk	V2	report:wave1	0	a	-
+game	0x800EE88C	collision_check_thunk	NOMUT	report:wave1	0	a	-
 game	0x800EE8AC	func_800EE8AC	EMPTY	report:wave1	0	a	-
 game	0x800EE8B4	world_effect_update	V1	report:wave2/world	0	a	-
 game	0x800EEA7C	game_late_init	V1	report:wave2/loop	28	-	counter
@@ -1721,7 +1721,7 @@ game	0x800F4D94	audio_update_a	V3	report:wave1	2	-	counter
 game	0x800F4FEC	assign_drones	V1	report:wave2/vehicle	3	-	counter
 game	0x800F54C0	place_cars_in_order	V1	report:wave2/world	1	-	counter
 game	0x800F56E0	func_800F56E0	V3	report:wave1	9	-	counter
-game	0x800F5EF8	track_lighting_setup	V2	report:wave1	16	-	counter
+game	0x800F5EF8	track_lighting_setup	NOMUT	report:wave1	16	-	counter
 game	0x800F5F90	track_texture_load	V1	report:wave2/vehicle	16	-	counter
 game	0x800F64D4	billboard_render	V1	report:wave2/world	8360	-	counter
 game	0x800F68A4	func_800F68A4	V3	report:wave1	0	a	-
@@ -1761,7 +1761,7 @@ game	0x800FA9B4	race_frame_update	V3	lane:gamecore/race/STATUS.md:33	98347	-	cou
 game	0x800FAD50	func_800FAD50	V3	report:wave1	81	-	counter
 game	0x800FADE0	render_post_process	V3	report:wave1	71	-	counter
 game	0x800FAEE4	func_800FAEE4	V3	report:wave1	71	-	counter
-game	0x800FAF50	func_800FAF50	V2	report:wave1	0	a	-
+game	0x800FAF50	func_800FAF50	NOMUT	report:wave1	0	a	-
 game	0x800FAF6C	init_state_continue	V1	report:wave2/loop	21	-	counter
 game	0x800FB234	vsync_wait	V3	report:wave1	72	-	counter
 game	0x800FB2C8	display_list_flush	V1	report:wave2/world	2336	-	counter
@@ -1769,7 +1769,7 @@ game	0x800FBBFC	game_state_check_handler	VACUOUS	report:wave1	0	a	-
 game	0x800FBC30	countdown_handler	V1	report:wave2/vehicle	174894	-	counter
 game	0x800FBE20	func_800FBE20	EMPTY	report:wave1	0	a	-
 game	0x800FBE28	func_800FBE28	EMPTY	report:wave1	0	a	-
-game	0x800FBE30	func_800FBE30	VACUOUS	report:wave1	80587	-	counter
+game	0x800FBE30	func_800FBE30	NOOUT	report:wave1	80587	-	counter
 game	0x800FBE60	race_go_reset	V3	lane:gamecore/race/STATUS.md:35	71	-	counter
 game	0x800FBED8	race_time_limit	V3	lane:gamecore/race/STATUS.md:35	16	-	counter
 game	0x800FBF2C	race_countdown	V3	lane:gamecore/race/STATUS.md:35	2244	-	counter
@@ -1781,11 +1781,11 @@ game	0x800FD00C	func_800FD00C	EMPTY	report:wave1	0	a	-
 game	0x800FD014	func_800FD014	EMPTY	report:wave1	0	a	-
 game	0x800FD01C	func_800FD01C	EMPTY	report:wave1	0	a	-
 game	0x800FD024	debug_collision	V1	report:wave2/ui	21756	-	counter
-game	0x800FD238	input_aux_handler	V2	report:wave1	69198	-	counter
+game	0x800FD238	input_aux_handler	NOMUT	report:wave1	69198	-	counter
 game	0x800FD41C	func_800FD41C	V3	report:wave1	0	a	-
 game	0x800FD464	game_loop	V3	lane:docs/096-lane-b-evidence.md:91	179890	-	counter
 game	0x800FD724	func_800FD724	V3	report:wave1	0	a	-
-game	0x800FD754	func_800FD754	V1	report:wave1	7803	-	counter
+game	0x800FD754	func_800FD754	V3	report:wave1	7803	-	counter
 game	0x800FD7E8	random_seed_init	V3	report:wave1	30	-	counter
 game	0x800FD8DC	random_int	V2	report:wave1	0	-	-
 game	0x800FD9F8	random_float	V1	report:wave1	26	-	counter
@@ -1802,7 +1802,7 @@ game	0x800FE7A4	game_timer_pause	V3	report:wave1	0	a	-
 game	0x800FE848	game_timer_resume	V2	report:wave1	0	a	-
 game	0x800FE924	stat_lap_complete	V2	report:wave1	0	a	-
 game	0x800FEA00	stat_lap_split	V2	report:wave1	4	-	counter
-game	0x800FEC60	resource_type_select_simple	V2	report:wave1	0	-	-
+game	0x800FEC60	resource_type_select_simple	NOMUT	report:wave1	0	-	-
 game	0x800FEC9C	func_800FEC9C	EMPTY	report:wave1	0	a	-
 game	0x800FECA4	game_timer_display	V1	report:wave2/vehicle	0	-	-
 game	0x800FEE04	game_results_update	V2	report:wave2/loop	1310	-	counter
@@ -1811,7 +1811,7 @@ game	0x800FF724	game_results_input	V1	report:wave2/ui	0	-	-
 game	0x800FFDE8	game_results_exit	V1	report:wave2/loop	0	-	-
 game	0x80100564	func_80100564	V2	report:wave2/loop	0	-	-
 game	0x80100B8C	func_80100B8C	V1	report:wave2/world	21709	-	counter
-game	0x80100D24	func_80100D24	VACUOUS	report:wave1	73428	-	counter
+game	0x80100D24	func_80100D24	NOOUT	report:wave1	73428	-	counter
 game	0x80100D30	callback_init	V3	report:wave1	0	-	-
 game	0x80100D5C	func_80100D5C	V3	report:wave2/world	128553	-	counter
 game	0x80100E58	results_standings_race_draw	LANE	lane:gamecore/frontend/fe10_ptres.c	10370	-	counter
@@ -1881,14 +1881,14 @@ game	0x8010E828	func_8010E828	V3	report:wave1	8	-	counter
 game	0x8010E8B4	func_8010E8B4	V3	report:wave2/vehicle	513	-	counter
 game	0x8010EA08	fe_video_adjust	V3	lane:docs/076-select-track-car-select.md:306	512	-	counter
 game	0x8010F218	fe_video_draw	V3	lane:docs/076-select-track-car-select.md:305	512	-	counter
-game	0x8010FBB4	sync_acquire_menu	V2	report:wave1	368055	-	counter
+game	0x8010FBB4	sync_acquire_menu	NOMUT	report:wave1	368055	-	counter
 game	0x8010FBE0	func_8010FBE0	V2	report:wave2/world	368081	-	counter
-game	0x8010FC60	func_8010FC60	V2	report:wave1	31	-	counter
-game	0x8010FC70	func_8010FC70	V2	report:wave1	3	-	counter
-game	0x8010FC80	resource_alloc_init	V2	report:wave1	335	-	counter
-game	0x8010FCC0	synced_model_render	V2	report:wave1	27	-	counter
+game	0x8010FC60	func_8010FC60	NOMUT	report:wave1	31	-	counter
+game	0x8010FC70	func_8010FC70	NOMUT	report:wave1	3	-	counter
+game	0x8010FC80	resource_alloc_init	NOMUT	report:wave1	335	-	counter
+game	0x8010FCC0	synced_model_render	NOMUT	report:wave1	27	-	counter
 game	0x8010FD1C	struct_init_and_call	VACUOUS	report:wave1	83027	-	counter
-game	0x8010FD60	func_8010FD60	V2	report:wave1	192	-	counter
+game	0x8010FD60	func_8010FD60	NOMUT	report:wave1	192	-	counter
 ovl1	0x8038A400	func_8038A400	V3	lane:docs/096-lane-b-evidence.md:92	270	-	counter
 ovl2	0x8038A400	ovl2_empty_8038A400	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	-	-
 ovl2	0x8038A408	battle_scorch_place	V3	lane:docs/068-battle-completion.md:387	54	-	counter

@@ -1,0 +1,6 @@
+# No observable output (docs/056 sec. 9, owner decision 2026-11-13): the ROM body can never produce an effect that
+# varies, shown from the disassembly below; counts as done (class NOOUT) only while the port's ROM comparison PASSes.
+# Checked 2026-11-14 with tools/port/empty.py (call sites, address-taken, pointer-call v0 reads).
+addr	name	proof
+0x80100D24	func_80100D24	body = sw $a0,0($sp); jr $ra; addiu $v0,$zero,1 - the only store is to the callee-owned o32 argument home slot, and the return value is the constant 1 on every call. No direct call site; address-taken, and some pointer-call sites read v0, which is always 1 (the port returns 1: oracle 32/32). Nothing that can vary.
+0x800FBE30	func_800FBE30	body = load the halfword at 0x8014A108 and count $v0 up to it in a loop; no store, no call. The only output is $v0, and neither jal caller (0x800FB... sites per empty.call_sites) reads v0/f0 after the call (empty.check_callers: none), not address-taken. No observable effect.

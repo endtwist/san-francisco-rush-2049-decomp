@@ -24,9 +24,12 @@ Measured counts (`tools/coverage`, `docs/070`):
 | Functions in the game (all code images) | 2,132 |
 | Dead: unreferenced in the ROM, or library code with no path from live code (counted separately, `docs/083`) | 468 |
 | Live functions | 1,664 |
-| **Done: V3 + verified EMPTY** (matches the ROM, ≥ 80 % branch outcomes, ≥ 80 % planted bugs caught) | **844** |
-| V3 | 838 |
-| VACUOUS (ROM writes nothing on any captured state; evidence still needed) | 43 |
+| **Done** | **1,049** |
+| — V3: matches the ROM, ≥ 80 % branch outcomes, ≥ 80 % planted bugs caught | 841 |
+| — EMPTY (verified empty) and NOOUT (provably no observable output) | 6 + 2 |
+| — NOMUT: meets V3 except nothing in it can be mutated (incl. the 43 shims) | 109 |
+| — REPLACED: system-library code the app replaces, with a gate running the replacement | 91 |
+| VACUOUS (ROM writes nothing on any captured state; evidence still needed) | 41 |
 | Entered by the 24 recorded play sessions | 1,418 |
 
 Side by side with the ROM (emulator and native port in lockstep on the same input, all of RAM

@@ -87,6 +87,9 @@ def subsystems():
     return sub
 
 
+DONE = ('V3', 'EMPTY', 'NOMUT', 'NOOUT')     # docs/056 sec. 9
+
+
 def level(r, mut):
     if r.get('verdict') not in ('PASS', 'XPASS'):
         return 'V0'
@@ -210,6 +213,21 @@ def collect():
                 r['empty'] = st if st == 'EMPTY' else 'DISQUALIFIED: ' + why
                 if st == 'EMPTY':
                     r['level'] = 'EMPTY'
+    # NOMUT / NOOUT (docs/056 sec. 9, owner decisions 2026-11-13): done classes beside EMPTY, never V3.
+    #   NOMUT: meets every V3 bar except the kill ratio, which is undefined because the mutation gate counted no
+    #          killable mutant (no mutation site at all, or executed sites whose mutants all compile identically).
+    #          A row whose sites exist but never executed (sites_exec 0) or with no mutation record is NOT NOMUT.
+    #   NOOUT: tools/port/data/noout.tsv (disassembly proof per row) and the port's ROM comparison passes.
+    noout = {int(l.split('\t')[0], 16) for l in open(os.path.join(ROOT, 'tools/port/data/noout.tsv'))
+             if l.startswith('0x')}
+    for r in rows:
+        if r['level'] == 'V2' and r.get('mutants') == '0' and (
+                r.get('sites_total') == '0' or (r.get('sites_exec') not in ('', '0') and r.get('mut_equiv') not in ('', '0'))):
+            r['level'] = 'NOMUT'
+        elif r.get('addr') and int(r['addr'], 16) in noout and r['verdict'] in ('PASS', 'XPASS', 'VACUOUS') \
+                and int(r.get('diff_pass') or 0) == int(r.get('diff_total') or -1) > 0 and r['level'] not in ('V3', 'EMPTY'):
+            # VACUOUS is the expected verdict here (the ROM writes nothing to compare); every context must still agree
+            r['level'] = 'NOOUT'
     empty_reference(rows)
     production_dispatch(rows)
     return rows, mut, parts
@@ -279,12 +297,12 @@ def production_dispatch(rows):
 
 def counts(rs, name):
     c = lambda f: sum(1 for r in rs if f(r))
-    return [name, len(rs), c(lambda r: r['level'] in ('V2', 'V3')), c(lambda r: r['level'] == 'V1'),
+    return [name, len(rs), c(lambda r: r['level'] in ('V2', 'V3', 'NOMUT')), c(lambda r: r['level'] == 'V1'),
             c(lambda r: r['level'] == 'V2'), c(lambda r: r['level'] == 'V3'), c(lambda r: r['level'] == 'EMPTY'),
-            c(lambda r: r['level'] in ('V3', 'EMPTY')),
-            c(lambda r: r['verdict'] == 'VACUOUS' and r['level'] != 'EMPTY'),
+            c(lambda r: r['level'] in DONE),
+            c(lambda r: r['verdict'] == 'VACUOUS' and r['level'] not in DONE),
             c(lambda r: r['verdict'] == 'FAIL'), c(lambda r: r['verdict'] == 'KFAIL'),
-            c(lambda r: r['verdict'] in ('UNTESTED', 'NOREPORT') and r['level'] != 'EMPTY')]
+            c(lambda r: r['verdict'] in ('UNTESTED', 'NOREPORT') and r['level'] not in DONE)]
 
 
 def table(rows, key):
@@ -298,7 +316,7 @@ def table(rows, key):
 
 # headline (docs/059 sec. 9): VALIDATED = V2 or better. One written byte (V1)
 # is reported, never the headline; V1 / V2 / V3 are disjoint columns.
-HDR = ['', 'ported', 'VALIDATED (V2+)', 'V1 only', 'V2', 'V3', 'EMPTY', 'done (V3+EMPTY)', 'VACUOUS', 'FAIL', 'KFAIL', 'UNTESTED']
+HDR = ['', 'ported', 'VALIDATED (V2+)', 'V1 only', 'V2', 'V3', 'EMPTY', 'done (V3+EMPTY+NOMUT+NOOUT)', 'VACUOUS', 'FAIL', 'KFAIL', 'UNTESTED']
 
 
 def fmt_md(t, first):
@@ -344,7 +362,9 @@ def main():
     lines.append('PROJECT: %d ported functions (wave 1 + wave 2) | %d VALIDATED (V2+: >=80%% ROM branch outcomes, >=2 dumps) '
                  '| by level: V1 only %d, V2 %d, V3 %d | %d EMPTY (verified) | %d VACUOUS | %d FAIL | %d KFAIL | %d UNTESTED'
                  % (tot[1], tot[2], tot[3], tot[4], tot[5], tot[6], tot[8], tot[9], tot[10], tot[11]))
-    lines.append('done = V3 + EMPTY = %d + %d = %d (docs/056 sec. 9)' % (tot[5], tot[6], tot[7]))
+    nm = sum(1 for r in rows if r['level'] == 'NOMUT')
+    no = sum(1 for r in rows if r['level'] == 'NOOUT')
+    lines.append('done = V3 + EMPTY + NOMUT + NOOUT = %d + %d + %d + %d = %d (docs/056 sec. 9)' % (tot[5], tot[6], nm, no, tot[7]))
     hw = [r for r in rows if r.get('hwonly')]
     mv = [r for r in hw if r['level'] != r.get('level_hw') and r['level'] != 'EMPTY']
     lines.append('HWONLY (docs/056 sec. 9, tools/port/data/hwonly.tsv: %d tagged outcomes): %d functions with %d outcomes '

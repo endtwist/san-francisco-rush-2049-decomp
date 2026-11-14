@@ -334,3 +334,23 @@ killable mutant = done), float→int overflow = HWONLY (rows added), never-enter
 constant-trip-count never-taken loop outcomes excluded, no-observable-output functions = done, SHIM = done,
 PLATFORM/NATIVE = done as REPLACED. Implementing them is the first batch-14 item; expected effect ≈ +160 (SHIM,
 PLATFORM, NATIVE) plus the NOMUT rows.
+
+## Batch 14, item 1 (2026-11-14): the 2026-11-13 owner rules in the tooling
+
+All the batch 13 owner decisions (docs/056 sec. 9) are now in the counting tools. Counted from the batch 13 gate
+build (`/tmp/verify13/gc`); no gate re-run was needed, since no game or port code changed.
+
+| Rule | Where | Effect (live) |
+|---|---|---|
+| **NOMUT** (no killable mutant = done) | `tools/port/report.py`: level V2 with `mutants == 0` and either no mutation site at all (`sites_total == 0`) or executed sites whose mutants all compile identically (`mut_equiv > 0`). Sites that exist but never executed, or no mutation record, do not qualify (`car_stats_display`, `func_80010DD8` stay V2) | V2 → NOMUT 66 |
+| **SHIM = done** (under NOMUT) | `tools/coverage/reachmap.py` (`SHIMS` table) | SHIM → NOMUT 43 |
+| **NOOUT** (no observable output = done) | `tools/port/data/noout.tsv` (disassembly proof per row, checked with `empty.py` call-site / address-taken / pointer-call scans); the port's comparison must agree in every context (VACUOUS is the expected verdict) | func_80100D24, func_800FBE30 → NOOUT |
+| **REPLACED** (PLATFORM / NATIVE = done when a gate exercises a named host replacement) | `tools/port/replaced.py` → `tools/port/data/replaced.tsv`: `direct` (named in a platform-layer file, 54 live), `doc` (only the doc comment on the implementing host code, 9 live), `via` (every ROM caller is REPLACED, 24 live), `native` (libgcc, host compiler ops, 4 live). The gate is per file | PLATFORM/NATIVE → REPLACED 91; **28 stay PLATFORM**: the whole Controller Pak file system and rumble (`osPfs*`, `__osPfs*`, `__osContRam*`, `__osId*`, `__osMotorAccess`, `osMotorStop`, CRCs: no host replacement exists), plus `dll_remove`, `__osPopThread`, `__osProbeTLB` (callers not all replaced) |
+| **Never-taken loop outcomes** | 3 `written` rows in `tools/port/data/hwonly.tsv` (counter starts at 0 and is 1 at the first test against the constant 3; disassembly cited per row) | func_8009E8B4, func_800AF844, func_800FD754 V1 → V3 |
+| Float→int overflow = HWONLY | already in `hwonly.tsv` (batch 13) | none new |
+| Never-entered code: sanity check only | already out of the live totals (docs/083, docs/085). No separate sanity-check tool yet | none |
+
+**Coverage** (`tools/coverage/reachmap.py report`): live 1664, **done 1049** = V3 841 (13 HWONLY excluded) + EMPTY 6
++ NOMUT 109 + NOOUT 2 + REPLACED 91. Not done: V1 238, V2 130, UNTESTED 68, LANE 67, VACUOUS 41, UNPORTED 35,
+PLATFORM 28, E2E 8. Gaps (entered, not done) 464; thin V3 136. (Batch 13: done 844.)
+`report.py` (all images incl. dead): 1604 ported, done = V3 709 + EMPTY 153 + NOMUT 97 + NOOUT 2 = 961.

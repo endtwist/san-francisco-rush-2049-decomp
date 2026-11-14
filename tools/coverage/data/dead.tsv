@@ -5,25 +5,25 @@ static	0x80001E84	get_viewport_pos	a	UNPORTED	no jal/j target, no lui-pair const
 static	0x80001ECC	get_viewport_offset	a	UNPORTED	no jal/j target, no lui-pair constant, no data word equals its address
 static	0x80007C00	strchr	e	UNPORTED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x800086F0	osWritebackDCache_full	e	PLATFORM	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x8000870C	osWritebackDCacheAll	e	PLATFORM	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x8000870C	osWritebackDCacheAll	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x80009168	guLookAt	e	PLATFORM	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x800092E0	guMtxL2F	e	PLATFORM	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x800099B0	osDpGetCounters	e	PLATFORM	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x800099F0	__fixdfdi	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x80009A0C	__fixsfdi	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x80009A28	__fixunsdfdi	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x80009AC8	__fixunssfdi	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x80009B64	__floatdidf	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x80009B7C	__floatdisf	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x80009B94	__floatundidf	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x80009C00	osPhysicalToVirtual	e	PLATFORM	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x8000D8F0	__lshrdi3	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x8000D91C	__umoddi3	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x800099F0	__fixdfdi	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x80009A0C	__fixsfdi	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x80009A28	__fixunsdfdi	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x80009AC8	__fixunssfdi	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x80009B64	__floatdidf	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x80009B7C	__floatdisf	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x80009B94	__floatundidf	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x80009C00	osPhysicalToVirtual	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x8000D8F0	__lshrdi3	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x8000D91C	__umoddi3	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x8000D9C0	__umoddi3_alt	e	PLATFORM	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x8000D9FC	__divdi3	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x8000DA88	__qdivrem	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x8000DAE8	__moddi3	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x8000DB84	__ashrdi3	e	NATIVE	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x8000D9FC	__divdi3	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x8000DA88	__qdivrem	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x8000DAE8	__moddi3	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
+static	0x8000DB84	__ashrdi3	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x80010160	osPfsIsPlug	e	PLATFORM	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x800102EC	__osPfsRequestData	e	PLATFORM	library, only dead callers; referenced only by never-entered unreachable code: call osPfsIsPlug(0x80010160); cluster root(s): osPfsIsPlug 0x80010160
 static	0x800103A0	func_800103A0	e	PLATFORM	library, only dead callers; referenced only by never-entered unreachable code: call osPfsIsPlug(0x80010160); cluster root(s): osPfsIsPlug 0x80010160
@@ -89,11 +89,11 @@ static	0x80024D74	func_80024D74	e	UNTESTED	library, only dead callers; reference
 static	0x80024FB0	func_80024FB0	e	VACUOUS	library, only dead callers; referenced only by never-entered unreachable code: call func_800252AC(0x800252AC), call func_80025C68(0x80025C68); cluster root(s): func_800252AC 0x800252AC, func_80025C68 0x80025C68
 static	0x80024FD4	func_80024FD4	e	UNTESTED	library, only dead callers; referenced only by never-entered unreachable code: cptr func_8002574C(0x8002574C); cluster root(s): func_80025C68 0x80025C68
 static	0x8002506C	func_8002506C	e	UNTESTED	library, only dead callers; referenced only by never-entered unreachable code: cptr func_800252AC(0x800252AC); cluster root(s): func_800252AC 0x800252AC
-static	0x800250AC	func_800250AC	e	V2	library, only dead callers; referenced only by never-entered unreachable code: call func_80025C68(0x80025C68); cluster root(s): func_80025C68 0x80025C68
+static	0x800250AC	func_800250AC	e	NOMUT	library, only dead callers; referenced only by never-entered unreachable code: call func_80025C68(0x80025C68); cluster root(s): func_80025C68 0x80025C68
 static	0x800250F0	func_800250F0	e	UNTESTED	library, only dead callers; referenced only by never-entered unreachable code: call func_800252AC(0x800252AC), call func_800254D4(0x800254D4), call func_80025670(0x80025670), call func_800259A8(0x800259A8); cluster root(s): func_800252AC 0x800252AC, func_80025594 0x80025594, func_80025670 0x80025670, func_800259A8 0x800259A8
 static	0x80025120	func_80025120	e	UNTESTED	library, only dead callers; referenced only by never-entered unreachable code: call func_800252AC(0x800252AC), call func_800254D4(0x800254D4), call func_80025670(0x80025670), call func_800259A8(0x800259A8); cluster root(s): func_800252AC 0x800252AC, func_80025594 0x80025594, func_80025670 0x80025670, func_800259A8 0x800259A8
 static	0x80025150	func_80025150	e	UNTESTED	library, only dead callers; referenced only by never-entered unreachable code: call func_8002574C(0x8002574C); cluster root(s): func_80025C68 0x80025C68
-static	0x8002517C	func_8002517C	e	V2	library, only dead callers; referenced only by never-entered unreachable code: call func_8002574C(0x8002574C); cluster root(s): func_80025C68 0x80025C68
+static	0x8002517C	func_8002517C	e	NOMUT	library, only dead callers; referenced only by never-entered unreachable code: call func_8002574C(0x8002574C); cluster root(s): func_80025C68 0x80025C68
 static	0x800251A8	func_800251A8	e	UNTESTED	library, only dead callers; referenced only by never-entered unreachable code: call func_800252AC(0x800252AC); cluster root(s): func_800252AC 0x800252AC
 static	0x80025264	func_80025264	e	UNTESTED	library, only dead callers; referenced only by never-entered unreachable code: call func_80025594(0x80025594), call func_800255F0(0x800255F0), call func_80025670(0x80025670), call func_800259A8(0x800259A8); cluster root(s): func_80025594 0x80025594, func_800255F0 0x800255F0, func_80025670 0x80025670, func_800259A8 0x800259A8
 static	0x800252AC	func_800252AC	e	UNTESTED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
@@ -119,10 +119,10 @@ static	0x800268D0	func_800268D0	e	V3	library, only dead callers; referenced only
 static	0x800277D0	func_800277D0	e	V3	library, only dead callers; referenced only by never-entered unreachable code: call func_80026558(0x80026558); cluster root(s): func_80025C68 0x80025C68, func_80026640 0x80026640
 static	0x800278C4	func_800278C4	e	V2	library, only dead callers; referenced only by never-entered unreachable code: call func_80026558(0x80026558); cluster root(s): func_80025C68 0x80025C68, func_80026640 0x80026640
 static	0x80027B44	func_80027B44	e	V3	library, only dead callers; referenced only by never-entered unreachable code: call func_80026360(0x80026360); cluster root(s): func_80025C68 0x80025C68, func_80026640 0x80026640
-game	0x8008A6D0	sync_release_video	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x8008A6D0	sync_release_video	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x8008A6FC	func_8008A6FC	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x8008A774	func_8008A774	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x8008AA20	controller_rumble_thunk	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x8008AA20	controller_rumble_thunk	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x8008AE10	func_8008AE10	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x8008AE2C	func_8008AE2C	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x8008AE48	func_8008AE48	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
@@ -133,7 +133,7 @@ game	0x8008D084	func_8008D084	a	UNTESTED	no jal/j target, no lui-pair constant, 
 game	0x8008D098	func_8008D098	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x8008D0B0	func_8008D0B0	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x8008E098	func_8008E098	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x8008FFB8	func_8008FFB8	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x8008FFB8	func_8008FFB8	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80091AF0	func_80091AF0	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80091AF8	func_80091AF8	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80091BFC	func_80091BFC	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
@@ -151,7 +151,7 @@ game	0x800953C4	func_800953C4	a	EMPTY	no jal/j target, no lui-pair constant, no 
 game	0x800954A0	func_800954A0	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800957F8	func_800957F8	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x8009591C	func_8009591C	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x80095CE8	func_80095CE8	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x80095CE8	func_80095CE8	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80095CF4	func_80095CF4	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80095CFC	func_80095CFC	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80095EB8	func_80095EB8	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
@@ -168,7 +168,7 @@ game	0x80097AE4	func_80097AE4	a	EMPTY	no jal/j target, no lui-pair constant, no 
 game	0x80097AEC	func_80097AEC	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80097AF4	func_80097AF4	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80097C98	func_80097C98	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x80098554	resource_process_thunk	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x80098554	resource_process_thunk	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800985F4	param_reshuffle_wrapper	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800986B0	pointer_offset8_call	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800986D4	func_800986D4	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
@@ -176,15 +176,15 @@ game	0x800986DC	func_800986DC	a	V2	no jal/j target, no lui-pair constant, no dat
 game	0x80098860	func_80098860	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x8009886C	func_8009886C	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80098ADC	func_80098ADC	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x8009C5BC	camera_update_c	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x8009C5BC	camera_update_c	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x8009D444	func_8009D444	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x8009EBB8	func_8009EBB8	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A0F64	func_800A0F64	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800A0F6C	MP_TargetSpeed	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800A12CC	assign_default_paths	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800A0F6C	MP_TargetSpeed	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800A12CC	assign_default_paths	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A133C	sync_maxpath_to_checkpoint	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A13C4	func_800A13C4	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800A14FC	func_800A14FC	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800A14FC	func_800A14FC	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A1A60	func_800A1A60	b	VACUOUS	referenced only by never-entered unreachable code: call func_800CC848(0x800CC848); cluster root(s): func_800CC848 0x800CC848
 game	0x800A2670	func_800A2670	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A2678	func_800A2678	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
@@ -194,21 +194,21 @@ game	0x800A3598	func_800A3598	a	VACUOUS	no jal/j target, no lui-pair constant, n
 game	0x800A35EC	func_800A35EC	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A370C	func_800A370C	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A371C	func_800A371C	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800A44D0	func_800A44D0	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800A44DC	func_800A44DC	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800A44D0	func_800A44D0	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800A44DC	func_800A44DC	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A44E8	func_800A44E8	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A46CC	func_800A46CC	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800A48BC	func_800A48BC	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800A48BC	func_800A48BC	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A4B40	func_800A4B40	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A4B48	resource_update_global	a	V1	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800A4CA8	func_800A4CA8	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800A4CA8	func_800A4CA8	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A4E50	func_800A4E50	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A5014	func_800A5014	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A51D8	func_800A51D8	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A54FC	func_800A54FC	a	V1	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A5518	func_800A5518	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A553C	func_800A553C	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800A5560	func_800A5560	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800A5560	func_800A5560	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A5BB0	func_800A5BB0	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A5D2C	func_800A5D2C	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A6078	func_800A6078	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
@@ -218,17 +218,17 @@ game	0x800A785C	func_800A785C	a	V3	no jal/j target, no lui-pair constant, no dat
 game	0x800A7884	func_800A7884	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A78B0	func_800A78B0	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A79DC	func_800A79DC	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800A7DF0	object_process_thunk	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800A7DF0	object_process_thunk	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A8D8C	func_800A8D8C	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A8D94	func_800A8D94	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A99C0	func_800A99C0	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800AA44C	func_800AA44C	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800AAB34	func_800AAB34	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800AB528	func_800AB528	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800AB528	func_800AB528	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800AB7D0	func_800AB7D0	a	KFAIL	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800AC660	func_800AC660	a	KFAIL	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800AC668	wheel_torque_apply	a	UNPORTED	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800AC6F4	fp_call_wrapper	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800AC6F4	fp_call_wrapper	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800AC820	resource_slot_get	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800AED18	func_800AED18	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800AF064	func_800AF064	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
@@ -270,13 +270,13 @@ game	0x800B930C	func_800B930C	a	V3	no jal/j target, no lui-pair constant, no dat
 game	0x800BA2B0	func_800BA2B0	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800BAF64	mode_flags_clear	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800BAF90	func_800BAF90	a	KFAIL	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800BC1E8	player_flag_clear_process	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800BC1E8	player_flag_clear_process	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800BDEB0	func_800BDEB0	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800BE4B4	camera_cinematic_mode	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800BE4B4	camera_cinematic_mode	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800BEA58	func_800BEA58	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800BEA6C	func_800BEA6C	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800BF778	func_800BF778	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800BFD68	select_screen_update	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800BFD68	select_screen_update	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800C15FC	func_800C15FC	a	KFAIL	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800C2418	func_800C2418	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800C2420	func_800C2420	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
@@ -288,7 +288,7 @@ game	0x800C7EC0	func_800C7EC0	a	EMPTY	no jal/j target, no lui-pair constant, no 
 game	0x800C8774	func_800C8774	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800C8784	func_800C8784	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800C9150	func_800C9150	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800C93AC	speed_mode1_wrapper	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800C93AC	speed_mode1_wrapper	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800CA2F8	func_800CA2F8	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800CB718	func_800CB718	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800CB9A0	menu_render_list	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
@@ -310,8 +310,8 @@ game	0x800D536C	func_800D536C	a	EMPTY	no jal/j target, no lui-pair constant, no 
 game	0x800D54E0	player_conditional_check	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800D588C	player_state_clear	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800D58C4	func_800D58C4	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800D6290	physics_init_mode0	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800D62EC	physics_init_mode1	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800D6290	physics_init_mode0	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800D62EC	physics_init_mode1	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800D6348	func_800D6348	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800D63B0	func_800D63B0	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800D63B8	object_action_clear	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
@@ -336,7 +336,7 @@ game	0x800DE454	func_800DE454	a	EMPTY	no jal/j target, no lui-pair constant, no 
 game	0x800DE858	func_800DE858	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800DEF60	func_800DEF60	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800E0048	func_800E0048	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800E2A3C	replay_update_dual	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800E2A3C	replay_update_dual	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800E2CC0	func_800E2CC0	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800E397C	func_800E397C	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800E3984	func_800E3984	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
@@ -353,7 +353,7 @@ game	0x800E7030	func_800E7030	a	EMPTY	no jal/j target, no lui-pair constant, no 
 game	0x800E7914	object_counter_decrement	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800E7980	object_counter_increment	a	V1	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800E79F0	func_800E79F0	a	KFAIL	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800E79F8	func_800E79F8	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800E79F8	func_800E79F8	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800E7A98	func_800E7A98	a	UNTESTED	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800E7C2C	func_800E7C2C	a	V1	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800E7D04	func_800E7D04	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
@@ -361,7 +361,7 @@ game	0x800E8CB0	func_800E8CB0	a	EMPTY	no jal/j target, no lui-pair constant, no 
 game	0x800ECB68	world_bounds_check	a	V1	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800EE7B4	func_800EE7B4	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800EE7BC	sync_init_conditional	a	V1	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800EE88C	collision_check_thunk	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800EE88C	collision_check_thunk	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800EE8AC	func_800EE8AC	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800EE8B4	world_effect_update	a	V1	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800F1928	func_800F1928	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
@@ -373,7 +373,7 @@ game	0x800F7E70	battle_score_reset	a	V3	no jal/j target, no lui-pair constant, n
 game	0x800F874C	func_800F874C	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800F8B68	func_800F8B68	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800F9398	func_800F9398	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800FAF50	func_800FAF50	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800FAF50	func_800FAF50	a	NOMUT	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800FBBFC	game_state_check_handler	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800FBE20	func_800FBE20	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800FBE28	func_800FBE28	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address

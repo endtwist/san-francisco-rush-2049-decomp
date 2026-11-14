@@ -56,7 +56,11 @@ MINPHASE = 300      # frames; shorter phases (boot, load) only attribute what ru
 
 # evidence classes, worst first (severity used for the gap ranking)
 SEVERITY = {'UNPORTED': 6, 'FAIL': 6, 'KFAIL': 5, 'UNTESTED': 5, 'VACUOUS': 4, 'E2E': 4, 'V1': 3, 'LANE': 3,
-            'PLATFORM': 3, 'SHIM': 2, 'NATIVE': 1, 'V2': 1, 'V3': 0, 'EMPTY': 0}
+            'PLATFORM': 3, 'SHIM': 2, 'NATIVE': 1, 'V2': 1, 'V3': 0, 'EMPTY': 0, 'NOMUT': 0, 'NOOUT': 0, 'REPLACED': 0}
+# done classes (docs/056 sec. 9): V3 + EMPTY (verified) + NOMUT (no killable mutant; SHIM rows too) + NOOUT (no
+# observable output, tools/port/data/noout.tsv) + REPLACED (PLATFORM/NATIVE with a named host replacement a gate
+# exercises, tools/port/data/replaced.tsv). Only V3 is ever reported as V3.
+DONE = ('V3', 'EMPTY', 'NOMUT', 'NOOUT', 'REPLACED')
 
 
 def load_inventory():
@@ -238,7 +242,7 @@ def shipped(r):
     return a is not None and prod_registry().get(a) == (r['part'], r['name'])
 
 
-CRANK = {'EMPTY': 10, 'V3': 10, 'V2': 9, 'V1': 8, 'LANE': 7, 'VACUOUS': 6, 'E2E': 5, 'KFAIL': 4, 'UNTESTED': 3, 'FAIL': 2}
+CRANK = {'EMPTY': 10, 'V3': 10, 'NOMUT': 10, 'NOOUT': 10, 'V2': 9, 'V1': 8, 'LANE': 7, 'VACUOUS': 6, 'E2E': 5, 'KFAIL': 4, 'UNTESTED': 3, 'FAIL': 2}
 
 # lane of a claim source / hand registry file (per-implementation attribution, batch 12)
 LANE_OF = [('gamecore/ported/hand/hand_adapters.c', 'race'), ('gamecore/ported/hand/race_adapters.c', 'race'),
@@ -295,7 +299,7 @@ def dispatch():
 
 def _report_class(r):
     lv = r['level']
-    if lv in ('V1', 'V2', 'V3', 'EMPTY'):     # EMPTY (verified): docs/056 sec. 9, tools/port/empty.py
+    if lv in ('V1', 'V2', 'V3', 'EMPTY', 'NOMUT', 'NOOUT'):     # EMPTY (verified): docs/056 sec. 9, tools/port/empty.py
         return lv
     if r['verdict'] in ('FAIL', 'KFAIL', 'UNTESTED'):
         return r['verdict']
@@ -365,9 +369,12 @@ def ev_class(f, by_addr, by_name, lane, attrib=None):
         c, src = max(cands, key=lambda cs: CRANK[cs[0]])
         return c, src, lname
     if f['image'] in ('static', 'game') and a in SHIMS:
-        return 'SHIM', 'docs/060 shim table', None
+        return 'NOMUT', 'SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)', None
     if f['image'] in ('static', 'game') and a in BOOTSPINE:
         return 'LANE', 'docs/072', None
+    rp = REPLACED.get((f['image'], a))
+    if rp:
+        return 'REPLACED', 'replaced.tsv: %s (%s); gate %s' % (rp['replacement'], rp['how'], rp['gate']), None
     if f['subsystem'] == 'libgcc':
         return 'NATIVE', 'libgcc helper', None
     if f['subsystem'] == 'inflate':
@@ -408,6 +415,9 @@ def _addrs(path, lo=None, hi=None):
 
 
 SHIMS = _addrs('gamecore/ported/shims/shims.c')
+REPLACED = {(r['image'], int(r['addr'], 16)): r for r in csv.DictReader(
+    (l for l in open(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) if not l.startswith('#')), delimiter='\t')
+    if r['status'] == 'REPLACED'} if os.path.exists(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) else {}
 BOOTSPINE = _addrs('docs/072-boot-main-loop.md', '| `boot_spine.c`', '| `boot_libultra.c`')
 
 
@@ -510,7 +520,7 @@ def cmd_report(a):
     gaps = []
     for k, n in entered.items():
         c = cls.get(k)
-        if c is None or c in ('V3', 'EMPTY'):     # done = V3 + EMPTY (docs/056 sec. 9)
+        if c is None or c in DONE:     # done classes (docs/056 sec. 9)
             continue
         f = fidx[k]
         best, hot = None, '-'
@@ -565,7 +575,7 @@ def cmd_report(a):
     never = Counter(cls[k] for k in live if k not in entered)
     dead_cls = Counter(cls[k] for k in dead)
     reach_ok = {k for k in entered if k in blind or any(p.split('/')[0] not in npr for p in where[k])}
-    done_live = sum(1 for k in live if cls[k] in ('V3', 'EMPTY'))
+    done_live = sum(1 for k in live if cls[k] in DONE)
     out = {'sessions': {s: sorted(phs) for s, phs in reach.items()}, 'entered_total': len(entered),
            'entered_by_counter': len(counted), 'entered_blind_spot': sorted('%s:0x%08X' % k for k in blind),
            'not_player_reachable_sessions': sorted(npr), 'entered_player_reachable': len(reach_ok),
@@ -672,16 +682,16 @@ def cmd_report(a):
     md = render_md(out, fres, reach, cls, fidx, a.top)
     open(a.md or os.path.join(DATA, 'reachmap.md'), 'w').write(md)
     print('entered %d functions (%d by the counter + %d blind spots) in %d sessions (%d player-reachable; %d only in not-player-reachable %s); '
-          'gaps (entered, below V3/EMPTY) %d (%d player-reachable); dead %d (out of the denominators); live inventory %d, done %d '
-          '(V3 %d [%d HWONLY excluded] + EMPTY %d; EMPTY dead %d), VACUOUS %d; attribution: %d shadowed addresses, %d weaker (%d entered); '
+          'gaps (entered, not done) %d (%d player-reachable); dead %d (out of the denominators); live inventory %d, done %d '
+          '(V3 %d [%d HWONLY excluded] + EMPTY %d + NOMUT %d + NOOUT %d + REPLACED %d; EMPTY dead %d), VACUOUS %d; attribution: %d shadowed addresses, %d weaker (%d entered); '
           'thin V3 %d; report -> %s' % (
         len(entered), len(counted), len(blind), len(reach), len(reach_ok), len(entered) - len(reach_ok), '/'.join(sorted(npr)), len(gaps),
         sum(1 for g in gaps if g['reachable']), len(dead), len(live), done_live, allc.get('V3', 0), out['hwonly_live']['v3'], allc.get('EMPTY', 0),
-        dead_cls.get('EMPTY', 0), allc.get('VACUOUS', 0), out['attribution']['shadowed_addresses'], len(out['attribution']['weaker']),
+        allc.get('NOMUT', 0), allc.get('NOOUT', 0), allc.get('REPLACED', 0), dead_cls.get('EMPTY', 0), allc.get('VACUOUS', 0), out['attribution']['shadowed_addresses'], len(out['attribution']['weaker']),
         len(out['attribution']['weaker_entered']), len(thin), a.md or os.path.join(DATA, 'reachmap.md')))
 
 
-ORDER = ['V3', 'EMPTY', 'V2', 'V1', 'VACUOUS', 'UNTESTED', 'KFAIL', 'FAIL', 'LANE', 'E2E', 'SHIM', 'NATIVE', 'PLATFORM', 'UNPORTED']
+ORDER = ['V3', 'EMPTY', 'NOMUT', 'NOOUT', 'REPLACED', 'V2', 'V1', 'VACUOUS', 'UNTESTED', 'KFAIL', 'FAIL', 'LANE', 'E2E', 'SHIM', 'NATIVE', 'PLATFORM', 'UNPORTED']
 
 
 def crow(c):
@@ -723,7 +733,7 @@ def render_md(out, fres, reach, cls, fidx, top):
     L.append('HWONLY (docs/056 sec. 9, tools/port/data/hwonly.tsv): V3 %d (%d HWONLY excluded); %d live functions have %d branch '
              'outcomes excluded from their denominator (divide-check outcomes proven never to run, and the arms behind them; DMA-busy / PI-SI error status).\n'
              % (out['inventory_classes'].get('V3', 0), hw['v3'], hw['functions'], hw['outcomes']))
-    L.append('Live inventory: done (V3 + EMPTY) %d of %d; EMPTY live %d, EMPTY dead %d (not counted). Thin V3 (report only): %d. '
+    L.append('Live inventory: done (V3 + EMPTY + NOMUT + NOOUT + REPLACED, docs/056 sec. 9) %d of %d; EMPTY live %d, EMPTY dead %d (not counted). Thin V3 (report only): %d. '
              'Shadowed-registry attribution: %d addresses, running code weaker than the batch-11 count at %d (data/attribution.tsv).\n'
              % (out['done_live'], out['live_total'], out['empty_live'], out['empty_dead'], out['thin_evidence']['total'],
                 out['attribution']['shadowed_addresses'], len(out['attribution']['weaker'])))
@@ -733,7 +743,7 @@ def render_md(out, fres, reach, cls, fidx, top):
     for s in out['features']:
         if not s['reached']:
             continue
-        ub = sum(v for k, v in s['unique_classes'].items() if k not in ('V3', 'EMPTY'))
+        ub = sum(v for k, v in s['unique_classes'].items() if k not in DONE)
         L.append('| %s | %d | %d | %s | %d | %d |' % (s['id'], s['impact'], s['functions'], crow(s['classes']), s['unique_functions'], ub))
     L.append('')
     nr = [s['id'] for s in out['features'] if not s['reached']]
