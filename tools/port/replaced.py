@@ -55,13 +55,29 @@ SHIMGEN = 'gamecore/ported/shims/gen/'
 INV = os.path.join(ROOT, 'tools/plan/inventory/functions.csv')
 
 
+# Batch 15 (docs/106 sec. 3): static-image ROM code outside libultra / libgcc that the host also replaces:
+#  - the two cartridge-read decompressor endpoints: inflate_rom 0x80006814 and the LZSS decoder 0x80004AFC are
+#    host endpoints in boot_spine.c that serve the decoded bytes from the resources folder (owner rule
+#    2026-11-09: no ROM, every cartridge read served from a named resource), with the ROM's globals and heap
+#    calls. NOT the DEFLATE internals they call: inflate_entry_alt 0x8000697C (RAM source) is called by the
+#    saved-ghost loader 0x800CBE08, so huft_build / inflate_* run on live data and need a real port;
+#  - host thread / FPU policy: osYieldThread 0x80010110 (host threads, boot_os.c) and __setfpcsr 0x800049F0
+#    (the FCSR write; the runtime models the FPU rounding / trap state, boot_spine.c), docs/096 sec. 4;
+#  - __write_exponent 0x80004878: printf internal, ported inside the sprintf / fcvt shim
+#    (gamecore/ported/shims/gen/fcvt.c, shim oracle tests).
+EXTRA = {0x80006814, 0x80004AFC, 0x80010110, 0x800049F0, 0x80004878}
+
+
 def load_rows():
-    """every libultra / libgcc function of the inventory (subsystem, so the result never depends on a previous run)"""
+    """every libultra / libgcc function of the inventory (subsystem, so the result never depends on a previous run),
+    plus EXTRA (batch 15)"""
     sub = {(r['image'], int(r['addr'], 16)): r['subsystem'] for r in csv.DictReader(open(INV))}
     rows = []
     for r in csv.DictReader(open(LEVELS), delimiter='\t'):
-        s = sub.get((r['image'], int(r['addr'], 16)))
-        if s == 'libgcc' or r['class'] in ('PLATFORM', 'NATIVE', 'REPLACED'):
+        a = int(r['addr'], 16)
+        s = sub.get((r['image'], a))
+        extra = r['image'] == 'static' and a in EXTRA
+        if s == 'libgcc' or r['class'] in ('PLATFORM', 'NATIVE', 'REPLACED') or extra:
             r['subsystem'] = s
             rows.append(r)
     return rows

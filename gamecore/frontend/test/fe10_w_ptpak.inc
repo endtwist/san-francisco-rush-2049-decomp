@@ -1,3 +1,15 @@
 /* fe10_ptpak.c: wrappers (prototype + R(name, call)) — lane b13a, docs/095 */
 void ghost_race_setup_port(void);
 R(pak_ghost, ghost_race_setup_port(); return 0)
+/* batch 15 (docs/106 sec. 5): the draft entries, run through run_entry (fe10_w_ptrec.inc) */
+R(pak, return run_entry(fe10_ptpak_entries, 0x803990D0u, a))
+R(pakpage, return run_entry(fe10_ptpak_entries, 0x80398B40u, a))
+R(pakfind, return run_entry(fe10_ptpak_entries, 0x80398BF0u, a))
+R(paklist, return run_entry(fe10_ptpak_entries, 0x80398C3Cu, a))
+R(pakctrl, return run_entry(fe10_ptpak_entries, 0x80398E70u, a))
+R(pakdraw, return run_entry(fe10_ptpak_entries, 0x803A7918u, a))
+R(paknotes, return run_entry(fe10_ptpak_entries, 0x803A7180u, a))
+R(pakctrls, return run_entry(fe10_ptpak_entries, 0x803A7620u, a))
+R(maxpath, return run_entry(fe10_ptpak_entries, 0x800A2378u, a))
+R(mines, return run_entry(fe10_ptpak_entries, 0x8010DCFCu, a))
+R(dispmode, return run_entry(fe10_ptpak_entries, 0x80001E58u, a))

@@ -998,3 +998,6 @@ static const PPPortInfo e_draw = { "fe_rec_draw", 0x803923B0u, "", 'v', 32, t_dr
 static const PPPortInfo e_rdraw = { "fe_rec_records_draw", 0x803915E8u, "", 'v', 32, t_rdraw, 'A' };
 const PPPortInfo *const fe10_ptrec_entries[] = { &e_screen, &e_setup, &e_input, &e_leave, &e_page, &e_counts, &e_rows,
                                                  &e_kind, &e_draw, &e_rdraw, NULL };
+/* the oracle-validated subset registered in production (batch 15, docs/106 sec. 5): 0x80393B3C fe_rec_setup,
+ * 0x80393004 fe_rec_rows (V3) */
+const PPPortInfo *const fe10_ptrec_validated[] = { &e_setup, &e_rows, NULL };

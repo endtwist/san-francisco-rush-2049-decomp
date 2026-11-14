@@ -8,16 +8,17 @@
 #include "pp_rt.h"
 extern const PPPortInfo *const fe10_ptres_entries[], *const fe10_ptrec_entries[], *const fe10_ptpg_entries[],
     *const fe10_ptcir_entries[], *const fe10_ptpak_entries[],
-    *const fe10_ptpak_validated[];
+    *const fe10_ptpak_validated[], *const fe10_ptrec_validated[];
 const PPPortInfo *const *hand_playthru_register(void)
 {
     static const PPPortInfo *tab[256];
     if (!tab[0]) {
         /* only oracle-validated groups are registered (docs/095 sec. 3): fe10_ptres (V3: 0x80100E58,
-         * 0x80102F30) and fe10_ptpak_validated (V3: 0x800D510C). The draft ports in
-         * fe10_ptrec / ptpg / ptcir / ptpak compile (playthru_adapters.mk) but have no oracle cases yet, so they
-         * stay out of the dispatch table until they validate; add their lists here then. */
-        const PPPortInfo *const *lists[] = { fe10_ptres_entries, fe10_ptpak_validated };
+         * 0x80102F30) and fe10_ptpak_validated (V3: 0x800D510C; batch 15, docs/106 sec. 5: + 0x80398B40,
+         * 0x80398BF0, 0x80001E58), fe10_ptrec_validated (batch 15: 0x80393B3C, 0x80393004). The draft ports in
+         * fe10_ptrec / ptpg / ptcir / ptpak compile (playthru_adapters.mk); batch 15 gave them oracle cases on the
+         * lane b13a captures (docs/106 sec. 5), but they stay out of the dispatch table until they reach V3. */
+        const PPPortInfo *const *lists[] = { fe10_ptres_entries, fe10_ptpak_validated, fe10_ptrec_validated };
         (void)fe10_ptrec_entries; (void)fe10_ptpg_entries; (void)fe10_ptcir_entries; (void)fe10_ptpak_entries;
         int n = 0;
         for (unsigned k = 0; k < sizeof lists / sizeof lists[0]; k++)

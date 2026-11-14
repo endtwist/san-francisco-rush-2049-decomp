@@ -10,8 +10,12 @@ times out). A mutant whose object code is identical to the original's is
 EQUIVALENT and not counted. Prints the kill rate and every survivor.
 
 Only the bodies of the functions that have an oracle_boot target are
-mutated (FUNCS below); thread bodies, host endpoints and adapters are not
-under the oracle. Exit 1 if any file kills < 80%.
+mutated (FUNCS below); host endpoints and adapters are not under the
+oracle. The thread bodies are (batch 15, docs/106 sec. 4: stop=ADDR:N cases).
+Exit 1 if any file kills < 80%.
+
+Per-function run (batch 15): --funcs F1,F2 --targets T1 --file SRC mutates only those bodies and runs
+only those oracle targets.
 
 Env: GC_BUILD_DIR (scratch, default /tmp/boot-build6), DUMPS."""
 import argparse, concurrent.futures as cf, hashlib, os, re, subprocess, sys
@@ -20,8 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GC = os.path.abspath(os.path.join(HERE, "..", ".."))
 BOOT = os.path.join(GC, "boot")
 TARGETS = {
-    "boot_sched.c": "on_retrace,handle_rsp,handle_rdp,main_cmd,task_ready,task_complete,append_list,exec,yield,schedule,vi_mode_tick,create_sched",
-    "boot_spine.c": "vi_mode_index,lock_init,lock_take,lock_give,game_loop,pad_read,res_request,tick_start,lzss_wrap,inflate_wrap",
+    "boot_sched.c": "on_retrace,handle_rsp,handle_rdp,main_cmd,task_ready,task_complete,append_list,exec,yield,schedule,vi_mode_tick,create_sched,th_sc_main",
+    "boot_spine.c": "vi_mode_index,lock_init,lock_take,lock_give,game_loop,pad_read,res_request,tick_start,lzss_wrap,inflate_wrap,th_entry,th_boot_main,th_idle,th_main,th_game,th_loader,th_sim",
     "boot_vi.c": "mode_build,viewport,time_enable,time_disable,deadline_set,deadline_add",
     "boot_gfx.c": "gfx_init",
     "boot_libultra.c": "si_create,si_get,si_rel,pack_request,pack_read,get_init,get_read,start_read,start_query,get_query,insert_timer,set_timer,timer_int",
@@ -32,8 +36,8 @@ TARGETS = {
     "audio_adapters.c": "ai_next",
 }
 FUNCS = {
-    "boot_sched.c": "bs_create_scheduler,bs_main_cmd,bs_on_retrace,bs_handle_rsp,bs_handle_rdp,bs_task_ready,bs_task_complete,bs_append_list,bs_exec,bs_yield,bs_schedule,bs_vi_mode_tick,schedule_tail",
-    "boot_spine.c": "bsp_vi_mode_index,bsp_lock_init,bsp_lock_take,bsp_lock_give,bsp_game_loop,bsp_pad_read,bsp_resource_request,bsp_vi_tick_start,bsp_lzss,bsp_inflate",
+    "boot_sched.c": "bs_create_scheduler,bs_main_cmd,bs_on_retrace,bs_handle_rsp,bs_handle_rdp,bs_task_ready,bs_task_complete,bs_append_list,bs_exec,bs_yield,bs_schedule,bs_vi_mode_tick,schedule_tail,bs_main",
+    "boot_spine.c": "bsp_vi_mode_index,bsp_lock_init,bsp_lock_take,bsp_lock_give,bsp_game_loop,bsp_pad_read,bsp_resource_request,bsp_vi_tick_start,bsp_lzss,bsp_inflate,bsp_entry,bsp_boot_main,bsp_idle,bsp_main,bsp_game,bsp_loader_thread,bsp_sim_thread",
     "boot_vi.c": "bv_mode_build,bv_viewport_setup,bv_time_enable,bv_time_disable,bv_deadline_set,bv_deadline_add",
     "boot_gfx.c": "list_head_init,bg_gfx_init",
     "boot_libultra.c": "bl_si_create_access,bl_si_get_access,bl_si_rel_access,bl_pack_request,bl_pack_read,bl_cont_get_init,bl_cont_start_query,bl_cont_get_query,bl_cont_start_read,bl_cont_get_read,bl_set_timer_intr,bl_insert_timer,bl_set_timer,bl_timer_interrupt",
@@ -150,17 +154,19 @@ def build(src_text, srcname, tag, scratch):
     return o, (h, exe, c)
 
 
-def run_file(src, cases, mx, jobs, scratch):
+def run_file(src, cases, mx, jobs, scratch, funcs=None, targets=None):
     lines = open(src).read().split("\n")
-    _, (h0, _, _) = build("\n".join(lines), src, "orig_" + os.path.basename(src), scratch)
+    targets = targets or TARGETS[os.path.basename(src)]
+    tag = (targets + "_") if funcs else ""
+    _, (h0, _, _) = build("\n".join(lines), src, "orig_" + tag + os.path.basename(src), scratch)
     ms = list(mutants(lines))
-    rs = ranges(lines, FUNCS[os.path.basename(src)].split(","))
+    rs = ranges(lines, (funcs or FUNCS[os.path.basename(src)]).split(","))
     ms = [m for m in ms if any(s0 <= m[0] < e0 for s0, e0 in rs)][:mx]
 
     def one(k):
         i, nl, what = ms[k]
         t = list(lines); t[i] = nl
-        o, info = build("\n".join(t), src, "%s_m%d" % (os.path.basename(src), k), scratch)
+        o, info = build("\n".join(t), src, "%s%s_m%d" % (tag, os.path.basename(src), k), scratch)
         if o is None:
             return k, "uncompilable", what
         h, exe, c = info
@@ -170,7 +176,7 @@ def run_file(src, cases, mx, jobs, scratch):
         if r.returncode:
             return k, "uncompilable", what
         try:
-            r = subprocess.run([exe, cases, "-x", "-f", TARGETS[os.path.basename(src)]], capture_output=True, timeout=600)
+            r = subprocess.run([exe, cases, "-x", "-f", targets], capture_output=True, timeout=600)
             return k, "killed" if r.returncode else "survived", what
         except subprocess.TimeoutExpired:
             return k, "killed", what
@@ -186,8 +192,8 @@ def run_file(src, cases, mx, jobs, scratch):
     eq = sum(v == "equivalent" for v in res.values())
     unc = sum(v == "uncompilable" for v in res.values())
     tot = killed + surv
-    print("MUTATION %s: %d/%d killed = %.1f%% (%d equivalent, %d uncompilable, not counted)" %
-          (os.path.basename(src), killed, tot, 100.0 * killed / tot if tot else 100.0, eq, unc), flush=True)
+    print("MUTATION %s%s: %d/%d killed = %.1f%% (%d equivalent, %d uncompilable, not counted)" %
+          (os.path.basename(src), (" [%s: %s]" % (targets, funcs)) if funcs else "", killed, tot, 100.0 * killed / tot if tot else 100.0, eq, unc), flush=True)
     return tot == 0 or killed / tot >= 0.8
 
 
@@ -196,12 +202,14 @@ def main():
     ap.add_argument("oracle", nargs="?"); ap.add_argument("cases", nargs="?", default=os.path.join(HERE, "cases_boot.txt"))
     ap.add_argument("--file"); ap.add_argument("--max", type=int, default=3000)
     ap.add_argument("--jobs", type=int, default=min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4"))))
+    ap.add_argument("--funcs", help="per-function run: bodies to mutate (needs --file, --targets)")
+    ap.add_argument("--targets", help="per-function run: oracle targets to run")
     a = ap.parse_args()
     scratch = os.environ.get("GC_BUILD_DIR", "/tmp/boot-build6") + "/boot-test"
-    files = [a.file] if a.file else [path(f) for f in FUNCS]
+    files = [path(a.file)] if a.file else [path(f) for f in FUNCS]
     ok = True
     for f in files:
-        ok = run_file(f, a.cases, a.max, a.jobs, scratch) and ok
+        ok = run_file(f, a.cases, a.max, a.jobs, scratch, a.funcs, a.targets) and ok
     return 0 if ok else 1
 
 

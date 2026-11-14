@@ -30,7 +30,7 @@ def d(name):
     return '${DUMPS}/m64ctl/%s.bin' % name
 
 
-def case(fn, dump, args=None, pokes=None, stubs=None, note=''):
+def case(fn, dump, args=None, pokes=None, stubs=None, note='', stop=None):
     s = '%s %s' % (fn, d(dump))
     if pokes:
         s += ' poke=' + ','.join('%08X:%d:%X' % p for p in pokes)
@@ -38,6 +38,8 @@ def case(fn, dump, args=None, pokes=None, stubs=None, note=''):
         s += ' args=' + ','.join(a if isinstance(a, str) else '%X' % (a & 0xFFFFFFFF) for a in args)
     if stubs:
         s += ' stub=' + ','.join(stubs)
+    if stop:
+        s += ' stop=' + stop
     if note:
         s += '  # ' + note
     out.append(s)
@@ -1064,6 +1066,90 @@ for p_ in (0, 1):
     case('fe_pl_choose', 'fr_1200', [p_], pokes=chpk(p=p_, row=0, inp=1) + [(0x8014A118 + 0x4C * p_ + 0x48, 4, 0x807F0E00)], stubs=chst(),
          note='p %d A on 0, stale car' % p_)
     case('fe_pl_choose', 'fr_1200', [p_], pokes=chpk(p=p_, row=12, inp=2) + [(0x803BADC8 + p_, 1, 7)], stubs=chst(), note='p %d row 12 B, stale 0x803BADC8' % p_)
+# ---- batch 15 (docs/106 sec. 4): the thread bodies and the boot spine ---------------------------------------
+# They never return: each case ends at stop=ADDR:N (both sides halt at the N-th arrival at ADDR; the 8 MB and the
+# call log are compared there). Message queues get real messages and the ROM osRecvMesg runs (as pad_read);
+# the halt comes before a receive on an empty queue would block. Fake message targets / buffers: 0x807F2000..
+THD = ['c1', 'a1', 'rdram_race']
+TAIL = 0x8002C3D0                                            # __osThreadTail (an empty thread queue)
+OSI, PIRD, MKQ, CRT, STRT, SPRI = '80007E80', '800081D0:0/2', '80006A00/3', '80006F30/6', '80007080/1', '80008380/2'
+FPCSR, RECV_, SEND_ = '800049F0/1', '80007270', '800075E0/3'
+
+
+def mq(q, msgs, buf, cnt=8, first=0):
+    """a message queue at q holding msgs (words) in buffer buf (cnt slots, the first at index first)"""
+    p = [(q + 0, 4, TAIL), (q + 4, 4, TAIL), (q + 8, 4, len(msgs)), (q + 0xC, 4, first), (q + 0x10, 4, cnt), (q + 0x14, 4, buf)]
+    return p + [(buf + 4 * ((first + i) % cnt), 4, m) for i, m in enumerate(msgs)]
+
+
+# 0x80000400 entry: clear .bss 0x8002E8E0 .. +0x58170, sp = 0x80086A50, jump boot_main (a0 from the IPL3: 0)
+for dm in THD:
+    case('th_entry', dm, stop='800020F0/1', note='clear .bss, jump boot_main')
+    case('th_entry', dm, pokes=[(0x8002E8DC, 4, 0x11111111), (0x8002E8E0, 4, 0x22222222), (0x8002E8E4, 4, 0x33333333),
+                                (0x80086A48, 4, 0x44444444), (0x80086A4C, 4, 0x55555555), (0x80086A50, 4, 0x66666666)],
+         stop='800020F0/1', note='both .bss edges and the words outside them non-zero')
+# 0x800020F0 boot_main: osInitialize, 16 PI reads of 0x00FFB000.., the idle thread (id 1, pri 2), start it
+for dm in THD:
+    for a0 in (0, 0x12345678):
+        case('th_boot_main', dm, [a0], stubs=[OSI, PIRD, CRT, STRT], note='a0 %X' % a0)
+    case('th_boot_main', dm, [0x55], stubs=[OSI, PIRD, CRT, STRT], stop='80007080/1', note='halt at osStartThread')
+# 0x800021A4 idle thread: PI manager, own priority 0, the main thread (id 6, pri 4), start it, then `b .`
+for dm in THD:
+    for a0 in (0, 0xCAFE):
+        case('th_idle', dm, [a0], stubs=['80008210/4', SPRI, CRT], stop='80007080/1', note='arg %X, halt at osStartThread' % a0)
+# 0x80002238 main thread: queues, scheduler, code image, loader / sim / game threads, wait for message 0xABE,
+# audio start, then world_trigger_activate forever (halt at its 2nd call)
+MQM = 0x8002ECF8
+M_ABE, M_OTHER = 0x807F2000, 0x807F2010
+MAIN_ST = [FPCSR, MKQ, '80000450/5', '80008460/2', '800084E0/2', '80006814:4000/3', '80008590/2', '800005D4/3', CRT, SEND_,
+           STRT, '800EEA7C', '800A4934', '800A48C8', '800EE5DC']
+for dm in THD:
+    for skip in (0, 1):
+        for msgs, what in (([M_ABE], '0xABE first'), ([M_OTHER, M_ABE], 'another message, then 0xABE'),
+                           ([M_OTHER, M_OTHER, M_ABE], 'two others, then 0xABE')):
+            case('th_main', dm, [0x77], pokes=mq(MQM, msgs, 0x807F2100) + [(M_ABE, 2, 0xABE), (M_OTHER, 2, 0xABD),
+                                                                            (0x8002B028, 1, skip), (0x80035472, 1, 9)],
+                 stubs=MAIN_ST, stop='800EE5DC:2', note='skip game thread start %d, %s' % (skip, what))
+    case('th_main', dm, [0], pokes=mq(MQM, [M_ABE], 0x807F2100) + [(M_ABE, 2, 0xABE), (0x80000300, 4, 0)],
+         stubs=MAIN_ST, stop='800EE5DC:3', note='PAL tv type (VI mode 14), third trigger call')
+    case('th_main', dm, [0], pokes=mq(MQM, [M_ABE], 0x807F2100) + [(M_ABE, 2, 0xABE), (0x80000300, 4, 2)],
+         stubs=MAIN_ST, stop='800EE5DC:2', note='MPAL tv type (VI mode 28)')
+    case('th_main', dm, [0], pokes=mq(MQM, [M_OTHER], 0x807F2100) + [(M_OTHER, 2, 0xABD)],
+         stubs=MAIN_ST, stop=RECV_ + ':2/3', note='no 0xABE: halt at the next receive')
+# 0x800024FC game thread: FPU mode, then game_loop forever
+for dm in THD:
+    for n in (1, 2, 3):
+        case('th_game', dm, [0x99 + n], stubs=[FPCSR, '800FD464:%X' % n], stop='800FD464:%d' % n, note='halt at game_loop call %d' % n)
+# 0x800AC75C loader thread: queue, priority, then for each request: receive, resource_load(*0x801569AC), signal 0x80035440
+LQ = 0x80156BB0
+for dm in THD:
+    for k in (1, 2, 3):
+        case('th_loader', dm, [0x10 + k], pokes=mq(LQ, [0x1000 + i for i in range(k)], 0x807F2200) + [(0x801569AC, 4, 0x807F2300 + k)],
+             stubs=[MKQ, SPRI, '80097164/0p', SEND_], stop=RECV_ + ':%d/3' % (k + 1), note='%d requests, halt at the next receive' % k)
+    case('th_loader', dm, [0], pokes=mq(LQ, [0x2000], 0x807F2200) + [(0x801569AC, 4, 0x807F2310)],
+         stubs=[MKQ, SPRI, '80097164/0p', SEND_], stop='800075E0', note='halt at the done signal')
+# 0x800E7808 sim thread: per retrace message drain the queue, read the pads, step the race when 0x801525F0 is set
+SQ = 0x8017A498
+SIM_ST = [FPCSR, MKQ, '800E7710', '800E762C/1', '800005D4/3', '800E6AF8']
+for dm in THD:
+    for k in (1, 2, 4):
+        for pr, flag in ((0, 0), (1, 0), (1, 1)):
+            st = SIM_ST + ['800E73D8:%X' % pr + ('@801525F0.2=1' if flag else '')]
+            case('th_sim', dm, [0x40 + k], pokes=mq(SQ, [0x29A] * k, 0x807F2400) + [(0x801525F0, 2, 0x55)], stubs=st,
+                 stop=RECV_ + ':%d/3' % (k + 2), note='%d messages, pad_read %d, sim flag %d' % (k, pr, flag))
+# 0x8000063C __scMain: receive, dispatch 0x29A retrace / 0x29B SP / 0x29C DP / 0x29D pre-NMI / 0x29E command, others ignored
+SCQ = SC + 0x40
+CL1, CL2 = 0x807F2600, 0x807F2610
+SCM_ST = ['800073B0:1234', '80000880/1', '80000780/1', '80000950/1', '80000ACC/1', '80007440/3']
+for dm in THD:
+    for msgs, what in (([0x29A], 'retrace'), ([0x29B], 'SP done'), ([0x29C], 'DP done'), ([0x29D], 'pre-NMI, two clients'),
+                       ([0x29E], 'command'), ([0x299, 0x29F, 0x2A0, 0], 'out of range'), ([0x29A, 0x29B, 0x29C, 0x29D, 0x29E], 'all five')):
+        case('th_sc_main', dm, [SC], pokes=mq(SCQ, msgs, 0x807F2500) + [(SC + 0x260, 4, CL1), (CL1, 4, CL2), (CL1 + 4, 4, 0x807F2700),
+                                                                         (CL2, 4, 0), (CL2 + 4, 4, 0x807F2720)],
+             stubs=SCM_ST, stop=RECV_ + ':%d/3' % (len(msgs) + 1), note=what)
+    case('th_sc_main', dm, [SC], pokes=mq(SCQ, [0x29D], 0x807F2500) + [(SC + 0x260, 4, 0)], stubs=SCM_ST, stop=RECV_ + ':2/3',
+         note='pre-NMI, no client')
+
 # batch 13 (docs/096 sec. 2): docs/056 V2 needs contexts from >= 2 distinct dumps. The targets whose
 # cases all used one dump get every case replayed on a second real dump (same pokes / args / stubs: the
 # designed state lives in the poked words, the rest of RDRAM is the second dump's).

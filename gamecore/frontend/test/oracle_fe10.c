@@ -231,6 +231,9 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         int i = 0;
         for (char *tok = strtok(m, ","); tok && i < g_nargs; tok = strtok(NULL, ","), i++) {
             if (!strncmp(tok, "sp+", 3)) { put32((sp & 0x1FFFFFFFu) + (u32)strtoul(tok + 3, 0, 0), g_args[i]); continue; }
+            /* batch 15 (docs/106 sec. 5): an implicit float input (0x803AC330 takes f12 after an int a0) */
+            if (!strcmp(tok, "f12")) { c.f[12] = g_args[i]; continue; }
+            if (!strcmp(tok, "f14")) { c.f[14] = g_args[i]; continue; }
             for (int r = 0; r < 32; r++) if (!strcmp(tok, RN[r])) c.r[r] = (u64)(s64)(s32)g_args[i];
         }
     }
