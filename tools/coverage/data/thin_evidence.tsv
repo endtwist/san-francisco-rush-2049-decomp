@@ -78,6 +78,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x8008C074	wave1	func_8008C074	6/7	7	1	351	380	2.3	8 sampled of 351 executed sites = 2.3 % (< 5 %)	running	True	True	False
 0x800ACC18	wave1	traction_control	6/7	7	1	291	291	2.7	8 sampled of 291 executed sites = 2.7 % (< 5 %)	running	True	True	False
 0x800C085C	wave1	camera_build_view_matrix	6/7	7	1	209	211	3.8	8 sampled of 209 executed sites = 3.8 % (< 5 %)	running	True	True	False
+0x800C1B60	wave1	func_800C1B60	7/7	7	1	272	344	2.9	8 sampled of 272 executed sites = 2.9 % (< 5 %)	running	True	True	False
 0x800D000C	wave1	track_select_handler	7/7	7	1	175	175	4.6	8 sampled of 175 executed sites = 4.6 % (< 5 %)	running	True	True	False
 0x800DE45C	wave2/loop	func_800DE45C	6/7	7	1	163	163	4.9	8 sampled of 163 executed sites = 4.9 % (< 5 %)	running	True	True	False
 0x800E92C8	wave1	func_800E92C8	7/7	7	1	286	312	2.8	8 sampled of 286 executed sites = 2.8 % (< 5 %)	running	True	True	False
@@ -96,6 +97,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x800B93A8	wave2/vehicle	physics_response	7/8	8	0	169	174	4.7	8 sampled of 169 executed sites = 4.7 % (< 5 %)	running	True	True	False
 0x800BC2BC	wave1	camera_dolly	7/8	8	0	437	472	1.8	8 sampled of 437 executed sites = 1.8 % (< 5 %)	running	True	True	False
 0x800C1604	wave1	camera_process_input	7/8	8	0	286	291	2.8	8 sampled of 286 executed sites = 2.8 % (< 5 %)	running	True	True	False
+0x800CE358	wave1	menu_options_screen	8/8	8	0	482	661	1.7	8 sampled of 482 executed sites = 1.7 % (< 5 %)	running	True	True	False
 0x800CF374	wave1	menu_control_settings	8/8	8	0	338	338	2.4	8 sampled of 338 executed sites = 2.4 % (< 5 %)	running	True	True	False
 0x800D0BA0	wave1	track_info_display	7/8	8	0	526	526	1.5	8 sampled of 526 executed sites = 1.5 % (< 5 %)	running	True	True	False
 0x800D1004	wave1	func_800D1004	8/8	8	0	202	202	4.0	8 sampled of 202 executed sites = 4.0 % (< 5 %)	running	True	True	False
