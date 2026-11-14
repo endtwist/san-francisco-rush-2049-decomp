@@ -40,7 +40,12 @@
  *   0x8039C140 fe_cir_screen: the state-0x4000 handler.
  *   0x803A5948 fe_cir_draw: the blit Info callback (a0 = the blit, spilled only; returns 1).
  *
- * fe10-mutate targets: cir_row,cir_models,cir_leave,cir_build,cir_layout,cir_setup,cir_screen,cir_draw ; funcs: fe_cir_row_ok,fe_cir_models,fe_cir_leave,fe_cir_build,fe_cir_layout,fe_cir_setup,fe_cir_screen,lang,txt,maxw,step_row,fe_cir_draw,draw_str,str_at */
+ * Implicit interfaces (batch 14, docs/104): fe_cir_layout's ovl1 helpers 0x8039BAE0 / 0x8039BA28 take the text
+ * buffer in s0, 0x8039B988 (buffer, player) in s0 / s2 and 0x8039B908 (buffer, player) in s0 / s1 (the ROM's
+ * delay-slot moves before each jal): the C calls below pass (buffer[, player]); the register maps are the oracle
+ * target's IPA field (test/fe10_t_ptcir.inc) and belong in gamecore/ported/test/ipa_maps.txt.
+ *
+ * fe10-mutate targets: cir_row,cir_models,cir_leave,cir_build,cir_layout,cir_setup,cir_screen ; funcs: fe_cir_row_ok,fe_cir_models,follow_speed,fe_cir_leave,fe_cir_build,fe_cir_layout,fe_cir_setup,fe_cir_screen,lang,prof,txt,maxw,step_row,row_ok */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 #include <math.h>
@@ -120,18 +125,18 @@ void fe_cir_leave(void)
 }
 
 /* the text-table string -> text object (0x800B24EC (table, out, 0, language, 1)) */
-static u32 txt(u32 sp, u32 table, u32 out)
+static u32 txt(u32 fp, u32 table, u32 out)
 {
     u32 a3 = lang();
-    pp_st_u32(sp + 0x10, 1);
+    pp_st_u32(fp + 0x10, 1);
     return CI(0x800B24ECu, "iiiii", "func_800B24EC", 5, A(table), A(out), A(0), A(a3), A(1));
 }
 
 /* ---- 0x8039B560 ------------------------------------------------------------------------------ */
 void fe_cir_build(void)
 {
-    PP_FRAME_ROM(sp, 0x48);
-    u32 s7 = sp + 0x44;
+    PP_FRAME_ROM(fp, 0x48);
+    u32 s7 = fp + 0x44;
     pp_st_u32(s7, pp_ld_u32(0x803B3458u));
     for (u32 s0 = MODELS; s0 != MODELS_E; s0 += 0x40) {
         u32 s1 = s0 + 0xC;
@@ -145,8 +150,8 @@ void fe_cir_build(void)
         pp_st_u32(s0 + 4, v0);
         CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A((u32)(s32)(s16)v0), A(s7));
     }
-    u32 s2 = sp + 0x3E;
-    u32 v0 = txt(sp, 0x803B87A8u, s2);
+    u32 s2 = fp + 0x3E;
+    u32 v0 = txt(fp, 0x803B87A8u, s2);
     const u32 s0 = MODELS;
     CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(s0 + 0x186)), A(v0), A(0xFFFFFFFFu));
     u32 s1 = 0x803B324Cu;
@@ -155,14 +160,14 @@ void fe_cir_build(void)
     CV(0x800B5898u, "fi", "func_800B5898", 2, AF(f22), A(s1));
     {
         u32 a3 = lang();
-        pp_st_u32(sp + 0x10, 1);
+        pp_st_u32(fp + 0x10, 1);
         SF(s0 + 0x1B4, 115.0f);
         SF(s0 + 0x1B0, 0.0f);
         SF(s0 + 0x1B8, 200.0f);
         v0 = CI(0x800B24ECu, "iiiii", "func_800B24EC", 5, A(0x803B87B8u), A(s2), A(0), A(a3), A(1));
     }
     CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(s0 + 0x1C6)), A(v0), A(0xFFFFFFFFu));
-    v0 = txt(sp, 0x803B87C0u, s2);
+    v0 = txt(fp, 0x803B87C0u, s2);
     CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(s0 + 0x206)), A(v0), A(0xFFFFFFFFu));
     s1 = 0x803B32CCu;
     CI(0x80007C68u, "iii", "memcpy", 3, A(s1), A(IDENT), A(0x24));
@@ -183,7 +188,7 @@ void fe_cir_build(void)
         f32 f4 = F(0x803B95A4u);
         SF(s0 + 0x274, f24);
         SF(s0 + 0x278, f20);
-        pp_st_u32(sp + 0x10, 1);
+        pp_st_u32(fp + 0x10, 1);
         SF(s0 + 0x270, f4);
         v0 = CI(0x800B24ECu, "iiiii", "func_800B24EC", 5, A(0x803B87C4u), A(s2), A(0), A(a3), A(1));
     }
@@ -280,7 +285,7 @@ void fe_cir_layout(void)
 /* ---- 0x8039BE48 ------------------------------------------------------------------------------ */
 void fe_cir_setup(void)
 {
-    PP_FRAME_ROM(sp, 0x40);
+    PP_FRAME_ROM(fp, 0x40);
     for (s32 s0 = 0; s0 < pp_ld_s16(NPLAYERS); s0++)
         CV(0x800CDA90u, "ii", "object_byte71_set_sync", 2, A(prof((u32)s0)), A(pp_ld_u32(0x8014A110u)));
     pp_st_u32(CIRCUIT, 0);
@@ -306,7 +311,7 @@ void fe_cir_setup(void)
                 v = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803B343Cu + s0)), A(0), A(a2), A(1));
                 v = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(v), A(IDENT), A(pp_ld_u32(TROPHY)), A(0x002C6084u));
                 pp_st_u32(TROPHYT, v);
-                v = txt(sp, 0x803B8750u, sp + 0x32);
+                v = txt(fp, 0x803B8750u, fp + 0x32);
                 CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(TROPHYT + 2)), A(v), A(0xFFFFFFFFu));
                 u32 h = pp_ld_u32(TROPHYT);
                 SF(0x8012E710u + h * 68u, F(0x803B95B4u));
@@ -329,10 +334,10 @@ void fe_cir_setup(void)
     CV(0x8039BB80u, "", "fe_cir_layout", 0);
     CV(0x800B8374u, "", "particle_lifetime_set", 0);
     CV(0x8039B560u, "", "fe_cir_build", 0);
-    pp_st_u32(sp + 0x10, 0xC0);
-    pp_st_u32(sp + 0x14, 0);
-    pp_st_u32(sp + 0x18, 0);
-    pp_st_u32(sp + 0x1C, 0);
+    pp_st_u32(fp + 0x10, 0xC0);
+    pp_st_u32(fp + 0x14, 0);
+    pp_st_u32(fp + 0x18, 0);
+    pp_st_u32(fp + 0x1C, 0);
     pp_st_u32(BOX, CI(0x800B3B4Cu, "iiiiiiii", "ambient_sound_set", 8, A((u32)-0x14), A(0), A((u32)-10), A(10),
                       A(0xC0), A(0), A(0), A(0)));
     pp_st_u32(0x803B3408u, CI(0x800B37E8u, "iiii", "sound_control", 4, A(0), A(0), A(0x803B33E4u), A(1)));
@@ -354,7 +359,7 @@ static void step_row(u32 s5, s32 dir)
 /* ---- 0x8039C140 ------------------------------------------------------------------------------ */
 void fe_cir_screen(void)
 {
-    PP_FRAME_ROM(sp, 0x88);
+    PP_FRAME_ROM(fp, 0x88);
     u32 t9 = pp_ld_u32(prof(pp_ld_u8(0x801543D4u)));
     u32 t6 = pp_ld_u32(t9 + 0x2C);
     pp_st_u32(PROG, pp_ld_u32(t6) + 0x6F4);
@@ -458,8 +463,8 @@ tail:;
         do {
             u32 v = pp_ld_u32(pp_ld_u32(pp_ld_u32(v1 + 0x48)) + 8);
             if (v != 0) {
-                pp_st_u32(sp + 0x84, (u32)a1);
-                pp_st_u32(sp + 0x74, v1);
+                pp_st_u32(fp + 0x84, (u32)a1);
+                pp_st_u32(fp + 0x74, v1);
                 if (CI(0x800A361Cu, "i", "func_800A361C", 1, A(pp_ld_u8(pp_ld_u32(v) + 0x10))) != 0) {
                     CV(0x8039B00Cu, "", "fe_cir_leave", 0);
                     CV(0x800B5570u, "i", "func_800B5570", 1, A(0x20));
@@ -696,3 +701,5 @@ static const PPPortInfo c_C140 = { "fe_cir_screen", 0x8039C140u, "", 'v', 32, t_
 static const PPPortInfo c_5948 = { "fe_cir_draw", 0x803A5948u, "i", 'i', 32, t_draw, 'A' };
 #endif
 const PPPortInfo *const fe10_ptcir_entries[] = { &c_A448, &c_A4D4, &c_B00C, &c_B560, &c_BB80, &c_BE48, &c_C140, NULL };
+/* oracle-validated (fe10 oracle, every case identical; docs/104): the dispatch entries to register */
+const PPPortInfo *const fe10_ptcir_validated[] = { &c_A448, &c_A4D4, &c_B00C, &c_B560, &c_BB80, &c_BE48, &c_C140, NULL };

@@ -1,7 +1,7 @@
 /* gamecore/frontend/fe10_ptpak.c — lane b13a "playthrough" (docs/095): the CONTROLLER PAK manager screen
  * (front-end overlay ovl1, image A, game state 0x04000000; entered by holding START at power-on, docs/083
  * sec. 7.2 / docs/084 sec. 3a) and four main-image functions the game enters on the ghost / pak / cheat /
- * reset paths. Hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn, dumps/b13a/dis/*.s);
+ * reset paths. Hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn, dumps/b13a/dis/ADDR.s);
  * every ROM store and call kept in ROM order, every value read from the mirror, no ROM data compiled in
  * (jump tables 0x803B9508 / 0x803B9834 are `switch`es on the same index, their targets read from the code).
  * Registered through gamecore/ported/hand/playthru_adapters.c (overlay ones origin 'A', main image 'h').
@@ -59,7 +59,7 @@
  *   record byte 0x8014A250 + 0x808 p + 0x640 set; else a new explosion from 0x80090284 linked on 0x801391F0.
  * 0x80001E58 apply_display_mode: osViSetMode (*0x8002EBFC).
  *
- * fe10-mutate targets: pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,ghostsetup,maxpath,mines,dispmode ; funcs: fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,sfx,cprint,spdh_y,list_find */
+ * fe10-mutate targets: pak_ghost,pak_screen,pak_page,pak_find,pak_list,pak_ctrl,pak_draw,pak_notes,pak_ctrls,pak_maxp,pak_mines,pak_disp ; funcs: fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,sfx,cprint,spdh_y,list_find,msg_panel */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 
@@ -87,12 +87,6 @@
 #define MSGBOX 0x803B46B4u
 #define STRS   0x8017A4E4u
 
-void fe_pak_set_page(u32 s0);
-u32 fe_pak_note_find(u32 a0);
-void fe_pak_list_input(void);
-void fe_pak_ctrl_input(void);
-void fe_pak_draw_notes(void);
-void fe_pak_draw_ctrls(void);
 
 /* sound effect k through 0x80092360 (k, 0, 1, 0) */
 static void sfx(u32 k)
@@ -492,8 +486,8 @@ s32 fe_pak_draw(u32 a0)
     if (pp_ld_s8(DRAWON) != 0) {
         u32 pg = pp_ld_u32(PAGE);
         if (pg < 5) switch (pg) {
-        case 0: fe_pak_draw_ctrls(); break;
-        case 1: fe_pak_draw_notes(); break;
+        case 0: CV(0x803A7620u, "", "fe_pak_draw_ctrls", 0); break;   /* separate ROM functions: through pp_call */
+        case 1: CV(0x803A7180u, "", "fe_pak_draw_notes", 0); break;
         case 2: CV(0x803A6F2Cu, "", "func_803A6F2C", 0); break;
         case 3: msg_panel(fp + 0x158, 0x1A8, 0x803B8904u); break;
         default: msg_panel(fp + 0x50, 0x29C, 0x803B8908u); break;
@@ -573,8 +567,9 @@ s32 maxpath_zero_controls(u32 a0, u32 a1)
     pp_st_u8(0x80144030u + pp_ld_u8(pp_ld_u32(a2) + 0x10) * 0x304u + 7, 1);
     pp_st_u8(0x80144030u + pp_ld_u8(pp_ld_u32(a2) + 0x10) * 0x304u + 8, 0);
     pp_st_u32(fp + 4, pp_ld_u32(fp + 0x5C));
-    /* 0x800A1F18: a2 = the handle, the mode in this frame's word sp+4 (read by the callee as its sp+0x74) */
-    u32 v = CI(0x800A1F18u, "iii", "track_data_decompress", 3, A(0x304), A(0), A(a2));
+    /* 0x800A1F18: a2 = the handle, the mode in this frame's word sp+4 (read by the callee as its sp+0x74); a0 / a1
+     * hold what the ROM leaves there (0x304 from the multiply, sp+0x4C from osRecvMesg) */
+    u32 v = CI(0x800A1F18u, "iii", "track_data_decompress", 3, A(0x304), A(fp + 0x4C), A(a2));
     u32 t0 = pp_ld_u32(fp + 0x58);
     pp_st_u8(0x80144030u + pp_ld_u8(pp_ld_u32(t0) + 0x10) * 0x304u + 8, (u8)v);
     pp_st_u8(0x80144030u + pp_ld_u8(pp_ld_u32(t0) + 0x10) * 0x304u + 7, 0);
@@ -686,5 +681,8 @@ static const PPPortInfo e_mines = { "mines_object_hit",    0x8010DCFCu, "i",  'v
 static const PPPortInfo e_disp  = { "apply_display_mode",  0x80001E58u, "",   'v', 32, t_disp,  'h' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
                                                  &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, NULL };
-/* the oracle-validated subset registered in production (docs/095): 0x800D510C (V3) */
-const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, NULL };
+/* the oracle-validated subset registered in production (docs/095, docs/104): 0x800D510C (V3, batch 13) and, batch 14,
+ * every pak-manager / misc port (fe10 oracle 100 % identical; V3 by branch outcomes and mutation, docs/104). 0x80398B40
+ * takes its page in s0: its only ROM callers (0x80398C3C, 0x80398E70, 0x803990D0) are registered with it. */
+const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes, &e_ctrls,
+                                                   &e_maxp, &e_mines, &e_disp, NULL };

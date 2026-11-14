@@ -62,7 +62,7 @@
  *   when s8 0x80146111: km/h), 0x800B78A4 of u16 +0x5C; rows 12 / 13 only with a pak, row 10 never;
  *   row 11's label is LABEL(0x38, 14) when s8 0x80146111.
  *
- * fe10-mutate targets: pgpage,pglist,pgtime,pglaps,pgcounts,pgstats,pgtotals ; funcs: fe_records_page,fe_records_list,fe_records_time,fe_records_laps,fe_records_counts,fe_records_stats,fe_records_totals,label,shadow,proj,u2f,track_rec,frame_box,rec_block,pg_scale,list_box,list_note */
+ * fe10-mutate targets: pg_page,pg_list,pg_time,pg_laps,pg_counts,pg_stats,pg_totals ; funcs: fe_records_page,fe_records_list,fe_records_time,fe_records_laps,fe_records_counts,fe_records_stats,fe_records_totals,label,shadow,proj,u2f,track_rec,frame_box,rec_block,pg_scale,list_box,list_note */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 
@@ -670,3 +670,6 @@ static const PPPortInfo pg_803ACA94 = { "fe_records_stats", 0x803ACA94u, "", 'v'
 static const PPPortInfo pg_803AD0D4 = { "fe_records_totals", 0x803AD0D4u, "", 'v', 32, t_totals, 'A' };
 const PPPortInfo *const fe10_ptpg_entries[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
                                                 &pg_803ACA94, &pg_803AD0D4, NULL };
+/* batch 14 (docs/104): every entry above is oracle-identical on all its cases (fe10 oracle, targets pg_*) */
+const PPPortInfo *const fe10_ptpg_validated[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
+                                                  &pg_803ACA94, &pg_803AD0D4, NULL };

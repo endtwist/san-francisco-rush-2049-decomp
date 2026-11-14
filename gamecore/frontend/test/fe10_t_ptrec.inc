@@ -1,1 +1,11 @@
-    /* fe10_ptrec.c targets — lane b13a, docs/095 */
+    /* fe10_ptrec.c targets — lane b13a, docs/095; validated in batch 14 (docs/104) */
+    { "rec_screen", 0x80394058u, 1292u, run_rec_screen, "", 0 },
+    { "rec_setup",  0x80393B3Cu, 1308u, run_rec_setup,  "", 0 },
+    { "rec_input",  0x8039338Cu, 1960u, run_rec_input,  "", 0 },
+    { "rec_leave",  0x803932E4u, 168u,  run_rec_leave,  "", 0 },
+    { "rec_page",   0x803931C0u, 276u,  run_rec_page,   "", 0 },
+    { "rec_counts", 0x803930B8u, 264u,  run_rec_counts, "", 0 },
+    { "rec_rows",   0x80393004u, 180u,  run_rec_rows,   "", 0 },
+    { "rec_kind",   0x80392F28u, 220u,  run_rec_kind,   "", 0 },
+    { "rec_draw",   0x803923B0u, 2936u, run_rec_draw,   "", 0 },
+    { "rec_rdraw",  0x803915E8u, 3528u, run_rec_rdraw,  "", 0 },
