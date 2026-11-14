@@ -433,3 +433,10 @@ relayed host.
 Still open: Q3 (refactor plan), Q6 (battle/stunt disconnect), Q7 (records/unlocks), Q9 (local split + online),
 Q10 (TE join flow, partly answered by docs/102).
 
+### Sequencing (owner decision 2026-11-14)
+
+All of this plan (per-player widening, refactor, web build, online) starts only after the main port is complete,
+in a separate **updated version** derived from the frozen **reference version** of the faithful port (docs/056
+sec. 9, "reference version first"). The per-player refactor (sec. 4.1, R2) is the first step of the updated
+version, not a change to the reference.
+

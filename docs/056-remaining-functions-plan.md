@@ -420,3 +420,13 @@ equivalents. Each one is a reviewed row in tools/port/data/mutation/equivalent_m
 logged, reason), applied by tools/port/report.py. First set: 29 survivors in 15 audio functions (docs/107 sec. 5).
 A change to the arguments of osWritebackDCache is NOT "changes nothing" (it matters to the RSP on hardware), so
 func_8001C3CC's three such survivors are not listed; it, like func_80014C40, needs a case that checks the call.
+
+### Owner decision (2026-11-14): reference version first, then the updated version
+
+The complete faithful port is finished first and kept as a frozen **reference version** (original behaviour,
+ROM-verified, all gates green, always buildable). The refactor (native structs, names, no RDRAM mirror), the
+16-player per-player data and the online modes go into a separate **updated version** derived from it, checked
+against the reference with the same inputs (side-by-side / replay) wherever behaviour is meant to be unchanged.
+None of that work starts before the main port is complete. How the two are kept apart (tag + branch, two source
+trees in one repo, or two repos) is decided at that point; the working recommendation is two trees in one repo
+so both build and are compared continuously.
