@@ -558,20 +558,20 @@
 "audio_queue_process": {
 "code_lines": 92,
 "equivalent": 1,
-"executed_lines": 58,
-"killed": 4,
+"executed_lines": 92,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 83: killed",
 "' > ' -> ' >= ' line 75: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 70: killed",
-"' + ' -> ' - ' line 72: SURVIVED",
-"' > ' -> ' >= ' line 86: SURVIVED",
-"' == ' -> ' != ' line 84: killed",
-"' + ' -> ' - ' line 63: killed",
-"' + ' -> ' - ' line 59: SURVIVED"
+"' + ' -> ' - ' line 93: killed",
+"' + ' -> ' - ' line 97: killed",
+"' + ' -> ' - ' line 72: killed",
+"' > ' -> ' >= ' line 86: killed",
+"' == ' -> ' != ' line 84: killed"
 ],
 "mutants": 7,
-"sites_executed": 56,
+"sites_executed": 90,
 "sites_total": 90,
 "src": "gamecore/ported/gen/audio/audio_queue_process.c",
 "src_sha": "4006a68fde7108e573b9f418e4787861d6fac78cc851c59965f98a3d54b12489"
@@ -621,20 +621,20 @@
 "audio_task_complete": {
 "code_lines": 47,
 "equivalent": 0,
-"executed_lines": 30,
-"killed": 5,
+"executed_lines": 47,
+"killed": 8,
 "log": [
 "' == ' -> ' != ' line 106: killed",
+"' + ' -> ' - ' line 120: killed",
+"' + ' -> ' - ' line 124: killed",
 "' + ' -> ' - ' line 103: killed",
-"' + ' -> ' - ' line 92: killed",
-"' < ' -> ' <= ' line 104: SURVIVED",
-"' < ' -> ' <= ' line 111: SURVIVED",
-"' + ' -> ' - ' line 93: SURVIVED",
-"' + 4 /*HandleTable.slots*/)' -> ' + 8 /*HandleTable.slots*/)' line 103: killed",
-"' + 24 /*Heap.tbl*/)' -> ' + 28 /*Heap.tbl*/)' line 92: killed"
+"' + ' -> ' - ' line 119: killed",
+"' + ' -> ' - ' line 96: killed",
+"' + ' -> ' - ' line 118: killed",
+"' + ' -> ' - ' line 97: killed"
 ],
 "mutants": 8,
-"sites_executed": 14,
+"sites_executed": 61,
 "sites_total": 61,
 "src": "gamecore/ported/gen/audio/audio_task_complete.c",
 "src_sha": "4ce52c6d6bc10c3a5da44214a5d000442c40edf8db21bee9d8765e6d1169b964"
@@ -710,21 +710,21 @@
 },
 "audio_volume_pan": {
 "code_lines": 30,
-"equivalent": 1,
-"executed_lines": 22,
-"killed": 3,
+"equivalent": 3,
+"executed_lines": 30,
+"killed": 5,
 "log": [
 "' < ' -> ' <= ' line 23: killed",
-"' + ' -> ' - ' line 26: SURVIVED",
+"' + ' -> ' - ' line 35: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 38: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 26: killed",
 "' + ' -> ' - ' line 21: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 19: killed",
-"' + ' -> ' - ' line 33: SURVIVED",
-"' + ' -> ' - ' line 25: SURVIVED",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 23: SURVIVED",
-"' * ' -> ' + ' line 26: killed"
+"' + ' -> ' - ' line 33: killed",
+"' + ' -> ' - ' line 25: killed"
 ],
-"mutants": 7,
-"sites_executed": 30,
+"mutants": 5,
+"sites_executed": 37,
 "sites_total": 37,
 "src": "gamecore/ported/gen/audio/audio_volume_pan.c",
 "src_sha": "eb799a3256800b72c758b76ea10564f09e6e07a3edd14f510ae84c08fe234daa"
@@ -1866,12 +1866,12 @@
 "code_lines": 33,
 "equivalent": 2,
 "executed_lines": 31,
-"killed": 3,
+"killed": 5,
 "log": [
-"' != ' -> ' == ' line 38: SURVIVED",
+"' != ' -> ' == ' line 38: killed",
 "' != ' -> ' == ' line 36: killed",
 "' - ' -> ' + ' line 46: killed",
-"' > ' -> ' >= ' line 44: SURVIVED",
+"' > ' -> ' >= ' line 44: killed",
 "' + ' -> ' - ' line 28: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 26: SURVIVED",
 "' + ' -> ' - ' line 43: killed",
@@ -1997,20 +1997,20 @@
 "engine_sound_update": {
 "code_lines": 125,
 "equivalent": 0,
-"executed_lines": 113,
-"killed": 6,
+"executed_lines": 119,
+"killed": 5,
 "log": [
 "' + ' -> ' - ' line 386: killed",
 "' + ' -> ' - ' line 372: killed",
+"' + ' -> ' - ' line 392: SURVIVED",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 399: SURVIVED",
 "' + ' -> ' - ' line 427: killed",
 "' + ' -> ' - ' line 447: killed",
-"' != ' -> ' == ' line 428: killed",
-"' + ' -> ' - ' line 439: killed",
-"' < ' -> ' <= ' line 370: SURVIVED"
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 401: SURVIVED",
+"' != ' -> ' == ' line 428: killed"
 ],
 "mutants": 8,
-"sites_executed": 183,
+"sites_executed": 196,
 "sites_total": 196,
 "src": "gamecore/ported/gen/audio/engine_sound_update.c",
 "src_sha": "25ac7ef3f4898340f486d54f04001f53c7ed67612ce76ac4229637d7faa4261c"
@@ -3534,6 +3534,27 @@
 "sites_total": 8,
 "src": "gamecore/ported/gen/unknown/func_800947F0.c",
 "src_sha": "32e8d97f7988974c89de0347284028fea73a9a9bb030bfed694a540bffe45ad5"
+},
+"func_800949D4": {
+"code_lines": 45,
+"equivalent": 3,
+"executed_lines": 45,
+"killed": 5,
+"log": [
+"' + ' -> ' - ' line 42: EQUIVALENT (identical object)",
+"' == ' -> ' != ' line 25: killed",
+"' + ' -> ' - ' line 30: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 27: killed",
+"' + ' -> ' - ' line 24: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 45: killed",
+"' == ' -> ' != ' line 43: killed",
+"' != ' -> ' == ' line 39: killed"
+],
+"mutants": 5,
+"sites_executed": 22,
+"sites_total": 22,
+"src": "gamecore/ported/gen/audio/func_800949D4.c",
+"src_sha": "781da60ba440193eb6236f887618ab3fa5f6c087f620a1987a556189b3981274"
 },
 "func_80094FC4": {
 "code_lines": 5,
@@ -5544,16 +5565,16 @@
 "code_lines": 20,
 "equivalent": 0,
 "executed_lines": 20,
-"killed": 5,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 26: killed",
 "' + ' -> ' - ' line 29: killed",
 "' + ' -> ' - ' line 25: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 32: SURVIVED",
-"' + ' -> ' - ' line 28: SURVIVED",
+"' + ' -> ' - ' line 28: killed",
 "' == ' -> ' != ' line 20: killed",
 "' + ' -> ' - ' line 31: killed",
-"' + ' -> ' - ' line 27: SURVIVED"
+"' + ' -> ' - ' line 27: killed"
 ],
 "mutants": 8,
 "sites_executed": 90,
@@ -5565,12 +5586,12 @@
 "code_lines": 25,
 "equivalent": 2,
 "executed_lines": 25,
-"killed": 3,
+"killed": 4,
 "log": [
 "' == ' -> ' != ' line 20: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 35: SURVIVED",
 "' + ' -> ' - ' line 29: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 32: SURVIVED",
+"' + ' -> ' - ' line 32: killed",
 "' + ' -> ' - ' line 22: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 34: SURVIVED",
 "' + ' -> ' - ' line 31: EQUIVALENT (identical object)",
@@ -11170,12 +11191,12 @@
 "code_lines": 8,
 "equivalent": 0,
 "executed_lines": 8,
-"killed": 3,
+"killed": 5,
 "log": [
 "' * ' -> ' + ' line 17: killed",
 "' * ' -> ' + ' line 19: killed",
-"'0x1.fc00000000000p+6f' -> '(0x1.fc00000000000p+6f * 1.0001f)' line 17: SURVIVED",
-"'0x1.fc00000000000p+6f' -> '(0x1.fc00000000000p+6f * 1.0001f)' line 19: SURVIVED",
+"'0x1.fc00000000000p+6f' -> '(0x1.fc00000000000p+6f * 1.0001f)' line 17: killed",
+"'0x1.fc00000000000p+6f' -> '(0x1.fc00000000000p+6f * 1.0001f)' line 19: killed",
 "' * ' -> ' + ' line 17: killed"
 ],
 "mutants": 5,
@@ -13421,20 +13442,20 @@
 "tire_sound_update": {
 "code_lines": 27,
 "equivalent": 0,
-"executed_lines": 23,
+"executed_lines": 27,
 "killed": 7,
 "log": [
 "' + ' -> ' - ' line 25: killed",
+"' + ' -> ' - ' line 33: killed",
 "' + ' -> ' - ' line 38: killed",
 "' < ' -> ' <= ' line 27: killed",
 "' < ' -> ' <= ' line 36: killed",
 "' + ' -> ' - ' line 29: killed",
 "' < ' -> ' <= ' line 19: killed",
-"' < ' -> ' <= ' line 23: SURVIVED",
-"' + ' -> ' - ' line 21: killed"
+"' < ' -> ' <= ' line 23: SURVIVED"
 ],
 "mutants": 8,
-"sites_executed": 32,
+"sites_executed": 36,
 "sites_total": 36,
 "src": "gamecore/ported/gen/audio/tire_sound_update.c",
 "src_sha": "d9ab416f8593c20eb47c8b0dc554a26949b92c2606ab2582b43ae766297391f7"

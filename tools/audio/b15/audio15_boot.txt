@@ -1,0 +1,6 @@
+# lane b15a/v1a: power-on, title and attract (MusyX start-up and the first songs), entry captures of the audio boot path
+phase boot
+wait 300
+phase title
+wait 900
+quit
