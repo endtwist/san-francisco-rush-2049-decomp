@@ -83,6 +83,9 @@ The app reads game data from `Rush2049-Mac/Resources/` and boots the game. `RUSH
 (or any venue) starts straight in a race. Keyboard: arrows/WASD = stick and D-pad (gas/brake in a
 race), X = A, Esc = B, Return = START, Space = Z, Q/E = L/R, I/J/K/L = C buttons; a gamepad maps
 every N64 button too. Full table in `Rush2049-Mac/README.md`; switches in `docs/061`.
+Controller 1 has a Controller Pak (a 32 KB image in the app's data folder, `~/Library/Application
+Support/Rush2049` / `%APPDATA%\Rush2049\Rush2049`); `RUSH_PAK=1:rumble` gives it a Rumble Pak instead
+(gamepad rumble / haptics), `RUSH_PAK=none` none (`docs/111`).
 
 ## Related projects
 

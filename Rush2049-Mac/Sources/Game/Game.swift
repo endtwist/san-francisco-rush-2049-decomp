@@ -78,6 +78,10 @@ class Game {
             gcb_set_exit_game_option(1)
             FileHandle.standardError.write(Data("[boot] option Show EXIT GAME on (not original behaviour): MAIN MENU row 9 enabled, it quits to the desktop\n".utf8))
         }
+        // controller accessories (docs/111): RUSH_PAK (default "1:mem": a Controller Pak in controller 1,
+        // its 32 KB image in ~/Library/Application Support/Rush2049), before power-on
+        let pakDir = PadInput.dataFolder()
+        _ = pakDir.withCString { gcb_pak_setup($0) }
         let rc = gcb_boot_start(ResourceFolder.url.path)
         FileHandle.standardError.write(Data("[boot] gcb_boot_start(\(ResourceFolder.url.path)) = \(rc); script steps \(bootScript.count)\n".utf8))
     }
@@ -106,6 +110,7 @@ class Game {
             }
             gcb_set_pad(0, pad.buttons, pad.sx, pad.sy)
             gcb_boot_tick()
+            Rumble.shared.update(gcb_rumble(0) != 0)   // Rumble Pak motor -> controller haptics (docs/111)
             if AppSettings.xtrack != nil { gcb_xtrack_guard() }   // DEV-ONLY prototype (no-op unless the swap is active)
             // DEV-ONLY PROTOTYPE, not original (RUSH_XTRACK, docs/094): on the boot path, once a
             // TRACK 1 race is loaded (race state, checkpoint header track id 15 as the standalone

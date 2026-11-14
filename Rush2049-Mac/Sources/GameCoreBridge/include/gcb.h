@@ -220,6 +220,18 @@ void gcb_boot_info(GcbBootInfo *out);
  * gcb_boot_start; poll gcb_exit_game_requested and quit when it is 1. */
 void gcb_set_exit_game_option(int on);
 int  gcb_exit_game_requested(void);
+/* Controller accessories (docs/111): the controller's accessory slot, served to the game's own libultra
+ * Controller Pak / Rumble Pak code (gamecore/boot boot_pfs.c / boot_pak.c). kind 0 none, 1 Controller Pak
+ * (32 KB image file `path`, created blank and formatted when missing; NULL = in memory), 2 Rumble Pak.
+ * Any time, also while the game runs (hot-plug). gcb_pak_setup(dir): the app's configuration, from
+ * RUSH_PAK ("none" or a list like "1:mem,2:rumble"; default "1:mem": a Controller Pak in controller 1)
+ * with the images in `dir` (an existing folder: controller_pak_<n>.mpk); call before gcb_boot_start.
+ * Returns the number of accessories inserted. gcb_rumble(port): 1 while that Rumble Pak's motor runs
+ * (poll it once per frame and drive the host controller's rumble / haptics). */
+int  gcb_pak_set(int port, int kind, const char *path);
+int  gcb_pak_kind(int port);
+int  gcb_pak_setup(const char *dir);
+int  gcb_rumble(int port);
 
 
 /* ---- standalone start (docs/075): no snapshot, no ROM ----

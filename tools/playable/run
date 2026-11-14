@@ -14,7 +14,7 @@ GCB="${GC_BUILD_DIR:-/tmp/boot-build6}"
 OUT="$GCB/playable"; mkdir -p "$OUT"
 make -s -C "$GC/ported" lib GC_BUILD_DIR="$GCB" >/dev/null
 CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wno-unused-function -I$GC/ported/rt -I$GC/ported -I$GC/core -I$GC/boot -I$GC"
-SRCS="$GC/boot/boot_os.c $GC/boot/boot_res.c $GC/boot/boot_spine.c $GC/boot/boot_sched.c $GC/boot/boot_libultra.c $GC/boot/boot_vi.c $GC/boot/boot_gfx.c $GC/boot/boot_overlay.c $GC/boot/boot_frontend.c $GC/boot/boot_menu.c $GC/boot/boot_players.c $GC/boot/boot_mode.c $GC/boot/boot_adapters.c $HERE/run.c"
+SRCS="$GC/boot/boot_os.c $GC/boot/boot_pak.c $GC/boot/boot_pfs.c $GC/boot/boot_res.c $GC/boot/boot_spine.c $GC/boot/boot_sched.c $GC/boot/boot_libultra.c $GC/boot/boot_vi.c $GC/boot/boot_gfx.c $GC/boot/boot_overlay.c $GC/boot/boot_frontend.c $GC/boot/boot_menu.c $GC/boot/boot_players.c $GC/boot/boot_mode.c $GC/boot/boot_adapters.c $HERE/run.c"
 # every header the sources include (cc -MM: run.c -> tools/sbs/sbs_runner.h -> sbs_common.h, boot.h, ...),
 # so editing any of them rebuilds run_bin (docs/089; batch 12). The explicit list is the fallback.
 HDRS=$(cc $CF -MM $SRCS 2>/dev/null | tr ' \\' '\n\n' | grep '\.h$' | sort -u)

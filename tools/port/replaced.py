@@ -9,7 +9,10 @@ replacement, or one whose replacement no gate runs, stays not done.
 How a row is decided (mechanical, regenerate with `python3 tools/port/replaced.py`):
   direct      the function's name or ROM address appears in a platform-layer source file (PLATFORM_FILES
               below: the boot/OS layer, the shims, the input layer, the app bridge). The file is the
-              replacement; its gate is GATE[file].
+              replacement; its gate is GATE[file]. The ROM address wins over the name: the symbol names of
+              this libultra are partly scrambled (docs/060, docs/111: e.g. the inventory's osMotorStop
+              0x8000A2F0 is osPfsRepairId), so a file naming the address is the replacement, and the name
+              is used only when no file names the address.
   doc         as direct, but the only mention is the doc comment on the host code implementing it
               (e.g. `/* __osViSwapContext 0x8000C670, mirror part: ... */` above the replacement); listed
               separately so an audit can read each one.
@@ -34,6 +37,7 @@ LEVELS = os.path.join(ROOT, 'tools/coverage/data/levels.tsv')
 OUT = os.path.join(ROOT, 'tools/port/data/replaced.tsv')
 
 MODES = 'modes (tools/playable/run --modes: power-on boot through every game mode)'
+PAK = 'pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)'
 GATE = {
     'gamecore/boot/boot_os.c': MODES,
     'gamecore/boot/boot_libultra.c': MODES,
@@ -47,6 +51,10 @@ GATE = {
     'gamecore/ported/shims/shims.c': 'run_all (shim oracle tests)',
     'gamecore/ported/shims/pp_shims.h': 'run_all (shim oracle tests)',
     'Rush2049-Mac/Sources/GameCoreBridge/gcb.c': 'selftest (tools/gate/app_selftest.sh)',
+    # docs/111: the Controller Pak / Rumble Pak libultra (boot_pfs.c) and the accessory (boot_pak.c) only run
+    # with an accessory inserted, which the modes gate never does: their gate is the pak gate
+    'gamecore/boot/boot_pfs.c': PAK,
+    'gamecore/boot/boot_pak.c': PAK,
 }
 PLATFORM_FILES = list(GATE)
 SHIMGEN = 'gamecore/ported/shims/gen/'
@@ -96,8 +104,12 @@ def main():
         if r['subsystem'] == 'libgcc':
             st[a] = ('native', 'host C compiler native 64-bit / float conversion ops', 'run_all (every oracle comparison)', '')
             continue
-        pat = re.compile(r'\b%s\b|%08X' % (re.escape(n), a), re.I)
-        hits = [p for p, t in txt.items() if pat.search(t)]
+        apat = re.compile(r'%08X' % a, re.I)
+        pat = apat
+        hits = [p for p, t in txt.items() if apat.search(t)]
+        if not hits:
+            pat = re.compile(r'\b%s\b|%08X' % (re.escape(n), a), re.I)
+            hits = [p for p, t in txt.items() if pat.search(t)]
         if hits:
             p = hits[0]
             code = any(pat.search(l) and not re.match(r'\s*(/?\*|//)', l) for h in hits for l in txt[h].split('\n'))

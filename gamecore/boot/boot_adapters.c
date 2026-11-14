@@ -178,6 +178,7 @@ void boot_install(void)
     pp_hand_add_list(g_boot_hand);
     pp_hand_add_list(boot_libultra_entries);
     pp_hand_add_list(boot_os_entries);
+    pp_hand_add_list(boot_pfs_entries());   /* Controller Pak / Rumble Pak libultra (boot_pfs.c, docs/111) */
     boot_overlay_install();
     boot_frontend_install();
 }

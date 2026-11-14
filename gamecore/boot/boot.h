@@ -73,6 +73,29 @@ void boot_os_dump(FILE *f);         /* every thread: state, the queue it waits o
 typedef struct { u32 gfx_tasks, audio_tasks, swaps, si_reads, pi_dmas, res_loads, inflates, ai_events; } BootStats;
 extern BootStats boot_stats;
 
+/* ---- controller accessories (boot_pak.c: the hardware; boot_pfs.c: the game's
+ * libultra Controller Pak / Rumble Pak code; docs/111) ------------------------ */
+enum { BOOT_PAK_NONE = 0, BOOT_PAK_MEM = 1, BOOT_PAK_RUMBLE = 2 };
+/* put an accessory into controller `port` (0..3), at any time (hot-plug). MEM:
+ * `path` is the 32 KB image file (created blank and formatted when missing;
+ * NULL = memory only: the port's previous pak again, else a blank one). 0 ok, -1 the file could not be used
+ * (the pak still works, in memory). */
+int  boot_pak_insert(int port, int kind, const char *path);
+int  boot_pak_kind(int port);
+int  boot_pak_motor(int port);                 /* Rumble Pak motor: 1 on */
+extern void (*boot_pak_motor_hook)(int port, int on);   /* motor changes (SI time, boot thread) */
+const u8 *boot_pak_image(int port);            /* the 32 KB SRAM of a Controller Pak, else NULL */
+void boot_pak_counts(int port, unsigned long *reads, unsigned long *writes);   /* joybus block commands */
+void boot_pak_format(u8 *img32k);              /* a blank formatted pak */
+void boot_pak_format_serial(u8 *img32k, u32 serial);   /* ... with this serial number */
+u8   boot_pak_crc(const u8 *data32);           /* the accessory data CRC */
+void boot_os_pif_exec(u8 *ram64);             /* boot_os.c: one joybus block through the PIF model (tests) */
+/* PIF side (boot_os.c) */
+void boot_pak_power_on(void);
+u8   boot_pak_status(int port);
+int  boot_pak_joybus(int port, const u8 *cmd, int tx, u8 *res, int rx);
+const PPPortInfo *const *boot_pfs_entries(void);   /* boot_pfs.c: installed by boot_install() */
+
 /* overlay-aware dispatch (boot_overlay.c): image 1 front end, 2 battle */
 void boot_overlay_install(void);
 void boot_overlay_add(const PPPortInfo *p, int image);

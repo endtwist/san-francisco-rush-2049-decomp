@@ -255,8 +255,7 @@
   "NOMUT": 101,
   "LANE": 64,
   "UNTESTED": 19,
-  "REPLACED": 75,
-  "PLATFORM": 20,
+  "REPLACED": 95,
   "UNPORTED": 9,
   "EMPTY": 5,
   "NOOUT": 2
@@ -290,8 +289,7 @@
   "NOMUT": 109,
   "UNPORTED": 35,
   "UNTESTED": 68,
-  "REPLACED": 91,
-  "PLATFORM": 28,
+  "REPLACED": 119,
   "VACUOUS": 41,
   "V1": 238,
   "V2": 130,
@@ -304,8 +302,7 @@
   "NOMUT": 8,
   "UNPORTED": 26,
   "LANE": 3,
-  "REPLACED": 16,
-  "PLATFORM": 8,
+  "REPLACED": 24,
   "UNTESTED": 49,
   "VACUOUS": 13,
   "V1": 36,
@@ -313,7 +310,7 @@
   "EMPTY": 1
  },
  "never_entered_live": 246,
- "done_live": 1049,
+ "done_live": 1077,
  "empty_live": 6,
  "empty_dead": 147,
  "hwonly_live": {
@@ -375,8 +372,7 @@
     "NOMUT": 79,
     "LANE": 12,
     "UNTESTED": 11,
-    "REPLACED": 69,
-    "PLATFORM": 15,
+    "REPLACED": 84,
     "UNPORTED": 2,
     "EMPTY": 3
    },
@@ -439,8 +435,7 @@
     "NOMUT": 42,
     "UNTESTED": 1,
     "LANE": 11,
-    "REPLACED": 39,
-    "PLATFORM": 2,
+    "REPLACED": 41,
     "UNPORTED": 1,
     "EMPTY": 1
    },
@@ -473,8 +468,7 @@
     "NOMUT": 50,
     "LANE": 13,
     "UNTESTED": 1,
-    "REPLACED": 40,
-    "PLATFORM": 2,
+    "REPLACED": 42,
     "UNPORTED": 1,
     "EMPTY": 1
    },
@@ -504,8 +498,7 @@
     "NOOUT": 2,
     "UNTESTED": 11,
     "LANE": 36,
-    "REPLACED": 45,
-    "PLATFORM": 10,
+    "REPLACED": 55,
     "UNPORTED": 3
    },
    "unique_functions": 94,
@@ -514,10 +507,9 @@
     "V1": 25,
     "V2": 7,
     "LANE": 6,
-    "REPLACED": 1,
+    "REPLACED": 3,
     "VACUOUS": 1,
     "EMPTY": 1,
-    "PLATFORM": 2,
     "NOMUT": 1
    },
    "anchors": [
@@ -579,8 +571,7 @@
     "NOOUT": 1,
     "UNTESTED": 1,
     "LANE": 12,
-    "REPLACED": 40,
-    "PLATFORM": 2,
+    "REPLACED": 42,
     "UNPORTED": 1
    },
    "unique_functions": 74,
@@ -617,8 +608,7 @@
     "NOOUT": 1,
     "UNPORTED": 2,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2
+    "REPLACED": 41
    },
    "unique_functions": 75,
    "unique_classes": {
@@ -697,8 +687,7 @@
     "NOOUT": 1,
     "UNPORTED": 2,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2
+    "REPLACED": 41
    },
    "unique_functions": 78,
    "unique_classes": {
@@ -827,8 +816,7 @@
     "NOOUT": 1,
     "UNPORTED": 2,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2
+    "REPLACED": 41
    },
    "unique_functions": 75,
    "unique_classes": {
@@ -892,8 +880,7 @@
     "NOOUT": 1,
     "UNPORTED": 2,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2
+    "REPLACED": 41
    },
    "unique_functions": 75,
    "unique_classes": {
@@ -926,8 +913,7 @@
     "NOOUT": 1,
     "UNPORTED": 2,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2
+    "REPLACED": 41
    },
    "unique_functions": 78,
    "unique_classes": {
@@ -958,8 +944,7 @@
     "UNTESTED": 1,
     "EMPTY": 3,
     "NOOUT": 1,
-    "REPLACED": 38,
-    "PLATFORM": 2,
+    "REPLACED": 40,
     "UNPORTED": 1,
     "LANE": 1
    },
@@ -989,8 +974,7 @@
     "UNTESTED": 3,
     "EMPTY": 3,
     "NOOUT": 2,
-    "REPLACED": 43,
-    "PLATFORM": 7,
+    "REPLACED": 50,
     "UNPORTED": 4,
     "LANE": 17
    },
@@ -1004,9 +988,8 @@
     "NOMUT": 2,
     "LANE": 6,
     "UNPORTED": 2,
-    "REPLACED": 1,
-    "VACUOUS": 1,
-    "PLATFORM": 1
+    "REPLACED": 2,
+    "VACUOUS": 1
    },
    "anchors": []
   },
@@ -1022,8 +1005,7 @@
     "VACUOUS": 10,
     "NOMUT": 52,
     "UNPORTED": 2,
-    "REPLACED": 39,
-    "PLATFORM": 2,
+    "REPLACED": 41,
     "LANE": 3,
     "EMPTY": 3,
     "E2E": 6,
@@ -1070,8 +1052,7 @@
     "NOOUT": 1,
     "UNPORTED": 2,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2
+    "REPLACED": 41
    },
    "unique_functions": 89,
    "unique_classes": {
@@ -1101,8 +1082,7 @@
     "EMPTY": 3,
     "NOMUT": 49,
     "NOOUT": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2,
+    "REPLACED": 41,
     "UNPORTED": 1,
     "LANE": 1,
     "UNTESTED": 1
@@ -1131,8 +1111,7 @@
     "VACUOUS": 3,
     "NOMUT": 39,
     "E2E": 2,
-    "REPLACED": 40,
-    "PLATFORM": 14,
+    "REPLACED": 54,
     "UNPORTED": 2,
     "UNTESTED": 1,
     "LANE": 1,
@@ -1158,8 +1137,7 @@
     "EMPTY": 3,
     "NOMUT": 40,
     "NOOUT": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2,
+    "REPLACED": 41,
     "UNPORTED": 1,
     "LANE": 1
    },
@@ -1191,8 +1169,7 @@
     "NOOUT": 1,
     "UNPORTED": 2,
     "UNTESTED": 3,
-    "REPLACED": 39,
-    "PLATFORM": 2
+    "REPLACED": 41
    },
    "unique_functions": 114,
    "unique_classes": {
@@ -1231,8 +1208,7 @@
     "LANE": 5,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2,
+    "REPLACED": 41,
     "UNPORTED": 2
    },
    "unique_functions": 99,
@@ -1276,8 +1252,7 @@
     "EMPTY": 2,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2,
+    "REPLACED": 41,
     "UNPORTED": 2
    },
    "unique_functions": 61,
@@ -1348,8 +1323,7 @@
     "E2E": 2,
     "EMPTY": 2,
     "NOOUT": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2,
+    "REPLACED": 41,
     "UNPORTED": 1,
     "LANE": 1
    },
@@ -1418,8 +1392,7 @@
     "E2E": 1,
     "NOOUT": 1,
     "LANE": 10,
-    "REPLACED": 36,
-    "PLATFORM": 2,
+    "REPLACED": 38,
     "UNPORTED": 1,
     "EMPTY": 1
    },
@@ -1458,8 +1431,7 @@
     "NOOUT": 1,
     "UNPORTED": 2,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2
+    "REPLACED": 41
    },
    "unique_functions": 75,
    "unique_classes": {
@@ -1499,8 +1471,7 @@
     "E2E": 2,
     "NOOUT": 1,
     "LANE": 11,
-    "REPLACED": 39,
-    "PLATFORM": 2,
+    "REPLACED": 41,
     "UNPORTED": 1,
     "EMPTY": 1,
     "UNTESTED": 1
@@ -1539,8 +1510,7 @@
     "E2E": 1,
     "NOOUT": 1,
     "LANE": 28,
-    "REPLACED": 37,
-    "PLATFORM": 2,
+    "REPLACED": 39,
     "UNPORTED": 1,
     "EMPTY": 1
    },
@@ -1573,8 +1543,7 @@
     "NOMUT": 49,
     "E2E": 1,
     "NOOUT": 1,
-    "REPLACED": 37,
-    "PLATFORM": 2,
+    "REPLACED": 39,
     "UNPORTED": 1,
     "LANE": 1,
     "EMPTY": 1
@@ -1610,8 +1579,7 @@
     "E2E": 8,
     "NOMUT": 73,
     "NOOUT": 2,
-    "REPLACED": 47,
-    "PLATFORM": 19,
+    "REPLACED": 66,
     "UNPORTED": 2,
     "LANE": 27,
     "EMPTY": 3,
@@ -1625,10 +1593,9 @@
     "VACUOUS": 1,
     "V3": 37,
     "UNTESTED": 3,
-    "PLATFORM": 5,
+    "REPLACED": 6,
     "EMPTY": 1,
-    "NOMUT": 2,
-    "REPLACED": 1
+    "NOMUT": 2
    },
    "anchors": [
     {
@@ -1677,8 +1644,7 @@
     "NOMUT": 62,
     "UNTESTED": 2,
     "LANE": 11,
-    "REPLACED": 43,
-    "PLATFORM": 15,
+    "REPLACED": 58,
     "UNPORTED": 2,
     "EMPTY": 1,
     "NOOUT": 1
@@ -1704,8 +1670,7 @@
     "NOOUT": 2,
     "UNTESTED": 3,
     "LANE": 12,
-    "REPLACED": 41,
-    "PLATFORM": 7,
+    "REPLACED": 48,
     "UNPORTED": 2,
     "EMPTY": 3
    },
@@ -1752,8 +1717,7 @@
     "EMPTY": 3,
     "NOOUT": 1,
     "LANE": 3,
-    "REPLACED": 39,
-    "PLATFORM": 2,
+    "REPLACED": 41,
     "UNPORTED": 1
    },
    "unique_functions": 53,
@@ -1808,8 +1772,7 @@
     "E2E": 3,
     "NOOUT": 2,
     "LANE": 10,
-    "REPLACED": 40,
-    "PLATFORM": 2,
+    "REPLACED": 42,
     "UNPORTED": 1,
     "EMPTY": 3
    },
@@ -1859,8 +1822,7 @@
     "NOMUT": 50,
     "LANE": 13,
     "UNTESTED": 1,
-    "REPLACED": 40,
-    "PLATFORM": 2,
+    "REPLACED": 42,
     "UNPORTED": 1,
     "EMPTY": 1
    },
@@ -1902,8 +1864,7 @@
     "NOOUT": 1,
     "UNPORTED": 2,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2
+    "REPLACED": 41
    },
    "unique_functions": 78,
    "unique_classes": {
@@ -1942,8 +1903,7 @@
     "NOOUT": 1,
     "UNPORTED": 2,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2
+    "REPLACED": 41
    },
    "unique_functions": 75,
    "unique_classes": {
@@ -1976,8 +1936,7 @@
     "NOOUT": 1,
     "UNPORTED": 2,
     "UNTESTED": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2
+    "REPLACED": 41
    },
    "unique_functions": 75,
    "unique_classes": {
@@ -2007,8 +1966,7 @@
     "NOMUT": 63,
     "LANE": 13,
     "UNTESTED": 1,
-    "REPLACED": 40,
-    "PLATFORM": 2,
+    "REPLACED": 42,
     "UNPORTED": 1,
     "EMPTY": 1,
     "NOOUT": 1
@@ -2043,8 +2001,7 @@
     "EMPTY": 3,
     "NOMUT": 41,
     "NOOUT": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2,
+    "REPLACED": 41,
     "UNPORTED": 1,
     "LANE": 1
    },
@@ -2073,8 +2030,7 @@
     "EMPTY": 3,
     "NOMUT": 40,
     "NOOUT": 1,
-    "REPLACED": 38,
-    "PLATFORM": 2,
+    "REPLACED": 40,
     "UNPORTED": 1,
     "LANE": 1
    },
@@ -2102,8 +2058,7 @@
     "VACUOUS": 23,
     "UNTESTED": 12,
     "LANE": 16,
-    "REPLACED": 71,
-    "PLATFORM": 14,
+    "REPLACED": 85,
     "UNPORTED": 2,
     "EMPTY": 3,
     "NOOUT": 2
@@ -2155,8 +2110,7 @@
     "EMPTY": 4,
     "LANE": 13,
     "UNTESTED": 2,
-    "REPLACED": 70,
-    "PLATFORM": 14,
+    "REPLACED": 84,
     "UNPORTED": 2,
     "NOOUT": 1
    },
@@ -2540,56 +2494,6 @@
     "race1p/race"
    ],
    "n_phases": 135,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000D10C",
-   "name": "__osPopThread",
-   "inventory_name": "__osPopThread",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 18475268,
-   "feature": "multiplayer_2p",
-   "impact": 4,
-   "score": 99.2,
-   "hot_phase": "race2p/race",
-   "phases": [
-    "totals/totals",
-    "race2p/race",
-    "pakhotplug/frontend2",
-    "unlock/race",
-    "ghost2/race2",
-    "battle2p/battle"
-   ],
-   "n_phases": 162,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000C050",
-   "name": "dll_remove",
-   "inventory_name": "dll_remove",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 282163,
-   "feature": "title",
-   "impact": 5,
-   "score": 96.76,
-   "hot_phase": "attract/title",
-   "phases": [
-    "pakhotplug/frontend2",
-    "ghost2/race2",
-    "unlock/race",
-    "ghost/race",
-    "ghost2/race",
-    "circuit/race"
-   ],
-   "n_phases": 162,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -6092,31 +5996,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "static",
-   "addr": "0x8000E850",
-   "name": "__osPfsSelectBank",
-   "inventory_name": "__osPfsSelectBank",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 148,
-   "feature": "boot",
-   "impact": 5,
-   "score": 47.6,
-   "hot_phase": "pakhotplug2/race",
-   "phases": [
-    "pakhotplug2/race",
-    "pakhotplug2/pakmgr",
-    "pakhotplug/hotplug_menu",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug/hotplug_player"
-   ],
-   "n_phases": 34,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800BA7C4",
    "name": "audio_mixer_main",
@@ -8514,77 +8393,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "static",
-   "addr": "0x8000F9F0",
-   "name": "__osContAddressCrc",
-   "inventory_name": "__osContAddressCrc",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 5461,
-   "feature": "pak_errors",
-   "impact": 2,
-   "score": 28.42,
-   "hot_phase": "pakhotplug/hotplug_menu",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug2/race",
-    "pakhotplug/hotplug_menu",
-    "race3p/boot"
-   ],
-   "n_phases": 37,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000FAC0",
-   "name": "__osContDataCrc",
-   "inventory_name": "__osContDataCrc",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 5453,
-   "feature": "pak_errors",
-   "impact": 2,
-   "score": 28.42,
-   "hot_phase": "pakhotplug/hotplug_menu",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug2/race",
-    "pakhotplug/hotplug_menu",
-    "race3p/boot"
-   ],
-   "n_phases": 37,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000ADF0",
-   "name": "osPfsGetFileStat",
-   "inventory_name": "osPfsGetFileStat",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 22,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 28.34,
-   "hot_phase": "pakcreate/create_player",
-   "phases": [
-    "pakcreate/mode",
-    "pakcreate/create_player"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800C9334",
    "name": "resource_slot_clear",
@@ -8678,31 +8486,6 @@
     "ghost2/name_entry"
    ],
    "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000E8D0",
-   "name": "__osContRamRead",
-   "inventory_name": "__osContRamRead",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 4249,
-   "feature": "pak_errors",
-   "impact": 2,
-   "score": 27.77,
-   "hot_phase": "pakhotplug/hotplug_menu",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug2/race",
-    "pakhotplug/hotplug_menu",
-    "race3p/boot"
-   ],
-   "n_phases": 37,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -9768,31 +9551,6 @@
    "entered_by": "blind-spot (docs/083 class f)"
   },
   {
-   "image": "static",
-   "addr": "0x8000F2D0",
-   "name": "osPfsReadWriteFile_pages",
-   "inventory_name": "osPfsReadWriteFile_pages",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 963,
-   "feature": "pak_errors",
-   "impact": 2,
-   "score": 23.9,
-   "hot_phase": "pakhotplug/hotplug_menu",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug/hotplug_menu",
-    "pakhotplug2/race",
-    "race3p/boot"
-   ],
-   "n_phases": 35,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800A78BC",
    "name": "func_800A78BC",
@@ -10395,53 +10153,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "static",
-   "addr": "0x8000AEC4",
-   "name": "osPfsGetFileSize",
-   "inventory_name": "osPfsGetFileSize",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 4,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 20.39,
-   "hot_phase": "pakcreate/create_player",
-   "phases": [
-    "pakcreate/mode",
-    "pakcreate/create_player",
-    "pakcreate/pause_quit"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000F3A4",
-   "name": "__osPfsRWInode",
-   "inventory_name": "__osPfsRWInode",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 220,
-   "feature": "pak_errors",
-   "impact": 2,
-   "score": 20.07,
-   "hot_phase": "pakhotplug/hotplug_menu",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug/hotplug_menu",
-    "pakhotplug2/race",
-    "race3p/boot"
-   ],
-   "n_phases": 34,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800C8FA4",
    "name": "display_enable",
@@ -10757,76 +10468,6 @@
   },
   {
    "image": "static",
-   "addr": "0x8000EB00",
-   "name": "__osSumcalc",
-   "inventory_name": "__osSumcalc",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 112,
-   "feature": "pak_errors",
-   "impact": 2,
-   "score": 18.32,
-   "hot_phase": "pakhotplug/hotplug_menu",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug/hotplug_menu",
-    "pakhotplug2/race",
-    "race3p/boot"
-   ],
-   "n_phases": 34,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000A350",
-   "name": "osPfsAllocate",
-   "inventory_name": "osPfsAllocate",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 2,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 17.73,
-   "hot_phase": "pakcreate/create_player",
-   "phases": [
-    "pakcreate/create_player"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000A088",
-   "name": "__osMotorAccess",
-   "inventory_name": "__osMotorAccess",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 8,
-   "feature": "rumble",
-   "impact": 3,
-   "score": 17.59,
-   "hot_phase": "rumble/pause_rumble",
-   "phases": [
-    "pakhotplug2/race",
-    "rumble/pause_rumble",
-    "pakhotplug/hotplug_menu",
-    "pakhotplug/hotplug_player",
-    "pakhotplug2/pakmgr",
-    "rumble/boot"
-   ],
-   "n_phases": 6,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
    "addr": "0x800049F0",
    "name": "__setfpcsr",
    "inventory_name": "__setfpcsr",
@@ -10901,31 +10542,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "static",
-   "addr": "0x80009C10",
-   "name": "osPfsInitPak",
-   "inventory_name": "osPfsInitPak",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 58,
-   "feature": "pak_errors",
-   "impact": 2,
-   "score": 16.63,
-   "hot_phase": "pakhotplug/hotplug_menu",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "pakhotplug/hotplug_menu",
-    "pakhotplug2/race",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug/hotplug_player"
-   ],
-   "n_phases": 33,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800E7038",
    "name": "func_800E7038",
@@ -10951,31 +10567,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "static",
-   "addr": "0x8000B240",
-   "name": "osPfsFreeBlocks",
-   "inventory_name": "osPfsFreeBlocks",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 55,
-   "feature": "pak_errors",
-   "impact": 2,
-   "score": 16.49,
-   "hot_phase": "pakhotplug/hotplug_menu",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug/hotplug_menu",
-    "pakhotplug2/race",
-    "race3p/boot"
-   ],
-   "n_phases": 33,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800A21A4",
    "name": "track_collision_setup",
@@ -10997,81 +10588,6 @@
     "race3p/boot"
    ],
    "n_phases": 33,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000B3E0",
-   "name": "osPfsChecker",
-   "inventory_name": "osPfsChecker",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 53,
-   "feature": "pak_errors",
-   "impact": 2,
-   "score": 16.39,
-   "hot_phase": "pakhotplug/hotplug_menu",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug/hotplug_menu",
-    "pakhotplug2/race",
-    "race3p/boot"
-   ],
-   "n_phases": 32,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000B918",
-   "name": "__osPfsCheckPages",
-   "inventory_name": "__osPfsCheckPages",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 53,
-   "feature": "pak_errors",
-   "impact": 2,
-   "score": 16.39,
-   "hot_phase": "pakhotplug/hotplug_menu",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug/hotplug_menu",
-    "pakhotplug2/race",
-    "race3p/boot"
-   ],
-   "n_phases": 32,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000EB74",
-   "name": "__osIdCheckSum",
-   "inventory_name": "__osIdCheckSum",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 53,
-   "feature": "pak_errors",
-   "impact": 2,
-   "score": 16.39,
-   "hot_phase": "pakhotplug/hotplug_menu",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "race4p/boot",
-    "stunt4p/boot",
-    "pakhotplug/hotplug_menu",
-    "pakhotplug2/race",
-    "race3p/boot"
-   ],
-   "n_phases": 32,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -11160,46 +10676,6 @@
    "hot_phase": "ghost2/race2",
    "phases": [
     "ghost2/race2"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000A970",
-   "name": "osPfsReadWriteFile",
-   "inventory_name": "osPfsReadWriteFile",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 1,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 15.61,
-   "hot_phase": "pakcreate/create_player",
-   "phases": [
-    "pakcreate/create_player"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000ACA4",
-   "name": "__osPfsDeclearPage",
-   "inventory_name": "__osPfsDeclearPage",
-   "subsystem": "libultra",
-   "class": "PLATFORM",
-   "source": "libultra, docs/056 sec. 9",
-   "calls": 1,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 15.61,
-   "hot_phase": "pakcreate/create_player",
-   "phases": [
-    "pakcreate/create_player"
    ],
    "n_phases": 1,
    "reachable": true,

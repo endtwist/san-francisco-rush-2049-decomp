@@ -66,24 +66,24 @@ static	0x800066D4	inflate_read_bits	LANE	docs/072 inflate endpoints	25250	-	coun
 static	0x80006814	inflate_entry	LANE	lane:docs/072-boot-main-loop.md:156	2058	-	counter
 static	0x8000697C	inflate_entry_alt	LANE	docs/072 inflate endpoints	1	-	counter
 static	0x80006A00	osCreateMesgQueue	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	846	-	counter
-static	0x80006A30	osSetEventMesg	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+6) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
+static	0x80006A30	osSetEventMesg	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
 static	0x80006BB0	vi_manager_main	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)
-static	0x80006D40	osSetThreadPri	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	81	-	counter
-static	0x80006DA0	osSetIntMask	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+3) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	81	-	counter
+static	0x80006D40	osSetThreadPri	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	81	-	counter
+static	0x80006DA0	osSetIntMask	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	81	-	counter
 static	0x80006E10	osSetEventMesgAlt	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	252	-	counter
 static	0x80006ED0	osSetTimerIntr	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
 static	0x80006F30	osCreateThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	364	-	counter
 static	0x80007080	osStartThread	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	4520749	-	counter
 static	0x800071D0	osSetGlobalIntMask	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	438	-	counter
 static	0x80007270	osRecvMesg	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	18044493	-	counter
-static	0x800073B0	osGetTime	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+4) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	916470	-	counter
+static	0x800073B0	osGetTime	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	916470	-	counter
 static	0x80007440	osSendMesg	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	123692	-	counter
 static	0x80007590	osViSetMode	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	179426	-	counter
 static	0x800075E0	osJamMesg	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	13706043	-	counter
 static	0x80007730	osSpTaskYielded	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
 static	0x80007790	osViGetCurrentFramebuffer	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547395	-	counter
 static	0x800077D0	osViGetFramebuffer	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547395	-	counter
-static	0x80007810	osInvalICache	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+4) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter
+static	0x80007810	osInvalICache	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter
 static	0x80007840	osViModeTableGet	REPLACED	replaced.tsv: inside osViModeNtscLan1 (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter
 static	0x8000794C	osViModeNtscLan1	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter
 static	0x80007AB4	osViModeNtscLpn1	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter
@@ -98,9 +98,9 @@ static	0x80007E80	__osInitialize_common	REPLACED	replaced.tsv: gamecore/boot/boo
 static	0x80008128	__osPiReadDeviceType	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
 static	0x800081D0	osPiRawReadWord	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter
 static	0x80008210	osCreatePiManager	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
-static	0x80008380	osCreateViManager	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	168	-	counter
+static	0x80008380	osCreateViManager	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	168	-	counter
 static	0x80008460	osInvalICache_full	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2113	-	counter
-static	0x800084E0	osInvalDCache	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+3) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	420634	-	counter
+static	0x800084E0	osInvalDCache	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	420634	-	counter
 static	0x80008590	bzero	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	286	-	counter
 static	0x80008630	__osPiRawStartDma	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	157981	-	counter
 static	0x800086F0	osWritebackDCache_full	PLATFORM	libultra, docs/056 sec. 9	0	e	-
@@ -120,10 +120,10 @@ static	0x8000941C	guMtxIdent	NOMUT	SHIM: docs/060 shim table, tested against the
 static	0x80009450	__osContBuildPacket	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	28	-	counter
 static	0x800095AC	__osContGetStatus	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12316	-	counter
 static	0x80009658	__osContRamReset	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter
-static	0x80009730	osContStartQuery	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter
-static	0x800097AC	osContGetQuery	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter
+static	0x80009730	osContStartQuery	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter
+static	0x800097AC	osContGetQuery	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter
 static	0x800097D0	osContStartReadData2	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368292	-	counter
-static	0x80009854	osContGetReadData	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+3) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368292	-	counter
+static	0x80009854	osContGetReadData	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368292	-	counter
 static	0x800098E0	__osPackReadData	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12487	-	counter
 static	0x800099B0	osDpGetCounters	PLATFORM	libultra, docs/056 sec. 9	0	e	-
 static	0x800099F0	__fixdfdi	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
@@ -135,29 +135,29 @@ static	0x80009B7C	__floatdisf	REPLACED	replaced.tsv: host C compiler native 64-b
 static	0x80009B94	__floatundidf	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-
 static	0x80009BC8	__floatundisf	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	419565	-	counter
 static	0x80009C00	osPhysicalToVirtual	REPLACED	replaced.tsv: gamecore/core/os_shim.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	e	-
-static	0x80009C10	osPfsInitPak	PLATFORM	libultra, docs/056 sec. 9	58	-	counter
-static	0x80009E18	__osTimerInterrupt	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	58	-	counter
+static	0x80009C10	osPfsInitPak	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	58	-	counter
+static	0x80009E18	__osTimerInterrupt	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	58	-	counter
 static	0x80009F20	osMotorInit	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	113	-	counter
-static	0x8000A088	__osMotorAccess	PLATFORM	libultra, docs/056 sec. 9	8	-	counter
+static	0x8000A088	__osMotorAccess	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	8	-	counter
 static	0x8000A194	osMotorStart	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	20	-	counter
-static	0x8000A2F0	osMotorStop	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000A350	osPfsAllocate	PLATFORM	libultra, docs/056 sec. 9	2	-	counter
+static	0x8000A2F0	osMotorStop	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-
+static	0x8000A350	osPfsAllocate	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	2	-	counter
 static	0x8000A520	osPfsDeleteFile	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	849	-	counter
-static	0x8000A700	osPfsRename	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000A8D8	osPfsFindFile	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000A970	osPfsReadWriteFile	PLATFORM	libultra, docs/056 sec. 9	1	-	counter
-static	0x8000ACA4	__osPfsDeclearPage	PLATFORM	libultra, docs/056 sec. 9	1	-	counter
-static	0x8000ADF0	osPfsGetFileStat	PLATFORM	libultra, docs/056 sec. 9	22	-	counter
-static	0x8000AEC4	osPfsGetFileSize	PLATFORM	libultra, docs/056 sec. 9	4	-	counter
-static	0x8000B240	osPfsFreeBlocks	PLATFORM	libultra, docs/056 sec. 9	55	-	counter
-static	0x8000B3E0	osPfsChecker	PLATFORM	libultra, docs/056 sec. 9	53	-	counter
-static	0x8000B918	__osPfsCheckPages	PLATFORM	libultra, docs/056 sec. 9	53	-	counter
-static	0x8000BBF0	__osPfsPageCheck	PLATFORM	libultra, docs/056 sec. 9	0	-	-
+static	0x8000A700	osPfsRename	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-
+static	0x8000A8D8	osPfsFindFile	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-
+static	0x8000A970	osPfsReadWriteFile	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	1	-	counter
+static	0x8000ACA4	__osPfsDeclearPage	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	1	-	counter
+static	0x8000ADF0	osPfsGetFileStat	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	22	-	counter
+static	0x8000AEC4	osPfsGetFileSize	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	4	-	counter
+static	0x8000B240	osPfsFreeBlocks	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	55	-	counter
+static	0x8000B3E0	osPfsChecker	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	53	-	counter
+static	0x8000B918	__osPfsCheckPages	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	53	-	counter
+static	0x8000BBF0	__osPfsPageCheck	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-
 static	0x8000BD90	osPfsChecker_full	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	282163	-	counter
 static	0x8000BE50	osPfsReAllocate	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	-
 static	0x8000BE70	osAiSetNextBuffer	V3	lane:docs/096-lane-b-evidence.md:148	704857	-	counter
 static	0x8000BF00	osAiSetFrequency	VACUOUS	report:wave2/musyx	31	-	counter
-static	0x8000C050	dll_remove	PLATFORM	libultra, docs/056 sec. 9	282163	-	counter
+static	0x8000C050	dll_remove	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	282163	-	counter
 static	0x8000C090	dll_init	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
 static	0x8000C11C	dll_update	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	59	-	counter
 static	0x8000C294	dll_reschedule	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
@@ -168,13 +168,13 @@ static	0x8000C520	__osRestoreInt	NOMUT	SHIM: docs/060 shim table, tested against
 static	0x8000C540	osViInit	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
 static	0x8000C660	osGetActiveQueue	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368963	-	counter
 static	0x8000C670	__osViSwapContext	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368963	-	counter
-static	0x8000C970	osGetCount	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+3) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1285405	-	counter
+static	0x8000C970	osGetCount	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1285405	-	counter
 static	0x8000C980	__osException	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)
 static	0x8000C990	__osExceptionPreamble	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)
 static	0x8000CEDC	__osSendInterrupt	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2375428	-	counter
 static	0x8000CFC4	__osCleanupThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	9210660	-	counter
 static	0x8000D0C4	__osEnqueueThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18749199	-	counter
-static	0x8000D10C	__osPopThread	PLATFORM	libultra, docs/056 sec. 9	18475268	-	counter
+static	0x8000D10C	__osPopThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18475268	-	counter
 static	0x8000D11C	__osDispatchThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	11583842	-	counter
 static	0x8000D298	__osExceptionPanic	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
 static	0x8000D2A0	bzero_alt	UNPORTED	-	0	-	blind-spot (docs/083 class f)
@@ -207,36 +207,36 @@ static	0x8000DBC0	osPiInit	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direc
 static	0x8000DC10	osPiGetAccess	REPLACED	replaced.tsv: inside osPiRawReadWord (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter
 static	0x8000DC54	osPiReleaseAccess	REPLACED	replaced.tsv: inside osPiRawReadWord (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter
 static	0x8000DC80	osPiReadWord	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter
-static	0x8000DCD0	osPiStartDma	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+6) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	157981	-	counter
+static	0x8000DCD0	osPiStartDma	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	157981	-	counter
 static	0x8000DDA0	osPiSetDeviceTiming	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	blind-spot (docs/083 class f)
 static	0x8000DF80	osSpTaskLoad_full	REPLACED	replaced.tsv: Rush2049-Mac/Sources/GameCoreBridge/gcb.c (direct); gate selftest (tools/gate/app_selftest.sh)	0	-	blind-spot (docs/083 class f)
 static	0x8000E390	__osInsertTimer	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	157981	-	counter
 static	0x8000E3C0	sqrtf	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	1357986	-	counter
 static	0x8000E3D0	osSetTimer	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
-static	0x8000E4B0	__osSiRawStartDma	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	416657	-	counter
+static	0x8000E4B0	__osSiRawStartDma	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	416657	-	counter
 static	0x8000E560	osSiInit	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
-static	0x8000E5B0	__osSiGetAccess	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	386192	-	counter
-static	0x8000E5F4	__osSiRelAccess	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	386192	-	counter
-static	0x8000E620	osContStartReadData	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	83	-	counter
-static	0x8000E6F0	__osContBuildRequest	REPLACED	replaced.tsv: inside osContStartReadData (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	83	-	counter
-static	0x8000E7B4	__osContParseResponse	REPLACED	replaced.tsv: inside osContStartReadData (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	83	-	counter
-static	0x8000E850	__osPfsSelectBank	PLATFORM	libultra, docs/056 sec. 9	148	-	counter
-static	0x8000E8D0	__osContRamRead	PLATFORM	libultra, docs/056 sec. 9	4249	-	counter
-static	0x8000EB00	__osSumcalc	PLATFORM	libultra, docs/056 sec. 9	112	-	counter
-static	0x8000EB74	__osIdCheckSum	PLATFORM	libultra, docs/056 sec. 9	53	-	counter
-static	0x8000EC70	__osRepairId	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000EFC0	__osCheckId	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000F124	__osGetId	PLATFORM	libultra, docs/056 sec. 9	0	-	-
-static	0x8000F2D0	osPfsReadWriteFile_pages	PLATFORM	libultra, docs/056 sec. 9	963	-	counter
-static	0x8000F3A4	__osPfsRWInode	PLATFORM	libultra, docs/056 sec. 9	220	-	counter
+static	0x8000E5B0	__osSiGetAccess	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	386192	-	counter
+static	0x8000E5F4	__osSiRelAccess	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	386192	-	counter
+static	0x8000E620	osContStartReadData	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	83	-	counter
+static	0x8000E6F0	__osContBuildRequest	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	83	-	counter
+static	0x8000E7B4	__osContParseResponse	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	83	-	counter
+static	0x8000E850	__osPfsSelectBank	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	148	-	counter
+static	0x8000E8D0	__osContRamRead	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	4249	-	counter
+static	0x8000EB00	__osSumcalc	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	112	-	counter
+static	0x8000EB74	__osIdCheckSum	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	53	-	counter
+static	0x8000EC70	__osRepairId	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-
+static	0x8000EFC0	__osCheckId	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-
+static	0x8000F124	__osGetId	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-
+static	0x8000F2D0	osPfsReadWriteFile_pages	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	963	-	counter
+static	0x8000F3A4	__osPfsRWInode	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	220	-	counter
 static	0x8000F680	__osContRamWrite	UNTESTED	report:wave2/musyx	1204	-	counter
 static	0x8000F8D0	bcmp	UNPORTED	-	1021	-	counter
-static	0x8000F9F0	__osContAddressCrc	PLATFORM	libultra, docs/056 sec. 9	5461	-	counter
-static	0x8000FAC0	__osContDataCrc	PLATFORM	libultra, docs/056 sec. 9	5453	-	counter
+static	0x8000F9F0	__osContAddressCrc	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	5461	-	counter
+static	0x8000FAC0	__osContDataCrc	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (+1) (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	5453	-	counter
 static	0x8000FB60	__osAiDeviceBusy	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	704857	-	counter
 static	0x8000FB90	__osSetCompare	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
 static	0x8000FBA0	osDestroyThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
-static	0x8000FCB0	__osProbeTLB	PLATFORM	libultra, docs/056 sec. 9	0	-	-
+static	0x8000FCB0	__osProbeTLB	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
 static	0x8000FD70	__osSiDeviceBusy	REPLACED	replaced.tsv: inside osPiReadIo, osPiWriteWord (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	56	-	counter
 static	0x8000FDA0	__osResetGlobalIntMask	REPLACED	replaced.tsv: inside osSpTaskLoad_full (via); gate selftest (tools/gate/app_selftest.sh)	0	-	-
 static	0x8000FE00	__osEPiRawWriteIo	REPLACED	replaced.tsv: inside osSpTaskLoad_full (via); gate selftest (tools/gate/app_selftest.sh)	0	-	-

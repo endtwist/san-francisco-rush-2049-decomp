@@ -234,7 +234,13 @@ static void preempt_check(void)
     }
 }
 
-/* the caller stops running (waiting / stopped / dead): run the best other */
+/* the caller stops running (waiting / stopped / dead): run the best other.
+ * This is the host's __osPopThread 0x8000D10C (libultra pops the head of the
+ * priority-ordered __osRunQueue for __osDispatchThread): highest_runnable()
+ * picks the same thread (highest priority, FIFO among equals). Taking a thread
+ * out of the runnable set (k_stop_thread, osDestroyThread, a blocking
+ * osRecvMesg / osSendMesg) is the host's __osDequeueThread 0x8000C050 (decomp
+ * name dll_remove): the state word leaves T_RUNNABLE, no ROM queue is walked. */
 static void reschedule(void)
 {
     BootThread *h = highest_runnable();
@@ -541,7 +547,11 @@ static void k_yield(void)
 /* osSpTaskLoad 0x8000794C, mirror part: _VirtualToPhysicalTask copies the
  * OSTask (0x40) to 0x80036790 and converts its non-NULL pointers
  * (+0x10,+0x18,+0x20,+0x28,+0x2C,+0x30,+0x38) to physical; a yielded task
- * resumes from its yield buffer. The DMEM/IMEM DMA is the RSP's (hook). */
+ * resumes from its yield buffer. The DMEM/IMEM DMA is the RSP's (hook).
+ * The conversion is osVirtualToPhysical's (pp_shim_osVirtualToPhysical): KSEG0 /
+ * KSEG1 mask off, anything else would go to the TLB probe __osProbeTLB
+ * 0x8000FCB0, which the host answers as the N64 does when no TLB entry is
+ * mapped (the game maps none): -1, loudly. */
 static void k_sp_task_load(u32 task)
 {
     pp_copy(A_TASKTEMP, task, 0x40);
@@ -578,8 +588,11 @@ static void k_sp_task_start(u32 task)
  * channel, 0xFF padding, 0xFE end, else tx = b & 0x3F, rx = next & 0x3F,
  * tx command bytes, rx response bytes. Commands: 0x00 / 0xFF status ->
  * {0x05, 0x00, pak}: a standard controller, pak 0x02 = no Controller Pak
- * (as every captured menu dump: dumps/m64ctl a1/c1, status words 00050200);
- * 0x01 read -> {buttons hi, lo, stick x, y}. No device: rx byte |= 0x80.
+ * (as every captured menu dump: dumps/m64ctl a1/c1, status words 00050200),
+ * 0x01 = an accessory inserted (boot_pak_status, docs/111);
+ * 0x01 read -> {buttons hi, lo, stick x, y}; 0x02 / 0x03 accessory read /
+ * write -> the accessory in that controller (boot_pak.c: Controller Pak or
+ * Rumble Pak). No device (or no accessory for 0x02 / 0x03): rx byte |= 0x80.
  * The control byte (63) is cleared once the PIF ran the block. */
 static u8 g_pif[64];
 
@@ -599,9 +612,11 @@ static void pif_run(void)
         if (!present || ch >= 4) {
             g_pif[i + 1] |= 0x80;
         } else if ((cmd[0] == 0x00 || cmd[0] == 0xFF) && rx >= 3) {
-            res[0] = 0x05; res[1] = 0x00; res[2] = 0x02;
+            res[0] = 0x05; res[1] = 0x00; res[2] = boot_pak_status(ch);
         } else if (cmd[0] == 0x01 && rx >= 4) {
             res[0] = (u8)(btn >> 8); res[1] = (u8)btn; res[2] = (u8)x; res[3] = (u8)y;
+        } else if ((cmd[0] == 0x02 || cmd[0] == 0x03) && boot_pak_joybus(ch, cmd, tx, res, rx)) {
+            /* answered by the accessory */
         } else {
             g_pif[i + 1] |= 0x80;   /* a command the controller does not answer */
         }
@@ -609,6 +624,15 @@ static void pif_run(void)
         ch++;
     }
     g_pif[63] = 0;
+}
+
+/* the PIF alone, for tools/gate/pak_selftest.c (docs/111): run one 64-byte
+ * joybus block in place, as an OS_READ of __osSiRawStartDma does after its write */
+void boot_os_pif_exec(u8 *ram64)
+{
+    memcpy(g_pif, ram64, 64);
+    pif_run();
+    memcpy(ram64, g_pif, 64);
 }
 
 static PPRet t_si_dma(const PPArg *a)
@@ -1005,6 +1029,7 @@ int boot_run(const BootConfig *cfg)
     pp_rt_init();
     boot_install();
     if (boot_res_power_on() != 0) return -1;
+    boot_pak_power_on();                             /* accessories inserted before power-on are no "change" */
     pthread_mutex_lock(&g_mx);
     /* the CPU starts at 0x80000400 (the IPL3 jumps there); the power-on
      * context is a pseudo-thread that never runs again once the boot code
