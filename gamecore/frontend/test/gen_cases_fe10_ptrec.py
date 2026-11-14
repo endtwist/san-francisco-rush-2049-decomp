@@ -94,3 +94,67 @@ for _c in _dcaps(0x80398B40):
     for _p in (1, 2, 3):
         dcase('pakpage', _c, args=[_p], pokes=[(0x803B9BB8, 1, 0x55), (0x803B9BB4, 4, 0x77), (0x803B9BC4, 2, 0x99), (0x803B9E3A, 2, 0x88)],
               note='page %d, outputs poisoned' % _p)
+
+# ---- batch 15 lane G2 (docs/112) -------------------------------------------------------------------------------
+# 0x800A2378 MaxPathZeroControls: the pad record is chosen by the handle's controller byte (*(a0) + 0x10, 0 in every
+# capture); the pak-file callee 0x800A1F18 stubbed on both sides (its arguments are logged) so its result can be
+# designed: the result lands in record byte +8 and comes back as the sign-extended return. The handle's record
+# pointer is read from each capture (0x80144D5C -> 0x80146074 in all six).
+import gzip as _gz, struct as _st2
+
+
+def _cap32(cap, a):
+    p = _os.path.join(_B15, cap + '.bin.gz')
+    if not _os.path.exists(p):
+        return None
+    dd = _gz.open(p).read()
+    return _st2.unpack('>I', dd[(a & 0x1FFFFFFF):(a & 0x1FFFFFFF) + 4])[0]
+
+
+for _c in _dcaps(0x800A2378)[:3]:
+    _r = _dregs(_c)
+    _h = _r.get('r4', 0) | 0x80000000
+    _p = _cap32(_c, _h)
+    if not _p:
+        continue
+    for _ctl in (0, 1, 2, 3):
+        for _v in (0, 1, 0x7F, 0x80, 0xFF, 0x1234):
+            dcase('maxpath', _c, args=[_r.get('r4', 0), _ctl ^ 1],
+                  pokes=[(_p + 0x10, 1, _ctl), (0x80144030 + 0x304 * _ctl + 7, 2, 0x5A5A)],
+                  stubs=['800A1F18:%X' % _v], note='controller %d, pak call result %X, record bytes poisoned' % (_ctl, _v))
+    dcase('maxpath', _c, args=[_r.get('r4', 0), 2], pokes=[(_p + 0x10, 1, 2), (0x8011194C, 1, 0)], stubs=['800A1F18:3'],
+          note='controller 2, lock queue not created')
+    # (stubbing the queue calls 0x80007270 / 0x800075E0 to log their arguments does not work here: the C side's
+    #  osRecvMesg does not reach the mipsi stub hook, so the logs differ by harness, not by port; not used)
+    dcase('maxpath', _c, args=[_r.get('r4', 0), 1], pokes=[(0x8011194D, 1, 0)], stubs=['800A1F18:2'],
+          note='flag+1 = 0 (a1 at the pak call is a leftover register, not an argument: not logged)')
+    # 0x800A1F18 replaced (both sides) by a routine that records what it can see at the call: the record's busy /
+    # result bytes (+7 / +8 of controller 0 or 1) and the mode word the caller leaves at its sp+4
+    for _ctl in (0, 1):
+        _o = 0x4037 + 0x304 * _ctl
+        _code = [0x3C088014, 0x91090000 | _o, 0x910A0000 | (_o + 1), 0x3C0B807F, 0xA1693200, 0xA16A3201,
+                 0x8FAC0004, 0xAD6C3204, 0x03E00008, 0x24020005]
+        dcase('maxpath', _c, args=[_r.get('r4', 0), 0x33 + _ctl], pokes=[(_p + 0x10, 1, _ctl), (0x80144030 + 0x304 * _ctl + 7, 2, 0xA5A5)] +
+              [(0x800A1F18 + 4 * i, 4, w) for i, w in enumerate(_code)], note='controller %d, callee records busy/result/mode' % _ctl)
+# 0x8010DCFC mines_object_hit (the attract capture: object 0x8014E1D0, kind 15 = a cone (type 0xEC), player 3, no
+# mines cheat set, object +0x50 = 0xEC): every arm. CONE = s8 0x8013FECD, CAR = s8 0x8013FECC, the kind's type
+# halfword 0x80117530 + 48*15 + 0x14, the player record byte 0x8014A250 + 0x808*3 + 0x640, the explosion allocator
+# 0x80090284 (stubbed to 0: no free explosion -> return).
+_MO, _MT, _MR = 0x8014E1D0, 0x80117530 + 48 * 15 + 0x14, 0x8014A250 + 0x808 * 3 + 0x640
+for _c in _dcaps(0x8010DCFC):
+    _a = [_MO]
+    dcase('mines', _c, args=_a, pokes=[(0x8013FECD, 1, 1)], note='cone mines on a cone')
+    dcase('mines', _c, args=_a, pokes=[(0x8013FECD, 1, 1), (0x8013FECC, 1, 1), (_MO + 4, 1, 0xFF)],
+          note='both cheats on a cone, flags all set')
+    dcase('mines', _c, args=_a, pokes=[(0x8013FECC, 1, 1), (_MR, 1, 0)], note='car mines on a cone, record byte clear')
+    dcase('mines', _c, args=_a, pokes=[(0x8013FECC, 1, 1), (_MR, 1, 1)], note='car mines on a cone, record byte set')
+    dcase('mines', _c, args=_a, pokes=[(0x8013FECC, 1, 0xFF), (_MR, 1, 0x80), (_MO + 4, 1, 0xFF)],
+          note='car mines (-1) on a cone, record byte negative, flags all set')
+    dcase('mines', _c, args=_a, pokes=[(0x8013FECD, 1, 1), (_MT, 2, 0xED)], note='cone mines, not a cone: explosion')
+    dcase('mines', _c, args=_a, pokes=[(0x8013FECC, 1, 1), (_MT, 2, 0xED)], note='car mines, not a cone: explosion')
+    dcase('mines', _c, args=_a, pokes=[(0x8013FECD, 1, 1), (_MT, 2, 0xEB)], note='cone mines, type 0xEB: explosion')
+    for _k in (0x153, 0xED, 0xEC, 0x152, 0xEE, 0):
+        dcase('mines', _c, args=_a, pokes=[(_MO + 0x50, 2, _k)], note='explosion, object +0x50 = %X' % _k)
+    dcase('mines', _c, args=_a, stubs=['80090284:0'], note='no free explosion')
+    dcase('mines', _c, args=_a, pokes=[(0x8013FECD, 1, 1), (_MT, 2, 0xED)], stubs=['80090284:0'],
+          note='cone mines, not a cone, no free explosion')
