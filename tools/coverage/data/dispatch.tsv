@@ -155,6 +155,12 @@ addr	name	sig	ret	origin	tier
 0x80001E58	apply_display_mode		v	h	hand
 0x80393B3C	fe_rec_setup		v	A	hand
 0x80393004	fe_rec_rows		v	A	hand
+0x800B438C	voice_stop		v	h	hand
+0x80104704	func_80104704	i	v	h	hand
+0x80102448	func_80102448		v	h	hand
+0x80101904	func_80101904		v	h	hand
+0x8010BC84	func_8010BC84	i	i	h	hand
+0x803A5948	fe_cir_draw	i	i	A	hand
 0x800D3430	race_branch_remap	iiiii	i	h	hand
 0x800D2FA8	race_branch_map	iiiiii	i	h	hand
 0x800E5D64	race_replay_step	ii	i	h	hand

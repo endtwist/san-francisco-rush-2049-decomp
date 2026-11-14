@@ -66,7 +66,7 @@ wave1	func_8008E06C	0x8008E06C	unknown	PASS	VALIDATED	V3	18	18	9	8	2	0	1	0	0	100
 wave1	func_8008E098	0x8008E098	math	PASS	VALIDATED	V3	20	20	2	0	0	2	0	0	0	100	100	5/5				running	5	0	5	5	0	0			V3
 wave1	func_8008E0B8	0x8008E0B8	math	PASS	VALIDATED	V3	63	63	41	662	62	2	3	0	1	100	97	5/6				running	6	2	17	17	0	0			V3
 wave1	func_8008E144	0x8008E144	unknown	PASS	VALIDATED	V3	16	16	15	0	0	2	0	0	2	100	100	6/7				running	7	1	8	8	0	0			V3
-wave1	render_mode_select	0x8008E19C	frontend	PASS	VALIDATED	V2	34	34	21	66	33	0	4	2	3	83	96	5/8				running	8	0	27	27	0	0			V2
+wave1	render_mode_select	0x8008E19C	frontend	PASS	VALIDATED	V3	53	53	25	104	52	0	4	2	3	100	100	18/20				running	20	0	27	27	0	0			V3
 wave1	func_8008E26C	0x8008E26C	unknown	PASS	VALIDATED	V3	17	17	14	242	17	2	20	1	5	100	100	7/7				running	7	1	77	77	0	0			V3
 wave1	sign_extend_call	0x8008E398	game_loop	PASS	VALIDATED	NOMUT	28	28	2	526	28	0	0	1	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave1	func_8008E3C0	0x8008E3C0	unknown	PASS	VALIDATED	V3	19	19	17	25	3	2	7	0	3	83	94	7/7				running	7	1	24	24	0	0			V3
@@ -168,7 +168,7 @@ wave1	func_80097468	0x80097468	audio	KFAIL	VACUOUS	V0	0	3	2	0	0	1	0	0	0	100	100	
 wave1	audio_dma_sync	0x80097470	audio	PASS	VALIDATED	V1	55	55	40	1638	55	2	0	3	1	50	94					running	0	0	0	0	0	0			V1
 wave1	audio_task_complete	0x800974EC	audio	PASS	VALIDATED	V1	49	49	24	1886	49	2	8	8	7	50	51	5/8				running	8	0	14	61	0	0			V1
 wave1	func_8009768C	0x8009768C	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
-wave1	func_80097694	0x80097694	frontend	PASS	VALIDATED	V1	32	32	32	0	0	2	0	0	17	65	75					running					0	0			V1
+wave1	func_80097694	0x80097694	frontend	PASS	VALIDATED	V3	56	56	33	0	0	2	0	0	17	100	94	16/18				running	18	0	18	18	0	0			V3
 wave1	func_80097AC4	0x80097AC4	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_80097ACC	0x80097ACC	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_80097AD4	0x80097AD4	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
@@ -220,11 +220,11 @@ wave1	InitMaxPath	0x800A1244	ai	VACUOUS	VACUOUS	V0	2	2	2	0	0	0	0	1	0	100	100		RO
 wave1	assign_default_paths	0x800A12CC	ai	PASS	VALIDATED	NOMUT	19	19	3	2124450	18	0	1	3	1	100	100					running	0	0	0	0	0	0			NOMUT
 wave1	sync_maxpath_to_checkpoint	0x800A133C	ai	VACUOUS	VACUOUS	V0	2	2	2	0	0	0	0	1	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void			running					0	0			V0
 wave1	func_800A13C4	0x800A13C4	unknown	PASS	VALIDATED	V3	2	2	2	2	2	0	1	0	0	100	100	3/3				running	3	0	3	3	0	0			V3
-wave1	check_mpath_save	0x800A13E8	modes	PASS	VALIDATED	V1	67	67	38	110	48	0	4	6	4	50	67	2/3				running	3	0	3	3	0	0			V1
+wave1	check_mpath_save	0x800A13E8	modes	PASS	VALIDATED	V1	70	70	38	112	50	0	4	6	4	62	86	2/3				running	3	0	3	3	0	0			V1
 wave1	func_800A14FC	0x800A14FC	modes	PASS	VALIDATED	NOMUT	3	3	2	2	2	0	1	0	0	100	100					running	0	0	0	0	0	0			NOMUT
-wave1	func_800A150C	0x800A150C	modes	PASS	VALIDATED	V2	29	29	2	149	27	0	3	0	15	93	95	4/7				running	7	1	32	32	0	0			V2
-wave1	func_800A1644	0x800A1644	modes	PASS	VALIDATED	V2	46	46	3	12398	45	0	21	0	19	87	99	5/7				running	7	1	62	62	0	0			V2
-wave1	func_800A1910	0x800A1910	modes	PASS	VALIDATED	V2	283	283	35	0	0	2	0	0	10	90	96	6/8				running	8	0	8	8	0	0			V2
+wave1	func_800A150C	0x800A150C	modes	PASS	VALIDATED	V3	35	35	4	198	33	0	3	0	15	97	96	13/16				running	16	4	32	32	0	0			V3
+wave1	func_800A1644	0x800A1644	modes	PASS	VALIDATED	V3	52	52	4	12442	50	0	21	0	19	92	100	17/17				running	17	3	62	62	0	0			V3
+wave1	func_800A1910	0x800A1910	modes	PASS	VALIDATED	V3	307	307	37	0	0	2	0	0	10	100	97	8/8				running	8	0	8	8	0	0			V3
 wave1	func_800A1A3C	0x800A1A3C	modes	PASS	VALIDATED	V3	33	33	5	0	0	2	0	0	0	100	100	3/3				running	3	0	3	3	0	0			V3
 wave1	func_800A1A60	0x800A1A60	modes	VACUOUS	VACUOUS	V0	24	24	4	0	0	1	1	6	4	50	65		ROM wrote 0 compared bytes in all 24 differentials; return value constant			running					0	0			V0
 wave1	func_800A1E94	0x800A1E94	modes	PASS	VALIDATED	NOMUT	15	15	2	0	0	2	0	0	1	100	100					running	0	0	0	0	0	0			NOMUT
@@ -356,7 +356,7 @@ wave1	camera_collision_check	0x800AEFE0	camera	PASS	VALIDATED	V1	4	4	1	267	3	2	0
 wave1	func_800AF064	0x800AF064	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	camera_smooth_lerp	0x800AF51C	camera	PASS	VALIDATED	V3	6	6	6	6163	6	0	8	1	2	100	100	8/8				running	8	0	31	31	0	0			V3
 wave1	save_slot_valid	0x800AF5E0	modes	PASS	VALIDATED	V3	124	124	39	2766	124	2	0	2	2	100	100	6/6				running	6	0	6	6	0	0			V3
-wave1	save_load_data	0x800AF690	modes	PASS	VALIDATED	V2	100	100	40	4222	96	0	9	5	4	88	97	5/7				running	7	1	39	41	0	0			V2
+wave1	save_load_data	0x800AF690	modes	PASS	VALIDATED	V3	122	122	42	5352	118	0	9	5	4	100	100	18/19				running	19	1	41	41	0	0			V3
 wave1	func_800AF844	0x800AF844	unknown	PASS	VALIDATED	V3	22	22	8	327	22	0	5	0	2	100	97	6/6				running	6	2	22	22	0	0	1		V3 (1 HWONLY excluded)
 wave1	func_800AF8C0	0x800AF8C0	effects	PASS	VALIDATED	V3	90	90	15	1795	36	0	10	2	1	100	100	5/5				running	5	3	167	167	0	0			V3
 wave1	func_800AFA84	0x800AFA84	objects	PASS	VALIDATED	V3	140	140	18	1229	140	0	7	0	8	81	90	4/4				running	4	4	40	40	0	0			V3
@@ -405,7 +405,7 @@ wave1	func_800B3D0C	0x800B3D0C	unknown	VACUOUS	VACUOUS	V0	1	1	1	0	0	1	0	0	0	100	
 wave1	sound_update_channel	0x800B3D18	frontend	PASS	VALIDATED	V3	31	31	26	2062	7	0	12	1	13	96	100	6/6				running	6	2	63	63	0	0			V3
 wave1	object_type_byte2_get	0x800B3F00	frontend	PASS	VALIDATED	V3	5	5	4	512	1	2	0	1	0	100	100	2/2				running	2	1	3	3	0	0			V3
 wave1	object_type_byte3_get	0x800B3F28	objects	PASS	VALIDATED	V3	5	5	4	507	1	2	0	1	0	100	100	2/2				running	2	1	3	3	0	0			V3
-wave1	object_manager_update	0x800B3FA4	frontend	PASS	VALIDATED	V1	98	98	29	1261	12	2	0	1	19	71	89	4/7				running	7	1	71	81	0	0			V1
+wave1	object_manager_update	0x800B3FA4	frontend	PASS	VALIDATED	V3	130	130	32	1261	12	2	0	1	19	100	100	16/18				running	18	2	81	81	0	0			V3
 wave1	func_800B41B8	0x800B41B8	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	object_byte9_set	0x800B41C0	objects	PASS	VALIDATED	V3	40	40	20	38	38	2	1	1	0	100	100	4/4				running	4	0	4	4	0	0			V3
 wave1	func_800B42E8	0x800B42E8	frontend	VACUOUS	VACUOUS	EMPTY	4	4	4	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 4 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
@@ -527,14 +527,14 @@ wave1	camera_build_view_matrix	0x800C085C	objects	PASS	VALIDATED	V3	44	44	3	1003
 wave1	func_800C15FC	0x800C15FC	camera	KFAIL	VACUOUS	V0	0	2	2	0	0	0	0	0	0	100	100		IPA-STUB: ROM 0x800C15FC is `jr ra; nop` (8 B, camera); port writes 2 B the ROM does not	DISQUALIFIED: C body not empty		running					0	0			V0
 wave1	camera_process_input	0x800C1604	camera	PASS	VALIDATED	V3	177	177	9	4721	177	0	23	7	23	89	96	7/8				running	8	0	286	291	0	0			V3
 wave1	func_800C1A00	0x800C1A00	unknown	PASS	VALIDATED	V3	22	22	3	185	22	0	9	0	4	100	99	5/5				running	5	3	115	115	0	0			V3
-wave1	func_800C1B60	0x800C1B60	modes	PASS	VALIDATED	V1	88	88	8	6637	88	0	57	1	35	71	76	7/7				running	7	1	272	344	0	0			V1
+wave1	func_800C1B60	0x800C1B60	modes	PASS	VALIDATED	V3	226	226	9	11201	226	0	57	1	35	94	98	7/7				running	7	1	272	344	0	0			V3
 wave1	func_800C2004	0x800C2004	modes	PASS	VALIDATED	V3	66	66	40	261	21	0	5	1	16	81	98	5/6				running	6	2	65	65	0	0			V3
 wave1	func_800C220C	0x800C220C	modes	PASS	VALIDATED	V3	68	68	45	286	23	0	5	1	16	94	98	6/7				running	7	1	65	65	0	0			V3
 wave1	func_800C2418	0x800C2418	modes	VACUOUS	VACUOUS	EMPTY	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800C2420	0x800C2420	modes	VACUOUS	VACUOUS	EMPTY	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800C2428	0x800C2428	modes	VACUOUS	VACUOUS	EMPTY	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
-wave1	func_800C2430	0x800C2430	modes	PASS	VALIDATED	V2	65	65	44	110	20	0	14	2	15	93	95	2/3				running	3	5	115	118	0	0			V2
-wave1	func_800C26C4	0x800C26C4	modes	PASS	VALIDATED	V2	64	64	40	102	20	0	13	1	15	80	97	3/5				running	5	3	117	117	0	0			V2
+wave1	func_800C2430	0x800C2430	modes	PASS	VALIDATED	V3	126	126	45	742	65	0	14	2	15	100	100	12/13				running	13	7	118	118	0	0			V3
+wave1	func_800C26C4	0x800C26C4	modes	PASS	VALIDATED	V3	126	126	42	752	63	0	13	1	15	100	100	14/14				running	14	6	117	117	0	0			V3
 wave1	func_800C2944	0x800C2944	modes	PASS	VALIDATED	V3	67	67	44	117	20	0	14	2	15	93	96	6/6				running	6	2	115	118	0	0			V3
 wave1	race_stunt_frame	0x800C2BE0	modes	PASS	VALIDATED	V1	34	34	3	894	32	0	74	9	64	72	83	4/4				shadowed:race_stunt_frame	4	4	161	196	34	34			V1
 wave1	func_800C3578	0x800C3578	modes	PASS	VALIDATED	V3	22	22	2	2084	22	0	2	2	1	100	100	8/8				running	8	0	15	15	0	0			V3
@@ -584,22 +584,22 @@ wave1	game_mode_handler	0x800C9AE0	game_loop	PASS	VALIDATED	V2	26	26	13	510	26	0
 wave1	init_state_begin	0x800C9BE0	game_loop	PASS	VALIDATED	V3	45	45	27	125	26	0	129	1	9	83	49	8/8				running	8	0	78	175	0	0			V3
 wave1	func_800CA2F8	0x800CA2F8	game_loop	VACUOUS	VACUOUS	EMPTY	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	state_change_preprocess	0x800CA300	game_loop	PASS	VALIDATED	NOMUT	22	22	5	34921665	17	0	0	9	5	80	71					running	0	0	0	0	0	0			NOMUT
-wave1	hud_render	0x800CADA4	hud	PASS	VALIDATED	V1	29	29	19	13457	20	0	48	7	34	79	91	5/7				running	7	1	470	651	0	0			V1
+wave1	hud_render	0x800CADA4	hud	PASS	VALIDATED	V2	116	116	19	53780	80	0	48	7	34	87	92	12/16				running	16	4	636	651	0	0	1		V2 (1 HWONLY excluded)
 wave1	func_800CB718	0x800CB718	unknown	PASS	VALIDATED	V3	3	3	2	2	2	0	1	0	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave1	func_800CB748	0x800CB748	unknown	PASS	VALIDATED	V1	44	44	4	7847	44	0	7	9	11	50	78	6/8				running	8	0	120	124	0	0			V1
 wave1	menu_render_list	0x800CB9A0	frontend	VACUOUS	VACUOUS	V0	1	1	1	0	0	0	0	1	1	50	75		ROM wrote 0 compared bytes in all 1 differentials; void			running					0	0			V0
 wave1	func_800CB9D0	0x800CB9D0	memory_res	PASS	VALIDATED	V1	10	10	2	20	7	0	20	7	13	35	40	4/8				running	8	0	20	96	0	0			V1
-wave1	menu_item_select	0x800CBBD4	frontend	PASS	VALIDATED	V1	43	43	5	1121	41	0	39	4	10	75	89	7/7				running	7	1	140	163	0	0			V1
-wave1	menu_transition	0x800CBE8C	frontend	VACUOUS	VACUOUS	V0	1	1	1	0	0	0	3	4	2	25	40		ROM wrote 0 compared bytes in all 1 differentials; void			running					0	0			V0
+wave1	menu_item_select	0x800CBBD4	frontend	PASS	VALIDATED	V3	53	53	6	1309	51	0	39	4	10	95	97	7/7				running	7	1	140	163	0	0			V3
+wave1	menu_transition	0x800CBE8C	frontend	PASS	VALIDATED	V3	5	5	3	118754	3	0	3	4	2	100	100	18/18				running	18	0	18	18	0	0			V3
 wave1	func_800CBF2C		unknown	UNTESTED	NONE	V0																									V0
 wave1	sound_play_menu	0x800CC3C0	audio	PASS	VALIDATED	V3	99	99	40	2411	99	2	15	2	8	81	96	8/8				running	8	0	69	69	0	0			V3
-wave1	menu_item_value_get		frontend	UNTESTED	NONE	V0																									V0
+wave1	menu_item_value_get	0x800CC804	frontend	PASS	VALIDATED	NOMUT	2	2	2	79254	2	1	0	1	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave1	func_800CC848	0x800CC848	frontend	VACUOUS	VACUOUS	V0	2	2	1	0	0	1	0	1	3	67	84		ROM wrote 0 compared bytes in all 2 differentials; return value constant			running					0	0			V0
-wave1	func_800CC8C8	0x800CC8C8	frontend	PASS	VALIDATED	V1	194	194	24	121	121	0	8	8	5	70	96	6/6				running	6	2	73	73	0	0			V1
-wave1	func_800CCA04	0x800CCA04	frontend	PASS	VALIDATED	V1	194	194	24	121	121	0	8	8	5	70	96	5/5				running	5	3	73	73	0	0			V1
-wave1	func_800CCB40	0x800CCB40	frontend	PASS	VALIDATED	V1	185	185	24	0	0	2	0	0	2	25	26					running					0	0			V1
+wave1	func_800CC8C8	0x800CC8C8	frontend	PASS	VALIDATED	V3	205	205	26	124	124	0	8	8	5	100	100	6/6				running	6	2	73	73	0	0			V3
+wave1	func_800CCA04	0x800CCA04	frontend	PASS	VALIDATED	V3	205	205	26	124	124	0	8	8	5	100	100	5/5				running	5	3	73	73	0	0			V3
+wave1	func_800CCB40	0x800CCB40	frontend	PASS	VALIDATED	V1	188	188	25	0	0	2	0	0	2	75	36					running					0	0			V1
 wave1	func_800CCCCC	0x800CCCCC	frontend	PASS	VALIDATED	V3	96	96	24	1560	96	0	9	12	7	86	99	8/8				running	8	0	35	35	0	0			V3
-wave1	func_800CCEFC	0x800CCEFC	frontend	VACUOUS	VACUOUS	V0	2	2	2	0	0	1	7	5	6	8	38		ROM wrote 0 compared bytes in all 2 differentials; return value constant			running					0	0			V0
+wave1	func_800CCEFC	0x800CCEFC	frontend	PASS	VALIDATED	V1	4	4	4	8	2	1	7	5	6	42	71					running					0	0			V1
 wave1	func_800CD058	0x800CD058	frontend	PASS	VALIDATED	V1	18	18	2	3341	18	0	0	3	2	25	77	3/3				running	3	0	3	5	0	0			V1
 wave1	func_800CD0F4	0x800CD0F4	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800CD0FC	0x800CD0FC	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
@@ -611,13 +611,13 @@ wave1	object_byte71_set_sync	0x800CDA90	objects	PASS	VALIDATED	V2	11	11	8	3	3	0	
 wave1	menu_text_input	0x800CDAE0	input	PASS	VALIDATED	V3	16	16	6	18	12	0	8	9	5	80	83	5/6				running	6	2	22	70	0	0			V3
 wave1	func_800CDC3C	0x800CDC3C	unknown	PASS	VALIDATED	NOMUT	15	15	4	0	0	2	0	0	3	100	96					running	0	8	28	28	0	0			NOMUT
 wave1	menu_option_toggle	0x800CDCAC	frontend	PASS	VALIDATED	V3	10	10	2	9	5	0	8	8	5	100	100	6/6				running	6	2	73	73	0	0			V3
-wave1	func_800CDDE8	0x800CDDE8	frontend	VACUOUS	VACUOUS	V0	3	3	3	0	0	1	0	0	3	67	75		ROM wrote 0 compared bytes in all 3 differentials; return value constant			running					0	0			V0
+wave1	func_800CDDE8	0x800CDDE8	frontend	PASS	VALIDATED	V3	15	15	3	0	0	2	0	0	3	100	95	12/12				running	12	5	17	17	0	0			V3
 wave1	func_800CDE38	0x800CDE38	frontend	PASS	VALIDATED	V3	5	5	2	0	0	2	0	0	3	100	95	3/3				running	3	5	17	17	0	0			V3
-wave1	func_800CDE88	0x800CDE88	frontend	VACUOUS	VACUOUS	V0	3	3	2	0	0	1	0	0	3	83	85		ROM wrote 0 compared bytes in all 3 differentials; return value constant			running					0	0			V0
-wave1	func_800CDED8	0x800CDED8	frontend	VACUOUS	VACUOUS	V0	8	8	8	0	0	1	0	0	0	100	100		ROM wrote 0 compared bytes in all 8 differentials; return value constant			running					0	0			V0
+wave1	func_800CDE88	0x800CDE88	frontend	PASS	VALIDATED	V3	15	15	2	0	0	2	0	0	3	100	95	13/13				running	13	6	19	19	0	0			V3
+wave1	func_800CDED8	0x800CDED8	frontend	PASS	VALIDATED	V3	14	14	9	0	0	2	0	0	0	100	100	4/4				running	4	1	5	5	0	0			V3
 wave1	menu_save_options	0x800CDEEC	frontend	PASS	VALIDATED	V3	21	21	20	523	21	0	24	8	8	88	100	8/8				running	8	0	43	43	0	0			V3
-wave1	menu_load_options	0x800CE1EC	frontend	PASS	VALIDATED	V1	4	4	3	84	4	0	9	2	4	75	97	5/6				running	6	2	133	133	0	0			V1
-wave1	menu_options_screen	0x800CE358	frontend	PASS	VALIDATED	V1	24	24	9	497	23	0	22	10	54	70	74	8/8				running	8	0	482	661	0	0			V1
+wave1	menu_load_options	0x800CE1EC	frontend	PASS	VALIDATED	V3	5	5	4	108	5	0	9	2	4	100	98	5/6				running	6	2	133	133	0	0	1		V3 (1 HWONLY excluded)
+wave1	menu_options_screen	0x800CE358	frontend	PASS	VALIDATED	V3	47	47	9	1077	46	0	22	10	54	91	88	8/8				running	8	0	482	661	0	0			V3
 wave1	func_800CEC8C	0x800CEC8C	unknown	PASS	VALIDATED	V3	23	23	5	0	0	2	0	0	6	92	95	7/7				running	7	1	21	21	0	0			V3
 wave1	car_car_contact	0x800CED3C	audio	PASS	VALIDATED	V3	55	55	43	124	6	0	0	8	15	87	95	5/6				shadowed:phys_phase_a_tail	6	2	160	248	55	55			V3
 wave1	matrix_renormalise	0x800CF290	frontend	PASS	VALIDATED	V3	4	4	4	62	3	0	9	3	0	100	100	8/8				shadowed:phys_flag_reset	8	0	54	54	4	4			V3
@@ -656,7 +656,7 @@ wave1	func_800D2128	0x800D2128	race	PASS	VALIDATED	V1	48	48	41	15	6	2	11	0	24	43
 wave1	func_800D2458	0x800D2458	race	PASS	VALIDATED	V3	27	27	4	304	27	0	3	1	0	100	100	8/8				shadowed:race_split_time	8	0	13	13	27	27			V3
 wave1	race_passed_checkpoint	0x800D24C8	race	PASS	VALIDATED	V1	48	48	6	1348	48	0	16	9	30	62	78	2/8				shadowed:race_passed_checkpoint	8	0	125	125	48	48			V1
 wave1	lap_count_select	0x800D2928	race	PASS	VALIDATED	V3	101	101	2	478	100	0	7	0	8	100	98	7/8				running	8	0	72	72	0	0			V3
-wave1	difficulty_select	0x800D2A74	frontend	PASS	VALIDATED	V1	4	4	4	0	0	2	0	1	8	62	78					running					0	0			V1
+wave1	difficulty_select	0x800D2A74	frontend	PASS	VALIDATED	V3	42	42	4	0	0	2	0	1	8	100	99	18/19				running	19	1	132	132	0	0			V3
 wave1	func_800D2C10	0x800D2C10	unknown	PASS	VALIDATED	V3	37	37	3	0	0	2	0	0	3	100	100	7/7				running	7	1	48	48	0	0			V3
 wave1	func_800D2CD4	0x800D2CD4	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	split_time_display	0x800D2CDC	render	PASS	VALIDATED	V3	103	103	2	518	103	0	6	0	6	92	97	7/8				running	8	0	54	54	0	0			V3
@@ -712,7 +712,7 @@ wave1	tournament_unlock_check	0x800DC794	frontend	PASS	VALIDATED	V3	2	2	2	110	2	
 wave1	func_800DC994	0x800DC994	frontend	VACUOUS	VACUOUS	EMPTY	4	4	4	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 4 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800DCCD0	0x800DCCD0	frontend	VACUOUS	VACUOUS	EMPTY	4	4	4	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 4 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800DCCD8	0x800DCCD8	frontend	VACUOUS	VACUOUS	EMPTY	4	4	4	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 4 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
-wave1	func_800DCCE0	0x800DCCE0	frontend	PASS	VALIDATED	V2	5	5	4	43	1	0	1	1	1	100	100	6/8				running	8	0	9	9	0	0			V2
+wave1	func_800DCCE0	0x800DCCE0	frontend	PASS	VALIDATED	V3	10	10	4	258	6	0	1	1	1	100	100	9/9				running	9	0	9	9	0	0			V3
 wave1	func_800DCD50	0x800DCD50	frontend	VACUOUS	VACUOUS	EMPTY	4	4	4	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 4 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800DCD58	0x800DCD58	frontend	PASS	VALIDATED	V3	12	12	7	589	8	0	2	2	2	100	100	7/7				running	7	1	17	17	0	0			V3
 wave1	func_800DD0A8	0x800DD0A8	frontend	VACUOUS	VACUOUS	EMPTY	4	4	4	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 4 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
@@ -728,7 +728,7 @@ wave1	func_800DE454	0x800DE454	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	1
 wave1	func_800DE858	0x800DE858	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800DE860	0x800DE860	unknown	PASS	VALIDATED	V2	41	41	17	300	29	0	7	0	29	81	94	3/6				running	6	2	100	102	0	0			V2
 wave1	main_menu_input	0x800DEBAC	input	PASS	VALIDATED	V3	23	23	16	182	15	0	12	3	1	100	100	8/8				running	8	0	73	73	0	0			V3
-wave1	main_menu_render	0x800DEC8C	frontend	PASS	VALIDATED	V2	59	59	20	2215	57	0	0	1	3	83	100	4/8				running	8	0	28	28	0	0			V2
+wave1	main_menu_render	0x800DEC8C	frontend	PASS	VALIDATED	V3	71	71	22	2356	65	0	0	1	3	100	100	16/19				running	19	1	28	28	0	0			V3
 wave1	func_800DEF60	0x800DEF60	frontend	VACUOUS	VACUOUS	EMPTY	4	4	4	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 4 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800E0048	0x800E0048	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800E0B20	0x800E0B20	physics	PASS	VALIDATED	V1	64	64	25	23	13	0	8	8	53	64	76	4/8				shadowed:crash_detect	8	0	159	203	64	64			V1
@@ -867,7 +867,7 @@ wave1	func_800FBE30	0x800FBE30	unknown	VACUOUS	VACUOUS	NOOUT	10	10	10	0	0	0	0	0	
 wave1	func_800FBE60	0x800FBE60	unknown	PASS	VALIDATED	V3	4	4	3	171	3	0	6	0	2	100	100	7/7				shadowed:race_go_reset	7	1	35	35	4	4			V3
 wave1	func_800FBED8	0x800FBED8	unknown	PASS	VALIDATED	V3	4	4	2	0	0	2	0	0	3	83	100	5/6				shadowed:race_time_limit	6	0	6	6	4	4			V3
 wave1	func_800FBF2C	0x800FBF2C	unknown	PASS	VALIDATED	V2	9	9	2	21	8	0	2	1	1	100	100	2/3				shadowed:race_countdown	3	0	3	3	9	9			V2
-wave1	func_800FC9F8	0x800FC9F8	frontend	PASS	VALIDATED	V2	64	64	23	119327	42	0	7	0	16	94	92	2/3				running	3	5	242	254	0	0			V2
+wave1	func_800FC9F8	0x800FC9F8	frontend	PASS	VALIDATED	V3	78	78	24	120807	56	0	7	0	16	100	98	8/8				running	8	12	254	254	0	0			V3
 wave1	func_800FCDF0	0x800FCDF0	frontend	VACUOUS	VACUOUS	EMPTY	4	4	4	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 4 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800FD00C	0x800FD00C	frontend	VACUOUS	VACUOUS	EMPTY	4	4	4	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 4 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800FD014	0x800FD014	frontend	VACUOUS	VACUOUS	EMPTY	4	4	4	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 4 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
@@ -900,7 +900,7 @@ wave1	func_80105DA8	0x80105DA8	unknown	PASS	VALIDATED	V3	69	69	18	31	4	1	3	2	5	8
 wave1	func_80106D94	0x80106D94	unknown	PASS	VALIDATED	V1	81	81	14	432	37	1	24	3	44	78	81	6/8				running	8	0	201	232	0	0	28		V1 (28 HWONLY excluded)
 wave1	func_80107AEC	0x80107AEC	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_80108DA8	0x80108DA8	unknown	PASS	VALIDATED	V3	90	90	13	440	79	1	8	4	8	88	96	7/8				running	8	0	58	60	0	0			V3
-wave1	func_80109468	0x80109468	hud	PASS	VALIDATED	V1	21	21	16	4649	6	1	10	3	57	58	80	5/7				running	7	1	156	204	0	0			V1
+wave1	func_80109468	0x80109468	hud	PASS	VALIDATED	V1	75	75	16	72269	57	1	10	3	57	66	82	5/7				running	7	1	156	204	0	0			V1
 wave1	func_80109A60	0x80109A60	unknown	PASS	VALIDATED	V1	135	135	14	349	53	1	10	5	27	78	96	7/8				running	8	0	140	140	0	0			V1
 wave1	func_8010B520	0x8010B520	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	struct_callback_init	0x8010B528	game_loop	PASS	VALIDATED	V3	44	44	24	500	44	1	2	1	0	100	100	4/4				running	4	0	4	4	0	0			V3
@@ -1459,18 +1459,18 @@ wave2/musyx	func_800F7F3C	0x800F7F3C	audio	PASS	VALIDATED	V1	149	149	64	37	13	0	
 wave2/musyx	func_800F857C	0x800F857C	audio	PASS	VALIDATED	V3	22	22	22	420	2	0	1	14	8	88	97	7/7				running	7	1	42	42	0	0			V3
 wave2/musyx	audio_update_d	0x800F8754	audio	PASS	VALIDATED	V3	147	147	64	5325	58	0	2	3	1	100	100	1/1				running	1	0	1	1	0	0			V3
 wave2/ui	func_800A1BB4	0x800A1BB4	modes	PASS	VALIDATED	V1	2	2	1	2	2	0	1	0	6	50	91	2/6				running	6	2	34	34	0	0			V1
-wave2/ui	track_render_process	0x800A377C	modes	PASS	VALIDATED	V1	64	64	47	304	8	0	87	55	67	16	19	2/5				running	5	3	93	499	0	0			V1
+wave2/ui	track_render_process	0x800A377C	modes	PASS	VALIDATED	V1	65	65	47	309	9	0	87	55	67	16	20	2/5				running	5	3	93	499	0	0			V1
 wave2/ui	input_process_controller	0x800AD734	input	PASS	VALIDATED	V2	162	162	27	3006	162	2	4	8	15	80	97	6/8				running	8	0	543	543	0	0			V2
 wave2/ui	input_deadzone_apply	0x800ADD58	input	PASS	VALIDATED	V1	44	44	32	308	13	2	3	22	69	67	74	4/6				running	6	2	686	762	0	0			V1
 wave2/ui	save_write_data	0x800AF06C	modes	PASS	VALIDATED	V1	8	8	1	761	8	0	30	9	15	33	76	7/7				running	7	1	77	98	0	0			V1
-wave2/ui	cpak_read	0x800B0180	modes	PASS	VALIDATED	V1	98	98	24	8557	90	0	3	14	16	72	83	3/8				running	8	0	51	52	0	0			V1
+wave2/ui	cpak_read	0x800B0180	modes	PASS	VALIDATED	V2	126	126	26	11306	118	0	3	14	16	97	100	11/19				running	19	1	52	52	0	0			V2
 wave2/ui	object_bytes_sum_global	0x800B3F50	frontend	PASS	VALIDATED	V3	44	44	32	0	0	2	0	2	0	100	100	6/7				running	7	1	8	8	0	0			V3
-wave2/ui	slot_state_setup	0x800B4200	frontend	PASS	VALIDATED	V1	33	33	24	36	6	2	5	8	4	75	62	6/8				running	8	0	9	13	0	0			V1
+wave2/ui	slot_state_setup	0x800B4200	frontend	PASS	VALIDATED	V1	39	39	24	54	12	2	5	8	4	75	62	6/9				running	9	0	9	13	0	0			V1
 wave2/ui	object_create	0x800B42F0	frontend	PASS	VALIDATED	NOMUT	31	31	4	1691	30	2	0	3	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/ui	menu_input_process	0x800B6BEC	input	PASS	VALIDATED	V2	81	81	27	3823	80	0	49	11	19	87	91	6/8				running	8	0	109	132	0	0			V2
 wave2/ui	controller_poll	0x800C95DC	input	PASS	VALIDATED	V3	48	48	34	98	12	0	43	5	11	91	74	8/8				running	8	0	75	94	0	0			V3
 wave2/ui	playgame_state_change	0x800CA3B4	frontend	PASS	VALIDATED	V1	70	70	48	34033190	20	0	11	93	58	16	25	3/6				running	6	2	39	99	0	0			V1
-wave2/ui	menu_controller_remap	0x800CF69C	input	PASS	VALIDATED	V1	58	58	28	232	27	0	25	7	37	80	94					running					0	0			V1
+wave2/ui	menu_controller_remap	0x800CF69C	input	PASS	VALIDATED	V1	58	58	28	232	27	0	25	7	37	80	94	5/7				running	7	1	309	318	0	0			V1
 wave2/ui	stunt_combo_display	0x800D3B28	modes	PASS	VALIDATED	V1	36	36	21	25573	36	0	114	29	88	12	17	7/8				shadowed:race_respawn_place	8	0	156	998	0	0			V1
 wave2/ui	records_screen	0x800D58CC	frontend	PASS	VALIDATED	V3	34	34	23	2594	26	0	6	6	8	88	100	5/6				running	6	2	16	16	0	0			V3
 wave2/ui	credits_screen	0x800D6698	frontend	PASS	VALIDATED	V1	12	12	12	51	12	0	7	8	5	10	41	3/3				running	3	0	3	13	0	0			V1
@@ -1478,24 +1478,24 @@ wave2/ui	func_800D9058	0x800D9058	unknown	PASS	VALIDATED	V1	33	33	24	33	33	0	3	3
 wave2/ui	replay_save_prompt	0x800DABDC	modes	PASS	VALIDATED	V1	32	32	22	10415	32	0	27	41	18	64	96	6/8				running	8	0	107	108	0	0			V1
 wave2/ui	attract_video_handler	0x800DCDF4	frontend	PASS	VALIDATED	V1	8	8	4	472	8	0	4	16	9	50	93	4/8				running	8	0	40	40	0	0			V1
 wave2/ui	control_settings	0x800DD4AC	frontend	PASS	VALIDATED	V1	8	8	4	464	8	0	29	67	24	21	27	6/6				running	6	2	77	325	0	0			V1
-wave2/ui	func_800DED78	0x800DED78	frontend	PASS	VALIDATED	V2	98	98	19	50	13	0	9	0	14	82	97	1/8				running	8	0	184	184	0	0			V2
+wave2/ui	func_800DED78	0x800DED78	frontend	PASS	VALIDATED	V3	159	159	20	194	49	0	9	0	14	100	98	17/17				running	17	3	184	184	0	0			V3
 wave2/ui	mode_select_handler	0x800DEF68	frontend	PASS	VALIDATED	V1	33	33	23	132	16	0	36	18	48	47	40	2/7				running	7	1	126	359	0	0			V1
 wave2/ui	func_800E7038	0x800E7038	input	PASS	VALIDATED	V1	33	33	31	65	11	0	10	5	4	62	95	2/3				running	3	0	3	4	0	0			V1
-wave2/ui	func_800E7134	0x800E7134	input	PASS	VALIDATED	V1	36	36	27	52	5	0	16	5	15	73	91					running					0	0			V1
-wave2/ui	attract_or_transition	0x800EDDC0	frontend	PASS	VALIDATED	V1	47	47	36	1755	47	0	114	10	22	41	84	3/4				running	4	4	168	254	0	0			V1
+wave2/ui	func_800E7134	0x800E7134	input	PASS	VALIDATED	V1	36	36	27	52	5	0	16	5	15	73	91	4/6				running	6	2	79	84	0	0			V1
+wave2/ui	attract_or_transition	0x800EDDC0	frontend	PASS	VALIDATED	V1	48	48	37	1839	48	0	114	10	22	43	84	3/4				running	4	4	168	254	0	0			V1
 wave2/ui	explosion_effect	0x800EF8F4	hud	PASS	VALIDATED	V2	27	27	5	2868	27	1	4	32	21	80	88	3/6				running	6	2	65	66	0	0	12		V2 (12 HWONLY excluded)
 wave2/ui	countdown	0x800FBF88	frontend	PASS	VALIDATED	V1	30	30	16	41056	26	0	34	57	77	42	48	5/8				shadowed:race_state_update	8	0	97	164	0	0			V1
 wave2/ui	debug_collision	0x800FD024	frontend	PASS	VALIDATED	V1	12	12	7	8565	9	0	16	10	14	25	50					running	0	0	0	11	0	0			V1
 wave2/ui	game_results_input	0x800FF724	input	PASS	VALIDATED	V1	160	160	20	320	160	1	19	10	31	24	26	2/7				running	7	1	47	229	0	0			V1
-wave2/ui	func_80101D84	0x80101D84	modes	PASS	VALIDATED	V3	10	10	8	4469	10	0	4	26	24	88	97	7/7				running	7	1	73	73	0	0			V3
+wave2/ui	func_80101D84	0x80101D84	modes	PASS	VALIDATED	V3	10	10	8	4469	10	0	4	26	24	88	97	6/6				running	6	2	73	75	0	0			V3
 wave2/ui	func_8010A8D0	0x8010A8D0	unknown	PASS	VALIDATED	V1	4	4	4	100	4	0	6	32	6	75	70	5/7				running	7	1	164	261	0	0			V1
 wave2/ui	func_8010AEAC	0x8010AEAC	unknown	PASS	VALIDATED	V1	8	8	4	5794	8	1	2	32	8	69	91	7/8				running	8	0	218	238	0	0			V1
 wave2/ui	track_data_decompress	0x800A1F18	modes	VACUOUS	VACUOUS	V0	2	2	2	0	0	1	9	14	13	15	44		ROM wrote 0 compared bytes in all 2 differentials; return value constant			not-in-production					0	0			V0
 wave2/ui	track_process_main		modes	UNTESTED	NONE	V0																									V0
 wave2/ui	draw_speedometer		hud	UNTESTED	NONE	V0																									V0
 wave2/ui	hud_setup	0x800C8B8C	hud	VACUOUS	VACUOUS	V0	20	20	20	0	0	0	51	16	12	33	26		ROM wrote 0 compared bytes in all 20 differentials; void			not-in-production					0	0			V0
-wave2/ui	menu_back		frontend	UNTESTED	NONE	V0																									V0
-wave2/ui	func_800CC040		modes	UNTESTED	NONE	V0																									V0
+wave2/ui	menu_back	0x800CBE08	frontend	PASS	VALIDATED	V3	2	2	2	39627	1	0	4	3	1	100	100	20/20				not-in-production	20	0	25	25	0	0			V3
+wave2/ui	func_800CC040	0x800CC040	modes	PASS	VALIDATED	V1	2	2	1	6796	2	1	8	20	18	3	21					not-in-production					0	0			V1
 wave2/ui	func_800CCE5C		frontend	UNTESTED	NONE	V0																									V0
 wave2/ui	func_800CD104		modes	UNTESTED	NONE	V0																									V0
 wave2/ui	render_replay_ui	0x800D7D40	modes	VACUOUS	VACUOUS	V0	82	82	21	0	0	0	2	1	2	75	88		ROM wrote 0 compared bytes in all 82 differentials; void			not-in-production (hand fe_mainui_clear runs)					0	0			V0

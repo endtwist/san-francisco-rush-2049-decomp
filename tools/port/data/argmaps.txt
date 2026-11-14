@@ -52,3 +52,12 @@ camera_build_view_matrix args=a0,s3
 # captures; here so the ROM fallback places them when a port calls them.
 func_800C1B60 args=t1,a0,a1
 func_800C2004 args=s1
+# batch 15 lane F (docs/108): func_800CBF2C (menu item activate) reads its handle / back / select flags from
+# s1 / s0 / s3 (callers 0x800CC194, 0x800CC824, 0x800F6F10 set them before the jal); menu_item_value_get's port calls it.
+func_800CBF2C args=s1,s0,s3
+# batch 15 lane F (docs/108): draw_speedometer 0x800C7818 (menu item draw) takes the handle in fp and its flag in
+# the caller's sp+4 (0x800CCF8C / 0x800CCFA0 in func_800CCEFC set fp and sw 4(sp) before the jal).
+draw_speedometer args=fp,sp+4
+# batch 15 lane F (docs/108): menu_back 0x800CBE08 takes its handle in s1 (tools/port2/ui/argmaps.txt has it for the
+# captures; here so the ROM fallback places it when func_800CBF2C's port calls it).
+menu_back args=s1

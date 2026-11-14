@@ -307,7 +307,7 @@ def _report_class(r):
     return 'VACUOUS' if r['evidence'] == 'VACUOUS' else 'UNTESTED'
 
 
-def ev_class(f, by_addr, by_name, lane, attrib=None):
+def _ev_class(f, by_addr, by_name, lane, attrib=None):
     """-> (class, source, lane_name). The strongest claim on the code that RUNS at the address:
       - the docs/070 evidence row (generated / wave-2 port) when it is the production registry entry and no
         hand adapter shadows it;
@@ -458,6 +458,20 @@ SHIMS = _addrs('gamecore/ported/shims/shims.c')
 REPLACED = {(r['image'], int(r['addr'], 16)): r for r in csv.DictReader(
     (l for l in open(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) if not l.startswith('#')), delimiter='\t')
     if r['status'] == 'REPLACED'} if os.path.exists(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) else {}
+_US = os.path.join(ROOT, 'tools/coverage/data/unshipped.tsv')
+UNSHIPPED = {(r['image'], int(r['addr'], 16)): r['reason'] for r in csv.DictReader(
+    (l for l in open(_US) if not l.startswith('#')), delimiter='\t')} if os.path.exists(_US) else {}
+
+
+def ev_class(f, by_addr, by_name, lane, attrib=None):
+    """_ev_class, except that evidence for a port production does not run is not credited (data/unshipped.tsv)"""
+    c = _ev_class(f, by_addr, by_name, lane, attrib)
+    u = UNSHIPPED.get((f['image'], int(f['addr'], 16) if isinstance(f['addr'], str) else f['addr']))
+    if u and c[0] not in ('UNPORTED',):
+        return 'UNPORTED', 'unshipped.tsv: ' + u[:160], c[2] if len(c) > 2 else None
+    return c
+
+
 _HE = os.path.join(ROOT, 'tools/port/data/hand_empty.tsv')
 HAND_EMPTY = {(r['image'], int(r['addr'], 16)): r['reason'] for r in csv.DictReader(
     (l for l in open(_HE) if not l.startswith('#')), delimiter='\t') if r['status'] == 'EMPTY'} if os.path.exists(_HE) else {}
