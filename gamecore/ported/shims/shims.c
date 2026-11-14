@@ -396,7 +396,8 @@ INFO(i_bcmp,    "bcmp",                0x8000F8D0u, "iii", 'i', t_bcmp, 's')
 extern const PPPortInfo pp_info_osScAddClient, pp_info_viDeadlinePassed, pp_info_update_viewport,
     pp_info_memchr, pp_info_memset, pp_info_modff, pp_info_fcvt, pp_info_osSetEventMesgAlt,
     pp_info_strlen, pp_info_memcpy, pp_info_guOrtho, pp_info_guPerspective, pp_info_guLookAtF,
-    pp_info_guMtxF2L, pp_info_guMtxIdentF, pp_info_guMtxIdent, pp_info_osPfsReAllocate;
+    pp_info_guMtxF2L, pp_info_guMtxIdentF, pp_info_guMtxIdent, pp_info_osPfsReAllocate,
+    pp_info_modf, pp_info___ecvt_internal, pp_info___round_helper;   /* fcvt's libm helpers (gen/fcvt.c, batch 15) */
 
 /* sorted by address */
 const PPShim pp_shim_table[] = {
@@ -407,10 +408,13 @@ const PPShim pp_shim_table[] = {
     { 0x80001F2Cu, "update_viewport",     "viewport offset + display_update (OSViMode on the mirror)", 'a', &pp_info_update_viewport, NULL },
     { 0x80002730u, "memchr",              NULL,                                   'a', &pp_info_memchr, NULL },
     { 0x80002790u, "memset",              NULL,                                   'a', &pp_info_memset, NULL },
+    { 0x800028A0u, "modf",                "libm modf (fcvt's callee)",           'a', &pp_info_modf, NULL },
     { 0x80002A64u, "modff",               NULL,                                   'a', &pp_info_modff, NULL },
     { 0x80002BF0u, "__isinf",             "1 iff NaN (name swapped in the ROM)",  'a', &i_isinf, NULL },
     { 0x80002C60u, "__isnan",             "1 iff +-Inf (name swapped in the ROM)",'a', &i_isnan, NULL },
     { 0x80002CD0u, "fcvt",                "BSD vsprintf(buf, fmt, ap)",           'a', &pp_info_fcvt, NULL },
+    { 0x80003C3Cu, "__ecvt_internal",     "BSD cvt() (fcvt's callee)",           'a', &pp_info___ecvt_internal, NULL },
+    { 0x80004674u, "__round_helper",      "BSD round() (fcvt's callee)",         'a', &pp_info___round_helper, NULL },
     { 0x80004990u, "sprintf",             NULL,                                   'a', NULL, v_sprintf },
     { 0x80006A00u, "osCreateMesgQueue",   NULL,                                   'a', &i_mqc, NULL },
     { 0x80006E10u, "osSetEventMesgAlt",   "osSetEventMesg",                       'a', &pp_info_osSetEventMesgAlt, NULL },

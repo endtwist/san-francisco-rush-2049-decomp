@@ -137,6 +137,27 @@
 "src": "gamecore/wave2/world/overrides/display_list_flush.c",
 "src_sha": "66fb4ed6a8cf94c8217c7f3c1b0b2d790499bd4ddf35b96a9d4a39e3ae02f878"
 },
+"draw_ui_element": {
+"code_lines": 33,
+"equivalent": 1,
+"executed_lines": 33,
+"killed": 7,
+"log": [
+"' != ' -> ' == ' line 34: killed",
+"' != ' -> ' == ' line 49: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 30: EQUIVALENT (identical object)",
+"' != ' -> ' == ' line 32: killed",
+"' + ' -> ' - ' line 28: killed",
+"' == ' -> ' != ' line 44: killed",
+"' + ' -> ' - ' line 19: killed",
+"' != ' -> ' == ' line 20: killed"
+],
+"mutants": 7,
+"sites_executed": 22,
+"sites_total": 22,
+"src": "gamecore/wave2/world/overrides/draw_ui_element.c",
+"src_sha": "e8801a8c11d464966bacd7ecdecfeda3973d0433a8030e8bf74bcf837173507e"
+},
 "dust_cloud_effect": {
 "code_lines": 33,
 "equivalent": 0,

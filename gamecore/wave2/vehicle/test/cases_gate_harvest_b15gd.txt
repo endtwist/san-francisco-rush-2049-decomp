@@ -1,0 +1,19 @@
+# gamecore/wave2/vehicle/test/cases_gate_harvest_b15gd.txt — DESIGNED lines, batch 15 lane G (gameplay V1/V2/VACUOUS, docs/109).
+# Real dumps / captures with deliberate argument / register / memory edits applied identically to ROM and port; scratch
+# structures at 0x80400000; words a wrong store would hit are poisoned (5A5A5A5A). Kept only because the ROM runs them
+# cleanly and the port agrees. The comment names the outcome each line aims at. Gating (w2_evidence.sh globs
+# test/cases_gate_harvest_*.txt).
+direct differential_output ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0  # null record (a0 == 0): nothing
+direct differential_output ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 1  # null record, second dump
+diros car_lod_select ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 0  # pak list / player slot init on the title fixture
+diros car_lod_select ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 1  # track-select fixture
+diros car_lod_select ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 0  # race fixture
+diros car_lod_select ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0  # car-select fixture
+diros countdown_handler ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000000,w:801146F8:00000064  # mode 2 (n = 1), player 0 slot free: ticker text, flags 0 (state_utility 205)
+diros countdown_handler ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz patch=w:8014A110:00000000,h:8014A108:0002,b:80156CF0:01,b:80156D00:01,w:801146F8:00000064  # two players, both slots busy: i == n, x = 320
+diros countdown_handler ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000000,h:8014A108:0002,b:80156CF0:01,b:80156D00:00,w:801174B4:00000004,w:801146F8:00000064  # second slot free; flag 4: state_utility 8
+diros countdown_handler ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000008,w:801146F8:00000064  # flag 8
+diros countdown_handler ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:40000000,w:801146F8:00000064  # flag 0x40000000
+diros countdown_handler ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000001,w:801146F8:00000064  # flag 1: no text call
+diros countdown_handler ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000002,w:801146F8:00000064  # flag 2: no text call
+diros countdown_handler ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000000,w:801146F8:FFFFFC18  # x = -1000: scrolled off, wraps to 320
