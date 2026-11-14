@@ -10,7 +10,7 @@ CC="${CC:-cc}"
 CFLAGS="-std=c11 -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -ffp-contract=off -fno-strict-aliasing"
 $CC $CFLAGS -o "$OUT/battle_harness" \
     "$HERE"/src/battle_*.c "$HERE/src/bx_mem.c" \
-    "$HERE/test/mipsi.c" "$HERE/test/bx_ext_oracle.c" "$HERE/test/harness.c" "$HERE/test/cases.c" "$HERE/test/cases2.c" "$HERE/test/cases3.c" \
+    "$HERE/test/mipsi.c" "$HERE/test/bx_ext_oracle.c" "$HERE/test/harness.c" "$HERE/test/cases.c" "$HERE/test/cases2.c" "$HERE/test/cases3.c" "$HERE/test/cases4.c" \
     -lz -lm
 # The production build (no oracle, no battle-local stub) is
 # gamecore/ported/hand/battle_adapters.c + battle/prod/bx_ext_pp.c, checked by

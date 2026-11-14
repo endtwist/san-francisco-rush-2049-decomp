@@ -31,6 +31,10 @@ ONE file lists every exclusion: tools/port/data/hwonly.tsv
             hwreg          mechanical: backward dependency trace of the branch condition ends ONLY in loads
                            of a PI/SI/SP/AI DMA-status register (KSEG1 0xA4xxxxxx: PI_STATUS, SI_STATUS,
                            SP_STATUS / SP_DMA_BUSY / SP_DMA_FULL, AI_STATUS) masked to busy / error bits
+            fpe            mechanical (batch 15 lane G, docs/109): IDO float->int conversion flag test (`ctc1 r,$31`; cvt.w /
+                           trunc.w ...; `cfc1 x,$31`; `andi x,x,0x78`; `beq(l)/bne(l) x,$zero`): the flags-set outcome needs
+                           the conversion to set O/V, but the R4300 traps (Unimplemented Operation) instead; owner rule
+                           2026-11-13 (float->int overflow = HWONLY)
             arm            mechanical: the branch lies inside an arm that is reachable ONLY through an
                            outcome tagged above (CFG of the function with the tagged edges removed);
                            both of its outcomes go
@@ -359,6 +363,72 @@ class _Flow:
             else:
                 return set(), [], False
         return regs, masks, True
+
+
+FPE_CVT_FN = (0x24, 0x0C, 0x0D, 0x0E, 0x0F)    # cvt.w / round.w / trunc.w / ceil.w / floor.w (.s / .d)
+
+
+def fpe_outcomes(ws, base):
+    """IDO float->int conversion flag tests (owner rule 2026-11-13, docs/056 sec. 9: float->integer overflow
+    branches are HWONLY). Mechanical idiom: `ctc1 r, $31` (FCSR rewritten: every sticky flag cleared), then within
+    a few instructions a cvt.w / trunc.w / round.w / ceil.w / floor.w (.s or .d), `cfc1 x, $31`, `andi x, x, 0x78`
+    (the U/O/Z/V flags; inexact excluded) and `beq(l) x, $zero` / `bne(l) x, $zero`. The outcome taken when the
+    flags are non-zero needs the conversion to set O or V, but on the R4300 an out-of-range or NaN cvt.w raises the
+    unmaskable Unimplemented Operation exception instead of setting a flag (libultra __osException -> panic), and
+    U/Z cannot come from a conversion; the arm is never reached alive (gamecore/ported/rt/mipsi.c models the trap).
+    The second conversion of IDO's unsigned sequence lies inside that arm (classify: `arm`)."""
+    out = {}
+
+    def ctl(w):          # a control transfer (branch / jump / jal / jr / jalr / eret): the idiom never spans one
+        e = f(w)
+        return is_cbr(w) or e['op'] in (2, 3, 4, 5, 0x14, 0x15) or (e['op'] == 0 and e['fn'] in (8, 9)) or w == 0x42000018
+
+    def back(k, want, x, lim=8):
+        """the nearest i < k (within lim instructions, no control transfer, no other write of GPR x between)
+        whose word satisfies want(f(w), w); None if absent"""
+        for i in range(k - 1, max(-1, k - 1 - lim), -1):
+            w = ws[i]
+            if ctl(w):
+                return None
+            if want(f(w), w):
+                return i
+            if x is not None and _writes(w) == x:
+                return None
+        return None
+    fl = _Flow(ws, base)
+    for k, w in enumerate(ws):
+        if not is_cbr(w):
+            continue
+        d = f(w)
+        if d['op'] not in (4, 5, 0x14, 0x15) or d['rt'] != 0:
+            continue
+        x = d['rs']
+        j = back(k, lambda e, w: e['op'] == 0x0C and e['rs'] == x and e['rt'] == x and e['imm'] == 0x78, x, 6)   # andi x,x,0x78
+        if j is None:
+            continue
+        j = back(j, lambda e, w: e['op'] == 0x11 and e['rs'] == 2 and e['rt'] == x and e['rd'] == 31, x, 6)     # cfc1 x,$31
+        if j is None:
+            continue
+        # cvt.w / round.w / trunc.w / ceil.w / floor.w (.s / .d), with no other FCSR access in between
+        cvt = back(j, lambda e, w: (e['op'] == 0x11 and e['rs'] in (16, 17) and e['fn'] in FPE_CVT_FN)
+                   or (e['op'] == 0x11 and e['rs'] in (2, 6) and e['rd'] == 31), None, 8)
+        if cvt is None or not (f(ws[cvt])['rs'] in (16, 17)):
+            continue
+        ctc = back(cvt, lambda e, w: (e['op'] == 0x11 and e['rs'] in (2, 6) and e['rd'] == 31)
+                   or (e['op'] == 0x11 and e['rs'] in (16, 17) and e['fn'] in FPE_CVT_FN), None, 8)
+        if ctc is None or f(ws[ctc])['rs'] != 6:      # the nearest FCSR access before the cvt must be ctc1 r,$31
+            continue
+        v = fl.const(ctc, f(ws[ctc])['rt'])            # ... of a constant (on every path) whose flag bits 2..6 are 0
+        if v is None or v & 0x7C:                       # (IDO: li r,1 = round toward zero, flags clear)
+            continue
+        pc = base + 4 * k
+        flag = 'fallthrough' if d['op'] in (4, 0x14) else 'taken'
+        out[(pc, flag)] = ('IDO float->int conversion flag test (ctc1 $31 at 0x%08X clears the flags; cvt at 0x%08X; '
+                           'cfc1/andi 0x78 at 0x%08X): the outcome needs O/V set by the conversion, but an out-of-range / '
+                           'NaN cvt.w raises the unmaskable Unimplemented Operation exception on the R4300 instead '
+                           '(float->int overflow = HWONLY, owner rule 2026-11-13)' % (base + 4 * ctc, base + 4 * cvt, base + 4 * j),
+                           'fpe')
+    return out
 
 
 def hwreg_outcomes(ws, base):
@@ -766,6 +836,7 @@ def classify(addr, size, image, nbr_expect=None, unproven=None):
         elif unproven is not None:
             unproven.append((addr, pc, o, meth, 'analysis skipped' if not pr.ok else 'data-dependent'))
     t.update(hwreg_outcomes(ws, addr))
+    t.update(fpe_outcomes(ws, addr))
     t.update(arm_outcomes(ws, addr, set(t)))
     return t
 
@@ -916,7 +987,7 @@ def scan(gcb, fe10_unc=None, fe10_log=None, extra=()):
         fo.write('# GENERATED by tools/port/hwonly.py scan (docs/056 sec. 9 Hardware-only branches; docs/070 batch 12).\n'
                  '# Every HWONLY exclusion of the project: outcomes PROVEN never to run, or gated by a hardware status the emulator never produces.\n'
                  '# method: trap-break/<proof>, trap-ovf/<proof> (a divide check whose triggering condition is proven unreachable; '
-                 'proof = const | guard | range | arm, details in reason), hwreg, arm (reachable only through a row above), '
+                 'proof = const | guard | range | arm, details in reason), hwreg, fpe (IDO float->int flag test), arm (reachable only through a row above), '
                  'written (hand-written reason, kept by scan). No row is an outcome an oracle run covered.\n')
         fo.write('\t'.join(COLS) + '\n')
         for r in rows:

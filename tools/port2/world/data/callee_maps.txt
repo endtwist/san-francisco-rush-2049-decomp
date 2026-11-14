@@ -8,3 +8,5 @@
 # func_80104704 (no inventory row; its tail 0x80104A58 is the inventory's highscore_entry_anim):
 # `sll $s4,$s5,2; subu $s4,$s4,$s5` before any write of s5 — player index in s5 (from func_80105480 case 3)
 80104704 s5
+# draw_ui_element (batch 15): the ROM reads t0 (handle), t1, t2 at entry and never a0..a3 before writing them
+800C7110 t0,t1,t2

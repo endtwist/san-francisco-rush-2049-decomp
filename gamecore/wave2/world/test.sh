@@ -50,7 +50,7 @@ echo "per-function report: $B/report.tsv   full log: $B/oracle.log"
 # gamecore/ported/rt/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
 echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
-M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" world "$D" "$B" -- "$D/test/cases.txt" -- -a "$D/test/ipa_maps.txt" || rc=1
+M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" world "$D" "$B" -- "$D/test/cases.txt" "$D/test/cases_designed.txt" -- -a "$D/test/ipa_maps.txt" || rc=1
 summary=$(grep '^functions: ' "$B/oracle.log")
 if [ $rc -ne 0 ]; then echo "FAIL wave2/world: unexpected oracle FAIL ($summary)"; exit 1; fi
 if grep -q '^SKIP: no oracle case' "$B/oracle.log"; then echo "SKIP wave2/world: no case could run"; exit 0; fi

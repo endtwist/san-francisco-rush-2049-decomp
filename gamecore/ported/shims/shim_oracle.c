@@ -507,6 +507,92 @@ static void suite_math(void)
     }
 }
 
+
+/* modf / __ecvt_internal / __round_helper (batch 15 lane G): fcvt's same-TU libm helpers, registered at their own
+ * ROM addresses. Edge doubles: +-0, +-inf, NaNs, denormals, 2^52 / 2^53 boundaries, exact integers, huge, tiny,
+ * 9.999.. rounding carries, one value per binary exponent class (biased 0..2047, both signs), then random bits. */
+static f64 bitsd(u64 u) { f64 d; memcpy(&d, &u, 8); return d; }
+static const u64 g_dedge[] = {
+    0, 0x8000000000000000ull, 0x7FF0000000000000ull, 0xFFF0000000000000ull, 0x7FF8000000000000ull,
+    0xFFF8000000000001ull, 0x7FF0000000000001ull, 0x0000000000000001ull, 0x800FFFFFFFFFFFFFull, 0x0010000000000000ull,
+    0x4330000000000000ull /* 2^52 */, 0x432FFFFFFFFFFFFFull, 0x4330000000000001ull, 0xC330000000000000ull,
+    0xC32FFFFFFFFFFFFFull, 0x4340000000000000ull /* 2^53 */, 0x7FEFFFFFFFFFFFFFull, 0xFFEFFFFFFFFFFFFFull,
+    0x3FF0000000000000ull, 0xBFF0000000000000ull, 0x3FE0000000000000ull, 0xBFE0000000000000ull,
+    0x3FEFFFFFFFFFFFFFull, 0xBFEFFFFFFFFFFFFFull, 0x3FF8000000000000ull, 0xBFF8000000000000ull,
+    0x4023FFFFFFFFFFFFull /* 9.999.. */, 0xC023FFFFFFFFFFFFull, 0x4058FFFFFFFFFFFFull, 0x40FE23FFFFFFFFFFull,
+    0x4415AF1D78B58C40ull /* 1e20 */, 0x3C9CD2B297D889BCull /* 1e-16 */, 0x01A56E1FC2F8F359ull /* 1e-300 */,
+    0x7E37E43C8800759Cull /* 1e300 */, 0x3FB999999999999Aull /* 0.1 */, 0x3FEFAE147AE147AEull /* 0.99 */,
+    0x405EDD2F1A9FBE77ull /* 123.456 */, 0xC0FE23F333333333ull, 0x4076400000000000ull /* 356 */,
+    0x3FEFFFFFFFFFFFFEull, 0x400FFFFFFFFFFFFFull, 0x40C387FFFFFFFFFFull,
+};
+#define NDEDGE ((int)(sizeof g_dedge / sizeof g_dedge[0]))
+
+static f64 dsample(int t)
+{
+    if (t < NDEDGE) return bitsd(g_dedge[t]);
+    t -= NDEDGE;
+    if (t < 4096) {                     /* every exponent class (biased 0..2047 incl. denormal/inf/NaN), both signs */
+        u64 e = (u64)(t >> 1) & 0x7FF;
+        return bitsd(((u64)(t & 1) << 63) | (e << 52) | ((((u64)rnd() << 32) | rnd()) & 0xFFFFFFFFFFFFFull));
+    }
+    if (t < 4600) { s32 k = (s32)rnd() % 2000000; return (f64)k / (f64)((t & 3) == 0 ? 1 : (t & 3) == 1 ? 8 : 1000); }
+    return bitsd(((u64)rnd() << 32) | rnd());
+}
+
+static void suite_libm_fcvt(void)
+{
+    char ctx[200];
+    /* modf(x, &ip): every sample class */
+    for (int t = 0; t < 5000; t++) {
+        f64 x = dsample(t);
+        u64 xb; memcpy(&xb, &x, 8);
+        snprintf(ctx, sizeof ctx, "direct(modf x=0x%016llX)", (unsigned long long)xb);
+        PPArg m[2] = { AD(x), AI(SCR + 0x40 + 8 * (t & 3)) };
+        D("modf", ctx, 2, "di", m);
+    }
+    /* __ecvt_internal(number, prec, flags, signp, fmtch, startp, endp): fcvt's call shape (endp = startp + 348)
+     * on the edge values and exponent classes, f/e/E/g/G, prec 0..60, ALT flag (8) on/off plus other bits */
+    static const char fm[] = "feEgG";
+    for (int t = 0; t < 4800; t++) {
+        f64 x = dsample(t);
+        u64 xb; memcpy(&xb, &x, 8);
+        u32 ex = (u32)(xb >> 52) & 0x7FF;
+        char ch = fm[t % 5];
+        if (ex == 0x7FF) continue;                      /* fcvt prints inf/NaN itself (never calls ecvt on them) */
+        if (ex > 0x3FF + 1000) continue;                /* > 2^1000: >300 integer digits, past fcvt's 348-byte buffer */
+        s32 prec = t < 1200 ? t % 61 : (s32)(rnd() % 45);
+        if (ch == 'f' && ex > 0x3FF + 900 && prec > 20) prec = 20;
+        s32 flags = (t & 8) ? 8 : 0;
+        if (t % 7 == 3) flags |= (s32)(rnd() & 0x1F7);
+        u32 buf = SCR + 0x1000, signp = SCR + 0x100;
+        fill_rand(SCR, 0x2000);
+        snprintf(ctx, sizeof ctx, "direct(__ecvt_internal x=0x%016llX prec=%d flags=0x%X '%c')", (unsigned long long)xb, prec, flags, ch);
+        PPArg e[7] = { AD(x), AI(prec), AI(flags), AI(signp), AI((u32)ch), AI(buf), AI(buf + 348) };
+        D("__ecvt_internal", ctx, 7, "diiiiii", e);
+    }
+    /* __round_helper(value, exponent, start, end, nextDigit, sign): digit strings with/without '.', all-9 carries
+     * into a new leading digit (exponent NULL: writes before start) or into *exponent; value 0 (uses nextDigit),
+     * below / at / above the 0.5 threshold; sign '-' (trailing-zero strip) / 0 / '+' */
+    static const char *digs[] = { "9", "99.99", "9.999", "1234.5", "0.000", "0.0", "1999", "5", "0.05",
+                                  "8.9999999", "100.00", "999999999999999999999.9" };
+    static const f64 vals[] = { 0.0, 0.5, 0.4999999999999999, 0.5000000000000001, 0.05, 0.95, 0.9999999, 0.45, 0.55 };
+    for (int t = 0; t < 1400; t++) {
+        const char *dg = digs[t % 12];
+        f64 v = vals[(t / 12) % 9];
+        u8 nd = (u8)(t < 1080 ? '0' + (t / 108) % 10 : rnd() & 0xFF);
+        u32 start = SCR + 0x1100 + (rnd() & 7), sign = SCR + 0x100, expo = (t & 1) ? SCR + 0x108 : 0;
+        fill_rand(SCR, 0x2000);
+        if (t % 9 == 4) for (u32 k = 1; k <= 3; k++) pp_st_u8(start - k, '0');   /* zero run before start */
+        put_str(start, dg);
+        u32 end = start + (u32)strlen(dg) - 1;
+        pp_st_u8(sign, (u8)((t % 3) == 0 ? '-' : (t % 3) == 1 ? 0 : '+'));
+        if (expo) pp_st_u32(expo, (u32)((s32)(rnd() % 600) - 300));
+        snprintf(ctx, sizeof ctx, "direct(__round_helper \"%s\" v=%.17g nd=%u exp=%s sign=%u)", dg, v, nd, expo ? "ptr" : "NULL", pp_ld_u8(sign));
+        PPArg r[6] = { AD(v), AI(expo), AI(start), AI(end), AI(nd), AI(sign) };
+        D("__round_helper", ctx, 6, "diiiii", r);
+    }
+}
+
 static void suite_gu(void)
 {
     char ctx[96];
@@ -774,7 +860,7 @@ int main(int argc, char **argv)
         memcpy(mipsi_mem, d, GC_RDRAM_SIZE);
         memset(mipsi_mem + GC_RDRAM_SIZE, 0, PP_SCRATCH_SIZE);
         bad += check_addrs();
-        suite_mem(); suite_printf(); suite_math(); suite_gu(); suite_os(); suite_hw_neutral();
+        suite_mem(); suite_printf(); suite_math(); suite_libm_fcvt(); suite_gu(); suite_os(); suite_hw_neutral();
         printf("direct: %d differentials on %s\n", g_ndirect, strrchr(base, '/') + 1);
     }
     if (casefile) run_captures(casefile, maxdumps);

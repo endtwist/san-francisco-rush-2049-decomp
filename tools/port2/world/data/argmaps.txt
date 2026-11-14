@@ -13,3 +13,5 @@ func_800D348C args=s0,s2,s3
 # func_80100D5C: IPA rectangle helper of the post-race screens; call sites (func_80100E58 / func_80102F30)
 # set a2 = colour bytes pointer, t1 = x, t2 = width, t3 = y, t4 = height (lbu ($a2) at entry; t1-t4 read later)
 func_80100D5C args=t1,t2,a2,t3,t4
+# draw_ui_element (batch 15): `lw v0,0(t0)` at entry, branches on t1 / t2 — IPA group (save-block check)
+draw_ui_element args=t0,t1,t2
