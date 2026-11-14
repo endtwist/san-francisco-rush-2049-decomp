@@ -31,3 +31,11 @@ audio_start	' + ' -> ' - ' line 26	the stored temp + 8 word 0x80149438 is overwr
 audio_start	' + 8)' -> ' + 12)' line 26	the stored temp + 8 word 0x80149438 is overwritten with 0 before return
 func_800B0A88	'pp_ld_s16(' -> 'pp_ld_u16(' line 35	s16 -> u16 of object handles, which are indices below the object count (never >= 32768)
 func_800B0A88	'pp_ld_s16(' -> 'pp_ld_u16(' line 34	s16 -> u16 of object handles, which are indices below the object count (never >= 32768)
+func_8008A3E4	' < ' -> ' <= ' line 18	clamp to 0: at the boundary (argument == 0) both versions store 0 (batch 15 lane G2, docs/112)
+func_8008A3E4	' < ' -> ' <= ' line 26	clamp to 0: at the boundary (argument == 0) both versions store 0 (batch 15 lane G2, docs/112)
+func_8008A3E4	' < ' -> ' <= ' line 35	clamp to screen size - 1: at the boundary (limit == argument) both versions store the same value (batch 15 lane G2, docs/112)
+func_8008A3E4	' < ' -> ' <= ' line 44	clamp to screen size - 1: at the boundary (limit == argument) both versions store the same value (batch 15 lane G2, docs/112)
+func_8008A46C	' < ' -> ' <= ' line 16	clip to the scissor minimum: at equality the coordinate is replaced by the same value (batch 15 lane G2, docs/112)
+func_8008A46C	' < ' -> ' <= ' line 20	clip to the scissor minimum: at equality the coordinate is replaced by the same value (batch 15 lane G2, docs/112)
+func_8008A46C	' > ' -> ' >= ' line 24	clip to the scissor maximum: at equality the coordinate is replaced by the same value (batch 15 lane G2, docs/112)
+dispatch_handler	'pp_ld_u8(' -> 'pp_ld_s8(' line 31	u8 -> s8 of colour bytes passed to func_800B7360, which masks every argument with andi 0xff (0x800B7370..88) before storing them with sb: identical behaviour (batch 15 lane G2, docs/112)
