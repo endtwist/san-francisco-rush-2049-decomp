@@ -6,13 +6,13 @@
  * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
 #include "pp_rt.h"
 
-static f64 pp_modf(f64 input, u32 ip);
+f64 pp_modf(f64 input, u32 ip);
 s32 pp_fcvt(u32 fp, u32 fmt0, u32 ap);
-static s32 pp___ecvt_internal(f64 number, s32 prec, s32 flags, u32 signp, s32 fmtch, u32 startp, u32 endp);
-static u32 pp___round_helper(f64 value, u32 exponent, u32 start, u32 end, u8 nextDigit, u32 sign);
+s32 pp___ecvt_internal(f64 number, s32 prec, s32 flags, u32 signp, s32 fmtch, u32 startp, u32 endp);
+u32 pp___round_helper(f64 value, u32 exponent, u32 start, u32 end, u8 nextDigit, u32 sign);
 static u32 pp___write_exponent(u32 output, s32 exponent, s32 format);
 
-static /* modf @ 0x800028A0: mechanically ported by port.py */
+/* modf @ 0x800028A0: mechanically ported by port.py */
 f64 pp_modf(f64 input, u32 ip)
 {
     {
@@ -51,6 +51,14 @@ f64 pp_modf(f64 input, u32 ip)
             }
     }
 }
+
+PPRet pp_thunk_modf(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    r.d = pp_modf((f64)a[0].v.d, (u32)a[1].v.i);
+    return r;
+}
+const PPPortInfo pp_info_modf = { "modf", 0x800028A0u, "di", 'd', 32, pp_thunk_modf, 'g' };
 
 /* fcvt @ 0x80002CD0: mechanically ported by port.py */
 s32 pp_fcvt(u32 fp, u32 fmt0, u32 ap)
@@ -497,7 +505,7 @@ PPRet pp_thunk_fcvt(const PPArg *a)
 }
 const PPPortInfo pp_info_fcvt = { "fcvt", 0x80002CD0u, "iii", 'i', 32, pp_thunk_fcvt, 'g' };
 
-static /* __ecvt_internal @ 0x80003C3C: mechanically ported by port.py */
+/* __ecvt_internal @ 0x80003C3C: mechanically ported by port.py */
 s32 pp___ecvt_internal(f64 number, s32 prec, s32 flags, u32 signp, s32 fmtch, u32 startp, u32 endp)
 {
     PP_FRAME(_fp, 24);
@@ -672,7 +680,15 @@ eformat:
     }
 }
 
-static /* __round_helper @ 0x80004674: mechanically ported by port.py */
+PPRet pp_thunk___ecvt_internal(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    r.i = (u32)(s32)pp___ecvt_internal((f64)a[0].v.d, (s32)a[1].v.i, (s32)a[2].v.i, (u32)a[3].v.i, (s32)a[4].v.i, (u32)a[5].v.i, (u32)a[6].v.i);
+    return r;
+}
+const PPPortInfo pp_info___ecvt_internal = { "__ecvt_internal", 0x80003C3Cu, "diiiiii", 'i', 32, pp_thunk___ecvt_internal, 'g' };
+
+/* __round_helper @ 0x80004674: mechanically ported by port.py */
 u32 pp___round_helper(f64 value, u32 exponent, u32 start, u32 end, u8 nextDigit, u32 sign)
 {
     PP_FRAME(_fp, 8);
@@ -727,6 +743,14 @@ u32 pp___round_helper(f64 value, u32 exponent, u32 start, u32 end, u8 nextDigit,
         return start;
     }
 }
+
+PPRet pp_thunk___round_helper(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    r.i = (u32)pp___round_helper((f64)a[0].v.d, (u32)a[1].v.i, (u32)a[2].v.i, (u32)a[3].v.i, (u8)a[4].v.i, (u32)a[5].v.i);
+    return r;
+}
+const PPPortInfo pp_info___round_helper = { "__round_helper", 0x80004674u, "diiiii", 'i', 32, pp_thunk___round_helper, 'g' };
 
 static /* __write_exponent @ 0x80004878: mechanically ported by port.py */
 u32 pp___write_exponent(u32 output, s32 exponent, s32 format)

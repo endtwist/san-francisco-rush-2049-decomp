@@ -381,13 +381,13 @@ validated functions meet it:
 | 0x800F7E30 | 7/7 |
 | 0x800F7E70 | 10/10 |
 | 0x800C55E4 | 9/9 |
-| 0x8010C7F4 | 64/97 = 66 % (`b_8010C7F4_mine_trigger`, cases C7F4_*, batch 12) |
+| 0x8010C7F4 | 93/97 = 96 % → V3 (`b_8010C7F4_mine_trigger`, cases C7F4_*, batch 12; designed states batch 15 lane G, test/cases4.c: was 64/97; 4 survivors = scratch sizes 12 -> 11 / 13, equivalent) |
 | 0x8010C974 | 133/160 = 83 % → V3 (`b_8010C974_bomb`, cases C974_*, batch 12) |
 | 0x8010D3C0 | 129/147 = 88 % → V3 (`b_8010D3C0_pickup`, cases D3C0_*, batch 12) |
 | 0x8038A408 | 135/158 = 85 % → V3 (`b_8038A408_scorch_place`, cases 8A408_*, batch 12) |
 | 0x8038A8CC | 17/17 = 100 % → V3 (`b_8038A8CC_scorch_reset`, cases A8CC_*, batch 12) |
-| 0x8038A95C | 21/34 = 62 % (`b_8038A95C_hud_release`, cases A95C_*, batch 12) |
-| 0x8038AA14 | 11/14 = 79 % (`b_8038AA14_lock_release`, cases AA14_*, batch 12) |
+| 0x8038A95C | 34/34 = 100 % → V3 (`b_8038A95C_hud_release`, cases A95C_*, batch 12; +0x104 arm cases batch 15 lane G, test/cases4.c: was 21/34) |
+| 0x8038AA14 | 14/14 = 100 % → V3 (`b_8038AA14_lock_release`, cases AA14_*, batch 12; first / last slot cases batch 15 lane G: was 11/14) |
 | 0x8038C910 | 60/72 = 83 % → V3 (`b_8038C910_hud_attach`, cases C910_*, batch 12) |
 | 0x8038CA24 | 80/86 = 93 % → V3 (`b_8038CA24_player_battle_reset`, cases CA24_*, batch 12) |
 | 0x8038D054 | 121/136 = 89 % → V3 (`b_8038D054_spawn_particle`, cases D054_*, batch 12) |
@@ -395,11 +395,11 @@ validated functions meet it:
 | 0x8038D200 | 109/117 = 93 % → V3 (`b_8038D200_place_object`, cases D200_*, batch 12) |
 | 0x8038D328 | 16/16 = 100 % → V3 (`b_8038D328_fx_create`, cases D328_*, batch 12) |
 | 0x8038D3A4 | 33/40 = 82 % → V3 (`b_8038D3A4_apply_damage`, cases D3A4_*, batch 12) |
-| 0x8038D498 | 123/158 = 78 % (`b_8038D498_sonic_ring`, cases D498_*, batch 12) |
+| 0x8038D498 | 154/158 = 97 % → V3 (`b_8038D498_sonic_ring`, cases D498_*, batch 12; exact-geometry cases batch 15 lane G: was 123/158; survivors = 3 scratch sizes (equivalent) + the `o - 4` operand read of the C-only scratch buffer) |
 | 0x8038D798 | 95/106 = 90 % → V3 (`b_8038D798_radial_damage`, cases D798_*, batch 13 lane C, docs/097) |
 | 0x8038E088 | 13/13 = 100 % → V3 (`b_8038E088_wrec_release_fx`, cases E088_*, batch 12) |
 | 0x8038F938 | 138/159 = 87 % → V3 (`b_8038F938_status_fx`, cases F938_*, batch 12) |
-| 0x803908D0 | 107/137 = 78 % (`b_803908D0_battle_init`, cases 908D0_*, batch 13 lane C; survivors equivalent by analysis, docs/097) |
+| 0x803908D0 | 119/137 = 87 % → V3 (`b_803908D0_battle_init`, cases 908D0_*, batch 13 lane C; bank-count / bank-0 cases batch 15 lane G: was 107/137; 18 survivors equivalent, see below) |
 | 0x80390F60 | 116/136 = 85 % → V3 (`b_80390F60_pickups_frame`, cases 90F60_*, batch 12) |
 | 0x8039133C | 68/78 = 87 % → V3 (`b_8039133C_pickup_setup`, cases 9133C_*, batch 12) |
 | 0x80391490 | 7/7 = 100 % → V3 (`b_80391490_counter_inc`, cases 91490_*, batch 12) |
@@ -422,6 +422,41 @@ validated functions meet it:
 | 0x8038E114 | 135/155 = 87 % → V3 (`b_8038E114_weapons_update`, cases E114_*, batch 13 lane C, docs/097) |
 | 0x8038F568 | 144/158 = 91 % → V3 (`b_8038F568_auto_aim`, cases F568_*, batch 13 lane C, docs/097) |
 | 0x8038FCE0 | 150/158 = 95 % → V3 (`b_8038FCE0_battle_frame`, cases FCE0_*, batch 13 lane C, docs/097) |
+
+**Batch 15 lane G** (test/cases4.c, 22 cases; mutate.py `--per 160 --seed 7`) moved the last five
+V2 rows above to V3. Each case starts from a real capture with written edits applied to both sides:
+
+- `0x8038A95C`: `fl_k0_007` is the one capture whose HUD has a live +0x104 handle, so the
+  release / -1 / +0x139 := 0xFF arm runs (P0, and the same handles moved to P1). The bytes that
+  off-by-one and negated-offset stores would hit are not 0xFF there.
+- `0x8038AA14`: live handles in player 1's lock-on slots 0 and 4 only (loop ends; p*268 vs p/268).
+- `0x8010C7F4`: P1's frame row 2 set to a unit axis, P1 position and blast point exact binary
+  values, so out.z is exactly 0 (front, tests `0 <=`) or a small negative for which every wrong
+  operand gives z >= 0. Owner poison: bytes +0x64, +0x66, obj-0x65 := 1 (= the victim), so a wrong
+  owner offset makes source == victim. Flag byte +4 gets bit 0 (catches mask 0xFFFC).
+- `0x8038D498`: ring centre and the target placed so d2 == R*R == 9 exactly, with the direction
+  exactly on an axis (then the one-ulp changes of 330000 / 66000 are exact), tier 1 (r = 0.75,
+  the 800-damage tier no capture reached), health 2000, an identity frame, nonzero car impulse
+  words, car +0x140 = -0.0 (catches the dropped store), hit mask bit 2 << car, owner-byte poison
+  (+3, +5, rec-4 := the target), and counts 0 / 1 with the owner moved to P1. The `o - 4` operand
+  survivor reads the word before the C's 12-byte impulse buffer, which lives in C-only scratch above
+  RDRAM (the ROM keeps the buffer in its frame); it is left alive rather than poisoning memory only
+  one side has.
+- `0x803908D0`: D_80140BDC is the **resource bank count** (46 in the battle captures), not a
+  language. Both lookups scan banks first..last with last clamped to BDC-1 when last >= BDC, and
+  every name lives in bank 34. BDC = 35 makes bank 34 the last bank (catches last = BDC-2, and,
+  with the neighbour byte 0x80140BDD := 10, a count read from BDD). Bank 34's entries copied into
+  bank 0 catch a first / lo of 1.
+
+Remaining survivors, all equivalent:
+
+- scratch sizes 12 -> 11 / 13 (7, in C7F4 and D498): `bx_scratch_alloc` rounds to 16.
+- 0x803908D0 (18): `(s8)(BDC-1) + 1` and `- 0` (8) give last >= BDC, which the callees clamp to
+  BDC-1 (for BDC >= 128 or 0 the true value is negative and also clamps). The 0x80092E2C
+  `complain` flag (2) only guards a DEBUG_PRINT compiled out of the byte-matched callee, and the
+  0x800B24EC err argument 1 -> 0 / 2 (4) selects empty branches. Loop bounds (4): the extra
+  0x80399B40 slot of the first loop is rewritten with the same lookup by the second loop, and
+  limits +-1 on the 4-byte strides visit the same slots.
 
 For `0x8038AA8C`, an earlier run without the player-2 cases killed 80 %.
 Most of its surviving mutants are equivalent:

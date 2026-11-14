@@ -159,6 +159,16 @@ def postpass(code, sym, fn, cand, mode):
     return hdr + code[code.index('#include "pp_rt.h"'):]
 
 
+def src_abs(cand):
+    """absolute source path. hand/ files are named relative to SFRush2049-decomp for the
+    headers (../tools/port2/vehicle/hand/X.c); that relative path is wrong when
+    SFRush2049-decomp is a symlink (git worktrees: '..' leaves through the link target),
+    so they are opened from this directory."""
+    if cand['kind'] == 'hand':
+        return os.path.join(HAND, os.path.basename(cand['path']))
+    return os.path.join(DECOMP, cand['path'])
+
+
 def gen_one(job):
     fn, k, cand = job
     d = os.path.join(BUILD, 'stage', fn['name'], 'c%d' % k)
@@ -166,7 +176,7 @@ def gen_one(job):
     os.makedirs(d)
     res = dict(cand, k=k, name=fn['name'], ok=False, mode='', err='')
     try:
-        text, base = T.stage(dict(cand), d)
+        text, base = T.stage(dict(cand, path=src_abs(cand)), d)
     except Exception as e:
         res['err'] = 'stage: %s' % e
         return res
@@ -175,7 +185,7 @@ def gen_one(job):
         P.SYMS = P.load_symbols()
     errs = []
     variants = []
-    inc = ['-I', d, '-I', os.path.join(DECOMP, 'include'), '-I', os.path.dirname(os.path.join(DECOMP, cand['path'])),
+    inc = ['-I', d, '-I', os.path.join(DECOMP, 'include'), '-I', os.path.dirname(src_abs(cand)),
            '-I', os.path.join(DECOMP, 'src')]
     drop = set()
     st = None

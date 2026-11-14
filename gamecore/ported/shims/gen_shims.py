@@ -21,6 +21,10 @@ judge, not this comment):
       __isinf/__isnan bodies (the only users) removed, so fcvt calls them
       through pp_call -> handwritten shims (shims.c) validated by the oracle.
     * local `enum {OCT,DEC,HEX,BIN} base;` -> int + file-scope enum.
+    * modf / __ecvt_internal / __round_helper (fcvt's same-TU callees) are
+      EXPORTED (port.py `only`, non-static + thunk + pp_info_NAME) so the shim
+      table registers them at their own ROM addresses (batch 15 lane G);
+      fcvt still calls them directly.
 
 Inputs are READ-ONLY (SFRush2049-decomp/, tools/port/, tools/port2/).
 Output: gamecore/ported/shims/gen/*.c (checked in; build output; never edit).
@@ -39,6 +43,9 @@ import port as P      # noqa: E402
 import triage as T    # noqa: E402
 
 # name, ROM address (asserted against symbol_addrs), source TU, true identity note
+# EXPORT: per-job extra same-TU functions emitted non-static with their own pp_info_NAME
+# (registered in shims.c at their own addresses; validated by shim_oracle.c direct suites)
+EXPORT = {'fcvt': ['modf', '__ecvt_internal', '__round_helper']}
 JOBS = [
     ('memset',              0x80002790, 'src/rom/lib_3390.c', 'libc memset'),
     ('memchr',              0x80002730, 'src/rom/lib_3330.c', 'libc memchr (callee of fcvt)'),
@@ -122,6 +129,10 @@ def main():
             print('FAIL %s: symbol_addrs says %s, table says 0x%08X' % (name, hex(sa) if sa else None, addr))
             bad += 1
             continue
+        if any(not P.SYMS.get(x) for x in EXPORT.get(name, ())):
+            print('FAIL %s: an EXPORT name is missing from symbol_addrs' % name)
+            bad += 1
+            continue
         d = os.path.join(scr, name)
         os.makedirs(d)
         text, nm = T.stage(dict(kind='matched_c', path=src, sym=name, key=name), d)
@@ -131,7 +142,7 @@ def main():
         open(f, 'w').write(text)
         tmp = os.path.join(d, 'out.c')
         try:
-            P.port(f, tmp, only=[name], scratch=d)
+            P.port(f, tmp, only=[name] + EXPORT.get(name, []), scratch=d)
         except P.Unsupported as e:
             print('FAIL %s: %s' % (name, str(e)[:300]))
             bad += 1

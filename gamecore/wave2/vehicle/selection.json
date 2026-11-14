@@ -5,12 +5,12 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 1,
-    "kind": "attempt",
+    "k": 0,
+    "kind": "hand",
     "mode": "sliced",
     "note": "",
     "pass": 0,
-    "path": "work/game/physics/AdjustSpeed/base.c",
+    "path": "../tools/port2/vehicle/hand/AdjustSpeed.c",
     "sym": "AdjustSpeed",
     "total": 0,
     "verdict": "UNTESTED"
@@ -23,6 +23,19 @@
     "mode": "sliced",
     "note": "",
     "pass": 0,
+    "path": "work/game/physics/AdjustSpeed/base.c",
+    "sym": "AdjustSpeed",
+    "total": 0,
+    "verdict": "UNTESTED"
+   },
+   {
+    "cases": 0,
+    "invalid": 0,
+    "k": 3,
+    "kind": "attempt",
+    "mode": "sliced",
+    "note": "",
+    "pass": 0,
     "path": "work/game/physics/physics_velocities_P/base.c",
     "sym": "physics_velocities_P",
     "total": 0,
@@ -31,7 +44,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 3,
+    "k": 4,
     "kind": "attempt",
     "mode": "sliced",
     "note": "",
@@ -44,7 +57,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 4,
+    "k": 5,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -57,7 +70,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 5,
+    "k": 6,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -70,7 +83,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 6,
+    "k": 7,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -83,7 +96,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 7,
+    "k": 8,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -96,7 +109,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 8,
+    "k": 9,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -109,7 +122,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 9,
+    "k": 10,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -122,7 +135,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 10,
+    "k": 11,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -135,7 +148,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 11,
+    "k": 12,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -148,7 +161,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 12,
+    "k": 13,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -161,7 +174,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 13,
+    "k": 14,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -174,7 +187,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 14,
+    "k": 15,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -187,7 +200,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 15,
+    "k": 16,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -200,7 +213,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 16,
+    "k": 17,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -213,7 +226,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 17,
+    "k": 18,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -226,7 +239,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 18,
+    "k": 19,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -239,7 +252,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 19,
+    "k": 20,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -252,7 +265,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 20,
+    "k": 21,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -265,7 +278,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 21,
+    "k": 22,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -278,7 +291,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 22,
+    "k": 23,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -291,7 +304,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 23,
+    "k": 24,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -304,7 +317,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 24,
+    "k": 25,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -317,7 +330,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 25,
+    "k": 26,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -330,7 +343,7 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 26,
+    "k": 27,
     "kind": "attempt+",
     "mode": "sliced",
     "note": "",
@@ -341,7 +354,19 @@
     "verdict": "UNTESTED"
    }
   ],
-  "chosen": null,
+  "chosen": {
+   "cases": 0,
+   "invalid": 0,
+   "k": 0,
+   "kind": "hand",
+   "mode": "sliced",
+   "note": "",
+   "pass": 0,
+   "path": "../tools/port2/vehicle/hand/AdjustSpeed.c",
+   "sym": "AdjustSpeed",
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
   "size": 784
  },
  "MaxPathZeroControls": {
@@ -1613,12 +1638,12 @@
    {
     "cases": 0,
     "invalid": 0,
-    "k": 1,
-    "kind": "attempt",
+    "k": 0,
+    "kind": "hand",
     "mode": "sliced",
     "note": "",
     "pass": 0,
-    "path": "work/game/physics/drone_set_catchup/base.c",
+    "path": "../tools/port2/vehicle/hand/drone_set_catchup.c",
     "sym": "drone_set_catchup",
     "total": 0,
     "verdict": "UNTESTED"
@@ -1631,13 +1656,38 @@
     "mode": "sliced",
     "note": "",
     "pass": 0,
+    "path": "work/game/physics/drone_set_catchup/base.c",
+    "sym": "drone_set_catchup",
+    "total": 0,
+    "verdict": "UNTESTED"
+   },
+   {
+    "cases": 0,
+    "invalid": 0,
+    "k": 3,
+    "kind": "attempt",
+    "mode": "sliced",
+    "note": "",
+    "pass": 0,
     "path": "cloud/work/game_C88/drone_set_catchup.c",
     "sym": "drone_set_catchup",
     "total": 0,
     "verdict": "UNTESTED"
    }
   ],
-  "chosen": null,
+  "chosen": {
+   "cases": 0,
+   "invalid": 0,
+   "k": 0,
+   "kind": "hand",
+   "mode": "sliced",
+   "note": "",
+   "pass": 0,
+   "path": "../tools/port2/vehicle/hand/drone_set_catchup.c",
+   "sym": "drone_set_catchup",
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
   "size": 852
  },
  "drone_target_update": {
@@ -4613,11 +4663,11 @@
     "cases": 0,
     "invalid": 0,
     "k": 0,
-    "kind": "attempt",
+    "kind": "hand",
     "mode": "sliced",
     "note": "",
     "pass": 0,
-    "path": "work/game/race/stat_race_start/base.c",
+    "path": "../tools/port2/vehicle/hand/stat_race_start.c",
     "sym": "stat_race_start",
     "total": 0,
     "verdict": "UNTESTED"
@@ -4630,7 +4680,7 @@
     "mode": "sliced",
     "note": "",
     "pass": 0,
-    "path": "cloud/work/near_miss_B73/stat_race_start_dest.c",
+    "path": "work/game/race/stat_race_start/base.c",
     "sym": "stat_race_start",
     "total": 0,
     "verdict": "UNTESTED"
@@ -4643,7 +4693,7 @@
     "mode": "sliced",
     "note": "",
     "pass": 0,
-    "path": "cloud/work/near_miss_B73/stat_race_start_intloops.c",
+    "path": "cloud/work/near_miss_B73/stat_race_start_dest.c",
     "sym": "stat_race_start",
     "total": 0,
     "verdict": "UNTESTED"
@@ -4652,11 +4702,11 @@
     "cases": 0,
     "invalid": 0,
     "k": 3,
-    "kind": "attempt+",
+    "kind": "attempt",
     "mode": "sliced",
     "note": "",
     "pass": 0,
-    "path": "cloud/work/near_miss_B73/stat_race_start_intloops_O2.c",
+    "path": "cloud/work/near_miss_B73/stat_race_start_intloops.c",
     "sym": "stat_race_start",
     "total": 0,
     "verdict": "UNTESTED"
@@ -4669,13 +4719,38 @@
     "mode": "sliced",
     "note": "",
     "pass": 0,
+    "path": "cloud/work/near_miss_B73/stat_race_start_intloops_O2.c",
+    "sym": "stat_race_start",
+    "total": 0,
+    "verdict": "UNTESTED"
+   },
+   {
+    "cases": 0,
+    "invalid": 0,
+    "k": 5,
+    "kind": "attempt+",
+    "mode": "sliced",
+    "note": "",
+    "pass": 0,
     "path": "cloud/work/near_miss_B73/stat_race_start_native.c",
     "sym": "stat_race_start",
     "total": 0,
     "verdict": "UNTESTED"
    }
   ],
-  "chosen": null,
+  "chosen": {
+   "cases": 0,
+   "invalid": 0,
+   "k": 0,
+   "kind": "hand",
+   "mode": "sliced",
+   "note": "",
+   "pass": 0,
+   "path": "../tools/port2/vehicle/hand/stat_race_start.c",
+   "sym": "stat_race_start",
+   "total": 0,
+   "verdict": "UNTESTED"
+  },
   "size": 1068
  },
  "suspension_setup": {
