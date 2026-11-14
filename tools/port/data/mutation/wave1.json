@@ -1432,6 +1432,27 @@
 "src": "gamecore/ported/gen/physics/car_damage_visual.c",
 "src_sha": "5a7c6b4f1bb3e1f8e60952cc36ff0db119f63f2df05cfb3ae741f48eb303f369"
 },
+"car_gear_shift": {
+"code_lines": 14,
+"equivalent": 1,
+"executed_lines": 14,
+"killed": 6,
+"log": [
+"' + ' -> ' - ' line 20: killed",
+"' < ' -> ' <= ' line 18: SURVIVED",
+"' + ' -> ' - ' line 20: killed",
+"' + 20 /*.key*/)' -> ' + 24 /*.key*/)' line 20: killed",
+"' * ' -> ' + ' line 20: killed",
+"' + ' -> ' - ' line 20: EQUIVALENT (identical object)",
+"' + 0 /*.base*/)' -> ' + 4 /*.base*/)' line 20: killed",
+"' + ' -> ' - ' line 20: killed"
+],
+"mutants": 7,
+"sites_executed": 13,
+"sites_total": 13,
+"src": "gamecore/ported/gen/physics/car_gear_shift.c",
+"src_sha": "4e3bc15257b4d9e02139bf7e1adf44f3294a326159bf4095213625cebdfe0d64"
+},
 "car_lights_render": {
 "code_lines": 23,
 "equivalent": 1,
@@ -5190,6 +5211,27 @@
 "src": "gamecore/ported/gen/physics/func_800AB528.c",
 "src_sha": "d6bdae8e2a43a02e8a26dbff69cd3adace3ab6ccbdc304b452f50804903d3652"
 },
+"func_800AB53C": {
+"code_lines": 21,
+"equivalent": 3,
+"executed_lines": 21,
+"killed": 4,
+"log": [
+"' + ' -> ' - ' line 22: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 24: EQUIVALENT (identical object)",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 27: killed",
+"' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 25: killed",
+"' < ' -> ' <= ' line 28: SURVIVED",
+"' + ' -> ' - ' line 30: killed",
+"' + 0)' -> ' + 4)' line 22: killed"
+],
+"mutants": 5,
+"sites_executed": 84,
+"sites_total": 84,
+"src": "gamecore/ported/gen/physics/func_800AB53C.c",
+"src_sha": "1b9f95477c3cd1d87d874886bc2009f6fe746337308b325790766126c22c89f0"
+},
 "func_800AB638": {
 "code_lines": 14,
 "equivalent": 1,
@@ -6073,7 +6115,7 @@
 "code_lines": 9,
 "equivalent": 1,
 "executed_lines": 9,
-"killed": 4,
+"killed": 5,
 "log": [
 "' + ' -> ' - ' line 20: killed",
 "' + ' -> ' - ' line 16: killed",
@@ -6081,7 +6123,7 @@
 "' + 1)' -> ' + 5)' line 16: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 18: SURVIVED",
 "' == ' -> ' != ' line 16: killed",
-"' + ' -> ' - ' line 18: SURVIVED",
+"' + ' -> ' - ' line 18: killed",
 "' + ' -> ' - ' line 16: SURVIVED"
 ],
 "mutants": 7,
@@ -8569,20 +8611,20 @@
 "func_800E627C": {
 "code_lines": 53,
 "equivalent": 0,
-"executed_lines": 37,
+"executed_lines": 53,
 "killed": 5,
 "log": [
 "' < ' -> ' <= ' line 51: SURVIVED",
-"' + ' -> ' - ' line 25: SURVIVED",
+"' + ' -> ' - ' line 25: killed",
 "' != ' -> ' == ' line 20: killed",
+"' < ' -> ' <= ' line 35: SURVIVED",
+"' - ' -> ' + ' line 37: killed",
 "' < ' -> ' <= ' line 56: SURVIVED",
 "' + ' -> ' - ' line 64: killed",
-"' != ' -> ' == ' line 60: killed",
-"' * ' -> ' + ' line 48: killed",
-"' + ' -> ' - ' line 26: killed"
+"' != ' -> ' == ' line 60: killed"
 ],
 "mutants": 8,
-"sites_executed": 38,
+"sites_executed": 42,
 "sites_total": 42,
 "src": "gamecore/ported/gen/input/func_800E627C.c",
 "src_sha": "df4dd4f7717584745edecc0f3c27e035925de13cc76cc0c9b5fbe098b0e87eb7"
@@ -11711,13 +11753,13 @@
 "code_lines": 63,
 "equivalent": 2,
 "executed_lines": 60,
-"killed": 2,
+"killed": 3,
 "log": [
 "' < ' -> ' <= ' line 106: SURVIVED",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 97: EQUIVALENT (identical object)",
 "' < ' -> ' <= ' line 95: SURVIVED",
 "' + ' -> ' - ' line 83: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 112: SURVIVED",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 112: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 108: EQUIVALENT (identical object)",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 118: SURVIVED",
 "' != ' -> ' == ' line 84: killed"
@@ -11795,15 +11837,15 @@
 "code_lines": 16,
 "equivalent": 0,
 "executed_lines": 16,
-"killed": 2,
+"killed": 5,
 "log": [
-"'0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)' line 147: SURVIVED",
+"'0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)' line 147: killed",
 "' + ' -> ' - ' line 153: SURVIVED",
-"' + ' -> ' - ' line 157: SURVIVED",
+"' + ' -> ' - ' line 157: killed",
 "' >= ' -> ' > ' line 156: SURVIVED",
 "' + ' -> ' - ' line 155: killed",
 "' + ' -> ' - ' line 154: SURVIVED",
-"' + ' -> ' - ' line 158: SURVIVED",
+"' + ' -> ' - ' line 158: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 153: killed"
 ],
 "mutants": 8,

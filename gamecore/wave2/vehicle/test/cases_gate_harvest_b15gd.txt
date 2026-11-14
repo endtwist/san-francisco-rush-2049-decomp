@@ -33,3 +33,5 @@ diros track_collision_setup ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0 
 diros finish_state_alt ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=b:80114728:00,b:80157244:00,w:80138870:00000001  # first call (menu set up), then state 1
 diros finish_state_alt ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz patch=b:80114728:01,b:80157244:00,w:80138870:00000002,w:8015694C:00000001  # state 2 with button bits 0..2
 diros finish_state_alt ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz patch=b:80114728:01,b:80157244:00,w:80138870:00000002,w:8015694C:00000000  # state 2, no buttons
+capture entity_physics_update ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800B0868 8 patch=w:801170FC:00000001  # 0x801170FC set: return at once
+capture entity_physics_update ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800B0868 8 regs=a1:00000000  # update flag 0 (a1)
