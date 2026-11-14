@@ -394,3 +394,10 @@ the sprintf shim) and the DEFLATE decompression library (the cartridge-decompres
 the host loading pre-extracted resources). It never applies to game logic. Caveat recorded with the decision:
 the 11 DEFLATE internals on the in-game path that inflates saved ghost data from RAM (through 0x8000697C) stay
 not done until they are ported or replaced (docs/106).
+
+### Owner decision (2026-11-14, batch 15): never-taken jump-table range guards are excluded
+
+A compiler jump-table range guard (`sltiu` + branch to the default arm) whose out-of-range outcome no caller can
+produce (every caller passes an in-range selector, shown from the call sites) is excluded like the never-taken
+exits of constant-trip loops: a `written` row in tools/port/data/hwonly.tsv with the proof. First case:
+func_800CCB40 0x800CCB44 (selector < 41 from all three callers, docs/108).
