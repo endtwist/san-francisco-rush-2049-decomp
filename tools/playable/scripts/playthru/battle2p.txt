@@ -182,7 +182,10 @@ hold 1 005000A0
 wait 300
 release
 phase battle_end
-waitstate 2000000 600
+# batch 14 (docs/105): the emulator session times out here too (dumps/b13a/emu/battle2p/trace.log: "TIMEOUT line 195:
+# waitstate 2000000 600"): the scripted fight does not end the battle, the session then quits through the pause menu.
+# A plain wait of the same 600 fields keeps the emulator's timeline without claiming a screen that never comes.
+wait 600
 shot battle_end
 phase pause_quit
 @include _pause_quit.inc

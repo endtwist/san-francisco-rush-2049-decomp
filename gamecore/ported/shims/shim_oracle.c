@@ -384,6 +384,30 @@ static void suite_mem(void)
         PPArg m[3] = { AI(src), AI(pp_ld_u8(src + (n ? rnd() % n : 0)) | (t & 1 ? 0x100 : 0)), AI((s32)n - (t % 5 == 0)) };
         D("memchr", ctx, 3, "iii", m);
     }
+    /* bcopy / bcmp (batch 14, docs/105): every length 0..40 then random ones, every alignment pair, the copy
+     * direction cases (dst below src, dst inside [src, src + n), dst at / past the end, dst == src) with
+     * overlapping and disjoint ranges; bcmp on equal ranges with one byte changed at every position class */
+    for (int t = 0; t < 400; t++) {
+        u32 n = t < 41 ? (u32)t : (rnd() % 700);
+        u32 src = SCR + 0x2000 + (rnd() & 0x3F), dst;
+        switch (t % 6) {
+        case 0: dst = SCR + 0x5000 + (rnd() & 0x3F); break;                 /* disjoint, above */
+        case 1: dst = src - (rnd() % (n + 8)) - 1; break;                   /* below, overlapping when close */
+        case 2: dst = src + 1 + (n ? rnd() % n : 0); break;                 /* inside: backward copy */
+        case 3: dst = src + n; break;                                       /* just past the end: forward */
+        case 4: dst = src; break;
+        default: dst = src + ((rnd() & 3) << 2) - 8; break;                  /* same alignment, near */
+        }
+        fill_rand(SCR, 0x8000);
+        snprintf(ctx, sizeof ctx, "direct#%d(case %d,src&3=%u,dst&3=%u,n=%u)", t, t % 6, src & 3, dst & 3, n);
+        PPArg b[3] = { AI(src), AI(dst), AI(n) };
+        D("bcopy", ctx, 3, "iii", b);
+        u32 a2 = SCR + 0x6000 + (rnd() & 0x3F);
+        for (u32 i = 0; i < n; i++) pp_st_u8(a2 + i, pp_ld_u8(src + i));
+        if (t % 3 && n) pp_st_u8(a2 + (t % 7 == 0 ? 0 : t % 7 == 1 ? n - 1 : rnd() % n), (u8)(pp_ld_u8(src) ^ (1u << (t & 7))) );
+        PPArg c[3] = { AI(src), AI(a2), AI(t % 37 == 5 ? (u32)-(s32)(rnd() & 0xF) : n) };
+        D("bcmp", ctx, 3, "iii", c);
+    }
 }
 
 static void put_str(u32 a, const char *s) { size_t n = strlen(s) + 1; for (size_t i = 0; i < n; i++) pp_st_u8(a + (u32)i, (u8)s[i]); }
@@ -590,8 +614,9 @@ static void suite_os(void)
  * RDRAM byte (mipsi drops MMIO, COP0 writes are ignored). */
 static void suite_hw_neutral(void)
 {
-    static const char *names[] = { "osSetGlobalIntMask", "__osDisableInt", "__osRestoreInt", "osWritebackDCache" };
-    for (int i = 0; i < 4; i++) {
+    static const char *names[] = { "osSetGlobalIntMask", "__osDisableInt", "__osRestoreInt", "osWritebackDCache",
+                                   "__osSpGetStatus" };
+    for (int i = 0; i < (int)(sizeof names / sizeof names[0]); i++) {
         const PPShim *s = pp_shim_lookup_name(names[i]);
         if (!s || !in_filter(s->name)) continue;
         for (int t = 0; t < 8; t++) {

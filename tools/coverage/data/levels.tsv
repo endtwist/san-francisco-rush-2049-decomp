@@ -177,8 +177,8 @@ static	0x8000D0C4	__osEnqueueThread	REPLACED	replaced.tsv: gamecore/boot/boot_os
 static	0x8000D10C	__osPopThread	PLATFORM	libultra, docs/056 sec. 9	18475268	-	counter
 static	0x8000D11C	__osDispatchThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	11583842	-	counter
 static	0x8000D298	__osExceptionPanic	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-
-static	0x8000D2A0	bzero_alt	UNPORTED	-	0	-	blind-spot (docs/083 class f)
-static	0x8000D2B0	bcopy	UNPORTED	-	553263	-	counter
+static	0x8000D2A0	bzero_alt	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	blind-spot (docs/083 class f)
+static	0x8000D2B0	bcopy	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	553263	-	counter
 static	0x8000D5C0	osVirtualToPhysical	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	5643769	-	counter
 static	0x8000D640	__osSpSetStatus	REPLACED	replaced.tsv: inside osDpWait, osViModeNtscLan1, osViModeNtscLpn1 (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1095066	-	counter
 static	0x8000D650	__osSpSetPc	REPLACED	replaced.tsv: inside osViModeNtscLan1 (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter
@@ -230,7 +230,7 @@ static	0x8000F124	__osGetId	PLATFORM	libultra, docs/056 sec. 9	0	-	-
 static	0x8000F2D0	osPfsReadWriteFile_pages	PLATFORM	libultra, docs/056 sec. 9	963	-	counter
 static	0x8000F3A4	__osPfsRWInode	PLATFORM	libultra, docs/056 sec. 9	220	-	counter
 static	0x8000F680	__osContRamWrite	UNTESTED	report:wave2/musyx	1204	-	counter
-static	0x8000F8D0	bcmp	UNPORTED	-	1021	-	counter
+static	0x8000F8D0	bcmp	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	1021	-	counter
 static	0x8000F9F0	__osContAddressCrc	PLATFORM	libultra, docs/056 sec. 9	5461	-	counter
 static	0x8000FAC0	__osContDataCrc	PLATFORM	libultra, docs/056 sec. 9	5453	-	counter
 static	0x8000FB60	__osAiDeviceBusy	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	704857	-	counter
@@ -1164,7 +1164,7 @@ game	0x800B4200	slot_state_setup	V1	report:wave2/ui	1983231	-	counter
 game	0x800B42E8	func_800B42E8	EMPTY	report:wave1	0	a	-
 game	0x800B42F0	object_create	NOMUT	report:wave2/ui	196897	-	counter
 game	0x800B4360	sprintf_wrapper / fcvt_wrapper	V3	lane:docs/096-lane-b-evidence.md:169	403119	-	counter
-game	0x800B438C	voice_stop	UNTESTED	report:wave2/musyx	28	-	counter
+game	0x800B438C	voice_stop	V3	lane:docs/105-post-race-ports.md:40	28	-	counter
 game	0x800B45B4	func_800B45B4	EMPTY	report:wave1	0	a	-
 game	0x800B45BC	sound_handles_clear	V3	report:wave1	147	-	counter
 game	0x800B466C	format_string_parse	V3	report:wave1	15270	-	counter
@@ -1815,16 +1815,16 @@ game	0x80100D24	func_80100D24	NOOUT	report:wave1	73428	-	counter
 game	0x80100D30	callback_init	V3	report:wave1	0	-	-
 game	0x80100D5C	func_80100D5C	V3	report:wave2/world	128553	-	counter
 game	0x80100E58	results_standings_race_draw	LANE	lane:gamecore/frontend/fe10_ptres.c	10370	-	counter
-game	0x80101904	func_80101904	UNPORTED	-	1684	-	counter
+game	0x80101904	func_80101904	V3	lane:docs/105-post-race-ports.md:43	1684	-	counter
 game	0x80101D84	func_80101D84	V3	report:wave2/ui	458	-	counter
 game	0x8010221C	func_8010221C	V3	report:wave2/world	14196	-	counter
-game	0x80102448	func_80102448	UNPORTED	-	612	-	counter
+game	0x80102448	func_80102448	V3	lane:docs/105-post-race-ports.md:42	612	-	counter
 game	0x80102980	func_80102980	UNPORTED	-	0	-	-
 game	0x80102F30	results_laptimes_draw	LANE	lane:gamecore/frontend/fe10_ptres.c	16584	-	counter
 game	0x80103D28	func_80103D28	UNPORTED	-	0	-	-
 game	0x801046FC	func_801046FC	UNPORTED	-	0	a	-
-game	0x80104704	func_80104704	UNPORTED	-	8539	-	counter
-game	0x80104A58	highscore_entry_anim	UNPORTED	-	0	-	blind-spot (docs/083 class f)
+game	0x80104704	func_80104704	V3	lane:docs/105-post-race-ports.md:41	8539	-	counter
+game	0x80104A58	highscore_entry_anim	V3	lane:docs/105-post-race-ports.md:49	0	-	blind-spot (docs/083 class f)
 game	0x80104B14	func_80104B14	UNPORTED	-	0	-	-
 game	0x80105480	func_80105480	V1	report:wave2/world	8345	-	counter
 game	0x80105B74	func_80105B74	V3	report:wave1	85030	-	counter
@@ -1856,7 +1856,7 @@ game	0x8010B560	state_update_global	V3	report:wave1	23	-	counter
 game	0x8010B5D0	func_8010B5D0	V1	report:wave2/world	4502	-	counter
 game	0x8010B7FC	func_8010B7FC	V1	report:wave2/world	3432	-	counter
 game	0x8010B9C8	func_8010B9C8	V3	report:wave2/loop	882	-	counter
-game	0x8010BC84	func_8010BC84	UNPORTED	-	188	-	counter
+game	0x8010BC84	func_8010BC84	V3	lane:docs/105-post-race-ports.md:44	188	-	counter
 game	0x8010C02C	func_8010C02C	V2	report:wave1	960577	-	counter
 game	0x8010C2E4	func_8010C2E4	V1	report:wave1	121820	-	counter
 game	0x8010C448	func_8010C448	V3	report:wave1	324	-	counter
@@ -2085,7 +2085,7 @@ ovl1	0x803A5358	fe_md_cheats_draw	V3	lane:docs/076-select-track-car-select.md:29
 ovl1	0x803A5658	func_803A5658	UNPORTED	-	0	-	-
 ovl1	0x803A5938	func_803A5938	UNPORTED	-	0	a	-
 ovl1	0x803A5940	func_803A5940	UNPORTED	-	0	a	-
-ovl1	0x803A5948	func_803A5948	UNPORTED	-	81	-	counter
+ovl1	0x803A5948	fe_cir_draw	V3	lane:docs/105-post-race-ports.md:45	81	-	counter
 ovl1	0x803A6A28	func_803A6A28	V3	lane:docs/096-lane-b-evidence.md:115	2700	-	counter
 ovl1	0x803A6B50	fe_md_mode_draw	V3	lane:docs/076-select-track-car-select.md:294	1731	-	counter
 ovl1	0x803A6F14	func_803A6F14	UNPORTED	-	0	a	-

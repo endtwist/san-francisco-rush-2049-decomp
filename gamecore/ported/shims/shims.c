@@ -44,6 +44,31 @@ void pp_shim_bzero(u32 p, s32 n)
     pp_zero(p, (u32)n);
 }
 
+/* bcopy 0x8000D2B0 (src, dst, n) -> dst (batch 14, docs/105): n == 0 or src == dst: nothing. The ROM copies
+ * forward when dst < src or dst >= src + n (signed compares of the virtual addresses: `slt`, `add`), else backward
+ * from the end; the forward copy uses byte / halfword / word blocks when src and dst share their alignment, which
+ * never reads a byte it has already overwritten (dst < src), so every path leaves the bytes a byte-wise copy in the
+ * same direction leaves. n < 0 makes the ROM's byte loop run until the address wraps (the game would crash): fault. */
+u32 pp_shim_bcopy(u32 src, u32 dst, s32 n)
+{
+    if (n == 0 || src == dst) return dst;
+    if (n < 0) pp_fault("bcopy: negative length (the ROM's byte loop runs off the end of memory)", 0x8000D2B0u);
+    if ((s32)dst < (s32)src || !((s32)dst < (s32)(src + (u32)n)))
+        for (u32 i = 0; i < (u32)n; i++) pp_st_u8(dst + i, pp_ld_u8(src + i));
+    else
+        for (u32 i = (u32)n; i-- > 0;) pp_st_u8(dst + i, pp_ld_u8(src + i));
+    return dst;
+}
+
+/* bcmp 0x8000F8D0 (a, b, n): 0 when the first n bytes are equal (or n <= 0), else 1. The ROM compares partial words
+ * (lwl), words, unaligned words (lwl/lwr) and bytes; each step compares exactly the bytes it covers. */
+s32 pp_shim_bcmp(u32 a, u32 b, s32 n)
+{
+    for (s32 i = 0; i < n; i++)
+        if (pp_ld_u8(a + (u32)i) != pp_ld_u8(b + (u32)i)) return 1;
+    return 0;
+}
+
 /* __isinf 0x80002BF0 / __isnan 0x80002C60: the ROM's bodies clear the
  * exponent of an all-ones-exponent double and compare with 0.0, so the
  * names are swapped relative to their meaning:
@@ -285,6 +310,8 @@ s32 pp_shim_osPiStartDma(u32 mb, s32 pri, s32 dir, u32 devAddr, u32 vAddr, u32 n
  * ==================================================================== */
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 static PPRet t_bzero(const PPArg *a) { RET0; pp_shim_bzero(a[0].v.i, (s32)a[1].v.i); return r; }
+static PPRet t_bcopy(const PPArg *a) { RET0; r.i = pp_shim_bcopy(a[0].v.i, a[1].v.i, (s32)a[2].v.i); return r; }
+static PPRet t_bcmp(const PPArg *a) { RET0; r.i = (u32)pp_shim_bcmp(a[0].v.i, a[1].v.i, (s32)a[2].v.i); return r; }
 static PPRet t_isinf(const PPArg *a) { RET0; r.i = (u32)pp_shim_isinf(a[0].v.d); return r; }
 static PPRet t_isnan(const PPArg *a) { RET0; r.i = (u32)pp_shim_isnan(a[0].v.d); return r; }
 static PPRet t_viUpdateTime(const PPArg *a) { RET0; (void)a; pp_shim_viUpdateTime(); return r; }
@@ -328,6 +355,12 @@ static PPRet h_motorstart(const PPArg *a) { (void)a; return hw(0x8000A194u,
     "osMotorStart/Stop: rumble pak over SI — hardware-only, returns PFS_ERR_NOPACK=1 (docs/060)", 1); }
 static PPRet h_pfsdelete(const PPArg *a) { (void)a; return hw(0x8000A520u,
     "osPfsDeleteFile: controller pak over SI — hardware-only, returns PFS_ERR_NOPACK=1 (docs/060)", 1); }
+/* 0x8000D2A0 (inventory name "bzero_alt"; really __osSpGetStatus: `lw v0, SP_STATUS_REG`, its only caller is
+ * osSpTaskYielded, which the boot layer replaces, gamecore/boot/boot_os.c): the host has no RSP status
+ * register. It reports SP_STATUS_HALT (1): halted, never YIELDED (0x100) or TASKDONE (0x80), as the host's
+ * osSpTaskYielded assumes (tasks complete atomically). Batch 14, docs/105. */
+static PPRet h_spgetstatus(const PPArg *a) { (void)a; return hw(0x8000D2A0u,
+    "__osSpGetStatus (inventory bzero_alt): SP_STATUS_REG hardware — returns SP_STATUS_HALT=1 (docs/105)", 1); }
 
 #define INFO(var, nm, addr, sig, ret, fn, org) \
     static const PPPortInfo var = { nm, addr, sig, ret, 32, fn, org };
@@ -355,6 +388,9 @@ INFO(i_cinit,   "__osContBuildPacket", 0x80009450u, "iii", 'i', h_continit, 'w')
 INFO(i_minit,   "osMotorInit",         0x80009F20u, "ii",  'i', h_motorinit, 'w')
 INFO(i_mstart,  "osMotorStart",        0x8000A194u, "iii", 'i', h_motorstart, 'w')
 INFO(i_pfsdel,  "osPfsDeleteFile",     0x8000A520u, "iii", 'i', h_pfsdelete, 'w')
+INFO(i_spst,    "__osSpGetStatus",     0x8000D2A0u, "",    'i', h_spgetstatus, 'w')
+INFO(i_bcopy,   "bcopy",               0x8000D2B0u, "iii", 'i', t_bcopy, 's')
+INFO(i_bcmp,    "bcmp",                0x8000F8D0u, "iii", 'i', t_bcmp, 's')
 
 /* generated (gen/NAME.c) */
 extern const PPPortInfo pp_info_osScAddClient, pp_info_viDeadlinePassed, pp_info_update_viewport,
@@ -404,8 +440,11 @@ const PPShim pp_shim_table[] = {
     { 0x8000BE50u, "osPfsReAllocate",     "osGetThreadPri",                       'a', &pp_info_osPfsReAllocate, NULL },
     { 0x8000C4B0u, "__osDisableInt",      NULL,                                   'h', &i_dis, NULL },
     { 0x8000C520u, "__osRestoreInt",      NULL,                                   'h', &i_res, NULL },
+    { 0x8000D2A0u, "__osSpGetStatus",     "inventory bzero_alt; SP_STATUS_HALT",  'h', &i_spst, NULL },
+    { 0x8000D2B0u, "bcopy",               "memmove-equivalent, returns dst",      'a', &i_bcopy, NULL },
     { 0x8000D5C0u, "osVirtualToPhysical", NULL,                                   'a', &i_v2p, NULL },
     { 0x8000E3C0u, "sqrtf",               "libm sqrt.s",                          'a', &i_sqrtf, NULL },
+    { 0x8000F8D0u, "bcmp",                "0 equal / 1 differ",                   'a', &i_bcmp, NULL },
 };
 const int pp_shim_count = (int)(sizeof pp_shim_table / sizeof pp_shim_table[0]);
 

@@ -82,6 +82,8 @@ s32 pp_shim_post_event(u32 e);
 
 /* handwritten 'a' shims, callable directly */
 void pp_shim_bzero(u32 p, s32 n);
+u32  pp_shim_bcopy(u32 src, u32 dst, s32 n);   /* ROM 0x8000D2B0, returns dst (batch 14, docs/105) */
+s32  pp_shim_bcmp(u32 a, u32 b, s32 n);        /* ROM 0x8000F8D0: 0 equal, 1 differ */
 s32  pp_shim_isinf(f64 x);   /* ROM 0x80002BF0: 1 iff exponent all-ones AND mantissa != 0 */
 s32  pp_shim_isnan(f64 x);   /* ROM 0x80002C60: 1 iff exponent all-ones AND mantissa == 0 */
 void pp_shim_viUpdateTime(void);

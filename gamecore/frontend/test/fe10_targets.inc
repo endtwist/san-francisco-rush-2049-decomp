@@ -23,6 +23,10 @@
 #include "fe10_w_ptpg.inc"
 #include "fe10_w_ptcir.inc"
 #include "fe10_w_ptpak.inc"
+/* batch 14 post-race ports (docs/105) */
+#include "fe10_w_ptend.inc"
+#include "fe10_w_ptrum.inc"
+#include "fe10_w_ptcird.inc"
 
 /* name, ROM address, ROM size (bytes), wrapper, IPA maps, return compare (1 v0), argregs */
 static Target T[] = {
@@ -46,4 +50,8 @@ static Target T[] = {
 #include "fe10_t_ptpg.inc"
 #include "fe10_t_ptcir.inc"
 #include "fe10_t_ptpak.inc"
+/* batch 14 post-race ports (docs/105) */
+#include "fe10_t_ptend.inc"
+#include "fe10_t_ptrum.inc"
+#include "fe10_t_ptcird.inc"
 };

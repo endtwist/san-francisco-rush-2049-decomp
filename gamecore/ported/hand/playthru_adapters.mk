@@ -4,3 +4,7 @@ HAND_SRCS += $(GC)/frontend/fe10_ptrec.c
 HAND_SRCS += $(GC)/frontend/fe10_ptpg.c
 HAND_SRCS += $(GC)/frontend/fe10_ptcir.c
 HAND_SRCS += $(GC)/frontend/fe10_ptpak.c
+# batch 14 post-race ports (docs/105)
+HAND_SRCS += $(GC)/frontend/fe10_ptend.c
+HAND_SRCS += $(GC)/frontend/fe10_ptrum.c
+HAND_SRCS += $(GC)/frontend/fe10_ptcird.c
