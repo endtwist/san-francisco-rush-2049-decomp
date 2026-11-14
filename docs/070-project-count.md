@@ -354,3 +354,39 @@ build (`/tmp/verify13/gc`); no gate re-run was needed, since no game or port cod
 + NOMUT 109 + NOOUT 2 + REPLACED 91. Not done: V1 238, V2 130, UNTESTED 68, LANE 67, VACUOUS 41, UNPORTED 35,
 PLATFORM 28, E2E 8. Gaps (entered, not done) 464; thin V3 136. (Batch 13: done 844.)
 `report.py` (all images incl. dead): 1604 ported, done = V3 709 + EMPTY 153 + NOMUT 97 + NOOUT 2 = 961.
+
+## Batch 14, item 2 (2026-11-14): the three playthrough crashes
+
+All three crashes found by the playthrough gate (docs/095) are fixed. Every playthrough script now plays to its
+end; the remaining FAILs are unported functions only (item 3).
+
+| Crash | Cause | Fix |
+|---|---|---|
+| ghost (fault at 0x1C) | The ghost-setup port `fe10_ptpak.c` (0x800D510C) called the heap free 0x80095FD8 as `(0, buffer)`, copying the ROM's registers (a1 = buffer, a2 = tag). By the repo's convention a C call `(buffer, tag)` maps to ROM a1, a2 (`gamecore/ported/test/ipa_maps.txt`), so production freed address 0. The fe10 oracle loads no register maps, so it passed. | Call as `(buffer, 0)`. A scan of every frontend/boot/hand call to a non-standard-register function found no other mistake. |
+| stunt results (fault at 0x3F) | The drawer 0x80101D84 passed `func_80100D5C`'s arguments as (x, y, w, h, colour). The production port's order is (x, w, colour, y, h) (IPA t1, t2, a2, t3, t4; `tools/port2/world/data/argmaps.txt`), so the width 60 was used as the colour pointer. The ui lane's register map used the other order, so its oracle was self-consistent. | Caller and `wave2/ui/test/ipa_maps_ui.txt` now use the port's order. No other function has conflicting maps across lanes (88 checked). |
+| 2P battle (osSendMesg on 0xBFC0456C) | The battle allocator `bx_scratch_alloc` bumps through the fixed range 0x80800000–0x80830000. That range is free in the oracle, but in the app/runner it holds every thread's shadow stack (`boot_os.c`). Each battle frame wrote further through other threads' stacks until it overwrote the audio-queue thread's scheduler client (found with a hardware watchpoint: writer `b_8038F568_auto_aim`). | Under `BX_ON_PP` the allocator takes space from the calling thread's own shadow stack (the ROM keeps these buffers in its frame); `pp_run_port` restores `pp_sp` when a port returns, which releases it (a no-op for balanced frames). The oracle build keeps its allocator. |
+
+Playthrough gate after the fixes (`/tmp/b14c`):
+
+| script | result | remaining stubs |
+|---|---|---|
+| ghost | **PASS** | – |
+| battle2p | plays to the end (was DIED) | voice_stop 0x800B438C, battle results 0x80101904 |
+| stunt | plays to the end (was DIED) | voice_stop, stunt results 0x80102448 |
+| race_end | plays to the end | voice_stop, high-score entry 0x80104704 |
+| totals | plays to the end | RECORDS 0x80394058 |
+| circuit | stuck at circuit select (4 waits) | 0x8039C140 |
+
+Lesson for the oracles: an oracle that runs callees as ROM code must apply the callee's register map, or a
+caller can pass arguments in the wrong order and still pass. The fe10 oracle did not; it now loads
+`gamecore/ported/test/ipa_maps.txt` (`FE10_IPA_MAPS`, `test_fe10.sh`). With the maps, `pak_ghost` 0x800D510C is
+92/92 identical and the ROM writes bytes in 49 cases (42 before: with the wrong registers the heap free did
+nothing in the comparison); every other fe10 function still validates.
+
+Gates (`/tmp/verify14`, batch 14 item 2 tree): run_all 20 pass / 0 fail after the fe10 map fix (first run: the
+fe10 oracle failed on the corrected ghost call, which is what led to the fix); modes PASS; app selftest ALL
+PASS; no_rom PASS; playable keys PASS; side by side FAIL at frame 473 (unchanged, known); playthrough 1 of 6
+PASS (ghost), the other 5 fail only on unported functions (item 3).
+
+Also new (development): `tools/playable/run --dump-at FIELD FILE` and `--poke-at FIELD ADDR HEX`, used to have
+the game itself draw edited menus for the online plan (docs/101).

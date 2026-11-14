@@ -536,7 +536,9 @@ void ghost_race_setup_port(void)
                     } else {
                         u32 s0 = pp_ld_u32(s2 + 0x4C);
                         CI(0x80007270u, "iii", "osRecvMesg", 3, A(0x80152770u), A(0), A(1));
-                        CV(0x80095FD8u, "ii", "audio_reverb_update", 2, A(0), A(s0));
+                        /* heap free (buffer, tag): C args map to ROM a1, a2 (gamecore/ported/test/ipa_maps.txt);
+                         * passing (0, s0) freed address 0 in production (ghost race fault at 0x1C, batch 14) */
+                        CV(0x80095FD8u, "ii", "audio_reverb_update", 2, A(s0), A(0));
                         CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x80152770u), A(0), A(0));
                         pp_st_u32(s2 + 0x4C, 0);
                     }

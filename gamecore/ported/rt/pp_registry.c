@@ -122,7 +122,7 @@ PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
 {
     if (pp_port_reach_hook) pp_port_reach_hook(p);
     const PPPortInfo *sv = pp_cur_port;
-    u32 se = pp_cur_entry_sp, st = pp_frame_top, sr = pp_frame_rom_sp;
+    u32 se = pp_cur_entry_sp, st = pp_frame_top, sr = pp_frame_rom_sp, ssp = pp_sp;
     int sn = pp_cur_nargs;
     pp_cur_port = p;
     pp_cur_entry_sp = pp_frame_top = pp_sp;
@@ -130,6 +130,8 @@ PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
     pp_cur_nargs = pp_call_nargs >= 0 ? pp_call_nargs : (int)strlen(p->sig ? p->sig : "");
     pp_call_nargs = -1;
     PPRet r = p->fn(args);
+    pp_sp = ssp;     /* a port leaves pp_sp as it found it (no-op for balanced frames); releases the
+                      * stack scratch of battle entries (bx_scratch_alloc under BX_ON_PP, batch 14) */
     pp_cur_port = sv;
     pp_cur_entry_sp = se;
     pp_frame_top = st;

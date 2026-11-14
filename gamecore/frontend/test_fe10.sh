@@ -16,7 +16,7 @@ export BOOT_ORACLE_CACHE=${BOOT_ORACLE_CACHE:-$OUT}
 CF="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter -Wno-unused-function"
 SRCS=$(ls "$D"/fe10_*.c)
 python3 "$D/test/gen_cases_fe10.py" > "$OUT/cases_fe10.txt"
-cc $CF -I"$G" -I"$G/core" -I"$G/ported/rt" -I"$G/ported" -I"$D/test" -o "$OUT/oracle_fe10" \
+cc $CF -DFE10_IPA_MAPS="\"$G/ported/test/ipa_maps.txt\"" -I"$G" -I"$G/core" -I"$G/ported/rt" -I"$G/ported" -I"$D/test" -o "$OUT/oracle_fe10" \
    "$D/test/oracle_fe10.c" "$D/test/fe10_stubs.c" $SRCS "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_rom.c" \
    "$G/ported/rt/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 set +e

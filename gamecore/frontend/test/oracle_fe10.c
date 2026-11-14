@@ -344,6 +344,18 @@ int main(int argc, char **argv)
         else cases = argv[i];
     }
     if (!cases) { fprintf(stderr, "usage: oracle_hand CASEFILE [-f NAME] [-v] [-c covreport]\n"); return 2; }
+#ifdef FE10_IPA_MAPS
+    /* callees whose ROM inputs are not a0..a3 (gamecore/ported/test/ipa_maps.txt): a C call's arguments go into
+     * the mapped registers when the ROM copy runs, as in the production dispatcher and the other oracles.
+     * Without the maps a caller passing arguments in the wrong order could still pass (batch 14: the ghost
+     * setup's heap free 0x80095FD8 (buffer, tag) -> ROM a1, a2). */
+    {
+        FILE *im = fopen(FE10_IPA_MAPS, "r"); unsigned a; char m[200];
+        if (!im) { fprintf(stderr, "oracle_fe10: cannot read %s\n", FE10_IPA_MAPS); return 2; }
+        while (fscanf(im, "%x %199s", &a, m) == 2) pp_set_ipa_map(a, m);
+        fclose(im);
+    }
+#endif
     g_snap = malloc(PP_MEM_SIZE); g_ref = malloc(PP_MEM_SIZE);
     mipsi_mem = calloc(1, PP_MEM_SIZE);
     gc_rdram = mipsi_mem;

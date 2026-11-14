@@ -26,6 +26,16 @@ static u32 g_scratch = BX_SCRATCH_BASE;
 
 u32 bx_scratch_alloc(u32 size)
 {
+#ifdef BX_ON_PP
+    /* Production (app / runner): the ROM keeps these buffers in its own stack frame, so take them from
+     * the calling thread's shadow stack. pp_run_port restores pp_sp when the dispatched battle entry
+     * returns, which releases them. The fixed range below is the oracle's free scratch, but in the app it
+     * is where boot_os keeps every thread's shadow stack: bumping through it overwrote other threads'
+     * frames (2P battle: the audio thread's scheduler client -> osSendMesg on a garbage queue; batch 14). */
+    pp_sp = (pp_sp - size) & ~15u;
+    if (pp_sp < 0x80800000u) pp_fault("bx_scratch_alloc: shadow stack exhausted", pp_sp);
+    return pp_sp;
+#endif
     u32 a = g_scratch;
     g_scratch = (g_scratch + size + 15u) & ~15u;
     if (g_scratch > BX_SCRATCH_END) g_scratch = BX_SCRATCH_BASE; /* wrap: scratch is per-call */

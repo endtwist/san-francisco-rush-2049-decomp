@@ -3,8 +3,8 @@
  *   started from: nothing (no C source anywhere)
  *   what it is: the stunt-results table draw (docs/048: prints SR_TOTAL / SR_BEST with "%d").
  *     IPA function (saves no callee-saved register). Rows r = 0..D_80152744, columns c = 0..2;
- *     cell (0,0) is skipped. Pass 1 fills the cell boxes with func_80100D5C (IPA t1=x, t3=y,
- *     t2=w, t4=h, a2=RGBA bytes): x = 70+60c, y = 36+14r, 60x14, colour by the row's player
+ *     cell (0,0) is skipped. Pass 1 fills the cell boxes with func_80100D5C (IPA t1=x, t2=w,
+ *     a2=RGBA bytes, t3=y, t4=h; C order x, w, colour, y, h): x = 70+60c, y = 36+14r, 60x14, colour by the row's player
  *     slot byte 0x80143F54[r-1] (0 blue, 1 red, 2 yellow, 3 green, alpha 0xC0; header cells
  *     plain black). Pass 2 prints the cells with state_utility(x = 100+60c, y = 43+14r, str):
  *     column 0 = player name (race_position_update copy of the player's name record, or the
@@ -52,8 +52,11 @@ void pp_func_80101D84(void)
                 default: break;
                 }
             }
-            pp_call_v(0x80100D5Cu, "iiiii", "func_80100D5C", 5, pp_ai((u32)(c * 60 + 70)), pp_ai((u32)(r * 14 + 36)),
-                      pp_ai(60), pp_ai(14), pp_ai(col));
+            /* argument order = the port's signature (x, w, colour, y, h; IPA t1, t2, a2, t3, t4:
+             * tools/port2/world/data/argmaps.txt). The old order (x, y, w, h, colour) passed the width
+             * as the colour pointer to the production port: stunt results faulted at 60+3 (batch 14). */
+            pp_call_v(0x80100D5Cu, "iiiii", "func_80100D5C", 5, pp_ai((u32)(c * 60 + 70)), pp_ai(60), pp_ai(col),
+                      pp_ai((u32)(r * 14 + 36)), pp_ai(14));
         }
     pp_call_v(0x800B65B4u, "f", "render_helper", 1, pp_af(0.0f));
     pp_st_u32(0x80118E20u, 1);

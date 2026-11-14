@@ -9,6 +9,7 @@
  * usage: run [--resources DIR] [--fields N] [--script FILE] [--name NAME]
  *            [--report FILE] [--trace] [--verbose] [--stop-at-stub] [--dump-on-die FILE]
  *            [--dump-first STATE_HEX FILE] [--timeout SECONDS]
+ *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: docs/101 mockups)
  * script lines (later lines win from their field on; '#' comments):
  *   FIELD BUTTONS_HEX [STICK_X STICK_Y] [HOLD] [PAD]   pad PAD (0..3, default 0 = pad 1) from FIELD on
  *        (HOLD = number of fields the buttons stay down, then released;
@@ -48,6 +49,10 @@ static u32 g_first_own_field = 0xFFFFFFFFu, g_first_own_addr, g_frames_at_own;
 static unsigned g_timeout;
 static int g_timeout_set, g_rep_fd = -1;
 static const char *g_dump_first; static u32 g_dump_state; static int g_dumped;   /* --dump-first STATE FILE */
+/* development / mockups (docs/101): --dump-at FIELD FILE writes the mirror at that field; --poke-at FIELD ADDR HEX
+ * writes the bytes HEX at N64 address ADDR at that field (repeatable), so the game itself draws edited strings/menus */
+static const char *g_dump_at_file; static u32 g_dump_at_field;
+static struct { u32 field, addr; char hex[512]; } g_pokes[32]; static int g_npokes;
 
 static int is_other(u32 a) { for (int i = 0; i < g_nother; i++) if (g_other[i] == a) return 1; return 0; }
 static void load_other(const char *p)
@@ -209,6 +214,18 @@ static int on_retrace(void *user, u32 field)
         g_dumped = 1;
         out("DUMP %s field=%u state=0x%08X %s\n", g_name, field, st, g_dump_first);
     }
+    for (int k = 0; k < g_npokes; k++)
+        if (g_pokes[k].field == field) {
+            const char *h = g_pokes[k].hex; u32 a = g_pokes[k].addr;
+            for (; h[0] && h[1]; h += 2) { unsigned b; sscanf(h, "%2x", &b); pp_st_u8(a++, (u8)b); }
+            out("POKE %s field=%u addr=0x%08X bytes=%u\n", g_name, field, g_pokes[k].addr, (unsigned)(strlen(g_pokes[k].hex) / 2));
+        }
+    if (g_dump_at_file && field == g_dump_at_field) {
+        FILE *d = fopen(g_dump_at_file, "wb");
+        if (!d || fwrite(gc_rdram, 1, GC_RDRAM_SIZE, d) != GC_RDRAM_SIZE) { fprintf(stderr, "run: cannot write %s\n", g_dump_at_file); _exit(2); }
+        fclose(d);
+        out("DUMP %s field=%u state=0x%08X %s\n", g_name, field, st, g_dump_at_file);
+    }
     if (st != g_last_state || pv != g_last_prev) {
         out("STATE %s field=%u state=0x%08X prev=0x%08X frames=%u swaps=%u gfx=%u\n", g_name, field, st, pv,
             pp_ld_u32(0x80142AFCu), boot_stats.swaps, boot_stats.gfx_tasks);
@@ -338,6 +355,11 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--stop-at-stub")) g_stop_at_stub = 1;
         else if (!strcmp(argv[i], "--dump-on-die") && i + 1 < argc) g_dump_on_die = argv[++i];
         else if (!strcmp(argv[i], "--other") && i + 1 < argc) load_other(argv[++i]);
+        else if (!strcmp(argv[i], "--dump-at") && i + 2 < argc) { g_dump_at_field = (u32)strtoul(argv[++i], 0, 0); g_dump_at_file = argv[++i]; }
+        else if (!strcmp(argv[i], "--poke-at") && i + 3 < argc && g_npokes < 32) {
+            g_pokes[g_npokes].field = (u32)strtoul(argv[++i], 0, 0); g_pokes[g_npokes].addr = (u32)strtoul(argv[++i], 0, 16);
+            snprintf(g_pokes[g_npokes].hex, sizeof g_pokes[g_npokes].hex, "%s", argv[++i]); g_npokes++;
+        }
         else if (!strcmp(argv[i], "--dump-first") && i + 2 < argc) { g_dump_state = (u32)strtoul(argv[++i], 0, 16); g_dump_first = argv[++i]; }
         else if ((sbs_k = sbs_arg(argc, argv, i)) != 0) i += sbs_k;
         else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) { g_timeout = (unsigned)strtoul(argv[++i], 0, 0); g_timeout_set = 1; }
