@@ -337,21 +337,21 @@
 },
 "entity_physics_update": {
 "code_lines": 40,
-"equivalent": 2,
-"executed_lines": 32,
+"equivalent": 1,
+"executed_lines": 40,
 "killed": 4,
 "log": [
+"' + ' -> ' - ' line 46: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 43: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 50: killed",
 "' + ' -> ' - ' line 29: killed",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 57: SURVIVED",
 "' + ' -> ' - ' line 42: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 28: SURVIVED",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 52: SURVIVED",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 56: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 36: killed"
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 52: SURVIVED"
 ],
-"mutants": 6,
-"sites_executed": 132,
+"mutants": 7,
+"sites_executed": 140,
 "sites_total": 140,
 "src": "gamecore/wave2/vehicle/overrides/entity_physics_update.c",
 "src_sha": "6f73788169f5ea645acdd9b2d09b5c319bbc59d362b38c8b465dcb44ef653845"

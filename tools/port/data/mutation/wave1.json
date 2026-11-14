@@ -5097,20 +5097,20 @@
 "func_800A9710": {
 "code_lines": 59,
 "equivalent": 0,
-"executed_lines": 47,
-"killed": 5,
+"executed_lines": 59,
+"killed": 8,
 "log": [
-"' == ' -> ' != ' line 57: SURVIVED",
+"' + ' -> ' - ' line 44: killed",
+"' == ' -> ' != ' line 57: killed",
 "' + ' -> ' - ' line 37: killed",
 "' <= ' -> ' < ' line 26: killed",
-"' == ' -> ' != ' line 62: SURVIVED",
+"' + ' -> ' - ' line 43: killed",
+"' == ' -> ' != ' line 62: killed",
 "' == ' -> ' != ' line 23: killed",
-"' + ' -> ' - ' line 29: killed",
-"' < ' -> ' <= ' line 35: killed",
-"' < ' -> ' <= ' line 30: SURVIVED"
+"' + ' -> ' - ' line 29: killed"
 ],
 "mutants": 8,
-"sites_executed": 50,
+"sites_executed": 81,
 "sites_total": 81,
 "src": "gamecore/ported/gen/inflate/func_800A9710.c",
 "src_sha": "012c540bd85431fc7cdbe45556a07439f677382fb1f77f6540b5d62fb839d937"
@@ -5118,16 +5118,16 @@
 "func_800AA028": {
 "code_lines": 33,
 "equivalent": 0,
-"executed_lines": 32,
-"killed": 3,
+"executed_lines": 33,
+"killed": 6,
 "log": [
 "' + ' -> ' - ' line 20: killed",
 "' + ' -> ' - ' line 27: killed",
-"' + ' -> ' - ' line 37: SURVIVED",
+"' + ' -> ' - ' line 37: killed",
 "' + ' -> ' - ' line 44: SURVIVED",
 "' == ' -> ' != ' line 18: killed",
-"' + ' -> ' - ' line 30: SURVIVED",
-"' + ' -> ' - ' line 33: SURVIVED",
+"' + ' -> ' - ' line 30: killed",
+"' + ' -> ' - ' line 33: killed",
 "' < ' -> ' <= ' line 35: SURVIVED"
 ],
 "mutants": 8,
@@ -7062,20 +7062,20 @@
 "func_800CB9D0": {
 "code_lines": 100,
 "equivalent": 0,
-"executed_lines": 40,
-"killed": 4,
+"executed_lines": 96,
+"killed": 8,
 "log": [
-"' == ' -> ' != ' line 56: killed",
-"' + ' -> ' - ' line 40: SURVIVED",
-"' + ' -> ' - ' line 44: killed",
-"' == ' -> ' != ' line 33: SURVIVED",
-"' + ' -> ' - ' line 38: killed",
-"' + ' -> ' - ' line 29: SURVIVED",
-"' + ' -> ' - ' line 48: SURVIVED",
-"' + ' -> ' - ' line 31: killed"
+"' + ' -> ' - ' line 103: killed",
+"' + ' -> ' - ' line 101: killed",
+"' + ' -> ' - ' line 62: killed",
+"' + ' -> ' - ' line 66: killed",
+"' + ' -> ' - ' line 74: killed",
+"' + ' -> ' - ' line 98: killed",
+"' + ' -> ' - ' line 104: killed",
+"' + ' -> ' - ' line 88: killed"
 ],
 "mutants": 8,
-"sites_executed": 20,
+"sites_executed": 94,
 "sites_total": 96,
 "src": "gamecore/ported/gen/memory_res/func_800CB9D0.c",
 "src_sha": "e8d78ba85c0907b1dd153ffc2931b21b75c4f9e9c75439e18f8bc76ebd0e7394"
