@@ -441,7 +441,8 @@ static void update_pills(void)
         u32 r = REC(R_CURSOR);
         f32 ty = g_rowy[sel] * 0.75f, cy = pp_ld_f32(r + 0x34);
         f32 ny = g_snap ? ty : follow(H_SPD + 4, cy, ty, 180.0f, 540.0f, 0);
-        obj_pos(R_CURSOR, -95.0f, ny, 225.0f);
+        /* inside the left end of the compact pill (300 x 0.78 wide at depth 300), at the cursor's depth 225 */
+        obj_pos(R_CURSOR, (g_rowx[sel] - 150.0f * 0.78f + 52.0f) * 0.75f, ny, 225.0f);
         obj_show(R_CURSOR, 1);
         return;
     }
@@ -482,7 +483,9 @@ static void update_pills(void)
     /* cursor follows the selected row, at depth 225 (y scaled 225 / 300), left of the pill */
     {
         u32 r = REC(R_CURSOR);
-        f32 cx = g_rows[sel].kind == 1 ? -160.0f : -130.0f;
+        /* inside the left end of the selected pill, as on OPTIONS (pill 300 wide at depth 300 -> depth 225 is x 0.75;
+         * OPTIONS: label pill at x -90 -> -160). Centred single pills (x 0) put it at -99, not OPTIONS' -160. */
+        f32 cx = (g_rowx[sel] - 150.0f + 18.0f) * 0.75f - (g_rows[sel].kind == 1 ? 1.0f : 0.0f);
         f32 ty = sely * 0.75f, cy = pp_ld_f32(r + 0x34);
         f32 ny = g_snap ? ty : follow(H_SPD + 4, cy, ty, 180.0f, 540.0f, 0);
         obj_pos(R_CURSOR, cx, ny, 225.0f);
