@@ -430,3 +430,8 @@ against the reference with the same inputs (side-by-side / replay) wherever beha
 None of that work starts before the main port is complete. How the two are kept apart (tag + branch, two source
 trees in one repo, or two repos) is decided at that point; the working recommendation is two trees in one repo
 so both build and are compared continuously.
+At the split, the opt-in ONLINE screens (docs/103: gamecore/boot/boot_online.c, the `--online` / RUSH_ONLINE option,
+tools/playable/scripts/online, tools/render/online_shots.sh) move to the updated version; the reference version
+does not contain them (owner decision 2026-11-14). Same for any other NEW opt-in feature added before the split
+unless the owner says otherwise.
+
