@@ -1,0 +1,24 @@
+# batch 15 lane G2 (docs/112): designed lines, render functions of wave2/world. A real entry capture plus recorded
+# word edits (patch=) applied to both the ROM run and the port; 0x807F3000.. is free scratch RDRAM.
+# game_results_render 0x800FF298 (the 4-row race-setup options page): every capture is in task state 1
+# (0x801105B4 == 1 -> game_results_update); state 0 draws the page.
+entry game_results_render ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.bin.gz ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.regs patch=w:801105B4:0  # state 0: the page is drawn
+entry game_results_render ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.bin.gz ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.regs patch=w:801105B4:0,w:80110640:C,w:80110638:2  # setting 12 (special string), row 2 selected
+entry game_results_render ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.bin.gz ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.regs patch=w:801105B4:0,w:80110640:D,w:801174B4:7C0000,b:8011064C:1  # setting 13, pad-config title "CONTROLLER %d"
+entry game_results_render ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.bin.gz ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.regs patch=w:801105B4:0,w:801174B4:7C0000,b:8011064C:0,w:80110640:5,w:80110044:807F3000,w:807F3000:0,w:80110638:3  # config bits without the pad-config byte; setting 5 named by an empty string (upper-case loop skipped); row 3 selected
+entry game_results_render ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.bin.gz ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.regs patch=w:801105B4:0,w:80110640:5,w:80110044:807F3010,w:807F3010:617A7B80,w:807F3014:5A606100,w:80110638:1  # setting 5 named "az{\x80Z`a": both bounds of the a..z upper-casing
+entry game_results_render ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.bin.gz ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.regs patch=w:801105B4:0,w:80110640:0,w:80110638:FFFFFFFF  # setting 0, no row selected
+# time_result_display 0x800DA174: title flag s8 0x80116DA8 set; existing text-box handle 0x80116DA4 (a scratch handle 0x807F4000 whose five record pointers +0xC..+0x1C point into scratch: the box is redrawn by 0x800B39BC); the width callee 0x800B3FA4 replaced on both sides by `jr ra; addiu v0, zero, -5` (a negative width: the signed /2 rounding arm)
+capture time_result_display ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800DABDC 8 patch=b:80116DA8:1
+capture time_result_display ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800DABDC 8 patch=b:80116DA8:FF,w:80116DA4:807F4000,w:807F400C:807F4100,w:807F4010:807F4140,w:807F4014:807F4180,w:807F4018:807F41C0,w:807F401C:807F4200
+capture time_result_display ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800DABDC 8 patch=w:80116DA4:807F4000,w:807F400C:807F4100,w:807F4010:807F4140,w:807F4014:807F4180,w:807F4018:807F41C0,w:807F401C:807F4200
+capture time_result_display ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 800DABDC 8 patch=w:80116DA4:807F4000,w:807F400C:807F4100,w:807F4010:807F4140,w:807F4014:807F4180,w:807F4018:807F41C0,w:807F401C:807F4200,w:800B3FA4:03E00008,w:800B3FA8:2402FFFB
+capture time_result_display ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800DABDC 8 patch=w:800B3FA4:03E00008,w:800B3FA8:2402FFFB
+# display_enable 0x800C8FA4: on with the enabled word 0x801174C0 clear (pending flag 0x8011ED04 0 / 1: the overlay reload through 0x80095FD8), off with 0x801174C0 set / -1 / clear and the pending byte 0x8011ED00 0 / 0x80 / 1, on while already on
+direct display_enable ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 1 patch=w:801174C0:0,b:8011ED04:0
+direct display_enable ${M64CTL}/rdram_carselect.bin 1 patch=w:801174C0:0,b:8011ED04:0
+direct display_enable ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 1 patch=w:801174C0:0,b:8011ED04:1
+direct display_enable ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0 patch=w:801174C0:1,b:8011ED00:0
+direct display_enable ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0 patch=w:801174C0:FFFFFFFF,b:8011ED00:80
+direct display_enable ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0 patch=w:801174C0:0,b:8011ED00:1
+direct display_enable ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 1 patch=w:801174C0:2,b:8011ED04:1
