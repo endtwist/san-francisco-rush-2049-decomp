@@ -297,24 +297,24 @@
 },
 "func_800E7134": {
 "code_lines": 98,
-"equivalent": 2,
-"executed_lines": 76,
-"killed": 3,
+"equivalent": 1,
+"executed_lines": 88,
+"killed": 6,
 "log": [
-"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 238: SURVIVED",
-"' + ' -> ' - ' line 193: killed",
-"' + ' -> ' - ' line 247: killed",
-"' + ' -> ' - ' line 198: EQUIVALENT (identical object)",
-"' < ' -> ' <= ' line 228: SURVIVED",
-"' + ' -> ' - ' line 245: SURVIVED",
-"' + ' -> ' - ' line 197: killed",
-"' + ' -> ' - ' line 190: EQUIVALENT (identical object)"
+"' == ' -> ' != ' line 185: killed",
+"' < ' -> ' <= ' line 238: killed",
+"' + ' -> ' - ' line 228: SURVIVED",
+"' + ' -> ' - ' line 213: killed",
+"' + ' -> ' - ' line 256: killed",
+"' + ' -> ' - ' line 258: killed",
+"' + ' -> ' - ' line 206: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 214: killed"
 ],
-"mutants": 6,
-"sites_executed": 76,
-"sites_total": 82,
+"mutants": 7,
+"sites_executed": 84,
+"sites_total": 88,
 "src": "gamecore/wave2/ui/gen/func_800E7134.c",
-"src_sha": "cac4c23cef7f43f69f625e738cf38562a9abb496ea0e9d2bc5c8527de76763c0"
+"src_sha": "a54e83a324122e00ee58085fa7760640473599d6a7c727bf568af63a6cdcb8fb"
 },
 "func_80101D84": {
 "code_lines": 90,
@@ -444,24 +444,24 @@
 },
 "menu_controller_remap": {
 "code_lines": 116,
-"equivalent": 2,
-"executed_lines": 102,
+"equivalent": 1,
+"executed_lines": 109,
 "killed": 5,
 "log": [
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 104: SURVIVED",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 47: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 95: killed",
-"' < ' -> ' <= ' line 92: killed",
-"' + ' -> ' - ' line 131: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 66: killed",
-"' + ' -> ' - ' line 39: killed",
-"' + ' -> ' - ' line 65: killed"
+"' + ' -> ' - ' line 104: killed",
+"' + ' -> ' - ' line 114: SURVIVED",
+"' + ' -> ' - ' line 47: killed",
+"' + ' -> ' - ' line 46: killed",
+"' == ' -> ' != ' line 80: killed",
+"' + ' -> ' - ' line 92: killed",
+"'0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)' line 122: SURVIVED",
+"' + ' -> ' - ' line 131: EQUIVALENT (identical object)"
 ],
-"mutants": 6,
-"sites_executed": 237,
+"mutants": 7,
+"sites_executed": 309,
 "sites_total": 318,
 "src": "gamecore/wave2/ui/gen/menu_controller_remap.c",
-"src_sha": "9c1df1df6293ade76b6f6261918c78b003b6d597662b8e0507e56b4dc834f451"
+"src_sha": "08e799b0ef7681b83b513b4f029ac3c873b8923526ce81d4ce1ef4f669ac0189"
 },
 "menu_input_process": {
 "code_lines": 180,

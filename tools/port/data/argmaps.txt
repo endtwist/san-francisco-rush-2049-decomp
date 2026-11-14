@@ -52,3 +52,4 @@ camera_build_view_matrix args=a0,s3
 # captures; here so the ROM fallback places them when a port calls them.
 func_800C1B60 args=t1,a0,a1
 func_800C2004 args=s1
+draw_ui_element args=t0,t1,t2

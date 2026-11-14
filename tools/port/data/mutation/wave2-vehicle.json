@@ -85,21 +85,21 @@
 },
 "camera_transform": {
 "code_lines": 421,
-"equivalent": 0,
-"executed_lines": 256,
+"equivalent": 1,
+"executed_lines": 311,
 "killed": 6,
 "log": [
 "' + ' -> ' - ' line 201: killed",
-"' != ' -> ' == ' line 128: SURVIVED",
+"' + ' -> ' - ' line 80: EQUIVALENT (identical object)",
+"' != ' -> ' == ' line 128: killed",
 "' + ' -> ' - ' line 177: killed",
 "' + ' -> ' - ' line 175: SURVIVED",
 "' != ' -> ' == ' line 429: killed",
-"' + ' -> ' - ' line 427: killed",
-"' != ' -> ' == ' line 423: killed",
-"' == ' -> ' != ' line 213: killed"
+"' + ' -> ' - ' line 79: killed",
+"' + ' -> ' - ' line 427: killed"
 ],
-"mutants": 8,
-"sites_executed": 179,
+"mutants": 7,
+"sites_executed": 211,
 "sites_total": 228,
 "src": "gamecore/wave2/vehicle/gen/camera_transform.c",
 "src_sha": "ecaebef2f4b801ef440192863c809b62306fd5af4425c405decb24798b967db7"
@@ -380,20 +380,20 @@
 "entity_update_callback": {
 "code_lines": 129,
 "equivalent": 0,
-"executed_lines": 92,
-"killed": 6,
+"executed_lines": 124,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 87: killed",
 "' + ' -> ' - ' line 84: killed",
 "' < ' -> ' <= ' line 25: killed",
-"' + ' -> ' - ' line 78: SURVIVED",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 75: SURVIVED",
+"' + ' -> ' - ' line 78: killed",
+"' + ' -> ' - ' line 37: SURVIVED",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 75: killed",
 "' + ' -> ' - ' line 122: killed",
-"' * ' -> ' + ' line 77: killed",
-"' + ' -> ' - ' line 113: killed"
+"' * ' -> ' + ' line 77: killed"
 ],
 "mutants": 8,
-"sites_executed": 434,
+"sites_executed": 527,
 "sites_total": 527,
 "src": "gamecore/wave2/vehicle/gen/entity_update_callback.c",
 "src_sha": "5808cbd6e8bb78e57d1bdcd8b5cdd3a1d6896969498668afb45c3d12441b0b89"
@@ -837,14 +837,21 @@
 },
 "race_position_update": {
 "code_lines": 71,
-"equivalent": 0,
-"executed_lines": 19,
-"killed": 0,
+"equivalent": 3,
+"executed_lines": 71,
+"killed": 3,
 "log": [
-"' >= ' -> ' > ' line 31: SURVIVED"
+"' + ' -> ' - ' line 73: killed",
+"' + ' -> ' - ' line 77: killed",
+"' < ' -> ' <= ' line 39: SURVIVED",
+"' * ' -> ' + ' line 66: SURVIVED",
+"' + ' -> ' - ' line 48: killed",
+"' + ' -> ' - ' line 47: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 46: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 60: EQUIVALENT (identical object)"
 ],
-"mutants": 1,
-"sites_executed": 1,
+"mutants": 5,
+"sites_executed": 82,
 "sites_total": 82,
 "src": "gamecore/wave2/vehicle/gen/race_position_update.c",
 "src_sha": "cbd391164ce34dcfad97bb5a915cbca2710cd73d465245cde564fb63f7c5c4d7"

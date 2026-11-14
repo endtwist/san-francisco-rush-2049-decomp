@@ -44,11 +44,20 @@
 "debug_stats": {
 "code_lines": 49,
 "equivalent": 0,
-"executed_lines": 15,
-"killed": 0,
-"log": [],
-"mutants": 0,
-"sites_executed": 0,
+"executed_lines": 45,
+"killed": 6,
+"log": [
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 47: SURVIVED",
+"' < ' -> ' <= ' line 54: killed",
+"' < ' -> ' <= ' line 46: SURVIVED",
+"' < ' -> ' <= ' line 56: killed",
+"' + ' -> ' - ' line 57: killed",
+"' + ' -> ' - ' line 47: killed",
+"' * ' -> ' + ' line 57: killed",
+"' * ' -> ' + ' line 47: killed"
+],
+"mutants": 8,
+"sites_executed": 12,
 "sites_total": 13,
 "src": "gamecore/wave2/loop/gen/debug_stats.c",
 "src_sha": "8b6fdfdf31e6f3f9950c353ccaae3156bf61915687164a6e30a9268a600dddcd"
@@ -1175,7 +1184,7 @@
 "world_trigger_check": {
 "code_lines": 15,
 "equivalent": 0,
-"executed_lines": 12,
+"executed_lines": 15,
 "killed": 0,
 "log": [
 "' >= ' -> ' > ' line 20: SURVIVED"
