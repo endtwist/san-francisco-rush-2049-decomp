@@ -62,3 +62,4 @@ draw_speedometer args=fp,sp+4
 # captures; here so the ROM fallback places it when func_800CBF2C's port calls it).
 menu_back args=s1
 func_800C7EC8 args=s0
+draw_ui_element args=t0,t1,t2

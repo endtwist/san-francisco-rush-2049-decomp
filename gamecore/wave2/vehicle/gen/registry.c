@@ -8,6 +8,8 @@ extern const PPPortInfo pp_info_drone_ai_update;
 extern const PPPortInfo pp_info_entity_lod_select;
 extern const PPPortInfo pp_info_camera_transform;
 extern const PPPortInfo pp_info_track_collision_setup;
+extern const PPPortInfo pp_info_AdjustSpeed;
+extern const PPPortInfo pp_info_drone_set_catchup;
 extern const PPPortInfo pp_info_car_lod_select;
 extern const PPPortInfo pp_info_wheel_setup_initial;
 extern const PPPortInfo pp_info_suspension_setup;
@@ -45,6 +47,7 @@ extern const PPPortInfo pp_info_track_texture_load;
 extern const PPPortInfo pp_info_finish_state_alt;
 extern const PPPortInfo pp_info_render_viewport_init;
 extern const PPPortInfo pp_info_countdown_handler;
+extern const PPPortInfo pp_info_stat_race_start;
 extern const PPPortInfo pp_info_game_timer_display;
 extern const PPPortInfo pp_info_checkpoint_hit;
 extern const PPPortInfo pp_info_race_finish;
@@ -58,6 +61,8 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_entity_lod_select,   /* 0x80096734 */
     &pp_info_camera_transform,   /* 0x80097CA0 */
     &pp_info_track_collision_setup,   /* 0x800A21A4 */
+    &pp_info_AdjustSpeed,   /* 0x800A2680 */
+    &pp_info_drone_set_catchup,   /* 0x800A2990 */
     &pp_info_car_lod_select,   /* 0x800A4508 */
     &pp_info_wheel_setup_initial,   /* 0x800A4AC4 */
     &pp_info_suspension_setup,   /* 0x800A501C */
@@ -95,10 +100,11 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_finish_state_alt,   /* 0x800F8B70 */
     &pp_info_render_viewport_init,   /* 0x800FA9B4 */
     &pp_info_countdown_handler,   /* 0x800FBC30 */
+    &pp_info_stat_race_start,   /* 0x800FE080 */
     &pp_info_game_timer_display,   /* 0x800FECA4 */
     &pp_info_checkpoint_hit,   /* 0x801073D8 */
     &pp_info_race_finish,   /* 0x80107AF4 */
     &pp_info_func_8010D680,   /* 0x8010D680 */
     &pp_info_func_8010E8B4,   /* 0x8010E8B4 */
     0 };
-const int pp_registry_count = 49;
+const int pp_registry_count = 52;

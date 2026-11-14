@@ -11,6 +11,13 @@
  *              after the loop, so pads 2-4's analog values were never stored (and pad 1's y was
  *              overwritten by pad 2's x). Evidence: harvest10 walls (docs/080 sec 6) entry captures
  *              walls_carcar / walls_4p_v14 with 2-4 pads: REF writes 0x80140628/30/38, port 0.
+ *   fix 2  : (batch 15 lane G, docs/109) the y-axis auto-calibration. ROM 0x800E72D8..0x800E731C reads the
+ *              y range byte a1+1 (`lb t9,1(a1)`, `lb t7,1(a1)`), compares it with the y stick byte and
+ *              increments a1+1 (`sb t8,1(a1)`). The draft compared with and incremented the X range byte
+ *              a1+0, so a stick y beyond the calibrated range widened the x range instead. Evidence:
+ *              designed line (wave2/ui cases_gate_harvest_b15gd.txt: pad 0 connected, x 127 / y -100 on
+ *              battle_k1): the oracle failed with 2 bytes differing at 0x80149AF8 (both range bytes); fixed,
+ *              the line passes.
  * Copied to gen/ by tools/port2/ui/choose.py (overrides win). */
 #include "pp_rt.h"
 
@@ -232,9 +239,9 @@ void pp_func_800E7134(void)
                             {
                                 ({ u32 _t1 = var_a1; pp_st_s8(_t1, (s8)((s32)pp_ld_s8(_t1) + (s32)(1))); });
                             }
-                        if ((((((((s32)(pp_ld_s8(var_a1))) < ((s32)(pp_ld_s8(((u32)((((u32)(((u32)(var_a2))) + (u32)((1)) * 1u))))))))) || ((((s32)(pp_ld_s8(((u32)((((u32)(((u32)(var_a2))) + (u32)((1)) * 1u))))))) < (-((s32)(pp_ld_s8(var_a1)))))))) && ((((s32)(pp_ld_s8(var_a1))) < 127))))
+                        if ((((((((s32)(pp_ld_s8(var_a1 + 1u))) < ((s32)(pp_ld_s8(((u32)((((u32)(((u32)(var_a2))) + (u32)((1)) * 1u))))))))) || ((((s32)(pp_ld_s8(((u32)((((u32)(((u32)(var_a2))) + (u32)((1)) * 1u))))))) < (-((s32)(pp_ld_s8(var_a1 + 1u)))))))) && ((((s32)(pp_ld_s8(var_a1 + 1u))) < 127))))   /* b15g fix: y range byte +1 (ROM 0x800E72D8..0x800E731C) */
                             {
-                                ({ u32 _t2 = var_a1; pp_st_s8(_t2, (s8)((s32)pp_ld_s8(_t2) + (s32)(1))); });
+                                ({ u32 _t2 = var_a1 + 1u; pp_st_s8(_t2, (s8)((s32)pp_ld_s8(_t2) + (s32)(1))); });
                             }
                     }
                 pp_st_s32(var_s0, var_v1);

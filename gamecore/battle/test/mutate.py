@@ -81,7 +81,7 @@ def main():
     tb = os.path.join(tmp, "battle")
     tpath = os.path.join(tb, "src", os.path.basename(path))
     base = obj_hash(tpath)
-    test_srcs = [os.path.join(tb, "test", x) for x in ("mipsi.c", "bx_ext_oracle.c", "harness.c", "cases.c", "cases2.c", "cases3.c")]
+    test_srcs = [os.path.join(tb, "test", x) for x in ("mipsi.c", "bx_ext_oracle.c", "harness.c", "cases.c", "cases2.c", "cases3.c", "cases4.c")]
     srcs = [os.path.join(tb, "src", x) for x in sorted(os.listdir(os.path.join(tb, "src"))) if x.endswith(".c") and x != "bx_ext_stub.c"]
     killed = total = equiv = 0; surv = []
     dumps = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "dumps")

@@ -7,6 +7,8 @@ W2_SRCS := \
   gen/entity_lod_select.c \
   gen/camera_transform.c \
   gen/track_collision_setup.c \
+  gen/AdjustSpeed.c \
+  gen/drone_set_catchup.c \
   gen/car_lod_select.c \
   gen/wheel_setup_initial.c \
   gen/suspension_setup.c \
@@ -44,6 +46,7 @@ W2_SRCS := \
   gen/finish_state_alt.c \
   gen/render_viewport_init.c \
   gen/countdown_handler.c \
+  gen/stat_race_start.c \
   gen/game_timer_display.c \
   gen/checkpoint_hit.c \
   gen/race_finish.c \

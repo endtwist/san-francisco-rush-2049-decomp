@@ -1,0 +1,14 @@
+# gamecore/wave2/loop/test/cases_gate_harvest_b15gd.txt — DESIGNED lines, batch 15 lane G (gameplay V1/V2/VACUOUS, docs/109).
+# Real dumps / captures with deliberate argument / register / memory edits applied identically to ROM and port; scratch
+# structures at 0x80400000; words a wrong store would hit are poisoned (5A5A5A5A). Kept only because the ROM runs them
+# cleanly and the port agrees. The comment names the outcome each line aims at. Gating (w2_evidence.sh globs
+# test/cases_gate_harvest_*.txt).
+direct game_late_init ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz patch=b:801147C0:00  # first call: queue 0x801461D0 created and primed
+direct state_utility ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 100 80 0x80400000 patch=w:80400000:41424300,w:80118E20:00000001,w:80118E24:00000001  # centred both ways (width / 2, height / 2)
+direct state_utility ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 200 120 0x80400000 patch=w:80400000:41424300,w:80118E20:00000002,w:80118E24:00000004  # right / bottom aligned
+direct state_utility ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz -32768 -32768 0x80400000 patch=w:80400000:41424300,w:80118E20:00000000,w:80118E24:00000000  # x, y == -32768: positions kept
+direct state_utility ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 40 -32768 0x80400000 patch=w:80400000:41000000,w:80118E20:00000003,w:80118E24:00000002  # other alignments (3 / 2): no adjust; y kept
+capture world_trigger_check ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800EDDC0 8 patch=w:8002AFC4:000000F0  # video lines 0x8002AFC4 = 240 (>= 221): 0x80149B88 = 32768
+capture world_trigger_check ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 800EDDC0 8 patch=w:8002AFC4:000000F0  # video lines 0x8002AFC4 = 240 (>= 221): 0x80149B88 = 32768
+direct debug_stats ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 1 patch=b:8011415C:00,w:801174B4:02000000,b:80114154:01  # first start call, flag bit 25 set: no reset
+direct debug_stats ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 1 patch=b:8011415C:01,b:80114154:00,w:801174B4:00000008  # set-up pass with flag 8

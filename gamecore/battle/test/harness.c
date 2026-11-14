@@ -449,6 +449,11 @@ int main(int argc, char **argv)
         n++;
         fails += run_case(&g_cases3[i], verbose);
     }
+    for (int i = 0; g_cases4[i].name; i++) {
+        if (only && !strstr(g_cases4[i].name, only)) continue;
+        n++;
+        fails += run_case(&g_cases4[i], verbose);
+    }
     fails += run_static_checks(g_fixdir, only);
     if (g_cov_mem && !getenv("BX_NOCOV")) cov_report(g_cov_mem);
     printf("%d cases, %d failed\n", n, fails);

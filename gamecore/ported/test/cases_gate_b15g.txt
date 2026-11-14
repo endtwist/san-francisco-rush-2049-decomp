@@ -1,0 +1,14 @@
+capture func_80087804 ${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz 800A04C4 1 3 regs=a0:21  # b15g killgen arg: kills ' >= ' -> ' > ' line 36
+capture model_bounds_calc ${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz 800B0180 1 3 args=s0,a3 patch=h:80152A06:FFFF  # b15g killgen read2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 22
+capture model_bounds_calc ${M64CTL}/fr_1800.bin 800B0180 1 0 args=s0,a3 patch=h:801529BE:FFFF  # b15g killgen read2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 22
+entry physics_velocity_integrate_a ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/physics_velocity_integrate_a_4.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/physics_velocity_integrate_a_4.regs patch=w:801602BC:41C80000,h:80152974:7FFF  # b15g killgen pair: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 112
+entry physics_velocity_integrate_a ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/physics_velocity_integrate_a_4.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/physics_velocity_integrate_a_4.regs patch=h:80152974:7FFF,w:801602CC:BF800000  # b15g killgen pair: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 112
+capture physics_velocity_integrate_e ${ROOT}/gamecore/ported/coverage/3/fixtures/track_c_01.bin.gz 800B0180 1 0 patch=w:80152900:FFFFFFFF  # b15g killgen read2: kills ' + ' -> ' - ' line 157, ' + ' -> ' - ' line 158, '0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)' line 147
+capture physics_velocity_integrate_e ${ROOT}/gamecore/ported/coverage/3/fixtures/track_c_01.bin.gz 800B0180 1 0 patch=w:80152900:7FFFFFFF  # b15g killgen read2: kills ' + ' -> ' - ' line 157, ' + ' -> ' - ' line 158, '0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)' line 147
+direct func_8009C3F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-0x0p+0 0xffffffff args=f16,a0  # b15g killgen arg: kills ' < ' -> ' <= ' line 48
+capture func_8009D45C ${M64CTL}/cars/car_13.bin 8009F058 1 2 patch=w:803B7DB4:C5000000  # b15g killgen const: kills ' <= ' -> ' < ' line 41
+capture func_8009D45C ${M64CTL}/rdram_carselect.bin 8009F058 1 3 patch=w:803B7DFC:C5000000  # b15g killgen const: kills ' <= ' -> ' < ' line 41
+capture func_8009D45C ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 8009F058 1 0 patch=w:803B4B84:C5000000  # b15g killgen const: kills ' <= ' -> ' < ' line 45
+capture func_8009D45C ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 8009F058 1 1 patch=w:803B03A0:C5000000  # b15g killgen const: kills ' <= ' -> ' < ' line 45
+direct scene_chain_visible ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_3700.bin.gz 0x80133094 0x00000000 patch=h:801330AC:120  # b15g killgen read: kills ' + ' -> ' - ' line 23
+direct scene_chain_visible ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_3700.bin.gz 0x80133094 0x00000000 patch=h:801330AC:8121  # b15g killgen read: kills ' + ' -> ' - ' line 23

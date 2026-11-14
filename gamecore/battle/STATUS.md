@@ -4,7 +4,7 @@ Validation = `test.sh` differential execution: original MIPS (oracle interpreter
 on a real RDRAM dump) vs decompiled C, whole 8 MB RDRAM + return value identical.
 Cases with `min_written` FAIL if REF changes fewer bytes (guards against a dump
 that already holds the result; added after the wave-1 review refuted A8CC).
-**446 cases, 0 failed** (2 INVALID: 92FE4 constant edits where REF and C both
+**663 cases, 0 failed** (batch 15 lane G; 2 INVALID: 92FE4 constant edits where REF and C both
 hit the ROM's FPE), plus the 14-frame emulator-vs-oracle trace around a hit
 (`harness --trace battle/hit_k0/h 0 14`: 0 problems). Production build:
 `test/prod.sh` (docs/068 sec. 4). Per-function ROM branch-outcome coverage is
@@ -23,7 +23,7 @@ printed by test.sh (COV lines); V2/V3 status and the V1 worklist: docs/068 sec. 
 | hit_event | 0x803914B4 | T1 | 914B4_* (3) | validated |
 | spawn_particle | 0x8038D054 | T2 | D054_* (5) | validated |
 | place_object (IPA) | 0x8038D200 | T1 | D200_* (9) | validated |
-| sonic_ring (IPA) | 0x8038D498 | T1 | D498_* (2) | validated |
+| sonic_ring (IPA) | 0x8038D498 | T1 | D498_* (17) | validated, V3 (mutant kill 155/158 = 98 %) |
 | sweep_hit (IPA) | 0x8038DA78 | T1 | DA78_* (5) | validated |
 | homing_steer | 0x8038DDDC | T1 | DDDC_* (4) | validated |
 | auto_aim | 0x8038F568 | T1 | F568_* (4, incl. captured from FCE0) | validated |
@@ -32,17 +32,17 @@ printed by test.sh (COV lines); V2/V3 status and the V1 worklist: docs/068 sec. 
 | battle_frame (top level) | 0x8038FCE0 | T1 | FCE0_* (21: natural + fire each kind 0-8, held fire, drop, ammo-out, timer, both players) | validated |
 | smoke trails | 0x8038CB20 | T1 | CB20_* (7) | validated |
 | scorch reset | 0x8038A8CC | T2 | A8CC_* (7: 2 natural (0 bytes, idempotent) + 5 dirty-state with min_written; mutation-checked, see doc 047 s6.1) | validated |
-| HUD handle release (IPA) | 0x8038A95C | T2 | A95C_* (2) | validated |
-| lock-on handle release | 0x8038AA14 | T2 | AA14_* (3) | validated |
+| HUD handle release (IPA) | 0x8038A95C | T2 | A95C_* (4) | validated, V3 (mutant kill 34/34) |
+| lock-on handle release | 0x8038AA14 | T2 | AA14_* (5) | validated, V3 (mutant kill 14/14) |
 | HUD attach | 0x8038C910 | T2 | C910_* (3) | validated |
-| battle module init | 0x803908D0 | T2 | 908D0_* (2) | validated |
+| battle module init | 0x803908D0 | T2 | 908D0_* (15) | validated, V3 (mutant kill 119/137 = 87 %) |
 | HUD teardown | 0x8039244C | T2 | 9244C_* (2) | validated |
 | health pickup respawn | 0x80390D38 | T1 | 90D38_* (3) | validated |
 | shield pickup respawn | 0x80390B10 | T1 | 90B10_* (3) | validated |
 | pickups/armour frame | 0x80390F60 | T1 | 90F60_* (6) | validated |
 | pickup table setup | 0x8039133C | T1 | 9133C_* (3) | validated |
 | **main** pickup collect | 0x8010D3C0 | T1 | D3C0_* (15: every type 350-360, other, same weapon, untouched, blocked) | validated |
-| **main** contact mine | 0x8010C7F4 | T1 | C7F4_* (4) | validated |
+| **main** contact mine | 0x8010C7F4 | T1 | C7F4_* (9) | validated, V3 (mutant kill 93/97 = 96 %) |
 | ammo counter HUD | 0x80393518 | T2 | 93518_* (3; DL bytes compared) | validated |
 | HUD setup | 0x803925D0 | T2 | 925D0_* (4) | validated |
 | scoreboard + hit markers HUD | 0x803936A8 | T2 | 936A8_* (4; DL bytes compared) | validated |
