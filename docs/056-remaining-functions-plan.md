@@ -410,3 +410,13 @@ cannot be taken because every caller passes a constant (or the tested value is a
 (c) pointer / bound tests inside loops with a constant trip count. 38 audio rows applied. NOT included (a
 different class, still proposed in hwonly_proposed.tsv): outcomes that only another thread can trigger
 (spin-waits on a counter another thread changes) — 8 rows.
+
+### Owner decision (2026-11-14, batch 15): surviving mutants that change nothing count as equivalent
+
+A surviving mutant shown to change nothing observable (for example a sign change on a byte the callee masks, a
+store overwritten before any read, a boundary where both versions give the same value) is counted as
+equivalent, i.e. removed from the kill-rate denominator like the mutation tool's automatic "identical object"
+equivalents. Each one is a reviewed row in tools/port/data/mutation/equivalent_manual.tsv (function, mutant as
+logged, reason), applied by tools/port/report.py. First set: 29 survivors in 15 audio functions (docs/107 sec. 5).
+A change to the arguments of osWritebackDCache is NOT "changes nothing" (it matters to the RSP on hardware), so
+func_8001C3CC's three such survivors are not listed; it, like func_80014C40, needs a case that checks the call.

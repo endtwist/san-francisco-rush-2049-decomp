@@ -1,0 +1,33 @@
+# Surviving mutants shown to change nothing observable (owner decision 2026-11-14, docs/056 sec. 9):
+# report.py counts them as equivalent (removed from the kill-rate denominator), like the tool's automatic
+# "identical object" equivalents. Each row: function, the mutant exactly as logged, the reason (docs/107 sec. 5).
+function	mutant	reason
+func_8001B29C	'pp_ld_u8(' -> 'pp_ld_s8(' line 28	u8 -> s8 of a byte passed to func_80020610, which masks every argument with andi 0xff (0x80020614..34): identical behaviour
+func_8001B29C	'pp_ld_u8(' -> 'pp_ld_s8(' line 32	u8 -> s8 of a byte passed to func_80020610, which masks every argument with andi 0xff (0x80020614..34): identical behaviour
+func_8001B3A0	'pp_ld_u8(' -> 'pp_ld_s8(' line 32	u8 -> s8 of a byte passed to func_80020610, which masks every argument with andi 0xff (0x80020614..34)
+func_8001B3A0	'pp_ld_u8(' -> 'pp_ld_s8(' line 28	u8 -> s8 of a byte passed to func_80020610, which masks every argument with andi 0xff (0x80020614..34)
+func_8001B7C0	'pp_ld_u8(' -> 'pp_ld_s8(' line 28	u8 -> s8 of a byte passed to func_80020610, which masks every argument with andi 0xff (0x80020614..34)
+func_8001B7C0	'pp_ld_u8(' -> 'pp_ld_s8(' line 32	u8 -> s8 of a byte passed to func_80020610, which masks every argument with andi 0xff (0x80020614..34)
+func_8001B4A4	'pp_ld_u8(' -> 'pp_ld_s8(' line 39	u8 -> s8 of a byte passed to func_80020610, which masks every argument with andi 0xff (0x80020614..34)
+func_8001B4A4	'pp_ld_u8(' -> 'pp_ld_s8(' line 32	u8 -> s8 of a byte passed to func_80020610, which masks every argument with andi 0xff (0x80020614..34)
+func_8001B4A4	'pp_ld_u8(' -> 'pp_ld_s8(' line 33	u8 -> s8 of a byte passed to func_80020610, which masks every argument with andi 0xff (0x80020614..34)
+func_8001B4A4	'pp_ld_u8(' -> 'pp_ld_s8(' line 38	u8 -> s8 of a byte passed to func_80020610, which masks every argument with andi 0xff (0x80020614..34)
+func_800218CC	' < ' -> ' <= ' line 20	< 8 -> <= 8 / < 16 -> <= 16 write 0xFF bytes that the second loop sets to 0xFF anyway
+func_800218CC	' < ' -> ' <= ' line 18	< 8 -> <= 8 / < 16 -> <= 16 write 0xFF bytes that the second loop sets to 0xFF anyway
+func_80018E6C	' < ' -> ' <= ' line 124	a 9th func_80018D40 call can never find a context still active (each search inactivates the first live match)
+func_800223D0	' < ' -> ' <= ' line 22	at the boundaries 0 / 65535 both versions store the same value (0, 0x7FFF8000)
+func_800223D0	' > ' -> ' >= ' line 27	at the boundaries 0 / 65535 both versions store the same value (0, 0x7FFF8000)
+func_8001A270	'pp_ld_u8(' -> 'pp_ld_s8(' line 43	u8 -> s8 of the pan byte under the (& 0x80) == 0 guard (same value); pan < 0 vs <= 0 gives 0 either way
+func_8001A270	' < ' -> ' <= ' line 45	u8 -> s8 of the pan byte under the (& 0x80) == 0 guard (same value); pan < 0 vs <= 0 gives 0 either way
+sound_bank_unload	' < ' -> ' <= ' line 62	the brightening of colours 32..63 is overwritten by the fades that follow before anything reads it
+sound_bank_unload	' == ' -> ' != ' line 72	the brightening of colours 32..63 is overwritten by the fades that follow before anything reads it
+sound_bank_unload	' < ' -> ' <= ' line 74	the brightening of colours 32..63 is overwritten by the fades that follow before anything reads it
+func_80019194	'pp_ld_u8(' -> 'pp_ld_s8(' line 46	u8 -> s8 of the channel byte passed to func_8001B9F8, whose parameter is u8 (masked on use)
+func_80019194	'pp_ld_u8(' -> 'pp_ld_s8(' line 41	u8 -> s8 of the channel byte passed to func_8001B9F8, whose parameter is u8 (masked on use)
+func_800177EC	'pp_ld_u8(' -> 'pp_ld_s8(' line 16	u8 -> s8 of a byte the ROM callee 0x80020610 masks with andi 0xff (tested with 0x85 / 0xC0)
+func_80017824	'pp_ld_u8(' -> 'pp_ld_s8(' line 16	u8 -> s8 of a byte the ROM callee 0x80020610 masks with andi 0xff (tested with 0x85 / 0xC0)
+func_8001CCC0	' > ' -> ' >= ' line 16	> 16383 -> >= 16383: both return 16383 at 16383
+audio_start	' + ' -> ' - ' line 26	the stored temp + 8 word 0x80149438 is overwritten with 0 before return
+audio_start	' + 8)' -> ' + 12)' line 26	the stored temp + 8 word 0x80149438 is overwritten with 0 before return
+func_800B0A88	'pp_ld_s16(' -> 'pp_ld_u16(' line 35	s16 -> u16 of object handles, which are indices below the object count (never >= 32768)
+func_800B0A88	'pp_ld_s16(' -> 'pp_ld_u16(' line 34	s16 -> u16 of object handles, which are indices below the object count (never >= 32768)

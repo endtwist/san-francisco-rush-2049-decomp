@@ -125,13 +125,36 @@ def level_text(r):
     return r['level'] + (' (%s HWONLY excluded)' % r['hwonly'] if r.get('hwonly') else '')
 
 
+_EQM = os.path.join(HERE, 'data', 'mutation', 'equivalent_manual.tsv')
+
+
+def _manual_equiv(d):
+    """owner decision 2026-11-14 (docs/056 sec. 9): surviving mutants shown to change nothing observable
+    (data/mutation/equivalent_manual.tsv, one row per logged mutant with its reason) count as equivalent"""
+    if not os.path.exists(_EQM):
+        return d
+    rows = [l.rstrip('\n').split('\t') for l in open(_EQM) if l.startswith(('func_', 'audio_', 'sound_')) or
+            (not l.startswith('#') and not l.startswith('function\t') and '\t' in l)]
+    for r in rows:
+        if len(r) < 2 or r[0] not in d:
+            continue
+        e = d[r[0]]
+        log = e.get('log', [])
+        key = r[1] + ': SURVIVED'
+        if key in log and e.get('mutants', 0) > 0:
+            log[log.index(key)] = r[1] + ': EQUIVALENT (manual: %s)' % (r[2][:80] if len(r) > 2 else '')
+            e['mutants'] -= 1
+            e['equivalent'] = e.get('equivalent', 0) + 1
+    return d
+
+
 def mutation(part, fresh):
     """the part's mutation evidence: a fresh build-dir result (this run's
     mutgate) wins; else the repo archive, entries whose source changed since
     they were measured dropped (docs/073 sec. 9)."""
     if fresh and os.path.exists(fresh):
         MUTSRC[part] = 'build dir %s' % fresh
-        return json.load(open(fresh))
+        return _manual_equiv(json.load(open(fresh)))
     ap = os.path.join(HERE, 'data', 'mutation', part.replace('/', '-') + '.json')
     if not os.path.exists(ap):
         MUTSRC[part] = 'none'
@@ -145,7 +168,7 @@ def mutation(part, fresh):
         else:
             stale += 1
     MUTSRC[part] = 'archive %s (%d entries, %d stale: source changed since measured)' % (os.path.relpath(ap, ROOT), len(out), stale)
-    return out
+    return _manual_equiv(out)
 
 
 def collect():
