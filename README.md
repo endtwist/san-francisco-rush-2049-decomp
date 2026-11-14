@@ -10,7 +10,7 @@ function is validated against the original ROM code; nothing is invented.
 > development tool only (extractors, ROM-vs-C tests); tests that need emulator RAM dumps print `SKIP`.
 
 
-## Status (November 11, 2026 — batch 12)
+## Status (November 13, 2026 — batch 13)
 
 **The game runs from its own decompiled code.** The Mac app boots from power-on through the
 game's own title, menus and race load into racing in every mode (single race, practice, ghost,
@@ -24,14 +24,19 @@ Measured counts (`tools/coverage`, `docs/070`):
 | Functions in the game (all code images) | 2,132 |
 | Dead: unreferenced in the ROM, or library code with no path from live code (counted separately, `docs/083`) | 468 |
 | Live functions | 1,664 |
-| **Done: V3 + verified EMPTY** (matches the ROM, ≥ 80 % branch outcomes, ≥ 80 % planted bugs caught) | **665** |
-| V3 | 659 |
-| VACUOUS (ROM writes nothing on any captured state; evidence still needed) | 63 |
+| **Done: V3 + verified EMPTY** (matches the ROM, ≥ 80 % branch outcomes, ≥ 80 % planted bugs caught) | **844** |
+| V3 | 838 |
+| VACUOUS (ROM writes nothing on any captured state; evidence still needed) | 43 |
 | Entered by the 24 recorded play sessions | 1,418 |
 
 Side by side with the ROM (emulator and native port in lockstep on the same input, all of RAM
 compared every frame, `docs/081`, `docs/089`): title and attract match every frame; a 1-player
 race matches frames 0–472.
+
+A playthrough gate (`tools/playable/playthru_gate.sh`, `docs/095`) plays past the race start: race
+finish, results, high-score entry, RECORDS/TOTALS, circuit, ghost, stunt and 2-player battle. It
+currently fails on all 6 scripts, as expected: it finds the code still unported after the start
+of a race, plus three crashes (ghost race, stunt results, 2-player battle) still being fixed.
 
 Branch outcomes are excluded from coverage (HWONLY) only where a tool proves the compiler's trap
 cannot fire, with the proof on every row (`tools/port/data/hwonly.tsv`).

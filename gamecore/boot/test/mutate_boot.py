@@ -21,7 +21,7 @@ GC = os.path.abspath(os.path.join(HERE, "..", ".."))
 BOOT = os.path.join(GC, "boot")
 TARGETS = {
     "boot_sched.c": "on_retrace,handle_rsp,handle_rdp,main_cmd,task_ready,task_complete,append_list,exec,yield,schedule,vi_mode_tick,create_sched",
-    "boot_spine.c": "vi_mode_index,lock_init,lock_take,lock_give,game_loop,pad_read,res_request,tick_start",
+    "boot_spine.c": "vi_mode_index,lock_init,lock_take,lock_give,game_loop,pad_read,res_request,tick_start,lzss_wrap,inflate_wrap",
     "boot_vi.c": "mode_build,viewport,time_enable,time_disable,deadline_set,deadline_add",
     "boot_gfx.c": "gfx_init",
     "boot_libultra.c": "si_create,si_get,si_rel,pack_request,pack_read,get_init,get_read,start_read,start_query,get_query,insert_timer,set_timer,timer_int",
@@ -29,10 +29,11 @@ TARGETS = {
     "boot_menu.c": "fe_menu_enter,fe_menu_update,fe_menu_draw3d,fe_menu_screen,title_pos,obj_create16,fe_mode_anim",
     "boot_players.c": "fe_players,fe_pl_setup,fe_pl_pads,fe_pl_rows,fe_pl_enter,fe_pl_entry,fe_pl_choose,fe_pl_taken,fe_pl_oth3,fe_pl_oth4,fe_pl_leave,slots_rel,slot_rel",
     "boot_mode.c": "fe_mode,fe_mode_setup,fe_mode_anim,fe_mode_en",
+    "audio_adapters.c": "ai_next",
 }
 FUNCS = {
     "boot_sched.c": "bs_create_scheduler,bs_main_cmd,bs_on_retrace,bs_handle_rsp,bs_handle_rdp,bs_task_ready,bs_task_complete,bs_append_list,bs_exec,bs_yield,bs_schedule,bs_vi_mode_tick,schedule_tail",
-    "boot_spine.c": "bsp_vi_mode_index,bsp_lock_init,bsp_lock_take,bsp_lock_give,bsp_game_loop,bsp_pad_read,bsp_resource_request,bsp_vi_tick_start",
+    "boot_spine.c": "bsp_vi_mode_index,bsp_lock_init,bsp_lock_take,bsp_lock_give,bsp_game_loop,bsp_pad_read,bsp_resource_request,bsp_vi_tick_start,bsp_lzss,bsp_inflate",
     "boot_vi.c": "bv_mode_build,bv_viewport_setup,bv_time_enable,bv_time_disable,bv_deadline_set,bv_deadline_add",
     "boot_gfx.c": "list_head_init,bg_gfx_init",
     "boot_libultra.c": "bl_si_create_access,bl_si_get_access,bl_si_rel_access,bl_pack_request,bl_pack_read,bl_cont_get_init,bl_cont_start_query,bl_cont_get_query,bl_cont_start_read,bl_cont_get_read,bl_set_timer_intr,bl_insert_timer,bl_set_timer,bl_timer_interrupt",
@@ -40,7 +41,21 @@ FUNCS = {
     "boot_menu.c": "copy_ident,bind_text,fe_menu_enter,fe_marker_follow,fe_menu_update,shadow_set,menu_pos,row_label,fe_menu_draw_3d,fe_menu_screen,fe_title_pos_calc,fe_object_create_s16",
     "boot_players.c": "pl_sub0,pl_entry_update,pl_refresh,pl_sub3,pl_sub4,pl_draw,player_modes,obj_id,fe_players_pads,fe_players_rows,fe_players_enter,lang,copy_ident,bind_text,fe_players_entry,fe_players_car_taken,other_in,walk_from,walk_list,row_accept,cursor_step,fe_players_choose,fe_slot_release,fe_slots_release,fe_players_leave,fe_players_setup,fe_players_screen",
     "boot_mode.c": "lang,copy_ident,bind_text,fe_mode_enabled,enabled,fe_mode_setup,fe_mode_animate,mode_exit,fe_mode_screen",
+    "audio_adapters.c": "audio_ai_set_next_buffer",
 }
+# sources outside gamecore/boot (batch 13, docs/096 sec. 3): the production hand port at a boot-oracle address;
+# test/oracle_boot.c #includes it unless BOOT_ORACLE_NO_AUDIO is defined (set below while it is mutated)
+PATHS = {"audio_adapters.c": os.path.join(GC, "ported", "hand", "audio_adapters.c")}
+
+
+def path(f):
+    f = os.path.basename(f)
+    return PATHS.get(f, os.path.join(BOOT, f))
+
+
+def defs(src):
+    """-D flags for the other units while src is mutated"""
+    return ["-DBOOT_ORACLE_NO_AUDIO"] if os.path.basename(src) == "audio_adapters.c" else []
 OPS = [
     (r"(?<![<>=!])==(?!=)", "!="), (r"!=", "=="), (r"(?<![<>])<(?![<=])", "<="), (r"<=", "<"),
     (r"(?<![<>-])>(?![>=])", ">="), (r">=", ">"), (r"&&", "||"), (r"\|\|", "&&"),
@@ -59,7 +74,7 @@ def incs():
 
 def others(src):
     rt = GC + "/ported/rt/"
-    hand = [os.path.join(BOOT, f) for f in FUNCS]
+    hand = [os.path.join(BOOT, f) for f in FUNCS if f not in PATHS]
     hand = [h for h in hand if os.path.abspath(h) != os.path.abspath(src)]
     return [HERE + "/oracle_boot.c", HERE + "/oracle_stubs.c", rt + "pp_registry.c", rt + "pp_fallback_rom.c", rt + "mipsi.c",
             GC + "/core/core.c", GC + "/core/os_shim.c"] + hand
@@ -106,8 +121,17 @@ def ranges(lines, funcs):
     """line index ranges [start, end) of each named top-level function body"""
     out = []
     for f in funcs:
-        st = next(i for i, l in enumerate(lines) if re.match(r"^\w[\w\s\*]*\b%s\(" % re.escape(f), l))
-        en = next(i for i in range(st + 1, len(lines)) if lines[i].startswith("}")) + 1
+        # the definition, not a forward declaration (batch 13, docs/096 sec. 2: the prototypes of
+        # boot_sched.c lines 40-44 used to make 5 scheduler bodies unmutated)
+        st = next(i for i, l in enumerate(lines) if re.match(r"^\w[\w\s\*]*\b%s\(" % re.escape(f), l)
+                  and not l.rstrip().endswith(";"))
+        # a one-line definition `void f(void) { ...; }` ends on its own line (batch 13, docs/096 sec. 2: the
+        # next `}` line used to give bv_time_enable the bodies of bv_time_disable and bv_deadline_set)
+        code0 = re.sub(r"/\*.*?\*/|//.*", "", lines[st]).rstrip()
+        if code0.endswith("}") and code0.count("{") == code0.count("}") > 0:
+            en = st + 1
+        else:
+            en = next(i for i in range(st + 1, len(lines)) if lines[i].startswith("}")) + 1
         out.append((st, en))
     return out
 
@@ -142,7 +166,7 @@ def run_file(src, cases, mx, jobs, scratch):
         h, exe, c = info
         if h == h0:
             return k, "equivalent", what
-        r = subprocess.run(["cc", "-O2", "-o", exe, o] + CFLAGS[1:] + incs() + others(src) + ["-lz", "-lm"], capture_output=True)
+        r = subprocess.run(["cc", "-O2", "-o", exe, o] + CFLAGS[1:] + incs() + defs(src) + others(src) + ["-lz", "-lm"], capture_output=True)
         if r.returncode:
             return k, "uncompilable", what
         try:
@@ -174,7 +198,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=min(os.cpu_count() or 4, int(os.environ.get("GC_MAX_JOBS", "4"))))
     a = ap.parse_args()
     scratch = os.environ.get("GC_BUILD_DIR", "/tmp/boot-build6") + "/boot-test"
-    files = [a.file] if a.file else [os.path.join(BOOT, f) for f in FUNCS]
+    files = [a.file] if a.file else [path(f) for f in FUNCS]
     ok = True
     for f in files:
         ok = run_file(f, a.cases, a.max, a.jobs, scratch) and ok

@@ -24,12 +24,12 @@ addr	image	entered	entered_calls	dead	running	running_file	running_class	running
 0x800E23A4	game	True	557729	False	phys_phase_b	gamecore/ported/hand/physai_adapters.c	V3	lane:docs/067-physai-physics-ai-v3.md:168	V3	lane:docs/067-physai-physics-ai-v3.md:168	False	wave1:func_800E23A4 V1 kill 5/7	61/61	-
 0x800E2F00	game	True	557729	False	phys_input_smooth	gamecore/ported/hand/physai_adapters.c	V3	lane:docs/067-physai-physics-ai-v3.md:177	V3	report:wave1	False	wave1:func_800E2F00 V3 kill 7/8	48/48	-
 0x800E31D4	game	True	557729	False	phys_pre_sub	gamecore/ported/hand/physai_adapters.c	V3	lane:docs/067-physai-physics-ai-v3.md:178	V3	report:wave1	False	wave1:func_800E31D4 V3 kill 5/6	42/42	-
-0x800B4360	game	True	403119	False	sprintf_wrapper	(dispatch.tsv only)	LANE	dispatch.tsv: hand sprintf_wrapper (no lane level)	KFAIL	report:wave1	False	wave1:fcvt_wrapper KFAIL kill -	18/18	-
+0x800B4360	game	True	403119	False	sprintf_wrapper	(dispatch.tsv only)	V3	lane:docs/096-lane-b-evidence.md:169	V3	lane:docs/096-lane-b-evidence.md:169	False	wave1:fcvt_wrapper KFAIL kill -	18/18	-
 0x800E451C	game	True	395381	False	ai_path_search	gamecore/ported/hand/physai_adapters.c	V3	lane:docs/067-physai-physics-ai-v3.md:184	V3	lane:docs/067-physai-physics-ai-v3.md:184	False	wave2/vehicle:func_800E451C V1 kill 5/7	-	-
 0x800BA00C	game	True	355067	False	race_road_length	gamecore/ported/hand/hand_adapters.c	V3	lane:gamecore/race/STATUS.md:51	V3	report:wave1	False	wave1:audio_channel_alloc V3 kill 5/6	196/196	-
 0x800E398C	game	True	303924	False	ai_steer_target	gamecore/ported/hand/physai_adapters.c	V3	lane:docs/067-physai-physics-ai-v3.md:183	V3	lane:docs/067-physai-physics-ai-v3.md:183	False	wave2/vehicle:func_800E398C V1 kill 7/8	-	-
 0x800E4B58	game	True	303924	False	ai_drive	gamecore/ported/hand/physai_adapters.c	V3	lane:docs/067-physai-physics-ai-v3.md:182	V3	lane:docs/067-physai-physics-ai-v3.md:182	False	wave2/vehicle:func_800E4B58 V2 kill 5/8	-	-
-0x800BE9E8	game	True	165154	False	text_printf	(dispatch.tsv only)	LANE	dispatch.tsv: hand text_printf (no lane level)	KFAIL	report:wave1	False	wave1:music_tempo_adjust KFAIL kill -	11/11	-
+0x800BE9E8	game	True	165154	False	text_printf	(dispatch.tsv only)	V3	lane:docs/096-lane-b-evidence.md:170	V3	lane:docs/096-lane-b-evidence.md:170	False	wave1:music_tempo_adjust KFAIL kill -	11/11	-
 0x800FBF88	game	True	106134	False	race_state_update	gamecore/ported/hand/race_adapters.c	V3	lane:gamecore/race/STATUS.md:34	V3	lane:gamecore/race/STATUS.md:34	False	wave2/ui:countdown V1 kill 5/8	-	-
 0x800EB90C	game	True	100641	False	race_player_update	gamecore/ported/hand/race_adapters.c	V3	lane:gamecore/race/STATUS.md:28	V3	lane:gamecore/race/STATUS.md:28	False	wave2/loop:func_800EB90C V1 kill 5/8	-	-
 0x800EC0DC	game	True	100641	False	race_frame_players	gamecore/ported/hand/race_adapters.c	V3	lane:gamecore/race/STATUS.md:33	V3	lane:gamecore/race/STATUS.md:33	False	wave1:race_frame_players V2 kill 4/8	135/135	-

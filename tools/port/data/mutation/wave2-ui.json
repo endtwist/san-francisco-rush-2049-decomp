@@ -424,20 +424,20 @@
 "input_process_controller": {
 "code_lines": 125,
 "equivalent": 0,
-"executed_lines": 93,
-"killed": 4,
+"executed_lines": 113,
+"killed": 6,
 "log": [
-"' + ' -> ' - ' line 209: SURVIVED",
+"' + ' -> ' - ' line 209: killed",
 "' + ' -> ' - ' line 134: killed",
 "' + ' -> ' - ' line 138: killed",
 "' < ' -> ' <= ' line 171: SURVIVED",
 "' + ' -> ' - ' line 145: killed",
 "' + ' -> ' - ' line 196: killed",
 "' + ' -> ' - ' line 210: SURVIVED",
-"' < ' -> ' <= ' line 219: SURVIVED"
+"' < ' -> ' <= ' line 219: killed"
 ],
 "mutants": 8,
-"sites_executed": 531,
+"sites_executed": 543,
 "sites_total": 543,
 "src": "gamecore/wave2/ui/gen/input_process_controller.c",
 "src_sha": "99949fbd9cf6a9c4a360f067fced4b222ae291c00d8df8910f00ad20cfb881e3"
@@ -466,20 +466,20 @@
 "menu_input_process": {
 "code_lines": 180,
 "equivalent": 0,
-"executed_lines": 132,
-"killed": 3,
+"executed_lines": 156,
+"killed": 6,
 "log": [
 "' + ' -> ' - ' line 126: killed",
 "' != ' -> ' == ' line 97: SURVIVED",
-"' + ' -> ' - ' line 107: SURVIVED",
-"' + ' -> ' - ' line 140: SURVIVED",
+"' + ' -> ' - ' line 107: killed",
+"' + ' -> ' - ' line 140: killed",
 "' + ' -> ' - ' line 118: killed",
 "' + ' -> ' - ' line 150: killed",
 "' != ' -> ' == ' line 62: SURVIVED",
-"' != ' -> ' == ' line 81: SURVIVED"
+"' + ' -> ' - ' line 189: killed"
 ],
 "mutants": 8,
-"sites_executed": 97,
+"sites_executed": 109,
 "sites_total": 132,
 "src": "gamecore/wave2/ui/gen/menu_input_process.c",
 "src_sha": "3a7ff40d341c554b9e2f6b5f3d770e6f237d6f5d823cc4e8d1168607a2d12a74"

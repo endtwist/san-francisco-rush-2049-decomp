@@ -1,0 +1,158 @@
+# cases_designed_audio13_v1.txt — batch 13 lane D: designed states for the musyx V1 functions (missing ROM
+# branch outcomes), method as cases_designed_audio13.txt / docs/098. Each line names the outcome it targets.
+#
+# ---- func_8001EF8C(state, channel): voice -> channel link. Voice links 0x800504C8 + 4 v {+0 prev, +1 next,
+#      +2 active u16}; channel heads 0x80050548 + c (0xFF none); used-channel list head u16 0x80050A48, links
+#      0x80050648 + 4 c {+0 next u16, +2 previous u16}. State at scratch 0x80401000 (+96 id, voice index 3; +46 channel).
+direct func_8001EF8C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 5 patch=w:80401060:3,b:8040102E:0,w:800504D4:FFFF0000,h:80050A48:2,w:80050650:0004FFFF,w:80050658:00090002,w:8005066C:FFFF0004,w:8005065C:5A5A5A5A  # list 2,4,9: walk 2 steps, stop at 9 (channel < current), insert 5 between 4 and 9, 9.previous <- 5
+direct func_8001EF8C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 12 patch=w:80401060:3,b:8040102E:0,w:800504D4:FFFF0000,h:80050A48:2,w:80050650:0004FFFF,w:80050658:00090002,w:8005066C:FFFF0004,w:80050678:5A5A5A5A  # channel 12 >= every entry: walk to the end (current 0xFFFF), appended after 9
+direct func_8001EF8C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 6 patch=w:80401060:3,b:8040102E:4,w:800504D4:FFFF0001,b:8005054C:3,h:80050A48:4,w:80050658:FFFFFFFF,w:80050660:5A5A5A5A  # link active, voice on channel 4, moved to channel 6: unlinked first (func_8001EE9C)
+direct func_8001EF8C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 4 patch=w:80401060:3,b:8040102E:4,w:800504D4:FFFF0001,b:8005054C:3  # link active on the same channel: return
+#
+# ---- func_800139D4(output, samples): audio frame build. Voice count u16 0x8003829C; loop record *(0x800382E8)
+#      {+4 length}, loop offset 0x800382EC (step 192). Count 0 (no voice loop pass); loop record at 0x80401100.
+direct func_800139D4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401400 160 patch=h:8003829C:0  # no voices: loop not entered
+direct func_800139D4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401400 160 patch=h:8003829C:0,w:800382E8:80401100,w:80401104:C0,w:800382EC:0  # loop set: sample index stored, offset 192 == length: wraps to 0
+direct func_800139D4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401400 160 patch=h:8003829C:0,w:800382E8:80401100,w:80401104:300,w:800382EC:C0  # loop set: offset 384 != length 768
+#
+# ---- func_80013C84(): play positions; voice states *(0x80038294) + 104 i {+0 active, +8 position f64, +16 current}
+direct func_80013C84 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=h:8003829C:0  # no voices
+direct func_80013C84 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=h:8003829C:1,b:801A8540:1,w:801A8548:41E65A0B,w:801A854C:C0000000  # position 3e9: f64 -> u32 cvt overflow arm, in range
+direct func_80013C84 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=h:8003829C:1,b:801A8540:1,w:801A8548:41F2A05F,w:801A854C:20000000  # position 5e9: second cvt overflows too
+#
+# ---- func_800198C8(): sequencer tick over the 8 contexts (0x80043EB8 + 4088 i, +4032 active)
+direct func_800198C8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8004F808:0  # output rate 0: nothing
+direct func_800198C8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:80047E60:1,b:80047E64:0  # context 3 (empty) marked active as well: nothing playing in it
+#
+# ---- func_8001B154 / func_8001897C: rate / tempo divides by the mixer rate 0x8004F800 (IDO checks: divisor 0
+#      traps, divisor -1 then numerator INT_MIN traps); divisor -1 with an ordinary numerator
+direct func_8001B154 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8004F800:FFFFFFFF  # divisor -1, numerator 384 * 32000 != INT_MIN
+direct func_8001B154 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8004F808:0  # rate 0: nothing
+direct func_8001897C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8004F800:FFFFFFFF  # divisor -1, numerator 384 << 16 != INT_MIN
+#
+# ---- func_800180A0(): track clocks; context 0 tracks 0x80044420 + 40 i {+12, +16, +20 active words}
+direct func_800180A0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8004442C:0,w:80044430:1,w:80044434:0,w:80044420:FFF0,w:80044454:0,w:80044458:0,w:8004445C:1  # track 0 active via +16 only, track 1 via +20 only
+direct func_800180A0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8004442C:0,w:80044430:0,w:80044434:1,w:80044454:0,w:80044458:1,w:8004445C:0  # track 0 via +20 only, track 1 via +16 only
+#
+# ---- func_8001EB10(state): voice unlink; voice 5 (0x8004C6D8: +16 next id, +20 parent id, +24 entry, +96 id)
+direct func_8001EB10 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C6EC:103,w:8004C6E8:107,w:8004C1A8:5A5A5A5A,w:8004CA2C:5A5A5A5A  # parent 3 and next 7: both relinked
+direct func_8001EB10 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C6EC:103,w:8004C6E8:FFFFFFFF,w:8004C1A8:5A5A5A5A  # parent 3, no next
+direct func_8001EB10 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C6E8:107,w:8004C6F0:80401200,w:8040120C:5A5A5A5A,w:8004CA2C:5A5A5A5A,w:8004CA30:5A5A5A5A  # no parent, next 7: next inherits the entry
+direct func_8001EB10 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C6F0:80401200,w:80401200:0,w:80401204:0,w:80050C54:0  # no parent / next, entry first in the list, free list empty
+#
+# ---- func_80014E1C(id, entry): relative-offset list {+0 next offset (-1 ends), +4 id} at 0x80401300
+direct func_80014E1C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 0x80401300 patch=w:80401300:10,h:80401304:3,w:80401310:10,h:80401314:7,w:80401320:FFFFFFFF  # second entry matches after one step
+direct func_80014E1C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 9 0x80401300 patch=w:80401300:10,h:80401304:3,w:80401310:10,h:80401314:7,w:80401320:FFFFFFFF  # no match: walks to the end, 0
+direct func_80014E1C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 0x80401300 patch=w:80401300:FFFFFFFF  # empty list: 0
+#
+# ---- func_80017040(key): banks 0x80042230 + 8 i (count 0x80042228 = 4; bank 0 keys 0, 1, 2 ...)
+direct func_80017040 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2  # key 2 found in bank 0: entry returned
+direct func_80017040 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2 patch=w:80042228:0  # no banks: 0
+#
+# ---- func_80017720(context, program, channel): program -> selected entry; context at 0x80401400
+#      {+4 primary table, +8 primary map[128], +136 secondary table, +140 secondary map, +3968 selected[16]}
+direct func_80017720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401400 2 9 patch=b:8040148E:1,w:80401488:80401800,w:80401808:12345678,w:804023A4:5A5A5A5A  # channel 9 (drums): secondary map[2] = 1 -> entry 1 packed into selected[9]
+direct func_80017720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401400 2 9 patch=b:8040148E:FF,w:804023A4:5A5A5A5A  # channel 9, map entry 0xFF: nothing stored
+direct func_80017720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401400 3 2 patch=b:8040140B:0,w:80401404:80401800,w:80401800:ABCD12EF,w:80402388:5A5A5A5A  # channel 2: primary map[3] = 0 -> entry 0
+#
+# ---- func_80014CAC(address): KSEG0 / 0xB0 region returned as is (return only)
+direct func_80014CAC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80123456  # 0x80 region
+direct func_80014CAC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0xB0001000  # 0xB0 region
+#
+# ---- id-list walkers with an empty list / an id not in the resources (ids at 0x80401500, resources 0x80401540)
+direct func_80014F14 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401500 0x80401540 patch=w:80401500:FFFF0000  # empty list
+direct func_80014F14 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401500 0x80401540 patch=w:80401500:0009FFFF,w:80401540:10,w:80401550:FFFFFFFF  # id 9 not in the (empty) resource list: skipped
+direct func_800150C8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401500 patch=w:80401500:FFFF0000  # empty list
+direct func_800152A8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401500 patch=w:80401500:FFFF0000  # empty list: end < ids at once
+# func_80015228(ids, address, records): registration of the record table 0x80401580 (registered tables 0x800385A0
+#   count, 0x800385A8 + 12 i {+0 records})
+direct func_80015228 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401500 0x80401600 0x80401580 patch=w:80401500:00030000,w:800385A0:8  # 8 tables registered, this one not: refused, ids not walked
+direct func_80015228 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401500 0x80401600 0x80401580 patch=w:80401500:FFFF0000,w:800385A0:1,w:800385A8:80401580  # already registered, empty id list
+#
+# ---- func_800154A4(): pending resource groups (flag 0x8002C630, count s16 0x80038390)
+direct func_800154A4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8002C630:0  # engine flag clear: 0
+direct func_800154A4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=h:80038390:0  # nothing pending: 0
+#
+# ---- sample-record tables: registered tables count 0x800385A0, 0x800385A8 + 12 i {+0 records, +4 base, +8 count};
+#      records (28 bytes) {+0 id, +2 references, +4 offset, +8 data, +12 descriptor}, list ends id 0xFFFF.
+#      Designed: table 0 = some other table (0x5A5A5A00 / an empty one), table 1 = records at 0x80401700:
+#      id 5 (refs 0, offset 0x100), id 6 (refs 2), end.
+# func_800162AC(id, records): reference a sample
+direct func_800162AC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 6 0x80401700 patch=w:800385A0:2,w:800385A8:5A5A5A00,w:800385B4:80401700,w:800385B8:80300000,w:80401700:00050000,w:80401704:100,w:80401708:5A5A5A5A,w:8040171C:00060002,w:80401738:FFFF0000  # table found at index 1; id 6 already referenced: 2 -> 3
+direct func_800162AC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 0x80401700 patch=w:800385A0:2,w:800385A8:5A5A5A00,w:800385B4:80401700,w:800385B8:80300000,w:80401700:00050000,w:80401704:100,w:80401708:5A5A5A5A,w:8040171C:00060002,w:80401738:FFFF0000  # id 5 first reference: data <- base + offset, descriptor spilled
+direct func_800162AC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 9 0x80401700 patch=w:800385A0:2,w:800385A8:5A5A5A00,w:800385B4:80401700,w:800385B8:80300000,w:80401700:00050000,w:8040171C:00060002,w:80401738:FFFF0000  # id 9 not in the records: walks to the end
+direct func_800162AC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 0x80401780 patch=w:800385A0:0,w:80401780:FFFF0000  # no tables registered, empty records
+# func_800163A8(id): release a sample
+direct func_800163A8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 6 patch=w:800385A0:2,w:800385A8:80401780,w:80401780:FFFF0000,w:800385B4:80401700,w:800385B8:80300000,w:80401700:00050001,w:8040171C:00060002,w:80401738:FFFF0000  # table 0 empty (not found), table 1: id 6 refs 2 -> 1, still used
+direct func_800163A8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 patch=w:800385A0:2,w:800385A8:80401780,w:80401780:FFFF0000,w:800385B4:80401700,w:800385B8:80300000,w:80401700:00050001,w:80401704:100,w:8040171C:00060000,w:80401738:FFFF0000  # id 5 refs 1 -> 0 (released), nothing else used: table unregistered
+direct func_800163A8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 patch=w:800385A0:0  # no tables: 0
+#
+# ---- func_80016998(id): release a resource; ranges 0x8003DA28 + 4 (id >> 6) {count, first}, entries 0x8003E228 + 8 k
+#      {+4 id, +6 references}, total 0x8003DA20 (135); range 0 = 21 entries from 0 (ids 1..), refs 1
+direct func_80016998 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1  # first entry of range 0 matches at once, refs 1 -> 0: removed, later ranges' first decremented
+direct func_80016998 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2 patch=h:8003E236:2  # refs 2 -> 1: kept
+direct func_80016998 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3F  # not in range 0: searched to the end
+direct func_80016998 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x7FC0  # range 511 empty
+direct func_80016998 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 patch=w:8003DA20:1  # removed entry is the last one (total 1): no copy
+#
+# ---- func_8001536C(groups, identifier, address, records, resources): queue a resource group; groups list at
+#      0x80401800 {+0 next offset (-1 ends), +4 identifier}
+direct func_8001536C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401800 7 0x80401900 0x80401A00 0x80401B00 patch=b:8002C630:0  # engine flag clear: 0
+direct func_8001536C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401800 7 0x80401900 0x80401A00 0x80401B00 patch=h:80038390:80  # queue full (128): 0
+direct func_8001536C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401800 7 0x80401900 0x80401A00 0x80401B00 patch=w:80401800:FFFFFFFF  # empty group list: 0
+direct func_8001536C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401800 7 0x80401900 0x80401A00 0x80401B00 patch=w:80401800:20,h:80401804:3,w:80401820:20,h:80401824:5,w:80401840:FFFFFFFF  # identifier 7 not in groups 3, 5: walks to the end, 0
+#
+# ---- round 2 (resumed lane): single-outcome V1 functions
+# func_800105C4: transfer queue init guard; race_t1 has 0x80038020 == 0, the "already initialised" arm never ran
+direct func_800105C4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:80038020:80010450,b:80037FA0:5A  # initialised: nothing stored (count byte kept)
+# func_80010714(destination, source, size): transfer queue (count u8 0x80037FA0, requests 0x80037FA8 + 12 i)
+direct func_80010714 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80402000 0x80403000 0x31 patch=w:80038020:80010450,b:80037FA0:4,w:80037FD8:5A5A5A5A  # queue full (4): request dropped
+direct func_80010714 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80402000 0x80403000 0x31 patch=w:80038020:80010450,b:80037FA0:3,w:80037FCC:5A5A5A5A,w:80037FD0:5A5A5A5A,w:80037FD4:5A5A5A5A  # last free slot 3, size rounded to 0x40
+# func_80020274: engine shutdown, guarded by the engine-ready flag u8 0x8002C630 (1 in every capture)
+direct func_80020274 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8002C630:0  # engine not ready: nothing
+# func_8001F7EC: channel-link list init over count u8 0x8004FA18 (32 in every capture)
+direct func_8001F7EC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8004FA18:0,w:8005043C:5A5A5A5A,w:80050440:5A5A5A5A,h:800504C0:5A5A  # count 0: loop skipped, index -1 store (0x8005043D)
+direct func_8001F7EC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8004FA18:1,w:80050440:5A5A5A5A,w:80050444:5A5A5A5A,h:800504C0:5A5A  # count 1: one link, head = tail = 0
+# func_80021BF0(state, command): macro "jump if field08" - field08 of voice 0 is 0 in race_t1
+direct func_80021BF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004BEB8 0x80056228 patch=w:80056228:101,w:8005622C:1,w:8004BEC0:80402000,w:8004BEC4:80402010,w:8004BEB8:5A5A5A5A,w:8004BEBC:5A5A5A5A  # byte1 1, field08 set: state +0/+4 <- +8/+12, returns 0
+# func_80014B3C(index): release slot; slots *(0x80038294) = 0x801A8540 + 104 i {+0 active, +1 pending, +40 release}
+direct func_80014B3C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 patch=h:801A85A8:0100,h:801A85D0:5A5A  # slot 1 active, not pending: release count 20, func_80011A3C called
+direct func_80014B3C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2 patch=h:801A8610:0101,h:801A8638:5A5A  # slot 2 active and pending: pending cleared
+direct func_80014B3C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 patch=h:801A8678:0000,h:801A86A0:5A5A  # slot 3 inactive: nothing
+# func_80018F20(id, value) / func_800190AC(id, first, second): sequence id with bit 31 set (second-stream arm);
+#   context 0 (0x80043EB8) has id 1 and is active in race_t1
+direct func_80018F20 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80000001 0x1234 patch=h:80044EA4:5A5A,b:80044EA6:5A  # bit 31: +4076 <- value, +4078 |= 0x20
+direct func_80018F20 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0x1234 patch=h:80044E7A:5A5A  # plain id: +4034 <- value
+direct func_80018F20 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80000077 0x1234  # unknown id: nothing
+direct func_800190AC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80000001 0x11223344 0x55667788 patch=w:80044E9C:5A5A5A5A,w:80044EA0:5A5A5A5A,b:80044EA6:5A  # bit 31: +4068/+4072, +4078 |= 0x10
+direct func_800190AC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0x11223344 0x55667788 patch=w:80043FC8:5A5A5A5A,w:80043FCC:5A5A5A5A  # plain id: +272/+276
+# func_80025EB0(stream, data, argument2, argument3, callback): stream init; state +4573 = (data && callback)
+direct func_80025EB0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80402000 0 7 8 0x80010450 patch=b:804031DD:5A  # data 0: state 0
+direct func_80025EB0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80402000 0x80403000 7 8 0 patch=b:804031DD:5A  # callback 0: state 0
+direct func_80025EB0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80402000 0x80403000 7 8 0x80010450  # both set: state 1
+# func_80017410(node): move a sequence node from the active list to the free list (head 0x80043EB0); designed
+#   node 0x80404000 {+0 next, +4 previous} with neighbours 0x80404100 / 0x80404200, free head 0x80404300
+direct func_80017410 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80404000 patch=w:80404000:80404100,w:80404004:80404200,w:80404104:5A5A5A5A,w:80404200:5A5A5A5A,w:80043EB0:80404300,w:80404304:5A5A5A5A  # both neighbours, free list non-empty
+direct func_80017410 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80404000 patch=w:80404000:0,w:80404004:80404200,w:80404200:5A5A5A5A,w:80043EB0:0  # last node, free list empty
+# func_800175B4(slot): new sequence id from counter 0x8004BE84 (ids already in use are skipped)
+direct func_800175B4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2 patch=w:8004BE84:1,w:80045EA8:5A5A5A5A  # counter 1 = id of active context 0: retried, id 2
+direct func_800175B4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 patch=w:8004BE84:7FFFFFFF,w:80046EA0:5A5A5A5A  # counter wraps through bit 31 (masked)
+direct func_800175B4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 patch=w:8004BE84:1,b:80044E79:1  # context 0 inactive: id 1 is free
+# func_800B0EA0(ratio, left, right): RGBA5551 blend; ratio 0 / >= 255 return an endpoint
+direct func_800B0EA0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0xF801 0x07C1  # ratio 0: left
+direct func_800B0EA0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 255 0xF801 0x07C1  # ratio 255 (boundary): right
+direct func_800B0EA0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 254 0xF801 0x07C1  # 254: blended
+direct func_800B0EA0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0xFFFF 0x0001  # 1: blended toward black
+# func_800B3704(owner, x, y): object pool count s32 0x80149788 (97 in race_t1), limit 200
+direct func_800B3704 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80402000 10 20 patch=w:80149788:C8  # pool full (200): 0, count kept
+# ---- round 3: mutant-targeted lines (survivors of the m1 mutation run, docs/098 sec. 4)
+# func_80018F20 / func_800190AC on context 1 (0x80044EB0: id set to 0x33, made active): `+ i*4088` vs `- i*4088`
+direct func_80018F20 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80000033 0x1234 patch=w:80044EB0:33,b:80045E71:0,h:80045E9C:5A5A,b:80045E9E:5A  # context 1, bit 31: +4076, +4078 |= 0x20
+direct func_80018F20 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x33 0x1234 patch=w:80044EB0:33,b:80045E71:0,h:80045E72:5A5A  # context 1, plain: +4034
+direct func_800190AC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80000033 0x11223344 0x55667788 patch=w:80044EB0:33,b:80045E71:0,w:80045E94:5A5A5A5A,w:80045E98:5A5A5A5A,b:80045E9E:5A  # context 1, bit 31
+direct func_800190AC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x33 0x11223344 0x55667788 patch=w:80044EB0:33,b:80045E71:0,w:80044FC0:5A5A5A5A,w:80044FC4:5A5A5A5A  # context 1, plain: +272 / +276
+# func_80010714: queue count byte 0x80 (u8 128 >= 4: dropped; read as s8 it would be < 4)
+direct func_80010714 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80402000 0x80403000 0x31 patch=w:80038020:80010450,b:80037FA0:80  # count 0x80: dropped
+# func_8001EF8C: channel equal to the used-list head (>= vs >), and a non-zero channel inserted at the head
+direct func_8001EF8C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 2 patch=w:80401060:3,b:8040102E:0,w:800504D4:FFFF0000,h:80050A48:2,w:80050650:0004FFFF,w:80050658:00090002,w:8005066C:FFFF0004  # channel == head 2
+direct func_8001EF8C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 1 patch=w:80401060:3,b:8040102E:0,w:800504D4:FFFF0000,h:80050A48:2,w:80050650:0004FFFF,w:8005064C:5A5A5A5A  # channel 1 < head 2: new head, link 1 written

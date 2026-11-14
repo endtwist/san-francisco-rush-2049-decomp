@@ -10,6 +10,7 @@
 #include "../src/bx_mem.h"
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 
 #define PL(i) (0x80152818u + 0x3B8u * (uint32_t)(i))
 #define REC(i) (PL(i) + 0x2F0u)
@@ -217,6 +218,78 @@ static void s_d798_excluded(MipsCpu *c) { WU8(PL(1) + 0x359, 1); blast_on_p1(c, 
 static void s_d798_tiny(MipsCpu *c) { blast_on_p1(c, 0.0f); }                      /* nobody inside r^2 = 0 */
 static void s_d798_nobody(MipsCpu *c) { WU16(0x801543CAu, 0); blast_on_p1(c, 400.0f); }
 static void s_d798_one(MipsCpu *c) { WU16(0x801543CAu, 1); blast_on_p1(c, 1e7f); cpu_set_args(c, PL(1) + 8, PL(1) + 8, 1, f2u(1e7f)); }
+/* batch 13 (lane C): designed D798 states (docs/097). The blast origin sits
+ * off P1 (fractional weight w), source player 0, magnitude 1600:
+ *  - exact boundary: radius_sq set to the d2 the ROM computes (same binary32
+ *    operation order), so `d2 < r2` is false (no damage) — and r2 one ulp up;
+ *  - shielded P1 (kind 5): endpoint along P1's matrix row 2 (blast ahead,
+ *    |angle| 0 -> 0.35 damage) and against it (|angle| pi -> full damage), and
+ *    along row 0 (|angle| pi/2 > 1.35 -> full);
+ *  - no players with the blast on P0 (do-while body not entered). */
+static float d798_d2(uint32_t o, uint32_t t)
+{
+    float dx = BF32(o) - BF32(t + 8), dy = BF32(o + 4) - BF32(t + 12), dz = BF32(o + 8) - BF32(t + 16);
+    return dz * dz + (dx * dx + dy * dy);
+}
+static void d798_off(MipsCpu *c, int who, float r2, uint32_t endp)
+{
+    uint32_t v = 0x80820000u, t = PL(who);
+    WF32(v, BF32(t + 8) + 3.0f); WF32(v + 4, BF32(t + 12) + 1.0f); WF32(v + 8, BF32(t + 16) - 4.0f);
+    cpu_set_args(c, v, endp ? endp : v, 0, f2u(r2)); cpu_stack_arg(c, 0, 1600);
+}
+static void s_d798_edge(MipsCpu *c)  { d798_off(c, 1, 0.0f, 0); cpu_set_reg(c, 7, f2u(d798_d2(0x80820000u, PL(1)))); }
+static void s_d798_edge1(MipsCpu *c) { d798_off(c, 1, 0.0f, 0); cpu_set_reg(c, 7, f2u(d798_d2(0x80820000u, PL(1))) + 1); }
+static void s_d798_mid(MipsCpu *c)   { d798_off(c, 1, 100.0f, 0); }
+static void d798_shield(MipsCpu *c, int row, float k)
+{
+    uint32_t e = 0x80820010u, m = PL(1) + 0x2C + 12u * (uint32_t)row;
+    WU8(PL(1) + 0x384, 5);
+    d798_off(c, 1, 100.0f, e);
+    WF32(e, BF32(0x80820000u) + k * BF32(m)); WF32(e + 4, BF32(0x80820004u) + k * BF32(m + 4)); WF32(e + 8, BF32(0x80820008u) + k * BF32(m + 8));
+}
+static void s_d798_shfwd(MipsCpu *c)  { d798_shield(c, 2, 10.0f); }
+static void s_d798_shback(MipsCpu *c) { d798_shield(c, 2, -10.0f); }
+static void s_d798_shside(MipsCpu *c) { d798_shield(c, 0, 10.0f); }
+static void s_d798_none0(MipsCpu *c)  { WU16(0x801543CAu, 0); d798_off(c, 0, 1e6f, 0); cpu_set_reg(c, 6, 1); }
+static void s_d798_p0(MipsCpu *c)     { d798_off(c, 0, 1e6f, 0); cpu_set_reg(c, 6, 1); }
+/* (batch 13, mutation wave 2): P1's last-hit word poisoned (0x5A5A) so a call
+ * with amount 0 is visible (the d2 == r2 edge); the shielded P1 at the blast
+ * centre (w == 1 exactly) with magnitude 20 / 1441797, the two smallest
+ * magnitudes where trunc(mag * 0.35f) differs from one ulp below / above
+ * 0.35f; player count 1 with only P1 in range (P0 moved 1000 up); and the
+ * blast direction 1.3495 / 1.3505 rad off P1's forward in a frame pitched
+ * 0.5 rad (P1's matrix replaced), so a wrong y or z component moves the
+ * angle across the 1.35 limit. */
+static void s_d798_edge_lh(MipsCpu *c) { WU16(PL(1) + 0x388, 0x5A5Au); s_d798_edge(c); }
+static void d798_centre(MipsCpu *c, int mag)
+{
+    uint32_t v = 0x80820000u, e = 0x80820010u, t = PL(1), m = t + 0x2C + 24u;
+    WU8(t + 0x384, 5); WU16(t + 0x386, 800);
+    WF32(v, BF32(t + 8)); WF32(v + 4, BF32(t + 12)); WF32(v + 8, BF32(t + 16));
+    WF32(e, BF32(v) + 10.0f * BF32(m)); WF32(e + 4, BF32(v + 4) + 10.0f * BF32(m + 4)); WF32(e + 8, BF32(v + 8) + 10.0f * BF32(m + 8));
+    cpu_set_args(c, v, e, 0, f2u(100.0f)); cpu_stack_arg(c, 0, (uint32_t)mag);
+}
+static void s_d798_k20(MipsCpu *c)  { d798_centre(c, 20); }
+static void s_d798_kbig(MipsCpu *c) { d798_centre(c, 1441797); }
+static void s_d798_cnt1(MipsCpu *c)
+{
+    WU16(0x801543CAu, 1); WF32(PL(0) + 12, BF32(PL(0) + 12) + 1000.0f);
+    WU16(PL(1) + 0x386, 800); blast_on_p1(c, 400.0f);
+}
+static void d798_ang(MipsCpu *c, float want)
+{
+    uint32_t v = 0x80820000u, e = 0x80820010u, t = PL(1);
+    float a = atanf(cosf(0.5f) * tanf(want)), cs = cosf(0.5f), sn = sinf(0.5f);
+    const float M[9] = { 1, 0, 0, 0, cs, -sn, 0, sn, cs };
+    for (int k = 0; k < 9; k++) WF32(t + 0x2C + 4u * (uint32_t)k, M[k]);
+    WU8(t + 0x384, 5); WU16(t + 0x386, 800);
+    WF32(v, BF32(t + 8) + 1.0f); WF32(v + 4, BF32(t + 12)); WF32(v + 8, BF32(t + 16));
+    WF32(e, BF32(v) + 10.0f * sinf(a)); WF32(e + 4, BF32(v + 4)); WF32(e + 8, BF32(v + 8) + 10.0f * cosf(a));
+    cpu_set_args(c, v, e, 0, f2u(100.0f)); cpu_stack_arg(c, 0, 1600);
+}
+static void s_d798_ain(MipsCpu *c)  { d798_ang(c, 1.3495f); }
+static void s_d798_aout(MipsCpu *c) { d798_ang(c, 1.3505f); }
+static void s_d798_aneg(MipsCpu *c) { d798_ang(c, -1.3495f); }
 static CandRet ad_D498x(MipsCpu *c) { b_8038D498_sonic_ring(R32(c, 18)); return (CandRet){ 0, 0 }; }
 /* kind-7 ring record (battle_k7 has one live); P2 placed 3 units off the ring
  * centre; radius r = table 0x8012E70C[handle * 17] edited per tier */
@@ -389,6 +462,21 @@ const Case g_cases3[] = {
     { "D798_zero_radius",    BK7, 0x8038D798, 0, 0, s_d798_tiny, ad_D798x, RET_NONE, 0 },
     { "D798_no_players",     BK2, 0x8038D798, 0, 0, s_d798_nobody, ad_D798x, RET_NONE, 0 },
     { "D798_one_player",     BK3, 0x8038D798, 0, 0, s_d798_one, ad_D798x, RET_NONE, 1 },
+    { "D798_edge", BK2, 0x8038D798, 0, 0, s_d798_edge, ad_D798x, RET_NONE, 0 },
+    { "D798_edge1", BK2, 0x8038D798, 0, 0, s_d798_edge1, ad_D798x, RET_NONE, 0 },
+    { "D798_mid", BK3, 0x8038D798, 0, 0, s_d798_mid, ad_D798x, RET_NONE, 0 },
+    { "D798_shfwd", BK2, 0x8038D798, 0, 0, s_d798_shfwd, ad_D798x, RET_NONE, 0 },
+    { "D798_shback", BK3, 0x8038D798, 0, 0, s_d798_shback, ad_D798x, RET_NONE, 0 },
+    { "D798_shside", BS, 0x8038D798, 0, 0, s_d798_shside, ad_D798x, RET_NONE, 0 },
+    { "D798_none0", BK2, 0x8038D798, 0, 0, s_d798_none0, ad_D798x, RET_NONE, 0 },
+    { "D798_p0", BK3, 0x8038D798, 0, 0, s_d798_p0, ad_D798x, RET_NONE, 0 },
+    { "D798_edge_lh", BK2, 0x8038D798, 0, 0, s_d798_edge_lh, ad_D798x, RET_NONE, 0 },
+    { "D798_k20", BK2, 0x8038D798, 0, 0, s_d798_k20, ad_D798x, RET_NONE, 0 },
+    { "D798_kbig", BK2, 0x8038D798, 0, 0, s_d798_kbig, ad_D798x, RET_NONE, 0 },
+    { "D798_cnt1", BK2, 0x8038D798, 0, 0, s_d798_cnt1, ad_D798x, RET_NONE, 0 },
+    { "D798_ain", BK2, 0x8038D798, 0, 0, s_d798_ain, ad_D798x, RET_NONE, 0 },
+    { "D798_aout", BK2, 0x8038D798, 0, 0, s_d798_aout, ad_D798x, RET_NONE, 0 },
+    { "D798_aneg", BK2, 0x8038D798, 0, 0, s_d798_aneg, ad_D798x, RET_NONE, 0 },
     { "D498_tier_mid",       BK7, 0x8038D498, 0, 0, s_ring_mid, ad_D498x, RET_NONE, 1 },
     { "D498_tier_far",       BK7, 0x8038D498, 0, 0, s_ring_far, ad_D498x, RET_NONE, 1 },
     { "D498_already_hit",    BK7, 0x8038D498, 0, 0, s_ring_hit_already, ad_D498x, RET_NONE, 0 },

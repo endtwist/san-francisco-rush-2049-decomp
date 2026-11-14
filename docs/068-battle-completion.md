@@ -396,10 +396,10 @@ validated functions meet it:
 | 0x8038D328 | 16/16 = 100 % → V3 (`b_8038D328_fx_create`, cases D328_*, batch 12) |
 | 0x8038D3A4 | 33/40 = 82 % → V3 (`b_8038D3A4_apply_damage`, cases D3A4_*, batch 12) |
 | 0x8038D498 | 123/158 = 78 % (`b_8038D498_sonic_ring`, cases D498_*, batch 12) |
-| 0x8038D798 | 60/106 = 57 % (`b_8038D798_radial_damage`, cases D798_*, batch 12) |
+| 0x8038D798 | 95/106 = 90 % → V3 (`b_8038D798_radial_damage`, cases D798_*, batch 13 lane C, docs/097) |
 | 0x8038E088 | 13/13 = 100 % → V3 (`b_8038E088_wrec_release_fx`, cases E088_*, batch 12) |
 | 0x8038F938 | 138/159 = 87 % → V3 (`b_8038F938_status_fx`, cases F938_*, batch 12) |
-| 0x803908D0 | 104/137 = 76 % (`b_803908D0_battle_init`, cases 908D0_*, batch 12) |
+| 0x803908D0 | 107/137 = 78 % (`b_803908D0_battle_init`, cases 908D0_*, batch 13 lane C; survivors equivalent by analysis, docs/097) |
 | 0x80390F60 | 116/136 = 85 % → V3 (`b_80390F60_pickups_frame`, cases 90F60_*, batch 12) |
 | 0x8039133C | 68/78 = 87 % → V3 (`b_8039133C_pickup_setup`, cases 9133C_*, batch 12) |
 | 0x80391490 | 7/7 = 100 % → V3 (`b_80391490_counter_inc`, cases 91490_*, batch 12) |
@@ -416,6 +416,12 @@ validated functions meet it:
 | 0x803936A8 | 136/159 = 86 % → V3 (`b_803936A8_scoreboard_hud`, cases 936A8_*, batch 12) |
 | 0x80390B10 | 10/10 = 100 % → V3 (shared body `pickup_respawn` + wrapper: b_80390B10_shield_respawn 10/10, batch 12) |
 | 0x80390D38 | 10/10 = 100 % → V3 (shared body `pickup_respawn` + wrapper: b_80390D38_health_respawn 10/10, batch 12) |
+| 0x8038CB20 | 149/158 = 94 % → V3 (`b_8038CB20`, cases CB20_*, batch 13 lane C, docs/097) |
+| 0x8038DA78 | 143/156 = 92 % → V3 (`b_8038DA78_sweep_hit`, cases DA78_*, batch 13 lane C, docs/097) |
+| 0x8038DDDC | 111/117 = 95 % → V3 (`b_8038DDDC_homing_steer`, cases DDDC_*, batch 13 lane C, docs/097) |
+| 0x8038E114 | 135/155 = 87 % → V3 (`b_8038E114_weapons_update`, cases E114_*, batch 13 lane C, docs/097) |
+| 0x8038F568 | 144/158 = 91 % → V3 (`b_8038F568_auto_aim`, cases F568_*, batch 13 lane C, docs/097) |
+| 0x8038FCE0 | 150/158 = 95 % → V3 (`b_8038FCE0_battle_frame`, cases FCE0_*, batch 13 lane C, docs/097) |
 
 For `0x8038AA8C`, an earlier run without the player-2 cases killed 80 %.
 Most of its surviving mutants are equivalent:
@@ -431,16 +437,10 @@ Most of its surviving mutants are equivalent:
 Mutation has **not** been run on the other docs/068 HUD functions or on the
 docs/047 set in this pass. They are V2 until it is.
 
-**Still below 80 % branch outcomes (V1, the worklist).**
+**Still below 80 % branch outcomes (V1, the worklist).** Empty since batch 13 (lane C, docs/097): the six former rows (0x8038CB20 98 %, 0x8038DA78 100 %, 0x8038DDDC 100 %, 0x8038E114 91 %, 0x8038F568 100 %, 0x8038FCE0 96 % branch outcomes on designed states) are in the mutation table above.
 
 | function | branch outcomes | missing outcomes |
 |---|---|---|
-| 0x8038CB20 | 52 % | 16 |
-| 0x8038DA78 | 70 % | 9 |
-| 0x8038DDDC | 72 % | 9 |
-| 0x8038E114 | 59 % | 42 |
-| 0x8038F568 | 69 % | 11 |
-| 0x8038FCE0 | 74 % | 18 |
 
 `BX_COV_DETAIL=1 ./test.sh <prefix>` lists the missing outcomes.
 

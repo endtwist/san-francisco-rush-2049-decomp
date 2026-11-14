@@ -239,6 +239,9 @@ def scan_after(image, start, maxn=400):
                 nf = lf and 0 not in dfw
                 if kind == 'br':
                     t = pc + 4 + (simm << 2)
+                    if w >> 16 == 0x1000:           # `b` = beq $zero, $zero: unconditional, no fall-through
+                        pc, lv, lf = t, nv, nf
+                        continue
                     work.append((t, nv, nf))
                     if is_likely(w):
                         # branch-likely: the delay slot is annulled on fall-through, so its

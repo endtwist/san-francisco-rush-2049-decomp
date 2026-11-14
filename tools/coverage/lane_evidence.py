@@ -12,7 +12,8 @@ Sources, machine-readable first:
      docs/077 sec. 10 (0x800C5644 face contact), docs/078 sec. 4 (crash10 V3 table: crash_detect,
      crash_wreck_timer, crash_effect_spawn; batch 12 core lane, docs/088), docs/082 item 1 (raceframe: sec. 1.2 table and the
      shipped fe10_attract.c per-function table sec. 1.3.1; rows of sec. 1.4 on are not read) and
-     docs/076 sec. 11.1 (fedraw port table, `level` column).
+     docs/076 sec. 11.1 (fedraw port table, `level` column), docs/096 secs. 2-3 (batch 13 lane B: boot /
+     front-end boot ports, osAiSetNextBuffer, the renderer lane's hand ports; per-function V3 tables).
   3. battle (docs/068 sec. 8 rule): every `validated` row of gamecore/battle/STATUS.md is V2
      ("V2 until mutation is run"), the docs/068 mutation table rows with kill >= 80 % are V3,
      the docs/068 "still below 80 %" table rows are V1. ovl2 addresses.
@@ -103,7 +104,8 @@ def load():
                                 ('docs/077-race-load-v3.md', 'ovl1', None, None),
                                 ('docs/078-crash-wreck-respawn.md', 'ovl1', '## 4.', '## 5.'),
                                 ('docs/082-raceframe.md', 'ovl1', '## Item 1', '### 1.4'),
-                                ('docs/076-select-track-car-select.md', 'ovl1', '### 11.1', '### 11.2')):
+                                ('docs/076-select-track-car-select.md', 'ovl1', '### 11.1', '### 11.2'),
+                                ('docs/096-lane-b-evidence.md', 'ovl1', '## 2.', '## 4.')):
         inside = beg is None
         for i, l in enumerate(_rd(src), 1):
             if beg is not None:

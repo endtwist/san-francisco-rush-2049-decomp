@@ -40,7 +40,7 @@ W2CAP=${W2CAP:-$( [ -d "$ROOT/dumps/m64-w2-ui/cap" ] && echo "$ROOT/dumps/m64-w2
 echo "== oracle: every candidate x every available real context =="
  # ROM-callee register maps: ours first (the wave-1 file ends with the comment that stops the reader)
 cat "$D/test/ipa_maps_ui.txt" "$ROOT/gamecore/ported/test/ipa_maps.txt" >"$B/ipa_maps.txt"
-ROOT="$ROOT" M64CTL="$M64CTL" "$B/oracle" "$D/test/cases.txt" -k "$D/known_failures.txt" \
+ROOT="$ROOT" M64CTL="$M64CTL" W2CAP="$W2CAP" "$B/oracle" "$D/test/cases.txt" -k "$D/known_failures.txt" \
   -a "$B/ipa_maps.txt" -r "$B/report.tsv" -q ${W2UI_ORACLE_ARGS:-} >"$B/oracle.log" 2>&1
 rc=$?
 grep -E '^(FAIL|KFAIL|XPASS) ' "$B/oracle.log"

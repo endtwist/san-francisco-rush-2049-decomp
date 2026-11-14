@@ -301,3 +301,36 @@ functions, 259 outcomes. (Before the fix: V3 666 (14 HWONLY excluded), done 672,
 **Open.** pickup_respawn shared-body mutation (timed out); sbs divergence at 473; spin cases could also force the gfx
 waits of `tf_venue_anim` / `track_leave` / `car_leave`; status-call tracing (a branch on a libultra status function's
 return) is not implemented because no evidence function needs it.
+
+## Batch 13 (2026-11-13)
+
+Six lanes (reports docs/095–100). Lanes A and E were cut off by the account's credit limit before handing back;
+their reports (docs/095, docs/099) were written before the cut-off and their work is in the tree. Integration done
+by hand: applied dumps/b13c/wave2ui_w2cap.patch (the wave2/ui `W2CAP` gate bug reported by lanes B, C, D and F),
+dumps/b13b/{lane_evidence-docs096,hwonly-written,empty-b-unconditional}.patch, and the 21 float→int HWONLY rows of
+dumps/b13d/hwonly_fpe.patch (merged by hand; it overlapped lane B's rows).
+
+| Gate | Result |
+|---|---|
+| `W2_EV_JOBS=3 gamecore/run_all.sh` | **21 pass / 0 fail / 2 skip** (ai: no test.sh; track: legacy dumps absent), 1861 s |
+| `tools/playable/run --modes` | **PASS**, 0 stubs in every mode |
+| `tools/gate/app_selftest.sh` | **ALL PASS** |
+| `tools/gate/no_rom.sh --strict` | **PASS** |
+| `tools/gate/playable_keys.sh` | **PASS** |
+| `tools/sbs/gate.sh` | **FAIL (expected)**: frames 0..472 clean, first divergence 473 |
+| `tools/playable/playthru_gate.sh` (new, docs/095) | **FAIL (expected)**, 6 of 6: unported 0x80104704 (high-score entry), 0x80394058 (RECORDS), 0x8039C140 (circuit select), voice_stop 0x800B438C; crashes in ghost (audio handle on the ghost record), stunt results (0x80100D5C from 0x80101D84), 2P battle (osSendMesg on queue 0xBFC0456C) |
+
+**Coverage** (`GC_BUILD_DIR=/tmp/verify13/gc tools/coverage/run_all.sh --evidence`): live 1664, **done 844**
+(V3 838, 10 HWONLY excluded; EMPTY 6), V2 196, V1 241, VACUOUS 43, LANE 67, UNTESTED 68, UNPORTED 35, E2E 8,
+PLATFORM 115, SHIM 43, NATIVE 4; gaps 645; thin V3 136. (Batch 12: done 665, V3 659.)
+`report.py` (all images incl. dead): 1604 ported, V2+ 942, V3 706, EMPTY 153, done 859, VACUOUS 83, 13 KFAIL, 139 UNTESTED.
+
+Per lane: B LANE→V3 63 (docs/096); C battle +7 V3 (docs/097); D audio +39 V3 incl. reverb_setup (docs/098);
+E core V2: 38 to ≥80 % kill (docs/099); F core V1/VACUOUS: +34 V3 (docs/100); A playthrough gate + 3 of the 47
+post-race-start functions ported to V3, 35 drafts unregistered (docs/095).
+
+**Owner decisions recorded but NOT yet implemented in the tooling** (docs/056 sec. 9, 2026-11-13): NOMUT (no
+killable mutant = done), float→int overflow = HWONLY (rows added), never-entered code needs a sanity check only,
+constant-trip-count never-taken loop outcomes excluded, no-observable-output functions = done, SHIM = done,
+PLATFORM/NATIVE = done as REPLACED. Implementing them is the first batch-14 item; expected effect ≈ +160 (SHIM,
+PLATFORM, NATIVE) plus the NOMUT rows.

@@ -147,6 +147,9 @@ addr	name	sig	ret	origin	tier
 0x800E451C	ai_path_search	iii	v	h	hand
 0x800E4300	ai_path_nearest	iiiii	i	h	hand
 0x800C5644	phys_face_contact	iii	v	h	hand
+0x80100E58	results_standings_race_draw		v	h	hand
+0x80102F30	results_laptimes_draw	i	i	h	hand
+0x800D510C	ghost_race_setup		v	h	hand
 0x800D3430	race_branch_remap	iiiii	i	h	hand
 0x800D2FA8	race_branch_map	iiiiii	i	h	hand
 0x800E5D64	race_replay_step	ii	i	h	hand

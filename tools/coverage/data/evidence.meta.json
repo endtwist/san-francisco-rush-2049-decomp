@@ -1,6 +1,6 @@
 {
  "source": "tools/port/report.py --tsv",
- "GC_BUILD_DIR": "/tmp/int12-g",
+ "GC_BUILD_DIR": "/tmp/verify13/gc",
  "rows": 1604,
- "dispatch": "/tmp/int12-g/ported/dispatch.tsv"
+ "dispatch": "/tmp/verify13/gc/ported/dispatch.tsv"
 }

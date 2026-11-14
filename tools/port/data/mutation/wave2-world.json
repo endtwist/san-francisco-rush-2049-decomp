@@ -141,7 +141,7 @@
 "code_lines": 33,
 "equivalent": 0,
 "executed_lines": 33,
-"killed": 5,
+"killed": 6,
 "log": [
 "' + ' -> ' - ' line 37: killed",
 "' + ' -> ' - ' line 14: killed",
@@ -150,7 +150,7 @@
 "' != ' -> ' == ' line 30: killed",
 "' != ' -> ' == ' line 31: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 36: SURVIVED",
-"' + ' -> ' - ' line 22: SURVIVED"
+"' + ' -> ' - ' line 22: killed"
 ],
 "mutants": 8,
 "sites_executed": 48,
@@ -284,7 +284,7 @@
 "code_lines": 11,
 "equivalent": 3,
 "executed_lines": 11,
-"killed": 3,
+"killed": 4,
 "log": [
 "' + ' -> ' - ' line 16: killed",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 14: EQUIVALENT (identical object)",
@@ -292,7 +292,7 @@
 "' + ' -> ' - ' line 13: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 18: EQUIVALENT (identical object)",
 "' * ' -> ' + ' line 16: killed",
-"' + ' -> ' - ' line 14: SURVIVED",
+"' + ' -> ' - ' line 14: killed",
 "' * ' -> ' + ' line 17: killed"
 ],
 "mutants": 5,
@@ -553,7 +553,7 @@
 "code_lines": 110,
 "equivalent": 2,
 "executed_lines": 107,
-"killed": 4,
+"killed": 5,
 "log": [
 "' + ' -> ' - ' line 93: SURVIVED",
 "' + ' -> ' - ' line 89: EQUIVALENT (identical object)",
@@ -562,7 +562,7 @@
 "' + ' -> ' - ' line 88: EQUIVALENT (identical object)",
 "' == ' -> ' != ' line 46: killed",
 "' + ' -> ' - ' line 65: killed",
-"' < ' -> ' <= ' line 69: SURVIVED"
+"' < ' -> ' <= ' line 69: killed"
 ],
 "mutants": 6,
 "sites_executed": 163,
@@ -573,13 +573,13 @@
 "func_80108AB0": {
 "code_lines": 53,
 "equivalent": 0,
-"executed_lines": 50,
-"killed": 5,
+"executed_lines": 51,
+"killed": 6,
 "log": [
 "' == ' -> ' != ' line 42: killed",
 "' == ' -> ' != ' line 53: killed",
 "' + ' -> ' - ' line 31: killed",
-"' >= ' -> ' > ' line 35: SURVIVED",
+"' >= ' -> ' > ' line 35: killed",
 "' + ' -> ' - ' line 60: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 64: SURVIVED",
 "' <= ' -> ' < ' line 33: SURVIVED",
@@ -743,16 +743,16 @@
 "code_lines": 55,
 "equivalent": 2,
 "executed_lines": 55,
-"killed": 3,
+"killed": 6,
 "log": [
-"' + ' -> ' - ' line 30: SURVIVED",
+"' + ' -> ' - ' line 30: killed",
 "' + ' -> ' - ' line 34: EQUIVALENT (identical object)",
 "' < ' -> ' <= ' line 23: killed",
 "' + ' -> ' - ' line 44: killed",
 "' + ' -> ' - ' line 38: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 29: SURVIVED",
+"' + ' -> ' - ' line 29: killed",
 "' + ' -> ' - ' line 25: killed",
-"' + ' -> ' - ' line 46: SURVIVED"
+"' + ' -> ' - ' line 46: killed"
 ],
 "mutants": 6,
 "sites_executed": 171,

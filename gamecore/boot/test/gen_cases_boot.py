@@ -167,6 +167,31 @@ case('lock_give', 'c1', pokes=[(0x8002F190 + 8, 4, 0)], note='ROM osSendMesg on 
 case('lock_init', 'c1', stubs=[SEND])
 case('lock_init', 'c1', note='ROM osSendMesg on the new lock')
 
+# ---- the decompressor wrappers 0x80002660 / 0x800026C0 (batch 13, docs/096): lock_take (blocking) -> decoder
+# endpoint -> lock_give, the decoder's return; or 0 when the lock is not taken. Lock and decoder stubbed and logged.
+for dm in ('c1', 'a1', 'rdram_race'):
+    for took in (1, 0):
+        for ret in (0x1234, 0, 0xFFFFFFFF):
+            case('lzss_wrap', dm, [0x00ABC000 + ret % 7, 0x80300000 + 0x40 * took], stubs=['80002598:%X/1' % took, '80004AFC:%X/2' % ret, '8000262C'],
+                 note='lock %d decoder returns %X' % (took, ret))
+            case('inflate_wrap', dm, [0x00B0CB10 + ret % 5, 0x80086A50 + 0x40 * took, 0x80380000 + took], stubs=['80002598:%X/1' % took, '80006814:%X/3' % ret, '8000262C'],
+                 note='lock %d inflate returns %X' % (took, ret))
+    case('lzss_wrap', dm, [0x00ABC000, 0x80300000], stubs=['80002598:2/1', '80004AFC:77/2', '8000262C'], note='lock_take returns 2 (non-zero)')
+    case('inflate_wrap', dm, [0x00B0CB10, 0x80086A50, 0], stubs=['80002598:FFFFFFFF/1', '80006814:55/3', '8000262C'], note='lock_take returns -1 (non-zero)')
+
+# ---- osAiSetNextBuffer 0x8000BE70 (batch 13, docs/096 sec. 3): the audio lane's hand port. hdwrBugFlag u8 0x8002C3C0
+# (set -> the DMA start is vaddr - 0x2000; new value: (vaddr + len) & 0x1FFF == 0); AI_DRAM_ADDR / AI_LEN are MMIO
+# (not RDRAM) on the ROM side, host variables on the port side. __osAiDeviceBusy reads AI_STATUS (MMIO, 0 in mipsi).
+for dm in ('c1', 'rdram_race', 'a1'):
+    for flag in (0, 1, 0x80):
+        for va, ln in ((0x80200000, 0x2000), (0x80201000, 0x0F00), (0x8027F000, 0x1000), (0x80123456, 0x0AAA), (0xA0300000, 0x4000)):
+            case('ai_next', dm, [va, ln], pokes=[(0x8002C3C0, 1, flag)], note='flag %X buffer %X + %X' % (flag, va, ln))
+        # the DMA start address only reaches AI_DRAM_ADDR (MMIO / a host variable): osVirtualToPhysical stubbed and
+        # logged with its argument makes it visible on both sides
+        for va, ln in ((0x80200000, 0x2000), (0x80201800, 0x0800), (0x80123456, 0x0AAA)):
+            case('ai_next', dm, [va, ln], pokes=[(0x8002C3C0, 1, flag)], stubs=['8000D5C0:00200000/1'],
+                 note='flag %X buffer %X + %X, osVirtualToPhysical logged' % (flag, va, ln))
+
 # ---- pad read -----------------------------------------------------------------
 PQ = 0x80035458
 qmsgs = [(PQ + 8, 4, 3), (PQ + 0xC, 4, 0), (0x80150F18, 4, 0x80150F58), (0x80150F1C, 4, 0x80150F58), (0x80150F20, 4, 0x80150F58),
@@ -222,6 +247,13 @@ for dm in ['c1', 'rdram_race']:
     for f in ('40400000', '3F000000', 'C0000000'):
         case('deadline_set', dm, ['f:' + f], note='seconds %s' % f)
         case('deadline_add', dm, ['f:' + f], note='seconds %s' % f)
+    # batch 13 (docs/096): designed clock state (now 0x8002EB64, fields/s 0x8002AFB4, stale deadline / start)
+    for now, fps in ((0x1234, '42700000'), (0x7FFF0000, '42480000')):
+        pk = [(0x8002EB64, 4, now), (0x8002AFB4, 4, int(fps, 16)), (0x8002EB9C, 4, 0x0BADF00D), (0x8002EBA0, 4, 0x0BADBEEF), (0x8002AFB0, 4, 0)]
+        case('deadline_set', dm, ['f:40A00000'], pokes=pk, note='now %X fields/s %s' % (now, fps))
+        case('deadline_add', dm, ['f:40A00000'], pokes=pk, note='deadline %X fields/s %s' % (0x0BADF00D, fps))
+        case('time_enable', dm, pokes=pk, note='flag 0 -> 1')
+        case('time_disable', dm, pokes=pk[:4] + [(0x8002AFB0, 4, 0x12345678)], note='flag word 0x12345678 -> 0')
 
 # ---- VI mode --------------------------------------------------------------------
 for dm in ['c1', 'rdram_race', 'a1']:
@@ -335,6 +367,23 @@ for gfl, gst, av in [(0, 0, 3), (3, 0x21, 3), (3, 0, 3), (6, 1, 1), (2, 2, 2)]:
     case('schedule', 'c1', [SC, SPP, DPP, av], pokes=pk, stubs=['80007790:1', '800077D0:1'], note='gfx list of 2, flags %X state %X avail %d' % (gfl, gst, av))
 case('vi_mode_tick', 'c1', pokes=[(0x8002B010, 2, 1), (0x8002B014, 4, 0x807F0B00), (0x807F0B2C, 4, 0x1234), (0x807F0B04, 4, 0x3000), (0x8002EBFC, 4, 0x8002B1B0)],
      note='new mode with another hsync')
+# batch 13 (docs/096 sec. 2): the three VI calls stubbed and logged with their argument (osViBlack(0) on an
+# unblanked VI and osViSetSpecialFeatures leave no RDRAM difference when they really run), the hsync compare
+# masked to 16 bits (equal low half / different bit 16), the two mode pointers' +0x2C (not -0x2C), and a
+# countdown whose low byte is 0 (the s16 at 0x8002B010, not the bytes from 0x8002B011)
+VIS = ['80006DA0/1', '80006D40/1', '80007D20/1']
+MA, MB_ = 0x807F0B00, 0x807F0C00
+for dm in ('c1', 'a1'):
+    for ha, hb, note in [(0x00011234, 0x00001234, 'hsync low 16 equal, bit 16 differs -> black'),
+                         (0x00005678, 0x00005679, 'hsync low 16 differ -> no black'),
+                         (0x0000ABCD, 0x0000ABCD, 'hsync equal, words at -0x2C differ')]:
+        case('vi_mode_tick', dm, pokes=[(0x8002B010, 2, 1), (0x8002B014, 4, MA), (0x8002EBFC, 4, MB_), (MA + 0x2C, 4, ha), (MB_ + 0x2C, 4, hb),
+                                        (MA - 0x2C, 4, 0x1111), (MB_ - 0x2C, 4, 0x2222), (MA + 0x30, 4, 0x3333), (MB_ + 0x30, 4, 0x4444)],
+             stubs=VIS, note=note)
+    case('vi_mode_tick', dm, pokes=[(0x8002B010, 2, 0x100), (0x8002B012, 2, 0), (0x8002B014, 4, MA), (0x8002EBFC, 4, MB_)], stubs=VIS,
+         note='countdown 0x100 (low byte 0) -> 0xFF, no call')
+    case('vi_mode_tick', dm, pokes=[(0x8002B010, 2, 2), (0x8002B014, 4, MA), (0x8002EBFC, 4, MB_)], stubs=VIS, note='countdown 2 -> 1, no call')
+    case('vi_mode_tick', dm, pokes=[(0x8002B010, 2, 0), (0x8002B014, 4, MA), (0x8002EBFC, 4, MB_)], stubs=VIS, note='countdown 0, no call')
 case('exec', 'c1', [SC, T0, T0], pokes=task(T0, 0, 3, typ=1) + [(SC + 0x274, 4, 0)], stubs=stub_exec, note='RSP idle')
 pk = task(T0, 0x10, 3, typ=1) + sc_lists(gfx=T1, aud=0, gtail=T1, rsp=T0, rdp=0, audio=0) + task(T1, 0, 3, typ=1)
 case('handle_rsp', 'c1', [SC], pokes=pk, stubs=[SEND, '80007730:1/1', '80007590', '80007790:1', '800077D0:1', '800073B0:0'] + HW_SP[:4], note='yielded onto a non-empty gfx list')
@@ -1015,5 +1064,23 @@ for p_ in (0, 1):
     case('fe_pl_choose', 'fr_1200', [p_], pokes=chpk(p=p_, row=0, inp=1) + [(0x8014A118 + 0x4C * p_ + 0x48, 4, 0x807F0E00)], stubs=chst(),
          note='p %d A on 0, stale car' % p_)
     case('fe_pl_choose', 'fr_1200', [p_], pokes=chpk(p=p_, row=12, inp=2) + [(0x803BADC8 + p_, 1, 7)], stubs=chst(), note='p %d row 12 B, stale 0x803BADC8' % p_)
+# batch 13 (docs/096 sec. 2): docs/056 V2 needs contexts from >= 2 distinct dumps. The targets whose
+# cases all used one dump get every case replayed on a second real dump (same pokes / args / stubs: the
+# designed state lives in the poked words, the rest of RDRAM is the second dump's).
+SECOND = {'c1': 'a1', 'fr_1200': 'menu_dl_p1', 'fx:mode': 'fx:players'}
+ONE_DUMP = set()
+_dumps = {}
+for l in out:
+    _dumps.setdefault(l.split()[0], set()).add(l.split()[1])
+for fn_, ds_ in _dumps.items():
+    if len(ds_) == 1:
+        ONE_DUMP.add(fn_)
+for l in list(out):
+    fn_, dm_ = l.split()[:2]
+    if fn_ in ONE_DUMP:
+        for k_, v_ in SECOND.items():
+            if dm_ == d(k_):
+                body_, _, note_ = l.partition('  # ')
+                out.append(body_.replace(dm_, d(v_), 1) + '  # ' + (note_ + ', ' if note_ else '') + 'second dump %s (batch 13)' % v_)
 print('# generated by gamecore/boot/test/gen_cases_boot.py (docs/072) — do not edit')
 print('\n'.join(out))

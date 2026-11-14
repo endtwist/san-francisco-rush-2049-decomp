@@ -28,10 +28,10 @@ static	0x80010160	osPfsIsPlug	e	PLATFORM	library, no reference; no jal/j target,
 static	0x800102EC	__osPfsRequestData	e	PLATFORM	library, only dead callers; referenced only by never-entered unreachable code: call osPfsIsPlug(0x80010160); cluster root(s): osPfsIsPlug 0x80010160
 static	0x800103A0	func_800103A0	e	PLATFORM	library, only dead callers; referenced only by never-entered unreachable code: call osPfsIsPlug(0x80010160); cluster root(s): osPfsIsPlug 0x80010160
 static	0x80010450	func_80010450	e	VACUOUS	library, only dead callers; referenced only by never-entered unreachable code: cptr func_800105C4(0x800105C4); cluster root(s): func_800252AC 0x800252AC, func_80025AB4 0x80025AB4
-static	0x800105C4	func_800105C4	e	V1	library, only dead callers; referenced only by never-entered unreachable code: call func_80010628(0x80010628), call func_80010714(0x80010714); cluster root(s): func_800252AC 0x800252AC, func_80025AB4 0x80025AB4
+static	0x800105C4	func_800105C4	e	V3	library, only dead callers; referenced only by never-entered unreachable code: call func_80010628(0x80010628), call func_80010714(0x80010714); cluster root(s): func_800252AC 0x800252AC, func_80025AB4 0x80025AB4
 static	0x8001061C	func_8001061C	e	VACUOUS	library, only dead callers; referenced only by never-entered unreachable code: call func_80025DC0(0x80025DC0); cluster root(s): func_80025DC0 0x80025DC0
 static	0x80010628	func_80010628	e	UNTESTED	library, only dead callers; referenced only by never-entered unreachable code: call func_80025AB4(0x80025AB4), call func_80025AB4(0x80025AB4); cluster root(s): func_80025AB4 0x80025AB4
-static	0x80010714	func_80010714	e	V1	library, only dead callers; referenced only by never-entered unreachable code: call func_8002506C(0x8002506C); cluster root(s): func_800252AC 0x800252AC
+static	0x80010714	func_80010714	e	V2	library, only dead callers; referenced only by never-entered unreachable code: call func_8002506C(0x8002506C); cluster root(s): func_800252AC 0x800252AC
 static	0x80010980	func_80010980	e	UNTESTED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x80010A00	func_80010A00	e	VACUOUS	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x80010A0C	func_80010A0C	e	UNTESTED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
@@ -107,7 +107,7 @@ static	0x80025AB4	func_80025AB4	e	UNTESTED	library, no reference; no jal/j targe
 static	0x80025C68	func_80025C68	e	UNTESTED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x80025D84	func_80025D84	e	VACUOUS	library, only dead callers; referenced only by never-entered unreachable code: call func_80025DC0(0x80025DC0); cluster root(s): func_80025DC0 0x80025DC0
 static	0x80025DC0	func_80025DC0	e	VACUOUS	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x80025EB0	func_80025EB0	e	V1	library, only dead callers; referenced only by never-entered unreachable code: call func_800252AC(0x800252AC), call func_80025C68(0x80025C68); cluster root(s): func_800252AC 0x800252AC, func_80025C68 0x80025C68
+static	0x80025EB0	func_80025EB0	e	V3	library, only dead callers; referenced only by never-entered unreachable code: call func_800252AC(0x800252AC), call func_80025C68(0x80025C68); cluster root(s): func_800252AC 0x800252AC, func_80025C68 0x80025C68
 static	0x80025F74	func_80025F74	e	UNTESTED	library, only dead callers; referenced only by never-entered unreachable code: call func_8002574C(0x8002574C); cluster root(s): func_80025C68 0x80025C68
 static	0x800262BC	func_800262BC	e	UNTESTED	library, only dead callers; referenced only by never-entered unreachable code: call func_80024FD4(0x80024FD4); cluster root(s): func_80025C68 0x80025C68
 static	0x80026328	func_80026328	e	UNTESTED	library, only dead callers; referenced only by never-entered unreachable code: call func_8002574C(0x8002574C); cluster root(s): func_80025C68 0x80025C68
@@ -143,7 +143,7 @@ game	0x8009309C	func_8009309C	a	EMPTY	no jal/j target, no lui-pair constant, no 
 game	0x80094A44	func_80094A44	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80094A4C	func_80094A4C	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80094E88	Input_InitPadHandlers	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x80095154	sound_volume_helper	a	V1	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x80095154	sound_volume_helper	a	V3	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x80095198	func_80095198	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800953B4	func_800953B4	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800953BC	func_800953BC	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
@@ -242,7 +242,7 @@ game	0x800B08EC	func_800B08EC	a	EMPTY	no jal/j target, no lui-pair constant, no 
 game	0x800B08F4	func_800B08F4	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800B0F60	func_800B0F60	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800B1F28	func_800B1F28	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800B23E0	func_800B23E0	a	V1	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800B23E0	func_800B23E0	a	V2	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800B2818	func_800B2818	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800B2820	func_800B2820	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800B3584	func_800B3584	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address

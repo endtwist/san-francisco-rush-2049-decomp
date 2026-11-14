@@ -13,6 +13,13 @@
  *   FIELD BUTTONS_HEX [STICK_X STICK_Y] [HOLD] [PAD]   pad PAD (0..3, default 0 = pad 1) from FIELD on
  *        (HOLD = number of fields the buttons stay down, then released;
  *         default: until the next line)
+ * Session scripts (batch 13, docs/095): a script whose first command line starts with a word is
+ * run as a tools/coverage/sessions-style session, one step per VI field, frame-exact (docs/079 sec. 3.1):
+ *   wait N | press P HEX [HOLD GAP] | hold P HEX | release [P] | waitstate MASK [TIMEOUT] |
+ *   waitw ADDR MASK VAL [TIMEOUT] | auto P SIGN [AHEAD] | phase NAME | quit | @include FILE
+ * HEX is the mupen64plus pad word (low byte R L D U START Z B A, then C / triggers, X axis bits 16-23, Y
+ * 24-31), as in the emulator sessions, so a coverage session runs unchanged; shot / dump / pak are ignored.
+ * Lines: "PHASE name field=..", "WAIT name field=.. ok|TIMEOUT line=..", "SESSION name end field=..".
  * Output: one line per new stub ("STUB field=... addr=... label=..."), a
  * state line whenever 0x801174B4 changes, and a summary
  * ("frames before first stub", swaps, tasks). Exit 0 unless the machine died. */
@@ -23,6 +30,7 @@
 #include <stdarg.h>
 #include <unistd.h>
 #include <signal.h>
+#include <math.h>
 #include "../sbs/sbs_runner.h"   /* --sbs-* side-by-side hooks (docs/081); inert without the flags */
 
 typedef struct { u32 field; u16 buttons; s8 x, y; u32 hold; int pad; } Step;
@@ -51,6 +59,115 @@ static void load_other(const char *p)
 }
 
 static void out(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+
+/* ---- session scripts (docs/095): the emulator session language of tools/coverage/emu/m64cov.c ---- */
+static char *g_sl[8192]; static int g_nsl, g_spc, g_sess, g_squit;
+static u32 g_spad[4];                     /* mupen layout */
+static int g_wait_kind; static u32 g_wait_left, g_gap_after, g_wait_addr, g_wait_mask, g_wait_val, g_wait_to;
+static int g_press_port, g_release_after, g_sauto[4], g_sahead[4];
+static int g_wait_timeouts;
+static void sess_load(const char *p, int depth)
+{
+    FILE *f = fopen(p, "r"); char l[512];
+    if (!f) { fprintf(stderr, "run: cannot open %s\n", p); exit(2); }
+    while (fgets(l, sizeof l, f)) {
+        char *q = l; while (*q == ' ' || *q == '\t') q++;
+        if (!strncmp(q, "@include", 8) && depth < 8) {
+            char fn[256] = "", path[1024]; sscanf(q + 8, "%255s", fn);
+            const char *sl = strrchr(p, '/');
+            snprintf(path, sizeof path, "%.*s%s", sl ? (int)(sl - p + 1) : 0, p, fn);
+            sess_load(path, depth + 1); continue;
+        }
+        if (g_nsl < 8192) g_sl[g_nsl++] = strdup(q);
+    }
+    fclose(f);
+}
+static int sess_is(const char *p)
+{
+    FILE *f = fopen(p, "r"); char l[512]; int r = 0;
+    if (!f) return 0;
+    while (fgets(l, sizeof l, f)) {
+        char *q = l; while (*q == ' ' || *q == '\t') q++;
+        if (*q == '#' || *q == '\n' || *q == 0) continue;
+        r = (*q == '@' || (*q >= 'a' && *q <= 'z')); break;
+    }
+    fclose(f); return r;
+}
+static float s_rdf(u32 a) { return pp_ld_f32(a); }
+static void sess_autopilot(int p)
+{   /* the closed-loop autopilot of docs/066 / m64cov.c, reading the same RDRAM words */
+    static float px[4][16], pz[4][16]; static int ph[4], stuck[4], rev[4];
+    u32 rec = 0x80152818u + 0x3B8u * (u32)p;
+    float x = s_rdf(rec + 8), z = s_rdf(rec + 0x10);
+    u32 n = pp_ld_u32(0x801407F0u) >> 16, pts = pp_ld_u32(0x801407F4u);
+    if (n == 0 || n > 4000 || (pts & 0x7FFFFF) == 0) return;
+    pts = 0x80000000u | (pts & 0x7FFFFF);
+    u32 best = 0; float bd = 1e30f;
+    for (u32 i = 0; i < n; i++) {
+        float dx = (float)pp_ld_s16(pts + 6 * i) - x, dz = (float)pp_ld_s16(pts + 6 * i + 4) - z;
+        if (dx * dx + dz * dz < bd) { bd = dx * dx + dz * dz; best = i; }
+    }
+    u32 t = (best + (u32)g_sahead[p]) % n;
+    if (getenv("PLAYTHRU_TRACE") && (boot_os_field() % 600) == 0)
+        fprintf(stderr, "CAR p=%d field=%u x=%.0f z=%.0f point=%u/%u\n", p, boot_os_field(), x, z, best, n);
+    float tx = (float)pp_ld_s16(pts + 6 * t) - x, tz = (float)pp_ld_s16(pts + 6 * t + 4) - z;
+    float hx = s_rdf(rec + 0x50 + 24), hz = s_rdf(rec + 0x50 + 32);
+    float mx = x - px[p][ph[p]], mz = z - pz[p][ph[p]];
+    px[p][ph[p]] = x; pz[p][ph[p]] = z; ph[p] = (ph[p] + 1) & 15;
+    if (mx * mx + mz * mz < 16.0f) stuck[p]++; else stuck[p] = 0;
+    if (stuck[p] > 45 && !rev[p]) { rev[p] = 50; stuck[p] = 0; }
+    float ang = atan2f(hx * tz - hz * tx, hx * tx + hz * tz);
+    int st = (int)(ang * 90.0f) * g_sauto[p];
+    if (st > 80) st = 80;
+    if (st < -80) st = -80;
+    if (rev[p]) { rev[p]--; g_spad[p] = 0x0040u | ((u32)((-st) & 0xFF) << 16); }
+    else g_spad[p] = 0x0080u | ((u32)(st & 0xFF) << 16);
+}
+static void out(const char *fmt, ...);
+static void sess_step(u32 field)
+{
+    if (g_wait_kind) {
+        if (g_wait_kind == 1) { if (--g_wait_left) return; }
+        else if (g_wait_kind == 2) {
+            if (--g_wait_left) return;
+            if (g_release_after) { g_spad[g_press_port] = 0; g_release_after = 0; g_wait_left = g_gap_after; if (g_wait_left) return; }
+        } else if (g_wait_kind == 3) {
+            u32 v = pp_ld_u32(g_wait_addr) & g_wait_mask;
+            int ok = (g_wait_addr == 0x801174B4u && g_wait_val == 0xFFFFFFFFu) ? (v != 0) : (v == g_wait_val);
+            if (!ok) { if (--g_wait_to) return; g_wait_timeouts++; }
+            out("WAIT %s field=%u %s line=%d state=0x%08X: %s", g_name, field, ok ? "ok" : "TIMEOUT", g_spc,
+                pp_ld_u32(0x801174B4u), g_sl[g_spc - 1]);
+        }
+        g_wait_kind = 0;
+    }
+    while (g_spc < g_nsl) {
+        char *l = g_sl[g_spc++];
+        char cmd[32] = "", a[256] = "", b[64] = "", c[64] = "", d[64] = "";
+        if (sscanf(l, "%31s %255s %63s %63s %63s", cmd, a, b, c, d) < 1 || cmd[0] == '#') continue;
+        if (!strcmp(cmd, "wait")) { g_wait_left = (u32)strtoul(a, 0, 0); if (g_wait_left) { g_wait_kind = 1; return; } }
+        else if (!strcmp(cmd, "hold")) g_spad[atoi(a) & 3] = (u32)strtoul(b, 0, 16);
+        else if (!strcmp(cmd, "release")) { if (a[0]) g_spad[atoi(a) & 3] = 0; else g_spad[0] = g_spad[1] = g_spad[2] = g_spad[3] = 0; }
+        else if (!strcmp(cmd, "press")) {
+            g_press_port = atoi(a) & 3; g_spad[g_press_port] = (u32)strtoul(b, 0, 16);
+            g_wait_left = c[0] ? (u32)strtoul(c, 0, 0) : 4; g_gap_after = d[0] ? (u32)strtoul(d, 0, 0) : 16;
+            g_release_after = 1; g_wait_kind = 2; return;
+        }
+        else if (!strcmp(cmd, "waitstate")) {
+            g_wait_kind = 3; g_wait_addr = 0x801174B4u; g_wait_mask = (u32)strtoul(a, 0, 16); g_wait_val = 0xFFFFFFFFu;
+            g_wait_to = b[0] ? (u32)strtoul(b, 0, 0) : 3000; return;
+        }
+        else if (!strcmp(cmd, "waitw")) {
+            g_wait_kind = 3; g_wait_addr = (u32)strtoul(a, 0, 16); g_wait_mask = (u32)strtoul(b, 0, 16); g_wait_val = (u32)strtoul(c, 0, 16);
+            g_wait_to = d[0] ? (u32)strtoul(d, 0, 0) : 3000; return;
+        }
+        else if (!strcmp(cmd, "phase")) out("PHASE %s field=%u name=%s state=0x%08X\n", g_name, field, a, pp_ld_u32(0x801174B4u));
+        else if (!strcmp(cmd, "auto")) { int p = atoi(a) & 3; g_sauto[p] = atoi(b); g_sahead[p] = c[0] ? atoi(c) : 10; if (!g_sauto[p]) g_spad[p] = 0; }
+        else if (!strcmp(cmd, "quit")) { g_squit = 1; return; }
+        else if (!strcmp(cmd, "shot") || !strcmp(cmd, "dump") || !strcmp(cmd, "pak") || !strcmp(cmd, "present")) {}
+        else out("WAIT %s field=%u UNKNOWN line=%d: %s", g_name, field, g_spc, l);
+    }
+    if (g_spc >= g_nsl) g_squit = 1;
+}
 static void out(const char *fmt, ...)
 {
     va_list ap;
@@ -78,6 +195,11 @@ static int on_retrace(void *user, u32 field)
     (void)user;
     poll_stubs(field);
     u32 st = pp_ld_u32(0x801174B4u), pv = pp_ld_u32(0x801174B8u);
+    if (g_sess && !g_squit) {
+        for (int p = 0; p < 4; p++) if (g_sauto[p] && (st & 0x400000u)) sess_autopilot(p);
+        sess_step(field);
+        if (g_squit) out("SESSION %s end field=%u state=0x%08X wait_timeouts=%d\n", g_name, field, st, g_wait_timeouts);
+    }
     if (g_dump_first && !g_dumped && (st & g_dump_state)) {
         /* the mirror (big-endian, as the emulator dumps) at the first retrace whose state has a
          * bit of STATE: the first race frame 0x200000 for the key-structure gate (docs/076) */
@@ -98,6 +220,7 @@ static int on_retrace(void *user, u32 field)
             boot_stats.si_reads, boot_stats.res_loads);
     if (g_stop_at_stub && g_first_own_field != 0xFFFFFFFFu) return 1;
     if (sbs_on && sbs_retrace()) return 1;
+    if (g_sess && g_squit) return 1;
     return field >= g_fields;
 }
 
@@ -165,6 +288,11 @@ static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
     (void)user;
     *present = 1;   /* four controllers, as in every emulator capture (bitpattern 0x0F) */
     if (sbs_on && sbs_pad(ch, b, x, y)) return;
+    if (g_sess) {   /* mupen layout -> N64: the two button bytes swap; axes from bits 16-23 / 24-31 */
+        u32 v = g_spad[ch & 3];
+        *b = (u16)(((v & 0xFF) << 8) | ((v >> 8) & 0xFF)); *x = (s8)(v >> 16); *y = (s8)(v >> 24);
+        return;
+    }
     u32 f = boot_os_field();
     for (int i = 0; i < g_nsteps; i++) {
         if (g_steps[i].field > f) break;
@@ -180,6 +308,7 @@ static void load_script(const char *p)
 {
     FILE *f = fopen(p, "r");
     if (!f) { fprintf(stderr, "run: cannot open script %s\n", p); exit(2); }
+    if (sess_is(p)) { fclose(f); g_sess = 1; sess_load(p, 0); return; }
     char line[256];
     while (fgets(line, sizeof line, f)) {
         char *h = strchr(line, '#'); if (h) *h = 0;

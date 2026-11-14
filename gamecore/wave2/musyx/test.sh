@@ -72,7 +72,9 @@ echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated)
 # + test/cases_designed_audio12.txt (docs/086): designed boundary / poison variants of real
 #   dumps and entry captures for the surviving mutants and VACUOUS functions
 #   + test/cases_designed_audio12_cc.txt (tools/port2/musyx/designed_audio12.py): controller states
-M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" musyx "$D" "$B" -- "$D/cases.txt" "$D/cases_entry.txt" "$D/cases_designed.txt" "$D/cases_boot.txt" "$D/cases_boot_designed.txt" "$D/test/cases_designed_audio12.txt" "$D/test/cases_designed_audio12_cc.txt" -- -a "$D/ipa_maps.txt" || rc=1
+# + test/cases_designed_audio13.txt / cases_designed_audio13_v1.txt (docs/098, batch 13 lane D): designed states
+#   for the VACUOUS / V1 / V2 audio functions (emitters, streams, sequencer tracks, conversion arms ...)
+M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" musyx "$D" "$B" -- "$D/cases.txt" "$D/cases_entry.txt" "$D/cases_designed.txt" "$D/cases_boot.txt" "$D/cases_boot_designed.txt" "$D/test/cases_designed_audio12.txt" "$D/test/cases_designed_audio12_cc.txt" "$D/test/cases_designed_audio13.txt" "$D/test/cases_designed_audio13_v1.txt" -- -a "$D/ipa_maps.txt" || rc=1
 # high-level mixer (docs/063): fixture checks + the mixer mutants (release decay constant,
 # multi-wrap loop modulo, sinc vs cubic at 48 kHz) that its test must kill; archived fixtures
 echo "== audio mixer (gamecore/audio/test.sh: fixtures + 6 mixer mutants) =="

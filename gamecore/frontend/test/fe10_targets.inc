@@ -17,6 +17,12 @@
 #include "fe10_w_mainui.inc"
 #include "fe10_w_video.inc"
 #include "fe10_w_attract.inc"
+/* lane b13a playthrough (docs/095) */
+#include "fe10_w_ptres.inc"
+#include "fe10_w_ptrec.inc"
+#include "fe10_w_ptpg.inc"
+#include "fe10_w_ptcir.inc"
+#include "fe10_w_ptpak.inc"
 
 /* name, ROM address, ROM size (bytes), wrapper, IPA maps, return compare (1 v0), argregs */
 static Target T[] = {
@@ -35,4 +41,9 @@ static Target T[] = {
 #include "fe10_t_mainui.inc"
 #include "fe10_t_video.inc"
 #include "fe10_t_attract.inc"
+#include "fe10_t_ptres.inc"
+#include "fe10_t_ptrec.inc"
+#include "fe10_t_ptpg.inc"
+#include "fe10_t_ptcir.inc"
+#include "fe10_t_ptpak.inc"
 };
