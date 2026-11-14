@@ -3,9 +3,12 @@
 the project evidence levels (docs/079).
 
   reachmap.py build  [SESSION ...]   dumps/cov10/runs/<s>/*.cov -> tools/coverage/data/reach/<s>.tsv
-  reachmap.py evidence [--build-dir DIR]
+  reachmap.py evidence [--build-dir DIR] [--parts P1,P2]
                                      refresh tools/coverage/data/evidence.tsv from tools/port/report.py
-                                     (default GC_BUILD_DIR); the committed snapshot is what `report` reads
+                                     (default GC_BUILD_DIR); the committed snapshot is what `report` reads.
+                                     --parts (batch 15, docs/107): replace only the rows of these report.py
+                                     parts (e.g. wave1,wave2/musyx: the parts a lane's build dir actually ran)
+                                     and keep every other row and data/dispatch.tsv of the snapshot
   reachmap.py report [--md FILE] [--json FILE] [--top N]
                                      join reach/*.tsv + evidence.tsv + features.json + the function
                                      inventory -> data/reachmap.json, data/gaps.tsv and the Markdown
@@ -196,6 +199,26 @@ def cmd_evidence(a):
     tmp = os.path.join(DATA, 'evidence.tsv.new')
     subprocess.check_call([sys.executable, os.path.join(ROOT, 'tools/port/report.py'), '--tsv', tmp], env=env,
                           stdout=subprocess.DEVNULL)
+    if getattr(a, 'parts', None):
+        parts = set(a.parts.split(','))
+        new = open(tmp).read().splitlines()
+        old = open(EVID).read().splitlines()
+        if new[0] != old[0]:
+            sys.exit('evidence --parts: report.py columns changed; refresh the whole snapshot instead')
+        keep = [l for l in old[1:] if l.split('\t')[0] not in parts]
+        got = [l for l in new[1:] if l.split('\t')[0] in parts]
+        if not got:
+            sys.exit('evidence --parts: the build dir has no rows for %s' % a.parts)
+        open(EVID, 'w').write('\n'.join([old[0]] + keep + got) + '\n')
+        os.unlink(tmp)
+        meta = json.load(open(os.path.join(DATA, 'evidence.meta.json')))
+        meta.setdefault('parts', {})
+        for pt in sorted(parts):
+            meta['parts'][pt] = env.get('GC_BUILD_DIR', '(default)')
+        meta['rows'] = sum(1 for _ in open(EVID)) - 1
+        json.dump(meta, open(os.path.join(DATA, 'evidence.meta.json'), 'w'), indent=1)
+        print('evidence.tsv: %d rows (%d replaced from %s for %s)' % (meta['rows'], len(got), meta['parts'][sorted(parts)[0]], a.parts))
+        return
     os.replace(tmp, EVID)
     gcb = env.get('GC_BUILD_DIR') or os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build')
     dsp = os.path.join(gcb, 'ported/dispatch.tsv')
@@ -819,7 +842,7 @@ def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest='cmd', required=True)
     b = sp.add_parser('build'); b.add_argument('sessions', nargs='*')
-    e = sp.add_parser('evidence'); e.add_argument('--build-dir')
+    e = sp.add_parser('evidence'); e.add_argument('--build-dir'); e.add_argument('--parts')
     r = sp.add_parser('report'); r.add_argument('--md'); r.add_argument('--json'); r.add_argument('--top', type=int, default=60)
     a = ap.parse_args()
     {'build': cmd_build, 'evidence': cmd_evidence, 'report': cmd_report}[a.cmd](a)

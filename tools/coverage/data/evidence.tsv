@@ -14,9 +14,9 @@ wave1	sync_release_video	0x8008A6D0	audio	PASS	VALIDATED	NOMUT	9	9	2	28	8	0	0	1	
 wave1	func_8008A6FC	0x8008A6FC	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_8008A704	0x8008A704	input	PASS	VALIDATED	V2	30	30	23	38	30	0	1	3	1	100	100	0/1				running	1	1	2	2	0	0			V2
 wave1	func_8008A774	0x8008A774	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
-wave1	audio_queue_process	0x8008A77C	audio	PASS	VALIDATED	V1	9	9	4	118	9	0	6	12	19	50	62	4/7				running	7	1	56	90	0	0			V1
+wave1	audio_queue_process	0x8008A77C	audio	PASS	VALIDATED	V3	24	24	4	206	24	0	6	12	19	100	92	7/7				running	7	1	90	90	0	0			V3
 wave1	controller_rumble_thunk	0x8008AA20	input	PASS	VALIDATED	NOMUT	4	4	4	4	4	0	0	1	0	100	100					running	0	0	0	0	0	0			NOMUT
-wave1	dma_wait_complete	0x8008AA40	audio	PASS	VALIDATED	V1	7	7	3	55	7	0	3	5	8	56	72	3/6				running	6	2	19	19	0	0			V1
+wave1	dma_wait_complete	0x8008AA40	audio	PASS	VALIDATED	V1	12	12	3	91	12	0	3	5	8	69	75	5/6				running	6	2	19	19	0	0			V1
 wave1	func_8008ABE4	0x8008ABE4	memory_res	VACUOUS	VACUOUS	V0	2	2	2	0	0	1	1	1	1	50	36		ROM wrote 0 compared bytes in all 2 differentials; return value constant			running					0	0			V0
 wave1	task_complete_signal	0x8008AC74	unknown	PASS	VALIDATED	V3	7	7	3	42	7	0	2	4	1	100	83	5/5				running	5	2	7	7	0	0			V3
 wave1	func_8008AD04	0x8008AD04	unknown	PASS	VALIDATED	V3	96	96	17	0	0	2	0	0	4	100	100	7/8				running	8	0	12	12	0	0			V3
@@ -107,10 +107,10 @@ wave1	string_copy_format	0x80092E2C	game_loop	VACUOUS	VACUOUS	V0	106	106	48	0	0	
 wave1	func_80092FE0	0x80092FE0	unknown	PASS	VALIDATED	V3	18	18	17	384	16	0	6	0	0	100	100	4/4				running	4	4	44	44	0	0			V3
 wave1	func_8009309C	0x8009309C	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800947F0	0x800947F0	unknown	PASS	VALIDATED	V3	36	36	17	171	36	0	5	0	1	100	100	7/8				running	8	0	8	8	0	0			V3
-wave1	func_800949D4	0x800949D4	audio	VACUOUS	VACUOUS	V0	7	7	3	0	0	0	2	0	6	17	36		ROM wrote 0 compared bytes in all 7 differentials; void			running					0	0			V0
+wave1	func_800949D4	0x800949D4	audio	PASS	VALIDATED	V3	13	13	4	8	4	0	2	0	6	100	93	5/5				running	5	3	22	22	0	0			V3
 wave1	func_80094A44	0x80094A44	audio	VACUOUS	VACUOUS	EMPTY	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_80094A4C	0x80094A4C	audio	VACUOUS	VACUOUS	EMPTY	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
-wave1	audio_volume_pan	0x80094C28	audio	PASS	VALIDATED	V1	21	21	3	293	18	0	2	3	9	67	74	3/7				running	7	1	30	37	0	0			V1
+wave1	audio_volume_pan	0x80094C28	audio	PASS	VALIDATED	V3	28	28	5	352	23	0	2	3	9	100	97	5/5				running	5	3	37	37	0	0			V3
 wave1	Input_SetPadEnabledFlag	0x80094D20	input	PASS	VALIDATED	V3	36	36	24	12	12	0	2	0	1	100	100	8/8				running	8	0	11	11	0	0			V3
 wave1	Input_SetPadSecondaryFlag	0x80094D68	input	PASS	VALIDATED	V3	28	28	24	3	3	0	2	0	1	100	100	8/8				running	8	0	11	11	0	0			V3
 wave1	input_status_update	0x80094DB0	input	PASS	VALIDATED	V3	28	28	26	3	2	0	3	0	3	100	100	6/7				running	7	1	15	15	0	0			V3
@@ -130,7 +130,7 @@ wave1	func_800953B4	0x800953B4	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	1
 wave1	func_800953BC	0x800953BC	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800953C4	0x800953C4	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800954A0	0x800954A0	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
-wave1	music_track_control	0x80095528	audio	PASS	VALIDATED	V2	75	75	3	628	71	0	0	2	8	100	68	3/5				running	5	0	5	5	0	0	6		V2 (6 HWONLY excluded)
+wave1	music_track_control	0x80095528	audio	PASS	VALIDATED	V3	78	78	4	650	74	0	0	2	8	100	68	5/5				running	5	0	5	5	0	0	6		V3 (6 HWONLY excluded)
 wave1	func_800956BC	0x800956BC	audio	PASS	VALIDATED	V3	51	51	38	0	0	2	0	0	4	100	95	7/7				running	7	1	12	12	0	0			V3
 wave1	func_800957F8	0x800957F8	audio	VACUOUS	VACUOUS	EMPTY	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800958B8	0x800958B8	audio	PASS	VALIDATED	V3	40	40	24	237	40	0	2	0	3	83	100	7/7				running	7	1	9	9	0	0			V3
@@ -147,7 +147,7 @@ wave1	audio_reverb_update	0x80095FD8	audio	PASS	VALIDATED	V3	59	59	40	1032057	59
 wave1	func_800960CC	0x800960CC	audio	VACUOUS	VACUOUS	EMPTY	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	audio_effect_process	0x800960D4	audio	PASS	VALIDATED	NOMUT	18	18	2	343999	18	0	0	3	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave1	func_80096238	0x80096238	audio	PASS	VALIDATED	V3	14	14	14	156148	3	0	1	3	1	100	100	1/1				running	1	0	1	1	0	0			V3
-wave1	func_80096288	0x80096288	audio	VACUOUS	VACUOUS	V0	41	41	41	0	0	0	0	0	1	100	100		ROM wrote 0 compared bytes in all 41 differentials; void			running					0	0			V0
+wave1	func_80096288	0x80096288	audio	VACUOUS	VACUOUS	NOOUT	41	41	41	0	0	0	0	0	1	100	100		ROM wrote 0 compared bytes in all 41 differentials; void			running					0	0			NOOUT
 wave1	slot_value_get	0x80096298	game_loop	PASS	VALIDATED	V3	23	23	3	0	0	2	0	1	0	100	100	4/4				running	4	0	4	4	0	0			V3
 wave1	audio_loop_control	0x800962D4	audio	PASS	VALIDATED	V3	72	72	41	103	67	0	2	5	4	100	98	8/8				running	8	0	18	18	0	0			V3
 wave1	display_list_alloc	0x8009638C	render	PASS	VALIDATED	V3	17	17	2	22	16	0	1	2	0	100	100	6/6				running	6	0	6	6	0	0			V3
@@ -165,8 +165,8 @@ wave1	func_800972C4	0x800972C4	audio	PASS	VALIDATED	V3	37	37	24	35	23	0	2	0	2	10
 wave1	audio_buffer_sync	0x8009731C	audio	PASS	VALIDATED	V3	34	34	24	4	1	2	0	4	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave1	audio_helper	0x80097384	audio	PASS	VALIDATED	V3	59	59	40	1489	59	2	15	0	7	86	98	6/6				running	6	2	67	67	0	0			V3
 wave1	func_80097468	0x80097468	audio	KFAIL	VACUOUS	V0	0	3	2	0	0	1	0	0	0	100	100		IPA-STUB: ROM 0x80097468 is `jr ra; nop` (8 B; -O3 group audio_heap inlined the body into its callers); the generated port returns heap/default, ROM returns the caller's v0 (3/3 direct cases differ i	DISQUALIFIED: registry ret 'i'		running					0	0			V0
-wave1	audio_dma_sync	0x80097470	audio	PASS	VALIDATED	V1	55	55	40	1638	55	2	0	3	1	50	94					running	0	0	0	0	0	0			V1
-wave1	audio_task_complete	0x800974EC	audio	PASS	VALIDATED	V1	49	49	24	1886	49	2	8	8	7	50	51	5/8				running	8	0	14	61	0	0			V1
+wave1	audio_dma_sync	0x80097470	audio	PASS	VALIDATED	NOMUT	58	58	42	1725	58	2	0	3	1	100	100					running	0	0	0	0	0	0			NOMUT
+wave1	audio_task_complete	0x800974EC	audio	PASS	VALIDATED	V3	56	56	26	2339	56	2	8	8	7	100	100	8/8				running	8	0	61	61	0	0			V3
 wave1	func_8009768C	0x8009768C	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_80097694	0x80097694	frontend	PASS	VALIDATED	V3	56	56	33	0	0	2	0	0	17	100	94	16/18				running	18	0	18	18	0	0			V3
 wave1	func_80097AC4	0x80097AC4	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
@@ -375,8 +375,8 @@ wave1	func_800B08DC	0x800B08DC	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	1
 wave1	func_800B08E4	0x800B08E4	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800B08EC	0x800B08EC	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800B08F4	0x800B08F4	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
-wave1	func_800B08FC	0x800B08FC	audio	PASS	VALIDATED	V2	108	108	41	2062	55	0	6	2	3	100	100	5/8				running	8	0	90	90	0	0			V2
-wave1	func_800B0A88	0x800B0A88	audio	PASS	VALIDATED	V2	125	125	41	2341	72	0	5	4	3	100	100	3/6				running	6	2	100	100	0	0			V2
+wave1	func_800B08FC	0x800B08FC	audio	PASS	VALIDATED	V3	112	112	41	2175	58	0	6	2	3	100	100	7/8				running	8	0	90	90	0	0			V3
+wave1	func_800B0A88	0x800B0A88	audio	PASS	VALIDATED	V2	129	129	41	2444	75	0	5	4	3	100	100	4/6				running	6	2	100	100	0	0			V2
 wave1	func_800B0F60	0x800B0F60	audio	VACUOUS	VACUOUS	EMPTY	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	sound_bank_load	0x800B0F68	audio	PASS	VALIDATED	V3	158	158	40	302	154	2	2	3	8	88	100	4/4				running	4	4	27	27	0	0			V3
 wave1	func_800B1F28	0x800B1F28	audio	VACUOUS	VACUOUS	EMPTY	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
@@ -393,8 +393,8 @@ wave1	sfx_position_3d	0x800B2928	audio	PASS	VALIDATED	V3	47	47	25	5454	45	0	14	6
 wave1	func_800B2BDC	0x800B2BDC	unknown	PASS	VALIDATED	V3	2	2	2	122	2	0	19	0	1	100	100	7/8				running	8	0	21	21	0	0			V3
 wave1	func_800B2CB4	0x800B2CB4	unknown	PASS	VALIDATED	V3	43	43	4	4	1	0	1	0	3	83	100	6/7				running	7	1	10	10	0	0			V3
 wave1	listener_position_set	0x800B2D20	objects	PASS	VALIDATED	V3	82	82	4	5270	77	0	0	2	3	83	100	6/7				running	7	1	19	19	0	0			V3
-wave1	engine_sound_update	0x800B2DF8	audio	PASS	VALIDATED	V2	90	90	36	101425	81	0	26	8	47	83	94	6/8				running	8	0	183	196	0	0			V2
-wave1	tire_sound_update	0x800B338C	audio	PASS	VALIDATED	V1	45	45	26	83476	45	0	5	6	9	72	92	7/8				running	8	0	32	36	0	0			V1
+wave1	engine_sound_update	0x800B2DF8	audio	PASS	VALIDATED	V2	95	95	37	103534	86	0	26	8	47	88	97	5/8				running	8	0	196	196	0	0			V2
+wave1	tire_sound_update	0x800B338C	audio	PASS	VALIDATED	V3	48	48	26	88466	48	0	5	6	9	100	100	7/8				running	8	0	36	36	0	0	3		V3 (3 HWONLY excluded)
 wave1	func_800B3584	0x800B3584	audio	VACUOUS	VACUOUS	EMPTY	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	sound_stop	0x800B358C	audio	PASS	VALIDATED	V3	95	95	40	2656	94	0	4	0	5	100	100	8/8				running	8	0	20	20	0	0			V3
 wave1	collision_sound_play	0x800B362C	audio	PASS	VALIDATED	V3	58	58	42	643	58	0	21	1	2	100	100	7/8				running	8	0	62	62	0	0			V3
@@ -779,7 +779,7 @@ wave1	func_800E79F8	0x800E79F8	memory_res	PASS	VALIDATED	NOMUT	25	25	3	45	12	2	0
 wave1	func_800E7B44	0x800E7B44	audio	PASS	VALIDATED	V3	58	58	40	207343	58	0	17	2	1	100	100	7/7				running	7	1	77	77	0	0			V3
 wave1	func_800E7C2C	0x800E7C2C	audio	PASS	VALIDATED	V1	16	16	2	2131	16	2	2	4	4	50	96	8/8				running	8	0	13	13	0	0			V1
 wave1	func_800E7D04	0x800E7D04	audio	VACUOUS	VACUOUS	V0	2	2	2	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void	DISQUALIFIED: C body not empty		running					0	0			V0
-wave1	func_800E7D0C	0x800E7D0C	audio	PASS	VALIDATED	V1	101	101	40	386303	101	0	4	3	2	75	100	1/1				running	1	0	1	1	0	0			V1
+wave1	func_800E7D0C	0x800E7D0C	audio	PASS	VALIDATED	V3	103	103	40	386357	103	0	4	3	2	100	100	1/1				running	1	0	1	1	0	0			V3
 wave1	func_800E7DD0	0x800E7DD0	unknown	VACUOUS	VACUOUS	V0	4	4	4	0	0	2	2	0	17	44	48		ROM wrote 0 compared bytes in all 4 differentials; return varies but ROM code has non-stack stores			running					0	0			V0
 wave1	func_800E8CB0	0x800E8CB0	unknown	VACUOUS	VACUOUS	EMPTY	1	1	1	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 1 differentials; void	EMPTY	dead:a	running					0	0			EMPTY
 wave1	func_800E8CB8	0x800E8CB8	unknown	PASS	VALIDATED	V3	37	37	19	309	14	0	0	2	2	100	100	4/4				running	4	4	31	31	0	0			V3
@@ -996,34 +996,34 @@ wave2/musyx	audio_thread_entry	0x800024FC	audio	UNTESTED	NONE	V0	0	0	0	0	0	0	0	2
 wave2/musyx	inflate_io_wait		unknown	UNTESTED	NONE	V0																									V0
 wave2/musyx	lzss_decode	0x80004AFC	unknown	UNTESTED	NONE	V0	0	0	0	0	0	0	4	8	11		25					not-in-production					0	0			V0
 wave2/musyx	osAiSetFrequency	0x8000BF00	unknown	VACUOUS	VACUOUS	V0	13	13	2	0	0	2	2	0	9	50	69		ROM wrote 0 compared bytes in all 13 differentials; return varies but ROM code has non-stack stores			running					0	0			V0
-wave2/musyx	__osContRamWrite	0x8000F680	audio	UNTESTED	NONE	V0	0	0	0	0	0	0	16	10	15		56					not-in-production					0	0			V0
+wave2/musyx	__osContRamWrite	0x8000F680	audio	PASS	VALIDATED	V1	31	31	6	269	28	1	16	10	15	73	89	6/6				not-in-production	6	2	29	29	0	0			V1
 wave2/musyx	func_80010450	0x80010450	unknown	VACUOUS	VACUOUS	V0	146	146	64	0	0	0	9	2	4	25	33		ROM wrote 0 compared bytes in all 146 differentials; void			running					0	0			V0
 wave2/musyx	func_800105C4	0x800105C4	audio	PASS	VALIDATED	V3	167	167	64	2822	166	0	2	1	1	100	100	1/1				running	1	0	1	1	0	0			V3
 wave2/musyx	func_8001061C	0x8001061C	audio	VACUOUS	VACUOUS	V0	166	166	64	0	0	0	1	0	0	100	100		ROM wrote 0 compared bytes in all 166 differentials; void			running					0	0			V0
 wave2/musyx	func_80010628		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_80010714	0x80010714	audio	PASS	VALIDATED	V2	23	23	21	373	21	0	4	4	1	100	94	5/7				running	7	1	21	21	0	0			V2
 wave2/musyx	func_800107E0	0x800107E0	audio	PASS	VALIDATED	NOMUT	4	4	2	10090	4	1	2	6	0	100	100					running	0	0	0	0	0	0			NOMUT
-wave2/musyx	func_80010840	0x80010840	unknown	PASS	VALIDATED	V1	2	2	1	7816	2	1	5	2	2	50	90	3/5				running	5	3	8	8	0	0			V1
-wave2/musyx	func_800108E0		unknown	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_80010840	0x80010840	unknown	PASS	VALIDATED	V1	8	8	2	8422	8	1	5	2	2	75	100	3/5				running	5	3	8	8	0	0			V1
+wave2/musyx	func_800108E0	0x800108E0	unknown	PASS	VALIDATED	V1	5	5	2	22934	5	1	5	2	2	75	100	3/5				not-in-production	5	3	8	8	0	0			V1
 wave2/musyx	func_80010980		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_800109C0		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_800109C0	0x800109C0	audio	PASS	VALIDATED	V3	4	4	2	890397	3	0	1	2	1	100	100	1/1				not-in-production	1	1	2	2	0	0			V3
 wave2/musyx	func_80010A00	0x80010A00	audio	VACUOUS	VACUOUS	V0	146	146	64	0	0	1	0	0	0	100	100		ROM wrote 0 compared bytes in all 146 differentials; return value constant			running					0	0			V0
 wave2/musyx	func_80010A0C		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_80010A14	0x80010A14	audio	VACUOUS	VACUOUS	V0	146	146	64	0	0	1	0	0	1	50	73		ROM wrote 0 compared bytes in all 146 differentials; return value constant			running					0	0			V0
-wave2/musyx	func_80010A40	0x80010A40	audio	PASS	VALIDATED	V2	27	27	3	3823	27	0	7	6	11	84	96	20/28				running	28	8	36	36	0	0	3		V2 (3 HWONLY excluded)
-wave2/musyx	func_80010C68	0x80010C68	audio	PASS	VALIDATED	V1	2	2	1	180	2	0	4	6	0	100	100					running					0	0			V1
-wave2/musyx	func_80010D3C	0x80010D3C	audio	UNTESTED	NONE	V0	0	0	0	0	0	0	2	1	0		36					not-in-production					0	0			V0
+wave2/musyx	func_80010A40	0x80010A40	audio	PASS	VALIDATED	V3	29	29	3	3898	29	0	7	6	11	84	96	4/5				running	5	3	36	36	0	0	3		V3 (3 HWONLY excluded)
+wave2/musyx	func_80010C68	0x80010C68	audio	PASS	VALIDATED	V3	3	3	2	265	3	0	4	6	0	100	100	2/2				running	2	0	2	2	0	0			V3
+wave2/musyx	func_80010D3C	0x80010D3C	audio	PASS	VALIDATED	NOMUT	3	3	2	9	3	0	2	1	0	100	100					not-in-production	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_80010D74		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80010DD8	0x80010DD8	unknown	PASS	VALIDATED	V2	7	7	2	125	4	0	4	1	2	100	98					running					0	0	1		V2 (1 HWONLY excluded)
+wave2/musyx	func_80010DD8	0x80010DD8	unknown	PASS	VALIDATED	V3	7	7	2	125	4	0	4	1	2	100	98	5/5				running	5	0	5	5	0	0	1		V3 (1 HWONLY excluded)
 wave2/musyx	func_80010E80	0x80010E80	unknown	VACUOUS	VACUOUS	V0	20	20	20	0	0	0	16	6	7	9	10		ROM wrote 0 compared bytes in all 20 differentials; void			running					0	0	3		V0 (3 HWONLY excluded)
-wave2/musyx	func_80011074	0x80011074	audio	VACUOUS	VACUOUS	V0	166	166	64	0	0	0	1	2	1	50	45		ROM wrote 0 compared bytes in all 166 differentials; void			running					0	0			V0
-wave2/musyx	func_800110C4	0x800110C4	audio	VACUOUS	VACUOUS	V0	146	146	64	0	0	0	0	2	1	50	75		ROM wrote 0 compared bytes in all 146 differentials; void			running					0	0			V0
-wave2/musyx	func_80011104	0x80011104	unknown	PASS	VALIDATED	V1	2	2	1	250	2	0	14	6	11	32	65					running					0	0			V1
+wave2/musyx	func_80011074	0x80011074	audio	PASS	VALIDATED	V3	170	170	64	9	4	0	1	2	1	100	100	1/1				running	1	0	1	1	0	0			V3
+wave2/musyx	func_800110C4	0x800110C4	audio	PASS	VALIDATED	V3	149	149	64	6	2	0	0	2	1	100	100	1/1				running	1	0	1	1	0	0			V3
+wave2/musyx	func_80011104	0x80011104	unknown	PASS	VALIDATED	V1	9	9	2	1067	9	0	14	6	11	75	80	6/6				running	6	2	30	30	0	0	6		V1 (6 HWONLY excluded)
 wave2/musyx	func_8001144C	0x8001144C	audio	PASS	VALIDATED	V3	146	146	64	2859015	146	0	0	4	0	100	100	3/3				running	3	1	4	4	0	0			V3
-wave2/musyx	func_800114C0	0x800114C0	unknown	PASS	VALIDATED	V1	2	2	1	8630	2	0	8	4	14	29	55					running					0	0			V1
+wave2/musyx	func_800114C0	0x800114C0	unknown	PASS	VALIDATED	V1	8	8	2	199035	8	0	8	4	14	74	74	6/7				running	7	1	25	25	0	0	9		V1 (9 HWONLY excluded)
 wave2/musyx	func_80011848	0x80011848	audio	PASS	VALIDATED	V1	98	98	64	225984	98	0	0	1	2	25	84	1/1				running	1	1	2	2	0	0			V1
 wave2/musyx	func_80011894	0x80011894	audio	PASS	VALIDATED	NOMUT	193	193	64	190	48	0	3	0	0	100	100					running	0	0	0	0	0	0			NOMUT
-wave2/musyx	func_800118C0	0x800118C0	audio	VACUOUS	VACUOUS	V0	30	30	17	0	0	0	1	2	1	100	80		ROM wrote 0 compared bytes in all 30 differentials; void			running					0	0			V0
+wave2/musyx	func_800118C0	0x800118C0	audio	PASS	VALIDATED	V3	33	33	19	2	2	0	1	2	1	100	80	1/1				running	1	1	2	2	0	0			V3
 wave2/musyx	func_80011910	0x80011910	unknown	PASS	VALIDATED	V3	49	49	38	288	48	0	11	2	1	100	100	7/8				running	8	0	23	23	0	0			V3
 wave2/musyx	func_800119E0	0x800119E0	audio	PASS	VALIDATED	NOMUT	152	152	64	599	152	0	0	1	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_80011A10	0x80011A10	audio	PASS	VALIDATED	V3	30	30	22	206	30	0	6	0	0	100	100	8/8				running	8	0	15	15	0	0			V3
@@ -1031,7 +1031,7 @@ wave2/musyx	func_80011A3C	0x80011A3C	audio	PASS	VALIDATED	V3	108	108	20	694	108	
 wave2/musyx	func_80011A64	0x80011A64	unknown	PASS	VALIDATED	V3	217	217	30	490	217	0	18	0	10	85	92	7/8				running	8	0	86	86	0	0			V3
 wave2/musyx	func_80011C1C	0x80011C1C	unknown	PASS	VALIDATED	V3	30	30	22	274	30	0	12	0	0	100	100	6/7				running	7	1	42	42	0	0			V3
 wave2/musyx	func_80011C84	0x80011C84	audio	PASS	VALIDATED	V3	30	30	22	236	30	0	1	1	0	100	100	3/3				running	3	1	4	4	0	0			V3
-wave2/musyx	func_80011CD8	0x80011CD8	audio	VACUOUS	VACUOUS	V0	128	128	64	0	0	0	1	2	1	100	100		ROM wrote 0 compared bytes in all 128 differentials; void			running					0	0			V0
+wave2/musyx	func_80011CD8	0x80011CD8	audio	PASS	VALIDATED	V3	130	130	64	4	2	0	1	2	1	100	100	1/1				running	1	1	2	2	0	0			V3
 wave2/musyx	func_80011D24	0x80011D24	audio	PASS	VALIDATED	V3	144	144	64	12	2	0	1	1	1	100	100	1/1				running	1	0	1	1	0	0			V3
 wave2/musyx	func_80011D74	0x80011D74	unknown	PASS	VALIDATED	V3	226	226	30	508	226	0	5	2	12	83	85	8/8				running	8	0	63	63	0	0			V3
 wave2/musyx	func_80011F60	0x80011F60	unknown	PASS	VALIDATED	V3	22	22	21	3483	22	0	23	3	5	80	100	5/6				running	6	2	38	38	0	0			V3
@@ -1042,27 +1042,27 @@ wave2/musyx	func_800123A8	0x800123A8	unknown	PASS	VALIDATED	V3	2	2	2	3171	2	0	23
 wave2/musyx	func_8001261C	0x8001261C	audio	PASS	VALIDATED	NOMUT	146	146	64	57960297	146	0	0	2	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_80012660	0x80012660	audio	PASS	VALIDATED	V3	15	15	8	272	15	2	17	0	4	88	92	4/4				running	4	4	30	32	0	0			V3
 wave2/musyx	func_80012730	0x80012730	unknown	PASS	VALIDATED	V3	377	377	32	9486	376	0	56	4	18	94	99	7/8				running	8	0	176	176	0	0			V3
-wave2/musyx	func_80012D18	0x80012D18	unknown	PASS	VALIDATED	V2	2488	2488	33	93577	2488	0	75	10	46	82	90	5/7				running	7	1	305	305	0	0	16		V2 (16 HWONLY excluded)
+wave2/musyx	func_80012D18	0x80012D18	unknown	PASS	VALIDATED	V3	2491	2491	33	93683	2491	0	75	10	46	82	90	6/7				running	7	1	305	305	0	0	16		V3 (16 HWONLY excluded)
 wave2/musyx	func_80013964	0x80013964	audio	PASS	VALIDATED	V3	194	194	64	1155	194	0	6	0	0	100	100	7/7				running	7	0	7	7	0	0			V3
 wave2/musyx	func_800139D4	0x800139D4	unknown	PASS	VALIDATED	V3	76	76	37	9928	76	0	14	1	8	100	100	6/6				running	6	2	102	102	0	0			V3
 wave2/musyx	func_80013C84	0x80013C84	audio	PASS	VALIDATED	V3	194	194	64	6147	183	0	2	0	6	89	68	7/7				running	7	1	23	23	0	0	3		V3 (3 HWONLY excluded)
 wave2/musyx	func_80013D70	0x80013D70	audio	PASS	VALIDATED	V3	89	89	37	18394	89	1	2	3	2	100	100	5/5				running	5	1	6	6	0	0			V3
 wave2/musyx	func_80013DEC	0x80013DEC	unknown	PASS	VALIDATED	V3	275	275	8	107134	275	0	7	20	20	98	99	7/8				running	8	0	31	31	0	0			V3
 wave2/musyx	func_800140F8	0x800140F8	audio	PASS	VALIDATED	NOMUT	146	146	64	292	146	0	3	1	0	100	100					running	0	0	0	0	0	0			NOMUT
-wave2/musyx	func_80014140		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80014198	0x80014198	unknown	PASS	VALIDATED	V1	2	2	1	8924	2	0	9	4	7	50	80					running					0	0			V1
+wave2/musyx	func_80014140	0x80014140	audio	PASS	VALIDATED	V1	4	4	2	24	4	0	1	1	2	25	86	2/2				not-in-production	2	0	2	2	0	0			V1
+wave2/musyx	func_80014198	0x80014198	unknown	PASS	VALIDATED	V3	8	8	2	34137	8	0	9	4	7	82	82	6/6				running	6	2	25	25	0	0	3		V3 (3 HWONLY excluded)
 wave2/musyx	func_80014374	0x80014374	audio	PASS	VALIDATED	NOMUT	9	9	2	0	0	2	0	0	4	100	100					running	0	0	0	0	0	0			NOMUT
-wave2/musyx	func_800143C0	0x800143C0	audio	PASS	VALIDATED	V1	2	2	1	4663	2	1	2	4	0	100	100					running					0	0			V1
-wave2/musyx	func_80014434	0x80014434	audio	UNTESTED	NONE	V0	0	0	0	0	0	0	0	4	0		43					not-in-production					0	0			V0
+wave2/musyx	func_800143C0	0x800143C0	audio	PASS	VALIDATED	V3	3	3	2	4762	3	1	2	4	0	100	100	1/1				running	1	0	1	1	0	0			V3
+wave2/musyx	func_80014434	0x80014434	audio	PASS	VALIDATED	NOMUT	3	3	2	5657	3	1	0	4	0	100	100					not-in-production	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_80014488		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_800144F0		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_800144F0	0x800144F0	audio	PASS	VALIDATED	V3	4	4	2	890394	3	0	0	7	1	100	100	1/1				not-in-production	1	1	2	2	0	0			V3
 wave2/musyx	func_80014550	0x80014550	audio	PASS	VALIDATED	NOMUT	167	167	64	14	1	0	0	2	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_80014594	0x80014594	audio	PASS	VALIDATED	V3	168	168	64	335	168	0	1	1	1	100	100	3/3				running	3	0	3	3	0	0			V3
 wave2/musyx	func_800145DC	0x800145DC	audio	PASS	VALIDATED	V3	169	169	64	43	22	0	1	1	2	100	100	3/3				running	3	0	3	3	0	0			V3
 wave2/musyx	func_80014624	0x80014624	audio	PASS	VALIDATED	NOMUT	196	196	64	196	196	0	0	1	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_80014650	0x80014650	unknown	PASS	VALIDATED	NOMUT	69	69	20	111	55	0	0	1	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_8001467C	0x8001467C	unknown	PASS	VALIDATED	V3	124	124	35	0	0	2	0	0	0	100	100	4/4				running	4	2	6	6	0	0			V3
-wave2/musyx	func_800146AC	0x800146AC	audio	VACUOUS	VACUOUS	V0	166	166	64	0	0	1	0	0	0	100	100		ROM wrote 0 compared bytes in all 166 differentials; return value constant			running					0	0			V0
+wave2/musyx	func_800146AC	0x800146AC	audio	VACUOUS	VACUOUS	NOOUT	166	166	64	0	0	1	0	0	0	100	100		ROM wrote 0 compared bytes in all 166 differentials; return value constant			running					0	0			NOOUT
 wave2/musyx	func_800146B4	0x800146B4	audio	PASS	VALIDATED	V3	31	31	23	643	31	0	17	1	5	80	95	8/8				running	8	0	107	107	0	0			V3
 wave2/musyx	func_8001489C	0x8001489C	unknown	PASS	VALIDATED	V3	22	22	8	138	21	0	1	1	1	100	100	6/6				running	6	0	6	6	0	0			V3
 wave2/musyx	func_800148F8	0x800148F8	audio	PASS	VALIDATED	V1	6	6	6	18	3	0	4	0	1	50	94	8/8				running	8	0	25	25	0	0			V1
@@ -1076,23 +1076,23 @@ wave2/musyx	func_80014B3C	0x80014B3C	audio	PASS	VALIDATED	V3	122	122	15	59	49	0	
 wave2/musyx	func_80014BB0		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_80014BD8	0x80014BD8	unknown	VACUOUS	VACUOUS	V0	20	20	20	0	0	0	0	1	0	100	100		ROM wrote 0 compared bytes in all 20 differentials; void			running					0	0			V0
 wave2/musyx	func_80014BF8	0x80014BF8	unknown	VACUOUS	VACUOUS	V0	20	20	20	0	0	0	0	1	0	100	100		ROM wrote 0 compared bytes in all 20 differentials; void			running					0	0			V0
-wave2/musyx	func_80014C18		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80014C40		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80014C60		unknown	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_80014C18	0x80014C18	audio	PASS	VALIDATED	V3	5	5	2	0	0	2	0	0	0	100	100	4/4				not-in-production	4	0	4	4	0	0			V3
+wave2/musyx	func_80014C40	0x80014C40	audio	VACUOUS	VACUOUS	V0	2	2	2	0	0	0	0	1	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void			not-in-production					0	0			V0
+wave2/musyx	func_80014C60	0x80014C60	unknown	PASS	VALIDATED	V3	3	3	2	23	3	0	4	1	0	100	100	7/7				not-in-production	7	1	22	22	0	0			V3
 wave2/musyx	func_80014CAC	0x80014CAC	audio	PASS	VALIDATED	V3	23	23	22	0	0	2	0	1	2	100	100	2/2				running	2	0	2	2	0	0			V3
 wave2/musyx	func_80014CF4	0x80014CF4	unknown	VACUOUS	VACUOUS	EMPTY	20	20	20	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 20 differentials; void	EMPTY	referenced	running					0	0			EMPTY
-wave2/musyx	func_80014CFC	0x80014CFC	unknown	VACUOUS	VACUOUS	V0	13	13	8	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 13 differentials; void			running					0	0			V0
-wave2/musyx	func_80014D08	0x80014D08	unknown	VACUOUS	VACUOUS	V0	164	164	22	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 164 differentials; void			running					0	0			V0
+wave2/musyx	func_80014CFC	0x80014CFC	unknown	VACUOUS	VACUOUS	NOOUT	13	13	8	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 13 differentials; void			running					0	0			NOOUT
+wave2/musyx	func_80014D08	0x80014D08	unknown	VACUOUS	VACUOUS	NOOUT	164	164	22	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 164 differentials; void			running					0	0			NOOUT
 wave2/musyx	func_80014D14	0x80014D14	unknown	VACUOUS	VACUOUS	EMPTY	46	46	27	0	0	0	0	0	0	100	100		ROM wrote 0 compared bytes in all 46 differentials; void	EMPTY	referenced	running					0	0			EMPTY
 wave2/musyx	func_80014D1C	0x80014D1C	audio	PASS	VALIDATED	NOMUT	166	166	64	166	166	0	1	0	0	100	80					running	0	0	0	0	0	0			NOMUT
-wave2/musyx	func_80014D30		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_80014D30	0x80014D30	audio	PASS	VALIDATED	V3	8	8	2	0	0	2	0	0	4	100	65	2/2				not-in-production	2	0	2	2	0	0	3		V3 (3 HWONLY excluded)
 wave2/musyx	func_80014E00	0x80014E00	audio	VACUOUS	VACUOUS	V0	146	146	64	0	0	1	0	0	0	100	75		ROM wrote 0 compared bytes in all 146 differentials; return value constant			running					0	0			V0
 wave2/musyx	func_80014E10	0x80014E10	audio	PASS	VALIDATED	NOMUT	166	166	64	166	166	0	1	0	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_80014E1C	0x80014E1C	unknown	PASS	VALIDATED	V3	16	16	7	0	0	2	0	0	3	100	94	7/7				running	7	1	8	8	0	0			V3
 wave2/musyx	func_80014E64	0x80014E64	unknown	PASS	VALIDATED	V3	16	16	6	0	0	2	0	1	0	100	100	4/4				running	4	2	6	6	0	0			V3
 wave2/musyx	func_80014E90	0x80014E90	unknown	PASS	VALIDATED	V3	5	5	3	0	0	2	0	1	0	100	100	5/5				running	5	1	6	6	0	0			V3
-wave2/musyx	func_80014EBC		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80014EE8		unknown	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_80014EBC	0x80014EBC	unknown	PASS	VALIDATED	V3	4	4	2	0	0	2	0	1	0	100	100	5/5				not-in-production	5	1	6	6	0	0			V3
+wave2/musyx	func_80014EE8	0x80014EE8	unknown	PASS	VALIDATED	V3	4	4	2	0	0	2	0	1	0	100	100	5/5				not-in-production	5	1	6	6	0	0			V3
 wave2/musyx	func_80014F14	0x80014F14	audio	PASS	VALIDATED	V3	8	8	3	2253	6	0	0	2	3	100	100	4/4				running	4	0	4	4	0	0			V3
 wave2/musyx	func_80014F80	0x80014F80	audio	PASS	VALIDATED	V3	8	8	3	19	2	0	0	2	3	83	100	4/4				running	4	0	4	4	0	0			V3
 wave2/musyx	func_80014FEC	0x80014FEC	audio	PASS	VALIDATED	V3	8	8	3	8	2	0	0	2	3	100	100	4/4				running	4	0	4	4	0	0			V3
@@ -1106,21 +1106,21 @@ wave2/musyx	func_800152A8	0x800152A8	audio	PASS	VALIDATED	V3	21	21	21	296	20	0	0
 wave2/musyx	func_80015318	0x80015318	unknown	PASS	VALIDATED	V3	4	4	4	147	4	0	0	1	0	100	100	1/1				running	1	2	3	3	0	0			V3
 wave2/musyx	func_80015348	0x80015348	unknown	PASS	VALIDATED	NOMUT	11	11	11	11	11	0	0	1	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_8001536C	0x8001536C	unknown	PASS	VALIDATED	V3	10	10	7	2996	6	2	2	6	6	100	100	6/7				running	7	1	70	70	0	0			V3
-wave2/musyx	func_800154A4	0x800154A4	unknown	PASS	VALIDATED	V2	166	166	64	64709	164	2	1	6	3	100	100	5/7				running	7	1	53	53	0	0			V2
+wave2/musyx	func_800154A4	0x800154A4	unknown	PASS	VALIDATED	V3	169	169	64	64722	167	2	1	6	3	100	100	7/7				running	7	1	53	53	0	0			V3
 wave2/musyx	func_80015574		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_8001558C	0x8001558C	unknown	PASS	VALIDATED	V1	20	20	20	637	1	2	0	4	9	56	80					running					0	0			V1
+wave2/musyx	func_8001558C	0x8001558C	unknown	PASS	VALIDATED	V3	28	28	21	639	2	2	0	4	9	100	97	6/6				running	6	2	35	35	0	0			V3
 wave2/musyx	func_800156E8	0x800156E8	unknown	PASS	VALIDATED	NOMUT	2	2	2	815	2	2	0	1	0	100	86					running	0	0	0	0	0	0			NOMUT
-wave2/musyx	func_80015720		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_800158D8		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80015A0C		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80015C0C		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80015D68	0x80015D68	unknown	PASS	VALIDATED	V1	2	2	1	16	2	1	12	5	10	15	37					running					0	0			V1
-wave2/musyx	func_80015F28	0x80015F28	unknown	PASS	VALIDATED	V1	21	21	21	43	21	1	5	3	8	44	82	5/8				running	8	0	17	22	0	0			V1
-wave2/musyx	func_8001605C	0x8001605C	unknown	PASS	VALIDATED	V1	6	6	6	10	1	1	5	2	10	70	90					running					0	0			V1
-wave2/musyx	func_800161A0		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_800162AC	0x800162AC	audio	PASS	VALIDATED	V2	10	10	3	36	8	1	2	1	8	88	95	3/4				running	4	4	37	37	0	0			V2
+wave2/musyx	func_80015720	0x80015720	unknown	PASS	VALIDATED	V3	13	13	2	86	11	2	12	5	10	95	100	8/8				not-in-production	8	0	44	44	0	0			V3
+wave2/musyx	func_800158D8	0x800158D8	unknown	PASS	VALIDATED	V3	8	8	2	19	6	2	5	3	8	100	100	8/8				not-in-production	8	0	22	22	0	0			V3
+wave2/musyx	func_80015A0C	0x80015A0C	unknown	PASS	VALIDATED	V3	13	13	2	122	11	2	15	5	10	95	100	8/8				not-in-production	8	0	40	40	0	0			V3
+wave2/musyx	func_80015C0C	0x80015C0C	unknown	PASS	VALIDATED	V3	7	7	2	22	5	2	6	3	8	100	100	8/8				not-in-production	8	0	22	22	0	0			V3
+wave2/musyx	func_80015D68	0x80015D68	unknown	PASS	VALIDATED	V3	10	10	3	53	8	2	12	5	10	95	100	8/8				running	8	0	38	38	0	0			V3
+wave2/musyx	func_80015F28	0x80015F28	unknown	PASS	VALIDATED	V3	27	27	23	54	25	2	5	3	8	100	100	8/8				running	8	0	22	22	0	0			V3
+wave2/musyx	func_8001605C	0x8001605C	unknown	PASS	VALIDATED	V3	15	15	9	57	6	2	5	2	10	100	100	7/7				running	7	1	28	28	0	0			V3
+wave2/musyx	func_800161A0	0x800161A0	unknown	PASS	VALIDATED	V3	7	7	2	32	5	2	4	2	7	100	99	8/8				not-in-production	8	0	16	16	0	0			V3
+wave2/musyx	func_800162AC	0x800162AC	audio	PASS	VALIDATED	V3	12	12	4	46	10	1	2	1	8	100	98	4/4				running	4	4	37	37	0	0			V3
 wave2/musyx	func_800163A8	0x800163A8	audio	PASS	VALIDATED	V3	163	163	21	163	162	2	1	2	9	94	99	6/7				running	7	1	26	26	0	0			V3
-wave2/musyx	func_800164D0	0x800164D0	audio	PASS	VALIDATED	V1	6	6	2	303	6	1	12	2	11	59	90	8/8				running	8	0	25	25	0	0			V1
+wave2/musyx	func_800164D0	0x800164D0	audio	PASS	VALIDATED	V3	15	15	5	433	12	2	12	2	11	100	100	8/8				running	8	0	25	25	0	0			V3
 wave2/musyx	func_8001661C	0x8001661C	unknown	PASS	VALIDATED	V3	23	23	21	10	2	2	3	2	7	86	98	8/8				running	8	0	16	16	0	0			V3
 wave2/musyx	func_8001671C	0x8001671C	unknown	PASS	VALIDATED	V3	9	9	6	342	9	2	17	4	12	88	97	6/6				running	6	2	64	64	0	0			V3
 wave2/musyx	func_80016998	0x80016998	unknown	PASS	VALIDATED	V3	165	165	21	50505	163	1	15	2	14	93	98	7/7				running	7	1	52	52	0	0			V3
@@ -1130,14 +1130,14 @@ wave2/musyx	func_80016CE0	0x80016CE0	audio	PASS	VALIDATED	V3	152	152	22	0	0	2	0	
 wave2/musyx	func_80016CF0	0x80016CF0	unknown	PASS	VALIDATED	V3	46	46	13	528	44	2	17	1	3	83	99	7/7				running	7	1	38	38	0	0			V3
 wave2/musyx	func_80016E40	0x80016E40	audio	PASS	VALIDATED	V3	20	20	20	0	0	2	0	0	0	100	100	4/5				running	5	0	5	5	0	0			V3
 wave2/musyx	func_80016E68	0x80016E68	unknown	PASS	VALIDATED	V3	18	18	8	8	3	2	2	1	1	100	100	2/2				running	2	1	3	3	0	0			V3
-wave2/musyx	func_80016EE0		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80016F58		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80016F80	0x80016F80	unknown	VACUOUS	VACUOUS	V0	20	20	20	0	0	1	4	1	1	50	71		ROM wrote 0 compared bytes in all 20 differentials; return value constant			running					0	0			V0
+wave2/musyx	func_80016EE0	0x80016EE0	unknown	PASS	VALIDATED	V3	5	5	2	17	5	2	2	1	1	100	100	2/2				not-in-production	2	1	3	3	0	0			V3
+wave2/musyx	func_80016F58	0x80016F58	audio	PASS	VALIDATED	V3	4	4	2	0	0	2	0	0	0	100	100	5/5				not-in-production	5	0	5	5	0	0			V3
+wave2/musyx	func_80016F80	0x80016F80	unknown	PASS	VALIDATED	V3	26	26	22	13	6	2	4	1	1	100	100	4/4				running	4	1	5	5	0	0			V3
 wave2/musyx	func_80017018	0x80017018	audio	PASS	VALIDATED	V3	121	121	21	0	0	2	0	0	0	100	100	3/3				running	3	2	5	5	0	0			V3
 wave2/musyx	func_80017040	0x80017040	unknown	PASS	VALIDATED	V3	23	23	22	18	18	2	1	1	3	83	98	8/8				running	8	0	10	10	0	0			V3
 wave2/musyx	func_80017108	0x80017108	audio	PASS	VALIDATED	V3	167	167	64	3778	167	0	22	1	1	100	93	7/7				running	7	1	9	9	0	0			V3
 wave2/musyx	func_800171C0	0x800171C0	audio	PASS	VALIDATED	V1	166	166	64	12663	153	0	10	0	5	70	100	6/6				running	6	2	14	14	0	0			V1
-wave2/musyx	func_8001729C	0x8001729C	audio	PASS	VALIDATED	V1	21	21	11	394	21	0	10	0	8	75	93	6/6				running	6	2	34	34	0	0			V1
+wave2/musyx	func_8001729C	0x8001729C	audio	PASS	VALIDATED	V3	28	28	12	454	26	0	10	0	8	100	100	6/6				running	6	2	34	34	0	0			V3
 wave2/musyx	func_8001734C	0x8001734C	audio	PASS	VALIDATED	V3	20	20	10	1968	20	0	0	2	4	88	96	6/6				running	6	2	14	14	0	0			V3
 wave2/musyx	func_800173B4	0x800173B4	audio	PASS	VALIDATED	V3	198	198	64	2467	197	2	6	0	3	83	100	6/6				running	6	2	19	19	0	0			V3
 wave2/musyx	func_80017410	0x80017410	audio	PASS	VALIDATED	V3	44	44	11	583	44	0	7	0	3	100	100	4/4				running	4	4	31	31	0	0			V3
@@ -1146,104 +1146,104 @@ wave2/musyx	func_800174D0	0x800174D0	audio	PASS	VALIDATED	V3	54	54	19	790	54	0	7
 wave2/musyx	func_80017540	0x80017540	audio	PASS	VALIDATED	V3	158	158	64	73	5	0	0	2	3	100	100	7/7				running	7	1	8	8	0	0			V3
 wave2/musyx	func_800175A8	0x800175A8	audio	PASS	VALIDATED	NOMUT	166	166	64	153	153	0	1	0	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_800175B4	0x800175B4	audio	PASS	VALIDATED	V3	8	8	3	22	8	2	3	0	4	100	97	7/7				running	7	1	19	19	0	0			V3
-wave2/musyx	func_80017644	0x80017644	audio	PASS	VALIDATED	V1	24	24	19	0	0	2	0	0	9	61	65	6/7				running	7	1	12	12	0	0			V1
+wave2/musyx	func_80017644	0x80017644	audio	PASS	VALIDATED	V3	33	33	19	0	0	2	0	0	9	100	100	6/7				running	7	1	12	12	0	0			V3
 wave2/musyx	func_80017720	0x80017720	unknown	PASS	VALIDATED	V3	14	14	12	12	3	0	2	0	3	100	100	6/6				running	6	2	61	61	0	0			V3
-wave2/musyx	func_800177EC		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80017824		unknown	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_800177EC	0x800177EC	unknown	PASS	VALIDATED	V2	4	4	2	4	4	0	0	1	0	100	100	0/1				not-in-production	1	0	1	1	0	0			V2
+wave2/musyx	func_80017824	0x80017824	unknown	PASS	VALIDATED	V2	4	4	2	3	3	0	0	1	0	100	100	0/1				not-in-production	1	0	1	1	0	0			V2
 wave2/musyx	func_8001785C	0x8001785C	unknown	PASS	VALIDATED	V3	6	6	2	381	3	0	2	0	3	100	100	7/8				running	8	0	12	12	0	0			V3
-wave2/musyx	func_800178B0	0x800178B0	unknown	PASS	VALIDATED	V1	3	3	1	1911	3	1	46	13	26	52	66	25/38				running	38	2	192	342	0	0			V1
-wave2/musyx	func_80017D38	0x80017D38	unknown	PASS	VALIDATED	V1	187	187	64	3311	90	1	8	7	27	78	89	4/7				running	7	1	154	169	0	0			V1
+wave2/musyx	func_800178B0	0x800178B0	unknown	PASS	VALIDATED	V3	14	14	2	8358	13	2	46	13	26	96	95	5/6				running	6	2	305	342	0	0			V3
+wave2/musyx	func_80017D38	0x80017D38	unknown	PASS	VALIDATED	V3	204	204	64	3811	105	2	8	7	27	98	99	6/7				running	7	1	169	169	0	0			V3
 wave2/musyx	func_800180A0	0x800180A0	unknown	PASS	VALIDATED	V3	186	186	64	7932	186	0	4	0	7	100	100	8/8				running	8	0	50	50	0	0			V3
 wave2/musyx	func_80018184	0x80018184	unknown	PASS	VALIDATED	V3	184	184	64	4435	173	2	2	2	4	88	98	7/7				running	7	1	33	33	0	0			V3
 wave2/musyx	func_8001824C	0x8001824C	unknown	PASS	VALIDATED	V3	189	189	64	35	5	0	6	2	8	100	100	5/6				running	6	2	132	132	0	0			V3
 wave2/musyx	func_80018448	0x80018448	unknown	PASS	VALIDATED	V3	190	190	64	31	5	0	6	2	8	94	99	4/5				running	5	3	132	132	0	0			V3
 wave2/musyx	func_80018634	0x80018634	unknown	PASS	VALIDATED	V3	176	176	64	8496	176	1	25	3	12	83	90	6/7				running	7	1	262	300	0	0			V3
-wave2/musyx	func_8001897C	0x8001897C	unknown	PASS	VALIDATED	V1	186	186	64	8	2	0	3	0	3	67	96	8/8				running	8	0	15	15	0	0			V1
+wave2/musyx	func_8001897C	0x8001897C	unknown	PASS	VALIDATED	V3	186	186	64	8	2	0	3	0	3	100	96	8/8				running	8	0	15	15	0	0	2		V3 (2 HWONLY excluded)
 wave2/musyx	func_80018A30	0x80018A30	audio	PASS	VALIDATED	V3	161	161	64	12	2	0	2	1	4	88	98	8/8				running	8	0	27	27	0	0			V3
 wave2/musyx	func_80018AEC	0x80018AEC	unknown	PASS	VALIDATED	V3	186	186	64	7	2	0	2	0	1	100	100	8/8				running	8	0	17	17	0	0			V3
 wave2/musyx	func_80018B3C	0x80018B3C	audio	PASS	VALIDATED	V3	56	56	9	505	42	0	3	2	1	100	100	7/8				running	8	0	10	10	0	0			V3
 wave2/musyx	func_80018B8C		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_80018BEC		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80018C2C	0x80018C2C	audio	VACUOUS	VACUOUS	V0	20	20	20	0	0	0	2	3	6	8	21		ROM wrote 0 compared bytes in all 20 differentials; void			running					0	0			V0
+wave2/musyx	func_80018C2C	0x80018C2C	audio	PASS	VALIDATED	V3	29	29	22	11	5	0	2	3	6	83	96	5/6				running	6	2	35	35	0	0			V3
 wave2/musyx	func_80018D00		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80018D40	0x80018D40	audio	PASS	VALIDATED	V1	21	21	21	134	1	0	3	3	6	42	73					running					0	0			V1
+wave2/musyx	func_80018D40	0x80018D40	audio	PASS	VALIDATED	V3	30	30	23	155	7	0	3	3	6	83	98	5/6				running	6	2	38	38	0	0			V3
 wave2/musyx	func_80018E2C	0x80018E2C	audio	PASS	VALIDATED	NOMUT	16	16	7	2286	14	0	0	3	1	100	100					running	0	1	1	1	0	0			NOMUT
-wave2/musyx	func_80018E6C	0x80018E6C	audio	PASS	VALIDATED	V2	166	166	64	26179	139	0	0	1	1	100	100	2/4				running	4	1	5	5	0	0			V2
+wave2/musyx	func_80018E6C	0x80018E6C	audio	PASS	VALIDATED	V2	168	168	64	26625	141	0	0	1	1	100	100	3/4				running	4	1	5	5	0	0			V2
 wave2/musyx	func_80018EB4		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_80018F20	0x80018F20	audio	PASS	VALIDATED	V3	25	25	21	28	22	0	3	1	2	100	100	8/8				running	8	0	15	15	0	0			V3
-wave2/musyx	func_80018FA4		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80018FEC	0x80018FEC	audio	VACUOUS	VACUOUS	V0	20	20	20	0	0	0	2	1	2	75	66		ROM wrote 0 compared bytes in all 20 differentials; void			running					0	0			V0
-wave2/musyx	func_8001906C		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_80018FA4	0x80018FA4	audio	PASS	VALIDATED	NOMUT	7	7	2	12	5	0	0	3	1	100	100					not-in-production	0	1	1	1	0	0			NOMUT
+wave2/musyx	func_80018FEC	0x80018FEC	audio	PASS	VALIDATED	V3	26	26	21	3	3	0	2	1	2	100	100	8/8				running	8	0	11	11	0	0			V3
+wave2/musyx	func_8001906C	0x8001906C	audio	PASS	VALIDATED	NOMUT	6	6	2	4	4	0	0	3	1	100	100					not-in-production	0	1	1	1	0	0			NOMUT
 wave2/musyx	func_800190AC	0x800190AC	audio	PASS	VALIDATED	V3	24	24	21	176	22	0	5	1	2	100	100	8/8				running	8	0	23	23	0	0			V3
-wave2/musyx	func_80019144		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80019194	0x80019194	audio	VACUOUS	VACUOUS	V0	20	20	20	0	0	0	6	3	8	6	28		ROM wrote 0 compared bytes in all 20 differentials; void			running					0	0			V0
-wave2/musyx	func_80019370		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_80019144	0x80019144	audio	PASS	VALIDATED	NOMUT	6	6	2	34	4	0	0	3	1	100	100					not-in-production	0	1	1	1	0	0			NOMUT
+wave2/musyx	func_80019194	0x80019194	audio	PASS	VALIDATED	V2	36	36	22	72	13	0	6	3	8	100	100	6/8				running	8	0	53	53	0	0			V2
+wave2/musyx	func_80019370	0x80019370	audio	PASS	VALIDATED	NOMUT	9	9	2	20	6	0	0	3	1	100	100					not-in-production	0	1	1	1	0	0			NOMUT
 wave2/musyx	func_800193C8		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_80019420		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80019490	0x80019490	unknown	UNTESTED	NONE	V0	0	0	0	0	0	0	12	20	24		3					not-in-production					0	0			V0
+wave2/musyx	func_80019490	0x80019490	unknown	PASS	VALIDATED	V3	20	20	2	191	19	0	12	20	24	88	92	4/5				not-in-production	5	3	201	201	0	0			V3
 wave2/musyx	func_80019850		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001989C		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_800198C8	0x800198C8	audio	PASS	VALIDATED	V2	195	195	64	21858	171	0	5	11	6	92	99	4/7				running	7	1	21	21	0	0			V2
+wave2/musyx	func_800198C8	0x800198C8	audio	PASS	VALIDATED	V3	198	198	64	22231	174	0	5	11	6	92	99	6/7				running	7	1	21	21	0	0			V3
 wave2/musyx	func_800199F4	0x800199F4	audio	PASS	VALIDATED	V3	166	166	64	13100	153	0	8	2	1	100	93	7/8				running	8	0	9	9	0	0			V3
 wave2/musyx	func_80019A60	0x80019A60	unknown	PASS	VALIDATED	V3	22	22	22	3	2	0	1	0	1	100	100	5/5				running	5	0	5	5	0	0			V3
-wave2/musyx	func_80019AA8	0x80019AA8	audio	UNTESTED	NONE	V0	0	0	0	0	0	0	0	0	1		9					not-in-production					0	0			V0
-wave2/musyx	func_80019AD4	0x80019AD4	unknown	PASS	VALIDATED	V2	213	213	29	20	6	2	8	0	9	86	90	6/8				running	8	0	32	32	0	0	4		V2 (4 HWONLY excluded)
-wave2/musyx	func_80019BE4		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80019C8C		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_80019AA8	0x80019AA8	audio	PASS	VALIDATED	V3	4	4	2	0	0	2	0	0	1	100	100	8/8				not-in-production	8	0	9	9	0	0			V3
+wave2/musyx	func_80019AD4	0x80019AD4	unknown	PASS	VALIDATED	V3	216	216	30	23	7	2	8	0	9	93	91	7/8				running	8	0	32	32	0	0	4		V3 (4 HWONLY excluded)
+wave2/musyx	func_80019BE4	0x80019BE4	audio	PASS	VALIDATED	V3	6	6	2	33	5	0	8	1	4	100	95	6/7				not-in-production	7	1	33	33	0	0			V3
+wave2/musyx	func_80019C8C	0x80019C8C	audio	PASS	VALIDATED	V3	12	12	2	168	7	2	20	5	11	91	92	7/8				not-in-production	8	0	67	77	0	0			V3
 wave2/musyx	func_80019ED0	0x80019ED0	unknown	PASS	VALIDATED	V3	35	35	24	25	1	2	0	2	3	100	100	3/3				running	3	0	3	3	0	0			V3
-wave2/musyx	func_80019F48		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_8001A270	0x8001A270	unknown	PASS	VALIDATED	V1	30	30	22	1665	30	2	0	7	17	12	27	1/2				running	2	2	4	50	0	0			V1
+wave2/musyx	func_80019F48	0x80019F48	unknown	PASS	VALIDATED	V3	9	9	2	501	9	2	4	5	18	100	100	5/5				not-in-production	5	3	62	62	0	0			V3
+wave2/musyx	func_8001A270	0x8001A270	unknown	PASS	VALIDATED	V2	47	47	26	2526	46	2	0	7	17	94	98	5/7				running	7	1	50	50	0	0			V2
 wave2/musyx	func_8001A5D8	0x8001A5D8	unknown	PASS	VALIDATED	V3	208	208	30	0	0	2	0	2	1	100	100	6/6				running	6	0	6	6	0	0			V3
 wave2/musyx	func_8001A658	0x8001A658	unknown	PASS	VALIDATED	V3	718	718	36	50211	693	0	72	26	65	86	92	7/8				running	8	0	216	236	0	0	1		V3 (1 HWONLY excluded)
-wave2/musyx	func_8001B154	0x8001B154	audio	PASS	VALIDATED	V1	196	196	64	13405	182	0	1	1	4	75	94	2/2				running	2	0	2	2	0	0			V1
+wave2/musyx	func_8001B154	0x8001B154	audio	PASS	VALIDATED	V3	196	196	64	13405	182	0	1	1	4	100	94	2/2				running	2	0	2	2	0	0	2		V3 (2 HWONLY excluded)
 wave2/musyx	func_8001B1D0	0x8001B1D0	unknown	PASS	VALIDATED	V3	21	21	21	1470	21	2	0	2	3	83	100	5/6				running	6	2	23	23	0	0			V3
 wave2/musyx	func_8001B29C	0x8001B29C	audio	PASS	VALIDATED	V2	25	25	23	4	3	2	0	3	4	100	100	6/8				running	8	0	24	24	0	0			V2
 wave2/musyx	func_8001B3A0	0x8001B3A0	audio	PASS	VALIDATED	V2	25	25	23	4	3	2	0	3	4	100	100	6/8				running	8	0	24	24	0	0			V2
 wave2/musyx	func_8001B4A4	0x8001B4A4	unknown	PASS	VALIDATED	V2	25	25	23	10	4	2	0	5	4	100	100	4/8				running	8	0	34	34	0	0			V2
 wave2/musyx	func_8001B5F4	0x8001B5F4	unknown	VACUOUS	VACUOUS	V0	20	20	20	0	0	1	0	5	4	12	37		ROM wrote 0 compared bytes in all 20 differentials; return value constant			running					0	0			V0
-wave2/musyx	func_8001B744		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_8001B744	0x8001B744	audio	PASS	VALIDATED	NOMUT	2	2	2	18	2	0	0	5	0	100	100					not-in-production	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_8001B7C0	0x8001B7C0	audio	PASS	VALIDATED	V2	26	26	24	4	3	2	0	3	4	100	100	6/8				running	8	0	24	24	0	0			V2
 wave2/musyx	func_8001B8C4	0x8001B8C4	audio	PASS	VALIDATED	V3	39	39	26	8	7	2	2	1	4	100	100	7/7				running	7	1	15	15	0	0			V3
 wave2/musyx	func_8001B968		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_8001B9F8	0x8001B9F8	unknown	PASS	VALIDATED	V1	22	22	22	88	22	0	29	1	36	26	45	1/6				running	6	2	36	150	0	0			V1
+wave2/musyx	func_8001B9F8	0x8001B9F8	unknown	PASS	VALIDATED	V3	36	36	28	801	35	0	29	1	36	100	88	6/6				running	6	2	150	150	0	0	28		V3 (28 HWONLY excluded)
 wave2/musyx	func_8001BDB8	0x8001BDB8	unknown	PASS	VALIDATED	V3	51	51	35	0	0	2	0	0	3	100	96	7/7				running	7	1	12	12	0	0			V3
 wave2/musyx	func_8001BE14	0x8001BE14	unknown	PASS	VALIDATED	V1	20	20	20	60	20	0	21	1	36	6	21	3/6				running	6	2	28	130	0	0			V1
-wave2/musyx	func_8001C19C	0x8001C19C	unknown	PASS	VALIDATED	V1	20	20	20	20	20	0	1	0	1	50	100	2/3				running	3	2	5	5	0	0			V1
+wave2/musyx	func_8001C19C	0x8001C19C	unknown	PASS	VALIDATED	V3	24	24	21	22	22	0	1	0	1	100	100	3/3				running	3	2	5	5	0	0			V3
 wave2/musyx	func_8001C1D8	0x8001C1D8	audio	PASS	VALIDATED	V3	21	21	21	11388	21	0	51	4	4	100	98	7/8				running	8	0	140	140	0	0			V3
 wave2/musyx	func_8001C390	0x8001C390	unknown	PASS	VALIDATED	V3	36	36	24	224	12	0	1	0	2	100	100	6/6				running	6	0	6	6	0	0			V3
 wave2/musyx	func_8001C3CC	0x8001C3CC	audio	PASS	VALIDATED	V2	179	179	64	5	5	0	4	6	7	93	100	3/7				running	7	1	114	114	0	0			V2
-wave2/musyx	func_8001C508	0x8001C508	audio	PASS	VALIDATED	V2	195	195	64	16	2	0	0	1	3	83	100	5/7				running	7	1	16	16	0	0			V2
+wave2/musyx	func_8001C508	0x8001C508	audio	PASS	VALIDATED	V3	197	197	64	24	3	0	0	1	3	83	100	7/7				running	7	1	16	16	0	0			V3
 wave2/musyx	func_8001C580		unknown	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001C770		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001C77C		unknown	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001C7F4		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001C860	0x8001C860	unknown	PASS	VALIDATED	V3	108	108	4	1992	108	0	8	5	17	91	97	8/8				running	8	0	107	107	0	0			V3
-wave2/musyx	func_8001CC9C		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_8001CCC0		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_8001CCDC		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_8001D084	0x8001D084	audio	UNTESTED	NONE	V0	0	0	0	0	0	0	4	1	3		11					not-in-production					0	0			V0
+wave2/musyx	func_8001CC9C	0x8001CC9C	unknown	PASS	VALIDATED	NOMUT	6	6	2	0	0	2	0	0	1	100	100					not-in-production	0	1	1	1	0	0			NOMUT
+wave2/musyx	func_8001CCC0	0x8001CCC0	audio	PASS	VALIDATED	V2	5	5	2	0	0	2	0	0	1	100	100	0/1				not-in-production	1	0	1	1	0	0			V2
+wave2/musyx	func_8001CCDC	0x8001CCDC	unknown	PASS	VALIDATED	V3	9	9	2	29	8	0	0	10	16	100	66	8/8				not-in-production	8	0	21	21	0	0	15		V3 (15 HWONLY excluded)
+wave2/musyx	func_8001D084	0x8001D084	audio	PASS	VALIDATED	V3	7	7	2	37	7	0	4	1	3	100	100	4/5				not-in-production	5	3	27	27	0	0			V3
 wave2/musyx	func_8001D0F0		unknown	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001D1C0		unknown	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001D1F4	0x8001D1F4	unknown	UNTESTED	NONE	V0	0	0	0	0	0	0	21	8	7		17					not-in-production					0	0			V0
 wave2/musyx	func_8001D3F0		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001D460		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_8001D4CC		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_8001D4CC	0x8001D4CC	audio	PASS	VALIDATED	NOMUT	4	4	2	13	2	2	0	3	1	100	100					not-in-production	0	1	1	1	0	0			NOMUT
 wave2/musyx	func_8001D518		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_8001D578	0x8001D578	audio	VACUOUS	VACUOUS	V0	166	166	64	0	0	0	0	1	2	25	67		ROM wrote 0 compared bytes in all 166 differentials; void			running					0	0			V0
+wave2/musyx	func_8001D578	0x8001D578	audio	PASS	VALIDATED	V3	169	169	64	7	2	0	0	1	2	100	100	2/2				running	2	1	3	3	0	0			V3
 wave2/musyx	func_8001D5C0		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001D660		unknown	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001D764		unknown	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001D8B0		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001D928	0x8001D928	audio	PASS	VALIDATED	NOMUT	168	168	64	6	2	0	3	0	0	100	100					running	0	0	0	0	0	0			NOMUT
-wave2/musyx	func_8001D944		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_8001DA74		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_8001DC08	0x8001DC08	unknown	PASS	VALIDATED	V2	205	205	64	274	8	0	9	2	11	100	99	6/8				running	8	0	76	76	0	0			V2
-wave2/musyx	func_8001DDE0	0x8001DDE0	audio	PASS	VALIDATED	V1	205	205	64	97	8	0	15	10	22	66	76	6/7				running	7	1	78	114	0	0			V1
+wave2/musyx	func_8001D944	0x8001D944	unknown	PASS	VALIDATED	V3	6	6	2	71	6	0	10	0	8	100	100	6/7				not-in-production	7	1	61	61	0	0			V3
+wave2/musyx	func_8001DA74	0x8001DA74	unknown	PASS	VALIDATED	V3	8	8	2	110	6	2	15	0	10	100	100	4/5				not-in-production	5	3	73	73	0	0			V3
+wave2/musyx	func_8001DC08	0x8001DC08	unknown	PASS	VALIDATED	V3	207	207	64	362	10	0	9	2	11	100	99	8/8				running	8	0	76	76	0	0			V3
+wave2/musyx	func_8001DDE0	0x8001DDE0	audio	PASS	VALIDATED	V3	224	224	64	529	21	0	15	10	22	86	91	7/7				running	7	1	102	114	0	0			V3
 wave2/musyx	func_8001E0C0	0x8001E0C0	audio	PASS	VALIDATED	NOMUT	167	167	64	8	1	0	2	0	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_8001E0D4		unknown	UNTESTED	NONE	EMPTY														EMPTY											EMPTY
 wave2/musyx	func_8001E0E0	0x8001E0E0	unknown	PASS	VALIDATED	V1	119	119	36	151	39	0	6	0	11	73	89	7/7				running	7	1	105	105	0	0			V1
-wave2/musyx	func_8001E440	0x8001E440	unknown	PASS	VALIDATED	V1	78	78	23	0	0	2	0	0	4	50	57	1/1				running	1	0	1	1	0	0			V1
-wave2/musyx	func_8001E50C	0x8001E50C	unknown	PASS	VALIDATED	V1	211	211	27	0	0	2	0	0	8	69	75	7/8				running	8	0	12	12	0	0			V1
+wave2/musyx	func_8001E440	0x8001E440	unknown	PASS	VALIDATED	V3	78	78	23	0	0	2	0	0	4	80	57	1/1				running	1	0	1	1	0	0	3		V3 (3 HWONLY excluded)
+wave2/musyx	func_8001E50C	0x8001E50C	unknown	PASS	VALIDATED	V3	211	211	27	0	0	2	0	0	8	85	75	7/8				running	8	0	12	12	0	0	3		V3 (3 HWONLY excluded)
 wave2/musyx	func_8001E688	0x8001E688	audio	PASS	VALIDATED	NOMUT	272	272	31	0	0	2	0	0	4	100	57					running	0	0	0	0	0	0	3		NOMUT (3 HWONLY excluded)
 wave2/musyx	func_8001E740		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001E768		audio	UNTESTED	NONE	V0																									V0
@@ -1251,7 +1251,7 @@ wave2/musyx	func_8001E790	0x8001E790	unknown	PASS	VALIDATED	V3	166	166	64	664	16
 wave2/musyx	func_8001E7BC	0x8001E7BC	unknown	PASS	VALIDATED	V3	104	104	21	0	0	2	0	0	3	100	100	4/4				running	4	4	17	17	0	0			V3
 wave2/musyx	func_8001E864	0x8001E864	unknown	PASS	VALIDATED	V3	42	42	29	0	0	2	0	1	4	100	98	7/8				running	8	0	12	12	0	0			V3
 wave2/musyx	func_8001E930	0x8001E930	audio	PASS	VALIDATED	V3	24	24	21	48	24	0	1	0	0	100	100	1/1				running	1	0	1	1	0	0			V3
-wave2/musyx	func_8001E940		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_8001E940	0x8001E940	audio	PASS	VALIDATED	V3	4	4	2	13	4	0	1	1	1	100	100	1/1				not-in-production	1	0	1	1	0	0			V3
 wave2/musyx	func_8001E9A0	0x8001E9A0	audio	PASS	VALIDATED	NOMUT	16	16	7	0	0	2	0	0	0	100	50					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_8001E9B0	0x8001E9B0	audio	PASS	VALIDATED	V1	166	166	64	10134	153	0	21	0	5	70	100	6/6				running	6	2	14	14	0	0			V1
 wave2/musyx	func_8001EAA0	0x8001EAA0	audio	PASS	VALIDATED	V3	31	31	28	0	0	2	0	0	4	100	100	6/7				running	7	1	9	9	0	0			V3
@@ -1262,15 +1262,15 @@ wave2/musyx	func_8001EDF4	0x8001EDF4	audio	PASS	VALIDATED	V3	73	73	32	0	0	2	0	1	
 wave2/musyx	func_8001EE34	0x8001EE34	audio	PASS	VALIDATED	V3	168	168	64	2316	155	0	6	0	3	83	100	8/8				running	8	0	9	9	0	0			V3
 wave2/musyx	func_8001EE9C	0x8001EE9C	audio	PASS	VALIDATED	V3	25	25	25	15	5	0	9	0	6	92	93	8/8				running	8	0	70	78	0	0			V3
 wave2/musyx	func_8001EF8C	0x8001EF8C	unknown	PASS	VALIDATED	V3	39	39	26	160	28	0	17	1	9	94	100	8/8				running	8	0	80	80	0	0			V3
-wave2/musyx	func_8001F13C	0x8001F13C	unknown	PASS	VALIDATED	V2	3918	3918	26	6700	1920	2	9	0	57	88	96	2/5				running	5	3	95	101	0	0			V2
+wave2/musyx	func_8001F13C	0x8001F13C	unknown	PASS	VALIDATED	V3	3922	3922	27	6708	1922	2	9	0	57	89	96	4/5				running	5	3	95	101	0	0			V3
 wave2/musyx	func_8001F6EC	0x8001F6EC	unknown	PASS	VALIDATED	V3	22	22	22	114	22	0	15	1	3	83	91	4/5				running	5	3	34	38	0	0			V3
 wave2/musyx	func_8001F7EC	0x8001F7EC	audio	PASS	VALIDATED	V3	168	168	64	11292	155	0	7	0	2	100	100	6/6				running	6	2	28	28	0	0			V3
 wave2/musyx	func_8001F864	0x8001F864	audio	PASS	VALIDATED	NOMUT	166	166	64	13818	153	0	2	2	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_8001F898	0x8001F898	audio	PASS	VALIDATED	V1	20	20	20	227	20	2	7	5	2	50	94	7/7				running	7	1	11	11	0	0			V1
 wave2/musyx	func_8001F954		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001F9D0	0x8001F9D0	audio	PASS	VALIDATED	V3	89	89	10	3289	89	0	4	2	0	100	100	4/4				running	4	0	4	4	0	0			V3
-wave2/musyx	func_8001FA18	0x8001FA18	audio	PASS	VALIDATED	V1	96	96	10	3341	88	2	0	3	5	60	100	6/7				running	7	1	18	18	0	0			V1
-wave2/musyx	func_8001FAE4	0x8001FAE4	audio	PASS	VALIDATED	V1	20	20	20	1190	12	0	4	2	6	50	88	4/7				running	7	1	22	22	0	0			V1
+wave2/musyx	func_8001FA18	0x8001FA18	audio	PASS	VALIDATED	V3	102	102	10	3421	91	2	0	3	5	100	100	7/7				running	7	1	18	18	0	0			V3
+wave2/musyx	func_8001FAE4	0x8001FAE4	audio	PASS	VALIDATED	V3	26	26	20	2047	17	0	4	2	6	92	96	6/7				running	7	1	22	22	0	0			V3
 wave2/musyx	func_8001FBB0		unknown	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001FD2C		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8001FE58	0x8001FE58	audio	PASS	VALIDATED	NOMUT	10	10	4	9	9	2	0	3	1	100	100					running	0	1	1	1	0	0			NOMUT
@@ -1285,7 +1285,7 @@ wave2/musyx	func_800201D0	0x800201D0	audio	PASS	VALIDATED	V3	70	70	34	0	0	2	0	1	
 wave2/musyx	func_80020200		unknown	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8002021C		unknown	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_80020274	0x80020274	audio	PASS	VALIDATED	NOMUT	147	147	64	42001	138	0	0	5	1	100	100					running	0	1	1	1	0	0			NOMUT
-wave2/musyx	func_800202C4	0x800202C4	unknown	VACUOUS	VACUOUS	V0	146	146	64	0	0	2	2	2	4	62	98		ROM wrote 0 compared bytes in all 146 differentials; return varies but ROM code has non-stack stores			running					0	0			V0
+wave2/musyx	func_800202C4	0x800202C4	unknown	PASS	VALIDATED	V3	151	151	64	4	4	2	2	2	4	88	98	4/4				running	4	1	5	5	0	0			V3
 wave2/musyx	func_80020370		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_800203EC		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_8002043C	0x8002043C	audio	PASS	VALIDATED	NOMUT	5	5	2	193	4	0	0	3	1	100	100					running	0	1	1	1	0	0			NOMUT
@@ -1296,10 +1296,10 @@ wave2/musyx	func_80020558	0x80020558	audio	VACUOUS	VACUOUS	V0	146	146	64	0	0	0	0
 wave2/musyx	func_80020598	0x80020598	unknown	PASS	VALIDATED	NOMUT	3	3	2	93	3	0	8	0	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_800205E4	0x800205E4	unknown	PASS	VALIDATED	NOMUT	20	20	20	20	20	0	0	1	0	100	73					running	0	0	0	0	0	0			NOMUT
 wave2/musyx	func_80020610	0x80020610	unknown	PASS	VALIDATED	V3	48	48	27	24	24	0	2	0	1	100	100	7/8				running	8	0	11	11	0	0			V3
-wave2/musyx	func_800206AC		unknown	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_800206AC	0x800206AC	unknown	PASS	VALIDATED	V3	11	11	2	18	11	0	0	7	5	100	99	8/8				not-in-production	8	0	11	11	0	0			V3
 wave2/musyx	func_80020820	0x80020820	audio	PASS	VALIDATED	V3	23	23	21	371	23	0	12	12	3	100	100	8/8				running	8	0	13	13	0	0			V3
 wave2/musyx	func_80020A04	0x80020A04	unknown	PASS	VALIDATED	V3	397	397	28	0	0	2	0	0	19	100	100	8/8				running	8	0	109	109	0	0			V3
-wave2/musyx	func_80020DA8	0x80020DA8	unknown	UNTESTED	NONE	V0	0	0	0	0	0	0	7	0	5		2					not-in-production					0	0			V0
+wave2/musyx	func_80020DA8	0x80020DA8	unknown	PASS	VALIDATED	V3	15	15	2	22	13	0	7	0	5	100	100	7/7				not-in-production	7	1	72	72	0	0			V3
 wave2/musyx	func_80020F4C	0x80020F4C	unknown	PASS	VALIDATED	V3	32	32	23	27	27	0	2	0	1	100	100	6/7				running	7	0	7	7	0	0			V3
 wave2/musyx	func_80020F98	0x80020F98	unknown	PASS	VALIDATED	V3	43	43	12	0	0	2	0	0	1	100	100	5/6				running	6	2	9	9	0	0			V3
 wave2/musyx	func_80020FDC	0x80020FDC	unknown	PASS	VALIDATED	V3	120	120	36	4	4	0	2	0	1	100	100	7/7				running	7	0	7	7	0	0			V3
@@ -1315,10 +1315,10 @@ wave2/musyx	func_800214C8	0x800214C8	audio	PASS	VALIDATED	V3	103	103	21	0	0	2	0	
 wave2/musyx	func_800214E8	0x800214E8	audio	PASS	VALIDATED	V3	206	206	27	0	0	2	0	1	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave2/musyx	func_80021508	0x80021508	audio	PASS	VALIDATED	V3	206	206	27	0	0	2	0	1	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave2/musyx	func_80021528	0x80021528	audio	PASS	VALIDATED	V3	206	206	27	0	0	2	0	1	0	100	100	2/2				running	2	0	2	2	0	0			V3
-wave2/musyx	func_80021548	0x80021548	unknown	VACUOUS	VACUOUS	V0	20	20	20	0	0	1	0	0	1	50	33		ROM wrote 0 compared bytes in all 20 differentials; return value constant			running					0	0			V0
-wave2/musyx	func_800215A8		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_8002165C		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80021700		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_80021548	0x80021548	unknown	PASS	VALIDATED	NOMUT	30	30	22	0	0	2	0	0	1	100	100					running	0	0	0	0	0	0			NOMUT
+wave2/musyx	func_800215A8	0x800215A8	unknown	PASS	VALIDATED	V3	8	8	2	0	0	2	0	2	3	100	98	6/6				not-in-production	6	2	22	22	0	0			V3
+wave2/musyx	func_8002165C	0x8002165C	unknown	PASS	VALIDATED	V3	10	10	2	13	7	0	0	2	5	100	93	5/6				not-in-production	6	2	12	12	0	0			V3
+wave2/musyx	func_80021700	0x80021700	audio	PASS	VALIDATED	V3	5	5	2	3	3	2	2	0	2	100	100	8/8				not-in-production	8	0	8	8	0	0			V3
 wave2/musyx	func_80021764	0x80021764	unknown	PASS	VALIDATED	V3	27	27	11	0	0	2	0	0	5	80	91	8/8				running	8	0	29	29	0	0			V3
 wave2/musyx	func_800217E4	0x800217E4	unknown	PASS	VALIDATED	V3	35	35	24	33	33	0	2	0	3	100	100	7/8				running	8	0	25	25	0	0			V3
 wave2/musyx	func_80021844	0x80021844	unknown	PASS	VALIDATED	V3	33	33	24	12	12	0	2	0	5	80	100	8/8				running	8	0	41	41	0	0			V3
@@ -1329,15 +1329,15 @@ wave2/musyx	func_80021BC0	0x80021BC0	audio	PASS	VALIDATED	NOMUT	136	136	11	4230	
 wave2/musyx	func_80021BF0	0x80021BF0	audio	PASS	VALIDATED	V3	121	121	4	3728	121	2	4	1	2	100	96	6/6				running	6	2	16	16	0	0			V3
 wave2/musyx	func_80021C58	0x80021C58	unknown	PASS	VALIDATED	V3	120	120	4	352	81	1	4	1	2	100	100	6/6				running	6	2	22	22	0	0			V3
 wave2/musyx	func_80021CDC	0x80021CDC	unknown	PASS	VALIDATED	V3	120	120	4	373	91	1	4	1	2	100	100	5/6				running	6	2	22	22	0	0			V3
-wave2/musyx	func_80021D5C	0x80021D5C	unknown	PASS	VALIDATED	V2	120	120	4	225	36	1	4	2	3	83	97	4/6				running	6	2	24	24	0	0			V2
+wave2/musyx	func_80021D5C	0x80021D5C	unknown	PASS	VALIDATED	V3	123	123	5	229	37	1	4	2	3	100	100	6/6				running	6	2	24	24	0	0			V3
 wave2/musyx	func_80021DF8	0x80021DF8	unknown	PASS	VALIDATED	V3	120	120	4	854	120	1	4	2	2	100	100	4/5				running	5	3	20	20	0	0			V3
 wave2/musyx	func_80021E74	0x80021E74	unknown	PASS	VALIDATED	V3	120	120	4	4096	120	2	8	2	1	100	100	6/6				running	6	2	23	23	0	0			V3
 wave2/musyx	func_80021F08	0x80021F08	unknown	PASS	VALIDATED	V3	120	120	4	538	120	1	4	1	1	100	100	6/6				running	6	2	15	15	0	0			V3
-wave2/musyx	func_80021F68	0x80021F68	audio	VACUOUS	VACUOUS	V0	120	120	4	0	0	1	4	0	0	100	100		ROM wrote 0 compared bytes in all 120 differentials; return value constant			not-in-production					0	0			V0
-wave2/musyx	func_80021F84	0x80021F84	unknown	PASS	VALIDATED	V1	108	108	4	221	78	1	14	2	14	72	87	5/6				running	6	2	57	64	0	0	3		V1 (3 HWONLY excluded)
+wave2/musyx	func_80021F68	0x80021F68	audio	PASS	VALIDATED	V3	123	123	5	24	3	1	4	0	0	100	100	4/4				not-in-production	4	0	4	4	0	0			V3
+wave2/musyx	func_80021F84	0x80021F84	unknown	PASS	VALIDATED	V3	117	117	4	235	85	1	14	2	14	100	97	6/6				running	6	2	64	64	0	0	3		V3 (3 HWONLY excluded)
 wave2/musyx	func_80022160	0x80022160	unknown	PASS	VALIDATED	V3	120	120	4	611	120	1	10	2	6	83	85	4/4				running	4	4	65	79	0	0			V3
-wave2/musyx	func_80022324	0x80022324	unknown	VACUOUS	VACUOUS	V0	120	120	4	0	0	1	0	1	3	67	88		ROM wrote 0 compared bytes in all 120 differentials; return value constant			not-in-production					0	0			V0
-wave2/musyx	func_800223D0	0x800223D0	unknown	PASS	VALIDATED	V2	130	130	7	235	115	1	6	0	2	100	100	4/7				running	7	1	15	15	0	0			V2
+wave2/musyx	func_80022324	0x80022324	unknown	PASS	VALIDATED	V3	125	125	4	6	3	1	0	1	3	100	100	6/6				not-in-production	6	2	14	14	0	0			V3
+wave2/musyx	func_800223D0	0x800223D0	unknown	PASS	VALIDATED	V2	132	132	8	239	117	1	6	0	2	100	100	5/7				running	7	1	15	15	0	0			V2
 wave2/musyx	func_8002243C	0x8002243C	audio	PASS	VALIDATED	V3	136	136	11	368	136	1	2	0	0	100	100	4/4				running	4	2	6	6	0	0			V3
 wave2/musyx	func_8002245C	0x8002245C	audio	PASS	VALIDATED	V3	126	126	10	154	108	1	4	0	2	100	90	7/7				running	7	1	11	11	0	0	1		V3 (1 HWONLY excluded)
 wave2/musyx	func_800224B0	0x800224B0	audio	PASS	VALIDATED	V3	120	120	4	324	114	1	4	0	1	100	100	5/6				running	6	2	17	17	0	0			V3
@@ -1347,26 +1347,26 @@ wave2/musyx	func_800225AC	0x800225AC	audio	PASS	VALIDATED	V3	120	120	4	50	44	1	1
 wave2/musyx	func_800225DC	0x800225DC	audio	PASS	VALIDATED	V3	120	120	4	228	120	1	2	0	0	100	100	6/6				running	6	2	12	12	0	0			V3
 wave2/musyx	func_800225FC	0x800225FC	audio	PASS	VALIDATED	V3	128	128	10	1071	128	2	4	3	1	100	100	6/7				running	7	1	24	24	0	0			V3
 wave2/musyx	func_80022678	0x80022678	audio	PASS	VALIDATED	V3	140	140	13	1046	140	2	10	3	4	88	100	5/6				running	6	2	49	49	0	0			V3
-wave2/musyx	func_8002279C	0x8002279C	unknown	PASS	VALIDATED	V2	120	120	4	969	120	2	8	2	3	83	100	5/7				running	7	1	42	42	0	0			V2
-wave2/musyx	func_80022874	0x80022874	unknown	PASS	VALIDATED	V1	163	163	16	4274	163	1	11	3	8	71	65	6/6				running	6	2	42	61	0	0	2		V1 (2 HWONLY excluded)
+wave2/musyx	func_8002279C	0x8002279C	unknown	PASS	VALIDATED	V3	122	122	5	975	122	2	8	2	3	100	100	6/7				running	7	1	42	42	0	0			V3
+wave2/musyx	func_80022874	0x80022874	unknown	PASS	VALIDATED	V3	169	169	16	4547	169	1	11	3	8	100	96	6/6				running	6	2	61	61	0	0	2		V3 (2 HWONLY excluded)
 wave2/musyx	func_80022A40	0x80022A40	unknown	PASS	VALIDATED	V3	140	140	11	952	140	1	0	1	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave2/musyx	func_80022A78	0x80022A78	audio	PASS	VALIDATED	V3	126	126	10	126	126	1	2	0	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave2/musyx	func_80022A98	0x80022A98	unknown	PASS	VALIDATED	V3	129	129	8	680	115	1	26	2	7	86	88	5/5				running	5	3	64	71	0	0			V3
 wave2/musyx	func_80022C58	0x80022C58	audio	PASS	VALIDATED	V3	120	120	4	203	84	1	4	1	1	100	100	4/4				running	4	4	25	25	0	0			V3
-wave2/musyx	func_80022CD4	0x80022CD4	unknown	PASS	VALIDATED	V1	96	96	4	356	96	1	11	0	14	75	90	5/8				running	8	0	46	52	0	0			V1
+wave2/musyx	func_80022CD4	0x80022CD4	unknown	PASS	VALIDATED	V3	105	105	4	380	105	1	11	0	14	100	96	7/8				running	8	0	52	52	0	0	4		V3 (4 HWONLY excluded)
 wave2/musyx	func_80022F24	0x80022F24	unknown	PASS	VALIDATED	V3	122	122	6	260	122	1	2	2	1	100	100	3/3				running	3	5	43	43	0	0			V3
 wave2/musyx	func_8002300C	0x8002300C	unknown	PASS	VALIDATED	V3	240	240	4	2070	240	2	5	3	1	100	100	5/6				running	6	2	35	35	0	0			V3
-wave2/musyx	func_800230B0	0x800230B0	unknown	PASS	VALIDATED	V1	120	120	4	564	120	1	12	1	2	75	98	8/8				running	8	0	26	26	0	0			V1
+wave2/musyx	func_800230B0	0x800230B0	unknown	PASS	VALIDATED	V3	120	120	4	564	120	1	12	1	2	100	98	8/8				running	8	0	26	26	0	0	1		V3 (1 HWONLY excluded)
 wave2/musyx	func_80023190	0x80023190	unknown	PASS	VALIDATED	V3	120	120	4	178	120	1	2	0	2	100	100	5/5				running	5	3	13	13	0	0			V3
-wave2/musyx	func_8002321C	0x8002321C	unknown	PASS	VALIDATED	V1	17	17	8	2	2	2	0	1	3	33	47	2/2				running	2	0	2	19	0	0			V1
+wave2/musyx	func_8002321C	0x8002321C	unknown	PASS	VALIDATED	V3	23	23	9	28	7	2	0	1	3	100	100	8/8				running	8	0	19	19	0	0			V3
 wave2/musyx	func_800232A4	0x800232A4	unknown	PASS	VALIDATED	V3	120	120	4	399	118	1	10	1	2	100	99	6/6				running	6	2	47	47	0	0			V3
-wave2/musyx	func_800233B0	0x800233B0	unknown	PASS	VALIDATED	V1	14	14	5	102	14	1	10	4	6	42	86	5/6				running	6	2	45	47	0	0			V1
+wave2/musyx	func_800233B0	0x800233B0	unknown	PASS	VALIDATED	V3	20	20	6	164	20	1	10	4	6	100	95	6/6				running	6	2	47	47	0	0	4		V3 (4 HWONLY excluded)
 wave2/musyx	func_80023520	0x80023520	audio	PASS	VALIDATED	V3	139	139	10	1451	139	1	0	1	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave2/musyx	func_80023544	0x80023544	audio	PASS	VALIDATED	NOMUT	125	125	7	1549	125	1	0	1	0	100	100					running	0	0	0	0	0	0			NOMUT
-wave2/musyx	func_80023564	0x80023564	unknown	PASS	VALIDATED	V1	122	122	6	1326	122	1	2	3	10	70	92	3/3				running	3	5	54	54	0	0			V1
+wave2/musyx	func_80023564	0x80023564	unknown	PASS	VALIDATED	V3	128	128	6	1390	128	1	2	3	10	100	96	3/3				running	3	5	54	54	0	0	4		V3 (4 HWONLY excluded)
 wave2/musyx	func_80023710	0x80023710	audio	PASS	VALIDATED	V3	120	120	4	120	120	1	2	0	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave2/musyx	func_80023734	0x80023734	audio	PASS	VALIDATED	V3	120	120	4	150	114	1	2	0	0	100	100	6/6				running	6	2	12	12	0	0			V3
-wave2/musyx	func_80023754	0x80023754	unknown	UNTESTED	NONE	V0	0	0	0	0	0	0	8	1	3		6					not-in-production					0	0			V0
+wave2/musyx	func_80023754	0x80023754	unknown	PASS	VALIDATED	V3	7	7	2	27	5	0	8	1	3	100	100	4/4				not-in-production	4	4	47	47	0	0			V3
 wave2/musyx	func_80023818	0x80023818	audio	PASS	VALIDATED	V3	120	120	4	510	120	1	0	1	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave2/musyx	func_80023844	0x80023844	audio	PASS	VALIDATED	V3	120	120	4	510	120	1	0	1	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave2/musyx	func_80023870	0x80023870	audio	PASS	VALIDATED	V3	120	120	4	504	120	1	0	1	0	100	100	2/2				running	2	0	2	2	0	0			V3
@@ -1376,16 +1376,16 @@ wave2/musyx	func_800238F4	0x800238F4	audio	PASS	VALIDATED	V3	120	120	4	510	120	1
 wave2/musyx	func_80023920	0x80023920	audio	PASS	VALIDATED	V3	120	120	4	510	120	1	0	1	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave2/musyx	func_8002394C	0x8002394C	audio	PASS	VALIDATED	V3	120	120	4	510	120	1	0	1	0	100	100	2/2				running	2	0	2	2	0	0			V3
 wave2/musyx	func_80023978	0x80023978	audio	PASS	VALIDATED	V3	120	120	4	510	120	1	0	1	0	100	100	2/2				running	2	0	2	2	0	0			V3
-wave2/musyx	func_800239A4	0x800239A4	unknown	PASS	VALIDATED	V2	120	120	4	340	120	1	9	4	5	80	95	2/4				running	4	4	46	46	0	0			V2
-wave2/musyx	func_80023AD4		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80023B50		unknown	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80023BDC	0x80023BDC	unknown	PASS	VALIDATED	V1	600	600	4	66	54	1	0	3	8	38	81	3/6				running	6	2	21	21	0	0			V1
+wave2/musyx	func_800239A4	0x800239A4	unknown	PASS	VALIDATED	V3	124	124	5	350	124	1	9	4	5	90	96	4/4				running	4	4	46	46	0	0			V3
+wave2/musyx	func_80023AD4	0x80023AD4	unknown	PASS	VALIDATED	V3	7	7	2	0	0	2	0	1	2	100	100	6/7				not-in-production	7	1	10	10	0	0			V3
+wave2/musyx	func_80023B50	0x80023B50	unknown	PASS	VALIDATED	V3	7	7	2	14	7	0	2	1	2	100	100	8/8				not-in-production	8	0	8	8	0	0			V3
+wave2/musyx	func_80023BDC	0x80023BDC	unknown	PASS	VALIDATED	V3	609	609	4	78	62	1	0	3	8	93	96	6/6				running	6	2	21	21	0	0	2		V3 (2 HWONLY excluded)
 wave2/musyx	func_80023D70	0x80023D70	unknown	PASS	VALIDATED	V3	120	120	4	78	72	1	0	1	0	100	100	4/4				running	4	4	12	12	0	0			V3
 wave2/musyx	func_80023DB8	0x80023DB8	unknown	PASS	VALIDATED	V3	240	240	4	166	118	1	2	2	4	88	95	5/6				running	6	2	20	20	0	0			V3
 wave2/musyx	func_80023E9C	0x80023E9C	unknown	PASS	VALIDATED	V3	574	574	30	10706	574	0	92	67	19	97	99	8/8				running	8	0	114	119	0	0			V3
 wave2/musyx	func_80024988	0x80024988	unknown	PASS	VALIDATED	V3	32	32	24	518	24	2	42	7	6	83	95	8/8				running	8	0	60	62	0	0			V3
-wave2/musyx	func_80024BF0		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	func_80024C9C		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	func_80024BF0	0x80024BF0	audio	PASS	VALIDATED	V3	2	2	2	24	2	0	3	0	0	100	100	5/5				not-in-production	5	3	108	108	0	0			V3
+wave2/musyx	func_80024C9C	0x80024C9C	audio	PASS	VALIDATED	V3	3	3	2	26	3	2	3	1	0	100	100	6/6				not-in-production	6	2	23	23	0	0			V3
 wave2/musyx	func_80024D04	0x80024D04	audio	UNTESTED	NONE	V0	0	0	0	0	0	0	3	0	0		4					not-in-production					0	0			V0
 wave2/musyx	func_80024D74		audio	UNTESTED	NONE	V0																									V0
 wave2/musyx	func_80024FB0	0x80024FB0	audio	VACUOUS	VACUOUS	V0	40	40	20	0	0	0	1	0	1	50	67		ROM wrote 0 compared bytes in all 40 differentials; void			running					0	0			V0
@@ -1422,13 +1422,13 @@ wave2/musyx	func_800277D0	0x800277D0	unknown	PASS	VALIDATED	V3	148	148	9	14876	1
 wave2/musyx	func_800278C4	0x800278C4	unknown	PASS	VALIDATED	V2	126	126	9	23668	126	0	3	1	4	100	100	6/8				running	8	0	31	31	0	0			V2
 wave2/musyx	func_80027B44	0x80027B44	unknown	PASS	VALIDATED	V3	72	72	9	22148	72	0	9	20	6	100	100	7/7				running	7	1	47	47	0	0			V3
 wave2/musyx	func_8002C5E0	0x8002C5E0	unknown	PASS	VALIDATED	V3	189	189	18	0	0	2	0	0	1	100	100	1/1				running	1	0	1	1	0	0			V3
-wave2/musyx	audio_channel_setup	0x80094888	audio	PASS	VALIDATED	V1	37	37	12	187	37	0	6	2	7	64	86	6/6				running	6	2	47	61	0	0			V1
-wave2/musyx	audio_channel_priority		audio	UNTESTED	NONE	V0																									V0
+wave2/musyx	audio_channel_setup	0x80094888	audio	PASS	VALIDATED	V3	45	45	12	261	44	0	6	2	7	100	100	7/7				running	7	1	61	61	0	0			V3
+wave2/musyx	audio_channel_priority	0x80094A54	audio	PASS	VALIDATED	V3	4	4	2	82	3	0	20	0	10	80	83	7/8				not-in-production	8	0	34	34	0	0			V3
 wave2/musyx	sound_position_update	0x800951E0	audio	PASS	VALIDATED	V3	93	93	23	29	3	0	10	2	14	86	95	8/8				running	8	0	71	71	0	0			V3
-wave2/musyx	audio_fade_control	0x800953CC	audio	PASS	VALIDATED	V1	22	22	22	281	22	0	2	4	6	42	42	1/6				running	6	1	7	22	0	0			V1
+wave2/musyx	audio_fade_control	0x800953CC	audio	PASS	VALIDATED	V3	27	27	22	398	27	0	2	4	6	100	100	8/8				running	8	0	22	22	0	0			V3
 wave2/musyx	audio_bus_route	0x8009570C	audio	PASS	VALIDATED	V3	8	8	6	146	6	0	8	3	3	100	100	8/8				running	8	0	33	33	0	0			V3
-wave2/musyx	audio_effect_setup	0x80095800	audio	PASS	VALIDATED	V1	8	8	6	247	8	0	6	4	4	62	96	7/7				running	7	1	28	28	0	0			V1
-wave2/musyx	audio_timing_sync	0x80095924	audio	PASS	VALIDATED	V1	6	6	6	156	6	0	5	2	2	50	100	8/8				running	8	0	27	27	0	0			V1
+wave2/musyx	audio_effect_setup	0x80095800	audio	PASS	VALIDATED	V3	12	12	6	313	12	0	6	4	4	100	100	7/7				running	7	1	28	28	0	0			V3
+wave2/musyx	audio_timing_sync	0x80095924	audio	PASS	VALIDATED	V3	9	9	6	156	6	0	5	2	2	100	100	8/8				running	8	0	27	27	0	0			V3
 wave2/musyx	sound_priority_set	0x80095A24	audio	PASS	VALIDATED	V3	8	8	6	52	6	0	8	3	3	100	100	8/8				running	8	0	33	33	0	0			V3
 wave2/musyx	audio_stream_control	0x80095B10	audio	PASS	VALIDATED	V3	14	14	7	54	6	0	8	3	3	100	100	7/8				running	8	0	17	17	0	0			V3
 wave2/musyx	audio_buffer_manage	0x80095BFC	audio	PASS	VALIDATED	V3	8	8	6	166	6	0	8	3	3	100	100	8/8				running	8	0	33	33	0	0			V3
@@ -1438,24 +1438,24 @@ wave2/musyx	audio_frame_sync	0x80097798	audio	UNTESTED	NONE	V0	0	0	0	0	0	0	10	9	
 wave2/musyx	engine_sound_sync	0x80098AE4	audio	PASS	VALIDATED	V2	173	173	64	2420	47	0	6	7	20	80	92	4/8				running	8	0	100	101	0	0			V2
 wave2/musyx	func_800992AC	0x800992AC	unknown	PASS	VALIDATED	V3	468	468	38	16195	468	0	37	37	67	86	87	212/223				running	223	7	230	236	0	0			V3
 wave2/musyx	func_800A5D34	0x800A5D34	unknown	PASS	VALIDATED	V2	268	268	10	94777296	268	0	7	27	8	81	98	22/31				running	31	0	31	31	0	0			V2
-wave2/musyx	audio_frame_update	0x800B0C48	audio	PASS	VALIDATED	V1	32	32	22	4510	32	0	24	7	7	79	100	8/8				running	8	0	72	168	0	0			V1
+wave2/musyx	audio_frame_update	0x800B0C48	audio	PASS	VALIDATED	V3	36	36	22	5242	36	0	24	7	7	93	100	8/8				running	8	0	168	168	0	0			V3
 wave2/musyx	func_800B0EA0	0x800B0EA0	audio	PASS	VALIDATED	V3	167	167	24	0	0	2	0	0	2	100	100	7/8				running	8	0	12	12	0	0			V3
-wave2/musyx	sound_bank_unload	0x800B10D4	audio	PASS	VALIDATED	V1	30	30	20	480	30	0	15	11	13	31	47	5/8				running	8	0	62	82	0	0			V1
+wave2/musyx	sound_bank_unload	0x800B10D4	audio	PASS	VALIDATED	V2	38	38	20	4486	38	0	15	11	13	92	99	5/8				running	8	0	82	82	0	0			V2
 wave2/musyx	music_seq_load	0x800B15B4	audio	PASS	VALIDATED	V3	33	33	22	14450	33	0	24	17	11	86	97	8/8				running	8	0	243	252	0	0			V3
 wave2/musyx	music_control	0x800B1B48	audio	PASS	VALIDATED	V3	118	118	64	337122	109	0	13	5	20	88	95	5/6				running	6	2	122	162	0	0	8		V3 (8 HWONLY excluded)
 wave2/musyx	func_800B3704	0x800B3704	audio	PASS	VALIDATED	V3	101	101	17	3651	100	2	13	3	1	100	100	7/8				running	8	0	31	31	0	0			V3
 wave2/musyx	voice_stop		audio	UNTESTED	NONE	V0																									V0
-wave2/musyx	voice_stop_2	0x800B4738	audio	PASS	VALIDATED	V1	161	161	21	180	100	0	2	2	2	75	91	6/8				running	8	0	16	19	0	0			V1
-wave2/musyx	audio_bus_mix	0x800B4818	audio	PASS	VALIDATED	V1	164	164	19	4	2	0	8	10	20	42	48					running					0	0			V1
-wave2/musyx	sound_loop_set	0x800B574C	audio	PASS	VALIDATED	V1	147	147	64	20065	147	0	1	10	4	38	61	6/6				running	6	0	6	13	0	0			V1
-wave2/musyx	func_800B59F0	0x800B59F0	audio	PASS	VALIDATED	V1	170	170	64	479	4	0	30	18	22	77	87					running					0	0			V1
-wave2/musyx	audio_doppler_full	0x800B61FC	audio	PASS	VALIDATED	V1	26	26	25	308	4	0	10	12	14	54	67					running					0	0			V1
-wave2/musyx	audio_doppler_calc	0x800B6788	audio	PASS	VALIDATED	V1	10	10	7	2442	10	0	2	8	20	76	79	4/6				running	6	2	97	111	0	0	3		V1 (3 HWONLY excluded)
-wave2/musyx	audio_priority_find	0x800BA46C	audio	VACUOUS	VACUOUS	V0	161	161	17	0	0	1	0	0	9	39	72		ROM wrote 0 compared bytes in all 161 differentials; return value constant			running					0	0			V0
-wave2/musyx	audio_mixer_main	0x800BA7C4	audio	PASS	VALIDATED	V1	21	21	17	220	1	0	11	7	16	69	77					running					0	0			V1
+wave2/musyx	voice_stop_2	0x800B4738	audio	PASS	VALIDATED	V3	177	177	21	203	112	0	2	2	2	100	100	8/8				running	8	0	19	19	0	0			V3
+wave2/musyx	audio_bus_mix	0x800B4818	audio	PASS	VALIDATED	V3	325	325	19	105	72	0	8	10	20	92	91	6/6				running	6	2	35	35	0	0			V3
+wave2/musyx	sound_loop_set	0x800B574C	audio	PASS	VALIDATED	V3	154	154	64	20821	154	0	1	10	4	100	100	8/8				running	8	0	13	13	0	0			V3
+wave2/musyx	func_800B59F0	0x800B59F0	audio	PASS	VALIDATED	V3	181	181	64	839	15	0	30	18	22	100	99	8/8				running	8	0	407	407	0	0			V3
+wave2/musyx	audio_doppler_full	0x800B61FC	audio	PASS	VALIDATED	V3	34	34	25	776	11	0	10	12	14	89	97	6/6				running	6	2	110	110	0	0			V3
+wave2/musyx	audio_doppler_calc	0x800B6788	audio	PASS	VALIDATED	V3	18	18	7	3014	18	0	2	8	20	100	93	5/6				running	6	2	111	111	0	0	3		V3 (3 HWONLY excluded)
+wave2/musyx	audio_priority_find	0x800BA46C	audio	PASS	VALIDATED	V3	173	173	18	0	0	2	0	0	9	94	98	4/4				running	4	4	110	110	0	0			V3
+wave2/musyx	audio_mixer_main	0x800BA7C4	audio	PASS	VALIDATED	V3	30	30	17	244	4	0	11	7	16	91	92	7/8				running	8	0	134	142	0	0			V3
 wave2/musyx	audio_effect_apply	0x800BAAA0	audio	PASS	VALIDATED	V3	120	120	64	586	2	0	10	12	13	92	100	6/6				running	6	2	87	87	0	0			V3
-wave2/musyx	audio_interrupt_handler	0x800BB140	audio	PASS	VALIDATED	V1	2	2	2	186	2	0	18	12	31	16	36					running	0	0	0	193	0	0	11		V1 (11 HWONLY excluded)
-wave2/musyx	func_800F7F3C	0x800F7F3C	audio	PASS	VALIDATED	V1	149	149	64	37	13	0	15	0	33	71	93	2/7				running	7	1	107	241	0	0			V1
+wave2/musyx	audio_interrupt_handler	0x800BB140	audio	PASS	VALIDATED	V1	7	7	3	226	7	0	18	12	31	33	45					running	0	0	0	193	0	0	11		V1 (11 HWONLY excluded)
+wave2/musyx	func_800F7F3C	0x800F7F3C	audio	PASS	VALIDATED	V3	164	164	64	85	25	0	15	0	33	94	100	4/5				running	5	3	241	241	0	0			V3
 wave2/musyx	func_800F857C	0x800F857C	audio	PASS	VALIDATED	V3	22	22	22	420	2	0	1	14	8	88	97	7/7				running	7	1	42	42	0	0			V3
 wave2/musyx	audio_update_d	0x800F8754	audio	PASS	VALIDATED	V3	147	147	64	5325	58	0	2	3	1	100	100	1/1				running	1	0	1	1	0	0			V3
 wave2/ui	func_800A1BB4	0x800A1BB4	modes	PASS	VALIDATED	V1	2	2	1	2	2	0	1	0	6	50	91	2/6				running	6	2	34	34	0	0			V1
