@@ -18,3 +18,9 @@ entry emitter_update ${ROOT}/gamecore/wave2/world/test/fixtures/emitter_update_9
 entry game_results_render ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.bin.gz ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.regs patch=w:801105B4:00000000,w:80110640:0000000C,w:80110638:00000000  # page drawn: title, rows, track kind 12
 entry game_results_render ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.bin.gz ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.regs patch=w:801105B4:00000000,w:80110640:0000000D,w:80110638:00000002,w:801174B4:00040000,b:8011064C:01  # lap-count title (flags & 0x7C0000 and 0x8011064C), kind 13, row 2 highlighted
 entry game_results_render ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.bin.gz ${ROOT}/gamecore/wave2/world/test/fixtures/game_results_render_90.regs patch=w:801105B4:00000000,w:80110640:00000003,w:80110638:00000003,w:801174B4:00040000,b:8011064C:00  # flag set but 0x8011064C clear; kind 3
+direct display_enable ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 1 patch=w:801174C0:00000001  # already enabled
+direct display_enable ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 0 patch=w:801174C0:00000001,b:8011ED00:00  # disable, nothing to release
+capture func_800CD8EC ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800F4B8C 8 regs=a1:0000001E  # mode 0x1E
+capture func_800CD8EC ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800F4B8C 8 regs=a1:00000014  # mode 0x14
+capture func_800CD8EC ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800F4B8C 8 regs=a1:00000007  # mode 0x07
+capture func_800CD8EC ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800F4B8C 8 regs=a1:0000000F  # mode 0x0F
