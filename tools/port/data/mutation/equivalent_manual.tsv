@@ -31,3 +31,8 @@ audio_start	' + ' -> ' - ' line 26	the stored temp + 8 word 0x80149438 is overwr
 audio_start	' + 8)' -> ' + 12)' line 26	the stored temp + 8 word 0x80149438 is overwritten with 0 before return
 func_800B0A88	'pp_ld_s16(' -> 'pp_ld_u16(' line 35	s16 -> u16 of object handles, which are indices below the object count (never >= 32768)
 func_800B0A88	'pp_ld_s16(' -> 'pp_ld_u16(' line 34	s16 -> u16 of object handles, which are indices below the object count (never >= 32768)
+func_8008A704	' + 0)' -> ' + 4)' line 32	osRecvMesg's message out-parameter is a dead local: ROM 0x8008A758 addiu a1,sp,28 and no later read of sp+28 (frame 0x20, jr at 0x8008A76C); the port's _fp+0 and _fp+4 both lie in its own 8-byte frame and neither is read after the call
+Input_SetAnalogBounds	' < ' -> ' <= ' line 24	boundary arg3 == 0: the < 0 arm stores (s16)0 and the else arm stores (s16)arg3 = 0 to the same halfword +0x1A: identical store
+Input_SetAnalogBounds	' < ' -> ' <= ' line 16	boundary arg1 == 0: the < 0 arm stores (s16)0 and the else arm stores (s16)arg1 = 0 to the same halfword +0x18: identical store
+menu_input_process	' != ' -> ' == ' line 62	both arms only copy arg0 into the local buffer sp+112 (strcpy 0x800A473C / strncpy 0x80092DCC, each writes only through a0); 0x800B6BEC..0x800B70EC never reads sp+112 again (only the two addiu a0,sp,112 at 0x800B6C68/6C), so the guard selects between two writes to a dead stack buffer
+race_finish	'pp_ld_u8(' -> 'pp_ld_s8(' line 70	u8 -> s8 of the colour byte passed to func_800B7360, which masks every argument with andi 0xff (0x800B7370..88) before any use; the raw register is stored only to the o32 argument home slots sp+0..12 (the caller's dead outgoing-argument area)
