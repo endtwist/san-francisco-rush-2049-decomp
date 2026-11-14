@@ -8,3 +8,5 @@ HAND_SRCS += $(GC)/frontend/fe10_ptpak.c
 HAND_SRCS += $(GC)/frontend/fe10_ptend.c
 HAND_SRCS += $(GC)/frontend/fe10_ptrum.c
 HAND_SRCS += $(GC)/frontend/fe10_ptcird.c
+# batch 15 lane U (docs/110)
+HAND_SRCS += $(GC)/frontend/fe10_ptu.c

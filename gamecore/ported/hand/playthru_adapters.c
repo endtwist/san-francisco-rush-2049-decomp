@@ -9,7 +9,8 @@
 extern const PPPortInfo *const fe10_ptres_entries[], *const fe10_ptrec_entries[], *const fe10_ptpg_entries[],
     *const fe10_ptcir_entries[], *const fe10_ptpak_entries[],
     *const fe10_ptpak_validated[],
-    *const fe10_ptend_entries[], *const fe10_ptrum_entries[], *const fe10_ptcird_entries[];
+    *const fe10_ptend_entries[], *const fe10_ptrum_entries[], *const fe10_ptcird_entries[],
+    *const fe10_ptu_entries[];
 const PPPortInfo *const *hand_playthru_register(void)
 {
     static const PPPortInfo *tab[256];
@@ -20,9 +21,12 @@ const PPPortInfo *const *hand_playthru_register(void)
          * stay out of the dispatch table until they validate; add their lists here then.
          * Batch 14 (docs/105): fe10_ptend (V3: 0x800B438C message box, 0x80104704 high-score name entry,
          * 0x80102448 stunt results, 0x80101904 battle results), fe10_ptrum (V3: 0x8010BC84 pause RUMBLE PAK page),
-         * fe10_ptcird (V3: 0x803A5948 circuit select draw callback, ovl1 'A'). */
+         * fe10_ptcird (V3: 0x803A5948 circuit select draw callback, ovl1 'A').
+         * Batch 15 lane U (docs/110): fe10_ptu (0x80102980 kills table, 0x80103D28 unlocks message, 0x80104B14 ghost
+         * save screen, 0x800C7EC8 pak ghost entry add). */
         const PPPortInfo *const *lists[] = { fe10_ptres_entries, fe10_ptpak_validated,
-                                             fe10_ptend_entries, fe10_ptrum_entries, fe10_ptcird_entries };
+                                             fe10_ptend_entries, fe10_ptrum_entries, fe10_ptcird_entries,
+                                             fe10_ptu_entries };
         (void)fe10_ptrec_entries; (void)fe10_ptpg_entries; (void)fe10_ptcir_entries; (void)fe10_ptpak_entries;
         int n = 0;
         for (unsigned k = 0; k < sizeof lists / sizeof lists[0]; k++)
