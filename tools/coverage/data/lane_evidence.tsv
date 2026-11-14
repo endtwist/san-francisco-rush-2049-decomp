@@ -1,7 +1,7 @@
 image	addr	level	name	source
-*	0x80000400	LANE		docs/072-boot-main-loop.md:156
+*	0x80000400	V3	entrypoint	docs/106-lane-L.md:127
 *	0x80000450	V3	osCreateScheduler	docs/096-lane-b-evidence.md:62
-*	0x8000063C	LANE		docs/072-boot-main-loop.md:157
+*	0x8000063C	V3	__scMain	docs/106-lane-L.md:134
 *	0x80000780	V3	__scSchedule	docs/096-lane-b-evidence.md:63
 *	0x80000880	V3	__scHandleRetrace	docs/096-lane-b-evidence.md:64
 *	0x80000950	V3	__scHandleRSP	docs/096-lane-b-evidence.md:65
@@ -23,11 +23,11 @@ image	addr	level	name	source
 *	0x80001B44	V3	viewport_setup	docs/096-lane-b-evidence.md:79
 *	0x80001D60	V3	display_mode_tick	docs/096-lane-b-evidence.md:80
 *	0x80001DFC	V3	get_tv_offset	docs/096-lane-b-evidence.md:81
-*	0x80001E58	LANE	apply_display_mode	gamecore/frontend/fe10_ptpak.c
-*	0x800020F0	LANE		docs/072-boot-main-loop.md:156
-*	0x800021A4	LANE		docs/072-boot-main-loop.md:156
-*	0x80002238	LANE		docs/072-boot-main-loop.md:156
-*	0x800024FC	LANE		docs/072-boot-main-loop.md:156
+*	0x80001E58	V3	apply_display_mode	docs/106-lane-L.md:105
+*	0x800020F0	V3	main	docs/106-lane-L.md:128
+*	0x800021A4	V3	idle_thread_entry	docs/106-lane-L.md:129
+*	0x80002238	V3	game_init	docs/106-lane-L.md:130
+*	0x800024FC	V3	audio_thread_entry	docs/106-lane-L.md:131
 *	0x80002540	V3	dma_queue_init	docs/096-lane-b-evidence.md:82
 *	0x80002598	V3	dma_wait	docs/096-lane-b-evidence.md:83
 *	0x8000262C	V3	dma_signal	docs/096-lane-b-evidence.md:84
@@ -38,30 +38,29 @@ image	addr	level	name	source
 *	0x80006814	LANE		docs/072-boot-main-loop.md:156
 *	0x8000BE70	V3	osAiSetNextBuffer	docs/096-lane-b-evidence.md:148
 *	0x80010110	LANE	osYieldThread	gamecore/ported/hand/audio_adapters.c
-*	0x8008AD48	E2E	race_load_cmp_name4	gamecore/ported/hand/snapfree_adapters.c
+*	0x8008AD48	V3	race_load_cmp_name4	docs/106-lane-L.md:63
 *	0x8008B3C8	V3	race_vec_mag	gamecore/race/STATUS.md:55
 *	0x8008C884	V3	rf_car_quad	docs/082-raceframe.md:67
 *	0x8008E398	LANE		docs/072-boot-main-loop.md:162
 *	0x8008EA10	V3	crash_effect_spawn	docs/078-crash-wreck-respawn.md:109
-*	0x8009508C	E2E	race_load_cmp_name	gamecore/ported/hand/snapfree_adapters.c
-*	0x80096130	E2E	race_load_slot_release	gamecore/ported/hand/snapfree_adapters.c
+*	0x8009508C	V3	race_load_cmp_name	docs/106-lane-L.md:62
+*	0x80096130	V3	race_load_slot_release	docs/106-lane-L.md:64
 *	0x80097798	V3	audio_frame_sync	docs/096-lane-b-evidence.md:87
 *	0x80098A54	V3	race_vec_normalize	gamecore/race/STATUS.md:54
 *	0x800992AC	LANE		docs/072-boot-main-loop.md:159
 *	0x8009EBC0	V3	trk_scenery_cull	docs/096-lane-b-evidence.md:171
 *	0x800A1910	LANE	unl_memcmp	docs/054-unlocks-cheats.md:29
-*	0x800A2378	LANE	MaxPathZeroControls	gamecore/frontend/fe10_ptpak.c
-*	0x800A5BB8	E2E	race_load_slots_reset	gamecore/ported/hand/snapfree_adapters.c
+*	0x800A5BB8	V3	race_load_slots_reset	docs/106-lane-L.md:59
 *	0x800A6244	V3	brake_light_update	docs/096-lane-b-evidence.md:88
-*	0x800AC75C	LANE		docs/072-boot-main-loop.md:156
-*	0x800AD4C8	E2E	race_frame_edge_near	gamecore/ported/hand/load10_adapters.c
-*	0x800AEB54	E2E	race_frame_human_visibility	gamecore/ported/hand/load10_adapters.c
+*	0x800AC75C	V3	brake_force_apply	docs/106-lane-L.md:132
+*	0x800AD4C8	V3	race_frame_edge_near	docs/106-lane-L.md:66
+*	0x800AEB54	V3	race_frame_human_visibility	docs/106-lane-L.md:65
 *	0x800B4360	V3	sprintf_wrapper / fcvt_wrapper	docs/096-lane-b-evidence.md:169
 *	0x800B438C	V3	voice_stop	docs/105-post-race-ports.md:40
 *	0x800B78A4	LANE	unl_bitcount	docs/054-unlocks-cheats.md:28
 *	0x800B9F60	V3	race_road_next	gamecore/race/STATUS.md:52
 *	0x800BA00C	V3	race_road_length	gamecore/race/STATUS.md:51
-*	0x800BB9B0	E2E	race_load_venue	gamecore/ported/hand/snapfree_adapters.c
+*	0x800BB9B0	V3	race_load_venue	docs/106-lane-L.md:60
 *	0x800BCEE4	V3	phys_contact_impulse	docs/067-physai-physics-ai-v3.md:176
 *	0x800BE9E8	V3	text_printf / music_tempo_adjust	docs/096-lane-b-evidence.md:170
 *	0x800C00E0	V3	att_rot	docs/082-raceframe.md:97
@@ -90,7 +89,7 @@ image	addr	level	name	source
 *	0x800D3430	V3	race_branch_remap	gamecore/race/STATUS.md:30
 *	0x800D3B28	V3	race_respawn_place	gamecore/race/STATUS.md:24
 *	0x800D4D84	V3	race_car_snapshot	gamecore/race/STATUS.md:56
-*	0x800D510C	LANE	ghost_race_setup	gamecore/frontend/fe10_ptpak.c
+*	0x800D510C	V3	ghost_race_setup	docs/106-lane-L.md:86
 *	0x800D7D40	V3	fe_mainui_clear	docs/076-select-track-car-select.md:303
 *	0x800D7DC4	V3	fe_mainui_close	docs/076-select-track-car-select.md:304
 *	0x800D816C	V3	fe_mainui_board	docs/076-select-track-car-select.md:301
@@ -115,7 +114,7 @@ image	addr	level	name	source
 *	0x800E5D64	V3	race_replay_step	gamecore/race/STATUS.md:27
 *	0x800E6AF8	V3	race_sim_step	gamecore/race/STATUS.md:23
 *	0x800E73D8	V3	func_800E73D8	docs/096-lane-b-evidence.md:90
-*	0x800E7808	LANE		docs/072-boot-main-loop.md:156
+*	0x800E7808	V3	render_thread_entry	docs/106-lane-L.md:133
 *	0x800EB90C	V3	race_player_update	gamecore/race/STATUS.md:28
 *	0x800EC0DC	V3	race_frame_players	gamecore/race/STATUS.md:33
 *	0x800EC270	V3	race_record_init	gamecore/race/STATUS.md:57
@@ -126,7 +125,7 @@ image	addr	level	name	source
 *	0x800F60E4	LANE	unl_snapshot	docs/054-unlocks-cheats.md:26
 *	0x800F6234	LANE	unl_diff_new	docs/054-unlocks-cheats.md:27
 *	0x800F63F0	LANE	unl_diff_new	docs/054-unlocks-cheats.md:27
-*	0x800F6AB8	E2E	race_load_ghosts	gamecore/ported/hand/snapfree_adapters.c
+*	0x800F6AB8	V3	race_load_ghosts	docs/106-lane-L.md:61
 *	0x800F7564	LANE	unl_any_circuit	docs/054-unlocks-cheats.md:24
 *	0x800F75B0	LANE		docs/054-unlocks-cheats.md:25
 *	0x800F7644	LANE	unl_any_circuit	docs/054-unlocks-cheats.md:24
@@ -140,10 +139,10 @@ image	addr	level	name	source
 *	0x800FBF2C	V3	race_countdown	gamecore/race/STATUS.md:35
 *	0x800FBF88	V3	race_state_update	gamecore/race/STATUS.md:34
 *	0x800FD464	V3	game_loop	docs/096-lane-b-evidence.md:91
-*	0x80100E58	LANE	results_standings_race_draw	gamecore/frontend/fe10_ptres.c
+*	0x80100E58	V3	results_standings_race_draw	docs/106-lane-L.md:84
 *	0x80101904	V3	func_80101904	docs/105-post-race-ports.md:43
 *	0x80102448	V3	func_80102448	docs/105-post-race-ports.md:42
-*	0x80102F30	LANE	results_laptimes_draw	gamecore/frontend/fe10_ptres.c
+*	0x80102F30	V3	results_laptimes_draw	docs/106-lane-L.md:85
 *	0x80104704	V3	func_80104704	docs/105-post-race-ports.md:41
 *	0x80104A58	V3	highscore_entry_anim	docs/105-post-race-ports.md:49
 *	0x8010761C	V3	hud_race_clock	docs/096-lane-b-evidence.md:168
@@ -151,7 +150,6 @@ image	addr	level	name	source
 *	0x8010C7F4	V2	battle_mine_trigger	gamecore/battle/STATUS.md:45 (V2 per docs/068 sec. 8)
 *	0x8010C974	V3	battle_bomb	docs/068-battle-completion.md:385
 *	0x8010D3C0	V3	battle_pickup	docs/068-battle-completion.md:386
-*	0x8010DCFC	LANE	mines_object_hit	gamecore/frontend/fe10_ptpak.c
 *	0x8010EA08	V3	fe_video_adjust	docs/076-select-track-car-select.md:306
 *	0x8010F218	V3	fe_video_draw	docs/076-select-track-car-select.md:305
 *	0x80142728	LANE		docs/072-boot-main-loop.md:159
@@ -222,28 +220,20 @@ ovl2	0x80391490	V3	battle_counter_inc	docs/068-battle-completion.md:405
 ovl2	0x803914A8	V3	battle_counter_clear	docs/068-battle-completion.md:406
 ovl2	0x803914B4	V3	battle_hit_event	docs/068-battle-completion.md:407
 ovl1	0x8039156C	V3	fe_car_8039156C	docs/076-select-track-car-select.md:373
-ovl1	0x803915E8	LANE	fe_rec_records_draw	gamecore/frontend/fe10_ptrec.c
 ovl2	0x80391640	LANE	ovl2_empty_80391640	gamecore/ported/hand/battle_adapters.c
 ovl2	0x80391648	LANE	ovl2_empty_80391648	gamecore/ported/hand/battle_adapters.c
 ovl2	0x80391650	V3	battle_status_icons	docs/068-battle-completion.md:408
 ovl2	0x80391864	V3	battle_weapon_icons	docs/068-battle-completion.md:409
 ovl2	0x80391B00	V3	battle_icons	docs/068-battle-completion.md:410
-ovl1	0x803923B0	LANE	fe_rec_draw	gamecore/frontend/fe10_ptrec.c
 ovl2	0x8039244C	V3	battle_hud_teardown	docs/068-battle-completion.md:411
 ovl2	0x803925C8	LANE	ovl2_empty_803925C8	gamecore/ported/hand/battle_adapters.c
 ovl2	0x803925D0	V3	battle_hud_setup	docs/068-battle-completion.md:412
 ovl2	0x80392894	V3	stunt_score_hud	docs/068-battle-completion.md:413
-ovl1	0x80392F28	LANE	fe_rec_page_kind	gamecore/frontend/fe10_ptrec.c
 ovl2	0x80392FE4	V3	battle_healthbar	docs/068-battle-completion.md:414
-ovl1	0x80393004	LANE	fe_rec_rows	gamecore/frontend/fe10_ptrec.c
-ovl1	0x803930B8	LANE	fe_rec_pak_counts	gamecore/frontend/fe10_ptrec.c
-ovl1	0x803931C0	LANE	fe_rec_page	gamecore/frontend/fe10_ptrec.c
-ovl1	0x803932E4	LANE	fe_rec_leave	gamecore/frontend/fe10_ptrec.c
-ovl1	0x8039338C	LANE	fe_rec_records_input	gamecore/frontend/fe10_ptrec.c
+ovl1	0x80393004	V3	fe_rec_rows	docs/106-lane-L.md:102
 ovl2	0x80393518	V3	battle_ammo_hud	docs/068-battle-completion.md:415
 ovl2	0x803936A8	V3	battle_scoreboard_hud	docs/068-battle-completion.md:416
-ovl1	0x80393B3C	LANE	fe_rec_setup	gamecore/frontend/fe10_ptrec.c
-ovl1	0x80394058	LANE	fe_rec_screen	gamecore/frontend/fe10_ptrec.c
+ovl1	0x80393B3C	V3	fe_rec_setup	docs/106-lane-L.md:101
 ovl1	0x80394564	V3	func_80394564	docs/096-lane-b-evidence.md:99
 ovl1	0x80394834	V3	func_80394834	docs/096-lane-b-evidence.md:100
 ovl1	0x803949CC	V3	func_803949CC	docs/096-lane-b-evidence.md:101
@@ -256,24 +246,14 @@ ovl1	0x80396FA0	V3	func_80396FA0	docs/096-lane-b-evidence.md:106
 ovl1	0x80397AD8	V3	func_80397AD8	docs/096-lane-b-evidence.md:107
 ovl1	0x80397FFC	V3	func_80397FFC	docs/096-lane-b-evidence.md:108
 ovl1	0x8039842C	V3	func_8039842C	docs/096-lane-b-evidence.md:109
-ovl1	0x80398B40	LANE	fe_pak_set_page	gamecore/frontend/fe10_ptpak.c
-ovl1	0x80398BF0	LANE	fe_pak_note_find	gamecore/frontend/fe10_ptpak.c
-ovl1	0x80398C3C	LANE	fe_pak_list_input	gamecore/frontend/fe10_ptpak.c
-ovl1	0x80398E70	LANE	fe_pak_ctrl_input	gamecore/frontend/fe10_ptpak.c
-ovl1	0x803990D0	LANE	fe_pak_screen	gamecore/frontend/fe10_ptpak.c
+ovl1	0x80398B40	V3	fe_pak_set_page	docs/106-lane-L.md:103
+ovl1	0x80398BF0	V3	fe_pak_note_find	docs/106-lane-L.md:104
 ovl1	0x80399394	V3	func_80399394	docs/096-lane-b-evidence.md:110
 ovl1	0x803993EC	V3	func_803993EC	docs/096-lane-b-evidence.md:111
 ovl1	0x803998C0	V3	func_803998C0	docs/096-lane-b-evidence.md:112
 ovl1	0x80399D10	V3	func_80399D10	docs/096-lane-b-evidence.md:113
 ovl1	0x8039A2A0	V3	func_8039A2A0	docs/096-lane-b-evidence.md:114
-ovl1	0x8039A448	LANE	fe_cir_row_ok	gamecore/frontend/fe10_ptcir.c
-ovl1	0x8039A4D4	LANE	fe_cir_models	gamecore/frontend/fe10_ptcir.c
-ovl1	0x8039B00C	LANE	fe_cir_leave	gamecore/frontend/fe10_ptcir.c
 ovl1	0x8039B120	LANE	unl_circuit_progress	docs/054-unlocks-cheats.md:34
-ovl1	0x8039B560	LANE	fe_cir_build	gamecore/frontend/fe10_ptcir.c
-ovl1	0x8039BB80	LANE	fe_cir_layout	gamecore/frontend/fe10_ptcir.c
-ovl1	0x8039BE48	LANE	fe_cir_setup	gamecore/frontend/fe10_ptcir.c
-ovl1	0x8039C140	LANE	fe_cir_screen	gamecore/frontend/fe10_ptcir.c
 ovl1	0x8039C910	V3	fe_cheats_screen	docs/076-select-track-car-select.md:374
 ovl1	0x8039D05C	V3	fe_car_leave	docs/076-select-track-car-select.md:375
 ovl1	0x8039D300	V3	fe_car_8039D300	docs/076-select-track-car-select.md:376
@@ -297,21 +277,11 @@ ovl1	0x803A5358	V3	fe_md_cheats_draw	docs/076-select-track-car-select.md:293
 ovl1	0x803A5948	V3	fe_cir_draw	docs/105-post-race-ports.md:45
 ovl1	0x803A6A28	V3	func_803A6A28	docs/096-lane-b-evidence.md:115
 ovl1	0x803A6B50	V3	fe_md_mode_draw	docs/076-select-track-car-select.md:294
-ovl1	0x803A7180	LANE	fe_pak_draw_notes	gamecore/frontend/fe10_ptpak.c
-ovl1	0x803A7620	LANE	fe_pak_draw_ctrls	gamecore/frontend/fe10_ptpak.c
-ovl1	0x803A7918	LANE	fe_pak_draw	gamecore/frontend/fe10_ptpak.c
 ovl1	0x803A7B58	V3	fe_md_panel	docs/076-select-track-car-select.md:296
 ovl1	0x803A87D4	V3	fe_md_wait	docs/076-select-track-car-select.md:297
 ovl1	0x803A8B74	V3	fe_md_name	docs/076-select-track-car-select.md:298
 ovl1	0x803A9088	V3	fe_md_9088	docs/076-select-track-car-select.md:299
 ovl1	0x803A9EEC	V3	fe_md_players_draw	docs/076-select-track-car-select.md:295
-ovl1	0x803AA3D8	LANE	fe_records_list	gamecore/frontend/fe10_ptpg.c
-ovl1	0x803AC330	LANE	fe_records_time	gamecore/frontend/fe10_ptpg.c
-ovl1	0x803ACA94	LANE	fe_records_stats	gamecore/frontend/fe10_ptpg.c
-ovl1	0x803ACD5C	LANE	fe_records_counts	gamecore/frontend/fe10_ptpg.c
-ovl1	0x803ACF5C	LANE	fe_records_laps	gamecore/frontend/fe10_ptpg.c
-ovl1	0x803AD0D4	LANE	fe_records_totals	gamecore/frontend/fe10_ptpg.c
-ovl1	0x803AD57C	LANE	fe_records_page	gamecore/frontend/fe10_ptpg.c
 ovl1	0x803ADDA8	V3	func_803ADDA8	docs/096-lane-b-evidence.md:116
 ovl1	0x803AE1C0	V3	func_803AE1C0	docs/096-lane-b-evidence.md:117
 ovl1	0x803AE51C	V3	func_803AE51C	docs/096-lane-b-evidence.md:118

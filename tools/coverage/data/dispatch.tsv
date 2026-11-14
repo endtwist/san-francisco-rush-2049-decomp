@@ -150,6 +150,11 @@ addr	name	sig	ret	origin	tier
 0x80100E58	results_standings_race_draw		v	h	hand
 0x80102F30	results_laptimes_draw	i	i	h	hand
 0x800D510C	ghost_race_setup		v	h	hand
+0x80398B40	fe_pak_set_page	i	v	A	hand
+0x80398BF0	fe_pak_note_find	i	i	A	hand
+0x80001E58	apply_display_mode		v	h	hand
+0x80393B3C	fe_rec_setup		v	A	hand
+0x80393004	fe_rec_rows		v	A	hand
 0x800D3430	race_branch_remap	iiiii	i	h	hand
 0x800D2FA8	race_branch_map	iiiiii	i	h	hand
 0x800E5D64	race_replay_step	ii	i	h	hand

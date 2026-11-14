@@ -126,6 +126,16 @@ void fe_mode_setup(void);
 void fe_mode_animate(void);
 s32  fe_mode_enabled(s32 item);
 
+/* batch 15 (docs/106 sec. 4): the thread bodies / boot spine, run up to a stop (stop=ADDR:N, below) */
+void bsp_entry(void);
+void bsp_boot_main(u32 a0);
+void bsp_idle(u32 arg);
+void bsp_main(u32 arg);
+void bsp_game(u32 arg);
+void bsp_loader_thread(u32 arg);
+void bsp_sim_thread(u32 arg);
+void bs_main(u32 sc);
+
 static f32 F(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 #define R(nm, call) static u32 run_##nm(const u32 *a) { (void)a; call; }
 R(on_retrace,    bs_on_retrace(a[0]); return 0)
@@ -203,6 +213,14 @@ R(fe_mode,       fe_mode_screen(); return 0)
 R(fe_mode_setup, fe_mode_setup(); return 0)
 R(fe_mode_anim,  fe_mode_animate(); return 0)
 R(fe_mode_en,    return (u32)fe_mode_enabled((s32)a[0]))
+R(th_entry,      bsp_entry(); return 0)
+R(th_boot_main,  bsp_boot_main(a[0]); return 0)
+R(th_idle,       bsp_idle(a[0]); return 0)
+R(th_main,       bsp_main(a[0]); return 0)
+R(th_game,       bsp_game(a[0]); return 0)
+R(th_loader,     bsp_loader_thread(a[0]); return 0)
+R(th_sim,        bsp_sim_thread(a[0]); return 0)
+R(th_sc_main,    bs_main(a[0]); return 0)
 
 /* name, ROM address, ROM size (bytes), wrapper, IPA maps, return compare (1 v0) */
 static Target T[] = {
@@ -283,6 +301,16 @@ static Target T[] = {
     { "fe_mode_setup", 0x803998C0u, 0x450u, run_fe_mode_setup, NULL, 0 },
     { "fe_mode_anim",  0x803993ECu, 0x4CCu, run_fe_mode_anim,  NULL, 0 },
     { "fe_mode_en",    0x80399394u, 0x58u,  run_fe_mode_en,    NULL, 1 },
+    /* batch 15 (docs/106 sec. 4): thread bodies and the boot spine; they never return (or only when a thread
+     * start returns), so their cases end at a stop=ADDR:N (both sides halt at the N-th arrival at ADDR) */
+    { "th_entry",      0x80000400u, 0x38u,  run_th_entry,      NULL, 0 },
+    { "th_boot_main",  0x800020F0u, 0xB4u,  run_th_boot_main,  NULL, 0 },
+    { "th_idle",       0x800021A4u, 0x94u,  run_th_idle,       NULL, 0 },
+    { "th_main",       0x80002238u, 0x2C4u, run_th_main,       NULL, 0 },
+    { "th_game",       0x800024FCu, 0x44u,  run_th_game,       NULL, 0 },
+    { "th_loader",     0x800AC75Cu, 0xC4u,  run_th_loader,     "80097164=fp", 0 },
+    { "th_sim",        0x800E7808u, 0x10Cu, run_th_sim,        NULL, 0 },
+    { "th_sc_main",    0x8000063Cu, 0x144u, run_th_sc_main,    NULL, 0 },
 };
 #define NT (int)(sizeof T / sizeof T[0])
 static u8 *g_snap, *g_ref;
@@ -333,6 +361,7 @@ static u32 g_args[12]; static int g_nargs, g_isf[12];
  * mipsi cannot run (libultra message queues -> eret) so the function under
  * test is still compared; the callee itself is not under test. */
 #define MAXSTUB 40
+static u32 g_stub_wa[MAXSTUB], g_stub_wv[MAXSTUB]; static int g_stub_ws[MAXSTUB];
 static u32 g_stub_v0[MAXSTUB], g_stub_addr[MAXSTUB]; static int g_nstub, g_stub_nargs[MAXSTUB], g_stub_f12[MAXSTUB], g_stub_f14[MAXSTUB], g_stub_noa0[MAXSTUB], g_stub_sregs[MAXSTUB];
 /* every stubbed call is logged into RDRAM (0x807FC000.., count at
  * 0x807FBFFC; a page that is zero in every archived dump) on both sides:
@@ -366,8 +395,14 @@ static int stub_hook(MipsCpu *c, u32 addr, void *user)
             if (sr & 2) put32(e2 + 8, (u32)c->r[17]);
             if (sr & 4) put32(e2 + 12, (u32)c->r[19]);
             if (sr & 8) put32(e2 + 16, sp + 4 <= 0x840000u ? get32(sp) : 0);
+            if (sr & 16) put32(e2 + 20, (u32)c->r[30]);   /* p: fp (batch 15: the resource loader 0x80097164's input) */
             put32(CALLLOG - 4, n + 2);
         }
+    }
+    {
+        int k = (int)(intptr_t)user;
+        if (g_stub_wa[k])
+            for (int i = 0; i < g_stub_ws[k]; i++) mipsi_mem[g_stub_wa[k] + (u32)i] = (u8)(g_stub_wv[k] >> (8 * (g_stub_ws[k] - 1 - i)));
     }
     c->r[2] = (u64)(s64)(s32)g_stub_v0[(int)(intptr_t)user];
     c->r[3] = 0;   /* v1 too: a stubbed 64-bit return (osGetTime) is V0:0 on both sides */
@@ -380,6 +415,15 @@ static void set_stubs(const char *spec)
     if (!spec) return;
     char b[512]; snprintf(b, sizeof b, "%s", spec);
     for (char *q = strtok(b, ","); q && g_nstub < MAXSTUB; q = strtok(NULL, ",")) {
+        /* @PADDR.SIZE=VAL (batch 15, docs/106 sec. 4): the stub also stores VAL (SIZE bytes) at PADDR when called,
+         * the same on both sides (a callee's documented side effect the function under test then reads) */
+        char *at = strchr(q, '@');
+        g_stub_wa[g_nstub] = 0;
+        if (at) {
+            *at = 0;
+            unsigned wa, ws, wv;
+            if (sscanf(at + 1, "%x.%u=%x", &wa, &ws, &wv) == 3) { g_stub_wa[g_nstub] = wa & 0x1FFFFFFFu; g_stub_ws[g_nstub] = (int)ws; g_stub_wv[g_nstub] = wv; }
+        }
         u32 a = (u32)strtoul(q, NULL, 16) | 0x80000000u;
         char *c = strchr(q, ':');
         if (c && strchr(q, '/') && strchr(q, '/') < c) c = NULL;
@@ -391,10 +435,51 @@ static void set_stubs(const char *spec)
         g_stub_f14[g_nstub] = sl && strchr(sl, 'g') != NULL;
         g_stub_noa0[g_nstub] = sl && strchr(sl, 'x') != NULL;   /* x: a0 is not an argument (float first): not logged */
         /* a / b / c / k: also log s0 / s1 / s3 / the caller's word sp+0 (implicit interfaces) */
-        g_stub_sregs[g_nstub] = !sl ? 0 : (strchr(sl, 'a') ? 1 : 0) | (strchr(sl, 'b') ? 2 : 0) | (strchr(sl, 'c') ? 4 : 0) | (strchr(sl, 'k') ? 8 : 0);
+        g_stub_sregs[g_nstub] = !sl ? 0 : (strchr(sl, 'a') ? 1 : 0) | (strchr(sl, 'b') ? 2 : 0) | (strchr(sl, 'c') ? 4 : 0) | (strchr(sl, 'k') ? 8 : 0) | (strchr(sl, 'p') ? 16 : 0);
         mipsi_set_hook(a, stub_hook, (void *)(intptr_t)g_nstub);
         g_nstub++;
     }
+}
+
+/* stop=ADDR[:N] (batch 15, docs/106 sec. 4): bounded comparison of a function that never returns (a thread
+ * body's endless loop, or code that only ends in a blocking call). Each side halts at the N-th arrival at
+ * ADDR (default 1), before ADDR runs: the halt is logged into the call log like a stubbed call (ADDR | 2,
+ * then K argument registers a0.. for stop=ADDR:N/K; K defaults to the stub's count when ADDR is also
+ * stubbed, else 0) and the 8 MB are compared at that point; the return value is not compared. Arrivals before the
+ * N-th run ADDR normally (its stub, when it also has one). REF: the hook returns 2 (mipsi halts, fault 2);
+ * CAND: the C port's pp_call into ADDR halts the same way and pp_call's fault longjmp ends the C run. A run
+ * that ends without reaching the stop, or faults otherwise, is a FAIL / INVALID as usual. */
+static u32 g_stop_addr; static int g_stop_n, g_stop_cnt, g_stop_hit, g_stop_stub = -1, g_stop_nargs;
+static int stop_hook(MipsCpu *c, u32 addr, void *user)
+{
+    (void)user;
+    if (++g_stop_cnt < g_stop_n)
+        return g_stop_stub >= 0 ? stub_hook(c, addr, (void *)(intptr_t)g_stop_stub) : 0;
+    u32 n = get32(CALLLOG - 4);
+    if (n < 0x1FF) {
+        u32 e = CALLLOG + n * 32u;
+        put32(e, addr | 2u);
+        for (int i = 0; i < g_stop_nargs && i < 4; i++) put32(e + 4 + 4 * (u32)i, (u32)c->r[4 + i]);
+        put32(CALLLOG - 4, n + 1);
+    }
+    g_stop_hit = 1;
+    return 2;
+}
+static void set_stop(const char *spec)
+{
+    if (g_stop_addr) {
+        mipsi_del_hook(g_stop_addr);
+        if (g_stop_stub >= 0) mipsi_set_hook(g_stop_addr, stub_hook, (void *)(intptr_t)g_stop_stub);
+    }
+    g_stop_addr = 0; g_stop_n = 0; g_stop_stub = -1;
+    if (!spec) return;
+    g_stop_addr = (u32)strtoul(spec, NULL, 16) | 0x80000000u;
+    const char *c = strchr(spec, ':');
+    g_stop_n = c ? atoi(c + 1) : 1;
+    const char *sl = strchr(spec, '/');
+    g_stop_nargs = sl ? atoi(sl + 1) : 0;
+    for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == g_stop_addr) { g_stop_stub = i; if (!sl) g_stop_nargs = g_stub_nargs[i]; }
+    mipsi_set_hook(g_stop_addr, stop_hook, NULL);
 }
 
 static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
@@ -450,8 +535,11 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         }
     }
     mipsi_cov = t->cov; mipsi_cov_lo = t->addr; mipsi_cov_n = t->size;  /* bytes */
+    g_stop_cnt = 0; g_stop_hit = 0;
     int rr = mipsi_call(&c, t->addr, 400000000ull);
     mipsi_cov = NULL; mipsi_cov_n = 0;
+    int ref_stopped = g_stop_hit;
+    if (rr && ref_stopped && c.fault == 2) rr = 0;        /* halted at the stop (stop=ADDR:N) */
     if (rr) { t->invalid++; printf("INVALID %s line %d: REF fault %s\n", t->name, lineno, c.fault_msg); return; }
     memcpy(g_ref, mipsi_mem, PP_MEM_SIZE);
     u32 ref_v0 = t->retcmp == 2 ? (u32)c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 (docs/066) */
@@ -464,11 +552,15 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     jmp_buf jb; pp_fault_jmp = &jb;
     int cf = 0;
     volatile u32 c_v0 = 0;
+    g_stop_cnt = 0; g_stop_hit = 0;
     if (setjmp(jb) == 0) c_v0 = t->run(g_args); else cf = 1;
     pp_fault_jmp = NULL;
+    int cand_stopped = g_stop_hit;
+    if (cf && cand_stopped) cf = 0;                         /* the C run halted at the stop */
     long nd = 0; u32 first = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) if (mipsi_mem[i] != g_ref[i]) { if (!nd) first = i; nd++; }
-    int rvd = !cf && g_nargs >= 0 && t->retcmp && c_v0 != ref_v0;
+    if (ref_stopped != cand_stopped && !nd) nd = 1;       /* one side reached the stop, the other did not */
+    int rvd = !cf && !ref_stopped && g_nargs >= 0 && t->retcmp && c_v0 != ref_v0;
     if (!cf && nd == 0 && !rvd) {
         t->pass++; t->changed += changed; if (changed) t->writes++;
         if (t->retcmp) { if (t->nret++ && ref_v0 != t->ret0) t->rvary = 1; if (t->nret == 1) t->ret0 = ref_v0; }
@@ -571,25 +663,28 @@ int main(int argc, char **argv)
     while (fgets(line, sizeof line, f)) {
         ln++;
         char *h = strchr(line, '#'); if (h) *h = 0;
-        char name[64], dump[1024], extra[4096] = "", extra2[1024] = "", extra3[1024] = "";
-        int k = sscanf(line, "%63s %1023s %4095s %1023s %1023s", name, dump, extra, extra2, extra3);
+        char name[64], dump[1024], extra[4096] = "", extra2[1024] = "", extra3[1024] = "", extra4[256] = "";
+        int k = sscanf(line, "%63s %1023s %4095s %1023s %1023s %255s", name, dump, extra, extra2, extra3, extra4);
         if (k < 2) continue;
         if (!selected(only, name)) continue;
         Target *t = find(name);
         if (!t) { printf("FAIL unknown target %s line %d\n", name, ln); continue; }
-        const char *pk = NULL, *ag = NULL, *sb = NULL;
-        const char *ex[3] = { extra, extra2, extra3 };
-        for (int e = 0; e < 3 && e < k - 2; e++) {
+        const char *pk = NULL, *ag = NULL, *sb = NULL, *sp = NULL;
+        const char *ex[4] = { extra, extra2, extra3, extra4 };
+        for (int e = 0; e < 4 && e < k - 2; e++) {
             if (!strncmp(ex[e], "poke=", 5)) pk = ex[e] + 5;
             if (!strncmp(ex[e], "args=", 5)) ag = ex[e] + 5;
             if (!strncmp(ex[e], "stub=", 5)) sb = ex[e] + 5;
+            if (!strncmp(ex[e], "stop=", 5)) sp = ex[e] + 5;
         }
         set_stubs(sb);
+        set_stop(sp);
         g_nargs = 0; memset(g_isf, 0, sizeof g_isf);
         if (ag) { char ab[1024]; snprintf(ab, sizeof ab, "%s", ag);
                   for (char *q = strtok(ab, ","); q && g_nargs < 12; q = strtok(NULL, ","))
                       { int isf = !strncmp(q, "f:", 2); g_isf[g_nargs] = isf; g_args[g_nargs] = (u32)strtoul(q + (isf ? 2 : 0), NULL, 16); g_nargs++; } }
         case_run(t, dump, pk, ln);
+        set_stop(NULL);
         set_stubs(NULL);
         if (g_failfast && t->fail) { printf("FAIL (fail-fast) at line %d\n", ln); return 1; }
     }

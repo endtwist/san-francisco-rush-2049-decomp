@@ -412,7 +412,7 @@ ovl2	0x8038F560	ovl2_empty_8038F560	a	LANE	no jal/j target, no lui-pair constant
 ovl1	0x8038F734	func_8038F734	a	UNPORTED	no jal/j target, no lui-pair constant, no data word equals its address
 ovl1	0x8038F73C	func_8038F73C	a	UNPORTED	no jal/j target, no lui-pair constant, no data word equals its address
 ovl2	0x8038FCD8	ovl2_empty_8038FCD8	a	LANE	no jal/j target, no lui-pair constant, no data word equals its address
-ovl1	0x8038FF90	func_8038FF90	a	LANE	no jal/j target, no lui-pair constant, no data word equals its address
+ovl1	0x8038FF90	func_8038FF90	a	UNPORTED	no jal/j target, no lui-pair constant, no data word equals its address
 ovl1	0x8038FFD0	func_8038FFD0	a	UNPORTED	no jal/j target, no lui-pair constant, no data word equals its address
 ovl2	0x80390B00	ovl2_empty_80390B00	a	LANE	no jal/j target, no lui-pair constant, no data word equals its address
 ovl2	0x80390B08	ovl2_empty_80390B08	a	LANE	no jal/j target, no lui-pair constant, no data word equals its address

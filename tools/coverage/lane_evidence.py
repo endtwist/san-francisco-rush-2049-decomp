@@ -14,7 +14,10 @@ Sources, machine-readable first:
      shipped fe10_attract.c per-function table sec. 1.3.1; rows of sec. 1.4 on are not read) and
      docs/076 sec. 11.1 (fedraw port table, `level` column), docs/096 secs. 2-3 (batch 13 lane B: boot /
      front-end boot ports, osAiSetNextBuffer, the renderer lane's hand ports; per-function V3 tables), docs/105 sec. 2
-     (batch 14 post-race ports, per-function table).
+     (batch 14 post-race ports, per-function table),
+     docs/106 secs. 2-4 (batch 15 lane L: the race-load ports re-measured on oracle_load, the playthrough
+     ports of fe10_ptres / ptpak_validated, the boot thread bodies; per-function tables).
+     fe10 lists that no hand registry registers (lane b13a drafts) are drafts, not LANE (docs/106 sec. 1).
   3. battle (docs/068 sec. 8 rule): every `validated` row of gamecore/battle/STATUS.md is V2
      ("V2 until mutation is run"), the docs/068 mutation table rows with kill >= 80 % are V3,
      the docs/068 "still below 80 %" table rows are V1. ovl2 addresses.
@@ -42,6 +45,8 @@ class Lane:
         self.reg = {}      # (imghint, addr) -> registry file of a hand port installed at run time
         self.claims = {}   # (imghint, addr) -> every claim [dict(level, source, name)] (batch 12: per-implementation
                            # attribution in reachmap.py; ev/names keep the strongest claim / first name)
+        self.draft = {}    # (imghint, addr) -> (file, list, name) of a draft port in an fe10 list no registry
+                           # registers (batch 15, docs/106): not evidence, production runs a stub
 
     def put(self, img, a, level, source, name=None):
         k = (img, a)
@@ -61,6 +66,10 @@ class Lane:
         """the hand-adapter registry file that installs a port of this address (pp_hand_install), or None"""
         img = image if a >= OVL_LO and image in ('ovl1', 'ovl2') else '*'
         return self.reg.get((img, a))
+
+    def drafted(self, image, a):
+        img = image if a >= OVL_LO and image in ('ovl1', 'ovl2') else '*'
+        return self.draft.get((img, a))
 
     def all_claims(self, image, a):
         img = image if a >= OVL_LO and image in ('ovl1', 'ovl2') else '*'
@@ -85,18 +94,34 @@ def load():
             L.reg.setdefault((_img(a, hint), a), rel)
     # 1b. the fe10 / fedraw group files (gamecore/frontend/fe10_<group>.c): their PPPortInfo entries are
     # registered through the fe10_<group>_entries[] lists that hand/fe10_adapters.c concatenates; entries
-    # kept in a *_pending[] list are not registered and not counted (batch 11)
+    # kept in a *_pending[] list are not registered and not counted (batch 11).
+    # Batch 15 (docs/106): a list counts only when a production registry really registers it, i.e. it is named
+    # in the `lists[]` initializer of a gamecore/ported/hand/*_adapters.c registry (fe10_adapters.c,
+    # playthru_adapters.c). The lane b13a draft lists fe10_ptrec / ptpg / ptcir / ptpak_entries compile but are
+    # not registered (docs/095 sec. 2.2): their functions are drafts (L.draft), production runs a stub there.
+    registered_lists = set()
+    for p in sorted(glob.glob(os.path.join(ROOT, 'gamecore/ported/hand/*_adapters.c'))):
+        for m in re.finditer(r'\blists\[\]\s*=\s*\{([^}]*)\}', open(p).read()):
+            registered_lists.update(re.findall(r'\b(fe10_\w+)\b', m.group(1)))
     for p in sorted(glob.glob(os.path.join(ROOT, 'gamecore/frontend/fe10_*.c'))):
         rel = os.path.relpath(p, ROOT)
         src = open(p).read()
         info = {m.group(1): (m.group(2), int(m.group(3), 16)) for m in re.finditer(
             r'PPPortInfo\s+(\w+)\s*=\s*\{\s*"([A-Za-z_0-9]+)",\s*0x(8[0-9A-Fa-f]{7})u', src)}
-        for m in re.finditer(r'fe10_\w+_entries\[\]\s*=\s*\{([^}]*)\}', src):
-            for v in re.findall(r'&(\w+)', m.group(1)):
+        for m in re.finditer(r'\b(fe10_\w+_(?:entries|validated))\[\]\s*=\s*\{([^}]*)\}', src):
+            reg = m.group(1) in registered_lists
+            for v in re.findall(r'&(\w+)', m.group(2)):
                 if v in info:
                     nm, a = info[v]
-                    L.put(_img(a, 'ovl1'), a, 'LANE', rel, nm)
-                    L.reg.setdefault((_img(a, 'ovl1'), a), rel)
+                    k = (_img(a, 'ovl1'), a)
+                    if reg:
+                        L.put(k[0], a, 'LANE', rel, nm)
+                        L.reg.setdefault(k, rel)
+                    else:
+                        L.draft.setdefault(k, (rel, m.group(1), nm))
+    for k in list(L.draft):
+        if k in L.reg:
+            del L.draft[k]            # also in a registered list (fe10_ptpak_validated: 0x800D510C)
     # 2. level tables
     # (source, overlay hint, first line of the read section, first line after it); None = whole file
     for src, hint, beg, end in (('gamecore/race/STATUS.md', 'ovl1', None, None),
@@ -107,7 +132,8 @@ def load():
                                 ('docs/082-raceframe.md', 'ovl1', '## Item 1', '### 1.4'),
                                 ('docs/076-select-track-car-select.md', 'ovl1', '### 11.1', '### 11.2'),
                                 ('docs/096-lane-b-evidence.md', 'ovl1', '## 2.', '## 4.'),
-                                ('docs/105-post-race-ports.md', 'ovl1', '## 2.', '## 3.')):
+                                ('docs/105-post-race-ports.md', 'ovl1', '## 2.', '## 3.'),
+                                ('docs/106-lane-L.md', 'ovl1', '## 2.', '## 5.')):
         inside = beg is None
         for i, l in enumerate(_rd(src), 1):
             if beg is not None:

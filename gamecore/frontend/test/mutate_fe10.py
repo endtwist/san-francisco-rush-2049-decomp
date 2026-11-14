@@ -95,7 +95,10 @@ def ranges(lines, funcs):
     """line index ranges [start, end) of each named top-level function body"""
     out = []
     for f in funcs:
-        st = next(i for i, l in enumerate(lines) if re.match(r"^\w[\w\s\*]*\b%s\(" % re.escape(f), l))
+        # batch 15 (docs/106): skip forward declarations (`T f(args);`), which used to be taken as the definition
+        # (the range then covered the next function defined after the prototype, e.g. fe_pak_note_find -> sfx)
+        st = next(i for i, l in enumerate(lines) if re.match(r"^\w[\w\s\*]*\b%s\(" % re.escape(f), l)
+                  and not re.sub(r"/\*.*?\*/|//.*$", "", l).rstrip().endswith(";"))
         # brace depth (batch 12): a one-line helper `static T f(..) { ... }` used to extend to the
         # next column-0 "}", i.e. over the following functions
         depth, started, en = 0, False, None

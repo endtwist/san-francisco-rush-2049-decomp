@@ -686,5 +686,6 @@ static const PPPortInfo e_mines = { "mines_object_hit",    0x8010DCFCu, "i",  'v
 static const PPPortInfo e_disp  = { "apply_display_mode",  0x80001E58u, "",   'v', 32, t_disp,  'h' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
                                                  &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, NULL };
-/* the oracle-validated subset registered in production (docs/095): 0x800D510C (V3) */
-const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, NULL };
+/* the oracle-validated subset registered in production (docs/095): 0x800D510C (V3); batch 15 (docs/106 sec. 5):
+ * 0x80398B40 fe_pak_set_page, 0x80398BF0 fe_pak_note_find, 0x80001E58 apply_display_mode (V3) */
+const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, &e_page, &e_find, &e_disp, NULL };

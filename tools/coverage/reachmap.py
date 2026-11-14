@@ -366,25 +366,64 @@ def ev_class(f, by_addr, by_name, lane, attrib=None):
         cands.append((le['level'], 'lane:' + le['source']))
     if attrib is not None:
         attrib['old'] = max(old, key=lambda cs: CRANK[cs[0]]) if old else None
+    rp = REPLACED.get((f['image'], a))
     if cands:
         c, src = max(cands, key=lambda cs: CRANK[cs[0]])
+        # batch 15 (docs/106 sec. 3): a REPLACED row (named host replacement + gate) beats a lane claim that
+        # states no level (LANE / E2E: a registration or a file table, not evidence)
+        if rp and c in ('LANE', 'E2E'):
+            return 'REPLACED', 'replaced.tsv: %s (%s); gate %s' % (rp['replacement'], rp['how'], rp['gate']), lname
+        he = HAND_EMPTY.get((f['image'], a))
+        if he and c == 'LANE':                           # EMPTY (verified) hand port: tools/port/empty.py --hand
+            return 'EMPTY', 'hand_empty.tsv: ' + he[:160], lname
+        # batch 15 (docs/106 sec. 1): a no-level claim of a port that production does not run (no registry,
+        # dispatch or boot table entry) is stale: the address is a stub hit in production
+        if c == 'LANE' and src.startswith(('lane:docs/054',)) and not production_port(f['image'], a, lane):
+            return 'UNPORTED', 'stale claim %s: port not registered in production (docs/106 sec. 1)' % src[5:], lname
         return c, src, lname
+    dr = lane.drafted(f['image'], a)
+    if dr:
+        return 'UNPORTED', 'draft %s (%s): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)' % (dr[0], dr[1]), None
     if f['image'] in ('static', 'game') and a in SHIMS:
         return 'NOMUT', 'SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)', None
     if f['image'] in ('static', 'game') and a in BOOTSPINE:
         return 'LANE', 'docs/072', None
-    rp = REPLACED.get((f['image'], a))
     if rp:
         return 'REPLACED', 'replaced.tsv: %s (%s); gate %s' % (rp['replacement'], rp['how'], rp['gate']), None
     if f['subsystem'] == 'libgcc':
         return 'NATIVE', 'libgcc helper', None
     if f['subsystem'] == 'inflate':
-        return 'LANE', 'docs/072 inflate endpoints', None
+        # batch 15 (docs/106 sec. 3): no C port exists. The cartridge endpoints are REPLACED (replaced.tsv), but
+        # the saved-ghost loader 0x800CBE08 inflates a RAM buffer through inflate_entry_alt 0x8000697C, so the
+        # DEFLATE internals are live game code with no port (they were LANE "docs/072 inflate endpoints")
+        return 'UNPORTED', 'no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)', None
     if (f.get('gamecore_state') or '').startswith(('validated', 't3-validated')):
+        if not production_port(f['image'], a, lane):    # batch 15 (docs/106 sec. 1): production runs a stub here
+            return 'UNPORTED', 'inventory gamecore_state %s is stale: no port registered in production (docs/106 sec. 1)' \
+                % f['gamecore_state'], None
         return 'LANE', 'inventory gamecore_state (stale; no registry entry)', None
     if f['subsystem'] == 'libultra':
         return 'PLATFORM', 'libultra, docs/056 sec. 9', None
     return 'UNPORTED', '-', None
+
+
+_BOOTREG = None
+
+
+def production_port(image, a, lane):
+    """is a port of this address installed in production? (batch 15, docs/106 sec. 1): the production dispatch
+    table (data/dispatch.tsv, main image: hand or registry tier), a hand registry (lane.reg: hand/*_adapters.c
+    and the fe10 lists they register), or a boot-lane registry entry (gamecore/boot/*.c: PPPortInfo / E(...))"""
+    global _BOOTREG
+    if _BOOTREG is None:
+        _BOOTREG = set()
+        for p in glob.glob(os.path.join(ROOT, 'gamecore/boot/*.c')):
+            for l in open(p, errors='ignore'):
+                if 'PPPortInfo' in l or re.match(r'\s*E\(', l):
+                    _BOOTREG.update(int(x, 16) for x in re.findall(r'0x(8[0-9A-Fa-f]{7})u', l))
+    if image in ('static', 'game') and a in dispatch():
+        return True
+    return bool(lane.registered(image, a)) or a in _BOOTREG
 
 
 def load_dead():
@@ -419,6 +458,9 @@ SHIMS = _addrs('gamecore/ported/shims/shims.c')
 REPLACED = {(r['image'], int(r['addr'], 16)): r for r in csv.DictReader(
     (l for l in open(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) if not l.startswith('#')), delimiter='\t')
     if r['status'] == 'REPLACED'} if os.path.exists(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) else {}
+_HE = os.path.join(ROOT, 'tools/port/data/hand_empty.tsv')
+HAND_EMPTY = {(r['image'], int(r['addr'], 16)): r['reason'] for r in csv.DictReader(
+    (l for l in open(_HE) if not l.startswith('#')), delimiter='\t') if r['status'] == 'EMPTY'} if os.path.exists(_HE) else {}
 BOOTSPINE = _addrs('docs/072-boot-main-loop.md', '| `boot_spine.c`', '| `boot_libultra.c`')
 
 

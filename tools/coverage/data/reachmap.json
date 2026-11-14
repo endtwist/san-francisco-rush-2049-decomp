@@ -247,15 +247,14 @@
   "V3": 1
  },
  "entered_classes": {
-  "V3": 778,
+  "V3": 802,
   "V1": 202,
   "V2": 114,
   "VACUOUS": 28,
-  "E2E": 8,
   "NOMUT": 104,
-  "LANE": 64,
+  "REPLACED": 79,
   "UNTESTED": 18,
-  "REPLACED": 75,
+  "UNPORTED": 44,
   "PLATFORM": 20,
   "EMPTY": 5,
   "NOOUT": 2
@@ -277,48 +276,45 @@
   "V2": 11,
   "KFAIL": 10,
   "V1": 11,
-  "UNPORTED": 69,
-  "LANE": 10,
+  "UNPORTED": 70,
+  "LANE": 9,
   "PLATFORM": 8,
   "REPLACED": 15
  },
  "dead_but_entered": [],
  "inventory_classes": {
-  "LANE": 67,
-  "V3": 848,
+  "V3": 872,
   "NOMUT": 112,
-  "UNPORTED": 26,
+  "UNPORTED": 71,
+  "REPLACED": 96,
   "UNTESTED": 67,
-  "REPLACED": 91,
   "PLATFORM": 28,
   "VACUOUS": 41,
   "V1": 238,
   "V2": 130,
-  "EMPTY": 6,
-  "E2E": 8,
+  "EMPTY": 7,
   "NOOUT": 2
  },
  "never_entered_classes": {
   "V3": 70,
   "NOMUT": 8,
-  "UNPORTED": 26,
-  "LANE": 3,
-  "REPLACED": 16,
+  "UNPORTED": 27,
+  "REPLACED": 17,
   "PLATFORM": 8,
   "UNTESTED": 49,
   "VACUOUS": 13,
   "V1": 36,
   "V2": 16,
-  "EMPTY": 1
+  "EMPTY": 2
  },
  "never_entered_live": 246,
- "done_live": 1059,
- "empty_live": 6,
+ "done_live": 1089,
+ "empty_live": 7,
  "empty_dead": 147,
  "hwonly_live": {
-  "functions": 38,
-  "v3": 14,
-  "outcomes": 323,
+  "functions": 40,
+  "v3": 16,
+  "outcomes": 368,
   "list": [
    "game:0x80087A08 V1 36",
    "game:0x80095528 V2 6",
@@ -340,6 +336,8 @@
    "game:0x800F34D8 V1 5",
    "game:0x800FD754 V3 1",
    "game:0x800FE5B0 V1 4",
+   "game:0x80100E58 V3 18",
+   "game:0x80102F30 V3 27",
    "game:0x80104704 V3 4",
    "game:0x80105EA8 V1 4",
    "game:0x80106D94 V1 28",
@@ -367,15 +365,14 @@
    "reached": true,
    "functions": 611,
    "classes": {
-    "V3": 282,
+    "V3": 287,
     "V1": 80,
     "V2": 35,
     "VACUOUS": 18,
-    "E2E": 5,
     "NOMUT": 81,
-    "LANE": 12,
+    "REPLACED": 73,
     "UNTESTED": 11,
-    "REPLACED": 69,
+    "UNPORTED": 8,
     "PLATFORM": 15,
     "EMPTY": 3
    },
@@ -384,7 +381,7 @@
    "anchors": [
     {
      "addr": "0x800020F0 boot_main (072)",
-     "class": "LANE",
+     "class": "V3",
      "entered": true
     },
     {
@@ -404,7 +401,7 @@
     },
     {
      "addr": "0x800AC75C loader thread (072)",
-     "class": "LANE",
+     "class": "V3",
      "entered": true
     },
     {
@@ -419,7 +416,7 @@
     },
     {
      "addr": "0x800E7808 sim thread (072)",
-     "class": "LANE",
+     "class": "V3",
      "entered": true
     }
    ]
@@ -430,15 +427,14 @@
    "reached": true,
    "functions": 594,
    "classes": {
-    "V3": 361,
+    "V3": 366,
     "V1": 72,
     "V2": 52,
     "VACUOUS": 7,
-    "E2E": 5,
     "NOMUT": 43,
     "UNTESTED": 1,
-    "LANE": 11,
-    "REPLACED": 39,
+    "REPLACED": 42,
+    "UNPORTED": 8,
     "PLATFORM": 2,
     "EMPTY": 1
    },
@@ -463,15 +459,14 @@
    "reached": true,
    "functions": 699,
    "classes": {
-    "V3": 426,
+    "V3": 434,
     "V1": 84,
     "V2": 61,
     "VACUOUS": 12,
-    "E2E": 8,
     "NOMUT": 51,
-    "LANE": 13,
+    "UNPORTED": 10,
     "UNTESTED": 1,
-    "REPLACED": 40,
+    "REPLACED": 43,
     "PLATFORM": 2,
     "EMPTY": 1
    },
@@ -480,7 +475,7 @@
     "V3": 21,
     "V1": 6,
     "V2": 3,
-    "LANE": 1,
+    "UNPORTED": 1,
     "REPLACED": 1
    },
    "anchors": []
@@ -491,25 +486,24 @@
    "reached": true,
    "functions": 1139,
    "classes": {
-    "V3": 663,
+    "V3": 675,
     "V1": 151,
     "V2": 94,
     "VACUOUS": 25,
-    "E2E": 8,
     "NOMUT": 89,
     "EMPTY": 5,
     "NOOUT": 2,
     "UNTESTED": 11,
-    "LANE": 36,
-    "REPLACED": 45,
+    "REPLACED": 48,
+    "UNPORTED": 29,
     "PLATFORM": 10
    },
    "unique_functions": 94,
    "unique_classes": {
-    "V3": 50,
+    "V3": 52,
     "V1": 25,
     "V2": 7,
-    "LANE": 6,
+    "UNPORTED": 4,
     "REPLACED": 1,
     "VACUOUS": 1,
     "EMPTY": 1,
@@ -565,18 +559,17 @@
    "reached": true,
    "functions": 857,
    "classes": {
-    "V3": 519,
+    "V3": 527,
     "V1": 120,
     "V2": 79,
     "VACUOUS": 13,
-    "E2E": 8,
     "NOMUT": 59,
     "EMPTY": 3,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "LANE": 12,
-    "REPLACED": 40,
-    "PLATFORM": 2
+    "REPLACED": 43,
+    "PLATFORM": 2,
+    "UNPORTED": 9
    },
    "unique_functions": 74,
    "unique_classes": {
@@ -601,26 +594,23 @@
    "reached": true,
    "functions": 705,
    "classes": {
-    "V3": 417,
+    "V3": 421,
     "V1": 110,
     "V2": 67,
     "VACUOUS": 8,
-    "E2E": 3,
     "EMPTY": 3,
     "NOMUT": 51,
-    "LANE": 3,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 39,
+    "V3": 40,
     "V1": 25,
     "EMPTY": 1,
     "V2": 5,
-    "LANE": 1,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -679,26 +669,23 @@
    "reached": true,
    "functions": 716,
    "classes": {
-    "V3": 428,
+    "V3": 433,
     "V1": 110,
     "V2": 67,
     "VACUOUS": 8,
-    "E2E": 4,
     "EMPTY": 3,
     "NOMUT": 50,
-    "LANE": 3,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 78,
    "unique_classes": {
-    "V3": 42,
+    "V3": 43,
     "V1": 25,
     "EMPTY": 1,
     "V2": 5,
-    "LANE": 1,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -807,26 +794,23 @@
    "reached": true,
    "functions": 704,
    "classes": {
-    "V3": 417,
+    "V3": 421,
     "V1": 110,
     "V2": 67,
     "VACUOUS": 8,
-    "E2E": 3,
     "EMPTY": 3,
     "NOMUT": 50,
-    "LANE": 3,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 39,
+    "V3": 40,
     "V1": 25,
     "EMPTY": 1,
     "V2": 5,
-    "LANE": 1,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -870,26 +854,23 @@
    "reached": true,
    "functions": 704,
    "classes": {
-    "V3": 417,
+    "V3": 421,
     "V1": 110,
     "V2": 67,
     "VACUOUS": 8,
-    "E2E": 3,
     "EMPTY": 3,
     "NOMUT": 50,
-    "LANE": 3,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 39,
+    "V3": 40,
     "V1": 25,
     "EMPTY": 1,
     "V2": 5,
-    "LANE": 1,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -902,26 +883,23 @@
    "reached": true,
    "functions": 716,
    "classes": {
-    "V3": 428,
+    "V3": 433,
     "V1": 110,
     "V2": 67,
     "VACUOUS": 8,
-    "E2E": 4,
     "EMPTY": 3,
     "NOMUT": 50,
-    "LANE": 3,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 78,
    "unique_classes": {
-    "V3": 42,
+    "V3": 43,
     "V1": 25,
     "EMPTY": 1,
     "V2": 5,
-    "LANE": 1,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -934,17 +912,15 @@
    "reached": true,
    "functions": 625,
    "classes": {
-    "V3": 369,
+    "V3": 372,
     "V1": 89,
     "V2": 64,
     "VACUOUS": 5,
-    "E2E": 3,
     "NOMUT": 50,
     "EMPTY": 3,
     "NOOUT": 1,
-    "REPLACED": 38,
-    "PLATFORM": 2,
-    "LANE": 1
+    "REPLACED": 39,
+    "PLATFORM": 2
    },
    "unique_functions": 60,
    "unique_classes": {
@@ -962,28 +938,27 @@
    "reached": true,
    "functions": 944,
    "classes": {
-    "V3": 554,
+    "V3": 565,
     "V1": 144,
     "V2": 83,
     "VACUOUS": 15,
-    "E2E": 8,
     "NOMUT": 66,
     "EMPTY": 3,
     "NOOUT": 2,
-    "REPLACED": 43,
+    "REPLACED": 46,
     "PLATFORM": 7,
-    "LANE": 17,
-    "UNTESTED": 2
+    "UNTESTED": 2,
+    "UNPORTED": 11
    },
    "unique_functions": 120,
    "unique_classes": {
-    "V3": 62,
+    "V3": 65,
     "V1": 38,
     "V2": 8,
     "EMPTY": 1,
     "NOMUT": 2,
-    "LANE": 6,
     "REPLACED": 1,
+    "UNPORTED": 3,
     "VACUOUS": 1,
     "PLATFORM": 1
    },
@@ -995,26 +970,23 @@
    "reached": true,
    "functions": 723,
    "classes": {
-    "V3": 424,
+    "V3": 432,
     "V1": 113,
     "V2": 69,
     "VACUOUS": 10,
     "NOMUT": 53,
-    "REPLACED": 39,
+    "REPLACED": 40,
     "PLATFORM": 2,
-    "LANE": 3,
     "EMPTY": 3,
-    "E2E": 6,
     "NOOUT": 1
    },
    "unique_functions": 54,
    "unique_classes": {
-    "V3": 24,
+    "V3": 26,
     "V1": 21,
     "V2": 4,
     "NOMUT": 1,
     "EMPTY": 1,
-    "LANE": 2,
     "REPLACED": 1
    },
    "anchors": [
@@ -1036,26 +1008,23 @@
    "reached": true,
    "functions": 734,
    "classes": {
-    "V3": 434,
+    "V3": 441,
     "V1": 116,
     "V2": 68,
     "VACUOUS": 8,
-    "E2E": 4,
     "EMPTY": 3,
     "NOMUT": 53,
-    "LANE": 5,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 89,
    "unique_classes": {
-    "V3": 45,
+    "V3": 48,
     "V1": 30,
     "EMPTY": 1,
     "V2": 6,
-    "LANE": 3,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -1068,17 +1037,15 @@
    "reached": true,
    "functions": 657,
    "classes": {
-    "V3": 389,
+    "V3": 392,
     "V1": 97,
     "V2": 66,
     "VACUOUS": 6,
-    "E2E": 3,
     "EMPTY": 3,
     "NOMUT": 50,
     "NOOUT": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2,
-    "LANE": 1
+    "REPLACED": 40,
+    "PLATFORM": 2
    },
    "unique_functions": 81,
    "unique_classes": {
@@ -1097,16 +1064,14 @@
    "reached": true,
    "functions": 473,
    "classes": {
-    "V3": 268,
+    "V3": 270,
     "V1": 58,
     "V2": 44,
     "VACUOUS": 3,
     "NOMUT": 41,
-    "E2E": 2,
-    "REPLACED": 40,
+    "REPLACED": 41,
     "PLATFORM": 14,
     "UNTESTED": 1,
-    "LANE": 1,
     "EMPTY": 1
    },
    "unique_functions": 2,
@@ -1121,17 +1086,15 @@
    "reached": true,
    "functions": 570,
    "classes": {
-    "V3": 331,
+    "V3": 333,
     "V1": 85,
     "V2": 60,
     "VACUOUS": 5,
-    "E2E": 2,
     "EMPTY": 3,
     "NOMUT": 41,
     "NOOUT": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2,
-    "LANE": 1
+    "REPLACED": 40,
+    "PLATFORM": 2
    },
    "unique_functions": 44,
    "unique_classes": {
@@ -1150,26 +1113,23 @@
    "reached": true,
    "functions": 744,
    "classes": {
-    "V3": 441,
+    "V3": 447,
     "V1": 118,
     "V2": 67,
     "VACUOUS": 9,
-    "E2E": 3,
     "EMPTY": 3,
     "NOMUT": 53,
-    "LANE": 5,
     "NOOUT": 1,
     "UNTESTED": 3,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 114,
    "unique_classes": {
-    "V3": 62,
+    "V3": 65,
     "V1": 34,
     "EMPTY": 1,
     "V2": 7,
-    "LANE": 3,
     "VACUOUS": 2,
     "NOMUT": 2,
     "REPLACED": 1,
@@ -1189,26 +1149,23 @@
    "reached": true,
    "functions": 737,
    "classes": {
-    "V3": 433,
+    "V3": 439,
     "V1": 118,
     "V2": 72,
     "VACUOUS": 8,
-    "E2E": 3,
     "EMPTY": 3,
     "NOMUT": 52,
-    "LANE": 5,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 99,
    "unique_classes": {
-    "V3": 50,
+    "V3": 53,
     "V1": 31,
     "EMPTY": 1,
     "V2": 10,
-    "LANE": 3,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -1216,12 +1173,12 @@
    "anchors": [
     {
      "addr": "0x8039C140 circuit select (042, ovl1)",
-     "class": "LANE",
+     "class": "UNPORTED",
      "entered": true
     },
     {
      "addr": "0x8039B120 unl_circuit_progress (054, ovl1)",
-     "class": "LANE",
+     "class": "UNPORTED",
      "entered": true
     }
    ]
@@ -1232,25 +1189,22 @@
    "reached": true,
    "functions": 665,
    "classes": {
-    "V3": 395,
+    "V3": 400,
     "V1": 95,
     "V2": 60,
     "VACUOUS": 9,
     "NOMUT": 54,
-    "E2E": 3,
-    "LANE": 4,
     "EMPTY": 2,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 61,
    "unique_classes": {
-    "V3": 38,
+    "V3": 40,
     "V1": 13,
     "V2": 4,
-    "LANE": 2,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -1304,17 +1258,15 @@
    "reached": true,
    "functions": 507,
    "classes": {
-    "V3": 296,
+    "V3": 298,
     "V1": 67,
     "V2": 47,
     "VACUOUS": 5,
     "NOMUT": 45,
-    "E2E": 2,
     "EMPTY": 2,
     "NOOUT": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2,
-    "LANE": 1
+    "REPLACED": 40,
+    "PLATFORM": 2
    },
    "unique_functions": 32,
    "unique_classes": {
@@ -1373,15 +1325,14 @@
    "reached": true,
    "functions": 409,
    "classes": {
-    "V3": 224,
+    "V3": 225,
     "V1": 51,
     "V2": 27,
     "VACUOUS": 6,
     "NOMUT": 50,
-    "E2E": 1,
     "NOOUT": 1,
-    "LANE": 10,
-    "REPLACED": 36,
+    "UNPORTED": 8,
+    "REPLACED": 38,
     "PLATFORM": 2,
     "EMPTY": 1
    },
@@ -1409,26 +1360,23 @@
    "reached": true,
    "functions": 704,
    "classes": {
-    "V3": 417,
+    "V3": 421,
     "V1": 110,
     "V2": 67,
     "VACUOUS": 8,
-    "E2E": 3,
     "EMPTY": 3,
     "NOMUT": 50,
-    "LANE": 3,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 39,
+    "V3": 40,
     "V1": 25,
     "EMPTY": 1,
     "V2": 5,
-    "LANE": 1,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -1451,15 +1399,14 @@
    "reached": true,
    "functions": 491,
    "classes": {
-    "V3": 268,
+    "V3": 270,
     "V1": 69,
     "V2": 33,
     "VACUOUS": 8,
     "NOMUT": 56,
-    "E2E": 2,
     "NOOUT": 1,
-    "LANE": 11,
-    "REPLACED": 39,
+    "UNPORTED": 8,
+    "REPLACED": 42,
     "PLATFORM": 2,
     "EMPTY": 1,
     "UNTESTED": 1
@@ -1490,21 +1437,20 @@
    "reached": true,
    "functions": 437,
    "classes": {
-    "V3": 233,
+    "V3": 236,
     "V1": 49,
     "V2": 27,
     "VACUOUS": 7,
     "NOMUT": 51,
-    "E2E": 1,
     "NOOUT": 1,
-    "LANE": 28,
-    "REPLACED": 37,
+    "UNPORTED": 24,
+    "REPLACED": 39,
     "PLATFORM": 2,
     "EMPTY": 1
    },
    "unique_functions": 12,
    "unique_classes": {
-    "LANE": 7,
+    "UNPORTED": 7,
     "V3": 2,
     "VACUOUS": 1,
     "V1": 1,
@@ -1524,16 +1470,14 @@
    "reached": true,
    "functions": 384,
    "classes": {
-    "V3": 211,
+    "V3": 212,
     "V1": 48,
     "V2": 26,
     "VACUOUS": 6,
     "NOMUT": 50,
-    "E2E": 1,
     "NOOUT": 1,
-    "REPLACED": 37,
+    "REPLACED": 38,
     "PLATFORM": 2,
-    "LANE": 1,
     "EMPTY": 1
    },
    "unique_functions": 8,
@@ -1560,26 +1504,25 @@
    "reached": true,
    "functions": 1003,
    "classes": {
-    "V3": 573,
+    "V3": 586,
     "V1": 140,
     "V2": 88,
     "VACUOUS": 17,
-    "E2E": 8,
     "NOMUT": 75,
     "NOOUT": 2,
-    "REPLACED": 47,
+    "REPLACED": 50,
     "PLATFORM": 19,
-    "LANE": 27,
     "EMPTY": 3,
+    "UNPORTED": 19,
     "UNTESTED": 4
    },
    "unique_functions": 97,
    "unique_classes": {
     "V2": 7,
     "V1": 25,
-    "LANE": 15,
+    "UNPORTED": 10,
     "VACUOUS": 1,
-    "V3": 38,
+    "V3": 43,
     "UNTESTED": 2,
     "PLATFORM": 5,
     "EMPTY": 1,
@@ -1625,15 +1568,14 @@
    "reached": true,
    "functions": 652,
    "classes": {
-    "V3": 376,
+    "V3": 381,
     "V1": 72,
     "V2": 45,
     "VACUOUS": 17,
-    "E2E": 5,
     "NOMUT": 64,
     "UNTESTED": 2,
-    "LANE": 11,
-    "REPLACED": 43,
+    "REPLACED": 46,
+    "UNPORTED": 8,
     "PLATFORM": 15,
     "EMPTY": 1,
     "NOOUT": 1
@@ -1650,16 +1592,15 @@
    "reached": true,
    "functions": 873,
    "classes": {
-    "V3": 525,
+    "V3": 532,
     "V1": 117,
     "V2": 77,
     "VACUOUS": 15,
     "NOMUT": 65,
-    "E2E": 7,
     "NOOUT": 2,
     "UNTESTED": 2,
-    "LANE": 12,
-    "REPLACED": 41,
+    "REPLACED": 44,
+    "UNPORTED": 9,
     "PLATFORM": 7,
     "EMPTY": 3
    },
@@ -1695,24 +1636,21 @@
    "reached": true,
    "functions": 719,
    "classes": {
-    "V3": 421,
+    "V3": 429,
     "V1": 113,
     "V2": 69,
     "VACUOUS": 10,
-    "E2E": 6,
     "NOMUT": 52,
     "EMPTY": 3,
     "NOOUT": 1,
-    "LANE": 3,
-    "REPLACED": 39,
+    "REPLACED": 40,
     "PLATFORM": 2
    },
    "unique_functions": 53,
    "unique_classes": {
-    "V3": 23,
+    "V3": 25,
     "V1": 21,
     "EMPTY": 1,
-    "LANE": 2,
     "V2": 4,
     "REPLACED": 1,
     "NOMUT": 1
@@ -1751,15 +1689,14 @@
    "reached": true,
    "functions": 681,
    "classes": {
-    "V3": 408,
+    "V3": 411,
     "V1": 89,
     "V2": 63,
     "VACUOUS": 6,
     "NOMUT": 55,
-    "E2E": 3,
     "NOOUT": 2,
-    "LANE": 10,
-    "REPLACED": 40,
+    "UNPORTED": 8,
+    "REPLACED": 42,
     "PLATFORM": 2,
     "EMPTY": 3
    },
@@ -1801,15 +1738,14 @@
    "reached": true,
    "functions": 699,
    "classes": {
-    "V3": 426,
+    "V3": 434,
     "V1": 84,
     "V2": 61,
     "VACUOUS": 12,
-    "E2E": 8,
     "NOMUT": 51,
-    "LANE": 13,
+    "UNPORTED": 10,
     "UNTESTED": 1,
-    "REPLACED": 40,
+    "REPLACED": 43,
     "PLATFORM": 2,
     "EMPTY": 1
    },
@@ -1818,7 +1754,7 @@
     "V3": 21,
     "V1": 6,
     "V2": 3,
-    "LANE": 1,
+    "UNPORTED": 1,
     "REPLACED": 1
    },
    "anchors": [
@@ -1840,26 +1776,23 @@
    "reached": true,
    "functions": 716,
    "classes": {
-    "V3": 428,
+    "V3": 433,
     "V1": 110,
     "V2": 67,
     "VACUOUS": 8,
-    "E2E": 4,
     "EMPTY": 3,
     "NOMUT": 50,
-    "LANE": 3,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 78,
    "unique_classes": {
-    "V3": 42,
+    "V3": 43,
     "V1": 25,
     "EMPTY": 1,
     "V2": 5,
-    "LANE": 1,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -1878,26 +1811,23 @@
    "reached": true,
    "functions": 704,
    "classes": {
-    "V3": 417,
+    "V3": 421,
     "V1": 110,
     "V2": 67,
     "VACUOUS": 8,
-    "E2E": 3,
     "EMPTY": 3,
     "NOMUT": 50,
-    "LANE": 3,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 39,
+    "V3": 40,
     "V1": 25,
     "EMPTY": 1,
     "V2": 5,
-    "LANE": 1,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -1910,26 +1840,23 @@
    "reached": true,
    "functions": 705,
    "classes": {
-    "V3": 417,
+    "V3": 421,
     "V1": 110,
     "V2": 67,
     "VACUOUS": 8,
-    "E2E": 3,
     "EMPTY": 3,
     "NOMUT": 51,
-    "LANE": 3,
     "NOOUT": 1,
     "UNTESTED": 1,
-    "REPLACED": 39,
+    "REPLACED": 41,
     "PLATFORM": 2
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 39,
+    "V3": 40,
     "V1": 25,
     "EMPTY": 1,
     "V2": 5,
-    "LANE": 1,
     "VACUOUS": 1,
     "NOMUT": 2,
     "REPLACED": 1
@@ -1942,15 +1869,14 @@
    "reached": true,
    "functions": 807,
    "classes": {
-    "V3": 491,
+    "V3": 499,
     "V1": 104,
     "V2": 68,
     "VACUOUS": 14,
-    "E2E": 8,
     "NOMUT": 64,
-    "LANE": 13,
+    "UNPORTED": 10,
     "UNTESTED": 1,
-    "REPLACED": 40,
+    "REPLACED": 43,
     "PLATFORM": 2,
     "EMPTY": 1,
     "NOOUT": 1
@@ -1960,7 +1886,7 @@
     "V3": 27,
     "V1": 13,
     "V2": 6,
-    "LANE": 1,
+    "UNPORTED": 1,
     "REPLACED": 1
    },
    "anchors": [
@@ -1977,17 +1903,15 @@
    "reached": true,
    "functions": 592,
    "classes": {
-    "V3": 348,
+    "V3": 351,
     "V1": 88,
     "V2": 60,
     "VACUOUS": 5,
-    "E2E": 3,
     "EMPTY": 3,
     "NOMUT": 42,
     "NOOUT": 1,
-    "REPLACED": 39,
-    "PLATFORM": 2,
-    "LANE": 1
+    "REPLACED": 40,
+    "PLATFORM": 2
    },
    "unique_functions": 55,
    "unique_classes": {
@@ -2006,17 +1930,15 @@
    "reached": true,
    "functions": 581,
    "classes": {
-    "V3": 342,
+    "V3": 344,
     "V1": 87,
     "V2": 59,
     "VACUOUS": 5,
-    "E2E": 2,
     "EMPTY": 3,
     "NOMUT": 41,
     "NOOUT": 1,
-    "REPLACED": 38,
-    "PLATFORM": 2,
-    "LANE": 1
+    "REPLACED": 39,
+    "PLATFORM": 2
    },
    "unique_functions": 48,
    "unique_classes": {
@@ -2034,15 +1956,14 @@
    "reached": true,
    "functions": 1126,
    "classes": {
-    "V3": 631,
+    "V3": 642,
     "V1": 159,
     "V2": 90,
-    "E2E": 8,
     "NOMUT": 98,
     "VACUOUS": 23,
     "UNTESTED": 11,
-    "LANE": 16,
-    "REPLACED": 71,
+    "REPLACED": 75,
+    "UNPORTED": 9,
     "PLATFORM": 14,
     "EMPTY": 3,
     "NOOUT": 2
@@ -2050,10 +1971,9 @@
    "unique_functions": 61,
    "unique_classes": {
     "V1": 21,
-    "V3": 30,
+    "V3": 33,
     "V2": 4,
     "NOMUT": 2,
-    "LANE": 3,
     "REPLACED": 1
    },
    "anchors": []
@@ -2084,25 +2004,23 @@
    "reached": true,
    "functions": 875,
    "classes": {
-    "V3": 488,
+    "V3": 497,
     "V1": 111,
     "V2": 67,
     "VACUOUS": 14,
-    "E2E": 8,
     "NOMUT": 83,
     "EMPTY": 4,
-    "LANE": 13,
+    "REPLACED": 74,
     "UNTESTED": 2,
-    "REPLACED": 70,
+    "UNPORTED": 8,
     "PLATFORM": 14,
     "NOOUT": 1
    },
    "unique_functions": 9,
    "unique_classes": {
-    "V3": 2,
+    "V3": 3,
     "V1": 1,
     "EMPTY": 1,
-    "LANE": 1,
     "NOMUT": 3,
     "V2": 1
    },
@@ -2111,27 +2029,152 @@
  ],
  "gaps": [
   {
-   "image": "game",
-   "addr": "0x8009508C",
-   "name": "race_load_cmp_name",
-   "inventory_name": "pointer_compare_thunk",
-   "subsystem": "game_loop",
-   "class": "E2E",
-   "source": "lane:gamecore/ported/hand/snapfree_adapters.c",
-   "calls": 3863113,
+   "image": "static",
+   "addr": "0x80004D98",
+   "name": "huft_build",
+   "inventory_name": "huft_build",
+   "subsystem": "inflate",
+   "class": "UNPORTED",
+   "source": "no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)",
+   "calls": 27297,
    "feature": "frontend_menus",
    "impact": 5,
-   "score": 151.74,
-   "hot_phase": "stunt4p/frontend",
+   "score": 163.08,
+   "hot_phase": "pakhotplug2/frontend",
    "phases": [
-    "race4p/race",
-    "pakcreate/mode",
-    "race2p/race",
-    "race3p/race",
-    "paknone/pak_none",
-    "stunt4p/frontend"
+    "pakhotplug/frontend2",
+    "attract/attract",
+    "bootstart/pakmgr",
+    "pakhotplug/load",
+    "race3p/frontend",
+    "race2p/frontend"
    ],
-   "n_phases": 109,
+   "n_phases": 89,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "static",
+   "addr": "0x800066D4",
+   "name": "inflate_read_bits",
+   "inventory_name": "inflate_read_bits",
+   "subsystem": "inflate",
+   "class": "UNPORTED",
+   "source": "no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)",
+   "calls": 25250,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 162.07,
+   "hot_phase": "pakhotplug2/frontend",
+   "phases": [
+    "pakhotplug/frontend2",
+    "attract/attract",
+    "bootstart/pakmgr",
+    "pakhotplug/load",
+    "race2p/frontend",
+    "race4p/frontend"
+   ],
+   "n_phases": 89,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "static",
+   "addr": "0x80004D6C",
+   "name": "huft_alloc",
+   "inventory_name": "huft_alloc",
+   "subsystem": "inflate",
+   "class": "UNPORTED",
+   "source": "no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)",
+   "calls": 366091,
+   "feature": "pak_save",
+   "impact": 4,
+   "score": 157.53,
+   "hot_phase": "bootstart/pakmgr_exit",
+   "phases": [
+    "pakhotplug/frontend2",
+    "attract/attract",
+    "bootstart/pakmgr",
+    "pakhotplug/load",
+    "race3p/frontend",
+    "race2p/frontend"
+   ],
+   "n_phases": 89,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "static",
+   "addr": "0x80005464",
+   "name": "inflate_free_window",
+   "inventory_name": "inflate_free_window",
+   "subsystem": "inflate",
+   "class": "UNPORTED",
+   "source": "no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)",
+   "calls": 9114,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 148.79,
+   "hot_phase": "pakhotplug2/frontend",
+   "phases": [
+    "pakhotplug/frontend2",
+    "attract/attract",
+    "bootstart/pakmgr",
+    "pakhotplug/load",
+    "race3p/frontend",
+    "race2p/frontend"
+   ],
+   "n_phases": 89,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "static",
+   "addr": "0x800064D4",
+   "name": "inflate_block",
+   "inventory_name": "inflate_block",
+   "subsystem": "inflate",
+   "class": "UNPORTED",
+   "source": "no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)",
+   "calls": 9114,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 148.79,
+   "hot_phase": "pakhotplug2/frontend",
+   "phases": [
+    "pakhotplug/frontend2",
+    "attract/attract",
+    "bootstart/pakmgr",
+    "pakhotplug/load",
+    "race3p/frontend",
+    "race2p/frontend"
+   ],
+   "n_phases": 89,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "static",
+   "addr": "0x80005D44",
+   "name": "inflate_dynamic",
+   "inventory_name": "inflate_dynamic",
+   "subsystem": "inflate",
+   "class": "UNPORTED",
+   "source": "no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)",
+   "calls": 9069,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 148.73,
+   "hot_phase": "pakhotplug2/frontend",
+   "phases": [
+    "pakhotplug/frontend2",
+    "attract/attract",
+    "bootstart/pakmgr",
+    "pakhotplug/load",
+    "race3p/frontend",
+    "race2p/frontend"
+   ],
+   "n_phases": 89,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -2161,27 +2204,52 @@
    "entered_by": "counter"
   },
   {
-   "image": "game",
-   "addr": "0x800AD4C8",
-   "name": "race_frame_edge_near",
-   "inventory_name": "func_800AD4C8",
-   "subsystem": "track",
-   "class": "E2E",
-   "source": "lane:gamecore/ported/hand/load10_adapters.c",
-   "calls": 4519856,
-   "feature": "restart_quit",
-   "impact": 4,
-   "score": 122.48,
-   "hot_phase": "race1p/race_again",
+   "image": "static",
+   "addr": "0x80004D50",
+   "name": "inflate_flush_window",
+   "inventory_name": "inflate_flush_window",
+   "subsystem": "inflate",
+   "class": "UNPORTED",
+   "source": "no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)",
+   "calls": 2059,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 129.42,
+   "hot_phase": "pakhotplug2/frontend",
    "phases": [
-    "race2p/race",
     "pakhotplug/frontend2",
-    "unlock/race",
-    "circuit/race",
-    "race1p/race",
-    "stunt4p/race"
+    "attract/attract",
+    "bootstart/pakmgr",
+    "battle2p/frontend",
+    "circuit/frontend",
+    "ghost/frontend"
    ],
-   "n_phases": 98,
+   "n_phases": 89,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "static",
+   "addr": "0x80006678",
+   "name": "inflate_loop",
+   "inventory_name": "inflate_loop",
+   "subsystem": "inflate",
+   "class": "UNPORTED",
+   "source": "no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)",
+   "calls": 2059,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 129.42,
+   "hot_phase": "pakhotplug2/frontend",
+   "phases": [
+    "pakhotplug/frontend2",
+    "attract/attract",
+    "bootstart/pakmgr",
+    "battle2p/frontend",
+    "circuit/frontend",
+    "ghost/frontend"
+   ],
+   "n_phases": 89,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -2207,6 +2275,26 @@
     "battle2p/frontend"
    ],
    "n_phases": 101,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x8039A448",
+   "name": "func_8039A448",
+   "inventory_name": "func_8039A448",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 894,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 118.55,
+   "hot_phase": "circuit/frontend",
+   "phases": [
+    "circuit/frontend"
+   ],
+   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -2257,6 +2345,48 @@
     "race1p/race"
    ],
    "n_phases": 161,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x803990D0",
+   "name": "func_803990D0",
+   "inventory_name": "func_803990D0",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 2733,
+   "feature": "pak_save",
+   "impact": 4,
+   "score": 106.48,
+   "hot_phase": "pakhotplug2/pakmgr",
+   "phases": [
+    "pakhotplug2/pakmgr",
+    "bootstart/pakmgr"
+   ],
+   "n_phases": 2,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x803A7918",
+   "name": "func_803A7918",
+   "inventory_name": "func_803A7918",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 2731,
+   "feature": "pak_save",
+   "impact": 4,
+   "score": 106.48,
+   "hot_phase": "pakhotplug2/pakmgr",
+   "phases": [
+    "pakhotplug2/pakmgr",
+    "bootstart/pakmgr"
+   ],
+   "n_phases": 2,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -2332,6 +2462,48 @@
     "ghost2/race"
    ],
    "n_phases": 162,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x80398E70",
+   "name": "func_80398E70",
+   "inventory_name": "func_80398E70",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 2264,
+   "feature": "pak_save",
+   "impact": 4,
+   "score": 104.52,
+   "hot_phase": "pakhotplug2/pakmgr",
+   "phases": [
+    "pakhotplug2/pakmgr",
+    "bootstart/pakmgr"
+   ],
+   "n_phases": 2,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x803A7620",
+   "name": "func_803A7620",
+   "inventory_name": "func_803A7620",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 2261,
+   "feature": "pak_save",
+   "impact": 4,
+   "score": 104.51,
+   "hot_phase": "pakhotplug2/pakmgr",
+   "phases": [
+    "pakhotplug2/pakmgr",
+    "bootstart/pakmgr"
+   ],
+   "n_phases": 2,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -2507,31 +2679,6 @@
     "ghost2/race2"
    ],
    "n_phases": 100,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x800AEB54",
-   "name": "race_frame_human_visibility",
-   "inventory_name": "camera_position_update",
-   "subsystem": "camera",
-   "class": "E2E",
-   "source": "lane:gamecore/ported/hand/load10_adapters.c",
-   "calls": 98347,
-   "feature": "battle",
-   "impact": 4,
-   "score": 95.88,
-   "hot_phase": "battle2p/battle_end",
-   "phases": [
-    "pakhotplug/frontend2",
-    "ghost2/race2",
-    "unlock/race",
-    "ghost/race",
-    "ghost2/race",
-    "circuit/race"
-   ],
-   "n_phases": 95,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -3111,6 +3258,68 @@
    "entered_by": "counter"
   },
   {
+   "image": "ovl1",
+   "addr": "0x803A7180",
+   "name": "func_803A7180",
+   "inventory_name": "func_803A7180",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 470,
+   "feature": "pak_save",
+   "impact": 4,
+   "score": 88.15,
+   "hot_phase": "bootstart/pakmgr",
+   "phases": [
+    "bootstart/pakmgr",
+    "pakhotplug2/pakmgr"
+   ],
+   "n_phases": 2,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x80398C3C",
+   "name": "func_80398C3C",
+   "inventory_name": "func_80398C3C",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 469,
+   "feature": "pak_save",
+   "impact": 4,
+   "score": 88.13,
+   "hot_phase": "bootstart/pakmgr",
+   "phases": [
+    "bootstart/pakmgr",
+    "pakhotplug2/pakmgr"
+   ],
+   "n_phases": 2,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x803968C0",
+   "name": "func_803968C0",
+   "inventory_name": "func_803968C0",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "inventory gamecore_state t3-validated-paths is stale: no port registered in production (docs/106 sec. 1)",
+   "calls": 458,
+   "feature": "pak_save",
+   "impact": 4,
+   "score": 87.88,
+   "hot_phase": "pakcreate/create_player",
+   "phases": [
+    "pakcreate/create_player"
+   ],
+   "n_phases": 1,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
    "image": "game",
    "addr": "0x800B4200",
    "name": "slot_state_setup",
@@ -3132,6 +3341,46 @@
     "race1p/race"
    ],
    "n_phases": 162,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x8039A4D4",
+   "name": "func_8039A4D4",
+   "inventory_name": "func_8039A4D4",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 82,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 87.57,
+   "hot_phase": "circuit/frontend",
+   "phases": [
+    "circuit/frontend"
+   ],
+   "n_phases": 1,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x8039C140",
+   "name": "func_8039C140",
+   "inventory_name": "func_8039C140",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 82,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 87.57,
+   "hot_phase": "circuit/frontend",
+   "phases": [
+    "circuit/frontend"
+   ],
+   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -3207,31 +3456,6 @@
     "battle2p/pause_quit"
    ],
    "n_phases": 45,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x80096130",
-   "name": "race_load_slot_release",
-   "inventory_name": "func_80096130",
-   "subsystem": "audio",
-   "class": "E2E",
-   "source": "lane:gamecore/ported/hand/snapfree_adapters.c",
-   "calls": 1923,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 85.68,
-   "hot_phase": "pakhotplug2/frontend",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug/load",
-    "ghost2/results",
-    "race2p/frontend"
-   ],
-   "n_phases": 87,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -3382,56 +3606,6 @@
     "pakhotplug/hotplug_menu"
    ],
    "n_phases": 37,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x80004D98",
-   "name": "huft_build",
-   "inventory_name": "huft_build",
-   "subsystem": "inflate",
-   "class": "LANE",
-   "source": "docs/072 inflate endpoints",
-   "calls": 27297,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 81.54,
-   "hot_phase": "pakhotplug2/frontend",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug/load",
-    "race3p/frontend",
-    "race2p/frontend"
-   ],
-   "n_phases": 89,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x800066D4",
-   "name": "inflate_read_bits",
-   "inventory_name": "inflate_read_bits",
-   "subsystem": "inflate",
-   "class": "LANE",
-   "source": "docs/072 inflate endpoints",
-   "calls": 25250,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 81.03,
-   "hot_phase": "pakhotplug2/frontend",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug/load",
-    "race2p/frontend",
-    "race4p/frontend"
-   ],
-   "n_phases": 89,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -3736,6 +3910,31 @@
    "entered_by": "counter"
   },
   {
+   "image": "static",
+   "addr": "0x80005B7C",
+   "name": "inflate_fixed",
+   "inventory_name": "inflate_fixed",
+   "subsystem": "inflate",
+   "class": "UNPORTED",
+   "source": "no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)",
+   "calls": 45,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 79.88,
+   "hot_phase": "cheats/frontend2",
+   "phases": [
+    "cheats/frontend2",
+    "unlock/frontend2",
+    "battle2p/frontend",
+    "circuit/frontend",
+    "ghost/frontend",
+    "ghost2/frontend"
+   ],
+   "n_phases": 24,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
    "image": "game",
    "addr": "0x80096734",
    "name": "entity_lod_select",
@@ -3907,31 +4106,6 @@
     "ghost2/race"
    ],
    "n_phases": 162,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x80004D6C",
-   "name": "huft_alloc",
-   "inventory_name": "huft_alloc",
-   "subsystem": "inflate",
-   "class": "LANE",
-   "source": "docs/072 inflate endpoints",
-   "calls": 366091,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 78.76,
-   "hot_phase": "bootstart/pakmgr_exit",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug/load",
-    "race3p/frontend",
-    "race2p/frontend"
-   ],
-   "n_phases": 89,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -4137,31 +4311,6 @@
   },
   {
    "image": "game",
-   "addr": "0x80100E58",
-   "name": "results_standings_race_draw",
-   "inventory_name": "func_80100E58",
-   "subsystem": "unknown",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptres.c",
-   "calls": 10370,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 75.24,
-   "hot_phase": "noexp/after",
-   "phases": [
-    "cheats/pause_quit",
-    "noexp/pause_quit",
-    "pakcreate/pause_quit",
-    "race1p/pause_quit",
-    "unlock/results",
-    "circuit/results"
-   ],
-   "n_phases": 15,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
    "addr": "0x80091874",
    "name": "entity_anim_texture",
    "inventory_name": "entity_anim_texture",
@@ -4207,81 +4356,6 @@
     "race3p/race"
    ],
    "n_phases": 51,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x80005464",
-   "name": "inflate_free_window",
-   "inventory_name": "inflate_free_window",
-   "subsystem": "inflate",
-   "class": "LANE",
-   "source": "docs/072 inflate endpoints",
-   "calls": 9114,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 74.4,
-   "hot_phase": "pakhotplug2/frontend",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug/load",
-    "race3p/frontend",
-    "race2p/frontend"
-   ],
-   "n_phases": 89,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x800064D4",
-   "name": "inflate_block",
-   "inventory_name": "inflate_block",
-   "subsystem": "inflate",
-   "class": "LANE",
-   "source": "docs/072 inflate endpoints",
-   "calls": 9114,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 74.4,
-   "hot_phase": "pakhotplug2/frontend",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug/load",
-    "race3p/frontend",
-    "race2p/frontend"
-   ],
-   "n_phases": 89,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x80005D44",
-   "name": "inflate_dynamic",
-   "inventory_name": "inflate_dynamic",
-   "subsystem": "inflate",
-   "class": "LANE",
-   "source": "docs/072 inflate endpoints",
-   "calls": 9069,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 74.36,
-   "hot_phase": "pakhotplug2/frontend",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug/load",
-    "race3p/frontend",
-    "race2p/frontend"
-   ],
-   "n_phases": 89,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -4587,31 +4661,6 @@
   },
   {
    "image": "game",
-   "addr": "0x800BB9B0",
-   "name": "race_load_venue",
-   "inventory_name": "func_800BB9B0",
-   "subsystem": "unknown",
-   "class": "E2E",
-   "source": "lane:gamecore/ported/hand/snapfree_adapters.c",
-   "calls": 2336,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 69.9,
-   "hot_phase": "bootstart/pakmgr_exit",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug/load",
-    "race2p/frontend",
-    "race3p/frontend"
-   ],
-   "n_phases": 77,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
    "addr": "0x80097470",
    "name": "audio_dma_sync",
    "inventory_name": "audio_dma_sync",
@@ -4643,31 +4692,6 @@
    "subsystem": "physics",
    "class": "VACUOUS",
    "source": "report:wave1",
-   "calls": 275,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 68.82,
-   "hot_phase": "noexp/frontend",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug2/pakmgr",
-    "attract/boot",
-    "battle2p/boot"
-   ],
-   "n_phases": 69,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x800A5BB8",
-   "name": "race_load_slots_reset",
-   "inventory_name": "tire_compound_set",
-   "subsystem": "physics",
-   "class": "E2E",
-   "source": "lane:gamecore/ported/hand/snapfree_adapters.c",
    "calls": 275,
    "feature": "frontend_menus",
    "impact": 5,
@@ -4732,81 +4756,6 @@
     "pakhotplug/frontend2"
    ],
    "n_phases": 21,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x80004D50",
-   "name": "inflate_flush_window",
-   "inventory_name": "inflate_flush_window",
-   "subsystem": "inflate",
-   "class": "LANE",
-   "source": "docs/072 inflate endpoints",
-   "calls": 2059,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 64.71,
-   "hot_phase": "pakhotplug2/frontend",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "battle2p/frontend",
-    "circuit/frontend",
-    "ghost/frontend"
-   ],
-   "n_phases": 89,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x80006678",
-   "name": "inflate_loop",
-   "inventory_name": "inflate_loop",
-   "subsystem": "inflate",
-   "class": "LANE",
-   "source": "docs/072 inflate endpoints",
-   "calls": 2059,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 64.71,
-   "hot_phase": "pakhotplug2/frontend",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "battle2p/frontend",
-    "circuit/frontend",
-    "ghost/frontend"
-   ],
-   "n_phases": 89,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x80006814",
-   "name": "inflate_entry",
-   "inventory_name": "inflate_entry",
-   "subsystem": "inflate",
-   "class": "LANE",
-   "source": "lane:docs/072-boot-main-loop.md:156",
-   "calls": 2058,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 64.7,
-   "hot_phase": "pakhotplug2/frontend",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "battle2p/frontend",
-    "circuit/frontend",
-    "ghost/frontend"
-   ],
-   "n_phases": 89,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -4899,6 +4848,26 @@
    "entered_by": "counter"
   },
   {
+   "image": "ovl1",
+   "addr": "0x803AC330",
+   "name": "func_803AC330",
+   "inventory_name": "func_803AC330",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 20740,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 63.8,
+   "hot_phase": "totals/totals",
+   "phases": [
+    "totals/totals"
+   ],
+   "n_phases": 1,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
    "image": "static",
    "addr": "0x800148F8",
    "name": "func_800148F8",
@@ -4974,27 +4943,90 @@
    "entered_by": "counter"
   },
   {
-   "image": "static",
-   "addr": "0x80004AFC",
-   "name": "lzss_decode",
-   "inventory_name": "lzss_decode",
-   "subsystem": "audio",
-   "class": "LANE",
-   "source": "lane:docs/072-boot-main-loop.md:156",
-   "calls": 1052,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 60.34,
-   "hot_phase": "battle2p/frontend",
+   "image": "ovl1",
+   "addr": "0x803930B8",
+   "name": "func_803930B8",
+   "inventory_name": "func_803930B8",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 10978,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 60.49,
+   "hot_phase": "totals/totals",
    "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug/load",
-    "stunt4p/frontend",
-    "battle2p/frontend"
+    "totals/totals",
+    "options/records",
+    "totals/frontend"
    ],
-   "n_phases": 101,
+   "n_phases": 3,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x803923B0",
+   "name": "func_803923B0",
+   "inventory_name": "func_803923B0",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 10975,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 60.49,
+   "hot_phase": "totals/totals",
+   "phases": [
+    "totals/totals",
+    "options/records",
+    "totals/frontend"
+   ],
+   "n_phases": 3,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x80394058",
+   "name": "func_80394058",
+   "inventory_name": "func_80394058",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 10975,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 60.49,
+   "hot_phase": "totals/totals",
+   "phases": [
+    "totals/totals",
+    "options/records",
+    "totals/frontend"
+   ],
+   "n_phases": 3,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x803AD57C",
+   "name": "func_803AD57C",
+   "inventory_name": "func_803AD57C",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 10974,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 60.48,
+   "hot_phase": "totals/totals",
+   "phases": [
+    "totals/totals",
+    "options/records",
+    "totals/frontend"
+   ],
+   "n_phases": 3,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -5020,26 +5052,6 @@
     "cheats/load"
    ],
    "n_phases": 86,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039A448",
-   "name": "fe_cir_row_ok",
-   "inventory_name": "func_8039A448",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptcir.c",
-   "calls": 894,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 59.28,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -5219,31 +5231,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "game",
-   "addr": "0x8008AD48",
-   "name": "race_load_cmp_name4",
-   "inventory_name": "pointer_offset_wrapper",
-   "subsystem": "game_loop",
-   "class": "E2E",
-   "source": "lane:gamecore/ported/hand/snapfree_adapters.c",
-   "calls": 71,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 57.15,
-   "hot_phase": "stunt/frontend",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug/load",
-    "battle2p/frontend",
-    "stunt/frontend"
-   ],
-   "n_phases": 50,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "static",
    "addr": "0x8001B9F8",
    "name": "func_8001B9F8",
@@ -5395,22 +5382,21 @@
   },
   {
    "image": "ovl1",
-   "addr": "0x80398BF0",
-   "name": "fe_pak_note_find",
-   "inventory_name": "func_80398BF0",
+   "addr": "0x803ACD5C",
+   "name": "func_803ACD5C",
+   "inventory_name": "func_803ACD5C",
    "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 3764,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 54.91,
-   "hot_phase": "bootstart/pakmgr",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 3712,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 54.84,
+   "hot_phase": "totals/totals",
    "phases": [
-    "bootstart/pakmgr",
-    "pakhotplug2/pakmgr"
+    "totals/totals"
    ],
-   "n_phases": 2,
+   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -5491,43 +5477,41 @@
   },
   {
    "image": "ovl1",
-   "addr": "0x803990D0",
-   "name": "fe_pak_screen",
-   "inventory_name": "func_803990D0",
+   "addr": "0x803ACF5C",
+   "name": "func_803ACF5C",
+   "inventory_name": "func_803ACF5C",
    "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 2733,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 53.24,
-   "hot_phase": "pakhotplug2/pakmgr",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 3168,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 54.01,
+   "hot_phase": "totals/totals",
    "phases": [
-    "pakhotplug2/pakmgr",
-    "bootstart/pakmgr"
+    "totals/totals"
    ],
-   "n_phases": 2,
+   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
   {
    "image": "ovl1",
-   "addr": "0x803A7918",
-   "name": "fe_pak_draw",
-   "inventory_name": "func_803A7918",
+   "addr": "0x803AD0D4",
+   "name": "func_803AD0D4",
+   "inventory_name": "func_803AD0D4",
    "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 2731,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 53.24,
-   "hot_phase": "pakhotplug2/pakmgr",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 2450,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 52.67,
+   "hot_phase": "totals/totals",
    "phases": [
-    "pakhotplug2/pakmgr",
-    "bootstart/pakmgr"
+    "totals/totals"
    ],
-   "n_phases": 2,
+   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -5553,48 +5537,6 @@
     "race3p/frontend"
    ],
    "n_phases": 77,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x80398E70",
-   "name": "fe_pak_ctrl_input",
-   "inventory_name": "func_80398E70",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 2264,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 52.26,
-   "hot_phase": "pakhotplug2/pakmgr",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "bootstart/pakmgr"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803A7620",
-   "name": "fe_pak_draw_ctrls",
-   "inventory_name": "func_803A7620",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 2261,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 52.25,
-   "hot_phase": "pakhotplug2/pakmgr",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "bootstart/pakmgr"
-   ],
-   "n_phases": 2,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -5874,6 +5816,28 @@
    "entered_by": "counter"
   },
   {
+   "image": "game",
+   "addr": "0x800A1DD4",
+   "name": "func_800A1DD4",
+   "inventory_name": "func_800A1DD4",
+   "subsystem": "modes",
+   "class": "UNPORTED",
+   "source": "inventory gamecore_state validated is stale: no port registered in production (docs/106 sec. 1)",
+   "calls": 9,
+   "feature": "pak_save",
+   "impact": 4,
+   "score": 48.0,
+   "hot_phase": "pakcreate/create_player",
+   "phases": [
+    "pakcreate/mode",
+    "pakcreate/create_player",
+    "pakcreate/pause_quit"
+   ],
+   "n_phases": 3,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
    "image": "static",
    "addr": "0x8000E850",
    "name": "__osPfsSelectBank",
@@ -5974,31 +5938,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "game",
-   "addr": "0x80102F30",
-   "name": "results_laptimes_draw",
-   "inventory_name": "func_80102F30",
-   "subsystem": "unknown",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptres.c",
-   "calls": 16584,
-   "feature": "ghost_race",
-   "impact": 3,
-   "score": 46.98,
-   "hot_phase": "ghost/results",
-   "phases": [
-    "battle2p/pause_quit",
-    "cheats/pause_quit",
-    "noexp/pause_quit",
-    "pakcreate/pause_quit",
-    "practice/pause_quit",
-    "race1p/pause_quit"
-   ],
-   "n_phases": 20,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "static",
    "addr": "0x800164D0",
    "name": "func_800164D0",
@@ -6049,27 +5988,90 @@
    "entered_by": "counter"
   },
   {
+   "image": "ovl1",
+   "addr": "0x8039338C",
+   "name": "func_8039338C",
+   "inventory_name": "func_8039338C",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 673,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 45.94,
+   "hot_phase": "options/records",
+   "phases": [
+    "options/records",
+    "totals/totals",
+    "totals/frontend"
+   ],
+   "n_phases": 3,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x803915E8",
+   "name": "func_803915E8",
+   "inventory_name": "func_803915E8",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 672,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 45.94,
+   "hot_phase": "options/records",
+   "phases": [
+    "options/records",
+    "totals/totals",
+    "totals/frontend"
+   ],
+   "n_phases": 3,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x803AA3D8",
+   "name": "func_803AA3D8",
+   "inventory_name": "func_803AA3D8",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 672,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 45.94,
+   "hot_phase": "options/records",
+   "phases": [
+    "options/records",
+    "totals/totals",
+    "totals/frontend"
+   ],
+   "n_phases": 3,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
    "image": "game",
-   "addr": "0x800F6AB8",
-   "name": "race_load_ghosts",
-   "inventory_name": "props_render",
-   "subsystem": "render",
-   "class": "E2E",
-   "source": "lane:gamecore/ported/hand/snapfree_adapters.c",
-   "calls": 72,
+   "addr": "0x800A1C6C",
+   "name": "func_800A1C6C",
+   "inventory_name": "func_800A1C6C",
+   "subsystem": "modes",
+   "class": "UNPORTED",
+   "source": "inventory gamecore_state validated is stale: no port registered in production (docs/106 sec. 1)",
+   "calls": 7,
    "feature": "pak_save",
    "impact": 4,
-   "score": 45.81,
-   "hot_phase": "bootstart/pakmgr_exit",
+   "score": 45.67,
+   "hot_phase": "pakcreate/create_player",
    "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "bootstart/pakmgr",
-    "pakhotplug/load",
-    "attract/boot",
-    "battle2p/boot"
+    "pakcreate/mode",
+    "pakcreate/create_player",
+    "pakcreate/pause_quit"
    ],
-   "n_phases": 54,
+   "n_phases": 3,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -6120,6 +6122,26 @@
     "ghost2/race"
    ],
    "n_phases": 7,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x803ACA94",
+   "name": "func_803ACA94",
+   "inventory_name": "func_803ACA94",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 620,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 45.52,
+   "hot_phase": "totals/totals",
+   "phases": [
+    "totals/totals"
+   ],
+   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -6200,6 +6222,28 @@
   },
   {
    "image": "game",
+   "addr": "0x800A2378",
+   "name": "MaxPathZeroControls",
+   "inventory_name": "MaxPathZeroControls",
+   "subsystem": "ai",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 6,
+   "feature": "pak_save",
+   "impact": 4,
+   "score": 44.28,
+   "hot_phase": "pakcreate/create_player",
+   "phases": [
+    "pakcreate/pause_quit",
+    "pakcreate/create_player",
+    "pakcreate/mode"
+   ],
+   "n_phases": 3,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "game",
    "addr": "0x800BB140",
    "name": "audio_interrupt_handler",
    "inventory_name": "audio_interrupt_handler",
@@ -6220,68 +6264,6 @@
     "stunt/frontend"
    ],
    "n_phases": 52,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803A7180",
-   "name": "fe_pak_draw_notes",
-   "inventory_name": "func_803A7180",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 470,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 44.08,
-   "hot_phase": "bootstart/pakmgr",
-   "phases": [
-    "bootstart/pakmgr",
-    "pakhotplug2/pakmgr"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x80398C3C",
-   "name": "fe_pak_list_input",
-   "inventory_name": "func_80398C3C",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 469,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 44.07,
-   "hot_phase": "bootstart/pakmgr",
-   "phases": [
-    "bootstart/pakmgr",
-    "pakhotplug2/pakmgr"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803968C0",
-   "name": "func_803968C0",
-   "inventory_name": "func_803968C0",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "inventory gamecore_state (stale; no registry entry)",
-   "calls": 458,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 43.94,
-   "hot_phase": "pakcreate/create_player",
-   "phases": [
-    "pakcreate/create_player"
-   ],
-   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -6332,46 +6314,6 @@
     "stunt/stunt"
    ],
    "n_phases": 67,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039A4D4",
-   "name": "fe_cir_models",
-   "inventory_name": "func_8039A4D4",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptcir.c",
-   "calls": 82,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 43.79,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039C140",
-   "name": "fe_cir_screen",
-   "inventory_name": "func_8039C140",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptcir.c",
-   "calls": 82,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 43.79,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -6759,56 +6701,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "static",
-   "addr": "0x80005B7C",
-   "name": "inflate_fixed",
-   "inventory_name": "inflate_fixed",
-   "subsystem": "inflate",
-   "class": "LANE",
-   "source": "docs/072 inflate endpoints",
-   "calls": 45,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 39.94,
-   "hot_phase": "cheats/frontend2",
-   "phases": [
-    "cheats/frontend2",
-    "unlock/frontend2",
-    "battle2p/frontend",
-    "circuit/frontend",
-    "ghost/frontend",
-    "ghost2/frontend"
-   ],
-   "n_phases": 24,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x80010110",
-   "name": "osYieldThread",
-   "inventory_name": "osYieldThread",
-   "subsystem": "libultra",
-   "class": "LANE",
-   "source": "lane:gamecore/ported/hand/audio_adapters.c",
-   "calls": 451077,
-   "feature": "expansion_pak",
-   "impact": 2,
-   "score": 39.93,
-   "hot_phase": "noexp/race",
-   "phases": [
-    "totals/totals",
-    "pakhotplug/frontend2",
-    "unlock/race",
-    "race2p/race",
-    "circuit/race",
-    "ghost2/race2"
-   ],
-   "n_phases": 162,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800D63EC",
    "name": "func_800D63EC",
@@ -6830,6 +6722,26 @@
     "battle2p/frontend"
    ],
    "n_phases": 28,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x80392F28",
+   "name": "func_80392F28",
+   "inventory_name": "func_80392F28",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 199,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 39.61,
+   "hot_phase": "totals/totals",
+   "phases": [
+    "totals/totals"
+   ],
+   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -6880,6 +6792,106 @@
     "noexp/frontend"
    ],
    "n_phases": 23,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x8039B00C",
+   "name": "func_8039B00C",
+   "inventory_name": "func_8039B00C",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 1,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 39.03,
+   "hot_phase": "circuit/frontend",
+   "phases": [
+    "circuit/frontend"
+   ],
+   "n_phases": 1,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x8039B120",
+   "name": "unl_circuit_progress",
+   "inventory_name": "func_8039B120",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "stale claim docs/054-unlocks-cheats.md:34: port not registered in production (docs/106 sec. 1)",
+   "calls": 1,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 39.03,
+   "hot_phase": "circuit/frontend",
+   "phases": [
+    "circuit/frontend"
+   ],
+   "n_phases": 1,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x8039B560",
+   "name": "func_8039B560",
+   "inventory_name": "func_8039B560",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 1,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 39.03,
+   "hot_phase": "circuit/frontend",
+   "phases": [
+    "circuit/frontend"
+   ],
+   "n_phases": 1,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x8039BB80",
+   "name": "func_8039BB80",
+   "inventory_name": "func_8039BB80",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 1,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 39.03,
+   "hot_phase": "circuit/frontend",
+   "phases": [
+    "circuit/frontend"
+   ],
+   "n_phases": 1,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "ovl1",
+   "addr": "0x8039BE48",
+   "name": "func_8039BE48",
+   "inventory_name": "func_8039BE48",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 1,
+   "feature": "frontend_menus",
+   "impact": 5,
+   "score": 39.03,
+   "hot_phase": "circuit/frontend",
+   "phases": [
+    "circuit/frontend"
+   ],
+   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -7644,26 +7656,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "ovl1",
-   "addr": "0x803AC330",
-   "name": "fe_records_time",
-   "inventory_name": "func_803AC330",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpg.c",
-   "calls": 20740,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 31.9,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "static",
    "addr": "0x8001729C",
    "name": "func_8001729C",
@@ -7860,116 +7852,6 @@
     "ghost2/race"
    ],
    "n_phases": 161,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x80393004",
-   "name": "fe_rec_rows",
-   "inventory_name": "func_80393004",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptrec.c",
-   "calls": 10986,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 30.25,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals",
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803930B8",
-   "name": "fe_rec_pak_counts",
-   "inventory_name": "func_803930B8",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptrec.c",
-   "calls": 10978,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 30.24,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals",
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803923B0",
-   "name": "fe_rec_draw",
-   "inventory_name": "func_803923B0",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptrec.c",
-   "calls": 10975,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 30.24,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals",
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x80394058",
-   "name": "fe_rec_screen",
-   "inventory_name": "func_80394058",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptrec.c",
-   "calls": 10975,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 30.24,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals",
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803AD57C",
-   "name": "fe_records_page",
-   "inventory_name": "func_803AD57C",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpg.c",
-   "calls": 10974,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 30.24,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals",
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -8485,26 +8367,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "ovl1",
-   "addr": "0x803ACD5C",
-   "name": "fe_records_counts",
-   "inventory_name": "func_803ACD5C",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpg.c",
-   "calls": 3712,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 27.42,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800DED78",
    "name": "func_800DED78",
@@ -8555,26 +8417,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "ovl1",
-   "addr": "0x803ACF5C",
-   "name": "fe_records_laps",
-   "inventory_name": "func_803ACF5C",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpg.c",
-   "calls": 3168,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 27.01,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x8008C768",
    "name": "func_8008C768",
@@ -8601,31 +8443,6 @@
   },
   {
    "image": "game",
-   "addr": "0x800D510C",
-   "name": "ghost_race_setup",
-   "inventory_name": "ghost_race_setup",
-   "subsystem": "race",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 16,
-   "feature": "restart_quit",
-   "impact": 4,
-   "score": 26.77,
-   "hot_phase": "stunt4p/pause_quit",
-   "phases": [
-    "battle2p/pause_quit",
-    "cheats/pause_quit",
-    "circuit/race",
-    "ghost/race",
-    "ghost2/race",
-    "ghost2/race2"
-   ],
-   "n_phases": 16,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
    "addr": "0x800F5F90",
    "name": "track_texture_load",
    "inventory_name": "track_texture_load",
@@ -8646,6 +8463,27 @@
     "ghost2/race2"
    ],
    "n_phases": 16,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
+   "image": "game",
+   "addr": "0x8010DCFC",
+   "name": "func_8010DCFC",
+   "inventory_name": "func_8010DCFC",
+   "subsystem": "ai",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 2,
+   "feature": "attract_demo",
+   "impact": 3,
+   "score": 26.59,
+   "hot_phase": "attract/attract",
+   "phases": [
+    "attract/attract",
+    "pakhotplug/frontend2"
+   ],
+   "n_phases": 2,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -8696,26 +8534,6 @@
     "ghost/finish"
    ],
    "n_phases": 11,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803AD0D4",
-   "name": "fe_records_totals",
-   "inventory_name": "func_803AD0D4",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpg.c",
-   "calls": 2450,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 26.34,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -9031,27 +8849,6 @@
     "ghost2/race2"
    ],
    "n_phases": 64,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x80398B40",
-   "name": "fe_pak_set_page",
-   "inventory_name": "func_80398B40",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 13,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 25.75,
-   "hot_phase": "pakhotplug2/pakmgr",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "bootstart/pakmgr"
-   ],
-   "n_phases": 2,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -9485,28 +9282,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "game",
-   "addr": "0x800A1DD4",
-   "name": "func_800A1DD4",
-   "inventory_name": "func_800A1DD4",
-   "subsystem": "modes",
-   "class": "LANE",
-   "source": "inventory gamecore_state (stale; no registry entry)",
-   "calls": 9,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 24.0,
-   "hot_phase": "pakcreate/create_player",
-   "phases": [
-    "pakcreate/mode",
-    "pakcreate/create_player",
-    "pakcreate/pause_quit"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "static",
    "addr": "0x8000F2D0",
    "name": "osPfsReadWriteFile_pages",
@@ -9808,114 +9583,6 @@
   },
   {
    "image": "ovl1",
-   "addr": "0x8039338C",
-   "name": "fe_rec_records_input",
-   "inventory_name": "func_8039338C",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptrec.c",
-   "calls": 673,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 22.97,
-   "hot_phase": "options/records",
-   "phases": [
-    "options/records",
-    "totals/totals",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803915E8",
-   "name": "fe_rec_records_draw",
-   "inventory_name": "func_803915E8",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptrec.c",
-   "calls": 672,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 22.97,
-   "hot_phase": "options/records",
-   "phases": [
-    "options/records",
-    "totals/totals",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803AA3D8",
-   "name": "fe_records_list",
-   "inventory_name": "func_803AA3D8",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpg.c",
-   "calls": 672,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 22.97,
-   "hot_phase": "options/records",
-   "phases": [
-    "options/records",
-    "totals/totals",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x800A1C6C",
-   "name": "func_800A1C6C",
-   "inventory_name": "func_800A1C6C",
-   "subsystem": "modes",
-   "class": "LANE",
-   "source": "inventory gamecore_state (stale; no registry entry)",
-   "calls": 7,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 22.84,
-   "hot_phase": "pakcreate/create_player",
-   "phases": [
-    "pakcreate/mode",
-    "pakcreate/create_player",
-    "pakcreate/pause_quit"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803ACA94",
-   "name": "fe_records_stats",
-   "inventory_name": "func_803ACA94",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpg.c",
-   "calls": 620,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 22.76,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
    "addr": "0x8039E444",
    "name": "fe_car_stats",
    "inventory_name": "func_8039E444",
@@ -9961,28 +9628,6 @@
     "pakhotplug2/frontend"
    ],
    "n_phases": 12,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x800A2378",
-   "name": "MaxPathZeroControls",
-   "inventory_name": "MaxPathZeroControls",
-   "subsystem": "ai",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 6,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 22.14,
-   "hot_phase": "pakcreate/create_player",
-   "phases": [
-    "pakcreate/pause_quit",
-    "pakcreate/create_player",
-    "pakcreate/mode"
-   ],
-   "n_phases": 3,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -10134,6 +9779,28 @@
    "entered_by": "counter"
   },
   {
+   "image": "ovl1",
+   "addr": "0x803931C0",
+   "name": "func_803931C0",
+   "inventory_name": "func_803931C0",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 4,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 20.39,
+   "hot_phase": "options/records",
+   "phases": [
+    "totals/totals",
+    "options/records",
+    "totals/frontend"
+   ],
+   "n_phases": 3,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
    "image": "static",
    "addr": "0x8000AEC4",
    "name": "osPfsGetFileSize",
@@ -10202,126 +9869,6 @@
     "attract/boot"
    ],
    "n_phases": 70,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x80392F28",
-   "name": "fe_rec_page_kind",
-   "inventory_name": "func_80392F28",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptrec.c",
-   "calls": 199,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 19.81,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039B00C",
-   "name": "fe_cir_leave",
-   "inventory_name": "func_8039B00C",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptcir.c",
-   "calls": 1,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 19.52,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039B120",
-   "name": "unl_circuit_progress",
-   "inventory_name": "func_8039B120",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:docs/054-unlocks-cheats.md:34",
-   "calls": 1,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 19.52,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039B560",
-   "name": "fe_cir_build",
-   "inventory_name": "func_8039B560",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptcir.c",
-   "calls": 1,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 19.52,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039BB80",
-   "name": "fe_cir_layout",
-   "inventory_name": "func_8039BB80",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptcir.c",
-   "calls": 1,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 19.52,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039BE48",
-   "name": "fe_cir_setup",
-   "inventory_name": "func_8039BE48",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptcir.c",
-   "calls": 1,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 19.52,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -10561,31 +10108,6 @@
     "rumble/boot"
    ],
    "n_phases": 6,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x800049F0",
-   "name": "__setfpcsr",
-   "inventory_name": "__setfpcsr",
-   "subsystem": "unknown",
-   "class": "LANE",
-   "source": "lane:docs/072-boot-main-loop.md:156",
-   "calls": 84,
-   "feature": "reset_button",
-   "impact": 2,
-   "score": 17.58,
-   "hot_phase": "resetbtn/reset_hard",
-   "phases": [
-    "attract/boot",
-    "battle2p/boot",
-    "bootstart/boot",
-    "cheats/boot",
-    "circuit/boot",
-    "ghost/boot"
-   ],
-   "n_phases": 28,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -10905,6 +10427,26 @@
    "entered_by": "counter"
   },
   {
+   "image": "ovl1",
+   "addr": "0x803932E4",
+   "name": "func_803932E4",
+   "inventory_name": "func_803932E4",
+   "subsystem": "frontend",
+   "class": "UNPORTED",
+   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
+   "calls": 1,
+   "feature": "records_stats",
+   "impact": 2,
+   "score": 15.61,
+   "hot_phase": "options/records",
+   "phases": [
+    "options/records"
+   ],
+   "n_phases": 1,
+   "reachable": true,
+   "entered_by": "counter"
+  },
+  {
    "image": "static",
    "addr": "0x8000A970",
    "name": "osPfsReadWriteFile",
@@ -11038,24 +10580,6 @@
    "n_phases": 97,
    "reachable": true,
    "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x800E7808",
-   "name": "render_thread_entry",
-   "inventory_name": "render_thread_entry",
-   "subsystem": "render",
-   "class": "LANE",
-   "source": "lane:docs/072-boot-main-loop.md:156",
-   "calls": 0,
-   "feature": "track_world",
-   "impact": 5,
-   "score": 15.0,
-   "hot_phase": "blind-spot",
-   "phases": [],
-   "n_phases": 0,
-   "reachable": true,
-   "entered_by": "blind-spot (docs/083 class f)"
   },
   {
    "image": "game",
@@ -11542,27 +11066,6 @@
   },
   {
    "image": "game",
-   "addr": "0x8010DCFC",
-   "name": "mines_object_hit",
-   "inventory_name": "func_8010DCFC",
-   "subsystem": "ai",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 2,
-   "feature": "attract_demo",
-   "impact": 3,
-   "score": 13.29,
-   "hot_phase": "attract/attract",
-   "phases": [
-    "attract/attract",
-    "pakhotplug/frontend2"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
    "addr": "0x800DABDC",
    "name": "replay_save_prompt",
    "inventory_name": "replay_save_prompt",
@@ -11884,24 +11387,6 @@
    "entered_by": "blind-spot (docs/083 class f)"
   },
   {
-   "image": "static",
-   "addr": "0x800024FC",
-   "name": "audio_thread_entry",
-   "inventory_name": "audio_thread_entry",
-   "subsystem": "audio",
-   "class": "LANE",
-   "source": "lane:docs/072-boot-main-loop.md:156",
-   "calls": 0,
-   "feature": "music",
-   "impact": 4,
-   "score": 12.0,
-   "hot_phase": "blind-spot",
-   "phases": [],
-   "n_phases": 0,
-   "reachable": true,
-   "entered_by": "blind-spot (docs/083 class f)"
-  },
-  {
    "image": "game",
    "addr": "0x800E1F80",
    "name": "func_800E1F80",
@@ -12198,28 +11683,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "ovl1",
-   "addr": "0x803931C0",
-   "name": "fe_rec_page",
-   "inventory_name": "func_803931C0",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptrec.c",
-   "calls": 4,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 10.19,
-   "hot_phase": "options/records",
-   "phases": [
-    "totals/totals",
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800F769C",
    "name": "func_800F769C",
@@ -12280,48 +11743,6 @@
    "phases": [
     "noexp/frontend",
     "noexp/boot"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x80393B3C",
-   "name": "fe_rec_setup",
-   "inventory_name": "func_80393B3C",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptrec.c",
-   "calls": 2,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 8.86,
-   "hot_phase": "options/records",
-   "phases": [
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "static",
-   "addr": "0x80001E58",
-   "name": "apply_display_mode",
-   "inventory_name": "apply_display_mode",
-   "subsystem": "render",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 2,
-   "feature": "reset_button",
-   "impact": 2,
-   "score": 8.86,
-   "hot_phase": "resetbtn/reset_race",
-   "phases": [
-    "resetbtn/reset_race",
-    "resetbtn/reset_menu"
    ],
    "n_phases": 2,
    "reachable": true,
@@ -12403,20 +11824,20 @@
    "entered_by": "counter"
   },
   {
-   "image": "ovl1",
-   "addr": "0x803932E4",
-   "name": "fe_rec_leave",
-   "inventory_name": "func_803932E4",
-   "subsystem": "frontend",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptrec.c",
+   "image": "static",
+   "addr": "0x8000697C",
+   "name": "inflate_entry_alt",
+   "inventory_name": "inflate_entry_alt",
+   "subsystem": "inflate",
+   "class": "UNPORTED",
+   "source": "no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)",
    "calls": 1,
-   "feature": "records_stats",
-   "impact": 2,
+   "feature": "-",
+   "impact": 1,
    "score": 7.81,
-   "hot_phase": "options/records",
+   "hot_phase": "ghost2/results",
    "phases": [
-    "options/records"
+    "ghost2/results"
    ],
    "n_phases": 1,
    "reachable": true,
@@ -12732,26 +12153,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "static",
-   "addr": "0x8000697C",
-   "name": "inflate_entry_alt",
-   "inventory_name": "inflate_entry_alt",
-   "subsystem": "inflate",
-   "class": "LANE",
-   "source": "docs/072 inflate endpoints",
-   "calls": 1,
-   "feature": "-",
-   "impact": 1,
-   "score": 3.9,
-   "hot_phase": "ghost2/results",
-   "phases": [
-    "ghost2/results"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800D6E7C",
    "name": "drone_collision_avoid",
@@ -12770,114 +12171,6 @@
    "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x800AC75C",
-   "name": "brake_force_apply",
-   "inventory_name": "brake_force_apply",
-   "subsystem": "unknown",
-   "class": "LANE",
-   "source": "lane:docs/072-boot-main-loop.md:156",
-   "calls": 0,
-   "feature": "-",
-   "impact": 1,
-   "score": 3.0,
-   "hot_phase": "blind-spot",
-   "phases": [],
-   "n_phases": 0,
-   "reachable": true,
-   "entered_by": "blind-spot (docs/083 class f)"
-  },
-  {
-   "image": "static",
-   "addr": "0x80000400",
-   "name": "entrypoint",
-   "inventory_name": "entrypoint",
-   "subsystem": "boot_sched",
-   "class": "LANE",
-   "source": "lane:docs/072-boot-main-loop.md:156",
-   "calls": 0,
-   "feature": "-",
-   "impact": 1,
-   "score": 3.0,
-   "hot_phase": "blind-spot",
-   "phases": [],
-   "n_phases": 0,
-   "reachable": true,
-   "entered_by": "blind-spot (docs/083 class f)"
-  },
-  {
-   "image": "static",
-   "addr": "0x8000063C",
-   "name": "__scMain",
-   "inventory_name": "__scMain",
-   "subsystem": "boot_sched",
-   "class": "LANE",
-   "source": "lane:docs/072-boot-main-loop.md:157",
-   "calls": 0,
-   "feature": "-",
-   "impact": 1,
-   "score": 3.0,
-   "hot_phase": "blind-spot",
-   "phases": [],
-   "n_phases": 0,
-   "reachable": true,
-   "entered_by": "blind-spot (docs/083 class f)"
-  },
-  {
-   "image": "static",
-   "addr": "0x800020F0",
-   "name": "main",
-   "inventory_name": "main",
-   "subsystem": "boot_sched",
-   "class": "LANE",
-   "source": "lane:docs/072-boot-main-loop.md:156",
-   "calls": 0,
-   "feature": "-",
-   "impact": 1,
-   "score": 3.0,
-   "hot_phase": "blind-spot",
-   "phases": [],
-   "n_phases": 0,
-   "reachable": true,
-   "entered_by": "blind-spot (docs/083 class f)"
-  },
-  {
-   "image": "static",
-   "addr": "0x800021A4",
-   "name": "idle_thread_entry",
-   "inventory_name": "idle_thread_entry",
-   "subsystem": "boot_sched",
-   "class": "LANE",
-   "source": "lane:docs/072-boot-main-loop.md:156",
-   "calls": 0,
-   "feature": "-",
-   "impact": 1,
-   "score": 3.0,
-   "hot_phase": "blind-spot",
-   "phases": [],
-   "n_phases": 0,
-   "reachable": true,
-   "entered_by": "blind-spot (docs/083 class f)"
-  },
-  {
-   "image": "static",
-   "addr": "0x80002238",
-   "name": "game_init",
-   "inventory_name": "game_init",
-   "subsystem": "boot_sched",
-   "class": "LANE",
-   "source": "lane:docs/072-boot-main-loop.md:156",
-   "calls": 0,
-   "feature": "-",
-   "impact": 1,
-   "score": 3.0,
-   "hot_phase": "blind-spot",
-   "phases": [],
-   "n_phases": 0,
-   "reachable": true,
-   "entered_by": "blind-spot (docs/083 class f)"
   },
   {
    "image": "game",
@@ -13618,18 +12911,8 @@
  ],
  "attribution": {
   "shadowed_addresses": 59,
-  "weaker": [
-   "0x8009508C",
-   "0x80096130",
-   "0x800A5BB8",
-   "0x8008AD48"
-  ],
-  "weaker_entered": [
-   "0x8009508C",
-   "0x80096130",
-   "0x800A5BB8",
-   "0x8008AD48"
-  ]
+  "weaker": [],
+  "weaker_entered": []
  },
  "thin_evidence": {
   "total": 136,

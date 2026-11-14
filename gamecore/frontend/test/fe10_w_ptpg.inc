@@ -1,1 +1,9 @@
-/* fe10_ptpg.c: wrappers (prototype + R(name, call)) — lane b13a, docs/095 */
+/* fe10_ptpg.c: wrappers — lane b13a, docs/095 */
+/* batch 15 (docs/106 sec. 5): the draft entries, run through run_entry (fe10_w_ptrec.inc) */
+R(pgpage, return run_entry(fe10_ptpg_entries, 0x803AD57Cu, a))
+R(pglist, return run_entry(fe10_ptpg_entries, 0x803AA3D8u, a))
+R(pgtime, return run_entry(fe10_ptpg_entries, 0x803AC330u, a))
+R(pglaps, return run_entry(fe10_ptpg_entries, 0x803ACF5Cu, a))
+R(pgcounts, return run_entry(fe10_ptpg_entries, 0x803ACD5Cu, a))
+R(pgstats, return run_entry(fe10_ptpg_entries, 0x803ACA94u, a))
+R(pgtotals, return run_entry(fe10_ptpg_entries, 0x803AD0D4u, a))
