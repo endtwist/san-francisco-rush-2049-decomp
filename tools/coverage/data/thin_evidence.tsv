@@ -31,6 +31,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x800B71A0	wave1	sound_pitch_diff_halved	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800C8FA4	wave2/world	display_enable	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800E7D0C	wave1	func_800E7D0C	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
+0x800EDCE8	wave2/loop	world_trigger_check	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800F8754	wave2/musyx	audio_update_d	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800FB234	wave1	vsync_wait	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x8010FBE0	wave2/world	func_8010FBE0	1/1	1	1	2	2	100.0	1 counted mutant (< 3)	running	True	True	False
@@ -65,6 +66,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x8009DD88	wave1	scene_walk	2/2	2	6	667	775	1.2	2 counted mutants (< 3); 8 sampled of 667 executed sites = 1.2 % (< 5 %)	running	True	True	False
 0x800A3508	wave1	func_800A3508	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800A4770	wave1	func_800A4770	2/2	2	2	4	4	100.0	2 counted mutants (< 3)	running	True	True	False
+0x800A4C54	wave1	init_wait_completion	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800B3F00	wave1	object_type_byte2_get	2/2	2	1	3	3	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800B61A8	wave1	func_800B61A8	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800B78A4	wave1	func_800B78A4	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
@@ -77,9 +79,11 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x800D60AC	wave1	func_800D60AC	2/2	2	1	3	3	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800EE820	wave1	effect_spawn	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x8008B4C4	wave1	vector_normalize_length	3/3	3	5	214	214	3.7	8 sampled of 214 executed sites = 3.7 % (< 5 %)	running	True	True	False
+0x800E1F80	wave1	func_800E1F80	3/3	3	5	294	324	2.7	8 sampled of 294 executed sites = 2.7 % (< 5 %)	running	True	True	False
 0x800924F4	wave2/world	buffer_swap	4/4	4	4	241	253	3.3	8 sampled of 241 executed sites = 3.3 % (< 5 %)	running	True	True	False
 0x800C0294	wave1	func_800C0294	4/4	4	4	215	215	3.7	8 sampled of 215 executed sites = 3.7 % (< 5 %)	running	True	True	False
 0x80090308	wave2/loop	func_80090308	5/5	5	3	262	266	3.1	8 sampled of 262 executed sites = 3.1 % (< 5 %)	running	True	True	False
+0x800A6404	wave2/vehicle	car_render_full	5/5	5	3	211	211	3.8	8 sampled of 211 executed sites = 3.8 % (< 5 %)	running	True	True	False
 0x800AAE68	wave1	car_angular_velocity_clamp	4/5	5	3	197	197	4.1	8 sampled of 197 executed sites = 4.1 % (< 5 %)	running	True	True	False
 0x800AF8C0	wave1	func_800AF8C0	5/5	5	3	167	167	4.8	8 sampled of 167 executed sites = 4.8 % (< 5 %)	running	True	True	False
 0x800BCBB8	wave1	camera_follow_target	4/5	5	3	165	175	4.8	8 sampled of 165 executed sites = 4.8 % (< 5 %)	running	True	True	False
@@ -93,6 +97,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x80096CA8	wave2/loop	func_80096CA8	6/6	6	2	204	204	3.9	8 sampled of 204 executed sites = 3.9 % (< 5 %)	running	True	True	False
 0x8009D708	wave1	func_8009D708	5/6	6	2	163	163	4.9	8 sampled of 163 executed sites = 4.9 % (< 5 %)	running	True	True	False
 0x8009F058	wave2/loop	func_8009F058	5/6	6	2	1672	1788	0.5	8 sampled of 1672 executed sites = 0.5 % (< 5 %)	running	True	True	False
+0x800A6BE4	wave2/vehicle	wheel_render_full	6/6	6	2	170	170	4.7	8 sampled of 170 executed sites = 4.7 % (< 5 %)	running	True	True	False
 0x800B8374	wave2/world	particle_lifetime_set	6/6	6	2	171	171	4.7	8 sampled of 171 executed sites = 4.7 % (< 5 %)	running	True	True	False
 0x800BA00C	wave1	audio_channel_alloc	5/6	6	2	251	251	3.2	8 sampled of 251 executed sites = 3.2 % (< 5 %)	shadowed:race_road_length	False	True	False
 0x800BF838	wave1	camera_first_person	6/6	6	2	303	303	2.6	8 sampled of 303 executed sites = 2.6 % (< 5 %)	running	True	True	False
@@ -130,6 +135,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x800A8778	wave1	func_800A8778	7/8	8	0	461	551	1.7	8 sampled of 461 executed sites = 1.7 % (< 5 %)	running	True	True	False
 0x800A9054	wave1	func_800A9054	7/8	8	0	174	174	4.6	8 sampled of 174 executed sites = 4.6 % (< 5 %)	running	True	True	False
 0x800A9390	wave1	car_crash_detect	8/8	8	0	197	197	4.1	8 sampled of 197 executed sites = 4.1 % (< 5 %)	running	True	True	False
+0x800ABCC8	wave1	transmission_ratio_get	8/8	8	0	234	243	3.4	8 sampled of 234 executed sites = 3.4 % (< 5 %)	running	True	True	False
 0x800B0C48	wave2/musyx	audio_frame_update	8/8	8	0	168	168	4.8	8 sampled of 168 executed sites = 4.8 % (< 5 %)	running	True	True	False
 0x800B15B4	wave2/musyx	music_seq_load	8/8	8	0	243	252	3.3	8 sampled of 243 executed sites = 3.3 % (< 5 %)	running	True	True	False
 0x800B59F0	wave2/musyx	func_800B59F0	8/8	8	0	407	407	2.0	8 sampled of 407 executed sites = 2.0 % (< 5 %)	running	True	True	False

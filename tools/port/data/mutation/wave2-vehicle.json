@@ -146,6 +146,27 @@
 "src": "gamecore/wave2/vehicle/gen/car_lod_select.c",
 "src_sha": "a7979acab83124304eaba9e0df74d6c58ac664d3198bbeaf48fc6014894ae093"
 },
+"car_render_full": {
+"code_lines": 91,
+"equivalent": 3,
+"executed_lines": 91,
+"killed": 5,
+"log": [
+"' + ' -> ' - ' line 39: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 27: EQUIVALENT (identical object)",
+"' * ' -> ' + ' line 47: killed",
+"' + ' -> ' - ' line 30: killed",
+"' + ' -> ' - ' line 53: killed",
+"' == ' -> ' != ' line 58: killed",
+"' + ' -> ' - ' line 78: killed",
+"' + ' -> ' - ' line 23: EQUIVALENT (identical object)"
+],
+"mutants": 5,
+"sites_executed": 211,
+"sites_total": 211,
+"src": "gamecore/wave2/vehicle/gen/car_render_full.c",
+"src_sha": "b6c03cd5938d0c1f506df91964dedfa69d38ec39d2dc999ebdcce67e51de5506"
+},
 "checkpoint_hit": {
 "code_lines": 49,
 "equivalent": 0,
@@ -800,20 +821,20 @@
 "physics_sym": {
 "code_lines": 137,
 "equivalent": 1,
-"executed_lines": 48,
-"killed": 2,
+"executed_lines": 132,
+"killed": 6,
 "log": [
+"' + ' -> ' - ' line 139: killed",
+"' > ' -> ' >= ' line 124: killed",
+"' + ' -> ' - ' line 130: killed",
+"' + ' -> ' - ' line 100: killed",
+"' + ' -> ' - ' line 110: killed",
+"' == ' -> ' != ' line 135: killed",
 "' + ' -> ' - ' line 150: EQUIVALENT (identical object)",
-"' == ' -> ' != ' line 52: killed",
-"' + ' -> ' - ' line 46: SURVIVED",
-"' + ' -> ' - ' line 47: SURVIVED",
-"' + ' -> ' - ' line 48: SURVIVED",
-"' == ' -> ' != ' line 62: SURVIVED",
-"' + ' -> ' - ' line 149: SURVIVED",
-"' == ' -> ' != ' line 50: killed"
+"' < ' -> ' <= ' line 95: SURVIVED"
 ],
 "mutants": 7,
-"sites_executed": 14,
+"sites_executed": 37,
 "sites_total": 37,
 "src": "gamecore/wave2/vehicle/gen/physics_sym.c",
 "src_sha": "4e3c9faf84bbbc8a2b656fc7a4ff5d31c57395c19c313d700fb094ced233a50d"
@@ -907,25 +928,25 @@
 "src_sha": "e2b4265e079862858a4c2a40124da515dc4f701535eafbbf6e752466e6d4c8b8"
 },
 "suspension_setup": {
-"code_lines": 28,
-"equivalent": 2,
-"executed_lines": 22,
-"killed": 2,
+"code_lines": 29,
+"equivalent": 3,
+"executed_lines": 29,
+"killed": 5,
 "log": [
-"' + ' -> ' - ' line 34: SURVIVED",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 28: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 34: killed",
 "' >= ' -> ' > ' line 20: killed",
-"' + ' -> ' - ' line 32: SURVIVED",
-"' + ' -> ' - ' line 30: SURVIVED",
-"' + ' -> ' - ' line 31: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 32: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 31: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 22: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 33: killed",
-"' < ' -> ' <= ' line 17: SURVIVED"
+"' + ' -> ' - ' line 35: killed"
 ],
-"mutants": 6,
-"sites_executed": 14,
+"mutants": 5,
+"sites_executed": 16,
 "sites_total": 16,
 "src": "gamecore/wave2/vehicle/gen/suspension_setup.c",
-"src_sha": "2c1c4317bd88a99986f32d451f598a9a1199901d96f2c526b79e328a9a475fdc"
+"src_sha": "d2dd7aaa8087e3fdcefab4c84eed00ad1d150ab8c0708abdd3c518a2c3b0379a"
 },
 "tire_compound_set": {
 "code_lines": 34,
@@ -990,6 +1011,27 @@
 "src": "gamecore/wave2/vehicle/gen/track_texture_load.c",
 "src_sha": "243343bd208c3e2c818b6dcd253bb8b6e0ba0fdfeb02acea546cf7a2d1703138"
 },
+"wheel_render_full": {
+"code_lines": 92,
+"equivalent": 2,
+"executed_lines": 92,
+"killed": 6,
+"log": [
+"' + ' -> ' - ' line 93: EQUIVALENT (identical object)",
+"' * ' -> ' + ' line 48: killed",
+"' + ' -> ' - ' line 85: killed",
+"' + ' -> ' - ' line 66: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 97: killed",
+"' + ' -> ' - ' line 79: killed",
+"' + ' -> ' - ' line 26: killed",
+"' + ' -> ' - ' line 86: killed"
+],
+"mutants": 6,
+"sites_executed": 170,
+"sites_total": 170,
+"src": "gamecore/wave2/vehicle/gen/wheel_render_full.c",
+"src_sha": "71cc51092c4e4122535e28b88d05c4c5d138c0f7c9e498a7e34a0abc4efa4066"
+},
 "wheel_setup_initial": {
 "code_lines": 14,
 "equivalent": 0,
@@ -1034,21 +1076,21 @@
 },
 "world_velocity_integrate": {
 "code_lines": 76,
-"equivalent": 1,
-"executed_lines": 65,
-"killed": 4,
+"equivalent": 2,
+"executed_lines": 73,
+"killed": 5,
 "log": [
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 48: SURVIVED",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 48: killed",
+"' + ' -> ' - ' line 65: EQUIVALENT (identical object)",
 "' == ' -> ' != ' line 19: killed",
 "' + ' -> ' - ' line 59: killed",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 71: SURVIVED",
+"' + ' -> ' - ' line 64: killed",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 29: EQUIVALENT (identical object)",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 43: SURVIVED",
-"' + ' -> ' - ' line 30: killed",
-"' < ' -> ' <= ' line 27: killed"
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 43: killed"
 ],
-"mutants": 7,
-"sites_executed": 53,
+"mutants": 6,
+"sites_executed": 70,
 "sites_total": 70,
 "src": "gamecore/wave2/vehicle/gen/world_velocity_integrate.c",
 "src_sha": "6bad91a0a12942acc09580db63a71b404c8c0c380740c705d8c13ba991345d1b"
