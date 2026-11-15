@@ -19,7 +19,13 @@
  *     a1,a2; gamecore/ported/gen/audio/audio_reverb_update.c). Everything else
  *     is the candidate unchanged.
  * Validated by the oracle (gamecore/wave2/ui/test.sh: the batch cases + the designed
- * lines of test/cases_designed.txt that drive display_enable into the free). */
+ * lines of test/cases_designed.txt that drive display_enable into the free).
+ * Second fix (cleanup lane C2, docs/123): the state-4 arm's per-player ghost loop read the
+ *   list head 0x8014A160 for every player. The ROM walks the 0x4C-byte player records:
+ *   0x800CA698 s0 = 0x8014A118, 0x800CA6AC lw v0, 0x48(s0) (= 0x8014A160 + 0x4C * i),
+ *   0x800CA6E4 s0 += 0x4C; the call's a0 is *(*(v0) + 8) of that player's head. A designed
+ *   line (state 4, count 2, player 0's head set, func_800A3424 logged) FAILed by one call in
+ *   the call log before the fix and PASSes after (gamecore/wave2/ui/test/cases_gate_harvest_c2psc.txt). */
 #include "pp_rt.h"
 
 static void pp_PrevMaxPath(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, u32 loaded, u32 rom);
@@ -392,10 +398,10 @@ void pp_playgame_state_change(void)
                                                     {
                                                         do
                                                             {
-                                                                if ((pp_ld_u32(0x8014A160u) != ((u32)((((u32)(0)))))))
+                                                                if ((pp_ld_u32(0x8014A160u + (u32)var_a2 * 0x4Cu) != ((u32)((((u32)(0)))))))
                                                                     {
                                                                         (spDC = (s32)(var_a2));
-                                                                        ((s32)pp_call_i(0x800A3424u, "iii", "func_800A3424", 3, pp_ai((u32)(pp_ld_s32((pp_ld_u32(pp_ld_u32(0x8014A160u)) + 8 /*.unk8*/)))), pp_ai((u32)(0)), pp_ai((u32)(var_a2))));
+                                                                        ((s32)pp_call_i(0x800A3424u, "iii", "func_800A3424", 3, pp_ai((u32)(pp_ld_s32((pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)var_a2 * 0x4Cu)) + 8 /*.unk8*/)))), pp_ai((u32)(0)), pp_ai((u32)(var_a2))));
                                                                     }
                                                                 (var_a2 = (s32)((s32)var_a2 + (s32)(1)));
                                                             }

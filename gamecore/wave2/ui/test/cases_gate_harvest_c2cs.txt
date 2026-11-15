@@ -1,0 +1,29 @@
+# cleanup lane C2 (docs/123), control_settings: designed edits of the stunt3 entry capture (row 0 record 0x80153FD8: +20 state, +28/+30 size, +1/+2 flags, +40 timer; pad word 0x8015694C; caller stack arg4 at 0x80031AD0)
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:0,b:80153FD8:1  # C2: both sub-records idle and done: the scan ends, nothing drawn
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80031AD0:800015BC,w:8002EB64:10,w:8002EB9C:20  # C2: callback arg4 = 0x800015BC returning 0
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80031AD0:800015BC,w:8002EB64:10,w:8002EB9C:10  # C2: callback arg4 = 0x800015BC returning 1: func_800DD45C runs
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:1  # C2: state 1
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:1,h:80153FF4:FED4,h:80153FF6:A  # C2: state 1, negative width, height 10 (h-20 < 0): signed-division fix-ups
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:2  # C2: state 2, 0x801174B4 (0x02000000) outside mask 0x7C03FFFE
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:2,w:801174B4:2000002  # C2: state 2, 0x801174B4 mask bit 2 set: the other pad helper
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:4  # C2: state 4
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:5  # C2: state 5
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:6  # C2: state 6
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:7  # C2: state 7
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:8  # C2: state 8
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:9  # C2: state 9
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:A  # C2: state 10, no buttons
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs os=1 patch=w:80153FEC:A,w:8015694C:C02,b:80153FD9:1  # C2: state 10, buttons 0x800|0x400|2, +1 set
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs os=1 patch=w:80153FEC:A,w:8015694C:C00,b:80153FD9:0,b:80153FDA:1  # C2: state 10, buttons 0x800|0x400, +2 set
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs os=1 patch=w:80153FEC:A,w:8015694C:800,b:80153FD9:0,b:80153FDA:0  # C2: state 10, button 0x800, +1/+2 clear
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs os=1 patch=w:80153FEC:A,w:8015694C:400,b:80153FD9:0,b:80153FDA:0  # C2: state 10, button 0x400, +1/+2 clear
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:B,w:80154000:0  # C2: state 11, timer expired
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:B,w:80154000:FFFFFFFF  # C2: state 11, timer pending
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:C,w:80154000:0  # C2: state 12, timer expired
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:C,w:80154000:FFFFFFFF  # C2: state 12, timer pending
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:D,w:80154000:0  # C2: state 13, timer expired
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:D,w:80154000:FFFFFFFF  # C2: state 13, timer pending
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:E  # C2: state 14: done at once
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:F  # C2: state 15
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:10  # C2: state 16: past the jump table
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs os=1 patch=w:80153FEC:A,w:8015694C:400,b:80153FD9:1  # C2: state 10, button 0x400 with +1 set
