@@ -156,3 +156,15 @@ for c in _PB:
         q += [(R + 0x40 * b + 0x518, 4, 5 + 3 * b + seed) for b in range(4)] + [(R + 0x40 * b + 0x548, 2, (0x3C81 >> b) ^ (seed << 12)) for b in range(4)]
         q += [(R + 12 * e + 0x614, 2, 0x1000 * (seed & 1) + 37 * e) for e in range(8)]
         gc('pgp9', c, pokes=q, stubs=['800B42F0/1'], note='fF: page 9 seed %d km/h %d' % (seed, kmh))
+    # page 10 (0x803AB848): track unlock bytes 0x80150DD8 [0..18] / car bytes 0x80150E88 [0..3] patterns (a: tracks < 14,
+    # b: tracks > 14 or cars), unl_recompute stubbed (logged) so the designed bytes stay, plus as ROM code
+    gc('pgp10', c, stubs=['800B42F0/1'], note='fF: page 10 no pak (returns)')
+    for lo, hi, cars in ((0, 0, 0), (0x30, 0, 0), (0, 0x78000, 0), (0, 0, 0xE), (0x3C30, 0x58000, 0xA), (0x3FFFF, 0x7FFFF, 0xF),
+                         (0x10, 0, 2), (0x4000, 0, 0), (0x3CF, 0, 1)):
+        bits = lo | hi
+        q = fakepak() + [(0x80150DD8 + k, 1, 1 if bits >> k & 1 else 0) for k in range(19)] + [(0x80150E88 + k, 1, 1 if cars >> k & 1 else 0) for k in range(4)]
+        gc('pgp10', c, pokes=q, stubs=['800B42F0/1', '800F2A28/0'], note='fF: page 10 tracks %X cars %X' % (bits, cars))
+    gc('pgp10', c, pokes=fakepak(), stubs=['800B42F0/1'], note='fF: page 10, unlocks recomputed')
+    q = fakepak() + [(0x80150DD8 + k, 1, 1 if k in (5, 15) else 0) for k in range(19)] + [(0x80150E88 + k, 1, 0) for k in range(4)]
+    q += [(0x8011A8D8 + 4 * 5, 4, _LS), (0x8011A8D8 + 4 * 15, 4, _LS + 0x100)]
+    gc('pgp10', c, pokes=q, stubs=['800B42F0/1', '800F2A28/0'], note='fF: page 10, names 64 W / I')
