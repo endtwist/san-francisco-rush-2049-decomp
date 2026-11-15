@@ -255,16 +255,16 @@
 "code_lines": 109,
 "equivalent": 0,
 "executed_lines": 109,
-"killed": 3,
+"killed": 6,
 "log": [
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 82: SURVIVED",
-"' >= ' -> ' > ' line 72: SURVIVED",
+"' >= ' -> ' > ' line 72: killed",
 "' + ' -> ' - ' line 42: killed",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 107: SURVIVED",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 107: killed",
 "' < ' -> ' <= ' line 36: killed",
 "' < ' -> ' <= ' line 43: SURVIVED",
 "' < ' -> ' <= ' line 66: killed",
-"' < ' -> ' <= ' line 53: SURVIVED"
+"' < ' -> ' <= ' line 53: killed"
 ],
 "mutants": 8,
 "sites_executed": 193,

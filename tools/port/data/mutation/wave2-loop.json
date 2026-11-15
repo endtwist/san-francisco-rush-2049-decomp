@@ -428,6 +428,23 @@
 "src": "gamecore/wave2/loop/overrides/func_800C813C.c",
 "src_sha": "d432499a9cd327a66c509acabc87196de69bcc5d52025432db374b00584605a9"
 },
+"func_800C8918": {
+"code_lines": 41,
+"equivalent": 0,
+"executed_lines": 38,
+"killed": 4,
+"log": [
+"' < ' -> ' <= ' line 46: killed",
+"' != ' -> ' == ' line 44: killed",
+"' + ' -> ' - ' line 38: killed",
+"' + 3 /*ShutdownMsg.used*/)' -> ' + 7 /*ShutdownMsg.used*/)' line 38: killed"
+],
+"mutants": 4,
+"sites_executed": 4,
+"sites_total": 4,
+"src": "gamecore/wave2/loop/gen/func_800C8918.c",
+"src_sha": "54fa51ebfe7f72935cdebb0d2874d48e9157a1661a11c9486f6ba9f25ddb67ef"
+},
 "func_800D11BC": {
 "code_lines": 16,
 "equivalent": 0,
@@ -473,20 +490,20 @@
 "func_800D6160": {
 "code_lines": 33,
 "equivalent": 0,
-"executed_lines": 21,
-"killed": 7,
+"executed_lines": 33,
+"killed": 8,
 "log": [
+"' + ' -> ' - ' line 43: killed",
 "' + ' -> ' - ' line 20: killed",
+"' * ' -> ' + ' line 28: killed",
+"' == ' -> ' != ' line 32: killed",
+"' * ' -> ' + ' line 30: killed",
 "'0x1.4000000000000p+3f' -> '(0x1.4000000000000p+3f * 1.0001f)' line 38: killed",
 "'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 35: killed",
-"' == ' -> ' != ' line 24: killed",
-"' + ' -> ' - ' line 23: killed",
-"' + ' -> ' - ' line 39: killed",
-"' * ' -> ' + ' line 20: SURVIVED",
-"' * ' -> ' + ' line 23: killed"
+"' == ' -> ' != ' line 24: killed"
 ],
 "mutants": 8,
-"sites_executed": 10,
+"sites_executed": 21,
 "sites_total": 21,
 "src": "gamecore/wave2/loop/gen/func_800D6160.c",
 "src_sha": "6e72950cf88aefafaccd877c22a144092df229a72e1bfecb7fb935f4c848fb1c"
