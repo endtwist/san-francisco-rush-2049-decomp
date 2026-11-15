@@ -435,3 +435,12 @@ tools/playable/scripts/online, tools/render/online_shots.sh) move to the updated
 does not contain them (owner decision 2026-11-14). Same for any other NEW opt-in feature added before the split
 unless the owner says otherwise.
 
+
+### Owner decision (2026-11-14, batch 15): outcomes ruled out by what a callee always does
+
+Excluded with proof, like the constant-caller rule: outcomes that cannot happen because a called function's
+guaranteed behaviour rules them out (an allocator that never returns 0: it returns a block or faults; a flag that
+the function's own earlier callees always set), and the USA cartridge's PAL-only hang (osTvType 0 never occurs on
+the NTSC consoles it runs on). First rows: car_angular_velocity_clamp (5 allocation-failure exits) and
+game_late_init (PAL hang, the release block) in tools/port/data/hwonly.tsv (docs/109 sec. 3). Outcomes that only
+another thread can trigger remain unapproved (wheel_params_set, spin-waits).

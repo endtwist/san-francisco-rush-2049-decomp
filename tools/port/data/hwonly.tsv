@@ -595,3 +595,16 @@ addr	branch_pc	outcome	reason	method
 0x8001FAE4	0x8001FB38	taken	never runs, proof (guard): reached only on the fallthrough of `beqz $s2` at 0x8001FB30 ($s2 != 0) and $s2 is not changed in between, so `beql $s2, $zero` is never taken (owner approved 2026-11-14: value range / constant from callers / constant-count loop, docs/107)	written
 0x800B0C48	0x800B0CAC	taken	never runs, proof (guard): reached only on the fallthrough of `beqz $t9` at 0x800B0CA4 ($t9 != 0), $t9 unchanged, so the second `beqz $t9` is never taken (owner approved 2026-11-14: value range / constant from callers / constant-count loop, docs/107)	written
 0x80023BDC	0x80023C74	taken	switch default (op >= 5) never runs, proof (const args): the function's only callers are the five jal sites 0x80024760 / 80 / A0 / C0 / E0 (SoundMacro handlers), which pass $a2 = 0, 1, 2, 3, 4 (delay-slot constants); its address is not taken. (With op >= 5 the ROM would store an uninitialized stack word 0x28($sp); a designed op-5 line shows that, so it was dropped.) (owner approved 2026-11-14: value range / constant from callers / constant-count loop, docs/107)	written
+0x800AAE68	0x800AB044	taken	allocation-failure check (beqz on a pointer stored from the allocator wrapper 0x80097470 -> audio_helper 0x80097384); the allocator never returns 0: it returns block + 32 when a block fits and otherwise dereferences b = 0 (lw 12(b)), a CPU fault, so a stored 0 cannot exist (owner approved 2026-11-14: callee's guaranteed return, docs/109 sec. 3)	written
+0x800AAE68	0x800AB084	taken	allocation-failure check on the pointer at +0x2C (same allocator proof as 0x800AB044)	written
+0x800AAE68	0x800AB0C4	taken	allocation-failure check on the pointer at +0x28 (same allocator proof as 0x800AB044)	written
+0x800AAE68	0x800AB104	taken	allocation-failure check on the pointer at +0x20 (same allocator proof as 0x800AB044)	written
+0x800AAE68	0x800AB138	taken	allocation-failure check on the state pointer s2 (same allocator proof as 0x800AB044)	written
+0x800EEA7C	0x800EEAD4	fallthrough	osTvType (0x80000300) == 0 means a PAL console; the USA cartridge runs on NTSC consoles where the boot code sets osTvType = 1, so the fall-through into the deliberate PAL hang never runs (owner approved 2026-11-14, docs/109 sec. 3)	written
+0x800EEA7C	0x800EEADC	taken	the PAL hang itself (beqz $v0 to itself, v0 never reloaded), reachable only through 0x800EEAD4 fallthrough	written
+0x800EEA7C	0x800EEADC	fallthrough	inside the PAL hang, reachable only through 0x800EEAD4 fallthrough	written
+0x800EEA7C	0x800EEC8C	fallthrough	the release block runs only when the byte 0x80156994 is 0, but game_late_init's own earlier callees set it before this test in every reachable state (docs/109 sec. 3), so the fall-through never runs (owner approved 2026-11-14: value guaranteed by callees)	written
+0x800EEA7C	0x800EECA0	taken	inside the release block, reachable only through 0x800EEC8C fallthrough	written
+0x800EEA7C	0x800EECA0	fallthrough	inside the release block, reachable only through 0x800EEC8C fallthrough	written
+0x800EEA7C	0x800EECEC	taken	inside the release block, reachable only through 0x800EEC8C fallthrough	written
+0x800EEA7C	0x800EECEC	fallthrough	inside the release block, reachable only through 0x800EEC8C fallthrough	written
