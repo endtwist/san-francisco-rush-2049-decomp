@@ -1521,7 +1521,7 @@ wave2/ui	slot_state_setup	0x800B4200	frontend	PASS	VALIDATED	V3	47	47	24	5428	20
 wave2/ui	object_create	0x800B42F0	frontend	PASS	VALIDATED	NOMUT	31	31	4	1691	30	2	0	3	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave2/ui	menu_input_process	0x800B6BEC	input	PASS	VALIDATED	V3	81	81	27	3823	80	0	49	11	19	87	91	6/7				running	7	1	109	132	0	0			V3
 wave2/ui	controller_poll	0x800C95DC	input	PASS	VALIDATED	V3	48	48	34	98	12	0	43	5	11	91	74	8/8				running	8	0	75	94	0	0			V3
-wave2/ui	playgame_state_change	0x800CA3B4	frontend	PASS	VALIDATED	V3	114	114	48	37547233	63	0	11	93	58	100	100	6/6				running	6	2	103	103	0	0			V3
+wave2/ui	playgame_state_change	0x800CA3B4	frontend	PASS	VALIDATED	V3	119	119	48	37595542	68	0	11	93	58	100	100	6/6				running	6	2	103	103	0	0			V3
 wave2/ui	menu_back	0x800CBE08	frontend	PASS	VALIDATED	V3	4	4	2	79254	2	0	4	3	1	100	100	8/8				not-in-production	8	0	25	25	0	0			V3
 wave2/ui	menu_controller_remap	0x800CF69C	input	PASS	VALIDATED	V3	65	65	28	244	29	0	25	7	37	81	94	6/7				running	7	1	309	318	0	0			V3
 wave2/ui	stunt_combo_display	0x800D3B28	modes	PASS	VALIDATED	V1	36	36	21	25573	36	0	114	29	88	12	17	7/8				shadowed:race_respawn_place	8	0	156	998	0	0			V1
@@ -1533,12 +1533,12 @@ wave2/ui	attract_mode_handler	0x800DC88C	frontend	PASS	VALIDATED	V3	36	36	2	964	
 wave2/ui	attract_demo_handler	0x800DC99C	frontend	PASS	VALIDATED	V3	48	48	2	3400	48	0	4	21	15	100	99	7/8				running	8	0	37	37	0	0			V3
 wave2/ui	attract_video_handler	0x800DCDF4	frontend	PASS	VALIDATED	V3	20	20	6	1459	20	0	4	16	9	100	99	7/8				running	8	0	40	40	0	0			V3
 wave2/ui	func_800DD0C0	0x800DD0C0	frontend	PASS	VALIDATED	V3	41	41	7	4351	41	0	4	21	13	100	100	8/8				running	8	0	61	61	0	0			V3
-wave2/ui	control_settings	0x800DD4AC	frontend	PASS	VALIDATED	V3	40	40	4	4922	39	0	29	67	24	100	99	6/6				running	6	2	325	325	0	0			V3
+wave2/ui	control_settings	0x800DD4AC	frontend	PASS	VALIDATED	V3	44	44	4	5166	43	0	29	67	24	100	99	6/6				running	6	2	325	325	0	0			V3
 wave2/ui	func_800DED78	0x800DED78	frontend	PASS	VALIDATED	V3	159	159	20	194	49	0	9	0	14	100	98	17/17				running	17	3	184	184	0	0			V3
-wave2/ui	mode_select_handler	0x800DEF68	frontend	PASS	VALIDATED	V3	57	57	23	1142	39	0	36	18	48	100	88	7/7				running	7	1	327	359	0	0			V3
+wave2/ui	mode_select_handler	0x800DEF68	frontend	PASS	VALIDATED	V3	76	76	23	2127	57	0	36	18	48	100	88	7/7				running	7	1	327	359	0	0			V3
 wave2/ui	func_800E7038	0x800E7038	input	PASS	VALIDATED	V1	35	35	31	65	11	0	10	5	4	62	95	3/4				running	4	0	4	6	0	0			V1
 wave2/ui	func_800E7134	0x800E7134	input	PASS	VALIDATED	V3	39	39	27	90	8	0	16	5	15	83	95	6/7				running	7	1	84	88	0	0			V3
-wave2/ui	attract_or_transition	0x800EDDC0	frontend	PASS	VALIDATED	V3	61	61	37	2360	61	0	114	10	22	100	99	3/3				running	3	5	254	254	0	0			V3
+wave2/ui	attract_or_transition	0x800EDDC0	frontend	PASS	VALIDATED	V3	62	62	37	2372	62	0	114	10	22	100	99	3/3				running	3	5	254	254	0	0			V3
 wave2/ui	explosion_effect	0x800EF8F4	hud	PASS	VALIDATED	V3	32	32	5	6640	32	1	4	32	21	90	96	4/5				running	5	3	66	66	0	0	12		V3 (12 HWONLY excluded)
 wave2/ui	countdown	0x800FBF88	frontend	PASS	VALIDATED	V1	30	30	16	41056	26	0	34	57	77	40	45	5/8				shadowed:race_state_update	8	0	97	164	0	0			V1
 wave2/ui	debug_collision	0x800FD024	frontend	PASS	VALIDATED	V3	28	28	7	12487953	24	0	16	10	14	100	100	6/6				running	6	2	11	11	0	0			V3
@@ -1582,7 +1582,7 @@ wave2/world	func_800D348C	0x800D348C	unknown	PASS	VALIDATED	V3	88	88	10	598	88	0
 wave2/world	best_times_display	0x800D5BB0	render	PASS	VALIDATED	V3	29	29	12	120	20	0	20	1	0	100	100	8/8				running	8	0	24	24	0	0			V3
 wave2/world	func_800D5E64	0x800D5E64	unknown	PASS	VALIDATED	V3	64	64	14	4036	31	0	7	9	6	92	99	6/6				running	6	2	65	65	0	0			V3
 wave2/world	time_result_display	0x800DA174	render	PASS	VALIDATED	V3	26	26	20	2628	26	0	1	10	4	100	100	8/8				running	8	0	14	14	0	0			V3
-wave2/world	func_800DA2C0	0x800DA2C0	unknown	PASS	VALIDATED	V3	36	36	27	1768	16	0	39	20	38	91	92	8/8				running	8	0	575	591	0	0	6		V3 (6 HWONLY excluded)
+wave2/world	func_800DA2C0	0x800DA2C0	unknown	PASS	VALIDATED	V3	37	37	27	1780	17	0	39	20	38	91	92	8/8				running	8	0	575	591	0	0	6		V3 (6 HWONLY excluded)
 wave2/world	func_800E762C	0x800E762C	unknown	PASS	VALIDATED	V3	13	13	9	734	13	0	10	0	5	80	86	8/8				running	8	0	14	14	0	0			V3
 wave2/world	world_object_destroy	0x800EB690	objects	PASS	VALIDATED	V3	22	22	6	267	22	0	1	5	7	93	97	5/6				running	6	2	172	176	0	0			V3
 wave2/world	world_effect_update	0x800EE8B4	effects	PASS	VALIDATED	V1	8	8	8	5156	8	0	21	11	2	25	98	7/7				running	7	1	33	33	0	0			V1
@@ -1597,7 +1597,7 @@ wave2/world	game_results_render	0x800FF298	render	PASS	VALIDATED	V3	21	21	7	1857
 wave2/world	func_80100B8C	0x80100B8C	unknown	PASS	VALIDATED	V3	18	18	5	1351	18	1	4	14	1	100	100	6/6				running	6	0	6	6	0	0			V3
 wave2/world	func_80100D5C	0x80100D5C	unknown	PASS	VALIDATED	V3	6	6	6	135	6	0	16	0	0	100	100	5/5				running	5	3	46	46	0	0			V3
 wave2/world	func_8010221C	0x8010221C	unknown	PASS	VALIDATED	V3	6	6	5	4945	6	0	4	17	7	93	99	7/8				running	8	0	15	15	0	0			V3
-wave2/world	func_80105480	0x80105480	unknown	PASS	VALIDATED	V3	24	24	8	31012	23	1	0	46	19	88	96	8/8				running	8	0	65	65	0	0	6		V3 (6 HWONLY excluded)
+wave2/world	func_80105480	0x80105480	unknown	PASS	VALIDATED	V3	28	28	8	37767	26	1	0	46	19	94	96	8/8				running	8	0	65	65	0	0	6		V3 (6 HWONLY excluded)
 wave2/world	func_80105EA8	0x80105EA8	unknown	PASS	VALIDATED	V1	35	35	8	9706	34	1	6	25	43	50	62	5/8				running	8	0	103	125	0	0	12		V1 (12 HWONLY excluded)
 wave2/world	func_80107EDC	0x80107EDC	unknown	PASS	VALIDATED	V3	28	28	7	4850	23	1	4	12	10	100	99	5/6				running	6	2	69	69	0	0			V3
 wave2/world	func_80108154	0x80108154	unknown	PASS	VALIDATED	V3	23	23	15	74	9	1	12	14	14	96	92	8/8				running	8	0	89	91	0	0	3		V3 (3 HWONLY excluded)

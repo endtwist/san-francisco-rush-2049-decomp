@@ -27,3 +27,7 @@ entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3
 entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:F  # C2: state 15
 entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:10  # C2: state 16: past the jump table
 entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs os=1 patch=w:80153FEC:A,w:8015694C:400,b:80153FD9:1  # C2: state 10, button 0x400 with +1 set
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:E,b:80153FDA:7  # C2: state 14 with sub-record byte +2 = 7 (the value handed back through arg2)
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs regs=a0:1 patch=w:80154044:E,b:80154030:0  # C2: row 1 (a0 = 1: record 0x80153FD8 + 88), state 14
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs regs=a0:1 patch=w:80154044:1,b:80154030:0  # C2: row 1, state 1
+entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs regs=a0:1 patch=w:80154044:A,b:80154030:0  # C2: row 1, state 10
