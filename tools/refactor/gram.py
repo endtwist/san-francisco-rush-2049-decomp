@@ -19,6 +19,7 @@ Sessions (the existing gate scripts, same arguments as their gates):
   modes     tools/playable/scripts/*.txt                 (`tools/playable/run --modes`; `# fields N`, else 1800)
   playthru  tools/playable/scripts/playthru/*.txt        (tools/playable/playthru_gate.sh; else 40000)
   pak       tools/playable/scripts/pak/*.txt, --pak-env  (tools/gate/pak.sh; its field counts)
+Session names: modes as the script, playthru pt_<script>, pak pak_<script> (modes and playthru both have a stunt).
 Exit 0 iff every session has identical hashes on every field and both runs ended the same way.
 Work dir: $TMPDIR/gram (or --work): runners in build-<tree>/, per-session hashes, logs and dumps in out/.
 """
@@ -47,7 +48,7 @@ def sessions(sets):
         for f in sorted(os.listdir(os.path.join(PLAY, 'scripts/playthru'))):
             if f.endswith('.txt'):
                 p = os.path.join(PLAY, 'scripts/playthru', f)
-                out.append(('playthru', f[:-4], ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 40000))]))
+                out.append(('playthru', 'pt_' + f[:-4], ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 40000))]))
     if 'pak' in sets:
         for n, fl in PAK_FIELDS.items():
             p = os.path.join(PLAY, 'scripts/pak', n + '.txt')
@@ -241,7 +242,7 @@ def gate(a):
     if a.determinism:
         base = head
     res = resources(work)
-    nm = lambda t: os.path.basename(t) if os.path.dirname(t) == os.path.realpath(ROOT) else t.strip('/').replace('/', '_')
+    nm = lambda t: os.path.basename(t) if os.path.dirname(t) == os.path.realpath(ROOT) else 'scratch-' + os.path.basename(t)
     with cf.ThreadPoolExecutor(2) as ex:   # the two runners build side by side (separate build dirs)
         fut = {t: ex.submit(build_runner, t, os.path.join(work, 'build-' + nm(t)), os.path.join(work, 'build-%s.log' % nm(t)))
                for t in {base, head}}
@@ -339,7 +340,7 @@ def selftest(a):
             print('selftest %-17s expect rc %d, got %d' % (label, want, r.returncode))
             for l in (r.stdout + r.stderr).splitlines():
                 print('    ' + l)
-            good = r.returncode == want and (want == 0 or MUTATION_EXPECT in r.stdout)
+            good = r.returncode == want and (want == 0 or bool(MUTATION_EXPECT.search(r.stdout)))
             ok = ok and good
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -352,7 +353,7 @@ def selftest(a):
 # the report must name that field and that address
 MUTATION = ('boot/boot_spine.c', 'pp_st_u32(0x80142AFCu, pp_ld_u32(0x80142AFCu) + 1);',
             'pp_st_u32(0x80142AFCu, pp_ld_u32(0x80142AFCu) + 1 + (pp_ld_u32(0x80142AFCu) == 500u));')
-MUTATION_EXPECT = '0x80142AFC..0x80142AFF'
+MUTATION_EXPECT = re.compile(r'(?s)first mismatch at field \d+ \(rdram\).*rdram: 1 differing bytes in 1 range.*0x80142AF[C-F]\b')
 
 
 if __name__ == '__main__':
