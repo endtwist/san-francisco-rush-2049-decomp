@@ -7,6 +7,7 @@
  *       CAND its arguments (o32, or MAP for IPA register parameters). Stacks run in
  *       the scratch area (the caller's outgoing stack args are replicated), so the
  *       comparison covers all 8 MB exactly as for capture lines.
+ * and (cleanup lane C1, docs/122) the shared oracle's poke= / patch= state edits on direct lines.
  * Everything else is unchanged from the wave-1 oracle:
  *
  * ROM-vs-port differential oracle for every
@@ -319,6 +320,70 @@ static void expand(const char *in, char *out, size_t cap)
     out[o] = 0;
 }
 
+/* poke= / patch= on direct lines (cleanup lane C1, docs/122): the same state edits as the shared oracle
+ * (gamecore/ported/rt/oracle.c opt / apply_poke / parse_ops+apply_ops, copied), applied to the loaded
+ * dump before the differential so REF and CAND start from the edited memory (a patched ROM callee is
+ * code in RDRAM: both sides run it). Order as there: poke= first, then patch=. Before, this copy
+ * ignored both, so a direct line that relies on them (func_800CCE5C's logging stub at 0x800A2504)
+ * ran an unedited state here while the evidence stage ran the edited one. */
+static int line_opt(const char *line, const char *key, char *out, size_t cap)
+{
+    const char *p = line;
+    size_t kl = strlen(key);
+    while ((p = strstr(p, key))) {
+        if (p == line || p[-1] == ' ' || p[-1] == '\t') {
+            char fmt[16]; snprintf(fmt, sizeof fmt, "%%%zus", cap - 1);
+            out[0] = 0; sscanf(p + kl, fmt, out);
+            return 1;
+        }
+        p += kl;
+    }
+    out[0] = 0;
+    return 0;
+}
+static void apply_poke_w2(const char *line)
+{
+    static char buf[65536];
+    if (!line_opt(line, "poke=", buf, sizeof buf)) return;
+    char *save = NULL;
+    for (char *t = strtok_r(buf, ",", &save); t; t = strtok_r(NULL, ",", &save)) {
+        char f[5][64]; int nf = 0;
+        char tmp[256]; snprintf(tmp, sizeof tmp, "%s", t);
+        char *s2 = NULL;
+        for (char *x = strtok_r(tmp, ":", &s2); x && nf < 5; x = strtok_r(NULL, ":", &s2)) snprintf(f[nf++], 64, "%s", x);
+        if (nf < 2) continue;
+        int wave2 = nf >= 3 && !(f[2][1] == 0 && strchr("bhwf", f[2][0]));
+        if (!wave2) {
+            uint32_t a = (uint32_t)strtoul(f[0], 0, 16);
+            char k = nf >= 3 ? f[2][0] : 'w';
+            if (k == 'f') { float fv = strtof(f[1], 0); uint32_t u; memcpy(&u, &fv, 4); pp_st_u32(a, u); }
+            else { uint32_t v = (uint32_t)strtoul(f[1], 0, 0);
+                   if (k == 'b') pp_st_u8(a, (uint8_t)v); else if (k == 'h') pp_st_u16(a, (uint16_t)v); else pp_st_u32(a, v); }
+        } else {
+            unsigned long ad = strtoul(f[0], 0, 0); int sz = (int)strtol(f[1], 0, 0);
+            unsigned long v = strtoul(f[2], 0, 0), cnt = nf >= 4 ? strtoul(f[3], 0, 0) : 1, stride = nf >= 5 ? strtoul(f[4], 0, 0) : 0;
+            for (unsigned long k = 0; k < cnt; k++, ad += stride) {
+                if (sz == 1) pp_st_u8((uint32_t)ad, (u8)v); else if (sz == 2) pp_st_u16((uint32_t)ad, (u16)v);
+                else pp_st_u32((uint32_t)ad, (u32)v);
+            }
+        }
+    }
+}
+static void apply_patch_w2(const char *line)
+{
+    static char buf[65536];
+    if (!line_opt(line, "patch=", buf, sizeof buf)) return;
+    char *save = NULL;
+    for (char *tok = strtok_r(buf, ",", &save); tok; tok = strtok_r(NULL, ",", &save)) {
+        char k = tok[0];
+        char *q = strchr(tok, ':'); if (!q) continue;
+        uint32_t a = (uint32_t)strtoul(q + 1, &q, 16), v; if (*q != ':') continue;
+        if (k == 'f') { float f = strtof(q + 1, 0); memcpy(&v, &f, 4); k = 'w'; }
+        else v = (uint32_t)strtoul(q + 1, 0, 16);
+        if (k == 'w') pp_st_u32(a, v); else if (k == 'h') pp_st_u16(a, (uint16_t)v); else if (k == 'b') pp_st_u8(a, (uint8_t)v);
+    }
+}
+
 static int in_filter(const char *filter, const char *name)
 {
     if (!filter) return 1;
@@ -440,6 +505,8 @@ int main(int argc, char **argv)
             differential(&c, a, PP_STACK_TOP);
         } else {
             PPArg a[16];
+            apply_poke_w2(line);           /* before the strtok below cuts the line */
+            apply_patch_w2(line);
             char *p = line + off;
             int n = 0;
             for (char *tok = strtok(p, " \t\n"); tok && n < 16 && tok[0] != '#'; tok = strtok(NULL, " \t\n"), n++) {

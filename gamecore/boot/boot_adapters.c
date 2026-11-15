@@ -150,7 +150,8 @@ E(empty_800015E4,      0x800015E4u, "",      'v', t_empty)
 E(game_loop,           0x800FD464u, "",      'i', t_game_loop)
 #undef E
 
-extern const PPPortInfo fe_800A6244, fe_8008E398;   /* boot_menu.c: main-image helpers on the menu path */
+extern const PPPortInfo fe_800A6244;   /* boot_menu.c: main-image helper on the menu path (0x8008E398: the
+                                        * registry override ported/overrides/sign_extend_call.c, docs/127) */
 extern const PPPortInfo fe_800D7DC4, fe_800D7D40;   /* boot_players.c: main-image helpers of the players screen */
 
 static const PPPortInfo *const g_boot_hand[] = {
@@ -161,7 +162,7 @@ static const PPPortInfo *const g_boot_hand[] = {
     &hb_decomp_lock_take, &hb_decomp_lock_give, &hb_lzss_decompress, &hb_inflate_decompress,
     &hb_set_fpcsr, &hb_lzss_decode, &hb_inflate_rom, &hb_loader_thread, &hb_pad_read, &hb_sim_thread, &hb_vi_mode_build, &hb_viewport_setup, &hb_gfx_init, &hb_viTickStart, &hb_resource_request, &hb_viTimeEnable, &hb_empty_800013D4, &hb_viTimeDisable, &hb_empty_800013EC,
     &hb_empty_800014E8, &hb_viScheduleTick, &hb_empty_80001534, &hb_viDeadlineAdd, &hb_empty_80001570,
-    &hb_empty_800015AC, &hb_empty_800015B4, &hb_empty_800015DC, &hb_empty_800015E4, &hb_game_loop, &fe_800A6244, &fe_8008E398, &fe_800D7DC4, &fe_800D7D40, NULL
+    &hb_empty_800015AC, &hb_empty_800015B4, &hb_empty_800015DC, &hb_empty_800015E4, &hb_game_loop, &fe_800A6244, &fe_800D7DC4, &fe_800D7D40, NULL
 };
 
 const PPPortInfo *const *hand_boot_register(void) { return g_boot_hand; }
@@ -176,11 +177,11 @@ void boot_install(void)
     if (done) return;
     done = 1;
     pp_rt_init();                       /* production: installs the merged hand table first */
-    pp_hand_add_list(g_boot_hand);
-    pp_hand_add_list(boot_inflate_entries);
-    pp_hand_add_list(boot_libultra_entries);
-    pp_hand_add_list(boot_os_entries);
-    pp_hand_add_list(boot_pfs_entries());   /* Controller Pak / Rumble Pak libultra (boot_pfs.c, docs/111) */
+    pp_hand_add_list_from("gamecore/boot/boot_adapters.c boot_install: g_boot_hand", g_boot_hand);
+    pp_hand_add_list_from("gamecore/boot/boot_inflate.c boot_inflate_entries", boot_inflate_entries);
+    pp_hand_add_list_from("gamecore/boot/boot_libultra.c boot_libultra_entries", boot_libultra_entries);
+    pp_hand_add_list_from("gamecore/boot/boot_os.c boot_os_entries", boot_os_entries);
+    pp_hand_add_list_from("gamecore/boot/boot_pfs.c boot_pfs_entries", boot_pfs_entries());   /* Controller Pak / Rumble Pak libultra (boot_pfs.c, docs/111) */
     boot_overlay_install();
     boot_frontend_install();
     boot_online_install();              /* NEW, opt-in (docs/103): nothing unless the online option is on */

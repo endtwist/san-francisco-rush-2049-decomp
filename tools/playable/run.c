@@ -7,7 +7,7 @@
  * N64 thread, game state 0x801174B4 at the time).
  *
  * usage: run [--resources DIR] [--fields N] [--script FILE] [--name NAME]
- *            [--report FILE] [--trace] [--verbose] [--stop-at-stub] [--dump-on-die FILE]
+ *            [--report FILE] [--list-ports FILE] [--trace] [--verbose] [--stop-at-stub] [--dump-on-die FILE]
  *            [--dump-first STATE_HEX FILE] [--timeout SECONDS]
  *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: docs/101 mockups)
  *            [--online]   the ONLINE screens (NEW, not original behaviour; docs/103)
@@ -390,6 +390,7 @@ int main(int argc, char **argv)
     BootConfig cfg; memset(&cfg, 0, sizeof cfg);
     cfg.resources = getenv("RUSH_RESOURCES");
     const char *report = NULL;
+    const char *list_ports = NULL;
     int sbs_k;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--resources") && i + 1 < argc) cfg.resources = argv[++i];
@@ -397,6 +398,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--script") && i + 1 < argc) load_script(argv[++i]);
         else if (!strcmp(argv[i], "--name") && i + 1 < argc) g_name = argv[++i];
         else if (!strcmp(argv[i], "--report") && i + 1 < argc) report = argv[++i];
+        else if (!strcmp(argv[i], "--list-ports") && i + 1 < argc) list_ports = argv[++i];   /* docs/126 */
         else if (!strcmp(argv[i], "--trace")) g_trace = 1;
         else if (!strcmp(argv[i], "--verbose")) cfg.verbose = 1;
         else if (!strcmp(argv[i], "--stop-at-stub")) g_stop_at_stub = 1;
@@ -450,6 +452,13 @@ int main(int argc, char **argv)
     int rc = boot_run(&cfg);
     if (rc != 0) { fprintf(stderr, "run: boot failed (%d)\n", rc); return 1; }
     poll_stubs(boot_os_field());
+    if (list_ports) {   /* shipped-port audit (docs/126): the dispatch table after the run (boot_install + anything registered later) */
+        FILE *lf = fopen(list_ports, "w");
+        if (!lf) { fprintf(stderr, "run: cannot write %s\n", list_ports); return 1; }
+        int nr = boot_list_ports(lf);
+        fclose(lf);
+        out("LISTPORTS %s rows=%d file=%s\n", g_name, nr, list_ports);
+    }
     if (g_first_own_field == 0xFFFFFFFFu) g_frames_at_own = pp_ld_u32(0x80142AFCu);
     out("PLAYABLE %s first_own_stub_field=%d first_own_stub=0x%08X frames_before=%u\n", g_name,
         g_first_own_field == 0xFFFFFFFFu ? -1 : (int)g_first_own_field, g_first_own_addr, g_frames_at_own);

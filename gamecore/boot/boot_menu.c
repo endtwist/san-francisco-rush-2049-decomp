@@ -491,22 +491,14 @@ void fe_title_pos_calc(u32 idx, u32 node, u32 gfx, u32 cam, u32 xy)
     }
 }
 
-/* 0x8008E398 (main image; registry label "sign_extend_call"): returns
- * 0x8008E26C (a0, a1, (s16)a2, a3) — the object-create wrapper the main
- * menu's row set-up stores the handle of. The generated port in the
- * registry is declared 'v' and drops this return value (docs/072 sec. 7);
- * the boot dispatch uses this one. */
-s32 fe_object_create_s16(u32 a0, u32 a1, u32 a2, u32 a3)
-{
-    PP_FRAME_ROM(fp, 0x18); (void)fp;
-    return (s32)CI(0x8008E26Cu, "iiii", "func_8008E26C", 4, A(a0), A(a1), A((u32)(s32)(s16)a2), A(a3));
-}
+/* 0x8008E398 (main image, "sign_extend_call": 0x8008E26C (a0, a1, (s16)a2, a3), returning its v0, the
+ * object-create wrapper the main menu's row set-up stores the handle of) runs the merged registry's port,
+ * gamecore/ported/overrides/sign_extend_call.c (registry ret 'i'). The boot layer's substitute that stood
+ * here while the generated port dropped the return value (docs/072 sec. 7) is gone (docs/127 sec. 4). */
 
 static PPRet t_draw3d(const PPArg *a) { RET0; (void)a; fe_menu_draw_3d(); return r; }
 static PPRet t_screen(const PPArg *a) { RET0; r.i = (u32)fe_menu_screen(a[0].v.i); return r; }
 static PPRet t_tpos(const PPArg *a) { RET0; fe_title_pos_calc(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i); return r; }
 const PPPortInfo fe_803ADDA8 = { "fe_menu_draw_3d", 0x803ADDA8u, "", 'v', 32, t_draw3d, 'h' };
 const PPPortInfo fe_803AE1C0 = { "fe_menu_screen", 0x803AE1C0u, "i", 'i', 32, t_screen, 'h' };
-static PPRet t_ocs16(const PPArg *a) { RET0; r.i = (u32)fe_object_create_s16(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
-const PPPortInfo fe_8008E398 = { "object_create_s16", 0x8008E398u, "iiii", 'i', 32, t_ocs16, 'h' };
 const PPPortInfo fe_800A6244 = { "title_pos_calc", 0x800A6244u, "iiiii", 'v', 32, t_tpos, 'h' };

@@ -1,10 +1,14 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : func_800C8918
- *   ROM addr : 0x800C8918   size: 628 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/w6c/func_800C8918/best.c:func_800C8918 (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle).
- * Hand fixes go in gamecore/wave2/loop/overrides/func_800C8918.c. */
+/* OVERRIDE — wave2/loop (cleanup lane C1, docs/122).
+ *   function : func_800C8918   ROM addr 0x800C8918   size 628 bytes
+ *   source   : the generated port (gen/func_800C8918.c: SFRush2049-decomp attempt candidate
+ *              frontier/w6c/func_800C8918/best.c, sliced, port.py 1.1), moved here unchanged except:
+ *   fix      : the pool scan 0x800C8A78..0x800C8AA4 restarts while a shutdown-message slot
+ *              (0x80142DD8 + 24 k, +3 != 0) is still in use: a busy-wait that only the audio
+ *              thread ends (it frees the two messages this function just posted). The generated
+ *              loop never yielded, so the threaded game would spin forever there; it now calls
+ *              pp_spin() once per restart (pp_rt.h, as func_800E7038 / wheel_params_set /
+ *              init_wait_completion). Tested with the oracle's spin= (docs/118).
+ * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
 #include "pp_rt.h"
 
 void pp_func_800C8918(void);
@@ -42,6 +46,7 @@ void pp_func_800C8918(void)
                                 ({ u32 _o = m; m += 24u; _o; });
                             }
                         while ((m != ((u32)(end))));
+                        if (m < end) pp_spin();   /* ROM 0x800C8AA4 restart: a slot still in use (C1, docs/122) */
                     }
                 while ((m < ((u32)(end))));
                 pp_st_s8(0x8011023Cu, ((s8)(0)));

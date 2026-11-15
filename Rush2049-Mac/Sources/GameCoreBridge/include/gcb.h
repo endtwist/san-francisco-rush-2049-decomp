@@ -279,6 +279,8 @@ long gcb_standalone_read(const char *resources_dir, const GcbStandaloneReq *rq, 
 /* the same in THIS process (exclusive: boot_run installs blocking entries; for
  * tools and the child). */
 int  gcb_standalone_run(const char *resources_dir, const GcbStandaloneReq *rq, GcbStandaloneInfo *info);
+/* shipped-port audit (docs/126): write the app's production dispatch table (boot_list_ports TSV) */
+int  gcb_list_ports(const char *path);
 /* bytes [addr, addr+len) of the game's initial RDRAM image as the resources
  * folder defines it (code-image data sections; no boot run, live mirror
  * untouched). len or -1. */

@@ -18,7 +18,7 @@ CF="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unu
 BOOT_SRCS="$D/boot_spine.c $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c"
 cc $CF -I"$G" -I"$G/core" -I"$G/ported/rt" -I"$G/ported" -I"$D" -o "$OUT/oracle_boot" \
    "$D/test/oracle_boot.c" "$D/test/oracle_stubs.c" $BOOT_SRCS "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_rom.c" \
-   "$G/ported/rt/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+   "$G/ported/overrides/sign_extend_call.c" "$G/ported/rt/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 set +e
 "$OUT/oracle_boot" "$D/test/cases_boot.txt" -c "$OUT/branches_unexecuted.txt" | grep -v '^INVALID'; rc=${PIPESTATUS[0]}
 # the DEFLATE decoder (boot_inflate.c, docs/119): designed streams generated at test time + the ghost2 entry capture

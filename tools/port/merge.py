@@ -6,6 +6,9 @@ Collects every registered port of every lane that is not a runtime hand adapter:
   wave2   gamecore/wave2/<batch>: `make -s -C <batch> list-ports` (same set as the
           batch's `lib` archive), minus the batch's known-wrong functions
           (STATUS.md verdict KFAIL/FAIL, or a bare NAME line in known_failures.txt)
+          and its unvalidated ones (STATUS.md UNTESTED/UNTESTABLE/NO-SOURCE), except
+          that a port whose tools/coverage/data/evidence.tsv row is PASS at V1+ or
+          EMPTY is admitted (docs/127; merge.log `admit` lines)
 and writes, into OUT (a build directory, never the source tree):
   registry_prod.c   pp_registry[] / pp_registry_count: one entry per ROM address,
                     sorted (the production dispatch table under the hand table)
@@ -45,12 +48,47 @@ def infos(path):
             for m in INFO_RE.finditer(open(path, errors='replace').read())]
 
 
+EVIDENCE = os.path.join(ROOT, 'tools', 'coverage', 'data', 'evidence.tsv')
+ADMIT_LEVELS = ('V1', 'V2', 'V3', 'NOMUT', 'NOOUT')
+_EV = None
+
+
+def evidence_admits(part, name):
+    """docs/127 (owner decision 2026-11-15): the batch STATUS.md verdict UNTESTED / UNTESTABLE / NO-SOURCE is the
+    first-stage dump oracle's, which never reached some ports that the shared evidence oracle (tools/port/report.py
+    -> tools/coverage/data/evidence.tsv, `reachmap.py evidence`) has since validated on the batch's own C file.
+    Such a port is admitted when its evidence row is PASS at V1 or above, or EMPTY (tools/port/empty.py: the ROM
+    body is `jr ra` and the C body is empty). -> the reason string, or None. KFAIL / FAIL / known_failures.txt /
+    holdback.txt are never overridden."""
+    global _EV
+    if _EV is None:
+        _EV = {}
+        if os.path.exists(EVIDENCE):
+            import csv
+            for r in csv.DictReader(open(EVIDENCE), delimiter='\t'):
+                _EV[(r['part'], r['name'])] = r
+    r = _EV.get((part, name))
+    if r is None:
+        return None
+    if r['verdict'] == 'PASS' and r['level'] in ADMIT_LEVELS:
+        return 'evidence.tsv %s PASS %s' % (part, r['level'])
+    if r['level'] == 'EMPTY':
+        return 'evidence.tsv %s EMPTY (empty.py: ROM jr ra, empty C body)' % part
+    return None
+
+
+ADMITTED = []
+
+
 def known_wrong(bdir):
     """function names a wave-2 batch keeps out of production: known wrong
     (STATUS.md KFAIL/FAIL, bare NAME in known_failures.txt) or without any
     oracle evidence (UNTESTED/UNTESTABLE/NO-SOURCE: below V1, docs/056 sec. 9
-    lets V1+ run for playability; an unvalidated port stays a loud stub)."""
+    lets V1+ run for playability; an unvalidated port stays a loud stub).
+    A STATUS.md UNTESTED/UNTESTABLE/NO-SOURCE port that the evidence oracle
+    validated (evidence_admits) is NOT kept out (docs/127)."""
     bad = {}
+    part = 'wave2/' + os.path.basename(bdir.rstrip(os.sep))
     st = os.path.join(bdir, 'STATUS.md')
     if os.path.exists(st):
         for line in open(st):
@@ -62,6 +100,11 @@ def known_wrong(bdir):
             for x in c[2:]:
                 m = re.match(r'(SYNTH-PASS|PASS|KFAIL|FAIL|VACUOUS|UNTESTED|UNTESTABLE|NO-SOURCE)\b', x)
                 if m:
+                    if m.group(1) in ('UNTESTED', 'UNTESTABLE', 'NO-SOURCE'):
+                        adm = evidence_admits(part, c[0])
+                        if adm:
+                            ADMITTED.append('admit %s 0x%s %s: STATUS.md %s, %s' % (part, c[1][2:].upper(), c[0], m.group(1), adm))
+                            break
                     if m.group(1) in ('KFAIL', 'FAIL', 'UNTESTED', 'UNTESTABLE', 'NO-SOURCE'):
                         bad[c[0]] = 'STATUS.md ' + m.group(1)
                     break
@@ -143,7 +186,8 @@ def main():
     entries = {}      # addr -> list of (part, sym, label, sig, ret, origin, src)
     syms = {}         # pp_info sym -> src
     srcs = []
-    for part, files, bad in collect():
+    parts = collect()
+    for part, files, bad in parts:
         for f in files:
             inf = infos(f)
             if not inf:   # helper TU without a registry entry (shared code): compiled, nothing registered
@@ -162,6 +206,11 @@ def main():
                     errors.append('SYMBOL %s defined by %s and %s' % (k[1], syms[k[1]], k[6]))
                 syms[k[1]] = k[6]
                 entries.setdefault(k[7], []).append(k[:7])
+    # admitted by evidence (docs/127): only those that are still kept (a holdback / known_failures name stays out)
+    for l in ADMITTED:
+        nm = l.split()[3].rstrip(':')
+        if any(e[2] == nm and e[0] == l.split()[1] for lst in entries.values() for e in lst):
+            log.append(l)
     # address collisions
     drop_src = set()
     final = {}
@@ -235,6 +284,7 @@ def main():
     summary = 'merge: %d entries (%s), %d sources; %d excluded, %d resolved, %d wave-2 overrides, %d errors' % (
         len(final), ', '.join('%s %d' % kv for kv in sorted(byp.items())), len(srcs),
         sum(l.startswith('exclude') for l in log), sum(l.startswith('resolve') for l in log), len(W2OVR_USED), len(errors))
+    summary += '; %d admitted by evidence (docs/127)' % sum(l.startswith('admit') for l in log)
     with open(os.path.join(out, 'merge.log'), 'a') as fo:
         fo.write(summary + '\n')
     print(summary)

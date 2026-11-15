@@ -5,6 +5,7 @@
  *
  * usage: standalone_app --resources DIR (--venue V [--car C] | --menu FILE) [--stop grid|menu]
  *                       [--delay N] [--fork] [--dump FILE] [--max N]
+ *        standalone_app --list-ports FILE   the app's dispatch table (docs/126), then exit
  *   --menu FILE  extra "ADDR SIZE VALUE" writes at SELECT TRACK (development)
  *   --path race|stunt|battle  override the SELECT MODE path of gcb_standalone_venue
  *   --cars C0,C1,C2,C3  per-player cars (default: --car for every player); the emulator's
@@ -25,7 +26,13 @@ int main(int argc, char **argv)
     GcbStandaloneReq rq; memset(&rq, 0, sizeof rq); rq.stop = GCB_SA_GRID;
     static GcbPoke pk[65536]; int np = 0;
     for (int i = 1; i < argc; i++) {
-        if (!strcmp(argv[i], "--resources") && i + 1 < argc) res = argv[++i];
+        if (!strcmp(argv[i], "--list-ports") && i + 1 < argc) {   /* docs/126: the app's dispatch table, then exit */
+            int n = gcb_list_ports(argv[++i]);
+            printf("LISTPORTS app rows=%d file=%s\n", n, argv[i]);
+            fflush(stdout);
+            _exit(n < 0);
+        }
+        else if (!strcmp(argv[i], "--resources") && i + 1 < argc) res = argv[++i];
         else if (!strcmp(argv[i], "--venue") && i + 1 < argc) venue = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--car") && i + 1 < argc) car = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--menu") && i + 1 < argc) menu = argv[++i];

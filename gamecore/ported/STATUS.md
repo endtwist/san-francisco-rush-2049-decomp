@@ -52,6 +52,7 @@ Origin: mechanical translation of byte-matched C. Oracle verdicts (gate rules `d
 - `func_800D52CC` -> `overrides/func_800D52CC.c`
 - `pointer_compare_thunk` -> `overrides/pointer_compare_thunk.c`
 - `pointer_offset_wrapper` -> `overrides/pointer_offset_wrapper.c`
+- `sign_extend_call` -> `overrides/sign_extend_call.c`
 - `save_slot_valid` -> `overrides/save_slot_valid.c`
 
 ## Functions
@@ -129,7 +130,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_8008E144 | 0x8008E144 | 88 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | render_mode_select | 0x8008E19C | 208 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | func_8008E26C | 0x8008E26C | 300 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
-| sign_extend_call | 0x8008E398 | 40 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sign_extend_call | 0x8008E398 | 40 | game_loop | override | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_8008E3C0 | 0x8008E3C0 | 72 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | func_8008E408 | 0x8008E408 | 1544 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_8008FFB8 | 0x8008FFB8 | 24 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |

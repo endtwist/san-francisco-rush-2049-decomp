@@ -147,7 +147,13 @@ int pp_hand_replacements(const PPPortInfo **was, const PPPortInfo **now, int max
     return g_nrep;
 }
 
-void pp_hand_add(const PPPortInfo *info)
+/* provenance of every entry (shipped-port audit, docs/126): the registration source label
+ * (pp_hand_add_list_from) or, without one, the code address of the registering call
+ * (symbolized by the consumer, e.g. boot_list_ports). Parallel to g_hand_tab. */
+static const char *g_hand_src[PP_HAND_MAX + 1];
+static const void *g_hand_pc[PP_HAND_MAX + 1];
+static const char *g_cur_src;
+static void hand_add(const PPPortInfo *info, const char *src, const void *pc)
 {
     if (!info) return;
     for (int i = 0; i < g_hand_n; i++)
@@ -157,15 +163,38 @@ void pp_hand_add(const PPPortInfo *info)
             if (g_nrep < PP_HAND_MAX) { g_rep[g_nrep][0] = g_hand_tab[i]; g_rep[g_nrep][1] = info; }
             g_nrep++;
             g_hand_tab[i] = info;
+            g_hand_src[i] = src;
+            g_hand_pc[i] = pc;
             return;
         }
     if (g_hand_n >= PP_HAND_MAX) { fprintf(stderr, "hand: table full, %s dropped\n", info->name); return; }
+    g_hand_src[g_hand_n] = src;
+    g_hand_pc[g_hand_n] = pc;
     g_hand_tab[g_hand_n++] = info;
     g_hand_tab[g_hand_n] = NULL;
 }
+void pp_hand_add(const PPPortInfo *info)
+{
+    hand_add(info, g_cur_src, g_cur_src ? NULL : __builtin_return_address(0));
+}
+static void hand_add_list(const PPPortInfo *const *list, const char *src, const void *pc)
+{
+    for (; list && *list; list++) hand_add(*list, src, src ? NULL : pc);
+}
 void pp_hand_add_list(const PPPortInfo *const *list)
 {
-    for (; list && *list; list++) pp_hand_add(*list);
+    hand_add_list(list, g_cur_src, __builtin_return_address(0));
+}
+void pp_hand_add_list_from(const char *src, const PPPortInfo *const *list)
+{
+    hand_add_list(list, src, __builtin_return_address(0));
+}
+void pp_hand_set_source(const char *src) { g_cur_src = src; }
+int pp_hand_source(const PPPortInfo *info, const char **src, const void **pc)
+{
+    for (int i = 0; i < g_hand_n; i++)
+        if (g_hand_tab[i] == info) { if (src) *src = g_hand_src[i]; if (pc) *pc = g_hand_pc[i]; return 1; }
+    return 0;
 }
 int pp_hand_count(void) { return g_hand_n; }
 
@@ -178,7 +207,7 @@ void pp_hand_install(void)
     pp_hand_table = g_hand_tab;
     if (done) return;
     done = 1;
-    pp_hand_add_list(pp_hand_builtin);
+    pp_hand_add_list_from("gamecore/ported/hand/hand_adapters.c (built-ins)", pp_hand_builtin);
     pp_hand_install_hooks();
     g_hooks_done = 1;
     pp_hand_discovered_register();

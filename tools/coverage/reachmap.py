@@ -13,6 +13,13 @@ the project evidence levels (docs/079).
                                      join reach/*.tsv + evidence.tsv + features.json + the function
                                      inventory -> data/reachmap.json, data/gaps.tsv and the Markdown
                                      report (default tools/coverage/data/reachmap.md)
+                     [--shipped FILE | --no-shipped]
+                                     the shipped-port audit (tools/gate/shipped.sh -> data/shipped.tsv, docs/126)
+                                     is applied BY DEFAULT (docs/127): every non-REVIEWED finding whose function
+                                     would otherwise count as done is reclassified UNPORTED, levels.tsv keeps the
+                                     credit it had in its `credit_before_shipped` column (shipped.py re-checks that
+                                     credit), and `report` exits 1 when any finding applied. --shipped FILE reads
+                                     another findings file; --no-shipped skips the audit (exploration only)
 
 `report` needs only committed files (works from a clean checkout); `build` needs the local
 session output of run_sessions.py; `evidence` needs a gamecore build dir.
@@ -344,6 +351,12 @@ def _ev_class(f, by_addr, by_name, lane, attrib=None):
     batch-11 class (`old`: strongest of report row + every lane claim)."""
     cands, old = [], []
     r = None
+    rpb = REPLACED.get((f['image'], f['start']))
+    if rpb and rpb['how'] == 'boot':
+        # docs/127 sec. 2 (owner decision 2026-11-15): production (boot_install) runs a boot-layer OS / libultra /
+        # pak replacement at this address in front of the credited shim or registry port, so neither is the code
+        # that runs; the docs/056 REPLACED rule applies (replaced.tsv names the replacement and its gate)
+        return 'REPLACED', 'replaced.tsv: %s (boot); gate %s' % (rpb['replacement'], rpb['gate']), None
     if f['image'] in ('static', 'game'):
         r = by_addr.get(f['start'])
         if r is None:
@@ -477,7 +490,7 @@ def _addrs(path, lo=None, hi=None):
     return {int(x, 16) for x in re.findall(r'0x(8[0-9A-Fa-f]{7})', t)}
 
 
-SHIMS = _addrs('gamecore/ported/shims/shims.c')
+SHIMS = _addrs('gamecore/ported/shims/shims.c', 'const PPShim pp_shim_table[] = {', '};')   # the table only (docs/126 sec. 2.2, docs/127)
 REPLACED = {(r['image'], int(r['addr'], 16)): r for r in csv.DictReader(
     (l for l in open(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) if not l.startswith('#')), delimiter='\t')
     if r['status'] == 'REPLACED'} if os.path.exists(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) else {}
@@ -486,12 +499,34 @@ UNSHIPPED = {(r['image'], int(r['addr'], 16)): r['reason'] for r in csv.DictRead
     (l for l in open(_US) if not l.startswith('#')), delimiter='\t')} if os.path.exists(_US) else {}
 
 
+# shipped-port audit (docs/126): {(image, addr): 'FINDING reason'} of data/shipped.tsv, applied by `report` by
+# default (docs/127; `--no-shipped` skips it). SHIPPED_APPLIED: {(image, addr): (class, source)} the credit each
+# finding took away (written to levels.tsv `credit_before_shipped`, so tools/coverage/shipped.py re-checks it)
+SHIPPED = {}
+SHIPPED_APPLIED = {}
+
+
+def load_shipped(path):
+    """the non-REVIEWED findings of tools/coverage/shipped.py output"""
+    out = {}
+    for r in csv.DictReader((l for l in open(path) if not l.startswith('#')), delimiter='\t'):
+        if not r['finding'].startswith('REVIEWED'):
+            out[(r['image'], int(r['addr'], 16))] = '%s %s' % (r['finding'], r['reason'])
+    return out
+
+
 def ev_class(f, by_addr, by_name, lane, attrib=None):
-    """_ev_class, except that evidence for a port production does not run is not credited (data/unshipped.tsv)"""
+    """_ev_class, except that evidence for a port production does not run is not credited (data/unshipped.tsv;
+    with `report --shipped`, also the findings of the shipped-port audit, data/shipped.tsv, docs/126)"""
     c = _ev_class(f, by_addr, by_name, lane, attrib)
-    u = UNSHIPPED.get((f['image'], int(f['addr'], 16) if isinstance(f['addr'], str) else f['addr']))
+    k = (f['image'], int(f['addr'], 16) if isinstance(f['addr'], str) else f['addr'])
+    u = UNSHIPPED.get(k)
     if u and c[0] not in ('UNPORTED',):
         return 'UNPORTED', 'unshipped.tsv: ' + u[:160], c[2] if len(c) > 2 else None
+    sh = SHIPPED.get(k)
+    if sh and c[0] in DONE:
+        SHIPPED_APPLIED[k] = (c[0], c[1])
+        return 'UNPORTED', 'shipped.tsv: ' + sh[:160], c[2] if len(c) > 2 else None
     return c
 
 
@@ -503,6 +538,14 @@ BOOTSPINE = _addrs('docs/072-boot-main-loop.md', '| `boot_spine.c`', '| `boot_li
 
 # ---------------------------------------------------------------- report
 def cmd_report(a):
+    if a.no_shipped:
+        print('report: --no-shipped: the shipped-port audit (data/shipped.tsv, docs/126) is NOT applied: '
+              'the done figure may credit ports production does not run')
+    elif not os.path.exists(a.shipped):
+        sys.exit('report: %s missing: run tools/gate/shipped.sh first (or --no-shipped)' % os.path.relpath(a.shipped, ROOT))
+    else:
+        SHIPPED.update(load_shipped(a.shipped))
+        print('report: shipped-port audit %s: %d non-reviewed findings' % (os.path.relpath(a.shipped, ROOT), len(SHIPPED)))
     fns, by_img = load_inventory()
     fidx = {(r['image'], r['start']): r for r in fns}
     by_addr, by_name = load_evidence()
@@ -729,10 +772,12 @@ def cmd_report(a):
                     g['image'], g['addr'], g['name'], g['inventory_name'], g['subsystem'], g['calls'], g['hot_phase'], ' '.join(g['phases'][:6]),
                     'yes' if g['reachable'] else 'no (only %s: precondition poke)' % '/'.join(sorted(npr)), g['entered_by']))
     with open(os.path.join(DATA, 'levels.tsv'), 'w') as f:      # every inventory function: class + level source
-        f.write('image\taddr\tname\tclass\tlevel_source\tentered_calls\tdead\tentered_by\n')
+        f.write('image\taddr\tname\tclass\tlevel_source\tentered_calls\tdead\tentered_by\tcredit_before_shipped\n')
         for k in sorted(cls, key=lambda k: (k[1], k[0])):
-            f.write('%s\t0x%08X\t%s\t%s\t%s\t%d\t%s\t%s\n' % (k[0], k[1], lname.get(k, fidx[k]['name']), cls[k], csrc[k], entered.get(k, 0),
-                    dead[k][0] if k in dead else '-', entered_by.get(k, '-')))
+            sa = SHIPPED_APPLIED.get(k)
+            f.write('%s\t0x%08X\t%s\t%s\t%s\t%d\t%s\t%s\t%s\n' % (k[0], k[1], lname.get(k, fidx[k]['name']), cls[k], csrc[k], entered.get(k, 0),
+                    dead[k][0] if k in dead else '-', entered_by.get(k, '-'),
+                    ('%s|%s' % (sa[0], sa[1].replace('\t', ' '))) if sa else '-'))
     with open(os.path.join(DATA, 'dead.tsv'), 'w') as f:        # input for tools/harvest/worklist.py (skip these)
         f.write('# GENERATED by tools/coverage/reachmap.py report: dead functions (docs/083 class a/b/e + data/dead_extra.tsv), '
                 'out of every coverage denominator and never a gap or a worklist item (docs/085)\n')
@@ -769,9 +814,17 @@ def cmd_report(a):
         sum(1 for g in gaps if g['reachable']), len(dead), len(live), done_live, allc.get('V3', 0), out['hwonly_live']['v3'], allc.get('EMPTY', 0),
         allc.get('NOMUT', 0), allc.get('NOOUT', 0), allc.get('REPLACED', 0), dead_cls.get('EMPTY', 0), allc.get('VACUOUS', 0), out['attribution']['shadowed_addresses'], len(out['attribution']['weaker']),
         len(out['attribution']['weaker_entered']), len(thin), a.md or os.path.join(DATA, 'reachmap.md')))
+    if SHIPPED_APPLIED:      # docs/127: a credited port production does not run is a gate failure, not just a smaller count
+        print('report: FAIL shipped-port audit: %d functions would count as done but production does not run the credited '
+              'code (data/shipped.tsv; reclassified UNPORTED above). Register the port, or record it in '
+              'data/unshipped.tsv / data/shipped_review.tsv (docs/126, docs/127):' % len(SHIPPED_APPLIED))
+        for k in sorted(SHIPPED_APPLIED, key=lambda k: (k[1], k[0])):
+            print('  %s:0x%08X %-8s %s' % (k[0], k[1], SHIPPED_APPLIED[k][0], SHIPPED.get(k, '')[:140]))
+        return 1
+    return 0
 
 
-ORDER = ['V3', 'EMPTY', 'NOMUT', 'NOOUT', 'REPLACED', 'V2', 'V1', 'VACUOUS', 'UNTESTED', 'KFAIL', 'FAIL', 'LANE', 'E2E', 'SHIM', 'NATIVE', 'PLATFORM', 'UNPORTED']
+ORDER =['V3', 'EMPTY', 'NOMUT', 'NOOUT', 'REPLACED', 'V2', 'V1', 'VACUOUS', 'UNTESTED', 'KFAIL', 'FAIL', 'LANE', 'E2E', 'SHIM', 'NATIVE', 'PLATFORM', 'UNPORTED']
 
 
 def crow(c):
@@ -844,8 +897,13 @@ def main():
     b = sp.add_parser('build'); b.add_argument('sessions', nargs='*')
     e = sp.add_parser('evidence'); e.add_argument('--build-dir'); e.add_argument('--parts')
     r = sp.add_parser('report'); r.add_argument('--md'); r.add_argument('--json'); r.add_argument('--top', type=int, default=60)
+    r.add_argument('--shipped', nargs='?', const=os.path.join(DATA, 'shipped.tsv'), default=os.path.join(DATA, 'shipped.tsv'),
+                   help='the shipped-port audit findings (tools/coverage/shipped.py output, default data/shipped.tsv): '
+                        'non-REVIEWED findings are not credited (docs/126); applied by default (docs/127)')
+    r.add_argument('--no-shipped', action='store_true', help='do not apply the shipped-port audit (exploration only)')
     a = ap.parse_args()
-    {'build': cmd_build, 'evidence': cmd_evidence, 'report': cmd_report}[a.cmd](a)
+    rc = {'build': cmd_build, 'evidence': cmd_evidence, 'report': cmd_report}[a.cmd](a)
+    sys.exit(rc or 0)
 
 
 if __name__ == '__main__':

@@ -27,12 +27,12 @@ Function counts (from `tools/coverage`; details per batch in `docs/070`):
 | Functions in the game, all code images | 2,132 |
 | Dead code: unreferenced in the ROM, or library code unreachable from live code (`docs/083`) | 468 |
 | Live functions | 1,664 |
-| Done | 1,642 (98.7%) |
-| Not done yet | 22 |
+| Done | 1,663 (99.9%) |
+| Not done yet | 1 (`track_render_process`, `docs/125`) |
 
-A recount is in progress: a new check found 79 of the "done" functions are validated but not
-actually run by the shipped game (a stub or a replacement runs instead). They are being
-registered or reclassified, and the table will be updated with the result.
+Only code the shipped game actually runs is counted. A check (`tools/gate/shipped.sh`, `docs/126`)
+lists every address the apps and the test runner can dispatch to C and fails if a counted function
+isn't among them.
 
 "Done" means one of:
 
@@ -48,8 +48,8 @@ coverage only with a written proof (`tools/port/data/hwonly.tsv`), a surviving m
 harmless only after review (`tools/port/data/mutation/equivalent_manual.tsv`), and a port the game
 doesn't actually run is never counted (`tools/coverage/data/unshipped.tsv`).
 
-All 21 test suites pass, as do the playthrough, mode, no-ROM, app selftest and Controller Pak
-checks. Run side by side with the ROM in an emulator, comparing all of RAM every frame, the title
+All 21 test suites pass, as do the playthrough, mode, no-ROM, app selftest, Controller Pak and
+shipped-code checks. Run side by side with the ROM in an emulator, comparing all of RAM every frame, the title
 and attract mode match on every frame and a 1-player race matches up to frame 472 (`docs/081`,
 `docs/089`). The divergence at frame 473 comes from the race-load heap and is still open, and the
 audio thread isn't synced in that comparison.
@@ -61,7 +61,7 @@ unreleased courses found on the arcade Special and Tournament Edition disks (`as
 
 ## What's next
 
-Finish the last functions, then freeze this faithful port as the reference version. A separate
+Finish the last function, then freeze this faithful port as the reference version. A separate
 updated version follows, with readable data structures (`docs/121`), support for 16 players and
 online play (`docs/101`).
 

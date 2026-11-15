@@ -110,6 +110,11 @@ const PPPortInfo *const *boot_pfs_entries(void);   /* boot_pfs.c: installed by b
 /* overlay-aware dispatch (boot_overlay.c): image 1 front end, 2 battle */
 void boot_overlay_install(void);
 void boot_overlay_add(const PPPortInfo *p, int image);
+/* shipped-port audit (docs/126): write every ROM address production dispatches to C code
+ * (name, tier, registration source; overlay addresses per image) as TSV; returns the rows */
+#include <stdio.h>
+int boot_list_ports(FILE *f);
+void boot_overlay_add_from(const PPPortInfo *p, int image, const char *src);
 void boot_frontend_install(void);    /* boot_frontend.c: image-A ports */
 
 /* ---- resources (boot_res.c) ----------------------------------------------- */

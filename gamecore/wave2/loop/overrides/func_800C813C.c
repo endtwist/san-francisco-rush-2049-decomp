@@ -13,6 +13,12 @@
  *              of race_state 0x800FBF88 (0, 1), countdown (0, 1), billboard
  *              (1, 0)/(0, 0), playgame_state_change (1, 0), RaceStateMachine
  *              (0, 0), input_aux_handler. Signature "ii", pass-through.
+ *   fix 2    : (cleanup lane C1, docs/122) the slot insert func_80091FBC gets the track-list
+ *              STRUCT 0x80152020 (ROM 0x800C8408 move a0, s7; s7 = 0x80152020 from 0x800C81B0),
+ *              which it reads at +0 / +1 (flags) and +8 (head); the candidate passed the head
+ *              address 0x80152028, so the insert read the wrong flags and linked the slot into
+ *              0x80152030. Shown by the designed lines of test/cases_gate_harvest_c1a.txt
+ *              ("slot allocated, filled, inserted": FAIL before, PASS after).
  *   validation: gamecore/wave2/loop/test.sh — the batch's capture cases plus the
  *              designed a0/a1 lines of test/cases_designed.txt (every caller
  *              pattern on 6 dumps + bounded differentials stopping at the
@@ -147,7 +153,7 @@ loop_26:
                                                                                                             }
                                                                                                     }
                                                                                             }
-                                                                                        pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai((u32)(0x80152028u)), pp_ai((u32)(temp_v0_3)), pp_ai((u32)(var_a2)));
+                                                                                        pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai((u32)(0x80152020u)), pp_ai((u32)(temp_v0_3)), pp_ai((u32)(var_a2)));
                                                                                     }
                                                                             }
                                                                     }

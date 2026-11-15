@@ -154,11 +154,18 @@ int gcb_init(void)
     /* 3. this file's adapters (gamecore hand ports with marshalling, the HOST
      *    guard/watchdog wrappers); they replace an entry with the same address. */
     static const PPPortInfo *const mine[] = {
-        &hi_sinf, &hi_cosf, &hi_pre, &hi_int, &hi_edge, &hi_grid, &hi_route,
-        &hi_car_update, &hi_car_controls, 0 };
+        &hi_sinf, &hi_cosf, &hi_pre, &hi_int, &hi_route, &hi_car_update, 0 };
     pp_hand_add_list(mine);   /* 0x800E6AF8: ported/hand built-in */
     const char *bt = getenv("RUSH_BOOT");
     int boot = bt && bt[0] == '1';
+    /* snapshot path only (docs/127, owner decision 2026-11-15): the app's own hand ports of 0x800AC9BC
+     * (trk_grid_descend), 0x800AD4C8 (trk_edge_near) and 0x800E681C (in_car_controls). On the boot path
+     * the app dispatches what the headless runner dispatches: the credited ports of the merged registry
+     * (func_800AC9BC, func_800E681C) and of load10_adapters.c (race_frame_edge_near). */
+    if (!boot) {
+        static const PPPortInfo *const snap[] = { &hi_edge, &hi_grid, &hi_car_controls, 0 };
+        pp_hand_add_list(snap);
+    }
     /* the threaded boot path has real threads and its own RSP endpoints
      * (boot_os.c osSpTaskStartGo -> gcb's sp_task hook): no 0x8000DF80 hook */
     if (!boot) pp_hand_add(&hi_sp_task);
@@ -1352,6 +1359,24 @@ int gcb_standalone_run(const char *resources, const GcbStandaloneReq *rq, GcbSta
     sa_fill_info(info);
     if (rc != 0 && !info->error[0]) snprintf(info->error, sizeof info->error, "boot_run failed (%d): resources folder?", rc);
     return info->ok ? 0 : -1;
+}
+/* shipped-port audit (docs/126): the app's dispatch table in its default configuration
+ * (RUSH_BOOT=1 as GameCore.swift sets it, gcb_init, then boot_install as boot_run does) written
+ * by boot_list_ports; tools/gate/standalone_app.sh --list-ports FILE. Returns the rows or -1. */
+int gcb_list_ports(const char *path)
+{
+#ifdef _WIN32
+    _putenv_s("RUSH_BOOT", "1");
+#else
+    setenv("RUSH_BOOT", "1", 1);
+#endif
+    gcb_init();
+    boot_install();
+    FILE *f = fopen(path, "w");
+    if (!f) return -1;
+    int n = boot_list_ports(f);
+    fclose(f);
+    return n;
 }
 /* code-guard spans of a start image (the fork child's guarded code pages; none on Windows) */
 typedef struct { u32 n; GuardSpan s[GCB_GUARD_SPANS]; } SaSpans;

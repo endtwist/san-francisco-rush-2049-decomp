@@ -1,6 +1,6 @@
 {
  "source": "tools/port/report.py --tsv",
- "GC_BUILD_DIR": "/tmp/fm6",
+ "GC_BUILD_DIR": "/tmp/cS-build",
  "rows": 1608,
- "dispatch": "/tmp/fm6/ported/dispatch.tsv"
+ "dispatch": "/tmp/cS-build/ported/dispatch.tsv"
 }
