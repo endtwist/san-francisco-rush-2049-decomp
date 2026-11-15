@@ -52,3 +52,12 @@ capture replay_save_prompt ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800
 capture replay_save_prompt ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800DB1E0 1 patch=w:801174B4:00000002,w:80116510:FFFFFFFF  # HUD bit 1, list record +4 = -1
 # explosion_effect (per-player speed readout): player count s16 0x80151AD0 = -1 (signed load: no readout)
 entry explosion_effect ${W2CAP}/dense/explosion_effect_0.bin.gz ${W2CAP}/dense/explosion_effect_0.regs patch=h:80151AD0:FFFF  # players -1
+# second dumps: save_write_data on the race3p state (a0 -> a designed car index / point) and the W2CAP entries with os=1;
+# func_800A1BB4 on the pak-flush captures (record 0 with its real note list)
+entry save_write_data ${W2CAP}/race/save_write_data_0.bin.gz ${W2CAP}/race/save_write_data_0.regs os=1  # race session entry, OS queue calls stubbed
+entry save_write_data ${W2CAP}/stunt/save_write_data_0.bin.gz ${W2CAP}/stunt/save_write_data_0.regs os=1  # stunt session entry, OS queue calls stubbed
+entry save_write_data ${W2CAP}/effect/save_write_data_0.bin.gz ${W2CAP}/effect/save_write_data_0.regs os=1  # effect session entry, OS queue calls stubbed
+entry func_800A1BB4 ${ROOT}/dumps/b15L/caps/pakcreate_f800A2378_0.bin.gz ${ROOT}/dumps/b15L/caps/pakcreate_f800A2378_0.regs regs=a0:0  # the pak-flush capture (record 0, its note list), as a 0x800A1BB4 entry
+entry func_800A1BB4 ${ROOT}/dumps/b15L/caps/pakcreate_f800A2378_3.bin.gz ${ROOT}/dumps/b15L/caps/pakcreate_f800A2378_3.regs regs=a0:0 patch=b:801440B5:00  # same, wheel sub-record off
+entry save_write_data ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.regs regs=a0:807F3000,a1:1,a2:3F800000,a3:0 patch=h:807F3000:0001  # race3p state (another dump): attached to car 1
+entry save_write_data ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.regs regs=a0:807F3000,a1:0,a2:3F000000,a3:1 patch=w:807F3000:42C80000,w:807F3004:C1200000,w:807F3008:44960000,b:8010FFC0:1 os=1  # race3p state: point source, cue level 0.5

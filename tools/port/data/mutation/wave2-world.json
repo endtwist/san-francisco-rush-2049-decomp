@@ -641,10 +641,10 @@
 "code_lines": 161,
 "equivalent": 0,
 "executed_lines": 137,
-"killed": 6,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 72: killed",
-"' + ' -> ' - ' line 105: SURVIVED",
+"' + ' -> ' - ' line 105: killed",
 "' == ' -> ' != ' line 113: killed",
 "' + ' -> ' - ' line 166: killed",
 "' + ' -> ' - ' line 174: killed",
