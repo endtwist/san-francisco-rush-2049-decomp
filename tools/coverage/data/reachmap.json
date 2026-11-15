@@ -247,15 +247,15 @@
   "V3": 1
  },
  "entered_classes": {
-  "V3": 1175,
-  "NOMUT": 110,
+  "V3": 1185,
+  "NOMUT": 96,
   "NOOUT": 6,
-  "V1": 13,
-  "V2": 6,
+  "V1": 5,
+  "V2": 4,
   "VACUOUS": 2,
-  "REPLACED": 99,
+  "REPLACED": 114,
   "EMPTY": 5,
-  "UNTESTED": 2
+  "UNTESTED": 1
  },
  "inventory_total": 2132,
  "live_total": 1664,
@@ -276,40 +276,39 @@
   "V1": 11,
   "UNPORTED": 70,
   "LANE": 9,
-  "PLATFORM": 8,
-  "REPLACED": 15
+  "PLATFORM": 6,
+  "REPLACED": 17
  },
  "dead_but_entered": [],
  "inventory_classes": {
-  "V3": 1366,
-  "NOMUT": 133,
-  "REPLACED": 124,
+  "V3": 1378,
+  "NOMUT": 119,
+  "REPLACED": 139,
   "NOOUT": 7,
   "EMPTY": 7,
-  "UNTESTED": 3,
-  "V1": 15,
-  "V2": 6,
+  "V1": 6,
+  "V2": 4,
   "VACUOUS": 2,
+  "UNTESTED": 1,
   "UNPORTED": 1
  },
  "never_entered_classes": {
-  "V3": 191,
+  "V3": 193,
   "NOMUT": 23,
   "REPLACED": 25,
-  "UNTESTED": 1,
   "UNPORTED": 1,
-  "V1": 2,
   "EMPTY": 2,
+  "V1": 1,
   "NOOUT": 1
  },
  "never_entered_live": 246,
- "done_live": 1637,
+ "done_live": 1650,
  "empty_live": 7,
  "empty_dead": 147,
  "hwonly_live": {
-  "functions": 105,
-  "v3": 100,
-  "outcomes": 735,
+  "functions": 107,
+  "v3": 105,
+  "outcomes": 757,
   "list": [
    "game:0x80087A08 V3 36",
    "game:0x8008D120 V3 3",
@@ -344,7 +343,8 @@
    "game:0x800D348C V3 2",
    "game:0x800D7634 V3 1",
    "game:0x800D9058 V3 6",
-   "game:0x800DA2C0 V2 6",
+   "game:0x800DA2C0 V3 6",
+   "game:0x800DABDC V3 3",
    "game:0x800E2D18 V3 4",
    "game:0x800E9E2C V3 6",
    "game:0x800ED66C V3 4",
@@ -370,12 +370,13 @@
    "game:0x80100E58 V3 18",
    "game:0x80102F30 V3 27",
    "game:0x80104704 V3 4",
-   "game:0x80105480 V2 6",
-   "game:0x80105EA8 V1 12",
+   "game:0x80105480 V3 6",
+   "game:0x80105EA8 V3 12",
    "game:0x80106D94 V3 28",
    "game:0x8010761C V3 32",
    "game:0x80108154 V3 3",
    "game:0x801084D4 V3 24",
+   "game:0x80109468 V3 19",
    "game:0x8010A8D0 V3 2",
    "game:0x8010AEAC V3 1",
    "ovl1:0x8038A634 V3 16",
@@ -425,13 +426,13 @@
    "reached": true,
    "functions": 611,
    "classes": {
-    "V3": 419,
-    "NOMUT": 86,
+    "V3": 422,
+    "NOMUT": 74,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 3,
     "V2": 2,
     "VACUOUS": 2,
-    "REPLACED": 88,
+    "REPLACED": 101,
     "EMPTY": 3
    },
    "unique_functions": 0,
@@ -449,7 +450,7 @@
     },
     {
      "addr": "0x800CA3B4 state change (042)",
-     "class": "V1",
+     "class": "V3",
      "entered": true
     },
     {
@@ -485,12 +486,12 @@
    "reached": true,
    "functions": 594,
    "classes": {
-    "V3": 495,
-    "NOMUT": 45,
+    "V3": 499,
+    "NOMUT": 37,
     "NOOUT": 1,
-    "V1": 6,
+    "V1": 2,
     "V2": 2,
-    "REPLACED": 44,
+    "REPLACED": 52,
     "EMPTY": 1
    },
    "unique_functions": 0,
@@ -498,7 +499,7 @@
    "anchors": [
     {
      "addr": "0x800FD024 attract/title state 0x8 (042)",
-     "class": "V1",
+     "class": "V3",
      "entered": true
     },
     {
@@ -514,13 +515,13 @@
    "reached": true,
    "functions": 699,
    "classes": {
-    "V3": 586,
-    "NOMUT": 54,
+    "V3": 590,
+    "NOMUT": 46,
     "NOOUT": 1,
-    "V1": 7,
+    "V1": 3,
     "V2": 3,
     "VACUOUS": 2,
-    "REPLACED": 45,
+    "REPLACED": 53,
     "EMPTY": 1
    },
    "unique_functions": 32,
@@ -537,23 +538,22 @@
    "reached": true,
    "functions": 1139,
    "classes": {
-    "V3": 959,
-    "NOMUT": 94,
+    "V3": 966,
+    "NOMUT": 85,
     "NOOUT": 6,
-    "V1": 11,
-    "V2": 4,
+    "V1": 4,
+    "V2": 3,
     "VACUOUS": 2,
     "EMPTY": 5,
-    "REPLACED": 58
+    "REPLACED": 68
    },
    "unique_functions": 94,
    "unique_classes": {
-    "V3": 86,
-    "V1": 2,
+    "V3": 88,
+    "V1": 1,
     "REPLACED": 3,
     "EMPTY": 1,
-    "NOMUT": 1,
-    "V2": 1
+    "NOMUT": 1
    },
    "anchors": [
     {
@@ -604,21 +604,21 @@
    "reached": true,
    "functions": 857,
    "classes": {
-    "V3": 729,
-    "NOMUT": 62,
+    "V3": 736,
+    "NOMUT": 54,
     "NOOUT": 3,
-    "V1": 10,
+    "V1": 3,
     "V2": 3,
     "EMPTY": 3,
-    "REPLACED": 45,
+    "REPLACED": 53,
     "VACUOUS": 2
    },
    "unique_functions": 74,
    "unique_classes": {
-    "V3": 69,
+    "V3": 70,
     "EMPTY": 1,
-    "V1": 2,
     "NOMUT": 1,
+    "V1": 1,
     "REPLACED": 1
    },
    "anchors": [
@@ -635,21 +635,20 @@
    "reached": true,
    "functions": 705,
    "classes": {
-    "V3": 592,
-    "NOMUT": 53,
+    "V3": 598,
+    "NOMUT": 45,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43
+    "V2": 2,
+    "REPLACED": 51
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 68,
+    "V3": 70,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 1,
     "REPLACED": 1
    },
    "anchors": [
@@ -706,21 +705,20 @@
    "reached": true,
    "functions": 716,
    "classes": {
-    "V3": 604,
-    "NOMUT": 52,
+    "V3": 610,
+    "NOMUT": 44,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43
+    "V2": 2,
+    "REPLACED": 51
    },
    "unique_functions": 78,
    "unique_classes": {
-    "V3": 71,
+    "V3": 73,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 1,
     "REPLACED": 1
    },
    "anchors": [
@@ -827,21 +825,20 @@
    "reached": true,
    "functions": 704,
    "classes": {
-    "V3": 592,
-    "NOMUT": 52,
+    "V3": 598,
+    "NOMUT": 44,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43
+    "V2": 2,
+    "REPLACED": 51
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 68,
+    "V3": 70,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 1,
     "REPLACED": 1
    },
    "anchors": [
@@ -883,21 +880,20 @@
    "reached": true,
    "functions": 704,
    "classes": {
-    "V3": 592,
-    "NOMUT": 52,
+    "V3": 598,
+    "NOMUT": 44,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43
+    "V2": 2,
+    "REPLACED": 51
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 68,
+    "V3": 70,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 1,
     "REPLACED": 1
    },
    "anchors": []
@@ -908,21 +904,20 @@
    "reached": true,
    "functions": 716,
    "classes": {
-    "V3": 604,
-    "NOMUT": 52,
+    "V3": 610,
+    "NOMUT": 44,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43
+    "V2": 2,
+    "REPLACED": 51
    },
    "unique_functions": 78,
    "unique_classes": {
-    "V3": 71,
+    "V3": 73,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 1,
     "REPLACED": 1
    },
    "anchors": []
@@ -933,19 +928,18 @@
    "reached": true,
    "functions": 625,
    "classes": {
-    "V3": 520,
-    "NOMUT": 51,
+    "V3": 525,
+    "NOMUT": 43,
     "NOOUT": 2,
-    "V1": 7,
+    "V1": 2,
     "V2": 1,
     "EMPTY": 3,
-    "REPLACED": 41
+    "REPLACED": 49
    },
    "unique_functions": 60,
    "unique_classes": {
-    "V3": 57,
+    "V3": 58,
     "EMPTY": 1,
-    "V1": 1,
     "NOMUT": 1
    },
    "anchors": []
@@ -956,22 +950,20 @@
    "reached": true,
    "functions": 944,
    "classes": {
-    "V3": 797,
-    "NOMUT": 69,
+    "V3": 805,
+    "NOMUT": 61,
     "NOOUT": 5,
-    "V1": 10,
-    "V2": 5,
+    "V1": 3,
+    "V2": 3,
     "EMPTY": 3,
-    "REPLACED": 53,
+    "REPLACED": 62,
     "VACUOUS": 2
    },
    "unique_functions": 120,
    "unique_classes": {
-    "V3": 111,
+    "V3": 115,
     "EMPTY": 1,
-    "V1": 2,
     "NOMUT": 2,
-    "V2": 2,
     "REPLACED": 2
    },
    "anchors": []
@@ -982,21 +974,19 @@
    "reached": true,
    "functions": 723,
    "classes": {
-    "V3": 608,
+    "V3": 614,
     "NOOUT": 3,
-    "NOMUT": 56,
-    "V2": 3,
-    "V1": 8,
-    "REPLACED": 42,
-    "EMPTY": 3
+    "NOMUT": 48,
+    "V2": 2,
+    "REPLACED": 50,
+    "EMPTY": 3,
+    "V1": 3
    },
    "unique_functions": 54,
    "unique_classes": {
-    "V3": 49,
-    "V2": 1,
+    "V3": 51,
     "NOMUT": 1,
     "EMPTY": 1,
-    "V1": 1,
     "REPLACED": 1
    },
    "anchors": [
@@ -1018,21 +1008,21 @@
    "reached": true,
    "functions": 734,
    "classes": {
-    "V3": 618,
-    "NOMUT": 55,
+    "V3": 624,
+    "NOMUT": 47,
     "NOOUT": 4,
-    "V1": 8,
+    "V1": 3,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43
+    "V2": 2,
+    "REPLACED": 51
    },
    "unique_functions": 89,
    "unique_classes": {
-    "V3": 81,
+    "V3": 83,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 2,
+    "V1": 1,
     "REPLACED": 1
    },
    "anchors": []
@@ -1043,20 +1033,19 @@
    "reached": true,
    "functions": 657,
    "classes": {
-    "V3": 550,
-    "NOMUT": 51,
+    "V3": 555,
+    "NOMUT": 43,
     "NOOUT": 2,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
     "V2": 2,
-    "REPLACED": 42
+    "REPLACED": 50
    },
    "unique_functions": 81,
    "unique_classes": {
-    "V3": 76,
+    "V3": 77,
     "EMPTY": 1,
     "V2": 1,
-    "V1": 1,
     "REPLACED": 1,
     "NOMUT": 1
    },
@@ -1068,12 +1057,12 @@
    "reached": true,
    "functions": 473,
    "classes": {
-    "V3": 367,
-    "NOMUT": 42,
+    "V3": 370,
+    "NOMUT": 35,
     "NOOUT": 1,
-    "V1": 6,
+    "V1": 2,
     "V2": 1,
-    "REPLACED": 55,
+    "REPLACED": 63,
     "EMPTY": 1
    },
    "unique_functions": 2,
@@ -1088,19 +1077,18 @@
    "reached": true,
    "functions": 570,
    "classes": {
-    "V3": 473,
-    "NOMUT": 42,
+    "V3": 478,
+    "NOMUT": 34,
     "NOOUT": 2,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
     "V2": 1,
-    "REPLACED": 42
+    "REPLACED": 50
    },
    "unique_functions": 44,
    "unique_classes": {
-    "V3": 40,
+    "V3": 41,
     "EMPTY": 1,
-    "V1": 1,
     "REPLACED": 1,
     "NOMUT": 1
    },
@@ -1112,22 +1100,21 @@
    "reached": true,
    "functions": 744,
    "classes": {
-    "V3": 628,
-    "NOMUT": 55,
+    "V3": 634,
+    "NOMUT": 47,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43,
+    "V2": 2,
+    "REPLACED": 51,
     "UNTESTED": 1
    },
    "unique_functions": 114,
    "unique_classes": {
-    "V3": 106,
+    "V3": 108,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 1,
     "REPLACED": 1,
     "UNTESTED": 1
    },
@@ -1145,21 +1132,21 @@
    "reached": true,
    "functions": 737,
    "classes": {
-    "V3": 622,
-    "NOMUT": 54,
+    "V3": 628,
+    "NOMUT": 46,
     "NOOUT": 4,
-    "V1": 8,
+    "V1": 3,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43
+    "V2": 2,
+    "REPLACED": 51
    },
    "unique_functions": 99,
    "unique_classes": {
-    "V3": 91,
+    "V3": 93,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 2,
+    "V1": 1,
     "REPLACED": 1
    },
    "anchors": [
@@ -1181,13 +1168,13 @@
    "reached": true,
    "functions": 665,
    "classes": {
-    "V3": 553,
-    "NOMUT": 56,
+    "V3": 557,
+    "NOMUT": 48,
     "NOOUT": 4,
-    "V1": 6,
+    "V1": 2,
     "V2": 1,
     "EMPTY": 2,
-    "REPLACED": 43
+    "REPLACED": 51
    },
    "unique_functions": 61,
    "unique_classes": {
@@ -1244,13 +1231,13 @@
    "reached": true,
    "functions": 507,
    "classes": {
-    "V3": 408,
-    "NOMUT": 46,
+    "V3": 412,
+    "NOMUT": 38,
     "NOOUT": 2,
-    "V1": 6,
+    "V1": 2,
     "V2": 1,
     "EMPTY": 2,
-    "REPLACED": 42
+    "REPLACED": 50
    },
    "unique_functions": 32,
    "unique_classes": {
@@ -1307,19 +1294,17 @@
    "reached": true,
    "functions": 409,
    "classes": {
-    "V3": 307,
-    "NOMUT": 52,
+    "V3": 311,
+    "NOMUT": 44,
     "NOOUT": 2,
-    "V1": 5,
-    "V2": 2,
-    "REPLACED": 40,
+    "V1": 2,
+    "V2": 1,
+    "REPLACED": 48,
     "EMPTY": 1
    },
    "unique_functions": 7,
    "unique_classes": {
-    "V3": 5,
-    "V2": 1,
-    "V1": 1
+    "V3": 7
    },
    "anchors": []
   },
@@ -1339,21 +1324,20 @@
    "reached": true,
    "functions": 704,
    "classes": {
-    "V3": 592,
-    "NOMUT": 52,
+    "V3": 598,
+    "NOMUT": 44,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43
+    "V2": 2,
+    "REPLACED": 51
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 68,
+    "V3": 70,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 1,
     "REPLACED": 1
    },
    "anchors": []
@@ -1374,19 +1358,17 @@
    "reached": true,
    "functions": 491,
    "classes": {
-    "V3": 377,
-    "NOMUT": 58,
+    "V3": 381,
+    "NOMUT": 49,
     "NOOUT": 4,
-    "V1": 5,
-    "V2": 2,
-    "REPLACED": 44,
+    "V1": 2,
+    "V2": 1,
+    "REPLACED": 53,
     "EMPTY": 1
    },
    "unique_functions": 32,
    "unique_classes": {
-    "V3": 29,
-    "V2": 1,
-    "V1": 1,
+    "V3": 31,
     "REPLACED": 1
    },
    "anchors": [
@@ -1408,12 +1390,12 @@
    "reached": true,
    "functions": 437,
    "classes": {
-    "V3": 335,
-    "NOMUT": 53,
+    "V3": 337,
+    "NOMUT": 45,
     "NOOUT": 2,
-    "V1": 4,
+    "V1": 2,
     "V2": 1,
-    "REPLACED": 41,
+    "REPLACED": 49,
     "EMPTY": 1
    },
    "unique_functions": 12,
@@ -1435,12 +1417,12 @@
    "reached": true,
    "functions": 384,
    "classes": {
-    "V3": 285,
-    "NOMUT": 51,
+    "V3": 287,
+    "NOMUT": 42,
     "NOOUT": 2,
-    "V1": 4,
+    "V1": 2,
     "V2": 1,
-    "REPLACED": 40,
+    "REPLACED": 49,
     "EMPTY": 1
    },
    "unique_functions": 8,
@@ -1466,30 +1448,26 @@
    "reached": true,
    "functions": 1003,
    "classes": {
-    "V3": 832,
-    "NOMUT": 78,
+    "V3": 840,
+    "NOMUT": 68,
     "NOOUT": 5,
-    "V1": 9,
-    "V2": 4,
-    "REPLACED": 69,
+    "V1": 2,
+    "V2": 3,
+    "REPLACED": 80,
     "EMPTY": 3,
-    "UNTESTED": 1,
     "VACUOUS": 2
    },
    "unique_functions": 97,
    "unique_classes": {
-    "V3": 85,
-    "UNTESTED": 1,
+    "V3": 88,
     "REPLACED": 6,
     "EMPTY": 1,
-    "NOMUT": 2,
-    "V2": 1,
-    "V1": 1
+    "NOMUT": 2
    },
    "anchors": [
     {
      "addr": "0x800A2D4C pak_create (048)",
-     "class": "UNTESTED",
+     "class": "V3",
      "entered": true
     },
     {
@@ -1525,13 +1503,13 @@
    "reached": true,
    "functions": 652,
    "classes": {
-    "V3": 510,
-    "NOMUT": 67,
+    "V3": 513,
+    "NOMUT": 56,
     "NOOUT": 3,
-    "V1": 6,
+    "V1": 2,
     "V2": 2,
     "VACUOUS": 2,
-    "REPLACED": 61,
+    "REPLACED": 73,
     "EMPTY": 1
    },
    "unique_functions": 1,
@@ -1546,30 +1524,30 @@
    "reached": true,
    "functions": 873,
    "classes": {
-    "V3": 737,
-    "NOMUT": 68,
+    "V3": 741,
+    "NOMUT": 57,
     "NOOUT": 4,
-    "V1": 8,
+    "V1": 3,
     "V2": 2,
-    "REPLACED": 51,
+    "REPLACED": 63,
     "EMPTY": 3
    },
    "unique_functions": 57,
    "unique_classes": {
-    "V3": 53,
+    "V3": 54,
     "EMPTY": 1,
-    "V1": 1,
-    "NOMUT": 2
+    "REPLACED": 1,
+    "NOMUT": 1
    },
    "anchors": [
     {
      "addr": "0x80009F20 osMotorInit",
-     "class": "NOMUT",
+     "class": "REPLACED",
      "entered": true
     },
     {
      "addr": "0x8000A194 osMotorStart",
-     "class": "NOMUT",
+     "class": "REPLACED",
      "entered": true
     },
     {
@@ -1585,20 +1563,18 @@
    "reached": true,
    "functions": 719,
    "classes": {
-    "V3": 605,
-    "NOMUT": 55,
+    "V3": 611,
+    "NOMUT": 47,
     "NOOUT": 3,
-    "V1": 8,
-    "V2": 3,
+    "V1": 3,
+    "V2": 2,
     "EMPTY": 3,
-    "REPLACED": 42
+    "REPLACED": 50
    },
    "unique_functions": 53,
    "unique_classes": {
-    "V3": 48,
+    "V3": 50,
     "EMPTY": 1,
-    "V2": 1,
-    "V1": 1,
     "REPLACED": 1,
     "NOMUT": 1
    },
@@ -1636,19 +1612,18 @@
    "reached": true,
    "functions": 681,
    "classes": {
-    "V3": 566,
-    "NOMUT": 57,
+    "V3": 571,
+    "NOMUT": 49,
     "NOOUT": 3,
-    "V1": 7,
+    "V1": 2,
     "V2": 1,
-    "REPLACED": 44,
+    "REPLACED": 52,
     "EMPTY": 3
    },
    "unique_functions": 54,
    "unique_classes": {
-    "V3": 50,
+    "V3": 51,
     "EMPTY": 1,
-    "V1": 1,
     "REPLACED": 1,
     "NOMUT": 1
    },
@@ -1681,13 +1656,13 @@
    "reached": true,
    "functions": 699,
    "classes": {
-    "V3": 586,
-    "NOMUT": 54,
+    "V3": 590,
+    "NOMUT": 46,
     "NOOUT": 1,
-    "V1": 7,
+    "V1": 3,
     "V2": 3,
     "VACUOUS": 2,
-    "REPLACED": 45,
+    "REPLACED": 53,
     "EMPTY": 1
    },
    "unique_functions": 32,
@@ -1715,21 +1690,20 @@
    "reached": true,
    "functions": 716,
    "classes": {
-    "V3": 604,
-    "NOMUT": 52,
+    "V3": 610,
+    "NOMUT": 44,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43
+    "V2": 2,
+    "REPLACED": 51
    },
    "unique_functions": 78,
    "unique_classes": {
-    "V3": 71,
+    "V3": 73,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 1,
     "REPLACED": 1
    },
    "anchors": [
@@ -1746,21 +1720,20 @@
    "reached": true,
    "functions": 704,
    "classes": {
-    "V3": 592,
-    "NOMUT": 52,
+    "V3": 598,
+    "NOMUT": 44,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43
+    "V2": 2,
+    "REPLACED": 51
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 68,
+    "V3": 70,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 1,
     "REPLACED": 1
    },
    "anchors": []
@@ -1771,21 +1744,20 @@
    "reached": true,
    "functions": 705,
    "classes": {
-    "V3": 592,
-    "NOMUT": 53,
+    "V3": 598,
+    "NOMUT": 45,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
-    "V2": 3,
-    "REPLACED": 43
+    "V2": 2,
+    "REPLACED": 51
    },
    "unique_functions": 75,
    "unique_classes": {
-    "V3": 68,
+    "V3": 70,
     "EMPTY": 1,
-    "V2": 2,
+    "V2": 1,
     "NOMUT": 2,
-    "V1": 1,
     "REPLACED": 1
    },
    "anchors": []
@@ -1796,13 +1768,13 @@
    "reached": true,
    "functions": 807,
    "classes": {
-    "V3": 678,
-    "NOMUT": 67,
+    "V3": 682,
+    "NOMUT": 59,
     "NOOUT": 4,
-    "V1": 7,
+    "V1": 3,
     "V2": 3,
     "VACUOUS": 2,
-    "REPLACED": 45,
+    "REPLACED": 53,
     "EMPTY": 1
    },
    "unique_functions": 48,
@@ -1825,20 +1797,19 @@
    "reached": true,
    "functions": 592,
    "classes": {
-    "V3": 493,
-    "NOMUT": 43,
+    "V3": 498,
+    "NOMUT": 35,
     "NOOUT": 2,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
     "V2": 2,
-    "REPLACED": 42
+    "REPLACED": 50
    },
    "unique_functions": 55,
    "unique_classes": {
-    "V3": 50,
+    "V3": 51,
     "EMPTY": 1,
     "V2": 1,
-    "V1": 1,
     "REPLACED": 1,
     "NOMUT": 1
    },
@@ -1850,19 +1821,18 @@
    "reached": true,
    "functions": 581,
    "classes": {
-    "V3": 485,
-    "NOMUT": 42,
+    "V3": 490,
+    "NOMUT": 34,
     "NOOUT": 2,
-    "V1": 7,
+    "V1": 2,
     "EMPTY": 3,
     "V2": 1,
-    "REPLACED": 41
+    "REPLACED": 49
    },
    "unique_functions": 48,
    "unique_classes": {
-    "V3": 45,
+    "V3": 46,
     "EMPTY": 1,
-    "V1": 1,
     "NOMUT": 1
    },
    "anchors": []
@@ -1873,21 +1843,19 @@
    "reached": true,
    "functions": 1126,
    "classes": {
-    "V3": 909,
-    "NOMUT": 102,
+    "V3": 916,
+    "NOMUT": 91,
     "NOOUT": 6,
-    "V1": 11,
-    "V2": 4,
+    "V1": 4,
+    "V2": 3,
     "VACUOUS": 2,
-    "REPLACED": 89,
+    "REPLACED": 101,
     "EMPTY": 3
    },
    "unique_functions": 61,
    "unique_classes": {
-    "V3": 56,
-    "V1": 1,
+    "V3": 58,
     "NOMUT": 2,
-    "V2": 1,
     "REPLACED": 1
    },
    "anchors": []
@@ -1918,14 +1886,14 @@
    "reached": true,
    "functions": 875,
    "classes": {
-    "V3": 682,
-    "NOMUT": 86,
+    "V3": 685,
+    "NOMUT": 75,
     "NOOUT": 3,
-    "V1": 7,
+    "V1": 3,
     "V2": 3,
     "EMPTY": 4,
     "VACUOUS": 2,
-    "REPLACED": 88
+    "REPLACED": 100
    },
    "unique_functions": 9,
    "unique_classes": {
@@ -1937,56 +1905,6 @@
   }
  ],
  "gaps": [
-  {
-   "image": "game",
-   "addr": "0x800EDDC0",
-   "name": "attract_or_transition",
-   "inventory_name": "attract_or_transition",
-   "subsystem": "frontend",
-   "class": "V1",
-   "source": "report:wave2/ui",
-   "calls": 179946,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 93.83,
-   "hot_phase": "noexp/frontend",
-   "phases": [
-    "totals/totals",
-    "pakhotplug/frontend2",
-    "ghost2/race2",
-    "unlock/race",
-    "ghost/race",
-    "ghost2/race"
-   ],
-   "n_phases": 162,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x800CA3B4",
-   "name": "playgame_state_change",
-   "inventory_name": "playgame_state_change",
-   "subsystem": "frontend",
-   "class": "V1",
-   "source": "report:wave2/ui",
-   "calls": 179862,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 93.82,
-   "hot_phase": "noexp/frontend",
-   "phases": [
-    "totals/totals",
-    "pakhotplug/frontend2",
-    "ghost2/race2",
-    "unlock/race",
-    "ghost/race",
-    "ghost2/race"
-   ],
-   "n_phases": 162,
-   "reachable": true,
-   "entered_by": "counter"
-  },
   {
    "image": "game",
    "addr": "0x800A377C",
@@ -2034,131 +1952,6 @@
     "bootstart/pakmgr"
    ],
    "n_phases": 146,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x800FD024",
-   "name": "debug_collision",
-   "inventory_name": "debug_collision",
-   "subsystem": "frontend",
-   "class": "V1",
-   "source": "report:wave2/ui",
-   "calls": 21756,
-   "feature": "title",
-   "impact": 5,
-   "score": 80.06,
-   "hot_phase": "attract/title",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "pakhotplug/load",
-    "pakhotplug/race",
-    "attract/title",
-    "pakhotplug/unplug"
-   ],
-   "n_phases": 60,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x80100B8C",
-   "name": "func_80100B8C",
-   "inventory_name": "func_80100B8C",
-   "subsystem": "frontend",
-   "class": "V1",
-   "source": "report:wave2/world",
-   "calls": 21709,
-   "feature": "title",
-   "impact": 5,
-   "score": 80.05,
-   "hot_phase": "attract/title",
-   "phases": [
-    "pakhotplug/frontend2",
-    "attract/attract",
-    "pakhotplug/load",
-    "pakhotplug/race",
-    "attract/title",
-    "pakhotplug/unplug"
-   ],
-   "n_phases": 59,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x800DEF68",
-   "name": "mode_select_handler",
-   "inventory_name": "mode_select_handler",
-   "subsystem": "frontend",
-   "class": "V1",
-   "source": "report:wave2/ui",
-   "calls": 116155,
-   "feature": "multiplayer_2p",
-   "impact": 4,
-   "score": 72.78,
-   "hot_phase": "race2p/race",
-   "phases": [
-    "race4p/race",
-    "race2p/race",
-    "battle2p/battle",
-    "stunt4p/race",
-    "ghost2/race2",
-    "unlock/race"
-   ],
-   "n_phases": 64,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x80105EA8",
-   "name": "func_80105EA8",
-   "inventory_name": "func_80105EA8",
-   "subsystem": "hud",
-   "class": "V1",
-   "source": "report:wave2/world",
-   "calls": 85030,
-   "feature": "battle",
-   "impact": 4,
-   "score": 71.15,
-   "hot_phase": "battle2p/battle_end",
-   "phases": [
-    "ghost2/race2",
-    "unlock/race",
-    "ghost/race",
-    "ghost2/race",
-    "circuit/race",
-    "battle2p/battle"
-   ],
-   "n_phases": 65,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x80109468",
-   "name": "func_80109468",
-   "inventory_name": "func_80109468",
-   "subsystem": "hud",
-   "class": "V1",
-   "source": "report:wave1",
-   "calls": 69404,
-   "feature": "restart_quit",
-   "impact": 4,
-   "score": 70.1,
-   "hot_phase": "practice/pause_restart",
-   "phases": [
-    "ghost2/race2",
-    "unlock/race",
-    "ghost/race",
-    "ghost2/race",
-    "circuit/race",
-    "race1p/race"
-   ],
-   "n_phases": 50,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -2239,26 +2032,6 @@
   },
   {
    "image": "game",
-   "addr": "0x800A2D4C",
-   "name": "track_process_main",
-   "inventory_name": "track_process_main",
-   "subsystem": "modes",
-   "class": "UNTESTED",
-   "source": "report:wave2/ui",
-   "calls": 1,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 26.02,
-   "hot_phase": "pakcreate/create_player",
-   "phases": [
-    "pakcreate/create_player"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
    "addr": "0x800C937C",
    "name": "resource_slots_clear_multiple",
    "inventory_name": "resource_slots_clear_multiple",
@@ -2301,53 +2074,6 @@
     "ghost2/finish2"
    ],
    "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x800DA2C0",
-   "name": "func_800DA2C0",
-   "inventory_name": "func_800DA2C0",
-   "subsystem": "frontend",
-   "class": "V2",
-   "source": "report:wave2/world",
-   "calls": 1936,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 21.44,
-   "hot_phase": "pakhotplug/after",
-   "phases": [
-    "pakhotplug/pause_quit",
-    "options/options",
-    "pakhotplug/after"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x80105480",
-   "name": "func_80105480",
-   "inventory_name": "func_80105480",
-   "subsystem": "frontend",
-   "class": "V2",
-   "source": "report:wave2/world",
-   "calls": 8345,
-   "feature": "multiplayer_2p",
-   "impact": 4,
-   "score": 19.69,
-   "hot_phase": "race2p/finish",
-   "phases": [
-    "race3p/pause_quit",
-    "cheats/pause_quit",
-    "noexp/pause_quit",
-    "pakcreate/pause_quit",
-    "race1p/pause_quit",
-    "ghost2/results"
-   ],
-   "n_phases": 27,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -2423,27 +2149,6 @@
     "stunt/frontend"
    ],
    "n_phases": 50,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
-   "addr": "0x800DABDC",
-   "name": "replay_save_prompt",
-   "inventory_name": "replay_save_prompt",
-   "subsystem": "modes",
-   "class": "V1",
-   "source": "report:wave2/ui",
-   "calls": 2,
-   "feature": "race_options",
-   "impact": 3,
-   "score": 13.29,
-   "hot_phase": "options/options",
-   "phases": [
-    "options/options",
-    "pakhotplug/pause_quit"
-   ],
-   "n_phases": 2,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -3222,10 +2927,10 @@
   "weaker_entered": []
  },
  "thin_evidence": {
-  "total": 219,
-  "counted_in_coverage": 213,
-  "entered": 179,
+  "total": 223,
+  "counted_in_coverage": 217,
+  "entered": 182,
   "few_mutants": 121,
-  "low_sample": 104
+  "low_sample": 108
  }
 }

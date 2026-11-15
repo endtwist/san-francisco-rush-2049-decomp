@@ -20,6 +20,13 @@ How a row is decided (mechanical, regenerate with `python3 tools/port/replaced.p
               REPLACED row: it is internal to a replaced library routine and never called on its own.
   native      libgcc helpers (64-bit integer / float conversion): replaced by the host C compiler's native
               operations in every port; gate run_all (every oracle comparison runs ported code through them).
+  boot        (docs/127 sec. 2, owner decision 2026-11-15) production's dispatch table (tools/coverage/data/
+              shipped_ports.tsv, written by tools/gate/shipped.sh from the running runner and app) resolves the
+              address to a boot-layer OS / libultra / pak entry (boot_os.c boot_os_entries, boot_libultra.c
+              boot_libultra_entries, boot_pfs.c boot_pfs_entries) in front of a shim-table entry or a registry port
+              that has an evidence row. Neither credited implementation runs in the game, so the function is
+              REPLACED by that boot file (the replacement), gate GATE[file]. Checked first: it beats every other
+              claim on the address (tools/coverage/reachmap.py).
   -           none of the above: stays not done (reason column says why).
 A mention inside a game port (gamecore/wave2/*, gamecore/frontend/*) is a CALL, not a replacement, and does not
 count. The gate link is per file (the gate runs the file), not per line.
@@ -61,6 +68,40 @@ SHIMGEN = 'gamecore/ported/shims/gen/'
 
 
 INV = os.path.join(ROOT, 'tools/plan/inventory/functions.csv')
+SHIPPED_PORTS = os.path.join(ROOT, 'tools/coverage/data/shipped_ports.tsv')
+EVIDENCE = os.path.join(ROOT, 'tools/coverage/data/evidence.tsv')
+BOOT_LAYER = ('gamecore/boot/boot_os.c', 'gamecore/boot/boot_libultra.c', 'gamecore/boot/boot_pfs.c')
+
+
+def boot_front():
+    """{addr: (file, entry name, what it is in front of)}: main-image addresses every production ports list resolves to
+    a boot-layer entry (BOOT_LAYER, its *_entries table) while a shim-table entry or an evidenced registry port exists
+    for the same address (docs/127 sec. 2)"""
+    if not os.path.exists(SHIPPED_PORTS):
+        print('replaced.py: WARNING %s missing (tools/gate/shipped.sh): no boot rows' % os.path.relpath(SHIPPED_PORTS, ROOT))
+        return {}
+    st = open(os.path.join(ROOT, 'gamecore/ported/shims/shims.c'), errors='ignore').read()
+    i = st.find('const PPShim pp_shim_table[] = {')
+    shims = {int(x, 16) for x in re.findall(r'0x(8[0-9A-Fa-f]{7})', st[i:st.find('};', i)])} if i >= 0 else set()
+    ev = {}
+    if os.path.exists(EVIDENCE):
+        for r in csv.DictReader(open(EVIDENCE), delimiter='\t'):
+            if r['addr']:
+                ev.setdefault(int(r['addr'], 16), '%s:%s' % (r['part'], r['name']))
+    pat = re.compile(r'^(\S+) (\S+) \((%s) (boot_\w+_entries)\)$' % '|'.join(re.escape(f) for f in BOOT_LAYER))
+    out = {}
+    for r in csv.DictReader((l for l in open(SHIPPED_PORTS) if not l.startswith('#')), delimiter='\t'):
+        if r['image'] != 'main':
+            continue
+        lists = [c for c in r if c not in ('addr', 'image', 'same')]
+        ms = [pat.match(r[c] or '') for c in lists]
+        if not ms or not all(ms) or len({(m.group(2), m.group(3), m.group(4)) for m in ms}) != 1:
+            continue
+        a = int(r['addr'], 16)
+        if a in shims or a in ev:
+            out[a] = (ms[0].group(3), '%s (%s)' % (ms[0].group(2), ms[0].group(4)),
+                      'the shim-table entry' if a in shims else 'the registry port %s' % ev[a])
+    return out
 
 
 # Batch 15 (docs/106 sec. 3): static-image ROM code outside libultra / libgcc that the host also replaces:
@@ -85,7 +126,8 @@ def load_rows():
         a = int(r['addr'], 16)
         s = sub.get((r['image'], a))
         extra = r['image'] == 'static' and a in EXTRA
-        if s == 'libgcc' or r['class'] in ('PLATFORM', 'NATIVE', 'REPLACED') or extra:
+        boot = r['image'] == 'static' and a in BOOTF
+        if s == 'libgcc' or r['class'] in ('PLATFORM', 'NATIVE', 'REPLACED') or extra or boot:
             r['subsystem'] = s
             rows.append(r)
     return rows
@@ -109,14 +151,23 @@ def gate_of(p):
     return GATE.get(p) or ('run_all (shim oracle tests)' if p.startswith(SHIMGEN) else '')
 
 
+BOOTF = {}
+
+
 def main():
     import empty
+    BOOTF.update(boot_front())
     rows = load_rows()
     txt = platform_text()
     by_addr = {int(r['addr'], 16): r for r in rows}
     st = {}
     for r in rows:
         a, n = int(r['addr'], 16), r['name']
+        if a in BOOTF and r['image'] == 'static':
+            f, ent, front = BOOTF[a]
+            st[a] = ('boot', f, gate_of(f), 'production runs the boot-layer entry %s in front of %s (shipped_ports.tsv, '
+                     'docs/127 sec. 2)' % (ent, front))
+            continue
         if r['subsystem'] == 'libgcc':
             st[a] = ('native', 'host C compiler native 64-bit / float conversion ops', 'run_all (every oracle comparison)', '')
             continue
@@ -165,7 +216,8 @@ def main():
         for o in out:
             f.write('\t'.join(o) + '\n')
     n = sum(1 for o in out if o[3] == 'REPLACED')
-    print('replaced.tsv: %d rows, REPLACED %d, not done %d' % (len(out), n, len(out) - n))
+    print('replaced.tsv: %d rows, REPLACED %d (boot %d), not done %d' % (len(out), n, sum(1 for o in out if o[4] == 'boot'),
+                                                                      len(out) - n))
 
 
 if __name__ == '__main__':

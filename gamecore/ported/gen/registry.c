@@ -1004,7 +1004,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_8008E144,
     &pp_info_render_mode_select,
     &pp_info_func_8008E26C,
-    &pp_info_sign_extend_call,
+    &pp_info_sign_extend_call,   /* override */
     &pp_info_func_8008E3C0,
     &pp_info_func_8008E408,
     &pp_info_func_8008FFB8,

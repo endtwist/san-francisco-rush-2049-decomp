@@ -67,7 +67,6 @@ PP_GEN_SRCS := \
   gen/unknown/func_8008E144.c \
   gen/frontend/render_mode_select.c \
   gen/unknown/func_8008E26C.c \
-  gen/game_loop/sign_extend_call.c \
   gen/unknown/func_8008E3C0.c \
   gen/unknown/func_8008E408.c \
   gen/unknown/func_8008FFB8.c \
@@ -926,6 +925,7 @@ PP_GEN_SRCS := \
 
 PP_OVR_SRCS := \
   overrides/pointer_offset_wrapper.c \
+  overrides/sign_extend_call.c \
   overrides/pointer_compare_thunk.c \
   overrides/save_slot_valid.c \
   overrides/dma_wait_complete.c \

@@ -47,6 +47,9 @@ ONE file lists every exclusion: tools/port/data/hwonly.tsv
         in an uncovered-branch list of the last gate run ($GCB/ported/branches_unexecuted.txt,
         $GCB/wave2-*/*/evidence/branches_unexecuted.txt, $GCB/fe10-test/branches_unexecuted.txt) is
         scanned whole (all its branches, independent of what was covered); `written` rows are kept.
+        Refuses (exit 2, hwonly.tsv untouched) when DIR lacks the uncovered-branch list of a part that has
+        mechanical rows (wave1, wave2/<batch>, fe10; part of a function = its tools/coverage/data/evidence.tsv
+        row, fe10 for the rest): a partial build dir would silently delete those rows (docs/127 sec. 7).
   hwonly.py show ADDR                         -> the rows of one function
 
 Library (tools/port/report.py, dumps/fe12/rows.py, tools/coverage/reachmap.py):
@@ -956,7 +959,46 @@ def covered_outcomes(gcb, fe10_unc=None, fe10_log=None):
     return out
 
 
+def part_inputs(gcb, fe10_unc=None, fe10_log=None):
+    """{part: [the uncovered-branch inputs of that part in this build dir]} (empty list = the part has no coverage)"""
+    out = {'wave1': [p for p in [os.path.join(gcb, 'ported/branches_unexecuted.txt')] if os.path.exists(p)]}
+    for b in ('loop', 'musyx', 'ui', 'vehicle', 'world'):
+        out['wave2/' + b] = sorted(glob.glob(os.path.join(gcb, 'wave2-%s/*/evidence/branches_unexecuted.txt' % b)))
+    fu = fe10_unc or os.path.join(gcb, 'fe10-test/branches_unexecuted.txt')
+    out['fe10'] = [fu] if os.path.exists(fu) and fe10_log and os.path.exists(fe10_log) else []
+    return out
+
+
+def row_parts(rows):
+    """{part: number of MECHANICAL rows} (written rows survive a scan regardless): the evidence.tsv part of the
+    row's function (tools/coverage/data/evidence.tsv), else fe10 (the front-end list is the only other input)"""
+    import csv
+    ev = {}
+    evp = os.path.join(ROOT, 'tools/coverage/data/evidence.tsv')
+    if os.path.exists(evp):
+        for r in csv.DictReader(open(evp), delimiter='\t'):
+            if r['addr']:
+                ev.setdefault(int(r['addr'], 16), set()).add(r['part'])
+    out = {}
+    for r in rows:
+        if r['method'] == 'written':
+            continue
+        for pt in ev.get(int(r['addr'], 16), {'fe10'}):
+            out[pt] = out.get(pt, 0) + 1
+    return out
+
+
 def scan(gcb, fe10_unc=None, fe10_log=None, extra=()):
+    inputs = part_inputs(gcb, fe10_unc, fe10_log)
+    have_rows = row_parts(read_rows())
+    lacking = sorted(pt for pt, n in have_rows.items() if not inputs.get(pt))
+    if lacking:
+        print('hwonly: REFUSED: build dir %s has no uncovered-branch list for %s, which %s mechanical rows in %s; '
+              'a scan would delete them. Run those suites in this build dir first (GC_BUILD_DIR=%s bash gamecore/run_all.sh; '
+              'wave1 = ported, wave2/<b> = wave2/<b>, fe10 = frontend), or scan a build dir that has them. hwonly.tsv unchanged.' % (
+                  gcb, ', '.join('%s (%d rows)' % (pt, have_rows[pt]) for pt in lacking), 'has' if len(lacking) == 1 else 'have',
+                  os.path.relpath(TSV, ROOT), gcb), file=sys.stderr)
+        sys.exit(2)
     sym = symbols()
     fns = {}     # (image, addr) -> nbr expected
     wl, fu = gate_inputs(gcb)

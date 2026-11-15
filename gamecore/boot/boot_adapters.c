@@ -150,7 +150,8 @@ E(empty_800015E4,      0x800015E4u, "",      'v', t_empty)
 E(game_loop,           0x800FD464u, "",      'i', t_game_loop)
 #undef E
 
-extern const PPPortInfo fe_800A6244, fe_8008E398;   /* boot_menu.c: main-image helpers on the menu path */
+extern const PPPortInfo fe_800A6244;   /* boot_menu.c: main-image helper on the menu path (0x8008E398: the
+                                        * registry override ported/overrides/sign_extend_call.c, docs/127) */
 extern const PPPortInfo fe_800D7DC4, fe_800D7D40;   /* boot_players.c: main-image helpers of the players screen */
 
 static const PPPortInfo *const g_boot_hand[] = {
@@ -161,7 +162,7 @@ static const PPPortInfo *const g_boot_hand[] = {
     &hb_decomp_lock_take, &hb_decomp_lock_give, &hb_lzss_decompress, &hb_inflate_decompress,
     &hb_set_fpcsr, &hb_lzss_decode, &hb_inflate_rom, &hb_loader_thread, &hb_pad_read, &hb_sim_thread, &hb_vi_mode_build, &hb_viewport_setup, &hb_gfx_init, &hb_viTickStart, &hb_resource_request, &hb_viTimeEnable, &hb_empty_800013D4, &hb_viTimeDisable, &hb_empty_800013EC,
     &hb_empty_800014E8, &hb_viScheduleTick, &hb_empty_80001534, &hb_viDeadlineAdd, &hb_empty_80001570,
-    &hb_empty_800015AC, &hb_empty_800015B4, &hb_empty_800015DC, &hb_empty_800015E4, &hb_game_loop, &fe_800A6244, &fe_8008E398, &fe_800D7DC4, &fe_800D7D40, NULL
+    &hb_empty_800015AC, &hb_empty_800015B4, &hb_empty_800015DC, &hb_empty_800015E4, &hb_game_loop, &fe_800A6244, &fe_800D7DC4, &fe_800D7D40, NULL
 };
 
 const PPPortInfo *const *hand_boot_register(void) { return g_boot_hand; }

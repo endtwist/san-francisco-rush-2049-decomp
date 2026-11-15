@@ -44,8 +44,10 @@ Output: data/shipped.tsv (every finding, with the evidence and a suggested fix) 
 any finding other than REVIEWED_* is present (the coordinator decides each: register the port, or add an
 unshipped.tsv row).
 
-reachmap.py report consumes data/shipped.tsv only with `--shipped` (see reachmap.py): every function listed
-there is reclassified UNPORTED. Without the flag the report is unchanged.
+reachmap.py report applies data/shipped.tsv by default (docs/127; `--no-shipped` skips it): every function listed
+there is reclassified UNPORTED and report exits 1. levels.tsv then keeps the credit the finding took away in its
+`credit_before_shipped` column (CLASS|source); this tool checks that credit, so a finding stays until production
+runs the credited code (no flip-flop between two report runs).
 
 usage: shipped.py --ports LABEL=FILE [--ports LABEL=FILE ...] [--levels FILE] [--out FILE] [--ports-out FILE]
                   [--quiet]
@@ -124,7 +126,7 @@ def check_replaced(rp, by_name_replaced):
     """-> None (ok) or the reason the REPLACED row's replacement / gate cannot be found"""
     how, repl, gate = rp['how'], rp['replacement'], rp['gate']
     probs = []
-    if how in ('direct', 'doc'):
+    if how in ('direct', 'doc', 'boot'):
         f = re.sub(r'\s*\(\+\d+\)\s*$', '', repl).strip()
         p = os.path.join(ROOT, f)
         if not f or not os.path.exists(p):
@@ -174,6 +176,9 @@ def main():
     findings = []
     n_checked = defaultdict(int)
     for r in rows(a.levels):
+        cbs = r.get('credit_before_shipped') or '-'
+        if cbs != '-':                       # reachmap report took this credit away for an earlier finding: re-check it
+            r = dict(r, **dict(zip(('class', 'level_source'), cbs.split('|', 1))))
         if r['class'] not in DONE or r['dead'] != '-':
             continue
         img, addr, cls, src = r['image'], int(r['addr'], 16), r['class'], r['level_source']

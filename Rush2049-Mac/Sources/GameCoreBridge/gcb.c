@@ -154,11 +154,18 @@ int gcb_init(void)
     /* 3. this file's adapters (gamecore hand ports with marshalling, the HOST
      *    guard/watchdog wrappers); they replace an entry with the same address. */
     static const PPPortInfo *const mine[] = {
-        &hi_sinf, &hi_cosf, &hi_pre, &hi_int, &hi_edge, &hi_grid, &hi_route,
-        &hi_car_update, &hi_car_controls, 0 };
+        &hi_sinf, &hi_cosf, &hi_pre, &hi_int, &hi_route, &hi_car_update, 0 };
     pp_hand_add_list(mine);   /* 0x800E6AF8: ported/hand built-in */
     const char *bt = getenv("RUSH_BOOT");
     int boot = bt && bt[0] == '1';
+    /* snapshot path only (docs/127, owner decision 2026-11-15): the app's own hand ports of 0x800AC9BC
+     * (trk_grid_descend), 0x800AD4C8 (trk_edge_near) and 0x800E681C (in_car_controls). On the boot path
+     * the app dispatches what the headless runner dispatches: the credited ports of the merged registry
+     * (func_800AC9BC, func_800E681C) and of load10_adapters.c (race_frame_edge_near). */
+    if (!boot) {
+        static const PPPortInfo *const snap[] = { &hi_edge, &hi_grid, &hi_car_controls, 0 };
+        pp_hand_add_list(snap);
+    }
     /* the threaded boot path has real threads and its own RSP endpoints
      * (boot_os.c osSpTaskStartGo -> gcb's sp_task hook): no 0x8000DF80 hook */
     if (!boot) pp_hand_add(&hi_sp_task);
