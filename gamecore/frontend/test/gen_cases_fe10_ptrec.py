@@ -33,16 +33,17 @@ def dcase(fn, cap, args=None, pokes=None, stubs=None, note=''):
 DRAFTS = [('rec_screen', 0x80394058, 0), ('rec_setup', 0x80393B3C, 0), ('rec_input', 0x8039338C, 0), ('rec_leave', 0x803932E4, 0),
           ('rec_page', 0x803931C0, 1), ('rec_counts', 0x803930B8, 0), ('rec_rows', 0x80393004, 0), ('rec_kind', 0x80392F28, 0),
           ('rec_draw', 0x803923B0, 0), ('rec_rdraw', 0x803915E8, 0),
-          ('pgpage', 0x803AD57C, 1), ('pglist', 0x803AA3D8, 0), ('pgtime', 0x803AC330, ['r4', 'f12']), ('pglaps', 0x803ACF5C, 1),
+          ('pgpage', 0x803AD57C, 1), ('pglist', 0x803AA3D8, 0), ('pgtime', 0x803AC330, ['r4', 'f12']), ('pglaps', 0x803ACF5C, ['r20']),
           ('pgcounts', 0x803ACD5C, 0), ('pgstats', 0x803ACA94, 0), ('pgtotals', 0x803AD0D4, 0),
           ('cir_row', 0x8039A448, 1), ('cir_models', 0x8039A4D4, 0), ('cir_leave', 0x8039B00C, 0), ('cir_build', 0x8039B560, 0),
           ('cir_layout', 0x8039BB80, 0), ('cir_setup', 0x8039BE48, 0), ('cir_screen', 0x8039C140, 0),
           ('pak', 0x803990D0, 0), ('pakpage', 0x80398B40, ['r16']), ('pakfind', 0x80398BF0, 1), ('paklist', 0x80398C3C, 0),
           ('pakctrl', 0x80398E70, 0), ('pakdraw', 0x803A7918, 1), ('paknotes', 0x803A7180, 0), ('pakctrls', 0x803A7620, 0),
           ('maxpath', 0x800A2378, 2), ('mines', 0x8010DCFC, 1), ('dispmode', 0x80001E58, 0)]
-# known draft bug (docs/106 sec. 6): fe_records_page writes different text than the ROM on these TOTALS captures.
-# The draft is not registered; the lines are left out so the gate stays green, and listed here to come back to.
-KFAIL_CAPS = {('pgpage', 'totals_f803AD57C_8'), ('pgpage', 'totals_f803AD57C_9'), ('pgpage', 'totals_f803AD57C_11')}
+# docs/106 sec. 6 left 3 TOTALS captures of fe_records_page out (KFAIL_CAPS): not a port bug. The C port calls
+# fe_records_laps 0x803ACF5C, whose page is an implicit input in s4; without the map `803ACF5C s4`
+# (ported/test/ipa_maps.txt, batch 15 drafts, docs/104) the ROM copy run for the C side read a stale s4. All in now.
+KFAIL_CAPS = set()
 for _fn, _a, _n in DRAFTS:
     for _c in _dcaps(_a):
         if (_fn, _c) in KFAIL_CAPS:
@@ -158,3 +159,37 @@ for _c in _dcaps(0x8010DCFC):
     dcase('mines', _c, args=_a, stubs=['80090284:0'], note='no free explosion')
     dcase('mines', _c, args=_a, pokes=[(0x8013FECD, 1, 1), (_MT, 2, 0xED)], stubs=['80090284:0'],
           note='cone mines, not a cone, no free explosion')
+
+# ---- batch 15 drafts agent (docs/104): designed RECORDS-screen cases on the docs/104 capture links ---------------
+# Same lane b13a captures, linked as $DUMPS/b104/ptrec/caps/<session>_f<ADDR>_<k>.bin.gz (+ .regs); helpers rc /
+# _rcaps / _rregs are used by the part files. Their capture-as-is lines are the DRAFTS loop above.
+import struct as _st
+_DU = _os.environ.get('DUMPS') or _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../../dumps')
+_RCD = _os.path.join(_DU, 'b104/ptrec/caps')
+
+
+def _rcaps(addr):
+    if not _os.path.isdir(_RCD):
+        return []
+    return sorted(f[:-7] for f in _os.listdir(_RCD) if f.endswith('.bin.gz') and ('_f%08X_' % addr) in f)
+
+
+def _rregs(cap):
+    r = {}
+    for l in open(_os.path.join(_RCD, cap + '.regs')):
+        k, v = l.split()
+        r[k] = int(v, 16) & 0xFFFFFFFF
+    return r
+
+
+def rc(fn, cap, args=None, pokes=None, stubs=None, note=''):
+    case(fn, 'fx:x', args=args, pokes=pokes, stubs=stubs, note=note or cap)
+    out[-1] = out[-1].replace(d('fx:x'), '${DUMPS}/b104/ptrec/caps/%s.bin.gz' % cap, 1)
+
+
+# designed cases, one part file per function group (same helpers / globals):
+#   _small: setup / leave / page / counts / rows / kind; _in: records input + screen handler; _dr: the two drawers
+for _part in ('small', 'in', 'dr'):
+    _pf = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'gen_cases_fe10_ptrec_%s.py' % _part)
+    if _os.path.exists(_pf):
+        exec(compile(open(_pf).read(), _pf, 'exec'))

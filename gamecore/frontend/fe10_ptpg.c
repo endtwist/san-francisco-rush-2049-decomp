@@ -670,3 +670,7 @@ static const PPPortInfo pg_803ACA94 = { "fe_records_stats", 0x803ACA94u, "", 'v'
 static const PPPortInfo pg_803AD0D4 = { "fe_records_totals", 0x803AD0D4u, "", 'v', 32, t_totals, 'A' };
 const PPPortInfo *const fe10_ptpg_entries[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
                                                 &pg_803ACA94, &pg_803AD0D4, NULL };
+/* the oracle-validated subset registered in production (batch 15 drafts, docs/104): all seven (V3; fe10 oracle
+ * targets pg*; implicit inputs 0x803AC330 a0 / f12 and 0x803ACF5C s4: ported/test/ipa_maps.txt) */
+const PPPortInfo *const fe10_ptpg_validated[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
+                                                  &pg_803ACA94, &pg_803AD0D4, NULL };

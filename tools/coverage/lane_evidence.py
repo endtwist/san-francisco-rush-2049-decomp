@@ -15,6 +15,7 @@ Sources, machine-readable first:
      docs/076 sec. 11.1 (fedraw port table, `level` column), docs/096 secs. 2-3 (batch 13 lane B: boot /
      front-end boot ports, osAiSetNextBuffer, the renderer lane's hand ports; per-function V3 tables), docs/105 sec. 2
      (batch 14 post-race ports, per-function table),
+     docs/104 sec. 2 (batch 15 drafts: the lane b13a RECORDS / TOTALS / circuit / pak drafts registered at V3),
      docs/106 secs. 2-4 (batch 15 lane L: the race-load ports re-measured on oracle_load, the playthrough
      ports of fe10_ptres / ptpak_validated, the boot thread bodies; per-function tables).
      fe10 lists that no hand registry registers (lane b13a drafts) are drafts, not LANE (docs/106 sec. 1).
@@ -134,7 +135,8 @@ def load():
                                 ('docs/096-lane-b-evidence.md', 'ovl1', '## 2.', '## 4.'),
                                 ('docs/105-post-race-ports.md', 'ovl1', '## 2.', '## 3.'),
                                 ('docs/106-lane-L.md', 'ovl1', '## 2.', '## 5.'),
-                                ('docs/110-lane-unattributed.md', 'ovl1', '## 2.', '## 3.')):
+                                ('docs/110-lane-unattributed.md', 'ovl1', '## 2.', '## 3.'),
+                                ('docs/104-draft-ports-validated.md', 'ovl1', '## 2.', '## 3.')):
         inside = beg is None
         for i, l in enumerate(_rd(src), 1):
             if beg is not None:

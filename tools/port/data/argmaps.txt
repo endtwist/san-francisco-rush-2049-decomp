@@ -63,3 +63,13 @@ draw_speedometer args=fp,sp+4
 menu_back args=s1
 func_800C7EC8 args=s0
 draw_ui_element args=t0,t1,t2
+# batch 15 drafts (docs/104): ovl1 front-end helpers with implicit interfaces (ROM call sites: every jal sets them in
+# the delay slot / just before; checked on the circuit / RECORDS / pak captures). fe_cir_str_* (buffer[, player]):
+func_8039B908 args=s0,s1
+func_8039B988 args=s0,s2
+func_8039BA28 args=s0
+func_8039BAE0 args=s0
+# fe_pak_set_page (page in s0), fe_records_laps (page in s4), fe_records_time (a0 = buffer, f12 = seconds)
+func_80398B40 args=s0
+func_803ACF5C args=s4
+func_803AC330 args=a0,f12
