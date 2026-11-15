@@ -102,7 +102,7 @@ static u32 g_args[12]; static int g_nargs, g_isf[12];
  * mipsi cannot run (libultra message queues -> eret) so the function under
  * test is still compared; the callee itself is not under test. */
 #define MAXSTUB 40
-static u32 g_stub_v0[MAXSTUB], g_stub_addr[MAXSTUB]; static int g_nstub, g_stub_nargs[MAXSTUB], g_stub_f12[MAXSTUB], g_stub_f14[MAXSTUB], g_stub_noa0[MAXSTUB], g_stub_sregs[MAXSTUB];
+static u32 g_stub_v0[MAXSTUB], g_stub_addr[MAXSTUB]; static u32 g_stub_after[MAXSTUB], g_stub_v1[MAXSTUB], g_stub_calls[MAXSTUB]; static int g_nstub, g_stub_nargs[MAXSTUB], g_stub_f12[MAXSTUB], g_stub_f14[MAXSTUB], g_stub_noa0[MAXSTUB], g_stub_sregs[MAXSTUB];
 /* every stubbed call is logged into RDRAM (0x807FC000.., count at
  * 0x807FBFFC; a page that is zero in every archived dump) on both sides:
  * callee, a0..a3, f12, the first two stack words. The 8 MB compare then
@@ -138,7 +138,12 @@ static int stub_hook(MipsCpu *c, u32 addr, void *user)
             put32(CALLLOG - 4, n + 2);
         }
     }
-    c->r[2] = (u64)(s64)(s32)g_stub_v0[(int)(intptr_t)user];
+    {   /* ~N=V1 (batch 15 final lane F, docs/116): the first N calls (per side) return V0, the later ones V1 */
+        int k = (int)(intptr_t)user;
+        u32 v = g_stub_v0[k];
+        if (g_stub_after[k] && g_stub_calls[k]++ >= g_stub_after[k]) v = g_stub_v1[k];
+        c->r[2] = (u64)(s64)(s32)v;
+    }
     c->r[3] = 0;   /* v1 too: a stubbed 64-bit return (osGetTime) is V0:0 on both sides */
     return 1;
 }
@@ -149,6 +154,16 @@ static void set_stubs(const char *spec)
     if (!spec) return;
     char b[512]; snprintf(b, sizeof b, "%s", spec);
     for (char *q = strtok(b, ","); q && g_nstub < MAXSTUB; q = strtok(NULL, ",")) {
+        /* ADDR:V0~N=V1[/..] (batch 15 final lane F, docs/116): after N calls on a side the stub returns V1 (a polled
+         * status that changes while the caller waits, e.g. a resource becoming resident); the same on both sides */
+        char *tl = strchr(q, '~');
+        g_stub_after[g_nstub] = 0; g_stub_v1[g_nstub] = 0; g_stub_calls[g_nstub] = 0;
+        if (tl) {
+            unsigned na_, v1_;
+            if (sscanf(tl + 1, "%u=%x", &na_, &v1_) == 2) { g_stub_after[g_nstub] = na_; g_stub_v1[g_nstub] = v1_; }
+            char *sl_ = strchr(tl, '/');
+            if (sl_) memmove(tl, sl_, strlen(sl_) + 1); else *tl = 0;
+        }
         u32 a = (u32)strtoul(q, NULL, 16) | 0x80000000u;
         char *c = strchr(q, ':');
         if (c && strchr(q, '/') && strchr(q, '/') < c) c = NULL;
@@ -238,7 +253,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         }
     }
     mipsi_cov = t->cov; mipsi_cov_lo = t->addr; mipsi_cov_n = t->size;  /* bytes */
-    g_spin_reads = 0;
+    g_spin_reads = 0; memset(g_stub_calls, 0, sizeof g_stub_calls);
     mipsi_rd_hook = g_spin_n ? spin_rd : NULL;
     int rr = mipsi_call(&c, t->addr, 400000000ull);
     mipsi_rd_hook = NULL;
@@ -254,6 +269,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     pp_sp = PP_STACK_TOP - 0x800;
     void (*spin_saved)(void) = race_load_spin_hook;
     if (g_spin_n) { race_load_spin_hook = spin_host; g_spin_calls = 0; }
+    memset(g_stub_calls, 0, sizeof g_stub_calls);
     jmp_buf jb; pp_fault_jmp = &jb;
     int cf = 0;
     volatile u32 c_v0 = 0;

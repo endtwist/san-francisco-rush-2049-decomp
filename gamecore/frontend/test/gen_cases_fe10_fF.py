@@ -1,0 +1,32 @@
+# gen_cases_fe10_fF.py — batch 15 final pass, lane F (docs/116): designed lines for the fe10 / ovl1 frontend rows
+# (exec'd last by gen_cases_fe10.py with its globals: case, d, out and the carfns2 / tracksetup helpers).
+# Every line is a real fixture / emulator dump with recorded pokes applied to both the ROM run and the port.
+
+# ---- 0x8039ED20 fe_car_tint: the two tint words made distinct (the fixture has 0x803B3058 == 0x803B305C ==
+# -1, so a wrong word / a misplaced frame slot left the model records unchanged)
+for flag in (0, 1, 2):
+    for car in (2, 5):
+        case('cartint', 'fx:car', args=[flag], pokes=[F2_GFX, (F2_CAR, 1, car), (0x803B3054, 4, 0x11223344), (0x803B3058, 4, 0x55667788),
+                                                      (0x803B305C, 4, 0x99AABBCC), (0x803B3050, 4, 0x0F1E2D3C)],
+             note='fF: flag %d car %d, distinct tint words' % (flag, car))
+
+# ---- 0x8039E444 fe_car_stats: the option bytes of neighbouring cars made distinct (table row / remainder), the
+# language byte's neighbour poked. (s6 is always 0: the only caller 0x8039EF08 calls it inside its player loop
+# only when the player count is 1, so the per-player strides are not exercised: docs/116.)
+_OPT = (0x80111080, 0x80111230, 0x8011103C, 0x8011119C, 0x80110E78)
+for car in (2, 3):
+    pk = [(F2_ROW, 4, 2), (F2_CAR, 1, car)]
+    for j, t in enumerate(_OPT):
+        pk += [(t + 0xD + car, 1, 3 + j), (t + 0xD + car + 1, 1, 7 - j), (t + 13 + 0xD + car, 1, 9 - j)]
+    case('carstats', 'fx:car', args=[0], pokes=[F2_GFX] + pk, note='fF: car %d, neighbouring option bytes distinct' % car)
+for lang, nb in ((2, 4), (3, 1), (1, 3)):
+    case('carstats', 'fx:car', args=[0], pokes=[F2_GFX, (F2_ROW, 4, 2), (0x80140BDC, 1, lang), (0x80140BDD, 1, nb), (0x803B25C8, 4, 0xFFFFFFFF)],
+         note='fF: header string, language %d, next byte %d' % (lang, nb))
+
+# ---- 0x80390D2C fe_car_snd_release: the resident wait. 0x800AC898 (resource resident?) answers 0 for the first
+# N polls, then 1 (stub suffix ~N=V1, oracle_fe10: the status changes while the caller waits, as the resource
+# DMA completes on hardware); every poll / release / stat call logged
+for car, k, n in ((0, 0, 1), (3, 5, 2), (12, 15, 4)):
+    cars = list(ALLM1); cars[k] = car
+    case('carsndrel', 'fx:car', args=[car], pokes=snd_recs(cars), stubs=['800AC898:0~%d=1/1' % n, '80096130/1', '800FE4AC/1'],
+         note='fF: snd release car %d record %d, resident after %d polls' % (car, k, n))
