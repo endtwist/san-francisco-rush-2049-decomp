@@ -16,3 +16,5 @@ capture func_800CD798 ${ROOT}/dumps/physai/walls/stunt1s_t0304.bin 800F7C20 1 0 
 entry billboard_render ${ROOT}/dumps/harvest10/render/race2p/cap/billboard_render_4.bin.gz ${ROOT}/dumps/harvest10/render/race2p/cap/billboard_render_4.regs patch=b:80157244:1  # b15g4 brgen read: ROM outcome(s) 800F653C:f
 entry billboard_render ${ROOT}/dumps/harvest10/render/race2p/cap/billboard_render_3.bin.gz ${ROOT}/dumps/harvest10/render/race2p/cap/billboard_render_3.regs patch=h:8014A108:8002  # b15g4 brgen read: ROM outcome(s) 800F661C:t
 entry billboard_render ${ROOT}/dumps/harvest10/render/render_b_circuit/cap/billboard_render_2.bin.gz ${ROOT}/dumps/harvest10/render/render_b_circuit/cap/billboard_render_2.regs patch=h:8014A108:0  # b15g4 brgen read: ROM outcome(s) 800F659C:t
+capture particle_render ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800B8820 8 patch=b:8011AD42:01  # b15g4: player slot 2 marked active (0x800B8720 fallthrough: third player's name line)
+capture particle_render ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800B8820 8 patch=b:8011AD42:01,b:8011AD43:01  # b15g4: player slots 2 and 3 active

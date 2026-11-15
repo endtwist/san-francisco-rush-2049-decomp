@@ -31,3 +31,5 @@ audio_start	' + ' -> ' - ' line 26	the stored temp + 8 word 0x80149438 is overwr
 audio_start	' + 8)' -> ' + 12)' line 26	the stored temp + 8 word 0x80149438 is overwritten with 0 before return
 func_800B0A88	'pp_ld_s16(' -> 'pp_ld_u16(' line 35	s16 -> u16 of object handles, which are indices below the object count (never >= 32768)
 func_800B0A88	'pp_ld_s16(' -> 'pp_ld_u16(' line 34	s16 -> u16 of object handles, which are indices below the object count (never >= 32768)
+func_800EA108	'pp_ld_s16(' -> 'pp_ld_u16(' line 120	s16 -> u16 of Cr.s_f6 passed as the first argument of func_8008D6FC, which re-sign-extends it from 16 bits on entry (sll 16 / sra 16 at 0x8008D6FC..0x8008D700) before any use: identical behaviour (batch 15 lane G4, docs/114)
+func_800EA108	' < ' -> ' <= ' line 125	the extra 4th iteration writes the stack local _fp+12 (the func_800E92C8 output vector, dead after the first loop); vector_normalize_length 0x8008B4C4 reads only the 3 floats at _fp+0..8 (0x8008B4D4..EC): no observable effect (batch 15 lane G4, docs/114)
