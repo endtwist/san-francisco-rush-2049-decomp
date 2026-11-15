@@ -64,7 +64,7 @@ void pp_func_800A5D34(u32 a0, u32 a1, u32 a2)
     if (v != 0) {
         pp_call_v(0x80020274u, "", "func_80020274", 0);
         while (pp_call_i(0x800202C4u, "", "func_800202C4", 0) == 0)
-            ;
+            pp_spin();   /* ROM 0x800A5F5C..64: polls until the audio thread has idled every voice (cleanup C1, docs/122) */
         for (s0 = 0; s0 != 4; s0++)
             pp_call_v(0x800154A4u, "", "func_800154A4", 0);
         pp_call_v(0x800109C0u, "", "func_800109C0", 0);

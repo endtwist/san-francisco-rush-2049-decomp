@@ -171,3 +171,30 @@ block, done once phase 2's exit criterion is met everywhere.
 1. The updated version lives in the same repo as a second tree `game/` (sec. 3)? Recommended, because the
    differential gates need both builds side by side.
 2. The naming policy in sec. 2.5: our own names; the decomp drafts may suggest names; rushtherock is used to understand behaviour, not as a source of names.
+
+## 9. Updated-version feature queued: controller-matched button prompts (owner request 2026-11-15)
+
+The owner asked for modern button prompts with controller detection, on Windows, Mac and web, **in the updated
+version only** (the reference keeps the N64 prompts), and they must **fit the Rush UI**. Not started; it begins when
+the updated version exists.
+
+- **Source art:** Kenney "Input Prompts" 1.5a (CC0, public domain; crediting Kenney is optional). The owner
+  downloaded it: `~/Downloads/kenney_input-prompts_1.5.zip` (5.07 MB, 4,752 files: Xbox, PlayStation, Switch /
+  Switch 2, Steam Deck / Controller, generic, keyboard and mouse; PNG 64 px and double, SVG vectors, sheets, fonts).
+  Only the glyphs we use get committed, under `assets/input_prompts/`, with the licence file.
+- **Fit the Rush UI.** Kenney's flat glyphs are only the shapes. Each prompt is redrawn in the game's own style:
+  the menus' metallic bevel and gold/silver highlight states, the palette of the N64 A/B icons, the exact pixel size
+  of the original icon at the game's native resolution, with no host-resolution overlay and no blurry scaling. The
+  docs/036 lesson applies: match against ground-truth captures of the real menus, compared side by side at native
+  scale, and render through the game's own pipeline.
+- **Where they draw:** the game shows N64 buttons as textures (the MAIN MENU A/B icons, docs/036) and in text
+  (PRESS START), and the controls screen shows an N64 controller picture. Step 1 is a survey of every such texture
+  and string (texture hashes from the renderer, string-table entries).
+- **How:** the renderer's texture-pack override (docs/056: keyed PNGs replace a game texture) with one pack per
+  controller family, chosen at run time. Text prompts get inline glyphs in the game's font atlas. The controls-screen
+  controller picture is redrawn per family in the same style.
+- **Prompts follow the binding:** each N64 button maps to whatever the host has bound to it for that player, so a
+  rebind changes the glyph. With 16 players, each player's prompts follow their own device.
+- **Detection:** Windows uses SDL `SDL_GameControllerGetType`; Mac uses Game Controller `productCategory`; web uses
+  the Gamepad API `id` (vendor and product ids). Keyboard falls back to key glyphs. Prompts switch when the player
+  switches device.

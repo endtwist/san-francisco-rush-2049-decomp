@@ -175,3 +175,15 @@ entry cpak_read ${ROOT}/dumps/harvest10/fe15/practice/cap/cpak_read_5.bin.gz ${R
 entry cpak_read ${ROOT}/dumps/harvest10/fe15/practice/cap/cpak_read_5.bin.gz ${ROOT}/dumps/harvest10/fe15/practice/cap/cpak_read_5.regs patch=h:8014A86C:0000,h:8014A86E:0000,h:8014A870:0000,h:8014A872:0000,w:80152900:00000000,w:8002AFB4:00000000,h:8014A108:0002,w:80124F70:0000B71B,w:80123C14:447A2000  # player 0: count 2, elapsed < limit (practice 5)
 entry cpak_read ${ROOT}/dumps/harvest10/fe15/practice/cap/cpak_read_5.bin.gz ${ROOT}/dumps/harvest10/fe15/practice/cap/cpak_read_5.regs patch=h:8014A86C:0000,h:8014A86E:0000,h:8014A870:0000,h:8014A872:0000,w:80152900:00000000,w:8002AFB4:00000000,h:8014A108:0001,w:80124F70:0000B71B,w:80123C18:447A0000  # player 0: count 1, elapsed == limit (practice 5)
 entry cpak_read ${ROOT}/dumps/harvest10/fe15/practice/cap/cpak_read_5.bin.gz ${ROOT}/dumps/harvest10/fe15/practice/cap/cpak_read_5.regs patch=h:8014A86C:0000,h:8014A86E:0000,h:8014A870:0000,h:8014A872:0000,w:80152900:00000000,w:8002AFB4:00000000,h:8014A108:0001,w:80124F70:0000B71B,w:80123C18:447A4000  # player 0: count 1, elapsed < limit (practice 5)
+# cleanup lane C1 (docs/122): func_800E7038's controller-init wait (0x800E7108 / 0x800E7114: while the byte 0x80111950 is 128 the
+# ROM spins until another thread changes it) with the other thread modelled by spin= (docs/118): the byte becomes VAL (default 0)
+# at the N-th ROM read / at the port's pp_spin(). N = 2: one pass of the wait loop; N = 3 / 4: two / three passes; VAL 7F / 1:
+# other values the thread may leave. These rows replace the proposed (never approved) exclusion rows of hwonly_proposed.tsv.
+direct func_800E7038 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:80111950:80 spin=80111950:1:2  # C1: wait, one pass
+direct func_800E7038 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:80111950:80 spin=80111950:1:3  # C1: wait, two passes
+direct func_800E7038 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz patch=b:80111950:80 spin=80111950:1:2  # C1: wait, one pass
+direct func_800E7038 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz patch=b:80111950:80 spin=80111950:1:4:7F  # C1: wait, three passes, ends at 0x7F
+direct func_800E7038 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz patch=b:80111950:80 spin=80111950:1:2  # C1: wait, one pass
+direct func_800E7038 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz patch=b:80111950:80,b:80111954:0 spin=80111950:1:3:1  # C1: first init (0x80111954 clear) + wait, two passes, ends at 1
+direct func_800E7038 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:80111950:80 spin=80111950:1:2:80,80111950:1:3  # C1: two passes: the thread first leaves 128 (still waiting), then 0
+direct func_800E7038 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz patch=b:80111950:80 spin=80111950:1:2:80,80111950:1:4:7F  # C1: still 128 after the first pass, 0x7F later

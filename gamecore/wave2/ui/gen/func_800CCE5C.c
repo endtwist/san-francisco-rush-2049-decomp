@@ -2,7 +2,9 @@
  *   function : func_800CCE5C
  *   ROM addr : 0x800CCE5C   size: 160 bytes   image: game
  *   source   : SFRush2049-decomp/cloud/work/workbench_pilot_W1/func_800CCE5C/best_2words_single_file.c : func_800CCE5C (attempt, slice)
- *   oracle   : UNTESTED 0/0 differentials on gamecore/wave2/ui/test/cases.txt
+ *   oracle   : PASS on its 8 designed direct lines (handle / object / record chain in free RDRAM, the pak writer 0x800A2504
+ *              patched to a logging stub), appended to test/cases.txt; promoted by hand to gen/ in cleanup lane C1 (docs/122)
+ *              after support/oracle_w2.c learned the shared oracle's poke= / patch= on direct lines (docs/116 sec. 5)
  * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
  * hand override in gamecore/wave2/ui/overrides/). Do not edit: fix the override. */
 #include "pp_rt.h"

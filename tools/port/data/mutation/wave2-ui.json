@@ -257,20 +257,20 @@
 "executed_lines": 16,
 "killed": 8,
 "log": [
+"' + ' -> ' - ' line 21: killed",
 "' + ' -> ' - ' line 19: killed",
-"' + ' -> ' - ' line 20: killed",
+"' + ' -> ' - ' line 26: killed",
 "' + ' -> ' - ' line 24: killed",
 "' + ' -> ' - ' line 25: killed",
-"' + ' -> ' - ' line 17: killed",
 "' + ' -> ' - ' line 22: killed",
-"' + ' -> ' - ' line 23: killed",
-"' * ' -> ' + ' line 19: killed"
+"' + ' -> ' - ' line 27: killed",
+"' * ' -> ' + ' line 21: killed"
 ],
 "mutants": 8,
 "sites_executed": 20,
 "sites_total": 20,
-"src": "gamecore/wave2/ui/unvalidated/func_800CCE5C.c",
-"src_sha": "86cf86463067664c2fd35649b7385d7ef5702e01114fe27c478c6c2b98956559"
+"src": "gamecore/wave2/ui/gen/func_800CCE5C.c",
+"src_sha": "4b5284e3907ef260d2c79b88f16c61869ba0e99d9820621f2e3ce45c542f2bf1"
 },
 "func_800D9058": {
 "code_lines": 30,
@@ -371,16 +371,18 @@
 "func_800E7038": {
 "code_lines": 33,
 "equivalent": 0,
-"executed_lines": 26,
-"killed": 3,
+"executed_lines": 33,
+"killed": 6,
 "log": [
 "' == ' -> ' != ' line 141: killed",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 148: SURVIVED",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 148: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 154: killed",
 "' == ' -> ' != ' line 128: killed",
-"' == ' -> ' != ' line 148: killed"
+"' == ' -> ' != ' line 148: killed",
+"' == ' -> ' != ' line 154: killed"
 ],
-"mutants": 4,
-"sites_executed": 4,
+"mutants": 6,
+"sites_executed": 6,
 "sites_total": 6,
 "src": "gamecore/wave2/ui/gen/func_800E7038.c",
 "src_sha": "5f895b55311e69978e1f9166a566d7c06121388da376b6b408a841d0a74039f6"
