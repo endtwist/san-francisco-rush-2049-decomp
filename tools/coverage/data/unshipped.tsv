@@ -3,4 +3,3 @@
 # automatic production check (reachmap.production_port) does not see overlay hand ports, so this list is
 # explicit (batch 15, docs/108).
 image	addr	name	reason
-game	0x800CBE08	menu_back	wave-2 draft validated in the wave2/ui oracle (2/2 branches, 20/20 mutants) but not promoted into the production registry (docs/108)

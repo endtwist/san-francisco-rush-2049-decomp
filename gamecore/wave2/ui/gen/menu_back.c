@@ -2,7 +2,7 @@
  *   function : menu_back
  *   ROM addr : 0x800CBE08   size: 132 bytes   image: game
  *   source   : SFRush2049-decomp/src/blob/groups/menu_cc040_20261004/group.c : menu_back (draft_c, slice)
- *   oracle   : UNTESTED 0/0 differentials on gamecore/wave2/ui/test/cases.txt
+ *   oracle   : PASS 2/2 differentials (ghost2 results entries, args=s1); promoted by hand to gen/ in batch 15 lane F final (docs/116): the entries are fe15 captures (docs/108) appended to test/cases.txt
  * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
  * hand override in gamecore/wave2/ui/overrides/). Do not edit: fix the override. */
 #include "pp_rt.h"
