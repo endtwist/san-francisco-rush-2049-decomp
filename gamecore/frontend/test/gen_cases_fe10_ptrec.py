@@ -31,3 +31,10 @@ REC = dict(rec_screen=0x80394058, rec_setup=0x80393B3C, rec_input=0x8039338C, re
 for _fn, _a in REC.items():
     for c in _rcaps(_a):
         rc(_fn, c, args=[_rregs(c).get('r4', 0)] if _fn == 'rec_page' else None)
+
+# designed cases, one part file per function group (same helpers / globals):
+#   _small: setup / leave / page / counts / rows / kind; _in: records input + screen handler; _dr: the two drawers
+for _part in ('small', 'in', 'dr'):
+    _pf = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'gen_cases_fe10_ptrec_%s.py' % _part)
+    if _os.path.exists(_pf):
+        exec(compile(open(_pf).read(), _pf, 'exec'))

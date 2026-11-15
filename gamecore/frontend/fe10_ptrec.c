@@ -67,7 +67,7 @@
  *   0x803B5F28.. (x by kind: 11 base, 9 -80, else -120 x scale), the controller row's value record
  *   +0x380, the selected note's record +0x340, then the 2 rows 0x803BA7FB / 7FC hidden.
  *
- * fe10-mutate targets: rec_screen,rec_setup,rec_input,rec_leave,rec_page,rec_counts,rec_rows,rec_kind,rec_draw,rec_rdraw ; funcs: fe_rec_screen,fe_rec_setup,fe_rec_records_input,fe_rec_leave,fe_rec_page,fe_rec_pak_counts,fe_rec_rows,fe_rec_page_kind,fe_rec_draw,fe_rec_records_draw,cyc_val,step_dir,walk,walk_wrap,ident,lang1,text,f2a,alpha_of,hdr_follow,row_follow,tilt_to,ffwd */
+ * fe10-mutate targets: rec_screen,rec_setup,rec_input,rec_leave,rec_page,rec_counts,rec_rows,rec_kind,rec_draw,rec_rdraw ; funcs: fe_rec_screen,fe_rec_setup,fe_rec_records_input,fe_rec_leave,fe_rec_page,fe_rec_pak_counts,fe_rec_rows,fe_rec_page_kind,fe_rec_draw,fe_rec_records_draw,cyc_val,step_dir,walk,walk_wrap,ident,lang1,text,f2a,alpha_of,hdr_follow,row_follow,tilt_to,ffwd,show,node_ctl,title_block,title_matrix,value_rec,row_text */
 #include "ported/rt/pp_rt.h"
 #include <math.h>
 #include <string.h>
@@ -137,14 +137,16 @@ static void alpha_of(u32 s0, f32 f12)
     pp_st_u8(s0 + 0x3C, 0xFF);
 }
 
-/* the speed word spd follows |cur - y| x 60 x scale / 10, clamped to [180, 540] x scale (stores as the ROM) */
-static f32 ffwd(u32 spd, f32 d, f32 sc)
+/* the speed word spd follows |cur - y| x 60 (x scale: the title, 0x803925E0; not the rows, 0x803928E8 /
+ * 0x80391C38) / 10, clamped to [180, 540] x scale (stores as the ROM) */
+static f32 ffwd(u32 spd, f32 d, f32 sc, int scl)
 {
     f32 f2 = pp_ld_f32(spd);
     f32 f12 = fabsf(d);
-    if (f2 < (f12 * 60.0f) * sc / 10.0f) {
+    f32 m = scl ? ((f12 * 60.0f) * sc) / 10.0f : (f12 * 60.0f) / 10.0f;
+    if (f2 < m) {
         f32 f14 = 540.0f * sc, f0 = 180.0f * sc;
-        pp_st_f32(spd, ((f12 * 60.0f) * sc) / 10.0f);
+        pp_st_f32(spd, m);
         f2 = pp_ld_f32(spd);
         if (f2 < f14) pp_st_f32(spd, f2); else pp_st_f32(spd, f14);
         f2 = pp_ld_f32(spd);
@@ -158,7 +160,7 @@ static f32 ffwd(u32 spd, f32 d, f32 sc)
 static void hdr_follow(f32 f20, f32 sc)
 {
     f32 f18 = pp_ld_f32(OBJ + 0x4B4);
-    f32 f2 = ffwd(VHDR, f18 - f20, sc);
+    f32 f2 = ffwd(VHDR, f18 - f20, sc, 1);
     if (f20 + f2 * pp_ld_f32(DT) < f18) { pp_st_f32(OBJ + 0x4B4, f20 + f2 * pp_ld_f32(DT)); return; }
     if (f18 < f20 - f2 * pp_ld_f32(DT)) { pp_st_f32(OBJ + 0x4B4, f20 - f2 * pp_ld_f32(DT)); return; }
     pp_st_f32(VHDR, 180.0f * sc);
@@ -168,7 +170,7 @@ static void hdr_follow(f32 f20, f32 sc)
 static int row_follow(u32 s0, f32 f20, f32 sc)
 {
     f32 f12 = pp_ld_f32(s0 + 0x34);
-    f32 f2 = ffwd(VROW, f12 - f20, sc);
+    f32 f2 = ffwd(VROW, f12 - f20, sc, 0);
     if (f20 + f2 * pp_ld_f32(DT) < f12) { pp_st_f32(s0 + 0x34, f20 + f2 * pp_ld_f32(DT)); return 1; }
     if (f12 < f20 - f2 * pp_ld_f32(DT)) { pp_st_f32(s0 + 0x34, f20 - f2 * pp_ld_f32(DT)); return 1; }
     return 0;
@@ -846,7 +848,6 @@ static u32 row_text(u32 fp, u32 col, u32 buf, u32 s0, f32 lim, u32 id_hi, u32 id
 }
 
 /* ---- 0x803923B0 ---------------------------------------------------------------------------------- */
-void fe_rec_records_draw(void);
 void fe_rec_draw(void)
 {
     PP_FRAME_ROM(fp, 0x90);
@@ -883,7 +884,7 @@ void fe_rec_draw(void)
         CV(0x800B5898u, "fi", "func_800B5898", 2, F(pp_ld_f32(s0 + 8) - f24), A(s7));
         u32 s2 = row_text(fp, 0x4C, fp + 0x52, s0, f24, 0x803B8C60u, 0x803B8C70u, s3 - 0xB);
         if (s5 == 11) value_rec(fp, 0x4C, s0, OBJ + 0x3C0, 0x803B62F4u, 100.0f, f24, s2, s3);
-        else if (s5 == 12) value_rec(fp, 0x4C, s0, OBJ + 0x400, 0x803B6334u, 100.0f, f24, s2, s3);
+        else if (s5 == 12) value_rec(fp, 0x4C, s0, OBJ + 0x400, 0x803B6334u, 100.0f, f24, s2, s3 - 0xB);  /* ROM 0x80392E14 lb -0xB(s3); row 11 reads 0(s3) */
         if (pp_ld_s8(s3 - 0xB) == 1) f28 = f28 - pp_ld_f32(ROWH) * pp_ld_f32(SCALE);
     }
     if (s3 < 0x803BA815u) {

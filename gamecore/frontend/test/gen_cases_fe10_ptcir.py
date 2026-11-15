@@ -173,7 +173,7 @@ def fn_on(fn, bases, pk, note, stubs=None):
     for b, g in bases:
         p = list(pk)
         if g == 'ptpak':
-            p = [(a if a != _PROGA + 4 and a != _PROGA + 9 else a - _PROGA + _PROGP, n, v) for a, n, v in p]
+            p = [(a if a not in (_PROGA + 4, _PROGA + 8, _PROGA + 9) else a - _PROGA + _PROGP, n, v) for a, n, v in p]
             if not any(a == PROG for a, n, v in p):
                 p.append((PROG, 4, _PROGP))
         elif not any(a == PROG for a, n, v in p):
@@ -341,3 +341,49 @@ if _MB:
     _hp = _crd(_os.path.join(_CCD, _MB[1][0] + '.bin.gz'), 0x803B957C)
     mo([(SNAP, 4, 0), (ROW, 4, 1), (0x8002EB94, 4, 0)] + [(MOD + 0x40 * k + 8, 4, _hp) for k in range(4)], 'highlight = the switch value, dt 0',
        _MB[1:2])
+
+# ---- 0x8039B120 unl_circuit_progress (no entry capture exists: every circuit-session / pakcreate state with
+# its progress record poked): record +4 started, +8 circuits won, +9 race against the limit s8 0x80154640,
+# attract s8 0x80156994; the unlock bytes 0x80150E89.. / 0x80150DDC.. / 0x80150F7D.. cleared first
+_UNLB = [(a, 1, 0) for a in (0x80150E89, 0x80150E8A, 0x80150E8B, 0x80150DDC, 0x80150DDD, 0x80150F7D, 0x80150F7E, 0x80150F7F)]
+_UB = [(c, 'ptcir') for c in _ALL] + [(c, 'ptpak') for c in _PAK]
+for b, g in _UB:
+    fn_on('cir_unl', [(b, g)], _UNLB + [(K0, 1, 0x5A), (K1, 1, 0x5A)], 'base, unlocks cleared')
+for st in (0, 1, 2):
+    for won in (0, 1, 2, 3, 4, -1):
+        for r9, lim in ((0, 3), (3, 3), (4, 3), (-1, 0), (2, -1)):
+            for att in (0, 1):
+                if st == 2 and (r9, lim) != (0, 3):
+                    continue
+                fn_on('cir_unl', _UB[:1] + (_SUP[:1] if won == 2 else []),
+                      _UNLB + [(K0, 1, 0x5A), (K1, 1, 0x5A), (_PROGA + 4, 1, st), (_PROGA + 8, 1, won), (_PROGA + 9, 1, r9),
+                               (0x80154640, 1, lim), (0x80156994, 1, att)],
+                      'started %d won %d race %d limit %d attract %d' % (st, won, r9, lim, att))
+
+# ---- the text helpers 0x8039B908 / 0x8039B988 / 0x8039BA28 / 0x8039BAE0 (no entry captures: the circuit /
+# pakcreate states; buffer at 0x807F4000 pre-filled; the player's u16 0x80154452 / byte 0x80154451, the race
+# +9 and the limit)
+BUF = 0x807F4000
+_FILL = [(BUF + 4 * i, 4, 0xA5A5A5A5) for i in range(32)]
+for fn, nargs in (('cir_s908', 2), ('cir_s988', 2), ('cir_sa28', 1), ('cir_sae0', 1)):
+    for b, g in _UB:
+        p = [(BUF + 4 * i, 4, 0xA5A5A5A5) for i in range(32)]
+        if g == 'ptpak':
+            p.append((PROG, 4, _PROGP))
+        else:
+            p.append((PROG, 4, _PROGA))
+        cc(fn, b, args=[BUF, 0][:nargs], pokes=p, grp=g, note='%s: base, player 0' % b)
+    for pl in (0, 1, 3):
+        for v in (0, 1, 2, 7, 0xFF, 0x1234):
+            pk = _FILL + [(0x80154452 + 0x4C * pl, 2, v)] if fn == 'cir_s908' else _FILL + [(0x80154451 + 0x4C * pl, 1, v & 3)]
+            if fn in ('cir_s908', 'cir_s988'):
+                for b, g in _UB[:1] + _SUP[:1]:
+                    pp_ = list(pk) + [(PROG, 4, _PROGA if g == 'ptcir' else _PROGP)]
+                    cc(fn, b, args=[BUF, pl], pokes=pp_, grp=g, note='%s: player %d value %X' % (b, pl, v))
+    if fn in ('cir_sa28', 'cir_sae0'):
+        for r9 in (0, 1, 2, 3, -1, 9):
+            for lim in (0, 1, 2, 3, 4, 10):
+                for b, g in _UB[:1] + (_SUP[:1] if lim == 3 else []):
+                    rec = _PROGA if g == 'ptcir' else _PROGP
+                    cc(fn, b, args=[BUF], pokes=_FILL + [(PROG, 4, rec), (rec + 9, 1, r9), (0x80154640, 1, lim)], grp=g,
+                       note='%s: race %d limit %d' % (b, r9, lim))

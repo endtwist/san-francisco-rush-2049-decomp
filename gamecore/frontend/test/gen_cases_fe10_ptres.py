@@ -6,7 +6,8 @@
 # RDRAM at the function's entry + its register file. Linked under unique names in dumps/b13a/ptres/caps/
 # (<session>_f<ADDR>_<k>.bin.gz; the oracle caches dumps by basename). Designed perturbations on top.
 import os as _os
-_PTC = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../../dumps/b13a/ptres/caps')
+_PTC = _os.path.join(_os.environ.get('DUMPS') or _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../../dumps'),
+                     'b13a/ptres/caps')
 
 
 def _caps(addr):
