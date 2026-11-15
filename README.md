@@ -27,8 +27,8 @@ Function counts (from `tools/coverage`; details per batch in `docs/070`):
 | Functions in the game, all code images | 2,132 |
 | Dead code: unreferenced in the ROM, or library code unreachable from live code (`docs/083`) | 468 |
 | Live functions | 1,664 |
-| Done | 1,663 (99.9%) |
-| Not done yet | 1 (`track_render_process`, `docs/125`) |
+| Done | 1,664 (100%) |
+| Not done yet | 0 |
 
 Only code the shipped game actually runs is counted. A check (`tools/gate/shipped.sh`, `docs/126`)
 lists every address the apps and the test runner can dispatch to C and fails if a counted function
@@ -61,7 +61,7 @@ unreleased courses found on the arcade Special and Tournament Edition disks (`as
 
 ## What's next
 
-Finish the last function, then freeze this faithful port as the reference version. A separate
+Every live function is done. Next, this faithful port is frozen as the reference version. A separate
 updated version follows, with readable data structures (`docs/121`), support for 16 players and
 online play (`docs/101`).
 
