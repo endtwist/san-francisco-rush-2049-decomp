@@ -34,7 +34,7 @@ CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-alia
 sys.path.insert(0, HERE)
 from mutate import OPS  # noqa: E402
 ORACLE_OPTS = ['-k', os.path.join(P, 'known_failures.txt'),   # xfail=TAG lines (docs/059 sec. 8)
-               '-a', os.path.join(P, 'test/ipa_maps.txt'), '-A', os.path.join(P, 'test/capture_maps.txt'),
+               '-a', os.path.join(P, 'test/ipa_maps.txt'), '-A', os.path.join(P, 'test/capture_maps.txt'), '-s', os.path.join(P, 'test/os_stubs.txt'),
                '-z', os.path.join(HERE, 'data/fninfo.tsv'), '-q']
 TIMEOUT = int(os.environ.get('MUT_TIMEOUT', '300'))
 

@@ -106,7 +106,7 @@ i=0
 while [ $i -lt "$JOBS" ]; do
   F=$(cat "$B/shard_fns.$i")
   if [ -n "$F" ]; then
-    ( "$B/oracle" "$B/cases_all.txt" -k "$D/known_failures.txt" -a "$D/test/ipa_maps.txt" -A "$D/test/capture_maps.txt" \
+    ( "$B/oracle" "$B/cases_all.txt" -k "$D/known_failures.txt" -a "$D/test/ipa_maps.txt" -A "$D/test/capture_maps.txt" -s "$D/test/os_stubs.txt" \
         -z "$ROOT/tools/port/data/fninfo.tsv" -f "$F" -r "$B/shard$i.tsv" -C "$B/shard$i.cov" -x -q $EXTRA ${PP_ORACLE_ARGS:-} \
         >"$B/shard$i.log" 2>&1; echo $? >"$B/shard$i.rc" ) &
   fi

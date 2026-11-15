@@ -20,6 +20,7 @@ void pp_init_wait_completion(void)
             {
                 do
                     {
+                        pp_spin();   /* ROM: jal func_800202C4 / beq back until the audio thread idles every voice (docs/118) */
                     }
                 while ((((s32)pp_call_i(0x800202C4u, "", "func_800202c4", 0)) == 0));
             }

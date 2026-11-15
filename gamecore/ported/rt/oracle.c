@@ -48,6 +48,8 @@
  *   returning normally (every injected message consumed, no further entry) pass on RDRAM + return
  *   value as usual (batch 16 lane A); one side stopping and the other returning is a FAIL.
  *   os=1         libultra stub set active (as capos/diros/entryos)
+ *   spin=ADDR:SIZE:N[:VAL],..  a busy-wait ended by another thread: the value becomes VAL (0) at the
+ *                N-th ROM read / at the port's pp_spin() call (docs/118; see spin_rdhook)
  *
  * One differential: REF = the ROM machine code of NAME in mipsi; CAND = the
  * ported C (pp_prefer_ports=0: callees outside its file run as ROM code).
@@ -106,6 +108,45 @@ static void rs_hook(uint32_t phys, int sz, int fp)
     uint32_t h = (phys * 2654435761u) & (RS_CAP - 1);
     while (rs_used[h] && rs_addr[h] != phys) h = (h + 1) & (RS_CAP - 1);
     if (!rs_used[h]) { rs_used[h] = 1; rs_addr[h] = phys; rs_sz[h] = (uint8_t)sz; rs_fp[h] = (uint8_t)fp; rs_n++; }
+}
+/* spin=ADDR:SIZE:N[:VAL][,..] (final lane P, docs/118): a busy-wait on a value ANOTHER thread changes (the
+ * gfx-task count 0x8002EB70, the load-busy byte 0x8011028C, ...). The single-threaded oracle models that thread:
+ * REF: the SIZE-byte value at ADDR becomes VAL (default 0) at its N-th ROM read (read observer, called before the
+ * load, so the N-th read sees VAL); CAND: the port's wait loop calls pp_spin() once per iteration (pp_rt.h) and the
+ * hook writes the next not-yet-written entry at each call; ROM callees the port runs in mipsi see the same read
+ * observer (an entry is written once per run, by whichever comes first). Both sides end with the same memory; N >= 3
+ * makes the ROM take both outcomes of its wait-loop branches, as the threaded game does. Without spin= a reached wait
+ * stays INVALID (REF: mipsi limit, CAND: pp_spin faults). Applied to the target's runs only (use direct lines). */
+#define SPIN_MAX 4
+static int g_nspin, g_spin_calls;
+static uint32_t g_spin_a[SPIN_MAX], g_spin_v[SPIN_MAX]; static int g_spin_sz[SPIN_MAX], g_spin_n[SPIN_MAX], g_spin_rd[SPIN_MAX], g_spin_done[SPIN_MAX];
+static void spin_set(int k)
+{
+    for (int j = 0; j < g_spin_sz[k]; j++) mipsi_mem[g_spin_a[k] + (uint32_t)j] = (uint8_t)(g_spin_v[k] >> (8 * (g_spin_sz[k] - 1 - j)));
+}
+static void ws_hook(uint32_t phys, int sz);
+static void spin_rdhook(uint32_t phys, int sz, int fp)
+{
+    if (g_rset && mipsi_wr_hook == ws_hook) rs_hook(phys, sz, fp);   /* REF run with -R only */
+    for (int k = 0; k < g_nspin; k++)
+        if (!g_spin_done[k] && phys < g_spin_a[k] + (uint32_t)g_spin_sz[k] && phys + (uint32_t)sz > g_spin_a[k] &&
+            ++g_spin_rd[k] == g_spin_n[k]) { g_spin_done[k] = 1; spin_set(k); }
+}
+static void spin_chook(void)
+{
+    if (++g_spin_calls > 1000) pp_fault("spin=: the wait does not end after the modelled thread wrote its value", 0);
+    for (int k = 0; k < g_nspin; k++) if (!g_spin_done[k]) { g_spin_done[k] = 1; spin_set(k); return; }
+}
+static void spin_parse(const char *b)
+{
+    char t[512]; snprintf(t, sizeof t, "%s", b);
+    char *sv = NULL;
+    for (char *e = strtok_r(t, ",", &sv); e && g_nspin < SPIN_MAX; e = strtok_r(NULL, ",", &sv)) {
+        unsigned a = 0, v = 0; int sz = 0, n = 0;
+        if (sscanf(e, "%x:%d:%d:%x", &a, &sz, &n, &v) < 3 || (sz != 1 && sz != 2 && sz != 4) || n < 1) {
+            fprintf(stderr, "oracle: bad spin= entry '%s'\n", e); exit(2); }
+        g_spin_a[g_nspin] = a & 0x7FFFFF; g_spin_sz[g_nspin] = sz; g_spin_n[g_nspin] = n; g_spin_v[g_nspin++] = v;
+    }
 }
 #define WS_CAP 16384
 static uint32_t ws_addr[WS_CAP]; static uint8_t ws_used[WS_CAP]; static int ws_n;
@@ -210,6 +251,31 @@ static void analyze(FnStatic *st, uint32_t addr)
     st->isbr = calloc((size_t)st->ninsn + 1, 1);
     st->cov = calloc((size_t)st->ninsn + 1, 1);
     int frame = 0;
+    /* frame-derived base registers (final lane P, docs/118): a callee-saved register (s0..s7, fp) whose every
+     * write in the function is `addiu r, sp, imm` (the address of a frame slot) or the reload of its own save
+     * slot (`lw r, k(sp)` with the prologue's `sw r, k(sp)`) only ever holds a stack address while the function
+     * runs, so a store through it is a stack store, like one through sp (string_copy_format copies its name into
+     * a frame buffer through s5 = sp + 68). Calls preserve callee-saved registers. */
+    int fbase[32] = {0}, fbad[32] = {0}, fsave[32];
+    for (int r = 0; r < 32; r++) fsave[r] = -1;
+    for (int k = 0; k < st->ninsn; k++) {
+        uint32_t ins = pp_ld_u32(addr + 4 * (uint32_t)k), op = ins >> 26, rs = (ins >> 21) & 31, rt = (ins >> 16) & 31;
+        if ((op == 0x2B || op == 0x3F) && rs == 29 && fsave[rt] < 0) fsave[rt] = (int16_t)(ins & 0xFFFF);
+    }
+    for (int k = 0; k < st->ninsn; k++) {
+        uint32_t ins = pp_ld_u32(addr + 4 * (uint32_t)k), op = ins >> 26, rs = (ins >> 21) & 31, rt = (ins >> 16) & 31,
+                 rd = (ins >> 11) & 31, fn = ins & 63;
+        int dst = -1, ok = 0;
+        if (op == 0) { if (fn != 0x08 && !(fn >= 0x18 && fn <= 0x1F) && fn != 0x11 && fn != 0x13 && fn != 0x0C && fn != 0x0D && fn != 0x0F) dst = (int)rd; }
+        else if (op >= 0x08 && op <= 0x0F) { dst = (int)rt; ok = (op == 0x09 || op == 0x08 || op == 0x19) && rs == 29; }
+        else if ((op >= 0x20 && op <= 0x27) || op == 0x37 || op == 0x1A || op == 0x1B) {
+            dst = (int)rt; ok = (op == 0x23 || op == 0x37) && rs == 29 && fsave[rt] == (int16_t)(ins & 0xFFFF); }
+        else if (op == 0x19) { dst = (int)rt; ok = rs == 29; }
+        else if (op == 0x11 && (rs == 0 || rs == 1 || rs == 2)) dst = (int)rt;
+        else if (op == 0x03) dst = 31;
+        if (dst > 0) { if (ok && !(op >= 0x20)) fbase[dst] = 1; if (!ok) fbad[dst] = 1; }
+    }
+    for (int r = 0; r < 32; r++) if (!((r >= 16 && r <= 23) || r == 30) || fbad[r]) fbase[r] = 0;
     for (int k = 0; k < st->ninsn; k++) {
         uint32_t pc = addr + 4 * (uint32_t)k, ins = pp_ld_u32(pc);
         uint32_t op = ins >> 26, rs = (ins >> 21) & 31, rt = (ins >> 16) & 31, rd = (ins >> 11) & 31, fn = ins & 63;
@@ -230,7 +296,7 @@ static void analyze(FnStatic *st, uint32_t addr)
         case 0x2C: case 0x2D: case 0x3D: case 0x3F: stw = 8; break;
         }
         if (ldw && rs == 29) { int off = simm - frame; if (off >= 0 && off + ldw > st->frame_rd) st->frame_rd = off + ldw; }
-        if (stw && rs != 29) st->stores++;
+        if (stw && rs != 29 && !fbase[rs]) st->stores++;
         if ((op == 0x09 || op == 0x08 || op == 0x19) && rs == 29 && rt != 29 && simm - frame >= 0) st->addr_taken = 1;
         if (op == 0 && (fn == 0x21 || fn == 0x25 || fn == 0x2D || fn == 0x20) && (rs == 29 || rt == 29) && rd != 29) st->addr_taken = 1;
         if (op == 0x03 || (op == 0 && fn == 0x09) || (op == 1 && (rt == 0x10 || rt == 0x11))) st->calls++;
@@ -574,8 +640,13 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
     pp_fault_jmp = &jb;
     pp_port_reset();
     if (g_nargs > (int)strlen(impl->sig)) pp_call_nargs = g_nargs;   /* direct line with variadic words */
+    g_spin_calls = 0; memset(g_spin_done, 0, sizeof g_spin_done); memset(g_spin_rd, 0, sizeof g_spin_rd);
+    pp_spin_hook = g_nspin ? spin_chook : NULL;
+    if (g_nspin) mipsi_rd_hook = spin_rdhook;
     if (setjmp(jb) == 0) cr = pp_run_port(impl, args);
     else cfault = 1;
+    pp_spin_hook = NULL;
+    if (g_nspin) mipsi_rd_hook = NULL;
     pp_fault_jmp = NULL;
     int c_stopped = g_stopped;
     if (g_stop_addr && c_stopped && cfault) cfault = 0;   /* reached the stop point */
@@ -717,6 +788,7 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
     }
     if (g_rset) { memset(rs_used, 0, sizeof rs_used); rs_n = 0; mipsi_rd_hook = rs_hook;
                   memset(ws_used, 0, sizeof ws_used); ws_n = 0; mipsi_wr_hook = ws_hook; }
+    if (g_nspin) { memset(g_spin_rd, 0, sizeof g_spin_rd); memset(g_spin_done, 0, sizeof g_spin_done); mipsi_rd_hook = spin_rdhook; }
     int rr = mipsi_call(&r, g_info->addr, 200000000);
     mipsi_rd_hook = NULL; mipsi_wr_hook = NULL;
     mipsi_cov = NULL; mipsi_cov_n = 0;
@@ -1194,6 +1266,7 @@ int main(int argc, char **argv)
         }
         opt(line, "pregs=", g_pregs, sizeof g_pregs);
         { char b[4096]; g_stop_addr = 0; g_stop_k = 1; g_inj_n = 0;
+          g_nspin = 0; if (opt(line, "spin=", b, sizeof b)) spin_parse(b);
           if (opt(line, "stopat=", b, sizeof b)) sscanf(b, "%x:%d", &g_stop_addr, &g_stop_k);
           if (opt(line, "inject=", b, sizeof b)) { char *sv = NULL;
             char *t = strtok_r(b, ":", &sv); if (t) g_stop_addr = (uint32_t)strtoul(t, 0, 16);

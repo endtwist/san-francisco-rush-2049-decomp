@@ -23,6 +23,7 @@ void pp_suspension_setup(s32 arg0, s32 arg1)
                             {
                                 do
                                     {
+                                        pp_spin();   /* ROM: lh / bnel self on the gfx-task count, ended by the scheduler thread (docs/118) */
                                     }
                                 while ((((s32)(pp_ld_s16(0x8002EB70u))) != 0));
                             }
