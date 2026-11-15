@@ -5950,16 +5950,16 @@
 "code_lines": 19,
 "equivalent": 0,
 "executed_lines": 19,
-"killed": 6,
+"killed": 8,
 "log": [
 "' + ' -> ' - ' line 22: killed",
 "' < ' -> ' <= ' line 27: killed",
-"' + ' -> ' - ' line 24: SURVIVED",
+"' + ' -> ' - ' line 24: killed",
 "' == ' -> ' != ' line 17: killed",
 "' + ' -> ' - ' line 29: killed",
 "' < ' -> ' <= ' line 20: killed",
 "' * ' -> ' + ' line 22: killed",
-"' * ' -> ' + ' line 24: SURVIVED"
+"' * ' -> ' + ' line 24: killed"
 ],
 "mutants": 8,
 "sites_executed": 11,
