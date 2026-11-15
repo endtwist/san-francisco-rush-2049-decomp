@@ -381,3 +381,10 @@ a statement-expression rewrite would drop.
    phase; that is what the gate does now).
 3. **Value-used increments** (1,023 sites): a helper like `pp_postadd_u32(addr, n)` in the updated version's runtime
    would make them one call each; it is a runtime change, so it belongs to phase 2 or later.
+
+## Owner decisions (2026-11-15)
+
+1. The parens pass runs on every file, hand-written ones included (it already keeps the parentheses that help a
+   reader: mixed bitwise operators, float chains, conditions on `&`).
+2. The 18 files where pass c (stmtexpr) changes the object code skip that pass in phase 1; they are handled in
+   phase 2, where identical RAM (G-ram) is the standard.
