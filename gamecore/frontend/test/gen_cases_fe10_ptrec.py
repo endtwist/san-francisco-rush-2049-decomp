@@ -94,3 +94,60 @@ for _c in _dcaps(0x80398B40):
     for _p in (1, 2, 3):
         dcase('pakpage', _c, args=[_p], pokes=[(0x803B9BB8, 1, 0x55), (0x803B9BB4, 4, 0x77), (0x803B9BC4, 2, 0x99), (0x803B9E3A, 2, 0x88)],
               note='page %d, outputs poisoned' % _p)
+
+# 0x8010DCFC mines_object_hit (a0 = object; batch 15 lane G4, docs/114; designs first drafted by lane G2): the CONE /
+# CAR MINES cheat bytes (s8 0x8013FECD / 0x8013FECC), the object's type word (0x80117530 + type*48 + 0x14 == 0xEC:
+# a cone), the explosion kind (+0x50: 0x153 / 0xED take the 1.0 lift), the player record byte +0x640, no free
+# explosion object (0x80090284 stubbed to 0)
+for _c in _dcaps(0x8010DCFC):
+    _a = [_dregs(_c).get('r4', 0x8014E1D0)]
+    for _pk, _st, _n in (
+            ([(0x8013FECD, 1, 1)], None, 'cone mines on a cone'),
+            ([(0x8013FECD, 1, 1), (0x8013FECC, 1, 1), (_a[0] + 4, 1, 0xFF)], None, 'both cheats on a cone, flags all set'),
+            ([(0x8013FECC, 1, 1), (0x8014C0A8, 1, 0)], None, 'car mines on a cone, record byte clear'),
+            ([(0x8013FECC, 1, 1), (0x8014C0A8, 1, 1)], None, 'car mines on a cone, record byte set'),
+            ([(0x8013FECC, 1, 0xFF), (0x8014C0A8, 1, 0x80), (_a[0] + 4, 1, 0xFF)], None, 'car mines (-1), record byte negative, flags all set'),
+            ([(0x8013FECD, 1, 1), (0x80117814, 2, 0xED)], None, 'cone mines, not a cone: explosion'),
+            ([(0x8013FECC, 1, 1), (0x80117814, 2, 0xED)], None, 'car mines, not a cone: explosion'),
+            ([(0x8013FECD, 1, 1), (0x80117814, 2, 0xEB)], None, 'cone mines, type 0xEB: explosion'),
+            ([(_a[0] + 0x50, 2, 0x153)], None, 'explosion, object +0x50 = 0x153'),
+            ([(_a[0] + 0x50, 2, 0xED)], None, 'explosion, object +0x50 = 0xED'),
+            ([(_a[0] + 0x50, 2, 0xEC)], None, 'explosion, object +0x50 = 0xEC'),
+            ([(_a[0] + 0x50, 2, 0x152)], None, 'explosion, object +0x50 = 0x152'),
+            ([(_a[0] + 0x50, 2, 0xEE)], None, 'explosion, object +0x50 = 0xEE'),
+            ([(_a[0] + 0x50, 2, 0)], None, 'explosion, object +0x50 = 0'),
+            (None, ['80090284:0'], 'no free explosion object'),
+            ([(0x8013FECD, 1, 1), (0x80117814, 2, 0xED)], ['80090284:0'], 'cone mines, not a cone, no free explosion')):
+        dcase('mines', _c, args=_a, pokes=_pk, stubs=_st, note=_n)
+
+# 0x800A2378 MaxPathZeroControls (batch 15 lane G4, docs/114): a handle whose object (0x807F3000, scratch) names
+# channel 1..3 (+0x10), the pak read 0x800A1F18 stubbed to return 0 / 1 / -1, the channel's status byte (+8 of its
+# 0x304-byte record at 0x80144030) and result byte poisoned: every store and the returned s8 0x80144038[ch] visible
+for _c in _dcaps(0x800A2378)[:3]:
+    _r = _dregs(_c)
+    for _ch in (1, 2, 3):
+        for _v in (0, 1, 0xFFFFFFFF):
+            _pk = [(0x80144D5C, 4, 0x807F3000), (0x807F3010, 1, _ch), (0x80144030 + 0x304 * _ch + 7, 1, 0x5A),
+                   (0x80144030 + 0x304 * _ch + 8, 1, 0xA5 if _v != 1 else 0x3C)]
+            dcase('maxpath', _c, args=[0x80144D5C, _r.get('r5', 0)], pokes=_pk, stubs=['800A1F18:%X' % _v],
+                  note='channel %d, pak read returns %d' % (_ch, _v if _v < 0x80000000 else -1))
+for _c in _dcaps(0x800A2378)[:3]:
+    _r = _dregs(_c)
+    dcase('maxpath', _c, args=[0x80144D5C, _r.get('r5', 0)], pokes=[(0x8011194C, 1, 0), (0x8011194D, 1, 1), (0x80144D5C, 4, 0x807F3000), (0x807F3010, 1, 2)],
+          stubs=['800A1F18:1'], note='lock queue not created, the next byte set (the flag byte read exactly)')
+# poisoned neighbours of channel 1's status byte: a store to any other record address (sign / stride / offset errors) shows
+_PZM = [(0x80143D34, 1, 0x5A), (0x8014432C, 1, 0x5A), (0x8014433D, 1, 0x5A), (0x80144030 + 0x304 * 2 + 8, 1, 0x5A), (0x80144030 + 0x304 * 3 + 8, 1, 0x5A),
+        (0x80144038, 1, 0x5A), (0x807F2FF0, 1, 2), (0x807F3011, 1, 3)]
+for _c in _dcaps(0x800A2378)[:3]:
+    _r = _dregs(_c)
+    for _v in (0, 1):
+        dcase('maxpath', _c, args=[0x80144D5C, _r.get('r5', 0)], pokes=[(0x80144D5C, 4, 0x807F3000), (0x807F3010, 1, 1)] + _PZM,
+              stubs=['800A1F18:%X' % _v], note='channel 1, neighbours poisoned, pak read returns %d' % _v)
+# second / third dumps (real race-track cones of type 15 found in m64ctl RAM dumps; player byte +0x5C set to 0)
+for _dmp, _o in (('rdram_T4', 0x8014D2F0), ('rdram_true_race', 0x8014D360)):
+    for _pk, _st, _n in (([], None, 'explosion'),
+                         ([(0x8013FECD, 1, 1)], None, 'cone mines on a cone'),
+                         ([(0x8013FECC, 1, 1), (0x8014A890, 1, 0)], None, 'car mines on a cone'),
+                         ([(_o + 0x50, 2, 0x153)], None, 'explosion, kind 0x153'),
+                         ([], ['80090284:0'], 'no free explosion object')):
+        case('mines', _dmp, args=[_o], pokes=[(_o + 0x5C, 1, 0), (0x8010FFC0, 1, 0)] + _pk, stubs=_st, note='%s object 0x%X: %s (sound flag clear)' % (_dmp, _o, _n))

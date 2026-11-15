@@ -63,3 +63,7 @@ direct camera_follow_target ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0x
 direct object_render ${M64CTL}/rdram_new.bin 0x00000002 0x00000001 0x2 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000  # b15g4 brgen arg: ROM outcome(s) 80087A64:f
 capture camera_shake_start ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800FB2C8 1 0 patch=b:80156994:0  # b15g4 brgen read: ROM outcome(s) 800BDAEC:t
 capture net_session_update ${COV2VAR}/dl_car.bin 800F42C8 1 0 patch=b:80156994:0  # b15g4 brgen read2: ROM outcome(s) 800F3584:f, 800F3590:t
+capture PrevMaxPath ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800A1244 8 args=s0,k:0,a2,s1,k:0,s2,s3,s4 patch=b:8011ED04:00 stopat=800026C0:1  # b15g4: maxpath not yet loaded (flag 0x8011ED04 == 0): NextMaxPath realloc and audio_loop_control, compared at the inflate call (cartridge stream)
+capture PrevMaxPath ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800A1244 8 args=s0,k:0,a2,s1,k:0,s2,s3,s4 patch=b:8011ED04:00 stopat=800026C0:1  # b15g4: same on a second dump
+direct InitMaxPath ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8011ED04:00 stopat=800026C0:1  # b15g4: maxpath flag clear: the PrevMaxPath load path runs, compared at the inflate call
+direct InitMaxPath ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=b:8011ED04:00 stopat=800026C0:1  # b15g4: same on a second dump
