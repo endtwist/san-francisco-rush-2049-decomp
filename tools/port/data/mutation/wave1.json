@@ -1510,8 +1510,8 @@
 "car_reset_position": {
 "code_lines": 58,
 "equivalent": 0,
-"executed_lines": 43,
-"killed": 6,
+"executed_lines": 58,
+"killed": 8,
 "log": [
 "' + ' -> ' - ' line 52: killed",
 "' == ' -> ' != ' line 47: killed",
@@ -1519,11 +1519,11 @@
 "' + ' -> ' - ' line 67: killed",
 "' + ' -> ' - ' line 38: killed",
 "' + ' -> ' - ' line 56: killed",
-"' + ' -> ' - ' line 41: SURVIVED",
-"' + ' -> ' - ' line 74: SURVIVED"
+"' + ' -> ' - ' line 81: killed",
+"' + ' -> ' - ' line 41: killed"
 ],
 "mutants": 8,
-"sites_executed": 76,
+"sites_executed": 119,
 "sites_total": 119,
 "src": "gamecore/ported/gen/race/car_reset_position.c",
 "src_sha": "610727c82604cf3b9dd036282183d2b027ee9ef39a970f2f0f7d864c8cacdb40"

@@ -369,20 +369,20 @@
 "func_800D348C": {
 "code_lines": 176,
 "equivalent": 0,
-"executed_lines": 94,
-"killed": 4,
+"executed_lines": 144,
+"killed": 6,
 "log": [
+"' == ' -> ' != ' line 63: killed",
 "' < ' -> ' <= ' line 175: SURVIVED",
 "' + ' -> ' - ' line 127: killed",
 "' == ' -> ' != ' line 98: killed",
 "' != ' -> ' == ' line 164: killed",
 "' >= ' -> ' > ' line 118: SURVIVED",
 "' * ' -> ' + ' line 26: killed",
-"' + ' -> ' - ' line 162: SURVIVED",
-"' + ' -> ' - ' line 128: SURVIVED"
+"' + ' -> ' - ' line 162: killed"
 ],
 "mutants": 8,
-"sites_executed": 100,
+"sites_executed": 139,
 "sites_total": 173,
 "src": "gamecore/wave2/world/overrides/func_800D348C.c",
 "src_sha": "abb9c69e9a4c62987cde0fe7a7ba996b366e876e2edb3436a8808efc33aefc21"
