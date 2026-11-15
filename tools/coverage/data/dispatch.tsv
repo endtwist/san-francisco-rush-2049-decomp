@@ -161,6 +161,8 @@ addr	name	sig	ret	origin	tier
 0x803A7918	fe_pak_draw	i	i	A	hand
 0x803A7180	fe_pak_draw_notes		v	A	hand
 0x803A7620	fe_pak_draw_ctrls		v	A	hand
+0x800A1C6C	func_800A1C6C	iiii	i	h	hand
+0x800A1DD4	func_800A1DD4	iiii	v	h	hand
 0x80393B3C	fe_rec_setup		v	A	hand
 0x80393004	fe_rec_rows		v	A	hand
 0x80394058	fe_rec_screen		v	A	hand

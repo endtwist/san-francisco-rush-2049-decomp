@@ -50,6 +50,9 @@ image	addr	level	name	source
 *	0x800992AC	LANE		docs/072-boot-main-loop.md:159
 *	0x8009EBC0	V3	trk_scenery_cull	docs/096-lane-b-evidence.md:171
 *	0x800A1910	LANE	unl_memcmp	docs/054-unlocks-cheats.md:29
+*	0x800A1C6C	V3	func_800A1C6C	docs/117-final-hud-modes.md:40
+*	0x800A1DD4	V3	func_800A1DD4	docs/117-final-hud-modes.md:41
+*	0x800A1F18	V3	track_data_decompress	docs/117-final-hud-modes.md:42
 *	0x800A2378	V3	MaxPathZeroControls	docs/114-lane-objects-ai-track-camera.md:98
 *	0x800A5BB8	V3	race_load_slots_reset	docs/106-lane-L.md:59
 *	0x800A6244	V3	brake_light_update	docs/096-lane-b-evidence.md:88
@@ -74,8 +77,10 @@ image	addr	level	name	source
 *	0x800C6AA0	V3	phys_wheel_force	docs/067-physai-physics-ai-v3.md:175
 *	0x800C7EC8	V3	func_800C7EC8	docs/110-lane-unattributed.md:84
 *	0x800C8B8C	V3	hud_setup	docs/096-lane-b-evidence.md:89
+*	0x800CC040	V3	func_800CC040	docs/117-final-hud-modes.md:43
 *	0x800CCFC8	LANE	unl_name_cheat	docs/054-unlocks-cheats.md:30
 *	0x800CD01C	LANE	unl_name_cheat	docs/054-unlocks-cheats.md:30
+*	0x800CD104	V3	func_800CD104	docs/117-final-hud-modes.md:44
 *	0x800CED3C	V3	phys_phase_a_tail	docs/067-physai-physics-ai-v3.md:181
 *	0x800CF06C	V3	phys_phase_a	docs/067-physai-physics-ai-v3.md:167
 *	0x800CF290	V3	phys_flag_reset	docs/067-physai-physics-ai-v3.md:179
@@ -97,6 +102,7 @@ image	addr	level	name	source
 *	0x800D816C	V3	fe_mainui_board	docs/076-select-track-car-select.md:301
 *	0x800D8C58	V3	fe_mainui_setup	docs/076-select-track-car-select.md:302
 *	0x800D91A0	V3	fe_mainui_frame	docs/076-select-track-car-select.md:300
+*	0x800DE20C	V3	save_settings	docs/117-final-hud-modes.md:45
 *	0x800DFB08	V3	rf_layer_update	docs/082-raceframe.md:66
 *	0x800DFBA0	V3	rf_car_surface_layers	docs/082-raceframe.md:65
 *	0x800E0B20	V3	crash_detect	docs/078-crash-wreck-respawn.md:107
