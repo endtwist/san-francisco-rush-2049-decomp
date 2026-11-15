@@ -11,3 +11,23 @@ entry func_800A1BB4 ${W2CAP}/stunt3/func_800A1BB4_0.bin.gz ${W2CAP}/stunt3/func_
 entry func_800A1BB4 ${W2CAP}/stunt3/func_800A1BB4_0.bin.gz ${W2CAP}/stunt3/func_800A1BB4_0.regs regs=a0:1 patch=b:8014433F:1,w:80144D78:80144D5C,b:801443B9:1  # final pass lane H (docs/117): record 1 (a0 = 1), wheel sub-record on
 entry func_800A1BB4 ${W2CAP}/stunt3/func_800A1BB4_0.bin.gz ${W2CAP}/stunt3/func_800A1BB4_0.regs regs=a0:1 patch=b:8014433F:1,w:80144D78:80144D5C,b:801443B9:0  # final pass lane H (docs/117): record 1 (a0 = 1), wheel sub-record off: clears
 entry func_800A1BB4 ${W2CAP}/stunt3/func_800A1BB4_0.bin.gz ${W2CAP}/stunt3/func_800A1BB4_0.regs regs=a0:2 patch=b:80144643:7F,w:80144D88:0  # final pass lane H (docs/117): record 2 active (0x7F), no list: clears
+# save_write_data (effect record pair spawn): the race4p entry capture with designed arguments (regs=) and
+# states: no attach (point source), 4 players, the camera cue with level 1.0 / 0.6 / 0.2 and the cue enable byte
+# 0x8010FFC0, the replay/demo delegate (0x80156994 clear, venue 0x8014978C 0..5 / 6 / -1), the 50-slot ring
+# counter 0x8013C094 at 49, car 1
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a0:807F3000,a1:0,a3:0 patch=w:807F3000:42C80000,w:807F3004:C1200000,w:807F3008:44960000  # point source (100, -10, 1200), no cue
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a0:807F3000,a1:0,a3:1,a2:3F800000 patch=b:8010FFC0:1,w:807F3000:42C80000,w:807F3004:C1200000,w:807F3008:44960000 os=1  # point source, cue level 1.0
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1,a3:1,a2:3F19999A patch=b:8010FFC0:1 os=1  # attached, cue level 0.6
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1,a3:1,a2:3E4CCCCD patch=b:8010FFC0:1 os=1  # attached, cue level 0.2
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1,a3:1,a2:3F800000 patch=b:8010FFC0:0  # cue disabled
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1 patch=h:8014A108:0004  # 4 players: no attached record
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1 patch=h:8014A108:0003  # 3 players
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1 patch=b:80156994:00,b:8014978C:00  # demo state, venue 0
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1 patch=b:80156994:00,b:8014978C:03  # demo state, venue 3
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1 patch=b:80156994:00,b:8014978C:05  # demo state, venue 5
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1 patch=b:80156994:00,b:8014978C:06  # demo state, venue 6
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1 patch=b:80156994:00,b:8014978C:FF  # demo state, venue -1
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1 patch=b:80156994:01,b:8014978C:02  # not demo
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1 patch=h:8013C094:0031  # ring counter 49 (wraps)
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1 patch=h:8013C094:0030  # ring counter 48
+entry save_write_data ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.bin.gz ${ROOT}/dumps/harvest10/misc/race4p/cap/save_write_data_0.regs regs=a1:1 patch=h:80031CD2:0001  # car 1
