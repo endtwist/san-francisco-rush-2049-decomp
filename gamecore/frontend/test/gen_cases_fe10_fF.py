@@ -80,3 +80,22 @@ for b in _CB:
                stubs=SND0 + ['800FE080:%X/1' % v], note='fF: %s: 20th character, check = %X' % (b, v))
     for e in (1, 4, 5, 0x10, 0x8):
         _ccc('cir_code', b, pokes=[(0x80149784, 4, 0), (EDGE, 4, e), (DLG, 1, 1), (SNAP, 4, 0)], stubs=SND0, note='fF: %s: edge %X (leave?)' % (b, e))
+
+# ---- 0x803A5658 fe_cir_standings (new port): on the real circuit-draw captures (cov10 session circuit, the ones the
+# cird_draw lines use): the six circuit records 0x80154450 + 0x4C k with designed places (+1 overall, +4 + race per
+# race), points (+2, +0x1C + race), names (+0 drone index), the race s16 0x803B9A84 against the progress record's race
+# (s8 +9 of *0x803BAD90 = 0x8013A71C), 1..4 human players, a place >= 6 (the "no result" text)
+_SR = 0x80154450
+for c in _ecaps(0x803A5948)[1:3]:
+    for race, done, npl in ((0, 0, 1), (1, 0, 2), (2, 2, 4), (3, 1, 1), (0, 5, 3)):
+        pk = [(0x803B9A84, 2, race), (0x8013A71C + 9, 1, done), (0x8014A108, 2, npl), (0x807F0000, 4, 0x807F0100), (0x807F0114, 4, 0x41424300)]
+        pk += [(0x8014A160 + 0x4C * p, 4, 0x807F0000) for p in range(1, npl)]   # players 2.. share a designed profile (name ABC)
+        for k in range(6):
+            r = _SR + 0x4C * k
+            pk += [(r, 1, (k * 3) % 8), (r + 1, 1, (k + race) % 6), (r + 2, 2, 10 * k + race), (r + 4 + race, 1, (5 - k + race) % 6),
+                   (r + 0x1C + race, 1, 3 * k + 1)]
+        ec('cird_stand', c, pokes=pk, stubs=['800B42F0/1'], note='fF: standings race %d progress %d players %d' % (race, done, npl))
+    for k, bad in ((0, 6), (3, 7), (5, 0xFF)):
+        pk = [(0x803B9A84, 2, 1), (0x8013A71C + 9, 1, 0)] + [(_SR + 0x4C * j + 5, 1, j) for j in range(6)] + [(_SR + 0x4C * k + 5, 1, bad)]
+        ec('cird_stand', c, pokes=pk, stubs=['800B42F0/1'], note='fF: standings, record %d place %d (no result)' % (k, bad))
+    ec('cird_stand', c, stubs=['800B42F0/1'], note='fF: standings as captured')
