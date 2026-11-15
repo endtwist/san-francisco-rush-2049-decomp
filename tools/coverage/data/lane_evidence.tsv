@@ -151,7 +151,7 @@ image	addr	level	name	source
 *	0x80104B14	V3	func_80104B14	docs/110-lane-unattributed.md:83
 *	0x8010761C	V3	hud_race_clock	docs/096-lane-b-evidence.md:168
 *	0x8010BC84	V3	func_8010BC84	docs/105-post-race-ports.md:44
-*	0x8010C7F4	V2	battle_mine_trigger	gamecore/battle/STATUS.md:45 (V2 per docs/068 sec. 8)
+*	0x8010C7F4	V3	battle_mine_trigger	docs/068-battle-completion.md:384
 *	0x8010C974	V3	battle_bomb	docs/068-battle-completion.md:385
 *	0x8010D3C0	V3	battle_pickup	docs/068-battle-completion.md:386
 *	0x8010EA08	V3	fe_video_adjust	docs/076-select-track-car-select.md:306
@@ -163,8 +163,8 @@ ovl2	0x8038A408	V3	battle_scorch_place	docs/068-battle-completion.md:387
 ovl1	0x8038A634	V3	fe_track_light	docs/076-select-track-car-select.md:353
 ovl1	0x8038A820	V3	fe_track_venue_draw	docs/076-select-track-car-select.md:354
 ovl2	0x8038A8CC	V3	battle_scorch_reset	docs/068-battle-completion.md:388
-ovl2	0x8038A95C	V2	HUD handle release (IPA)	gamecore/battle/STATUS.md:35 (V2 per docs/068 sec. 8)
-ovl2	0x8038AA14	V2	battle_lock_release	gamecore/battle/STATUS.md:36 (V2 per docs/068 sec. 8)
+ovl2	0x8038A95C	V3	HUD handle release (IPA)	docs/068-battle-completion.md:389
+ovl2	0x8038AA14	V3	battle_lock_release	docs/068-battle-completion.md:390
 ovl2	0x8038AA8C	V3	battle_player_hud	docs/068-battle-completion.md:380
 ovl1	0x8038ACB0	V3	fe_track_row_ok	docs/076-select-track-car-select.md:355
 ovl1	0x8038AE50	V3	fe_track_snd_stop	docs/076-select-track-car-select.md:356
@@ -187,7 +187,7 @@ ovl2	0x8038D1A8	V3	battle_init_fx_pools	docs/068-battle-completion.md:394
 ovl2	0x8038D200	V3	place_object (IPA)	docs/068-battle-completion.md:395
 ovl2	0x8038D328	V3	fx_create (IPA)	docs/068-battle-completion.md:396
 ovl2	0x8038D3A4	V3	battle_apply_damage	docs/068-battle-completion.md:397
-ovl2	0x8038D498	V2	sonic_ring (IPA)	gamecore/battle/STATUS.md:26 (V2 per docs/068 sec. 8)
+ovl2	0x8038D498	V3	sonic_ring (IPA)	docs/068-battle-completion.md:398
 ovl2	0x8038D798	V3	battle_radial_damage	docs/068-battle-completion.md:399
 ovl2	0x8038DA78	V3	sweep_hit (IPA)	docs/068-battle-completion.md:420
 ovl2	0x8038DDDC	V3	battle_homing_steer	docs/068-battle-completion.md:421
@@ -206,7 +206,7 @@ ovl2	0x8038FCD8	LANE	ovl2_empty_8038FCD8	gamecore/ported/hand/battle_adapters.c
 ovl2	0x8038FCE0	V3	battle_frame	docs/068-battle-completion.md:424
 ovl1	0x8038FFD8	V3	func_8038FFD8	docs/096-lane-b-evidence.md:97
 ovl1	0x80390418	V3	func_80390418	docs/096-lane-b-evidence.md:98
-ovl2	0x803908D0	V2	battle_init	gamecore/battle/STATUS.md:38 (V2 per docs/068 sec. 8)
+ovl2	0x803908D0	V3	battle_init	docs/068-battle-completion.md:402
 ovl1	0x803909C0	LANE	unl_main_menu_code_tail	docs/054-unlocks-cheats.md:32
 ovl1	0x803909DC	LANE	unl_main_menu_code_tail	docs/054-unlocks-cheats.md:32
 ovl1	0x80390A28	V3	fe_car_wheels	docs/076-select-track-car-select.md:368

@@ -5,6 +5,7 @@
  "dispatch": "/tmp/verify13/gc/ported/dispatch.tsv",
  "parts": {
   "wave1": "/tmp/b15A-final",
-  "wave2/musyx": "/tmp/b15A-final"
+  "wave2/musyx": "/tmp/b15A-final",
+  "wave2/loop": "/tmp/b15G-g (batch 15 lane G, docs/109)"
  }
 }

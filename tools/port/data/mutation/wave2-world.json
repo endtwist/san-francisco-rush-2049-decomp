@@ -369,15 +369,15 @@
 "func_800D348C": {
 "code_lines": 176,
 "equivalent": 0,
-"executed_lines": 144,
-"killed": 6,
+"executed_lines": 145,
+"killed": 8,
 "log": [
 "' == ' -> ' != ' line 63: killed",
-"' < ' -> ' <= ' line 175: SURVIVED",
+"' < ' -> ' <= ' line 175: killed",
 "' + ' -> ' - ' line 127: killed",
 "' == ' -> ' != ' line 98: killed",
 "' != ' -> ' == ' line 164: killed",
-"' >= ' -> ' > ' line 118: SURVIVED",
+"' >= ' -> ' > ' line 118: killed",
 "' * ' -> ' + ' line 26: killed",
 "' + ' -> ' - ' line 162: killed"
 ],
