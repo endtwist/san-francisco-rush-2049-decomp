@@ -3,3 +3,4 @@
 # no code is shipped (MANIFEST.txt marks text/ucode as not shipped; the 16-byte
 # exception-vector preamble is synthesised by the host since batch 10, docs/077 sec. 5).
 .gamecore/
+.gamecore-*/

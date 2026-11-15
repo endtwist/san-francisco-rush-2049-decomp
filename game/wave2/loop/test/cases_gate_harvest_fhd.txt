@@ -1,0 +1,24 @@
+# final pass lane H (docs/117): designed wave-2 loop lines (real captures + recorded edits, both sides)
+# func_80106874 (the per-player "no controller" HUD prompt): no players, the pause word 0x801170FC set, every pad
+# record's +6 byte (no pak / no controller) set, the HUD flag bit 21 of 0x801174B4 set
+entry func_80106874 ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.bin.gz ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.regs patch=h:80151AD0:0000  # no players
+entry func_80106874 ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.bin.gz ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.regs patch=w:801170FC:00000001,w:801174B4:00200000  # 0x801170FC set (HUD bit 21 on)
+entry func_80106874 ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.bin.gz ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.regs patch=w:801170FC:00000000,w:801174B4:00200000,b:80144036:01,b:8014433A:01,b:8014463E:01,b:80144942:01  # pad +6 set, HUD bit 21 on
+entry func_80106874 ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.bin.gz ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.regs patch=w:801170FC:00000000,w:801174B4:00200000,b:80144036:00,b:8014433A:00,b:8014463E:00,b:80144942:00  # pad +6 clear, HUD bit 21 on
+# func_800EF288 (per-player gear letter: R / N / digit): the race3p capture with the gear HUD enabled (s8 0x80161394),
+# player records +0xA clear, the car byte (0x80152907 + 0x3B8 car) clear / 1, gear (record +0x730) -1 / 0 / 1..6
+entry func_800EF288 ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.regs patch=b:80161394:01,b:8014A25A:00,b:8014AA62:00,b:8014B26A:00,b:8014A980:FF,b:8014B188:FF,b:8014B990:FF  # gear -1, all players
+entry func_800EF288 ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.regs patch=b:80161394:01,b:8014A25A:00,b:8014AA62:00,b:8014B26A:00,b:8014A980:00,b:8014B188:00,b:8014B990:00  # gear 0, all players
+entry func_800EF288 ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.regs patch=b:80161394:01,b:8014A25A:00,b:8014AA62:00,b:8014B26A:00,b:8014A980:01,b:8014B188:01,b:8014B990:01  # gear 1, all players
+entry func_800EF288 ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.regs patch=b:80161394:01,b:8014A25A:00,b:8014AA62:00,b:8014B26A:00,b:8014A980:06,b:8014B188:06,b:8014B990:06  # gear 6, all players
+entry func_800EF288 ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.regs patch=b:80161394:01,b:8014A25A:00,b:8014AA62:00,b:8014B26A:00,b:8014A980:80,b:8014B188:80,b:8014B990:80  # gear -128, all players
+entry func_800EF288 ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.regs patch=b:80161394:01,b:8014A25A:00,b:8014AA62:00,b:80152907:01,b:8014A980:02  # car byte +0xEF of the first car == 1
+entry func_800EF288 ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.regs patch=b:80161394:00  # gear HUD disabled
+# func_800EF288: player count s16 0x80151AD0 = -1 (the signed load: no player is drawn)
+entry func_800EF288 ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.regs patch=b:80161394:01,h:80151AD0:FFFF  # players -1
+# func_80108F40 (the other player's name tag): race_t1 hit 0 (element 0x80146D10) as player 2's tag in a 2-player
+# view (AnimID word 0x80146D3C = 0x101: view 1, slot 1; record 1 in game, car 1 not in mode 1), drone type 0 / 1 / 2
+capture func_80108F40 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000101,h:8014B220:0001,b:80152CBF:00,b:8014B224:00  # view 1 slot 1, drone type 0
+capture func_80108F40 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000101,h:8014B220:0001,b:80152CBF:00,b:8014B224:01  # view 1 slot 1, drone type 1
+capture func_80108F40 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000101,h:8014B220:0001,b:80152CBF:00,b:8014B224:02  # view 1 slot 1, drone type 2
+capture func_80108F40 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000100  # view 1, slot 0

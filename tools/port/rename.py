@@ -38,7 +38,9 @@ import names as N
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-P = os.path.join(ROOT, 'gamecore/ported')
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
+P = os.path.join(GCT, 'ported')
 CHECK = '--check' in sys.argv
 DRY = '--dry' in sys.argv or CHECK
 # port.py / gen_all.py inputs keyed by the decomp symbol: never renamed

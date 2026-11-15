@@ -71,6 +71,7 @@ online play (`docs/101`).
 | Path | Contents |
 |---|---|
 | `gamecore/` | The decompiled game, as C working on a mirror of the N64's 8 MB of RAM. One directory per subsystem (`core`, `physics`, `race`, `track`, `objects`, `audio`, `battle`, `modes`, `hud`, `input`, `frontend`, `unlocks`, `debugmenu`, `render`), plus `ported/` (C translated from byte-matched decomp source) and `wave2/` (C from non-matching drafts, checked by behaviour). `run_all.sh` runs every test suite. |
+| `game/` | The updated version (`docs/121`): starts as an exact copy of `gamecore/` at tag `reference-v1`, which stays frozen. Every build and gate targets either tree with `GC_TREE=gamecore` (default) or `game`; `tools/refactor/gate.sh` (G-obj identical object code, G-ram identical RAM every frame) gates each refactor step (`docs/129`). |
 | `Rush2049-Mac/` | The macOS app (SwiftPM). `Resources/` holds the game data the apps read. |
 | `Rush2049-Win/` | The Windows app (C, SDL2, OpenGL 3.3), a port of the Mac app that reads the same resources. It cross-compiles from macOS with llvm-mingw; see `Rush2049-Win/README.md`. |
 | `online/` | Lobby and signalling server for the planned online mode (TypeScript for Vercel). Not deployed. |
@@ -90,6 +91,8 @@ bugs in the C and checking the tests catch them) then decide the evidence level 
 ```sh
 gamecore/run_all.sh                 # every test suite (needs clang; RAM dumps optional; -j N runs N at once)
 cd Rush2049-Mac && ./build.sh       # the Mac app (macOS 13+, Xcode toolchain)
+game/run_all.sh -j 5                # the updated version's suites (tools/refactor/link_game_data.sh links its fixtures once)
+cd Rush2049-Mac && GC_TREE=game ./build.sh   # the Mac app on the updated version
 cd Rush2049-Win && ./build.sh       # the Windows app (Git Bash, llvm-mingw and SDL2; see Rush2049-Win/README.md)
 ```
 

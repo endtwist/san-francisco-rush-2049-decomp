@@ -1,0 +1,23 @@
+# subsystem  functions  bytes   (ported = transformed + compiles, incl. overrides)
+unknown        334    60408
+audio          109    21144
+physics         81    26816
+frontend        66    14252
+game_loop       46     7632
+objects         41    25524
+race            34    13572
+render          32    20656
+track           31    16564
+camera          30    13936
+modes           27    12728
+ai              22     5792
+input           19     4420
+memory_res      15     3152
+inflate         11     6528
+effects          9     2000
+math             7     2584
+hud              5     4920
+multiplayer      5     7128
+battle           4      884
+boot_sched       2      600
+TOTAL          930   271240

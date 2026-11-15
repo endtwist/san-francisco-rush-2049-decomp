@@ -1,0 +1,19 @@
+# gamecore/ported/test/cases_gate_live.txt — states from the app's live runs (docs/073 sec. 8), gating
+# (gather_cases.py globs test/cases_gate*.txt). Same rules as every case: ROM (mipsi) and port run
+# from the identical state and must agree.
+#
+# Track 2 live tick 4 (dumps/render/live/t2_live_tick4.bin.gz, docs/065 sec. 16.4): the app's frame
+# driver runs race_frame_update without the ROM's frame sync 0x800C9AE0 (osRecvMesg on the retrace
+# queue, then viUpdateTime 0x800013F4), so D_8002EB98 still holds what the gfx-task sender 0x800EDACC
+# last stored there (the tick counter D_8002EB64 = 11664) instead of the field delta (2). race_setup_1
+# then advances the texture-scroll record at 0x8011A3E0 (action 9, data 0x803417B0, last 512,
+# step -16) by -16 * 11664 in s16, one wrap of `last` does not bring it back into range, and
+# camera_smooth_follow (the G_SETTILESIZE patcher) shifts first>>2 = 0x12F0 by 12: the ROM's own
+# `sll t9,t1,12` (0x800BD1FC) carries into the opcode byte, F206C000 -> F32F0000. The ROM does exactly
+# the same on this input: the lines below restore the original word and run ROM vs port.
+# 1. the app's input (D_8002EB98 = 11664): both write F32F0000 at 0x803417E0
+capture camera_smooth_follow ${ROOT}/dumps/render/live/t2_live_tick4.bin.gz 800BD2C8 8 patch=w:803417E0:F206C000  # app input: stray SETTILESIZE carry, ROM == C
+direct race_setup_1 ${ROOT}/dumps/render/live/t2_live_tick4.bin.gz patch=w:803417E0:F206C000  # app input, whole palette/texture animation pass
+# 2. the ROM's input after its frame sync (D_8002EB98 = 2 fields) with an in-range record (first 100)
+capture camera_smooth_follow ${ROOT}/dumps/render/live/t2_live_tick4.bin.gz 800BD2C8 8 patch=w:803417E0:F206C000,w:8002EB98:00000002,h:8011A3E4:0064  # ROM input: in-range scroll, no carry
+direct race_setup_1 ${ROOT}/dumps/render/live/t2_live_tick4.bin.gz patch=w:803417E0:F206C000,w:8002EB98:00000002,h:8011A3E4:0064  # ROM input, whole pass

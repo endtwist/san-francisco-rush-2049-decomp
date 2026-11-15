@@ -1,0 +1,210 @@
+# gamecore/wave2/musyx/test/cases_designed_audio12.txt — batch 12 audio lane (docs/086).
+# Designed variants on REAL dumps / real entry captures: each line perturbs the captured state
+# (patch= / poke= / regs=, applied to BOTH the ROM reference and the port; the perturbed bytes ARE
+# compared) so that an operation the captures never made observable is: a boundary value, a
+# non-zero index, or a "poisoned" byte (0x5A..) where the function stores zero over memory that was
+# already zero in every capture. The ROM runs on the perturbed state and is the truth.
+# Each comment names the surviving mutant (tools/port/data/mutation/wave2-musyx.json) it targets.
+# Gating: passed to tools/port/w2_evidence.sh by gamecore/wave2/musyx/test.sh.
+
+# func_8001E7BC (sine lookup): the quadrant boundaries (phase < 1024 / 2048 / 3072 -> <=)
+direct func_8001E7BC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1024  # first phase of quadrant 2
+direct func_8001E7BC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2048  # first phase of quadrant 3
+direct func_8001E7BC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3072  # first phase of quadrant 4
+# func_80017018 (sort comparator): equal keys at +0, different u16 at +4 (key offset +0 -> +4)
+direct func_80017018 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 0x80400000 patch=h:80400000:5,h:80400004:9
+# func_80020820 (controller reset of one channel): the CC tables poisoned 0x5A, so a wrong
+# set / channel offset or a 135th byte is visible (set path and set 255 path)
+direct func_80020820 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 1 poke=0x80050D00:4:0x5A5A5A5A:0x1218:4  # channel 3, set 1
+direct func_80020820 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 255 poke=0x80050D00:4:0x5A5A5A5A:0x1218:4  # channel 3, set 255
+# func_8001C1D8 (voice engine init): 32 voice records and 32 channel states poisoned 0x5A
+direct func_8001C1D8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 poke=0x8004BEB8:4:0x5A5A5A5A:3328:4,0x8004F300:4:0x5A5A5A5A:320:4
+# func_80021844 (voice -> channel map release), voice 5 of race_t1: map entry == index >= 0x80
+# (u8 vs s8 load), set != 0 (set*16 offset sign), and the word at voice-96 = FFFFFFFF (voice+96 -> -96)
+direct func_80021844 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C738:93,b:8004C722:5,b:8004C723:2,b:80056185:93,w:8004C678:FFFFFFFF  # set 2 path
+direct func_80021844 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C738:91,b:8004C722:5,b:8004C723:FF,b:80056271:91  # set 255 path, index 0x91
+# func_8001F9D0 (voice stop), voice 0 of race_t1 with flags24 bits 0+1 set (cleared by the ROM)
+direct func_8001F9D0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004BEB8 patch=w:8004BEDC:102013
+# func_80011F60 (audio buffer list init, real boot entry, count 96): last node's next word poisoned
+entry func_80011F60 ${ROOT}/dumps/harvest10/musyx/battle2p/cap/func_80011F60_0.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/func_80011F60_0.regs patch=w:801AE26C:5A5A5A5A  # node[95].next (the (i - 1) * 20 offset sign)
+# func_80017108 (resource table reset): the 512 ResourceRange entries poisoned
+direct func_80017108 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x8003DA28:4:0x5A5A5A5A:516:4
+# func_8001EE34 (channel link reset): active halfword of entry [count] poisoned (i < count -> <=);
+# count byte 0x80 (u8 vs s8 load of the count)
+direct func_8001EE34 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8004FA18:5,h:800504DE:5A5A  # count 5, entry 5 poisoned
+direct func_8001EE34 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8004FA18:80,h:800506CA:5A5A  # count 0x80
+# func_80013964 (frame buffer select): buffer index byte 0x81 (u8 vs s8 load)
+direct func_80013964 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8003829E:81,w:800384DC:80400000  # index 0x81 (its buffer pointer word set to a scratch address)
+# func_80013DEC (audio frame; message-queue preset of the existing race_t1 lines): ring wrap-around with two calls in the second loop (offset + 192);
+# read index 0x85 (u8 vs s8 of the write index) with the current index past it
+direct func_80013DEC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:800382CD:0,w:80038370:1,w:80038368:8002C3D0,w:8002E928:8002C3D0,w:80153E68:8002C3D0,h:80038360:7,b:80038288:4  # wrap: index 7 -> 0, 1
+direct func_80013DEC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:800382CD:0,w:80038370:1,w:80038368:8002C3D0,w:8002E928:8002C3D0,w:80153E68:8002C3D0,h:80038360:C8,b:80038288:85  # write index 0x85
+# func_80011910 (RSP audio task submit): task flags word poisoned (task + 4 -> - 4)
+direct func_80011910 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80100000 1 patch=w:800382FC:5A5A5A5A,w:80038000:80096288  # task-start hook -> the ROM no-op 0x80096288 (the real one enters the OS: eret)
+# sound_position_update (real circuit entry, sound 0x80217778 state 3): state 1 with level 0.5
+# (the state-1 early return; s+16 -> s-16), and level 0.5 with the command counter at 2 (enqueue index)
+entry sound_position_update ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.regs patch=w:80217788:1,f:8021779C:0.5  # state 1: early return
+entry sound_position_update ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.regs patch=f:8021779C:0.5,w:8011024C:2  # level > 0.1: command enqueued at slot 2
+# func_8001824C (sequencer tracks, real battle2p entry): track 12 deadline == now (now >= deadline -> >);
+# track 11 channel byte 0x85 (u8 vs s8 channel argument)
+entry func_8001824C ${ROOT}/dumps/harvest10/musyx/musyx_g_battle2p/cap/func_8001824C_3.bin.gz ${ROOT}/dumps/harvest10/musyx/musyx_g_battle2p/cap/func_8001824C_3.regs patch=w:8004461C:FFFFFEB1  # track 12: deadline exactly now
+entry func_8001824C ${ROOT}/dumps/harvest10/musyx/musyx_g_battle2p/cap/func_8001824C_3.bin.gz ${ROOT}/dumps/harvest10/musyx/musyx_g_battle2p/cap/func_8001824C_3.regs patch=b:800445FC:85  # track 11: channel 0x85
+# func_8001671C (resource insert, real boot entries): found at position 1 (entry offset sign);
+# insert with the entries past the end poisoned (shift-loop start N - 1 -> N + 1)
+entry func_8001671C ${ROOT}/dumps/musyx/cap/bootmenus/func_8001671C_2.bin.gz ${ROOT}/dumps/musyx/cap/bootmenus/func_8001671C_2.regs regs=a0:14  # id 0x14 already at position 1: reference count
+entry func_8001671C ${ROOT}/dumps/musyx/cap/bootmenus/func_8001671C_1.bin.gz ${ROOT}/dumps/musyx/cap/bootmenus/func_8001671C_1.regs patch=w:8003E238:5A5A5A5A,w:8003E23C:5A5A5A5A  # insert at the end, entry [2] poisoned
+
+# ---- branch outcomes / second dumps for V1 functions (race_t1 unless named; Q = the message-queue
+# preset of the existing race_t1 frame lines: engine lock free, no waiter, no pending task) ----
+# func_80014594 / func_800145DC (engine lock take / release): depth 0 (osRecvMesg) and > 0; release to 0 (osJamMesg), > 1, and at 0
+direct func_80014594 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:800382CD:0,w:80038370:1,w:80038368:8002C3D0,w:8002E928:8002C3D0,w:80153E68:8002C3D0,w:8002C5DC:0  # depth 0: takes the lock
+direct func_80014594 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8002C5DC:2  # nested
+direct func_800145DC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:800382CD:0,w:80038370:0,w:80038368:8002C3D0,w:8002E928:8002C3D0,w:80153E68:8002C3D0,w:8002C5DC:1  # depth 1 -> 0: osJamMesg
+direct func_800145DC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8002C5DC:3  # nested release
+direct func_800145DC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8002C5DC:0  # not held
+# func_800107E0 (engine init) and func_80020598 (callback table): a second dump (the boot entries are 3 sessions of one name)
+direct func_800107E0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 22047  # engine re-init on a race dump
+direct func_80020598 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8002C3D0  # callback table copied from 0x8002C3D0
+# sound-API wrappers: engine not ready (0x8002C630 = 0) and ready (Q)
+direct func_8001FFF4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 5 patch=b:8002C630:0  # not ready: -1
+direct func_8001FFF4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 5 patch=b:800382CD:0,w:80038370:1,w:80038368:8002C3D0,w:8002E928:8002C3D0,w:80153E68:8002C3D0  # ready
+direct func_8001FF4C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 5 patch=b:8002C630:0  # not ready: -1
+direct func_8001FF4C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 5 patch=b:800382CD:0,w:80038370:1,w:80038368:8002C3D0,w:8002E928:8002C3D0,w:80153E68:8002C3D0  # ready
+direct func_8002043C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 100 0 patch=b:8002C630:0  # not ready
+direct func_8002043C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 100 0 patch=b:800382CD:0,w:80038370:1,w:80038368:8002C3D0,w:8002E928:8002C3D0,w:80153E68:8002C3D0  # ready
+direct func_80018E2C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 patch=b:8002C630:0  # not ready
+direct func_80018E2C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 patch=b:800382CD:0,w:80038370:1,w:80038368:8002C3D0,w:8002E928:8002C3D0,w:80153E68:8002C3D0  # ready
+# func_80014AF0 / func_8001489C (audio slot release; table 0x801A8540, slot 0 active, slot 1 idle)
+direct func_80014AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0  # active slot
+direct func_80014AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1  # idle slot
+direct func_8001489C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0  # no release call
+direct func_8001489C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1  # release (func_80011A3C)
+# func_8001EAEC (next handle, skipping FFFFFFFF): counter at FFFFFFFF
+direct func_8001EAEC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:80050A4C:FFFFFFFF  # wraps past the reserved value
+# func_8001EDF4 (handle -> value over the sorted list 0x3114, 0x3115, 0x315D, ...)
+direct func_8001EDF4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0xFFFFFFFF  # invalid handle
+direct func_8001EDF4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3115  # found (second node)
+direct func_8001EDF4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3116  # between keys: list walk stops
+direct func_8001EDF4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x7FFFFFFF  # past the last key
+# func_80021764 (voice owns its channel-map entry?), voice 5: set path match, set 255 path match, no match
+direct func_80021764 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C738:93,b:8004C722:5,b:8004C723:2,b:80056185:93  # set 2 entry == index: 1
+direct func_80021764 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C738:11,b:8004C722:5,b:8004C723:FF,b:800561F1:11  # set 255 entry == index: 1
+direct func_80021764 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C738:11,b:8004C722:5,b:8004C723:FF,b:800561F1:12  # entry != index: 0
+direct func_80021764 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C738:FFFFFFFF  # no id: 0
+# func_800225FC (macro note-off command), voice 5 owning its map entry; command word at scratch 0x80400100
+direct func_800225FC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 0x80400100 patch=w:8004C738:11,b:8004C722:5,b:8004C723:FF,b:800561F1:11,w:80400100:00143C00  # owner: func_80020F4C
+direct func_800225FC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 0x80400100 patch=w:8004C738:11,b:8004C722:5,b:8004C723:FF,b:800561F1:12,w:80400100:00F23C00  # not owner
+# func_8001D928 (clear three counters): counters non-zero, two dumps
+direct func_8001D928 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8004FF20:3,b:800502A8:5,b:80050430:7
+direct func_8001D928 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz patch=b:8004FF20:1,b:800502A8:2,b:80050430:4
+
+# ---- voice-handle controller setters (handle 0x3114 -> voice 2 in race_t1; voice 5 id 0xB93C05):
+# sub-voice flag (flags24 bit 1), a two-voice chain via +16, a chain to a voice whose id differs, an unknown handle ----
+direct func_8001B7C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 0x55 patch=w:8004C21C:10E016,w:8004C208:B93C05  # flag bit 1 on voice 2, chain to voice 5
+direct func_8001B7C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 0x2A patch=w:8004C208:7  # chain to index 7 whose id differs: stop
+direct func_8001B7C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3116 0x10  # unknown handle: -1
+direct func_8001B4A4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 0x55 patch=w:8004C21C:10E016,w:8004C208:B93C05  # flag bit 1 on voice 2, chain to voice 5
+direct func_8001B4A4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 0x2A patch=w:8004C208:7  # chain to index 7 whose id differs: stop
+direct func_8001B4A4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3116 0x10  # unknown handle: -1
+direct func_8001B29C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 0x55 patch=w:8004C21C:10E016,w:8004C208:B93C05  # flag bit 1 on voice 2, chain to voice 5
+direct func_8001B29C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 0x2A patch=w:8004C208:7  # chain to index 7 whose id differs: stop
+direct func_8001B29C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3116 0x10  # unknown handle: -1
+direct func_8001B3A0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 0x55 patch=w:8004C21C:10E016,w:8004C208:B93C05  # flag bit 1 on voice 2, chain to voice 5
+direct func_8001B3A0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 0x2A patch=w:8004C208:7  # chain to index 7 whose id differs: stop
+direct func_8001B3A0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3116 0x10  # unknown handle: -1
+# func_8001B154 (output-rate change): rate word 0 (no change) and non-zero
+direct func_8001B154 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8004F808:0  # no pending rate
+direct func_8001B154 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8004F808:5622  # 22050 Hz pending
+# func_80016C20 (resource key lookup): group with no entries, and a present key
+direct func_80016C20 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 32000  # group 500: count 0
+direct func_80016C20 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x13  # a key of group 0
+# func_8001E688 (f64 -> u32 via the libgcc-style conversion): >= 2^31, negative, fraction, >= 2^32, 0
+direct func_8001E688 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz d:3000000000.0  # >= 2^31
+direct func_8001E688 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz d:-5.0  # negative
+direct func_8001E688 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz d:1.75  # fraction
+direct func_8001E688 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz d:5000000000.0  # >= 2^32
+direct func_8001E688 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz d:0.0  # zero
+# func_8001E440 (u16 * scale -> u32): scale word 0x8002D924 perturbed to reach >= 2^31 and < 0
+direct func_8001E440 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 40000 patch=f:8002D924:65536.0  # 2.6e9 >= 2^31
+direct func_8001E440 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 100 patch=f:8002D924:-3.0  # negative product
+direct func_8001E440 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 65535  # real scale, max input
+# func_8001E50C (note-relative pitch -> rate): FFFFFFFF default, reference == / < / > note, huge results
+direct func_8001E50C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 60 0xFFFFFFFF  # default encoded value
+direct func_8001E50C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 64 0x40005622  # reference == note
+direct func_8001E50C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 100 0x10FFFFFF  # reference < note (factor table up)
+direct func_8001E50C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 10 0x7F123456  # reference > note (factor table down)
+direct func_8001E50C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 127 0x00FFFFFF patch=w:8004F800:1  # rate 1: result >= 2^31
+direct func_8001E50C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 64 0x40005622 patch=w:8004F800:FFFFFF00  # negative rate: negative result
+# func_8001E0E0 (volume / pan / span -> gains), outputs at scratch 0x80400000..6
+direct func_8001E0E0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 0x80400002 0x7F0001 0x800000 0 0x80400004 0x7F0001 0x80400006  # volume / aux clamp, centre pan, span 0
+direct func_8001E0E0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 0x80400002 0x400000 0 0x800001 0x80400004 0x10000 0x80400006  # pan 0 (hard left), span past the end
+direct func_8001E0E0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 0x80400002 0x123456 0x7FFFFF 0x3FFFFF 0x80400004 0 0x80400006  # pan full right
+direct func_8001E0E0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 0x80400002 0 0x900000 0x400000 0x80400004 0x7F0000 0x80400006  # pan past centre: wraps, clamped
+# func_800217E4 (voice claims its channel-map entry), voice 5 (id 0xB93C05, channel 5, set 255)
+direct func_800217E4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 poke=0x800561E0:4:0x5A5A5A5A:8:4  # set 255 path, map poisoned
+direct func_800217E4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=b:8004C723:2 poke=0x80056160:4:0x5A5A5A5A:32:4  # set 2 path, map poisoned
+direct func_800217E4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C738:FFFFFFFF  # no id
+direct func_800217E4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=b:8004C722:FF  # channel 255
+# func_800173B4 (take a sequence node from the free list 0x80043EB0 onto the active list)
+direct func_800173B4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:80043EB0:0  # free list empty
+direct func_800173B4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:800427E8:0  # last free node (next 0)
+direct func_800173B4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:800427B8:0  # active list empty
+# func_8001B8C4 (key-off by handle): engine not ready; chain of two voices; chain to a voice whose id differs
+direct func_8001B8C4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 patch=b:8002C630:0  # not ready: -1
+direct func_8001B8C4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 patch=w:8004C208:B93C05  # voice 2 then voice 5
+direct func_8001B8C4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3114 patch=w:8004C208:7  # voice 2 then index 7 (id differs)
+direct func_8001B8C4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x3116  # unknown handle
+# func_8001ECE0 (allocate a handle node, voice 0): counter below the first key (head insert), counter on
+# an existing key (redraw), free node list empty
+direct func_8001ECE0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004BEB8 patch=w:80050A4C:5  # key 5: inserted at the head
+direct func_8001ECE0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004BEB8 patch=w:80050A4C:3115  # key 0x3115 exists: next key drawn
+direct func_8001ECE0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004BEB8 patch=w:80050C54:0  # no free node: -1
+direct func_8001ECE0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004BEB8 patch=w:80050A4C:7FFFFFF0  # key past the last node: tail insert
+# func_80016CF0 (sample id -> sample info, one registered set of 195 records): found, not found, no sets
+direct func_80016CF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 0x80400000  # id 3: found
+direct func_80016CF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0xFFF0 0x80400000  # not found
+direct func_80016CF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 0x80400000 patch=w:800385A0:0  # no registered sets
+# func_80011D74 (sample position advance, f64), state record at scratch 0x80400000: one-shot advance / end clamp,
+# held loop advance / wrap, released loop with stop flag, position past the loop end
+direct func_80011D74 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 160 patch=h:80400004:1000,b:80400001:0,w:80400008:40590000,w:8040000C:00000000,w:80400030:7D0,w:80400034:0,w:80400038:0,w:8040003C:0  # one-shot: advance
+direct func_80011D74 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 160 patch=h:80400004:1000,b:80400001:0,w:80400008:409F1800,w:8040000C:00000000,w:80400030:7D0,w:80400034:0,w:80400038:0,w:8040003C:0  # one-shot: clamp to length - 1
+direct func_80011D74 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 160 patch=h:80400004:1800,b:80400001:1,w:80400008:407F4000,w:8040000C:00000000,w:80400030:FA0,w:80400034:100,w:80400038:400,w:8040003C:0  # held loop: advance inside
+direct func_80011D74 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 400 patch=h:80400004:1800,b:80400001:1,w:80400008:4092C200,w:8040000C:00000000,w:80400030:FA0,w:80400034:100,w:80400038:400,w:8040003C:0  # held loop: wraps (modulo the loop length)
+direct func_80011D74 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 160 patch=h:80400004:1000,b:80400001:0,w:80400008:4072C000,w:8040000C:00000000,w:80400030:FA0,w:80400034:100,w:80400038:400,w:8040003C:1  # released, stop flag set: one-shot rules
+direct func_80011D74 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 160 patch=h:80400004:1000,b:80400001:0,w:80400008:4072C000,w:8040000C:00000000,w:80400030:FA0,w:80400034:100,w:80400038:400,w:8040003C:0  # released, no stop flag: loop rules
+direct func_80011D74 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 160 patch=h:80400004:1000,b:80400001:1,w:80400008:40977000,w:8040000C:00000000,w:80400030:FA0,w:80400034:100,w:80400038:400,w:8040003C:0  # held, position already past the loop end
+direct func_80011D74 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400000 4000 patch=h:80400004:9C40,b:80400001:1,w:80400008:4093FC00,w:8040000C:00000000,w:80400030:FA0,w:80400034:100,w:80400038:400,w:8040003C:0  # held loop: several loop lengths in one step
+# audio_doppler_calc (despite the name: the font text renderer, register params s2 = string, s0 = length;
+# race_t1 font 0x8021BF80 proportional, no kerning). String at scratch 0x80400200.
+direct audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400200 9 args=s2,s0 patch=w:80400200:41422043,w:80400204:0A44617E  # mapped, space, newline, unmapped (a), last glyph
+direct audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400200 12 args=s2,s0 patch=w:80400200:FF004101,w:80400204:23000A00,w:80400208:42002000  # 16-bit string: mapped, >= 0x100, newline, space
+direct audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400200 5 args=s2,s0 patch=w:80400200:41424344,b:8021BF89:1  # monospaced font (+9): centred glyphs, fixed advance
+direct audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400200 5 args=s2,s0 patch=w:80400200:41424142,b:8021BF8A:1,w:8021C11C:80400300,w:80400320:03040506  # kerning on (+0xA), glyph B kerning table at 0x80400300
+direct audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400200 4 args=s2,s0 patch=w:80400200:41444100,b:8021C139:1  # glyph D on texture page 1: page switch and back
+direct audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400200 1 args=s2,s0 patch=w:80400200:41000000  # one character: nothing drawn (length - 1 = 0)
+direct audio_doppler_calc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80400200 3 args=s2,s0 patch=w:80400200:41420000,w:80149B88:20  # render flag 0x20: alpha byte from the float at 0x80114748
+# game-side resource setters (real race entries, W2CAP): handle -1 and a handle whose slot holds another handle
+entry audio_buffer_manage ${W2CAP}/race/audio_buffer_manage_0.bin.gz ${W2CAP}/race/audio_buffer_manage_0.regs regs=a0:FFFFFFFF  # handle -1
+entry audio_buffer_manage ${W2CAP}/race/audio_buffer_manage_0.bin.gz ${W2CAP}/race/audio_buffer_manage_0.regs regs=a0:B04  # same slot, another serial (0xA04): handle mismatch
+entry audio_bus_route ${W2CAP}/race/audio_bus_route_0.bin.gz ${W2CAP}/race/audio_bus_route_0.regs regs=a0:FFFFFFFF  # handle -1
+entry audio_bus_route ${W2CAP}/race/audio_bus_route_0.bin.gz ${W2CAP}/race/audio_bus_route_0.regs regs=a0:700  # same slot, another serial (0x600): handle mismatch
+entry sound_priority_set ${W2CAP}/race/sound_priority_set_0.bin.gz ${W2CAP}/race/sound_priority_set_0.regs regs=a0:FFFFFFFF  # handle -1
+entry sound_priority_set ${W2CAP}/race/sound_priority_set_0.bin.gz ${W2CAP}/race/sound_priority_set_0.regs regs=a0:F08  # same slot, another serial (0xE08): handle mismatch
+# audio_stream_control (4 stream states at 0x80161400 + 32 id): id < 0, id >= 4, every command, cmd 3 from state 2 / not 2
+direct audio_stream_control ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz -1 0  # id < 0
+direct audio_stream_control ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 4 0  # id 4
+direct audio_stream_control ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 poke=0x80161400:4:0x5A5A5A5A:8:4  # stop
+direct audio_stream_control ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 1 poke=0x80161400:4:0x5A5A5A5A:16:4  # start (state 1, position 0)
+direct audio_stream_control ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2 2 poke=0x80161400:4:0x5A5A5A5A:24:4  # pause
+direct audio_stream_control ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 3 patch=w:80161460:2  # resume from pause
+direct audio_stream_control ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 3 patch=w:80161460:0  # resume when not paused
+direct audio_stream_control ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 9  # unknown command
+# audio_state_save (claim a free 24-byte resource entry of 16; race_t1: entries 0..3 in use): resource -1, serial wrap,
+# no free entry
+direct audio_state_save ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz -1 f:1.0 f:0.5  # resource -1
+direct audio_state_save ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 f:1.0 f:0.5 patch=w:80110288:FFFFFF  # serial at its maximum: wraps to 1
+direct audio_state_save ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 f:0.25 f:2.0 patch=w:801460F4:4  # only the 4 used entries: none free
+# func_80021764 (mutation round 2 survivors): map entry == index >= 0x80 (u8 vs s8), the word at voice+100 and
+# voice-96 differing from voice+96
+direct func_80021764 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C738:91,b:8004C722:5,b:8004C723:FF,b:80056271:91,w:8004C73C:FFFFFFFF,w:8004C678:FFFFFFFF  # index 0x91 owns its entry: 1
+direct func_80021764 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C738:FFFFFFFF,w:8004C73C:11,w:8004C678:11  # id FFFFFFFF, neighbours valid: 0

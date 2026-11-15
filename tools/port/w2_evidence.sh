@@ -24,7 +24,8 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do CASES="$CASES $1"; shift; done
 [ "${1:-}" = "--" ] && shift
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
-PRT="$ROOT/gamecore/ported/rt"
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+PRT="$GC/ported/rt"
 E="$B/evidence"
 mkdir -p "$E"
 NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
@@ -34,7 +35,7 @@ LINK=$(make -n -B -C "$D" BUILD="$B" oracle 2>/dev/null | grep -E -- "-o +$B/ora
 [ -n "$LINK" ] || { echo "FAIL wave2/$BATCH evidence: cannot find the batch's oracle link line"; exit 1; }
 OBJS=$(echo "$LINK" | tr ' "' '\n\n' | grep -E '\.o$' | grep -vE '/(w2_oracle|oracle_w2|oracle)\.o$')
 for o in $OBJS; do [ -f "$o" ] || { echo "FAIL wave2/$BATCH evidence: missing object $o (batch build incomplete)"; exit 1; }; done
-CF="-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$PRT -I$ROOT/gamecore/core -I$ROOT/gamecore"
+CF="-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$PRT -I$GC/core -I$GC"
 cc $CF -c "$PRT/oracle.c" -o "$E/oracle.o" || { echo "FAIL wave2/$BATCH evidence: oracle.c compile"; exit 1; }
 cc -o "$E/oracle" $OBJS "$E/oracle.o" -lz -lm || { echo "FAIL wave2/$BATCH evidence: link"; exit 1; }
 

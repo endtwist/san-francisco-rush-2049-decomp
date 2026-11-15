@@ -1,0 +1,42 @@
+# Perturbed real states for coverage group 2 (tools/variants.py). Format:
+#   NAME BASEDUMP OP...   ops: w/h/b ADDR VAL (hex), f ADDR FLOAT, fill ADDR LEN BYTE, copy DST SRC LEN
+# Every base is a real RDRAM capture. Each variant changes the fewest bytes
+# needed to reach a path the capture itself cannot reach; the oracle feeds the
+# same image to ROM (mipsi) and C, so this only widens inputs.
+#
+# dl_*: the RSP display-list head *0x80149438 is NULL at the frame boundary
+# where every capture is taken (rendering has not started), so any draw
+# helper REF-faults at its first gSP write (pc 0x8008A310, 0x800870AC,
+# 0x800879D4 ...). Point it at 0x80700000, inside the 0x80600008-0x807B8480
+# range that is zero in every dump (outside the game heap).
+dl_race_t1   ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz      w 80149438 80700000
+dl_battle    ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz w 80149438 80700000
+dl_battle_k3 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz    w 80149438 80700000
+dl_mainmenu  ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz   w 80149438 80700000
+dl_title     ${ROOT}/gamecore/frontend/fixtures/title.bin.gz      w 80149438 80700000
+dl_mode      ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz       w 80149438 80700000
+dl_track     ${ROOT}/gamecore/frontend/fixtures/track.bin.gz      w 80149438 80700000
+dl_car       ${ROOT}/gamecore/frontend/fixtures/car.bin.gz        w 80149438 80700000
+dl_midway    ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz w 80149438 80700000
+# AI path-reset flags (MP_TargetSpeed 0x8011ED04 / assign_default_paths
+# 0x8011ED00): set -> the heap free of the path block at 0x8038A400.
+aiflags_mainmenu ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz b 8011ED04 1 b 8011ED00 1
+# race_passed_checkpoint (race_passed_checkpoint @0x800D24C8) on the race_t1
+# capture: car 0 (0x8014A250) is the human, lap counting armed, last cp 0 = finish.
+#  rc_final: laps (car+0x7E8) = 2 of 3 -> the crossing completes the race (finish placer
+#            race_finish_place, place announcer, music end)
+#  rc_unarmed: armed (car+0x7DC) = 0 -> the arming path, no lap
+#  rc_lastlap: laps = 1 -> "final lap" banner path (laps-to-go 1)
+rc_final   ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz b 8014AA38 2
+rc_unarmed ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz b 8014AA2C 0
+rc_lastlap ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz b 8014AA38 1
+# gmq_*: queue 0x8002ECC0 (game_mode_handler's blocking osRecvMesg) has validCount 0
+# in every capture; validCount 2 = the state just after the scheduler posted twice.
+# Used by other functions' capture cases; game_mode_handler itself is tested on the
+# same states in cases_pert_hand.txt (oracle2 ignore= for the stack-local address it
+# jams into queue 0x8002ECF8).
+gmq_battle   ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz w 8002ECC8 2
+gmq_mainmenu ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz   w 8002ECC8 2
+# func_800A150C (controller-pak name -> font index): 0xFF-prefixed 16-bit
+# code string at 0x80700100 (zero area) for the wide-char branch.
+pakname_race ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz w 80700100 FF004100 w 80700104 42004300 w 80700108 00000000

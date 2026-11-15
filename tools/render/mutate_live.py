@@ -23,6 +23,8 @@ Needs `make -C gamecore/render oracle` built first (same GC_BUILD_DIR).
 import os, re, subprocess, sys, shutil, tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
 GCB = os.environ.get('GC_BUILD_DIR', '/tmp/render-build')
 args = sys.argv[1:]
 MAX = int(args[args.index('--max') + 1]) if '--max' in args else 400
@@ -32,13 +34,13 @@ B = os.path.join(GCB, 'render')
 PB = os.path.join(GCB, 'ported')
 OUT = os.environ.get('OUT', B)
 
-HUD = os.path.join(ROOT, 'gamecore/render/rdl_hud.c')
-ADP = os.path.join(ROOT, 'gamecore/ported/hand/render_adapters.c')
+HUD = os.path.join(GCT, 'render/rdl_hud.c')
+ADP = os.path.join(GCT, 'ported/hand/render_adapters.c')
 CASES = os.path.join(ROOT, 'tools/render/cases_live.txt')
 
 CF = ['-O1', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-      '-I' + os.path.join(ROOT, 'gamecore/ported/rt'), '-I' + os.path.join(ROOT, 'gamecore/core'),
-      '-I' + os.path.join(ROOT, 'gamecore'), '-I' + os.path.join(ROOT, 'gamecore/render')]
+      '-I' + os.path.join(GCT, 'ported/rt'), '-I' + os.path.join(GCT, 'core'),
+      '-I' + GCT, '-I' + os.path.join(GCT, 'render')]
 PHOST = [os.path.join(PB, 'host', x) for x in ('core/core.o', 'core/os_shim.o', 'physics/helpers.o', 'physics/pa_flag_reset.o',
                                                'physics/pa_input_smooth.o', 'physics/pa_pre_sub.o', 'physics/physics_host.o')]
 
@@ -112,7 +114,7 @@ def main():
     # fixed objects
     r = sh(['cc'] + CF + ['-c', oracle_src, '-o', os.path.join(tmp, 'oracle.o')])
     if r.returncode: sys.exit(r.stdout)
-    r = sh(['cc'] + CF + ['-c', os.path.join(ROOT, 'gamecore/ported/rt/mipsi.c'), '-o', os.path.join(tmp, 'mipsi.o')])
+    r = sh(['cc'] + CF + ['-c', os.path.join(GCT, 'ported/rt/mipsi.c'), '-o', os.path.join(tmp, 'mipsi.o')])
     if r.returncode: sys.exit(r.stdout)
     live_o = os.path.join(B, 'rdl_live.o')
     hud, adp = open(HUD).read(), open(ADP).read()

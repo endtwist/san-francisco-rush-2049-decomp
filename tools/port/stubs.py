@@ -19,10 +19,12 @@ import glob, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
 sys.path.insert(0, HERE)
 import regcheck  # noqa: E402  (production source list + call-site regex)
 
-GCB = os.environ.get('GC_BUILD_DIR') or os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build')
+GCB = os.environ.get('GC_BUILD_DIR') or os.path.join(os.environ.get('TMPDIR', '/tmp'), GCN + '-build')
 B = os.path.join(GCB.rstrip('/'), 'ported')
 OUT = os.path.join(B, 'stubs')
 
@@ -31,7 +33,7 @@ def dumps():
     d = []
     d += sorted(glob.glob(os.path.join(ROOT, 'dumps/m64ctl/*.bin')))
     d += sorted(f for f in glob.glob(os.path.join(ROOT, 'dumps/race/*.bin')) if os.path.getsize(f) == 8 << 20)
-    d += sorted(glob.glob(os.path.join(ROOT, 'gamecore/battle/fixtures/*.bin.gz')))
+    d += sorted(glob.glob(os.path.join(GCT, 'battle/fixtures/*.bin.gz')))
     return [f for f in d if f.endswith('.gz') or os.path.getsize(f) == 8 << 20]
 
 
@@ -153,7 +155,7 @@ def main():
     text = '\n'.join(L) + '\n'
     open(os.path.join(OUT, 'STUBS.md'), 'w').write(text)
     if '--write' in sys.argv:
-        open(os.path.join(ROOT, 'gamecore/ported/STUBS.md'), 'w').write(text)
+        open(os.path.join(GCT, 'ported/STUBS.md'), 'w').write(text)
     print('stubs: %d static unported callees (%d stubs, %d shims); %d stub addresses hit on %d dumps; %s'
           % (len(sites), len(static_stubs), len(shims), len(dyn), len(ds), os.path.join(OUT, 'STUBS.md')))
 

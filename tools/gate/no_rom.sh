@@ -35,10 +35,12 @@
 # Logs: $GC_BUILD_DIR/gate/no_rom/. Exit 0 iff steps 0-2 and 4 pass (and 3 has no FAIL).
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
 APP="$ROOT/Rush2049-Mac"
 RES="$APP/Resources"
 : "${GC_BUILD_DIR:?set GC_BUILD_DIR (e.g. /tmp/<key>-build6)}"
 export GC_BUILD_DIR
+gc_tree_claim "$GC_BUILD_DIR"   # its objects belong to one tree (tools/refactor/tree.sh)
 unset GC_ROM RUSH_RESOURCES
 LOG="$GC_BUILD_DIR/gate/no_rom"; rm -rf "$LOG"; mkdir -p "$LOG"
 STRICT=0; NOAPP=0
@@ -93,7 +95,7 @@ else bad "loader closure: $(tail -1 "$LOG/closure.txt") (see $LOG/closure.txt)";
 
 # ---- 2. boot gate, sandboxed ------------------------------------------------------
 # build outside (compilers), run inside
-make -s -C "$ROOT/gamecore/ported" lib GC_BUILD_DIR="$GC_BUILD_DIR" >/dev/null 2>"$LOG/build_ported.txt"
+make -s -C "$GC/ported" lib GC_BUILD_DIR="$GC_BUILD_DIR" >/dev/null 2>"$LOG/build_ported.txt"
 sbx env RUSH_CARTLOG="$LOG/cart_modes.log" RUSH_GUARD_CODE=1 "$ROOT/tools/playable/run" --resources "$RES" --modes > "$LOG/modes_table.txt" 2>"$LOG/modes.err"
 cp -r "$GC_BUILD_DIR/playable/modes" "$LOG/modes_logs" 2>/dev/null
 if python3 - "$ROOT/dumps/romfree/modes_table_start.txt" "$LOG/modes_table.txt" > "$LOG/boot_gate.txt" 2>&1 <<'PY'

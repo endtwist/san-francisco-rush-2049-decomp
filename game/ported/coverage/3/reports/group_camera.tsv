@@ -1,0 +1,31 @@
+name	subsystem	verdict_before	verdict	diffs	invalid	cases_std	cases_real	cases_direct	cases_perturbed	cases_ipa_direct	cases_pregs	cases_synth	lines_before	lines_after	coverable	mutants	killed	kill_rate	survivors	weak	note
+camera_blend_between	camera	PASS	PASS	43/43	0	16	8	0	0	0	0	0	37	43	46	12	7	58%	line 52: ' < ' -> ' <= ': SURVIVED | line 44: ' + ' -> ' - ': SURVIVED | line 23: ' + ' -> ' - ': SURVIVED | line 31: ' > ' -> ' >= ': SURVIVED | line 27: ' + 12)' -> ' + 16)': SURVIVED		
+camera_cinematic_mode	camera	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	6	6	2	1	50%	line 16: '0x800B74A0u' -> '0x800B74A4u': SURVIVED		
+camera_clip_planes	camera	PASS	PASS	157/157	0	12	8	0	1	0	0	0	41	44	51	12	9	75%	line 54: ' + ' -> ' - ': SURVIVED | line 63: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': SURVIVED | line 57: ' < ' -> ' <= ': SURVIVED		
+contact_impulse	camera	PASS	PASS	128/128	0	16	8	0	0	0	0	0	22	22	22	12	10	83%	line 27: ' + ' -> ' - ': SURVIVED | line 29: ' + ' -> ' - ': SURVIVED		
+camera_collision_check	camera	PASS	PASS	4/4	0	2	1	0	1	0	0	0	7	8	9	1	1	100%			
+camera_dolly	camera	PASS	PASS	132/132	0	16	8	0	1	0	0	0	155	172	216	12	10	83%	line 165: ' < ' -> ' <= ': SURVIVED | line 52: ' + ' -> ' - ': SURVIVED		
+camera_follow_target	camera	KFAIL	XPASS	100/100	0	16	4	0	1	0	0	0	64	67	77	12	9	75%	line 77: ' + ' -> ' - ': SURVIVED | line 40: '0x1.4000000000000p+3f' -> '(0x1.4000000000000p+3f * 1.0001f)': SURVIVED | line 58: ' + ' -> ' - ': SURVIVED		
+camera_lerp_position	camera	UNTESTED	PASS	6/6	0	0	6	0	0	0	0	0	0	46	46	12	5	42%	line 42: ' * ' -> ' + ': SURVIVED | line 45: ' * ' -> ' + ': SURVIVED | line 18: ' + 4 /*.count*/)' -> ' + 8 /*.count*/)': SURVIVED | line 44: ' * ' -> ' + ': SURVIVED | line 41: ' + ' -> ' - ': SURVIVED | line 20: ' + 0 /*.b0*/)' -> ' + 4 /*.b0*/)': SURVIVED | line 43: ' + ' -> ' - ': SURVIVED	kill<50%	
+camera_process_input	camera	PASS	PASS	120/120	0	6	8	0	1	0	0	0	81	116	171	12	6	50%	line 122: ' + 48)' -> ' + 52)': SURVIVED | line 117: ' + ' -> ' - ': SURVIVED | line 94: ' + ' -> ' - ': SURVIVED | line 181: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED | line 118: ' + ' -> ' - ': SURVIVED | line 106: ' + ' -> ' - ': SURVIVED		
+camera_race_setup	camera	UNTESTED	PASS	2/2	0	0	2	0	0	0	0	0	0	26	29	12	8	67%	line 21: ' > ' -> ' >= ': SURVIVED | line 30: ' == ' -> ' != ': SURVIVED | line 28: ' + ' -> ' - ': SURVIVED | line 25: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED		
+camera_reset	camera	UNTESTED	PASS	6/6	0	0	6	0	0	0	0	0	0	23	27	12	11	92%	line 33: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED		
+camera_shake_start	camera	PASS	PASS	10/10	0	3	6	0	1	0	0	0	43	44	60	12	8	67%	line 53: ' + ' -> ' - ': SURVIVED | line 32: ' + 0)' -> ' + 4)': SURVIVED | line 49: ' + ' -> ' - ': SURVIVED | line 51: ' >= ' -> ' > ': SURVIVED		
+camera_shake_update	camera	PASS	PASS	90/90	0	16	8	0	0	0	0	0	34	35	71	12	6	50%	line 36: ' + ' -> ' - ': SURVIVED | line 83: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED | line 84: ' >= ' -> ' > ': SURVIVED | line 89: ' < ' -> ' <= ': SURVIVED | line 37: ' != ' -> ' == ': SURVIVED | line 88: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED	lines<50%	
+camera_smooth_lerp	camera	UNTESTED	PASS	6/6	0	0	6	0	0	0	0	0	0	25	25	12	12	100%			
+camera_target_track	camera	PASS	PASS	82/82	0	4	8	0	0	0	0	0	66	66	74	12	9	75%	line 62: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': SURVIVED | line 58: ' + ' -> ' - ': SURVIVED | line 63: ' + 32 /*Cam.y*/)' -> ' + 36 /*Cam.y*/)': SURVIVED		
+camera_trigger_check	camera	PASS	PASS	62/62	0	8	8	0	1	0	0	0	81	113	129	12	7	58%	line 41: ' * ' -> ' + ': SURVIVED | line 33: ' * ' -> ' + ': SURVIVED | line 39: ' + ' -> ' - ': SURVIVED | line 61: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED | line 89: ' + ' -> ' - ': SURVIVED		
+camera_update_a	camera	PASS	PASS	80/80	0	16	8	0	0	0	0	0	5	11	11	7	6	86%	line 18: ' + ' -> ' - ': SURVIVED		
+camera_update_b	camera	PASS	PASS	180/180	0	16	8	0	0	0	0	0	23	23	23	12	10	83%	line 26: ' + ' -> ' - ': SURVIVED | line 28: ' + ' -> ' - ': SURVIVED		
+camera_update_c	camera	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	49	59	12	8	67%	line 36: ' - ' -> ' + ': SURVIVED | line 34: '0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)': SURVIVED | line 23: ' < ' -> ' <= ': SURVIVED | line 28: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': SURVIVED		
+camera_update_d	camera	PASS	PASS	6/6	0	2	1	0	0	0	0	0	48	48	48	12	5	42%	line 44: '0x1.fc00000000000p+6f' -> '(0x1.fc00000000000p+6f * 1.0001f)': SURVIVED | line 41: ' + ' -> ' - ': SURVIVED | line 54: ' + 0 /*.l*/)' -> ' + 4 /*.l*/)': SURVIVED | line 49: ' + ' -> ' - ': SURVIVED | line 32: ' * ' -> ' + ': SURVIVED | line 58: ' + ' -> ' - ': SURVIVED | line 51: ' * ' -> ' + ': SURVIVED	kill<50%	
+camera_zoom_fov	camera	PASS	PASS	24/24	0	16	8	0	0	0	0	0	80	80	98	12	9	75%	line 62: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED | line 35: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED | line 88: ' * ' -> ' + ': SURVIVED		
+func_80092278	camera	PASS	PASS	24/24	0	16	8	0	0	0	0	0	20	20	23	12	11	92%	line 19: ' == ' -> ' != ': SURVIVED		
+func_800AED18	camera	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	4	4	0	0			no mutable site on executed lines	
+func_800AED20	camera	PASS	PASS	82/82	0	4	8	0	0	0	0	0	10	10	13	9	8	89%	line 17: ' * ' -> ' + ': SURVIVED		
+func_800BB7F4	camera	PASS	PASS	24/24	0	16	8	0	0	0	0	0	10	10	10	3	3	100%			
+func_800BDD90	camera	PASS	PASS	67/67	0	12	8	0	0	0	0	0	18	18	23	12	11	92%	line 26: ' + ' -> ' - ': SURVIVED		
+func_800BDEB0	camera	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	5	5	1	0	0%	line 16: '0x80149B70u' -> '0x80149B74u': SURVIVED	kill<50%	
+func_800C15FC	camera	UNTESTED	UNTESTED	0/0	0	0	0	0	0	0	0	0	0	0	9	0	0			unexecuted	FINDING: ROM at this address is an empty stub (jr ra; nop) but the port has a body (wrong address/lock)
+func_800E95DC	camera	PASS	PASS	32/32	0	16	8	0	0	0	0	0	24	24	197	12	11	92%	line 126: ' + ' -> ' - ': SURVIVED	lines<50%	
+viewport_scale	camera	PASS	PASS	24/24	0	16	8	0	0	0	0	0	18	18	18	12	11	92%	line 18: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED		

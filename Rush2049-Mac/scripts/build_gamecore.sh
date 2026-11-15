@@ -13,12 +13,17 @@
 #
 # Output: Rush2049-Mac/.gamecore/libgamecore_app.a (Package.swift links it).
 # Intermediates: $GC_BUILD_DIR (default /tmp/app-build).
+# Tree: $GC_TREE (tools/refactor/tree.sh, docs/129): gamecore (default, the frozen reference) or game (the
+# updated version). Another tree builds into /tmp/app-build-<tree> and .gamecore-<tree>/; build the app with the
+# same GC_TREE set (Package.swift reads it): GC_TREE=game ./build.sh
 set -euo pipefail
 APP="$(cd "$(dirname "$0")/.." && pwd)"
-GC="$(cd "$APP/../gamecore" && pwd)"
-export GC_BUILD_DIR="${GC_BUILD_DIR:-/tmp/app-build}"
+ROOT="$(cd "$APP/.." && pwd)"
+. "$ROOT/tools/refactor/tree.sh"
+export GC_BUILD_DIR="${GC_BUILD_DIR:-$(gc_tree_default /tmp/app-build)}"
+gc_tree_claim "$GC_BUILD_DIR"
 B="$GC_BUILD_DIR"
-OUT="$APP/.gamecore"
+OUT="$APP/$(gc_tree_default .gamecore)"
 mkdir -p "$OUT" "$B/app"
 J=${JOBS:-8}
 

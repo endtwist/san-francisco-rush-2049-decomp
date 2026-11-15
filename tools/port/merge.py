@@ -32,7 +32,9 @@ import glob, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GC = os.path.join(ROOT, 'gamecore')
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
+GC = GCT
 BATCHES = ['loop', 'musyx', 'ui', 'vehicle', 'world']
 INFO_RE = re.compile(r'^const PPPortInfo (pp_info_[A-Za-z0-9_]+) = \{ "([^"]*)", (0x[0-9A-Fa-f]+)u, "([^"]*)", \'(.)\', \d+, [A-Za-z0-9_]+, \'(.)\' \};', re.M)
 

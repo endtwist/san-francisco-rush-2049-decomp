@@ -1,0 +1,7 @@
+# Perturbed real state: emulator dump coverage/1/fixtures/emu_run2_f0600.bin.gz (emu_scripts/run2_countdown.txt)
+# with the game-state word 0x801174B4 and next-state 0x801174B8 set to 0x01000000: state bit 0x1000000 handled by 0x800FBF88.
+# The race-state function 0x800FBF88 dispatches on these bits; the state is transient or
+# absent from every captured frame, so it is entered by setting it on a neighbouring frame.
+base ${ROOT}/gamecore/ported/coverage/1/fixtures/emu_run2_f0600.bin.gz
+poke32 801174B4 01000000
+poke32 801174B8 01000000

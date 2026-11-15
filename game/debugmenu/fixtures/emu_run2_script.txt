@@ -1,0 +1,6 @@
+45 shot s20_midway_plain
+50 btn F00
+85 shot s21_midway_allC
+85 dump d21_midway_allC
+88 btn 0
+120 quit x

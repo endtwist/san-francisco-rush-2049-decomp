@@ -1,0 +1,9 @@
+# gamecore/crash/test/equivalent_mutants.txt — reviewed semantic equivalents (docs/078 sec. 4).
+# TARGET<TAB>source-line substring<TAB>mutation<TAB>reason
+crash_detect	static f32 vmag(u32 v)	1 -> 2	pp_call argument count beyond the signature: 0x8008B3C8 reads only a0 (lwc1 0/4/8(a0), 11 insns)
+crash_detect	pp_call_v(0x803914B4u	3 -> 4	pp_call argument count: the overlay's 0x803914B4 overwrites a3 before reading it (sll a3, a0, 24 first)
+crash_wreck_timer	pp_call_v(0x800C4F68u	3 -> 4	pp_call argument count: 0x800C4F68 writes a3 (move a3, a1) before any read
+crash_detect	roof = 1.0f;	1.0f -> 1.5f	roof is only compared as 0 < r and 2 <= r; 1.5 / 2.5 / 3.5 fall in the same classes as 1 / 2 / 3
+crash_detect	roof = 1.0f + 1.0f;	1.0f -> 1.5f	2.5 vs 2 (and 3.5 vs 3 after +1): same classes of 0 < r / 2 <= r
+crash_detect	roof = roof + 1.0f;	1.0f -> 1.5f	r + 1.5 vs r + 1 for r in {1, 2}: 2.5 / 3.5 vs 2 / 3, same classes
+crash_detect	if (lim < m) {	< -> <=	at m == lim the block only lowers m (s >= 0, constants 0.4 / 0.2 > 0): the later lim < m is false either way

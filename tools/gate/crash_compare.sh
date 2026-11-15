@@ -6,12 +6,12 @@
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-APP="$ROOT/Rush2049-Mac"; GC="$ROOT/gamecore"
-export GC_BUILD_DIR="${GC_BUILD_DIR:-/tmp/crash10-build}"
+APP="$ROOT/Rush2049-Mac"; . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+export GC_BUILD_DIR="${GC_BUILD_DIR:-$(gc_tree_default /tmp/crash10-build)}"
 OUT="$GC_BUILD_DIR/crash"; mkdir -p "$OUT"
 if [ "$1" = "--nobuild" ]; then shift; else
   "$APP/scripts/build_gamecore.sh" >"$OUT/build_gamecore.log" 2>&1 || { tail -30 "$OUT/build_gamecore.log"; exit 1; }
-  cp "$APP/.gamecore/libgamecore_app.a" "$OUT/libgamecore_app.a"
+  cp "$APP/$(gc_tree_default .gamecore)/libgamecore_app.a" "$OUT/libgamecore_app.a"
 fi
 CF="-O2 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I$GC -I$GC/core -I$GC/ported/rt -I$GC/ported -I$APP/Sources/GameCoreBridge/include"
 cc $CF -Dpp_unported_call=pp_rom_unported_call -Dpp_set_ipa_map=pp_rom_set_ipa_map -c "$GC/ported/rt/pp_fallback_rom.c" -o "$OUT/rom.o"
