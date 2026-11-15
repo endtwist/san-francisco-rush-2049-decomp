@@ -34,6 +34,7 @@ TARGETS = {
     "boot_players.c": "fe_players,fe_pl_setup,fe_pl_pads,fe_pl_rows,fe_pl_enter,fe_pl_entry,fe_pl_choose,fe_pl_taken,fe_pl_oth3,fe_pl_oth4,fe_pl_leave,slots_rel,slot_rel",
     "boot_mode.c": "fe_mode,fe_mode_setup,fe_mode_anim,fe_mode_en",
     "audio_adapters.c": "ai_next",
+    "boot_inflate.c": "inf_pool,inf_alloc,inf_build,inf_codes,inf_stored,inf_fixed,inf_dynamic,inf_block,inf_loop,inf_refill,inf_ram",
 }
 FUNCS = {
     "boot_sched.c": "bs_create_scheduler,bs_main_cmd,bs_on_retrace,bs_handle_rsp,bs_handle_rdp,bs_task_ready,bs_task_complete,bs_append_list,bs_exec,bs_yield,bs_schedule,bs_vi_mode_tick,schedule_tail,bs_main",
@@ -46,6 +47,7 @@ FUNCS = {
     "boot_players.c": "pl_sub0,pl_entry_update,pl_refresh,pl_sub3,pl_sub4,pl_draw,player_modes,obj_id,fe_players_pads,fe_players_rows,fe_players_enter,lang,copy_ident,bind_text,fe_players_entry,fe_players_car_taken,other_in,walk_from,walk_list,row_accept,cursor_step,fe_players_choose,fe_slot_release,fe_slots_release,fe_players_leave,fe_players_setup,fe_players_screen",
     "boot_mode.c": "lang,copy_ident,bind_text,fe_mode_enabled,enabled,fe_mode_setup,fe_mode_animate,mode_exit,fe_mode_screen",
     "audio_adapters.c": "audio_ai_set_next_buffer",
+    "boot_inflate.c": "bi_word,bi_need,bi_huft_pool_init,bi_huft_alloc,bi_huft_build,bi_inflate_codes,bi_inflate_stored,bi_inflate_fixed,bi_inflate_dynamic,bi_inflate_block,bi_inflate_loop,bi_inflate_refill,bi_inflate_ram",
 }
 # sources outside gamecore/boot (batch 13, docs/096 sec. 3): the production hand port at a boot-oracle address;
 # test/oracle_boot.c #includes it unless BOOT_ORACLE_NO_AUDIO is defined (set below while it is mutated)
@@ -209,7 +211,14 @@ def main():
     files = [path(a.file)] if a.file else [path(f) for f in FUNCS]
     ok = True
     for f in files:
-        ok = run_file(f, a.cases, a.max, a.jobs, scratch, a.funcs, a.targets) and ok
+        cases = a.cases
+        if os.path.basename(f) == "boot_inflate.c" and not a.file:
+            # the DEFLATE decoder's cases are generated at test time (gen_cases_inflate.py, docs/119): test.sh exports them
+            cases = os.environ.get("BOOT_INFLATE_CASES")
+            if not cases:
+                print("SKIP boot_inflate.c: BOOT_INFLATE_CASES not set (gamecore/boot/test.sh generates them)")
+                continue
+        ok = run_file(f, cases, a.max, a.jobs, scratch, a.funcs, a.targets) and ok
     return 0 if ok else 1
 
 

@@ -136,6 +136,19 @@ void bsp_loader_thread(u32 arg);
 void bsp_sim_thread(u32 arg);
 void bs_main(u32 sc);
 
+/* final pass lane A (docs/119): the DEFLATE decoder (boot_inflate.c) */
+void bi_huft_pool_init(u32 base, u32 size);
+u32  bi_huft_alloc(u32 n);
+s32  bi_huft_build(u32 b, u32 n, u32 s, u32 d, u32 e, u32 t, u32 m);
+s32  bi_inflate_codes(u32 tl, u32 td, u32 bl, u32 bd);
+s32  bi_inflate_stored(void);
+s32  bi_inflate_fixed(void);
+s32  bi_inflate_dynamic(void);
+s32  bi_inflate_block(u32 ep);
+s32  bi_inflate_loop(void);
+u32  bi_inflate_refill(void);
+u32  bi_inflate_ram(u32 src, u32 len, u32 dst);
+
 static f32 F(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 #define R(nm, call) static u32 run_##nm(const u32 *a) { (void)a; call; }
 R(on_retrace,    bs_on_retrace(a[0]); return 0)
@@ -158,6 +171,17 @@ R(lock_init,     bsp_lock_init(); return 0)
 R(pad_read,      return (u32)bsp_pad_read())
 R(res_request,   return (u32)bsp_resource_request(a[0], a[1], a[2], a[3], a[4]))
 R(tick_start,    bsp_vi_tick_start(); return 0)
+R(inf_pool,      bi_huft_pool_init(a[0], a[1]); return 0)
+R(inf_alloc,     return bi_huft_alloc(a[0]))
+R(inf_build,     return (u32)bi_huft_build(a[0], a[1], a[2], a[3], a[4], a[5], a[6]))
+R(inf_codes,     return (u32)bi_inflate_codes(a[0], a[1], a[2], a[3]))
+R(inf_stored,    return (u32)bi_inflate_stored())
+R(inf_fixed,     return (u32)bi_inflate_fixed())
+R(inf_dynamic,   return (u32)bi_inflate_dynamic())
+R(inf_block,     return (u32)bi_inflate_block(a[0]))
+R(inf_loop,      return (u32)bi_inflate_loop())
+R(inf_refill,    return bi_inflate_refill())
+R(inf_ram,       return bi_inflate_ram(a[0], a[1], a[2]))
 R(lzss_wrap,     return (u32)bsp_lzss(a[0], a[1]))
 R(inflate_wrap,  return (u32)bsp_inflate(a[0], a[1], a[2]))
 R(ai_next,       return (u32)audio_ai_set_next_buffer(a[0], a[1]))
@@ -245,6 +269,18 @@ static Target T[] = {
     { "res_request",   0x80097798u, 0x208u, run_res_request,   "80097164=fp", 1 },
     { "tick_start",    0x80001350u, 0x70u,  run_tick_start,    NULL, 0 },
     { "lzss_wrap",     0x80002660u, 0x60u,  run_lzss_wrap,     NULL, 1 },   /* batch 13 (docs/096) */
+    /* final pass lane A (docs/119): the DEFLATE decoder */
+    { "inf_pool",      0x80004D50u, 0x1Cu,  run_inf_pool,      NULL, 0 },
+    { "inf_alloc",     0x80004D6Cu, 0x2Cu,  run_inf_alloc,     NULL, 1 },
+    { "inf_build",     0x80004D98u, 0x6CCu, run_inf_build,     NULL, 1 },
+    { "inf_codes",     0x80005464u, 0x4F8u, run_inf_codes,     NULL, 1 },
+    { "inf_stored",    0x8000595Cu, 0x220u, run_inf_stored,    NULL, 1 },
+    { "inf_fixed",     0x80005B7Cu, 0x1C8u, run_inf_fixed,     NULL, 1 },
+    { "inf_dynamic",   0x80005D44u, 0x790u, run_inf_dynamic,   NULL, 1 },
+    { "inf_block",     0x800064D4u, 0x1A4u, run_inf_block,     NULL, 1 },
+    { "inf_loop",      0x80006678u, 0x5Cu,  run_inf_loop,      NULL, 1 },
+    { "inf_refill",    0x800066D4u, 0x140u, run_inf_refill,    NULL, 1 },
+    { "inf_ram",       0x8000697Cu, 0x84u,  run_inf_ram,       NULL, 1 },
     { "inflate_wrap",  0x800026C0u, 0x60u,  run_inflate_wrap,  NULL, 1 },
     { "ai_next",       0x8000BE70u, 0x90u,  run_ai_next,       NULL, 1 },   /* batch 13 (docs/096 sec. 3) */
     { "mode_build",    0x800015F0u, 0x554u, run_mode_build,    NULL, 0 },
@@ -353,6 +389,43 @@ static int apply_pokes(const char *spec)
     return 0;
 }
 
+/* load=ADDR:FILE[;ADDR:FILE..] (final pass lane A, docs/119): copy a file's bytes into RDRAM at ADDR on both sides
+ * (designed DEFLATE streams; relative names are read from $BOOT_LOAD_DIR, ${DUMPS} is expanded). The files are
+ * generated at test time (test/gen_cases_inflate.py), never committed. */
+static void expand(const char *in, char *out, size_t n);
+static int apply_loads(const char *spec)
+{
+    char buf[4096]; snprintf(buf, sizeof buf, "%s", spec);
+    for (char *t = strtok(buf, ";"); t; t = strtok(NULL, ";")) {
+        unsigned a; char fn[1024], path[1100];
+        if (sscanf(t, "%x:%1023s", &a, fn) != 2) { fprintf(stderr, "bad load %s\n", t); return -1; }
+        const char *ld = getenv("BOOT_LOAD_DIR");
+        if (fn[0] != '/' && fn[0] != '$' && ld) snprintf(path, sizeof path, "%s/%s", ld, fn); else expand(fn, path, sizeof path);
+        FILE *f = fopen(path, "rb");
+        if (!f) { printf("SKIP load %s: missing\n", path); return -1; }
+        u32 p = a & 0x1FFFFFFFu; int c;
+        while ((c = fgetc(f)) != EOF && p < GC_RDRAM_SIZE) mipsi_mem[p++] = (u8)c;
+        fclose(f);
+    }
+    return 0;
+}
+static const char *g_loads;
+
+/* pre=ENTRY:ADDR[:N] (final pass lane A, docs/119): a ROM-made entry state. Before the comparison the ROM function
+ * ENTRY (args= are ITS arguments) runs in mipsi on the loaded state until the N-th arrival at ADDR (default 1);
+ * that RDRAM + scratch (the stack frames above) is the snapshot, and the target is called with the registers a0..a3
+ * and the stack words sp+16..sp+28 found there, at that sp, on both sides. Like an emulator entry capture, but of a
+ * function reached inside a designed run (e.g. inflate_codes with the tables huft_build just built). Stubs are
+ * active during the pre-run. */
+static const char *g_pre; static u32 g_presp; static int g_pre_n, g_pre_cnt, g_pre_hit;
+static int pre_hook(MipsCpu *c, u32 addr, void *user)
+{
+    (void)c; (void)addr; (void)user;
+    if (++g_pre_cnt < g_pre_n) return 0;
+    g_pre_hit = 1;
+    return 2;
+}
+
 static u32 g_args[12]; static int g_nargs, g_isf[12];
 
 /* stub=ADDR[:V0][,...] (docs/066): the ROM callee at ADDR is replaced by the
@@ -362,6 +435,11 @@ static u32 g_args[12]; static int g_nargs, g_isf[12];
  * test is still compared; the callee itself is not under test. */
 #define MAXSTUB 40
 static u32 g_stub_wa[MAXSTUB], g_stub_wv[MAXSTUB]; static int g_stub_ws[MAXSTUB];
+/* ADDR:V0|V1|..|Vn (final pass lane A, docs/119): the k-th call of the stub returns Vk, the last value repeats.
+ * The same sequence on both sides (counters reset before REF and before CAND): models a message that another
+ * thread posts after k polls of a non-blocking osRecvMesg, so a spin-wait's retry arm is compared. */
+#define MAXSEQ 8
+static u32 g_stub_seq[MAXSTUB][MAXSEQ]; static int g_stub_nseq[MAXSTUB], g_stub_seqi[MAXSTUB];
 static u32 g_stub_v0[MAXSTUB], g_stub_addr[MAXSTUB]; static int g_nstub, g_stub_nargs[MAXSTUB], g_stub_f12[MAXSTUB], g_stub_f14[MAXSTUB], g_stub_noa0[MAXSTUB], g_stub_sregs[MAXSTUB];
 /* every stubbed call is logged into RDRAM (0x807FC000.., count at
  * 0x807FBFFC; a page that is zero in every archived dump) on both sides:
@@ -404,7 +482,12 @@ static int stub_hook(MipsCpu *c, u32 addr, void *user)
         if (g_stub_wa[k])
             for (int i = 0; i < g_stub_ws[k]; i++) mipsi_mem[g_stub_wa[k] + (u32)i] = (u8)(g_stub_wv[k] >> (8 * (g_stub_ws[k] - 1 - i)));
     }
-    c->r[2] = (u64)(s64)(s32)g_stub_v0[(int)(intptr_t)user];
+    {
+        int k = (int)(intptr_t)user;
+        u32 v = g_stub_v0[k];
+        if (g_stub_nseq[k] > 1) { int i = g_stub_seqi[k]; v = g_stub_seq[k][i < g_stub_nseq[k] ? i : g_stub_nseq[k] - 1]; g_stub_seqi[k]++; }
+        c->r[2] = (u64)(s64)(s32)v;
+    }
     c->r[3] = 0;   /* v1 too: a stubbed 64-bit return (osGetTime) is V0:0 on both sides */
     return 1;
 }
@@ -428,6 +511,11 @@ static void set_stubs(const char *spec)
         char *c = strchr(q, ':');
         if (c && strchr(q, '/') && strchr(q, '/') < c) c = NULL;
         g_stub_addr[g_nstub] = a; g_stub_v0[g_nstub] = c ? (u32)strtoul(c + 1, NULL, 16) : 0;
+        g_stub_nseq[g_nstub] = 0;
+        if (c) {
+            char *e = c;
+            do { g_stub_seq[g_nstub][g_stub_nseq[g_nstub]++] = (u32)strtoul(e + 1, &e, 16); } while (*e == '|' && g_stub_nseq[g_nstub] < MAXSEQ);
+        }
         /* ADDR[:V0][/N][f][g][x]: log N argument words (a0.., then sp+16, sp+20; x: from a1), f12 (f) and f14 (g) */
         char *sl = strchr(q, '/');
         g_stub_nargs[g_nstub] = sl ? (int)strtoul(sl + 1, NULL, 10) : 0;
@@ -509,11 +597,34 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     }
     if (gc_rdram_load_dump(path) != (long)GC_RDRAM_SIZE) { printf("SKIP %s line %d: %s missing\n", t->name, lineno, path); return; }
     if (pokes && apply_pokes(pokes)) return;
+    if (g_loads && apply_loads(g_loads)) return;
+    g_presp = 0;
+    if (g_pre) {
+        unsigned ent, at; int n = 1;
+        if (sscanf(g_pre, "%x:%x:%d", &ent, &at, &n) < 2) { printf("FAIL bad pre= line %d\n", lineno); t->fail++; return; }
+        ent |= 0x80000000u; at |= 0x80000000u;
+        MipsCpu c0; mipsi_init(&c0);
+        u32 sp0 = PP_STACK_TOP - 0x800;
+        c0.r[29] = (u64)(s64)(s32)sp0;
+        for (int i = 0; i < g_nargs && i < 4; i++) c0.r[4 + i] = (u64)(s64)(s32)g_args[i];
+        for (int i = 4; i < g_nargs; i++) put32((sp0 & 0x1FFFFFFFu) + 16 + 4 * (u32)(i - 4), g_args[i]);
+        g_pre_n = n; g_pre_cnt = 0; g_pre_hit = 0;
+        mipsi_set_hook(at, pre_hook, NULL);
+        mipsi_call(&c0, ent, 400000000ull);
+        mipsi_del_hook(at);
+        for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == at) mipsi_set_hook(at, stub_hook, (void *)(intptr_t)i);
+        if (!g_pre_hit) { t->invalid++; printf("INVALID %s line %d: pre-run did not reach %08X (%s)\n", t->name, lineno, at, c0.fault_msg); return; }
+        g_presp = (u32)c0.r[29];
+        for (int i = 0; i < 4; i++) g_args[i] = (u32)c0.r[4 + i];
+        for (int i = 4; i < 8; i++) g_args[i] = get32((g_presp & 0x1FFFFFFFu) + 16 + 4 * (u32)(i - 4));
+        g_nargs = 8; memset(g_isf, 0, sizeof g_isf);
+        memset(g_stub_seqi, 0, sizeof g_stub_seqi);
+    }
     memcpy(g_snap, mipsi_mem, PP_MEM_SIZE);
 
     /* REF */
     MipsCpu c; mipsi_init(&c);
-    u32 sp = PP_STACK_TOP - 0x800;
+    u32 sp = g_presp ? g_presp : PP_STACK_TOP - 0x800;
     c.r[29] = (u64)(s64)(s32)sp;
     for (int i = 0; i < g_nargs; i++) {
         if (i == 0 && g_isf[0]) c.f[12] = g_args[0];
@@ -535,7 +646,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         }
     }
     mipsi_cov = t->cov; mipsi_cov_lo = t->addr; mipsi_cov_n = t->size;  /* bytes */
-    g_stop_cnt = 0; g_stop_hit = 0;
+    g_stop_cnt = 0; g_stop_hit = 0; memset(g_stub_seqi, 0, sizeof g_stub_seqi);
     int rr = mipsi_call(&c, t->addr, 400000000ull);
     mipsi_cov = NULL; mipsi_cov_n = 0;
     int ref_stopped = g_stop_hit;
@@ -548,11 +659,11 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
 
     /* CAND */
     memcpy(mipsi_mem, g_snap, PP_MEM_SIZE);
-    pp_sp = PP_STACK_TOP - 0x800;
+    pp_sp = g_presp ? g_presp : PP_STACK_TOP - 0x800;
     jmp_buf jb; pp_fault_jmp = &jb;
     int cf = 0;
     volatile u32 c_v0 = 0;
-    g_stop_cnt = 0; g_stop_hit = 0;
+    g_stop_cnt = 0; g_stop_hit = 0; memset(g_stub_seqi, 0, sizeof g_stub_seqi);
     if (setjmp(jb) == 0) c_v0 = t->run(g_args); else cf = 1;
     pp_fault_jmp = NULL;
     int cand_stopped = g_stop_hit;
@@ -663,20 +774,23 @@ int main(int argc, char **argv)
     while (fgets(line, sizeof line, f)) {
         ln++;
         char *h = strchr(line, '#'); if (h) *h = 0;
-        char name[64], dump[1024], extra[4096] = "", extra2[1024] = "", extra3[1024] = "", extra4[256] = "";
-        int k = sscanf(line, "%63s %1023s %4095s %1023s %1023s %255s", name, dump, extra, extra2, extra3, extra4);
+        char name[64], dump[1024], extra[4096] = "", extra2[1024] = "", extra3[1024] = "", extra4[1024] = "", extra5[1024] = "", extra6[1024] = "";
+        int k = sscanf(line, "%63s %1023s %4095s %1023s %1023s %1023s %1023s %1023s", name, dump, extra, extra2, extra3, extra4, extra5, extra6);
         if (k < 2) continue;
         if (!selected(only, name)) continue;
         Target *t = find(name);
         if (!t) { printf("FAIL unknown target %s line %d\n", name, ln); continue; }
         const char *pk = NULL, *ag = NULL, *sb = NULL, *sp = NULL;
-        const char *ex[4] = { extra, extra2, extra3, extra4 };
-        for (int e = 0; e < 4 && e < k - 2; e++) {
+        const char *ex[6] = { extra, extra2, extra3, extra4, extra5, extra6 };   /* 6 option tokens (docs/119) */
+        for (int e = 0; e < 6 && e < k - 2; e++) {
             if (!strncmp(ex[e], "poke=", 5)) pk = ex[e] + 5;
             if (!strncmp(ex[e], "args=", 5)) ag = ex[e] + 5;
             if (!strncmp(ex[e], "stub=", 5)) sb = ex[e] + 5;
             if (!strncmp(ex[e], "stop=", 5)) sp = ex[e] + 5;
         }
+        g_loads = NULL; g_pre = NULL;
+        for (int e = 0; e < 6 && e < k - 2; e++) if (!strncmp(ex[e], "pre=", 4)) g_pre = ex[e] + 4;
+        for (int e = 0; e < 6 && e < k - 2; e++) if (!strncmp(ex[e], "load=", 5)) g_loads = ex[e] + 5;
         set_stubs(sb);
         set_stop(sp);
         g_nargs = 0; memset(g_isf, 0, sizeof g_isf);

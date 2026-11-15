@@ -168,6 +168,7 @@ const PPPortInfo *const *hand_boot_register(void) { return g_boot_hand; }
 
 extern const PPPortInfo *const boot_os_entries[];
 extern const PPPortInfo *const boot_libultra_entries[];
+extern const PPPortInfo *const boot_inflate_entries[];   /* boot_inflate.c: the DEFLATE decoder (docs/119) */
 
 void boot_install(void)
 {
@@ -176,6 +177,7 @@ void boot_install(void)
     done = 1;
     pp_rt_init();                       /* production: installs the merged hand table first */
     pp_hand_add_list(g_boot_hand);
+    pp_hand_add_list(boot_inflate_entries);
     pp_hand_add_list(boot_libultra_entries);
     pp_hand_add_list(boot_os_entries);
     pp_hand_add_list(boot_pfs_entries());   /* Controller Pak / Rumble Pak libultra (boot_pfs.c, docs/111) */

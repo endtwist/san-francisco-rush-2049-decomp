@@ -16,7 +16,7 @@ REV=${EQUIV_REV:-HEAD}
 make -s -C "$GC/ported" lib GC_BUILD_DIR="$GC_BUILD_DIR" >/dev/null
 CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$GC/ported/rt -I$GC/ported -I$GC/core -I$GC/boot -I$GC"
 B="$GC/boot"
-COMMON="$B/boot_spine.c $B/boot_sched.c $B/boot_libultra.c $B/boot_vi.c $B/boot_gfx.c $B/boot_overlay.c $B/boot_frontend.c $B/boot_menu.c $B/boot_players.c $B/boot_mode.c $B/boot_adapters.c $B/boot_online.c $B/boot_pak.c $B/boot_pfs.c $HERE/equiv.c"
+COMMON="$B/boot_spine.c $B/boot_inflate.c $B/boot_sched.c $B/boot_libultra.c $B/boot_vi.c $B/boot_gfx.c $B/boot_overlay.c $B/boot_frontend.c $B/boot_menu.c $B/boot_players.c $B/boot_mode.c $B/boot_adapters.c $B/boot_online.c $B/boot_pak.c $B/boot_pfs.c $HERE/equiv.c"
 LIBS="$GC_BUILD_DIR/ported/libgamecore_ported.a $GC/core/core.c $GC/core/os_shim.c $GC/physics/helpers.c $GC/physics/pa_flag_reset.c $GC/physics/pa_input_smooth.c $GC/physics/pa_pre_sub.c $GC/physics/physics_host.c -lz -lm -lpthread"
 (cd "$ROOT" && git show "$REV:gamecore/boot/boot_res.c" > "$OUT/old/boot_res.c" && git show "$REV:gamecore/boot/boot_os.c" > "$OUT/old/boot_os.c" \
    && git show "$REV:tools/playable/make_resources.py" > "$OUT/old/make_resources.py")

@@ -14,7 +14,7 @@ OUT="$GCB/standalone"; mkdir -p "$OUT"
 make -s -C "$GC/ported" lib GC_BUILD_DIR="$GCB" >/dev/null
 CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wno-unused-function -I$GC/ported/rt -I$GC/ported -I$GC/core -I$GC/boot -I$GC"
 B="$GC/boot"
-SRCS="$B/boot_os.c $B/boot_pak.c $B/boot_pfs.c $B/boot_res.c $B/boot_spine.c $B/boot_sched.c $B/boot_libultra.c $B/boot_vi.c $B/boot_gfx.c $B/boot_overlay.c $B/boot_frontend.c $B/boot_menu.c $B/boot_players.c $B/boot_mode.c $B/boot_adapters.c $B/boot_online.c $HERE/standalone.c"
+SRCS="$B/boot_os.c $B/boot_pak.c $B/boot_pfs.c $B/boot_res.c $B/boot_spine.c $B/boot_inflate.c $B/boot_sched.c $B/boot_libultra.c $B/boot_vi.c $B/boot_gfx.c $B/boot_overlay.c $B/boot_frontend.c $B/boot_menu.c $B/boot_players.c $B/boot_mode.c $B/boot_adapters.c $B/boot_online.c $HERE/standalone.c"
 LIBS="$GCB/ported/libgamecore_ported.a $GC/core/core.c $GC/core/os_shim.c $GC/physics/helpers.c $GC/physics/pa_flag_reset.c $GC/physics/pa_input_smooth.c $GC/physics/pa_pre_sub.c $GC/physics/physics_host.c -lz -lm -lpthread"
 BIN="$OUT/standalone"; EXTRA=""
 if [ "$1" = "--discover" ]; then shift; BIN="$OUT/standalone_discover"; EXTRA="$ROOT/tools/playable/discover.c $GC/ported/rt/mipsi.c"; fi

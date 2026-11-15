@@ -16,6 +16,7 @@ Sources, machine-readable first:
      front-end boot ports, osAiSetNextBuffer, the renderer lane's hand ports; per-function V3 tables), docs/105 sec. 2
      (batch 14 post-race ports, per-function table),
      docs/104 sec. 2 (batch 15 drafts: the lane b13a RECORDS / TOTALS / circuit / pak drafts registered at V3),
+     docs/119 sec. 2 (final pass lane A: the ported DEFLATE decoder gamecore/boot/boot_inflate.c, per-function table),
      docs/106 secs. 2-4 (batch 15 lane L: the race-load ports re-measured on oracle_load, the playthrough
      ports of fe10_ptres / ptpak_validated, the boot thread bodies; per-function tables), docs/114 sec. 5
      (batch 15 lane G4: MaxPathZeroControls / mines_object_hit added to fe10_ptpak_validated).
@@ -138,7 +139,8 @@ def load():
                                 ('docs/106-lane-L.md', 'ovl1', '## 2.', '## 5.'),
                                 ('docs/110-lane-unattributed.md', 'ovl1', '## 2.', '## 3.'),
                                 ('docs/114-lane-objects-ai-track-camera.md', 'ovl1', '## 5.', '## 6.'),
-                                ('docs/104-draft-ports-validated.md', 'ovl1', '## 2.', '## 3.')):
+                                ('docs/104-draft-ports-validated.md', 'ovl1', '## 2.', '## 3.'),
+                                ('docs/119-final-audio-deflate.md', 'ovl1', '## 2.', '## 3.')):
         inside = beg is None
         for i, l in enumerate(_rd(src), 1):
             if beg is not None:

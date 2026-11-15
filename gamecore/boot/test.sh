@@ -15,12 +15,21 @@ GCB=${GC_BUILD_DIR:-/tmp/boot-build6}
 OUT="$GCB/boot-test"; mkdir -p "$OUT"
 export DUMPS=${DUMPS:-$ROOT/dumps}
 CF="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter -Wno-unused-function"
-BOOT_SRCS="$D/boot_spine.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c"
+BOOT_SRCS="$D/boot_spine.c $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c"
 cc $CF -I"$G" -I"$G/core" -I"$G/ported/rt" -I"$G/ported" -I"$D" -o "$OUT/oracle_boot" \
    "$D/test/oracle_boot.c" "$D/test/oracle_stubs.c" $BOOT_SRCS "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_rom.c" \
    "$G/ported/rt/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 set +e
 "$OUT/oracle_boot" "$D/test/cases_boot.txt" -c "$OUT/branches_unexecuted.txt" | grep -v '^INVALID'; rc=${PIPESTATUS[0]}
+# the DEFLATE decoder (boot_inflate.c, docs/119): designed streams generated at test time + the ghost2 entry capture
+# (dumps/fA/caps; lines whose dumps are missing SKIP)
+rc5=0
+python3 "$D/test/gen_cases_inflate.py" "$OUT/inflate" "$OUT/cases_inflate.txt" || rc5=1
+export BOOT_INFLATE_CASES="$OUT/cases_inflate.txt" BOOT_LOAD_DIR="$OUT/inflate"
+BOOT_ORACLE_CACHE=${BOOT_ORACLE_CACHE:-$OUT} "$OUT/oracle_boot" "$OUT/cases_inflate.txt" -c "$OUT/branches_unexecuted_inflate.txt" \
+  -f inf_ram,inf_loop,inf_block,inf_stored,inf_fixed,inf_dynamic,inf_codes,inf_build,inf_alloc,inf_pool,inf_refill > "$OUT/inflate.log"
+[ $? -eq 0 ] || rc5=1
+grep -E '^(VALIDATED|VACUOUS|UNTESTED|FAIL|COVER)' "$OUT/inflate.log" | grep -v ' line ' | grep 'inf_'
 rc2=0
 if [ "${BOOT_MUTATION:-0}" = 1 ]; then
   python3 "$D/test/mutate_boot.py" "$OUT/oracle_boot" "$D/test/cases_boot.txt" || rc2=1
@@ -34,6 +43,11 @@ if [ -f "$ROMF" ]; then
   RES="${RUSH_RESOURCES:-$GCB/resources}"
   grep -q 'consumed$' "$RES/data/MANIFEST.txt" 2>/dev/null || python3 "$ROOT/tools/playable/make_resources.py" "$RES" >/dev/null
   "$OUT/lzss_check" "$ROMF" "$RES" "$DUMPS/m64ctl/c1.bin" | tail -1; [ ${PIPESTATUS[0]} -eq 0 ] || rc4=1
+  # the ported DEFLATE decoder on real data: every DEFLATE resource (C = ROM decoder = resources folder) and the
+  # real RAM-path call of the ghost2 session (docs/119)
+  cc $CF -w -I"$G" -I"$G/core" -I"$G/ported/rt" -I"$G/ported" -I"$D" -o "$OUT/inflate_check" "$D/test/inflate_check.c" "$D/boot_res.c" "$D/boot_inflate.c" \
+     "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_rom.c" "$G/ported/rt/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+  ICAP="$DUMPS/fA/caps/fA_ghost2_f8000697C_0.bin.gz"; [ -f "$ICAP" ] && "$OUT/inflate_check" "$ROMF" "$RES" "$ICAP" "$ICAP" | grep -E '^(PASS|FAIL|SKIP)'; [ ${PIPESTATUS[0]} -eq 0 ] || rc4=1
 else
   echo "SKIP lzss_check: no ROM ($ROMF)"
 fi
@@ -45,4 +59,4 @@ if [ "${BOOT_SMOKE:-1}" = 1 ]; then
   fr=$(echo "$L" | grep -oE ' frames=[0-9]+' | cut -d= -f2)
   [ "${fr:-0}" -gt 100 ] || { echo "FAIL playable smoke: frames=${fr:-?}"; rc3=1; }
 fi
-[ $rc -eq 0 ] && [ $rc2 -eq 0 ] && [ $rc3 -eq 0 ] && [ $rc4 -eq 0 ] && echo "PASS boot" || { echo "FAIL boot"; exit 1; }
+[ $rc -eq 0 ] && [ $rc2 -eq 0 ] && [ $rc3 -eq 0 ] && [ $rc4 -eq 0 ] && [ $rc5 -eq 0 ] && echo "PASS boot" || { echo "FAIL boot"; exit 1; }
