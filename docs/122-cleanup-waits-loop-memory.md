@@ -7,7 +7,23 @@ Two parts of the work were done by forks of this lane: fork A (the four wave2/lo
 
 ## 1. Result
 
-@@RESULT@@
+| | before (main 592d774) | after (this branch, main merged) |
+|---|---|---|
+| scope (14 functions) done | 1 (car_shadow_render V3) | **14** (13 V3, resource_slots_clear_multiple NOMUT) |
+| live inventory done (`reachmap.py report`) | 1637 of 1664 | **1655 of 1664** (13 from this lane; 5 other rows are other lanes' work in main whose levels main's snapshot had not regenerated: track_process_main, draw_speedometer, replay_save_prompt, func_80105EA8, func_80109468). No row dropped out of done (checked row by row against main's `levels.tsv`). |
+| `hwonly_proposed.tsv` rows | 16 | **0** |
+
+Gates on the final tree (`GC_BUILD_DIR=/tmp/cC1-build`): `run_all.sh --only ported,wave2/ui,wave2/loop,wave2/musyx`
+4 PASS / 0 FAIL; `make regcheck` 0 errors; playthrough gate **6/6 PASS**; `tools/playable/run --modes` **PASS**;
+`tools/gate/no_rom.sh --strict` **PASS**. Mutation: `mutgate.py --per 8` (wave 1), `mutgate_w2.py --per 8` (loop, ui),
+`--per 32` for car_shadow_render (the sample size of its archived record); partial build-dir `mutation_gate.json`
+files moved aside; evidence `reachmap.py evidence --parts wave1,wave2/ui,wave2/loop,wave2/musyx`, then `report`.
+
+**Production change.** func_800CCE5C (ui), func_800C8918 and func_800CC50C (loop) were in the batches' registries
+but `tools/port/merge.py` kept them out of production because their `STATUS.md` rows said UNTESTED. Those three rows
+are hand-edited to PASS with their evidence (as choose.py / status.py would write after a full regeneration), so the
+merged production registry now runs them (`tools/coverage/data/dispatch.tsv` +3). The playthrough gate and the modes
+run pass with them.
 
 ## 2. Changes outside the case files
 
@@ -56,7 +72,27 @@ first poll), `gamecore/wave2/musyx/cases_designed.txt`. Both outcomes of 0x800A5
 
 ## 4. Per function (before -> after)
 
-@@TABLE@@
+Columns: branch % after HWONLY rows (outcomes), contexts (dumps), kill / counted mutants after reviewed equivalents.
+
+| function | part | before | after | br | ctx | kill | how |
+|---|---|---|---|---|---|---|---|
+| func_800E7038 | wave2/ui | V1 (62 %, 3/4) | **V3** | 100 % of 4 | 31 | 6/6 | spin= lines (sec. 3); the u8 -> s8 of the loop re-read is killed by two lines whose modelled thread first leaves 128 |
+| func_800CCE5C | wave2/ui | UNPORTED | **V3** | 100 % of 2 | 2 | 8/8 | oracle_w2 fix + promotion (sec. 2) |
+| car_shadow_render (func_800A5D34) | wave2/musyx | V3 | **V3** | 94 % of 8 | 10 | 22/25 | pp_spin + 56 lines moved from stopat= to spin= |
+| func_800C8918 | wave2/loop | V3 (83 %) | **V3** | 100 % of 6 | 3 | 5/5 | pp_spin override + 4 spin= lines |
+| dma_wait_complete | wave1 | V3 | **V3** | 100 % of 8 (1 HWONLY) | 3 | 5/5 | 0x8008AB3C written row |
+| func_80014140, func_80011848 | wave2/musyx | V3 | V3 | 100 % | 2 / 64 | 2/2, 1/1 | proposed rows removed (already covered) |
+| engine_sound_update | wave1 | V2 (88 %, 6/8) | **V3** | 88 % of 47 | 37 | 6/6 | 2 reviewed equivalents |
+| func_800A5158 | wave1 | V2 (1/2) | **V3** | 100 % of 1 | 16 | 2/2 | resource id byte >= 0x80 (0x85 / 0xA0) on two dumps |
+| car_stats_display | wave1 | V2 (88 %, 6/8) | **V3** | 88 % of 4 | 4 | 8/8 | fork B: the survivors were the Event.flag14 store and the list-head read; lines make the neighbouring bytes non-zero |
+| game_mode_handler | wave1 | V2 (0/6) | **V3** | 100 % of 2 | 13 | 2/2 | osJamMesg logging stub kills the record mutants; 4 reviewed equivalents |
+| random_float | wave1 | V1 (71 % of 36) | **V3** | 94 % of 36 | 4 | 5/5 | fork B: designed car-in-box geometry on race_t1 (contact arms, impulse gate) |
+| func_800C813C | wave2/loop | V1 (23 %) | **V3** | 100 % of 22 (1 HWONLY) | 21 | 7/7 | fork A; port bug fixed (sec. 5) |
+| init_state_continue | wave2/loop | V1 (74 %) | **V3** | 100 % of 21 (4 HWONLY) | 49 | 7/7 | fork A + wrapped-count lines (selection bytes >= 0x80, seeds that force a repeat) |
+| game_results_exit | wave2/loop | V1 (34 %) | **V3** | 98 % of 22 (1 HWONLY) | 31 | 8/8 | fork A (display-list pointer into free RDRAM, designed out-of-range values) |
+| func_800CC50C | wave2/loop | UNTESTED | **V3** | no branches | 3 | 8/8 | fork A; port bug fixed (sec. 5) |
+| resource_slot_clear | wave1 | VACUOUS | **V3** | 100 % of 1 | 23 | 1/1 | os=1 load path, func_80097164 / display_list_alloc logging stubs; ID 0 in slot 0 kills `< 0` -> `<= 0` |
+| resource_slots_clear_multiple | wave1 | VACUOUS | **NOMUT** | no branches | 5 | 0 sites | three constant-argument calls: no mutable site |
 
 ## 5. Port bugs (fixed in overrides, each with designed lines that FAIL before and PASS after)
 
@@ -92,7 +128,17 @@ test depends on callees reached through indirect calls).
 
 ## 8. Left, and why
 
-@@LEFT@@
+- Nothing in scope. Below 100 % but above the bar: random_float 800FDC38 t / 800FDC6C f / 800FDCBC t / 800FDD70 t
+  (clamp compares the large designed contact impulse always passes the same way), car_stats_display 0x800D1A34 taken,
+  game_results_exit 0x80100028 taken (fork A's proposed exclusion not written, sec. 6), car_shadow_render 0x800A5FB0
+  fallthrough.
+- Fork B's wider (non-sampled) mutant run of random_float has survivors on lines 39, 48, 54, 65, 71, 93 of
+  `gen/math/random_float.c`; not in the `--per 8` sample, not claimed equivalent. Fork A's non-sampled survivors:
+  game_results_exit line 53 (projection buffer moved below the frame) and line 122, func_800CC50C line 71.
+- **Owner / lead note:** `tools/port/merge.py` keeps every wave-2 function whose `STATUS.md` row is UNTESTED out of
+  production, while `reachmap.py` credits such a port's evidence ("not-in-production" in report.py is report only).
+  This lane fixed the three of its scope; others in the same state include menu_back (ui, promoted in docs/116 but
+  still UNTESTED in STATUS.md) and func_80014140 (musyx). They are counted done but production does not run them.
 
 ## 9. Files
 
@@ -101,7 +147,7 @@ test depends on callees reached through indirect calls).
   `gamecore/wave2/loop/test/cases_gate_harvest_c1a.txt` (fork A + init_state_continue byte lines),
   `gamecore/wave2/loop/overrides/func_800CC50C.c`, `gamecore/wave2/loop/overrides/func_800C8918.c` (moved from gen/),
   `gamecore/wave2/ui/gen/func_800CCE5C.c` (moved from unvalidated/).
-- Changed: `gamecore/wave2/ui/support/oracle_w2.c`, `gamecore/wave2/ui/gen/registry.c`,
+- Changed: `gamecore/wave2/ui/support/oracle_w2.c`, `gamecore/wave2/ui/gen/registry.c`, `gamecore/wave2/{ui,loop}/STATUS.md` (3 rows),
   `gamecore/wave2/ui/test/{cases.txt,cases_designed.txt,cases_gate_harvest_fF.txt}`,
   `gamecore/wave2/musyx/{overrides/func_800A5D34.c,cases_designed.txt}`,
   `gamecore/wave2/loop/{gen/sources.mk,overrides/func_800C813C.c,test/ipa_maps.txt,test/cases_designed_audio16.txt}`,
