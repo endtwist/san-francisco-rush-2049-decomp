@@ -7,7 +7,14 @@ decision appended to it (HWONLY rows only for approved classes, with the proof i
 equivalent survivors in `tools/port/data/mutation/equivalent_manual.tsv`; new exclusion ideas only proposed, in
 `tools/port/data/hwonly_proposed.tsv`).
 
-@@RESULT@@
+Result: **44 of the 58 rows reach V3** (all 16 front-end overlay rows, incl. the 12 UNPORTED ones now ported and
+registered in production; 28 main-image rows), **2 move V1 -> V2** (func_800DA2C0, func_80105480), **11 stay V1**,
+**1 is validated but not shipped** (func_800CCE5C: V3 evidence, production registry not reachable from its case
+form, listed in `unshipped.tsv`) (sec. 6). Three port bugs found and fixed (sec. 3). Four wave-2 / ui drafts
+promoted into production (menu_back, func_800DD0C0, attract_mode_handler, attract_demo_handler). Live done
+(`reachmap.py report`) **1500 -> 1579 of 1664** against main's committed snapshot (this lane's 44 rows; the other 35
+are other lanes' rows already merged into main whose levels main's snapshot had not regenerated); no function
+dropped out of done (checked row by row against main's `levels.tsv`).
 
 ## 1. Method
 
@@ -122,12 +129,125 @@ question; func_800F0674 is at 88.5 % of its outcomes without it.
 
 ## 5. Per function, before -> after
 
-@@TABLE@@
+Before = `levels.tsv` / `evidence.tsv` at the lane start (main 1b801e5); after = this lane's regenerated snapshot
+(`/tmp/fF-final2`). Branch % is of 2 x branches, HWONLY outcomes excluded (count shown); kill = killed / counted
+mutants of the archive (`--per 8`) after reviewed equivalents. The ovl1 rows are measured on the fe10 / boot oracles
+(sec. 2), not in `evidence.tsv`.
+
+| function | addr | part | before | branches / kill before | after | branches / kill after |
+|---|---|---|---|---|---|---|
+| slot_state_setup | 0x800B4200 | wave2/ui | V1 | 75% of 4 / 6/9 | V3 | 100% of 4 / 7/8 |
+| func_800B4DA4 | 0x800B4DA4 | wave1 | V2 | 100% of 3 / 6/8 | V3 | 100% of 3 / 8/8 |
+| func_800B4FB0 | 0x800B4FB0 | wave2/loop | V2 | 80% of 15 / 6/8 | V3 | 80% of 15 / 6/7 |
+| results_screen_update | 0x800BF024 | wave1 | V2 | 100% of 1 / 1/3 | V3 | 100% of 1 / 1/1 |
+| playgame_state_change | 0x800CA3B4 | wave2/ui | V1 | 16% of 58 / 3/6 | V1 | 31% of 58 / 3/6 |
+| menu_back | 0x800CBE08 | wave2/ui | UNPORTED | 100% of 1 / 20/20 | V3 | 100% of 1 / 8/8 |
+| func_800CBF2C | 0x800CBF2C | wave1 | UNTESTED | - / - | V3 | 100% of 8 / 7/8 |
+| func_800CCB40 | 0x800CCB40 | wave1 | V2 | 100% of 2 (1 HW) / - | V3 | 100% of 2 (1 HW) / 1/1 |
+| func_800CCE5C | 0x800CCE5C | wave2/ui | UNTESTED | - / - | UNPORTED | 100% of 2 / 8/8 |
+| func_800CCEFC | 0x800CCEFC | wave1 | V1 | 42% of 6 / - | V3 | 100% of 6 / 6/7 |
+| func_800CD058 | 0x800CD058 | wave1 | V1 | 25% of 2 / 3/3 | V3 | 100% of 2 / 5/5 |
+| menu_confirm_dialog | 0x800CD544 | wave1 | UNTESTED | - / - | V3 | 100% of 2 / 8/8 |
+| credits_screen | 0x800D6698 | wave2/ui | V1 | 10% of 5 / 3/3 | V3 | 100% of 5 / 8/8 |
+| func_800D6914 | 0x800D6914 | wave2/loop | V2 | 80% of 20 / 6/8 | V3 | 85% of 20 / 7/8 |
+| func_800D7634 | 0x800D7634 | wave2/loop | V1 | 16% of 41 / 3/6 | V1 | 16% of 41 / 3/6 |
+| func_800D9058 | 0x800D9058 | wave2/ui | V1 | 67% of 12 / 5/8 | V3 | 100% of 12 (6 HW) / 7/8 |
+| func_800DA2C0 | 0x800DA2C0 | wave2/world | V1 | 71% of 38 (6 HW) / 5/8 | V2 | 90% of 38 (6 HW) / 6/8 |
+| func_800DB1E0 | 0x800DB1E0 | wave2/loop | V1 | 38% of 26 / 3/8 | V1 | 58% of 26 / 3/8 |
+| attract_mode_handler | 0x800DC88C | wave2/ui | UNTESTED | % of 2 / - | V3 | 100% of 2 / 7/7 |
+| attract_demo_handler | 0x800DC99C | wave2/ui | UNTESTED | % of 15 / - | V3 | 100% of 15 / 7/8 |
+| attract_video_handler | 0x800DCDF4 | wave2/ui | V1 | 50% of 9 / 4/8 | V3 | 100% of 9 / 7/8 |
+| func_800DD0C0 | 0x800DD0C0 | wave2/ui | V2 | 92% of 13 / 6/8 | V3 | 100% of 13 / 8/8 |
+| control_settings | 0x800DD4AC | wave2/ui | V1 | 21% of 24 / 6/6 | V1 | 33% of 24 / 6/6 |
+| mode_select_handler | 0x800DEF68 | wave2/ui | V1 | 47% of 48 / 2/7 | V1 | 66% of 48 / 2/7 |
+| attract_or_transition | 0x800EDDC0 | wave2/ui | V1 | 43% of 22 / 3/4 | V1 | 70% of 22 / 3/4 |
+| func_800F0674 | 0x800F0674 | wave1 | V1 | 67% of 26 / 3/5 | V3 | 88% of 26 / 3/3 |
+| func_800F0F44 | 0x800F0F44 | wave2/loop | V1 | 37% of 15 / 5/8 | V3 | 100% of 15 / 8/8 |
+| func_800F1210 | 0x800F1210 | wave2/loop | V1 | 72% of 32 / 7/8 | V3 | 84% of 32 / 7/8 |
+| func_800F1930 | 0x800F1930 | wave2/loop | V1 | 64% of 46 / 8/8 | V1 | 65% of 46 / 8/8 |
+| func_800F1D04 | 0x800F1D04 | wave1 | V1 | 24% of 19 / 4/7 | V3 | 100% of 19 / 7/7 |
+| func_800F207C | 0x800F207C | wave2/loop | V1 | 35% of 46 / 3/8 | V1 | 41% of 46 / 3/8 |
+| func_800F42C8 | 0x800F42C8 | wave1 | V2 | 100% of 1 / 6/8 | V3 | 100% of 1 / 6/6 |
+| func_800F43B8 | 0x800F43B8 | wave1 | V2 | 91% of 11 / 4/7 | V3 | 95% of 11 / 7/7 |
+| func_800F45F8 | 0x800F45F8 | wave2/loop | V1 | 17% of 33 / 6/8 | V1 | 18% of 33 / 6/8 |
+| func_800F769C | 0x800F769C | wave1 | V1 | 65% of 13 / 0/6 | V3 | 100% of 13 (1 HW) / 6/6 |
+| debug_collision | 0x800FD024 | wave2/ui | V1 | 14% of 14 / - | V1 | 29% of 14 / - |
+| func_80100564 | 0x80100564 | wave2/loop | V2 | 86% of 21 / 6/8 | V3 | 88% of 21 / 8/8 |
+| func_80100B8C | 0x80100B8C | wave2/world | V1 | 50% of 1 / 4/4 | V1 | 50% of 1 / 4/4 |
+| func_80105480 | 0x80105480 | wave2/world | V1 | 74% of 19 / 6/8 | V2 | 88% of 19 (6 HW) / 6/8 |
+| func_8010A8D0 | 0x8010A8D0 | wave2/ui | V1 | 75% of 6 / 5/7 | V3 | 90% of 6 (2 HW) / 6/7 |
+| func_8010AEAC | 0x8010AEAC | wave2/ui | V1 | 69% of 8 / 7/8 | V3 | 100% of 8 (1 HW) / 7/8 |
+| func_8010B7FC | 0x8010B7FC | wave2/world | V1 | 75% of 4 / 6/8 | V3 | 88% of 4 / 8/8 |
+| fe_track_venue_models | 0x8038CD14 | fe10 | V1 | - / - | V3 | sec. 2 / sec. 2 |
+| fe_car_snd_release | 0x80390D2C | fe10 | V1 | - / - | V3 | sec. 2 / sec. 2 |
+| fe_players_car | 0x80395E8C | boot | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+| fe_players_name | 0x803968C0 | boot | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+| fe_pak_box_cb | 0x8039A24C | fe10 | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+| fe_cir_code_input | 0x8039B214 | fe10 | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+| fe_car_stats | 0x8039E444 | fe10 | V2 | - / - | V3 | sec. 2 / sec. 2 |
+| fe_car_tint | 0x8039ED20 | fe10 | V2 | - / - | V3 | sec. 2 / sec. 2 |
+| fe_cir_standings | 0x803A5658 | fe10 | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+| fe_pak_draw_delete | 0x803A6F2C | fe10 | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+| fe_records_p12 | 0x803AAF0C | fe10 | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+| fe_records_p11 | 0x803AB5FC | fe10 | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+| fe_records_p10 | 0x803AB848 | fe10 | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+| fe_records_p9 | 0x803ABEC8 | fe10 | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+| fe_records_p8 | 0x803AC54C | fe10 | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+| fe_records_p7 | 0x803AC7F4 | fe10 | UNPORTED | - / - | V3 | sec. 2 / sec. 2 |
+
+Notes on single rows:
+- menu_back: V3 before only through the wave-2 report while production still stubbed 0x800CBE08 (`unshipped.tsv`).
+  Now in `gamecore/wave2/ui/gen/` + `gen/registry.c` (its two fe15 entry lines appended to `test/cases.txt` so the
+  production check of `test.sh` sees it PASS) and its `unshipped.tsv` row removed. func_800DD0C0 promoted the same
+  way. Both moves are hand edits of what `tools/port2/ui/choose.py` would write (the full pipeline was not re-run).
+- attract_mode_handler / attract_demo_handler: promoted the same way (their designed direct lines appended to
+  `test/cases.txt`); mutation re-measured after the move (the archive keys on the source path).
+- func_800CCE5C: V3 in the shared evidence oracle (2/2 branches, 8/8 mutants) but its designed lines patch the pak
+  writer 0x800A2504 (a logging stub), and the batch's first-stage oracle (`support/oracle_w2.c` over `test/cases.txt`,
+  which `test.sh` requires every `gen/` function to PASS) does not apply those edits on `direct` lines (REF faults at
+  0x800CCE70), so the promotion was reverted and the row is in `tools/coverage/data/unshipped.tsv` (class UNPORTED).
+  To finish it: teach `oracle_w2.c` the shared oracle's `patch=` handling for direct lines (or retire that first
+  stage in favour of the evidence oracle), then promote it like menu_back.
+- func_800CCB40: its one remaining mutant is killed (1/1); the jump-table guard row was approved in batch 15.
 
 ## 6. What stays not done, and why
 
-@@NOTDONE@@
+**V2, kill below 80 % (2):**
+- func_800DA2C0 (90 % of 38 outcomes, 6/8): survivors are a float constant scaled by 1.0001 in an angle compare
+  (line 133) and a `+` -> `-` on a record offset (line 83) that only a second populated record would show.
+- func_80105480 (88 %, 6/8): `<` -> `<=` at line 68 and s16 -> u16 at line 71 need a row count / position at the exact
+  boundary in a menu state no capture holds; brgen found none.
+
+**V1 (11):**
+- playgame_state_change (31 % of 58), mode_select_handler (66 % of 48), attract_or_transition (70 % of 22),
+  control_settings (33 % of 24), debug_collision (29 % of 14): large front-end state machines (2-3 KB each). The
+  open outcomes are mode / screen states no capture or single designed edit reaches (each needs a coherent menu,
+  object and pad state); brgen (800 candidates each) and designed lines moved them as far as shown.
+- func_800D7634 (16 % of 41), func_800DB1E0 (58 % of 26), func_800F1930 (65 % of 46), func_800F207C (41 % of 46),
+  func_800F45F8 (18 % of 33): wave-2 loop screen handlers (results / pause / save prompts). Most of their contexts are
+  REF INVALID (blocking message queues in the game loop; the loop part has `os=1` stubs but the open arms also need
+  pak / ghost data the oracle cannot produce); brgen added the outcomes shown.
+- func_80100B8C (50 % of 1): the one open outcome (0x80100BD4 fallthrough, byte 0x801613E8 == 1) runs draws that
+  fault in mipsi on every dump tried (0x8000532C / 0x80096C80: a screen state the captures do not hold); the world
+  part has no libultra stub list, so the blocking queue cannot be stubbed either.
+
+**Not done, outside the bar:** none of the 58 is EMPTY / NOMUT / NOOUT; no row was moved by an unapproved exclusion
+(the func_800F0674 data-flow rows are only proposed, sec. 4).
 
 ## 7. Gates and counts
 
-@@GATES@@
+All with `GC_BUILD_DIR=/tmp/fF-final2` after `git merge main` (eb452e0): `gamecore/run_all.sh --only
+ported,wave2/ui,wave2/loop,wave2/world,frontend,boot` **6/6 PASS** (ported 0 FAIL; ui 36 validated functions after the promotions;
+fe10 PASS; boot 600-field smoke 0 stubs). `tools/playable/playthru_gate.sh --resources /tmp/verify13/pt/resources`
+(`GC_BUILD_DIR=/tmp/fF-pt`) **6/6 PASS** (battle2p, circuit, ghost, race_end, stunt, totals; 0 stubs);
+`tools/playable/run --resources /tmp/verify13/pt/resources --modes` **PASS**.
+
+Mutation: wave 1 `mutgate.py --per 8` on /tmp/fF-w1 (9 functions, 53/57) and /tmp/fF-final (func_800B4DA4 8/8);
+wave 2 `mutgate_w2.py --per 8` on /tmp/fF-final / fF-final2 (ui 11 + slot_state_setup, loop 4, world 3), archived by
+the tools into `tools/port/data/mutation/*.json`; the build-dir `mutation_gate.json` files were moved aside before
+the snapshot so `report.py` reads the archives.
+
+Snapshot: `python3 tools/coverage/reachmap.py evidence --build-dir /tmp/fF-final2 --parts
+wave1,wave2/ui,wave2/loop,wave2/world`, then `python3 tools/coverage/reachmap.py report`: live 1664, done 1579
+(V3 1308 [86 HWONLY excluded], EMPTY 7, NOMUT 133, NOOUT 7, REPLACED 124); VACUOUS 5. `tools/coverage/lane_evidence.py`
+now reads this doc's sec. 2 table (the fe10 / boot ports).

@@ -3,3 +3,4 @@
 # automatic production check (reachmap.production_port) does not see overlay hand ports, so this list is
 # explicit (batch 15, docs/108).
 image	addr	name	reason
+game	0x800CCE5C	func_800CCE5C	wave-2 ui draft validated in the shared evidence oracle (2/2 branches, 8/8 mutants, docs/116) but not promoted into the production registry: its designed lines patch the pak writer 0x800A2504, which the batch first-stage oracle (support/oracle_w2.c over test/cases.txt) does not apply on direct lines, so test.sh cannot show it PASS there

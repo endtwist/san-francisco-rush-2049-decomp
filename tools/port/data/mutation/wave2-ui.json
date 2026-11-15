@@ -17,7 +17,7 @@
 "mutants": 8,
 "sites_executed": 37,
 "sites_total": 37,
-"src": "gamecore/wave2/ui/unvalidated/attract_demo_handler.c",
+"src": "gamecore/wave2/ui/gen/attract_demo_handler.c",
 "src_sha": "e1d11291a4e18a4d9723af61a5c1e997ea0be6e688ae1ee68c960e0c6111b1b8"
 },
 "attract_mode_handler": {
@@ -38,7 +38,7 @@
 "mutants": 7,
 "sites_executed": 14,
 "sites_total": 14,
-"src": "gamecore/wave2/ui/unvalidated/attract_mode_handler.c",
+"src": "gamecore/wave2/ui/gen/attract_mode_handler.c",
 "src_sha": "1e64c80e45a9cca37ba29f907aaaed398de02d93b697a9a60f8365b48a5a6172"
 },
 "attract_or_transition": {
@@ -761,14 +761,14 @@
 "code_lines": 24,
 "equivalent": 0,
 "executed_lines": 24,
-"killed": 6,
+"killed": 7,
 "log": [
 "' == ' -> ' != ' line 31: killed",
 "' + ' -> ' - ' line 27: killed",
 "' + ' -> ' - ' line 25: killed",
 "' != ' -> ' == ' line 29: killed",
 "' + ' -> ' - ' line 23: SURVIVED",
-"' + ' -> ' - ' line 21: SURVIVED",
+"' + ' -> ' - ' line 21: killed",
 "' != ' -> ' == ' line 19: killed",
 "' + 22)' -> ' + 26)' line 27: killed"
 ],

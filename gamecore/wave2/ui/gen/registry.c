@@ -19,6 +19,8 @@ extern const PPPortInfo pp_info_records_screen;
 extern const PPPortInfo pp_info_credits_screen;
 extern const PPPortInfo pp_info_func_800D9058;
 extern const PPPortInfo pp_info_replay_save_prompt;
+extern const PPPortInfo pp_info_attract_mode_handler;
+extern const PPPortInfo pp_info_attract_demo_handler;
 extern const PPPortInfo pp_info_attract_video_handler;
 extern const PPPortInfo pp_info_func_800DD0C0;
 extern const PPPortInfo pp_info_control_settings;
@@ -54,6 +56,8 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_credits_screen,
     &pp_info_func_800D9058,
     &pp_info_replay_save_prompt,
+    &pp_info_attract_mode_handler,
+    &pp_info_attract_demo_handler,
     &pp_info_attract_video_handler,
     &pp_info_func_800DD0C0,
     &pp_info_control_settings,
