@@ -20,6 +20,13 @@
 # Options: -v      print each failing log in full
 #          --lib   also build libgamecore.a via the Makefile (reported as "lib")
 #          --only S[,S..]  run only these suites (names as in the table)
+#          -j N    run up to N suites at once (default GC_SUITE_JOBS, else 5; -j 1 = one after another).
+#                  Suites that share build outputs run as one sequential chain (SUITE_CHAINS below);
+#                  chains and single suites are started longest first (times of the previous run in
+#                  $LOGS/.times, else the order in SUITE_ORDER). Each suite still gets its own timeout.
+# Parallel safety: every suite builds into its own $GC_BUILD_DIR/<subdir>; the exceptions are chained:
+#   ported -> battle       (battle/test/prod.sh rebuilds $GC_BUILD_DIR/ported lib)
+#   audio -> wave2/musyx   (wave2/musyx/test.sh re-runs audio/test.sh into $GC_BUILD_DIR/audio)
 set -u
 ROOT=$(cd "$(dirname "$0")" && pwd)
 BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
@@ -27,11 +34,13 @@ BUILD=$(echo "$BUILD" | sed 's#//*#/#g; s#/$##')
 export GC_BUILD_DIR="$BUILD"
 LOGS="$BUILD/logs"
 mkdir -p "$LOGS"
-VERBOSE=0; LIB=0; ONLY=""
+VERBOSE=0; LIB=0; ONLY=""; JOBS=${GC_SUITE_JOBS:-5}
 while [ $# -gt 0 ]; do
   case "$1" in
     -v) VERBOSE=1 ;; --lib) LIB=1 ;;
     --only) shift; ONLY=",${1:-},";;
+    -j) shift; JOBS=${1:-1};;
+    -j*) JOBS=${1#-j};;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -64,6 +73,7 @@ run_with_timeout() {
 }
 
 npass=0; nfail=0; nskip=0
+T0=$(date +%s)
 table=""
 add_row() { table="$table$(printf '%-14s %-5s %s' "$1" "$2" "$3")
 "; }
@@ -78,8 +88,66 @@ for dir in "$ROOT"/*/; do
   fi
 done
 
+# one suite: run it and record rc / seconds next to its log
+run_one() {
+  name=$1
+  log="$LOGS/$(echo "$name" | tr '/' '-').log"
+  to=$(suite_timeout "$name")
+  start=$(date +%s)
+  run_with_timeout "$to" sh "$ROOT/$name/test.sh" >"$log" 2>&1
+  rc=$?
+  echo "$rc" >"$log.rc"
+  echo $(( $(date +%s) - start )) >"$log.secs"
+}
+
+SUITE_CHAINS="ported:battle audio:wave2/musyx"
+SUITE_ORDER="physics race boot ported frontend wave2/loop audio wave2/ui objects wave2/vehicle render"
+
+RUN=""
 for name in $SUITES; do
   case "$ONLY" in "") ;; *",$name,"*) ;; *) continue ;; esac
+  RUN="$RUN $name"
+done
+selected() { case " $RUN " in *" $1 "*) return 0;; esac; return 1; }
+for name in $RUN; do
+  log="$LOGS/$(echo "$name" | tr '/' '-').log"; rm -f "$log.rc" "$log.secs"
+done
+
+if [ "$JOBS" -le 1 ]; then
+  for name in $RUN; do [ -f "$ROOT/$name/test.sh" ] && run_one "$name"; done
+else
+  # units: a chain (members run in order) or one suite; chained members only via their chain
+  units=""
+  for c in $SUITE_CHAINS; do
+    u=""; for m in $(echo "$c" | tr ':' ' '); do selected "$m" && [ -f "$ROOT/$m/test.sh" ] && u="${u:+$u:}$m"; done
+    [ -n "$u" ] && units="$units $u"
+  done
+  for name in $RUN; do
+    [ -f "$ROOT/$name/test.sh" ] || continue
+    case " $(echo "$SUITE_CHAINS" | tr ':' ' ') " in *" $name "*) continue;; esac
+    units="$units $name"
+  done
+  # longest first: previous times if known, else SUITE_ORDER rank
+  ordered=$(for u in $units; do
+    t=0
+    for m in $(echo "$u" | tr ':' ' '); do
+      k=$(grep -E "^$m " "$LOGS/.times" 2>/dev/null | tail -1 | awk '{print $2}')
+      if [ -z "$k" ]; then
+        r=0; n=100; for o in $SUITE_ORDER; do r=$((r + 1)); [ "$o" = "$m" ] && n=$r; done
+        k=$(( (100 - n) * 10 ))
+      fi
+      t=$((t + k))
+    done
+    echo "$t $u"
+  done | sort -rn | awk '{print $2}')
+  for u in $ordered; do
+    while [ "$(jobs -p | wc -l)" -ge "$JOBS" ]; do sleep 1; done
+    ( for m in $(echo "$u" | tr ':' ' '); do run_one "$m"; done ) &
+  done
+  wait
+fi
+
+for name in $RUN; do
   t="$ROOT/$name/test.sh"
   if [ ! -f "$t" ]; then
     add_row "$name" "SKIP" "no test.sh"
@@ -87,17 +155,16 @@ for name in $SUITES; do
   fi
   log="$LOGS/$(echo "$name" | tr '/' '-').log"
   to=$(suite_timeout "$name")
-  start=$(date +%s)
-  run_with_timeout "$to" sh "$t" >"$log" 2>&1
-  rc=$?
-  secs=$(( $(date +%s) - start ))
+  rc=$(cat "$log.rc" 2>/dev/null || echo 1)
+  secs=$(cat "$log.secs" 2>/dev/null || echo 0)
+  echo "$name $secs" >>"$LOGS/.times.new"
   summary=$(grep -E '^(PASS|FAIL|SKIP)' "$log" | tail -1)
   [ -z "$summary" ] && summary=$(tail -1 "$log")
-  if [ $rc -eq 124 ]; then
+  if [ "$rc" -eq 124 ]; then
     add_row "$name" "FAIL" "TIMEOUT after ${secs}s (limit ${to}s)  $summary"
     nfail=$((nfail + 1))
     if [ $VERBOSE -eq 1 ]; then echo "===== $name ($log) ====="; cat "$log"; fi
-  elif [ $rc -ne 0 ]; then
+  elif [ "$rc" -ne 0 ]; then
     add_row "$name" "FAIL" "rc=$rc ${secs}s  $summary"
     nfail=$((nfail + 1))
     if [ $VERBOSE -eq 1 ]; then echo "===== $name ($log) ====="; cat "$log"; fi
@@ -112,6 +179,7 @@ for name in $SUITES; do
     npass=$((npass + 1))
   fi
 done
+[ -f "$LOGS/.times.new" ] && { cat "$LOGS/.times" "$LOGS/.times.new" 2>/dev/null | awk '{t[$1]=$2} END{for(k in t) print k, t[k]}' >"$LOGS/.times.tmp"; mv "$LOGS/.times.tmp" "$LOGS/.times"; rm -f "$LOGS/.times.new"; }
 
 if [ $LIB -eq 1 ]; then
   log="$LOGS/lib.log"
@@ -126,5 +194,5 @@ fi
 printf '%-14s %-5s %s\n' "suite" "state" "detail"
 printf '%-14s %-5s %s\n' "-----" "-----" "------"
 printf '%s' "$table"
-echo "total: $npass pass, $nfail fail, $nskip skip   (build: $BUILD, logs: $LOGS)"
+echo "total: $npass pass, $nfail fail, $nskip skip   in $(( $(date +%s) - T0 ))s wall, $JOBS at once   (build: $BUILD, logs: $LOGS)"
 [ $nfail -eq 0 ]
