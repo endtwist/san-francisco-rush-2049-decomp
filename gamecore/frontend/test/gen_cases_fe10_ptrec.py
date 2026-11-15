@@ -321,3 +321,84 @@ for _s in ('stunt2', 'stunt3'):
     for _np in (1, 2, 3, 4):
         _sscase(_s, [1, 12, 0, 0, 0x807F35C0, 0x807F35C4, 7], _SSC + _VSC + [(0x807F3580, 4, 1), (0x80151AD0, 2, _np)],
                 ['8000BE50:0/1', '800C9AE0', '800C813C/2', '800A7480/6'], '%d players, view arrays filled, restores logged' % _np)
+
+# 0x800CD104 ghost note create: the real entry captures (dumps/harvest10/fe15/pakcreate, misc/misc_pakload: a0 0, a1 the
+# typed name 0x803BAC98 "AABC"). track_process_main 0x800A2D4C (blocks on the pak queue in mipsi) is stubbed (0 = open
+# failed, or the open handle 0x80144D5C) with its six arguments logged, as are 0x800CCCCC and the three pak writers
+# 0x800A2504 / MaxPathZeroControls / 0x800A21A4 (the flush is validated on its own, paktdd). Designed: the typed name
+# (every character class, short / empty), notes of the same name already in the controller list 0x80144D68 (forces
+# retries: the try number over the name tail), the sorted ghost list 0x8012E6E0 (insert position).
+_HV = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../../dumps/harvest10')
+_GNS = ['800A2D4C', '800CCCCC', '800A2504:0/3', '800A2378:0/2', '800A21A4/2']
+
+
+def _gncase(cap, args, pokes, stubs, note):
+    case('ghostnew', 'fx:x', args=args, pokes=pokes, stubs=stubs, note=note)
+    out[-1] = out[-1].replace(d('fx:x'), '${DUMPS}/harvest10/%s.bin.gz' % cap, 1)
+
+
+def _gname(typed, s2):
+    nm = bytearray(b'RUSH2049' + bytes(9))
+    for i, ch in enumerate(typed[:6]):
+        if ch == 0:
+            break
+        ok = (0x41 <= ch < 0x5B) or (0x30 <= ch < 0x3A) or ch in b'.:!@*-=\' '
+        nm[8 + i] = ch if ok else 0x2A
+    if s2 > 0:
+        dg = b'%05d' % s2
+        for k in range(4, -1, -1):
+            pw = 10 ** (4 - k)
+            if not (s2 < pw) or dg[k] != 0x30 or nm[k + 9] == 0:
+                nm[9 + k] = dg[k]
+    return bytes(nm).split(b'\0')[0]
+
+
+def _strpokes(a, bs, n):
+    bs = bs + bytes(n - len(bs))
+    return [(a + i, 1, b) for i, b in enumerate(bs[:n])]
+
+
+for _cap in ('fe15/pakcreate/cap/func_800CD104_0', 'misc/misc_pakload/cap/func_800CD104_0'):
+    if not _os.path.exists(_os.path.join(_HV, _cap + '.bin.gz')):
+        continue
+    _ok = _GNS[1:]
+    _gncase(_cap, [0, 0x803BAC98], [], ['800A2D4C:0/6'] + _GNS[1:], 'open fails: 0')
+    # the note's file image (0x48 -> {buf}): absent in the capture; the buffer poisoned so every header store shows;
+    # track_process_main jumped to a routine 0x807F3700 that logs a0 / a2 / a3 / both stack words, copies the 17-byte
+    # note name it gets (a1) to 0x807F3780 (the name is in the caller's frame: not compared otherwise) and returns the
+    # handle 0x80144D5C
+    _TPM = [0x3C09807F, 0xAD2437A0, 0xAD2637A4, 0xAD2737A8, 0x8FAC0010, 0xAD2C37AC, 0x8FAC0014, 0xAD2C37B0, 0x240A0011,
+            0x90AB0000, 0xA12B3780, 0x24A50001, 0x25290001, 0x254AFFFF, 0x1D40FFFA, 0x00000000, 0x3C028014, 0x03E00008,
+            0x34424D5C]
+    _IMG = [(0x801460BC, 4, 0x807F4000), (0x807F4000, 4, 0x807F4100)] + [(0x807F4100 + 4 * i, 4, 0xA5000000 | (0x10101 * i)) for i in range(16)] + \
+           [(0x807F3700 + 4 * i, 4, w) for i, w in enumerate(_TPM)] + [(0x800A2D4C, 4, 0x081FCDC0), (0x800A2D50, 4, 0)]
+    _gncase0 = _gncase
+    def _gncase(cap, args, pokes, stubs, note):
+        _gncase0(cap, args, (_IMG if stubs is _ok else []) + pokes, stubs, note)
+    _gncase(_cap, [0, 0x803BAC98], [], _ok, 'typed name AABC, new note')
+    for _t in (b'Z09.:!', b'@*-=\' ', b'az{`/\x7f', b'\x80\xff[]#~', b'Q', b'', b'ABCDEFGH', b'0', b'\x41\x5a\x5b\x40\x30\x39'):
+        _gncase(_cap, [0, 0x803BAC98], _strpokes(0x803BAC98, _t, 9), _ok, 'typed name %r' % _t)
+    # same-name notes already on controller 0's list: retries (names of tries 0..k-1, extension 'P')
+    for _typed, _k in ((b'AABC', 1), (b'AABC', 3), (b'XY', 2), (b'ABCDEF', 2), (b'A', 2)):
+        _pk = _strpokes(0x803BAC98, _typed, 9)
+        _nodes = []
+        for _i in range(_k):
+            _n, _r = 0x807F3800 + 0x80 * _i, 0x807F3810 + 0x80 * _i
+            _nodes += [(_n, 4, _r), (_r, 4, (0x807F3800 + 0x80 * (_i + 1)) if _i + 1 < _k else 0)]
+            _nodes += _strpokes(_r + 0x12, _gname(_typed, _i), 17) + _strpokes(_r + 0x35, b'P', 2)
+        _gncase(_cap, [0, 0x803BAC98], _pk + _nodes + [(0x80144D68, 4, 0x807F3800)], _ok, 'name %r taken by tries 0..%d' % (_typed, _k - 1))
+    # same name, other extension (no clash) / other name, same extension
+    _r = 0x807F3810
+    _gncase(_cap, [0, 0x803BAC98], [(0x807F3800, 4, _r), (_r, 4, 0)] + _strpokes(_r + 0x12, b'RUSH2049AABC', 17) + _strpokes(_r + 0x35, b'Q', 2) +
+            [(0x80144D68, 4, 0x807F3800)], _ok, 'same name, other extension')
+    _gncase(_cap, [0, 0x803BAC98], [(0x807F3800, 4, _r), (_r, 4, 0)] + _strpokes(_r + 0x12, b'RUSH2049AABD', 17) + _strpokes(_r + 0x35, b'P', 2) +
+            [(0x80144D68, 4, 0x807F3800)], _ok, 'other name, same extension')
+    # controller 2 (its list 0x80144D88, slot index from the note object)
+    _gncase(_cap, [2, 0x803BAC98], [(0x80146084, 1, 2), (0x80146085, 1, 3)], _ok, 'controller 2, note 3')
+    # the sorted ghost list 0x8012E6E0: names below / above the new one (+0x14), insert in the middle / at the end
+    for _names in ((b'AAAA',), (b'ZZZZ',), (b'AAAA', b'BBBB', b'ZZZZ'), (b'ZZZZ', b'AAAA')):
+        _pl = []
+        for _i, _nm in enumerate(_names):
+            _n, _r = 0x807F3C00 + 0x40 * _i, 0x807F3C10 + 0x40 * _i
+            _pl += [(_n, 4, _r), (_r, 4, (0x807F3C00 + 0x40 * (_i + 1)) if _i + 1 < len(_names) else 0)] + _strpokes(_r + 0x14, _nm, 14)
+        _gncase(_cap, [0, 0x803BAC98], _pl + [(0x8012E6E0, 4, 0x807F3C00)], _ok, 'sorted list %r' % (_names,))

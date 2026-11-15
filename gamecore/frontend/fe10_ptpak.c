@@ -59,7 +59,7 @@
  *   record byte 0x8014A250 + 0x808 p + 0x640 set; else a new explosion from 0x80090284 linked on 0x801391F0.
  * 0x80001E58 apply_display_mode: osViSetMode (*0x8002EBFC).
  *
- * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode,pakdnext,pakdmark,paktdd,saveset ; funcs: pak_dirty_next_port,pak_dirty_mark_port,track_data_decompress_port,save_settings_port,fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,sfx,cprint,spdh_y,list_find,msg_panel */
+ * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode,pakdnext,pakdmark,paktdd,saveset,ghostnew ; funcs: pak_dirty_next_port,pak_dirty_mark_port,track_data_decompress_port,save_settings_port,ghost_note_create_port,fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,sfx,cprint,spdh_y,list_find,msg_panel */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 
@@ -777,6 +777,103 @@ void save_settings_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
     }
 }
 
+/* ---- 0x800CD104 ghost note create (final pass lane H, docs/117) ----------------------------------------------
+ * o32 (a0 controller, a1 name), frame 0xE0, returns the slot record pointer or 0. Builds the note name in sp+0xB8
+ * (17 bytes cleared by 0x80002790; the 9-byte prefix 0x801211F8; up to 6 name characters, A-Z 0-9 . : ! @ * - = '
+ * and space kept, any other byte -> '*'); from the second try on, the try number s2 is printed (sprintf
+ * 0x80004990 (sp+0x88, 0x80121204, 5, s2)) and its digits written over the name tail (leading '0's only over
+ * empty name bytes). A note of that name and the extension 0x801211DC already in the controller's list
+ * (0x80144D60 + 16 a0, +8; strcmp 0x8008AD04 on +0x12 / +0x35) -> next try. Then track_process_main 0x800A2D4C
+ * (a0, name, 0x801211E0, 0x810, 0x3544, 'NRUE') opens / creates the note (0 -> return 0); the controller /
+ * note slot (0x8013C128 + 64 c + 4 n) gets its record 0x8013E5D8 + 0x300 c + 0x30 n, which is filled (handle, the
+ * callbacks 0x80094C28 / 0x800949D4 into the note object, the file header: frame counter, flags, name copy,
+ * 0x800B466C checksum), written (0x800A2504, MaxPathZeroControls, 0x800A21A4) and inserted into the sorted
+ * list 0x8012E6D8 (0x80091FBC) before the first entry whose name +0x14 compares greater. */
+u32 ghost_note_create_port(u32 a0, u32 a1)
+{
+    PP_FRAME_ROM(fp, 0xE0);
+    pp_st_u32(fp + 0xE0, a0);
+    pp_st_u32(fp + 0x58, 0x80144D60u + (a0 << 4));
+    const u32 nm = fp + 0xB8, s6 = 0x801211DCu;
+    u32 s0 = 0, s2 = 0;
+    for (;;) {
+        CV(0x80002790u, "iii", "memset", 3, A(nm), A(0), A(0x11));
+        for (u32 k = 0; k < 9; k++) pp_st_u8(nm + k, pp_ld_u8(0x801211F8u + k));
+        u32 p = a1;
+        do {
+            u32 c = pp_ld_u8(p);
+            if (c == 0) break;
+            int ok = ((s32)c >= 0x41 && (s32)c < 0x5B) || ((s32)c >= 0x30 && (s32)c < 0x3A) || c == 0x2E || c == 0x3A ||
+                     c == 0x21 || c == 0x40 || c == 0x2A || c == 0x2D || c == 0x3D || c == 0x27 || c == 0x20;
+            pp_st_u8(nm + s0 + 8, (u8)(ok ? c : 0x2A));
+            s0++;
+            p++;
+        } while ((s32)s0 < 6);
+        if ((s32)s2 > 0) {
+            CI(0x80004990u, "iiii", "sprintf", 4, A(fp + 0x88), A(0x80121204u), A(5), A(s2));
+            s32 k = 4;
+            u32 q = fp + 0x8C;
+            do {
+                s32 n = 4 - k;
+                s32 pw = 1;
+                while (n != 0) { pw *= 10; n--; }
+                if (!((s32)s2 < pw) || pp_ld_u8(q) != 0x30 || pp_ld_u8(nm + k + 9) == 0)
+                    pp_st_u8(fp + 0xC1 + k, pp_ld_u8(q));
+                k--;
+                q--;
+            } while (k >= 0);
+        }
+        s0 = pp_ld_u32(pp_ld_u32(fp + 0x58) + 8);
+        while (s0 != 0) {
+            if ((s32)CI(0x8008AD04u, "ii", "strcmp", 2, A(pp_ld_u32(s0) + 0x12), A(nm)) == 0 &&
+                (s32)CI(0x8008AD04u, "ii", "strcmp", 2, A(pp_ld_u32(s0) + 0x35), A(s6)) == 0)
+                break;
+            s0 = pp_ld_u32(pp_ld_u32(s0));
+        }
+        s2++;
+        if (s0 == 0) break;
+        s0 = 0;
+    }
+    u32 a3 = CI(0x800A2D4Cu, "iiiiii", "track_process_main", 6, A(pp_ld_u32(fp + 0xE0)), A(nm), A(0x801211E0u), A(0x810),
+                A(0x3544), A(0x4E525545u));
+    if (a3 == 0) return 0;
+    u32 o = pp_ld_u32(a3);
+    u32 c = pp_ld_u8(o + 0x10), n = pp_ld_u8(o + 0x11);
+    u32 s5 = 0x8013C128u + (c << 6) + (n << 2);
+    u32 rec = 0x8013E5D8u + c * 0x300u + n * 0x30u;
+    pp_st_u32(s5, rec);
+    u32 img = pp_ld_u32(pp_ld_u32(a3) + 0x48);
+    pp_st_u32(rec + 0x2C, img);
+    s0 = pp_ld_u32(img);
+    pp_st_u32(fp + 0xDC, s5);
+    pp_st_u32(fp + 0xCC, a3);
+    pp_st_u32(fp + 0xD0, s0);
+    CV(0x800CCCCCu, "", "func_800CCCCC", 0);
+    a3 = pp_ld_u32(fp + 0xCC);
+    s0 = pp_ld_u32(fp + 0xD0);
+    u32 s3 = pp_ld_u32(fp + 0xDC);
+    pp_st_u32(rec + 8, a3);
+    pp_st_u32(pp_ld_u32(a3) + 8, 0x80094C28u);
+    pp_st_u32(pp_ld_u32(pp_ld_u32(rec + 8)) + 0xC, 0x800949D4u);
+    pp_st_u32(s0 + 4, pp_ld_u32(0x8002EB64u));
+    pp_st_u32(s0 + 8, (s3 << 3) | pp_ld_u32(fp + 0xE0));
+    CV(0x800A473Cu, "ii", "func_800A473C", 2, A(s0 + 0xD), A(a1));
+    pp_st_u32(s0, CI(0x800B466Cu, "ii", "func_800B466C", 2, A(s0 + 4), A(0x18)));
+    u32 s2n = rec + 0x14;
+    CV(0x80007C68u, "iii", "bcopy", 3, A(s2n), A(s0 + 0xD), A(0xD));
+    CV(0x80007C68u, "iii", "bcopy", 3, A(rec + 0xC), A(s0 + 4), A(8));
+    CV(0x800A2504u, "iii", "func_800A2504", 3, A(pp_ld_u32(rec + 8)), A(s0), A(0x810));
+    CI(0x800A2378u, "ii", "MaxPathZeroControls", 2, A(pp_ld_u32(rec + 8)), A(0));
+    CV(0x800A21A4u, "ii", "track_collision_setup", 2, A(pp_ld_u8(pp_ld_u32(pp_ld_u32(rec + 8)) + 0x10)), A(1));
+    s0 = pp_ld_u32(0x8012E6D8u + 8);
+    while (s0 != 0) {
+        if ((s32)CI(0x8008AD04u, "ii", "strcmp", 2, A(pp_ld_u32(s0) + 0x14), A(s2n)) > 0) break;
+        s0 = pp_ld_u32(pp_ld_u32(s0));
+    }
+    CV(0x80091FBCu, "iii", "func_80091FBC", 3, A(0x8012E6D8u), A(s3), A(s0));
+    return s3;
+}
+
 /* ---- 0x8010DCFC --------------------------------------------------------------------------------- */
 void mines_object_hit(u32 a0)
 {
@@ -870,6 +967,7 @@ static PPRet t_disp(const PPArg *a) { RET0; (void)a; apply_display_mode_port(); 
 static PPRet t_dnext(const PPArg *a) { RET0; r.i = (u32)pak_dirty_next_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
 static PPRet t_tdd(const PPArg *a) { RET0; r.i = (u32)track_data_decompress_port(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_saves(const PPArg *a) { RET0; save_settings_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i, a[5].v.i, a[6].v.i); return r; }
+static PPRet t_gnc(const PPArg *a) { RET0; r.i = ghost_note_create_port(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_dmark(const PPArg *a) { RET0; pak_dirty_mark_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
 static const PPPortInfo e_pak   = { "fe_pak_screen",       0x803990D0u, "",   'v', 32, t_pak,   'A' };
 static const PPPortInfo e_page  = { "fe_pak_set_page",     0x80398B40u, "i",  'v', 32, t_page,  'A' };
@@ -886,9 +984,10 @@ static const PPPortInfo e_disp  = { "apply_display_mode",  0x80001E58u, "",   'v
 static const PPPortInfo e_dnext = { "func_800A1C6C",       0x800A1C6Cu, "iiii", 'i', 32, t_dnext, 'h' };
 static const PPPortInfo e_tdd   = { "track_data_decompress", 0x800A1F18u, "ii", 'i', 32, t_tdd, 'h' };
 static const PPPortInfo e_saves = { "save_settings",       0x800DE20Cu, "iiiiiii", 'v', 32, t_saves, 'h' };
+static const PPPortInfo e_gnc   = { "func_800CD104",       0x800CD104u, "ii", 'i', 32, t_gnc, 'h' };
 static const PPPortInfo e_dmark = { "func_800A1DD4",       0x800A1DD4u, "iiii", 'v', 32, t_dmark, 'h' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
-                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_dnext, &e_dmark, &e_tdd, &e_saves, NULL };
+                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_dnext, &e_dmark, &e_tdd, &e_saves, &e_gnc, NULL };
 /* the oracle-validated subset registered in production (docs/095): 0x800D510C (V3); batch 15 (docs/106 sec. 5):
  * 0x80398B40 fe_pak_set_page, 0x80398BF0 fe_pak_note_find, 0x80001E58 apply_display_mode (V3); batch 15 lane G4
  * (docs/114 sec. 5): 0x800A2378 MaxPathZeroControls, 0x8010DCFC mines_object_hit (V3); batch 15 drafts (docs/104):

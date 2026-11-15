@@ -1,0 +1,8 @@
+# final pass lane H (docs/117): designed wave-2 world lines (real captures + recorded edits, both sides)
+# func_80107EDC (the per-player HUD overlay pass): the HUD flag word 0x801174B4 (bit 3 set: skip), game state 5,
+# the HUD enable byte 0x8016137C clear, no players (s16 0x80151AD0 = 0), player 0 car byte +0xEF == 1
+entry func_80107EDC ${W2CAP}/ghost/func_80107EDC_0.bin.gz ${W2CAP}/ghost/func_80107EDC_0.regs patch=w:801174B4:00400008  # flag bit 3 set
+entry func_80107EDC ${W2CAP}/ghost/func_80107EDC_0.bin.gz ${W2CAP}/ghost/func_80107EDC_0.regs patch=w:801174B4:00400000,w:8014A110:00000005  # game state 5
+entry func_80107EDC ${W2CAP}/ghost/func_80107EDC_0.bin.gz ${W2CAP}/ghost/func_80107EDC_0.regs patch=w:801174B4:00400000,w:8014A110:00000002,b:8016137C:00  # HUD enable clear
+entry func_80107EDC ${W2CAP}/ghost/func_80107EDC_0.bin.gz ${W2CAP}/ghost/func_80107EDC_0.regs patch=h:80151AD0:0000  # no players
+entry func_80107EDC ${W2CAP}/ghost/func_80107EDC_0.bin.gz ${W2CAP}/ghost/func_80107EDC_0.regs patch=b:80152907:01  # player 0 car state +0xEF == 1

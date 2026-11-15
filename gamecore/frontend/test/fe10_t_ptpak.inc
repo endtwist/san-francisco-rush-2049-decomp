@@ -17,3 +17,4 @@
     { "pakdmark", 0x800A1DD4u, 0xC0u, run_pakdmark, "", 0, "a0,a1,a2,t3" },
     { "paktdd", 0x800A1F18u, 0x28Cu, run_paktdd, "", 1, "a2,sp+4" },
     { "saveset", 0x800DE20Cu, 0x248u, run_saveset, "", 0 },
+    { "ghostnew", 0x800CD104u, 0x440u, run_ghostnew, "", 1 },

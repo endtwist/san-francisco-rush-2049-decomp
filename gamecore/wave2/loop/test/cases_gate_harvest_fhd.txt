@@ -1,0 +1,7 @@
+# final pass lane H (docs/117): designed wave-2 loop lines (real captures + recorded edits, both sides)
+# func_80106874 (the per-player "no controller" HUD prompt): no players, the pause word 0x801170FC set, every pad
+# record's +6 byte (no pak / no controller) set, the HUD flag bit 21 of 0x801174B4 set
+entry func_80106874 ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.bin.gz ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.regs patch=h:80151AD0:0000  # no players
+entry func_80106874 ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.bin.gz ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.regs patch=w:801170FC:00000001,w:801174B4:00200000  # 0x801170FC set (HUD bit 21 on)
+entry func_80106874 ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.bin.gz ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.regs patch=w:801170FC:00000000,w:801174B4:00200000,b:80144036:01,b:8014433A:01,b:8014463E:01,b:80144942:01  # pad +6 set, HUD bit 21 on
+entry func_80106874 ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.bin.gz ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.regs patch=w:801170FC:00000000,w:801174B4:00200000,b:80144036:00,b:8014433A:00,b:8014463E:00,b:80144942:00  # pad +6 clear, HUD bit 21 on
