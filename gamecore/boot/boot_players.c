@@ -829,7 +829,132 @@ tail:
     pl_refresh();
 }
 
+/* 0x803968C0 (frame 0x30; player p in s3; batch 15 final lane F, docs/116): sub-state 3, the name entry. Pad c = s8
+ * 0x803BADBC[p]: status 0x803BAC20[c] < 0 or the pad's other flag 0x803BAC68[c] != 0: back to the entry
+ * (0x80394B00 (p, 0)), and the input below still runs. The cursor s16 0x803BACD0[p] on a 6 x 9 key grid (0..53) or
+ * the keys -1 (END), -2 (DEL), -3 (SPACE); the player's edge word +0xC, first match only: 0x400 up (sound
+ * 0x800B5F4C) -1 -> 52, -2 -> 49, -3 -> 46, < 3 -> -3, < 6 -> -2, < 9 -> -1, else -9; 0x800 down (0x800B5F4C) -1 -> 7,
+ * -2 -> 4, -3 -> 1, < 45 -> +9, < 48 -> -3, < 51 -> -2, else -1; 0x1000 left (0x800B5F88) -1 -> -2, -2 -> -3, -3 ->
+ * -1, % 9 == 0 -> +8, else -1; 0x2000 right (0x800B5F88) -1 -> -3, -2 -> -1, -3 -> -2, % 9 == 8 -> -8, else +1. The
+ * button word +4: & 3 (sound 0x800B5FC4; & 1 first moves the cursor to END): DEL removes the last of the s16
+ * 0x803BACD8[p] characters of the name 0x803BAC98 + 13 p; END strips trailing spaces, 0x800F084C (name), an empty
+ * name goes back to the entry, else 0x800CD104 (pad, name) makes the player's object: 0 -> 0x80394834, 0x80394564
+ * (-1), the entry; else record +0x48 = it, 0x80394564 (-1), sub-state 0x803BAD80[p] = 3, object 0x803BAC80[p] = it,
+ * every other player q on the same pad in sub-states 3..10 back to 1 with object 0; then the same three calls. A
+ * key (fewer than 12 characters): SPACE (not at the start) or the key's glyph (byte *0x80117420 + key) appended, the
+ * name terminated; at 12 the cursor goes to END. Else & 4 (0x800B5FC4): DEL, or the entry when the name is empty.
+ * The ROM also spills s3 / s4 into the frame words sp+0x30 / sp+0x1C around its calls (kept). */
+static void pl_snd(u32 a, u32 a0) { CV(a, "i", "players_sound", 1, A(a0)); }   /* a0: the ROM leaves the input word there */
+void fe_players_name(s32 p)
+{
+    PP_FRAME_ROM(fp, 0x30);
+    const u32 s4 = 0x803BADBCu + (u32)p;
+    s32 c = pp_ld_s8(s4);
+    if ((s32)pp_ld_u32(0x803BAC20u + 4u * (u32)c) < 0 || pp_ld_u32(0x803BAC68u + 4u * (u32)c) != 0) {
+        pp_st_u32(fp + 0x30, (u32)p);
+        pp_st_u32(fp + 0x1C, s4);
+        pl_entry_update(p, 0);
+    }
+    const u32 s7 = PREC(p);
+    const u32 cur = 0x803BACD0u + 2u * (u32)p, len = 0x803BACD8u + 2u * (u32)p;
+    const u32 name = 0x803BAC98u + 13u * (u32)p;
+    u32 e = pp_ld_u32(s7 + 0xC);
+    if (e & 0x400) {
+        pl_snd(0x800B5F4Cu, e);
+        s32 v = pp_ld_s16(cur);
+        pp_st_u16(cur, (u16)(v == -1 ? 0x34 : v == -2 ? 0x31 : v == -3 ? 0x2E : v < 3 ? -3 : v < 6 ? -2 : v < 9 ? -1 : v - 9));
+    } else if (e & 0x800) {
+        pl_snd(0x800B5F4Cu, e);
+        s32 v = pp_ld_s16(cur);
+        pp_st_u16(cur, (u16)(v == -1 ? 7 : v == -2 ? 4 : v == -3 ? 1 : v < 0x2D ? v + 9 : v < 0x30 ? -3 : v < 0x33 ? -2 : -1));
+    } else if (e & 0x1000) {
+        pl_snd(0x800B5F88u, e);
+        s32 v = pp_ld_s16(cur);
+        pp_st_u16(cur, (u16)(v == -1 ? -2 : v == -2 ? -3 : v == -3 ? -1 : v % 9 == 0 ? v + 8 : v - 1));
+    } else if (e & 0x2000) {
+        pl_snd(0x800B5F88u, e);
+        s32 v = pp_ld_s16(cur);
+        pp_st_u16(cur, (u16)(v == -1 ? -3 : v == -2 ? -1 : v == -3 ? -2 : v % 9 == 8 ? v - 8 : v + 1));
+    }
+    u32 b = pp_ld_u32(s7 + 4);
+    if (b & 3) {
+        pl_snd(0x800B5FC4u, b);
+        if (pp_ld_u32(s7 + 4) & 1) pp_st_u16(cur, 0xFFFF);
+        s32 v = pp_ld_s16(cur);
+        if (v == -2) {
+            s32 n = pp_ld_s16(len);
+            if (n <= 0) return;
+            pp_st_u16(len, (u16)(n - 1));
+            pp_st_u8(name + (u32)(s32)pp_ld_s16(len), 0);
+            return;
+        }
+        if (v == -1) {
+            s32 n = pp_ld_s16(len);
+            if (pp_ld_u8(name + (u32)n - 1) == 0x20) {
+                u32 t;
+                do {
+                    pp_st_u16(len, (u16)(n - 1));
+                    n = pp_ld_s16(len);
+                    t = pp_ld_u8(name + (u32)n - 1);
+                    pp_st_u8(name + (u32)n, 0);
+                } while (t == 0x20);
+            }
+            CV(0x800F084Cu, "i", "func_800F084C", 1, A(name));
+            if (pp_ld_u8(name) != 0) {
+                u32 obj = CI(0x800CD104u, "ii", "func_800CD104", 2, A((u32)(s32)pp_ld_s8(s4)), A(name));
+                if (obj != 0) {
+                    pp_st_u32(s7 + 0x48, obj);
+                    pp_st_u32(fp + 0x30, (u32)p);
+                    pp_st_u32(fp + 0x1C, s4);
+                    CV(0x80394564u, "ii", "players_rows", 2, A(0), A(0xFFFFFFFFu));
+                    pp_st_u32(0x803BAD80u + 4u * (u32)p, 3);
+                    pp_st_u32(0x803BAC80u + 4u * (u32)p, obj);
+                    s32 np = NPL();
+                    for (s32 q = 0; q < np; q++) {
+                        if (q == p) continue;
+                        if (pp_ld_s8(0x803BADBCu + (u32)q) != pp_ld_s8(s4)) continue;
+                        s32 sq = (s32)pp_ld_u32(0x803BAD80u + 4u * (u32)q);
+                        if (sq < 3 || !(sq < 0xB)) continue;
+                        pp_st_u32(0x803BAD80u + 4u * (u32)q, 1);
+                        pp_st_u32(0x803BAC80u + 4u * (u32)q, 0);
+                    }
+                }
+                pp_st_u32(fp + 0x30, (u32)p);
+                CV(0x80394834u, "", "players_pads", 0);
+                CV(0x80394564u, "ii", "players_rows", 2, A(0), A(0xFFFFFFFFu));
+            }
+            pl_entry_update(p, 0);
+            return;
+        }
+        s32 n = pp_ld_s16(len);
+        if (!(n < 0xC)) return;
+        if (v == -3) {
+            if (n <= 0) return;
+            pp_st_u8(name + (u32)n, 0x20);
+        } else {
+            pp_st_u8(name + (u32)n, pp_ld_u8(pp_ld_u32(0x80117420u) + (u32)v));
+        }
+        pp_st_u16(len, (u16)(n + 1));
+        n = pp_ld_s16(len);
+        pp_st_u8(name + (u32)n, 0);
+        if (n == 0xC) pp_st_u16(cur, 0xFFFF);
+        return;
+    }
+    if (b & 4) {
+        pl_snd(0x800B5FC4u, b);
+        s32 n = pp_ld_s16(len);
+        if (n > 0) {
+            pp_st_u16(len, (u16)(n - 1));
+            pp_st_u8(name + (u32)(s32)pp_ld_s16(len), 0);
+            return;
+        }
+        pl_entry_update(p, 0);
+    }
+}
+
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
+static PPRet t_name(const PPArg *a) { RET0; fe_players_name((s32)a[0].v.i); return r; }   /* s3 */
+const PPPortInfo fe_803968C0 = { "fe_players_name", 0x803968C0u, "i", 'v', 32, t_name, 'h' };
 static PPRet t_screen(const PPArg *a) { RET0; (void)a; fe_players_screen(); return r; }
 const PPPortInfo fe_8039842C = { "fe_players_screen", 0x8039842Cu, "", 'v', 32, t_screen, 'h' };
 static PPRet t_setup(const PPArg *a) { RET0; (void)a; fe_players_setup(); return r; }

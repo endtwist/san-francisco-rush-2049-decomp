@@ -1150,6 +1150,43 @@ for dm in THD:
     case('th_sc_main', dm, [SC], pokes=mq(SCQ, [0x29D], 0x807F2500) + [(SC + 0x260, 4, 0)], stubs=SCM_ST, stop=RECV_ + ':2/3',
          note='pre-NMI, no client')
 
+# batch 15 final lane F (docs/116): 0x803968C0 fe_players_name (player in s3), the players-screen name entry, on the
+# three real players-screen dumps with the player's pad / pad status, edge word (+0xC), button word (+4), cursor
+# (0x803BACD0[p]), name length (0x803BACD8[p]) and name (0x803BAC98 + 13 p) designed. Callees stubbed with their
+# arguments logged as the fe_pl_choose lines do (sounds, 0x80394B00 (s0, s1), 0x80394564 (a1), the pad scan
+# 0x80394834, the object maker 0x800CD104 (pad, name) answering V).
+def nmst(v=0x807F0E00):
+    return ['800B5FC4/1', '800B5F88/1', '800B5F4C/1', '80394564/2x', '80394B00/0ab', '80394834/0', '800CD104:%X/2' % v]
+def nmpk(p=0, c=0, st=0, oth=0, ev=0, inp=0, cur=0, ln=0, nm=b'', n=2, subs=(3, 3, 3, 3), pads=(0, 0, 0, 0)):
+    q = [(0x8014A108, 2, n), (0x803BADBC + p, 1, c & 0xFF), (0x803BAC20 + 4 * (c & 3), 4, st & 0xFFFFFFFF), (0x803BAC68 + 4 * (c & 3), 4, oth),
+         (0x8014A118 + 0x4C * p + 0xC, 4, ev), (0x8014A118 + 0x4C * p + 4, 4, inp), (0x803BACD0 + 2 * p, 2, cur & 0xFFFF),
+         (0x803BACD8 + 2 * p, 2, ln & 0xFFFF)]
+    q += [(0x803BADBC + k, 1, pads[k]) for k in range(4) if k != p] + [(0x803BAD80 + 4 * k, 4, subs[k]) for k in range(4)]
+    b = (nm + b'\0' * 13)[:13]
+    q += [(0x803BAC98 + 13 * p + i, 1, b[i]) for i in range(13)]
+    return q
+for dm in PL:
+    case('fe_pl_name', dm, [0], stubs=nmst(), note='fF: real state')
+for p in (0, 1):
+    for ev in (0x400, 0x800, 0x1000, 0x2000, 0x3C00, 0):
+        for cur in (-1, -2, -3, 0, 2, 3, 5, 6, 8, 9, 17, 18, 26, 44, 45, 47, 48, 50, 51, 53, -4):
+            case('fe_pl_name', 'fr_1200', [p], pokes=nmpk(p=p, ev=ev, cur=cur, ln=3, nm=b'ABC'), stubs=nmst(), note='fF: p %d edge %X cursor %d' % (p, ev, cur))
+    for st, oth in ((-1, 0), (0, 1), (5, 0)):
+        case('fe_pl_name', 'fr_1200', [p], pokes=nmpk(p=p, st=st, oth=oth, ev=0x400, cur=4, ln=3, nm=b'ABC'), stubs=nmst(), note='fF: p %d pad status %d other %d' % (p, st, oth))
+    for inp, cur, ln, nm in ((1, 5, 3, b'ABC'), (2, 5, 3, b'ABC'), (2, 5, 11, b'ABCDEFGHIJK'), (2, 5, 12, b'ABCDEFGHIJKL'), (2, -3, 0, b''),
+                             (2, -3, 4, b'ABCD'), (2, -2, 3, b'ABC'), (2, -2, 0, b''), (4, 0, 3, b'ABC'), (4, 0, 0, b''), (8, 0, 3, b'ABC'),
+                             (2, 53, 7, b'X'), (3, 9, 2, b'AB')):
+        case('fe_pl_name', 'fr_1200', [p], pokes=nmpk(p=p, inp=inp, cur=cur, ln=ln, nm=nm), stubs=nmst(), note='fF: p %d button %X cursor %d len %d' % (p, inp, cur, ln))
+    # END: trailing spaces stripped, empty name, the object maker answering 0 / an object; other players on the pad
+    for ln, nm, v, subs, pads in ((5, b'AB   ', 0x807F0E00, (3, 3, 3, 3), (0, 0, 1, 0)), (3, b'ABC', 0, (3, 3, 3, 3), (0, 0, 0, 0)),
+                                  (2, b'  ', 0x807F0E00, (3, 3, 3, 3), (0, 0, 0, 0)), (0, b'', 0x807F0E00, (3, 3, 3, 3), (0, 0, 0, 0)),
+                                  (3, b'ABC', 0x807F0E00, (3, 2, 10, 11), (0, 0, 0, 0)), (3, b'ABC', 0x807F0E00, (5, 9, 3, 3), (1, 0, 0, 1)),
+                                  (4, b'A B ', 0x807F0E00, (3, 3, 3, 3), (0, 0, 0, 0))):
+        for n in (2, 4):
+            case('fe_pl_name', 'fr_1200', [p], pokes=nmpk(p=p, inp=2, cur=-1, ln=ln, nm=nm, n=n, subs=subs, pads=pads), stubs=nmst(v),
+                 note='fF: p %d END len %d obj %X players %d subs %s' % (p, ln, v, n, subs))
+    case('fe_pl_name', 'fr_1200', [p], pokes=nmpk(p=p, inp=1, cur=7, ln=3, nm=b'ABC'), stubs=nmst(), note='fF: p %d button 1 (to END)' % p)
+
 # batch 13 (docs/096 sec. 2): docs/056 V2 needs contexts from >= 2 distinct dumps. The targets whose
 # cases all used one dump get every case replayed on a second real dump (same pokes / args / stubs: the
 # designed state lives in the poked words, the rest of RDRAM is the second dump's).
