@@ -966,7 +966,7 @@ game	0x800A3640	func_800A3640	V3	report:wave2/loop	67	-	counter	-
 game	0x800A370C	func_800A370C	V3	report:wave1	0	a	-	-
 game	0x800A371C	func_800A371C	EMPTY	report:wave1	0	a	-	-
 game	0x800A3724	func_800A3724	V3	report:wave2/world	126	-	counter	-
-game	0x800A377C	track_render_process	V1	report:wave2/ui	77444	-	counter	-
+game	0x800A377C	track_render_process	V3	report:wave2/ui	77444	-	counter	-
 game	0x800A43FC	func_800A43FC	V3	report:wave1	12316	-	counter	-
 game	0x800A44D0	func_800A44D0	NOMUT	report:wave1	0	a	-	-
 game	0x800A44DC	func_800A44DC	NOMUT	report:wave1	0	a	-	-
