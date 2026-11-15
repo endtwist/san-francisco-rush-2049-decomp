@@ -1,0 +1,3 @@
+# func_80108154: fh killgen (final pass lane H, docs/117; killgen_w2 of docs/112)
+entry func_80108154 ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80108154_9.bin.gz ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80108154_9.regs patch=h:80146B84:DA  # fh killgen read2: kills ' < ' -> ' <= ' line 111
+entry func_80108154 ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80108154_9.bin.gz ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80108154_9.regs patch=b:80146B69:80,h:80151AD0:8001  # fh killgen pair: kills ' + ' -> ' - ' line 36
