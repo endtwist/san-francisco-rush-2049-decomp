@@ -40,7 +40,7 @@ W2_SRCS := \
   gen/func_80011104.c \
   gen/func_8001144C.c \
   gen/func_800114C0.c \
-  gen/func_80011848.c \
+  overrides/func_80011848.c \
   gen/func_80011894.c \
   gen/func_800118C0.c \
   gen/func_80011910.c \
@@ -65,7 +65,7 @@ W2_SRCS := \
   gen/func_80013D70.c \
   gen/func_80013DEC.c \
   gen/func_800140F8.c \
-  gen/func_80014140.c \
+  overrides/func_80014140.c \
   gen/func_80014198.c \
   gen/func_80014374.c \
   gen/func_800143C0.c \

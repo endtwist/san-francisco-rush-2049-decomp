@@ -1492,7 +1492,7 @@
    "compiles": true,
    "file": "gen/audio/dma_wait_complete.c",
    "gen_hash": "6a65aa37b778",
-   "override": false,
+   "override": true,
    "size": 420,
    "source": "src/blob/dma_wait_complete.c",
    "source_file": "SFRush2049-decomp/src/blob/dma_wait_complete.c",
@@ -1500,7 +1500,9 @@
     "controller_rumble_thunk"
    ],
    "subsystem": "audio",
-   "transform": true
+   "transform": true,
+   "override_file": "overrides/dma_wait_complete.c",
+   "override_stale": false
   },
   "draw_minimap": {
    "addr": "0x800C9404",

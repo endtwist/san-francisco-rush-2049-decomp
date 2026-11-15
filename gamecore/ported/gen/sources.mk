@@ -17,7 +17,6 @@ PP_GEN_SRCS := \
   gen/unknown/func_8008A774.c \
   gen/audio/audio_queue_process.c \
   gen/input/controller_rumble_thunk.c \
-  gen/audio/dma_wait_complete.c \
   gen/memory_res/func_8008ABE4.c \
   gen/unknown/task_complete_signal.c \
   gen/unknown/func_8008AD04.c \
@@ -929,6 +928,7 @@ PP_OVR_SRCS := \
   overrides/pointer_offset_wrapper.c \
   overrides/pointer_compare_thunk.c \
   overrides/save_slot_valid.c \
+  overrides/dma_wait_complete.c \
   overrides/func_800BDA24.c \
   overrides/car_stats_display.c \
   overrides/func_800D52CC.c \
