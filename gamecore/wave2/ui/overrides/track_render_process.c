@@ -13,6 +13,8 @@
  *     local instead of the OSPfs, so every pak was NOPACK; the two pack-ID compares (0x800A3D68 /
  *     0x800A3EFC: sp+0x144 = pfs->id) used _fp+16 instead of _fp+20; the osRecvMesg message slots
  *     (ROM sp+0xFC.., outside the OSPfs) overlapped it. Frame 0x100: layout at the PP_FRAME line.
+ *   why (4, docs/128): the same-pak note scan read the list head 0x80144D68 + 16 * port as a byte
+ *     (ROM 0x800A3DC8 is lw): with a note open the scan walked from address 0x80 (C fault).
  * Fixed by hand against the ROM disassembly (tools/port2/ui/mipsdis.py track_render_process);
  * validated by the oracle (gamecore/wave2/ui/test.sh). */
 #include "pp_rt.h"
@@ -355,7 +357,7 @@ block_62:
             {
                 goto block_116;
             }
-        (var_t0 = (u32)(((u32)(pp_ld_u8((((u32)(((u32)(0x80144D68u))) + (u32)(sp78) * 1u)))))));
+        (var_t0 = pp_ld_u32(0x80144D68u + (u32)sp78));   /* ROM 0x800A3DC8 lw t0, 0x4D68(t0): the port's note list head (a word; was a byte load, docs/128) */
         if ((var_t0 == ((u32)((((u32)(0)))))))
             {
                 goto block_75;

@@ -1,2 +1,1 @@
 rank	score	feature	impact	class	level_source	image	addr	name	inventory_name	subsystem	calls	hot_phase	phases	reachable	entered_by
-1	88.33	frontend_menus	5	V1	report:wave2/ui	game	0x800A377C	track_render_process	track_render_process	modes	77444	noexp/frontend	totals/totals pakhotplug/frontend2 attract/attract pakcreate/mode pakhotplug/load bootstart/pakmgr	yes	counter

@@ -1458,56 +1458,6 @@ wave2/musyx	audio_interrupt_handler	0x800BB140	audio	PASS	VALIDATED	V3	28	28	3	9
 wave2/musyx	func_800F7F3C	0x800F7F3C	audio	PASS	VALIDATED	V3	164	164	64	85	25	0	15	0	33	94	100	4/5				running	5	3	241	241	0	0			V3
 wave2/musyx	func_800F857C	0x800F857C	audio	PASS	VALIDATED	V3	22	22	22	420	2	0	1	14	8	88	97	7/7				running	7	1	42	42	0	0			V3
 wave2/musyx	audio_update_d	0x800F8754	audio	PASS	VALIDATED	V3	147	147	64	5325	58	0	2	3	1	100	100	1/1				running	1	0	1	1	0	0			V3
-wave2/ui	func_800A1BB4	0x800A1BB4	modes	PASS	VALIDATED	V3	16	16	3	10	10	0	1	0	6	100	100	6/6				running	6	2	34	34	0	0			V3
-wave2/ui	track_render_process	0x800A377C	modes	PASS	VALIDATED	V1	68	68	47	517	12	0	87	55	67	22	21					running					0	0			V1
-wave2/ui	input_process_controller	0x800AD734	input	PASS	VALIDATED	V3	162	162	27	3006	162	2	3	8	15	80	97	6/7				running	7	1	543	543	0	0			V3
-wave2/ui	input_deadzone_apply	0x800ADD58	input	PASS	VALIDATED	V3	72	72	32	774	31	2	3	22	69	84	84	4/5				running	5	3	738	762	0	0			V3
-wave2/ui	save_write_data	0x800AF06C	modes	PASS	VALIDATED	V3	30	30	2	3545	30	0	30	9	15	90	99	7/7				running	7	1	98	98	0	0			V3
-wave2/ui	cpak_read	0x800B0180	modes	PASS	VALIDATED	V3	134	134	26	13011	126	0	3	14	16	97	100	8/8				running	8	0	52	52	0	0			V3
-wave2/ui	object_bytes_sum_global	0x800B3F50	frontend	PASS	VALIDATED	V3	44	44	32	0	0	2	0	2	0	100	100	6/7				running	7	1	8	8	0	0			V3
-wave2/ui	slot_state_setup	0x800B4200	frontend	PASS	VALIDATED	V3	47	47	24	5428	20	2	5	8	4	100	100	7/8				running	8	0	13	13	0	0			V3
-wave2/ui	object_create	0x800B42F0	frontend	PASS	VALIDATED	NOMUT	31	31	4	1691	30	2	0	3	0	100	100					running	0	0	0	0	0	0			NOMUT
-wave2/ui	menu_input_process	0x800B6BEC	input	PASS	VALIDATED	V3	81	81	27	3823	80	0	49	11	19	87	91	6/7				running	7	1	109	132	0	0			V3
-wave2/ui	controller_poll	0x800C95DC	input	PASS	VALIDATED	V3	48	48	34	98	12	0	43	5	11	91	74	8/8				running	8	0	75	94	0	0			V3
-wave2/ui	playgame_state_change	0x800CA3B4	frontend	PASS	VALIDATED	V3	119	119	48	37595542	68	0	11	93	58	100	100	6/6				running	6	2	103	103	0	0			V3
-wave2/ui	menu_back	0x800CBE08	frontend	PASS	VALIDATED	V3	4	4	2	79254	2	0	4	3	1	100	100	8/8				running	8	0	25	25	0	0			V3
-wave2/ui	func_800CCE5C	0x800CCE5C	frontend	PASS	VALIDATED	V3	8	8	2	98	4	0	1	5	2	100	100	8/8				running	8	0	20	20	0	0			V3
-wave2/ui	menu_controller_remap	0x800CF69C	input	PASS	VALIDATED	V3	65	65	28	244	29	0	25	7	37	81	94	6/7				running	7	1	309	318	0	0			V3
-wave2/ui	stunt_combo_display	0x800D3B28	modes	PASS	VALIDATED	V1	36	36	21	25573	36	0	114	29	88	12	17	7/8				shadowed:race_respawn_place	8	0	156	998	0	0			V1
-wave2/ui	records_screen	0x800D58CC	frontend	PASS	VALIDATED	V3	34	34	23	2594	26	0	6	6	8	88	100	5/6				running	6	2	16	16	0	0			V3
-wave2/ui	credits_screen	0x800D6698	frontend	PASS	VALIDATED	V3	18	18	14	95	18	0	7	8	5	100	100	8/8				running	8	0	13	14	0	0			V3
-wave2/ui	func_800D9058	0x800D9058	unknown	PASS	VALIDATED	V3	43	43	24	44	42	0	3	3	12	100	94	7/8				running	8	0	9	9	0	0	6		V3 (6 HWONLY excluded)
-wave2/ui	replay_save_prompt	0x800DABDC	modes	PASS	VALIDATED	V3	60	60	23	34506	60	0	27	41	18	82	97	7/7				running	7	1	108	108	0	0	3		V3 (3 HWONLY excluded)
-wave2/ui	attract_mode_handler	0x800DC88C	frontend	PASS	VALIDATED	V3	36	36	2	964	36	0	4	5	2	100	100	7/7				running	7	1	14	14	0	0			V3
-wave2/ui	attract_demo_handler	0x800DC99C	frontend	PASS	VALIDATED	V3	48	48	2	3400	48	0	4	21	15	100	99	7/8				running	8	0	37	37	0	0			V3
-wave2/ui	attract_video_handler	0x800DCDF4	frontend	PASS	VALIDATED	V3	20	20	6	1459	20	0	4	16	9	100	99	7/8				running	8	0	40	40	0	0			V3
-wave2/ui	func_800DD0C0	0x800DD0C0	frontend	PASS	VALIDATED	V3	41	41	7	4351	41	0	4	21	13	100	100	8/8				running	8	0	61	61	0	0			V3
-wave2/ui	control_settings	0x800DD4AC	frontend	PASS	VALIDATED	V3	44	44	4	5166	43	0	29	67	24	100	99	6/6				running	6	2	325	325	0	0			V3
-wave2/ui	func_800DED78	0x800DED78	frontend	PASS	VALIDATED	V3	159	159	20	194	49	0	9	0	14	100	98	17/17				running	17	3	184	184	0	0			V3
-wave2/ui	mode_select_handler	0x800DEF68	frontend	PASS	VALIDATED	V3	76	76	23	2127	57	0	36	18	48	100	88	7/7				running	7	1	327	359	0	0			V3
-wave2/ui	func_800E7038	0x800E7038	input	PASS	VALIDATED	V3	43	43	31	79	19	0	10	5	4	100	100	6/6				running	6	0	6	6	0	0			V3
-wave2/ui	func_800E7134	0x800E7134	input	PASS	VALIDATED	V3	39	39	27	90	8	0	16	5	15	83	95	6/7				running	7	1	84	88	0	0			V3
-wave2/ui	attract_or_transition	0x800EDDC0	frontend	PASS	VALIDATED	V3	62	62	37	2372	62	0	114	10	22	100	99	3/3				running	3	5	254	254	0	0			V3
-wave2/ui	explosion_effect	0x800EF8F4	hud	PASS	VALIDATED	V3	32	32	5	6640	32	1	4	32	21	90	96	4/5				running	5	3	66	66	0	0	12		V3 (12 HWONLY excluded)
-wave2/ui	countdown	0x800FBF88	frontend	PASS	VALIDATED	V1	30	30	16	41056	26	0	34	57	77	40	45	5/8				shadowed:race_state_update	8	0	97	164	0	0			V1
-wave2/ui	debug_collision	0x800FD024	frontend	PASS	VALIDATED	V3	28	28	7	12487953	24	0	16	10	14	100	100	6/6				running	6	2	11	11	0	0			V3
-wave2/ui	game_results_input	0x800FF724	input	PASS	VALIDATED	V3	392	392	20	3137	381	1	19	10	31	87	95	6/7				running	7	1	223	229	0	0			V3
-wave2/ui	func_80101D84	0x80101D84	modes	PASS	VALIDATED	V3	10	10	8	4469	10	0	4	26	24	88	97	6/6				running	6	2	73	75	0	0			V3
-wave2/ui	func_8010A8D0	0x8010A8D0	unknown	PASS	VALIDATED	V3	10	10	4	6064	10	0	6	32	6	90	70	6/7				running	7	1	164	261	0	0	2		V3 (2 HWONLY excluded)
-wave2/ui	func_8010AEAC	0x8010AEAC	unknown	PASS	VALIDATED	V3	21	21	4	37862	21	1	2	32	8	100	97	7/8				running	8	0	231	238	0	0	1		V3 (1 HWONLY excluded)
-wave2/ui	track_data_decompress	0x800A1F18	modes	VACUOUS	VACUOUS	V0	2	2	2	0	0	1	9	14	13	8	17		ROM wrote 0 compared bytes in all 2 differentials; return value constant			not-in-production (hand track_data_decompress runs)					0	0			V0
-wave2/ui	track_process_main		modes	UNTESTED	NONE	V0																									V0
-wave2/ui	draw_speedometer		hud	UNTESTED	NONE	V0																									V0
-wave2/ui	hud_setup	0x800C8B8C	hud	VACUOUS	VACUOUS	V0	20	20	20	0	0	0	51	16	12	12	13		ROM wrote 0 compared bytes in all 20 differentials; void			not-in-production					0	0			V0
-wave2/ui	func_800CC040	0x800CC040	modes	PASS	VALIDATED	V1	2	2	1	6796	2	1	8	20	18	3	21					not-in-production (hand func_800CC040 runs)					0	0			V1
-wave2/ui	func_800CD104		modes	UNTESTED	NONE	V0																									V0
-wave2/ui	render_replay_ui	0x800D7D40	modes	VACUOUS	VACUOUS	V0	82	82	21	0	0	0	2	1	2	75	88		ROM wrote 0 compared bytes in all 82 differentials; void			not-in-production (hand fe_mainui_clear runs)					0	0			V0
-wave2/ui	render_results_screen	0x800D7DC4	frontend	VACUOUS	VACUOUS	V0	13	13	13	0	0	0	4	2	2	75	92		ROM wrote 0 compared bytes in all 13 differentials; void			not-in-production (hand fe_mainui_close runs)					0	0			V0
-wave2/ui	save_settings	0x800DE20C	modes	UNTESTED	NONE	V0	0	0	0	0	0	0	0	10	11		0					not-in-production (hand save_settings runs)					0	0			V0
-wave2/ui	mode_select_input	0x800DFB08	input	PASS	VALIDATED	V3	9	9	4	51	1	0	2	4	2	100	100	5/6				not-in-production (hand rf_layer_update runs)	6	2	12	17	0	0			V3
-wave2/ui	func_800DFBA0	0x800DFBA0	unknown	PASS	VALIDATED	V1	59	59	44	115	1	0	2	17	32	58	64	1/4				not-in-production (hand rf_car_surface_layers runs)	4	4	159	229	0	0			V1
-wave2/ui	func_800E73D8	0x800E73D8	input	UNTESTED	NONE	V0	0	0	0	0	0	0	17	14	12		0					not-in-production					0	0			V0
-wave2/ui	game_loop	0x800FD464	frontend	UNTESTED	NONE	V0	0	0	0	0	0	0	7	18	15		0					not-in-production					0	0			V0
 wave2/vehicle	entity_physics_update	0x800908A0	physics	PASS	VALIDATED	V3	34	34	9	2236	33	0	8	4	14	89	98	4/5				running	5	3	140	140	0	0			V3
 wave2/vehicle	entity_update_callback	0x80090FEC	physics	PASS	VALIDATED	V3	16	16	8	1795	16	0	40	6	28	84	98	7/8				running	8	0	527	527	0	0			V3
 wave2/vehicle	entity_tick_main	0x800930A4	physics	PASS	VALIDATED	V3	124	124	27	5710	108	0	64	10	22	82	97	7/8				running	8	0	708	813	0	0			V3
@@ -1607,3 +1557,53 @@ wave2/world	func_80109F54	0x80109F54	unknown	PASS	VALIDATED	V3	63	63	16	654	46	1
 wave2/world	func_8010B5D0	0x8010B5D0	unknown	PASS	VALIDATED	V3	8	8	6	3456	8	1	1	13	6	83	96	5/6				running	6	2	34	34	0	0			V3
 wave2/world	func_8010B7FC	0x8010B7FC	unknown	PASS	VALIDATED	V3	7	7	4	3574	7	1	1	14	4	88	97	8/8				running	8	0	26	26	0	0			V3
 wave2/world	func_8010FBE0	0x8010FBE0	unknown	PASS	VALIDATED	V3	14	14	11	792	14	0	4	3	0	100	100	1/1				running	1	1	2	2	0	0			V3
+wave2/ui	func_800A1BB4	0x800A1BB4	modes	PASS	VALIDATED	V3	16	16	3	10	10	0	1	0	6	100	100	6/6				running	6	2	34	34	0	0			V3
+wave2/ui	track_render_process	0x800A377C	modes	PASS	VALIDATED	V3	128	128	51	6511	64	0	87	55	67	95	91	28/29				running	29	11	479	496	0	0			V3
+wave2/ui	input_process_controller	0x800AD734	input	PASS	VALIDATED	V3	162	162	27	3006	162	2	3	8	15	80	97	6/7				running	7	1	543	543	0	0			V3
+wave2/ui	input_deadzone_apply	0x800ADD58	input	PASS	VALIDATED	V3	72	72	32	774	31	2	3	22	69	84	84	4/5				running	5	3	738	762	0	0			V3
+wave2/ui	save_write_data	0x800AF06C	modes	PASS	VALIDATED	V3	30	30	2	3545	30	0	30	9	15	90	99	7/7				running	7	1	98	98	0	0			V3
+wave2/ui	cpak_read	0x800B0180	modes	PASS	VALIDATED	V3	134	134	26	13011	126	0	3	14	16	97	100	8/8				running	8	0	52	52	0	0			V3
+wave2/ui	object_bytes_sum_global	0x800B3F50	frontend	PASS	VALIDATED	V3	44	44	32	0	0	2	0	2	0	100	100	6/7				running	7	1	8	8	0	0			V3
+wave2/ui	slot_state_setup	0x800B4200	frontend	PASS	VALIDATED	V3	47	47	24	5428	20	2	5	8	4	100	100	7/8				running	8	0	13	13	0	0			V3
+wave2/ui	object_create	0x800B42F0	frontend	PASS	VALIDATED	NOMUT	31	31	4	1691	30	2	0	3	0	100	100					running	0	0	0	0	0	0			NOMUT
+wave2/ui	menu_input_process	0x800B6BEC	input	PASS	VALIDATED	V3	81	81	27	3823	80	0	49	11	19	87	91	6/7				running	7	1	109	132	0	0			V3
+wave2/ui	controller_poll	0x800C95DC	input	PASS	VALIDATED	V3	48	48	34	98	12	0	43	5	11	91	74	8/8				running	8	0	75	94	0	0			V3
+wave2/ui	playgame_state_change	0x800CA3B4	frontend	PASS	VALIDATED	V3	119	119	48	37595542	68	0	11	93	58	100	100	6/6				running	6	2	103	103	0	0			V3
+wave2/ui	menu_back	0x800CBE08	frontend	PASS	VALIDATED	V3	4	4	2	79254	2	0	4	3	1	100	100	8/8				running	8	0	25	25	0	0			V3
+wave2/ui	func_800CCE5C	0x800CCE5C	frontend	PASS	VALIDATED	V3	8	8	2	98	4	0	1	5	2	100	100	8/8				running	8	0	20	20	0	0			V3
+wave2/ui	menu_controller_remap	0x800CF69C	input	PASS	VALIDATED	V3	65	65	28	244	29	0	25	7	37	81	94	6/7				running	7	1	309	318	0	0			V3
+wave2/ui	stunt_combo_display	0x800D3B28	modes	PASS	VALIDATED	V1	36	36	21	25573	36	0	114	29	88	12	17	7/8				shadowed:race_respawn_place	8	0	156	998	0	0			V1
+wave2/ui	records_screen	0x800D58CC	frontend	PASS	VALIDATED	V3	34	34	23	2594	26	0	6	6	8	88	100	5/6				running	6	2	16	16	0	0			V3
+wave2/ui	credits_screen	0x800D6698	frontend	PASS	VALIDATED	V3	18	18	14	95	18	0	7	8	5	100	100	8/8				running	8	0	13	14	0	0			V3
+wave2/ui	func_800D9058	0x800D9058	unknown	PASS	VALIDATED	V3	43	43	24	44	42	0	3	3	12	100	94	7/8				running	8	0	9	9	0	0	6		V3 (6 HWONLY excluded)
+wave2/ui	replay_save_prompt	0x800DABDC	modes	PASS	VALIDATED	V3	60	60	23	34506	60	0	27	41	18	82	97	7/7				running	7	1	108	108	0	0	3		V3 (3 HWONLY excluded)
+wave2/ui	attract_mode_handler	0x800DC88C	frontend	PASS	VALIDATED	V3	36	36	2	964	36	0	4	5	2	100	100	7/7				running	7	1	14	14	0	0			V3
+wave2/ui	attract_demo_handler	0x800DC99C	frontend	PASS	VALIDATED	V3	48	48	2	3400	48	0	4	21	15	100	99	7/8				running	8	0	37	37	0	0			V3
+wave2/ui	attract_video_handler	0x800DCDF4	frontend	PASS	VALIDATED	V3	20	20	6	1459	20	0	4	16	9	100	99	7/8				running	8	0	40	40	0	0			V3
+wave2/ui	func_800DD0C0	0x800DD0C0	frontend	PASS	VALIDATED	V3	41	41	7	4351	41	0	4	21	13	100	100	8/8				running	8	0	61	61	0	0			V3
+wave2/ui	control_settings	0x800DD4AC	frontend	PASS	VALIDATED	V3	44	44	4	5166	43	0	29	67	24	100	99	6/6				running	6	2	325	325	0	0			V3
+wave2/ui	func_800DED78	0x800DED78	frontend	PASS	VALIDATED	V3	159	159	20	194	49	0	9	0	14	100	98	17/17				running	17	3	184	184	0	0			V3
+wave2/ui	mode_select_handler	0x800DEF68	frontend	PASS	VALIDATED	V3	76	76	23	2127	57	0	36	18	48	100	88	7/7				running	7	1	327	359	0	0			V3
+wave2/ui	func_800E7038	0x800E7038	input	PASS	VALIDATED	V3	43	43	31	79	19	0	10	5	4	100	100	6/6				running	6	0	6	6	0	0			V3
+wave2/ui	func_800E7134	0x800E7134	input	PASS	VALIDATED	V3	39	39	27	90	8	0	16	5	15	83	95	6/7				running	7	1	84	88	0	0			V3
+wave2/ui	attract_or_transition	0x800EDDC0	frontend	PASS	VALIDATED	V3	62	62	37	2372	62	0	114	10	22	100	99	3/3				running	3	5	254	254	0	0			V3
+wave2/ui	explosion_effect	0x800EF8F4	hud	PASS	VALIDATED	V3	32	32	5	6640	32	1	4	32	21	90	96	4/5				running	5	3	66	66	0	0	12		V3 (12 HWONLY excluded)
+wave2/ui	countdown	0x800FBF88	frontend	PASS	VALIDATED	V1	30	30	16	41056	26	0	34	57	77	40	45	5/8				shadowed:race_state_update	8	0	97	164	0	0			V1
+wave2/ui	debug_collision	0x800FD024	frontend	PASS	VALIDATED	V3	28	28	7	12487953	24	0	16	10	14	100	100	6/6				running	6	2	11	11	0	0			V3
+wave2/ui	game_results_input	0x800FF724	input	PASS	VALIDATED	V3	392	392	20	3137	381	1	19	10	31	87	95	6/7				running	7	1	223	229	0	0			V3
+wave2/ui	func_80101D84	0x80101D84	modes	PASS	VALIDATED	V3	10	10	8	4469	10	0	4	26	24	88	97	6/6				running	6	2	73	75	0	0			V3
+wave2/ui	func_8010A8D0	0x8010A8D0	unknown	PASS	VALIDATED	V3	10	10	4	6064	10	0	6	32	6	90	70	6/7				running	7	1	164	261	0	0	2		V3 (2 HWONLY excluded)
+wave2/ui	func_8010AEAC	0x8010AEAC	unknown	PASS	VALIDATED	V3	21	21	4	37862	21	1	2	32	8	100	97	7/8				running	8	0	231	238	0	0	1		V3 (1 HWONLY excluded)
+wave2/ui	track_data_decompress	0x800A1F18	modes	VACUOUS	VACUOUS	V0	2	2	2	0	0	1	9	14	13	8	17		ROM wrote 0 compared bytes in all 2 differentials; return value constant			not-in-production (hand track_data_decompress runs)					0	0			V0
+wave2/ui	track_process_main		modes	UNTESTED	NONE	V0																									V0
+wave2/ui	draw_speedometer		hud	UNTESTED	NONE	V0																									V0
+wave2/ui	hud_setup	0x800C8B8C	hud	VACUOUS	VACUOUS	V0	20	20	20	0	0	0	51	16	12	12	13		ROM wrote 0 compared bytes in all 20 differentials; void			not-in-production					0	0			V0
+wave2/ui	func_800CC040	0x800CC040	modes	PASS	VALIDATED	V1	2	2	1	6796	2	1	8	20	18	3	21					not-in-production (hand func_800CC040 runs)					0	0			V1
+wave2/ui	func_800CD104		modes	UNTESTED	NONE	V0																									V0
+wave2/ui	render_replay_ui	0x800D7D40	modes	VACUOUS	VACUOUS	V0	82	82	21	0	0	0	2	1	2	75	88		ROM wrote 0 compared bytes in all 82 differentials; void			not-in-production (hand fe_mainui_clear runs)					0	0			V0
+wave2/ui	render_results_screen	0x800D7DC4	frontend	VACUOUS	VACUOUS	V0	13	13	13	0	0	0	4	2	2	75	92		ROM wrote 0 compared bytes in all 13 differentials; void			not-in-production (hand fe_mainui_close runs)					0	0			V0
+wave2/ui	save_settings	0x800DE20C	modes	UNTESTED	NONE	V0	0	0	0	0	0	0	0	10	11		0					not-in-production (hand save_settings runs)					0	0			V0
+wave2/ui	mode_select_input	0x800DFB08	input	PASS	VALIDATED	V3	9	9	4	51	1	0	2	4	2	100	100	5/6				not-in-production (hand rf_layer_update runs)	6	2	12	17	0	0			V3
+wave2/ui	func_800DFBA0	0x800DFBA0	unknown	PASS	VALIDATED	V1	59	59	44	115	1	0	2	17	32	58	64	1/4				not-in-production (hand rf_car_surface_layers runs)	4	4	159	229	0	0			V1
+wave2/ui	func_800E73D8	0x800E73D8	input	UNTESTED	NONE	V0	0	0	0	0	0	0	17	14	12		0					not-in-production					0	0			V0
+wave2/ui	game_loop	0x800FD464	frontend	UNTESTED	NONE	V0	0	0	0	0	0	0	7	18	15		0					not-in-production					0	0			V0
