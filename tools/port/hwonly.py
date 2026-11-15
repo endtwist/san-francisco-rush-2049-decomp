@@ -277,9 +277,18 @@ def _preds(ws, base):
                     pr[k + 2].add(k + 1)                             # call returns
         elif is_break(w):
             pass
-        elif k + 1 < n:
+        elif k + 1 < n and not (k > 0 and _transfer(ws[k - 1])):
+            # (batch 15 lane G3, docs/113) a delay slot never falls through on its own: after an unconditional
+            # jump / jr / b the next instruction is not a successor at all, after a conditional branch the
+            # not-taken edge is the one added above (likely: from the branch, the slot annulled)
             pr[k + 1].add(k)
     return pr
+
+
+def _transfer(w):
+    """w is a branch / jump with a delay slot (conditional or not, call or not)"""
+    d = f(w); op = d['op']
+    return is_cbr(w) or (op == 4 and d['rs'] == d['rt']) or op in (2, 3) or (op == 0 and d['fn'] in (8, 9))
 
 
 class _Flow:
