@@ -10403,20 +10403,20 @@
 "func_80109468": {
 "code_lines": 127,
 "equivalent": 1,
-"executed_lines": 104,
-"killed": 5,
+"executed_lines": 113,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 109: killed",
 "' != ' -> ' == ' line 35: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 52: SURVIVED",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 52: killed",
 "' + ' -> ' - ' line 37: killed",
+"' * ' -> ' + ' line 72: killed",
 "' - ' -> ' + ' line 75: killed",
 "' < ' -> ' <= ' line 76: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 48: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 40: SURVIVED"
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 48: EQUIVALENT (identical object)"
 ],
 "mutants": 7,
-"sites_executed": 156,
+"sites_executed": 158,
 "sites_total": 204,
 "src": "gamecore/ported/gen/hud/func_80109468.c",
 "src_sha": "03bbafab8e4c5fa01c9a8c31c663cdfb5afb52d274174a9c3c11f51d546908db"

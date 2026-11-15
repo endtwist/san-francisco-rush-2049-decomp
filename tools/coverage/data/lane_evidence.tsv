@@ -65,6 +65,7 @@ image	addr	level	name	source
 *	0x800A1DD4	V3	func_800A1DD4	docs/117-final-hud-modes.md:41
 *	0x800A1F18	V3	track_data_decompress	docs/117-final-hud-modes.md:42
 *	0x800A2378	V3	MaxPathZeroControls	docs/114-lane-objects-ai-track-camera.md:98
+*	0x800A2D4C	V3	track_process_main	docs/125-cleanup-ports-modes-hud.md:28
 *	0x800A5BB8	V3	race_load_slots_reset	docs/106-lane-L.md:59
 *	0x800A6244	V3	brake_light_update	docs/096-lane-b-evidence.md:88
 *	0x800AC75C	V3	brake_force_apply	docs/106-lane-L.md:132
@@ -86,6 +87,7 @@ image	addr	level	name	source
 *	0x800C5644	V3	phys_face_contact	docs/067-physai-physics-ai-v3.md:288
 *	0x800C6404	V3	phys_wheel_pre_pass	docs/067-physai-physics-ai-v3.md:174
 *	0x800C6AA0	V3	phys_wheel_force	docs/067-physai-physics-ai-v3.md:175
+*	0x800C7818	V3	draw_speedometer	docs/125-cleanup-ports-modes-hud.md:29
 *	0x800C7EC8	V3	func_800C7EC8	docs/110-lane-unattributed.md:84
 *	0x800C8B8C	V3	hud_setup	docs/096-lane-b-evidence.md:89
 *	0x800CC040	V3	func_800CC040	docs/117-final-hud-modes.md:43

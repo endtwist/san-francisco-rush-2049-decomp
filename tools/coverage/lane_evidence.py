@@ -143,7 +143,8 @@ def load():
                                 ('docs/104-draft-ports-validated.md', 'ovl1', '## 2.', '## 3.'),
                                 ('docs/117-final-hud-modes.md', 'ovl1', '## 2.', '## 3.'),
                                 ('docs/116-final-frontend.md', 'ovl1', '## 2.', '## 3.'),
-                                ('docs/119-final-audio-deflate.md', 'ovl1', '## 2.', '## 3.')):
+                                ('docs/119-final-audio-deflate.md', 'ovl1', '## 2.', '## 3.'),
+                                ('docs/125-cleanup-ports-modes-hud.md', 'ovl1', '## 2.', '## 3.')):
         inside = beg is None
         for i, l in enumerate(_rd(src), 1):
             if beg is not None:
