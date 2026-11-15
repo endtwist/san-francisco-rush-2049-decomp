@@ -163,7 +163,9 @@ def main():
     manifest = {
         'tool': 'tools/refactor/rush-rewrite',
         'tool_commit': git('rev-parse', 'HEAD'),
-        'tool_source_dirty': bool(git('status', '--porcelain', '--', 'tools/refactor')),
+        'tool_source_dirty': bool(git('status', '--porcelain', '--', 'tools/refactor/src', 'tools/refactor/build.sh',
+                                      'tools/refactor/run.py', 'tools/refactor/gen_compdb.py',
+                                      'tools/refactor/objcmp.py')),
         'tool_binary_sha256': tool_sha,
         'tool_source_sha256': sha(os.path.join(HERE, 'src', 'rewrite.cpp')),
         'llvm_prefix': os.path.realpath(LLVM),

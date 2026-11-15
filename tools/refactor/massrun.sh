@@ -51,3 +51,13 @@ python3 "$HERE/run.py" --tree "$S/idem2/x/gamecore" --gate "$S/idem2/ref/gamecor
   echo "ungated objcmp: $(tail -1 "$S/ungated/run/objcmp.txt")"
   echo "gated objcmp:   $(tail -1 "$S/A/run/objcmp.txt")"
 } | tee "$S/summary.txt"
+# evidence for docs/131 (the rewritten trees themselves are not kept)
+if [ -n "${EVIDENCE:-}" ]; then
+  mkdir -p "$EVIDENCE"
+  cp "$S/summary.txt" "$EVIDENCE/summary.txt"
+  for r in ungated A B; do
+    sed "s|$S/||g" "$S/$r/run/manifest.json" > "$EVIDENCE/manifest_$r.json"
+  done
+  cp "$S/A/run/report.tsv" "$EVIDENCE/report.tsv"; cp "$S/A/run/gate.tsv" "$EVIDENCE/gate.tsv"
+  cp "$S/ungated/run/objcmp.tsv" "$EVIDENCE/objcmp_ungated.tsv"; cp "$S/A/run/objcmp.tsv" "$EVIDENCE/objcmp_gated.tsv"
+fi
