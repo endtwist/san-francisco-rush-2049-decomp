@@ -33,10 +33,10 @@ ${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=8014061A:1:01 name=scenery_off_
 ${ROOT}/tools/render/pairs/race_t2_a.bin.gz poke=8014061A:1:01 name=scenery_off_t2
 ${ROOT}/tools/render/pairs/race_t2_a.bin.gz poke=8012E700:4:00000000,8012E744:4:80000000 name=node_flags_poisoned_t2
 # ---- known-different: unported callees (not this lane) ----
-# front-end overlay functions (0x803Axxxx, menus) and results element 0x80104704
+# front-end overlay functions (0x803Axxxx, menus); results_a passes since batch 15 (0x80104704 ported, docs/105)
 ${ROOT}/tools/render/pairs/menu_after_start.bin.gz name=menu_after_start xfail
 ${ROOT}/tools/render/pairs/menu_tracksel.bin.gz name=menu_tracksel xfail
-${ROOT}/dumps/render/pairs/results_a.bin.gz name=results_a xfail
+${ROOT}/dumps/render/pairs/results_a.bin.gz name=results_a
 # ---- more perturbations (mutation survivors of tools/render/mutate_live.py) ----
 ${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801174B4:4:00000001 name=gstate_bit0_only
 ${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:4415FFF0 name=clock_599.999s

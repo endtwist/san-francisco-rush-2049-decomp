@@ -520,7 +520,7 @@ void mipsi_watchdog_install(void)
     setitimer(ITIMER_PROF, &it, NULL);
 }
 
-int mipsi_call(MipsCpu *c, uint32_t addr, uint64_t budget)
+static int mipsi_call_run(MipsCpu *c, uint32_t addr, uint64_t budget)
 {
     if (wd_limit_ticks < 0) mipsi_watchdog_install();
     if (!(&pp_fault_jmp && pp_fault_jmp)) mipsi_wd_gen++;   /* a driver-level (REF) run: new case */
@@ -576,3 +576,23 @@ int mipsi_call(MipsCpu *c, uint32_t addr, uint64_t budget)
 out:
     return c->fault ? -1 : 0;
 }
+
+/* batch 16 (docs/109 sec. 3): the ROM coverage of a run that FAULTED is not evidence (the oracle marks the line
+ * INVALID and compares nothing), so a run records into a private buffer that is OR-ed into mipsi_cov only when it
+ * returned normally or was stopped on purpose by a hook (fault 2, the oracles' stop=ADDR:N). */
+int mipsi_call(MipsCpu *c, uint32_t addr, uint64_t budget)
+{
+    uint8_t *keep = mipsi_cov;
+    uint32_t n = mipsi_cov_n;
+    uint8_t *tmp = (keep && n) ? calloc(n / 4 + 1, 1) : NULL;
+    if (tmp) mipsi_cov = tmp;
+    int rr = mipsi_call_run(c, addr, budget);
+    if (tmp) {
+        if (rr == 0 || c->fault == 2)
+            for (uint32_t i = 0; i < n / 4 + 1; i++) keep[i] |= tmp[i];
+        mipsi_cov = keep;
+        free(tmp);
+    }
+    return rr;
+}
+

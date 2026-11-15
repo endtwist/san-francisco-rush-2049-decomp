@@ -48,7 +48,7 @@
  * delay-slot moves before each jal): the C calls below pass (buffer[, player]); the register maps are the oracle
  * target's IPA field (test/fe10_t_ptcir.inc) and belong in gamecore/ported/test/ipa_maps.txt.
  *
- * fe10-mutate targets: cir_row,cir_models,cir_leave,cir_build,cir_layout,cir_setup,cir_screen,cir_unl,cir_s908,cir_s988,cir_sa28,cir_sae0 ; funcs: fe_cir_row_ok,fe_cir_models,follow_speed,fe_cir_leave,fe_cir_build,fe_cir_layout,fe_cir_setup,fe_cir_screen,lang,prof,txt,maxw,step_row,row_ok,unl_circuit_progress,fe_cir_str_908,fe_cir_str_988,fe_cir_str_a28,fe_cir_str_ae0,strcpy_,strcat_,sprintf_,str_ */
+ * fe10-mutate targets: cir_row,cir_models,cir_leave,cir_build,cir_layout,cir_setup,cir_screen,cir_unl,cir_s908,cir_s988,cir_sa28,cir_sae0 ; funcs: fe_cir_row_ok,fe_cir_models,follow_speed,fe_cir_leave,fe_cir_build,fe_cir_layout,fe_cir_setup,fe_cir_screen,lang,prof,txt,maxw,step_row,row_ok,fe_cir_unl_progress,fe_cir_str_908,fe_cir_str_988,fe_cir_str_a28,fe_cir_str_ae0,strcpy_,strcat_,sprintf_,str_ */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 #include <math.h>
@@ -221,7 +221,7 @@ void fe_cir_build(void)
 /* the circuit kinds offered from the progress record (+4 started, +8 circuits won, +9 race): kind 0 while
  * the race < the limit s8 0x80154640 and started; kind 1 = started; circuits won > 0 / >= 2 (attract only) /
  * == 3 unlock bytes of the tables 0x80150E88 / 0x80150DDC / 0x80150F7C; won == 2 outside attract hides kind 0 */
-void unl_circuit_progress(void)
+void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: gamecore/unlocks/cheats.c keeps an older, unshipped copy under the ROM name) */
 {
     const u32 v1 = pp_ld_u32(PROG);
     u32 v0 = (u32)(pp_ld_s8(v1 + 9) < pp_ld_s8(0x80154640u));
@@ -783,7 +783,7 @@ static PPRet t_build(const PPArg *a) { RET0; (void)a; fe_cir_build(); return r; 
 static PPRet t_layout(const PPArg *a) { RET0; (void)a; fe_cir_layout(); return r; }
 static PPRet t_setup(const PPArg *a) { RET0; (void)a; fe_cir_setup(); return r; }
 static PPRet t_screen(const PPArg *a) { RET0; (void)a; fe_cir_screen(); return r; }
-static PPRet t_unl(const PPArg *a) { RET0; (void)a; unl_circuit_progress(); return r; }
+static PPRet t_unl(const PPArg *a) { RET0; (void)a; fe_cir_unl_progress(); return r; }
 static PPRet t_s908(const PPArg *a) { RET0; fe_cir_str_908(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_s988(const PPArg *a) { RET0; fe_cir_str_988(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_sa28(const PPArg *a) { RET0; fe_cir_str_a28(a[0].v.i); return r; }

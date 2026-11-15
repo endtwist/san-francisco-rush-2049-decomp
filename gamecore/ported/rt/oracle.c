@@ -331,7 +331,8 @@ static int cpu_from_args(MipsCpu *c, const char *sig, const PPArg *a)
 /* ---- per-line options ----------------------------------------------------- */
 static char g_argmap[256];
 typedef struct { char k; uint32_t a; uint32_t v; } POp;
-static POp g_pops[64], g_pre[64];
+#define MAXPOPS 1024                /* batch 16: was 64, and longer lists were cut silently */
+static POp g_pops[MAXPOPS], g_pre[MAXPOPS];
 static int g_npops, g_npre;
 static char g_regs[512], g_pregs[512];
 /* ignore= ranges: tools/harvest/feed.py merges duplicates; more than ORACLE_MAX_IGN (or an
@@ -360,10 +361,13 @@ static int opt(const char *line, const char *key, char *out, size_t cap)
 }
 static int parse_ops(const char *line, const char *key, POp *ops)
 {
-    char buf[2048]; int n = 0;
+    static char buf[65536]; int n = 0;
     if (!opt(line, key, buf, sizeof buf)) return 0;
+    /* batch 16 (docs/108): a list that does not fit used to be cut silently, so the case tested another state */
+    if (strlen(buf) >= sizeof buf - 1) { fprintf(stderr, "oracle: %s list longer than %zu chars: %.80s...\n", key, sizeof buf - 1, line); exit(2); }
     char *save = NULL;
-    for (char *tok = strtok_r(buf, ",", &save); tok && n < 64; tok = strtok_r(NULL, ",", &save)) {
+    char *tok;
+    for (tok = strtok_r(buf, ",", &save); tok && n < MAXPOPS; tok = strtok_r(NULL, ",", &save)) {
         POp o; o.k = tok[0];
         char *q = strchr(tok, ':'); if (!q) continue;
         o.a = (uint32_t)strtoul(q + 1, &q, 16); if (*q != ':') continue;
@@ -371,6 +375,7 @@ static int parse_ops(const char *line, const char *key, POp *ops)
         else o.v = (uint32_t)strtoul(q + 1, 0, 16);
         ops[n++] = o;
     }
+    if (tok) { fprintf(stderr, "oracle: %s has more than %d edits: %.80s...\n", key, MAXPOPS, line); exit(2); }
     return n;
 }
 static void apply_ops(const POp *ops, int n)
@@ -385,8 +390,9 @@ static void apply_ops(const POp *ops, int n)
 /* poke=: coverage/3 ADDR:VAL[:b|h|w|f]  or  wave-2 0xADDR:SIZE:VAL[:COUNT:STRIDE] */
 static void apply_poke(const char *line)
 {
-    char buf[2048];
+    static char buf[65536];
     if (!opt(line, "poke=", buf, sizeof buf)) return;
+    if (strlen(buf) >= sizeof buf - 1) { fprintf(stderr, "oracle: poke= list longer than %zu chars: %.80s...\n", sizeof buf - 1, line); exit(2); }
     char *save = NULL;
     for (char *t = strtok_r(buf, ",", &save); t; t = strtok_r(NULL, ",", &save)) {
         char f[5][64]; int nf = 0;
@@ -619,7 +625,9 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
      * outcomes THIS state took (docs/059 sec. 12: evidence-directed contexts) */
     uint8_t *covtmp = NULL;
     if (!g_xf) {
-        if (g_sigs && s->st.ninsn > 0) covtmp = calloc((size_t)s->st.ninsn + 1, 1);
+        /* batch 16: always a private buffer, OR-ed into the function's coverage only when the REF run did not
+         * fault (an INVALID line compared nothing, so its branch outcomes are not evidence; docs/109 sec. 3) */
+        if (s->st.ninsn > 0) covtmp = calloc((size_t)s->st.ninsn + 1, 1);
         mipsi_cov = covtmp ? covtmp : s->st.cov; mipsi_cov_lo = s->st.addr; mipsi_cov_n = s->st.size;
     }
     if (g_rset) { memset(rs_used, 0, sizeof rs_used); rs_n = 0; mipsi_rd_hook = rs_hook;
@@ -644,8 +652,9 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
     g_brs[0] = 0;
     if (covtmp) {
         size_t o = 0;
+        int ref_ok = rr == 0 || (g_stop_addr && g_stopped);
         for (int k = 0; k < s->st.ninsn; k++) {
-            s->st.cov[k] |= covtmp[k];
+            if (ref_ok) s->st.cov[k] |= covtmp[k];
             if (s->st.isbr[k] && (covtmp[k] & 6) && o + 12 < sizeof g_brs)
                 o += (size_t)snprintf(g_brs + o, sizeof g_brs - o, "%s%x%s", o ? "," : "", k,
                                       (covtmp[k] & 6) == 6 ? "b" : (covtmp[k] & 2) ? "t" : "f");
@@ -1003,11 +1012,14 @@ int main(int argc, char **argv)
     }
     FILE *cf = fopen(casefile, "r");
     if (!cf) { fprintf(stderr, "cannot open %s\n", casefile); return 2; }
-    static char raw[8192], line[8192];
+    static char raw[131072], line[131072];
     int cases = 0, skipped = 0;
     long tot_pass = 0, tot_fail = 0, tot_invalid = 0;
     while (fgets(raw, sizeof raw, cf)) {
         g_lineno++;
+        if (!strchr(raw, '\n') && !feof(cf)) {   /* batch 16: a longer line used to be split into two cases */
+            fprintf(stderr, "oracle: %s line %d longer than %zu chars\n", casefile, g_lineno, sizeof raw - 2); return 2;
+        }
         if (raw[0] == '#' || raw[0] == '\n') continue;
         expand(raw, line, sizeof line);
         strip_comment(line);

@@ -252,8 +252,8 @@ static	0x8001061C	func_8001061C	VACUOUS	report:wave2/musyx	0	e	-
 static	0x80010628	func_80010628	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80010714	func_80010714	V2	report:wave2/musyx	0	e	-
 static	0x800107E0	func_800107E0	NOMUT	report:wave2/musyx	31	-	counter
-static	0x80010840	func_80010840	V1	report:wave2/musyx	28	-	counter
-static	0x800108E0	func_800108E0	V1	report:wave2/musyx	3	-	counter
+static	0x80010840	func_80010840	V2	report:wave2/musyx	28	-	counter
+static	0x800108E0	func_800108E0	V2	report:wave2/musyx	3	-	counter
 static	0x80010980	func_80010980	UNTESTED	report:wave2/musyx	0	e	-
 static	0x800109C0	func_800109C0	V3	report:wave2/musyx	3	-	counter
 static	0x80010A00	func_80010A00	VACUOUS	report:wave2/musyx	0	e	-
@@ -267,9 +267,9 @@ static	0x80010DD8	func_80010DD8	V3	report:wave2/musyx	31	-	counter
 static	0x80010E80	func_80010E80	VACUOUS	report:wave2/musyx	0	e	-
 static	0x80011074	func_80011074	V3	report:wave2/musyx	3	-	counter
 static	0x800110C4	func_800110C4	V3	report:wave2/musyx	3	-	counter
-static	0x80011104	func_80011104	V1	report:wave2/musyx	31	-	counter
+static	0x80011104	func_80011104	V3	report:wave2/musyx	31	-	counter
 static	0x8001144C	func_8001144C	V3	report:wave2/musyx	3	-	counter
-static	0x800114C0	func_800114C0	V1	report:wave2/musyx	31	-	counter
+static	0x800114C0	func_800114C0	V3	report:wave2/musyx	31	-	counter
 static	0x80011848	func_80011848	V1	report:wave2/musyx	3	-	counter
 static	0x80011894	func_80011894	NOMUT	report:wave2/musyx	368232	-	counter
 static	0x800118C0	func_800118C0	V3	report:wave2/musyx	368235	-	counter
@@ -314,7 +314,7 @@ static	0x8001467C	func_8001467C	V3	report:wave2/musyx	10071448	-	counter
 static	0x800146AC	func_800146AC	NOOUT	report:wave2/musyx	6	-	counter
 static	0x800146B4	func_800146B4	V3	report:wave2/musyx	103384	-	counter
 static	0x8001489C	func_8001489C	V3	report:wave2/musyx	13052	-	counter
-static	0x800148F8	func_800148F8	V1	report:wave2/musyx	1420	-	counter
+static	0x800148F8	func_800148F8	V3	report:wave2/musyx	1420	-	counter
 static	0x800149BC	func_800149BC	NOMUT	report:wave2/musyx	103384	-	counter
 static	0x800149DC	func_800149DC	V3	report:wave2/musyx	521	-	counter
 static	0x80014A04	func_80014A04	UNTESTED	report:wave2/musyx	0	e	-
@@ -385,7 +385,7 @@ static	0x80016F80	func_80016F80	V3	report:wave2/musyx	0	-	-
 static	0x80017018	func_80017018	V3	report:wave2/musyx	58934	-	counter
 static	0x80017040	func_80017040	V3	report:wave2/musyx	7371	-	counter
 static	0x80017108	func_80017108	V3	report:wave2/musyx	31	-	counter
-static	0x800171C0	func_800171C0	V1	report:wave2/musyx	31	-	counter
+static	0x800171C0	func_800171C0	V3	report:wave2/musyx	31	-	counter
 static	0x8001729C	func_8001729C	V3	report:wave2/musyx	41	-	counter
 static	0x8001734C	func_8001734C	V3	report:wave2/musyx	41	-	counter
 static	0x800173B4	func_800173B4	V3	report:wave2/musyx	96013	-	counter
@@ -397,8 +397,8 @@ static	0x800175A8	func_800175A8	NOMUT	report:wave2/musyx	31	-	counter
 static	0x800175B4	func_800175B4	V3	report:wave2/musyx	68	-	counter
 static	0x80017644	func_80017644	V3	report:wave2/musyx	89	-	counter
 static	0x80017720	func_80017720	V3	report:wave2/musyx	2761	-	counter
-static	0x800177EC	func_800177EC	V2	report:wave2/musyx	0	-	-
-static	0x80017824	func_80017824	V2	report:wave2/musyx	0	-	-
+static	0x800177EC	func_800177EC	NOMUT	report:wave2/musyx	0	-	-
+static	0x80017824	func_80017824	NOMUT	report:wave2/musyx	0	-	-
 static	0x8001785C	func_8001785C	V3	report:wave2/musyx	136	-	counter
 static	0x800178B0	func_800178B0	V3	report:wave2/musyx	68	-	counter
 static	0x80017D38	func_80017D38	V3	report:wave2/musyx	325472	-	counter
@@ -417,7 +417,7 @@ static	0x80018C2C	func_80018C2C	V3	report:wave2/musyx	0	-	-
 static	0x80018D00	func_80018D00	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80018D40	func_80018D40	V3	report:wave2/musyx	89	-	counter
 static	0x80018E2C	func_80018E2C	NOMUT	report:wave2/musyx	41	-	counter
-static	0x80018E6C	func_80018E6C	V2	report:wave2/musyx	6	-	counter
+static	0x80018E6C	func_80018E6C	V3	report:wave2/musyx	6	-	counter
 static	0x80018EB4	func_80018EB4	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80018F20	func_80018F20	V3	report:wave2/musyx	0	-	-
 static	0x80018FA4	func_80018FA4	NOMUT	report:wave2/musyx	0	-	-
@@ -425,7 +425,7 @@ static	0x80018FEC	func_80018FEC	V3	report:wave2/musyx	0	-	-
 static	0x8001906C	func_8001906C	NOMUT	report:wave2/musyx	0	-	-
 static	0x800190AC	func_800190AC	V3	report:wave2/musyx	0	-	-
 static	0x80019144	func_80019144	NOMUT	report:wave2/musyx	0	-	-
-static	0x80019194	func_80019194	V2	report:wave2/musyx	0	-	-
+static	0x80019194	func_80019194	V3	report:wave2/musyx	0	-	-
 static	0x80019370	func_80019370	NOMUT	report:wave2/musyx	0	-	-
 static	0x800193C8	func_800193C8	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80019420	func_80019420	UNTESTED	report:wave2/musyx	0	e	-
@@ -441,17 +441,17 @@ static	0x80019BE4	func_80019BE4	V3	report:wave2/musyx	0	-	-
 static	0x80019C8C	func_80019C8C	V3	report:wave2/musyx	0	-	-
 static	0x80019ED0	func_80019ED0	V3	report:wave2/musyx	103384	-	counter
 static	0x80019F48	func_80019F48	V3	report:wave2/musyx	0	-	-
-static	0x8001A270	func_8001A270	V2	report:wave2/musyx	103384	-	counter
+static	0x8001A270	func_8001A270	V3	report:wave2/musyx	103384	-	counter
 static	0x8001A5D8	func_8001A5D8	V3	report:wave2/musyx	3546841	-	counter
 static	0x8001A658	func_8001A658	V3	report:wave2/musyx	352379	-	counter
 static	0x8001B154	func_8001B154	V3	report:wave2/musyx	352379	-	counter
 static	0x8001B1D0	func_8001B1D0	V3	report:wave2/musyx	7371	-	counter
-static	0x8001B29C	func_8001B29C	V2	report:wave2/musyx	207871	-	counter
-static	0x8001B3A0	func_8001B3A0	V2	report:wave2/musyx	204311	-	counter
-static	0x8001B4A4	func_8001B4A4	V2	report:wave2/musyx	204840	-	counter
+static	0x8001B29C	func_8001B29C	V3	report:wave2/musyx	207871	-	counter
+static	0x8001B3A0	func_8001B3A0	V3	report:wave2/musyx	204311	-	counter
+static	0x8001B4A4	func_8001B4A4	V3	report:wave2/musyx	204840	-	counter
 static	0x8001B5F4	func_8001B5F4	VACUOUS	report:wave2/musyx	0	e	-
 static	0x8001B744	func_8001B744	NOMUT	report:wave2/musyx	0	-	-
-static	0x8001B7C0	func_8001B7C0	V2	report:wave2/musyx	326307	-	counter
+static	0x8001B7C0	func_8001B7C0	V3	report:wave2/musyx	326307	-	counter
 static	0x8001B8C4	func_8001B8C4	V3	report:wave2/musyx	99373	-	counter
 static	0x8001B968	func_8001B968	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001B9F8	func_8001B9F8	V3	report:wave2/musyx	629	-	counter
@@ -468,7 +468,7 @@ static	0x8001C77C	func_8001C77C	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001C7F4	func_8001C7F4	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001C860	func_8001C860	V3	report:wave2/musyx	0	-	-
 static	0x8001CC9C	func_8001CC9C	NOMUT	report:wave2/musyx	0	-	-
-static	0x8001CCC0	func_8001CCC0	V2	report:wave2/musyx	0	-	-
+static	0x8001CCC0	func_8001CCC0	NOMUT	report:wave2/musyx	0	-	-
 static	0x8001CCDC	func_8001CCDC	V3	report:wave2/musyx	0	-	-
 static	0x8001D084	func_8001D084	V3	report:wave2/musyx	0	-	-
 static	0x8001D0F0	func_8001D0F0	UNTESTED	report:wave2/musyx	0	e	-
@@ -490,7 +490,7 @@ static	0x8001DC08	func_8001DC08	V3	report:wave2/musyx	368263	-	counter
 static	0x8001DDE0	func_8001DDE0	V3	report:wave2/musyx	368263	-	counter
 static	0x8001E0C0	func_8001E0C0	NOMUT	report:wave2/musyx	31	-	counter
 static	0x8001E0D4	func_8001E0D4	EMPTY	report:wave2/musyx	3	-	counter
-static	0x8001E0E0	func_8001E0E0	V1	report:wave2/musyx	3546841	-	counter
+static	0x8001E0E0	func_8001E0E0	V3	report:wave2/musyx	3546841	-	counter
 static	0x8001E440	func_8001E440	V3	report:wave2/musyx	532707	-	counter
 static	0x8001E50C	func_8001E50C	V3	report:wave2/musyx	3546841	-	counter
 static	0x8001E688	func_8001E688	NOMUT	report:wave2/musyx	17128241	-	counter
@@ -500,9 +500,9 @@ static	0x8001E790	func_8001E790	V3	report:wave2/musyx	133	-	counter
 static	0x8001E7BC	func_8001E7BC	V3	report:wave2/musyx	1282195	-	counter
 static	0x8001E864	func_8001E864	V3	report:wave2/musyx	243052	-	counter
 static	0x8001E930	func_8001E930	V3	report:wave2/musyx	51864	-	counter
-static	0x8001E940	func_8001E940	V3	report:wave2/musyx	0	-	-
+static	0x8001E940	func_8001E940	V1	report:wave2/musyx	0	-	-
 static	0x8001E9A0	func_8001E9A0	NOMUT	report:wave2/musyx	22576	-	counter
-static	0x8001E9B0	func_8001E9B0	V1	report:wave2/musyx	31	-	counter
+static	0x8001E9B0	func_8001E9B0	V3	report:wave2/musyx	31	-	counter
 static	0x8001EAA0	func_8001EAA0	V3	report:wave2/musyx	3138922	-	counter
 static	0x8001EAEC	func_8001EAEC	V3	report:wave2/musyx	103384	-	counter
 static	0x8001EB10	func_8001EB10	V3	report:wave2/musyx	124704	-	counter
@@ -571,7 +571,7 @@ static	0x80021700	func_80021700	V3	report:wave2/musyx	0	-	-
 static	0x80021764	func_80021764	V3	report:wave2/musyx	31555	-	counter
 static	0x800217E4	func_800217E4	V3	report:wave2/musyx	103384	-	counter
 static	0x80021844	func_80021844	V3	report:wave2/musyx	124704	-	counter
-static	0x800218CC	func_800218CC	V2	report:wave2/musyx	31	-	counter
+static	0x800218CC	func_800218CC	V3	report:wave2/musyx	31	-	counter
 static	0x8002193C	func_8002193C	V3	report:wave2/musyx	151162	-	counter
 static	0x80021B9C	func_80021B9C	V3	report:wave2/musyx	119607	-	counter
 static	0x80021BC0	func_80021BC0	NOMUT	report:wave2/musyx	20947	-	counter
@@ -586,7 +586,7 @@ static	0x80021F68	func_80021F68	V3	report:wave2/musyx	0	-	-
 static	0x80021F84	func_80021F84	V3	report:wave2/musyx	0	-	-
 static	0x80022160	func_80022160	V3	report:wave2/musyx	0	-	-
 static	0x80022324	func_80022324	V3	report:wave2/musyx	0	-	-
-static	0x800223D0	func_800223D0	V2	report:wave2/musyx	9932	-	counter
+static	0x800223D0	func_800223D0	V3	report:wave2/musyx	9932	-	counter
 static	0x8002243C	func_8002243C	V3	report:wave2/musyx	17192	-	counter
 static	0x8002245C	func_8002245C	V3	report:wave2/musyx	6804	-	counter
 static	0x800224B0	func_800224B0	V3	report:wave2/musyx	0	-	-
@@ -774,7 +774,7 @@ game	0x80091C04	scheduler_recv	V3	report:wave1	252869	-	counter
 game	0x80091CA4	entity_transform_calc	V3	report:wave1	2204174	-	counter
 game	0x80091E5C	client_sync	V3	report:wave1	140939	-	counter
 game	0x80091F34	entity_hierarchy_update	V3	report:wave1	0	a	-
-game	0x80091FBC	func_80091FBC	V3	report:wave1	801052	-	counter
+game	0x80091FBC	func_80091FBC	V1	report:wave1	801052	-	counter
 game	0x8009211C	func_8009211C	V3	report:wave1	793280	-	counter
 game	0x80092278	func_80092278	V3	report:wave1	6312	-	counter
 game	0x80092360	entity_flags_apply	V3	report:wave1	2093	-	counter
@@ -871,7 +871,7 @@ game	0x800974EC	audio_task_complete	V3	report:wave1	545	-	counter
 game	0x8009768C	func_8009768C	EMPTY	report:wave1	0	a	-
 game	0x80097694	func_80097694	V3	report:wave1	3607719	-	counter
 game	0x80097798	audio_frame_sync	V3	lane:docs/096-lane-b-evidence.md:87	2909	-	counter
-game	0x800979A0	func_800979A0	V3	report:wave2/loop	70	-	counter
+game	0x800979A0	func_800979A0	V1	report:wave2/loop	70	-	counter
 game	0x80097AC4	func_80097AC4	EMPTY	report:wave1	0	a	-
 game	0x80097ACC	func_80097ACC	EMPTY	report:wave1	0	a	-
 game	0x80097AD4	func_80097AD4	EMPTY	report:wave1	0	a	-
@@ -1002,7 +1002,7 @@ game	0x800A553C	func_800A553C	V3	report:wave1	0	a	-
 game	0x800A5560	func_800A5560	NOMUT	report:wave1	0	a	-
 game	0x800A557C	func_800A557C	V2	report:wave1	5835	-	counter
 game	0x800A5744	exhaust_smoke_effect	V3	report:wave1	1945	-	counter
-game	0x800A5908	arb_rate_set	V2	report:wave2/loop	1945	-	counter
+game	0x800A5908	arb_rate_set	V3	report:wave2/loop	1945	-	counter
 game	0x800A5A40	func_800A5A40	V2	report:wave2/loop	1005	-	counter
 game	0x800A5B3C	func_800A5B3C	V3	report:wave1	86	-	counter
 game	0x800A5BB0	func_800A5BB0	EMPTY	report:wave1	0	a	-
@@ -1056,7 +1056,7 @@ game	0x800AA454	car_reset_position	V3	report:wave1	124	-	counter
 game	0x800AA708	car_spawn_at_checkpoint	V3	report:wave1	3	-	counter
 game	0x800AAB34	func_800AAB34	EMPTY	report:wave1	0	a	-
 game	0x800AAB3C	func_800AAB3C	V3	report:wave1	3	-	counter
-game	0x800AAE68	car_angular_velocity_clamp	V1	report:wave1	3	-	counter
+game	0x800AAE68	car_angular_velocity_clamp	V3	report:wave1	3	-	counter
 game	0x800AB18C	func_800AB18C	V3	report:wave1	112927	-	counter
 game	0x800AB528	func_800AB528	NOMUT	report:wave1	0	a	-
 game	0x800AB53C	func_800AB53C	V3	report:wave1	0	-	-
@@ -1126,7 +1126,7 @@ game	0x800B0C48	audio_frame_update	V3	report:wave2/musyx	386	-	counter
 game	0x800B0EA0	func_800B0EA0	V3	report:wave2/musyx	39652	-	counter
 game	0x800B0F60	func_800B0F60	EMPTY	report:wave1	0	a	-
 game	0x800B0F68	sound_bank_load	V3	report:wave1	489	-	counter
-game	0x800B10D4	sound_bank_unload	V2	report:wave2/musyx	431	-	counter
+game	0x800B10D4	sound_bank_unload	V3	report:wave2/musyx	431	-	counter
 game	0x800B15B4	music_seq_load	V3	report:wave2/musyx	431	-	counter
 game	0x800B1B48	music_control	V3	report:wave2/musyx	71	-	counter
 game	0x800B1F28	func_800B1F28	EMPTY	report:wave1	0	a	-
@@ -1498,7 +1498,7 @@ game	0x800D5828	func_800D5828	V3	report:wave1	421	-	counter
 game	0x800D588C	player_state_clear	V3	report:wave1	0	a	-
 game	0x800D58C4	func_800D58C4	EMPTY	report:wave1	0	a	-
 game	0x800D58CC	records_screen	V3	report:wave2/ui	65	-	counter
-game	0x800D5A04	func_800D5A04	V3	report:wave2/loop	2	-	counter
+game	0x800D5A04	func_800D5A04	V1	report:wave2/loop	2	-	counter
 game	0x800D5BB0	best_times_display	V3	report:wave2/world	199	-	counter
 game	0x800D5C90	high_scores_display	V3	report:wave1	3625	-	counter
 game	0x800D5E64	func_800D5E64	V3	report:wave2/world	479	-	counter
@@ -1545,7 +1545,7 @@ game	0x800DC080	func_800DC080	V3	report:wave1	455	-	counter
 game	0x800DC120	func_800DC120	V3	report:wave1	1	-	counter
 game	0x800DC1AC	func_800DC1AC	V3	report:wave1	11	-	counter
 game	0x800DC248	championship_standings	V2	report:wave1	0	-	-
-game	0x800DC3F8	tournament_trophy_award	V2	report:wave1	1	-	counter
+game	0x800DC3F8	tournament_trophy_award	V1	report:wave1	1	-	counter
 game	0x800DC57C	func_800DC57C	V3	report:wave1	0	-	-
 game	0x800DC628	func_800DC628	V3	report:wave1	1	-	counter
 game	0x800DC720	sound_handles_array_clear	V3	report:wave1	173	-	counter
@@ -1633,7 +1633,7 @@ game	0x800E6AF0	func_800E6AF0	EMPTY	report:wave1	0	a	-
 game	0x800E6AF8	race_sim_step	V3	lane:gamecore/race/STATUS.md:23	206231	-	counter
 game	0x800E7030	func_800E7030	EMPTY	report:wave1	0	a	-
 game	0x800E7038	func_800E7038	V1	report:wave2/ui	56	-	counter
-game	0x800E7134	func_800E7134	V3	report:wave2/ui	368292	-	counter
+game	0x800E7134	func_800E7134	V2	report:wave2/ui	368292	-	counter
 game	0x800E73D8	func_800E73D8	V3	lane:docs/096-lane-b-evidence.md:90	368292	-	counter
 game	0x800E762C	func_800E762C	V3	report:wave2/world	49	-	counter
 game	0x800E7710	func_800E7710	V3	report:wave1	28	-	counter
@@ -1688,7 +1688,7 @@ game	0x800EE820	effect_spawn	V3	report:wave1	28	-	counter
 game	0x800EE88C	collision_check_thunk	NOMUT	report:wave1	0	a	-
 game	0x800EE8AC	func_800EE8AC	EMPTY	report:wave1	0	a	-
 game	0x800EE8B4	world_effect_update	V1	report:wave2/world	0	a	-
-game	0x800EEA7C	game_late_init	V1	report:wave2/loop	28	-	counter
+game	0x800EEA7C	game_late_init	V3	report:wave2/loop	28	-	counter
 game	0x800EEDB0	emitter_update	V3	report:wave2/world	77906	-	counter
 game	0x800EF288	func_800EF288	V1	report:wave2/loop	77906	-	counter
 game	0x800EF5B0	func_800EF5B0	V3	report:wave1	31379	-	counter
@@ -1698,7 +1698,7 @@ game	0x800EFEA8	dust_cloud_effect	V3	report:wave2/world	106109	-	counter
 game	0x800F0100	skid_mark_render	V1	report:wave2/world	98417	-	counter
 game	0x800F0674	func_800F0674	V1	report:wave1	189	-	counter
 game	0x800F084C	func_800F084C	V3	report:wave1	9	-	counter
-game	0x800F0914	func_800F0914	V1	report:wave2/loop	15	-	counter
+game	0x800F0914	func_800F0914	V3	report:wave2/loop	15	-	counter
 game	0x800F0F44	func_800F0F44	V1	report:wave2/loop	0	-	-
 game	0x800F1114	func_800F1114	V3	report:wave1	15	-	counter
 game	0x800F1210	func_800F1210	V1	report:wave2/loop	35	-	counter
@@ -1810,7 +1810,7 @@ game	0x800FF298	game_results_render	V3	report:wave2/world	1310	-	counter
 game	0x800FF724	game_results_input	V1	report:wave2/ui	0	-	-
 game	0x800FFDE8	game_results_exit	V1	report:wave2/loop	0	-	-
 game	0x80100564	func_80100564	V2	report:wave2/loop	0	-	-
-game	0x80100B8C	func_80100B8C	V3	report:wave2/world	21709	-	counter
+game	0x80100B8C	func_80100B8C	V1	report:wave2/world	21709	-	counter
 game	0x80100D24	func_80100D24	NOOUT	report:wave1	73428	-	counter
 game	0x80100D30	callback_init	V3	report:wave1	0	-	-
 game	0x80100D5C	func_80100D5C	V3	report:wave2/world	128553	-	counter
@@ -1847,7 +1847,7 @@ game	0x80109468	func_80109468	V1	report:wave1	69404	-	counter
 game	0x80109A60	func_80109A60	V1	report:wave1	555232	-	counter
 game	0x80109F54	func_80109F54	V1	report:wave2/world	69404	-	counter
 game	0x8010A53C	func_8010A53C	V3	report:wave2/loop	4180	-	counter
-game	0x8010A7A4	func_8010A7A4	V2	report:wave2/loop	13762	-	counter
+game	0x8010A7A4	func_8010A7A4	V3	report:wave2/loop	13762	-	counter
 game	0x8010A8D0	func_8010A8D0	V1	report:wave2/ui	1935	-	counter
 game	0x8010AEAC	func_8010AEAC	V1	report:wave2/ui	1935	-	counter
 game	0x8010B520	func_8010B520	EMPTY	report:wave1	0	a	-
