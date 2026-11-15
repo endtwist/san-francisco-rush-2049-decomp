@@ -173,7 +173,8 @@ export function mergeSettings(base: RoomSettings, patch: Record<string, unknown>
   const known = new Set(Object.keys(DEFAULT_SETTINGS));
   for (const k of Object.keys(patch)) if (!known.has(k)) throw bad('unknown_setting', `unknown setting ${k}`);
   if (patch.mode !== undefined) {
-    if (typeof patch.mode !== 'string' || !(patch.mode in MODES))
+    if (typeof patch.mode !== 'string' || !Object.hasOwn(MODES, patch.mode))
+      // not `in`: 'toString' / '__proto__' are in every object
       throw bad('bad_mode', `mode must be one of ${Object.keys(MODES).join(', ')}`);
     s.mode = patch.mode as Mode;
   }
@@ -206,6 +207,8 @@ function checkRoomId(id: string) {
 
 export function normaliseCode(raw: unknown): string {
   if (typeof raw !== 'string') throw bad('bad_code', 'code must be a string');
+  // ASCII before upper-casing (toUpperCase maps some non-ASCII letters to ASCII ones, e.g. 'ﬀ' -> 'FF')
+  if (!/^\s*[A-Za-z0-9]+\s*$/.test(raw)) throw bad('bad_code', 'room codes are 6 characters');
   const c = raw.trim().toUpperCase();
   if (!CODE_RE.test(c)) throw bad('bad_code', 'room codes are 6 characters');
   return c;
@@ -733,7 +736,7 @@ export function parseListFilter(q: URLSearchParams): ListFilter {
   const f: ListFilter = { limit: 50 };
   const mode = q.get('mode');
   if (mode) {
-    if (!(mode in MODES)) throw bad('bad_mode', 'unknown mode');
+    if (!Object.hasOwn(MODES, mode)) throw bad('bad_mode', 'unknown mode');
     f.mode = mode as Mode;
   }
   const track = q.get('track');

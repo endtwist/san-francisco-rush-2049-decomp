@@ -3,6 +3,7 @@ import { makeContext, type Ctx } from '../lib/server/context.js';
 import { HttpError } from '../lib/server/http.js';
 import { MemoryStore } from '../lib/server/memory-store.js';
 import { cleanName, isBlocked } from '../lib/server/names.js';
+import { DEFAULT_SETTINGS, mergeSettings, normaliseCode, parseListFilter } from '../lib/server/rooms.js';
 import { UpstashStore } from '../lib/server/upstash-store.js';
 import { Player, inProcess } from './helpers/client.js';
 
@@ -51,9 +52,25 @@ describe('names', () => {
       'F U C K',
       'SH1T',
       'N4ZI',
+      'A\0B', // NUL
+      'A\nB',
+      'A\tB',
+      'A\u0007B', // control character
+      'A\u200bB', // zero-width space
+      'A\u00a0B', // no-break space
+      'RACER😀',
+      'straße', // 'ß'.toUpperCase() is 'SS': would pass the ASCII check after upper-casing
+      'ıce', // dotless i upper-cases to 'I'
+      'ﬀ', // ligature upper-cases to 'FF'
+      'ＲＡＣＥＲ', // full-width letters
+      'Х' + 'ELLO', // Cyrillic Kha, looks like X
     ]) {
       expect(() => cleanName(bad, 12), bad).toThrow(HttpError);
     }
+    expect(() => cleanName('X'.repeat(20), 20, 'room_name')).not.toThrow();
+    expect(() => cleanName('X'.repeat(21), 20, 'room_name')).toThrow(HttpError);
+    expect(() => cleanName(42, 12)).toThrow(HttpError);
+    expect(() => cleanName(['RACER'], 12)).toThrow(HttpError);
     expect(isBlocked('GRAPE')).toBe(false);
     expect(isBlocked('COCKPIT')).toBe(false);
   });
@@ -460,5 +477,27 @@ describe('Upstash REST store', () => {
     const c2 = makeContext({ env: { KV_REST_API_URL: 'https://x.upstash.io', KV_REST_API_TOKEN: 't' } });
     expect(c2.store.kind).toBe('upstash');
     expect(makeContext({ env: {} }).store.kind).toBe('memory');
+  });
+});
+
+describe('input validation', () => {
+  it('rejects inherited property names as a mode (settings and browse filter)', () => {
+    for (const m of ['toString', '__proto__', 'constructor', 'hasOwnProperty']) {
+      expect(() => mergeSettings(DEFAULT_SETTINGS, { mode: m }), m).toThrow(HttpError);
+      expect(() => parseListFilter(new URLSearchParams({ mode: m })), m).toThrow(HttpError);
+    }
+    expect(mergeSettings(DEFAULT_SETTINGS, { mode: 'circuit' }).mode).toBe('circuit');
+  });
+  it('rejects unknown settings keys, including __proto__ from JSON', () => {
+    expect(() => mergeSettings(DEFAULT_SETTINGS, JSON.parse('{"__proto__": {"laps": 9}}'))).toThrow(
+      HttpError,
+    );
+    expect(() => mergeSettings(DEFAULT_SETTINGS, { colourScheme: 1 })).toThrow(HttpError);
+  });
+  it('accepts room codes in ASCII only, before upper-casing', () => {
+    expect(normaliseCode(' abc234 ')).toBe('ABC234');
+    for (const c of ['ﬀﬀﬀ', 'ABC\u0000EF', 'ＡＢＣ１２３', 'abcd ef', 'ABC12']) {
+      expect(() => normaliseCode(c), c).toThrow(HttpError);
+    }
   });
 });

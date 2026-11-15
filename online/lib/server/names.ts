@@ -7,6 +7,9 @@
 import { bad } from './http.js';
 
 export const NAME_CHARSET = /^[A-Z0-9 .\-!?]+$/;
+/** what a client may send: the same set with lower case (checked BEFORE upper-casing: JavaScript's toUpperCase
+ * turns some non-ASCII letters into ASCII ones, e.g. 'ß' -> 'SS', 'ı' -> 'I', 'ﬀ' -> 'FF') */
+const INPUT_CHARSET = /^[A-Za-z0-9 .\-!?]+$/;
 export const PLAYER_NAME_MAX = 12;
 export const ROOM_NAME_MAX = 20;
 
@@ -58,8 +61,11 @@ export function isBlocked(name: string): boolean {
 /** Validate and normalise a name; throws a 400 with a specific code. */
 export function cleanName(raw: unknown, max: number, what = 'name'): string {
   if (typeof raw !== 'string') throw bad(`${what}_required`, `${what} must be a string`);
+  // ASCII only, checked on the raw input: no NUL / control characters / newlines / emoji / look-alikes, and the
+  // length below counts exactly the characters everyone will see
+  if (raw.length < 1 || raw.length > max) throw bad(`${what}_length`, `${what} must be 1-${max} characters`);
+  if (!INPUT_CHARSET.test(raw)) throw bad(`${what}_charset`, `${what} may only use A-Z 0-9 space . - ! ?`);
   const n = raw.toUpperCase();
-  if (n.length < 1 || n.length > max) throw bad(`${what}_length`, `${what} must be 1-${max} characters`);
   if (!NAME_CHARSET.test(n)) throw bad(`${what}_charset`, `${what} may only use A-Z 0-9 space . - ! ?`);
   if (n !== n.trim() || n.includes('  '))
     throw bad(`${what}_spaces`, `${what} may not start or end with a space or contain double spaces`);
