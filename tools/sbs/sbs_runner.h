@@ -105,8 +105,21 @@ static uint32_t sbs_st_before(int q, uint32_t k)
     while (lo < hi) { uint32_t m = (lo + hi) / 2; if (sbs_stidx[q][m] < k) lo = m + 1; else hi = m; }
     return lo;
 }
+/* the emulator's AI buffer starts (osAiSetNextBuffer of the AI thread, "8000BE70" in sync.txt; sbs_ai_len) */
+static uint32_t *sbs_ai_idx, sbs_ai_n, sbs_ai_b;
 static int sbs_st_behind(uint32_t k)
 {
+    /* the AI buffer starts the emulator made before sequence point k must have been made here too
+     * (docs/115): the emulator's game thread reaches a point somewhere inside its VI field, the host's at
+     * the field start; AI interrupts (in-field events) before the point then still have to pass here.
+     * SBS_SYNC_AI=0: off */
+    static int ai_on = -1;
+    if (ai_on < 0) { const char *e = getenv("SBS_SYNC_AI"); ai_on = !e || e[0] != '0'; }
+    if (ai_on && sbs_ai_n) {
+        uint32_t lo = 0, hi = sbs_ai_n;
+        while (lo < hi) { uint32_t m = (lo + hi) / 2; if (sbs_ai_idx[m] < k) lo = m + 1; else hi = m; }
+        if (sbs_ai_b < lo) return 1;
+    }
     for (int q = 0; q < SBS_NSTREAM; q++) {
         if (q == 2) {   /* pad reads are matched by field (see sbs_sync_point): only this field's read counts */
             uint32_t s2 = sbs_stdone[q], f = boot_os_field();
@@ -480,7 +493,6 @@ static int sbs_arg(int argc, char **argv, int i)
  * "8000BE70 vi n thread togo"); end = start + the duration above, mapped onto the host's fields
  * (781250 counts each). Without those entries: only the duration. SBS_AI_EMU=0: off. */
 extern u32 gc_ai_dacrate;
-static uint32_t *sbs_ai_idx, sbs_ai_n, sbs_ai_b;
 static u64 sbs_ai_len(u32 len, u64 now, u64 dflt)
 {
     u32 clock = (u32)pp_ld_s32(0x8002C368u);              /* osViClock */
@@ -497,7 +509,7 @@ static u64 sbs_ai_len(u32 len, u64 now, u64 dflt)
     if (b < sbs_ai_n) {
         const SbsSync *e = &sbs_sync[sbs_ai_idx[b]];
         u64 togo = e->aux > delay ? delay : e->aux;
-        u64 start = (u64)(e->vi + 1u) * 781250u - (togo * 781250u + delay / 2) / delay;
+        u64 start = BOOT_COUNT0 + (u64)(e->vi + 1u) * 781250u - (togo * 781250u + delay / 2) / delay;
         u64 end = start + dur;
         r = end > now ? end - now : 1;
     }

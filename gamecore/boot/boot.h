@@ -60,6 +60,12 @@ void boot_os_spin(void);
 /* the idle thread's `b .` loop: the host hardware clock (never returns) */
 void boot_os_idle(void) __attribute__((noreturn));
 u32  boot_os_field(void);            /* VI retraces since power-on */
+/* COUNT at power-on of the game (0x80000400): the PIF boot and the IPL3 (checksum, 1 MB copy) have run
+ * by then. Emulator (tools/sbs m64sbs, SBS_CALLS): osInitialize at COUNT 6405067 in its VI 0, VI fields
+ * of 811092 counts there; in the host's 781250-count fields that is 6405067 * 781250 / 811092. Field k
+ * of the host starts at COUNT = BOOT_COUNT0 + k * 781250. It decides when osContInit's 500 ms power-on
+ * wait (osGetTime < 0x0165A0BC) ends: field 22 instead of 30 (docs/115). */
+#define BOOT_COUNT0 6169409ull
 /* thread t's (0: the running one) scheduling priority, host-side only (RDRAM untouched) */
 void boot_os_set_host_pri(u32 t, s32 pri);
 /* the next hardware event if it is not the VI retrace (0: nothing done) */

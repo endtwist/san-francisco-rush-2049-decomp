@@ -35,6 +35,10 @@
  *   3. the next of: COUNT == COMPARE (timer), the end of the AI buffer playing
  *      (AI interrupt, OS_EVENT_AI), the VI retrace (1/60 s: CPU count +=
  *      781250, 46.875 MHz / 60)
+ * COUNT does not start at 0 with the game: the PIF / IPL3 boot ran before
+ * 0x80000400, so field 0 starts at COUNT = BOOT_COUNT0 (boot.h, docs/115).
+ * osGetTime counts from there, which decides whether osContInit waits for
+ * its 500 ms power-on deadline (it does, here and on the N64, until ~field 22).
  * Events go through __osEventStateTab on the mirror exactly like the N64
  * exception handler (shims pp_shim_post_event).
  */
@@ -91,7 +95,8 @@ static pthread_cond_t g_done_cv = PTHREAD_COND_INITIALIZER;
 static int g_stop, g_stopped_rc;
 static const BootConfig *g_cfg;
 static u32 g_field;                    /* VI retraces since power-on */
-static u64 g_count;                    /* CPU count register (46.875 MHz) */
+static u64 g_count = BOOT_COUNT0;      /* CPU count register (46.875 MHz); field k starts at
+                                        * BOOT_COUNT0 + k * 781250 (boot.h, docs/115) */
 
 /* pending hardware completions */
 static u32 g_sp_task, g_sp_type;       /* started task (OSTask address), 0 none */
@@ -344,7 +349,7 @@ static void hw_step(void)
         post_event(5 /* OS_EVENT_SI */);
     } else {
         /* the next of: COUNT reaches COMPARE (timer interrupt), VI retrace */
-        u64 next_vi = (u64)(g_field + 1) * 781250u;
+        u64 next_vi = BOOT_COUNT0 + (u64)(g_field + 1) * 781250u;
         u32 to_cmp = g_compare - (u32)g_count;
         if (g_ai_n && g_ai_end <= next_vi && (!g_compare_armed || to_cmp == 0 || g_ai_end <= g_count + to_cmp)) {
             if (g_ai_end > g_count) g_count = g_ai_end;
@@ -378,7 +383,7 @@ void boot_os_spin(void) { hw_step(); }
 int boot_os_spin_in_field(void)
 {
     if (!g_sp_pending && !g_dp_pending && !g_si_pending) {
-        u64 next_vi = (u64)(g_field + 1) * 781250u;
+        u64 next_vi = BOOT_COUNT0 + (u64)(g_field + 1) * 781250u;
         u32 to_cmp = g_compare - (u32)g_count;
         int ai = g_ai_n && g_ai_end <= next_vi;
         int cmp = g_compare_armed && to_cmp != 0 && g_count + to_cmp <= next_vi;
@@ -402,7 +407,7 @@ void boot_os_idle(void)
 static void vi_retrace(void)
 {
     g_field++;
-    g_count = (u64)g_field * 781250u;
+    g_count = BOOT_COUNT0 + (u64)g_field * 781250u;
     post_event(7 /* OS_EVENT_VI */);
     if (g_cfg && g_cfg->hooks.retrace && g_cfg->hooks.retrace(g_cfg->hooks.user, g_field)) g_stop = 1;
 }
