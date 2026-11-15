@@ -61,7 +61,8 @@ unreleased courses found on the arcade Special and Tournament Edition disks (`as
 
 ## What's next
 
-Every live function is done. Next, this faithful port is frozen as the reference version. A separate
+Every live function is done, and this faithful port is frozen as the reference version (git tag
+`reference-v1`). A separate
 updated version follows, with readable data structures (`docs/121`), support for 16 players and
 online play (`docs/101`).
 

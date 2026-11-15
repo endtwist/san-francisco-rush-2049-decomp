@@ -466,3 +466,11 @@ other-thread option `spin=` (docs/118), and their rows stay in hwonly_proposed.t
 - The apps run the same ports as the headless runner on the boot path.
 - `reachmap.py report` applies the shipped-port audit (tools/gate/shipped.sh) by default and exits 1 on any
   non-reviewed finding.
+
+### Reference version frozen (2026-11-15)
+
+Every live function is done (1664 of 1664: V3 or an approved done class, shipped code only, docs/126-128), with
+all suites and gates passing. The faithful port is frozen as the **reference version**: git tag `reference-v1`.
+From here `gamecore/` changes only for bug fixes found later (each with its own evidence, then carried into the
+updated version). The updated version (refactor, 16 players, online, input prompts) is built in a new `game/`
+tree in this repo, per docs/121 (owner, 2026-11-15: layout "fine for now"; naming per docs/121 sec. 2.5).

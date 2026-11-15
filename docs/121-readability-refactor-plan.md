@@ -173,8 +173,8 @@ block, done once phase 2's exit criterion is met everywhere.
 
 ## 8. Decisions for the owner
 
-1. The updated version lives in the same repo as a second tree `game/` (sec. 3)? Recommended, because the
-   differential gates need both builds side by side.
+1. ~~Repo layout~~ decided (owner, 2026-11-15, "fine for now"): same repo, frozen reference in `gamecore/`
+   (tag `reference-v1`), updated version in a new `game/` tree (sec. 3).
 2. ~~Naming policy~~ decided (owner, 2026-11-15): rushtherock names where the function or field corresponds (sec. 2.5).
 
 ## 9. Updated-version feature queued: controller-matched button prompts (owner request 2026-11-15)
