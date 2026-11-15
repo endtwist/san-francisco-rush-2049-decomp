@@ -16,3 +16,4 @@ R(dispmode, return run_entry(fe10_ptpak_entries, 0x80001E58u, a))
 /* final pass lane H (docs/117) */
 R(pakdnext, return run_entry(fe10_ptpak_entries, 0x800A1C6Cu, a))
 R(pakdmark, return run_entry(fe10_ptpak_entries, 0x800A1DD4u, a))
+R(paktdd, return run_entry(fe10_ptpak_entries, 0x800A1F18u, a))

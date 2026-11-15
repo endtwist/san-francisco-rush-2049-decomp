@@ -240,3 +240,46 @@ for _c in _dcaps(0x800A2378)[:6:3]:
         for _set in (1, 0, 0x100):
             dcase('pakdmark', _c, args=[_HP, _a1, _a2, _set], pokes=_bits([0x5A, 0xA5, 0xFF, 0, 0x81, 0x3C, 0xC3, 0, 0xFF, 0x00, 0xFF]),
                   note='mark %X+%X set=%X' % (_a1 - _buf, _a2, _set))
+# 0x800A1F18 track_data_decompress (the note flush; a2 = handle, mode at the caller's sp+4): same bases. osPfsReadWriteFile
+# 0x8000AEC4 (SI hardware) is jumped to a 7-word routine in free RDRAM 0x807F3440 that returns the word at 0x807F3490 and
+# then clears it (an error first, success on the retry) and records its offset / length arguments; the error callback
+# *0x80144008 is pointed at a routine 0x807F3400 that copies the byte 0x807F3480 into the retry byte (*(sp+0x10)), clears
+# 0x807F3480 and records its a0 / a1. Both routines run on both sides (the C port reaches them through pp_call).
+_RW = [0x3C09807F, 0x8D223490, 0xAD203490, 0x8FAA0010, 0xAD2A3494, 0xAD2734A8, 0x03E00008, 0x00000000]
+_CB = [0x3C09807F, 0x812A3480, 0x8FA80010, 0xA10A0000, 0xA1203480, 0xAD243484, 0xAD253488, 0x03E00008, 0x00000000]
+_JRW = [(0x8000AEC4, 4, 0x081FCD10), (0x8000AEC8, 4, 0)]
+_CODE = [(0x807F3440 + 4 * i, 4, w) for i, w in enumerate(_RW)] + [(0x807F3400 + 4 * i, 4, w) for i, w in enumerate(_CB)] + _JRW
+for _c in _dcaps(0x800A2378)[:6:3]:
+    _o = _cap32(_c, _HP)
+    if not _o:
+        continue
+    _buf = _cap32(_c, _cap32(_c, _o + 0x48))
+    _bm = _buf + 0x900
+    _dirty = 0x80144030 + 0x85
+    _base = _CODE + [(0x80144008, 4, 0x807F3400), (_dirty, 1, 1)]
+
+    def _bits(bs):
+        return [(_bm + i, 1, v) for i, v in enumerate(bs)]
+    dcase('paktdd', _c, args=[0, 0], pokes=_base, note='no handle: 1')
+    dcase('paktdd', _c, args=[_HP, 0], pokes=_base + [(_dirty, 1, 0)], note='note not dirty: 1')
+    dcase('paktdd', _c, args=[_HP, 0], pokes=_base + _bits([0] * 9), note='dirty, bitmap clean: clears, 1')
+    for _bs in ([0x01] + [0] * 8, [0x0F, 0, 0x30, 0, 0, 0, 0, 0, 0xC0], [0xFF] * 9):
+        for _m in (0, 1):
+            dcase('paktdd', _c, args=[_HP, _m], pokes=_base + _bits(_bs) + [(0x807F3490, 4, 0)],
+                  note='runs %s written, mode %d' % (''.join('%02X' % b for b in _bs), _m))
+    for _e in (1, 2, 5, 11, -1):
+        for _m in (0, 1, 0x80):
+            for _rt in (0, 1):
+                dcase('paktdd', _c, args=[_HP, _m], pokes=_base + _bits([0x03, 0, 0, 0x80] + [0] * 5) + [(0x807F3490, 4, _e), (0x807F3480, 1, _rt)],
+                      note='write error %d, mode %X, callback retry %d' % (_e, _m, _rt))
+    # the status bytes the error path tests (record +6 no pak, +1 / +9), lock queue not yet created
+    for _p6, _p1, _p9 in ((1, 0, 0), (0, 1, 0), (0, 1, 1), (0, 0, 1), (0, 0, 0)):
+        dcase('paktdd', _c, args=[_HP, 0], pokes=_base + _bits([0x01] + [0] * 8) + [(0x807F3490, 4, 3), (0x80144036, 1, _p6),
+              (0x80144031, 1, _p1), (0x80144039, 1, _p9), (0x80144030 + 0x74, 4, 0xA5A5A5A5)],
+              note='write error 3, mode 0, record +6 %d +1 %d +9 %d' % (_p6, _p1, _p9))
+    dcase('paktdd', _c, args=[_HP, 0], pokes=_base + _bits([0x01] + [0] * 8) + [(0x807F3490, 4, 4), (0x8011194C, 1, 0)],
+          note='write error 4, lock queue not created')
+    # controller 2 / note 1
+    dcase('paktdd', _c, args=[_HP, 0], pokes=_base + _bits([0x10, 0]) + [(_o + 0x10, 1, 2), (_o + 0x11, 1, 1),
+          (0x80144030 + 0x304 * 2 + 0x28 + 0x85, 1, 1), (0x80144030 + 0x304 * 2 + 0x28 + 0x88, 2, 2), (0x807F3490, 4, 0)],
+          note='controller 2 note 1')

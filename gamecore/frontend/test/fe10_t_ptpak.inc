@@ -15,3 +15,4 @@
     /* final pass lane H (docs/117): the pak dirty-bitmap leaves, implicit register interfaces */
     { "pakdnext", 0x800A1C6Cu, 0x168u, run_pakdnext, "", 1, "a0,a1,t1,t2" },
     { "pakdmark", 0x800A1DD4u, 0xC0u, run_pakdmark, "", 0, "a0,a1,a2,t3" },
+    { "paktdd", 0x800A1F18u, 0x28Cu, run_paktdd, "", 1, "a2,sp+4" },
