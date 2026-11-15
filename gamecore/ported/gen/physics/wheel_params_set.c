@@ -45,9 +45,11 @@ void pp_wheel_params_set(void)
         pp_call_v(0x800958B8u, "", "func_800958B8", 0);
         while ((((s32)(pp_ld_s8(0x8011028Cu))) != 0))
             {
+                pp_spin();   /* ROM: lb / bnel self on 0x8011028C, cleared by another thread (pp_spin_hook; docs/118) */
             }
         while ((pp_ld_u32((0x80146160u + 8 /*List16.head*/)) != ((u32)(0))))
             {
+                pp_spin();   /* ROM: lw / bnel self on the list head, emptied by another thread (docs/118) */
             }
         pp_st_s8(0x80110284u, ((s8)(0)));
         pp_func_800960CC(pp_ld_u32(0x80144C48u));
