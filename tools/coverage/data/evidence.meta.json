@@ -4,7 +4,9 @@
  "rows": 1604,
  "dispatch": "/tmp/verify13/gc/ported/dispatch.tsv",
  "parts": {
-  "wave1": "/tmp/b15A-final",
-  "wave2/musyx": "/tmp/b15A-final"
+  "wave1": "/tmp/b15G2-g2",
+  "wave2/musyx": "/tmp/b15A-final",
+  "wave2/loop": "/tmp/b15G2-g2",
+  "wave2/world": "/tmp/b15G2-g2"
  }
 }
