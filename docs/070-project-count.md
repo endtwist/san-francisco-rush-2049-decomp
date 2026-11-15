@@ -390,3 +390,18 @@ PASS (ghost), the other 5 fail only on unported functions (item 3).
 
 Also new (development): `tools/playable/run --dump-at FIELD FILE` and `--poke-at FIELD ADDR HEX`, used to have
 the game itself draw edited menus for the online plan (docs/101).
+
+## Batch 16 (2026-11-14): known deviation in func_800E7038 / func_800E7134 (boot timing)
+
+Lane G3 (docs/113) corrected the controller bit-pattern wait in func_800E7038 (and its copy in func_800E7134) to the
+ROM's byte compare: `lbu t8,0x80111950 / bne t8,128` and the spin `lbu t9 / beql t9,v0,self`. The byte starts as
+0x80 (static data) and osContInit writes the bit pattern; game_late_init 0x800EEA7C calls the function on the game
+thread before that, so the faithful code waits for controller init. Two consequences:
+- The runner deadlocked: a pure C spin never lets another N64 thread run. Fixed generally: `pp_spin()` /
+  `pp_spin_hook` in gamecore/ported/rt (set to boot_os_spin at boot; faults in the oracles), used in the loop body.
+- With the deadlock fixed, every playthrough script lost its menu input: the runner and the apps run osContInit
+  about 30 fields later than the hardware (docs/084 sec. 3a, docs/111 sec. 8), and after the faithful wait the
+  START presses at fields 300 / 360 were not seen (6 of 6 playthroughs failed on 0x8010DCFC; modes still passed).
+Main therefore keeps the pre-batch-15 WORD compare (never true here) in the four files, marked KNOWN DEVIATION in
+place, until the boot timing is modelled; then the byte compare goes back and the playthroughs must still pass.
+Bisect: 85fb35d PASS, 71d6b91 FAIL, 71d6b91 with only these four files reverted PASS (battle2p, deterministic).

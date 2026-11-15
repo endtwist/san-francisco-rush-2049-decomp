@@ -158,13 +158,17 @@ void pp_func_800E7038(void)
                 pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(((u32)(0x801497A8u)))), pp_ai((u32)(((u32)(0x80152730u)))), pp_ai((u32)(1)));
                 ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x801497A8u)))), pp_ai((u32)((((u32)(0))))), pp_ai((u32)(0))));
             }
-        if ((((s32)(pp_ld_u8(0x80111950u))) == 128))
+        /* KNOWN DEVIATION (batch 16, docs/070): the ROM compares the BYTE 0x80111950 with 128 (lbu, beql self) and so
+         * waits for osContInit; the runner/app run osContInit ~30 fields late (docs/084 sec. 3a boot timing), and with
+         * the faithful compare every playthrough lost its menu input. The WORD compare below is the pre-batch-15
+         * behaviour (never true here). Restore the byte compare once the boot timing is modelled. */
+        if ((pp_ld_s32(0x80111950u) == 128))
             {
                 do
                     {
                         pp_spin();   /* ROM: lbu t9 / beql t9,v0,self, ended by another thread (pp_spin_hook) */
                     }
-                while ((((s32)(pp_ld_u8(0x80111950u))) == 128));
+                while ((pp_ld_s32(0x80111950u) == 128));
             }
         pp_controller_poll();
     }
