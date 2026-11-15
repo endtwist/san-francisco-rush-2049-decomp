@@ -1,21 +1,21 @@
 {
 "anim_state_update": {
 "code_lines": 120,
-"equivalent": 0,
-"executed_lines": 28,
-"killed": 7,
+"equivalent": 1,
+"executed_lines": 117,
+"killed": 5,
 "log": [
-"' == ' -> ' != ' line 32: killed",
-"' + ' -> ' - ' line 36: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 34: SURVIVED",
-"' + ' -> ' - ' line 35: killed",
-"' + 6 /*Visual.object*/)' -> ' + 10 /*Visual.object*/)' line 36: killed",
-"' + ' -> ' - ' line 34: killed",
-"' + 20 /*Visual.callback*/)' -> ' + 24 /*Visual.callback*/)' line 35: killed",
-"' + 6 /*Visual.object*/)' -> ' + 10 /*Visual.object*/)' line 34: killed"
+"' + ' -> ' - ' line 91: killed",
+"' >= ' -> ' > ' line 118: SURVIVED",
+"' + ' -> ' - ' line 126: killed",
+"' + ' -> ' - ' line 54: killed",
+"' + ' -> ' - ' line 75: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 79: SURVIVED",
+"' + ' -> ' - ' line 60: killed",
+"'0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)' line 72: killed"
 ],
-"mutants": 8,
-"sites_executed": 8,
+"mutants": 7,
+"sites_executed": 237,
 "sites_total": 243,
 "src": "gamecore/wave2/world/gen/anim_state_update.c",
 "src_sha": "8f2f545bf7a749bb1c8343787e4b692abb402dc64979ec4683abe4c78aa7b738"
@@ -44,20 +44,20 @@
 "billboard_render": {
 "code_lines": 104,
 "equivalent": 0,
-"executed_lines": 40,
-"killed": 3,
+"executed_lines": 67,
+"killed": 4,
 "log": [
 "' == ' -> ' != ' line 15: killed",
 "' == ' -> ' != ' line 59: SURVIVED",
 "' + ' -> ' - ' line 54: SURVIVED",
-"' + ' -> ' - ' line 45: SURVIVED",
-"' + ' -> ' - ' line 53: SURVIVED",
-"' != ' -> ' == ' line 21: killed",
-"' + ' -> ' - ' line 51: SURVIVED",
-"' == ' -> ' != ' line 57: killed"
+"' != ' -> ' == ' line 97: killed",
+"' + ' -> ' - ' line 45: killed",
+"'0x1.e000000000000p+3f' -> '(0x1.e000000000000p+3f * 1.0001f)' line 103: SURVIVED",
+"' != ' -> ' == ' line 99: killed",
+"' + ' -> ' - ' line 53: SURVIVED"
 ],
 "mutants": 8,
-"sites_executed": 17,
+"sites_executed": 33,
 "sites_total": 42,
 "src": "gamecore/wave2/world/gen/billboard_render.c",
 "src_sha": "98fb12a59b53c876a8a62702ce6dd327e8dc994cfeb7248670381105b4cbc5c3"
@@ -86,7 +86,7 @@
 "camera_look_at_point": {
 "code_lines": 57,
 "equivalent": 0,
-"executed_lines": 50,
+"executed_lines": 51,
 "killed": 5,
 "log": [
 "' + ' -> ' - ' line 67: SURVIVED",
@@ -204,21 +204,21 @@
 },
 "entity_anim_texture": {
 "code_lines": 45,
-"equivalent": 0,
-"executed_lines": 32,
-"killed": 4,
+"equivalent": 1,
+"executed_lines": 43,
+"killed": 5,
 "log": [
-"' + ' -> ' - ' line 29: SURVIVED",
+"' + ' -> ' - ' line 29: killed",
+"' + ' -> ' - ' line 40: EQUIVALENT (identical object)",
 "' == ' -> ' != ' line 19: killed",
-"' + ' -> ' - ' line 45: SURVIVED",
+"' + ' -> ' - ' line 45: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 43: SURVIVED",
+"' + ' -> ' - ' line 32: killed",
 "' + ' -> ' - ' line 27: SURVIVED",
-"' + ' -> ' - ' line 48: killed",
-"' + ' -> ' - ' line 52: killed",
-"' + ' -> ' - ' line 24: killed"
+"' + ' -> ' - ' line 50: killed"
 ],
-"mutants": 8,
-"sites_executed": 50,
+"mutants": 7,
+"sites_executed": 82,
 "sites_total": 90,
 "src": "gamecore/wave2/world/gen/entity_anim_texture.c",
 "src_sha": "6c895431f3977c04dc5a16c1fd69519b28eb0cb8bfa6d1cf4163c3ae559b7f0c"
@@ -329,20 +329,20 @@
 "func_800CD798": {
 "code_lines": 29,
 "equivalent": 3,
-"executed_lines": 19,
+"executed_lines": 29,
 "killed": 2,
 "log": [
 "' + ' -> ' - ' line 13: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 34: SURVIVED",
 "' + ' -> ' - ' line 25: SURVIVED",
 "' + ' -> ' - ' line 22: SURVIVED",
 "' + ' -> ' - ' line 24: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 35: EQUIVALENT (identical object)",
 "' >= ' -> ' > ' line 16: killed",
-"' + ' -> ' - ' line 21: killed",
-"' >= ' -> ' > ' line 18: SURVIVED",
-"' + ' -> ' - ' line 27: EQUIVALENT (identical object)"
+"' + ' -> ' - ' line 32: killed"
 ],
 "mutants": 5,
-"sites_executed": 42,
+"sites_executed": 64,
 "sites_total": 64,
 "src": "gamecore/wave2/world/gen/func_800CD798.c",
 "src_sha": "acb7d6691ba3d2341bc154d2320109a5827e90cef5ef4002df45fa2e07a2f672"
@@ -795,20 +795,20 @@
 "particle_render": {
 "code_lines": 42,
 "equivalent": 1,
-"executed_lines": 37,
+"executed_lines": 42,
 "killed": 5,
 "log": [
+"' + ' -> ' - ' line 35: killed",
 "' + ' -> ' - ' line 50: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 33: killed",
 "' + ' -> ' - ' line 29: killed",
 "' + ' -> ' - ' line 47: killed",
+"' < ' -> ' <= ' line 37: SURVIVED",
 "' + ' -> ' - ' line 51: killed",
-"' < ' -> ' <= ' line 21: SURVIVED",
-"' + ' -> ' - ' line 48: killed",
-"' < ' -> ' <= ' line 40: SURVIVED",
-"' - ' -> ' + ' line 49: killed"
+"' < ' -> ' <= ' line 21: SURVIVED"
 ],
 "mutants": 7,
-"sites_executed": 34,
+"sites_executed": 42,
 "sites_total": 42,
 "src": "gamecore/wave2/world/overrides/particle_render.c",
 "src_sha": "ffa73d96736cb88d94acb8bf4f09dc2291fa3aff0c007038060b16c8e7ff8977"

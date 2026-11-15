@@ -153,6 +153,8 @@ addr	name	sig	ret	origin	tier
 0x80398B40	fe_pak_set_page	i	v	A	hand
 0x80398BF0	fe_pak_note_find	i	i	A	hand
 0x80001E58	apply_display_mode		v	h	hand
+0x800A2378	MaxPathZeroControls	ii	i	h	hand
+0x8010DCFC	mines_object_hit	i	v	h	hand
 0x80393B3C	fe_rec_setup		v	A	hand
 0x80393004	fe_rec_rows		v	A	hand
 0x800B438C	voice_stop		v	h	hand
