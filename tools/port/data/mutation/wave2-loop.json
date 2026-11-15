@@ -725,20 +725,20 @@
 "func_800EF288": {
 "code_lines": 48,
 "equivalent": 1,
-"executed_lines": 20,
-"killed": 3,
+"executed_lines": 48,
+"killed": 5,
 "log": [
+"' + ' -> ' - ' line 51: killed",
+"' + ' -> ' - ' line 64: SURVIVED",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 42: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 47: SURVIVED",
+"' + ' -> ' - ' line 47: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 44: SURVIVED",
-"' < ' -> ' <= ' line 46: SURVIVED",
-"' == ' -> ' != ' line 48: SURVIVED",
-"' == ' -> ' != ' line 43: killed",
-"' + ' -> ' - ' line 49: killed",
-"' == ' -> ' != ' line 43: killed"
+"' + ' -> ' - ' line 56: killed",
+"' + ' -> ' - ' line 58: killed",
+"' + ' -> ' - ' line 66: killed"
 ],
 "mutants": 7,
-"sites_executed": 9,
+"sites_executed": 48,
 "sites_total": 48,
 "src": "gamecore/wave2/loop/overrides/func_800EF288.c",
 "src_sha": "594a1466576a041c0050d590096001ce6b7f819f04517f5002442a4c58f0c132"

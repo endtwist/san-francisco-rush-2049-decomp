@@ -108,15 +108,15 @@
 "code_lines": 74,
 "equivalent": 0,
 "executed_lines": 74,
-"killed": 4,
+"killed": 8,
 "log": [
-"' + ' -> ' - ' line 47: SURVIVED",
+"' + ' -> ' - ' line 47: killed",
 "' + ' -> ' - ' line 21: killed",
 "' + ' -> ' - ' line 37: killed",
 "' < ' -> ' <= ' line 26: killed",
-"' + ' -> ' - ' line 42: SURVIVED",
-"' + ' -> ' - ' line 60: SURVIVED",
-"' + ' -> ' - ' line 69: SURVIVED",
+"' + ' -> ' - ' line 42: killed",
+"' + ' -> ' - ' line 60: killed",
+"' + ' -> ' - ' line 69: killed",
 "' < ' -> ' <= ' line 31: killed"
 ],
 "mutants": 8,
@@ -157,12 +157,12 @@
 "code_lines": 84,
 "equivalent": 2,
 "executed_lines": 83,
-"killed": 3,
+"killed": 4,
 "log": [
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 75: EQUIVALENT (identical object)",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 80: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 74: SURVIVED",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 93: SURVIVED",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 93: killed",
 "' - ' -> ' + ' line 64: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 47: SURVIVED",
 "' + ' -> ' - ' line 101: killed",
@@ -670,7 +670,7 @@
 "save_write_data": {
 "code_lines": 90,
 "equivalent": 1,
-"executed_lines": 63,
+"executed_lines": 88,
 "killed": 7,
 "log": [
 "' + ' -> ' - ' line 36: killed",
@@ -683,7 +683,7 @@
 "' + ' -> ' - ' line 84: killed"
 ],
 "mutants": 7,
-"sites_executed": 77,
+"sites_executed": 98,
 "sites_total": 98,
 "src": "gamecore/wave2/ui/gen/save_write_data.c",
 "src_sha": "0692b02677e2bcfc0244f4709bd12ca912e6695356d530cf43c5b8ecb55bdfcc"

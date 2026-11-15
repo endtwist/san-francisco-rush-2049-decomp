@@ -9413,15 +9413,15 @@
 "code_lines": 53,
 "equivalent": 0,
 "executed_lines": 52,
-"killed": 5,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 28: killed",
 "' + ' -> ' - ' line 60: killed",
 "' + ' -> ' - ' line 39: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 44: SURVIVED",
 "' + ' -> ' - ' line 58: killed",
-"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 57: SURVIVED",
-"' >= ' -> ' > ' line 24: SURVIVED",
+"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 57: killed",
+"' >= ' -> ' > ' line 24: killed",
 "' + ' -> ' - ' line 46: killed"
 ],
 "mutants": 8,
@@ -10258,7 +10258,7 @@
 "code_lines": 92,
 "equivalent": 0,
 "executed_lines": 86,
-"killed": 6,
+"killed": 7,
 "log": [
 "'0x1.9c80000000000p+15f' -> '(0x1.9c80000000000p+15f * 1.0001f)' line 68: SURVIVED",
 "' + ' -> ' - ' line 86: killed",
@@ -10267,7 +10267,7 @@
 "' + ' -> ' - ' line 65: killed",
 "' + ' -> ' - ' line 77: killed",
 "' != ' -> ' == ' line 45: killed",
-"' == ' -> ' != ' line 57: SURVIVED"
+"' == ' -> ' != ' line 57: killed"
 ],
 "mutants": 8,
 "sites_executed": 212,

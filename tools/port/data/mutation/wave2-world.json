@@ -578,16 +578,16 @@
 "code_lines": 128,
 "equivalent": 0,
 "executed_lines": 114,
-"killed": 6,
+"killed": 8,
 "log": [
 "' + ' -> ' - ' line 126: killed",
 "' + ' -> ' - ' line 35: killed",
 "' * ' -> ' + ' line 92: killed",
-"' + ' -> ' - ' line 36: SURVIVED",
+"' + ' -> ' - ' line 36: killed",
 "' == ' -> ' != ' line 47: killed",
 "' + ' -> ' - ' line 121: killed",
 "' == ' -> ' != ' line 56: killed",
-"' < ' -> ' <= ' line 111: SURVIVED"
+"' < ' -> ' <= ' line 111: killed"
 ],
 "mutants": 8,
 "sites_executed": 89,
@@ -640,7 +640,7 @@
 "func_80109F54": {
 "code_lines": 161,
 "equivalent": 0,
-"executed_lines": 124,
+"executed_lines": 137,
 "killed": 6,
 "log": [
 "' + ' -> ' - ' line 72: killed",
@@ -650,10 +650,10 @@
 "' + ' -> ' - ' line 174: killed",
 "' + ' -> ' - ' line 95: killed",
 "' + ' -> ' - ' line 122: SURVIVED",
-"' + ' -> ' - ' line 106: killed"
+"' - ' -> ' + ' line 89: killed"
 ],
 "mutants": 8,
-"sites_executed": 127,
+"sites_executed": 143,
 "sites_total": 148,
 "src": "gamecore/wave2/world/overrides/func_80109F54.c",
 "src_sha": "f4952ac18da53daa1460b4e7271361451b1b4f94724b3292e8ac2425420c3ae3"

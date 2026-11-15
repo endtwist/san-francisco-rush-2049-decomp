@@ -50,3 +50,5 @@ capture replay_save_prompt ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800
 capture replay_save_prompt ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800DB1E0 1 patch=w:801174B4:00000002,w:80116510:FFFFFFFF  # HUD bit 1, list record +4 = -1
 capture replay_save_prompt ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800DB1E0 1 patch=w:801174B4:00000002,w:80116510:00000003  # HUD bit 1, list record +4 = 3
 capture replay_save_prompt ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800DB1E0 1 patch=w:801174B4:00000002,w:80116510:FFFFFFFF  # HUD bit 1, list record +4 = -1
+# explosion_effect (per-player speed readout): player count s16 0x80151AD0 = -1 (signed load: no readout)
+entry explosion_effect ${W2CAP}/dense/explosion_effect_0.bin.gz ${W2CAP}/dense/explosion_effect_0.regs patch=h:80151AD0:FFFF  # players -1
