@@ -38,6 +38,20 @@ the same address style, so most of the plan applies to them too.
    strings. The SFRush2049-decomp drafts may suggest names. The rushtherock source is used only to understand
    behaviour; its identifiers and text are not copied (standing rule).
 6. **Work in lanes by subsystem**, as in the decomp: each lane gets one worktree, one merge, and a full gate run.
+7. **Stay N64-portable** (owner decision 2026-11-15). The updated version must still be able to compile back to an
+   N64 build later, in the 4-player configuration, since 16 players and networking don't fit the console. Rules:
+   - The struct layout matches the ROM's: `static_assert` on the size and the field offsets of every phase-2 struct,
+     kept through phase 4 for the reference-sized (4-player) arrays.
+   - Byte-order neutral: no code reinterprets memory in a byte-order-dependent way. Resources convert at load time,
+     which is a no-op on a big-endian host.
+   - No host-width types in state: pointers inside game state are 32-bit offsets (phase 2), and there is no
+     `size_t`, `long` or host pointer in the block.
+   - OS calls keep the libultra-style interface (`osRecvMesg`, ...), so an N64 build can link real libultra or
+     libdragon in place of our host versions.
+   - Gate **G-mips**: a compile-only build of `game/` with a MIPS cross compiler (big-endian, `-mabi=32`), which also
+     checks the layout asserts. It runs at every merge from phase 2 on.
+   Sameness on the console (FPU behaviour, compiler differences) is not proven by these gates. It would need a
+   check on hardware or an accurate emulator when an N64 build is actually made.
 
 ## 3. Where the updated version lives
 
@@ -55,6 +69,7 @@ Mac, Windows and web hosts get a build switch for which tree they link.
 | **ROM oracles** (wave1, wave2, fe10, boot, battle, render) | Each function still matches the ROM | Phases 1–2 (they read RDRAM at ROM addresses, so they keep working while the bytes stay put) |
 | **G-block: typed state-block diff.** The reference's per-frame RDRAM is converted to host byte order field by field, using the struct map, and compared with the updated version's state block. | Same state after the byte-order switch | Phases 3–4 |
 | **G-trace: golden traces.** The reference records per-function calls during the gate scripts and a broad sample of oracle cases: arguments, memory read and written, return value. Each refactored function is replayed against them. | Function-level equivalence once the ROM oracles no longer apply | Phases 3–4 |
+| **G-mips: MIPS compile-only build** (big-endian, o32) with the struct layout `static_assert`s | The code stays N64-portable (sec. 2.7) | Phase 2 on |
 | Existing whole-game gates: `playthru_gate`, `run --modes`, `app_selftest`, `no_rom --strict`, `playable_keys`, `pak.sh`, `rdl_dump` render cases | The game still plays and renders the same | Every phase |
 
 The mutation suites stay with the reference. They measured the quality of the *tests*, and the reference keeps
