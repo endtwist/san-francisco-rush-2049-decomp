@@ -418,6 +418,20 @@ int main(int argc, char **argv)
     char line[8192]; int ln = 0;
     while (fgets(line, sizeof line, f)) {
         ln++;
+        /* batch 15 final lane F (docs/116): an over-long line or field was cut silently (the rest of a poke list became
+         * the next field): fail loudly instead */
+        if (!strchr(line, '\n') && !feof(f)) { fprintf(stderr, "%s:%d: case line longer than %zu chars\n", cases, ln, sizeof line - 1); return 2; }
+        {
+            static const int lim[6] = { 63, 1023, 4095, 1023, 1023, 63 };
+            char *q = line, *hh = strchr(line, '#');
+            for (int t = 0; ; t++) {
+                while (*q == ' ' || *q == '\t') q++;
+                if (!*q || *q == '\n' || (hh && q >= hh)) break;
+                char *e = q; while (*e && *e != ' ' && *e != '\t' && *e != '\n' && !(hh && e >= hh)) e++;
+                if (t >= 6 || e - q > lim[t]) { fprintf(stderr, "%s:%d: case field %d too long or too many fields\n", cases, ln, t + 1); return 2; }
+                q = e;
+            }
+        }
         char *h = strchr(line, '#'); if (h) *h = 0;
         char name[64], dump[1024], extra[4096] = "", extra2[1024] = "", extra3[1024] = "", extra4[64] = "";
         int k = sscanf(line, "%63s %1023s %4095s %1023s %1023s %63s", name, dump, extra, extra2, extra3, extra4);

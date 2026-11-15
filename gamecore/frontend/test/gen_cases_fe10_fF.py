@@ -99,3 +99,49 @@ for c in _ecaps(0x803A5948)[1:3]:
         pk = [(0x803B9A84, 2, 1), (0x8013A71C + 9, 1, 0)] + [(_SR + 0x4C * j + 5, 1, j) for j in range(6)] + [(_SR + 0x4C * k + 5, 1, bad)]
         ec('cird_stand', c, pokes=pk, stubs=['800B42F0/1'], note='fF: standings, record %d place %d (no result)' % (k, bad))
     ec('cird_stand', c, stubs=['800B42F0/1'], note='fF: standings as captured')
+
+# ---- RECORDS / TOTALS pages 7, 8, 11 (new ports 0x803AC7F4 / 0x803AC54C / 0x803AB5FC): on the real page-drawer captures
+# of the TOTALS screen (b104 ptpg, the pgcounts bases: same screen, fonts loaded), RAM and pak record sets (fakepak:
+# the designed pak record set of gen_cases_fe10_ptpg.py, record base 0x80150EFC), every field of the record distinct
+TRK, SUB, PAK = 0x803BA858, 0x803BA860, 0x803BA800
+
+
+def fakepak(base=0x80150EFC):
+    """gen_cases_fe10_ptpg.py's fakepak (its notes() is shadowed by a later generator): one note link L at 0x807F0000
+    -> node N (+0x2C -> R, *R = the record base); *0x803BA800 = L"""
+    L, N, P, Dd = 0x807F0000, 0x807F0040, 0x807F0080, 0x807F00A0
+    return [(L, 4, N), (N, 4, 0), (N + 4, 4, 0), (N + 8, 4, P), (P, 4, Dd), (Dd + 0x10, 1, 0), (N + 0x2C, 4, 0x807F0F00),
+            (N + 0x14, 4, 0x4E4F5445), (N + 0x18, 4, 0x30000000), (0x807F0F00, 4, base), (PAK, 4, L)]
+
+
+_PB = _gcaps(0x803ACD5C)
+_PB = [_PB[1], _PB[-1]] if len(_PB) > 1 else _PB
+for c in _PB:
+    for tv in (0, 1, 3, 12, -1, -4):
+        for pak in (0, 1):
+            base = (0x80150EFC + 24 * tv + 0x42C) if pak else (24 * tv - 0x240 + 0x801515F8)
+            q = (fakepak() if pak else []) + [(TRK, 1, tv & 0xFF), (base + 4, 4, _fw(61.5 + tv)), (base + 8, 4, _fw(3.25 * (tv + 2))),
+                                              (base + 0xC, 2, 0x1234 + tv), (base + 0xE, 2, 0x0A0B + pak)]
+            gc('pgp7', c, pokes=q, note='fF: page 7 track %d pak %d' % (tv, pak))
+            base = (0x80150EFC + 28 * tv + 0x684) if pak else (28 * tv + 0x80151618)
+            q = (fakepak() if pak else []) + [(SUB, 1, tv & 0xFF)] + [(base + 4 + 2 * k, 2, 0x111 * (k + 1) + tv) for k in range(7)] + \
+                [(base + 0x14, 4, _fw(95.75 + tv)), (base + 0x18, 4, 0x55AA)]
+            gc('pgp8', c, pokes=q, note='fF: page 8 row %d pak %d' % (tv, pak))
+    gc('pgp7', c, pokes=[(TRK, 1, 2), (0x801515F8 + 48 - 0x240 + 4, 4, 0), (0x801515F8 + 48 - 0x240 + 8, 4, 0)], note='fF: page 7 zero times')
+    gc('pgp11', c, note='fF: page 11 no pak (returns)')
+    # unl_recompute 0x800F2A28 run as ROM code (it rebuilds the unlock table from the pak record, here none set), and
+    # the same with it stubbed so the designed unlock bytes 0x80150E30 [6..12] stay (the call logged)
+    for flags in (0, 0x7F, 0x01, 0x40, 0x2A, 0x55):
+        q = fakepak() + [(0x80150E30 + k, 1, 1 if flags >> (k - 6) & 1 else 0) for k in range(6, 13)] + [(0x80150E30 + k, 1, 1) for k in range(6)]
+        gc('pgp11', c, pokes=q, stubs=['800B42F0/1'], note='fF: page 11 unlocked %X, recomputed' % flags)   # font select: osRecvMesg (eret) on these states
+        gc('pgp11', c, pokes=q, stubs=['800B42F0/1', '800F2A28/0'], note='fF: page 11 unlocked %X' % flags)
+    # names of designed widths: 64 W (wider than the 0x14 start), one narrow glyph; the "nothing unlocked" text narrow
+    _LS = 0x807F4000
+    for k7, k9 in ((_LS, _LS + 0x100), (_LS + 0x100, _LS)):
+        q = fakepak() + [(0x80150E30 + k, 1, 1 if k in (7, 9) else 0) for k in range(13)] + [(0x80110D70 + 4 * 7, 4, k7), (0x80110D70 + 4 * 9, 4, k9)]
+        q += [(_LS + 4 * i, 4, 0x57575757) for i in range(16)] + [(_LS + 64, 4, 0), (_LS + 0x100, 4, 0x49000000)]
+        gc('pgp11', c, pokes=q, stubs=['800B42F0/1', '800F2A28/0'], note='fF: page 11, names 64 W / I (order %X)' % k7)
+    _cd = _gz.open(_os.path.join(_PGD, c + '.bin.gz')).read()
+    _g4 = _st.unpack('>I', _cd[0x17A4E4:0x17A4E8])[0]
+    q = fakepak() + [(0x80150E30 + k, 1, 0) for k in range(13)] + [(_LS + 0x100, 4, 0x49000000), (_g4 + 0xF4, 4, _LS + 0x100)]
+    gc('pgp11', c, pokes=q, stubs=['800B42F0/1', '800F2A28/0'], note='fF: page 11, nothing unlocked, narrow text')
