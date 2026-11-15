@@ -10,14 +10,14 @@ function is validated against the original ROM code; nothing is invented.
 > development tool only (extractors, ROM-vs-C tests); tests that need emulator RAM dumps print `SKIP`.
 
 
-## Status (November 14, 2026 — batches 14–16)
+## Status (November 15, 2026 — final pass)
 
 **The game runs from its own decompiled code.** The Mac app boots from power-on through the
 game's own title, menus and race load into racing in every mode (single race, practice, ghost,
 circuit, stunt, obstacle, battle) with 0 stubs, plays every scripted playthrough to its end
 (race finish, high-score entry, RECORDS/TOTALS, circuit, ghost, stunt, 2-player battle), and draws
 the game's own display lists through a high-level Metal renderer. Audio is the decompiled MusyX
-engine. A Controller Pak (and Rumble Pak) is emulated and saved to disk.
+engine; resources are unpacked by the game's own DEFLATE decoder, ported from the ROM (`docs/119`). A Controller Pak (and Rumble Pak) is emulated and saved to disk.
 
 Measured counts (`tools/coverage`, `docs/070`), from a full evidence rebuild:
 
@@ -26,12 +26,12 @@ Measured counts (`tools/coverage`, `docs/070`), from a full evidence rebuild:
 | Functions in the game (all code images) | 2,132 |
 | Dead: unreferenced in the ROM, or library code with no path from live code (counted separately, `docs/083`) | 468 |
 | Live functions | 1,664 |
-| **Done** | **1,459 (87.7 %)** |
-| — V3: matches the ROM, ≥ 80 % branch outcomes, ≥ 80 % planted bugs caught | 1,188 |
+| **Done** | **1,631 (98.0 %)** |
+| — V3: matches the ROM, ≥ 80 % branch outcomes, ≥ 80 % planted bugs caught | 1,360 |
 | — NOMUT: meets V3 except nothing in it can be mutated (incl. the shims) | 133 |
 | — REPLACED: runtime-library code (N64 SDK, C runtime, DEFLATE) the app replaces, with a gate running the replacement | 124 |
 | — EMPTY (verified empty) and NOOUT (provably no observable output) | 7 + 7 |
-| Live, not done yet | 205 |
+| Live, not done yet | 33 |
 
 Gates on the current tree: all 21 oracle suites pass; `run --modes` PASS; playthrough gate 6/6
 PASS; app selftest, no-ROM, key structures and the Controller Pak gate PASS. Side by side with
