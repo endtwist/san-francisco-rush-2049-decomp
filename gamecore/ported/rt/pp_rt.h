@@ -196,6 +196,14 @@ void pp_hand_install(void);                       /* defined in hand_adapters.c 
  * (shims/, pp_shim_lookup) for adapters that dispatch through them. */
 void pp_hand_add(const PPPortInfo *info);
 void pp_hand_add_list(const PPPortInfo *const *list);   /* NULL-terminated */
+/* registration provenance (shipped-port audit, docs/126: tools/playable/run --list-ports):
+ * pp_hand_add_list_from records SRC for every entry of the list; pp_hand_set_source(SRC)
+ * labels every later pp_hand_add / pp_hand_add_list until pp_hand_set_source(NULL);
+ * pp_hand_source() reads an entry's label back (NULL: *pc = code address of the
+ * registering call). Returns 0 when info is not in the table. */
+void pp_hand_add_list_from(const char *src, const PPPortInfo *const *list);
+void pp_hand_set_source(const char *src);
+int pp_hand_source(const PPPortInfo *info, const char **src, const void **pc);
 int pp_hand_count(void);
 /* hand entries that replaced an earlier hand entry at the same address (two
  * lanes registering one ROM function): the registry check (test/regcheck.c,

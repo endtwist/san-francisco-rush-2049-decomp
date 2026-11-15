@@ -1353,6 +1353,24 @@ int gcb_standalone_run(const char *resources, const GcbStandaloneReq *rq, GcbSta
     if (rc != 0 && !info->error[0]) snprintf(info->error, sizeof info->error, "boot_run failed (%d): resources folder?", rc);
     return info->ok ? 0 : -1;
 }
+/* shipped-port audit (docs/126): the app's dispatch table in its default configuration
+ * (RUSH_BOOT=1 as GameCore.swift sets it, gcb_init, then boot_install as boot_run does) written
+ * by boot_list_ports; tools/gate/standalone_app.sh --list-ports FILE. Returns the rows or -1. */
+int gcb_list_ports(const char *path)
+{
+#ifdef _WIN32
+    _putenv_s("RUSH_BOOT", "1");
+#else
+    setenv("RUSH_BOOT", "1", 1);
+#endif
+    gcb_init();
+    boot_install();
+    FILE *f = fopen(path, "w");
+    if (!f) return -1;
+    int n = boot_list_ports(f);
+    fclose(f);
+    return n;
+}
 /* code-guard spans of a start image (the fork child's guarded code pages; none on Windows) */
 typedef struct { u32 n; GuardSpan s[GCB_GUARD_SPANS]; } SaSpans;
 #ifdef _WIN32
