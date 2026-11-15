@@ -107,15 +107,16 @@ Every V3 claim keeps holding because the same C runs.
 | Controller Pak (`osPfs*`, still PLATFORM) | none | A browser-storage Pak for the local profile and ghosts. Not needed online. |
 | Game resources | `Rush2049-Mac/Resources` (extracted by `tools/standalone/extract.py`) | Bundled with the web build and fetched by the page (cached in browser storage); no ROM involved. |
 
-### 2.3 Never host ROM data
+### 2.3 Game data: no ROM needed (owner decision 2026-11-14)
 
-- The deployed bundle has no `Resources/data`, no `Resources/textures` and no RAM dumps.
-- A web version of `tools/gate/no_rom.sh` / `tools/standalone/check_shipped_code.py` scans the built artifact
-  against the ROM and fails on any 64-byte window match.
-- The server receives only `{rom_sha1, build_hash}` to check that peers match.
+- The web build ships the game's extracted resources (the same `Rush2049-Mac/Resources` the native apps read), as
+  static files fetched by the page and cached in browser storage. Players need no ROM.
+- Gate: the web build runs with no ROM present (the web counterpart of `tools/gate/no_rom.sh`), and the shipped
+  code contains no ROM code bytes (`tools/standalone/check_shipped_code.py`), as for the apps.
+- The lobby server stores no game data; peers exchange only a build hash so a room runs one build.
 
-The repo's current publishing policy allows extracted assets in the repo; the web build takes the stricter line
-above. Owner question Q1.
+This supersedes the earlier "never host ROM data / import the ROM in the browser" plan, which was a planning
+assumption, not an owner requirement.
 
 ## 3. Netcode model
 
@@ -136,7 +137,7 @@ above. Owner question Q1.
 | Pure lockstep | simplest | the slowest of 16 stalls everyone |
 | Peer-to-peer rollback (GGPO mesh) | low latency | 120 links for 16 peers; NAT/TURN; any peer can stall or cheat on timing |
 | **Rollback + server-owned input timeline** | one link per client; nobody stalls others (a late input becomes "repeat last", decided by the server); server referees joins, drops and AI takeover; the server needs no ROM data | rollback costs CPU; needs exact determinism (gates below) |
-| Server-authoritative state sync | robust to desyncs; easy late join | the server must run the game, so it needs ROM-derived data (Q1); the ROM code was never built to apply remote state; large bandwidth |
+| Server-authoritative state sync | robust to desyncs; easy late join | the server must run the game (the game data itself could be hosted); the ROM code was never built to apply remote state; large bandwidth |
 
 **Recommendation: rollback with a server-owned input timeline.** Tick T is canonical when the server has
 broadcast all seats' inputs for T. Clients predict missing inputs by repeating the last one, then roll back and
