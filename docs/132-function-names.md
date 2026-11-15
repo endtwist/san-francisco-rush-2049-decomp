@@ -223,3 +223,9 @@ The examples given in the lane brief are in too:
 6. **The ovl2 0x8038A400 row** (`battle_nop`, an empty function) was reviewed from the battle source. The
    reviewers' scratch inventory had joined it with the ovl1 title screen at the same address. The table is keyed
    by (image, addr) and is correct.
+
+## Owner decisions (2026-11-15)
+
+1. Short rushtherock names (`sym`, `road`, `engine`, `controls`, `initialize`, ...) are kept as the arcade code has
+   them; context comes later from the per-subsystem modules (docs/121 phase 4). No prefixes in phase 1.
+2. MusyX names from the later GameCube MusyX stay (the library's real API names), including the ~180 rated medium.
