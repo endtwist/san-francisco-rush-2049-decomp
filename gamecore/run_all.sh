@@ -33,6 +33,19 @@ BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
 BUILD=$(echo "$BUILD" | sed 's#//*#/#g; s#/$##')
 export GC_BUILD_DIR="$BUILD"
 LOGS="$BUILD/logs"
+# ccache (when installed): compilers resolve through its wrapper directory; one cache shared by every
+# worktree of the repo (paths are rewritten relative to the repo root, the cwd is not hashed).
+# GC_NO_CCACHE=1 turns it off.
+if [ -z "${GC_NO_CCACHE:-}" ] && command -v ccache >/dev/null 2>&1; then
+  CCL=$(dirname "$(command -v ccache)")/../opt/ccache/libexec
+  [ -x "$CCL/cc" ] || CCL=/opt/homebrew/opt/ccache/libexec
+  if [ -x "$CCL/cc" ]; then
+    PATH="$CCL:$PATH"; export PATH
+    CCACHE_BASEDIR=${CCACHE_BASEDIR:-$(cd "$ROOT/.." && git rev-parse --show-toplevel 2>/dev/null || cd "$ROOT/.." && pwd)}
+    case "$CCACHE_BASEDIR" in */.claude/worktrees/*) CCACHE_BASEDIR=${CCACHE_BASEDIR%%/.claude/worktrees/*};; esac
+    CCACHE_NOHASHDIR=1; export CCACHE_BASEDIR CCACHE_NOHASHDIR
+  fi
+fi
 mkdir -p "$LOGS"
 VERBOSE=0; LIB=0; ONLY=""; JOBS=${GC_SUITE_JOBS:-5}
 while [ $# -gt 0 ]; do
