@@ -201,13 +201,13 @@
 "code_lines": 18,
 "equivalent": 1,
 "executed_lines": 18,
-"killed": 6,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 21: killed",
 "' + ' -> ' - ' line 26: killed",
 "' + ' -> ' - ' line 25: killed",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 17: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 24: SURVIVED",
+"' + ' -> ' - ' line 24: killed",
 "' == ' -> ' != ' line 19: killed",
 "' + 10)' -> ' + 14)' line 21: killed",
 "' + 2 /*SeqEntry.h2*/)' -> ' + 6 /*SeqEntry.h2*/)' line 26: killed"
@@ -306,7 +306,7 @@
 "code_lines": 17,
 "equivalent": 6,
 "executed_lines": 17,
-"killed": 1,
+"killed": 2,
 "log": [
 "' + ' -> ' - ' line 24: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 27: EQUIVALENT (identical object)",
@@ -314,7 +314,7 @@
 "' + ' -> ' - ' line 25: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 28: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 23: EQUIVALENT (identical object)",
-"' + 0 /*Bounds.value*/)' -> ' + 4 /*Bounds.value*/)' line 24: SURVIVED",
+"' + 0 /*Bounds.value*/)' -> ' + 4 /*Bounds.value*/)' line 24: killed",
 "' + 0 /*Bounds.value*/)' -> ' + 4 /*Bounds.value*/)' line 27: killed"
 ],
 "mutants": 2,
@@ -452,7 +452,7 @@
 "func_800D5A04": {
 "code_lines": 39,
 "equivalent": 0,
-"executed_lines": 33,
+"executed_lines": 39,
 "killed": 7,
 "log": [
 "' + ' -> ' - ' line 35: killed",
@@ -495,15 +495,15 @@
 "code_lines": 29,
 "equivalent": 2,
 "executed_lines": 29,
-"killed": 3,
+"killed": 6,
 "log": [
-"' + ' -> ' - ' line 34: SURVIVED",
+"' + ' -> ' - ' line 34: killed",
 "' + ' -> ' - ' line 38: killed",
 "' + ' -> ' - ' line 37: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 26: SURVIVED",
+"' + ' -> ' - ' line 26: killed",
 "' + ' -> ' - ' line 21: killed",
 "' + ' -> ' - ' line 23: killed",
-"' + ' -> ' - ' line 30: SURVIVED",
+"' + ' -> ' - ' line 30: killed",
 "' + ' -> ' - ' line 22: EQUIVALENT (identical object)"
 ],
 "mutants": 6,
