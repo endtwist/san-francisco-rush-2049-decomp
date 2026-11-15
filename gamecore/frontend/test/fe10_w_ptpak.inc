@@ -20,3 +20,6 @@ R(paktdd, return run_entry(fe10_ptpak_entries, 0x800A1F18u, a))
 R(saveset, return run_entry(fe10_ptpak_entries, 0x800DE20Cu, a))
 R(ghostnew, return run_entry(fe10_ptpak_entries, 0x800CD104u, a))
 R(ghostsave, return run_entry(fe10_ptpak_entries, 0x800CC040u, a))
+/* batch 15 final lane F (docs/116) */
+R(pakboxcb, return run_entry(fe10_ptpak_entries, 0x8039A24Cu, a))
+R(pakdel, return run_entry(fe10_ptpak_entries, 0x803A6F2Cu, a))

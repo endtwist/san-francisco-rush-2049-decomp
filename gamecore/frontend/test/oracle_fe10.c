@@ -102,7 +102,7 @@ static u32 g_args[12]; static int g_nargs, g_isf[12];
  * mipsi cannot run (libultra message queues -> eret) so the function under
  * test is still compared; the callee itself is not under test. */
 #define MAXSTUB 40
-static u32 g_stub_v0[MAXSTUB], g_stub_addr[MAXSTUB]; static int g_nstub, g_stub_nargs[MAXSTUB], g_stub_f12[MAXSTUB], g_stub_f14[MAXSTUB], g_stub_noa0[MAXSTUB], g_stub_sregs[MAXSTUB];
+static u32 g_stub_v0[MAXSTUB], g_stub_addr[MAXSTUB]; static u32 g_stub_after[MAXSTUB], g_stub_v1[MAXSTUB], g_stub_calls[MAXSTUB]; static int g_nstub, g_stub_nargs[MAXSTUB], g_stub_f12[MAXSTUB], g_stub_f14[MAXSTUB], g_stub_noa0[MAXSTUB], g_stub_sregs[MAXSTUB];
 /* every stubbed call is logged into RDRAM (0x807FC000.., count at
  * 0x807FBFFC; a page that is zero in every archived dump) on both sides:
  * callee, a0..a3, f12, the first two stack words. The 8 MB compare then
@@ -139,7 +139,12 @@ static int stub_hook(MipsCpu *c, u32 addr, void *user)
             put32(CALLLOG - 4, n + 2);
         }
     }
-    c->r[2] = (u64)(s64)(s32)g_stub_v0[(int)(intptr_t)user];
+    {   /* ~N=V1 (batch 15 final lane F, docs/116): the first N calls (per side) return V0, the later ones V1 */
+        int k = (int)(intptr_t)user;
+        u32 v = g_stub_v0[k];
+        if (g_stub_after[k] && g_stub_calls[k]++ >= g_stub_after[k]) v = g_stub_v1[k];
+        c->r[2] = (u64)(s64)(s32)v;
+    }
     c->r[3] = 0;   /* v1 too: a stubbed 64-bit return (osGetTime) is V0:0 on both sides */
     return 1;
 }
@@ -150,6 +155,16 @@ static void set_stubs(const char *spec)
     if (!spec) return;
     char b[512]; snprintf(b, sizeof b, "%s", spec);
     for (char *q = strtok(b, ","); q && g_nstub < MAXSTUB; q = strtok(NULL, ",")) {
+        /* ADDR:V0~N=V1[/..] (batch 15 final lane F, docs/116): after N calls on a side the stub returns V1 (a polled
+         * status that changes while the caller waits, e.g. a resource becoming resident); the same on both sides */
+        char *tl = strchr(q, '~');
+        g_stub_after[g_nstub] = 0; g_stub_v1[g_nstub] = 0; g_stub_calls[g_nstub] = 0;
+        if (tl) {
+            unsigned na_, v1_;
+            if (sscanf(tl + 1, "%u=%x", &na_, &v1_) == 2) { g_stub_after[g_nstub] = na_; g_stub_v1[g_nstub] = v1_; }
+            char *sl_ = strchr(tl, '/');
+            if (sl_) memmove(tl, sl_, strlen(sl_) + 1); else *tl = 0;
+        }
         u32 a = (u32)strtoul(q, NULL, 16) | 0x80000000u;
         char *c = strchr(q, ':');
         if (c && strchr(q, '/') && strchr(q, '/') < c) c = NULL;
@@ -240,7 +255,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         }
     }
     mipsi_cov = t->cov; mipsi_cov_lo = t->addr; mipsi_cov_n = t->size;  /* bytes */
-    g_spin_reads = 0;
+    g_spin_reads = 0; memset(g_stub_calls, 0, sizeof g_stub_calls);
     mipsi_rd_hook = g_spin_n ? spin_rd : NULL;
     int rr = mipsi_call(&c, t->addr, 400000000ull);
     mipsi_rd_hook = NULL;
@@ -256,6 +271,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     pp_sp = PP_STACK_TOP - 0x800;
     void (*spin_saved)(void) = race_load_spin_hook;
     if (g_spin_n) { race_load_spin_hook = spin_host; g_spin_calls = 0; }
+    memset(g_stub_calls, 0, sizeof g_stub_calls);
     jmp_buf jb; pp_fault_jmp = &jb;
     int cf = 0;
     volatile u32 c_v0 = 0;
@@ -291,6 +307,29 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
 }
 
 /* no store outside the stack and no call in [addr, addr+size) */
+/* batch 15 final lane F (docs/116): a jal target that is a straight-line leaf (no branch, no jump, no call, no
+ * store except sp-relative, ends in jr ra within 32 instructions; e.g. the channel-record byte readers 0x800A361C /
+ * 0x800A35F8) keeps the caller pure: its only output is v0 */
+static int is_cond_branch(u32 w);
+static int pure_leaf(u32 tg)
+{
+    for (u32 o = tg & 0x1FFFFFFFu, n = 0; n < 32 && o + 8 <= GC_RDRAM_SIZE; o += 4, n++) {
+        const u8 *b = g_snap + o;
+        u32 w = (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
+        u32 op = w >> 26, base = (w >> 21) & 31;
+        if (op == 0 && (w & 0x3F) == 8 && ((w >> 21) & 31) == 31) {     /* jr ra: check the delay slot, done */
+            const u8 *d = g_snap + o + 4;
+            u32 dw = (u32)d[0] << 24 | (u32)d[1] << 16 | (u32)d[2] << 8 | d[3], dop = dw >> 26;
+            if (((dop >= 0x28 && dop <= 0x2F) || dop == 0x38 || dop == 0x39 || dop == 0x3C || dop == 0x3D || dop == 0x3F) &&
+                ((dw >> 21) & 31) != 29) return 0;
+            return !(dop == 2 || dop == 3 || is_cond_branch(dw) || (dop == 0 && ((dw & 0x3F) == 8 || (dw & 0x3F) == 9)));
+        }
+        if ((op >= 0x28 && op <= 0x2F) || op == 0x38 || op == 0x39 || op == 0x3C || op == 0x3D || op == 0x3F)
+            if (base != 29) return 0;
+        if (op == 2 || op == 3 || is_cond_branch(w) || (op == 0 && ((w & 0x3F) == 8 || (w & 0x3F) == 9))) return 0;
+    }
+    return 0;
+}
 static int pure_rom(const Target *t)
 {
     for (u32 o = t->addr & 0x1FFFFFFFu, e = o + t->size; o < e; o += 4) {
@@ -299,6 +338,7 @@ static int pure_rom(const Target *t)
         u32 op = w >> 26, base = (w >> 21) & 31;
         if ((op >= 0x28 && op <= 0x2F) || op == 0x38 || op == 0x39 || op == 0x3C || op == 0x3D || op == 0x3F)
             if (base != 29) return 0;                                   /* store, not sp-relative */
+        if (op == 3 && pure_leaf((0x80000000u | (o & 0xF0000000u)) | ((w & 0x03FFFFFFu) << 2))) continue;   /* pure leaf callee */
         if (op == 3 || (op == 0 && (w & 0x3F) == 9)) return 0;          /* jal / jalr */
         if (op == 2) { u32 tg = (0x80000000u | (o & 0xF0000000u)) | ((w & 0x03FFFFFFu) << 2);
                        if (tg < t->addr || tg >= t->addr + t->size) return 0; }   /* j out */
@@ -380,6 +420,20 @@ int main(int argc, char **argv)
     char line[8192]; int ln = 0;
     while (fgets(line, sizeof line, f)) {
         ln++;
+        /* batch 15 final lane F (docs/116): an over-long line or field was cut silently (the rest of a poke list became
+         * the next field): fail loudly instead */
+        if (!strchr(line, '\n') && !feof(f)) { fprintf(stderr, "%s:%d: case line longer than %zu chars\n", cases, ln, sizeof line - 1); return 2; }
+        {
+            static const int lim[6] = { 63, 1023, 4095, 1023, 1023, 63 };
+            char *q = line, *hh = strchr(line, '#');
+            for (int t = 0; ; t++) {
+                while (*q == ' ' || *q == '\t') q++;
+                if (!*q || *q == '\n' || (hh && q >= hh)) break;
+                char *e = q; while (*e && *e != ' ' && *e != '\t' && *e != '\n' && !(hh && e >= hh)) e++;
+                if (t >= 6 || e - q > lim[t]) { fprintf(stderr, "%s:%d: case field %d too long or too many fields\n", cases, ln, t + 1); return 2; }
+                q = e;
+            }
+        }
         char *h = strchr(line, '#'); if (h) *h = 0;
         char name[64], dump[1024], extra[4096] = "", extra2[1024] = "", extra3[1024] = "", extra4[64] = "";
         int k = sscanf(line, "%63s %1023s %4095s %1023s %1023s %63s", name, dump, extra, extra2, extra3, extra4);

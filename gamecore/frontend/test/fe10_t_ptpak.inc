@@ -19,3 +19,6 @@
     { "saveset", 0x800DE20Cu, 0x248u, run_saveset, "", 0 },
     { "ghostnew", 0x800CD104u, 0x440u, run_ghostnew, "", 1 },
     { "ghostsave", 0x800CC040u, 0x380u, run_ghostsave, "", 1 },
+    /* batch 15 final lane F (docs/116) */
+    { "pakboxcb", 0x8039A24Cu, 0x54u, run_pakboxcb, "", 1 },
+    { "pakdel", 0x803A6F2Cu, 0x254u, run_pakdel, "", 0 },

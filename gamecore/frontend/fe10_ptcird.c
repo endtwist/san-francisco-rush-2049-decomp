@@ -35,7 +35,7 @@
  *   Every path ends with 0x800B669C (0, 3), render_helper (-1). The IPA helpers 0x8039B908 (s0 buffer, s1 player),
  *   0x8039B988 (s0, s2 player), 0x8039BA28 / 0x8039BAE0 (s0) take their inputs in s registers.
  *
- * fe10-mutate targets: cird_draw ; funcs: font,colour,text_at,centre_x,width,max_w,project,list_x,msg_line,fe_cir_draw */
+ * fe10-mutate targets: cird_draw,cird_stand ; funcs: font,colour,text_at,centre_x,width,max_w,project,list_x,msg_line,fe_cir_draw,fe_cir_standings */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 
@@ -315,7 +315,65 @@ s32 fe_cir_draw(u32 a0)
     return 1;
 }
 
+/* ---- 0x803A5658 (frame 0xC0; batch 15 final lane F, docs/116): the circuit standings (fe_cir_draw while u32
+ * 0x803BACF8 == 1). Font 10, colour 1, 0x800B3F00 (); then the six circuit records 0x80154450 + 0x4C k (loop limit 6 at
+ * sp+0x4C): place p = +1 when the progress record's race (s8 +9 of *0x803BAD90) equals the race s16 0x803B9A84, else
+ * the per-race place +4 + race (p >= 6: the "no result" text *(G[4] + 0x144) centred at y 0xA5 in font 10 / colour 1,
+ * and the function ends). Column x0 = p < 3 ? 0x10 : 0xA0, row y = (p % 3) 24 + 0x81; colour 0x11 for a human
+ * player (k < s16 0x8014A108) else 1, font 5, "p + 1" (0x803B878C) at (0x800B71A0 (it, x0 + 6), y + 1); font 11, the
+ * name (the profile's +0x14 for a human, else *(0x801147C8 + 4 * u8 +0)) clipped to 0x78 at (x0 + 15, y + 2); the
+ * points (u16 +2, or u8 +0x1C + race) "%d" (0x803B8790) + *(G[4] + 0x208) at (x0 + 15, y + 11). s0..s7 / fp are the
+ * caller's registers, used unsaved (not observable). */
+void fe_cir_standings(void)
+{
+    PP_FRAME_ROM(fp, 0xC0);
+    font(0xA);
+    colour(1);
+    CI(0x800B3F00u, "", "text_glyph_height", 0);
+    pp_st_u32(fp + 0x4C, 6);
+    const u32 s6 = 0x80154450u, s7 = fp + 0x60, s4 = fp + 0x80;
+    s32 s1 = 0;
+    do {
+        u32 rec = s6 + 0x4Cu * (u32)s1;
+        s32 race = pp_ld_s16(0x803B9A84u);
+        s32 p;
+        if (pp_ld_s8(pp_ld_u32(PROG) + 9) == race) p = pp_ld_u8(rec + 1);
+        else {
+            p = pp_ld_u8(rec + (u32)race + 4);
+            if (!(p < 6)) {
+                font(0xA);
+                colour(1);
+                s32 x = centre_x(txt(0x144), 0xA0);
+                text_at(x, 0xA5, txt(0x144));
+                return;
+            }
+        }
+        s32 x0 = p < 3 ? 0x10 : 0xA0;
+        colour(s1 < pp_ld_s16(0x8014A108u) ? 0x11u : 1u);
+        font(5);
+        CV(0x800B4360u, "iii", "fcvt_wrapper", 3, A(s4), A(0x803B878Cu), A((u32)(p + 1)));
+        s32 x = centre_x(s4, x0 + 6);
+        s32 y = (p % 3) * 24 + 0x81;
+        text_at(x, y + 1, s4);
+        font(0xB);
+        if (s1 < pp_ld_s16(0x8014A108u))
+            CI(0x800BE6A4u, "ii", "func_800BE6A4", 2, A(s7), A(pp_ld_u32(pp_ld_u32(0x8014A160u + 0x4Cu * (u32)s1)) + 0x14));
+        else
+            CI(0x800BE6A4u, "ii", "func_800BE6A4", 2, A(s7), A(pp_ld_u32(0x801147C8u + 4u * pp_ld_u8(rec))));
+        s32 x1 = (s16)(x0 + 0xF);
+        CV(0x800BE9A0u, "iiii", "text_clip", 4, A((u32)(s32)(s16)x1), A((u32)(s32)(s16)(y + 2)), A(0x78), A(s7));
+        race = pp_ld_s16(0x803B9A84u);
+        u32 pts = pp_ld_s8(pp_ld_u32(PROG) + 9) == race ? pp_ld_u16(rec + 2) : pp_ld_u8(rec + (u32)race + 0x1C);
+        CV(0x800B4360u, "iii", "fcvt_wrapper", 3, A(s4), A(0x803B8790u), A(pts));
+        CI(0x800BE4F0u, "ii", "func_800BE4F0", 2, A(s4), A(txt(0x208)));
+        text_at(x1, y + 0xB, s4);
+        s1++;
+    } while (s1 < pp_ld_s32(fp + 0x4C));
+}
+
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 static PPRet t_draw(const PPArg *a) { RET0; r.i = (u32)fe_cir_draw(a[0].v.i); return r; }
+static PPRet t_stand(const PPArg *a) { RET0; (void)a; fe_cir_standings(); return r; }
 static const PPPortInfo c_5948 = { "fe_cir_draw", 0x803A5948u, "i", 'i', 32, t_draw, 'A' };
-const PPPortInfo *const fe10_ptcird_entries[] = { &c_5948, NULL };
+static const PPPortInfo c_5658 = { "fe_cir_standings", 0x803A5658u, "", 'v', 32, t_stand, 'A' };
+const PPPortInfo *const fe10_ptcird_entries[] = { &c_5948, &c_5658, NULL };   /* + 0x803A5658 batch 15 final lane F, docs/116 */
