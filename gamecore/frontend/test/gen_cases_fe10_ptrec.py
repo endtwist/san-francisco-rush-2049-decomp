@@ -160,6 +160,15 @@ for _c in _dcaps(0x8010DCFC):
     dcase('mines', _c, args=_a, pokes=[(0x8013FECD, 1, 1), (_MT, 2, 0xED)], stubs=['80090284:0'],
           note='cone mines, not a cone, no free explosion')
 
+# 0x8010DCFC mines_object_hit, batch 15 lane G4 (docs/114): second / third dumps (real race-track cones of type 15 found in m64ctl RAM dumps; player byte +0x5C set to 0)
+for _dmp, _o in (('rdram_T4', 0x8014D2F0), ('rdram_true_race', 0x8014D360)):
+    for _pk, _st, _n in (([], None, 'explosion'),
+                         ([(0x8013FECD, 1, 1)], None, 'cone mines on a cone'),
+                         ([(0x8013FECC, 1, 1), (0x8014A890, 1, 0)], None, 'car mines on a cone'),
+                         ([(_o + 0x50, 2, 0x153)], None, 'explosion, kind 0x153'),
+                         ([], ['80090284:0'], 'no free explosion object')):
+        case('mines', _dmp, args=[_o], pokes=[(_o + 0x5C, 1, 0), (0x8010FFC0, 1, 0)] + _pk, stubs=_st, note='%s object 0x%X: %s (sound flag clear)' % (_dmp, _o, _n))
+
 # ---- batch 15 drafts agent (docs/104): designed RECORDS-screen cases on the docs/104 capture links ---------------
 # Same lane b13a captures, linked as $DUMPS/b104/ptrec/caps/<session>_f<ADDR>_<k>.bin.gz (+ .regs); helpers rc /
 # _rcaps / _rregs are used by the part files. Their capture-as-is lines are the DRAFTS loop above.

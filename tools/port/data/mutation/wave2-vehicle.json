@@ -23,20 +23,20 @@
 "assign_drones": {
 "code_lines": 71,
 "equivalent": 0,
-"executed_lines": 39,
-"killed": 6,
+"executed_lines": 70,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 72: killed",
-"' + ' -> ' - ' line 75: SURVIVED",
+"' + ' -> ' - ' line 75: killed",
 "' + ' -> ' - ' line 35: killed",
+"' + ' -> ' - ' line 61: killed",
 "' < ' -> ' <= ' line 38: killed",
-"' + ' -> ' - ' line 80: killed",
-"' + ' -> ' - ' line 78: killed",
-"' + ' -> ' - ' line 73: killed",
-"' == ' -> ' != ' line 40: SURVIVED"
+"' + ' -> ' - ' line 29: SURVIVED",
+"' + ' -> ' - ' line 54: killed",
+"' + ' -> ' - ' line 80: killed"
 ],
 "mutants": 8,
-"sites_executed": 78,
+"sites_executed": 145,
 "sites_total": 153,
 "src": "gamecore/wave2/vehicle/gen/assign_drones.c",
 "src_sha": "20d95f34a54036438466e42be347a6e05f92f217b86a71408dbe6ae61b0e7eaf"
@@ -45,13 +45,13 @@
 "code_lines": 143,
 "equivalent": 0,
 "executed_lines": 113,
-"killed": 3,
+"killed": 4,
 "log": [
 "' - ' -> ' + ' line 131: SURVIVED",
 "' - ' -> ' + ' line 141: SURVIVED",
 "' == ' -> ' != ' line 138: killed",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 40: SURVIVED",
-"' > ' -> ' >= ' line 110: SURVIVED",
+"' > ' -> ' >= ' line 110: killed",
 "' + ' -> ' - ' line 83: killed",
 "' + ' -> ' - ' line 135: killed",
 "' < ' -> ' <= ' line 60: SURVIVED"
@@ -64,21 +64,21 @@
 },
 "camera_follow_path": {
 "code_lines": 123,
-"equivalent": 1,
-"executed_lines": 43,
+"equivalent": 0,
+"executed_lines": 109,
 "killed": 7,
 "log": [
+"' + ' -> ' - ' line 74: killed",
+"' + ' -> ' - ' line 123: killed",
 "' + ' -> ' - ' line 110: killed",
-"' + ' -> ' - ' line 104: killed",
-"' + ' -> ' - ' line 32: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 101: killed",
-"' - ' -> ' + ' line 107: killed",
-"' + ' -> ' - ' line 44: killed",
-"' + ' -> ' - ' line 43: killed",
-"' + ' -> ' - ' line 111: killed"
+"' + ' -> ' - ' line 98: SURVIVED",
+"' + ' -> ' - ' line 90: killed",
+"' + ' -> ' - ' line 115: killed",
+"' + ' -> ' - ' line 66: killed",
+"' + ' -> ' - ' line 104: killed"
 ],
-"mutants": 7,
-"sites_executed": 86,
+"mutants": 8,
+"sites_executed": 338,
 "sites_total": 427,
 "src": "gamecore/wave2/vehicle/gen/camera_follow_path.c",
 "src_sha": "9c62d3c16fb65294947c8010280b92fa7b85f8270840f9119252d3aebeb4b448"
@@ -86,7 +86,7 @@
 "camera_transform": {
 "code_lines": 421,
 "equivalent": 1,
-"executed_lines": 311,
+"executed_lines": 337,
 "killed": 6,
 "log": [
 "' + ' -> ' - ' line 201: killed",
@@ -99,7 +99,7 @@
 "' + ' -> ' - ' line 427: killed"
 ],
 "mutants": 7,
-"sites_executed": 211,
+"sites_executed": 216,
 "sites_total": 228,
 "src": "gamecore/wave2/vehicle/gen/camera_transform.c",
 "src_sha": "ecaebef2f4b801ef440192863c809b62306fd5af4425c405decb24798b967db7"
@@ -212,20 +212,20 @@
 "drone_ai_update": {
 "code_lines": 251,
 "equivalent": 1,
-"executed_lines": 162,
-"killed": 4,
+"executed_lines": 222,
+"killed": 3,
 "log": [
+"' + ' -> ' - ' line 189: SURVIVED",
+"' + ' -> ' - ' line 219: killed",
 "' + ' -> ' - ' line 118: EQUIVALENT (identical object)",
-"' == ' -> ' != ' line 195: SURVIVED",
-"' + ' -> ' - ' line 141: SURVIVED",
-"' + ' -> ' - ' line 89: killed",
-"' + ' -> ' - ' line 100: killed",
-"' != ' -> ' == ' line 227: killed",
-"' + ' -> ' - ' line 119: killed",
-"' != ' -> ' == ' line 153: SURVIVED"
+"' == ' -> ' != ' line 195: killed",
+"' + ' -> ' - ' line 240: SURVIVED",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 218: SURVIVED",
+"' + ' -> ' - ' line 171: killed",
+"' + ' -> ' - ' line 141: SURVIVED"
 ],
 "mutants": 7,
-"sites_executed": 348,
+"sites_executed": 442,
 "sites_total": 479,
 "src": "gamecore/wave2/vehicle/gen/drone_ai_update.c",
 "src_sha": "6fc7883670d816995bf71bc2d0c01e8121ba5e584a6198d5f5b868cdf7d3db15"
@@ -254,20 +254,20 @@
 "drone_pathfind_main": {
 "code_lines": 94,
 "equivalent": 0,
-"executed_lines": 68,
+"executed_lines": 91,
 "killed": 6,
 "log": [
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 59: SURVIVED",
 "' + ' -> ' - ' line 40: killed",
 "' == ' -> ' != ' line 77: killed",
+"' < ' -> ' <= ' line 87: killed",
 "' == ' -> ' != ' line 39: killed",
 "'0x1.9000000000000p+7f' -> '(0x1.9000000000000p+7f * 1.0001f)' line 64: killed",
 "'0x1.9000000000000p+6f' -> '(0x1.9000000000000p+6f * 1.0001f)' line 51: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 45: SURVIVED",
-"' + ' -> ' - ' line 36: killed"
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 45: SURVIVED"
 ],
 "mutants": 8,
-"sites_executed": 47,
+"sites_executed": 52,
 "sites_total": 52,
 "src": "gamecore/wave2/vehicle/gen/drone_pathfind_main.c",
 "src_sha": "cce28e93aef13ffa8bd2c3bf105e4446e314581ad0ca20b2afb82544e9161931"
@@ -317,20 +317,20 @@
 "entity_lod_select": {
 "code_lines": 98,
 "equivalent": 0,
-"executed_lines": 63,
+"executed_lines": 86,
 "killed": 6,
 "log": [
 "' < ' -> ' <= ' line 48: SURVIVED",
-"' + ' -> ' - ' line 73: killed (timeout)",
+"' + ' -> ' - ' line 95: SURVIVED",
+"' + ' -> ' - ' line 73: killed",
 "' == ' -> ' != ' line 36: killed",
-"' >= ' -> ' > ' line 102: killed (timeout)",
+"' >= ' -> ' > ' line 102: killed",
 "' == ' -> ' != ' line 50: killed",
 "' + ' -> ' - ' line 104: killed",
-"' != ' -> ' == ' line 100: killed (timeout)",
-"' + ' -> ' - ' line 35: SURVIVED"
+"' != ' -> ' == ' line 100: killed"
 ],
 "mutants": 8,
-"sites_executed": 58,
+"sites_executed": 76,
 "sites_total": 82,
 "src": "gamecore/wave2/vehicle/gen/entity_lod_select.c",
 "src_sha": "f29928d384f5fa14735bba6b3022dfd3d3c0d876c1357a0f0dd05c0059d09324"
@@ -486,15 +486,15 @@
 "code_lines": 7,
 "equivalent": 1,
 "executed_lines": 7,
-"killed": 2,
+"killed": 7,
 "log": [
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 16: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 17: SURVIVED",
+"' + ' -> ' - ' line 17: killed",
 "' + ' -> ' - ' line 15: killed",
-"' + ' -> ' - ' line 16: SURVIVED",
-"' * ' -> ' + ' line 17: SURVIVED",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 15: SURVIVED",
-"' * ' -> ' + ' line 16: SURVIVED",
+"' + ' -> ' - ' line 16: killed",
+"' * ' -> ' + ' line 17: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 15: killed",
+"' * ' -> ' + ' line 16: killed",
 "' != ' -> ' == ' line 17: killed"
 ],
 "mutants": 7,
@@ -948,20 +948,41 @@
 "src": "gamecore/wave2/vehicle/gen/tire_compound_set.c",
 "src_sha": "b76a6af76bcf491875b5dd3d8ba7295cd655b609f8a2411fff7092e9bd124ccd"
 },
+"track_collision_setup": {
+"code_lines": 36,
+"equivalent": 2,
+"executed_lines": 35,
+"killed": 5,
+"log": [
+"' + ' -> ' - ' line 21: killed",
+"' + ' -> ' - ' line 36: killed",
+"' + ' -> ' - ' line 40: killed",
+"' + ' -> ' - ' line 16: SURVIVED",
+"' + ' -> ' - ' line 35: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 29: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 31: killed",
+"' + ' -> ' - ' line 44: killed"
+],
+"mutants": 6,
+"sites_executed": 34,
+"sites_total": 34,
+"src": "gamecore/wave2/vehicle/gen/track_collision_setup.c",
+"src_sha": "1ff9add6bb468a441da31eee292d9118542971f4a824788861687655affa396e"
+},
 "track_texture_load": {
 "code_lines": 107,
 "equivalent": 0,
 "executed_lines": 83,
-"killed": 5,
+"killed": 7,
 "log": [
 "' != ' -> ' == ' line 93: killed",
-"' + ' -> ' - ' line 87: SURVIVED",
+"' + ' -> ' - ' line 87: killed",
 "' + ' -> ' - ' line 28: killed",
 "' == ' -> ' != ' line 48: SURVIVED",
 "' == ' -> ' != ' line 110: killed",
 "' + ' -> ' - ' line 73: killed",
 "' + ' -> ' - ' line 94: killed",
-"' + ' -> ' - ' line 86: SURVIVED"
+"' + ' -> ' - ' line 86: killed"
 ],
 "mutants": 8,
 "sites_executed": 72,

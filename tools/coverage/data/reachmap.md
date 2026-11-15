@@ -9,7 +9,7 @@ Feature inventory (tools/coverage/features.json; anchors = doc-named ROM functio
 | race_load: Race loading (track/car resources, 0x80000 -> 0x200000) | 5 | car select A | 0x800FBF88 V3+ | */load, */restart_load | reached |
 | race_1p: Single race, 1 player (6 tracks, 3 laps, drones, finish) | 5 | SELECT MODE SINGLE RACE -> track -> car | 0x800FBF88 V3+, 0x800D24C8 V3+, 0x800D1CE0 V3+, 0x800D2054 V3+, 0x800D2458 V3+, 0x800ECC18 V3+, 0x800D0424 V3+, 0x800E2AC4 V3+, 0x800E4B58 V3+ | race1p/race, race1p/finish | reached (TRACK 1 only; tracks 2-6 not yet scripted) |
 | physics_ai: Car physics, collisions, drones (AI), respawn | 5 | any race | 0x800D0424 V3+, 0x800CF06C V3+, 0x800E23A4 V3+, 0x800E1C30 V3+, 0x800E1AA0 V3+, 0x800E15A0 V3+, 0x800E1540 V3+, 0x800E114C V3+, 0x800C6404 V3+, 0x800C6AA0 V3+, 0x800BCEE4 V3+, 0x800C5644 V3+, 0x800E2F00 V3+, 0x800E31D4 V3+, 0x800CED3C V3+, 0x800E4B58 V3+, 0x800E398C V3+, 0x800E451C V3+, 0x800E4300 V3+ | race1p/race, race4p/race | reached |
-| track_world: Track render, streaming/culling, animated objects, water, collision | 5 | any race | 0x800A377C V1+, 0x8009C8F0 V1+, 0x80096734 V1+, 0x8009DC50 V2+, 0x8009DD18 V3+, 0x800C5644 V3+ | race1p/race | reached (TRACK 1) |
+| track_world: Track render, streaming/culling, animated objects, water, collision | 5 | any race | 0x800A377C V1+, 0x8009C8F0 V3+, 0x80096734 V3+, 0x8009DC50 V2+, 0x8009DD18 V3+, 0x800C5644 V3+ | race1p/race | reached (TRACK 1) |
 | hud_race: Race HUD: speed, place, lap, clock, minimap, splits, WRONG WAY | 5 | any race | - | race1p/race | reached |
 | camera: Per-player cameras (VIEW button cycles views) | 4 | race, C-buttons / VIEW | - | race1p/race, race4p/race | partial (default view only; VIEW button not pressed in any session) |
 | pause: Pause menu (CONTINUE OPTIONS CONTROLS AUDIO VIDEO RUMBLE PAK RESTART QUIT) | 4 | race START | - | */pause | reached (walk + resume; sub-screens not opened) |
@@ -83,60 +83,60 @@ Columns: V3 / EMPTY / NOMUT / NOOUT / REPLACED / V2 / V1 / VACUOUS / UNTESTED / 
 
 | set | functions | V3 | EMPTY | NOMUT | NOOUT | REPLACED | V2 | V1 | VACUOUS | UNTESTED | KFAIL | FAIL | LANE | E2E | SHIM | NATIVE | PLATFORM | UNPORTED | DEAD |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| entered (all sessions + blind spots) | 1418 | 962 | 5 | 109 | 6 | 99 | 72 | 103 | 10 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 45 | 0 |
+| entered (all sessions + blind spots) | 1418 | 983 | 5 | 110 | 6 | 99 | 68 | 88 | 8 | 7 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 43 | 0 |
 | of which only in not-player-reachable sessions (race3p/race4p: precondition poke, docs/080 sec. 8.2) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| never entered, live | 246 | 154 | 2 | 20 | 1 | 25 | 10 | 11 | 1 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
+| never entered, live | 246 | 156 | 2 | 20 | 1 | 25 | 10 | 9 | 1 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | dead (evidence class of the dead functions; not counted) | 468 | 57 | 147 | 29 | 0 | 15 | 11 | 11 | 36 | 65 | 10 | 0 | 9 | 0 | 0 | 0 | 8 | 70 | 468 |
-| whole inventory, live | 1664 | 1116 | 7 | 129 | 7 | 124 | 82 | 114 | 11 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 61 | 468 |
+| whole inventory, live | 1664 | 1139 | 7 | 130 | 7 | 124 | 78 | 97 | 9 | 13 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 59 | 468 |
 
-HWONLY (docs/056 sec. 9, tools/port/data/hwonly.tsv): V3 1116 (52 HWONLY excluded); 73 live functions have 576 branch outcomes excluded from their denominator (divide-check outcomes proven never to run, and the arms behind them; DMA-busy / PI-SI error status).
+HWONLY (docs/056 sec. 9, tools/port/data/hwonly.tsv): V3 1139 (54 HWONLY excluded); 74 live functions have 588 branch outcomes excluded from their denominator (divide-check outcomes proven never to run, and the arms behind them; DMA-busy / PI-SI error status).
 
-Live inventory: done (V3 + EMPTY + NOMUT + NOOUT + REPLACED, docs/056 sec. 9) 1383 of 1664; EMPTY live 7, EMPTY dead 147 (not counted). Thin V3 (report only): 179. Shadowed-registry attribution: 59 addresses, running code weaker than the batch-11 count at 0 (data/attribution.tsv).
+Live inventory: done (V3 + EMPTY + NOMUT + NOOUT + REPLACED, docs/056 sec. 9) 1407 of 1664; EMPTY live 7, EMPTY dead 147 (not counted). Thin V3 (report only): 185. Shadowed-registry attribution: 59 addresses, running code weaker than the batch-11 count at 1 (data/attribution.tsv).
 
 Per feature (functions entered in the feature's session phases; "unique" = not entered by boot/title/front-end):
 
 | feature | impact | entered | V3 | EMPTY | NOMUT | NOOUT | REPLACED | V2 | V1 | VACUOUS | UNTESTED | KFAIL | FAIL | LANE | E2E | SHIM | NATIVE | PLATFORM | UNPORTED | unique | unique below V3 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| boot | 5 | 611 | 361 | 3 | 85 | 4 | 88 | 21 | 30 | 8 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 |
-| title | 5 | 594 | 429 | 1 | 45 | 1 | 44 | 31 | 31 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 |
-| attract_demo | 3 | 699 | 509 | 1 | 53 | 1 | 45 | 38 | 33 | 8 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | 32 | 6 |
-| frontend_menus | 5 | 1139 | 805 | 5 | 93 | 6 | 58 | 60 | 70 | 10 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 29 | 94 | 26 |
-| race_load | 5 | 857 | 628 | 3 | 61 | 3 | 45 | 50 | 49 | 8 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 74 | 14 |
-| race_1p | 5 | 705 | 511 | 3 | 53 | 4 | 43 | 39 | 49 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 21 |
-| physics_ai | 5 | 716 | 523 | 3 | 52 | 4 | 43 | 39 | 49 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 78 | 21 |
-| track_world | 5 | 704 | 511 | 3 | 52 | 4 | 43 | 39 | 49 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 21 |
-| hud_race | 5 | 704 | 511 | 3 | 52 | 4 | 43 | 39 | 49 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 21 |
-| camera | 4 | 716 | 523 | 3 | 52 | 4 | 43 | 39 | 49 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 78 | 21 |
-| pause | 4 | 625 | 448 | 3 | 51 | 2 | 41 | 37 | 41 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 60 | 14 |
-| restart_quit | 4 | 944 | 678 | 3 | 68 | 5 | 53 | 52 | 64 | 9 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 11 | 120 | 34 |
-| results_hiscore | 4 | 723 | 523 | 3 | 55 | 3 | 42 | 42 | 50 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 54 | 18 |
-| multiplayer_2p | 4 | 734 | 534 | 3 | 55 | 4 | 43 | 39 | 53 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 89 | 25 |
-| multiplayer_4p | 4 | 657 | 472 | 3 | 51 | 2 | 42 | 40 | 44 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 81 | 19 |
-| controller_absent | 2 | 473 | 323 | 1 | 42 | 1 | 55 | 23 | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
-| practice | 3 | 570 | 405 | 3 | 42 | 2 | 42 | 36 | 38 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 44 | 11 |
-| ghost_race | 3 | 744 | 543 | 3 | 55 | 4 | 43 | 39 | 53 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 114 | 30 |
-| circuit | 3 | 737 | 533 | 3 | 54 | 4 | 43 | 42 | 55 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 99 | 29 |
-| stunt | 4 | 665 | 489 | 2 | 56 | 4 | 43 | 33 | 34 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 61 | 8 |
-| battle | 4 | 507 | 358 | 2 | 46 | 2 | 42 | 28 | 27 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 32 | 5 |
-| race_options | 3 | 409 | 273 | 1 | 52 | 2 | 40 | 11 | 19 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 7 | 6 |
-| ai_difficulty | 3 | 704 | 511 | 3 | 52 | 4 | 43 | 39 | 49 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 21 |
-| options_menus | 3 | 491 | 332 | 1 | 58 | 4 | 44 | 14 | 26 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 32 | 16 |
-| records_stats | 2 | 437 | 288 | 1 | 53 | 2 | 41 | 10 | 15 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 24 | 12 | 8 |
-| pal_50hz | 2 | 384 | 261 | 1 | 51 | 2 | 40 | 9 | 17 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 3 |
-| pak_save | 4 | 1003 | 705 | 3 | 77 | 5 | 69 | 52 | 61 | 9 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 19 | 97 | 33 |
-| pak_errors | 2 | 652 | 453 | 1 | 66 | 3 | 61 | 26 | 25 | 8 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 1 | 0 |
-| rumble | 3 | 873 | 629 | 3 | 67 | 4 | 51 | 51 | 52 | 6 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 57 | 17 |
-| unlocks | 3 | 719 | 520 | 3 | 54 | 3 | 42 | 42 | 50 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 53 | 18 |
-| cheats | 2 | 681 | 486 | 3 | 57 | 3 | 44 | 38 | 39 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 54 | 12 |
-| credits | 2 | 699 | 509 | 1 | 53 | 1 | 45 | 38 | 33 | 8 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | 32 | 6 |
-| sfx_engine | 4 | 716 | 523 | 3 | 52 | 4 | 43 | 39 | 49 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 78 | 21 |
-| sfx_positional | 4 | 704 | 511 | 3 | 52 | 4 | 43 | 39 | 49 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 21 |
-| speech | 3 | 705 | 511 | 3 | 53 | 4 | 43 | 39 | 49 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 21 |
-| music | 4 | 807 | 592 | 1 | 66 | 4 | 45 | 43 | 37 | 8 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | 48 | 13 |
-| slowdown_timestep | 4 | 592 | 423 | 3 | 43 | 2 | 42 | 37 | 40 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 55 | 14 |
-| long_session | 3 | 581 | 417 | 3 | 42 | 2 | 41 | 36 | 38 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 48 | 12 |
-| expansion_pak | 2 | 1126 | 773 | 3 | 102 | 6 | 89 | 57 | 76 | 8 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 61 | 19 |
-| reset_button | 2 | 875 | 588 | 4 | 85 | 3 | 88 | 44 | 45 | 9 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 9 | 2 |
+| boot | 5 | 611 | 364 | 3 | 86 | 4 | 88 | 22 | 27 | 6 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 |
+| title | 5 | 594 | 443 | 1 | 45 | 1 | 44 | 27 | 21 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 |
+| attract_demo | 3 | 699 | 525 | 1 | 54 | 1 | 45 | 34 | 23 | 6 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 32 | 4 |
+| frontend_menus | 5 | 1139 | 823 | 5 | 94 | 6 | 58 | 56 | 58 | 8 | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 27 | 94 | 23 |
+| race_load | 5 | 857 | 644 | 3 | 62 | 3 | 45 | 47 | 37 | 6 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 74 | 12 |
+| race_1p | 5 | 705 | 525 | 3 | 53 | 4 | 43 | 35 | 39 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 19 |
+| physics_ai | 5 | 716 | 537 | 3 | 52 | 4 | 43 | 35 | 39 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 78 | 19 |
+| track_world | 5 | 704 | 525 | 3 | 52 | 4 | 43 | 35 | 39 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 19 |
+| hud_race | 5 | 704 | 525 | 3 | 52 | 4 | 43 | 35 | 39 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 19 |
+| camera | 4 | 716 | 537 | 3 | 52 | 4 | 43 | 35 | 39 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 78 | 19 |
+| pause | 4 | 625 | 460 | 3 | 51 | 2 | 41 | 34 | 32 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 60 | 13 |
+| restart_quit | 4 | 944 | 694 | 3 | 69 | 5 | 53 | 49 | 52 | 7 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 10 | 120 | 32 |
+| results_hiscore | 4 | 723 | 536 | 3 | 56 | 3 | 42 | 40 | 40 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 54 | 17 |
+| multiplayer_2p | 4 | 734 | 548 | 3 | 55 | 4 | 43 | 35 | 43 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 89 | 23 |
+| multiplayer_4p | 4 | 657 | 486 | 3 | 51 | 2 | 42 | 36 | 34 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 81 | 17 |
+| controller_absent | 2 | 473 | 334 | 1 | 42 | 1 | 55 | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
+| practice | 3 | 570 | 419 | 3 | 42 | 2 | 42 | 32 | 28 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 44 | 9 |
+| ghost_race | 3 | 744 | 554 | 3 | 55 | 4 | 43 | 35 | 46 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 114 | 29 |
+| circuit | 3 | 737 | 548 | 3 | 54 | 4 | 43 | 37 | 45 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 99 | 26 |
+| stunt | 4 | 665 | 499 | 2 | 56 | 4 | 43 | 30 | 27 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 61 | 7 |
+| battle | 4 | 507 | 366 | 2 | 46 | 2 | 42 | 26 | 21 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 32 | 4 |
+| race_options | 3 | 409 | 276 | 1 | 52 | 2 | 40 | 11 | 16 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 7 | 6 |
+| ai_difficulty | 3 | 704 | 525 | 3 | 52 | 4 | 43 | 35 | 39 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 19 |
+| options_menus | 3 | 491 | 336 | 1 | 58 | 4 | 44 | 15 | 21 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 32 | 15 |
+| records_stats | 2 | 437 | 291 | 1 | 53 | 2 | 41 | 10 | 12 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 24 | 12 | 8 |
+| pal_50hz | 2 | 384 | 264 | 1 | 51 | 2 | 40 | 10 | 13 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 3 |
+| pak_save | 4 | 1003 | 721 | 3 | 78 | 5 | 69 | 49 | 49 | 7 | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 18 | 97 | 33 |
+| pak_errors | 2 | 652 | 459 | 1 | 67 | 3 | 61 | 26 | 20 | 6 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 1 | 0 |
+| rumble | 3 | 873 | 645 | 3 | 68 | 4 | 51 | 47 | 41 | 4 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 57 | 15 |
+| unlocks | 3 | 719 | 533 | 3 | 55 | 3 | 42 | 40 | 40 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 53 | 17 |
+| cheats | 2 | 681 | 500 | 3 | 57 | 3 | 44 | 34 | 29 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 54 | 10 |
+| credits | 2 | 699 | 525 | 1 | 54 | 1 | 45 | 34 | 23 | 6 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 32 | 4 |
+| sfx_engine | 4 | 716 | 537 | 3 | 52 | 4 | 43 | 35 | 39 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 78 | 19 |
+| sfx_positional | 4 | 704 | 525 | 3 | 52 | 4 | 43 | 35 | 39 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 19 |
+| speech | 3 | 705 | 525 | 3 | 53 | 4 | 43 | 35 | 39 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 19 |
+| music | 4 | 807 | 609 | 1 | 67 | 4 | 45 | 39 | 26 | 6 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 48 | 10 |
+| slowdown_timestep | 4 | 592 | 437 | 3 | 43 | 2 | 42 | 33 | 30 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 55 | 12 |
+| long_session | 3 | 581 | 430 | 3 | 42 | 2 | 41 | 32 | 29 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 48 | 10 |
+| expansion_pak | 2 | 1126 | 789 | 3 | 102 | 6 | 89 | 55 | 63 | 7 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 61 | 18 |
+| reset_button | 2 | 875 | 603 | 4 | 86 | 3 | 88 | 41 | 34 | 7 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 9 | 2 |
 
 Features with no session yet (7): obstacle, battle_scoring_variants, backward_mirror, car_setup, debug_menu, web_site, languages
 
@@ -157,51 +157,51 @@ Top 60 gaps (entered by the real game, below V3; score = feature impact x class 
 | 11 | 111.6 | frontend_menus | VACUOUS | game 0x80092E2C `string_copy_format` | game_loop | 37925 | battle2p/frontend | yes |
 | 12 | 106.5 | pak_save | UNPORTED | ovl1 0x803990D0 `func_803990D0` | frontend | 2733 | pakhotplug2/pakmgr | yes |
 | 13 | 106.5 | pak_save | UNPORTED | ovl1 0x803A7918 `func_803A7918` | frontend | 2731 | pakhotplug2/pakmgr | yes |
-| 14 | 106.1 | race_load | V1 | game 0x800BF45C `camera_look_at_point` | objects | 1178035 | pakhotplug/load | yes |
-| 15 | 104.5 | pak_save | UNPORTED | ovl1 0x80398E70 `func_80398E70` | frontend | 2264 | pakhotplug2/pakmgr | yes |
-| 16 | 104.5 | pak_save | UNPORTED | ovl1 0x803A7620 `func_803A7620` | frontend | 2261 | pakhotplug2/pakmgr | yes |
-| 17 | 99.2 | multiplayer_2p | V1 | game 0x8009C8F0 `particle_system` | track | 18659639 | race2p/race | yes |
-| 18 | 96.3 | multiplayer_2p | V1 | game 0x800C3AD0 `func_800C3AD0` | track | 10654331 | race2p/race | yes |
-| 19 | 94.8 | multiplayer_2p | V1 | game 0x80087A08 `object_render` | objects | 8010210 | race2p/race | yes |
-| 20 | 93.8 | boot | V1 | game 0x800A6BE4 `wheel_render_full` | physics | 180532 | ghost2/results | yes |
-| 21 | 93.8 | frontend_menus | V1 | game 0x800EDDC0 `attract_or_transition` | frontend | 179946 | noexp/frontend | yes |
-| 22 | 93.8 | frontend_menus | V1 | game 0x800CA3B4 `playgame_state_change` | frontend | 179862 | noexp/frontend | yes |
-| 23 | 93.8 | title | V1 | game 0x800ED804 `world_velocity_integrate` | physics | 179452 | attract/title | yes |
-| 24 | 93.8 | title | V1 | game 0x800A04C4 `Input_ProcessGameplayPad` | render | 179396 | attract/title | yes |
-| 25 | 91.3 | race_load | V1 | game 0x8010C2E4 `func_8010C2E4` | camera | 121820 | pakhotplug/load | yes |
-| 26 | 90.6 | multiplayer_2p | V1 | static 0x8001E0E0 `func_8001E0E0` | audio | 3546841 | race2p/race | yes |
-| 27 | 88.3 | frontend_menus | V1 | game 0x800A377C `track_render_process` | modes | 77444 | noexp/frontend | yes |
-| 28 | 88.3 | frontend_menus | V1 | game 0x800C813C `func_800C813C` | memory_res | 77416 | noexp/frontend | yes |
-| 29 | 88.2 | pak_save | UNPORTED | ovl1 0x803A7180 `func_803A7180` | frontend | 470 | bootstart/pakmgr | yes |
-| 30 | 88.1 | pak_save | UNPORTED | ovl1 0x80398C3C `func_80398C3C` | frontend | 469 | bootstart/pakmgr | yes |
-| 31 | 87.9 | pak_save | UNPORTED | ovl1 0x803968C0 `func_803968C0` | frontend | 458 | pakcreate/create_player | yes |
-| 32 | 87.6 | stunt | V1 | game 0x800B4200 `slot_state_setup` | frontend | 1983231 | stunt/results | yes |
-| 33 | 87.6 | frontend_menus | UNPORTED | ovl1 0x8039A4D4 `func_8039A4D4` | frontend | 82 | circuit/frontend | yes |
-| 34 | 87.6 | frontend_menus | UNPORTED | ovl1 0x8039C140 `func_8039C140` | frontend | 82 | circuit/frontend | yes |
-| 35 | 86.7 | multiplayer_2p | V1 | game 0x8008D93C `anim_state_update` | objects | 1679388 | race2p/race | yes |
-| 36 | 86.5 | multiplayer_2p | V1 | game 0x80099BFC `render_display_list` | render | 1600196 | race2p/race | yes |
-| 37 | 84.9 | multiplayer_2p | V1 | game 0x8009DD88 `track_collision_wall` | track | 1197889 | race2p/finish | yes |
-| 38 | 82.8 | title | V1 | game 0x800BE078 `camera_auto_follow` | camera | 32998 | attract/title | yes |
-| 39 | 80.9 | restart_quit | V1 | game 0x80109A60 `func_80109A60` | hud | 555232 | practice/pause_restart | yes |
-| 40 | 80.8 | multiplayer_2p | V1 | game 0x800E05F0 `func_800E05F0` | audio | 545254 | race2p/race | yes |
-| 41 | 80.4 | multiplayer_2p | V1 | game 0x80108F40 `func_80108F40` | hud | 498520 | race2p/race | yes |
-| 42 | 80.1 | title | V1 | game 0x800FD024 `debug_collision` | frontend | 21756 | attract/title | yes |
-| 43 | 79.9 | frontend_menus | UNPORTED | static 0x80005B7C `inflate_fixed` | inflate | 45 | cheats/frontend2 | yes |
-| 44 | 79.8 | frontend_menus | V1 | game 0x80096734 `entity_lod_select` | track | 21027 | pakhotplug2/frontend | yes |
-| 45 | 79.5 | multiplayer_2p | V1 | game 0x80093B20 `drone_ai_update` | ai | 419847 | race2p/race | yes |
-| 46 | 78.8 | multiplayer_2p | V1 | game 0x80097CA0 `camera_transform` | camera | 368237 | race2p/race | yes |
-| 47 | 78.7 | multiplayer_2p | V1 | game 0x80106D94 `func_80106D94` | hud | 358516 | race2p/race | yes |
-| 48 | 75.8 | multiplayer_2p | V1 | game 0x800E0050 `func_800E0050` | audio | 207834 | race2p/race | yes |
-| 49 | 74.4 | multiplayer_2p | V1 | game 0x80091874 `entity_anim_texture` | objects | 158536 | race2p/race | yes |
-| 50 | 73.0 | battle | V1 | game 0x800ADD58 `input_deadzone_apply` | input | 120268 | battle2p/battle_end | yes |
-| 51 | 72.8 | multiplayer_2p | V1 | game 0x800DEF68 `mode_select_handler` | frontend | 116155 | race2p/race | yes |
-| 52 | 72.0 | battle | V1 | game 0x800BD2C8 `race_setup_1` | objects | 100591 | battle2p/battle_end | yes |
-| 53 | 71.9 | battle | V1 | game 0x800F0100 `skid_mark_render` | effects | 98417 | battle2p/battle_end | yes |
-| 54 | 71.4 | multiplayer_2p | V1 | game 0x80108154 `func_80108154` | hud | 89629 | race2p/race | yes |
-| 55 | 71.2 | battle | V1 | game 0x80105EA8 `func_80105EA8` | hud | 85030 | battle2p/battle_end | yes |
-| 56 | 70.1 | restart_quit | V1 | game 0x80109468 `func_80109468` | hud | 69404 | practice/pause_restart | yes |
-| 57 | 70.1 | restart_quit | V1 | game 0x80109F54 `func_80109F54` | hud | 69404 | practice/pause_restart | yes |
-| 58 | 68.8 | frontend_menus | VACUOUS | game 0x800A5158 `func_800A5158` | physics | 275 | noexp/frontend | yes |
-| 59 | 64.3 | frontend_menus | V1 | game 0x800DA2C0 `func_800DA2C0` | frontend | 1936 | pakhotplug/after | yes |
-| 60 | 64.3 | frontend_menus | V1 | game 0x800DB1E0 `func_800DB1E0` | frontend | 1936 | pakhotplug/after | yes |
+| 14 | 104.5 | pak_save | UNPORTED | ovl1 0x80398E70 `func_80398E70` | frontend | 2264 | pakhotplug2/pakmgr | yes |
+| 15 | 104.5 | pak_save | UNPORTED | ovl1 0x803A7620 `func_803A7620` | frontend | 2261 | pakhotplug2/pakmgr | yes |
+| 16 | 96.3 | multiplayer_2p | V1 | game 0x800C3AD0 `func_800C3AD0` | track | 10654331 | race2p/race | yes |
+| 17 | 94.8 | multiplayer_2p | V1 | game 0x80087A08 `object_render` | objects | 8010210 | race2p/race | yes |
+| 18 | 93.8 | boot | V1 | game 0x800A6BE4 `wheel_render_full` | physics | 180532 | ghost2/results | yes |
+| 19 | 93.8 | frontend_menus | V1 | game 0x800EDDC0 `attract_or_transition` | frontend | 179946 | noexp/frontend | yes |
+| 20 | 93.8 | frontend_menus | V1 | game 0x800CA3B4 `playgame_state_change` | frontend | 179862 | noexp/frontend | yes |
+| 21 | 93.8 | title | V1 | game 0x800ED804 `world_velocity_integrate` | physics | 179452 | attract/title | yes |
+| 22 | 93.8 | title | V1 | game 0x800A04C4 `Input_ProcessGameplayPad` | render | 179396 | attract/title | yes |
+| 23 | 90.6 | multiplayer_2p | V1 | static 0x8001E0E0 `func_8001E0E0` | audio | 3546841 | race2p/race | yes |
+| 24 | 88.3 | frontend_menus | V1 | game 0x800A377C `track_render_process` | modes | 77444 | noexp/frontend | yes |
+| 25 | 88.3 | frontend_menus | V1 | game 0x800C813C `func_800C813C` | memory_res | 77416 | noexp/frontend | yes |
+| 26 | 88.2 | pak_save | UNPORTED | ovl1 0x803A7180 `func_803A7180` | frontend | 470 | bootstart/pakmgr | yes |
+| 27 | 88.1 | pak_save | UNPORTED | ovl1 0x80398C3C `func_80398C3C` | frontend | 469 | bootstart/pakmgr | yes |
+| 28 | 87.9 | pak_save | UNPORTED | ovl1 0x803968C0 `func_803968C0` | frontend | 458 | pakcreate/create_player | yes |
+| 29 | 87.6 | stunt | V1 | game 0x800B4200 `slot_state_setup` | frontend | 1983231 | stunt/results | yes |
+| 30 | 87.6 | frontend_menus | UNPORTED | ovl1 0x8039A4D4 `func_8039A4D4` | frontend | 82 | circuit/frontend | yes |
+| 31 | 87.6 | frontend_menus | UNPORTED | ovl1 0x8039C140 `func_8039C140` | frontend | 82 | circuit/frontend | yes |
+| 32 | 86.5 | multiplayer_2p | V1 | game 0x80099BFC `render_display_list` | render | 1600196 | race2p/race | yes |
+| 33 | 82.8 | title | V1 | game 0x800BE078 `camera_auto_follow` | camera | 32998 | attract/title | yes |
+| 34 | 80.9 | restart_quit | V1 | game 0x80109A60 `func_80109A60` | hud | 555232 | practice/pause_restart | yes |
+| 35 | 80.8 | multiplayer_2p | V1 | game 0x800E05F0 `func_800E05F0` | audio | 545254 | race2p/race | yes |
+| 36 | 80.4 | multiplayer_2p | V1 | game 0x80108F40 `func_80108F40` | hud | 498520 | race2p/race | yes |
+| 37 | 80.1 | title | V1 | game 0x800FD024 `debug_collision` | frontend | 21756 | attract/title | yes |
+| 38 | 79.9 | frontend_menus | UNPORTED | static 0x80005B7C `inflate_fixed` | inflate | 45 | cheats/frontend2 | yes |
+| 39 | 78.7 | multiplayer_2p | V1 | game 0x80106D94 `func_80106D94` | hud | 358516 | race2p/race | yes |
+| 40 | 75.8 | multiplayer_2p | V1 | game 0x800E0050 `func_800E0050` | audio | 207834 | race2p/race | yes |
+| 41 | 73.0 | battle | V1 | game 0x800ADD58 `input_deadzone_apply` | input | 120268 | battle2p/battle_end | yes |
+| 42 | 72.8 | multiplayer_2p | V1 | game 0x800DEF68 `mode_select_handler` | frontend | 116155 | race2p/race | yes |
+| 43 | 72.0 | battle | V1 | game 0x800BD2C8 `race_setup_1` | objects | 100591 | battle2p/battle_end | yes |
+| 44 | 71.9 | battle | V1 | game 0x800F0100 `skid_mark_render` | effects | 98417 | battle2p/battle_end | yes |
+| 45 | 71.4 | multiplayer_2p | V1 | game 0x80108154 `func_80108154` | hud | 89629 | race2p/race | yes |
+| 46 | 71.2 | battle | V1 | game 0x80105EA8 `func_80105EA8` | hud | 85030 | battle2p/battle_end | yes |
+| 47 | 70.1 | restart_quit | V1 | game 0x80109468 `func_80109468` | hud | 69404 | practice/pause_restart | yes |
+| 48 | 70.1 | restart_quit | V1 | game 0x80109F54 `func_80109F54` | hud | 69404 | practice/pause_restart | yes |
+| 49 | 68.8 | frontend_menus | VACUOUS | game 0x800A5158 `func_800A5158` | physics | 275 | noexp/frontend | yes |
+| 50 | 64.3 | frontend_menus | V1 | game 0x800DA2C0 `func_800DA2C0` | frontend | 1936 | pakhotplug/after | yes |
+| 51 | 64.3 | frontend_menus | V1 | game 0x800DB1E0 `func_800DB1E0` | frontend | 1936 | pakhotplug/after | yes |
+| 52 | 64.3 | frontend_menus | V1 | game 0x8010A8D0 `func_8010A8D0` | frontend | 1935 | pakhotplug/after | yes |
+| 53 | 64.3 | frontend_menus | V1 | game 0x8010AEAC `func_8010AEAC` | frontend | 1935 | pakhotplug/after | yes |
+| 54 | 63.8 | records_stats | UNPORTED | ovl1 0x803AC330 `func_803AC330` | frontend | 20740 | totals/totals | yes |
+| 55 | 62.3 | race_1p | V1 | static 0x800148F8 `func_800148F8` | audio | 1420 | pakhotplug2/race_pause | yes |
+| 56 | 61.3 | pak_save | V1 | game 0x800ABCC8 `transmission_ratio_get` | physics | 12913 | bootstart/pakmgr_exit | yes |
+| 57 | 60.5 | records_stats | UNPORTED | ovl1 0x803930B8 `func_803930B8` | frontend | 10978 | totals/totals | yes |
+| 58 | 60.5 | records_stats | UNPORTED | ovl1 0x803923B0 `func_803923B0` | frontend | 10975 | totals/totals | yes |
+| 59 | 60.5 | records_stats | UNPORTED | ovl1 0x80394058 `func_80394058` | frontend | 10975 | totals/totals | yes |
+| 60 | 60.5 | records_stats | UNPORTED | ovl1 0x803AD57C `func_803AD57C` | frontend | 10974 | totals/totals | yes |
 
