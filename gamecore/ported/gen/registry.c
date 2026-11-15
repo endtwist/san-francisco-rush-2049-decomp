@@ -1527,7 +1527,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_800CB9D0,
     &pp_info_menu_item_select,
     &pp_info_menu_transition,
-    &pp_info_func_800CBF2C,
+    &pp_info_func_800CBF2C,   /* override */
     &pp_info_sound_play_menu,
     &pp_info_menu_item_value_get,
     &pp_info_func_800CC848,

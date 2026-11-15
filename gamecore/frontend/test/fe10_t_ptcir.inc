@@ -14,3 +14,5 @@
     { "cir_s988", 0x8039B988u, 0x98u, run_cir_s988, "", 0, "s0,s2" },
     { "cir_sa28", 0x8039BA28u, 0xB8u, run_cir_sa28, "", 0, "s0" },
     { "cir_sae0", 0x8039BAE0u, 0xA0u, run_cir_sae0, "", 0, "s0" },
+    /* batch 15 final lane F (docs/116) */
+    { "cir_code", 0x8039B214u, 0x344u, run_cir_code, "", 0 },

@@ -12,13 +12,17 @@ extern const PPPortInfo pp_info_object_create;
 extern const PPPortInfo pp_info_menu_input_process;
 extern const PPPortInfo pp_info_controller_poll;
 extern const PPPortInfo pp_info_playgame_state_change;
+extern const PPPortInfo pp_info_menu_back;
 extern const PPPortInfo pp_info_menu_controller_remap;
 extern const PPPortInfo pp_info_stunt_combo_display;
 extern const PPPortInfo pp_info_records_screen;
 extern const PPPortInfo pp_info_credits_screen;
 extern const PPPortInfo pp_info_func_800D9058;
 extern const PPPortInfo pp_info_replay_save_prompt;
+extern const PPPortInfo pp_info_attract_mode_handler;
+extern const PPPortInfo pp_info_attract_demo_handler;
 extern const PPPortInfo pp_info_attract_video_handler;
+extern const PPPortInfo pp_info_func_800DD0C0;
 extern const PPPortInfo pp_info_control_settings;
 extern const PPPortInfo pp_info_func_800DED78;
 extern const PPPortInfo pp_info_mode_select_handler;
@@ -45,13 +49,17 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_menu_input_process,
     &pp_info_controller_poll,
     &pp_info_playgame_state_change,
+    &pp_info_menu_back,
     &pp_info_menu_controller_remap,
     &pp_info_stunt_combo_display,
     &pp_info_records_screen,
     &pp_info_credits_screen,
     &pp_info_func_800D9058,
     &pp_info_replay_save_prompt,
+    &pp_info_attract_mode_handler,
+    &pp_info_attract_demo_handler,
     &pp_info_attract_video_handler,
+    &pp_info_func_800DD0C0,
     &pp_info_control_settings,
     &pp_info_func_800DED78,
     &pp_info_mode_select_handler,

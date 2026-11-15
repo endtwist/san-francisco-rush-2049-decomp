@@ -9,8 +9,10 @@ func_800AA028 / func_800AA224. Rules: docs/080 (V1 / V2 / V3), docs/056 sec. 9 a
 
 Scope 32 live rows (audio 18 + osAiSetFrequency + inflate 13): **30 now done (all V3), 2 not done** (1 V1, 1 V2),
 each with the precise reason in sec. 7. Live inventory done (`reachmap.py report` on the tree merged with main):
-**1500 (main) -> 1565**: the 30 of this scope plus 35 rows of other lanes whose committed evidence on main had not
-yet been folded into levels.tsv; no function moved down (checked row by row against main's levels.tsv). Port bugs: no wrong
+**1579 (main at merge, 89b083d) -> 1631**: the 30 of this scope plus 22 rows of other lanes whose committed
+evidence on main had not yet been folded into levels.tsv; no function moved down (checked row by row against
+main's levels.tsv). The scope's evidence rows were patched into main's evidence.tsv one by one from the final build
+(/tmp/fA-final), so the other lanes' newer rows of the same parts are kept. Port bugs: no wrong
 result in code that ships (every compared line identical in every oracle); one latent hang fixed: three generated
 audio ports had busy waits that never yielded to the other threads (sec. 7).
 
@@ -214,7 +216,7 @@ ROM keeps the task word 0x8002AFA0 in v0, so `spin=` targets sc->cur (`cases_gat
 | playthrough gate (`tools/playable/playthru_gate.sh --resources /tmp/verify13/pt/resources`) | 6/6 PASS, 0 stubs |
 | `tools/playable/run --modes` (same resources) | PASS (11 modes, 0 stubs) |
 | `tools/gate/no_rom.sh --strict` | PASS (51,833 cartridge accesses from named resources, 0 ROM reads) |
-| `reachmap.py evidence --build-dir /tmp/fA-final --parts wave1,wave2/musyx,wave2/vehicle,wave2/loop`, `report` | live 1664, done 1565 (main 1500) |
+| `reachmap.py evidence --build-dir /tmp/fA-final --parts wave1,wave2/musyx,wave2/vehicle,wave2/loop`, `report` | live 1664, done 1631 (main 1579); scope rows patched row by row into main's evidence.tsv |
 
 Development data (gitignored, main checkout): `dumps/fA/caps/` (ghost2 emulator entry captures of 0x8000697C,
 0x800CBE08 and 0x800066D4, from `B13A_TARGETS=8000697C,800CBE08,800066D4 B13A_TAG=fA python3

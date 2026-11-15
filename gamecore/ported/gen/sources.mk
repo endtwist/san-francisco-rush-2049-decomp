@@ -587,7 +587,7 @@ PP_GEN_SRCS := \
   gen/memory_res/func_800CB9D0.c \
   gen/frontend/menu_item_select.c \
   gen/frontend/menu_transition.c \
-  gen/unknown/func_800CBF2C.c \
+  overrides/func_800CBF2C.c \
   gen/audio/sound_play_menu.c \
   gen/frontend/menu_item_value_get.c \
   gen/frontend/func_800CC848.c \

@@ -1,7 +1,7 @@
 /* wave-2 ui (docs/040 A.2/B.4 behavioural identity; gamecore/wave2/ui/STATUS.md)
  *   function : credits_screen
  *   ROM addr : 0x800D6698   size: 296 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/near-miss/credits_screen/base.c : credits_screen (attempt, slice)
+ *   source   : SFRush2049-decomp/cloud/work/near-miss/credits_screen/base.c : credits_screen (hand override overrides/credits_screen.c, lane F final docs/116)
  *   oracle   : PASS 12/12 differentials on gamecore/wave2/ui/test/cases.txt
  * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
  * hand override in gamecore/wave2/ui/overrides/). Do not edit: fix the override. */
@@ -26,7 +26,8 @@ void pp_credits_screen(void)
         if ((((s32)(pp_ld_s8(0x8011062Cu))) != temp_v0_2))
             {
                 (var_s0 = (u32)(0x801102B4u));
-                (temp_v0 = (u32)(pp_call_i(0x80091B00u, "", "func_80091B00", 0)));
+                /* fixed: the near-miss source called func_80091B00 (message-slot allocator) a second time here;
+                 * the ROM does not (0x800D66FC..0x800D6718: straight into the record loop) */
                 (new_var = (s32)(0));
                 do
                     {
@@ -66,4 +67,4 @@ PPRet pp_thunk_credits_screen(const PPArg *a)
     pp_credits_screen();
     return r;
 }
-const PPPortInfo pp_info_credits_screen = { "credits_screen", 0x800D6698u, "", 'v', 32, pp_thunk_credits_screen, 'g' };
+const PPPortInfo pp_info_credits_screen = { "credits_screen", 0x800D6698u, "", 'v', 32, pp_thunk_credits_screen, 'o' };

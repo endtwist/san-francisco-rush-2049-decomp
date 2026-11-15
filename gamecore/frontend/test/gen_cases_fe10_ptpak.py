@@ -239,7 +239,7 @@ for b in _qcaps(0x800A2378)[:3]:
                 for a1 in (0, 1, 7):
                     qc('maxpath', b, args=[a0, a1], pokes=[(0x8011194C, 1, init), (_qrd(b, a0) + 0x10, 1, pad),
                                                             (0x80144038 + 0x304 * pad, 1, 0x80 | pad)],
-                       stubs=MQ + ['800A1F18:%X/3' % v], note='maxp init %d pad %d result %X mode %d' % (init, pad, v, a1))
+                       stubs=MQ + ['800A1F18:%X/3zw' % v], note='maxp init %d pad %d result %X mode %d' % (init, pad, v, a1))
 
 # ---- 0x8010DCFC the mines cheat object hit -------------------------------------------------------------------
 _mc = _qcaps(0x8010DCFC)

@@ -1,14 +1,6 @@
 {
  "source": "tools/port/report.py --tsv",
- "GC_BUILD_DIR": "/tmp/v16b/gc",
+ "GC_BUILD_DIR": "/tmp/fm3",
  "rows": 1608,
- "dispatch": "/tmp/v16b/gc/ported/dispatch.tsv",
- "parts": {
-  "wave1": "/tmp/fA-final",
-  "wave2/loop": "/tmp/fA-final",
-  "wave2/ui": "/tmp/fO-g",
-  "wave2/vehicle": "/tmp/fA-final",
-  "wave2/world": "/tmp/fO-g",
-  "wave2/musyx": "/tmp/fA-final"
- }
+ "dispatch": "/tmp/fm3/ported/dispatch.tsv"
 }
