@@ -162,6 +162,7 @@ void pp_func_800E7038(void)
             {
                 do
                     {
+                        pp_spin();   /* ROM: lbu t9 / beql t9,v0,self, ended by another thread (pp_spin_hook) */
                     }
                 while ((((s32)(pp_ld_u8(0x80111950u))) == 128));
             }

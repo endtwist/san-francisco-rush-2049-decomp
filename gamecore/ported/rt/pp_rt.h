@@ -275,4 +275,10 @@ void pp_stub_stats_reset(void);
 /* IPA register-parameter maps of -O3 group-internal ROM functions, used by
  * the validation fallback when a port calls one of them as ROM code. */
 void pp_set_ipa_map(u32 addr, const char *map);
+/* busy-waits (batch 16): the ROM spins on a value another thread or the hardware changes (e.g. `beql t9,v0,self`).
+ * A port calls pp_spin() once per iteration. The boot kernel sets pp_spin_hook = boot_os_spin, which delivers the
+ * next hardware event / lets the other N64 threads run; with no hook (the oracles: a single-threaded ROM side would
+ * spin forever too) it faults, so a case that reaches a spin is INVALID instead of hanging. */
+extern void (*pp_spin_hook)(void);
+void pp_spin(void);
 #endif
