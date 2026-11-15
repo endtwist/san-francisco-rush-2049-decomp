@@ -8,7 +8,8 @@
 #include "pp_rt.h"
 extern const PPPortInfo *const fe10_ptres_entries[], *const fe10_ptrec_entries[], *const fe10_ptpg_entries[],
     *const fe10_ptcir_entries[], *const fe10_ptpak_entries[],
-    *const fe10_ptpak_validated[], *const fe10_ptrec_validated[],
+    *const fe10_ptpak_validated[], *const fe10_ptrec_validated[], *const fe10_ptpg_validated[],
+    *const fe10_ptcir_validated[],
     *const fe10_ptend_entries[], *const fe10_ptrum_entries[], *const fe10_ptcird_entries[],
     *const fe10_ptu_entries[];
 const PPPortInfo *const *hand_playthru_register(void)
@@ -24,8 +25,14 @@ const PPPortInfo *const *hand_playthru_register(void)
          * 0x80102448 stunt results, 0x80101904 battle results), fe10_ptrum (V3: 0x8010BC84 pause RUMBLE PAK page),
          * fe10_ptcird (V3: 0x803A5948 circuit select draw callback, ovl1 'A').
          * Batch 15 lane U (docs/110): fe10_ptu (0x80102980 kills table, 0x80103D28 unlocks message, 0x80104B14 ghost
-         * save screen, 0x800C7EC8 pak ghost entry add). */
+         * save screen, 0x800C7EC8 pak ghost entry add).
+         * Batch 15 drafts (docs/104): every lane b13a draft at V3 — fe10_ptrec_validated (all 10 RECORDS-screen
+         * functions), fe10_ptpg_validated (the 7 RECORDS / TOTALS page functions), fe10_ptcir_validated (the 7
+         * circuit-select functions, unl_circuit_progress 0x8039B120 and its 4 text helpers), fe10_ptpak_validated
+         * (+ the pak manager screen / input / draws, 0x800A2378, 0x8010DCFC). The *_entries lists are the
+         * oracle's (test/fe10_w_ptrec.inc run_entry). */
         const PPPortInfo *const *lists[] = { fe10_ptres_entries, fe10_ptpak_validated, fe10_ptrec_validated,
+                                             fe10_ptpg_validated, fe10_ptcir_validated,
                                              fe10_ptend_entries, fe10_ptrum_entries, fe10_ptcird_entries,
                                              fe10_ptu_entries };
         (void)fe10_ptrec_entries; (void)fe10_ptpg_entries; (void)fe10_ptcir_entries; (void)fe10_ptpak_entries;

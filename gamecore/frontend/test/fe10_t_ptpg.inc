@@ -3,7 +3,7 @@
     { "pgpage", 0x803AD57Cu, 0x82Cu, run_pgpage, "", 1 },
     { "pglist", 0x803AA3D8u, 0xB34u, run_pglist, "", 0 },
     { "pgtime", 0x803AC330u, 0x21Cu, run_pgtime, "803AC330=a0,f12", 0, "a0,f12" },  /* idem */
-    { "pglaps", 0x803ACF5Cu, 0x178u, run_pglaps, "", 0 },
+    { "pglaps", 0x803ACF5Cu, 0x178u, run_pglaps, "", 0, "s4" },  /* implicit s4 = the page (0..2) */
     { "pgcounts", 0x803ACD5Cu, 0x200u, run_pgcounts, "", 0 },
     { "pgstats", 0x803ACA94u, 0x2C8u, run_pgstats, "", 0 },
     { "pgtotals", 0x803AD0D4u, 0x4A0u, run_pgtotals, "", 0 },

@@ -247,7 +247,7 @@
   "V3": 1
  },
  "entered_classes": {
-  "V3": 983,
+  "V3": 1013,
   "V1": 88,
   "NOMUT": 110,
   "VACUOUS": 8,
@@ -255,9 +255,8 @@
   "V2": 68,
   "REPLACED": 99,
   "UNTESTED": 7,
-  "UNPORTED": 43,
-  "EMPTY": 5,
-  "LANE": 1
+  "UNPORTED": 14,
+  "EMPTY": 5
  },
  "inventory_total": 2132,
  "live_total": 1664,
@@ -283,23 +282,22 @@
  },
  "dead_but_entered": [],
  "inventory_classes": {
-  "V3": 1139,
+  "V3": 1173,
   "NOMUT": 130,
   "REPLACED": 124,
   "UNTESTED": 13,
-  "UNPORTED": 59,
+  "UNPORTED": 26,
   "VACUOUS": 9,
   "V1": 97,
   "NOOUT": 7,
   "EMPTY": 7,
-  "V2": 78,
-  "LANE": 1
+  "V2": 78
  },
  "never_entered_classes": {
-  "V3": 156,
+  "V3": 160,
   "NOMUT": 20,
   "REPLACED": 25,
-  "UNPORTED": 16,
+  "UNPORTED": 12,
   "VACUOUS": 1,
   "V2": 10,
   "UNTESTED": 6,
@@ -308,7 +306,7 @@
   "NOOUT": 1
  },
  "never_entered_live": 246,
- "done_live": 1407,
+ "done_live": 1441,
  "empty_live": 7,
  "empty_dead": 147,
  "hwonly_live": {
@@ -519,7 +517,7 @@
    "reached": true,
    "functions": 1139,
    "classes": {
-    "V3": 823,
+    "V3": 840,
     "V1": 58,
     "NOMUT": 94,
     "VACUOUS": 8,
@@ -528,18 +526,16 @@
     "EMPTY": 5,
     "UNTESTED": 3,
     "REPLACED": 58,
-    "UNPORTED": 27,
-    "LANE": 1
+    "UNPORTED": 11
    },
    "unique_functions": 94,
    "unique_classes": {
-    "V3": 66,
+    "V3": 67,
     "V2": 4,
     "V1": 15,
     "REPLACED": 3,
     "UNPORTED": 2,
     "VACUOUS": 1,
-    "LANE": 1,
     "EMPTY": 1,
     "NOMUT": 1
    },
@@ -959,7 +955,7 @@
    "reached": true,
    "functions": 944,
    "classes": {
-    "V3": 694,
+    "V3": 695,
     "V1": 52,
     "NOMUT": 69,
     "VACUOUS": 7,
@@ -968,20 +964,18 @@
     "EMPTY": 3,
     "REPLACED": 53,
     "UNTESTED": 1,
-    "UNPORTED": 10,
-    "LANE": 1
+    "UNPORTED": 10
    },
    "unique_functions": 120,
    "unique_classes": {
-    "V3": 83,
+    "V3": 84,
     "V1": 24,
     "V2": 4,
     "EMPTY": 1,
     "NOMUT": 2,
     "REPLACED": 2,
     "UNPORTED": 2,
-    "VACUOUS": 1,
-    "LANE": 1
+    "VACUOUS": 1
    },
    "anchors": []
   },
@@ -1183,12 +1177,12 @@
    "anchors": [
     {
      "addr": "0x8039C140 circuit select (042, ovl1)",
-     "class": "UNPORTED",
+     "class": "V3",
      "entered": true
     },
     {
      "addr": "0x8039B120 unl_circuit_progress (054, ovl1)",
-     "class": "UNPORTED",
+     "class": "V3",
      "entered": true
     }
    ]
@@ -1440,20 +1434,19 @@
    "reached": true,
    "functions": 437,
    "classes": {
-    "V3": 291,
+    "V3": 306,
     "V1": 12,
     "NOMUT": 53,
     "VACUOUS": 3,
     "NOOUT": 2,
     "V2": 10,
-    "UNPORTED": 24,
     "REPLACED": 41,
-    "EMPTY": 1
+    "EMPTY": 1,
+    "UNPORTED": 9
    },
    "unique_functions": 12,
    "unique_classes": {
-    "UNPORTED": 7,
-    "V3": 3,
+    "V3": 10,
     "V1": 1,
     "REPLACED": 1
    },
@@ -1505,7 +1498,7 @@
    "reached": true,
    "functions": 1003,
    "classes": {
-    "V3": 721,
+    "V3": 728,
     "V1": 49,
     "NOMUT": 78,
     "VACUOUS": 7,
@@ -1513,17 +1506,15 @@
     "V2": 49,
     "REPLACED": 69,
     "EMPTY": 3,
-    "UNPORTED": 18,
-    "LANE": 1,
+    "UNPORTED": 12,
     "UNTESTED": 3
    },
    "unique_functions": 97,
    "unique_classes": {
-    "V3": 55,
+    "V3": 62,
     "V1": 18,
-    "UNPORTED": 9,
+    "UNPORTED": 3,
     "VACUOUS": 1,
-    "LANE": 1,
     "UNTESTED": 2,
     "REPLACED": 6,
     "V2": 2,
@@ -2238,26 +2229,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "ovl1",
-   "addr": "0x8039A448",
-   "name": "func_8039A448",
-   "inventory_name": "func_8039A448",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 894,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 118.55,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x80092E2C",
    "name": "string_copy_format",
@@ -2279,90 +2250,6 @@
     "battle2p/frontend"
    ],
    "n_phases": 68,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803990D0",
-   "name": "func_803990D0",
-   "inventory_name": "func_803990D0",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 2733,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 106.48,
-   "hot_phase": "pakhotplug2/pakmgr",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "bootstart/pakmgr"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803A7918",
-   "name": "func_803A7918",
-   "inventory_name": "func_803A7918",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 2731,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 106.48,
-   "hot_phase": "pakhotplug2/pakmgr",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "bootstart/pakmgr"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x80398E70",
-   "name": "func_80398E70",
-   "inventory_name": "func_80398E70",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 2264,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 104.52,
-   "hot_phase": "pakhotplug2/pakmgr",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "bootstart/pakmgr"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803A7620",
-   "name": "func_803A7620",
-   "inventory_name": "func_803A7620",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 2261,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 104.51,
-   "hot_phase": "pakhotplug2/pakmgr",
-   "phases": [
-    "pakhotplug2/pakmgr",
-    "bootstart/pakmgr"
-   ],
-   "n_phases": 2,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -2618,48 +2505,6 @@
   },
   {
    "image": "ovl1",
-   "addr": "0x803A7180",
-   "name": "func_803A7180",
-   "inventory_name": "func_803A7180",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 470,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 88.15,
-   "hot_phase": "bootstart/pakmgr",
-   "phases": [
-    "bootstart/pakmgr",
-    "pakhotplug2/pakmgr"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x80398C3C",
-   "name": "func_80398C3C",
-   "inventory_name": "func_80398C3C",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 469,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 88.13,
-   "hot_phase": "bootstart/pakmgr",
-   "phases": [
-    "bootstart/pakmgr",
-    "pakhotplug2/pakmgr"
-   ],
-   "n_phases": 2,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
    "addr": "0x803968C0",
    "name": "func_803968C0",
    "inventory_name": "func_803968C0",
@@ -2700,46 +2545,6 @@
     "race1p/race"
    ],
    "n_phases": 162,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039A4D4",
-   "name": "func_8039A4D4",
-   "inventory_name": "func_8039A4D4",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 82,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 87.57,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039C140",
-   "name": "func_8039C140",
-   "inventory_name": "func_8039C140",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 82,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 87.57,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -3282,26 +3087,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "ovl1",
-   "addr": "0x803AC330",
-   "name": "func_803AC330",
-   "inventory_name": "func_803AC330",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 20740,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 63.8,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "static",
    "addr": "0x800148F8",
    "name": "func_800148F8",
@@ -3348,94 +3133,6 @@
     "stunt4p/frontend"
    ],
    "n_phases": 50,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803930B8",
-   "name": "func_803930B8",
-   "inventory_name": "func_803930B8",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 10978,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 60.49,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals",
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803923B0",
-   "name": "func_803923B0",
-   "inventory_name": "func_803923B0",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 10975,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 60.49,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals",
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x80394058",
-   "name": "func_80394058",
-   "inventory_name": "func_80394058",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 10975,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 60.49,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals",
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803AD57C",
-   "name": "func_803AD57C",
-   "inventory_name": "func_803AD57C",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 10974,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 60.48,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals",
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -3590,26 +3287,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "ovl1",
-   "addr": "0x803ACD5C",
-   "name": "func_803ACD5C",
-   "inventory_name": "func_803ACD5C",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 3712,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 54.84,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x8010B7FC",
    "name": "func_8010B7FC",
@@ -3631,46 +3308,6 @@
     "stunt/pause"
    ],
    "n_phases": 16,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803ACF5C",
-   "name": "func_803ACF5C",
-   "inventory_name": "func_803ACF5C",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 3168,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 54.01,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803AD0D4",
-   "name": "func_803AD0D4",
-   "inventory_name": "func_803AD0D4",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 2450,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 52.67,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -3822,72 +3459,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "ovl1",
-   "addr": "0x8039338C",
-   "name": "func_8039338C",
-   "inventory_name": "func_8039338C",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 673,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 45.94,
-   "hot_phase": "options/records",
-   "phases": [
-    "options/records",
-    "totals/totals",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803915E8",
-   "name": "func_803915E8",
-   "inventory_name": "func_803915E8",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 672,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 45.94,
-   "hot_phase": "options/records",
-   "phases": [
-    "options/records",
-    "totals/totals",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803AA3D8",
-   "name": "func_803AA3D8",
-   "inventory_name": "func_803AA3D8",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 672,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 45.94,
-   "hot_phase": "options/records",
-   "phases": [
-    "options/records",
-    "totals/totals",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800A1C6C",
    "name": "func_800A1C6C",
@@ -3931,26 +3502,6 @@
     "ghost2/race"
    ],
    "n_phases": 7,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803ACA94",
-   "name": "func_803ACA94",
-   "inventory_name": "func_803ACA94",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 620,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 45.52,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -4072,26 +3623,6 @@
    "entered_by": "counter"
   },
   {
-   "image": "ovl1",
-   "addr": "0x80392F28",
-   "name": "func_80392F28",
-   "inventory_name": "func_80392F28",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 199,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 39.61,
-   "hot_phase": "totals/totals",
-   "phases": [
-    "totals/totals"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
    "image": "game",
    "addr": "0x800F0674",
    "name": "func_800F0674",
@@ -4138,106 +3669,6 @@
     "noexp/frontend"
    ],
    "n_phases": 23,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039B00C",
-   "name": "func_8039B00C",
-   "inventory_name": "func_8039B00C",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 1,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 39.03,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039B120",
-   "name": "unl_circuit_progress",
-   "inventory_name": "func_8039B120",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "stale claim docs/054-unlocks-cheats.md:34: port not registered in production (docs/106 sec. 1)",
-   "calls": 1,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 39.03,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039B560",
-   "name": "func_8039B560",
-   "inventory_name": "func_8039B560",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 1,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 39.03,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039BB80",
-   "name": "func_8039BB80",
-   "inventory_name": "func_8039BB80",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 1,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 39.03,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x8039BE48",
-   "name": "func_8039BE48",
-   "inventory_name": "func_8039BE48",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 1,
-   "feature": "frontend_menus",
-   "impact": 5,
-   "score": 39.03,
-   "hot_phase": "circuit/frontend",
-   "phases": [
-    "circuit/frontend"
-   ],
-   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -5744,28 +5175,6 @@
   },
   {
    "image": "game",
-   "addr": "0x800A2378",
-   "name": "MaxPathZeroControls",
-   "inventory_name": "MaxPathZeroControls",
-   "subsystem": "ai",
-   "class": "LANE",
-   "source": "lane:gamecore/frontend/fe10_ptpak.c",
-   "calls": 6,
-   "feature": "pak_save",
-   "impact": 4,
-   "score": 22.14,
-   "hot_phase": "pakcreate/create_player",
-   "phases": [
-    "pakcreate/pause_quit",
-    "pakcreate/create_player",
-    "pakcreate/mode"
-   ],
-   "n_phases": 3,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "game",
    "addr": "0x800908A0",
    "name": "entity_physics_update",
    "inventory_name": "entity_physics_update",
@@ -5836,28 +5245,6 @@
     "battle2p/frontend"
    ],
    "n_phases": 88,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803931C0",
-   "name": "func_803931C0",
-   "inventory_name": "func_803931C0",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 4,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 20.39,
-   "hot_phase": "options/records",
-   "phases": [
-    "totals/totals",
-    "options/records",
-    "totals/frontend"
-   ],
-   "n_phases": 3,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -6055,26 +5442,6 @@
     "ghost/boot"
    ],
    "n_phases": 28,
-   "reachable": true,
-   "entered_by": "counter"
-  },
-  {
-   "image": "ovl1",
-   "addr": "0x803932E4",
-   "name": "func_803932E4",
-   "inventory_name": "func_803932E4",
-   "subsystem": "frontend",
-   "class": "UNPORTED",
-   "source": "draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)",
-   "calls": 1,
-   "feature": "records_stats",
-   "impact": 2,
-   "score": 15.61,
-   "hot_phase": "options/records",
-   "phases": [
-    "options/records"
-   ],
-   "n_phases": 1,
    "reachable": true,
    "entered_by": "counter"
   },
@@ -7797,12 +7164,8 @@
  ],
  "attribution": {
   "shadowed_addresses": 59,
-  "weaker": [
-   "0x800A2378"
-  ],
-  "weaker_entered": [
-   "0x800A2378"
-  ]
+  "weaker": [],
+  "weaker_entered": []
  },
  "thin_evidence": {
   "total": 185,
