@@ -22,3 +22,6 @@
     /* batch 15 final lane F (docs/116) */
     { "pakboxcb", 0x8039A24Cu, 0x54u, run_pakboxcb, "", 1 },
     { "pakdel", 0x803A6F2Cu, 0x254u, run_pakdel, "", 0 },
+    /* cleanup lane C4 (docs/125) */
+    { "tpm", 0x800A2D4Cu, 0x6D8u, run_tpm, "", 1 },
+    { "dsp", 0x800C7818u, 0x6A8u, run_dsp, "", 1, "fp,sp+4" },

@@ -708,20 +708,20 @@
 "replay_save_prompt": {
 "code_lines": 131,
 "equivalent": 0,
-"executed_lines": 125,
-"killed": 6,
+"executed_lines": 128,
+"killed": 7,
 "log": [
 "' * ' -> ' + ' line 133: killed",
 "' != ' -> ' == ' line 99: killed",
 "' + ' -> ' - ' line 84: killed",
 "' + ' -> ' - ' line 97: killed",
-"' - ' -> ' + ' line 36: SURVIVED",
+"' - ' -> ' + ' line 36: killed",
 "' + ' -> ' - ' line 62: SURVIVED",
-"' + ' -> ' - ' line 72: killed (timeout)",
+"' + ' -> ' - ' line 72: killed",
 "' + ' -> ' - ' line 114: killed"
 ],
 "mutants": 8,
-"sites_executed": 107,
+"sites_executed": 108,
 "sites_total": 108,
 "src": "gamecore/wave2/ui/gen/replay_save_prompt.c",
 "src_sha": "9a7b2ea49c4712df3e418a562f74901a6b84ff511990a58a54058c4a0f5a9b02"
