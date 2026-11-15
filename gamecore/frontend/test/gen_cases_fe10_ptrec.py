@@ -283,3 +283,41 @@ for _c in _dcaps(0x800A2378)[:6:3]:
     dcase('paktdd', _c, args=[_HP, 0], pokes=_base + _bits([0x10, 0]) + [(_o + 0x10, 1, 2), (_o + 0x11, 1, 1),
           (0x80144030 + 0x304 * 2 + 0x28 + 0x85, 1, 1), (0x80144030 + 0x304 * 2 + 0x28 + 0x88, 2, 2), (0x807F3490, 4, 0)],
           note='controller 2 note 1')
+# 0x800DE20C save_settings (the modal pak message box; the error callback *0x80144008 of 0x800A1F18): the two real entry
+# captures (dumps/m64-w2-ui/cap/stunt2|stunt3/save_settings_0, a0 0 / a1 3 from the flush's error path). control_settings
+# 0x800DD4AC is jumped to a 15-word routine in free RDRAM 0x807F3500 that counts down the word 0x807F3580, sets the done
+# byte (*a3) when it reaches 0 and records a0 / a1 / a2 / its fifth argument; osGetThreadPri 0x8000BE50 (7 or not),
+# game_mode_handler 0x800C9AE0 and 0x800C813C (a frame of the game / its render) are stubbed, calls logged.
+_W2C = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../../dumps/m64-w2-ui/cap')
+_CS = [0x3C09807F, 0x8D2A3580, 0x254AFFFF, 0xAD2A3580, 0xAD243584, 0xAD253588, 0xAD26358C, 0x8FAB0010, 0xAD2B3590,
+       0x1D400003, 0x00000000, 0x240B0001, 0xA0EB0000, 0x03E00008, 0x00000000]
+_SSC = [(0x807F3500 + 4 * i, 4, w) for i, w in enumerate(_CS)] + [(0x800DD4AC, 4, 0x081FCD40), (0x800DD4B0, 4, 0)]
+
+
+def _sscase(sess, args, pokes, stubs, note):
+    case('saveset', 'fx:x', args=args, pokes=pokes, stubs=stubs, note=note)
+    out[-1] = out[-1].replace(d('fx:x'), '${DUMPS}/m64-w2-ui/cap/%s/save_settings_0.bin.gz' % sess, 1)
+
+
+for _s in ('stunt2', 'stunt3'):
+    if not _os.path.exists(_os.path.join(_W2C, _s, 'save_settings_0.bin.gz')):
+        continue
+    for _mode in (3, 10, 11, 12, 13, 2):
+        for _n, _pri in ((1, 7), (3, 0), (2, 7)):
+            _sscase(_s, [0, _mode, 0, 0, 0x807F35C0, 0x807F35C4, 0x30], _SSC + [(0x807F3580, 4, _n)],
+                    ['8000BE50:%X/1' % _pri, '800C9AE0', '800C813C/2'], 'mode %d, done after %d polls, thread pri %d' % (_mode, _n, _pri))
+    for _np in (0, 1, 2, 4):
+        _sscase(_s, [1, 3, 0x11, 0x22, 0x807F35C0, 0x807F35C4, 0], _SSC + [(0x807F3580, 4, 2), (0x80151AD0, 2, _np)],
+                ['8000BE50:7/1', '800C9AE0', '800C813C/2'], '%d players (view save / hide / restore per player)' % _np)
+# the per-player view save / restore: 0x800A7428 jumped to a routine 0x807F3600 that fills its six outputs with values
+# derived from the player index (its 7th argument), 0x800A7480 stubbed with its first six arguments logged, so the
+# restore loop's reads of the six stack arrays are compared
+_VS = [0x8FA80018, 0x25091230, 0xA4890000, 0x25094560, 0xA4A90000, 0x25090011, 0xA0C90000, 0x25090022, 0xA0E90000,
+       0x8FAA0010, 0x25090033, 0xA1490000, 0x8FAA0014, 0x25090044, 0xA1490000, 0x03E00008, 0x00000000]
+_VSC = [(0x807F3600 + 4 * i, 4, w) for i, w in enumerate(_VS)] + [(0x800A7428, 4, 0x081FCD80), (0x800A742C, 4, 0)]
+for _s in ('stunt2', 'stunt3'):
+    if not _os.path.exists(_os.path.join(_W2C, _s, 'save_settings_0.bin.gz')):
+        continue
+    for _np in (1, 2, 3, 4):
+        _sscase(_s, [1, 12, 0, 0, 0x807F35C0, 0x807F35C4, 7], _SSC + _VSC + [(0x807F3580, 4, 1), (0x80151AD0, 2, _np)],
+                ['8000BE50:0/1', '800C9AE0', '800C813C/2', '800A7480/6'], '%d players, view arrays filled, restores logged' % _np)
