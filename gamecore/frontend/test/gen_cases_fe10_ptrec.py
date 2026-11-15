@@ -402,3 +402,46 @@ for _cap in ('fe15/pakcreate/cap/func_800CD104_0', 'misc/misc_pakload/cap/func_8
             _n, _r = 0x807F3C00 + 0x40 * _i, 0x807F3C10 + 0x40 * _i
             _pl += [(_n, 4, _r), (_r, 4, (0x807F3C00 + 0x40 * (_i + 1)) if _i + 1 < len(_names) else 0)] + _strpokes(_r + 0x14, _nm, 14)
         _gncase(_cap, [0, 0x803BAC98], _pl + [(0x8012E6E0, 4, 0x807F3C00)], _ok, 'sorted list %r' % (_names,))
+
+# 0x800CC040 ghost record save: the real entry captures (dumps/harvest10/fe15/ghost|ghost2: a0 0, a1 0x80146150, a2
+# 0x8013F1F8, a3 1 = discard) and designed saves (a3 0): the ghost list 0x80152028 empty / with an older ghost that
+# differs in one field (controller, name, +0x18, +0x1C, +8, +9) or matches (removed: table 0x80152698 slot, 0x800CBF2C
+# stubbed with s0 / s1 / s3 logged, AdjustSpeed stubbed), the time-sorted insert; the name source *(*(*a1) + 8) set up in
+# free RDRAM 0x807F3A00. track_process_main jumped to the 0x807F3700 routine (logs its arguments, copies the note name,
+# returns the open handle 0x80144D5C whose image 0x48 -> 0x807F4000 -> 0x807F4100); the pak writers stubbed and logged.
+_GSC = ['dumps/harvest10/fe15/ghost/cap/func_800CC040_0', 'dumps/harvest10/fe15/ghost2/cap/func_800CC040_1']
+_GSS = ['800A2504:0/3', '800A2378:0/2', '800A21A4/2', '800A25C0/1', '800A2680/1']
+
+
+def _gscase(cap, args, pokes, stubs, note):
+    case('ghostsave', 'fx:x', args=args, pokes=pokes, stubs=stubs, note=note)
+    out[-1] = out[-1].replace(d('fx:x'), '${DUMPS}/%s.bin.gz' % cap[len('dumps/'):], 1)
+
+
+for _cap in _GSC:
+    if not _os.path.exists(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../../' + _cap + '.bin.gz')):
+        continue
+    _A = [0, 0x80146150, 0x8013F1F8]
+    _gscase(_cap, _A + [1], [], [], 'discard (real entry)')
+    _base = _IMG + [(0x80139200, 4, 0x807F3A00), (0x807F3A00, 4, 0x807F3A10)] + _strpokes(0x807F3A22, b'TRACKA', 8)
+    _gscase(_cap, _A + [0], _base, _GSS, 'save, ghost list empty')
+    _gscase(_cap, _A + [0], [p for p in _base if p[0] not in (0x800A2D4C, 0x800A2D50)], ['800A2D4C:0/6'] + _GSS, 'save, the note cannot be created')
+    # one older ghost record R (node 0x807F3800 -> R 0x807F3810; R+4 -> handle 0x807F3900 -> object 0x807F3910)
+    _G = 0x80222200
+
+    def _rec(fields):
+        f = dict(ctrl=0, name=b'PLAYER 1', w18=0, w1c=0, b8=0, b9=0, t=0x43000000)
+        f.update(fields)
+        p = [(0x807F3800, 4, 0x807F3810), (0x807F3810, 4, 0), (0x807F3814, 4, 0x807F3900), (0x807F3900, 4, 0x807F3910),
+             (0x807F3920, 1, f['ctrl']), (0x807F3828, 4, f['w18']), (0x807F382C, 4, f['w1c']), (0x807F3818, 1, f['b8']),
+             (0x807F3819, 1, f['b9']), (0x807F3830, 4, f['t']), (0x807F3838, 4, 0x807F3B00), (0x807F3B00, 4, 0x807F3B10),
+             (0x80152028, 4, 0x807F3800), (0x80152698 + 8, 4, 0x807F3800)]
+        return p + _strpokes(0x807F381A, f['name'], 12)
+    for _what, _f in (('controller 1', dict(ctrl=1)), ('other name', dict(name=b'PLAYER 2')), ('+0x18 differs', dict(w18=5)),
+                      ('+0x1C differs', dict(w1c=7)), ('+8 differs', dict(b8=1)), ('+9 differs', dict(b9=1)),
+                      ('faster (insert after)', dict(name=b'X', t=0x42000000)), ('slower (insert before)', dict(name=b'X', t=0x44800000))):
+        _gscase(_cap, _A + [0], _base + _rec(_f), _GSS, 'save, older ghost: %s' % _what)
+    for _v in (0, 1):
+        _gscase(_cap, _A + [0], _base + _rec({}), _GSS + ['800CBF2C:%X/0abc' % _v], 'save, matching older ghost removed, 0x800CBF2C -> %d' % _v)
+    _gscase(_cap, _A + [0], _base + _rec({}) + [(0x80152698 + 8, 4, 0), (0x8015269C, 4, 0x807F3800)], _GSS + ['800CBF2C:1/0abc'],
+            'save, matching older ghost in table slot 1')

@@ -59,7 +59,7 @@
  *   record byte 0x8014A250 + 0x808 p + 0x640 set; else a new explosion from 0x80090284 linked on 0x801391F0.
  * 0x80001E58 apply_display_mode: osViSetMode (*0x8002EBFC).
  *
- * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode,pakdnext,pakdmark,paktdd,saveset,ghostnew ; funcs: pak_dirty_next_port,pak_dirty_mark_port,track_data_decompress_port,save_settings_port,ghost_note_create_port,fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,sfx,cprint,spdh_y,list_find,msg_panel */
+ * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode,pakdnext,pakdmark,paktdd,saveset,ghostnew,ghostsave ; funcs: ghost_record_save_port,pak_dirty_next_port,pak_dirty_mark_port,track_data_decompress_port,save_settings_port,ghost_note_create_port,fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,sfx,cprint,spdh_y,list_find,msg_panel */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 
@@ -874,6 +874,106 @@ u32 ghost_note_create_port(u32 a0, u32 a1)
     return s3;
 }
 
+/* ---- 0x800CC040 ghost record save (final pass lane H, docs/117) ----------------------------------------------
+ * o32 (a0 controller, a1 the name record handle, a2 the ghost list node handle, a3 discard), frame 0xB8, returns
+ * 1 / 0. The ghost g = *(*(*a2) + 0x28). a3 != 0: release g's buffer (0x800CB748 (g, g + 0x58)) and its replay
+ * (0x80095FD8 under the lock queue 0x80152770), *a2 = 0, 1. Else an older ghost on the pak of the same track /
+ * car / name / mode (list 0x80152028: record +0xA name, +0x18 / +0x1C, +8 / +9 against g +0x16, +0x28 / +0x2C, +6 /
+ * +7, its note on controller a0) is removed first (table 0x80152698[4] slot cleared; 0x800CBF2C (s1 = node, s0 = s3 =
+ * 0); its buffer released and its note deleted by AdjustSpeed 0x800A2680). Then the note "<name> <track+1><ext>"
+ * (sprintf 0x80004990 (sp+0x90, 0x801211E4, name, track + 1, 0x801211EC / 0x801211F0)) is created by
+ * track_process_main 0x800A2D4C (0 -> return 0) with the ghost's size (0x8009731C), the ghost copied into the note
+ * image, the replay freed under the lock, written (0x800A2504, MaxPathZeroControls, 0x800A21A4), 0x800A25C0, and the
+ * record (+0x24 / +0x28 cleared) inserted into the time-sorted list 0x80152020 (0x80091FBC) before the first slower
+ * entry (+0x20). */
+u32 ghost_record_save_port(u32 a0, u32 a1, u32 a2, u32 a3)
+{
+    PP_FRAME_ROM(fp, 0xB8);
+    pp_st_u32(fp + 0xB8, a0);
+    pp_st_u32(fp + 0xBC, a1);
+    pp_st_u32(fp + 0xC0, a2);
+    u32 v0 = pp_ld_u32(a2);
+    u32 s5 = pp_ld_u32(pp_ld_u32(v0 + 0x28));
+    u32 s4;
+    if (a3 != 0) {
+        CV(0x800CB748u, "ii", "func_800CB748", 2, A(s5), A(s5 + 0x58));
+        s4 = pp_ld_u32(pp_ld_u32(pp_ld_u32(fp + 0xC0)) + 0x28);
+        CI(0x80007270u, "iii", "osRecvMesg", 3, A(0x80152770u), A(0), A(1));
+        CV(0x80095FD8u, "ii", "func_80095FD8", 2, A(s4), A(0));
+        CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x80152770u), A(0), A(0));
+        pp_st_u32(pp_ld_u32(fp + 0xC0), 0);
+        return 1;
+    }
+    u32 n = pp_ld_u32(0x80152028u);
+    if (n == 0) {
+        s4 = v0;
+    } else {
+        int done = 0;
+        do {
+            s4 = pp_ld_u32(n);
+            if (pp_ld_u32(fp + 0xB8) == pp_ld_u8(pp_ld_u32(pp_ld_u32(s4 + 4)) + 0x10)) {
+                pp_st_u32(fp + 0xB0, n);
+                if ((s32)CI(0x8008AD04u, "ii", "strcmp", 2, A(s4 + 0xA), A(s5 + 0x16)) == 0 &&
+                    pp_ld_u32(s4 + 0x18) == pp_ld_u32(s5 + 0x28) && pp_ld_u32(s4 + 0x1C) == pp_ld_u32(s5 + 0x2C) &&
+                    pp_ld_s8(s5 + 6) == pp_ld_s8(s4 + 8) && pp_ld_u8(s5 + 7) == pp_ld_u8(s4 + 9)) {
+                    n = pp_ld_u32(fp + 0xB0);
+                    for (u32 p = 0x80152698u; p != 0x801526A8u; p += 4)
+                        if (n == pp_ld_u32(p)) { pp_st_u32(p, 0); break; }
+                    pp_st_u32(fp + 0xB0, n);
+                    if (CI(0x800CBF2Cu, "iii", "func_800CBF2C", 3, A(n), A(0), A(0)) != 0) {
+                        u32 g = pp_ld_u32(pp_ld_u32(s4 + 0x28));
+                        pp_st_u32(fp + 0xB0, pp_ld_u32(fp + 0xB0));
+                        CV(0x800CB748u, "ii", "func_800CB748", 2, A(g), A(g + 0x58));
+                        u32 h = pp_ld_u32(pp_ld_u32(pp_ld_u32(fp + 0xB0)) + 4);
+                        if (h != 0) CV(0x800A2680u, "i", "AdjustSpeed", 1, A(h));
+                    }
+                    s4 = pp_ld_u32(pp_ld_u32(fp + 0xC0));
+                    done = 1;
+                    break;
+                }
+                n = pp_ld_u32(fp + 0xB0);
+            }
+            n = pp_ld_u32(s4);
+        } while (n != 0);
+        if (!done) s4 = pp_ld_u32(pp_ld_u32(fp + 0xC0));
+    }
+    pp_st_u32(fp + 0x84, CI(0x8009731Cu, "i", "func_8009731C", 1, A(pp_ld_u32(s4 + 0x28))));
+    u32 ext = pp_ld_u8(s5 + 7) != 0 ? 0x801211ECu : 0x801211F0u;
+    CI(0x80004990u, "iiiii", "sprintf", 5, A(fp + 0x90), A(0x801211E4u),
+       A(pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(fp + 0xBC)) + 8)) + 0x12), A((u32)(pp_ld_s8(s5 + 6) + 1)), A(ext));
+    s5 = CI(0x800A2D4Cu, "iiiiii", "track_process_main", 6, A(pp_ld_u32(fp + 0xB8)), A(fp + 0x90), A(0x801211F4u),
+            A(pp_ld_u32(fp + 0x84)), A(0x3544), A(0x4E525545u));
+    if (s5 == 0) return 0;
+    pp_st_u32(s4 + 4, s5);
+    pp_st_u32(pp_ld_u32(s5) + 8, 0x80094C28u);
+    pp_st_u32(pp_ld_u32(pp_ld_u32(s4 + 4)) + 0xC, 0x800949D4u);
+    CV(0x80007C68u, "iii", "bcopy", 3, A(pp_ld_u32(pp_ld_u32(pp_ld_u32(s5) + 0x48))), A(pp_ld_u32(pp_ld_u32(s4 + 0x28))),
+       A(pp_ld_u32(fp + 0x84)));
+    pp_st_u32(fp + 0x50, pp_ld_u32(s4 + 0x28));
+    CI(0x80007270u, "iii", "osRecvMesg", 3, A(0x80152770u), A(0), A(1));
+    CV(0x80095FD8u, "ii", "func_80095FD8", 2, A(pp_ld_u32(fp + 0x50)), A(0));
+    CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x80152770u), A(0), A(0));
+    u32 img = pp_ld_u32(pp_ld_u32(s5) + 0x48);
+    pp_st_u32(s4 + 0x28, img);
+    CV(0x800A2504u, "iii", "func_800A2504", 3, A(s5), A(pp_ld_u32(img)), A(pp_ld_u32(fp + 0x84)));
+    CI(0x800A2378u, "ii", "MaxPathZeroControls", 2, A(s5), A(0));
+    CV(0x800A21A4u, "ii", "track_collision_setup", 2, A(pp_ld_u32(fp + 0xB8)), A(1));
+    CV(0x800A25C0u, "i", "func_800A25C0", 1, A(s5));
+    pp_st_u32(s4 + 0x28, 0);
+    pp_st_u32(s4 + 0x24, 0);
+    n = pp_ld_u32(0x80152028u);
+    if (n != 0) {
+        f32 t = pp_ld_f32(s4 + 0x20);
+        do {
+            u32 r = pp_ld_u32(n);
+            if (t < pp_ld_f32(r + 0x20)) break;
+            n = pp_ld_u32(r);
+        } while (n != 0);
+    }
+    CV(0x80091FBCu, "iii", "func_80091FBC", 3, A(0x80152020u), A(pp_ld_u32(fp + 0xC0)), A(n));
+    return 1;
+}
+
 /* ---- 0x8010DCFC --------------------------------------------------------------------------------- */
 void mines_object_hit(u32 a0)
 {
@@ -968,6 +1068,7 @@ static PPRet t_dnext(const PPArg *a) { RET0; r.i = (u32)pak_dirty_next_port(a[0]
 static PPRet t_tdd(const PPArg *a) { RET0; r.i = (u32)track_data_decompress_port(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_saves(const PPArg *a) { RET0; save_settings_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i, a[5].v.i, a[6].v.i); return r; }
 static PPRet t_gnc(const PPArg *a) { RET0; r.i = ghost_note_create_port(a[0].v.i, a[1].v.i); return r; }
+static PPRet t_gsave(const PPArg *a) { RET0; r.i = ghost_record_save_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
 static PPRet t_dmark(const PPArg *a) { RET0; pak_dirty_mark_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
 static const PPPortInfo e_pak   = { "fe_pak_screen",       0x803990D0u, "",   'v', 32, t_pak,   'A' };
 static const PPPortInfo e_page  = { "fe_pak_set_page",     0x80398B40u, "i",  'v', 32, t_page,  'A' };
@@ -985,9 +1086,10 @@ static const PPPortInfo e_dnext = { "func_800A1C6C",       0x800A1C6Cu, "iiii", 
 static const PPPortInfo e_tdd   = { "track_data_decompress", 0x800A1F18u, "ii", 'i', 32, t_tdd, 'h' };
 static const PPPortInfo e_saves = { "save_settings",       0x800DE20Cu, "iiiiiii", 'v', 32, t_saves, 'h' };
 static const PPPortInfo e_gnc   = { "func_800CD104",       0x800CD104u, "ii", 'i', 32, t_gnc, 'h' };
+static const PPPortInfo e_gsave = { "func_800CC040",       0x800CC040u, "iiii", 'i', 32, t_gsave, 'h' };
 static const PPPortInfo e_dmark = { "func_800A1DD4",       0x800A1DD4u, "iiii", 'v', 32, t_dmark, 'h' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
-                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_dnext, &e_dmark, &e_tdd, &e_saves, &e_gnc, NULL };
+                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_dnext, &e_dmark, &e_tdd, &e_saves, &e_gnc, &e_gsave, NULL };
 /* the oracle-validated subset registered in production (docs/095): 0x800D510C (V3); batch 15 (docs/106 sec. 5):
  * 0x80398B40 fe_pak_set_page, 0x80398BF0 fe_pak_note_find, 0x80001E58 apply_display_mode (V3); batch 15 lane G4
  * (docs/114 sec. 5): 0x800A2378 MaxPathZeroControls, 0x8010DCFC mines_object_hit (V3); batch 15 drafts (docs/104):
