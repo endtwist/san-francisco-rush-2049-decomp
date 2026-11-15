@@ -13,6 +13,7 @@ extern const PPPortInfo pp_info_menu_input_process;
 extern const PPPortInfo pp_info_controller_poll;
 extern const PPPortInfo pp_info_playgame_state_change;
 extern const PPPortInfo pp_info_menu_back;
+extern const PPPortInfo pp_info_func_800CCE5C;
 extern const PPPortInfo pp_info_menu_controller_remap;
 extern const PPPortInfo pp_info_stunt_combo_display;
 extern const PPPortInfo pp_info_records_screen;
@@ -50,6 +51,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_controller_poll,
     &pp_info_playgame_state_change,
     &pp_info_menu_back,
+    &pp_info_func_800CCE5C,
     &pp_info_menu_controller_remap,
     &pp_info_stunt_combo_display,
     &pp_info_records_screen,

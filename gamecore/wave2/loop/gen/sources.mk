@@ -23,8 +23,8 @@ W2_SRCS := \
   gen/func_800B9740.c \
   overrides/entity_iterate.c \
   overrides/func_800C813C.c \
-  gen/func_800C8918.c \
-  gen/func_800CC50C.c \
+  overrides/func_800C8918.c \
+  overrides/func_800CC50C.c \
   gen/func_800D11BC.c \
   gen/func_800D5A04.c \
   gen/func_800D6160.c \

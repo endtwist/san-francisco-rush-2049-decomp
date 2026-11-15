@@ -6952,7 +6952,7 @@
 "killed": 22,
 "log": [
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 74: SURVIVED",
-"' == ' -> ' != ' line 66: killed (timeout)",
+"' == ' -> ' != ' line 66: killed",
 "' + ' -> ' - ' line 38: SURVIVED",
 "' + ' -> ' - ' line 36: SURVIVED",
 "' + ' -> ' - ' line 79: killed",
@@ -6987,7 +6987,7 @@
 "sites_executed": 31,
 "sites_total": 31,
 "src": "gamecore/wave2/musyx/overrides/func_800A5D34.c",
-"src_sha": "115631ee7658d169f9ff6b1625e4539db3ed1a36e863fc921946e0c25454845e"
+"src_sha": "9adbf0600ef054e0168730f1f7106c1a8277807164100b8fc98426003c10b86b"
 },
 "func_800B0EA0": {
 "code_lines": 17,
