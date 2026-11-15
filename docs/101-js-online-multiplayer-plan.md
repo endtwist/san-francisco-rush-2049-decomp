@@ -1,6 +1,6 @@
 # 101 — Web build with online multiplayer (battle, race, stunt; up to 16 players): plan
 
-Status: PLAN ONLY. No code changes. Owner decisions recorded in sec. 8 (2026-11-14). Owner request (2026-11-14): a JavaScript/web version of the game with
+Status: PLAN; the online backend (lobby functions + peer protocol library) now exists in `online/`, sec. 9. Owner decisions recorded in sec. 8 (2026-11-14). Owner request (2026-11-14): a JavaScript/web version of the game with
 online battle, race and stunt modes, up to 16 players each; in race modes, AI drones fill empty seats; an
 online interface that looks native to the game.
 
@@ -18,7 +18,7 @@ game runs unchanged when it is off.
 | Transport / hosting | **Vercel, distributed (owner).** Vercel serves the static web build and runs stateless Node functions for lobby, room codes, matchmaking and WebRTC signalling, with room state in Redis (Marketplace). Gameplay inputs go **peer to peer over WebRTC data channels** in a star around the room host. No game server process exists. Fallback for peers that can't connect directly: a managed TURN service (sec. 6.5). |
 | 16 players | **16 from the first online release (owner: no 4-player-first release).** The per-player tables must be widened before online ships, so the native-struct refactor of the per-player subsystems (sec. 4.1) moves ahead of online. A 4-player online build may exist internally as a test step only. |
 | Interface | The game's own main menu, with row 5 (the hidden WEB SITE row) turned into **ONLINE**. One new game-state bit drives the online screens, built from the game's own text objects and font. The game's own car select runs per local player. Race start goes through a canonical, deterministic start path (docs/075). |
-| ROM data | The user drops their own ROM into the page. It is checked and turned into the resources in the browser, and stored only in browser storage (OPFS/IndexedDB). The server only ever sees a hash. |
+| Game data | **No ROM needed** (owner, 2026-11-14): the web build ships the game's extracted resources, like the native apps (`Rush2049-Mac/Resources`). The lobby server stores no game data. |
 
 ## 1. History and prior art
 
@@ -105,7 +105,7 @@ Every V3 claim keeps holding because the same C runs.
 | Audio `Rush2049-Win/src/audio.c` | SDL pull from the gcb ring | AudioWorklet reading the same ring. The decompiled MusyX engine and mixer are unchanged (docs/063). |
 | Input (docs/061; gamepads) | SDL | Same keyboard map; Gamepad API "standard" mapping to N64 bits; stick into PadState `0x80156CF0` as on the SI path (docs/049). |
 | Controller Pak (`osPfs*`, still PLATFORM) | none | A browser-storage Pak for the local profile and ghosts. Not needed online. |
-| ROM import | `tools/standalone/extract.py` (Python, dev only) | The same section table as C in the Wasm build (inflate, LZSS, loader decoders already in gamecore). Build `data/` + MANIFEST in OPFS from the user's ROM; check CRC/SHA-1 of the USA ROM (z64, v64, n64). |
+| Game resources | `Rush2049-Mac/Resources` (extracted by `tools/standalone/extract.py`) | Bundled with the web build and fetched by the page (cached in browser storage); no ROM involved. |
 
 ### 2.3 Never host ROM data
 
@@ -302,7 +302,7 @@ change `0x800CA3B4`; front-end handlers register through `boot_overlay_add` (`ga
 | # | Phase | Size | Exit gates |
 |---|---|---|---|
 | 0 | **Spikes.** S1 gamecore + Win host under emcc, boot to title in Chrome. S2 stepped match mode vs boot path over full races. S3 cost per tick and snapshot cost in Wasm. S4 drone takeover mid-race. S5 stores to view-dependent memory (first G-V1). | M | written results; go/no-go on fibers vs pthreads and stepped vs boot |
-| 1 | **Single-player web build**: ROM import, menus, every mode, WebGL2, AudioWorklet, gamepad, browser Pak | L | G-W1, G-W2, G-W3, G-ROM |
+| 1 | **Single-player web build**: bundled resources, menus, every mode, WebGL2, AudioWorklet, gamepad, browser Pak | L | G-W1, G-W2, G-W3, G-NOROM |
 | 2 | **Deterministic match core**: match-request start, snapshots, rollback, sim/view split, two clients in one page with simulated lag | M | G-R1, G-V1 |
 | 3 | **Widen per-player data** (R2 native structs for the per-player subsystems, ahead of the rest of the refactor) | L | faithful build byte-identical (sbs, run_all); 16-build oracle suites pass; G-16 offline (16 local seats driven by scripts/drones) |
 | 4 | **Online (16 seats)**: Vercel lobby/signalling, WebRTC host star, ONLINE screens, 16 seats in race/circuit/battle/stunt, grid/spawns, pools, HUD/results, optional AI fill, takeover, reconnect by fast-forward, host migration. (A 4-seat build is an internal test step only.) | L | G-N1 at 16, G-AI, G-FE, G-16 |
@@ -317,7 +317,7 @@ change `0x800CA3B4`; front-end handlers register through `boot_overlay_add` (`ga
   playthrough scripts); RDRAM identical every frame.
 - **G-W3 Browser triad:** one input log replayed in Chrome, Firefox and Safari (headless Playwright) gives
   identical sim hashes every tick; no `Math_*` imports; NaN census.
-- **G-ROM:** no ROM-derived bytes in the bundle; ROM import works offline and uploads nothing but hashes.
+- **G-NOROM:** the web build runs with no ROM present (like tools/gate/no_rom.sh for the apps).
 - **G-R1 Rollback:** at random points in every mode, restore k ≤ 10 ticks back, re-simulate, byte match with
   the straight run.
 - **G-V1 View independence:** same inputs, different local views → identical sim-region hashes (audio
@@ -366,7 +366,7 @@ input relay inside Vercel would mean Redis pub/sub at ~1,000 messages/s per room
     lobby state (seats, settings, ready flags, host id) in **Redis** (Upstash via Marketplace), with short TTLs;
   - **WebRTC signalling** (SDP offer/answer + ICE) over short HTTP requests or a short-lived WebSocket that
     reconnects with backoff; signalling messages go through Redis, so instance affinity doesn't matter;
-  - nothing ROM-derived ever reaches Vercel (owner: no ROM data anywhere, server included).
+  - the lobby functions store no game data; the web build itself (static files) ships the extracted resources.
 - **Gameplay, peer to peer:** each peer opens a WebRTC unreliable data channel to the **room host's browser**
   (star, 15 links). The host orders the input timeline, substitutes late inputs ("repeat last") and fans the
   canonical inputs out. Host upload at 16 seats ≈ 16 × 15 × 5 B × 60 Hz ≈ 72 KB/s plus redundancy: fine on home
@@ -416,7 +416,7 @@ input relay inside Vercel would mean Redis pub/sub at ~1,000 messages/s per room
 
 | Question | Decision |
 |---|---|
-| Q1 ROM-derived data on the web build or any server | **No.** Never hosted anywhere; the user's own ROM is imported in the browser only. |
+| Q1 ROM-derived data on the web build or any server | Superseded 2026-11-14: **no ROM is needed**; the web build ships the extracted game resources (the in-browser ROM import was a planning assumption, not an owner requirement). The lobby server stores no game data. |
 | Q2 Ship 4-player online first, then 16 | **No.** The first online release has 16 seats; per-player widening (sec. 4.1, R2) comes first. |
 | Q4 Which modes get AI fill | **Single race and circuit.** Not obstacle or practice. **AI fill is optional, set by the room host.** |
 | Q5 Labelled new content (extra grid positions, battle spawns, new menu text) | **Yes.** |
@@ -453,11 +453,48 @@ into scattered native globals (rollback would need save code for every piece).
 
 **Web host now (on the reference).** A web build of the faithful game is a host platform like the Mac / Windows
 apps, so it may be built while the reference is still being finished: Emscripten compile of the unchanged C, a
-WebGL2 renderer (from the Windows app's HLE renderer), AudioWorklet audio, keyboard / gamepad input, in-browser ROM
-import (nothing ROM-derived hosted), and a fiber thread backend for boot_os whose behaviour must be identical
+WebGL2 renderer (from the Windows app's HLE renderer), AudioWorklet audio, keyboard / gamepad input, the game's
+extracted resources bundled (no ROM needed), and a fiber thread backend for boot_os whose behaviour must be identical
 (gate: the playthrough / modes scripts in Wasm vs native, same RDRAM). It ships the single-player reference game in
 a browser; 16 players, rollback, networking and the lobby wait for the updated version.
 
 Updated order: reference port finished and frozen -> updated version -> named state structs (1, 2) -> 16 players
 (3) -> online (rollback, Vercel lobby, Cloudflare TURN). The web host runs in parallel now.
 
+
+## 9. Built so far: the online backend (`online/`, 2026-11-14)
+
+The server side and the netcode library of sec. 3 and 6.5 exist in [`online/`](../online/README.md). It is
+TypeScript for Vercel Functions on the Node runtime. Nothing is deployed and no accounts exist; the README lists
+the owner's deploy steps.
+
+- **Lobby functions** (`online/api`, logic in `online/lib/server`):
+  - anonymous sessions;
+  - rooms: create (public, or private with a 6-character code), browse with filters and short caching, get, join
+    (by id or code), leave, quick match;
+  - host actions: settings between races, kick, hand over host;
+  - ready-up, start (produces the match request: seat → player / AI / empty, seed, fixed host-migration order,
+    start time and tick), finish, rematch vote;
+  - presence heartbeats.
+
+  Also: WebRTC signalling through Redis mailboxes (short poll or a long poll capped at 8 s), Cloudflare TURN
+  credentials (key only in env vars; a clear 503 when unset), health, rate limits, names restricted to the game's
+  character set with a blocklist, and TTLs on every key.
+- **Storage:** an interface with an Upstash REST implementation, and an in-memory one used automatically when the
+  Upstash env vars are unset.
+- **Peer protocol** (`online/lib/protocol`, pure and transport-agnostic):
+  - a versioned binary wire format;
+  - the host's input timeline: input delay, a deadline, "repeat last received", canonical broadcast with
+    redundancy and retransmit;
+  - prediction and rollback bookkeeping;
+  - AI takeover, park and human return as tick-stamped timeline events;
+  - host migration with epochs, sync of missing ticks and split-merge;
+  - 64-bit hash votes with a majority rule, and clock sync.
+- **Tests:** 62, all passing (`cd online && npm install && npm test`). They are unit tests, a 16-player HTTP
+  integration run against a local server, and a 16-peer simulation over a lossy, jittery network with a host
+  drop, an AI takeover and reconnect, and a forced desync. Every survivor ends up with the identical canonical
+  timeline.
+
+Not built: the game side (web build, rollback in the game, sim/view split, canonical start from the match
+request), the 16-player data (sec. 4), and the browser glue between the ONLINE screens (docs/103) and these
+endpoints.

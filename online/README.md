@@ -1,0 +1,322 @@
+# Rush 2049 online: lobby backend and peer protocol
+
+The server side and the netcode library for online play in the web build planned in
+[docs/101](../docs/101-js-online-multiplayer-plan.md). The in-game ONLINE screens it serves are in
+[docs/103](../docs/103-online-screens-native.md).
+
+It follows the owner's decisions (docs/101 sec. 8 and the later sections):
+
+- Rooms like online racing games on Steam: a room browser with filters, public rooms or private rooms with a code,
+  2-16 seats, join by code, quick match. The host can change settings between races, kick players and hand over
+  host. Players ready up and can rematch. A room lasts across races.
+- AI fill is a host option, for race and circuit only.
+- Hosting is on Vercel (Pro). Every function is a short request; the longest is a signalling long poll capped at
+  8 s, and `maxDuration` is 15 s. Room and lobby state live in Upstash Redis.
+- Gameplay runs peer to peer over WebRTC data channels, in a star around the room host's browser.
+- The host owns the input timeline. Late inputs become "repeat last". Host migration, hash votes and AI takeover
+  are in the protocol library.
+- TURN comes from Cloudflare Realtime TURN. A function mints short-lived credentials, and the account key exists
+  only in env vars.
+- No ROM is needed by players: the web build ships the game's extracted resources (owner decision 2026-11-14,
+  docs/101). The lobby server stores no game data; peers only exchange an optional build **hash** to check they
+  run the same build.
+
+```
+ browser (game + TS host)                     Vercel (stateless)                     Upstash Redis
+ ┌────────────────────────┐  HTTPS JSON   ┌──────────────────────────┐  REST   ┌──────────────────┐
+ │ ONLINE screens         │──────────────▶│ /api/session /api/rooms  │────────▶│ room:{id} JSON   │
+ │ lib/protocol NetSession│               │ /api/signal  /api/turn   │         │ code:, pres:, pl:│
+ └──────────┬─────────────┘               │ /api/health              │         │ rooms:index ZSET │
+            │ WebRTC data channels         └────────────┬─────────────┘         │ sig:{room}:{p}   │
+            │ (unreliable, star)                         │ POST (key in env)     └──────────────────┘
+            ▼                                            ▼
+   room host's browser  ◀── other peers      Cloudflare Realtime TURN (relay for peers that need it)
+```
+
+## Layout
+
+| path | what |
+|---|---|
+| `api/*.ts` | Vercel Functions (Node.js runtime; method exports `GET`/`POST`/...). Thin: they call `lib/server/router.ts`. |
+| `lib/server/` | Lobby logic: `rooms.ts` (rooms, match requests, quick match), `sessions.ts`, `signal.ts`, `turn.ts`, `names.ts` (charset and blocklist), `ratelimit.ts`. Storage interface in `store.ts`, with `upstash-store.ts` and `memory-store.ts`. |
+| `lib/protocol/` | Peer protocol, transport-agnostic and pure: `wire.ts` (binary format), `host.ts` (input timeline), `timeline.ts` (canonical log, prediction / rollback bookkeeping), `session.ts` (one peer, host or not), `migration.ts`, `desync.ts`, `clock.ts`, `match.ts`. |
+| `dev/server.ts` | Local HTTP server around the same router (`npm run dev`). |
+| `test/` | Unit tests, the 16-player HTTP integration harness, and the 16-peer network simulation (`test/sim/`). |
+| `public/` | Static output. A placeholder for now; the web build goes here later. |
+
+## Endpoints
+
+All JSON. Errors look like `{ "error": "<code>", "message": "..." }` with a fitting HTTP status. Authenticated calls
+send `Authorization: Bearer <token>`.
+
+| method | path | auth | what |
+|---|---|---|---|
+| GET | `/api/health` | – | `{ok, store, turnConfigured, protocolVersion}` |
+| POST | `/api/session` | – | `{name, buildHash?, romHash?}` (romHash: legacy, optional) → `{token, playerId, name}` (anonymous; token TTL 12 h, sliding) |
+| GET / PUT | `/api/session` | ✓ | read, or rename (`{name}`) |
+| GET | `/api/rooms?mode=&track=&region=&freeSeats=1&compat=&limit=` | – | Room browser: public rooms active in the last 90 s. Lobby rooms come first, then fuller rooms. Cached by the CDN (`s-maxage=2`) and per instance (1.5 s). |
+| POST | `/api/rooms` | ✓ | Create: `{name?, visibility: public\|private, region?, settings?}`. Every room gets a 6-character code. |
+| POST | `/api/rooms/join` | ✓ | Join by code: `{code}`. |
+| POST | `/api/rooms/quick` | ✓ | Quick match: `{mode?, track?, region?}`. Joins the fullest matching public lobby, or creates one. |
+| GET | `/api/rooms/:id[?code=]` | optional | Room state. Private rooms are visible only to members or with the code. A member's read also counts as a heartbeat. |
+| GET | `/api/rooms/:id/match` | member | The current match request, or null. |
+| POST | `/api/rooms/:id/join` | ✓ | `{code?}` (the code is required for private rooms). |
+| POST | `/api/rooms/:id/leave` | member | If the host leaves, the next seat in cyclic seat order becomes host. The last player out deletes the room. |
+| POST | `/api/rooms/:id/ready` | member | `{ready?, car?, colour?}` |
+| POST | `/api/rooms/:id/settings` | host, lobby | `{name?, visibility?, region?, mode?, track?, laps?, maxSeats?, aiFill?, aiLevel?, catchUp?, teams?, points?, minutes?}` |
+| POST | `/api/rooms/:id/kick` | host | `{playerId}`. The kicked player can't rejoin that room. |
+| POST | `/api/rooms/:id/host` | host | `{playerId}`: hand over host. |
+| POST | `/api/rooms/:id/start` | host, lobby | Needs every other player ready. Produces the **match request**. |
+| POST | `/api/rooms/:id/finish` | host | Race over: back to the lobby (ready flags reset). |
+| POST | `/api/rooms/:id/rematch` | member | REMATCH? vote. When every player has voted, the next race starts with the same settings. |
+| POST | `/api/rooms/:id/heartbeat` | member | Every ~15 s during a race (lobby reads count as heartbeats). |
+| POST | `/api/signal` | member | `{roomId, to: playerId, kind: offer\|answer\|ice\|ice-done\|restart\|bye, data}`. Size limits apply per kind. |
+| GET | `/api/signal?roomId=&wait=ms` | member | Drains your mailbox. With `wait` it long-polls for up to 8 s; repeat the call to keep listening. |
+| POST | `/api/turn` | ✓ | `{iceServers, ttl, expiresAt}` from Cloudflare. If TURN is not configured: **503 `turn_not_configured`**, with STUN-only `iceServers` in the body. |
+
+Vercel serves `/api/rooms/:id/:action` through a rewrite to `api/rooms.ts?_id=&_action=` (`vercel.json`). The router
+accepts both forms.
+
+**Settings** (mirroring the CREATE ROOM screen, docs/103):
+
+- `mode`: race, circuit, battle or stunt.
+- `track`: an index into the game's own tables (race 0-5, circuit 0-3, battle 0-7, stunt 0-3).
+- `laps`: 1-8.
+- `maxSeats`: 2-16.
+- `aiFill`: race and circuit only, forced off otherwise.
+- `aiLevel`: 0-2 (NORMAL / ADVANCED / EXTREME).
+- `catchUp`.
+- Battle only: `teams`, `points`.
+- Battle / stunt: `minutes`.
+- Regions: `us-east`, `us-west`, `europe`, `asia`.
+
+**Match request** (`lib/server/rooms.ts` `MatchRequest`):
+
+- Settings and race number.
+- A random 32-bit `seed`.
+- `seats[]`: per seat, `human` (player id, name, car, colour), `ai` (AI fill) or `empty`.
+- `hostSeat`, plus the fixed `migrationOrder`: the human seats in cyclic seat order, starting at the host.
+- `aiTakeover`: race and circuit only.
+- `startAt`: server ms, 5 s after START.
+- `startTick` 0 and `inputDelay` 2.
+- The room's build/ROM `compat` hash.
+
+`matchInfoFromRequest()` in `lib/protocol/match.ts` turns it into the protocol's `MatchInfo`.
+
+**Abuse limits:**
+
+- No free text anywhere. Player names are 1-12 characters and room names 1-20, from A-Z 0-9, space and `. - ! ?`
+  (the game's set). Lower case is upper-cased.
+- A small blocklist is checked after removing symbols and undoing digit-for-letter swaps.
+- Fixed-window rate limits (`lib/server/context.ts`), counted per IP: all requests 300/min, new sessions 10/min.
+- Per player: room changes 60/min, room creation 6/min, signalling 600/min, TURN 10/min.
+- Request bodies are capped at 32 KB.
+- Ids and codes are validated by regex before any store access.
+- Players with a different build/ROM hash can't join a room.
+
+**TTLs:**
+
+- Rooms and codes: 30 min after the last write or heartbeat.
+- Presence: 45 s. A member without presence is removed on the next read or write of the room, and host passes on
+  as above.
+- The browser lists only rooms with activity in the last 90 s.
+- Sessions: 12 h. Signal mailboxes: 2 min.
+
+Abandoned rooms disappear from the list within ~90 s and from Redis within 30 min.
+
+## Peer protocol (`lib/protocol`)
+
+How a game frame drives it is shown at the top of `session.ts`. In short:
+
+- `setLocalInput(pad, now)`
+- `update(now)`: returns datagrams `{to: seat, bytes}` for the data channels.
+- `receive(seat, bytes, now)` for incoming datagrams.
+- `takeRollback()`: restore the snapshot before that tick and re-simulate from it.
+- `inputsFor(t)`: canonical inputs if known, else a prediction.
+- `hashDue()` / `submitHash()`.
+- `drainNotices()`: host changes and desync verdicts.
+
+Time is a number passed in, and addresses are seat numbers. There is no DOM, no WebRTC and no Node API, so the
+same logic can run in the web host and be called from (or ported to) the Wasm game.
+
+**Wire format: binary, versioned.** Every message is `[u8 version=1][u8 type][body]`, big-endian. JSON isn't used
+here, for three reasons:
+
+1. **Size.** A 16-seat canonical tick is 83 bytes in binary and ~600-900 in JSON. The host sends 15 peers 60 ticks/s
+   with redundancy, and each packet should fit one unfragmented datagram (12 ticks ≈ 1,010 bytes).
+2. **Exactness.** Inputs are fixed-width integers and hashes are u64, which JSON can't carry without strings.
+3. **Portability.** It is trivial to read and write from C.
+
+Lobby and signalling traffic stays JSON over HTTP.
+
+| type | direction | body |
+|---|---|---|
+| 1 INPUT | peer → host | seat, epoch, ack (`next`), first tick, ≤255 × 5-byte pads (each resent up to 8 times) |
+| 2 CANON | host → peer | epoch, epoch base tick, seat count, first tick, n × {substituted u16, events, pads} |
+| 3 CANON_SYNC | peer → new host | as CANON (ticks the new host lacks) |
+| 4 HELLO | peer → host | seat, epoch, `next` |
+| 5 HOST_CLAIM | new host → peers | claimant seat, epoch, `next` |
+| 6 SYNC_REQ | new host → peer | tick range |
+| 7 HASH | peer → host | tick, u64 state hash |
+| 8 VERDICT | host → peers | tick, every vote (each peer computes the majority itself) |
+| 9/10 PING/PONG | peer ↔ host | clock sync to the host's clock |
+
+A pad is 19 button bits plus stick x/y as s8. The host rejects unknown bits and sticks beyond ±90.
+
+**Input timeline (host).**
+
+- The host finalises tick T as soon as every connected human seat's input for T has arrived, or when its clock
+  reaches T + 5. Input delay is 2 ticks.
+- A missing input becomes "repeat last". That means the seat's **newest input received so far**, even one that
+  arrived too late for its own tick, so a player on a slow link still steers, only with more delay. The tick
+  records which seats were substituted.
+- Drones, parked and empty seats are never waited for, and their input is neutral.
+- Timeline events (AI takeover, park, human return, host change) are stamped on a tick and apply at its start on
+  every peer.
+- To the host's peers, CANON packets carry the new ticks plus the last 3 again, and anything unacknowledged is
+  retransmitted after 120 ms. A peer that falls behind catches up at up to 48 ticks per update.
+
+**Prediction and rollback (every peer).**
+
+- Non-canonical ticks are predicted: the peer's own seat uses its scheduled pad, other humans repeat their last
+  canonical input, everyone else is neutral.
+- Each prediction is remembered. When the canonical tick differs (inputs or any event), it becomes the rollback
+  point.
+- A peer never predicts more than 10 ticks past its last canonical tick; it stalls instead.
+
+**Drops and reconnects.**
+
+- After 2 s of silence the host stamps `AI_TAKEOVER` on the seat in race and circuit, or `PARK` (neutral input) in
+  battle and stunt (owner Q6 is still open).
+- When that seat talks again, the host stamps `HUMAN_RETURN` and streams it the canonical ticks it missed (fast
+  forward).
+
+**Host migration.**
+
+- A peer that hears nothing from the host for 750 ms (3x that before tick 0) picks the next seat in the fixed
+  migration order that is still human at its last canonical tick, and sends that seat HELLO.
+- The candidate claims the host role (epoch + 1) and collects the other peers' HELLOs for up to 1 s. It fetches
+  any canonical ticks it lacks (SYNC_REQ), stamps `HOST_CHANGE` and the old host's `AI_TAKEOVER`, and resumes the
+  timeline. Peers keep predicting meanwhile, so the stall is short.
+- A higher epoch always wins. For equal epochs, the earlier seat in the order wins.
+- If a peer holds ticks from an older epoch at or after the new epoch's base (it was on the losing side of a
+  split), it drops them, refetches them and rolls back.
+- A claimant that hears from nobody steps back down instead of starting a timeline of its own. The exception is a
+  2-human room, where it can't tell a dead host from a cut link: it goes on alone, and the epoch rule merges the
+  two sides when the link returns (tested).
+
+**Desync detection.**
+
+- Every 30 ticks each peer sends a 64-bit FNV-1a hash of its state after that canonical tick.
+- The host relays all the votes. The majority wins; a tie goes to the group holding the earliest seat in the
+  migration order.
+- A peer in the minority gets a `desync` notice and re-syncs: it rebuilds from the match start through the
+  canonical log. Dropping repeat offenders to AI is left to the app.
+
+## Environment variables
+
+| var | where | what |
+|---|---|---|
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | set by the Upstash Marketplace integration | Redis. `KV_REST_API_URL` / `KV_REST_API_TOKEN` are accepted too. **When unset, an in-memory store is used** (local dev and tests; on Vercel that would be per instance, so production needs Redis). |
+| `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_KEY_API_TOKEN` | you add them | Cloudflare Realtime TURN key. Unset: `/api/turn` answers 503 `turn_not_configured` (STUN only). |
+| `ONLINE_ALLOWED_ORIGINS` | optional | Comma-separated origins allowed to call the API cross-origin (CORS). Not needed when the web build is served by the same project. |
+
+## Local development and tests
+
+Node 24 is the deploy target (`engines`); the tests also run on Node 22.
+
+```sh
+cd online
+npm install
+npm test            # vitest: unit tests, 16-player HTTP integration, 16-peer network simulation
+npm run typecheck   # tsc --noEmit
+npm run dev         # API on http://127.0.0.1:8787 with the in-memory store (PORT=... to change)
+```
+
+`vercel dev` also works once the project is linked, but nothing needs it.
+
+The tests never touch Redis or Cloudflare: `vitest.config.ts` blanks those env vars. The Upstash client is tested
+against a fake `fetch` that checks the REST commands, pipelines and Lua scripts.
+
+What the tests cover:
+
+- **Unit:** names and the blocklist, sessions, room rules (visibility, codes, seats, kick, host transfer, settings
+  validation, start, finish, rematch, AI fill per mode), host succession, presence reaping, TTL expiry, quick
+  match, build mismatch, rate limits, signalling (membership, size limits, long-poll cap), TURN (minting, port-53
+  filtering, not-configured error), the wire format, the host timeline, prediction, votes, migration order,
+  clock sync, and 2-peer sessions (takeover and return, split-brain merge).
+- **Integration (`test/integration.test.ts`):** runs the API in a local HTTP server, and 16 players with distinct
+  IPs go through it:
+  - browse with filters, concurrent joins (distinct seats under optimistic concurrency), heartbeats, ready-up and
+    start;
+  - an offer/ICE/answer exchange with the host;
+  - a private room by code (full room, wrong path);
+  - quick match;
+  - kick and host transfer;
+  - a rematch vote that starts race 2. Its match request then drives a protocol simulation with a host drop.
+- **Protocol simulation (`test/protocol-sim.test.ts`):** 16 peers over a seeded network: pair latency 30-200 ms,
+  ±15 % jitter (reordering), 2-5 % loss per peer, skewed local clocks. Five seeds. Each run includes:
+  - a host tab closing mid-race (migration to seat 1);
+  - a peer losing its connection (AI takeover), then coming back (human return);
+  - a forced one-off state corruption on one peer.
+
+  The test checks that every surviving peer holds the identical canonical timeline (64-bit digest), and that
+  every fake game state equals an independent replay of it. It also checks that only the corrupted peer was
+  flagged and that it re-synced, that no seat's pad froze, and that packets stay ≤ 1,200 bytes. Further cases:
+  battle parks instead of using AI, AI and empty seats are never waited for, and runs are deterministic per seed.
+
+## Deploying (owner steps; nothing here has been deployed)
+
+1. **Vercel project.** Import the repo in Vercel (or run `vercel link` inside `online/`):
+   - set **Root Directory = `online`**, Framework preset "Other";
+   - the Node.js version comes from `engines` (24.x);
+   - no build command is needed: the functions in `api/` are compiled by Vercel, and `public/` is the static output.
+2. **Redis.** In the project's dashboard go to Storage → Marketplace → **Upstash Redis**, create a database (pick
+   the region nearest your function region) and connect it to the project. That sets `UPSTASH_REDIS_REST_URL` /
+   `UPSTASH_REDIS_REST_TOKEN` (or the `KV_REST_API_*` names) for all environments.
+3. **TURN.** In the Cloudflare dashboard go to Realtime → TURN Server and create a TURN key. Then, in Vercel →
+   Settings → Environment Variables, add `CLOUDFLARE_TURN_KEY_ID` and `CLOUDFLARE_TURN_KEY_API_TOKEN` (the key's API
+   token) as **Sensitive**, for Production (and Preview if wanted).
+4. Deploy. `GET /api/health` should show `"store":"upstash","turnConfigured":true`.
+5. Optional: Vercel Firewall rate-limit rules for `/api/*` as a second layer, and a spend cap on the Upstash
+   database.
+
+## Cost estimate (rough, unverified; re-check current prices)
+
+Per docs/101 sec. 6.5, only lobby and signalling touch Vercel and Redis; gameplay never does. Assume one race cycle
+is ~3 min in the lobby (room read every 3 s) plus ~5 min racing (a heartbeat every 15 s). Per player that is
+~110 function invocations and ~600 Redis commands. A full 16-player room is then ~1,800 invocations and ~10k
+commands per race.
+
+| item | per 16-player race | per 1,000 races |
+|---|---|---|
+| Upstash Redis, pay-as-you-go (~$0.20 per 100k commands) | ~$0.02 | ~$20 (a fixed-price plan may be cheaper at volume) |
+| Vercel functions (Pro includes a monthly allowance; then ~$0.60 per 1M invocations plus tiny active CPU, since waiting on Redis is not CPU) | ~$0.001 | ~$1-2 beyond the allowance |
+| Cloudflare TURN (~1 TB/month free, then ~$0.05/GB) | relayed peer ~1.5 MB, relayed host ~20 MB | normally inside the free tier (1 TB ≈ 50,000 races with a relayed host) |
+
+The levers are the lobby poll interval (the largest share), the heartbeat interval and the list cache. Signalling
+long polls cost ~4 Redis commands per second of waiting, and only while connections are being set up.
+
+## Not built yet
+
+- **The game side.** The web build (Emscripten/Wasm, WebGL2, AudioWorklet, the game's extracted resources bundled), snapshots and rollback
+  inside the game (`gcb_step` match stepper, dirty-page snapshots), the sim/view split, and the canonical match
+  start from a match request. These are docs/101 phases 0-2.
+- **16-player data.** Widening the per-player tables (docs/101 sec. 4.1, R2 refactor), 16 grid slots and spawns,
+  and 16-row results. This is phase 3.
+- **The browser host glue.** RTCPeerConnection setup driven by `/api/signal` and `/api/turn`, mapping data
+  channels to seats, the clock offset to the server, and wiring the ONLINE screens (docs/103, still demo data) to
+  these endpoints.
+- Spectating, mid-race join into an AI seat (the protocol supports fast-forward from the log, but the lobby has no
+  endpoint for it yet), replays, and a desync → AI-drop policy.
+
+## Known limits
+
+- In a room with only two humans, a network split makes both sides continue (see host migration); the higher
+  epoch wins on reconnect.
+- A host that is cut off but keeps running stays a "zombie" until it hears a higher epoch. Peers ignore its ticks.
+  The real web host should also close its data channels and re-read the room from the lobby
+  (`setHostHint`).
+- The lobby's host and the timeline's host follow the same order rule, but are updated independently. During a
+  migration they can briefly differ.
+- Sessions are anonymous bearer tokens. There are no accounts and no rankings.
