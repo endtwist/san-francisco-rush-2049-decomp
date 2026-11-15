@@ -1959,25 +1959,25 @@
 "src_sha": "bb0bf7a51297f2e16e163bd95b03423cf410cf0d4f520c3c5a93b5bb3e9a3728"
 },
 "dma_wait_complete": {
-"code_lines": 33,
+"code_lines": 34,
 "equivalent": 2,
-"executed_lines": 31,
+"executed_lines": 34,
 "killed": 5,
 "log": [
 "' != ' -> ' == ' line 38: killed",
+"' - ' -> ' + ' line 47: killed",
 "' != ' -> ' == ' line 36: killed",
-"' - ' -> ' + ' line 46: killed",
-"' > ' -> ' >= ' line 44: killed",
+"' + ' -> ' - ' line 44: killed",
 "' + ' -> ' - ' line 28: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 26: SURVIVED",
-"' + ' -> ' - ' line 43: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 33: EQUIVALENT (identical object)"
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 33: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 32: killed"
 ],
 "mutants": 6,
 "sites_executed": 19,
 "sites_total": 19,
-"src": "gamecore/ported/gen/audio/dma_wait_complete.c",
-"src_sha": "318153fa00f183b95d38f2110a42d1e452e2317e143a3fd8fd82b7a1c744792e"
+"src": "gamecore/ported/overrides/dma_wait_complete.c",
+"src_sha": "3259ec14ce9c6eba089c3519894a71a73e16c256e9ed67243ae8c8243c104239"
 },
 "draw_minimap": {
 "code_lines": 9,

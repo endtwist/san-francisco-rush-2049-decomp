@@ -7,14 +7,16 @@ func_800AA028 / func_800AA224. Rules: docs/080 (V1 / V2 / V3), docs/056 sec. 9 a
 
 ## 1. Result
 
-Scope 32 live rows (audio 18 + osAiSetFrequency + inflate 13): **27 now done (all V3), 5 not done** (4 V1, 1 V2),
-each with the precise reason in sec. 7. Live inventory done (`reachmap.py report`): **1459 -> 1486** (+27; no other
-function changed class: checked row by row against the levels.tsv of the branch point). Port bugs found: none in
-code that ships (every compared line identical in every oracle).
+Scope 32 live rows (audio 18 + osAiSetFrequency + inflate 13): **30 now done (all V3), 2 not done** (1 V1, 1 V2),
+each with the precise reason in sec. 7. Live inventory done (`reachmap.py report` on the tree merged with main):
+**1500 (main) -> 1565**: the 30 of this scope plus 35 rows of other lanes whose committed evidence on main had not
+yet been folded into levels.tsv; no function moved down (checked row by row against main's levels.tsv). Port bugs: no wrong
+result in code that ships (every compared line identical in every oracle); one latent hang fixed: three generated
+audio ports had busy waits that never yielded to the other threads (sec. 7).
 
 | group | before | after |
 |---|---|---|
-| audio + osAiSetFrequency (19) | V1 9, V2 6, UNTESTED 2, VACUOUS 2 | **V3 14**; V1 4, V2 1 |
+| audio + osAiSetFrequency (19) | V1 9, V2 6, UNTESTED 2, VACUOUS 2 | **V3 17**; V1 1, V2 1 |
 | DEFLATE internals (11) | UNPORTED 11 | **V3 11** (ported, registered, gated) |
 | func_800AA028 / func_800AA224 | V2 2 | **V3 2** |
 
@@ -146,7 +148,7 @@ lookahead below / equal to nice_match. Result: **func_800AA028 V3 (100 % of 7, 8
 
 The audio half was worked by a helper of this lane (its branch worktree-agent-aa880525121e0ddf9 is merged here;
 its last run was finished here: the WIP vehicle lines for func_800E05F0 and the func_800E0050 equivalent were
-validated in the final build). Levels from `tools/port/report.py` on the final build /tmp/fA-final (musyx, vehicle,
+validated in the final build, on the tree merged with main). Levels from `tools/port/report.py` on the final build /tmp/fA-final (musyx, vehicle,
 loop and ported suites run in full; mutation `--per 8` for the scope; archive in tools/port/data/mutation/).
 
 | function | addr | part | before | branch outcomes | kill | after |
@@ -165,10 +167,10 @@ loop and ported suites run in full; mutation `--per 8` for the scope; archive in
 | func_800D6160 | 0x800D6160 | wave2/loop | V1 | 100 % of 6 | 8/8 | V3 |
 | func_800E0050 | 0x800E0050 | wave2/vehicle | V1 | 82 % of 28 | 6/6 | V3 |
 | func_800E05F0 | 0x800E05F0 | wave2/vehicle | V1 | 90 % of 25 | 8/8 | V3 |
-| func_80011848 | 0x80011848 | wave2/musyx | V1 | 25 % of 2 | 1/1 | **V1** |
-| func_80014140 | 0x80014140 | wave2/musyx | V1 | 25 % of 2 | 2/2 | **V1** |
+| func_80011848 | 0x80011848 | wave2/musyx | V1 | 100 % of 2 | 1/1 | V3 |
+| func_80014140 | 0x80014140 | wave2/musyx | V1 | 100 % of 2 | 2/2 | V3 |
 | func_8001E940 | 0x8001E940 | wave2/musyx | V1 | 50 % of 1 | 1/1 | **V1** |
-| dma_wait_complete | 0x8008AA40 | wave1 | V1 | 69 % of 8 | 5/5 | **V1** |
+| dma_wait_complete | 0x8008AA40 | wave1 | V1 | 94 % of 8 | 5/5 | V3 |
 | engine_sound_update | 0x800B2DF8 | wave1 | V2 | 88 % of 47 | 6/8 | **V2** |
 
 (Before = this branch point's levels.tsv; func_800E0050 / func_800E05F0 had been reported V1 there.)
@@ -182,12 +184,19 @@ compared on both sides: func_80014C40 / func_8001C3CC, as the owner required), `
 reviewed equivalents (15 rows) in `tools/port/data/mutation/equivalent_manual.tsv`; HWONLY rows of approved classes
 (osAiSetFrequency's divide / overflow traps, audio_interrupt_handler's constant loop guard).
 
+**Busy waits (func_80011848, func_80014140, dma_wait_complete): covered, not excluded.** Each spins on a value only
+another thread changes. With main's `spin=` oracle option (lane P, docs/118: the waited-on value is written at the
+N-th ROM read / the port's N-th `pp_spin()`), the other thread is modelled identically on both sides and the wait
+outcomes are compared, so no exclusion is needed (the rows stay in hwonly_proposed.tsv only as history). The three
+generated ports had empty wait loops that never yield: they are now overrides calling `pp_spin()` once per pass
+(`gamecore/ported/overrides/dma_wait_complete.c`, `gamecore/wave2/musyx/overrides/func_80011848.c`,
+`func_80014140.c`; manifest / sources.mk updated by hand, no regen). In the real game the boot kernel's spin hook
+lets the other threads run; before, a port reaching one of these waits with the value set would have hung (a
+latent production bug, never hit by the gates). dma_wait_complete's wait re-reads only sc->cur (0x8002EB5C): the
+ROM keeps the task word 0x8002AFA0 in v0, so `spin=` targets sc->cur (`cases_gate_fA_spin.txt`;
+`cases_designed_audio16_spin.txt` for the two musyx waits).
+
 **Still not done, and why:**
-- func_80011848, func_80014140: spin-waits on a byte / counter that only another thread (the audio thread on exit)
-  changes; in one thread the loop never exits. Thread-triggered outcomes are not an approved class: proposed in
-  `tools/port/data/hwonly_proposed.tsv` (with them both would be 100 % of 2 and V3).
-- dma_wait_complete: busy wait on the scheduler's current retrace task, cleared by the scheduler thread: same class,
-  proposed (V3 with the 5 proposed rows).
 - func_8001E940: its one branch's other outcome is the `break 7` trap of `value << 16 / rate`; rate = tempo * 24 *
   512 / 240 from song data, 0 only for tempo 0, so the trap is data-dependent (not provably unreachable); proposed.
 - engine_sound_update (6/8 = 75 %): the survivors read the scene action as u16 instead of s16 (lines 399 / 401 of
@@ -205,7 +214,7 @@ reviewed equivalents (15 rows) in `tools/port/data/mutation/equivalent_manual.ts
 | playthrough gate (`tools/playable/playthru_gate.sh --resources /tmp/verify13/pt/resources`) | 6/6 PASS, 0 stubs |
 | `tools/playable/run --modes` (same resources) | PASS (11 modes, 0 stubs) |
 | `tools/gate/no_rom.sh --strict` | PASS (51,833 cartridge accesses from named resources, 0 ROM reads) |
-| `reachmap.py evidence --build-dir /tmp/fA-final --parts wave1,wave2/musyx,wave2/vehicle,wave2/loop`, `report` | live 1664, done 1486 (was 1459) |
+| `reachmap.py evidence --build-dir /tmp/fA-final --parts wave1,wave2/musyx,wave2/vehicle,wave2/loop`, `report` | live 1664, done 1565 (main 1500) |
 
 Development data (gitignored, main checkout): `dumps/fA/caps/` (ghost2 emulator entry captures of 0x8000697C,
 0x800CBE08 and 0x800066D4, from `B13A_TARGETS=8000697C,800CBE08,800066D4 B13A_TAG=fA python3
