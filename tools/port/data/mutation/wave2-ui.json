@@ -309,36 +309,37 @@
 "executed_lines": 26,
 "killed": 2,
 "log": [
-"' == ' -> ' != ' line 136: killed",
-"' == ' -> ' != ' line 123: killed",
-"' == ' -> ' != ' line 143: SURVIVED"
+"' == ' -> ' != ' line 141: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 148: SURVIVED",
+"' == ' -> ' != ' line 128: killed",
+"' == ' -> ' != ' line 148: SURVIVED"
 ],
-"mutants": 3,
-"sites_executed": 3,
-"sites_total": 4,
+"mutants": 4,
+"sites_executed": 4,
+"sites_total": 6,
 "src": "gamecore/wave2/ui/gen/func_800E7038.c",
-"src_sha": "cf3ae8072dc27a7d647ebce81e8c15760df52d22c18a4f5b0c00dc096dcbca8c"
+"src_sha": "f41b7c4c47727a6a60647e67dfcb0afaf291b7b2c79341aac4e3849e6e58d946"
 },
 "func_800E7134": {
 "code_lines": 98,
 "equivalent": 1,
 "executed_lines": 88,
-"killed": 6,
+"killed": 7,
 "log": [
-"' == ' -> ' != ' line 185: killed",
-"' < ' -> ' <= ' line 238: killed",
-"' + ' -> ' - ' line 228: SURVIVED",
-"' + ' -> ' - ' line 213: killed",
-"' + ' -> ' - ' line 256: killed",
-"' + ' -> ' - ' line 258: killed",
-"' + ' -> ' - ' line 206: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 247: killed",
+"' + ' -> ' - ' line 215: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 245: killed",
+"' - ' -> ' + ' line 266: killed",
+"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 256: killed",
+"' + ' -> ' - ' line 217: killed",
+"' * ' -> ' + ' line 258: killed",
 "' + ' -> ' - ' line 214: killed"
 ],
 "mutants": 7,
 "sites_executed": 84,
 "sites_total": 88,
 "src": "gamecore/wave2/ui/gen/func_800E7134.c",
-"src_sha": "a54e83a324122e00ee58085fa7760640473599d6a7c727bf568af63a6cdcb8fb"
+"src_sha": "20e2ad81145c6f5c89aca08f6fc3baeee55ac69b43d58baa25d68bf60fb5b94d"
 },
 "func_80101D84": {
 "code_lines": 90,
@@ -503,10 +504,10 @@
 "code_lines": 116,
 "equivalent": 1,
 "executed_lines": 109,
-"killed": 5,
+"killed": 6,
 "log": [
 "' + ' -> ' - ' line 104: killed",
-"' + ' -> ' - ' line 114: SURVIVED",
+"' + ' -> ' - ' line 114: killed",
 "' + ' -> ' - ' line 47: killed",
 "' + ' -> ' - ' line 46: killed",
 "' == ' -> ' != ' line 80: killed",

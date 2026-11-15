@@ -10718,7 +10718,7 @@
 "code_lines": 42,
 "equivalent": 0,
 "executed_lines": 41,
-"killed": 6,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 35: killed",
 "' + ' -> ' - ' line 52: killed",
@@ -10726,7 +10726,7 @@
 "' + ' -> ' - ' line 32: killed",
 "' < ' -> ' <= ' line 22: killed",
 "' + ' -> ' - ' line 25: killed",
-"' + ' -> ' - ' line 42: SURVIVED",
+"' + ' -> ' - ' line 42: killed",
 "' + ' -> ' - ' line 47: killed"
 ],
 "mutants": 8,
