@@ -13,3 +13,6 @@ R(pakctrls, return run_entry(fe10_ptpak_entries, 0x803A7620u, a))
 R(maxpath, return run_entry(fe10_ptpak_entries, 0x800A2378u, a))
 R(mines, return run_entry(fe10_ptpak_entries, 0x8010DCFCu, a))
 R(dispmode, return run_entry(fe10_ptpak_entries, 0x80001E58u, a))
+/* final pass lane H (docs/117) */
+R(pakdnext, return run_entry(fe10_ptpak_entries, 0x800A1C6Cu, a))
+R(pakdmark, return run_entry(fe10_ptpak_entries, 0x800A1DD4u, a))

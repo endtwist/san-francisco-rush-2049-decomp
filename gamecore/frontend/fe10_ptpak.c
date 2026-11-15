@@ -59,7 +59,7 @@
  *   record byte 0x8014A250 + 0x808 p + 0x640 set; else a new explosion from 0x80090284 linked on 0x801391F0.
  * 0x80001E58 apply_display_mode: osViSetMode (*0x8002EBFC).
  *
- * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode ; funcs: fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,sfx,cprint,spdh_y,list_find,msg_panel */
+ * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode,pakdnext,pakdmark ; funcs: pak_dirty_next_port,pak_dirty_mark_port,fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,sfx,cprint,spdh_y,list_find,msg_panel */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 
@@ -577,6 +577,82 @@ s32 maxpath_zero_controls(u32 a0, u32 a1)
     return pp_ld_s8(0x80144038u + pp_ld_u8(pp_ld_u32(pp_ld_u32(fp + 0x58)) + 0x10) * 0x304u);
 }
 
+/* ---- 0x800A1C6C pak_dirty_next (final pass lane H, docs/117) -------------------------------------------------
+ * Leaf, implicit interface (IPA): a0 = file handle, a1 = run length out, t1 = file offset out, t2 = RAM pointer
+ * out (callers 0x800A1FA4 / 0x800A216C in 0x800A1F18). The note object o = *handle: o+0x48 -> {u32 buf},
+ * o+0x40 = file size (the dirty bitmap follows the image at buf + size, one bit per 32-byte block), o+0x10 /
+ * o+0x11 = controller / note, u16 0x80144030 + 0x304 ctrl + 0x28 note + 0x88 = bitmap bytes. Finds the first
+ * run of set bits; returns 1 with *a1 = its length in bytes (and *t1 / *t2 its offset / address), else 0.
+ * Every word is re-read from the mirror where the ROM re-reads it (the outputs could alias the bitmap). The ROM
+ * also clobbers s0 (= 8), which no caller reads. */
+s32 pak_dirty_next_port(u32 a0, u32 a1, u32 t1, u32 t2)
+{
+    u32 v1 = pp_ld_u32(a0);
+    if (pp_ld_u32(v1 + 0x48) == 0) return 0;
+    pp_st_u32(a1, 0);
+    u32 a3 = pp_ld_u32(pp_ld_u32(v1 + 0x48)) + pp_ld_u32(v1 + 0x40);
+    u32 v0 = 0;
+#define PAKSLOT(o) (0x80144030u + pp_ld_u8((o) + 0x10) * 0x304u + pp_ld_u8((o) + 0x11) * 0x28u)
+    if (pp_ld_u16(PAKSLOT(v1) + 0x88) != 0) {
+        u32 a2 = 0;
+        do {
+            u32 a0b = 0;
+            if (pp_ld_u8(a3) != 0) {
+                do {
+                    u32 t0 = pp_ld_u32(a1);
+                    if (pp_ld_u8(a3) & (1u << a0b)) {
+                        if (t0 == 0) {
+                            u32 off = ((a2 << 3) + a0b) << 5;
+                            pp_st_u32(t1, off);
+                            pp_st_u32(t2, off + pp_ld_u32(pp_ld_u32(v1 + 0x48)));
+                            pp_st_u32(a1, 1);
+                        } else {
+                            pp_st_u32(a1, t0 + 1);
+                        }
+                    } else if (t0 != 0) {
+                        v0 = 1;
+                        break;
+                    }
+                    a0b++;
+                } while (a0b != 8);
+                if (v0 != 0) break;
+            }
+            a2++;
+            a3++;
+        } while (a2 < pp_ld_u16(PAKSLOT(v1) + 0x88));
+    }
+#undef PAKSLOT
+    u32 n = pp_ld_u32(a1) << 5;
+    pp_st_u32(a1, n);
+    return n != 0;
+}
+
+/* ---- 0x800A1DD4 pak_dirty_mark (final pass lane H, docs/117) -------------------------------------------------
+ * Leaf, implicit interface (IPA): a0 = file handle, a1 = RAM address, a2 = length, t3 = set (!= 0) / clear;
+ * marks the 32-byte blocks [a1 - buf, a1 + a2 - buf - 1] in the bitmap at buf + size. The three range tests
+ * against [buf, buf + size) select the same bitmap address on every path (only the re-reads differ). */
+void pak_dirty_mark_port(u32 a0, u32 a1, u32 a2, u32 t3)
+{
+    u32 o = pp_ld_u32(a0);
+    u32 buf = pp_ld_u32(pp_ld_u32(o + 0x48));
+    u32 bm;
+    if (a1 < buf) {
+        bm = buf + pp_ld_u32(o + 0x40);
+    } else {
+        bm = buf + pp_ld_u32(o + 0x40);
+        if (!(a1 < bm)) bm = buf + pp_ld_u32(o + 0x40);
+    }
+    u32 last = (a1 + a2 - buf - 1u) >> 5;
+    u32 k = (a1 - buf) >> 5;
+    if (last < k) return;
+    do {
+        u32 p = (k >> 3) + bm;
+        if (t3 != 0) pp_st_u8(p, (u8)(pp_ld_u8(p) | (1u << (k & 7))));
+        else pp_st_u8(p, (u8)(pp_ld_u8(p) & ~(1u << (k & 7))));
+        k++;
+    } while (!(last < k));
+}
+
 /* ---- 0x8010DCFC --------------------------------------------------------------------------------- */
 void mines_object_hit(u32 a0)
 {
@@ -667,6 +743,8 @@ static PPRet t_ghost(const PPArg *a) { RET0; (void)a; ghost_race_setup_port(); r
 static PPRet t_maxp(const PPArg *a) { RET0; r.i = (u32)maxpath_zero_controls(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_mines(const PPArg *a) { RET0; mines_object_hit(a[0].v.i); return r; }
 static PPRet t_disp(const PPArg *a) { RET0; (void)a; apply_display_mode_port(); return r; }
+static PPRet t_dnext(const PPArg *a) { RET0; r.i = (u32)pak_dirty_next_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
+static PPRet t_dmark(const PPArg *a) { RET0; pak_dirty_mark_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
 static const PPPortInfo e_pak   = { "fe_pak_screen",       0x803990D0u, "",   'v', 32, t_pak,   'A' };
 static const PPPortInfo e_page  = { "fe_pak_set_page",     0x80398B40u, "i",  'v', 32, t_page,  'A' };
 static const PPPortInfo e_find  = { "fe_pak_note_find",    0x80398BF0u, "i",  'i', 32, t_find,  'A' };
@@ -679,11 +757,13 @@ static const PPPortInfo e_ghost = { "ghost_race_setup",    0x800D510Cu, "",   'v
 static const PPPortInfo e_maxp  = { "MaxPathZeroControls", 0x800A2378u, "ii", 'i', 32, t_maxp,  'h' };
 static const PPPortInfo e_mines = { "mines_object_hit",    0x8010DCFCu, "i",  'v', 32, t_mines, 'h' };
 static const PPPortInfo e_disp  = { "apply_display_mode",  0x80001E58u, "",   'v', 32, t_disp,  'h' };
+static const PPPortInfo e_dnext = { "func_800A1C6C",       0x800A1C6Cu, "iiii", 'i', 32, t_dnext, 'h' };
+static const PPPortInfo e_dmark = { "func_800A1DD4",       0x800A1DD4u, "iiii", 'v', 32, t_dmark, 'h' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
-                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, NULL };
+                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_dnext, &e_dmark, NULL };
 /* the oracle-validated subset registered in production (docs/095): 0x800D510C (V3); batch 15 (docs/106 sec. 5):
  * 0x80398B40 fe_pak_set_page, 0x80398BF0 fe_pak_note_find, 0x80001E58 apply_display_mode (V3); batch 15 lane G4
  * (docs/114 sec. 5): 0x800A2378 MaxPathZeroControls, 0x8010DCFC mines_object_hit (V3); batch 15 drafts (docs/104):
- * the pak manager screen and its input / draw functions (V3) */
+ * the pak manager screen and its input / draw functions (V3); final pass lane H (docs/117): 0x800A1C6C / 0x800A1DD4 (V3) */
 const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, &e_page, &e_find, &e_disp, &e_maxp, &e_mines, &e_pak, &e_list,
-                                                   &e_ctrl, &e_draw, &e_notes, &e_ctrls, NULL };
+                                                   &e_ctrl, &e_draw, &e_notes, &e_ctrls, &e_dnext, &e_dmark, NULL };

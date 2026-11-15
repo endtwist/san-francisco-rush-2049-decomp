@@ -202,3 +202,41 @@ for _part in ('small', 'in', 'dr'):
     _pf = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'gen_cases_fe10_ptrec_%s.py' % _part)
     if _os.path.exists(_pf):
         exec(compile(open(_pf).read(), _pf, 'exec'))
+
+# ---- final pass lane H (docs/117): pak dirty-bitmap leaves 0x800A1C6C / 0x800A1DD4 -----------------------------
+# Base: the real pak-flush captures of MaxPathZeroControls (dumps/b15L/caps/*_f800A2378_*): handle 0x80144D5C,
+# note object 0x80146074 (+0x48 -> {buf}, +0x40 = 0x900 = file size, controller 0 / note 0), bitmap at buf + 0x900,
+# 9 bitmap bytes (u16 0x801440B8). Designed: bitmap patterns, the bitmap byte count, a missing image (+0x48 = 0),
+# another controller / note slot; outputs (len / offset / pointer) in free RDRAM 0x807F3300.., poisoned first.
+_LO, _OO, _PO = 0x807F3300, 0x807F3304, 0x807F3308
+_HP = 0x80144D5C
+for _c in _dcaps(0x800A2378)[:6:3]:
+    _o = _cap32(_c, _HP)
+    if not _o:
+        continue
+    _buf = _cap32(_c, _cap32(_c, _o + 0x48))
+    _bm = _buf + 0x900
+    _cnt = 0x80144030 + 0x88
+    _poz = [(_LO, 4, 0x5A5A5A5A), (_OO, 4, 0xA5A5A5A5), (_PO, 4, 0x3C3C3C3C)]
+    _args = [_HP, _LO, _OO, _PO]
+
+    def _bits(bs):
+        return [(_bm + i, 1, v) for i, v in enumerate(bs)]
+    for _bs in ([0] * 9, [0xFF] * 9, [1] + [0] * 8, [0x80, 0x01] + [0] * 7, [0, 0, 0x0F, 0xF0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0x18, 0, 0, 0, 0, 0], [0x80, 0xFF, 0xFF, 0x7F, 0, 0, 0, 0, 0], [0] * 8 + [0x80],
+                [0] * 8 + [0xC0], [0x55] + [0] * 8, [0, 0x80] + [0xFF] * 7, [0x0E, 0, 0x10] + [0] * 6):
+        dcase('pakdnext', _c, args=_args, pokes=_poz + _bits(_bs), note='bitmap ' + ''.join('%02X' % b for b in _bs))
+    for _n in (0, 1, 3, 12):
+        dcase('pakdnext', _c, args=_args, pokes=_poz + _bits([0, 0, 0, 0xFF, 0xFF, 0, 0, 0, 0x01]) + [(_cnt, 2, _n)],
+              note='bitmap byte count %d' % _n)
+    dcase('pakdnext', _c, args=_args, pokes=_poz + [(_o + 0x48, 4, 0)], note='no file image (+0x48 = 0)')
+    # controller 2 / note 3: the slot table entry 0x80144030 + 0x304 * 2 + 0x28 * 3 gets the count
+    dcase('pakdnext', _c, args=_args, pokes=_poz + _bits([0, 0x06, 0, 0]) + [(_o + 0x10, 1, 2), (_o + 0x11, 1, 3),
+          (0x80144030 + 0x304 * 2 + 0x28 * 3 + 0x88, 2, 4)], note='controller 2 note 3, 4 bytes')
+    # 0x800A1DD4 (a0 handle, a1 address, a2 length, t3 set): ranges below / inside / past the image, set and clear
+    for _a1, _a2 in ((_buf, 1), (_buf + 0x20, 0x20), (_buf + 0x1F, 2), (_buf + 0x40, 0x100), (_buf + 0x8E0, 0x20),
+                     (_buf + 0x10, 0x3F1), (_buf - 0x20, 0), (_buf + 0x20, 0), (_buf + 0x900, 0x20), (_buf + 0x900, 0x40),
+                     (_buf + 0x123, 0x77)):
+        for _set in (1, 0, 0x100):
+            dcase('pakdmark', _c, args=[_HP, _a1, _a2, _set], pokes=_bits([0x5A, 0xA5, 0xFF, 0, 0x81, 0x3C, 0xC3, 0, 0xFF, 0x00, 0xFF]),
+                  note='mark %X+%X set=%X' % (_a1 - _buf, _a2, _set))
