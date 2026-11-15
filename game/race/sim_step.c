@@ -44,7 +44,7 @@
  *            its car+0x7C6 as the IPA slot.
  *   tail:    cursor == 0 -> 0x800D5050 (players_race_update); 0x800DEC8C.
  */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 
 /* globals (N64 addresses) */

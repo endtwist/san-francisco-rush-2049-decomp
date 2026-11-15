@@ -60,7 +60,7 @@
  * 0x80001E58 apply_display_mode: osViSetMode (*0x8002EBFC).
  *
  * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode,pakdnext,pakdmark,paktdd,saveset,ghostnew,ghostsave,pakboxcb,pakdel,tpm,dsp ; funcs: ghost_record_save_port,pak_dirty_next_port,pak_dirty_mark_port,track_data_decompress_port,save_settings_port,ghost_note_create_port,fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,fe_pak_box_cb,fe_pak_draw_delete,sfx,cprint,spdh_y,list_find,msg_panel,track_process_main_port,tpm_lock,tpm_unlock,draw_speedometer_port,dsp_write,dsp_reset_opts,dsp_sum,dsp_table */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

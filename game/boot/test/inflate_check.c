@@ -11,8 +11,8 @@
  *   2. the real RAM-path call of the ghost2 session (emulator entry capture of 0x8000697C at the results screen,
  *      dumps/fA/caps; optional): C vs ROM, all 8 MB.
  * usage: inflate_check ROM.z64 RESOURCES_DIR DUMP [CAPTURE.bin(.gz)] */
-#include "ported/rt/pp_rt.h"
-#include "ported/rt/mipsi.h"
+#include "runtime/pp_rt.h"
+#include "runtime/mipsi.h"
 #include "boot.h"
 #include <zlib.h>
 #include <stdio.h>

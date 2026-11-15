@@ -46,7 +46,7 @@
  * the three list cursors of row kinds 16..18.
  *
  * fe10-mutate targets: car ; funcs: leave,confirmed_box,mode2_boxes,opt_plain,opt_check,opt_float,player_input,fe_car_screen */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)

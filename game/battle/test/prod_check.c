@@ -10,7 +10,7 @@
  *      stub (pp_shim_unported_calls).
  * Exit status = number of unresolved addresses + stub calls (0 = zero stubs). */
 #include "pp_rt.h"
-#include "../../ported/shims/pp_shims.h"
+#include "../../runtime/shims/pp_shims.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

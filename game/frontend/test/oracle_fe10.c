@@ -19,8 +19,8 @@
  *         args, as o32 passes floats when the first argument is a float).
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
-#include "ported/rt/pp_rt.h"
-#include "ported/rt/mipsi.h"
+#include "runtime/pp_rt.h"
+#include "runtime/mipsi.h"
 #include <setjmp.h>
 #include <zlib.h>
 #include <stdio.h>

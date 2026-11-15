@@ -216,9 +216,6 @@ def main():
                 defined.update(re.findall(r'^const PPPortInfo (pp_info_\w+) =', open(os.path.join(tree, f), errors='replace').read(), re.M))
             except OSError:
                 pass
-    deleted_syms = set()
-    for f in dele:
-        pass
     nreg = 0
     for reg in ['tests/oracle/registry.c', 'tests/oracle_loop/registry.c', 'tests/oracle_musyx/registry.c',
                 'tests/oracle_ui/registry.c', 'tests/oracle_ui/registry_all.c', 'tests/oracle_vehicle/registry.c']:
@@ -226,17 +223,19 @@ def main():
         if not os.path.exists(p):
             continue
         lines = open(p).read().split('\n')
-        keep = []
+        keep, dropped = [], 0
         for l in lines:
             m = re.search(r'\bpp_info_(\w+)\b', l)
             if m and ('pp_info_' + m.group(1)) not in defined and (l.lstrip().startswith(('extern', '&')) ):
                 nreg += 1
+                dropped += l.lstrip().startswith('&')
                 continue
             keep.append(l)
         txt = '\n'.join(keep)
-        # the count line of a registry table follows its entries
-        n = len(re.findall(r'^\s*&pp_info_\w+,', txt, re.M))
-        txt = re.sub(r'(const int pp_registry_count = )\d+;', lambda m: '%s%d;' % (m.group(1), n), txt)
+        # the count line of a table that lost entries goes down by as many (some tables count differently from
+        # their entry lines, e.g. a 0 sentinel: only the difference is applied)
+        if dropped:
+            txt = re.sub(r'(const int pp_registry_count = )(\d+);', lambda m: '%s%d;' % (m.group(1), int(m.group(2)) - dropped), txt)
         open(p, 'w').write(txt)
     print('apply_layout: %d registry entries of deleted ports dropped' % nreg)
     moved_new = {n for o, n in mv.items() if o != n}
@@ -254,10 +253,10 @@ def main():
             # $(filter-out A B,$(wildcard X)) and $(wildcard X)
             def fo_(m):
                 excl = m.group(1).split()
-                inner = freeze(re.match(r'\$\(wildcard ([^)]+)\)', m.group(2)))
+                inner = freeze(re.match(r'\$\(wildcard ((?:\$\(\w+\)|[^)])+)\)', m.group(2)))
                 return ' '.join(x for x in inner.split() if not any(x.endswith(e.lstrip('%')) for e in excl))
-            txt = re.sub(r'\$\(filter-out ([^,]+),(\$\(wildcard [^)]+\))\)', fo_, txt)
-            txt = re.sub(r'\$\(wildcard ([^)]+)\)', freeze, txt)
+            txt = re.sub(r'\$\(filter-out ([^,]+),(\$\(wildcard (?:\$\(\w+\)|[^)])+\))\)', fo_, txt)
+            txt = re.sub(r'\$\(wildcard ((?:\$\(\w+\)|[^)])+)\)', freeze, txt)
             open(p, 'w').write(txt)
     shutil.rmtree(tmp, ignore_errors=True)
     print('apply_layout: done: %d moved, %d deleted, %d generated files checked in' % (

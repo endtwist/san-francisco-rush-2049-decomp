@@ -8,8 +8,8 @@
  * the decoded output, the return value, 0x800354A0 (next window ROM
  * address) and 0x80035480 (window toggle).
  * usage: lzss_check ROM.z64 RESOURCES_DIR DUMP */
-#include "ported/rt/pp_rt.h"
-#include "ported/rt/mipsi.h"
+#include "runtime/pp_rt.h"
+#include "runtime/mipsi.h"
 #include "boot.h"
 #include <stdio.h>
 #include <stdlib.h>

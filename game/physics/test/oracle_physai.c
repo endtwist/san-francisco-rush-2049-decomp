@@ -44,8 +44,8 @@
  * Usage: oracle_physai CASEFILE [-f NAME] [-v] [-c covreport] [-D] [-m ipa_maps]
  *   -m: IPA argument maps of ROM callees (gamecore/ported/test/capture_maps.txt)
  * Exit 1 on any FAIL. */
-#include "ported/rt/pp_rt.h"
-#include "ported/rt/mipsi.h"
+#include "runtime/pp_rt.h"
+#include "runtime/mipsi.h"
 #include "physics/physai.h"
 #include "ai/ai.h"
 #include <setjmp.h>

@@ -39,7 +39,7 @@
  *   (0x800B358C, = 0), 0x800B557C (), set up = 0, 0x800B5570 (4 / 0x10).
  *
  * fe10-mutate targets: cheats ; funcs: flip,step,leave,fe_cheats_screen */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

@@ -24,8 +24,8 @@
  * Usage: oracle_hand CASEFILE [-f NAME[,NAME...]] [-v] [-x] [-c covreport]   (-x: stop at the first FAIL)
  * Exit 1 on any FAIL.
  */
-#include "ported/rt/pp_rt.h"
-#include "ported/rt/mipsi.h"
+#include "runtime/pp_rt.h"
+#include "runtime/mipsi.h"
 #include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>

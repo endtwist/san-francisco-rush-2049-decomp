@@ -25,7 +25,7 @@
  *  4. sim run flag s16 0x801525F0 = 1.
  * 44.0 is a ROM immediate (lui 0x4230). Records 0x80152818 + i*0x3B8, cars
  * 0x8014A250 + i*0x808, mode s32 0x8014A110. */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 #include <math.h>
 

@@ -18,7 +18,7 @@
  *   mipsi vs this chain, whole 8 MB) on the race frames + perturbations
  *   (gamecore/render/test.sh step 13, tools/render/cases_live.txt).
  */
-#include "../ported/rt/pp_rt.h"   /* ported runtime (also builds under gamecore/Makefile: -I gamecore -I core) */
+#include "../runtime/pp_rt.h"   /* ported runtime (also builds under gamecore/Makefile: -I gamecore -I core) */
 
 #define A_GSTATE     0x801174B4u   /* u32 game state bits                       */
 #define A_CLOCK_ON   0x8015723Cu   /* s8  clock HUD option                      */

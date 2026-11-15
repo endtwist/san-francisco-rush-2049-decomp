@@ -40,9 +40,9 @@ game/**/fixtures/*.bin.gz
 game/**/fixtures/*.regs
 game/**/fixtures/MANIFEST.txt
 game/**/test/fixtures/
-game/ported/coverage/*/fixtures/
-game/ported/test/*.bin
-game/ported/test/*.bin.gz
+game/tests/oracle/coverage/*/fixtures/
+game/tests/oracle/test/*.bin
+game/tests/oracle/test/*.bin.gz
 tools/render/pairs/
 Rush2049-Mac/Resources/start/
 Rush2049-Mac/Resources/frontend/*.bin

@@ -52,7 +52,7 @@
  * is cleared.
  *
  * fe10-mutate targets: plydraw ; funcs: fe_players_draw */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

@@ -55,7 +55,7 @@
  *   render_helper (-1), 0x80118E24 = 3, 0x80118E20 = 0.
  *
  * fe10-mutate targets: end_msg,end_hs,end_stunt,end_battle ; funcs: lock,bgbox,width,colour,text,box4,tint4,msg_box_draw,hs_rec,hs_text,hs_key,hs_entry_draw,stunt_results_draw,battle_results_draw */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

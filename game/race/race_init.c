@@ -43,7 +43,7 @@
  * The tables are read from the mirror (no ROM data compiled in); 1.0,
  * -100.0, 0x70, 0x10 are ROM immediates. The byte loops are the ROM's
  * memset loops (byte stores), written as loops of byte stores. */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 #include <math.h>
 

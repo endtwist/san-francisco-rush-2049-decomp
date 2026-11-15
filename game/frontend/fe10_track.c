@@ -31,7 +31,7 @@
  * 0x8002EB70 s16 gfx tasks in flight, 0x80140BDC u8 language.
  *
  * fe10-mutate targets: track,track_leave ; funcs: gfx_wait,fe_track_leave,options_to_profile,step_lohi,step_pos,toggle,flip,stack_residue,fe_track_screen */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)

@@ -14,7 +14,7 @@
  * otherwise. Image-A ports, when they exist, are added the same way with
  * image 1 (boot_overlay_add). */
 #include "boot.h"
-#include "ported/shims/pp_shims.h"   /* pp_shim_table: the production fallback's shim tier (boot_list_ports) */
+#include "runtime/shims/pp_shims.h"   /* pp_shim_table: the production fallback's shim tier (boot_list_ports) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -47,7 +47,7 @@
  * function loaded for the "every 3 s" test (the music fade time), so 3.0
  * is passed. The float immediates (3.5, 1800, 600, 300, 1200, 4.0, 3.0)
  * are lui immediates of the ROM code. */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 
 #define G_STATE     0x801174B4u

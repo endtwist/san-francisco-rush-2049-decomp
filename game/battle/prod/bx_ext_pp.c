@@ -14,7 +14,7 @@
  * exactly how BxArgs carries them. PPArg's union makes the bits the value. */
 #include "../src/bx_ext.h"
 #include "pp_rt.h"
-#include "../../ported/shims/pp_shims.h"
+#include "../../runtime/shims/pp_shims.h"
 #include <stdio.h>
 
 #define BX_MAX_IMPL 128

@@ -74,7 +74,7 @@
  *   0x800C734C (S); 0x800C7308 (S); returns S.
  *
  * fe10-mutate targets: ptu_kills,ptu_unlocks,ptu_ghost,ptu_pakadd ; funcs: lock,bgbox,width,colour,text,ctext,box4,tint,kills_table_draw,unlocks_count,unlocks_draw,unlocks_msg_draw,gs_time,gs_box,ghost_save_draw,pak_ghost_entry_add */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

@@ -12,8 +12,8 @@
  * frames from entry sp+16 and the return value; VALIDATED needs ROM-written bytes; ROM
  * branch-outcome coverage of the target's range over the REF runs.
  * Usage: oracle_rf CASEFILE [-f NAME] [-v] [-D] [-x] [-c covreport] [-m ipa_maps] */
-#include "ported/rt/pp_rt.h"
-#include "ported/rt/mipsi.h"
+#include "runtime/pp_rt.h"
+#include "runtime/mipsi.h"
 #include "race/raceframe.h"
 #include <setjmp.h>
 #include <zlib.h>

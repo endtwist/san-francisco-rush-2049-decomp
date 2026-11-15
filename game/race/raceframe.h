@@ -4,7 +4,7 @@
  * of the ROM are explicit parameters here; the register each one comes from is noted. */
 #ifndef GAMECORE_RACEFRAME_H
 #define GAMECORE_RACEFRAME_H
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 
 /* 0x800C0AC0 / 0x800C04CC / 0x800C00E0 (animated level-object task and its path steps): one port,
  * frontend/fe10_attract.c (fe_attract_anim / att_pos / att_rot), registered via hand/fe10_adapters.c. */

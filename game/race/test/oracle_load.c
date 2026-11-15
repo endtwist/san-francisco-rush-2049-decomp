@@ -28,8 +28,8 @@
  * IPA callees (arguments in other registers than a0..): the target's own map below, plus
  * -i FILE ("ADDR MAP" lines: gamecore/ported/test/ipa_maps.txt, e.g. 80095FD8 a1,a2).
  * Usage: oracle_load CASEFILE [-i IPAFILE] [-f NAME[,NAME...]] [-v] [-x] [-c covreport]   exit 1 on any FAIL. */
-#include "ported/rt/pp_rt.h"
-#include "ported/rt/mipsi.h"
+#include "runtime/pp_rt.h"
+#include "runtime/mipsi.h"
 #include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>

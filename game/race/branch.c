@@ -26,7 +26,7 @@
  * the division is signed (div), a zero divisor traps in the ROM (break 7) —
  * here the oracle sees the ROM fault and the case is INVALID, never reached
  * with the shipped road data (every node has points > 0). */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 
 #define G_ROAD        0x801407F0u   /* road graph header */

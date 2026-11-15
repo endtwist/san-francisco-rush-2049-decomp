@@ -19,7 +19,7 @@
  *    the same depth), so it sees the same stale word — the ROM behaviour,
  *    garbage included (docs/056 sec. 9: model the ROM, never invent).
  */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 
 #define G_ROUTE_N     0x801407F0u   /* u16 route point count */

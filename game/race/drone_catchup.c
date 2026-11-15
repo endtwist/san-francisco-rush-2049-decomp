@@ -36,7 +36,7 @@
  * Float constants: the ROM loads each from its literal pool (0x80124638..,
  * one copy per inlined branch); the C writes the same bit patterns as float
  * literals (hex where the decimal would not be exact). */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 
 #define G_NCARS     0x80152744u

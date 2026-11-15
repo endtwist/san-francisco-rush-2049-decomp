@@ -17,7 +17,7 @@
  * + designed perturbations, branch coverage), test/mutate_physai.py. */
 #ifndef GC_PHYSAI_H
 #define GC_PHYSAI_H
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 
 /* mirror accessors (short names for the hand ports) */
 #define LDF(a)      pp_ld_f32(a)

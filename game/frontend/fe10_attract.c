@@ -79,7 +79,7 @@
  * 0x800C0294 (s16 D+0x16, step) (game mode 5: within f32 0x80123E88).
  *
  * fe10-mutate targets: attract,att_rot,att_pos ; funcs: colour,turn,att_ctrl,att_sound,att_keys,att_rot,att_pos,fe_attract_anim */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 #include <math.h>
 

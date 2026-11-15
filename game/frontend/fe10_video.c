@@ -68,7 +68,7 @@
  *   same y). Last: 0x80118E20 = 0, 0x80118E24 = 3.
  *
  * fe10-mutate targets: video,videoadj ; funcs: dl,bar,rect,mesg_setup,centred,fe_video_draw,colour_words,player_value,fe_video_adjust,box */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

@@ -49,7 +49,7 @@
  * 0x80140BDC u8 language, 0x80142726 s8.
  *
  * fe10-mutate targets: tracksetup,tracksetup_venue_ok,tracksetup_row_ok,tracksetup_objects,tracksetup_models ; funcs: fe_track_venue_ok,fe_track_row_ok,fe_track_screen_objects,fe_track_setup,lang1,venue_ok,row_ok,arena_objects,copy16,glyph18,alloc,ribbon,fe_track_venue_models */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 #include <math.h>
 
