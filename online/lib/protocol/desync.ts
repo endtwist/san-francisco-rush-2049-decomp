@@ -9,7 +9,10 @@
  * canonical log (fast-forward), and are dropped (seat -> drone) if it keeps happening.
  */
 
-export interface Vote { seat: number; hash: bigint }
+export interface Vote {
+  seat: number;
+  hash: bigint;
+}
 
 export interface Tally {
   majority: bigint | null;
@@ -24,20 +27,32 @@ export function tallyVotes(votes: readonly Vote[], order: readonly number[] = []
   const groups = new Map<bigint, number[]>();
   for (const v of votes) {
     const g = groups.get(v.hash);
-    if (g) { if (!g.includes(v.seat)) g.push(v.seat); } else groups.set(v.hash, [v.seat]);
+    if (g) {
+      if (!g.includes(v.seat)) g.push(v.seat);
+    } else groups.set(v.hash, [v.seat]);
   }
-  const rank = (s: number) => { const i = order.indexOf(s); return i < 0 ? 1000 + s : i; };
+  const rank = (s: number) => {
+    const i = order.indexOf(s);
+    return i < 0 ? 1000 + s : i;
+  };
   let best: [bigint, number[]] | null = null;
   let tie = false;
   for (const [h, seats] of groups) {
-    if (!best || seats.length > best[1].length) { best = [h, seats]; tie = false; continue; }
+    if (!best || seats.length > best[1].length) {
+      best = [h, seats];
+      tie = false;
+      continue;
+    }
     if (seats.length === best[1].length) {
       tie = true;
       if (Math.min(...seats.map(rank)) < Math.min(...best[1].map(rank))) best = [h, seats];
     }
   }
   const agree = [...best![1]].sort((a, b) => a - b);
-  const minority = votes.map((v) => v.seat).filter((s) => !agree.includes(s)).sort((a, b) => a - b);
+  const minority = votes
+    .map((v) => v.seat)
+    .filter((s) => !agree.includes(s))
+    .sort((a, b) => a - b);
   return { majority: best![0], agree, minority: [...new Set(minority)], tieBroken: tie };
 }
 
@@ -49,12 +64,19 @@ export class VoteBox {
   add(seat: number, tick: number, hash: bigint): void {
     if (this.decided.has(tick)) return;
     let m = this.votes.get(tick);
-    if (!m) { m = new Map(); this.votes.set(tick, m); }
+    if (!m) {
+      m = new Map();
+      this.votes.set(tick, m);
+    }
     m.set(seat, hash);
   }
 
-  isDecided(tick: number): boolean { return this.decided.has(tick); }
-  decidedVotes(tick: number): Vote[] | undefined { return this.decided.get(tick); }
+  isDecided(tick: number): boolean {
+    return this.decided.has(tick);
+  }
+  decidedVotes(tick: number): Vote[] | undefined {
+    return this.decided.get(tick);
+  }
 
   /** Ticks whose votes are complete (every expected seat voted) or overdue (and have >= 2 votes). */
   ready(expected: (tick: number) => readonly number[], overdue: (tick: number) => boolean): number[] {

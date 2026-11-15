@@ -22,7 +22,8 @@ async function toRequest(req: IncomingMessage, base: string): Promise<Request> {
   // Behave like Vercel's edge: the client IP header comes from the platform (here: the socket), unless the
   // caller is a local test harness simulating many clients via x-forwarded-for.
   if (!headers.has('x-forwarded-for')) headers.set('x-forwarded-for', req.socket.remoteAddress ?? 'local');
-  const body = chunks.length && req.method !== 'GET' && req.method !== 'HEAD' ? Buffer.concat(chunks) : undefined;
+  const body =
+    chunks.length && req.method !== 'GET' && req.method !== 'HEAD' ? Buffer.concat(chunks) : undefined;
   return new Request(new URL(req.url ?? '/', base), { method: req.method, headers, body });
 }
 
@@ -32,15 +33,20 @@ async function send(res: ServerResponse, r: Response) {
   res.end(Buffer.from(await r.arrayBuffer()));
 }
 
-export function startDevServer(port = 0, ctx: Ctx = makeContext()): Promise<{ server: Server; url: string; ctx: Ctx }> {
-  const server = createServer(async (req, res) => {
-    try {
-      const base = `http://${req.headers.host ?? 'localhost'}`;
-      await send(res, await handle(await toRequest(req, base), ctx));
-    } catch (e) {
-      res.statusCode = 500;
-      res.end(String(e));
-    }
+export function startDevServer(
+  port = 0,
+  ctx: Ctx = makeContext(),
+): Promise<{ server: Server; url: string; ctx: Ctx }> {
+  const server = createServer((req, res) => {
+    void (async () => {
+      try {
+        const base = `http://${req.headers.host ?? 'localhost'}`;
+        await send(res, await handle(await toRequest(req, base), ctx));
+      } catch (e) {
+        res.statusCode = 500;
+        res.end(String(e));
+      }
+    })();
   });
   return new Promise((resolve) => {
     server.listen(port, '127.0.0.1', () => {
@@ -52,7 +58,7 @@ export function startDevServer(port = 0, ctx: Ctx = makeContext()): Promise<{ se
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const port = Number(process.env.PORT ?? 8787);
-  startDevServer(port).then(({ url, ctx }) => {
+  void startDevServer(port).then(({ url, ctx }) => {
     console.log(`[online] dev server on ${url}  (store: ${ctx.store.kind})`);
   });
 }

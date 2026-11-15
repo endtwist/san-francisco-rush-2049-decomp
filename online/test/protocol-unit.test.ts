@@ -1,9 +1,39 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BUTTON_MASK, CanonLog, ClockSync, EV_AI_TAKEOVER, EV_HOST_CHANGE, EV_HUMAN_RETURN, HostTimeline, MSG_CANON,
-  MSG_HASH, MSG_HELLO, MSG_INPUT, MSG_PING, MSG_PONG, MSG_VERDICT, NetSession, PROTOCOL_VERSION, Predictor,
-  STICK_LIMIT, WireError, buildMigrationOrder, canonSize, decode, encode, fnv1a64, isValidInput,
-  nextHostCandidate, nextSeatAfter, outranks, packInput, tallyVotes, unpackInput, type CanonTick, type MatchInfo, type Msg,
+  BUTTON_MASK,
+  CanonLog,
+  ClockSync,
+  EV_AI_TAKEOVER,
+  EV_HOST_CHANGE,
+  EV_HUMAN_RETURN,
+  HostTimeline,
+  MSG_CANON,
+  MSG_HASH,
+  MSG_HELLO,
+  MSG_INPUT,
+  MSG_PING,
+  MSG_PONG,
+  MSG_VERDICT,
+  NetSession,
+  PROTOCOL_VERSION,
+  Predictor,
+  STICK_LIMIT,
+  WireError,
+  buildMigrationOrder,
+  canonSize,
+  decode,
+  encode,
+  fnv1a64,
+  isValidInput,
+  nextHostCandidate,
+  nextSeatAfter,
+  outranks,
+  packInput,
+  tallyVotes,
+  unpackInput,
+  type CanonTick,
+  type MatchInfo,
+  type Msg,
   type SeatKind,
 } from '../lib/protocol/index.js';
 
@@ -11,7 +41,12 @@ const H = (n: number): SeatKind[] => Array.from({ length: n }, () => 'human');
 
 describe('inputs', () => {
   it('packs and unpacks buttons and signed stick values', () => {
-    for (const [b, x, y] of [[0, 0, 0], [BUTTON_MASK, -80, 80], [0x12345, 5, -5], [1, -128, 127]]) {
+    for (const [b, x, y] of [
+      [0, 0, 0],
+      [BUTTON_MASK, -80, 80],
+      [0x12345, 5, -5],
+      [1, -128, 127],
+    ]) {
       expect(unpackInput(packInput(b, x, y))).toEqual({ buttons: b, x, y });
     }
   });
@@ -26,14 +61,47 @@ describe('inputs', () => {
 
 describe('wire format', () => {
   const tick = (t: number, n: number): CanonTick => ({
-    tick: t, inputs: Array.from({ length: n }, (_, s) => packInput(s * 3 + t, s - 8, 8 - s)), substituted: 0b101, events: [],
+    tick: t,
+    inputs: Array.from({ length: n }, (_, s) => packInput(s * 3 + t, s - 8, 8 - s)),
+    substituted: 0b101,
+    events: [],
   });
   const msgs: Msg[] = [
-    { t: MSG_INPUT, seat: 3, epoch: 2, next: 100, first: 101, inputs: [packInput(7, 1, -1), packInput(0, 0, 0)] },
-    { t: MSG_CANON, epoch: 1, base: 7, seatCount: 16, ticks: [tick(10, 16), { ...tick(11, 16), events: [{ type: EV_AI_TAKEOVER, seat: 4 }, { type: EV_HOST_CHANGE, seat: 1 }] }] },
+    {
+      t: MSG_INPUT,
+      seat: 3,
+      epoch: 2,
+      next: 100,
+      first: 101,
+      inputs: [packInput(7, 1, -1), packInput(0, 0, 0)],
+    },
+    {
+      t: MSG_CANON,
+      epoch: 1,
+      base: 7,
+      seatCount: 16,
+      ticks: [
+        tick(10, 16),
+        {
+          ...tick(11, 16),
+          events: [
+            { type: EV_AI_TAKEOVER, seat: 4 },
+            { type: EV_HOST_CHANGE, seat: 1 },
+          ],
+        },
+      ],
+    },
     { t: MSG_HELLO, seat: 15, epoch: 65535, next: 0 },
     { t: MSG_HASH, seat: 2, tick: 900, hash: 0xdeadbeef01234567n },
-    { t: MSG_VERDICT, epoch: 3, tick: 30, votes: [{ seat: 0, hash: 1n }, { seat: 5, hash: (1n << 64n) - 1n }] },
+    {
+      t: MSG_VERDICT,
+      epoch: 3,
+      tick: 30,
+      votes: [
+        { seat: 0, hash: 1n },
+        { seat: 5, hash: (1n << 64n) - 1n },
+      ],
+    },
     { t: MSG_PING, seq: 9, t0: 1234.5 },
     { t: MSG_PONG, seq: 9, t0: -1.25, hostClock: 1e12 + 0.5 },
   ];
@@ -46,16 +114,24 @@ describe('wire format', () => {
   });
   it('rejects other versions, truncation, trailing bytes and bad seats', () => {
     const b = encode(msgs[0]);
-    const v = b.slice(); v[0] = 99;
+    const v = b.slice();
+    v[0] = 99;
     expect(() => decode(v)).toThrow(WireError);
     expect(() => decode(b.slice(0, b.length - 1))).toThrow(WireError);
     expect(() => decode(new Uint8Array([...b, 0]))).toThrow(WireError);
-    const s = b.slice(); s[2] = 16;
+    const s = b.slice();
+    s[2] = 16;
     expect(() => decode(s)).toThrow(WireError);
     expect(() => decode(new Uint8Array([PROTOCOL_VERSION, 200]))).toThrow(WireError);
   });
   it('fits 12 ticks of 16 seats in one datagram', () => {
-    const m: Msg = { t: MSG_CANON, epoch: 0, base: 0, seatCount: 16, ticks: Array.from({ length: 12 }, (_, i) => tick(i, 16)) };
+    const m: Msg = {
+      t: MSG_CANON,
+      epoch: 0,
+      base: 0,
+      seatCount: 16,
+      ticks: Array.from({ length: 12 }, (_, i) => tick(i, 16)),
+    };
     expect(encode(m).length).toBe(canonSize(16, 12));
     expect(canonSize(16, 12)).toBeLessThan(1150);
   });
@@ -77,7 +153,8 @@ describe('host timeline', () => {
 
   it('finalises a tick as soon as every connected human has sent it', () => {
     const { host } = mk();
-    host.submit(0, 0, 10); host.submit(1, 0, 11);
+    host.submit(0, 0, 10);
+    host.submit(1, 0, 11);
     expect(host.advance(0)).toEqual([]);
     host.submit(2, 0, 12);
     const out = host.advance(0);
@@ -89,13 +166,15 @@ describe('host timeline', () => {
     const { host } = mk();
     for (let s = 0; s < 3; s++) host.submit(s, 0, 50 + s);
     host.advance(0);
-    host.submit(0, 1, 60); host.submit(1, 1, 61); // seat 2 is late
+    host.submit(0, 1, 60);
+    host.submit(1, 1, 61); // seat 2 is late
     expect(host.advance(3)).toEqual([]); // waits until tick 1 + maxLate
     const [t1] = host.advance(4);
     expect(t1).toMatchObject({ tick: 1, inputs: [60, 61, 52], substituted: 0b100 });
     expect(host.submit(2, 1, 70)).toBe('stale');
     // the late input is still the newest pad of seat 2: it is what "repeat last" uses next
-    host.submit(0, 2, 80); host.submit(1, 2, 81);
+    host.submit(0, 2, 80);
+    host.submit(1, 2, 81);
     const [t2] = host.advance(5);
     expect(t2).toMatchObject({ tick: 2, inputs: [80, 81, 70], substituted: 0b100 });
   });
@@ -103,7 +182,10 @@ describe('host timeline', () => {
   it('does not wait for disconnected seats, and never finalises far beyond the host clock', () => {
     const { host } = mk();
     host.setConnected(2, false);
-    for (let t = 0; t < 10; t++) { host.submit(0, t, 1); host.submit(1, t, 2); }
+    for (let t = 0; t < 10; t++) {
+      host.submit(0, t, 1);
+      host.submit(1, t, 2);
+    }
     const out = host.advance(1);
     expect(out.map((r) => r.tick)).toEqual([0, 1, 2, 3]); // up to hostTick + inputDelay
   });
@@ -121,13 +203,15 @@ describe('host timeline', () => {
     const { host, log } = mk();
     host.queueEvent({ type: EV_AI_TAKEOVER, seat: 2 });
     host.queueEvent({ type: EV_AI_TAKEOVER, seat: 2 }); // dedup
-    host.submit(0, 0, 1); host.submit(1, 0, 2);
+    host.submit(0, 0, 1);
+    host.submit(1, 0, 2);
     const [t0] = host.advance(0); // seat 2 is a drone now: not waited for
     expect(t0.events).toEqual([{ type: EV_AI_TAKEOVER, seat: 2 }]);
     expect(t0.inputs[2]).toBe(0);
     expect(log.kindsAfter(0)).toEqual(['human', 'human', 'ai']);
     host.queueEvent({ type: EV_HUMAN_RETURN, seat: 2 });
-    host.submit(0, 1, 1); host.submit(1, 1, 2);
+    host.submit(0, 1, 1);
+    host.submit(1, 1, 2);
     expect(host.advance(1)).toEqual([]); // seat 2 is human again from tick 1: wait for it
     host.submit(2, 1, 7);
     expect(host.advance(1)[0].inputs).toEqual([1, 2, 7]);
@@ -168,24 +252,47 @@ describe('canonical log and prediction', () => {
     expect(pred.confirm({ tick: 1, inputs: [101, 2, 3], substituted: 0, events: [] })).toBe(false);
     expect(pred.confirm({ tick: 2, inputs: [102, 5, 3], substituted: 0, events: [] })).toBe(true);
     pred.inputsFor(3, local);
-    expect(pred.confirm({ tick: 3, inputs: [103, 2, 3], substituted: 0, events: [{ type: EV_AI_TAKEOVER, seat: 2 }] })).toBe(true);
+    expect(
+      pred.confirm({
+        tick: 3,
+        inputs: [103, 2, 3],
+        substituted: 0,
+        events: [{ type: EV_AI_TAKEOVER, seat: 2 }],
+      }),
+    ).toBe(true);
     expect(pred.predictedCount).toBe(0);
   });
 });
 
 describe('desync vote', () => {
   it('finds the minority', () => {
-    const t = tallyVotes([{ seat: 0, hash: 1n }, { seat: 1, hash: 1n }, { seat: 2, hash: 2n }, { seat: 3, hash: 1n }]);
+    const t = tallyVotes([
+      { seat: 0, hash: 1n },
+      { seat: 1, hash: 1n },
+      { seat: 2, hash: 2n },
+      { seat: 3, hash: 1n },
+    ]);
     expect(t).toEqual({ majority: 1n, agree: [0, 1, 3], minority: [2], tieBroken: false });
   });
   it('breaks ties toward the earliest seat in the migration order', () => {
-    const t = tallyVotes([{ seat: 4, hash: 7n }, { seat: 2, hash: 9n }], [2, 4]);
+    const t = tallyVotes(
+      [
+        { seat: 4, hash: 7n },
+        { seat: 2, hash: 9n },
+      ],
+      [2, 4],
+    );
     expect(t.majority).toBe(9n);
     expect(t.minority).toEqual([4]);
     expect(t.tieBroken).toBe(true);
   });
   it('is unanimous when all agree', () => {
-    expect(tallyVotes([{ seat: 0, hash: 5n }, { seat: 1, hash: 5n }]).minority).toEqual([]);
+    expect(
+      tallyVotes([
+        { seat: 0, hash: 5n },
+        { seat: 1, hash: 5n },
+      ]).minority,
+    ).toEqual([]);
   });
 });
 
@@ -222,8 +329,13 @@ describe('clock sync', () => {
 
 describe('session (two peers, perfect link)', () => {
   const match: MatchInfo = {
-    matchId: 'm', seatCount: 3, seatKinds: ['human', 'human', 'ai'], hostSeat: 0,
-    migrationOrder: [0, 1], aiTakeover: true, startMs: 100,
+    matchId: 'm',
+    seatCount: 3,
+    seatKinds: ['human', 'human', 'ai'],
+    hostSeat: 0,
+    migrationOrder: [0, 1],
+    aiTakeover: true,
+    startMs: 100,
   };
   const pair = (config = {}) => {
     const a = new NetSession({ match, seat: 0, now: 0, config });

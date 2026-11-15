@@ -17,11 +17,37 @@ export const ROOM_NAME_MAX = 20;
  */
 // Words that are substrings of ordinary names (GRAPE, COCKPIT, SPICY, DICKENS) are left out on purpose.
 const BLOCKLIST = [
-  'FUCK', 'SHIT', 'CUNT', 'BITCH', 'WHORE', 'SLUT', 'PUSSY', 'ASSHOLE', 'BASTARD', 'NIGGER', 'NIGGA',
-  'FAGGOT', 'KIKE', 'CHINK', 'RETARD', 'TRANNY', 'NAZI', 'HITLER', 'PORN',
+  'FUCK',
+  'SHIT',
+  'CUNT',
+  'BITCH',
+  'WHORE',
+  'SLUT',
+  'PUSSY',
+  'ASSHOLE',
+  'BASTARD',
+  'NIGGER',
+  'NIGGA',
+  'FAGGOT',
+  'KIKE',
+  'CHINK',
+  'RETARD',
+  'TRANNY',
+  'NAZI',
+  'HITLER',
+  'PORN',
 ];
 
-const LEET: Record<string, string> = { '0': 'O', '1': 'I', '3': 'E', '4': 'A', '5': 'S', '7': 'T', '8': 'B', '9': 'G' };
+const LEET: Record<string, string> = {
+  '0': 'O',
+  '1': 'I',
+  '3': 'E',
+  '4': 'A',
+  '5': 'S',
+  '7': 'T',
+  '8': 'B',
+  '9': 'G',
+};
 
 export function isBlocked(name: string): boolean {
   const squashed = name.replace(/[^A-Z0-9]/g, '');
@@ -35,7 +61,8 @@ export function cleanName(raw: unknown, max: number, what = 'name'): string {
   const n = raw.toUpperCase();
   if (n.length < 1 || n.length > max) throw bad(`${what}_length`, `${what} must be 1-${max} characters`);
   if (!NAME_CHARSET.test(n)) throw bad(`${what}_charset`, `${what} may only use A-Z 0-9 space . - ! ?`);
-  if (n !== n.trim() || n.includes('  ')) throw bad(`${what}_spaces`, `${what} may not start or end with a space or contain double spaces`);
+  if (n !== n.trim() || n.includes('  '))
+    throw bad(`${what}_spaces`, `${what} may not start or end with a space or contain double spaces`);
   if (!/[A-Z0-9]/.test(n)) throw bad(`${what}_charset`, `${what} needs a letter or digit`);
   if (isBlocked(n)) throw bad(`${what}_blocked`, `${what} is not allowed`);
   return n;

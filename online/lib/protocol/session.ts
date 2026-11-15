@@ -20,17 +20,41 @@ import { HostTimeline } from './host.js';
 import { nextHostCandidate, outranks } from './migration.js';
 import { CanonLog, Predictor, type TickInputs } from './timeline.js';
 import {
-  DEFAULT_CONFIG, EV_AI_TAKEOVER, EV_HOST_CHANGE, EV_HUMAN_RETURN, EV_PARK, TICK_MS,
-  type CanonTick, type MatchInfo, type PackedInput, type ProtocolConfig, type TimelineEvent,
+  DEFAULT_CONFIG,
+  EV_AI_TAKEOVER,
+  EV_HOST_CHANGE,
+  EV_HUMAN_RETURN,
+  EV_PARK,
+  TICK_MS,
+  type CanonTick,
+  type MatchInfo,
+  type PackedInput,
+  type ProtocolConfig,
+  type TimelineEvent,
 } from './types.js';
 import {
-  MSG_CANON, MSG_CANON_SYNC, MSG_HASH, MSG_HELLO, MSG_HOST_CLAIM, MSG_INPUT, MSG_PING, MSG_PONG,
-  MSG_SYNC_REQ, MSG_VERDICT, WireError, decode, encode, type Msg,
+  MSG_CANON,
+  MSG_CANON_SYNC,
+  MSG_HASH,
+  MSG_HELLO,
+  MSG_HOST_CLAIM,
+  MSG_INPUT,
+  MSG_PING,
+  MSG_PONG,
+  MSG_SYNC_REQ,
+  MSG_VERDICT,
+  WireError,
+  decode,
+  encode,
+  type Msg,
 } from './wire.js';
 
 export type Role = 'host' | 'peer' | 'gathering';
 
-export interface Outgoing { to: number; bytes: Uint8Array }
+export interface Outgoing {
+  to: number;
+  bytes: Uint8Array;
+}
 
 export type Notice =
   | { type: 'host-change'; seat: number; epoch: number; tick: number }
@@ -107,7 +131,14 @@ export class NetSession {
   private buffered: { seat: number; tick: number; input: PackedInput }[] = [];
 
   readonly stats: SessionStats = {
-    rollbacks: 0, maxRollbackDepth: 0, badPackets: 0, migrations: 0, hostChanges: 0, verdicts: 0, desyncsSelf: 0, stalls: 0,
+    rollbacks: 0,
+    maxRollbackDepth: 0,
+    badPackets: 0,
+    migrations: 0,
+    hostChanges: 0,
+    verdicts: 0,
+    desyncsSelf: 0,
+    stalls: 0,
   };
 
   constructor(opts: { match: MatchInfo; seat: number; now: number; config?: Partial<ProtocolConfig> }) {
@@ -130,10 +161,18 @@ export class NetSession {
 
   // ------------------------------------------------------------------ clock
 
-  hostClock(now: number): number { return now + this.clock.offset; }
-  currentTick(now: number): number { return Math.floor((this.hostClock(now) - this.match.startMs) / TICK_MS); }
-  get clockSynced(): boolean { return this.clock.synced; }
-  get rttMs(): number { return this.clock.rtt; }
+  hostClock(now: number): number {
+    return now + this.clock.offset;
+  }
+  currentTick(now: number): number {
+    return Math.floor((this.hostClock(now) - this.match.startMs) / TICK_MS);
+  }
+  get clockSynced(): boolean {
+    return this.clock.synced;
+  }
+  get rttMs(): number {
+    return this.clock.rtt;
+  }
 
   // ------------------------------------------------------------------ game-facing API
 
@@ -158,7 +197,10 @@ export class NetSession {
   targetTick(now: number): number {
     const t = this.currentTick(now);
     const cap = this.log.last + this.cfg.rollbackWindow;
-    if (t > cap) { this.stats.stalls++; return cap; }
+    if (t > cap) {
+      this.stats.stalls++;
+      return cap;
+    }
     return t;
   }
 
@@ -197,7 +239,11 @@ export class NetSession {
     else this.addVote(this.seat, tick, hash, now);
   }
 
-  drainNotices(): Notice[] { const n = this.notices; this.notices = []; return n; }
+  drainNotices(): Notice[] {
+    const n = this.notices;
+    this.notices = [];
+    return n;
+  }
 
   /**
    * The game rebuilt its state from the match start (desync re-sync by fast-forward, or a reconnect that
@@ -216,17 +262,27 @@ export class NetSession {
   }
 
   /** Host-side counters (substitutions, invalid and stale inputs per seat), when hosting. */
-  get hostStats() { return this.host?.stats ?? null; }
+  get hostStats() {
+    return this.host?.stats ?? null;
+  }
 
   // ------------------------------------------------------------------ network in
 
   receive(from: number, bytes: Uint8Array, now: number): void {
     let m: Msg;
-    try { m = decode(bytes); } catch (e) {
-      if (e instanceof WireError) { this.stats.badPackets++; return; }
+    try {
+      m = decode(bytes);
+    } catch (e) {
+      if (e instanceof WireError) {
+        this.stats.badPackets++;
+        return;
+      }
       throw e;
     }
-    if (from < 0 || from >= this.match.seatCount || from === this.seat) { this.stats.badPackets++; return; }
+    if (from < 0 || from >= this.match.seatCount || from === this.seat) {
+      this.stats.badPackets++;
+      return;
+    }
     if (this.role === 'peer') this.receivePeer(from, m, now);
     else this.receiveHost(from, m, now);
   }
@@ -247,13 +303,17 @@ export class NetSession {
         }
         return;
       case MSG_SYNC_REQ:
-        if (from === this.hostSeat) this.sendRange(from, m.from, Math.min(m.to, this.log.last), MSG_CANON_SYNC, 8);
+        if (from === this.hostSeat)
+          this.sendRange(from, m.from, Math.min(m.to, this.log.last), MSG_CANON_SYNC, 8);
         return;
       case MSG_VERDICT:
         if (m.epoch >= this.epoch) this.onVerdict(m.tick, m.votes);
         return;
       case MSG_PONG:
-        if (from === this.hostSeat) { this.clock.addSample(m.t0, m.hostClock, now); this.lastHeardHost = now; }
+        if (from === this.hostSeat) {
+          this.clock.addSample(m.t0, m.hostClock, now);
+          this.lastHeardHost = now;
+        }
         return;
       case MSG_HELLO:
         // Someone thinks we are the next host. If our host is silent too, claim; otherwise point them at it.
@@ -272,9 +332,15 @@ export class NetSession {
   private receiveHost(from: number, m: Msg, now: number) {
     switch (m.t) {
       case MSG_INPUT: {
-        if (m.seat !== from) { this.stats.badPackets++; return; }
+        if (m.seat !== from) {
+          this.stats.badPackets++;
+          return;
+        }
         const l = this.touch(from, now);
-        if (m.next > l.next) { l.next = m.next; l.lastAckMs = now; }
+        if (m.next > l.next) {
+          l.next = m.next;
+          l.lastAckMs = now;
+        }
         this.maybeReturn(from);
         for (let i = 0; i < m.inputs.length; i++) {
           if (this.role === 'host') this.host!.submit(from, m.first + i, m.inputs[i]);
@@ -283,15 +349,23 @@ export class NetSession {
         return;
       }
       case MSG_HELLO: {
-        if (m.seat !== from) { this.stats.badPackets++; return; }
+        if (m.seat !== from) {
+          this.stats.badPackets++;
+          return;
+        }
         const l = this.touch(from, now);
-        l.next = m.next; l.sentUpTo = m.next - 1; l.lastAckMs = now;
+        l.next = m.next;
+        l.sentUpTo = m.next - 1;
+        l.lastAckMs = now;
         this.maybeReturn(from);
         if (this.gather) this.gather.hellos.set(from, m.next);
         return;
       }
       case MSG_HASH:
-        if (m.seat !== from) { this.stats.badPackets++; return; }
+        if (m.seat !== from) {
+          this.stats.badPackets++;
+          return;
+        }
         this.touch(from, now);
         this.addVote(from, m.tick, m.hash, now);
         return;
@@ -334,7 +408,10 @@ export class NetSession {
   private updatePeer(now: number) {
     // Before tick 0 only PONGs come back from the host, so allow more silence there.
     const timeout = this.cfg.hostTimeoutMs * (this.currentTick(now) < 0 ? 3 : 1);
-    if (now - this.lastHeardHost > timeout) { this.migrate(now); if (this.role !== 'peer') return; }
+    if (now - this.lastHeardHost > timeout) {
+      this.migrate(now);
+      if (this.role !== 'peer') return;
+    }
     const h = this.hostSeat;
     if (now - this.lastPingMs >= this.cfg.pingIntervalMs) {
       this.lastPingMs = now;
@@ -345,12 +422,22 @@ export class NetSession {
       const from = Math.max(this.log.next, top - this.cfg.inputRedundancy + 1);
       const inputs: PackedInput[] = [];
       for (let t = from; t <= top; t++) inputs.push(this.localInputs.get(t) ?? this.ownLastCanon());
-      this.send(h, { t: MSG_INPUT, seat: this.seat, epoch: this.epoch, next: this.log.next, first: inputs.length ? from : this.log.next, inputs });
+      this.send(h, {
+        t: MSG_INPUT,
+        seat: this.seat,
+        epoch: this.epoch,
+        next: this.log.next,
+        first: inputs.length ? from : this.log.next,
+        inputs,
+      });
       this.lastInputSendMs = now;
       this.lastInputSentTop = top;
     }
     for (const [tick, v] of this.myHashes) {
-      if (this.verdictSeen.has(tick) || tick < this.lastHashTick - 20 * this.cfg.hashInterval) { this.myHashes.delete(tick); continue; }
+      if (this.verdictSeen.has(tick) || tick < this.lastHashTick - 20 * this.cfg.hashInterval) {
+        this.myHashes.delete(tick);
+        continue;
+      }
       if (now - v.lastSentMs >= this.cfg.hashResendMs) {
         v.lastSentMs = now;
         this.send(h, { t: MSG_HASH, seat: this.seat, tick, hash: v.hash });
@@ -379,7 +466,9 @@ export class NetSession {
     );
     for (const tick of ready) {
       const v = this.votes.decide(tick);
-      for (const [s, l] of this.links) if (now - l.lastHeardMs < this.cfg.dropTimeoutMs) this.send(s, { t: MSG_VERDICT, epoch: this.epoch, tick, votes: v });
+      for (const [s, l] of this.links)
+        if (now - l.lastHeardMs < this.cfg.dropTimeoutMs)
+          this.send(s, { t: MSG_VERDICT, epoch: this.epoch, tick, votes: v });
       this.onVerdict(tick, v);
     }
   }
@@ -390,7 +479,8 @@ export class NetSession {
     const expected = this.humanSeats(kinds).filter((s) => s !== this.seat && !this.failedHosts.has(s));
     if (now - g.lastClaimMs >= 200) {
       g.lastClaimMs = now;
-      for (const s of expected) this.send(s, { t: MSG_HOST_CLAIM, seat: this.seat, epoch: this.epoch, next: this.log.next });
+      for (const s of expected)
+        this.send(s, { t: MSG_HOST_CLAIM, seat: this.seat, epoch: this.epoch, next: this.log.next });
     }
     const allIn = expected.every((s) => g.hellos.has(s));
     if (!allIn && now - g.startMs < this.cfg.gatherTimeoutMs) return;
@@ -402,12 +492,18 @@ export class NetSession {
       this.buffered = [];
       this.clock.rebase();
       this.failedHosts.clear();
-      this.hostSeat = nextHostCandidate(this.match.migrationOrder, this.seat, kinds, new Set([this.seat])) ?? this.hostSeat;
+      this.hostSeat =
+        nextHostCandidate(this.match.migrationOrder, this.seat, kinds, new Set([this.seat])) ?? this.hostSeat;
       this.lastHeardHost = now;
       return;
     }
-    let maxNext = this.log.next, maxSeat = -1;
-    for (const [s, n] of g.hellos) if (n > maxNext) { maxNext = n; maxSeat = s; }
+    let maxNext = this.log.next,
+      maxSeat = -1;
+    for (const [s, n] of g.hellos)
+      if (n > maxNext) {
+        maxNext = n;
+        maxSeat = s;
+      }
     if (maxNext > this.log.next && now - g.startMs < 3 * this.cfg.gatherTimeoutMs) {
       if (now - g.lastSyncReqMs >= this.cfg.retransmitMs) {
         g.lastSyncReqMs = now;
@@ -429,8 +525,14 @@ export class NetSession {
       this.failedHosts.clear();
       cand = nextHostCandidate(this.match.migrationOrder, this.hostSeat, kinds, new Set([this.hostSeat]));
     }
-    if (cand === null) { this.lastHeardHost = now; return; }
-    if (cand === this.seat) { this.startGathering(now); return; }
+    if (cand === null) {
+      this.lastHeardHost = now;
+      return;
+    }
+    if (cand === this.seat) {
+      this.startGathering(now);
+      return;
+    }
     this.hostSeat = cand;
     this.lastHeardHost = now;
     this.clock.rebase();
@@ -440,13 +542,20 @@ export class NetSession {
   private startGathering(now: number) {
     if (this.role !== 'peer') return;
     this.failedHosts.add(this.hostSeat);
-    this.gather = { startMs: now, prevEpoch: this.epoch, hellos: new Map([[this.seat, this.log.next]]), lastClaimMs: -Infinity, lastSyncReqMs: -Infinity };
+    this.gather = {
+      startMs: now,
+      prevEpoch: this.epoch,
+      hellos: new Map([[this.seat, this.log.next]]),
+      lastClaimMs: -Infinity,
+      lastSyncReqMs: -Infinity,
+    };
     this.role = 'gathering';
     this.epoch += 1;
     this.hostSeat = this.seat;
     this.clock.freeze(this.clock.offset);
     this.links.clear();
-    for (const [t, v] of this.localInputs) if (t >= this.log.next) this.buffered.push({ seat: this.seat, tick: t, input: v });
+    for (const [t, v] of this.localInputs)
+      if (t >= this.log.next) this.buffered.push({ seat: this.seat, tick: t, input: v });
     for (const [tick, v] of this.myHashes) this.votes.add(this.seat, tick, v.hash);
     this.myHashes.clear();
   }
@@ -464,7 +573,9 @@ export class NetSession {
       const heard = g.hellos.has(s);
       const next = g.hellos.get(s) ?? this.log.next;
       const l = this.links.get(s) ?? this.newLink(next, heard ? now : g.startMs);
-      l.next = next; l.sentUpTo = next - 1; l.lastAckMs = now;
+      l.next = next;
+      l.sentUpTo = next - 1;
+      l.lastAckMs = now;
       if (!heard) l.lastHeardMs = Math.min(l.lastHeardMs, g.startMs);
       this.links.set(s, l);
       if (this.failedHosts.has(s) && !heard) {
@@ -544,7 +655,9 @@ export class NetSession {
 
   private humanSeats(kinds = this.match.seatKinds): number[] {
     const out: number[] = [];
-    kinds.forEach((k, s) => { if (k === 'human') out.push(s); });
+    kinds.forEach((k, s) => {
+      if (k === 'human') out.push(s);
+    });
     return out;
   }
 
@@ -554,7 +667,10 @@ export class NetSession {
 
   private touch(seat: number, now: number): Link {
     let l = this.links.get(seat);
-    if (!l) { l = this.newLink(this.log.next, now); this.links.set(seat, l); }
+    if (!l) {
+      l = this.newLink(this.log.next, now);
+      this.links.set(seat, l);
+    }
     l.lastHeardMs = now;
     if (this.host) this.host.setConnected(seat, true);
     return l;
@@ -590,7 +706,8 @@ export class NetSession {
   private onVerdict(tick: number, votes: Vote[]) {
     if (this.verdictSeen.has(tick)) return;
     this.verdictSeen.add(tick);
-    if (this.verdictSeen.size > 256) this.verdictSeen.delete(this.verdictSeen.values().next().value as number);
+    if (this.verdictSeen.size > 256)
+      this.verdictSeen.delete(this.verdictSeen.values().next().value as number);
     this.myHashes.delete(tick);
     this.stats.verdicts++;
     const tally = tallyVotes(votes, this.match.migrationOrder);
@@ -611,13 +728,23 @@ export class NetSession {
       const end = Math.min(last, from + 4 * per - 1);
       this.sendRange(s, from, end, MSG_CANON, 4);
       l.sentUpTo = end;
-    } else if (l.next <= last && now - l.lastAckMs > this.cfg.retransmitMs && now - l.lastRetxMs > this.cfg.retransmitMs) {
+    } else if (
+      l.next <= last &&
+      now - l.lastAckMs > this.cfg.retransmitMs &&
+      now - l.lastRetxMs > this.cfg.retransmitMs
+    ) {
       this.sendRange(s, l.next, Math.min(last, l.next + 2 * per - 1), MSG_CANON, 2);
       l.lastRetxMs = now;
     }
   }
 
-  private sendRange(to: number, from: number, end: number, t: typeof MSG_CANON | typeof MSG_CANON_SYNC, maxPackets: number) {
+  private sendRange(
+    to: number,
+    from: number,
+    end: number,
+    t: typeof MSG_CANON | typeof MSG_CANON_SYNC,
+    maxPackets: number,
+  ) {
     const per = this.cfg.canonPerPacket;
     for (let a = from, k = 0; a <= end && k < maxPackets; a += per, k++) {
       const ticks = this.log.slice(a, Math.min(end, a + per - 1));

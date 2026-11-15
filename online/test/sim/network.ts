@@ -14,14 +14,23 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-interface Packet { at: number; seq: number; from: number; to: number; bytes: Uint8Array }
+interface Packet {
+  at: number;
+  seq: number;
+  from: number;
+  to: number;
+  bytes: Uint8Array;
+}
 
 /** Binary min-heap on (at, seq). */
 class Heap {
   private a: Packet[] = [];
-  get size() { return this.a.length; }
+  get size() {
+    return this.a.length;
+  }
   private less(i: number, j: number) {
-    const x = this.a[i], y = this.a[j];
+    const x = this.a[i],
+      y = this.a[j];
     return x.at < y.at || (x.at === y.at && x.seq < y.seq);
   }
   push(p: Packet) {
@@ -35,7 +44,9 @@ class Heap {
       i = pi;
     }
   }
-  peek(): Packet | undefined { return this.a[0]; }
+  peek(): Packet | undefined {
+    return this.a[0];
+  }
   pop(): Packet | undefined {
     const a = this.a;
     if (a.length === 0) return undefined;
@@ -45,7 +56,8 @@ class Heap {
       a[0] = last;
       let i = 0;
       for (;;) {
-        const l = 2 * i + 1, r = l + 1;
+        const l = 2 * i + 1,
+          r = l + 1;
         let m = i;
         if (l < a.length && this.less(l, m)) m = l;
         if (r < a.length && this.less(r, m)) m = r;
@@ -58,7 +70,13 @@ class Heap {
   }
 }
 
-export interface NetStats { sent: number; lost: number; delivered: number; bytes: number; maxPacket: number }
+export interface NetStats {
+  sent: number;
+  lost: number;
+  delivered: number;
+  bytes: number;
+  maxPacket: number;
+}
 
 export class SimNet {
   private heap = new Heap();
@@ -69,7 +87,11 @@ export class SimNet {
   readonly down = new Set<number>();
   readonly stats: NetStats = { sent: 0, lost: 0, delivered: 0, bytes: 0, maxPacket: 0 };
 
-  constructor(n: number, seed: number, opts: { minLat?: number; maxLat?: number; minLoss?: number; maxLoss?: number; jitter?: number } = {}) {
+  constructor(
+    n: number,
+    seed: number,
+    opts: { minLat?: number; maxLat?: number; minLoss?: number; maxLoss?: number; jitter?: number } = {},
+  ) {
     this.rng = mulberry32(seed);
     const { minLat = 15, maxLat = 100, minLoss = 0.02, maxLoss = 0.05 } = opts;
     this.jitter = opts.jitter ?? 0.15;
@@ -84,8 +106,15 @@ export class SimNet {
     this.stats.sent++;
     this.stats.bytes += bytes.length;
     if (bytes.length > this.stats.maxPacket) this.stats.maxPacket = bytes.length;
-    if (this.down.has(from) || this.down.has(to)) { this.stats.lost++; return; }
+    if (this.down.has(from) || this.down.has(to)) {
+      this.stats.lost++;
+      return;
+    }
     const pLoss = 1 - (1 - this.loss[from]) * (1 - this.loss[to]);
+    if (this.rng() < pLoss) {
+      this.stats.lost++;
+      return;
+    }
     const base = this.latency[from] + this.latency[to];
     const delay = base * (1 + this.jitter * (2 * this.rng() - 1));
     this.heap.push({ at: now + delay, seq: this.seq++, from, to, bytes });
@@ -96,7 +125,10 @@ export class SimNet {
       const p = this.heap.peek();
       if (!p || p.at > until) return;
       this.heap.pop();
-      if (this.down.has(p.to)) { this.stats.lost++; continue; }
+      if (this.down.has(p.to)) {
+        this.stats.lost++;
+        continue;
+      }
       this.stats.delivered++;
       handler(p.from, p.to, p.bytes, p.at);
     }

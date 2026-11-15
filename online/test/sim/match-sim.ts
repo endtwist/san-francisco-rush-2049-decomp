@@ -3,7 +3,14 @@
  * and runs a "frame" every few ms: sample pad, apply rollback, simulate up to the target tick, report hashes,
  * handle notices, ship datagrams.
  */
-import { NetSession, buildMigrationOrder, type MatchInfo, type Notice, type ProtocolConfig, type SeatKind } from '../../lib/protocol/index.js';
+import {
+  NetSession,
+  buildMigrationOrder,
+  type MatchInfo,
+  type Notice,
+  type ProtocolConfig,
+  type SeatKind,
+} from '../../lib/protocol/index.js';
 import { FakeGame, fakePad } from './fake-game.js';
 import { SimNet, mulberry32 } from './network.js';
 
@@ -38,7 +45,8 @@ export class MatchSim {
   private hooks: { at: number; fn: () => void; done: boolean }[] = [];
 
   constructor(opts: SimOptions) {
-    const kinds: SeatKind[] = opts.match?.seatKinds ?? opts.seatKinds ?? Array.from({ length: opts.seats }, () => 'human' as SeatKind);
+    const kinds: SeatKind[] =
+      opts.match?.seatKinds ?? opts.seatKinds ?? Array.from({ length: opts.seats }, () => 'human');
     this.match = opts.match ?? {
       matchId: 'sim',
       seatCount: opts.seats,
@@ -55,24 +63,38 @@ export class MatchSim {
       if (kinds[s] !== 'human') continue;
       const skew = s === this.match.hostSeat ? 0 : Math.round((rng() * 2 - 1) * 400); // local clock = sim time + skew
       this.peers[s] = {
-        seat: s, skew, alive: true, notices: [], game: new FakeGame(),
+        seat: s,
+        skew,
+        alive: true,
+        notices: [],
+        game: new FakeGame(),
         session: new NetSession({ match: this.match, seat: s, now: skew, config: opts.config }),
       };
     }
   }
 
   /** Run fn once when the sim time reaches `atMs`. */
-  at(atMs: number, fn: () => void): void { this.hooks.push({ at: atMs, fn, done: false }); }
+  at(atMs: number, fn: () => void): void {
+    this.hooks.push({ at: atMs, fn, done: false });
+  }
 
   /** Sim time at which tick t starts on the original host's clock. */
-  tickTime(t: number): number { return this.match.startMs + t * (1000 / 60); }
+  tickTime(t: number): number {
+    return this.match.startMs + t * (1000 / 60);
+  }
 
-  livePeers(): SimPeer[] { return this.peers.filter((p) => p && p.alive); }
+  livePeers(): SimPeer[] {
+    return this.peers.filter((p) => p && p.alive);
+  }
 
   run(untilMs: number): void {
     while (this.now < untilMs) {
       this.now += this.frameMs;
-      for (const h of this.hooks) if (!h.done && this.now >= h.at) { h.done = true; h.fn(); }
+      for (const h of this.hooks)
+        if (!h.done && this.now >= h.at) {
+          h.done = true;
+          h.fn();
+        }
       this.net.deliver(this.now, (from, to, bytes) => {
         const p = this.peers[to];
         if (p && p.alive) p.session.receive(from, bytes, this.now + p.skew);
@@ -93,13 +115,22 @@ export class MatchSim {
     for (const t of s.hashDue()) s.submitHash(t, p.game.hashAfter(t), local);
     for (const n of s.drainNotices()) {
       p.notices.push(n);
-      if (n.type === 'desync' && n.self) { p.game.reset(); s.resetSim(); }
+      if (n.type === 'desync' && n.self) {
+        p.game.reset();
+        s.resetSim();
+      }
     }
     for (const o of s.update(local)) this.net.send(p.seat, o.to, o.bytes, this.now);
   }
 
   /** The browser tab closes: no more frames, nothing in or out. */
-  kill(seat: number): void { this.peers[seat].alive = false; this.net.down.add(seat); }
+  kill(seat: number): void {
+    this.peers[seat].alive = false;
+    this.net.down.add(seat);
+  }
   /** Network partition (the tab keeps running). */
-  partition(seat: number, on: boolean): void { if (on) this.net.down.add(seat); else this.net.down.delete(seat); }
+  partition(seat: number, on: boolean): void {
+    if (on) this.net.down.add(seat);
+    else this.net.down.delete(seat);
+  }
 }

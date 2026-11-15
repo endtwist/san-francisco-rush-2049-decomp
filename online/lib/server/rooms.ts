@@ -52,7 +52,16 @@ export interface RoomSettings {
 }
 
 export const DEFAULT_SETTINGS: RoomSettings = {
-  mode: 'race', track: 2, laps: 3, maxSeats: 16, aiFill: true, aiLevel: 0, catchUp: true, teams: false, points: 5, minutes: 3,
+  mode: 'race',
+  track: 2,
+  laps: 3,
+  maxSeats: 16,
+  aiFill: true,
+  aiLevel: 0,
+  catchUp: true,
+  teams: false,
+  points: 5,
+  minutes: 3,
 };
 
 export interface Member {
@@ -149,7 +158,8 @@ const plKey = (p: string) => `pl:${p}`;
 // ------------------------------------------------------------------ validation
 
 function int(v: unknown, lo: number, hi: number, what: string): number {
-  if (typeof v !== 'number' || !Number.isInteger(v) || v < lo || v > hi) throw bad(`bad_${what}`, `${what} must be an integer ${lo}-${hi}`);
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < lo || v > hi)
+    throw bad(`bad_${what}`, `${what} must be an integer ${lo}-${hi}`);
   return v;
 }
 function bool(v: unknown, what: string): boolean {
@@ -163,7 +173,8 @@ export function mergeSettings(base: RoomSettings, patch: Record<string, unknown>
   const known = new Set(Object.keys(DEFAULT_SETTINGS));
   for (const k of Object.keys(patch)) if (!known.has(k)) throw bad('unknown_setting', `unknown setting ${k}`);
   if (patch.mode !== undefined) {
-    if (typeof patch.mode !== 'string' || !(patch.mode in MODES)) throw bad('bad_mode', `mode must be one of ${Object.keys(MODES).join(', ')}`);
+    if (typeof patch.mode !== 'string' || !(patch.mode in MODES))
+      throw bad('bad_mode', `mode must be one of ${Object.keys(MODES).join(', ')}`);
     s.mode = patch.mode as Mode;
   }
   const m = MODES[s.mode];
@@ -184,7 +195,8 @@ export function mergeSettings(base: RoomSettings, patch: Record<string, unknown>
 
 function region(v: unknown): Region {
   if (v === undefined) return 'us-east';
-  if (typeof v !== 'string' || !(REGIONS as readonly string[]).includes(v)) throw bad('bad_region', `region must be one of ${REGIONS.join(', ')}`);
+  if (typeof v !== 'string' || !(REGIONS as readonly string[]).includes(v))
+    throw bad('bad_region', `region must be one of ${REGIONS.join(', ')}`);
   return v as Region;
 }
 
@@ -204,9 +216,19 @@ export function normaliseCode(raw: unknown): string {
 export function summary(r: Room): RoomSummary {
   const host = r.members.find((m) => m.playerId === r.hostId);
   return {
-    id: r.id, code: r.visibility === 'public' ? r.code : null, name: r.name, mode: r.settings.mode,
-    track: r.settings.track, laps: r.settings.laps, region: r.region, players: r.members.length,
-    maxSeats: r.settings.maxSeats, aiFill: r.settings.aiFill, phase: r.phase, hostName: host?.name ?? '', updatedAt: r.updatedAt,
+    id: r.id,
+    code: r.visibility === 'public' ? r.code : null,
+    name: r.name,
+    mode: r.settings.mode,
+    track: r.settings.track,
+    laps: r.settings.laps,
+    region: r.region,
+    players: r.members.length,
+    maxSeats: r.settings.maxSeats,
+    aiFill: r.settings.aiFill,
+    phase: r.phase,
+    hostName: host?.name ?? '',
+    updatedAt: r.updatedAt,
   };
 }
 
@@ -230,7 +252,10 @@ export async function getRoom(ctx: Ctx, id: string): Promise<Room> {
 }
 
 function hostAfter(r: Room, oldHostSeat: number): string | null {
-  const next = nextSeatAfter(r.members.map((m) => m.seat), oldHostSeat);
+  const next = nextSeatAfter(
+    r.members.map((m) => m.seat),
+    oldHostSeat,
+  );
   return next === null ? null : r.members.find((m) => m.seat === next)!.playerId;
 }
 
@@ -250,7 +275,10 @@ async function stale(ctx: Ctx, r: Room): Promise<string[]> {
   return r.members.filter((m, i) => !pres[i] && ctx.now() - m.joinedAt > grace).map((m) => m.playerId);
 }
 
-interface MutateResult<T> { room: Room | null; value: T }
+interface MutateResult<T> {
+  room: Room | null;
+  value: T;
+}
 
 /**
  * Optimistic update: fn mutates the room (or returns 'delete'); retried on concurrent writes.
@@ -264,8 +292,16 @@ async function mutate<T>(ctx: Ctx, id: string, fn: (r: Room) => T): Promise<Muta
     const value = fn(room);
     room.updatedAt = Math.max(ctx.now(), room.updatedAt + 1);
     const empty = room.members.length === 0;
-    const ok = await ctx.store.cas(roomKey(id), raw, empty ? null : JSON.stringify(room), ctx.config.roomTtlSec);
-    if (!ok) { await ctx.sleep(5 + Math.floor(Math.random() * 20 * (attempt + 1))); continue; }
+    const ok = await ctx.store.cas(
+      roomKey(id),
+      raw,
+      empty ? null : JSON.stringify(room),
+      ctx.config.roomTtlSec,
+    );
+    if (!ok) {
+      await ctx.sleep(5 + Math.floor(Math.random() * 20 * (attempt + 1)));
+      continue;
+    }
     const after = new Set(room.members.map((m) => m.playerId));
     const ops: StoreOp[] = [];
     for (const p of before) if (!after.has(p)) ops.push({ op: 'del', key: presKey(id, p) });
@@ -286,12 +322,18 @@ async function mutate<T>(ctx: Ctx, id: string, fn: (r: Room) => T): Promise<Muta
 
 async function clearPointer(ctx: Ctx, playerId: string, roomIdWas: string) {
   const raw = await ctx.store.get(plKey(playerId));
-  if (raw && (JSON.parse(raw) as { roomId: string }).roomId === roomIdWas) await ctx.store.cas(plKey(playerId), raw, null, 1);
+  if (raw && (JSON.parse(raw) as { roomId: string }).roomId === roomIdWas)
+    await ctx.store.cas(plKey(playerId), raw, null, 1);
 }
 
 async function enter(ctx: Ctx, r: Room, playerId: string) {
   await ctx.store.batch([
-    { op: 'set', key: plKey(playerId), value: JSON.stringify({ roomId: r.id, code: r.code, pub: r.visibility === 'public' }), ttlSec: ctx.config.roomTtlSec },
+    {
+      op: 'set',
+      key: plKey(playerId),
+      value: JSON.stringify({ roomId: r.id, code: r.code, pub: r.visibility === 'public' }),
+      ttlSec: ctx.config.roomTtlSec,
+    },
     { op: 'set', key: presKey(r.id, playerId), value: '1', ttlSec: ctx.config.presenceTtlSec },
   ]);
 }
@@ -318,10 +360,15 @@ function requireLobby(r: Room) {
 
 export async function createRoom(ctx: Ctx, s: Session, body: Record<string, unknown>): Promise<Room> {
   await rateLimit(ctx, 'create', s.playerId);
-  const name = body.name === undefined ? `${s.name} ROOM`.slice(0, ROOM_NAME_MAX).trim() : cleanName(body.name, ROOM_NAME_MAX, 'room_name');
+  const name =
+    body.name === undefined
+      ? `${s.name} ROOM`.slice(0, ROOM_NAME_MAX).trim()
+      : cleanName(body.name, ROOM_NAME_MAX, 'room_name');
   const visibility = body.visibility === undefined ? 'public' : body.visibility;
-  if (visibility !== 'public' && visibility !== 'private') throw bad('bad_visibility', 'visibility must be public or private');
-  const settingsPatch = (typeof body.settings === 'object' && body.settings) ? body.settings as Record<string, unknown> : {};
+  if (visibility !== 'public' && visibility !== 'private')
+    throw bad('bad_visibility', 'visibility must be public or private');
+  const settingsPatch =
+    typeof body.settings === 'object' && body.settings ? (body.settings as Record<string, unknown>) : {};
   const settings = mergeSettings(DEFAULT_SETTINGS, settingsPatch);
   const reg = region(body.region);
   await leaveCurrent(ctx, s.playerId);
@@ -335,9 +382,33 @@ export async function createRoom(ctx: Ctx, s: Session, body: Record<string, unkn
   }
   if (!code) throw new HttpError(503, 'busy', 'could not allocate a room code');
   const room: Room = {
-    v: 1, id, code, name, visibility, region: reg, compat: s.compat, hostId: s.playerId, createdAt: now, updatedAt: now,
-    phase: 'lobby', raceNo: 0, settings, kicked: [], match: null,
-    members: [{ playerId: s.playerId, name: s.name, seat: 0, ready: false, rematch: false, car: 0, colour: 0, joinedAt: now }],
+    v: 1,
+    id,
+    code,
+    name,
+    visibility,
+    region: reg,
+    compat: s.compat,
+    hostId: s.playerId,
+    createdAt: now,
+    updatedAt: now,
+    phase: 'lobby',
+    raceNo: 0,
+    settings,
+    kicked: [],
+    match: null,
+    members: [
+      {
+        playerId: s.playerId,
+        name: s.name,
+        seat: 0,
+        ready: false,
+        rematch: false,
+        car: 0,
+        colour: 0,
+        joinedAt: now,
+      },
+    ],
   };
   await ctx.store.set(roomKey(id), JSON.stringify(room), ctx.config.roomTtlSec);
   if (visibility === 'public') await ctx.store.batch([{ op: 'zadd', key: INDEX, score: now, member: id }]);
@@ -353,29 +424,51 @@ export async function resolveCode(ctx: Ctx, rawCode: unknown): Promise<string> {
 }
 
 /** Join by room id (public rooms, or private with the right code) or by code. Idempotent for members. */
-export async function joinRoom(ctx: Ctx, s: Session, id: string, opts: { code?: unknown } = {}): Promise<Room> {
+export async function joinRoom(
+  ctx: Ctx,
+  s: Session,
+  id: string,
+  opts: { code?: unknown } = {},
+): Promise<Room> {
   await rateLimit(ctx, 'mutate', s.playerId);
   const code = opts.code === undefined ? null : normaliseCode(opts.code);
   const cur = await currentRoomOf(ctx, s.playerId);
   if (cur && cur !== id) await leaveCurrent(ctx, s.playerId);
   const { room } = await mutate(ctx, id, (r) => {
     const existing = r.members.find((m) => m.playerId === s.playerId);
-    if (existing) { existing.name = s.name; return; }
+    if (existing) {
+      existing.name = s.name;
+      return;
+    }
     if (r.kicked.includes(s.playerId)) throw forbidden('kicked', 'the host removed you from this room');
-    if (r.visibility === 'private' && code !== r.code) throw forbidden('private_room', 'this room needs its code');
-    if (r.compat !== s.compat) throw conflict('build_mismatch', 'your game build or ROM differs from this room');
+    if (r.visibility === 'private' && code !== r.code)
+      throw forbidden('private_room', 'this room needs its code');
+    if (r.compat !== s.compat)
+      throw conflict('build_mismatch', 'your game build or ROM differs from this room');
     if (r.members.length >= r.settings.maxSeats) throw conflict('room_full', 'no free seat');
     const taken = new Set(r.members.map((m) => m.seat));
     let seat = 0;
     while (taken.has(seat)) seat++;
-    r.members.push({ playerId: s.playerId, name: s.name, seat, ready: false, rematch: false, car: 0, colour: 0, joinedAt: ctx.now() });
+    r.members.push({
+      playerId: s.playerId,
+      name: s.name,
+      seat,
+      ready: false,
+      rematch: false,
+      car: 0,
+      colour: 0,
+      joinedAt: ctx.now(),
+    });
   });
   await enter(ctx, room!, s.playerId);
   return room!;
 }
 
 export async function leaveRoom(ctx: Ctx, s: Session, id: string): Promise<{ closed: boolean }> {
-  const { room } = await mutate(ctx, id, (r) => { memberOf(r, s.playerId); removeMember(r, s.playerId); });
+  const { room } = await mutate(ctx, id, (r) => {
+    memberOf(r, s.playerId);
+    removeMember(r, s.playerId);
+  });
   await ctx.store.del(`sig:${id}:${s.playerId}`);
   return { closed: room === null };
 }
@@ -384,22 +477,31 @@ async function leaveCurrent(ctx: Ctx, playerId: string) {
   const cur = await currentRoomOf(ctx, playerId);
   if (!cur) return;
   try {
-    await mutate(ctx, cur, (r) => { removeMember(r, playerId); });
+    await mutate(ctx, cur, (r) => {
+      removeMember(r, playerId);
+    });
   } catch (e) {
     if (!(e instanceof HttpError && e.status === 404)) throw e;
   }
   await ctx.store.del(plKey(playerId));
 }
 
-export async function updateSettings(ctx: Ctx, s: Session, id: string, body: Record<string, unknown>): Promise<Room> {
+export async function updateSettings(
+  ctx: Ctx,
+  s: Session,
+  id: string,
+  body: Record<string, unknown>,
+): Promise<Room> {
   await rateLimit(ctx, 'mutate', s.playerId);
   const { room } = await mutate(ctx, id, (r) => {
     requireHost(r, s.playerId);
     requireLobby(r);
     const { name, visibility, region: reg, ...rest } = body;
-    const settingsPatch = (typeof rest.settings === 'object' && rest.settings) ? rest.settings as Record<string, unknown> : rest;
+    const settingsPatch =
+      typeof rest.settings === 'object' && rest.settings ? (rest.settings as Record<string, unknown>) : rest;
     const next = mergeSettings(r.settings, settingsPatch);
-    if (next.maxSeats < r.members.length) throw conflict('too_many_players', `${r.members.length} players are in the room`);
+    if (next.maxSeats < r.members.length)
+      throw conflict('too_many_players', `${r.members.length} players are in the room`);
     // seats past the new maximum move down into free seats
     const taken = new Set(r.members.filter((m) => m.seat < next.maxSeats).map((m) => m.seat));
     for (const m of [...r.members].sort((a, b) => a.seat - b.seat)) {
@@ -411,18 +513,28 @@ export async function updateSettings(ctx: Ctx, s: Session, id: string, body: Rec
     }
     if (name !== undefined) r.name = cleanName(name, ROOM_NAME_MAX, 'room_name');
     if (visibility !== undefined) {
-      if (visibility !== 'public' && visibility !== 'private') throw bad('bad_visibility', 'visibility must be public or private');
+      if (visibility !== 'public' && visibility !== 'private')
+        throw bad('bad_visibility', 'visibility must be public or private');
       r.visibility = visibility;
     }
     if (reg !== undefined) r.region = region(reg);
     const changed = JSON.stringify(next) !== JSON.stringify(r.settings);
     r.settings = next;
-    if (changed) for (const m of r.members) { m.ready = false; m.rematch = false; } // everyone re-confirms new settings
+    if (changed)
+      for (const m of r.members) {
+        m.ready = false;
+        m.rematch = false;
+      } // everyone re-confirms new settings
   });
   return room!;
 }
 
-export async function setReady(ctx: Ctx, s: Session, id: string, body: Record<string, unknown>): Promise<Room> {
+export async function setReady(
+  ctx: Ctx,
+  s: Session,
+  id: string,
+  body: Record<string, unknown>,
+): Promise<Room> {
   await rateLimit(ctx, 'mutate', s.playerId);
   const ready = body.ready === undefined ? true : bool(body.ready, 'ready');
   const car = body.car === undefined ? undefined : int(body.car, 0, MAX_CAR, 'car');
@@ -452,7 +564,12 @@ export async function kick(ctx: Ctx, s: Session, id: string, body: Record<string
   return room!;
 }
 
-export async function transferHost(ctx: Ctx, s: Session, id: string, body: Record<string, unknown>): Promise<Room> {
+export async function transferHost(
+  ctx: Ctx,
+  s: Session,
+  id: string,
+  body: Record<string, unknown>,
+): Promise<Room> {
   await rateLimit(ctx, 'mutate', s.playerId);
   const target = body.playerId;
   if (typeof target !== 'string') throw bad('bad_player', 'playerId required');
@@ -470,16 +587,37 @@ function buildMatch(ctx: Ctx, r: Room): MatchRequest {
   const seats: MatchSeat[] = [];
   for (let seat = 0; seat < st.maxSeats; seat++) {
     const m = r.members.find((x) => x.seat === seat);
-    if (m) seats.push({ seat, kind: 'human', playerId: m.playerId, name: m.name, car: m.car, colour: m.colour });
+    if (m)
+      seats.push({ seat, kind: 'human', playerId: m.playerId, name: m.name, car: m.car, colour: m.colour });
     else seats.push({ seat, kind: ai ? 'ai' : 'empty' });
   }
   const hostSeat = memberOf(r, r.hostId).seat;
   return {
-    v: 1, matchId: matchId(), roomId: r.id, raceNo: r.raceNo, mode: st.mode, track: st.track, laps: st.laps,
-    aiLevel: st.aiLevel, catchUp: st.catchUp, teams: st.teams, points: st.points, minutes: st.minutes,
-    seed: seed32(), seatCount: st.maxSeats, seats, hostSeat,
-    migrationOrder: buildMigrationOrder(seats.map((x) => x.kind), hostSeat),
-    aiTakeover: MODES[st.mode].ai, startAt: ctx.now() + ctx.config.startDelayMs, startTick: 0, inputDelay: 2, compat: r.compat,
+    v: 1,
+    matchId: matchId(),
+    roomId: r.id,
+    raceNo: r.raceNo,
+    mode: st.mode,
+    track: st.track,
+    laps: st.laps,
+    aiLevel: st.aiLevel,
+    catchUp: st.catchUp,
+    teams: st.teams,
+    points: st.points,
+    minutes: st.minutes,
+    seed: seed32(),
+    seatCount: st.maxSeats,
+    seats,
+    hostSeat,
+    migrationOrder: buildMigrationOrder(
+      seats.map((x) => x.kind),
+      hostSeat,
+    ),
+    aiTakeover: MODES[st.mode].ai,
+    startAt: ctx.now() + ctx.config.startDelayMs,
+    startTick: 0,
+    inputDelay: 2,
+    compat: r.compat,
   };
 }
 
@@ -488,11 +626,15 @@ function minHumans(r: Room): number {
 }
 
 function begin(ctx: Ctx, r: Room) {
-  if (r.members.length < minHumans(r)) throw conflict('not_enough_players', `needs at least ${minHumans(r)} players`);
+  if (r.members.length < minHumans(r))
+    throw conflict('not_enough_players', `needs at least ${minHumans(r)} players`);
   r.raceNo += 1;
   r.phase = 'racing';
   r.match = buildMatch(ctx, r);
-  for (const m of r.members) { m.ready = false; m.rematch = false; }
+  for (const m of r.members) {
+    m.ready = false;
+    m.rematch = false;
+  }
 }
 
 /** Host starts the race once every other player is READY. Produces the match request. */
@@ -516,7 +658,10 @@ export async function finishRace(ctx: Ctx, s: Session, id: string): Promise<Room
     if (r.phase !== 'racing') throw conflict('not_racing', 'no race is running');
     r.phase = 'lobby';
     r.match = null;
-    for (const m of r.members) { m.ready = false; m.rematch = false; }
+    for (const m of r.members) {
+      m.ready = false;
+      m.rematch = false;
+    }
   });
   return room!;
 }
@@ -566,7 +711,7 @@ export async function readRoom(ctx: Ctx, s: Session | null, id: string, code: st
   if (room.visibility === 'private' && !isMember && (code === null || normaliseCode(code) !== room.code)) {
     throw notFound('room_not_found', 'no such room');
   }
-  if (isMember) await ctx.store.set(presKey(id, s!.playerId), '1', ctx.config.presenceTtlSec);
+  if (isMember) await ctx.store.set(presKey(id, s.playerId), '1', ctx.config.presenceTtlSec);
   if ((await stale(ctx, room)).length) {
     const res = await mutate(ctx, id, () => undefined);
     if (!res.room) throw notFound('room_not_found', 'the room closed');
@@ -575,12 +720,22 @@ export async function readRoom(ctx: Ctx, s: Session | null, id: string, code: st
   return room;
 }
 
-export interface ListFilter { mode?: Mode; track?: number; region?: Region; freeSeats?: boolean; compat?: string; limit: number }
+export interface ListFilter {
+  mode?: Mode;
+  track?: number;
+  region?: Region;
+  freeSeats?: boolean;
+  compat?: string;
+  limit: number;
+}
 
 export function parseListFilter(q: URLSearchParams): ListFilter {
   const f: ListFilter = { limit: 50 };
   const mode = q.get('mode');
-  if (mode) { if (!(mode in MODES)) throw bad('bad_mode', 'unknown mode'); f.mode = mode as Mode; }
+  if (mode) {
+    if (!(mode in MODES)) throw bad('bad_mode', 'unknown mode');
+    f.mode = mode as Mode;
+  }
   const track = q.get('track');
   if (track !== null && track !== '') f.track = int(Number(track), 0, 15, 'track');
   const reg = q.get('region');
@@ -607,7 +762,12 @@ export async function listRooms(ctx: Ctx, f: ListFilter): Promise<RoomSummary[]>
     .filter((r) => !f.region || r.region === f.region)
     .filter((r) => !f.freeSeats || r.members.length < r.settings.maxSeats)
     .filter((r) => !f.compat || r.compat === f.compat)
-    .sort((a, b) => (a.phase === b.phase ? 0 : a.phase === 'lobby' ? -1 : 1) || b.members.length - a.members.length || b.updatedAt - a.updatedAt)
+    .sort(
+      (a, b) =>
+        (a.phase === b.phase ? 0 : a.phase === 'lobby' ? -1 : 1) ||
+        b.members.length - a.members.length ||
+        b.updatedAt - a.updatedAt,
+    )
     .slice(0, f.limit)
     .map(summary);
   ctx.cache.set(cacheKey, { at: ctx.now(), value: out });
@@ -618,7 +778,12 @@ export async function listRooms(ctx: Ctx, f: ListFilter): Promise<RoomSummary[]>
 async function activeRooms(ctx: Ctx): Promise<Room[]> {
   const now = ctx.now();
   // a listed room had a heartbeat or write within two presence periods
-  const ids = await ctx.store.zrangeDesc(INDEX, now - 2 * ctx.config.presenceTtlSec * 1000, Number.MAX_SAFE_INTEGER, 300);
+  const ids = await ctx.store.zrangeDesc(
+    INDEX,
+    now - 2 * ctx.config.presenceTtlSec * 1000,
+    Number.MAX_SAFE_INTEGER,
+    300,
+  );
   if (Math.random() < 0.05) await ctx.store.zremBelow(INDEX, now - ctx.config.roomTtlSec * 1000);
   if (ids.length === 0) return [];
   const raws = await ctx.store.mget(ids.map(roomKey));
@@ -631,7 +796,11 @@ async function activeRooms(ctx: Ctx): Promise<Room[]> {
  * Quick match: join the best public room in the lobby phase that matches the filters and has a free seat
  * (fullest first, so rooms fill up), else create a public room with those settings.
  */
-export async function quickMatch(ctx: Ctx, s: Session, body: Record<string, unknown>): Promise<{ room: Room; created: boolean }> {
+export async function quickMatch(
+  ctx: Ctx,
+  s: Session,
+  body: Record<string, unknown>,
+): Promise<{ room: Room; created: boolean }> {
   const patch: Record<string, unknown> = {};
   if (body.mode !== undefined) patch.mode = body.mode;
   if (body.track !== undefined) patch.track = body.track;
@@ -652,6 +821,11 @@ export async function quickMatch(ctx: Ctx, s: Session, body: Record<string, unkn
       throw e;
     }
   }
-  const room = await createRoom(ctx, s, { name: 'QUICK MATCH', visibility: 'public', region: reg, settings: patch });
+  const room = await createRoom(ctx, s, {
+    name: 'QUICK MATCH',
+    visibility: 'public',
+    region: reg,
+    settings: patch,
+  });
   return { room, created: true };
 }

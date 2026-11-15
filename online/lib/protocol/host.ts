@@ -16,7 +16,14 @@
  * Pure: no clock, no I/O. The session passes the host's tick in and ships the returned records.
  */
 import { CanonLog, applyEvent } from './timeline.js';
-import { NEUTRAL_INPUT, isValidInput, type CanonTick, type PackedInput, type SeatKind, type TimelineEvent } from './types.js';
+import {
+  NEUTRAL_INPUT,
+  isValidInput,
+  type CanonTick,
+  type PackedInput,
+  type SeatKind,
+  type TimelineEvent,
+} from './types.js';
 
 export type SubmitResult = 'ok' | 'dup' | 'stale' | 'invalid' | 'too-early' | 'not-human';
 
@@ -53,15 +60,24 @@ export class HostTimeline {
     this.kinds = log.kindsAfter(log.last);
     const lastRec = log.last >= 0 ? log.get(log.last) : undefined;
     this.lastInput = Array.from({ length: n }, (_, s) => (lastRec ? lastRec.inputs[s] : NEUTRAL_INPUT));
-    this.pending = Array.from({ length: n }, () => new Map());
+    this.pending = Array.from({ length: n }, () => new Map<number, number>());
     this.connected = Array.from({ length: n }, () => true);
     this.latest = Array.from({ length: n }, () => ({ tick: -1, input: NEUTRAL_INPUT }));
-    this.stats = { finalized: 0, substituted: Array(n).fill(0), invalid: Array(n).fill(0), stale: Array(n).fill(0) };
+    this.stats = {
+      finalized: 0,
+      substituted: new Array<number>(n).fill(0),
+      invalid: new Array<number>(n).fill(0),
+      stale: new Array<number>(n).fill(0),
+    };
   }
 
-  get next(): number { return this.log.next; }
+  get next(): number {
+    return this.log.next;
+  }
 
-  kindOf(seat: number): SeatKind { return this.kinds[seat]; }
+  kindOf(seat: number): SeatKind {
+    return this.kinds[seat];
+  }
 
   /** Seat kinds the next finalised tick will start with (queued events applied). */
   pendingKinds(): SeatKind[] {
@@ -73,9 +89,15 @@ export class HostTimeline {
   submit(seat: number, tick: number, input: PackedInput): SubmitResult {
     if (seat < 0 || seat >= this.log.seatCount) return 'invalid';
     if (tick > this.log.next + HORIZON) return 'too-early';
-    if (!isValidInput(input)) { this.stats.invalid[seat]++; return 'invalid'; }
+    if (!isValidInput(input)) {
+      this.stats.invalid[seat]++;
+      return 'invalid';
+    }
     const lr = this.latest[seat];
-    if (tick > lr.tick) { lr.tick = tick; lr.input = input; }
+    if (tick > lr.tick) {
+      lr.tick = tick;
+      lr.input = input;
+    }
     if (tick < this.log.next) {
       if (tick === lr.tick) this.stats.stale[seat]++; // a fresh input that missed its tick (resends aren't counted)
       return 'stale';
@@ -87,8 +109,12 @@ export class HostTimeline {
   }
 
   /** A seat the host has not heard from recently is not waited for (its ticks finalise at the deadline). */
-  setConnected(seat: number, on: boolean): void { this.connected[seat] = on; }
-  isConnected(seat: number): boolean { return this.connected[seat]; }
+  setConnected(seat: number, on: boolean): void {
+    this.connected[seat] = on;
+  }
+  isConnected(seat: number): boolean {
+    return this.connected[seat];
+  }
 
   /** Stamp an event on the next finalised tick. Duplicates (same type and seat) already queued are ignored. */
   queueEvent(ev: TimelineEvent): void {

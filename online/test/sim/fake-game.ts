@@ -2,7 +2,13 @@
  * A fake deterministic "game" for protocol tests: its state is a 64-bit hash chain over the canonical inputs
  * and events of every tick, with a snapshot per tick for rollback. No ROM data, no game code.
  */
-import { CanonLog, FNV64_OFFSET, fnv1a64Words, packInput, type TickInputs } from '../../lib/protocol/index.js';
+import {
+  CanonLog,
+  FNV64_OFFSET,
+  fnv1a64Words,
+  packInput,
+  type TickInputs,
+} from '../../lib/protocol/index.js';
 
 export const GAME_SEED = 0x2049n;
 

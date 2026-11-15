@@ -63,10 +63,16 @@ export class UpstashStore implements Store {
   }
 
   async ping() {
-    try { return (await this.call<string>(['PING'])) === 'PONG'; } catch { return false; }
+    try {
+      return (await this.call<string>(['PING'])) === 'PONG';
+    } catch {
+      return false;
+    }
   }
 
-  async get(key: string) { return (await this.call<string | null>(['GET', key])) ?? null; }
+  async get(key: string) {
+    return (await this.call<string | null>(['GET', key])) ?? null;
+  }
 
   async mget(keys: string[]) {
     if (keys.length === 0) return [];
@@ -79,13 +85,21 @@ export class UpstashStore implements Store {
     return (await this.call<string | null>(cmd)) === 'OK';
   }
 
-  async del(...keys: string[]) { if (keys.length) await this.call(['DEL', ...keys]); }
+  async del(...keys: string[]) {
+    if (keys.length) await this.call(['DEL', ...keys]);
+  }
 
   async cas(key: string, expected: string | null, value: string | null, ttlSec: number) {
     const r = await this.call<number>([
-      'EVAL', CAS_LUA, 1, key,
-      expected === null ? '0' : '1', expected ?? '',
-      value === null ? '0' : '1', value ?? '', Math.max(1, Math.ceil(ttlSec)),
+      'EVAL',
+      CAS_LUA,
+      1,
+      key,
+      expected === null ? '0' : '1',
+      expected ?? '',
+      value === null ? '0' : '1',
+      value ?? '',
+      Math.max(1, Math.ceil(ttlSec)),
     ]);
     return Number(r) === 1;
   }
@@ -118,14 +132,21 @@ export class UpstashStore implements Store {
   }
 
   async batch(ops: StoreOp[]) {
-    await this.pipeline(ops.map((o): Cmd => {
-      switch (o.op) {
-        case 'set': return ['SET', o.key, o.value, 'EX', Math.max(1, Math.ceil(o.ttlSec))];
-        case 'del': return ['DEL', o.key];
-        case 'expire': return ['EXPIRE', o.key, Math.max(1, Math.ceil(o.ttlSec))];
-        case 'zadd': return ['ZADD', o.key, o.score, o.member];
-        case 'zrem': return ['ZREM', o.key, o.member];
-      }
-    }));
+    await this.pipeline(
+      ops.map((o): Cmd => {
+        switch (o.op) {
+          case 'set':
+            return ['SET', o.key, o.value, 'EX', Math.max(1, Math.ceil(o.ttlSec))];
+          case 'del':
+            return ['DEL', o.key];
+          case 'expire':
+            return ['EXPIRE', o.key, Math.max(1, Math.ceil(o.ttlSec))];
+          case 'zadd':
+            return ['ZADD', o.key, o.score, o.member];
+          case 'zrem':
+            return ['ZREM', o.key, o.member];
+        }
+      }),
+    );
   }
 }

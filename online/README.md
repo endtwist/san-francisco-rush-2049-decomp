@@ -34,44 +34,44 @@ It follows the owner's decisions (docs/101 sec. 8 and the later sections):
 
 ## Layout
 
-| path | what |
-|---|---|
-| `api/*.ts` | Vercel Functions (Node.js runtime; method exports `GET`/`POST`/...). Thin: they call `lib/server/router.ts`. |
-| `lib/server/` | Lobby logic: `rooms.ts` (rooms, match requests, quick match), `sessions.ts`, `signal.ts`, `turn.ts`, `names.ts` (charset and blocklist), `ratelimit.ts`. Storage interface in `store.ts`, with `upstash-store.ts` and `memory-store.ts`. |
+| path            | what                                                                                                                                                                                                                                                            |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api/*.ts`      | Vercel Functions (Node.js runtime; method exports `GET`/`POST`/...). Thin: they call `lib/server/router.ts`.                                                                                                                                                    |
+| `lib/server/`   | Lobby logic: `rooms.ts` (rooms, match requests, quick match), `sessions.ts`, `signal.ts`, `turn.ts`, `names.ts` (charset and blocklist), `ratelimit.ts`. Storage interface in `store.ts`, with `upstash-store.ts` and `memory-store.ts`.                        |
 | `lib/protocol/` | Peer protocol, transport-agnostic and pure: `wire.ts` (binary format), `host.ts` (input timeline), `timeline.ts` (canonical log, prediction / rollback bookkeeping), `session.ts` (one peer, host or not), `migration.ts`, `desync.ts`, `clock.ts`, `match.ts`. |
-| `dev/server.ts` | Local HTTP server around the same router (`npm run dev`). |
-| `test/` | Unit tests, the 16-player HTTP integration harness, and the 16-peer network simulation (`test/sim/`). |
-| `public/` | Static output. A placeholder for now; the web build goes here later. |
+| `dev/server.ts` | Local HTTP server around the same router (`npm run dev`).                                                                                                                                                                                                       |
+| `test/`         | Unit tests, the 16-player HTTP integration harness, and the 16-peer network simulation (`test/sim/`).                                                                                                                                                           |
+| `public/`       | Static output. A placeholder for now; the web build goes here later.                                                                                                                                                                                            |
 
 ## Endpoints
 
 All JSON. Errors look like `{ "error": "<code>", "message": "..." }` with a fitting HTTP status. Authenticated calls
 send `Authorization: Bearer <token>`.
 
-| method | path | auth | what |
-|---|---|---|---|
-| GET | `/api/health` | – | `{ok, store, turnConfigured, protocolVersion}` |
-| POST | `/api/session` | – | `{name, buildHash?, romHash?}` (romHash: legacy, optional) → `{token, playerId, name}` (anonymous; token TTL 12 h, sliding) |
-| GET / PUT | `/api/session` | ✓ | read, or rename (`{name}`) |
-| GET | `/api/rooms?mode=&track=&region=&freeSeats=1&compat=&limit=` | – | Room browser: public rooms active in the last 90 s. Lobby rooms come first, then fuller rooms. Cached by the CDN (`s-maxage=2`) and per instance (1.5 s). |
-| POST | `/api/rooms` | ✓ | Create: `{name?, visibility: public\|private, region?, settings?}`. Every room gets a 6-character code. |
-| POST | `/api/rooms/join` | ✓ | Join by code: `{code}`. |
-| POST | `/api/rooms/quick` | ✓ | Quick match: `{mode?, track?, region?}`. Joins the fullest matching public lobby, or creates one. |
-| GET | `/api/rooms/:id[?code=]` | optional | Room state. Private rooms are visible only to members or with the code. A member's read also counts as a heartbeat. |
-| GET | `/api/rooms/:id/match` | member | The current match request, or null. |
-| POST | `/api/rooms/:id/join` | ✓ | `{code?}` (the code is required for private rooms). |
-| POST | `/api/rooms/:id/leave` | member | If the host leaves, the next seat in cyclic seat order becomes host. The last player out deletes the room. |
-| POST | `/api/rooms/:id/ready` | member | `{ready?, car?, colour?}` |
-| POST | `/api/rooms/:id/settings` | host, lobby | `{name?, visibility?, region?, mode?, track?, laps?, maxSeats?, aiFill?, aiLevel?, catchUp?, teams?, points?, minutes?}` |
-| POST | `/api/rooms/:id/kick` | host | `{playerId}`. The kicked player can't rejoin that room. |
-| POST | `/api/rooms/:id/host` | host | `{playerId}`: hand over host. |
-| POST | `/api/rooms/:id/start` | host, lobby | Needs every other player ready. Produces the **match request**. |
-| POST | `/api/rooms/:id/finish` | host | Race over: back to the lobby (ready flags reset). |
-| POST | `/api/rooms/:id/rematch` | member | REMATCH? vote. When every player has voted, the next race starts with the same settings. |
-| POST | `/api/rooms/:id/heartbeat` | member | Every ~15 s during a race (lobby reads count as heartbeats). |
-| POST | `/api/signal` | member | `{roomId, to: playerId, kind: offer\|answer\|ice\|ice-done\|restart\|bye, data}`. Size limits apply per kind. |
-| GET | `/api/signal?roomId=&wait=ms` | member | Drains your mailbox. With `wait` it long-polls for up to 8 s; repeat the call to keep listening. |
-| POST | `/api/turn` | ✓ | `{iceServers, ttl, expiresAt}` from Cloudflare. If TURN is not configured: **503 `turn_not_configured`**, with STUN-only `iceServers` in the body. |
+| method    | path                                                         | auth        | what                                                                                                                                                      |
+| --------- | ------------------------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET       | `/api/health`                                                | –           | `{ok, store, turnConfigured, protocolVersion}`                                                                                                            |
+| POST      | `/api/session`                                               | –           | `{name, buildHash?, romHash?}` (romHash: legacy, optional) → `{token, playerId, name}` (anonymous; token TTL 12 h, sliding)                               |
+| GET / PUT | `/api/session`                                               | ✓           | read, or rename (`{name}`)                                                                                                                                |
+| GET       | `/api/rooms?mode=&track=&region=&freeSeats=1&compat=&limit=` | –           | Room browser: public rooms active in the last 90 s. Lobby rooms come first, then fuller rooms. Cached by the CDN (`s-maxage=2`) and per instance (1.5 s). |
+| POST      | `/api/rooms`                                                 | ✓           | Create: `{name?, visibility: public\|private, region?, settings?}`. Every room gets a 6-character code.                                                   |
+| POST      | `/api/rooms/join`                                            | ✓           | Join by code: `{code}`.                                                                                                                                   |
+| POST      | `/api/rooms/quick`                                           | ✓           | Quick match: `{mode?, track?, region?}`. Joins the fullest matching public lobby, or creates one.                                                         |
+| GET       | `/api/rooms/:id[?code=]`                                     | optional    | Room state. Private rooms are visible only to members or with the code. A member's read also counts as a heartbeat.                                       |
+| GET       | `/api/rooms/:id/match`                                       | member      | The current match request, or null.                                                                                                                       |
+| POST      | `/api/rooms/:id/join`                                        | ✓           | `{code?}` (the code is required for private rooms).                                                                                                       |
+| POST      | `/api/rooms/:id/leave`                                       | member      | If the host leaves, the next seat in cyclic seat order becomes host. The last player out deletes the room.                                                |
+| POST      | `/api/rooms/:id/ready`                                       | member      | `{ready?, car?, colour?}`                                                                                                                                 |
+| POST      | `/api/rooms/:id/settings`                                    | host, lobby | `{name?, visibility?, region?, mode?, track?, laps?, maxSeats?, aiFill?, aiLevel?, catchUp?, teams?, points?, minutes?}`                                  |
+| POST      | `/api/rooms/:id/kick`                                        | host        | `{playerId}`. The kicked player can't rejoin that room.                                                                                                   |
+| POST      | `/api/rooms/:id/host`                                        | host        | `{playerId}`: hand over host.                                                                                                                             |
+| POST      | `/api/rooms/:id/start`                                       | host, lobby | Needs every other player ready. Produces the **match request**.                                                                                           |
+| POST      | `/api/rooms/:id/finish`                                      | host        | Race over: back to the lobby (ready flags reset).                                                                                                         |
+| POST      | `/api/rooms/:id/rematch`                                     | member      | REMATCH? vote. When every player has voted, the next race starts with the same settings.                                                                  |
+| POST      | `/api/rooms/:id/heartbeat`                                   | member      | Every ~15 s during a race (lobby reads count as heartbeats).                                                                                              |
+| POST      | `/api/signal`                                                | member      | `{roomId, to: playerId, kind: offer\|answer\|ice\|ice-done\|restart\|bye, data}`. Size limits apply per kind.                                             |
+| GET       | `/api/signal?roomId=&wait=ms`                                | member      | Drains your mailbox. With `wait` it long-polls for up to 8 s; repeat the call to keep listening.                                                          |
+| POST      | `/api/turn`                                                  | ✓           | `{iceServers, ttl, expiresAt}` from Cloudflare. If TURN is not configured: **503 `turn_not_configured`**, with STUN-only `iceServers` in the body.        |
 
 Vercel serves `/api/rooms/:id/:action` through a rewrite to `api/rooms.ts?_id=&_action=` (`vercel.json`). The router
 accepts both forms.
@@ -148,17 +148,17 @@ here, for three reasons:
 
 Lobby and signalling traffic stays JSON over HTTP.
 
-| type | direction | body |
-|---|---|---|
-| 1 INPUT | peer → host | seat, epoch, ack (`next`), first tick, ≤255 × 5-byte pads (each resent up to 8 times) |
-| 2 CANON | host → peer | epoch, epoch base tick, seat count, first tick, n × {substituted u16, events, pads} |
-| 3 CANON_SYNC | peer → new host | as CANON (ticks the new host lacks) |
-| 4 HELLO | peer → host | seat, epoch, `next` |
-| 5 HOST_CLAIM | new host → peers | claimant seat, epoch, `next` |
-| 6 SYNC_REQ | new host → peer | tick range |
-| 7 HASH | peer → host | tick, u64 state hash |
-| 8 VERDICT | host → peers | tick, every vote (each peer computes the majority itself) |
-| 9/10 PING/PONG | peer ↔ host | clock sync to the host's clock |
+| type           | direction        | body                                                                                  |
+| -------------- | ---------------- | ------------------------------------------------------------------------------------- |
+| 1 INPUT        | peer → host      | seat, epoch, ack (`next`), first tick, ≤255 × 5-byte pads (each resent up to 8 times) |
+| 2 CANON        | host → peer      | epoch, epoch base tick, seat count, first tick, n × {substituted u16, events, pads}   |
+| 3 CANON_SYNC   | peer → new host  | as CANON (ticks the new host lacks)                                                   |
+| 4 HELLO        | peer → host      | seat, epoch, `next`                                                                   |
+| 5 HOST_CLAIM   | new host → peers | claimant seat, epoch, `next`                                                          |
+| 6 SYNC_REQ     | new host → peer  | tick range                                                                            |
+| 7 HASH         | peer → host      | tick, u64 state hash                                                                  |
+| 8 VERDICT      | host → peers     | tick, every vote (each peer computes the majority itself)                             |
+| 9/10 PING/PONG | peer ↔ host      | clock sync to the host's clock                                                        |
 
 A pad is 19 button bits plus stick x/y as s8. The host rejects unknown bits and sticks beyond ±90.
 
@@ -214,11 +214,11 @@ A pad is 19 button bits plus stick x/y as s8. The host rejects unknown bits and 
 
 ## Environment variables
 
-| var | where | what |
-|---|---|---|
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | set by the Upstash Marketplace integration | Redis. `KV_REST_API_URL` / `KV_REST_API_TOKEN` are accepted too. **When unset, an in-memory store is used** (local dev and tests; on Vercel that would be per instance, so production needs Redis). |
-| `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_KEY_API_TOKEN` | you add them | Cloudflare Realtime TURN key. Unset: `/api/turn` answers 503 `turn_not_configured` (STUN only). |
-| `ONLINE_ALLOWED_ORIGINS` | optional | Comma-separated origins allowed to call the API cross-origin (CORS). Not needed when the web build is served by the same project. |
+| var                                                       | where                                      | what                                                                                                                                                                                                |
+| --------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`      | set by the Upstash Marketplace integration | Redis. `KV_REST_API_URL` / `KV_REST_API_TOKEN` are accepted too. **When unset, an in-memory store is used** (local dev and tests; on Vercel that would be per instance, so production needs Redis). |
+| `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_KEY_API_TOKEN` | you add them                               | Cloudflare Realtime TURN key. Unset: `/api/turn` answers 503 `turn_not_configured` (STUN only).                                                                                                     |
+| `ONLINE_ALLOWED_ORIGINS`                                  | optional                                   | Comma-separated origins allowed to call the API cross-origin (CORS). Not needed when the web build is served by the same project.                                                                   |
 
 ## Local development and tests
 
@@ -228,6 +228,9 @@ Node 24 is the deploy target (`engines`); the tests also run on Node 22.
 cd online
 npm install
 npm test            # vitest: unit tests, 16-player HTTP integration, 16-peer network simulation
+npm run lint        # ESLint (typescript-eslint, type-aware; tests relax only the any-related rules)
+npm run format      # Prettier (write); npm run format:check to verify
+npm run check       # typecheck + lint + format check + tests: run before every commit
 npm run typecheck   # tsc --noEmit
 npm run dev         # API on http://127.0.0.1:8787 with the in-memory store (PORT=... to change)
 ```
@@ -287,11 +290,11 @@ is ~3 min in the lobby (room read every 3 s) plus ~5 min racing (a heartbeat eve
 ~110 function invocations and ~600 Redis commands. A full 16-player room is then ~1,800 invocations and ~10k
 commands per race.
 
-| item | per 16-player race | per 1,000 races |
-|---|---|---|
-| Upstash Redis, pay-as-you-go (~$0.20 per 100k commands) | ~$0.02 | ~$20 (a fixed-price plan may be cheaper at volume) |
-| Vercel functions (Pro includes a monthly allowance; then ~$0.60 per 1M invocations plus tiny active CPU, since waiting on Redis is not CPU) | ~$0.001 | ~$1-2 beyond the allowance |
-| Cloudflare TURN (~1 TB/month free, then ~$0.05/GB) | relayed peer ~1.5 MB, relayed host ~20 MB | normally inside the free tier (1 TB ≈ 50,000 races with a relayed host) |
+| item                                                                                                                                        | per 16-player race                        | per 1,000 races                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| Upstash Redis, pay-as-you-go (~$0.20 per 100k commands)                                                                                     | ~$0.02                                    | ~$20 (a fixed-price plan may be cheaper at volume)                      |
+| Vercel functions (Pro includes a monthly allowance; then ~$0.60 per 1M invocations plus tiny active CPU, since waiting on Redis is not CPU) | ~$0.001                                   | ~$1-2 beyond the allowance                                              |
+| Cloudflare TURN (~1 TB/month free, then ~$0.05/GB)                                                                                          | relayed peer ~1.5 MB, relayed host ~20 MB | normally inside the free tier (1 TB ≈ 50,000 races with a relayed host) |
 
 The levers are the lobby poll interval (the largest share), the heartbeat interval and the list cache. Signalling
 long polls cost ~4 Redis commands per second of waiting, and only while connections are being set up.

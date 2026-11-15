@@ -10,8 +10,14 @@ export class ClockSync {
   constructor(private keep = 16) {}
 
   /** Host role: our own clock (plus a frozen offset after a migration) is the timeline clock. */
-  freeze(offset: number): void { this.fixed = offset; this.samples = []; }
-  unfreeze(): void { this.fixed = null; this.samples = []; }
+  freeze(offset: number): void {
+    this.fixed = offset;
+    this.samples = [];
+  }
+  unfreeze(): void {
+    this.fixed = null;
+    this.samples = [];
+  }
   /**
    * The timeline host changed: keep the current estimate as a provisional sample (it is the old host's
    * clock, which the new host continues) until real samples from the new host replace it.
@@ -21,7 +27,9 @@ export class ClockSync {
     this.fixed = null;
     this.samples = [{ rtt: 1e9, offset: o }];
   }
-  get frozen(): boolean { return this.fixed !== null; }
+  get frozen(): boolean {
+    return this.fixed !== null;
+  }
 
   addSample(t0: number, hostClock: number, now: number): void {
     const rtt = Math.max(0, now - t0);
@@ -43,5 +51,7 @@ export class ClockSync {
     return Math.min(...this.samples.map((s) => s.rtt));
   }
 
-  get synced(): boolean { return this.fixed !== null || this.samples.length >= 3; }
+  get synced(): boolean {
+    return this.fixed !== null || this.samples.length >= 3;
+  }
 }

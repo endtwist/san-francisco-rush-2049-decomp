@@ -6,6 +6,10 @@ import { cleanName, isBlocked } from '../lib/server/names.js';
 import { UpstashStore } from '../lib/server/upstash-store.js';
 import { Player, inProcess } from './helpers/client.js';
 
+/** fetch's url argument as a string (string, URL or Request) */
+const urlOf = (u: string | URL | Request): string =>
+  typeof u === 'string' ? u : u instanceof URL ? u.href : u.url;
+
 let clock: { t: number };
 let ctx: Ctx;
 let n = 0;
@@ -14,12 +18,18 @@ function setup(env: Record<string, string> = {}, fetchFn?: typeof fetch) {
   clock = { t: 1_800_000_000_000 };
   const now = () => clock.t;
   ctx = makeContext({
-    env, now, store: new MemoryStore(now), fetch: fetchFn,
-    sleep: async (ms) => { clock.t += ms; },
+    env,
+    now,
+    store: new MemoryStore(now),
+    fetch: fetchFn,
+    sleep: async (ms) => {
+      clock.t += ms;
+    },
     configOverrides: { listCacheMs: 0 },
   });
 }
-const player = async (name: string, extra?: Record<string, unknown>) => new Player(name, 'http://test', inProcess(ctx), `10.0.0.${++n}`).login(extra);
+const player = async (name: string, extra?: Record<string, unknown>) =>
+  new Player(name, 'http://test', inProcess(ctx), `10.0.0.${++n}`).login(extra);
 
 beforeEach(() => setup());
 
@@ -29,7 +39,19 @@ describe('names', () => {
     expect(cleanName('R-2049!?', 12)).toBe('R-2049!?');
   });
   it('rejects other characters, bad spacing, length and blocked words', () => {
-    for (const bad of ['', 'ÉCLAIR', 'A_B', '<script>', ' LEAD', 'TWO  SP', 'X'.repeat(13), '...', 'F U C K', 'SH1T', 'N4ZI']) {
+    for (const bad of [
+      '',
+      'ÉCLAIR',
+      'A_B',
+      '<script>',
+      ' LEAD',
+      'TWO  SP',
+      'X'.repeat(13),
+      '...',
+      'F U C K',
+      'SH1T',
+      'N4ZI',
+    ]) {
       expect(() => cleanName(bad, 12), bad).toThrow(HttpError);
     }
     expect(isBlocked('GRAPE')).toBe(false);
@@ -49,15 +71,24 @@ describe('sessions', () => {
   });
   it('validates build and ROM hashes (hashes only)', async () => {
     const anon = new Player('X', 'http://test', inProcess(ctx), '1.1.1.2');
-    expect((await anon.call('POST', '/api/session', { name: 'X', buildHash: 'zz' })).body.error).toBe('bad_build_hash');
-    expect((await anon.call('POST', '/api/session', { name: 'X', buildHash: 'abcdef12', romHash: '1'.repeat(40) })).status).toBe(201);
+    expect((await anon.call('POST', '/api/session', { name: 'X', buildHash: 'zz' })).body.error).toBe(
+      'bad_build_hash',
+    );
+    expect(
+      (await anon.call('POST', '/api/session', { name: 'X', buildHash: 'abcdef12', romHash: '1'.repeat(40) }))
+        .status,
+    ).toBe(201);
   });
 });
 
 describe('rooms', () => {
   it('creates a public room that the browser lists, with filters and CDN caching', async () => {
     const h = await player('HOST');
-    const { room } = await h.ok('POST', '/api/rooms', { name: 'FRIDAY NIGHT', settings: { mode: 'battle', track: 5 }, region: 'europe' });
+    const { room } = await h.ok('POST', '/api/rooms', {
+      name: 'FRIDAY NIGHT',
+      settings: { mode: 'battle', track: 5 },
+      region: 'europe',
+    });
     expect(room.code).toMatch(/^[A-Z2-9]{6}$/);
     expect(room.settings).toMatchObject({ mode: 'battle', track: 5, aiFill: false, maxSeats: 16 });
     const list = await h.call('GET', '/api/rooms');
@@ -88,14 +119,24 @@ describe('rooms', () => {
     const b = await player('B');
     await a.ok('POST', `/api/rooms/${room.id}/join`);
     expect((await b.call('POST', `/api/rooms/${room.id}/join`)).body.error).toBe('room_full');
-    expect((await a.call('POST', `/api/rooms/${room.id}/kick`, { playerId: h.playerId })).body.error).toBe('not_host');
+    expect((await a.call('POST', `/api/rooms/${room.id}/kick`, { playerId: h.playerId })).body.error).toBe(
+      'not_host',
+    );
     await h.ok('POST', `/api/rooms/${room.id}/kick`, { playerId: a.playerId });
     expect((await a.call('POST', `/api/rooms/${room.id}/join`)).body.error).toBe('kicked');
     await b.ok('POST', `/api/rooms/${room.id}/join`);
     expect((await h.call('POST', `/api/rooms/${room.id}/settings`, { maxSeats: 1 })).status).toBe(400);
-    expect((await h.call('POST', `/api/rooms/${room.id}/settings`, { laps: 99 })).body.error).toBe('bad_laps');
-    expect((await h.call('POST', `/api/rooms/${room.id}/settings`, { warp: 1 })).body.error).toBe('unknown_setting');
-    const r2 = await h.ok('POST', `/api/rooms/${room.id}/settings`, { mode: 'stunt', maxSeats: 8, name: 'wings up' });
+    expect((await h.call('POST', `/api/rooms/${room.id}/settings`, { laps: 99 })).body.error).toBe(
+      'bad_laps',
+    );
+    expect((await h.call('POST', `/api/rooms/${room.id}/settings`, { warp: 1 })).body.error).toBe(
+      'unknown_setting',
+    );
+    const r2 = await h.ok('POST', `/api/rooms/${room.id}/settings`, {
+      mode: 'stunt',
+      maxSeats: 8,
+      name: 'wings up',
+    });
     expect(r2.room.settings).toMatchObject({ mode: 'stunt', aiFill: false, maxSeats: 8, track: 2 });
     expect(r2.room.name).toBe('WINGS UP');
     const r3 = await h.ok('POST', `/api/rooms/${room.id}/host`, { playerId: b.playerId });
@@ -105,7 +146,9 @@ describe('rooms', () => {
 
   it('starts a race when everyone is ready and builds the match request', async () => {
     const h = await player('HOST');
-    const { room } = await h.ok('POST', '/api/rooms', { settings: { mode: 'race', maxSeats: 6, aiFill: true, laps: 4 } });
+    const { room } = await h.ok('POST', '/api/rooms', {
+      settings: { mode: 'race', maxSeats: 6, aiFill: true, laps: 4 },
+    });
     const g = await player('GUEST');
     await g.ok('POST', `/api/rooms/${room.id}/join`);
     expect((await h.call('POST', `/api/rooms/${room.id}/start`)).body.error).toBe('not_ready');
@@ -115,10 +158,20 @@ describe('rooms', () => {
     const m = r.match;
     expect(m.seats.map((s: any) => s.kind)).toEqual(['human', 'human', 'ai', 'ai', 'ai', 'ai']);
     expect(m.seats[1]).toMatchObject({ playerId: g.playerId, car: 7, colour: 3 });
-    expect(m).toMatchObject({ seatCount: 6, hostSeat: 0, migrationOrder: [0, 1], aiTakeover: true, laps: 4, startTick: 0, raceNo: 1 });
+    expect(m).toMatchObject({
+      seatCount: 6,
+      hostSeat: 0,
+      migrationOrder: [0, 1],
+      aiTakeover: true,
+      laps: 4,
+      startTick: 0,
+      raceNo: 1,
+    });
     expect(m.startAt).toBe(clock.t + ctx.config.startDelayMs);
     expect((await g.ok('GET', `/api/rooms/${room.id}/match`)).match.matchId).toBe(m.matchId);
-    expect((await h.call('POST', `/api/rooms/${room.id}/settings`, { laps: 2 })).body.error).toBe('race_in_progress');
+    expect((await h.call('POST', `/api/rooms/${room.id}/settings`, { laps: 2 })).body.error).toBe(
+      'race_in_progress',
+    );
     await h.ok('POST', `/api/rooms/${room.id}/finish`);
     // rematch: when everyone votes, the next race starts with the same settings
     const v1 = await g.ok('POST', `/api/rooms/${room.id}/rematch`);
@@ -131,7 +184,9 @@ describe('rooms', () => {
 
   it('battle never fills seats with AI and needs two players', async () => {
     const h = await player('HOST');
-    const { room } = await h.ok('POST', '/api/rooms', { settings: { mode: 'battle', maxSeats: 4, aiFill: true } });
+    const { room } = await h.ok('POST', '/api/rooms', {
+      settings: { mode: 'battle', maxSeats: 4, aiFill: true },
+    });
     expect((await h.call('POST', `/api/rooms/${room.id}/start`)).body.error).toBe('not_enough_players');
     const g = await player('G');
     await g.ok('POST', `/api/rooms/${room.id}/join`);
@@ -204,9 +259,13 @@ describe('rooms', () => {
 
   it('rejects garbage bodies and unknown routes', async () => {
     const h = await player('HOST');
-    const res = await inProcess(ctx)(new Request('http://test/api/rooms', {
-      method: 'POST', headers: { authorization: `Bearer ${h.token}`, 'content-type': 'application/json' }, body: '{nope',
-    }));
+    const res = await inProcess(ctx)(
+      new Request('http://test/api/rooms', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${h.token}`, 'content-type': 'application/json' },
+        body: '{nope',
+      }),
+    );
     expect(res.status).toBe(400);
     expect((await h.call('GET', '/api/nothing')).status).toBe(404);
     expect((await h.call('GET', '/api/rooms/../../etc')).status).toBe(404);
@@ -228,14 +287,37 @@ describe('signalling', () => {
     const { room } = await h.ok('POST', '/api/rooms', {});
     await g.ok('POST', `/api/rooms/${room.id}/join`);
     await g.ok('POST', '/api/signal', { roomId: room.id, to: h.playerId, kind: 'offer', data: 'v=0 sdp' });
-    await g.ok('POST', '/api/signal', { roomId: room.id, to: h.playerId, kind: 'ice', data: '{"candidate":"x"}' });
+    await g.ok('POST', '/api/signal', {
+      roomId: room.id,
+      to: h.playerId,
+      kind: 'ice',
+      data: '{"candidate":"x"}',
+    });
     const got = await h.ok('GET', `/api/signal?roomId=${room.id}`);
-    expect(got.messages.map((m: any) => [m.kind, m.from, m.fromSeat])).toEqual([['offer', g.playerId, 1], ['ice', g.playerId, 1]]);
+    expect(got.messages.map((m: any) => [m.kind, m.from, m.fromSeat])).toEqual([
+      ['offer', g.playerId, 1],
+      ['ice', g.playerId, 1],
+    ]);
     expect((await h.ok('GET', `/api/signal?roomId=${room.id}`)).messages).toEqual([]);
-    expect((await x.call('POST', '/api/signal', { roomId: room.id, to: h.playerId, kind: 'offer', data: 'x' })).status).toBe(403);
+    expect(
+      (await x.call('POST', '/api/signal', { roomId: room.id, to: h.playerId, kind: 'offer', data: 'x' }))
+        .status,
+    ).toBe(403);
     expect((await x.call('GET', `/api/signal?roomId=${room.id}`)).status).toBe(403);
-    expect((await g.call('POST', '/api/signal', { roomId: room.id, to: h.playerId, kind: 'chat', data: 'hi' })).body.error).toBe('bad_kind');
-    expect((await g.call('POST', '/api/signal', { roomId: room.id, to: h.playerId, kind: 'ice', data: 'x'.repeat(3000) })).body.error).toBe('data_too_large');
+    expect(
+      (await g.call('POST', '/api/signal', { roomId: room.id, to: h.playerId, kind: 'chat', data: 'hi' }))
+        .body.error,
+    ).toBe('bad_kind');
+    expect(
+      (
+        await g.call('POST', '/api/signal', {
+          roomId: room.id,
+          to: h.playerId,
+          kind: 'ice',
+          data: 'x'.repeat(3000),
+        })
+      ).body.error,
+    ).toBe('data_too_large');
   });
 
   it('long-polls until the wait runs out', async () => {
@@ -260,21 +342,40 @@ describe('TURN credentials', () => {
   it('mints short-lived credentials through the Cloudflare API', async () => {
     const calls: { url: string; init: RequestInit }[] = [];
     const fake: typeof fetch = async (url, init) => {
-      calls.push({ url: String(url), init: init! });
-      return new Response(JSON.stringify({ iceServers: [
-        { urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.cloudflare.com:53'] },
-        { urls: ['turn:turn.cloudflare.com:3478?transport=udp', 'turn:turn.cloudflare.com:53?transport=udp', 'turns:turn.cloudflare.com:443?transport=tcp'], username: 'u', credential: 'c' },
-      ] }), { status: 201 });
+      calls.push({ url: urlOf(url), init: init! });
+      return new Response(
+        JSON.stringify({
+          iceServers: [
+            { urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.cloudflare.com:53'] },
+            {
+              urls: [
+                'turn:turn.cloudflare.com:3478?transport=udp',
+                'turn:turn.cloudflare.com:53?transport=udp',
+                'turns:turn.cloudflare.com:443?transport=tcp',
+              ],
+              username: 'u',
+              credential: 'c',
+            },
+          ],
+        }),
+        { status: 201 },
+      );
     };
     setup({ CLOUDFLARE_TURN_KEY_ID: 'key123', CLOUDFLARE_TURN_KEY_API_TOKEN: 'secret' }, fake);
     const h = await player('HOST');
     const r = await h.ok('POST', '/api/turn');
-    expect(calls[0].url).toBe('https://rtc.live.cloudflare.com/v1/turn/keys/key123/credentials/generate-ice-servers');
+    expect(calls[0].url).toBe(
+      'https://rtc.live.cloudflare.com/v1/turn/keys/key123/credentials/generate-ice-servers',
+    );
     expect((calls[0].init.headers as Record<string, string>).Authorization).toBe('Bearer secret');
-    expect(JSON.parse(String(calls[0].init.body))).toEqual({ ttl: ctx.config.turnTtlSec });
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({ ttl: ctx.config.turnTtlSec });
     expect(r.iceServers).toEqual([
       { urls: ['stun:stun.cloudflare.com:3478'] },
-      { urls: ['turn:turn.cloudflare.com:3478?transport=udp', 'turns:turn.cloudflare.com:443?transport=tcp'], username: 'u', credential: 'c' },
+      {
+        urls: ['turn:turn.cloudflare.com:3478?transport=udp', 'turns:turn.cloudflare.com:443?transport=tcp'],
+        username: 'u',
+        credential: 'c',
+      },
     ]);
     expect(JSON.stringify(r)).not.toContain('secret');
     expect((await h.ok('GET', '/api/health')).turnConfigured).toBe(true);
@@ -289,7 +390,12 @@ describe('TURN credentials', () => {
 describe('health', () => {
   it('reports store kind and TURN configuration', async () => {
     const h = await player('HOST');
-    expect(await h.ok('GET', '/api/health')).toMatchObject({ ok: true, store: 'memory', turnConfigured: false, protocolVersion: 1 });
+    expect(await h.ok('GET', '/api/health')).toMatchObject({
+      ok: true,
+      store: 'memory',
+      turnConfigured: false,
+      protocolVersion: 1,
+    });
   });
 });
 
@@ -297,11 +403,21 @@ describe('Upstash REST store', () => {
   it('speaks the REST protocol: commands, pipelines and Lua for atomic ops', async () => {
     const seen: { url: string; body: unknown }[] = [];
     const fake: typeof fetch = async (url, init) => {
-      const body = JSON.parse(String(init!.body));
-      seen.push({ url: String(url), body });
-      if (String(url).endsWith('/pipeline')) return new Response(JSON.stringify((body as unknown[]).map(() => ({ result: 'OK' }))));
+      const body = JSON.parse(init!.body as string);
+      seen.push({ url: urlOf(url), body });
+      if (urlOf(url).endsWith('/pipeline'))
+        return new Response(JSON.stringify((body as unknown[]).map(() => ({ result: 'OK' }))));
       const cmd = (body as string[])[0];
-      const result = cmd === 'GET' ? 'v' : cmd === 'EVAL' ? 1 : cmd === 'LPOP' ? ['a', 'b'] : cmd === 'PING' ? 'PONG' : 'OK';
+      const result =
+        cmd === 'GET'
+          ? 'v'
+          : cmd === 'EVAL'
+            ? 1
+            : cmd === 'LPOP'
+              ? ['a', 'b']
+              : cmd === 'PING'
+                ? 'PONG'
+                : 'OK';
       return new Response(JSON.stringify({ result }));
     };
     const s = new UpstashStore('https://example.upstash.io/', 'tok', fake);
@@ -311,15 +427,35 @@ describe('Upstash REST store', () => {
     expect(await s.incr('rl', 61)).toBe(1);
     expect(await s.drain('q', 10)).toEqual(['a', 'b']);
     await s.push('q', ['m'], 120, 256);
-    await s.batch([{ op: 'zadd', key: 'z', score: 5, member: 'r' }, { op: 'expire', key: 'k', ttlSec: 9 }]);
+    await s.batch([
+      { op: 'zadd', key: 'z', score: 5, member: 'r' },
+      { op: 'expire', key: 'k', ttlSec: 9 },
+    ]);
     expect(seen[0]).toEqual({ url: 'https://example.upstash.io', body: ['PING'] });
-    expect((seen[2].body as string[]).slice(0, 4)).toEqual(['EVAL', expect.stringContaining("redis.call('GET'"), '1', 'k']);
-    expect(seen[5]).toEqual({ url: 'https://example.upstash.io/pipeline', body: [['RPUSH', 'q', 'm'], ['LTRIM', 'q', '-256', '-1'], ['EXPIRE', 'q', '120']] });
-    expect(seen[6].body).toEqual([['ZADD', 'z', '5', 'r'], ['EXPIRE', 'k', '9']]);
+    expect((seen[2].body as string[]).slice(0, 4)).toEqual([
+      'EVAL',
+      expect.stringContaining("redis.call('GET'"),
+      '1',
+      'k',
+    ]);
+    expect(seen[5]).toEqual({
+      url: 'https://example.upstash.io/pipeline',
+      body: [
+        ['RPUSH', 'q', 'm'],
+        ['LTRIM', 'q', '-256', '-1'],
+        ['EXPIRE', 'q', '120'],
+      ],
+    });
+    expect(seen[6].body).toEqual([
+      ['ZADD', 'z', '5', 'r'],
+      ['EXPIRE', 'k', '9'],
+    ]);
   });
 
   it('is chosen automatically when the env vars are set', async () => {
-    const c1 = makeContext({ env: { UPSTASH_REDIS_REST_URL: 'https://x.upstash.io', UPSTASH_REDIS_REST_TOKEN: 't' } });
+    const c1 = makeContext({
+      env: { UPSTASH_REDIS_REST_URL: 'https://x.upstash.io', UPSTASH_REDIS_REST_TOKEN: 't' },
+    });
     expect(c1.store.kind).toBe('upstash');
     const c2 = makeContext({ env: { KV_REST_API_URL: 'https://x.upstash.io', KV_REST_API_TOKEN: 't' } });
     expect(c2.store.kind).toBe('upstash');

@@ -46,6 +46,7 @@ export function nextHostCandidate(
 
 /** Tie-break between two claimants of the same epoch: true if `a` outranks `b`. */
 export function outranks(order: readonly number[], a: number, b: number): boolean {
-  const ia = order.indexOf(a), ib = order.indexOf(b);
+  const ia = order.indexOf(a),
+    ib = order.indexOf(b);
   return (ia < 0 ? 1e9 + a : ia) < (ib < 0 ? 1e9 + b : ib);
 }

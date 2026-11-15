@@ -4,8 +4,14 @@
  */
 import { fnv1a64, FNV64_OFFSET } from './hash64.js';
 import {
-  EV_AI_TAKEOVER, EV_HUMAN_RETURN, EV_PARK, NEUTRAL_INPUT,
-  type CanonTick, type PackedInput, type SeatKind, type TimelineEvent,
+  EV_AI_TAKEOVER,
+  EV_HUMAN_RETURN,
+  EV_PARK,
+  NEUTRAL_INPUT,
+  type CanonTick,
+  type PackedInput,
+  type SeatKind,
+  type TimelineEvent,
 } from './types.js';
 
 /** Apply one timeline event to a seat-kind array (in place). Events on seats of the wrong kind are no-ops. */
@@ -25,7 +31,8 @@ export function sameInputs(a: readonly PackedInput[], b: readonly PackedInput[])
 }
 
 export function sameTick(a: CanonTick, b: CanonTick): boolean {
-  if (a.tick !== b.tick || a.substituted !== b.substituted || a.events.length !== b.events.length) return false;
+  if (a.tick !== b.tick || a.substituted !== b.substituted || a.events.length !== b.events.length)
+    return false;
   for (let i = 0; i < a.events.length; i++) {
     if (a.events[i].type !== b.events[i].type || a.events[i].seat !== b.events[i].seat) return false;
   }
@@ -45,15 +52,26 @@ export class CanonLog {
   private ahead = new Map<number, { rec: CanonTick; epoch: number }>();
   private eventTicks: number[] = [];
 
-  constructor(readonly seatCount: number, readonly initialKinds: readonly SeatKind[]) {}
+  constructor(
+    readonly seatCount: number,
+    readonly initialKinds: readonly SeatKind[],
+  ) {}
 
   /** Last contiguous canonical tick + 1 (0 = none). */
-  get next(): number { return this.ticks.length; }
-  get last(): number { return this.ticks.length - 1; }
+  get next(): number {
+    return this.ticks.length;
+  }
+  get last(): number {
+    return this.ticks.length - 1;
+  }
 
-  get(tick: number): CanonTick | undefined { return this.ticks[tick]; }
+  get(tick: number): CanonTick | undefined {
+    return this.ticks[tick];
+  }
 
-  slice(from: number, to: number): CanonTick[] { return this.ticks.slice(Math.max(0, from), to + 1); }
+  slice(from: number, to: number): CanonTick[] {
+    return this.ticks.slice(Math.max(0, from), to + 1);
+  }
 
   add(rec: CanonTick, epoch: number): { result: AddResult; filled: CanonTick[] } {
     if (rec.inputs.length !== this.seatCount) return { result: 'stale', filled: [] };
@@ -87,7 +105,9 @@ export class CanonLog {
   }
 
   /** Host epoch that produced tick t (undefined if not held). */
-  epochAt(t: number): number | undefined { return this.epochs[t]; }
+  epochAt(t: number): number | undefined {
+    return this.epochs[t];
+  }
 
   /**
    * Drop every tick >= base that came from an epoch older than `epoch` (and everything after it): those
@@ -95,7 +115,11 @@ export class CanonLog {
    */
   truncateOlder(base: number, epoch: number): number {
     let cut = -1;
-    for (let t = Math.max(0, base); t < this.ticks.length; t++) if (this.epochs[t] < epoch) { cut = t; break; }
+    for (let t = Math.max(0, base); t < this.ticks.length; t++)
+      if (this.epochs[t] < epoch) {
+        cut = t;
+        break;
+      }
     if (cut < 0) return -1;
     this.ticks.length = cut;
     this.epochs.length = cut;
@@ -106,7 +130,8 @@ export class CanonLog {
 
   /** Host: append a freshly finalised tick. */
   append(rec: CanonTick, epoch: number): void {
-    if (rec.tick !== this.ticks.length) throw new Error(`append out of order: ${rec.tick} != ${this.ticks.length}`);
+    if (rec.tick !== this.ticks.length)
+      throw new Error(`append out of order: ${rec.tick} != ${this.ticks.length}`);
     this.push(rec, epoch);
     this.ahead.delete(rec.tick);
   }
@@ -146,10 +171,18 @@ export class CanonLog {
     const dv = new DataView(b.buffer);
     for (let t = 0; t <= upTo && t < this.ticks.length; t++) {
       const r = this.ticks[t];
-      dv.setUint32(0, r.tick); dv.setUint32(4, r.substituted);
+      dv.setUint32(0, r.tick);
+      dv.setUint32(4, r.substituted);
       h = fnv1a64(b, h);
-      for (const e of r.events) { dv.setUint32(0, e.type); dv.setUint32(4, e.seat); h = fnv1a64(b, h); }
-      for (const p of r.inputs) { dv.setFloat64(0, p); h = fnv1a64(b, h); }
+      for (const e of r.events) {
+        dv.setUint32(0, e.type);
+        dv.setUint32(4, e.seat);
+        h = fnv1a64(b, h);
+      }
+      for (const p of r.inputs) {
+        dv.setFloat64(0, p);
+        h = fnv1a64(b, h);
+      }
     }
     return h;
   }
@@ -174,7 +207,10 @@ export class Predictor {
   /** Highest tick the game has simulated (predicted or canonical). */
   simTick = -1;
 
-  constructor(private log: CanonLog, private localSeat: number) {}
+  constructor(
+    private log: CanonLog,
+    private localSeat: number,
+  ) {}
 
   inputsFor(t: number, localInput: (tick: number) => PackedInput): TickInputs {
     if (t > this.simTick) this.simTick = t;
@@ -211,5 +247,7 @@ export class Predictor {
   }
 
   /** Number of ticks currently simulated on predictions. */
-  get predictedCount(): number { return this.used.size; }
+  get predictedCount(): number {
+    return this.used.size;
+  }
 }

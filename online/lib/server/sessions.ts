@@ -20,10 +20,13 @@ export interface Session {
 const HEX = /^[0-9a-f]{8,64}$/;
 
 export function compatOf(body: Record<string, unknown>): string {
-  const b = body.buildHash, r = body.romHash;
+  const b = body.buildHash,
+    r = body.romHash;
   if (b === undefined && r === undefined) return 'dev';
-  if (typeof b !== 'string' || !HEX.test(b)) throw bad('bad_build_hash', 'buildHash must be 8-64 lower-case hex digits');
-  if (r !== undefined && (typeof r !== 'string' || !/^[0-9a-f]{40}$/.test(r))) throw bad('bad_rom_hash', 'romHash must be a SHA-1 (40 hex digits)');
+  if (typeof b !== 'string' || !HEX.test(b))
+    throw bad('bad_build_hash', 'buildHash must be 8-64 lower-case hex digits');
+  if (r !== undefined && (typeof r !== 'string' || !/^[0-9a-f]{40}$/.test(r)))
+    throw bad('bad_rom_hash', 'romHash must be a SHA-1 (40 hex digits)');
   return `${b}:${r ?? '-'}`;
 }
 
@@ -51,7 +54,11 @@ export async function requireSession(ctx: Ctx, req: Request): Promise<Session & 
   return { ...s, token };
 }
 
-export async function renameSession(ctx: Ctx, s: Session & { token: string }, rawName: unknown): Promise<Session> {
+export async function renameSession(
+  ctx: Ctx,
+  s: Session & { token: string },
+  rawName: unknown,
+): Promise<Session> {
   const name = cleanName(rawName, PLAYER_NAME_MAX);
   const next: Session = { ...s, name };
   delete (next as Partial<Session & { token: string }>).token;

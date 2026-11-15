@@ -68,7 +68,7 @@ export function makeContext(over: Partial<Ctx> & { configOverrides?: Partial<Ser
     config: { ...DEFAULT_SERVER_CONFIG, ...over.config, ...over.configOverrides },
     fetch: over.fetch ?? fetch,
     sleep: over.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms))),
-    cache: over.cache ?? new Map(),
+    cache: over.cache ?? new Map<string, { at: number; value: unknown }>(),
   };
 }
 
@@ -79,7 +79,9 @@ export function defaultContext(): Ctx {
   if (!shared) {
     shared = makeContext();
     if (shared.store.kind === 'memory' && process.env.VERCEL_ENV === 'production') {
-      console.warn('[online] UPSTASH_REDIS_REST_URL/TOKEN are unset: using the in-memory store (state is per instance!)');
+      console.warn(
+        '[online] UPSTASH_REDIS_REST_URL/TOKEN are unset: using the in-memory store (state is per instance!)',
+      );
     }
   }
   return shared;

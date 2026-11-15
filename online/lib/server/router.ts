@@ -8,8 +8,25 @@ import { defaultContext, type Ctx } from './context.js';
 import { HttpError, bad, clientIp, errorResponse, json, notFound, readJson } from './http.js';
 import { rateLimit } from './ratelimit.js';
 import {
-  createRoom, currentRoomOf, finishRace, getRoom, heartbeat, joinRoom, kick, leaveRoom, listRooms, memberView,
-  parseListFilter, quickMatch, readRoom, resolveCode, setReady, startRace, transferHost, updateSettings, voteRematch,
+  createRoom,
+  currentRoomOf,
+  finishRace,
+  getRoom,
+  heartbeat,
+  joinRoom,
+  kick,
+  leaveRoom,
+  listRooms,
+  memberView,
+  parseListFilter,
+  quickMatch,
+  readRoom,
+  resolveCode,
+  setReady,
+  startRace,
+  transferHost,
+  updateSettings,
+  voteRematch,
 } from './rooms.js';
 import { createSession, renameSession, requireSession, type Session } from './sessions.js';
 import { pollSignals, sendSignal } from './signal.js';
@@ -19,7 +36,10 @@ export const VERSION = '0.1.0';
 
 function corsHeaders(ctx: Ctx, req: Request): Record<string, string> {
   const origin = req.headers.get('origin');
-  const allowed = (ctx.env.ONLINE_ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const allowed = (ctx.env.ONLINE_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   if (!origin || !allowed.includes(origin)) return {};
   return {
     'access-control-allow-origin': origin,
@@ -64,8 +84,12 @@ async function route(req: Request, ctx: Ctx): Promise<Response> {
 
   if (area === 'health' && m === 'GET') {
     return json({
-      ok: await ctx.store.ping(), version: VERSION, protocolVersion: PROTOCOL_VERSION, store: ctx.store.kind,
-      turnConfigured: turnConfigured(ctx.env), time: ctx.now(),
+      ok: await ctx.store.ping(),
+      version: VERSION,
+      protocolVersion: PROTOCOL_VERSION,
+      store: ctx.store.kind,
+      turnConfigured: turnConfigured(ctx.env),
+      time: ctx.now(),
     });
   }
 
@@ -76,7 +100,8 @@ async function route(req: Request, ctx: Ctx): Promise<Response> {
   if (area === 'session' && a === undefined) {
     if (m === 'POST') return json(await createSession(ctx, req, await body()), 201);
     const s = await auth();
-    if (m === 'GET') return json({ playerId: s.playerId, name: s.name, roomId: await currentRoomOf(ctx, s.playerId) });
+    if (m === 'GET')
+      return json({ playerId: s.playerId, name: s.name, roomId: await currentRoomOf(ctx, s.playerId) });
     if (m === 'PUT') {
       const next = await renameSession(ctx, s, (await body()).name);
       const rid = await currentRoomOf(ctx, s.playerId);
@@ -90,7 +115,9 @@ async function route(req: Request, ctx: Ctx): Promise<Response> {
       if (m === 'GET') {
         const rooms = await listRooms(ctx, parseListFilter(url.searchParams));
         // Browser lists are shared by everyone: let Vercel's CDN absorb refresh storms for a couple of seconds.
-        return json({ rooms }, 200, { 'cache-control': 'public, max-age=0, s-maxage=2, stale-while-revalidate=5' });
+        return json({ rooms }, 200, {
+          'cache-control': 'public, max-age=0, s-maxage=2, stale-while-revalidate=5',
+        });
       }
       if (m === 'POST') return json(room(await createRoom(ctx, await auth(), await body())), 201);
     }
@@ -112,22 +139,33 @@ async function route(req: Request, ctx: Ctx): Promise<Response> {
       if (b === 'match' && m === 'GET') {
         const s = await auth();
         const r = await getRoom(ctx, a);
-        if (!r.members.some((x) => x.playerId === s.playerId)) throw new HttpError(403, 'not_member', 'you are not in this room');
+        if (!r.members.some((x) => x.playerId === s.playerId))
+          throw new HttpError(403, 'not_member', 'you are not in this room');
         return json({ phase: r.phase, raceNo: r.raceNo, match: r.match });
       }
       if (m === 'POST') {
         const s = await auth();
         switch (b) {
-          case 'join': return json(room(await joinRoom(ctx, s, a, { code: (await body()).code })));
-          case 'leave': return json(await leaveRoom(ctx, s, a));
-          case 'ready': return json(room(await setReady(ctx, s, a, await body())));
-          case 'settings': return json(room(await updateSettings(ctx, s, a, await body())));
-          case 'kick': return json(room(await kick(ctx, s, a, await body())));
-          case 'host': return json(room(await transferHost(ctx, s, a, await body())));
-          case 'start': return json(room(await startRace(ctx, s, a)));
-          case 'finish': return json(room(await finishRace(ctx, s, a)));
-          case 'rematch': return json(room(await voteRematch(ctx, s, a)));
-          case 'heartbeat': return json(await heartbeat(ctx, s, a));
+          case 'join':
+            return json(room(await joinRoom(ctx, s, a, { code: (await body()).code })));
+          case 'leave':
+            return json(await leaveRoom(ctx, s, a));
+          case 'ready':
+            return json(room(await setReady(ctx, s, a, await body())));
+          case 'settings':
+            return json(room(await updateSettings(ctx, s, a, await body())));
+          case 'kick':
+            return json(room(await kick(ctx, s, a, await body())));
+          case 'host':
+            return json(room(await transferHost(ctx, s, a, await body())));
+          case 'start':
+            return json(room(await startRace(ctx, s, a)));
+          case 'finish':
+            return json(room(await finishRace(ctx, s, a)));
+          case 'rematch':
+            return json(room(await voteRematch(ctx, s, a)));
+          case 'heartbeat':
+            return json(await heartbeat(ctx, s, a));
         }
       }
     }

@@ -39,7 +39,8 @@ export const EV_AI_TAKEOVER = 1; // seat: human -> drone (race / circuit, docs/1
 export const EV_HUMAN_RETURN = 2; // seat: drone or parked -> human (reconnect)
 export const EV_PARK = 3; // seat: human -> parked, neutral input (battle / stunt drop; owner Q6 still open)
 export const EV_HOST_CHANGE = 4; // seat: the new timeline host (informational; makes migrations visible in the log)
-export type EventType = typeof EV_AI_TAKEOVER | typeof EV_HUMAN_RETURN | typeof EV_PARK | typeof EV_HOST_CHANGE;
+export type EventType =
+  typeof EV_AI_TAKEOVER | typeof EV_HUMAN_RETURN | typeof EV_PARK | typeof EV_HOST_CHANGE;
 
 export interface TimelineEvent {
   type: EventType;

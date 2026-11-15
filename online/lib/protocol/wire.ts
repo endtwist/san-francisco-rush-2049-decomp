@@ -15,7 +15,14 @@
  * Every message: [u8 version][u8 type][body]. All integers big-endian. Ticks are u32. `next` fields carry
  * "last contiguous canonical tick + 1" so that 0 means "nothing yet" without a sign bit.
  */
-import { INPUT_BYTES, MAX_SEATS, PROTOCOL_VERSION, type CanonTick, type EventType, type PackedInput } from './types.js';
+import {
+  INPUT_BYTES,
+  MAX_SEATS,
+  PROTOCOL_VERSION,
+  type CanonTick,
+  type EventType,
+  type PackedInput,
+} from './types.js';
 
 export const MSG_INPUT = 1;
 export const MSG_CANON = 2;
@@ -29,27 +36,75 @@ export const MSG_PING = 9;
 export const MSG_PONG = 10;
 
 /** Peer -> host: this seat's inputs for ticks first..first+count-1, plus its canonical ack. */
-export interface InputMsg { t: typeof MSG_INPUT; seat: number; epoch: number; next: number; first: number; inputs: PackedInput[] }
+export interface InputMsg {
+  t: typeof MSG_INPUT;
+  seat: number;
+  epoch: number;
+  next: number;
+  first: number;
+  inputs: PackedInput[];
+}
 /**
  * Host -> peer (CANON) or peer -> new host (CANON_SYNC): consecutive canonical ticks. `base` is the first
  * tick the sender's epoch finalised: a receiver holding ticks >= base from an older epoch (the losing side
  * of a split) drops them and fetches this epoch's versions.
  */
-export interface CanonMsg { t: typeof MSG_CANON | typeof MSG_CANON_SYNC; epoch: number; base: number; seatCount: number; ticks: CanonTick[] }
+export interface CanonMsg {
+  t: typeof MSG_CANON | typeof MSG_CANON_SYNC;
+  epoch: number;
+  base: number;
+  seatCount: number;
+  ticks: CanonTick[];
+}
 /** Peer -> host: I am here, I hold canonical ticks below `next`. */
-export interface HelloMsg { t: typeof MSG_HELLO; seat: number; epoch: number; next: number }
+export interface HelloMsg {
+  t: typeof MSG_HELLO;
+  seat: number;
+  epoch: number;
+  next: number;
+}
 /** New host -> everyone: I own the timeline from epoch `epoch`; I hold canonical ticks below `next`. */
-export interface HostClaimMsg { t: typeof MSG_HOST_CLAIM; seat: number; epoch: number; next: number }
+export interface HostClaimMsg {
+  t: typeof MSG_HOST_CLAIM;
+  seat: number;
+  epoch: number;
+  next: number;
+}
 /** New host -> peer: send me canonical ticks from..to (inclusive) that I am missing. */
-export interface SyncReqMsg { t: typeof MSG_SYNC_REQ; epoch: number; from: number; to: number }
+export interface SyncReqMsg {
+  t: typeof MSG_SYNC_REQ;
+  epoch: number;
+  from: number;
+  to: number;
+}
 /** Peer -> host: my 64-bit sim hash after tick `tick`. */
-export interface HashMsg { t: typeof MSG_HASH; seat: number; tick: number; hash: bigint }
+export interface HashMsg {
+  t: typeof MSG_HASH;
+  seat: number;
+  tick: number;
+  hash: bigint;
+}
 /** Host -> peers: every vote collected for `tick`; each peer computes the majority itself. */
-export interface VerdictMsg { t: typeof MSG_VERDICT; epoch: number; tick: number; votes: { seat: number; hash: bigint }[] }
-export interface PingMsg { t: typeof MSG_PING; seq: number; t0: number }
-export interface PongMsg { t: typeof MSG_PONG; seq: number; t0: number; hostClock: number }
+export interface VerdictMsg {
+  t: typeof MSG_VERDICT;
+  epoch: number;
+  tick: number;
+  votes: { seat: number; hash: bigint }[];
+}
+export interface PingMsg {
+  t: typeof MSG_PING;
+  seq: number;
+  t0: number;
+}
+export interface PongMsg {
+  t: typeof MSG_PONG;
+  seq: number;
+  t0: number;
+  hostClock: number;
+}
 
-export type Msg = InputMsg | CanonMsg | HelloMsg | HostClaimMsg | SyncReqMsg | HashMsg | VerdictMsg | PingMsg | PongMsg;
+export type Msg =
+  InputMsg | CanonMsg | HelloMsg | HostClaimMsg | SyncReqMsg | HashMsg | VerdictMsg | PingMsg | PongMsg;
 
 export class WireError extends Error {}
 
@@ -68,11 +123,30 @@ class Writer {
     this.buf = nb;
     this.dv = new DataView(nb.buffer);
   }
-  u8(v: number) { this.ensure(1); this.dv.setUint8(this.pos, v); this.pos += 1; }
-  u16(v: number) { this.ensure(2); this.dv.setUint16(this.pos, v); this.pos += 2; }
-  u32(v: number) { this.ensure(4); this.dv.setUint32(this.pos, v >>> 0); this.pos += 4; }
-  f64(v: number) { this.ensure(8); this.dv.setFloat64(this.pos, v); this.pos += 8; }
-  u64(v: bigint) { this.u32(Number((v >> 32n) & 0xffffffffn)); this.u32(Number(v & 0xffffffffn)); }
+  u8(v: number) {
+    this.ensure(1);
+    this.dv.setUint8(this.pos, v);
+    this.pos += 1;
+  }
+  u16(v: number) {
+    this.ensure(2);
+    this.dv.setUint16(this.pos, v);
+    this.pos += 2;
+  }
+  u32(v: number) {
+    this.ensure(4);
+    this.dv.setUint32(this.pos, v >>> 0);
+    this.pos += 4;
+  }
+  f64(v: number) {
+    this.ensure(8);
+    this.dv.setFloat64(this.pos, v);
+    this.pos += 8;
+  }
+  u64(v: bigint) {
+    this.u32(Number((v >> 32n) & 0xffffffffn));
+    this.u32(Number(v & 0xffffffffn));
+  }
   input(p: PackedInput) {
     const b = Math.floor(p / 65536);
     this.ensure(INPUT_BYTES);
@@ -81,7 +155,9 @@ class Writer {
     this.dv.setUint16(this.pos + 3, p & 0xffff);
     this.pos += INPUT_BYTES;
   }
-  done(): Uint8Array { return this.buf.slice(0, this.pos); }
+  done(): Uint8Array {
+    return this.buf.slice(0, this.pos);
+  }
 }
 
 class Reader {
@@ -90,12 +166,38 @@ class Reader {
   constructor(private bytes: Uint8Array) {
     this.dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   }
-  private need(n: number) { if (this.pos + n > this.bytes.length) throw new WireError('truncated message'); }
-  u8() { this.need(1); const v = this.dv.getUint8(this.pos); this.pos += 1; return v; }
-  u16() { this.need(2); const v = this.dv.getUint16(this.pos); this.pos += 2; return v; }
-  u32() { this.need(4); const v = this.dv.getUint32(this.pos); this.pos += 4; return v; }
-  f64() { this.need(8); const v = this.dv.getFloat64(this.pos); this.pos += 8; return v; }
-  u64() { const hi = BigInt(this.u32()); const lo = BigInt(this.u32()); return (hi << 32n) | lo; }
+  private need(n: number) {
+    if (this.pos + n > this.bytes.length) throw new WireError('truncated message');
+  }
+  u8() {
+    this.need(1);
+    const v = this.dv.getUint8(this.pos);
+    this.pos += 1;
+    return v;
+  }
+  u16() {
+    this.need(2);
+    const v = this.dv.getUint16(this.pos);
+    this.pos += 2;
+    return v;
+  }
+  u32() {
+    this.need(4);
+    const v = this.dv.getUint32(this.pos);
+    this.pos += 4;
+    return v;
+  }
+  f64() {
+    this.need(8);
+    const v = this.dv.getFloat64(this.pos);
+    this.pos += 8;
+    return v;
+  }
+  u64() {
+    const hi = BigInt(this.u32());
+    const lo = BigInt(this.u32());
+    return (hi << 32n) | lo;
+  }
   input(): PackedInput {
     this.need(INPUT_BYTES);
     const b = (this.dv.getUint8(this.pos) << 16) | this.dv.getUint16(this.pos + 1);
@@ -103,7 +205,9 @@ class Reader {
     this.pos += INPUT_BYTES;
     return b * 65536 + xy;
   }
-  end() { if (this.pos !== this.bytes.length) throw new WireError('trailing bytes'); }
+  end() {
+    if (this.pos !== this.bytes.length) throw new WireError('trailing bytes');
+  }
 }
 
 function seat(v: number): number {
@@ -122,7 +226,10 @@ function writeTicks(w: Writer, seatCount: number, ticks: CanonTick[]) {
     if (t.inputs.length !== seatCount) throw new WireError('input count != seat count');
     w.u16(t.substituted & 0xffff);
     w.u8(t.events.length);
-    for (const e of t.events) { w.u8(e.type); w.u8(e.seat); }
+    for (const e of t.events) {
+      w.u8(e.type);
+      w.u8(e.seat);
+    }
     for (const p of t.inputs) w.input(p);
   }
 }
@@ -156,32 +263,52 @@ export function encode(m: Msg): Uint8Array {
   switch (m.t) {
     case MSG_INPUT:
       if (m.inputs.length > 255) throw new WireError('too many inputs');
-      w.u8(m.seat); w.u16(m.epoch); w.u32(m.next); w.u32(m.first); w.u8(m.inputs.length);
+      w.u8(m.seat);
+      w.u16(m.epoch);
+      w.u32(m.next);
+      w.u32(m.first);
+      w.u8(m.inputs.length);
       for (const p of m.inputs) w.input(p);
       break;
     case MSG_CANON:
     case MSG_CANON_SYNC:
-      w.u16(m.epoch); w.u32(m.base); writeTicks(w, m.seatCount, m.ticks);
+      w.u16(m.epoch);
+      w.u32(m.base);
+      writeTicks(w, m.seatCount, m.ticks);
       break;
     case MSG_HELLO:
     case MSG_HOST_CLAIM:
-      w.u8(m.seat); w.u16(m.epoch); w.u32(m.next);
+      w.u8(m.seat);
+      w.u16(m.epoch);
+      w.u32(m.next);
       break;
     case MSG_SYNC_REQ:
-      w.u16(m.epoch); w.u32(m.from); w.u32(m.to);
+      w.u16(m.epoch);
+      w.u32(m.from);
+      w.u32(m.to);
       break;
     case MSG_HASH:
-      w.u8(m.seat); w.u32(m.tick); w.u64(m.hash);
+      w.u8(m.seat);
+      w.u32(m.tick);
+      w.u64(m.hash);
       break;
     case MSG_VERDICT:
-      w.u16(m.epoch); w.u32(m.tick); w.u8(m.votes.length);
-      for (const v of m.votes) { w.u8(v.seat); w.u64(v.hash); }
+      w.u16(m.epoch);
+      w.u32(m.tick);
+      w.u8(m.votes.length);
+      for (const v of m.votes) {
+        w.u8(v.seat);
+        w.u64(v.hash);
+      }
       break;
     case MSG_PING:
-      w.u32(m.seq); w.f64(m.t0);
+      w.u32(m.seq);
+      w.f64(m.t0);
       break;
     case MSG_PONG:
-      w.u32(m.seq); w.f64(m.t0); w.f64(m.hostClock);
+      w.u32(m.seq);
+      w.f64(m.t0);
+      w.f64(m.hostClock);
       break;
   }
   return w.done();
@@ -196,7 +323,11 @@ export function decode(bytes: Uint8Array): Msg {
   let m: Msg;
   switch (t) {
     case MSG_INPUT: {
-      const s = seat(r.u8()); const epoch = r.u16(); const next = r.u32(); const first = r.u32(); const n = r.u8();
+      const s = seat(r.u8());
+      const epoch = r.u16();
+      const next = r.u32();
+      const first = r.u32();
+      const n = r.u8();
       const inputs: PackedInput[] = [];
       for (let i = 0; i < n; i++) inputs.push(r.input());
       m = { t, seat: s, epoch, next, first, inputs };
@@ -221,7 +352,9 @@ export function decode(bytes: Uint8Array): Msg {
       m = { t, seat: seat(r.u8()), tick: r.u32(), hash: r.u64() };
       break;
     case MSG_VERDICT: {
-      const epoch = r.u16(); const tick = r.u32(); const n = r.u8();
+      const epoch = r.u16();
+      const tick = r.u32();
+      const n = r.u8();
       const votes = [];
       for (let i = 0; i < n; i++) votes.push({ seat: seat(r.u8()), hash: r.u64() });
       m = { t, epoch, tick, votes };
