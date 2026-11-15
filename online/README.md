@@ -17,9 +17,8 @@ It follows the owner's decisions (docs/101 sec. 8 and the later sections):
   are in the protocol library.
 - TURN comes from Cloudflare Realtime TURN. A function mints short-lived credentials, and the account key exists
   only in env vars.
-- No ROM is needed by players: the web build ships the game's extracted resources (owner decision 2026-11-14,
-  docs/101). The lobby server stores no game data; peers only exchange an optional build **hash** to check they
-  run the same build.
+- The lobby server stores no game data; peers only exchange an optional build **hash** to check they run the
+  same build.
 
 ```
  browser (game + TS host)                     Vercel (stateless)                     Upstash Redis
