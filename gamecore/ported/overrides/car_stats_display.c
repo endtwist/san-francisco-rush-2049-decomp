@@ -18,7 +18,23 @@ f32 pp_get_time(void)
     }
 }
 
-/* The body of car_stats_display @ 0x800D197C with the varargs words given as an array
+static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32 *va);
+
+/* car_stats_display @ 0x800D197C (hand fix of the port.py body: real varargs) */
+u32 pp_car_stats_display(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...)
+{
+    u32 va[PP_MAXARGS];
+    s32 i, n = _a_nargs < 0 ? 0 : (_a_nargs > PP_MAXARGS - 5 ? PP_MAXARGS - 5 : _a_nargs);
+    va_list ap;
+    va_start(ap, _a_nargs);
+    for (i = 0; i < n; i++)
+        va[i] = va_arg(ap, u32);
+    va_end(ap);
+    return cs_body(type, delay, func, data, _a_nargs > n ? n : _a_nargs, va);
+}
+
+/* (placed between pp_car_stats_display and its thunk so tools/port/mutgate.py measures it: the thunk calls it
+ * directly; docs/118) The body of car_stats_display @ 0x800D197C with the varargs words given as an array
  * (va[i] = the caller's (6+i)-th argument word, the o32 stack word at entry sp+0x14+4i). */
 static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32 *va)
 {
@@ -45,19 +61,6 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     (handle = (u32)(pp_ld_u32((e + 8 /*Event.handle*/))));
     ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x80142728u)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(0))));
     return handle;
-}
-
-/* car_stats_display @ 0x800D197C (hand fix of the port.py body: real varargs) */
-u32 pp_car_stats_display(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...)
-{
-    u32 va[PP_MAXARGS];
-    s32 i, n = _a_nargs < 0 ? 0 : (_a_nargs > PP_MAXARGS - 5 ? PP_MAXARGS - 5 : _a_nargs);
-    va_list ap;
-    va_start(ap, _a_nargs);
-    for (i = 0; i < n; i++)
-        va[i] = va_arg(ap, u32);
-    va_end(ap);
-    return cs_body(type, delay, func, data, _a_nargs > n ? n : _a_nargs, va);
 }
 
 PPRet pp_thunk_car_stats_display(const PPArg *a)
