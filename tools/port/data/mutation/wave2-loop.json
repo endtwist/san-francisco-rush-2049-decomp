@@ -537,11 +537,11 @@
 "code_lines": 88,
 "equivalent": 0,
 "executed_lines": 82,
-"killed": 6,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 64: SURVIVED",
 "' + ' -> ' - ' line 72: killed",
-"' + ' -> ' - ' line 39: SURVIVED",
+"' + ' -> ' - ' line 39: killed",
 "' + ' -> ' - ' line 96: killed",
 "' + ' -> ' - ' line 45: killed",
 "' + ' -> ' - ' line 46: killed",
@@ -767,28 +767,28 @@
 "func_800F0F44": {
 "code_lines": 53,
 "equivalent": 0,
-"executed_lines": 35,
-"killed": 5,
+"executed_lines": 41,
+"killed": 6,
 "log": [
-"' + ' -> ' - ' line 27: killed",
-"' + ' -> ' - ' line 34: SURVIVED",
-"' + ' -> ' - ' line 29: killed",
-"' != ' -> ' == ' line 45: killed",
-"' + ' -> ' - ' line 32: killed",
-"' + ' -> ' - ' line 20: killed",
-"' == ' -> ' != ' line 43: SURVIVED",
-"' + ' -> ' - ' line 23: SURVIVED"
+"' + ' -> ' - ' line 27: SURVIVED",
+"' != ' -> ' == ' line 49: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 54: SURVIVED",
+"' + ' -> ' - ' line 46: killed",
+"' + ' -> ' - ' line 41: killed",
+"' + ' -> ' - ' line 25: killed",
+"' + ' -> ' - ' line 36: killed",
+"' + ' -> ' - ' line 30: killed"
 ],
 "mutants": 8,
-"sites_executed": 32,
+"sites_executed": 41,
 "sites_total": 78,
-"src": "gamecore/wave2/loop/gen/func_800F0F44.c",
-"src_sha": "dca21c622d28911b6d9ac47492e881b1b4c885404ee328f1e02b8ab9ad87d8b8"
+"src": "gamecore/wave2/loop/overrides/func_800F0F44.c",
+"src_sha": "7fb1701ac05848aa8baea89ab7e3a5a7bffe96dedd28ad8cf4ca011b854f9a17"
 },
 "func_800F1210": {
 "code_lines": 127,
 "equivalent": 0,
-"executed_lines": 124,
+"executed_lines": 127,
 "killed": 7,
 "log": [
 "' != ' -> ' == ' line 91: SURVIVED",
@@ -801,7 +801,7 @@
 "' != ' -> ' == ' line 74: killed"
 ],
 "mutants": 8,
-"sites_executed": 62,
+"sites_executed": 63,
 "sites_total": 66,
 "src": "gamecore/wave2/loop/overrides/func_800F1210.c",
 "src_sha": "5f5c58b4716c2ee39e69f660216a5797bf486a8815ab0e1c4144f844199f31a0"
@@ -894,14 +894,14 @@
 "code_lines": 91,
 "equivalent": 0,
 "executed_lines": 90,
-"killed": 6,
+"killed": 8,
 "log": [
 "' + ' -> ' - ' line 25: killed",
 "' == ' -> ' != ' line 66: killed",
 "' == ' -> ' != ' line 103: killed",
-"' + ' -> ' - ' line 41: SURVIVED",
+"' + ' -> ' - ' line 41: killed",
 "' - ' -> ' + ' line 53: killed",
-"' != ' -> ' == ' line 51: SURVIVED",
+"' != ' -> ' == ' line 51: killed",
 "' + ' -> ' - ' line 76: killed",
 "' - ' -> ' + ' line 82: killed"
 ],

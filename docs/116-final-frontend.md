@@ -30,7 +30,7 @@ equivalent survivors in `tools/port/data/mutation/equivalent_manual.tsv`; new ex
 
 ## 2. Front-end overlay ports (fe10 / boot oracles)
 
-The 16 ovl1 rows (front-end overlay, image A). Ported from the disassembly where UNPORTED, validated on the fe10
+The 16 ovl1 rows (all 16 reach V3; the 12 UNPORTED ones are ported and registered) (front-end overlay, image A). Ported from the disassembly where UNPORTED, validated on the fe10
 oracle (`gamecore/frontend/test_fe10.sh`; the players-screen functions on the boot oracle `gamecore/boot/test.sh`),
 and registered in production through lists that `gamecore/ported/hand/playthru_adapters.c` already registers
 (`fe10_ptpak_validated`, `fe10_ptcir_validated`, `fe10_ptpg_validated`, `fe10_ptcird_entries`) or the boot front-end
@@ -55,7 +55,7 @@ runs every mutant).
 | `fe_records_p11` | 0x803AB5FC | pgp11 | 32/32 | 19/20 = 95.0% (6 HWONLY) | 46/52 = 88.5% | V3 |
 | `fe_records_p12` | 0x803AAF0C | pgp12 | 20/20 | 30/30 | 54/60 = 90.0% | V3 |
 | `fe_players_name` | 0x803968C0 | fe_pl_name (boot oracle) | 317/317 | 95/96 = 99.0% | 196/208 = 94.2% (every mutant, mutate_boot; 1 equivalent) | V3 |
-@@E8C@@
+| `fe_players_car` | 0x80395E8C | fe_pl_car (boot oracle) | 563/563 | 189/192 = 98.4% | 196/219 = 89.5% (every mutant, mutate_boot; 3 equivalent) | V3 |
 
 Harness changes made on the way (no port bug in this group): `mutate_fe10.py` keyed its object cache on
 `oracle_fe10.c` only, not on the target tables it includes, so a newly added target ran a stale oracle (every mutant
@@ -67,11 +67,58 @@ must be present in a worktree for `test_fe10.sh` to run (symlinked from the main
 
 ## 3. Port bugs found and fixed
 
-@@BUGS@@
+Three port bugs, all on paths no captured state reaches (found by designed lines whose ROM run was clean while the
+port disagreed), each fixed with a hand override and confirmed PASS afterwards:
+
+1. **func_800CBF2C 0x800CBF2C** (wave 1, menu item activate; `gamecore/ported/overrides/func_800CBF2C.c`). The final
+   copy of the select path stores `*(o->h36)` at `(*(o->h40)) + 76` (0x800CC018 `lw t9, 36(s2)`, 0x800CC020
+   `lw t6, 0(t9)`, 0x800CC028 `sw t6, 76(t8)`); the decomp source (menu_cc040 group) dereferenced the source once more,
+   `**(o->h36)`. The designed lines with select set and a slot record FAILed by 4 bytes at `*(h40) + 76`. The same
+   source text is in the static copy inside the unvalidated wave-2 draft `gamecore/wave2/ui/unvalidated/func_800CC040.c`
+   (not production, not in this scope; it needs the same fix when that draft is worked on). Registered as an
+   override (`gen/registry.c`, `gen/sources.mk`, `gen/manifest.json` edited exactly as `tools/port/regen.sh` writes
+   them; a full regen was not committed because it also moved 50 unrelated generated files between subsystem
+   directories, which would have dropped their mutation archive entries).
+2. **credits_screen 0x800D6698** (wave 2 / ui; `gamecore/wave2/ui/overrides/credits_screen.c`, copied to
+   `gen/`). The near-miss source called the message-slot allocator func_80091B00 a second time at the top of the
+   `if (0x8011062C)` arm; the ROM calls it once (0x800D66B8) and the arm starts with the record loop (0x800D6700).
+   Designed lines with the pending flag set (os=1) FAILed by 1-3 bytes at 0x80142DF0..F3 (a second slot marked used).
+3. **func_800F0F44 0x800F0F44** (wave 2 / loop; `gamecore/wave2/loop/overrides/func_800F0F44.c`). The ghost-list
+   match loop: the ROM uses R = `**0x8014A160` (0x800F0F48 / 0x800F0F64) and reads each entry's record through
+   `*(q)` (0x800F1064 `lw v1, 0(v0)`: id at +16, name at +18); the port read `*0x8014A160` and `q + 16` / `q + 18`.
+   The list head 0x80152028 is 0 in every dump, so only a designed 7-node list in free RDRAM reaches the loop.
+
+Harness findings: the wave-1 capture map file (`gamecore/ported/test/capture_maps.txt`, generated) has no entry for
+0x800CBF2C, so a `capture func_800CBF2C` line without an explicit `args=s1,s0,s3` FAILs (the C side read a0..a2);
+the lines carry the map explicitly. The wave-2 world part has no libultra stub list (`os_stubs.txt`), so `os=1` /
+`entryos` lines cannot be used there.
 
 ## 4. Exclusions
 
-@@EXCL@@
+**HWONLY rows added** (`tools/port/data/hwonly.tsv`, method `written`, each with its proof in the row):
+
+| function | outcome(s) | class |
+|---|---|---|
+| func_800F769C | 0x800F79E0 taken | constant trip count 1 (the StatsD loop, end = start + 24) |
+| func_80105480 | 0x801055F0 / 0x80105610 fallthrough | value-range fix-ups (class (a)): fp in [0, 22] from the pure string-length helper and the clamp, so s6 = fp + 1 and 6 * (s6 >> 1) are never negative |
+| func_80105480 | 0x801056B4 / 0x801056C4 fallthrough, 0x801056CC both | divide checks of a divisor range-limited on every path (the division runs only when fp > 0: s6 in [1, 11]) |
+| func_800D9058 | 0x800D9108 / 0x800D9124 / 0x800D9140 fallthrough, 0x800D9118 / 0x800D9134 / 0x800D914C taken | constant-trip loop unrolled 4x (a0 = 0, 4, 8 only): tests of a0 against 5 / 6 / 7 and of the flag they set |
+| func_8010A8D0 | 0x8010AA48 fallthrough | value-range fix-up of a `lbu` value (class (a)) |
+| func_8010A8D0 | 0x8010AAA0 taken | jump-table range guard on the counter of a constant-trip 14-row loop |
+| func_8010AEAC | 0x8010B0AC taken | the same guard / loop shape |
+| fe10 / boot rows | 34 rows of the fork group (sec. 2) | trap checks of guarded divisors, constant-trip loop bound tests, jump-table guards, constant divisors |
+
+**Reviewed equivalent survivors** (`tools/port/data/mutation/equivalent_manual.tsv`, reason per row):
+results_screen_update (2: the argument of the EMPTY callee 0x800BF01C), func_800B4FB0 (`>` -> `>=` at n == 0: only a
+dead local changes), func_800F42C8 (2: u8 -> s8 of a value whose low 1 / 3 bits the bit writer 0x800DC1AC stores),
+func_800F0674 (2: a byte >= 0x80 is outside [A-Z0-9] under either reading; op[0] is always alphanumeric where it is
+compared), fe_car_stats (8, sec. 2).
+
+**Proposed, not applied** (`tools/port/data/hwonly_proposed.tsv`, method `proposed-dataflow`): 6 outcomes of
+func_800F0674 ruled out by the function's own preceding code (a scan loop's exit condition makes the next compare
+equal; a countdown set to 0 just before its first test; a pointer that has advanced past its saved copy). This is not
+one of the approved classes (constant callers, callee guarantees, constant-trip loops, ...), so it is an owner
+question; func_800F0674 is at 88.5 % of its outcomes without it.
 
 ## 5. Per function, before -> after
 
