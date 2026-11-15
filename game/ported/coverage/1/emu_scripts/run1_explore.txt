@@ -1,0 +1,20 @@
+# explore: track select savestate -> A (track) -> A (car) -> race load + countdown
+5 load /tmp/m64-cov1/states/tracksel.st
+40 shot s0
+60 btn 80
+68 btn 0
+120 shot s1
+140 btn 80
+148 btn 0
+200 shot s2
+220 btn 80
+228 btn 0
+300 shot s3
+400 shot s4
+500 shot s5
+600 shot s6
+700 shot s7
+800 shot s8
+900 shot s9
+1000 shot s10
+1010 quit

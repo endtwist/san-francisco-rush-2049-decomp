@@ -1,0 +1,980 @@
+{
+ "RaceStateMachine_Update": {
+  "body_lines": 150,
+  "cases": 40,
+  "executed_lines": 123,
+  "killed": 4,
+  "log": [
+   "line 51: ' * ' -> ' + ': killed",
+   "line 140: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 70: '(0)' -> '(1)': killed",
+   "line 50: ' + ' -> ' - ': SURVIVED",
+   "line 65: ' + ' -> ' - ': killed",
+   "line 56: ' * ' -> ' + ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 68,
+  "source": "gamecore/wave2/loop/overrides/RaceStateMachine_Update.c"
+ },
+ "arb_rate_set": {
+  "body_lines": 23,
+  "cases": 8,
+  "executed_lines": 21,
+  "killed": 4,
+  "log": [
+   "line 23: '(1)' -> '(2)': killed",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 32: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 24: '(1)' -> '(2)': killed",
+   "line 30: ' + ' -> ' - ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 93,
+  "source": "gamecore/wave2/loop/gen/arb_rate_set.c"
+ },
+ "debug_stats": {
+  "body_lines": 51,
+  "cases": 6,
+  "executed_lines": 15,
+  "killed": 1,
+  "log": [
+   "line 29: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 29: ' && ' -> ' || ': killed",
+   "line 19: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 37: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 29: '(8)' -> '(9)': SURVIVED",
+   "line 29: '(0)' -> '(1)': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 6,
+  "source": "gamecore/wave2/loop/gen/debug_stats.c"
+ },
+ "entity_iterate": {
+  "body_lines": 24,
+  "cases": 30,
+  "executed_lines": 18,
+  "killed": 4,
+  "log": [
+   "line 28: ' + ' -> ' - ': SURVIVED",
+   "line 31: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 27: ' + 4)' -> ' + 8)': killed",
+   "line 23: ' + ' -> ' - ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 44,
+  "source": "gamecore/wave2/loop/overrides/entity_iterate.c"
+ },
+ "entity_process_main": {
+  "body_lines": 113,
+  "cases": 8,
+  "executed_lines": 31,
+  "killed": 2,
+  "log": [
+   "line 37: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 39: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 41: '(0)' -> '(1)': killed",
+   "line 26: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 39: ' + ' -> ' - ': killed",
+   "line 39: ' + 6 /*Visual.objnum*/)' -> ' + 10 /*Visual.objnum*/)': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 25,
+  "source": "gamecore/wave2/loop/gen/entity_process_main.c"
+ },
+ "fp_call_wrapper": {
+  "body_lines": 7,
+  "cases": 40,
+  "executed_lines": 5,
+  "killed": 1,
+  "log": [
+   "line 16: '(0)' -> '(1)': killed"
+  ],
+  "mutants": 1,
+  "sites_on_executed": 1,
+  "source": "gamecore/wave2/loop/gen/fp_call_wrapper.c"
+ },
+ "func_8008AD6C": {
+  "body_lines": 21,
+  "cases": 8,
+  "executed_lines": 10,
+  "killed": 3,
+  "log": [
+   "line 23: ' == ' -> ' != ': killed",
+   "line 23: ' || ' -> ' && ': SURVIVED",
+   "line 23: '(100663296)' -> '(100663297)': SURVIVED",
+   "line 18: ' == ' -> ' != ': killed",
+   "line 23: '(117440512)' -> '(117440513)': SURVIVED",
+   "line 23: ' == ' -> ' != ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 7,
+  "source": "gamecore/wave2/loop/gen/func_8008AD6C.c"
+ },
+ "func_80090308": {
+  "body_lines": 74,
+  "cases": 8,
+  "executed_lines": 70,
+  "killed": 4,
+  "log": [
+   "line 39: ' + ' -> ' - ': SURVIVED",
+   "line 46: ' + ' -> ' - ': killed",
+   "line 65: ' + ' -> ' - ': killed",
+   "line 45: ' + ' -> ' - ': SURVIVED",
+   "line 39: '(0)' -> '(1)': killed",
+   "line 54: ' + 0 /*Handle.half*/)' -> ' + 4 /*Handle.half*/)': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 314,
+  "source": "gamecore/wave2/loop/gen/func_80090308.c"
+ },
+ "func_80096CA8": {
+  "body_lines": 108,
+  "cases": 40,
+  "executed_lines": 83,
+  "killed": 4,
+  "log": [
+   "line 78: ' + ' -> ' - ': killed",
+   "line 91: ' < ' -> ' <= ': killed",
+   "line 38: ' == ' -> ' != ': SURVIVED",
+   "line 75: ' + ' -> ' - ': killed",
+   "line 107: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 87: ' < ' -> ' <= ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 155,
+  "source": "gamecore/wave2/loop/gen/func_80096CA8.c"
+ },
+ "func_80097164": {
+  "body_lines": 64,
+  "cases": 21,
+  "executed_lines": 43,
+  "killed": 4,
+  "log": [
+   "line 29: ' + ' -> ' - ': killed",
+   "line 70: '(1)' -> '(2)': SURVIVED",
+   "line 72: ' * ' -> ' + ': SURVIVED",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 48: ' == ' -> ' != ': killed",
+   "line 28: ' * ' -> ' + ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 42,
+  "source": "gamecore/wave2/loop/gen/func_80097164.c"
+ },
+ "func_800979A0": {
+  "body_lines": 20,
+  "cases": 8,
+  "executed_lines": 9,
+  "killed": 2,
+  "log": [
+   "line 17: ' == ' -> ' != ': SURVIVED",
+   "line 19: ' == ' -> ' != ': killed",
+   "line 19: ' != ' -> ' == ': killed",
+   "line 17: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 19: ' || ' -> ' && ': SURVIVED"
+  ],
+  "mutants": 5,
+  "sites_on_executed": 5,
+  "source": "gamecore/wave2/loop/gen/func_800979A0.c"
+ },
+ "func_800988D8": {
+  "body_lines": 97,
+  "cases": 36,
+  "executed_lines": 88,
+  "killed": 2,
+  "log": [
+   "line 90: ' + ' -> ' - ': killed",
+   "line 91: '(52)' -> '(53)': killed",
+   "line 38: '(16)' -> '(17)': SURVIVED",
+   "line 39: ' * ' -> ' + ': SURVIVED",
+   "line 32: '(0)' -> '(1)': SURVIVED",
+   "line 78: ' * ' -> ' + ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 81,
+  "source": "gamecore/wave2/loop/gen/func_800988D8.c"
+ },
+ "func_80098FB8": {
+  "body_lines": 78,
+  "cases": 8,
+  "executed_lines": 58,
+  "killed": 2,
+  "log": [
+   "line 79: ' + ' -> ' - ': SURVIVED",
+   "line 69: ' == ' -> ' != ': killed",
+   "line 23: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 27: '(1)' -> '(2)': SURVIVED",
+   "line 27: '(0)' -> '(1)': killed",
+   "line 81: '(0)' -> '(1)': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 69,
+  "source": "gamecore/wave2/loop/overrides/func_80098FB8.c"
+ },
+ "func_8009F058": {
+  "body_lines": 599,
+  "cases": 8,
+  "executed_lines": 152,
+  "killed": 3,
+  "log": [
+   "line 114: ' - ' -> ' + ': killed",
+   "line 33: ' + ' -> ' - ': killed",
+   "line 53: '(12)' -> '(13)': SURVIVED",
+   "line 32: ' + ' -> ' - ': SURVIVED",
+   "line 165: '(8)' -> '(9)': SURVIVED",
+   "line 70: ' - ' -> ' + ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 703,
+  "source": "gamecore/wave2/loop/gen/func_8009F058.c"
+ },
+ "func_800A3640": {
+  "body_lines": 31,
+  "cases": 40,
+  "executed_lines": 23,
+  "killed": 3,
+  "log": [
+   "line 25: '(0)' -> '(1)': killed",
+   "line 37: ' + 16 /*Object.list*/)' -> ' + 20 /*Object.list*/)': killed",
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 30: '(0)' -> '(1)': killed",
+   "line 24: ' + 0 /*Object.next*/)' -> ' + 4 /*Object.next*/)': SURVIVED",
+   "line 24: ' + ' -> ' - ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 29,
+  "source": "gamecore/wave2/loop/gen/func_800A3640.c"
+ },
+ "func_800A5A40": {
+  "body_lines": 19,
+  "cases": 8,
+  "executed_lines": 17,
+  "killed": 4,
+  "log": [
+   "line 26: '(0)' -> '(1)': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 27: ' + 0 /*Bounds.value*/)' -> ' + 4 /*Bounds.value*/)': killed",
+   "line 25: ' + ' -> ' - ': SURVIVED",
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 26: ' + 4 /*Record.bounds*/)' -> ' + 8 /*Record.bounds*/)': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 35,
+  "source": "gamecore/wave2/loop/gen/func_800A5A40.c"
+ },
+ "func_800A79F4": {
+  "body_lines": 61,
+  "cases": 8,
+  "executed_lines": 56,
+  "killed": 4,
+  "log": [
+   "line 44: ' + ' -> ' - ': SURVIVED",
+   "line 62: ' + ' -> ' - ': killed",
+   "line 47: ' + 1)' -> ' + 5)': killed",
+   "line 24: ' > ' -> ' >= ': SURVIVED",
+   "line 31: ' + ' -> ' - ': killed",
+   "line 66: ' + 21 /*PadConfig_s.unk15*/)' -> ' + 25 /*PadConfig_s.unk15*/)': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 59,
+  "source": "gamecore/wave2/loop/gen/func_800A79F4.c"
+ },
+ "func_800B4FB0": {
+  "body_lines": 75,
+  "cases": 8,
+  "executed_lines": 40,
+  "killed": 5,
+  "log": [
+   "line 67: ' - ' -> ' + ': killed",
+   "line 63: ' < ' -> ' <= ': SURVIVED",
+   "line 51: ' == ' -> ' != ': killed",
+   "line 111: ' - ' -> ' + ': killed",
+   "line 57: ' + ' -> ' - ': killed",
+   "line 111: ' - ' -> ' + ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 40,
+  "source": "gamecore/wave2/loop/overrides/func_800B4FB0.c"
+ },
+ "func_800B5688": {
+  "body_lines": 37,
+  "cases": 40,
+  "executed_lines": 27,
+  "killed": 4,
+  "log": [
+   "line 26: ' * ' -> ' + ': killed",
+   "line 34: ' != ' -> ' == ': SURVIVED",
+   "line 32: ' * ' -> ' + ': killed",
+   "line 26: '(4)' -> '(5)': killed",
+   "line 19: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 45: '(0)' -> '(1)': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 16,
+  "source": "gamecore/wave2/loop/gen/func_800B5688.c"
+ },
+ "func_800B9740": {
+  "body_lines": 41,
+  "cases": 8,
+  "executed_lines": 28,
+  "killed": 5,
+  "log": [
+   "line 28: '(1)' -> '(2)': killed",
+   "line 46: ' < ' -> ' <= ': SURVIVED",
+   "line 22: '(2)' -> '(3)': killed",
+   "line 22: '(32767)' -> '(32768)': killed",
+   "line 44: '(0)' -> '(1)': killed",
+   "line 46: ' + ' -> ' - ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 60,
+  "source": "gamecore/wave2/loop/gen/func_800B9740.c"
+ },
+ "func_800C813C": {
+  "body_lines": 151,
+  "cases": 8,
+  "executed_lines": 38,
+  "killed": 1,
+  "log": [
+   "line 158: ' != ' -> ' == ': SURVIVED",
+   "line 46: ' && ' -> ' || ': SURVIVED",
+   "line 46: ' != ' -> ' == ': SURVIVED",
+   "line 36: ' >= ' -> ' > ': SURVIVED",
+   "line 46: ' + ' -> ' - ': killed",
+   "line 46: ' == ' -> ' != ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 38,
+  "source": "gamecore/wave2/loop/gen/func_800C813C.c"
+ },
+ "func_800D11BC": {
+  "body_lines": 18,
+  "cases": 8,
+  "executed_lines": 16,
+  "killed": 5,
+  "log": [
+   "line 19: ' + ' -> ' - ': killed",
+   "line 22: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 27: ' + ' -> ' - ': SURVIVED",
+   "line 22: '(1836)' -> '(1837)': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 25,
+  "source": "gamecore/wave2/loop/gen/func_800D11BC.c"
+ },
+ "func_800D5A04": {
+  "body_lines": 41,
+  "cases": 40,
+  "executed_lines": 33,
+  "killed": 3,
+  "log": [
+   "line 36: '(0)' -> '(1)': SURVIVED",
+   "line 36: '(0)' -> '(1)': SURVIVED",
+   "line 44: '(1)' -> '(2)': killed",
+   "line 30: '(0)' -> '(1)': killed",
+   "line 27: ' + 1990 /*Vehicle2056.resource*/)' -> ' + 1994 /*Vehicle2056.resource*/)': SURVIVED",
+   "line 27: ' + ' -> ' - ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 23,
+  "source": "gamecore/wave2/loop/gen/func_800D5A04.c"
+ },
+ "func_800D6160": {
+  "body_lines": 35,
+  "cases": 8,
+  "executed_lines": 20,
+  "killed": 5,
+  "log": [
+   "line 38: '(0)' -> '(1)': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 38: '0x1.4000000000000p+3f' -> '(0x1.4000000000000p+3f * 1.0001f)': killed",
+   "line 20: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 39: ' * ' -> ' + ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 17,
+  "source": "gamecore/wave2/loop/gen/func_800D6160.c"
+ },
+ "func_800D63EC": {
+  "body_lines": 31,
+  "cases": 8,
+  "executed_lines": 28,
+  "killed": 3,
+  "log": [
+   "line 26: ' + ' -> ' - ': SURVIVED",
+   "line 27: ' + ' -> ' - ': SURVIVED",
+   "line 29: ' + ' -> ' - ': SURVIVED",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 35: ' + 4 /*Vec3.y*/)' -> ' + 8 /*Vec3.y*/)': killed",
+   "line 34: ' + 0 /*Vec3.x*/)' -> ' + 4 /*Vec3.x*/)': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 90,
+  "source": "gamecore/wave2/loop/gen/func_800D63EC.c"
+ },
+ "func_800D6530": {
+  "body_lines": 18,
+  "cases": 19,
+  "executed_lines": 16,
+  "killed": 6,
+  "log": [
+   "line 21: ' + 0 /*.fields*/)' -> ' + 4 /*.fields*/)': killed",
+   "line 19: ' < ' -> ' <= ': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 21: '(0)' -> '(1)': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 24: ' + ' -> ' - ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 21,
+  "source": "gamecore/wave2/loop/gen/func_800D6530.c"
+ },
+ "func_800D6914": {
+  "body_lines": 90,
+  "cases": 38,
+  "executed_lines": 82,
+  "killed": 2,
+  "log": [
+   "line 86: ' * ' -> ' + ': SURVIVED",
+   "line 31: ' + ' -> ' - ': SURVIVED",
+   "line 51: ' * ' -> ' + ': killed",
+   "line 52: '0x1.6800000000000p+7f' -> '(0x1.6800000000000p+7f * 1.0001f)': SURVIVED",
+   "line 82: ' < ' -> ' <= ': SURVIVED",
+   "line 60: ' + ' -> ' - ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 415,
+  "source": "gamecore/wave2/loop/gen/func_800D6914.c"
+ },
+ "func_800D7634": {
+  "body_lines": 246,
+  "cases": 8,
+  "executed_lines": 57,
+  "killed": 1,
+  "log": [
+   "line 46: ' * ' -> ' + ': SURVIVED",
+   "line 45: ' * ' -> ' + ': SURVIVED",
+   "line 44: ' * ' -> ' + ': SURVIVED",
+   "line 47: '(4)' -> '(5)': SURVIVED",
+   "line 49: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 228: ' + ' -> ' - ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 29,
+  "source": "gamecore/wave2/loop/gen/func_800D7634.c"
+ },
+ "func_800DA0BC": {
+  "body_lines": 41,
+  "cases": 8,
+  "executed_lines": 31,
+  "killed": 4,
+  "log": [
+   "line 37: ' * ' -> ' + ': killed",
+   "line 44: ' * ' -> ' + ': killed",
+   "line 22: '(0)' -> '(1)': SURVIVED",
+   "line 37: ' + ' -> ' - ': killed",
+   "line 38: '(4)' -> '(5)': SURVIVED",
+   "line 44: ' + ' -> ' - ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 15,
+  "source": "gamecore/wave2/loop/gen/func_800DA0BC.c"
+ },
+ "func_800DB1E0": {
+  "body_lines": 91,
+  "cases": 8,
+  "executed_lines": 30,
+  "killed": 1,
+  "log": [
+   "line 64: ' < ' -> ' <= ': SURVIVED",
+   "line 65: ' < ' -> ' <= ': SURVIVED",
+   "line 92: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 92: ' == ' -> ' != ': killed",
+   "line 98: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 33: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 28,
+  "source": "gamecore/wave2/loop/overrides/func_800DB1E0.c"
+ },
+ "func_800DE45C": {
+  "body_lines": 90,
+  "cases": 8,
+  "executed_lines": 88,
+  "killed": 4,
+  "log": [
+   "line 18: ' + 1 /*Config76.state*/)' -> ' + 5 /*Config76.state*/)': killed",
+   "line 73: '(39)' -> '(40)': killed",
+   "line 31: ' + ' -> ' - ': SURVIVED",
+   "line 44: ' * ' -> ' + ': killed",
+   "line 64: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 86: '(0)' -> '(1)': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 305,
+  "source": "gamecore/wave2/loop/gen/func_800DE45C.c"
+ },
+ "func_800E7FA0": {
+  "body_lines": 135,
+  "cases": 8,
+  "executed_lines": 103,
+  "killed": 2,
+  "log": [
+   "line 39: ' + ' -> ' - ': SURVIVED",
+   "line 30: ' * ' -> ' + ': SURVIVED",
+   "line 109: ' * ' -> ' + ': SURVIVED",
+   "line 105: ' + ' -> ' - ': killed",
+   "line 53: '(0)' -> '(1)': killed",
+   "line 126: ' != ' -> ' == ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 144,
+  "source": "gamecore/wave2/loop/gen/func_800E7FA0.c"
+ },
+ "func_800E847C": {
+  "body_lines": 231,
+  "cases": 8,
+  "executed_lines": 178,
+  "killed": 4,
+  "log": [
+   "line 52: '(1)' -> '(2)': SURVIVED",
+   "line 192: ' + ' -> ' - ': killed",
+   "line 123: '(1)' -> '(2)': killed",
+   "line 153: ' + 0)' -> ' + 4)': SURVIVED",
+   "line 120: ' < ' -> ' <= ': killed",
+   "line 124: ' * ' -> ' + ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 768,
+  "source": "gamecore/wave2/loop/gen/func_800E847C.c"
+ },
+ "func_800EB028": {
+  "body_lines": 116,
+  "cases": 40,
+  "executed_lines": 88,
+  "killed": 3,
+  "log": [
+   "line 80: ' + ' -> ' - ': killed",
+   "line 72: ' < ' -> ' <= ': SURVIVED",
+   "line 52: ' + ' -> ' - ': killed",
+   "line 80: ' + ' -> ' - ': SURVIVED",
+   "line 53: ' + ' -> ' - ': killed",
+   "line 99: ' + ' -> ' - ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 123,
+  "source": "gamecore/wave2/loop/overrides/func_800EB028.c"
+ },
+ "func_800EB90C": {
+  "body_lines": 188,
+  "cases": 8,
+  "executed_lines": 93,
+  "killed": 5,
+  "log": [
+   "line 114: ' + 0 /*C97Input.controller*/)' -> ' + 4 /*C97Input.controller*/)': SURVIVED",
+   "line 183: ' + ' -> ' - ': killed",
+   "line 158: ' + ' -> ' - ': killed",
+   "line 190: ' + ' -> ' - ': killed",
+   "line 186: ' + ' -> ' - ': killed",
+   "line 190: ' + 8 /*C97Player.position*/)' -> ' + 12 /*C97Player.position*/)': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 184,
+  "source": "gamecore/wave2/loop/gen/func_800EB90C.c"
+ },
+ "func_800EF288": {
+  "body_lines": 42,
+  "cases": 40,
+  "executed_lines": 15,
+  "killed": 2,
+  "log": [
+   "line 47: ' + ' -> ' - ': SURVIVED",
+   "line 49: ' != ' -> ' == ': killed",
+   "line 44: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 49: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 43: ' == ' -> ' != ': killed",
+   "line 46: ' < ' -> ' <= ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 12,
+  "source": "gamecore/wave2/loop/overrides/func_800EF288.c"
+ },
+ "func_800F0914": {
+  "body_lines": 59,
+  "cases": 40,
+  "executed_lines": 36,
+  "killed": 3,
+  "log": [
+   "line 44: ' + ' -> ' - ': killed",
+   "line 52: ' != ' -> ' == ': killed",
+   "line 43: ' + ' -> ' - ': SURVIVED",
+   "line 61: ' * ' -> ' + ': killed",
+   "line 37: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 43: ' + ' -> ' - ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 31,
+  "source": "gamecore/wave2/loop/overrides/func_800F0914.c"
+ },
+ "func_800F0F44": {
+  "body_lines": 55,
+  "cases": 40,
+  "executed_lines": 35,
+  "killed": 3,
+  "log": [
+   "line 42: ' * ' -> ' + ': killed",
+   "line 21: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 29: ' * ' -> ' + ': killed",
+   "line 39: ' * ' -> ' + ': killed",
+   "line 39: ' + ' -> ' - ': SURVIVED",
+   "line 23: ' + ' -> ' - ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 38,
+  "source": "gamecore/wave2/loop/gen/func_800F0F44.c"
+ },
+ "func_800F1210": {
+  "body_lines": 95,
+  "cases": 40,
+  "executed_lines": 68,
+  "killed": 5,
+  "log": [
+   "line 74: ' != ' -> ' == ': SURVIVED",
+   "line 122: ' * ' -> ' + ': killed",
+   "line 127: ' + ' -> ' - ': killed",
+   "line 122: ' + ' -> ' - ': killed",
+   "line 127: ' * ' -> ' + ': killed",
+   "line 144: ' + ' -> ' - ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 35,
+  "source": "gamecore/wave2/loop/overrides/func_800F1210.c"
+ },
+ "func_800F1930": {
+  "body_lines": 119,
+  "cases": 40,
+  "executed_lines": 90,
+  "killed": 4,
+  "log": [
+   "line 109: '(1)' -> '(2)': killed",
+   "line 26: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 71: '(3)' -> '(4)': killed",
+   "line 76: '(0)' -> '(1)': killed",
+   "line 17: ' != ' -> ' == ': killed",
+   "line 48: '(1024)' -> '(1025)': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 100,
+  "source": "gamecore/wave2/loop/gen/func_800F1930.c"
+ },
+ "func_800F207C": {
+  "body_lines": 159,
+  "cases": 8,
+  "executed_lines": 43,
+  "killed": 1,
+  "log": [
+   "line 69: '(4096)' -> '(4097)': SURVIVED",
+   "line 107: '(1)' -> '(2)': SURVIVED",
+   "line 69: ' + ' -> ' - ': SURVIVED",
+   "line 122: ' * ' -> ' + ': SURVIVED",
+   "line 160: '(4)' -> '(5)': SURVIVED",
+   "line 130: ' + ' -> ' - ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 69,
+  "source": "gamecore/wave2/loop/gen/func_800F207C.c"
+ },
+ "func_800F45F8": {
+  "body_lines": 58,
+  "cases": 8,
+  "executed_lines": 33,
+  "killed": 3,
+  "log": [
+   "line 36: ' < ' -> ' <= ': killed",
+   "line 38: ' + ' -> ' - ': SURVIVED",
+   "line 39: '(1)' -> '(2)': killed",
+   "line 38: ' * ' -> ' + ': killed",
+   "line 35: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 25: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 69,
+  "source": "gamecore/wave2/loop/gen/func_800F45F8.c"
+ },
+ "func_800F87A0": {
+  "body_lines": 132,
+  "cases": 40,
+  "executed_lines": 80,
+  "killed": 3,
+  "log": [
+   "line 71: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 55: '(0)' -> '(1)': killed",
+   "line 94: ' == ' -> ' != ': killed",
+   "line 69: '(0)' -> '(1)': SURVIVED",
+   "line 68: ' + 2 /*.unk2*/)' -> ' + 6 /*.unk2*/)': killed",
+   "line 67: '(1)' -> '(2)': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 31,
+  "source": "gamecore/wave2/loop/gen/func_800F87A0.c"
+ },
+ "func_80100564": {
+  "body_lines": 88,
+  "cases": 22,
+  "executed_lines": 81,
+  "killed": 4,
+  "log": [
+   "line 74: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 49: ' + ' -> ' - ': killed",
+   "line 41: ' + ' -> ' - ': SURVIVED",
+   "line 76: ' + ' -> ' - ': killed",
+   "line 88: ' == ' -> ' != ': killed",
+   "line 53: ' - ' -> ' + ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 88,
+  "source": "gamecore/wave2/loop/overrides/func_80100564.c"
+ },
+ "func_80106874": {
+  "body_lines": 102,
+  "cases": 8,
+  "executed_lines": 57,
+  "killed": 0,
+  "log": [
+   "line 67: ' * ' -> ' + ': SURVIVED",
+   "line 67: ' + ' -> ' - ': SURVIVED",
+   "line 39: ' >= ' -> ' > ': SURVIVED",
+   "line 67: ' * ' -> ' + ': SURVIVED",
+   "line 67: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 96: ' + ' -> ' - ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 36,
+  "source": "gamecore/wave2/loop/gen/func_80106874.c"
+ },
+ "func_80106B3C": {
+  "body_lines": 46,
+  "cases": 22,
+  "executed_lines": 34,
+  "killed": 4,
+  "log": [
+   "line 35: ' + ' -> ' - ': killed",
+   "line 57: ' + ' -> ' - ': killed",
+   "line 63: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 33: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 58: ' + ' -> ' - ': killed",
+   "line 58: ' * ' -> ' + ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 35,
+  "source": "gamecore/wave2/loop/overrides/func_80106B3C.c"
+ },
+ "func_80108F40": {
+  "body_lines": 66,
+  "cases": 8,
+  "executed_lines": 51,
+  "killed": 1,
+  "log": [
+   "line 50: ' + ' -> ' - ': killed",
+   "line 41: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 60: ' + ' -> ' - ': SURVIVED",
+   "line 79: ' + ' -> ' - ': SURVIVED"
+  ],
+  "mutants": 4,
+  "sites_on_executed": 209,
+  "source": "gamecore/wave2/loop/gen/func_80108F40.c"
+ },
+ "func_8010A53C": {
+  "body_lines": 38,
+  "cases": 21,
+  "executed_lines": 32,
+  "killed": 5,
+  "log": [
+   "line 27: ' == ' -> ' != ': killed",
+   "line 30: ' + ' -> ' - ': killed",
+   "line 40: ' - ' -> ' + ': killed",
+   "line 52: ' + ' -> ' - ': killed",
+   "line 52: ' * ' -> ' + ': killed",
+   "line 47: ' + ' -> ' - ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 29,
+  "source": "gamecore/wave2/loop/overrides/func_8010A53C.c"
+ },
+ "func_8010A7A4": {
+  "body_lines": 22,
+  "cases": 12,
+  "executed_lines": 16,
+  "killed": 4,
+  "log": [
+   "line 24: ' == ' -> ' != ': killed",
+   "line 25: ' + ' -> ' - ': SURVIVED",
+   "line 29: ' < ' -> ' <= ': SURVIVED",
+   "line 34: ' - ' -> ' + ': killed",
+   "line 35: ' + ' -> ' - ': killed",
+   "line 31: ' == ' -> ' != ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 7,
+  "source": "gamecore/wave2/loop/overrides/func_8010A7A4.c"
+ },
+ "func_8010B9C8": {
+  "body_lines": 38,
+  "cases": 12,
+  "executed_lines": 32,
+  "killed": 4,
+  "log": [
+   "line 53: ' + ' -> ' - ': killed",
+   "line 59: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 54: ' + ' -> ' - ': killed",
+   "line 48: ' + ' -> ' - ': killed",
+   "line 37: ' < ' -> ' <= ': killed",
+   "line 57: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 29,
+  "source": "gamecore/wave2/loop/overrides/func_8010B9C8.c"
+ },
+ "game_late_init": {
+  "body_lines": 69,
+  "cases": 8,
+  "executed_lines": 44,
+  "killed": 5,
+  "log": [
+   "line 37: ' + 124 /*TaskView128.buffer*/)' -> ' + 128 /*TaskView128.buffer*/)': SURVIVED",
+   "line 32: '(0)' -> '(1)': killed",
+   "line 34: ' + ' -> ' - ': killed",
+   "line 39: ' + ' -> ' - ': killed",
+   "line 37: ' + ' -> ' - ': killed",
+   "line 44: ' * ' -> ' + ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 67,
+  "source": "gamecore/wave2/loop/gen/game_late_init.c"
+ },
+ "game_results_exit": {
+  "body_lines": 94,
+  "cases": 40,
+  "executed_lines": 49,
+  "killed": 2,
+  "log": [
+   "line 56: ' >= ' -> ' > ': SURVIVED",
+   "line 63: 'pp_ld_s8(' -> 'pp_ld_u8(': SURVIVED",
+   "line 78: ' == ' -> ' != ': killed",
+   "line 80: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 61: ' == ' -> ' != ': killed",
+   "line 53: ' + ' -> ' - ': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 55,
+  "source": "gamecore/wave2/loop/overrides/game_results_exit.c"
+ },
+ "game_results_update": {
+  "body_lines": 69,
+  "cases": 60,
+  "executed_lines": 61,
+  "killed": 3,
+  "log": [
+   "line 61: ' < ' -> ' <= ': SURVIVED",
+   "line 51: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 79: ' + ' -> ' - ': killed",
+   "line 66: ' * ' -> ' + ': killed",
+   "line 70: 'pp_ld_s8(' -> 'pp_ld_u8(': killed",
+   "line 51: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 62,
+  "source": "gamecore/wave2/loop/overrides/game_results_update.c"
+ },
+ "init_state_continue": {
+  "body_lines": 81,
+  "cases": 8,
+  "executed_lines": 51,
+  "killed": 5,
+  "log": [
+   "line 81: ' == ' -> ' != ': killed",
+   "line 100: ' + 7 /*Config.kind*/)' -> ' + 11 /*Config.kind*/)': killed",
+   "line 101: '(176)' -> '(177)': killed",
+   "line 100: '(0)' -> '(1)': killed",
+   "line 79: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 79: ' < ' -> ' <= ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 49,
+  "source": "gamecore/wave2/loop/gen/init_state_continue.c"
+ },
+ "slot_state_lookup": {
+  "body_lines": 14,
+  "cases": 29,
+  "executed_lines": 8,
+  "killed": 2,
+  "log": [
+   "line 23: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 21: ' * ' -> ' + ': SURVIVED",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 19: ' == ' -> ' != ': killed",
+   "line 23: ' * ' -> ' + ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 26,
+  "source": "gamecore/wave2/loop/overrides/slot_state_lookup.c"
+ },
+ "state_utility": {
+  "body_lines": 29,
+  "cases": 8,
+  "executed_lines": 17,
+  "killed": 6,
+  "log": [
+   "line 34: ' != ' -> ' == ': killed",
+   "line 25: ' == ' -> ' != ': killed",
+   "line 36: ' != ' -> ' == ': killed",
+   "line 18: ' - ' -> ' + ': killed",
+   "line 16: ' == ' -> ' != ': killed",
+   "line 27: ' - ' -> ' + ': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 6,
+  "source": "gamecore/wave2/loop/gen/state_utility.c"
+ },
+ "world_trigger_activate": {
+  "body_lines": 47,
+  "cases": 8,
+  "executed_lines": 25,
+  "killed": 4,
+  "log": [
+   "line 37: ' == ' -> ' != ': killed",
+   "line 37: ' < ' -> ' <= ': killed",
+   "line 17: ' + ' -> ' - ': SURVIVED",
+   "line 23: ' + 0)' -> ' + 4)': killed",
+   "line 37: ' && ' -> ' || ': killed",
+   "line 17: ' + 0)' -> ' + 4)': SURVIVED"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 29,
+  "source": "gamecore/wave2/loop/gen/world_trigger_activate.c"
+ },
+ "world_trigger_check": {
+  "body_lines": 17,
+  "cases": 8,
+  "executed_lines": 12,
+  "killed": 4,
+  "log": [
+   "line 26: '(0)' -> '(1)': SURVIVED",
+   "line 20: ' >= ' -> ' > ': SURVIVED",
+   "line 25: '(0)' -> '(1)': killed",
+   "line 16: '(0)' -> '(1)': killed",
+   "line 18: 'pp_ld_s8(' -> 'pp_ld_u8(': killed",
+   "line 26: '(0)' -> '(1)': killed"
+  ],
+  "mutants": 6,
+  "sites_on_executed": 8,
+  "source": "gamecore/wave2/loop/gen/world_trigger_check.c"
+ }
+}

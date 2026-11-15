@@ -1,0 +1,5 @@
+# gamecore/ported/test/cases_w2ovr.txt — designed lines for the wave-2 integration overrides
+# (gamecore/ported/overrides/wave2/, docs/073 sec. 4), run by test/w2ovr.sh through the shared driver.
+# Currently none: the only one (func_800C813C "ii" pass-through) was folded into the wave-2 loop
+# batch (gamecore/wave2/loop/overrides/func_800C813C.c); its 40 designed lines moved to
+# gamecore/wave2/loop/test/cases_designed.txt (docs/059).

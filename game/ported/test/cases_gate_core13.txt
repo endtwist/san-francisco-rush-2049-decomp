@@ -1,0 +1,126 @@
+# gamecore/ported/test/cases_gate_core13.txt — core lane (batch 13 lane E, docs/099): discriminating contexts aimed at
+# the SURVIVING mutants of mutgate.py's executed-line pick for core V2 functions. Each line is a REAL context (capture
+# hit / direct / entry call on a real dump) with one or two perturbed words (dumps/b13e/killgen.py: read / pair /
+# equal / arg kinds, discrim.py's poison / read / arg), fed identically to the ROM (mipsi) and the C port. Kept only if
+# the ROM ran it cleanly, the real port AGREES with the ROM, and the named mutant(s) disagree. Designed lines say so.
+# Gating; auto-globbed by gather_cases.py.
+capture model_data_load ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800B200C 1 0 regs=a1:2  # core13 killgen arg: kills ' + ' -> ' - ' line 20, ' + ' -> ' - ' line 21
+capture model_data_load ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 800B200C 1 0 regs=a1:0  # core13 killgen arg: kills ' + ' -> ' - ' line 32
+capture entity_name_copy ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800B2658 1 1 regs=a3:80000024  # core13 killgen arg2: kills ' < ' -> ' <= ' line 30
+capture entity_name_copy ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800B2658 1 1 regs=a3:80000024  # core13 killgen arg2: kills ' < ' -> ' <= ' line 30
+capture entity_name_copy ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800B2658 1 1 regs=a2:4  # core13 killgen arg: kills ' - ' -> ' + ' line 39
+capture entity_name_copy ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800B2658 1 1 regs=a2:4  # core13 killgen arg: kills ' - ' -> ' + ' line 39
+entry func_8010C02C ${ROOT}/dumps/harvest10/misc/circuit/cap/func_8010C02C_7.bin.gz ${ROOT}/dumps/harvest10/misc/circuit/cap/func_8010C02C_7.regs patch=w:8014C218:BF702CF1,w:80384BE0:41C80000  # core13 killgen pair: kills ' + ' -> ' - ' line 65
+direct func_800CEC8C ${ROOT}/gamecore/ported/coverage/1/fixtures/entry_menus_func_800CEC8C_0.bin.gz 0x8014B260 0x80032488 f:0x1.4000000000000p+2 patch=w:8014B354:41E00000  # core13 killgen read2: kills ' + ' -> ' - ' line 20, ' + ' -> ' - ' line 24
+direct func_800CEC8C ${ROOT}/gamecore/ported/coverage/1/fixtures/entry_menus_func_800CEC8C_0.bin.gz 0x8014B260 0x80032488 f:0x1.4000000000000p+2 patch=w:8014B354:41C80000  # core13 killgen read2: kills ' + ' -> ' - ' line 20, ' + ' -> ' - ' line 24
+direct func_800CEC8C ${COV1_PATCHED}/dlhead_race_t1.bin 0x80142728 0x80151AA8 f:0.0  # core13 killgen arg: kills ' < ' -> ' <= ' line 25
+direct UpdateActiveObjects ${ROOT}/gamecore/ported/coverage/3/fixtures/track_c_01.bin.gz patch=w:80149788:0  # core13 killgen read2: kills ' > ' -> ' >= ' line 21
+capture camera_follow_target ${ROOT}/dumps/m64ctl/fr_1800.bin 800E56F8 1 0 patch=w:8014A888:80000000  # core13 killgen read2: kills ' < ' -> ' <= ' line 62
+capture camera_follow_target ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 3 patch=w:8014A888:80000000  # core13 killgen read2: kills ' < ' -> ' <= ' line 62
+capture camera_zoom_fov ${ROOT}/dumps/m64ctl/cars/car_06.bin 800DD0C0 1 0 patch=b:802EF7F4:E  # core13 killgen const: kills ' * ' -> ' + ' line 66
+capture camera_zoom_fov ${ROOT}/dumps/m64ctl/cars/car_06.bin 800DD0C0 1 0 patch=b:802EF80A:99  # core13 killgen read2: kills ' * ' -> ' + ' line 66
+entry camera_zoom_fov ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.regs patch=h:80149914:802D,h:801498FE:8022  # core13 killgen pair: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 62
+entry camera_zoom_fov ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.regs patch=b:80279E2E:13  # core13 killgen read2: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 62
+capture physics_velocity_integrate_b ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800B1F30 1 0 patch=h:801529A8:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 150, 'pp_ld_s16(' -> 'pp_ld_u16(' line 151, 'pp_ld_s16(' -> 'pp_ld_u16(' line 152
+capture physics_velocity_integrate_b ${ROOT}/gamecore/ported/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 800B1F30 1 0 patch=h:801529A8:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 150, 'pp_ld_s16(' -> 'pp_ld_u16(' line 151, 'pp_ld_s16(' -> 'pp_ld_u16(' line 152
+capture physics_velocity_integrate_c ${ROOT}/gamecore/ported/coverage/3/fixtures/modes_sr6.bin.gz 800B0180 1 0 patch=h:80152990:FF  # core13 killgen read2: kills ' + ' -> ' - ' line 154
+capture physics_velocity_integrate_d ${ROOT}/gamecore/ported/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800B1F30 1 0 patch=h:80152978:49  # core13 killgen equal: kills ' + ' -> ' - ' line 154
+capture physics_velocity_integrate_d ${ROOT}/gamecore/ported/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800B1F30 1 0 regs=a0:8015296E  # core13 killgen arg2: kills ' + ' -> ' - ' line 154
+capture physics_velocity_integrate_d ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=h:80152978:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
+capture physics_velocity_integrate_d ${ROOT}/dumps/m64ctl/rdram_T4.bin 800B1F30 1 0 patch=h:80152978:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
+capture physics_velocity_integrate_e ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=h:80152960:FF  # core13 killgen read2: kills ' + ' -> ' - ' line 155
+capture physics_velocity_integrate_e ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=h:80152960:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
+capture physics_velocity_integrate_e ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=h:80152960:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 153
+capture physics_velocity_integrate_e ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800B1F30 1 0 patch=h:80152960:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 153
+capture physics_velocity_integrate_f ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=h:80152948:FF  # core13 killgen read2: kills ' + ' -> ' - ' line 155
+capture physics_velocity_integrate_f ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=h:80152948:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
+capture func_8008FFD0 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800D58CC 1 0 patch=w:80156990:3D  # core13 killgen read: kills ' < ' -> ' <= ' line 32
+capture func_8008FFD0 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800D58CC 1 0 regs=a0:FFFFFFFF  # core13 killgen arg2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 25
+capture func_8008FFD0 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800D58CC 1 1 regs=a0:FFFFFFFF  # core13 killgen arg2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 25
+capture func_80092484 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800B0180 1 1 regs=a0:8  # core13 killgen arg2: kills ' + ' -> ' - ' line 20, ' * ' -> ' + ' line 20
+capture func_80092484 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800B0180 1 1 regs=a0:4  # core13 killgen arg2: kills ' + ' -> ' - ' line 20
+capture func_80092484 ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800B0180 1 0 regs=a0:2  # core13 killgen arg2: kills ' + ' -> ' - ' line 24
+capture func_80092484 ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800B0180 1 0 regs=a0:FFFFFFFE  # core13 killgen arg2: kills ' + ' -> ' - ' line 24
+capture func_80092484 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800B0180 1 1 patch=w:801392D8:5A5A5A5A,w:801392DC:A5A5A5A5  # core13 killgen poison: kills ' * ' -> ' + ' line 20
+capture func_80087804 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800A04C4 1 1 regs=a0:41  # core13 killgen arg: kills ' >= ' -> ' > ' line 32
+capture func_80087804 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 8009F058 1 3 regs=a0:41  # core13 killgen arg: kills ' >= ' -> ' > ' line 32
+capture func_80087804 ${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz 80087A08 1 1 regs=a0:9  # core13 killgen arg2: kills ' >= ' -> ' > ' line 44
+capture func_80087804 ${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz 800A04C4 1 1 regs=a0:3  # core13 killgen arg2: kills ' >= ' -> ' > ' line 52
+capture func_80087804 ${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 8009F058 1 3 regs=a0:3  # core13 killgen arg2: kills ' >= ' -> ' > ' line 52
+direct func_800F7A98 ${ROOT}/gamecore/ported/coverage/1/fixtures/entry_tracksel_load_func_800F7A98_0.bin.gz 0xffffffff 0x8  # core13 killgen arg: kills ' + ' -> ' - ' line 25
+direct func_800F7A98 ${COV1_PATCHED}/state00100000_f0286.bin 0xffffffff 0x1  # core13 killgen arg: kills ' + ' -> ' - ' line 25
+direct func_800F7A98 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-content_track6_race.bin.gz 0x7 0x100  # core13 killgen arg: kills ' + ' -> ' - ' line 26
+direct func_800F7A98 ${ROOT}/gamecore/ported/coverage/1/fixtures/entry_tracksel_load_func_800F7A98_0.bin.gz 0x0 0x8 patch=w:80146150:80139208  # core13 killgen read2: kills ' + ' -> ' - ' line 26
+direct func_800F7A98 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-content_track6_race.bin.gz 0x8 0x100 patch=b:8014A379:1  # core13 killgen read: kills ' + ' -> ' - ' line 29
+direct func_800F7A98 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-content_track6_race.bin.gz 0x8 0x100 patch=b:8014A379:2  # core13 killgen read2: kills ' + ' -> ' - ' line 29
+direct func_800F7A98 ${ROOT}/gamecore/ported/coverage/1/fixtures/entry_stunt_func_800F7A98_0.bin.gz 0x0 0x0 patch=h:80218F68:1  # core13 killgen read: kills ' + ' -> ' - ' line 39
+direct func_800F7A98 ${ROOT}/gamecore/ported/coverage/1/fixtures/entry_stunt_func_800F7A98_0.bin.gz 0x0 0x0 patch=h:80218F68:FFFF  # core13 killgen read: kills ' + ' -> ' - ' line 39
+direct func_800A43FC ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=b:80144336:2  # core13 killgen read: kills ' + ' -> ' - ' line 23
+direct func_800A43FC ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=b:80144336:81  # core13 killgen read: kills ' + ' -> ' - ' line 23
+capture entity_collision_detect ${ROOT}/dumps/physai/walls/battle1_t0361.bin 800B0868 1 0 patch=h:80138A08:3  # core13 killgen read: kills ' + ' -> ' - ' line 22
+capture entity_collision_detect ${ROOT}/dumps/physai/walls/battle1_t0361.bin 800B0868 1 0 patch=h:80138A08:1  # core13 killgen read: kills ' + ' -> ' - ' line 22
+capture func_800EA108 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-hudinput_full_00200_ds.bin.gz 800EB90C 1 0 patch=b:80152B74:1  # core13 killgen read: kills ' + ' -> ' - ' line 119, ' + ' -> ' - ' line 121, ' + ' -> ' - ' line 124
+capture func_800EA108 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-hudinput_full_00200_ds.bin.gz 800EB90C 1 0 patch=b:80152B74:FF  # core13 killgen read: kills ' + ' -> ' - ' line 119, ' + ' -> ' - ' line 121, ' + ' -> ' - ' line 124
+capture func_800ABB58 ${ROOT}/dumps/m64ctl/test_d.bin 800B2DF8 1 2 patch=b:80140BDC:C  # core13 killgen read2: kills ' >= ' -> ' > ' line 20
+capture func_800ABB58 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 800B338C 1 2 patch=b:80140BDC:C  # core13 killgen read2: kills ' >= ' -> ' > ' line 20
+capture func_800ABB58 ${ROOT}/dumps/m64ctl/test_d.bin 800B2DF8 1 2 patch=b:80140BDC:99  # core13 killgen read: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 20
+capture func_800ABB58 ${ROOT}/gamecore/ported/coverage/3/fixtures/content_car_12_race.bin.gz 800B2DF8 1 1 patch=b:80140BDC:B0  # core13 killgen read: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 20
+capture func_8010C448 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800BEAA0 1 0 patch=w:8014D2D4:C4074733  # core13 killgen offset: kills ' + ' -> ' - ' line 26, ' + ' -> ' - ' line 27
+capture func_8010C448 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800BEAA0 1 0 patch=w:8014D2D4:C406C733  # core13 killgen offset: kills ' + ' -> ' - ' line 26, ' + ' -> ' - ' line 27
+direct func_8010C448 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-modes_gh5.bin.gz 0x801407F0 0x80150B70 0x8014A260 0x8002EB94 patch=w:80150B78:C3C63117  # core13 killgen offset: kills ' > ' -> ' >= ' line 41
+capture camera_shake_update ${ROOT}/dumps/m64ctl/test_d.bin 800DD0C0 1 3 patch=h:801498FE:0  # core13 killgen read: kills ' < ' -> ' <= ' line 89
+capture camera_shake_update ${ROOT}/dumps/m64ctl/full_b.bin 801084D4 1 1 patch=h:801498EC:0  # core13 killgen read: kills ' < ' -> ' <= ' line 89
+capture func_800DC080 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-stunt_obstacle1riceb_t02.bin.gz 800E6AF8 1 1 patch=h:80151CEA:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 16
+capture func_800DC080 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-stunt_obstacle1riceb_t02.bin.gz 800E6AF8 1 1 patch=h:80151CEA:8000  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 16
+capture func_800C4180 ${ROOT}/dumps/m64ctl/fr_1500.bin 800E543C 1 0 patch=w:8014A8E0:0  # core13 killgen read: kills ' + ' -> ' - ' line 17
+direct func_800C4180 ${ROOT}/gamecore/ported/coverage/1/fixtures/entry_race_state_func_800C4180_0.bin.gz 0x8014A8C8 0x800323E4 patch=w:8014A8E0:0  # core13 killgen read: kills ' + ' -> ' - ' line 17
+direct listener_position_set ${ROOT}/gamecore/ported/coverage/3/fixtures/stunt_obstacle1_t04.bin.gz 0x0  # core13 killgen arg: kills ' < ' -> ' <= ' line 33
+direct listener_position_set ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_4700.bin.gz 0  # core13 killgen arg: kills ' < ' -> ' <= ' line 33
+direct func_800C4CF8 ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 0x8013B048 0xFFFFFFFF 0xFFFFCA78 patch=h:801535C8:FFFF  # core13 killgen read2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 49
+capture func_800AA224 ${ROOT}/gamecore/ported/coverage/3/fixtures/content_car_12_race.bin.gz 800AAE68 1 2 pregs=a0:0x80700000,a1:0x900,a2:0x80740000,a3:0x900,sp+16:9,sp+20:10,sp+24:4 args=a1,a0 patch=w:80385994:103  # core13 killgen read: kills ' > ' -> ' >= ' line 51
+capture func_800AA224 ${ROOT}/gamecore/ported/coverage/3/fixtures/content_car_12_race.bin.gz 800AAE68 1 2 pregs=a0:0x80700000,a1:0x900,a2:0x80740000,a3:0x900,sp+16:9,sp+20:10,sp+24:4 args=a1,a0 patch=w:80385994:80000102  # core13 killgen read: kills ' > ' -> ' >= ' line 51
+capture race_setup_2 ${ROOT}/dumps/m64ctl/test_d.bin 800FD024 1 1 patch=w:8014DF14:43C2EB88  # core13 killgen equal: kills ' == ' -> ' != ' line 33, ' + ' -> ' - ' line 82, ' + ' -> ' - ' line 115
+capture race_setup_2 ${ROOT}/dumps/m64ctl/fr_600.bin 800FD024 1 2 patch=w:8014DAB4:42C80000  # core13 killgen read2: kills ' == ' -> ' != ' line 33, ' + ' -> ' - ' line 82, ' + ' -> ' - ' line 115
+entry func_800A928C ${ROOT}/dumps/harvest10/misc/ghost/cap/func_800A928C_0.bin.gz ${ROOT}/dumps/harvest10/misc/ghost/cap/func_800A928C_0.regs patch=w:803BC7D4:74  # core13 killgen read: kills ' <= ' -> ' < ' line 18
+direct func_800E1F80 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0x80146150 patch=w:80146798:80000000  # core13 killgen read2: kills ' + ' -> ' - ' line 62
+capture players_frame_update ${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz 800D5A04 1 0 patch=b:80152744:7  # core13 killgen read: kills ' < ' -> ' <= ' line 19
+capture players_frame_update ${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz 800D5A04 1 0 patch=b:80152744:7  # core13 killgen read: kills ' < ' -> ' <= ' line 19
+entry func_8010D85C ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.regs patch=h:8014D28E:FFFF  # core13 killgen read2: kills ' != ' -> ' == ' line 48, 'pp_ld_s16(' -> 'pp_ld_u16(' line 57
+entry func_8010D85C ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.regs patch=w:80138D0C:8019D500  # core13 killgen equal: kills ' != ' -> ' == ' line 48, 'pp_ld_s16(' -> 'pp_ld_u16(' line 57
+capture func_800B90F8 ${ROOT}/gamecore/ported/coverage/3/fixtures/content_battle3_race.bin.gz 800BB69C 1 0 patch=w:80124FD0:5A5A5A5A,w:80124FD4:A5A5A5A5  # core13 killgen poison: kills ' < ' -> ' <= ' line 17
+capture func_800B90F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800B912C 1 0 patch=w:80124FD0:5A5A5A5A,w:80124FD4:A5A5A5A5  # core13 killgen poison: kills ' < ' -> ' <= ' line 17
+direct split_time_display ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz -1 0x0 0 0x80700000 0x80700004  # core13 killgen arg: kills ' < ' -> ' <= ' line 27
+direct split_time_display ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x0 0 2000 0x80700000 0x80700004 patch=h:801407F0:1  # core13 killgen const: kills ' < ' -> ' <= ' line 27
+entry func_800F56E0 ${ROOT}/dumps/harvest10/misc/misc_race3p/run-20261111-094920/cap/func_800F56E0_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/run-20261111-094920/cap/func_800F56E0_0.regs ignore=803B468E:1,803B4695:1 patch=w:8014A1F8:0  # core13 killgen read: kills ' + ' -> ' - ' line 37
+entry func_800F56E0 ${ROOT}/dumps/harvest10/misc/misc_race3p/run-20261111-094920/cap/func_800F56E0_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/run-20261111-094920/cap/func_800F56E0_0.regs ignore=803B468E:1,803B4695:1 patch=w:8014A1AC:0  # core13 killgen read: kills ' + ' -> ' - ' line 37
+entry func_800F56E0 ${ROOT}/dumps/harvest10/misc/circuit/cap/func_800F56E0_0.bin.gz ${ROOT}/dumps/harvest10/misc/circuit/cap/func_800F56E0_0.regs patch=b:8014A118:1  # core13 killgen read: kills ' + ' -> ' - ' line 124
+entry func_800F56E0 ${ROOT}/dumps/harvest10/misc/circuit/cap/func_800F56E0_0.bin.gz ${ROOT}/dumps/harvest10/misc/circuit/cap/func_800F56E0_0.regs patch=b:80152906:1  # core13 killgen const: kills ' + ' -> ' - ' line 124
+entry func_800F56E0 ${ROOT}/dumps/harvest10/misc/circuit/cap/func_800F56E0_0.bin.gz ${ROOT}/dumps/harvest10/misc/circuit/cap/func_800F56E0_0.regs patch=b:80152906:2  # core13 killgen read2: kills ' + ' -> ' - ' line 129
+entry func_800F56E0 ${ROOT}/dumps/harvest10/misc/circuit/cap/func_800F56E0_0.bin.gz ${ROOT}/dumps/harvest10/misc/circuit/cap/func_800F56E0_0.regs patch=b:8014A118:2  # core13 killgen read2: kills ' + ' -> ' - ' line 129
+direct func_800C1A00 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-content_track6_race.bin.gz 0x2 0x80143F58 patch=h:80322BA6:8  # core13 killgen read2: kills ' + ' -> ' - ' line 28
+direct func_800C1A00 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-content_track6_race.bin.gz 0x2 0x80143F58 patch=h:80322BA6:FFFF  # core13 killgen read2: kills ' + ' -> ' - ' line 28
+direct func_800C1A00 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-content_track6_race.bin.gz 0x2 0x80143F58 patch=w:8053B338:80000000  # core13 killgen read2: kills ' + ' -> ' - ' line 37
+direct func_800C1A00 ${ROOT}/gamecore/ported/coverage/1/fixtures/m64-content_track6_race.bin.gz 0x2 0x80143F58 patch=w:8053B338:BF800000  # core13 killgen read2: kills ' + ' -> ' - ' line 37
+direct func_800F92C8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:0x1p+0 f:0x1p+0 f:0x0p+0 f:0x1.4p+3 f:0x1.4p+4 args=f12,f14,f16,f18,f20  # core13 designed: in1 == in2, input < in1 (line 18 < vs <=: out2 vs out1)
+direct func_800F92C8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-0x1p+0 f:0x1p+0 f:0x1p-1 f:0x0p+0 f:0x1.4p+3 args=f12,f14,f16,f18,f20  # core13 designed: in1 = -in2 (line 34 fabs(in1 - in2) vs fabs(in1 + in2) < 0.001)
+direct func_800F92C8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-0x1.c1f34a0000000p+4 f:-0x1.0289ae0000000p+2 f:-0x1.c1f34a0000000p+4 f:-0x1.5059740000000p+5 f:-0x1.7ecee80000000p+6 args=f12,f14,f16,f18,f20  # core13 designed: input exactly at a bound where the interpolation rounds away from the clamp value (line 20 strict vs non-strict compare)
+direct func_800F92C8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-0x1.2482340000000p+5 f:0x1.15f26e0000000p+5 f:0x1.15f26e0000000p+5 f:0x1.a60a160000000p+5 f:-0x1.87e3ba0000000p+5 args=f12,f14,f16,f18,f20  # core13 designed: input exactly at a bound where the interpolation rounds away from the clamp value (line 23 strict vs non-strict compare)
+direct func_800F92C8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-0x1.44e98e0000000p+5 f:-0x1.7952700000000p+5 f:-0x1.7952700000000p+5 f:0x1.0c9cb20000000p+6 f:-0x1.ae4a700000000p+3 args=f12,f14,f16,f18,f20  # core13 designed: input exactly at a bound where the interpolation rounds away from the clamp value (line 28 strict vs non-strict compare)
+direct func_800F92C8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-0x1.44e98e0000000p+5 f:-0x1.7952700000000p+5 f:-0x1.44e98e0000000p+5 f:0x1.0c9cb20000000p+6 f:-0x1.ae4a700000000p+3 args=f12,f14,f16,f18,f20  # core13 designed: input exactly at a bound where the interpolation rounds away from the clamp value (line 31 strict vs non-strict compare)
+direct func_8009C3F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:0x1p+0 0 args=f16,a0  # core13 designed: |x| exactly 1.0 (line 27 y >= 1.0 vs y > 1.0: the pi/2 arm vs the sqrt arm), flag 0
+direct func_8009C3F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:0x1p+0 1 args=f16,a0  # core13 designed: |x| exactly 1.0 (line 27 y >= 1.0 vs y > 1.0: the pi/2 arm vs the sqrt arm), flag 1
+direct func_8009C3F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-0x1p+0 0 args=f16,a0  # core13 designed: |x| exactly 1.0 (line 27 y >= 1.0 vs y > 1.0: the pi/2 arm vs the sqrt arm), flag 0
+direct func_8009C3F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-0x1p+0 1 args=f16,a0  # core13 designed: |x| exactly 1.0 (line 27 y >= 1.0 vs y > 1.0: the pi/2 arm vs the sqrt arm), flag 1
+direct func_8009C3F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:0x0p+0 0 args=f16,a0  # core13 designed: x = +-0 (line 48 x < 0 vs x <= 0: table index i vs i + 2), flag 0
+direct func_8009C3F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:0x0p+0 1 args=f16,a0  # core13 designed: x = +-0 (line 48 x < 0 vs x <= 0: table index i vs i + 2), flag 1
+direct func_8009C3F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-0x0p+0 0 args=f16,a0  # core13 designed: x = +-0 (line 48 x < 0 vs x <= 0: table index i vs i + 2), flag 0
+direct func_8009C3F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-0x0p+0 1 args=f16,a0  # core13 designed: x = +-0 (line 48 x < 0 vs x <= 0: table index i vs i + 2), flag 1
+direct object_data_allocate ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 0x80146150 patch=w:8013A71C:FFFFFFFF  # core13 killgen poison: kills ' + ' -> ' - ' line 65
+direct object_data_allocate ${ROOT}/dumps/m64ctl/fr_1500.bin 0x80146150 patch=w:8013A71C:FFFFFFFF  # core13 killgen poison: kills ' + ' -> ' - ' line 65
+direct func_800B73E4 ${ROOT}/gamecore/ported/coverage/1/fixtures/entry_menus_func_800B73E4_0.bin.gz patch=w:80155210:FFFFFFFF  # core13 designed: the word just past the 10-slot table (slot 10) set; the ROM clears slots 0..9 only (line 20 i < 10 vs i <= 10)
+capture mode_byte2_set ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ED804 1 0 regs=a0:0  # core13 designed: a = 0 (line 100 a < 0 vs a <= 0: sound update + byte store only for negative a)
+capture mode_byte2_set ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800EDACC 1 0 regs=a0:0  # core13 designed: a = 0 (line 100 a < 0 vs a <= 0: sound update + byte store only for negative a)
+capture mode_byte2_set ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ED804 1 0 regs=a0:0 patch=b:80149B60:5A  # core13 designed: a = 0 with the mode byte 0x80149B60 != the bank's f4 byte (line 100 a < 0 vs a <= 0: only a negative a copies it)
+capture mode_byte2_set ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800EDACC 1 0 regs=a0:0 patch=b:80149B60:5A  # core13 designed: a = 0 with the mode byte 0x80149B60 != the bank's f4 byte (line 100 a < 0 vs a <= 0: only a negative a copies it)
+capture mode_byte2_set ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800ED804 1 0 regs=a0:0 patch=b:8021BF84:5A  # core13 designed: a = 0 with the bank's f4 byte (bank 0x8021BF80 in this dump) nonzero (line 100 a < 0 vs a <= 0: a negative a copies f4, else a is stored)
+capture mode_byte2_set ${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz 800EDACC 1 0 regs=a0:0 patch=b:8021BF84:5A  # core13 designed: a = 0 with the bank's f4 byte (bank 0x8021BF80 in this dump) nonzero (line 100 a < 0 vs a <= 0: a negative a copies f4, else a is stored)

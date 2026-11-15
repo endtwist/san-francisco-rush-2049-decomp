@@ -1,0 +1,5 @@
+source /tmp/m64ctl/rdram_race2_true.bin
+obj 0x801475D0
+tex 0x80381E18
+W 64
+points 651

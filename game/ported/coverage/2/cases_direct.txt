@@ -1,0 +1,478 @@
+# Hand-written DIRECT oracle cases, coverage group 2 (stock oracle format):
+#   direct NAME DUMP ARG...   (ints, f:<float>, d:<double>, *ADDR = word at ADDR)
+# Every DUMP is a real RDRAM capture (or a ${COV2VAR} perturbed variant of one,
+# see variants.txt); the oracle runs the ROM code and the C port on the same image.
+# Arguments: zero-arg entry (what the survey ran), real arguments probed from
+# captured calls (tools/probe_callee.py), or values chosen to take each branch.
+
+# --- empty-bodied ROM stubs (jr ra; nop): one entry each on a race and a menu state
+direct func_80094A44 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_80094A44 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_80094A4C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_80094A4C ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800957F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800957F8 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_8009591C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_8009591C ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_80095CF4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_80095CF4 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_80095CFC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_80095CFC ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_80095EB8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_80095EB8 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800960CC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800960CC ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800A2670 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800A2670 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800A2678 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800A2678 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800AFD54 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800AFD54 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800B0F60 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800B0F60 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800B1F28 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800B1F28 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800B2818 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800B2818 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800B2820 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800B2820 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800B3584 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800B3584 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800B45B4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800B45B4 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800B4720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800B4720 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800B4728 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800B4728 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800B4730 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800B4730 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800B59E8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800B59E8 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800C2418 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800C2418 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800C2420 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800C2420 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800C2428 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800C2428 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800CA2F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800CA2F8 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800F34D0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800F34D0 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800F874C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800F874C ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800FE788 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800FE788 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800FE79C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800FE79C ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800FE790 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 -1
+# --- heap helpers: NULL -> default heap *0x801527C8, explicit heap = the default heap pointer
+direct func_80097468 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0
+direct func_80097468 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz *0x801527C8
+direct func_80097468 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0
+direct func_800BAF90 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0
+direct func_800BAF90 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz *0x801527C8
+direct func_800BAF90 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0
+direct func_800E79F0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0
+direct func_800E79F0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz *0x801527C8
+direct func_800E79F0 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0
+direct func_800E79F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0
+direct func_800E79F8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz *0x801527C8
+direct func_800E79F8 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0
+# --- reverb field selectors: owner = 0 and every selector case + default
+direct func_800B4AE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 23
+direct func_800B4AE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 28
+direct func_800B4AE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 29
+direct func_800B4AE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 30
+direct func_800B4AE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 37
+direct func_800B4AE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 38
+direct func_800B4AE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 39
+direct func_800B4AE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 40
+direct func_800B4AE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 5
+direct func_800B4AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 23
+direct func_800B4AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 28
+direct func_800B4AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 29
+direct func_800B4AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 30
+direct func_800B4AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 32
+direct func_800B4AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 33
+direct func_800B4AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 34
+direct func_800B4AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 35
+direct func_800B4AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 36
+direct func_800B4AF0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 5
+direct func_800B4AF8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 23
+direct func_800B4AF8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 28
+direct func_800B4AF8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 29
+direct func_800B4AF8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 30
+direct func_800B4AF8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 5
+direct func_800E7D04 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800E7D04 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_80095CE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_80095CE8 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800A14FC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800D8154 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 8
+direct func_800D8154 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3
+direct func_8008E098 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:3 f:4 f:12
+direct func_8008E098 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-1.5 f:0.25 f:0
+direct func_8008E098 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:0 f:0 f:0
+# zero-arg/real-state entries
+direct resource_process_thunk ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct resource_process_thunk ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct resource_update_global ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct resource_update_global ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct resource_slot_get ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 54
+direct resource_slot_get ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 58
+direct resource_slot_get ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3
+# wrappers fed the real arguments their callee receives (probe_callee.py)
+direct pointer_offset8_call ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x80143F58 0x80217820
+direct pointer_offset8_call ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x80143F58 0x8021782C
+direct param_reshuffle_wrapper ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80143F58 0x800951E0
+direct sign_extend_call ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 0 0 0 0xF00
+direct sign_extend_call ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 0 0 0 0
+direct sign_extend_call ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 0 0 0x18001 0xF00
+direct sound_pitch_diff_calc ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 0x8019F123 5
+direct sound_pitch_diff_calc ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 0x8019F123 -300
+direct func_800D50E4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80149428
+direct func_800D50E4 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80000300
+direct mode_flags_clear ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct mode_flags_clear ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct audio_update_c ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct audio_update_c ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct player_state_clear ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct player_state_clear ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800FE73C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800FE73C ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800B0618 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800B0618 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct continue_prompt ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct continue_prompt ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct sync_init_conditional ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct sync_init_conditional ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct scene_cleanup_slots ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct scene_cleanup_slots ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct resource_slots_clear_multiple ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct resource_slots_clear_multiple ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct init_wait_completion ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct speed_mode0_wrapper ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:0.5 f:0.1
+direct speed_mode0_wrapper ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-1 f:-2
+direct speed_mode0_wrapper ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz f:2 f:0.3
+direct speed_mode1_wrapper ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:0.5 f:0.1
+direct speed_mode1_wrapper ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:-1 f:-2
+direct speed_mode1_wrapper ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz f:2 f:0.3
+direct audio_distance_atten ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0
+direct audio_distance_atten ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1024
+direct audio_doppler ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0
+direct audio_doppler ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 4096
+direct func_80095198 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:10 f:5
+direct func_80095198 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:99999 f:-5
+direct func_80095198 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz f:-10 f:1
+direct func_800B61A8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 39 0 1 0
+direct func_800B61A8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz -1 0 1 0
+direct func_800B61A8 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 39 0 1 0
+direct audio_update_b ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0
+direct audio_update_b ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 1
+direct game_state_check_handler ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0
+direct game_state_check_handler ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 1 2
+direct callback_init ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80149DA0
+direct sound_call_simple ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 0
+direct sound_call_simple ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 40 1
+direct sync_release_video ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct struct_init_and_call ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 0
+direct struct_init_and_call ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80149DA0 3 7
+direct func_8008ABE4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_8008ABE4 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct lookup_with_output ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 0x80149428
+direct lookup_with_output ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 0
+direct slot_value_get ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 54
+direct slot_value_get ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 3
+direct display_list_alloc ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 54
+direct sound_volume_helper ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80149DA0
+
+# --- batch 2: race-state entries that hit an empty libultra queue on race_t1 (REF eret) re-run on menu states
+direct audio_distance_atten ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0
+direct audio_distance_atten ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 1024
+direct audio_distance_atten ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1024
+direct audio_doppler ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0
+direct audio_doppler ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 4096
+direct audio_doppler ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0
+direct func_800B61A8 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 39 0 1 0
+direct func_800B61A8 ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 40 2 0 1
+direct continue_prompt ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz
+direct struct_init_and_call ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80149DA0 3 7
+direct struct_init_and_call ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0 3 7
+direct speed_mode0_wrapper ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz f:0.5 f:0.1
+direct speed_mode1_wrapper ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz f:-1 f:-2
+direct resource_slots_clear_multiple ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz
+direct scene_cleanup_slots ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz
+direct display_list_alloc ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 54
+direct display_list_alloc ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 3
+direct audio_update_b ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0 0
+direct audio_update_b ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 1 1
+direct audio_update_b ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1 0
+direct init_wait_completion ${ROOT}/gamecore/frontend/fixtures/title.bin.gz
+# --- blit/sprite helpers: blit pointers = real Input_ApplyPadConfig arguments (probe_callee.py)
+direct state_update_global ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x801462D0
+direct state_update_global ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 0x80146290
+direct state_update_global ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 0x80146390
+direct audio_channel_reset ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x801462D0
+direct audio_channel_reset ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 0x80146290
+direct audio_channel_reset ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 0x80146390
+direct sound_volume_helper ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x801462D0
+direct sound_volume_helper ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 0x80146390
+direct callback_init ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x801462D0
+direct callback_init ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 0x80146290
+direct game_timer_reset ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x801462D0 3 -2
+direct game_timer_reset ${ROOT}/gamecore/frontend/fixtures/title.bin.gz 0x80146290 0 0
+direct game_timer_reset ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0 1 1
+# --- AI/stat/ heap-free wrappers: flag clear -> no-op path, flag set (perturbed variants) -> free path
+direct MP_TargetSpeed ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct MP_TargetSpeed ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct assign_default_paths ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct assign_default_paths ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800949D4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0
+direct func_800949D4 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 1 5
+direct func_800949D4 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 7 3
+direct func_800D2458 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 f:12.5
+direct func_800D2458 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1 f:63.25
+direct player_cleanup_slots ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct player_cleanup_slots ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct player_cleanup_slots ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz
+direct stat_race_end ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0
+direct stat_race_end ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz -1
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 4
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 6
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 8
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 9
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 10
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 11
+direct func_800A1E94 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 12
+direct func_800F68A4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x807F0000
+direct func_800F68A4 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x807F0000
+direct entity_hierarchy_update ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0 f:1
+direct entity_hierarchy_update ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 3 f:0.5
+direct func_8010E828 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x801389E8 1
+direct func_8010E828 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x801389E8 0
+direct func_8010E828 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x801389D0 1
+direct game_timer_pause ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0
+direct game_timer_pause ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 2
+direct game_timer_pause ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 21 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 22 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 23 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 24 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 26 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 27 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 28 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 29 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 30 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 31 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 25 0
+
+# --- batch 3
+direct MP_TargetSpeed ${COV2VAR}/aiflags_mainmenu.bin
+direct assign_default_paths ${COV2VAR}/aiflags_mainmenu.bin
+direct audio_update_b ${COV2VAR}/dl_mainmenu.bin 0 0
+direct audio_update_b ${COV2VAR}/dl_battle.bin 1 1
+direct audio_update_b ${COV2VAR}/dl_race_t1.bin 1 0
+# real Target objects (visual-list data pointers 0x8014D280.. stride 0x70) for the TargInfo callbacks
+direct func_8010D9CC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D280
+direct func_8010D9CC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440
+direct func_8010D9CC ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x8014D2F0
+direct func_8010D9CC ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x8014D360
+direct func_8010DAF8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D280
+direct func_8010DAF8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440
+direct func_8010DAF8 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x8014D2F0
+direct func_8010DAF8 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x8014D360
+direct func_8010DBB8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D280
+direct func_8010DBB8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440
+direct func_8010DBB8 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x8014D2F0
+direct func_8010DBB8 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x8014D360
+direct func_8010DF90 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D280
+direct func_8010DF90 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440
+direct func_8010DF90 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x8014D2F0
+direct func_8010DF90 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x8014D360
+direct func_8010E4E4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D280
+direct func_8010E4E4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440
+direct func_8010E4E4 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x8014D2F0
+direct func_8010E4E4 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x8014D360
+direct func_8010E72C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D280
+direct func_8010E72C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014D440
+direct func_8010E72C ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x8014D2F0
+direct func_8010E72C ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x8014D360
+direct func_8010E828 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80138BF8 0
+direct func_8010E828 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80138BF8 1
+direct func_8010E828 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80138BC8 0
+direct func_8010E828 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80138BC8 1
+direct func_8010E828 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x801389E8 0
+direct func_8010E828 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x801389E8 1
+direct func_8010E828 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x801389D0 0
+direct func_8010E828 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x801389D0 1
+# road/track helpers on the race state (road graph 0x801407F0, checkpoint table 0x80151CE8)
+direct world_bounds_check ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz *0x801407F4
+direct world_bounds_check ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80152820
+direct world_bounds_check ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000
+direct split_time_display ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz -1 100 30 0x80700000 0x80700004
+direct split_time_display ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz -1 30000 100 0x80700000 0x80700004
+direct split_time_display ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz -1 5 50 0x80700000 0x80700004
+direct split_time_display ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 500 100 0x80700000 0x80700004
+direct split_time_display ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2 50 300 0x80700000 0x80700004
+direct split_time_display ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 0 2000 0x80700000 0x80700004
+direct func_800D2054 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 f:47.5
+direct func_800D2054 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0 f:12.25
+direct func_800D2054 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 f:20
+direct random_seed_init ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1
+direct random_seed_init ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0
+direct random_seed_init ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0 0
+direct random_seed_init ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 2 1
+direct random_int ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014A250 0x80152820
+direct random_int ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014AA58 0x80700000
+direct random_int ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x8014A250 0x80152BD8
+direct entity_cull_check ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8037D7F0 0x8037E000 0x100
+direct entity_cull_check ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802AC618 0x802ACF00 -64
+direct entity_cull_check ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80340A60 0x80340A60 0
+direct func_800BB02C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1 0x80700000
+direct func_800BB02C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2 1 0
+direct func_800BB02C ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 3 2 0
+direct func_800BB02C ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1 0 0
+direct func_800B23E0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0
+direct func_800B23E0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1
+direct func_800B23E0 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 3
+direct game_timer_resume ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0 f:0.5
+direct game_timer_resume ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1 f:3
+direct game_timer_resume ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 2 f:-3
+direct stat_lap_complete ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0 f:0.5
+direct stat_lap_complete ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1 f:3
+direct stat_lap_complete ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 2 f:-3
+direct func_800E7C2C ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0 0x400 2 1
+direct func_800E7C2C ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz *0x801527C8 0x100 1 0
+direct func_800C885C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800C885C ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct state_change_preprocess ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct state_change_preprocess ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct state_change_preprocess ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz
+direct AdjustSteer ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000
+
+# --- batch 4
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 100 50 0x80700000 0x80700004
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 -1 30000 100 0x80700000 0x80700004
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 -1 10 20 0x80700000 0x80700004
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 10 20000 0x80700000 0x80700004
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 2 0 5000 0x80700000 0x80700004
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1 5 10 0x80700000 0x80700004
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0 100 50 0x80700000 0x80700004
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 -1 30000 100 0x80700000 0x80700004
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 -1 10 20 0x80700000 0x80700004
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0 10 20000 0x80700000 0x80700004
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 2 0 5000 0x80700000 0x80700004
+direct lap_count_select ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 1 5 10 0x80700000 0x80700004
+direct sfx_stop ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0 0 -1
+direct sfx_stop ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 1 0 3
+direct sfx_stop ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 2 1 0
+direct sfx_stop ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0 0 11
+direct sfx_stop ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 3 2 10
+direct sfx_stop ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0 3 -2
+direct music_track_control ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz f:0.5 0 1 0
+direct music_track_control ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz f:1 1 0 1
+direct music_track_control ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz f:0.25 2 1 1
+direct music_track_control ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz f:0 0 0 0
+direct func_800A4E58 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct func_800A4E58 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct func_800A4E58 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz
+# race_passed_checkpoint / lap record / finish placer on the real human car
+direct race_passed_checkpoint ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014A250 f:31.5
+direct race_passed_checkpoint ${COV2VAR}/rc_final.bin 0x8014A250 f:95.25
+direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014A250 f:40
+direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014A250 f:64
+direct race_passed_checkpoint ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014AA58 f:31.5
+direct race_finish_place ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 f:95.25
+direct race_finish_place ${COV2VAR}/rc_final.bin 0 f:95.25
+direct race_finish_place ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 f:120
+direct linear_interp ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1
+direct linear_interp ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0 2
+direct linear_interp ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1 4
+direct func_800CB9D0 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz *0x8013FEF4
+direct func_800CB9D0 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz *0x8013FEF4
+direct func_800A1644 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 4
+direct func_800A1644 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 16
+direct random_float ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0x8014A250 0x8014AA58 0x80152820 0x80152BD8
+direct random_float ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0x8014AA58 0x8014A250 0x80152BD8 0x80152820
+direct func_8010D85C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80138BF8 0
+direct func_8010D85C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80138BF8 1
+direct func_8010D85C ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x801389E8 1
+direct InitMaxPath ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct InitMaxPath ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct sync_maxpath_to_checkpoint ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
+direct sync_maxpath_to_checkpoint ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz
+direct struct_fields_init ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 1 2 3 4
+direct resource_alloc_init ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x100 0
+direct resource_alloc_init ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x40 1
+direct audio_effect_process ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz *0x8013FEF4
+direct synced_model_render ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz *0x8013FEF4
+direct replay_update_dual ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000
+
+# --- batch 5: handle/owner-chain functions fed the real player handle 0x80146150 (player 0 record +72)
+direct AdjustSteer ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150
+direct AdjustSteer ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x80146150
+direct func_800A1A60 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150
+direct func_800A1A60 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80146150
+direct draw_text ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150
+direct draw_text ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80146150
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 21 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 22 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 23 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 24 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 26 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 27 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 28 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 29 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 30 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 31 0
+direct func_800B4B00 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 25 0
+direct reverb_setup ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 3
+direct reverb_setup ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150 25
+direct reverb_setup ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x80146150 23
+direct reverb_setup ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80146150 0
+# pool init with the real pool descriptor 0x80143FC8 (mem 0x8014D280, size 0x70, count 0x82)
+direct struct_fields_init ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80143FC8 0x8014D280 0x70 0x82 0
+direct struct_fields_init ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80700100 0x10 4 1
+# replay/ghost per-car update on the real car 0 (func_800E23A4/func_800E1C30 receive 0x8014A250)
+direct replay_update_dual ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0x8014A250
+direct replay_update_dual ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8014A250
+direct replay_update_dual ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x8014AA58
+# object-list nodes: real node 0x80216060 (func_80091FBC argument on battle_start)
+direct audio_pitch_adjust ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0x80216060
+direct no_catchup ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0 0x80216060
+direct set_catchup ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80146150
+direct championship_standings ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80121DA0
+direct championship_standings ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80121DB0
+direct championship_standings ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000
+direct tournament_trophy_award ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000
+direct tournament_trophy_award ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 0x80700000
+direct func_800A150C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DB0 16
+direct func_800A150C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DB0 3
+direct func_800A150C ${COV2VAR}/pakname_race.bin 0x80700000 0x80700100 8
+
+# --- display_list_traverse on real terminated model display lists of the race state (found by scanning
+# for gDPEndDisplayList with a run of valid commands before it); flags 0/1/2/4/8, match = a word seen in the list
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A0A98 0x80000000 0x80000000 0 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A0A98 0x80000000 0x80000000 1 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A0A98 0x80000000 0x80000000 4 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A0A98 0x80000000 0x80000000 8 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A0A98 0x80000000 0x80000000 9 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A0B10 0x80000000 0x80000000 0 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A0B10 0x80000000 0x80000000 1 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A0B10 0x80000000 0x80000000 4 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A0B10 0x80000000 0x80000000 8 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A0B10 0x80000000 0x80000000 9 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A1210 0x80000000 0x80000000 0 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A1210 0x80000000 0x80000000 1 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A1210 0x80000000 0x80000000 4 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A1210 0x80000000 0x80000000 8 0
+direct display_list_traverse ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x802A1210 0x80000000 0x80000000 9 0
+direct dma_wait_complete ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0
+direct audio_queue_process ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0

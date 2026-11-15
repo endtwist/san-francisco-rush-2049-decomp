@@ -33,6 +33,16 @@ gamecore/**/test/fixtures/
 gamecore/ported/coverage/*/fixtures/
 gamecore/ported/test/*.bin
 gamecore/ported/test/*.bin.gz
+# the updated version game/ (docs/121 sec. 3, docs/129): the same data rules; its untracked fixtures are
+# relative symlinks to gamecore's (tools/refactor/link_game_data.sh)
+game/**/fixtures/*.bin
+game/**/fixtures/*.bin.gz
+game/**/fixtures/*.regs
+game/**/fixtures/MANIFEST.txt
+game/**/test/fixtures/
+game/ported/coverage/*/fixtures/
+game/ported/test/*.bin
+game/ported/test/*.bin.gz
 tools/render/pairs/
 Rush2049-Mac/Resources/start/
 Rush2049-Mac/Resources/frontend/*.bin

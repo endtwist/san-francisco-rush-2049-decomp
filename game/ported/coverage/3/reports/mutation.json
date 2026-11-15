@@ -1,0 +1,6915 @@
+{
+ "Input_InitPadHandlers": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 12,
+  "coverable": 12,
+  "sites_available": 16,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 18: ' + 0 /*.word0*/)' -> ' + 4 /*.word0*/)': killed",
+   "line 19: ' + 8 /*.half8*/)' -> ' + 12 /*.half8*/)': killed",
+   "line 22: ' + 16 /*.half10*/)' -> ' + 20 /*.half10*/)': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + 10 /*.halfA*/)' -> ' + 14 /*.halfA*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "UpdateActiveObjects": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 34,
+  "coverable": 39,
+  "sites_available": 13,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 28: ' + 0)' -> ' + 4)': SURVIVED",
+   "line 41: ' != ' -> ' == ': SURVIVED",
+   "line 46: ' + ' -> ' - ': killed",
+   "line 21: ' > ' -> ' >= ': SURVIVED",
+   "line 45: ' * ' -> ' + ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 28: ' != ' -> ' == ': killed",
+   "line 28: ' != ' -> ' == ': killed",
+   "line 28: ' + ' -> ' - ': SURVIVED",
+   "line 46: ' < ' -> ' <= ': SURVIVED",
+   "line 46: ' * ' -> ' + ': killed",
+   "line 26: ' + 40)' -> ' + 44)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_aspect_ratio": {
+  "mutants": 12,
+  "killed": 4,
+  "executed_lines": 13,
+  "coverable": 29,
+  "sites_available": 14,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 42: ' + ' -> ' - ': killed",
+   "line 35: ' + 16 /*Camera.tbl*/)' -> ' + 20 /*Camera.tbl*/)': SURVIVED",
+   "line 44: ' + 100 /*Camera.state*/)' -> ' + 104 /*Camera.state*/)': killed",
+   "line 36: ' != ' -> ' == ': SURVIVED",
+   "line 34: ' + ' -> ' - ': SURVIVED",
+   "line 35: ' * ' -> ' + ': SURVIVED",
+   "line 36: ' + 28 /*CamTbl.trackA*/)' -> ' + 32 /*CamTbl.trackA*/)': SURVIVED",
+   "line 42: ' + 96 /*Camera.handle*/)' -> ' + 100 /*Camera.handle*/)': killed",
+   "line 36: ' + ' -> ' - ': SURVIVED",
+   "line 35: ' + ' -> ' - ': SURVIVED",
+   "line 35: ' + ' -> ' - ': SURVIVED",
+   "line 44: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "Input_SetPadEnabledFlag": {
+  "mutants": 6,
+  "killed": 3,
+  "executed_lines": 9,
+  "coverable": 14,
+  "sites_available": 6,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 25: ' + 21 /*PadConfig_s.unk15*/)' -> ' + 25 /*PadConfig_s.unk15*/)': SURVIVED",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 18: ' != ' -> ' == ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 24: ' + ' -> ' - ': SURVIVED",
+   "line 25: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "Input_SetPadSecondaryFlag": {
+  "mutants": 6,
+  "killed": 2,
+  "executed_lines": 9,
+  "coverable": 14,
+  "sites_available": 6,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 24: ' + ' -> ' - ': SURVIVED",
+   "line 25: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 18: ' != ' -> ' == ': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 25: ' + 21 /*PadConfig_s.unk15*/)' -> ' + 25 /*PadConfig_s.unk15*/)': SURVIVED",
+   "line 25: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_cinematic_mode": {
+  "mutants": 2,
+  "killed": 1,
+  "executed_lines": 6,
+  "coverable": 6,
+  "sites_available": 2,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: '0x800B74A0u' -> '0x800B74A4u': SURVIVED",
+   "line 17: '0x800B71D4u' -> '0x800B71D8u': killed"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "camera_build_view_matrix": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 34,
+  "coverable": 44,
+  "sites_available": 203,
+  "baseline": [
+   2,
+   0
+  ],
+  "cases": 2,
+  "log": [
+   "line 48: ' + 36 /*CamCtl.mat*/)' -> ' + 40 /*CamCtl.mat*/)': killed",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 52: ' + ' -> ' - ': killed",
+   "line 34: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 54: ' * ' -> ' + ': killed",
+   "line 37: ' + ' -> ' - ': killed",
+   "line 35: ' + ' -> ' - ': killed",
+   "line 36: ' + ' -> ' - ': killed",
+   "line 53: ' * ' -> ' + ': killed",
+   "line 47: ' + 28 /*CamScene.keys*/)' -> ' + 32 /*CamScene.keys*/)': killed",
+   "line 33: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 21: ' >= ' -> ' > ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_collision_check": {
+  "mutants": 1,
+  "killed": 1,
+  "executed_lines": 8,
+  "coverable": 9,
+  "sites_available": 1,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 18: ' == ' -> ' != ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "Effects_UpdateEmitters": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 26,
+  "coverable": 26,
+  "sites_available": 36,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 24: ' + 88 /*.f58*/)' -> ' + 92 /*.f58*/)': killed",
+   "line 29: ' + 60 /*.f3C*/)' -> ' + 64 /*.f3C*/)': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 27: ' + 52 /*.f34*/)' -> ' + 56 /*.f34*/)': SURVIVED",
+   "line 37: ' > ' -> ' >= ': killed",
+   "line 19: ' < ' -> ' <= ': killed",
+   "line 23: ' + 84 /*.f54*/)' -> ' + 88 /*.f54*/)': killed",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 30: ' + ' -> ' - ': killed",
+   "line 31: ' == ' -> ' != ': killed",
+   "line 22: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "Input_SetAnalogBounds": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 19,
+  "coverable": 34,
+  "sites_available": 32,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 34: ' + ' -> ' - ': SURVIVED",
+   "line 42: ' + ' -> ' - ': killed",
+   "line 16: ' < ' -> ' <= ': SURVIVED",
+   "line 26: ' + 26 /*PadConfig_s.unk1A*/)' -> ' + 30 /*PadConfig_s.unk1A*/)': SURVIVED",
+   "line 40: ' < ' -> ' <= ': SURVIVED",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 24: ' < ' -> ' <= ': SURVIVED",
+   "line 32: ' < ' -> ' <= ': SURVIVED",
+   "line 34: ' + ' -> ' - ': killed",
+   "line 34: ' + 28 /*PadConfig_s.unk1C*/)' -> ' + 32 /*PadConfig_s.unk1C*/)': killed",
+   "line 34: ' * ' -> ' + ': killed",
+   "line 34: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "Input_ApplyPadConfig": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 21,
+  "coverable": 21,
+  "sites_available": 69,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 32: ' + 4 /*.unk4*/)' -> ' + 8 /*.unk4*/)': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 33: ' + 30 /*.unk1E*/)' -> ' + 34 /*.unk1E*/)': SURVIVED",
+   "line 18: ' + 4 /*.word4*/)' -> ' + 8 /*.word4*/)': SURVIVED",
+   "line 24: ' + 18 /*.half12*/)' -> ' + 22 /*.half12*/)': killed",
+   "line 34: ' + 52 /*.index*/)' -> ' + 56 /*.index*/)': killed",
+   "line 35: ' + ' -> ' - ': SURVIVED",
+   "line 36: ' + ' -> ' - ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 20: ' + 8 /*.half8*/)' -> ' + 12 /*.half8*/)': SURVIVED",
+   "line 19: ' + 0 /*.word0*/)' -> ' + 4 /*.word0*/)': killed",
+   "line 22: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "battle_mode_setup": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 27,
+  "coverable": 27,
+  "sites_available": 118,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 34: ' + ' -> ' - ': SURVIVED",
+   "line 25: ' + 1812 /*MODELDAT.lasttime*/)' -> ' + 1816 /*MODELDAT.lasttime*/)': killed",
+   "line 35: ' * ' -> ' + ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 29: ' + ' -> ' - ': SURVIVED",
+   "line 33: ' * ' -> ' + ': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 31: ' + ' -> ' - ': killed",
+   "line 30: ' + 556 /*MODELDAT.RWR*/)' -> ' + 560 /*MODELDAT.RWR*/)': killed",
+   "line 36: ' + ' -> ' - ': killed",
+   "line 28: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_lerp_position": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 46,
+  "coverable": 46,
+  "sites_available": 48,
+  "baseline": [
+   6,
+   0
+  ],
+  "cases": 6,
+  "log": [
+   "line 53: ' * ' -> ' + ': killed",
+   "line 42: ' * ' -> ' + ': SURVIVED",
+   "line 45: ' * ' -> ' + ': SURVIVED",
+   "line 18: ' + 4 /*.count*/)' -> ' + 8 /*.count*/)': SURVIVED",
+   "line 19: ' + 8 /*.size*/)' -> ' + 12 /*.size*/)': killed",
+   "line 44: ' * ' -> ' + ': SURVIVED",
+   "line 41: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + 0 /*.b0*/)' -> ' + 4 /*.b0*/)': SURVIVED",
+   "line 43: ' + ' -> ' - ': SURVIVED",
+   "line 58: ' * ' -> ' + ': killed",
+   "line 36: ' + ' -> ' - ': killed",
+   "line 60: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_first_person": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 58,
+  "coverable": 60,
+  "sites_available": 303,
+  "baseline": [
+   17,
+   0
+  ],
+  "cases": 3,
+  "log": [
+   "line 67: ' + 0)' -> ' + 4)': killed",
+   "line 36: ' + ' -> ' - ': killed",
+   "line 49: ' + 24)' -> ' + 28)': killed",
+   "line 48: ' + ' -> ' - ': killed",
+   "line 64: ' + ' -> ' - ': SURVIVED",
+   "line 61: ' + ' -> ' - ': SURVIVED",
+   "line 62: ' + 12)' -> ' + 16)': killed",
+   "line 45: ' + ' -> ' - ': killed",
+   "line 51: ' + ' -> ' - ': killed",
+   "line 41: ' * ' -> ' + ': killed",
+   "line 53: ' + 24)' -> ' + 28)': killed",
+   "line 37: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_blend_between": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 43,
+  "coverable": 46,
+  "sites_available": 92,
+  "baseline": [
+   43,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 25: ' + ' -> ' - ': killed",
+   "line 24: ' + ' -> ' - ': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 35: ' + ' -> ' - ': killed",
+   "line 52: ' < ' -> ' <= ': SURVIVED",
+   "line 44: ' + ' -> ' - ': SURVIVED",
+   "line 46: '0x1.c200000000000p+7f' -> '(0x1.c200000000000p+7f * 1.0001f)': killed",
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 31: ' > ' -> ' >= ': SURVIVED",
+   "line 26: ' + 0)' -> ' + 4)': killed",
+   "line 27: ' + 12)' -> ' + 16)': SURVIVED",
+   "line 39: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_race_setup": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 26,
+  "coverable": 29,
+  "sites_available": 20,
+  "baseline": [
+   2,
+   0
+  ],
+  "cases": 2,
+  "log": [
+   "line 21: ' > ' -> ' >= ': SURVIVED",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 25: ' * ' -> ' + ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 30: ' == ' -> ' != ': SURVIVED",
+   "line 37: ' + ' -> ' - ': killed",
+   "line 39: ' < ' -> ' <= ': killed",
+   "line 25: ' * ' -> ' + ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 28: ' + ' -> ' - ': SURVIVED",
+   "line 25: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_reset": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 23,
+  "coverable": 27,
+  "sites_available": 13,
+  "baseline": [
+   6,
+   0
+  ],
+  "cases": 6,
+  "log": [
+   "line 25: ' == ' -> ' != ': killed",
+   "line 33: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 20: ' > ' -> ' >= ': killed",
+   "line 31: ' < ' -> ' <= ': killed",
+   "line 25: ' == ' -> ' != ': killed",
+   "line 25: ' == ' -> ' != ': killed",
+   "line 25: ' == ' -> ' != ': killed",
+   "line 25: ' == ' -> ' != ': killed",
+   "line 25: ' == ' -> ' != ': killed",
+   "line 25: ' == ' -> ' != ': killed",
+   "line 25: ' == ' -> ' != ': killed",
+   "line 25: ' == ' -> ' != ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_fov_control": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 16,
+  "coverable": 32,
+  "sites_available": 23,
+  "baseline": [
+   42,
+   0
+  ],
+  "cases": 18,
+  "log": [
+   "line 36: ' + ' -> ' - ': killed",
+   "line 44: ' + ' -> ' - ': killed",
+   "line 38: ' != ' -> ' == ': SURVIVED",
+   "line 34: ' == ' -> ' != ': SURVIVED",
+   "line 37: ' + ' -> ' - ': SURVIVED",
+   "line 46: ' + ' -> ' - ': killed",
+   "line 34: ' + ' -> ' - ': SURVIVED",
+   "line 34: ' + ' -> ' - ': killed",
+   "line 34: ' != ' -> ' == ': killed",
+   "line 37: ' * ' -> ' + ': killed",
+   "line 38: ' + ' -> ' - ': SURVIVED",
+   "line 37: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_shake_start": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 44,
+  "coverable": 60,
+  "sites_available": 79,
+  "baseline": [
+   10,
+   0
+  ],
+  "cases": 10,
+  "log": [
+   "line 53: ' + ' -> ' - ': SURVIVED",
+   "line 68: ' + ' -> ' - ': killed",
+   "line 67: ' + 8 /*Sequence20.time*/)' -> ' + 12 /*Sequence20.time*/)': killed",
+   "line 64: ' + 24 /*Resource32.data*/)' -> ' + 28 /*Resource32.data*/)': killed",
+   "line 44: ' + ' -> ' - ': killed",
+   "line 32: ' + 0)' -> ' + 4)': SURVIVED",
+   "line 62: ' + 16 /*Sequence20.items*/)' -> ' + 20 /*Sequence20.items*/)': killed",
+   "line 49: ' + ' -> ' - ': SURVIVED",
+   "line 51: ' >= ' -> ' > ': SURVIVED",
+   "line 31: ' + ' -> ' - ': killed",
+   "line 66: ' + ' -> ' - ': killed",
+   "line 63: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_smooth_lerp": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 25,
+  "coverable": 25,
+  "sites_available": 31,
+  "baseline": [
+   6,
+   0
+  ],
+  "cases": 6,
+  "log": [
+   "line 33: ' * ' -> ' + ': killed",
+   "line 30: ' + ' -> ' - ': killed",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 29: ' + ' -> ' - ': killed",
+   "line 34: ' * ' -> ' + ': killed",
+   "line 27: ' < ' -> ' <= ': killed",
+   "line 31: ' + ' -> ' - ': killed",
+   "line 21: ' < ' -> ' <= ': killed",
+   "line 33: ' + ' -> ' - ': killed",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 30: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "PhysicsObjectList_Update": {
+  "mutants": 11,
+  "killed": 9,
+  "executed_lines": 34,
+  "coverable": 34,
+  "sites_available": 11,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 22: ' * ' -> ' + ': killed",
+   "line 43: ' != ' -> ' == ': killed",
+   "line 28: ' != ' -> ' == ': killed",
+   "line 20: ' != ' -> ' == ': killed",
+   "line 40: ' + ' -> ' - ': SURVIVED",
+   "line 32: ' * ' -> ' + ': killed",
+   "line 38: ' != ' -> ' == ': killed",
+   "line 33: ' != ' -> ' == ': killed",
+   "line 22: ' + ' -> ' - ': SURVIVED",
+   "line 40: ' * ' -> ' + ': killed",
+   "line 32: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_follow_target": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 67,
+  "coverable": 77,
+  "sites_available": 145,
+  "baseline": [
+   100,
+   0
+  ],
+  "cases": 21,
+  "log": [
+   "line 76: ' + ' -> ' - ': killed",
+   "line 81: ' + ' -> ' - ': killed",
+   "line 86: ' + ' -> ' - ': killed",
+   "line 88: ' + ' -> ' - ': killed",
+   "line 75: ' + ' -> ' - ': killed",
+   "line 77: ' + ' -> ' - ': SURVIVED",
+   "line 40: '0x1.4000000000000p+3f' -> '(0x1.4000000000000p+3f * 1.0001f)': SURVIVED",
+   "line 73: ' + ' -> ' - ': killed",
+   "line 58: ' + ' -> ' - ': SURVIVED",
+   "line 68: ' + 1468 /*.weight*/)' -> ' + 1472 /*.weight*/)': killed",
+   "line 60: ' + 8)' -> ' + 12)': killed",
+   "line 78: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': killed"
+  ]
+ },
+ "camera_smooth_follow": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 47,
+  "coverable": 50,
+  "sites_available": 32,
+  "baseline": [
+   58,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 25: ' == ' -> ' != ': killed",
+   "line 29: ' + ' -> ' - ': killed",
+   "line 27: ' >= ' -> ' > ': SURVIVED",
+   "line 38: ' + 0 /*Command.first*/)' -> ' + 4 /*Command.first*/)': killed",
+   "line 59: ' == ' -> ' != ': killed",
+   "line 33: ' < ' -> ' <= ': killed",
+   "line 23: ' == ' -> ' != ': killed",
+   "line 55: ' >= ' -> ' > ': SURVIVED",
+   "line 43: ' < ' -> ' <= ': SURVIVED",
+   "line 42: ' + ' -> ' - ': killed",
+   "line 51: ' + 0 /*Command.first*/)' -> ' + 4 /*Command.first*/)': killed",
+   "line 22: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "contact_impulse": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 22,
+  "coverable": 22,
+  "sites_available": 234,
+  "baseline": [
+   128,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 27: ' + ' -> ' - ': SURVIVED",
+   "line 29: ' + ' -> ' - ': SURVIVED",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 28: ' + 0 /*Vec3.x*/)' -> ' + 4 /*Vec3.x*/)': killed",
+   "line 22: ' + 8 /*Vec3.z*/)' -> ' + 12 /*Vec3.z*/)': killed",
+   "line 31: ' + ' -> ' - ': killed",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 33: ' + 0)' -> ' + 4)': killed",
+   "line 20: ' + 0)' -> ' + 4)': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_update_c": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 49,
+  "coverable": 59,
+  "sites_available": 53,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 45: ' + ' -> ' - ': killed",
+   "line 36: ' - ' -> ' + ': SURVIVED",
+   "line 37: '0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)': killed",
+   "line 47: ' != ' -> ' == ': killed",
+   "line 61: ' < ' -> ' <= ': killed",
+   "line 60: ' + ' -> ' - ': killed",
+   "line 30: '0x1.921fb60000000p+0f' -> '(0x1.921fb60000000p+0f * 1.0001f)': killed",
+   "line 43: ' * ' -> ' + ': killed",
+   "line 39: ' + ' -> ' - ': killed",
+   "line 34: '0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)': SURVIVED",
+   "line 23: ' < ' -> ' <= ': SURVIVED",
+   "line 28: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_dolly": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 172,
+  "coverable": 216,
+  "sites_available": 391,
+  "baseline": [
+   132,
+   0
+  ],
+  "cases": 25,
+  "log": [
+   "line 150: ' + 16 /*.Cfmax*/)' -> ' + 20 /*.Cfmax*/)': killed",
+   "line 164: ' * ' -> ' + ': killed",
+   "line 172: ' + 72 /*.angvel*/)' -> ' + 76 /*.angvel*/)': killed",
+   "line 211: ' + 4 /*.springK*/)' -> ' + 8 /*.springK*/)': killed",
+   "line 91: ' + ' -> ' - ': killed",
+   "line 219: ' + 88 /*.slipflag*/)' -> ' + 92 /*.slipflag*/)': killed",
+   "line 176: ' * ' -> ' + ': killed",
+   "line 53: ' + 72 /*.angvel*/)' -> ' + 76 /*.angvel*/)': killed",
+   "line 148: ' + ' -> ' - ': killed",
+   "line 165: ' < ' -> ' <= ': SURVIVED",
+   "line 52: ' + ' -> ' - ': SURVIVED",
+   "line 181: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_update_d": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 48,
+  "coverable": 48,
+  "sites_available": 233,
+  "baseline": [
+   6,
+   0
+  ],
+  "cases": 3,
+  "log": [
+   "line 44: '0x1.fc00000000000p+6f' -> '(0x1.fc00000000000p+6f * 1.0001f)': SURVIVED",
+   "line 43: ' * ' -> ' + ': killed",
+   "line 41: ' + ' -> ' - ': SURVIVED",
+   "line 54: ' + 0 /*.l*/)' -> ' + 4 /*.l*/)': SURVIVED",
+   "line 49: ' + ' -> ' - ': SURVIVED",
+   "line 32: ' * ' -> ' + ': SURVIVED",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 37: ' * ' -> ' + ': killed",
+   "line 58: ' + ' -> ' - ': SURVIVED",
+   "line 51: ' * ' -> ' + ': SURVIVED",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 46: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_shake_update": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 35,
+  "coverable": 71,
+  "sites_available": 48,
+  "baseline": [
+   90,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 91: ' + ' -> ' - ': killed",
+   "line 71: ' == ' -> ' != ': killed",
+   "line 36: ' + ' -> ' - ': SURVIVED",
+   "line 72: ' == ' -> ' != ': killed",
+   "line 83: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 84: ' >= ' -> ' > ': SURVIVED",
+   "line 89: ' < ' -> ' <= ': SURVIVED",
+   "line 86: ' == ' -> ' != ': killed",
+   "line 85: ' + 7 /*Bank.f7*/)' -> ' + 11 /*Bank.f7*/)': killed",
+   "line 82: ' + 9 /*Bank.f9*/)' -> ' + 13 /*Bank.f9*/)': killed",
+   "line 37: ' != ' -> ' == ': SURVIVED",
+   "line 88: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_clip_planes": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 44,
+  "coverable": 51,
+  "sites_available": 30,
+  "baseline": [
+   157,
+   0
+  ],
+  "cases": 21,
+  "log": [
+   "line 22: ' != ' -> ' == ': killed",
+   "line 69: ' + ' -> ' - ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 55: ' + ' -> ' - ': killed",
+   "line 56: ' + 20 /*CamSlot.z*/)' -> ' + 24 /*CamSlot.z*/)': killed",
+   "line 54: ' + ' -> ' - ': SURVIVED",
+   "line 50: ' != ' -> ' == ': killed",
+   "line 63: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': SURVIVED",
+   "line 52: ' + 64 /*Entity.cam*/)' -> ' + 68 /*Entity.cam*/)': killed",
+   "line 67: ' + ' -> ' - ': killed",
+   "line 57: ' < ' -> ' <= ': SURVIVED",
+   "line 18: ' == ' -> ' != ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "car_angular_velocity_clamp": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 93,
+  "coverable": 93,
+  "sites_available": 197,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 58: ' + ' -> ' - ': killed",
+   "line 62: ' + ' -> ' - ': killed",
+   "line 83: ' + ' -> ' - ': killed",
+   "line 54: ' + ' -> ' - ': SURVIVED",
+   "line 79: ' + ' -> ' - ': killed",
+   "line 103: ' + ' -> ' - ': killed",
+   "line 68: ' + 5760 /*internal_state.lit_bufsize*/)' -> ' + 5764 /*internal_state.lit_bufsize*/)': killed",
+   "line 78: ' + 12 /*internal_state.pending*/)' -> ' + 16 /*internal_state.pending*/)': killed",
+   "line 82: ' - ' -> ' + ': SURVIVED",
+   "line 59: ' + ' -> ' - ': SURVIVED",
+   "line 63: ' + ' -> ' - ': killed",
+   "line 87: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_trigger_check": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 113,
+  "coverable": 129,
+  "sites_available": 185,
+  "baseline": [
+   62,
+   0
+  ],
+  "cases": 17,
+  "log": [
+   "line 41: ' * ' -> ' + ': SURVIVED",
+   "line 72: ' + 48)' -> ' + 52)': killed",
+   "line 78: ' + 44)' -> ' + 48)': killed",
+   "line 131: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': killed",
+   "line 87: ' != ' -> ' == ': killed",
+   "line 33: ' * ' -> ' + ': SURVIVED",
+   "line 109: ' + 48)' -> ' + 52)': killed",
+   "line 106: ' + ' -> ' - ': killed",
+   "line 53: ' + 3 /*QNode.mask*/)' -> ' + 7 /*QNode.mask*/)': killed",
+   "line 39: ' + ' -> ' - ': SURVIVED",
+   "line 61: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 89: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "car_crash_detect": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 167,
+  "coverable": 168,
+  "sites_available": 538,
+  "baseline": [
+   6,
+   0
+  ],
+  "cases": 2,
+  "log": [
+   "line 164: ' + 5772 /*internal_state.opt_len*/)' -> ' + 5776 /*internal_state.opt_len*/)': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 42: ' + 0 /*tree_desc_s.dyn_tree*/)' -> ' + 4 /*tree_desc_s.dyn_tree*/)': killed",
+   "line 140: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 98: ' + 0 /*.len*/)' -> ' + 4 /*.len*/)': SURVIVED",
+   "line 67: ' + 1)' -> ' + 5)': killed",
+   "line 162: ' + 0 /*ct_data_s.fc*/)' -> ' + 4 /*ct_data_s.fc*/)': killed",
+   "line 185: ' * ' -> ' + ': killed",
+   "line 184: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 176: ' + ' -> ' - ': killed"
+  ]
+ },
+ "camera_process_input": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 116,
+  "coverable": 171,
+  "sites_available": 280,
+  "baseline": [
+   120,
+   0
+  ],
+  "cases": 15,
+  "log": [
+   "line 110: ' + ' -> ' - ': killed",
+   "line 122: ' + 48)' -> ' + 52)': SURVIVED",
+   "line 98: ' + ' -> ' - ': killed",
+   "line 117: ' + ' -> ' - ': SURVIVED",
+   "line 137: ' + ' -> ' - ': killed",
+   "line 105: ' + ' -> ' - ': killed",
+   "line 94: ' + ' -> ' - ': SURVIVED",
+   "line 164: ' + ' -> ' - ': killed",
+   "line 181: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 118: ' + ' -> ' - ': SURVIVED",
+   "line 106: ' + ' -> ' - ': SURVIVED",
+   "line 139: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_target_track": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 66,
+  "coverable": 74,
+  "sites_available": 131,
+  "baseline": [
+   82,
+   0
+  ],
+  "cases": 12,
+  "log": [
+   "line 69: ' + 20 /*Object24.node*/)' -> ' + 24 /*Object24.node*/)': killed",
+   "line 71: ' + ' -> ' - ': killed",
+   "line 59: ' * ' -> ' + ': killed",
+   "line 60: ' + 12 /*Cam.pos*/)' -> ' + 16 /*Cam.pos*/)': killed",
+   "line 62: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': SURVIVED",
+   "line 30: ' + ' -> ' - ': killed",
+   "line 53: ' == ' -> ' != ': killed",
+   "line 76: ' + ' -> ' - ': killed",
+   "line 58: ' + ' -> ' - ': SURVIVED",
+   "line 81: ' + ' -> ' - ': killed",
+   "line 63: ' + 32 /*Cam.y*/)' -> ' + 36 /*Cam.y*/)': SURVIVED",
+   "line 74: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_update_a": {
+  "mutants": 7,
+  "killed": 6,
+  "executed_lines": 11,
+  "coverable": 11,
+  "sites_available": 7,
+  "baseline": [
+   80,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 20: ' + 1)' -> ' + 5)': killed",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 16: ' != ' -> ' == ': killed",
+   "line 21: ' + 4 /*Node.next*/)' -> ' + 8 /*Node.next*/)': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 18: ' + 0 /*Node.child*/)' -> ' + 4 /*Node.child*/)': killed",
+   "line 21: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "car_cg_height_set": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 19,
+  "coverable": 19,
+  "sites_available": 50,
+  "baseline": [
+   26,
+   0
+  ],
+  "cases": 26,
+  "log": [
+   "line 29: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 25: ' + 16 /*z_stream_s.avail_out*/)' -> ' + 20 /*z_stream_s.avail_out*/)': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 26: ' + 12 /*internal_state.pending*/)' -> ' + 16 /*internal_state.pending*/)': killed",
+   "line 24: ' + ' -> ' - ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 19: ' == ' -> ' != ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 18: ' + ' -> ' - ': killed"
+  ]
+ },
+ "car_gear_shift": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 13,
+  "coverable": 14,
+  "sites_available": 13,
+  "baseline": [
+   3,
+   0
+  ],
+  "cases": 3,
+  "log": [
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' < ' -> ' <= ': SURVIVED",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 20: ' + 20 /*.key*/)' -> ' + 24 /*.key*/)': killed",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 20: ' + 0 /*.base*/)' -> ' + 4 /*.base*/)': killed",
+   "line 20: ' == ' -> ' != ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 20: ' + 20 /*.key*/)' -> ' + 24 /*.key*/)': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 20: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_zoom_fov": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 80,
+  "coverable": 98,
+  "sites_available": 21,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 70: ' == ' -> ' != ': killed",
+   "line 62: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 93: ' != ' -> ' == ': killed",
+   "line 74: ' == ' -> ' != ': killed",
+   "line 108: ' * ' -> ' + ': killed",
+   "line 35: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 83: ' != ' -> ' == ': killed",
+   "line 92: ' * ' -> ' + ': killed",
+   "line 104: ' == ' -> ' != ': killed",
+   "line 88: ' * ' -> ' + ': SURVIVED",
+   "line 78: ' == ' -> ' != ': killed",
+   "line 64: ' == ' -> ' != ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "car_collision_init": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 17,
+  "coverable": 34,
+  "sites_available": 24,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 45: ' + ' -> ' - ': killed",
+   "line 46: ' + ' -> ' - ': killed",
+   "line 20: ' - ' -> ' + ': SURVIVED",
+   "line 40: ' + 5796 /*internal_state.bi_valid*/)' -> ' + 5800 /*internal_state.bi_valid*/)': killed",
+   "line 41: ' + ' -> ' - ': killed",
+   "line 45: ' + ' -> ' - ': killed",
+   "line 20: ' > ' -> ' >= ': SURVIVED",
+   "line 46: ' + ' -> ' - ': killed",
+   "line 45: ' + 5780 /*internal_state.compressed_len*/)' -> ' + 5784 /*internal_state.compressed_len*/)': killed",
+   "line 46: ' + 5780 /*internal_state.compressed_len*/)' -> ' + 5784 /*internal_state.compressed_len*/)': killed",
+   "line 45: ' + ' -> ' - ': killed",
+   "line 45: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "collision_check_thunk": {
+  "mutants": 1,
+  "killed": 0,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 1,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: '0x800B82C8u' -> '0x800B82CCu': SURVIVED"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "controller_rumble_thunk": {
+  "mutants": 1,
+  "killed": 0,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 1,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: '0x800205E4u' -> '0x800205E8u': SURVIVED"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "car_mass_set": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 33,
+  "coverable": 37,
+  "sites_available": 28,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 42: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 40: ' >= ' -> ' > ': SURVIVED",
+   "line 25: ' >= ' -> ' > ': SURVIVED",
+   "line 23: ' != ' -> ' == ': SURVIVED",
+   "line 46: ' * ' -> ' + ': killed",
+   "line 33: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 35: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 46: ' * ' -> ' + ': killed",
+   "line 42: ' * ' -> ' + ': killed",
+   "line 42: ' * ' -> ' + ': killed",
+   "line 42: ' * ' -> ' + ': killed",
+   "line 35: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "draw_minimap": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 9,
+  "coverable": 9,
+  "sites_available": 25,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 19: '0x80002790u' -> '0x80002794u': SURVIVED",
+   "line 17: '0x80151410u' -> '0x80151414u': killed",
+   "line 16: 'pp_ai((u32)(0))' -> 'pp_ai((u32)(1))': killed",
+   "line 20: 'pp_ai((u32)(0))' -> 'pp_ai((u32)(1))': killed",
+   "line 18: '0x80002790u' -> '0x80002794u': SURVIVED",
+   "line 17: 'pp_ai((u32)(0))' -> 'pp_ai((u32)(1))': killed",
+   "line 19: 'pp_ai((u32)(24u))' -> 'pp_ai((u32)(25))': SURVIVED",
+   "line 16: '0x80150F88u' -> '0x80150F8Cu': SURVIVED",
+   "line 19: '((u32)(24u))' -> '((u32)(25u))': SURVIVED",
+   "line 17: 'pp_ai((u32)(256u))' -> 'pp_ai((u32)(257))': killed",
+   "line 20: '((u32)(112u))' -> '((u32)(113u))': SURVIVED",
+   "line 20: 'pp_ai((u32)(112u))' -> 'pp_ai((u32)(113))': SURVIVED"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "car_stats_display": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 37,
+  "coverable": 40,
+  "sites_available": 35,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 51: ' + ' -> ' - ': SURVIVED",
+   "line 36: ' + 48 /*Event.func*/)' -> ' + 52 /*Event.func*/)': killed",
+   "line 40: ' + ' -> ' - ': SURVIVED",
+   "line 25: ' + ' -> ' - ': SURVIVED",
+   "line 47: ' * ' -> ' + ': killed",
+   "line 39: ' + ' -> ' - ': SURVIVED",
+   "line 33: ' + 52 /*Event.type*/)' -> ' + 56 /*Event.type*/)': killed",
+   "line 53: ' + 8 /*Event.handle*/)' -> ' + 12 /*Event.handle*/)': killed",
+   "line 37: ' + ' -> ' - ': SURVIVED",
+   "line 35: ' + ' -> ' - ': SURVIVED",
+   "line 38: ' + 14 /*Event.flag14*/)' -> ' + 18 /*Event.flag14*/)': killed",
+   "line 34: ' + 16 /*Event.start*/)' -> ' + 20 /*Event.start*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "effect_cleanup": {
+  "mutants": 2,
+  "killed": 2,
+  "executed_lines": 8,
+  "coverable": 8,
+  "sites_available": 2,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: ' == ' -> ' != ': killed",
+   "line 16: ' == ' -> ' != ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "car_collision_update": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 21,
+  "coverable": 22,
+  "sites_available": 29,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 32: ' + ' -> ' - ': SURVIVED",
+   "line 23: ' + 0)' -> ' + 4)': killed",
+   "line 29: ' + ' -> ' - ': killed",
+   "line 27: ' <= ' -> ' < ': killed",
+   "line 30: ' == ' -> ' != ': killed",
+   "line 21: ' <= ' -> ' < ': SURVIVED",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 32: ' * ' -> ' + ': killed",
+   "line 29: ' + ' -> ' - ': SURVIVED",
+   "line 32: ' + 0 /*ct_data_s.fc*/)' -> ' + 4 /*ct_data_s.fc*/)': killed",
+   "line 32: ' + ' -> ' - ': SURVIVED",
+   "line 23: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "engine_rpm_calc": {
+  "mutants": 1,
+  "killed": 1,
+  "executed_lines": 7,
+  "coverable": 7,
+  "sites_available": 1,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 18: '0x8008E26Cu' -> '0x8008E270u': killed"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "effect_system_init": {
+  "mutants": 2,
+  "killed": 2,
+  "executed_lines": 20,
+  "coverable": 20,
+  "sites_available": 2,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 25: ' * ' -> ' + ': killed",
+   "line 27: ' != ' -> ' == ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "difficulty_select": {
+  "mutants": 12,
+  "killed": 4,
+  "executed_lines": 19,
+  "coverable": 23,
+  "sites_available": 94,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 32: ' + 56 /*TrackRecord.second*/)' -> ' + 60 /*TrackRecord.second*/)': killed",
+   "line 28: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 26: ' * ' -> ' + ': SURVIVED",
+   "line 33: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 34: ' + 6 /*Descriptor.end*/)' -> ' + 10 /*Descriptor.end*/)': killed",
+   "line 22: ' * ' -> ' + ': SURVIVED",
+   "line 24: ' < ' -> ' <= ': SURVIVED",
+   "line 16: ' == ' -> ' != ': killed",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 32: ' >= ' -> ' > ': SURVIVED",
+   "line 32: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "entity_flag_check": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 12,
+  "coverable": 12,
+  "sites_available": 13,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 23: ' + ' -> ' - ': killed",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 17: ' != ' -> ' == ': killed"
+  ]
+ },
+ "entity_collision_detect": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 38,
+  "coverable": 59,
+  "sites_available": 214,
+  "baseline": [
+   2,
+   0
+  ],
+  "cases": 2,
+  "log": [
+   "line 38: ' + ' -> ' - ': killed",
+   "line 67: ' + 53 /*Effect.phase*/)' -> ' + 57 /*Effect.phase*/)': killed",
+   "line 36: ' + ' -> ' - ': killed",
+   "line 44: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 62: ' + ' -> ' - ': killed",
+   "line 42: '0x1.8000000000000p+0f' -> '(0x1.8000000000000p+0f * 1.0001f)': killed",
+   "line 57: ' + 12)' -> ' + 16)': killed",
+   "line 43: '0x1.8000000000000p+0f' -> '(0x1.8000000000000p+0f * 1.0001f)': killed",
+   "line 54: ' >= ' -> ' > ': SURVIVED",
+   "line 64: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 39: ' * ' -> ' + ': killed",
+   "line 41: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "car_select_handler": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 22,
+  "coverable": 41,
+  "sites_available": 28,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 47: ' > ' -> ' >= ': SURVIVED",
+   "line 24: ' * ' -> ' + ': SURVIVED",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 22: ' <= ' -> ' < ': SURVIVED",
+   "line 25: ' != ' -> ' == ': killed",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 38: ' == ' -> ' != ': killed",
+   "line 47: ' * ' -> ' + ': killed",
+   "line 22: ' * ' -> ' + ': SURVIVED",
+   "line 19: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 19: ' + 236 /*.pad0EC*/)' -> ' + 240 /*.pad0EC*/)': killed",
+   "line 22: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "entity_spawn_callback": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 34,
+  "coverable": 52,
+  "sites_available": 33,
+  "baseline": [
+   26,
+   0
+  ],
+  "cases": 26,
+  "log": [
+   "line 49: ' >= ' -> ' > ': SURVIVED",
+   "line 63: ' + ' -> ' - ': SURVIVED",
+   "line 55: ' + 22 /*Node.child*/)' -> ' + 26 /*Node.child*/)': killed",
+   "line 42: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 27: ' + ' -> ' - ': SURVIVED",
+   "line 57: ' == ' -> ' != ': killed",
+   "line 61: ' - ' -> ' + ': killed",
+   "line 39: ' + ' -> ' - ': killed",
+   "line 56: ' + 24 /*Node.sibling*/)' -> ' + 28 /*Node.sibling*/)': killed",
+   "line 44: ' + 24 /*Node.sibling*/)' -> ' + 28 /*Node.sibling*/)': killed",
+   "line 37: ' >= ' -> ' > ': SURVIVED",
+   "line 54: ' + 20 /*Node.id*/)' -> ' + 24 /*Node.id*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "effect_spawn": {
+  "mutants": 2,
+  "killed": 1,
+  "executed_lines": 18,
+  "coverable": 18,
+  "sites_available": 2,
+  "baseline": [
+   22,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 25: ' * ' -> ' + ': killed",
+   "line 27: ' != ' -> ' == ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "car_crash_response": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 694,
+  "coverable": 797,
+  "sites_available": 1472,
+  "baseline": [
+   31,
+   0
+  ],
+  "cases": 29,
+  "log": [
+   "line 684: ' * ' -> ' + ': killed",
+   "line 51: ' + ' -> ' - ': killed",
+   "line 260: ' + ' -> ' - ': killed",
+   "line 38: ' + ' -> ' - ': killed",
+   "line 84: ' + ' -> ' - ': killed",
+   "line 483: ' + 5792 /*internal_state.bi_buf*/)' -> ' + 5796 /*internal_state.bi_buf*/)': killed",
+   "line 69: ' + 0 /*tree_desc_s.dyn_tree*/)' -> ' + 4 /*tree_desc_s.dyn_tree*/)': killed",
+   "line 83: ' + 2848 /*internal_state.bl_count*/)' -> ' + 2852 /*internal_state.bl_count*/)': killed",
+   "line 815: ' * ' -> ' + ': killed",
+   "line 82: ' <= ' -> ' < ': SURVIVED",
+   "line 55: ' * ' -> ' + ': killed",
+   "line 216: ' + 5172 /*internal_state.heap_len*/)' -> ' + 5176 /*internal_state.heap_len*/)': killed"
+  ]
+ },
+ "func_8008A704": {
+  "mutants": 2,
+  "killed": 0,
+  "executed_lines": 17,
+  "coverable": 17,
+  "sites_available": 2,
+  "baseline": [
+   25,
+   0
+  ],
+  "cases": 25,
+  "log": [
+   "line 32: ' + ' -> ' - ': SURVIVED",
+   "line 32: ' + 0)' -> ' + 4)': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "exhaust_smoke_effect": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 33,
+  "coverable": 53,
+  "sites_available": 42,
+  "baseline": [
+   25,
+   0
+  ],
+  "cases": 25,
+  "log": [
+   "line 63: ' + ' -> ' - ': killed",
+   "line 59: ' + 16 /*View.fovy*/)' -> ' + 20 /*View.fovy*/)': killed",
+   "line 26: '0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)': SURVIVED",
+   "line 30: ' + 52 /*View.aspect*/)' -> ' + 56 /*View.aspect*/)': killed",
+   "line 62: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 60: ' + ' -> ' - ': killed",
+   "line 21: ' + 40 /*View.height*/)' -> ' + 44 /*View.height*/)': killed",
+   "line 20: ' + 36 /*View.width*/)' -> ' + 40 /*View.width*/)': killed",
+   "line 24: ' > ' -> ' >= ': SURVIVED",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 61: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_8008B424": {
+  "mutants": 12,
+  "killed": 1,
+  "executed_lines": 8,
+  "coverable": 8,
+  "sites_available": 19,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 16: ' * ' -> ' + ': SURVIVED",
+   "line 19: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': killed",
+   "line 17: ' < ' -> ' <= ': SURVIVED",
+   "line 16: ' * ' -> ' + ': SURVIVED",
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 16: ' * ' -> ' + ': SURVIVED",
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 16: ' * ' -> ' + ': SURVIVED",
+   "line 16: ' * ' -> ' + ': SURVIVED",
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 16: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "car_lights_render": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 23,
+  "coverable": 23,
+  "sites_available": 98,
+  "baseline": [
+   108,
+   0
+  ],
+  "cases": 18,
+  "log": [
+   "line 20: ' * ' -> ' + ': killed",
+   "line 24: ' + 12)' -> ' + 16)': killed",
+   "line 31: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 33: ' + ' -> ' - ': killed",
+   "line 28: ' + 12)' -> ' + 16)': killed",
+   "line 29: ' + 12)' -> ' + 16)': killed",
+   "line 32: ' + 0)' -> ' + 4)': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 34: ' + 0)' -> ' + 4)': killed",
+   "line 19: ' + 28 /*View.scale_x*/)' -> ' + 32 /*View.scale_x*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "car_damage_visual": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 101,
+  "coverable": 116,
+  "sites_available": 126,
+  "baseline": [
+   18,
+   0
+  ],
+  "cases": 18,
+  "log": [
+   "line 53: ' + 22 /*Block.lock*/)' -> ' + 26 /*Block.lock*/)': killed",
+   "line 42: ' + ' -> ' - ': killed",
+   "line 114: ' + ' -> ' - ': killed",
+   "line 118: ' + 8 /*Block.prev*/)' -> ' + 12 /*Block.prev*/)': killed",
+   "line 70: ' + 12 /*Block.size*/)' -> ' + 16 /*Block.size*/)': SURVIVED",
+   "line 90: ' * ' -> ' + ': killed",
+   "line 123: ' + ' -> ' - ': killed",
+   "line 98: ' != ' -> ' == ': killed",
+   "line 112: ' + 0 /*Block.magic*/)' -> ' + 4 /*Block.magic*/)': killed",
+   "line 122: ' != ' -> ' == ': killed",
+   "line 86: ' + 21 /*Block.tag*/)' -> ' + 25 /*Block.tag*/)': killed",
+   "line 85: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "camera_update_b": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 23,
+  "coverable": 23,
+  "sites_available": 16,
+  "baseline": [
+   180,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 23: ' + ' -> ' - ': killed",
+   "line 28: ' + 0 /*Node.left*/)' -> ' + 4 /*Node.left*/)': killed",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 26: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' + 0 /*Node.left*/)' -> ' + 4 /*Node.left*/)': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 18: ' == ' -> ' != ': killed",
+   "line 23: ' + 1)' -> ' + 5)': killed",
+   "line 28: ' + ' -> ' - ': SURVIVED",
+   "line 26: ' < ' -> ' <= ': killed",
+   "line 26: ' + 0 /*.cmp*/)' -> ' + 4 /*.cmp*/)': killed",
+   "line 23: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_80092278": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 20,
+  "coverable": 23,
+  "sites_available": 29,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 18: ' + ' -> ' - ': killed",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 28: ' + 36 /*Node68.f36*/)' -> ' + 40 /*Node68.f36*/)': killed",
+   "line 26: ' + 1)' -> ' + 5)': killed",
+   "line 19: ' == ' -> ' != ': SURVIVED",
+   "line 35: ' + 8 /*Node68.list*/)' -> ' + 12 /*Node68.list*/)': killed",
+   "line 30: ' + 44 /*Node68.f44*/)' -> ' + 48 /*Node68.f44*/)': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 29: ' + 40 /*Node68.f40*/)' -> ' + 44 /*Node68.f40*/)': killed",
+   "line 31: ' + 32 /*Node68.f32*/)' -> ' + 36 /*Node68.f32*/)': killed",
+   "line 22: ' + 12 /*Node68.tag*/)' -> ' + 16 /*Node68.tag*/)': killed",
+   "line 34: ' + 8 /*List.head*/)' -> ' + 12 /*List.head*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_8009D444": {
+  "mutants": 3,
+  "killed": 3,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 3,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_80097694": {
+  "mutants": 12,
+  "killed": 4,
+  "executed_lines": 12,
+  "coverable": 13,
+  "sites_available": 18,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 17: ' < ' -> ' <= ': SURVIVED",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 19: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 19: ' == ' -> ' != ': SURVIVED",
+   "line 19: ' == ' -> ' != ': killed",
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 19: ' * ' -> ' + ': SURVIVED",
+   "line 19: ' * ' -> ' + ': SURVIVED",
+   "line 19: ' != ' -> ' == ': killed",
+   "line 19: ' + 6 /*.id*/)' -> ' + 10 /*.id*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "wheel_force": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 99,
+  "coverable": 148,
+  "sites_available": 199,
+  "baseline": [
+   104,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 115: ' + ' -> ' - ': SURVIVED",
+   "line 79: ' + 48)' -> ' + 52)': killed",
+   "line 55: ' + 40)' -> ' + 44)': killed",
+   "line 96: ' < ' -> ' <= ': SURVIVED",
+   "line 81: ' + ' -> ' - ': SURVIVED",
+   "line 159: ' + ' -> ' - ': SURVIVED",
+   "line 100: ' + ' -> ' - ': SURVIVED",
+   "line 66: ' != ' -> ' == ': killed",
+   "line 88: ' + 48)' -> ' + 52)': killed",
+   "line 73: ' + ' -> ' - ': killed",
+   "line 39: ' < ' -> ' <= ': SURVIVED",
+   "line 89: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_8009D708": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 62,
+  "coverable": 67,
+  "sites_available": 151,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 35: ' + 36 /*.pos*/)' -> ' + 40 /*.pos*/)': killed",
+   "line 73: ' * ' -> ' + ': SURVIVED",
+   "line 62: ' * ' -> ' + ': SURVIVED",
+   "line 36: ' + 36 /*.pos*/)' -> ' + 40 /*.pos*/)': killed",
+   "line 72: ' * ' -> ' + ': SURVIVED",
+   "line 66: ' + ' -> ' - ': SURVIVED",
+   "line 34: ' + 36 /*.pos*/)' -> ' + 40 /*.pos*/)': killed",
+   "line 58: ' + ' -> ' - ': SURVIVED",
+   "line 39: ' > ' -> ' >= ': SURVIVED",
+   "line 69: ' + ' -> ' - ': SURVIVED",
+   "line 77: ' + ' -> ' - ': killed",
+   "line 70: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_8009C3F8": {
+  "mutants": 10,
+  "killed": 3,
+  "executed_lines": 21,
+  "coverable": 54,
+  "sites_available": 10,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 59: ' + ' -> ' - ': SURVIVED",
+   "line 60: ' < ' -> ' <= ': killed",
+   "line 46: ' != ' -> ' == ': SURVIVED",
+   "line 22: ' < ' -> ' <= ': SURVIVED",
+   "line 59: ' + ' -> ' - ': SURVIVED",
+   "line 59: ' + ' -> ' - ': SURVIVED",
+   "line 59: ' * ' -> ' + ': killed",
+   "line 59: ' * ' -> ' + ': killed",
+   "line 59: ' + ' -> ' - ': SURVIVED",
+   "line 22: '0x1.f9c67e0000000p-33f' -> '(0x1.f9c67e0000000p-33f * 1.0001f)': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_8009D99C": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 57,
+  "coverable": 68,
+  "sites_available": 126,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 63: ' + ' -> ' - ': killed",
+   "line 35: ' * ' -> ' + ': killed",
+   "line 54: ' + ' -> ' - ': killed",
+   "line 70: ' * ' -> ' + ': killed",
+   "line 72: ' * ' -> ' + ': killed",
+   "line 34: ' * ' -> ' + ': killed",
+   "line 62: ' * ' -> ' + ': killed",
+   "line 50: '0x1.0000000000000p+20f' -> '(0x1.0000000000000p+20f * 1.0001f)': killed",
+   "line 64: ' + ' -> ' - ': killed",
+   "line 77: ' + ' -> ' - ': killed",
+   "line 69: ' * ' -> ' + ': killed",
+   "line 73: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "engine_torque_calc": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 39,
+  "coverable": 44,
+  "sites_available": 50,
+  "baseline": [
+   160,
+   0
+  ],
+  "cases": 20,
+  "log": [
+   "line 26: ' != ' -> ' == ': killed",
+   "line 30: ' + ' -> ' - ': killed",
+   "line 49: ' + ' -> ' - ': SURVIVED",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 47: ' + 18 /*Metadata48.flags*/)' -> ' + 22 /*Metadata48.flags*/)': killed",
+   "line 29: ' + ' -> ' - ': killed",
+   "line 32: ' + 18 /*Metadata48.flags*/)' -> ' + 22 /*Metadata48.flags*/)': killed",
+   "line 37: ' + ' -> ' - ': killed",
+   "line 41: ' + ' -> ' - ': SURVIVED",
+   "line 38: ' + 20 /*Animation24.data*/)' -> ' + 24 /*Animation24.data*/)': killed",
+   "line 40: ' + 16 /*Animation24.time*/)' -> ' + 20 /*Animation24.time*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_80090E9C": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 19,
+  "coverable": 19,
+  "sites_available": 35,
+  "baseline": [
+   112,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 26: ' * ' -> ' + ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 20: '0x1.a36e2e0000000p-14f' -> '(0x1.a36e2e0000000p-14f * 1.0001f)': SURVIVED",
+   "line 24: ' < ' -> ' <= ': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 27: ' + ' -> ' - ': SURVIVED",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 26: ' + ' -> ' - ': SURVIVED",
+   "line 26: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_8009E8B4": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 22,
+  "coverable": 22,
+  "sites_available": 31,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 26: ' + ' -> ' - ': killed",
+   "line 31: ' + ' -> ' - ': SURVIVED",
+   "line 25: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' < ' -> ' <= ': killed",
+   "line 33: ' + ' -> ' - ': SURVIVED",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 28: ' * ' -> ' + ': SURVIVED",
+   "line 30: ' + ' -> ' - ': SURVIVED",
+   "line 32: ' * ' -> ' + ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 26: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_8009E9D8": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 25,
+  "coverable": 29,
+  "sites_available": 27,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 36: ' * ' -> ' + ': SURVIVED",
+   "line 40: ' + ' -> ' - ': killed",
+   "line 32: ' + ' -> ' - ': SURVIVED",
+   "line 39: ' * ' -> ' + ': killed",
+   "line 38: ' * ' -> ' + ': SURVIVED",
+   "line 33: ' + ' -> ' - ': killed",
+   "line 35: ' * ' -> ' + ': SURVIVED",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 37: ' + ' -> ' - ': killed",
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 34: ' + ' -> ' - ': killed",
+   "line 20: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800A370C": {
+  "mutants": 6,
+  "killed": 6,
+  "executed_lines": 7,
+  "coverable": 7,
+  "sites_available": 6,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 17: ' + 12 /*ListHead.unkC*/)' -> ' + 16 /*ListHead.unkC*/)': killed",
+   "line 18: ' + 4 /*ListHead.unk4*/)' -> ' + 8 /*ListHead.unk4*/)': killed",
+   "line 16: ' + 8 /*ListHead.unk8*/)' -> ' + 12 /*ListHead.unk8*/)': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 18: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800A510C": {
+  "mutants": 6,
+  "killed": 1,
+  "executed_lines": 10,
+  "coverable": 10,
+  "sites_available": 6,
+  "baseline": [
+   5,
+   0
+  ],
+  "cases": 5,
+  "log": [
+   "line 18: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 16: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 19: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 18: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 16: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 16: ' != ' -> ' == ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800A51D8": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800A5D2C": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800A5158": {
+  "mutants": 1,
+  "killed": 1,
+  "executed_lines": 6,
+  "coverable": 15,
+  "sites_available": 1,
+  "baseline": [
+   18,
+   0
+  ],
+  "cases": 18,
+  "log": [
+   "line 17: ' == ' -> ' != ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800A44E8": {
+  "mutants": 10,
+  "killed": 9,
+  "executed_lines": 14,
+  "coverable": 14,
+  "sites_available": 10,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 18: ' + 12 /*ListHead.unkC*/)' -> ' + 16 /*ListHead.unkC*/)': killed",
+   "line 17: ' + 8 /*ListHead.unk8*/)' -> ' + 12 /*ListHead.unk8*/)': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 28: ' + 1 /*ListHead.unk1*/)' -> ' + 5 /*ListHead.unk1*/)': killed",
+   "line 27: ' + 0 /*ListHead.unk0*/)' -> ' + 4 /*ListHead.unk0*/)': killed",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 19: ' + 4 /*ListHead.unk4*/)' -> ' + 8 /*ListHead.unk4*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800A6078": {
+  "mutants": 3,
+  "killed": 3,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 3,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_80090F44": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 19,
+  "coverable": 19,
+  "sites_available": 35,
+  "baseline": [
+   112,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 27: ' + ' -> ' - ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 24: ' < ' -> ' <= ': killed",
+   "line 20: ' < ' -> ' <= ': SURVIVED",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 26: ' - ' -> ' + ': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 27: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "entity_transform_apply": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 30,
+  "coverable": 31,
+  "sites_available": 31,
+  "baseline": [
+   185,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 26: ' + 0 /*Node.next*/)' -> ' + 4 /*Node.next*/)': killed",
+   "line 34: ' + ' -> ' - ': SURVIVED",
+   "line 30: ' + ' -> ' - ': SURVIVED",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 20: ' + 20 /*Node.state*/)' -> ' + 24 /*Node.state*/)': killed",
+   "line 41: ' < ' -> ' <= ': SURVIVED",
+   "line 25: ' == ' -> ' != ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 35: ' + ' -> ' - ': SURVIVED",
+   "line 38: ' + ' -> ' - ': SURVIVED",
+   "line 39: ' - ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800A8284": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 201,
+  "coverable": 201,
+  "sites_available": 425,
+  "baseline": [
+   3,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 103: ' + ' -> ' - ': killed",
+   "line 190: ' + ' -> ' - ': killed",
+   "line 134: ' + 1)' -> ' + 5)': killed",
+   "line 64: ' + ' -> ' - ': SURVIVED",
+   "line 197: ' + ' -> ' - ': killed",
+   "line 193: ' + ' -> ' - ': killed",
+   "line 32: ' + 0 /*ct_data_s.fc*/)' -> ' + 4 /*ct_data_s.fc*/)': killed",
+   "line 36: ' + ' -> ' - ': killed",
+   "line 130: ' + 5792 /*internal_state.bi_buf*/)' -> ' + 5796 /*internal_state.bi_buf*/)': killed",
+   "line 99: ' + 4 /*internal_state.pending_buf*/)' -> ' + 8 /*internal_state.pending_buf*/)': SURVIVED",
+   "line 78: ' - ' -> ' + ': killed",
+   "line 62: ' > ' -> ' >= ': SURVIVED"
+  ]
+ },
+ "func_800A8778": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 242,
+  "coverable": 277,
+  "sites_available": 461,
+  "baseline": [
+   7,
+   0
+  ],
+  "cases": 3,
+  "log": [
+   "line 126: ' + 5796 /*internal_state.bi_valid*/)' -> ' + 5800 /*internal_state.bi_valid*/)': killed",
+   "line 19: ' + 2 /*ct_data_s.dl*/)' -> ' + 6 /*ct_data_s.dl*/)': killed",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 74: ' + ' -> ' - ': killed",
+   "line 95: ' + 5792 /*internal_state.bi_buf*/)' -> ' + 5796 /*internal_state.bi_buf*/)': killed",
+   "line 196: ' + 1)' -> ' + 5)': killed",
+   "line 91: ' + ' -> ' - ': killed",
+   "line 105: ' + ' -> ' - ': killed",
+   "line 71: ' != ' -> ' == ': killed",
+   "line 75: ' + ' -> ' - ': killed",
+   "line 42: ' * ' -> ' + ': killed",
+   "line 50: ' + 1)' -> ' + 5)': killed"
+  ]
+ },
+ "func_800A8F38": {
+  "mutants": 1,
+  "killed": 1,
+  "executed_lines": 12,
+  "coverable": 12,
+  "sites_available": 1,
+  "baseline": [
+   192,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 22: ' > ' -> ' >= ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800A9054": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 68,
+  "coverable": 69,
+  "sites_available": 174,
+  "baseline": [
+   3,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 31: ' * ' -> ' + ': killed",
+   "line 41: ' + 2848 /*internal_state.bl_count*/)' -> ' + 2852 /*internal_state.bl_count*/)': killed",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 48: ' + 5776 /*internal_state.static_len*/)' -> ' + 5780 /*internal_state.static_len*/)': killed",
+   "line 44: ' + ' -> ' - ': killed",
+   "line 38: ' * ' -> ' + ': killed",
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 72: ' + 2 /*ct_data_s.dl*/)' -> ' + 6 /*ct_data_s.dl*/)': SURVIVED",
+   "line 69: ' + ' -> ' - ': killed",
+   "line 34: ' + ' -> ' - ': killed",
+   "line 19: ' + 8 /*tree_desc_s.stat_desc*/)' -> ' + 12 /*tree_desc_s.stat_desc*/)': killed",
+   "line 67: ' != ' -> ' == ': killed"
+  ]
+ },
+ "func_800A928C": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 19,
+  "coverable": 19,
+  "sites_available": 138,
+  "baseline": [
+   3,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 24: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' + 5172 /*internal_state.heap_len*/)' -> ' + 5176 /*internal_state.heap_len*/)': SURVIVED",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 30: ' * ' -> ' + ': killed",
+   "line 24: ' * ' -> ' + ': SURVIVED",
+   "line 24: ' + 5180 /*internal_state.depth*/)' -> ' + 5184 /*internal_state.depth*/)': SURVIVED",
+   "line 20: ' < ' -> ' <= ': SURVIVED",
+   "line 20: ' + 2880 /*internal_state.heap*/)' -> ' + 2884 /*internal_state.heap*/)': killed",
+   "line 20: ' + 0 /*.freq*/)' -> ' + 4 /*.freq*/)': killed",
+   "line 20: ' + 5180 /*internal_state.depth*/)' -> ' + 5184 /*internal_state.depth*/)': SURVIVED"
+  ]
+ },
+ "func_800A9710": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 37,
+  "coverable": 59,
+  "sites_available": 38,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 37: ' + 0 /*.freq*/)' -> ' + 4 /*.freq*/)': killed",
+   "line 25: ' * ' -> ' + ': killed",
+   "line 29: ' + ' -> ' - ': killed",
+   "line 19: ' + 0 /*.len*/)' -> ' + 4 /*.len*/)': SURVIVED",
+   "line 62: ' == ' -> ' != ': SURVIVED",
+   "line 23: ' == ' -> ' != ': SURVIVED",
+   "line 26: ' <= ' -> ' < ': killed",
+   "line 30: ' < ' -> ' <= ': SURVIVED",
+   "line 57: ' == ' -> ' != ': SURVIVED",
+   "line 35: ' < ' -> ' <= ': SURVIVED",
+   "line 37: ' + 0 /*ct_data_s.fc*/)' -> ' + 4 /*ct_data_s.fc*/)': killed",
+   "line 37: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800AA028": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 20,
+  "coverable": 33,
+  "sites_available": 76,
+  "baseline": [
+   3,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 17: ' + 5756 /*internal_state.l_buf*/)' -> ' + 5760 /*internal_state.l_buf*/)': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 24: ' + ' -> ' - ': killed",
+   "line 44: ' + 5760 /*internal_state.lit_bufsize*/)' -> ' + 5764 /*internal_state.lit_bufsize*/)': SURVIVED",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 28: ' * ' -> ' + ': SURVIVED",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 18: ' == ' -> ' != ': killed",
+   "line 30: ' == ' -> ' != ': SURVIVED",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 27: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 27: ' + ' -> ' - ': killed"
+  ]
+ },
+ "func_800AA224": {
+  "mutants": 12,
+  "killed": 4,
+  "executed_lines": 48,
+  "coverable": 53,
+  "sites_available": 128,
+  "baseline": [
+   6,
+   0
+  ],
+  "cases": 2,
+  "log": [
+   "line 29: ' + 112 /*internal_state.good_match*/)' -> ' + 116 /*internal_state.good_match*/)': SURVIVED",
+   "line 26: ' - ' -> ' + ': killed",
+   "line 22: ' - ' -> ' + ': SURVIVED",
+   "line 62: ' <= ' -> ' < ': SURVIVED",
+   "line 40: ' != ' -> ' == ': killed",
+   "line 47: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 57: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 21: ' + 116 /*internal_state.nice_match*/)' -> ' + 120 /*internal_state.nice_match*/)': SURVIVED",
+   "line 58: ' + ' -> ' - ': SURVIVED",
+   "line 61: ' > ' -> ' >= ': SURVIVED",
+   "line 49: ' - ' -> ' + ': killed"
+  ]
+ },
+ "func_800A8174": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 28,
+  "coverable": 28,
+  "sites_available": 40,
+  "baseline": [
+   50,
+   0
+  ],
+  "cases": 26,
+  "log": [
+   "line 39: ' + 5796 /*internal_state.bi_valid*/)' -> ' + 5800 /*internal_state.bi_valid*/)': killed",
+   "line 31: ' > ' -> ' >= ': killed",
+   "line 34: ' + 5792 /*internal_state.bi_buf*/)' -> ' + 5796 /*internal_state.bi_buf*/)': killed",
+   "line 24: ' + ' -> ' - ': SURVIVED",
+   "line 16: ' > ' -> ' >= ': SURVIVED",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 38: ' + ' -> ' - ': killed",
+   "line 24: ' + 4 /*internal_state.pending_buf*/)' -> ' + 8 /*internal_state.pending_buf*/)': SURVIVED",
+   "line 34: ' + 1)' -> ' + 5)': killed",
+   "line 34: ' + ' -> ' - ': killed",
+   "line 24: ' + 12 /*internal_state.pending*/)' -> ' + 16 /*internal_state.pending*/)': killed",
+   "line 24: ' + ' -> ' - ': killed"
+  ]
+ },
+ "func_800AB528": {
+  "mutants": 2,
+  "killed": 2,
+  "executed_lines": 6,
+  "coverable": 6,
+  "sites_available": 2,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 17: '0x80149B80u' -> '0x80149B84u': killed",
+   "line 16: '0x80149818u' -> '0x8014981Cu': killed"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800A81FC": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 14,
+  "coverable": 14,
+  "sites_available": 47,
+  "baseline": [
+   48,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 25: ' + ' -> ' - ': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 20: ' + 0 /*.freq*/)' -> ' + 4 /*.freq*/)': killed",
+   "line 17: ' < ' -> ' <= ': killed",
+   "line 24: ' + 5772 /*internal_state.opt_len*/)' -> ' + 5776 /*internal_state.opt_len*/)': killed",
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' < ' -> ' <= ': killed",
+   "line 19: ' < ' -> ' <= ': killed",
+   "line 22: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 18: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800AB638": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 14,
+  "coverable": 14,
+  "sites_available": 47,
+  "baseline": [
+   6,
+   0
+  ],
+  "cases": 6,
+  "log": [
+   "line 22: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 25: ' + 0 /*Header.count*/)' -> ' + 4 /*Header.count*/)': killed",
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 19: ' + 0 /*Header.count*/)' -> ' + 4 /*Header.count*/)': killed",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 21: ' * ' -> ' + ': SURVIVED",
+   "line 24: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800A61B0": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 7,
+  "coverable": 7,
+  "sites_available": 57,
+  "baseline": [
+   80,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 18: ' + ' -> ' - ': killed",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 16: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800AB7D0": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 0,
+  "log": [],
+  "note": "no executed line",
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_8009EA68": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 19,
+  "coverable": 19,
+  "sites_available": 35,
+  "baseline": [
+   112,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 27: ' * ' -> ' + ': killed",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 20: ' > ' -> ' >= ': SURVIVED",
+   "line 24: ' < ' -> ' <= ': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 28: ' + ' -> ' - ': SURVIVED",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 26: ' - ' -> ' + ': killed",
+   "line 27: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800AC660": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 0,
+  "log": [],
+  "note": "no executed line",
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_80099B30": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 49,
+  "coverable": 49,
+  "sites_available": 94,
+  "baseline": [
+   176,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 35: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 24: ' + 20 /*.table*/)' -> ' + 24 /*.table*/)': killed",
+   "line 48: ' + 0 /*.words*/)' -> ' + 4 /*.words*/)': killed",
+   "line 23: ' + 0 /*.w0*/)' -> ' + 4 /*.w0*/)': killed",
+   "line 36: ' - ' -> ' + ': killed",
+   "line 53: ' + 0 /*.words*/)' -> ' + 4 /*.words*/)': killed",
+   "line 42: ' + 0 /*.words*/)' -> ' + 4 /*.words*/)': killed",
+   "line 41: ' + 0 /*.words*/)' -> ' + 4 /*.words*/)': killed",
+   "line 30: ' + ' -> ' - ': SURVIVED",
+   "line 29: ' + 0 /*.words*/)' -> ' + 4 /*.words*/)': killed",
+   "line 54: ' + ' -> ' - ': killed",
+   "line 47: ' + 0 /*.w0*/)' -> ' + 4 /*.w0*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800ACFF8": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 14,
+  "coverable": 14,
+  "sites_available": 90,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 25: ' * ' -> ' + ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 17: ' * ' -> ' + ': killed"
+  ]
+ },
+ "func_800AD090": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 14,
+  "coverable": 14,
+  "sites_available": 90,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 18: ' * ' -> ' + ': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 19: ' * ' -> ' + ': killed",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 25: ' * ' -> ' + ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': SURVIVED"
+  ]
+ },
+ "func_800AB18C": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 22,
+  "coverable": 64,
+  "sites_available": 27,
+  "baseline": [
+   38,
+   0
+  ],
+  "cases": 21,
+  "log": [
+   "line 30: ' * ' -> ' + ': killed",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 29: ' * ' -> ' + ': SURVIVED",
+   "line 27: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 31: ' + ' -> ' - ': SURVIVED",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 30: ' + ' -> ' - ': killed",
+   "line 30: ' * ' -> ' + ': killed",
+   "line 29: ' + ' -> ' - ': killed",
+   "line 30: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 29: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 29: ' + 60 /*.fog*/)' -> ' + 64 /*.fog*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_8009E820": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 7,
+  "coverable": 7,
+  "sites_available": 57,
+  "baseline": [
+   162,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 16: ' * ' -> ' + ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 18: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_8009D45C": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 54,
+  "coverable": 68,
+  "sites_available": 132,
+  "baseline": [
+   176,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 54: ' + ' -> ' - ': killed",
+   "line 65: ' + ' -> ' - ': killed",
+   "line 33: ' * ' -> ' + ': SURVIVED",
+   "line 34: ' + ' -> ' - ': killed",
+   "line 58: ' * ' -> ' + ': killed",
+   "line 41: '0x1.0000000000000p+11f' -> '(0x1.0000000000000p+11f * 1.0001f)': SURVIVED",
+   "line 35: ' - ' -> ' + ': SURVIVED",
+   "line 67: ' * ' -> ' + ': killed",
+   "line 62: ' + 0 /*.m*/)' -> ' + 4 /*.m*/)': killed",
+   "line 75: ' + ' -> ' - ': killed",
+   "line 55: ' + ' -> ' - ': killed",
+   "line 52: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800AED18": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800AED20": {
+  "mutants": 9,
+  "killed": 8,
+  "executed_lines": 10,
+  "coverable": 13,
+  "sites_available": 9,
+  "baseline": [
+   82,
+   0
+  ],
+  "cases": 12,
+  "log": [
+   "line 17: ' + ' -> ' - ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 17: ' == ' -> ' != ': killed",
+   "line 17: ' * ' -> ' + ': SURVIVED",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800ADCE0": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 28,
+  "coverable": 28,
+  "sites_available": 17,
+  "baseline": [
+   60,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 16: ' * ' -> ' + ': killed",
+   "line 19: ' > ' -> ' >= ': killed",
+   "line 21: 'pp_ld_u8(' -> 'pp_ld_s8(': killed",
+   "line 25: ' - ' -> ' + ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 38: ' >= ' -> ' > ': killed",
+   "line 29: ' == ' -> ' != ': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 25: ' - ' -> ' + ': killed",
+   "line 21: 'pp_ld_u8(' -> 'pp_ld_s8(': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800AB53C": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 19,
+  "coverable": 21,
+  "sites_available": 84,
+  "baseline": [
+   3,
+   0
+  ],
+  "cases": 3,
+  "log": [
+   "line 24: ' * ' -> ' + ': SURVIVED",
+   "line 22: ' * ' -> ' + ': SURVIVED",
+   "line 25: ' + 80 /*Box104.minimum*/)' -> ' + 84 /*Box104.minimum*/)': killed",
+   "line 23: ' * ' -> ' + ': SURVIVED",
+   "line 30: ' * ' -> ' + ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 28: ' < ' -> ' <= ': SURVIVED",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 25: ' <= ' -> ' < ': SURVIVED",
+   "line 25: ' <= ' -> ' < ': SURVIVED",
+   "line 25: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800B42E8": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800B5570": {
+  "mutants": 1,
+  "killed": 1,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 1,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: '0x801174B8u' -> '0x801174BCu': killed"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800ABB58": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 13,
+  "coverable": 19,
+  "sites_available": 15,
+  "baseline": [
+   112,
+   0
+  ],
+  "cases": 14,
+  "log": [
+   "line 30: ' + ' -> ' - ': SURVIVED",
+   "line 20: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 26: ' + 4 /*.count*/)' -> ' + 8 /*.count*/)': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 30: ' + ' -> ' - ': killed",
+   "line 30: ' * ' -> ' + ': killed",
+   "line 30: ' + 0 /*.ptr*/)' -> ' + 4 /*.ptr*/)': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 30: ' * ' -> ' + ': killed",
+   "line 26: ' >= ' -> ' > ': SURVIVED",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 30: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800B90F8": {
+  "mutants": 3,
+  "killed": 1,
+  "executed_lines": 9,
+  "coverable": 9,
+  "sites_available": 3,
+  "baseline": [
+   18,
+   0
+  ],
+  "cases": 18,
+  "log": [
+   "line 19: ' * ' -> ' + ': killed",
+   "line 17: ' < ' -> ' <= ': SURVIVED",
+   "line 19: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800B912C": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 11,
+  "coverable": 11,
+  "sites_available": 14,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 22: 'pp_ai((u32)(0))' -> 'pp_ai((u32)(1))': killed",
+   "line 17: '0x80149B80u' -> '0x80149B84u': killed",
+   "line 19: '0x80143A18u' -> '0x80143A1Cu': killed",
+   "line 18: '0x800B90F8u' -> '0x800B90FCu': killed",
+   "line 16: '0x80149818u' -> '0x8014981Cu': killed",
+   "line 21: '0x80143A28u' -> '0x80143A2Cu': killed",
+   "line 20: '0x80096130u' -> '0x80096134u': killed",
+   "line 19: '0x80096130u' -> '0x80096134u': killed",
+   "line 22: 'pp_ai((u32)(44u))' -> 'pp_ai((u32)(45))': SURVIVED",
+   "line 22: '0x80002790u' -> '0x80002794u': SURVIVED",
+   "line 22: '0x80143A10u' -> '0x80143A14u': killed",
+   "line 22: '((u32)(44u))' -> '((u32)(45u))': SURVIVED"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800B9284": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 14,
+  "coverable": 15,
+  "sites_available": 17,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 22: ' + ' -> ' - ': SURVIVED",
+   "line 25: ' + ' -> ' - ': SURVIVED",
+   "line 26: ' + ' -> ' - ': SURVIVED",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 26: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 23: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 22: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 23: ' >= ' -> ' > ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800B7FF8": {
+  "mutants": 10,
+  "killed": 9,
+  "executed_lines": 13,
+  "coverable": 13,
+  "sites_available": 10,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 22: ' == ' -> ' != ': SURVIVED",
+   "line 20: ' == ' -> ' != ': killed",
+   "line 19: ' * ' -> ' + ': killed",
+   "line 16: ' != ' -> ' == ': killed",
+   "line 20: ' == ' -> ' != ': killed",
+   "line 20: ' == ' -> ' != ': killed",
+   "line 20: ' == ' -> ' != ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 22: ' == ' -> ' != ': killed",
+   "line 20: ' == ' -> ' != ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800B930C": {
+  "mutants": 11,
+  "killed": 7,
+  "executed_lines": 7,
+  "coverable": 7,
+  "sites_available": 11,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 17: ' + 2 /*.first*/)' -> ' + 6 /*.first*/)': SURVIVED",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 17: ' + ' -> ' - ': SURVIVED",
+   "line 16: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 16: ' + 1)' -> ' + 5)': killed",
+   "line 17: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 16: ' == ' -> ' != ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 16: ' + 8 /*.count*/)' -> ' + 12 /*.count*/)': killed",
+   "line 18: ' + 1)' -> ' + 5)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800AB750": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 15,
+  "coverable": 15,
+  "sites_available": 27,
+  "baseline": [
+   152,
+   0
+  ],
+  "cases": 19,
+  "log": [
+   "line 25: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 25: ' * ' -> ' + ': killed",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800BB7F4": {
+  "mutants": 3,
+  "killed": 3,
+  "executed_lines": 10,
+  "coverable": 10,
+  "sites_available": 3,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 19: ' + ' -> ' - ': killed",
+   "line 17: ' < ' -> ' <= ': killed",
+   "line 19: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800ACBC4": {
+  "mutants": 11,
+  "killed": 9,
+  "executed_lines": 17,
+  "coverable": 17,
+  "sites_available": 11,
+  "baseline": [
+   176,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 23: ' * ' -> ' + ': killed",
+   "line 22: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 28: ' < ' -> ' <= ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 22: ' - ' -> ' + ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 23: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800BDEB0": {
+  "mutants": 1,
+  "killed": 0,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 1,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: '0x80149B70u' -> '0x80149B74u': SURVIVED"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800BF778": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800AD5D0": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 36,
+  "coverable": 36,
+  "sites_available": 27,
+  "baseline": [
+   174,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 23: ' * ' -> ' + ': killed",
+   "line 34: ' - ' -> ' + ': killed",
+   "line 46: ' * ' -> ' + ': killed",
+   "line 25: ' >= ' -> ' > ': SURVIVED",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 39: ' + ' -> ' - ': killed",
+   "line 40: ' * ' -> ' + ': killed",
+   "line 44: ' > ' -> ' >= ': killed",
+   "line 42: ' >= ' -> ' > ': killed",
+   "line 38: ' - ' -> ' + ': killed",
+   "line 19: ' > ' -> ' >= ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800AD650": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 15,
+  "coverable": 15,
+  "sites_available": 63,
+  "baseline": [
+   174,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 19: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 24: ' + ' -> ' - ': killed",
+   "line 20: 'pp_ld_s16(' -> 'pp_ld_u16(': killed",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 19: '0x1.0000000000000p-14f' -> '(0x1.0000000000000p-14f * 1.0001f)': killed",
+   "line 19: ' * ' -> ' + ': killed",
+   "line 19: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800AF8C0": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 31,
+  "coverable": 31,
+  "sites_available": 167,
+  "baseline": [
+   96,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 29: ' + ' -> ' - ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 30: ' + 116 /*.wheelPos*/)' -> ' + 120 /*.wheelPos*/)': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 39: ' * ' -> ' + ': killed",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 31: ' + ' -> ' - ': killed",
+   "line 42: ' + 44 /*.quad*/)' -> ' + 48 /*.quad*/)': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 40: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 38: ' + ' -> ' - ': SURVIVED",
+   "line 37: ' + 8 /*EffectObj.f8*/)' -> ' + 12 /*EffectObj.f8*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800BF780": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 11,
+  "coverable": 11,
+  "sites_available": 100,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 3,
+  "log": [
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 17: ' < ' -> ' <= ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 19: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 20: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800C0828": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 14,
+  "coverable": 14,
+  "sites_available": 24,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 18: ' * ' -> ' + ': killed",
+   "line 24: ' + ' -> ' - ': SURVIVED",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 19: ' * ' -> ' + ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 24: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800C15FC": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 0,
+  "log": [],
+  "note": "no executed line",
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800C0294": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 54,
+  "coverable": 57,
+  "sites_available": 215,
+  "baseline": [
+   19,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 49: ' + 16)' -> ' + 20)': killed",
+   "line 29: ' + ' -> ' - ': SURVIVED",
+   "line 53: ' + ' -> ' - ': SURVIVED",
+   "line 33: ' * ' -> ' + ': killed",
+   "line 37: '0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)': SURVIVED",
+   "line 35: ' + 16)' -> ' + 20)': killed",
+   "line 32: ' + ' -> ' - ': SURVIVED",
+   "line 60: ' + ' -> ' - ': SURVIVED",
+   "line 59: ' * ' -> ' + ': killed",
+   "line 30: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 61: ' + 0)' -> ' + 4)': killed",
+   "line 31: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800CC848": {
+  "mutants": 11,
+  "killed": 4,
+  "executed_lines": 14,
+  "coverable": 16,
+  "sites_available": 11,
+  "baseline": [
+   2,
+   0
+  ],
+  "cases": 2,
+  "log": [
+   "line 22: ' + ' -> ' - ': killed",
+   "line 16: ' + 8 /*Object.node*/)' -> ' + 12 /*Object.node*/)': SURVIVED",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 22: ' + 1 /*Car.enabled*/)' -> ' + 5 /*Car.enabled*/)': killed",
+   "line 21: ' + 0 /*Node.owner*/)' -> ' + 4 /*Node.owner*/)': killed",
+   "line 21: ' + 16 /*Owner.car*/)' -> ' + 20 /*Owner.car*/)': SURVIVED",
+   "line 22: ' + ' -> ' - ': SURVIVED",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 21: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 22: ' * ' -> ' + ': SURVIVED"
+  ]
+ },
+ "func_800BDD90": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 18,
+  "coverable": 23,
+  "sites_available": 15,
+  "baseline": [
+   67,
+   0
+  ],
+  "cases": 20,
+  "log": [
+   "line 25: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 23: ' != ' -> ' == ': killed",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 26: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800BD080": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 16,
+  "coverable": 28,
+  "sites_available": 12,
+  "baseline": [
+   92,
+   0
+  ],
+  "cases": 20,
+  "log": [
+   "line 19: ' * ' -> ' + ': killed",
+   "line 20: ' >= ' -> ' > ': SURVIVED",
+   "line 17: ' * ' -> ' + ': SURVIVED",
+   "line 25: ' == ' -> ' != ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 20: ' < ' -> ' <= ': SURVIVED",
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' >= ' -> ' > ': SURVIVED",
+   "line 20: ' == ' -> ' != ': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 20: ' == ' -> ' != ': killed",
+   "line 20: ' < ' -> ' <= ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800CCB40": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 23,
+  "coverable": 91,
+  "sites_available": 0,
+  "baseline": [
+   192,
+   0
+  ],
+  "cases": 24,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800AFA84": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 39,
+  "coverable": 39,
+  "sites_available": 40,
+  "baseline": [
+   156,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 32: ' + ' -> ' - ': killed",
+   "line 49: ' + 20 /*Pool.free*/)' -> ' + 24 /*Pool.free*/)': killed",
+   "line 26: ' + ' -> ' - ': SURVIVED",
+   "line 48: ' + 20 /*Pool.free*/)' -> ' + 24 /*Pool.free*/)': killed",
+   "line 45: ' + 0 /*Node.prev*/)' -> ' + 4 /*Node.prev*/)': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 28: ' + ' -> ' - ': SURVIVED",
+   "line 41: ' + 16 /*Pool.active*/)' -> ' + 20 /*Pool.active*/)': killed",
+   "line 20: ' + 0 /*Pool.doubly*/)' -> ' + 4 /*Pool.doubly*/)': killed",
+   "line 39: ' + ' -> ' - ': SURVIVED",
+   "line 36: ' == ' -> ' != ': killed",
+   "line 24: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800CCEFC": {
+  "mutants": 3,
+  "killed": 2,
+  "executed_lines": 10,
+  "coverable": 252,
+  "sites_available": 3,
+  "baseline": [
+   2,
+   0
+  ],
+  "cases": 2,
+  "log": [
+   "line 244: ' + ' -> ' - ': killed",
+   "line 244: ' != ' -> ' == ': killed",
+   "line 244: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800CD058": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 63,
+  "coverable": 305,
+  "sites_available": 70,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 30: ' * ' -> ' + ': killed",
+   "line 43: ' * ' -> ' + ': killed",
+   "line 49: ' + ' -> ' - ': killed",
+   "line 72: ' * ' -> ' + ': killed",
+   "line 45: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 59: ' + 1)' -> ' + 5)': killed",
+   "line 67: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 24: ' + ' -> ' - ': killed",
+   "line 28: ' * ' -> ' + ': killed"
+  ]
+ },
+ "func_800CDA60": {
+  "mutants": 10,
+  "killed": 8,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 10,
+  "baseline": [
+   8,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 16: ' + 44 /*.inner*/)' -> ' + 48 /*.inner*/)': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 16: ' + 1860 /*.tab*/)' -> ' + 1864 /*.tab*/)': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 16: ' + 0 /*.mid*/)' -> ' + 4 /*.mid*/)': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800C9590": {
+  "mutants": 3,
+  "killed": 1,
+  "executed_lines": 10,
+  "coverable": 16,
+  "sites_available": 3,
+  "baseline": [
+   192,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 18: ' < ' -> ' <= ': SURVIVED",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 23: ' < ' -> ' <= ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800CDE38": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 16,
+  "coverable": 16,
+  "sites_available": 17,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 21: ' * ' -> ' + ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 18: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 27: ' + ' -> ' - ': SURVIVED",
+   "line 25: ' * ' -> ' + ': killed",
+   "line 21: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 23: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED"
+  ]
+ },
+ "func_800CDDE8": {
+  "mutants": 8,
+  "killed": 4,
+  "executed_lines": 10,
+  "coverable": 16,
+  "sites_available": 8,
+  "baseline": [
+   2,
+   0
+  ],
+  "cases": 2,
+  "log": [
+   "line 17: ' + ' -> ' - ': killed",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 18: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 27: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800CDE88": {
+  "mutants": 10,
+  "killed": 4,
+  "executed_lines": 10,
+  "coverable": 16,
+  "sites_available": 10,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 26: ' + ' -> ' - ': killed",
+   "line 17: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 17: ' + ' -> ' - ': SURVIVED",
+   "line 26: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 26: ' + 77 /*.b77*/)' -> ' + 81 /*.b77*/)': killed",
+   "line 16: ' + 44 /*.inner*/)' -> ' + 48 /*.inner*/)': killed",
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 17: ' + 71 /*.mode*/)' -> ' + 75 /*.mode*/)': SURVIVED",
+   "line 16: ' + 0 /*.mid*/)' -> ' + 4 /*.mid*/)': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800CDED8": {
+  "mutants": 5,
+  "killed": 2,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 5,
+  "baseline": [
+   8,
+   0
+  ],
+  "cases": 8,
+  "log": [
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 16: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800A7BF8": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 36,
+  "coverable": 37,
+  "sites_available": 16,
+  "baseline": [
+   110,
+   0
+  ],
+  "cases": 16,
+  "log": [
+   "line 30: ' == ' -> ' != ': killed",
+   "line 33: ' != ' -> ' == ': killed",
+   "line 23: ' > ' -> ' >= ': SURVIVED",
+   "line 29: ' + 22 /*SceneRecord.child*/)' -> ' + 26 /*SceneRecord.child*/)': killed",
+   "line 37: ' + ' -> ' - ': killed",
+   "line 46: ' < ' -> ' <= ': killed",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 42: ' != ' -> ' == ': SURVIVED",
+   "line 38: ' == ' -> ' != ': killed",
+   "line 37: ' * ' -> ' + ': killed",
+   "line 37: ' + 24 /*SceneRecord.sibling*/)' -> ' + 28 /*SceneRecord.sibling*/)': killed",
+   "line 29: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800D0A1C": {
+  "mutants": 4,
+  "killed": 1,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 4,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' * ' -> ' + ': SURVIVED",
+   "line 16: ' + ' -> ' - ': SURVIVED"
+  ]
+ },
+ "func_800BFBE8": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 40,
+  "coverable": 45,
+  "sites_available": 70,
+  "baseline": [
+   100,
+   0
+  ],
+  "cases": 19,
+  "log": [
+   "line 49: ' * ' -> ' + ': killed",
+   "line 35: ' + ' -> ' - ': killed",
+   "line 55: ' + ' -> ' - ': killed",
+   "line 48: ' + ' -> ' - ': killed",
+   "line 36: ' * ' -> ' + ': killed",
+   "line 37: ' * ' -> ' + ': killed",
+   "line 29: ' * ' -> ' + ': killed",
+   "line 46: ' + ' -> ' - ': killed",
+   "line 33: ' + ' -> ' - ': killed",
+   "line 34: ' * ' -> ' + ': killed",
+   "line 40: ' + ' -> ' - ': SURVIVED",
+   "line 54: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800BFD8C": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 101,
+  "coverable": 123,
+  "sites_available": 172,
+  "baseline": [
+   99,
+   0
+  ],
+  "cases": 19,
+  "log": [
+   "line 56: ' - ' -> ' + ': killed",
+   "line 101: ' * ' -> ' + ': killed",
+   "line 112: ' + ' -> ' - ': killed",
+   "line 107: ' * ' -> ' + ': killed",
+   "line 40: ' + ' -> ' - ': killed",
+   "line 38: '0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)': killed",
+   "line 46: '0x1.486c040000000p+7f' -> '(0x1.486c040000000p+7f * 1.0001f)': killed",
+   "line 135: ' + ' -> ' - ': killed",
+   "line 136: ' + ' -> ' - ': SURVIVED",
+   "line 133: ' < ' -> ' <= ': SURVIVED",
+   "line 130: ' * ' -> ' + ': killed",
+   "line 98: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800D0424": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 90,
+  "coverable": 93,
+  "sites_available": 504,
+  "baseline": [
+   28,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 64: ' + ' -> ' - ': killed",
+   "line 101: ' + ' -> ' - ': SURVIVED",
+   "line 29: ' * ' -> ' + ': killed",
+   "line 32: ' * ' -> ' + ': killed",
+   "line 37: ' + ' -> ' - ': SURVIVED",
+   "line 93: ' + ' -> ' - ': killed",
+   "line 80: ' + 12)' -> ' + 16)': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 81: ' + 12)' -> ' + 16)': killed",
+   "line 77: ' + ' -> ' - ': SURVIVED",
+   "line 79: ' + 0)' -> ' + 4)': killed",
+   "line 92: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800B9338": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 9,
+  "coverable": 9,
+  "sites_available": 19,
+  "baseline": [
+   192,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 18: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' * ' -> ' + ': SURVIVED",
+   "line 16: ' + 1)' -> ' + 5)': killed",
+   "line 18: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800D14F4": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 22,
+  "coverable": 40,
+  "sites_available": 74,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 51: ' + ' -> ' - ': SURVIVED",
+   "line 44: ' * ' -> ' + ': killed",
+   "line 45: ' + ' -> ' - ': killed",
+   "line 48: ' + ' -> ' - ': killed",
+   "line 40: ' <= ' -> ' < ': SURVIVED",
+   "line 50: ' + ' -> ' - ': SURVIVED",
+   "line 43: ' * ' -> ' + ': killed",
+   "line 21: ' >= ' -> ' > ': SURVIVED",
+   "line 49: ' * ' -> ' + ': killed",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 42: ' * ' -> ' + ': killed",
+   "line 48: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800D18C8": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 0,
+  "log": [],
+  "note": "no executed line",
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800D18D0": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800D0AA0": {
+  "mutants": 6,
+  "killed": 5,
+  "executed_lines": 11,
+  "coverable": 23,
+  "sites_available": 6,
+  "baseline": [
+   62,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 26: ' == ' -> ' != ': killed",
+   "line 30: ' == ' -> ' != ': killed",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 18: ' == ' -> ' != ': killed",
+   "line 22: ' == ' -> ' != ': killed",
+   "line 17: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800D169C": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 52,
+  "coverable": 52,
+  "sites_available": 164,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 57: ' * ' -> ' + ': SURVIVED",
+   "line 58: ' + ' -> ' - ': killed",
+   "line 30: ' + ' -> ' - ': SURVIVED",
+   "line 37: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 53: ' * ' -> ' + ': SURVIVED",
+   "line 38: ' + ' -> ' - ': killed",
+   "line 56: ' + ' -> ' - ': SURVIVED",
+   "line 36: ' + ' -> ' - ': SURVIVED",
+   "line 32: ' + 8 /*Car.pos*/)' -> ' + 12 /*Car.pos*/)': killed",
+   "line 52: ' + 4 /*Route.points*/)' -> ' + 8 /*Route.points*/)': killed",
+   "line 54: ' * ' -> ' + ': killed",
+   "line 59: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800DC994": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800DCCD0": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800DCCD8": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800DCCE0": {
+  "mutants": 9,
+  "killed": 2,
+  "executed_lines": 9,
+  "coverable": 13,
+  "sites_available": 9,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' != ' -> ' == ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 19: ' * ' -> ' + ': SURVIVED",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 18: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800DCD50": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800D5374": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 28,
+  "coverable": 28,
+  "sites_available": 20,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 17: ' == ' -> ' != ': killed",
+   "line 41: ' * ' -> ' + ': killed",
+   "line 42: ' + 68 /*Entry.object*/)' -> ' + 72 /*Entry.object*/)': killed",
+   "line 29: ' * ' -> ' + ': killed",
+   "line 23: ' != ' -> ' == ': killed",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 39: ' < ' -> ' <= ': SURVIVED",
+   "line 42: ' + ' -> ' - ': killed",
+   "line 41: ' + ' -> ' - ': SURVIVED",
+   "line 41: ' + 68 /*Entry.object*/)' -> ' + 72 /*Entry.object*/)': killed",
+   "line 42: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800DD0A8": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800DD0B0": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800DD0B8": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800DD44C": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800DD454": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800DCD58": {
+  "mutants": 9,
+  "killed": 3,
+  "executed_lines": 10,
+  "coverable": 18,
+  "sites_available": 9,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 25: ' * ' -> ' + ': SURVIVED",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 19: ' * ' -> ' + ': SURVIVED",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 25: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800DEF60": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800DD45C": {
+  "mutants": 9,
+  "killed": 1,
+  "executed_lines": 10,
+  "coverable": 14,
+  "sites_available": 9,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 20: ' != ' -> ' == ': SURVIVED",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 18: ' >= ' -> ' > ': SURVIVED",
+   "line 20: ' * ' -> ' + ': SURVIVED",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + 20 /*.f14*/)' -> ' + 24 /*.f14*/)': SURVIVED",
+   "line 17: ' * ' -> ' + ': SURVIVED",
+   "line 17: ' * ' -> ' + ': SURVIVED",
+   "line 20: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800D0A34": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 18,
+  "coverable": 18,
+  "sites_available": 17,
+  "baseline": [
+   62,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 19: ' + ' -> ' - ': killed",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 27: ' - ' -> ' + ': killed",
+   "line 20: ' == ' -> ' != ': killed",
+   "line 25: ' == ' -> ' != ': killed",
+   "line 19: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 19: ' * ' -> ' + ': killed",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 19: ' * ' -> ' + ': killed",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 18: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800D18D8": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 12,
+  "coverable": 13,
+  "sites_available": 12,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 19: ' + 8 /*Node16.value*/)' -> ' + 12 /*Node16.value*/)': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 18: ' + 12 /*Node16.busy*/)' -> ' + 16 /*Node16.busy*/)': killed",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 23: ' + 1)' -> ' + 5)': killed",
+   "line 20: ' >= ' -> ' > ': SURVIVED",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 16: ' + 8 /*List16.head*/)' -> ' + 12 /*List16.head*/)': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 19: ' + 8 /*Node16.value*/)' -> ' + 12 /*Node16.value*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800CCCCC": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 54,
+  "coverable": 54,
+  "sites_available": 67,
+  "baseline": [
+   96,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 26: ' * ' -> ' + ': killed",
+   "line 56: ' < ' -> ' <= ': SURVIVED",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 19: ' * ' -> ' + ': SURVIVED",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 64: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 51: ' < ' -> ' <= ': SURVIVED",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 27: ' - ' -> ' + ': killed",
+   "line 44: ' + ' -> ' - ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 47: ' < ' -> ' <= ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E2CC0": {
+  "mutants": 3,
+  "killed": 3,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 3,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: ' - ' -> ' + ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800D0B14": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 10,
+  "coverable": 10,
+  "sites_available": 21,
+  "baseline": [
+   62,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 21: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 21: ' * ' -> ' + ': SURVIVED",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 21: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800D09E8": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 10,
+  "coverable": 10,
+  "sites_available": 24,
+  "baseline": [
+   120,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 21: ' + ' -> ' - ': killed",
+   "line 19: ' * ' -> ' + ': killed",
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 16: ' + ' -> ' - ': SURVIVED",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 19: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E0B20": {
+  "mutants": 12,
+  "killed": 2,
+  "executed_lines": 42,
+  "coverable": 139,
+  "sites_available": 128,
+  "baseline": [
+   42,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 107: ' > ' -> ' >= ': SURVIVED",
+   "line 53: ' * ' -> ' + ': killed",
+   "line 45: ' < ' -> ' <= ': killed",
+   "line 119: ' + ' -> ' - ': SURVIVED",
+   "line 47: ' + ' -> ' - ': SURVIVED",
+   "line 146: ' < ' -> ' <= ': SURVIVED",
+   "line 123: '0x1.8000000000000p+1f' -> '(0x1.8000000000000p+1f * 1.0001f)': SURVIVED",
+   "line 41: ' != ' -> ' == ': SURVIVED",
+   "line 116: ' < ' -> ' <= ': SURVIVED",
+   "line 137: ' >= ' -> ' > ': SURVIVED",
+   "line 68: ' * ' -> ' + ': SURVIVED",
+   "line 128: ' > ' -> ' >= ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800CC8C8": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 76,
+  "coverable": 83,
+  "sites_available": 77,
+  "baseline": [
+   192,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 82: ' + ' -> ' - ': SURVIVED",
+   "line 64: ' + 0 /*Handle.object*/)' -> ' + 4 /*Handle.object*/)': killed",
+   "line 80: ' * ' -> ' + ': killed",
+   "line 95: ' * ' -> ' + ': killed",
+   "line 89: ' * ' -> ' + ': SURVIVED",
+   "line 22: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 85: ' * ' -> ' + ': SURVIVED",
+   "line 88: ' + ' -> ' - ': killed",
+   "line 20: ' != ' -> ' == ': killed",
+   "line 74: ' * ' -> ' + ': killed",
+   "line 92: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 81: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E114C": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 55,
+  "coverable": 70,
+  "sites_available": 305,
+  "baseline": [
+   42,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 45: ' + ' -> ' - ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 44: ' * ' -> ' + ': killed",
+   "line 35: ' > ' -> ' >= ': SURVIVED",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 28: ' + ' -> ' - ': SURVIVED",
+   "line 54: ' + ' -> ' - ': killed",
+   "line 24: ' + ' -> ' - ': killed",
+   "line 52: ' * ' -> ' + ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 64: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800CCA04": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 76,
+  "coverable": 83,
+  "sites_available": 77,
+  "baseline": [
+   192,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 80: ' + ' -> ' - ': killed",
+   "line 95: ' * ' -> ' + ': killed",
+   "line 71: ' + ' -> ' - ': SURVIVED",
+   "line 92: ' == ' -> ' != ': killed",
+   "line 78: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 75: ' + ' -> ' - ': SURVIVED",
+   "line 65: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 64: ' + ' -> ' - ': SURVIVED",
+   "line 88: ' + ' -> ' - ': killed",
+   "line 74: ' * ' -> ' + ': killed",
+   "line 82: ' + 8 /*Object.lookup*/)' -> ' + 12 /*Object.lookup*/)': SURVIVED",
+   "line 94: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E2AC4": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 43,
+  "coverable": 43,
+  "sites_available": 123,
+  "baseline": [
+   44,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 32: ' + 1588 /*Model2056.dt*/)' -> ' + 1592 /*Model2056.dt*/)': killed",
+   "line 53: ' + 1048 /*Model2056.efdwinvmi*/)' -> ' + 1052 /*Model2056.efdwinvmi*/)': killed",
+   "line 49: ' + ' -> ' - ': killed",
+   "line 33: ' + 1044 /*Model2056.dwinvmi*/)' -> ' + 1048 /*Model2056.dwinvmi*/)': SURVIVED",
+   "line 21: ' + 1032 /*Model2056.engangvel*/)' -> ' + 1036 /*Model2056.engangvel*/)': killed",
+   "line 48: ' + ' -> ' - ': killed",
+   "line 46: ' + ' -> ' - ': killed",
+   "line 45: ' * ' -> ' + ': killed",
+   "line 27: ' == ' -> ' != ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 44: ' + 1056 /*Model2056.clutchtorque*/)' -> ' + 1060 /*Model2056.clutchtorque*/)': killed",
+   "line 36: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E313C": {
+  "mutants": 12,
+  "killed": 3,
+  "executed_lines": 14,
+  "coverable": 21,
+  "sites_available": 31,
+  "baseline": [
+   3,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 21: ' * ' -> ' + ': SURVIVED",
+   "line 17: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 23: ' < ' -> ' <= ': SURVIVED",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 21: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' * ' -> ' + ': SURVIVED",
+   "line 21: ' * ' -> ' + ': SURVIVED",
+   "line 21: ' * ' -> ' + ': SURVIVED",
+   "line 22: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E2C70": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 6,
+  "coverable": 6,
+  "sites_available": 26,
+  "baseline": [
+   44,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 16: ' * ' -> ' + ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 17: ' + ' -> ' - ': SURVIVED",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 17: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E397C": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800E3984": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800E42E8": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800E42F0": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800E42F8": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800E4B50": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800E2D18": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 37,
+  "coverable": 45,
+  "sites_available": 54,
+  "baseline": [
+   44,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 59: ' + ' -> ' - ': killed",
+   "line 55: ' * ' -> ' + ': killed",
+   "line 52: ' + ' -> ' - ': killed",
+   "line 40: ' >= ' -> ' > ': SURVIVED",
+   "line 53: ' + ' -> ' - ': killed",
+   "line 54: 'pp_ld_s16(' -> 'pp_ld_u16(': killed",
+   "line 56: ' * ' -> ' + ': killed",
+   "line 47: ' >= ' -> ' > ': killed",
+   "line 57: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 35: ' < ' -> ' <= ': killed",
+   "line 59: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E2F00": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 22,
+  "coverable": 25,
+  "sites_available": 55,
+  "baseline": [
+   44,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 29: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 31: '0x1.8000000000000p+0f' -> '(0x1.8000000000000p+0f * 1.0001f)': killed",
+   "line 33: ' != ' -> ' == ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 18: ' + 1036 /*CarE.f40C*/)' -> ' + 1040 /*CarE.f40C*/)': killed",
+   "line 35: ' + ' -> ' - ': killed",
+   "line 29: ' + ' -> ' - ': killed",
+   "line 33: ' != ' -> ' == ': killed",
+   "line 33: ' + ' -> ' - ': killed",
+   "line 29: ' + 1560 /*CarE.f618*/)' -> ' + 1564 /*CarE.f618*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E30AC": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 16,
+  "coverable": 16,
+  "sites_available": 16,
+  "baseline": [
+   35,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 22: ' + ' -> ' - ': killed",
+   "line 24: ' - ' -> ' + ': killed",
+   "line 19: ' >= ' -> ' > ': killed",
+   "line 18: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 24: ' + ' -> ' - ': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 25: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E30F4": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 16,
+  "coverable": 16,
+  "sites_available": 17,
+  "baseline": [
+   46,
+   0
+  ],
+  "cases": 20,
+  "log": [
+   "line 25: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 22: ' < ' -> ' <= ': SURVIVED",
+   "line 24: ' + ' -> ' - ': killed",
+   "line 19: ' < ' -> ' <= ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 25: ' * ' -> ' + ': killed",
+   "line 18: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 24: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E31D4": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 23,
+  "coverable": 23,
+  "sites_available": 51,
+  "baseline": [
+   42,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 32: ' + 1032 /*Model2056.engangvel*/)' -> ' + 1036 /*Model2056.engangvel*/)': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 22: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' + 0 /*Model2056.parameters*/)' -> ' + 4 /*Model2056.parameters*/)': SURVIVED",
+   "line 19: ' + 976 /*Model2056.throttle*/)' -> ' + 980 /*Model2056.throttle*/)': killed",
+   "line 30: ' + 1032 /*Model2056.engangvel*/)' -> ' + 1036 /*Model2056.engangvel*/)': killed",
+   "line 24: ' + 1012 /*Model2056.gear*/)' -> ' + 1016 /*Model2056.gear*/)': SURVIVED",
+   "line 28: ' + 1012 /*Model2056.gear*/)' -> ' + 1016 /*Model2056.gear*/)': killed",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 22: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 20: ' * ' -> ' + ': SURVIVED",
+   "line 24: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800F9398": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800E32CC": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 32,
+  "coverable": 36,
+  "sites_available": 121,
+  "baseline": [
+   42,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 47: ' * ' -> ' + ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 43: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 44: ' * ' -> ' + ': killed",
+   "line 30: ' * ' -> ' + ': killed",
+   "line 36: ' * ' -> ' + ': killed",
+   "line 46: ' + 1072 /*Model2056.tires*/)' -> ' + 1076 /*Model2056.tires*/)': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 24: ' + 1448 /*Model2056.magicdif*/)' -> ' + 1452 /*Model2056.magicdif*/)': SURVIVED",
+   "line 38: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800FCDF0": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800FD00C": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800FD014": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800FD01C": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 4,
+  "coverable": 4,
+  "sites_available": 0,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800E627C": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 37,
+  "coverable": 53,
+  "sites_available": 38,
+  "baseline": [
+   35,
+   0
+  ],
+  "cases": 27,
+  "log": [
+   "line 56: ' < ' -> ' <= ': SURVIVED",
+   "line 49: '0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)': SURVIVED",
+   "line 48: ' * ' -> ' + ': killed",
+   "line 25: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 46: ' * ' -> ' + ': SURVIVED",
+   "line 27: ' + 24 /*.map*/)' -> ' + 28 /*.map*/)': SURVIVED",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 60: ' != ' -> ' == ': killed",
+   "line 64: ' + ' -> ' - ': killed",
+   "line 50: ' - ' -> ' + ': SURVIVED",
+   "line 22: ' + 1824 /*.steer*/)' -> ' + 1828 /*.steer*/)': SURVIVED",
+   "line 20: ' != ' -> ' == ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800FD41C": {
+  "mutants": 4,
+  "killed": 4,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 4,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: ' - ' -> ' + ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 16: ' + 636 /*.frameCount*/)' -> ' + 640 /*.frameCount*/)': killed",
+   "line 16: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E6460": {
+  "mutants": 12,
+  "killed": 4,
+  "executed_lines": 60,
+  "coverable": 92,
+  "sites_available": 114,
+  "baseline": [
+   38,
+   0
+  ],
+  "cases": 27,
+  "log": [
+   "line 54: ' != ' -> ' == ': killed",
+   "line 37: ' + ' -> ' - ': SURVIVED",
+   "line 42: ' + ' -> ' - ': SURVIVED",
+   "line 50: ' * ' -> ' + ': SURVIVED",
+   "line 44: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': SURVIVED",
+   "line 73: ' + ' -> ' - ': SURVIVED",
+   "line 101: ' + ' -> ' - ': killed",
+   "line 59: ' + ' -> ' - ': SURVIVED",
+   "line 56: ' + 1832 /*.brake*/)' -> ' + 1836 /*.brake*/)': SURVIVED",
+   "line 92: ' + ' -> ' - ': killed",
+   "line 95: '0x1.e000000000000p+3f' -> '(0x1.e000000000000p+3f * 1.0001f)': SURVIVED",
+   "line 23: ' == ' -> ' != ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E3430": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 83,
+  "coverable": 96,
+  "sites_available": 118,
+  "baseline": [
+   48,
+   0
+  ],
+  "cases": 26,
+  "log": [
+   "line 68: ' + 1072 /*MODELDAT.tires*/)' -> ' + 1076 /*MODELDAT.tires*/)': killed",
+   "line 22: ' + 944 /*MODELDAT.steerangle*/)' -> ' + 948 /*MODELDAT.steerangle*/)': killed",
+   "line 43: ' + 972 /*MODELDAT.clutch*/)' -> ' + 976 /*MODELDAT.clutch*/)': killed",
+   "line 61: ' + 1808 /*MODELDAT.flags*/)' -> ' + 1812 /*MODELDAT.flags*/)': SURVIVED",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 66: ' + ' -> ' - ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 72: ' + ' -> ' - ': killed",
+   "line 106: ' + ' -> ' - ': killed",
+   "line 32: ' + 239 /*CAR_DATA.place_locked*/)' -> ' + 243 /*CAR_DATA.place_locked*/)': SURVIVED",
+   "line 74: ' < ' -> ' <= ': SURVIVED",
+   "line 20: ' + 1816 /*MODELDAT.in_modeltime*/)' -> ' + 1820 /*MODELDAT.in_modeltime*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E681C": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 133,
+  "coverable": 181,
+  "sites_available": 190,
+  "baseline": [
+   28,
+   0
+  ],
+  "cases": 28,
+  "log": [
+   "line 96: ' + ' -> ' - ': SURVIVED",
+   "line 91: ' == ' -> ' != ': killed",
+   "line 109: ' + ' -> ' - ': SURVIVED",
+   "line 28: ' + 1 /*.pad*/)' -> ' + 5 /*.pad*/)': killed",
+   "line 49: ' * ' -> ' + ': killed",
+   "line 127: ' + 24 /*.map*/)' -> ' + 28 /*.map*/)': SURVIVED",
+   "line 192: ' + ' -> ' - ': killed",
+   "line 184: ' * ' -> ' + ': killed",
+   "line 103: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': SURVIVED",
+   "line 63: ' == ' -> ' != ': SURVIVED",
+   "line 139: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': SURVIVED",
+   "line 76: ' != ' -> ' == ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_8010C7F4": {
+  "mutants": 12,
+  "killed": 3,
+  "executed_lines": 18,
+  "coverable": 32,
+  "sites_available": 30,
+  "baseline": [
+   3,
+   0
+  ],
+  "cases": 3,
+  "log": [
+   "line 41: ' * ' -> ' + ': SURVIVED",
+   "line 42: ' * ' -> ' + ': SURVIVED",
+   "line 22: ' * ' -> ' + ': SURVIVED",
+   "line 19: ' * ' -> ' + ': SURVIVED",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 39: ' * ' -> ' + ': killed",
+   "line 42: ' * ' -> ' + ': SURVIVED",
+   "line 42: ' + ' -> ' - ': killed",
+   "line 19: ' * ' -> ' + ': SURVIVED",
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 19: ' * ' -> ' + ': SURVIVED",
+   "line 22: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "input_aux_handler": {
+  "mutants": 12,
+  "killed": 4,
+  "executed_lines": 73,
+  "coverable": 94,
+  "sites_available": 52,
+  "baseline": [
+   11,
+   0
+  ],
+  "cases": 11,
+  "log": [
+   "line 21: '0x801174B4u' -> '0x801174B8u': SURVIVED",
+   "line 104: '0x800FC9F8u' -> '0x800FC9FCu': killed",
+   "line 39: '0x80097694u' -> '0x80097698u': SURVIVED",
+   "line 64: ' & 128)' -> ' & 256)': killed",
+   "line 40: '0x80390418u' -> '0x8039041Cu': SURVIVED",
+   "line 18: '0x8039A2A0u' -> '0x8039A2A4u': killed",
+   "line 69: ' & 256)' -> ' & 512)': SURVIVED",
+   "line 36: '0x801174B4u' -> '0x801174B8u': SURVIVED",
+   "line 89: '0x801174B4u' -> '0x801174B8u': SURVIVED",
+   "line 51: '0x8039842Cu' -> '0x80398430u': SURVIVED",
+   "line 54: '0x801174B4u' -> '0x801174B8u': SURVIVED",
+   "line 43: ' & 8192)' -> ' & 16384)': killed"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "func_800E3724": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 133,
+  "coverable": 161,
+  "sites_available": 279,
+  "baseline": [
+   46,
+   0
+  ],
+  "cases": 26,
+  "log": [
+   "line 174: ' + ' -> ' - ': SURVIVED",
+   "line 170: ' + ' -> ' - ': SURVIVED",
+   "line 71: ' + 72 /*tiredes.angvel*/)' -> ' + 76 /*tiredes.angvel*/)': killed",
+   "line 93: ' > ' -> ' >= ': SURVIVED",
+   "line 153: ' * ' -> ' + ': killed",
+   "line 22: ' + 1592 /*MODELDAT.idt*/)' -> ' + 1596 /*MODELDAT.idt*/)': killed",
+   "line 31: ' + ' -> ' - ': killed",
+   "line 159: ' + ' -> ' - ': SURVIVED",
+   "line 171: ' + 292 /*MODELDAT.CENTERFORCE*/)' -> ' + 296 /*MODELDAT.CENTERFORCE*/)': SURVIVED",
+   "line 140: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 163: ' * ' -> ' + ': killed",
+   "line 165: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "input_init_flag_get": {
+  "mutants": 3,
+  "killed": 2,
+  "executed_lines": 19,
+  "coverable": 19,
+  "sites_available": 3,
+  "baseline": [
+   5,
+   0
+  ],
+  "cases": 5,
+  "log": [
+   "line 30: ' != ' -> ' == ': SURVIVED",
+   "line 24: ' != ' -> ' == ': killed",
+   "line 17: ' == ' -> ' != ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "hud_speed_display": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 47,
+  "coverable": 47,
+  "sites_available": 46,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 51: ' + ' -> ' - ': killed",
+   "line 59: ' + ' -> ' - ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 46: ' * ' -> ' + ': killed",
+   "line 63: '0x1.1300000000000p+10f' -> '(0x1.1300000000000p+10f * 1.0001f)': SURVIVED",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 52: ' * ' -> ' + ': killed",
+   "line 18: ' + 8 /*List.head*/)' -> ' + 12 /*List.head*/)': killed",
+   "line 55: ' * ' -> ' + ': SURVIVED",
+   "line 43: ' > ' -> ' >= ': SURVIVED",
+   "line 61: ' + ' -> ' - ': SURVIVED",
+   "line 50: ' + 8 /*.unk8*/)' -> ' + 12 /*.unk8*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_80109468": {
+  "mutants": 10,
+  "killed": 1,
+  "executed_lines": 27,
+  "coverable": 127,
+  "sites_available": 10,
+  "baseline": [
+   18,
+   0
+  ],
+  "cases": 18,
+  "log": [
+   "line 40: ' + 26 /*Blit.Hide*/)' -> ' + 30 /*Blit.Hide*/)': SURVIVED",
+   "line 35: ' != ' -> ' == ': SURVIVED",
+   "line 44: ' + 44 /*Blit.AnimID*/)' -> ' + 48 /*Blit.AnimID*/)': SURVIVED",
+   "line 34: ' >= ' -> ' > ': SURVIVED",
+   "line 40: ' + ' -> ' - ': SURVIVED",
+   "line 35: ' + ' -> ' - ': SURVIVED",
+   "line 35: ' + 26 /*Blit.Hide*/)' -> ' + 30 /*Blit.Hide*/)': SURVIVED",
+   "line 34: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 34: ' == ' -> ' != ': killed",
+   "line 44: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "listener_position_set": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 23,
+  "coverable": 23,
+  "sites_available": 19,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 25: ' == ' -> ' != ': killed",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 21: ' > ' -> ' >= ': SURVIVED",
+   "line 33: ' < ' -> ' <= ': SURVIVED",
+   "line 30: ' + ' -> ' - ': killed",
+   "line 31: ' + ' -> ' - ': killed",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 28: ' + 24)' -> ' + 28)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800FC9F8": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 69,
+  "coverable": 75,
+  "sites_available": 242,
+  "baseline": [
+   26,
+   0
+  ],
+  "cases": 26,
+  "log": [
+   "line 81: ' + 24 /*.xs*/)' -> ' + 28 /*.xs*/)': killed",
+   "line 82: ' * ' -> ' + ': killed",
+   "line 53: ' + ' -> ' - ': killed",
+   "line 69: ' + 0)' -> ' + 4)': SURVIVED",
+   "line 56: ' * ' -> ' + ': SURVIVED",
+   "line 30: ' + ' -> ' - ': killed",
+   "line 46: ' + 2 /*.y*/)' -> ' + 6 /*.y*/)': SURVIVED",
+   "line 48: ' * ' -> ' + ': SURVIVED",
+   "line 38: ' + ' -> ' - ': SURVIVED",
+   "line 34: ' >= ' -> ' > ': SURVIVED",
+   "line 29: ' + ' -> ' - ': killed",
+   "line 84: ' - ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "menu_confirm_dialog": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 0,
+  "log": [],
+  "note": "no executed line",
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800E95DC": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 24,
+  "coverable": 197,
+  "sites_available": 104,
+  "baseline": [
+   32,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 131: ' + 48)' -> ' + 52)': killed",
+   "line 122: ' + 8 /*V3.z*/)' -> ' + 12 /*V3.z*/)': killed",
+   "line 132: ' + ' -> ' - ': killed",
+   "line 127: ' + 48)' -> ' + 52)': killed",
+   "line 121: ' + ' -> ' - ': killed",
+   "line 126: ' + ' -> ' - ': SURVIVED",
+   "line 125: ' + 132 /*Fx.v84*/)' -> ' + 136 /*Fx.v84*/)': killed",
+   "line 120: ' + ' -> ' - ': killed",
+   "line 118: ' == ' -> ' != ': killed",
+   "line 130: ' + ' -> ' - ': killed",
+   "line 124: ' + 132 /*Fx.v84*/)' -> ' + 136 /*Fx.v84*/)': killed",
+   "line 128: ' + 48)' -> ' + 52)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "input_status_update": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 20,
+  "coverable": 20,
+  "sites_available": 15,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 23: ' >= ' -> ' > ': SURVIVED",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 20: ' + 22 /*PadConfig_s.unk16*/)' -> ' + 26 /*PadConfig_s.unk16*/)': SURVIVED",
+   "line 27: ' != ' -> ' == ': SURVIVED",
+   "line 22: ' + 22 /*PadConfig_s.unk16*/)' -> ' + 26 /*PadConfig_s.unk16*/)': SURVIVED",
+   "line 29: ' + ' -> ' - ': killed",
+   "line 25: ' + 20 /*PadConfig_s.unk14*/)' -> ' + 24 /*PadConfig_s.unk14*/)': killed",
+   "line 20: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 22: ' != ' -> ' == ': killed",
+   "line 25: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "hud_render": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 147,
+  "coverable": 239,
+  "sites_available": 479,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 245: ' + ' -> ' - ': killed",
+   "line 195: ' + 8 /*Car.model*/)' -> ' + 12 /*Car.model*/)': killed",
+   "line 170: ' + 12 /*Resource.scale*/)' -> ' + 16 /*Resource.scale*/)': killed",
+   "line 238: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 264: ' + ' -> ' - ': killed",
+   "line 192: ' + 44 /*Player.matrix*/)' -> ' + 48 /*Player.matrix*/)': killed",
+   "line 248: ' + ' -> ' - ': killed",
+   "line 254: ' >= ' -> ' > ': SURVIVED",
+   "line 260: ' + ' -> ' - ': SURVIVED",
+   "line 174: ' * ' -> ' + ': killed",
+   "line 39: ' + ' -> ' - ': killed",
+   "line 182: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "menu_item_value_get": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 0,
+  "log": [],
+  "note": "no executed line",
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "menu_item_select": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 87,
+  "coverable": 160,
+  "sites_available": 94,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 108: ' + ' -> ' - ': SURVIVED",
+   "line 44: ' + 24 /*Heap.pool*/)' -> ' + 28 /*Heap.pool*/)': SURVIVED",
+   "line 88: ' + ' -> ' - ': SURVIVED",
+   "line 106: ' + ' -> ' - ': killed",
+   "line 81: ' + ' -> ' - ': killed",
+   "line 59: ' >= ' -> ' > ': SURVIVED",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 92: ' + ' -> ' - ': SURVIVED",
+   "line 49: ' + ' -> ' - ': SURVIVED",
+   "line 57: ' != ' -> ' == ': killed",
+   "line 54: ' + 8 /*Pool.next*/)' -> ' + 12 /*Pool.next*/)': SURVIVED",
+   "line 87: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "menu_option_toggle": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 71,
+  "coverable": 83,
+  "sites_available": 77,
+  "baseline": [
+   8,
+   0
+  ],
+  "cases": 8,
+  "log": [
+   "line 81: ' * ' -> ' + ': SURVIVED",
+   "line 71: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 78: ' * ' -> ' + ': killed",
+   "line 50: ' + ' -> ' - ': killed",
+   "line 65: ' + ' -> ' - ': killed",
+   "line 22: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 94: ' + ' -> ' - ': killed",
+   "line 74: ' + ' -> ' - ': killed",
+   "line 85: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 89: ' + ' -> ' - ': SURVIVED",
+   "line 82: ' + 8 /*Object.lookup*/)' -> ' + 12 /*Object.lookup*/)': SURVIVED",
+   "line 80: ' + ' -> ' - ': killed"
+  ]
+ },
+ "main_menu_render": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 14,
+  "coverable": 14,
+  "sites_available": 28,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 23: ' + ' -> ' - ': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 20: ' != ' -> ' == ': killed",
+   "line 18: ' < ' -> ' <= ': SURVIVED",
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 22: ' + 68 /*.node*/)' -> ' + 72 /*.node*/)': killed",
+   "line 23: ' + 12 /*.a*/)' -> ' + 16 /*.a*/)': killed",
+   "line 23: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "menu_render_list": {
+  "mutants": 3,
+  "killed": 1,
+  "executed_lines": 7,
+  "coverable": 10,
+  "sites_available": 3,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 17: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' != ' -> ' == ': killed",
+   "line 17: ' * ' -> ' + ': SURVIVED"
+  ]
+ },
+ "math_utility": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 13,
+  "coverable": 13,
+  "sites_available": 36,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 18: ' + ' -> ' - ': killed",
+   "line 19: ' * ' -> ' + ': killed",
+   "line 22: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': SURVIVED",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' * ' -> ' + ': SURVIVED",
+   "line 22: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "menu_load_options": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 36,
+  "coverable": 40,
+  "sites_available": 133,
+  "baseline": [
+   2,
+   0
+  ],
+  "cases": 2,
+  "log": [
+   "line 33: ' + ' -> ' - ': SURVIVED",
+   "line 46: ' + ' -> ' - ': killed",
+   "line 51: ' + 292 /*.unk124*/)' -> ' + 296 /*.unk124*/)': killed",
+   "line 32: ' + ' -> ' - ': SURVIVED",
+   "line 49: ' + ' -> ' - ': killed",
+   "line 34: ' + ' -> ' - ': SURVIVED",
+   "line 47: ' * ' -> ' + ': killed",
+   "line 39: ' < ' -> ' <= ': SURVIVED",
+   "line 29: ' + ' -> ' - ': SURVIVED",
+   "line 45: ' + ' -> ' - ': killed",
+   "line 50: ' + ' -> ' - ': killed",
+   "line 41: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "menu_transition": {
+  "mutants": 3,
+  "killed": 2,
+  "executed_lines": 6,
+  "coverable": 122,
+  "sites_available": 3,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 136: ' + ' -> ' - ': killed",
+   "line 136: ' != ' -> ' == ': killed",
+   "line 136: ' + 36 /*Obj.h36*/)' -> ' + 40 /*Obj.h36*/)': SURVIVED"
+  ]
+ },
+ "menu_dialog_close": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 31,
+  "coverable": 51,
+  "sites_available": 20,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 64: ' + ' -> ' - ': killed",
+   "line 66: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' != ' -> ' == ': killed",
+   "line 22: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 26: ' - ' -> ' + ': SURVIVED",
+   "line 65: ' + ' -> ' - ': SURVIVED",
+   "line 64: ' + 44 /*Object.resource*/)' -> ' + 48 /*Object.resource*/)': killed",
+   "line 64: ' + 0 /*Handle.object*/)' -> ' + 4 /*Handle.object*/)': killed",
+   "line 64: ' * ' -> ' + ': killed",
+   "line 66: ' + 0 /*Handle.object*/)' -> ' + 4 /*Handle.object*/)': SURVIVED",
+   "line 64: ' + ' -> ' - ': SURVIVED",
+   "line 64: ' + 0 /*Resource.data*/)' -> ' + 4 /*Resource.data*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "menu_text_input": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 54,
+  "coverable": 85,
+  "sites_available": 25,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 64: ' + 0 /*Resource.data*/)' -> ' + 4 /*Resource.data*/)': killed",
+   "line 73: ' * ' -> ' + ': killed",
+   "line 72: ' * ' -> ' + ': killed",
+   "line 74: ' + ' -> ' - ': SURVIVED",
+   "line 70: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 20: ' != ' -> ' == ': SURVIVED",
+   "line 22: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 26: ' - ' -> ' + ': SURVIVED",
+   "line 70: ' + ' -> ' - ': killed",
+   "line 74: ' * ' -> ' + ': SURVIVED",
+   "line 64: ' + 0 /*Handle.object*/)' -> ' + 4 /*Handle.object*/)': killed",
+   "line 70: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "menu_options_screen": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 89,
+  "coverable": 179,
+  "sites_available": 409,
+  "baseline": [
+   2,
+   0
+  ],
+  "cases": 2,
+  "log": [
+   "line 133: ' + ' -> ' - ': SURVIVED",
+   "line 91: ' + ' -> ' - ': killed",
+   "line 169: ' + 1996 /*Model.unk7CC*/)' -> ' + 2000 /*Model.unk7CC*/)': SURVIVED",
+   "line 47: ' + 1940 /*Model.RWR*/)' -> ' + 1944 /*Model.RWR*/)': killed",
+   "line 160: ' + 1952 /*Model.UV*/)' -> ' + 1956 /*Model.UV*/)': killed",
+   "line 51: ' < ' -> ' <= ': SURVIVED",
+   "line 183: ' + 292 /*Model.CENTERFORCE*/)' -> ' + 296 /*Model.CENTERFORCE*/)': killed",
+   "line 89: ' * ' -> ' + ': killed",
+   "line 48: ' + ' -> ' - ': SURVIVED",
+   "line 50: ' + ' -> ' - ': killed",
+   "line 163: ' * ' -> ' + ': killed",
+   "line 124: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "input_new_data_wrapper": {
+  "mutants": 7,
+  "killed": 6,
+  "executed_lines": 10,
+  "coverable": 10,
+  "sites_available": 7,
+  "baseline": [
+   96,
+   0
+  ],
+  "cases": 12,
+  "log": [
+   "line 18: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 16: ' != ' -> ' == ': killed",
+   "line 16: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "menu_vibration_test": {
+  "mutants": 12,
+  "killed": 2,
+  "executed_lines": 45,
+  "coverable": 45,
+  "sites_available": 89,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 48: ' + ' -> ' - ': SURVIVED",
+   "line 50: ' + ' -> ' - ': killed",
+   "line 51: ' + ' -> ' - ': SURVIVED",
+   "line 55: ' + ' -> ' - ': SURVIVED",
+   "line 54: ' * ' -> ' + ': SURVIVED",
+   "line 38: ' * ' -> ' + ': SURVIVED",
+   "line 52: ' * ' -> ' + ': SURVIVED",
+   "line 39: ' * ' -> ' + ': SURVIVED",
+   "line 47: ' > ' -> ' >= ': killed",
+   "line 37: ' * ' -> ' + ': SURVIVED",
+   "line 53: ' + ' -> ' - ': SURVIVED",
+   "line 34: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_activate": {
+  "mutants": 8,
+  "killed": 7,
+  "executed_lines": 11,
+  "coverable": 18,
+  "sites_available": 8,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 28: ' + ' -> ' - ': killed",
+   "line 22: ' + ' -> ' - ': SURVIVED",
+   "line 27: ' + 8 /*List.head*/)' -> ' + 12 /*List.head*/)': killed",
+   "line 16: ' == ' -> ' != ': killed",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 22: ' != ' -> ' == ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 22: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_action_clear": {
+  "mutants": 10,
+  "killed": 7,
+  "executed_lines": 13,
+  "coverable": 13,
+  "sites_available": 10,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 20: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 22: ' + 0)' -> ' + 4)': killed",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 22: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' + 0)' -> ' + 4)': killed",
+   "line 20: ' + 0)' -> ' + 4)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "matrix_renormalise": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 19,
+  "coverable": 19,
+  "sites_available": 54,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 21: ' * ' -> ' + ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 24: ' + ' -> ' - ': killed",
+   "line 25: ' * ' -> ' + ': killed",
+   "line 29: ' * ' -> ' + ': killed",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 27: ' * ' -> ' + ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 30: ' * ' -> ' + ': killed",
+   "line 20: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_byte71_set_sync": {
+  "mutants": 6,
+  "killed": 2,
+  "executed_lines": 7,
+  "coverable": 11,
+  "sites_available": 6,
+  "baseline": [
+   8,
+   0
+  ],
+  "cases": 8,
+  "log": [
+   "line 17: ' + ' -> ' - ': killed",
+   "line 18: ' * ' -> ' + ': SURVIVED",
+   "line 18: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 17: ' * ' -> ' + ': killed",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' != ' -> ' == ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "minimap_render": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 16,
+  "coverable": 41,
+  "sites_available": 51,
+  "baseline": [
+   3,
+   0
+  ],
+  "cases": 3,
+  "log": [
+   "line 18: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 20: ' * ' -> ' + ': SURVIVED",
+   "line 20: ' + 12 /*.nodes*/)' -> ' + 16 /*.nodes*/)': killed",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + 1 /*.next*/)' -> ' + 5 /*.next*/)': killed",
+   "line 18: ' >= ' -> ' > ': killed",
+   "line 20: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_counter_decrement": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 34,
+  "coverable": 35,
+  "sites_available": 14,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 25: ' < ' -> ' <= ': SURVIVED",
+   "line 47: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 48: ' > ' -> ' >= ': killed",
+   "line 31: ' != ' -> ' == ': killed",
+   "line 29: ' * ' -> ' + ': killed",
+   "line 21: ' != ' -> ' == ': killed",
+   "line 47: ' + ' -> ' - ': killed",
+   "line 25: ' * ' -> ' + ': killed",
+   "line 25: ' * ' -> ' + ': SURVIVED",
+   "line 29: ' + ' -> ' - ': SURVIVED",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 47: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_process_thunk": {
+  "mutants": 1,
+  "killed": 1,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 1,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: '0x800A5B3Cu' -> '0x800A5B40u': killed"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "object_render": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 0,
+  "log": [],
+  "note": "no executed line",
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_render_cleanup": {
+  "mutants": 8,
+  "killed": 5,
+  "executed_lines": 16,
+  "coverable": 16,
+  "sites_available": 8,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 19: ' != ' -> ' == ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 22: ' != ' -> ' == ': killed",
+   "line 25: ' * ' -> ' + ': SURVIVED",
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 19: ' * ' -> ' + ': SURVIVED",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 21: ' * ' -> ' + ': killed"
+  ]
+ },
+ "object_counter_increment": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 35,
+  "coverable": 35,
+  "sites_available": 18,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 29: ' * ' -> ' + ': killed",
+   "line 49: ' * ' -> ' + ': killed",
+   "line 47: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 21: ' != ' -> ' == ': killed",
+   "line 48: ' < ' -> ' <= ': SURVIVED",
+   "line 31: ' != ' -> ' == ': killed",
+   "line 25: ' * ' -> ' + ': SURVIVED",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 49: ' + ' -> ' - ': killed",
+   "line 47: ' * ' -> ' + ': killed",
+   "line 25: ' >= ' -> ' > ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_data_allocate": {
+  "mutants": 12,
+  "killed": 1,
+  "executed_lines": 27,
+  "coverable": 51,
+  "sites_available": 17,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 64: ' + ' -> ' - ': SURVIVED",
+   "line 22: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 26: ' - ' -> ' + ': SURVIVED",
+   "line 66: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' != ' -> ' == ': SURVIVED",
+   "line 65: ' * ' -> ' + ': SURVIVED",
+   "line 64: ' + ' -> ' - ': SURVIVED",
+   "line 64: ' * ' -> ' + ': SURVIVED",
+   "line 64: ' + 0 /*Resource.data*/)' -> ' + 4 /*Resource.data*/)': SURVIVED",
+   "line 64: ' + ' -> ' - ': SURVIVED",
+   "line 66: ' + 0 /*Handle.object*/)' -> ' + 4 /*Handle.object*/)': SURVIVED",
+   "line 64: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_type1_create": {
+  "mutants": 2,
+  "killed": 2,
+  "executed_lines": 12,
+  "coverable": 12,
+  "sites_available": 2,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 21: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_type7_create": {
+  "mutants": 2,
+  "killed": 2,
+  "executed_lines": 12,
+  "coverable": 12,
+  "sites_available": 2,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 21: ' * ' -> ' + ': killed",
+   "line 21: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_type7_create_alt": {
+  "mutants": 2,
+  "killed": 2,
+  "executed_lines": 12,
+  "coverable": 12,
+  "sites_available": 2,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 21: ' + ' -> ' - ': killed",
+   "line 21: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "car_physics_pipeline": {
+  "mutants": 8,
+  "killed": 1,
+  "executed_lines": 12,
+  "coverable": 12,
+  "sites_available": 8,
+  "baseline": [
+   44,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 23: '0x800D0424u' -> '0x800D0428u': SURVIVED",
+   "line 22: '0x800E114Cu' -> '0x800E1150u': SURVIVED",
+   "line 19: '0x800E1AA0u' -> '0x800E1AA4u': killed",
+   "line 18: '0x800E1C30u' -> '0x800E1C34u': SURVIVED",
+   "line 20: '0x800E15A0u' -> '0x800E15A4u': SURVIVED",
+   "line 16: '0x800CF06Cu' -> '0x800CF070u': SURVIVED",
+   "line 21: '0x800E1540u' -> '0x800E1544u': SURVIVED",
+   "line 17: '0x800E23A4u' -> '0x800E23A8u': SURVIVED"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "track_geometry_process": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 552,
+  "coverable": 1409,
+  "sites_available": 1477,
+  "baseline": [
+   128,
+   0
+  ],
+  "cases": 16,
+  "log": [
+   "line 1356: ' - ' -> ' + ': killed",
+   "line 1389: ' + ' -> ' - ': SURVIVED",
+   "line 1195: ' * ' -> ' + ': killed",
+   "line 1113: '0x1.44e1760000000p+3f' -> '(0x1.44e1760000000p+3f * 1.0001f)': SURVIVED",
+   "line 1213: ' != ' -> ' == ': killed",
+   "line 720: ' + ' -> ' - ': SURVIVED",
+   "line 1346: ' - ' -> ' + ': killed",
+   "line 1240: ' - ' -> ' + ': killed",
+   "line 44: ' + ' -> ' - ': SURVIVED",
+   "line 530: ' - ' -> ' + ': killed",
+   "line 407: ' + 8)' -> ' + 12)': killed",
+   "line 1414: ' + ' -> ' - ': SURVIVED"
+  ]
+ },
+ "menu_save_options": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 48,
+  "coverable": 51,
+  "sites_available": 53,
+  "baseline": [
+   22,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 47: ' * ' -> ' + ': killed",
+   "line 67: ' * ' -> ' + ': killed",
+   "line 46: ' + 1)' -> ' + 5)': killed",
+   "line 42: ' * ' -> ' + ': killed",
+   "line 20: ' + 4 /*ListHead.unk4*/)' -> ' + 8 /*ListHead.unk4*/)': killed",
+   "line 29: ' + ' -> ' - ': killed",
+   "line 18: ' + 8 /*ListHead.unk8*/)' -> ' + 12 /*ListHead.unk8*/)': killed",
+   "line 40: ' < ' -> ' <= ': killed",
+   "line 28: ' + 0 /*ListHead.unk0*/)' -> ' + 4 /*ListHead.unk0*/)': SURVIVED",
+   "line 65: ' < ' -> ' <= ': killed",
+   "line 60: ' * ' -> ' + ': killed",
+   "line 43: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_type_byte2_get": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 59,
+  "coverable": 77,
+  "sites_available": 53,
+  "baseline": [
+   5,
+   0
+  ],
+  "cases": 5,
+  "log": [
+   "line 64: ' * ' -> ' + ': killed",
+   "line 65: ' != ' -> ' == ': killed",
+   "line 92: ' + ' -> ' - ': killed",
+   "line 79: 'pp_ld_u8(' -> 'pp_ld_s8(': killed",
+   "line 70: ' * ' -> ' + ': killed",
+   "line 91: ' == ' -> ' != ': killed",
+   "line 101: ' * ' -> ' + ': killed",
+   "line 77: ' < ' -> ' <= ': killed",
+   "line 75: ' + ' -> ' - ': killed",
+   "line 62: ' * ' -> ' + ': killed",
+   "line 48: ' + ' -> ' - ': killed",
+   "line 67: ' + 12 /*Bank.f12*/)' -> ' + 16 /*Bank.f12*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_type_byte3_get": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 59,
+  "coverable": 77,
+  "sites_available": 53,
+  "baseline": [
+   5,
+   0
+  ],
+  "cases": 5,
+  "log": [
+   "line 67: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 48: ' + ' -> ' - ': killed",
+   "line 65: ' + 10 /*Bank.f10*/)' -> ' + 14 /*Bank.f10*/)': SURVIVED",
+   "line 91: ' + 1 /*Bank.mode*/)' -> ' + 5 /*Bank.mode*/)': killed",
+   "line 64: ' * ' -> ' + ': killed",
+   "line 62: ' * ' -> ' + ': killed",
+   "line 73: ' < ' -> ' <= ': killed",
+   "line 101: ' * ' -> ' + ': killed",
+   "line 92: ' + 1 /*Bank.mode*/)' -> ' + 5 /*Bank.mode*/)': killed",
+   "line 79: 'pp_ld_u8(' -> 'pp_ld_s8(': killed",
+   "line 27: ' != ' -> ' == ': SURVIVED",
+   "line 70: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "menu_control_settings": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 64,
+  "coverable": 67,
+  "sites_available": 338,
+  "baseline": [
+   62,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 54: ' * ' -> ' + ': killed",
+   "line 41: ' + ' -> ' - ': killed",
+   "line 39: ' + 556 /*.RWR*/)' -> ' + 560 /*.RWR*/)': killed",
+   "line 74: ' + 628 /*.BODYRWR*/)' -> ' + 632 /*.BODYRWR*/)': killed",
+   "line 60: ' * ' -> ' + ': killed",
+   "line 73: ' + ' -> ' - ': SURVIVED",
+   "line 47: ' + ' -> ' - ': killed",
+   "line 56: ' * ' -> ' + ': killed",
+   "line 59: ' * ' -> ' + ': SURVIVED",
+   "line 65: ' + ' -> ' - ': killed",
+   "line 68: ' + ' -> ' - ': killed",
+   "line 27: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "physics_collision_test": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 24,
+  "coverable": 24,
+  "sites_available": 19,
+  "baseline": [
+   6,
+   0
+  ],
+  "cases": 6,
+  "log": [
+   "line 33: ' * ' -> ' + ': killed",
+   "line 25: ' < ' -> ' <= ': killed",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 31: ' < ' -> ' <= ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + 8 /*Pool.size*/)' -> ' + 12 /*Pool.size*/)': killed",
+   "line 29: ' >= ' -> ' > ': SURVIVED",
+   "line 18: ' + 12 /*Pool.mem*/)' -> ' + 16 /*Pool.mem*/)': SURVIVED",
+   "line 33: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 19: ' + 4 /*Pool.count*/)' -> ' + 8 /*Pool.count*/)': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "physics_init_mode0": {
+  "mutants": 12,
+  "killed": 10,
+  "executed_lines": 79,
+  "coverable": 89,
+  "sites_available": 37,
+  "baseline": [
+   6,
+   0
+  ],
+  "cases": 6,
+  "log": [
+   "line 48: ' + ' -> ' - ': killed",
+   "line 64: ' * ' -> ' + ': killed",
+   "line 49: ' * ' -> ' + ': killed",
+   "line 24: ' < ' -> ' <= ': SURVIVED",
+   "line 42: ' + ' -> ' - ': killed",
+   "line 38: ' + ' -> ' - ': killed",
+   "line 83: ' + ' -> ' - ': killed",
+   "line 46: ' * ' -> ' + ': killed",
+   "line 99: ' == ' -> ' != ': killed",
+   "line 98: '0x1.4000000000000p+3f' -> '(0x1.4000000000000p+3f * 1.0001f)': killed",
+   "line 30: ' > ' -> ' >= ': SURVIVED",
+   "line 66: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_byte9_set": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 30,
+  "coverable": 64,
+  "sites_available": 19,
+  "baseline": [
+   46,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 72: ' == ' -> ' != ': killed",
+   "line 71: ' + 1 /*Bank.mode*/)' -> ' + 5 /*Bank.mode*/)': killed",
+   "line 36: ' + ' -> ' - ': SURVIVED",
+   "line 82: ' + ' -> ' - ': killed",
+   "line 37: ' != ' -> ' == ': SURVIVED",
+   "line 83: ' + 9 /*Bank.f9*/)' -> ' + 13 /*Bank.f9*/)': killed",
+   "line 72: ' + ' -> ' - ': killed",
+   "line 36: ' + ' -> ' - ': SURVIVED",
+   "line 36: ' * ' -> ' + ': killed",
+   "line 36: ' + 0 /*.hdr*/)' -> ' + 4 /*.hdr*/)': killed",
+   "line 36: ' + ' -> ' - ': killed",
+   "line 72: ' + 1 /*Bank.mode*/)' -> ' + 5 /*Bank.mode*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "func_800F92C8": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 24,
+  "coverable": 27,
+  "sites_available": 14,
+  "baseline": [
+   137,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 38: ' + ' -> ' - ': killed",
+   "line 36: ' - ' -> ' + ': killed",
+   "line 18: ' < ' -> ' <= ': SURVIVED",
+   "line 34: ' - ' -> ' + ': SURVIVED",
+   "line 31: ' > ' -> ' >= ': SURVIVED",
+   "line 37: ' * ' -> ' + ': killed",
+   "line 20: ' < ' -> ' <= ': SURVIVED",
+   "line 28: ' < ' -> ' <= ': SURVIVED",
+   "line 23: ' > ' -> ' >= ': SURVIVED",
+   "line 34: ' < ' -> ' <= ': SURVIVED",
+   "line 37: ' - ' -> ' + ': killed",
+   "line 36: ' - ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "physics_init_mode1": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 66,
+  "coverable": 89,
+  "sites_available": 30,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 80: ' * ' -> ' + ': killed",
+   "line 48: ' + ' -> ' - ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 84: ' == ' -> ' != ': killed",
+   "line 99: ' + ' -> ' - ': killed",
+   "line 46: ' * ' -> ' + ': killed",
+   "line 30: ' > ' -> ' >= ': SURVIVED",
+   "line 49: ' * ' -> ' + ': killed",
+   "line 24: ' < ' -> ' <= ': SURVIVED",
+   "line 40: ' < ' -> ' <= ': SURVIVED",
+   "line 83: ' * ' -> ' + ': killed",
+   "line 38: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "particles_spawn_emitter": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 15,
+  "coverable": 15,
+  "sites_available": 14,
+  "baseline": [
+   32,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 23: ' * ' -> ' + ': killed",
+   "line 25: ' * ' -> ' + ': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 21: ' != ' -> ' == ': killed",
+   "line 23: ' * ' -> ' + ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 24: ' + ' -> ' - ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 24: ' * ' -> ' + ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 25: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "physics_friction_apply": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 103,
+  "coverable": 115,
+  "sites_available": 325,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 55: ' + 2 /*.y*/)' -> ' + 6 /*.y*/)': killed",
+   "line 78: ' + 12 /*.nodes*/)' -> ' + 16 /*.nodes*/)': killed",
+   "line 74: ' + 12 /*.nodes*/)' -> ' + 16 /*.nodes*/)': killed",
+   "line 82: ' + 12 /*.points*/)' -> ' + 16 /*.points*/)': killed",
+   "line 22: ' + ' -> ' - ': SURVIVED",
+   "line 106: ' + ' -> ' - ': killed",
+   "line 70: ' < ' -> ' <= ': SURVIVED",
+   "line 57: ' * ' -> ' + ': killed",
+   "line 54: ' + 4 /*.points*/)' -> ' + 8 /*.points*/)': killed",
+   "line 114: ' + 8)' -> ' + 12)': killed",
+   "line 81: ' - ' -> ' + ': killed",
+   "line 127: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "object_manager_update": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 56,
+  "coverable": 78,
+  "sites_available": 54,
+  "baseline": [
+   80,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 40: ' != ' -> ' == ': SURVIVED",
+   "line 57: ' == ' -> ' != ': killed",
+   "line 69: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 78: ' > ' -> ' >= ': SURVIVED",
+   "line 55: ' + ' -> ' - ': killed",
+   "line 77: ' + ' -> ' - ': killed",
+   "line 25: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 86: ' + ' -> ' - ': killed",
+   "line 42: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 59: ' + 7 /*FontHdr.spaceWidth*/)' -> ' + 11 /*FontHdr.spaceWidth*/)': killed",
+   "line 65: ' == ' -> ' != ': killed",
+   "line 89: ' - ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "physics_velocity_integrate_b": {
+  "mutants": 12,
+  "killed": 4,
+  "executed_lines": 30,
+  "coverable": 118,
+  "sites_available": 56,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 153: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 152: ' + ' -> ' - ': SURVIVED",
+   "line 151: ' + ' -> ' - ': SURVIVED",
+   "line 150: ' + 8 /*.player*/)' -> ' + 12 /*.player*/)': SURVIVED",
+   "line 138: ' + ' -> ' - ': killed",
+   "line 87: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 84: ' + ' -> ' - ': SURVIVED",
+   "line 139: ' + 4 /*.state*/)' -> ' + 8 /*.state*/)': killed",
+   "line 85: ' != ' -> ' == ': SURVIVED",
+   "line 89: ' == ' -> ' != ': killed",
+   "line 153: ' != ' -> ' == ': killed",
+   "line 151: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "player_flag_clear_process": {
+  "mutants": 5,
+  "killed": 3,
+  "executed_lines": 6,
+  "coverable": 6,
+  "sites_available": 5,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 17: '0x8014978Cu' -> '0x80149790u': killed",
+   "line 16: '0x80143A10u' -> '0x80143A14u': killed",
+   "line 17: 'pp_ai((u32)(1))' -> 'pp_ai((u32)(2))': SURVIVED",
+   "line 17: '0x800BB9B0u' -> '0x800BB9B4u': killed",
+   "line 17: 'pp_ai((u32)(0))' -> 'pp_ai((u32)(1))': SURVIVED"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "physics_velocity_integrate_c": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 78,
+  "coverable": 123,
+  "sites_available": 110,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 71: ' * ' -> ' + ': killed",
+   "line 105: ' * ' -> ' + ': killed",
+   "line 154: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 153: ' * ' -> ' + ': killed",
+   "line 84: ' + ' -> ' - ': SURVIVED",
+   "line 89: ' == ' -> ' != ': killed",
+   "line 157: ' + ' -> ' - ': killed",
+   "line 113: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 106: ' + ' -> ' - ': SURVIVED",
+   "line 139: ' + 4 /*.state*/)' -> ' + 8 /*.state*/)': killed",
+   "line 131: ' + ' -> ' - ': killed",
+   "line 156: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "physics_velocity_integrate_d": {
+  "mutants": 12,
+  "killed": 2,
+  "executed_lines": 35,
+  "coverable": 123,
+  "sites_available": 44,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 158: ' + ' -> ' - ': SURVIVED",
+   "line 147: '0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)': SURVIVED",
+   "line 155: ' + ' -> ' - ': SURVIVED",
+   "line 157: ' * ' -> ' + ': SURVIVED",
+   "line 153: ' * ' -> ' + ': SURVIVED",
+   "line 84: ' + ' -> ' - ': SURVIVED",
+   "line 156: ' >= ' -> ' > ': SURVIVED",
+   "line 87: ' + 4 /*.state*/)' -> ' + 8 /*.state*/)': SURVIVED",
+   "line 138: ' + ' -> ' - ': killed",
+   "line 85: ' != ' -> ' == ': SURVIVED",
+   "line 154: ' + ' -> ' - ': SURVIVED",
+   "line 89: ' == ' -> ' != ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "process_inputs": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 27,
+  "coverable": 27,
+  "sites_available": 58,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 33: ' + ' -> ' - ': SURVIVED",
+   "line 35: ' + ' -> ' - ': SURVIVED",
+   "line 22: ' + 1 /*Player76.selector*/)' -> ' + 5 /*Player76.selector*/)': killed",
+   "line 36: ' + ' -> ' - ': killed",
+   "line 34: ' + 1 /*Player76.selector*/)' -> ' + 5 /*Player76.selector*/)': SURVIVED",
+   "line 26: ' + 12 /*Player76.pressed*/)' -> ' + 16 /*Player76.pressed*/)': SURVIVED",
+   "line 19: ' < ' -> ' <= ': killed",
+   "line 24: ' + 8 /*Player76.current*/)' -> ' + 12 /*Player76.current*/)': SURVIVED",
+   "line 32: ' + 8 /*Player76.current*/)' -> ' + 12 /*Player76.current*/)': SURVIVED",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 25: ' + 4 /*Player76.previous*/)' -> ' + 8 /*Player76.previous*/)': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "physics_velocity_integrate_e": {
+  "mutants": 12,
+  "killed": 2,
+  "executed_lines": 35,
+  "coverable": 123,
+  "sites_available": 44,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 158: ' + ' -> ' - ': SURVIVED",
+   "line 87: ' + 4 /*.state*/)' -> ' + 8 /*.state*/)': SURVIVED",
+   "line 155: ' * ' -> ' + ': SURVIVED",
+   "line 156: ' * ' -> ' + ': SURVIVED",
+   "line 138: ' + 6 /*.model*/)' -> ' + 10 /*.model*/)': killed",
+   "line 154: ' + 8 /*.player*/)' -> ' + 12 /*.player*/)': SURVIVED",
+   "line 85: ' != ' -> ' == ': SURVIVED",
+   "line 147: '0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)': SURVIVED",
+   "line 157: ' + ' -> ' - ': SURVIVED",
+   "line 153: ' + ' -> ' - ': SURVIVED",
+   "line 84: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 139: ' + 4 /*.state*/)' -> ' + 8 /*.state*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "resource_type_select": {
+  "mutants": 5,
+  "killed": 2,
+  "executed_lines": 7,
+  "coverable": 7,
+  "sites_available": 5,
+  "baseline": [
+   18,
+   0
+  ],
+  "cases": 18,
+  "log": [
+   "line 18: 'pp_ai((u32)(0))' -> 'pp_ai((u32)(1))': killed",
+   "line 17: ' & 2)' -> ' & 4)': SURVIVED",
+   "line 18: '0x80092360u' -> '0x80092364u': SURVIVED",
+   "line 18: 'pp_ai((u32)(1))' -> 'pp_ai((u32)(2))': killed",
+   "line 17: ' & 1)' -> ' & 2)': SURVIVED"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "resource_type_select_simple": {
+  "mutants": 4,
+  "killed": 3,
+  "executed_lines": 14,
+  "coverable": 14,
+  "sites_available": 4,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 25: '0x80092360u' -> '0x80092364u': SURVIVED",
+   "line 17: ' & 1)' -> ' & 2)': killed",
+   "line 25: 'pp_ai((u32)(1))' -> 'pp_ai((u32)(2))': killed",
+   "line 25: 'pp_ai((u32)(0))' -> 'pp_ai((u32)(1))': killed"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "physics_velocity_integrate_f": {
+  "mutants": 12,
+  "killed": 3,
+  "executed_lines": 35,
+  "coverable": 123,
+  "sites_available": 44,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 87: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 156: ' != ' -> ' == ': killed",
+   "line 153: ' + ' -> ' - ': SURVIVED",
+   "line 84: ' + ' -> ' - ': SURVIVED",
+   "line 154: ' + ' -> ' - ': SURVIVED",
+   "line 158: ' * ' -> ' + ': SURVIVED",
+   "line 138: ' + 6 /*.model*/)' -> ' + 10 /*.model*/)': killed",
+   "line 147: '0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)': SURVIVED",
+   "line 155: ' + ' -> ' - ': SURVIVED",
+   "line 139: ' + ' -> ' - ': killed",
+   "line 85: ' != ' -> ' == ': SURVIVED",
+   "line 157: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "render_mode_select": {
+  "mutants": 11,
+  "killed": 8,
+  "executed_lines": 12,
+  "coverable": 26,
+  "sites_available": 11,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 31: ' + ' -> ' - ': killed",
+   "line 29: 'pp_ld_s16(' -> 'pp_ld_u16(': killed",
+   "line 16: ' < ' -> ' <= ': killed",
+   "line 29: ' + ' -> ' - ': killed",
+   "line 31: ' * ' -> ' + ': killed",
+   "line 31: ' + ' -> ' - ': SURVIVED",
+   "line 29: ' == ' -> ' != ': killed",
+   "line 29: ' + 22 /*.s22*/)' -> ' + 26 /*.s22*/)': SURVIVED",
+   "line 31: ' + 22 /*.s22*/)' -> ' + 26 /*.s22*/)': killed",
+   "line 29: ' + ' -> ' - ': SURVIVED",
+   "line 29: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "race_drone_catchup": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 312,
+  "coverable": 359,
+  "sites_available": 542,
+  "baseline": [
+   18,
+   0
+  ],
+  "cases": 18,
+  "log": [
+   "line 262: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 346: '0x1.47ae140000000p-7f' -> '(0x1.47ae140000000p-7f * 1.0001f)': killed",
+   "line 277: ' * ' -> ' + ': killed",
+   "line 173: ' + 36)' -> ' + 40)': SURVIVED",
+   "line 118: ' - ' -> ' + ': killed",
+   "line 214: '0x1.0000000000000p-3f' -> '(0x1.0000000000000p-3f * 1.0001f)': killed",
+   "line 101: ' * ' -> ' + ': killed",
+   "line 358: ' > ' -> ' >= ': SURVIVED",
+   "line 167: ' + ' -> ' - ': killed",
+   "line 172: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 247: ' + ' -> ' - ': killed",
+   "line 166: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "select_screen_update": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 51,
+  "coverable": 59,
+  "sites_available": 63,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 51: ' * ' -> ' + ': killed",
+   "line 45: '0x1.3d82ca0000000p+5f' -> '(0x1.3d82ca0000000p+5f * 1.0001f)': killed",
+   "line 55: ' + ' -> ' - ': killed",
+   "line 34: ' > ' -> ' >= ': SURVIVED",
+   "line 37: ' + ' -> ' - ': killed",
+   "line 43: ' * ' -> ' + ': killed",
+   "line 23: ' < ' -> ' <= ': SURVIVED",
+   "line 49: ' < ' -> ' <= ': SURVIVED",
+   "line 47: ' != ' -> ' == ': killed",
+   "line 28: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)': SURVIVED",
+   "line 39: ' + ' -> ' - ': killed",
+   "line 36: ' - ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "sound_pitch_diff_halved": {
+  "mutants": 1,
+  "killed": 1,
+  "executed_lines": 7,
+  "coverable": 7,
+  "sites_available": 1,
+  "baseline": [
+   64,
+   0
+  ],
+  "cases": 8,
+  "log": [
+   "line 18: ' - ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "steering_sensitivity": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 110,
+  "coverable": 114,
+  "sites_available": 174,
+  "baseline": [
+   6,
+   0
+  ],
+  "cases": 6,
+  "log": [
+   "line 21: ' - ' -> ' + ': killed",
+   "line 124: ' + ' -> ' - ': killed",
+   "line 114: ' + ' -> ' - ': killed",
+   "line 118: ' + 96 /*.skew1*/)' -> ' + 100 /*.skew1*/)': killed",
+   "line 89: ' - ' -> ' + ': killed",
+   "line 45: ' * ' -> ' + ': killed",
+   "line 71: ' * ' -> ' + ': killed",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 100: ' * ' -> ' + ': killed",
+   "line 70: ' + ' -> ' - ': killed",
+   "line 113: ' + ' -> ' - ': killed",
+   "line 22: ' * ' -> ' + ': killed"
+  ]
+ },
+ "sync_acquire_menu": {
+  "mutants": 3,
+  "killed": 1,
+  "executed_lines": 5,
+  "coverable": 5,
+  "sites_available": 3,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 16: '0x80152750u' -> '0x80152754u': killed",
+   "line 16: 'pp_ai((u32)(1))' -> 'pp_ai((u32)(2))': SURVIVED",
+   "line 16: '0x80007270u' -> '0x80007274u': SURVIVED"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "time_of_day_select": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 16,
+  "coverable": 40,
+  "sites_available": 51,
+  "baseline": [
+   2,
+   0
+  ],
+  "cases": 2,
+  "log": [
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' >= ' -> ' > ': killed",
+   "line 20: ' + 12 /*.nodes*/)' -> ' + 16 /*.nodes*/)': SURVIVED",
+   "line 20: ' + 12 /*.nodes*/)' -> ' + 16 /*.nodes*/)': killed",
+   "line 20: ' >= ' -> ' > ': SURVIVED",
+   "line 18: ' + 12 /*.nodes*/)' -> ' + 16 /*.nodes*/)': killed",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + 0 /*.type*/)' -> ' + 4 /*.type*/)': killed",
+   "line 20: ' * ' -> ' + ': SURVIVED",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + 1 /*.next*/)' -> ' + 5 /*.next*/)': killed",
+   "line 20: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "tournament_unlock_check": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 33,
+  "coverable": 33,
+  "sites_available": 73,
+  "baseline": [
+   1,
+   0
+  ],
+  "cases": 1,
+  "log": [
+   "line 40: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 37: ' + ' -> ' - ': killed",
+   "line 23: ' + ' -> ' - ': killed",
+   "line 25: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 33: ' + ' -> ' - ': killed",
+   "line 38: ' + ' -> ' - ': SURVIVED",
+   "line 32: ' + ' -> ' - ': killed",
+   "line 41: ' + ' -> ' - ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 42: ' * ' -> ' + ': killed",
+   "line 18: ' + ' -> ' - ': SURVIVED"
+  ]
+ },
+ "scene_chain_visible": {
+  "mutants": 12,
+  "killed": 0,
+  "executed_lines": 17,
+  "coverable": 18,
+  "sites_available": 20,
+  "baseline": [
+   4,
+   0
+  ],
+  "cases": 4,
+  "log": [
+   "line 23: ' >= ' -> ' > ': SURVIVED",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 25: ' + ' -> ' - ': SURVIVED",
+   "line 19: ' + 0 /*TrackNode.flags*/)' -> ' + 4 /*TrackNode.flags*/)': SURVIVED",
+   "line 21: ' + 22 /*TrackNode.left*/)' -> ' + 26 /*TrackNode.left*/)': SURVIVED",
+   "line 21: ' + 22 /*TrackNode.left*/)' -> ' + 26 /*TrackNode.left*/)': SURVIVED",
+   "line 21: ' >= ' -> ' > ': SURVIVED",
+   "line 21: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' * ' -> ' + ': SURVIVED",
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 23: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "sound_update_channel": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 53,
+  "coverable": 71,
+  "sites_available": 50,
+  "baseline": [
+   25,
+   0
+  ],
+  "cases": 25,
+  "log": [
+   "line 69: ' * ' -> ' + ': killed",
+   "line 68: ' * ' -> ' + ': killed",
+   "line 78: 'pp_ld_u8(' -> 'pp_ld_s8(': killed",
+   "line 91: ' + ' -> ' - ': killed",
+   "line 64: ' != ' -> ' == ': killed",
+   "line 66: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 63: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 90: ' + 1 /*Bank.mode*/)' -> ' + 5 /*Bank.mode*/)': killed",
+   "line 47: ' * ' -> ' + ': killed",
+   "line 76: ' + 12 /*Bank.f12*/)' -> ' + 16 /*Bank.f12*/)': killed",
+   "line 74: ' * ' -> ' + ': killed",
+   "line 26: ' != ' -> ' == ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "physics_velocity_integrate_a": {
+  "mutants": 12,
+  "killed": 6,
+  "executed_lines": 62,
+  "coverable": 107,
+  "sites_available": 82,
+  "baseline": [
+   120,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 68: ' * ' -> ' + ': killed",
+   "line 104: ' * ' -> ' + ': killed",
+   "line 106: ' < ' -> ' <= ': SURVIVED",
+   "line 83: ' + 8 /*.player*/)' -> ' + 12 /*.player*/)': SURVIVED",
+   "line 56: ' + ' -> ' - ': SURVIVED",
+   "line 66: ' + ' -> ' - ': killed",
+   "line 111: ' + 4 /*.state*/)' -> ' + 8 /*.state*/)': SURVIVED",
+   "line 70: ' + ' -> ' - ': killed",
+   "line 137: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 69: ' * ' -> ' + ': killed",
+   "line 105: ' + 0 /*.v*/)' -> ' + 4 /*.v*/)': killed",
+   "line 126: ' >= ' -> ' > ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "coll_quad_find": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 37,
+  "coverable": 41,
+  "sites_available": 53,
+  "baseline": [
+   91,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 23: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 25: ' + 3 /*QNode.mask*/)' -> ' + 7 /*QNode.mask*/)': killed",
+   "line 50: ' == ' -> ' != ': killed",
+   "line 54: ' + 0 /*QNode.next*/)' -> ' + 4 /*QNode.next*/)': SURVIVED",
+   "line 47: ' >= ' -> ' > ': SURVIVED",
+   "line 21: ' < ' -> ' <= ': SURVIVED",
+   "line 24: ' + ' -> ' - ': killed",
+   "line 28: ' == ' -> ' != ': killed",
+   "line 41: ' == ' -> ' != ': SURVIVED",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 23: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "track_lighting_setup": {
+  "mutants": 7,
+  "killed": 1,
+  "executed_lines": 26,
+  "coverable": 26,
+  "sites_available": 7,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 32: '0x800F4B8Cu' -> '0x800F4B90u': SURVIVED",
+   "line 23: '0x800F54C0u' -> '0x800F54C4u': SURVIVED",
+   "line 35: '0x800F497Cu' -> '0x800F4980u': SURVIVED",
+   "line 16: '0x8014A110u' -> '0x8014A114u': killed",
+   "line 26: '0x800F4FECu' -> '0x800F4FF0u': SURVIVED",
+   "line 29: '0x800F4D94u' -> '0x800F4D98u': SURVIVED",
+   "line 20: '0x800F56E0u' -> '0x800F56E4u': SURVIVED"
+  ],
+  "operators": "standard+extended (no standard site)"
+ },
+ "race_setup_1": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 76,
+  "coverable": 171,
+  "sites_available": 170,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 33: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 176: ' + ' -> ' - ': killed",
+   "line 147: ' + 0 /*PaletteAnimation20.owner*/)' -> ' + 4 /*PaletteAnimation20.owner*/)': SURVIVED",
+   "line 149: ' * ' -> ' + ': killed",
+   "line 135: ' + ' -> ' - ': killed",
+   "line 139: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 132: ' + 4 /*PaletteAnimation20.first*/)' -> ' + 8 /*PaletteAnimation20.first*/)': killed",
+   "line 140: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 136: ' + ' -> ' - ': killed",
+   "line 30: ' + 12 /*PaletteAnimation20.delay*/)' -> ' + 16 /*PaletteAnimation20.delay*/)': killed",
+   "line 181: ' + 0 /*ObjectAnimation20.count*/)' -> ' + 4 /*ObjectAnimation20.count*/)': killed",
+   "line 130: ' >= ' -> ' > ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "sound_position_set": {
+  "mutants": 6,
+  "killed": 5,
+  "executed_lines": 7,
+  "coverable": 7,
+  "sites_available": 6,
+  "baseline": [
+   112,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 18: ' * ' -> ' + ': killed",
+   "line 16: ' * ' -> ' + ': killed",
+   "line 17: ' + ' -> ' - ': SURVIVED",
+   "line 18: ' + ' -> ' - ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 17: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "results_screen_update": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 46,
+  "coverable": 50,
+  "sites_available": 27,
+  "baseline": [
+   80,
+   0
+  ],
+  "cases": 10,
+  "log": [
+   "line 73: ' + ' -> ' - ': SURVIVED",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 52: ' + ' -> ' - ': killed",
+   "line 53: ' + ' -> ' - ': SURVIVED",
+   "line 24: ' + 12 /*Entity.id*/)' -> ' + 16 /*Entity.id*/)': killed",
+   "line 50: ' + 3 /*Msg.used*/)' -> ' + 7 /*Msg.used*/)': killed",
+   "line 54: ' * ' -> ' + ': killed",
+   "line 48: ' < ' -> ' <= ': SURVIVED",
+   "line 20: ' == ' -> ' != ': killed",
+   "line 68: ' == ' -> ' != ': killed",
+   "line 52: ' + ' -> ' - ': killed",
+   "line 50: ' == ' -> ' != ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "track_select_handler": {
+  "mutants": 12,
+  "killed": 1,
+  "executed_lines": 52,
+  "coverable": 76,
+  "sites_available": 157,
+  "baseline": [
+   19,
+   0
+  ],
+  "cases": 19,
+  "log": [
+   "line 82: ' + ' -> ' - ': SURVIVED",
+   "line 33: ' + 1748 /*.init_pos*/)' -> ' + 1752 /*.init_pos*/)': SURVIVED",
+   "line 74: ' + ' -> ' - ': SURVIVED",
+   "line 26: ' - ' -> ' + ': SURVIVED",
+   "line 64: ' + ' -> ' - ': SURVIVED",
+   "line 37: ' + ' -> ' - ': killed",
+   "line 84: ' + ' -> ' - ': SURVIVED",
+   "line 60: ' + ' -> ' - ': SURVIVED",
+   "line 34: ' * ' -> ' + ': SURVIVED",
+   "line 53: ' + ' -> ' - ': SURVIVED",
+   "line 86: ' + ' -> ' - ': SURVIVED",
+   "line 59: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "particle_velocity_set": {
+  "mutants": 5,
+  "killed": 3,
+  "executed_lines": 40,
+  "coverable": 40,
+  "sites_available": 5,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 23: ' == ' -> ' != ': killed",
+   "line 48: ' + ' -> ' - ': killed",
+   "line 50: ' != ' -> ' == ': killed",
+   "line 35: ' == ' -> ' != ': SURVIVED",
+   "line 29: ' == ' -> ' != ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "physics_velocity_clamp": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 57,
+  "coverable": 57,
+  "sites_available": 124,
+  "baseline": [
+   189,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 72: ' * ' -> ' + ': killed",
+   "line 20: ' + 12 /*.nodes*/)' -> ' + 16 /*.nodes*/)': killed",
+   "line 62: ' + ' -> ' - ': killed",
+   "line 65: ' * ' -> ' + ': killed",
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 60: ' + 8 /*.count*/)' -> ' + 12 /*.count*/)': killed",
+   "line 26: ' < ' -> ' <= ': killed",
+   "line 47: ' < ' -> ' <= ': killed",
+   "line 51: ' < ' -> ' <= ': killed",
+   "line 49: ' + 8 /*.count*/)' -> ' + 12 /*.count*/)': killed",
+   "line 28: ' * ' -> ' + ': killed",
+   "line 56: ' - ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "track_info_display": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 105,
+  "coverable": 105,
+  "sites_available": 530,
+  "baseline": [
+   62,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 110: ' + ' -> ' - ': killed",
+   "line 103: ' + 112 /*Vehicle2056.tire_force*/)' -> ' + 116 /*Vehicle2056.tire_force*/)': killed",
+   "line 58: ' + ' -> ' - ': killed",
+   "line 72: ' + ' -> ' - ': killed",
+   "line 59: ' * ' -> ' + ': killed",
+   "line 67: ' * ' -> ' + ': killed",
+   "line 78: ' + ' -> ' - ': killed",
+   "line 42: ' + 1472 /*Vehicle2056.mass_scale*/)' -> ' + 1476 /*Vehicle2056.mass_scale*/)': killed",
+   "line 41: ' + ' -> ' - ': killed",
+   "line 80: ' + 988 /*Vehicle2056.brake_gain*/)' -> ' + 992 /*Vehicle2056.brake_gain*/)': killed",
+   "line 61: ' + ' -> ' - ': killed",
+   "line 49: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "viewport_scale": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 18,
+  "coverable": 18,
+  "sites_available": 52,
+  "baseline": [
+   24,
+   0
+  ],
+  "cases": 24,
+  "log": [
+   "line 23: ' + ' -> ' - ': killed",
+   "line 26: ' + 4 /*Record.bounds*/)' -> ' + 8 /*Record.bounds*/)': killed",
+   "line 25: ' + 4 /*Record.bounds*/)' -> ' + 8 /*Record.bounds*/)': killed",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 21: ' + 4 /*Record.bounds*/)' -> ' + 8 /*Record.bounds*/)': killed",
+   "line 22: ' * ' -> ' + ': killed",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 24: ' + 44 /*Record.x1*/)' -> ' + 48 /*Record.x1*/)': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 18: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 25: ' + 4 /*Record.bounds*/)' -> ' + 8 /*Record.bounds*/)': killed",
+   "line 25: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "wheel_params_set": {
+  "mutants": 0,
+  "killed": 0,
+  "executed_lines": 0,
+  "log": [],
+  "note": "no executed line",
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "visual_objects_update": {
+  "mutants": 12,
+  "killed": 7,
+  "executed_lines": 16,
+  "coverable": 16,
+  "sites_available": 13,
+  "baseline": [
+   19,
+   0
+  ],
+  "cases": 19,
+  "log": [
+   "line 22: ' + 0 /*VisualNode.body*/)' -> ' + 4 /*VisualNode.body*/)': killed",
+   "line 20: ' + 8 /*VisualList.head*/)' -> ' + 12 /*VisualList.head*/)': SURVIVED",
+   "line 18: ' < ' -> ' <= ': killed",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 22: ' + ' -> ' - ': killed",
+   "line 22: ' + 72 /*VisualBody.enabled*/)' -> ' + 76 /*VisualBody.enabled*/)': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 20: ' + 0 /*VisualBody.next*/)' -> ' + 4 /*VisualBody.next*/)': SURVIVED",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 22: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "scene_walk": {
+  "mutants": 12,
+  "killed": 5,
+  "executed_lines": 641,
+  "coverable": 1772,
+  "sites_available": 1571,
+  "baseline": [
+   50,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 1278: ' + 4)' -> ' + 8)': killed",
+   "line 1225: ' + ' -> ' - ': SURVIVED",
+   "line 414: ' + ' -> ' - ': killed",
+   "line 1248: ' + ' -> ' - ': SURVIVED",
+   "line 333: ' != ' -> ' == ': killed",
+   "line 1285: ' * ' -> ' + ': SURVIVED",
+   "line 1346: ' + 8)' -> ' + 12)': killed",
+   "line 519: ' + ' -> ' - ': SURVIVED",
+   "line 1268: ' - ' -> ' + ': SURVIVED",
+   "line 1264: ' + ' -> ' - ': SURVIVED",
+   "line 1273: ' + 36 /*.pos*/)' -> ' + 40 /*.pos*/)': SURVIVED",
+   "line 52: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "track_preview_handler": {
+  "mutants": 12,
+  "killed": 12,
+  "executed_lines": 16,
+  "coverable": 16,
+  "sites_available": 91,
+  "baseline": [
+   120,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 19: ' + ' -> ' - ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 17: ' + ' -> ' - ': killed",
+   "line 24: ' + 56 /*Tire.m2*/)' -> ' + 60 /*Tire.m2*/)': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 16: ' + ' -> ' - ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 23: ' + 52 /*Tire.m1*/)' -> ' + 56 /*Tire.m1*/)': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 22: ' + 48 /*Tire.l3*/)' -> ' + 52 /*Tire.l3*/)': killed",
+   "line 18: ' + 12 /*Tire.Cstiff*/)' -> ' + 16 /*Tire.Cstiff*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "scene_node_visible": {
+  "mutants": 10,
+  "killed": 2,
+  "executed_lines": 19,
+  "coverable": 22,
+  "sites_available": 10,
+  "baseline": [
+   176,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 29: ' * ' -> ' + ': SURVIVED",
+   "line 28: ' + ' -> ' - ': killed",
+   "line 21: ' + ' -> ' - ': SURVIVED",
+   "line 29: ' + ' -> ' - ': SURVIVED",
+   "line 29: ' != ' -> ' == ': SURVIVED",
+   "line 29: ' >= ' -> ' > ': SURVIVED",
+   "line 28: 'pp_ld_s16(' -> 'pp_ld_u16(': SURVIVED",
+   "line 21: ' * ' -> ' + ': killed",
+   "line 29: ' * ' -> ' + ': SURVIVED",
+   "line 28: ' * ' -> ' + ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "race_init": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 101,
+  "coverable": 155,
+  "sites_available": 242,
+  "baseline": [
+   10,
+   0
+  ],
+  "cases": 10,
+  "log": [
+   "line 154: ' * ' -> ' + ': killed",
+   "line 121: ' + 236 /*Player.byte236*/)' -> ' + 240 /*Player.byte236*/)': killed",
+   "line 114: ' * ' -> ' + ': SURVIVED",
+   "line 50: ' + ' -> ' - ': killed",
+   "line 42: ' < ' -> ' <= ': killed",
+   "line 115: ' * ' -> ' + ': killed",
+   "line 156: ' + ' -> ' - ': SURVIVED",
+   "line 116: ' + 15 /*Car.byte15*/)' -> ' + 19 /*Car.byte15*/)': killed",
+   "line 41: ' + ' -> ' - ': killed",
+   "line 73: ' + 238 /*Player.byte238*/)' -> ' + 242 /*Player.byte238*/)': killed",
+   "line 117: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED",
+   "line 72: ' + 859 /*Player.byte859*/)' -> ' + 863 /*Player.byte859*/)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "transmission_shift": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 18,
+  "coverable": 18,
+  "sites_available": 52,
+  "baseline": [
+   107,
+   0
+  ],
+  "cases": 16,
+  "log": [
+   "line 20: ' * ' -> ' + ': killed",
+   "line 25: ' + ' -> ' - ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 26: ' + ' -> ' - ': killed",
+   "line 21: ' + ' -> ' - ': killed",
+   "line 27: ' + ' -> ' - ': killed",
+   "line 23: ' != ' -> ' == ': killed",
+   "line 19: ' + ' -> ' - ': SURVIVED",
+   "line 26: ' * ' -> ' + ': killed",
+   "line 19: ' * ' -> ' + ': killed",
+   "line 25: ' * ' -> ' + ': killed",
+   "line 20: ' + ' -> ' - ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "transmission_ratio_get": {
+  "mutants": 12,
+  "killed": 8,
+  "executed_lines": 203,
+  "coverable": 315,
+  "sites_available": 261,
+  "baseline": [
+   115,
+   0
+  ],
+  "cases": 17,
+  "log": [
+   "line 48: ' + 16 /*Animation24.time*/)' -> ' + 20 /*Animation24.time*/)': killed",
+   "line 210: ' + 101 /*Node.index*/)' -> ' + 105 /*Node.index*/)': killed",
+   "line 148: ' + ' -> ' - ': SURVIVED",
+   "line 300: ' - ' -> ' + ': killed",
+   "line 182: ' != ' -> ' == ': SURVIVED",
+   "line 116: ' + ' -> ' - ': killed",
+   "line 40: ' + 18 /*Metadata48.flags*/)' -> ' + 22 /*Metadata48.flags*/)': killed",
+   "line 178: ' + 0 /*Place.name*/)' -> ' + 4 /*Place.name*/)': SURVIVED",
+   "line 119: ' * ' -> ' + ': SURVIVED",
+   "line 222: ' + ' -> ' - ': killed",
+   "line 165: ' == ' -> ' != ': killed",
+   "line 123: ' * ' -> ' + ': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "traction_control": {
+  "mutants": 12,
+  "killed": 11,
+  "executed_lines": 78,
+  "coverable": 78,
+  "sites_available": 377,
+  "baseline": [
+   144,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 57: ' + ' -> ' - ': killed",
+   "line 78: ' * ' -> ' + ': killed",
+   "line 32: ' * ' -> ' + ': killed",
+   "line 86: ' + ' -> ' - ': killed",
+   "line 71: ' + 36)' -> ' + 40)': killed",
+   "line 73: ' + ' -> ' - ': killed",
+   "line 30: ' * ' -> ' + ': killed",
+   "line 69: ' + ' -> ' - ': SURVIVED",
+   "line 61: ' + 96)' -> ' + 100)': killed",
+   "line 89: ' + ' -> ' - ': killed",
+   "line 22: ' + 0)' -> ' + 4)': killed",
+   "line 20: ' + 0)' -> ' + 4)': killed"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ },
+ "vector_diff_process": {
+  "mutants": 12,
+  "killed": 9,
+  "executed_lines": 9,
+  "coverable": 9,
+  "sites_available": 29,
+  "baseline": [
+   176,
+   0
+  ],
+  "cases": 22,
+  "log": [
+   "line 18: ' + ' -> ' - ': SURVIVED",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 19: ' + ' -> ' - ': killed",
+   "line 21: ' + 0)' -> ' + 4)': killed",
+   "line 18: ' - ' -> ' + ': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 18: ' * ' -> ' + ': killed",
+   "line 20: ' + ' -> ' - ': killed",
+   "line 20: ' * ' -> ' + ': killed",
+   "line 19: ' - ' -> ' + ': killed",
+   "line 20: ' + ' -> ' - ': SURVIVED",
+   "line 21: ' + ' -> ' - ': SURVIVED"
+  ],
+  "operators": "standard (tools/port/mutate.py OPS)"
+ }
+}

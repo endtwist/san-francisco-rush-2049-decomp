@@ -1,0 +1,458 @@
+{
+ "dumps": [
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+   "fixture"
+  ],
+  [
+   "${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+   "fixture"
+  ],
+  [
+   "${M64CTL}/a1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/a2.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/ai_live.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/b1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/b2.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/b3.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/c1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_1200.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_1500.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_1800.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_600.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/fr_900.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/full_a.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/full_b.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/menu_dl_main.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/menu_dl_p1.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_T4.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_carselect.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_carselect_ds.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_menu.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_new.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_now.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_race.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/rdram_race3.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/s_after.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/s_before.bin",
+   "m64ctl"
+  ],
+  [
+   "${M64CTL}/test_d.bin",
+   "m64ctl"
+  ]
+ ],
+ "contexts": {
+  "func_8008AD6C": [
+   0,
+   0
+  ],
+  "entity_process_main": [
+   10,
+   10
+  ],
+  "entity_spawn_init": [
+   10,
+   10
+  ],
+  "func_80090308": [
+   0,
+   0
+  ],
+  "func_80096CA8": [
+   10,
+   10
+  ],
+  "func_80097164": [
+   0,
+   0
+  ],
+  "func_800979A0": [
+   0,
+   0
+  ],
+  "func_800988D8": [
+   10,
+   10
+  ],
+  "func_80098FB8": [
+   0,
+   0
+  ],
+  "func_8009F058": [
+   0,
+   10
+  ],
+  "slot_state_lookup": [
+   10,
+   10
+  ],
+  "func_800A3640": [
+   0,
+   0
+  ],
+  "arb_rate_set": [
+   10,
+   10
+  ],
+  "func_800A5A40": [
+   10,
+   10
+  ],
+  "func_800A79F4": [
+   10,
+   10
+  ],
+  "fp_call_wrapper": [
+   0,
+   0
+  ],
+  "brake_force_apply": [
+   0,
+   0
+  ],
+  "func_800B4FB0": [
+   0,
+   0
+  ],
+  "func_800B5688": [
+   0,
+   0
+  ],
+  "state_utility": [
+   10,
+   10
+  ],
+  "func_800B9740": [
+   10,
+   10
+  ],
+  "func_800BB9B0": [
+   1,
+   2
+  ],
+  "entity_iterate": [
+   10,
+   10
+  ],
+  "func_800C7EC8": [
+   0,
+   0
+  ],
+  "func_800C813C": [
+   10,
+   10
+  ],
+  "func_800C8918": [
+   0,
+   0
+  ],
+  "func_800CC50C": [
+   0,
+   0
+  ],
+  "func_800D11BC": [
+   10,
+   6
+  ],
+  "func_800D5A04": [
+   0,
+   0
+  ],
+  "func_800D6160": [
+   10,
+   10
+  ],
+  "func_800D63EC": [
+   10,
+   6
+  ],
+  "func_800D6530": [
+   1,
+   2
+  ],
+  "func_800D6914": [
+   10,
+   10
+  ],
+  "func_800D7634": [
+   0,
+   0
+  ],
+  "func_800DA0BC": [
+   0,
+   0
+  ],
+  "func_800DB1E0": [
+   0,
+   0
+  ],
+  "RaceStateMachine_Update": [
+   0,
+   0
+  ],
+  "func_800DE45C": [
+   10,
+   6
+  ],
+  "func_800E7A98": [
+   0,
+   0
+  ],
+  "func_800E7FA0": [
+   10,
+   10
+  ],
+  "func_800E847C": [
+   10,
+   10
+  ],
+  "func_800EB028": [
+   10,
+   10
+  ],
+  "func_800EB90C": [
+   10,
+   10
+  ],
+  "world_trigger_check": [
+   10,
+   10
+  ],
+  "world_trigger_activate": [
+   0,
+   0
+  ],
+  "game_late_init": [
+   0,
+   0
+  ],
+  "func_800EF288": [
+   0,
+   0
+  ],
+  "func_800F0914": [
+   3,
+   2
+  ],
+  "func_800F0F44": [
+   10,
+   10
+  ],
+  "func_800F1210": [
+   10,
+   10
+  ],
+  "func_800F1930": [
+   0,
+   0
+  ],
+  "func_800F207C": [
+   0,
+   0
+  ],
+  "func_800F45F8": [
+   0,
+   0
+  ],
+  "func_800F87A0": [
+   10,
+   10
+  ],
+  "init_state_continue": [
+   0,
+   0
+  ],
+  "debug_stats": [
+   2,
+   4
+  ],
+  "game_results_update": [
+   0,
+   0
+  ],
+  "game_results_exit": [
+   0,
+   0
+  ],
+  "func_80100564": [
+   0,
+   0
+  ],
+  "func_80106874": [
+   0,
+   0
+  ],
+  "func_80106B3C": [
+   0,
+   0
+  ],
+  "func_80108F40": [
+   2,
+   10
+  ],
+  "func_8010A53C": [
+   0,
+   0
+  ],
+  "func_8010A7A4": [
+   0,
+   0
+  ],
+  "func_8010B9C8": [
+   0,
+   0
+  ]
+ }
+}

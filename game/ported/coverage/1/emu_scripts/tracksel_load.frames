@@ -1,0 +1,24 @@
+# tracksel savestate -> A (track) -> A (car) -> race load + countdown + gas; then request race-over
+# (next-state word 0x801174B8 := 0x01000000, as in run3_raceover) and A through the result screens.
+5 load /tmp/m64-cov1/states/tracksel.st
+60 btn 80
+68 btn 0
+140 btn 80
+148 btn 0
+420 btn 80
+598 btn 0
+600 poke8 801174B8:01
+600 poke8 801174B9:00
+600 poke8 801174BA:00
+600 poke8 801174BB:00
+900 btn 80
+908 btn 0
+1020 btn 80
+1028 btn 0
+1140 btn 80
+1148 btn 0
+1260 btn 80
+1268 btn 0
+1380 btn 80
+1388 btn 0
+1500 quit

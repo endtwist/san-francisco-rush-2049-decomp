@@ -1,0 +1,452 @@
+/* mipsi — R4300 user-mode interpreter (validation oracle only). See mipsi.h.
+ * Copied from gamecore/battle/test/mipsi.c for the objects ROM oracle
+ * (gamecore/objects/test_oracle.c); local addition: PC coverage bitmap. */
+#include "mipsi.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+uint8_t *mipsi_mem;
+uint8_t *mipsi_cov; uint32_t mipsi_cov_lo, mipsi_cov_len;
+#define COV(pc) do { if (mipsi_cov && (uint32_t)((pc) - mipsi_cov_lo) < mipsi_cov_len) mipsi_cov[((pc) - mipsi_cov_lo) >> 2] = 1; } while (0)
+
+#define MAX_HOOKS 512
+static struct { uint32_t addr; mipsi_hook_fn fn; void *user; } g_hooks[MAX_HOOKS];
+static int g_nhooks;
+uint32_t g_pctrace_lo, g_pctrace_hi;
+static mipsi_call_fn g_obs;
+static void *g_obs_user;
+
+void mipsi_set_hook(uint32_t addr, mipsi_hook_fn fn, void *user)
+{
+    for (int i = 0; i < g_nhooks; i++)
+        if (g_hooks[i].addr == addr) { g_hooks[i].fn = fn; g_hooks[i].user = user; return; }
+    if (g_nhooks < MAX_HOOKS) {
+        g_hooks[g_nhooks].addr = addr; g_hooks[g_nhooks].fn = fn; g_hooks[g_nhooks].user = user;
+        g_nhooks++;
+    }
+}
+void mipsi_clear_hooks(void) { g_nhooks = 0; }
+void mipsi_set_call_observer(mipsi_call_fn fn, void *user) { g_obs = fn; g_obs_user = user; }
+
+void mipsi_init(MipsCpu *cpu)
+{
+    memset(cpu, 0, sizeof *cpu);
+    cpu->r[29] = (uint64_t)(int64_t)(int32_t)MIPSI_STACK_TOP;
+    cpu->fcr31 = 0x01000000; /* FS set as on the N64 boot path; RM=nearest */
+}
+
+uint32_t mipsi_phys(uint32_t v, int *ok)
+{
+    uint32_t p;
+    if (v >= 0x80000000u && v < 0xC0000000u) p = v & 0x1FFFFFFFu;
+    else { *ok = 0; return 0; }
+    *ok = p < MIPSI_MEM_SIZE;
+    return p;
+}
+
+static void fault(MipsCpu *c, const char *fmt, uint32_t a, uint32_t b)
+{
+    if (!c->fault) {
+        c->fault = 1;
+        snprintf(c->fault_msg, sizeof c->fault_msg, fmt, a, b);
+    }
+}
+
+static int addr_ok(MipsCpu *c, uint32_t v, uint32_t *p)
+{
+    int ok;
+    *p = mipsi_phys(v, &ok);
+    if (!ok) {
+        if (v >= 0xA0000000u && v < 0xC0000000u) return 0; /* MMIO: silent */
+        fault(c, "bad address 0x%08X at pc 0x%08X", v, c->pc);
+        return 0;
+    }
+    return 1;
+}
+
+static uint32_t rd8(MipsCpu *c, uint32_t a) { uint32_t p; return addr_ok(c, a, &p) ? mipsi_mem[p] : 0; }
+static uint32_t rd16(MipsCpu *c, uint32_t a)
+{
+    uint32_t p; if (!addr_ok(c, a, &p)) return 0;
+    return (uint32_t)mipsi_mem[p] << 8 | mipsi_mem[p + 1];
+}
+static uint32_t rd32(MipsCpu *c, uint32_t a)
+{
+    uint32_t p; if (!addr_ok(c, a, &p)) return 0;
+    return (uint32_t)mipsi_mem[p] << 24 | (uint32_t)mipsi_mem[p + 1] << 16 |
+           (uint32_t)mipsi_mem[p + 2] << 8 | mipsi_mem[p + 3];
+}
+static void wr8(MipsCpu *c, uint32_t a, uint32_t v)
+{
+    uint32_t p; if (!addr_ok(c, a, &p)) { c->mmio_writes++; return; }
+    mipsi_mem[p] = (uint8_t)v;
+}
+static void wr16(MipsCpu *c, uint32_t a, uint32_t v)
+{
+    uint32_t p; if (!addr_ok(c, a, &p)) { c->mmio_writes++; return; }
+    mipsi_mem[p] = (uint8_t)(v >> 8); mipsi_mem[p + 1] = (uint8_t)v;
+}
+static void wr32(MipsCpu *c, uint32_t a, uint32_t v)
+{
+    uint32_t p; if (!addr_ok(c, a, &p)) { c->mmio_writes++; return; }
+    mipsi_mem[p] = (uint8_t)(v >> 24); mipsi_mem[p + 1] = (uint8_t)(v >> 16);
+    mipsi_mem[p + 2] = (uint8_t)(v >> 8); mipsi_mem[p + 3] = (uint8_t)v;
+}
+
+#define SX32(x) ((uint64_t)(int64_t)(int32_t)(uint32_t)(x))
+#define SX16(x) ((int32_t)(int16_t)(uint16_t)(x))
+
+static float  fs_get(MipsCpu *c, int r) { float f; memcpy(&f, &c->f[r], 4); return f; }
+static void   fs_set(MipsCpu *c, int r, float v) { memcpy(&c->f[r], &v, 4); }
+static double fd_get(MipsCpu *c, int r)
+{
+    uint64_t u = (uint64_t)c->f[(r & ~1) + 1] << 32 | c->f[r & ~1];
+    double d; memcpy(&d, &u, 8); return d;
+}
+static void fd_set(MipsCpu *c, int r, double v)
+{
+    uint64_t u; memcpy(&u, &v, 8);
+    c->f[r & ~1] = (uint32_t)u; c->f[(r & ~1) + 1] = (uint32_t)(u >> 32);
+}
+
+static int32_t round_mode(MipsCpu *c, double v, int mode)
+{
+    double r;
+    switch (mode) {
+    case 0: r = nearbyint(v); break;   /* host default: round-to-nearest-even */
+    case 1: r = trunc(v); break;
+    case 2: r = ceil(v); break;
+    default: r = floor(v); break;
+    }
+    if (!(r >= -2147483648.0 && r <= 2147483647.0)) { c->fp_invalid++; return 0x7FFFFFFF; }
+    return (int32_t)r;
+}
+
+static int fcompare(double a, double b, int cond)
+{
+    int un = isnan(a) || isnan(b);
+    int eq = !un && a == b;
+    int lt = !un && a < b;
+    int res = 0;
+    if ((cond & 1) && un) res = 1;
+    if ((cond & 2) && eq) res = 1;
+    if ((cond & 4) && lt) res = 1;
+    return res;
+}
+
+/* Executes one instruction at c->pc. Returns branch target info via *npc. */
+static void step(MipsCpu *c, uint32_t *npc_p, int *in_delay, uint32_t *delay_target, int *skip_next)
+{
+    uint32_t pc = c->pc;
+    uint32_t ins = rd32(c, pc);
+    uint32_t op = ins >> 26, rs = (ins >> 21) & 31, rt = (ins >> 16) & 31, rd = (ins >> 11) & 31;
+    uint32_t sa = (ins >> 6) & 31, fn = ins & 63;
+    int32_t simm = SX16(ins & 0xFFFF);
+    uint32_t uimm = ins & 0xFFFF;
+    uint64_t *R = c->r;
+    uint32_t npc = pc + 4;
+    int branch = 0, taken = 0, likely = 0, link = 0;
+    uint32_t target = 0;
+    c->icount++;
+
+#define RS32 ((uint32_t)R[rs])
+#define RT32 ((uint32_t)R[rt])
+#define SETR(n, v) do { if ((n) != 0) R[(n)] = (v); } while (0)
+
+    switch (op) {
+    case 0x00: /* SPECIAL */
+        switch (fn) {
+        case 0x00: SETR(rd, SX32(RT32 << sa)); break;                       /* sll */
+        case 0x02: SETR(rd, SX32(RT32 >> sa)); break;                       /* srl */
+        case 0x03: SETR(rd, SX32((int32_t)RT32 >> sa)); break;              /* sra */
+        case 0x04: SETR(rd, SX32(RT32 << (RS32 & 31))); break;              /* sllv */
+        case 0x06: SETR(rd, SX32(RT32 >> (RS32 & 31))); break;              /* srlv */
+        case 0x07: SETR(rd, SX32((int32_t)RT32 >> (RS32 & 31))); break;     /* srav */
+        case 0x08: branch = 1; taken = 1; target = RS32; break;            /* jr */
+        case 0x09: branch = 1; taken = 1; target = RS32; link = 1; break;  /* jalr */
+        case 0x0F: break;                                                   /* sync */
+        case 0x10: SETR(rd, c->hi); break;
+        case 0x11: c->hi = R[rs]; break;
+        case 0x12: SETR(rd, c->lo); break;
+        case 0x13: c->lo = R[rs]; break;
+        case 0x14: SETR(rd, R[rt] << (RS32 & 63)); break;                   /* dsllv */
+        case 0x16: SETR(rd, R[rt] >> (RS32 & 63)); break;                   /* dsrlv */
+        case 0x17: SETR(rd, (uint64_t)((int64_t)R[rt] >> (RS32 & 63))); break;
+        case 0x18: { int64_t p = (int64_t)(int32_t)RS32 * (int64_t)(int32_t)RT32;
+                     c->lo = SX32((uint32_t)p); c->hi = SX32((uint32_t)((uint64_t)p >> 32)); } break;
+        case 0x19: { uint64_t p = (uint64_t)RS32 * (uint64_t)RT32;
+                     c->lo = SX32((uint32_t)p); c->hi = SX32((uint32_t)(p >> 32)); } break;
+        case 0x1A: { int32_t a = (int32_t)RS32, b = (int32_t)RT32;
+                     if (b == 0) { c->lo = SX32(a < 0 ? 1 : 0xFFFFFFFF); c->hi = SX32(a); }
+                     else if (a == INT32_MIN && b == -1) { c->lo = SX32(a); c->hi = 0; }
+                     else { c->lo = SX32(a / b); c->hi = SX32(a % b); } } break;
+        case 0x1B: { uint32_t a = RS32, b = RT32;
+                     if (b == 0) { c->lo = SX32(0xFFFFFFFF); c->hi = SX32(a); }
+                     else { c->lo = SX32(a / b); c->hi = SX32(a % b); } } break;
+        case 0x1C: { __int128 p = (__int128)(int64_t)R[rs] * (int64_t)R[rt];
+                     c->lo = (uint64_t)p; c->hi = (uint64_t)(p >> 64); } break; /* dmult */
+        case 0x1D: { unsigned __int128 p = (unsigned __int128)R[rs] * R[rt];
+                     c->lo = (uint64_t)p; c->hi = (uint64_t)(p >> 64); } break;
+        case 0x1E: { int64_t a = (int64_t)R[rs], b = (int64_t)R[rt];
+                     if (b) { c->lo = (uint64_t)(a / b); c->hi = (uint64_t)(a % b); } } break;
+        case 0x1F: { uint64_t a = R[rs], b = R[rt];
+                     if (b) { c->lo = a / b; c->hi = a % b; } } break;
+        case 0x20: case 0x21: SETR(rd, SX32(RS32 + RT32)); break;           /* add(u) */
+        case 0x22: case 0x23: SETR(rd, SX32(RS32 - RT32)); break;           /* sub(u) */
+        case 0x24: SETR(rd, R[rs] & R[rt]); break;
+        case 0x25: SETR(rd, R[rs] | R[rt]); break;
+        case 0x26: SETR(rd, R[rs] ^ R[rt]); break;
+        case 0x27: SETR(rd, ~(R[rs] | R[rt])); break;
+        case 0x2A: SETR(rd, (int64_t)R[rs] < (int64_t)R[rt]); break;
+        case 0x2B: SETR(rd, R[rs] < R[rt]); break;
+        case 0x2C: case 0x2D: SETR(rd, R[rs] + R[rt]); break;              /* dadd(u) */
+        case 0x2E: case 0x2F: SETR(rd, R[rs] - R[rt]); break;
+        case 0x34: if (R[rs] == R[rt]) fault(c, "teq trap at 0x%08X%c", pc, ' '); break;
+        case 0x38: SETR(rd, R[rt] << sa); break;                            /* dsll */
+        case 0x3A: SETR(rd, R[rt] >> sa); break;
+        case 0x3B: SETR(rd, (uint64_t)((int64_t)R[rt] >> sa)); break;
+        case 0x3C: SETR(rd, R[rt] << (sa + 32)); break;
+        case 0x3E: SETR(rd, R[rt] >> (sa + 32)); break;
+        case 0x3F: SETR(rd, (uint64_t)((int64_t)R[rt] >> (sa + 32))); break;
+        case 0x0D: fault(c, "break at 0x%08X%c", pc, ' '); break;
+        default: fault(c, "unimpl SPECIAL fn 0x%02X at 0x%08X", fn, pc);
+        }
+        break;
+    case 0x01: /* REGIMM */
+        branch = 1; target = pc + 4 + ((uint32_t)simm << 2);
+        switch (rt) {
+        case 0x00: taken = (int64_t)R[rs] < 0; break;
+        case 0x01: taken = (int64_t)R[rs] >= 0; break;
+        case 0x02: taken = (int64_t)R[rs] < 0; likely = 1; break;
+        case 0x03: taken = (int64_t)R[rs] >= 0; likely = 1; break;
+        case 0x10: taken = (int64_t)R[rs] < 0; link = 1; break;
+        case 0x11: taken = (int64_t)R[rs] >= 0; link = 1; break;
+        default: branch = 0; fault(c, "unimpl REGIMM 0x%02X at 0x%08X", rt, pc);
+        }
+        break;
+    case 0x02: branch = 1; taken = 1; target = (pc & 0xF0000000u) | ((ins & 0x3FFFFFF) << 2); break;
+    case 0x03: branch = 1; taken = 1; link = 1; target = (pc & 0xF0000000u) | ((ins & 0x3FFFFFF) << 2); break;
+    case 0x04: case 0x14: branch = 1; taken = R[rs] == R[rt]; likely = op == 0x14; target = pc + 4 + ((uint32_t)simm << 2); break;
+    case 0x05: case 0x15: branch = 1; taken = R[rs] != R[rt]; likely = op == 0x15; target = pc + 4 + ((uint32_t)simm << 2); break;
+    case 0x06: case 0x16: branch = 1; taken = (int64_t)R[rs] <= 0; likely = op == 0x16; target = pc + 4 + ((uint32_t)simm << 2); break;
+    case 0x07: case 0x17: branch = 1; taken = (int64_t)R[rs] > 0; likely = op == 0x17; target = pc + 4 + ((uint32_t)simm << 2); break;
+    case 0x08: case 0x09: SETR(rt, SX32(RS32 + (uint32_t)simm)); break;
+    case 0x0A: SETR(rt, (int64_t)R[rs] < (int64_t)simm); break;
+    case 0x0B: SETR(rt, R[rs] < (uint64_t)(int64_t)simm); break;
+    case 0x0C: SETR(rt, R[rs] & uimm); break;
+    case 0x0D: SETR(rt, R[rs] | uimm); break;
+    case 0x0E: SETR(rt, R[rs] ^ uimm); break;
+    case 0x0F: SETR(rt, SX32(uimm << 16)); break;
+    case 0x10: /* COP0 */
+        if (rs == 0x00) { /* mfc0 */
+            uint32_t v = 0;
+            if (rd == 9) v = (uint32_t)(c->icount / 2);   /* Count: deterministic */
+            else if (rd == 12) v = 0x20010001;           /* Status (FR=0, CU1) */
+            SETR(rt, SX32(v));
+        } else if (rs == 0x04) { /* mtc0: ignore */ }
+        else if (rs == 0x10 && fn == 0x18) { fault(c, "eret at 0x%08X%c", pc, ' '); }
+        break;
+    case 0x11: { /* COP1 */
+        uint32_t fmt = rs, ft = rt, fs = rd, fd = sa;
+        if (fmt == 0x00) { SETR(rt, SX32(c->f[fs])); break; }               /* mfc1 */
+        if (fmt == 0x01) { SETR(rt, ((uint64_t)c->f[fs + 1] << 32) | c->f[fs]); break; } /* dmfc1 */
+        if (fmt == 0x02) { SETR(rt, SX32(fs == 31 ? c->fcr31 : (fs == 0 ? 0x0B00u : 0))); break; }
+        if (fmt == 0x04) { c->f[fs] = RT32; break; }                        /* mtc1 */
+        if (fmt == 0x05) { c->f[fs] = (uint32_t)R[rt]; c->f[fs + 1] = (uint32_t)(R[rt] >> 32); break; }
+        if (fmt == 0x06) { if (fs == 31) c->fcr31 = RT32; break; }          /* ctc1 */
+        if (fmt == 0x08) {                                                  /* bc1 */
+            int cond = (c->fcr31 >> 23) & 1;
+            branch = 1; target = pc + 4 + ((uint32_t)simm << 2);
+            switch (rt & 3) {
+            case 0: taken = !cond; break;
+            case 1: taken = cond; break;
+            case 2: taken = !cond; likely = 1; break;
+            case 3: taken = cond; likely = 1; break;
+            }
+            break;
+        }
+        if (fmt == 0x10) { /* .s */
+            float a = fs_get(c, fs), b = fs_get(c, ft);
+            switch (fn) {
+            case 0x00: fs_set(c, fd, a + b); break;
+            case 0x01: fs_set(c, fd, a - b); break;
+            case 0x02: fs_set(c, fd, a * b); break;
+            case 0x03: fs_set(c, fd, a / b); break;
+            case 0x04: fs_set(c, fd, sqrtf(a)); break;
+            case 0x05: fs_set(c, fd, fabsf(a)); break;
+            case 0x06: c->f[fd] = c->f[fs]; break;
+            case 0x07: fs_set(c, fd, -a); break;
+            case 0x0C: c->f[fd] = (uint32_t)round_mode(c, a, 0); break;
+            case 0x0D: c->f[fd] = (uint32_t)round_mode(c, a, 1); break;
+            case 0x0E: c->f[fd] = (uint32_t)round_mode(c, a, 2); break;
+            case 0x0F: c->f[fd] = (uint32_t)round_mode(c, a, 3); break;
+            case 0x21: fd_set(c, fd, (double)a); break;
+            case 0x24: c->f[fd] = (uint32_t)round_mode(c, a, c->fcr31 & 3); break;
+            default:
+                if (fn >= 0x30) {
+                    int r = fcompare(a, b, fn & 7);
+                    c->fcr31 = r ? (c->fcr31 | 0x800000) : (c->fcr31 & ~0x800000u);
+                } else fault(c, "unimpl cop1.s fn 0x%02X at 0x%08X", fn, pc);
+            }
+            break;
+        }
+        if (fmt == 0x11) { /* .d */
+            double a = fd_get(c, fs), b = fd_get(c, ft);
+            switch (fn) {
+            case 0x00: fd_set(c, fd, a + b); break;
+            case 0x01: fd_set(c, fd, a - b); break;
+            case 0x02: fd_set(c, fd, a * b); break;
+            case 0x03: fd_set(c, fd, a / b); break;
+            case 0x04: fd_set(c, fd, sqrt(a)); break;
+            case 0x05: fd_set(c, fd, fabs(a)); break;
+            case 0x06: c->f[fd & ~1] = c->f[fs & ~1]; c->f[(fd & ~1) + 1] = c->f[(fs & ~1) + 1]; break;
+            case 0x07: fd_set(c, fd, -a); break;
+            case 0x0C: c->f[fd] = (uint32_t)round_mode(c, a, 0); break;
+            case 0x0D: c->f[fd] = (uint32_t)round_mode(c, a, 1); break;
+            case 0x0E: c->f[fd] = (uint32_t)round_mode(c, a, 2); break;
+            case 0x0F: c->f[fd] = (uint32_t)round_mode(c, a, 3); break;
+            case 0x20: fs_set(c, fd, (float)a); break;
+            case 0x24: c->f[fd] = (uint32_t)round_mode(c, a, c->fcr31 & 3); break;
+            default:
+                if (fn >= 0x30) {
+                    int r = fcompare(a, b, fn & 7);
+                    c->fcr31 = r ? (c->fcr31 | 0x800000) : (c->fcr31 & ~0x800000u);
+                } else fault(c, "unimpl cop1.d fn 0x%02X at 0x%08X", fn, pc);
+            }
+            break;
+        }
+        if (fmt == 0x14) { /* .w */
+            int32_t w = (int32_t)c->f[fs];
+            if (fn == 0x20) fs_set(c, fd, (float)w);
+            else if (fn == 0x21) fd_set(c, fd, (double)w);
+            else fault(c, "unimpl cop1.w fn 0x%02X at 0x%08X", fn, pc);
+            break;
+        }
+        if (fmt == 0x15) { /* .l */
+            int64_t l = (int64_t)((uint64_t)c->f[(fs & ~1) + 1] << 32 | c->f[fs & ~1]);
+            if (fn == 0x20) fs_set(c, fd, (float)l);
+            else if (fn == 0x21) fd_set(c, fd, (double)l);
+            else fault(c, "unimpl cop1.l fn 0x%02X at 0x%08X", fn, pc);
+            break;
+        }
+        fault(c, "unimpl cop1 fmt 0x%02X at 0x%08X", fmt, pc);
+        break;
+    }
+    case 0x18: case 0x19: SETR(rt, R[rs] + (uint64_t)(int64_t)simm); break; /* daddi(u) */
+    case 0x1A: case 0x1B: { /* ldl / ldr : rare; implement via bytes */
+        uint32_t a = RS32 + (uint32_t)simm;
+        uint64_t v = R[rt];
+        if (op == 0x1A) { int k = a & 7; for (int i = 0; i < 8 - k; i++) { int sh = 56 - 8 * i;
+            v = (v & ~((uint64_t)0xFF << sh)) | ((uint64_t)rd8(c, a + i) << sh); } }
+        else { int k = a & 7; for (int i = 0; i <= k; i++) { int sh = 8 * i;
+            v = (v & ~((uint64_t)0xFF << sh)) | ((uint64_t)rd8(c, a - i) << sh); } }
+        SETR(rt, v); break; }
+    case 0x20: SETR(rt, (uint64_t)(int64_t)(int8_t)rd8(c, RS32 + simm)); break;
+    case 0x21: SETR(rt, (uint64_t)(int64_t)(int16_t)rd16(c, RS32 + simm)); break;
+    case 0x22: { uint32_t a = RS32 + simm, k = a & 3, w = rd32(c, a & ~3u);
+                 uint32_t v = RT32; v = (v & ~(0xFFFFFFFFu << (8 * k))) | (w << (8 * k));
+                 SETR(rt, SX32(v)); } break;                                /* lwl */
+    case 0x23: SETR(rt, SX32(rd32(c, RS32 + simm))); break;
+    case 0x24: SETR(rt, rd8(c, RS32 + simm)); break;
+    case 0x25: SETR(rt, rd16(c, RS32 + simm)); break;
+    case 0x26: { uint32_t a = RS32 + simm, k = a & 3, w = rd32(c, a & ~3u);
+                 uint32_t v = RT32; uint32_t sh = 8 * (3 - k);
+                 uint32_t mask = 0xFFFFFFFFu >> sh;
+                 v = (v & ~mask) | (w >> sh);
+                 SETR(rt, SX32(v)); } break;                                /* lwr */
+    case 0x27: SETR(rt, rd32(c, RS32 + simm)); break;                       /* lwu */
+    case 0x28: wr8(c, RS32 + simm, RT32); break;
+    case 0x29: wr16(c, RS32 + simm, RT32); break;
+    case 0x2A: { uint32_t a = RS32 + simm, k = a & 3, w = rd32(c, a & ~3u);
+                 uint32_t mask = 0xFFFFFFFFu >> (8 * k);
+                 w = (w & ~mask) | (RT32 >> (8 * k)); wr32(c, a & ~3u, w); } break; /* swl */
+    case 0x2B: wr32(c, RS32 + simm, RT32); break;
+    case 0x2E: { uint32_t a = RS32 + simm, k = a & 3, w = rd32(c, a & ~3u);
+                 uint32_t sh = 8 * (3 - k);
+                 uint32_t mask = 0xFFFFFFFFu << sh;
+                 w = (w & ~mask) | (RT32 << sh); wr32(c, a & ~3u, w); } break; /* swr */
+    case 0x2F: break;                                                       /* cache */
+    case 0x31: c->f[rt] = rd32(c, RS32 + simm); break;                      /* lwc1 */
+    case 0x35: { uint32_t a = RS32 + simm;                                  /* ldc1 */
+                 c->f[(rt & ~1) + 1] = rd32(c, a); c->f[rt & ~1] = rd32(c, a + 4); } break;
+    case 0x37: { uint32_t a = RS32 + simm;                                  /* ld */
+                 SETR(rt, (uint64_t)rd32(c, a) << 32 | rd32(c, a + 4)); } break;
+    case 0x39: wr32(c, RS32 + simm, c->f[rt]); break;                       /* swc1 */
+    case 0x3D: { uint32_t a = RS32 + simm;                                  /* sdc1 */
+                 wr32(c, a, c->f[(rt & ~1) + 1]); wr32(c, a + 4, c->f[rt & ~1]); } break;
+    case 0x3F: { uint32_t a = RS32 + simm;                                  /* sd */
+                 wr32(c, a, (uint32_t)(R[rt] >> 32)); wr32(c, a + 4, (uint32_t)R[rt]); } break;
+    default:
+        fault(c, "unimpl opcode 0x%02X at 0x%08X", op, pc);
+    }
+
+    if (branch) {
+        if (link) {
+            int lr = (op == 0x00) ? (int)rd : 31;
+            SETR(lr, SX32(pc + 8));
+            if (taken && g_obs) g_obs(c, target, pc, g_obs_user);
+        }
+        if (taken) { *in_delay = 1; *delay_target = target; }
+        else if (likely) { *skip_next = 1; }
+    }
+    *npc_p = npc;
+}
+
+int mipsi_call(MipsCpu *c, uint32_t addr, uint64_t budget)
+{
+    uint64_t start = c->icount;
+    uint32_t saved_ra = (uint32_t)c->r[31];
+    c->r[31] = SX32(MIPSI_RET_MAGIC);
+    c->pc = addr;
+    c->fault = 0;
+    int in_delay = 0, skip = 0;
+    uint32_t dtarget = 0;
+    for (;;) {
+        if (c->pc == MIPSI_RET_MAGIC) break;
+        if (c->icount - start > budget) { fault(c, "budget exhausted at 0x%08X%c", c->pc, ' '); break; }
+        /* entry hooks (only at a fresh instruction boundary, not in a delay slot) */
+        for (int i = 0; i < g_nhooks; i++) {
+            if (g_hooks[i].addr == c->pc) {
+                int hr = g_hooks[i].fn(c, c->pc, g_hooks[i].user);
+                if (hr == 2) { c->fault = 2; snprintf(c->fault_msg, sizeof c->fault_msg, "stopped at 0x%08X", c->pc); goto out; }
+                if (hr) {
+                    c->pc = (uint32_t)c->r[31];
+                    goto next;
+                }
+                break;
+            }
+        }
+        {
+            uint32_t npc;
+            int was_delay_pending = 0;
+            in_delay = 0; skip = 0;
+            if (g_pctrace_lo && c->pc >= g_pctrace_lo && c->pc < g_pctrace_hi)
+                fprintf(stderr, "    pc %08X\n", c->pc);
+            COV(c->pc);
+            step(c, &npc, &in_delay, &dtarget, &skip);
+            if (c->fault) break;
+            if (skip) { c->pc = npc + 4; goto next; }
+            if (in_delay) {
+                /* execute the delay slot */
+                uint32_t t = dtarget;
+                int d2 = 0, s2 = 0; uint32_t t2 = 0, n2;
+                c->pc = npc;
+                was_delay_pending = 1;
+                COV(c->pc);
+                step(c, &n2, &d2, &t2, &s2);
+                if (c->fault) break;
+                c->pc = t;
+            } else {
+                c->pc = npc;
+            }
+            (void)was_delay_pending;
+        }
+    next:;
+    }
+    c->r[31] = SX32(saved_ra);
+    return c->fault ? -1 : 0;
+out:
+    return c->fault ? -1 : 0;
+}

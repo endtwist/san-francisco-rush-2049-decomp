@@ -1,0 +1,21 @@
+# mid-race savestate (m64-race agent's race_state.st): gas + steering sweeps, a pause/unpause,
+# brake, Z (view/horn), then gas to the end
+5 load /tmp/m64-cov1/states/m64-race_race_state.st
+20 btn 80
+200 btn 500080
+320 btn B00080
+440 btn 80
+600 btn 10
+608 btn 0
+700 btn 4
+708 btn 0
+760 btn 10
+768 btn 0
+800 btn 80
+1000 btn 40
+1100 btn 20
+1108 btn 80
+1300 btn 7F0080
+1500 btn 810080
+1700 btn 80
+2400 quit
