@@ -1,0 +1,22 @@
+# tools/refactor/data/rushtherock_names.tsv -- names taken from the arcade source rushtherock
+# (../rush-2149-reference/rushtherock, docs/121 sec. 2.5): NAMES ONLY, no code or comments.
+# A row is here only where our docs/code show the N64 field does what the arcade field does.
+# statemap.py checks each row against the access widths of the inventory and flags any mismatch.
+#   array       the curated array base (data/arrays.tsv)
+#   offset      field offset in the record
+#   type        the C type the N64 code uses (checked against the inventory)
+#   name        the arcade field name
+#   file        rushtherock file and struct that declare it
+#   evidence    why it is the same thing (our docs / code)
+#   conf        high = role and type match; medium = role matches, a detail differs (see evidence)
+array	offset	type	name	file	evidence	conf
+0x8014A250	0x40	f32[3]	V	game/modeldat.h (MODELDAT)	body-frame velocity f32[3]: docs/022 car struct map velLocal +0x040, docs/021 (velLocal = +130 ft/s forward)	high
+0x8014A250	0x4C	f32[3]	W	game/modeldat.h (MODELDAT)	body-frame angular velocity f32[3]: docs/022 angVelLocal +0x04C	high
+0x8014A250	0x220	f32[3]	RWV	game/modeldat.h (MODELDAT)	world velocity f32[3] = M x velLocal: docs/022 velWorld +0x220, docs/021 (multiplied by dt, added to position)	high
+0x8014A250	0x22C	f32[3]	RWR	game/modeldat.h (MODELDAT)	world position f32[3]: docs/021/022 pos +0x22C (integrator stores pos += vel*dt)	high
+0x8014A250	0x2EC	f32[9]	UV	game/modeldat.h (MODELDAT)	orientation matrix f32[9]: docs/022 M +0x2EC (a rotation matrix in every dump, docs/021)	high
+0x8014A250	0x7C6	s16	slot	game/modeldat.h (MODELDAT)	player slot of the car: race.h CAR_SLOT "s16 player slot (index into records)"	high
+0x8014A250	0x7E8	s8	laps	game/modeldat.h (CAR_DATA)	laps completed: race.h CAR_LAPS "s8 laps completed" (docs/043; HUD shows it +1); the arcade field sits in CAR_DATA, the N64 one in the car struct	medium
+0x80152818	0xEE	s8	place	game/modeldat.h (CAR_DATA)	race position: race.h REC_PLACE "s8 place, 0 = first" (race_rank_update, docs/043)	high
+0x80152818	0xEF	s8	place_locked	game/modeldat.h (CAR_DATA)	race.h REC_LOCKED "1 = finished/place locked" (docs/043)	high
+0x80152818	0x100	f32	distance	game/modeldat.h (CAR_DATA)	distance along the track that ranks the cars: race.h REC_DIST "race distance (ranking key)" (docs/043)	high

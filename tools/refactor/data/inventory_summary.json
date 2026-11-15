@@ -1,0 +1,44 @@
+{
+ "access_sites": 56373,
+ "arrays": 757,
+ "classes_before": {
+  "abs": 13272,
+  "indexed": 11452,
+  "opaque": 2026,
+  "ptr": 16425,
+  "ptrglob": 7184,
+  "stack": 6014
+ },
+ "code_address_args_dropped": 422,
+ "conflicts": {
+  "dup-name": 13,
+  "name": 79,
+  "overlap": 182,
+  "width": 122
+ },
+ "distinct_abs_addresses": 2344,
+ "fields": 5171,
+ "files": 1388,
+ "folded_abs_into_arrays": 473,
+ "functions": 6054,
+ "name_sources": {
+  "decomp": 817,
+  "ours": 363,
+  "rushtherock": 18,
+  "unnamed": 3973
+ },
+ "named": {
+  "high": 218,
+  "low": 817,
+  "medium": 163,
+  "unnamed": 3973
+ },
+ "param_resolved_sites": 803,
+ "params_resolved": 328,
+ "pointer_fields": 2203,
+ "ref_sites": 5838,
+ "resolved_sites": 25527,
+ "scalars": 2741,
+ "stack_sites": 6014,
+ "unresolved_sites": 24832
+}
