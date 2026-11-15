@@ -1643,7 +1643,7 @@ addr	name	sig	ret	origin	tier
 0x800FF724	game_results_input	i	i	g	registry
 0x800FFDE8	game_results_exit	i	v	o	registry
 0x80100564	func_80100564	i	i	o	registry
-0x80100B8C	func_80100B8C	i	i	g	registry
+0x80100B8C	func_80100B8C	i	i	o	registry
 0x80100D24	func_80100D24	i	i	g	registry
 0x80100D30	callback_init	i	i	g	registry
 0x80100D5C	func_80100D5C	iiiii	v	g	registry
