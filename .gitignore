@@ -70,3 +70,8 @@ assets/png/renders/cmp_*.png
 assets/models/zxside.png
 **/*emulator*.png
 **/*_emu*.png
+
+# Online backend (online/): npm dependencies and local Vercel link/build output
+/online/node_modules/
+/online/.vercel/
+/online/.env*.local

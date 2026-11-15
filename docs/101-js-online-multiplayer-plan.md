@@ -1,6 +1,6 @@
 # 101 — Web build with online multiplayer (battle, race, stunt; up to 16 players): plan
 
-Status: PLAN ONLY. No code changes. Owner decisions recorded in sec. 8 (2026-11-14). Owner request (2026-11-14): a JavaScript/web version of the game with
+Status: PLAN; the online backend (lobby functions + peer protocol library) now exists in `online/`, sec. 9. Owner decisions recorded in sec. 8 (2026-11-14). Owner request (2026-11-14): a JavaScript/web version of the game with
 online battle, race and stunt modes, up to 16 players each; in race modes, AI drones fill empty seats; an
 online interface that looks native to the game.
 
@@ -440,3 +440,40 @@ in a separate **updated version** derived from the frozen **reference version** 
 sec. 9, "reference version first"). The per-player refactor (sec. 4.1, R2) is the first step of the updated
 version, not a change to the reference.
 
+
+## 9. Built so far: the online backend (`online/`, 2026-11-14)
+
+The server side and the netcode library of sec. 3 and 6.5 exist in [`online/`](../online/README.md). It is
+TypeScript for Vercel Functions on the Node runtime. Nothing is deployed and no accounts exist; the README lists
+the owner's deploy steps.
+
+- **Lobby functions** (`online/api`, logic in `online/lib/server`):
+  - anonymous sessions;
+  - rooms: create (public, or private with a 6-character code), browse with filters and short caching, get, join
+    (by id or code), leave, quick match;
+  - host actions: settings between races, kick, hand over host;
+  - ready-up, start (produces the match request: seat → player / AI / empty, seed, fixed host-migration order,
+    start time and tick), finish, rematch vote;
+  - presence heartbeats.
+
+  Also: WebRTC signalling through Redis mailboxes (short poll or a long poll capped at 8 s), Cloudflare TURN
+  credentials (key only in env vars; a clear 503 when unset), health, rate limits, names restricted to the game's
+  character set with a blocklist, and TTLs on every key.
+- **Storage:** an interface with an Upstash REST implementation, and an in-memory one used automatically when the
+  Upstash env vars are unset.
+- **Peer protocol** (`online/lib/protocol`, pure and transport-agnostic):
+  - a versioned binary wire format;
+  - the host's input timeline: input delay, a deadline, "repeat last received", canonical broadcast with
+    redundancy and retransmit;
+  - prediction and rollback bookkeeping;
+  - AI takeover, park and human return as tick-stamped timeline events;
+  - host migration with epochs, sync of missing ticks and split-merge;
+  - 64-bit hash votes with a majority rule, and clock sync.
+- **Tests:** 62, all passing (`cd online && npm install && npm test`). They are unit tests, a 16-player HTTP
+  integration run against a local server, and a 16-peer simulation over a lossy, jittery network with a host
+  drop, an AI takeover and reconnect, and a forced desync. Every survivor ends up with the identical canonical
+  timeline.
+
+Not built: the game side (web build, rollback in the game, sim/view split, canonical start from the match
+request), the 16-player data (sec. 4), and the browser glue between the ONLINE screens (docs/103) and these
+endpoints.
