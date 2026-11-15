@@ -1,99 +1,111 @@
-# San Francisco Rush 2049 — native decompilation & rebuild
+# San Francisco Rush 2049: decompilation and native rebuild
 
-A work-in-progress decompilation of **San Francisco Rush 2049 (N64, USA)** into readable,
-platform-clean C, plus native apps that run it: macOS (Swift + Metal) and Windows (C, SDL2 + OpenGL). Every decompiled
-function is validated against the original ROM code; nothing is invented.
+This is a decompilation of San Francisco Rush 2049 (N64, USA version) into C, with native apps
+that run it on macOS (Swift and Metal) and Windows (C, SDL2 and OpenGL). Every function is
+checked against the original ROM code.
 
-> **No ROM needed to run.** The app runs from the compiled decomp plus `Rush2049-Mac/Resources`
-> (extracted game data, textures, meshes, audio), which is included. No ROMs, disc images,
-> compiled game code, RAM dumps or game screenshots are in this repository. The ROM is a
-> development tool only (extractors, ROM-vs-C tests); tests that need emulator RAM dumps print `SKIP`.
+You don't need a ROM to run it. The apps use the decompiled code plus the extracted game data
+in `Rush2049-Mac/Resources` (textures, meshes, audio), which is included. The repository contains
+no ROMs, disc images, compiled game code, RAM dumps or game screenshots. A ROM is only needed for
+development work: the extraction tools and the ROM-vs-C tests. Tests that need emulator RAM dumps
+print `SKIP` without them.
 
+## Status
 
-## Status (November 15, 2026 — final pass)
+The game runs entirely from its own decompiled code. The Mac app boots from power-on through the
+title screen and menus into every mode: single race, practice, ghost, circuit, stunt, obstacle
+and battle. It plays every scripted playthrough to the end, including the race finish, high-score
+entry, records, circuit, ghost, stunt and 2-player battle, and no unported code is hit along the
+way. Graphics come from the game's own display lists, drawn by a high-level Metal renderer.
+Audio is the game's MusyX engine, decompiled. Resources are unpacked by the game's own DEFLATE
+decoder, ported from the ROM. The Controller Pak and Rumble Pak are emulated, and saves go to disk.
 
-**The game runs from its own decompiled code.** The Mac app boots from power-on through the
-game's own title, menus and race load into racing in every mode (single race, practice, ghost,
-circuit, stunt, obstacle, battle) with 0 stubs, plays every scripted playthrough to its end
-(race finish, high-score entry, RECORDS/TOTALS, circuit, ghost, stunt, 2-player battle), and draws
-the game's own display lists through a high-level Metal renderer. Audio is the decompiled MusyX
-engine; resources are unpacked by the game's own DEFLATE decoder, ported from the ROM (`docs/119`). A Controller Pak (and Rumble Pak) is emulated and saved to disk.
-
-Measured counts (`tools/coverage`, `docs/070`), from a full evidence rebuild:
+Function counts (from `tools/coverage`; details per batch in `docs/070`):
 
 | | |
 |---|---|
-| Functions in the game (all code images) | 2,132 |
-| Dead: unreferenced in the ROM, or library code with no path from live code (counted separately, `docs/083`) | 468 |
+| Functions in the game, all code images | 2,132 |
+| Dead code: unreferenced in the ROM, or library code unreachable from live code (`docs/083`) | 468 |
 | Live functions | 1,664 |
-| **Done** | **1,631 (98.0 %)** |
-| — V3: matches the ROM, ≥ 80 % branch outcomes, ≥ 80 % planted bugs caught | 1,360 |
-| — NOMUT: meets V3 except nothing in it can be mutated (incl. the shims) | 133 |
-| — REPLACED: runtime-library code (N64 SDK, C runtime, DEFLATE) the app replaces, with a gate running the replacement | 124 |
-| — EMPTY (verified empty) and NOOUT (provably no observable output) | 7 + 7 |
-| Live, not done yet | 33 |
+| Done | 1,642 (98.7%) |
+| Not done yet | 22 |
 
-Gates on the current tree: all 21 oracle suites pass; `run --modes` PASS; playthrough gate 6/6
-PASS; app selftest, no-ROM, key structures and the Controller Pak gate PASS. Side by side with
-the ROM (emulator and native port in lockstep, all of RAM compared every frame, `docs/081`,
-`docs/089`): title and attract match every frame; a 1-player race matches frames 0–472.
+A recount is in progress: a new check found 79 of the "done" functions are validated but not
+actually run by the shipped game (a stub or a replacement runs instead). They are being
+registered or reclassified, and the table will be updated with the result.
 
-Owner rules for what counts are in `docs/056` (end of file): outcomes excluded from coverage only
-with a proof on every row (`tools/port/data/hwonly.tsv`), reviewed no-effect mutants
-(`tools/port/data/mutation/equivalent_manual.tsv`), and ports production does not run are never
-credited (`tools/coverage/data/unshipped.tsv`).
+"Done" means one of:
 
-**Extras (opt-in, not original game behaviour):** the hidden EXIT GAME menu item; ONLINE screens
-built on the game's own menu system (`docs/103`, demo data, no networking yet; `RUSH_ONLINE=1`);
-two never-before-documented courses ripped from the arcade Special/Tournament Edition disks
-(`docs/092`, `assets/arcade_cut`), the San Francisco one drivable as a dev prototype
-(`docs/093`, `docs/094`).
+- **V3**: matches the ROM, covers at least 80% of its branch outcomes, and catches at least 80% of
+  deliberately planted bugs (mutation testing).
+- **NOMUT**: meets V3 except that there's nothing in the function to mutate.
+- **REPLACED**: runtime-library code (N64 SDK, C runtime) that the app replaces, with a test that
+  exercises the replacement.
+- **EMPTY** or **NOOUT**: verified empty, or provably no observable output.
 
-**Next:** the remaining 205 functions (mostly frontend, physics, game loop and audio leftovers);
-then the faithful port is frozen as the reference version, and the refactor, 16-player data and
-online play (`docs/101`) go into a separate updated version.
+The rules for what counts are at the end of `docs/056`. In short: a branch can be left out of
+coverage only with a written proof (`tools/port/data/hwonly.tsv`), a surviving mutant counts as
+harmless only after review (`tools/port/data/mutation/equivalent_manual.tsv`), and a port the game
+doesn't actually run is never counted (`tools/coverage/data/unshipped.tsv`).
 
-**Known open:** side-by-side divergence at frame 473 (race-load heap); the audio thread is not
-lockstep-synced.
+All 21 test suites pass, as do the playthrough, mode, no-ROM, app selftest and Controller Pak
+checks. Run side by side with the ROM in an emulator, comparing all of RAM every frame, the title
+and attract mode match on every frame and a 1-player race matches up to frame 472 (`docs/081`,
+`docs/089`). The divergence at frame 473 comes from the race-load heap and is still open, and the
+audio thread isn't synced in that comparison.
+
+Optional extras that are not in the original game: the hidden EXIT GAME menu item; ONLINE screens
+built with the game's own menu system (`RUSH_ONLINE=1`, demo data only, `docs/103`); and two
+unreleased courses found on the arcade Special and Tournament Edition disks (`assets/arcade_cut`,
+`docs/092`). The San Francisco one can be driven as a prototype (`docs/093`, `docs/094`).
+
+## What's next
+
+Finish the last functions, then freeze this faithful port as the reference version. A separate
+updated version follows, with readable data structures (`docs/121`), support for 16 players and
+online play (`docs/101`).
 
 ## Layout
 
-| Path | What |
+| Path | Contents |
 |---|---|
-| `gamecore/` | The decompiled game, as C on an 8 MB RDRAM mirror. One directory per subsystem (`core`, `physics`, `race`, `track`, `objects`, `audio`, `battle`, `modes`, `hud`, `input`, `frontend`, `unlocks`, `debugmenu`, `render`), plus `ported/` (byte-matched C mechanically ported, wave 1) and `wave2/` (non-matching drafts and machine-decompiled C, behaviour-gated). `run_all.sh` runs every test suite. |
-| `Rush2049-Mac/` | Native macOS app (SwiftPM). `Resources/` is the single resources folder the app reads. |
-| `Rush2049-Win/` | Native Windows app (C, SDL2 + OpenGL 3.3), a port of the Mac app; reads the same `Rush2049-Mac/Resources`. Matches the batch 12 Mac app (boots into the game's own menus; `RUSH_VENUE` quick start; same keys); cross-compiles from macOS with llvm-mingw (compile- and link-verified; see `Rush2049-Win/README.md`). |
-| `tools/` | Extraction (`content/`, `content_stunt/`), port pipelines (`port/`, `port2/`), ROM census (`census/`), audio tools, renderer tools, Dreamcast/arcade readers, planning inventory. |
-| `assets/` | Extracted assets: GLB/mesh JSON/PNG for cars and venues, decoded audio, cut content (`assets/cut`, `assets/dc_cut` Dreamcast arenas DM9/DM10, `assets/arcade_cut` unseen arcade courses). |
-| `docs/` | Project memory: `040` master plan, `041`–`115` workstream reports. Start with `040`, `056` (per-function plan + owner decisions), `070` (counts per batch) and `061` (app: controls, switches). |
+| `gamecore/` | The decompiled game, as C working on a mirror of the N64's 8 MB of RAM. One directory per subsystem (`core`, `physics`, `race`, `track`, `objects`, `audio`, `battle`, `modes`, `hud`, `input`, `frontend`, `unlocks`, `debugmenu`, `render`), plus `ported/` (C translated from byte-matched decomp source) and `wave2/` (C from non-matching drafts, checked by behaviour). `run_all.sh` runs every test suite. |
+| `Rush2049-Mac/` | The macOS app (SwiftPM). `Resources/` holds the game data the apps read. |
+| `Rush2049-Win/` | The Windows app (C, SDL2, OpenGL 3.3), a port of the Mac app that reads the same resources. It cross-compiles from macOS with llvm-mingw; see `Rush2049-Win/README.md`. |
+| `online/` | Lobby and signalling server for the planned online mode (TypeScript for Vercel). Not deployed. |
+| `tools/` | Asset extraction, the porting pipelines, the ROM census, audio and renderer tools, Dreamcast and arcade disc readers, and the coverage and test gates. |
+| `assets/` | Extracted assets: cars and venues as GLB, mesh JSON and PNG, decoded audio, and cut content (`assets/cut`, the Dreamcast arenas in `assets/dc_cut`, unreleased arcade courses in `assets/arcade_cut`). |
+| `docs/` | Design notes and work reports, numbered. Good starting points: `040` (overall plan), `056` (the per-function method and project decisions), `070` (counts) and `061` (app controls and settings). |
 
-## How validation works
+## How functions are validated
 
-Each decompiled function is checked by a **ROM-vs-C differential oracle**: a MIPS
-interpreter runs the original ROM code and the C runs the same input state (real emulator
-RAM dumps plus designed perturbations); all 8 MB of RAM and the return value must match.
-Coverage of the ROM's branches and mutation testing (planting bugs in the C and confirming
-the oracle catches them) decide the evidence level (V0–V4, `docs/056`).
+Each function is tested by running the original ROM code in a MIPS interpreter and the C version
+on the same starting state, using real RAM captures from an emulator plus hand-made variations.
+All 8 MB of RAM and the return value have to match. Branch coverage and mutation testing (planting
+bugs in the C and checking the tests catch them) then decide the evidence level (`docs/056`).
 
 ## Building
 
 ```sh
-gamecore/run_all.sh                 # all subsystem tests (needs clang; dumps optional)
+gamecore/run_all.sh                 # every test suite (needs clang; RAM dumps optional; -j N runs N at once)
 cd Rush2049-Mac && ./build.sh       # the Mac app (macOS 13+, Xcode toolchain)
-cd Rush2049-Win && ./build.sh       # the Windows app (Git Bash, llvm-mingw + SDL2; Rush2049-Win/README.md)
+cd Rush2049-Win && ./build.sh       # the Windows app (Git Bash, llvm-mingw and SDL2; see Rush2049-Win/README.md)
 ```
 
-The app reads game data from `Rush2049-Mac/Resources/` and boots the game. `RUSH_VENUE=track1`
-(or any venue) starts straight in a race. Keyboard: arrows/WASD = stick and D-pad (gas/brake in a
-race), X = A, Esc = B, Return = START, Space = Z, Q/E = L/R, I/J/K/L = C buttons; a gamepad maps
-every N64 button too. Full table in `Rush2049-Mac/README.md`; switches in `docs/061`.
-Controller 1 has a Controller Pak (a 32 KB image in the app's data folder, `~/Library/Application
-Support/Rush2049` / `%APPDATA%\Rush2049\Rush2049`); `RUSH_PAK=1:rumble` gives it a Rumble Pak instead
-(gamepad rumble / haptics), `RUSH_PAK=none` none (`docs/111`).
+`RUSH_VENUE=track1` (or any other venue) starts straight in a race.
+
+Keyboard: arrows or WASD for the stick and D-pad (gas and brake in a race), X for A, Esc for B,
+Return for START, Space for Z, Q and E for L and R, I/J/K/L for the C buttons. A gamepad covers
+every N64 button. The full table is in `Rush2049-Mac/README.md`, and the settings are in `docs/061`.
+
+Controller 1 has a Controller Pak: a 32 KB image in the app's data folder
+(`~/Library/Application Support/Rush2049` on Mac, `%APPDATA%\Rush2049\Rush2049` on Windows), in
+the same format as mupen64plus `.mpk` files. `RUSH_PAK=1:rumble` swaps it for a Rumble Pak (gamepad
+rumble or haptics), and `RUSH_PAK=none` removes it (`docs/111`).
 
 ## Related projects
 
-- The byte-matching decomp `SFRush2049-decomp` (separate repository) supplies much of the
-  matched C that `gamecore/ported` translates.
-- Not affiliated with Midway, Atari Games, or any rights holder. San Francisco Rush 2049 is a
-  trademark of its respective owners.
+- `SFRush2049-decomp`, a separate byte-matching decompilation, supplies much of the matched C that
+  `gamecore/ported` is translated from.
+- This project is not affiliated with Midway, Atari Games or any rights holder. San Francisco Rush
+  2049 is a trademark of its respective owners.
