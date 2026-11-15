@@ -163,6 +163,8 @@ addr	name	sig	ret	origin	tier
 0x803A7620	fe_pak_draw_ctrls		v	A	hand
 0x800A1C6C	func_800A1C6C	iiii	i	h	hand
 0x800A1DD4	func_800A1DD4	iiii	v	h	hand
+0x8039A24C	fe_pak_box_cb	i	i	A	hand
+0x803A6F2C	fe_pak_draw_delete		v	A	hand
 0x80393B3C	fe_rec_setup		v	A	hand
 0x80393004	fe_rec_rows		v	A	hand
 0x80394058	fe_rec_screen		v	A	hand
@@ -180,6 +182,12 @@ addr	name	sig	ret	origin	tier
 0x803ACD5C	fe_records_counts		v	A	hand
 0x803ACA94	fe_records_stats		v	A	hand
 0x803AD0D4	fe_records_totals		v	A	hand
+0x803AC7F4	fe_records_p7		v	A	hand
+0x803AC54C	fe_records_p8		v	A	hand
+0x803AB5FC	fe_records_p11		v	A	hand
+0x803ABEC8	fe_records_p9		v	A	hand
+0x803AB848	fe_records_p10		v	A	hand
+0x803AAF0C	fe_records_p12		v	A	hand
 0x8039A448	fe_cir_row_ok	i	i	A	hand
 0x8039A4D4	fe_cir_models		v	A	hand
 0x8039B00C	fe_cir_leave		v	A	hand
@@ -192,12 +200,14 @@ addr	name	sig	ret	origin	tier
 0x8039B988	fe_cir_str_988	ii	v	A	hand
 0x8039BA28	fe_cir_str_a28	i	v	A	hand
 0x8039BAE0	fe_cir_str_ae0	i	v	A	hand
+0x8039B214	fe_cir_code_input		v	A	hand
 0x800B438C	voice_stop		v	h	hand
 0x80104704	func_80104704	i	v	h	hand
 0x80102448	func_80102448		v	h	hand
 0x80101904	func_80101904		v	h	hand
 0x8010BC84	func_8010BC84	i	i	h	hand
 0x803A5948	fe_cir_draw	i	i	A	hand
+0x803A5658	fe_cir_standings		v	A	hand
 0x80102980	func_80102980		v	h	hand
 0x80103D28	func_80103D28		v	h	hand
 0x80104B14	func_80104B14		v	h	hand
@@ -562,7 +572,7 @@ addr	name	sig	ret	origin	tier
 0x8008A774	func_8008A774		v	g	registry
 0x8008A77C	audio_queue_process	i	v	g	registry
 0x8008AA20	controller_rumble_thunk		v	g	registry
-0x8008AA40	dma_wait_complete	i	v	g	registry
+0x8008AA40	dma_wait_complete	i	v	o	registry
 0x8008ABE4	func_8008ABE4		i	g	registry
 0x8008AC74	task_complete_signal	i	v	g	registry
 0x8008AD04	func_8008AD04	ii	i	g	registry
@@ -1237,7 +1247,7 @@ addr	name	sig	ret	origin	tier
 0x800CB9D0	func_800CB9D0	i	v	g	registry
 0x800CBBD4	menu_item_select	ii	v	g	registry
 0x800CBE8C	menu_transition	i	v	g	registry
-0x800CBF2C	func_800CBF2C	iii	i	g	registry
+0x800CBF2C	func_800CBF2C	iii	i	o	registry
 0x800CC3C0	sound_play_menu	ii	i	g	registry
 0x800CC804	menu_item_value_get	i	i	g	registry
 0x800CC848	func_800CC848	ii	i	g	registry
@@ -1350,7 +1360,7 @@ addr	name	sig	ret	origin	tier
 0x800D63EC	func_800D63EC	iiii	i	g	registry
 0x800D6530	func_800D6530		v	g	registry
 0x800D6690	func_800D6690		v	g	registry
-0x800D6698	credits_screen		v	g	registry
+0x800D6698	credits_screen		v	o	registry
 0x800D67C0	credits_scroll		v	g	registry
 0x800D690C	func_800D690C		v	g	registry
 0x800D6914	func_800D6914		v	g	registry
@@ -1383,7 +1393,9 @@ addr	name	sig	ret	origin	tier
 0x800DC628	func_800DC628	ii	i	g	registry
 0x800DC720	sound_handles_array_clear	i	v	g	registry
 0x800DC794	tournament_unlock_check	iii	v	g	registry
+0x800DC88C	attract_mode_handler	iii	v	o	registry
 0x800DC994	func_800DC994		v	g	registry
+0x800DC99C	attract_demo_handler	iiiiiiii	v	o	registry
 0x800DCCD0	func_800DCCD0		v	g	registry
 0x800DCCD8	func_800DCCD8		v	g	registry
 0x800DCCE0	func_800DCCE0	ii	v	g	registry
@@ -1393,6 +1405,7 @@ addr	name	sig	ret	origin	tier
 0x800DD0A8	func_800DD0A8		v	g	registry
 0x800DD0B0	func_800DD0B0		v	g	registry
 0x800DD0B8	func_800DD0B8		v	g	registry
+0x800DD0C0	func_800DD0C0	ii	v	o	registry
 0x800DD44C	func_800DD44C		v	g	registry
 0x800DD454	func_800DD454		v	g	registry
 0x800DD45C	func_800DD45C	i	v	g	registry
@@ -1522,7 +1535,7 @@ addr	name	sig	ret	origin	tier
 0x800F0674	func_800F0674	ii	i	g	registry
 0x800F084C	func_800F084C	i	i	g	registry
 0x800F0914	func_800F0914		v	o	registry
-0x800F0F44	func_800F0F44	i	v	g	registry
+0x800F0F44	func_800F0F44	i	v	o	registry
 0x800F1114	func_800F1114		v	g	registry
 0x800F1210	func_800F1210	i	v	o	registry
 0x800F1928	func_800F1928		v	g	registry

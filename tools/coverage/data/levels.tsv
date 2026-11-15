@@ -53,18 +53,18 @@ static	0x80004990	sprintf	NOMUT	SHIM: docs/060 shim table, tested against the RO
 static	0x800049F0	__setfpcsr	REPLACED	replaced.tsv: gamecore/boot/boot_spine.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	84	-	counter
 static	0x80004A10	inflate_io_wait	V3	report:wave2/musyx	5939	-	counter
 static	0x80004AFC	lzss_decode	REPLACED	replaced.tsv: gamecore/boot/boot_spine.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1052	-	counter
-static	0x80004D50	inflate_flush_window	V3	lane:docs/119-final-audio-deflate.md:42	2059	-	counter
-static	0x80004D6C	huft_alloc	V3	lane:docs/119-final-audio-deflate.md:43	366091	-	counter
-static	0x80004D98	huft_build	V3	lane:docs/119-final-audio-deflate.md:44	27297	-	counter
-static	0x80005464	inflate_free_window	V3	lane:docs/119-final-audio-deflate.md:45	9114	-	counter
-static	0x8000595C	inflate_stored	V3	lane:docs/119-final-audio-deflate.md:46	0	-	-
-static	0x80005B7C	inflate_fixed	V3	lane:docs/119-final-audio-deflate.md:47	45	-	counter
-static	0x80005D44	inflate_dynamic	V3	lane:docs/119-final-audio-deflate.md:48	9069	-	counter
-static	0x800064D4	inflate_block	V3	lane:docs/119-final-audio-deflate.md:49	9114	-	counter
-static	0x80006678	inflate_loop	V3	lane:docs/119-final-audio-deflate.md:50	2059	-	counter
-static	0x800066D4	inflate_read_bits	V3	lane:docs/119-final-audio-deflate.md:51	25250	-	counter
+static	0x80004D50	inflate_flush_window	V3	lane:docs/119-final-audio-deflate.md:44	2059	-	counter
+static	0x80004D6C	huft_alloc	V3	lane:docs/119-final-audio-deflate.md:45	366091	-	counter
+static	0x80004D98	huft_build	V3	lane:docs/119-final-audio-deflate.md:46	27297	-	counter
+static	0x80005464	inflate_free_window	V3	lane:docs/119-final-audio-deflate.md:47	9114	-	counter
+static	0x8000595C	inflate_stored	V3	lane:docs/119-final-audio-deflate.md:48	0	-	-
+static	0x80005B7C	inflate_fixed	V3	lane:docs/119-final-audio-deflate.md:49	45	-	counter
+static	0x80005D44	inflate_dynamic	V3	lane:docs/119-final-audio-deflate.md:50	9069	-	counter
+static	0x800064D4	inflate_block	V3	lane:docs/119-final-audio-deflate.md:51	9114	-	counter
+static	0x80006678	inflate_loop	V3	lane:docs/119-final-audio-deflate.md:52	2059	-	counter
+static	0x800066D4	inflate_read_bits	V3	lane:docs/119-final-audio-deflate.md:53	25250	-	counter
 static	0x80006814	inflate_entry	REPLACED	replaced.tsv: gamecore/boot/boot_spine.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2058	-	counter
-static	0x8000697C	inflate_entry_alt	V3	lane:docs/119-final-audio-deflate.md:52	1	-	counter
+static	0x8000697C	inflate_entry_alt	V3	lane:docs/119-final-audio-deflate.md:54	1	-	counter
 static	0x80006A00	osCreateMesgQueue	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	846	-	counter
 static	0x80006A30	osSetEventMesg	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
 static	0x80006BB0	vi_manager_main	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)

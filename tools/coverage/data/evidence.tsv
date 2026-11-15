@@ -1470,13 +1470,17 @@ wave2/ui	object_create	0x800B42F0	frontend	PASS	VALIDATED	NOMUT	31	31	4	1691	30	
 wave2/ui	menu_input_process	0x800B6BEC	input	PASS	VALIDATED	V3	81	81	27	3823	80	0	49	11	19	87	91	6/7				running	7	1	109	132	0	0			V3
 wave2/ui	controller_poll	0x800C95DC	input	PASS	VALIDATED	V3	48	48	34	98	12	0	43	5	11	91	74	8/8				running	8	0	75	94	0	0			V3
 wave2/ui	playgame_state_change	0x800CA3B4	frontend	PASS	VALIDATED	V1	71	71	48	34033191	21	0	11	93	58	31	30	3/6				running	6	2	39	99	0	0			V1
+wave2/ui	menu_back	0x800CBE08	frontend	PASS	VALIDATED	V3	4	4	2	79254	2	0	4	3	1	100	100	8/8				not-in-production	8	0	25	25	0	0			V3
 wave2/ui	menu_controller_remap	0x800CF69C	input	PASS	VALIDATED	V3	65	65	28	244	29	0	25	7	37	81	94	6/7				running	7	1	309	318	0	0			V3
 wave2/ui	stunt_combo_display	0x800D3B28	modes	PASS	VALIDATED	V1	36	36	21	25573	36	0	114	29	88	12	17	7/8				shadowed:race_respawn_place	8	0	156	998	0	0			V1
 wave2/ui	records_screen	0x800D58CC	frontend	PASS	VALIDATED	V3	34	34	23	2594	26	0	6	6	8	88	100	5/6				running	6	2	16	16	0	0			V3
 wave2/ui	credits_screen	0x800D6698	frontend	PASS	VALIDATED	V3	18	18	14	95	18	0	7	8	5	100	100	8/8				running	8	0	13	14	0	0			V3
 wave2/ui	func_800D9058	0x800D9058	unknown	PASS	VALIDATED	V3	43	43	24	44	42	0	3	3	12	100	94	7/8				running	8	0	9	9	0	0	6		V3 (6 HWONLY excluded)
 wave2/ui	replay_save_prompt	0x800DABDC	modes	PASS	VALIDATED	V1	44	44	22	13635	44	0	27	41	18	72	97	6/8				running	8	0	107	108	0	0			V1
+wave2/ui	attract_mode_handler	0x800DC88C	frontend	PASS	VALIDATED	V3	36	36	2	964	36	0	4	5	2	100	100	7/7				running	7	1	14	14	0	0			V3
+wave2/ui	attract_demo_handler	0x800DC99C	frontend	PASS	VALIDATED	V3	48	48	2	3400	48	0	4	21	15	100	99	7/8				running	8	0	37	37	0	0			V3
 wave2/ui	attract_video_handler	0x800DCDF4	frontend	PASS	VALIDATED	V3	20	20	6	1459	20	0	4	16	9	100	99	7/8				running	8	0	40	40	0	0			V3
+wave2/ui	func_800DD0C0	0x800DD0C0	frontend	PASS	VALIDATED	V3	41	41	7	4351	41	0	4	21	13	100	100	8/8				running	8	0	61	61	0	0			V3
 wave2/ui	control_settings	0x800DD4AC	frontend	PASS	VALIDATED	V1	12	12	4	718	12	0	29	67	24	33	34	6/6				running	6	2	77	325	0	0			V1
 wave2/ui	func_800DED78	0x800DED78	frontend	PASS	VALIDATED	V3	159	159	20	194	49	0	9	0	14	100	98	17/17				running	17	3	184	184	0	0			V3
 wave2/ui	mode_select_handler	0x800DEF68	frontend	PASS	VALIDATED	V1	37	37	23	145	20	0	36	18	48	66	50	2/7				running	7	1	126	359	0	0			V1
@@ -1494,15 +1498,11 @@ wave2/ui	track_data_decompress	0x800A1F18	modes	VACUOUS	VACUOUS	V0	2	2	2	0	0	1	9
 wave2/ui	track_process_main		modes	UNTESTED	NONE	V0																									V0
 wave2/ui	draw_speedometer		hud	UNTESTED	NONE	V0																									V0
 wave2/ui	hud_setup	0x800C8B8C	hud	VACUOUS	VACUOUS	V0	20	20	20	0	0	0	51	16	12	12	13		ROM wrote 0 compared bytes in all 20 differentials; void			not-in-production					0	0			V0
-wave2/ui	menu_back	0x800CBE08	frontend	PASS	VALIDATED	V3	4	4	2	79254	2	0	4	3	1	100	100	8/8				not-in-production	8	0	25	25	0	0			V3
 wave2/ui	func_800CC040	0x800CC040	modes	PASS	VALIDATED	V1	2	2	1	6796	2	1	8	20	18	3	21					not-in-production					0	0			V1
 wave2/ui	func_800CCE5C	0x800CCE5C	frontend	PASS	VALIDATED	V3	8	8	2	98	4	0	1	5	2	100	100	8/8				not-in-production	8	0	20	20	0	0			V3
 wave2/ui	func_800CD104		modes	UNTESTED	NONE	V0																									V0
 wave2/ui	render_replay_ui	0x800D7D40	modes	VACUOUS	VACUOUS	V0	82	82	21	0	0	0	2	1	2	75	88		ROM wrote 0 compared bytes in all 82 differentials; void			not-in-production (hand fe_mainui_clear runs)					0	0			V0
 wave2/ui	render_results_screen	0x800D7DC4	frontend	VACUOUS	VACUOUS	V0	13	13	13	0	0	0	4	2	2	75	92		ROM wrote 0 compared bytes in all 13 differentials; void			not-in-production (hand fe_mainui_close runs)					0	0			V0
-wave2/ui	attract_mode_handler	0x800DC88C	frontend	PASS	VALIDATED	V3	36	36	2	964	36	0	4	5	2	100	100	7/7				not-in-production	7	1	14	14	0	0			V3
-wave2/ui	attract_demo_handler	0x800DC99C	frontend	PASS	VALIDATED	V3	48	48	2	3400	48	0	4	21	15	100	99	7/8				not-in-production	8	0	37	37	0	0			V3
-wave2/ui	func_800DD0C0	0x800DD0C0	frontend	PASS	VALIDATED	V3	41	41	7	4351	41	0	4	21	13	100	100	8/8				running	8	0	61	61	0	0			V3
 wave2/ui	save_settings	0x800DE20C	modes	UNTESTED	NONE	V0	0	0	0	0	0	0	0	10	11		0					not-in-production					0	0			V0
 wave2/ui	mode_select_input	0x800DFB08	input	PASS	VALIDATED	V3	9	9	4	51	1	0	2	4	2	100	100	5/6				not-in-production (hand rf_layer_update runs)	6	2	12	17	0	0			V3
 wave2/ui	func_800DFBA0	0x800DFBA0	unknown	PASS	VALIDATED	V1	59	59	44	115	1	0	2	17	32	58	64	1/4				not-in-production (hand rf_car_surface_layers runs)	4	4	159	229	0	0			V1

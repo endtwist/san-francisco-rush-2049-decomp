@@ -35,7 +35,18 @@ image	addr	level	name	source
 *	0x800026C0	V3	inflate_decompress	docs/096-lane-b-evidence.md:86
 *	0x800049F0	LANE		docs/072-boot-main-loop.md:156
 *	0x80004AFC	LANE		docs/072-boot-main-loop.md:156
+*	0x80004D50	V3	inflate_flush_window	docs/119-final-audio-deflate.md:44
+*	0x80004D6C	V3	huft_alloc	docs/119-final-audio-deflate.md:45
+*	0x80004D98	V3	huft_build	docs/119-final-audio-deflate.md:46
+*	0x80005464	V3	inflate_free_window	docs/119-final-audio-deflate.md:47
+*	0x8000595C	V3	inflate_stored	docs/119-final-audio-deflate.md:48
+*	0x80005B7C	V3	inflate_fixed	docs/119-final-audio-deflate.md:49
+*	0x80005D44	V3	inflate_dynamic	docs/119-final-audio-deflate.md:50
+*	0x800064D4	V3	inflate_block	docs/119-final-audio-deflate.md:51
+*	0x80006678	V3	inflate_loop	docs/119-final-audio-deflate.md:52
+*	0x800066D4	V3	inflate_read_bits	docs/119-final-audio-deflate.md:53
 *	0x80006814	LANE		docs/072-boot-main-loop.md:156
+*	0x8000697C	V3	inflate_entry_alt	docs/119-final-audio-deflate.md:54
 *	0x8000BE70	V3	osAiSetNextBuffer	docs/096-lane-b-evidence.md:148
 *	0x80010110	LANE	osYieldThread	gamecore/ported/hand/audio_adapters.c
 *	0x8008AD48	V3	race_load_cmp_name4	docs/106-lane-L.md:63
@@ -189,7 +200,7 @@ ovl2	0x8038CA24	V3	battle_player_reset	docs/068-battle-completion.md:392
 ovl2	0x8038CB10	LANE	ovl2_empty_8038CB10	gamecore/ported/hand/battle_adapters.c
 ovl2	0x8038CB18	LANE	ovl2_empty_8038CB18	gamecore/ported/hand/battle_adapters.c
 ovl2	0x8038CB20	V3	battle_smoke_trails	docs/068-battle-completion.md:419
-ovl1	0x8038CD14	V1	fe_track_venue_models	docs/076-select-track-car-select.md:365
+ovl1	0x8038CD14	V3	fe_track_venue_models	docs/116-final-frontend.md:50
 ovl2	0x8038D054	V3	battle_spawn_particle	docs/068-battle-completion.md:393
 ovl2	0x8038D1A8	V3	battle_init_fx_pools	docs/068-battle-completion.md:394
 ovl2	0x8038D200	V3	place_object (IPA)	docs/068-battle-completion.md:395
@@ -222,7 +233,7 @@ ovl2	0x80390B00	LANE	ovl2_empty_80390B00	gamecore/ported/hand/battle_adapters.c
 ovl2	0x80390B08	LANE	ovl2_empty_80390B08	gamecore/ported/hand/battle_adapters.c
 ovl2	0x80390B10	V3	battle_shield_respawn	docs/068-battle-completion.md:417
 ovl1	0x80390BC0	V3	fe_car_snd_alloc	docs/076-select-track-car-select.md:369
-ovl1	0x80390D2C	V1	fe_car_snd_release	docs/076-select-track-car-select.md:370
+ovl1	0x80390D2C	V3	fe_car_snd_release	docs/116-final-frontend.md:51
 ovl2	0x80390D38	V3	battle_health_respawn	docs/068-battle-completion.md:418
 ovl1	0x80390DCC	V3	fe_car_model	docs/076-select-track-car-select.md:371
 ovl2	0x80390F60	V3	battle_pickups_frame	docs/068-battle-completion.md:403
@@ -260,6 +271,8 @@ ovl1	0x803949CC	V3	func_803949CC	docs/096-lane-b-evidence.md:101
 ovl1	0x80394B00	V3	func_80394B00	docs/096-lane-b-evidence.md:102
 ovl1	0x80394DD8	V3	fe_players_draw	docs/076-select-track-car-select.md:292
 ovl1	0x80395E24	V3	func_80395E24	docs/096-lane-b-evidence.md:103
+ovl1	0x80395E8C	V3	fe_players_car	docs/116-final-frontend.md:65
+ovl1	0x803968C0	V3	fe_players_name	docs/116-final-frontend.md:64
 ovl1	0x80396EE8	V3	func_80396EE8	docs/096-lane-b-evidence.md:104
 ovl1	0x80396F44	V3	func_80396F44	docs/096-lane-b-evidence.md:105
 ovl1	0x80396FA0	V3	func_80396FA0	docs/096-lane-b-evidence.md:106
@@ -275,11 +288,13 @@ ovl1	0x80399394	V3	func_80399394	docs/096-lane-b-evidence.md:110
 ovl1	0x803993EC	V3	func_803993EC	docs/096-lane-b-evidence.md:111
 ovl1	0x803998C0	V3	func_803998C0	docs/096-lane-b-evidence.md:112
 ovl1	0x80399D10	V3	func_80399D10	docs/096-lane-b-evidence.md:113
+ovl1	0x8039A24C	V3	fe_pak_box_cb	docs/116-final-frontend.md:54
 ovl1	0x8039A2A0	V3	func_8039A2A0	docs/096-lane-b-evidence.md:114
 ovl1	0x8039A448	V3	fe_cir_row_ok	docs/104-draft-ports-validated.md:69
 ovl1	0x8039A4D4	V3	fe_cir_models	docs/104-draft-ports-validated.md:70
 ovl1	0x8039B00C	V3	fe_cir_leave	docs/104-draft-ports-validated.md:71
 ovl1	0x8039B120	V3	unl_circuit_progress	docs/104-draft-ports-validated.md:76
+ovl1	0x8039B214	V3	fe_cir_code_input	docs/116-final-frontend.md:56
 ovl1	0x8039B560	V3	fe_cir_build	docs/104-draft-ports-validated.md:72
 ovl1	0x8039B908	V3	fe_cir_str_908	docs/104-draft-ports-validated.md:77
 ovl1	0x8039B988	V3	fe_cir_str_988	docs/104-draft-ports-validated.md:78
@@ -295,8 +310,8 @@ ovl1	0x8039D494	V3	fe_car_8039D494	docs/076-select-track-car-select.md:377
 ovl1	0x8039D6A4	V3	fe_car_8039D6A4	docs/076-select-track-car-select.md:378
 ovl1	0x8039E200	V3	fe_car_8039E200	docs/076-select-track-car-select.md:379
 ovl1	0x8039E3BC	V3	fe_car_8039E3BC	docs/076-select-track-car-select.md:380
-ovl1	0x8039E444	V2	fe_car_stats	docs/076-select-track-car-select.md:381
-ovl1	0x8039ED20	V2	fe_car_tint	docs/076-select-track-car-select.md:382
+ovl1	0x8039E444	V3	fe_car_stats	docs/116-final-frontend.md:52
+ovl1	0x8039ED20	V3	fe_car_tint	docs/116-final-frontend.md:53
 ovl1	0x8039EF08	V3	fe_car_frame	docs/076-select-track-car-select.md:383
 ovl1	0x8039FF04	V3	fe_car_8039FF04	docs/076-select-track-car-select.md:384
 ovl1	0x803A0498	V3	fe_car_803A0498	docs/076-select-track-car-select.md:385
@@ -308,9 +323,11 @@ ovl1	0x803A4134	V3	fe_cd_cells	docs/076-select-track-car-select.md:288
 ovl1	0x803A4340	V3	fe_cd_labels	docs/076-select-track-car-select.md:290
 ovl1	0x803A44FC	V3	fe_cd_names	docs/076-select-track-car-select.md:291
 ovl1	0x803A5358	V3	fe_md_cheats_draw	docs/076-select-track-car-select.md:293
+ovl1	0x803A5658	V3	fe_cir_standings	docs/116-final-frontend.md:57
 ovl1	0x803A5948	V3	fe_cir_draw	docs/105-post-race-ports.md:45
 ovl1	0x803A6A28	V3	func_803A6A28	docs/096-lane-b-evidence.md:115
 ovl1	0x803A6B50	V3	fe_md_mode_draw	docs/076-select-track-car-select.md:294
+ovl1	0x803A6F2C	V3	fe_pak_draw_delete	docs/116-final-frontend.md:55
 ovl1	0x803A7180	V3	fe_pak_draw_notes	docs/104-draft-ports-validated.md:85
 ovl1	0x803A7620	V3	fe_pak_draw_ctrls	docs/104-draft-ports-validated.md:86
 ovl1	0x803A7918	V3	fe_pak_draw	docs/104-draft-ports-validated.md:84
@@ -320,7 +337,13 @@ ovl1	0x803A8B74	V3	fe_md_name	docs/076-select-track-car-select.md:298
 ovl1	0x803A9088	V3	fe_md_9088	docs/076-select-track-car-select.md:299
 ovl1	0x803A9EEC	V3	fe_md_players_draw	docs/076-select-track-car-select.md:295
 ovl1	0x803AA3D8	V3	fe_records_list	docs/104-draft-ports-validated.md:63
+ovl1	0x803AAF0C	V3	fe_records_p12	docs/116-final-frontend.md:63
+ovl1	0x803AB5FC	V3	fe_records_p11	docs/116-final-frontend.md:62
+ovl1	0x803AB848	V3	fe_records_p10	docs/116-final-frontend.md:61
+ovl1	0x803ABEC8	V3	fe_records_p9	docs/116-final-frontend.md:60
 ovl1	0x803AC330	V3	fe_records_time	docs/104-draft-ports-validated.md:64
+ovl1	0x803AC54C	V3	fe_records_p8	docs/116-final-frontend.md:59
+ovl1	0x803AC7F4	V3	fe_records_p7	docs/116-final-frontend.md:58
 ovl1	0x803ACA94	V3	fe_records_stats	docs/104-draft-ports-validated.md:67
 ovl1	0x803ACD5C	V3	fe_records_counts	docs/104-draft-ports-validated.md:66
 ovl1	0x803ACF5C	V3	fe_records_laps	docs/104-draft-ports-validated.md:65
