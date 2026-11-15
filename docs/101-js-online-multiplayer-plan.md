@@ -440,3 +440,24 @@ in a separate **updated version** derived from the frozen **reference version** 
 sec. 9, "reference version first"). The per-player refactor (sec. 4.1, R2) is the first step of the updated
 version, not a change to the reference.
 
+### Owner decisions 2026-11-14 (later): named state structs, and the web host now
+
+**Per-player data (replaces R1 / R2 in sec. 4.1).** The updated version first gives the game's state named C
+structs that live INSIDE one contiguous state block: (1) structs laid over the current RDRAM-mirror addresses, so the
+code reads `car(i)->speed` instead of address arithmetic while every byte stays where it is (all reference gates
+still apply); (2) the block switched to host byte order so structs map onto it directly; (3) the per-player arrays
+grown to 16 inside the block. Rollback still saves / restores one block (no per-system serialisation, no forgotten
+state, cheap desync hashes, the existing RDRAM-comparison tools keep working), and the code stays readable and
+maintainable. Rejected: relocating tables while keeping address-arithmetic code (hard to update), and moving state
+into scattered native globals (rollback would need save code for every piece).
+
+**Web host now (on the reference).** A web build of the faithful game is a host platform like the Mac / Windows
+apps, so it may be built while the reference is still being finished: Emscripten compile of the unchanged C, a
+WebGL2 renderer (from the Windows app's HLE renderer), AudioWorklet audio, keyboard / gamepad input, in-browser ROM
+import (nothing ROM-derived hosted), and a fiber thread backend for boot_os whose behaviour must be identical
+(gate: the playthrough / modes scripts in Wasm vs native, same RDRAM). It ships the single-player reference game in
+a browser; 16 players, rollback, networking and the lobby wait for the updated version.
+
+Updated order: reference port finished and frozen -> updated version -> named state structs (1, 2) -> 16 players
+(3) -> online (rollback, Vercel lobby, Cloudflare TURN). The web host runs in parallel now.
+
