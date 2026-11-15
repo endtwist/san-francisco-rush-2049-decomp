@@ -1,0 +1,17 @@
+# gamecore/wave2/world/test/cases_gate_harvest_b15g3d.txt — DESIGNED lines, batch 15 lane G3 (race / battle / input
+# V1/V2, docs/113). Real dumps / captures with deliberate argument / register / memory edits applied identically to
+# ROM and port; scratch structures at 0x80400000; words a wrong store would hit are poisoned (7F / 5A). Kept only
+# because the ROM runs them cleanly and the port agrees. The comment names the outcome or mutant each line aims at.
+# Gating (w2_evidence.sh globs test/cases_gate_harvest_*.txt).
+capture graphics_chunk ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800F5EF8 8 patch=w:80149418:7F7F7F7F,w:8014941C:7F7F7F7F,w:80149420:7F7F7F7F,w:80149424:7F7F7F7F,w:80149428:00FD0381,w:8014942C:02000506,w:80149430:FC010007,w:80149434:F0E00100  # nonzero hit matrix (negatives: 0x800F4AA4 bltz taken); pins the |value| read (line 38) and the absolute store (line 39)
+capture graphics_chunk ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800F5EF8 8 patch=w:80149418:7F7F7F7F,w:8014941C:7F7F7F7F,w:80149420:7F7F7F7F,w:80149424:7F7F7F7F,w:80149428:01020304,w:8014942C:FFFEFDFC,w:80149430:05000600,w:80149434:00F900F8  # second dump, other matrix
+capture graphics_chunk ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800F5EF8 8 patch=h:8014A108:0000  # player count 0: loop not entered (0x800F49C0 blez taken)
+capture graphics_chunk ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800F5EF8 8 patch=w:8014A160:00000000  # player 0 handle 0: set from the selector (0x800F4A0C fall-through)
+capture graphics_chunk ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800F5EF8 8 patch=w:8014A160:80400000,w:80400000:80400010,w:8040003C:00000000  # player 0 handle -> object with resource 0: return (0x800F4A38 taken)
+capture graphics_chunk ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800F5EF8 8 patch=b:80143F54:03,w:8012E67C:01010101  # leader 3, every team equal: wins via the team test (0x800F4B00)
+capture graphics_chunk ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 800F5EF8 8 patch=b:80143F54:07,w:8012E67C:00010203,w:80150B68:00000000  # leader index 7 (no player), distinct teams, no flags: no wins
+direct place_cars_in_order ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:80152570:01  # 0x80152570 set: table + 6, refresh + 19 (0x800F5504 fall-through)
+direct place_cars_in_order ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=b:80152570:01  # same, second dump
+direct place_cars_in_order ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=h:8014A108:0000  # player count 0 (0x800F5528 blez taken)
+direct place_cars_in_order ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8014A160:80400000,w:80400000:80400010,w:8040003C:00000000  # player 0 handle -> object with resource 0: return (0x800F558C taken)
+direct place_cars_in_order ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8014978C:00,b:80152570:00,w:80150FE0:00000010,w:80152920:C7000000  # small stats word, player-0 distance -32768: negative sum

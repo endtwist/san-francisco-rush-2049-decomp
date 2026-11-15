@@ -401,16 +401,20 @@
 "finish_state_alt": {
 "code_lines": 71,
 "equivalent": 0,
-"executed_lines": 22,
-"killed": 3,
+"executed_lines": 63,
+"killed": 6,
 "log": [
+"' >= ' -> ' > ' line 28: SURVIVED",
+"' != ' -> ' == ' line 33: killed",
 "' == ' -> ' != ' line 22: killed",
+"' != ' -> ' == ' line 51: killed",
+"' + ' -> ' - ' line 47: killed",
 "' != ' -> ' == ' line 43: killed",
-"' == ' -> ' != ' line 18: killed",
-"' == ' -> ' != ' line 69: SURVIVED"
+"' != ' -> ' == ' line 58: SURVIVED",
+"' == ' -> ' != ' line 74: killed"
 ],
-"mutants": 4,
-"sites_executed": 4,
+"mutants": 8,
+"sites_executed": 13,
 "sites_total": 13,
 "src": "gamecore/wave2/vehicle/gen/finish_state_alt.c",
 "src_sha": "4dd3328639cbf9530716b6bc7bf652bc9feb21961e2f0e79729192a7ac83c0cb"
@@ -440,7 +444,7 @@
 "code_lines": 69,
 "equivalent": 1,
 "executed_lines": 68,
-"killed": 6,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 48: killed",
 "' + ' -> ' - ' line 38: killed",
@@ -449,7 +453,7 @@
 "' + ' -> ' - ' line 78: killed",
 "' + ' -> ' - ' line 52: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 31: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 57: SURVIVED"
+"' + ' -> ' - ' line 57: killed"
 ],
 "mutants": 7,
 "sites_executed": 422,
@@ -734,13 +738,13 @@
 "code_lines": 19,
 "equivalent": 2,
 "executed_lines": 19,
-"killed": 4,
+"killed": 6,
 "log": [
 "' * ' -> ' + ' line 54: killed",
-"' + ' -> ' - ' line 52: SURVIVED",
+"' + ' -> ' - ' line 52: killed",
 "' + ' -> ' - ' line 56: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 54: killed",
-"' * ' -> ' + ' line 52: SURVIVED",
+"' * ' -> ' + ' line 52: killed",
 "' * ' -> ' + ' line 56: killed",
 "' + 10)' -> ' + 14)' line 54: killed",
 "' + ' -> ' - ' line 52: EQUIVALENT (identical object)"
