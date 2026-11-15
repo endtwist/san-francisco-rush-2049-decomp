@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+"""tools/refactor/gram.py — G-ram: identical RDRAM, every field (docs/121 sec. 4, docs/129 sec. 4).
+
+Builds the headless runner (tools/playable/run) from a BASE and a HEAD tree, plays the same deterministic
+sessions on both and compares a hash of the whole 8 MB RDRAM mirror and of the scratch region (the shadow
+stacks) at every VI field (run.c --ram-hash). On the first mismatch it replays both sessions to that field,
+dumps both images (run.c --ram-dump-at) and prints the differing address ranges with the names it can attach.
+
+  tools/refactor/gram.py                          base gamecore/, head game/, every session
+  tools/refactor/gram.py --determinism            the HEAD tree against itself (two runs of one runner)
+  tools/refactor/gram.py --base X --head Y        trees: names under the repo root or paths (a scratch tree
+                                                  must sit in a stand-in repo root: see --selftest)
+  tools/refactor/gram.py --only race,ghost        only these sessions (names as in the table)
+  tools/refactor/gram.py --sets modes,pak         only these session sets (modes, playthru, pak)
+  -j N  sessions in parallel (default 5; each session runs its two runs one after the other)
+  --selftest  identical trees pass; a copy with one behaviour byte changed is caught at the right field
+
+Sessions (the existing gate scripts, same arguments as their gates):
+  modes     tools/playable/scripts/*.txt                 (`tools/playable/run --modes`; `# fields N`, else 1800)
+  playthru  tools/playable/scripts/playthru/*.txt        (tools/playable/playthru_gate.sh; else 40000)
+  pak       tools/playable/scripts/pak/*.txt, --pak-env  (tools/gate/pak.sh; its field counts)
+Exit 0 iff every session has identical hashes on every field and both runs ended the same way.
+Work dir: $TMPDIR/gram (or --work): runners in build-<tree>/, per-session hashes, logs and dumps in out/.
+"""
+import argparse, bisect, concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+PLAY = os.path.join(ROOT, 'tools/playable')
+PAK_FIELDS = {'boot2': 2500, 'rumble': 6000, 'hotplug': 8000, 'ghost': 60000, 'create': 4000}   # tools/gate/pak.sh
+RDRAM, SCRATCH = 0x800000, 0x40000
+
+
+def fields_of(path, default):
+    m = re.search(r'^#\s*fields\s+(\d+)', open(path).read(), re.M)
+    return int(m.group(1)) if m else default
+
+
+def sessions(sets):
+    out = []
+    if 'modes' in sets:
+        for f in sorted(os.listdir(os.path.join(PLAY, 'scripts'))):
+            if f.endswith('.txt'):
+                p = os.path.join(PLAY, 'scripts', f)
+                out.append(('modes', f[:-4], ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 1800))]))
+    if 'playthru' in sets:
+        for f in sorted(os.listdir(os.path.join(PLAY, 'scripts/playthru'))):
+            if f.endswith('.txt'):
+                p = os.path.join(PLAY, 'scripts/playthru', f)
+                out.append(('playthru', f[:-4], ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 40000))]))
+    if 'pak' in sets:
+        for n, fl in PAK_FIELDS.items():
+            p = os.path.join(PLAY, 'scripts/pak', n + '.txt')
+            if os.path.exists(p):
+                out.append(('pak', 'pak_' + n, ['--pak-env', '--script', p, '--name', n, '--fields', str(fl)]))
+    return out
+
+
+def tree_path(t):
+    return os.path.realpath(t if os.path.isabs(t) else os.path.join(ROOT, t))
+
+
+def build_runner(tree, bdir, log):
+    env = dict(os.environ, GC_TREE=tree, GC_BUILD_DIR=bdir)
+    run = os.path.join(os.path.dirname(tree), 'tools/playable/run')   # the tree's own repo root (a stand-in root
+    if not os.path.exists(run):                                        # for scratch trees)
+        run = os.path.join(PLAY, 'run')
+    r = subprocess.run([run, '--build-only'], capture_output=True, text=True, env=env)
+    open(log, 'w').write(r.stdout + r.stderr)
+    if r.returncode:
+        sys.exit('gram: runner build failed for %s (see %s)' % (tree, log))
+    return r.stdout.strip().splitlines()[-1]
+
+
+def resources(work):
+    res = os.environ.get('RUSH_RESOURCES') or os.path.join(ROOT, 'Rush2049-Mac/Resources')
+    try:
+        if any(l.rstrip().endswith('consumed') for l in open(os.path.join(res, 'data/MANIFEST.txt'))):
+            return res
+    except OSError:
+        pass
+    res = os.path.join(work, 'resources')
+    if not os.path.exists(os.path.join(res, 'data/MANIFEST.txt')):
+        subprocess.run([sys.executable, os.path.join(PLAY, 'make_resources.py'), res], check=True, stdout=subprocess.DEVNULL)
+    return res
+
+
+def run_session(binp, res, args, out, extra=(), timeout=1800):
+    env = dict(os.environ, PP_STUB_QUIET='1')
+    for k in ('BOOT_PFS_TRACE', 'PLAYTHRU_TRACE'):
+        env.pop(k, None)
+    cmd = [binp, '--resources', res, '--other', os.path.join(PLAY, 'other_lanes.txt')] + list(args) + \
+          ['--timeout', str(timeout)] + list(extra)
+    with open(out + '.log', 'w') as lo, open(out + '.err', 'w') as le:
+        r = subprocess.run(cmd, stdout=lo, stderr=le, env=env)
+    end = ''
+    for l in open(out + '.log'):
+        if l.startswith(('SUMMARY', 'DIED', 'TIMEOUT')):
+            end = l.split()[0]
+    return r.returncode, end
+
+
+def read_hashes(p):
+    try:
+        return [l.split() for l in open(p) if l.strip()]
+    except OSError:
+        return []
+
+
+def first_mismatch(ha, hb):
+    for i in range(min(len(ha), len(hb))):
+        if ha[i] != hb[i]:
+            return i, ha[i], hb[i]
+    if len(ha) != len(hb):
+        i = min(len(ha), len(hb))
+        return i, ha[i] if i < len(ha) else None, hb[i] if i < len(hb) else None
+    return None
+
+
+# ---------------------------------------------------------------- names for addresses -----------------------
+class Names:
+    """address -> name: the state map (tools/refactor/state_map.tsv, when present), the function table
+    (tools/port/data/fninfo.tsv) and the decomp's symbol list (SFRush2049-decomp/symbol_addrs.us.txt, when
+    present). Names only; nearest symbol at or below the address, with its size when known."""
+
+    def __init__(self):
+        rows = {}
+
+        def put(a, size, name, src):
+            if a not in rows or rows[a][0] is None:
+                rows[a] = (size, name, src)
+        sm = os.path.join(ROOT, 'tools/refactor/state_map.tsv')
+        if os.path.exists(sm):
+            hdr = None
+            for l in open(sm):
+                if l.startswith('#') or not l.strip():
+                    continue
+                t = l.rstrip('\n').split('\t')
+                if hdr is None and not re.match(r'(0x)?[0-9A-Fa-f]{8}$', t[0]):
+                    hdr = [x.lower() for x in t]
+                    continue
+                try:
+                    d = dict(zip(hdr or ['address', 'size', 'type', 'path', 'name'], t))
+                    a = int(d.get('address') or d.get('addr'), 16)
+                    sz = int(d.get('size') or '0', 0) or None
+                    put(a, sz, d.get('name') or d.get('path') or '?', 'state_map')
+                except (ValueError, TypeError):
+                    pass
+        fi = os.path.join(ROOT, 'tools/port/data/fninfo.tsv')
+        if os.path.exists(fi):
+            for l in open(fi):
+                t = l.split('\t')
+                if len(t) >= 3 and not l.startswith('#'):
+                    try:
+                        put(int(t[0], 16), int(t[1]), t[2] + '()', 'fninfo')
+                    except ValueError:
+                        pass
+        sy = os.path.join(ROOT, 'SFRush2049-decomp/symbol_addrs.us.txt')
+        if os.path.exists(sy):
+            for l in open(sy):
+                m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]{8});(?:.*size:\s*(0x[0-9A-Fa-f]+|\d+))?', l)
+                if m and m.group(2).upper().startswith('80'):
+                    put(int(m.group(2), 16), int(m.group(3), 0) if m.group(3) else None,
+                        m.group(1) + ('()' if 'type:func' in l else ''), 'decomp')
+        self.addrs = sorted(rows)
+        self.rows = rows
+
+    def name(self, a):
+        i = bisect.bisect_right(self.addrs, a) - 1
+        if i < 0:
+            return '?'
+        b = self.addrs[i]
+        size, n, src = self.rows[b]
+        if size is not None and a >= b + size:
+            return '(after %s+0x%X)' % (n, a - b)
+        return '%s+0x%X' % (n, a - b) if a != b else n
+
+
+def diff_ranges(a, b, base_addr, gap=16):
+    out, i, n = [], 0, min(len(a), len(b))
+    while i < n:
+        if a[i] != b[i]:
+            j, last = i, i
+            while j < n and j - last <= gap:
+                if a[j] != b[j]:
+                    last = j
+                j += 1
+            out.append((base_addr + i, base_addr + last + 1, sum(1 for k in range(i, last + 1) if a[k] != b[k])))
+            i = last + 1
+        else:
+            i += 1
+    return out
+
+
+def explain(names, kind, field, pa, pb, limit=40):
+    lines = []
+    for reg, ext, base_addr in (('rdram', '.rdram', 0x80000000), ('scratch', '.scratch', 0x80800000)):
+        try:
+            a, b = open(pa + ext, 'rb').read(), open(pb + ext, 'rb').read()
+        except OSError as e:
+            lines.append('  %s: no dump (%s)' % (reg, e))
+            continue
+        rg = diff_ranges(a, b, base_addr)
+        nbytes = sum(r[2] for r in rg)
+        lines.append('  %s: %d differing bytes in %d range(s)%s' % (reg, nbytes, len(rg), '' if rg else ' (identical)'))
+        for lo, hi, nb in rg[:limit]:
+            lines.append('    0x%08X..0x%08X (%d bytes, %d differ)  %s   base %s / head %s' % (
+                lo, hi - 1, hi - lo, nb, names.name(lo) if reg == 'rdram' else 'shadow stack',
+                a[lo - base_addr:min(hi, lo + 8) - base_addr].hex(), b[lo - base_addr:min(hi, lo + 8) - base_addr].hex()))
+        if len(rg) > limit:
+            lines.append('    ... %d more ranges' % (len(rg) - limit))
+    return lines
+
+
+# ---------------------------------------------------------------- main --------------------------------------
+def main():
+    ap = argparse.ArgumentParser(description='G-ram: identical RDRAM every field between two trees')
+    ap.add_argument('--base', default='gamecore')
+    ap.add_argument('--head', default='game')
+    ap.add_argument('--determinism', action='store_true', help='HEAD against itself (two runs)')
+    ap.add_argument('--sets', default='modes,playthru,pak')
+    ap.add_argument('--only', help='comma-separated session names')
+    ap.add_argument('-j', type=int, default=5)
+    ap.add_argument('--work', default=os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gram'))
+    ap.add_argument('--timeout', type=int, default=int(os.environ.get('PLAYTHRU_TIMEOUT', '1800')))
+    ap.add_argument('--selftest', action='store_true')
+    a = ap.parse_args()
+    if a.selftest:
+        sys.exit(selftest(a))
+    sys.exit(gate(a))
+
+
+def gate(a):
+    work = os.path.abspath(a.work)
+    os.makedirs(work, exist_ok=True)
+    t0 = time.time()
+    base, head = tree_path(a.base), tree_path(a.head)
+    for t in (base, head):
+        if not os.path.isdir(os.path.join(t, 'ported')):
+            sys.exit('gram: no game tree at %s' % t)
+    if a.determinism:
+        base = head
+    res = resources(work)
+    nm = lambda t: os.path.basename(t) if os.path.dirname(t) == os.path.realpath(ROOT) else t.strip('/').replace('/', '_')
+    with cf.ThreadPoolExecutor(2) as ex:   # the two runners build side by side (separate build dirs)
+        fut = {t: ex.submit(build_runner, t, os.path.join(work, 'build-' + nm(t)), os.path.join(work, 'build-%s.log' % nm(t)))
+               for t in {base, head}}
+        bins = {t: f.result() for t, f in fut.items()}
+    sess = sessions(a.sets.split(','))
+    if a.only:
+        want = set(a.only.split(','))
+        sess = [s for s in sess if s[1] in want]
+    out = os.path.join(work, 'out')
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    print('G-ram: base %s, head %s%s: %d sessions, %d at once, resources %s (build %.0fs)' % (
+        nm(base), nm(head), ' (determinism: one runner, two runs)' if a.determinism else '', len(sess), a.j, res, time.time() - t0))
+
+    def one(s):
+        kind, name, args = s
+        ts = time.time()
+        pa, pb = os.path.join(out, name + '.base'), os.path.join(out, name + '.head')
+        ra, ea = run_session(bins[base], res, args, pa, ['--ram-hash', pa + '.h'], a.timeout)
+        rb, eb = run_session(bins[head], res, args, pb, ['--ram-hash', pb + '.h'], a.timeout)
+        ha, hb = read_hashes(pa + '.h'), read_hashes(pb + '.h')
+        mm = first_mismatch(ha, hb)
+        rep = []
+        if mm is None and ea == eb and ra == rb:
+            return (name, 'PASS', len(ha), '%s, %d fields identical' % (ea or 'end?', len(ha)), rep, time.time() - ts)
+        if mm is None:
+            return (name, 'FAIL', len(ha), 'hashes identical but runs ended differently: base %s rc %d / head %s rc %d'
+                    % (ea, ra, eb, rb), rep, time.time() - ts)
+        i, la, lb = mm
+        if la is None or lb is None:
+            return (name, 'FAIL', i, 'the %s run stopped at field %s (%s), the other went on' % (
+                'base' if la is None else 'head', (ha or hb)[i - 1][0] if i else '?', ea if la is None else eb), rep, time.time() - ts)
+        field = int(la[0])
+        what = [r for r, x, y in (('rdram', la[1], lb[1]), ('scratch', la[2], lb[2])) if x != y]
+        # replay both to that field and dump the two images
+        da, db = os.path.join(out, name + '.base.f%d' % field), os.path.join(out, name + '.head.f%d' % field)
+        fa = list(args)
+        k = fa.index('--fields')
+        fa[k + 1] = str(field + 1)
+        run_session(bins[base], res, fa, da, ['--ram-dump-at', str(field), da], a.timeout)
+        run_session(bins[head], res, fa, db, ['--ram-dump-at', str(field), db], a.timeout)
+        rep = explain(names_cache(), kind, field, da, db)
+        return (name, 'FAIL', i, 'first mismatch at field %d (%s); dumps %s.{rdram,scratch}, %s.*' % (
+            field, '+'.join(what), da, os.path.basename(db)), rep, time.time() - ts)
+
+    rows = []
+    order = sorted(sess, key=lambda s: -int(s[2][s[2].index('--fields') + 1]))   # longest first
+    with cf.ThreadPoolExecutor(max(1, a.j)) as ex:
+        for r in ex.map(one, order):
+            rows.append(r)
+            print('%-10s %-4s %6.0fs  %s' % (r[0], r[1], r[5], r[3]), flush=True)
+            for l in r[4]:
+                print(l)
+    nf = sum(1 for r in rows if r[1] != 'PASS')
+    print('%s G-ram%s: %d of %d sessions identical every field (%d fields compared) in %.0fs wall' % (
+        'PASS' if nf == 0 else 'FAIL', ' determinism' if a.determinism else '', len(rows) - nf, len(rows),
+        sum(r[2] for r in rows if r[1] == 'PASS'), time.time() - t0))
+    return 0 if nf == 0 else 1
+
+
+_names = []
+
+
+def names_cache():
+    if not _names:
+        _names.append(Names())
+    return _names[0]
+
+
+def selftest(a):
+    """(1) the head tree against an identical scratch copy: PASS; (2) a scratch copy with one behaviour change
+    (MUTATION below) must FAIL at the field where it first shows, naming the address. Runs the `race` session."""
+    sys.path.insert(0, HERE)
+    import gobj
+    head = tree_path(a.head)
+    work = os.path.abspath(a.work)
+    ok = True
+    for label, mutate, want in (('identical copy', None, 0), ('one byte changed', MUTATION, 1)):
+        tmp = tempfile.mkdtemp(prefix='gram-selftest.', dir=os.environ.get('TMPDIR'))
+        try:
+            copy = os.path.join(tmp, 'tree')
+            shutil.copytree(head, copy, symlinks=True)
+            if mutate:
+                f, old, new = mutate
+                p = os.path.join(copy, f)
+                s = open(p).read()
+                if s.count(old) != 1:
+                    print('selftest: mutation site not unique in %s' % f)
+                    return 2
+                open(p, 'w').write(s.replace(old, new))
+            troot = gobj.shadow_root(os.path.join(tmp, 'root'), os.path.basename(head), copy)
+            cmd = [sys.executable, os.path.abspath(__file__), '--base', a.head, '--head', troot,
+                   '--only', 'race', '--work', os.path.join(work, 'selftest-' + str(want)), '-j', '1']
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            print('selftest %-17s expect rc %d, got %d' % (label, want, r.returncode))
+            for l in (r.stdout + r.stderr).splitlines():
+                print('    ' + l)
+            good = r.returncode == want and (want == 0 or MUTATION_EXPECT in r.stdout)
+            ok = ok and good
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    print('%s G-ram selftest' % ('PASS' if ok else 'FAIL'))
+    return 0 if ok else 1
+
+
+# the deliberate behaviour change of the selftest: the game-loop frame counter 0x80142AFC (boot/boot_spine.c)
+# skips one value when it reaches 500, so one RDRAM byte differs from the first field after game frame 500 on;
+# the report must name that field and that address
+MUTATION = ('boot/boot_spine.c', 'pp_st_u32(0x80142AFCu, pp_ld_u32(0x80142AFCu) + 1);',
+            'pp_st_u32(0x80142AFCu, pp_ld_u32(0x80142AFCu) + 1 + (pp_ld_u32(0x80142AFCu) == 500u));')
+MUTATION_EXPECT = '0x80142AFC..0x80142AFF'
+
+
+if __name__ == '__main__':
+    main()

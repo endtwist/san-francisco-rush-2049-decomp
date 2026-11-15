@@ -31,6 +31,8 @@ if [ $NEED = 1 ]; then
 fi
 RES="${RUSH_RESOURCES:-$GCB/resources}"
 BIN="$OUT/run_bin"
+# --build-only: build (as above) and print the runner's path (G-ram, tools/refactor/gram.py)
+case " $* " in *" --build-only "*) echo "$BIN"; exit 0;; esac
 case " $* " in *" --discover "*)
   # development-only reach discovery (tools/playable/discover.c): unported calls run as ROM code in mipsi
   BIN="$OUT/run_discover"; DN=0; [ -x "$BIN" ] || DN=1

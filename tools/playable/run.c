@@ -10,6 +10,7 @@
  *            [--report FILE] [--list-ports FILE] [--trace] [--verbose] [--stop-at-stub] [--dump-on-die FILE]
  *            [--dump-first STATE_HEX FILE] [--timeout SECONDS]
  *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: docs/101 mockups)
+ *            [--ram-hash FILE] [--ram-dump-at FIELD PREFIX]   (G-ram, docs/129: per-field RDRAM + scratch hashes)
  *            [--online]   the ONLINE screens (NEW, not original behaviour; docs/103)
  *            [--pak P:KIND[:FILE]]... [--pak-env] [--pak-dump P FILE]...   (controller accessories, docs/111)
  * Accessories (docs/111): without --pak / --pak-env every controller has none (status 0x02), as before.
@@ -56,6 +57,36 @@ static u32 g_gfx_seen;
 static u32 g_other[256]; static int g_nother;
 static const char *g_dump_on_die;   /* --dump-on-die FILE: the 8 MB mirror at the fault (big-endian) */
 static u32 g_first_own_field = 0xFFFFFFFFu, g_first_own_addr, g_frames_at_own;
+/* G-ram (docs/121 sec. 4, docs/129 sec. 4): --ram-hash FILE writes one line per VI field, at the start of the
+ * retrace hook: "field rdram_hash scratch_hash" (64-bit, hex) of the 8 MB mirror and the scratch region (shadow
+ * stacks); --ram-dump-at FIELD PREFIX writes PREFIX.rdram and PREFIX.scratch at that same point of that field */
+static FILE *g_ramhash; static const char *g_ramdump_prefix; static u32 g_ramdump_field = 0xFFFFFFFFu;
+static u64 ram_hash(const u8 *p, u32 n)
+{   /* four independent multiply-xor lanes over 64-bit words (n is a multiple of 32): every byte counts */
+    u64 h[4] = { 0x9E3779B97F4A7C15ull, 0xC2B2AE3D27D4EB4Full, 0x165667B19E3779F9ull, 0x27D4EB2F165667C5ull };
+    for (u32 i = 0; i < n; i += 32) {
+        u64 w[4]; memcpy(w, p + i, 32);
+        for (int k = 0; k < 4; k++) { h[k] ^= w[k]; h[k] *= 0x100000001B3ull; h[k] ^= h[k] >> 29; }
+    }
+    u64 r = 0;
+    for (int k = 0; k < 4; k++) { r ^= h[k]; r *= 0xFF51AFD7ED558CCDull; r ^= r >> 33; }
+    return r ^ n;
+}
+static void ram_gate(u32 field)
+{
+    if (g_ramhash)
+        fprintf(g_ramhash, "%u %016llx %016llx\n", field, (unsigned long long)ram_hash(gc_rdram, GC_RDRAM_SIZE),
+                (unsigned long long)ram_hash(pp_scratch, PP_SCRATCH_SIZE));
+    if (g_ramdump_prefix && field == g_ramdump_field) {
+        char fn[1024]; FILE *d;
+        snprintf(fn, sizeof fn, "%s.rdram", g_ramdump_prefix);
+        if (!(d = fopen(fn, "wb")) || fwrite(gc_rdram, 1, GC_RDRAM_SIZE, d) != GC_RDRAM_SIZE) { fprintf(stderr, "run: cannot write %s\n", fn); _exit(2); }
+        fclose(d);
+        snprintf(fn, sizeof fn, "%s.scratch", g_ramdump_prefix);
+        if (!(d = fopen(fn, "wb")) || fwrite(pp_scratch, 1, PP_SCRATCH_SIZE, d) != PP_SCRATCH_SIZE) { fprintf(stderr, "run: cannot write %s\n", fn); _exit(2); }
+        fclose(d);
+    }
+}
 static unsigned g_timeout;
 static int g_timeout_set, g_rep_fd = -1;
 static const char *g_dump_first; static u32 g_dump_state; static int g_dumped;   /* --dump-first STATE FILE */
@@ -235,6 +266,7 @@ static void poll_stubs(u32 field)
 static int on_retrace(void *user, u32 field)
 {
     (void)user;
+    if (g_ramhash || g_ramdump_prefix) ram_gate(field);
     poll_stubs(field);
     u32 st = pp_ld_u32(0x801174B4u), pv = pp_ld_u32(0x801174B8u);
     /* the session clock starts with the first gfx task, as in the emulator frontends (m64cov / m64sbs: the
@@ -294,6 +326,7 @@ static void on_abort(int sig)
         pp_ld_u32(0x80142AFCu), pp_ld_u32(0x801174B4u));
     boot_os_dump(stdout);
     if (g_dump_on_die) { FILE *d = fopen(g_dump_on_die, "wb"); if (d) { fwrite(gc_rdram, 1, GC_RDRAM_SIZE, d); fclose(d); } }
+    if (g_ramhash) fclose(g_ramhash);
     if (g_rep) fclose(g_rep);
     fflush(stdout);
     _exit(3);
@@ -421,6 +454,11 @@ int main(int argc, char **argv)
             g_pak_on = 1;
         }
         else if (!strcmp(argv[i], "--pak-env")) g_pak_env = 1;
+        else if (!strcmp(argv[i], "--ram-hash") && i + 1 < argc) {
+            if (!(g_ramhash = fopen(argv[++i], "w"))) { fprintf(stderr, "run: cannot write %s\n", argv[i]); return 2; }
+            setvbuf(g_ramhash, NULL, _IOFBF, 1 << 16);
+        }
+        else if (!strcmp(argv[i], "--ram-dump-at") && i + 2 < argc) { g_ramdump_field = (u32)strtoul(argv[++i], 0, 0); g_ramdump_prefix = argv[++i]; }
         else if (!strcmp(argv[i], "--pak-dump") && i + 2 < argc) { int port = atoi(argv[++i]) - 1; const char *fn = argv[++i]; if (port >= 0 && port < 4) g_pak_dump[port] = fn; }
         else { fprintf(stderr, "run: unknown argument %s\n", argv[i]); return 2; }
     }
@@ -478,6 +516,7 @@ int main(int argc, char **argv)
             if (img && g_pak_dump[p]) { FILE *f = fopen(g_pak_dump[p], "wb"); if (f) { fwrite(img, 1, 0x8000, f); fclose(f); } }
         }
     sbs_finish();
+    if (g_ramhash) fclose(g_ramhash);
     if (g_rep) fclose(g_rep);
     fflush(stdout);
     _exit(0);   /* the N64 threads are parked host threads: do not unwind them */
