@@ -413,20 +413,20 @@
 "func_800DA2C0": {
 "code_lines": 164,
 "equivalent": 0,
-"executed_lines": 156,
-"killed": 6,
+"executed_lines": 160,
+"killed": 8,
 "log": [
 "' + ' -> ' - ' line 84: killed",
 "' + ' -> ' - ' line 145: killed",
+"' + ' -> ' - ' line 67: killed",
 "' * ' -> ' + ' line 78: killed",
 "' + ' -> ' - ' line 138: killed",
-"'0x1.921fb60000000p+0f' -> '(0x1.921fb60000000p+0f * 1.0001f)' line 133: SURVIVED",
-"' + ' -> ' - ' line 83: SURVIVED",
-"' == ' -> ' != ' line 47: killed",
-"' + ' -> ' - ' line 61: killed"
+"'0x1.921fb60000000p+0f' -> '(0x1.921fb60000000p+0f * 1.0001f)' line 133: killed",
+"' + ' -> ' - ' line 83: killed",
+"' == ' -> ' != ' line 47: killed"
 ],
 "mutants": 8,
-"sites_executed": 563,
+"sites_executed": 575,
 "sites_total": 591,
 "src": "gamecore/wave2/world/gen/func_800DA2C0.c",
 "src_sha": "044fbb409ea25ec7095073be78d2694d8dfe2ba9072fcbf8584db874f3d2a636"
@@ -455,19 +455,21 @@
 "func_80100B8C": {
 "code_lines": 30,
 "equivalent": 0,
-"executed_lines": 22,
-"killed": 4,
+"executed_lines": 30,
+"killed": 6,
 "log": [
-"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 37: killed",
-"' + ' -> ' - ' line 32: killed",
-"' == ' -> ' != ' line 17: killed",
-"' * ' -> ' + ' line 32: killed"
+"'0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' line 41: killed",
+"' + ' -> ' - ' line 28: killed",
+"' == ' -> ' != ' line 21: killed",
+"' + ' -> ' - ' line 36: killed",
+"' * ' -> ' + ' line 28: killed",
+"' * ' -> ' + ' line 36: killed"
 ],
-"mutants": 4,
-"sites_executed": 4,
+"mutants": 6,
+"sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/world/gen/func_80100B8C.c",
-"src_sha": "c985294c12d31870f2c97c213dc797ff77f605c1e80dfc455ff2d02f473c39ed"
+"src": "gamecore/wave2/world/overrides/func_80100B8C.c",
+"src_sha": "4be763bef0bea2aeca7789155ee017f0fabeb87fc0bc404f6ec4d787a86f8025"
 },
 "func_80100D5C": {
 "code_lines": 30,
@@ -515,16 +517,16 @@
 "code_lines": 103,
 "equivalent": 0,
 "executed_lines": 92,
-"killed": 6,
+"killed": 8,
 "log": [
 "' + ' -> ' - ' line 55: killed",
 "' < ' -> ' <= ' line 106: killed",
-"' < ' -> ' <= ' line 68: SURVIVED",
+"' < ' -> ' <= ' line 68: killed",
 "' - ' -> ' + ' line 49: killed",
 "' + ' -> ' - ' line 57: killed",
 "' - ' -> ' + ' line 43: killed",
 "' + ' -> ' - ' line 23: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 71: SURVIVED"
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 71: killed"
 ],
 "mutants": 8,
 "sites_executed": 65,
