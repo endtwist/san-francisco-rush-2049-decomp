@@ -194,3 +194,11 @@ f32  pp_call_f(u32 addr, const char *sig, const char *label, int n, ...) { COLLE
 f64  pp_call_d(u32 addr, const char *sig, const char *label, int n, ...) { COLLECT(); return call_full(addr, sig, label, n, a).d; }
 u64  pp_call_l(u32 addr, const char *sig, const char *label, int n, ...) { COLLECT(); PPRet r = call_full(addr, sig, label, n, a);
     return (u64)r.i << 32 | r.i2; }
+
+void (*pp_spin_hook)(void);
+void pp_spin(void)
+{
+    if (pp_spin_hook) pp_spin_hook();
+    else pp_fault("busy-wait with no other thread to end it (pp_spin_hook unset)", 0);
+}
+
