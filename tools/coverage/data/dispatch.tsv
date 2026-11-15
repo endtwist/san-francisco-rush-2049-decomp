@@ -155,8 +155,41 @@ addr	name	sig	ret	origin	tier
 0x80001E58	apply_display_mode		v	h	hand
 0x800A2378	MaxPathZeroControls	ii	i	h	hand
 0x8010DCFC	mines_object_hit	i	v	h	hand
+0x803990D0	fe_pak_screen		v	A	hand
+0x80398C3C	fe_pak_list_input		v	A	hand
+0x80398E70	fe_pak_ctrl_input		v	A	hand
+0x803A7918	fe_pak_draw	i	i	A	hand
+0x803A7180	fe_pak_draw_notes		v	A	hand
+0x803A7620	fe_pak_draw_ctrls		v	A	hand
 0x80393B3C	fe_rec_setup		v	A	hand
 0x80393004	fe_rec_rows		v	A	hand
+0x80394058	fe_rec_screen		v	A	hand
+0x8039338C	fe_rec_records_input		v	A	hand
+0x803932E4	fe_rec_leave		v	A	hand
+0x803931C0	fe_rec_page	i	v	A	hand
+0x803930B8	fe_rec_pak_counts		v	A	hand
+0x80392F28	fe_rec_page_kind		v	A	hand
+0x803923B0	fe_rec_draw		v	A	hand
+0x803915E8	fe_rec_records_draw		v	A	hand
+0x803AD57C	fe_records_page	i	i	A	hand
+0x803AA3D8	fe_records_list		v	A	hand
+0x803AC330	fe_records_time	if	v	A	hand
+0x803ACF5C	fe_records_laps	i	v	A	hand
+0x803ACD5C	fe_records_counts		v	A	hand
+0x803ACA94	fe_records_stats		v	A	hand
+0x803AD0D4	fe_records_totals		v	A	hand
+0x8039A448	fe_cir_row_ok	i	i	A	hand
+0x8039A4D4	fe_cir_models		v	A	hand
+0x8039B00C	fe_cir_leave		v	A	hand
+0x8039B560	fe_cir_build		v	A	hand
+0x8039BB80	fe_cir_layout		v	A	hand
+0x8039BE48	fe_cir_setup		v	A	hand
+0x8039C140	fe_cir_screen		v	A	hand
+0x8039B120	unl_circuit_progress		v	A	hand
+0x8039B908	fe_cir_str_908	ii	v	A	hand
+0x8039B988	fe_cir_str_988	ii	v	A	hand
+0x8039BA28	fe_cir_str_a28	i	v	A	hand
+0x8039BAE0	fe_cir_str_ae0	i	v	A	hand
 0x800B438C	voice_stop		v	h	hand
 0x80104704	func_80104704	i	v	h	hand
 0x80102448	func_80102448		v	h	hand
