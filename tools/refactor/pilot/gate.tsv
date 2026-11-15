@@ -1,0 +1,8 @@
+file	result	passes_kept	detail
+ported/gen/camera/viewport_scale.c	identical	stmtexpr,casts,parens,hexfloat	
+ported/gen/game_loop/championship_standings.c	DIFFERENT->subset	casts,parens,hexfloat	differs: sections
+ported/gen/physics/physics_friction_apply.c	identical	stmtexpr,casts,parens,hexfloat	
+ported/gen/render/func_8008A46C.c	identical	stmtexpr,casts,parens,hexfloat	
+race/drone_catchup.c	identical	stmtexpr,casts,parens,hexfloat	
+wave2/musyx/gen/audio_bus_mix.c	identical	stmtexpr,casts,parens,hexfloat	
+wave2/ui/overrides/func_800E7038.c	identical	stmtexpr,casts,parens,hexfloat	
