@@ -30,3 +30,14 @@ for car, k, n in ((0, 0, 1), (3, 5, 2), (12, 15, 4)):
     cars = list(ALLM1); cars[k] = car
     case('carsndrel', 'fx:car', args=[car], pokes=snd_recs(cars), stubs=['800AC898:0~%d=1/1' % n, '80096130/1', '800FE4AC/1'],
          note='fF: snd release car %d record %d, resident after %d polls' % (car, k, n))
+
+# ---- 0x8039A24C fe_pak_box_cb (new port): the channel's pak byte +0x30 / +0x35 (records 0x80144000 + 0x304 ch) and
+# the message box 0x803B46B4, on the two real pak-screen entry captures (b104: power-on to the pak manager)
+for _cap in ('bootstart_f803990D0_0', 'pakhotplug2_f803990D0_0'):
+    _dm = '${DUMPS}/b104/ptpak/caps/%s.bin.gz' % _cap
+    for ch in (0, 1, 3):
+        _r = 0x80144000 + 0x304 * ch
+        out.append('pakboxcb %s args=%X  # fF: as captured, channel %d' % (_dm, ch, ch))
+        for p30, p35, box in ((1, 0, 0), (0x80, 0, 2), (0, 0, 2), (0, 1, 2), (0, 0xFF, 2), (0, 1, 1), (0, 1, 3), (0, 1, 0)):
+            out.append('pakboxcb %s poke=%08X:1:%X,%08X:1:%X,803B46B4:4:%X args=%X  # fF: channel %d +30 %X +35 %X box %d'
+                       % (_dm, _r + 0x30, p30, _r + 0x35, p35, box, ch, ch, p30, p35, box))

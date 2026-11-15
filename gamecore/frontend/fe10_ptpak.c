@@ -59,7 +59,7 @@
  *   record byte 0x8014A250 + 0x808 p + 0x640 set; else a new explosion from 0x80090284 linked on 0x801391F0.
  * 0x80001E58 apply_display_mode: osViSetMode (*0x8002EBFC).
  *
- * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode ; funcs: fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,sfx,cprint,spdh_y,list_find,msg_panel */
+ * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode,pakboxcb ; funcs: fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,fe_pak_box_cb,sfx,cprint,spdh_y,list_find,msg_panel */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 
@@ -653,6 +653,20 @@ void apply_display_mode_port(void)
     CV(0x80006D40u, "i", "osViSetMode", 1, A(pp_ld_u32(0x8002EBFCu)));
 }
 
+/* ---- 0x8039A24C (frame 0x18; batch 15 final lane F, docs/116): the message-box callback fe_pak_screen hands to
+ * control_settings 0x800DD4AC (5th argument): 1 when the channel a0 has a pak (s8 +0x30 of the channel record
+ * 0x80144000 + 0x304 a0, read by 0x800A361C), else, only while the message box 0x803B46B4 is 2, 1 when +0x35
+ * (0x800A35F8) is non-zero; 0 otherwise. a0 is spilled to the caller's home slot (sp+0x18). */
+s32 fe_pak_box_cb(s32 a0)
+{
+    PP_FRAME_ROM(fp, 0x18);
+    pp_st_u32(fp + 0x18, (u32)a0);
+    if (CI(0x800A361Cu, "i", "func_800A361C", 1, A((u32)a0)) != 0) return 1;
+    if (pp_ld_s32(MSGBOX) != 2) return 0;
+    if (CI(0x800A35F8u, "i", "func_800A35F8", 1, A(pp_ld_u32(fp + 0x18))) == 0) return 0;
+    return 1;
+}
+
 /* ---- dispatch entries ---------------------------------------------------------------------------- */
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 static PPRet t_pak(const PPArg *a) { RET0; (void)a; fe_pak_screen(); return r; }
@@ -667,6 +681,7 @@ static PPRet t_ghost(const PPArg *a) { RET0; (void)a; ghost_race_setup_port(); r
 static PPRet t_maxp(const PPArg *a) { RET0; r.i = (u32)maxpath_zero_controls(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_mines(const PPArg *a) { RET0; mines_object_hit(a[0].v.i); return r; }
 static PPRet t_disp(const PPArg *a) { RET0; (void)a; apply_display_mode_port(); return r; }
+static PPRet t_boxcb(const PPArg *a) { RET0; r.i = (u32)fe_pak_box_cb((s32)a[0].v.i); return r; }
 static const PPPortInfo e_pak   = { "fe_pak_screen",       0x803990D0u, "",   'v', 32, t_pak,   'A' };
 static const PPPortInfo e_page  = { "fe_pak_set_page",     0x80398B40u, "i",  'v', 32, t_page,  'A' };
 static const PPPortInfo e_find  = { "fe_pak_note_find",    0x80398BF0u, "i",  'i', 32, t_find,  'A' };
@@ -679,11 +694,12 @@ static const PPPortInfo e_ghost = { "ghost_race_setup",    0x800D510Cu, "",   'v
 static const PPPortInfo e_maxp  = { "MaxPathZeroControls", 0x800A2378u, "ii", 'i', 32, t_maxp,  'h' };
 static const PPPortInfo e_mines = { "mines_object_hit",    0x8010DCFCu, "i",  'v', 32, t_mines, 'h' };
 static const PPPortInfo e_disp  = { "apply_display_mode",  0x80001E58u, "",   'v', 32, t_disp,  'h' };
+static const PPPortInfo e_boxcb = { "fe_pak_box_cb",       0x8039A24Cu, "i",  'i', 32, t_boxcb, 'A' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
-                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, NULL };
+                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_boxcb, NULL };
 /* the oracle-validated subset registered in production (docs/095): 0x800D510C (V3); batch 15 (docs/106 sec. 5):
  * 0x80398B40 fe_pak_set_page, 0x80398BF0 fe_pak_note_find, 0x80001E58 apply_display_mode (V3); batch 15 lane G4
  * (docs/114 sec. 5): 0x800A2378 MaxPathZeroControls, 0x8010DCFC mines_object_hit (V3); batch 15 drafts (docs/104):
- * the pak manager screen and its input / draw functions (V3) */
+ * the pak manager screen and its input / draw functions (V3); batch 15 final lane F (docs/116): 0x8039A24C fe_pak_box_cb (V3) */
 const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, &e_page, &e_find, &e_disp, &e_maxp, &e_mines, &e_pak, &e_list,
-                                                   &e_ctrl, &e_draw, &e_notes, &e_ctrls, NULL };
+                                                   &e_ctrl, &e_draw, &e_notes, &e_ctrls, &e_boxcb, NULL };

@@ -305,6 +305,29 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
 }
 
 /* no store outside the stack and no call in [addr, addr+size) */
+/* batch 15 final lane F (docs/116): a jal target that is a straight-line leaf (no branch, no jump, no call, no
+ * store except sp-relative, ends in jr ra within 32 instructions; e.g. the channel-record byte readers 0x800A361C /
+ * 0x800A35F8) keeps the caller pure: its only output is v0 */
+static int is_cond_branch(u32 w);
+static int pure_leaf(u32 tg)
+{
+    for (u32 o = tg & 0x1FFFFFFFu, n = 0; n < 32 && o + 8 <= GC_RDRAM_SIZE; o += 4, n++) {
+        const u8 *b = g_snap + o;
+        u32 w = (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
+        u32 op = w >> 26, base = (w >> 21) & 31;
+        if (op == 0 && (w & 0x3F) == 8 && ((w >> 21) & 31) == 31) {     /* jr ra: check the delay slot, done */
+            const u8 *d = g_snap + o + 4;
+            u32 dw = (u32)d[0] << 24 | (u32)d[1] << 16 | (u32)d[2] << 8 | d[3], dop = dw >> 26;
+            if (((dop >= 0x28 && dop <= 0x2F) || dop == 0x38 || dop == 0x39 || dop == 0x3C || dop == 0x3D || dop == 0x3F) &&
+                ((dw >> 21) & 31) != 29) return 0;
+            return !(dop == 2 || dop == 3 || is_cond_branch(dw) || (dop == 0 && ((dw & 0x3F) == 8 || (dw & 0x3F) == 9)));
+        }
+        if ((op >= 0x28 && op <= 0x2F) || op == 0x38 || op == 0x39 || op == 0x3C || op == 0x3D || op == 0x3F)
+            if (base != 29) return 0;
+        if (op == 2 || op == 3 || is_cond_branch(w) || (op == 0 && ((w & 0x3F) == 8 || (w & 0x3F) == 9))) return 0;
+    }
+    return 0;
+}
 static int pure_rom(const Target *t)
 {
     for (u32 o = t->addr & 0x1FFFFFFFu, e = o + t->size; o < e; o += 4) {
@@ -313,6 +336,7 @@ static int pure_rom(const Target *t)
         u32 op = w >> 26, base = (w >> 21) & 31;
         if ((op >= 0x28 && op <= 0x2F) || op == 0x38 || op == 0x39 || op == 0x3C || op == 0x3D || op == 0x3F)
             if (base != 29) return 0;                                   /* store, not sp-relative */
+        if (op == 3 && pure_leaf((0x80000000u | (o & 0xF0000000u)) | ((w & 0x03FFFFFFu) << 2))) continue;   /* pure leaf callee */
         if (op == 3 || (op == 0 && (w & 0x3F) == 9)) return 0;          /* jal / jalr */
         if (op == 2) { u32 tg = (0x80000000u | (o & 0xF0000000u)) | ((w & 0x03FFFFFFu) << 2);
                        if (tg < t->addr || tg >= t->addr + t->size) return 0; }   /* j out */

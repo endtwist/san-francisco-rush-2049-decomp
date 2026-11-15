@@ -12,3 +12,5 @@
     { "maxpath", 0x800A2378u, 0x18Cu, run_maxpath, "", 1 },
     { "mines", 0x8010DCFCu, 0x294u, run_mines, "", 0 },
     { "dispmode", 0x80001E58u, 0x2Cu, run_dispmode, "", 0 },
+    /* batch 15 final lane F (docs/116) */
+    { "pakboxcb", 0x8039A24Cu, 0x54u, run_pakboxcb, "", 1 },
