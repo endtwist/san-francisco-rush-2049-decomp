@@ -500,7 +500,7 @@ static	0x8001E790	func_8001E790	V3	report:wave2/musyx	133	-	counter
 static	0x8001E7BC	func_8001E7BC	V3	report:wave2/musyx	1282195	-	counter
 static	0x8001E864	func_8001E864	V3	report:wave2/musyx	243052	-	counter
 static	0x8001E930	func_8001E930	V3	report:wave2/musyx	51864	-	counter
-static	0x8001E940	func_8001E940	V1	report:wave2/musyx	0	-	-
+static	0x8001E940	func_8001E940	V3	report:wave2/musyx	0	-	-
 static	0x8001E9A0	func_8001E9A0	NOMUT	report:wave2/musyx	22576	-	counter
 static	0x8001E9B0	func_8001E9B0	V3	report:wave2/musyx	31	-	counter
 static	0x8001EAA0	func_8001EAA0	V3	report:wave2/musyx	3138922	-	counter

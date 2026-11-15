@@ -444,3 +444,14 @@ the function's own earlier callees always set), and the USA cartridge's PAL-only
 the NTSC consoles it runs on). First rows: car_angular_velocity_clamp (5 allocation-failure exits) and
 game_late_init (PAL hang, the release block) in tools/port/data/hwonly.tsv (docs/109 sec. 3). Outcomes that only
 another thread can trigger remain unapproved (wheel_params_set, spin-waits).
+
+### Owner decision (2026-11-15, final pass): unreachable branches are excluded
+
+A branch outcome that the ROM's own code rules out is excluded like the earlier never-happens classes: a `written`
+row in tools/port/data/hwonly.tsv with the proof. This covers outcomes dominated by an earlier test of the same
+value (func_800D348C 0x800D3700), loop exits that a callee's constant return makes unreachable (finish_state_alt
+0x800F8BD4), data-flow facts inside one function (func_800F0674, 6 rows, docs/116), and a divide trap whose
+divisor comes from a table of non-zero shipped constants (func_8001E940 0x8001E988, docs/119). 9 rows in all.
+
+Outcomes that only another thread can trigger are NOT excluded: they are tested with the oracle's scripted
+other-thread option `spin=` (docs/118), and their rows stay in hwonly_proposed.tsv until covered that way.

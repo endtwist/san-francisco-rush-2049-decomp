@@ -180,6 +180,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x8010AEAC	wave2/ui	func_8010AEAC	7/8	8	0	231	238	3.5	8 sampled of 231 executed sites = 3.5 % (< 5 %)	running	True	True	False
 0x800105C4	wave2/musyx	func_800105C4	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	True
 0x80014C40	wave2/musyx	func_80014C40	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	not-in-production	True	False	False
+0x8001E940	wave2/musyx	func_8001E940	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	not-in-production	True	False	False
 0x800AEFE0	wave1	camera_collision_check	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	False
 0x800B0618	wave1	func_800B0618	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	True
 0x800B7128	wave2/world	object_bytes23_sum	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	True
