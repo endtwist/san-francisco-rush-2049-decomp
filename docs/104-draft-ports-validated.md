@@ -85,7 +85,7 @@ outcomes after the HWONLY rows of sec. 3. Mutation = killed / (mutants - equival
 | `fe_pak_draw_notes` | 0x803A7180 | paknotes | 44/44 (4) | 30/30 | 56/60 = 93.3% | V3 |
 | `fe_pak_draw_ctrls` | 0x803A7620 | pakctrls | 62/62 (4) | 42/42 | 58/60 = 96.7% | V3 |
 | `MaxPathZeroControls` | 0x800A2378 | maxpath | 258/258 (6) | 2/2 | 60/60 = 100% | V3 |
-| `mines_object_hit` | 0x8010DCFC | mines | 66/66 | 16/16 | 60/60 = 100% | V3 |
+| `mines_object_hit` | 0x8010DCFC | mines | 76/76 (incl. lane G4 race-dump lines, docs/114) | 16/16 | 60/60 = 100% | V3 |
 
 Shared static helpers (mutated against every target of their file): fe10_ptrec.c (cyc_val .. row_text, 19 helpers)
 52/60 = 86.7%; fe10_ptpg.c (label .. list_note) 60/60 = 100%; fe10_ptcir.c (lang, prof, txt, maxw, step_row, row_ok,
@@ -142,9 +142,9 @@ so the shipped code was never affected. There is no port bug in the four files.
 
 | check | result |
 |---|---|
-| `sh gamecore/frontend/test.sh` (GC_BUILD_DIR=/tmp/b15D-fet) | ALL VALIDATIONS PASSED, `PASS fe10` |
-| `tools/playable/playthru_gate.sh --resources /tmp/verify13/pt/resources totals circuit` (GC_BUILD_DIR=/tmp/b15D-pt) | PASS (table below) |
-| `tools/playable/run --resources /tmp/verify13/pt/resources --modes` (GC_BUILD_DIR=/tmp/b15D-ptm) | modes verdict PASS (11 scripts, 0 stubs) |
+| `sh gamecore/frontend/test.sh` (GC_BUILD_DIR=/tmp/b15D-fet2) | ALL VALIDATIONS PASSED, `PASS fe10` |
+| `tools/playable/playthru_gate.sh --resources /tmp/verify13/pt/resources totals circuit` (GC_BUILD_DIR=/tmp/b15D-pt2) | PASS (table below) |
+| `tools/playable/run --resources /tmp/verify13/pt/resources --modes` (GC_BUILD_DIR=/tmp/b15D-pt2m) | modes verdict PASS (11 scripts, 0 stubs) |
 
 ```
 script     verdict stubs first_stub               final                      waits  end   stub_list
@@ -152,8 +152,13 @@ totals     PASS   0     -                        0x00002000                 0   
 circuit    PASS   0     -                        0x00800000                 0      yes   -
 playthrough gate: PASS
 ```
-(run on the tree merged with main f8c5f18, which restores the func_800E7038 word compare; before that merge every
+(run on the tree merged with main e9736c0, incl. f8c5f18, which restores the func_800E7038 word compare; before that merge every
 playthrough script stopped at the menus for that reason, not these ports.)
+
+Coverage data regenerated (`tools/coverage/lane_evidence.py`, `tools/coverage/reachmap.py report`; this lane ran no
+report.py part, so `evidence.tsv` is unchanged): live inventory done **1407 -> 1441** of 1664 (V3 1173, 54 HWONLY
+excluded); the 35 rows read from sec. 2 (MaxPathZeroControls and mines_object_hit were already V3 through lane G4,
+docs/114 sec. 5). The circuit feature's anchors 0x8039C140 / 0x8039B120 are V3 now.
 
 ## 7. What stays unported here, and why
 

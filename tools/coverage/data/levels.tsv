@@ -943,7 +943,7 @@ game	0x800A1DD4	func_800A1DD4	UNPORTED	inventory gamecore_state validated is sta
 game	0x800A1E94	func_800A1E94	NOMUT	report:wave1	906	-	counter
 game	0x800A1F18	track_data_decompress	VACUOUS	report:wave2/ui	6	-	counter
 game	0x800A21A4	track_collision_setup	V3	report:wave2/vehicle	54	-	counter
-game	0x800A2378	MaxPathZeroControls	LANE	lane:gamecore/frontend/fe10_ptpak.c	6	-	counter
+game	0x800A2378	MaxPathZeroControls	V3	lane:docs/104-draft-ports-validated.md:87	6	-	counter
 game	0x800A2504	slot_state_lookup	V2	report:wave2/loop	15159	-	counter
 game	0x800A25C0	AdjustSteer	V3	report:wave1	0	-	-
 game	0x800A2670	func_800A2670	EMPTY	report:wave1	0	a	-
@@ -1971,31 +1971,31 @@ ovl2	0x803914A8	battle_counter_clear	V3	lane:docs/068-battle-completion.md:406	1
 ovl2	0x803914B4	battle_hit_event	V3	lane:docs/068-battle-completion.md:407	8	-	counter
 ovl1	0x8039156C	fe_car_8039156C	V3	lane:docs/076-select-track-car-select.md:373	19	-	counter
 ovl1	0x803915E0	func_803915E0	UNPORTED	-	0	a	-
-ovl1	0x803915E8	func_803915E8	UNPORTED	draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	672	-	counter
+ovl1	0x803915E8	fe_rec_records_draw	V3	lane:docs/104-draft-ports-validated.md:61	672	-	counter
 ovl2	0x80391640	ovl2_empty_80391640	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-
 ovl2	0x80391648	ovl2_empty_80391648	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-
 ovl2	0x80391650	battle_status_icons	V3	lane:docs/068-battle-completion.md:408	7124	-	counter
 ovl2	0x80391864	battle_weapon_icons	V3	lane:docs/068-battle-completion.md:409	7124	-	counter
 ovl2	0x80391B00	battle_icons	V3	lane:docs/068-battle-completion.md:410	15644	-	counter
-ovl1	0x803923B0	func_803923B0	UNPORTED	draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	10975	-	counter
+ovl1	0x803923B0	fe_rec_draw	V3	lane:docs/104-draft-ports-validated.md:60	10975	-	counter
 ovl2	0x8039244C	battle_hud_teardown	V3	lane:docs/068-battle-completion.md:411	3	-	counter
 ovl2	0x803925C8	ovl2_empty_803925C8	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-
 ovl2	0x803925D0	battle_hud_setup	V3	lane:docs/068-battle-completion.md:412	3	-	counter
 ovl2	0x80392894	stunt_score_hud	V3	lane:docs/068-battle-completion.md:413	8520	-	counter
-ovl1	0x80392F28	func_80392F28	UNPORTED	draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	199	-	counter
+ovl1	0x80392F28	fe_rec_page_kind	V3	lane:docs/104-draft-ports-validated.md:59	199	-	counter
 ovl2	0x80392FE4	battle_healthbar	V3	lane:docs/068-battle-completion.md:414	28504	-	counter
 ovl1	0x80393004	fe_rec_rows	V3	lane:docs/106-lane-L.md:102	10986	-	counter
-ovl1	0x803930B8	func_803930B8	UNPORTED	draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	10978	-	counter
-ovl1	0x803931C0	func_803931C0	UNPORTED	draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	4	-	counter
+ovl1	0x803930B8	fe_rec_pak_counts	V3	lane:docs/104-draft-ports-validated.md:58	10978	-	counter
+ovl1	0x803931C0	fe_rec_page	V3	lane:docs/104-draft-ports-validated.md:57	4	-	counter
 ovl1	0x803932D4	func_803932D4	UNPORTED	-	0	a	-
 ovl1	0x803932DC	func_803932DC	UNPORTED	-	0	a	-
-ovl1	0x803932E4	func_803932E4	UNPORTED	draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	1	-	counter
-ovl1	0x8039338C	func_8039338C	UNPORTED	draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	673	-	counter
+ovl1	0x803932E4	fe_rec_leave	V3	lane:docs/104-draft-ports-validated.md:56	1	-	counter
+ovl1	0x8039338C	fe_rec_records_input	V3	lane:docs/104-draft-ports-validated.md:55	673	-	counter
 ovl2	0x80393518	battle_ammo_hud	V3	lane:docs/068-battle-completion.md:415	7124	-	counter
 ovl2	0x803936A8	battle_scoreboard_hud	V3	lane:docs/068-battle-completion.md:416	7124	-	counter
 ovl1	0x80393B34	func_80393B34	UNPORTED	-	0	a	-
 ovl1	0x80393B3C	fe_rec_setup	V3	lane:docs/106-lane-L.md:101	2	-	counter
-ovl1	0x80394058	func_80394058	UNPORTED	draft gamecore/frontend/fe10_ptrec.c (fe10_ptrec_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	10975	-	counter
+ovl1	0x80394058	fe_rec_screen	V3	lane:docs/104-draft-ports-validated.md:54	10975	-	counter
 ovl1	0x80394564	func_80394564	V3	lane:docs/096-lane-b-evidence.md:99	3982	-	counter
 ovl1	0x80394834	func_80394834	V3	lane:docs/096-lane-b-evidence.md:100	3891	-	counter
 ovl1	0x803949C4	func_803949C4	UNPORTED	-	0	a	-
@@ -2023,9 +2023,9 @@ ovl1	0x80398BE0	func_80398BE0	UNPORTED	-	0	a	-
 ovl1	0x80398BE8	func_80398BE8	UNPORTED	-	0	a	-
 ovl1	0x80398BF0	fe_pak_note_find	V3	lane:docs/106-lane-L.md:104	3764	-	counter
 ovl1	0x80398C34	func_80398C34	UNPORTED	-	0	a	-
-ovl1	0x80398C3C	func_80398C3C	UNPORTED	draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	469	-	counter
-ovl1	0x80398E70	func_80398E70	UNPORTED	draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	2264	-	counter
-ovl1	0x803990D0	func_803990D0	UNPORTED	draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	2733	-	counter
+ovl1	0x80398C3C	fe_pak_list_input	V3	lane:docs/104-draft-ports-validated.md:82	469	-	counter
+ovl1	0x80398E70	fe_pak_ctrl_input	V3	lane:docs/104-draft-ports-validated.md:83	2264	-	counter
+ovl1	0x803990D0	fe_pak_screen	V3	lane:docs/104-draft-ports-validated.md:81	2733	-	counter
 ovl1	0x80399384	func_80399384	UNPORTED	-	0	a	-
 ovl1	0x8039938C	func_8039938C	UNPORTED	-	0	a	-
 ovl1	0x80399394	func_80399394	V3	lane:docs/096-lane-b-evidence.md:110	26134	-	counter
@@ -2036,22 +2036,22 @@ ovl1	0x80399D10	func_80399D10	V3	lane:docs/096-lane-b-evidence.md:113	1751	-	cou
 ovl1	0x8039A24C	func_8039A24C	UNPORTED	-	0	-	-
 ovl1	0x8039A2A0	func_8039A2A0	V3	lane:docs/096-lane-b-evidence.md:114	2732	-	counter
 ovl1	0x8039A440	func_8039A440	UNPORTED	-	0	a	-
-ovl1	0x8039A448	func_8039A448	UNPORTED	draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	894	-	counter
-ovl1	0x8039A4D4	func_8039A4D4	UNPORTED	draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	82	-	counter
+ovl1	0x8039A448	fe_cir_row_ok	V3	lane:docs/104-draft-ports-validated.md:69	894	-	counter
+ovl1	0x8039A4D4	fe_cir_models	V3	lane:docs/104-draft-ports-validated.md:70	82	-	counter
 ovl1	0x8039B004	func_8039B004	UNPORTED	-	0	a	-
-ovl1	0x8039B00C	func_8039B00C	UNPORTED	draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	1	-	counter
-ovl1	0x8039B120	unl_circuit_progress	UNPORTED	stale claim docs/054-unlocks-cheats.md:34: port not registered in production (docs/106 sec. 1)	1	-	counter
+ovl1	0x8039B00C	fe_cir_leave	V3	lane:docs/104-draft-ports-validated.md:71	1	-	counter
+ovl1	0x8039B120	unl_circuit_progress	V3	lane:docs/104-draft-ports-validated.md:76	1	-	counter
 ovl1	0x8039B214	func_8039B214	UNPORTED	-	0	-	-
 ovl1	0x8039B558	func_8039B558	UNPORTED	-	0	a	-
-ovl1	0x8039B560	func_8039B560	UNPORTED	draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	1	-	counter
-ovl1	0x8039B908	func_8039B908	UNPORTED	-	0	-	-
-ovl1	0x8039B988	func_8039B988	UNPORTED	-	0	-	-
+ovl1	0x8039B560	fe_cir_build	V3	lane:docs/104-draft-ports-validated.md:72	1	-	counter
+ovl1	0x8039B908	fe_cir_str_908	V3	lane:docs/104-draft-ports-validated.md:77	0	-	-
+ovl1	0x8039B988	fe_cir_str_988	V3	lane:docs/104-draft-ports-validated.md:78	0	-	-
 ovl1	0x8039BA20	func_8039BA20	UNPORTED	-	0	a	-
-ovl1	0x8039BA28	func_8039BA28	UNPORTED	-	0	-	-
-ovl1	0x8039BAE0	func_8039BAE0	UNPORTED	-	0	-	-
-ovl1	0x8039BB80	func_8039BB80	UNPORTED	draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	1	-	counter
-ovl1	0x8039BE48	func_8039BE48	UNPORTED	draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	1	-	counter
-ovl1	0x8039C140	func_8039C140	UNPORTED	draft gamecore/frontend/fe10_ptcir.c (fe10_ptcir_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	82	-	counter
+ovl1	0x8039BA28	fe_cir_str_a28	V3	lane:docs/104-draft-ports-validated.md:79	0	-	-
+ovl1	0x8039BAE0	fe_cir_str_ae0	V3	lane:docs/104-draft-ports-validated.md:80	0	-	-
+ovl1	0x8039BB80	fe_cir_layout	V3	lane:docs/104-draft-ports-validated.md:73	1	-	counter
+ovl1	0x8039BE48	fe_cir_setup	V3	lane:docs/104-draft-ports-validated.md:74	1	-	counter
+ovl1	0x8039C140	fe_cir_screen	V3	lane:docs/104-draft-ports-validated.md:75	82	-	counter
 ovl1	0x8039C900	func_8039C900	UNPORTED	-	0	a	-
 ovl1	0x8039C908	func_8039C908	UNPORTED	-	0	a	-
 ovl1	0x8039C910	fe_cheats_screen	V3	lane:docs/076-select-track-car-select.md:374	1714	-	counter
@@ -2092,9 +2092,9 @@ ovl1	0x803A6F14	func_803A6F14	UNPORTED	-	0	a	-
 ovl1	0x803A6F1C	func_803A6F1C	UNPORTED	-	0	a	-
 ovl1	0x803A6F24	func_803A6F24	UNPORTED	-	0	a	-
 ovl1	0x803A6F2C	func_803A6F2C	UNPORTED	-	0	-	-
-ovl1	0x803A7180	func_803A7180	UNPORTED	draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	470	-	counter
-ovl1	0x803A7620	func_803A7620	UNPORTED	draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	2261	-	counter
-ovl1	0x803A7918	func_803A7918	UNPORTED	draft gamecore/frontend/fe10_ptpak.c (fe10_ptpak_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	2731	-	counter
+ovl1	0x803A7180	fe_pak_draw_notes	V3	lane:docs/104-draft-ports-validated.md:85	470	-	counter
+ovl1	0x803A7620	fe_pak_draw_ctrls	V3	lane:docs/104-draft-ports-validated.md:86	2261	-	counter
+ovl1	0x803A7918	fe_pak_draw	V3	lane:docs/104-draft-ports-validated.md:84	2731	-	counter
 ovl1	0x803A7B58	fe_md_panel	V3	lane:docs/076-select-track-car-select.md:296	4140	-	counter
 ovl1	0x803A87D4	fe_md_wait	V3	lane:docs/076-select-track-car-select.md:297	578	-	counter
 ovl1	0x803A8B6C	func_803A8B6C	UNPORTED	-	0	a	-
@@ -2103,21 +2103,21 @@ ovl1	0x803A9088	fe_md_9088	V3	lane:docs/076-select-track-car-select.md:299	0	-	-
 ovl1	0x803A9EDC	func_803A9EDC	UNPORTED	-	0	a	-
 ovl1	0x803A9EE4	func_803A9EE4	UNPORTED	-	0	a	-
 ovl1	0x803A9EEC	fe_md_players_draw	V3	lane:docs/076-select-track-car-select.md:295	3850	-	counter
-ovl1	0x803AA3D8	func_803AA3D8	UNPORTED	draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	672	-	counter
+ovl1	0x803AA3D8	fe_records_list	V3	lane:docs/104-draft-ports-validated.md:63	672	-	counter
 ovl1	0x803AAF0C	func_803AAF0C	UNPORTED	-	0	-	-
 ovl1	0x803AB5FC	func_803AB5FC	UNPORTED	-	0	-	-
 ovl1	0x803AB848	func_803AB848	UNPORTED	-	0	-	-
 ovl1	0x803ABEC8	func_803ABEC8	UNPORTED	-	0	-	-
-ovl1	0x803AC330	func_803AC330	UNPORTED	draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	20740	-	counter
+ovl1	0x803AC330	fe_records_time	V3	lane:docs/104-draft-ports-validated.md:64	20740	-	counter
 ovl1	0x803AC54C	func_803AC54C	UNPORTED	-	0	-	-
 ovl1	0x803AC7F4	func_803AC7F4	UNPORTED	-	0	-	-
 ovl1	0x803ACA8C	func_803ACA8C	UNPORTED	-	0	a	-
-ovl1	0x803ACA94	func_803ACA94	UNPORTED	draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	620	-	counter
-ovl1	0x803ACD5C	func_803ACD5C	UNPORTED	draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	3712	-	counter
-ovl1	0x803ACF5C	func_803ACF5C	UNPORTED	draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	3168	-	counter
-ovl1	0x803AD0D4	func_803AD0D4	UNPORTED	draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	2450	-	counter
+ovl1	0x803ACA94	fe_records_stats	V3	lane:docs/104-draft-ports-validated.md:67	620	-	counter
+ovl1	0x803ACD5C	fe_records_counts	V3	lane:docs/104-draft-ports-validated.md:66	3712	-	counter
+ovl1	0x803ACF5C	fe_records_laps	V3	lane:docs/104-draft-ports-validated.md:65	3168	-	counter
+ovl1	0x803AD0D4	fe_records_totals	V3	lane:docs/104-draft-ports-validated.md:68	2450	-	counter
 ovl1	0x803AD574	func_803AD574	UNPORTED	-	0	a	-
-ovl1	0x803AD57C	func_803AD57C	UNPORTED	draft gamecore/frontend/fe10_ptpg.c (fe10_ptpg_entries): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)	10974	-	counter
+ovl1	0x803AD57C	fe_records_page	V3	lane:docs/104-draft-ports-validated.md:62	10974	-	counter
 ovl1	0x803ADDA8	func_803ADDA8	V3	lane:docs/096-lane-b-evidence.md:116	4738	-	counter
 ovl1	0x803AE1C0	func_803AE1C0	V3	lane:docs/096-lane-b-evidence.md:117	4738	-	counter
 ovl1	0x803AE51C	func_803AE51C	V3	lane:docs/096-lane-b-evidence.md:118	7650	-	counter
