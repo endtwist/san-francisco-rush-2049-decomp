@@ -528,16 +528,16 @@
 "code_lines": 96,
 "equivalent": 0,
 "executed_lines": 83,
-"killed": 5,
+"killed": 8,
 "log": [
 "' + ' -> ' - ' line 115: killed",
 "' + ' -> ' - ' line 58: killed",
 "' + ' -> ' - ' line 74: killed",
-"' + ' -> ' - ' line 81: SURVIVED",
+"' + ' -> ' - ' line 81: killed",
 "' + ' -> ' - ' line 129: killed",
 "' + ' -> ' - ' line 136: killed",
-"' + ' -> ' - ' line 120: SURVIVED",
-"' + ' -> ' - ' line 135: SURVIVED"
+"' + ' -> ' - ' line 120: killed",
+"' + ' -> ' - ' line 135: killed"
 ],
 "mutants": 8,
 "sites_executed": 119,

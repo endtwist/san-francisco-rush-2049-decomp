@@ -5299,16 +5299,16 @@
 "code_lines": 33,
 "equivalent": 0,
 "executed_lines": 33,
-"killed": 6,
+"killed": 8,
 "log": [
 "' + ' -> ' - ' line 20: killed",
 "' + ' -> ' - ' line 27: killed",
 "' + ' -> ' - ' line 37: killed",
-"' + ' -> ' - ' line 44: SURVIVED",
+"' + ' -> ' - ' line 44: killed",
 "' == ' -> ' != ' line 18: killed",
 "' + ' -> ' - ' line 30: killed",
 "' + ' -> ' - ' line 33: killed",
-"' < ' -> ' <= ' line 35: SURVIVED"
+"' < ' -> ' <= ' line 35: killed"
 ],
 "mutants": 8,
 "sites_executed": 104,
@@ -5320,13 +5320,13 @@
 "code_lines": 53,
 "equivalent": 2,
 "executed_lines": 53,
-"killed": 4,
+"killed": 5,
 "log": [
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 58: EQUIVALENT (identical object)",
 "' > ' -> ' >= ' line 33: SURVIVED",
 "' + ' -> ' - ' line 23: killed",
 "' + ' -> ' - ' line 61: killed",
-"' + ' -> ' - ' line 34: SURVIVED",
+"' + ' -> ' - ' line 34: killed",
 "' + ' -> ' - ' line 20: killed",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 26: EQUIVALENT (identical object)",
 "' > ' -> ' >= ' line 51: killed"

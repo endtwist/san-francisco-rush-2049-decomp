@@ -51,20 +51,20 @@ static	0x80004674	__round_helper	NOMUT	SHIM: docs/060 shim table, tested against
 static	0x80004878	__write_exponent	REPLACED	replaced.tsv: gamecore/ported/shims/gen/fcvt.c (direct); gate run_all (shim oracle tests)	0	-	-
 static	0x80004990	sprintf	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	45150	-	counter
 static	0x800049F0	__setfpcsr	REPLACED	replaced.tsv: gamecore/boot/boot_spine.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	84	-	counter
-static	0x80004A10	inflate_io_wait	UNTESTED	report:wave2/musyx	5939	-	counter
+static	0x80004A10	inflate_io_wait	V3	report:wave2/musyx	5939	-	counter
 static	0x80004AFC	lzss_decode	REPLACED	replaced.tsv: gamecore/boot/boot_spine.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1052	-	counter
-static	0x80004D50	inflate_flush_window	UNPORTED	no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)	2059	-	counter
-static	0x80004D6C	huft_alloc	UNPORTED	no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)	366091	-	counter
-static	0x80004D98	huft_build	UNPORTED	no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)	27297	-	counter
-static	0x80005464	inflate_free_window	UNPORTED	no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)	9114	-	counter
-static	0x8000595C	inflate_stored	UNPORTED	no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)	0	-	-
-static	0x80005B7C	inflate_fixed	UNPORTED	no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)	45	-	counter
-static	0x80005D44	inflate_dynamic	UNPORTED	no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)	9069	-	counter
-static	0x800064D4	inflate_block	UNPORTED	no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)	9114	-	counter
-static	0x80006678	inflate_loop	UNPORTED	no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)	2059	-	counter
-static	0x800066D4	inflate_read_bits	UNPORTED	no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)	25250	-	counter
+static	0x80004D50	inflate_flush_window	V3	lane:docs/119-final-audio-deflate.md:31	2059	-	counter
+static	0x80004D6C	huft_alloc	V3	lane:docs/119-final-audio-deflate.md:32	366091	-	counter
+static	0x80004D98	huft_build	V3	lane:docs/119-final-audio-deflate.md:33	27297	-	counter
+static	0x80005464	inflate_free_window	V3	lane:docs/119-final-audio-deflate.md:34	9114	-	counter
+static	0x8000595C	inflate_stored	V3	lane:docs/119-final-audio-deflate.md:35	0	-	-
+static	0x80005B7C	inflate_fixed	V3	lane:docs/119-final-audio-deflate.md:36	45	-	counter
+static	0x80005D44	inflate_dynamic	V3	lane:docs/119-final-audio-deflate.md:37	9069	-	counter
+static	0x800064D4	inflate_block	V3	lane:docs/119-final-audio-deflate.md:38	9114	-	counter
+static	0x80006678	inflate_loop	V3	lane:docs/119-final-audio-deflate.md:39	2059	-	counter
+static	0x800066D4	inflate_read_bits	V3	lane:docs/119-final-audio-deflate.md:40	25250	-	counter
 static	0x80006814	inflate_entry	REPLACED	replaced.tsv: gamecore/boot/boot_spine.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2058	-	counter
-static	0x8000697C	inflate_entry_alt	UNPORTED	no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)	1	-	counter
+static	0x8000697C	inflate_entry_alt	V3	lane:docs/119-final-audio-deflate.md:41	1	-	counter
 static	0x80006A00	osCreateMesgQueue	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	846	-	counter
 static	0x80006A30	osSetEventMesg	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
 static	0x80006BB0	vi_manager_main	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)
@@ -156,7 +156,7 @@ static	0x8000BBF0	__osPfsPageCheck	REPLACED	replaced.tsv: gamecore/boot/boot_pfs
 static	0x8000BD90	osPfsChecker_full	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	282163	-	counter
 static	0x8000BE50	osPfsReAllocate	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	-
 static	0x8000BE70	osAiSetNextBuffer	V3	lane:docs/096-lane-b-evidence.md:148	704857	-	counter
-static	0x8000BF00	osAiSetFrequency	VACUOUS	report:wave2/musyx	31	-	counter
+static	0x8000BF00	osAiSetFrequency	V3	report:wave2/musyx	31	-	counter
 static	0x8000C050	dll_remove	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	282163	-	counter
 static	0x8000C090	dll_init	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter
 static	0x8000C11C	dll_update	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	59	-	counter
@@ -229,7 +229,7 @@ static	0x8000EFC0	__osCheckId	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (d
 static	0x8000F124	__osGetId	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-
 static	0x8000F2D0	osPfsReadWriteFile_pages	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	963	-	counter
 static	0x8000F3A4	__osPfsRWInode	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	220	-	counter
-static	0x8000F680	__osContRamWrite	V1	report:wave2/musyx	1204	-	counter
+static	0x8000F680	__osContRamWrite	V3	report:wave2/musyx	1204	-	counter
 static	0x8000F8D0	bcmp	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	1021	-	counter
 static	0x8000F9F0	__osContAddressCrc	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	5461	-	counter
 static	0x8000FAC0	__osContDataCrc	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (+1) (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	5453	-	counter
@@ -252,8 +252,8 @@ static	0x8001061C	func_8001061C	VACUOUS	report:wave2/musyx	0	e	-
 static	0x80010628	func_80010628	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80010714	func_80010714	V2	report:wave2/musyx	0	e	-
 static	0x800107E0	func_800107E0	NOMUT	report:wave2/musyx	31	-	counter
-static	0x80010840	func_80010840	V2	report:wave2/musyx	28	-	counter
-static	0x800108E0	func_800108E0	V2	report:wave2/musyx	3	-	counter
+static	0x80010840	func_80010840	V3	report:wave2/musyx	28	-	counter
+static	0x800108E0	func_800108E0	V3	report:wave2/musyx	3	-	counter
 static	0x80010980	func_80010980	UNTESTED	report:wave2/musyx	0	e	-
 static	0x800109C0	func_800109C0	V3	report:wave2/musyx	3	-	counter
 static	0x80010A00	func_80010A00	VACUOUS	report:wave2/musyx	0	e	-
@@ -326,7 +326,7 @@ static	0x80014BB0	func_80014BB0	UNTESTED	report:wave2/musyx	0	e	-
 static	0x80014BD8	func_80014BD8	VACUOUS	report:wave2/musyx	0	e	-
 static	0x80014BF8	func_80014BF8	VACUOUS	report:wave2/musyx	0	e	-
 static	0x80014C18	func_80014C18	V3	report:wave2/musyx	0	-	-
-static	0x80014C40	func_80014C40	VACUOUS	report:wave2/musyx	0	-	-
+static	0x80014C40	func_80014C40	V3	report:wave2/musyx	0	-	-
 static	0x80014C60	func_80014C60	V3	report:wave2/musyx	0	-	-
 static	0x80014CAC	func_80014CAC	V3	report:wave2/musyx	192	-	counter
 static	0x80014CF4	func_80014CF4	EMPTY	report:wave2/musyx	31	-	counter
@@ -460,7 +460,7 @@ static	0x8001BE14	func_8001BE14	V1	report:wave2/musyx	0	e	-
 static	0x8001C19C	func_8001C19C	V3	report:wave2/musyx	0	-	-
 static	0x8001C1D8	func_8001C1D8	V3	report:wave2/musyx	31	-	counter
 static	0x8001C390	func_8001C390	V3	report:wave2/musyx	31	-	counter
-static	0x8001C3CC	func_8001C3CC	V2	report:wave2/musyx	368232	-	counter
+static	0x8001C3CC	func_8001C3CC	V3	report:wave2/musyx	368232	-	counter
 static	0x8001C508	func_8001C508	V3	report:wave2/musyx	368232	-	counter
 static	0x8001C580	func_8001C580	UNTESTED	report:wave2/musyx	0	e	-
 static	0x8001C770	func_8001C770	UNTESTED	report:wave2/musyx	0	e	-
@@ -897,7 +897,7 @@ game	0x80098874	entity_flag_check	V3	report:wave1	9	-	counter
 game	0x800988D8	func_800988D8	V3	report:wave2/loop	368214	-	counter
 game	0x80098A54	race_vec_normalize	V3	lane:gamecore/race/STATUS.md:54	2624241	-	counter
 game	0x80098ADC	func_80098ADC	EMPTY	report:wave1	0	a	-
-game	0x80098AE4	engine_sound_sync	V2	report:wave2/musyx	368214	-	counter
+game	0x80098AE4	engine_sound_sync	V3	report:wave2/musyx	368214	-	counter
 game	0x80098FB8	func_80098FB8	V3	report:wave2/loop	368237	-	counter
 game	0x800992AC	entity_ai_pathfind	V3	report:wave2/musyx	0	-	blind-spot (docs/083 class f)
 game	0x80099B30	func_80099B30	V3	report:wave1	1360555	-	counter
@@ -1049,8 +1049,8 @@ game	0x800A9390	car_crash_detect	V3	report:wave1	18	-	counter
 game	0x800A9710	func_800A9710	V3	report:wave1	12	-	counter
 game	0x800A99C0	func_800A99C0	EMPTY	report:wave1	0	a	-
 game	0x800A99C8	car_crash_response	V3	report:wave1	6	-	counter
-game	0x800AA028	func_800AA028	V2	report:wave1	4221	-	counter
-game	0x800AA224	func_800AA224	V2	report:wave1	3808	-	counter
+game	0x800AA028	func_800AA028	V3	report:wave1	4221	-	counter
+game	0x800AA224	func_800AA224	V3	report:wave1	3808	-	counter
 game	0x800AA44C	func_800AA44C	EMPTY	report:wave1	0	a	-
 game	0x800AA454	car_reset_position	V3	report:wave1	124	-	counter
 game	0x800AA708	car_spawn_at_checkpoint	V3	report:wave1	3	-	counter
@@ -1256,7 +1256,7 @@ game	0x800BAF64	mode_flags_clear	V3	report:wave1	0	a	-
 game	0x800BAF90	func_800BAF90	KFAIL	report:wave1	0	a	-
 game	0x800BAF98	audio_output_setup	NOMUT	report:wave1	803	-	counter
 game	0x800BB02C	func_800BB02C	V3	report:wave1	424	-	counter
-game	0x800BB140	audio_interrupt_handler	V1	report:wave2/musyx	88	-	counter
+game	0x800BB140	audio_interrupt_handler	V3	report:wave2/musyx	88	-	counter
 game	0x800BB69C	camera_reset	V3	report:wave1	71	-	counter
 game	0x800BB7F4	func_800BB7F4	V3	report:wave1	71	-	counter
 game	0x800BB834	camera_lerp_position	V3	report:wave1	71	-	counter
@@ -1292,7 +1292,7 @@ game	0x800BEE2C	camera_blend_between	V3	report:wave1	268060	-	counter
 game	0x800BF01C	func_800BF01C	EMPTY	report:wave1	676200	-	counter
 game	0x800BF024	results_screen_update	V2	report:wave1	4309	-	counter
 game	0x800BF0A4	results_time_display	V3	report:wave1	4514	-	counter
-game	0x800BF148	leaderboard_update	V2	report:wave1	6614	-	counter
+game	0x800BF148	leaderboard_update	V3	report:wave1	6614	-	counter
 game	0x800BF1C8	camera_fov_control	V3	report:wave1	123296	-	counter
 game	0x800BF2B8	camera_clip_planes	V3	report:wave1	674545	-	counter
 game	0x800BF394	camera_aspect_ratio	V3	report:wave1	1723	-	counter
@@ -1362,7 +1362,7 @@ game	0x800C8784	func_800C8784	EMPTY	report:wave1	0	a	-
 game	0x800C878C	object_type7_create	V3	report:wave1	0	-	-
 game	0x800C87F4	object_type1_create	V3	report:wave1	0	-	-
 game	0x800C885C	func_800C885C	NOMUT	report:wave1	4	-	counter
-game	0x800C8918	func_800C8918	UNTESTED	report:wave2/loop	3	-	counter
+game	0x800C8918	func_800C8918	V3	report:wave2/loop	3	-	counter
 game	0x800C8B8C	hud_setup	V3	lane:docs/096-lane-b-evidence.md:89	34	-	counter
 game	0x800C8FA4	display_enable	V3	report:wave2/world	210	-	counter
 game	0x800C90E0	player_cleanup_slots	V2	report:wave1	180	-	counter
@@ -1503,7 +1503,7 @@ game	0x800D5BB0	best_times_display	V3	report:wave2/world	199	-	counter
 game	0x800D5C90	high_scores_display	V3	report:wave1	3625	-	counter
 game	0x800D5E64	func_800D5E64	V3	report:wave2/world	479	-	counter
 game	0x800D60AC	func_800D60AC	V3	report:wave1	7	-	counter
-game	0x800D6160	func_800D6160	V1	report:wave2/loop	35	-	counter
+game	0x800D6160	func_800D6160	V3	report:wave2/loop	35	-	counter
 game	0x800D6290	physics_init_mode0	NOMUT	report:wave1	0	a	-
 game	0x800D62EC	physics_init_mode1	NOMUT	report:wave1	0	a	-
 game	0x800D6348	func_800D6348	V3	report:wave1	0	a	-
@@ -1583,8 +1583,8 @@ game	0x800DEF68	mode_select_handler	V1	report:wave2/ui	116155	-	counter
 game	0x800DFB08	rf_layer_update	V3	lane:docs/082-raceframe.md:66	1736	-	counter
 game	0x800DFBA0	rf_car_surface_layers	V3	lane:docs/082-raceframe.md:65	116155	-	counter
 game	0x800E0048	func_800E0048	EMPTY	report:wave1	0	a	-
-game	0x800E0050	func_800E0050	V1	report:wave2/vehicle	207834	-	counter
-game	0x800E05F0	func_800E05F0	V1	report:wave2/vehicle	545254	-	counter
+game	0x800E0050	func_800E0050	V3	report:wave2/vehicle	207834	-	counter
+game	0x800E05F0	func_800E05F0	V3	report:wave2/vehicle	545254	-	counter
 game	0x800E0B20	crash_detect	V3	lane:docs/078-crash-wreck-respawn.md:107	557729	-	counter
 game	0x800E114C	phys_phase_g	V3	lane:docs/067-physai-physics-ai-v3.md:173	557729	-	counter
 game	0x800E1500	func_800E1500	V3	report:wave1	557729	-	counter
