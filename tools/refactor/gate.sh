@@ -15,9 +15,9 @@
 # Env: GRAM_WORK (default $TMPDIR/gram-gate), GOBJ_ARGS / GRAM_ARGS (extra arguments).
 # Exit 0 iff the required gates pass. The ROM oracles and the whole-game gates (game/run_all.sh, docs/121 sec. 4)
 # are run in addition, as before every merge.
-# Run time (docs/129 sec. 5, measured on the owner's Mac, -j 5): G-obj seconds for a few files, about a minute
-# for --all; G-ram about 2 minutes to build the two runners plus the longest session pair (the 60000-field
-# ghost race and pak ghost sessions) when -j covers the sessions.
+# Run time (docs/129 sec. 5; measured 2026-11-15 on the owner's Mac, -j 5, shared with other lanes): G-obj a few
+# seconds for a handful of files, 46-62 s for every unit; G-ram 164 s (87 s building the two runners side by side,
+# then 22 sessions / 140876 fields, the longest pair about 50 s). The whole gate: about 3.5 minutes.
 set -u
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PHASE=1; REV=""; J=5; QUICK=0
@@ -33,8 +33,13 @@ done
 cd "$ROOT" || exit 2
 [ -n "$REV" ] || REV=$(git merge-base HEAD main 2>/dev/null) || { echo "gate: no merge base with main (use --base-rev)" >&2; exit 2; }
 T0=$(date +%s)
-echo "== G-obj (game/ at $REV vs the working tree) =="
-python3 "$ROOT/tools/refactor/gobj.py" --base-rev "$REV" -j "$J" ${GOBJ_ARGS:-}
+if git cat-file -e "$REV:game" 2>/dev/null; then
+  echo "== G-obj (game/ at $REV vs the working tree) =="
+  python3 "$ROOT/tools/refactor/gobj.py" --base-rev "$REV" -j "$J" ${GOBJ_ARGS:-}
+else   # the merge base predates game/ (phase 0 itself): against the reference
+  echo "== G-obj (no game/ at $REV: gamecore/ vs game/, every unit) =="
+  python3 "$ROOT/tools/refactor/gobj.py" --all -j "$J" ${GOBJ_ARGS:-}
+fi
 RO=$?
 T1=$(date +%s)
 echo "== G-ram (gamecore/ vs game/, every field) =="
