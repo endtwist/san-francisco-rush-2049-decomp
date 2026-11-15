@@ -31,7 +31,7 @@ W2_SRCS := \
   gen/func_800D63EC.c \
   gen/func_800D6530.c \
   gen/func_800D6914.c \
-  gen/func_800D7634.c \
+  overrides/func_800D7634.c \
   gen/func_800DA0BC.c \
   overrides/func_800DB1E0.c \
   overrides/RaceStateMachine_Update.c \

@@ -98,7 +98,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_800D63EC,
     &pp_info_func_800D6530,
     &pp_info_func_800D6914,
-    &pp_info_func_800D7634,
+    &pp_info_func_800D7634,   /* override */
     &pp_info_func_800DA0BC,
     &pp_info_func_800DB1E0,   /* override */
     &pp_info_RaceStateMachine_Update,   /* override */
