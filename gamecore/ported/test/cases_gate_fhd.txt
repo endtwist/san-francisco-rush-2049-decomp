@@ -62,3 +62,10 @@ capture func_800EF62C ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800
 capture func_800EF62C ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800F733C 1 0 patch=b:8014A25A:0,w:801463BC:00000001,h:8014AA20:FF9C,h:801463A6:FFF9  # mode 1, bar source -100, +0x16 -7
 capture func_800EF62C ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800F733C 1 0 patch=b:8014A25A:0,w:801463BC:00000001,h:8014AA20:7FFF,h:801463A6:FFF9  # mode 1, bar source 32767, +0x16 -7
 capture func_800EF62C ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800F733C 1 0 patch=b:8014A25A:0,w:801463BC:00000001,h:8014AA20:8000,h:801463A6:FFF9  # mode 1, bar source -32768, +0x16 -7
+# func_800EF62C kill lines: player slot == player count (the `>=` boundary), the car index +0x7C6 negative (s16 load),
+# mode 1 with a bar source past 1.0 and the element width 0x7FFF (the clamp to exactly 1.0 shows in the width)
+capture func_800EF62C ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800F733C 1 0 patch=b:8014A25A:0,w:801463BC:00000010,h:80151AD0:0001  # slot 1, 1 player
+capture func_800EF62C ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800F733C 1 0 patch=b:8014A25A:0,w:801463BC:00000010,h:80151AD0:0002  # slot 1, 2 players
+capture func_800EF62C ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800F733C 1 0 patch=b:8014A25A:0,h:8014AA16:FFFF  # car index -1
+capture func_800EF62C ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800F733C 1 0 patch=b:8014A25A:0,w:801463BC:00000001,h:8014AA20:7FFF,h:801463A4:7FFF  # mode 1, bar source 32767, width 32767
+capture func_800EF62C ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800F733C 1 0 patch=b:8014A25A:0,w:801463BC:00000001,h:8014AA20:8000,h:801463A4:7FFF  # mode 1, bar source -32768, width 32767
