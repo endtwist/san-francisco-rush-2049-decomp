@@ -15,7 +15,7 @@ port agrees. Levels docs/080, exclusions docs/056 sec. 9 (owner decisions of 202
 |---|---|---|---|
 | scope done (V3 / NOMUT / registered V3 hand port) | 0 | 12 | **37** (V3 34, NOMUT 1, fe10 hand ports 2) |
 | scope not done | 62 | 50 | 25 (V2 11, V1 14) |
-| live inventory done (`reachmap.py report`) | 1059 | — | **1267** (all lanes merged into this tree) |
+| live inventory done (`reachmap.py report`) | 1059 | — | **1386** (lanes G, G2 and this lane merged into this tree; 0 functions lost against G2's final snapshot) |
 
 Moves made by this lane's own lines / rows (beyond lane G's merged work): V1 -> V3 12 (entity_lod_select,
 camera_transform, track_geometry_process ("particle_system"), scene_walk ("track_collision_wall"),
