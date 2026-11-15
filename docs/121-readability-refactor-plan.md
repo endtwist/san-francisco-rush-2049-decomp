@@ -50,8 +50,12 @@ the same address style, so most of the plan applies to them too.
      libdragon in place of our host versions.
    - Gate **G-mips**: a compile-only build of `game/` with a MIPS cross compiler (big-endian, `-mabi=32`), which also
      checks the layout asserts. It runs at every merge from phase 2 on.
-   Sameness on the console (FPU behaviour, compiler differences) is not proven by these gates. It would need a
-   check on hardware or an accurate emulator when an N64 build is actually made.
+   Sameness on the console (FPU behaviour, compiler differences) is not proven by these gates. When an N64 build is
+   made, the check is the side-by-side harness (docs/081, `tools/sbs/`, the local mupen64plus core in
+   `harness/m64core-dbg`, development only): the original ROM and the rebuilt ROM run on the same input, and their
+   game state is compared every frame. That covers CPU and FPU semantics and game logic. It does not cover exact
+   timing (the sbs setup counts no cycles per instruction, `CountPerOp = 0`) or graphics output (null video), so
+   anything timing-sensitive gets a final check on real hardware.
 
 ## 3. Where the updated version lives
 
