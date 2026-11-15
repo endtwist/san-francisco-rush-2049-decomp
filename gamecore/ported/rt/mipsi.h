@@ -72,6 +72,8 @@ uint32_t mipsi_phys(uint32_t vaddr, int *ok);
 extern void (*mipsi_rd_hook)(uint32_t phys, int sz, int fp);
 extern void (*mipsi_wr_hook)(uint32_t phys, int sz);
 extern unsigned long mipsi_mmio_n;
+/* KSEG1 store observer: virtual address, width (1/2/4), value (batch 16 lane A, docs/119) */
+extern void (*mipsi_mmio_wr_hook)(uint32_t vaddr, int sz, uint32_t v);
 /* ROM-side coverage of one PC range [mipsi_cov_lo, mipsi_cov_lo + mipsi_cov_n):
  * mipsi_cov[(pc - lo) / 4] |= 1 executed, |= 2 branch taken, |= 4 branch not
  * taken (any branch/jump; the oracle counts only conditional ones). */

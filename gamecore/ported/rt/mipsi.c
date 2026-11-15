@@ -117,9 +117,12 @@ static uint32_t rd32(MipsCpu *c, uint32_t a)
            (uint32_t)mipsi_mem[p + 2] << 8 | mipsi_mem[p + 3];
 }
 void (*mipsi_wr_hook)(uint32_t phys, int sz);
+/* KSEG1 (MMIO) store observer (batch 16 lane A, docs/119): virtual address, width, value; NULL = off */
+void (*mipsi_mmio_wr_hook)(uint32_t vaddr, int sz, uint32_t v);
+#define MMIOW(a, n, v) do { if (mipsi_mmio_wr_hook && (a) >= 0xA0000000u && (a) < 0xC0000000u) mipsi_mmio_wr_hook((a), (n), (v)); } while (0)
 static void wr8(MipsCpu *c, uint32_t a, uint32_t v)
 {
-    uint32_t p; if (!addr_ok(c, a, &p)) { c->mmio_writes++; return; }
+    uint32_t p; if (!addr_ok(c, a, &p)) { c->mmio_writes++; MMIOW(a, 1, v); return; }
     if (mipsi_wr_hook) mipsi_wr_hook(p, 1);
     wtrack(p, 1);
     mipsi_mem[p] = (uint8_t)v;
@@ -127,7 +130,7 @@ static void wr8(MipsCpu *c, uint32_t a, uint32_t v)
 static void wr16(MipsCpu *c, uint32_t a, uint32_t v)
 {
     uint32_t p; if (MISALIGNED(c, a, 1)) return;
-    if (!addr_ok(c, a, &p)) { c->mmio_writes++; return; }
+    if (!addr_ok(c, a, &p)) { c->mmio_writes++; MMIOW(a, 2, v); return; }
     if (mipsi_wr_hook) mipsi_wr_hook(p, 2);
     wtrack(p, 2);
     mipsi_mem[p] = (uint8_t)(v >> 8); mipsi_mem[p + 1] = (uint8_t)v;
@@ -135,7 +138,7 @@ static void wr16(MipsCpu *c, uint32_t a, uint32_t v)
 static void wr32(MipsCpu *c, uint32_t a, uint32_t v)
 {
     uint32_t p; if (MISALIGNED(c, a, 3)) return;
-    if (!addr_ok(c, a, &p)) { c->mmio_writes++; return; }
+    if (!addr_ok(c, a, &p)) { c->mmio_writes++; MMIOW(a, 4, v); return; }
     if (mipsi_wr_hook) mipsi_wr_hook(p, 4);
     wtrack(p, 4);
     mipsi_mem[p] = (uint8_t)(v >> 24); mipsi_mem[p + 1] = (uint8_t)(v >> 16);
