@@ -46,7 +46,7 @@ W2_SRCS := \
   gen/game_late_init.c \
   overrides/func_800EF288.c \
   overrides/func_800F0914.c \
-  gen/func_800F0F44.c \
+  overrides/func_800F0F44.c \
   overrides/func_800F1210.c \
   gen/func_800F1930.c \
   gen/func_800F207C.c \
