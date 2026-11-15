@@ -2106,11 +2106,11 @@
 "code_lines": 125,
 "equivalent": 0,
 "executed_lines": 119,
-"killed": 5,
+"killed": 6,
 "log": [
 "' + ' -> ' - ' line 386: killed",
 "' + ' -> ' - ' line 372: killed",
-"' + ' -> ' - ' line 392: SURVIVED",
+"' + ' -> ' - ' line 392: killed",
 "'pp_ld_s16(' -> 'pp_ld_u16(' line 399: SURVIVED",
 "' + ' -> ' - ' line 427: killed",
 "' + ' -> ' - ' line 447: killed",

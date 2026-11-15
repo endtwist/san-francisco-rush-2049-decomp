@@ -16,6 +16,10 @@
 
 u32 gc_ai_dacrate = 0, gc_ai_bitrate = 0;   /* host AI_DACRATE / AI_BITRATE */
 
+/* oracle hook (batch 16 lane A, docs/119): the ROM's two AI register stores, reported to the evidence
+ * oracle's mmiolog= (gamecore/ported/rt/oracle.c defines the strong symbol); a no-op everywhere else */
+__attribute__((weak)) void pp_mmio_note(u32 vaddr, u32 v) { (void)vaddr; (void)v; }
+
 /* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 s32 pp_osAiSetFrequency(u32 frequency)
 {
@@ -33,7 +37,9 @@ s32 pp_osAiSetFrequency(u32 frequency)
     if ((s32)bit > 16)
         bit = 16;
     gc_ai_dacrate = dac - 1;
+    pp_mmio_note(0xA4500010u, gc_ai_dacrate);   /* AI_DACRATE */
     gc_ai_bitrate = bit - 1;
+    pp_mmio_note(0xA4500014u, gc_ai_bitrate);   /* AI_BITRATE */
     return (s32)(pp_ld_s32(0x8002C368u) / (s32)dac);
 }
 

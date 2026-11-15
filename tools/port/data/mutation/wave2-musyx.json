@@ -2,7 +2,7 @@
 "__osContRamWrite": {
 "code_lines": 52,
 "equivalent": 2,
-"executed_lines": 51,
+"executed_lines": 52,
 "killed": 6,
 "log": [
 "' + ' -> ' - ' line 47: killed",
@@ -254,11 +254,20 @@
 "audio_interrupt_handler": {
 "code_lines": 109,
 "equivalent": 0,
-"executed_lines": 17,
-"killed": 0,
-"log": [],
-"mutants": 0,
-"sites_executed": 0,
+"executed_lines": 109,
+"killed": 6,
+"log": [
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 82: SURVIVED",
+"' >= ' -> ' > ' line 72: killed",
+"' + ' -> ' - ' line 42: killed",
+"'pp_ld_u8(' -> 'pp_ld_s8(' line 107: killed",
+"' < ' -> ' <= ' line 36: killed",
+"' < ' -> ' <= ' line 43: SURVIVED",
+"' < ' -> ' <= ' line 66: killed",
+"' < ' -> ' <= ' line 53: killed"
+],
+"mutants": 8,
+"sites_executed": 193,
 "sites_total": 193,
 "src": "gamecore/wave2/musyx/gen/audio_interrupt_handler.c",
 "src_sha": "859a82eec821f2045d8fb79234395fe87a18a418140db88f336b7bbe59f63b4c"
@@ -385,20 +394,20 @@
 "engine_sound_sync": {
 "code_lines": 78,
 "equivalent": 0,
-"executed_lines": 75,
-"killed": 4,
+"executed_lines": 78,
+"killed": 6,
 "log": [
 "' + ' -> ' - ' line 86: killed",
-"' < ' -> ' <= ' line 63: SURVIVED",
+"' < ' -> ' <= ' line 63: killed",
 "' + ' -> ' - ' line 62: killed",
 "' < ' -> ' <= ' line 89: SURVIVED",
 "' + ' -> ' - ' line 37: killed",
 "' < ' -> ' <= ' line 79: SURVIVED",
-"' < ' -> ' <= ' line 82: SURVIVED",
+"' < ' -> ' <= ' line 82: killed",
 "' + ' -> ' - ' line 75: killed"
 ],
 "mutants": 8,
-"sites_executed": 100,
+"sites_executed": 101,
 "sites_total": 101,
 "src": "gamecore/wave2/musyx/overrides/engine_sound_sync.c",
 "src_sha": "394698713779aa0796a1ab5200cf414f9276249f0e1b1c462629f1341c304742"
@@ -1537,6 +1546,20 @@
 "sites_total": 4,
 "src": "gamecore/wave2/musyx/gen/func_80014C18.c",
 "src_sha": "41f6180048bb6e6efbc5827ddde376c34e9c7e744d21d97d7cf144e6d018a5f2"
+},
+"func_80014C40": {
+"code_lines": 5,
+"equivalent": 0,
+"executed_lines": 5,
+"killed": 1,
+"log": [
+"' * ' -> ' + ' line 16: killed"
+],
+"mutants": 1,
+"sites_executed": 1,
+"sites_total": 1,
+"src": "gamecore/wave2/musyx/gen/func_80014C40.c",
+"src_sha": "c6bf360e8e65ca2df8f8575927df413b1c96772c415945f363f12822ca924598"
 },
 "func_80014C60": {
 "code_lines": 11,
@@ -3760,16 +3783,16 @@
 "code_lines": 32,
 "equivalent": 1,
 "executed_lines": 32,
-"killed": 3,
+"killed": 6,
 "log": [
-"' + ' -> ' - ' line 36: SURVIVED",
+"' + ' -> ' - ' line 36: killed",
 "' > ' -> ' >= ' line 25: SURVIVED",
-"' + ' -> ' - ' line 37: SURVIVED",
+"' + ' -> ' - ' line 37: killed",
 "'pp_ld_u8(' -> 'pp_ld_s8(' line 20: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 34: killed",
 "' + ' -> ' - ' line 27: killed",
 "' < ' -> ' <= ' line 18: killed",
-"' + ' -> ' - ' line 29: SURVIVED"
+"' + ' -> ' - ' line 29: killed"
 ],
 "mutants": 7,
 "sites_executed": 114,
@@ -7071,6 +7094,24 @@
 "src": "gamecore/wave2/musyx/gen/func_800F857C.c",
 "src_sha": "5d0cc9e48a975a70add751f072bde524bd1f68426d36f64918f39cfd6cfbda48"
 },
+"inflate_io_wait": {
+"code_lines": 25,
+"equivalent": 1,
+"executed_lines": 25,
+"killed": 3,
+"log": [
+"' + ' -> ' - ' line 34: killed",
+"' + ' -> ' - ' line 19: EQUIVALENT (identical object)",
+"' == ' -> ' != ' line 22: killed",
+"' + 0)' -> ' + 4)' line 19: SURVIVED",
+"' == ' -> ' != ' line 19: killed"
+],
+"mutants": 4,
+"sites_executed": 5,
+"sites_total": 5,
+"src": "gamecore/wave2/musyx/gen/inflate_io_wait.c",
+"src_sha": "28703e6d4f519ab5ad38ee5f251a2b96fd2a45318a57aa1f29aa91955e68044b"
+},
 "music_control": {
 "code_lines": 76,
 "equivalent": 2,
@@ -7112,6 +7153,26 @@
 "sites_total": 252,
 "src": "gamecore/wave2/musyx/gen/music_seq_load.c",
 "src_sha": "996c85f3666a341c70357c7e4127261658ea537e87d22689652de588fb786d91"
+},
+"osAiSetFrequency": {
+"code_lines": 20,
+"equivalent": 1,
+"executed_lines": 20,
+"killed": 4,
+"log": [
+"' - ' -> ' + ' line 39: killed",
+"' < ' -> ' <= ' line 29: SURVIVED",
+"' < ' -> ' <= ' line 34: killed",
+"' > ' -> ' >= ' line 37: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 30: SURVIVED",
+"' - ' -> ' + ' line 41: killed",
+"' + ' -> ' - ' line 32: killed"
+],
+"mutants": 6,
+"sites_executed": 7,
+"sites_total": 7,
+"src": "gamecore/wave2/musyx/overrides/osAiSetFrequency.c",
+"src_sha": "eeeb3ede4992c6b4bcafe8547125d5f179a8c6e7308cbe9a36f0aee86697f5bf"
 },
 "sound_bank_unload": {
 "code_lines": 60,

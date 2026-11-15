@@ -29,8 +29,24 @@
  *   regs=R:HEX,..  capture: perturb the target's entry registers (its real arguments)
  *   pregs=R:V,..   capture: seed the PARENT's entry registers / sp+N words
  *   stopat=ADDR:K  both sides stop at the K-th entry of ROM routine ADDR; RDRAM compared there
- *   inject=ADDR:V1:V2..  first N entries of ADDR (osRecvMesg) = "message Vi arrived", then stop
+ *   inject=ADDR:V1:V2..  first N entries of ADDR (osRecvMesg) = "message Vi arrived", then stop;
+ *                a value E = "queue still empty": that entry returns -1 and stores nothing (a NOBLOCK poll)
+ *   recvpatch=K:b|h|w:ADDR:VAL,..  applied (both sides) when the K-th injected message is delivered: the
+ *                result a DMA left in memory when its completion message arrives (SI / PI response bytes)
  *   ignore=ADDR:LEN,..   exclude RDRAM bytes holding the ADDRESS of a stack local
+ *   ret=REG      REF's result is read from REG (e.g. t1) instead of v0: a ROM routine with a
+ *                non-standard return register (inflate_io_wait 0x80004A10 returns in t1)
+ *   logcall=ADDR/N,..  every entry of ROM routine ADDR (on both sides; it then runs normally) appends
+ *                (ADDR, its first N argument words) to a call log in RDRAM (CALLLOG below), so the
+ *                8 MB compare also compares calls whose effect is outside RDRAM (osWritebackDCache)
+ *   stub=ADDR[/N][:V0],..  direct / entry lines: the ROM routine ADDR is replaced on both sides: it logs
+ *                (ADDR | 1, its first N argument words) into the call log and returns V0 (hex) at once
+ *                (a callee the oracle cannot run, e.g. a cartridge resource load; the callee is not under test)
+ *   mmiolog=1    every KSEG1 (hardware register) store of REF, and every pp_mmio_note() of CAND,
+ *                appends (address, value) to the same log: compares hardware-register writes
+ *   With inject= / stopat=: both sides stopping at the stop point pass (RDRAM compared there); both
+ *   returning normally (every injected message consumed, no further entry) pass on RDRAM + return
+ *   value as usual (batch 16 lane A); one side stopping and the other returning is a FAIL.
  *   os=1         libultra stub set active (as capos/diros/entryos)
  *
  * One differential: REF = the ROM machine code of NAME in mipsi; CAND = the
@@ -340,7 +356,63 @@ static char g_regs[512], g_pregs[512];
 #define ORACLE_MAX_IGN 64
 static uint32_t g_ign_a[ORACLE_MAX_IGN], g_ign_n[ORACLE_MAX_IGN]; static int g_nign;
 static uint32_t g_stop_addr; static int g_stop_k, g_stop_n, g_stopped;
-static uint32_t g_inj_v[32]; static int g_inj_n;
+#define MAXINJ 256                  /* batch 16 lane A: was 32 (a longer inject= list was cut silently) */
+static uint32_t g_inj_v[MAXINJ]; static int g_inj_n, g_inj_empty[MAXINJ];
+#define MAXRP 64
+static POp g_rp_op[MAXRP]; static int g_rp_k[MAXRP], g_nrp;  /* recvpatch=K:k:ADDR:VAL,.. */
+static void apply_ops(const POp *ops, int n);
+static int g_ret_reg = 2, g_ref_stopped;          /* ret=REG; REF reached the stop point */
+#define MAXLC 8
+static uint32_t g_lc_addr[MAXLC]; static int g_lc_n[MAXLC], g_nlc, g_mmiolog;
+/* call / MMIO log (logcall=, mmiolog=): 32-byte entries from CALLLOG, count word at CALLLOG - 4,
+ * in a page that is zero in every archived dump (the same page oracle_boot.c uses); a case whose
+ * dump has data there is skipped, never silently compared */
+#define CALLLOG 0x807FC000u
+#define CALLLOG_MAX 0x1FFu
+static void log_entry(uint32_t tag, const uint32_t *w, int n)
+{
+    uint32_t k = pp_ld_u32(CALLLOG - 4);
+    if (k >= CALLLOG_MAX) return;
+    uint32_t e = CALLLOG + 32u * k;
+    pp_st_u32(e, tag);
+    for (int i = 0; i < n && i < 7; i++) pp_st_u32(e + 4 + 4 * (uint32_t)i, w[i]);
+    pp_st_u32(CALLLOG - 4, k + 1);
+}
+static int log_page_clear(void)
+{
+    for (uint32_t a = CALLLOG - 4; a < CALLLOG + 32u * CALLLOG_MAX; a += 4) if (pp_ld_u32(a)) return 0;
+    return 1;
+}
+static int lc_hook(MipsCpu *c, uint32_t addr, void *u)
+{
+    int n = g_lc_n[(int)(intptr_t)u]; uint32_t w[7];
+    for (int i = 0; i < n && i < 7; i++)
+        w[i] = i < 4 ? (uint32_t)c->r[4 + i] : pp_ld_u32((uint32_t)c->r[29] + 16 + 4 * (uint32_t)(i - 4));
+    log_entry(addr, w, n);
+    return 0;                                     /* the routine itself still runs */
+}
+static uint32_t g_st_addr[MAXLC], g_st_v0[MAXLC]; static int g_st_n[MAXLC], g_nst;   /* stub=ADDR[/N][:V0],.. */
+static int st_hook(MipsCpu *c, uint32_t addr, void *u)
+{
+    int k = (int)(intptr_t)u, n = g_st_n[k]; uint32_t w[7];
+    for (int i = 0; i < n && i < 7; i++)
+        w[i] = i < 4 ? (uint32_t)c->r[4 + i] : pp_ld_u32((uint32_t)c->r[29] + 16 + 4 * (uint32_t)(i - 4));
+    log_entry(addr | 1u, w, n);
+    c->r[2] = SX(g_st_v0[k]); c->r[3] = 0;
+    return 1;                                     /* replaced: returns at once with v0 = V0 */
+}
+static int g_mmio_on;
+static void mmio_hook(uint32_t vaddr, int sz, uint32_t v)
+{
+    uint32_t w[2] = { (uint32_t)sz, v };
+    if (g_mmio_on) log_entry(vaddr, w, 2);
+}
+/* CAND side of mmiolog=: a port that models a hardware-register store calls this (weak no-op outside the oracle) */
+void pp_mmio_note(uint32_t vaddr, uint32_t v)
+{
+    uint32_t w[2] = { 4, v };
+    if (g_mmio_on) log_entry(vaddr, w, 2);
+}
 static uint32_t g_os_stubs[256]; static int g_nos;
 static uint32_t g_cap_addr[256]; static char g_cap_map[256][200]; static int g_ncap;
 
@@ -428,7 +500,13 @@ static void install_os_stubs(void) { for (int i = 0; i < g_nos; i++) mipsi_set_h
 static int stop_hook(MipsCpu *c, uint32_t addr, void *u)
 {
     (void)addr; (void)u;
+    for (int i = 0; i < g_nrp; i++)        /* recvpatch=: the hardware result that arrives with message K */
+        if (g_rp_k[i] == g_stop_n + 1 && g_stop_n < g_inj_n) apply_ops(&g_rp_op[i], 1);
     if (g_stop_n < g_inj_n) {          /* inject=: emulate a message arriving */
+        if (g_inj_empty[g_stop_n]) {   /* E: the queue is still empty (OS_MESG_NOBLOCK returns -1, nothing stored) */
+            c->r[2] = SX(0xFFFFFFFFu); g_stop_n++;
+            return 1;
+        }
         uint32_t a1 = (uint32_t)c->r[5];
         if (a1) pp_st_u32(a1, g_inj_v[g_stop_n]);
         c->r[2] = 0; g_stop_n++;
@@ -440,6 +518,10 @@ static int stop_hook(MipsCpu *c, uint32_t addr, void *u)
 static void stop_arm(void)
 {
     g_stop_n = 0; g_stopped = 0;
+    for (int i = 0; i < g_nlc; i++) mipsi_set_hook(g_lc_addr[i], lc_hook, (void *)(intptr_t)i);
+    for (int i = 0; i < g_nst; i++) mipsi_set_hook(g_st_addr[i], st_hook, (void *)(intptr_t)i);
+    g_mmio_on = g_mmiolog;
+    mipsi_mmio_wr_hook = g_mmiolog ? mmio_hook : NULL;
     if (g_stop_addr) mipsi_set_hook(g_stop_addr, stop_hook, NULL);
 }
 
@@ -522,16 +604,19 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
     int retok = 1;
     if (g_info->ret == 'i') {
         uint32_t m = g_info->rbits == 32 ? 0xFFFFFFFFu : ((1u << g_info->rbits) - 1);
-        retok = (((uint32_t)r->r[2] ^ cr.i) & m) == 0;
+        retok = (((uint32_t)r->r[g_ret_reg] ^ cr.i) & m) == 0;
     } else if (g_info->ret == 'f') { uint32_t v; memcpy(&v, &cr.f, 4); retok = r->f[0] == v;
         if (!retok && isnan(cr.f) && (r->f[0] & 0x7F800000u) == 0x7F800000u && (r->f[0] & 0x7FFFFFu)) { if (!ndiff) g_nanonly = 1; }
         else if (!retok) g_nanonly = 0; }
     else if (g_info->ret == 'd') { uint64_t u = (uint64_t)r->f[1] << 32 | r->f[0], v; memcpy(&v, &cr.d, 8); retok = u == v; }
     if (!retok && g_info->ret != 'f') g_nanonly = 0;
     if (g_stop_addr) {     /* stopped mid-function: no return value; both must stop */
-        retok = 1;
-        if (!c_stopped) { cfault = 1; snprintf(pp_fault_msg, sizeof pp_fault_msg, "CAND returned before stopat"); }
+        if (c_stopped && g_ref_stopped) retok = 1;
+        else if (!c_stopped && g_ref_stopped) { cfault = 1; snprintf(pp_fault_msg, sizeof pp_fault_msg, "CAND returned before stopat"); }
+        else if (c_stopped && !g_ref_stopped) { cfault = 1; snprintf(pp_fault_msg, sizeof pp_fault_msg, "CAND stopped at stopat, REF returned"); }
+        /* neither stopped: both returned normally after the injected messages: RDRAM + return compared */
     }
+    g_mmio_on = 0; mipsi_mmio_wr_hook = NULL;
     if (g_ddump && ndiff) {
         int shown = 0;
         printf("    sp %08X diffs (addr snap/REF/CAND):", sp);
@@ -554,7 +639,7 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
         printf("\n");
     }
     if (g_ddump && !retok)
-        printf("    ret REF v0=%08X f0=%08X  CAND i=%08X\n", (uint32_t)r->r[2], r->f[0], cr.i);
+        printf("    ret REF r%d=%08X f0=%08X  CAND i=%08X\n", g_ret_reg, (uint32_t)r->r[g_ret_reg], r->f[0], cr.i);
     *ndiff_out = ndiff; *first_out = first; *cfault_out = cfault; *retok_out = retok;
     return !cfault && ndiff == 0 && retok;
 }
@@ -577,7 +662,7 @@ static void note_evidence(FnStat *s, long written, const MipsCpu *r, int has_ret
     uint64_t v;
     if (g_info->ret == 'i') {
         uint32_t m = g_info->rbits == 32 ? 0xFFFFFFFFu : ((1u << g_info->rbits) - 1);
-        v = (uint32_t)r->r[2] & m;
+        v = (uint32_t)r->r[g_ret_reg] & m;
     } else if (g_info->ret == 'f') v = r->f[0];
     else v = (uint64_t)r->f[1] << 32 | r->f[0];
     if (s->nret == 0) s->ret0 = v; else if (v != s->ret0) s->ret_varies = 1;
@@ -662,6 +747,8 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
         free(covtmp);
     }
     int ref_stopped = g_stopped;
+    g_ref_stopped = ref_stopped;
+    g_mmio_on = 0; mipsi_mmio_wr_hook = NULL;
     if (g_stop_addr && ref_stopped) rr = 0;
     memcpy(g_ref, mipsi_mem, PP_MEM_SIZE);
     long changed = 0;
@@ -681,13 +768,13 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
         for (uint32_t i = 0; i < PP_MEM_SIZE; i++)
             if (g_ref[i] != g_snap[i] && (i < GC_RDRAM_SIZE ? !ignored(i) : (i >= g_cmp_lo && i < g_cmp_hi))) {
                 h = (h ^ i) * 1099511628211ull; h = (h ^ g_ref[i]) * 1099511628211ull; }
-        if (g_info->ret == 'i') h = (h ^ (uint32_t)r.r[2]) * 1099511628211ull;
+        if (g_info->ret == 'i') h = (h ^ (uint32_t)r.r[g_ret_reg]) * 1099511628211ull;
         else if (g_info->ret == 'f' || g_info->ret == 'd') h = (h ^ r.f[0] ^ (g_info->ret == 'd' ? r.f[1] : 0)) * 1099511628211ull;
         g_sigh = h;
     }
     unsigned long ref_mmio = mipsi_mmio_n;
     /* REF return value for -S (harvest10 feed: distinct return values are evidence) */
-    unsigned long long ref_ret = g_info->ret == 'i' ? (unsigned long long)((uint32_t)r.r[2] & (g_info->rbits == 32 ? 0xFFFFFFFFu : ((1u << g_info->rbits) - 1)))
+    unsigned long long ref_ret = g_info->ret == 'i' ? (unsigned long long)((uint32_t)r.r[g_ret_reg] & (g_info->rbits == 32 ? 0xFFFFFFFFu : ((1u << g_info->rbits) - 1)))
                                : g_info->ret == 'f' ? (unsigned long long)r.f[0]
                                : g_info->ret == 'd' ? ((unsigned long long)r.f[1] << 32 | r.f[0]) : 0ull;
     pp_prefer_ports = 0;
@@ -704,7 +791,7 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
         memcpy(mipsi_mem, g_snap, PP_MEM_SIZE);
         return;
     }
-    note_evidence(s, changed, &r, !g_stop_addr);
+    note_evidence(s, changed, &r, !(g_stop_addr && ref_stopped));
     g_changed_total += changed;
     if (ok) g_pass++; else g_fail++;
     if (!ok && g_exitfirst) { printf("FAIL ported oracle: first failing differential (-X) %s\n", what); fflush(stdout); exit(1); }
@@ -1073,13 +1160,47 @@ int main(int argc, char **argv)
         if (!g_argmap[0])
             for (int k = 0; k < g_ncap; k++) if (g_cap_addr[k] == g_info->addr) { snprintf(g_argmap, sizeof g_argmap, "%s", g_cap_map[k]); break; }
         opt(line, "regs=", g_regs, sizeof g_regs);
+        {   /* ret= / logcall= / mmiolog= (batch 16 lane A, docs/119) */
+            char b[512];
+            g_ret_reg = 2;
+            if (opt(line, "ret=", b, sizeof b)) { int rg = gpr_index(b); if (rg <= 0) { fprintf(stderr, "oracle: bad ret=%s line %d\n", b, g_lineno); exit(2); } g_ret_reg = rg; }
+            g_nlc = 0;
+            if (opt(line, "logcall=", b, sizeof b)) { char *sv = NULL;
+                for (char *t = strtok_r(b, ",", &sv); t && g_nlc < MAXLC; t = strtok_r(NULL, ",", &sv)) {
+                    g_lc_addr[g_nlc] = (uint32_t)strtoul(t, 0, 16) | 0x80000000u;
+                    char *sl = strchr(t, '/'); g_lc_n[g_nlc++] = sl ? atoi(sl + 1) : 4; } }
+            g_nst = 0;
+            if (opt(line, "stub=", b, sizeof b)) { char *sv = NULL;
+                for (char *t = strtok_r(b, ",", &sv); t && g_nst < MAXLC; t = strtok_r(NULL, ",", &sv)) {
+                    char *e = NULL;
+                    g_st_addr[g_nst] = (uint32_t)strtoul(t, &e, 16) | 0x80000000u;
+                    g_st_n[g_nst] = 0; g_st_v0[g_nst] = 0;
+                    if (*e == '/') g_st_n[g_nst] = (int)strtol(e + 1, &e, 10);
+                    if (*e == ':') g_st_v0[g_nst] = (uint32_t)strtoul(e + 1, 0, 16);
+                    g_nst++; } }
+            g_mmiolog = opt(line, "mmiolog=", b, sizeof b) && atoi(b) != 0;
+            g_nrp = 0;
+            if (opt(line, "recvpatch=", b, sizeof b)) { char *sv = NULL;
+                for (char *t = strtok_r(b, ",", &sv); t; t = strtok_r(NULL, ",", &sv)) {
+                    char k; unsigned kk, a, v;
+                    if (sscanf(t, "%u:%c:%x:%x", &kk, &k, &a, &v) != 4 || !strchr("bhw", k) || g_nrp >= MAXRP) {
+                        fprintf(stderr, "oracle: bad recvpatch= op '%s' line %d\n", t, g_lineno); exit(2); }
+                    g_rp_k[g_nrp] = (int)kk; g_rp_op[g_nrp].k = k; g_rp_op[g_nrp].a = a; g_rp_op[g_nrp].v = v; g_nrp++; } }
+            if ((g_nlc || g_nst || g_mmiolog) && !log_page_clear()) {
+                g_stat[si].skipped++; skipped++;
+                printf("SKIP line %d: call-log page 0x%08X.. not zero in this dump\n", g_lineno, CALLLOG);
+                mipsi_clear_hooks(); continue;
+            }
+        }
         opt(line, "pregs=", g_pregs, sizeof g_pregs);
-        { char b[512]; g_stop_addr = 0; g_stop_k = 1; g_inj_n = 0;
+        { char b[4096]; g_stop_addr = 0; g_stop_k = 1; g_inj_n = 0;
           if (opt(line, "stopat=", b, sizeof b)) sscanf(b, "%x:%d", &g_stop_addr, &g_stop_k);
           if (opt(line, "inject=", b, sizeof b)) { char *sv = NULL;
             char *t = strtok_r(b, ":", &sv); if (t) g_stop_addr = (uint32_t)strtoul(t, 0, 16);
             g_stop_k = 1;
-            while ((t = strtok_r(NULL, ":", &sv)) && g_inj_n < 32) g_inj_v[g_inj_n++] = (uint32_t)strtoul(t, 0, 16); }
+            while ((t = strtok_r(NULL, ":", &sv)) && g_inj_n < MAXINJ) {
+                g_inj_empty[g_inj_n] = !strcmp(t, "E");          /* E: this receive finds the queue empty (-1) */
+                g_inj_v[g_inj_n] = g_inj_empty[g_inj_n] ? 0 : (uint32_t)strtoul(t, 0, 16); g_inj_n++; } }
           g_nign = 0;
           { static char ib[ORACLE_MAX_IGN * 24];
             if (opt(line, "ignore=", ib, sizeof ib)) { char *sv = NULL;
