@@ -1,0 +1,65 @@
+{
+ "compile_commands_sha256": "7d3085a13a9a8d93eeab4024af30a2dd24dda524e6692867b4065bf1ebeee3cd",
+ "files": 7,
+ "gate": {
+  "changed_files": 7,
+  "orig": "gamecore",
+  "passes_kept": {
+   "ported/gen/game_loop/championship_standings.c": "casts,parens,hexfloat"
+  },
+  "results": {
+   "DIFFERENT->subset": 1,
+   "identical": 6
+  }
+ },
+ "llvm_prefix": "/opt/homebrew/Cellar/llvm/23.1.1",
+ "llvm_version": "Homebrew clang version 23.1.1",
+ "output_tree_sha256": "3419119f4529775059a430ad57b2baa86c514cec80f490a687cf3e62415f8a14",
+ "passes": [
+  "stmtexpr",
+  "casts",
+  "parens",
+  "hexfloat"
+ ],
+ "per_file": {
+  "ported/gen/camera/viewport_scale.c": {
+   "in": "10d03d6d14216298d68c8338f5cd9cbe39eeb6e439e0e21534aabae7fcca4eca",
+   "out": "73dc2a3d59dde3cc924b3ceff1555f8171e5226b797d6a2bd90d7bab27febe89"
+  },
+  "ported/gen/game_loop/championship_standings.c": {
+   "in": "ff0921926fdaf88c06e4d2bb2544f41797906c840e0e4310d301de3f03e8357c",
+   "out": "4cfbfa8ffec265a9e57aa6f59231782c524fb6225aff8890003aef495740362a"
+  },
+  "ported/gen/physics/physics_friction_apply.c": {
+   "in": "a5489c8dad2b882cc58bd6b787ea98581c579ebce90f6aeacdbe32b4cb6e1a68",
+   "out": "56485a2b0f1b147f798fe5b2302a11260a22c093a8707aa5ab3ee3c3b183dd4c"
+  },
+  "ported/gen/render/func_8008A46C.c": {
+   "in": "8c81ec0805c2e12d777ce75f48a98fbb02a19050b59868467e5a29e186b9a196",
+   "out": "e742fb0ac6495b4c7fbbe538c3d8cbfd9b89783d9ffaab6051866fe4ed4f9e49"
+  },
+  "race/drone_catchup.c": {
+   "in": "f1dc23cbc3f72f87342542237ac4054c0cc86be01b2d1ee9b52079e0d5ea34ac",
+   "out": "ab911a8fc3d2b32e5c32d68b752c991c562a0d5cfb63f876a3de42caabf04537"
+  },
+  "wave2/musyx/gen/audio_bus_mix.c": {
+   "in": "fefea64b30a8fe0defc242b807058402a229d76e5db0379a9db9cba52deae6b4",
+   "out": "c1277a79c49986f8e2cdc7631bb623a22ab804d0f07b5906f241a91fbe62d2fa"
+  },
+  "wave2/ui/overrides/func_800E7038.c": {
+   "in": "5f895b55311e69978e1f9166a566d7c06121388da376b6b408a841d0a74039f6",
+   "out": "78c35fd522c9b9668f3e0bb58a8c7088ce33bb38aed1384abad26e7323d1dd17"
+  }
+ },
+ "rename_tsv_sha256": null,
+ "resource_dir": "/opt/homebrew/Cellar/llvm/23.1.1/lib/clang/23",
+ "status": {
+  "rewritten": 7
+ },
+ "sysroot": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+ "tool": "tools/refactor/rush-rewrite",
+ "tool_binary_sha256": "fdb7d148ac2d759e49f98d9886fa53e010cd591df626430e6773910145a62188",
+ "tool_commit": "dbeaa189bcb837ef43741ad24a36025f6dda29aa",
+ "tool_source_dirty": false,
+ "tool_source_sha256": "f22452016717580b121a595b56740cd178aa833dc3725ab9638e5c837c97ce57"
+}

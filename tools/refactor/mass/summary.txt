@@ -1,0 +1,11 @@
+orig      d53ab14bfe4f6f23e6943e03560811b69bcbaf3753e393cf13f94ddb8dd1f90e
+ungated   46b0356cd953b0d1adc4ae5525733dc7312ebce6d0f99a5dbbb3df4a71ee3884
+A (-j 8)  9f5b4efb749e4034d0558bafa8cffd55a13d53a4f9f6102e92504eb261fd18f1
+B (-j 3)  9f5b4efb749e4034d0558bafa8cffd55a13d53a4f9f6102e92504eb261fd18f1
+idem1     46b0356cd953b0d1adc4ae5525733dc7312ebce6d0f99a5dbbb3df4a71ee3884   (tool on ungated output; must equal ungated)
+idem2     9f5b4efb749e4034d0558bafa8cffd55a13d53a4f9f6102e92504eb261fd18f1   (gated pipeline on A; must equal A)
+manifest output_tree_sha256: A e747a93f0079dc0654d963e2c53aa5c45aebefae4b0fb18cc38852300ed8ee29 B e747a93f0079dc0654d963e2c53aa5c45aebefae4b0fb18cc38852300ed8ee29
+report.tsv A == B
+gate.tsv A == B
+ungated objcmp: objcmp: 1583 files {"DIFFERENT": 18, "identical": 1565}, warning count changed in 0
+gated objcmp:   objcmp: 1583 files {"identical": 1583}, warning count changed in 0

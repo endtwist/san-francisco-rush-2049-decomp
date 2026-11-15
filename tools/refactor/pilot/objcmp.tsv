@@ -1,0 +1,8 @@
+file	result	warnings_orig	warnings_new	detail
+ported/gen/camera/viewport_scale.c	identical	0	0	
+ported/gen/game_loop/championship_standings.c	identical	0	0	
+ported/gen/physics/physics_friction_apply.c	identical	0	0	
+ported/gen/render/func_8008A46C.c	identical	0	0	
+race/drone_catchup.c	identical	0	0	
+wave2/musyx/gen/audio_bus_mix.c	identical	0	0	
+wave2/ui/overrides/func_800E7038.c	identical	0	0	

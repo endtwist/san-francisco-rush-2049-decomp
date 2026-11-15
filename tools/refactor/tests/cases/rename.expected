@@ -1,0 +1,21 @@
+/* rename pass (driven by rename.tsv) */
+#include "pp_rt.h"
+
+static void controller_axis_scale(s32 v);
+void controller_poll_entry(void);
+s32 poll_counter;
+
+static void controller_axis_scale(s32 v)
+{
+    s32 sum = v + 1;          /* local `x` here is renamed (scope pp_func_800C9590) */
+    poll_counter += sum;
+}
+
+void controller_poll_entry(void)
+{
+    s32 x = 3;              /* this `x` is another function's: not renamed */
+    controller_axis_scale(x);
+    controller_axis_scale(poll_counter);
+    /* strings and comments are not code: "pp_func_800C9590" stays */
+    pp_fault("pp_func_800C9590", 0);
+}

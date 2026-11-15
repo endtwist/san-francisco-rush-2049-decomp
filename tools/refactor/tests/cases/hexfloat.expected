@@ -1,0 +1,17 @@
+/* hexfloat pass: shortest decimal with the identical bit pattern */
+#include "pp_rt.h"
+
+f32 hexf(f32 x)
+{
+    f32 a = 1.0f;     /* 1.0f */
+    f32 b = 0.0f;                 /* 0.0f */
+    f32 c = 0.1f;     /* 0.1f */
+    f32 d = 1.0e-45f;   /* smallest float denormal */
+    f32 e = 3.4028235e38f;   /* FLT_MAX */
+    f32 g = -3.0f;    /* -3.0f */
+    f64 h = 0.1;      /* 0.1 (double) */
+    f64 k = 1.0000000000000002;      /* 1 + 2^-52 */
+    f32 m = 1.0f;     /* rounds to 1.0f + ulp?: decided by APFloat */
+    f64 n = 1.663791412799551e30;                /* large */
+    return a + b + c + d + e + g + (f32)h + (f32)k + m + (f32)n + x;
+}
