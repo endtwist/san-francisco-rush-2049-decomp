@@ -914,20 +914,20 @@
 "func_80106874": {
 "code_lines": 100,
 "equivalent": 0,
-"executed_lines": 57,
-"killed": 2,
+"executed_lines": 100,
+"killed": 7,
 "log": [
-"' != ' -> ' == ' line 87: SURVIVED",
+"' != ' -> ' == ' line 87: killed",
+"' + ' -> ' - ' line 106: killed",
 "' + ' -> ' - ' line 95: killed",
-"' == ' -> ' != ' line 67: SURVIVED",
-"' + ' -> ' - ' line 96: SURVIVED",
-"' + ' -> ' - ' line 37: killed",
-"' + ' -> ' - ' line 52: SURVIVED",
-"' >= ' -> ' > ' line 46: SURVIVED",
-"' < ' -> ' <= ' line 98: SURVIVED"
+"' + ' -> ' - ' line 80: killed",
+"' * ' -> ' + ' line 69: killed",
+"' + ' -> ' - ' line 72: killed",
+"' + ' -> ' - ' line 73: killed",
+"' + ' -> ' - ' line 104: SURVIVED"
 ],
 "mutants": 8,
-"sites_executed": 23,
+"sites_executed": 55,
 "sites_total": 55,
 "src": "gamecore/wave2/loop/gen/func_80106874.c",
 "src_sha": "a17645052e1040d2e381d6022f688c228cdbd994a298239a5e6e9dab2b23fb68"
@@ -956,10 +956,10 @@
 "func_80108F40": {
 "code_lines": 64,
 "equivalent": 1,
-"executed_lines": 51,
-"killed": 4,
+"executed_lines": 60,
+"killed": 5,
 "log": [
-"' + ' -> ' - ' line 81: SURVIVED",
+"' + ' -> ' - ' line 81: killed",
 "' + ' -> ' - ' line 84: SURVIVED",
 "' + ' -> ' - ' line 64: killed",
 "' + ' -> ' - ' line 62: killed",
@@ -969,7 +969,7 @@
 "' + ' -> ' - ' line 47: killed"
 ],
 "mutants": 7,
-"sites_executed": 181,
+"sites_executed": 195,
 "sites_total": 197,
 "src": "gamecore/wave2/loop/gen/func_80108F40.c",
 "src_sha": "345d48005fc087e57f1bc35e67d75eaae11850f2c705be6d24b342dd17868aaf"
