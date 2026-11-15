@@ -12,3 +12,5 @@ capture func_8009D45C ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 8009F058
 capture func_8009D45C ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 8009F058 1 1 patch=w:803B03A0:C5000000  # b15g killgen const: kills ' <= ' -> ' < ' line 45
 direct scene_chain_visible ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_3700.bin.gz 0x80133094 0x00000000 patch=h:801330AC:120  # b15g killgen read: kills ' + ' -> ' - ' line 23
 direct scene_chain_visible ${ROOT}/gamecore/ported/coverage/3/fixtures/race_attract_full_3700.bin.gz 0x80133094 0x00000000 patch=h:801330AC:8121  # b15g killgen read: kills ' + ' -> ' - ' line 23
+capture func_800B9338 ${ROOT}/gamecore/ported/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800B93A8 1 3 patch=h:80151CEA:1  # b15g killgen read: kills ' + ' -> ' - ' line 16, ' + ' -> ' - ' line 18
+capture func_800B9338 ${ROOT}/gamecore/ported/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800B93A8 1 3 patch=h:80151CEA:7FFF  # b15g killgen read2: kills ' + ' -> ' - ' line 16, ' + ' -> ' - ' line 18

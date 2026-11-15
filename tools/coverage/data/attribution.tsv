@@ -61,4 +61,4 @@ addr	image	entered	entered_calls	dead	running	running_file	running_class	running
 0x800C55E4	game	False	0	False	battle_kill_credit	gamecore/ported/hand/battle_adapters.c	V3	lane:docs/068-battle-completion.md:383	V3	lane:docs/068-battle-completion.md:383	False	wave1:effect_cleanup V1 kill 2/2	4/4	-
 0x800D169C	game	False	0	False	race_route_progress	gamecore/ported/hand/race_adapters.c	V3	lane:gamecore/race/STATUS.md:32	V3	lane:gamecore/race/STATUS.md:32	False	wave1:func_800D169C V2 kill 3/6	8/8	-
 0x800F7E70	game	False	0	True	battle_score_reset	gamecore/ported/hand/battle_adapters.c	V3	lane:docs/068-battle-completion.md:382	NOMUT	report:wave1	False	wave1:audio_update_c NOMUT kill -	3/3	-
-0x8010C7F4	game	False	0	False	battle_mine_trigger	gamecore/ported/hand/battle_adapters.c	V2	lane:gamecore/battle/STATUS.md:45 (V2 per docs/068 sec. 8)	V2	lane:gamecore/battle/STATUS.md:45 (V2 per docs/068 sec. 8)	False	wave1:func_8010C7F4 V1 kill 5/8	40/40	-
+0x8010C7F4	game	False	0	False	battle_mine_trigger	gamecore/ported/hand/battle_adapters.c	V3	lane:docs/068-battle-completion.md:384	V3	lane:docs/068-battle-completion.md:384	False	wave1:func_8010C7F4 V1 kill 5/8	40/40	-
