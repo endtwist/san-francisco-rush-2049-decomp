@@ -1520,7 +1520,7 @@ game	0x800D6E00	func_800D6E00	V3	report:wave1	29	-	counter
 game	0x800D6E74	func_800D6E74	EMPTY	report:wave1	0	a	-
 game	0x800D6E7C	drone_collision_avoid	V3	report:wave2/vehicle	1	-	counter
 game	0x800D71D0	drone_pathfind_main	V3	report:wave2/vehicle	1	-	counter
-game	0x800D7634	func_800D7634	V1	report:wave2/loop	1311	-	counter
+game	0x800D7634	func_800D7634	V3	report:wave2/loop	1311	-	counter
 game	0x800D7D40	fe_mainui_clear	V3	lane:docs/076-select-track-car-select.md:303	80	-	counter
 game	0x800D7DC4	fe_mainui_close	V3	lane:docs/076-select-track-car-select.md:304	20	-	counter
 game	0x800D7E88	drone_target_update	V3	report:wave2/vehicle	46	-	counter
@@ -1537,7 +1537,7 @@ game	0x800DA2C0	func_800DA2C0	V3	report:wave2/world	1936	-	counter
 game	0x800DABCC	func_800DABCC	EMPTY	report:wave1	0	a	-
 game	0x800DABD4	func_800DABD4	EMPTY	report:wave1	0	a	-
 game	0x800DABDC	replay_save_prompt	V1	report:wave2/ui	2	-	counter
-game	0x800DB1E0	func_800DB1E0	V1	report:wave2/loop	1936	-	counter
+game	0x800DB1E0	func_800DB1E0	V3	report:wave2/loop	1936	-	counter
 game	0x800DB758	continue_prompt	V3	report:wave1	0	a	-
 game	0x800DB7B4	object_type7_create_alt	V3	report:wave1	0	a	-
 game	0x800DB81C	RaceStateMachine_Update	V3	report:wave2/loop	85068	-	counter
@@ -1703,9 +1703,9 @@ game	0x800F0F44	func_800F0F44	V3	report:wave2/loop	0	-	-
 game	0x800F1114	func_800F1114	V3	report:wave1	15	-	counter
 game	0x800F1210	func_800F1210	V3	report:wave2/loop	35	-	counter
 game	0x800F1928	func_800F1928	EMPTY	report:wave1	0	a	-
-game	0x800F1930	func_800F1930	V1	report:wave2/loop	0	-	-
+game	0x800F1930	func_800F1930	V3	report:wave2/loop	0	-	-
 game	0x800F1D04	func_800F1D04	V3	report:wave1	8	-	counter
-game	0x800F207C	func_800F207C	V1	report:wave2/loop	8546	-	counter
+game	0x800F207C	func_800F207C	V3	report:wave2/loop	8546	-	counter
 game	0x800F2710	func_800F2710	EMPTY	report:wave1	0	a	-
 game	0x800F2718	func_800F2718	V3	report:wave1	0	-	-
 game	0x800F2888	func_800F2888	V3	report:wave1	12	-	counter
@@ -1714,7 +1714,7 @@ game	0x800F34D0	func_800F34D0	EMPTY	report:wave1	0	a	-
 game	0x800F34D8	net_session_update	V3	report:wave1	4	-	counter
 game	0x800F42C8	func_800F42C8	V3	report:wave1	1	-	counter
 game	0x800F43B8	func_800F43B8	V3	report:wave1	0	-	-
-game	0x800F45F8	func_800F45F8	V1	report:wave2/loop	1	-	counter
+game	0x800F45F8	func_800F45F8	V3	report:wave2/loop	1	-	counter
 game	0x800F497C	graphics_chunk	V3	report:wave2/world	1	-	counter
 game	0x800F4B8C	graphics_chunk_b	V3	report:wave1	0	-	-
 game	0x800F4D94	audio_update_a	V3	report:wave1	2	-	counter

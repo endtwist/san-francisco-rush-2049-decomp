@@ -531,5 +531,6 @@ const PPPortInfo *const boot_frontend_entries[] = { &fe_8039842C, &fe_80397FFC, 
 
 void boot_frontend_install(void)
 {
-    for (int i = 0; boot_frontend_entries[i]; i++) boot_overlay_add(boot_frontend_entries[i], 1);
+    for (int i = 0; boot_frontend_entries[i]; i++)
+        boot_overlay_add_from(boot_frontend_entries[i], 1, "gamecore/boot/boot_frontend.c boot_frontend_entries");
 }

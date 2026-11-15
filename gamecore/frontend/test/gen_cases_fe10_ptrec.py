@@ -376,6 +376,11 @@ for _cap in ('fe15/pakcreate/cap/func_800CD104_0', 'misc/misc_pakload/cap/func_8
     def _gncase(cap, args, pokes, stubs, note):
         _gncase0(cap, args, (_IMG if stubs is _ok else []) + pokes, stubs, note)
     _gncase(_cap, [0, 0x803BAC98], [], _ok, 'typed name AABC, new note')
+    # cleanup lane C4 (docs/125): the same with the profile initialiser 0x800CCCCC run (not stubbed) on both sides. Its
+    # input is implicit (s5 = the note's slot 0x8013C128 + 64 c + 4 n, IPA map `800CCCCC s5`); the port called it with no
+    # argument (the stub above hid that), so production's port of 0x800CCCCC read slot 0 and faulted (tools/coverage/
+    # sessions/pakcreate.txt in the runner). This line failed before the fix (C side: bad address 0) and passes after.
+    _gncase0(_cap, [0, 0x803BAC98], _IMG, [s for s in _ok if s != '800CCCCC'], 'typed name AABC, new note, 0x800CCCCC run')
     for _t in (b'Z09.:!', b'@*-=\' ', b'az{`/\x7f', b'\x80\xff[]#~', b'Q', b'', b'ABCDEFGH', b'0', b'\x41\x5a\x5b\x40\x30\x39'):
         _gncase(_cap, [0, 0x803BAC98], _strpokes(0x803BAC98, _t, 9), _ok, 'typed name %r' % _t)
     # same-name notes already on controller 0's list: retries (names of tries 0..k-1, extension 'P')

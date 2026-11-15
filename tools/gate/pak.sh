@@ -18,6 +18,8 @@
 #      hotplug  pulls / re-inserts / Rumble Pak swaps in a race and at pause: a re-init after every insert,
 #               osMotorInit = 0 after the swap to the Rumble Pak
 #      ghost    a whole ghost race with a pak in controller 1 to the results (0x800000), 0 stubs
+#      create   CREATE PLAYER on a fresh pak (cleanup lane C4, docs/125): the player note is created (osPfsAllocateFile 1
+#               x = 0 through the note open / create 0x800A2D4C) and written; the image then holds exactly 1 note
 #    Known game-code gaps (not this gate's subject) are allowed as stubs: voice_stop 0x800B438C and the pause
 #    menu's RUMBLE PAK handler 0x8010BC84. Every pak image a session leaves must pass mpk_check.py.
 # Logs: $GC_BUILD_DIR/gate/pak/. Exit 0 iff every step passed.
@@ -63,6 +65,7 @@ run boot2 2500
 run rumble 6000
 run hotplug 8000
 run ghost 60000
+run create 4000
 python3 - "$OUT" > "$OUT/verdict.txt" <<'EOF'
 import re, sys, os
 out = sys.argv[1]
@@ -104,6 +107,12 @@ log, pfs = load('ghost'); e = common('ghost', log)
 if 'state=0x00800000' not in log: e.append('results (0x800000) not reached')
 if re.search(r'^STUB', log, re.M): e.append('stubs')
 res['ghost'] = (e, 'ghost race to the results with a pak')
+log, pfs = load('create'); e = common('create', log)
+na, nw = len(calls(pfs, 'osPfsAllocateFile', 0)), len(calls(pfs, 'osPfsReadWriteFile', 0))
+if na != 1 or len(calls(pfs, 'osPfsAllocateFile')) != 1: e.append('osPfsAllocateFile %d (= 0: %d), 1 expected' % (len(calls(pfs, 'osPfsAllocateFile')), na))
+if nw < 1: e.append('the note was never written')
+if re.search(r'^STUB', log, re.M): e.append('stubs')
+res['create'] = (e, 'player note created (osPfsAllocateFile 1, osPfsReadWriteFile %d)' % nw)
 bad = 0
 for n, (e, what) in res.items():
     print('%s  %s: %s%s' % ('FAIL' if e else 'PASS', n, what, ('; ' + '; '.join(e)) if e else ''))
@@ -113,6 +122,8 @@ EOF
 vrc=$?
 while read -r l; do case "$l" in PASS*) ok "${l#PASS  }";; FAIL*) bad "${l#FAIL  }";; esac; done < "$OUT/verdict.txt"
 [ $vrc = 0 ] || [ -s "$OUT/verdict.txt" ] || bad "session verdict did not run"
+if python3 "$ROOT/tools/gate/mpk_check.py" "$OUT/create.p1.mpk" --expect-notes 1 > "$OUT/mpk_create.log" 2>&1; then ok "create image: 1 note"
+else bad "create image: 1 note expected (see $OUT/mpk_create.log)"; fi
 imgs=$(ls "$OUT"/*.mpk 2>/dev/null)
 if [ -n "$imgs" ] && python3 "$ROOT/tools/gate/mpk_check.py" $imgs > "$OUT/mpk_sessions.log" 2>&1; then ok "session images: mpk_check ($(echo $imgs | wc -w | tr -d ' ') images)"
 else bad "session images: mpk_check (see $OUT/mpk_sessions.log)"; fi

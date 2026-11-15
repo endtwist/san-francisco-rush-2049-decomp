@@ -179,6 +179,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x800E847C	wave2/loop	func_800E847C	7/8	8	0	643	673	1.2	8 sampled of 643 executed sites = 1.2 % (< 5 %)	running	True	True	False
 0x800EA3F4	wave1	func_800EA3F4	7/8	8	0	972	1090	0.8	8 sampled of 972 executed sites = 0.8 % (< 5 %)	running	True	True	False
 0x800EC2F8	wave1	race_init	7/8	8	0	412	422	1.9	8 sampled of 412 executed sites = 1.9 % (< 5 %)	shadowed:race_init	False	True	False
+0x800F207C	wave2/loop	func_800F207C	8/8	8	0	311	311	2.6	8 sampled of 311 executed sites = 2.6 % (< 5 %)	running	True	True	False
 0x800F56E0	wave1	func_800F56E0	8/8	8	0	248	279	3.2	8 sampled of 248 executed sites = 3.2 % (< 5 %)	running	True	True	False
 0x8010AEAC	wave2/ui	func_8010AEAC	7/8	8	0	231	238	3.5	8 sampled of 231 executed sites = 3.5 % (< 5 %)	running	True	True	False
 0x800105C4	wave2/musyx	func_800105C4	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	True

@@ -165,6 +165,12 @@ addr	name	sig	ret	origin	tier
 0x800A1DD4	func_800A1DD4	iiii	v	h	hand
 0x8039A24C	fe_pak_box_cb	i	i	A	hand
 0x803A6F2C	fe_pak_draw_delete		v	A	hand
+0x800A1F18	track_data_decompress	ii	i	h	hand
+0x800DE20C	save_settings	iiiiiii	v	h	hand
+0x800CD104	func_800CD104	ii	i	h	hand
+0x800CC040	func_800CC040	iiii	i	h	hand
+0x800A2D4C	track_process_main	iiiiii	i	h	hand
+0x800C7818	draw_speedometer	ii	i	h	hand
 0x80393B3C	fe_rec_setup		v	A	hand
 0x80393004	fe_rec_rows		v	A	hand
 0x80394058	fe_rec_screen		v	A	hand

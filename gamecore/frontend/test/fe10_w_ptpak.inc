@@ -23,3 +23,6 @@ R(ghostsave, return run_entry(fe10_ptpak_entries, 0x800CC040u, a))
 /* batch 15 final lane F (docs/116) */
 R(pakboxcb, return run_entry(fe10_ptpak_entries, 0x8039A24Cu, a))
 R(pakdel, return run_entry(fe10_ptpak_entries, 0x803A6F2Cu, a))
+/* cleanup lane C4 (docs/125) */
+R(tpm, return run_entry(fe10_ptpak_entries, 0x800A2D4Cu, a))
+R(dsp, return run_entry(fe10_ptpak_entries, 0x800C7818u, a))

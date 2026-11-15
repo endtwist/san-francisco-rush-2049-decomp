@@ -59,7 +59,7 @@
  *   record byte 0x8014A250 + 0x808 p + 0x640 set; else a new explosion from 0x80090284 linked on 0x801391F0.
  * 0x80001E58 apply_display_mode: osViSetMode (*0x8002EBFC).
  *
- * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode,pakdnext,pakdmark,paktdd,saveset,ghostnew,ghostsave,pakboxcb,pakdel ; funcs: ghost_record_save_port,pak_dirty_next_port,pak_dirty_mark_port,track_data_decompress_port,save_settings_port,ghost_note_create_port,fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,fe_pak_box_cb,fe_pak_draw_delete,sfx,cprint,spdh_y,list_find,msg_panel */
+ * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode,pakdnext,pakdmark,paktdd,saveset,ghostnew,ghostsave,pakboxcb,pakdel,tpm,dsp ; funcs: ghost_record_save_port,pak_dirty_next_port,pak_dirty_mark_port,track_data_decompress_port,save_settings_port,ghost_note_create_port,fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,fe_pak_box_cb,fe_pak_draw_delete,sfx,cprint,spdh_y,list_find,msg_panel,track_process_main_port,tpm_lock,tpm_unlock,draw_speedometer_port,dsp_write,dsp_reset_opts,dsp_sum,dsp_table */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 
@@ -848,7 +848,9 @@ u32 ghost_note_create_port(u32 a0, u32 a1)
     pp_st_u32(fp + 0xDC, s5);
     pp_st_u32(fp + 0xCC, a3);
     pp_st_u32(fp + 0xD0, s0);
-    CV(0x800CCCCCu, "", "func_800CCCCC", 0);
+    /* 0x800CCCCC (the new profile's defaults) reads the slot from s5 (IPA map `800CCCCC s5`); it was called with no
+     * argument, so its port read slot 0 and faulted (cleanup lane C4, docs/125) */
+    CV(0x800CCCCCu, "i", "func_800CCCCC", 1, A(s5));
     a3 = pp_ld_u32(fp + 0xCC);
     s0 = pp_ld_u32(fp + 0xD0);
     u32 s3 = pp_ld_u32(fp + 0xDC);
@@ -1107,6 +1109,289 @@ s32 fe_pak_box_cb(s32 a0)
     return 1;
 }
 
+/* ---- 0x800A2D4C track_process_main = the pak note open / create (cleanup lane C4, docs/125) ---------------------
+ * o32 (a0 controller, a1 note name, a2 extension, a3 size in bytes, args 5 / 6 = company / game code at the caller's
+ * sp+0x10 / +0x14), frame 0x118, returns the note handle (a node of the free list 0x801460E0) or 0. ("track_process_main"
+ * is a historical name.) Under the pak lock queue 0x801497D0 (created + primed once, s8 0x8011194C): the name and the
+ * extension to pak font codes (0x800A150C, sp+0x100 / sp+0xFC); controller record r = 0x80144030 + 0x304 c, pfs = r+0xC.
+ * osPfsAllocateFile 0x8000A970 (pfs, company & 0xFFFF, game, name, ext, size rounded up to 256, &note sp+0x110) until it
+ * succeeds: an error e -> r+0x74 = 0x800A1E94 (e), unlock, the error callback *0x80144008 (c, r+0x74, pages, 0, &retry
+ * sp+0xFB, sp+0xFA, r+0x74 == 3 ? 0 : 0x8008A6A4) with the byte 0x8011EAE8 = c around it (-1 after); r+0x74 neither 3
+ * nor r+1 set -> return 0 unlocked; else re-lock; r+0x74 == 8 (note exists) and retry -> find the slot (r + 0x28 k, k < 16)
+ * of the same name / ext / game / company: none -> allocate again; found -> unlock, delete its open handle on the
+ * controller list 0x80144D60 + 16 c (0x800A2680 on the node whose note byte +0x11 is k), re-lock; then retry unless
+ * r+0x74 == 6 (retry byte cleared) -> unlock, 0. Allocated: osPfsFreeBlocks 0x8000B240 (pfs, r+0x78), osPfsFileState
+ * 0x8000A520 (pfs, note, slot +0x8C) until it succeeds with a non-zero size (error -> the callback as above with
+ * 0x8008A6A4, r+1 clear -> slot size = 0, return 0 unlocked; retry -> again; else unlock, size = 0, 0). Opened: the node
+ * from the free list (0x8009211C), its object: +8 / +0xC = 0, +0x10 / +0x11 = controller / note, +0x40 size, +0x44
+ * pages, slot +0x88 = bitmap bytes, +0x48 = 0x800974EC (0, size + bitmap) (image cleared, bitmap set to 0xFF), slot
+ * +0x84..+0x86 = 0, the name / ext back to ASCII (0x800A1644) into +0x12 / +0x35, linked on the controller list
+ * (0x800A2D0C; its a0 is not read), unlock, return the node. */
+static void tpm_lock(u32 msg)
+{
+    if (pp_ld_s8(0x8011194Cu) == 0) {
+        pp_st_u8(0x8011194Cu, 1);
+        CV(0x80006A00u, "iii", "osCreateMesgQueue", 3, A(0x801497D0u), A(0x801527E4u), A(1));
+        CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x801497D0u), A(0), A(0));
+    }
+    CI(0x80007270u, "iii", "osRecvMesg", 3, A(0x801497D0u), A(msg), A(1));
+}
+
+static void tpm_unlock(void)
+{
+    CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x801497D0u), A(0), A(0));
+}
+
+u32 track_process_main_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)
+{
+    PP_FRAME_ROM(fp, 0x118);
+    pp_st_u32(fp + 0x118, a0);
+    tpm_lock(fp + 0xDC);
+    const u32 nm = fp + 0x100, ex = fp + 0xFC;
+    CV(0x800A150Cu, "iii", "func_800A150C", 3, A(nm), A(a1), A(0x10));
+    CV(0x800A150Cu, "iii", "func_800A150C", 3, A(ex), A(a2), A(4));
+    const u32 rec = 0x80144030u + pp_ld_u32(fp + 0x118) * 0x304u;
+    const u32 s5 = a4, game = a5;
+    u32 rnd = a3 + 0xFFu;
+    pp_st_u32(fp + 0x64, s5 & 0xFFFFu);
+    pp_st_u32(fp + 0x68, rec + 0xC);
+    pp_st_u32(fp + 0x5C, rnd & ~0xFFu);
+    pp_st_u32(fp + 0x60, rnd);
+    for (;;) {
+        s32 e = (s32)CI(0x8000A970u, "iiiiiii", "osPfsAllocateFile", 7, A(pp_ld_u32(fp + 0x68)), A(pp_ld_u32(fp + 0x64)),
+                        A(game), A(nm), A(ex), A(pp_ld_u32(fp + 0x5C)), A(fp + 0x110));
+        if (e == 0) break;
+        u32 pages = pp_ld_u32(fp + 0x60) >> 8;
+        pp_st_u32(rec + 0x74, CI(0x800A1E94u, "i", "func_800A1E94", 1, A((u32)e)));
+        tpm_unlock();
+        u32 c = pp_ld_u32(fp + 0x118);
+        pp_st_u8(0x8011EAE8u, (u8)c);
+        u32 msg = pp_ld_u32(rec + 0x74) == 3 ? 0 : 0x8008A6A4u;
+        u32 cb = pp_ld_u32(0x80144008u);
+        CI(cb, "iiiiiii", "pak_error_callback", 7, A(c), A(pp_ld_u32(rec + 0x74)), A(pages), A(0), A(fp + 0xFB), A(fp + 0xFA), A(msg));
+        pp_st_u8(0x8011EAE8u, 0xFF);
+        if (pp_ld_u32(rec + 0x74) != 3 && pp_ld_s8(rec + 1) == 0) return 0;
+        tpm_lock(fp + 0xC4);
+        if (pp_ld_u32(rec + 0x74) == 8 && pp_ld_s8(fp + 0xFB) != 0) {
+            const u32 s1 = 0x80144030u + pp_ld_u32(fp + 0x118) * 0x304u;
+            s32 k = 0;
+            int found = 0;
+            do {
+                pp_st_u32(fp + 0x110, (u32)k);
+                u32 v1 = s1 + (u32)k * 0x28u;
+                u32 s0 = v1 + 0x8C;
+                if ((s32)CI(0x8008AD04u, "ii", "strcmp", 2, A(v1 + 0x9A), A(nm)) == 0 &&
+                    (s32)CI(0x8008AD04u, "ii", "strcmp", 2, A(s0 + 0xA), A(ex)) == 0 &&
+                    game == pp_ld_u32(s0 + 4) && s5 == pp_ld_u16(s0 + 8)) {
+                    found = 1;
+                    break;
+                }
+                k = (s32)pp_ld_u32(fp + 0x110) + 1;
+            } while (k < 16);
+            if (!found) {
+                pp_st_u32(fp + 0x110, (u32)k);
+                continue;
+            }
+            u32 L = 0x80144D60u + (pp_ld_u32(fp + 0x118) << 4);
+            tpm_unlock();
+            u32 s0 = pp_ld_u32(L + 8);
+            while (s0 != 0) {
+                u32 v0 = pp_ld_u32(s0);
+                if (pp_ld_u32(fp + 0x110) == pp_ld_u8(v0 + 0x11)) {
+                    CV(0x800A2680u, "i", "AdjustSpeed", 1, A(s0));
+                    break;
+                }
+                s0 = pp_ld_u32(v0);
+            }
+            tpm_lock(fp + 0xAC);
+        }
+        s8 rt = pp_ld_s8(fp + 0xFB);
+        if (pp_ld_u32(rec + 0x74) == 6 && rt != 0) rt = 0;
+        pp_st_u8(fp + 0xFB, (u8)rt);
+        if (rt != 0) continue;
+        tpm_unlock();
+        return 0;
+    }
+    const u32 s1 = 0x80144030u + pp_ld_u32(fp + 0x118) * 0x304u;
+    CI(0x8000B240u, "ii", "osPfsFreeBlocks", 2, A(pp_ld_u32(fp + 0x68)), A(rec + 0x78));
+    for (;;) {
+        u32 n = pp_ld_u32(fp + 0x110);
+        s32 e = (s32)CI(0x8000A520u, "iii", "osPfsFileState", 3, A(pp_ld_u32(fp + 0x68)), A(n), A(rec + n * 0x28u + 0x8C));
+        if (e == 0 && pp_ld_u32(s1 + pp_ld_u32(fp + 0x110) * 0x28u + 0x8C) != 0) break;
+        u32 pages = pp_ld_u32(fp + 0x60) >> 8;
+        pp_st_u32(rec + 0x74, CI(0x800A1E94u, "i", "func_800A1E94", 1, A((u32)e)));
+        pp_st_u32(fp + 0x64, 0x8008A6A4u);
+        tpm_unlock();
+        u32 c = pp_ld_u32(fp + 0x118);
+        u32 cb = pp_ld_u32(0x80144008u);
+        pp_st_u8(0x8011EAE8u, (u8)c);
+        CI(cb, "iiiiiii", "pak_error_callback", 7, A(c), A(pp_ld_u32(rec + 0x74)), A(pages), A(0), A(fp + 0xFB), A(fp + 0xFA),
+           A(pp_ld_u32(fp + 0x64)));
+        pp_st_u8(0x8011EAE8u, 0xFF);
+        if (pp_ld_s8(rec + 1) == 0) {
+            pp_st_u32(s1 + pp_ld_u32(fp + 0x110) * 0x28u + 0x8C, 0);
+            return 0;
+        }
+        tpm_lock(fp + 0x8C);
+        if (pp_ld_s8(fp + 0xFB) != 0) continue;
+        tpm_unlock();
+        pp_st_u32(s1 + pp_ld_u32(fp + 0x110) * 0x28u + 0x8C, 0);
+        return 0;
+    }
+    const u32 s3 = pp_ld_u32(0x801460E0u + 8);
+    CV(0x8009211Cu, "ii", "func_8009211C", 2, A(0x801460E0u), A(s3));
+    const u32 o = pp_ld_u32(s3);
+    pp_st_u32(o + 8, 0);
+    pp_st_u32(o + 0xC, 0);
+    pp_st_u8(o + 0x10, (u8)pp_ld_u32(fp + 0x118));
+    pp_st_u8(o + 0x11, (u8)pp_ld_u32(fp + 0x110));
+    u32 sz = pp_ld_u32(s1 + pp_ld_u32(fp + 0x110) * 0x28u + 0x8C);
+    pp_st_u32(o + 0x44, (sz + 0xFFu) >> 8);
+    pp_st_u32(o + 0x40, sz);
+    u32 slot = s1 + pp_ld_u32(fp + 0x110) * 0x28u;
+    pp_st_u16(slot + 0x88, (u16)((((sz + 0x1Fu) >> 5) + 7u) >> 3));
+    u32 img = CI(0x800974ECu, "ii", "audio_task_complete", 2, A(0), A(pp_ld_u16(slot + 0x88) + pp_ld_u32(o + 0x40)));
+    pp_st_u32(o + 0x48, img);
+    CV(0x80002790u, "iii", "memset", 3, A(pp_ld_u32(img)), A(0), A(pp_ld_u32(o + 0x40)));
+    u32 b = pp_ld_u32(o + 0x48), sz2 = pp_ld_u32(o + 0x40);
+    slot = s1 + pp_ld_u32(fp + 0x110) * 0x28u;
+    CV(0x80002790u, "iii", "memset", 3, A(pp_ld_u32(b) + sz2), A(0xFF), A(pp_ld_u16(slot + 0x88)));
+    slot = s1 + pp_ld_u32(fp + 0x110) * 0x28u;
+    pp_st_u8(slot + 0x84, 0);
+    pp_st_u8(slot + 0x85, 0);
+    pp_st_u8(slot + 0x86, 0);
+    CV(0x800A1644u, "iii", "func_800A1644", 3, A(o + 0x12), A(slot + 0x9A), A(0x10));
+    CV(0x800A1644u, "iii", "func_800A1644", 3, A(o + 0x35), A(s1 + pp_ld_u32(fp + 0x110) * 0x28u + 0x96), A(4));
+    CV(0x800A2D0Cu, "ii", "no_catchup", 2, A(0), A(s3));
+    tpm_unlock();
+    return s3;
+}
+
+/* ---- 0x800C7818 draw_speedometer = the settings note check / repair (cleanup lane C4, docs/125) ----------------
+ * ("draw_speedometer" is a historical name: the code draws nothing.) Implicit interface (IPA, callers 0x800C7FB8 /
+ * 0x800C7FE4 / 0x800CCF8C / 0x800CCFA0): h = the note handle in fp, repair = the caller's outgoing word sp+4 (this
+ * frame's sp+0x24); frame 0x20, s0..s7 are used without saving them (no caller reads them). Note object o = *h, its
+ * image s7 = **(o + 0x2C), its pak handle *(o + 8). Returns 1 when a block of the image is found bad, else 0:
+ *  - version byte s7+0xC != 0x10: repair -> delete the note (0x800A2680 (*(o + 8))) and return 0; else bad;
+ *  - each block's stored checksum against 0x800B466C (data, length); a bad block, with repair: header (+0 over +4,
+ *    0x18) re-summed and written (0x800A2504 (pak handle, block, length)); +0x1C (+0x20, 0x15) the 21 option bytes
+ *    reset to the defaults 0x80146108 through the setter 0x800B4818 (h, i, value) (it writes them itself); +0x38 (+0x3C,
+ *    0xB) 0x800C77C4 (o + 0x21) fills the default 10 bytes, o+0x2B = 1, bcopy 0x80007C68 (+0x3C, o + 0x21, 0xB), re-summed,
+ *    written (0xF); +0x48 / +0x5C / +0x6C / +0x80 (+4, 0x10 / 0xC / 0x10 / 8): the setter for options 0x15..0x28 from
+ *    0x8014611D with the byte 0x8014978C = 0 / 6 / 0xE / 0x12 around it (restored after), the block cleared (0x80002790)
+ *    and written (0x14 / 0x10 / 0x14 / 0xC); then the record tables +0x8C (6 x 0x60), +0x50C (4 x 0x40), +0x60C
+ *    (8 x 0xC), +0x66C (1 x 0x18), +0x684 (4 x 0x1C), +0x6F4 (1 x 0x4C): each entry's word 0 against the sum of the
+ *    entry's next (size - 4) bytes, a bad entry cleared and written; +0x740 (13 x 0x10, sums of 0xC): a bad entry is
+ *    rebuilt by 0x800C760C (implicit s1 = h, s2 = the entry index) and written (0x10). */
+static void dsp_write(u32 h, u32 blk, u32 n)
+{
+    CV(0x800A2504u, "iii", "slot_state_lookup", 3, A(pp_ld_u32(pp_ld_u32(h) + 8)), A(blk), A(n));
+}
+
+static void dsp_reset_opts(u32 h, u32 k, u32 blk, u32 n)
+{
+    s8 s3 = pp_ld_s8(0x8014978Cu);
+    pp_st_u8(0x8014978Cu, (u8)k);
+    u32 s1 = 0x8014611Du;
+    for (u32 i = 0x15; i != 0x29; i++, s1++)
+        CV(0x800B4818u, "iii", "audio_bus_mix", 3, A(h), A(i & 0xFF), A((u32)(s32)pp_ld_s8(s1)));
+    pp_st_u8(0x8014978Cu, (u8)s3);
+    CV(0x80002790u, "iii", "memset", 3, A(blk), A(0), A(n));
+    dsp_write(h, blk, n);
+}
+
+static u32 dsp_sum(u32 p, u32 n)
+{
+    return CI(0x800B466Cu, "ii", "format_string_parse", 2, A(p), A(n));
+}
+
+static u32 dsp_table(u32 h, u32 rep, u32 s7, u32 off, u32 stride, u32 lim)
+{
+    u32 bad = 0;
+    for (u32 i = 0; i < lim; i += stride) {
+        u32 e = s7 + off + i;
+        u32 v = dsp_sum(e + 4, stride - 4);
+        if (v != pp_ld_u32(e)) {
+            bad = 1;
+            if (rep != 0) {
+                CV(0x80002790u, "iii", "memset", 3, A(e), A(0), A(stride));
+                dsp_write(h, e, stride);
+            }
+        }
+    }
+    return bad;
+}
+
+u32 draw_speedometer_port(u32 h, u32 rep)
+{
+    PP_FRAME_ROM(sp, 0x20);
+    u32 res = 0;
+    u32 o = pp_ld_u32(h);
+    u32 s7 = pp_ld_u32(pp_ld_u32(o + 0x2C));
+    if (pp_ld_u8(s7 + 0xC) != 0x10) {
+        if (rep != 0) {
+            CV(0x800A2680u, "i", "AdjustSpeed", 1, A(pp_ld_u32(o + 8)));
+            return 0;
+        }
+        res = 1;
+    }
+    u32 v = dsp_sum(s7 + 4, 0x18);
+    if (v != pp_ld_u32(s7)) {
+        res = 1;
+        if (rep != 0) {
+            pp_st_u32(s7, dsp_sum(s7 + 4, 0x18));
+            dsp_write(h, s7, 4);
+        }
+    }
+    v = dsp_sum(s7 + 0x20, 0x15);
+    if (v != pp_ld_u32(s7 + 0x1C)) {
+        res = 1;
+        if (rep != 0) {
+            for (u32 i = 0; i != 0x15; i++)
+                CV(0x800B4818u, "iii", "audio_bus_mix", 3, A(h), A(i & 0xFF), A((u32)(s32)pp_ld_s8(0x80146108u + i)));
+        }
+    }
+    v = dsp_sum(s7 + 0x3C, 0xB);
+    if (v != pp_ld_u32(s7 + 0x38)) {
+        res = 1;
+        if (rep != 0) {
+            CV(0x800C77C4u, "i", "func_800C77C4", 1, A(pp_ld_u32(h) + 0x21));
+            pp_st_u8(pp_ld_u32(h) + 0x2B, 1);
+            CV(0x80007C68u, "iii", "bcopy", 3, A(s7 + 0x3C), A(pp_ld_u32(h) + 0x21), A(0xB));
+            pp_st_u32(s7 + 0x38, dsp_sum(s7 + 0x3C, 0xB));
+            dsp_write(h, s7 + 0x38, 0xF);
+        }
+    }
+    static const u32 OPT[4][4] = { { 0x48, 0x10, 0, 0x14 }, { 0x5C, 0xC, 6, 0x10 }, { 0x6C, 0x10, 0xE, 0x14 }, { 0x80, 8, 0x12, 0xC } };
+    for (int b = 0; b < 4; b++) {
+        u32 blk = s7 + OPT[b][0];
+        v = dsp_sum(blk + 4, OPT[b][1]);
+        if (v != pp_ld_u32(blk)) {
+            res = 1;
+            if (rep != 0) dsp_reset_opts(h, OPT[b][2], blk, OPT[b][3]);
+        }
+    }
+    res |= dsp_table(h, rep, s7, 0x8C, 0x60, 0x240);
+    res |= dsp_table(h, rep, s7, 0x50C, 0x40, 0x100);
+    res |= dsp_table(h, rep, s7, 0x60C, 0xC, 0x60);
+    res |= dsp_table(h, rep, s7, 0x66C, 0x18, 0x18);
+    res |= dsp_table(h, rep, s7, 0x684, 0x1C, 0x70);
+    res |= dsp_table(h, rep, s7, 0x6F4, 0x4C, 0x4C);
+    for (u32 i = 0; i != 0xD; i++) {
+        u32 e = s7 + 0x740 + (i << 4);
+        v = dsp_sum(e + 4, 0xC);
+        if (v != pp_ld_u32(e)) {
+            res = 1;
+            if (rep != 0) {
+                CV(0x800C760Cu, "ii", "draw_number", 2, A(h), A(i));
+                dsp_write(h, e, 0x10);
+            }
+        }
+    }
+    (void)sp;
+    return res;
+}
+
 /* ---- dispatch entries ---------------------------------------------------------------------------- */
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 static PPRet t_pak(const PPArg *a) { RET0; (void)a; fe_pak_screen(); return r; }
@@ -1129,6 +1414,8 @@ static PPRet t_gsave(const PPArg *a) { RET0; r.i = ghost_record_save_port(a[0].v
 static PPRet t_dmark(const PPArg *a) { RET0; pak_dirty_mark_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
 static PPRet t_boxcb(const PPArg *a) { RET0; r.i = (u32)fe_pak_box_cb((s32)a[0].v.i); return r; }
 static PPRet t_del(const PPArg *a) { RET0; (void)a; fe_pak_draw_delete(); return r; }
+static PPRet t_dsp(const PPArg *a) { RET0; r.i = draw_speedometer_port(a[0].v.i, a[1].v.i); return r; }
+static PPRet t_tpm(const PPArg *a) { RET0; r.i = track_process_main_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i, a[5].v.i); return r; }
 static const PPPortInfo e_pak   = { "fe_pak_screen",       0x803990D0u, "",   'v', 32, t_pak,   'A' };
 static const PPPortInfo e_page  = { "fe_pak_set_page",     0x80398B40u, "i",  'v', 32, t_page,  'A' };
 static const PPPortInfo e_find  = { "fe_pak_note_find",    0x80398BF0u, "i",  'i', 32, t_find,  'A' };
@@ -1149,11 +1436,16 @@ static const PPPortInfo e_saves = { "save_settings",       0x800DE20Cu, "iiiiiii
 static const PPPortInfo e_gnc   = { "func_800CD104",       0x800CD104u, "ii", 'i', 32, t_gnc, 'h' };
 static const PPPortInfo e_gsave = { "func_800CC040",       0x800CC040u, "iiii", 'i', 32, t_gsave, 'h' };
 static const PPPortInfo e_dmark = { "func_800A1DD4",       0x800A1DD4u, "iiii", 'v', 32, t_dmark, 'h' };
+static const PPPortInfo e_dsp   = { "draw_speedometer",    0x800C7818u, "ii", 'i', 32, t_dsp, 'h' };
+static const PPPortInfo e_tpm   = { "track_process_main",  0x800A2D4Cu, "iiiiii", 'i', 32, t_tpm, 'h' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
-                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_dnext, &e_dmark, &e_tdd, &e_saves, &e_gnc, &e_gsave, &e_boxcb, &e_del, NULL };
+                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_dnext, &e_dmark, &e_tdd, &e_saves, &e_gnc, &e_gsave, &e_boxcb, &e_del, &e_tpm, &e_dsp, NULL };
 /* the oracle-validated subset registered in production (docs/095): 0x800D510C (V3); batch 15 (docs/106 sec. 5):
  * 0x80398B40 fe_pak_set_page, 0x80398BF0 fe_pak_note_find, 0x80001E58 apply_display_mode (V3); batch 15 lane G4
  * (docs/114 sec. 5): 0x800A2378 MaxPathZeroControls, 0x8010DCFC mines_object_hit (V3); batch 15 drafts (docs/104):
- * the pak manager screen and its input / draw functions (V3); final pass lane H (docs/117): 0x800A1C6C / 0x800A1DD4 (V3); final lane F (docs/116): 0x8039A24C fe_pak_box_cb, 0x803A6F2C fe_pak_draw_delete (V3) */
+ * the pak manager screen and its input / draw functions (V3); final pass lane H (docs/117): 0x800A1C6C / 0x800A1DD4 (V3); final lane F (docs/116): 0x8039A24C fe_pak_box_cb, 0x803A6F2C fe_pak_draw_delete (V3); cleanup lane C4 (docs/125): 0x800A2D4C
+ * track_process_main, 0x800C7818 draw_speedometer (V3), and lane H's four validated ports that docs/117 called registered
+ * but that were only in fe10_ptpak_entries (production ran a stub there): 0x800A1F18, 0x800DE20C, 0x800CD104, 0x800CC040 */
 const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, &e_page, &e_find, &e_disp, &e_maxp, &e_mines, &e_pak, &e_list,
-                                                   &e_ctrl, &e_draw, &e_notes, &e_ctrls, &e_dnext, &e_dmark, &e_boxcb, &e_del, NULL };
+                                                   &e_ctrl, &e_draw, &e_notes, &e_ctrls, &e_dnext, &e_dmark, &e_boxcb, &e_del,
+                                                   &e_tdd, &e_saves, &e_gnc, &e_gsave, &e_tpm, &e_dsp, NULL };

@@ -13,6 +13,9 @@ the project evidence levels (docs/079).
                                      join reach/*.tsv + evidence.tsv + features.json + the function
                                      inventory -> data/reachmap.json, data/gaps.tsv and the Markdown
                                      report (default tools/coverage/data/reachmap.md)
+                     [--shipped [FILE]]   also apply the shipped-port audit (tools/gate/shipped.sh ->
+                                     data/shipped.tsv, docs/126): its non-REVIEWED findings are UNPORTED.
+                                     Off by default; without the flag nothing changes
 
 `report` needs only committed files (works from a clean checkout); `build` needs the local
 session output of run_sessions.py; `evidence` needs a gamecore build dir.
@@ -486,12 +489,31 @@ UNSHIPPED = {(r['image'], int(r['addr'], 16)): r['reason'] for r in csv.DictRead
     (l for l in open(_US) if not l.startswith('#')), delimiter='\t')} if os.path.exists(_US) else {}
 
 
+# shipped-port audit (docs/126): {(image, addr): 'FINDING reason'} of data/shipped.tsv, loaded ONLY by
+# `report --shipped [FILE]` (default off: the report is unchanged without the flag)
+SHIPPED = {}
+
+
+def load_shipped(path):
+    """the non-REVIEWED findings of tools/coverage/shipped.py output"""
+    out = {}
+    for r in csv.DictReader((l for l in open(path) if not l.startswith('#')), delimiter='\t'):
+        if not r['finding'].startswith('REVIEWED'):
+            out[(r['image'], int(r['addr'], 16))] = '%s %s' % (r['finding'], r['reason'])
+    return out
+
+
 def ev_class(f, by_addr, by_name, lane, attrib=None):
-    """_ev_class, except that evidence for a port production does not run is not credited (data/unshipped.tsv)"""
+    """_ev_class, except that evidence for a port production does not run is not credited (data/unshipped.tsv;
+    with `report --shipped`, also the findings of the shipped-port audit, data/shipped.tsv, docs/126)"""
     c = _ev_class(f, by_addr, by_name, lane, attrib)
-    u = UNSHIPPED.get((f['image'], int(f['addr'], 16) if isinstance(f['addr'], str) else f['addr']))
+    k = (f['image'], int(f['addr'], 16) if isinstance(f['addr'], str) else f['addr'])
+    u = UNSHIPPED.get(k)
     if u and c[0] not in ('UNPORTED',):
         return 'UNPORTED', 'unshipped.tsv: ' + u[:160], c[2] if len(c) > 2 else None
+    sh = SHIPPED.get(k)
+    if sh and c[0] in DONE:
+        return 'UNPORTED', 'shipped.tsv: ' + sh[:160], c[2] if len(c) > 2 else None
     return c
 
 
@@ -503,6 +525,9 @@ BOOTSPINE = _addrs('docs/072-boot-main-loop.md', '| `boot_spine.c`', '| `boot_li
 
 # ---------------------------------------------------------------- report
 def cmd_report(a):
+    if a.shipped:
+        SHIPPED.update(load_shipped(a.shipped))
+        print('--shipped: %d findings of %s reclassify done functions as UNPORTED' % (len(SHIPPED), os.path.relpath(a.shipped, ROOT)))
     fns, by_img = load_inventory()
     fidx = {(r['image'], r['start']): r for r in fns}
     by_addr, by_name = load_evidence()
@@ -844,6 +869,9 @@ def main():
     b = sp.add_parser('build'); b.add_argument('sessions', nargs='*')
     e = sp.add_parser('evidence'); e.add_argument('--build-dir'); e.add_argument('--parts')
     r = sp.add_parser('report'); r.add_argument('--md'); r.add_argument('--json'); r.add_argument('--top', type=int, default=60)
+    r.add_argument('--shipped', nargs='?', const=os.path.join(DATA, 'shipped.tsv'), default=None,
+                   help='apply the shipped-port audit (tools/coverage/shipped.py output, default data/shipped.tsv): '
+                        'its non-REVIEWED findings are not credited (docs/126). Off by default')
     a = ap.parse_args()
     {'build': cmd_build, 'evidence': cmd_evidence, 'report': cmd_report}[a.cmd](a)
 

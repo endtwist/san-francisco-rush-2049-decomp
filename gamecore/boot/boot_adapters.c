@@ -176,11 +176,11 @@ void boot_install(void)
     if (done) return;
     done = 1;
     pp_rt_init();                       /* production: installs the merged hand table first */
-    pp_hand_add_list(g_boot_hand);
-    pp_hand_add_list(boot_inflate_entries);
-    pp_hand_add_list(boot_libultra_entries);
-    pp_hand_add_list(boot_os_entries);
-    pp_hand_add_list(boot_pfs_entries());   /* Controller Pak / Rumble Pak libultra (boot_pfs.c, docs/111) */
+    pp_hand_add_list_from("gamecore/boot/boot_adapters.c boot_install: g_boot_hand", g_boot_hand);
+    pp_hand_add_list_from("gamecore/boot/boot_inflate.c boot_inflate_entries", boot_inflate_entries);
+    pp_hand_add_list_from("gamecore/boot/boot_libultra.c boot_libultra_entries", boot_libultra_entries);
+    pp_hand_add_list_from("gamecore/boot/boot_os.c boot_os_entries", boot_os_entries);
+    pp_hand_add_list_from("gamecore/boot/boot_pfs.c boot_pfs_entries", boot_pfs_entries());   /* Controller Pak / Rumble Pak libultra (boot_pfs.c, docs/111) */
     boot_overlay_install();
     boot_frontend_install();
     boot_online_install();              /* NEW, opt-in (docs/103): nothing unless the online option is on */
