@@ -53,3 +53,30 @@ for b in [c for c in _qcaps(0x803A7918) if c.endswith("_1")]:
                    [(0x807F0020 + 0x35, 1, ext), (0x807F0020 + 0x36, 1, 0x42 if ext else 0), (0x807F0020 + 0x12, 4, nm)],
                    stubs=DRAWST[:1], note='fF: delete panel conf %d ext %X name %X' % (conf, ext, nm))
     qc('pakdel', b, pokes=[(CONF, 1, 0), (CTRL, 2, 1), (NOTE, 4, 0x807F0040)] + notes(1, [0, 1]), stubs=DRAWST[:1], note='fF: delete panel, second note')
+
+# ---- 0x8039B214 fe_cir_code_input (new port): the code-entry dialog of the circuit screen, on the real circuit-screen
+# captures (b104 ptcir, power-on to circuit select): cursor moves from every grid edge, typing, the delete key, the
+# 20th character (the code check 0x800FE080 stubbed: 0 bad code, -1 the other message, 1 accepted; its buffer
+# argument logged), leave. The menu sound 0x80092360 is stubbed (message queue), its arguments logged.
+_CB = (_S1 + _S0)[:2]
+EDGE, DLG, SNAP, SND0 = 0x8015694C, 0x803B3414, 0x803B33C4, ["80092360/4", "800B42F0/1"]
+def _ccc(fn, cap, pokes=None, stubs=None, note="", grp="ptcir"):
+    case(fn, "fx:x", pokes=pokes, stubs=stubs, note=note)
+    out[-1] = out[-1].replace(d("fx:x"), "${DUMPS}/b104/%s/caps/%s.bin.gz" % (grp, cap), 1)
+_CUR, _IDX, _BUF = 0x803B9A80, 0x803B9A82, 0x803BAD98
+for b in _CB:
+    for rep in (0x400, 0x800, 0x1000, 0x2000, 0x3C00, 0):
+        for cur in (-2, 0, 7, 8, 11, 12, 13, 19, 20, 23, 24, 25, 30, 31, -5):
+            _ccc('cir_code', b, pokes=[(0x80149784, 4, rep), (EDGE, 4, 0), (_CUR, 2, cur & 0xFFFF)], stubs=SND0,
+               note='fF: %s: repeat %X cursor %d' % (b, rep, cur))
+    for cur, idx in ((-2, 0), (-2, 1), (-2, 19), (-2, -1), (0, 0), (5, 3), (31, 18), (12, 20), (3, 25)):
+        for e in (2, 3, 6):
+            _ccc('cir_code', b, pokes=[(0x80149784, 4, 0), (EDGE, 4, e), (_CUR, 2, cur & 0xFFFF), (_IDX, 2, idx & 0xFFFF),
+                                     (0x803B341C, 1, 1), (0x803B3420, 1, 1)] + [(_BUF + k, 1, 0x41 + k) for k in range(20)],
+               stubs=SND0, note='fF: %s: edge %X cursor %d typed %d' % (b, e, cur, idx))
+    for v in ((0, 0xFFFFFFFF, 1, 5) if b == _CB[0] else (0, 0xFFFFFFFF)):   # accepted code: unl_circuit_progress needs the progress record (0 on the second base)
+        for cur in (4, 30):
+            _ccc('cir_code', b, pokes=[(0x80149784, 4, 0x1000), (EDGE, 4, 2), (_CUR, 2, cur), (_IDX, 2, 19), (DLG, 1, 1)],
+               stubs=SND0 + ['800FE080:%X/1' % v], note='fF: %s: 20th character, check = %X' % (b, v))
+    for e in (1, 4, 5, 0x10, 0x8):
+        _ccc('cir_code', b, pokes=[(0x80149784, 4, 0), (EDGE, 4, e), (DLG, 1, 1), (SNAP, 4, 0)], stubs=SND0, note='fF: %s: edge %X (leave?)' % (b, e))

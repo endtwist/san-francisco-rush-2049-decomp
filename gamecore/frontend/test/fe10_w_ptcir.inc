@@ -12,3 +12,5 @@ R(cir_s908, return run_entry(fe10_ptcir_entries, 0x8039B908u, a))
 R(cir_s988, return run_entry(fe10_ptcir_entries, 0x8039B988u, a))
 R(cir_sa28, return run_entry(fe10_ptcir_entries, 0x8039BA28u, a))
 R(cir_sae0, return run_entry(fe10_ptcir_entries, 0x8039BAE0u, a))
+/* batch 15 final lane F (docs/116) */
+R(cir_code, return run_entry(fe10_ptcir_entries, 0x8039B214u, a))

@@ -48,7 +48,7 @@
  * delay-slot moves before each jal): the C calls below pass (buffer[, player]); the register maps are the oracle
  * target's IPA field (test/fe10_t_ptcir.inc) and belong in gamecore/ported/test/ipa_maps.txt.
  *
- * fe10-mutate targets: cir_row,cir_models,cir_leave,cir_build,cir_layout,cir_setup,cir_screen,cir_unl,cir_s908,cir_s988,cir_sa28,cir_sae0 ; funcs: fe_cir_row_ok,fe_cir_models,follow_speed,fe_cir_leave,fe_cir_build,fe_cir_layout,fe_cir_setup,fe_cir_screen,lang,prof,txt,maxw,step_row,row_ok,fe_cir_unl_progress,fe_cir_str_908,fe_cir_str_988,fe_cir_str_a28,fe_cir_str_ae0,strcpy_,strcat_,sprintf_,str_ */
+ * fe10-mutate targets: cir_row,cir_models,cir_leave,cir_build,cir_layout,cir_setup,cir_screen,cir_unl,cir_s908,cir_s988,cir_sa28,cir_sae0,cir_code ; funcs: fe_cir_row_ok,fe_cir_models,follow_speed,fe_cir_leave,fe_cir_build,fe_cir_layout,fe_cir_setup,fe_cir_screen,lang,prof,txt,maxw,step_row,row_ok,fe_cir_unl_progress,fe_cir_str_908,fe_cir_str_988,fe_cir_str_a28,fe_cir_str_ae0,fe_cir_code_input,code_sfx,strcpy_,strcat_,sprintf_,str_ */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 #include <math.h>
@@ -775,6 +775,77 @@ void fe_cir_models(void)
 s32 fe_cir_draw(u32 a0);
 
 /* ---- dispatch entries ------------------------------------------------------------------------ */
+/* ---- 0x8039B214 (frame 0x18; batch 15 final lane F, docs/116): the code-entry dialog of the circuit screen
+ * (fe_cir_screen while DLG 0x803B3414 is set). Cursor s16 0x803B9A80 on a 3 x 12 key grid (0..31) or -2 (the
+ * delete key); the repeat word 0x80149784, first match only: 0x400 (sound 0x28) -2 -> 21, < 8 -> +24, < 12 -> -2,
+ * else -12; 0x800 (0x27) -2 -> 9, < 20 -> +12, < 24 -> -2, else -24; 0x1000 (0x29) -2 -> 31, 24 -> -2, % 12 == 0 ->
+ * +11, else -1; 0x2000 (0x2C) -2 -> 24, 31 -> -2, % 12 == 11 -> -11, else +1. Then the edge word 0x8015694C: & 2
+ * (sound 0x25): on the delete key the last of the s16 0x803B9A82 characters of the buffer 0x803BAD98 becomes '.' and
+ * the two message flags 0x803B341C / 0x803B3420 clear; else (fewer than 20 typed) the key's character (byte
+ * *0x80116FE4 + cursor) is appended and, at 20, the code is checked (0x800FE080 (buffer)): 0 -> 0x803B341C = 1,
+ * -1 -> 0x803B3420 = 1, else DLG = 0, unl_circuit_progress 0x8039B120, SNAP 0x803B33C4 = 1, s16 0x803B9A84 = s8 +9
+ * of the progress record *0x803BAD90. Else & 5: 0x800FEC60 (), DLG = 0, SNAP = 1. Sounds: 0x80092360 (id, 0, 1, 0).
+ * s0 / s1 are the caller's registers, used unsaved (not observable). */
+#define CODECUR 0x803B9A80u
+#define CODEIDX 0x803B9A82u
+#define CODEBUF 0x803BAD98u
+static void code_sfx(u32 id) { CI(0x80092360u, "iiii", "entity_flags_apply", 4, A(id), A(0), A(1), A(0)); }
+void fe_cir_code_input(void)
+{
+    PP_FRAME_ROM(fp, 0x18);
+    (void)fp;
+    u32 rp = pp_ld_u32(0x80149784u);
+    if (rp & 0x400) {
+        code_sfx(0x28);
+        s32 v = pp_ld_s16(CODECUR);
+        pp_st_u16(CODECUR, (u16)(v == -2 ? 0x15 : v < 8 ? v + 0x18 : v < 12 ? -2 : v - 12));
+    } else if (rp & 0x800) {
+        code_sfx(0x27);
+        s32 v = pp_ld_s16(CODECUR);
+        pp_st_u16(CODECUR, (u16)(v == -2 ? 9 : v < 0x14 ? v + 12 : v < 0x18 ? -2 : v - 0x18));
+    } else if (rp & 0x1000) {
+        code_sfx(0x29);
+        s32 v = pp_ld_s16(CODECUR);
+        pp_st_u16(CODECUR, (u16)(v == -2 ? 0x1F : v == 0x18 ? -2 : v % 12 == 0 ? v + 11 : v - 1));
+    } else if (rp & 0x2000) {
+        code_sfx(0x2C);
+        s32 v = pp_ld_s16(CODECUR);
+        pp_st_u16(CODECUR, (u16)(v == -2 ? 0x18 : v == 0x1F ? -2 : v % 12 == 11 ? v - 11 : v + 1));
+    }
+    u32 e = pp_ld_u32(EDGE);
+    if (e & 2) {
+        code_sfx(0x25);
+        s32 v = pp_ld_s16(CODECUR);
+        if (v == -2) {
+            s32 n = pp_ld_s16(CODEIDX);
+            if (n <= 0) return;
+            pp_st_u16(CODEIDX, (u16)(n - 1));
+            pp_st_u8(CODEBUF + (u32)(s32)pp_ld_s16(CODEIDX), 0x2E);
+            pp_st_u8(0x803B341Cu, 0);
+            pp_st_u8(0x803B3420u, 0);
+            return;
+        }
+        s32 n = pp_ld_s16(CODEIDX);
+        if (!(n < 0x14)) return;
+        pp_st_u8(CODEBUF + (u32)n, pp_ld_u8(pp_ld_u32(0x80116FE4u) + (u32)v));
+        pp_st_u16(CODEIDX, (u16)(n + 1));
+        if (pp_ld_s16(CODEIDX) != 0x14) return;
+        s32 r = (s32)CI(0x800FE080u, "i", "func_800FE080", 1, A(CODEBUF));
+        if (r == 0) { pp_st_u8(0x803B341Cu, 1); return; }
+        if (r == -1) { pp_st_u8(0x803B3420u, 1); return; }
+        pp_st_u8(DLG, 0);
+        CV(0x8039B120u, "", "unl_circuit_progress", 0);
+        pp_st_u32(SNAP, 1);
+        pp_st_u16(0x803B9A84u, (u16)(s32)pp_ld_s8(pp_ld_u32(PROG) + 9));
+        return;
+    }
+    if (e & 5) {
+        CV(0x800FEC60u, "i", "resource_type_select_simple", 1, A(e));
+        pp_st_u8(DLG, 0);
+        pp_st_u32(SNAP, 1);
+    }
+}
+
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 static PPRet t_row(const PPArg *a) { RET0; r.i = fe_cir_row_ok((s32)a[0].v.i); return r; }
 static PPRet t_models(const PPArg *a) { RET0; (void)a; fe_cir_models(); return r; }
@@ -784,6 +855,7 @@ static PPRet t_layout(const PPArg *a) { RET0; (void)a; fe_cir_layout(); return r
 static PPRet t_setup(const PPArg *a) { RET0; (void)a; fe_cir_setup(); return r; }
 static PPRet t_screen(const PPArg *a) { RET0; (void)a; fe_cir_screen(); return r; }
 static PPRet t_unl(const PPArg *a) { RET0; (void)a; fe_cir_unl_progress(); return r; }
+static PPRet t_code(const PPArg *a) { RET0; (void)a; fe_cir_code_input(); return r; }
 static PPRet t_s908(const PPArg *a) { RET0; fe_cir_str_908(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_s988(const PPArg *a) { RET0; fe_cir_str_988(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_sa28(const PPArg *a) { RET0; fe_cir_str_a28(a[0].v.i); return r; }
@@ -799,6 +871,7 @@ static const PPPortInfo c_BB80 = { "fe_cir_layout", 0x8039BB80u, "", 'v', 32, t_
 static const PPPortInfo c_BE48 = { "fe_cir_setup", 0x8039BE48u, "", 'v', 32, t_setup, 'A' };
 static const PPPortInfo c_C140 = { "fe_cir_screen", 0x8039C140u, "", 'v', 32, t_screen, 'A' };
 static const PPPortInfo c_B120 = { "unl_circuit_progress", 0x8039B120u, "", 'v', 32, t_unl, 'A' };
+static const PPPortInfo c_B214 = { "fe_cir_code_input", 0x8039B214u, "", 'v', 32, t_code, 'A' };
 /* the text helpers: C (buffer[, player]) = ROM s0 [, s1 / s2] (ipa maps 8039B908 s0,s1; 8039B988 s0,s2;
  * 8039BA28 s0; 8039BAE0 s0) */
 static const PPPortInfo c_B908 = { "fe_cir_str_908", 0x8039B908u, "ii", 'v', 32, t_s908, 'A' };
@@ -809,8 +882,8 @@ static const PPPortInfo c_BAE0 = { "fe_cir_str_ae0", 0x8039BAE0u, "i", 'v', 32, 
 static const PPPortInfo c_5948 = { "fe_cir_draw", 0x803A5948u, "i", 'i', 32, t_draw, 'A' };
 #endif
 const PPPortInfo *const fe10_ptcir_entries[] = { &c_A448, &c_A4D4, &c_B00C, &c_B560, &c_BB80, &c_BE48, &c_C140, &c_B120, &c_B908, &c_B988, &c_BA28,
-    &c_BAE0, NULL };
-/* the oracle-validated subset registered in production (batch 15 drafts, docs/104): all twelve (V3; fe10 oracle
+    &c_BAE0, &c_B214, NULL };
+/* the oracle-validated subset registered in production (batch 15 drafts, docs/104): all twelve, + 0x8039B214 fe_cir_code_input (batch 15 final lane F, docs/116) (V3; fe10 oracle
  * targets cir_*; the text helpers' implicit inputs: ported/test/ipa_maps.txt) */
 const PPPortInfo *const fe10_ptcir_validated[] = { &c_A448, &c_A4D4, &c_B00C, &c_B560, &c_BB80, &c_BE48, &c_C140, &c_B120, &c_B908, &c_B988,
-    &c_BA28, &c_BAE0, NULL };
+    &c_BA28, &c_BAE0, &c_B214, NULL };
