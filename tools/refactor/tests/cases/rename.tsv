@@ -1,0 +1,5 @@
+# old	new	kind	scope
+pp_func_800C9590	controller_axis_scale	static	rename.c
+pp_func_800E7038	controller_poll_entry	function
+x	sum	local	pp_func_800C9590
+counter	poll_counter	global

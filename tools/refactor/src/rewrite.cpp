@@ -1,0 +1,1383 @@
+// tools/refactor/src/rewrite.cpp -- rush-rewrite: source-to-source passes over
+// gamecore-style C on clang's AST (docs/131).
+//
+//   rush-rewrite -p compile_commands.json [--passes=stmtexpr,casts,parens,hexfloat]
+//                [--rename=map.tsv] [--stdout] [--report=file.tsv] FILE...
+//
+// Design (docs/131 sec. 3):
+//   * Every file is parsed by clang (libtooling, Homebrew LLVM) with the exact
+//     arguments of its compile_commands.json entry. A file whose parse has any
+//     error is never rewritten.
+//   * A pass only *proposes* edits on whole tokens of the main file (delete a
+//     token, or replace a token range with new text). Anything that touches a
+//     macro expansion is skipped. The engine sorts edits by (offset, end, pass),
+//     fails loudly on any overlap, rebuilds the text from the raw token stream
+//     (whitespace and comments between kept tokens are kept verbatim), and
+//     re-lexes the result to check that the token stream is exactly the planned
+//     one. Output never depends on hash-table order.
+//   * Each pass runs in rounds until it proposes nothing (a change whose
+//     validity depends on a neighbour that changed in the same round waits for
+//     the next round, after a fresh parse). The pipeline repeats until the file
+//     no longer changes, so the result is idempotent by construction.
+#include "clang/AST/ASTConsumer.h"
+#include "clang/AST/ASTContext.h"
+#include "clang/AST/ParentMapContext.h"
+#include "clang/AST/RecursiveASTVisitor.h"
+#include "clang/Basic/SourceManager.h"
+#include "clang/Frontend/CompilerInstance.h"
+#include "clang/Frontend/FrontendActions.h"
+#include "clang/Lex/Lexer.h"
+#include "clang/Tooling/Tooling.h"
+#include "llvm/ADT/APFloat.h"
+#include "llvm/Support/JSON.h"
+#include "llvm/Support/MemoryBuffer.h"
+#include "llvm/Support/raw_ostream.h"
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <map>
+#include <memory>
+#include <regex>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
+
+using namespace clang;
+
+static std::string g_resource_dir, g_sysroot;
+
+// ---------------------------------------------------------------- edits ----
+enum PassId { P_STMTEXPR = 0, P_CASTS = 1, P_PARENS = 2, P_HEXFLOAT = 3, P_RENAME = 4 };
+static const char *pass_name(int p)
+{
+    static const char *n[] = {"stmtexpr", "casts", "parens", "hexfloat", "rename"};
+    return n[p];
+}
+
+struct Edit {
+    unsigned begin, end;  // byte offsets in the main file, [begin, end)
+    std::string text;     // replacement ("" = delete)
+    int pass;
+    std::string why;
+};
+
+struct FileResult {
+    std::string error;            // non-empty: file not rewritten
+    std::vector<std::string> notes;  // things the passes saw but left alone
+    std::map<std::string, int> counts;  // pass/rule -> applied edits (ordered map)
+};
+
+struct Tok {
+    unsigned b, e;
+};
+
+static LangOptions lang_opts_c()
+{
+    LangOptions LO;
+    LO.C99 = LO.C11 = 1;
+    LO.GNUMode = 1;
+    LO.LineComment = 1;
+    LO.Digraphs = 1;
+    LO.Bool = 0;
+    return LO;
+}
+
+// Raw-lex a buffer (no preprocessing): every token's byte range.
+static std::vector<Tok> raw_tokens(const std::string &text)
+{
+    std::vector<Tok> out;
+    LangOptions LO = lang_opts_c();
+    Lexer L(SourceLocation::getFromRawEncoding(1), LO, text.data(), text.data(), text.data() + text.size());
+    L.SetCommentRetentionState(false);
+    Token T;
+    while (true) {
+        L.LexFromRawLexer(T);
+        if (T.is(tok::eof))
+            break;
+        unsigned b = T.getLocation().getRawEncoding() - 1;
+        out.push_back({b, b + T.getLength()});
+    }
+    return out;
+}
+
+// Would token text A followed directly by B lex differently than with a space?
+static bool needs_space(const std::string &a, const std::string &b)
+{
+    if (a.empty() || b.empty())
+        return false;
+    std::string s = a + b;
+    std::vector<Tok> t = raw_tokens(s);
+    if (t.size() < 2)
+        return true;
+    std::vector<Tok> ta = raw_tokens(a), tb = raw_tokens(b);
+    if (t.size() != ta.size() + tb.size())
+        return true;
+    // last token of a must end exactly at a.size()
+    for (const Tok &x : t)
+        if (x.b < a.size() && x.e > a.size())
+            return true;
+    return false;
+}
+
+// Apply edits to `text`. Deterministic: sorted by (begin, end, pass). Returns ""
+// in *err on success.
+static std::string apply_edits(const std::string &text, std::vector<Edit> edits, std::string *err)
+{
+    std::stable_sort(edits.begin(), edits.end(), [](const Edit &x, const Edit &y) {
+        if (x.begin != y.begin) return x.begin < y.begin;
+        if (x.end != y.end) return x.end < y.end;
+        return x.pass < y.pass;
+    });
+    for (size_t i = 1; i < edits.size(); i++)
+        if (edits[i].begin < edits[i - 1].end) {
+            char buf[256];
+            snprintf(buf, sizeof buf, "overlapping edits at offsets [%u,%u) (%s: %s) and [%u,%u) (%s: %s)",
+                     edits[i - 1].begin, edits[i - 1].end, pass_name(edits[i - 1].pass), edits[i - 1].why.c_str(),
+                     edits[i].begin, edits[i].end, pass_name(edits[i].pass), edits[i].why.c_str());
+            *err = buf;
+            return text;
+        }
+    std::vector<Tok> toks = raw_tokens(text);
+    // token index by start offset / end offset
+    std::map<unsigned, size_t> by_begin, by_end;
+    for (size_t i = 0; i < toks.size(); i++) {
+        by_begin[toks[i].b] = i;
+        by_end[toks[i].e] = i;
+    }
+    // per-token state: 0 keep, 1 delete, 2 replaced-by (first token of the range)
+    std::vector<int> state(toks.size(), 0);
+    std::vector<std::string> repl(toks.size());
+    std::vector<std::string> expected;  // expected token texts after the edit
+    for (const Edit &e : edits) {
+        auto ib = by_begin.find(e.begin), ie = by_end.find(e.end);
+        if (ib == by_begin.end() || ie == by_end.end() || ie->second < ib->second) {
+            char buf[160];
+            snprintf(buf, sizeof buf, "edit [%u,%u) (%s) is not on token boundaries", e.begin, e.end, pass_name(e.pass));
+            *err = buf;
+            return text;
+        }
+        for (size_t i = ib->second; i <= ie->second; i++)
+            state[i] = e.text.empty() ? 1 : 3;
+        if (!e.text.empty()) {
+            state[ib->second] = 2;
+            repl[ib->second] = e.text;
+        }
+    }
+    std::string out;
+    out.reserve(text.size());
+    unsigned prev_end = 0;               // end of the previous source token
+    std::string last_emitted_tok;        // text of the last emitted token
+    std::vector<std::string> trivia;     // trivia segments since the last kept token
+    bool pending_deleted = false;
+    for (size_t i = 0; i <= toks.size(); i++) {
+        unsigned tb = i < toks.size() ? toks[i].b : (unsigned)text.size();
+        trivia.push_back(text.substr(prev_end, tb - prev_end));
+        if (i < toks.size() && state[i] == 3) {
+            // inside a replaced range: its tokens and inner trivia vanish
+            trivia.pop_back();
+            prev_end = toks[i].e;
+            continue;
+        }
+        if (i < toks.size() && state[i] == 1) {
+            pending_deleted = true;
+            prev_end = toks[i].e;
+            continue;
+        }
+        // choose the trivia to emit before this token
+        std::string tv;
+        if (!pending_deleted) {
+            tv = trivia.back();
+        } else {
+            bool keep_all = false;
+            for (const std::string &s : trivia)
+                if (s.find('\n') != std::string::npos || s.find('/') != std::string::npos || s.find('\\') != std::string::npos)
+                    keep_all = true;
+            if (keep_all) {
+                for (const std::string &s : trivia) tv += s;
+            } else if (!trivia.front().empty()) {
+                tv = trivia.front();
+            } else {
+                for (auto it = trivia.rbegin(); it != trivia.rend(); ++it)
+                    if (!it->empty()) { tv = *it; break; }
+            }
+        }
+        if (i == toks.size()) {
+            out += tv;
+            break;
+        }
+        std::string tt = state[i] == 2 ? repl[i] : text.substr(toks[i].b, toks[i].e - toks[i].b);
+        if (tv.empty() && needs_space(last_emitted_tok, tt))
+            tv = " ";
+        out += tv;
+        out += tt;
+        // expected tokens
+        if (state[i] == 2) {
+            for (const Tok &t : raw_tokens(tt)) expected.push_back(tt.substr(t.b, t.e - t.b));
+            std::vector<Tok> rt = raw_tokens(tt);
+            last_emitted_tok = rt.empty() ? tt : tt.substr(rt.back().b, rt.back().e - rt.back().b);
+        } else {
+            expected.push_back(tt);
+            last_emitted_tok = tt;
+        }
+        trivia.clear();
+        pending_deleted = false;
+        prev_end = toks[i].e;
+    }
+    // verification: re-lex and compare with the planned token stream
+    std::vector<Tok> nt = raw_tokens(out);
+    bool ok = nt.size() == expected.size();
+    for (size_t i = 0; ok && i < nt.size(); i++)
+        if (out.compare(nt[i].b, nt[i].e - nt[i].b, expected[i]) != 0)
+            ok = false;
+    if (!ok) {
+        *err = "token verification failed after applying edits";
+        return text;
+    }
+    return out;
+}
+
+// ------------------------------------------------------------ AST helpers --
+struct Ctx {
+    ASTContext &C;
+    SourceManager &SM;
+    FileID main;
+    const std::string &text;
+    FileResult &res;
+};
+
+static bool in_main_file(Ctx &X, SourceLocation L)
+{
+    return L.isValid() && L.isFileID() && X.SM.getFileID(L) == X.main;
+}
+static unsigned off(Ctx &X, SourceLocation L) { return X.SM.getFileOffset(L); }
+static unsigned tok_end(Ctx &X, SourceLocation L)
+{
+    return off(X, L) + Lexer::MeasureTokenLength(L, X.SM, X.C.getLangOpts());
+}
+static bool range_in_main(Ctx &X, SourceRange R)
+{
+    return in_main_file(X, R.getBegin()) && in_main_file(X, R.getEnd());
+}
+// every location inside S is a plain main-file location (no macros anywhere)
+static bool all_locs_plain(Ctx &X, const Stmt *S)
+{
+    if (!S) return true;
+    if (!range_in_main(X, S->getSourceRange())) return false;
+    if (!in_main_file(X, S->getBeginLoc())) return false;
+    for (const Stmt *c : S->children())
+        if (c && !all_locs_plain(X, c)) return false;
+    return true;
+}
+
+static const Stmt *parent_stmt(Ctx &X, const Stmt *S, const Decl **pdecl = nullptr)
+{
+    auto ps = X.C.getParents(*S);
+    if (ps.empty()) return nullptr;
+    if (pdecl) *pdecl = ps[0].get<Decl>();
+    return ps[0].get<Stmt>();
+}
+
+// Walk up through ImplicitCastExpr (and ParenExpr if skip_parens). Returns the
+// context node; *slot is the topmost skipped node (the direct child of ctx).
+static const Stmt *context_of(Ctx &X, const Stmt *S, bool skip_parens, const Stmt **slot, const Decl **dctx)
+{
+    const Stmt *cur = S;
+    while (true) {
+        const Decl *d = nullptr;
+        const Stmt *p = parent_stmt(X, cur, &d);
+        if (!p) {
+            if (slot) *slot = cur;
+            if (dctx) *dctx = d;
+            return nullptr;
+        }
+        if (isa<ImplicitCastExpr>(p) || (skip_parens && isa<ParenExpr>(p))) {
+            cur = p;
+            continue;
+        }
+        if (slot) *slot = cur;
+        if (dctx) *dctx = nullptr;
+        return p;
+    }
+}
+
+static QualType canon(ASTContext &C, QualType T) { return C.getCanonicalType(T).getUnqualifiedType(); }
+
+static bool plain_int(QualType T)
+{
+    const BuiltinType *B = T->getAs<BuiltinType>();
+    return B && B->isInteger() && B->getKind() != BuiltinType::Bool && !T->isEnumeralType();
+}
+static bool plain_float(QualType T)
+{
+    const BuiltinType *B = T->getAs<BuiltinType>();
+    return B && (B->getKind() == BuiltinType::Float || B->getKind() == BuiltinType::Double);
+}
+
+// does integer type D represent every value of integer type S?
+static bool int_preserving(ASTContext &C, QualType S, QualType D)
+{
+    unsigned ws = C.getIntWidth(S), wd = C.getIntWidth(D);
+    bool ss = S->isSignedIntegerType(), sd = D->isSignedIntegerType();
+    if (ss == sd) return wd >= ws;
+    if (!ss && sd) return wd > ws;
+    return false;  // signed -> unsigned never preserves negatives
+}
+
+// Is the conversion (D)(expr of type S) value-preserving? For an integer
+// constant expression the value itself is checked.
+static bool value_preserving(ASTContext &C, const Expr *E, QualType S, QualType D)
+{
+    if (C.hasSameType(S, D)) return true;
+    if (plain_int(S) && plain_int(D)) {
+        if (int_preserving(C, S, D)) return true;
+        Expr::EvalResult R;
+        if (!E->isValueDependent() && E->EvaluateAsInt(R, C) && !E->HasSideEffects(C)) {
+            llvm::APSInt v = R.Val.getInt();
+            unsigned wd = C.getIntWidth(D);
+            bool sd = D->isSignedIntegerType();
+            llvm::APSInt lo = llvm::APSInt::getMinValue(wd, !sd), hi = llvm::APSInt::getMaxValue(wd, !sd);
+            return llvm::APSInt::compareValues(v, lo) >= 0 && llvm::APSInt::compareValues(v, hi) <= 0;
+        }
+        return false;
+    }
+    if (plain_float(S) && plain_float(D))
+        return C.getFloatingTypeOrder(D, S) >= 0;
+    return false;
+}
+
+static QualType promote(ASTContext &C, QualType T)
+{
+    if (plain_int(T) && C.isPromotableIntegerType(T)) return C.getPromotedIntegerType(T);
+    return T;
+}
+
+// usual arithmetic conversions on two (already promoted) arithmetic types
+static QualType uac(ASTContext &C, QualType A, QualType B)
+{
+    A = canon(C, A);
+    B = canon(C, B);
+    if (A->isRealFloatingType() || B->isRealFloatingType()) {
+        if (!A->isRealFloatingType()) return B;
+        if (!B->isRealFloatingType()) return A;
+        return C.getFloatingTypeOrder(A, B) >= 0 ? A : B;
+    }
+    if (C.hasSameType(A, B)) return A;
+    bool sa = A->isSignedIntegerType(), sb = B->isSignedIntegerType();
+    int ord = C.getIntegerTypeOrder(A, B);
+    if (sa == sb) return ord >= 0 ? A : B;
+    QualType U = sa ? B : A, S = sa ? A : B;
+    int ou = C.getIntegerTypeOrder(U, S);
+    if (ou >= 0) return U;
+    if (C.getIntWidth(S) > C.getIntWidth(U)) return S;
+    return C.getCorrespondingUnsignedType(S);
+}
+
+static const Expr *strip(const Expr *E)
+{
+    while (true) {
+        if (auto *P = dyn_cast<ParenExpr>(E)) { E = P->getSubExpr(); continue; }
+        if (auto *I = dyn_cast<ImplicitCastExpr>(E)) { E = I->getSubExpr(); continue; }
+        return E;
+    }
+}
+
+// --------------------------------------------------------- pass: casts ----
+// Remove an explicit cast (T)E when it is a no-op under C's rules:
+//   * the cast is value-preserving for E (identity; widening of the same
+//     signedness or unsigned -> wider signed; float -> double; an integer
+//     constant whose value fits T), and
+//   * the context would convert the uncast operand to exactly the same type
+//     the cast result is converted to now (integer promotion / usual arithmetic
+//     conversions / assignment-like conversion), so type and value at the
+//     context are unchanged.
+// Casts that change signedness, narrow a non-constant, or convert between
+// integer and floating point are kept on purpose (they carry meaning).
+struct CastPass : RecursiveASTVisitor<CastPass> {
+    Ctx &X;
+    std::vector<Edit> &out;
+    std::set<const Stmt *> touched;
+    CastPass(Ctx &x, std::vector<Edit> &o) : X(x), out(o) {}
+
+    bool decide(const CStyleCastExpr *CE, const Stmt **ctxp, const char **rule)
+    {
+        ASTContext &C = X.C;
+        const Expr *sub = CE->getSubExprAsWritten();
+        if (sub->refersToBitField()) return false;
+        QualType D = canon(C, CE->getType());
+        QualType S = canon(C, sub->getType());
+        if (S->isArrayType() || S->isFunctionType()) return false;
+        const Stmt *slot = nullptr;
+        const Decl *dctx = nullptr;
+        const Stmt *P = context_of(X, CE, true, &slot, &dctx);
+        *ctxp = P;
+        // the type the context consumes: the topmost implicit cast above CE
+        QualType used = canon(C, cast<Expr>(slot)->getType());
+        bool identity = C.hasSameType(S, D);
+        if (identity && (S->isScalarType())) {
+            if (P && isa<UnaryExprOrTypeTraitExpr>(P)) return false;
+            *rule = "identity";
+            return true;
+        }
+        if (!((plain_int(S) && plain_int(D)) || (plain_float(S) && plain_float(D)))) return false;
+        if (!value_preserving(C, sub, S, D)) return false;
+        QualType Sp = promote(C, S);
+        if (!P) {
+            // VarDecl initializer
+            if (dctx && isa<VarDecl>(dctx) && cast<VarDecl>(dctx)->getInit() &&
+                strip(cast<VarDecl>(dctx)->getInit()) == CE) {
+                QualType T = canon(C, cast<VarDecl>(dctx)->getType());
+                if ((plain_int(T) || plain_float(T)) && C.hasSameType(used, T)) { *rule = "init-conversion"; return true; }
+            }
+            return false;
+        }
+        if (auto *BO = dyn_cast<BinaryOperator>(P)) {
+            BinaryOperatorKind op = BO->getOpcode();
+            bool is_lhs = BO->getLHS() == slot;
+            if (op == BO_Assign) {
+                if (is_lhs) return false;
+                QualType T = canon(C, BO->getLHS()->getType());
+                if ((plain_int(T) || plain_float(T)) && C.hasSameType(used, T)) { *rule = "assign-conversion"; return true; }
+                return false;
+            }
+            if (BO->isAssignmentOp() || op == BO_Comma) return false;
+            if (op == BO_LAnd || op == BO_LOr) { *rule = "truth"; return plain_int(S) || identity; }
+            if (op == BO_Shl || op == BO_Shr) {
+                if (!plain_int(S)) return false;
+                if (is_lhs) { if (C.hasSameType(Sp, used)) { *rule = "shift-promotion"; return true; } return false; }
+                *rule = "shift-count";
+                return true;
+            }
+            const Expr *other = is_lhs ? BO->getRHS() : BO->getLHS();
+            QualType O = canon(C, strip(other)->getType());
+            if (!O->isArithmeticType() || O->isEnumeralType()) return false;
+            QualType Op = promote(C, O);
+            QualType nct = uac(C, Sp, Op);
+            if (C.hasSameType(nct, used)) { *rule = "arith-conversion"; return true; }
+            return false;
+        }
+        if (auto *UO = dyn_cast<UnaryOperator>(P)) {
+            UnaryOperatorKind k = UO->getOpcode();
+            if (k == UO_LNot) { *rule = "truth"; return true; }
+            if ((k == UO_Minus || k == UO_Not || k == UO_Plus) && C.hasSameType(Sp, used)) { *rule = "unary-promotion"; return true; }
+            return false;
+        }
+        if (auto *CO = dyn_cast<ConditionalOperator>(P)) {
+            if (CO->getCond() == slot) { *rule = "truth"; return true; }
+            return false;
+        }
+        if (auto *IS = dyn_cast<IfStmt>(P)) { if (IS->getCond() == slot) { *rule = "truth"; return true; } return false; }
+        if (auto *WS = dyn_cast<WhileStmt>(P)) { if (WS->getCond() == slot) { *rule = "truth"; return true; } return false; }
+        if (auto *DS = dyn_cast<DoStmt>(P)) { if (DS->getCond() == slot) { *rule = "truth"; return true; } return false; }
+        if (auto *FS = dyn_cast<ForStmt>(P)) { if (FS->getCond() == slot) { *rule = "truth"; return true; } return false; }
+        if (auto *CS = dyn_cast<CStyleCastExpr>(P)) {
+            QualType T = canon(C, CS->getType());
+            if ((plain_int(T) || plain_float(T)) && C.hasSameType(used, T)) { *rule = "cast-chain"; return true; }
+            return false;
+        }
+        if (auto *CA = dyn_cast<CallExpr>(P)) {
+            const FunctionDecl *FD = CA->getDirectCallee();
+            if (!FD) return false;
+            for (unsigned i = 0; i < CA->getNumArgs(); i++)
+                if (CA->getArg(i) == slot) {
+                    if (i >= FD->getNumParams()) return false;  // variadic: default promotions
+                    QualType T = canon(C, FD->getParamDecl(i)->getType());
+                    if ((plain_int(T) || plain_float(T)) && C.hasSameType(used, T)) { *rule = "argument-conversion"; return true; }
+                    return false;
+                }
+            return false;
+        }
+        if (isa<ReturnStmt>(P)) {
+            // `used` is the function's return type (Sema converts to it)
+            *rule = "return-conversion";
+            return plain_int(used) || plain_float(used);
+        }
+        return false;
+    }
+
+    bool VisitCStyleCastExpr(CStyleCastExpr *CE)
+    {
+        if (!in_main_file(X, CE->getLParenLoc()) || !in_main_file(X, CE->getRParenLoc())) return true;
+        if (!in_main_file(X, CE->getSubExprAsWritten()->getBeginLoc())) return true;
+        if (touched.count(CE)) return true;
+        const Stmt *P = nullptr;
+        const char *rule = "";
+        if (!decide(CE, &P, &rule)) return true;
+        if (P && touched.count(P)) return true;
+        // siblings of a binary operator / members of a cast chain wait a round
+        touched.insert(CE);
+        if (P) touched.insert(P);
+        touched.insert(strip(CE->getSubExprAsWritten()));
+        for (const Stmt *c : CE->children()) touched.insert(c);
+        out.push_back({off(X, CE->getLParenLoc()), tok_end(X, CE->getRParenLoc()), "", P_CASTS, rule});
+        X.res.counts[std::string("casts/") + rule]++;
+        return true;
+    }
+};
+
+// -------------------------------------------------------- pass: parens ----
+static int prec_of(const Expr *E)
+{
+    E = E->IgnoreImplicit();
+    if (auto *B = dyn_cast<BinaryOperator>(E)) {
+        switch (B->getOpcode()) {
+        case BO_Comma: return 1;
+        case BO_Assign: case BO_MulAssign: case BO_DivAssign: case BO_RemAssign: case BO_AddAssign:
+        case BO_SubAssign: case BO_ShlAssign: case BO_ShrAssign: case BO_AndAssign: case BO_XorAssign:
+        case BO_OrAssign: return 2;
+        case BO_LOr: return 4;
+        case BO_LAnd: return 5;
+        case BO_Or: return 6;
+        case BO_Xor: return 7;
+        case BO_And: return 8;
+        case BO_EQ: case BO_NE: return 9;
+        case BO_LT: case BO_GT: case BO_LE: case BO_GE: return 10;
+        case BO_Shl: case BO_Shr: return 11;
+        case BO_Add: case BO_Sub: return 12;
+        case BO_Mul: case BO_Div: case BO_Rem: return 13;
+        default: return 0;
+        }
+    }
+    if (isa<ConditionalOperator>(E) || isa<BinaryConditionalOperator>(E)) return 3;
+    if (isa<CStyleCastExpr>(E)) return 14;
+    if (auto *U = dyn_cast<UnaryOperator>(E)) {
+        if (U->isPostfix()) return 16;
+        if (U->getOpcode() == UO_Extension || U->getOpcode() == UO_Real || U->getOpcode() == UO_Imag) return 0;
+        return 15;
+    }
+    if (isa<UnaryExprOrTypeTraitExpr>(E)) return 15;
+    if (isa<CallExpr>(E) || isa<ArraySubscriptExpr>(E) || isa<MemberExpr>(E) || isa<CompoundLiteralExpr>(E)) return 16;
+    if (isa<ParenExpr>(E) || isa<DeclRefExpr>(E) || isa<IntegerLiteral>(E) || isa<FloatingLiteral>(E) ||
+        isa<StringLiteral>(E) || isa<CharacterLiteral>(E) || isa<StmtExpr>(E) || isa<PredefinedExpr>(E))
+        return 17;
+    return 0;  // unknown: never unwrap
+}
+
+static bool is_arith_op(BinaryOperatorKind k)
+{
+    return k == BO_Add || k == BO_Sub || k == BO_Mul || k == BO_Div || k == BO_Rem;
+}
+static bool is_cmp_op(BinaryOperatorKind k)
+{
+    return k == BO_EQ || k == BO_NE || k == BO_LT || k == BO_GT || k == BO_LE || k == BO_GE;
+}
+
+struct ParenPass : RecursiveASTVisitor<ParenPass> {
+    Ctx &X;
+    std::vector<Edit> &out;
+    std::set<const Stmt *> touched;
+    ParenPass(Ctx &x, std::vector<Edit> &o) : X(x), out(o) {}
+
+    // minimum precedence the slot accepts; -1: keep the parens
+    int required(const ParenExpr *PE, const Expr *child, const char **rule)
+    {
+        const Stmt *slot = nullptr;
+        const Decl *dctx = nullptr;
+        const Stmt *P = context_of(X, PE, false, &slot, &dctx);
+        int cp = prec_of(child);
+        const Expr *cs = child->IgnoreImplicit();
+        bool child_assign = isa<BinaryOperator>(cs) && cast<BinaryOperator>(cs)->isAssignmentOp();
+        if (!P) {
+            if (dctx && isa<VarDecl>(dctx)) { *rule = "initializer"; return 2; }
+            return -1;
+        }
+        if (auto *B = dyn_cast<BinaryOperator>(P)) {
+            BinaryOperatorKind k = B->getOpcode();
+            bool lhs = B->getLHS() == slot;
+            int p = prec_of(B);
+            if (B->isAssignmentOp()) { *rule = "assignment"; return lhs ? 15 : 2; }
+            if (k == BO_Comma) { *rule = "comma"; return lhs ? 1 : 2; }
+            if (auto *CB = dyn_cast<BinaryOperator>(cs)) {
+                BinaryOperatorKind ck = CB->getOpcode();
+                if (ck != k) {
+                    // keep grouping that readers (and -Wparentheses) expect spelled out
+                    bool ok = false;
+                    if (is_arith_op(ck) && (is_arith_op(k) || is_cmp_op(k) || k == BO_LAnd || k == BO_LOr)) ok = true;
+                    if ((is_cmp_op(ck) || ck == BO_Shl || ck == BO_Shr) && (k == BO_LAnd || k == BO_LOr)) ok = true;
+                    if (is_cmp_op(ck) && is_cmp_op(k)) ok = false;
+                    if (!ok) return -1;
+                }
+            }
+            if (isa<ConditionalOperator>(cs)) return -1;
+            // floating point: (a + b) - c spells out the evaluation order the
+            // result depends on; keep it visible
+            if (auto *CB = dyn_cast<BinaryOperator>(cs))
+                if (CB->getType()->isRealFloatingType() && prec_of(CB) == p && (is_arith_op(k)))
+                    return -1;
+            *rule = "binary-operand";
+            return lhs ? p : p + 1;
+        }
+        if (auto *CO = dyn_cast<ConditionalOperator>(P)) {
+            if (isa<ConditionalOperator>(cs)) return -1;
+            *rule = "conditional";
+            if (CO->getCond() == slot) {
+                // `(n & 1) ? a : b`: only comparisons, logic and unary-level
+                // operands lose their parens in a condition
+                if (auto *CB = dyn_cast<BinaryOperator>(cs))
+                    if (!is_cmp_op(CB->getOpcode()) && CB->getOpcode() != BO_LAnd && CB->getOpcode() != BO_LOr)
+                        return -1;
+                return 4;
+            }
+            return CO->getTrueExpr() == slot ? 1 : 3;
+        }
+        if (auto *U = dyn_cast<UnaryOperator>(P)) {
+            UnaryOperatorKind k = U->getOpcode();
+            *rule = "unary-operand";
+            if (U->isPostfix()) return 16;
+            if (k == UO_PreInc || k == UO_PreDec) return 15;
+            if (k == UO_Extension || k == UO_Real || k == UO_Imag) return -1;
+            return 14;
+        }
+        if (isa<CStyleCastExpr>(P)) { *rule = "cast-operand"; return 14; }
+        if (auto *CA = dyn_cast<CallExpr>(P)) {
+            if (CA->getCallee() == slot) return -1;
+            *rule = "argument";
+            return 2;
+        }
+        if (auto *AS = dyn_cast<ArraySubscriptExpr>(P)) {
+            *rule = "subscript";
+            return AS->getIdx() == slot ? 1 : 16;
+        }
+        if (isa<MemberExpr>(P)) { *rule = "member-base"; return 16; }
+        if (isa<InitListExpr>(P)) { *rule = "initializer"; return 2; }
+        if (isa<ParenExpr>(P)) { *rule = "double-parens"; return 1; }
+        auto cond_slot = [&](const Stmt *cond) -> int {
+            if (cond != slot) { *rule = "statement"; return 1; }
+            if (child_assign) return -1;  // `if ((a = b))`: keep, as -Wparentheses wants
+            *rule = "condition";
+            return 1;
+        };
+        if (auto *IS = dyn_cast<IfStmt>(P)) return cond_slot(IS->getCond());
+        if (auto *WS = dyn_cast<WhileStmt>(P)) return cond_slot(WS->getCond());
+        if (auto *DS = dyn_cast<DoStmt>(P)) return cond_slot(DS->getCond());
+        if (auto *FS = dyn_cast<ForStmt>(P)) return cond_slot(FS->getCond());
+        if (auto *SS = dyn_cast<SwitchStmt>(P)) return cond_slot(SS->getCond());
+        if (isa<ReturnStmt>(P)) { *rule = "return"; return 1; }
+        if (isa<CompoundStmt>(P) || isa<LabelStmt>(P) || isa<DefaultStmt>(P)) { *rule = "statement"; return 1; }
+        if (auto *CS = dyn_cast<CaseStmt>(P)) { if (CS->getSubStmt() == slot) { *rule = "statement"; return 1; } return -1; }
+        return -1;
+    }
+
+    bool VisitParenExpr(ParenExpr *PE)
+    {
+        if (!in_main_file(X, PE->getLParen()) || !in_main_file(X, PE->getRParen())) return true;
+        if (touched.count(PE)) return true;
+        const Expr *child = PE->getSubExpr();
+        if (!in_main_file(X, child->getBeginLoc()) || !in_main_file(X, child->getEndLoc())) return true;
+        const char *rule = "";
+        int need = required(PE, child, &rule);
+        if (need < 0) return true;
+        int cp = prec_of(child);
+        if (cp == 0 || cp < need) return true;
+        touched.insert(PE);
+        touched.insert(child->IgnoreImplicit());
+        unsigned lb = off(X, PE->getLParen()), rb = off(X, PE->getRParen());
+        out.push_back({lb, lb + 1, "", P_PARENS, rule});
+        out.push_back({rb, rb + 1, "", P_PARENS, rule});
+        X.res.counts[std::string("parens/") + rule]++;
+        return true;
+    }
+};
+
+// ------------------------------------------------------ pass: hexfloat ----
+// Hex float literal -> the shortest decimal literal that clang parses to the
+// identical bit pattern in the literal's own type (checked with APFloat).
+static std::string decimal_for(const llvm::APFloat &V, const llvm::fltSemantics &sem, const std::string &suffix,
+                               bool *ok)
+{
+    *ok = false;
+    double d = &sem == &llvm::APFloat::IEEEsingle() ? (double)V.convertToFloat() : V.convertToDouble();
+    for (int p = 1; p <= 17; p++) {
+        char buf[64];
+        snprintf(buf, sizeof buf, "%.*g", p, d);
+        std::string s = buf;
+        // normalise: exponent without '+' / leading zeros; always a '.' or 'e'
+        size_t e = s.find('e');
+        std::string mant = e == std::string::npos ? s : s.substr(0, e);
+        std::string ex = e == std::string::npos ? "" : s.substr(e + 1);
+        if (!ex.empty()) {
+            bool neg = ex[0] == '-';
+            size_t i = (ex[0] == '-' || ex[0] == '+') ? 1 : 0;
+            while (i + 1 < ex.size() && ex[i] == '0') i++;
+            ex = (neg ? "-" : "") + ex.substr(i);
+        }
+        if (mant.find('.') == std::string::npos) mant += ".0";
+        std::string lit = mant + (ex.empty() ? "" : "e" + ex);
+        llvm::APFloat back(sem);
+        auto st = back.convertFromString(lit, llvm::APFloat::rmNearestTiesToEven);
+        if (!st) continue;
+        if (back.bitcastToAPInt() == V.bitcastToAPInt()) {
+            *ok = true;
+            return lit + suffix;
+        }
+    }
+    return "";
+}
+
+struct HexFloatPass : RecursiveASTVisitor<HexFloatPass> {
+    Ctx &X;
+    std::vector<Edit> &out;
+    HexFloatPass(Ctx &x, std::vector<Edit> &o) : X(x), out(o) {}
+    bool VisitFloatingLiteral(FloatingLiteral *FL)
+    {
+        SourceLocation L = FL->getLocation();
+        if (!in_main_file(X, L)) return true;
+        unsigned b = off(X, L), e = tok_end(X, L);
+        std::string sp = X.text.substr(b, e - b);
+        if (sp.size() < 2 || sp[0] != '0' || (sp[1] != 'x' && sp[1] != 'X')) return true;
+        const llvm::fltSemantics &sem = FL->getSemantics();
+        if (&sem != &llvm::APFloat::IEEEsingle() && &sem != &llvm::APFloat::IEEEdouble()) {
+            X.res.notes.push_back("hexfloat: left alone (long double): " + sp);
+            return true;
+        }
+        size_t k = sp.size();
+        while (k > 0 && (sp[k - 1] == 'f' || sp[k - 1] == 'F' || sp[k - 1] == 'l' || sp[k - 1] == 'L')) k--;
+        std::string suffix = sp.substr(k);
+        bool ok;
+        std::string lit = decimal_for(FL->getValue(), sem, suffix, &ok);
+        if (!ok) {
+            X.res.notes.push_back("hexfloat: no round-trip decimal: " + sp);
+            return true;
+        }
+        out.push_back({b, e, lit, P_HEXFLOAT, sp});
+        X.res.counts["hexfloat/literal"]++;
+        return true;
+    }
+};
+
+// ------------------------------------------------------ pass: stmtexpr ----
+// Inline the generated temporaries of a read-modify-write statement
+// expression:
+//   ({ u32 _t = A; pp_st_s32(_t, (s32)pp_ld_s32(_t) | (s32)(B)); })
+//       -> pp_st_s32(A, (s32)pp_ld_s32(A) | (s32)(B))
+//   ({ u32 _t = A; u8 _o = pp_ld_u8(_t); u8 _n = (u8)(_o - 1); pp_st_u8(_t, _n); _o; });
+//       -> pp_st_u8(A, (u8)(pp_ld_u8(A) - 1));        (value discarded only)
+// Conditions (all checked on the AST):
+//   * the body is: declarations of generated temporaries (`_name`, local,
+//     scalar, initialised, never written or address-taken), one effect
+//     statement that is a call to pp_st_*, and optionally a trailing bare
+//     temporary (only when the statement expression's value is discarded);
+//   * the effect's arguments, after substitution, contain no side effects and
+//     no calls except the pure loads pp_ld_* (so no store or call is reordered
+//     against a load, and no load is dropped or duplicated);
+//   * a temporary with a load in its initialiser is used exactly once; one
+//     used several times (the address `_t`) has an initialiser with no loads,
+//     calls or side effects (only constants, locals and arithmetic), so the
+//     duplicated text computes the same value with no memory access.
+// Every memory access and call therefore happens the same number of times, in
+// the same order, as before.
+static bool is_pp_ld(const FunctionDecl *FD)
+{
+    static const std::regex re("^pp_ld_(u8|s8|u16|s16|u32|s32|u64|s64|f32|f64)$");
+    return FD && std::regex_match(FD->getNameAsString(), re);
+}
+static bool is_pp_st(const FunctionDecl *FD)
+{
+    static const std::regex re("^pp_st_(u8|s8|u16|s16|u32|s32|u64|s64|f32|f64)$");
+    return FD && std::regex_match(FD->getNameAsString(), re);
+}
+
+// purity: 0 = no memory access/calls/side effects, 1 = loads via pp_ld_* only, 2 = impure
+static int purity(const Stmt *S, const std::map<const VarDecl *, int> *temps = nullptr)
+{
+    if (!S) return 0;
+    if (temps)
+        if (auto *D = dyn_cast<DeclRefExpr>(S))
+            if (auto *V = dyn_cast<VarDecl>(D->getDecl())) {
+                auto it = temps->find(V);
+                if (it != temps->end()) return it->second;
+            }
+    int r = 0;
+    if (auto *CE = dyn_cast<CallExpr>(S)) {
+        if (!is_pp_ld(CE->getDirectCallee())) return 2;
+        r = 1;
+    } else if (auto *U = dyn_cast<UnaryOperator>(S)) {
+        if (U->isIncrementDecrementOp() || U->getOpcode() == UO_AddrOf || U->getOpcode() == UO_Deref) return 2;
+    } else if (auto *B = dyn_cast<BinaryOperator>(S)) {
+        if (B->isAssignmentOp() || B->getOpcode() == BO_Comma) return 2;
+    } else if (auto *D = dyn_cast<DeclRefExpr>(S)) {
+        const ValueDecl *V = D->getDecl();
+        if (isa<FunctionDecl>(V)) return 0;  // callee
+        if (isa<EnumConstantDecl>(V)) return 0;
+        auto *VD = dyn_cast<VarDecl>(V);
+        if (!VD || !VD->isLocalVarDeclOrParm() || VD->getType().isVolatileQualified()) return 2;
+    } else if (isa<IntegerLiteral>(S) || isa<FloatingLiteral>(S) || isa<CharacterLiteral>(S) || isa<ParenExpr>(S) ||
+               isa<ImplicitCastExpr>(S) || isa<CStyleCastExpr>(S) || isa<ConditionalOperator>(S) ||
+               isa<UnaryExprOrTypeTraitExpr>(S)) {
+        // ok
+    } else {
+        return 2;
+    }
+    if (auto *CS = dyn_cast<CastExpr>(S))
+        if (CS->getType().isVolatileQualified()) return 2;
+    for (const Stmt *c : S->children()) r = std::max(r, purity(c, temps));
+    return r;
+}
+
+static void collect_refs(const Stmt *S, const VarDecl *V, std::vector<const DeclRefExpr *> &out)
+{
+    if (!S) return;
+    if (auto *D = dyn_cast<DeclRefExpr>(S))
+        if (D->getDecl() == V) out.push_back(D);
+    for (const Stmt *c : S->children()) collect_refs(c, V, out);
+}
+
+struct StmtExprPass : RecursiveASTVisitor<StmtExprPass> {
+    Ctx &X;
+    std::vector<Edit> &out;
+    std::vector<std::pair<unsigned, unsigned>> done;  // ranges rewritten this round
+    StmtExprPass(Ctx &x, std::vector<Edit> &o) : X(x), out(o) {}
+
+    bool inside_done(unsigned b, unsigned e)
+    {
+        for (auto &r : done)
+            if (b < r.second && r.first < e) return true;
+        return false;
+    }
+
+    // value of the statement expression is discarded?
+    bool discarded(const StmtExpr *SE)
+    {
+        const Stmt *slot = nullptr;
+        const Stmt *P = context_of(X, SE, true, &slot, nullptr);
+        if (!P) return false;
+        if (isa<CompoundStmt>(P) || isa<LabelStmt>(P) || isa<DefaultStmt>(P)) return true;
+        if (auto *C = dyn_cast<CaseStmt>(P)) return C->getSubStmt() == slot;
+        if (auto *I = dyn_cast<IfStmt>(P)) return I->getCond() != slot;
+        if (auto *W = dyn_cast<WhileStmt>(P)) return W->getCond() != slot;
+        if (auto *D = dyn_cast<DoStmt>(P)) return D->getCond() != slot;
+        if (auto *F = dyn_cast<ForStmt>(P)) return F->getCond() != slot;
+        return false;
+    }
+
+    // text of node S with every DeclRefExpr to a key of `sub` replaced
+    std::string subst_text(const Stmt *S, const std::map<const VarDecl *, std::string> &sub)
+    {
+        unsigned b = off(X, S->getBeginLoc()), e = tok_end(X, S->getEndLoc());
+        std::vector<std::pair<unsigned, std::pair<unsigned, std::string>>> reps;
+        std::vector<const Stmt *> stack{S};
+        while (!stack.empty()) {
+            const Stmt *c = stack.back();
+            stack.pop_back();
+            if (!c) continue;
+            if (auto *D = dyn_cast<DeclRefExpr>(c)) {
+                auto *V = dyn_cast<VarDecl>(D->getDecl());
+                auto it = V ? sub.find(V) : sub.end();
+                if (it != sub.end()) {
+                    unsigned db = off(X, D->getLocation());
+                    reps.push_back({db, {tok_end(X, D->getLocation()), it->second}});
+                }
+            }
+            for (const Stmt *ch : c->children()) stack.push_back(ch);
+        }
+        std::sort(reps.begin(), reps.end());
+        std::string r;
+        unsigned pos = b;
+        for (auto &x : reps) {
+            r += X.text.substr(pos, x.first - pos);
+            r += x.second.second;
+            pos = x.second.first;
+        }
+        r += X.text.substr(pos, e - pos);
+        return r;
+    }
+
+    bool VisitStmtExpr(StmtExpr *SE)
+    {
+        if (!range_in_main(X, SE->getSourceRange()) || !all_locs_plain(X, SE)) return true;
+        unsigned sb = off(X, SE->getLParenLoc()), se = tok_end(X, SE->getRParenLoc());
+        if (inside_done(sb, se)) return true;
+        CompoundStmt *CS = SE->getSubStmt();
+        std::vector<const VarDecl *> temps;
+        std::map<const VarDecl *, unsigned> semi;  // offset of each declaration's ';'
+        std::vector<const Stmt *> rest;
+        static const std::regex tmpname("^_[a-z]+[0-9]*$");
+        for (Stmt *s : CS->body()) {
+            if (auto *DS = dyn_cast<DeclStmt>(s)) {
+                if (!rest.empty() || !DS->isSingleDecl()) return true;
+                auto *VD = dyn_cast<VarDecl>(DS->getSingleDecl());
+                if (!VD || !VD->hasInit() || VD->getStorageClass() != SC_None || !VD->isLocalVarDecl()) return true;
+                if (!std::regex_match(VD->getNameAsString(), tmpname)) return true;
+                if (!VD->getType()->isScalarType() || VD->getType().isVolatileQualified()) return true;
+                temps.push_back(VD);
+                semi[VD] = off(X, DS->getEndLoc());
+            } else {
+                rest.push_back(s);
+            }
+        }
+        if (temps.empty() || rest.empty() || rest.size() > 2) return true;
+        auto *effect = dyn_cast<CallExpr>(rest[0]);
+        if (!effect || !is_pp_st(effect->getDirectCallee())) return true;
+        bool has_trailer = rest.size() == 2;
+        if (has_trailer) {
+            auto *tr = dyn_cast<Expr>(rest[1]);
+            if (!tr) return true;
+            auto *dr = dyn_cast<DeclRefExpr>(tr->IgnoreParenImpCasts());
+            if (!dr || std::find(temps.begin(), temps.end(), dr->getDecl()) == temps.end()) return true;
+            if (!discarded(SE)) return true;
+        }
+        // every temp: only read (lvalue-to-rvalue), in later statements
+        std::map<const VarDecl *, std::string> sub;
+        std::map<const VarDecl *, int> eff;  // effective purity of each temp (through earlier temps)
+        for (size_t i = 0; i < temps.size(); i++) {
+            const VarDecl *V = temps[i];
+            std::vector<const DeclRefExpr *> refs;
+            for (size_t j = i + 1; j < temps.size(); j++) collect_refs(temps[j]->getInit(), V, refs);
+            collect_refs(effect, V, refs);
+            for (const DeclRefExpr *r : refs) {
+                const Stmt *p = parent_stmt(X, r);
+                auto *ic = p ? dyn_cast<ImplicitCastExpr>(p) : nullptr;
+                if (!ic || ic->getCastKind() != CK_LValueToRValue) return true;
+            }
+            int pu = purity(V->getInit(), &eff);
+            eff[V] = pu;
+            if (pu == 2) return true;
+            if (pu == 1 && refs.size() != 1) return true;  // a load is never dropped or duplicated
+            if (refs.empty() && pu != 0) return true;
+            std::string init = subst_text(V->getInit(), sub);
+            {   // a comment between the initialiser and its ';' travels with it
+                unsigned ie_end = tok_end(X, V->getInit()->getEndLoc());
+                std::string tail = X.text.substr(ie_end, semi[V] - ie_end);
+                size_t a = tail.find_first_not_of(" \t"), b = tail.find_last_not_of(" \t");
+                if (a != std::string::npos) {
+                    std::string t = tail.substr(a, b - a + 1);
+                    if (t.size() >= 4 && t.compare(0, 2, "/*") == 0 && t.compare(t.size() - 2, 2, "*/") == 0 &&
+                        t.find("*/") == t.size() - 2 && t.find('\n') == std::string::npos)
+                        init += " " + t;
+                }
+            }
+            const Expr *ie = V->getInit()->IgnoreImplicit();
+            if (!X.C.hasSameType(canon(X.C, ie->getType()), canon(X.C, V->getType()))) {
+                std::string tn = V->getType().getAsString(X.C.getPrintingPolicy());
+                init = "(" + tn + ")(" + init + ")";
+            } else if (prec_of(ie) < 16) {
+                init = "(" + init + ")";
+            }
+            sub[V] = init;
+        }
+        for (unsigned i = 0; i < effect->getNumArgs(); i++)
+            if (purity(effect->getArg(i), &eff) == 2) return true;
+        // comments: the initialisers' and the effect's text is carried over
+        // (with its comments); a comment anywhere else would be lost: keep
+        {
+            std::vector<std::pair<unsigned, unsigned>> keep;
+            for (const VarDecl *V : temps)
+                keep.push_back({off(X, V->getInit()->getBeginLoc()), semi[V]});
+            keep.push_back({off(X, effect->getBeginLoc()), tok_end(X, effect->getEndLoc())});
+            std::sort(keep.begin(), keep.end());
+            unsigned pos = sb;
+            std::string rest_text;
+            for (auto &k : keep) {
+                if (k.first > pos) rest_text += X.text.substr(pos, k.first - pos);
+                pos = std::max(pos, k.second);
+            }
+            rest_text += X.text.substr(pos, se - pos);
+            if (rest_text.find("/*") != std::string::npos || rest_text.find("//") != std::string::npos) return true;
+        }
+        std::string text = subst_text(effect, sub);
+        done.push_back({sb, se});
+        out.push_back({sb, se, text, P_STMTEXPR, has_trailer ? "rmw-discarded" : "rmw-value"});
+        X.res.counts[std::string("stmtexpr/") + (has_trailer ? "rmw-discarded" : "rmw-value")]++;
+        return true;
+    }
+};
+
+// -------------------------------------------------------- pass: rename ----
+// TSV: old <TAB> new [<TAB> kind [<TAB> scope]]
+//   kind: function | global | static | local | any (default any)
+//   scope: for `local`, the enclosing function's name; for `static`, the file
+//          basename; empty = everywhere.
+struct RenameRule {
+    std::string old_name, new_name, kind, scope;
+};
+static std::vector<RenameRule> g_rename;
+
+struct RenamePass : RecursiveASTVisitor<RenamePass> {
+    Ctx &X;
+    std::vector<Edit> &out;
+    std::map<std::string, std::vector<const NamedDecl *>> decls_by_name;
+    std::set<const Decl *> marked;
+    std::map<const Decl *, const RenameRule *> rule_of;
+    std::set<unsigned> edited;
+    RenamePass(Ctx &x, std::vector<Edit> &o) : X(x), out(o) {}
+
+    bool matches(const NamedDecl *D, const RenameRule &R)
+    {
+        if (D->getNameAsString() != R.old_name) return false;
+        std::string base = llvm::sys::path::filename(X.SM.getFileEntryRefForID(X.main)->getName()).str();
+        if (auto *FD = dyn_cast<FunctionDecl>(D)) {
+            if (R.kind == "function" || R.kind == "any") return true;
+            if (R.kind == "static") return FD->getStorageClass() == SC_Static && (R.scope.empty() || R.scope == base);
+            return false;
+        }
+        if (auto *VD = dyn_cast<VarDecl>(D)) {
+            if (VD->isLocalVarDeclOrParm()) {
+                if (R.kind != "local" && R.kind != "any") return false;
+                if (R.scope.empty()) return true;
+                auto *FD = dyn_cast_or_null<FunctionDecl>(VD->getParentFunctionOrMethod());
+                return FD && FD->getNameAsString() == R.scope;
+            }
+            if (VD->getStorageClass() == SC_Static)
+                return (R.kind == "static" || R.kind == "any") && (R.scope.empty() || R.scope == base);
+            return R.kind == "global" || R.kind == "any";
+        }
+        return false;
+    }
+    bool VisitNamedDecl(NamedDecl *D)
+    {
+        if (!D->getIdentifier()) return true;
+        decls_by_name[D->getNameAsString()].push_back(D);
+        for (const RenameRule &R : g_rename)
+            if (matches(D, R)) {
+                marked.insert(D->getCanonicalDecl());
+                rule_of[D->getCanonicalDecl()] = &R;
+            }
+        return true;
+    }
+    void edit_at(SourceLocation L, const std::string &nn, const char *what)
+    {
+        if (L.isMacroID()) {
+            if (X.SM.isMacroArgExpansion(L)) L = X.SM.getSpellingLoc(L);
+            else {
+                X.res.notes.push_back(std::string("rename: ") + what + " inside a macro body at " +
+                                      X.SM.getSpellingLoc(L).printToString(X.SM) + ": left alone");
+                X.res.error = "rename: occurrence inside a macro body (see notes)";
+                return;
+            }
+        }
+        if (!in_main_file(X, L)) {
+            // declared in a header: report (headers are renamed by running the
+            // tool on them as part of the tree; see docs/131 sec. 4.4)
+            X.res.notes.push_back(std::string("rename: ") + what + " in another file " + L.printToString(X.SM));
+            return;
+        }
+        unsigned b = off(X, L);
+        if (!edited.insert(b).second) return;
+        out.push_back({b, tok_end(X, L), nn, P_RENAME, what});
+        X.res.counts["rename/occurrence"]++;
+    }
+    void finish(TranslationUnitDecl *TU)
+    {
+        TraverseDecl(TU);
+        // collision check: the new name must not already name another declaration
+        for (const Decl *D : marked) {
+            const RenameRule *R = rule_of[D];
+            auto it = decls_by_name.find(R->new_name);
+            if (it != decls_by_name.end())
+                for (const NamedDecl *o : it->second)
+                    if (!marked.count(o->getCanonicalDecl())) {
+                        X.res.error = "rename: " + R->old_name + " -> " + R->new_name + " collides with an existing declaration";
+                        return;
+                    }
+        }
+        Second s(*this);
+        s.TraverseDecl(TU);
+    }
+    struct Second : RecursiveASTVisitor<Second> {
+        RenamePass &P;
+        Second(RenamePass &p) : P(p) {}
+        bool VisitNamedDecl(NamedDecl *D)
+        {
+            if (P.marked.count(D->getCanonicalDecl()))
+                P.edit_at(D->getLocation(), P.rule_of[D->getCanonicalDecl()]->new_name, "declaration");
+            return true;
+        }
+        bool VisitDeclRefExpr(DeclRefExpr *E)
+        {
+            const Decl *D = E->getDecl()->getCanonicalDecl();
+            if (P.marked.count(D)) P.edit_at(E->getLocation(), P.rule_of[D]->new_name, "reference");
+            return true;
+        }
+    };
+};
+
+// ------------------------------------------------------------- driver ----
+struct RunPass : ASTConsumer {
+    int pass;
+    const std::string &text;
+    std::vector<Edit> &edits;
+    FileResult &res;
+    bool *parse_ok;
+    RunPass(int p, const std::string &t, std::vector<Edit> &e, FileResult &r, bool *ok)
+        : pass(p), text(t), edits(e), res(r), parse_ok(ok) {}
+    void HandleTranslationUnit(ASTContext &C) override
+    {
+        if (C.getDiagnostics().hasErrorOccurred()) {
+            *parse_ok = false;
+            return;
+        }
+        *parse_ok = true;
+        Ctx X{C, C.getSourceManager(), C.getSourceManager().getMainFileID(), text, res};
+        TranslationUnitDecl *TU = C.getTranslationUnitDecl();
+        switch (pass) {
+        case P_CASTS: { CastPass p(X, edits); p.TraverseDecl(TU); break; }
+        case P_PARENS: { ParenPass p(X, edits); p.TraverseDecl(TU); break; }
+        case P_HEXFLOAT: { HexFloatPass p(X, edits); p.TraverseDecl(TU); break; }
+        case P_STMTEXPR: { StmtExprPass p(X, edits); p.TraverseDecl(TU); break; }
+        case P_RENAME: { RenamePass p(X, edits); p.finish(TU); break; }
+        }
+    }
+};
+struct PassAction : ASTFrontendAction {
+    int pass;
+    const std::string &text;
+    std::vector<Edit> &edits;
+    FileResult &res;
+    bool *ok;
+    PassAction(int p, const std::string &t, std::vector<Edit> &e, FileResult &r, bool *o)
+        : pass(p), text(t), edits(e), res(r), ok(o) {}
+    std::unique_ptr<ASTConsumer> CreateASTConsumer(CompilerInstance &, StringRef) override
+    {
+        return std::make_unique<RunPass>(pass, text, edits, res, ok);
+    }
+};
+
+struct Diags : DiagnosticConsumer {
+    std::string first;
+    void HandleDiagnostic(DiagnosticsEngine::Level L, const Diagnostic &Info) override
+    {
+        DiagnosticConsumer::HandleDiagnostic(L, Info);
+        if (L >= DiagnosticsEngine::Error && first.empty()) {
+            SmallString<200> m;
+            Info.FormatDiagnostic(m);
+            first = (Info.getLocation().isValid() && Info.hasSourceManager()
+                         ? Info.getLocation().printToString(Info.getSourceManager()) + ": "
+                         : std::string()) + m.str().str();
+        }
+    }
+};
+
+// one parse + one pass over `text`; returns false on a parse error
+static bool run_once(int pass, const std::string &file, const std::string &text, const std::vector<std::string> &args,
+                     std::vector<Edit> &edits, FileResult &res)
+{
+    bool ok = false;
+    std::vector<std::string> argv = args;
+    auto files = std::make_shared<PCHContainerOperations>();
+    bool r = tooling::runToolOnCodeWithArgs(std::make_unique<PassAction>(pass, text, edits, res, &ok), text, argv, file,
+                                            "rush-rewrite", files);
+    (void)r;
+    if (!ok) {
+        res.error = "parse error";
+        return false;
+    }
+    return true;
+}
+
+static std::vector<std::string> parser_args(const std::vector<std::string> &cmd, const std::string &file)
+{
+    std::vector<std::string> out;
+    for (size_t i = 1; i < cmd.size(); i++) {
+        const std::string &a = cmd[i];
+        if (a == "-c") continue;
+        if (a == "-o") { i++; continue; }
+        if (a == file) continue;
+        if (a.size() > 2 && a.substr(a.size() - 2) == ".c" && a[0] != '-') continue;
+        out.push_back(a);
+    }
+    out.push_back("-fsyntax-only");
+    out.push_back("-Wno-everything");
+    out.push_back("-ferror-limit=1");
+    if (!g_resource_dir.empty()) { out.push_back("-resource-dir"); out.push_back(g_resource_dir); }
+    if (!g_sysroot.empty()) { out.push_back("-isysroot"); out.push_back(g_sysroot); }
+    return out;
+}
+
+static bool read_file(const std::string &p, std::string &out)
+{
+    std::ifstream f(p, std::ios::binary);
+    if (!f) return false;
+    std::stringstream ss;
+    ss << f.rdbuf();
+    out = ss.str();
+    return true;
+}
+
+static std::string process(const std::string &file, const std::string &orig, const std::vector<std::string> &args,
+                           const std::vector<int> &passes, FileResult &res)
+{
+    std::string text = orig;
+    for (int iter = 0; iter < 8; iter++) {
+        std::string before = text;
+        for (int p : passes) {
+            for (int round = 0; round < 64; round++) {
+                std::vector<Edit> edits;
+                if (!run_once(p, file, text, args, edits, res)) {
+                    if (iter || round || p != passes[0])
+                        res.error = std::string("parse error after pass ") + pass_name(p) + " (round " +
+                                    std::to_string(round) + "): the pass produced unparsable code";
+                    return orig;
+                }
+                if (!res.error.empty()) return orig;
+                if (edits.empty()) break;
+                std::string err;
+                std::string nt = apply_edits(text, edits, &err);
+                if (!err.empty()) {
+                    res.error = err;
+                    return orig;
+                }
+                if (nt == text) break;
+                text = nt;
+                if (p == P_RENAME || p == P_HEXFLOAT) break;  // single-round passes
+                if (round == 63) {
+                    res.error = std::string("pass ") + pass_name(p) + " did not converge";
+                    return orig;
+                }
+            }
+        }
+        if (text == before) return text;
+    }
+    res.error = "pipeline did not converge";
+    return orig;
+}
+
+// engine self-test: ordering, overlap detection, trivia, token pasting
+static int selftest()
+{
+    int fails = 0;
+    auto check = [&](const char *name, bool ok) {
+        printf("%s %s\n", ok ? "ok  " : "FAIL", name);
+        if (!ok) fails++;
+    };
+    std::string err;
+    std::string t = "x = (s32) (a)-(-1);";
+    //               0123456789012345678
+    std::vector<Edit> e1 = {{4, 5, "", P_CASTS, ""}, {5, 8, "", P_CASTS, ""}, {8, 9, "", P_CASTS, ""},
+                            {10, 11, "", P_PARENS, ""}, {12, 13, "", P_PARENS, ""},
+                            {14, 15, "", P_PARENS, ""}, {17, 18, "", P_PARENS, ""}};
+    std::string r1 = apply_edits(t, e1, &err);
+    check("deletions + trivia + token paste guard", err.empty() && r1 == "x = a- -1;");
+    std::vector<Edit> e2(e1.rbegin(), e1.rend());
+    err.clear();
+    check("result independent of edit order", apply_edits(t, e2, &err) == r1 && err.empty());
+    err.clear();
+    std::vector<Edit> e3 = {{4, 9, "", P_CASTS, "a"}, {8, 11, "", P_PARENS, "b"}};
+    apply_edits(t, e3, &err);
+    check("overlapping edits fail loudly", err.find("overlapping") != std::string::npos);
+    err.clear();
+    std::vector<Edit> e4 = {{5, 7, "", P_CASTS, ""}};
+    apply_edits(t, e4, &err);
+    check("edit off token boundaries fails", err.find("token boundaries") != std::string::npos);
+    err.clear();
+    std::string t5 = "return(x);";
+    std::vector<Edit> e5 = {{6, 7, "", P_PARENS, ""}, {8, 9, "", P_PARENS, ""}};
+    check("keyword paste guard", apply_edits(t5, e5, &err) == "return x;" && err.empty());
+    err.clear();
+    std::string t6 = "a = ({ u32 _t = 1; f(_t); }) ;";
+    std::vector<Edit> e6 = {{4, 28, "f(1)", P_STMTEXPR, ""}};
+    check("replacement drops inner trivia", apply_edits(t6, e6, &err) == "a = f(1) ;" && err.empty());
+    err.clear();
+    std::string t7 = "y = (u32)\n    /* c */ (z);";
+    std::vector<Edit> e7 = {{4, 9, "", P_CASTS, ""}};
+    check("comments/newlines in deleted span are kept", apply_edits(t7, e7, &err) == "y = \n    /* c */ (z);" && err.empty());
+    bool ok;
+    llvm::APFloat one(1.0f);
+    check("hexfloat 1.0f", decimal_for(one, llvm::APFloat::IEEEsingle(), "f", &ok) == "1.0f" && ok);
+    llvm::APFloat tenth(0.1f);
+    check("hexfloat 0.1f", decimal_for(tenth, llvm::APFloat::IEEEsingle(), "f", &ok) == "0.1f" && ok);
+    llvm::APFloat dt(0.1);
+    check("hexfloat 0.1", decimal_for(dt, llvm::APFloat::IEEEdouble(), "", &ok) == "0.1" && ok);
+    llvm::APFloat big(1e30f);
+    check("hexfloat 1e30f", decimal_for(big, llvm::APFloat::IEEEsingle(), "f", &ok) == "1.0e30f" && ok);
+    printf("selftest: %s\n", fails ? "FAIL" : "ok");
+    return fails ? 1 : 0;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc == 2 && std::string(argv[1]) == "--selftest") return selftest();
+    std::string compdb, report, rename;
+    std::vector<int> passes = {P_STMTEXPR, P_CASTS, P_PARENS, P_HEXFLOAT};
+    bool to_stdout = false;
+    std::vector<std::string> files;
+    std::vector<std::string> extra;
+    for (int i = 1; i < argc; i++) {
+        std::string a = argv[i];
+        if (a == "-p" && i + 1 < argc) compdb = argv[++i];
+        else if (a.rfind("--passes=", 0) == 0) {
+            passes.clear();
+            std::stringstream ss(a.substr(9));
+            std::string t;
+            while (std::getline(ss, t, ',')) {
+                int id = -1;
+                for (int k = 0; k <= P_RENAME; k++) if (t == pass_name(k)) id = k;
+                if (id < 0) { fprintf(stderr, "unknown pass %s\n", t.c_str()); return 2; }
+                passes.push_back(id);
+            }
+        } else if (a.rfind("--rename=", 0) == 0) rename = a.substr(9);
+        else if (a.rfind("--report=", 0) == 0) report = a.substr(9);
+        else if (a.rfind("--resource-dir=", 0) == 0) g_resource_dir = a.substr(15);
+        else if (a.rfind("--sysroot=", 0) == 0) g_sysroot = a.substr(10);
+        else if (a == "--stdout") to_stdout = true;
+        else if (a.rfind("--extra-arg=", 0) == 0) extra.push_back(a.substr(12));
+        else if (a[0] == '-') { fprintf(stderr, "unknown option %s\n", a.c_str()); return 2; }
+        else files.push_back(a);
+    }
+    if (!rename.empty()) {
+        std::string t;
+        if (!read_file(rename, t)) { fprintf(stderr, "cannot read %s\n", rename.c_str()); return 2; }
+        std::stringstream ss(t);
+        std::string line;
+        while (std::getline(ss, line)) {
+            if (line.empty() || line[0] == '#') continue;
+            std::vector<std::string> col;
+            std::stringstream ls(line);
+            std::string c;
+            while (std::getline(ls, c, '\t')) col.push_back(c);
+            if (col.size() < 2) continue;
+            g_rename.push_back({col[0], col[1], col.size() > 2 && !col[2].empty() ? col[2] : "any",
+                                col.size() > 3 ? col[3] : ""});
+        }
+        if (std::find(passes.begin(), passes.end(), (int)P_RENAME) == passes.end()) passes = {P_RENAME};
+    }
+    // compile database
+    std::map<std::string, std::vector<std::string>> db;
+    if (!compdb.empty()) {
+        std::string t;
+        if (!read_file(compdb, t)) { fprintf(stderr, "cannot read %s\n", compdb.c_str()); return 2; }
+        auto v = llvm::json::parse(t);
+        if (!v) { fprintf(stderr, "bad json %s\n", compdb.c_str()); return 2; }
+        for (auto &e : *v->getAsArray()) {
+            auto *o = e.getAsObject();
+            std::vector<std::string> args;
+            for (auto &x : *o->getArray("arguments")) args.push_back(x.getAsString()->str());
+            db[o->getString("file")->str()] = args;
+        }
+    }
+    FILE *rep = report.empty() ? nullptr : fopen(report.c_str(), "w");
+    int failures = 0;
+    for (const std::string &f : files) {
+        llvm::SmallString<256> abs(f);
+        llvm::sys::fs::make_absolute(abs);
+        std::string af = abs.str().str();
+        std::vector<std::string> cmd;
+        auto it = db.find(af);
+        if (it != db.end()) cmd = it->second;
+        else cmd = {"cc", "-std=gnu11"};
+        std::vector<std::string> args = parser_args(cmd, af);
+        for (auto &x : extra) args.push_back(x);
+        std::string orig;
+        FileResult res;
+        if (!read_file(af, orig)) res.error = "cannot read";
+        std::string out = res.error.empty() ? process(af, orig, args, passes, res) : orig;
+        if (!res.error.empty()) failures++;
+        if (to_stdout) fwrite(out.data(), 1, out.size(), stdout);
+        else if (res.error.empty() && out != orig) {
+            std::ofstream o(af, std::ios::binary);
+            o << out;
+        }
+        if (rep) {
+            std::string counts;
+            for (auto &kv : res.counts) counts += (counts.empty() ? "" : ",") + kv.first + "=" + std::to_string(kv.second);
+            std::string notes;
+            for (auto &n : res.notes) notes += (notes.empty() ? "" : " | ") + n;
+            fprintf(rep, "%s\t%s\t%s\t%zu\t%zu\t%s\t%s\n", af.c_str(),
+                    !res.error.empty() ? "error" : (out == orig ? "unchanged" : "rewritten"), res.error.c_str(),
+                    orig.size(), out.size(), counts.c_str(), notes.c_str());
+        }
+        if (!res.error.empty()) fprintf(stderr, "%s: %s\n", af.c_str(), res.error.c_str());
+    }
+    if (rep) fclose(rep);
+    return failures ? 1 : 0;
+}
