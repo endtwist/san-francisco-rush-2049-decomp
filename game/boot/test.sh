@@ -7,11 +7,12 @@
 #     hand port must be killed by the cases;
 #  3. the playable smoke: the game boots from its own spine for 600 fields
 #     (tools/playable/run): frames advance, no thread dies, the stub list is printed.
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$D/.." && pwd)
 ROOT=$(cd "$G/.." && pwd)
-GCB=${GC_BUILD_DIR:-/tmp/boot-build6}
+GCB=${GC_BUILD_DIR:-/tmp/boot-build6-game}
 OUT="$GCB/boot-test"; mkdir -p "$OUT"
 export DUMPS=${DUMPS:-$ROOT/dumps}
 CF="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter -Wno-unused-function"

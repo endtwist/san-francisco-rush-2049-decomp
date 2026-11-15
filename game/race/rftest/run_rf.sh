@@ -7,12 +7,13 @@
 # States: dumps/load10/emu (first race frames) and dumps/crash10/states (in-race polls).
 # Missing states: SKIP (exit 0, says so). Exit 0 only if every differential agrees, every
 # target is VALIDATED with >= 80 % ROM branch outcomes (and, with mutation, >= 80 % kill).
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$D/.." && pwd)
 G=$(cd "$P/.." && pwd)
 R=$(cd "$G/.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}/raceframe
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/raceframe
 mkdir -p "$GCB"
 DUMPS=${DUMPS:-$R/dumps}
 export DUMPS

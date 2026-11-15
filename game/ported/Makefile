@@ -19,12 +19,14 @@
 #
 # Sources come from gen/sources.mk (written by tools/port/gen_all.py). Build
 # outputs go outside the tree: BUILD defaults to $GC_BUILD_DIR/ported or
-# $TMPDIR/gamecore-build/ported.
+# $TMPDIR/game-build/ported.
 
 ROOT    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 GC      := $(patsubst %/,%,$(dir $(ROOT)))
+# this tree, for tools/port/merge.py and regcheck.py (they default to gamecore; docs/129)
+export GC_TREE := $(GC)
 TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
-GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/gamecore-build)
+GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/game-build)
 BUILD   ?= $(GCB)/ported
 CC      ?= cc
 AR      ?= ar

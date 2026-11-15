@@ -52,8 +52,10 @@ import glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
 TMP = os.environ.get('TMPDIR', '/tmp')
-GCB = os.environ.get('GC_BUILD_DIR', os.path.join(TMP, 'gamecore-build')).rstrip('/')
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(TMP, GCN + '-build')).rstrip('/')
 CRITICAL = ['physics', 'race', 'ai', 'track', 'camera', 'input', 'battle']
 BATCHES = ['loop', 'musyx', 'ui', 'vehicle', 'world']
 
@@ -78,7 +80,7 @@ def registry_names(paths):
 
 def subsystems():
     sub = {}
-    man = json.load(open(os.path.join(ROOT, 'gamecore/ported/gen/manifest.json')))['functions']
+    man = json.load(open(os.path.join(GCT, 'ported/gen/manifest.json')))['functions']
     for n, r in man.items():
         sub[n] = r.get('subsystem', 'unknown')
     tri = json.load(open(os.path.join(ROOT, 'tools/port2/triage.json')))['functions']
@@ -176,11 +178,11 @@ def collect():
     mut = mutation('wave1', os.path.join(GCB, 'ported/mutation_gate.json'))
     parts = []
     w1 = os.path.join(GCB, 'ported/report.tsv')
-    reg1 = registry_names([os.path.join(ROOT, 'gamecore/ported/gen/registry.c')])
+    reg1 = registry_names([os.path.join(GCT, 'ported/gen/registry.c')])
     parts.append(('wave1', w1, reg1))
     for b in BATCHES:
         cand = sorted(glob.glob(os.path.join(GCB, 'wave2-%s/*/evidence/report.tsv' % b)), key=os.path.getmtime)
-        D = os.path.join(ROOT, 'gamecore/wave2', b)
+        D = os.path.join(GCT, 'wave2', b)
         regs = registry_names([os.path.join(D, x) for x in ('registry.c', 'gen/registry.c', 'unvalidated/registry_all.c')])
         parts.append(('wave2/' + b, cand[-1] if cand else None, regs))
     rows = []
@@ -463,7 +465,7 @@ def main():
         for b in BATCHES:
             if b == 'musyx':     # gamecore/wave2/musyx belongs to the musyx lane: its STATUS.md is theirs
                 continue
-            p = os.path.join(ROOT, 'gamecore/wave2', b, 'STATUS.md')
+            p = os.path.join(GCT, 'wave2', b, 'STATUS.md')
             rs = [r for r in rows if r['part'] == 'wave2/' + b]
             if not os.path.exists(p) or not rs:
                 continue

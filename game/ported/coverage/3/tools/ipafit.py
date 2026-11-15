@@ -49,7 +49,7 @@ def main():
     a = sys.argv[1:]
     J = json.load(open(a[0])); dumps = J['dumps']; reach = J['reach']
     pooldir, outp, names = a[1], a[2], a[3:]
-    d = read_dump(os.path.join(evalcases.ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz'))
+    d = read_dump(os.path.join(evalcases.ROOT, 'game/battle/fixtures/race_t1.bin.gz'))
     pool = {}
     for f in os.listdir(pooldir):
         h = f.split('.')[0]

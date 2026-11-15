@@ -13,7 +13,7 @@ import gzip, hashlib, json, os, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); COV = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(COV, '../../../..'))
-B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build')), 'ported')
+B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')), 'ported')
 sys.path.insert(0, HERE)
 import discover2  # noqa
 
@@ -26,7 +26,7 @@ def main():
     k, mx = opt('--k', 3), opt('--max', 20)
     budget = opt('--budget', 50000000)
     table = json.load(open(os.path.join(ROOT, 'tools/port/data/functable.json')))
-    man = json.load(open(os.path.join(ROOT, 'gamecore/ported/gen/manifest.json')))['functions']
+    man = json.load(open(os.path.join(ROOT, 'game/ported/gen/manifest.json')))['functions']
     targets = {n for n, r in man.items() if r.get('compiles') and r.get('subsystem') in discover2.GROUPS}
     by_addr = {v['addr']: n for n, v in table.items()}
     cache = os.path.join(B, 'cov2', 'survey_cache')

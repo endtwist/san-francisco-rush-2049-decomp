@@ -9,13 +9,13 @@
 #                      from there) + rt/w2_oracle.c (wave-1 oracle + OS-stub
 #                      case modes) + ROM-in-mipsi fallback
 #   make clean
-# Outputs go to $GC_BUILD_DIR/wave2-vehicle/final (default $TMPDIR/gamecore-build/...).
+# Outputs go to $GC_BUILD_DIR/wave2-vehicle/final (default $TMPDIR/game-build/...).
 
 ROOT    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 GC      := $(abspath $(ROOT)/../..)
 PRT     := $(GC)/ported/rt
 TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
-GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/gamecore-build)
+GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/game-build)
 BUILD   ?= $(GCB)/wave2-vehicle/final
 CC      ?= cc
 AR      ?= ar

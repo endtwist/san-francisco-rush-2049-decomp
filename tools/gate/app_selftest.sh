@@ -17,9 +17,11 @@
 # --quick: skip hleinterp and audio (the two slow self-tests); never for a gate.
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
 APP="$ROOT/Rush2049-Mac"
 : "${GC_BUILD_DIR:?set GC_BUILD_DIR (e.g. /tmp/<key>-build6)}"
 export GC_BUILD_DIR
+gc_tree_claim "$GC_BUILD_DIR"   # its objects belong to one tree (tools/refactor/tree.sh)
 LOG="$GC_BUILD_DIR/gate/app_selftest"; mkdir -p "$LOG"
 QUICK=0; [ "${1:-}" = "--quick" ] && QUICK=1
 fails=0; summary=""
@@ -57,7 +59,7 @@ done
 # 4. ROM oracle of the main-thread model; mid-point blend vs the independent reference
 step "main_thread_oracle" "$LOG/main_thread_oracle.txt" "$ROOT/tools/gate/main_thread_oracle.sh"
 if ls "$ROOT"/dumps/render/app_b8/interp/*_live_a.bin.gz >/dev/null 2>&1; then
-  if make -s -C "$ROOT/gamecore/render" blendmid >"$LOG/blendmid_build.txt" 2>&1; then
+  if make -s -C "$GC/render" blendmid >"$LOG/blendmid_build.txt" 2>&1; then
     for a in "$ROOT"/dumps/render/app_b8/interp/*_live_a.bin.gz; do
       v=$(basename "$a" _live_a.bin.gz)
       step "test_blend_mid $v" "$LOG/blendmid_$v.txt" "$GC_BUILD_DIR/render/test_blend_mid" "$a" "${a%_a.bin.gz}_b.bin.gz"

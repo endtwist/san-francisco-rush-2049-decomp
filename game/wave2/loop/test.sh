@@ -20,17 +20,18 @@
 # Functions with no usable C at all are not in the build; STATUS.md lists them.
 #
 # Env: M64CTL (default /tmp/m64ctl), GC_BUILD_DIR, W2_ORACLE_ARGS (e.g. -v).
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/wave2-loop/main"
 mkdir -p "$B"
 JOBS=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$JOBS" -gt "$M" ] && JOBS=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
 
 [ -f "$D/gen/sources.mk" ] || { echo "FAIL wave2/loop: gen/sources.mk missing — run tools/port2/loop/gen.py select"; exit 1; }
-[ -f "$ROOT/gamecore/ported/rt/mipsi.c" ] || { echo "FAIL wave2/loop: wave-1 runtime gamecore/ported/rt missing"; exit 1; }
+[ -f "$ROOT/game/ported/rt/mipsi.c" ] || { echo "FAIL wave2/loop: wave-1 runtime gamecore/ported/rt missing"; exit 1; }
 
 echo "== build (wave2/loop ports + oracle) =="
 if ! make -s -C "$D" -j"$JOBS" BUILD="$B" lib oracle >"$B/build.log" 2>&1; then

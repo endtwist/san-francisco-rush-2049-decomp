@@ -10,7 +10,7 @@
 #   SKIP  test.sh exited 0 and printed only SKIP lines as its verdict, or the
 #         directory has no test.sh
 #   FAIL  test.sh exited nonzero, or exceeded its timeout (rc=124)
-# Logs: $GC_BUILD_DIR/logs/<suite>.log (default ${TMPDIR:-/tmp}/gamecore-build;
+# Logs: $GC_BUILD_DIR/logs/<suite>.log (default ${TMPDIR:-/tmp}/game-build;
 #       "/" in a suite name becomes "-").
 # Timeouts (seconds, wall clock, the whole process group is killed):
 #   GC_TEST_TIMEOUT            default for every suite (900)
@@ -27,9 +27,10 @@
 # Parallel safety: every suite builds into its own $GC_BUILD_DIR/<subdir>; the exceptions are chained:
 #   ported -> battle       (battle/test/prod.sh rebuilds $GC_BUILD_DIR/ported lib)
 #   audio -> wave2/musyx   (wave2/musyx/test.sh re-runs audio/test.sh into $GC_BUILD_DIR/audio)
+GC_TREE=$(cd "$(dirname "$0")/." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 ROOT=$(cd "$(dirname "$0")" && pwd)
-BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 BUILD=$(echo "$BUILD" | sed 's#//*#/#g; s#/$##')
 export GC_BUILD_DIR="$BUILD"
 LOGS="$BUILD/logs"
@@ -47,6 +48,12 @@ if [ -z "${GC_NO_CCACHE:-}" ] && command -v ccache >/dev/null 2>&1; then
   fi
 fi
 mkdir -p "$LOGS"
+# the build dir belongs to this tree (tools/refactor/tree.sh gc_tree_claim: tools/playable/run refuses a dir of
+# the other tree, whose objects make would link as they are)
+if [ -f "$BUILD/.gc_tree" ] && [ "$(cat "$BUILD/.gc_tree")" != "$GC_TREE" ]; then
+  echo "build dir $BUILD holds the objects of tree $(cat "$BUILD/.gc_tree"), not $GC_TREE: use another GC_BUILD_DIR" >&2; exit 2
+fi
+echo "$GC_TREE" > "$BUILD/.gc_tree"
 VERBOSE=0; LIB=0; ONLY=""; JOBS=${GC_SUITE_JOBS:-5}
 while [ $# -gt 0 ]; do
   case "$1" in

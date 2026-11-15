@@ -10,8 +10,8 @@
 # not modified by this script.
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
-APP="$ROOT/Rush2049-Mac"; GC="$ROOT/gamecore"
-B="${GC_BUILD_DIR:-/tmp/crash10-build}/crash"; mkdir -p "$B"
+APP="$ROOT/Rush2049-Mac"; . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+B="${GC_BUILD_DIR:-$(gc_tree_default /tmp/crash10-build)}/crash"; mkdir -p "$B"
 OBJ=0; [ "${1:-}" = "--objects" ] && { OBJ=1; shift; }
 SHOTS="${1:?SHOTDIR}"; mkdir -p "$SHOTS"
 SRC="$APP/Sources/GameCoreBridge/gcb.c"

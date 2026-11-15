@@ -32,13 +32,15 @@ import glob, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
 OVL_LO = 0x8038A400
 RANK = {'V3': 9, 'V2': 8, 'V1': 7, 'LANE': 6, 'E2E': 5}
 ADDR = re.compile(r'0x(8[0-9A-Fa-f]{7})')
 
 
 def _rd(p):
-    p = os.path.join(ROOT, p)
+    p = os.path.join(GCT, p[len('gamecore/'):]) if p.startswith('gamecore/') else os.path.join(ROOT, p)
     return open(p).read().splitlines() if os.path.exists(p) else []
 
 
@@ -87,7 +89,7 @@ def _img(a, hint):
 def load():
     L = Lane()
     # 1. adapter registries
-    for p in sorted(glob.glob(os.path.join(ROOT, 'gamecore/ported/hand/*_adapters.c'))):
+    for p in sorted(glob.glob(os.path.join(GCT, 'ported/hand/*_adapters.c'))):
         rel = os.path.relpath(p, ROOT)
         base = os.path.basename(p)
         hint = 'ovl2' if base.startswith('battle') else 'ovl1'
@@ -104,10 +106,10 @@ def load():
     # playthru_adapters.c). The lane b13a draft lists fe10_ptrec / ptpg / ptcir / ptpak_entries compile but are
     # not registered (docs/095 sec. 2.2): their functions are drafts (L.draft), production runs a stub there.
     registered_lists = set()
-    for p in sorted(glob.glob(os.path.join(ROOT, 'gamecore/ported/hand/*_adapters.c'))):
+    for p in sorted(glob.glob(os.path.join(GCT, 'ported/hand/*_adapters.c'))):
         for m in re.finditer(r'\blists\[\]\s*=\s*\{([^}]*)\}', open(p).read()):
             registered_lists.update(re.findall(r'\b(fe10_\w+)\b', m.group(1)))
-    for p in sorted(glob.glob(os.path.join(ROOT, 'gamecore/frontend/fe10_*.c'))):
+    for p in sorted(glob.glob(os.path.join(GCT, 'frontend/fe10_*.c'))):
         rel = os.path.relpath(p, ROOT)
         src = open(p).read()
         info = {m.group(1): (m.group(2), int(m.group(3), 16)) for m in re.finditer(

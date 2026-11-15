@@ -11,13 +11,14 @@
 #     subset test/fixtures/ (always) and $W2CAP). Lines whose dump is missing
 #     (/tmp/m64ctl or /tmp/m64-w2-world/cap absent) are skipped and counted;
 #  3. exits nonzero on any FAIL not in known_failures.txt.
-# Env: GC_BUILD_DIR (default $TMPDIR/gamecore-build), M64CTL (default /tmp/m64ctl),
+# Env: GC_BUILD_DIR (default $TMPDIR/game-build), M64CTL (default /tmp/m64ctl),
 #      W2CAP (default /tmp/m64-w2-world/cap),
 #      W2_ORACLE_ARGS (e.g. "-v").
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/wave2-world/make"
 mkdir -p "$B"

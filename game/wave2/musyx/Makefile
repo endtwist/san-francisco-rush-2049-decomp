@@ -9,7 +9,7 @@ HERE    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 GC      := $(abspath $(HERE)/../..)
 RT      := $(GC)/ported/rt
 TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
-GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/gamecore-build)
+GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/game-build)
 BUILD   ?= $(GCB)/wave2-musyx/test
 CC      ?= cc
 PP_CFLAGS := -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$(RT) -I$(GC)/core -I$(GC)

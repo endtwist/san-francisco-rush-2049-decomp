@@ -11,10 +11,11 @@
 #  3. exits nonzero on any FAIL not listed in known_failures.txt, or if a gen/
 #     (validated) function is not PASS.
 # Env: M64CTL (default /tmp/m64ctl), GC_BUILD_DIR, W2UI_ORACLE_ARGS (e.g. -v).
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/wave2-ui/build"
 mkdir -p "$B"
@@ -39,7 +40,7 @@ W2CAP=${W2CAP:-$( [ -d "$ROOT/dumps/m64-w2-ui/cap" ] && echo "$ROOT/dumps/m64-w2
 [ -d "$M64CTL" ] || echo "SKIP: $M64CTL missing — oracle runs on repo fixtures only"
 echo "== oracle: every candidate x every available real context =="
  # ROM-callee register maps: ours first (the wave-1 file ends with the comment that stops the reader)
-cat "$D/test/ipa_maps_ui.txt" "$ROOT/gamecore/ported/test/ipa_maps.txt" >"$B/ipa_maps.txt"
+cat "$D/test/ipa_maps_ui.txt" "$ROOT/game/ported/test/ipa_maps.txt" >"$B/ipa_maps.txt"
 ROOT="$ROOT" M64CTL="$M64CTL" W2CAP="$W2CAP" "$B/oracle" "$D/test/cases.txt" -k "$D/known_failures.txt" \
   -a "$B/ipa_maps.txt" -r "$B/report.tsv" -q ${W2UI_ORACLE_ARGS:-} >"$B/oracle.log" 2>&1
 rc=$?

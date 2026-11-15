@@ -9,13 +9,14 @@
 #     on fixture dumps must hit zero library stubs);
 #  3. ROM-vs-shim oracle (make shimoracle): direct suites + captured real
 #     calls from every (parent, dump) of ../test/cases.txt + native chains.
-# Exit 0 iff all pass. GC_BUILD_DIR (default $TMPDIR/gamecore-build) for
+# Exit 0 iff all pass. GC_BUILD_DIR (default $TMPDIR/game-build) for
 # outputs; M64CTL (default /tmp/m64ctl) for the emulator dumps (optional).
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$D/.." && pwd)
 REPO=$(cd "$D/../../.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/ported"
 mkdir -p "$B"

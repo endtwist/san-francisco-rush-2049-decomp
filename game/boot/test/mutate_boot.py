@@ -17,7 +17,7 @@ Exit 1 if any file kills < 80%.
 Per-function run (batch 15): --funcs F1,F2 --targets T1 --file SRC mutates only those bodies and runs
 only those oracle targets.
 
-Env: GC_BUILD_DIR (scratch, default /tmp/boot-build6), DUMPS."""
+Env: GC_BUILD_DIR (scratch, default /tmp/boot-build6-game), DUMPS."""
 import argparse, concurrent.futures as cf, hashlib, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -207,7 +207,7 @@ def main():
     ap.add_argument("--funcs", help="per-function run: bodies to mutate (needs --file, --targets)")
     ap.add_argument("--targets", help="per-function run: oracle targets to run")
     a = ap.parse_args()
-    scratch = os.environ.get("GC_BUILD_DIR", "/tmp/boot-build6") + "/boot-test"
+    scratch = os.environ.get("GC_BUILD_DIR", "/tmp/boot-build6-game") + "/boot-test"
     files = [path(a.file)] if a.file else [path(f) for f in FUNCS]
     ok = True
     for f in files:

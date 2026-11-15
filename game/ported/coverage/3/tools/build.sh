@@ -4,6 +4,7 @@
 # (same, with clang source coverage on the ported files of coverage/3's
 # subsystems, for executed-line reports) + survey3.
 # Never writes the tree outside coverage/3; build outputs go to $COV3_BUILD.
+GC_TREE=$(cd "$(dirname "$0")/../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$HERE/../../.." && pwd)            # gamecore/ported

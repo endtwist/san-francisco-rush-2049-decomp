@@ -27,8 +27,10 @@ import concurrent.futures, hashlib, json, os, re, shlex, subprocess, sys, time, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
 TMP = os.environ.get('TMPDIR', '/tmp')
-GCB = os.environ.get('GC_BUILD_DIR', os.path.join(TMP, 'gamecore-build')).rstrip('/')
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(TMP, GCN + '-build')).rstrip('/')
 sys.path.insert(0, HERE)
 from mutate import OPS  # noqa: E402
 TIMEOUT = int(os.environ.get('MUT_TIMEOUT', '300'))

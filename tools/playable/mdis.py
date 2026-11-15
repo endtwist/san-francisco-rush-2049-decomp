@@ -10,6 +10,8 @@ import gzip, json, os, sys
 import capstone
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
 
 
 def load_dump(path):
@@ -47,7 +49,7 @@ def names():
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    dump = os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')
+    dump = os.path.join(GCT, 'battle/fixtures/race_t1.bin.gz')
     for i, a in enumerate(sys.argv):
         if a == '--dump':
             dump = sys.argv[i + 1]

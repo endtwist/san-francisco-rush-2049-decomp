@@ -10,10 +10,11 @@
 # post-merge production composition. Resolution lines say which batch.
 #   ./prod.sh            post-merge composition (wave-2 batches ui loop vehicle world)
 #   ./prod.sh --nowave2  gamecore/ported alone (shows what the merge must bring)
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 GC="$HERE/.."
-GCB="${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}"
+GCB="${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}"
 W2B="ui loop vehicle world"
 [ "$1" = "--nowave2" ] && W2B=""
 make -s -C "$GC/ported" lib GC_BUILD_DIR="$GCB" >/dev/null

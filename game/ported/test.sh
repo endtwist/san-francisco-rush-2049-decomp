@@ -30,11 +30,12 @@
 #      PP_CASE_SECONDS=N CPU seconds one C-side run may take before the oracle fails it
 #      (rt/mipsi.c watchdog, default 60, 0 = off; docs/059 sec. 15).
 #      M64CTL (default $ROOT/dumps/m64ctl, else /tmp/m64ctl), W2CAP locate the big emulator dumps.
-#      GC_BUILD_DIR (default $TMPDIR/gamecore-build) for build outputs.
+#      GC_BUILD_DIR (default $TMPDIR/game-build) for build outputs.
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 export GC_BUILD_DIR="$GCB"
 B="$GCB/ported"

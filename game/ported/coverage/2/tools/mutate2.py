@@ -17,12 +17,12 @@ import concurrent.futures, json, os, random, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 COV = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(COV, '../../../..'))
-P = os.path.join(ROOT, 'gamecore/ported')
+P = os.path.join(ROOT, 'game/ported')
 TMP = os.environ.get('TMPDIR', '/tmp')
-B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(TMP, 'gamecore-build')), 'ported')
+B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(TMP, 'game-build')), 'ported')
 GROUPS = ["audio", "game_loop", "race", "render", "modes", "ai", "memory_res", "math", "multiplayer", "boot_sched"]
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-          '-I', os.path.join(P, 'rt'), '-I', os.path.join(ROOT, 'gamecore/core'), '-I', os.path.join(ROOT, 'gamecore')]
+          '-I', os.path.join(P, 'rt'), '-I', os.path.join(ROOT, 'game/core'), '-I', os.path.join(ROOT, 'game')]
 sys.path.insert(0, os.path.join(ROOT, 'tools/port'))
 from mutate import OPS  # noqa: E402  (same operator set as the stock tool)
 

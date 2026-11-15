@@ -18,8 +18,8 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do CASES="$CASES $1"; shift; done
 [ "${1:-}" = "--" ] && shift
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
-GC="$ROOT/gamecore"
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/$GC_TREE_NAME-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 E="$B/evidence"; X="$B/xcheck"
 mkdir -p "$X"

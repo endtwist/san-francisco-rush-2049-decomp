@@ -14,24 +14,25 @@
 #      evidence VALIDATED) AND "orig" disagrees on at least one designed line
 #      (the designed lines discriminate: they would have caught the defect).
 # Called by gamecore/ported/test.sh. GC_BUILD_DIR as everywhere.
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")/.." && pwd)          # gamecore/ported
 ROOT=$(cd "$D/../.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/ported/w2ovr"
 mkdir -p "$B"
 PRT="$D/rt"
 M64CTL=${M64CTL:-$( [ -d "$ROOT/dumps/m64ctl" ] && echo "$ROOT/dumps/m64ctl" || echo /tmp/m64ctl)}
 export ROOT M64CTL
-CF="-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$PRT -I$ROOT/gamecore/core -I$ROOT/gamecore"
+CF="-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$PRT -I$ROOT/game/core -I$ROOT/game"
 NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
 rc=0; n=0
 cc $CF -c "$PRT/oracle.c" -o "$B/oracle.o" || { echo "FAIL w2ovr: oracle.c compile"; exit 1; }
 for o in "$D"/overrides/wave2/*/*.c; do
   [ -f "$o" ] || continue
   batch=$(basename "$(dirname "$o")"); name=$(basename "$o" .c); n=$((n + 1))
-  BD="$ROOT/gamecore/wave2/$batch"; BB="$B/$batch"
+  BD="$ROOT/game/wave2/$batch"; BB="$B/$batch"
   mkdir -p "$BB"
   if ! make -s -C "$BD" -j"$NCPU" BUILD="$BB" oracle >"$BB/build.log" 2>&1; then
     tail -20 "$BB/build.log"; echo "FAIL w2ovr $batch/$name: batch build"; rc=1; continue

@@ -18,8 +18,8 @@ from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__)); COV = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(COV, '../../../..'))
-P = os.path.join(ROOT, 'gamecore/ported')
-B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build')), 'ported')
+P = os.path.join(ROOT, 'game/ported')
+B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')), 'ported')
 C2 = os.path.join(B, 'cov2')
 GROUPS = ["audio", "game_loop", "race", "render", "modes", "ai", "memory_res", "math", "multiplayer", "boot_sched"]
 NOTES = json.load(open(os.path.join(COV, 'notes.json'))) if os.path.exists(os.path.join(COV, 'notes.json')) else {}

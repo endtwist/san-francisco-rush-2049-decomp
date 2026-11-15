@@ -50,6 +50,8 @@ from collections import defaultdict, Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
 DATA = os.path.join(HERE, 'data')
 REACH = os.path.join(DATA, 'reach')
 INV = os.path.join(ROOT, 'tools/plan/inventory/functions.csv')
@@ -227,7 +229,7 @@ def cmd_evidence(a):
         print('evidence.tsv: %d rows (%d replaced from %s for %s)' % (meta['rows'], len(got), meta['parts'][sorted(parts)[0]], a.parts))
         return
     os.replace(tmp, EVID)
-    gcb = env.get('GC_BUILD_DIR') or os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build')
+    gcb = env.get('GC_BUILD_DIR') or os.path.join(os.environ.get('TMPDIR', '/tmp'), GCN + '-build')
     dsp = os.path.join(gcb, 'ported/dispatch.tsv')
     if os.path.exists(dsp):           # production dispatch table (gamecore/ported `make regcheck`, docs/071 sec. 4)
         import shutil
@@ -453,7 +455,7 @@ def production_port(image, a, lane):
     global _BOOTREG
     if _BOOTREG is None:
         _BOOTREG = set()
-        for p in glob.glob(os.path.join(ROOT, 'gamecore/boot/*.c')):
+        for p in glob.glob(os.path.join(GCT, 'boot/*.c')):
             for l in open(p, errors='ignore'):
                 if 'PPPortInfo' in l or re.match(r'\s*E\(', l):
                     _BOOTREG.update(int(x, 16) for x in re.findall(r'0x(8[0-9A-Fa-f]{7})u', l))
@@ -480,7 +482,7 @@ def load_dead():
 
 def _addrs(path, lo=None, hi=None):
     """every 0x8XXXXXXX literal in a file (optionally between two marker lines)"""
-    p = os.path.join(ROOT, path)
+    p = os.path.join(GCT, path[len('gamecore/'):]) if path.startswith('gamecore/') else os.path.join(ROOT, path)
     if not os.path.exists(p):
         return set()
     t = open(p).read()

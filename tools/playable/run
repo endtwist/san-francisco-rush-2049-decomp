@@ -6,11 +6,14 @@
 #                                                            per-mode "frames before first stub"
 # Build dir: $GC_BUILD_DIR (default /tmp/boot-build6). Resources: --resources,
 # $RUSH_RESOURCES, else $GC_BUILD_DIR/resources (made once by make_resources.py).
+# Tree: $GC_TREE (gamecore default | game | a path; tools/refactor/tree.sh, docs/129): the game code linked;
+# a tree other than gamecore gets its own default build dir (/tmp/boot-build6-<tree>).
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-GC="$ROOT/gamecore"
-GCB="${GC_BUILD_DIR:-/tmp/boot-build6}"
+. "$ROOT/tools/refactor/tree.sh"
+GCB="${GC_BUILD_DIR:-$(gc_tree_default /tmp/boot-build6)}"
+gc_tree_claim "$GCB"
 OUT="$GCB/playable"; mkdir -p "$OUT"
 make -s -C "$GC/ported" lib GC_BUILD_DIR="$GCB" >/dev/null
 CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wno-unused-function -I$GC/ported/rt -I$GC/ported -I$GC/core -I$GC/boot -I$GC"

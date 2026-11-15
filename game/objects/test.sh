@@ -2,6 +2,7 @@
 # gamecore/objects/test.sh — build + run the animated-object validations.
 # Exit 0 only if every validation passes (SKIP counts as pass when a fixture
 # is missing). Runs from any cwd.
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GC="$(cd "$HERE/.." && pwd)"

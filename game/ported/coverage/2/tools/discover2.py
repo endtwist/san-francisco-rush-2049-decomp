@@ -21,9 +21,9 @@ import concurrent.futures, glob, gzip, hashlib, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 COV = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(COV, '../../../..'))
-PORTED = os.path.join(ROOT, 'gamecore/ported')
+PORTED = os.path.join(ROOT, 'game/ported')
 M64 = os.environ.get('M64CTL', '/tmp/m64ctl')
-BUILD = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build')), 'ported')
+BUILD = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')), 'ported')
 GROUPS = ["audio", "game_loop", "race", "render", "modes", "ai", "memory_res", "math", "multiplayer", "boot_sched"]
 RAM = 0x800000
 
@@ -56,8 +56,8 @@ def placeholder(p):
 
 
 def candidate_dumps():
-    fx = sorted(glob.glob(os.path.join(ROOT, 'gamecore/*/fixtures/*.bin.gz')) +
-                glob.glob(os.path.join(ROOT, 'gamecore/*/fixtures/*.bin')))
+    fx = sorted(glob.glob(os.path.join(ROOT, 'game/*/fixtures/*.bin.gz')) +
+                glob.glob(os.path.join(ROOT, 'game/*/fixtures/*.bin')))
     mine = sorted(glob.glob(os.path.join(COV, 'fixtures/*.bin.gz')))
     other = sorted(p for p in glob.glob(os.path.join(M64, '*.bin')) if os.path.getsize(p) == RAM)
     extra = [p for p in os.environ.get('PP_EXTRA_DUMPS', '').split(':') if p]

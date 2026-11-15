@@ -3,6 +3,7 @@
 # Every fixture is ground truth from the ROM: differential cases produced by
 # running the ROM machine code (tools/modes/mipsemu.py) over live RDRAM, a live
 # emulator breakpoint capture, and an emulator-written controller-pak image.
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
 B=${TMPDIR:-/tmp}/gc_modes_test.$$

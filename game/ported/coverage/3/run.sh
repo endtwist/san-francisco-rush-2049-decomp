@@ -9,6 +9,7 @@
 #   run.sh            oracle verdicts (tools/oracle3: standard oracle + poke=/ipa=)
 #   run.sh --cov      + executed-line report (tools/cov.py -> $COV3_BUILD/cov.json)
 #   run.sh --findings run cases_findings.txt (expected to FAIL until the ports are fixed)
+GC_TREE=$(cd "$(dirname "$0")/../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 C3=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$C3/../.." && pwd)

@@ -172,7 +172,7 @@ def main():
     sys.path.insert(0, HERE)
     from survey_all import read_dump
     ft = json.load(open(os.path.join(ROOT, 'tools/port/data/functable.json')))
-    d = read_dump(os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz'))
+    d = read_dump(os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz'))
     for name in sys.argv[1:]:
         a, sz = ft[name]['addr'], ft[name]['size']
         o = a & 0x7FFFFF

@@ -7,12 +7,13 @@
 # MANIFEST.sha256 checked) and, for the stunt-mode cases, dumps/physai. Missing states:
 # SKIP (exit 0, says so). Exit 0 only if every differential agrees (and, with mutation,
 # >= 80 % kill).
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$D/.." && pwd)
 G=$(cd "$P/.." && pwd)
 R=$(cd "$G/.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}/crash
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/crash
 mkdir -p "$GCB"
 DUMPS=${DUMPS:-$R/dumps}
 export DUMPS

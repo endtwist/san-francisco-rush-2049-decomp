@@ -10,13 +10,13 @@
 # Ports: overrides/NAME.c (hand) win over gen/NAME.c (candidate C chosen by the
 # oracle tournament, tools/port2/world/gen.py). The registry (pp_registry[] sorted
 # by ROM address) is generated from the pp_info_ lines at build time.
-# Build outputs go to $GC_BUILD_DIR/wave2-world (default $TMPDIR/gamecore-build).
+# Build outputs go to $GC_BUILD_DIR/wave2-world (default $TMPDIR/game-build).
 
 ROOT    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 GC      := $(abspath $(ROOT)/../..)
 PRT     := $(GC)/ported/rt
 TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
-GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/gamecore-build)
+GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/game-build)
 BUILD   ?= $(GCB)/wave2-world/make
 CC      ?= cc
 AR      ?= ar

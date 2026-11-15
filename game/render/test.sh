@@ -43,6 +43,7 @@
 #  16b. mid-points: tools/render/test_blend_mid.c (independent reference +
 #      designed perturbations; mutation kill: tools/render/mutate_blend.py)
 # Render steps SKIP without /opt/homebrew/bin/python3.13 or swiftc (Metal).
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)

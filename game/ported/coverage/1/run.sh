@@ -8,6 +8,7 @@
 # Exit status nonzero on any unexpected oracle FAIL or any loop case not PASS.
 # cases_failing.txt is NOT run (findings, see REPORT.md). Env: GC_BUILD_DIR (default
 # $TMPDIR/gcb-cov1), PP_ORACLE_ARGS (e.g. -v).
+GC_TREE=$(cd "$(dirname "$0")/../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")" && pwd); P=$(cd "$D/../.." && pwd); ROOT=$(cd "$P/../.." && pwd)
 GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gcb-cov1}; GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')

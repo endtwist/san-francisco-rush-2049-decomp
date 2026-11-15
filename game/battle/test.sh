@@ -1,9 +1,10 @@
 #!/bin/bash
 # gamecore/battle/test.sh — build + run the battle/ovl2 differential validation.
 # Exits 0 only if every case passes (cases whose fixture is missing SKIP).
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
-OUT="${TMPDIR:-/tmp}/gamecore_battle_test.$$"
+OUT="${TMPDIR:-/tmp}/game_battle_test.$$"
 mkdir -p "$OUT"
 CC="${CC:-cc}"
 # -ffp-contract=off: MIPS has no FMA; contraction would change binary32 results.

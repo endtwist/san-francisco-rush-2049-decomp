@@ -2,10 +2,11 @@
 # gamecore/frontend validation: builds the ports + the MIPS reference
 # interpreter and runs every differential scenario against the ROM's own code
 # on real emulator RDRAM dumps (fixtures/*.bin.gz). Exit 0 only if all pass.
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CC="${CC:-cc}"
-WORK="${TMPDIR:-/tmp}/gamecore_frontend_test.$$"
+WORK="${TMPDIR:-/tmp}/game_frontend_test.$$"
 mkdir -p "$WORK"
 trap 'rm -rf "$WORK"' EXIT
 

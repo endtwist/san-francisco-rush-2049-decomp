@@ -3,6 +3,7 @@
 # Fixture replay always runs; the full 6,900-frame trace replay runs if
 # dumps/race/trace_race1.bin exists (otherwise prints SKIP for that part).
 # Then the ROM-vs-C oracle runs (always; fixture fixtures/oracle_base.fix).
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
 # captures archived under dumps/race/ (copies of /tmp/m64-race, docs/066)
@@ -36,7 +37,7 @@ rm -f "$B.orc"
 # (sim step 0x800E6AF8, ...): real emulator states from dumps/ + designed
 # perturbations (test/cases_sim_*.txt), branch coverage; --mutation (env
 # RACE_MUTATION=1) also runs the mutation check (test/mutate_hand.py).
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}/race
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/race
 mkdir -p "$GCB"
 G=$(cd "$D/.." && pwd)
 # docs/066 hand ports (each with a Target row in test/race_hand_targets.inc)
@@ -98,5 +99,5 @@ GC_BUILD_DIR="$GCB/keys-build" bash "$G/../tools/gate/first_frame_keys.sh"; rc6=
 # 0x800C04CC, 0x800C00E0, 0x800DFBA0, 0x800DFB08, 0x8008C884) on dumps/load10/emu +
 # dumps/crash10/states (SKIP when absent) and designed perturbations; RACE_MUTATION=1 adds
 # the all-sites mutation check (rftest/mutate_rf.py).
-RF_MUTATION=${RACE_MUTATION:-0} GC_BUILD_DIR="${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}" bash "$D/rftest/run_rf.sh"; rc7=$?
+RF_MUTATION=${RACE_MUTATION:-0} GC_BUILD_DIR="${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}" bash "$D/rftest/run_rf.sh"; rc7=$?
 [ $rc -eq 0 ] && [ $rc2 -eq 0 ] && [ $rc3 -eq 0 ] && [ $rc4 -eq 0 ] && [ $rc5 -eq 0 ] && [ $rc6 -eq 0 ] && [ $rc7 -eq 0 ]

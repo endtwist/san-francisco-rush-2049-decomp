@@ -24,12 +24,14 @@ import concurrent.futures, hashlib, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-P = os.path.join(ROOT, 'gamecore/ported')
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
+P = os.path.join(GCT, 'ported')
 TMP = os.environ.get('TMPDIR', '/tmp')
-GCB = os.environ.get('GC_BUILD_DIR', os.path.join(TMP, 'gamecore-build')).rstrip('/')
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(TMP, GCN + '-build')).rstrip('/')
 B = os.path.join(GCB, 'ported')
 BC = os.path.join(GCB, 'ported-cov')
-INC = ['-I', os.path.join(P, 'rt'), '-I', os.path.join(ROOT, 'gamecore/core'), '-I', os.path.join(ROOT, 'gamecore')]
+INC = ['-I', os.path.join(P, 'rt'), '-I', os.path.join(GCT, 'core'), '-I', GCT]
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w'] + INC
 sys.path.insert(0, HERE)
 from mutate import OPS  # noqa: E402

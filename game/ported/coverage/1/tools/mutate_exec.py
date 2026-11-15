@@ -16,7 +16,7 @@ GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp
 B = os.path.join(GCB, 'ported'); C = os.path.join(GCB, 'cov1')
 GROUP = os.environ.get('GROUP', 'unknown')
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-          '-I', os.path.join(P, 'rt'), '-I', os.path.join(ROOT, 'gamecore/core'), '-I', os.path.join(ROOT, 'gamecore')]
+          '-I', os.path.join(P, 'rt'), '-I', os.path.join(ROOT, 'game/core'), '-I', os.path.join(ROOT, 'game')]
 OPS = [
     (r' < ', ' <= '), (r' > ', ' >= '), (r' <= ', ' < '), (r' >= ', ' > '),
     (r' == ', ' != '), (r' != ', ' == '), (r' && ', ' || '), (r' \|\| ', ' && '),

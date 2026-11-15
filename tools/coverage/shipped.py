@@ -57,6 +57,8 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
 DATA = os.path.join(HERE, 'data')
 DONE = ('V3', 'EMPTY', 'NOMUT', 'NOOUT', 'REPLACED')
 IMG = {'static': 'main', 'game': 'main', 'ovl1': 'A', 'ovl2': 'B'}
@@ -101,7 +103,7 @@ def tree_ports():
     if _TREE is None:
         _TREE = defaultdict(list)
         pat = re.compile(r'"([^"]+)"\s*,\s*0x(8[0-9A-Fa-f]{7})u?\s*,')
-        for p in glob.glob(os.path.join(ROOT, 'gamecore/**/*.c'), recursive=True) + \
+        for p in glob.glob(os.path.join(GCT, '**/*.c'), recursive=True) + \
                 glob.glob(os.path.join(ROOT, 'Rush2049-Mac/Sources/**/*.c'), recursive=True):
             rel = os.path.relpath(p, ROOT)
             for i, l in enumerate(open(p, errors='ignore'), 1):

@@ -14,7 +14,8 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-export GC_BUILD_DIR="${GC_BUILD_DIR:-/tmp/load10-build}"
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+export GC_BUILD_DIR="${GC_BUILD_DIR:-$(gc_tree_default /tmp/load10-build)}"
 EMU="$ROOT/dumps/load10/emu"; RUNS=""; NB=""
 while [ $# -gt 0 ]; do
   case "$1" in

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Build coverage/3's private emulator driver into /tmp/m64-cov3 (copy of
 # tools/content/emu with the control dir moved; never touches /tmp/m64ctl).
+GC_TREE=$(cd "$(dirname "$0")/../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CTL=/tmp/m64-cov3

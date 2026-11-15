@@ -13,11 +13,11 @@
 #   - any file that defines main()   (harnesses/tools; detected by grep)
 #   - subdirectories (tools/, harness/, upstream/ ...) — one level only
 # Build outputs go outside the source tree (the repo root is shared by
-# parallel workstreams): BUILD defaults to $TMPDIR/gamecore-build/lib.
+# parallel workstreams): BUILD defaults to $TMPDIR/game-build/lib.
 
 ROOT   := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
-BUILD  ?= $(TMPBASE)/gamecore-build/lib
+BUILD  ?= $(TMPBASE)/game-build/lib
 CC     ?= cc
 AR     ?= ar
 CSTD   ?= -std=c11

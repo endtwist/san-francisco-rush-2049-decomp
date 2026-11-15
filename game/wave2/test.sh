@@ -3,8 +3,9 @@
 # in sequence; exits nonzero if any batch fails. gamecore/run_all.sh does NOT
 # call this aggregate: it runs each batch as its own row with its own timeout
 # (docs/071 sec. 5). Logs: $GC_BUILD_DIR/logs/wave2-<batch>.log.
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 here=$(cd "$(dirname "$0")" && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 export GC_BUILD_DIR="$GCB"
 mkdir -p "$GCB/logs"

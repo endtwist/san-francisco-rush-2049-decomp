@@ -13,7 +13,9 @@ Exit 0 iff every mutant is killed (equivalent mutants are listed separately)."""
 import glob, os, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
-SRC = os.path.join(ROOT, 'gamecore/render/rdl_blend.c')
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
+SRC = os.path.join(GCT, 'render/rdl_blend.c')
 GCB = os.environ.get('GC_BUILD_DIR', '/tmp/appfix-build6')
 B = os.path.join(GCB, 'render')
 MUT = os.path.join(B, 'mut')
@@ -57,8 +59,8 @@ M = [
 
 def build(src_path, tag):
     exe, exe2 = os.path.join(MUT, f'test_blend_mid_{tag}'), os.path.join(MUT, f'test_blend_{tag}')
-    cf = ['-std=c11', '-O2', '-g', '-ffp-contract=off', '-w', '-I' + os.path.join(ROOT, 'gamecore/render')]
-    trk = [os.path.join(ROOT, 'gamecore/track/track_render.c'), os.path.join(ROOT, 'gamecore/track/track_mem.c')]
+    cf = ['-std=c11', '-O2', '-g', '-ffp-contract=off', '-w', '-I' + os.path.join(GCT, 'render')]
+    trk = [os.path.join(GCT, 'track/track_render.c'), os.path.join(GCT, 'track/track_mem.c')]
     lib = os.path.join(B, 'librender.a')
     for out, test in ((exe, 'test_blend_mid.c'), (exe2, 'test_blend.c')):
         r = subprocess.run(['cc'] + cf + ['-o', out, os.path.join(ROOT, 'tools/render', test), src_path] + trk + [lib, '-lz', '-lm'],
@@ -81,7 +83,7 @@ def main():
     mid_only = '--mid-only' in sys.argv
     if not PAIRS:
         print('no archived pairs'); return 2
-    subprocess.run(['make', '-s', '-C', os.path.join(ROOT, 'gamecore/render'), 'blendmid', f'GC_BUILD_DIR={GCB}'], check=True)
+    subprocess.run(['make', '-s', '-C', os.path.join(GCT, 'render'), 'blendmid', f'GC_BUILD_DIR={GCB}'], check=True)
     src = open(SRC).read()
     exes, err = build(SRC, 'orig')
     if not exes:

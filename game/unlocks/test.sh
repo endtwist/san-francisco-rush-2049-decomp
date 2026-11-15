@@ -11,10 +11,11 @@
 #  3. Static ROM checks (test/replay.c): gamecode/ovl1/strings inflated from
 #     the .z64; cheat-code table, labels, part names, gear table == docs/054.
 # Exit 0 only if everything passes. Needs zlib. Runs from any cwd.
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 CC=${CC:-cc}
-BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}/unlocks
+BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/unlocks
 mkdir -p "$BUILD"
 CFLAGS="-std=c11 -O1 -Wall -Wextra -Wno-missing-field-initializers -ffp-contract=off -fno-strict-aliasing"
 SRC="$HERE/unlocks.c $HERE/cheats.c $HERE/../core/core.c $HERE/../core/os_shim.c"

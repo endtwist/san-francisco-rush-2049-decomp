@@ -6,6 +6,7 @@
 # $3 s (default 1.5) while P1 waits, then P1 fires from behind;
 # every VI frame is dumped for $2 frames (default 150) to /tmp/m64-battle/hit.
 # hit_scan.py then picks the frames around the first health drop.
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 K=${1:-4}; N=${2:-150}; W=${3:-1.5}; P1H=${4:-0x00}  # $5: P2 pos bytes (12 B hex)
 cd /tmp/m64-battle

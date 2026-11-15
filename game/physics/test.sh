@@ -11,11 +11,12 @@
 #  4. test/scan_literals.py: no ROM-derived literal tables / constants in
 #     gamecore/physics and gamecore/ai (docs/056 sec. 9).
 # Exit 0 only if every check passes.
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/.." && pwd)
 CC=${CC:-cc}
-BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}/physics
+BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/physics
 mkdir -p "$BUILD"
 # -ffp-contract=off: MIPS R4300 has no fused multiply-add; contraction would
 # change single-precision rounding and break the bit-exact replays.
@@ -35,5 +36,5 @@ $CC $CFLAGS -o "$BUILD/test_oracle" "$HERE/test/oracle.c" "$HERE/test/mipsi.c" "
     "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 "$BUILD/test_physics" "$HERE/fixtures"
 "$BUILD/test_oracle" "$HERE/fixtures"
-GC_BUILD_DIR=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build} sh "$HERE/test/run_physai.sh"
+GC_BUILD_DIR=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build} sh "$HERE/test/run_physai.sh"
 python3 "$HERE/test/scan_literals.py"

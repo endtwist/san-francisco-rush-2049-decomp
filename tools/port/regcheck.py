@@ -46,7 +46,9 @@ import os, re, sys, glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GC = os.path.join(ROOT, 'gamecore')
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCN = os.path.basename(os.path.normpath(GCT))
+GC = GCT
 CALL_RE = re.compile(r'pp_call(?:_([vifdl]))?\(\s*(0x[0-9A-Fa-f]+)u?\s*,\s*"([a-zA-Z]*)"', re.S)
 INC_RE = re.compile(r'^\s*#\s*include\s+"([^"]+\.c)"', re.M)
 
@@ -137,12 +139,12 @@ OVL_LO, OVL_HI = 0x8038A400, 0x803BB380
 
 
 def ipa_files():
-    pats = ['gamecore/ported/test/ipa_maps.txt', 'gamecore/ported/test/capture_maps.txt',
-            'gamecore/wave2/*/ipa_maps*.txt', 'gamecore/wave2/*/test/ipa_maps*.txt',
-            'gamecore/physics/test/ipa_maps*.txt', 'gamecore/*/test/ipa_maps*.txt']
+    pats = ['ported/test/ipa_maps.txt', 'ported/test/capture_maps.txt',
+            'wave2/*/ipa_maps*.txt', 'wave2/*/test/ipa_maps*.txt',
+            'physics/test/ipa_maps*.txt', '*/test/ipa_maps*.txt']
     out = []
     for p in pats:
-        out += glob.glob(os.path.join(ROOT, p))
+        out += glob.glob(os.path.join(GCT, p))
     return sorted(set(out))
 
 

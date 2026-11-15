@@ -7,10 +7,11 @@
 #  - ROM provenance: ovl1 in the dumps == ovl1 inflated from the ROM
 # Needs the ROM for the provenance checks ($GC_ROM or the repo copy); those
 # print SKIP without it.
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 CC=${CC:-cc}
-WORK=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}/debugmenu
+WORK=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/debugmenu
 mkdir -p "$WORK"
 ROM=${GC_ROM:-$HERE/../../San Francisco Rush 2049 (USA).z64}
 for f in mainmenu_rom mainmenu_patched_L midway_allC; do

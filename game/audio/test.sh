@@ -11,10 +11,11 @@
 # table, all 195 samples vs reference CRCs, song event parser vs the game's
 # own sequencer cursors in 64 RDRAM snapshots, all 12 songs structural parse.
 # Exit 0 only if every executed check passes. Runs from any cwd.
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 CC=${CC:-cc}
-BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}/audio
+BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/audio
 mkdir -p "$BUILD"
 ROM=${RUSH_ROM:-"/Users/joshuagross/Source/rush-2149/San Francisco Rush 2049 (USA).z64"}
 CFLAGS="-std=c11 -O2 -Wall -Wextra -ffp-contract=off"

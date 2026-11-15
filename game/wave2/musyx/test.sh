@@ -9,10 +9,11 @@
 # Verdicts: $B/report.tsv (merged); logs: $B/shard*.log. Also runs gamecore/audio/test.sh (mixer
 # fixtures + mixer mutants) and the evidence pass over cases_designed.txt. Picked up by run_all.sh through a
 # gamecore/wave2/test.sh that runs gamecore/wave2/*/test.sh (run_all globs one level deep).
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/wave2-musyx/test"
 mkdir -p "$B"
@@ -80,7 +81,7 @@ M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" musyx "$D" 
 # high-level mixer (docs/063): fixture checks + the mixer mutants (release decay constant,
 # multi-wrap loop modulo, sinc vs cubic at 48 kHz) that its test must kill; archived fixtures
 echo "== audio mixer (gamecore/audio/test.sh: fixtures + 6 mixer mutants) =="
-if GC_BUILD_DIR="$GCB" sh "$ROOT/gamecore/audio/test.sh" > "$B/audio_test.log" 2>&1; then
+if GC_BUILD_DIR="$GCB" sh "$ROOT/game/audio/test.sh" > "$B/audio_test.log" 2>&1; then
   grep -E "^test_mixer:|^mixer mutants:" "$B/audio_test.log"
 else
   tail -20 "$B/audio_test.log"; echo "FAIL wave2-musyx: gamecore/audio/test.sh ($B/audio_test.log)"; rc=1

@@ -16,7 +16,7 @@ Only the bodies of the functions that have an oracle_boot target are
 mutated (FUNCS below); thread bodies, host endpoints and adapters are not
 under the oracle. Exit 1 if any file kills < 80%.
 
-Env: GC_BUILD_DIR (scratch, default /tmp/boot-build6), DUMPS."""
+Env: GC_BUILD_DIR (scratch, default /tmp/boot-build6-game), DUMPS."""
 import argparse, concurrent.futures as cf, hashlib, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

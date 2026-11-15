@@ -8,8 +8,8 @@
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-GC="$ROOT/gamecore"
-GCB="${GC_BUILD_DIR:-/tmp/snapfree-build6}"
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+GCB="${GC_BUILD_DIR:-$(gc_tree_default /tmp/snapfree-build6)}"
 OUT="$GCB/standalone"; mkdir -p "$OUT"
 make -s -C "$GC/ported" lib GC_BUILD_DIR="$GCB" >/dev/null
 CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wno-unused-function -I$GC/ported/rt -I$GC/ported -I$GC/core -I$GC/boot -I$GC"

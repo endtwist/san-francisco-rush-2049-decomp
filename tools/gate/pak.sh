@@ -27,7 +27,8 @@ set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 : "${GC_BUILD_DIR:?set GC_BUILD_DIR}"
 export GC_BUILD_DIR
-GC="$ROOT/gamecore"
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+gc_tree_claim "$GC_BUILD_DIR"   # its objects belong to one tree (tools/refactor/tree.sh)
 OUT="$GC_BUILD_DIR/gate/pak"; rm -rf "$OUT"; mkdir -p "$OUT/st"
 RES="$ROOT/Rush2049-Mac/Resources"
 fails=0; summary=""

@@ -7,9 +7,15 @@ import Foundation
 // Makefiles) and merges the archives into .gamecore/libgamecore_app.a, which
 // the GameCoreBridge target links by path. GameCoreBridge's C includes the
 // gamecore headers straight from ../gamecore.
+//
+// Tree switch (docs/121 sec. 3, docs/129): GC_TREE=gamecore (default, the frozen reference) | game (the updated
+// version) | an absolute path. Build with the same GC_TREE for both steps: GC_TREE=game ./build.sh. Another tree
+// than gamecore links .gamecore-<tree>/libgamecore_app.a (scripts/build_gamecore.sh writes it there).
 let pkgDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().path
-let gamecore = URL(fileURLWithPath: pkgDir + "/../gamecore").standardizedFileURL.path
-let gcLibDir = pkgDir + "/.gamecore"
+let gcTree = ProcessInfo.processInfo.environment["GC_TREE"].flatMap { $0.isEmpty ? nil : $0 } ?? "gamecore"
+let gamecore = URL(fileURLWithPath: gcTree.hasPrefix("/") ? gcTree : pkgDir + "/../" + gcTree).standardizedFileURL.path
+let gcTreeName = URL(fileURLWithPath: gamecore).lastPathComponent
+let gcLibDir = pkgDir + (gcTreeName == "gamecore" ? "/.gamecore" : "/.gamecore-" + gcTreeName)
 
 let package = Package(
     name: "Rush2049",

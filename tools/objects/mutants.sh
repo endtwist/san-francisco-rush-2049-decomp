@@ -14,8 +14,10 @@
 # Exit 0 only if every mutant is killed by the oracle.
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC="$(cd "$HERE/../../gamecore/objects" && pwd)"
-CORE="$(cd "$HERE/../../gamecore/core" && pwd)"
+ROOT="$(cd "$HERE/../.." && pwd)"
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+SRC="$GC/objects"
+CORE="$GC/core"
 FULL=$1; SEQ=$2; ST=$3; TSEQ=$4; TST=$5
 FUZZ=${MUTANT_FUZZ:-1500}
 W="${TMPDIR:-/tmp}/gc_obj_mut_$$"

@@ -18,6 +18,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 APP="$(pwd)"
 ROOT="$(cd .. && pwd)"
+# GC_TREE=gamecore (default) | game: which tree is linked (tools/refactor/tree.sh, docs/129)
+. "$ROOT/tools/refactor/tree.sh"
+GCLIB="$(gc_tree_default .gamecore)"
+BD="$(gc_tree_default build)"     # build/ for gamecore, build-<tree>/ otherwise
 # native Windows tools need Windows-style paths (Git Bash); other hosts: plain paths
 winpath() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }
 
@@ -53,7 +57,7 @@ echo "SDL2:   $SDL2_DIR"
 echo "zlib:   $ZLIB_DIR"
 
 if [ "${1:-}" = "clean" ] || [ "${2:-}" = "clean" ]; then
-  echo "Cleaning..."; rm -rf build .gcbuild .gamecore
+  echo "Cleaning..."; rm -rf "$BD" "$(gc_tree_default .gcbuild)" "$GCLIB"
 fi
 
 if [ ! -f "$ZLIB_DIR/libz.a" ]; then
@@ -63,40 +67,40 @@ if [ ! -f "$ZLIB_DIR/libz.a" ]; then
 fi
 
 echo ""
-echo "Building gamecore -> .gamecore/libgamecore_app.a ..."
+echo "Building $GC_TREE_NAME -> $GCLIB/libgamecore_app.a ..."
 bash ./scripts/build_gamecore.sh
 
 OPT="-O1 -g"
 [ "${1:-}" = "release" ] && OPT="-O2"
-GCW="$(winpath "$ROOT/gamecore")"
+GCW="$(winpath "$GC")"
 MAC="$(winpath "$ROOT/Rush2049-Mac/Sources")"
-mkdir -p build/obj
+mkdir -p $BD/obj
 CFLAGS_APP="$OPT -std=gnu11 -Wall -Wno-unused-function -I$SDL_INC -I$MAC/GameCoreBridge/include -I$ZW"
 CFLAGS_GCB="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I$GCW -I$GCW/core -I$GCW/ported/rt -I$MAC/GameCoreBridge/include -I$ZW"
 
 echo "Building app..."
 pids=()
 compile() { "$@" || exit 1; }
-rm -f build/obj/*.o   # no stale objects of removed sources (frontend / scene, batch 11)
+rm -f $BD/obj/*.o   # no stale objects of removed sources (frontend / scene, batch 11)
 # the bridge is compiled in place from the Mac app's sources
-compile $CC $CFLAGS_GCB -c "$MAC/GameCoreBridge/gcb.c" -o build/obj/gcb.o &
+compile $CC $CFLAGS_GCB -c "$MAC/GameCoreBridge/gcb.c" -o $BD/obj/gcb.o &
 for f in src/*.c; do
-  compile $CC $CFLAGS_APP -c "$f" -o "build/obj/$(basename "${f%.c}").o" &
+  compile $CC $CFLAGS_APP -c "$f" -o "$BD/obj/$(basename "${f%.c}").o" &
 done
 fail=0; for j in $(jobs -p); do wait "$j" || fail=1; done
 [ $fail = 0 ] || { echo "compile failed"; exit 1; }
 
 echo "Linking..."
-$CC -o build/Rush2049.exe build/obj/*.o .gamecore/libgamecore_app.a \
+$CC -o $BD/Rush2049.exe $BD/obj/*.o "$GCLIB/libgamecore_app.a" \
     -L"$SDL_LIB" -lmingw32 -lSDL2main -lSDL2 -L"$ZW" -lz -lopengl32 \
     -static-libgcc -Wl,-Bstatic -lpthread -Wl,-Bdynamic -lm
-cp -f "$SDL2_DIR/x86_64-w64-mingw32/bin/SDL2.dll" build/
+cp -f "$SDL2_DIR/x86_64-w64-mingw32/bin/SDL2.dll" $BD/
 # the C runtime pieces llvm-mingw links dynamically (libunwind / libc++ are not used by C code)
-for d in libwinpthread-1.dll; do [ -f "$LLVM_MINGW/x86_64-w64-mingw32/bin/$d" ] && cp -f "$LLVM_MINGW/x86_64-w64-mingw32/bin/$d" build/ || true; done
+for d in libwinpthread-1.dll; do [ -f "$LLVM_MINGW/x86_64-w64-mingw32/bin/$d" ] && cp -f "$LLVM_MINGW/x86_64-w64-mingw32/bin/$d" $BD/ || true; done
 
 echo ""
-echo "Build complete: Rush2049-Win/build/Rush2049.exe"
+echo "Build complete: Rush2049-Win/$BD/Rush2049.exe"
 echo ""
 echo "Run (resources are read from Rush2049-Mac/Resources, or \$RUSH_RESOURCES):"
-echo "  build/Rush2049.exe                         # the game's own boot and menus (default)"
-echo "  RUSH_VENUE=track2 build/Rush2049.exe       # developer quick start: straight into a venue"
+echo "  $BD/Rush2049.exe                         # the game's own boot and menus (default)"
+echo "  RUSH_VENUE=track2 $BD/Rush2049.exe       # developer quick start: straight into a venue"

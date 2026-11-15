@@ -15,14 +15,18 @@
 # (Rush2049-Win/build.sh sets that up).
 set -euo pipefail
 APP="$(cd "$(dirname "$0")/.." && pwd)"
-GC="$(cd "$APP/../gamecore" && pwd)"
+# tree: $GC_TREE (tools/refactor/tree.sh, docs/129): gamecore (default) | game; another tree than gamecore
+# builds into .gcbuild-<tree> and .gamecore-<tree>/ (Rush2049-Win/build.sh links from the same place)
+ROOT="$(cd "$APP/.." && pwd)"
+. "$ROOT/tools/refactor/tree.sh"
 # native tools (clang, make) need Windows-style paths, not /d/...
 winpath() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }   # Git Bash; other hosts: plain paths
 GCW="$(winpath "$GC")"
-mkdir -p "$APP/.gcbuild"
-export GC_BUILD_DIR="${GC_BUILD_DIR:-$(winpath "$APP/.gcbuild")}"
+mkdir -p "$APP/$(gc_tree_default .gcbuild)"
+export GC_BUILD_DIR="${GC_BUILD_DIR:-$(winpath "$APP/$(gc_tree_default .gcbuild)")}"
+gc_tree_claim "$GC_BUILD_DIR"
 B="$GC_BUILD_DIR"
-OUT="$APP/.gamecore"
+OUT="$APP/$(gc_tree_default .gamecore)"
 mkdir -p "$OUT" "$B/app"
 J=${JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 8)}
 CC="${CC:-x86_64-w64-mingw32-clang}"
