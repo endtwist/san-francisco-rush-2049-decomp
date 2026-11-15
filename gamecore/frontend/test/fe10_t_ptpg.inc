@@ -13,3 +13,4 @@
     { "pgp11", 0x803AB5FCu, 0x24Cu, run_pgp11, "", 0 },
     { "pgp9", 0x803ABEC8u, 0x468u, run_pgp9, "", 0 },
     { "pgp10", 0x803AB848u, 0x680u, run_pgp10, "", 0 },
+    { "pgp12", 0x803AAF0Cu, 0x6F0u, run_pgp12, "", 0 },

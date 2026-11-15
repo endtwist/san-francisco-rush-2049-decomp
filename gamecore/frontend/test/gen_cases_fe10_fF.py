@@ -168,3 +168,11 @@ for c in _PB:
     q = fakepak() + [(0x80150DD8 + k, 1, 1 if k in (5, 15) else 0) for k in range(19)] + [(0x80150E88 + k, 1, 0) for k in range(4)]
     q += [(0x8011A8D8 + 4 * 5, 4, _LS), (0x8011A8D8 + 4 * 15, 4, _LS + 0x100)]
     gc('pgp10', c, pokes=q, stubs=['800B42F0/1', '800F2A28/0'], note='fF: page 10, names 64 W / I')
+    # page 12 (0x803AAF0C): the four unlock lists 0x80150ED8 [3..8], 0x80150F40 [3..5], 0x80150EB8 [2..7], 0x80150F00 [1..4]
+    gc('pgp12', c, stubs=['800B42F0/1'], note='fF: page 12 no pak (returns)')
+    gc('pgp12', c, pokes=fakepak(), stubs=['800B42F0/1'], note='fF: page 12, unlocks recomputed')
+    for l0, l1, l2, l3 in ((0, 0, 0, 0), (0x1F8, 0, 0, 0), (0, 0x38, 0, 0), (0, 0, 0xFC, 0), (0, 0, 0, 0x1E), (0x48, 0x10, 0x84, 0x12),
+                           (0x1F8, 0x38, 0xFC, 0x1E), (0x8, 0, 0, 0x2)):
+        q = fakepak() + [(0x80150ED8 + k, 1, l0 >> k & 1) for k in range(10)] + [(0x80150F40 + k, 1, l1 >> k & 1) for k in range(7)]
+        q += [(0x80150EB8 + k, 1, l2 >> k & 1) for k in range(9)] + [(0x80150F00 + k, 1, l3 >> k & 1) for k in range(6)]
+        gc('pgp12', c, pokes=q, stubs=['800B42F0/1', '800F2A28/0'], note='fF: page 12 lists %X %X %X %X' % (l0, l1, l2, l3))

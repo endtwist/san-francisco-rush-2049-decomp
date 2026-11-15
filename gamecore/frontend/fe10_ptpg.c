@@ -62,7 +62,7 @@
  *   when s8 0x80146111: km/h), 0x800B78A4 of u16 +0x5C; rows 12 / 13 only with a pak, row 10 never;
  *   row 11's label is LABEL(0x38, 14) when s8 0x80146111.
  *
- * fe10-mutate targets: pgpage,pglist,pgtime,pglaps,pgcounts,pgstats,pgtotals,pgp7,pgp8,pgp11,pgp9,pgp10 ; funcs: fe_records_page,fe_records_list,fe_records_time,fe_records_laps,fe_records_counts,fe_records_stats,fe_records_totals,label,shadow,proj,u2f,track_rec,frame_box,rec_block,pg_scale,list_box,list_note,fe_records_p7,fe_records_p8,fe_records_p11,str_w,p11_line,fe_records_p9,bits16,fe_records_p10,wline */
+ * fe10-mutate targets: pgpage,pglist,pgtime,pglaps,pgcounts,pgstats,pgtotals,pgp7,pgp8,pgp11,pgp9,pgp10,pgp12 ; funcs: fe_records_page,fe_records_list,fe_records_time,fe_records_laps,fe_records_counts,fe_records_stats,fe_records_totals,label,shadow,proj,u2f,track_rec,frame_box,rec_block,pg_scale,list_box,list_note,fe_records_p7,fe_records_p8,fe_records_p11,str_w,p11_line,fe_records_p9,bits16,fe_records_p10,wline,fe_records_p12,cline,line_h,p12_list */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 
@@ -938,6 +938,88 @@ void fe_records_p10(void)
        A((u32)(m + 4)));
 }
 
+/* ---- 0x803AAF0C (frame 0x20): page 12, the unlocked extras in four lists (only with a pak; unl_recompute 0x800F2A28
+ * as on page 11). Colour 1. Each list: font 11, its heading LABEL(0x44, n) centred (0x800B71A0) at x, then font 12 and
+ * one centred line LABEL(off, k) per set unlock byte; none set: LABEL(0x1E, 0) (and the "something listed" flag s7,
+ * initially 1, stays; any listed clears it). List 0: x 0x50, y 0x5A, bytes 0x80150ED8 [3..8], LABEL(0xC, k); a line
+ * height gap; list 1: x 0x50, 0x80150F40 [3..5], LABEL(0x10, k); the left column's bottom s6 = y + 4 (s16). List 2: x
+ * 0xF0, y 0x5A again, 0x80150EB8 [2..7], LABEL(8, k); a gap; list 3: x 0xF0, 0x80150F00 [1..4], LABEL(0xE, k). Nothing
+ * listed at all: a gap and *(G[4] + 0xF8) centred at 0xA0. The frame (0xC, 0x56, 0x134, max (s6, y + 4)). */
+static void cline(u32 s, s32 x, s32 *y)
+{
+    u32 cx = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s), A(S16(x)));
+    CV(0x800B71D4u, "iii", "state_utility", 3, A(S16(cx)), A(S16(*y)), A(s));
+    *y = (s16)(*y + (s32)CI(0x800B3F50u, "", "object_bytes_sum_global", 0));
+}
+static s32 line_h(void) { return (s32)CI(0x800B3F50u, "", "object_bytes_sum_global", 0); }
+/* one list of page 12: the set bytes of tab [lo..hi) as LABEL(off, k) at x; returns 1 when none was set (the "none"
+ * line printed) */
+static int p12_list(u32 tab, s32 lo, s32 hi, u32 off, s32 x, s32 *y)
+{
+    int none = 1;
+    for (s32 k = lo; k < hi; k++) {
+        if (pp_ld_s8(tab + (u32)k) == 0) continue;
+        none = 0;
+        cline(label(off, (u32)k), x, y);
+    }
+    if (none) cline(label(0x1E, 0), x, y);
+    return none;
+}
+void fe_records_p12(void)
+{
+    PP_FRAME_ROM(fp, 0x20);
+    if (pp_ld_u32(PAK) == 0) return;
+    int s7 = 1;
+    CV(0x800B669Cu, "ii", "func_800B669C", 2, A(0), A(3));
+    {
+        u32 s0 = pp_ld_u32(0x8014A160u);
+        s32 s1 = pp_ld_s16(0x8014A108u);
+        pp_st_u16(0x8014A108u, 1);
+        pp_st_u32(0x8014A160u, pp_ld_u32(PAK));
+        CV(0x800F2A28u, "", "net_state_validate", 0);
+        pp_st_u32(0x8014A160u, s0);
+        pp_st_u16(0x8014A108u, (u16)s1);
+    }
+    CV(0x800B74A0u, "i", "dispatch_handler", 1, A(1));
+    CI(0x800B42F0u, "i", "object_create", 1, A(0xB));
+    s32 y = 0x5A;
+    {
+        u32 s1 = label(0x44, 0);
+        u32 cx = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s1), A(0x50));
+        CV(0x800B71D4u, "iii", "state_utility", 3, A(S16(cx)), A(0x5A), A(s1));
+        y = (s16)(line_h() + 0x5A);
+    }
+    CI(0x800B42F0u, "i", "object_create", 1, A(0xC));
+    if (!p12_list(0x80150ED8u, 3, 9, 0xC, 0x50, &y)) s7 = 0;
+    y = (s16)(y + line_h());
+    CI(0x800B42F0u, "i", "object_create", 1, A(0xB));
+    cline(label(0x44, 1), 0x50, &y);
+    CI(0x800B42F0u, "i", "object_create", 1, A(0xC));
+    if (!p12_list(0x80150F40u, 3, 6, 0x10, 0x50, &y)) s7 = 0;
+    s32 s6 = (s16)(y + 4);
+    CI(0x800B42F0u, "i", "object_create", 1, A(0xB));
+    {
+        u32 s1 = label(0x44, 2);
+        u32 cx = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s1), A(0xF0));
+        CV(0x800B71D4u, "iii", "state_utility", 3, A(S16(cx)), A(0x5A), A(s1));
+        y = (s16)(line_h() + 0x5A);
+    }
+    CI(0x800B42F0u, "i", "object_create", 1, A(0xC));
+    if (!p12_list(0x80150EB8u, 2, 8, 0x8, 0xF0, &y)) s7 = 0;
+    y = (s16)(y + line_h());
+    CI(0x800B42F0u, "i", "object_create", 1, A(0xB));
+    cline(label(0x44, 3), 0xF0, &y);
+    CI(0x800B42F0u, "i", "object_create", 1, A(0xC));
+    if (!p12_list(0x80150F00u, 1, 5, 0xE, 0xF0, &y)) s7 = 0;
+    if (s7 != 0) {
+        y = (s16)(y + line_h());
+        cline(pp_ld_u32(pp_ld_u32(G + 4) + 0xF8), 0xA0, &y);
+    }
+    s32 v = y + 4;
+    if (!(v < s6)) s6 = (s16)v;
+    frame_box(fp, 0xC, 0x56, 0x134, (u32)s6);
+}
+
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 static PPRet t_page(const PPArg *a) { RET0; r.i = (u32)fe_records_page(a[0].v.i); return r; }
 static PPRet t_list(const PPArg *a) { RET0; (void)a; fe_records_list(); return r; }
@@ -951,6 +1033,7 @@ static PPRet t_p8(const PPArg *a) { RET0; (void)a; fe_records_p8(); return r; }
 static PPRet t_p11(const PPArg *a) { RET0; (void)a; fe_records_p11(); return r; }
 static PPRet t_p9(const PPArg *a) { RET0; (void)a; fe_records_p9(); return r; }
 static PPRet t_p10(const PPArg *a) { RET0; (void)a; fe_records_p10(); return r; }
+static PPRet t_p12(const PPArg *a) { RET0; (void)a; fe_records_p12(); return r; }
 static const PPPortInfo pg_803AD57C = { "fe_records_page", 0x803AD57Cu, "i", 'i', 32, t_page, 'A' };
 static const PPPortInfo pg_803AA3D8 = { "fe_records_list", 0x803AA3D8u, "", 'v', 32, t_list, 'A' };
 static const PPPortInfo pg_803AC330 = { "fe_records_time", 0x803AC330u, "if", 'v', 32, t_time, 'A' };
@@ -963,9 +1046,10 @@ static const PPPortInfo pg_803AC54C = { "fe_records_p8", 0x803AC54Cu, "", 'v', 3
 static const PPPortInfo pg_803AB5FC = { "fe_records_p11", 0x803AB5FCu, "", 'v', 32, t_p11, 'A' };
 static const PPPortInfo pg_803ABEC8 = { "fe_records_p9", 0x803ABEC8u, "", 'v', 32, t_p9, 'A' };
 static const PPPortInfo pg_803AB848 = { "fe_records_p10", 0x803AB848u, "", 'v', 32, t_p10, 'A' };
+static const PPPortInfo pg_803AAF0C = { "fe_records_p12", 0x803AAF0Cu, "", 'v', 32, t_p12, 'A' };
 const PPPortInfo *const fe10_ptpg_entries[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
-                                                &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, &pg_803AB848, NULL };
+                                                &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, &pg_803AB848, &pg_803AAF0C, NULL };
 /* the oracle-validated subset registered in production (batch 15 drafts, docs/104): all seven (V3; fe10 oracle
  * targets pg*; implicit inputs 0x803AC330 a0 / f12 and 0x803ACF5C s4: ported/test/ipa_maps.txt) */
 const PPPortInfo *const fe10_ptpg_validated[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
-                                                  &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, &pg_803AB848, NULL };
+                                                  &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, &pg_803AB848, &pg_803AAF0C, NULL };
