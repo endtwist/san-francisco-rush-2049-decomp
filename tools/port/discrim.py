@@ -37,7 +37,7 @@ B = os.path.join(GCB, 'ported')
 WD = os.path.join(B, 'discrim')
 OUT = os.path.join(P, 'test/cases_gate.txt')
 FIND = os.path.join(P, 'test/cases_gate_findings.txt')
-OPTS = ['-a', os.path.join(P, 'test/ipa_maps.txt'), '-A', os.path.join(P, 'test/capture_maps.txt'),
+OPTS = ['-a', os.path.join(P, 'test/ipa_maps.txt'), '-A', os.path.join(P, 'test/capture_maps.txt'), '-s', os.path.join(P, 'test/os_stubs.txt'),
         '-z', os.path.join(HERE, 'data/fninfo.tsv'), '-q']
 REFDUMPS = ['gamecore/frontend/fixtures/title.bin.gz', 'gamecore/frontend/fixtures/mainmenu.bin.gz',
             'gamecore/battle/fixtures/race_t1.bin.gz', 'gamecore/battle/fixtures/battle_start.bin.gz',
