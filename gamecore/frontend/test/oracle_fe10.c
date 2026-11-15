@@ -135,6 +135,7 @@ static int stub_hook(MipsCpu *c, u32 addr, void *user)
             if (sr & 2) put32(e2 + 8, (u32)c->r[17]);
             if (sr & 4) put32(e2 + 12, (u32)c->r[19]);
             if (sr & 8) put32(e2 + 16, sp + 4 <= 0x840000u ? get32(sp) : 0);
+            if (sr & 16) put32(e2 + 20, sp + 8 <= 0x840000u ? get32(sp + 4) : 0);
             put32(CALLLOG - 4, n + 2);
         }
     }
@@ -159,8 +160,9 @@ static void set_stubs(const char *spec)
         g_stub_f12[g_nstub] = sl && strchr(sl, 'f') != NULL;
         g_stub_f14[g_nstub] = sl && strchr(sl, 'g') != NULL;
         g_stub_noa0[g_nstub] = sl && strchr(sl, 'x') != NULL;   /* x: a0 is not an argument (float first): not logged */
+        if (sl && strchr(sl, 'z')) g_stub_noa0[g_nstub] = 2;   /* z: neither a0 nor a1 is an argument (docs/117: 0x800A1F18) */
         /* a / b / c / k: also log s0 / s1 / s3 / the caller's word sp+0 (implicit interfaces) */
-        g_stub_sregs[g_nstub] = !sl ? 0 : (strchr(sl, 'a') ? 1 : 0) | (strchr(sl, 'b') ? 2 : 0) | (strchr(sl, 'c') ? 4 : 0) | (strchr(sl, 'k') ? 8 : 0);
+        g_stub_sregs[g_nstub] = !sl ? 0 : (strchr(sl, 'a') ? 1 : 0) | (strchr(sl, 'b') ? 2 : 0) | (strchr(sl, 'c') ? 4 : 0) | (strchr(sl, 'k') ? 8 : 0) | (strchr(sl, 'w') ? 16 : 0);   /* w: the caller's word sp+4 */
         mipsi_set_hook(a, stub_hook, (void *)(intptr_t)g_nstub);
         g_nstub++;
     }

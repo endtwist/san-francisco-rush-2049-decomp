@@ -12,3 +12,10 @@
     { "maxpath", 0x800A2378u, 0x18Cu, run_maxpath, "", 1 },
     { "mines", 0x8010DCFCu, 0x294u, run_mines, "", 0 },
     { "dispmode", 0x80001E58u, 0x2Cu, run_dispmode, "", 0 },
+    /* final pass lane H (docs/117): the pak dirty-bitmap leaves, implicit register interfaces */
+    { "pakdnext", 0x800A1C6Cu, 0x168u, run_pakdnext, "", 1, "a0,a1,t1,t2" },
+    { "pakdmark", 0x800A1DD4u, 0xC0u, run_pakdmark, "", 0, "a0,a1,a2,t3" },
+    { "paktdd", 0x800A1F18u, 0x28Cu, run_paktdd, "", 1, "a2,sp+4" },
+    { "saveset", 0x800DE20Cu, 0x248u, run_saveset, "", 0 },
+    { "ghostnew", 0x800CD104u, 0x440u, run_ghostnew, "", 1 },
+    { "ghostsave", 0x800CC040u, 0x380u, run_ghostsave, "", 1 },
