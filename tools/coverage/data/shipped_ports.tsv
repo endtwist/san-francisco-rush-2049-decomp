@@ -1264,12 +1264,14 @@ addr	image	run	app	same
 0x800CBF2C	main	registry func_800CBF2C (generated registry (registry_prod.c))	registry func_800CBF2C (generated registry (registry_prod.c))	yes
 0x800CC040	main	hand func_800CC040 (gamecore/ported/hand/playthru_adapters.c)	hand func_800CC040 (gamecore/ported/hand/playthru_adapters.c)	yes
 0x800CC3C0	main	registry sound_play_menu (generated registry (registry_prod.c))	registry sound_play_menu (generated registry (registry_prod.c))	yes
+0x800CC50C	main	registry func_800CC50C (generated registry (registry_prod.c))	registry func_800CC50C (generated registry (registry_prod.c))	yes
 0x800CC804	main	registry menu_item_value_get (generated registry (registry_prod.c))	registry menu_item_value_get (generated registry (registry_prod.c))	yes
 0x800CC848	main	registry func_800CC848 (generated registry (registry_prod.c))	registry func_800CC848 (generated registry (registry_prod.c))	yes
 0x800CC8C8	main	registry func_800CC8C8 (generated registry (registry_prod.c))	registry func_800CC8C8 (generated registry (registry_prod.c))	yes
 0x800CCA04	main	registry func_800CCA04 (generated registry (registry_prod.c))	registry func_800CCA04 (generated registry (registry_prod.c))	yes
 0x800CCB40	main	registry func_800CCB40 (generated registry (registry_prod.c))	registry func_800CCB40 (generated registry (registry_prod.c))	yes
 0x800CCCCC	main	registry func_800CCCCC (generated registry (registry_prod.c))	registry func_800CCCCC (generated registry (registry_prod.c))	yes
+0x800CCE5C	main	registry func_800CCE5C (generated registry (registry_prod.c))	registry func_800CCE5C (generated registry (registry_prod.c))	yes
 0x800CCEFC	main	registry func_800CCEFC (generated registry (registry_prod.c))	registry func_800CCEFC (generated registry (registry_prod.c))	yes
 0x800CD058	main	registry func_800CD058 (generated registry (registry_prod.c))	registry func_800CD058 (generated registry (registry_prod.c))	yes
 0x800CD0F4	main	registry func_800CD0F4 (generated registry (registry_prod.c))	registry func_800CD0F4 (generated registry (registry_prod.c))	yes

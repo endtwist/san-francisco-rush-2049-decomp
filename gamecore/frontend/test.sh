@@ -56,6 +56,6 @@ fi
 # target (FE10_MUTATION=1 adds the mutation check). Fails the suite on any FAIL.
 echo "fe10 oracle (gamecore/frontend/test_fe10.sh)"
 fe10_rc=0; sh "$HERE/test_fe10.sh" > "$WORK/fe10.log" 2>&1 || fe10_rc=$?
-grep -E '^(VALIDATED|FAIL|UNTESTED|VACUOUS|PASS fe10)' "$WORK/fe10.log" || true
+grep -E '^(VALIDATED|FAIL|UNTESTED|VACUOUS|COVER|PASS fe10)' "$WORK/fe10.log" || true
 [ "$fe10_rc" = 0 ] || { tail -20 "$WORK/fe10.log"; echo "FAIL: fe10 oracle"; exit 1; }
 echo "gamecore/frontend: ALL VALIDATIONS PASSED"

@@ -410,3 +410,27 @@ Resolved (docs/115): the byte compare is back. Cause: the runner started COUNT a
 stepped session scripts from field 1, where 0x801174B4 still holds 0xFFFFFFFF, so `waitstate 40000000` matched at field 2
 and the START presses fell into the boot. Fix in the model / runner: COUNT at power-on BOOT_COUNT0 (emulator), sessions
 start at the first gfx task, sbs orders AI buffer starts. All gates as on main (sbs first divergence 473).
+
+## Cleanup round, fix lane S (2026-11-15): the shipped check is part of the pipeline (docs/127)
+
+A port production does not run is never credited (docs/056 sec. 9), and this is now checked on every count.
+Pipeline in one build dir (`B`):
+
+```
+GC_BUILD_DIR=$B W2_EV_JOBS=8 bash gamecore/run_all.sh
+make -s -C gamecore/ported regcheck GC_BUILD_DIR=$B; cp $B/ported/dispatch.tsv tools/coverage/data/
+python3 tools/port/hwonly.py scan --gcb $B          # refuses (exit 2) if $B lacks a part that has rows
+python3 tools/coverage/reachmap.py evidence --build-dir $B
+python3 tools/coverage/lane_evidence.py; python3 tools/port/replaced.py
+GC_BUILD_DIR=$B bash tools/gate/shipped.sh          # production's own dispatch table -> data/shipped.tsv
+python3 tools/coverage/reachmap.py report           # applies data/shipped.tsv; exit 1 on any finding
+```
+
+When report or replaced.py changed a class, re-run `python3 tools/port/replaced.py`, `tools/coverage/shipped.py`
+on the two saved ports lists (paths printed by shipped.sh) and `report` once more; the result is stable
+(levels.tsv `credit_before_shipped` keeps a withdrawn credit under check). `--no-shipped` exists for exploration only.
+
+Gates before a lane's final commit: all suites (`run_all.sh`), regcheck 0 errors, `tools/playable/playthru_gate.sh`
+(6/6), `tools/playable/run --modes`, `tools/gate/no_rom.sh --strict`, `tools/gate/pak.sh`, `tools/gate/app_selftest.sh`,
+**`tools/gate/shipped.sh` (0 non-reviewed findings)**, and where available `tools/sbs/gate.sh` (first divergence
+must not move before frame 473).

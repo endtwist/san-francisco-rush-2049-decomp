@@ -25,8 +25,8 @@ static	0x8000DA88	__qdivrem	e	REPLACED	library, no reference; no jal/j target, n
 static	0x8000DAE8	__moddi3	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x8000DB84	__ashrdi3	e	REPLACED	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
 static	0x80010160	osPfsIsPlug	e	PLATFORM	library, no reference; no jal/j target, no lui-pair constant, no data word equals its address
-static	0x800102EC	__osPfsRequestData	e	REPLACED	library, only dead callers; referenced only by never-entered unreachable code: call osPfsIsPlug(0x80010160); cluster root(s): osPfsIsPlug 0x80010160
-static	0x800103A0	func_800103A0	e	REPLACED	library, only dead callers; referenced only by never-entered unreachable code: call osPfsIsPlug(0x80010160); cluster root(s): osPfsIsPlug 0x80010160
+static	0x800102EC	__osPfsRequestData	e	PLATFORM	library, only dead callers; referenced only by never-entered unreachable code: call osPfsIsPlug(0x80010160); cluster root(s): osPfsIsPlug 0x80010160
+static	0x800103A0	func_800103A0	e	PLATFORM	library, only dead callers; referenced only by never-entered unreachable code: call osPfsIsPlug(0x80010160); cluster root(s): osPfsIsPlug 0x80010160
 static	0x80010450	func_80010450	e	VACUOUS	library, only dead callers; referenced only by never-entered unreachable code: cptr func_800105C4(0x800105C4); cluster root(s): func_800252AC 0x800252AC, func_80025AB4 0x80025AB4
 static	0x800105C4	func_800105C4	e	V3	library, only dead callers; referenced only by never-entered unreachable code: call func_80010628(0x80010628), call func_80010714(0x80010714); cluster root(s): func_800252AC 0x800252AC, func_80025AB4 0x80025AB4
 static	0x8001061C	func_8001061C	e	VACUOUS	library, only dead callers; referenced only by never-entered unreachable code: call func_80025DC0(0x80025DC0); cluster root(s): func_80025DC0 0x80025DC0

@@ -13392,8 +13392,8 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/ported/gen/game_loop/sign_extend_call.c",
-"src_sha": "6416edb3a42b2fc47a2e7ec4d19060d911047d7f03c7de9c52ace0b4d74db375"
+"src": "gamecore/ported/overrides/sign_extend_call.c",
+"src_sha": "2fb6589fab7f05cdfdf200fc97a73303683c6c2ff1d58699ffaebc0dec629bd2"
 },
 "slot_deactivate": {
 "code_lines": 13,

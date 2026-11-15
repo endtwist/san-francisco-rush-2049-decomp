@@ -455,3 +455,14 @@ divisor comes from a table of non-zero shipped constants (func_8001E940 0x8001E9
 
 Outcomes that only another thread can trigger are NOT excluded: they are tested with the oracle's scripted
 other-thread option `spin=` (docs/118), and their rows stay in hwonly_proposed.tsv until covered that way.
+
+### Owner decision (2026-11-15): shipped-port findings fixed; the shipped check is a default (docs/127)
+
+- A wave-2 port whose batch STATUS.md still says UNTESTED / UNTESTABLE / NO-SOURCE is registered in production when
+  its evidence.tsv row is PASS at V1+ or EMPTY (tools/port/merge.py, `admit` lines in merge.log); it counts only
+  once production runs it and every gate passes with it live.
+- Where the boot layer (boot_os.c / boot_libultra.c / boot_pfs.c entry tables) runs in front of a credited shim or
+  registry port, the function is REPLACED by that boot file under the REPLACED rule (replaced.tsv `how` = boot).
+- The apps run the same ports as the headless runner on the boot path.
+- `reachmap.py report` applies the shipped-port audit (tools/gate/shipped.sh) by default and exits 1 on any
+  non-reviewed finding.

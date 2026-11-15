@@ -26,22 +26,24 @@ Measured counts (`tools/coverage`, `docs/070`), from a full evidence rebuild:
 | Functions in the game (all code images) | 2,132 |
 | Dead: unreferenced in the ROM, or library code with no path from live code (counted separately, `docs/083`) | 468 |
 | Live functions | 1,664 |
-| **Done** | **1,631 (98.0 %)** |
-| — V3: matches the ROM, ≥ 80 % branch outcomes, ≥ 80 % planted bugs caught | 1,360 |
-| — NOMUT: meets V3 except nothing in it can be mutated (incl. the shims) | 133 |
-| — REPLACED: runtime-library code (N64 SDK, C runtime, DEFLATE) the app replaces, with a gate running the replacement | 124 |
+| **Done** (only code production runs: shipped-port check, `docs/126`, `docs/127`) | **1,663 (99.9 %)** |
+| — V3: matches the ROM, ≥ 80 % branch outcomes, ≥ 80 % planted bugs caught | 1,390 |
+| — NOMUT: meets V3 except nothing in it can be mutated (incl. the shims) | 120 |
+| — REPLACED: runtime-library code (N64 SDK, C runtime, DEFLATE) the app replaces, with a gate running the replacement | 139 |
 | — EMPTY (verified empty) and NOOUT (provably no observable output) | 7 + 7 |
-| Live, not done yet | 33 |
+| Live, not done yet | 1 (track_render_process, V1, `docs/125`) |
 
 Gates on the current tree: all 21 oracle suites pass; `run --modes` PASS; playthrough gate 6/6
-PASS; app selftest, no-ROM, key structures and the Controller Pak gate PASS. Side by side with
+PASS; app selftest, no-ROM, key structures, the Controller Pak gate and the shipped-port check
+(`tools/gate/shipped.sh`: the done count credits only code the runner and the apps actually dispatch) PASS. Side by side with
 the ROM (emulator and native port in lockstep, all of RAM compared every frame, `docs/081`,
 `docs/089`): title and attract match every frame; a 1-player race matches frames 0–472.
 
 Owner rules for what counts are in `docs/056` (end of file): outcomes excluded from coverage only
 with a proof on every row (`tools/port/data/hwonly.tsv`), reviewed no-effect mutants
 (`tools/port/data/mutation/equivalent_manual.tsv`), and ports production does not run are never
-credited (`tools/coverage/data/unshipped.tsv`).
+credited (`tools/coverage/data/unshipped.tsv`; checked on every count: `reachmap.py report` applies
+`tools/gate/shipped.sh`'s findings by default and fails on any, `docs/127`).
 
 **Extras (opt-in, not original game behaviour):** the hidden EXIT GAME menu item; ONLINE screens
 built on the game's own menu system (`docs/103`, demo data, no networking yet; `RUSH_ONLINE=1`);
@@ -49,7 +51,7 @@ two never-before-documented courses ripped from the arcade Special/Tournament Ed
 (`docs/092`, `assets/arcade_cut`), the San Francisco one drivable as a dev prototype
 (`docs/093`, `docs/094`).
 
-**Next:** the remaining 205 functions (mostly frontend, physics, game loop and audio leftovers);
+**Next:** the last live function (track_render_process, `docs/125` sec. 6);
 then the faithful port is frozen as the reference version, and the refactor, 16-player data and
 online play (`docs/101`) go into a separate updated version.
 

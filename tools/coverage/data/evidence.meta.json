@@ -1,10 +1,6 @@
 {
  "source": "tools/port/report.py --tsv",
- "GC_BUILD_DIR": "/tmp/fm5",
+ "GC_BUILD_DIR": "/tmp/cS-build",
  "rows": 1608,
- "dispatch": "/tmp/fm5/ported/dispatch.tsv",
- "parts": {
-  "wave2/ui": "/tmp/cC2-build",
-  "wave2/world": "/tmp/cC2-build"
- }
+ "dispatch": "/tmp/cS-build/ported/dispatch.tsv"
 }

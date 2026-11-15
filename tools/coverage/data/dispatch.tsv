@@ -249,17 +249,22 @@ addr	name	sig	ret	origin	tier
 0x8009508C	race_load_cmp_name	ii	i	h	hand
 0x8008AD48	race_load_cmp_name4	ii	i	h	hand
 0x80096130	race_load_slot_release	i	v	h	hand
+0x80004A10	inflate_io_wait		i	g	registry
 0x8000BF00	osAiSetFrequency	i	i	o	registry
+0x8000F680	__osContRamWrite	iiiii	i	o	registry
 0x80010450	func_80010450		v	g	registry
 0x800105C4	func_800105C4		v	g	registry
 0x8001061C	func_8001061C		v	g	registry
 0x80010714	func_80010714	iii	v	g	registry
 0x800107E0	func_800107E0	i	i	g	registry
 0x80010840	func_80010840	iiiiii	i	g	registry
+0x800108E0	func_800108E0	iiiiii	i	g	registry
+0x800109C0	func_800109C0		v	g	registry
 0x80010A00	func_80010A00		i	g	registry
 0x80010A14	func_80010A14		i	g	registry
 0x80010A40	func_80010A40	i	v	g	registry
 0x80010C68	func_80010C68	i	v	g	registry
+0x80010D3C	func_80010D3C	i	v	g	registry
 0x80010DD8	func_80010DD8	ii	v	g	registry
 0x80010E80	func_80010E80	i	v	g	registry
 0x80011074	func_80011074		v	g	registry
@@ -295,9 +300,12 @@ addr	name	sig	ret	origin	tier
 0x80013D70	func_80013D70	ii	i	g	registry
 0x80013DEC	func_80013DEC		v	g	registry
 0x800140F8	func_800140F8		v	g	registry
+0x80014140	func_80014140		v	g	registry
 0x80014198	func_80014198	iiii	v	g	registry
 0x80014374	func_80014374	i	i	g	registry
 0x800143C0	func_800143C0	iiii	i	g	registry
+0x80014434	func_80014434	iiii	i	g	registry
+0x800144F0	func_800144F0		v	g	registry
 0x80014550	func_80014550		v	g	registry
 0x80014594	func_80014594		v	g	registry
 0x800145DC	func_800145DC		v	g	registry
@@ -316,17 +324,23 @@ addr	name	sig	ret	origin	tier
 0x80014B3C	func_80014B3C	i	v	g	registry
 0x80014BD8	func_80014BD8	i	v	o	registry
 0x80014BF8	func_80014BF8		v	o	registry
+0x80014C18	func_80014C18	i	i	g	registry
+0x80014C40	func_80014C40	ii	v	g	registry
+0x80014C60	func_80014C60	ii	v	g	registry
 0x80014CAC	func_80014CAC	i	i	g	registry
 0x80014CF4	func_80014CF4		v	o	registry
 0x80014CFC	func_80014CFC	ii	v	o	registry
 0x80014D08	func_80014D08	ii	v	o	registry
 0x80014D14	func_80014D14		v	o	registry
 0x80014D1C	func_80014D1C		v	g	registry
+0x80014D30	func_80014D30	i	i	g	registry
 0x80014E00	func_80014E00		i	g	registry
 0x80014E10	func_80014E10		v	g	registry
 0x80014E1C	func_80014E1C	ii	i	g	registry
 0x80014E64	func_80014E64	ii	i	g	registry
 0x80014E90	func_80014E90	ii	i	g	registry
+0x80014EBC	func_80014EBC	ii	i	g	registry
+0x80014EE8	func_80014EE8	ii	i	g	registry
 0x80014F14	func_80014F14	ii	v	g	registry
 0x80014F80	func_80014F80	ii	v	g	registry
 0x80014FEC	func_80014FEC	ii	v	g	registry
@@ -343,9 +357,14 @@ addr	name	sig	ret	origin	tier
 0x800154A4	func_800154A4		i	g	registry
 0x8001558C	func_8001558C	iiiii	i	g	registry
 0x800156E8	func_800156E8	iiii	i	g	registry
+0x80015720	func_80015720	ii	i	g	registry
+0x800158D8	func_800158D8	i	i	g	registry
+0x80015A0C	func_80015A0C	iii	i	g	registry
+0x80015C0C	func_80015C0C	i	i	g	registry
 0x80015D68	func_80015D68	ii	i	g	registry
 0x80015F28	func_80015F28	i	i	g	registry
 0x8001605C	func_8001605C	ii	i	g	registry
+0x800161A0	func_800161A0	i	i	g	registry
 0x800162AC	func_800162AC	ii	i	g	registry
 0x800163A8	func_800163A8	i	i	g	registry
 0x800164D0	func_800164D0	iii	i	g	registry
@@ -358,6 +377,8 @@ addr	name	sig	ret	origin	tier
 0x80016CF0	func_80016CF0	ii	i	g	registry
 0x80016E40	func_80016E40	ii	i	g	registry
 0x80016E68	func_80016E68	i	i	g	registry
+0x80016EE0	func_80016EE0	i	i	g	registry
+0x80016F58	func_80016F58	ii	i	g	registry
 0x80016F80	func_80016F80	ii	i	g	registry
 0x80017018	func_80017018	ii	i	g	registry
 0x80017040	func_80017040	i	i	g	registry
@@ -374,6 +395,8 @@ addr	name	sig	ret	origin	tier
 0x800175B4	func_800175B4	i	i	g	registry
 0x80017644	func_80017644	i	i	g	registry
 0x80017720	func_80017720	iii	v	g	registry
+0x800177EC	func_800177EC	ii	v	g	registry
+0x80017824	func_80017824	ii	v	g	registry
 0x8001785C	func_8001785C	ii	v	g	registry
 0x800178B0	func_800178B0	iiiii	i	g	registry
 0x80017D38	func_80017D38		i	g	registry
@@ -391,14 +414,23 @@ addr	name	sig	ret	origin	tier
 0x80018E2C	func_80018E2C	i	v	g	registry
 0x80018E6C	func_80018E6C		v	g	registry
 0x80018F20	func_80018F20	ii	v	g	registry
+0x80018FA4	func_80018FA4	ii	v	g	registry
 0x80018FEC	func_80018FEC	i	v	g	registry
+0x8001906C	func_8001906C	i	v	g	registry
 0x800190AC	func_800190AC	iii	v	g	registry
+0x80019144	func_80019144	iii	v	g	registry
 0x80019194	func_80019194	iiii	v	g	registry
+0x80019370	func_80019370	iiii	v	g	registry
+0x80019490	func_80019490	iii	v	g	registry
 0x800198C8	func_800198C8		v	g	registry
 0x800199F4	func_800199F4		v	g	registry
 0x80019A60	func_80019A60	ii	v	g	registry
+0x80019AA8	func_80019AA8	i	i	g	registry
 0x80019AD4	func_80019AD4	ii	i	g	registry
+0x80019BE4	func_80019BE4	i	v	g	registry
+0x80019C8C	func_80019C8C	iii	i	g	registry
 0x80019ED0	func_80019ED0	iii	i	g	registry
+0x80019F48	func_80019F48	iiiiiiiiii	i	g	registry
 0x8001A270	func_8001A270	iiiiiiiiii	i	g	registry
 0x8001A5D8	func_8001A5D8	ii	i	g	registry
 0x8001A658	func_8001A658		v	o	registry
@@ -408,6 +440,7 @@ addr	name	sig	ret	origin	tier
 0x8001B3A0	func_8001B3A0	ii	i	g	registry
 0x8001B4A4	func_8001B4A4	ii	i	g	registry
 0x8001B5F4	func_8001B5F4	ii	i	g	registry
+0x8001B744	func_8001B744	ii	v	g	registry
 0x8001B7C0	func_8001B7C0	ii	i	g	registry
 0x8001B8C4	func_8001B8C4	i	i	g	registry
 0x8001B9F8	func_8001B9F8	iiiii	v	g	registry
@@ -419,11 +452,19 @@ addr	name	sig	ret	origin	tier
 0x8001C3CC	func_8001C3CC		v	g	registry
 0x8001C508	func_8001C508		v	g	registry
 0x8001C860	func_8001C860	iiiiii	v	o	registry
+0x8001CC9C	func_8001CC9C	i	i	g	registry
+0x8001CCC0	func_8001CCC0	i	i	g	registry
+0x8001CCDC	func_8001CCDC	ifffff	v	g	registry
+0x8001D084	func_8001D084	i	v	g	registry
+0x8001D4CC	func_8001D4CC	i	i	g	registry
 0x8001D578	func_8001D578		v	g	registry
 0x8001D928	func_8001D928		v	g	registry
+0x8001D944	func_8001D944	if	v	g	registry
+0x8001DA74	func_8001DA74	ifffff	i	g	registry
 0x8001DC08	func_8001DC08		v	g	registry
 0x8001DDE0	func_8001DDE0		v	g	registry
 0x8001E0C0	func_8001E0C0		v	g	registry
+0x8001E0D4	func_8001E0D4		v	o	registry
 0x8001E0E0	func_8001E0E0	iiiiiiii	v	g	registry
 0x8001E440	func_8001E440	i	i	g	registry
 0x8001E50C	func_8001E50C	ii	i	g	registry
@@ -432,6 +473,7 @@ addr	name	sig	ret	origin	tier
 0x8001E7BC	func_8001E7BC	i	i	g	registry
 0x8001E864	func_8001E864	iiiii	i	g	registry
 0x8001E930	func_8001E930	i	v	g	registry
+0x8001E940	func_8001E940	ii	v	g	registry
 0x8001E9A0	func_8001E9A0	i	i	g	registry
 0x8001E9B0	func_8001E9B0		v	g	registry
 0x8001EAA0	func_8001EAA0	i	i	g	registry
@@ -466,8 +508,10 @@ addr	name	sig	ret	origin	tier
 0x80020598	func_80020598	i	v	g	registry
 0x800205E4	func_800205E4		v	o	registry
 0x80020610	func_80020610	iiii	v	g	registry
+0x800206AC	func_800206AC	iiii	v	g	registry
 0x80020820	func_80020820	ii	v	g	registry
 0x80020A04	func_80020A04	iii	i	g	registry
+0x80020DA8	func_80020DA8	iii	v	g	registry
 0x80020F4C	func_80020F4C	iii	v	g	registry
 0x80020F98	func_80020F98	ii	i	g	registry
 0x80020FDC	func_80020FDC	iii	v	g	registry
@@ -484,6 +528,9 @@ addr	name	sig	ret	origin	tier
 0x80021508	func_80021508	i	i	g	registry
 0x80021528	func_80021528	i	i	g	registry
 0x80021548	func_80021548	i	i	g	registry
+0x800215A8	func_800215A8	ii	i	g	registry
+0x8002165C	func_8002165C	iii	v	g	registry
+0x80021700	func_80021700	i	i	g	registry
 0x80021764	func_80021764	i	i	g	registry
 0x800217E4	func_800217E4	i	v	g	registry
 0x80021844	func_80021844	i	v	g	registry
@@ -498,8 +545,10 @@ addr	name	sig	ret	origin	tier
 0x80021DF8	func_80021DF8	ii	i	g	registry
 0x80021E74	func_80021E74	ii	i	g	registry
 0x80021F08	func_80021F08	ii	i	g	registry
+0x80021F68	func_80021F68	ii	i	g	registry
 0x80021F84	func_80021F84	ii	i	g	registry
 0x80022160	func_80022160	ii	i	g	registry
+0x80022324	func_80022324	ii	i	g	registry
 0x800223D0	func_800223D0	ii	i	g	registry
 0x8002243C	func_8002243C	ii	i	g	registry
 0x8002245C	func_8002245C	ii	i	g	registry
@@ -529,6 +578,7 @@ addr	name	sig	ret	origin	tier
 0x80023564	func_80023564	ii	i	g	registry
 0x80023710	func_80023710	ii	i	g	registry
 0x80023734	func_80023734	ii	i	g	registry
+0x80023754	func_80023754	iiii	v	g	registry
 0x80023818	func_80023818	ii	i	g	registry
 0x80023844	func_80023844	ii	i	g	registry
 0x80023870	func_80023870	ii	i	g	registry
@@ -539,11 +589,15 @@ addr	name	sig	ret	origin	tier
 0x8002394C	func_8002394C	ii	i	g	registry
 0x80023978	func_80023978	ii	i	g	registry
 0x800239A4	func_800239A4	ii	i	g	registry
+0x80023AD4	func_80023AD4	iii	i	g	registry
+0x80023B50	func_80023B50	iiii	v	g	registry
 0x80023BDC	func_80023BDC	iii	i	g	registry
 0x80023D70	func_80023D70	ii	i	g	registry
 0x80023DB8	func_80023DB8	iii	i	g	registry
 0x80023E9C	func_80023E9C	i	v	o	registry
 0x80024988	func_80024988	iiiiiiiiiii	i	g	registry
+0x80024BF0	func_80024BF0	iii	v	g	registry
+0x80024C9C	func_80024C9C	i	f	g	registry
 0x80024FB0	func_80024FB0	i	v	g	registry
 0x800250AC	func_800250AC		v	g	registry
 0x8002517C	func_8002517C		i	o	registry
@@ -633,7 +687,7 @@ addr	name	sig	ret	origin	tier
 0x8008E144	func_8008E144	i	i	g	registry
 0x8008E19C	render_mode_select	ii	v	g	registry
 0x8008E26C	func_8008E26C	iiii	i	g	registry
-0x8008E398	sign_extend_call	iiii	v	g	registry
+0x8008E398	sign_extend_call	iiii	i	o	registry
 0x8008E3C0	func_8008E3C0	i	i	g	registry
 0x8008E408	func_8008E408	ii	v	g	registry
 0x8008FFB8	func_8008FFB8	i	v	g	registry
@@ -683,6 +737,7 @@ addr	name	sig	ret	origin	tier
 0x800949D4	func_800949D4	ii	v	g	registry
 0x80094A44	func_80094A44		v	g	registry
 0x80094A4C	func_80094A4C		v	g	registry
+0x80094A54	audio_channel_priority	i	v	g	registry
 0x80094C28	audio_volume_pan	i	v	g	registry
 0x80094D20	Input_SetPadEnabledFlag	ii	v	g	registry
 0x80094D68	Input_SetPadSecondaryFlag	ii	v	g	registry
@@ -828,6 +883,8 @@ addr	name	sig	ret	origin	tier
 0x800A25C0	AdjustSteer	i	v	g	registry
 0x800A2670	func_800A2670		v	g	registry
 0x800A2678	func_800A2678		v	g	registry
+0x800A2680	AdjustSpeed	i	v	g	registry
+0x800A2990	drone_set_catchup	iii	v	g	registry
 0x800A2CE4	set_catchup	i	v	g	registry
 0x800A2D0C	no_catchup	ii	v	g	registry
 0x800A2D44	func_800A2D44		v	g	registry
@@ -1208,6 +1265,7 @@ addr	name	sig	ret	origin	tier
 0x800C69C0	entity_iterate	ii	i	o	registry
 0x800C6AA0	wheel_force	iiiiii	v	g	shadowed
 0x800C70BC	scene_cleanup_slots		v	g	registry
+0x800C7110	draw_ui_element	iii	i	o	registry
 0x800C7200	func_800C7200		i	g	registry
 0x800C7300	func_800C7300		v	g	registry
 0x800C7308	object_render_cleanup	i	v	g	registry
@@ -1253,6 +1311,7 @@ addr	name	sig	ret	origin	tier
 0x800CB9A0	menu_render_list	i	v	g	registry
 0x800CB9D0	func_800CB9D0	i	v	g	registry
 0x800CBBD4	menu_item_select	ii	v	g	registry
+0x800CBE08	menu_back	i	v	g	registry
 0x800CBE8C	menu_transition	i	v	g	registry
 0x800CBF2C	func_800CBF2C	iii	i	o	registry
 0x800CC3C0	sound_play_menu	ii	i	g	registry
@@ -1633,6 +1692,7 @@ addr	name	sig	ret	origin	tier
 0x800FD8DC	random_int	ii	v	g	registry
 0x800FD9F8	random_float	iiiii	v	g	registry
 0x800FDF88	func_800FDF88	i	v	g	registry
+0x800FE080	stat_race_start	i	i	g	registry
 0x800FE4AC	stat_race_end	i	v	g	registry
 0x800FE520	game_timer_reset	iii	v	g	registry
 0x800FE5B0	stat_race_update	iiii	v	g	registry

@@ -965,7 +965,9 @@ def part_inputs(gcb, fe10_unc=None, fe10_log=None):
     for b in ('loop', 'musyx', 'ui', 'vehicle', 'world'):
         out['wave2/' + b] = sorted(glob.glob(os.path.join(gcb, 'wave2-%s/*/evidence/branches_unexecuted.txt' % b)))
     fu = fe10_unc or os.path.join(gcb, 'fe10-test/branches_unexecuted.txt')
-    out['fe10'] = [fu] if os.path.exists(fu) and fe10_log and os.path.exists(fe10_log) else []
+    # the fe10 list names branches by pc only: the function addresses come from the COVER lines of the oracle log,
+    # so a log without them (e.g. a frontend.log of a suite that filtered them out) is no coverage at all
+    out['fe10'] = [fu] if os.path.exists(fu) and fe10_addrs(fe10_log) else []
     return out
 
 
@@ -991,6 +993,11 @@ def row_parts(rows):
 def scan(gcb, fe10_unc=None, fe10_log=None, extra=()):
     inputs = part_inputs(gcb, fe10_unc, fe10_log)
     have_rows = row_parts(read_rows())
+    rs = os.path.join(ROOT, 'SFRush2049-decomp/data/rom_symbols.json')
+    if not os.path.exists(rs):        # without it every overlay function has no size: its rows would silently go
+        print('hwonly: REFUSED: %s missing (function sizes; a fresh worktree needs SFRush2049-decomp linked from the '
+              'main checkout). hwonly.tsv unchanged.' % os.path.relpath(rs, ROOT), file=sys.stderr)
+        sys.exit(2)
     lacking = sorted(pt for pt, n in have_rows.items() if not inputs.get(pt))
     if lacking:
         print('hwonly: REFUSED: build dir %s has no uncovered-branch list for %s, which %s mechanical rows in %s; '
