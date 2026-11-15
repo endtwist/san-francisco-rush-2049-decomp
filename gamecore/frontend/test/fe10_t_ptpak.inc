@@ -14,3 +14,4 @@
     { "dispmode", 0x80001E58u, 0x2Cu, run_dispmode, "", 0 },
     /* batch 15 final lane F (docs/116) */
     { "pakboxcb", 0x8039A24Cu, 0x54u, run_pakboxcb, "", 1 },
+    { "pakdel", 0x803A6F2Cu, 0x254u, run_pakdel, "", 0 },

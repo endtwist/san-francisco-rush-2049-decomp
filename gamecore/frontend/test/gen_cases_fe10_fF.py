@@ -41,3 +41,15 @@ for _cap in ('bootstart_f803990D0_0', 'pakhotplug2_f803990D0_0'):
         for p30, p35, box in ((1, 0, 0), (0x80, 0, 2), (0, 0, 2), (0, 1, 2), (0, 0xFF, 2), (0, 1, 1), (0, 1, 3), (0, 1, 0)):
             out.append('pakboxcb %s poke=%08X:1:%X,%08X:1:%X,803B46B4:4:%X args=%X  # fF: channel %d +30 %X +35 %X box %d'
                        % (_dm, _r + 0x30, p30, _r + 0x35, p35, box, ch, ch, p30, p35, box))
+
+# ---- 0x803A6F2C fe_pak_draw_delete (new port): the delete-confirm panel on the real pak-draw captures that have
+# fonts (the second capture of each session, as the pakdraw lines): the selected note (designed note list, NOTE ->
+# node -> record), its name / extension (empty or not), the YES / NO choice; text calls run as ROM code
+for b in [c for c in _qcaps(0x803A7918) if c.endswith("_1")]:
+    for conf in (0, 1, -1, 2):
+        for ext in (0, 0x41):
+            for nm in (0x41424300, 0x5A00):
+                qc('pakdel', b, pokes=[(CONF, 1, conf), (CTRL, 2, 1), (NOTE, 4, 0x807F0000)] + notes(1, [0, 1]) +
+                   [(0x807F0020 + 0x35, 1, ext), (0x807F0020 + 0x36, 1, 0x42 if ext else 0), (0x807F0020 + 0x12, 4, nm)],
+                   stubs=DRAWST[:1], note='fF: delete panel conf %d ext %X name %X' % (conf, ext, nm))
+    qc('pakdel', b, pokes=[(CONF, 1, 0), (CTRL, 2, 1), (NOTE, 4, 0x807F0040)] + notes(1, [0, 1]), stubs=DRAWST[:1], note='fF: delete panel, second note')

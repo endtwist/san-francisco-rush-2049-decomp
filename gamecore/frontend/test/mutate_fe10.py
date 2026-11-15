@@ -127,7 +127,11 @@ def other_objs(src, scratch):
     os.makedirs(d, exist_ok=True)
     out = []
     for f in others(src):
-        h = hashlib.sha1((open(f, "rb").read().hex() + " ".join(CFLAGS)).encode()).hexdigest()[:16]
+        # batch 15 final lane F (docs/116): the key also covers the test/*.inc files oracle_fe10.c includes (the
+        # target table): a new target added to an .inc used to reuse a stale cached oracle object, so -f NEW ran no
+        # line and every mutant "survived"
+        incs_txt = "".join(open(os.path.join(HERE, x), "rb").read().hex() for x in sorted(os.listdir(HERE)) if x.endswith(".inc"))
+        h = hashlib.sha1((open(f, "rb").read().hex() + incs_txt + " ".join(CFLAGS)).encode()).hexdigest()[:16]
         o = os.path.join(d, os.path.basename(f)[:-2] + "_" + h + ".o")
         if not os.path.exists(o):
             tmp = o + ".%d.tmp" % os.getpid()
