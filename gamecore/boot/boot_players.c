@@ -952,7 +952,203 @@ void fe_players_name(s32 p)
     }
 }
 
+/* 0x80395E8C (frame 0x50; player p in s0; batch 15 final lane F, docs/116): sub-state 4, the car choice of the
+ * player's pad. Pad c = s8 0x803BADBC[p] (status 0x803BAC20[c] <= 0: back to the entry 0x80394B00 (p, 0)); row r =
+ * s8 0x803BADC8[p] (0..13; rows 3..10 are the pad's car objects, the others fixed entries), enable bytes 0x803BAD00 +
+ * 14 p, the chosen object word 0x803BAC80[p], the redraw flag 0x803BA888[p], the flags 0x803BADCC / D0 / D4[p]
+ * (a name pending / its YES / NO answer, a dialog open) and the name copy 0x803BADD8 + 13 p. The car objects are the
+ * list 0x8012E6E0 (head) / 0x8012E6E4 (tail): object -> link record (+0 next object, +4 previous object, +8 -> -> the
+ * pad byte +0x10).
+ * Entry: when the row is disabled or its object is taken by another player (0x80395E24 (object, p) == 1) the row
+ * steps forward (wrapping at 14) to the next enabled, free one; for car rows the object is the pad's next one after
+ * the current (else the list's first of the pad), other rows clear it; every step sets the redraw flag; back at the
+ * starting row: the entry.
+ * Buttons (+4 of the player record): & 1 or & 4 (sound 0x800B5FC4): dialog open -> closed and the entry; name
+ * pending -> cleared with its answer; else the entry. & 2 (sound): dialog -> as above; name pending: answer YES ->
+ * 0x800CD058 (object), and when the object is no longer in the list every other player of the pad in sub-states 3..10
+ * goes back to 1 (object 0), the object word 0, 0x80394834, 0x80394564 (-1), row 0 and the dialog flag set; answer
+ * NO -> sound (4); either way pending and answer cleared. No name pending on a car row: the object's name (**object +
+ * 0x14) copied to the name buffer, pending set, answer NO. Edges (+0xC): 0x2000 / 0x1000 (not with the dialog
+ * open): pending -> the answer toggles (sound 0x800B5F88); on row 1 the pad +1 / -1 (wrapping 0..3), 0x80394564 (p),
+ * sound. 0x400 / 0x800 (neither flag): sound 0x800B5F4C, then the row steps back / forward to the next enabled free
+ * row: on row 3 (up) / 10 (down) the pad's previous / next object is tried first (found: stay); car rows take the
+ * pad's previous / next object or the list's last / first one of the pad. The ROM spills s0..s7 / fp into its frame
+ * around its calls (kept: sp+0x50 / 0x38 / 0x30 / 0x2C, sp+0x1C / 0x34 / 0x18 / 0x24 on the object-lost path, the
+ * record pointer sp+0x28). */
+/* walk from object t along link offset off: *fp_ = each visited one; stop at 0 or at one of pad c (returned) */
+static u32 pl_walk(u32 fpw, u32 t, u32 off, const u32 s2)
+{
+    for (;;) {
+        pp_st_u32(fpw, t);
+        if (t == 0) return 0;
+        u32 v0 = pp_ld_u32(t);
+        if ((s32)pp_ld_u8(pp_ld_u32(pp_ld_u32(v0 + 8)) + 0x10) == pp_ld_s8(s2)) return t;
+        t = pp_ld_u32(v0 + off);
+    }
+}
+static void pl_spill4(u32 fp, s32 p, u32 s2, u32 s3, u32 s4)
+{
+    pp_st_u32(fp + 0x50, (u32)p);
+    pp_st_u32(fp + 0x38, s2);
+    pp_st_u32(fp + 0x30, s3);
+    pp_st_u32(fp + 0x2C, s4);
+}
+/* one step of a row search (the row in s3 already moved): car rows take the pad's object after / before the
+ * current one or the list's first / last of the pad; others clear it; returns the row's enable byte */
+static s32 pl_row_obj(u32 s3, u32 s4, u32 fpw, u32 s2, u32 off, u32 head)
+{
+    s32 r = pp_ld_s8(s3);
+    if (r < 3 || !(r < 0xB) || pp_ld_s8(s4 + (u32)r) == 0) {
+        pp_st_u32(fpw, 0);
+        return pp_ld_s8(s4 + (u32)r);
+    }
+    u32 v1 = pp_ld_u32(fpw);
+    if (v1 != 0) v1 = pl_walk(fpw, pp_ld_u32(pp_ld_u32(v1) + off), off, s2);
+    if (v1 == 0) pl_walk(fpw, pp_ld_u32(head), off, s2);
+    return pp_ld_s8(s4 + (u32)r);
+}
+static s32 pl_taken(u32 fpw, s32 p) { return (s32)CI(0x80395E24u, "iii", "players_car_taken", 3, A(pp_ld_u32(fpw)), A(0), A((u32)p)); }
+void fe_players_car(s32 p)
+{
+    PP_FRAME_ROM(fp, 0x50);
+    const u32 s2 = 0x803BADBCu + (u32)p, s3 = 0x803BADC8u + (u32)p, s4 = 0x803BAD00u + 14u * (u32)p;
+    const u32 fpw = 0x803BAC80u + 4u * (u32)p, redraw = 0x803BA888u + 4u * (u32)p;
+    const u32 dlg = 0x803BADD4u + (u32)p, pend = 0x803BADCCu + (u32)p, ans = 0x803BADD0u + (u32)p;
+    s32 r0 = pp_ld_s8(s3);
+    if (!((s32)pp_ld_u32(0x803BAC20u + 4u * (u32)pp_ld_s8(s2)) > 0)) { pl_entry_update(p, 0); return; }
+    if (pp_ld_s8(s4 + (u32)r0) == 0 || pl_taken(fpw, p) == 1) {
+        for (;;) {
+            pp_st_u8(s3, (u8)(pp_ld_s8(s3) + 1));
+            if (!(pp_ld_s8(s3) < 0xE)) pp_st_u8(s3, 0);
+            if (r0 == pp_ld_s8(s3)) { pl_entry_update(p, 0); return; }
+            s32 r = pp_ld_s8(s3);
+            s32 a1;
+            if (r < 3 || !(r < 0xB) || pp_ld_s8(s4 + (u32)r) == 0) {
+                a1 = pp_ld_s8(s4 + (u32)r);
+                pp_st_u32(redraw, 1);
+                pp_st_u32(fpw, 0);
+            } else {
+                a1 = pp_ld_s8(s4 + (u32)r);
+                u32 v1 = pp_ld_u32(fpw);
+                if (v1 != 0) v1 = pl_walk(fpw, pp_ld_u32(pp_ld_u32(v1)), 0, s2);
+                if (v1 == 0) pl_walk(fpw, pp_ld_u32(0x8012E6E0u), 0, s2);
+                pp_st_u32(redraw, 1);
+            }
+            if (a1 == 0) continue;
+            if (pl_taken(fpw, p) != 1) break;
+        }
+    }
+    const u32 rec = PREC(p);
+    pp_st_u32(fp + 0x28, rec);
+    u32 b = pp_ld_u32(rec + 4);
+    if (b & 1 || (!(b & 2) && (b & 4))) {
+        CV(0x800B5FC4u, "i", "players_sound", 1, A(b));
+        if (pp_ld_s8(dlg) == 1) {
+            pp_st_u8(dlg, 0);
+            pl_spill4(fp, p, s2, s3, s4);
+            pl_entry_update(p, 0);
+        } else if (pp_ld_s8(pend) == 1) {
+            pp_st_u8(pend, 0);
+            pp_st_u8(ans, 0);
+        } else {
+            pl_spill4(fp, p, s2, s3, s4);
+            pl_entry_update(p, 0);
+        }
+    } else if (b & 2) {
+        if (pp_ld_s8(dlg) == 1) {
+            CV(0x800B5FC4u, "i", "players_sound", 1, A(b));
+            pp_st_u8(dlg, 0);
+            pl_spill4(fp, p, s2, s3, s4);
+            pl_entry_update(p, 0);
+        } else if (pp_ld_s8(pend) == 1) {
+            if (pp_ld_s8(ans) == 1) {
+                CV(0x800B5FC4u, "i", "players_sound", 1, A(b));
+                CV(0x800CD058u, "i", "func_800CD058", 1, A(pp_ld_u32(fpw)));
+                u32 v = pp_ld_u32(0x8012E6E0u);
+                while (v != 0 && v != pp_ld_u32(fpw)) v = pp_ld_u32(pp_ld_u32(v));
+                if (v == 0) {
+                    s32 np = NPL();
+                    for (s32 q = 0; q < np; q++) {
+                        if (q == p) continue;
+                        if (pp_ld_s8(0x803BADBCu + (u32)q) != pp_ld_s8(s2)) continue;
+                        s32 sq = (s32)pp_ld_u32(0x803BAD80u + 4u * (u32)q);
+                        if (sq < 3 || !(sq < 0xB)) continue;
+                        pp_st_u32(0x803BAD80u + 4u * (u32)q, 1);
+                        pp_st_u32(0x803BAC80u + 4u * (u32)q, 0);
+                    }
+                    pp_st_u32(fpw, 0);
+                    pl_spill4(fp, p, s2, s3, s4);
+                    pp_st_u32(fp + 0x1C, pend);
+                    pp_st_u32(fp + 0x34, dlg);
+                    pp_st_u32(fp + 0x18, ans);
+                    pp_st_u32(fp + 0x24, fpw);
+                    CV(0x80394834u, "", "players_pads", 0);
+                    CV(0x80394564u, "ii", "players_rows", 2, A(0), A(0xFFFFFFFFu));
+                    pp_st_u8(s3, 0);
+                    pp_st_u8(dlg, 1);
+                }
+            } else {
+                CV(0x800B5FC4u, "i", "players_sound", 1, A(4));
+            }
+            pp_st_u8(pend, 0);
+            pp_st_u8(ans, 0);
+        } else {
+            s32 r = pp_ld_s8(s3);
+            if (!(r < 3) && r < 0xB) {
+                CV(0x800B5FC4u, "i", "players_sound", 1, A(b));
+                CI(0x800BE6A4u, "ii", "func_800BE6A4", 2, A(13u * (u32)p + 0x803BADD8u), A(pp_ld_u32(pp_ld_u32(fpw)) + 0x14));
+                pp_st_u8(pend, 1);
+                pp_st_u8(ans, 0);
+            }
+        }
+    }
+    u32 e = pp_ld_u32(rec + 0xC);
+    if (e & 0x3000) {
+        if (pp_ld_s8(dlg) == 1) return;
+        if (pp_ld_s8(pend) == 1) {
+            CV(0x800B5F88u, "i", "players_sound", 1, A(pp_ld_u32(rec + 4)));
+            pp_st_u8(ans, (u8)(pp_ld_s8(ans) == 0));
+            return;
+        }
+        if (pp_ld_s8(s3) != 1) return;
+        if (e & 0x2000) {
+            pp_st_u8(s2, (u8)(pp_ld_s8(s2) + 1));
+            if (!(pp_ld_s8(s2) < 4)) pp_st_u8(s2, 0);
+        } else {
+            pp_st_u8(s2, (u8)(pp_ld_s8(s2) - 1));
+            if (pp_ld_s8(s2) < 0) pp_st_u8(s2, 3);
+        }
+        CV(0x80394564u, "ii", "players_rows", 2, A(0), A((u32)p));
+        CV(0x800B5F88u, "i", "players_sound", 1, A(pp_ld_u32(rec + 4)));
+        return;
+    }
+    if (!(e & 0xC00)) return;
+    if (pp_ld_s8(dlg) == 1 || pp_ld_s8(pend) == 1) return;
+    CV(0x800B5F4Cu, "i", "players_sound", 1, A(pp_ld_u32(rec + 4)));
+    const int up = (e & 0x400) != 0;
+    const u32 off = up ? 4u : 0u, head = up ? 0x8012E6E4u : 0x8012E6E0u;
+    const s32 edge = up ? 3 : 0xA;
+    for (;;) {
+        s32 r = pp_ld_s8(s3);
+        if (r == edge && pp_ld_s8(s4 + (u32)r) != 0) {
+            u32 v1 = pp_ld_u32(fpw);
+            if (v1 != 0 && pl_walk(fpw, pp_ld_u32(pp_ld_u32(v1) + off), off, s2) != 0) return;
+        }
+        if (up) {
+            pp_st_u8(s3, (u8)(r - 1));
+            if (pp_ld_s8(s3) < 0) pp_st_u8(s3, 0xD);
+        } else {
+            pp_st_u8(s3, (u8)(r + 1));
+            if (!(pp_ld_s8(s3) < 0xE)) pp_st_u8(s3, 0);
+        }
+        if (pl_row_obj(s3, s4, fpw, s2, off, head) == 0) continue;
+        if (pl_taken(fpw, p) != 1) return;
+    }
+}
+
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
+static PPRet t_car(const PPArg *a) { RET0; fe_players_car((s32)a[0].v.i); return r; }   /* s0 */
+const PPPortInfo fe_80395E8C = { "fe_players_car", 0x80395E8Cu, "i", 'v', 32, t_car, 'h' };
 static PPRet t_name(const PPArg *a) { RET0; fe_players_name((s32)a[0].v.i); return r; }   /* s3 */
 const PPPortInfo fe_803968C0 = { "fe_players_name", 0x803968C0u, "i", 'v', 32, t_name, 'h' };
 static PPRet t_screen(const PPArg *a) { RET0; (void)a; fe_players_screen(); return r; }

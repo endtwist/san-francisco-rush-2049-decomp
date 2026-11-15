@@ -524,10 +524,10 @@ static const PPPortInfo fe_8039A2A0 = { "fe_startup_screen", 0x8039A2A0u, "", 'v
 
 extern const PPPortInfo fe_8038FFD8, fe_8038F79C, fe_803ADDA8, fe_803AE1C0;   /* boot_menu.c */
 extern const PPPortInfo fe_8039842C, fe_80397FFC, fe_80394834, fe_80394564, fe_80394B00, fe_80397AD8,
-    fe_80396FA0, fe_80395E24, fe_80396F44, fe_80396EE8, fe_803949CC, fe_803968C0;   /* boot_players.c (+ 0x803968C0 batch 15 final lane F, docs/116) */
+    fe_80396FA0, fe_80395E24, fe_80396F44, fe_80396EE8, fe_803949CC, fe_803968C0, fe_80395E8C;   /* boot_players.c (+ 0x803968C0, 0x80395E8C batch 15 final lane F, docs/116) */
 extern const PPPortInfo fe_80399D10, fe_803998C0, fe_803993EC, fe_80399394;   /* boot_mode.c */
 const PPPortInfo *const boot_frontend_entries[] = { &fe_8039842C, &fe_80397FFC, &fe_80394834, &fe_80394564, &fe_80394B00, &fe_80397AD8,
-    &fe_80396FA0, &fe_80395E24, &fe_80396F44, &fe_80396EE8, &fe_803949CC, &fe_803968C0, &fe_80399D10, &fe_803998C0, &fe_803993EC, &fe_80399394, &fe_8038F79C, &fe_8038FFD8, &fe_803ADDA8, &fe_803AE1C0, &fe_8038A400, &fe_8038F454, &fe_8038F648, &fe_8038F744, &fe_80390418, &fe_8039A2A0, &fe_803A6A28, &fe_803AE51C, &fe_803AF744, NULL };
+    &fe_80396FA0, &fe_80395E24, &fe_80396F44, &fe_80396EE8, &fe_803949CC, &fe_803968C0, &fe_80395E8C, &fe_80399D10, &fe_803998C0, &fe_803993EC, &fe_80399394, &fe_8038F79C, &fe_8038FFD8, &fe_803ADDA8, &fe_803AE1C0, &fe_8038A400, &fe_8038F454, &fe_8038F648, &fe_8038F744, &fe_80390418, &fe_8039A2A0, &fe_803A6A28, &fe_803AE51C, &fe_803AF744, NULL };
 
 void boot_frontend_install(void)
 {

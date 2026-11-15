@@ -1187,6 +1187,92 @@ for p in (0, 1):
                  note='fF: p %d END len %d obj %X players %d subs %s' % (p, ln, v, n, subs))
     case('fe_pl_name', 'fr_1200', [p], pokes=nmpk(p=p, inp=1, cur=7, ln=3, nm=b'ABC'), stubs=nmst(), note='fF: p %d button 1 (to END)' % p)
 
+# batch 15 final lane F (docs/116): 0x80395E8C fe_players_car (player in s0), sub-state 4 (the car choice of the pad):
+# the designed car-object list of the fe_pl_choose lines (clist: objects of pads ids), the row 0x803BADC8[p], the
+# enable bytes 0x803BAD00 + 14 p, the chosen object 0x803BAC80[p], the dialog / pending / answer flags
+# 0x803BADD4 / CC / D0[p], buttons (+4) and edges (+0xC); 0x80395E24 (taken) and the string copy run as ROM code,
+# 0x800CD058 (object release) and the pad scan stubbed with their arguments logged.
+def cast():
+    return ['800B5FC4/1', '800B5F88/1', '800B5F4C/1', '80394564/2x', '80394B00/0ab', '80394834/0', '800CD058/1']
+def capk(p=0, pad=0, st=1, row=4, en=(1,) * 14, sel=1, ids=(0, 1, 0, 2, 0), inp=0, ev=0, dlg=0, pend=0, ans=0, n=2,
+         subs=(4, 4, 4, 4), pads=(0, 1, 0, 0), osel=(0, 0, 0, 0)):
+    pk, nodes = clist(ids)
+    pk += [(0x8014A108, 2, n), (0x803BADBC + p, 1, pad & 0xFF), (0x803BAC20 + 4 * (pad & 3), 4, st & 0xFFFFFFFF),
+           (0x803BADC8 + p, 1, row & 0xFF), (0x803BAC80 + 4 * p, 4, nodes[sel - 1] if sel else 0),
+           (0x8014A118 + 0x4C * p + 4, 4, inp), (0x8014A118 + 0x4C * p + 0xC, 4, ev),
+           (0x803BADD4 + p, 1, dlg & 0xFF), (0x803BADCC + p, 1, pend & 0xFF), (0x803BADD0 + p, 1, ans & 0xFF)]
+    pk += [(0x803BAD00 + 14 * p + j, 1, en[j]) for j in range(14)] + [(0x803BAD80 + 4 * q, 4, subs[q]) for q in range(4)]
+    pk += [(0x803BADBC + q, 1, pads[q]) for q in range(4) if q != p]
+    pk += [(0x803BAC80 + 4 * q, 4, nodes[osel[q] - 1] if osel[q] else 0) for q in range(4) if q != p]
+    pk += [(0x8014A118 + 0x4C * q + 0x48, 4, nodes[osel[q] - 1] if osel[q] else 0) for q in range(4) if q != p]   # 0x80395E24 reads +0x48
+    pk += [(nd + 0x24, 4, 0x43415200 + i) for i, nd in enumerate(nodes)]
+    return pk
+for dm in PL:
+    case('fe_pl_car', dm, [0], stubs=cast(), note='fF: real state')
+OFF = (1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1)
+for p in (0, 1):
+    oth = {0: 1, 1: 0}[p]
+    def cc_(note, **kw):
+        osel = [0, 0, 0, 0]
+        if 'taken' in kw:
+            osel[oth] = kw.pop('taken')
+        case('fe_pl_car', 'fr_1200', [p], pokes=capk(p=p, osel=osel, **kw), stubs=cast(), note='fF: p %d %s' % (p, note))
+    # entry: pad status, row disabled / taken -> the forward search (car rows walk the pad's objects)
+    for st in (0, -1, 1):
+        cc_('pad status %d' % st, st=st)
+    cc_('row 4 free', row=4, sel=1)
+    cc_('row 4 taken by the other player', row=4, sel=1, taken=1)
+    cc_('row 4 taken, no other object of the pad', row=4, sel=1, taken=1, ids=(0, 1, 1, 2, 1))
+    cc_('row 1 disabled', row=1, en=(1, 0) + (1,) * 12)
+    cc_('row 13 disabled, wrap', row=13, en=(1,) * 13 + (0,))
+    cc_('every row disabled', row=5, en=(0,) * 14)
+    cc_('rows 3..10 off, row 2 disabled', row=2, en=(1, 1, 0) + (0,) * 8 + (1, 1, 1))
+    cc_('row 2 disabled, car rows, no current object', row=2, en=(1, 1, 0) + (1,) * 11, sel=0)
+    cc_('row 2 disabled, car rows, empty list', row=2, en=(1, 1, 0) + (1,) * 11, sel=0, ids=())
+    cc_('row 2 disabled, car rows, list of other pads', row=2, en=(1, 1, 0) + (1,) * 11, sel=0, ids=(2, 1, 3))
+    cc_('row 2 disabled, current is last', row=2, en=(1, 1, 0) + (1,) * 11, sel=5)
+    # buttons
+    for inp in (1, 2, 4, 8, 3):
+        for dlg, pend, ans in ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 1, 1), (1, 1, 1)):
+            for row in (4, 1):
+                cc_('button %X dlg %d pend %d ans %d row %d' % (inp, dlg, pend, ans, row), inp=inp, dlg=dlg, pend=pend, ans=ans, row=row)
+    # YES on a name: object still in the list / gone (others of the pad back to 1)
+    for gone, subs, pads, n in ((0, (4, 4, 4, 4), (0, 1, 0, 0), 2), (1, (4, 5, 2, 11), (0, 0, 0, 0), 4), (1, (3, 10, 3, 3), (0, 0, 1, 0), 4),
+                                (1, (4, 4, 4, 4), (0, 0, 0, 0), 1)):
+        pk = capk(p=p, inp=2, pend=1, ans=1, sel=1, subs=subs, pads=pads, n=n) + ([(0x8012E6E0, 4, 0)] if gone else [])
+        case('fe_pl_car', 'fr_1200', [p], pokes=pk, stubs=cast(), note='fF: p %d YES, object gone %d subs %s players %d' % (p, gone, subs, n))
+    # walks: from a current object with later objects of the pad / other pads, the head search past other pads
+    for sel in (1, 2, 3):
+        for ids in ((0, 1, 0, 2, 0), (0, 1, 2, 3, 1), (1, 0, 2, 0, 0)):
+            cc_('row 2 disabled, sel %d ids %s' % (sel, ids), row=2, en=(1, 1, 0) + (1,) * 11, sel=sel, ids=ids)
+            cc_('row 3 taken, sel %d ids %s' % (sel, ids), row=3, sel=sel, ids=ids, taken=sel)
+    cc_('row 2 disabled, head search past other pads', row=2, en=(1, 1, 0) + (1,) * 11, sel=0, ids=(1, 2, 0, 3))
+    cc_('row 2 disabled, all car objects taken', row=2, en=(1, 1, 0) + (1,) * 11, sel=0, ids=(0,), taken=1)
+    for sel in (2, 3, 5):
+        cc_('YES, object %d still listed' % sel, inp=2, pend=1, ans=1, sel=sel)
+    cc_('YES, object gone, no players', inp=2, pend=1, ans=1, sel=1, n=0)
+    for row in (11, 12, 13, 0, 2):
+        cc_('button 2 row %d' % row, inp=2, row=row)
+    for ev in (0x400, 0x800):
+        for row, sel, ids in ((4, 1, (0, 1, 0, 2, 0)), (5, 3, (1, 0, 2, 0, 0)), (9, 0, (1, 2, 0)), (3, 1, (0, 0)), (10, 2, (0, 0)), (4, 0, (1, 2, 0, 3))):
+            for tk in (0, 1, 2):
+                cc_('edge %X row %d sel %d ids %s taken %d' % (ev, row, sel, ids, tk), ev=ev, row=row, sel=sel, ids=ids, taken=tk)
+    # edges
+    for ev in (0x2000, 0x1000, 0x3000):
+        for dlg, pend, ans, row, pad in ((1, 0, 0, 1, 0), (0, 1, 0, 1, 0), (0, 1, 1, 1, 0), (0, 0, 0, 1, 0), (0, 0, 0, 1, 3), (0, 0, 0, 4, 0)):
+            cc_('edge %X dlg %d pend %d ans %d row %d pad %d' % (ev, dlg, pend, ans, row, pad), ev=ev, dlg=dlg, pend=pend, ans=ans, row=row, pad=pad)
+    for ev in (0x400, 0x800, 0xC00):
+        for row in (0, 1, 2, 3, 4, 9, 10, 11, 13):
+            for sel in (1, 3, 5, 0):
+                cc_('edge %X row %d sel %d' % (ev, row, sel), ev=ev, row=row, sel=sel)
+        cc_('edge %X dialog' % ev, ev=ev, dlg=1)
+        cc_('edge %X pending' % ev, ev=ev, pend=1)
+        cc_('edge %X row 4, car rows off' % ev, ev=ev, row=4, en=OFF)
+        cc_('edge %X row 3, others taken' % ev, ev=ev, row=3, sel=3, taken=1)
+        cc_('edge %X row 10, list of other pads' % ev, ev=ev, row=10, sel=0, ids=(2, 1, 3))
+        cc_('edge %X row 4, empty list' % ev, ev=ev, row=4, sel=0, ids=())
+        cc_('edge %X row 6, every row disabled but 6' % ev, ev=ev, row=6, en=(0,) * 6 + (1,) + (0,) * 7, sel=3)
+
 # batch 13 (docs/096 sec. 2): docs/056 V2 needs contexts from >= 2 distinct dumps. The targets whose
 # cases all used one dump get every case replayed on a second real dump (same pokes / args / stubs: the
 # designed state lives in the poked words, the rest of RDRAM is the second dump's).

@@ -120,6 +120,7 @@ s32  fe_players_other3(s32 p);
 s32  fe_players_other4(s32 p);
 void fe_players_leave(void);
 void fe_players_name(s32 p);
+void fe_players_car(s32 p);
 void fe_slots_release(void);
 void fe_slot_release(s32 q);
 void fe_mode_screen(void);
@@ -208,6 +209,7 @@ R(fe_pl_taken,   return (u32)fe_players_car_taken(a[0], (s32)a[2]))
 R(fe_pl_oth3,    return (u32)fe_players_other3((s32)a[1]))
 R(fe_pl_oth4,    return (u32)fe_players_other4((s32)a[1]))
 R(fe_pl_name,    fe_players_name((s32)a[0]); return 0)
+R(fe_pl_car,     fe_players_car((s32)a[0]); return 0)
 R(fe_pl_leave,   fe_players_leave(); return 0)
 R(slots_rel,     fe_slots_release(); return 0)
 R(slot_rel,      fe_slot_release((s32)a[0]); return 0)
@@ -297,6 +299,7 @@ static Target T[] = {
     { "fe_pl_oth3",    0x80396F44u, 0x5Cu,  run_fe_pl_oth3,    NULL, 1 },
     { "fe_pl_oth4",    0x80396EE8u, 0x5Cu,  run_fe_pl_oth4,    NULL, 1 },
     { "fe_pl_name",    0x803968C0u, 0x618u, run_fe_pl_name,    "80394B00=s0,s1", 0, "s3" },   /* batch 15 final lane F, docs/116 */
+    { "fe_pl_car",     0x80395E8Cu, 0xA2Cu, run_fe_pl_car,     "80394B00=s0,s1", 0, "s0" },   /* batch 15 final lane F, docs/116 */
     { "fe_pl_leave",   0x803949CCu, 0x134u, run_fe_pl_leave,   NULL, 0 },
     { "slots_rel",     0x800D7DC4u, 0xC4u,  run_slots_rel,     "800D7D40=s4", 0 },
     { "slot_rel",      0x800D7D40u, 0x84u,  run_slot_rel,      NULL, 0, "s4" },
