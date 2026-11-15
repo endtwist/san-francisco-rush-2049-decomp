@@ -1,11 +1,14 @@
 {
  "source": "tools/port/report.py --tsv",
  "GC_BUILD_DIR": "/tmp/verify13/gc",
- "rows": 1604,
+ "rows": 1608,
  "dispatch": "/tmp/verify13/gc/ported/dispatch.tsv",
  "parts": {
-  "wave1": "/tmp/b15A-final",
+  "wave1": "/tmp/b15G3-g",
   "wave2/musyx": "/tmp/b15A-final",
-  "wave2/loop": "/tmp/b15G-g (batch 15 lane G, docs/109)"
+  "wave2/loop": "/tmp/b15G-g (batch 15 lane G, docs/109)",
+  "wave2/ui": "/tmp/b15G3-g",
+  "wave2/vehicle": "/tmp/b15G3-g",
+  "wave2/world": "/tmp/b15G3-g"
  }
 }

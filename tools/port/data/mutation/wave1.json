@@ -9003,6 +9003,27 @@
 "src": "gamecore/ported/gen/audio/func_800E7D0C.c",
 "src_sha": "7af6de28168ebc8c8d31f6fef7d7f8673a9da9f8777ddeeab1849f57fa47950f"
 },
+"func_800E7DD0": {
+"code_lines": 59,
+"equivalent": 1,
+"executed_lines": 59,
+"killed": 7,
+"log": [
+"' > ' -> ' >= ' line 25: killed",
+"' < ' -> ' <= ' line 51: killed",
+"' > ' -> ' >= ' line 22: killed",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 68: killed",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 53: EQUIVALENT (identical object)",
+"' != ' -> ' == ' line 20: killed",
+"' + ' -> ' - ' line 54: killed",
+"' + ' -> ' - ' line 58: killed"
+],
+"mutants": 7,
+"sites_executed": 44,
+"sites_total": 44,
+"src": "gamecore/ported/gen/unknown/func_800E7DD0.c",
+"src_sha": "eb82c7a6c4eed2b6f3ac187891ee629ad18d836d4e5cf8d32268c9348f3fd440"
+},
 "func_800E8CB8": {
 "code_lines": 16,
 "equivalent": 4,
