@@ -535,20 +535,20 @@
 "func_80105EA8": {
 "code_lines": 149,
 "equivalent": 0,
-"executed_lines": 123,
-"killed": 5,
+"executed_lines": 142,
+"killed": 8,
 "log": [
 "' != ' -> ' == ' line 150: killed",
-"' > ' -> ' >= ' line 95: SURVIVED",
+"' > ' -> ' >= ' line 95: killed",
 "' < ' -> ' <= ' line 57: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 149: SURVIVED",
-"' + ' -> ' - ' line 87: SURVIVED",
-"' * ' -> ' + ' line 144: killed",
-"' + ' -> ' - ' line 106: killed",
-"' + ' -> ' - ' line 146: killed"
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 149: killed",
+"' + ' -> ' - ' line 87: killed",
+"' * ' -> ' + ' line 133: killed",
+"' + ' -> ' - ' line 84: killed",
+"' * ' -> ' + ' line 144: killed"
 ],
 "mutants": 8,
-"sites_executed": 103,
+"sites_executed": 117,
 "sites_total": 125,
 "src": "gamecore/wave2/world/overrides/func_80105EA8.c",
 "src_sha": "34654345807b6966b800fcfcbb31aa6176bc50aae86d1290e4389e1dc727bc63"
