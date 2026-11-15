@@ -405,3 +405,8 @@ thread before that, so the faithful code waits for controller init. Two conseque
 Main therefore keeps the pre-batch-15 WORD compare (never true here) in the four files, marked KNOWN DEVIATION in
 place, until the boot timing is modelled; then the byte compare goes back and the playthroughs must still pass.
 Bisect: 85fb35d PASS, 71d6b91 FAIL, 71d6b91 with only these four files reverted PASS (battle2p, deterministic).
+
+Resolved (docs/115): the byte compare is back. Cause: the runner started COUNT at 0 (osContInit slept to field 30) and
+stepped session scripts from field 1, where 0x801174B4 still holds 0xFFFFFFFF, so `waitstate 40000000` matched at field 2
+and the START presses fell into the boot. Fix in the model / runner: COUNT at power-on BOOT_COUNT0 (emulator), sessions
+start at the first gfx task, sbs orders AI buffer starts. All gates as on main (sbs first divergence 473).

@@ -24,7 +24,8 @@
  *        (HOLD = number of fields the buttons stay down, then released;
  *         default: until the next line)
  * Session scripts (batch 13, docs/095): a script whose first command line starts with a word is
- * run as a tools/coverage/sessions-style session, one step per VI field, frame-exact (docs/079 sec. 3.1):
+ * run as a tools/coverage/sessions-style session, one step per VI field from the field of the first gfx
+ * task on (the emulator's first frame callback, docs/115), frame-exact (docs/079 sec. 3.1):
  *   wait N | press P HEX [HOLD GAP] | hold P HEX | release [P] | waitstate MASK [TIMEOUT] |
  *   waitw ADDR MASK VAL [TIMEOUT] | auto P SIGN [AHEAD] | phase NAME | quit | @include FILE
  * HEX is the mupen64plus pad word (low byte R L D U START Z B A, then C / triggers, X axis bits 16-23, Y
@@ -236,12 +237,16 @@ static int on_retrace(void *user, u32 field)
     (void)user;
     poll_stubs(field);
     u32 st = pp_ld_u32(0x801174B4u), pv = pp_ld_u32(0x801174B8u);
-    if (g_sess && !g_squit) {
+    /* the session clock starts with the first gfx task, as in the emulator frontends (m64cov / m64sbs: the
+     * script steps in mupen's frame callback, which first fires when the first gfx task completed). Before
+     * it the game thread has not run: 0x801174B4 still holds its static value 0xFFFFFFFF (osContInit's
+     * power-on wait, until ~field 22, docs/115), which would satisfy any `waitstate` at once */
+    if (g_sess && !g_squit && boot_stats.gfx_tasks) {
         for (int p = 0; p < 4; p++) if (g_sauto[p] && (st & 0x400000u)) sess_autopilot(p);
         sess_step(field);
         if (g_squit) out("SESSION %s end field=%u state=0x%08X wait_timeouts=%d\n", g_name, field, st, g_wait_timeouts);
     }
-    if (g_dump_first && !g_dumped && (st & g_dump_state)) {
+    if (g_dump_first && !g_dumped && boot_stats.gfx_tasks && (st & g_dump_state)) {   /* not the static 0xFFFFFFFF (docs/115) */
         /* the mirror (big-endian, as the emulator dumps) at the first retrace whose state has a
          * bit of STATE: the first race frame 0x200000 for the key-structure gate (docs/076) */
         FILE *d = fopen(g_dump_first, "wb");
