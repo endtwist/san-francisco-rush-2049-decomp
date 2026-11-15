@@ -220,7 +220,8 @@ for part in ('car', 'carsetup', 'tracksetup', 'trackframe', 'carfns1', 'carfns2'
              'ptres', 'ptrec', 'ptpg', 'ptcir', 'ptpak',    # lane b13a playthrough (docs/095)
              'ptend', 'ptcird', 'ptrum',                    # batch 14 post-race ports (docs/105)
              'ptu',                                        # batch 15 lane U (docs/110)
-             'fF'):                                        # batch 15 final pass lane F (docs/116)
+             'fF',                                         # batch 15 final pass lane F (docs/116)
+             'c4'):                                        # cleanup lane C4 (docs/125)
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_cases_fe10_%s.py' % part)
     if os.path.exists(f):
         exec(compile(open(f).read(), f, 'exec'))

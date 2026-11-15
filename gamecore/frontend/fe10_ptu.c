@@ -476,14 +476,16 @@ u32 pak_ghost_entry_add(u32 entry)
     pp_st_u32(fp + 0x1C, S);
     pp_st_u32(fp + 0x18, R);
     pp_st_u32(fp + 4, 0);
-    u32 v = CI(0x800C7818u, "i", "draw_speedometer", 1, A(S));
+    /* 0x800C7818: handle in fp, repair flag in this frame's outgoing word sp+4 (IPA map `800C7818 fp,sp+4`); passed as
+     * the callee's second argument so a C port gets it too (cleanup lane C4, docs/125) */
+    u32 v = CI(0x800C7818u, "ii", "draw_speedometer", 2, A(S), A(pp_ld_u32(fp + 4)));
     R = pp_ld_u32(fp + 0x18);
     S = pp_ld_u32(fp + 0x1C);
     if (v != 0) {
         pp_st_u32(fp + 4, 1);
         pp_st_u32(fp + 0x18, R);
         pp_st_u32(fp + 0x1C, S);
-        v = CI(0x800C7818u, "i", "draw_speedometer", 1, A(S));
+        v = CI(0x800C7818u, "ii", "draw_speedometer", 2, A(S), A(pp_ld_u32(fp + 4)));
         R = pp_ld_u32(fp + 0x18);
         S = pp_ld_u32(fp + 0x1C);
         if (v == 0) return 0;

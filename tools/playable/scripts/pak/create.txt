@@ -1,0 +1,36 @@
+# fields 4000
+# pak gate (cleanup lane C4, docs/125): a fresh Controller Pak in controller 1, PLAYER 1 screen -> CONTROLLER PAK row,
+# CREATE PLAYER, name entry: the game creates the player note on the pak (0x800CD104 -> the note open / create
+# 0x800A2D4C: osPfsAllocateFile, osPfsFreeBlocks, osPfsFileState; the profile defaults 0x800CCCCC; the flush 0x800A1F18
+# writes it). The create part of the emulator session tools/coverage/sessions/pakcreate.txt (its race part is not
+# needed here).
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include ../../../coverage/sessions/_to_mainmenu.inc
+press 0 0080
+waitstate 20 2000
+wait 60
+phase pak_manager
+press 0 0004 4 30
+press 0 0080 4 120
+shot p_pakrow
+phase create_player
+press 0 0004 4 30
+shot p_create_sel
+press 0 0080 4 150
+shot p_create0
+press 0 0080 4 150
+shot p_create1
+press 0 0080 4 30
+press 0 0001 4 20
+press 0 0080 4 30
+press 0 0001 4 20
+press 0 0080 4 30
+shot p_name
+press 0 0010 4 150
+shot p_create2
+press 0 0080 4 150
+shot p_create3
+press 0 0080 4 150
+shot p_create4
+wait 300
+quit
