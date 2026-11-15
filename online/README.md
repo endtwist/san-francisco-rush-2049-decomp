@@ -17,7 +17,9 @@ It follows the owner's decisions (docs/101 sec. 8 and the later sections):
   are in the protocol library.
 - TURN comes from Cloudflare Realtime TURN. A function mints short-lived credentials, and the account key exists
   only in env vars.
-- No ROM-derived data anywhere. The server only ever sees optional build and ROM **hashes**.
+- No ROM is needed by players: the web build ships the game's extracted resources (owner decision 2026-11-14,
+  docs/101). The lobby server stores no game data; peers only exchange an optional build **hash** to check they
+  run the same build.
 
 ```
  browser (game + TS host)                     Vercel (stateless)                     Upstash Redis
@@ -50,7 +52,7 @@ send `Authorization: Bearer <token>`.
 | method | path | auth | what |
 |---|---|---|---|
 | GET | `/api/health` | – | `{ok, store, turnConfigured, protocolVersion}` |
-| POST | `/api/session` | – | `{name, buildHash?, romHash?}` → `{token, playerId, name}` (anonymous; token TTL 12 h, sliding) |
+| POST | `/api/session` | – | `{name, buildHash?, romHash?}` (romHash: legacy, optional) → `{token, playerId, name}` (anonymous; token TTL 12 h, sliding) |
 | GET / PUT | `/api/session` | ✓ | read, or rename (`{name}`) |
 | GET | `/api/rooms?mode=&track=&region=&freeSeats=1&compat=&limit=` | – | Room browser: public rooms active in the last 90 s. Lobby rooms come first, then fuller rooms. Cached by the CDN (`s-maxage=2`) and per instance (1.5 s). |
 | POST | `/api/rooms` | ✓ | Create: `{name?, visibility: public\|private, region?, settings?}`. Every room gets a 6-character code. |
@@ -297,7 +299,7 @@ long polls cost ~4 Redis commands per second of waiting, and only while connecti
 
 ## Not built yet
 
-- **The game side.** The web build (Emscripten/Wasm, WebGL2, AudioWorklet, ROM import), snapshots and rollback
+- **The game side.** The web build (Emscripten/Wasm, WebGL2, AudioWorklet, the game's extracted resources bundled), snapshots and rollback
   inside the game (`gcb_step` match stepper, dirty-page snapshots), the sim/view split, and the canonical match
   start from a match request. These are docs/101 phases 0-2.
 - **16-player data.** Widening the per-player tables (docs/101 sec. 4.1, R2 refactor), 16 grid slots and spawns,
