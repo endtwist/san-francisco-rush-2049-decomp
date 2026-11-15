@@ -1,0 +1,26 @@
+# lane F final (docs/116): designed lines (real dumps / entry captures + recorded edits applied identically to the ROM run in mipsi and to the port; kept only where the ROM ran cleanly and the port agrees)
+# func_800DD0C0 (control-settings row box, row 0 col 0 / 1): the row record 0x80153FD8 + col*44 with negative x / width / height halfwords (s16 reads) and the highlight flag +1 set / cleared, on the control_settings screen capture and a race dump
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 poke=80153FF4:0xFFFE:h  # fF designed
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 poke=80153FF6:0xFFF9:h  # fF designed
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 poke=80153FF4:0xFFFB:h,80153FF6:0xFFF7:h  # fF designed
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 poke=80153FD9:1:b  # fF designed
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 poke=80153FD9:0:b  # fF designed
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 poke=80153FF0:0xFFFE:h,80153FD9:1:b  # fF designed
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 poke=80154020:0xFFFE:h  # fF designed
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 poke=80154022:0xFFF9:h  # fF designed
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 poke=80154020:0xFFFB:h,80154022:0xFFF7:h  # fF designed
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 poke=80154005:1:b  # fF designed
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 poke=80154005:0:b  # fF designed
+direct func_800DD0C0 ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 poke=8015401C:0xFFFE:h,80154005:1:b  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 poke=80153FF4:0xFFFE:h  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 poke=80153FF6:0xFFF9:h  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 poke=80153FF4:0xFFFB:h,80153FF6:0xFFF7:h  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 poke=80153FD9:1:b  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 poke=80153FD9:0:b  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 poke=80153FF0:0xFFFE:h,80153FD9:1:b  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1 poke=80154020:0xFFFE:h  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1 poke=80154022:0xFFF9:h  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1 poke=80154020:0xFFFB:h,80154022:0xFFF7:h  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1 poke=80154005:1:b  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1 poke=80154005:0:b  # fF designed
+direct func_800DD0C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 1 poke=8015401C:0xFFFE:h,80154005:1:b  # fF designed

@@ -1,0 +1,5 @@
+# lane F final (docs/116): designed lines (real dumps / entry captures + recorded edits applied identically to the ROM run in mipsi and to the port; kept only where the ROM ran cleanly and the port agrees)
+# func_8010B7FC: the record's pending byte +26 (a0 = 0x801469D0) set: the re-sync arm (clear, 0x80094EC8, re-read)
+entry func_8010B7FC ${ROOT}/gamecore/wave2/world/test/fixtures/func_8010B7FC_90.bin.gz ${ROOT}/gamecore/wave2/world/test/fixtures/func_8010B7FC_90.regs patch=b:801469EA:01  # fF designed
+entry func_8010B7FC ${W2CAP}/battle/func_8010B7FC_1.bin.gz ${W2CAP}/battle/func_8010B7FC_1.regs patch=b:801469EA:01  # fF designed
+entry func_8010B7FC ${W2CAP}/battle/func_8010B7FC_2.bin.gz ${W2CAP}/battle/func_8010B7FC_2.regs patch=b:801469EA:01  # fF designed
