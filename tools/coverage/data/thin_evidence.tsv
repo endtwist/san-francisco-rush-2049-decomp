@@ -103,11 +103,15 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x80018634	wave2/musyx	func_80018634	6/7	7	1	262	300	3.1	8 sampled of 262 executed sites = 3.1 % (< 5 %)	running	True	True	False
 0x8008C074	wave1	func_8008C074	6/7	7	1	351	380	2.3	8 sampled of 351 executed sites = 2.3 % (< 5 %)	running	True	True	False
 0x800ACC18	wave1	traction_control	6/7	7	1	291	291	2.7	8 sampled of 291 executed sites = 2.7 % (< 5 %)	running	True	True	False
+0x800AD734	wave2/ui	input_process_controller	6/7	7	1	543	543	1.5	8 sampled of 543 executed sites = 1.5 % (< 5 %)	running	True	True	False
 0x800C085C	wave1	camera_build_view_matrix	6/7	7	1	209	211	3.8	8 sampled of 209 executed sites = 3.8 % (< 5 %)	running	True	True	False
 0x800C1B60	wave1	func_800C1B60	7/7	7	1	272	344	2.9	8 sampled of 272 executed sites = 2.9 % (< 5 %)	running	True	True	False
+0x800C4F68	wave2/vehicle	func_800C4F68	7/7	7	1	422	425	1.9	8 sampled of 422 executed sites = 1.9 % (< 5 %)	running	True	True	False
+0x800CF69C	wave2/ui	menu_controller_remap	6/7	7	1	309	318	2.6	8 sampled of 309 executed sites = 2.6 % (< 5 %)	running	True	True	False
 0x800D000C	wave1	track_select_handler	7/7	7	1	175	175	4.6	8 sampled of 175 executed sites = 4.6 % (< 5 %)	running	True	True	False
 0x800DE45C	wave2/loop	func_800DE45C	6/7	7	1	163	163	4.9	8 sampled of 163 executed sites = 4.9 % (< 5 %)	running	True	True	False
 0x800E3724	wave1	func_800E3724	7/7	7	1	173	199	4.6	8 sampled of 173 executed sites = 4.6 % (< 5 %)	running	True	True	False
+0x800E56F8	wave2/vehicle	func_800E56F8	6/7	7	1	233	238	3.4	8 sampled of 233 executed sites = 3.4 % (< 5 %)	running	True	True	False
 0x800E92C8	wave1	func_800E92C8	7/7	7	1	286	312	2.8	8 sampled of 286 executed sites = 2.8 % (< 5 %)	running	True	True	False
 0x80012730	wave2/musyx	func_80012730	7/8	8	0	176	176	4.5	8 sampled of 176 executed sites = 4.5 % (< 5 %)	running	True	True	False
 0x8001A658	wave2/musyx	func_8001A658	7/8	8	0	216	236	3.7	8 sampled of 216 executed sites = 3.7 % (< 5 %)	running	True	True	False
@@ -131,6 +135,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x800CF374	wave1	menu_control_settings	8/8	8	0	338	338	2.4	8 sampled of 338 executed sites = 2.4 % (< 5 %)	running	True	True	False
 0x800D0BA0	wave1	track_info_display	7/8	8	0	526	526	1.5	8 sampled of 526 executed sites = 1.5 % (< 5 %)	running	True	True	False
 0x800D1004	wave1	func_800D1004	8/8	8	0	202	202	4.0	8 sampled of 202 executed sites = 4.0 % (< 5 %)	running	True	True	False
+0x800E6460	wave1	func_800E6460	8/8	8	0	186	198	4.3	8 sampled of 186 executed sites = 4.3 % (< 5 %)	running	True	True	False
 0x800E7FA0	wave2/loop	func_800E7FA0	8/8	8	0	187	187	4.3	8 sampled of 187 executed sites = 4.3 % (< 5 %)	running	True	True	False
 0x800E847C	wave2/loop	func_800E847C	7/8	8	0	643	673	1.2	8 sampled of 643 executed sites = 1.2 % (< 5 %)	running	True	True	False
 0x800EA3F4	wave1	func_800EA3F4	7/8	8	0	972	1090	0.8	8 sampled of 972 executed sites = 0.8 % (< 5 %)	running	True	True	False

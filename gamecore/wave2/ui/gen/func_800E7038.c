@@ -1,10 +1,15 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; gamecore/wave2/ui/STATUS.md)
- *   function : func_800E7038
- *   ROM addr : 0x800E7038   size: 252 bytes   image: game
- *   source   : SFRush2049-decomp/src/blob/groups/controller_poll/group.c : func_800E7038 (draft_c, whole)
- *   oracle   : PASS 33/33 differentials on gamecore/wave2/ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in gamecore/wave2/ui/overrides/). Do not edit: fix the override. */
+/* gamecore/wave2/ui/overrides/func_800E7038.c — HAND FIX of the chosen draft (wave-2 ui).
+ *   ROM addr : 0x800E7038   size: 252 bytes (controller init + per-frame poll entry)
+ *   started from: gen/func_800E7038.c (SFRush2049-decomp src/blob/groups/controller_poll/group.c,
+ *              draft_c, whole), ONE fix:
+ *   fix      : the wait on the controller bit pattern. ROM: 0x800E70F8 lui v1,0x8011 / addiu v1,v1,0x1950,
+ *              0x800E7100 lbu t8,0(v1), 0x800E7108 bne t8,v0(=128) and the spin 0x800E7110 lbu t9,0(v1) /
+ *              0x800E7114 beql t9,v0,-1: a BYTE compare (0x80111950 is the u8 bit-pattern out-parameter
+ *              of osContInit, 0x800E77BC addiu a1,a1,0x1950 / jal 0x80009450). The draft (decomp
+ *              `extern s32 D_80111950`) compared the WORD at 0x80111950 with 128: with bytes
+ *              00 00 00 80 the port spun forever where the ROM returns, with byte 80 xx xx xx the ROM
+ *              waits and the port did not (batch 15 lane G3, docs/113).
+ */
 #include "pp_rt.h"
 
 static void pp_controller_poll(void);
@@ -140,12 +145,12 @@ void pp_func_800E7038(void)
                 pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(((u32)(0x801497A8u)))), pp_ai((u32)(((u32)(0x80152730u)))), pp_ai((u32)(1)));
                 ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x801497A8u)))), pp_ai((u32)((((u32)(0))))), pp_ai((u32)(0))));
             }
-        if ((pp_ld_s32(0x80111950u) == 128))
+        if ((((s32)(pp_ld_u8(0x80111950u))) == 128))
             {
                 do
                     {
                     }
-                while ((pp_ld_s32(0x80111950u) == 128));
+                while ((((s32)(pp_ld_u8(0x80111950u))) == 128));
             }
         pp_controller_poll();
     }

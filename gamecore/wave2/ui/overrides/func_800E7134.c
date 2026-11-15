@@ -18,6 +18,9 @@
  *              designed line (wave2/ui cases_gate_harvest_b15gd.txt: pad 0 connected, x 127 / y -100 on
  *              battle_k1): the oracle failed with 2 bytes differing at 0x80149AF8 (both range bytes); fixed,
  *              the line passes.
+ *   fix 3  : (batch 15 lane G3, docs/113) the static copy of func_800E7038 it calls: the bit-pattern wait
+ *              compares the BYTE 0x80111950 with 128 (ROM 0x800E7100 lbu / 0x800E7114 beql), not the word
+ *              (same fix as overrides/func_800E7038.c).
  * Copied to gen/ by tools/port2/ui/choose.py (overrides win). */
 #include "pp_rt.h"
 
@@ -155,12 +158,12 @@ void pp_func_800E7038(void)
                 pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(((u32)(0x801497A8u)))), pp_ai((u32)(((u32)(0x80152730u)))), pp_ai((u32)(1)));
                 ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x801497A8u)))), pp_ai((u32)((((u32)(0))))), pp_ai((u32)(0))));
             }
-        if ((pp_ld_s32(0x80111950u) == 128))
+        if ((((s32)(pp_ld_u8(0x80111950u))) == 128))
             {
                 do
                     {
                     }
-                while ((pp_ld_s32(0x80111950u) == 128));
+                while ((((s32)(pp_ld_u8(0x80111950u))) == 128));
             }
         pp_controller_poll();
     }

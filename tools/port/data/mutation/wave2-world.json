@@ -371,20 +371,20 @@
 "func_800D348C": {
 "code_lines": 176,
 "equivalent": 0,
-"executed_lines": 94,
-"killed": 4,
+"executed_lines": 145,
+"killed": 8,
 "log": [
-"' < ' -> ' <= ' line 175: SURVIVED",
+"' == ' -> ' != ' line 63: killed",
+"' < ' -> ' <= ' line 175: killed",
 "' + ' -> ' - ' line 127: killed",
 "' == ' -> ' != ' line 98: killed",
 "' != ' -> ' == ' line 164: killed",
-"' >= ' -> ' > ' line 118: SURVIVED",
+"' >= ' -> ' > ' line 118: killed",
 "' * ' -> ' + ' line 26: killed",
-"' + ' -> ' - ' line 162: SURVIVED",
-"' + ' -> ' - ' line 128: SURVIVED"
+"' + ' -> ' - ' line 162: killed"
 ],
 "mutants": 8,
-"sites_executed": 100,
+"sites_executed": 139,
 "sites_total": 173,
 "src": "gamecore/wave2/world/overrides/func_800D348C.c",
 "src_sha": "abb9c69e9a4c62987cde0fe7a7ba996b366e876e2edb3436a8808efc33aefc21"
@@ -739,20 +739,20 @@
 "graphics_chunk": {
 "code_lines": 39,
 "equivalent": 0,
-"executed_lines": 37,
-"killed": 6,
+"executed_lines": 39,
+"killed": 8,
 "log": [
 "' - ' -> ' + ' line 17: killed",
 "' + ' -> ' - ' line 31: killed",
 "' < ' -> ' <= ' line 28: killed",
-"' + ' -> ' - ' line 39: SURVIVED",
+"' + ' -> ' - ' line 39: killed",
 "' + ' -> ' - ' line 43: killed",
 "' + ' -> ' - ' line 41: killed",
-"' < ' -> ' <= ' line 21: killed",
-"' + ' -> ' - ' line 38: SURVIVED"
+"' + ' -> ' - ' line 25: killed",
+"' < ' -> ' <= ' line 21: killed"
 ],
 "mutants": 8,
-"sites_executed": 69,
+"sites_executed": 76,
 "sites_total": 76,
 "src": "gamecore/wave2/world/gen/graphics_chunk.c",
 "src_sha": "afcf3ed56390f969977a0fb0680397676f93c408d4fa5bfe9d19038f79281d2d"
@@ -837,20 +837,20 @@
 "place_cars_in_order": {
 "code_lines": 32,
 "equivalent": 0,
-"executed_lines": 27,
-"killed": 5,
+"executed_lines": 32,
+"killed": 7,
 "log": [
 "' + ' -> ' - ' line 28: killed",
+"' + ' -> ' - ' line 21: killed",
 "' < ' -> ' <= ' line 31: killed",
 "' + ' -> ' - ' line 39: killed",
 "' + ' -> ' - ' line 29: killed",
 "' == ' -> ' != ' line 33: SURVIVED",
 "' < ' -> ' <= ' line 24: killed",
-"' + ' -> ' - ' line 27: SURVIVED",
-"' + ' -> ' - ' line 36: SURVIVED"
+"' + ' -> ' - ' line 27: killed"
 ],
 "mutants": 8,
-"sites_executed": 52,
+"sites_executed": 54,
 "sites_total": 54,
 "src": "gamecore/wave2/world/gen/place_cars_in_order.c",
 "src_sha": "522e06a1327acb5578ed34babb7fcbe71e590e5946fae2f98c54f0e36c9cf103"
