@@ -1,13 +1,6 @@
 {
  "source": "tools/port/report.py --tsv",
- "GC_BUILD_DIR": "/tmp/v16b/gc",
+ "GC_BUILD_DIR": "/tmp/fm2",
  "rows": 1608,
- "dispatch": "/tmp/v16b/gc/ported/dispatch.tsv",
- "parts": {
-  "wave1": "/tmp/fO-g",
-  "wave2/loop": "/tmp/fO-g",
-  "wave2/ui": "/tmp/fO-g",
-  "wave2/vehicle": "/tmp/fO-g",
-  "wave2/world": "/tmp/fO-g"
- }
+ "dispatch": "/tmp/fm2/ported/dispatch.tsv"
 }
