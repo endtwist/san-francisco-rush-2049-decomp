@@ -34,9 +34,14 @@ the same address style, so most of the plan applies to them too.
    the reference stay traceable.
 4. **Keep function boundaries until phase 4.** The per-function ROM oracles and the golden traces (sec. 4) work
    function by function, so merging, splitting or inlining functions waits until the state is fully typed.
-5. **Names are ours.** Names come from what the code does: our docs, the evidence cases, and the game's own
-   strings. The SFRush2049-decomp drafts may suggest names. The rushtherock source is used only to understand
-   behaviour; its identifiers and text are not copied (standing rule).
+5. **Names.** The arcade source rushtherock (`../rush-2149-reference/rushtherock`, the engine generation before
+   2049) is the first reference for function, variable and struct-field names, as docs/056 already allows: facts
+   and names only, never its code, comments or other text (it has no licence, and this repo is public). A
+   rushtherock name is used only where the N64 function or field demonstrably does the same thing, checked
+   against the ROM behaviour, since 2049 changed a lot; the ROM oracle decides, not the arcade source. Each name
+   taken from it is marked in the state map / function map (`source: rushtherock <file>`), so it stays
+   traceable. Otherwise names come from what the code does (our docs, the evidence cases, the game's own
+   strings), and the SFRush2049-decomp drafts may suggest names.
 6. **Work in lanes by subsystem**, as in the decomp: each lane gets one worktree, one merge, and a full gate run.
 7. **Stay N64-portable** (owner decision 2026-11-15). The updated version must still be able to compile back to an
    N64 build later, in the 4-player configuration, since 16 players and networking don't fit the console. Rules:
@@ -170,7 +175,7 @@ block, done once phase 2's exit criterion is met everywhere.
 
 1. The updated version lives in the same repo as a second tree `game/` (sec. 3)? Recommended, because the
    differential gates need both builds side by side.
-2. The naming policy in sec. 2.5: our own names; the decomp drafts may suggest names; rushtherock is used to understand behaviour, not as a source of names.
+2. ~~Naming policy~~ decided (owner, 2026-11-15): rushtherock names where the function or field corresponds (sec. 2.5).
 
 ## 9. Updated-version feature queued: controller-matched button prompts (owner request 2026-11-15)
 
