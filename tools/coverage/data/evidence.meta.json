@@ -2,5 +2,11 @@
  "source": "tools/port/report.py --tsv",
  "GC_BUILD_DIR": "/tmp/b15G-g",
  "rows": 1608,
- "dispatch": "/tmp/b15G-g/ported/dispatch.tsv"
+ "dispatch": "/tmp/b15G-g/ported/dispatch.tsv",
+ "parts": {
+  "wave1": "/tmp/b15G4-final",
+  "wave2/loop": "/tmp/b15G4-final",
+  "wave2/vehicle": "/tmp/b15G4-final",
+  "wave2/world": "/tmp/b15G4-final"
+ }
 }
