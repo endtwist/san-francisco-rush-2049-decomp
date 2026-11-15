@@ -62,7 +62,7 @@
  *   when s8 0x80146111: km/h), 0x800B78A4 of u16 +0x5C; rows 12 / 13 only with a pak, row 10 never;
  *   row 11's label is LABEL(0x38, 14) when s8 0x80146111.
  *
- * fe10-mutate targets: pgpage,pglist,pgtime,pglaps,pgcounts,pgstats,pgtotals,pgp7,pgp8,pgp11 ; funcs: fe_records_page,fe_records_list,fe_records_time,fe_records_laps,fe_records_counts,fe_records_stats,fe_records_totals,label,shadow,proj,u2f,track_rec,frame_box,rec_block,pg_scale,list_box,list_note,fe_records_p7,fe_records_p8,fe_records_p11,str_w,p11_line */
+ * fe10-mutate targets: pgpage,pglist,pgtime,pglaps,pgcounts,pgstats,pgtotals,pgp7,pgp8,pgp11,pgp9 ; funcs: fe_records_page,fe_records_list,fe_records_time,fe_records_laps,fe_records_counts,fe_records_stats,fe_records_totals,label,shadow,proj,u2f,track_rec,frame_box,rec_block,pg_scale,list_box,list_note,fe_records_p7,fe_records_p8,fe_records_p11,str_w,p11_line,fe_records_p9,bits16 */
 #include "ported/rt/pp_rt.h"
 #include <string.h>
 
@@ -781,6 +781,88 @@ void fe_records_p11(void)
        A((u32)(y + 4)));
 }
 
+/* ---- 0x803ABEC8 (frame 0x98): page 9, the pak record set's grand totals (only with a pak, *0x803BA800 != 0; the
+ * five s16 sums sp+0x7E..0x86 and the word sp+0x88 are zeroed first). R = **(**pak + 0x2C): the twelve 0x60-byte
+ * track records R + 0x60 t: s5 += word +0xE4; for t < 6 the bit counts 0x800B78A4 (u16 +0xE8 & 0xFF / & 0xFF00, 16)
+ * summed into sp+0x84 / sp+0x82; the four 0x40-byte blocks R + 0x40 b: sp+0x88 += word +0x518, the bit counts of u16
+ * +0x548 into sp+0x80 / sp+0x7E; the eight 12-byte entries: sp+0x86 += u16 +0x614 + 12 e. Font 11, colour 1; seven rows
+ * k (x 0xB4, y from 0x5A; the ROM's s7 / s4 start as its frame halfwords sp+0x92 / sp+0x90 and are written back):
+ * LABEL(0x42, k) (row 0 with km/h, s8 0x80146111: LABEL(0x38, 7)) right-aligned at x - 4, the value at x + 4: row 0
+ * the distance s5 as "%d.%d" (0x803B8B9C, km/h: s5 x 10 / 6 first; else 0x803B8BA8) / 10 and % 10 (u32), row 1 the word
+ * sum (0x803B8BB4), row 2 sp+0x86 (0x803B8BB8), rows 3..6 sp+0x84 / 82 / 80 / 7E with 0x30 / 0x30 / 0x20 / 0x20
+ * (0x803B8BBC / C4 / CC / D4); y += line height (s16). Frame (0xC, 0x56, 0x134, 7 h + 0x5E). */
+static u32 bits16(u32 v) { return CI(0x800B78A4u, "ii", "func_800B78A4", 2, A(v), A(0x10)); }
+void fe_records_p9(void)
+{
+    PP_FRAME_ROM(fp, 0x98);
+    u32 s5 = 0;
+    pp_st_u32(fp + 0x88, 0);
+    pp_st_u16(fp + 0x86, 0);
+    pp_st_u16(fp + 0x84, 0);
+    pp_st_u16(fp + 0x82, 0);
+    pp_st_u16(fp + 0x80, 0);
+    pp_st_u16(fp + 0x7E, 0);
+    if (pp_ld_u32(PAK) == 0) return;
+    CV(0x800B669Cu, "ii", "func_800B669C", 2, A(0), A(3));
+    for (s32 t = 0; t < 0xC; t++) {
+        u32 s1 = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(PAK)) + 0x2C)) + (u32)t * 0x60u;
+        s5 += pp_ld_u32(s1 + 0xE4);
+        s1 += 0x8C;
+        if (t < 6) {
+            pp_st_u16(fp + 0x84, (u16)(pp_ld_u16(fp + 0x84) + bits16(pp_ld_u16(s1 + 0x5C) & 0xFFu)));
+            pp_st_u16(fp + 0x82, (u16)(pp_ld_u16(fp + 0x82) + bits16(pp_ld_u16(s1 + 0x5C) & 0xFF00u)));
+        }
+    }
+    for (s32 b = 0; b < 4; b++) {
+        u32 s1 = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(PAK)) + 0x2C)) + ((u32)b << 6);
+        pp_st_u32(fp + 0x88, pp_ld_u32(fp + 0x88) + pp_ld_u32(s1 + 0x518));
+        s1 += 0x50C;
+        pp_st_u16(fp + 0x80, (u16)(pp_ld_u16(fp + 0x80) + bits16(pp_ld_u16(s1 + 0x3C) & 0xFFu)));
+        pp_st_u16(fp + 0x7E, (u16)(pp_ld_u16(fp + 0x7E) + bits16(pp_ld_u16(s1 + 0x3C) & 0xFF00u)));
+    }
+    {
+        u32 a0 = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(PAK)) + 0x2C));
+        u32 a1 = pp_ld_u16(fp + 0x86);
+        for (u32 e = 0; e < 8; e++) a1 = (a1 + pp_ld_u16(a0 + e * 12u + 0x614)) & 0xFFFFu;
+        pp_st_u16(fp + 0x86, (u16)a1);
+    }
+    CI(0x800B42F0u, "i", "object_create", 1, A(0xB));
+    CV(0x800B74A0u, "i", "dispatch_handler", 1, A(1));
+    s32 x = pp_ld_s16(fp + 0x92), y = pp_ld_s16(fp + 0x90);
+    const u32 s1 = fp + 0x48;
+    for (s32 k = 0; k < 7; k++) {
+        if (k == 0) { x = 0xB4; y = 0x5A; }
+        u32 s0 = label(0x42, (u32)k);
+        u32 a1 = S16(x - 4);
+        u32 s6 = S16(x + 4);
+        if (k == 0 && pp_ld_s8(0x80146111u) != 0) s0 = label(0x38, 7);
+        u32 lx = CI(0x800B7170u, "ii", "sound_pitch_diff_calc", 2, A(s0), A(a1));
+        CV(0x800B71D4u, "iii", "state_utility", 3, A(S16(lx)), A(S16(y)), A(s0));
+        switch (k) {   /* jump table 0x803B98CC */
+        case 0:
+            if (pp_ld_s8(0x80146111u) != 0) {
+                u32 v = (s5 * 10u) / 6u;
+                CV(0x800B4360u, "iiii", "fcvt_wrapper", 4, A(s1), A(0x803B8B9Cu), A(v / 10u), A(v % 10u));
+            } else {
+                CV(0x800B4360u, "iiii", "fcvt_wrapper", 4, A(s1), A(0x803B8BA8u), A(s5 / 10u), A(s5 % 10u));
+            }
+            break;
+        case 1: CV(0x800B4360u, "iii", "fcvt_wrapper", 3, A(s1), A(0x803B8BB4u), A(pp_ld_u32(fp + 0x88))); break;
+        case 2: CV(0x800B4360u, "iii", "fcvt_wrapper", 3, A(s1), A(0x803B8BB8u), A(pp_ld_u16(fp + 0x86))); break;
+        case 3: CV(0x800B4360u, "iiii", "fcvt_wrapper", 4, A(s1), A(0x803B8BBCu), A(pp_ld_u16(fp + 0x84)), A(0x30)); break;
+        case 4: CV(0x800B4360u, "iiii", "fcvt_wrapper", 4, A(s1), A(0x803B8BC4u), A(pp_ld_u16(fp + 0x82)), A(0x30)); break;
+        case 5: CV(0x800B4360u, "iiii", "fcvt_wrapper", 4, A(s1), A(0x803B8BCCu), A(pp_ld_u16(fp + 0x80)), A(0x20)); break;
+        default: CV(0x800B4360u, "iiii", "fcvt_wrapper", 4, A(s1), A(0x803B8BD4u), A(pp_ld_u16(fp + 0x7E)), A(0x20)); break;
+        }
+        CV(0x800B71D4u, "iii", "state_utility", 3, A(s6), A(S16(y)), A(s1));
+        y = (s16)(y + (s32)CI(0x800B3F50u, "", "object_bytes_sum_global", 0));
+    }
+    pp_st_u16(fp + 0x92, (u16)x);
+    pp_st_u16(fp + 0x90, (u16)y);
+    u32 h = CI(0x800B3F50u, "", "object_bytes_sum_global", 0);
+    frame_box(fp, 0xC, 0x56, 0x134, h * 7u + 0x5Eu);
+}
+
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 static PPRet t_page(const PPArg *a) { RET0; r.i = (u32)fe_records_page(a[0].v.i); return r; }
 static PPRet t_list(const PPArg *a) { RET0; (void)a; fe_records_list(); return r; }
@@ -792,6 +874,7 @@ static PPRet t_totals(const PPArg *a) { RET0; (void)a; fe_records_totals(); retu
 static PPRet t_p7(const PPArg *a) { RET0; (void)a; fe_records_p7(); return r; }
 static PPRet t_p8(const PPArg *a) { RET0; (void)a; fe_records_p8(); return r; }
 static PPRet t_p11(const PPArg *a) { RET0; (void)a; fe_records_p11(); return r; }
+static PPRet t_p9(const PPArg *a) { RET0; (void)a; fe_records_p9(); return r; }
 static const PPPortInfo pg_803AD57C = { "fe_records_page", 0x803AD57Cu, "i", 'i', 32, t_page, 'A' };
 static const PPPortInfo pg_803AA3D8 = { "fe_records_list", 0x803AA3D8u, "", 'v', 32, t_list, 'A' };
 static const PPPortInfo pg_803AC330 = { "fe_records_time", 0x803AC330u, "if", 'v', 32, t_time, 'A' };
@@ -802,9 +885,10 @@ static const PPPortInfo pg_803AD0D4 = { "fe_records_totals", 0x803AD0D4u, "", 'v
 static const PPPortInfo pg_803AC7F4 = { "fe_records_p7", 0x803AC7F4u, "", 'v', 32, t_p7, 'A' };
 static const PPPortInfo pg_803AC54C = { "fe_records_p8", 0x803AC54Cu, "", 'v', 32, t_p8, 'A' };
 static const PPPortInfo pg_803AB5FC = { "fe_records_p11", 0x803AB5FCu, "", 'v', 32, t_p11, 'A' };
+static const PPPortInfo pg_803ABEC8 = { "fe_records_p9", 0x803ABEC8u, "", 'v', 32, t_p9, 'A' };
 const PPPortInfo *const fe10_ptpg_entries[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
-                                                &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, NULL };
+                                                &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, NULL };
 /* the oracle-validated subset registered in production (batch 15 drafts, docs/104): all seven (V3; fe10 oracle
  * targets pg*; implicit inputs 0x803AC330 a0 / f12 and 0x803ACF5C s4: ported/test/ipa_maps.txt) */
 const PPPortInfo *const fe10_ptpg_validated[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
-                                                  &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, NULL };
+                                                  &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, NULL };

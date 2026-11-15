@@ -145,3 +145,14 @@ for c in _PB:
     _g4 = _st.unpack('>I', _cd[0x17A4E4:0x17A4E8])[0]
     q = fakepak() + [(0x80150E30 + k, 1, 0) for k in range(13)] + [(_LS + 0x100, 4, 0x49000000), (_g4 + 0xF4, 4, _LS + 0x100)]
     gc('pgp11', c, pokes=q, stubs=['800B42F0/1', '800F2A28/0'], note='fF: page 11, nothing unlocked, narrow text')
+    # page 9 (0x803ABEC8): the pak record set R at a free page (designed: distance words, bit words, block words,
+    # entry counters), km/h off / on; no pak (returns)
+    gc('pgp9', c, stubs=['800B42F0/1'], note='fF: page 9 no pak (returns)')
+    for seed, kmh in ((0, 0), (1, 1), (2, 0), (3, 1)):
+        R = 0x807F2000
+        q = fakepak(R) + [(0x80146111, 1, kmh)]
+        q += [(R + 0x60 * t + 0xE4, 4, (1000 + 777 * t) * (seed + 1)) for t in range(12)]
+        q += [(R + 0x60 * t + 0xE8, 2, (0x0F0F * (t + 1) + seed * 0x1111) & 0xFFFF) for t in range(12)]
+        q += [(R + 0x40 * b + 0x518, 4, 5 + 3 * b + seed) for b in range(4)] + [(R + 0x40 * b + 0x548, 2, (0x3C81 >> b) ^ (seed << 12)) for b in range(4)]
+        q += [(R + 12 * e + 0x614, 2, 0x1000 * (seed & 1) + 37 * e) for e in range(8)]
+        gc('pgp9', c, pokes=q, stubs=['800B42F0/1'], note='fF: page 9 seed %d km/h %d' % (seed, kmh))
