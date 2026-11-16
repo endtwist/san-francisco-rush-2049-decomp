@@ -15,7 +15,8 @@ owner decisions): what is ROM logic and what is host is the same as there.
   started by the game's own code (`gcb_standalone_start`, docs/075) and stepped by `gcb_step`.
 - **Rendering:** one view, the game's own display lists (live frame build) through
   gamecore/render + `src/hle*.c`, with draw-time interpolation. The game draws its own HUD.
-  The overlay only labels the frame (renderer, audio path, a debug line).
+  The overlay only labels the frame (renderer, audio path, a debug line); it is off by
+  default: **F3** or `RUSH_OVERLAY=1` shows it.
 - **Optional extra, NOT original behaviour, off by default:** `RUSH_SHOW_EXIT_GAME=1`
   enables the hidden MAIN MENU row EXIT GAME on the boot path; selecting it quits the app.
   `RUSH_ONLINE=1` turns MAIN MENU row 5 into ONLINE: the planned online screens, drawn by the
@@ -96,7 +97,7 @@ SDL_GameController):
 
 "In a race" = the game state word 0x801174B4 is 0x200000 (race frame before GO) or 0x400000.
 Host keys in a quick-start race only: **R** restart, **H** AI on/off, **P** pause, **F5** live /
-captured frame, **F6** draw-time interpolation. **F11** toggles fullscreen (Windows host only).
+captured frame, **F6** draw-time interpolation. **F11** toggles fullscreen and **F3** the debug label overlay (Windows host only).
 
 ## Windows-specific host differences
 

@@ -272,6 +272,7 @@ static struct {
     int fixedStep;
     double tickAccum, lastTick;
     int interpOn;
+    int overlayOn;   /* debug label overlay: off by default; RUSH_OVERLAY=1 or F3 */
     int hasPresentTick;       /* race: draw-time interpolation clock (boot path, fixed step: none) */
     double presentTick;
     int frameNo;
@@ -363,6 +364,7 @@ int game_init(void)
 
     G.fixedStep = env_is("RUSH_FIXEDSTEP", "1") || env("RUSH_SHOT") || env_is("RUSH_AUTOPILOT", "1");
     G.interpOn = !env_is("RUSH_HLE_INTERP", "0");
+    G.overlayOn = env_is("RUSH_OVERLAY", "1");
     ui.audioLabel = "AUDIO: DECOMPILED MUSYX ENGINE + HIGH-LEVEL MIXER";
 
     /* RUSH_VENUE=<venue key or index 0..18>, RUSH_CAR=<0..12>: developer quick start */
@@ -504,6 +506,7 @@ void game_update(const Uint8 *held, const Uint8 *pressed)
     if (G.quit) return;
     const char *q = env("RUSH_QUIT_AFTER");
     if (q && now_s() - G.startTime > atof(q)) { G.quit = 1; return; }
+    if (P(F3)) G.overlayOn = !G.overlayOn;                 /* F3: debug label overlay */
     if (G.state == G_RACE && P(P)) G.paused = !G.paused;   /* P (quick start) */
     if (G.paused) return;
     switch (G.state) {
@@ -533,7 +536,7 @@ void game_render(int W, int H, float dt)
     glClearDepth(1.0);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     if (active && G.hle) hle_draw(G.hle, W, H, G.state == G_RACE && G.hasPresentTick, G.presentTick);
-    if (active) {
+    if (active && G.overlayOn) {
         if (G.hle) snprintf(ui.hleLabel, sizeof ui.hleLabel, "%s", hle_label(G.hle));
         overlay_draw(&ui, W, H);
     }
