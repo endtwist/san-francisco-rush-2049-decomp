@@ -22,6 +22,9 @@ ROOT="$(cd "$APP/.." && pwd)"
 # native tools (clang, make) need Windows-style paths, not /d/...
 winpath() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }   # Git Bash; other hosts: plain paths
 GCW="$(winpath "$GC")"
+# the tree's layout (tools/refactor/tree.sh; docs/133): the port-library Makefile dir and the runtime -I flags
+GCW_PROD="$(winpath "$GC_PROD")"
+if [ "$GC_LAYOUT" = old ]; then GCW_RT_IFLAGS="-I$GCW/ported/rt -I$GCW/ported"; else GCW_RT_IFLAGS="-I$(winpath "$GC_RT")"; fi
 mkdir -p "$APP/$(gc_tree_default .gcbuild)"
 export GC_BUILD_DIR="${GC_BUILD_DIR:-$(winpath "$APP/$(gc_tree_default .gcbuild)")}"
 gc_tree_claim "$GC_BUILD_DIR"
@@ -39,14 +42,14 @@ echo "[gamecore] hand ports"
 for h in "$GC"/render/*.h; do
   for o in "$B"/lib/obj/render/*.o; do [ -f "$o" ] && [ "$h" -nt "$o" ] && rm -f "$o"; done
 done
-make -s -C "$GCW" BUILD="$B/lib" CC="$CC" AR="$AR" CSTD="-std=gnu11 -I$GCW/ported/rt -I$GCW/ported" -j$J lib >/dev/null 2>"$B/app/make_lib.log" \
+make -s -C "$GCW" BUILD="$B/lib" CC="$CC" AR="$AR" CSTD="-std=gnu11 $GCW_RT_IFLAGS" -j$J lib >/dev/null 2>"$B/app/make_lib.log" \
   || { grep -E 'error' "$B/app/make_lib.log" | head -40; exit 1; }
 echo "[gamecore] wave 1 + wave 2 merged registry (ported)"
 for pair in render:render/rdl_hud.c; do
   k=${pair%%:*}; src=$GC/${pair#*:}; o="$B/ported/obj/hand/${k}_adapters.o"
   [ -f "$o" ] && [ "$src" -nt "$o" ] && rm -f "$o"
 done
-make -s -C "$GCW/ported" CC="$CC" AR="$AR" -j$J lib >/dev/null 2>"$B/app/make_ported.log" \
+make -s -C "$GCW_PROD" CC="$CC" AR="$AR" -j$J lib >/dev/null 2>"$B/app/make_ported.log" \
   || { grep -E 'error' "$B/app/make_ported.log" | head -40; exit 1; }
 
 X="$B/app/x"; rm -rf "$X"; mkdir -p "$X"

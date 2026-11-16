@@ -94,12 +94,29 @@ def scan_text(src, name='<text>'):
     return out
 
 
+def _ported_files():
+    """the mechanically ported functions and hand-adapter tables that joined the subsystem directories in the
+    subsystem layout (docs/133: tools/refactor/layout_map.tsv rows moved from ported/ or wave2/); the scan is
+    about the hand-written sources, as before the move"""
+    tree = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+    m = os.path.join(tree, '..', 'tools', 'refactor', 'layout_map.tsv')
+    out = set()
+    if os.path.isdir(os.path.join(tree, 'ported')) or not os.path.exists(m):
+        return out
+    for l in open(m):
+        p = l.rstrip('\n').split('\t')
+        if len(p) > 2 and p[2] == 'move' and p[0].startswith(('ported/', 'wave2/')):
+            out.add(os.path.normpath(os.path.join(tree, p[1])))
+    return out
+
+
 def files():
+    ported = _ported_files()
     for d in DIRS:
         for root, ds, fs in os.walk(d):
             ds[:] = [x for x in ds if x not in SKIP_DIRS]
             for f in sorted(fs):
-                if f.endswith(('.c', '.h')) and f not in SKIP_FILES:
+                if f.endswith(('.c', '.h')) and f not in SKIP_FILES and os.path.normpath(os.path.join(root, f)) not in ported:
                     yield os.path.join(root, f)
 
 

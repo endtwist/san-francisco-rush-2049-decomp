@@ -1,10 +1,12 @@
 #!/bin/sh
-# gamecore/run_all.sh — run every gamecore test suite in ONE build dir, print a
+# game/run_all.sh — run every game test suite in ONE build dir, print a
 # pass/fail/skip table, exit nonzero if any suite fails (docs/041, docs/071).
 #
-# Suites: every gamecore/*/test.sh, except that gamecore/wave2 is SHARDED into
-# its batches (gamecore/wave2/<batch>/test.sh, one row and one timeout each:
-# the aggregate wave2/test.sh exceeded a 15-minute cap on a cold build dir).
+# Suites (docs/133, the subsystem layout): SUITES below — the hand-written subsystems' <subsystem>/test.sh
+# (ai has none: a SKIP row, as before), the wave-1 port oracle tests/oracle/test.sh and the batch port
+# oracles tests/oracle_<batch>/test.sh (one row and one timeout each; tests/oracle_all.sh runs them all).
+# The subsystem directories that only hold ported functions (camera, cars, math ...) have no suite of their
+# own: their functions are validated by the port oracles.
 # Status per suite:
 #   PASS  test.sh exited 0 (and printed a PASS line, or no verdict line at all)
 #   SKIP  test.sh exited 0 and printed only SKIP lines as its verdict, or the
@@ -15,7 +17,7 @@
 # Timeouts (seconds, wall clock, the whole process group is killed):
 #   GC_TEST_TIMEOUT            default for every suite (900)
 #   per-suite defaults below (measured cold-build times x ~2), each overridable
-#   by GC_TEST_TIMEOUT_<suite> with "/" -> "_" (e.g. GC_TEST_TIMEOUT_wave2_musyx=0
+#   by GC_TEST_TIMEOUT_<suite> with "/" -> "_" (e.g. GC_TEST_TIMEOUT_tests_oracle_musyx=0
 #   disables it); 0 disables.
 # Options: -v      print each failing log in full
 #          --lib   also build libgamecore.a via the Makefile (reported as "lib")
@@ -25,8 +27,8 @@
 #                  chains and single suites are started longest first (times of the previous run in
 #                  $LOGS/.times, else the order in SUITE_ORDER). Each suite still gets its own timeout.
 # Parallel safety: every suite builds into its own $GC_BUILD_DIR/<subdir>; the exceptions are chained:
-#   ported -> battle       (battle/test/prod.sh rebuilds $GC_BUILD_DIR/ported lib)
-#   audio -> wave2/musyx   (wave2/musyx/test.sh re-runs audio/test.sh into $GC_BUILD_DIR/audio)
+#   tests/oracle -> battle         (battle/test/prod.sh rebuilds $GC_BUILD_DIR/ported lib)
+#   audio -> tests/oracle_musyx    (tests/oracle_musyx/test.sh re-runs audio/test.sh into $GC_BUILD_DIR/audio)
 GC_TREE=$(cd "$(dirname "$0")/." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -72,10 +74,10 @@ suite_timeout() {
   eval "o=\${GC_TEST_TIMEOUT_$v:-}"
   if [ -n "$o" ]; then echo "$o"; return; fi
   case "$1" in
-    ported)       echo 2700 ;;   # wave-1 oracle over ~22k case lines (+ regcheck)
+    tests/oracle) echo 2700 ;;   # wave-1 oracle over ~22k case lines (+ regcheck)
     physics)      echo 2400 ;;   # physai oracle, single process
-    wave2/musyx)  echo 3600 ;;   # 457 ports x real contexts + evidence + mixer
-    wave2/*)      echo 1800 ;;
+    tests/oracle_musyx) echo 3600 ;;   # 457 ports x real contexts + evidence + mixer
+    tests/oracle_*) echo 1800 ;;
     race|objects|render) echo 1800 ;;
     *)            echo "$DEFAULT_TIMEOUT" ;;
   esac
@@ -95,18 +97,12 @@ run_with_timeout() {
 npass=0; nfail=0; nskip=0
 T0=$(date +%s)
 table=""
-add_row() { table="$table$(printf '%-14s %-5s %s' "$1" "$2" "$3")
+add_row() { table="$table$(printf '%-20s %-5s %s' "$1" "$2" "$3")
 "; }
 
-SUITES=""
-for dir in "$ROOT"/*/; do
-  name=$(basename "$dir")
-  if [ "$name" = wave2 ]; then
-    for b in "$ROOT"/wave2/*/; do [ -f "$b/test.sh" ] && SUITES="$SUITES wave2/$(basename "$b")"; done
-  else
-    SUITES="$SUITES $name"
-  fi
-done
+# the suites (docs/133): the hand-written subsystems (ai has no test.sh: a SKIP row) and the port oracles
+SUITES="ai audio battle boot core crash debugmenu frontend hud input modes objects physics race render track unlocks
+        tests/oracle tests/oracle_loop tests/oracle_musyx tests/oracle_ui tests/oracle_vehicle tests/oracle_world"
 
 # one suite: run it and record rc / seconds next to its log
 run_one() {
@@ -120,8 +116,8 @@ run_one() {
   echo $(( $(date +%s) - start )) >"$log.secs"
 }
 
-SUITE_CHAINS="ported:battle audio:wave2/musyx"
-SUITE_ORDER="physics race boot ported frontend wave2/loop audio wave2/ui objects wave2/vehicle render"
+SUITE_CHAINS="tests/oracle:battle audio:tests/oracle_musyx"
+SUITE_ORDER="physics race boot tests/oracle frontend tests/oracle_loop audio tests/oracle_ui objects tests/oracle_vehicle render"
 
 RUN=""
 for name in $SUITES; do
@@ -211,8 +207,8 @@ if [ $LIB -eq 1 ]; then
   fi
 fi
 
-printf '%-14s %-5s %s\n' "suite" "state" "detail"
-printf '%-14s %-5s %s\n' "-----" "-----" "------"
+printf '%-20s %-5s %s\n' "suite" "state" "detail"
+printf '%-20s %-5s %s\n' "-----" "-----" "------"
 printf '%s' "$table"
 echo "total: $npass pass, $nfail fail, $nskip skip   in $(( $(date +%s) - T0 ))s wall, $JOBS at once   (build: $BUILD, logs: $LOGS)"
 [ $nfail -eq 0 ]

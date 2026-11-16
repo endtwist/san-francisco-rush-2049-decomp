@@ -10,7 +10,7 @@
 #   5. coverage + mutation again for the functions with entry lines; bounded-loop mutation
 #      (mutate_loop.py, cases_loop.txt); gen_report2.py -> functions.tsv.
 # SKIP_EMU=1 reuses the captures already in /tmp/m64-cov1/dbg/cap.
-GC_TREE=$(cd "$(dirname "$0")/../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -eu
 D=$(cd "$(dirname "$0")" && pwd); C1=$(cd "$D/.." && pwd); P=$(cd "$C1/../.." && pwd)
 export GC_BUILD_DIR=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gcb-cov1}; G=$GC_BUILD_DIR; C=$G/cov1
@@ -39,7 +39,7 @@ d = json.load(open(sys.argv[1]))
 d['task_complete_signal'].update(lines=7, lines_exec=7, br=2, br_cov=2)   # llvm-cov, COV=1 tools/loopdiff.sh
 json.dump(d, open(sys.argv[1], 'w'), indent=1)
 PY
-ROOT=$(cd "$P/../.." && pwd) "$G/ported/oracle" "$C1/cases_entry.txt" -a "$P/test/ipa_maps.txt" -q -r "$G/entry_rep.tsv" >/dev/null
+ROOT=$(cd "$P/../../.." && pwd) "$G/ported/oracle" "$C1/cases_entry.txt" -a "$P/test/ipa_maps.txt" -q -r "$G/entry_rep.tsv" >/dev/null
 grep -hE 'hits [1-9]' /tmp/m64-cov1/dbg/cap/*.cov1_D*/session.log 2>/dev/null | awk '{print $2}' | sort -u > "$G/deadhits.txt" || true
 python3 "$D/gen_report2.py" "$C1/functions_pass1.tsv" "$G/cov_v3.json" "$G/mut_v3.json" "$G/mut_loop.json" \
   "$G/entry_rep.tsv" "$G/deadhits.txt" "$C1/functions.tsv"

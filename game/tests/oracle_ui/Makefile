@@ -10,7 +10,7 @@
 # The wave-1 runtime is used as a library from gamecore/ported/rt (never edited).
 ROOT    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 GC      := $(abspath $(ROOT)/../..)
-RT      := $(GC)/ported/rt
+RT      := $(GC)/runtime
 TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
 GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/game-build)
 BUILD   ?= $(GCB)/wave2-ui/build
@@ -20,10 +20,12 @@ PP_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w
 PP_CFLAGS += -I$(RT) -I$(GC)/core -I$(GC)
 HOST_CFLAGS ?= -O2 -std=c11 -ffp-contract=off -w -I$(RT) -I$(GC)/core -I$(GC)
 
-GEN_SRCS := $(filter-out $(ROOT)/gen/registry.c,$(wildcard $(ROOT)/gen/*.c))
-UNV_SRCS := $(filter-out $(ROOT)/unvalidated/registry_all.c,$(wildcard $(ROOT)/unvalidated/*.c))
-GEN_OBJS := $(patsubst $(ROOT)/%.c,$(BUILD)/%.o,$(GEN_SRCS))
-UNV_OBJS := $(patsubst $(ROOT)/%.c,$(BUILD)/%.o,$(UNV_SRCS))
+# the batch's ports live in their subsystem directories (docs/133): sources.mk lists them (tree-relative)
+include $(ROOT)/sources.mk
+GEN_SRCS := $(addprefix $(GC)/,$(UI_GEN_SRCS))
+UNV_SRCS := $(addprefix $(GC)/,$(UI_UNV_SRCS))
+GEN_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/obj/%.o,$(GEN_SRCS))
+UNV_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/obj/%.o,$(UNV_SRCS))
 RT_PROD  := $(BUILD)/rt/pp_registry.o $(BUILD)/rt/pp_fallback_stub.o
 RT_VAL   := $(BUILD)/rt/pp_registry.o $(BUILD)/rt/pp_fallback_rom.o $(BUILD)/rt/mipsi.o $(BUILD)/support/oracle_w2.o \
             $(BUILD)/support/hand_none.o $(BUILD)/host/core.o $(BUILD)/host/os_shim.o
@@ -31,16 +33,19 @@ LIB      := $(BUILD)/libgamecore_w2ui.a
 
 .PHONY: lib oracle clean
 lib: $(LIB)
-$(LIB): $(GEN_OBJS) $(BUILD)/gen/registry.o $(RT_PROD)
+$(LIB): $(GEN_OBJS) $(BUILD)/registry.o $(RT_PROD)
 	@rm -f $@
 	@$(AR) rcs $@ $^
 	@echo "built $@ ($(words $(GEN_OBJS)) validated functions + loud-stub fallback)"
 
 oracle: $(BUILD)/oracle
-$(BUILD)/oracle: $(GEN_OBJS) $(UNV_OBJS) $(BUILD)/unvalidated/registry_all.o $(RT_VAL)
+$(BUILD)/oracle: $(GEN_OBJS) $(UNV_OBJS) $(BUILD)/registry_all.o $(RT_VAL)
 	@$(CC) -o $@ $^ -lz -lm && echo "linked $@ ($(words $(GEN_OBJS)) validated + $(words $(UNV_OBJS)) unvalidated)"
 
-$(BUILD)/%.o: $(ROOT)/%.c $(RT)/pp_rt.h
+$(GEN_OBJS) $(UNV_OBJS): $(BUILD)/obj/%.o: $(GC)/%.c $(RT)/pp_rt.h
+	@mkdir -p $(dir $@)
+	@$(CC) $(PP_CFLAGS) -c $< -o $@
+$(BUILD)/registry.o $(BUILD)/registry_all.o $(BUILD)/support/oracle_w2.o $(BUILD)/support/hand_none.o: $(BUILD)/%.o: $(ROOT)/%.c $(RT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
 $(BUILD)/rt/%.o: $(RT)/%.c $(RT)/pp_rt.h

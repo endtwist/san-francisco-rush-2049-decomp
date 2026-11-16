@@ -9,18 +9,18 @@
 # another source set (candidate selection), pass SRCDIR=dir W2_SRCS="a.c b.c ...".
 ROOT    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 GC      := $(abspath $(ROOT)/../..)
-PRT     := $(GC)/ported/rt
+PRT     := $(GC)/runtime
 TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
 GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/game-build)
 BUILD   ?= $(GCB)/wave2-loop/main
-SRCDIR  ?= $(ROOT)
+SRCDIR  ?= $(GC)
 CC      ?= cc
 PP_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w
 PP_CFLAGS += -I$(PRT) -I$(GC)/core -I$(GC)
 HOST_CFLAGS ?= -O2 -std=c11 -ffp-contract=off -w -I$(PRT) -I$(GC)/core -I$(GC)
 
 ifeq ($(origin W2_SRCS), undefined)
-include $(ROOT)/gen/sources.mk
+include $(ROOT)/sources.mk
 endif
 PORT_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(W2_SRCS))
 RT_SRCS   := pp_registry.c pp_fallback_rom.c mipsi.c

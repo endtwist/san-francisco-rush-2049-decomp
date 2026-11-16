@@ -12,12 +12,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
 GCN = os.path.basename(os.path.normpath(GCT))
-P = os.path.join(GCT, 'ported')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import layout   # noqa: E402  the tree's layout (docs/133)
+P = layout.path(GCT, 'ported')
 B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), GCN + '-build')), 'ported')
 
 
 def main():
-    man = json.load(open(os.path.join(P, 'gen/manifest.json')))
+    man = json.load(open(layout.path(GCT, 'ported/gen/manifest.json')))
     fns = man['functions']
     ctx = {}
     cj = os.path.join(P, 'test/contexts.json')

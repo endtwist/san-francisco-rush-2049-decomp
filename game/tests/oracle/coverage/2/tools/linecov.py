@@ -13,7 +13,7 @@ import json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COV = os.path.dirname(HERE)
-ROOT = os.path.abspath(os.path.join(COV, '../../../..'))
+ROOT = os.path.abspath(os.path.join(COV, '../../../../..'))
 P = os.path.join(ROOT, 'game/ported')
 TMP = os.environ.get('TMPDIR', '/tmp')
 B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(TMP, 'game-build')), 'ported')

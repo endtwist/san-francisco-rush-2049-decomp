@@ -35,11 +35,15 @@ PB = os.path.join(GCB, 'ported')
 OUT = os.environ.get('OUT', B)
 
 HUD = os.path.join(GCT, 'render/rdl_hud.c')
-ADP = os.path.join(GCT, 'ported/hand/render_adapters.c')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import layout   # noqa: E402  the tree's layout (docs/133): ported/hand/render_adapters.c is render/render_adapters.c
+ADP = layout.path(GCT, 'ported/hand/render_adapters.c')
+ADP_REL = os.path.relpath(ADP, GCT)        # where the adapter sits relative to rdl_hud.c (it #includes it)
+PRT = layout.path(GCT, 'ported/rt')
 CASES = os.path.join(ROOT, 'tools/render/cases_live.txt')
 
 CF = ['-O1', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-      '-I' + os.path.join(GCT, 'ported/rt'), '-I' + os.path.join(GCT, 'core'),
+      '-I' + PRT, '-I' + os.path.join(GCT, 'core'),
       '-I' + GCT, '-I' + os.path.join(GCT, 'render')]
 PHOST = [os.path.join(PB, 'host', x) for x in ('core/core.o', 'core/os_shim.o', 'physics/helpers.o', 'physics/pa_flag_reset.o',
                                                'physics/pa_input_smooth.o', 'physics/pa_pre_sub.o', 'physics/physics_host.o')]
@@ -110,11 +114,11 @@ def main():
     lib = os.path.join(PB, 'libgamecore_ported.a')
     if not os.path.exists(lib): sys.exit('build first: make -C gamecore/render oracle GC_BUILD_DIR=' + GCB)
     tmp = tempfile.mkdtemp(prefix='mutlive-')
-    os.makedirs(os.path.join(tmp, 'render')); os.makedirs(os.path.join(tmp, 'ported/hand'))
+    os.makedirs(os.path.join(tmp, 'render')); os.makedirs(os.path.dirname(os.path.join(tmp, ADP_REL)), exist_ok=True)
     # fixed objects
     r = sh(['cc'] + CF + ['-c', oracle_src, '-o', os.path.join(tmp, 'oracle.o')])
     if r.returncode: sys.exit(r.stdout)
-    r = sh(['cc'] + CF + ['-c', os.path.join(GCT, 'ported/rt/mipsi.c'), '-o', os.path.join(tmp, 'mipsi.o')])
+    r = sh(['cc'] + CF + ['-c', os.path.join(PRT, 'mipsi.c'), '-o', os.path.join(tmp, 'mipsi.o')])
     if r.returncode: sys.exit(r.stdout)
     live_o = os.path.join(B, 'rdl_live.o')
     hud, adp = open(HUD).read(), open(ADP).read()
@@ -122,8 +126,8 @@ def main():
 
     def build(hud_src, adp_src):
         open(os.path.join(tmp, 'render/rdl_hud.c'), 'w').write(hud_src)
-        open(os.path.join(tmp, 'ported/hand/render_adapters.c'), 'w').write(adp_src)
-        r = sh(['cc'] + CF + ['-c', os.path.join(tmp, 'ported/hand/render_adapters.c'), '-o', os.path.join(tmp, 'ra.o')])
+        open(os.path.join(tmp, ADP_REL), 'w').write(adp_src)
+        r = sh(['cc'] + CF + ['-c', os.path.join(tmp, ADP_REL), '-o', os.path.join(tmp, 'ra.o')])
         if r.returncode: return None, 'compile-error'
         exe = os.path.join(tmp, 'oracle')
         r = sh(['cc', '-o', exe, os.path.join(tmp, 'oracle.o'), os.path.join(tmp, 'ra.o'), live_o, os.path.join(tmp, 'mipsi.o'),

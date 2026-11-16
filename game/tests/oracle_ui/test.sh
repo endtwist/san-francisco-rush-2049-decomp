@@ -40,7 +40,7 @@ W2CAP=${W2CAP:-$( [ -d "$ROOT/dumps/m64-w2-ui/cap" ] && echo "$ROOT/dumps/m64-w2
 [ -d "$M64CTL" ] || echo "SKIP: $M64CTL missing — oracle runs on repo fixtures only"
 echo "== oracle: every candidate x every available real context =="
  # ROM-callee register maps: ours first (the wave-1 file ends with the comment that stops the reader)
-cat "$D/test/ipa_maps_ui.txt" "$ROOT/game/ported/test/ipa_maps.txt" >"$B/ipa_maps.txt"
+cat "$D/test/ipa_maps_ui.txt" "$ROOT/game/tests/oracle/test/ipa_maps.txt" >"$B/ipa_maps.txt"
 ROOT="$ROOT" M64CTL="$M64CTL" W2CAP="$W2CAP" "$B/oracle" "$D/test/cases.txt" -k "$D/known_failures.txt" \
   -a "$B/ipa_maps.txt" -r "$B/report.tsv" -q ${W2UI_ORACLE_ARGS:-} >"$B/oracle.log" 2>&1
 rc=$?
@@ -48,7 +48,8 @@ grep -E '^(FAIL|KFAIL|XPASS) ' "$B/oracle.log"
 sed -n '/^functions: /,$p' "$B/oracle.log"
 # every validated (gen/) function must PASS
 bad=0
-for f in "$D"/gen/*.c; do
+GENS=$(make -s -C "$D" list-ports)   # the validated ports (sources.mk UI_GEN_SRCS; docs/133)
+for f in $GENS; do
   n=$(basename "$f" .c); [ "$n" = registry ] && continue
   v=$(awk -F'\t' -v n="$n" '$1==n{print $4}' "$B/report.tsv")
   if [ "$v" != PASS ]; then echo "FAIL wave2/ui: validated function $n is ${v:-missing} (must be PASS)"; bad=1; fi
@@ -66,6 +67,6 @@ M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/xcheck_w2.sh" ui "$D" "$B" 
 echo "per-function report: $B/report.tsv   full log: $B/oracle.log"
 [ $rc -ne 0 ] && exit $rc
 [ $bad -ne 0 ] && exit 1
-npass=$(ls "$D"/gen/*.c | grep -vc registry.c)
+npass=$(echo $GENS | wc -w | tr -d ' ')
 echo "PASS wave2/ui: $npass validated functions identical to the ROM on every captured context"
 exit 0

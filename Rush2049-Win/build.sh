@@ -73,10 +73,11 @@ bash ./scripts/build_gamecore.sh
 OPT="-O1 -g"
 [ "${1:-}" = "release" ] && OPT="-O2"
 GCW="$(winpath "$GC")"
+GCW_RT="$(winpath "$GC_RT")"   # ported/rt | runtime (tools/refactor/tree.sh; docs/133)
 MAC="$(winpath "$ROOT/Rush2049-Mac/Sources")"
 mkdir -p $BD/obj
 CFLAGS_APP="$OPT -std=gnu11 -Wall -Wno-unused-function -I$SDL_INC -I$MAC/GameCoreBridge/include -I$ZW"
-CFLAGS_GCB="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I$GCW -I$GCW/core -I$GCW/ported/rt -I$MAC/GameCoreBridge/include -I$ZW"
+CFLAGS_GCB="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I$GCW -I$GCW/core -I$GCW_RT -I$MAC/GameCoreBridge/include -I$ZW"
 
 echo "Building app..."
 pids=()

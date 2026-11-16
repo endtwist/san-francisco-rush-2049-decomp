@@ -689,7 +689,8 @@ def main():
         pass
     jobs = []
     for f in files:
-        args = ['-std=gnu11', '-I' + os.path.join(tree, 'ported', 'rt'), '-I' + os.path.join(tree, 'core'),
+        args = ['-std=gnu11', '-I' + os.path.join(tree, 'ported', 'rt'), '-I' + os.path.join(tree, 'runtime'),
+                '-I' + os.path.join(tree, 'core'),
                 '-I' + tree, '-I' + os.path.join(tree, 'ported'), '-I' + os.path.dirname(f), '-w',
                 '-ferror-limit=0', '-DBX_ON_PP'] + sysargs
         jobs.append((os.path.abspath(f), tree, args, names))

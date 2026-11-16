@@ -5,9 +5,9 @@
 #   cov1/oracle_cov         the stock oracle.c linked with the same instrumented objects
 #                           (LLVM_PROFILE_FILE -> llvm-cov line/branch report)
 # GROUP (default unknown) = gen/<GROUP>/ subsystem directory.
-GC_TREE=$(cd "$(dirname "$0")/../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -eu
-D=$(cd "$(dirname "$0")" && pwd); P=$(cd "$D/../../.." && pwd); ROOT=$(cd "$P/../.." && pwd)
+D=$(cd "$(dirname "$0")" && pwd); P=$(cd "$D/../../.." && pwd); ROOT=$(cd "$P/../../.." && pwd)
 GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gcb-cov1}; GROUP=${GROUP:-unknown}
 B=$GCB/ported; C=$GCB/cov1; mkdir -p "$C/covobj"
 JOBS=$(sysctl -n hw.ncpu 2>/dev/null || echo 8)

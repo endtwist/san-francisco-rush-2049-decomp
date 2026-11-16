@@ -36,8 +36,22 @@ def _has_main(path):
         return False
 
 
+def is_new(tree):
+    """the subsystem layout of docs/133 (runtime/, tests/; no ported/)"""
+    return not os.path.isdir(os.path.join(tree, 'ported')) and os.path.isfile(os.path.join(tree, 'runtime', 'pp_rt.h'))
+
+
+def mk_list(path, var):
+    txt = open(path).read().replace('\\\n', ' ')
+    m = re.search(r'^' + var + r'\s*:?=\s*(.*)$', txt, re.M)
+    return m.group(1).split() if m else []
+
+
 def lib_files(tree):
-    """libgamecore.a: <tree>/<sub>/*.c minus test_*.c and files defining main (gamecore/Makefile)."""
+    """libgamecore.a: <tree>/<sub>/*.c minus test_*.c and files defining main (gamecore/Makefile); in the
+    subsystem layout the checked-in list lib.mk (docs/133)."""
+    if is_new(tree):
+        return [os.path.join(tree, f) for f in mk_list(os.path.join(tree, 'lib.mk'), 'LIB_SRCS')]
     out = []
     for f in sorted(glob.glob(os.path.join(tree, '*', '*.c'))):
         if os.path.basename(f).startswith('test_') or _has_main(f):
@@ -48,6 +62,8 @@ def lib_files(tree):
 
 def merge_manifest(tree, manifest=None, scratch=None):
     """Production port sources (tools/port/merge.py manifest.tsv), re-rooted onto `tree`."""
+    if manifest is None and is_new(tree):
+        manifest = os.path.join(tree, 'runtime', 'manifest.tsv')   # checked in (docs/133)
     if manifest is None:
         scratch = scratch or os.path.join(os.environ.get('TMPDIR', '/tmp'), 'refactor-merge')
         subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'port', 'merge.py'), '--out', scratch],
@@ -59,8 +75,8 @@ def merge_manifest(tree, manifest=None, scratch=None):
         if len(t) < 7 or t[0] == 'addr':
             continue
         rel = t[6]
-        if rel.startswith('gamecore/'):
-            rel = rel[len('gamecore/'):]
+        if rel.startswith(('gamecore/', 'game/')):
+            rel = rel.split('/', 1)[1]
         out.append(os.path.join(tree, rel))
     return out
 
@@ -68,7 +84,9 @@ def merge_manifest(tree, manifest=None, scratch=None):
 def hand_srcs(tree):
     """HAND_SRCS of gamecore/ported/hand/*_adapters.mk (+ race/race.c), expanded."""
     out = [os.path.join(tree, 'race', 'race.c')]
-    for mk in sorted(glob.glob(os.path.join(tree, 'ported', 'hand', '*_adapters.mk'))):
+    mks = glob.glob(os.path.join(tree, '*', '*_adapters.mk')) if is_new(tree) else \
+        glob.glob(os.path.join(tree, 'ported', 'hand', '*_adapters.mk'))
+    for mk in sorted(mks, key=os.path.basename):
         for line in open(mk):
             line = line.split('#')[0].strip()
             if not line.startswith('HAND_SRCS'):
@@ -88,6 +106,14 @@ def hand_srcs(tree):
 
 
 def ported_rt(tree):
+    if is_new(tree):
+        p = os.path.join(tree, 'runtime')
+        fs = [os.path.join(p, 'pp_registry.c'), os.path.join(p, 'pp_fallback_stub.c'),
+              os.path.join(p, 'shims', 'shims.c'), os.path.join(p, 'shims', 'pp_shim_fallback.c')]
+        fs += sorted(glob.glob(os.path.join(p, 'shims', 'gen', '*.c')))
+        fs += sorted(glob.glob(os.path.join(tree, '*', '*_adapters.c')) + [os.path.join(p, 'hand_adapters.c')],
+                     key=os.path.basename)
+        return [f for f in fs if os.path.exists(f)]
     p = os.path.join(tree, 'ported')
     fs = [os.path.join(p, 'rt', 'pp_registry.c'), os.path.join(p, 'rt', 'pp_fallback_stub.c'),
           os.path.join(p, 'shims', 'shims.c'), os.path.join(p, 'shims', 'pp_shim_fallback.c')]
@@ -122,6 +148,12 @@ def all_files(tree):
 
 def subsystem(tree, path):
     rel = os.path.relpath(path, tree).split(os.sep)
+    if is_new(tree):   # the subsystem layout (docs/133): the top directory (audio/musyx for the MusyX library)
+        if rel[:2] == ['audio', 'musyx'] and len(rel) > 2:
+            return 'audio/musyx'
+        if rel[0] == 'tests' and len(rel) > 2:
+            return 'tests/' + rel[1]
+        return rel[0] if len(rel) > 1 else '(top)'
     if rel[0] == 'ported' and len(rel) > 2 and rel[1] == 'gen':
         return 'ported/' + rel[2] if len(rel) > 3 else 'ported/registry'
     if rel[0] == 'ported' and len(rel) == 3 and rel[1] == 'overrides':

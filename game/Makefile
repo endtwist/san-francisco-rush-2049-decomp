@@ -8,10 +8,8 @@
 #                      (integration hazard: two subsystems defining one name)
 #   make clean
 #
-# Library sources: gamecore/<subsystem>/*.c, EXCLUDING
-#   - test_*.c                       (test drivers)
-#   - any file that defines main()   (harnesses/tools; detected by grep)
-#   - subdirectories (tools/, harness/, upstream/ ...) — one level only
+# Library sources: lib.mk (the hand-written subsystem sources; it was the glob <subsystem>/*.c minus test_*.c
+# and files that define main(), docs/133). The ported functions: runtime/Makefile.
 # Build outputs go outside the source tree (the repo root is shared by
 # parallel workstreams): BUILD defaults to $TMPDIR/game-build/lib.
 
@@ -26,10 +24,10 @@ CSTD   ?= -std=c11
 CFLAGS ?= -O2 -Wall -Wextra -Wno-unused-parameter -Wno-unused-but-set-variable
 CFLAGS += $(CSTD) -ffp-contract=off -I$(ROOT) -I$(ROOT)/core
 
-ALL_C  := $(sort $(wildcard $(ROOT)/*/*.c))
-NOTEST := $(filter-out $(ROOT)/%/test_%.c,$(foreach f,$(ALL_C),$(if $(filter test_%,$(notdir $(f))),,$(f))))
-HASMAIN := $(if $(NOTEST),$(shell grep -lE '^[[:space:]]*int[[:space:]]+main[[:space:]]*[[:punct:]]' $(NOTEST)),)
-SRCS   := $(filter-out $(HASMAIN),$(NOTEST))
+# the library's sources: lib.mk (LIB_SRCS, tree-relative). The subsystem directories also hold the ported
+# functions (runtime/Makefile builds those into libgamecore_ported.a), so this is a list, not a glob (docs/133).
+include $(ROOT)/lib.mk
+SRCS   := $(addprefix $(ROOT)/,$(LIB_SRCS))
 OBJS   := $(patsubst $(ROOT)/%.c,$(BUILD)/obj/%.o,$(SRCS))
 LIB    := $(BUILD)/libgamecore.a
 

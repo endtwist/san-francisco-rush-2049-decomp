@@ -16,6 +16,8 @@ let gcTree = ProcessInfo.processInfo.environment["GC_TREE"].flatMap { $0.isEmpty
 let gamecore = URL(fileURLWithPath: gcTree.hasPrefix("/") ? gcTree : pkgDir + "/../" + gcTree).standardizedFileURL.path
 let gcTreeName = URL(fileURLWithPath: gamecore).lastPathComponent
 let gcLibDir = pkgDir + (gcTreeName == "gamecore" ? "/.gamecore" : "/.gamecore-" + gcTreeName)
+// the runtime headers (pp_rt.h): ported/rt in the porting-era layout, runtime/ in the subsystem layout (docs/133)
+let gcRuntime = FileManager.default.fileExists(atPath: gamecore + "/ported/rt/pp_rt.h") ? gamecore + "/ported/rt" : gamecore + "/runtime"
 
 let package = Package(
     name: "Rush2049",
@@ -36,7 +38,7 @@ let package = Package(
             cSettings: [
                 .unsafeFlags([
                     "-std=gnu11", "-ffp-contract=off", "-fwrapv", "-fno-strict-aliasing", "-w",
-                    "-I", gamecore, "-I", gamecore + "/core", "-I", gamecore + "/ported/rt",
+                    "-I", gamecore, "-I", gamecore + "/core", "-I", gcRuntime,
                 ])
             ],
             linkerSettings: [

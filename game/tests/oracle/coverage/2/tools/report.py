@@ -17,7 +17,7 @@ import json, os
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__)); COV = os.path.dirname(HERE)
-ROOT = os.path.abspath(os.path.join(COV, '../../../..'))
+ROOT = os.path.abspath(os.path.join(COV, '../../../../..'))
 P = os.path.join(ROOT, 'game/ported')
 B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')), 'ported')
 C2 = os.path.join(B, 'cov2')

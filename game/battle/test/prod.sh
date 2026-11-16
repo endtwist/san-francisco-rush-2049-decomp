@@ -17,16 +17,17 @@ GC="$HERE/.."
 GCB="${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}"
 W2B="ui loop vehicle world"
 [ "$1" = "--nowave2" ] && W2B=""
-make -s -C "$GC/ported" lib GC_BUILD_DIR="$GCB" >/dev/null
+make -s -C "$GC/runtime" lib GC_BUILD_DIR="$GCB" >/dev/null
 OUT="$GCB/battle-prod"; mkdir -p "$OUT/w2"
-CF="-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$GC/ported/rt -I$GC/core -I$GC"
-cc $CF -c "$GC/ported/hand/battle_adapters.c" -o "$OUT/battle_adapters.o"
+CF="-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$GC/runtime -I$GC/core -I$GC"
+cc $CF -c "$GC/battle/battle_adapters.c" -o "$OUT/battle_adapters.o"
 # pending-merge table
 PEND="$OUT/w2_pending.c"; OBJS=""
 { echo '#include "pp_rt.h"'; } > "$PEND"
 LIST=""; NAMES=""
 for b in $W2B; do
-  for f in "$GC/wave2/$b/gen/"*.c; do
+  # the batch's former gen/*.c, now in their subsystem directories (tools/refactor/layout.py; docs/133)
+  for f in $(python3 "$GC/../tools/refactor/layout.py" glob "$GC" "wave2/$b/gen/*.c"); do
     n=$(basename "$f" .c); [ "$n" = registry ] && continue
     sym=$(grep -oE "^const PPPortInfo pp_info_[A-Za-z0-9_]+" "$f" | head -1 | sed 's/const PPPortInfo //')
     [ -z "$sym" ] && continue

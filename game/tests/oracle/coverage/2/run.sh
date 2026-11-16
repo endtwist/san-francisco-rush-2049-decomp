@@ -20,7 +20,7 @@
 # Exit 1 on any FAIL not in known_failures2.txt (steps 1 and 2).
 #   env: GC_BUILD_DIR (default $TMPDIR/game-build), COV=1 also line coverage
 #        (instrumented build in GC_COV_BUILD_DIR, see README.md)
-GC_TREE=$(cd "$(dirname "$0")/../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../../.." && pwd)
@@ -28,7 +28,7 @@ GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 export GC_BUILD_DIR=$GCB
 B="$GCB/ported"
 rc=0
-make -s -C "$ROOT/game/ported" BUILD="$B" -j8 oracle >/dev/null || { echo "FAIL coverage/2: oracle build"; exit 1; }
+make -s -C "$ROOT/game/runtime" BUILD="$B" -j8 oracle >/dev/null || { echo "FAIL coverage/2: oracle build"; exit 1; }
 "$D/tools/oracle2/build.sh" "$B" >/dev/null || { echo "FAIL coverage/2: oracle2 build"; exit 1; }
 python3 "$D/tools/variants.py" || exit 1
 
@@ -46,8 +46,8 @@ python3 "$D/tools/run_oracle2.py" --o2 $ALL || exit 1
 gate "$B/cov2/report_plain_o2.tsv" oracle2
 if [ -s "$D/cases_pert_findings.txt" ]; then
   echo "== findings (informational): perturbed states where C != ROM =="
-  ROOT="$ROOT" "$B/cov2/oracle2/oracle2" "$D/cases_pert_findings.txt" -a "$ROOT/game/ported/test/ipa_maps.txt" \
-    -k "$ROOT/game/ported/known_failures.txt" -q -K \
+  ROOT="$ROOT" "$B/cov2/oracle2/oracle2" "$D/cases_pert_findings.txt" -a "$ROOT/game/tests/oracle/test/ipa_maps.txt" \
+    -k "$ROOT/game/tests/oracle/known_failures.txt" -q -K \
     | grep -E '^(FAIL|PASS) ' | sed 's/^/  /'
 fi
 if [ "${COV:-0}" = 1 ]; then

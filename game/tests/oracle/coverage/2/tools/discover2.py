@@ -20,7 +20,7 @@ import concurrent.futures, glob, gzip, hashlib, json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COV = os.path.dirname(HERE)
-ROOT = os.path.abspath(os.path.join(COV, '../../../..'))
+ROOT = os.path.abspath(os.path.join(COV, '../../../../..'))
 PORTED = os.path.join(ROOT, 'game/ported')
 M64 = os.environ.get('M64CTL', '/tmp/m64ctl')
 BUILD = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')), 'ported')

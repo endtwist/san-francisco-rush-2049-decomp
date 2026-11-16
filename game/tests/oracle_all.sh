@@ -10,7 +10,7 @@ GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 export GC_BUILD_DIR="$GCB"
 mkdir -p "$GCB/logs"
 rc=0
-for t in "$here"/*/test.sh; do
+for t in "$here"/oracle_*/test.sh; do   # the batch oracles (tests/oracle_<batch>; docs/133)
   b=$(basename "$(dirname "$t")")
   log="$GCB/logs/wave2-$b.log"
   if sh "$t" >"$log" 2>&1; then

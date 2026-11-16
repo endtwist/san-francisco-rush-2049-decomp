@@ -10,7 +10,7 @@
 # (whose anchors no longer exist) is gone; held-back ports are not registered
 # (tools/port/data/holdback.txt keeps them out of every oracle).
 #   build.sh [PORTED_BUILD_DIR] [extra cc flags...]  -> PORTED_BUILD_DIR/cov2/oracle2/oracle2
-GC_TREE=$(cd "$(dirname "$0")/../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -eu
 H=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$H/../../../.." && pwd)            # gamecore/ported

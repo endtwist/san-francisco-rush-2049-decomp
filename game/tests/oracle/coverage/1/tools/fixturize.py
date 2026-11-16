@@ -9,7 +9,7 @@ fixtures/SOURCES.txt records origin path + sha256 (de-swapped) of each copy."""
 import gzip, hashlib, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 C1 = os.path.abspath(os.path.join(HERE, '..'))
-ROOT = os.path.abspath(os.path.join(C1, '../../../..'))
+ROOT = os.path.abspath(os.path.join(C1, '../../../../..'))
 FX = os.path.join(C1, 'fixtures'); os.makedirs(FX, exist_ok=True)
 GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gcb-cov1'))
 PATCHED = os.path.realpath(os.path.join(GCB, 'cov1', 'patched'))

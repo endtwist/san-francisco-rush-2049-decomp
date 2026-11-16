@@ -7,13 +7,14 @@
 # Sources: sources.mk (tools/port2/musyx/finalize.py).
 HERE    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 GC      := $(abspath $(HERE)/../..)
-RT      := $(GC)/ported/rt
+RT      := $(GC)/runtime
 TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
 GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/game-build)
 BUILD   ?= $(GCB)/wave2-musyx/test
 CC      ?= cc
 PP_CFLAGS := -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$(RT) -I$(GC)/core -I$(GC)
 HOST_CFLAGS := -O2 -std=c11 -ffp-contract=off -w -I$(RT) -I$(GC)/core -I$(GC)
+# W2_SRCS: tree-relative (the batch's ports live in their subsystem directories; docs/133)
 include $(HERE)/sources.mk
 OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(W2_SRCS))
 VAL  := $(BUILD)/obj/rt/oracle_w2.o $(BUILD)/rt/mipsi.o $(BUILD)/rt/pp_registry.o $(BUILD)/rt/pp_fallback_rom.o \
@@ -21,7 +22,10 @@ VAL  := $(BUILD)/obj/rt/oracle_w2.o $(BUILD)/rt/mipsi.o $(BUILD)/rt/pp_registry.
 .PHONY: oracle lib clean
 oracle: $(BUILD)/oracle
 lib: $(BUILD)/libgamecore_w2_musyx.a
-$(BUILD)/obj/%.o: $(HERE)/%.c $(RT)/pp_rt.h
+$(OBJS): $(BUILD)/obj/%.o: $(GC)/%.c $(RT)/pp_rt.h
+	@mkdir -p $(dir $@)
+	@$(CC) $(PP_CFLAGS) -c $< -o $@
+$(BUILD)/obj/rt/%.o: $(HERE)/rt/%.c $(RT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
 $(BUILD)/rt/%.o: $(RT)/%.c $(RT)/pp_rt.h
@@ -42,4 +46,4 @@ clean:
 # production registry (docs/071). Same set as the `lib` archive.
 .PHONY: list-ports
 list-ports:
-	@:$(foreach f,$(filter-out registry.c,$(W2_SRCS)),$(info $(HERE)/$(f)))
+	@:$(foreach f,$(filter-out %/registry.c,$(W2_SRCS)),$(info $(GC)/$(f)))

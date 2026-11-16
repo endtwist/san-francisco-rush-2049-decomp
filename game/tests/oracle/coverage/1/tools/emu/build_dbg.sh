@@ -2,7 +2,7 @@
 # coverage/1/tools/emu/build_dbg.sh — build the function-entry capture emulator (cov1cap: copy of the
 # wave-2 agent's w2cap) into /tmp/m64-cov1/dbg with its own copy of the debugger-enabled mupen64plus core.
 # Never touches /tmp/m64ctl. One instance at a time (run_dbg.sh).
-GC_TREE=$(cd "$(dirname "$0")/../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 H=$(cd "$(dirname "$0")" && pwd); O=/tmp/m64-cov1/dbg
 mkdir -p $O/cfg $O/cap

@@ -3,7 +3,7 @@
 # builds the production library + stubscan + regcheck in $GC_BUILD_DIR/ported,
 # runs tools/port/stubs.py over every real dump and rewrites STUBS.md
 # (--check: write only into the build dir).
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../.." && pwd)

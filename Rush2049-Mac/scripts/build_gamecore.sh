@@ -37,7 +37,7 @@ done
 # gamecore units that run on the ported runtime (render/rdl_live.c, audio/...)
 # include pp_rt.h: give libgamecore the runtime include dir (CSTD is the one
 # Makefile variable that is appended to CFLAGS and may be set from here)
-make -s -C "$GC" BUILD="$B/lib" CSTD="-std=gnu11 -I$GC/ported/rt -I$GC/ported" -j$J lib >/dev/null 2>"$B/app/make_lib.log" || { cat "$B/app/make_lib.log"; exit 1; }
+make -s -C "$GC" BUILD="$B/lib" CSTD="-std=gnu11 $GC_RT_IFLAGS" -j$J lib >/dev/null 2>"$B/app/make_lib.log" || { cat "$B/app/make_lib.log"; exit 1; }
 echo "[gamecore] wave 1 (ported)"
 # ported/Makefile does not track sources an adapter unit #includes from another
 # directory (render_adapters.c -> gamecore/render/rdl_hud.c): drop stale objects
@@ -45,7 +45,7 @@ for pair in render:render/rdl_hud.c; do
   k=${pair%%:*}; src=$GC/${pair#*:}; o="$B/ported/obj/hand/${k}_adapters.o"
   [ -f "$o" ] && [ "$src" -nt "$o" ] && rm -f "$o"
 done
-make -s -C "$GC/ported" -j$J lib >/dev/null 2>"$B/app/make_ported.log" || { cat "$B/app/make_ported.log"; exit 1; }
+make -s -C "$GC_PROD" -j$J lib >/dev/null 2>"$B/app/make_ported.log" || { cat "$B/app/make_ported.log"; exit 1; }
 
 # wave 2: since the merge pass (docs/071) the production libgamecore_ported.a
 # carries the ONE merged registry (wave 1 + every wave-2 batch's PASS set,

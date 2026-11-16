@@ -27,11 +27,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
 GCN = os.path.basename(os.path.normpath(GCT))
+import sys   # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import layout   # noqa: E402  the tree's layout (docs/133)
 
 
 def main():
     rows = {}
-    man = json.load(open(os.path.join(GCT, 'ported/gen/manifest.json')))['functions']
+    man = json.load(open(layout.path(GCT, 'ported/gen/manifest.json')))['functions']
     for n, r in man.items():
         rows.setdefault(int(r['addr'], 16), (r['size'], n, r.get('subsystem', '?'), 'game'))
     ft = json.load(open(os.path.join(HERE, 'data/functable.json')))
@@ -44,8 +47,8 @@ def main():
             rows.setdefault(int(r['addr'], 16), (r['size'], r['name'], r.get('subsystem') or '?', r.get('image', '?')))
     hdr = 0
     for b in BATCHES:
-        for p in sorted(glob.glob(os.path.join(GCT, 'wave2', b, 'gen', '*.c')) +
-                        glob.glob(os.path.join(GCT, 'wave2', b, 'overrides', '*.c'))):
+        for p in sorted(layout.glob(GCT, 'wave2/%s/gen/*.c' % b) +
+                        layout.glob(GCT, 'wave2/%s/overrides/*.c' % b)):
             with open(p) as f:
                 m = HDR.search(f.read(4096))
             if m and int(m.group(3)) > 0 and int(m.group(2), 16) not in rows:

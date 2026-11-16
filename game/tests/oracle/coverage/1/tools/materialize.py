@@ -8,7 +8,7 @@ REF (ROM in mipsi) and CAND (port) both start from it."""
 import gzip, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 C1 = os.path.abspath(os.path.join(HERE, '..'))
-ROOT = os.path.abspath(os.path.join(C1, '../../../..'))
+ROOT = os.path.abspath(os.path.join(C1, '../../../../..'))
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 def load(p):
     d = gzip.open(p).read() if p.endswith('.gz') else open(p, 'rb').read()

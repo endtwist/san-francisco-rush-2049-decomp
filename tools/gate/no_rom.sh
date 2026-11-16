@@ -95,7 +95,7 @@ else bad "loader closure: $(tail -1 "$LOG/closure.txt") (see $LOG/closure.txt)";
 
 # ---- 2. boot gate, sandboxed ------------------------------------------------------
 # build outside (compilers), run inside
-make -s -C "$GC/ported" lib GC_BUILD_DIR="$GC_BUILD_DIR" >/dev/null 2>"$LOG/build_ported.txt"
+make -s -C "$GC_PROD" lib GC_BUILD_DIR="$GC_BUILD_DIR" >/dev/null 2>"$LOG/build_ported.txt"
 sbx env RUSH_CARTLOG="$LOG/cart_modes.log" RUSH_GUARD_CODE=1 "$ROOT/tools/playable/run" --resources "$RES" --modes > "$LOG/modes_table.txt" 2>"$LOG/modes.err"
 cp -r "$GC_BUILD_DIR/playable/modes" "$LOG/modes_logs" 2>/dev/null
 if python3 - "$ROOT/dumps/romfree/modes_table_start.txt" "$LOG/modes_table.txt" > "$LOG/boot_gate.txt" 2>&1 <<'PY'

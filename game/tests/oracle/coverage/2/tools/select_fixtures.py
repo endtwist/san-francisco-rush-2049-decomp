@@ -12,7 +12,7 @@ test.sh), so the selection stands on its own.
 import gzip, hashlib, json, os, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); COV = os.path.dirname(HERE)
-ROOT = os.path.abspath(os.path.join(COV, '../../../..'))
+ROOT = os.path.abspath(os.path.join(COV, '../../../../..'))
 B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')), 'ported')
 sys.path.insert(0, HERE)
 import discover2  # noqa

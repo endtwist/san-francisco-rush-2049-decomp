@@ -4,7 +4,7 @@ words) of game functions inside one RDRAM dump, mapped to the containing functio
 of every image (functions.csv; ovl ranges only when the bytes look like code)."""
 import bisect, csv, gzip, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, '../../../../..'))
+ROOT = os.path.abspath(os.path.join(HERE, '../../../../../..'))
 rows = list(csv.DictReader(open(os.path.join(ROOT, 'tools/plan/inventory/functions.csv'))))
 def load(p):
     d = gzip.open(p).read() if p.endswith('.gz') else open(p, 'rb').read()

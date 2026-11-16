@@ -31,10 +31,11 @@
 #      (rt/mipsi.c watchdog, default 60, 0 = off; docs/059 sec. 15).
 #      M64CTL (default $ROOT/dumps/m64ctl, else /tmp/m64ctl), W2CAP locate the big emulator dumps.
 #      GC_BUILD_DIR (default $TMPDIR/game-build) for build outputs.
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
-ROOT=$(cd "$D/../.." && pwd)
+ROOT=$(cd "$D/../../.." && pwd)
+P="$GC_TREE/runtime"   # the production port library and the wave-1 validation builds (runtime/Makefile, docs/133)
 GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 export GC_BUILD_DIR="$GCB"
@@ -45,23 +46,23 @@ JOBS=${JOBS:-$NCPU}
 MUT=0
 for a in "$@"; do case "$a" in --mutation) MUT=1;; *) echo "usage: test.sh [--mutation]"; exit 2;; esac; done
 
-if [ ! -f "$D/gen/sources.mk" ] || [ ! -f "$D/gen/registry.c" ]; then
-  echo "FAIL ported: gen/ missing — run tools/port/regen.sh"; exit 1
+if [ ! -f "$D/sources.mk" ] || [ ! -f "$D/registry.c" ]; then
+  echo "FAIL ported: tests/oracle/sources.mk or registry.c missing"; exit 1
 fi
 
 echo "== build (production lib + smoke test) =="
-if ! make -s -C "$D" -j"$NCPU" BUILD="$B" lib >"$B/build.log" 2>&1; then
+if ! make -s -C "$P" -j"$NCPU" BUILD="$B" lib >"$B/build.log" 2>&1; then
   tail -30 "$B/build.log"; echo "FAIL ported: production library build failed ($B/build.log)"; exit 1
 fi
 tail -1 "$B/build.log"
 if nm "$B/libgamecore_ported.a" 2>/dev/null | grep -q 'mipsi_'; then
   echo "FAIL ported: production library references mipsi (ROM fallback leaked into production)"; exit 1
 fi
-if ! make -s -C "$D" BUILD="$B" prodcheck 2>&1 | tee "$B/prodcheck.log" | grep -v '^STUB:'; then :; fi
+if ! make -s -C "$P" BUILD="$B" prodcheck 2>&1 | tee "$B/prodcheck.log" | grep -v '^STUB:'; then :; fi
 grep -q '^PASS ported production smoke test' "$B/prodcheck.log" || { echo "FAIL ported: production smoke test"; exit 1; }
 echo "== registry conflict check (docs/071: merged registry, hand lanes, call signatures, IPA maps) =="
-grep -E '^merge:' "$B/merge/merge.log"
-make -s -C "$D" BUILD="$B" regcheck >"$B/regcheck_make.log" 2>&1; rcr=$?
+grep -E '^merge:' "$P/merge.log"
+make -s -C "$P" BUILD="$B" regcheck >"$B/regcheck_make.log" 2>&1; rcr=$?
 grep -E '^(PASS|ERROR|regcheck)' "$B/regcheck_make.log"
 [ $rcr -eq 0 ] || { echo "FAIL ported: registry conflict check (log: $B/regcheck_make.log)"; exit 1; }
 
@@ -75,14 +76,14 @@ python3 "$ROOT/tools/port/rename.py" --check >"$B/rename_check.log" 2>&1 || { ca
 tail -1 "$B/rename_check.log"
 
 echo "== per-case C-side watchdog (rt/mipsi.c, PP_CASE_SECONDS; docs/059 sec. 15) =="
-if ! cc -O2 -std=gnu11 -fwrapv -I"$D/rt" -o "$B/wd_selftest" "$D/test/wd_selftest.c" "$D/rt/mipsi.c" -lm >"$B/wd_selftest.log" 2>&1 \
+if ! cc -O2 -std=gnu11 -fwrapv -I"$P" -o "$B/wd_selftest" "$D/test/wd_selftest.c" "$P/mipsi.c" -lm >"$B/wd_selftest.log" 2>&1 \
    || ! "$B/wd_selftest" >>"$B/wd_selftest.log" 2>&1; then
   cat "$B/wd_selftest.log"; echo "FAIL ported: watchdog self-test"; exit 1
 fi
 grep -E '^(PASS|FAIL)' "$B/wd_selftest.log"
 
 echo "== build (validation oracle) =="
-if ! make -s -C "$D" -j"$NCPU" BUILD="$B" oracle >"$B/build_oracle.log" 2>&1; then
+if ! make -s -C "$P" -j"$NCPU" BUILD="$B" oracle >"$B/build_oracle.log" 2>&1; then
   tail -30 "$B/build_oracle.log"; echo "FAIL ported: oracle build failed ($B/build_oracle.log)"; exit 1
 fi
 
@@ -121,7 +122,7 @@ cat "$B"/shard*.log >"$B/oracle.log"
 grep -E '^(FAIL|KFAIL|XPASS|XCHECK|XFAILCASE|XFAIL-TAG) ' "$B/oracle.log" | grep -v ' ported oracle' | sort -k2,2
 rc=0
 for r in "$B"/shard*.rc; do [ "$(cat "$r")" = 0 ] || rc=1; done
-awk -F'\t' -v total="$(grep -c '^    &pp_info_' "$D/gen/registry.c")" 'NR > 1 { v[$4]++; dp += $5; dt += $6; inv += $12; sk += $26 }
+awk -F'\t' -v total="$(grep -c '^    &pp_info_' "$D/registry.c")" 'NR > 1 { v[$4]++; dp += $5; dt += $6; inv += $12; sk += $26 }
   END { printf "functions: %d ported | %d PASS with ROM-written bytes (V1+; %d XPASS) | %d FAIL | %d KFAIL (known) | %d VACUOUS (not counted) | %d UNTESTED | V1+ %d/%d = %.1f%% (headline VALIDATED = V2+: see the project table below)\n",
           total, v["PASS"] + v["XPASS"], v["XPASS"], v["FAIL"], v["KFAIL"], v["VACUOUS"], total - v["PASS"] - v["XPASS"] - v["FAIL"] - v["KFAIL"] - v["VACUOUS"], v["PASS"] + v["XPASS"], total, 100.0 * (v["PASS"] + v["XPASS"]) / total;
         printf "differentials: %d pass, %d fail, %d invalid (REF faulted); %d case lines skipped (dump missing)\n", dp, dt - dp, inv, sk }' "$B/report.tsv"

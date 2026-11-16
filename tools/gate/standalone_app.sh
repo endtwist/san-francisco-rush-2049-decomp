@@ -14,7 +14,7 @@ BIN="$OUT/standalone_app"
 NEED=0; [ -x "$BIN" ] || NEED=1
 for s in "$HERE/standalone_app.c" "$APP/Sources/GameCoreBridge/gcb.c" "$APP/Sources/GameCoreBridge/include/gcb.h" "$APP/$(gc_tree_default .gamecore)/libgamecore_app.a"; do [ "$s" -nt "$BIN" ] && NEED=1; done
 if [ $NEED = 1 ]; then
-  cc -O2 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I "$APP/Sources/GameCoreBridge/include" -I "$GC" -I "$GC/core" -I "$GC/ported/rt" \
+  cc -O2 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I "$APP/Sources/GameCoreBridge/include" -I "$GC" -I "$GC/core" -I "$GC_RT" \
      -o "$BIN" "$HERE/standalone_app.c" "$APP/Sources/GameCoreBridge/gcb.c" -L "$APP/$(gc_tree_default .gamecore)" -lgamecore_app -lz -lm -lpthread
 fi
 RES="${RUSH_RESOURCES:-$APP/Resources}"

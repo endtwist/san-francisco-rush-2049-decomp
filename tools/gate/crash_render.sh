@@ -28,7 +28,7 @@ PY
   SRC="$B/gcb_objects.c"
 fi
 [ -f "$B/libgamecore_app.a" ] || { echo "no $B/libgamecore_app.a (run tools/gate/crash_compare.sh once)"; exit 1; }
-cc -O2 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I "$APP/Sources/GameCoreBridge/include" -I "$GC" -I "$GC/core" -I "$GC/ported/rt" \
+cc -O2 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I "$APP/Sources/GameCoreBridge/include" -I "$GC" -I "$GC/core" -I "$GC_RT" \
    -o "$B/crash_drive_$OBJ" "$HERE/crash_drive.c" "$SRC" "$B/libgamecore_app.a" -lz -lm -lpthread
 [ -x "$B/rhle_render" ] || GC_BUILD_DIR="$B" sh "$ROOT/tools/render/build_viewer.sh" >/dev/null
 PP_STUB_QUIET=1 "$B/crash_drive_$OBJ" --resources "${RUSH_RESOURCES:-$APP/Resources}" --drop 29 --nogas --steer 99999 --ticks 600 --shots "$SHOTS" 2>/dev/null

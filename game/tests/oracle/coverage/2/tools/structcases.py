@@ -24,7 +24,7 @@ import bisect, glob, gzip, os, struct
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COV = os.path.dirname(HERE)
-ROOT = os.path.abspath(os.path.join(COV, '../../../..'))
+ROOT = os.path.abspath(os.path.join(COV, '../../../../..'))
 DUMPS = ['gamecore/battle/fixtures/race_t1.bin.gz', 'gamecore/battle/fixtures/battle_start.bin.gz',
          'gamecore/frontend/fixtures/mainmenu.bin.gz'] + \
     sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(COV, 'fixtures', '*.bin.gz')))

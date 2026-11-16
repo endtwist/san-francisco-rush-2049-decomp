@@ -2,7 +2,7 @@
 """untested.py REPORT.tsv — list unknown-group functions with verdict, sig, size,
 static callers (prototype callgraph) and their verdicts."""
 import json, os, re, sys, glob
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../..'))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../../..'))
 P = os.path.join(ROOT, 'game/ported')
 man = json.load(open(os.path.join(P, 'gen/manifest.json')))['functions']
 cg = json.load(open(os.path.join(ROOT, 'tools/plan/port_proto/callgraph.json')))

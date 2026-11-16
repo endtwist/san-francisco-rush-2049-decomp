@@ -49,6 +49,8 @@ ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
 GCN = os.path.basename(os.path.normpath(GCT))
 GC = GCT
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import layout   # noqa: E402  the tree's layout (docs/133)
 CALL_RE = re.compile(r'pp_call(?:_([vifdl]))?\(\s*(0x[0-9A-Fa-f]+)u?\s*,\s*"([a-zA-Z]*)"', re.S)
 INC_RE = re.compile(r'^\s*#\s*include\s+"([^"]+\.c)"', re.M)
 
@@ -64,8 +66,8 @@ def load_dispatch(path):
 def sources(mk):
     txt = open(mk).read().replace('\\\n', ' ')
     m = re.search(r'^PP_PROD_SRCS\s*:=\s*(.*)$', txt, re.M)
-    srcs = m.group(1).split() if m else []
-    srcs += sorted(glob.glob(os.path.join(GC, 'ported', 'hand', '*.c')))
+    srcs = [s if os.path.isabs(s) else os.path.join(GC, s) for s in (m.group(1).split() if m else [])]   # runtime/ports.mk: tree-relative
+    srcs += sorted(layout.glob(GC, 'ported/hand/*.c'))
     for d in ('race', 'physics', 'ai'):   # hand-port sources (HAND_SRCS) of the adapter lanes
         srcs += [f for f in sorted(glob.glob(os.path.join(GC, d, '*.c'))) if not os.path.basename(f).startswith('test_')]
     seen, out = set(), []
@@ -144,7 +146,7 @@ def ipa_files():
             'physics/test/ipa_maps*.txt', '*/test/ipa_maps*.txt']
     out = []
     for p in pats:
-        out += glob.glob(os.path.join(GCT, p))
+        out += layout.glob(GCT, p) if p.startswith(('ported/', 'wave2/')) else glob.glob(os.path.join(GCT, p))
     return sorted(set(out))
 
 
@@ -315,7 +317,7 @@ def main():
     # informational: the same fewer-arguments class in wave-2 files outside production
     # (shadowed candidates, unvalidated/): printed, never an error
     prod = set(files)
-    other = sorted(f for f in (glob.glob(os.path.join(GC, 'wave2', '*', d, '*.c')) for d in ('gen', 'overrides', 'unvalidated'))
+    other = sorted(f for f in (layout.glob(GC, 'wave2/*/%s/*.c' % d) for d in ('gen', 'overrides', 'unvalidated'))
                    for f in f if os.path.abspath(f) not in prod)
     nnote = 0
     for f in other:

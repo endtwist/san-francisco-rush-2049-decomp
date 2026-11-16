@@ -5,7 +5,7 @@ OUTDIR/<sha12>.tsv per dump + OUTDIR/index.json {sha12: path}. Keeps ok=0
 roots (discover.py drops them)."""
 import concurrent.futures, gzip, hashlib, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, '../../../../..'))
+ROOT = os.path.abspath(os.path.join(HERE, '../../../../../..'))
 B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gcb-cov1')), 'ported')
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 table = json.load(open(os.path.join(ROOT, 'tools/port/data/functable.json')))

@@ -40,7 +40,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
 GCN = os.path.basename(os.path.normpath(GCT))
-P = os.path.join(GCT, 'ported')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import layout   # noqa: E402  the tree's layout (docs/133): every ported/ path goes through layout.path / glob
+L = lambda rel: layout.path(GCT, 'ported/' + rel)
 CHECK = '--check' in sys.argv
 DRY = '--dry' in sys.argv or CHECK
 # port.py / gen_all.py inputs keyed by the decomp symbol: never renamed
@@ -74,7 +76,7 @@ def main():
     addrs = {s: a for p, a, s, n, ev in N.load('wave1')}
     # 1. port sources
     for s, n in rows:
-        for src in glob.glob(os.path.join(P, 'gen', '*', s + '.c')) + glob.glob(os.path.join(P, 'overrides', s + '.c')):
+        for src in layout.glob(GCT, 'ported/gen/*/' + s + '.c') + layout.glob(GCT, 'ported/overrides/' + s + '.c'):
             dst = os.path.join(os.path.dirname(src), n + '.c')
             put(dst, N.canon(open(src).read(), s, n))
             changed.append('rm ' + os.path.relpath(src, ROOT))
@@ -94,7 +96,7 @@ def main():
             t[s]['name'] = n
     put(ft, json.dumps(t, indent=1, sort_keys=True) + ('\n' if raw.endswith('\n') else ''))
     # 2b. gen/manifest.json: keyed by the name, "symbol" = the decomp symbol, "file" = the renamed port
-    mf = os.path.join(P, 'gen', 'manifest.json')
+    mf = L('gen/manifest.json')
     if os.path.exists(mf):
         raw = open(mf).read()
         m = json.loads(raw)
@@ -110,19 +112,19 @@ def main():
             if raw == json.dumps(json.loads(raw), indent=1, sort_keys=True) + ('\n' if raw.endswith('\n') else '')
             else json.dumps(m, indent=1) + ('\n' if raw.endswith('\n') else ''))
     # 3. registry, build list, fninfo, data/case/map files, JSON/TSV evidence
-    files = [os.path.join(P, 'gen', f) for f in ('registry.c', 'sources.mk')]
-    files += [os.path.join(HERE, 'data', 'fninfo.tsv'), os.path.join(P, 'known_failures.txt'),
+    files = [L('gen/' + f) for f in ('registry.c', 'sources.mk')]
+    files += [os.path.join(HERE, 'data', 'fninfo.tsv'), L('known_failures.txt'),
               os.path.join(HERE, 'data', 'mutation', 'wave1.json')]
     files += glob.glob(os.path.join(HERE, 'data', '*.txt'))
-    files += glob.glob(os.path.join(P, 'test', '*.txt')) + glob.glob(os.path.join(P, 'test', '*.json'))
+    files += glob.glob(os.path.join(L('test'), '*.txt')) + glob.glob(os.path.join(L('test'), '*.json'))
     for ext in ('txt', 'json', 'tsv'):
-        files += glob.glob(os.path.join(P, 'coverage', '**', '*.' + ext), recursive=True)
+        files += glob.glob(os.path.join(L('coverage'), '**', '*.' + ext), recursive=True)
     for f in sorted(set(files)):
         if os.path.basename(f) in SYMBOL_KEYED:
             continue
         put(f, sub_all(open(f).read(), rows))
     # 4. registry-name string literals (pp_lookup_name roots) in test/shim C sources
-    for f in glob.glob(os.path.join(P, 'shims', '*.c')) + glob.glob(os.path.join(P, 'test', '*.c')):
+    for f in glob.glob(os.path.join(L('shims'), '*.c')) + glob.glob(os.path.join(L('test'), '*.c')):
         put(f, strlit(open(f).read(), rows))
     for c in changed:
         print(('would change ' if DRY else 'changed ') + c)

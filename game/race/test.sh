@@ -12,8 +12,8 @@ B=${TMPDIR:-/tmp}/gc_race_test.$$
 CC=${CC:-cc}
 # race.c keeps ROM stack frames on the pp_rt shadow stack (race_rank_update):
 # pp_registry.c provides the scratch memory, pp_fallback_stub.c the (unused) call fallback
-PPRT="$D/../ported/rt/pp_registry.c $D/../ported/rt/pp_fallback_stub.c $D/test/pp_empty_registry.c"
-PPINC="-I$D/../core -I$D/.. -I$D/../ported/rt"
+PPRT="$D/../runtime/pp_registry.c $D/../runtime/pp_fallback_stub.c $D/test/pp_empty_registry.c"
+PPINC="-I$D/../core -I$D/.. -I$D/../runtime"
 $CC -std=gnu11 -O2 -ffp-contract=off -Wall -Wextra $PPINC -o "$B" \
     "$D/test_race.c" "$D/race.c" $PPRT "$D/../core/core.c" "$D/../core/os_shim.c" -lm
 set +e
@@ -45,9 +45,9 @@ RACE_HAND_SRCS="$D/race.c $D/branch.c $D/replay.c $D/race_modes.c $D/respawn.c $
 export DUMPS=${DUMPS:-$(cd "$G/.." && pwd)/dumps}
 set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
-    -I"$G" -I"$G/core" -I"$G/ported/rt" -o "$GCB/oracle_hand" \
-    -I"$D/test" "$D/test/oracle_hand.c" "$D/sim_step.c" $RACE_HAND_SRCS "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_rom.c" \
-    "$G/ported/rt/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+    -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_hand" \
+    -I"$D/test" "$D/test/oracle_hand.c" "$D/sim_step.c" $RACE_HAND_SRCS "$G/runtime/pp_registry.c" "$G/runtime/pp_fallback_rom.c" \
+    "$G/runtime/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 set +e
 cat "$D"/test/cases_sim_*.txt "$D"/test/cases_race_*.txt >"$GCB/cases_hand.txt"
 "$GCB/oracle_hand" "$GCB/cases_hand.txt" -c "$GCB/branches_unexecuted.txt" | grep -v '^INVALID'; rc3=${PIPESTATUS[0]}
@@ -76,13 +76,13 @@ fi
 # (tools/gate/first_frame_keys.sh: SKIP without the captures).
 set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
-    -I"$G" -I"$G/core" -I"$G/ported/rt" -o "$GCB/oracle_load" "$D/test/oracle_load.c" "$D/race_load.c" "$D/load_frame.c" \
-    "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_rom.c" "$G/ported/rt/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+    -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_load" "$D/test/oracle_load.c" "$D/race_load.c" "$D/load_frame.c" \
+    "$G/runtime/pp_registry.c" "$G/runtime/pp_fallback_rom.c" "$G/runtime/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 set +e
 cat "$D"/test/cases_load_*.txt >"$GCB/cases_load.txt"
 rc5=0
 if [ -f "$DUMPS/load10/emu/v00_grid.bin.gz" ]; then
-  perl -e 'alarm shift; exec @ARGV' 1800 "$GCB/oracle_load" "$GCB/cases_load.txt" -i "$G/ported/test/ipa_maps.txt" -c "$GCB/branches_unexecuted_load.txt" | grep -v '^INVALID'; rc5=${PIPESTATUS[0]}
+  perl -e 'alarm shift; exec @ARGV' 1800 "$GCB/oracle_load" "$GCB/cases_load.txt" -i "$G/tests/oracle/test/ipa_maps.txt" -c "$GCB/branches_unexecuted_load.txt" | grep -v '^INVALID'; rc5=${PIPESTATUS[0]}
   if [ "${RACE_MUTATION:-0}" = 1 ]; then
     for spec in slots_reset:race_load_slots_reset,spin_gfx_count venue:race_load_venue,vt_req ghosts:race_load_ghosts \
                 cmp_name:race_load_cmp_name cmp_name4:race_load_cmp_name4 slot_release:race_load_slot_release; do

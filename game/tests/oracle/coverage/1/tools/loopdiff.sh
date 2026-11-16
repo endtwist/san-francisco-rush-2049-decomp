@@ -4,9 +4,9 @@
 # Line format: NAME DUMP STOPHEX K [stub=..] [poke=..] [ARG..]   (${ROOT} expanded)
 # COV=1: link with the instrumented GROUP objects of build.sh (llvm-cov profile in
 # $C/loop_prof/). Exit nonzero on any non-PASS.
-GC_TREE=$(cd "$(dirname "$0")/../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
-D=$(cd "$(dirname "$0")" && pwd); C1=$(cd "$D/.." && pwd); P=$(cd "$C1/../.." && pwd); ROOT=$(cd "$P/../.." && pwd)
+D=$(cd "$(dirname "$0")" && pwd); C1=$(cd "$D/.." && pwd); P=$(cd "$C1/../.." && pwd); ROOT=$(cd "$P/../../.." && pwd)
 GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gcb-cov1}; GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B=$GCB/ported; C=$GCB/cov1; mkdir -p "$C"
 make -s -C "$P" BUILD="$B" oracle >/dev/null 2>&1 || { echo "FAIL loopdiff: oracle build"; exit 1; }

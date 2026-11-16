@@ -15,7 +15,7 @@ clobbers the caller-saved set; branch delay slots belong to the branch block.
 import json, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, '../../../../..'))
+ROOT = os.path.abspath(os.path.join(HERE, '../../../../../..'))
 GPR = ['zero', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7',
        's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 't8', 't9', 'k0', 'k1', 'gp', 'sp', 'fp', 'ra']
 CALLER_SAVED = set(range(1, 16)) | {24, 25, 31} | {32 + i for i in range(20)}

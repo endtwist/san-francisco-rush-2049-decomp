@@ -17,7 +17,7 @@ import gzip, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COV = os.path.dirname(HERE)
-ROOT = os.path.abspath(os.path.join(COV, '../../../..'))
+ROOT = os.path.abspath(os.path.join(COV, '../../../../..'))
 B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')), 'ported')
 VARDIR = os.path.join(B, 'cov2', 'variants')
 M64 = os.environ.get('M64CTL', '/tmp/m64ctl')

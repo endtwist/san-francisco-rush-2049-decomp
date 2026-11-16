@@ -17,7 +17,7 @@ Env: COV3_BUILD (default /tmp/m64-cov3/build/ported) holds the survey binary.
 import concurrent.futures, gzip, hashlib, json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, '../../../../..'))
+ROOT = os.path.abspath(os.path.join(HERE, '../../../../../..'))
 BUILD = os.environ.get('COV3_BUILD', '/tmp/m64-cov3/build/ported')
 CACHE = os.environ.get('COV3_CACHE', '/tmp/m64-cov3/survey')
 RAM = 0x800000

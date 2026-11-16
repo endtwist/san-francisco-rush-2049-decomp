@@ -11,6 +11,8 @@
 #   2. G-ram  tools/refactor/gram.py: the runner built from gamecore/ (the frozen reference) and from game/ play
 #             every modes, playthrough and pak session; the 8 MB RDRAM and the scratch region must hash the same
 #             at every field. Required in both phases.
+#             Across the phase-1 step-1 layout move (docs/133) G-obj pairs the units of the two layouts through
+#             tools/refactor/layout_map.tsv by itself (the merge base is in the porting-era layout).
 #   --quick   G-ram on the modes sessions only (a few minutes; for iterating, never for a merge)
 # Env: GRAM_WORK (default $TMPDIR/gram-gate), GOBJ_ARGS / GRAM_ARGS (extra arguments).
 # Exit 0 iff the required gates pass. The ROM oracles and the whole-game gates (game/run_all.sh, docs/121 sec. 4)

@@ -13,7 +13,7 @@
 
 ROOT    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 GC      := $(abspath $(ROOT)/../..)
-PRT     := $(GC)/ported/rt
+PRT     := $(GC)/runtime
 TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
 GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/game-build)
 BUILD   ?= $(GCB)/wave2-vehicle/final
@@ -24,7 +24,8 @@ PP_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w
 PP_CFLAGS += -I$(PRT) -I$(GC)/core -I$(GC)
 COV_CFLAGS ?=
 
-include $(ROOT)/gen/sources.mk
+# W2_SRCS: tree-relative (the batch's ports live in their subsystem directories; docs/133)
+include $(ROOT)/sources.mk
 
 OBJS     := $(patsubst %.c,$(BUILD)/obj/%.o,$(W2_SRCS))
 LIB      := $(BUILD)/libgamecore_w2_vehicle.a
@@ -41,7 +42,7 @@ $(LIB): $(OBJS)
 	@$(AR) rcs $@ $(OBJS)
 	@echo "built $@ ($(words $(OBJS)) objects)"
 
-$(BUILD)/obj/%.o: $(ROOT)/%.c $(PRT)/pp_rt.h
+$(OBJS): $(BUILD)/obj/%.o: $(GC)/%.c $(PRT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) $(COV_CFLAGS) -c $< -o $@
 
@@ -64,4 +65,4 @@ clean:
 # production registry (docs/071). Same set as the `lib` archive.
 .PHONY: list-ports
 list-ports:
-	@for f in $(W2_SRCS); do echo "$(ROOT)/$$f"; done
+	@for f in $(W2_SRCS); do echo "$(GC)/$$f"; done

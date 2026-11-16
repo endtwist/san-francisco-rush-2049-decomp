@@ -1,29 +1,34 @@
-# gamecore/ported/Makefile — builds the mechanically ported functions (docs/058).
+# game/runtime/Makefile — the production port library and the wave-1 validation builds (docs/058, docs/071,
+# docs/133: the subsystem layout; this was gamecore/ported/Makefile).
 #
 #   make            -> $(BUILD)/libgamecore_ported.a   THE PRODUCTION LIBRARY (docs/071):
-#                      ONE merged registry (tools/port/merge.py: wave 1 gen +
-#                      overrides + every wave-2 batch's lib set, one entry per
-#                      ROM address), the hand adapters (pp_hand_install() runs
-#                      from pp_rt_init / the first pp_call) + the hand-port
-#                      sources they need, host shims, loud-stub fallback (no mipsi).
-#                      Consumers also link core.c/os_shim.c + $(SHIM_DEPS).
-#   make regcheck   -> registry conflict check (test/regcheck.c + tools/port/regcheck.py)
-#   make stubscan   -> $(BUILD)/stubscan: production stub inventory on real dumps (STUBS.md)
-#   make oracle     -> $(BUILD)/oracle    VALIDATION: same objects + ROM-in-mipsi
-#                      fallback + hand-port adapters + the differential oracle
+#                      the merged registry (registry_prod.c, one entry per ROM address) and every port it
+#                      registers (ports.mk), the hand adapters (pp_hand_install() runs from pp_rt_init /
+#                      the first pp_call; hand_discovered.c) + the hand-port sources they need, host shims,
+#                      loud-stub fallback (no mipsi). Consumers also link core.c/os_shim.c + $(SHIM_DEPS).
+#   make regcheck   -> registry conflict check (tests/oracle/test/regcheck.c + tools/port/regcheck.py)
+#   make stubscan   -> $(BUILD)/stubscan: production stub inventory on real dumps (tests/oracle/STUBS.md)
+#   make oracle     -> $(BUILD)/oracle    VALIDATION: the wave-1 ports (tests/oracle/sources.mk) +
+#                      ROM-in-mipsi fallback + hand-port adapters + the differential oracle
 #   make survey     -> $(BUILD)/survey    context discovery tool (tools/port/discover.py)
 #   make prodcheck  -> links + runs a production smoke test (unported callee = loud stub)
 #   make shimcheck  -> production smoke test of the host shims (shims/, docs/060)
 #   make shimoracle -> $(BUILD)/shim_oracle: ROM-vs-shim differential (validation)
 #   make clean
 #
-# Sources come from gen/sources.mk (written by tools/port/gen_all.py). Build
-# outputs go outside the tree: BUILD defaults to $GC_BUILD_DIR/ported or
-# $TMPDIR/game-build/ported.
+# Build lists (checked in; docs/133: the tree no longer re-runs the porting-era generators tools/port and
+# tools/port2, which stay with gamecore/):
+#   ports.mk           PP_PROD_SRCS: the production port sources, tree-relative (was tools/port/merge.py output)
+#   registry_prod.c    the production dispatch table (was tools/port/merge.py output); manifest.tsv, merge.log
+#   hand_discovered.c  the hand-adapter lanes' registration (was generated here from a glob); HAND_KEYS below
+#   ../tests/oracle/sources.mk + registry.c   the wave-1 validation set (was ported/gen/)
+# Build outputs go outside the tree: BUILD defaults to $GC_BUILD_DIR/ported or $TMPDIR/game-build/ported
+# (the build subdirectory keeps the name `ported`: the runner, the apps and the suites look there).
 
 ROOT    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 GC      := $(patsubst %/,%,$(dir $(ROOT)))
-# this tree, for tools/port/merge.py and regcheck.py (they default to gamecore; docs/129)
+TESTS   := $(GC)/tests/oracle
+# this tree, for the repo tools run from here (regcheck.py; docs/129)
 export GC_TREE := $(GC)
 TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
 GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/game-build)
@@ -34,75 +39,58 @@ AR      ?= ar
 # -fwrapv: N64 integer overflow wraps. -ffp-contract=off: R4300 has no FMA.
 # -fno-strict-aliasing: memcpy-punned float/int in the mirror accessors.
 PP_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w
-PP_CFLAGS += -I$(ROOT)/rt -I$(GC)/core -I$(GC)
-HOST_CFLAGS ?= -O2 -std=c11 -ffp-contract=off -Wall -Wextra -Wno-unused-parameter -I$(ROOT)/rt -I$(GC)/core -I$(GC)
+PP_CFLAGS += -I$(ROOT) -I$(GC)/core -I$(GC)
+HOST_CFLAGS ?= -O2 -std=c11 -ffp-contract=off -Wall -Wextra -Wno-unused-parameter -I$(ROOT) -I$(GC)/core -I$(GC)
 # hand adapters: gnu11 (lanes may #include hand ports that use statement expressions)
-HAND_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wextra -Wno-unused-parameter -I$(ROOT)/rt -I$(GC)/core -I$(GC)
+HAND_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wextra -Wno-unused-parameter -I$(ROOT) -I$(GC)/core -I$(GC)
 
-include $(ROOT)/gen/sources.mk
-
-PORT_SRCS := $(PP_GEN_SRCS) $(PP_OVR_SRCS) gen/registry.c rt/pp_registry.c
-PORT_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(PORT_SRCS))
-STUB_OBJ  := $(BUILD)/obj/rt/pp_fallback_stub.o
+# ---- the wave-1 validation set (tests/oracle/sources.mk: PP_GEN_SRCS PP_OVR_SRCS, tree-relative) ----------
+include $(TESTS)/sources.mk
+PORT_SRCS := $(PP_GEN_SRCS) $(PP_OVR_SRCS) tests/oracle/registry.c runtime/pp_registry.c
+PORT_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(PP_GEN_SRCS) $(PP_OVR_SRCS) tests/oracle/registry.c) $(BUILD)/obj/rt/pp_registry.o
 LIB       := $(BUILD)/libgamecore_ported.a
 
-# ---- the merged production registry (docs/071) ----------------------------
-# tools/port/merge.py writes $(MERGE)/{registry_prod.c,sources.mk,manifest.tsv,
-# merge.log} (only when they change) and fails on any unresolved conflict
-# (same ROM address from two parts, same pp_info symbol twice). Run for every
-# goal except the validation-only ones.
-MERGE     := $(BUILD)/merge
-NOMERGE_GOALS := oracle survey shimoracle clean list list-oracle-link
-ifneq ($(filter-out $(NOMERGE_GOALS),$(if $(MAKECMDGOALS),$(MAKECMDGOALS),all)),)
-MERGE_OUT := $(shell python3 $(GC)/../tools/port/merge.py --out $(MERGE) 2>&1 || echo MERGE-FAILED)
-ifneq ($(findstring MERGE-FAILED,$(MERGE_OUT)),)
-$(error tools/port/merge.py failed: $(MERGE_OUT))
-endif
-include $(MERGE)/sources.mk
-endif
-# object of a production port source: ours under obj/, wave 2 under obj/wave2/
-prod_obj = $(if $(filter $(ROOT)/%,$(1)),$(patsubst $(ROOT)/%.c,$(BUILD)/obj/%.o,$(1)),$(patsubst $(GC)/wave2/%.c,$(BUILD)/obj/wave2/%.o,$(1)))
-PROD_PORT_OBJS := $(foreach f,$(PP_PROD_SRCS),$(call prod_obj,$(f)))
+# ---- the production registry and its ports (docs/071) -------------------------------------------------
+# MERGE: the directory with the merged registry's manifest.tsv / merge.log (the suites and xcheck read them)
+MERGE     := $(ROOT)
+include $(ROOT)/ports.mk
+PROD_PORT_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(PP_PROD_SRCS))
 PROD_REG_OBJ   := $(BUILD)/obj/merge/registry_prod.o
 
 # ---- host shims (docs/060; owner: shims workstream) -----------------------
 # libc/libm/libultra callees of the ports: a shim table consulted by the
 # production pp_unported_call (shims/pp_shim_fallback.c) before the
-# unchanged loud stub, which is rt/pp_fallback_stub.c compiled under the name
-# pp_stub_unported_call. gc_rom_sinf/gc_rom_cosf come from gamecore/physics
+# unchanged loud stub, which is pp_fallback_stub.c compiled under the name
+# pp_stub_unported_call. gc_rom_sinf/gc_rom_cosf come from game/physics
 # (libgamecore.a, or SHIM_DEPS below for the stand-alone tests).
 SHIM_GEN_SRCS := $(patsubst $(ROOT)/%,%,$(sort $(wildcard $(ROOT)/shims/gen/*.c)))
 SHIM_SRCS := shims/shims.c $(SHIM_GEN_SRCS)
 SHIM_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(SHIM_SRCS))
 SHIM_FALLBACK_OBJS := $(BUILD)/obj/shims/pp_shim_fallback.o $(BUILD)/obj/rt/pp_fallback_stub_inner.o
-SHIM_DEPS := $(BUILD)/host/physics/helpers.o $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/physics/pa_flag_reset.c $(GC)/physics/pa_input_smooth.c $(GC)/physics/pa_pre_sub.c $(GC)/physics/physics_host.c))
+SHIM_DEPS := $(BUILD)/host/physics/helpers.o $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/physics/pa_flag_reset.c $(GC)/physics/pa_input_smooth.c $(GC)/physics/pa_pre_sub.c $(GC)/physics/physics_host.c)
 
-# hand-port adapters, AUTO-DISCOVERED (docs/059 sec. 12): every
-# hand/<key>_adapters.c (key [a-z0-9_]+) is compiled in and its
-# hand_<key>_register() is called by pp_hand_install(); the call list is
-# generated here from the glob ($(HAND_DISC)), rewritten only when the set of
-# keys changes. hand/<key>_adapters.mk (optional) adds the hand-port sources
-# the adapters need: HAND_SRCS += $(GC)/<dir>/<file>.c
-HAND_ADAPTERS := $(sort $(filter-out $(ROOT)/hand/hand_adapters.c,$(wildcard $(ROOT)/hand/*_adapters.c)))
-HAND_KEYS     := $(patsubst $(ROOT)/hand/%_adapters.c,%,$(HAND_ADAPTERS))
-HAND_BADKEYS  := $(shell for k in $(HAND_KEYS); do echo "$$k" | grep -qE '^[a-z0-9_]+$$' || echo "$$k"; done)
-ifneq ($(strip $(HAND_BADKEYS)),)
-$(error hand/<key>_adapters.c: key must be [a-z0-9_]+: $(HAND_BADKEYS))
-endif
-HAND_DISC     := $(BUILD)/gen_hand/hand_discovered.c
-$(shell mkdir -p $(BUILD)/gen_hand && { echo '/* GENERATED by gamecore/ported/Makefile from hand/<key>_adapters.c -- do not edit */'; \
-  echo '#include "pp_rt.h"'; for k in $(HAND_KEYS); do echo "const PPPortInfo *const *hand_$${k}_register(void);"; done; \
-  echo 'void pp_hand_discovered_register(void)'; echo '{'; \
-  for k in $(HAND_KEYS); do echo "    pp_hand_add_list_from(\"gamecore/ported/hand/$${k}_adapters.c\", hand_$${k}_register());"; done; echo '}'; } > $(HAND_DISC).tmp \
-  && (cmp -s $(HAND_DISC).tmp $(HAND_DISC) || cp $(HAND_DISC).tmp $(HAND_DISC)))
+# hand-port adapters (docs/059 sec. 12): every <subsystem>/<key>_adapters.c of HAND_ADAPTERS is compiled in
+# and its hand_<key>_register() is called by pp_hand_install() through hand_discovered.c (same order as
+# HAND_KEYS); <subsystem>/<key>_adapters.mk (optional) adds the hand-port sources the adapters need:
+# HAND_SRCS += $(GC)/<dir>/<file>.c. A new lane: add it to HAND_ADAPTERS and to hand_discovered.c.
+HAND_ADAPTERS := $(GC)/audio/audio_adapters.c $(GC)/battle/battle_adapters.c $(GC)/crash/crash10_adapters.c \
+                 $(GC)/frontend/fe10_adapters.c $(GC)/race/load10_adapters.c $(GC)/physics/physai_adapters.c \
+                 $(GC)/frontend/playthru_adapters.c $(GC)/race/race_adapters.c $(GC)/race/raceframe_adapters.c \
+                 $(GC)/render/render_adapters.c $(GC)/race/snapfree_adapters.c
+HAND_KEYS     := $(patsubst %_adapters.c,%,$(notdir $(HAND_ADAPTERS)))
+HAND_DISC     := $(ROOT)/hand_discovered.c
 HAND_SRCS := $(GC)/race/race.c
--include $(wildcard $(ROOT)/hand/*_adapters.mk)
+include $(GC)/crash/crash10_adapters.mk $(GC)/frontend/fe10_adapters.mk $(GC)/race/load10_adapters.mk \
+        $(GC)/physics/physai_adapters.mk $(GC)/frontend/playthru_adapters.mk $(GC)/race/race_adapters.mk \
+        $(GC)/race/raceframe_adapters.mk $(GC)/render/render_adapters.mk $(GC)/race/snapfree_adapters.mk
 HAND_SRCS := $(sort $(HAND_SRCS))
 HAND_DEFS := $(foreach k,$(HAND_KEYS),-DPP_HAND_HAVE_$(k))
+# adapter objects: obj/hand/<key>_adapters.o (one directory, as before)
+HAND_OBJS := $(BUILD)/obj/hand/hand_adapters.o $(patsubst %.c,$(BUILD)/obj/hand/%.o,$(notdir $(HAND_ADAPTERS)))
 
 # validation-only pieces
-VAL_SRCS  := rt/pp_fallback_rom.c rt/mipsi.c rt/oracle.c hand/hand_adapters.c $(patsubst $(ROOT)/%,%,$(HAND_ADAPTERS))
-VAL_OBJS  := $(patsubst %.c,$(BUILD)/obj/%.o,$(VAL_SRCS)) $(BUILD)/obj/gen_hand/hand_discovered.o
+VAL_OBJS  := $(BUILD)/obj/rt/pp_fallback_rom.o $(BUILD)/obj/rt/mipsi.o $(BUILD)/obj/rt/oracle.o $(HAND_OBJS) \
+             $(BUILD)/obj/gen_hand/hand_discovered.o
 # hand ports cross-checked by the hand adapters + the core shim
 CORE_SRCS := $(GC)/core/core.c $(GC)/core/os_shim.c
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
@@ -112,8 +100,7 @@ all lib: $(LIB)
 
 # production = merged ports + merged registry + runtime + shims + shim table ->
 # loud stub + every hand adapter lane and the hand-port sources it needs
-PROD_HAND_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,hand/hand_adapters.c $(patsubst $(ROOT)/%,%,$(HAND_ADAPTERS))) \
-                  $(BUILD)/obj/gen_hand/hand_discovered.o $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS))
+PROD_HAND_OBJS := $(HAND_OBJS) $(BUILD)/obj/gen_hand/hand_discovered.o $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS))
 PROD_OBJS := $(PROD_PORT_OBJS) $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(PROD_HAND_OBJS)
 $(LIB): $(PROD_OBJS)
 	@mkdir -p $(dir $@)
@@ -126,34 +113,40 @@ else
 endif
 	@echo "built $@ (merged registry: $(words $(PROD_PORT_OBJS)) port objects, $(words $(PROD_HAND_OBJS)) hand adapter/source objects, $(words $(SHIM_OBJS)) shim objects -> loud-stub fallback)"
 
-$(BUILD)/obj/wave2/%.o: $(GC)/wave2/%.c $(ROOT)/rt/pp_rt.h
+# every port source (production and wave-1 validation): obj/<tree path>.o
+ALL_PORT_SRCS := $(sort $(PP_PROD_SRCS) $(PP_GEN_SRCS) $(PP_OVR_SRCS) tests/oracle/registry.c)
+$(patsubst %.c,$(BUILD)/obj/%.o,$(ALL_PORT_SRCS)): $(BUILD)/obj/%.o: $(GC)/%.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
-$(PROD_REG_OBJ): $(MERGE)/registry_prod.c $(ROOT)/rt/pp_rt.h
+$(PROD_REG_OBJ): $(ROOT)/registry_prod.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
 
-$(BUILD)/obj/shims/%.o: $(ROOT)/shims/%.c $(ROOT)/rt/pp_rt.h $(ROOT)/shims/pp_shims.h
+$(BUILD)/obj/shims/%.o: $(ROOT)/shims/%.c $(ROOT)/pp_rt.h $(ROOT)/shims/pp_shims.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
 
-$(BUILD)/obj/rt/pp_fallback_stub_inner.o: $(ROOT)/rt/pp_fallback_stub.c $(ROOT)/rt/pp_rt.h
+$(BUILD)/obj/rt/pp_fallback_stub_inner.o: $(ROOT)/pp_fallback_stub.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -Dpp_unported_call=pp_stub_unported_call -c $< -o $@
 
-$(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o: $(ROOT)/rt/pp_fallback_rom.c $(ROOT)/rt/pp_rt.h
+$(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o: $(ROOT)/pp_fallback_rom.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -Dpp_unported_call=pp_rom_unported_call -c $< -o $@
 
-$(BUILD)/obj/hand/%.o: $(ROOT)/hand/%.c $(ROOT)/rt/pp_rt.h $(HAND_DISC)
+$(BUILD)/obj/hand/hand_adapters.o: $(ROOT)/hand_adapters.c $(ROOT)/pp_rt.h $(HAND_DISC)
 	@mkdir -p $(dir $@)
 	$(CC) $(HAND_CFLAGS) $(HAND_DEFS) -c $< -o $@
+$(foreach a,$(HAND_ADAPTERS),$(eval $(BUILD)/obj/hand/$(notdir $(a:.c=.o)): $(a) $(ROOT)/pp_rt.h $(HAND_DISC)))
+$(patsubst %.c,$(BUILD)/obj/hand/%.o,$(notdir $(HAND_ADAPTERS))):
+	@mkdir -p $(dir $@)
+	$(CC) $(HAND_CFLAGS) $(HAND_DEFS) -c $(filter %_adapters.c,$^) -o $@
 
-$(BUILD)/obj/gen_hand/hand_discovered.o: $(HAND_DISC) $(ROOT)/rt/pp_rt.h
+$(BUILD)/obj/gen_hand/hand_discovered.o: $(HAND_DISC) $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(HAND_CFLAGS) -c $< -o $@
 
-$(BUILD)/obj/%.o: $(ROOT)/%.c $(ROOT)/rt/pp_rt.h
+$(BUILD)/obj/rt/%.o: $(ROOT)/%.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
 
@@ -171,14 +164,14 @@ list-oracle-link:
 	@for f in $(PORT_OBJS) $(VAL_OBJS) $(HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS); do echo "$$f"; done
 
 survey: $(BUILD)/survey
-$(BUILD)/survey: $(ROOT)/rt/survey.c $(ROOT)/rt/mipsi.c
+$(BUILD)/survey: $(ROOT)/survey.c $(ROOT)/mipsi.c
 	@mkdir -p $(dir $@)
 	$(CC) -O2 -o $@ $^ -lz -lm
 
 prodcheck: $(BUILD)/prodcheck
 	$(BUILD)/prodcheck
-$(BUILD)/prodcheck: $(ROOT)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lm
+$(BUILD)/prodcheck: $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lm
 
 # registry conflict check (docs/071 sec. 4): runtime table checks (regcheck.c)
 # + call-site signatures and IPA register maps (tools/port/regcheck.py)
@@ -186,15 +179,15 @@ regcheck: $(BUILD)/regcheck
 	@$(BUILD)/regcheck -selftest 2>/dev/null || exit 1
 	@python3 $(GC)/../tools/port/regcheck.py --selftest || exit 1
 	@$(BUILD)/regcheck $(BUILD)/dispatch.tsv > $(BUILD)/regcheck.log 2>&1; rc=$$?; cat $(BUILD)/regcheck.log; \
-	  python3 $(GC)/../tools/port/regcheck.py $(BUILD)/dispatch.tsv $(MERGE)/sources.mk || rc=1; exit $$rc
-$(BUILD)/regcheck: $(ROOT)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lz -lm
+	  python3 $(GC)/../tools/port/regcheck.py $(BUILD)/dispatch.tsv $(ROOT)/ports.mk || rc=1; exit $$rc
+$(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lz -lm
 
 # production stub inventory (docs/071 sec. 6): tools/port/stubs.py runs it over
 # the real dumps and writes STUBS.md
 stubscan: $(BUILD)/stubscan
-$(BUILD)/stubscan: $(ROOT)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lz -lm
+$(BUILD)/stubscan: $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lz -lm
 
 # shims (docs/060): production smoke test (no mipsi) and ROM-vs-shim oracle
 shimcheck: $(BUILD)/shimcheck
@@ -208,8 +201,9 @@ shimoracle: $(BUILD)/shim_oracle
 $(BUILD)/shim_oracle: $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
 	@$(CC) -o $@ $^ -lz -lm && echo "linked $@"
 
+# the oracle's port units, named as their objects are (obj/<name>.o; tools/port/mutgate.py)
 list:
-	@for f in $(PORT_SRCS); do echo "$$f"; done
+	@for f in $(patsubst $(BUILD)/obj/%.o,%.c,$(PORT_OBJS)); do echo "$$f"; done
 
 clean:
 	rm -rf $(BUILD)

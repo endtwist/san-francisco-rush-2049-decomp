@@ -25,12 +25,12 @@ if ! (cd "$DUMPS/crash10/states" && shasum -a 256 -c --quiet MANIFEST.sha256); t
 fi
 CC=${CC:-cc}
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
-    -I"$G" -I"$G/core" -I"$G/ported/rt" -o "$GCB/oracle_crash" \
-    "$D/oracle_crash.c" "$P"/*.c "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_rom.c" \
-    "$G/ported/rt/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+    -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_crash" \
+    "$D/oracle_crash.c" "$P"/crash_detect.c "$P"/crash_effect.c "$P"/crash_wreck.c "$G/runtime/pp_registry.c" "$G/runtime/pp_fallback_rom.c" \
+    "$G/runtime/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 cat "$D"/cases_crash_*.txt >"$GCB/cases_crash.txt"
 set +e
-"$GCB/oracle_crash" "$GCB/cases_crash.txt" -m "$G/ported/test/capture_maps.txt" ${ONLY:+-f $ONLY} -c "$GCB/branches_unexecuted.txt"; rc=$?
+"$GCB/oracle_crash" "$GCB/cases_crash.txt" -m "$G/tests/oracle/test/capture_maps.txt" ${ONLY:+-f $ONLY} -c "$GCB/branches_unexecuted.txt"; rc=$?
 rc2=0
 if [ "${CRASH_MUTATION:-0}" = 1 ]; then
   GC_BUILD_DIR="$GCB" python3 "$D/mutate_crash.py" "$GCB/cases_crash.txt" ${ONLY:+--only $ONLY}; rc2=$?

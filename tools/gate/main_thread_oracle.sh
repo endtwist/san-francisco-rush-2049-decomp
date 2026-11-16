@@ -9,9 +9,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 APP="$ROOT/Rush2049-Mac"; . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
 B="${GC_BUILD_DIR:-$(gc_tree_default /tmp/snapfree-build9)}/gate"; mkdir -p "$B"
 GCBC="${1:-$APP/Sources/GameCoreBridge/gcb.c}"
-CF="-O1 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I$GC -I$GC/core -I$GC/ported/rt -I$GC/ported -I$GC/ported/shims -I$APP/Sources/GameCoreBridge/include"
-[ "$B/rom.o" -nt "$GC/ported/rt/pp_fallback_rom.c" ] || cc $CF -Dpp_unported_call=pp_rom_unported_call -Dpp_set_ipa_map=pp_rom_set_ipa_map -c "$GC/ported/rt/pp_fallback_rom.c" -o "$B/rom.o"
-[ "$B/mipsi.o" -nt "$GC/ported/rt/mipsi.c" ] || cc $CF -c "$GC/ported/rt/mipsi.c" -o "$B/mipsi.o"
+CF="-O1 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I$GC -I$GC/core $GC_RT_IFLAGS -I$GC_SHIMS -I$APP/Sources/GameCoreBridge/include"
+[ "$B/rom.o" -nt "$GC_RT/pp_fallback_rom.c" ] || cc $CF -Dpp_unported_call=pp_rom_unported_call -Dpp_set_ipa_map=pp_rom_set_ipa_map -c "$GC_RT/pp_fallback_rom.c" -o "$B/rom.o"
+[ "$B/mipsi.o" -nt "$GC_RT/mipsi.c" ] || cc $CF -c "$GC_RT/mipsi.c" -o "$B/mipsi.o"
 BIN="$B/main_thread_oracle${MT_TAG:+_$MT_TAG}"
 cc $CF -o "$BIN" "$ROOT/tools/gate/main_thread_oracle.c" "$GCBC" "$B/rom.o" "$B/mipsi.o" "$APP/$(gc_tree_default .gamecore)/libgamecore_app.a" -lz -lm
 S="${SNAPFIX:-$ROOT/dumps/standalone/fixtures/start}"   # dev fixtures (docs/075 sec. 7): the app has no start snapshots
