@@ -220,3 +220,17 @@ only, the HUD is anchored to the screen edges at wide aspects: positions come fr
 (game/hud and the HUD callbacks), given the host aspect as a parameter, never by stretching rects. Full-screen 2D
 menu backgrounds get a widescreen treatment too (extended or framed, to be designed in the Rush UI style, like the
 input prompts in sec. 9). The reference keeps the original 4:3 HUD. Starts after phase 2 (needs the named HUD state).
+
+## 11. Tree roles (owner decision 2026-11-16, supersedes sec. 3)
+
+- `game/` is the original game, made readable. It replaces `gamecore/`: the refactor phases change how the code
+  reads, never what it does, and every step is proven identical to the reference. It stays the original: no new
+  features land in it, only readability work and fixes to genuine bugs.
+- `game-online/` is the updated version (online play, 16 players, widescreen HUD sec. 10, button prompts sec. 9):
+  a copy of `game/`, made after the readability work (at least phase 2) so the refactor isn't done twice. After the
+  fork, fixes land in `game/` first and are merged into `game-online/`; game-online changes only what its features
+  need.
+- `gamecore/` is removed once the evidence tools (coverage, mutation, exclusions, shipped check, porting
+  generators, side-by-side harness) work on `game/` and reproduce 1664/1664 with every gate. The tag
+  `reference-v1` then moves to that commit (owner: keep the name, no history tag): the snapshot proven directly
+  against the ROM. The refactor gates compare `game/` against a build of that tag.
