@@ -23,6 +23,12 @@ enum AppSettings {
     /// Boot path only. RUSH_ONLINE=1, or the user default Online.
     static var online: Bool { flag(env: "RUSH_ONLINE", key: "Online") }
 
+    /// "Unlock all" (NEW, NOT original behaviour; docs/136): every track, stunt arena, OBSTACLE, battle
+    /// arena, car, circuit and car part is available from the start, through the game's own ALL CARS /
+    /// ALL TRACKS / ALL PARTS cheat switches (gcb_set_unlock_all_option). Nothing of it is saved on the
+    /// Controller Pak. Boot path only. RUSH_UNLOCK_ALL=1, or the user default UnlockAll.
+    static var unlockAll: Bool { flag(env: "RUSH_UNLOCK_ALL", key: "UnlockAll") }
+
     /// DEV-ONLY PROTOTYPE, NOT ORIGINAL (docs/094 xtrack): RUSH_XTRACK=sf. When TRACK 1
     /// is loaded, its road (collision) resource is swapped for the converted arcade
     /// TRACK8 road (gcb_xtrack_apply), AI is off, and the renderer hides track1's world

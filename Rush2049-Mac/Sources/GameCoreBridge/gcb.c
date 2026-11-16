@@ -1054,8 +1054,22 @@ static void *boot_thread(void *arg)
 extern void (*race_load_spin_hook)(void);   /* gamecore/race/race_load.c */
 static volatile int g_exit_game_opt, g_exit_game_req;
 static u32 g_exit_game_seen = 0xFFFFFFFFu;
+/* ---- optional extra (NEW, NOT original behaviour, off by default; docs/136) ----
+ * "Unlock all": every track, stunt arena, OBSTACLE, battle arena, car, circuit and car part
+ * available, through the game's own ALL CARS / ALL TRACKS / ALL PARTS cheat switches and its own
+ * unlock recompute 0x800F2A28 (the developer-name backdoor's mechanism, docs/054 sec. 2). Nothing
+ * of it is saved on the Controller Pak. The code is shared with the headless runner
+ * (tools/playable/run --unlock-all): gcb_unlock_all.h. Boot path only. */
+#include "gcb_unlock_all.h"
+void gcb_set_unlock_all_option(int on) { gcb_ua_on = on != 0; }
+void gcb_unlock_all_counts(long *applied, long *recomputes)
+{
+    if (applied) *applied = gcb_ua_applied;
+    if (recomputes) *recomputes = gcb_ua_recomputes;
+}
 static void boot_reach(const PPPortInfo *p)
 {
+    gcb_ua_reach(p);
     if (!g_exit_game_opt) return;
     if (boot_res_overlay == 1 && boot_stats.inflates != g_exit_game_seen) {
         g_exit_game_seen = boot_stats.inflates;
@@ -1072,7 +1086,7 @@ int gcb_boot_start(const char *resources)
 {
     gcb_init();
     if (g_boot) return 0;
-    pp_port_reach_hook = g_exit_game_opt ? boot_reach : NULL;
+    pp_port_reach_hook = (g_exit_game_opt || gcb_ua_on) ? boot_reach : NULL;
     /* the threaded boot can wait where the game spins on the in-flight gfx task count
      * (gamecore/race/race_load.c 0x800A5BB8, frontend fe10_*): hand hardware time on,
      * as the standalone child does (gcb_standalone_run) */

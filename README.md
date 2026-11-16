@@ -72,6 +72,9 @@ These are off by default because they aren't part of the original game:
 
 - `RUSH_SHOW_EXIT_GAME=1` shows a hidden EXIT GAME item in the main menu.
 - `RUSH_ONLINE=1` adds an ONLINE item to the main menu. The screens work, but there is no networking yet.
+- `RUSH_UNLOCK_ALL=1` unlocks everything: all tracks, stunt arenas, OBSTACLE, battle arenas, cars and car
+  parts. It switches on the game's own ALL CARS, ALL TRACKS and ALL PARTS cheats, and none of it is saved
+  to the Controller Pak, so turning it off brings back your real progress.
 
 ## How it works
 

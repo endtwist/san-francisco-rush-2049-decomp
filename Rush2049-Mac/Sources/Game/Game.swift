@@ -88,6 +88,10 @@ class Game {
             gcb_set_online_option(1)
             FileHandle.standardError.write(Data("[boot] option Online on (NEW, not original behaviour): MAIN MENU row 5 ONLINE opens the online screens (demo data)\n".utf8))
         }
+        if AppSettings.unlockAll {      // NEW, not original behaviour (docs/136)
+            gcb_set_unlock_all_option(1)
+            FileHandle.standardError.write(Data("[boot] option Unlock all on (NEW, not original behaviour): every track, arena, car and car part available (the game's ALL CARS / ALL TRACKS / ALL PARTS); nothing of it is saved\n".utf8))
+        }
         // controller accessories (docs/111): RUSH_PAK (default "1:mem": a Controller Pak in controller 1,
         // its 32 KB image in ~/Library/Application Support/Rush2049), before power-on
         let pakDir = PadInput.dataFolder()
