@@ -177,8 +177,8 @@ static void rumble_update(void)
 /* Port 0's pad from the held keys + the first game controller (batch 12
  * mapping, PadInput.swift). Every held key counts in the same tick (no key
  * repeat), so codes that hold several buttons at once (docs/054 sec. 2) work.
- *  - always: arrows / WASD = analog stick X and Y (full range) + the matching
- *    D-pad bits; Return / keypad Enter = START; X = A; Escape / Backspace = B;
+ *  - always: arrows / WASD = analog stick X and Y (full range), plus the matching
+ *    D-pad bits outside races; Return / keypad Enter = START; X = A; Escape / Backspace = B;
  *    Space or Z = Z; Q = L; E = R; I / K / J / L = C-Up / C-Down / C-Left / C-Right
  *  - racing only (game state 0x200000 / 0x400000): Up / W also A (gas),
  *    Down / S also B (brake) */
@@ -189,10 +189,14 @@ static PadState pad_poll(const Uint8 *k, int racing)
     int down = k[SDL_SCANCODE_DOWN] || k[SDL_SCANCODE_S];
     int left = k[SDL_SCANCODE_LEFT] || k[SDL_SCANCODE_A];
     int right = k[SDL_SCANCODE_RIGHT] || k[SDL_SCANCODE_D];
-    if (up) p.buttons |= N64_DU;
-    if (down) p.buttons |= N64_DD;
-    if (left) p.buttons |= N64_DL;
-    if (right) p.buttons |= N64_DR;
+    /* the steering keys press the D-pad only outside races: in a race the game reads D-pad bits as
+     * their own controls (e.g. D-pad right honks in stunt mode), so steering there is stick only */
+    if (!racing) {
+        if (up) p.buttons |= N64_DU;
+        if (down) p.buttons |= N64_DD;
+        if (left) p.buttons |= N64_DL;
+        if (right) p.buttons |= N64_DR;
+    }
     if (k[SDL_SCANCODE_RETURN] || k[SDL_SCANCODE_KP_ENTER]) p.buttons |= N64_START;
     if (k[SDL_SCANCODE_X]) p.buttons |= N64_A;
     if (k[SDL_SCANCODE_ESCAPE] || k[SDL_SCANCODE_BACKSPACE]) p.buttons |= N64_B;

@@ -50,7 +50,7 @@ final class PadInput {
     /// Host input only: which N64 pad bits / stick bytes the host produces; the game decides the rest.
     /// Every held key counts in the same tick (the set of held keys, no key repeat), so codes that hold
     /// several buttons at once (docs/054 sec. 2: e.g. L+R+C-Up+C-Right, then Z) work.
-    ///  - always: arrows / WASD = analog stick X and Y (full range) + the matching D-pad bits;
+    ///  - always: arrows / WASD = analog stick X and Y (full range), plus the matching D-pad bits outside races;
     ///    Return / keypad Enter = START; X = A; Escape / Backspace = B; Space or Z = Z; Q = L; E = R;
     ///    I / K / J / L = C-Up / C-Down / C-Left / C-Right (gear up = R, gear down = C-Down, reverse = C-Left)
     ///  - racing only (game state 0x200000 / 0x400000, `racing`): Up / W also A (gas), Down / S also B (brake)
@@ -60,10 +60,14 @@ final class PadInput {
         let down = keys.contains(Self.kDown) || keys.contains(Self.kS)
         let left = keys.contains(Self.kLeft) || keys.contains(Self.kA)
         let right = keys.contains(Self.kRight) || keys.contains(Self.kD)
-        if up { p.buttons |= N64Button.DU }
-        if down { p.buttons |= N64Button.DD }
-        if left { p.buttons |= N64Button.DL }
-        if right { p.buttons |= N64Button.DR }
+        // the steering keys press the D-pad only outside races: in a race the game reads D-pad bits as
+        // their own controls (e.g. D-pad right honks in stunt mode), so steering there is stick only
+        if !racing {
+            if up { p.buttons |= N64Button.DU }
+            if down { p.buttons |= N64Button.DD }
+            if left { p.buttons |= N64Button.DL }
+            if right { p.buttons |= N64Button.DR }
+        }
         if keys.contains(Self.kEnter) || keys.contains(Self.kKeypadEnter) { p.buttons |= N64Button.START }
         if keys.contains(Self.kX) { p.buttons |= N64Button.A }
         if keys.contains(Self.kEsc) || keys.contains(Self.kBackspace) { p.buttons |= N64Button.B }
