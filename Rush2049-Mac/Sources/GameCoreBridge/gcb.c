@@ -1982,6 +1982,7 @@ void     gcb_ws16(uint32_t a, int16_t v) { gc_w16(a, (u16)v); }
 int gcb_car_body(int slot) { return gc_r8(0x80153E88u + (u32)slot * 8u + 1u); }
 int gcb_track_id(void) { return (s16)gc_r16(RACE_CP_HDR); }
 uint32_t gcb_game_state(void) { return gc_r32(0x801174B4u); }
+uint32_t gcb_race_panel(void) { return gc_r32(0x801170FCu); }
 
 int8_t gcb_autopilot_stick(int ahead)
 {

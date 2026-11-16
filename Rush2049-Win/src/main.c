@@ -12,6 +12,7 @@
 #include "gl.h"
 #include "gcb.h"
 #include "game.h"
+#include "overlay.h"
 #include "audio.h"
 #include "util.h"
 #include <stdio.h>
@@ -105,6 +106,7 @@ int main(int argc, char **argv)
                     if (!e.key.repeat) pressed[e.key.keysym.scancode] = 1;
                     held[e.key.keysym.scancode] = 1;
                 }
+                if (e.key.keysym.scancode == SDL_SCANCODE_F3 && !e.key.repeat) overlay_toggle();   /* debug labels */
                 if (e.key.keysym.scancode == SDL_SCANCODE_F11 && !e.key.repeat) {
                     Uint32 fs = SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP;
                     SDL_SetWindowFullscreen(win, fs ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);

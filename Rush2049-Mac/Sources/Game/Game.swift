@@ -22,8 +22,14 @@ import GameCoreBridge
 enum GameState { case starting, race, boot }
 
 /// the game's racing states (game state word 0x801174B4): 0x200000 = race frame before GO,
-/// 0x400000 = in race (docs/061 sec. 6 rule 3, P5; tools/playable --modes)
-func gameIsRacing() -> Bool { let gs = gcb_game_state(); return gs == 0x00200000 || gs == 0x00400000 }
+/// 0x400000 = in race (docs/061 sec. 6 rule 3, P5; tools/playable --modes), and no in-race panel up:
+/// the state word stays 0x400000 while the pause menu is shown, so a paused race is told by the game's own
+/// panel kind 0x801170FC (1 = pause menu, other nonzero = its sub-screens; the game freezes the race sim
+/// while it is nonzero). A paused race counts as a menu for the keyboard mapping (docs/134 bug 1).
+func gameIsRacing() -> Bool {
+    let gs = gcb_game_state()
+    return (gs == 0x00200000 || gs == 0x00400000) && gcb_race_panel() == 0
+}
 
 class Game {
     var state: GameState = .starting

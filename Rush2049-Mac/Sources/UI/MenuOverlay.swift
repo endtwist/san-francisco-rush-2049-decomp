@@ -17,6 +17,10 @@ struct UIState {
 
 class MenuOverlay: NSView {
     var ui = UIState()
+    /// The labels are a developer aid (renderer stats, audio path, boot debug line), off by default
+    /// (docs/134 bug 2): RUSH_DEBUG_OVERLAY=1 starts with them on, F3 toggles them.
+    static var debugVisible = ProcessInfo.processInfo.environment["RUSH_DEBUG_OVERLAY"] == "1"
+    static func toggleDebug() { debugVisible.toggle() }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -26,11 +30,12 @@ class MenuOverlay: NSView {
 
     func update(_ state: UIState) {
         ui = state
-        needsDisplay = true
+        isHidden = !Self.debugVisible
+        if Self.debugVisible { needsDisplay = true }
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
+        guard Self.debugVisible, let ctx = NSGraphicsContext.current?.cgContext else { return }
         let W = bounds.width, H = bounds.height
         let font = ROMFont.shared
         font.loadIfNeeded()

@@ -27,6 +27,8 @@ in `docs/061-app-integration.md` sec. P5 (current), P4, P3 and sec. 0.
   replacement and draw-time interpolation (`RUSH_HLE_INTERP=0` off; F6 toggles in a
   quick-start race; F5 live / captured frame). The extracted-mesh stand-in view was
   removed (owner decision, docs/056 sec. 9; docs/084).
+- Debug labels (renderer stats, audio path, boot debug line at the bottom): off by default;
+  `RUSH_DEBUG_OVERLAY=1` starts with them on, F3 toggles them (docs/134).
 - Optional extras, NOT original behaviour, off by default (docs/084 sec. 3):
   `RUSH_SHOW_EXIT_GAME=1` (or `defaults write Rush2049 ShowExitGame -bool YES`)
   enables the hidden MAIN MENU row EXIT GAME on the boot path, which quits to

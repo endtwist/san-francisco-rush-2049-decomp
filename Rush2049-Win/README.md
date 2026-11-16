@@ -15,7 +15,8 @@ owner decisions): what is ROM logic and what is host is the same as there.
   started by the game's own code (`gcb_standalone_start`, docs/075) and stepped by `gcb_step`.
 - **Rendering:** one view, the game's own display lists (live frame build) through
   gamecore/render + `src/hle*.c`, with draw-time interpolation. The game draws its own HUD.
-  The overlay only labels the frame (renderer, audio path, a debug line).
+  The debug labels (renderer, audio path, a debug line) are off by default: `RUSH_DEBUG_OVERLAY=1`
+  starts with them on, **F3** toggles them (docs/134).
 - **Optional extra, NOT original behaviour, off by default:** `RUSH_SHOW_EXIT_GAME=1`
   enables the hidden MAIN MENU row EXIT GAME on the boot path; selecting it quits the app.
   `RUSH_ONLINE=1` turns MAIN MENU row 5 into ONLINE: the planned online screens, drawn by the

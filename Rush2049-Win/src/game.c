@@ -127,8 +127,16 @@ static void core_step(void)
 }
 
 /* the game's racing states (game state word 0x801174B4): 0x200000 = race frame
- * before GO, 0x400000 = in race (docs/061 sec. 6 rule 3, P5) */
-static int game_is_racing(void) { uint32_t gs = gcb_game_state(); return gs == 0x00200000u || gs == 0x00400000u; }
+ * before GO, 0x400000 = in race (docs/061 sec. 6 rule 3, P5), and no in-race panel up:
+ * the state word stays 0x400000 while the pause menu is shown, so a paused race is told
+ * by the game's own panel kind 0x801170FC (1 = pause menu, other nonzero = its
+ * sub-screens; the game freezes the race sim while it is nonzero). A paused race counts
+ * as a menu for the keyboard mapping (docs/134 bug 1). */
+static int game_is_racing(void)
+{
+    uint32_t gs = gcb_game_state();
+    return (gs == 0x00200000u || gs == 0x00400000u) && gcb_race_panel() == 0;
+}
 
 /* ------------------------------------------------- N64 pad synthesis
  * (docs/061 sec 5). The host only produces what osContGetReadData would
@@ -180,8 +188,8 @@ static void rumble_update(void)
  *  - always: arrows / WASD = analog stick X and Y (full range), plus the matching
  *    D-pad bits outside races; Return / keypad Enter = START; X = A; Escape / Backspace = B;
  *    Space or Z = Z; Q = L; E = R; I / K / J / L = C-Up / C-Down / C-Left / C-Right
- *  - racing only (game state 0x200000 / 0x400000): Up / W also A (gas),
- *    Down / S also B (brake) */
+ *  - racing only (game state 0x200000 / 0x400000 and not paused, game_is_racing):
+ *    Up / W also A (gas), Down / S also B (brake) */
 static PadState pad_poll(const Uint8 *k, int racing)
 {
     PadState p = { 0, 0, 0 };

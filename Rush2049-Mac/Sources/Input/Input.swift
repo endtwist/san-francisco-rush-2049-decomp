@@ -15,6 +15,7 @@ class SimpleInputHandler {
             guard let self = self else { return event }
             if event.type == .keyDown {
                 if !event.isARepeat { self.pressedKeys.insert(event.keyCode) }
+                if !event.isARepeat && event.keyCode == 99 { MenuOverlay.toggleDebug() }   // F3: debug labels
                 self.currentKeys.insert(event.keyCode)
             } else {
                 self.currentKeys.remove(event.keyCode)
