@@ -162,8 +162,8 @@ for flag in (0, 1, 2):
 case('cartint', 'fx:car', args=[1], pokes=[F2_GFX, (0x80139320 + 64 * 7, 4, 0)], note='car 7 no model')
 
 # ---- 0x8039E444 ------------------------------------------------------------------
-def ST(note, *pk, s6=0, stubs=None):
-    case('carstats', 'fx:car', args=[s6], pokes=[F2_GFX] + list(pk), stubs=stubs, note=note)
+def ST(note, *pk, s6=0, stubs=None, ports=None):
+    case('carstats', 'fx:car', args=[s6], pokes=[F2_GFX] + list(pk), stubs=stubs, note=note, ports=ports)
 
 
 ST('as captured (row 0: bars released)')
@@ -174,6 +174,13 @@ for row in range(11):
     ST('row %d' % row, (F2_ROW, 4, row))
 ST('row 6, bars present', (F2_ROW, 4, 6), *[(0x803B2618 + 0x34 * i, 2, i + 0x30) for i in range(0, 11, 2)], stubs=['800A7AE4/2'])
 ST('row 2, header object 5', (F2_ROW, 4, 2), (0x803B25C8, 4, 5))
+# docs/135: the header object 0x803B25C8 is the v0 of 0x800AB70C (engine_rpm_calc), the bar texts the v0 of 0x8008E398
+# (sign_extend_call). The lines above run both as ROM code; these run them as their PRODUCTION ports (port=), so the
+# return each port gives its caller is checked. Before the engine_rpm_calc override (ret 'v') the header became 0.
+for row in (1, 2, 3, 4, 5):
+    ST('row %d, production engine_rpm_calc' % row, (F2_ROW, 4, row), ports=['800AB70C'])
+ST('row 2, production engine_rpm_calc + sign_extend_call', (F2_ROW, 4, 2), ports=['800AB70C', '8008E398'])
+ST('row 3, production ports, header object 5 (record +8 written)', (F2_ROW, 4, 3), (0x803B25C8, 4, 5), ports=['800AB70C', '8008E398'])
 for fv in (-0.5, 0.0, 0.25, 1.0):
     ST('row 3, 0x800BEA30 = %g' % fv, (F2_ROW, 4, 3), (0x8017A630, 4, f2f(fv)))
 ST('row 1, views 2', (F2_ROW, 4, 1), (F2_VIEWS, 2, 2))

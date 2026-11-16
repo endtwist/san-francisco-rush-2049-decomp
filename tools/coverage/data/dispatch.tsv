@@ -994,7 +994,7 @@ addr	name	sig	ret	origin	tier
 0x800AB528	func_800AB528		v	g	registry
 0x800AB53C	func_800AB53C	i	i	g	registry
 0x800AB638	func_800AB638		v	g	registry
-0x800AB70C	engine_rpm_calc	iiiii	v	g	registry
+0x800AB70C	engine_rpm_calc	iiiii	i	o	registry
 0x800AB750	func_800AB750	iiii	v	g	registry
 0x800AB7D0	func_800AB7D0	iii	v	g	registry
 0x800AB7D8	engine_torque_calc	i	v	g	registry

@@ -17,6 +17,10 @@
  *   args: o32 words a0..a3 then stack words sp+16..; a word written f:HEX
  *         is a float argument (REF: f12 / f14 for the first two FP-class
  *         args, as o32 passes floats when the first argument is a float).
+ *   port: ADDR,.. (docs/135): in CAND these callees run as their PRODUCTION C ports (the production registry's
+ *         entry, the file runtime/ports.mk links; g_prod_ports below) instead of ROM code, so a caller's case
+ *         also checks the interface the production dispatcher gives it (a return the port declares void is 0
+ *         there: engine_rpm_calc 0x800AB70C, docs/135).
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
 #include "runtime/pp_rt.h"
@@ -32,6 +36,25 @@
 const PPPortInfo *const pp_registry[] = { 0 };
 const int pp_registry_count = 0;
 void pp_hand_install(void) {}
+/* port=ADDR,.. (see the header): the production ports a case can opt into; test_fe10.sh links each one's
+ * production source (the file runtime/ports.mk lists) */
+extern const PPPortInfo pp_info_engine_rpm_calc, pp_info_sign_extend_call;
+static const PPPortInfo *const g_prod_ports[] = { &pp_info_engine_rpm_calc, &pp_info_sign_extend_call };
+static const PPPortInfo *g_case_ports[8];
+static int set_ports(const char *spec)
+{
+    int n = 0;
+    memset(g_case_ports, 0, sizeof g_case_ports);
+    if (!spec) return 0;
+    char b[256]; snprintf(b, sizeof b, "%s", spec);
+    for (char *q = strtok(b, ","); q && n < 7; q = strtok(NULL, ",")) {
+        u32 a = (u32)strtoul(q, NULL, 16) | 0x80000000u, k;
+        for (k = 0; k < sizeof g_prod_ports / sizeof g_prod_ports[0]; k++)
+            if (g_prod_ports[k]->addr == a) { g_case_ports[n++] = g_prod_ports[k]; break; }
+        if (k == sizeof g_prod_ports / sizeof g_prod_ports[0]) { fprintf(stderr, "oracle_fe10: port=%08X is not in g_prod_ports\n", a); exit(2); }
+    }
+    return n;
+}
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
 
@@ -275,7 +298,9 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     jmp_buf jb; pp_fault_jmp = &jb;
     int cf = 0;
     volatile u32 c_v0 = 0;
+    if (g_case_ports[0]) { pp_hand_table = g_case_ports; pp_prefer_ports = 1; }   /* port=: only these run as C */
     if (setjmp(jb) == 0) c_v0 = t->run(g_args); else cf = 1;
+    pp_hand_table = NULL; pp_prefer_ports = 0;
     pp_fault_jmp = NULL;
     race_load_spin_hook = spin_saved;
     long nd = 0; u32 first = 0;
@@ -441,7 +466,7 @@ int main(int argc, char **argv)
         if (!selected(only, name)) continue;
         Target *t = find(name);
         if (!t) { printf("FAIL unknown target %s line %d\n", name, ln); continue; }
-        const char *pk = NULL, *ag = NULL, *sb = NULL;
+        const char *pk = NULL, *ag = NULL, *sb = NULL, *po = NULL;
         const char *ex[4] = { extra, extra2, extra3, extra4 };
         g_spin_n = 0;
         for (int e = 0; e < 4 && e < k - 2; e++) {
@@ -449,14 +474,17 @@ int main(int argc, char **argv)
             if (!strncmp(ex[e], "poke=", 5)) pk = ex[e] + 5;
             if (!strncmp(ex[e], "args=", 5)) ag = ex[e] + 5;
             if (!strncmp(ex[e], "stub=", 5)) sb = ex[e] + 5;
+            if (!strncmp(ex[e], "port=", 5)) po = ex[e] + 5;
         }
         set_stubs(sb);
+        set_ports(po);
         g_nargs = 0; memset(g_isf, 0, sizeof g_isf);
         if (ag) { char ab[1024]; snprintf(ab, sizeof ab, "%s", ag);
                   for (char *q = strtok(ab, ","); q && g_nargs < 12; q = strtok(NULL, ","))
                       { int isf = !strncmp(q, "f:", 2); g_isf[g_nargs] = isf; g_args[g_nargs] = (u32)strtoul(q + (isf ? 2 : 0), NULL, 16); g_nargs++; } }
         case_run(t, dump, pk, ln);
         set_stubs(NULL);
+        set_ports(NULL);
         if (g_failfast && t->fail) { printf("FAIL (fail-fast) at line %d\n", ln); return 1; }
     }
     fclose(f);

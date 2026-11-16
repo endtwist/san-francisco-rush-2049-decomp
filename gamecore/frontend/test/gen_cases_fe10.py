@@ -22,7 +22,7 @@ def d(name):
 KEEPK = ['8038C5EC']   # the per-frame 0x8038C5EC rebuilds the row-kind table from the mode: stubbed (both sides) where a case sets a row kind
 
 
-def case(fn, dump, args=None, pokes=None, stubs=None, note='', spin=None):
+def case(fn, dump, args=None, pokes=None, stubs=None, note='', spin=None, ports=None):
     if fn == 'track' and pokes and any(a >= 0x803BA8B0 and a < 0x803BA8F0 for a, n, v in pokes):
         stubs = (stubs or []) + KEEPK
     s = '%s %s' % (fn, d(dump))
@@ -34,6 +34,8 @@ def case(fn, dump, args=None, pokes=None, stubs=None, note='', spin=None):
         s += ' stub=' + ','.join(stubs)
     if spin:
         s += ' spin=%d' % spin      # oracle_fe10 spin=N: the gfx-task count drops to 0 at its N-th read (batch 12)
+    if ports:
+        s += ' port=' + ','.join(ports)   # oracle_fe10 port=ADDR,..: CAND runs these callees as their production ports (docs/135)
     if note:
         s += '  # ' + note
     out.append(s)

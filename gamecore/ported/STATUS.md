@@ -48,6 +48,7 @@ Origin: mechanical translation of byte-matched C. Oracle verdicts (gate rules `d
 ## Overrides (6)
 
 - `car_stats_display` -> `overrides/car_stats_display.c`
+- `engine_rpm_calc` -> `overrides/engine_rpm_calc.c`
 - `func_800BDA24` -> `overrides/func_800BDA24.c`
 - `func_800D52CC` -> `overrides/func_800D52CC.c`
 - `pointer_compare_thunk` -> `overrides/pointer_compare_thunk.c`
@@ -388,7 +389,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800AB528 | 0x800AB528 | 20 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800AB53C | 0x800AB53C | 252 | physics | gen | PASS | V1 | 2/2 |  |  | - |  |  |
 | func_800AB638 | 0x800AB638 | 212 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| engine_rpm_calc | 0x800AB70C | 68 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| engine_rpm_calc | 0x800AB70C | 68 | physics | override | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800AB750 | 0x800AB750 | 128 | objects | gen | PASS | V1 | 88/88 |  |  | - |  |  |
 | func_800AB7D0 | 0x800AB7D0 | 8 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | engine_torque_calc | 0x800AB7D8 | 896 | physics | gen | PASS | V1 | 96/96 |  |  | - |  |  |

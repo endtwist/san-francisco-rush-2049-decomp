@@ -54,6 +54,11 @@ is unchanged: outside the pause the mapping is the same as before. Gates: see th
 
 ### The band: STOPPED, the cause is in the decompiled game code (needs the owner)
 
+**Fixed (docs/135, owner-approved reference fix, 2026-11-16).** The first wrong store is the header object handle
+0x803B25C8 in 0x8039E444: the port of its callee 0x800AB70C (`engine_rpm_calc`, typed void) returned 0 where the
+ROM returns 0x8008E26C's v0 (object 60). Fixed with an override (ret 'i') in gamecore/ and game/; the car setup
+rows now match the ROM side by side in stunt and normal races. The investigation below is kept as it was.
+
 **Reproduced** in the shared path. The runner was driven to car select before a STUNT race, then
 D-pad down over the setup rows. The RDRAM was dumped at each step, then rendered with
 `rdl_dump --pack` and `rhle_render` (the Mac RenderHLE sources). The band appears from the first row

@@ -43,7 +43,6 @@ CALLSIG 0x800B6138 replay_save_prompt.c # call "i" vs registry port "" (more arg
 CALLSIG 0x800AED64 save_write_data.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
 CALLSIG 0x8001FE58 camera_transform.c # call "ii" vs registry port "i" (more args)
 CALLSIG 0x8001FEA4 camera_transform.c # call "iii" vs registry port "ii" (more args)
-CALLRET 0x80020518 camera_transform.c # pp_call_i reads a void return
 CALLSIG 0x800B8374 particle_collision.c # call "i" vs registry port "" (more args)
 CALLSIG 0x800B8374 drone_pathfind_main.c # call "i" vs registry port "" (more args)
 CALLSIG 0x800AED64 func_800E0050.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
