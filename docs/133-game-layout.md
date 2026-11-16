@@ -16,9 +16,12 @@ reference (owner decision; sec. 8 lists what that lane has to update).
 | duplicates deleted | **61** files (sec. 3): 38 `gen/` or `overrides/` copies of a function whose other copy production compiles, 22 drafts of functions production runs from a hand port, 1 second draft that nothing compiles |
 | generators | `game/` no longer runs `tools/port` / `tools/port2` to build: the merged registry, its source list, manifest and log, the hand-lane registration and the libgamecore source list are checked-in build files (sec. 4) |
 | G-obj | `tools/refactor/gobj.py --base-rev 249d54e` (the tree before the move): **1769 of 1769 production compile pairs identical** (the count before the move: 1769 pairs over 1690 units; ported 1615, lib 130, runner 24 units), plus 17 changed non-production C files: 14 identical, 3 validation registries that only lost the entries of deleted duplicates (checked at source level). **PASS** |
-| G-ram | see sec. 7 |
-| `game/run_all.sh -j 5` | see sec. 7 |
-| runner / apps | see sec. 7 |
+| G-ram | gamecore/ vs game/: **22 / 22 sessions identical every field** (140,876 fields) |
+| `tools/refactor/gate.sh` | **PASS** (phase 1: G-obj 47 s against the merge base d15493d, G-ram 168 s) |
+| `game/run_all.sh -j 5` | **21 pass, 0 fail, 2 skip** (ai: no test.sh; track: legacy dumps absent), 542 s wall, fresh build dir; the same 23 suites as before the move (21 / 0 / 2) |
+| runner from `game/` | playthrough gate **PASS** (6/6), `run --modes` **PASS**, `tools/gate/pak.sh` **PASS** |
+| apps | Mac `GC_TREE=game ./build.sh`: builds and links `.gamecore-game/libgamecore_app.a` (1,681 objects, hand lanes as before); Windows: syntax-checked |
+| reference | `gamecore/` unchanged (0 files); with the shared tools changed, gamecore's playthrough gate **PASS** and `run --modes` **PASS** |
 
 ## 2. The layout
 
@@ -191,7 +194,20 @@ the hand-written suites (they spell `gamecore/...`; mutation stays with the refe
 
 ## 7. Gates
 
-(filled in from the runs; see the final section)
+```
+tools/refactor/gate.sh -j 5                    # G-obj (layout move detected) + G-ram
+tools/refactor/gobj.py --base-rev d15493d      # G-obj alone: 1769 of 1769 production compile pairs identical
+game/run_all.sh -j 5
+GC_TREE=game tools/playable/playthru_gate.sh ; GC_TREE=game tools/playable/run --modes ; GC_TREE=game tools/gate/pak.sh
+cd Rush2049-Mac && GC_TREE=game ./build.sh
+```
+
+Results in sec. 1. What the suites report differently from before the move, all from the deleted duplicates:
+the wave-1 oracle is identical (930 ported, 741 V1+, 38,712 differentials pass, 0 case lines skipped); loop's
+evidence loses its 1 KFAIL and 29 differentials (the deleted known-wrong draft), musyx's oracle reports 287 / 462
+(was 287 / 466: the 4 untested drafts), ui's evidence 37 validated (was 40 + 4 vacuous + 3 untested: the 13
+`unvalidated/` drafts); vehicle and world unchanged. The PROJECT line of `report.py` at the end of the wave-1
+suite aggregates whatever batch reports the build dir holds at that moment, so it depends on the suite order.
 
 ## 8. For the gamecore lane (the reference gets this layout, then `reference-v1` is re-tagged)
 
