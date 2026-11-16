@@ -15,9 +15,16 @@ export DUMPS=${DUMPS:-$ROOT/dumps}
 export BOOT_ORACLE_CACHE=${BOOT_ORACLE_CACHE:-$OUT}
 CF="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter -Wno-unused-function"
 SRCS=$(ls "$D"/fe10_*.c)
+# the production ports a case can run as C (oracle port=, docs/135): the file production links (gen/sources.mk)
+PSRCS=""
+for n in engine_rpm_calc sign_extend_call; do
+  f=$(grep -oE "(gen/[a-z0-9_]+|overrides)/$n\.c" "$G/ported/gen/sources.mk" | head -1)
+  [ -n "$f" ] || { echo "FAIL fe10: $n not in ported/gen/sources.mk"; exit 1; }
+  PSRCS="$PSRCS $G/ported/$f"
+done
 python3 "$D/test/gen_cases_fe10.py" > "$OUT/cases_fe10.txt"
 cc $CF -DFE10_IPA_MAPS="\"$G/ported/test/ipa_maps.txt\"" -I"$G" -I"$G/core" -I"$G/ported/rt" -I"$G/ported" -I"$D/test" -o "$OUT/oracle_fe10" \
-   "$D/test/oracle_fe10.c" "$D/test/fe10_stubs.c" $SRCS "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_rom.c" \
+   "$D/test/oracle_fe10.c" "$D/test/fe10_stubs.c" $SRCS $PSRCS "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_rom.c" \
    "$G/ported/rt/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 set +e
 "$OUT/oracle_fe10" "$OUT/cases_fe10.txt" -c "$OUT/branches_unexecuted.txt" | grep -v '^INVALID'; rc=${PIPESTATUS[0]}

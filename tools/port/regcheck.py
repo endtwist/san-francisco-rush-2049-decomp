@@ -12,6 +12,11 @@ Checks, each an ERROR unless allow-listed in tools/port/data/regcheck_allow.txt:
             returns (pp_call_f on an int function, pp_call_i on a float one, a
             value read from a void port: the port returns 0 where the ROM leaves a
             register)
+  HANDRET   CALLRET in the hand-port lanes (frontend, boot, crash, track, race ...: the HAND_SRCS of
+            ported/hand/*_adapters.mk and gamecore/boot/*.c), including calls through a file's own
+            wrapper macros (`#define CI(addr, sig, ...) pp_call_i(addr, sig, ...)`): a value read from a
+            void port is 0 in production, while the lane's own oracle ran the callee as ROM code and saw
+            the ROM's v0 (the engine_rpm_calc bug, docs/135)
   IPAMAP    two IPA register maps (any lane's ipa/argmap/capture map file) give
             the same ROM address different register orders: the lanes disagree on
             the PPArg order of that function (the 0x800B6788 class of bug)
@@ -87,7 +92,8 @@ CAST_RE = re.compile(r'\(\s*(?:const\s+)?(?:[us](?:8|16|32|64)|f32|f64|void|int|
 def statement_level(txt, pos):
     """the call at pos is a whole expression statement (its value discarded)."""
     k = max(txt.rfind(';', 0, pos), txt.rfind('{', 0, pos), txt.rfind('}', 0, pos))
-    pre = CAST_RE.sub('', txt[k + 1:pos]).replace('(', '').strip()
+    seg = CASE_RE.sub('', txt[k + 1:pos])   # `case N:` / `default:` labels start a statement too
+    pre = CAST_RE.sub('', seg).replace('(', '').strip()
     if pre:
         return False
     # the matching close paren, then only ')' up to ';'
@@ -209,6 +215,58 @@ def canonical_sigs(copies, hand, reg):
     return canon
 
 
+MACRO_RE = re.compile(r'^\s*#\s*define\s+(\w+)\(\s*(\w+)\s*,\s*(\w+)[^)]*\)\s*[(\w\s)]*?pp_call(?:_([vifdl]))?\(\s*\2\s*,\s*\3\b', re.M)
+CASE_RE = re.compile(r'^\s*(?:(?:case\b[^:;{}]*|default\s*):\s*)+')
+
+
+def hand_lane_sources():
+    """the hand-port lane sources linked into production: HAND_SRCS of ported/hand/*_adapters.mk (with
+    $(wildcard ..) and $(filter-out ..) resolved) and the boot layer (boot/*.c), plus their #includes"""
+    out = []
+    for mk in layout.glob(GC, 'ported/hand/*_adapters.mk'):
+        for line in open(mk).read().replace('\\\n', ' ').splitlines():
+            m = re.match(r'\s*HAND_SRCS\s*\+?=\s*(.*)$', line)
+            if not m:
+                continue
+            rhs = m.group(1).replace('$(GC)', GC)
+            excl = []
+            fo = re.search(r'\$\(filter-out\s+([^,]*),(.*)\)\s*$', rhs)
+            if fo:
+                excl = [e.replace('%', '*') for e in fo.group(1).split()]
+                rhs = rhs[:fo.start()] + ' ' + fo.group(2)
+            for tok in re.findall(r'\$\(wildcard\s+([^)]*)\)|(\S+)', rhs):
+                for pat in (tok[0] or tok[1]).split():
+                    if pat.startswith('$('):
+                        continue
+                    for f in sorted(glob.glob(pat)):
+                        if not any(glob.fnmatch.fnmatch(f, e) for e in excl):
+                            out.append(f)
+    out += sorted(glob.glob(os.path.join(GC, 'boot', '*.c')))
+    seen, res = set(), []
+    while out:
+        f = os.path.normpath(out.pop(0))
+        if f in seen or not os.path.exists(f):
+            continue
+        seen.add(f); res.append(f)
+        for inc in INC_RE.findall(open(f, errors='replace').read()):
+            out.append(os.path.join(os.path.dirname(f), inc))
+    return res
+
+
+def call_sites(txt):
+    """(kind, addr, sig, pos) of every pp_call site, the direct form and the file's wrapper macros"""
+    macros = {m.group(1): m.group(4) or '' for m in MACRO_RE.finditer(txt)}
+    for m in CALL_RE.finditer(txt):
+        yield m.group(1) or '', int(m.group(2), 16), m.group(3), m.start()
+    if macros:
+        mre = re.compile(r'(?<![\w#])(%s)\(\s*(0x[0-9A-Fa-f]+)u?\s*,\s*"([a-zA-Z]*)"' % '|'.join(map(re.escape, macros)))
+        for m in mre.finditer(txt):
+            line0 = txt.rfind('\n', 0, m.start()) + 1
+            if txt[line0:m.start()].lstrip().startswith('#'):
+                continue   # the #define itself
+            yield macros[m.group(1)], int(m.group(2), 16), m.group(3), m.start()
+
+
 def main():
     disp, mk = sys.argv[1], sys.argv[2]
     hand, reg = load_dispatch(disp)
@@ -277,6 +335,30 @@ def main():
                 msg = 'CALLRET 0x%08X %s: pp_call_%s reads a %s return at %s' % (addr, name, rk, {'v': 'void', 'f': 'float', 'd': 'double', 'i': 'int', 'l': 'long'}.get(tret, tret), where)
                 if allowed(allow, 'CALLRET', addr, f): allowed_n += 1
                 else: errs.append(msg)
+    # HANDRET: the return class in the hand-port lanes, through their wrapper macros too (docs/135)
+    prodset = set(os.path.abspath(f) for f in files)
+    nhand = 0
+    for f in hand_lane_sources():
+        if os.path.abspath(f) in prodset:
+            continue
+        txt = open(f, errors='replace').read()
+        for rk, addr, sig, pos in call_sites(txt):
+            t = hand.get(addr) or reg.get(addr)
+            if not t:
+                continue
+            nhand += 1
+            tret = t[2]
+            rk = rk or 'any'
+            bad = (rk == 'f' and tret not in 'f') or (rk == 'd' and tret != 'd') or \
+                  (rk == 'i' and tret in 'fdv') or (rk == 'l' and tret not in 'l')
+            if bad and statement_level(txt, pos):
+                bad = False
+            if bad:
+                where = '%s:%d' % (os.path.relpath(f, ROOT), txt.count('\n', 0, pos) + 1)
+                msg = 'HANDRET 0x%08X %s: a %s call reads a %s return at %s' % (
+                    addr, t[0], rk, {'v': 'void', 'f': 'float', 'd': 'double', 'i': 'int', 'l': 'long'}.get(tret, tret), where)
+                if allowed(allow, 'HANDRET', addr, f): allowed_n += 1
+                else: errs.append(msg)
     # IPA register maps: one order per address across every lane
     maps = {}
     for p in ipa_files():
@@ -334,8 +416,8 @@ def main():
         print('ERROR ' + e)
     print('regcheck.py: %d pp_call sites to registered ports checked (%d overlay calls with the full register state, '
           '%d vararg calls), %d inlined routine copies checked, %d IPA-mapped addresses, %d allow-listed, %d errors'
-          ' (%d non-production wave-2 files scanned, %d notes)'
-          % (nsites, extra['OVLARGS'], extra['VARARGS'], ninl, len(maps), allowed_n, len(errs), len(other), nnote))
+          ' (%d non-production wave-2 files scanned, %d notes); %d hand-lane call sites checked for the return class'
+          % (nsites, extra['OVLARGS'], extra['VARARGS'], ninl, len(maps), allowed_n, len(errs), len(other), nnote, nhand))
     return 1 if errs else 0
 
 

@@ -324,7 +324,6 @@ PP_GEN_SRCS := \
   physics/func_800AB528.c \
   track/func_800AB53C.c \
   track/func_800AB638.c \
-  physics/engine_rpm_calc.c \
   physics/func_800AB750.c \
   objects/func_800AB7D0.c \
   physics/engine_torque_calc.c \
@@ -933,3 +932,4 @@ PP_OVR_SRCS := \
   render/func_800BDA24.c \
   memory/car_stats_display.c \
   input/func_800D52CC.c \
+  physics/engine_rpm_calc.c \

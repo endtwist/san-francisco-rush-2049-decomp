@@ -1262,7 +1262,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_800AB528,
     &pp_info_func_800AB53C,
     &pp_info_func_800AB638,
-    &pp_info_engine_rpm_calc,
+    &pp_info_engine_rpm_calc,   /* override */
     &pp_info_func_800AB750,
     &pp_info_func_800AB7D0,
     &pp_info_engine_torque_calc,
