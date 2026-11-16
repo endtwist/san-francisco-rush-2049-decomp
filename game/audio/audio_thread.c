@@ -8,7 +8,7 @@
  * delivered: everything else (queues, message layout, callbacks, the clock) runs on the
  * RDRAM mirror through the ported code (pp_call: hand > registry > shim > loud stub).
  */
-#include "../ported/rt/pp_rt.h"
+#include "../runtime/pp_rt.h"
 #include "audio_thread.h"
 #include "audio_out.h"
 /* host-shell event post (gamecore/ported/shims, docs/060); declared here: the gamecore

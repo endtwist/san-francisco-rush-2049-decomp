@@ -15,7 +15,7 @@
  *   matrix[i][j] = matrix[j][i] = 1.
  * Frame 0xB0 (ROM): eye_i at sp+0x98, eye_j at sp+0x8C, the ray result at sp+0x68, the record
  * pointer spilled at sp+0x5C, stack arguments sp+0x10 / sp+0x14. */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 
 #define LOS 0x801613C0u
 #define PREC 0x80152818u      /* player records, 0x3B8 bytes */

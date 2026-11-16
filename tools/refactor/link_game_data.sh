@@ -16,14 +16,25 @@ cd "$ROOT"
 n=0; k=0
 L="${TMPDIR:-/tmp}/lgd.$$"
 git ls-files --others --ignored --exclude-standard gamecore | grep -vE '(/__pycache__/|\.pyc$|\.o$|\.a$|/\.DS_Store$)' > "$L" || true
-while IFS= read -r f; do
-  rel=${f#gamecore/}
-  dst="$TREE/$rel"
+# a tree in the subsystem layout (docs/133) keeps the data at the mapped path (tools/refactor/layout_map.tsv);
+# gamecore/ itself is read in its own layout (while it is in the porting-era one, every rel is an old path)
+M="${TMPDIR:-/tmp}/lgd-map.$$"
+python3 - "$L" "$ROOT/$TREE" > "$M" <<'PY'
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), 'tools', 'refactor'))
+import layout
+new = layout.is_new(sys.argv[2])
+for f in open(sys.argv[1]):
+    rel = f.rstrip('\n')[len('gamecore/'):]
+    print('%s\t%s' % (rel, (layout.map_rel(rel) or rel) if new else rel))
+PY
+while IFS="$(printf '\t')" read -r rel nrel; do
+  dst="$TREE/$nrel"
   if [ -e "$dst" ] || [ -L "$dst" ]; then k=$((k + 1)); continue; fi
   mkdir -p "$(dirname "$dst")"
   up=$(echo "$dst" | sed 's#[^/]*/#../#g; s#[^/]*$##')   # one ../ per directory level of $dst
   ln -s "${up}gamecore/$rel" "$dst"
   n=$((n + 1))
-done < "$L"
-rm -f "$L"
+done < "$M"
+rm -f "$L" "$M"
 echo "link_game_data: $n linked, $k already present ($TREE <- gamecore)"

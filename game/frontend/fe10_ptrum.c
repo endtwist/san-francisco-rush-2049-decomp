@@ -16,7 +16,7 @@
  *   Text is centred as x - (u32)width >> 1, coordinates truncated to s16.
  *
  * fe10-mutate targets: rum_draw ; funcs: lock,centre,pause_rumble_draw */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

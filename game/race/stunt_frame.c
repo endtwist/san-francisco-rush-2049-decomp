@@ -33,7 +33,7 @@
  * Constants (2.69, 0.25, 0.15, 5.0, 1.0, 0.47128 (0x1.e28c74p-2), pi) are ROM immediates /
  * literal-pool values of the ROM code (the pool words 0x8012xxxx hold the
  * same values; the C writes them as float literals of the same bits). */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 #include <math.h>
 

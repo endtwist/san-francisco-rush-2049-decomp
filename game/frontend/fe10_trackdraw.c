@@ -57,7 +57,7 @@
  *   end: 0x800B669C (0, 3), 0x800ED66C (-1.0), 0x800B65B4 (-1.0).
  *
  * fe10-mutate targets: tdbox,tdarrow,tdtext ; funcs: half,quarter,fe_td_venue_box,fe_td_arrow,colour,text_row,put,onoff,printv,row_value,fe_td_text */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

@@ -1,0 +1,1526 @@
+addr	name	sig	ret	origin	part	source
+0x80004A10	inflate_io_wait		i	g	wave2/musyx	game/inflate/inflate_io_wait.c
+0x8000BF00	osAiSetFrequency	i	i	o	wave2/musyx	game/libultra/osAiSetFrequency.c
+0x8000F680	__osContRamWrite	iiiii	i	o	wave2/musyx	game/libultra/__osContRamWrite.c
+0x80010450	func_80010450		v	g	wave2/musyx	game/audio/musyx/func_80010450.c
+0x800105C4	func_800105C4		v	g	wave2/musyx	game/audio/musyx/func_800105C4.c
+0x8001061C	func_8001061C		v	g	wave2/musyx	game/audio/musyx/func_8001061C.c
+0x80010714	func_80010714	iii	v	g	wave2/musyx	game/audio/musyx/func_80010714.c
+0x800107E0	func_800107E0	i	i	g	wave2/musyx	game/audio/musyx/func_800107E0.c
+0x80010840	func_80010840	iiiiii	i	g	wave2/musyx	game/audio/musyx/func_80010840.c
+0x800108E0	func_800108E0	iiiiii	i	g	wave2/musyx	game/audio/musyx/func_800108E0.c
+0x800109C0	func_800109C0		v	g	wave2/musyx	game/audio/musyx/func_800109C0.c
+0x80010A00	func_80010A00		i	g	wave2/musyx	game/audio/musyx/func_80010A00.c
+0x80010A14	func_80010A14		i	g	wave2/musyx	game/audio/musyx/func_80010A14.c
+0x80010A40	func_80010A40	i	v	g	wave2/musyx	game/audio/musyx/func_80010A40.c
+0x80010C68	func_80010C68	i	v	g	wave2/musyx	game/audio/musyx/func_80010C68.c
+0x80010D3C	func_80010D3C	i	v	g	wave2/musyx	game/audio/musyx/func_80010D3C.c
+0x80010DD8	func_80010DD8	ii	v	g	wave2/musyx	game/audio/musyx/func_80010DD8.c
+0x80010E80	func_80010E80	i	v	g	wave2/musyx	game/audio/musyx/func_80010E80.c
+0x80011074	func_80011074		v	g	wave2/musyx	game/audio/musyx/func_80011074.c
+0x800110C4	func_800110C4		v	g	wave2/musyx	game/audio/musyx/func_800110C4.c
+0x80011104	func_80011104	ii	v	g	wave2/musyx	game/audio/musyx/func_80011104.c
+0x8001144C	func_8001144C		v	g	wave2/musyx	game/audio/musyx/func_8001144C.c
+0x800114C0	func_800114C0	iii	v	g	wave2/musyx	game/audio/musyx/func_800114C0.c
+0x80011848	func_80011848		v	g	wave2/musyx	game/audio/musyx/func_80011848.c
+0x80011894	func_80011894		v	g	wave2/musyx	game/audio/musyx/func_80011894.c
+0x800118C0	func_800118C0		v	g	wave2/musyx	game/audio/musyx/func_800118C0.c
+0x80011910	func_80011910	ii	v	g	wave2/musyx	game/audio/musyx/func_80011910.c
+0x800119E0	func_800119E0		v	g	wave2/musyx	game/audio/musyx/func_800119E0.c
+0x80011A10	func_80011A10	i	v	g	wave2/musyx	game/audio/musyx/func_80011A10.c
+0x80011A3C	func_80011A3C	i	v	g	wave2/musyx	game/audio/musyx/func_80011A3C.c
+0x80011A64	func_80011A64	iii	v	g	wave2/musyx	game/audio/musyx/func_80011A64.c
+0x80011C1C	func_80011C1C	ii	v	g	wave2/musyx	game/audio/musyx/func_80011C1C.c
+0x80011C84	func_80011C84	i	v	g	wave2/musyx	game/audio/musyx/func_80011C84.c
+0x80011CD8	func_80011CD8		v	g	wave2/musyx	game/audio/musyx/func_80011CD8.c
+0x80011D24	func_80011D24		v	g	wave2/musyx	game/audio/musyx/func_80011D24.c
+0x80011D74	func_80011D74	ii	v	g	wave2/musyx	game/audio/musyx/func_80011D74.c
+0x80011F60	func_80011F60	i	v	g	wave2/musyx	game/audio/musyx/func_80011F60.c
+0x800121BC	func_800121BC		v	g	wave2/musyx	game/audio/musyx/func_800121BC.c
+0x80012200	func_80012200		v	g	wave2/musyx	game/audio/musyx/func_80012200.c
+0x80012234	func_80012234	i	i	o	wave2/musyx	game/audio/musyx/func_80012234.c
+0x800123A8	func_800123A8	i	v	g	wave2/musyx	game/audio/musyx/func_800123A8.c
+0x8001261C	func_8001261C		v	g	wave2/musyx	game/audio/musyx/func_8001261C.c
+0x80012660	func_80012660	i	i	g	wave2/musyx	game/audio/musyx/func_80012660.c
+0x80012730	func_80012730	iiii	v	o	wave2/musyx	game/audio/musyx/func_80012730.c
+0x80012D18	func_80012D18	iii	v	o	wave2/musyx	game/audio/musyx/func_80012D18.c
+0x80013964	func_80013964		v	g	wave2/musyx	game/audio/musyx/func_80013964.c
+0x800139D4	func_800139D4	ii	v	g	wave2/musyx	game/audio/musyx/func_800139D4.c
+0x80013C84	func_80013C84		v	g	wave2/musyx	game/audio/musyx/func_80013C84.c
+0x80013D70	func_80013D70	ii	i	g	wave2/musyx	game/audio/musyx/func_80013D70.c
+0x80013DEC	func_80013DEC		v	g	wave2/musyx	game/audio/musyx/func_80013DEC.c
+0x800140F8	func_800140F8		v	g	wave2/musyx	game/audio/musyx/func_800140F8.c
+0x80014140	func_80014140		v	g	wave2/musyx	game/audio/musyx/func_80014140.c
+0x80014198	func_80014198	iiii	v	g	wave2/musyx	game/audio/musyx/func_80014198.c
+0x80014374	func_80014374	i	i	g	wave2/musyx	game/audio/musyx/func_80014374.c
+0x800143C0	func_800143C0	iiii	i	g	wave2/musyx	game/audio/musyx/func_800143C0.c
+0x80014434	func_80014434	iiii	i	g	wave2/musyx	game/audio/musyx/func_80014434.c
+0x800144F0	func_800144F0		v	g	wave2/musyx	game/audio/musyx/func_800144F0.c
+0x80014550	func_80014550		v	g	wave2/musyx	game/audio/musyx/func_80014550.c
+0x80014594	func_80014594		v	g	wave2/musyx	game/audio/musyx/func_80014594.c
+0x800145DC	func_800145DC		v	g	wave2/musyx	game/audio/musyx/func_800145DC.c
+0x80014624	func_80014624		v	g	wave2/musyx	game/audio/musyx/func_80014624.c
+0x80014650	func_80014650		v	o	wave2/musyx	game/audio/musyx/func_80014650.c
+0x8001467C	func_8001467C	i	i	g	wave2/musyx	game/audio/musyx/func_8001467C.c
+0x800146AC	func_800146AC		i	g	wave2/musyx	game/audio/musyx/func_800146AC.c
+0x800146B4	func_800146B4	iii	v	g	wave2/musyx	game/audio/musyx/func_800146B4.c
+0x8001489C	func_8001489C	ii	v	g	wave2/musyx	game/audio/musyx/func_8001489C.c
+0x800148F8	func_800148F8	ii	v	g	wave2/musyx	game/audio/musyx/func_800148F8.c
+0x800149BC	func_800149BC	i	v	g	wave2/musyx	game/audio/musyx/func_800149BC.c
+0x800149DC	func_800149DC	i	v	g	wave2/musyx	game/audio/musyx/func_800149DC.c
+0x80014A0C	func_80014A0C	ii	v	g	wave2/musyx	game/audio/musyx/func_80014A0C.c
+0x80014A74	func_80014A74	iiiii	v	g	wave2/musyx	game/audio/musyx/func_80014A74.c
+0x80014AF0	func_80014AF0	i	v	g	wave2/musyx	game/audio/musyx/func_80014AF0.c
+0x80014B3C	func_80014B3C	i	v	g	wave2/musyx	game/audio/musyx/func_80014B3C.c
+0x80014BD8	func_80014BD8	i	v	o	wave2/musyx	game/audio/musyx/func_80014BD8.c
+0x80014BF8	func_80014BF8		v	o	wave2/musyx	game/audio/musyx/func_80014BF8.c
+0x80014C18	func_80014C18	i	i	g	wave2/musyx	game/audio/musyx/func_80014C18.c
+0x80014C40	func_80014C40	ii	v	g	wave2/musyx	game/audio/musyx/func_80014C40.c
+0x80014C60	func_80014C60	ii	v	g	wave2/musyx	game/audio/musyx/func_80014C60.c
+0x80014CAC	func_80014CAC	i	i	g	wave2/musyx	game/audio/musyx/func_80014CAC.c
+0x80014CF4	func_80014CF4		v	o	wave2/musyx	game/audio/musyx/func_80014CF4.c
+0x80014CFC	func_80014CFC	ii	v	o	wave2/musyx	game/audio/musyx/func_80014CFC.c
+0x80014D08	func_80014D08	ii	v	o	wave2/musyx	game/audio/musyx/func_80014D08.c
+0x80014D14	func_80014D14		v	o	wave2/musyx	game/audio/musyx/func_80014D14.c
+0x80014D1C	func_80014D1C		v	g	wave2/musyx	game/audio/musyx/func_80014D1C.c
+0x80014D30	func_80014D30	i	i	g	wave2/musyx	game/audio/musyx/func_80014D30.c
+0x80014E00	func_80014E00		i	g	wave2/musyx	game/audio/musyx/func_80014E00.c
+0x80014E10	func_80014E10		v	g	wave2/musyx	game/audio/musyx/func_80014E10.c
+0x80014E1C	func_80014E1C	ii	i	g	wave2/musyx	game/audio/musyx/func_80014E1C.c
+0x80014E64	func_80014E64	ii	i	g	wave2/musyx	game/audio/musyx/func_80014E64.c
+0x80014E90	func_80014E90	ii	i	g	wave2/musyx	game/audio/musyx/func_80014E90.c
+0x80014EBC	func_80014EBC	ii	i	g	wave2/musyx	game/audio/musyx/func_80014EBC.c
+0x80014EE8	func_80014EE8	ii	i	g	wave2/musyx	game/audio/musyx/func_80014EE8.c
+0x80014F14	func_80014F14	ii	v	g	wave2/musyx	game/audio/musyx/func_80014F14.c
+0x80014F80	func_80014F80	ii	v	g	wave2/musyx	game/audio/musyx/func_80014F80.c
+0x80014FEC	func_80014FEC	ii	v	g	wave2/musyx	game/audio/musyx/func_80014FEC.c
+0x80015058	func_80015058	ii	v	g	wave2/musyx	game/audio/musyx/func_80015058.c
+0x800150C8	func_800150C8	i	v	g	wave2/musyx	game/audio/musyx/func_800150C8.c
+0x80015120	func_80015120	i	v	g	wave2/musyx	game/audio/musyx/func_80015120.c
+0x80015178	func_80015178	i	v	g	wave2/musyx	game/audio/musyx/func_80015178.c
+0x800151D0	func_800151D0	i	v	g	wave2/musyx	game/audio/musyx/func_800151D0.c
+0x80015228	func_80015228	iii	v	g	wave2/musyx	game/audio/musyx/func_80015228.c
+0x800152A8	func_800152A8	i	v	g	wave2/musyx	game/audio/musyx/func_800152A8.c
+0x80015318	func_80015318	ii	v	g	wave2/musyx	game/audio/musyx/func_80015318.c
+0x80015348	func_80015348	i	v	g	wave2/musyx	game/audio/musyx/func_80015348.c
+0x8001536C	func_8001536C	iiiii	i	g	wave2/musyx	game/audio/musyx/func_8001536C.c
+0x800154A4	func_800154A4		i	g	wave2/musyx	game/audio/musyx/func_800154A4.c
+0x8001558C	func_8001558C	iiiii	i	g	wave2/musyx	game/audio/musyx/func_8001558C.c
+0x800156E8	func_800156E8	iiii	i	g	wave2/musyx	game/audio/musyx/func_800156E8.c
+0x80015720	func_80015720	ii	i	g	wave2/musyx	game/audio/musyx/func_80015720.c
+0x800158D8	func_800158D8	i	i	g	wave2/musyx	game/audio/musyx/func_800158D8.c
+0x80015A0C	func_80015A0C	iii	i	g	wave2/musyx	game/audio/musyx/func_80015A0C.c
+0x80015C0C	func_80015C0C	i	i	g	wave2/musyx	game/audio/musyx/func_80015C0C.c
+0x80015D68	func_80015D68	ii	i	g	wave2/musyx	game/audio/musyx/func_80015D68.c
+0x80015F28	func_80015F28	i	i	g	wave2/musyx	game/audio/musyx/func_80015F28.c
+0x8001605C	func_8001605C	ii	i	g	wave2/musyx	game/audio/musyx/func_8001605C.c
+0x800161A0	func_800161A0	i	i	g	wave2/musyx	game/audio/musyx/func_800161A0.c
+0x800162AC	func_800162AC	ii	i	g	wave2/musyx	game/audio/musyx/func_800162AC.c
+0x800163A8	func_800163A8	i	i	g	wave2/musyx	game/audio/musyx/func_800163A8.c
+0x800164D0	func_800164D0	iii	i	g	wave2/musyx	game/audio/musyx/func_800164D0.c
+0x8001661C	func_8001661C	i	i	g	wave2/musyx	game/audio/musyx/func_8001661C.c
+0x8001671C	func_8001671C	ii	i	g	wave2/musyx	game/audio/musyx/func_8001671C.c
+0x80016998	func_80016998	i	i	g	wave2/musyx	game/audio/musyx/func_80016998.c
+0x80016BF8	func_80016BF8	ii	i	g	wave2/musyx	game/audio/musyx/func_80016BF8.c
+0x80016C20	func_80016C20	i	i	g	wave2/musyx	game/audio/musyx/func_80016C20.c
+0x80016CE0	func_80016CE0	ii	i	g	wave2/musyx	game/audio/musyx/func_80016CE0.c
+0x80016CF0	func_80016CF0	ii	i	g	wave2/musyx	game/audio/musyx/func_80016CF0.c
+0x80016E40	func_80016E40	ii	i	g	wave2/musyx	game/audio/musyx/func_80016E40.c
+0x80016E68	func_80016E68	i	i	g	wave2/musyx	game/audio/musyx/func_80016E68.c
+0x80016EE0	func_80016EE0	i	i	g	wave2/musyx	game/audio/musyx/func_80016EE0.c
+0x80016F58	func_80016F58	ii	i	g	wave2/musyx	game/audio/musyx/func_80016F58.c
+0x80016F80	func_80016F80	ii	i	g	wave2/musyx	game/audio/musyx/func_80016F80.c
+0x80017018	func_80017018	ii	i	g	wave2/musyx	game/audio/musyx/func_80017018.c
+0x80017040	func_80017040	i	i	g	wave2/musyx	game/audio/musyx/func_80017040.c
+0x80017108	func_80017108		v	g	wave2/musyx	game/audio/musyx/func_80017108.c
+0x800171C0	func_800171C0		v	g	wave2/musyx	game/audio/musyx/func_800171C0.c
+0x8001729C	func_8001729C	i	v	g	wave2/musyx	game/audio/musyx/func_8001729C.c
+0x8001734C	func_8001734C	i	v	g	wave2/musyx	game/audio/musyx/func_8001734C.c
+0x800173B4	func_800173B4		i	g	wave2/musyx	game/audio/musyx/func_800173B4.c
+0x80017410	func_80017410	i	v	g	wave2/musyx	game/audio/musyx/func_80017410.c
+0x80017470	func_80017470	i	v	g	wave2/musyx	game/audio/musyx/func_80017470.c
+0x800174D0	func_800174D0	i	v	g	wave2/musyx	game/audio/musyx/func_800174D0.c
+0x80017540	func_80017540		v	g	wave2/musyx	game/audio/musyx/func_80017540.c
+0x800175A8	func_800175A8		v	g	wave2/musyx	game/audio/musyx/func_800175A8.c
+0x800175B4	func_800175B4	i	i	g	wave2/musyx	game/audio/musyx/func_800175B4.c
+0x80017644	func_80017644	i	i	g	wave2/musyx	game/audio/musyx/func_80017644.c
+0x80017720	func_80017720	iii	v	g	wave2/musyx	game/audio/musyx/func_80017720.c
+0x800177EC	func_800177EC	ii	v	g	wave2/musyx	game/audio/musyx/func_800177EC.c
+0x80017824	func_80017824	ii	v	g	wave2/musyx	game/audio/musyx/func_80017824.c
+0x8001785C	func_8001785C	ii	v	g	wave2/musyx	game/audio/musyx/func_8001785C.c
+0x800178B0	func_800178B0	iiiii	i	g	wave2/musyx	game/audio/musyx/func_800178B0.c
+0x80017D38	func_80017D38		i	g	wave2/musyx	game/audio/musyx/func_80017D38.c
+0x800180A0	func_800180A0		v	g	wave2/musyx	game/audio/musyx/func_800180A0.c
+0x80018184	func_80018184		i	g	wave2/musyx	game/audio/musyx/func_80018184.c
+0x8001824C	func_8001824C		v	g	wave2/musyx	game/audio/musyx/func_8001824C.c
+0x80018448	func_80018448		v	g	wave2/musyx	game/audio/musyx/func_80018448.c
+0x80018634	func_80018634		i	g	wave2/musyx	game/audio/musyx/func_80018634.c
+0x8001897C	func_8001897C		v	g	wave2/musyx	game/audio/musyx/func_8001897C.c
+0x80018A30	func_80018A30		v	g	wave2/musyx	game/audio/musyx/func_80018A30.c
+0x80018AEC	func_80018AEC		v	g	wave2/musyx	game/audio/musyx/func_80018AEC.c
+0x80018B3C	func_80018B3C	i	v	g	wave2/musyx	game/audio/musyx/func_80018B3C.c
+0x80018C2C	func_80018C2C	i	v	g	wave2/musyx	game/audio/musyx/func_80018C2C.c
+0x80018D40	func_80018D40	i	v	g	wave2/musyx	game/audio/musyx/func_80018D40.c
+0x80018E2C	func_80018E2C	i	v	g	wave2/musyx	game/audio/musyx/func_80018E2C.c
+0x80018E6C	func_80018E6C		v	g	wave2/musyx	game/audio/musyx/func_80018E6C.c
+0x80018F20	func_80018F20	ii	v	g	wave2/musyx	game/audio/musyx/func_80018F20.c
+0x80018FA4	func_80018FA4	ii	v	g	wave2/musyx	game/audio/musyx/func_80018FA4.c
+0x80018FEC	func_80018FEC	i	v	g	wave2/musyx	game/audio/musyx/func_80018FEC.c
+0x8001906C	func_8001906C	i	v	g	wave2/musyx	game/audio/musyx/func_8001906C.c
+0x800190AC	func_800190AC	iii	v	g	wave2/musyx	game/audio/musyx/func_800190AC.c
+0x80019144	func_80019144	iii	v	g	wave2/musyx	game/audio/musyx/func_80019144.c
+0x80019194	func_80019194	iiii	v	g	wave2/musyx	game/audio/musyx/func_80019194.c
+0x80019370	func_80019370	iiii	v	g	wave2/musyx	game/audio/musyx/func_80019370.c
+0x80019490	func_80019490	iii	v	g	wave2/musyx	game/audio/musyx/func_80019490.c
+0x800198C8	func_800198C8		v	g	wave2/musyx	game/audio/musyx/func_800198C8.c
+0x800199F4	func_800199F4		v	g	wave2/musyx	game/audio/musyx/func_800199F4.c
+0x80019A60	func_80019A60	ii	v	g	wave2/musyx	game/audio/musyx/func_80019A60.c
+0x80019AA8	func_80019AA8	i	i	g	wave2/musyx	game/audio/musyx/func_80019AA8.c
+0x80019AD4	func_80019AD4	ii	i	g	wave2/musyx	game/audio/musyx/func_80019AD4.c
+0x80019BE4	func_80019BE4	i	v	g	wave2/musyx	game/audio/musyx/func_80019BE4.c
+0x80019C8C	func_80019C8C	iii	i	g	wave2/musyx	game/audio/musyx/func_80019C8C.c
+0x80019ED0	func_80019ED0	iii	i	g	wave2/musyx	game/audio/musyx/func_80019ED0.c
+0x80019F48	func_80019F48	iiiiiiiiii	i	g	wave2/musyx	game/audio/musyx/func_80019F48.c
+0x8001A270	func_8001A270	iiiiiiiiii	i	g	wave2/musyx	game/audio/musyx/func_8001A270.c
+0x8001A5D8	func_8001A5D8	ii	i	g	wave2/musyx	game/audio/musyx/func_8001A5D8.c
+0x8001A658	func_8001A658		v	o	wave2/musyx	game/audio/musyx/func_8001A658.c
+0x8001B154	func_8001B154		v	g	wave2/musyx	game/audio/musyx/func_8001B154.c
+0x8001B1D0	func_8001B1D0	iii	i	g	wave2/musyx	game/audio/musyx/func_8001B1D0.c
+0x8001B29C	func_8001B29C	ii	i	g	wave2/musyx	game/audio/musyx/func_8001B29C.c
+0x8001B3A0	func_8001B3A0	ii	i	g	wave2/musyx	game/audio/musyx/func_8001B3A0.c
+0x8001B4A4	func_8001B4A4	ii	i	g	wave2/musyx	game/audio/musyx/func_8001B4A4.c
+0x8001B5F4	func_8001B5F4	ii	i	g	wave2/musyx	game/audio/musyx/func_8001B5F4.c
+0x8001B744	func_8001B744	ii	v	g	wave2/musyx	game/audio/musyx/func_8001B744.c
+0x8001B7C0	func_8001B7C0	ii	i	g	wave2/musyx	game/audio/musyx/func_8001B7C0.c
+0x8001B8C4	func_8001B8C4	i	i	g	wave2/musyx	game/audio/musyx/func_8001B8C4.c
+0x8001B9F8	func_8001B9F8	iiiii	v	g	wave2/musyx	game/audio/musyx/func_8001B9F8.c
+0x8001BDB8	func_8001BDB8	i	i	g	wave2/musyx	game/audio/musyx/func_8001BDB8.c
+0x8001BE14	func_8001BE14	iii	v	g	wave2/musyx	game/audio/musyx/func_8001BE14.c
+0x8001C19C	func_8001C19C	ii	v	g	wave2/musyx	game/audio/musyx/func_8001C19C.c
+0x8001C1D8	func_8001C1D8	i	v	g	wave2/musyx	game/audio/musyx/func_8001C1D8.c
+0x8001C390	func_8001C390		v	o	wave2/musyx	game/audio/musyx/func_8001C390.c
+0x8001C3CC	func_8001C3CC		v	g	wave2/musyx	game/audio/musyx/func_8001C3CC.c
+0x8001C508	func_8001C508		v	g	wave2/musyx	game/audio/musyx/func_8001C508.c
+0x8001C860	func_8001C860	iiiiii	v	o	wave2/musyx	game/audio/musyx/func_8001C860.c
+0x8001CC9C	func_8001CC9C	i	i	g	wave2/musyx	game/audio/musyx/func_8001CC9C.c
+0x8001CCC0	func_8001CCC0	i	i	g	wave2/musyx	game/audio/musyx/func_8001CCC0.c
+0x8001CCDC	func_8001CCDC	ifffff	v	g	wave2/musyx	game/audio/musyx/func_8001CCDC.c
+0x8001D084	func_8001D084	i	v	g	wave2/musyx	game/audio/musyx/func_8001D084.c
+0x8001D4CC	func_8001D4CC	i	i	g	wave2/musyx	game/audio/musyx/func_8001D4CC.c
+0x8001D578	func_8001D578		v	g	wave2/musyx	game/audio/musyx/func_8001D578.c
+0x8001D928	func_8001D928		v	g	wave2/musyx	game/audio/musyx/func_8001D928.c
+0x8001D944	func_8001D944	if	v	g	wave2/musyx	game/audio/musyx/func_8001D944.c
+0x8001DA74	func_8001DA74	ifffff	i	g	wave2/musyx	game/audio/musyx/func_8001DA74.c
+0x8001DC08	func_8001DC08		v	g	wave2/musyx	game/audio/musyx/func_8001DC08.c
+0x8001DDE0	func_8001DDE0		v	g	wave2/musyx	game/audio/musyx/func_8001DDE0.c
+0x8001E0C0	func_8001E0C0		v	g	wave2/musyx	game/audio/musyx/func_8001E0C0.c
+0x8001E0D4	func_8001E0D4		v	o	wave2/musyx	game/audio/musyx/func_8001E0D4.c
+0x8001E0E0	func_8001E0E0	iiiiiiii	v	g	wave2/musyx	game/audio/musyx/func_8001E0E0.c
+0x8001E440	func_8001E440	i	i	g	wave2/musyx	game/audio/musyx/func_8001E440.c
+0x8001E50C	func_8001E50C	ii	i	g	wave2/musyx	game/audio/musyx/func_8001E50C.c
+0x8001E688	func_8001E688	d	d	g	wave2/musyx	game/audio/musyx/func_8001E688.c
+0x8001E790	func_8001E790		i	g	wave2/musyx	game/audio/musyx/func_8001E790.c
+0x8001E7BC	func_8001E7BC	i	i	g	wave2/musyx	game/audio/musyx/func_8001E7BC.c
+0x8001E864	func_8001E864	iiiii	i	g	wave2/musyx	game/audio/musyx/func_8001E864.c
+0x8001E930	func_8001E930	i	v	g	wave2/musyx	game/audio/musyx/func_8001E930.c
+0x8001E940	func_8001E940	ii	v	g	wave2/musyx	game/audio/musyx/func_8001E940.c
+0x8001E9A0	func_8001E9A0	i	i	g	wave2/musyx	game/audio/musyx/func_8001E9A0.c
+0x8001E9B0	func_8001E9B0		v	g	wave2/musyx	game/audio/musyx/func_8001E9B0.c
+0x8001EAA0	func_8001EAA0	i	i	g	wave2/musyx	game/audio/musyx/func_8001EAA0.c
+0x8001EAEC	func_8001EAEC		i	g	wave2/musyx	game/audio/musyx/func_8001EAEC.c
+0x8001EB10	func_8001EB10	i	v	g	wave2/musyx	game/audio/musyx/func_8001EB10.c
+0x8001ECE0	func_8001ECE0	i	i	g	wave2/musyx	game/audio/musyx/func_8001ECE0.c
+0x8001EDF4	func_8001EDF4	i	i	g	wave2/musyx	game/audio/musyx/func_8001EDF4.c
+0x8001EE34	func_8001EE34		v	g	wave2/musyx	game/audio/musyx/func_8001EE34.c
+0x8001EE9C	func_8001EE9C	i	v	g	wave2/musyx	game/audio/musyx/func_8001EE9C.c
+0x8001EF8C	func_8001EF8C	ii	v	g	wave2/musyx	game/audio/musyx/func_8001EF8C.c
+0x8001F13C	func_8001F13C	iiii	i	o	wave2/musyx	game/audio/musyx/func_8001F13C.c
+0x8001F6EC	func_8001F6EC	i	v	g	wave2/musyx	game/audio/musyx/func_8001F6EC.c
+0x8001F7EC	func_8001F7EC		v	g	wave2/musyx	game/audio/musyx/func_8001F7EC.c
+0x8001F864	func_8001F864		v	g	wave2/musyx	game/audio/musyx/func_8001F864.c
+0x8001F898	func_8001F898	i	i	g	wave2/musyx	game/audio/musyx/func_8001F898.c
+0x8001F9D0	func_8001F9D0	i	v	g	wave2/musyx	game/audio/musyx/func_8001F9D0.c
+0x8001FA18	func_8001FA18	i	i	g	wave2/musyx	game/audio/musyx/func_8001FA18.c
+0x8001FAE4	func_8001FAE4	i	v	g	wave2/musyx	game/audio/musyx/func_8001FAE4.c
+0x8001FE58	func_8001FE58	i	i	g	wave2/musyx	game/audio/musyx/func_8001FE58.c
+0x8001FEA4	func_8001FEA4	ii	i	g	wave2/musyx	game/audio/musyx/func_8001FEA4.c
+0x8001FF4C	func_8001FF4C	ii	i	g	wave2/musyx	game/audio/musyx/func_8001FF4C.c
+0x8001FFA0	func_8001FFA0	ii	i	g	wave2/musyx	game/audio/musyx/func_8001FFA0.c
+0x8001FFF4	func_8001FFF4	ii	i	g	wave2/musyx	game/audio/musyx/func_8001FFF4.c
+0x80020174	func_80020174	iii	i	g	wave2/musyx	game/audio/musyx/func_80020174.c
+0x800201D0	func_800201D0	i	i	g	wave2/musyx	game/audio/musyx/func_800201D0.c
+0x80020274	func_80020274		v	g	wave2/musyx	game/audio/musyx/func_80020274.c
+0x800202C4	func_800202C4		i	g	wave2/musyx	game/audio/musyx/func_800202C4.c
+0x8002043C	func_8002043C	iii	v	g	wave2/musyx	game/audio/musyx/func_8002043C.c
+0x80020494	func_80020494	iiii	v	g	wave2/musyx	game/audio/musyx/func_80020494.c
+0x80020518	func_80020518	i	v	g	wave2/musyx	game/audio/musyx/func_80020518.c
+0x80020558	func_80020558		v	g	wave2/musyx	game/audio/musyx/func_80020558.c
+0x80020598	func_80020598	i	v	g	wave2/musyx	game/audio/musyx/func_80020598.c
+0x800205E4	func_800205E4		v	o	wave2/musyx	game/audio/musyx/func_800205E4.c
+0x80020610	func_80020610	iiii	v	g	wave2/musyx	game/audio/musyx/func_80020610.c
+0x800206AC	func_800206AC	iiii	v	g	wave2/musyx	game/audio/musyx/func_800206AC.c
+0x80020820	func_80020820	ii	v	g	wave2/musyx	game/audio/musyx/func_80020820.c
+0x80020A04	func_80020A04	iii	i	g	wave2/musyx	game/audio/musyx/func_80020A04.c
+0x80020DA8	func_80020DA8	iii	v	g	wave2/musyx	game/audio/musyx/func_80020DA8.c
+0x80020F4C	func_80020F4C	iii	v	g	wave2/musyx	game/audio/musyx/func_80020F4C.c
+0x80020F98	func_80020F98	ii	i	g	wave2/musyx	game/audio/musyx/func_80020F98.c
+0x80020FDC	func_80020FDC	iii	v	g	wave2/musyx	game/audio/musyx/func_80020FDC.c
+0x80021028	func_80021028	ii	i	g	wave2/musyx	game/audio/musyx/func_80021028.c
+0x8002106C	func_8002106C	i	v	g	wave2/musyx	game/audio/musyx/func_8002106C.c
+0x80021150	func_80021150	ii	i	g	wave2/musyx	game/audio/musyx/func_80021150.c
+0x80021428	func_80021428	i	i	g	wave2/musyx	game/audio/musyx/func_80021428.c
+0x80021448	func_80021448	i	i	g	wave2/musyx	game/audio/musyx/func_80021448.c
+0x80021468	func_80021468	i	i	g	wave2/musyx	game/audio/musyx/func_80021468.c
+0x80021488	func_80021488	i	i	g	wave2/musyx	game/audio/musyx/func_80021488.c
+0x800214A8	func_800214A8	i	i	g	wave2/musyx	game/audio/musyx/func_800214A8.c
+0x800214C8	func_800214C8	i	i	g	wave2/musyx	game/audio/musyx/func_800214C8.c
+0x800214E8	func_800214E8	i	i	g	wave2/musyx	game/audio/musyx/func_800214E8.c
+0x80021508	func_80021508	i	i	g	wave2/musyx	game/audio/musyx/func_80021508.c
+0x80021528	func_80021528	i	i	g	wave2/musyx	game/audio/musyx/func_80021528.c
+0x80021548	func_80021548	i	i	g	wave2/musyx	game/audio/musyx/func_80021548.c
+0x800215A8	func_800215A8	ii	i	g	wave2/musyx	game/audio/musyx/func_800215A8.c
+0x8002165C	func_8002165C	iii	v	g	wave2/musyx	game/audio/musyx/func_8002165C.c
+0x80021700	func_80021700	i	i	g	wave2/musyx	game/audio/musyx/func_80021700.c
+0x80021764	func_80021764	i	i	g	wave2/musyx	game/audio/musyx/func_80021764.c
+0x800217E4	func_800217E4	i	v	g	wave2/musyx	game/audio/musyx/func_800217E4.c
+0x80021844	func_80021844	i	v	g	wave2/musyx	game/audio/musyx/func_80021844.c
+0x800218CC	func_800218CC		v	g	wave2/musyx	game/audio/musyx/func_800218CC.c
+0x8002193C	func_8002193C	ii	i	g	wave2/musyx	game/audio/musyx/func_8002193C.c
+0x80021B9C	func_80021B9C	ii	i	g	wave2/musyx	game/audio/musyx/func_80021B9C.c
+0x80021BC0	func_80021BC0	ii	i	g	wave2/musyx	game/audio/musyx/func_80021BC0.c
+0x80021BF0	func_80021BF0	ii	i	g	wave2/musyx	game/audio/musyx/func_80021BF0.c
+0x80021C58	func_80021C58	ii	i	g	wave2/musyx	game/audio/musyx/func_80021C58.c
+0x80021CDC	func_80021CDC	ii	i	g	wave2/musyx	game/audio/musyx/func_80021CDC.c
+0x80021D5C	func_80021D5C	ii	i	g	wave2/musyx	game/audio/musyx/func_80021D5C.c
+0x80021DF8	func_80021DF8	ii	i	g	wave2/musyx	game/audio/musyx/func_80021DF8.c
+0x80021E74	func_80021E74	ii	i	g	wave2/musyx	game/audio/musyx/func_80021E74.c
+0x80021F08	func_80021F08	ii	i	g	wave2/musyx	game/audio/musyx/func_80021F08.c
+0x80021F68	func_80021F68	ii	i	g	wave2/musyx	game/audio/musyx/func_80021F68.c
+0x80021F84	func_80021F84	ii	i	g	wave2/musyx	game/audio/musyx/func_80021F84.c
+0x80022160	func_80022160	ii	i	g	wave2/musyx	game/audio/musyx/func_80022160.c
+0x80022324	func_80022324	ii	i	g	wave2/musyx	game/audio/musyx/func_80022324.c
+0x800223D0	func_800223D0	ii	i	g	wave2/musyx	game/audio/musyx/func_800223D0.c
+0x8002243C	func_8002243C	ii	i	g	wave2/musyx	game/audio/musyx/func_8002243C.c
+0x8002245C	func_8002245C	ii	i	g	wave2/musyx	game/audio/musyx/func_8002245C.c
+0x800224B0	func_800224B0	ii	i	g	wave2/musyx	game/audio/musyx/func_800224B0.c
+0x80022514	func_80022514	ii	i	g	wave2/musyx	game/audio/musyx/func_80022514.c
+0x80022580	func_80022580	ii	i	g	wave2/musyx	game/audio/musyx/func_80022580.c
+0x800225AC	func_800225AC	ii	i	g	wave2/musyx	game/audio/musyx/func_800225AC.c
+0x800225DC	func_800225DC	ii	i	g	wave2/musyx	game/audio/musyx/func_800225DC.c
+0x800225FC	func_800225FC	ii	i	g	wave2/musyx	game/audio/musyx/func_800225FC.c
+0x80022678	func_80022678	ii	i	g	wave2/musyx	game/audio/musyx/func_80022678.c
+0x8002279C	func_8002279C	ii	i	g	wave2/musyx	game/audio/musyx/func_8002279C.c
+0x80022874	func_80022874	ii	i	g	wave2/musyx	game/audio/musyx/func_80022874.c
+0x80022A40	func_80022A40	ii	i	g	wave2/musyx	game/audio/musyx/func_80022A40.c
+0x80022A78	func_80022A78	ii	i	g	wave2/musyx	game/audio/musyx/func_80022A78.c
+0x80022A98	func_80022A98	ii	i	g	wave2/musyx	game/audio/musyx/func_80022A98.c
+0x80022C58	func_80022C58	ii	i	g	wave2/musyx	game/audio/musyx/func_80022C58.c
+0x80022CD4	func_80022CD4	ii	i	g	wave2/musyx	game/audio/musyx/func_80022CD4.c
+0x80022F24	func_80022F24	ii	i	g	wave2/musyx	game/audio/musyx/func_80022F24.c
+0x8002300C	func_8002300C	iii	i	g	wave2/musyx	game/audio/musyx/func_8002300C.c
+0x800230B0	func_800230B0	ii	i	g	wave2/musyx	game/audio/musyx/func_800230B0.c
+0x80023190	func_80023190	ii	i	g	wave2/musyx	game/audio/musyx/func_80023190.c
+0x8002321C	func_8002321C	ii	i	g	wave2/musyx	game/audio/musyx/func_8002321C.c
+0x800232A4	func_800232A4	ii	i	g	wave2/musyx	game/audio/musyx/func_800232A4.c
+0x800233B0	func_800233B0	iii	i	g	wave2/musyx	game/audio/musyx/func_800233B0.c
+0x80023520	func_80023520	ii	i	g	wave2/musyx	game/audio/musyx/func_80023520.c
+0x80023544	func_80023544	ii	i	g	wave2/musyx	game/audio/musyx/func_80023544.c
+0x80023564	func_80023564	ii	i	g	wave2/musyx	game/audio/musyx/func_80023564.c
+0x80023710	func_80023710	ii	i	g	wave2/musyx	game/audio/musyx/func_80023710.c
+0x80023734	func_80023734	ii	i	g	wave2/musyx	game/audio/musyx/func_80023734.c
+0x80023754	func_80023754	iiii	v	g	wave2/musyx	game/audio/musyx/func_80023754.c
+0x80023818	func_80023818	ii	i	g	wave2/musyx	game/audio/musyx/func_80023818.c
+0x80023844	func_80023844	ii	i	g	wave2/musyx	game/audio/musyx/func_80023844.c
+0x80023870	func_80023870	ii	i	g	wave2/musyx	game/audio/musyx/func_80023870.c
+0x8002389C	func_8002389C	ii	i	g	wave2/musyx	game/audio/musyx/func_8002389C.c
+0x800238C8	func_800238C8	ii	i	g	wave2/musyx	game/audio/musyx/func_800238C8.c
+0x800238F4	func_800238F4	ii	i	g	wave2/musyx	game/audio/musyx/func_800238F4.c
+0x80023920	func_80023920	ii	i	g	wave2/musyx	game/audio/musyx/func_80023920.c
+0x8002394C	func_8002394C	ii	i	g	wave2/musyx	game/audio/musyx/func_8002394C.c
+0x80023978	func_80023978	ii	i	g	wave2/musyx	game/audio/musyx/func_80023978.c
+0x800239A4	func_800239A4	ii	i	g	wave2/musyx	game/audio/musyx/func_800239A4.c
+0x80023AD4	func_80023AD4	iii	i	g	wave2/musyx	game/audio/musyx/func_80023AD4.c
+0x80023B50	func_80023B50	iiii	v	g	wave2/musyx	game/audio/musyx/func_80023B50.c
+0x80023BDC	func_80023BDC	iii	i	g	wave2/musyx	game/audio/musyx/func_80023BDC.c
+0x80023D70	func_80023D70	ii	i	g	wave2/musyx	game/audio/musyx/func_80023D70.c
+0x80023DB8	func_80023DB8	iii	i	g	wave2/musyx	game/audio/musyx/func_80023DB8.c
+0x80023E9C	func_80023E9C	i	v	o	wave2/musyx	game/audio/musyx/func_80023E9C.c
+0x80024988	func_80024988	iiiiiiiiiii	i	g	wave2/musyx	game/audio/musyx/func_80024988.c
+0x80024BF0	func_80024BF0	iii	v	g	wave2/musyx	game/audio/musyx/func_80024BF0.c
+0x80024C9C	func_80024C9C	i	f	g	wave2/musyx	game/audio/musyx/func_80024C9C.c
+0x80024FB0	func_80024FB0	i	v	g	wave2/musyx	game/audio/musyx/func_80024FB0.c
+0x800250AC	func_800250AC		v	g	wave2/musyx	game/audio/musyx/func_800250AC.c
+0x8002517C	func_8002517C		i	o	wave2/musyx	game/audio/musyx/func_8002517C.c
+0x800254D4	func_800254D4	i	v	g	wave2/musyx	game/audio/musyx/func_800254D4.c
+0x8002574C	func_8002574C		v	g	wave2/musyx	game/audio/musyx/func_8002574C.c
+0x80025D84	func_80025D84		v	g	wave2/musyx	game/audio/musyx/func_80025D84.c
+0x80025DC0	func_80025DC0		v	g	wave2/musyx	game/audio/musyx/func_80025DC0.c
+0x80025EB0	func_80025EB0	iiiii	v	g	wave2/musyx	game/audio/musyx/func_80025EB0.c
+0x80026360	func_80026360	iiii	v	o	wave2/musyx	game/audio/musyx/func_80026360.c
+0x80026558	func_80026558	iiiiiiii	v	o	wave2/musyx	game/audio/musyx/func_80026558.c
+0x80026640	func_80026640	iii	i	o	wave2/musyx	game/audio/musyx/func_80026640.c
+0x800268D0	func_800268D0	ii	i	o	wave2/musyx	game/audio/musyx/func_800268D0.c
+0x800277D0	func_800277D0	iiii	v	o	wave2/musyx	game/audio/musyx/func_800277D0.c
+0x800278C4	func_800278C4	iiii	v	o	wave2/musyx	game/audio/musyx/func_800278C4.c
+0x80027B44	func_80027B44	iii	v	o	wave2/musyx	game/audio/musyx/func_80027B44.c
+0x8002C5E0	func_8002C5E0	ii	i	o	wave2/musyx	game/libultra/func_8002C5E0.c
+0x80086A50	func_80086A50	i	v	g	wave1	game/frontend/func_80086A50.c
+0x8008705C	func_8008705C	i	v	g	wave1	game/frontend/func_8008705C.c
+0x80087110	func_80087110	iiiiii	v	g	wave2/world	game/render/func_80087110.c
+0x80087804	func_80087804	i	i	g	wave1	game/render/func_80087804.c
+0x800878E0	func_800878E0	i	v	g	wave1	game/frontend/func_800878E0.c
+0x80087A08	object_render	iiiiiiiiiii	v	g	wave1	game/objects/object_render.c
+0x8008A148	func_8008A148	iiii	v	g	wave1	game/frontend/func_8008A148.c
+0x8008A38C	func_8008A38C	i	v	g	wave1	game/frontend/func_8008A38C.c
+0x8008A3E4	func_8008A3E4	iiii	v	g	wave1	game/frontend/func_8008A3E4.c
+0x8008A46C	func_8008A46C	iiiii	v	g	wave1	game/frontend/func_8008A46C.c
+0x8008A644	func_8008A644	i	v	g	wave1	game/frontend/func_8008A644.c
+0x8008A6A4	func_8008A6A4	i	i	g	wave1	game/save/func_8008A6A4.c
+0x8008A6D0	sync_release_video		v	g	wave1	game/render/sync_release_video.c
+0x8008A6FC	func_8008A6FC		v	g	wave1	game/save/func_8008A6FC.c
+0x8008A704	func_8008A704		v	g	wave1	game/save/func_8008A704.c
+0x8008A774	func_8008A774		v	g	wave1	game/save/func_8008A774.c
+0x8008A77C	audio_queue_process	i	v	g	wave1	game/save/audio_queue_process.c
+0x8008AA20	controller_rumble_thunk		v	g	wave1	game/input/controller_rumble_thunk.c
+0x8008AA40	dma_wait_complete	i	v	o	wave1	game/audio/dma_wait_complete.c
+0x8008ABE4	func_8008ABE4		i	g	wave1	game/memory/func_8008ABE4.c
+0x8008AC74	task_complete_signal	i	v	g	wave1	game/memory/task_complete_signal.c
+0x8008AD04	func_8008AD04	ii	i	g	wave1	game/libc/func_8008AD04.c
+0x8008AD48	pointer_offset_wrapper	ii	i	o	wave1	game/render/pointer_offset_wrapper.c
+0x8008AD6C	func_8008AD6C	i	i	g	wave2/loop	game/render/func_8008AD6C.c
+0x8008AE10	func_8008AE10	i	i	g	wave1	game/render/func_8008AE10.c
+0x8008AE2C	func_8008AE2C	i	i	g	wave1	game/render/func_8008AE2C.c
+0x8008AE48	func_8008AE48	ii	v	g	wave1	game/render/func_8008AE48.c
+0x8008AE64	func_8008AE64	i	i	g	wave1	game/render/func_8008AE64.c
+0x8008AE8C	model_data_load	iii	v	g	wave1	game/render/model_data_load.c
+0x8008B000	func_8008B000	iii	i	g	wave1	game/render/func_8008B000.c
+0x8008B0D8	model_transform_setup	iii	v	g	wave1	game/render/model_transform_setup.c
+0x8008B26C	model_bounds_calc	ii	i	g	wave1	game/render/model_bounds_calc.c
+0x8008B2B4	func_8008B2B4		i	g	wave1	game/math/func_8008B2B4.c
+0x8008B2E4	func_8008B2E4	f	f	g	wave1	game/math/func_8008B2E4.c
+0x8008B32C	func_8008B32C	iif	v	g	wave1	game/math/func_8008B32C.c
+0x8008B3A0	func_8008B3A0	i	i	g	wave1	game/render/func_8008B3A0.c
+0x8008B3C8	func_8008B3C8	i	f	g	wave1	game/math/func_8008B3C8.c
+0x8008B3F4	func_8008B3F4	f	f	g	wave1	game/math/func_8008B3F4.c
+0x8008B424	func_8008B424	i	f	g	wave1	game/math/func_8008B424.c
+0x8008B474	vector_copy_scale	ii	v	g	wave1	game/math/vector_copy_scale.c
+0x8008B4C4	vector_normalize_length	ii	v	g	wave1	game/math/vector_normalize_length.c
+0x8008B640	func_8008B640	iffffff	v	g	wave1	game/render/func_8008B640.c
+0x8008B69C	physics_velocity_integrate_a	iiifffi	v	g	wave1	game/physics/physics_velocity_integrate_a.c
+0x8008B964	physics_velocity_integrate_b	ii	v	g	wave1	game/physics/physics_velocity_integrate_b.c
+0x8008BA84	physics_velocity_integrate_c	ii	v	g	wave1	game/physics/physics_velocity_integrate_c.c
+0x8008BB8C	physics_velocity_integrate_d	ii	v	g	wave1	game/physics/physics_velocity_integrate_d.c
+0x8008BC94	physics_velocity_integrate_e	ii	v	g	wave1	game/physics/physics_velocity_integrate_e.c
+0x8008BD9C	physics_velocity_integrate_f	ii	v	g	wave1	game/physics/physics_velocity_integrate_f.c
+0x8008BEA4	func_8008BEA4	ii	v	g	wave1	game/render/func_8008BEA4.c
+0x8008C074	func_8008C074	iiiiiii	v	g	wave1	game/render/func_8008C074.c
+0x8008C544	func_8008C544	iii	v	g	wave1	game/math/func_8008C544.c
+0x8008C5E0	func_8008C5E0	f	f	g	wave1	game/math/func_8008C5E0.c
+0x8008C680	func_8008C680	f	f	g	wave1	game/math/func_8008C680.c
+0x8008C720	func_8008C720	f	f	g	wave1	game/math/func_8008C720.c
+0x8008C768	func_8008C768	ff	f	g	wave1	game/math/func_8008C768.c
+0x8008C874	func_8008C874	i	v	g	wave1	game/render/func_8008C874.c
+0x8008D084	func_8008D084	ii	v	g	wave1	game/render/func_8008D084.c
+0x8008D098	func_8008D098	ii	v	g	wave1	game/render/func_8008D098.c
+0x8008D0B0	func_8008D0B0	i	v	g	wave1	game/render/func_8008D0B0.c
+0x8008D0C0	func_8008D0C0	i	v	g	wave1	game/render/func_8008D0C0.c
+0x8008D120	entity_process_main	ii	v	g	wave2/loop	game/objects/entity_process_main.c
+0x8008D6B0	math_utility	ii	v	g	wave1	game/math/math_utility.c
+0x8008D6FC	func_8008D6FC	iii	v	g	wave1	game/render/func_8008D6FC.c
+0x8008D764	euler_to_matrix	ii	v	g	wave1	game/math/euler_to_matrix.c
+0x8008D870	func_8008D870	iii	v	g	wave1	game/render/func_8008D870.c
+0x8008D8D8	matrix_scale_apply	iii	i	g	wave1	game/render/matrix_scale_apply.c
+0x8008D93C	anim_state_update	ii	v	g	wave2/world	game/render/anim_state_update.c
+0x8008E06C	func_8008E06C	ii	v	g	wave1	game/render/func_8008E06C.c
+0x8008E098	func_8008E098	fff	f	g	wave1	game/math/func_8008E098.c
+0x8008E0B8	func_8008E0B8	i	f	g	wave1	game/math/func_8008E0B8.c
+0x8008E144	func_8008E144	i	i	g	wave1	game/render/func_8008E144.c
+0x8008E19C	render_mode_select	ii	v	g	wave1	game/render/render_mode_select.c
+0x8008E26C	func_8008E26C	iiii	i	g	wave1	game/render/func_8008E26C.c
+0x8008E398	sign_extend_call	iiii	i	o	wave1	game/math/sign_extend_call.c
+0x8008E3C0	func_8008E3C0	i	i	g	wave1	game/objects/func_8008E3C0.c
+0x8008E408	func_8008E408	ii	v	g	wave1	game/physics/func_8008E408.c
+0x8008FFB8	func_8008FFB8	i	v	g	wave1	game/render/func_8008FFB8.c
+0x8008FFD0	func_8008FFD0	i	i	g	wave1	game/render/func_8008FFD0.c
+0x8009002C	func_8009002C	i	i	g	wave1	game/render/func_8009002C.c
+0x80090088	entity_spawn_callback	iii	v	g	wave1	game/render/entity_spawn_callback.c
+0x80090228	sound_call_simple	ii	v	g	wave1	game/render/sound_call_simple.c
+0x80090254	sound_call_minimal	i	v	g	wave1	game/render/sound_call_minimal.c
+0x80090284	func_80090284		i	g	wave1	game/objects/func_80090284.c
+0x80090308	func_80090308	i	v	g	wave2/loop	game/objects/func_80090308.c
+0x80090770	func_80090770	ii	v	g	wave1	game/render/func_80090770.c
+0x8009079C	entity_transform_apply	ii	v	g	wave1	game/objects/entity_transform_apply.c
+0x800908A0	entity_physics_update	ii	v	o	wave2/vehicle	game/objects/entity_physics_update.c
+0x80090B68	entity_collision_detect	ii	v	g	wave1	game/objects/entity_collision_detect.c
+0x80090E9C	func_80090E9C	fi	v	g	wave1	game/math/func_80090E9C.c
+0x80090F44	func_80090F44	fi	v	g	wave1	game/math/func_80090F44.c
+0x80090FEC	entity_update_callback	ii	v	g	wave2/vehicle	game/objects/entity_update_callback.c
+0x80091874	entity_anim_texture	ii	v	g	wave2/world	game/objects/entity_anim_texture.c
+0x80091AF0	func_80091AF0		v	g	wave1	game/audio/func_80091AF0.c
+0x80091AF8	func_80091AF8		v	g	wave1	game/audio/func_80091AF8.c
+0x80091B00	func_80091B00		i	g	wave1	game/audio/func_80091B00.c
+0x80091BA8	func_80091BA8	i	i	g	wave1	game/audio/func_80091BA8.c
+0x80091BFC	func_80091BFC		v	g	wave1	game/audio/func_80091BFC.c
+0x80091C04	scheduler_recv	i	v	g	wave1	game/audio/scheduler_recv.c
+0x80091CA4	entity_transform_calc	iffff	v	g	wave1	game/audio/entity_transform_calc.c
+0x80091E5C	client_sync	if	v	g	wave1	game/audio/client_sync.c
+0x80091F34	entity_hierarchy_update	if	v	g	wave1	game/objects/entity_hierarchy_update.c
+0x80091FBC	func_80091FBC	iii	v	g	wave1	game/memory/func_80091FBC.c
+0x8009211C	func_8009211C	ii	v	g	wave1	game/memory/func_8009211C.c
+0x80092278	func_80092278		i	g	wave1	game/audio/func_80092278.c
+0x80092360	entity_flags_apply	iiii	i	g	wave1	game/audio/entity_flags_apply.c
+0x80092484	func_80092484	ii	v	g	wave1	game/render/func_80092484.c
+0x800924F4	buffer_swap	ii	v	g	wave2/world	game/render/buffer_swap.c
+0x80092B80	func_80092B80	ii	i	g	wave1	game/render/func_80092B80.c
+0x80092BC8	func_80092BC8	ii	v	g	wave1	game/render/func_80092BC8.c
+0x80092BF4	func_80092BF4	iii	v	g	wave1	game/render/func_80092BF4.c
+0x80092C58	entity_name_copy	iiiii	i	g	wave1	game/libc/entity_name_copy.c
+0x80092D80	func_80092D80	i	i	g	wave1	game/memory/func_80092D80.c
+0x80092DCC	func_80092DCC	iii	i	g	wave1	game/libc/func_80092DCC.c
+0x80092E2C	string_copy_format	iiii	i	g	wave1	game/frontend/string_copy_format.c
+0x80092FE0	func_80092FE0	ii	v	g	wave1	game/render/func_80092FE0.c
+0x8009309C	func_8009309C		v	g	wave1	game/objects/func_8009309C.c
+0x800930A4	entity_tick_main	ii	v	g	wave2/vehicle	game/objects/entity_tick_main.c
+0x80093B20	drone_ai_update	ii	v	g	wave2/vehicle	game/render/drone_ai_update.c
+0x800947F0	func_800947F0		v	g	wave1	game/frontend/func_800947F0.c
+0x80094888	audio_channel_setup	ii	v	g	wave2/musyx	game/audio/audio_channel_setup.c
+0x800949D4	func_800949D4	ii	v	g	wave1	game/save/func_800949D4.c
+0x80094A44	func_80094A44		v	g	wave1	game/audio/func_80094A44.c
+0x80094A4C	func_80094A4C		v	g	wave1	game/audio/func_80094A4C.c
+0x80094A54	audio_channel_priority	i	v	g	wave2/musyx	game/audio/audio_channel_priority.c
+0x80094C28	audio_volume_pan	i	v	g	wave1	game/save/audio_volume_pan.c
+0x80094D20	Input_SetPadEnabledFlag	ii	v	g	wave1	game/input/Input_SetPadEnabledFlag.c
+0x80094D68	Input_SetPadSecondaryFlag	ii	v	g	wave1	game/input/Input_SetPadSecondaryFlag.c
+0x80094DB0	input_status_update	iiii	v	g	wave1	game/input/input_status_update.c
+0x80094E00	Input_SetAnalogBounds	iiiii	v	g	wave1	game/input/Input_SetAnalogBounds.c
+0x80094E88	Input_InitPadHandlers	iiiiiiii	v	g	wave1	game/input/Input_InitPadHandlers.c
+0x80094EC8	Input_ApplyPadConfig	i	v	g	wave1	game/hud/Input_ApplyPadConfig.c
+0x80094F88	input_new_data_wrapper	ii	i	g	wave1	game/input/input_new_data_wrapper.c
+0x80094FC4	func_80094FC4	i	i	g	wave1	game/save/func_80094FC4.c
+0x80094FE8	audio_channel_reset	i	i	g	wave1	game/audio/audio_channel_reset.c
+0x8009508C	pointer_compare_thunk	ii	i	o	wave1	game/libc/pointer_compare_thunk.c
+0x800950AC	func_800950AC	iii	i	g	wave1	game/libc/func_800950AC.c
+0x80095120	validate_and_call	ii	i	g	wave1	game/audio/validate_and_call.c
+0x80095154	sound_volume_helper	i	i	g	wave1	game/audio/sound_volume_helper.c
+0x80095198	func_80095198	ff	i	g	wave1	game/audio/func_80095198.c
+0x800951E0	sound_position_update	ii	v	g	wave2/musyx	game/audio/sound_position_update.c
+0x8009539C	draw_sprites	ii	i	g	wave1	game/audio/draw_sprites.c
+0x800953B4	func_800953B4		v	g	wave1	game/audio/func_800953B4.c
+0x800953BC	func_800953BC		v	g	wave1	game/audio/func_800953BC.c
+0x800953C4	func_800953C4		v	g	wave1	game/audio/func_800953C4.c
+0x800953CC	audio_fade_control	i	v	o	wave2/musyx	game/audio/audio_fade_control.c
+0x800954A0	func_800954A0		v	g	wave1	game/render/func_800954A0.c
+0x800954A8	gfx_setup_e700	i	v	g	wave2/world	game/render/gfx_setup_e700.c
+0x80095528	music_track_control	fiii	v	g	wave1	game/audio/music_track_control.c
+0x800956BC	func_800956BC	i	i	g	wave1	game/audio/func_800956BC.c
+0x8009570C	audio_bus_route	if	v	g	wave2/musyx	game/audio/audio_bus_route.c
+0x800957F8	func_800957F8		v	g	wave1	game/audio/func_800957F8.c
+0x80095800	audio_effect_setup	i	v	g	wave2/musyx	game/audio/audio_effect_setup.c
+0x800958B8	func_800958B8		v	g	wave1	game/audio/func_800958B8.c
+0x8009591C	func_8009591C		v	g	wave1	game/audio/func_8009591C.c
+0x80095924	audio_timing_sync	i	v	g	wave2/musyx	game/audio/audio_timing_sync.c
+0x800959DC	audio_pitch_adjust	i	v	g	wave1	game/audio/audio_pitch_adjust.c
+0x80095A24	sound_priority_set	if	v	g	wave2/musyx	game/audio/sound_priority_set.c
+0x80095B10	audio_stream_control	ii	v	o	wave2/musyx	game/audio/audio_stream_control.c
+0x80095BFC	audio_buffer_manage	if	v	g	wave2/musyx	game/audio/audio_buffer_manage.c
+0x80095CE8	func_80095CE8		f	g	wave1	game/audio/func_80095CE8.c
+0x80095CF4	func_80095CF4		v	g	wave1	game/audio/func_80095CF4.c
+0x80095CFC	func_80095CFC		v	g	wave1	game/audio/func_80095CFC.c
+0x80095D04	audio_state_save	iff	i	g	wave2/musyx	game/audio/audio_state_save.c
+0x80095EB8	func_80095EB8		v	g	wave1	game/audio/func_80095EB8.c
+0x80095EC0	func_80095EC0	ii	v	g	wave1	game/memory/func_80095EC0.c
+0x80095EF4	func_80095EF4	iii	i	g	wave1	game/memory/func_80095EF4.c
+0x80095F8C	func_80095F8C	i	i	g	wave1	game/memory/func_80095F8C.c
+0x80095FD8	audio_reverb_update	ii	v	g	wave1	game/memory/audio_reverb_update.c
+0x800960CC	func_800960CC		v	g	wave1	game/audio/func_800960CC.c
+0x800960D4	audio_effect_process	i	v	g	wave1	game/memory/audio_effect_process.c
+0x80096130	func_80096130	i	v	o	wave2/musyx	game/memory/func_80096130.c
+0x80096238	func_80096238		v	g	wave1	game/audio/func_80096238.c
+0x80096288	func_80096288	iii	v	g	wave1	game/memory/func_80096288.c
+0x80096298	slot_value_get	i	i	g	wave1	game/memory/slot_value_get.c
+0x800962D4	audio_loop_control	ii	v	g	wave1	game/audio/audio_loop_control.c
+0x8009638C	display_list_alloc	i	v	g	wave1	game/memory/display_list_alloc.c
+0x800963E8	display_list_traverse	iiiii	v	g	wave1	game/render/display_list_traverse.c
+0x800965BC	entity_render_mode	i	v	g	wave1	game/memory/entity_render_mode.c
+0x800966D8	func_800966D8	ii	v	g	wave1	game/render/func_800966D8.c
+0x80096734	entity_lod_select	iiiii	v	g	wave2/vehicle	game/render/entity_lod_select.c
+0x80096A00	entity_cull_check	iii	v	g	wave1	game/objects/entity_cull_check.c
+0x80096B00	func_80096B00	ii	i	g	wave1	game/memory/func_80096B00.c
+0x80096B5C	lookup_with_output	iii	i	g	wave1	game/memory/lookup_with_output.c
+0x80096BBC	func_80096BBC	iii	v	g	wave1	game/memory/func_80096BBC.c
+0x80096C28	func_80096C28	ii	v	g	wave1	game/memory/func_80096C28.c
+0x80096CA8	func_80096CA8	ii	v	g	wave2/loop	game/memory/func_80096CA8.c
+0x8009715C	func_8009715C		v	g	wave1	game/memory/func_8009715C.c
+0x80097164	func_80097164	i	v	g	wave2/loop	game/memory/func_80097164.c
+0x800972BC	func_800972BC		v	g	wave1	game/memory/func_800972BC.c
+0x800972C4	func_800972C4	i	v	g	wave1	game/memory/func_800972C4.c
+0x8009731C	audio_buffer_sync	i	i	g	wave1	game/memory/audio_buffer_sync.c
+0x80097384	audio_helper	iiii	i	g	wave1	game/memory/audio_helper.c
+0x80097468	func_80097468	i	i	g	wave1	game/audio/func_80097468.c
+0x80097470	audio_dma_sync	ii	i	g	wave1	game/memory/audio_dma_sync.c
+0x800974EC	audio_task_complete	ii	i	g	wave1	game/memory/audio_task_complete.c
+0x8009768C	func_8009768C		v	g	wave1	game/memory/func_8009768C.c
+0x80097694	func_80097694	ii	i	g	wave1	game/memory/func_80097694.c
+0x800979A0	func_800979A0	ii	v	g	wave2/loop	game/audio/func_800979A0.c
+0x80097AC4	func_80097AC4		v	g	wave1	game/audio/func_80097AC4.c
+0x80097ACC	func_80097ACC		v	g	wave1	game/audio/func_80097ACC.c
+0x80097AD4	func_80097AD4		v	g	wave1	game/audio/func_80097AD4.c
+0x80097ADC	func_80097ADC		v	g	wave1	game/audio/func_80097ADC.c
+0x80097AE4	func_80097AE4		v	g	wave1	game/audio/func_80097AE4.c
+0x80097AEC	func_80097AEC		v	g	wave1	game/audio/func_80097AEC.c
+0x80097AF4	func_80097AF4		v	g	wave1	game/audio/func_80097AF4.c
+0x80097AFC	MP_TargetSteerPos	iff	i	g	wave1	game/audio/MP_TargetSteerPos.c
+0x80097C98	func_80097C98		v	g	wave1	game/camera/func_80097C98.c
+0x80097CA0	camera_transform		v	g	wave2/vehicle	game/camera/camera_transform.c
+0x80098554	resource_process_thunk		v	g	wave1	game/memory/resource_process_thunk.c
+0x80098574	camera_update_a	iiii	v	g	wave1	game/memory/camera_update_a.c
+0x800985F4	param_reshuffle_wrapper	ii	v	g	wave1	game/memory/param_reshuffle_wrapper.c
+0x80098620	camera_update_b	iii	v	g	wave1	game/memory/camera_update_b.c
+0x800986B0	pointer_offset8_call	ii	v	g	wave1	game/audio/pointer_offset8_call.c
+0x800986D4	func_800986D4		v	g	wave1	game/audio/func_800986D4.c
+0x800986DC	func_800986DC	ff	f	g	wave1	game/audio/func_800986DC.c
+0x80098710	func_80098710	i	i	g	wave1	game/audio/func_80098710.c
+0x800987E8	entity_state_check	i	i	g	wave1	game/audio/entity_state_check.c
+0x80098860	func_80098860	i	v	g	wave1	game/objects/func_80098860.c
+0x8009886C	func_8009886C		v	g	wave1	game/objects/func_8009886C.c
+0x80098874	entity_flag_check	i	v	g	wave1	game/objects/entity_flag_check.c
+0x800988D8	func_800988D8		v	g	wave2/loop	game/audio/func_800988D8.c
+0x80098A54	func_80098A54	i	f	g	wave1	game/math/func_80098A54.c
+0x80098ADC	func_80098ADC		v	g	wave1	game/audio/func_80098ADC.c
+0x80098AE4	engine_sound_sync		v	o	wave2/musyx	game/audio/engine_sound_sync.c
+0x80098FB8	func_80098FB8		v	o	wave2/loop	game/audio/func_80098FB8.c
+0x800992AC	func_800992AC	i	v	o	wave2/musyx	game/audio/func_800992AC.c
+0x80099B30	func_80099B30	ii	v	g	wave1	game/render/func_80099B30.c
+0x80099BFC	render_display_list	iiiii	v	g	wave1	game/render/render_display_list.c
+0x8009C3F8	func_8009C3F8	fi	f	g	wave1	game/math/func_8009C3F8.c
+0x8009C5BC	camera_update_c	f	f	g	wave1	game/camera/camera_update_c.c
+0x8009C5E0	camera_update_d	ifffffffff	v	g	wave1	game/camera/camera_update_d.c
+0x8009C8F0	track_geometry_process	iiiiiii	i	g	wave1	game/track/track_geometry_process.c
+0x8009D444	func_8009D444	ff	f	g	wave1	game/track/func_8009D444.c
+0x8009D45C	func_8009D45C	iiifi	i	g	wave1	game/render/func_8009D45C.c
+0x8009D708	func_8009D708	iiifi	v	g	wave1	game/render/func_8009D708.c
+0x8009D99C	func_8009D99C	iiiifi	i	g	wave1	game/render/func_8009D99C.c
+0x8009DC50	scene_chain_visible	ii	i	g	wave1	game/render/scene_chain_visible.c
+0x8009DD18	scene_node_visible	ii	i	g	wave1	game/render/scene_node_visible.c
+0x8009DD88	scene_walk	iiiiiiii	i	g	wave1	game/render/scene_walk.c
+0x8009E820	func_8009E820	iii	v	g	wave1	game/math/func_8009E820.c
+0x8009E8B4	func_8009E8B4	ii	v	g	wave1	game/math/func_8009E8B4.c
+0x8009E9D8	func_8009E9D8	i	v	g	wave1	game/camera/func_8009E9D8.c
+0x8009EA68	func_8009EA68	fi	v	g	wave1	game/math/func_8009EA68.c
+0x8009EB10	gfx_setup_fc	fi	v	g	wave1	game/render/gfx_setup_fc.c
+0x8009EBB8	func_8009EBB8		v	g	wave1	game/render/func_8009EBB8.c
+0x8009F058	func_8009F058	ii	v	g	wave2/loop	game/render/func_8009F058.c
+0x800A04C4	Input_ProcessGameplayPad	i	v	g	wave1	game/frontend/Input_ProcessGameplayPad.c
+0x800A0F64	func_800A0F64		v	g	wave1	game/ai/func_800A0F64.c
+0x800A0F6C	MP_TargetSpeed		v	g	wave1	game/ai/MP_TargetSpeed.c
+0x800A0FDC	NextMaxPath	ii	i	g	wave1	game/memory/NextMaxPath.c
+0x800A11E4	PrevMaxPath	iiiiiiii	v	g	wave1	game/memory/PrevMaxPath.c
+0x800A1244	InitMaxPath		v	g	wave1	game/memory/InitMaxPath.c
+0x800A12CC	assign_default_paths		v	g	wave1	game/ai/assign_default_paths.c
+0x800A133C	sync_maxpath_to_checkpoint		v	g	wave1	game/track/sync_maxpath_to_checkpoint.c
+0x800A13C4	func_800A13C4	ii	v	g	wave1	game/input/func_800A13C4.c
+0x800A13E8	check_mpath_save		v	g	wave1	game/input/check_mpath_save.c
+0x800A14FC	func_800A14FC		v	g	wave1	game/modes/func_800A14FC.c
+0x800A150C	func_800A150C	iii	v	g	wave1	game/save/func_800A150C.c
+0x800A1644	func_800A1644	iii	v	g	wave1	game/save/func_800A1644.c
+0x800A1910	func_800A1910	iii	i	g	wave1	game/libc/func_800A1910.c
+0x800A1A3C	func_800A1A3C	i	i	g	wave1	game/save/func_800A1A3C.c
+0x800A1A60	func_800A1A60	i	i	g	wave1	game/modes/func_800A1A60.c
+0x800A1BB4	func_800A1BB4	i	v	g	wave2/ui	game/save/func_800A1BB4.c
+0x800A1E94	func_800A1E94	i	i	g	wave1	game/save/func_800A1E94.c
+0x800A21A4	track_collision_setup	ii	i	g	wave2/vehicle	game/save/track_collision_setup.c
+0x800A2504	slot_state_lookup	iii	v	o	wave2/loop	game/save/slot_state_lookup.c
+0x800A25C0	AdjustSteer	i	v	g	wave1	game/save/AdjustSteer.c
+0x800A2670	func_800A2670		v	g	wave1	game/ai/func_800A2670.c
+0x800A2678	func_800A2678		v	g	wave1	game/ai/func_800A2678.c
+0x800A2680	AdjustSpeed	i	v	g	wave2/vehicle	game/save/AdjustSpeed.c
+0x800A2990	drone_set_catchup	iii	v	g	wave2/vehicle	game/save/drone_set_catchup.c
+0x800A2CE4	set_catchup	i	v	g	wave1	game/ai/set_catchup.c
+0x800A2D0C	no_catchup	ii	v	g	wave1	game/save/no_catchup.c
+0x800A2D44	func_800A2D44		v	g	wave1	game/save/func_800A2D44.c
+0x800A3424	func_800A3424	ii	v	g	wave1	game/save/func_800A3424.c
+0x800A3508	func_800A3508	i	i	g	wave1	game/save/func_800A3508.c
+0x800A3518	func_800A3518	i	i	g	wave1	game/save/func_800A3518.c
+0x800A3598	func_800A3598	i	i	g	wave1	game/save/func_800A3598.c
+0x800A35BC	func_800A35BC	i	i	g	wave1	game/save/func_800A35BC.c
+0x800A35EC	func_800A35EC	i	i	g	wave1	game/save/func_800A35EC.c
+0x800A35F8	func_800A35F8	i	i	g	wave1	game/save/func_800A35F8.c
+0x800A361C	func_800A361C	i	i	g	wave1	game/save/func_800A361C.c
+0x800A3640	func_800A3640	i	v	g	wave2/loop	game/save/func_800A3640.c
+0x800A370C	func_800A370C	i	v	g	wave1	game/frontend/func_800A370C.c
+0x800A371C	func_800A371C		v	g	wave1	game/save/func_800A371C.c
+0x800A3724	func_800A3724	i	v	g	wave2/world	game/save/func_800A3724.c
+0x800A377C	track_render_process	ii	v	o	wave2/ui	game/save/track_render_process.c
+0x800A43FC	func_800A43FC		v	g	wave1	game/save/func_800A43FC.c
+0x800A44D0	func_800A44D0	i	v	g	wave1	game/frontend/func_800A44D0.c
+0x800A44DC	func_800A44DC		v	g	wave1	game/frontend/func_800A44DC.c
+0x800A44E8	func_800A44E8	iii	v	g	wave1	game/frontend/func_800A44E8.c
+0x800A4508	car_lod_select	i	v	g	wave2/vehicle	game/save/car_lod_select.c
+0x800A464C	func_800A464C	ii	i	g	wave1	game/libc/func_800A464C.c
+0x800A46CC	func_800A46CC	iii	i	g	wave1	game/libc/func_800A46CC.c
+0x800A473C	func_800A473C	ii	i	g	wave1	game/libc/func_800A473C.c
+0x800A4770	func_800A4770	ii	i	g	wave1	game/libc/func_800A4770.c
+0x800A47C0	func_800A47C0	iii	i	g	wave1	game/libc/func_800A47C0.c
+0x800A48BC	func_800A48BC		v	g	wave1	game/frontend/func_800A48BC.c
+0x800A48C8	audio_start		i	g	wave1	game/frontend/audio_start.c
+0x800A4934	sound_init		v	g	wave1	game/frontend/sound_init.c
+0x800A4AC4	wheel_setup_initial	i	v	g	wave2/vehicle	game/memory/wheel_setup_initial.c
+0x800A4B40	func_800A4B40		v	g	wave1	game/memory/func_800A4B40.c
+0x800A4B48	resource_update_global		v	g	wave1	game/memory/resource_update_global.c
+0x800A4B6C	wheel_params_set		v	g	wave1	game/audio/wheel_params_set.c
+0x800A4C54	init_wait_completion		v	g	wave1	game/audio/init_wait_completion.c
+0x800A4CA8	func_800A4CA8		v	g	wave1	game/audio/func_800A4CA8.c
+0x800A4CB8	func_800A4CB8	i	v	g	wave1	game/audio/func_800A4CB8.c
+0x800A4E50	func_800A4E50		v	g	wave1	game/frontend/func_800A4E50.c
+0x800A4E58	func_800A4E58		v	g	wave1	game/frontend/func_800A4E58.c
+0x800A5014	func_800A5014		v	g	wave1	game/save/func_800A5014.c
+0x800A501C	suspension_setup	ii	v	g	wave2/vehicle	game/save/suspension_setup.c
+0x800A510C	func_800A510C		v	g	wave1	game/frontend/func_800A510C.c
+0x800A5158	func_800A5158		v	g	wave1	game/frontend/func_800A5158.c
+0x800A51D8	func_800A51D8		v	g	wave1	game/physics/func_800A51D8.c
+0x800A51E0	car_damage_visual	i	v	g	wave1	game/memory/car_damage_visual.c
+0x800A5488	func_800A5488		v	g	wave1	game/hud/func_800A5488.c
+0x800A54FC	func_800A54FC		v	g	wave1	game/hud/func_800A54FC.c
+0x800A5518	func_800A5518	iii	v	g	wave1	game/libc/func_800A5518.c
+0x800A553C	func_800A553C	iiiii	v	g	wave1	game/libc/func_800A553C.c
+0x800A5560	func_800A5560	i	v	g	wave1	game/libc/func_800A5560.c
+0x800A557C	func_800A557C	f	f	g	wave1	game/libc/func_800A557C.c
+0x800A5744	exhaust_smoke_effect	iffffff	i	g	wave1	game/camera/exhaust_smoke_effect.c
+0x800A5908	arb_rate_set	iiiffffff	v	g	wave2/loop	game/camera/arb_rate_set.c
+0x800A5A40	func_800A5A40		v	g	wave2/loop	game/camera/func_800A5A40.c
+0x800A5B3C	func_800A5B3C		v	g	wave1	game/render/func_800A5B3C.c
+0x800A5BB0	func_800A5BB0		v	g	wave1	game/race/func_800A5BB0.c
+0x800A5BB8	tire_compound_set		v	g	wave2/vehicle	game/race/tire_compound_set.c
+0x800A5D2C	func_800A5D2C		v	g	wave1	game/physics/func_800A5D2C.c
+0x800A5D34	func_800A5D34	iii	v	o	wave2/musyx	game/audio/func_800A5D34.c
+0x800A6078	func_800A6078	i	i	g	wave1	game/physics/func_800A6078.c
+0x800A6094	car_lights_render	iiifi	v	g	wave1	game/render/car_lights_render.c
+0x800A61B0	func_800A61B0	iii	v	g	wave1	game/math/func_800A61B0.c
+0x800A6404	car_render_full	i	i	g	wave2/vehicle	game/render/car_render_full.c
+0x800A6BE4	wheel_render_full	i	i	g	wave2/vehicle	game/physics/wheel_render_full.c
+0x800A73FC	func_800A73FC	i	i	g	wave1	game/camera/func_800A73FC.c
+0x800A7428	func_800A7428	iiiiiii	v	g	wave1	game/camera/func_800A7428.c
+0x800A7480	func_800A7480	iiiiiii	v	g	wave2/world	game/camera/func_800A7480.c
+0x800A7508	viewport_scale	ff	v	g	wave1	game/camera/viewport_scale.c
+0x800A7830	func_800A7830	iii	v	g	wave1	game/render/func_800A7830.c
+0x800A785C	func_800A785C	ii	v	g	wave1	game/render/func_800A785C.c
+0x800A7884	func_800A7884	i	i	g	wave1	game/render/func_800A7884.c
+0x800A78B0	func_800A78B0	ii	v	g	wave1	game/render/func_800A78B0.c
+0x800A78BC	func_800A78BC	iiiiii	i	g	wave1	game/render/func_800A78BC.c
+0x800A79B8	func_800A79B8	iii	v	g	wave1	game/render/func_800A79B8.c
+0x800A79DC	func_800A79DC	i	v	g	wave1	game/hud/func_800A79DC.c
+0x800A79F4	func_800A79F4	iiiiiii	i	g	wave2/loop	game/hud/func_800A79F4.c
+0x800A7AE4	car_mass_set	ii	v	g	wave1	game/render/car_mass_set.c
+0x800A7BF8	func_800A7BF8	i	i	g	wave1	game/render/func_800A7BF8.c
+0x800A7C9C	car_gear_shift	i	i	g	wave1	game/render/car_gear_shift.c
+0x800A7D6C	func_800A7D6C		i	g	wave1	game/render/func_800A7D6C.c
+0x800A7DF0	object_process_thunk		v	g	wave1	game/objects/object_process_thunk.c
+0x800A7E10	func_800A7E10	iii	v	g	wave1	game/render/func_800A7E10.c
+0x800A80D0	car_cg_height_set	i	v	g	wave1	game/inflate/car_cg_height_set.c
+0x800A8174	func_800A8174	i	v	g	wave1	game/inflate/func_800A8174.c
+0x800A81FC	func_800A81FC	i	v	g	wave1	game/inflate/func_800A81FC.c
+0x800A8284	func_800A8284	iii	v	g	wave1	game/inflate/func_800A8284.c
+0x800A8778	func_800A8778	iii	v	g	wave1	game/inflate/func_800A8778.c
+0x800A8D8C	func_800A8D8C		v	g	wave1	game/inflate/func_800A8D8C.c
+0x800A8D94	func_800A8D94		v	g	wave1	game/inflate/func_800A8D94.c
+0x800A8D9C	car_collision_init	iiii	v	g	wave1	game/inflate/car_collision_init.c
+0x800A8F38	func_800A8F38	ii	i	g	wave1	game/inflate/func_800A8F38.c
+0x800A8F64	car_collision_update	iii	v	g	wave1	game/inflate/car_collision_update.c
+0x800A9054	func_800A9054	ii	v	g	wave1	game/inflate/func_800A9054.c
+0x800A928C	func_800A928C	iii	v	g	wave1	game/inflate/func_800A928C.c
+0x800A9390	car_crash_detect	ii	v	g	wave1	game/inflate/car_crash_detect.c
+0x800A9710	func_800A9710	iii	v	g	wave1	game/inflate/func_800A9710.c
+0x800A99C0	func_800A99C0		v	g	wave1	game/inflate/func_800A99C0.c
+0x800A99C8	car_crash_response	iiii	i	g	wave1	game/inflate/car_crash_response.c
+0x800AA028	func_800AA028	iii	i	g	wave1	game/inflate/func_800AA028.c
+0x800AA224	func_800AA224	ii	i	g	wave1	game/inflate/func_800AA224.c
+0x800AA44C	func_800AA44C		v	g	wave1	game/inflate/func_800AA44C.c
+0x800AA454	car_reset_position	i	v	g	wave1	game/inflate/car_reset_position.c
+0x800AA708	car_spawn_at_checkpoint	i	i	g	wave1	game/inflate/car_spawn_at_checkpoint.c
+0x800AAB34	func_800AAB34		v	g	wave1	game/inflate/func_800AAB34.c
+0x800AAB3C	func_800AAB3C	i	v	g	wave1	game/inflate/func_800AAB3C.c
+0x800AAE68	car_angular_velocity_clamp	iiiiiii	i	g	wave1	game/inflate/car_angular_velocity_clamp.c
+0x800AB18C	func_800AB18C	ii	v	g	wave1	game/camera/func_800AB18C.c
+0x800AB528	func_800AB528		v	g	wave1	game/physics/func_800AB528.c
+0x800AB53C	func_800AB53C	i	i	g	wave1	game/track/func_800AB53C.c
+0x800AB638	func_800AB638		v	g	wave1	game/track/func_800AB638.c
+0x800AB70C	engine_rpm_calc	iiiii	v	g	wave1	game/physics/engine_rpm_calc.c
+0x800AB750	func_800AB750	iiii	v	g	wave1	game/physics/func_800AB750.c
+0x800AB7D0	func_800AB7D0	iii	v	g	wave1	game/objects/func_800AB7D0.c
+0x800AB7D8	engine_torque_calc	i	v	g	wave1	game/physics/engine_torque_calc.c
+0x800ABB58	func_800ABB58	i	f	g	wave1	game/render/func_800ABB58.c
+0x800ABBD0	transmission_shift	ii	v	g	wave1	game/render/transmission_shift.c
+0x800ABCC8	transmission_ratio_get	iiiiiii	i	g	wave1	game/physics/transmission_ratio_get.c
+0x800AC3D8	differential_output	ii	v	g	wave2/vehicle	game/physics/differential_output.c
+0x800AC660	func_800AC660	i	i	g	wave1	game/objects/func_800AC660.c
+0x800AC6F4	fp_call_wrapper	i	v	g	wave2/loop	game/memory/fp_call_wrapper.c
+0x800AC820	resource_slot_get	i	v	g	wave1	game/memory/resource_slot_get.c
+0x800AC840	slot_deactivate	i	v	g	wave1	game/memory/slot_deactivate.c
+0x800AC898	player_state_get	i	i	g	wave1	game/race/player_state_get.c
+0x800AC8D4	func_800AC8D4	i	v	g	wave1	game/render/func_800AC8D4.c
+0x800AC9BC	func_800AC9BC	iiii	i	g	wave1	game/track/func_800AC9BC.c
+0x800ACA9C	coll_quad_find	iiii	i	g	wave1	game/track/coll_quad_find.c
+0x800ACB74	vector_diff_process	iiii	v	g	wave1	game/track/vector_diff_process.c
+0x800ACBC4	func_800ACBC4	iifi	v	g	wave1	game/track/func_800ACBC4.c
+0x800ACC18	traction_control	iiiii	v	g	wave1	game/track/traction_control.c
+0x800ACFF8	func_800ACFF8	ffi	v	g	wave1	game/track/func_800ACFF8.c
+0x800AD090	func_800AD090	ffi	v	g	wave1	game/track/func_800AD090.c
+0x800AD128	steering_sensitivity	iiiiif	v	g	wave1	game/track/steering_sensitivity.c
+0x800AD5D0	func_800AD5D0	iii	i	g	wave1	game/track/func_800AD5D0.c
+0x800AD650	func_800AD650	ii	v	g	wave1	game/track/func_800AD650.c
+0x800AD734	input_process_controller	iiiiiiiif	i	g	wave2/ui	game/input/input_process_controller.c
+0x800ADCE0	func_800ADCE0	iiii	v	g	wave1	game/track/func_800ADCE0.c
+0x800ADD58	input_deadzone_apply	iiifii	i	g	wave2/ui	game/track/input_deadzone_apply.c
+0x800AED18	func_800AED18		v	g	wave1	game/camera/func_800AED18.c
+0x800AED20	func_800AED20		i	g	wave1	game/audio/func_800AED20.c
+0x800AED64	camera_target_track	ifffffiiii	i	g	wave1	game/audio/camera_target_track.c
+0x800AEFE0	camera_collision_check	iiffffiiii	i	g	wave1	game/camera/camera_collision_check.c
+0x800AF064	func_800AF064		v	g	wave1	game/save/func_800AF064.c
+0x800AF06C	save_write_data	iifi	v	o	wave2/ui	game/save/save_write_data.c
+0x800AF51C	camera_smooth_lerp		v	g	wave1	game/camera/camera_smooth_lerp.c
+0x800AF5E0	save_slot_valid	iiiiiii	i	o	wave1	game/save/save_slot_valid.c
+0x800AF690	save_load_data	i	v	g	wave1	game/save/save_load_data.c
+0x800AF844	func_800AF844	i	v	g	wave1	game/physics/func_800AF844.c
+0x800AF8C0	func_800AF8C0	iiii	v	g	wave1	game/physics/func_800AF8C0.c
+0x800AFA84	func_800AFA84	ii	v	g	wave1	game/memory/func_800AFA84.c
+0x800AFB28	func_800AFB28		v	g	wave1	game/physics/func_800AFB28.c
+0x800AFB30	func_800AFB30		v	g	wave1	game/physics/func_800AFB30.c
+0x800AFB38	save_validate	iiii	v	g	wave1	game/physics/save_validate.c
+0x800AFD54	func_800AFD54		v	g	wave1	game/modes/func_800AFD54.c
+0x800AFD5C	cpak_init	i	v	g	wave1	game/physics/cpak_init.c
+0x800B0180	cpak_read	i	v	g	wave2/ui	game/objects/cpak_read.c
+0x800B04D0	pool_linked_list_init	i	v	g	wave1	game/memory/pool_linked_list_init.c
+0x800B0550	struct_fields_init	iiiii	v	g	wave1	game/memory/struct_fields_init.c
+0x800B0580	func_800B0580		v	g	wave1	game/memory/func_800B0580.c
+0x800B0618	func_800B0618		v	g	wave1	game/audio/func_800B0618.c
+0x800B066C	audio_voice_set		v	g	wave1	game/audio/audio_voice_set.c
+0x800B0868	PhysicsObjectList_Update		v	g	wave1	game/physics/PhysicsObjectList_Update.c
+0x800B08DC	func_800B08DC		v	g	wave1	game/render/func_800B08DC.c
+0x800B08E4	func_800B08E4		v	g	wave1	game/render/func_800B08E4.c
+0x800B08EC	func_800B08EC		v	g	wave1	game/render/func_800B08EC.c
+0x800B08F4	func_800B08F4		v	g	wave1	game/render/func_800B08F4.c
+0x800B08FC	func_800B08FC	ii	v	g	wave1	game/render/func_800B08FC.c
+0x800B0A88	func_800B0A88	ii	v	g	wave1	game/render/func_800B0A88.c
+0x800B0C48	audio_frame_update	i	v	g	wave2/musyx	game/audio/audio_frame_update.c
+0x800B0EA0	func_800B0EA0	iii	i	g	wave2/musyx	game/render/func_800B0EA0.c
+0x800B0F60	func_800B0F60		v	g	wave1	game/audio/func_800B0F60.c
+0x800B0F68	sound_bank_load	iiii	i	g	wave1	game/audio/sound_bank_load.c
+0x800B10D4	sound_bank_unload	iiiii	v	g	wave2/musyx	game/audio/sound_bank_unload.c
+0x800B15B4	music_seq_load	iii	v	g	wave2/musyx	game/cars/music_seq_load.c
+0x800B1B48	music_control		v	g	wave2/musyx	game/audio/music_control.c
+0x800B1F28	func_800B1F28		v	g	wave1	game/audio/func_800B1F28.c
+0x800B1F30	func_800B1F30	i	v	g	wave1	game/render/func_800B1F30.c
+0x800B200C	music_tempo_set	iii	v	g	wave1	game/audio/music_tempo_set.c
+0x800B23E0	func_800B23E0	i	i	g	wave1	game/audio/func_800B23E0.c
+0x800B24EC	func_800B24EC	iiiii	i	g	wave1	game/hud/func_800B24EC.c
+0x800B2658	sfx_stop	iii	v	g	wave1	game/audio/sfx_stop.c
+0x800B27E4	func_800B27E4	i	v	g	wave1	game/render/func_800B27E4.c
+0x800B2818	func_800B2818		v	g	wave1	game/audio/func_800B2818.c
+0x800B2820	func_800B2820		v	g	wave1	game/audio/func_800B2820.c
+0x800B2828	sfx_volume_set	iii	v	g	wave1	game/audio/sfx_volume_set.c
+0x800B2928	sfx_position_3d	i	v	g	wave1	game/audio/sfx_position_3d.c
+0x800B2BDC	func_800B2BDC		v	g	wave1	game/objects/func_800B2BDC.c
+0x800B2CB4	func_800B2CB4	i	v	g	wave1	game/physics/func_800B2CB4.c
+0x800B2D20	listener_position_set	i	v	g	wave1	game/audio/listener_position_set.c
+0x800B2DF8	engine_sound_update		v	g	wave1	game/audio/engine_sound_update.c
+0x800B338C	tire_sound_update		v	g	wave1	game/physics/tire_sound_update.c
+0x800B3584	func_800B3584		v	g	wave1	game/audio/func_800B3584.c
+0x800B358C	sound_stop	i	v	g	wave1	game/hud/sound_stop.c
+0x800B362C	collision_sound_play	i	v	g	wave1	game/hud/collision_sound_play.c
+0x800B3704	func_800B3704	iii	i	g	wave2/musyx	game/hud/func_800B3704.c
+0x800B37E8	sound_control	iiii	i	g	wave1	game/hud/sound_control.c
+0x800B39BC	crowd_cheer_play	iiiii	v	g	wave1	game/frontend/crowd_cheer_play.c
+0x800B3B4C	ambient_sound_set	iiiiiiii	i	g	wave1	game/frontend/ambient_sound_set.c
+0x800B3D0C	func_800B3D0C		i	g	wave1	game/audio/func_800B3D0C.c
+0x800B3D18	sound_update_channel	i	v	g	wave1	game/audio/sound_update_channel.c
+0x800B3F00	object_type_byte2_get		i	g	wave1	game/objects/object_type_byte2_get.c
+0x800B3F28	object_type_byte3_get		i	g	wave1	game/objects/object_type_byte3_get.c
+0x800B3F50	object_bytes_sum_global		i	g	wave2/ui	game/frontend/object_bytes_sum_global.c
+0x800B3FA4	object_manager_update	ii	i	g	wave1	game/frontend/object_manager_update.c
+0x800B41B8	func_800B41B8		v	g	wave1	game/frontend/func_800B41B8.c
+0x800B41C0	object_byte9_set	i	i	g	wave1	game/frontend/object_byte9_set.c
+0x800B4200	slot_state_setup	i	i	g	wave2/ui	game/frontend/slot_state_setup.c
+0x800B42E8	func_800B42E8		v	g	wave1	game/frontend/func_800B42E8.c
+0x800B42F0	object_create	i	i	g	wave2/ui	game/frontend/object_create.c
+0x800B4360	fcvt_wrapper	ii	v	g	wave1	game/frontend/fcvt_wrapper.c
+0x800B45B4	func_800B45B4		v	g	wave1	game/audio/func_800B45B4.c
+0x800B45BC	sound_handles_clear	i	v	g	wave1	game/audio/sound_handles_clear.c
+0x800B466C	format_string_parse	ii	i	g	wave1	game/save/format_string_parse.c
+0x800B4720	func_800B4720		v	g	wave1	game/audio/func_800B4720.c
+0x800B4728	func_800B4728		v	g	wave1	game/audio/func_800B4728.c
+0x800B4730	func_800B4730		v	g	wave1	game/audio/func_800B4730.c
+0x800B4738	voice_stop_2	iii	v	o	wave2/musyx	game/audio/voice_stop_2.c
+0x800B4818	audio_bus_mix	iii	v	g	wave2/musyx	game/save/audio_bus_mix.c
+0x800B4AE8	func_800B4AE8	ii	i	g	wave1	game/audio/func_800B4AE8.c
+0x800B4AF0	func_800B4AF0	ii	i	g	wave1	game/audio/func_800B4AF0.c
+0x800B4AF8	func_800B4AF8	ii	i	g	wave1	game/audio/func_800B4AF8.c
+0x800B4B00	func_800B4B00	iii	i	g	wave1	game/save/func_800B4B00.c
+0x800B4B94	reverb_setup	ii	i	g	wave1	game/save/reverb_setup.c
+0x800B4DA4	func_800B4DA4	i	v	g	wave1	game/save/func_800B4DA4.c
+0x800B4E68	func_800B4E68		v	g	wave1	game/frontend/func_800B4E68.c
+0x800B4FB0	func_800B4FB0	i	v	o	wave2/loop	game/frontend/func_800B4FB0.c
+0x800B5570	func_800B5570	i	v	g	wave1	game/modes/func_800B5570.c
+0x800B557C	ambient_sounds_clear		v	g	wave1	game/audio/ambient_sounds_clear.c
+0x800B55F4	func_800B55F4		v	g	wave1	game/render/func_800B55F4.c
+0x800B55FC	visual_objects_update	i	v	g	wave1	game/render/visual_objects_update.c
+0x800B5688	func_800B5688		v	g	wave2/loop	game/render/func_800B5688.c
+0x800B574C	sound_loop_set		v	o	wave2/musyx	game/audio/sound_loop_set.c
+0x800B5898	func_800B5898	fi	v	g	wave1	game/math/func_800B5898.c
+0x800B5940	func_800B5940	fi	v	g	wave1	game/math/func_800B5940.c
+0x800B59E8	func_800B59E8		v	g	wave1	game/audio/func_800B59E8.c
+0x800B59F0	func_800B59F0		v	g	wave2/musyx	game/render/func_800B59F0.c
+0x800B5F4C	audio_distance_atten	i	v	g	wave1	game/audio/audio_distance_atten.c
+0x800B5F88	audio_doppler	i	v	g	wave1	game/audio/audio_doppler.c
+0x800B5FC4	resource_type_select	i	v	g	wave1	game/memory/resource_type_select.c
+0x800B6014	func_800B6014		v	g	wave1	game/audio/func_800B6014.c
+0x800B601C	func_800B601C		v	g	wave1	game/audio/func_800B601C.c
+0x800B6024	audio_occlusion		v	g	wave1	game/audio/audio_occlusion.c
+0x800B6138	entity_audio_update		v	g	wave1	game/objects/entity_audio_update.c
+0x800B61A8	func_800B61A8	iiii	i	g	wave1	game/audio/func_800B61A8.c
+0x800B61FC	audio_doppler_full	i	v	g	wave2/musyx	game/audio/audio_doppler_full.c
+0x800B65B4	render_helper	f	v	g	wave1	game/frontend/render_helper.c
+0x800B669C	func_800B669C	ii	v	g	wave1	game/frontend/func_800B669C.c
+0x800B66B0	func_800B66B0	ii	i	g	wave2/world	game/frontend/func_800B66B0.c
+0x800B6748	func_800B6748	iiiiiii	v	g	wave1	game/frontend/func_800B6748.c
+0x800B6788	audio_doppler_calc	ii	v	o	wave2/musyx	game/frontend/audio_doppler_calc.c
+0x800B6BEC	menu_input_process	ii	v	g	wave2/ui	game/frontend/menu_input_process.c
+0x800B70EC	func_800B70EC	ii	v	g	wave1	game/objects/func_800B70EC.c
+0x800B7128	object_bytes23_sum		i	g	wave2/world	game/objects/object_bytes23_sum.c
+0x800B7170	sound_pitch_diff_calc	ii	i	g	wave1	game/audio/sound_pitch_diff_calc.c
+0x800B71A0	sound_pitch_diff_halved	ii	i	g	wave1	game/audio/sound_pitch_diff_halved.c
+0x800B71D4	state_utility	iii	v	g	wave2/loop	game/frontend/state_utility.c
+0x800B7360	func_800B7360	iiii	v	g	wave1	game/frontend/func_800B7360.c
+0x800B73E4	func_800B73E4		v	g	wave1	game/boot/func_800B73E4.c
+0x800B7438	func_800B7438	i	v	g	wave1	game/boot/func_800B7438.c
+0x800B7498	func_800B7498		v	g	wave1	game/frontend/func_800B7498.c
+0x800B74A0	dispatch_handler	i	v	g	wave1	game/frontend/dispatch_handler.c
+0x800B78A4	func_800B78A4	ii	i	g	wave1	game/unlocks/func_800B78A4.c
+0x800B78F0	func_800B78F0	ii	i	g	wave1	game/race/func_800B78F0.c
+0x800B7A40	particles_update	i	i	o	wave2/world	game/hud/particles_update.c
+0x800B7FF8	func_800B7FF8		v	g	wave1	game/hud/func_800B7FF8.c
+0x800B80C8	particles_spawn_emitter	i	v	g	wave1	game/objects/particles_spawn_emitter.c
+0x800B811C	Effects_UpdateEmitters		v	g	wave1	game/objects/Effects_UpdateEmitters.c
+0x800B821C	particle_position_set	i	v	g	wave1	game/objects/particle_position_set.c
+0x800B82C8	particle_velocity_set		v	g	wave1	game/objects/particle_velocity_set.c
+0x800B836C	func_800B836C		v	g	wave1	game/objects/func_800B836C.c
+0x800B8374	particle_lifetime_set		v	g	wave2/world	game/objects/particle_lifetime_set.c
+0x800B8650	particle_render		v	o	wave2/world	game/objects/particle_render.c
+0x800B8810	func_800B8810		v	g	wave1	game/objects/func_800B8810.c
+0x800B8820	particle_collision		v	g	wave2/vehicle	game/objects/particle_collision.c
+0x800B8C14	physics_sym		v	g	wave2/vehicle	game/render/physics_sym.c
+0x800B90F8	func_800B90F8		v	g	wave1	game/physics/func_800B90F8.c
+0x800B912C	func_800B912C	i	v	g	wave1	game/track/func_800B912C.c
+0x800B9194	physics_collision_test		v	g	wave1	game/physics/physics_collision_test.c
+0x800B9284	func_800B9284		v	g	wave1	game/track/func_800B9284.c
+0x800B930C	func_800B930C	i	i	g	wave1	game/physics/func_800B930C.c
+0x800B9338	func_800B9338	ii	i	g	wave1	game/track/func_800B9338.c
+0x800B93A8	physics_response		v	g	wave2/vehicle	game/physics/physics_response.c
+0x800B9740	func_800B9740		v	g	wave2/loop	game/track/func_800B9740.c
+0x800B98D8	func_800B98D8	ii	i	g	wave1	game/track/func_800B98D8.c
+0x800B9A0C	physics_velocity_clamp	iiii	i	g	wave1	game/physics/physics_velocity_clamp.c
+0x800B9B64	func_800B9B64	iiiii	v	g	wave1	game/track/func_800B9B64.c
+0x800B9D68	physics_friction_apply		v	g	wave1	game/physics/physics_friction_apply.c
+0x800B9F60	func_800B9F60	iiii	v	g	wave1	game/race/func_800B9F60.c
+0x800BA00C	audio_channel_alloc	ii	f	g	wave1	game/race/audio_channel_alloc.c
+0x800BA2B0	func_800BA2B0		v	g	wave1	game/track/func_800BA2B0.c
+0x800BA2B8	func_800BA2B8	ii	i	g	wave1	game/track/func_800BA2B8.c
+0x800BA46C	audio_priority_find	ii	i	g	wave2/musyx	game/audio/audio_priority_find.c
+0x800BA61C	func_800BA61C	i	i	g	wave1	game/track/func_800BA61C.c
+0x800BA7C4	audio_mixer_main	i	v	g	wave2/musyx	game/audio/audio_mixer_main.c
+0x800BAAA0	audio_effect_apply		v	g	wave2/musyx	game/audio/audio_effect_apply.c
+0x800BAD58	audio_effect_remove		v	g	wave1	game/audio/audio_effect_remove.c
+0x800BADE0	audio_dsp_process		v	g	wave1	game/audio/audio_dsp_process.c
+0x800BAF64	mode_flags_clear		v	g	wave1	game/modes/mode_flags_clear.c
+0x800BAF90	func_800BAF90	i	i	g	wave1	game/memory/func_800BAF90.c
+0x800BAF98	audio_output_setup	i	i	g	wave1	game/audio/audio_output_setup.c
+0x800BB02C	func_800BB02C	iii	v	g	wave1	game/cars/func_800BB02C.c
+0x800BB140	audio_interrupt_handler	i	v	g	wave2/musyx	game/cars/audio_interrupt_handler.c
+0x800BB69C	camera_reset		v	g	wave1	game/camera/camera_reset.c
+0x800BB7F4	func_800BB7F4		v	g	wave1	game/camera/func_800BB7F4.c
+0x800BB834	camera_lerp_position	i	v	g	wave1	game/camera/camera_lerp_position.c
+0x800BC1E8	player_flag_clear_process		v	g	wave1	game/race/player_flag_clear_process.c
+0x800BC21C	func_800BC21C	i	f	g	wave1	game/math/func_800BC21C.c
+0x800BC2BC	camera_dolly	iiffiii	v	g	wave1	game/camera/camera_dolly.c
+0x800BCBB8	camera_follow_target	iiiififfffffi	v	g	wave1	game/camera/camera_follow_target.c
+0x800BCEE4	contact_impulse	iiifiiii	v	g	wave1	game/physics/contact_impulse.c
+0x800BD080	func_800BD080	ii	v	g	wave1	game/render/func_800BD080.c
+0x800BD104	camera_smooth_follow	iiiii	v	g	wave1	game/render/camera_smooth_follow.c
+0x800BD2C8	race_setup_1		v	g	wave1	game/render/race_setup_1.c
+0x800BDA24	func_800BDA24	i	i	o	wave1	game/render/func_800BDA24.c
+0x800BDAA8	camera_shake_start		v	g	wave1	game/camera/camera_shake_start.c
+0x800BDD90	func_800BDD90	i	f	g	wave1	game/math/func_800BDD90.c
+0x800BDDFC	camera_shake_update	i	i	g	wave1	game/frontend/camera_shake_update.c
+0x800BDEB0	func_800BDEB0		i	g	wave1	game/camera/func_800BDEB0.c
+0x800BDEBC	camera_zoom_fov	ii	i	g	wave1	game/camera/camera_zoom_fov.c
+0x800BE078	camera_auto_follow	iiiiiii	v	g	wave2/vehicle	game/camera/camera_auto_follow.c
+0x800BE4B4	camera_cinematic_mode	iiii	v	g	wave1	game/camera/camera_cinematic_mode.c
+0x800BE4F0	func_800BE4F0	ii	i	g	wave1	game/frontend/func_800BE4F0.c
+0x800BE6A4	func_800BE6A4	ii	i	g	wave1	game/frontend/func_800BE6A4.c
+0x800BE744	func_800BE744	i	i	g	wave1	game/frontend/func_800BE744.c
+0x800BE7BC	race_position_update	iii	v	g	wave2/vehicle	game/race/race_position_update.c
+0x800BE9A0	music_fade	iiii	v	g	wave1	game/audio/music_fade.c
+0x800BE9E8	music_tempo_adjust	iii	v	g	wave1	game/audio/music_tempo_adjust.c
+0x800BEA30	func_800BEA30		f	g	wave1	game/frontend/func_800BEA30.c
+0x800BEA3C	func_800BEA3C	ii	v	g	wave1	game/frontend/func_800BEA3C.c
+0x800BEA58	func_800BEA58	i	v	g	wave1	game/frontend/func_800BEA58.c
+0x800BEA6C	func_800BEA6C		v	g	wave1	game/frontend/func_800BEA6C.c
+0x800BEAA0	race_setup_2	i	v	g	wave1	game/race/race_setup_2.c
+0x800BEE2C	camera_blend_between	ii	v	g	wave1	game/camera/camera_blend_between.c
+0x800BF01C	func_800BF01C		v	g	wave1	game/audio/func_800BF01C.c
+0x800BF024	results_screen_update	i	v	g	wave1	game/audio/results_screen_update.c
+0x800BF0A4	results_time_display	i	i	g	wave1	game/audio/results_time_display.c
+0x800BF148	leaderboard_update	i	i	g	wave1	game/audio/leaderboard_update.c
+0x800BF1C8	camera_fov_control	i	v	g	wave1	game/objects/camera_fov_control.c
+0x800BF2B8	camera_clip_planes	iiiff	v	g	wave1	game/audio/camera_clip_planes.c
+0x800BF394	camera_aspect_ratio	i	v	g	wave1	game/objects/camera_aspect_ratio.c
+0x800BF45C	camera_look_at_point	i	v	o	wave2/world	game/objects/camera_look_at_point.c
+0x800BF778	func_800BF778		v	g	wave1	game/objects/func_800BF778.c
+0x800BF780	func_800BF780	iii	v	g	wave1	game/math/func_800BF780.c
+0x800BF838	camera_first_person	iiii	v	g	wave1	game/physics/camera_first_person.c
+0x800BFBE8	func_800BFBE8	iii	v	g	wave1	game/math/func_800BFBE8.c
+0x800BFD68	select_screen_update	f	f	g	wave1	game/frontend/select_screen_update.c
+0x800BFD8C	func_800BFD8C	fiii	v	g	wave1	game/math/func_800BFD8C.c
+0x800C0294	func_800C0294	ii	v	g	wave1	game/physics/func_800C0294.c
+0x800C0828	func_800C0828	i	v	g	wave1	game/math/func_800C0828.c
+0x800C085C	camera_build_view_matrix	ii	v	g	wave1	game/objects/camera_build_view_matrix.c
+0x800C15FC	func_800C15FC	ii	v	g	wave1	game/camera/func_800C15FC.c
+0x800C1604	camera_process_input	i	v	g	wave1	game/camera/camera_process_input.c
+0x800C1A00	func_800C1A00	ii	v	g	wave1	game/camera/func_800C1A00.c
+0x800C1B60	func_800C1B60	iii	v	g	wave1	game/modes/func_800C1B60.c
+0x800C2004	func_800C2004	i	v	g	wave1	game/modes/func_800C2004.c
+0x800C220C	func_800C220C	i	v	g	wave1	game/modes/func_800C220C.c
+0x800C2418	func_800C2418		v	g	wave1	game/modes/func_800C2418.c
+0x800C2420	func_800C2420		v	g	wave1	game/modes/func_800C2420.c
+0x800C2428	func_800C2428		v	g	wave1	game/modes/func_800C2428.c
+0x800C2430	func_800C2430	i	v	g	wave1	game/modes/func_800C2430.c
+0x800C26C4	func_800C26C4	i	v	g	wave1	game/modes/func_800C26C4.c
+0x800C2944	func_800C2944	i	v	g	wave1	game/modes/func_800C2944.c
+0x800C2BE0	race_stunt_frame		v	g	wave1	game/race/race_stunt_frame.c
+0x800C3578	func_800C3578	i	v	g	wave1	game/modes/func_800C3578.c
+0x800C360C	func_800C360C		v	g	wave1	game/objects/func_800C360C.c
+0x800C3614	effect_system_init		v	g	wave1	game/objects/effect_system_init.c
+0x800C36A0	func_800C36A0	ii	v	g	wave1	game/physics/func_800C36A0.c
+0x800C3AD0	func_800C3AD0	iiiiiiif	i	g	wave2/vehicle	game/track/func_800C3AD0.c
+0x800C4078	func_800C4078	i	v	g	wave1	game/track/func_800C4078.c
+0x800C40E8	func_800C40E8	ffi	v	g	wave1	game/math/func_800C40E8.c
+0x800C4180	func_800C4180	ii	v	g	wave1	game/math/func_800C4180.c
+0x800C4200	camera_trigger_check	iii	i	g	wave1	game/camera/camera_trigger_check.c
+0x800C46D0	camera_follow_path	iiii	v	g	wave2/vehicle	game/camera/camera_follow_path.c
+0x800C4C9C	func_800C4C9C	ii	v	g	wave1	game/track/func_800C4C9C.c
+0x800C4CF8	func_800C4CF8	iii	v	g	wave1	game/track/func_800C4CF8.c
+0x800C4F68	func_800C4F68	iii	v	g	wave2/vehicle	game/cars/func_800C4F68.c
+0x800C54F0	func_800C54F0	ii	v	g	wave1	game/cars/func_800C54F0.c
+0x800C55E4	effect_cleanup	iii	v	g	wave1	game/battle/effect_cleanup.c
+0x800C6404	camera_victory	i	v	g	wave2/vehicle	game/physics/camera_victory.c
+0x800C69C0	entity_iterate	ii	i	o	wave2/loop	game/objects/entity_iterate.c
+0x800C6AA0	wheel_force	iiiiii	v	g	wave1	game/physics/wheel_force.c
+0x800C70BC	scene_cleanup_slots		v	g	wave1	game/render/scene_cleanup_slots.c
+0x800C7110	draw_ui_element	iii	i	o	wave2/world	game/save/draw_ui_element.c
+0x800C7200	func_800C7200		i	g	wave1	game/save/func_800C7200.c
+0x800C7300	func_800C7300		v	g	wave1	game/objects/func_800C7300.c
+0x800C7308	object_render_cleanup	i	v	g	wave1	game/objects/object_render_cleanup.c
+0x800C734C	draw_text	i	v	g	wave1	game/save/draw_text.c
+0x800C7578	func_800C7578	iiii	v	g	wave2/world	game/save/func_800C7578.c
+0x800C760C	draw_number	ii	v	g	wave1	game/save/draw_number.c
+0x800C77C4	func_800C77C4	i	v	g	wave1	game/save/func_800C77C4.c
+0x800C7EC0	func_800C7EC0		v	g	wave1	game/save/func_800C7EC0.c
+0x800C813C	func_800C813C	ii	v	o	wave2/loop	game/save/func_800C813C.c
+0x800C84C0	player_mode_set	ii	v	g	wave1	game/race/player_mode_set.c
+0x800C84FC	hud_speed_display	iiffi	v	g	wave1	game/hud/hud_speed_display.c
+0x800C8738	func_800C8738	i	i	g	wave1	game/math/func_800C8738.c
+0x800C8774	func_800C8774	ii	v	g	wave1	game/objects/func_800C8774.c
+0x800C8784	func_800C8784		v	g	wave1	game/objects/func_800C8784.c
+0x800C878C	object_type7_create		v	g	wave1	game/objects/object_type7_create.c
+0x800C87F4	object_type1_create		v	g	wave1	game/objects/object_type1_create.c
+0x800C885C	func_800C885C		v	g	wave1	game/audio/func_800C885C.c
+0x800C8918	func_800C8918		v	g	wave2/loop	game/audio/func_800C8918.c
+0x800C8FA4	display_enable	i	v	g	wave2/world	game/render/display_enable.c
+0x800C90E0	player_cleanup_slots		v	g	wave1	game/race/player_cleanup_slots.c
+0x800C9150	func_800C9150		v	g	wave1	game/race/func_800C9150.c
+0x800C9158	player_state_set	ii	v	g	wave1	game/race/player_state_set.c
+0x800C9194	sync_entry_register	ii	v	g	wave1	game/race/sync_entry_register.c
+0x800C9210	speed_set	ffii	v	g	wave1	game/race/speed_set.c
+0x800C92DC	speed_mode0_wrapper	ff	v	g	wave1	game/memory/speed_mode0_wrapper.c
+0x800C9334	resource_slot_clear	i	v	g	wave1	game/memory/resource_slot_clear.c
+0x800C937C	resource_slots_clear_multiple		v	g	wave1	game/memory/resource_slots_clear_multiple.c
+0x800C93AC	speed_mode1_wrapper	ff	v	g	wave1	game/memory/speed_mode1_wrapper.c
+0x800C9404	draw_minimap		v	g	wave1	game/save/draw_minimap.c
+0x800C9480	func_800C9480		v	g	wave1	game/save/func_800C9480.c
+0x800C9528	input_init_flag_get		v	g	wave1	game/input/input_init_flag_get.c
+0x800C9590	func_800C9590	ffi	f	g	wave1	game/input/func_800C9590.c
+0x800C95DC	controller_poll		v	g	wave2/ui	game/input/controller_poll.c
+0x800C997C	process_inputs		v	g	wave1	game/input/process_inputs.c
+0x800C9AE0	game_mode_handler		v	g	wave1	game/modes/game_mode_handler.c
+0x800C9BE0	init_state_begin		v	g	wave1	game/modes/init_state_begin.c
+0x800CA2F8	func_800CA2F8		v	g	wave1	game/modes/func_800CA2F8.c
+0x800CA300	state_change_preprocess		v	g	wave1	game/modes/state_change_preprocess.c
+0x800CA3B4	playgame_state_change		v	o	wave2/ui	game/modes/playgame_state_change.c
+0x800CADA4	hud_render		v	g	wave1	game/hud/hud_render.c
+0x800CB718	func_800CB718	i	v	g	wave1	game/save/func_800CB718.c
+0x800CB748	func_800CB748	ii	v	g	wave1	game/save/func_800CB748.c
+0x800CB9A0	menu_render_list	i	v	g	wave1	game/frontend/menu_render_list.c
+0x800CB9D0	func_800CB9D0	i	v	g	wave1	game/memory/func_800CB9D0.c
+0x800CBBD4	menu_item_select	ii	v	g	wave1	game/frontend/menu_item_select.c
+0x800CBE08	menu_back	i	v	g	wave2/ui	game/save/menu_back.c
+0x800CBE8C	menu_transition	i	v	g	wave1	game/frontend/menu_transition.c
+0x800CBF2C	func_800CBF2C	iii	i	o	wave1	game/save/func_800CBF2C.c
+0x800CC3C0	sound_play_menu	ii	i	g	wave1	game/memory/sound_play_menu.c
+0x800CC50C	func_800CC50C	ii	i	g	wave2/loop	game/save/func_800CC50C.c
+0x800CC804	menu_item_value_get	i	i	g	wave1	game/frontend/menu_item_value_get.c
+0x800CC848	func_800CC848	ii	i	g	wave1	game/frontend/func_800CC848.c
+0x800CC8C8	func_800CC8C8	ii	v	g	wave1	game/save/func_800CC8C8.c
+0x800CCA04	func_800CCA04	ii	v	g	wave1	game/save/func_800CCA04.c
+0x800CCB40	func_800CCB40	i	i	g	wave1	game/save/func_800CCB40.c
+0x800CCCCC	func_800CCCCC	i	v	g	wave1	game/save/func_800CCCCC.c
+0x800CCE5C	func_800CCE5C	ii	v	g	wave2/ui	game/save/func_800CCE5C.c
+0x800CCEFC	func_800CCEFC	i	i	g	wave1	game/save/func_800CCEFC.c
+0x800CD058	func_800CD058	i	v	g	wave1	game/save/func_800CD058.c
+0x800CD0F4	func_800CD0F4		v	g	wave1	game/save/func_800CD0F4.c
+0x800CD0FC	func_800CD0FC		v	g	wave1	game/save/func_800CD0FC.c
+0x800CD544	menu_confirm_dialog	i	i	g	wave1	game/frontend/menu_confirm_dialog.c
+0x800CD6E0	menu_dialog_close	ii	v	g	wave1	game/save/menu_dialog_close.c
+0x800CD748	object_data_allocate	i	v	g	wave1	game/objects/object_data_allocate.c
+0x800CD798	func_800CD798	ii	v	g	wave2/world	game/save/func_800CD798.c
+0x800CD8EC	func_800CD8EC	ii	v	g	wave2/world	game/save/func_800CD8EC.c
+0x800CDA60	func_800CDA60	iii	i	g	wave1	game/save/func_800CDA60.c
+0x800CDA90	object_byte71_set_sync	ii	v	g	wave1	game/objects/object_byte71_set_sync.c
+0x800CDAE0	menu_text_input	iii	v	g	wave1	game/save/menu_text_input.c
+0x800CDC3C	func_800CDC3C	ii	i	g	wave1	game/save/func_800CDC3C.c
+0x800CDCAC	menu_option_toggle	ii	v	g	wave1	game/save/menu_option_toggle.c
+0x800CDDE8	func_800CDDE8	i	i	g	wave1	game/save/func_800CDDE8.c
+0x800CDE38	func_800CDE38	i	i	g	wave1	game/save/func_800CDE38.c
+0x800CDE88	func_800CDE88	i	i	g	wave1	game/save/func_800CDE88.c
+0x800CDED8	func_800CDED8	i	i	g	wave1	game/save/func_800CDED8.c
+0x800CDEEC	menu_save_options		v	g	wave1	game/frontend/menu_save_options.c
+0x800CE1EC	menu_load_options	iiii	v	g	wave1	game/physics/menu_load_options.c
+0x800CE358	menu_options_screen	iiiii	v	g	wave1	game/physics/menu_options_screen.c
+0x800CEC8C	func_800CEC8C	iif	i	g	wave1	game/physics/func_800CEC8C.c
+0x800CED3C	car_car_contact	i	v	g	wave1	game/physics/car_car_contact.c
+0x800CF06C	func_800CF06C	i	v	g	wave2/vehicle	game/physics/func_800CF06C.c
+0x800CF290	matrix_renormalise	i	v	g	wave1	game/math/matrix_renormalise.c
+0x800CF374	menu_control_settings	i	v	g	wave1	game/physics/menu_control_settings.c
+0x800CF604	func_800CF604	i	i	g	wave1	game/race/func_800CF604.c
+0x800CF69C	menu_controller_remap		v	g	wave2/ui	game/race/menu_controller_remap.c
+0x800CFCA8	func_800CFCA8		v	g	wave1	game/cars/func_800CFCA8.c
+0x800CFDEC	func_800CFDEC	iiifffi	v	g	wave1	game/math/func_800CFDEC.c
+0x800CFE74	menu_vibration_test	ii	v	g	wave1	game/math/menu_vibration_test.c
+0x800D000C	track_select_handler	i	v	g	wave1	game/cars/track_select_handler.c
+0x800D0380	func_800D0380	i	v	g	wave1	game/math/func_800D0380.c
+0x800D03AC	func_800D03AC	i	v	g	wave1	game/math/func_800D03AC.c
+0x800D03DC	sound_position_set	ii	v	g	wave1	game/math/sound_position_set.c
+0x800D0424	func_800D0424	i	v	g	wave1	game/physics/func_800D0424.c
+0x800D0808	func_800D0808		v	g	wave1	game/physics/func_800D0808.c
+0x800D0810	func_800D0810	i	v	g	wave1	game/physics/func_800D0810.c
+0x800D0894	func_800D0894	i	v	g	wave1	game/physics/func_800D0894.c
+0x800D08E4	track_preview_handler	iif	v	g	wave1	game/physics/track_preview_handler.c
+0x800D09E8	func_800D09E8	ii	v	g	wave1	game/physics/func_800D09E8.c
+0x800D0A1C	func_800D0A1C	i	f	g	wave1	game/track/func_800D0A1C.c
+0x800D0A34	func_800D0A34	i	f	g	wave1	game/physics/func_800D0A34.c
+0x800D0AA0	func_800D0AA0	i	f	g	wave1	game/physics/func_800D0AA0.c
+0x800D0B14	func_800D0B14	i	f	g	wave1	game/cars/func_800D0B14.c
+0x800D0BA0	track_info_display	i	v	g	wave1	game/cars/track_info_display.c
+0x800D1004	func_800D1004	i	v	g	wave1	game/physics/func_800D1004.c
+0x800D11BC	func_800D11BC	i	v	g	wave2/loop	game/physics/func_800D11BC.c
+0x800D1248	func_800D1248	i	v	g	wave1	game/cars/func_800D1248.c
+0x800D138C	car_select_handler	i	v	g	wave1	game/crash/car_select_handler.c
+0x800D14F4	func_800D14F4	ii	v	g	wave1	game/math/func_800D14F4.c
+0x800D169C	func_800D169C		v	g	wave1	game/race/func_800D169C.c
+0x800D18C8	func_800D18C8	i	v	g	wave1	game/physics/func_800D18C8.c
+0x800D18D0	func_800D18D0		v	g	wave1	game/physics/func_800D18D0.c
+0x800D18D8	func_800D18D8		i	g	wave1	game/memory/func_800D18D8.c
+0x800D197C	car_stats_display	ifiii	i	o	wave1	game/memory/car_stats_display.c
+0x800D1AB0	func_800D1AB0		v	g	wave1	game/race/func_800D1AB0.c
+0x800D2054	func_800D2054	if	v	g	wave1	game/race/func_800D2054.c
+0x800D2128	func_800D2128	fii	i	g	wave1	game/hud/func_800D2128.c
+0x800D2458	func_800D2458	if	v	g	wave1	game/race/func_800D2458.c
+0x800D24C8	race_passed_checkpoint	if	v	g	wave1	game/race/race_passed_checkpoint.c
+0x800D2928	lap_count_select	iiiiii	v	g	wave1	game/track/lap_count_select.c
+0x800D2A74	difficulty_select	iiii	i	g	wave1	game/track/difficulty_select.c
+0x800D2C10	func_800D2C10	ii	i	g	wave1	game/track/func_800D2C10.c
+0x800D2CD4	func_800D2CD4		v	g	wave1	game/track/func_800D2CD4.c
+0x800D2CDC	split_time_display	iiiii	v	g	wave1	game/track/split_time_display.c
+0x800D2DCC	time_of_day_select	iiiii	i	g	wave1	game/track/time_of_day_select.c
+0x800D2E94	minimap_render	iiiiiii	i	g	wave1	game/track/minimap_render.c
+0x800D2FA8	func_800D2FA8	iiiiii	i	g	wave1	game/race/func_800D2FA8.c
+0x800D3430	func_800D3430	iiiii	i	g	wave1	game/race/func_800D3430.c
+0x800D348C	func_800D348C	iii	v	o	wave2/world	game/cars/func_800D348C.c
+0x800D3B20	func_800D3B20		v	g	wave1	game/race/func_800D3B20.c
+0x800D3B28	stunt_combo_display	i	v	o	wave2/ui	game/race/stunt_combo_display.c
+0x800D4D84	func_800D4D84	ii	v	g	wave1	game/race/func_800D4D84.c
+0x800D4DFC	func_800D4DFC	i	v	g	wave1	game/physics/func_800D4DFC.c
+0x800D4EF4	battle_mode_setup	f	v	g	wave1	game/physics/battle_mode_setup.c
+0x800D5050	players_race_update		v	g	wave1	game/race/players_race_update.c
+0x800D50E4	func_800D50E4	i	i	g	wave1	game/race/func_800D50E4.c
+0x800D52C4	func_800D52C4		v	g	wave1	game/input/func_800D52C4.c
+0x800D52CC	func_800D52CC	i	v	o	wave1	game/input/func_800D52CC.c
+0x800D52D4	object_activate	i	v	g	wave1	game/objects/object_activate.c
+0x800D536C	func_800D536C		v	g	wave1	game/audio/func_800D536C.c
+0x800D5374	func_800D5374		v	g	wave1	game/audio/func_800D5374.c
+0x800D54BC	player_conditional_call	i	v	g	wave1	game/audio/player_conditional_call.c
+0x800D54E0	player_conditional_check	ii	v	g	wave1	game/race/player_conditional_check.c
+0x800D5524	func_800D5524	i	v	g	wave1	game/audio/func_800D5524.c
+0x800D5798	players_frame_update		v	g	wave1	game/race/players_frame_update.c
+0x800D5828	func_800D5828	i	v	g	wave1	game/audio/func_800D5828.c
+0x800D588C	player_state_clear		v	g	wave1	game/race/player_state_clear.c
+0x800D58C4	func_800D58C4		v	g	wave1	game/save/func_800D58C4.c
+0x800D58CC	records_screen		v	g	wave2/ui	game/save/records_screen.c
+0x800D5A04	func_800D5A04		v	g	wave2/loop	game/race/func_800D5A04.c
+0x800D5BB0	best_times_display	i	v	o	wave2/world	game/physics/best_times_display.c
+0x800D5C90	high_scores_display	iiiifff	i	g	wave1	game/audio/high_scores_display.c
+0x800D5E64	func_800D5E64	i	v	g	wave2/world	game/audio/func_800D5E64.c
+0x800D60AC	func_800D60AC		v	g	wave1	game/race/func_800D60AC.c
+0x800D6160	func_800D6160	i	v	g	wave2/loop	game/audio/func_800D6160.c
+0x800D6290	physics_init_mode0		v	g	wave1	game/physics/physics_init_mode0.c
+0x800D62EC	physics_init_mode1		v	g	wave1	game/physics/physics_init_mode1.c
+0x800D6348	func_800D6348		v	g	wave1	game/physics/func_800D6348.c
+0x800D63B0	func_800D63B0		v	g	wave1	game/objects/func_800D63B0.c
+0x800D63B8	object_action_clear		v	g	wave1	game/objects/object_action_clear.c
+0x800D63EC	func_800D63EC	iiii	i	g	wave2/loop	game/audio/func_800D63EC.c
+0x800D6530	func_800D6530		v	g	wave2/loop	game/audio/func_800D6530.c
+0x800D6690	func_800D6690		v	g	wave1	game/frontend/func_800D6690.c
+0x800D6698	credits_screen		v	o	wave2/ui	game/frontend/credits_screen.c
+0x800D67C0	credits_scroll		v	g	wave1	game/frontend/credits_scroll.c
+0x800D690C	func_800D690C		v	g	wave1	game/audio/func_800D690C.c
+0x800D6914	func_800D6914		v	g	wave2/loop	game/audio/func_800D6914.c
+0x800D6E00	func_800D6E00	i	v	g	wave1	game/audio/func_800D6E00.c
+0x800D6E74	func_800D6E74		v	g	wave1	game/ai/func_800D6E74.c
+0x800D6E7C	drone_collision_avoid		v	g	wave2/vehicle	game/ai/drone_collision_avoid.c
+0x800D71D0	drone_pathfind_main		v	g	wave2/vehicle	game/ai/drone_pathfind_main.c
+0x800D7634	func_800D7634		v	g	wave2/loop	game/audio/func_800D7634.c
+0x800D7E88	drone_target_update	i	v	g	wave2/vehicle	game/input/drone_target_update.c
+0x800D8078	func_800D8078	i	i	g	wave2/vehicle	game/input/func_800D8078.c
+0x800D8154	func_800D8154	i	i	g	wave1	game/ai/func_800D8154.c
+0x800D9058	func_800D9058		v	g	wave2/ui	game/ai/func_800D9058.c
+0x800DA0B4	func_800DA0B4		v	g	wave1	game/frontend/func_800DA0B4.c
+0x800DA0BC	func_800DA0BC		v	g	wave2/loop	game/frontend/func_800DA0BC.c
+0x800DA174	time_result_display		v	o	wave2/world	game/frontend/time_result_display.c
+0x800DA2C0	func_800DA2C0		v	g	wave2/world	game/frontend/func_800DA2C0.c
+0x800DABCC	func_800DABCC		v	g	wave1	game/frontend/func_800DABCC.c
+0x800DABD4	func_800DABD4		v	g	wave1	game/frontend/func_800DABD4.c
+0x800DABDC	replay_save_prompt		v	g	wave2/ui	game/frontend/replay_save_prompt.c
+0x800DB1E0	func_800DB1E0		v	o	wave2/loop	game/frontend/func_800DB1E0.c
+0x800DB758	continue_prompt		v	g	wave1	game/frontend/continue_prompt.c
+0x800DB7B4	object_type7_create_alt		v	g	wave1	game/objects/object_type7_create_alt.c
+0x800DB81C	RaceStateMachine_Update		v	o	wave2/loop	game/race/RaceStateMachine_Update.c
+0x800DC080	func_800DC080	ii	i	g	wave1	game/track/func_800DC080.c
+0x800DC120	func_800DC120		i	g	wave1	game/save/func_800DC120.c
+0x800DC1AC	func_800DC1AC	ii	i	g	wave1	game/save/func_800DC1AC.c
+0x800DC248	championship_standings	i	i	g	wave1	game/modes/championship_standings.c
+0x800DC3F8	tournament_trophy_award	i	v	g	wave1	game/modes/tournament_trophy_award.c
+0x800DC57C	func_800DC57C	ii	i	g	wave1	game/save/func_800DC57C.c
+0x800DC628	func_800DC628	ii	i	g	wave1	game/save/func_800DC628.c
+0x800DC720	sound_handles_array_clear	i	v	g	wave1	game/audio/sound_handles_array_clear.c
+0x800DC794	tournament_unlock_check	iii	v	g	wave1	game/modes/tournament_unlock_check.c
+0x800DC88C	attract_mode_handler	iii	v	o	wave2/ui	game/frontend/attract_mode_handler.c
+0x800DC994	func_800DC994		v	g	wave1	game/frontend/func_800DC994.c
+0x800DC99C	attract_demo_handler	iiiiiiii	v	o	wave2/ui	game/frontend/attract_demo_handler.c
+0x800DCCD0	func_800DCCD0		v	g	wave1	game/frontend/func_800DCCD0.c
+0x800DCCD8	func_800DCCD8		v	g	wave1	game/frontend/func_800DCCD8.c
+0x800DCCE0	func_800DCCE0	ii	v	g	wave1	game/frontend/func_800DCCE0.c
+0x800DCD50	func_800DCD50		v	g	wave1	game/frontend/func_800DCD50.c
+0x800DCD58	func_800DCD58	ii	v	g	wave1	game/frontend/func_800DCD58.c
+0x800DCDF4	attract_video_handler	iiii	v	o	wave2/ui	game/frontend/attract_video_handler.c
+0x800DD0A8	func_800DD0A8		v	g	wave1	game/frontend/func_800DD0A8.c
+0x800DD0B0	func_800DD0B0		v	g	wave1	game/frontend/func_800DD0B0.c
+0x800DD0B8	func_800DD0B8		v	g	wave1	game/frontend/func_800DD0B8.c
+0x800DD0C0	func_800DD0C0	ii	v	o	wave2/ui	game/frontend/func_800DD0C0.c
+0x800DD44C	func_800DD44C		v	g	wave1	game/frontend/func_800DD44C.c
+0x800DD454	func_800DD454		v	g	wave1	game/frontend/func_800DD454.c
+0x800DD45C	func_800DD45C	i	v	g	wave1	game/frontend/func_800DD45C.c
+0x800DD4AC	control_settings	iiiii	v	g	wave2/ui	game/input/control_settings.c
+0x800DDEA4	func_800DDEA4	i	i	g	wave1	game/input/func_800DDEA4.c
+0x800DDF28	func_800DDF28	i	i	g	wave1	game/input/func_800DDF28.c
+0x800DDFAC	display_settings	iiiiii	v	g	wave1	game/render/display_settings.c
+0x800DE454	func_800DE454		v	g	wave1	game/frontend/func_800DE454.c
+0x800DE45C	func_800DE45C		v	g	wave2/loop	game/frontend/func_800DE45C.c
+0x800DE858	func_800DE858		v	g	wave1	game/ai/func_800DE858.c
+0x800DE860	func_800DE860		v	g	wave1	game/ai/func_800DE860.c
+0x800DEBAC	main_menu_input	iiiii	v	g	wave1	game/frontend/main_menu_input.c
+0x800DEC8C	main_menu_render		v	g	wave1	game/frontend/main_menu_render.c
+0x800DED78	func_800DED78	iiif	v	o	wave2/ui	game/physics/func_800DED78.c
+0x800DEF60	func_800DEF60		v	g	wave1	game/frontend/func_800DEF60.c
+0x800DEF68	mode_select_handler	i	v	g	wave2/ui	game/input/mode_select_handler.c
+0x800E0048	func_800E0048		v	g	wave1	game/audio/func_800E0048.c
+0x800E0050	func_800E0050	i	v	g	wave2/vehicle	game/audio/func_800E0050.c
+0x800E05F0	func_800E05F0	i	v	g	wave2/vehicle	game/audio/func_800E05F0.c
+0x800E0B20	func_800E0B20	i	v	g	wave1	game/physics/func_800E0B20.c
+0x800E114C	func_800E114C	i	v	g	wave1	game/physics/func_800E114C.c
+0x800E1500	func_800E1500	iii	v	g	wave1	game/physics/func_800E1500.c
+0x800E1540	func_800E1540	i	v	g	wave1	game/physics/func_800E1540.c
+0x800E15A0	func_800E15A0	i	v	g	wave1	game/physics/func_800E15A0.c
+0x800E1AA0	func_800E1AA0	i	v	g	wave1	game/physics/func_800E1AA0.c
+0x800E1C30	func_800E1C30	i	v	g	wave1	game/physics/func_800E1C30.c
+0x800E1F80	func_800E1F80	i	v	g	wave1	game/physics/func_800E1F80.c
+0x800E23A4	func_800E23A4	i	v	g	wave1	game/physics/func_800E23A4.c
+0x800E2A3C	replay_update_dual	i	v	g	wave1	game/modes/replay_update_dual.c
+0x800E2A64	car_physics_pipeline	i	v	g	wave1	game/physics/car_physics_pipeline.c
+0x800E2AC4	func_800E2AC4	i	v	g	wave1	game/physics/func_800E2AC4.c
+0x800E2C70	func_800E2C70	i	v	g	wave1	game/physics/func_800E2C70.c
+0x800E2CC0	func_800E2CC0	iiii	i	g	wave1	game/physics/func_800E2CC0.c
+0x800E2D18	func_800E2D18	iiii	i	g	wave1	game/physics/func_800E2D18.c
+0x800E2F00	func_800E2F00	i	v	g	wave1	game/physics/func_800E2F00.c
+0x800E30AC	func_800E30AC	i	v	g	wave1	game/physics/func_800E30AC.c
+0x800E30F4	func_800E30F4	i	v	g	wave1	game/physics/func_800E30F4.c
+0x800E313C	func_800E313C	iff	v	g	wave1	game/physics/func_800E313C.c
+0x800E31D4	func_800E31D4	i	v	g	wave1	game/physics/func_800E31D4.c
+0x800E32CC	func_800E32CC	i	v	g	wave1	game/physics/func_800E32CC.c
+0x800E3430	func_800E3430	i	v	g	wave1	game/physics/func_800E3430.c
+0x800E3724	func_800E3724	i	v	g	wave1	game/physics/func_800E3724.c
+0x800E397C	func_800E397C		v	g	wave1	game/physics/func_800E397C.c
+0x800E3984	func_800E3984		v	g	wave1	game/physics/func_800E3984.c
+0x800E398C	func_800E398C	i	v	g	wave2/vehicle	game/ai/func_800E398C.c
+0x800E42E8	func_800E42E8		v	g	wave1	game/physics/func_800E42E8.c
+0x800E42F0	func_800E42F0		v	g	wave1	game/physics/func_800E42F0.c
+0x800E42F8	func_800E42F8		v	g	wave1	game/physics/func_800E42F8.c
+0x800E4300	func_800E4300	iiiii	i	g	wave2/vehicle	game/ai/func_800E4300.c
+0x800E451C	func_800E451C	iii	v	g	wave2/vehicle	game/ai/func_800E451C.c
+0x800E4B50	func_800E4B50		v	g	wave1	game/physics/func_800E4B50.c
+0x800E4B58	func_800E4B58	i	v	g	wave2/vehicle	game/ai/func_800E4B58.c
+0x800E5434	func_800E5434		v	g	wave1	game/race/func_800E5434.c
+0x800E543C	func_800E543C	ii	v	g	wave2/vehicle	game/race/func_800E543C.c
+0x800E56F8	func_800E56F8	i	v	g	wave2/vehicle	game/cars/func_800E56F8.c
+0x800E5C94	func_800E5C94		v	g	wave1	game/physics/func_800E5C94.c
+0x800E5C9C	func_800E5C9C	i	v	g	wave1	game/physics/func_800E5C9C.c
+0x800E5D64	func_800E5D64	ii	i	g	wave1	game/save/func_800E5D64.c
+0x800E6274	func_800E6274		v	g	wave1	game/input/func_800E6274.c
+0x800E627C	func_800E627C	ii	v	g	wave1	game/input/func_800E627C.c
+0x800E6460	func_800E6460	ii	v	g	wave1	game/input/func_800E6460.c
+0x800E681C	func_800E681C		v	g	wave1	game/input/func_800E681C.c
+0x800E6AE8	func_800E6AE8		v	g	wave1	game/input/func_800E6AE8.c
+0x800E6AF0	func_800E6AF0		v	g	wave1	game/input/func_800E6AF0.c
+0x800E7030	func_800E7030		v	g	wave1	game/input/func_800E7030.c
+0x800E7038	func_800E7038		v	g	wave2/ui	game/input/func_800E7038.c
+0x800E7134	func_800E7134		v	g	wave2/ui	game/input/func_800E7134.c
+0x800E762C	func_800E762C	i	v	o	wave2/world	game/race/func_800E762C.c
+0x800E7710	func_800E7710		v	g	wave1	game/input/func_800E7710.c
+0x800E7914	object_counter_decrement	i	v	g	wave1	game/objects/object_counter_decrement.c
+0x800E7980	object_counter_increment	i	v	g	wave1	game/objects/object_counter_increment.c
+0x800E79F0	func_800E79F0	i	i	g	wave1	game/memory/func_800E79F0.c
+0x800E79F8	func_800E79F8	i	i	g	wave1	game/memory/func_800E79F8.c
+0x800E7B44	func_800E7B44	iii	v	g	wave1	game/memory/func_800E7B44.c
+0x800E7C2C	func_800E7C2C	iiii	i	g	wave1	game/audio/func_800E7C2C.c
+0x800E7D04	func_800E7D04		v	g	wave1	game/audio/func_800E7D04.c
+0x800E7D0C	func_800E7D0C	ii	v	g	wave1	game/memory/func_800E7D0C.c
+0x800E7DD0	func_800E7DD0		i	g	wave1	game/race/func_800E7DD0.c
+0x800E7FA0	func_800E7FA0	i	v	g	wave2/loop	game/physics/func_800E7FA0.c
+0x800E847C	func_800E847C		v	g	wave2/loop	game/cars/func_800E847C.c
+0x800E8CB0	func_800E8CB0		v	g	wave1	game/render/func_800E8CB0.c
+0x800E8CB8	func_800E8CB8	iii	v	g	wave1	game/render/func_800E8CB8.c
+0x800E8D50	func_800E8D50	iiii	v	g	wave1	game/camera/func_800E8D50.c
+0x800E8F10	func_800E8F10	iiii	v	g	wave1	game/camera/func_800E8F10.c
+0x800E9234	func_800E9234	i	v	g	wave1	game/camera/func_800E9234.c
+0x800E92C8	func_800E92C8	iffi	v	g	wave1	game/camera/func_800E92C8.c
+0x800E95DC	func_800E95DC	iiii	v	g	wave1	game/camera/func_800E95DC.c
+0x800E9C70	func_800E9C70	iiii	v	g	wave1	game/camera/func_800E9C70.c
+0x800E9E2C	func_800E9E2C	iii	v	g	wave1	game/camera/func_800E9E2C.c
+0x800EA108	func_800EA108	iii	v	g	wave1	game/camera/func_800EA108.c
+0x800EA2DC	func_800EA2DC	iiii	v	g	wave1	game/camera/func_800EA2DC.c
+0x800EA3F4	func_800EA3F4	ii	v	g	wave1	game/camera/func_800EA3F4.c
+0x800EAFDC	func_800EAFDC	i	f	g	wave1	game/camera/func_800EAFDC.c
+0x800EB028	func_800EB028	i	v	o	wave2/loop	game/camera/func_800EB028.c
+0x800EB690	world_object_destroy	i	v	g	wave2/world	game/camera/world_object_destroy.c
+0x800EB90C	func_800EB90C		v	g	wave2/loop	game/camera/func_800EB90C.c
+0x800EC0DC	race_frame_players		v	g	wave1	game/race/race_frame_players.c
+0x800EC190	func_800EC190	i	v	g	wave2/vehicle	game/frontend/func_800EC190.c
+0x800EC270	func_800EC270	ii	v	g	wave1	game/race/func_800EC270.c
+0x800EC2F8	race_init		v	g	wave1	game/race/race_init_port.c
+0x800EC914	func_800EC914		v	g	wave1	game/race/func_800EC914.c
+0x800ECB68	world_bounds_check	i	i	g	wave1	game/track/world_bounds_check.c
+0x800ECC18	race_distance_update		v	g	wave1	game/race/race_distance_update.c
+0x800ED66C	func_800ED66C	f	v	g	wave1	game/render/func_800ED66C.c
+0x800ED764	mode_byte_set	i	v	g	wave1	game/modes/mode_byte_set.c
+0x800ED7B4	mode_byte2_set	i	v	g	wave1	game/modes/mode_byte2_set.c
+0x800ED804	world_velocity_integrate	i	v	g	wave2/vehicle	game/track/world_velocity_integrate.c
+0x800EDACC	world_collision_response		v	g	wave2/vehicle	game/track/world_collision_response.c
+0x800EDCE8	world_trigger_check		v	g	wave2/loop	game/track/world_trigger_check.c
+0x800EDDC0	attract_or_transition		v	g	wave2/ui	game/frontend/attract_or_transition.c
+0x800EE5DC	world_trigger_activate		v	g	wave2/loop	game/track/world_trigger_activate.c
+0x800EE7AC	func_800EE7AC		v	g	wave1	game/frontend/func_800EE7AC.c
+0x800EE7B4	func_800EE7B4		v	g	wave1	game/frontend/func_800EE7B4.c
+0x800EE7BC	sync_init_conditional		v	g	wave1	game/frontend/sync_init_conditional.c
+0x800EE820	effect_spawn		v	g	wave1	game/objects/effect_spawn.c
+0x800EE88C	collision_check_thunk		v	g	wave1	game/physics/collision_check_thunk.c
+0x800EE8AC	func_800EE8AC		v	g	wave1	game/track/func_800EE8AC.c
+0x800EE8B4	world_effect_update		v	g	wave2/world	game/track/world_effect_update.c
+0x800EEA7C	game_late_init		v	g	wave2/loop	game/boot/game_late_init.c
+0x800EEDB0	emitter_update	i	i	o	wave2/world	game/objects/emitter_update.c
+0x800EF288	func_800EF288	i	i	o	wave2/loop	game/hud/func_800EF288.c
+0x800EF5B0	func_800EF5B0	iii	v	g	wave1	game/hud/func_800EF5B0.c
+0x800EF62C	func_800EF62C	i	i	g	wave1	game/hud/func_800EF62C.c
+0x800EF8F4	explosion_effect	i	i	o	wave2/ui	game/hud/explosion_effect.c
+0x800EFEA8	dust_cloud_effect	i	i	o	wave2/world	game/hud/dust_cloud_effect.c
+0x800F0100	skid_mark_render		v	o	wave2/world	game/physics/skid_mark_render.c
+0x800F0674	func_800F0674	ii	i	g	wave1	game/frontend/func_800F0674.c
+0x800F084C	func_800F084C	i	i	g	wave1	game/frontend/func_800F084C.c
+0x800F0914	func_800F0914		v	o	wave2/loop	game/frontend/func_800F0914.c
+0x800F0F44	func_800F0F44	i	v	o	wave2/loop	game/save/func_800F0F44.c
+0x800F1114	func_800F1114		v	g	wave1	game/frontend/func_800F1114.c
+0x800F1210	func_800F1210	i	v	o	wave2/loop	game/frontend/func_800F1210.c
+0x800F1928	func_800F1928		v	g	wave1	game/save/func_800F1928.c
+0x800F1930	func_800F1930		v	g	wave2/loop	game/save/func_800F1930.c
+0x800F1D04	func_800F1D04	i	i	g	wave1	game/frontend/func_800F1D04.c
+0x800F207C	func_800F207C	i	v	g	wave2/loop	game/frontend/func_800F207C.c
+0x800F2710	func_800F2710		v	g	wave1	game/unlocks/func_800F2710.c
+0x800F2718	func_800F2718		v	g	wave1	game/unlocks/func_800F2718.c
+0x800F2888	func_800F2888		v	g	wave1	game/frontend/func_800F2888.c
+0x800F2A28	net_state_validate		v	g	wave1	game/modes/net_state_validate.c
+0x800F34D0	func_800F34D0		v	g	wave1	game/modes/func_800F34D0.c
+0x800F34D8	net_session_update		v	g	wave1	game/modes/net_session_update.c
+0x800F42C8	func_800F42C8	i	v	g	wave1	game/save/func_800F42C8.c
+0x800F43B8	func_800F43B8		v	g	wave1	game/save/func_800F43B8.c
+0x800F45F8	func_800F45F8	if	v	g	wave2/loop	game/save/func_800F45F8.c
+0x800F497C	graphics_chunk		v	g	wave2/world	game/render/graphics_chunk.c
+0x800F4B8C	graphics_chunk_b		v	g	wave1	game/render/graphics_chunk_b.c
+0x800F4D94	audio_update_a		v	g	wave1	game/audio/audio_update_a.c
+0x800F4FEC	assign_drones		v	g	wave2/vehicle	game/ai/assign_drones.c
+0x800F54C0	place_cars_in_order		v	g	wave2/world	game/race/place_cars_in_order.c
+0x800F56E0	func_800F56E0		v	g	wave1	game/race/func_800F56E0.c
+0x800F5EF8	track_lighting_setup		v	g	wave1	game/track/track_lighting_setup.c
+0x800F5F90	track_texture_load		v	g	wave2/vehicle	game/frontend/track_texture_load.c
+0x800F64D4	billboard_render		v	g	wave2/world	game/frontend/billboard_render.c
+0x800F68A4	func_800F68A4	i	v	g	wave1	game/audio/func_800F68A4.c
+0x800F6928	func_800F6928	f	v	g	wave1	game/render/func_800F6928.c
+0x800F733C	UpdateActiveObjects		v	g	wave1	game/objects/UpdateActiveObjects.c
+0x800F73FC	audio_update_b	ii	v	g	wave1	game/audio/audio_update_b.c
+0x800F7448	func_800F7448	i	v	g	wave1	game/render/func_800F7448.c
+0x800F7564	func_800F7564	i	i	g	wave1	game/unlocks/func_800F7564.c
+0x800F75B0	func_800F75B0	ii	i	g	wave1	game/unlocks/func_800F75B0.c
+0x800F75D0	func_800F75D0	ii	i	g	wave1	game/unlocks/func_800F75D0.c
+0x800F75EC	func_800F75EC	ii	i	g	wave1	game/unlocks/func_800F75EC.c
+0x800F7604	func_800F7604	ii	i	g	wave1	game/unlocks/func_800F7604.c
+0x800F7620	func_800F7620	ii	i	g	wave1	game/unlocks/func_800F7620.c
+0x800F7644	func_800F7644	i	i	g	wave1	game/unlocks/func_800F7644.c
+0x800F769C	func_800F769C	i	v	g	wave1	game/save/func_800F769C.c
+0x800F7A98	func_800F7A98	ii	i	g	wave1	game/track/func_800F7A98.c
+0x800F7C20	linear_interp	ii	v	g	wave1	game/math/linear_interp.c
+0x800F7E30	func_800F7E30	iii	v	g	wave1	game/battle/func_800F7E30.c
+0x800F7E70	audio_update_c		v	g	wave1	game/audio/audio_update_c.c
+0x800F7EB0	func_800F7EB0		v	g	wave1	game/race/func_800F7EB0.c
+0x800F7F3C	func_800F7F3C		v	g	wave2/musyx	game/frontend/func_800F7F3C.c
+0x800F84B0	func_800F84B0	i	i	g	wave1	game/frontend/func_800F84B0.c
+0x800F857C	func_800F857C	i	v	g	wave2/musyx	game/frontend/func_800F857C.c
+0x800F874C	func_800F874C		v	g	wave1	game/audio/func_800F874C.c
+0x800F8754	audio_update_d		v	o	wave2/musyx	game/audio/audio_update_d.c
+0x800F87A0	func_800F87A0		v	o	wave2/loop	game/frontend/func_800F87A0.c
+0x800F8B68	func_800F8B68		v	g	wave1	game/race/func_800F8B68.c
+0x800F8B70	finish_state_alt		v	g	wave2/vehicle	game/race/finish_state_alt.c
+0x800F8D9C	camera_race_setup		v	g	wave1	game/camera/camera_race_setup.c
+0x800F8E90	func_800F8E90	i	v	g	wave1	game/camera/func_800F8E90.c
+0x800F8EC8	func_800F8EC8		v	g	wave1	game/race/func_800F8EC8.c
+0x800F92C8	func_800F92C8	fffff	f	g	wave1	game/math/func_800F92C8.c
+0x800F9398	func_800F9398		v	g	wave1	game/objects/func_800F9398.c
+0x800F93A0	race_drone_catchup		v	g	wave1	game/race/race_drone_catchup.c
+0x800FA9B4	render_viewport_init		v	g	wave2/vehicle	game/race/render_viewport_init.c
+0x800FAD50	func_800FAD50	i	v	g	wave1	game/camera/func_800FAD50.c
+0x800FADE0	render_post_process		v	g	wave1	game/camera/render_post_process.c
+0x800FAEE4	func_800FAEE4		v	g	wave1	game/camera/func_800FAEE4.c
+0x800FAF50	func_800FAF50		v	g	wave1	game/camera/func_800FAF50.c
+0x800FAF6C	init_state_continue		v	g	wave2/loop	game/camera/init_state_continue.c
+0x800FB234	vsync_wait	i	v	g	wave1	game/boot/vsync_wait.c
+0x800FB2C8	display_list_flush	ii	i	o	wave2/world	game/render/display_list_flush.c
+0x800FBBFC	game_state_check_handler	ii	v	g	wave1	game/modes/game_state_check_handler.c
+0x800FBC30	countdown_handler		v	g	wave2/vehicle	game/race/countdown_handler.c
+0x800FBE20	func_800FBE20		v	g	wave1	game/race/func_800FBE20.c
+0x800FBE28	func_800FBE28		v	g	wave1	game/race/func_800FBE28.c
+0x800FBE30	func_800FBE30		v	g	wave1	game/race/func_800FBE30.c
+0x800FBE60	func_800FBE60		v	g	wave1	game/race/func_800FBE60.c
+0x800FBED8	func_800FBED8		f	g	wave1	game/race/func_800FBED8.c
+0x800FBF2C	func_800FBF2C		v	g	wave1	game/race/func_800FBF2C.c
+0x800FBF88	countdown		v	o	wave2/ui	game/race/countdown.c
+0x800FC9F8	func_800FC9F8		v	g	wave1	game/frontend/func_800FC9F8.c
+0x800FCDF0	func_800FCDF0		v	g	wave1	game/frontend/func_800FCDF0.c
+0x800FCDF8	debug_stats	i	v	g	wave2/loop	game/frontend/debug_stats.c
+0x800FD00C	func_800FD00C		v	g	wave1	game/frontend/func_800FD00C.c
+0x800FD014	func_800FD014		v	g	wave1	game/frontend/func_800FD014.c
+0x800FD01C	func_800FD01C		v	g	wave1	game/frontend/func_800FD01C.c
+0x800FD024	debug_collision		v	g	wave2/ui	game/physics/debug_collision.c
+0x800FD238	input_aux_handler		v	g	wave1	game/input/input_aux_handler.c
+0x800FD41C	func_800FD41C		f	g	wave1	game/frontend/func_800FD41C.c
+0x800FD724	func_800FD724	ii	f	g	wave1	game/math/func_800FD724.c
+0x800FD754	func_800FD754	iifff	v	g	wave1	game/math/func_800FD754.c
+0x800FD7E8	random_seed_init	ii	v	g	wave1	game/math/random_seed_init.c
+0x800FD8DC	random_int	ii	v	g	wave1	game/physics/random_int.c
+0x800FD9F8	random_float	iiiii	v	g	wave1	game/physics/random_float.c
+0x800FDF88	func_800FDF88	i	v	g	wave1	game/race/func_800FDF88.c
+0x800FE080	stat_race_start	i	i	g	wave2/vehicle	game/race/stat_race_start.c
+0x800FE4AC	stat_race_end	i	v	g	wave1	game/race/stat_race_end.c
+0x800FE520	game_timer_reset	iii	v	g	wave1	game/race/game_timer_reset.c
+0x800FE5B0	stat_race_update	iiii	v	g	wave1	game/race/stat_race_update.c
+0x800FE73C	func_800FE73C		i	g	wave1	game/race/func_800FE73C.c
+0x800FE788	func_800FE788		v	g	wave1	game/race/func_800FE788.c
+0x800FE790	func_800FE790	ii	v	g	wave1	game/race/func_800FE790.c
+0x800FE79C	func_800FE79C		v	g	wave1	game/race/func_800FE79C.c
+0x800FE7A4	game_timer_pause	i	v	g	wave1	game/race/game_timer_pause.c
+0x800FE848	game_timer_resume	if	v	g	wave1	game/race/game_timer_resume.c
+0x800FE924	stat_lap_complete	if	v	g	wave1	game/race/stat_lap_complete.c
+0x800FEA00	stat_lap_split	iiii	i	g	wave1	game/audio/stat_lap_split.c
+0x800FEC60	resource_type_select_simple	i	v	g	wave1	game/memory/resource_type_select_simple.c
+0x800FEC9C	func_800FEC9C		v	g	wave1	game/hud/func_800FEC9C.c
+0x800FECA4	game_timer_display	i	i	g	wave2/vehicle	game/hud/game_timer_display.c
+0x800FEE04	game_results_update		v	o	wave2/loop	game/frontend/game_results_update.c
+0x800FF298	game_results_render	i	i	o	wave2/world	game/frontend/game_results_render.c
+0x800FF724	game_results_input	i	i	g	wave2/ui	game/frontend/game_results_input.c
+0x800FFDE8	game_results_exit	i	v	o	wave2/loop	game/frontend/game_results_exit.c
+0x80100564	func_80100564	i	i	o	wave2/loop	game/frontend/func_80100564.c
+0x80100B8C	func_80100B8C	i	i	o	wave2/world	game/frontend/func_80100B8C.c
+0x80100D24	func_80100D24	i	i	g	wave1	game/boot/func_80100D24.c
+0x80100D30	callback_init	i	i	g	wave1	game/boot/callback_init.c
+0x80100D5C	func_80100D5C	iiiii	v	g	wave2/world	game/frontend/func_80100D5C.c
+0x80101D84	func_80101D84		v	o	wave2/ui	game/frontend/func_80101D84.c
+0x8010221C	func_8010221C		v	o	wave2/world	game/frontend/func_8010221C.c
+0x80105480	func_80105480	i	i	o	wave2/world	game/frontend/func_80105480.c
+0x80105B74	func_80105B74	i	i	g	wave1	game/frontend/func_80105B74.c
+0x80105DA8	func_80105DA8	i	i	g	wave1	game/hud/func_80105DA8.c
+0x80105EA8	func_80105EA8	i	i	o	wave2/world	game/hud/func_80105EA8.c
+0x80106874	func_80106874	i	i	g	wave2/loop	game/hud/func_80106874.c
+0x80106B3C	func_80106B3C	i	i	o	wave2/loop	game/hud/func_80106B3C.c
+0x80106D94	func_80106D94	i	i	g	wave1	game/hud/func_80106D94.c
+0x801073D8	checkpoint_hit	i	i	g	wave2/vehicle	game/hud/checkpoint_hit.c
+0x80107AEC	func_80107AEC		v	g	wave1	game/race/func_80107AEC.c
+0x80107AF4	race_finish		i	g	wave2/vehicle	game/race/race_finish.c
+0x80107EDC	func_80107EDC	i	i	g	wave2/world	game/hud/func_80107EDC.c
+0x80108154	func_80108154	i	i	g	wave2/world	game/hud/func_80108154.c
+0x801084D4	func_801084D4	i	i	g	wave2/world	game/hud/func_801084D4.c
+0x80108AB0	func_80108AB0	i	i	o	wave2/world	game/hud/func_80108AB0.c
+0x80108DA8	func_80108DA8	i	i	g	wave1	game/hud/func_80108DA8.c
+0x80108F40	func_80108F40	i	i	g	wave2/loop	game/hud/func_80108F40.c
+0x80109468	func_80109468	i	i	g	wave1	game/hud/func_80109468.c
+0x80109A60	func_80109A60	i	i	g	wave1	game/hud/func_80109A60.c
+0x80109F54	func_80109F54	i	i	g	wave2/world	game/hud/func_80109F54.c
+0x8010A53C	func_8010A53C	i	i	o	wave2/loop	game/frontend/func_8010A53C.c
+0x8010A7A4	func_8010A7A4	iiiii	v	o	wave2/loop	game/frontend/func_8010A7A4.c
+0x8010A8D0	func_8010A8D0		v	g	wave2/ui	game/frontend/func_8010A8D0.c
+0x8010AEAC	func_8010AEAC	i	i	g	wave2/ui	game/frontend/func_8010AEAC.c
+0x8010B520	func_8010B520		v	g	wave1	game/boot/func_8010B520.c
+0x8010B528	struct_callback_init	i	i	g	wave1	game/boot/struct_callback_init.c
+0x8010B560	state_update_global	i	i	g	wave1	game/boot/state_update_global.c
+0x8010B5D0	func_8010B5D0	i	i	o	wave2/world	game/battle/func_8010B5D0.c
+0x8010B7FC	func_8010B7FC	i	i	g	wave2/world	game/frontend/func_8010B7FC.c
+0x8010B9C8	func_8010B9C8	i	i	o	wave2/loop	game/hud/func_8010B9C8.c
+0x8010C02C	func_8010C02C	iiii	i	g	wave1	game/objects/func_8010C02C.c
+0x8010C2E4	func_8010C2E4	iiii	i	g	wave1	game/camera/func_8010C2E4.c
+0x8010C448	func_8010C448	iiii	i	g	wave1	game/objects/func_8010C448.c
+0x8010C588	func_8010C588	iiii	i	g	wave1	game/objects/func_8010C588.c
+0x8010C6C8	steering_apply	iiii	i	g	wave1	game/physics/steering_apply.c
+0x8010C7CC	func_8010C7CC	iiii	i	g	wave1	game/objects/func_8010C7CC.c
+0x8010C7F4	func_8010C7F4	i	v	g	wave1	game/battle/func_8010C7F4.c
+0x8010D680	func_8010D680	ii	v	g	wave2/vehicle	game/objects/func_8010D680.c
+0x8010D85C	func_8010D85C	ii	v	g	wave1	game/objects/func_8010D85C.c
+0x8010D9CC	func_8010D9CC	i	v	g	wave1	game/objects/func_8010D9CC.c
+0x8010DAF8	func_8010DAF8	i	v	g	wave1	game/objects/func_8010DAF8.c
+0x8010DBB8	func_8010DBB8	i	v	g	wave1	game/objects/func_8010DBB8.c
+0x8010DF90	func_8010DF90	i	v	g	wave1	game/objects/func_8010DF90.c
+0x8010E0FC	func_8010E0FC	ii	v	g	wave1	game/objects/func_8010E0FC.c
+0x8010E4E4	func_8010E4E4	ii	v	g	wave1	game/objects/func_8010E4E4.c
+0x8010E694	func_8010E694	ii	v	g	wave1	game/objects/func_8010E694.c
+0x8010E72C	func_8010E72C	i	v	g	wave1	game/objects/func_8010E72C.c
+0x8010E828	func_8010E828	ii	v	g	wave1	game/objects/func_8010E828.c
+0x8010E8B4	func_8010E8B4	i	i	g	wave2/vehicle	game/frontend/func_8010E8B4.c
+0x8010FBB4	sync_acquire_menu		v	g	wave1	game/frontend/sync_acquire_menu.c
+0x8010FBE0	func_8010FBE0	i	v	g	wave2/world	game/audio/func_8010FBE0.c
+0x8010FC60	func_8010FC60	i	i	g	wave1	game/memory/func_8010FC60.c
+0x8010FC70	func_8010FC70	i	v	g	wave1	game/memory/func_8010FC70.c
+0x8010FC80	resource_alloc_init	ii	i	g	wave1	game/memory/resource_alloc_init.c
+0x8010FCC0	synced_model_render	i	v	g	wave1	game/render/synced_model_render.c
+0x8010FD1C	struct_init_and_call	iii	i	g	wave1	game/memory/struct_init_and_call.c
+0x8010FD60	func_8010FD60	i	i	g	wave1	game/memory/func_8010FD60.c

@@ -11,8 +11,8 @@
  * coverage of the target's range over the REF runs. Case line syntax and options are
  * those of oracle_physai.c (header there).
  * Usage: oracle_crash CASEFILE [-f NAME] [-v] [-D] [-x] [-c covreport] [-m ipa_maps] */
-#include "ported/rt/pp_rt.h"
-#include "ported/rt/mipsi.h"
+#include "runtime/pp_rt.h"
+#include "runtime/mipsi.h"
 #include "crash/crash.h"
 #include <setjmp.h>
 #include <stdio.h>

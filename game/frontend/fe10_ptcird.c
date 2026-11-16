@@ -36,7 +36,7 @@
  *   0x8039B988 (s0, s2 player), 0x8039BA28 / 0x8039BAE0 (s0) take their inputs in s registers.
  *
  * fe10-mutate targets: cird_draw,cird_stand ; funcs: font,colour,text_at,centre_x,width,max_w,project,list_x,msg_line,fe_cir_draw,fe_cir_standings */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

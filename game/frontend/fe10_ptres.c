@@ -27,7 +27,7 @@
  *   (-1.0f), 0x80118E24 = 3, 0x80118E20 = 0.
  *
  * fe10-mutate targets: res_race,res_lap ; funcs: lock,f2u,timefmt,bgbox,cell_colour,rs_race_draw,lap_colour,lap_table,rs_lap_draw */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

@@ -61,7 +61,7 @@
  *              the ghost names 0x8015269C..A4).
  *
  * fe10-mutate targets: cd3a6c,cd3da4,cd4134,cd4340,cd44fc ; funcs: hidden_test,fe_cd_colour,fe_cd_bars,fe_cd_cells,fe_cd_labels,cd_value,fe_cd_names */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

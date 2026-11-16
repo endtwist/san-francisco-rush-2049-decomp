@@ -39,7 +39,7 @@ bad() { summary+="FAIL  $1"$'\n'; fails=$((fails+1)); }
 "$ROOT/tools/playable/run" --resources "$RES" --fields 2 --name build > "$OUT/build.log" 2>&1 || { echo "FAIL  build (see $OUT/build.log)"; exit 1; }
 
 # 1. selftest, linked like the runner (run.c -> pak_selftest.c)
-CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wno-unused-function -I$GC/ported/rt -I$GC/ported -I$GC/core -I$GC/boot -I$GC"
+CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wno-unused-function $GC_RT_IFLAGS -I$GC/core -I$GC/boot -I$GC"
 SRCS=$(sed -n 's/^SRCS="\(.*\)"$/\1/p' "$ROOT/tools/playable/run" | sed "s#\$GC#$GC#g; s#\$HERE/run.c#$ROOT/tools/gate/pak_selftest.c#")
 if cc $CF -o "$OUT/pak_selftest" $SRCS "$GC_BUILD_DIR/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/os_shim.c" \
       "$GC/physics/helpers.c" "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" \

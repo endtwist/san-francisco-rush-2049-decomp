@@ -70,7 +70,8 @@ def collect(tree, jobs=8):
         sysargs += ['-isysroot', sdk]
     js = []
     for f in files:
-        args = ['-x', 'c', '-std=gnu11', '-I' + os.path.join(tree, 'ported', 'rt'), '-I' + os.path.join(tree, 'core'),
+        args = ['-x', 'c', '-std=gnu11', '-I' + os.path.join(tree, 'ported', 'rt'), '-I' + os.path.join(tree, 'runtime'),
+                '-I' + os.path.join(tree, 'core'),
                 '-I' + tree, '-I' + os.path.dirname(f), '-w'] + sysargs
         js.append((os.path.abspath(f), tree, args))
     seen, rows = set(), []

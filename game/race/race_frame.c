@@ -24,7 +24,7 @@
  * arguments 1.0 / 400.0 / 0.0 that the ROM passes in integer registers or
  * stack words (o32: after an integer argument) are passed as their bit
  * patterns, exactly as the ROM's registers hold them (lui immediates). */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 #include <string.h>
 

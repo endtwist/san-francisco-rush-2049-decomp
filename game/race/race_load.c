@@ -26,7 +26,7 @@
  *   u8 0x80140BDC = 0; for i: data != 0 -> u8 0x80140BDC = i + 1,
  *   0x800A51E0(0), 0x800A5158().
  * Frame: 0x40 bytes (PP_FRAME_ROM), message slot at sp+0x34. */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 
 void (*race_load_spin_hook)(void);
 #define SPIN_NO_HOOK() pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", 0x800A5BB8u)

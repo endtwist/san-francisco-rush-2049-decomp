@@ -33,7 +33,7 @@
  *   race_split_time         0x800D2458  oracle only (local-player path; no emulator capture)
  * ==========================================================================*/
 #include "race.h"
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <math.h>
 #include <stdio.h>
 

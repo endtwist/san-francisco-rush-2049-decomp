@@ -66,7 +66,7 @@
  *   states 0x800B45BC (0), 0x800B4FB0 (1).
  *
  * fe10-mutate targets: mainui,mainui_board,mainui_setup,mainui_clear,mainui_close ; funcs: col_ok,cur_step,fe_mainui_frame,fe_mainui_board,fe_mainui_setup,fe_mainui_clear,fe_mainui_close */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <string.h>
 #include <math.h>
 

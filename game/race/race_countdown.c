@@ -15,7 +15,7 @@
  *
  * 0x800FBE30 (48 B) is a loop over the local players with an empty body (no
  * memory effect, nothing to port or to validate: VACUOUS by docs/059). */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 
 /* 0x800FBF2C */

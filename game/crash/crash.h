@@ -3,7 +3,7 @@
  * callees through pp_call). Registered by gamecore/ported/hand/crash10_adapters.c. */
 #ifndef GC_CRASH_H
 #define GC_CRASH_H
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 
 /* 0x800E0B20 (1580 bytes): per-car crash detection after the physics step (caller
  * 0x800E3724). Sets the crash byte car+0x640 on a body impact, overspeed / spin

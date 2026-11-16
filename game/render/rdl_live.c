@@ -1,7 +1,7 @@
 /* gamecore/render/rdl_live.c — live per-frame gfx task build (docs/065 sec. 16).
  * See rdl_live.h for the ROM sequence. Links against the ported runtime. */
 #include "rdl_live.h"
-#include "../ported/rt/pp_rt.h"   /* ported runtime (also builds under gamecore/Makefile: -I gamecore -I core) */
+#include "../runtime/pp_rt.h"   /* ported runtime (also builds under gamecore/Makefile: -I gamecore -I core) */
 
 #include <setjmp.h>
 #include <stdio.h>

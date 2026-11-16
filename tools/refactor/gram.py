@@ -237,7 +237,7 @@ def gate(a):
     t0 = time.time()
     base, head = tree_path(a.base), tree_path(a.head)
     for t in (base, head):
-        if not os.path.isdir(os.path.join(t, 'ported')):
+        if not os.path.isdir(os.path.join(t, 'ported')) and not os.path.isfile(os.path.join(t, 'runtime', 'pp_rt.h')):
             sys.exit('gram: no game tree at %s' % t)
     if a.determinism:
         base = head

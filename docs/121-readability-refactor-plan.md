@@ -99,9 +99,16 @@ those tests. The updated version is held to "same behaviour as the reference", w
 
 ### Phase 1: syntax and names (G-obj per file, plus all gates per merge)
 
-1. Remove the mechanical noise: redundant parentheses and casts, statement-expression temporaries that are a
+1. **Layout by subsystem** (owner decision 2026-11-15, "just do step 1"; done, docs/133): move every file of
+   `game/` to the directory of its subsystem (`audio/`, `physics/`, `race/`, `render/` ...; the port runtime in
+   `runtime/`, the port oracle suites in `tests/`), with the full old -> new map in
+   `tools/refactor/layout_map.tsv` and the move scripted (`tools/refactor/apply_layout.py`). The duplicates go
+   in the same step: only the production copy of each function (`gen/`, `overrides/` or a hand port) stays.
+   The generated build lists become checked-in build files. Files are moved, not merged: one function per file
+   stays until phase 4. The reference gets the same layout afterwards (its own lane), then `reference-v1` is
+   re-tagged on the relaid-out reference.
+2. Remove the mechanical noise: redundant parentheses and casts, statement-expression temporaries that are a
    plain `x |= y`, and hex float literals written as decimals that convert to the identical bit pattern.
-2. Remove duplicates: keep only the production copy of each function (`gen/` or `overrides/`) and drop the other.
 3. Name the 1,134 `func_` functions. The registry is keyed by ROM address, so renaming can't break dispatch. Each
    name gets a one-line summary of what the function does, from the evidence and docs.
 4. Constants and enums for game modes, button bits, slot counts, controller patterns and the like. Each value is
@@ -134,11 +141,12 @@ Everything in phase 1 must compile to the same object code. A change that doesn'
 
 Now the code may change shape:
 - Turn registry calls into direct C calls with real prototypes.
-- Reorganise files by subsystem (`game/car`, `game/track`, `game/race`, `game/ui`, `game/audio`, `game/os` ...) into
-  modules of related functions instead of one function per file.
+- Merge the one-function-per-file sources of each subsystem directory (laid out in phase 1 step 1, docs/133)
+  into modules of related functions.
 - Inline trivial helpers, merge duplicated per-mode copies, and turn `goto`-shaped flow into structured flow where
   that reads better.
-- Leave behind the build-history names: wave1, wave2, fe10, the batch oracles.
+- Leave behind the build-history names: wave1, wave2, fe10, the batch oracles (after phase 1 step 1 they live on
+  only in the test suites' names, `tests/oracle_<batch>`, and in the evidence data keyed by part).
 
 Phase 4 never ends: it is ordinary maintenance from here on.
 

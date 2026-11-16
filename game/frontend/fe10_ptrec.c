@@ -68,7 +68,7 @@
  *   +0x380, the selected note's record +0x340, then the 2 rows 0x803BA7FB / 7FC hidden.
  *
  * fe10-mutate targets: rec_screen,rec_setup,rec_input,rec_leave,rec_page,rec_counts,rec_rows,rec_kind,rec_draw,rec_rdraw ; funcs: fe_rec_screen,fe_rec_setup,fe_rec_records_input,fe_rec_leave,fe_rec_page,fe_rec_pak_counts,fe_rec_rows,fe_rec_page_kind,fe_rec_draw,fe_rec_records_draw,cyc_val,step_dir,walk,walk_wrap,ident,lang1,text,f2a,alpha_of,hdr_follow,row_follow,tilt_to,ffwd,show,node_ctl,title_block,title_matrix,value_rec,row_text */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include <math.h>
 #include <string.h>
 

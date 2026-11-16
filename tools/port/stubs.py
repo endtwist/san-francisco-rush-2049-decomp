@@ -21,6 +21,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
 GCN = os.path.basename(os.path.normpath(GCT))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import layout   # noqa: E402  the tree's layout (docs/133)
 sys.path.insert(0, HERE)
 import regcheck  # noqa: E402  (production source list + call-site regex)
 
@@ -155,7 +157,7 @@ def main():
     text = '\n'.join(L) + '\n'
     open(os.path.join(OUT, 'STUBS.md'), 'w').write(text)
     if '--write' in sys.argv:
-        open(os.path.join(GCT, 'ported/STUBS.md'), 'w').write(text)
+        open(layout.path(GCT, 'ported/STUBS.md'), 'w').write(text)
     print('stubs: %d static unported callees (%d stubs, %d shims); %d stub addresses hit on %d dumps; %s'
           % (len(sites), len(static_stubs), len(shims), len(dyn), len(ds), os.path.join(OUT, 'STUBS.md')))
 

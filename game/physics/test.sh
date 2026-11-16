@@ -20,7 +20,7 @@ BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/physics
 mkdir -p "$BUILD"
 # -ffp-contract=off: MIPS R4300 has no fused multiply-add; contraction would
 # change single-precision rounding and break the bit-exact replays.
-CFLAGS="-std=gnu11 -O1 -Wall -Wextra -Wno-unused-but-set-variable -Wno-unused-parameter -ffp-contract=off -fno-strict-aliasing -I$G -I$G/core -I$G/ported/rt"
+CFLAGS="-std=gnu11 -O1 -Wall -Wextra -Wno-unused-but-set-variable -Wno-unused-parameter -ffp-contract=off -fno-strict-aliasing -I$G -I$G/core -I$G/runtime"
 SRC="car_engine.c car_integrate.c car_prephase.c helpers.c ai_driver.c physics_host.c"
 set --
 for f in $SRC; do set -- "$@" "$HERE/$f"; done
@@ -28,11 +28,11 @@ for f in "$HERE"/pa_*.c "$G"/ai/ai_*.c; do set -- "$@" "$f"; done
 # the host-struct callees reach the mirror hand ports, which call through
 # pp_call: production runtime (registry + loud-stub fallback) for test_physics
 $CC $CFLAGS -o "$BUILD/test_physics" "$HERE/test_physics.c" "$HERE/test/pp_empty_registry.c" "$@" \
-    "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_stub.c" \
+    "$G/runtime/pp_registry.c" "$G/runtime/pp_fallback_stub.c" \
     "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 # legacy ROM differential oracle: the validation runtime (ROM callees in mipsi)
 $CC $CFLAGS -o "$BUILD/test_oracle" "$HERE/test/oracle.c" "$HERE/test/mipsi.c" "$HERE/test/pp_empty_registry.c" "$@" \
-    "$G/ported/rt/pp_registry.c" "$G/ported/rt/pp_fallback_stub.c" \
+    "$G/runtime/pp_registry.c" "$G/runtime/pp_fallback_stub.c" \
     "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 "$BUILD/test_physics" "$HERE/fixtures"
 "$BUILD/test_oracle" "$HERE/fixtures"

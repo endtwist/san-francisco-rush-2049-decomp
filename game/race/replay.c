@@ -27,7 +27,7 @@
  *       +0x730 s8 gear, +0x731/+0x732 s8 flags (0x732 = reset request)
  *   rec 0x80152818 + player*0x3B8: +0xEF s8 locked (finished) — no recording
  * The float literals 127, 15, 0.5 are immediates of the ROM code (lui). */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 
 #define G_TICK_LEN   0x8002AFB8u

@@ -26,12 +26,12 @@ mkdir -p "$X"
 [ -f "$E/objs.txt" ] || { echo "SKIP wave2/$BATCH xcheck: no evidence build ($E/objs.txt)"; exit 0; }
 PB="$GCB/ported"
 # the production hand objects (built by gamecore/ported's lib target)
-make -s -C "$GC/ported" GC_BUILD_DIR="$GCB" lib >/dev/null 2>"$X/make.log" || { echo "FAIL wave2/$BATCH xcheck: ported lib build"; exit 1; }
+make -s -C "$GC_PROD" GC_BUILD_DIR="$GCB" lib >/dev/null 2>"$X/make.log" || { echo "FAIL wave2/$BATCH xcheck: ported lib build"; exit 1; }
 HOBJS=$(ls "$PB"/obj/hand/*.o "$PB"/obj/gen_hand/hand_discovered.o)
 # hand-port sources (HAND_SRCS) + shim deps, compiled by the ported Makefile under host/ (core/ excluded:
 # the batch links its own core objects)
 for f in helpers pa_flag_reset pa_input_smooth pa_pre_sub physics_host; do
-  make -s -C "$GC/ported" GC_BUILD_DIR="$GCB" "$PB/host/physics/$f.o" >/dev/null 2>&1
+  make -s -C "$GC_PROD" GC_BUILD_DIR="$GCB" "$PB/host/physics/$f.o" >/dev/null 2>&1
 done
 HOST=$(find "$PB/host" -name '*.o' | grep -v "/host/core/" | sort)
 # production shim objects only: shims/test.sh builds its validation drivers (shim_oracle.o, the
@@ -42,8 +42,10 @@ BOBJS=$(grep -vE '/(w2_hand_stub|hand_stub|w2_hand_none|hand_none)\.o$' "$E/objs
 cc -o "$X/oracle" $BOBJS "$E/oracle.o" $HOBJS $HOST $SHIMS $DEPS -lz -lm 2>"$X/link.log" \
   || { tail -20 "$X/link.log"; echo "FAIL wave2/$BATCH xcheck: link ($X/link.log)"; exit 1; }
 # functions of this batch that a hand adapter shadows: names from the merged manifest
-awk -F'\t' -v b="wave2/$BATCH" '$6 == b {print $1, $2}' "$PB/merge/manifest.tsv" > "$X/batch.txt"
-make -s -C "$GC/ported" GC_BUILD_DIR="$GCB" "$PB/regcheck" >/dev/null 2>&1 && "$PB/regcheck" "$X/dispatch.tsv" >/dev/null 2>&1
+# the merged manifest: generated into the build dir (porting-era layout) or checked in (runtime/, docs/133)
+MAN="$PB/merge/manifest.tsv"; [ "$GC_LAYOUT" = old ] || MAN="$GC_PROD/manifest.tsv"
+awk -F'\t' -v b="wave2/$BATCH" '$6 == b {print $1, $2}' "$MAN" > "$X/batch.txt"
+make -s -C "$GC_PROD" GC_BUILD_DIR="$GCB" "$PB/regcheck" >/dev/null 2>&1 && "$PB/regcheck" "$X/dispatch.tsv" >/dev/null 2>&1
 [ -f "$X/dispatch.tsv" ] || { echo "FAIL wave2/$BATCH xcheck: no production dispatch table (regcheck)"; exit 1; }
 awk -F'\t' '$6 == "hand" {print $1}' "$X/dispatch.tsv" | sort -u > "$X/hand.txt"
 F=$(awk 'NR == FNR {h[$1] = 1; next} ($1 in h) {print $2}' "$X/hand.txt" "$X/batch.txt" | paste -sd, -)

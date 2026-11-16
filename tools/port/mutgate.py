@@ -26,12 +26,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
 GCN = os.path.basename(os.path.normpath(GCT))
-P = os.path.join(GCT, 'ported')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import layout   # noqa: E402  the tree's layout (docs/133)
+P = layout.path(GCT, 'ported')
+PRT = layout.path(GCT, 'ported/rt')
+MK = os.path.dirname(layout.path(GCT, 'ported/Makefile'))   # the port-library Makefile's directory
+MB = P if not layout.is_new(GCT) else GCT                     # what its `list` / obj/ paths are relative to
+
+
+def mrel(rel):
+    """a manifest path (relative to the porting-era ported/) as the Makefile names it (obj/<mrel>.o)"""
+    return rel if not layout.is_new(GCT) else os.path.relpath(layout.path(GCT, 'ported/' + rel), GCT)
 TMP = os.environ.get('TMPDIR', '/tmp')
 GCB = os.environ.get('GC_BUILD_DIR', os.path.join(TMP, GCN + '-build')).rstrip('/')
 B = os.path.join(GCB, 'ported')
 BC = os.path.join(GCB, 'ported-cov')
-INC = ['-I', os.path.join(P, 'rt'), '-I', os.path.join(GCT, 'core'), '-I', GCT]
+INC = ['-I', PRT, '-I', os.path.join(GCT, 'core'), '-I', GCT]
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w'] + INC
 sys.path.insert(0, HERE)
 from mutate import OPS  # noqa: E402
@@ -46,7 +56,7 @@ def sh(cmd, **kw):
 
 
 def srcs():
-    return sh(['make', '-s', '-C', P, 'list']).stdout.split()
+    return sh(['make', '-s', '-C', MK, 'list']).stdout.split()
 
 
 def body(src, name):
@@ -58,7 +68,7 @@ def body(src, name):
 def coverage(names, jobs):
     """executed lines per function body under the full gating case set"""
     flags = '-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -fprofile-instr-generate -fcoverage-mapping ' + ' '.join(INC)
-    r = sh(['make', '-s', '-C', P, '-j%d' % jobs, 'BUILD=' + BC, 'CC=cc -fprofile-instr-generate', 'PP_CFLAGS=' + flags, 'oracle'])
+    r = sh(['make', '-s', '-C', MK, '-j%d' % jobs, 'BUILD=' + BC, 'CC=cc -fprofile-instr-generate', 'PP_CFLAGS=' + flags, 'oracle'])
     if r.returncode:
         sys.exit('instrumented build failed:\n' + r.stderr[-2000:])
     prof = os.path.join(BC, 'prof')
@@ -79,8 +89,8 @@ def coverage(names, jobs):
         p.wait()
     pd = os.path.join(BC, 'cov.profdata')
     sh(['xcrun', 'llvm-profdata', 'merge', '-o', pd] + [os.path.join(prof, f) for f in os.listdir(prof)])
-    man = json.load(open(os.path.join(P, 'gen/manifest.json')))['functions']
-    files = sorted({os.path.join(P, man[n]['override_file'] if man[n].get('override') else man[n]['file']) for n in names})
+    man = json.load(open(layout.path(GCT, 'ported/gen/manifest.json')))['functions']
+    files = sorted({os.path.join(MB, mrel(man[n]['override_file'] if man[n].get('override') else man[n]['file'])) for n in names})
     out = sh(['xcrun', 'llvm-cov', 'export', '-format=lcov', '-instr-profile', pd, os.path.join(BC, 'oracle')] + files).stdout
     lc, cur = {}, None
     for l in out.splitlines():
@@ -91,8 +101,8 @@ def coverage(names, jobs):
             lc[cur][int(a)] = int(c)
     res = {}
     for n in names:
-        rel = man[n]['override_file'] if man[n].get('override') else man[n]['file']
-        f = os.path.join(P, rel)
+        rel = mrel(man[n]['override_file'] if man[n].get('override') else man[n]['file'])
+        f = os.path.join(MB, rel)
         src = open(f).read()
         i, j = body(src, n)
         a, b = src[:i].count('\n') + 1, src[:j].count('\n') + 1
@@ -105,7 +115,7 @@ def coverage(names, jobs):
 
 def one(job):
     name, rel, exe_lines, per, port, rest, wid = job
-    src = open(os.path.join(P, rel)).read()
+    src = open(os.path.join(MB, rel)).read()
     i, j = body(src, name)
     sites = []
     for k, (pat, _) in enumerate(OPS):
@@ -134,7 +144,7 @@ def one(job):
     oc = os.path.join(wd, 'o', base)
     os.makedirs(os.path.dirname(oc), exist_ok=True)
     open(oc, 'w').write(src)
-    sh(['cc'] + CFLAGS + ['-I', os.path.join(P, os.path.dirname(rel)), '-c', oc, '-o', orig_o])
+    sh(['cc'] + CFLAGS + ['-I', os.path.join(MB, os.path.dirname(rel)), '-c', oc, '-o', orig_o])
     orig = open(orig_o, 'rb').read() if os.path.exists(orig_o) else b''
     cases = os.path.join(B, 'mutgate', 'cases', name + '.txt')
     env = dict(os.environ, ROOT=ROOT)
@@ -145,7 +155,7 @@ def one(job):
         os.makedirs(os.path.dirname(mc), exist_ok=True)
         open(mc, 'w').write(src[:a] + new + src[b:])
         mo, exe = os.path.join(wd, 'm.o'), os.path.join(wd, 'oracle')
-        if sh(['cc'] + CFLAGS + ['-I', os.path.join(P, os.path.dirname(rel)), '-c', mc, '-o', mo]).returncode:
+        if sh(['cc'] + CFLAGS + ['-I', os.path.join(MB, os.path.dirname(rel)), '-c', mc, '-o', mo]).returncode:
             continue
         what = '%r -> %r line %d' % (src[a:b], new, ln)
         if open(mo, 'rb').read() == orig:
@@ -176,7 +186,7 @@ def main():
     for l in open(os.path.join(B, 'report.tsv')).readlines()[1:]:
         t = l.rstrip('\n').split('\t')
         rep[t[0]] = t
-    man = json.load(open(os.path.join(P, 'gen/manifest.json')))['functions']
+    man = json.load(open(layout.path(GCT, 'ported/gen/manifest.json')))['functions']
     names = sorted(n for n, t in rep.items() if t[3] in ('PASS', 'XPASS') and t[14] == 'VALIDATED' and n in man)
     if '--names' in a:
         want = a[a.index('--names') + 1].split(',')
@@ -206,7 +216,7 @@ def main():
     port = [os.path.join(B, 'obj', s[:-2] + '.o') for s in srcs()]
     # every other oracle link input (validation objects, auto-discovered hand
     # adapters + their hand-port sources, shims), straight from the Makefile
-    link = sh(['make', '-s', '-C', P, 'BUILD=' + B, 'list-oracle-link']).stdout.split()
+    link = sh(['make', '-s', '-C', MK, 'BUILD=' + B, 'list-oracle-link']).stdout.split()
     rest = [o for o in link if o not in set(port)]
     outp = os.path.join(B, 'mutation_gate.json')
     out = json.load(open(outp)) if os.path.exists(outp) else {}
@@ -214,7 +224,7 @@ def main():
     names.sort(key=lambda n: -len(per_fn.get(n, [])))
     jl = []
     for k, n in enumerate(names):
-        rel = man[n]['override_file'] if man[n].get('override') else man[n]['file']
+        rel = mrel(man[n]['override_file'] if man[n].get('override') else man[n]['file'])
         jl.append((n, rel, set(lc.get(n, {}).get('executed', [])), per, port, rest, k % jobs))
     # one worker id per thread: run in waves of `jobs` with distinct worker dirs
     done = 0

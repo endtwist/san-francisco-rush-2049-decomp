@@ -39,7 +39,7 @@
  * immediates of the ROM code; the switch's jump table (0x8012455C) is ROM
  * control flow, written as a C switch. Every float op is single precision
  * except the delay sum (cvt.d.s / add.d / cvt.s.d in the ROM). */
-#include "ported/rt/pp_rt.h"
+#include "runtime/pp_rt.h"
 #include "race/race.h"
 
 #define G_MODE      0x8014A110u

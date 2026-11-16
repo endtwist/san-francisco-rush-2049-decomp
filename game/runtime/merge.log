@@ -1,0 +1,134 @@
+exclude wave2/loop 0x8008EA10 entity_spawn_init: kept out (STATUS.md KFAIL)
+exclude wave2/loop 0x800AC75C brake_force_apply: kept out (STATUS.md UNTESTED)
+exclude wave2/loop 0x800E7A98 func_800E7A98: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80097798 audio_frame_sync: kept out (holdback.txt: context port (data/context_ports.txt). Registering it makes the app's track2 rac)
+exclude wave2/musyx 0x800024FC audio_thread_entry: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80010628 func_80010628: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80010980 func_80010980: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80010A0C func_80010A0C: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80010D74 func_80010D74: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80014488 func_80014488: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80014A04 func_80014A04: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80014BB0 func_80014BB0: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80015574 func_80015574: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80018B8C func_80018B8C: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80018BEC func_80018BEC: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80018D00 func_80018D00: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80018EB4 func_80018EB4: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x800193C8 func_800193C8: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80019420 func_80019420: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80019850 func_80019850: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001B968 func_8001B968: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001C580 func_8001C580: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001C770 func_8001C770: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001C77C func_8001C77C: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001C7F4 func_8001C7F4: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001D0F0 func_8001D0F0: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001D1C0 func_8001D1C0: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001D1F4 func_8001D1F4: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001D3F0 func_8001D3F0: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001D460 func_8001D460: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001D518 func_8001D518: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001D5C0 func_8001D5C0: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001D660 func_8001D660: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001D764 func_8001D764: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001D8B0 func_8001D8B0: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001E740 func_8001E740: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001E768 func_8001E768: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001F954 func_8001F954: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001FBB0 func_8001FBB0: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001FD2C func_8001FD2C: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001FEF8 func_8001FEF8: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80020048 func_80020048: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80020200 func_80020200: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8002021C func_8002021C: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80020370 func_80020370: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x800203EC func_800203EC: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80020528 func_80020528: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80024D04 func_80024D04: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80024D74 func_80024D74: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80024FD4 func_80024FD4: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8002506C func_8002506C: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x800250F0 func_800250F0: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80025120 func_80025120: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80025150 func_80025150: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x800251A8 func_800251A8: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80025264 func_80025264: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x800252AC func_800252AC: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80025594 func_80025594: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x800255F0 func_800255F0: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80025670 func_80025670: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x800259A8 func_800259A8: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80025AB4 func_80025AB4: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80025C68 func_80025C68: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80025F74 func_80025F74: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x800262BC func_800262BC: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80026328 func_80026328: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80026348 func_80026348: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x80004AFC lzss_decode: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x800B438C voice_stop: kept out (STATUS.md UNTESTED)
+exclude wave2/musyx 0x8001989C func_8001989C: kept out (STATUS.md UNTESTED)
+admit wave2/loop 0x800CC50C func_800CC50C: STATUS.md UNTESTED, evidence.tsv wave2/loop PASS V3
+admit wave2/loop 0x800C8918 func_800C8918: STATUS.md UNTESTED, evidence.tsv wave2/loop PASS V3
+admit wave2/musyx 0x80014140 func_80014140: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80014C18 func_80014C18: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80014D30 func_80014D30: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80016F58 func_80016F58: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80019AA8 func_80019AA8: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x8001CCC0 func_8001CCC0: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x80021700 func_80021700: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80021F68 func_80021F68: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80024BF0 func_80024BF0: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80094A54 audio_channel_priority: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80010D3C func_80010D3C: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x80014C40 func_80014C40: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80019BE4 func_80019BE4: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x8001B744 func_8001B744: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x8001E940 func_8001E940: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80024C9C func_80024C9C: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80019C8C func_80019C8C: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x8001D084 func_8001D084: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80014434 func_80014434: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x80018FA4 func_80018FA4: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x8001906C func_8001906C: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x80019144 func_80019144: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x80019370 func_80019370: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x8001D4CC func_8001D4CC: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x8000F680 __osContRamWrite: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x800144F0 func_800144F0: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x800109C0 func_800109C0: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80004A10 inflate_io_wait: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x800108E0 func_800108E0: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80014C60 func_80014C60: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80014EBC func_80014EBC: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80014EE8 func_80014EE8: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80015720 func_80015720: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x800158D8 func_800158D8: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80015A0C func_80015A0C: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80015C0C func_80015C0C: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x800161A0 func_800161A0: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80016EE0 func_80016EE0: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x800177EC func_800177EC: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x80017824 func_80017824: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x80019490 func_80019490: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80019F48 func_80019F48: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x8001CC9C func_8001CC9C: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
+admit wave2/musyx 0x8001CCDC func_8001CCDC: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x8001D944 func_8001D944: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x8001DA74 func_8001DA74: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x8001E0D4 func_8001E0D4: STATUS.md UNTESTED, evidence.tsv wave2/musyx EMPTY (empty.py: ROM jr ra, empty C body)
+admit wave2/musyx 0x800206AC func_800206AC: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80020DA8 func_80020DA8: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x800215A8 func_800215A8: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x8002165C func_8002165C: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80022324 func_80022324: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80023754 func_80023754: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80023AD4 func_80023AD4: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80023B50 func_80023B50: STATUS.md UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/ui 0x800CCE5C func_800CCE5C: STATUS.md UNTESTED, evidence.tsv wave2/ui PASS V3
+admit wave2/ui 0x800CBE08 menu_back: STATUS.md UNTESTED, evidence.tsv wave2/ui PASS V3
+admit wave2/vehicle 0x800FE080 stat_race_start: STATUS.md UNTESTED, evidence.tsv wave2/vehicle PASS V3
+admit wave2/vehicle 0x800A2680 AdjustSpeed: STATUS.md UNTESTED, evidence.tsv wave2/vehicle PASS V3
+admit wave2/vehicle 0x800A2990 drone_set_catchup: STATUS.md UNTESTED, evidence.tsv wave2/vehicle PASS V3
+admit wave2/world 0x800C7110 draw_ui_element: STATUS.md UNTESTED, evidence.tsv wave2/world PASS V3
+merge: 1525 entries (wave1 930, wave2/loop 60, wave2/musyx 399, wave2/ui 37, wave2/vehicle 52, wave2/world 47), 1525 sources; 70 excluded, 0 resolved, 0 wave-2 overrides, 0 errors; 63 admitted by evidence (docs/127)

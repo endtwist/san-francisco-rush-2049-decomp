@@ -13,8 +13,8 @@
  *         args, as o32 passes floats when the first argument is a float).
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
-#include "ported/rt/pp_rt.h"
-#include "ported/rt/mipsi.h"
+#include "runtime/pp_rt.h"
+#include "runtime/mipsi.h"
 #include <setjmp.h>
 #include <zlib.h>
 #include <stdio.h>
@@ -63,7 +63,7 @@ s32  bsp_lzss(u32 rom, u32 dst);
  * gamecore/ported/hand/audio_adapters.c builds with -DBOOT_ORACLE_NO_AUDIO and links the mutant instead) */
 s32  audio_ai_set_next_buffer(u32 vaddr, u32 len);
 #ifndef BOOT_ORACLE_NO_AUDIO
-#include "../../ported/hand/audio_adapters.c"
+#include "../../audio/audio_adapters.c"
 #endif
 s32  bsp_inflate(u32 rom, u32 dst, u32 alloc);
 s32  bsp_game_loop(void);
