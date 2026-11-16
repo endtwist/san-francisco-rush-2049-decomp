@@ -211,3 +211,12 @@ the updated version exists.
 - **Detection:** Windows uses SDL `SDL_GameControllerGetType`; Mac uses Game Controller `productCategory`; web uses
   the Gamepad API `id` (vendor and product ids). Keyboard falls back to key glyphs. Prompts switch when the player
   switches device.
+
+## 10. Updated-version feature queued: widescreen HUD (owner request 2026-11-16)
+
+Widescreen already works for 3D: the renderer widens the 3D view to the window's aspect and feeds the wider view
+to the game's culling (`clip_x_scale`, docs/065 sec. 7), while all 2D stays a centred 4:3. In the updated version
+only, the HUD is anchored to the screen edges at wide aspects: positions come from the game's own HUD layout code
+(game/hud and the HUD callbacks), given the host aspect as a parameter, never by stretching rects. Full-screen 2D
+menu backgrounds get a widescreen treatment too (extended or framed, to be designed in the Rush UI style, like the
+input prompts in sec. 9). The reference keeps the original 4:3 HUD. Starts after phase 2 (needs the named HUD state).
