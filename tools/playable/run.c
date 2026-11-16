@@ -12,6 +12,9 @@
  *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: docs/101 mockups)
  *            [--ram-hash FILE] [--ram-dump-at FIELD PREFIX]   (G-ram, docs/129: per-field RDRAM + scratch hashes)
  *            [--online]   the ONLINE screens (NEW, not original behaviour; docs/103)
+ *            [--unlock-all]   "Unlock all" (NEW, not original behaviour; docs/136): the app option RUSH_UNLOCK_ALL,
+ *                         same code (Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h); at the end a line
+ *                         "UNLOCKALL name applied=.. recomputes=.."
  *            [--pak P:KIND[:FILE]]... [--pak-env] [--pak-dump P FILE]...   (controller accessories, docs/111)
  * Accessories (docs/111): without --pak / --pak-env every controller has none (status 0x02), as before.
  *   --pak P:KIND[:FILE]  put an accessory into controller P (1..4) at power-on: none | mem (Controller
@@ -44,6 +47,7 @@
 #include <signal.h>
 #include <math.h>
 #include "../sbs/sbs_runner.h"   /* --sbs-* side-by-side hooks (docs/081); inert without the flags */
+#include "../../Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h"   /* --unlock-all (docs/136) */
 
 typedef struct { u32 field; u16 buttons; s8 x, y; u32 hold; int pad; } Step;
 static Step g_steps[4096];
@@ -418,6 +422,14 @@ static void load_script(const char *p)
     fclose(f);
 }
 
+/* --unlock-all: the reach hook chain (sbs_reach first when the --sbs-* flags installed it) */
+static void (*g_ua_prev_reach)(const PPPortInfo *p);
+static void ua_reach(const PPPortInfo *p)
+{
+    if (g_ua_prev_reach) g_ua_prev_reach(p);
+    gcb_ua_reach(p);
+}
+
 int main(int argc, char **argv)
 {
     BootConfig cfg; memset(&cfg, 0, sizeof cfg);
@@ -443,6 +455,7 @@ int main(int argc, char **argv)
             snprintf(g_pokes[g_npokes].hex, sizeof g_pokes[g_npokes].hex, "%s", argv[++i]); g_npokes++;
         }
         else if (!strcmp(argv[i], "--online")) boot_online_set(1);   /* the ONLINE screens (NEW, docs/103) */
+        else if (!strcmp(argv[i], "--unlock-all")) gcb_ua_on = 1;   /* "Unlock all" (NEW, docs/136) */
         else if (!strcmp(argv[i], "--dump-first") && i + 2 < argc) { g_dump_state = (u32)strtoul(argv[++i], 0, 16); g_dump_first = argv[++i]; }
         else if ((sbs_k = sbs_arg(argc, argv, i)) != 0) i += sbs_k;
         else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) { g_timeout = (unsigned)strtoul(argv[++i], 0, 0); g_timeout_set = 1; }
@@ -487,6 +500,10 @@ int main(int argc, char **argv)
         race_load_spin_hook = boot_os_spin;
     }
     sbs_start();
+    if (gcb_ua_on) {   /* after sbs_start (which may install its own reach hook): chain it */
+        g_ua_prev_reach = pp_port_reach_hook;
+        pp_port_reach_hook = ua_reach;
+    }
     int rc = boot_run(&cfg);
     if (rc != 0) { fprintf(stderr, "run: boot failed (%d)\n", rc); return 1; }
     poll_stubs(boot_os_field());
@@ -515,6 +532,7 @@ int main(int argc, char **argv)
             const u8 *img = boot_pak_image(p);
             if (img && g_pak_dump[p]) { FILE *f = fopen(g_pak_dump[p], "wb"); if (f) { fwrite(img, 1, 0x8000, f); fclose(f); } }
         }
+    if (gcb_ua_on) out("UNLOCKALL %s applied=%ld recomputes=%ld\n", g_name, gcb_ua_applied, gcb_ua_recomputes);
     sbs_finish();
     if (g_ramhash) fclose(g_ramhash);
     if (g_rep) fclose(g_rep);

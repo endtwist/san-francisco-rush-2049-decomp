@@ -127,8 +127,16 @@ static void core_step(void)
 }
 
 /* the game's racing states (game state word 0x801174B4): 0x200000 = race frame
- * before GO, 0x400000 = in race (docs/061 sec. 6 rule 3, P5) */
-static int game_is_racing(void) { uint32_t gs = gcb_game_state(); return gs == 0x00200000u || gs == 0x00400000u; }
+ * before GO, 0x400000 = in race (docs/061 sec. 6 rule 3, P5), and no in-race panel up:
+ * the state word stays 0x400000 while the pause menu is shown, so a paused race is told
+ * by the game's own panel kind 0x801170FC (1 = pause menu, other nonzero = its
+ * sub-screens; the game freezes the race sim while it is nonzero). A paused race counts
+ * as a menu for the keyboard mapping (docs/134 bug 1). */
+static int game_is_racing(void)
+{
+    uint32_t gs = gcb_game_state();
+    return (gs == 0x00200000u || gs == 0x00400000u) && gcb_race_panel() == 0;
+}
 
 /* ------------------------------------------------- N64 pad synthesis
  * (docs/061 sec 5). The host only produces what osContGetReadData would
@@ -180,8 +188,8 @@ static void rumble_update(void)
  *  - always: arrows / WASD = analog stick X and Y (full range), plus the matching
  *    D-pad bits outside races; Return / keypad Enter = START; X = A; Escape / Backspace = B;
  *    Space or Z = Z; Q = L; E = R; I / K / J / L = C-Up / C-Down / C-Left / C-Right
- *  - racing only (game state 0x200000 / 0x400000): Up / W also A (gas),
- *    Down / S also B (brake) */
+ *  - racing only (game state 0x200000 / 0x400000 and not paused, game_is_racing):
+ *    Up / W also A (gas), Down / S also B (brake) */
 static PadState pad_poll(const Uint8 *k, int racing)
 {
     PadState p = { 0, 0, 0 };
@@ -272,7 +280,6 @@ static struct {
     int fixedStep;
     double tickAccum, lastTick;
     int interpOn;
-    int overlayOn;   /* debug label overlay: off by default; RUSH_OVERLAY=1 or F3 */
     int hasPresentTick;       /* race: draw-time interpolation clock (boot path, fixed step: none) */
     double presentTick;
     int frameNo;
@@ -299,6 +306,9 @@ static void set_env(const char *k, const char *v)
 static int show_exit_game(void) { return env_is("RUSH_SHOW_EXIT_GAME", "1"); }
 /* NEW, NOT original behaviour (docs/103): the ONLINE screens (MAIN MENU row 5). RUSH_ONLINE=1. */
 static int online_screens(void) { return env_is("RUSH_ONLINE", "1"); }
+/* NEW, NOT original behaviour (docs/136): "Unlock all": every track, arena, car and car part available
+ * (the game's own ALL CARS / ALL TRACKS / ALL PARTS switches); nothing of it is saved. RUSH_UNLOCK_ALL=1. */
+static int unlock_all(void) { return env_is("RUSH_UNLOCK_ALL", "1"); }
 
 static int start_race(void);
 
@@ -334,6 +344,10 @@ static void start_boot(void)
         gcb_set_online_option(1);
         fprintf(stderr, "[boot] option Online on (NEW, not original behaviour): MAIN MENU row 5 ONLINE opens the online screens (demo data)\n");
     }
+    if (unlock_all()) {
+        gcb_set_unlock_all_option(1);
+        fprintf(stderr, "[boot] option Unlock all on (NEW, not original behaviour): every track, arena, car and car part available (the game's ALL CARS / ALL TRACKS / ALL PARTS); nothing of it is saved\n");
+    }
     /* controller accessories (docs/111): RUSH_PAK (default "1:mem": a Controller Pak in controller 1, its
      * 32 KB image in the app's data folder %APPDATA%\Rush2049\Rush2049), before power-on */
     char *pref = SDL_GetPrefPath("Rush2049", "Rush2049");
@@ -364,7 +378,6 @@ int game_init(void)
 
     G.fixedStep = env_is("RUSH_FIXEDSTEP", "1") || env("RUSH_SHOT") || env_is("RUSH_AUTOPILOT", "1");
     G.interpOn = !env_is("RUSH_HLE_INTERP", "0");
-    G.overlayOn = env_is("RUSH_OVERLAY", "1");
     ui.audioLabel = "AUDIO: DECOMPILED MUSYX ENGINE + HIGH-LEVEL MIXER";
 
     /* RUSH_VENUE=<venue key or index 0..18>, RUSH_CAR=<0..12>: developer quick start */
@@ -506,7 +519,6 @@ void game_update(const Uint8 *held, const Uint8 *pressed)
     if (G.quit) return;
     const char *q = env("RUSH_QUIT_AFTER");
     if (q && now_s() - G.startTime > atof(q)) { G.quit = 1; return; }
-    if (P(F3)) G.overlayOn = !G.overlayOn;                 /* F3: debug label overlay */
     if (G.state == G_RACE && P(P)) G.paused = !G.paused;   /* P (quick start) */
     if (G.paused) return;
     switch (G.state) {
@@ -536,7 +548,7 @@ void game_render(int W, int H, float dt)
     glClearDepth(1.0);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     if (active && G.hle) hle_draw(G.hle, W, H, G.state == G_RACE && G.hasPresentTick, G.presentTick);
-    if (active && G.overlayOn) {
+    if (active) {
         if (G.hle) snprintf(ui.hleLabel, sizeof ui.hleLabel, "%s", hle_label(G.hle));
         overlay_draw(&ui, W, H);
     }

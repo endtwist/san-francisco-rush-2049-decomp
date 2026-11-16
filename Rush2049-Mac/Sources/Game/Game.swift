@@ -22,8 +22,14 @@ import GameCoreBridge
 enum GameState { case starting, race, boot }
 
 /// the game's racing states (game state word 0x801174B4): 0x200000 = race frame before GO,
-/// 0x400000 = in race (docs/061 sec. 6 rule 3, P5; tools/playable --modes)
-func gameIsRacing() -> Bool { let gs = gcb_game_state(); return gs == 0x00200000 || gs == 0x00400000 }
+/// 0x400000 = in race (docs/061 sec. 6 rule 3, P5; tools/playable --modes), and no in-race panel up:
+/// the state word stays 0x400000 while the pause menu is shown, so a paused race is told by the game's own
+/// panel kind 0x801170FC (1 = pause menu, other nonzero = its sub-screens; the game freezes the race sim
+/// while it is nonzero). A paused race counts as a menu for the keyboard mapping (docs/134 bug 1).
+func gameIsRacing() -> Bool {
+    let gs = gcb_game_state()
+    return (gs == 0x00200000 || gs == 0x00400000) && gcb_race_panel() == 0
+}
 
 class Game {
     var state: GameState = .starting
@@ -81,6 +87,10 @@ class Game {
         if AppSettings.online {         // NEW, not original behaviour (docs/103)
             gcb_set_online_option(1)
             FileHandle.standardError.write(Data("[boot] option Online on (NEW, not original behaviour): MAIN MENU row 5 ONLINE opens the online screens (demo data)\n".utf8))
+        }
+        if AppSettings.unlockAll {      // NEW, not original behaviour (docs/136)
+            gcb_set_unlock_all_option(1)
+            FileHandle.standardError.write(Data("[boot] option Unlock all on (NEW, not original behaviour): every track, arena, car and car part available (the game's ALL CARS / ALL TRACKS / ALL PARTS); nothing of it is saved\n".utf8))
         }
         // controller accessories (docs/111): RUSH_PAK (default "1:mem": a Controller Pak in controller 1,
         // its 32 KB image in ~/Library/Application Support/Rush2049), before power-on

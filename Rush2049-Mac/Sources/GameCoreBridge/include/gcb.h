@@ -81,6 +81,10 @@ const char *gcb_last_fault(void);
 int  gcb_car_body(int slot);
 int  gcb_track_id(void);                    /* 0x80151CE8 checkpoint header +0 */
 uint32_t gcb_game_state(void);              /* 0x801174B4 */
+/* the in-race panel kind 0x801170FC (func_800B4FB0 stores it; docs/134): 0 = driving, 1 = the pause menu,
+ * other values = its sub-screens / panels. While it is nonzero in a race state the game's own game_loop
+ * skips the race sim (and entity_physics_update returns), so the race is paused. */
+uint32_t gcb_race_panel(void);
 
 /* TEST DRIVER (host, not ROM code): stick x that steers the player toward
  * the ROM road graph (0x801407F0) `ahead` nodes past its nearest node.
@@ -225,6 +229,15 @@ int  gcb_exit_game_requested(void);
  * built on the game's own menu machinery, driven by demo data (no networking yet).
  * Set before gcb_boot_start (boot path only). */
 void gcb_set_online_option(int on);
+/* NEW, NOT original behaviour (off by default; docs/136): "Unlock all". Every track (TRACK 1-6), stunt
+ * arena (STUNT 1-4), OBSTACLE, battle arena (BATTLE 1-8), car, circuit and car part is available, as with
+ * the CHEATS screen's ALL CARS / ALL TRACKS / ALL PARTS: the game's own switches (s16 0x801164C0/C2/C4)
+ * are kept at 1 and the game's own unlock recompute 0x800F2A28 rebuilds the unlock arrays on entry to
+ * the MAIN MENU. The switches are not part of the player profile: nothing is saved on the Controller
+ * Pak. Set before gcb_boot_start (boot path only). gcb_unlock_all_counts: how often the switches were
+ * (re)applied and the recompute run (diagnostics). */
+void gcb_set_unlock_all_option(int on);
+void gcb_unlock_all_counts(long *applied, long *recomputes);
 /* Controller accessories (docs/111): the controller's accessory slot, served to the game's own libultra
  * Controller Pak / Rumble Pak code (gamecore/boot boot_pfs.c / boot_pak.c). kind 0 none, 1 Controller Pak
  * (32 KB image file `path`, created blank and formatted when missing; NULL = in memory), 2 Rumble Pak.

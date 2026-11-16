@@ -211,3 +211,27 @@ the updated version exists.
 - **Detection:** Windows uses SDL `SDL_GameControllerGetType`; Mac uses Game Controller `productCategory`; web uses
   the Gamepad API `id` (vendor and product ids). Keyboard falls back to key glyphs. Prompts switch when the player
   switches device.
+
+## 10. Updated-version feature queued: widescreen HUD (owner request 2026-11-16)
+
+Widescreen already works for 3D: the renderer widens the 3D view to the window's aspect and feeds the wider view
+to the game's culling (`clip_x_scale`, docs/065 sec. 7), while all 2D stays a centred 4:3. In the updated version
+only, the HUD is anchored to the screen edges at wide aspects: positions come from the game's own HUD layout code
+(game/hud and the HUD callbacks), given the host aspect as a parameter, never by stretching rects. Full-screen 2D
+menu backgrounds get a widescreen treatment too (extended or framed, to be designed in the Rush UI style, like the
+input prompts in sec. 9). The reference keeps the original 4:3 HUD. Starts after phase 2 (needs the named HUD state).
+
+## 11. Tree roles (owner decision 2026-11-16, supersedes sec. 3)
+
+- `game/` is the original game, made readable. It replaces `gamecore/`: the refactor phases change how the code
+  reads, never what it does, and every step is proven identical to the reference. It stays the original: no new
+  features land in it, only readability work and fixes to genuine bugs.
+- `game-online/` is the updated version (online play, 16 players, widescreen HUD sec. 10, button prompts sec. 9):
+  a copy of `game/`, made after the readability work (at least phase 2) so the refactor isn't done twice. After the
+  fork, fixes land in `game/` first and are merged into `game-online/`; game-online changes only what its features
+  need.
+- `gamecore/` is removed once the evidence tools (coverage, mutation, exclusions, shipped check, porting
+  generators, side-by-side harness) work on `game/` and reproduce 1664/1664 with every gate.
+- No reference tag (owner, 2026-11-16: "we don't need the tag at all"; `reference-v1` deleted). `game/` itself is
+  the reference: every refactor step is proven identical to the commit before it (the refactor gate compares against
+  the merge base), so equivalence to the ROM-verified code carries forward step by step.

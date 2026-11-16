@@ -66,6 +66,11 @@ make -s -C "$P" BUILD="$B" regcheck >"$B/regcheck_make.log" 2>&1; rcr=$?
 grep -E '^(PASS|ERROR|regcheck)' "$B/regcheck_make.log"
 [ $rcr -eq 0 ] || { echo "FAIL ported: registry conflict check (log: $B/regcheck_make.log)"; exit 1; }
 
+echo "== void-return class against the ROM (tools/port/voidret.py, docs/135) =="
+python3 "$ROOT/tools/port/voidret.py" "$B/dispatch.tsv" >"$B/voidret.log" 2>&1; rcv=$?
+tail -1 "$B/voidret.log"
+[ $rcv -eq 0 ] || [ $rcv -eq 2 ] || { cat "$B/voidret.log"; echo "FAIL ported: a void port returns a value in the ROM (log: $B/voidret.log)"; exit 1; }
+
 echo "== wave-2 integration overrides (overrides/wave2, docs/073 sec. 4) =="
 sh "$D/test/w2ovr.sh" >"$B/w2ovr.log" 2>&1; w2r=$?
 grep -E '^(PASS|FAIL|w2ovr)' "$B/w2ovr.log"

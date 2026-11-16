@@ -1,0 +1,24 @@
+# sbs carsel_race (docs/135): 4 pads, no pak. Boot notice -> MAIN MENU -> PLAYERS -> JUST PLAY -> SELECT MODE
+# SINGLE RACE -> default track -> car select (0x100); then D-pad down through the car setup rows, the
+# normal-race counterpart of carsel_stunt.txt.
+@include _to_mainmenu_nopak.inc
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080
+waitstate 40 2000
+wait 30
+press 0 0080
+waitstate 80 2000
+wait 30
+press 0 0080
+waitstate 100 2000
+wait 60
+press 0 0004 4 40
+press 0 0004 4 40
+press 0 0004 4 40
+press 0 0004 4 40
+press 0 0004 4 40
+press 0 0004 4 40
+wait 60
+quit

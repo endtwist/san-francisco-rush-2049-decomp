@@ -15,12 +15,15 @@ owner decisions): what is ROM logic and what is host is the same as there.
   started by the game's own code (`gcb_standalone_start`, docs/075) and stepped by `gcb_step`.
 - **Rendering:** one view, the game's own display lists (live frame build) through
   gamecore/render + `src/hle*.c`, with draw-time interpolation. The game draws its own HUD.
-  The overlay only labels the frame (renderer, audio path, a debug line); it is off by
-  default: **F3** or `RUSH_OVERLAY=1` shows it.
+  The debug labels (renderer, audio path, a debug line) are off by default: `RUSH_DEBUG_OVERLAY=1`
+  starts with them on, **F3** toggles them (docs/134).
 - **Optional extra, NOT original behaviour, off by default:** `RUSH_SHOW_EXIT_GAME=1`
   enables the hidden MAIN MENU row EXIT GAME on the boot path; selecting it quits the app.
   `RUSH_ONLINE=1` turns MAIN MENU row 5 into ONLINE: the planned online screens, drawn by the
   game's own menu code, with demo data (NEW, no networking yet; docs/103).
+  `RUSH_UNLOCK_ALL=1` makes everything available (every track, stunt arena, OBSTACLE, battle arena,
+  car, circuit and car part) through the game's own ALL CARS / ALL TRACKS / ALL PARTS cheat switches;
+  nothing of it is saved on the Controller Pak (NEW; docs/136).
 
 | Mac (`Rush2049-Mac/Sources`) | Windows (`src/`) |
 |---|---|
@@ -67,6 +70,7 @@ is set), `.tools/`: all git-ignored.
 build/Rush2049.exe                                   # the game's own boot and menus
 RUSH_SHOW_EXIT_GAME=1 build/Rush2049.exe             # + the MAIN MENU's EXIT GAME row (not original)
 RUSH_ONLINE=1 build/Rush2049.exe                     # + MAIN MENU row ONLINE: the online screens, demo data (NEW)
+RUSH_UNLOCK_ALL=1 build/Rush2049.exe                 # + every track, arena, car and car part available, not saved (NEW)
 RUSH_VENUE=track2 build/Rush2049.exe                 # quick start (track1..6, battle1..8, stunt1..4, obstacle1, or 0..18)
 RUSH_VENUE=track1 RUSH_CAR=5 RUSH_AUTOPILOT=1 build/Rush2049.exe   # test driver
 RUSH_BOOT_SCRIPT=../tools/playable/scripts/race.txt build/Rush2049.exe   # boot with a scripted pad
@@ -97,7 +101,7 @@ SDL_GameController):
 
 "In a race" = the game state word 0x801174B4 is 0x200000 (race frame before GO) or 0x400000.
 Host keys in a quick-start race only: **R** restart, **H** AI on/off, **P** pause, **F5** live /
-captured frame, **F6** draw-time interpolation. **F11** toggles fullscreen and **F3** the debug label overlay (Windows host only).
+captured frame, **F6** draw-time interpolation. **F11** toggles fullscreen (Windows host only).
 
 ## Windows-specific host differences
 

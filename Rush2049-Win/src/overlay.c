@@ -190,9 +190,17 @@ int overlay_init(void)
 
 static void upper(char *s) { for (; *s; s++) if (*s >= 'a' && *s <= 'z') *s -= 32; }
 
+static int g_visible = -1;   /* -1: not read yet (RUSH_DEBUG_OVERLAY) */
+int overlay_visible(void)
+{
+    if (g_visible < 0) { const char *e = getenv("RUSH_DEBUG_OVERLAY"); g_visible = e && !strcmp(e, "1"); }
+    return g_visible;
+}
+void overlay_toggle(void) { g_visible = !overlay_visible(); }
+
 void overlay_draw(const UIState *ui, int Wi, int Hi)
 {
-    if (!g_prog) return;
+    if (!g_prog || !overlay_visible()) return;
     float W = (float)Wi, H = (float)Hi;
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);

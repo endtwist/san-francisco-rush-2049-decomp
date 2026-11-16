@@ -474,3 +474,5 @@ all suites and gates passing. The faithful port is frozen as the **reference ver
 From here `gamecore/` changes only for bug fixes found later (each with its own evidence, then carried into the
 updated version). The updated version (refactor, 16 players, online, input prompts) is built in a new `game/`
 tree in this repo, per docs/121 (owner, 2026-11-15: layout "fine for now"; naming per docs/121 sec. 2.5).
+
+**Update 2026-11-16:** the tag `reference-v1` was removed (owner). `game/` is the original game and the reference; `gamecore/` is being folded into it (docs/121 sec. 11).

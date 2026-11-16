@@ -53,7 +53,8 @@ final class PadInput {
     ///  - always: arrows / WASD = analog stick X and Y (full range), plus the matching D-pad bits outside races;
     ///    Return / keypad Enter = START; X = A; Escape / Backspace = B; Space or Z = Z; Q = L; E = R;
     ///    I / K / J / L = C-Up / C-Down / C-Left / C-Right (gear up = R, gear down = C-Down, reverse = C-Left)
-    ///  - racing only (game state 0x200000 / 0x400000, `racing`): Up / W also A (gas), Down / S also B (brake)
+    ///  - racing only (game state 0x200000 / 0x400000 and not paused, `racing` = gameIsRacing()): Up / W also A (gas),
+///    Down / S also B (brake)
     func poll(keys: Set<UInt16>, racing: Bool) -> PadState {
         var p = PadState()
         let up = keys.contains(Self.kUp) || keys.contains(Self.kW)
