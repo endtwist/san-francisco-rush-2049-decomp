@@ -306,6 +306,9 @@ static void set_env(const char *k, const char *v)
 static int show_exit_game(void) { return env_is("RUSH_SHOW_EXIT_GAME", "1"); }
 /* NEW, NOT original behaviour (docs/103): the ONLINE screens (MAIN MENU row 5). RUSH_ONLINE=1. */
 static int online_screens(void) { return env_is("RUSH_ONLINE", "1"); }
+/* NEW, NOT original behaviour (docs/136): "Unlock all": every track, arena, car and car part available
+ * (the game's own ALL CARS / ALL TRACKS / ALL PARTS switches); nothing of it is saved. RUSH_UNLOCK_ALL=1. */
+static int unlock_all(void) { return env_is("RUSH_UNLOCK_ALL", "1"); }
 
 static int start_race(void);
 
@@ -340,6 +343,10 @@ static void start_boot(void)
     if (online_screens()) {
         gcb_set_online_option(1);
         fprintf(stderr, "[boot] option Online on (NEW, not original behaviour): MAIN MENU row 5 ONLINE opens the online screens (demo data)\n");
+    }
+    if (unlock_all()) {
+        gcb_set_unlock_all_option(1);
+        fprintf(stderr, "[boot] option Unlock all on (NEW, not original behaviour): every track, arena, car and car part available (the game's ALL CARS / ALL TRACKS / ALL PARTS); nothing of it is saved\n");
     }
     /* controller accessories (docs/111): RUSH_PAK (default "1:mem": a Controller Pak in controller 1, its
      * 32 KB image in the app's data folder %APPDATA%\Rush2049\Rush2049), before power-on */

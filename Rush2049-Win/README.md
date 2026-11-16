@@ -21,6 +21,9 @@ owner decisions): what is ROM logic and what is host is the same as there.
   enables the hidden MAIN MENU row EXIT GAME on the boot path; selecting it quits the app.
   `RUSH_ONLINE=1` turns MAIN MENU row 5 into ONLINE: the planned online screens, drawn by the
   game's own menu code, with demo data (NEW, no networking yet; docs/103).
+  `RUSH_UNLOCK_ALL=1` makes everything available (every track, stunt arena, OBSTACLE, battle arena,
+  car, circuit and car part) through the game's own ALL CARS / ALL TRACKS / ALL PARTS cheat switches;
+  nothing of it is saved on the Controller Pak (NEW; docs/136).
 
 | Mac (`Rush2049-Mac/Sources`) | Windows (`src/`) |
 |---|---|
@@ -67,6 +70,7 @@ is set), `.tools/`: all git-ignored.
 build/Rush2049.exe                                   # the game's own boot and menus
 RUSH_SHOW_EXIT_GAME=1 build/Rush2049.exe             # + the MAIN MENU's EXIT GAME row (not original)
 RUSH_ONLINE=1 build/Rush2049.exe                     # + MAIN MENU row ONLINE: the online screens, demo data (NEW)
+RUSH_UNLOCK_ALL=1 build/Rush2049.exe                 # + every track, arena, car and car part available, not saved (NEW)
 RUSH_VENUE=track2 build/Rush2049.exe                 # quick start (track1..6, battle1..8, stunt1..4, obstacle1, or 0..18)
 RUSH_VENUE=track1 RUSH_CAR=5 RUSH_AUTOPILOT=1 build/Rush2049.exe   # test driver
 RUSH_BOOT_SCRIPT=../tools/playable/scripts/race.txt build/Rush2049.exe   # boot with a scripted pad
