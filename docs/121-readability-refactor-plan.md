@@ -231,6 +231,7 @@ input prompts in sec. 9). The reference keeps the original 4:3 HUD. Starts after
   fork, fixes land in `game/` first and are merged into `game-online/`; game-online changes only what its features
   need.
 - `gamecore/` is removed once the evidence tools (coverage, mutation, exclusions, shipped check, porting
-  generators, side-by-side harness) work on `game/` and reproduce 1664/1664 with every gate. The tag
-  `reference-v1` then moves to that commit (owner: keep the name, no history tag): the snapshot proven directly
-  against the ROM. The refactor gates compare `game/` against a build of that tag.
+  generators, side-by-side harness) work on `game/` and reproduce 1664/1664 with every gate.
+- No reference tag (owner, 2026-11-16: "we don't need the tag at all"; `reference-v1` deleted). `game/` itself is
+  the reference: every refactor step is proven identical to the commit before it (the refactor gate compares against
+  the merge base), so equivalence to the ROM-verified code carries forward step by step.
