@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : race_all_finished_check
- *   ROM addr : 0x800E7DD0   size: 464 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800E7DD0.c (byte-matched; lock src/blob/func_800E7DD0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/race_all_finished_check.c (see docs/058). */
+/*
+ * race_all_finished_check — end-of-race test.
+ *
+ * Returns whether the race is over. In team mode it waits for the team, and each
+ * car gets a grace period after its finish time before the race counts as over.
+ *
+ * ROM: 0x800E7DD0 (464 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_race_all_finished_check(void);
 
-/* race_all_finished_check @ 0x800E7DD0: mechanically ported by port.py */
 s32 pp_race_all_finished_check(void)
 {
     {

@@ -1,37 +1,36 @@
-/* ============================================================================
- * game/race/race.c — decompiled race logic (doc 043).
+/*
+ * race — race logic: place ranking, finish places, checkpoints and distance.
  *
- * Source: hand decompilation (T1) of MIPS read from the resident main segment
- * (/tmp/m64ctl/rdram_race2_true.bin; disassembled with tools/race/mdis.py).
- * Every function operates on the RDRAM mirror at the ROM's own addresses.
- * FPU: single precision throughout, separate mul/add rounding (build with
- * -ffp-contract=off), float->int via C cast (= MIPS trunc.w.s).
+ * Every function works on the RDRAM mirror at the ROM's own addresses. Floats
+ * are single precision, and the file is built with -ffp-contract=off so each
+ * multiply and add rounds separately, as in the ROM. Float to int conversion is
+ * a plain C cast (the same as MIPS trunc.w.s).
+ * race_rank_update places each car still racing by its race distance; locked
+ * places are kept. race_finish_place locks a finished car's place and time.
+ * race_lap_time_record and race_split_time record a lap or split time for a slot.
+ * race_passed_checkpoint and race_check_checkpoints do the checkpoint, lap and side
+ * bookkeeping of each car. race_distance_update is the per-frame distance along
+ * the road. race_road_next and race_road_length walk the road graph;
+ * race_vec_normalize and race_vec_mag are vector helpers. race_car_tracked tells
+ * whether a slot's car is being tracked. race_record_init and race_car_snapshot
+ * set up a car's race record and copy its snapshot fields.
  *
- * Validation (tools/race + game/race/test_race.c + test/oracle_race.c,
- * doc 043). "replay" = emulator frame-pair replay; "oracle" = the same
- * function run as ROM code (mipsi interpreter) and as C on synthetic states,
- * memory + external-call log compared:
- *   race_rank_update        0x800D1AB0  replay: exact places every frame of 8
- *                                       emulator races; oracle: 4,000 states
- *                                       (ties, permuted slots, locked/out cars)
- *   race_check_checkpoints  0x800F8EC8  per-frame replay: checkpoint/lap/side/
- *   race_passed_checkpoint  0x800D24C8  odometer/prev-pos/prev-dot fields match;
- *                                       oracle: 6,432 states incl. the in-race
- *                                       arming write (never runs in any capture:
- *                                       all captured tracks arm at race start)
- *   race_finish_place       0x800D1CE0  locked places + finish times match at
- *                                       all 5 AI finishes in the trace
- *   race_distance_update    0x800ECC18  per-frame REC_DIST/node fields match
- *   race_road_length        0x800BA00C    (validated through REC_DIST)
- *   race_road_next          0x800B9F60    (validated through REC_DIST)
- *   race_car_tracked        0x800CF604    (validated through REC_DIST)
- *   race_vec_normalize      0x80098A54    (validated through REC_DIST)
- *   race_car_snapshot       0x800D4D84  car+0x734..0x757 match every frame (6 cars)
- *   race_record_init        0x800EC270  init-owned fields match at 7 race starts
- *   race_clock_tick         (0x800E6AF8 fragment) race clock matches every frame
- *   race_lap_time_record    0x800D2054  oracle only (human-only path; no emulator capture)
- *   race_split_time         0x800D2458  oracle only (local-player path; no emulator capture)
- * ==========================================================================*/
+ * ROM: 0x800D1AB0 (560 bytes)  race_rank_update
+ * ROM: 0x800D1CE0 (884 bytes)  race_finish_place
+ * ROM: 0x800D2054 (212 bytes)  race_lap_time_record
+ * ROM: 0x800D2458 (112 bytes)  race_split_time
+ * ROM: 0x800D24C8 (1120 bytes)  race_passed_checkpoint
+ * ROM: 0x800F8EC8 (1024 bytes)  race_check_checkpoints
+ * ROM: 0x800CF604 (152 bytes)  race_car_tracked
+ * ROM: 0x800ECC18 (2644 bytes)  race_distance_update
+ * ROM: 0x800B9F60 (172 bytes)  race_road_next
+ * ROM: 0x800BA00C (676 bytes)  race_road_length
+ * ROM: 0x80098A54 (136 bytes)  race_vec_normalize
+ * ROM: none (C helper)  race_vec_mag
+ * ROM: 0x800EC270 (136 bytes)  race_record_init
+ * ROM: 0x800D4D84 (120 bytes)  race_car_snapshot
+ * ROM: part of 0x800E6AF8 (1336 bytes)  race_clock_tick
+ */
 #include "race.h"
 #include "runtime/pp_rt.h"
 #include <math.h>
@@ -110,14 +109,14 @@ f32 race_vec_mag(const f32 v[3])
  * decides ties).
  *
  * Both arrays are locals of the ROM's 0x48-byte frame and are modelled there
- * (PP_FRAME_ROM on the shadow stack, docs/071 sec. 3), not as host arrays:
+ * (PP_FRAME_ROM on the shadow stack), not as host arrays:
  *   list s16 [cnt] at sp+0x30, indexed by the running count;
  *   dist s32 [slot] at sp+0x18, indexed by the car's SLOT (car+0x7C6), not
  *   by the list position. dist[6] / dist[7] therefore alias list[0..1] /
  *   list[2..3], and a count > 12 or a slot > 11 runs past the frame into the
- *   caller's frame — the ROM does exactly that, so the C does too (an earlier
- *   version used host arrays list[8] / dist[8]: memory-unsafe on such states,
- *   and blind to the aliasing; docs/071 sec. 1 demoted it).
+ *   caller's frame — the ROM does exactly that, so the C does too. Host
+ *   arrays list[8] / dist[8] would be memory-unsafe on such states and would
+ *   hide the aliasing.
  * The ROM swaps list entries with a triple XOR (0x800D1CA0..0x800D1CD4),
  * which zeroes list[i] when best == i; reproduced as written. The ROM also
  * uses s0 / s1 without saving them (its callers are IPA-compiled around
@@ -672,7 +671,7 @@ void race_distance_update(void)
             na = road_node(nxt); nb = road_node(best);
             /* the ROM also forms dir[1] = dy (overwritten with 0 before the
              * normalize) and rel[1] = car y - node y (never read): not
-             * observable, so not written here (mutation: docs/066 sec. 13) */
+             * observable, so not written here. */
             dir[0] = (f32)(gc_rs16(na) - gc_rs16(nb));
             dir[1] = 0.0f;
             dir[2] = (f32)(gc_rs16(na + 4) - gc_rs16(nb + 4));

@@ -1,20 +1,17 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : RaceStateMachine_Update   ROM addr 0x800DB81C   size 2148 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              RaceStateMachine_Update); the only candidate (work/game/ai/.../base.c)
- *              was an empty stub.
- *   what     : front-end/attract state machine on gstate 0x801170FC (9 states, jump
- *              table 0x80124284): state 0 picks the first player slot with a press
- *              (0x8014A118 + i*0x4C flags bit0, or 0x80156CF0[i*16]==0) and starts the
- *              menu; state 1 drives the main menu (menu row 0x80149D98, 8 rows, jump
- *              table 0x801242AC; flags 0x400/0x800 = up/down, 5 = select, 2 = back);
- *              states 2-5 run their screen updates; 6-8 handle back/select. Tail: the
- *              controller-present latch 0x80117350 and the 0x80157244 abort request.
- *   args     : audio_distance_atten / audio_doppler / resource_type_select take the
- *              pad-flag word in $a0 (left there by this function's own load).
- *   IPA      : speed_set (0x800C9210) takes f20,f22,s1,s2; music_start_selected takes $t0
- *              (both via the oracle's ipa_maps.txt).
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * RaceStateMachine_Update — front-end and attract-mode state machine.
+ *
+ * Nine states on the game state word at 0x801170FC. State 0 waits for a
+ * player to press a button and starts the main menu. State 1 drives the menu
+ * (eight rows; pad mask 0x400 and 0x800 move up and down, 5 selects, 2 goes
+ * back). States 2-5 run their screen updates and 6-8 handle back and select.
+ * The tail latches the controller-present flag (0x80117350) and the abort
+ * request (0x80157244).
+ * audio_distance_atten, audio_doppler and resource_type_select take the pad
+ * word in $a0, which this function leaves there; keep the load order.
+ *
+ * ROM: 0x800DB81C (2148 bytes)
+ */
 #include "pp_rt.h"
 
 #define GSTATE 0x801170FCu
@@ -35,7 +32,6 @@ static void w2_D6160(s32 m) { pp_call_v(0x800D6160u, "i", "music_start_selected"
 
 void pp_RaceStateMachine_Update(void);
 
-/* RaceStateMachine_Update @ 0x800DB81C: hand decompiled (wave2/loop) */
 void pp_RaceStateMachine_Update(void)
 {
     PP_FRAME(_fp, 0x110);

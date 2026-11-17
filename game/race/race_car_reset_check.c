@@ -1,30 +1,19 @@
-/* game/race/race_car_reset_check.c — HAND FIX of the chosen attempt (wave-2 ui).
- *   ROM addr : 0x800CF69C   size: 1548 bytes   (name is the decomp's; the code is the per-frame
- *              car reset check run from race_frame_update 0x800FA9B4: fell below y = -190,
- *              stuck/wrong-way timer, then car_place_on_path / car_respawn_start re-placement)
- *   started from: attempt SFRush2049-decomp/cloud/work/near_miss_B100/menu_controller_remap_counters.c
- *              (slice; the generated file this replaces), ONE fix:
- *   fix      : the car loop bound. ROM 0x800CF744 lui v1,0x8015 / 0x800CF748 lb v1,0x2744(v1):
- *              the car count is the s8 at 0x80152744 (the same count players_frame_update,
- *              camera_race_setup and race_drone_catchup read). The attempt read 0x80152544,
- *              which is 0 on every race state, so the whole per-car loop never ran: no car was
- *              ever reset. Found by tools/port/newcaps.py on the emulator states
- *              dumps/physai/walls/{battle1,battle4,track2}_* (docs/059 sec. 14): REF writes 38 B
- *              (vehicle+1740 state = 1, then 0x800C54F0's re-placement), the attempt wrote 0.
- *   fix 2    : (harvest10 walls, docs/080 sec 6) the per-player respawn-heading target point when the
- *              car's route segment (model+0xFA) is >= 0: the ROM reads the child route's point array at
- *              +0xC of the 16-byte child record (0x800CFB58 lw t8,0xc(s5=0x801407F0); 0x800CFB68 /
- *              0x800CFB90 / 0x800CFBB4 lw tN,0xc(v0)); the attempt read +4, i.e. a wrong pointer (CAND
- *              faulted at 0xFF00011A.. on 6 real entry captures in walls_t2/t4/t5/t6/walls_carcar;
- *              REF writes Model952+868 (angle)). Only the child path; the seg < 0 path (+4 of the root
- *              0x801407F0, 0x800CFBE0 lw t0,4(s5)) was right.
- *   validation: game/tests/oracle_ui/test.sh (+ test/cases_gate_newcaps.txt), ROM-vs-C.
- * Copied to gen/ by tools/port2/ui/choose.py (overrides win). */
+/*
+ * race_car_reset_check — per-frame car reset check.
+ *
+ * Run every frame from race_frame_update. A car that falls below y = -190, or
+ * that is stuck or going the wrong way for long enough (a timer), is re-placed on
+ * the road by car_place_on_path or car_respawn_start. The loop count is num_cars
+ * (0x80152744); reading 0x80152544 instead is zero in every race state and would
+ * skip the loop. On a child route the heading target is read from the child
+ * record's point array (+0xC), not +4.
+ *
+ * ROM: 0x800CF69C (1548 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_race_car_reset_check(void);
 
-/* menu_controller_remap @ 0x800CF69C: mechanically ported by port.py */
 void pp_race_car_reset_check(void)
 {
     PP_FRAME(_fp, 32);

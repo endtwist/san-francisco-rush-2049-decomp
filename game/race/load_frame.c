@@ -1,20 +1,21 @@
-/* game/race/load_frame.c — hand ports of race-frame functions that the first seconds after
- * the race load reach as production stubs (load10 lane, docs/077 sec. 6). Validated by
- * game/race/test/oracle_load.c (ROM-vs-C, real states + designed perturbations, branch
- * coverage) and test/mutate_load.py; registered by game/race/load10_adapters.c.
+/*
+ * load_frame — race-frame ports that the first seconds after a race load reach.
  *
- * ---- 0x800AEB54 (registry label "camera_position_update"; func_800AEB54) -----------------
- * The battle line-of-sight matrix of the human players, every race frame:
- *   the 16 bytes 0x801613C0..0x801613CF = 0 (a 4 x 4 byte matrix, row = player);
- *   unless s8 0x801613A8 == 0 or game mode s32 0x8014A110 != 6:
- *   for i = 0 .. humans - 2 (s16 0x8014A108, re-read after every test): eye_i = the position
- *   of player i's record 0x80152818 + 0x3B8 i (f32 +8, +0xC + 5.0, +0x10); when humans >= 2,
- *   for j = 1 .. humans - 1 (the ROM starts j at 1 for every i, so i == j is tested too and a
- *   pair can be tested twice): eye_j likewise from record 0x80152BD0 + 0x3B8 (j - 1); the
- *   world ray test 0x800ADD58 (eye_i, eye_j, out sp+0x68, 0.5f, 0, 0xFFFF) != 0 ->
- *   matrix[i][j] = matrix[j][i] = 1.
- * Frame 0xB0 (ROM): eye_i at sp+0x98, eye_j at sp+0x8C, the ray result at sp+0x68, the record
- * pointer spilled at sp+0x5C, stack arguments sp+0x10 / sp+0x14. */
+ * race_frame_human_visibility (registry name camera_position_update) clears the
+ * 4 x 4 line-of-sight matrix at 0x801613C0 every frame. In battle mode (game
+ * mode 6, with the flag at 0x801613A8 set), for each pair of human players it
+ * casts a world ray between their eye points (5.0 above each record's position)
+ * and sets the pair's matrix entries to 1 when the test returns nonzero. The ROM
+ * starts the inner loop at 1 for every i, so i == j is tested and a pair can be
+ * tested twice; the C keeps that.
+ * race_frame_edge_near (registry name func_800AD4C8) tests whether point p is
+ * within tol (squared) of an edge in the XZ plane and returns 1 if so, else 0.
+ * The offset to the nearest point goes to out. out may alias e or p, so the
+ * stores follow the ROM's order.
+ *
+ * ROM: 0x800AEB54 (452 bytes)  race_frame_human_visibility
+ * ROM: 0x800AD4C8 (264 bytes)  race_frame_edge_near
+ */
 #include "runtime/pp_rt.h"
 
 #define LOS 0x801613C0u
@@ -65,10 +66,8 @@ void race_frame_human_visibility(void)
     } while (i < last);
 }
 
-/* ---- 0x800AD4C8 (func_800AD4C8; the first own stub of every race mode and attract on the
- * power-on path, docs/077 sec. 11.3) ------------------------------------------------------
- * A leaf with an IPA float: the squared tolerance arrives in f18 (game/tests/oracle_vehicle
- * argmaps.txt "func_800AD4C8 args=a0,a1,a2,f18"); it also clobbers f20 (= 0.0, not saved; no
+/* ---- 0x800AD4C8 (func_800AD4C8) -------------------------------------------------------
+ * A leaf with an IPA float: the squared tolerance arrives in f18; it also clobbers f20 (= 0.0, not saved; no
  * host effect). e = a0 (f32 x +0, z +8), p = a1, out = a2:
  *   t = (e.z * p.z + p.x * e.x) / (e.z^2 + e.x^2)
  *   t < 0: out = (f32 0x801141B0 - p.x, 0, f32 0x801141B8 - p.z)

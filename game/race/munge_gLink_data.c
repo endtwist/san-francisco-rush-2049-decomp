@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : munge_gLink_data
- *   ROM addr : 0x800EC914   size: 596 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800EC914.c (byte-matched; lock src/blob/func_800EC914.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/munge_gLink_data.c (see docs/058). */
+/*
+ * munge_gLink_data — builds the active car lists from the slot table.
+ *
+ * Reads the slot table at 0x80153E88 and builds the active car list from each
+ * slot's control, drone type, in-game flag, model slot and place, then the human,
+ * drone and own-drone lists. The field order matches the arcade munge_gLink_data.
+ *
+ * ROM: 0x800EC914 (596 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_munge_gLink_data(void);
 
-/* munge_gLink_data @ 0x800EC914: mechanically ported by port.py */
 void pp_munge_gLink_data(void)
 {
     {

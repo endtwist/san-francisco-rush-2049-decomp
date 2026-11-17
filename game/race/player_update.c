@@ -1,44 +1,17 @@
-/* game/race/player_update.c — hand decompilation of the per-viewport
- * player update 0x800EB90C (2,000 bytes, ROM 0x800EB90C..0x800EC0DB; docs/066
- * sec. 8). Caller: race_frame_players 0x800EC0DC (race_frame.c), every
- * rendered frame, after 0x800E847C.
+/*
+ * race_player_update — per-viewport camera and player update.
  *
- * What it does:
- *  1. mode 2 (replay playback) with 0x8015697C & 2 and 0x8015699C & 4: moves
- *     the "viewed car" cursor u8 0x80150C04 to the next car that is active
- *     (car+0x7C8) or whose rec+0x35C is >= 0, clearing the old record's
- *     +0x35C to -1 and the new one's to 0. The scan has no exit when no car
- *     qualifies — ROM behaviour, kept.
- *  2. per viewport v (count s16 0x80151AD0, viewport 0x80150B70 + v*0x98,
- *     its car index u8 +0x94; input struct 0x8014A118 + v*0x4C):
- *     view mode m = rec+0x35D, view index s = rec+0x35C;
- *     - attract (state 0x801174B4 & 8): every rand-chosen delay (f32
- *       0x801106B4[s], since f32 0x801106A4[s]) — or when the race clock went
- *       backwards — and m != 4 and 0x80001578() > 3.0: two LCG draws from
- *       0x8011735C (x*0x41C64E6D + 0x3039, value (x>>16)&0x7FFF); the next
- *       delay = r1/32768 + 2.5 (computed in double, as the ROM does), choice =
- *       (u32)(r2*11/32768): 0 -> m=0; 1 -> m=1 and the 12-byte vector
- *       0x801526A8[s] zeroed; 2 -> m=2 unless m==3; 3 -> m=3 unless m==2;
- *       4 -> 0x800E9234(rec), m=10; else -> m=6, 0x800EB690(rec), delay 3.0.
- *     - otherwise: s8 0x80110680[input+0 (u8)] set and m != 4 -> m=5; else
- *       m != 4 and (input+0x34 & input+4): m = (m+1) % 4, then
- *       0x800CC8C8(input+0x48, m & 0xFF) when **(input+0x48)+0x2C != 0;
- *       m==1 zeroes 0x801526A8[rec+0x35C]; m==2: 0x800E9234(rec) and the
- *       viewport (index rec+0x35C, re-read after the call) +0x84 = rec
- *       position + (0, 1, 0); m==3: 0x800E9234(rec).
- *     - m != rec+0x35D -> rec+0x35E = rec+0x35D = m; 0x800EB028(rec);
- *     - wheel contact average: count s8 0x801525F8[s], f32 0x80152680[s] =
- *       mean of car+0x5CC[i] over the wheels with car+0x5EC[i] < 4.0, only if
- *       at least 3 wheels touch (else 0).
- *  3. 0x800CFCA8; then for each of 6 cars with car+0x7C8 != 0, rec+0xF4 >= 0,
- *     car+0x7CC != 2 and car+0x7DF == 0: the model's object
- *     (*(0x8012E700 + (s16)rec+0xF4 * 0x44 + 8)) +0x24 = rec position with
- *     y + 0.25, then 0x8008D6B0(rec+0x50, object).
+ * Runs every rendered frame, from race_frame_players. In replay playback it moves
+ * the viewed-car cursor (u8 0x80150C04) to the next active car. For each viewport
+ * it picks the camera view: in attract mode a random view every 2.5 to 3.5 s
+ * (from a linear congruential generator at 0x8011735C), and pad input cycles the
+ * views. It then updates the viewport's wheel-contact average, which needs at
+ * least three wheels on the ground, and places each car's model object at its
+ * record position, 0.25 higher. The scan for the viewed car has no exit when no
+ * car qualifies; that is the ROM's behaviour and it is kept.
  *
- * The constants (2.5, 3.0, 11.0, 32768, 4.0, 0.25, 1.0, LCG terms) are
- * immediates of the ROM code; the switch's jump table (0x8012455C) is ROM
- * control flow, written as a C switch. Every float op is single precision
- * except the delay sum (cvt.d.s / add.d / cvt.s.d in the ROM). */
+ * ROM: 0x800EB90C (2000 bytes)
+ */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 

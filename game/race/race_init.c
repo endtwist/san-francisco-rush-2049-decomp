@@ -1,48 +1,15 @@
-/* game/race/race_init.c — hand decompilation of the race/car init
- * 0x800EC2F8 (1,564 bytes, ROM 0x800EC2F8..0x800EC913; docs/066 sec. 9).
- * The generated port calls it `world_physics_tick` (a misnomer from the
- * symbol file): it runs once at race setup and rebuilds every car (0x808
- * bytes at 0x8014A250) and race record (0x3B8 bytes at 0x80152818) from the
- * slot table 0x80153E88 (8 bytes per slot: +1 body, +2..+4 options, +5
- * grid place, +6 flags (0x80 = present), +7 owner kind: 0 = drone (AI,
- * car+0x7CA set), 6 = the local player in every captured race/battle/stunt
- * dump, 7 = an absent battle/stunt slot; < 6 -> car+0x7CC = 1, else 2 =
- * driven from an input struct).
+/*
+ * race_init — race and car set-up at the start of a race.
  *
- * Per slot i < s16 0x801543CA:
- *   car zeroed except the f32 at +0x718; record zeroed;
- *   car+0 = u32 0x80110D08; car+0x7CA = (kind == 0); rec+0x35E = 2,
- *   +0x35C = -1, +0x35D = +0x35E; rec+0x100 = -(kind == 6 ? 6 - i :
- *   i - s16 0x8014A108 + 1) as f32; car+0x7EB = car+0x7EA = 1, rec+0x309 =
- *   car+0x7EB, rec+0x311 = -1, car+0x7E6 = 0, car+0x7EC = car+0x7F0 = 1.0,
- *   rec+0x104 = -100.0, car+0x400 = 1.0, car+0x7C4 = 0, car+0x6C4 = -1,
- *   rec+0x358 = 0, car+0x3FC = -1; 0x800B27E4(rec);
- *   car+0x7C8 = (flags & 0x80) != 0; if set:
- *     car[count s8 0x80152744 ++]+0x7C6 = i; rec+0x35B = i; rec+0xEE =
- *     place; car+0x7CC = kind < 6 ? 1 : 2; kind >= 6: rec+0x380 = the input
- *     struct 0x8014A118 + i*0x4C, and s8 0x80146180[i] 1 / 2 sets rec+0xE8 =
- *     car+0x7D4 = 0x70 / 0x10;
- *     rec+0x380 set: car+8 = body, +9 = input+0x42, +10 = (+9 & 1) ^ 1,
- *       +11..+15 from the five 13-byte-row tables 0x8011103C, 0x80111080,
- *       0x8011119C, 0x80111230, 0x8011157C at row car+0x7C6 + 1, column
- *       body; car+0x7CD..+0x7CF = options; car+0x7DD = 1; rec+0xEC = 1;
- *     else car+0x7CA: the same from row 0, except +9 = 0, +10 = 1 and +12 =
- *       car+0x7C6 & 3;
- *     car+0x7E2 = 0, car+0x7E4 = next checkpoint after 0 (inlined
- *     0x800B930C: index + 1 == s16 0x80151CF0 ? s16 0x80151CEA : index + 1);
- *     0x800EC270(car, rec) (race_record_init);
- *     neither: the 16-byte bounds row 0x8011F844[body] (front, rear, side,
- *       height) gives the box corners car+0xF4..+0x120 and the radius
- *       car+0x654 = sqrt(max(front, rear)^2 + side^2 + height^2).
- * Slots count..5: car+0x7CA = (kind == 0), car+0x7CC = 0, car+0x7C8 = 0.
- * Attract (state 0x801174B4 & 8): car 0 +9 = 0, +10 = 1.
- * Then s8 0x80152015 = 0; AI schedule row s16 0x80153E84 = s16 0x8015274C
- * (+7 with 2+ local players s16 0x80153FD2), 0x80153F08 = that row,
- * column 0x80153F24 = -1, cursor 0x80153F40 = 0.
+ * Rebuilds every car (0x808 bytes each, from 0x8014A250) and race record (0x3B8
+ * bytes each, from 0x80152818) from the slot table at 0x80153E88: eight bytes per
+ * slot (body, options, grid place, flags with 0x80 = present, owner kind). Owner
+ * kind 0 is a drone (AI), 6 a local player and 7 an absent battle or stunt slot;
+ * the others are driven from an input struct. Each present slot gets its start
+ * point, bounds and radius from the body's box, and then the AI schedule is set.
  *
- * The tables are read from the mirror (no ROM data compiled in); 1.0,
- * -100.0, 0x70, 0x10 are ROM immediates. The byte loops are the ROM's
- * memset loops (byte stores), written as loops of byte stores. */
+ * ROM: 0x800EC2F8 (1564 bytes)
+ */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include <math.h>

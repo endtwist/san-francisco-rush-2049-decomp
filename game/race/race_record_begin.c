@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : race_record_begin
- *   ROM addr : 0x800FDF88   size: 248 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800FDF88.c (byte-matched; lock src/blob/func_800FDF88.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/race_record_begin.c (see docs/058). */
+/*
+ * race_record_begin — clears and starts the current player's race record.
+ *
+ * Clears the 76-byte race record of the current player and fills in the track,
+ * the time stamp and the flags.
+ *
+ * ROM: 0x800FDF88 (248 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_race_record_begin(s32 arg0);
 
-/* race_record_begin @ 0x800FDF88: mechanically ported by port.py */
 void pp_race_record_begin(s32 arg0)
 {
     {

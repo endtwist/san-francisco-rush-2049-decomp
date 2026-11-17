@@ -1,10 +1,12 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : stat_race_end
- *   ROM addr : 0x800FE4AC   size: 116 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c (byte-matched; lock src/blob/groups/codex_heap_release_a25/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/stat_race_end.c (see docs/058). */
+/*
+ * stat_race_end — end-of-race release of a race entry's memory.
+ *
+ * Frees the heap block held by the race entry, with the ROM's poison write and its
+ * merge with the neighbouring free blocks, under the lock at 0x80152770. The find
+ * and free steps are the ROM's heap routines, ported as C helpers.
+ *
+ * ROM: 0x800FE4AC (116 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_find(u32 arg0);
@@ -12,7 +14,7 @@ static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
 static void pp_heap_free(u32 address, s32 tag);
 void pp_stat_race_end(s32 index);
 
-static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+static
 u32 pp_heap_find(u32 arg0)
 {
     {
@@ -36,7 +38,7 @@ u32 pp_heap_find(u32 arg0)
     }
 }
 
-static /* heap_block_find @ 0x80095EF4: mechanically ported by port.py */
+static
 u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
 {
     {
@@ -68,7 +70,7 @@ u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
     }
 }
 
-static /* audio_reverb_update @ 0x80095FD8: mechanically ported by port.py */
+static
 void pp_heap_free(u32 address, s32 tag)
 {
     {
@@ -110,7 +112,6 @@ void pp_heap_free(u32 address, s32 tag)
     }
 }
 
-/* stat_race_end @ 0x800FE4AC: mechanically ported by port.py */
 void pp_stat_race_end(s32 index)
 {
     {

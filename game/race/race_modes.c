@@ -1,23 +1,14 @@
-/* game/race/race_modes.c — hand decompilations of the race-mode helpers
- * (docs/066 sec. 5).
+/*
+ * race_route_progress — mode-5 progress along the route.
  *
- * 0x800D169C race_route_progress (556 bytes; ROM 0x800D169C..0x800D18C7, the
- * following 0x800D18C8 / 0x800D18D0 are empty `jr ra` stubs). Mode-5 progress
- * along the route: finds the route point closest to record 0's position
- * (0x80152818 + 8) among the u16 0x801407F0 points (s16 x,y,z, stride 6, at
- * u32 0x801407F4), rounds to the even segment start, steps one segment back
- * when record 0 is behind it (dot product < 0), and keeps the maximum in
- * s16 0x8014AA14.
+ * Finds the route point closest to record 0's position among the route points
+ * (s16 x, y, z, stride 6), rounds to the even segment start, steps one segment back
+ * when record 0 is behind it, and keeps the maximum progress in s16 0x8014AA14.
+ * The best index is not set before the search. With no route points, or none closer
+ * than the initial distance, the ROM uses whatever that stack slot holds; the C
+ * reads the same slot on purpose.
  *
- * ROM details reproduced:
- *  - the initial best distance is the f32 at 0x80124174 (read from the
- *    mirror, not compiled in);
- *  - the best index lives in the stack slot sp+0x60 of the ROM frame (0x68
- *    bytes) and is NOT initialised: with no route points, or none closer
- *    than the initial distance, the ROM uses whatever that slot holds. The C
- *    reads the same slot of the shadow stack (PP_FRAME of the same size at
- *    the same depth), so it sees the same stale word — the ROM behaviour,
- *    garbage included (docs/056 sec. 9: model the ROM, never invent).
+ * ROM: 0x800D169C (556 bytes)
  */
 #include "runtime/pp_rt.h"
 #include "race/race.h"

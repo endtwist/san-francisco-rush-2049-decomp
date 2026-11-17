@@ -1,32 +1,17 @@
-/* game/race/replay.c — hand decompilation of the replay stream reader /
- * recorder ghost_frame (ROM 0x800E5D64..0x800E6273, 1296 bytes), docs/066.
+/*
+ * race_replay_step — replay stream reader and recorder, one player per call.
  *
- *   s32 race_replay_step(s32 player, u32 dt_out)
+ * Called by the sim step for each local player in game mode 2. It writes the tick
+ * length to *dt_out first. It returns 0 normally, -1 to skip this player this tick,
+ * or 1 to step the car a second time this tick (the stream was recorded at a
+ * different rate). The stream record comes from the replay slot table (0x80152698):
+ * its mode (negative records, positive plays back), tick length, and three byte
+ * planes of gear and flags, steer, and gas and brake. A 50 Hz stream skips every
+ * sixth tick; a 30 Hz stream steps twice every fifth. A finished (locked) car is
+ * not recorded.
  *
- * Called by the sim step 0x800E6AF8 for every local player in game mode 2
- * (docs/064 sec. 1). It always writes the tick length to *dt_out first.
- * Returns 0 normally, -1 = skip this player this tick, 1 = step the car a
- * second time this tick (the stream was recorded at a different rate).
- *
- * Data (all in the RDRAM mirror at the ROM's addresses; nothing compiled in):
- *   s8  0x80114738          playback disabled when nonzero
- *   u32 0x80152698[player]  replay slot -> slot+0 owner -> owner+0x28 ->
- *                           [0] stream record S:
- *     S+0x05 s8   mode: 0 off, > 0 playback, < 0 record
- *     S+0x34 f32  tick length the stream was recorded at
- *     S+0x4C u32  data base; three planes of `count` bytes:
- *                 [pos]            bits 0-2 gear+1, bit 3 car+0x732, bit 4 car+0x731
- *                 [pos+count]      s8 steer * 127
- *                 [pos+2*count]    gas*15 << 4 | brake*15
- *     S+0x50 u32  pos      S+0x54 u32 count
- *   f32 0x8002AFB8          tick length (1/60)
- *   f32 0x80124490          0.02 (50 Hz stream: skip every 6th tick, -1)
- *   f32 0x80124494          1/30 (30 Hz stream: step twice every 5th tick, 1)
- *   s32 0x80143FF4          sim ticks
- *   car 0x8014A250 + player*0x808: +0x720 steer, +0x728 brake, +0x72C gas,
- *       +0x730 s8 gear, +0x731/+0x732 s8 flags (0x732 = reset request)
- *   rec 0x80152818 + player*0x3B8: +0xEF s8 locked (finished) — no recording
- * The float literals 127, 15, 0.5 are immediates of the ROM code (lui). */
+ * ROM: 0x800E5D64 (1296 bytes)
+ */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 

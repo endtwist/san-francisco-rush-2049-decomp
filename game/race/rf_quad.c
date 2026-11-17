@@ -1,36 +1,15 @@
-/* game/race/rf_quad.c — hand decompilation of the per-car ground quad task 0x8008C884
- * (ROM 0x8008C884..0x8008D083, 2 048 B; decomp label "entity_render_setup"), docs/082 sec. 1.
+/*
+ * rf_quad — per-car ground quad draw task.
  *
- *   void rf_car_quad(u32 task, u32 a1)      a0 = task record, a1 unused (spilled only)
+ * rf_car_quad draws one car's ground quad. The physics object list calls it once
+ * per view. It is hidden unless the flag at 0x801613A8 is set and bit 22 of the
+ * game state (0x801174B4) is set, and in battle mode only under the car's record
+ * test. The colour comes from the car kind and the player colour table. In battle
+ * the corners come from the view's band table; otherwise they scale with the
+ * distance to the car.
  *
- * Reached through the physics object list 0x800B0868 as fn(task, 1); in a battle the task
- * records sit in the player records (rec+0x218, fn at rec+0x22C). Task: s16 +4 = view k,
- * s16 +6 = draw slot j (0x58-byte records at 0x8015B268), s16 +8 = car i.
- * rec = 0x80152818 + i*0x3B8, car = 0x8014A250 + i*0x808, mode = s32 0x8014A110.
- *
- * Hidden (slot+2 |= 0x8000, return) unless s8 [0x801613A8] != 0, bit 22 of [0x801174B4] is
- * set, and (rec+0x358 == 0 and car+0x6C4 < 0, or mode != 6).
- * Colour: the frame word sp+0x70 = [0x8011B578]; battle (mode 6) with rec+0x38C bit 0:
- * alpha sp+0x73 = rec+0x3A1 (rec+0x3A2 == 1 or 2) else [0x8011B56C + s8 rec+0x3A0], at least
- * 0x20. Car kind 2 (car+0x7CC): rgb = [0x8011B558 + 4*c] with c = slot s16 car+0x7C6
- * (battle: c = s8 [0x8012E67C + slot]); alpha capped at 0x70 when s8 [0x801613C0 + 4*slot + k]
- * != 0; mode 2 and i > 0: alpha 0x80. Other cars: rgb = [0x8011B568..6A].
- * d = rec pos (+8) - view k pos (0x80150B70 + k*0x98, +0x24).
- * Battle: 0x8008C544(&d, sp+0x80, view) (d in the view frame), a = 0x8008C768(-x, z); size
- * from the view's 0x8017A510 + k*0x48 record (+0xC, +0x10) and the camera count s8
- * [0x8017A63C] (>= 2: 16.5 / 0.75, else 14.5 / [0x80123908]); three angle bands
- * ([0x80123910..0x80123934]) give the offsets (x, y) and the first corner index; outside
- * them the non-battle path runs. Corners = table 0x8011AD90 (4 x 12 B) + (x, -y), z = the
- * scale [0x80123904] / view+0xC.
- * Non-battle: m = |d| / 25 (0x8008B3C8); each corner = 0x8008C544(table + 12c, sp+0x80 + 12c,
- * view + 0x30) scaled by m around the car: (pos.x + o.x*m, pos.y + o.y*m + m + 5, pos.z +
- * o.z*m).
- * Then 0x8008C074(slot j, 4, sp+0x80, 0, sp+0x70, (1 << k) | (mode 6 ? 0x3610 / 0x3600 :
- * 0x1600), 0).
- * The frame is the ROM's (PP_FRAME_ROM 0xB8: corners at sp+0x80, colour at sp+0x70, the
- * stack arguments at sp+0x10..0x18). The ROM spills a0 / a1 into the caller's home slots
- * (entry sp+0 / +4) and reloads a0 from there: not mirrored. 25, 19, 16.5, 14.5, 5, 1, 0.75
- * are lui immediates; every table / band constant is read from the mirror. */
+ * ROM: 0x8008C884 (2048 bytes)
+ */
 #include "race/raceframe.h"
 
 #define RF(a)  pp_ld_f32(a)

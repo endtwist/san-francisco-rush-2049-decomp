@@ -1,12 +1,18 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : place_cars_in_order   ROM addr : 0x800F54C0   size: 544 bytes
- *   source   : cloud/work/near_miss_B56/place_cars_in_order_accumulate.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/race/place_cars_in_order.c. */
+/*
+ * place_cars_in_order — end-of-race stats commit for each local player.
+ *
+ * The name is historical: the function does not place cars. For each local
+ * player (num_humans) it sets the player's handle if unset, adds a float from the
+ * race record into a stats word of the player and of the track's row in the
+ * stats table at 0x80150F88, then commits the profile (profile_stats_commit). It
+ * returns early when the player's resource is not loaded.
+ *
+ * ROM: 0x800F54C0 (544 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_place_cars_in_order(void);
 
-/* place_cars_in_order @ 0x800F54C0: mechanically ported by port.py */
 void pp_place_cars_in_order(void)
 {
     {

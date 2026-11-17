@@ -1,34 +1,15 @@
-/* game/race/rf_sound.c — hand decompilation of the car surface-sound layer update
- * 0x800DFBA0 (ROM 0x800DFBA0..0x800E0047, 1 192 B) and its callee 0x800DFB08 (152 B),
- * docs/082 sec. 1.
+/*
+ * rf_sound — car surface-sound layers.
  *
- * Both are -O3 group-internal (IPA) functions of the car-sound group:
- *   0x800DFBA0: the car in s0 (the caller 0x800E05F0 sets s0 = s3 = car in the jal delay
- *     slot, for a car with car+0x7CC == 2); it clobbers s0, s1 and f12..f30 without saving
- *     them (the caller does not use them afterwards).
- *   0x800DFB08: the layer state in s0, the level in f12, the style in f28.
- * Here every register input is an explicit parameter.
+ * rf_car_surface_layers(car) sets the three surface-sound layers of a car from its
+ * four wheels. Each wheel adds a weight, from the car's speed and the wheel's
+ * surface, to layer A (surface 0), B (surface 1) or C (surfaces 2 and 3). The
+ * largest sum wins; starting a layer stops the other two. rf_layer_update(state,
+ * level, style) sets one layer's level and style, sending each only on change.
  *
- * 0x800DFBA0: for each wheel w = 0..3 with surface u16 car+0x61C+2w:
- *   x = (s16 car+0x758 >> 2) as float / 160 (surface 0) or / 80 (surfaces 1, 2, 3); x = |x|
- *   clamped to [0, 1] (the < 0 arm only for -0 / NaN); x = 1 - (1 - x)^2 (skipped when x == 0
- *   for surfaces 1-3); surface 1: x = max(x, f32 car+0x7F8+4w); the n-th wheel on that surface
- *   adds x / (2, 4, 8, 8) to its sum (A: surface 0, B: 1, C: 2 or 3; other surfaces: none).
- *   The largest sum wins (strict tests in the ROM's order: B > A and B > C -> layer 0;
- *   else A < C and B < C -> layer 1; else layer 2): the 3 layers of 0x14 B at
- *   0x801406C0 + slot*0x3C (slot = s16 car+0x7C6). Starting a layer (handle word == -1)
- *   stops the other two (0x80091C04(handle), 0x800D54BC(&layer)) and starts the sound
- *   0x80092360(0xB, slot, 1, 2) (layer 0), or 0x80092360(0x15, slot, 2, 1) when
- *   [0x80124374] < C (result dropped) then 0x80092360(0x14, slot, 1, 2) (layer 1); the
- *   handle is stored. Layer 0 then 0x800DFB08(layer, B * [0x80124370], max'(B, 0.5) - 0.25),
- *   layer 1 0x800DFB08(layer, C, 1.0); layer 2 only stops layers 0 / 1 when its own handle
- *   is -1 (it never starts a sound).
- * 0x800DFB08: level != state+4: store, client_sync 0x80091E5C(handle, level); style !=
- *   state+8: store, then under the audio lock (osRecvMesg(0x80142728, 0, 1) ..
- *   osSendMesg(0x80142728, 0, 0)) 0x80091CA4(handle, -2, -2, -2, style) (IPA a0, f22, f24,
- *   f26, f28); the handle is read after the style store (the jal delay slot).
- * Constants 160, 80, 8, 4, 2, 1, 0.5, 0.25, -2 are lui immediates; [0x80124370] /
- * [0x80124374] are read from the mirror. */
+ * ROM: 0x800DFBA0 (1192 bytes)  rf_car_surface_layers
+ * ROM: 0x800DFB08 (152 bytes)  rf_layer_update
+ */
 #include "race/raceframe.h"
 
 #define RF(a)  pp_ld_f32(a)
