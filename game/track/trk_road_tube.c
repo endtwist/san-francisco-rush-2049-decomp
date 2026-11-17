@@ -1,10 +1,13 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : steering_sensitivity
- *   ROM addr : 0x800AD128   size: 928 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_steering_sensitivity/group.c (byte-matched; lock src/blob/groups/frontier_steering_sensitivity/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/trk_road_tube.c (see docs/058). */
+/*
+ * trk_road_tube — interpolates the surface of a tube or half-pipe road segment.
+ *
+ * Handles polygons flagged 0x2000. From the segment's geometry it computes the
+ * position and a 3x3 frame for a point on the tube, using trk_rot01 and trk_rot12
+ * to turn the frame by the angles derived from the point's offset and the
+ * segment's skew, with special cases for the ends of the segment.
+ *
+ * ROM: 0x800AD128 (928 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out);
@@ -12,7 +15,7 @@ void pp_trk_road_tube(s32 arg0, u16 idx, u32 position, u32 outPosition, u32 outM
 static void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2);
 static void pp_math_utility(u32 arg0, u32 arg1);
 
-static /* vector_diff_process @ 0x800ACB74: mechanically ported by port.py */
+static /* vector_diff_process @ 0x800ACB74 */
 void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out)
 {
     PP_FRAME(_fp, 16);
@@ -24,7 +27,7 @@ void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out)
     }
 }
 
-/* steering_sensitivity @ 0x800AD128: mechanically ported by port.py */
+/* steering_sensitivity @ 0x800AD128 */
 void pp_trk_road_tube(s32 arg0, u16 idx, u32 position, u32 outPosition, u32 outMatrix, f32 threshold)
 {
     PP_FRAME(_fp, 16);
@@ -140,7 +143,7 @@ PPRet pp_thunk_trk_road_tube(const PPArg *a)
 }
 const PPPortInfo pp_info_trk_road_tube = { "trk_road_tube", 0x800AD128u, "iiiiif", 'v', 32, pp_thunk_trk_road_tube, 'g' };
 
-static /* mat3_mul_vec3 @ 0x800A61B0: mechanically ported by port.py */
+static /* mat3_mul_vec3 @ 0x800A61B0 */
 void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2)
 {
     {
@@ -150,7 +153,7 @@ void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2)
     }
 }
 
-static /* math_utility @ 0x8008D6B0: mechanically ported by port.py */
+static /* math_utility @ 0x8008D6B0 */
 void pp_math_utility(u32 arg0, u32 arg1)
 {
     {

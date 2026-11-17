@@ -1,16 +1,13 @@
-/* track_mem.h — minimal RDRAM mirror used by the track subsystem.
+/*
+ * track_mem — minimal RDRAM mirror for the track code.
  *
- * The decompiled track code operates on game memory by N64 virtual address
- * (0x80000000-based, big-endian), exactly like the ROM does, so the same code
- * can run against a de-swapped RDRAM dump (validation) or against the core
- * workstream's live 8 MB mirror (integration).
+ * The track code reads game memory by N64 virtual address (0x80000000-based,
+ * big-endian) like the ROM does, so it can run on a de-swapped RDRAM dump or on
+ * the core 8 MB mirror (point trk_mem_attach at the mirror's base). The header
+ * declares the integer types, the accessors and the load and save functions.
+ * Out-of-range accesses abort.
  *
- * This is deliberately tiny and self-contained so the track workstream does
- * not depend on game/core while the core agent is still writing it. On
- * integration, point trk_mem_attach() at the core mirror's base pointer.
- *
- * Out-of-range accesses abort loudly (they mean a decomp bug or a missing
- * fixture page, never something to paper over).
+ * ROM: none (C helper)
  */
 #ifndef TRACK_MEM_H
 #define TRACK_MEM_H
@@ -50,7 +47,7 @@ void trk_wf(u32 va, f32 v);
  * (mupen64plus raw dumps), deswap=0 for *_true / *_ds images. Returns a
  * malloc'd image or NULL. */
 u8 *trk_load_rdram(const char *path, int deswap);
-/* Load a page fixture (see tools/track/README.md) into a zeroed 8 MB image. */
+/* Load a page fixture into a zeroed 8 MB image. */
 u8 *trk_load_pages(const char *path);
 int trk_save_pages(const char *path, const u8 *image);
 

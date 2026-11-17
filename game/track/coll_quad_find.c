@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : coll_quad_find
- *   ROM addr : 0x800ACA9C   size: 216 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/race_frame_edge_near/group.c (byte-matched; lock src/blob/groups/race_frame_edge_near/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/coll_quad_find.c (see docs/058). */
+/*
+ * coll_quad_find — finds the collision grid cell that contains a point.
+ *
+ * Starts at node n (0 means the root, the table at 0x80124EEC of 20-byte nodes)
+ * and follows the sibling links (+0, -1 ends the chain) until the point (x, y)
+ * lies inside the node's rectangle (x0 +4, x1 +6, y0 +8, y1 +10; the upper
+ * bounds are exclusive). Returns 0 if no node contains it; otherwise returns
+ * trk_grid_descend for that node, with out as the result pointer.
+ *
+ * ROM: 0x800ACA9C (216 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_coll_quad_find(u32 n, s16 x, s16 y, u32 out);
 
-/* coll_quad_find @ 0x800ACA9C: mechanically ported by port.py */
+/* coll_quad_find @ 0x800ACA9C */
 u32 pp_coll_quad_find(u32 n, s16 x, s16 y, u32 out)
 {
     {

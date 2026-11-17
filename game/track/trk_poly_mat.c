@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : trk_poly_mat
- *   ROM addr : 0x800AD650   size: 228 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/race_frame_edge_near/group.c (byte-matched; lock src/blob/groups/race_frame_edge_near/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/trk_poly_mat.c (see docs/058). */
+/*
+ * trk_poly_mat — converts a polygon's stored matrix to floats.
+ *
+ * Reads nine s16 values and writes them as floats multiplied by 1/16384
+ * (6.1035156e-5).
+ *
+ * ROM: 0x800AD650 (228 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_trk_poly_mat(u32 arg0, u32 arg1);
 
-/* trk_poly_mat @ 0x800AD650: mechanically ported by port.py */
+/* trk_poly_mat @ 0x800AD650 */
 void pp_trk_poly_mat(u32 arg0, u32 arg1)
 {
     {

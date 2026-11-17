@@ -1,17 +1,23 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : traction_control
- *   ROM addr : 0x800ACC18   size: 992 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_steering_sensitivity/group.c (byte-matched; lock src/blob/groups/frontier_steering_sensitivity/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/fPathInterp.c (see docs/058). */
+/*
+ * fPathInterp — interpolates the road surface position and frame inside a road segment.
+ *
+ * Takes a flag, a segment index idx (the next segment is idx + 1, wrapping at
+ * the count in the road header at [0x801526F0]), the query position, and
+ * outputs the interpolated position and a 3x3 frame. trk_seg_local subtracts a
+ * segment origin from the position and rotates it by the segment's basis;
+ * mat3_mul_vec3 is the 3x3 matrix times vector helper both use.
+ *
+ * ROM: 0x800ACC18 (992 bytes)  fPathInterp
+ * ROM: 0x800ACB74  trk_seg_local
+ * ROM: 0x800A61B0  mat3_mul_vec3
+ */
 #include "pp_rt.h"
 
 static void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out);
 static void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2);
 void pp_fPathInterp(s32 arg0, u16 idx, u32 pos, u32 outPos, u32 outMat);
 
-static /* vector_diff_process @ 0x800ACB74: mechanically ported by port.py */
+static /* vector_diff_process @ 0x800ACB74 */
 void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out)
 {
     PP_FRAME(_fp, 16);
@@ -23,7 +29,7 @@ void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out)
     }
 }
 
-static /* mat3_mul_vec3 @ 0x800A61B0: mechanically ported by port.py */
+static /* mat3_mul_vec3 @ 0x800A61B0 */
 void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2)
 {
     {
@@ -33,7 +39,7 @@ void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2)
     }
 }
 
-/* traction_control @ 0x800ACC18: mechanically ported by port.py */
+/* traction_control @ 0x800ACC18 */
 void pp_fPathInterp(s32 arg0, u16 idx, u32 pos, u32 outPos, u32 outMat)
 {
     PP_FRAME(_fp, 112);

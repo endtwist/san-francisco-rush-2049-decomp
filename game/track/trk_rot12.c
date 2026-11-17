@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : trk_rot12
- *   ROM addr : 0x800ACFF8   size: 152 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/func_800ACFF8.c (byte-matched; lock src/blob/func_800ACFF8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/trk_rot12.c (see docs/058). */
+/*
+ * trk_rot12 — rotates the last two rows of a 3x3 matrix.
+ *
+ * Arguments are a sine, a cosine and the matrix. For each column, row 1 becomes
+ * row1 * cos - row2 * sin and row 2 becomes row2 * cos + row1 * sin.
+ *
+ * ROM: 0x800ACFF8 (152 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_trk_rot12(f32 sine, f32 cosine, u32 m);
 
-/* trk_rot12 @ 0x800ACFF8: mechanically ported by port.py */
+/* trk_rot12 @ 0x800ACFF8 */
 void pp_trk_rot12(f32 sine, f32 cosine, u32 m)
 {
     {

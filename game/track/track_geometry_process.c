@@ -1,10 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : track_geometry_process
- *   ROM addr : 0x8009C8F0   size: 2900 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c (byte-matched; lock src/blob/groups/frontier_particle_knot/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/track_geometry_process.c (see docs/058). */
+/*
+ * track_geometry_process — draws a scene node: level-of-detail choice and display list commands.
+ *
+ * The main function (0x8009C8F0) chooses the model level from the distance to
+ * the camera and builds the node's display list. tex_tlut_load writes the
+ * palette load commands (G_SETTIMG, G_SETTILE, G_LOADTLUT, sync commands) when
+ * the palette table differs from the last one loaded (0x8017A4B0).
+ * render_display_list writes the texture setup commands for a texture record
+ * (wrap and mask settings from its flags, size from the rectangle or the texture
+ * dimensions via tex_dim_log2) or a plain display list call. asin_acos_kernel
+ * is the same rational arcsine and arccosine approximation as in game/objects.
+ *
+ * ROM: 0x8009C8F0 (2900 bytes)  track_geometry_process
+ * ROM: 0x80099B30  tex_tlut_load
+ * ROM: 0x80099BFC  render_display_list
+ * ROM: 0x8009C3F8  asin_acos_kernel
+ */
 #include "pp_rt.h"
 
 static void pp_tex_tlut_load(u32 gfxp, u32 tex);
@@ -12,7 +22,7 @@ static void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 pale
 static f32 pp_asin_acos_kernel(f32 x, s32 flag);
 s32 pp_track_geometry_process(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal);
 
-static /* tex_tlut_load @ 0x80099B30: mechanically ported by port.py */
+static /* tex_tlut_load @ 0x80099B30 */
 void pp_tex_tlut_load(u32 gfxp, u32 tex)
 {
     {
@@ -64,7 +74,7 @@ void pp_tex_tlut_load(u32 gfxp, u32 tex)
     }
 }
 
-static /* render_display_list @ 0x80099BFC: mechanically ported by port.py */
+static /* render_display_list @ 0x80099BFC */
 void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
 {
     PP_FRAME(_fp, 8);
@@ -1078,7 +1088,7 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
     }
 }
 
-static /* asin_acos_kernel @ 0x8009C3F8: mechanically ported by port.py */
+static /* asin_acos_kernel @ 0x8009C3F8 */
 f32 pp_asin_acos_kernel(f32 x, s32 flag)
 {
     {
@@ -1135,7 +1145,7 @@ f32 pp_asin_acos_kernel(f32 x, s32 flag)
     }
 }
 
-/* track_geometry_process @ 0x8009C8F0: mechanically ported by port.py */
+/* track_geometry_process @ 0x8009C8F0 */
 s32 pp_track_geometry_process(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal)
 {
     PP_FRAME(_fp, 40);

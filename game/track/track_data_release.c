@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : track_data_release
- *   ROM addr : 0x800B912C   size: 104 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800B912C.c (byte-matched; lock src/blob/func_800B912C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/track_data_release.c (see docs/058). */
+/*
+ * track_data_release — releases the loaded track data.
+ *
+ * Clears the pointers 0x80149818 and 0x80149B80, runs player_xform_table_clear,
+ * releases the three resource slots whose ids are held at 0x80143A18,
+ * 0x80143A20 and 0x80143A28, and zeroes the 44 bytes at 0x80143A10.
+ *
+ * ROM: 0x800B912C (104 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_track_data_release(s32 arg0);
 
-/* track_data_release @ 0x800B912C: mechanically ported by port.py */
+/* track_data_release @ 0x800B912C */
 void pp_track_data_release(s32 arg0)
 {
     {

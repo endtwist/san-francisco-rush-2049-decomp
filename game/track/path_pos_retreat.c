@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : split_time_display
- *   ROM addr : 0x800D2CDC   size: 240 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/split_time_display.c (byte-matched; lock src/blob/split_time_display.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/path_pos_retreat.c (see docs/058). */
+/*
+ * path_pos_retreat — moves a track position backward along the road nodes.
+ *
+ * Takes a node (segment), a distance within it, the amount to go back and two
+ * output pointers. A negative segment is a plain lap distance: the amount is
+ * subtracted, clamped at 0 or wrapped by the header total (0x801407F0) when
+ * it falls below the anchor track record's total. Otherwise, if the distance
+ * covers the amount it is subtracted in the same node; if not, the function
+ * recurses into the node's previous node (descriptor +1) with the remainder.
+ *
+ * ROM: 0x800D2CDC (240 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_path_pos_retreat(s32 segment, s32 distance, s32 amount, u32 out_segment, u32 out_distance);
 
-/* split_time_display @ 0x800D2CDC: mechanically ported by port.py */
+/* split_time_display @ 0x800D2CDC */
 void pp_path_pos_retreat(s32 segment, s32 distance, s32 amount, u32 out_segment, u32 out_distance)
 {
     {

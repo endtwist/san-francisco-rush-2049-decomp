@@ -1,18 +1,19 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : entity_iterate   ROM addr 0x800C69C0   size 224 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              entity_iterate); the src/game/game.c draft diverges (oracle FAIL) and
- *              the work/ attempt is an empty stub.
- *   what     : if input_deadzone_apply(target, pos, scratch, 0.5f, 1, 6) reports a
- *              hit, move pos a quarter of the way toward target (the delta vector is
- *              passed through vec3_normalize first, which may rewrite it). Returns 0.
- *   note     : 0.5f goes to input_deadzone_apply as raw bits in $a3 (lui a3,0x3f00).
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * entity_iterate — nudges a position a quarter of the way toward a target when a ray between them hits.
+ *
+ * Casts world_raycast from target to pos with range 0.5 (passed as raw bits
+ * 0x3F000000 in $a3), mask 1 and flags 6, using a scratch result. When it
+ * reports a hit, the vector from pos to target is normalised with
+ * vec3_normalize (which may rewrite it) and pos moves by a quarter of that
+ * vector. Always returns 0.
+ *
+ * ROM: 0x800C69C0 (224 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_entity_iterate(u32 pos, u32 target);
 
-/* entity_iterate @ 0x800C69C0: hand decompiled (wave2/loop) */
+/* entity_iterate @ 0x800C69C0 */
 s32 pp_entity_iterate(u32 pos, u32 target)
 {
     PP_FRAME(_fp, 0x40);

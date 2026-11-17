@@ -1,11 +1,33 @@
-/* track_collision.c — Rush 2049 road/ground query, decompiled by hand (T1).
+/*
+ * track_collision — the per-wheel road and ground query used by the car physics.
  *
- * Source: main segment, disassembled with tools/track/trkdis.py from the
- * race-resident RAM image (identical bytes to the inflated main module).
- * Every float op mirrors the MIPS single-precision op order (build with
- * -ffp-contract=off). Validation: game/track/test.sh (test_collision.c)
- * re-runs the query for every wheel of every car in race RDRAM dumps and
- * compares against what the game itself wrote (see docs/044).
+ * For a wheel contact point it finds the collision polygon underneath through
+ * the quadtree of grid nodes (trk_grid_find, trk_grid_descend), decodes the
+ * polygon's run-length vertex and polygon lists (trk_polylist_decode,
+ * trk_vidx_decode), tests the point against each polygon (trk_poly_test, with
+ * trk_edge_near and trk_poly_mat), smooths the result over the road segments
+ * (trk_road_smooth, trk_road_tube) and returns the ground point, surface code
+ * and ground frame for the wheel (trk_wheel_ground). Vertices are stored as an
+ * s16 with a 5-bit fraction per axis in 1/32 units. Every float operation keeps
+ * the order of the MIPS single-precision code, so build with -ffp-contract=off.
+ * The small helpers are matrix times vector, vector blend and the segment local
+ * frame and its two axis rotations.
+ *
+ * ROM: 0x800A61B0  trk_mat_mul_vec
+ * ROM: 0x800AC9BC  trk_grid_descend
+ * ROM: 0x800ACA9C  trk_grid_find
+ * ROM: 0x800ADCE0  trk_polylist_decode
+ * ROM: 0x800AD5D0  trk_vidx_decode
+ * ROM: 0x800AD650  trk_poly_mat
+ * ROM: 0x800AD4C8  trk_edge_near
+ * ROM: 0x800C3AD0  trk_poly_test
+ * ROM: 0x800ACBC4  trk_lerp3
+ * ROM: 0x800ACB74  trk_seg_local
+ * ROM: 0x800ACFF8  trk_rot12
+ * ROM: 0x800AD090  trk_rot01
+ * ROM: 0x800ACC18  trk_road_smooth
+ * ROM: 0x800AD128  trk_road_tube
+ * ROM: 0x800C6AA0  trk_wheel_ground
  */
 #include "track_collision.h"
 #include <math.h>

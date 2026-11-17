@@ -1,16 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : trk_grid_descend
- *   ROM addr : 0x800AC9BC   size: 224 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/race_frame_edge_near/group.c — CONTEXT definition of group src/blob/groups/race_frame_edge_near/group.json, NOT byte-matched
- *              (tools/port/data/context_ports.txt; ROM equivalence = oracle evidence only)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/trk_grid_descend.c (see docs/058). */
+/*
+ * trk_grid_descend — walks down the collision quadtree to the leaf under a point.
+ *
+ * At each 20-byte node (table at 0x80124EEC) it picks the quadrant of (x, y)
+ * relative to the node's rectangle centre (bit 0: right half, bit 1: lower
+ * half) and, while the node's mask (+3) has that quadrant's bit set, moves to
+ * the child (+12, a u16 per quadrant). It stores the last quadrant in *out and
+ * returns the leaf node, or 0 when it reaches the root again.
+ *
+ * ROM: 0x800AC9BC (224 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_trk_grid_descend(u32 n, s16 x, s16 y, u32 out);
 
-/* trk_grid_descend @ 0x800AC9BC: mechanically ported by port.py */
+/* trk_grid_descend @ 0x800AC9BC */
 u32 pp_trk_grid_descend(u32 n, s16 x, s16 y, u32 out)
 {
     {

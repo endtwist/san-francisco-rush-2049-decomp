@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : trk_lerp3
- *   ROM addr : 0x800ACBC4   size: 84 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/func_800ACBC4.c (byte-matched; lock src/blob/func_800ACBC4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/trk_lerp3.c (see docs/058). */
+/*
+ * trk_lerp3 — blends two 3-float vectors.
+ *
+ * out[i] = a[i] * (1 - t) + b[i] * t for the three components.
+ *
+ * ROM: 0x800ACBC4 (84 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_trk_lerp3(u32 arg0, u32 arg1, f32 arg2, u32 arg3);
 
-/* trk_lerp3 @ 0x800ACBC4: mechanically ported by port.py */
+/* trk_lerp3 @ 0x800ACBC4 */
 void pp_trk_lerp3(u32 arg0, u32 arg1, f32 arg2, u32 arg3)
 {
     {

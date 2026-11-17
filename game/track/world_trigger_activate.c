@@ -1,19 +1,24 @@
-/* OVERRIDE (address fix) — wave2/loop.
- *   function : world_trigger_activate   ROM addr 0x800EE5DC   size 464 bytes
- *   forked from: gen/world_trigger_activate.c (near_miss_B101 attempt, NOT byte-matched)
- *   reason   : the case-2 message (type 2) toggles the word at 0x801161CC: ROM 0x800EE774
- *              lui t7,0x8011 / lw t7,0x61CC(t7) / xori t8,t7,1 / sw t8,0x61CC(at). The attempt
- *              source toggled 0x80115BCC instead. Evidence: harvest misc (docs/080 sec. 6)
- *              real entry captures (battle2p, race1p, pakcreate, misc_race3p, misc_pakload,
- *              misc_pakpoke): REF 0x801161CC 1->0 and 0x80115BCC untouched, CAND 0x80115BCC
- *              6->7 and 0x801161CC untouched (dumps/harvest10/misc/findings.txt). The 48 old
- *              direct cases never delivered a type-2 message. Only change: that address.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * world_trigger_activate — handles one scheduler event message.
+ *
+ * Receives a message from the queue at 0x8002ECF8 and switches on its type.
+ * Type 4 (reset) runs snd_pre_nmi, apply_display_mode, blanks the video
+ * output, clears 0x801525F0 and 0x8011EAE0, runs rumble_init_all and then
+ * loops forever. Type 1 (retrace) checks that the current and next frame
+ * buffers are the same and that the three pending flags (0x80035470 to
+ * 0x80035472) are clear; if so it runs attract_or_transition, marks the frame
+ * current, posts to the queue at 0x8002ECC0 and counts at 0x80151AE0. Type 2750
+ * clears the render flag, runs world_collision_response, toggles the byte at
+ * 0x8015F72D and increments 0x80114730. Type 2 toggles the word at 0x801161CC
+ * and decrements 0x80114730.
+ *
+ * ROM: 0x800EE5DC (464 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_world_trigger_activate(void);
 
-/* world_trigger_activate @ 0x800EE5DC: mechanically ported by port.py */
+/* world_trigger_activate @ 0x800EE5DC */
 void pp_world_trigger_activate(void)
 {
     PP_FRAME(_fp, 8);

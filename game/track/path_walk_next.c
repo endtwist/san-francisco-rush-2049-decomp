@@ -1,16 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : time_of_day_select
- *   ROM addr : 0x800D2DCC   size: 200 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/race_branch_map/group.c (byte-matched; lock src/blob/groups/race_branch_map/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/path_walk_next.c (see docs/058). */
+/*
+ * path_walk_next — walks forward along the road nodes, summing the distance.
+ *
+ * Starting at node with position pos, it adds pos to *dist and moves to the
+ * next node (descriptor +1, position +2) until the node is negative, where it
+ * stores pos in *outNode and returns 1. It returns 0 when road_node_walk_check
+ * reports a loop. depth counts the nodes walked; *dist is set to 0 on the
+ * first call. This file holds a private copy of road_node_walk_check.
+ *
+ * ROM: 0x800D2DCC (200 bytes)  path_walk_next
+ * ROM: 0x800B98D8 (308 bytes)  road_node_walk_check
+ */
 #include "pp_rt.h"
 
 static s32 pp_road_node_walk_check(s32 node, s32 depth);
 s32 pp_path_walk_next(s32 node, s32 pos, u32 outNode, u32 dist, s32 depth);
 
-static /* road_node_walk_check @ 0x800B98D8: mechanically ported by port.py */
+static /* road_node_walk_check @ 0x800B98D8 */
 s32 pp_road_node_walk_check(s32 node, s32 depth)
 {
     {
@@ -34,7 +39,7 @@ s32 pp_road_node_walk_check(s32 node, s32 depth)
     }
 }
 
-/* time_of_day_select @ 0x800D2DCC: mechanically ported by port.py */
+/* time_of_day_select @ 0x800D2DCC */
 s32 pp_path_walk_next(s32 node, s32 pos, u32 outNode, u32 dist, s32 depth)
 {
     {

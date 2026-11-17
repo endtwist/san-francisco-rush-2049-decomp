@@ -1,16 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : minimap_render
- *   ROM addr : 0x800D2E94   size: 276 bytes   image: game (0x80086A50)
- *   subsystem: hud
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_path_graph_links/group.c (byte-matched; lock src/blob/groups/frontier_path_graph_links/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/path_walk_prev.c (see docs/058). */
+/*
+ * path_walk_prev — walks backward along the road nodes, summing the distance.
+ *
+ * Starting at node with position pos, it adds the distance to the start of each
+ * node (the node's point count at descriptor +10 minus pos) to *dist and moves
+ * to the previous node (descriptor +4, position +6). It stops, storing the node
+ * and position in outNode and outPos and returning 1, at a negative node or,
+ * when stopAtTyped is set, at a node whose type is not 0. It returns 0 when
+ * road_node_walk_check reports a loop. depth counts the nodes walked; *dist is
+ * set to 0 on the first call. This file holds a private copy of
+ * road_node_walk_check.
+ *
+ * ROM: 0x800D2E94 (276 bytes)  path_walk_prev
+ * ROM: 0x800B98D8 (308 bytes)  road_node_walk_check
+ */
 #include "pp_rt.h"
 
 static s32 pp_road_node_walk_check(s32 node, s32 depth);
 s32 pp_path_walk_prev(s32 node, s32 pos, u32 outNode, u32 outPos, u32 dist, s32 stopAtTyped, s32 depth);
 
-static /* road_node_walk_check @ 0x800B98D8: mechanically ported by port.py */
+static /* road_node_walk_check @ 0x800B98D8 */
 s32 pp_road_node_walk_check(s32 node, s32 depth)
 {
     {
@@ -34,7 +42,7 @@ s32 pp_road_node_walk_check(s32 node, s32 depth)
     }
 }
 
-/* minimap_render @ 0x800D2E94: mechanically ported by port.py */
+/* minimap_render @ 0x800D2E94 */
 s32 pp_path_walk_prev(s32 node, s32 pos, u32 outNode, u32 outPos, u32 dist, s32 stopAtTyped, s32 depth)
 {
     {

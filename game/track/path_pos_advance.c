@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : lap_count_select
- *   ROM addr : 0x800D2928   size: 332 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/lap_count_select.c (byte-matched; lock src/blob/lap_count_select.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/path_pos_advance.c (see docs/058). */
+/*
+ * path_pos_advance — moves a track position forward along the road nodes.
+ *
+ * Takes a mode, a node (segment), a distance within it, the increment and two
+ * output pointers. With mode 0 or a negative segment the increment is just
+ * added. Mode non-zero then wraps the distance by the header total (0x801407F0)
+ * adjusted by the anchor record, mode 0 by the per-node count total
+ * (0x8012E5E8). Otherwise, if the distance stays below the node's length
+ * (descriptor +10) it is kept in the same node, else the function recurses into
+ * the node's parent (descriptor +4) with the remainder.
+ *
+ * ROM: 0x800D2928 (332 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_path_pos_advance(s32 mode, s32 segment, s32 distance, s32 increment, u32 out_segment, u32 out_distance);
 
-/* lap_count_select @ 0x800D2928: mechanically ported by port.py */
+/* lap_count_select @ 0x800D2928 */
 void pp_path_pos_advance(s32 mode, s32 segment, s32 distance, s32 increment, u32 out_segment, u32 out_distance)
 {
     {

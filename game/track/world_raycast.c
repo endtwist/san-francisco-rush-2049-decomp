@@ -1,15 +1,19 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : input_deadzone_apply
- *   ROM addr : 0x800ADD58   size: 3580 bytes   image: game
- *   source   : tools/port2/ui/wrap/world_raycast.c : input_deadzone_apply (attempt, slice)
- *   oracle   : PASS 30/30 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/track/). Do not edit: fix the override. */
+/*
+ * world_raycast — ground and wall ray query against the collision quadtree.
+ *
+ * Takes a start and an end point, a result matrix, a radius, a snap flag and a
+ * polygon type to skip. It finds the grid cell with coll_quad_find, decodes the
+ * polygon lists (trk_polylist_decode), tests the candidate polygons and uses
+ * fPathInterp and trk_road_tube for road segments and tubes. Returns non-zero
+ * when the ray hits something.
+ *
+ * ROM: 0x800ADD58 (3580 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skipType);
 
-/* input_deadzone_apply @ 0x800ADD58: mechanically ported by port.py */
+/* input_deadzone_apply @ 0x800ADD58 */
 u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skipType)
 {
     PP_FRAME(_fp, 168);

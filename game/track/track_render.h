@@ -1,17 +1,18 @@
-/* track_render.h — Rush 2049 scene-node visibility / LOD (decompiled parts).
+/*
+ * track_render — declarations for scene-node visibility and level of detail.
  *
- * Scene nodes: 0x44-byte records at 0x8012E700 (403 live on Track 1):
- *   +0x00 u32 flags   bit31 = scenery-mask disabled (0x8009EBC0)
- *                     0x100<<vp = hidden in viewport vp (0x8009DC50/DD18)
- *                     bit2 = forced LOD (level = flags&3), bit3 = always measure
- *   +0x08 u32 instance record ptr (0x68-byte OBJS records, translation +0x24)
- *   +0x0C f32 LOD distance scale
- *   +0x14 u16 model id: table [0x801161F4 + (id>>10)*8], record (id&0x3FF)*0x58
- *   +0x16 s16 first child (-1 none)   +0x18 s16 next sibling (-1 none)
- * Model record (0x58 bytes): +0x16 s16 level count n; level k switch distance
- *   f32 at +0x0C+16k, display list u32 at +0x20+16k; cull distance f32 at
- *   +0x0C+16n (0 = never distance-culled).
- * Camera k: 0x80150B70 + k*0x98, eye position at +0x24.
+ * Scene nodes are 0x44-byte records at 0x8012E700. +0x00 is the flag word (bit
+ * 31: scenery mask disabled; 0x100 << vp: hidden in viewport vp; bit 2: forced
+ * level, level = flags & 3; bit 3: always measure). +0x08 points at the 0x68-byte
+ * instance record (translation at +0x24), +0x0C is the level-of-detail distance
+ * scale, +0x14 the model id (table at 0x801161F4 + (id >> 10) * 8, record (id &
+ * 0x3FF) * 0x58), +0x16 the first child and +0x18 the next sibling (-1 for none).
+ * A model record (0x58 bytes) has the level count n at +0x16, level k's switch
+ * distance at +0x0C + 16k, its display list at +0x20 + 16k, and the cull distance
+ * at +0x0C + 16n (0 never culls by distance). Camera k is at 0x80150B70 + k *
+ * 0x98 with the eye position at +0x24.
+ *
+ * ROM: none (C helper)
  */
 #ifndef TRACK_RENDER_H
 #define TRACK_RENDER_H

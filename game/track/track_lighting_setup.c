@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : track_lighting_setup
- *   ROM addr : 0x800F5EF8   size: 152 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/codex_dispatch_a111/group.c (byte-matched; lock src/blob/groups/codex_dispatch_a111/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/track_lighting_setup.c (see docs/058). */
+/*
+ * track_lighting_setup — runs the update for the current game mode.
+ *
+ * Switches on the mode word 0x8014A110: modes 0 and 3 run race_stats_commit, 1
+ * place_cars_in_order, 2 assign_drones, 4 audio_update_a, 5 graphics_chunk_b
+ * and 6 graphics_chunk.
+ *
+ * ROM: 0x800F5EF8 (152 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_track_lighting_setup(void);
 
-/* track_lighting_setup @ 0x800F5EF8: mechanically ported by port.py */
+/* track_lighting_setup @ 0x800F5EF8 */
 void pp_track_lighting_setup(void)
 {
     {

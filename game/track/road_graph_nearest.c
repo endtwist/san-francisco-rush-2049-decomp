@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : road_graph_nearest
- *   ROM addr : 0x800B9B64   size: 516 bytes   image: game (0x80086A50)
- *   subsystem: multiplayer
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_path_graph_links/group.c (byte-matched; lock src/blob/groups/frontier_path_graph_links/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/road_graph_nearest.c (see docs/058). */
+/*
+ * road_graph_nearest — finds the road point nearest to a position.
+ *
+ * Searches the main point list of the road header (0x801407F0, 6-byte s16
+ * points) and then the point list of every node except node "skip" (and, depending
+ * on atStart, the neighbour nodes that continue into it) for the point with the
+ * smallest squared distance to pos. The point index goes to *outIdx and the node
+ * index to *outNode (-1 when the best point is in the main list).
+ *
+ * ROM: 0x800B9B64 (516 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outIdx);
 
-/* road_graph_nearest @ 0x800B9B64: mechanically ported by port.py */
+/* road_graph_nearest @ 0x800B9B64 */
 void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outIdx)
 {
     {

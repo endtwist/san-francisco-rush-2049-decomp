@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : path_section_next
- *   ROM addr : 0x800B9338   size: 112 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800B9338.c (byte-matched; lock src/blob/func_800B9338.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/path_section_next.c (see docs/058). */
+/*
+ * path_section_next — returns the next point index on a path.
+ *
+ * For point arg0 on path arg1: when arg0 + 1 equals the path's point count it
+ * returns the anchor section's first point for that path (record 0x80151CE8 +
+ * 80 * the s16 at +2, entry +48); otherwise arg0 + 1.
+ *
+ * ROM: 0x800B9338 (112 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_path_section_next(s16 arg0, s16 arg1);
 
-/* path_section_next @ 0x800B9338: mechanically ported by port.py */
+/* path_section_next @ 0x800B9338 */
 s16 pp_path_section_next(s16 arg0, s16 arg1)
 {
     {

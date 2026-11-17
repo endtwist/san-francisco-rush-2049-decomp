@@ -1,17 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : gate_road_cross_find
- *   ROM addr : 0x800BA61C   size: 424 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800BA61C.c (byte-matched; lock src/blob/func_800BA61C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/gate_road_cross_find.c (see docs/058). */
+/*
+ * gate_road_cross_find — finds the path point where a gate crosses the road.
+ *
+ * arg0 selects an 80-byte gate record at 0x80151CE8 (position +12, +20,
+ * direction +24, +32, radius +36). It walks the closed loop of path points
+ * (0x801407F4, 6 bytes each, count at 0x801407F0), computing the squared
+ * horizontal distance to the gate and which side of the gate's direction each
+ * point is on. It returns the index of the first point that, with its
+ * predecessor, is within the radius and on the other side; if no crossing is
+ * found it returns the index of the nearest point it saw. The best index is
+ * kept in a stack slot of the ROM's 56-byte frame, which the port reproduces.
+ *
+ * ROM: 0x800BA61C (424 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_gate_road_cross_find(s16 arg0);
 
 /* NOTE: gate_road_cross_find.best: ROM stack slot 18(sp) of the 56-byte frame (data/romslots.txt, verified in retail code) */
 
-/* gate_road_cross_find @ 0x800BA61C: mechanically ported by port.py */
+/* gate_road_cross_find @ 0x800BA61C */
 s16 pp_gate_road_cross_find(s16 arg0)
 {
     PP_FRAME(_fp, 72);

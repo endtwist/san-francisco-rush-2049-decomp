@@ -1,20 +1,19 @@
-/* track_collision.h — Rush 2049 per-wheel road/ground query (decompiled).
+/*
+ * track_collision — declarations for the per-wheel road and ground query.
  *
- * The ground/surface system the car physics uses each frame, decompiled 1:1
- * from main-segment code (RAM image /tmp/m64ctl/rdram_race2_true.bin, which is
- * byte-identical to the inflated main module). See docs/044.
+ * The ground system the car physics uses every frame (called from car physics
+ * phase A through 0x800C6AA0). It is not the function at 0x8009DC50, which is a
+ * scene-node flag walk (see track_render.h). The data pointers are read from
+ * RDRAM globals that are set per track when it loads: the grid node table
+ * (0x80124EEC, 20-byte quadtree nodes), the poly-list bytes (0x80152460), the
+ * collision polygons (0x801497F8, 24 bytes: flags, vertex count, s16 3x3
+ * matrix, vertex index offset), the vertex-index bytes (0x80152568), the
+ * vertices (0x8015201C, 8 bytes: s16 x, y, z plus 5:5:5 fractions in 1/32
+ * units) and the road segments (0x80152034, 0x84 bytes, count u16 at
+ * [[0x801526F0]]). The header also defines the car record offsets the wheel
+ * query reads and writes (contact points at +0x244, ground frames at +0x310).
  *
- * NOTE: 0x8009DC50 (named "track_collision" in symbol_addrs.us.txt) is NOT
- * this — it is a scene-node flag walk; see track_render.h. The real ground
- * query is reached from car physics phase A (0x800CF06C) -> 0x800C6AA0.
- *
- * Data (all pointers read from RDRAM globals, set per track at load):
- *   [0x80124EEC] grid node table   (0x14-byte quadtree nodes)
- *   [0x80152460] poly-list bytes    (per-leaf run-length poly index lists)
- *   [0x801497F8] collision polys   (24 bytes: flags, nverts, s16 3x3 mat, vidx off)
- *   [0x80152568] vertex-index bytes (run-length vertex index lists)
- *   [0x8015201C] vertices          (8 bytes: s16 x,y,z + 5:5:5 fractions, 1/32 ft)
- *   [0x80152034] road segments     (0x84 bytes), count u16 at [[0x801526F0]]
+ * ROM: none (C helper)
  */
 #ifndef TRACK_COLLISION_H
 #define TRACK_COLLISION_H
