@@ -1,10 +1,10 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : callback_init
- *   ROM addr : 0x80100D30   size: 44 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/callback_init.c (byte-matched; lock src/blob/callback_init.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/boot/callback_init.c (see docs/058). */
+/*
+ * callback_init — blit callback that points a blit at the image at 0x801146FC.
+ *
+ * Stores 0x801146FC as the blit's image pointer (+4), calls UpdateBlit on it and returns 1.
+ *
+ * ROM: 0x80100D30 (44 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_callback_init(u32 arg0);

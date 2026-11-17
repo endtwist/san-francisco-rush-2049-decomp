@@ -1,18 +1,23 @@
-/* game/boot/boot_vi.c — the game's VI mode / screen geometry setup,
- * hand-ported 1:1 from the ROM disassembly (docs/072).
+/*
+ * boot_vi — the game's VI mode and screen geometry set-up.
  *
- *   0x80001B44 viewport_setup(tvType, modeIndex, width, height)
- *   0x800015F0 vi_mode_build(): a custom OSViMode from the base mode, the
- *              screen geometry and the offsets, into one of two buffers
- *              (0x8002EC00 / 0x8002EC50, current in 0x8002B014), to be set
- *              two retraces later by vi_mode_tick 0x80001D60 (0x8002B010 = 2)
+ * Hand ports. bv_viewport_setup(tvType, modeIndex, width, height) (0x80001B44) and
+ * bv_mode_build (0x800015F0), which builds a custom OSViMode from the base mode, the
+ * screen geometry and the offsets into one of two buffers (0x8002EC00 / 0x8002EC50,
+ * current in 0x8002B014); vi_mode_tick (0x80001D60, in boot_sched.c) sets it two
+ * retraces later (0x8002B010 = 2). Also the time helpers bv_time_enable / bv_time_disable
+ * (gScTimeEnabled 0x8002AFB0), bv_deadline_set (0x800014F0: deadline = now + seconds * fields per
+ * second) and bv_deadline_add (0x8000153C), and an empty function.
+ * Globals: 0x8002AFB4 f32 fields per second, 0x8002AFB8 f32 seconds per field (from 0x8002D4C8
+ * PAL / 0x8002D4CC NTSC), 0x8002EBF8 tvType, 0x8002EBFA mode index, 0x8002EBFC base OSViMode
+ * (0x8002B1B0 + 0x50 * index), 0x8002ECA0..ECA6 base x/y start/end, 0x8002ECA8 / ECAA / ECB0 /
+ * ECB2 offsets (per-tvType table 0x8002AFF8, 8 bytes per entry), 0x8002ECAC / ECAE width and height.
  *
- * Globals: 0x8002AFB4 f32 fields per second, 0x8002AFB8 f32 seconds per
- * field (from 0x8002D4C8 PAL / 0x8002D4CC NTSC), 0x8002EBF8 s16 tvType,
- * 0x8002EBFA s16 mode index, 0x8002EBFC base OSViMode (0x8002B1B0 +
- * 0x50 * index), 0x8002ECA0..ECA6 s16 base x/y start/end, 0x8002ECA8 /
- * ECAA / ECB0 / ECB2 s16 offsets (from the per-tvType table 0x8002AFF8,
- * 8 bytes per entry), 0x8002ECAC / ECAE s16 width / height. */
+ * ROM: 0x80001B44  bv_viewport_setup
+ * ROM: 0x800015F0  bv_mode_build
+ * ROM: 0x800014F0  bv_deadline_set
+ * ROM: 0x8000153C  bv_deadline_add
+ */
 #include "boot.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -126,7 +131,7 @@ void bv_viewport_setup(u32 tv, u32 mode, s32 w, s32 h)
 void bv_time_enable(void)  { pp_st_u32(0x8002AFB0u, 1); }
 void bv_time_disable(void) { pp_st_u32(0x8002AFB0u, 0); }
 /* 0x800013D4, 0x800013EC, 0x800014E8, 0x80001534, 0x80001570, 0x800015AC,
- * 0x800015B4, 0x800015E4: `jr ra` (empty in the ROM; 0x800015DC, also empty, is dead and has no port, docs/141) */
+ * 0x800015B4, 0x800015E4: `jr ra` (empty in the ROM; 0x800015DC, also empty, is dead and has no port) */
 void bv_empty(void) { }
 /* 0x800014F0 (f32 seconds): deadline = now + trunc(seconds * fields/s);
  * 0x8002EBA0 = now */

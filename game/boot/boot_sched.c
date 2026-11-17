@@ -1,27 +1,33 @@
-/* game/boot/boot_sched.c — the game's RCP scheduler (docs/072): the
- * libultra-style "sched" module at 0x80000450..0x80001350, hand-ported 1:1
- * from the ROM disassembly (tools/playable/mdis.py; names after the libultra
- * scheduler the code follows: osCreateScheduler, __scMain, ...; ROM symbol
- * names in brackets).
+/*
+ * boot_sched — the game's RCP scheduler.
  *
- * OSSched (sc) layout as the ROM uses it:
- *   +0x000 u16 retrace message type (1)        +0x020 u16 pre-NMI message type (4)
- *   +0x040 OSMesgQueue interruptQ (buf +0x58, 8) +0x078 cmdQ (buf +0x90, 8)
- *   +0x0B0 OSThread                             +0x260 client list
- *   +0x264 audio list head  +0x268 gfx list head  +0x26C audio tail  +0x270 gfx tail
- *   +0x274 current RSP task +0x278 current RDP task +0x27C frame count +0x280 doAudio
- * OSScTask (t): +0 next, +4 state, +8 flags, +0xC framebuffer, +0x10 OSTask
- *   (+0x10 type), +0x38 / +0x3C RDP output buffer / size pointer (osDpSetNextBuffer),
- *   +0x50 msgQ, +0x54 msg.
- * Globals: 0x8002EB70 s16 gfx tasks in flight (game_loop spins on it),
- *   0x8002AFA4 pending framebuffer, 0x8002AFA8 frame count of the last swap,
- *   0x8002AFA0 last audio task, 0x8002EB78 audio start time (u64),
- *   0x8002EB80 retrace time (u64), 0x8002E8E0 gfx start time (u64),
- *   0x80124F70 RDP time of the last gfx task (low word).
+ * The libultra-style "sched" module at 0x80000450..0x80001350, hand-ported from the ROM,
+ * named after the libultra scheduler it follows (osCreateScheduler, __scMain, ...).
+ * OSSched (sc) layout: +0x000 retrace message type (1), +0x020 pre-NMI message type (4), +0x040
+ * interruptQ (buffer +0x58, 8), +0x078 cmdQ (buffer +0x90, 8), +0x0B0 OSThread, +0x260
+ * client list, +0x264 audio list head, +0x268 gfx list head, +0x26C audio tail, +0x270 gfx
+ * tail, +0x274 current RSP task, +0x278 current RDP task, +0x27C frame count, +0x280 doAudio.
+ * OSScTask (t): +0 next, +4 state, +8 flags, +0xC framebuffer, +0x10 OSTask, +0x38 / +0x3C RDP
+ * output buffer and size pointer, +0x50 msgQ, +0x54 msg.
+ * Globals: 0x8002EB70 gfx tasks in flight (game_loop spins on it), 0x8002AFA4 pending
+ * framebuffer, 0x8002AFA8 frame count of the last swap, 0x8002AFA0 last audio task,
+ * 0x8002EB78 audio start time (u64), 0x8002EB80 retrace time (u64), 0x8002E8E0 gfx start time
+ * (u64), 0x80124F70 RDP time of the last gfx task. Every function keeps the ROM's frame size so
+ * locals passed by address (osRecvMesg message slots) sit where the ROM has them.
  *
- * Every function keeps the ROM's frame (PP_FRAME_ROM, same size) so locals
- * passed by address (osRecvMesg message slots) live where the ROM has them,
- * relative to the thread's stack pointer. */
+ * ROM: 0x80000450  osCreateScheduler
+ * ROM: 0x8000063C  __scMain
+ * ROM: 0x80000880  __scHandleRetrace
+ * ROM: 0x80000950  __scHandleRSP
+ * ROM: 0x80000ACC  __scHandleRDP
+ * ROM: 0x80000BA4  __scTaskReady
+ * ROM: 0x80000C54  __scTaskComplete
+ * ROM: 0x80000D6C  __scAppendList
+ * ROM: 0x80000E20  __scExec
+ * ROM: 0x80000F88  __scYield
+ * ROM: 0x80000FE8  __scSchedule
+ * ROM: 0x80001D60  vi_mode_tick
+ */
 #include "boot.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

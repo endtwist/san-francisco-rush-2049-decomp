@@ -1,18 +1,18 @@
-/* game/boot/boot_overlay.c — overlay-aware dispatch at 0x8038A400 (docs/072).
+/*
+ * boot_overlay — overlay-aware dispatch at 0x8038A400.
  *
- * Two code images share the overlay region: image A (the front end, ROM
- * *(0x8002B020)) and image B (the battle HUD / weapons, *(0x8002B024));
- * inflate_rom loads one or the other (boot_res.c tracks which). The merged
- * registry's overlay entries are all image-B ports (battle lane, docs/068),
- * registered by address only. While image A is resident a call to one of
- * those addresses is front-end code that has no port: it must be a loud
- * stub, never the battle function that happens to share the address.
+ * Two code images share the overlay region: image A (the front end, ROM pointer 0x8002B020)
+ * and image B (the battle HUD and weapons, 0x8002B024); inflate_rom loads one or the other
+ * (boot_res.c tracks which). The merged registry's overlay entries are all image-B ports,
+ * registered by address only. While image A is resident a call to one of those addresses is
+ * front-end code with no port, so it must be a loud stub, never the battle function that
+ * shares the address. boot_overlay_install wraps every hand or registry entry in the overlay
+ * range: the wrapper runs the original only while image B is resident and otherwise reports
+ * the call as unported (counted). Image-A ports are added the same way with image 1
+ * (boot_overlay_add).
  *
- * boot_overlay_install() wraps every hand / registry entry in the overlay
- * range: the wrapper runs the original only while image B is resident and
- * reports the call as unported (pp_unported_call -> stub sink, counted)
- * otherwise. Image-A ports, when they exist, are added the same way with
- * image 1 (boot_overlay_add). */
+ * ROM: none (C helper)
+ */
 #include "boot.h"
 #include "runtime/shims/pp_shims.h"   /* pp_shim_table: the production fallback's shim tier (boot_list_ports) */
 #include <stdio.h>
@@ -62,7 +62,7 @@ static OvlEntry *get_ovl(u32 addr, const PPPortInfo *like)
 }
 
 /* image: 1 front end (A), 2 battle (B); src: where the port was registered (shipped-port
- * audit, docs/126: boot_list_ports) */
+ * audit: boot_list_ports) */
 static void ovl_add(const PPPortInfo *p, int image, const char *src)
 {
     OvlEntry *e = get_ovl(p->addr, p);
@@ -108,7 +108,7 @@ void boot_overlay_install(void)
         if (pp_registry[i]->addr >= OVL_LO && pp_registry[i]->addr < OVL_HI && !pp_lookup_hand(pp_registry[i]->addr))
             found[n++] = pp_registry[i];
     /* origin 'A': an image-A (front-end) port registered through the global
-     * hand table (lane fe10, game/frontend/fe10_adapters.c, docs/076);
+     * hand table (lane fe10, game/frontend/fe10_adapters.c);
      * every other overlay-range entry is an image-B port */
     for (int i = 0; i < n; i++) {
         char b[160];
@@ -119,7 +119,7 @@ void boot_overlay_install(void)
     }
 }
 
-/* ---- shipped-port audit (docs/126) -------------------------------------------
+/* ---- shipped-port audit -------------------------------------------
  * Every ROM address production can dispatch to C code, as pp_call resolves it now
  * (hand table first, then the merged registry, then the shim table of the production
  * fallback), with the implementation's name and where it was registered. Overlay-range

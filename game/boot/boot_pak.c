@@ -1,33 +1,23 @@
-/* game/boot/boot_pak.c — the accessory slot of each N64 controller as the
- * host provides it: a Controller Pak (32 KB of battery-backed SRAM, kept in an
- * image file), a Rumble Pak (a motor), or nothing (docs/111).
+/*
+ * boot_pak — the accessory slot of each N64 controller as the host provides it.
  *
- * This is HARDWARE, like the PIF model in boot_os.c that calls it: the game's
- * own libultra code (boot_pfs.c, the osPfs and osMotor library hand-ported
- * from the ROM) talks to it with the joybus accessory commands, exactly as on
- * the N64:
- *   status (0x00 / 0xFF)  byte 3 of the answer: 0x01 accessory inserted
- *                         (| 0x02 once after the accessory changed), 0x02 none
- *                         (the value boot_os.c always answered before docs/111)
- *   read   0x02 {cmd, addr hi, addr lo | addr CRC}      -> 32 data bytes + data CRC
- *   write  0x03 {cmd, addr hi, addr lo | addr CRC, 32 bytes} -> data CRC
- * Address map (the accessory decodes A15..A5; a 32-byte block per command):
- *   Controller Pak  0x0000-0x7FFF SRAM; 0x8000+ reads 0, writes are ignored (no
- *                   bank switching: libultra's ID repair then finds one bank)
- *   Rumble Pak      0x8000-0x8FFF reads 0x80 (the identification osMotorInit
- *                   checks), other reads 0; a write to 0xC000-0xCFFF sets the
- *                   motor (data byte 0 nonzero = on)
- * Data CRC: the accessory's CRC-8 (polynomial 0x85) over the 32 bytes, the one
- * libultra's __osContDataCrc 0x8000FAC0 computes on its side.
+ * A Controller Pak (32 KB of battery-backed SRAM kept in an image file), a Rumble Pak (a
+ * motor) or nothing. This is hardware, like the PIF model in boot_os.c that calls it: the
+ * game's own libultra code (boot_pfs.c) talks to it with the joybus accessory commands.
+ * Status (0x00 / 0xFF): byte 3 of the answer is 0x01 for an inserted accessory (| 0x02 once
+ * after it changed) and 0x02 for none. Read 0x02 {cmd, addr hi, addr lo | addr CRC} returns 32
+ * data bytes and the data CRC; write 0x03 returns the data CRC. The accessory decodes
+ * A15..A5, one 32-byte block per command. Controller Pak: 0x0000-0x7FFF SRAM; 0x8000 and up
+ * reads 0 and ignores writes (no bank switching). Rumble Pak: 0x8000-0x8FFF reads 0x80 (the
+ * identification osMotorInit checks), other reads 0; a write to 0xC000-0xCFFF sets the motor
+ * (data byte 0 nonzero is on). The data CRC is the accessory's CRC-8 (polynomial 0x85) over
+ * the 32 bytes. Without an accessory boot_pak_joybus answers 0 and the PIF model flags the
+ * command as unanswered (rx |= 0x80). A pak image is the raw 32 KB SRAM (the layout
+ * mupen64plus .mpk files use). A missing file is created blank and formatted as a new pak
+ * leaves the factory; every block write goes through to the file at once.
  *
- * Without an accessory nothing changes: boot_pak_joybus answers 0 and the PIF
- * model keeps flagging the command as unanswered (rx |= 0x80).
- *
- * A Controller Pak image is the raw 32 KB SRAM (the layout mupen64plus .mpk
- * files use per pak). A missing file is created blank and formatted the way a
- * new pak leaves the factory (libultra ID blocks, empty inode tables and
- * directory): hardware state, nothing from the ROM. Every block write goes
- * through to the file at once, so a quit or crash loses nothing. */
+ * ROM: none (C helper)
+ */
 #define _XOPEN_SOURCE 700
 #include "boot.h"
 #include <pthread.h>

@@ -1,28 +1,20 @@
-/* game/boot/boot_res.c — the cartridge, as the single resources folder
- * serves it (docs/074; docs/056 sec. 9 "standalone, no ROM, no snapshots").
+/*
+ * boot_res — the cartridge, as the single resources folder serves it.
  *
- * Every cartridge access of the booted game resolves through the v2 manifest
- * <resources>/data/MANIFEST.txt (game/core gc_res_*, written by the
- * development-only extractor tools/standalone/extract.py) to a NAMED file:
+ * Every cartridge access of the booted game resolves through the manifest
+ * <resources>/data/MANIFEST.txt (gc_res_* in core) to a named file. Power-on (the IPL3 copy of
+ * cartridge 0x1000..) loads the boot segment's data sections (code/boot/<name>.bin) at their
+ * addresses. inflate_rom 0x80006814 of a code image loads that image's data sections
+ * (code/<image>/<name>.bin) and zeroes its code ranges (code is not shipped); of a resource
+ * (and the LZSS decoder 0x80004AFC) it loads the decoded res/NNN_<label>.bin. PI DMA
+ * (osPiStartDma) and osPiReadIo read raw resources (for example the MusyX sample bank res/009)
+ * and boot data sections. No ROM image is opened. A request the manifest does not serve is a
+ * loud fatal naming the range. Development builds that link the mipsi interpreter execute
+ * unported ROM code from the mirror and so need the code bytes: only there are the code
+ * images read from the ROM file on top of the manifest data, every such read logged ROM-IMAGE.
  *
- *   power-on (IPL3 copy of cartridge 0x1000..)  the boot segment's data sections
- *                                               (code/boot/<name>.bin) at their addresses
- *   inflate_rom 0x80006814 of a code image      the image's data sections
- *                                               (code/<image>/<name>.bin); its code ranges
- *                                               are zeroed (code is not shipped)
- *   inflate_rom / LZSS 0x80004AFC of a resource res/NNN_<label>.bin (decoded)
- *   PI DMA (osPiStartDma) / osPiReadIo          raw resources (e.g. the MusyX sample
- *                                               bank res/009) and boot data sections
- *
- * No ROM image is opened. A request the manifest does not serve is a LOUD
- * fatal naming the range (callers in boot_os.c / boot_spine.c). Nothing
- * ROM-derived is compiled here.
- *
- * Development builds that link the mipsi interpreter (tools/playable/run
- * --discover, tools/gate/standalone.sh --discover) execute unported ROM code
- * from the mirror and so need the code bytes: there (only), the code images
- * come from the ROM file ($GC_ROM / the repo's .z64) on top of the manifest
- * data, every such read logged ROM-IMAGE (docs/074 sec. 6). */
+ * ROM: none (C helper)
+ */
 #include "boot.h"
 #ifndef _WIN32
 #include <dlfcn.h>
@@ -114,7 +106,7 @@ static void guard_sections(const char *image, u32 vram, u32 dst)
  * dump has them: osTvType 1 NTSC, osRomBase 0xB0000000, osMemSize 8 MB with
  * the Expansion Pak; osResetType 0 cold, osCicId / osVersion 0 as the
  * emulator leaves them). RDRAM is otherwise zero (emulator power-on).
- * Served: the boot segment's data sections. Not modelled (docs/074 sec. 4):
+ * Served: the boot segment's data sections. Not modelled:
  * the code bytes, and the rest of the 1 MB copy past the segment, which the
  * entry 0x80000400 zeroes (boot bss 0x8002E8E0..0x80086A50) or the game
  * image overwrites (0x80086A50..) before anything runs. */
