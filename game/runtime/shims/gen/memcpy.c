@@ -1,9 +1,10 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : memcpy   (libc memcpy (byte loop))
- *   ROM addr : 0x80007C68   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_8800.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * memcpy — C library memcpy.
+ *
+ * Host copy of the byte-matched C, running on the RDRAM mirror, for the routine at 0x80007C68.
+ *
+ * ROM: 0x80007C68  memcpy (libc)
+ */
 #include "pp_rt.h"
 
 u32 pp_memcpy(u32 s1, u32 s2, u32 n);

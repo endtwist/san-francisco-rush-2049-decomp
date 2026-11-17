@@ -1,9 +1,11 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : guMtxIdent   (libultra guMtxIdent)
- *   ROM addr : 0x8000941C   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_9de0.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * guMtxIdent — libultra guMtxIdent: sets a fixed-point Mtx to the identity.
+ *
+ * Host copy of the byte-matched C, running on the RDRAM mirror, for the routine at 0x8000941C.
+ * It builds the identity in floats and converts each entry to 16.16 fixed point (scaled by 65536) inline.
+ *
+ * ROM: 0x8000941C  guMtxIdent (libultra)
+ */
 #include "pp_rt.h"
 
 static void pp_guMtxF2L(u32 mf, u32 m);

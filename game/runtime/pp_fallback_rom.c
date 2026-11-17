@@ -1,9 +1,13 @@
-/* game/runtime/pp_fallback_rom.c — VALIDATION-build fallback for
- * pp_call to an address with no C port (or pp_prefer_ports == 0): run the
- * ORIGINAL ROM code in the mipsi interpreter, on the same memory (gc_rdram ==
- * mipsi_mem), with an o32 argument setup. This is what lets the oracle diff
- * one ported function against the ROM while its callees are still ROM code.
- * Never linked into the production build (pp_fallback_stub.c is). */
+/*
+ * pp_fallback_rom — validation-build fallback for a call to an address with no C port.
+ *
+ * pp_unported_call runs the original ROM code in the mipsi interpreter on the same memory
+ * (gc_rdram is mipsi_mem), with an o32 argument setup. That lets the oracle diff one ported
+ * function against the ROM while its callees are still ROM code. Never linked into the
+ * production build; pp_fallback_stub.c is linked there instead.
+ *
+ * ROM: none (C helper)
+ */
 #include "pp_rt.h"
 #include "mipsi.h"
 #include <setjmp.h>
@@ -58,7 +62,7 @@ static u32 rom_frame_of(u32 addr)
     return 0;
 }
 
-/* Stack pointer of a ROM callee (docs/071 sec. 5) -- the ROM's own, not a gap.
+/* Stack pointer of a ROM callee -- the ROM's own, not a gap.
  *   1. the innermost live shadow frame is ROM-exact (PP_FRAME_ROM, pp_sp ==
  *      pp_frame_rom_sp): its bottom is the ROM caller's sp with the o32
  *      outgoing-argument area free -> pp_sp exactly, as on the N64;

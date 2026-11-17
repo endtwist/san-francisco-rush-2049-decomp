@@ -1,9 +1,10 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : memset   (libc memset)
- *   ROM addr : 0x80002790   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_3390.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * memset — C library memset.
+ *
+ * Host copy of the byte-matched C, running on the RDRAM mirror, for the routine at 0x80002790.
+ *
+ * ROM: 0x80002790  memset (libc)
+ */
 #include "pp_rt.h"
 
 u32 pp_memset(u32 dest, s32 c, u32 n);

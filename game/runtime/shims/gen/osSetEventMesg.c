@@ -1,9 +1,12 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : osSetEventMesgAlt   (really osSetEventMesg (libultra 2.0, PRENMI))
- *   ROM addr : 0x80006E10   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_7a10.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * osSetEventMesg — libultra osSetEventMesg: registers a message queue and message for a hardware event.
+ *
+ * With interrupts disabled it stores the queue and message in the event table at 0x80036710
+ * (8 bytes per event) and has a special case for event 14. Host copy of the byte-matched C,
+ * running on the RDRAM mirror, for the routine at 0x80006E10.
+ *
+ * ROM: 0x80006E10  osSetEventMesg (libultra)
+ */
 #include "pp_rt.h"
 
 void pp_osSetEventMesg(u32 event, u32 mq, u32 msg);

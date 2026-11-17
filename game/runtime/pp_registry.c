@@ -1,24 +1,18 @@
-/* game/runtime/pp_registry.c — pp_call dispatch for ported functions
- * (docs/058). Shared by the validation and the production build; the only
- * difference between them is which pp_unported_call() is linked:
- *   pp_fallback_rom.c  (validation): unported callee runs as ROM code in mipsi
- *   pp_fallback_stub.c (production): unported callee is a LOUD stub
+/*
+ * pp_registry — pp_call dispatch for the ported functions.
  *
- * Production (docs/071): the table is the merged registry_prod.c (wave 1 +
- * wave 2, tools/port/merge.py) and pp_rt_init() / the first pp_call install
- * the hand adapters (pp_registry_init_hook -> pp_hand_install).
+ * Shared by the validation and production builds; they differ only in which pp_unported_call is
+ * linked (pp_fallback_rom.c runs the ROM in mipsi, pp_fallback_stub.c is a loud stub). The
+ * production table is registry_prod.c, and pp_rt_init() or the first pp_call installs the hand
+ * adapters (pp_registry_init_hook -> pp_hand_install). Dispatch order for pp_call(addr, ...)
+ * when pp_prefer_ports: the hand-port adapter (if installed and pp_use_hand); then the
+ * override or generated port from the registry table (one of the two per address); then
+ * pp_unported_call. Every thunk receives PP_MAXARGS PPArgs, zero-filled past the caller's
+ * count, and the caller's count in pp_cur_nargs. Ports in the overlay range
+ * (0x8038A400..0x803BB380) dispatch through pp_ovl_dispatch: they are the function at their
+ * address only while their code image is resident (game flags 0x8011ED00 / 0x8011ED04).
  *
- * Dispatch order for pp_call(addr, ...), when pp_prefer_ports:
- *   1. hand-port adapter (hand/hand_adapters.c, if pp_hand_install()ed and
- *      pp_use_hand)
- *   2. override (overrides/NAME.c) or generated port (gen/) — the registry
- *      table gen/registry.c holds exactly one of the two per address
- *   3. pp_unported_call()
- * Every thunk receives PP_MAXARGS PPArgs (zero-filled past the caller's n) and
- * the caller's count in pp_cur_nargs (docs/073 sec. 5). Overlay-range ports
- * (0x8038A400..0x803BB380) dispatch through pp_ovl_dispatch(): they are the
- * function at their address only while their code image is resident (game
- * flags 0x8011ED00 / 0x8011ED04), docs/073 sec. 1.
+ * ROM: none (C helper)
  */
 #include "pp_rt.h"
 #include <setjmp.h>
@@ -131,7 +125,7 @@ PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
     pp_call_nargs = -1;
     PPRet r = p->fn(args);
     pp_sp = ssp;     /* a port leaves pp_sp as it found it (no-op for balanced frames); releases the
-                      * stack scratch of battle entries (bx_scratch_alloc under BX_ON_PP, batch 14) */
+                      * stack scratch of battle entries (bx_scratch_alloc under BX_ON_PP) */
     pp_cur_port = sv;
     pp_cur_entry_sp = se;
     pp_frame_top = st;
@@ -141,7 +135,7 @@ PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
 }
 void pp_port_reset(void) { pp_cur_port = NULL; pp_cur_entry_sp = 0; pp_frame_top = 0; pp_frame_rom_sp = 0; pp_cur_nargs = 0; pp_call_nargs = -1; }
 
-/* ---- overlay-aware dispatch (pp_rt.h, docs/073 sec. 1) -------------------- */
+/* ---- overlay-aware dispatch (pp_rt.h) -------------------- */
 int pp_ovl_resident(void)
 {
     int a = pp_ld_s8(PP_OVL_FLAG_A) != 0, b = pp_ld_s8(PP_OVL_FLAG_B) != 0;

@@ -1,9 +1,15 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : update_viewport   (VI viewport offset + display_update (OSViMode on the mirror))
- *   ROM addr : 0x80001F2C   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_21f0.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * update_viewport — moves the VI viewport by an offset and rebuilds the VI mode.
+ *
+ * Adds the offset (x, y) to the viewport rectangle and, when the new edges stay inside the
+ * per-TV-type limits (table at 0x8002AFC8), stores the new offsets (0x8002ECB0, 0x8002ECB2); then
+ * runs the file-private copy of the VI mode builder (ROM 0x800015F0), which writes a custom OSViMode
+ * (80 bytes) into one of two buffers at 0x8002EC00 and flips 0x8002B014 to it, applying the screen
+ * geometry, the x and y scale and the field origins, and sets the pending-change counter 0x8002B010 to 2.
+ *
+ * ROM: 0x80001F2C  update_viewport
+ * ROM: 0x800015F0  vi_mode_build
+ */
 #include "pp_rt.h"
 
 static void pp_vi_mode_build(void);

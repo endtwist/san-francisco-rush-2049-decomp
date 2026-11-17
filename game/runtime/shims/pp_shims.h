@@ -1,21 +1,19 @@
-/* game/runtime/shims/pp_shims.h — host shims for the static-image callees
- * (libc / libm / libultra / scheduler) of the ported library (docs/060).
+/*
+ * pp_shims — host shims for the boot-segment callees (libc, libm, libultra, scheduler).
  *
- * Every entry is keyed by the callee's ROM address, exactly like the port
- * registry, and is reached from generated code through pp_call() ->
- * registry miss -> pp_unported_call() (production: shims/pp_shim_fallback.c)
- * -> pp_shim_lookup(). Classes:
- *   'a'  N64-exact shim on the RDRAM mirror (generated from byte-matched C by
- *        gen_shims.py, or handwritten from the disassembly); validated
- *        against the ROM routine in mipsi by shim_oracle.c
- *   'b'  bound to a game/core host service (PI DMA from extracted files,
- *        cache no-ops); the N64-visible part (descriptor fields, completion
- *        message) is on the mirror with ROM semantics
- *   'h'  hardware-only: documented loud no-op (COP0/MI interrupt masks, SI
- *        controller/pak, thread context switch). Never silent: the first call
- *        per address prints a "STUB: ... hardware-only" line and is counted.
- * An address that is not in the table stays a LOUD unported stub
- * (rt/pp_fallback_stub.c) — counted in pp_shim_unported_calls. */
+ * Every entry is keyed by the callee's ROM address, like the port registry, and is reached from
+ * generated code through pp_call, a registry miss, pp_unported_call (shims/pp_shim_fallback.c) and
+ * pp_shim_lookup. Classes: 'a' is an N64-exact shim on the RDRAM mirror (generated from
+ * byte-matched C or handwritten from the disassembly) checked against the ROM routine by
+ * shim_oracle.c; 'b' is bound to a core host service (PI DMA from extracted files, cache no-ops)
+ * with the N64-visible part (descriptor fields, completion message) on the mirror with ROM
+ * semantics; 'h' is hardware-only: a documented loud no-op (COP0 and MI interrupt masks, SI
+ * controller and pak, thread context switch), reported on the first call per address and counted.
+ * An address that is not in the table stays a loud unported stub, counted in
+ * pp_shim_unported_calls.
+ *
+ * ROM: none (C helper)
+ */
 #ifndef PP_SHIMS_H
 #define PP_SHIMS_H
 #include "pp_rt.h"
@@ -82,7 +80,7 @@ s32 pp_shim_post_event(u32 e);
 
 /* handwritten 'a' shims, callable directly */
 void pp_shim_bzero(u32 p, s32 n);
-u32  pp_shim_bcopy(u32 src, u32 dst, s32 n);   /* ROM 0x8000D2B0, returns dst (batch 14, docs/105) */
+u32  pp_shim_bcopy(u32 src, u32 dst, s32 n);   /* ROM 0x8000D2B0, returns dst */
 s32  pp_shim_bcmp(u32 a, u32 b, s32 n);        /* ROM 0x8000F8D0: 0 equal, 1 differ */
 s32  pp_shim_isinf(f64 x);   /* ROM 0x80002BF0: 1 iff exponent all-ones AND mantissa != 0 */
 s32  pp_shim_isnan(f64 x);   /* ROM 0x80002C60: 1 iff exponent all-ones AND mantissa == 0 */

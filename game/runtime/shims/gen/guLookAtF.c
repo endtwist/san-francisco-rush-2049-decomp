@@ -1,9 +1,11 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : guLookAtF   (libultra guLookAtF)
- *   ROM addr : 0x80008EB0   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_9ab0.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * guLookAtF — libultra guLookAtF: builds a look-at (viewing) matrix as floats.
+ *
+ * Host copy of the byte-matched C, running on the RDRAM mirror, for the boot-segment routine at
+ * 0x80008EB0. It is reached through the shim table when the ROM routine is called.
+ *
+ * ROM: 0x80008EB0  guLookAtF (libultra)
+ */
 #include "pp_rt.h"
 
 void pp_guLookAtF(u32 mf, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp);

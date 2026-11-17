@@ -1,22 +1,16 @@
-/* game/runtime/mipsi.[ch]: verbatim copy of game/physics/test/mipsi.[ch]
- * (validation-only; never linked into the production ported library).
+/*
+ * mipsi — interface of the R4300 user-mode interpreter (validation only).
  *
- * mipsi — minimal R4300 (MIPS III) user-mode interpreter used ONLY as a
- * validation oracle. Copied from game/battle/test/mipsi.[ch] (battle
- * workstream) into game/physics/test for the physics oracle; local
- * change: mipsi_wlo/mipsi_whi record the RDRAM range written (so the oracle
- * can prove the ROM code wrote nothing outside the compared window).
+ * It executes the original ROM code resident in a real RDRAM dump (main image at 0x80086A50,
+ * image B at 0x8038A400) so a ported C function can be diffed against the original on the
+ * same start state. Memory model: one flat big-endian byte array shared with the C side;
+ * KSEG0 and KSEG1 addresses map to physical (addr & 0x1FFFFFFF). Physical 0x00000000-0x007FFFFF
+ * is the 8 MB RDRAM dump, 0x00800000-0x0083FFFF is oracle scratch (stack and argument
+ * buffers, never compared), and anything else (MMIO) reads 0 with its writes dropped and
+ * counted. mipsi_wlo / mipsi_whi record the RDRAM range written, so the oracle can show the ROM
+ * code wrote nothing outside the compared window. Never linked into the production library.
  *
- * It executes the ORIGINAL ROM machine code that is resident in a real
- * RDRAM dump (main @0x80086A50 + image B @0x8038A400), so a decompiled C
- * function can be diffed against the original on the same start state.
- * It is NOT part of the shipped recomp (the recomp never emulates).
- *
- * Memory model: one flat big-endian byte array shared with the C side
- * (bx_mem in battle_mem.h). KSEG0/KSEG1 addresses map to phys & 0x1FFFFFFF.
- * Physical 0x00000000-0x007FFFFF = RDRAM (8 MB dump), 0x00800000-0x0083FFFF
- * = oracle scratch (stack + arg buffers, never compared). Anything else
- * (MMIO) reads 0 and writes are dropped and counted.
+ * ROM: none (C helper)
  */
 #ifndef MIPSI_H
 #define MIPSI_H
@@ -65,21 +59,21 @@ int mipsi_call(MipsCpu *cpu, uint32_t addr, uint64_t budget);
 
 uint32_t mipsi_phys(uint32_t vaddr, int *ok);
 
-/* docs/059 additions (all default off / NULL):
+/* additions (all default off / NULL):
  * data observers (instruction fetches are not reported): phys address, width,
  * fp = 1 (lwc1) / 2 (ldc1) / 0; mipsi_mmio_n counts KSEG1 accesses (MMIO is
  * silent in mipsi but faults in the C mirror). */
 extern void (*mipsi_rd_hook)(uint32_t phys, int sz, int fp);
 extern void (*mipsi_wr_hook)(uint32_t phys, int sz);
 extern unsigned long mipsi_mmio_n;
-/* KSEG1 store observer: virtual address, width (1/2/4), value (batch 16 lane A, docs/119) */
+/* KSEG1 store observer: virtual address, width (1/2/4), value */
 extern void (*mipsi_mmio_wr_hook)(uint32_t vaddr, int sz, uint32_t v);
 /* ROM-side coverage of one PC range [mipsi_cov_lo, mipsi_cov_lo + mipsi_cov_n):
  * mipsi_cov[(pc - lo) / 4] |= 1 executed, |= 2 branch taken, |= 4 branch not
  * taken (any branch/jump; the oracle counts only conditional ones). */
 extern uint8_t *mipsi_cov;
 extern uint32_t mipsi_cov_lo, mipsi_cov_n;
-/* per-case C-side watchdog (mipsi.c, docs/059 sec. 15): env PP_CASE_SECONDS
+/* per-case C-side watchdog (mipsi.c): env PP_CASE_SECONDS
  * (CPU seconds per armed C run, default 60, 0 = off); installed by the first
  * mipsi_call; mipsi_wd_fired counts the C runs it failed. */
 void mipsi_watchdog_install(void);

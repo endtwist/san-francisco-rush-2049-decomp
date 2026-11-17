@@ -1,9 +1,15 @@
-/* mipsi — R4300 user-mode interpreter (validation oracle only). See mipsi.h.
- * Copy of game/battle/test/mipsi.c + RDRAM write-range tracking, plus
- * (docs/059, promoted from coverage/2's mipsi2): optional data read/write
- * observers mipsi_rd_hook / mipsi_wr_hook, a KSEG1 access counter
- * mipsi_mmio_n, and ROM-side coverage (mipsi_cov*: per-instruction executed /
- * branch-taken / branch-not-taken bits for one PC range). All default off. */
+/*
+ * mipsi — R4300 (MIPS III) user-mode interpreter, used only as a validation oracle.
+ *
+ * Runs the original ROM machine code resident in an RDRAM dump on the same flat big-endian
+ * memory the C side uses. Besides the interpreter it tracks the RDRAM range written, offers
+ * optional data read and write observers (mipsi_rd_hook / mipsi_wr_hook), counts KSEG1
+ * accesses (mipsi_mmio_n), and records ROM-side coverage (mipsi_cov*: per-instruction executed,
+ * branch-taken and branch-not-taken bits for one PC range). All of that is off by default.
+ * Never linked into the production build.
+ *
+ * ROM: none (C helper)
+ */
 #include "mipsi.h"
 #include <math.h>
 #include <stdio.h>
@@ -95,7 +101,7 @@ static uint32_t rd8(MipsCpu *c, uint32_t a) { uint32_t p; if (!addr_ok(c, a, &p)
  * at a misaligned address raise Address
  * Error; such a state is not one the game survives -> REF fault (INVALID), not
  * a silently-working access the C port would then be compared against
- * (docs/059 sec. 8). lwl/lwr/swl/swr call rd32/wr32 with the aligned word. */
+ *. lwl/lwr/swl/swr call rd32/wr32 with the aligned word. */
 #define MISALIGNED(c, a, m) ((a) & (m) ? (fault((c), "address error (misaligned 0x%08X) at pc 0x%08X", (a), (c)->pc), 1) : 0)
 static uint32_t rd16(MipsCpu *c, uint32_t a)
 {
@@ -117,7 +123,7 @@ static uint32_t rd32(MipsCpu *c, uint32_t a)
            (uint32_t)mipsi_mem[p + 2] << 8 | mipsi_mem[p + 3];
 }
 void (*mipsi_wr_hook)(uint32_t phys, int sz);
-/* KSEG1 (MMIO) store observer (batch 16 lane A, docs/119): virtual address, width, value; NULL = off */
+/* KSEG1 (MMIO) store observer: virtual address, width, value; NULL = off */
 void (*mipsi_mmio_wr_hook)(uint32_t vaddr, int sz, uint32_t v);
 #define MMIOW(a, n, v) do { if (mipsi_mmio_wr_hook && (a) >= 0xA0000000u && (a) < 0xC0000000u) mipsi_mmio_wr_hook((a), (n), (v)); } while (0)
 static void wr8(MipsCpu *c, uint32_t a, uint32_t v)
@@ -181,7 +187,7 @@ static int32_t round_mode(MipsCpu *c, double v, int mode)
      * ROM e.g. 0x800F5DF0) assumes IRIX, whose kernel emulates the trapped
      * conversion and sets the V flag; on the N64 that arm is never reached
      * alive. So such a state is not one the game survives: REF faults
-     * (INVALID, no evidence), as for misaligned accesses (docs/059 sec. 12).
+     * (INVALID, no evidence), as for misaligned accesses.
      * The C side does the same (pp_f2i_* in pp_rt.h fault). */
     if (!(r >= -2147483648.0 && r <= 2147483647.0)) {
         c->fcr31 |= 0x00020000u;
@@ -470,7 +476,7 @@ static void step(MipsCpu *c, uint32_t *npc_p, int *in_delay, uint32_t *delay_tar
     *npc_p = npc;
 }
 
-/* ---- per-case watchdog of the C side (docs/059 sec. 15) -------------------
+/* ---- per-case watchdog of the C side -------------------
  * The ROM side is bounded by mipsi_call's instruction budget; the C side of a
  * differential (a port, a hand port, a mutant) is not. Every validation driver
  * that links this file arms `pp_fault_jmp` (pp_registry.c) around its C run and
@@ -580,7 +586,7 @@ out:
     return c->fault ? -1 : 0;
 }
 
-/* batch 16 (docs/109 sec. 3): the ROM coverage of a run that FAULTED is not evidence (the oracle marks the line
+/* the ROM coverage of a run that FAULTED is not evidence (the oracle marks the line
  * INVALID and compares nothing), so a run records into a private buffer that is OR-ed into mipsi_cov only when it
  * returned normally or was stopped on purpose by a hook (fault 2, the oracles' stop=ADDR:N). */
 int mipsi_call(MipsCpu *c, uint32_t addr, uint64_t budget)

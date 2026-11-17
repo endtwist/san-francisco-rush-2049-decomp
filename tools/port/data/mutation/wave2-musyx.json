@@ -934,7 +934,7 @@
 "sites_executed": 1,
 "sites_total": 1,
 "src": "game/libultra/dcache_create_dirty_range.c",
-"src_sha": "a8cb4b3e07c181be1d9ba917f139c85eb458b261e3e40a65071de87838eb8dec"
+"src_sha": "1ec7e9672768b57e10911910c14f690c1e52b62c5997e243f33f5d702734e46c"
 },
 "engine_sound_sync": {
 "code_lines": 78,
@@ -2553,7 +2553,7 @@
 "sites_executed": 7,
 "sites_total": 7,
 "src": "game/libultra/osAiSetFrequency.c",
-"src_sha": "e8f10ed96ceff38c894d294ede16db01644856f684cb8c9463c1d202eca6c5a9"
+"src_sha": "84c47e98189a201a71ee98758a8dc1024af07889d2016b0a7f80ed17690d49ca"
 },
 "profile_option_set": {
 "code_lines": 49,

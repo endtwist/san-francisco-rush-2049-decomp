@@ -96,7 +96,7 @@
 "sites_executed": 34,
 "sites_total": 34,
 "src": "game/battle/battle_round_text_draw.c",
-"src_sha": "7c16c5dbb4f393edf3c3f64ae44e087585bb0744848a7819d830525624a57ed4"
+"src_sha": "d0465017a828b99bdece5fc4406d77fd9c8357e1a19f9a644d868d87634d0076"
 },
 "car_sounds_start": {
 "code_lines": 40,
@@ -647,7 +647,7 @@
 "sites_executed": 54,
 "sites_total": 54,
 "src": "game/race/place_cars_in_order.c",
-"src_sha": "fcdf91ee35ebfc8d7e92c7e33627f86125df990b4cf56280ffb3a9a1641f245f"
+"src_sha": "b89944b04d75b0cf3af34ac5b9227152468777d01d887e62aef451d8e37799d3"
 },
 "postrace_screen_draw": {
 "code_lines": 103,

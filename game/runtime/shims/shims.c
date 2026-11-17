@@ -1,12 +1,18 @@
-/* game/runtime/shims/shims.c — handwritten shims + the shim table (docs/060).
+/*
+ * shims — handwritten shims and the shim table.
  *
- * Generated shims (byte-matched C, gen/NAME.c) are only listed here. The
- * handwritten ones are 1:1 from the ROM disassembly (SFRush2049-decomp
- * asm/us/nonmatchings/rom/..., READ-ONLY) because their C is not
- * byte-matched (bzero, viUpdateTime, viGetTimeToDeadline) or because the
- * matched C would spin on a thread primitive the host does not have (the
- * message-queue trio) or is hardware access. Each has its ROM address and
- * validation in docs/060 and shim_oracle.c. */
+ * The generated shims (gen/) are only listed here. The handwritten ones are 1:1 from the ROM
+ * disassembly, because their C is not byte-matched (bzero, viUpdateTime, viGetTimeToDeadline),
+ * because the matched C would spin on a thread primitive the host does not have (the message
+ * queue trio), or because they are hardware access. They include bzero (0x80008590), bcopy
+ * (0x8000D2B0), bcmp (0x8000F8D0), __isinf / __isnan (0x80002BF0 / 0x80002C60), sprintf
+ * (0x80004990), __sinf / __cosf (0x80008730 / 0x800088F0, into game/physics), sqrtf (0x8000E3C0),
+ * viUpdateTime (0x800013F4), viGetTimeToDeadline (0x80001578), osCreateMesgQueue (0x80006A00),
+ * the message queue functions (0x800075E0, 0x80007440, osRecvMesg 0x80007270),
+ * osVirtualToPhysical (0x8000D5C0), osPiStartDma (0x80008630) and __osSpGetStatus (0x8000D2A0).
+ *
+ * ROM: none (C helper)
+ */
 #include "pp_shims.h"
 #include <stdio.h>
 #include <math.h>
@@ -44,7 +50,7 @@ void pp_shim_bzero(u32 p, s32 n)
     pp_zero(p, (u32)n);
 }
 
-/* bcopy 0x8000D2B0 (src, dst, n) -> dst (batch 14, docs/105): n == 0 or src == dst: nothing. The ROM copies
+/* bcopy 0x8000D2B0 (src, dst, n) -> dst: n == 0 or src == dst: nothing. The ROM copies
  * forward when dst < src or dst >= src + n (signed compares of the virtual addresses: `slt`, `add`), else backward
  * from the end; the forward copy uses byte / halfword / word blocks when src and dst share their alignment, which
  * never reads a byte it has already overwritten (dst < src), so every path leaves the bytes a byte-wise copy in the
@@ -120,7 +126,7 @@ static PPRet t_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc
 static PPRet t_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_cosf(a[0].v.f); return r; }
 /* libm sqrtf 0x8000E3C0: the ROM body is `jr ra; sqrt.s f0, f12` (16 bytes incl. 2 nops), one
  * IEEE single-precision square root. Callers: s3d_emitter_calc (wave2/musyx override pp_call) and
- * inline jal sites in the game image (core12, docs/088). */
+ * inline jal sites in the game image (core12). */
 static PPRet t_sqrtf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = sqrtf(a[0].v.f); return r; }
 
 /* ======================================================================
@@ -269,7 +275,7 @@ u32 pp_shim_osVirtualToPhysical(u32 a)
  * piHandle = 0). The ROM then queues mb to the PI manager thread, which DMAs
  * and finally does osSendMesg(mb->retQueue, mb, NOBLOCK). Host binding: the
  * DMA runs synchronously through core (gc_pi_dma_to_rdram: mapped extracted
- * files, else the resources manifest by name (docs/074); a development tool's
+ * files, else the resources manifest by name; a development tool's
  * loaded ROM image only as a counted last resort; unresolved ranges abort loudly) and the
  * completion message is posted to retQueue immediately; the PI manager's
  * command queue is not touched (no PI thread). */
@@ -287,7 +293,7 @@ s32 pp_shim_osPiStartDma(u32 mb, s32 pri, s32 dir, u32 devAddr, u32 vAddr, u32 n
         note_once(0x80008630u, "osPiStartDma OS_WRITE (cartridge write) — hardware-only, not performed (docs/060)");
         return 0;
     }
-    /* docs/073 sec. 6: the cartridge byte the PI reads. The PI manager's DMA
+    /* the cartridge byte the PI reads. The PI manager's DMA
      * routine (0x8000DDA0) writes PI_CART_ADDR = (handle base 0xB0000000 |
      * devAddr) & 0x1FFFFFFF (0x8000DF08..DF24); the cartridge domain starts at
      * physical 0x10000000, so ROM offset = devAddr & 0x0FFFFFFF for both forms
@@ -295,7 +301,7 @@ s32 pp_shim_osPiStartDma(u32 mb, s32 pri, s32 dir, u32 devAddr, u32 vAddr, u32 n
      * the MusyX sample streamer passes). mb->devAddr above keeps the caller's
      * value, as the ROM's message does. */
     u32 rom = devAddr & 0x0FFFFFFFu;
-    /* docs/074: served from the resources folder by name (core gc_pi_read);
+    /* served from the resources folder by name (core gc_pi_read);
      * the access log names the caller (shims run inside the caller's port) */
     gc_cart_ctx(pp_cur_port && pp_cur_port->name ? pp_cur_port->name : "osPiStartDma(shim)");
     if (gc_pi_dma_to_rdram(rom, vAddr, nbytes) != 0)
@@ -327,7 +333,7 @@ static PPRet t_wbdcache(const PPArg *a) { RET0; osWritebackDCache(NULL, (s32)a[1
 static PPRet v_sprintf(int n, const char *sig, const PPArg *a) { RET0; r.i = (u32)pp_shim_sprintf(n, sig, a); return r; }
 
 /* class 'h': documented hardware-only no-ops. Return value = what the host
- * can honestly report (see docs/060 for each); never silent. */
+ * can honestly report; never silent. */
 static PPRet hw(u32 addr, const char *why, u32 ret)
 {
     RET0;
@@ -358,7 +364,7 @@ static PPRet h_pfsdelete(const PPArg *a) { (void)a; return hw(0x8000A520u,
 /* 0x8000D2A0 (inventory name "bzero_alt"; really __osSpGetStatus: `lw v0, SP_STATUS_REG`, its only caller is
  * osSpTaskYielded, which the boot layer replaces, game/boot/boot_os.c): the host has no RSP status
  * register. It reports SP_STATUS_HALT (1): halted, never YIELDED (0x100) or TASKDONE (0x80), as the host's
- * osSpTaskYielded assumes (tasks complete atomically). Batch 14, docs/105. */
+ * osSpTaskYielded assumes (tasks complete atomically). Batch 14. */
 static PPRet h_spgetstatus(const PPArg *a) { (void)a; return hw(0x8000D2A0u,
     "__osSpGetStatus (inventory bzero_alt): SP_STATUS_REG hardware — returns SP_STATUS_HALT=1 (docs/105)", 1); }
 
@@ -397,7 +403,7 @@ extern const PPPortInfo pp_info_osScAddClient, pp_info_viDeadlinePassed, pp_info
     pp_info_memchr, pp_info_memset, pp_info_modff, pp_info_vsprintf, pp_info_osSetEventMesg,
     pp_info_strlen, pp_info_memcpy, pp_info_guOrtho, pp_info_guPerspective, pp_info_guLookAtF,
     pp_info_guMtxF2L, pp_info_guMtxIdentF, pp_info_guMtxIdent, pp_info_osGetThreadId,
-    pp_info_modf, pp_info___ecvt_internal, pp_info___round_helper;   /* fcvt's libm helpers (gen/vsprintf.c, batch 15) */
+    pp_info_modf, pp_info___ecvt_internal, pp_info___round_helper;   /* fcvt's libm helpers (gen/vsprintf.c) */
 
 /* sorted by address */
 const PPShim pp_shim_table[] = {

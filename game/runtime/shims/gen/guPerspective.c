@@ -1,9 +1,10 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : guPerspective   (libultra guPerspective)
- *   ROM addr : 0x80008E50   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_9820.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * guPerspective — libultra guPerspective: builds a perspective projection matrix (fixed-point Mtx).
+ *
+ * Host copy of the byte-matched C, running on the RDRAM mirror, for the routine at 0x80008E50.
+ *
+ * ROM: 0x80008E50  guPerspective (libultra)
+ */
 #include "pp_rt.h"
 
 static void pp_guPerspectiveF(u32 mf, u32 perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale);

@@ -1,9 +1,16 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : fcvt   (BSD vsprintf(buf, fmt, ap) (decomp name "fcvt"))
- *   ROM addr : 0x80002CD0   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_34a0.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * vsprintf — the C library formatting routine with its float helpers.
+ *
+ * The BSD vsprintf (buf, fmt, va_list) of the boot segment, whose decomp name is "fcvt",
+ * together with the float conversion it uses: modf, __ecvt_internal (digit generation for %e, %f
+ * and %g), __round_helper (decimal rounding) and a file-private exponent writer. Host copy of the
+ * byte-matched C, running on the RDRAM mirror.
+ *
+ * ROM: 0x80002CD0  vsprintf
+ * ROM: 0x800028A0  modf
+ * ROM: 0x80003C3C  __ecvt_internal
+ * ROM: 0x80004674  __round_helper
+ */
 #include "pp_rt.h"
 
 f64 pp_modf(f64 input, u32 ip);

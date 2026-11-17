@@ -1,9 +1,10 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : guMtxIdentF   (libultra guMtxIdentF (callee of gu*F))
- *   ROM addr : 0x80009394   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_9de0.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * guMtxIdentF — libultra guMtxIdentF: sets a float 4x4 matrix to the identity.
+ *
+ * Host copy of the byte-matched C, running on the RDRAM mirror, for the routine at 0x80009394.
+ *
+ * ROM: 0x80009394  guMtxIdentF (libultra)
+ */
 #include "pp_rt.h"
 
 void pp_guMtxIdentF(u32 mtx);

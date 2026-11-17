@@ -1,9 +1,11 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : viDeadlinePassed   (scheduler VI deadline test)
- *   ROM addr : 0x800015BC   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_1050.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * viDeadlinePassed — tells whether the frame deadline has passed.
+ *
+ * Returns 1 when the word at 0x8002EB9C minus the word at 0x8002EB64 is below 1, that is when the
+ * current time has reached the deadline. Host copy of the byte-matched C for the routine at 0x800015BC.
+ *
+ * ROM: 0x800015BC  viDeadlinePassed
+ */
 #include "pp_rt.h"
 
 s32 pp_viDeadlinePassed(void);

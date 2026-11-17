@@ -1,35 +1,21 @@
-/* game/runtime/shims/shim_oracle.c — ROM-vs-shim differential oracle for
- * every shim that has a ROM counterpart (docs/060). Validation build only
- * (links mipsi; never part of libgamecore_ported.a).
+/*
+ * shim_oracle — ROM-versus-shim differential oracle (validation build only).
  *
- * One differential (same model as rt/oracle.c, docs/058):
- *   REF  = the ROM routine at the shim's address, run in mipsi from the state;
- *   CAND = the shim, natively on the same memory (gc_rdram == mipsi_mem);
- *   PASS iff all 8 MB of RDRAM are byte-identical afterwards, the return value
- *   is identical (v0 masked to the return width, or f0 bits) and neither side
- *   faulted. Stacks / shadow frames live in the scratch area above 8 MB
- *   (not compared). A REF fault (state the ROM cannot run in mipsi, e.g. a
- *   blocking receive that would context-switch) is INVALID, not evidence.
- *   Every differential is run twice: ISOLATED (callees of the shim outside
- *   its own source file run as ROM code in mipsi, so a diff is attributable
- *   to the shim alone) and NATIVE (callees run as their shims: the chain).
- *   Both must pass.
+ * For every shim with a ROM counterpart: REF is the ROM routine at the shim's address run in mipsi,
+ * CAND is the shim run natively on the same memory. PASS iff all 8 MB of RDRAM are identical
+ * afterwards, the return value is identical (v0 masked to the return width, or the f0 bits) and
+ * neither side faulted; a REF fault is INVALID, not evidence. Each differential runs twice:
+ * isolated (the shim's callees outside its file run as ROM code, so a difference is the shim's) and
+ * native (callees run as their shims); both must pass. Contexts: capture (every distinct parent
+ * and dump of the oracle's case list is run in mipsi with a hook on every shim address, each real
+ * call being a differential) and direct (synthetic suites on a real dump: edge alignments and
+ * lengths, every printf conversion the ROM formatter implements, float sweeps with NaN, Inf,
+ * denormal and huge values, synthetic queues, threads and scheduler records). It also re-derives
+ * every PPS_* data address in pp_shims.h from the ROM's own lui/addiu pairs and requires a match.
+ * usage: shim_oracle CASES.txt [-v] [-f NAME[,NAME]] [-m MAXDUMPS]; exit 0 iff no shim FAILs.
  *
- * Contexts:
- *   capture  every distinct (parent, dump) of game/tests/oracle/test/cases.txt
- *            is run in mipsi with a hook on every shim address; each real
- *            call (real args, real memory) is a differential (cap per shim
- *            per dump and per shim overall);
- *   direct   synthetic suites (deterministic PRNG) on a real dump: edge
- *            alignments/lengths, every printf conversion the ROM formatter
- *            implements, float sweeps incl. NaN/Inf/denormal/huge, synthetic
- *            queues/threads/scheduler records in free RAM.
- * Plus: every PPS_* data address in pp_shims.h is re-derived from the ROM's
- * own lui/addiu|lw|sw pairs in the dump's code and must match.
- *
- * usage: shim_oracle CASES.txt [-v] [-f NAME[,NAME]] [-m MAXDUMPS]
- * env:   ROOT (repo root), M64CTL (default /tmp/m64ctl; missing -> fixtures only)
- * exit:  0 iff no shim FAILs (UNTESTED is reported, not fatal). */
+ * ROM: none (C helper)
+ */
 #include "mipsi.h"
 #include "pp_shims.h"
 #include <setjmp.h>
@@ -384,7 +370,7 @@ static void suite_mem(void)
         PPArg m[3] = { AI(src), AI(pp_ld_u8(src + (n ? rnd() % n : 0)) | (t & 1 ? 0x100 : 0)), AI((s32)n - (t % 5 == 0)) };
         D("memchr", ctx, 3, "iii", m);
     }
-    /* bcopy / bcmp (batch 14, docs/105): every length 0..40 then random ones, every alignment pair, the copy
+    /* bcopy / bcmp: every length 0..40 then random ones, every alignment pair, the copy
      * direction cases (dst below src, dst inside [src, src + n), dst at / past the end, dst == src) with
      * overlapping and disjoint ranges; bcmp on equal ranges with one byte changed at every position class */
     for (int t = 0; t < 400; t++) {
@@ -508,7 +494,7 @@ static void suite_math(void)
 }
 
 
-/* modf / __ecvt_internal / __round_helper (batch 15 lane G): fcvt's same-TU libm helpers, registered at their own
+/* modf / __ecvt_internal / __round_helper: fcvt's same-TU libm helpers, registered at their own
  * ROM addresses. Edge doubles: +-0, +-inf, NaNs, denormals, 2^52 / 2^53 boundaries, exact integers, huge, tiny,
  * 9.999.. rounding carries, one value per binary exponent class (biased 0..2047, both signs), then random bits. */
 static f64 bitsd(u64 u) { f64 d; memcpy(&d, &u, 8); return d; }
@@ -816,7 +802,7 @@ static int run_chains(void)
         int ok = !cf && nd == 0 && retok;
         run++;
         /* gate only chains that exercise shims; a pure game-port chain that
-         * differs natively is a wave-1 port issue (docs/058 sec 3 "-n") */
+         * differs natively is a wave-1 port issue */
         int gating = pp_shim_calls > 0;
         if (!ok && gating) bad++;
         printf("CHAIN    %-24s @%-22s %s  ROM changed %6ld B | native: %5ld port calls, %4ld shim calls (%ld hw), %ld rom-only callee calls%s%s",

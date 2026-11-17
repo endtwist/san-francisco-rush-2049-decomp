@@ -1,9 +1,12 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : osScAddClient   (libultra sched osScAddClient)
- *   ROM addr : 0x800005D4   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_1050_sdk.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * osScAddClient — libultra osScAddClient: adds a client to the scheduler's client list.
+ *
+ * With interrupts masked it stores the client's message queue and links the client at the head
+ * of the scheduler's client list (scheduler +0x260). Host copy of the byte-matched C, running on the
+ * RDRAM mirror, for the routine at 0x800005D4.
+ *
+ * ROM: 0x800005D4  osScAddClient (libultra)
+ */
 #include "pp_rt.h"
 
 void pp_osScAddClient(u32 scheduler, u32 client, u32 queue);
