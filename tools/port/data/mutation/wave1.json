@@ -5054,7 +5054,7 @@
 "sites_executed": 98,
 "sites_total": 98,
 "src": "game/race/munge_gLink_data.c",
-"src_sha": "2242e94efc9693a459be5d2b6df2157629fee09ded217a20126119c543bba3eb"
+"src_sha": "ae0bf0e60cbb19f3def43809501dceba323478cd8d0234fcf4e488d0fb2832fc"
 },
 "music_fade": {
 "code_lines": 7,
@@ -6469,7 +6469,7 @@
 "sites_executed": 8,
 "sites_total": 8,
 "src": "game/race/player_cleanup_slots.c",
-"src_sha": "510f6f1d189bc350e0ce364bf63509efa8f80e4b9b566763afa515a7499e22e0"
+"src_sha": "28b71a286b4e7f1d914ab606bc38f67950d98d099784346f1852545f40b3385a"
 },
 "player_coin_count": {
 "code_lines": 41,
@@ -6490,7 +6490,7 @@
 "sites_executed": 59,
 "sites_total": 59,
 "src": "game/race/player_coin_count.c",
-"src_sha": "b924e2af0f3c4eaa6ad438334a7fe8eacd70e429f2b31b0363aeb37d33699039"
+"src_sha": "037b466e21c965f580ccb4e600d9c2ccb5a1b774a263a81672e66cd1cba8efda"
 },
 "player_conditional_check": {
 "code_lines": 13,
@@ -6504,7 +6504,7 @@
 "sites_executed": 1,
 "sites_total": 1,
 "src": "game/race/player_conditional_check.c",
-"src_sha": "a3f3cf833b6d6badb7a722fafd49e0b9437bd3c8bb3850bab8896e13f199269b"
+"src_sha": "36b852c0737347a47967ba6cc5a5b28ef3df04ac3fea9cb20f922da17c166120"
 },
 "player_mode_set": {
 "code_lines": 17,
@@ -6524,7 +6524,7 @@
 "sites_executed": 7,
 "sites_total": 7,
 "src": "game/race/player_mode_set.c",
-"src_sha": "bc840116d4f39b1684b948a1f9cc5bb38476cb5d5d095509b95c29d668cdbcf6"
+"src_sha": "a95a2d5102cd6079996efd0b752d2df58e5dced24a65b7e099f5fd91779bcec0"
 },
 "player_record_activate": {
 "code_lines": 32,
@@ -6562,7 +6562,7 @@
 "sites_executed": 4,
 "sites_total": 4,
 "src": "game/race/player_state_get.c",
-"src_sha": "419e5c4eeda71fdd1b4de3d11ae054a5c4ecd597bcb485442029588c26e6025a"
+"src_sha": "73d72bd140ac3c8cedfbb803c3bed2105faff76b8508c00d1a269465947fd34d"
 },
 "player_state_set": {
 "code_lines": 17,
@@ -6582,7 +6582,7 @@
 "sites_executed": 7,
 "sites_total": 7,
 "src": "game/race/player_state_set.c",
-"src_sha": "606044e3b43f22fc822a4be787962b3771cc8d75d46434eef1d37c18e5a2b12f"
+"src_sha": "463c679be80ec051d48a05d7f3c880d3e8633f184b0271bb7589f7fd5e795497"
 },
 "player_xform_table_clear": {
 "code_lines": 9,
@@ -6615,7 +6615,7 @@
 "sites_executed": 4,
 "sites_total": 4,
 "src": "game/race/players_frame_update.c",
-"src_sha": "f2534b84d162e432bd483e12fb2f61ad0c0481a66e7470f8e7589a4bb6174d08"
+"src_sha": "151a490bd069fc616dda9304d8689e319a7129bad6bf348450557d83bce58e1a"
 },
 "players_race_update": {
 "code_lines": 13,
@@ -6636,7 +6636,7 @@
 "sites_executed": 15,
 "sites_total": 15,
 "src": "game/race/players_race_update.c",
-"src_sha": "40fd6e1591c36f4cb6773d6e7217c3e064f6bf60f8c5cf6d2ac43163052d459e"
+"src_sha": "f8b5bdafd7bf61582b387be71110a685e058bb7bd9a03d17127200f4b2f8f675"
 },
 "poly_pool_reset": {
 "code_lines": 20,
@@ -7386,7 +7386,7 @@
 "sites_executed": 44,
 "sites_total": 44,
 "src": "game/race/race_all_finished_check.c",
-"src_sha": "0e077c43db8b2b64df2fbdef2704c6b3a39d5d01bb2ceb050fc2893a1f75c32a"
+"src_sha": "7282bf321c8c0e9a50114a153537e1da2b9a08ab55a6aa9fef757b534f84e598"
 },
 "race_go_start": {
 "code_lines": 18,
@@ -7402,7 +7402,7 @@
 "sites_executed": 3,
 "sites_total": 3,
 "src": "game/race/race_go_start.c",
-"src_sha": "d1c7303c6f4ab9d9f92f67dbd14dc8e477ffd8c3fd0a86b8bf37db59df8806b6"
+"src_sha": "e241a2d766737a421554c09fc00b5c1f331302b4166cfb895340922bda6d67f7"
 },
 "race_lap_state_reset": {
 "code_lines": 18,
@@ -7423,7 +7423,7 @@
 "sites_executed": 13,
 "sites_total": 13,
 "src": "game/race/race_lap_state_reset.c",
-"src_sha": "3481497e1616dad9dac71cc4e8456db2a13ef42f929d8af5d975ebc300f92c48"
+"src_sha": "b391d433c55eddc4684f3fe8974d2e66103637d2cdd4da3a6311701cd53e63a3"
 },
 "race_record_begin": {
 "code_lines": 17,
@@ -7444,7 +7444,7 @@
 "sites_executed": 29,
 "sites_total": 29,
 "src": "game/race/race_record_begin.c",
-"src_sha": "16edb70a001113e3b0a4ff06f433605f78ccb99881b063d0338d71c8fb2b4808"
+"src_sha": "506c98c8e9d94c5e87f9cec72a05a511c00ce0a176eea8c3dea3c14c180c636a"
 },
 "race_setup_2": {
 "code_lines": 127,
@@ -7465,7 +7465,7 @@
 "sites_executed": 149,
 "sites_total": 182,
 "src": "game/race/race_setup_2.c",
-"src_sha": "7f2bf47b38a1fd878c6183a710cf3c48e4bbc7486e6347cf298b87cb21cde405"
+"src_sha": "55e1af690958beb0d084c427c1971d8976dd823d28ac5d7d9e71327d013a88d9"
 },
 "race_stats_commit": {
 "code_lines": 140,
@@ -7486,7 +7486,7 @@
 "sites_executed": 248,
 "sites_total": 279,
 "src": "game/race/race_stats_commit.c",
-"src_sha": "f5be9c7fcfb1c8c3a4f719a53e799aa2a95a6ed97e89182099c5417a47a2e284"
+"src_sha": "340e3b62556035652e188394c0722643628289d6e69c9d9c98a4cb163ec3b36a"
 },
 "rand": {
 "code_lines": 6,
@@ -9507,7 +9507,7 @@
 "sites_executed": 19,
 "sites_total": 19,
 "src": "game/race/speed_set.c",
-"src_sha": "5c1b3c686018a1a12cdce889692640f77293b397137791cbe345cd5834fd740b"
+"src_sha": "cb5904c5fd222e5b224a649c70a66b192788e9716ad63b00e072561394ef4f28"
 },
 "stat_race_end": {
 "code_lines": 9,
@@ -9524,7 +9524,7 @@
 "sites_executed": 4,
 "sites_total": 4,
 "src": "game/race/stat_race_end.c",
-"src_sha": "d1b640dc89158f3cb9b673dd06277d16b9a17dafc97f28d19b2cfab9d6c0a162"
+"src_sha": "afe37c30b5d3cc93cf24a2d7ae78d1e0b344eabdc203f2f8279b359783db1525"
 },
 "stat_race_update": {
 "code_lines": 34,
@@ -9545,7 +9545,7 @@
 "sites_executed": 54,
 "sites_total": 54,
 "src": "game/race/stat_race_update.c",
-"src_sha": "501a83fca3c59b6f0558d114e4600d63b3626df616abaddfc84bfbe577587643"
+"src_sha": "06a005b7f681d704a8d2a9f14a5147be186bcc559c4a21e404c67f494b3fd8cf"
 },
 "state_change_preprocess": {
 "code_lines": 27,
@@ -10098,7 +10098,7 @@
 "sites_executed": 6,
 "sites_total": 6,
 "src": "game/race/sync_entry_register.c",
-"src_sha": "78134ab5c5664852eaf3aa174d3706fd498ae00411ee641dce15c879101c7aab"
+"src_sha": "67df6da35739424aad140a1260ce6a9d41eaa68385fe2b7d4681c7b1800a31b9"
 },
 "synced_model_render": {
 "code_lines": 7,

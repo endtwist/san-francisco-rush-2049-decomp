@@ -291,7 +291,7 @@
 "sites_executed": 8,
 "sites_total": 39,
 "src": "game/race/countdown_handler.c",
-"src_sha": "3e0bff63558322372cd465968255fcea51b22acf1e13e0235ddebc27f5a518e8"
+"src_sha": "b636c5512560c7a2ffe4a3e9c9068c584b337014118ff41ae0c8636de7bf8669"
 },
 "ctrl_map_entry_valid": {
 "code_lines": 7,
@@ -438,7 +438,7 @@
 "sites_executed": 13,
 "sites_total": 13,
 "src": "game/race/finish_state_alt.c",
-"src_sha": "fd4d65deba65e605d4a1faf156c63f3b8bc3225f4953c3fa895b791740ebb054"
+"src_sha": "a8084f4b4f43f522c06e0f3bb7c9190d0325c467c2f8a562e1cb24ce79c4c48c"
 },
 "game_timer_display": {
 "code_lines": 19,
@@ -669,7 +669,7 @@
 "sites_executed": 102,
 "sites_total": 102,
 "src": "game/race/race_finish.c",
-"src_sha": "cb058184000fd00760a2f6804ba3a4a5358858bbde3d6239efe9abf6738a1d9c"
+"src_sha": "2c9e9e450d94f5e8dbcb96d2a05762781204618582fa44aa0bb28d4253c20436"
 },
 "race_position_update": {
 "code_lines": 71,
@@ -690,7 +690,7 @@
 "sites_executed": 82,
 "sites_total": 82,
 "src": "game/race/race_position_update.c",
-"src_sha": "be3ecdffb067871cef76de40299de71405bc3e43cff7c26f2a97747aeaa52d32"
+"src_sha": "d75a49f4d736770fb0e5f8f3728f8de160f90d6701affeb02f8c37d7799a227b"
 },
 "res_release_by_owner": {
 "code_lines": 14,
@@ -757,7 +757,7 @@
 "sites_executed": 175,
 "sites_total": 175,
 "src": "game/race/stat_race_start.c",
-"src_sha": "5f32cf1872ab82f85062d46641e81a542dafcddb02595ce79bbee03265abd1ed"
+"src_sha": "4e3cb64f2841ddcb1a5d184661358f0466e38d4863b0b123c71d406a38f57edc"
 },
 "track_prop_car_match_update": {
 "code_lines": 81,

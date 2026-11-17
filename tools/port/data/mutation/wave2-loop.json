@@ -81,7 +81,7 @@
 "sites_executed": 43,
 "sites_total": 43,
 "src": "game/race/RaceStateMachine_Update.c",
-"src_sha": "ef889df216daa406e91e533a89c2f7cbb188ddcd4d6b0de0e55ee11bcd22fb09"
+"src_sha": "bcb99eebb2ca144d64f9438dc0a8edb9712dd16156c5e0f9f363603976f4f596"
 },
 "ZOID_AddBlit": {
 "code_lines": 59,
@@ -728,7 +728,7 @@
 "sites_executed": 9,
 "sites_total": 9,
 "src": "game/race/race_teardown.c",
-"src_sha": "19460670a6db5d7bfaee2ba4c68f4157c015deea126b3f73f7fed34f7cbaf779"
+"src_sha": "dd18d34b176685651849068344d6845d81b88e92a12fffc6cad5c37c733ac49e"
 },
 "render_view": {
 "code_lines": 597,

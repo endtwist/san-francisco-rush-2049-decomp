@@ -95,6 +95,13 @@ run_with_timeout() {
 }
 
 npass=0; nfail=0; nskip=0
+# a full run writes about 4 GB into the build dir; with little free space suites die mid-run
+# (empty logs, missing results), so refuse up front
+FREE_KB=$(df -Pk "$BUILD" 2>/dev/null | awk 'NR==2 {print $4}')
+if [ -n "$FREE_KB" ] && [ "$FREE_KB" -lt 8000000 ]; then
+  echo "run_all: only $((FREE_KB / 1024)) MB free on the build dir's disk ($BUILD); a full run needs about 8 GB. Delete old build dirs first." >&2
+  exit 2
+fi
 T0=$(date +%s)
 table=""
 add_row() { table="$table$(printf '%-20s %-5s %s' "$1" "$2" "$3")
@@ -129,6 +136,19 @@ for name in $RUN; do
   log="$LOGS/$(echo "$name" | tr '/' '-').log"; rm -f "$log.rc" "$log.secs"
 done
 
+# Shared build outputs: tests/oracle, battle and render all build the production port library into
+# $GC_BUILD_DIR/ported (game/runtime Makefile; game/battle/test/prod.sh; game/render/Makefile). Build it
+# once here, before any suite starts, so the suites' own makes find it up to date instead of racing.
+if [ "$JOBS" -gt 1 ]; then
+  PRE="$LOGS/prebuild.log"
+  if ! make -s -C "$ROOT/runtime" -j"$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 8)" \
+       GC_BUILD_DIR="$BUILD" BUILD="$BUILD/ported" lib \
+       $(for o in core/core.o core/os_shim.o physics/helpers.o physics/pa_flag_reset.o physics/pa_input_smooth.o physics/pa_pre_sub.o physics/physics_host.o; do echo "$BUILD/ported/host/$o"; done) >"$PRE" 2>&1; then
+    echo "prebuild of the shared port library failed (see $PRE); running suites one at a time" >&2
+    JOBS=1
+  fi
+fi
+
 if [ "$JOBS" -le 1 ]; then
   for name in $RUN; do [ -f "$ROOT/$name/test.sh" ] && run_one "$name"; done
 else
@@ -161,6 +181,17 @@ else
     ( for m in $(echo "$u" | tr ':' ' '); do run_one "$m"; done ) &
   done
   wait
+  # a suite whose process died without recording an exit code (killed, e.g. under memory pressure) is
+  # re-run on its own instead of being reported as a failure
+  for name in $RUN; do
+    [ -f "$ROOT/$name/test.sh" ] || continue
+    log="$LOGS/$(echo "$name" | tr '/' '-').log"
+    if [ ! -f "$log.rc" ]; then
+      echo "$name did not finish in the parallel run; re-running it alone" >&2
+      echo "$name" >>"$LOGS/.reran"
+      run_one "$name"
+    fi
+  done
 fi
 
 for name in $RUN; do

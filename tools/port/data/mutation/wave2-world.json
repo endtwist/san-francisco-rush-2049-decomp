@@ -647,7 +647,7 @@
 "sites_executed": 54,
 "sites_total": 54,
 "src": "game/race/place_cars_in_order.c",
-"src_sha": "d419a405ed0d731d027a3aa8cccdd9356ab94e20dc51c55c12c3273566328663"
+"src_sha": "fcdf91ee35ebfc8d7e92c7e33627f86125df990b4cf56280ffb3a9a1641f245f"
 },
 "postrace_screen_draw": {
 "code_lines": 103,
@@ -752,7 +752,7 @@
 "sites_executed": 14,
 "sites_total": 14,
 "src": "game/race/race_clock_preset.c",
-"src_sha": "2f12b3c2bb0cfdd9aae0cc4c38042ce15d488ab3821ded7e91ec4b1125663476"
+"src_sha": "eed12a1f28af94dd7514f746202a25e1962dee09836179a654258f8de59ebe44"
 },
 "respawn_node_select": {
 "code_lines": 176,

@@ -618,7 +618,7 @@
 "sites_executed": 309,
 "sites_total": 318,
 "src": "game/race/race_car_reset_check.c",
-"src_sha": "a0211e965d97b677eafbf389be05854bfeed9c03d5d493f46bb5514fcccfdfaf"
+"src_sha": "7a034dd2acc7caf2b17e3c834c72042d81cd519272ab65e3932e7f7446d8b72a"
 },
 "records_screen": {
 "code_lines": 50,
