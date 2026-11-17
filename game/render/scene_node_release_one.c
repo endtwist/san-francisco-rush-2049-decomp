@@ -7,13 +7,14 @@
  * ROM: 0x80090254 (48 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_scene_node_release_one(s16 arg0);
 
 void pp_scene_node_release_one(s16 arg0)
 {
     {
-        pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)arg0), pp_ai(0), pp_ai(0));
+        scene_node_free(arg0, 0, 0);
     }
 }
 

@@ -9,6 +9,7 @@
  * ROM: 0x80017108 (184 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_dataInit(void);
 
@@ -27,7 +28,7 @@ void pp_dataInit(void)
                 pp_st_u16(0x8003DA28u + (u32)i * 4u + 0 /*ResourceRange.count*/, 0);
                 pp_st_u16(0x8003DA28u + (u32)i * 4u + 2 /*ResourceRange.first*/, 0);
             }
-        pp_call_v(0x80014CF4u, "", "hw_data_init_noop", 0);
+        hw_data_init_noop();
     }
 }
 

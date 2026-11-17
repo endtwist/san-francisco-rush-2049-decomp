@@ -17,6 +17,7 @@
  * ROM: 0x800F43B8 (576 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_circuit_stats_add(void);
 
@@ -74,7 +75,7 @@ void pp_circuit_stats_add(void)
                         pp_st_f32(rec + 20 /*.bestTime*/, pp_ld_f32(pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A118u + pp_ld_u8(0x801543D4u) * 76u + 72 /*.ref*/)) + 44 /*.data*/) + 0 /*.base*/) + 1796 /*.unk704*/));
                     }
             }
-        pp_call_v(0x800CD6E0u, "ii", "profile_circuit_commit", 2, pp_ai(pp_ld_u32(0x8014A118u + pp_ld_u8(0x801543D4u) * 76u + 72 /*.ref*/)), pp_ai((u8)pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A118u + pp_ld_u8(0x801543D4u) * 76u + 72 /*.ref*/)) + 44 /*.data*/) + 0 /*.base*/) + 1788 /*.unk6FC*/)));
+        profile_circuit_commit(pp_ld_u32(0x8014A118u + pp_ld_u8(0x801543D4u) * 76u + 72 /*.ref*/), (u8)pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A118u + pp_ld_u8(0x801543D4u) * 76u + 72 /*.ref*/)) + 44 /*.data*/) + 0 /*.base*/) + 1788 /*.unk6FC*/));
     }
 }
 

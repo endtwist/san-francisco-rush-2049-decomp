@@ -8,6 +8,7 @@
  * ROM: 0x80015058 (112 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_snd_group_insert_layers(u32 ids, u32 resources);
 
@@ -18,10 +19,10 @@ void pp_snd_group_insert_layers(u32 ids, u32 resources)
         u32 entry;
         while ((id = pp_ld_u16(ids)) != 65535)
             {
-                entry = pp_call_i(0x80014EE8u, "ii", "snd_pool_find_layer", 2, pp_ai(id), pp_ai(resources));
+                entry = snd_pool_find_layer(id, resources);
                 if (entry != 0)
                     {
-                        (s32)pp_call_i(0x80015A0Cu, "iii", "dataInsertLayer", 3, pp_ai(pp_ld_u16(ids)), pp_ai(entry + 12 * 1u), pp_ai(pp_ld_u16(entry + 10 /*ResourceEntry.parameter*/)));
+                        dataInsertLayer(pp_ld_u16(ids), entry + 12 * 1u, pp_ld_u16(entry + 10 /*ResourceEntry.parameter*/));
                     }
                 ({ u32 _o = ids; ids += 2u; ids; });
             }

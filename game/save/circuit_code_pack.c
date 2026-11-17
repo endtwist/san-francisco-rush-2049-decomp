@@ -19,6 +19,7 @@
  * ROM: 0x800F45F8 (900 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_circuit_code_pack(u32 values, f32 time);
 
@@ -54,10 +55,10 @@ void pp_circuit_code_pack(u32 values, f32 time)
             }
         pp_st_f32(session + 16 /*Session76.score*/, pp_ld_f32(session + 16 /*Session76.score*/) + time);
         pp_st_s8(session + 9 /*Session76.length*/, (s8)(pp_ld_s8(session + 9 /*Session76.length*/) + 1));
-        pp_call_v(0x800F34D8u, "", "circuit_session_rebuild", 0);
+        circuit_session_rebuild();
         pp_st_s8(0x80154628u, (s8)(pp_ld_s8(0x80154628u) - 1));
         if (pp_ld_s8(session + 9 /*Session76.length*/) >= pp_ld_s8(0x80154640u))
-            pp_call_v(0x800F43B8u, "", "circuit_stats_add", 0);
+            circuit_stats_add();
         if (pp_ld_s8(session + 8 /*Session76.mode*/) == 3)
             {
                 if (pp_ld_s16(0x8014A108u) == 1)
@@ -76,7 +77,7 @@ void pp_circuit_code_pack(u32 values, f32 time)
                 if ((best == 0 && pp_ld_u8(session + 7 /*Session76.level*/) < 5 && difference >= 20) || (best == 0 && pp_ld_u8(session + 7 /*Session76.level*/) < 4 && difference >= 6) || (best < 2 && pp_ld_u8(session + 7 /*Session76.level*/) < 3) || (best < 3 && pp_ld_u8(session + 7 /*Session76.level*/) < 2) || (best < 4 && pp_ld_u8(session + 7 /*Session76.level*/) <= 0))
                     pp_st_u8(session + 7 /*Session76.level*/, (u8)(pp_ld_u8(session + 7 /*Session76.level*/) + 1));
             }
-        pp_call_v(0x800CD748u, "i", "pak_note_block_checksum_update", 1, pp_ai(pp_ld_u32(0x8014A118u + pp_ld_u8(0x801543D4u) * 76u + 72 /*Player76.handle*/)));
+        pak_note_block_checksum_update(pp_ld_u32(0x8014A118u + pp_ld_u8(0x801543D4u) * 76u + 72 /*Player76.handle*/));
     }
 }
 

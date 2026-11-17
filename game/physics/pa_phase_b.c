@@ -17,13 +17,12 @@
  * ROM: 0x800E23A4 (1688 bytes)
  */
 #include "physics/physai.h"
+#include "rom_calls.h"
 
 static void wheel_frame(u32 car, u32 i, f32 steer)
 {
     u32 P = LDUW(car + 0);
-    pp_call_v(0x800BCEE4u, "iiifiiii", "wheel_contact_frame_build", 8, pp_ai(car + 0x40), pp_ai(car + 0x4C), pp_ai(P + 0x70 + 12 * i),
-              pp_af(steer), pp_ai(car + 0x2EC), pp_ai(car + 0x310 + 0x24 * i), pp_ai(car + 0x178 + 0x24 * i),
-              pp_ai(car + 0x94 + 12 * i));
+    wheel_contact_frame_build(car + 0x40, car + 0x4C, P + 0x70 + 12 * i, steer, car + 0x2EC, car + 0x310 + 0x24 * i, car + 0x178 + 0x24 * i, car + 0x94 + 12 * i);
 }
 
 static void tire_force(u32 car, u32 i, u32 other, s32 poor)
@@ -52,7 +51,7 @@ void phys_phase_b(u32 car)
     tire_force(car, 2, 3, poor);
     tire_force(car, 3, 2, poor);
     if (LDUW(car + 0x648))
-        pp_call_v(0x800E1F80u, "i", "surface_push_apply", 1, pp_ai(car));
+        surface_push_apply(car);
 
     u32 rec = PA_RECS + (u32)LDH(car + 0x7C6) * PA_REC_STRIDE;
     if (!LDB(rec + 0x35A) && LDW(code + 0) == 8 && LDW(code + 4) == 8 && LDW(code + 8) == 8 && LDW(code + 12) == 8) {

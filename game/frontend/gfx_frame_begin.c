@@ -8,6 +8,7 @@
  * ROM: 0x800EDDC0 (2076 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_gfx_frame_begin(void);
 
@@ -46,7 +47,7 @@ void pp_gfx_frame_begin(void)
             {
                 u32 command = ({ u32 _t4 = 0x801497C8u; u32 _o = pp_ld_u32(_t4); u32 _n = _o + 8; pp_st_u32(_t4, _n); _o; });
                 pp_st_u32(command + 0 /*Gfx.w0*/, 4261412864u);
-                pp_st_u32(command + 4 /*Gfx.w1*/, pp_call_i(0x8000D5C0u, "i", "osVirtualToPhysical", 1, pp_ai(pp_ld_u32(0x8002EBB0u))));
+                pp_st_u32(command + 4 /*Gfx.w1*/, rom_osVirtualToPhysical(pp_ld_u32(0x8002EBB0u)));
             }
         while (0);
         do
@@ -67,7 +68,7 @@ void pp_gfx_frame_begin(void)
             {
                 u32 command = ({ u32 _t7 = 0x801497C8u; u32 _o = pp_ld_u32(_t7); u32 _n = _o + 8; pp_st_u32(_t7, _n); _o; });
                 pp_st_u32(command + 0 /*Gfx.w0*/, 4279238656u | (u32)((pp_ld_s32(0x8002AFC0u) - 1) & 4095));
-                pp_st_u32(command + 4 /*Gfx.w1*/, pp_call_i(0x8000D5C0u, "i", "osVirtualToPhysical", 1, pp_ai(pp_ld_u32(0x8002EBB0u))));
+                pp_st_u32(command + 4 /*Gfx.w1*/, rom_osVirtualToPhysical(pp_ld_u32(0x8002EBB0u)));
             }
         while (0);
         do
@@ -103,7 +104,7 @@ void pp_gfx_frame_begin(void)
             {
                 u32 command = ({ u32 _t12 = 0x801497C8u; u32 _o = pp_ld_u32(_t12); u32 _n = _o + 8; pp_st_u32(_t12, _n); _o; });
                 pp_st_u32(command + 0 /*Gfx.w0*/, 4279238656u | (u32)((pp_ld_s32(0x8002AFC0u) - 1) & 4095));
-                pp_st_u32(command + 4 /*Gfx.w1*/, pp_call_i(0x8000D5C0u, "i", "osVirtualToPhysical", 1, pp_ai(pp_ld_u32(frame + 124 /*Frame128.colorBuffer*/))));
+                pp_st_u32(command + 4 /*Gfx.w1*/, rom_osVirtualToPhysical(pp_ld_u32(frame + 124 /*Frame128.colorBuffer*/)));
             }
         while (0);
         do
@@ -120,7 +121,7 @@ void pp_gfx_frame_begin(void)
                 pp_st_u32(command + 4 /*Gfx.w1*/, ((0 & 1023) << 14) | ((0 & 1023) << 2));
             }
         while (0);
-        layout = (s32)pp_call_i(0x800A6BE4u, "i", "split_views_setup_2p_narrow", 1, pp_ai(0));
+        layout = split_views_setup_2p_narrow(0);
         if (layout == 1)
             {
                 do
@@ -315,18 +316,18 @@ void pp_gfx_frame_begin(void)
         switch (pp_ld_s32(0x80161398u))
             {
                 case 0:
-                    pp_call_v(0x80007D20u, "i", "osViSetSpecialFeatures", 1, pp_ai(128));
+                    osViSetSpecialFeatures(128);
                 break;
                 case 1:
-                    pp_call_v(0x80007D20u, "i", "osViSetSpecialFeatures", 1, pp_ai(64));
+                    osViSetSpecialFeatures(64);
                 break;
             }
         if (pp_ld_s32(0x801613A4u))
-            pp_call_v(0x80007D20u, "i", "osViSetSpecialFeatures", 1, pp_ai(16));
+            osViSetSpecialFeatures(16);
         else
-            pp_call_v(0x80007D20u, "i", "osViSetSpecialFeatures", 1, pp_ai(32));
-        pp_call_v(0x800A4934u, "", "ui_dl_begin", 0);
-        pp_call_v(0x800EDCE8u, "", "text_style_reset", 0);
+            osViSetSpecialFeatures(32);
+        ui_dl_begin();
+        text_style_reset();
     }
 }
 

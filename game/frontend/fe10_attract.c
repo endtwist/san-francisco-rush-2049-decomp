@@ -13,6 +13,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include <math.h>
+#include "rom_calls.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -52,7 +53,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
                 f = pp_ld_u32(d + 0x10);
             }
             if (f & 0x100) {
-                CV(0x800BF394u, "i", "anim_object_sound_start_a", 1, A(e));
+                anim_object_sound_start_a(e);
                 f = pp_ld_u32(d + 0x10);
             }
             pp_st_u32(d + 0x10, f & 0xFFFFFEFFu);
@@ -60,7 +61,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
         }
         if (f & 0x400) {
             pp_st_u32(d + 0x10, f & 0xFFFFFAFFu);
-            CV(0x800BF394u, "i", "anim_object_sound_start_a", 1, A(e));
+            anim_object_sound_start_a(e);
             f = pp_ld_u32(d + 0x10);
         }
         pp_st_u32(d + 0x10, f & 0xFFFFFDFFu);
@@ -74,7 +75,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
             g |= 0x200400u;
             pp_st_u32(d + 0x10, g);
             if (!(g & 0x8000)) colour(e, 0x80142A7Au);
-            CV(0x800BF1C8u, "i", "anim_object_sound_start_b", 1, A(e));
+            anim_object_sound_start_b(e);
             return 1;
         }
     }
@@ -100,14 +101,14 @@ static int att_ctrl(u32 e, u32 st, u32 d)
             f |= 0x100000u;
             pp_st_u32(d + 0x10, f);
             if (!(f & 0x8000)) colour(e, 0x80142A78u);
-            CV(0x800BF394u, "i", "anim_object_sound_start_a", 1, A(e));
+            anim_object_sound_start_a(e);
         } else {
             f &= 0xFFEFFFFFu;
             pp_st_u32(d + 0x10, f);
             f |= 0x200000u;
             pp_st_u32(d + 0x10, f);
             if (!(f & 0x8000)) colour(e, 0x80142A7Au);
-            CV(0x800BF1C8u, "i", "anim_object_sound_start_b", 1, A(e));
+            anim_object_sound_start_b(e);
         }
     } else if (f & 0x200000) {
         f &= 0xFFDFFFFFu;
@@ -115,7 +116,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
         f |= 0x100000u;
         pp_st_u32(d + 0x10, f);
         if (!(f & 0x8000)) colour(e, 0x80142A78u);
-        CV(0x800BF394u, "i", "anim_object_sound_start_a", 1, A(e));
+        anim_object_sound_start_a(e);
     }
     return 0;
 }
@@ -124,7 +125,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
 static void att_sound(u32 d)
 {
     if (pp_ld_u32(d + 0x10) & 0x20)
-        CV(0x800B2D20u, "i", "movcoll_restore_tag", 1, A((u32)(s32)pp_ld_s16(d + 0x16)));
+        movcoll_restore_tag((s32)pp_ld_s16(d + 0x16));
 }
 
 /* the key steps of one frame; returns the current key's record */
@@ -146,9 +147,9 @@ static u32 att_keys(u32 e, u32 st, u32 d)
             } else {
                 u32 f = pp_ld_u32(d + 0x10);
                 if (f & 0x4000) {
-                    CV(0x800C085Cu, "ii", "anim_path_reset", 2, A(0), A(e));
+                    anim_path_reset(0, e);
                     stop = 1;
-                    CV(0x800BF1C8u, "i", "anim_object_sound_start_b", 1, A(e));
+                    anim_object_sound_start_b(e);
                 } else {
                     pp_st_u16(st + 0xE, (u16)(sf & 0xFFF7));
                     pp_st_u16(st + 0xE, (u16)((sf & 0xFFF7) | 4));
@@ -191,7 +192,7 @@ static u32 att_keys(u32 e, u32 st, u32 d)
                     pp_st_f32(st + 4, 0.0f);
                     pp_st_u32(d + 0x10, pp_ld_u32(d + 0x10) | 0x100);
                 } else if (!(f & 2)) {
-                    CV(0x800C085Cu, "ii", "anim_path_reset", 2, A(0), A(e));
+                    anim_path_reset(0, e);
                     att_sound(d);
                 }
             }
@@ -227,13 +228,13 @@ void att_rot(u32 e)
         whole = dur == 0.0f;
     }
     if (whole) {
-        CV(0x800BFBE8u, "iii", "quat_to_mat3", 3, A(m), A(kr + 0x24), A(1));
+        quat_to_mat3(m, kr + 0x24, 1);
     } else {
         s32 n = k + 1;
         if (!(n < pp_ld_s16(d + 0x14)) && (pp_ld_u32(d + 0x10) & 2)) n = 0;
         u32 out = fp + 0x50;
-        CV(0x800BFD8Cu, "fiii", "quat_slerp", 4, pp_af(t / dur), A(kr + 0x24), A(keys + (u32)n * 0x44u + 0x24), A(out));
-        CV(0x800BFBE8u, "iii", "quat_to_mat3", 3, A(m), A(out), A(1));
+        quat_slerp(t / dur, kr + 0x24, keys + (u32)n * 0x44u + 0x24, out);
+        quat_to_mat3(m, out, 1);
     }
     if (!(pp_ld_u32(d + 0x10) & 0x20)) return;
     int near = 1;
@@ -250,7 +251,7 @@ void att_rot(u32 e)
         if (pp_ld_f32(0x80123E84u) < r2) near = 0;
     }
     if (near)
-        CV(0x800BF838u, "iiii", "movcoll_rotate", 4, A((u32)(s32)pp_ld_s16(d + 0x16)), A(e + 0x38), A(st + 0x24), A(m));
+        movcoll_rotate((s32)pp_ld_s16(d + 0x16), e + 0x38, st + 0x24, m);
 }
 
 /* 0x800C04CC: the position step (E in a3) */
@@ -321,7 +322,7 @@ void att_pos(u32 e)
         if (pp_ld_f32(0x80123E88u) < r2) near = 0;
     }
     if (near)
-        CV(0x800C0294u, "ii", "movcoll_translate", 2, A((u32)(s32)pp_ld_s16(d + 0x16)), A(w));
+        movcoll_translate((s32)pp_ld_s16(d + 0x16), w);
 }
 
 /* 0x800C0AC0: the animation task (task, a1) */
@@ -332,7 +333,7 @@ void anim_object_update(u32 task, u32 a1)
     pp_st_u32(fp + 0xFC, a1);
     pp_st_u8(fp + 0xCF, 0);
     if ((s16)a1 == 0) {
-        CV(0x8009079Cu, "ii", "effect_node_free", 2, A(task), A(1));
+        effect_node_free(task, 1);
         return;
     }
     u32 gs = pp_ld_u32(0x801174B4u);
@@ -347,19 +348,19 @@ void anim_object_update(u32 task, u32 a1)
     u32 kr = att_keys(e, st, d);
     u32 kf = pp_ld_u32(kr + 0x40);
     if (!(kf & 2)) {
-        CV(0x800C04CCu, "i", "att_pos", 1, A(e));
+        rom_att_pos(e);
         pp_st_u8(fp + 0xCF, 1);
         kf = pp_ld_u32(KEY(d, pp_ld_s16(st + 0xC)) + 0x40);
     }
     if (!(kf & 0x10) || !(kf & 4)) {
         pp_st_u8(fp + 0xCF, 1);
-        CV(0x800C00E0u, "i", "att_rot", 1, A(e));
+        rom_att_rot(e);
     }
     if (pp_ld_s8(fp + 0xCF) != 0) {
-        if (pp_ld_u32(d + 0x10) & 0x100) CV(0x800BF1C8u, "i", "anim_object_sound_start_b", 1, A(e));
-        else CV(0x800BF45Cu, "i", "anim_object_sound_update", 1, A(e));
+        if (pp_ld_u32(d + 0x10) & 0x100) anim_object_sound_start_b(e);
+        else anim_object_sound_update(e);
     } else {
-        CV(0x800BF1C8u, "i", "anim_object_sound_start_b", 1, A(e));
+        anim_object_sound_start_b(e);
     }
     u32 ty = 0x80117530u + (u32)(s32)pp_ld_s16(e + 0x10) * 0x30u;
     if (pp_ld_s16(ty + 0x14) != -1) {
@@ -388,7 +389,7 @@ void anim_object_update(u32 task, u32 a1)
             if (pp_ld_u16(st + 0xE) & 8) pp_st_f32(v + 4 * i, ax * -s);
             else pp_st_f32(v + 4 * i, ax * s);
         }
-        CV(0x800AB750u, "iiii", "movcoll_body_set", 4, A((u32)(s32)pp_ld_s8(e + 0x65)), A(v), A(e + 0x38), A(e + 0x14));
+        movcoll_body_set((s32)pp_ld_s8(e + 0x65), v, e + 0x38, e + 0x14);
     }
     s32 k = pp_ld_s16(st + 0xC);
     kr = KEY(d, k);
@@ -415,9 +416,9 @@ void anim_object_update(u32 task, u32 a1)
     }
     if (pp_ld_u8(e + 4) & 2) return;
     if (!(pp_ld_u32(d + 0x10) & 0x8000))
-        CV(0x80090088u, "iii", "scene_node_free", 3, A((u32)(s32)pp_ld_s16(e + 0xE)), A(0), A(0));
-    CV(0x800AFA84u, "ii", "pool_node_remove", 2, A(0x80143FC8u), A(e));
-    CV(0x8009079Cu, "ii", "effect_node_free", 2, A(pp_ld_u32(fp + 0xF8)), A(1));
+        scene_node_free((s32)pp_ld_s16(e + 0xE), 0, 0);
+    pool_node_remove(0x80143FC8u, e);
+    effect_node_free(pp_ld_u32(fp + 0xF8), 1);
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)

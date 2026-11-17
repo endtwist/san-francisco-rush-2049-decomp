@@ -8,6 +8,7 @@
  * ROM: 0x8002321C (136 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_synth_volume_curve(u32 volume, u16 curve);
 
@@ -20,7 +21,7 @@ u32 pp_synth_volume_curve(u32 volume, u16 curve)
         u32 difference;
         if (curve != 0)
             {
-                if ((table = pp_call_i(0x80016E68u, "i", "dataGetCurve", 1, pp_ai(curve))) != 0)
+                if ((table = dataGetCurve(curve)) != 0)
                     {
                         high = volume >> 16;
                         low = volume & 65535;

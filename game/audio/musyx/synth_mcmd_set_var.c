@@ -5,13 +5,14 @@
  * ROM: 0x80023D70 (72 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_set_var(u32 state, u32 command);
 
 u8 pp_synth_mcmd_set_var(u32 state, u32 command)
 {
     {
-        pp_call_v(0x80023B50u, "iiii", "synth_var_set", 4, pp_ai(state), pp_ai((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8)), pp_ai((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16)), pp_ai((u32)(s16)pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u)));
+        synth_var_set(state, (u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8), (u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16), (s16)pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u));
         return 0;
     }
 }

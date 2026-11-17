@@ -8,6 +8,7 @@
  * ROM: 0x800B3704 (228 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_NewBlit(u32 owner, s32 x, s32 y);
 
@@ -29,9 +30,9 @@ u32 pp_NewBlit(u32 owner, s32 x, s32 y)
         pp_st_s32(object + 44 /*PoolObject.field2c*/, -1);
         pp_st_s32(object + 48 /*PoolObject.field30*/, -1);
         pp_st_s32(object + 56 /*PoolObject.field38*/, 0);
-        pp_call_v(0x800B362Cu, "i", "InitBlit", 1, pp_ai(object));
-        pp_st_s16(object + 52 /*PoolObject.handle*/, (s16)(s32)pp_call_i(0x800A79F4u, "iiiiiii", "ZOID_AddBlit", 7, pp_ai(pp_ld_u16(object + 12 /*PoolObject.resource*/)), pp_ai(0), pp_ai(0), pp_ai((u32)x), pp_ai((u32)y), pp_ai((u32)-1), pp_ai((u32)-1)));
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(object));
+        InitBlit(object);
+        pp_st_s16(object + 52 /*PoolObject.handle*/, (s16)ZOID_AddBlit(pp_ld_u16(object + 12 /*PoolObject.resource*/), 0, 0, x, y, -1, -1));
+        UpdateBlit(object);
         return object;
     }
 }

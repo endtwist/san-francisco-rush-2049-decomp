@@ -10,6 +10,7 @@
  * ROM: 0x8009079C (260 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_effect_node_free(u32 node, s32 unlink);
 
@@ -20,7 +21,7 @@ void pp_effect_node_free(u32 node, s32 unlink)
         u32 previous;
         u32 current;
         if (pp_ld_s16(node + 6 /*Node.handle*/) >= 0)
-            pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)(s32)pp_ld_s16(node + 6 /*Node.handle*/)), pp_ai(1), pp_ai(15));
+            scene_node_hide((s32)pp_ld_s16(node + 6 /*Node.handle*/), 1, 15);
         pp_st_s32(node + 20 /*Node.state*/, 0);
         pp_st_s16(node + 6 /*Node.handle*/, -1);
         if (unlink)

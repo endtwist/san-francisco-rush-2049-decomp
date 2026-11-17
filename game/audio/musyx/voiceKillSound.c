@@ -14,6 +14,7 @@
  * ROM: 0x8001FA18 (204 bytes)  voiceKillSound
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_vid_list_find(u32 key);
 static void pp_vidRemoveVoiceReferences(u32 state);
@@ -41,7 +42,7 @@ static u32 pp_vid_list_find(u32 key)
 static void pp_vidRemoveVoiceReferences(u32 state)
 {
     {
-        pp_call_v(0x80021844u, "i", "voiceResetLastStarted", 1, pp_ai(state));
+        voiceResetLastStarted(state);
         if (pp_ld_u32(state + 96 /*VoiceState.identifier60*/) != 4294967295u)
             {
                 if (pp_ld_u32(state + 20 /*VoiceState.parent_identifier*/) != 4294967295u)
@@ -103,7 +104,7 @@ static void pp_voiceKill(u32 state)
         pp_vidRemoveVoiceReferences(state);
         pp_st_u32(state + 36 /*VoiceState.flags24*/, pp_ld_u32(state + 36 /*VoiceState.flags24*/) & ~3u);
         pp_st_u32(state + 40 /*VoiceState.value28*/, 0);
-        pp_call_v(0x8001F6ECu, "i", "voiceFree", 1, pp_ai(state));
+        voiceFree(state);
     }
 }
 
@@ -128,7 +129,7 @@ s32 pp_voiceKillSound(u32 key)
                                     {
                                         pp_voiceKill(0x8004BEB8u + index * 416u);
                                     }
-                                pp_call_v(0x80014B3Cu, "i", "hwKeyOff", 1, pp_ai((u32)(s32)index));
+                                hwKeyOff((s32)index);
                             }
                         key = next;
                     }

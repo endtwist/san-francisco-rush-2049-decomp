@@ -6,6 +6,7 @@
  * ROM: 0x80008BB4  guOrtho (libultra)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_guOrthoF(u32 mf, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);
 void pp_guOrtho(u32 m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);
@@ -16,7 +17,7 @@ void pp_guOrthoF(u32 mf, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale)
     {
         s32 i;
         s32 j;
-        pp_call_v(0x80009394u, "i", "guMtxIdentF", 1, pp_ai(mf));
+        guMtxIdentF(mf);
         pp_st_f32(mf + 0 * 16u + 0 * 4u, (f32)2 / (r - l));
         pp_st_f32(mf + 1 * 16u + 1 * 4u, (f32)2 / (t - b));
         pp_st_f32(mf + 2 * 16u + 2 * 4u, (f32)-2 / (f - n));
@@ -36,7 +37,7 @@ void pp_guOrtho(u32 m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale)
     PP_FRAME(_fp, 64);
     {
         pp_guOrthoF(_fp + 0, l, r, b, t, n, f, scale);
-        pp_call_v(0x800091E0u, "ii", "guMtxF2L", 2, pp_ai(_fp + 0), pp_ai(m));
+        guMtxF2L(_fp + 0, m);
     }
 }
 

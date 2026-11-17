@@ -10,6 +10,7 @@
  * ROM: 0x800D4DFC (248 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_reckon_snapshot(u32 object);
 
@@ -17,7 +18,7 @@ void pp_car_reckon_snapshot(u32 object);
 void pp_car_reckon_snapshot(u32 object)
 {
     {
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(object + 748 /*ModelSnapshot.uv*/), pp_ai(object + 1952 /*ModelSnapshot.reckon_uv*/));
+        mat3_copy(object + 748 /*ModelSnapshot.uv*/, object + 1952 /*ModelSnapshot.reckon_uv*/);
         pp_st_s16(object + 1880 /*ModelSnapshot.speed_scaled*/, (s16)pp_f2i_s32(((pp_ld_f32(object + 1348 /*ModelSnapshot.rear3_radius*/) * pp_ld_f32(object + 1420 /*ModelSnapshot.rear3_angvel*/) + pp_ld_f32(object + 1328 /*ModelSnapshot.rear2_angvel*/) * pp_ld_f32(object + 1256 /*ModelSnapshot.rear2_radius*/)) * 0.5f) * 2.7272727f));
         {
             s32 i;

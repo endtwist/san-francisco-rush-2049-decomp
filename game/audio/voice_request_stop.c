@@ -17,6 +17,7 @@
  * ROM: 0x800953CC  voice_request_post
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_voice_request_post(u32 node);
 void pp_voice_request_stop(s32 handle);
@@ -37,18 +38,18 @@ void pp_voice_request_post(u32 node)
                         next = pp_ld_u32(cur + 4 /*Node.next*/);
                         if (entry == pp_ld_u32(cur + 12 /*Node.entry*/))
                             {
-                                pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146160u), pp_ai(cur));
-                                pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146138u), pp_ai(cur), pp_ai(pp_ld_u32(0x80146138u + 8 /*List.tail*/)));
+                                list_remove(0x80146160u, cur);
+                                list_insert_before(0x80146138u, cur, pp_ld_u32(0x80146138u + 8 /*List.tail*/));
                                 entry = pp_ld_u32(node + 12 /*Node.entry*/);
                             }
                         cur = next;
                     }
                 pp_st_s8(entry + 0 /*Entry.flags*/ + 0 * 1u, 0);
                 pp_st_s32(entry + 8 /*Entry.handle*/, 0);
-                pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146138u), pp_ai(node), pp_ai(pp_ld_u32(0x80146138u + 8 /*List.tail*/)));
+                list_insert_before(0x80146138u, node, pp_ld_u32(0x80146138u + 8 /*List.tail*/));
             }
         else
-            pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146160u), pp_ai(node), pp_ai(pp_ld_u32(0x80146160u + 8 /*List.tail*/)));
+            list_insert_before(0x80146160u, node, pp_ld_u32(0x80146160u + 8 /*List.tail*/));
     }
 }
 
@@ -64,7 +65,7 @@ void pp_voice_request_stop(s32 handle)
                     {
                         node = pp_ld_u32(0x80146138u + 12 /*List.head*/);
                         pp_st_u8(node + 9 /*Node.busy*/, 0);
-                        pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146138u), pp_ai(node));
+                        list_remove(0x80146138u, node);
                         pp_st_u8(node + 8 /*Node.kind*/, 2);
                         pp_st_u32(node + 12 /*Node.entry*/, pp_ld_u32(0x80144C48u) + (u32)offset * 1u);
                         pp_st_s8(pp_ld_u32(node + 12 /*Node.entry*/) + 0 /*Entry.flags*/ + 2 * 1u, 1);

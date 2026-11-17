@@ -14,6 +14,7 @@
  * ROM: 0x800BFD68 (36 bytes)  acos
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static f32 pp_asin_acos_kernel(f32 x, s32 flag);
 static f32 pp_select_screen_update(f32 input);
@@ -122,10 +123,10 @@ void pp_quat_slerp(f32 frac, u32 q1, u32 q2, u32 qr)
         if (dp < 0.98f)
             {
                 theta = pp_select_screen_update(dp);
-                sint = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(theta));
+                sint = rom_sinf(theta);
                 isint = 1.0f / sint;
-                X1 = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(((f32)1 - frac) * theta)) * isint;
-                X2 = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(frac * theta)) * isint;
+                X1 = rom_sinf(((f32)1 - frac) * theta) * isint;
+                X2 = rom_sinf(frac * theta) * isint;
                 for (i = 0; i < 4; i++)
                     {
                         pp_st_f32(qr + (u32)i * 4u, pp_ld_f32(q1 + (u32)i * 4u) * X1 + pp_ld_f32(qr + (u32)i * 4u) * X2);

@@ -12,6 +12,7 @@
  * ROM: 0x800114C0 (904 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hw_dma_init(u16 count, u32 frequency, u8 mode);
 
@@ -34,10 +35,10 @@ void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
         pp_st_u32(0x800382ACu, pp_f2i_u32((f32)(pp_ld_u16(0x800382A8u) * pp_ld_u32(0x800382ACu)) * pp_ld_f32(0x8002D8C8u)));
         pp_st_u32(0x800382ACu, (((pp_ld_u32(0x800382ACu) + 63) >> 6) * 40 + 15) & 65520);
         pp_st_u32(0x8003802Cu, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai((u32)(pp_ld_u16(0x800382A8u) * 2) * 12u), pp_ai(0)));
-        pp_call_v(0x80006A00u, "iii", "func_80006A00", 3, pp_ai(0x800382B0u), pp_ai(0x800382C8u), pp_ai(1));
+        rom_osCreateMesgQueue(0x800382B0u, 0x800382C8u, 1);
         pp_st_u8(0x800382CCu, 0);
-        pp_call_v(0x80011F60u, "i", "hw_codebook_cache_init", 1, pp_ai((u32)(s32)pp_ld_u16(0x800382A8u)));
-        pp_call_v(0x800123A8u, "i", "hw_sample_cache_init", 1, pp_ai((u16)(pp_ld_u16(0x8002C5D0u + mode * 2u) * count)));
+        hw_codebook_cache_init((s32)pp_ld_u16(0x800382A8u));
+        hw_sample_cache_init((u16)(pp_ld_u16(0x8002C5D0u + mode * 2u) * count));
     }
 }
 

@@ -25,6 +25,7 @@
  * ROM: 0x8001A658 (2812 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define TICK()  pp_ld_u32(0x8004BE90u)
 #define CLAMP7F(x) ((s32)(x) < 0x7F0001 ? (s32)(x) : 0x7F0000)
@@ -35,7 +36,7 @@ static u32 lfo(u32 ph_addr, u32 period)
     pp_st_u32(ph_addr, ph);
     ph = pp_ld_u32(ph_addr);
     u32 a0 = pp_div_u32(pp_rem_u32(ph, period) << 4, period >> 8) & 0xFFFF;
-    return pp_call_i(0x8001E7BCu, "i", "sndSin", 1, pp_ai(a0));
+    return sndSin(a0);
 }
 
 /* ramp: dst = target - (time >> 8) * rate, clamped 0..0x7F0000 (unsigned upper test) */
@@ -61,8 +62,8 @@ void pp_synth_voices_update(void)
         u32 s0, a3, a1;
         s32 s1, vol;
         if (pp_ld_u32(s2) != 0) {
-            pp_call_v(0x80023E9Cu, "i", "macHandle", 1, pp_ai(s2));
-        } else if (pp_call_i(0x8001467Cu, "i", "hwIsActive", 1, pp_ai((u32)s6)) == 0) {
+            macHandle(s2);
+        } else if (hwIsActive(s6) == 0) {
             goto next;
         }
         if (pp_ld_u8(s2 + 0xBD) != 0)
@@ -84,7 +85,7 @@ void pp_synth_voices_update(void)
             pp_st_u32(s2 + 0x6C, ph);
             ph = pp_ld_u32(s2 + 0x6C);
             u32 a0 = pp_div_u32(pp_rem_u32(ph, per) << 4, per >> 8) & 0xFFFF;
-            pp_st_u32(s2 + 0x74, pp_call_i(0x8001E7BCu, "i", "sndSin", 1, pp_ai(a0)));
+            pp_st_u32(s2 + 0x74, sndSin(a0));
         }
         /* two step counters */
         for (u32 a0 = 0; a0 != 2; a0++) {
@@ -101,22 +102,21 @@ void pp_synth_voices_update(void)
         }
         /* sustain pedal -> 0x40000000 */
         if (pp_ld_u8(s2 + 0x4A) != 0xFF &&
-            !((s32)pp_call_i(0x800214E8u, "i", "inpGetPedal", 1, pp_ai(s2)) < 0x1F81))
+            !(inpGetPedal(s2) < 0x1F81))
             pp_st_u32(s2 + 0x24, pp_ld_u32(s2 + 0x24) | 0x40000000u);
         else
             pp_st_u32(s2 + 0x24, pp_ld_u32(s2 + 0x24) & 0xBFFFFFFFu);
         s0 = pp_ld_u32(s2 + 0x24);
         if (!(s0 & 0x1000u)) {
             if (pp_ld_u8(s2 + 0x4A) != 0xFF) {
-                if ((s32)pp_call_i(0x80021508u, "i", "inpGetPortamento", 1, pp_ai(s2)) < 0x1F81) {
+                if (inpGetPortamento(s2) < 0x1F81) {
                     pp_st_u32(s2 + 0x24, pp_ld_u32(s2 + 0x24) & ~0x800u);
-                    pp_call_v(0x80020FDCu, "iii", "synth_porta_flag_set", 3,
-                              pp_ai(pp_ld_u8(s2 + 0x4A)), pp_ai(pp_ld_u8(s2 + 0x4B)), pp_ai(0));
+                    synth_porta_flag_set(pp_ld_u8(s2 + 0x4A), pp_ld_u8(s2 + 0x4B), 0);
                     s0 = pp_ld_u32(s2 + 0x24);
                 } else {
                     s0 = pp_ld_u32(s2 + 0x24);
                     if (!(s0 & 0x800u)) {
-                        pp_call_v(0x80019BE4u, "i", "synthInitPortamento", 1, pp_ai(s2));
+                        synthInitPortamento(s2);
                         s0 = pp_ld_u32(s2 + 0x24);
                     }
                     pp_st_u32(s2 + 0x24, s0 | 0x800u);
@@ -129,12 +129,12 @@ void pp_synth_voices_update(void)
         if (s0 & 0x20u) {
             pp_st_u32(s2 + 0x24, s0 & ~0x20u);
             pp_st_u32(s2 + 0x24, pp_ld_u32(s2 + 0x24) | 0x10u);
-            pp_call_v(0x800149BCu, "i", "hwStart", 1, pp_ai((u32)s6));
+            hwStart(s6);
             s0 = pp_ld_u32(s2 + 0x24);
         }
         if ((s0 & 0x80u) && !(s0 & 0x40000000u)) {
             pp_st_u32(s2 + 0x24, s0 & ~0x90u);
-            pp_call_v(0x800149DCu, "i", "hw_voice_hold_clear", 1, pp_ai((u32)s6));
+            hw_voice_hold_clear(s6);
         }
         /* +0x28 timer */
         {
@@ -164,7 +164,7 @@ void pp_synth_voices_update(void)
                 if (pp_ld_u8(s2 + 0x4A) == 0xFF) {
                     have = 0;
                 } else {
-                    pb = pp_call_i(0x80021488u, "i", "inpGetPitchBend", 1, pp_ai(s2));
+                    pb = inpGetPitchBend(s2);
                     pp_st_u8(s2 + 0xB8, (u8)(pb >> 8));
                     pp_st_u8(s2 + 0xB9, (u8)pb);
                     s0 = pp_ld_u32(s2 + 0x24);
@@ -184,7 +184,7 @@ void pp_synth_voices_update(void)
             u32 a1v = ((u32)pp_ld_u8(s2 + 0x78) << 8) + (u32)((pp_ld_u8(s2 + 0x79) << 8) / 100);
             u32 v1;
             if ((s0 & 0x8000u) && pp_ld_u8(s2 + 0x4A) != 0xFF) {
-                u32 m = pp_call_i(0x800214C8u, "i", "inpGetModulation", 1, pp_ai(s2));
+                u32 m = inpGetModulation(s2);
                 v1 = (u32)((s32)((u32)((s32)m >> 7) * pp_ld_u32(s2 + 0x74)) >> 7);
             } else {
                 v1 = pp_ld_u32(s2 + 0x74);
@@ -192,14 +192,14 @@ void pp_synth_voices_update(void)
             s1 += (s32)(a1v * v1) >> 4;
         }
         {
-            u32 p = pp_call_i(0x80019AD4u, "ii", "synth_portamento_apply", 2, pp_ai(s2), pp_ai((u32)s1));
-            p = pp_call_i(0x8001A5D8u, "ii", "synth_key_to_pitch", 2, pp_ai(s2), pp_ai(p));
+            u32 p = synth_portamento_apply(s2, s1);
+            p = synth_key_to_pitch(s2, p);
             p = p + pp_ld_u32(s2 + 0x40) + pp_ld_u32(s2 + 0x44);
             if (pp_ld_u8(s2 + 0x4A) != 0xFF)
-                p = (pp_call_i(0x800214A8u, "i", "inpGetDoppler", 1, pp_ai(s2)) * (p >> 16)) >> 13;
+                p = (inpGetDoppler(s2) * (p >> 16)) >> 13;
             else
                 p = p >> 16;
-            pp_call_v(0x80014A0Cu, "ii", "hwSetPitch", 2, pp_ai((u32)s6), pp_ai(p & 0xFFFF));
+            hwSetPitch(s6, p & 0xFFFF);
         }
         a3 = 0;
         /* volume ramp */
@@ -229,26 +229,26 @@ void pp_synth_voices_update(void)
                 if (a0 == 0xFF) {
                     a3 = 0;
                 } else {
-                    vol = (s32)((u32)((s32)pp_call_i(0x80021428u, "i", "inpGetVolume", 1, pp_ai(s2)) >> 7) * (u32)(vol >> 7));
+                    vol = (s32)((u32)(inpGetVolume(s2) >> 7) * (u32)(vol >> 7));
                     if (s1 != 0x800000) {
-                        s32 pn = (s32)pp_call_i(0x80021448u, "i", "inpGetPanning", 1, pp_ai(s2));
+                        s32 pn = inpGetPanning(s2);
                         s1 = (s32)((u32)s1 + ((u32)((pn >> 7) - 0x40) << 16));
                         if (s1 < 0)
                             s1 = 0;
                         else
                             s1 = CLAMP7F(s1);
                     }
-                    a3 = pp_call_i(0x80021468u, "i", "inpGetSurPanning", 1, pp_ai(s2)) << 9;
+                    a3 = inpGetSurPanning(s2) << 9;
                     a3 = (u32)CLAMP7F(a3);
                 }
             } else {
                 if (a0 != 0xFF)
-                    vol = (s32)((u32)((s32)pp_call_i(0x80021428u, "i", "inpGetVolume", 1, pp_ai(s2)) >> 7) * (u32)(vol >> 7));
+                    vol = (s32)((u32)(inpGetVolume(s2) >> 7) * (u32)(vol >> 7));
                 s1 = 0x400000;
             }
             v1 = 0;
             if (a1 != 0xFF) {
-                s32 x = (s32)pp_call_i(0x80021528u, "i", "inpGetReverb", 1, pp_ai(s2));
+                s32 x = inpGetReverb(s2);
                 s32 y = (s32)((u32)(x >> 7) * (u32)vol) >> 7;
                 y = CLAMP7F(y);
                 y = (s32)((u32)(y >> 7) * pp_ld_u8(s2 + 0x99));
@@ -261,8 +261,7 @@ void pp_synth_voices_update(void)
                 pp_st_u8(s2 + 0xC2, (u8)(t6 >> 8));
                 pp_st_u8(s2 + 0xC3, (u8)t6);
             }
-            pp_call_v(0x80014A74u, "iiiii", "hwSetVolume", 5, pp_ai((u32)s6), pp_ai((u32)vol),
-                      pp_ai((u32)s1), pp_ai(a3), pp_ai(v1));
+            hwSetVolume(s6, vol, s1, a3, v1);
         }
     next:
         s6++;
@@ -287,11 +286,11 @@ groups:
                 pp_st_u32(s0 + 0xC, 0);
                 pp_st_u32(s0, pp_ld_u32(s0 + 4));
                 if (act == 1)
-                    pp_call_v(0x80018D40u, "i", "seqStop", 1, pp_ai(pp_ld_u32(s0 + 0x10)));
+                    seqStop(pp_ld_u32(s0 + 0x10));
                 else if (act == 2)
-                    pp_call_v(0x80018C2Cu, "i", "seqPause", 1, pp_ai(pp_ld_u32(s0 + 0x10)));
+                    seqPause(pp_ld_u32(s0 + 0x10));
                 else if (act == 3)
-                    pp_call_v(0x800190ACu, "iii", "seqMute", 3, pp_ai(pp_ld_u32(s0 + 0x10)), pp_ai(0), pp_ai(0));
+                    seqMute(pp_ld_u32(s0 + 0x10), 0, 0);
             }
         }
         v1 = pp_ld_u32(s0 + 0x24);
@@ -312,7 +311,7 @@ groups:
             }
         }
     }
-    pp_call_v(0x80014D14u, "", "hw_voices_update_done_noop", 0);
+    hw_voices_update_done_noop();
 }
 
 PPRet pp_thunk_synth_voices_update(const PPArg *a)

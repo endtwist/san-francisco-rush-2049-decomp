@@ -7,6 +7,7 @@
  * ROM: 0x800F084C (200 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_FilterBadChars(s32 arg);
 
@@ -21,7 +22,7 @@ u8 pp_FilterBadChars(s32 arg)
         p = _fp + 0 + 0 /*.p*/;
         for (; pp_ld_u8(pp_ld_u32(p)) != 0; ({ u32 _o = p; p += 4u; _o; }))
             {
-                r = (u8)(r | (u8)pp_call_i(0x800F0674u, "ii", "checkword", 2, pp_ai(pp_ld_u32(p)), pp_ai((u32)arg)));
+                r = (u8)(r | (u8)checkword(pp_ld_u32(p), arg));
             }
         return r;
     }

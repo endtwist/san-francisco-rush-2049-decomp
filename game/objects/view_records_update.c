@@ -12,6 +12,7 @@
  * ROM: 0x800B811C (256 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_view_records_update(void);
 
@@ -29,18 +30,18 @@ void pp_view_records_update(void)
                 pp_st_f32(e + 84 /*.f54*/, pp_ld_f32(e + 36 /*.f24*/));
                 pp_st_f32(e + 88 /*.f58*/, pp_ld_f32(e + 40 /*.f28*/));
                 pp_st_f32(e + 92 /*.f5C*/, pp_ld_f32(e + 44 /*.f2C*/));
-                pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(e), pp_ai(b));
+                mat3_copy(e, b);
                 pp_st_f32(e + 52 /*.f34*/, -pp_ld_f32(e + 52 /*.f34*/));
                 pp_st_f32(e + 56 /*.f38*/, -pp_ld_f32(e + 56 /*.f38*/));
                 pp_st_f32(e + 60 /*.f3C*/, -pp_ld_f32(e + 60 /*.f3C*/));
                 pp_st_f32(e + 72 /*.f48*/, -pp_ld_f32(e + 72 /*.f48*/));
                 if (pp_ld_s32(0x801170FCu) == 0)
                     {
-                        pp_call_v(0x800B80C8u, "i", "view_record_pos_to_player_node", 1, pp_ai((u32)i));
+                        view_record_pos_to_player_node(i);
                     }
             }
-        pp_call_v(0x800B7FF8u, "", "hud_icons_task", 0);
-        pp_call_v(0x800B61FCu, "i", "race_countdown_numbers_draw", 1, pp_ai((u32)(pp_ld_s16(0x80152032u) > 0)));
+        hud_icons_task();
+        race_countdown_numbers_draw(pp_ld_s16(0x80152032u) > 0);
     }
 }
 

@@ -13,6 +13,7 @@
  * ROM: 0x8010D680 (476 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_track_prop_car_match_update(u32 h, s16 on);
 
@@ -30,7 +31,7 @@ void pp_track_prop_car_match_update(u32 h, s16 on)
         u32 vel;
         if (on == 0)
             {
-                pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(h), pp_ai(1));
+                effect_node_free(h, 1);
                 return;
             }
         if (pp_ld_s32(0x801170FCu) != 0)
@@ -42,7 +43,7 @@ void pp_track_prop_car_match_update(u32 h, s16 on)
                 pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(vel + 0 * 4u) * pp_ld_f32(0x8002EB94u));
                 pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(vel + 1 * 4u) * pp_ld_f32(0x8002EB94u));
                 pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(vel + 2 * 4u) * pp_ld_f32(0x8002EB94u));
-                pp_call_v(0x800D03DCu, "ii", "rotateuv", 2, pp_ai(_fp + 0), pp_ai(t + 20 /*.pos*/));
+                rotateuv(_fp + 0, t + 20 /*.pos*/);
                 return;
             }
         handle = pp_ld_s32(t + 12 /*.handle*/);
@@ -88,14 +89,14 @@ void pp_track_prop_car_match_update(u32 h, s16 on)
                             }
                         if (on)
                             {
-                                pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)handle), pp_ai(0), pp_ai(15));
+                                scene_node_show(handle, 0, 15);
                                 pp_st_u8(t + 4 /*.flags*/, (u8)(pp_ld_u8(t + 4 /*.flags*/) | 2));
                             }
                     }
             }
         else
             {
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)handle), pp_ai(0), pp_ai(15));
+                scene_node_hide(handle, 0, 15);
             }
     }
 }

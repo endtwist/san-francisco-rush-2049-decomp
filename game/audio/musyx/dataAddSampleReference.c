@@ -12,6 +12,7 @@
  * ROM: 0x800162AC (252 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_dataAddSampleReference(u16 id, u32 records);
 
@@ -31,7 +32,7 @@ s32 pp_dataAddSampleReference(u16 id, u32 records)
                             {
                                 pp_st_u32(records + 8 /*SampleRecord.data*/, pp_ld_u32(0x800385A8u + index * 12u + 4 /*RegisteredSamples.base*/) + pp_ld_u32(records + 4 /*SampleRecord.offset*/) * 1u);
                                 pp_st_u32(_fp + 0, records + 12 /*SampleRecord.descriptor*/);
-                                pp_call_v(0x80014CFCu, "ii", "hwSaveSample", 2, pp_ai(_fp + 0), pp_ai(records + 8 /*SampleRecord.data*/));
+                                hwSaveSample(_fp + 0, records + 8 /*SampleRecord.data*/);
                             }
                         pp_st_u16(records + 2 /*SampleRecord.references*/, (u16)(pp_ld_u16(records + 2 /*SampleRecord.references*/) + 1));
                         break;

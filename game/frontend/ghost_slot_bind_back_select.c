@@ -6,13 +6,14 @@
  * ROM: 0x800CC804 (68 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_ghost_slot_bind_back_select(u32 h);
 
 s32 pp_ghost_slot_bind_back_select(u32 h)
 {
     {
-        return (s32)pp_call_i(0x800CBF2Cu, "iii", "ghost_slot_bind", 3, pp_ai(h), pp_ai(1), pp_ai(1));
+        return ghost_slot_bind(h, 1, 1);
     }
 }
 

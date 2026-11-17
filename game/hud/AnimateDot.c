@@ -8,6 +8,7 @@
  * ROM: 0x80109A60 (1268 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s32 pp_Hidden(u32 blt, s32 hide);
 s32 pp_AnimateDot(u32 blt);
@@ -19,7 +20,7 @@ s32 pp_Hidden(u32 blt, s32 hide)
         if (hide != pp_ld_s8(blt + 26 /*Blit.Hide*/))
             {
                 pp_st_s8(blt + 26 /*Blit.Hide*/, (s8)hide);
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+                UpdateBlit(blt);
             }
         return pp_ld_s8(blt + 26 /*Blit.Hide*/);
     }
@@ -84,16 +85,16 @@ s32 pp_AnimateDot(u32 blt)
             {
                 pp_st_u8(blt + 24 /*Blit.Alpha*/, (u8)((pp_ld_u32(0x8002E8E8u + 636 /*Clock.tick*/) & 8) && flash ? 64 : 255));
                 if (pp_ld_s8(m + 1996 /*Model.mode*/) == 2)
-                    pp_call_v(0x800FE5B0u, "iiii", "stat_race_update", 4, pp_ai(blt), pp_ai((u32)(s32)slot), pp_ai((u32)(s32)size), pp_ai((u32)(s32)size));
+                    stat_race_update(blt, (s32)slot, (s32)size, (s32)size);
                 else
                     if (pp_ld_s8(m + 1996 /*Model.mode*/) == 1)
-                        pp_call_v(0x800FE5B0u, "iiii", "stat_race_update", 4, pp_ai(blt), pp_ai(7), pp_ai((u32)(s32)size), pp_ai((u32)(s32)size));
+                        stat_race_update(blt, 7, (s32)size, (s32)size);
             }
         else
             {
                 return pp_Hidden(blt, 1);
             }
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+        UpdateBlit(blt);
         return 1;
     }
 }

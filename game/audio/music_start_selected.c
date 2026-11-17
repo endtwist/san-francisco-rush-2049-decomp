@@ -14,6 +14,7 @@
  * ROM: 0x800D6160 (304 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_music_start_selected(s32 mode);
 
@@ -42,12 +43,12 @@ void pp_music_start_selected(s32 mode)
                     amount = 1.0f;
                 else
                     amount = pp_ld_f32(0x801241A8u);
-                pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af((f32)level / 1.0e1f), pp_af(amount), pp_ai(1), pp_ai(0));
+                snd_master_volume_queue((f32)level / 1.0e1f, amount, 1, 0);
                 if (pp_ld_s8(0x80146108u + 14 * 1u) == 12)
-                    pp_call_v(0x800C9194u, "ii", "sync_entry_register", 2, pp_ai((u32)selected), pp_ai(1));
+                    sync_entry_register(selected, 1);
                 else
                     if (pp_ld_s8(0x80146108u + 14 * 1u) < 12)
-                        pp_call_v(0x800C9194u, "ii", "sync_entry_register", 2, pp_ai((u32)(s32)pp_ld_s8(0x80146108u + 14 * 1u)), pp_ai(1));
+                        sync_entry_register((s32)pp_ld_s8(0x80146108u + 14 * 1u), 1);
             }
     }
 }

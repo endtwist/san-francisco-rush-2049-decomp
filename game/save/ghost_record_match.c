@@ -16,6 +16,7 @@
  * ROM: 0x800F0F44 (464 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ghost_record_match(s32 idx);
 
@@ -62,10 +63,10 @@ void pp_ghost_record_match(s32 idx)
                             continue;
                         if (pp_ld_s8(0x80152570u) != pp_ld_u8(o + 9 /*Obj.b9*/))
                             continue;
-                        if ((s32)pp_call_i(0x800950ACu, "iii", "strncmp", 3, pp_ai(pp_ld_u32(pp_ld_u32(o + 4 /*Obj.q*/)) + 18 /*Q.name*/), pp_ai(pp_ld_u32(pp_ld_u32(r + 8 /*Ref.qq*/)) + 18 /*Q.name*/), pp_ai(14)) != 0)
+                        if (rom_strncmp(pp_ld_u32(pp_ld_u32(o + 4 /*Obj.q*/)) + 18 /*Q.name*/, pp_ld_u32(pp_ld_u32(r + 8 /*Ref.qq*/)) + 18 /*Q.name*/, 14) != 0)
                             continue;
                         pp_st_s32(0x80146198u + (u32)idx * 4u, (s32)n);
-                        if ((s32)pp_call_i(0x8008AD04u, "ii", "strcmp", 2, pp_ai(o + 10 /*Obj.pos*/), pp_ai(r + 20 /*Ref.pos*/)) == 0 && pp_ld_s32(o + 24 /*Obj.w24*/) == pp_ld_s32(r + 12 /*Ref.w12*/) && pp_ld_s32(o + 28 /*Obj.w28*/) == pp_ld_s32(r + 16 /*Ref.w16*/))
+                        if (rom_strcmp(o + 10 /*Obj.pos*/, r + 20 /*Ref.pos*/) == 0 && pp_ld_s32(o + 24 /*Obj.w24*/) == pp_ld_s32(r + 12 /*Ref.w12*/) && pp_ld_s32(o + 28 /*Obj.w28*/) == pp_ld_s32(r + 16 /*Ref.w16*/))
                             pp_st_s32(0x801461C0u + (u32)idx * 4u, 1);
                         else
                             pp_st_s32(0x801461C0u + (u32)idx * 4u, 2);

@@ -5,13 +5,14 @@
  * ROM: 0x800201D0 (48 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_sndFXCheck(u32 value);
 
 u32 pp_sndFXCheck(u32 value)
 {
     {
-        if ((s32)pp_call_i(0x8001EDF4u, "i", "vidGetInternalId", 1, pp_ai(value)) != -1)
+        if (vidGetInternalId(value) != -1)
             {
                 return value;
             }

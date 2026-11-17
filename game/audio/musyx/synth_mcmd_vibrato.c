@@ -12,6 +12,7 @@
  * ROM: 0x80022A98 (448 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_vibrato(u32 state, u32 command);
 
@@ -32,11 +33,11 @@ u8 pp_synth_mcmd_vibrato(u32 state, u32 command)
         pp_st_u32(_fp + 0, (u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 16));
         if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 8) & 1)
             {
-                pp_call_v(0x8001E930u, "i", "sndConvertMs", 1, pp_ai(_fp + 0));
+                sndConvertMs(_fp + 0);
             }
         else
             {
-                pp_call_v(0x8001E940u, "ii", "sndConvertTicks", 2, pp_ai(_fp + 0), pp_ai(state));
+                sndConvertTicks(_fp + 0, state);
             }
         if (pp_ld_u32(_fp + 0))
             {

@@ -16,6 +16,7 @@
  * ROM: 0x80094888 (332 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_effect_node_texture_anim_step(u32 obj, s16 mode);
 
@@ -30,7 +31,7 @@ void pp_effect_node_texture_anim_step(u32 obj, s16 mode)
         if (mode == 0)
             {
 apply:
-                pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(obj), pp_ai(1));
+                effect_node_free(obj, 1);
                 return;
             }
         if (pp_ld_s32(0x801170FCu) != 0)
@@ -54,7 +55,7 @@ apply:
                     }
                 if (pp_ld_u16(kind + 18 /*Kind.flags*/) & 8192)
                     {
-                        pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)pp_ld_s16(m + 14 /*Model.id*/)), pp_ai(0), pp_ai(0));
+                        scene_node_free(pp_ld_s16(m + 14 /*Model.id*/), 0, 0);
                         goto apply;
                     }
                 pp_st_s16(obj + 4 /*Obj.frame*/, 0);

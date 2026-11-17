@@ -5,13 +5,14 @@
  * ROM: 0x80015348 (36 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_snd_group_remove_fx(u16 id);
 
 void pp_snd_group_remove_fx(u16 id)
 {
     {
-        (s32)pp_call_i(0x8001661Cu, "i", "dataRemoveFX", 1, pp_ai(id));
+        dataRemoveFX(id);
     }
 }
 

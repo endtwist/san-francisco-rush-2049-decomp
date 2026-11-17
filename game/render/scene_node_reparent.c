@@ -13,6 +13,7 @@
  * ROM: 0x800A7AE4 (276 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_scene_node_reparent(s16 arg0, s16 arg1);
 
@@ -25,7 +26,7 @@ void pp_scene_node_reparent(s16 arg0, s16 arg1)
         s16 new_var;
         temp_a0 = arg0;
         arg0 = temp_a0;
-        temp_v0 = (s16)pp_call_i(0x8009002Cu, "i", "scene_node_find_parent", 1, pp_ai((u32)temp_a0));
+        temp_v0 = (s16)scene_node_find_parent(temp_a0);
         if (temp_v0 == -1 || temp_v0 != arg1)
             {
                 if (temp_v0 >= 0)
@@ -42,7 +43,7 @@ void pp_scene_node_reparent(s16 arg0, s16 arg1)
                             }
                         else
                             {
-                                temp_v0_2 = (s16)pp_call_i(0x8008FFD0u, "i", "scene_node_find_prev", 1, pp_ai((u32)arg0));
+                                temp_v0_2 = (s16)scene_node_find_prev(arg0);
                                 if (temp_v0_2 >= 0)
                                     {
                                         pp_st_s16(0x8012E700u + (u32)(temp_v0_2 * 68) * 1u + 24 * 1u, pp_ld_s16(0x8012E700u + (u32)(arg0 * 68) * 1u + 24 * 1u));
@@ -50,7 +51,7 @@ void pp_scene_node_reparent(s16 arg0, s16 arg1)
                             }
                     }
                 pp_st_s16(0x8012E700u + (u32)(arg0 * 68) * 1u + 24 * 1u, -1);
-                pp_call_v(0x8008E19Cu, "ii", "scene_node_link", 2, pp_ai((u32)arg0), pp_ai((u32)arg1));
+                scene_node_link(arg0, arg1);
             }
     }
 }

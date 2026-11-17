@@ -6,13 +6,14 @@
  * ROM: 0x800214A8 (32 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u16 pp_inpGetDoppler(u32 voice);
 
 u16 pp_inpGetDoppler(u32 voice)
 {
     {
-        return (u16)pp_call_i(0x80021150u, "ii", "synth_input_eval", 2, pp_ai(voice), pp_ai(voice + 268 * 1u));
+        return (u16)synth_input_eval(voice, voice + 268 * 1u);
     }
 }
 

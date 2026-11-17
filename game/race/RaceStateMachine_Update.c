@@ -29,7 +29,7 @@ static void w2_msg(s32 code)
 }
 static void w2_reset_seq(void) { B4FB0(0); call0(0x800013DCu, "func_800013DC"); w2_msg(7); }
 static u32 w2_flags(void) { return pp_ld_u32(0x8014A11Cu + (u32)(pp_ld_s32(0x8015698Cu) * 0x4C)); }
-static void w2_D6160(s32 m) { pp_call_v(0x800D6160u, "i", "music_start_selected", 1, pp_ai((u32)m)); }
+static void w2_D6160(s32 m) { music_start_selected(m); }
 
 void pp_RaceStateMachine_Update(void);
 
@@ -55,7 +55,7 @@ void pp_RaceStateMachine_Update(void)
         pp_st_u32(MENUROW, 0);
         call0(0x800013C0u, "func_800013C0");
         w2_msg(7);
-        pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af(0.0f), pp_af(pp_ld_f32(0x801242A8u)), pp_ai(1), pp_ai(0));
+        snd_master_volume_queue(0.0f, pp_ld_f32(0x801242A8u), 1, 0);
         call0(0x800D5374u, "snd_listeners_free");
         call0(0x800D5798u, "players_frame_update");
         for (u32 p = pp_ld_u32(0x80143FD8u); p; p = pp_ld_u32(p)) {

@@ -13,13 +13,14 @@
  * ROM: 0x80022874 (460 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_start_sample(u32 state, u32 command);
 
 u8 pp_synth_mcmd_start_sample(u32 state, u32 command)
 {
     {
-        if ((s32)pp_call_i(0x80016CF0u, "ii", "dataGetSample", 2, pp_ai((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8)), pp_ai(0x80056208u)) == 0)
+        if (dataGetSample((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8), 0x80056208u) == 0)
             {
                 switch ((s32)(u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 24))
                     {
@@ -39,7 +40,7 @@ u8 pp_synth_mcmd_start_sample(u32 state, u32 command)
                     {
                         pp_st_u32(0x80056208u + 8 /*SampleInfo.offset*/, pp_ld_u32(0x80056208u + 12 /*SampleInfo.length*/) - 1);
                     }
-                pp_call_v(0x800146B4u, "iii", "hwInitSamplePlayback", 3, pp_ai(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255), pp_ai(0x80056208u), pp_ai((u8)((pp_ld_u32(state + 36 /*MacroState.flags24*/) & 512) == 0)));
+                hwInitSamplePlayback(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255, 0x80056208u, (u8)((pp_ld_u32(state + 36 /*MacroState.flags24*/) & 512) == 0));
                 pp_st_u32(state + 92 /*MacroState.sampleInfo5C*/, pp_ld_u32(0x80056208u + 0 /*SampleInfo.info*/));
                 pp_st_u32(state + 88 /*MacroState.sampleAddress58*/, pp_ld_u32(0x80056208u + 4 /*SampleInfo.address*/));
                 pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 32);

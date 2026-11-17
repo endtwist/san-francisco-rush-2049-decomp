@@ -8,6 +8,7 @@
  * ROM: 0x8008B26C (72 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_visual_show_set(s32 flag, u32 obj);
 
@@ -16,11 +17,11 @@ s32 pp_visual_show_set(s32 flag, u32 obj)
     {
         if (flag)
             {
-                pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s16(obj + 6 /*.model*/)), pp_ai(0), pp_ai(15));
+                scene_node_show(pp_ld_s16(obj + 6 /*.model*/), 0, 15);
             }
         else
             {
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(obj + 6 /*.model*/)), pp_ai(1), pp_ai(15));
+                scene_node_hide(pp_ld_s16(obj + 6 /*.model*/), 1, 15);
             }
         return flag;
     }

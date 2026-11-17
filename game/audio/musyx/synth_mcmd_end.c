@@ -6,14 +6,15 @@
  * ROM: 0x80021BC0 (48 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_end(u32 state, u32 command);
 
 u8 pp_synth_mcmd_end(u32 state, u32 command)
 {
     {
-        pp_call_v(0x8001EB10u, "i", "vidRemoveVoiceReferences", 1, pp_ai(state));
-        pp_call_v(0x8001F6ECu, "i", "voiceFree", 1, pp_ai(state));
+        vidRemoveVoiceReferences(state);
+        voiceFree(state);
         return 1;
     }
 }

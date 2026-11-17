@@ -6,6 +6,7 @@
  * ROM: 0x800F1D04 (888 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s16 pp_name_table_find_or_add(u32 name);
 
@@ -26,7 +27,7 @@ s16 pp_name_table_find_or_add(u32 name)
             }
         for (i = 0; i < 20; i++)
             {
-                if ((s32)pp_call_i(0x8008AD04u, "ii", "strcmp", 2, pp_ai(0x80151968u + (u32)i * 13u), pp_ai(name)) == 0)
+                if (rom_strcmp(0x80151968u + (u32)i * 13u, name) == 0)
                     {
                         pp_st_u16(0x80151A78u + (u32)i * 2u, 0);
                         return i;
@@ -36,7 +37,7 @@ s16 pp_name_table_find_or_add(u32 name)
             {
                 if (pp_ld_u8(0x80151968u + (u32)i * 13u + 0 * 1u) == 0)
                     {
-                        pp_call_i(0x800A473Cu, "ii", "strcpy", 2, pp_ai(0x80151968u + (u32)i * 13u), pp_ai(name));
+                        rom_strcpy(0x80151968u + (u32)i * 13u, name);
                         pp_st_u16(0x80151A78u + (u32)i * 2u, 0);
                         return i;
                     }
@@ -63,7 +64,7 @@ s16 pp_name_table_find_or_add(u32 name)
             {
                 if (pp_ld_s16(_fp + 0 + (u32)i * 2u) == 0)
                     {
-                        pp_call_i(0x800A473Cu, "ii", "strcpy", 2, pp_ai(0x80151968u + (u32)i * 13u), pp_ai(name));
+                        rom_strcpy(0x80151968u + (u32)i * 13u, name);
                         pp_st_u16(0x80151A78u + (u32)i * 2u, 0);
                         return i;
                     }
@@ -91,7 +92,7 @@ s16 pp_name_table_find_or_add(u32 name)
                             }
                     }
             }
-        pp_call_i(0x800A473Cu, "ii", "strcpy", 2, pp_ai(0x80151968u + (u32)best * 13u), pp_ai(name));
+        rom_strcpy(0x80151968u + (u32)best * 13u, name);
         pp_st_u16(0x80151A78u + (u32)best * 2u, 0);
         return best;
     }

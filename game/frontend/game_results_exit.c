@@ -7,28 +7,28 @@
  * ROM: 0x800FFDE8 (1916 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define W2_NP 0x80151AD0u
 #define W2_G  0x8017A4E0u
 
 static void w2_lock(s32 arg)
 {
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)arg));     /* IPA: $s2 */
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(arg);     /* IPA: $s2 */
+    rom_osSendMesg(0x801461D0u, 0, 0);
 }
 
-static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai((u32)c)); }
+static void w2_colour(s32 c) { text_color_set(c); }
 
 static void w2_text(s32 x, s32 y, u32 str)
 {
-    pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)(s16)y), pp_ai(str));
+    text_draw((s32)(s16)x, (s32)(s16)y, str);
 }
 
 static void w2_project(s32 player, u32 pos, u32 cam, u32 out)
 {
-    pp_call_v(0x800A6244u, "iiiii", "title_pos_calc", 5, pp_ai((u32)player), pp_ai(pos), pp_ai(cam),
-              pp_ai(0), pp_ai(out));
+    title_pos_calc(player, pos, cam, 0, out);
 }
 
 static u32 w2_string(u32 idx_off, u32 extra)
@@ -75,10 +75,7 @@ void pp_game_results_exit(s32 arg)
                 u32 b = 0x80113EE0u + (u32)(pp_ld_s16(W2_NP) * 96) + (u32)((s8)arg * 24);
                 pp_st_s32(0x80118E20u, 1);
                 pp_st_s32(0x80118E24u, 1);
-                pp_call_v(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7,
-                          pp_ai((u32)(s32)pp_ld_s16(b - 0x4E)), pp_ai((u32)(s32)pp_ld_s16(b - 0x4A)),
-                          pp_ai((u32)(s32)pp_ld_s16(b - 0x56)), pp_ai((u32)(s32)pp_ld_s16(b - 0x52)),
-                          pp_ai((u32)-1), pp_ai(0), pp_ai(pp_ld_u32(pp_ld_u32(W2_G + 4) + 0x98)));
+                text_draw_wrapped((s32)pp_ld_s16(b - 0x4E), (s32)pp_ld_s16(b - 0x4A), (s32)pp_ld_s16(b - 0x56), (s32)pp_ld_s16(b - 0x52), -1, 0, pp_ld_u32(pp_ld_u32(W2_G + 4) + 0x98));
                 pp_st_s32(0x80118E24u, 3);
                 pp_st_s32(0x80118E20u, 0);
             }
@@ -92,8 +89,8 @@ void pp_game_results_exit(s32 arg)
             if (lo < v && v < hi) continue;
             u32 n = pp_ld_u8(row + 0x3C);
             if (n == 0) continue;
-            pp_call_v(0x800ED66Cu, "f", "screen_fade_set", 1, pp_af((f32)n));
-            pp_call_v(0x800F6928u, "f", "screen_dim_curve_set", 1, pp_af(pp_ld_f32(row + 0x38) - 10.0f));
+            screen_fade_set((f32)n);
+            screen_dim_curve_set(pp_ld_f32(row + 0x38) - 10.0f);
             w2_project((s8)arg, row + 0x30, cam, out);
             f32 k = i == 10 ? 35.0f : i == 11 ? 55.0f : 45.0f;
             f32 d = ((k * scale) * 300.0f) / pp_ld_f32(0x80112AB0u);
@@ -126,8 +123,8 @@ void pp_game_results_exit(s32 arg)
 end:
     pp_st_s32(0x80118E24u, 3);
     pp_st_s32(0x80118E20u, 0);
-    pp_call_v(0x800ED66Cu, "f", "screen_fade_set", 1, pp_af(-1.0f));
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    screen_fade_set(-1.0f);
+    text_depth_set(0.0f);
 }
 
 PPRet pp_thunk_game_results_exit(const PPArg *a)

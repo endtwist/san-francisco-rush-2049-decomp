@@ -10,6 +10,7 @@
  * ROM: 0x80091C04 (160 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
 static u32 pp_snd_cmd_alloc(void);
@@ -56,7 +57,7 @@ void pp_snd_free(s32 h)
     {
         u32 m = 0;
         u32 e;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80142728u, 0, 1);
         e = pp_snd_handle_lookup(h);
         if (e != 0)
             {
@@ -65,10 +66,10 @@ void pp_snd_free(s32 h)
                 pp_st_u32(m + 4 /*Msg.ent*/, e);
                 pp_st_u8(e + 26 /*Entity.msgCount*/, (u8)(pp_ld_u8(e + 26 /*Entity.msgCount*/) + 1));
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
         if (m != 0)
             {
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(m), pp_ai(0));
+                rom_osSendMesg(0x801427A8u, m, 0);
             }
     }
 }

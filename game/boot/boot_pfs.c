@@ -32,6 +32,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "rom_calls.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -113,10 +114,10 @@ static u8 pf_data_crc(u32 data)
 
 static void si_cycle(u32 mq, u32 buf, u32 dummy)
 {
-    CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(1), A(buf));
-    CI(0x80007270u, "iii", "osRecvMesg", 3, A(mq), A(dummy), A(1));
-    CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(0), A(buf));
-    CI(0x80007270u, "iii", "osRecvMesg", 3, A(mq), A(dummy), A(1));
+    __osSiRawStartDma(1, buf);
+    rom_osRecvMesg(mq, dummy, 1);
+    __osSiRawStartDma(0, buf);
+    rom_osRecvMesg(mq, dummy, 1);
 }
 
 /* __osPfsRequestOneChannel 0x8000E6F0 (decomp __osContBuildRequest): a status
@@ -165,7 +166,7 @@ static s32 pf_get_status(u32 mq, s32 channel)
 static s32 pf_ram_read(u32 mq, s32 channel, u16 address, u32 buffer)
 {
     s32 ret = 0, retry = 2;
-    CV(0x8000E5B0u, "", "__osSiGetAccess", 0);
+    __osSiGetAccess();
     do {
         u32 ptr = PFSBUF;
         if (pp_ld_u8(LASTCMD) != 2 || pp_ld_s32(LASTCH) != channel) {
@@ -195,7 +196,7 @@ static s32 pf_ram_read(u32 mq, s32 channel, u16 address, u32 buffer)
             ret = PFS_ERR_NOPACK;
         }
     } while (ret == PFS_ERR_CONTRFAIL && retry-- >= 0);
-    CV(0x8000E5F4u, "", "__osSiRelAccess", 0);
+    __osSiRelAccess();
     return ret;
 }
 
@@ -206,7 +207,7 @@ static s32 pf_ram_write(u32 mq, s32 channel, u16 address, u32 buffer, s32 force)
 {
     s32 ret = 0, retry = 2;
     if (force != 1 && address < PFS_LABEL_AREA && address != 0) return 0;
-    CV(0x8000E5B0u, "", "__osSiGetAccess", 0);
+    __osSiGetAccess();
     do {
         u32 ptr = PFSBUF;
         if (pp_ld_u8(LASTCMD) != 3 || pp_ld_s32(LASTCH) != channel) {
@@ -223,11 +224,11 @@ static s32 pf_ram_write(u32 mq, s32 channel, u16 address, u32 buffer, s32 force)
         pp_st_u8(ptr + 4, (u8)(address >> 3));
         pp_st_u8(ptr + 5, (u8)((address << 5) | pf_addr_crc(address)));
         m_copy(buffer, ptr + 6, BLOCKSIZE);
-        CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(1), A(PFSBUF));
+        __osSiRawStartDma(1, PFSBUF);
         u8 crc = pf_data_crc(buffer);
-        CI(0x80007270u, "iii", "osRecvMesg", 3, A(mq), A(0), A(1));
-        CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(0), A(PFSBUF));
-        CI(0x80007270u, "iii", "osRecvMesg", 3, A(mq), A(0), A(1));
+        rom_osRecvMesg(mq, 0, 1);
+        __osSiRawStartDma(0, PFSBUF);
+        rom_osRecvMesg(mq, 0, 1);
         ret = (pp_ld_u8(ptr + 2) & 0xC0) >> 4;
         if (!ret) {
             if (crc != pp_ld_u8(ptr + 0x26)) {
@@ -239,7 +240,7 @@ static s32 pf_ram_write(u32 mq, s32 channel, u16 address, u32 buffer, s32 force)
             ret = PFS_ERR_NOPACK;
         }
     } while (ret == PFS_ERR_CONTRFAIL && retry-- >= 0);
-    CV(0x8000E5F4u, "", "__osSiRelAccess", 0);
+    __osSiRelAccess();
     return ret;
 }
 
@@ -278,7 +279,7 @@ static s32 pf_repair_pack_id(u32 pfs, u32 badid, u32 newid)
     s32 ret = 0;
     int i, j = 0;
     pp_st_u32(newid + 0, 0xFFFFFFFFu);
-    pp_st_u32(newid + 4, CI(0x8000C970u, "", "osGetCount", 0));
+    pp_st_u32(newid + 4, rom_osGetCount());
     pp_st_u64(newid + 8, pp_ld_u64(badid + 8));
     pp_st_u64(newid + 0x10, pp_ld_u64(badid + 0x10));
     SET_ACTIVEBANK_TO_ZERO(pfs);
@@ -461,9 +462,9 @@ static s32 pf_init_pak(u32 queue, u32 pfs, s32 channel)
     u32 temp = fp, newid = fp + 0x20, id;
     s32 ret;
     u16 sum, isum;
-    CV(0x8000E5B0u, "", "__osSiGetAccess", 0);
+    __osSiGetAccess();
     ret = pf_get_status(queue, channel);
-    CV(0x8000E5F4u, "", "__osSiRelAccess", 0);
+    __osSiRelAccess();
     if (ret != 0) return ret;
     pp_st_u32(pfs + 4, queue);
     pp_st_s32(pfs + 8, channel);
@@ -556,22 +557,22 @@ static s32 pf_motor_access(u32 pfs, s32 flag)
     s32 channel = P_CHANNEL(pfs);
     u32 buf = MOTORBUF + (u32)channel * 64u, ptr = buf;
     if (!(P_STATUS(pfs) & PFS_MOTOR_INITIALIZED)) return PFS_ERR_INVALID;
-    CV(0x8000E5B0u, "", "__osSiGetAccess", 0);
+    __osSiGetAccess();
     pp_st_u32(buf + 0x3C, 1);
     ptr += (u32)channel;
     for (int i = 0; i < BLOCKSIZE; i++) pp_st_u8(ptr + 6 + (u32)i, (u8)flag);
     pp_st_u8(LASTCMD, 0xFE);
-    CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(1), A(buf));
-    CI(0x80007270u, "iii", "osRecvMesg", 3, A(P_QUEUE(pfs)), A(0), A(1));
-    CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(0), A(buf));
-    CI(0x80007270u, "iii", "osRecvMesg", 3, A(P_QUEUE(pfs)), A(0), A(1));
+    __osSiRawStartDma(1, buf);
+    rom_osRecvMesg(P_QUEUE(pfs), 0, 1);
+    __osSiRawStartDma(0, buf);
+    rom_osRecvMesg(P_QUEUE(pfs), 0, 1);
     (void)fp;
     ret = pp_ld_u8(ptr + 2) & 0xC0;
     if (!ret) {
         if (!flag) { if (pp_ld_u8(ptr + 0x26) != 0) ret = PFS_ERR_CONTRFAIL; }
         else if (pp_ld_u8(ptr + 0x26) != 0xEB) ret = PFS_ERR_CONTRFAIL;
     }
-    CV(0x8000E5F4u, "", "__osSiRelAccess", 0);
+    __osSiRelAccess();
     return ret;
 }
 

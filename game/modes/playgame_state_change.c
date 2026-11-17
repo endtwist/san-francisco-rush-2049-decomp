@@ -20,6 +20,7 @@
  * ROM: 0x800CA3B4 (2544 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, u32 loaded, u32 rom);
 static void pp_overlay_b_load(void);
@@ -39,10 +40,10 @@ void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, 
         u32 reserved;
         if (pp_ld_s8(loaded) == 0)
             {
-                reserved = pp_call_i(0x800A0FDCu, "ii", "heap_alloc_at", 2, pp_ai(dst), pp_ai((u32)((s32)(dst_end - dst) / 1)));
+                reserved = heap_alloc_at(dst, (s32)(dst_end - dst) / 1);
                 (s32)pp_call_i(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(reserved), pp_ai(0));
                 (s32)pp_call_i(0x800026C0u, "iii", "inflate_decompress", 3, pp_ai(rom), pp_ai(dst), pp_ai(1));
-                pp_call_v(0x80008590u, "ii", "bzero", 2, pp_ai(clear_start), pp_ai((u32)((s32)(clear_end - clear_start) / 1)));
+                rom_bzero(clear_start, (s32)(clear_end - clear_start) / 1);
                 pp_st_s8(loaded, 1);
             }
     }
@@ -66,9 +67,9 @@ void pp_display_enable(s32 arg0)
                     {
                         if (pp_ld_s8(0x8011ED04u))
                             {
-                                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-                                pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(0x8038A400u), pp_ai(0));   /* ROM: a1 = 0x8038A400, a2 = 0 */
-                                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                                rom_osRecvMesg(0x80152770u, 0, 1);
+                                heap_free(0x8038A400u, 0);   /* ROM: a1 = 0x8038A400, a2 = 0 */
+                                rom_osSendMesg(0x80152770u, 0, 0);
                                 pp_st_s8(0x8011ED04u, 0);
                             }
                         pp_game_load_overlay(2151195648u, 2151396224u, 2151389776u, 2151394848u, 0x8011ED00u, (u32)pp_ld_s32(0x8002B020u));
@@ -80,9 +81,9 @@ void pp_display_enable(s32 arg0)
                 {
                     if (pp_ld_s8(0x8011ED00u))
                         {
-                            (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-                            pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(0x8038A400u), pp_ai(0));   /* ROM: a1 = 0x8038A400, a2 = 0 */
-                            (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                            rom_osRecvMesg(0x80152770u, 0, 1);
+                            heap_free(0x8038A400u, 0);   /* ROM: a1 = 0x8038A400, a2 = 0 */
+                            rom_osSendMesg(0x80152770u, 0, 0);
                             pp_st_s8(0x8011ED00u, 0);
                         }
                     pp_st_s32(0x801174C0u, 0);
@@ -199,13 +200,13 @@ s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
                         pp_st_s8(r + 5 /*ResSlot.f5*/, (s8)flag);
                         if (flag != 0)
                             {
-                                pp_st_u32(r + 12 /*ResSlot.p0C*/, (u32)(s32)pp_call_i(0x800974ECu, "ii", "heap_handle_alloc", 2, pp_ai(buf), pp_ai((u32)((pp_ld_s32(0x8002E580u + (u32)kind * 4u) + 31) & ~31))));
+                                pp_st_u32(r + 12 /*ResSlot.p0C*/, (u32)heap_handle_alloc(buf, (pp_ld_s32(0x8002E580u + (u32)kind * 4u) + 31) & ~31));
                             }
                         else
                             {
-                                pp_st_u32(r + 12 /*ResSlot.p0C*/, (u32)(s32)pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai((u32)(s32)buf), pp_ai((u32)((pp_ld_s32(0x8002E580u + (u32)kind * 4u) + 31) & ~31))));
+                                pp_st_u32(r + 12 /*ResSlot.p0C*/, (u32)heap_alloc((s32)buf, (pp_ld_s32(0x8002E580u + (u32)kind * 4u) + 31) & ~31));
                             }
-                        pp_st_s32(r + 8 * 1u, (s32)pp_call_i(0x8009731Cu, "i", "heap_block_size", 1, pp_ai(pp_ld_u32(r + 12 /*ResSlot.p0C*/))));
+                        pp_st_s32(r + 8 * 1u, heap_block_size(pp_ld_u32(r + 12 /*ResSlot.p0C*/)));
                         (s32)pp_call_i(0x800972C4u, "i", "res_slot_type_init", 1, pp_ai((u32)i));
                         slot = i;
                         goto done;
@@ -215,9 +216,9 @@ s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
 done:
         if (async != 0)
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80035440u), pp_ai(_fp + 0), pp_ai(1));
+                rom_osRecvMesg(0x80035440u, _fp + 0, 1);
                 pp_st_s32(0x801569ACu, slot);
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80156BB0u), pp_ai(0), pp_ai(1));
+                rom_osSendMesg(0x80156BB0u, 0, 1);
             }
         else
             {
@@ -233,8 +234,8 @@ void pp_snd_master_volume_queue(f32 blend, f32 amount, s8 first, s8 second)
     {
         f32 var_f0;
         u32 temp_v0;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-        temp_v0 = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
+        rom_osRecvMesg(0x80142728u, 0, 1);
+        temp_v0 = snd_cmd_alloc();
         pp_st_s8(temp_v0 + 2 * 1u, 10);
         if (blend < 0.0f)
             {
@@ -262,8 +263,8 @@ void pp_snd_master_volume_queue(f32 blend, f32 amount, s8 first, s8 second)
             }
         pp_st_s8(temp_v0 + 12 * 1u, first);
         pp_st_s8(temp_v0 + 13 * 1u, second);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(temp_v0), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
+        rom_osSendMesg(0x801427A8u, temp_v0, 0);
     }
 }
 
@@ -300,7 +301,7 @@ s32 pp_text_font_set(s32 selection)
             }
         if (selection == 0)
             {
-                (s32)pp_call_i(0x800B41C0u, "i", "text_spacing_set", 1, pp_ai(1));
+                text_spacing_set(1);
             }
         return temp_s3;
     }
@@ -322,7 +323,7 @@ void pp_playgame_state_change(void)
         s8 temp_v1;
         if (pp_ld_s32(0x801174B4u) != pp_ld_s32(0x801174B8u))
             {
-                pp_call_v(0x800CA300u, "", "state_change_preprocess", 0);
+                state_change_preprocess();
                 var_v1 = pp_ld_s32(0x801174B8u);
                 pp_st_s32(0x801174B4u, var_v1);
                 if (var_v1 & 1)
@@ -333,21 +334,21 @@ void pp_playgame_state_change(void)
                         pp_st_u8(0x80149774u, 0);
                         pp_st_u8(0x80149794u, 0);
                         pp_st_u8(0x801497C4u, 0);
-                        pp_call_v(0x800A5BB8u, "", "race_load_slots_reset", 0);
+                        rom_race_load_slots_reset();
                         if ((s8)pp_ld_u8(0x80156994u) == 0)
                             {
-                                pp_call_v(0x800C8B8Cu, "iiiiiffi", "voice_manager_start", 8, pp_ai(32), pp_ai(16), pp_ai(16), pp_ai(5), pp_ai(64), pp_af(1.0f), pp_af(2.0e2f), pp_ai(0));
-                                (s32)pp_call_i(0x800C885Cu, "", "voice_buffers_free", 0);
+                                voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
+                                voice_buffers_free();
                             }
                         pp_display_enable(1);
                         pp_st_s16(0x8014A108u, 1);
                         pp_st_u16(0x80151AD0u, 1);
-                        pp_call_v(0x800C9BE0u, "", "init_state_begin", 0);
-                        pp_call_v(0x800014F0u, "f", "viScheduleTick", 1, pp_af(3.0e1f));
-                        pp_call_v(0x800C9AE0u, "", "frame_submit_and_poll_inputs", 0);
-                        pp_call_v(0x800C9AE0u, "", "frame_submit_and_poll_inputs", 0);
-                        pp_call_v(0x800C9AE0u, "", "frame_submit_and_poll_inputs", 0);
-                        (s32)pp_call_i(0x800C9480u, "", "records_reset", 0);
+                        init_state_begin();
+                        viScheduleTick(3.0e1f);
+                        frame_submit_and_poll_inputs();
+                        frame_submit_and_poll_inputs();
+                        frame_submit_and_poll_inputs();
+                        records_reset();
                         var_v1 = pp_ld_s32(0x801174B4u);
                         pp_st_s32(0x801174B8u, 2);
                     }
@@ -355,35 +356,35 @@ void pp_playgame_state_change(void)
                     {
                         if (var_v1 & 2)
                             {
-                                pp_call_v(0x800C90E0u, "", "player_cleanup_slots", 0);
-                                pp_call_v(0x800A5BB8u, "", "race_load_slots_reset", 0);
+                                player_cleanup_slots();
+                                rom_race_load_slots_reset();
                                 if ((s8)pp_ld_u8(0x80156994u) == 0)
                                     {
-                                        pp_call_v(0x800C8B8Cu, "iiiiiffi", "voice_manager_start", 8, pp_ai(32), pp_ai(16), pp_ai(16), pp_ai(5), pp_ai(64), pp_af(1.0f), pp_af(2.0e2f), pp_ai(0));
-                                        (s32)pp_call_i(0x800C885Cu, "", "voice_buffers_free", 0);
+                                        voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
+                                        voice_buffers_free();
                                     }
                                 pp_snd_master_volume_queue((f32)pp_ld_s8(0x80146115u) / 1.0e1f, pp_ld_f32(0x80123FB4u), 0, 1);
                                 pp_display_enable(1);
-                                pp_call_v(0x800C937Cu, "", "frontend_res_ensure_active", 0);
-                                pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)-1), pp_ai(0));
-                                pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai(0), pp_ai(1));
-                                pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(1));
+                                frontend_res_ensure_active();
+                                player_state_set(-1, 0);
+                                player_state_set(0, 1);
+                                player_mode_set(-1, 1);
                                 goto block_84;
                             }
                         if (!(var_v1 & 1073741824))
                             {
                                 if (var_v1 & 4)
                                     {
-                                        pp_call_v(0x800C90E0u, "", "player_cleanup_slots", 0);
-                                        pp_call_v(0x800A5BB8u, "", "race_load_slots_reset", 0);
+                                        player_cleanup_slots();
+                                        rom_race_load_slots_reset();
                                         if ((s8)pp_ld_u8(0x80156994u) == 0)
                                             {
-                                                pp_call_v(0x800C8B8Cu, "iiiiiffi", "voice_manager_start", 8, pp_ai(32), pp_ai(16), pp_ai(16), pp_ai(5), pp_ai(64), pp_af(1.0f), pp_af(2.0e2f), pp_ai(0));
-                                                (s32)pp_call_i(0x800C885Cu, "", "voice_buffers_free", 0);
+                                                voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
+                                                voice_buffers_free();
                                             }
                                         pp_snd_master_volume_queue((f32)pp_ld_s8(0x80146115u) / 1.0e1f, pp_ld_f32(0x80123FB8u), 0, 1);
                                         pp_display_enable(1);
-                                        pp_call_v(0x800C937Cu, "", "frontend_res_ensure_active", 0);
+                                        frontend_res_ensure_active();
                                         if (!(pp_ld_s32(0x801174BCu) & 8183744))
                                             {
                                                 var_a2 = 0;
@@ -401,13 +402,13 @@ void pp_playgame_state_change(void)
                                                         while (var_a2 < pp_ld_s16(0x8014A108u));
                                                     }
                                             }
-                                        pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)-1), pp_ai(0));
-                                        pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai(0), pp_ai(1));
-                                        pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(1));
+                                        player_state_set(-1, 0);
+                                        player_state_set(0, 1);
+                                        player_mode_set(-1, 1);
                                         if ((s8)pp_ld_u8(0x80156994u) != 0 && !(pp_ld_s32(0x801174BCu) & 8126464) && (s8)pp_ld_u8(0x80146108u + 14 /*.unk0E*/) < 13)
                                             {
                                                 pp_snd_master_volume_queue((f32)pp_ld_s8(0x80146108u + 12 * 1u) / 1.0e1f, pp_ld_f32(0x80123FBCu), 1, 0);
-                                                pp_call_v(0x800C9194u, "ii", "sync_entry_register", 2, pp_ai(6), pp_ai(1));
+                                                sync_entry_register(6, 1);
                                             }
                                         var_v1 = pp_ld_s32(0x801174B4u);
                                         pp_st_u8(0x80151AD8u, 0);
@@ -426,12 +427,12 @@ void pp_playgame_state_change(void)
                                                             }
                                                         while (var_s0 != 0);
                                                     }
-                                                pp_call_v(0x800C70BCu, "", "scene_cleanup_slots", 0);
-                                                pp_call_v(0x800C90E0u, "", "player_cleanup_slots", 0);
-                                                pp_call_v(0x800A5BB8u, "", "race_load_slots_reset", 0);
+                                                scene_cleanup_slots();
+                                                player_cleanup_slots();
+                                                rom_race_load_slots_reset();
                                                 if ((s8)pp_ld_u8(0x80156994u) == 0)
                                                     {
-                                                        pp_call_v(0x800C8B8Cu, "iiiiiffi", "voice_manager_start", 8, pp_ai(8), pp_ai(8), pp_ai(0), pp_ai(0), pp_ai(0), pp_af(1.0f), pp_af(2.0e2f), pp_ai(0));
+                                                        voice_manager_start(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
                                                     }
                                                 pp_display_enable(0);
                                                 if ((s8)pp_ld_u8(0x80156994u) != 0)
@@ -442,9 +443,9 @@ void pp_playgame_state_change(void)
                                             }
                                         if (var_v1 & 16)
                                             {
-                                                pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)-1), pp_ai(0));
-                                                pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai(0), pp_ai(1));
-                                                pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(1));
+                                                player_state_set(-1, 0);
+                                                player_state_set(0, 1);
+                                                player_mode_set(-1, 1);
                                                 goto block_84;
                                             }
                                         if (var_v1 & 32)
@@ -454,8 +455,8 @@ void pp_playgame_state_change(void)
                                                     {
                                                         do
                                                             {
-                                                                pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)var_s0_2), pp_ai(1));
-                                                                pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)var_s0_2), pp_ai(1));
+                                                                player_state_set(var_s0_2, 1);
+                                                                player_mode_set(var_s0_2, 1);
                                                                 var_s0_2 = var_s0_2 + 1;
                                                             }
                                                         while (var_s0_2 < pp_ld_s16(0x8014A108u));
@@ -464,7 +465,7 @@ void pp_playgame_state_change(void)
                                                     {
                                                         do
                                                             {
-                                                                pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)var_s0_2), pp_ai(0));
+                                                                player_state_set(var_s0_2, 0);
                                                                 var_s0_2 = var_s0_2 + 1;
                                                             }
                                                         while (var_s0_2 < 4);
@@ -473,8 +474,8 @@ void pp_playgame_state_change(void)
                                             }
                                         if (var_v1 & 64)
                                             {
-                                                pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)-1), pp_ai(0));
-                                                pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai(0), pp_ai(1));
+                                                player_state_set(-1, 0);
+                                                player_state_set(0, 1);
                                                 goto block_84;
                                             }
                                         if (!(var_v1 & 512) && !(var_v1 & 1024) && !(var_v1 & 2048) && !(var_v1 & 4096) && !(var_v1 & 8192) && !(var_v1 & 134217728))
@@ -492,8 +493,8 @@ void pp_playgame_state_change(void)
                                                             {
                                                                 do
                                                                     {
-                                                                        pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)var_s0_3), pp_ai(1));
-                                                                        pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)var_s0_3), pp_ai(1));
+                                                                        player_state_set(var_s0_3, 1);
+                                                                        player_mode_set(var_s0_3, 1);
                                                                         var_s0_3 = var_s0_3 + 1;
                                                                     }
                                                                 while (var_s0_3 < pp_ld_s16(0x8014A108u));
@@ -502,7 +503,7 @@ void pp_playgame_state_change(void)
                                                             {
                                                                 do
                                                                     {
-                                                                        pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)var_s0_3), pp_ai(0));
+                                                                        player_state_set(var_s0_3, 0);
                                                                         var_s0_3 = var_s0_3 + 1;
                                                                     }
                                                                 while (var_s0_3 < 4);
@@ -512,17 +513,17 @@ void pp_playgame_state_change(void)
                                                 if (var_v1 & 128)
                                                     {
                                                         pp_res_request(60, 0, 0, 0, 0);
-                                                        pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)-1), pp_ai(0));
-                                                        pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai(0), pp_ai(1));
+                                                        player_state_set(-1, 0);
+                                                        player_state_set(0, 1);
                                                         goto block_84;
                                                     }
                                                 if (var_v1 & 262144)
                                                     {
                                                         if ((s8)pp_ld_u8(0x80114650u) == 0)
                                                             {
-                                                                pp_call_v(0x800C70BCu, "", "scene_cleanup_slots", 0);
-                                                                pp_call_v(0x800C90E0u, "", "player_cleanup_slots", 0);
-                                                                pp_call_v(0x800A5BB8u, "", "race_load_slots_reset", 0);
+                                                                scene_cleanup_slots();
+                                                                player_cleanup_slots();
+                                                                rom_race_load_slots_reset();
                                                             }
                                                         pp_display_enable(0);
                                                         if ((s8)pp_ld_u8(0x80114650u) == 0)
@@ -530,13 +531,13 @@ void pp_playgame_state_change(void)
                                                                 temp_v1 = (s8)pp_ld_u8(0x80156994u);
                                                                 if (temp_v1 == 0 && pp_ld_s32(0x8014A110u) != 6 && pp_ld_s32(0x8014A110u) != 4 && pp_ld_s32(0x8014A110u) != 5)
                                                                     {
-                                                                        pp_call_v(0x800C8B8Cu, "iiiiiffi", "voice_manager_start", 8, pp_ai(8), pp_ai(8), pp_ai(0), pp_ai(0), pp_ai(0), pp_af(1.0f), pp_af(2.0e2f), pp_ai(0));
+                                                                        voice_manager_start(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
                                                                     }
                                                                 if (temp_v1 == 0 && pp_ld_s32(0x8014A110u) == 6)
                                                                     {
                                                                         pp_call_v(0x800C84FCu, "iiiii", "snd_listener_voice_pools_init", 5, pp_ai(5), pp_ai(64), pp_ai(1065353216), pp_ai(1128792064), pp_ai(0));
                                                                     }
-                                                                pp_call_v(0x800B55FCu, "i", "visual_objects_update", 1, pp_ai(1));
+                                                                visual_objects_update(1);
                                                             }
                                                         if (pp_ld_s32(0x8014A110u) == 6 || pp_ld_s32(0x8014A110u) == 4 || pp_ld_s32(0x8014A110u) == 5 || (s8)pp_ld_u8(0x80156994u) != 0)
                                                             {
@@ -544,44 +545,44 @@ void pp_playgame_state_change(void)
                                                             }
                                                         if ((s8)pp_ld_u8(0x80114650u) == 0)
                                                             {
-                                                                (s32)pp_call_i(0x800B42F0u, "i", "font_size_set", 1, pp_ai(13));
-                                                                (s32)pp_call_i(0x800B42F0u, "i", "font_size_set", 1, pp_ai(10));
-                                                                (s32)pp_call_i(0x800B42F0u, "i", "font_size_set", 1, pp_ai(11));
-                                                                (s32)pp_call_i(0x800B42F0u, "i", "font_size_set", 1, pp_ai(12));
-                                                                (s32)pp_call_i(0x800B42F0u, "i", "font_size_set", 1, pp_ai(4));
-                                                                (s32)pp_call_i(0x800B42F0u, "i", "font_size_set", 1, pp_ai(1));
-                                                                (s32)pp_call_i(0x800B42F0u, "i", "font_size_set", 1, pp_ai(2));
-                                                                (s32)pp_call_i(0x800B42F0u, "i", "font_size_set", 1, pp_ai(3));
-                                                                (s32)pp_call_i(0x800B42F0u, "i", "font_size_set", 1, pp_ai(9));
-                                                                (s32)pp_call_i(0x800B42F0u, "i", "font_size_set", 1, pp_ai(8));
-                                                                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
+                                                                font_size_set(13);
+                                                                font_size_set(10);
+                                                                font_size_set(11);
+                                                                font_size_set(12);
+                                                                font_size_set(4);
+                                                                font_size_set(1);
+                                                                font_size_set(2);
+                                                                font_size_set(3);
+                                                                font_size_set(9);
+                                                                font_size_set(8);
+                                                                rom_osRecvMesg(0x801461D0u, 0, 1);
                                                                 sp84 = pp_text_font_set(5);
-                                                                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
-                                                                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
+                                                                rom_osSendMesg(0x801461D0u, 0, 0);
+                                                                rom_osRecvMesg(0x801461D0u, 0, 1);
                                                                 sp6C = pp_text_font_set(6);
-                                                                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
-                                                                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
+                                                                rom_osSendMesg(0x801461D0u, 0, 0);
+                                                                rom_osRecvMesg(0x801461D0u, 0, 1);
                                                                 sp54 = pp_text_font_set(7);
-                                                                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+                                                                rom_osSendMesg(0x801461D0u, 0, 0);
                                                             }
-                                                        pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(0));
+                                                        player_mode_set(-1, 0);
                                                         goto block_84;
                                                     }
                                                 if (var_v1 & 16777216)
                                                     {
-                                                        pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(1));
+                                                        player_mode_set(-1, 1);
                                                         goto block_84;
                                                     }
                                                 if (var_v1 & 8388608)
                                                     {
                                                         (s32)pp_call_i(0x800C813Cu, "ii", "pak_note_scan", 2, pp_ai(1), pp_ai(0));
-                                                        pp_call_v(0x800B55FCu, "i", "visual_objects_update", 1, pp_ai(1));
+                                                        visual_objects_update(1);
                                                         goto block_84;
                                                     }
                                                 if (var_v1 & 536870912)
                                                     {
-                                                        pp_call_v(0x800C70BCu, "", "scene_cleanup_slots", 0);
-                                                        pp_call_v(0x800A5BB8u, "", "race_load_slots_reset", 0);
+                                                        scene_cleanup_slots();
+                                                        rom_race_load_slots_reset();
                                                         pp_res_request(55, 0, 0, 0, 0);
 block_84:
                                                         var_v1 = pp_ld_s32(0x801174B4u);

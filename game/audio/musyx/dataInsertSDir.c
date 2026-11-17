@@ -10,6 +10,7 @@
  * ROM: 0x8001605C (324 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_dataInsertSDir(u32 records, u32 base);
 
@@ -35,7 +36,7 @@ s32 pp_dataInsertSDir(u32 records, u32 base)
                                 ({ u32 _o = entry; entry += 28u; entry; });
                             }
                         entry = records;
-                        pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+                        hwDisableIrq();
                         pp_st_u32(0x800385A8u + (u32)pp_ld_s32(0x800385A0u) * 12u + 0 /*RegisteredSamples.records*/, records);
                         pp_st_u32(0x800385A8u + (u32)pp_ld_s32(0x800385A0u) * 12u + 4 /*RegisteredSamples.base*/, base);
                         pp_st_u16(0x800385A8u + (u32)pp_ld_s32(0x800385A0u) * 12u + 8 /*RegisteredSamples.count*/, count);
@@ -45,7 +46,7 @@ s32 pp_dataInsertSDir(u32 records, u32 base)
                                 ({ u32 _o = entry; entry += 28u; entry; });
                             }
                         pp_st_s32(0x800385A0u, pp_ld_s32(0x800385A0u) + 1);
-                        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                        hwEnableIrq();
                         return 1;
                     }
                 return 0;

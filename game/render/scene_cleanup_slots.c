@@ -7,15 +7,16 @@
  * ROM: 0x800C70BC (84 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_scene_cleanup_slots(void);
 
 void pp_scene_cleanup_slots(void)
 {
     {
-        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai(54), pp_ai((u32)(s8)-1))));
-        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai(58), pp_ai((u32)(s8)-1))));
-        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai(59), pp_ai((u32)(s8)-1))));
+        slot_deactivate(res_slot_find(54, (s8)-1));
+        slot_deactivate(res_slot_find(58, (s8)-1));
+        slot_deactivate(res_slot_find(59, (s8)-1));
     }
 }
 

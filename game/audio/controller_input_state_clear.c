@@ -10,6 +10,7 @@
  * ROM: 0x800B6024 (276 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_controller_input_state_clear(void);
 
@@ -17,7 +18,7 @@ void pp_controller_input_state_clear(void)
 {
     {
         s32 i;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x801497A8u, 0, 1);
         pp_st_s32(0x8015694Cu, pp_st_s32(0x80149784u, pp_st_s32(0x80156944u, 0)));
         for (i = 0; i < 4; i++)
             {
@@ -27,7 +28,7 @@ void pp_controller_input_state_clear(void)
                 pp_st_s32(0x80156978u + (u32)i * 4u, 0);
                 pp_st_s32(0x80156998u + (u32)i * 4u, 0);
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x801497A8u, 0, 0);
     }
 }
 

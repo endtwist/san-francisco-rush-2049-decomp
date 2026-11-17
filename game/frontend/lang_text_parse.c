@@ -7,6 +7,7 @@
  * ROM: 0x800A4E58 (444 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_lang_text_parse(void);
 
@@ -16,7 +17,7 @@ void pp_lang_text_parse(void)
         u32 base;
         u32 p;
         s32 i;
-        base = pp_call_i(0x80096298u, "i", "res_slot_data_get", 1, pp_ai((u32)pp_ld_s32(0x80140AF0u)));
+        base = res_slot_data_get(pp_ld_s32(0x80140AF0u));
         p = base;
         pp_st_u16(0x8017A4E0u + 0 /*.count0*/, (u16)pp_ld_u32(({ u32 _o = p; p += 4u; _o; })));
         pp_st_u32(0x8017A4E0u + 4 /*.ptrs0*/, p);

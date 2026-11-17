@@ -9,6 +9,7 @@
  * ROM: 0x800158D8 (308 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_dataRemoveKeymap(u16 id);
 
@@ -17,7 +18,7 @@ s32 pp_dataRemoveKeymap(u16 id)
     {
         s32 i;
         s32 j;
-        pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+        hwDisableIrq();
         for (i = 0; i < pp_ld_s32(0x8003C610u) && id != pp_ld_u16(0x8003C618u + (u32)i * 8u + 4 /*.id*/); i++)
             {
             }
@@ -30,11 +31,11 @@ s32 pp_dataRemoveKeymap(u16 id)
                                 pp_copy(0x8003C618u + (u32)(j - 1) * 8u, 0x8003C618u + (u32)j * 8u, 8u);
                             }
                         pp_st_s32(0x8003C610u, pp_ld_s32(0x8003C610u) - 1);
-                        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                        hwEnableIrq();
                         return 1;
                     }
             }
-        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+        hwEnableIrq();
         return 0;
     }
 }

@@ -9,6 +9,7 @@
  * ROM: 0x800D11BC (140 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_syminit(u32 arg0);
 
@@ -16,7 +17,7 @@ void pp_syminit(u32 arg0);
 void pp_syminit(u32 arg0)
 {
     {
-        pp_call_v(0x800D1004u, "i", "initialize", 1, pp_ai(arg0));
+        initialize(arg0);
         {
             f32 z = 0.0f;
             pp_st_f32(arg0 + 1824 * 1u, z);
@@ -25,8 +26,8 @@ void pp_syminit(u32 arg0)
             pp_st_f32(arg0 + 1836 * 1u, 1.0f);
             pp_st_s8(arg0 + 1840 * 1u, 1);
         }
-        pp_call_v(0x800CF06Cu, "i", "road", 1, pp_ai(arg0));
-        pp_call_v(0x800D0424u, "i", "positions", 1, pp_ai(arg0));
+        road(arg0);
+        positions(arg0);
         pp_st_s16(arg0 + 2000 * 1u, (s16)pp_f2i_s32((pp_ld_f32(arg0 + 1032 * 1u) * pp_ld_f32(0x8012416Cu)) * pp_ld_f32(0x80124170u)));
     }
 }

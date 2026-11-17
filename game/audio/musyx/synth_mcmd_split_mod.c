@@ -6,6 +6,7 @@
  * ROM: 0x80021D5C (156 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_split_mod(u32 state, u32 command);
 
@@ -16,10 +17,10 @@ u8 pp_synth_mcmd_split_mod(u32 state, u32 command)
         u8 modulation;
         if (pp_ld_u8(state + 74 /*MacroState.field4A*/) != 255)
             {
-                modulation = (u8)((u16)pp_call_i(0x800214C8u, "i", "inpGetModulation", 1, pp_ai(state)) >> 7);
+                modulation = (u8)((u16)inpGetModulation(state) >> 7);
                 if (modulation >= (u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8))
                     {
-                        if ((address = pp_call_i(0x80016C20u, "i", "dataGetMacro", 1, pp_ai((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16)))) != 0)
+                        if ((address = dataGetMacro((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16))) != 0)
                             {
                                 pp_st_u32(state + 0 /*MacroState.field00*/, address);
                                 pp_st_u32(state + 4 /*MacroState.field04*/, address + (pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) & 65535) * 8u);

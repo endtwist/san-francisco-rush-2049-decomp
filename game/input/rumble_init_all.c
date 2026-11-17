@@ -9,6 +9,7 @@
  * ROM: 0x800A13E8 (276 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_pak_queue_init(void);
 static void pp_pak_lock(void);
@@ -22,8 +23,8 @@ void pp_pak_queue_init(void)
         if (!pp_ld_s8(0x8011194Cu))
             {
                 pp_st_s8(0x8011194Cu, 1);
-                pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+                rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
+                rom_osSendMesg(0x801497D0u, 0, 0);
             }
     }
 }
@@ -34,7 +35,7 @@ void pp_pak_lock(void)
     PP_FRAME(_fp, 8);
     {
         pp_pak_queue_init();
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801497D0u), pp_ai(_fp + 0), pp_ai(1));
+        rom_osRecvMesg(0x801497D0u, _fp + 0, 1);
     }
 }
 
@@ -45,8 +46,8 @@ s32 pp_motor_init(u32 p, s32 i)
         if (!pp_ld_s8(p + 6 /*Pak772.present*/))
             return -1;
         pp_st_u8(p + 125 /*Pak772.motorOn*/, 0);
-        (s32)pp_call_i(0x8000A194u, "iii", "osMotorInit", 3, pp_ai(0x80035458u), pp_ai(p + 12 /*Pak772.pfs*/), pp_ai((u32)i));
-        if ((s32)pp_call_i(0x80009F20u, "ii", "__osMotorAccess", 2, pp_ai(p + 12 /*Pak772.pfs*/), pp_ai(0)) == 0)
+        osMotorInit(0x80035458u, p + 12 /*Pak772.pfs*/, i);
+        if (__osMotorAccess(p + 12 /*Pak772.pfs*/, 0) == 0)
             {
                 pp_st_u8(p + 124 /*Pak772.motorStopped*/, 0);
             }
@@ -65,7 +66,7 @@ void pp_rumble_init_all(void)
                 p = 0x80144030u + (u32)i * 772u;
                 pp_motor_init(p, i);
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x801497D0u, 0, 0);
     }
 }
 

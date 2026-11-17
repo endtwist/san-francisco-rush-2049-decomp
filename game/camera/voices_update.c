@@ -11,6 +11,7 @@
  * ROM: 0x80097CA0 (2228 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_voices_update(void);
 
@@ -88,7 +89,7 @@ loop_5:
                                         var_s1 = var_s1 + 1;
                                         if (var_s1 != pp_div_s32(temp_v0, 4))
                                             {
-                                                pp_call_v(0x80095924u, "i", "voice_request_stop", 1, pp_ai((u32)pp_ld_s32(temp_v1 + 8 * 1u)));
+                                                voice_request_stop(pp_ld_s32(temp_v1 + 8 * 1u));
                                                 goto block_10;
                                             }
                                     }
@@ -115,7 +116,7 @@ block_10:
                         do
                             {
                                 temp_v1_2 = (u32)(pp_ld_s32(0x80144C48u) + var_s0_2);
-                                if (pp_ld_s8(temp_v1_2 + 0 * 1u) != 0 && pp_ld_s8(temp_v1_2 + 1 * 1u) != 0 && (s32)pp_call_i(0x800201D0u, "i", "sndFXCheck", 1, pp_ai((u32)pp_ld_s32((u32)(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u))) == -1)
+                                if (pp_ld_s8(temp_v1_2 + 0 * 1u) != 0 && pp_ld_s8(temp_v1_2 + 1 * 1u) != 0 && sndFXCheck(pp_ld_s32((u32)(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u)) == -1)
                                     {
                                         var_s1_2 = pp_ld_u32(0x80146160u + 12 * 1u);
                                         temp_v0_2 = pp_ld_s32(0x80144C48u);
@@ -126,8 +127,8 @@ block_10:
                                                         temp_s2 = pp_ld_u32(var_s1_2 + 4 * 1u);
                                                         if (temp_v0_2 + var_s0_2 == pp_ld_s32(var_s1_2 + 12 * 1u))
                                                             {
-                                                                pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146160u), pp_ai(var_s1_2));
-                                                                pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146138u), pp_ai(var_s1_2), pp_ai(pp_ld_u32(0x80146138u + 8 * 1u)));
+                                                                list_remove(0x80146160u, var_s1_2);
+                                                                list_insert_before(0x80146138u, var_s1_2, pp_ld_u32(0x80146138u + 8 * 1u));
                                                             }
                                                         var_s1_2 = temp_s2;
                                                     }
@@ -152,8 +153,8 @@ block_10:
                                 temp_s2_2 = pp_ld_u32(var_s1_3 + 4 * 1u);
                                 if (temp_a0 != 0 && pp_ld_s8(temp_a0 + 2 * 1u) != 0 && pp_ld_u8(var_s1_3 + 8 * 1u) != 2)
                                     {
-                                        pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146160u), pp_ai(var_s1_3));
-                                        pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146138u), pp_ai(var_s1_3), pp_ai(pp_ld_u32(0x80146138u + 8 * 1u)));
+                                        list_remove(0x80146160u, var_s1_3);
+                                        list_insert_before(0x80146138u, var_s1_3, pp_ld_u32(0x80146138u + 8 * 1u));
                                     }
                                 else
                                     if (temp_a0 == 0 || pp_ld_s8(temp_a0 + 5 * 1u) == 0)
@@ -164,15 +165,15 @@ block_10:
                                                     case 0:
                                                         if (pp_ld_s32(0x80144DB8u) > 0)
                                                             {
-                                                                if ((s32)pp_call_i(0x80097AFCu, "iff", "snd_voice_start", 3, pp_ai(temp_a0), pp_af(pp_ld_f32(var_s1_3 + 16 * 1u)), pp_af(pp_ld_f32(var_s1_3 + 20 * 1u))) == 0)
+                                                                if (snd_voice_start(temp_a0, pp_ld_f32(var_s1_3 + 16 * 1u), pp_ld_f32(var_s1_3 + 20 * 1u)) == 0)
                                                                     {
                                                                         goto block_109;
                                                                     }
                                                                 pp_st_s32(0x80144DB8u, pp_ld_s32(0x80144DB8u) - 1);
                                                                 default:
 block_108:
-                                                                    pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146160u), pp_ai(var_s1_3));
-                                                                pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146138u), pp_ai(var_s1_3), pp_ai(pp_ld_u32(0x80146138u + 8 * 1u)));
+                                                                    list_remove(0x80146160u, var_s1_3);
+                                                                list_insert_before(0x80146138u, var_s1_3, pp_ld_u32(0x80146138u + 8 * 1u));
                                                             }
                                                         else
                                                             {
@@ -184,8 +185,8 @@ block_109:
                                                                     }
                                                                 if (pp_ld_u8(var_s1_3 + 9 * 1u) >= 10 && pp_ld_u8(var_s1_3 + 8 * 1u) != 0)
                                                                     {
-                                                                        pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146160u), pp_ai(var_s1_3));
-                                                                        pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146138u), pp_ai(var_s1_3), pp_ai(pp_ld_u32(0x80146138u + 8 * 1u)));
+                                                                        list_remove(0x80146160u, var_s1_3);
+                                                                        list_insert_before(0x80146138u, var_s1_3, pp_ld_u32(0x80146138u + 8 * 1u));
                                                                     }
                                                             }
                                                     break;
@@ -205,7 +206,7 @@ block_109:
                                                         else
                                                             {
                                                                 pp_st_s8(temp_a0 + 3 * 1u, 1);
-                                                                if ((s32)pp_call_i(0x800201D0u, "i", "sndFXCheck", 1, pp_ai((u32)pp_ld_s32(temp_a0 + 16 * 1u))) != -1)
+                                                                if (sndFXCheck(pp_ld_s32(temp_a0 + 16 * 1u)) != -1)
                                                                     {
                                                                         var_v0_2 = 0;
                                                                     }
@@ -297,7 +298,7 @@ block_71:
                                                                             var_a1_2 = -1;
                                                                         }
                                                                 }
-                                                            if ((s32)pp_call_i(0x8001FFF4u, "ii", "snd_fx_panning", 2, pp_ai((u32)temp_a0_2), pp_ai((u32)(var_a1_2 & 255))) != 0)
+                                                            if (snd_fx_panning(temp_a0_2, var_a1_2 & 255) != 0)
                                                                 {
                                                                     var_v0_4 = 0;
                                                                 }
@@ -342,7 +343,7 @@ block_84:
                                                                             var_a1_3 = -1;
                                                                         }
                                                                 }
-                                                            if ((s32)pp_call_i(0x8001FF4Cu, "ii", "snd_fx_surround_pan", 2, pp_ai((u32)temp_a0_3), pp_ai((u32)(var_a1_3 & 255))) != 0)
+                                                            if (snd_fx_surround_pan(temp_a0_3, var_a1_3 & 255) != 0)
                                                                 {
                                                                     var_v0_5 = 0;
                                                                 }
@@ -395,7 +396,7 @@ block_100:
                                                                             var_a1_4 = -1;
                                                                         }
                                                                 }
-                                                            if ((s32)pp_call_i(0x8001FFA0u, "ii", "snd_fx_doppler", 2, pp_ai((u32)temp_a0_4), pp_ai((u32)(var_a1_4 & 65535))) != 0)
+                                                            if (snd_fx_doppler(temp_a0_4, var_a1_4 & 65535) != 0)
                                                                 {
                                                                     var_v0_6 = 0;
                                                                 }
@@ -412,7 +413,7 @@ block_104:
                                                         }
                                                     goto block_108;
                                                     case 4:
-                                                        (s32)pp_call_i(0x80020518u, "i", "snd_set_mono", 1, pp_ai((u32)(pp_f2i_s32(pp_ld_f32(var_s1_3 + 16 * 1u)) & 255)));
+                                                        snd_set_mono(pp_f2i_s32(pp_ld_f32(var_s1_3 + 16 * 1u)) & 255);
                                                     goto block_108;
                                                 }
                                         }

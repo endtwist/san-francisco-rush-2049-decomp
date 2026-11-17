@@ -15,6 +15,7 @@
  * ROM: 0x80087A08 (10048 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_tex_image_load_emit(u32 img, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile);
 
@@ -84,11 +85,11 @@ void pp_tex_image_load_emit(u32 img, u16 type, u16 siz, u16 width, u16 height, u
                     }
         if (type == 3)
             {
-                pp_call_v(0x800878E0u, "i", "ui_draw_flags_set", 1, pp_ai(32));
+                ui_draw_flags_set(32);
             }
         if (pp_ld_s32(_fp_rom + 628) != pp_ld_s32(0x8014A248u))
             {
-                pp_call_v(0x80086A50u, "i", "ui_draw_mode_set", 1, pp_ai((u32)pp_ld_s32(_fp_rom + 628)));
+                ui_draw_mode_set(pp_ld_s32(_fp_rom + 628));
             }
         if (img == pp_ld_u32(0x8012E684u) && pp_ld_s64(0x8012E688u) == tile)
             {
@@ -96,13 +97,13 @@ void pp_tex_image_load_emit(u32 img, u16 type, u16 siz, u16 width, u16 height, u
             }
         if (tile != 0)
             {
-                masks = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(uls - lrs)));
-                maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(ult - lrt)));
+                masks = (u16)tex_dim_log2(uls - lrs);
+                maskt = (u16)tex_dim_log2(ult - lrt);
             }
         else
             {
-                masks = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)width));
-                maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)height));
+                masks = (u16)tex_dim_log2((s32)width);
+                maskt = (u16)tex_dim_log2((s32)height);
             }
         if (type == 0)
             {

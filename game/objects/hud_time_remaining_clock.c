@@ -14,6 +14,7 @@
  * ROM: 0x800EEDB0 (1240 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define NPLAYERS 0x80151AD0u
 
@@ -32,7 +33,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
         return 1;
     if (mode == 0 || mode == 1 || mode == 3)
         return 1;
-    f32 left = pp_call_f(0x80001578u, "", "func_80001578", 0);
+    f32 left = viGetTimeToDeadline();
     s32 s0 = pp_f2i_s32(left);
     if (s0 < 0)
         s0 = 0;
@@ -42,7 +43,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
         if (!(v0 < s0)) {
             pp_st_s32(0x801161B8u, v0 < 6 ? v0 - 1 : 5);
             if (pp_ld_s8(0x8011FFC0u) != 0)
-                pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(2), pp_ai(0), pp_ai(2), pp_ai(0));
+                snd_play(2, 0, 2, 0);
         }
         if (pp_ld_s32(0x80124F74u) < 6 && (pp_ld_u32(0x8002EB64u) & 8))
             return 1;
@@ -51,7 +52,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     }
     u32 v = (u32)(pp_ld_s16(NPLAYERS) << 3) + 0x80115C68u;
     s32 x = pp_ld_s32(v - 8), y = pp_ld_s32(v - 4);
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     pp_st_u32(0x80118E24u, 3);
     pp_st_u32(0x80118E20u, 1);
     if (pp_ld_s32(0x8014A110u) == 4) {
@@ -71,11 +72,11 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     pp_st_u8(buf + 4, (u8)(s0 % 10 + '0'));
     s32 n = pp_ld_s16(NPLAYERS);
     s32 slot = n == 1 ? 9 : n < 4 ? 8 : 5;
-    pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)slot));
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
-    s32 wd = (s32)pp_call_i(0x800BDDFCu, "i", "font_char_width", 1, pp_ai(0x38)) + 1;
-    s32 wc = (s32)pp_call_i(0x800BDDFCu, "i", "font_char_width", 1, pp_ai(0x3A));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(slot);
+    rom_osSendMesg(0x801461D0u, 0, 0);
+    s32 wd = font_char_width(0x38) + 1;
+    s32 wc = font_char_width(0x3A);
     s32 wcol = wc + 1;
     pp_st_s32(fp + 0xC0, wcol);
     x -= (wd * 3 + wc + 1) / 2;
@@ -86,10 +87,10 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
         pp_st_u8(str, ch);
         if (!(p < buf + 1) || ch != '0') {
             s32 ys = (s16)y, y1 = (s16)(y + 1);
-            pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(0));
-            pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)(x + 1)), pp_ai((u32)y1), pp_ai(str));
-            pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(14));
-            pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)ys), pp_ai(str));
+            text_color_set(0);
+            text_draw((s32)(s16)(x + 1), y1, str);
+            text_color_set(14);
+            text_draw((s32)(s16)x, ys, str);
         }
         if (p == buf + 1 || p == buf + 2)
             x += (wd + pp_ld_s32(fp + 0xC0)) / 2;
@@ -98,7 +99,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     }
     pp_st_u32(0x80118E24u, 3);
     pp_st_u32(0x80118E20u, 0);
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    text_depth_set(-1.0f);
     return 1;
 }
 

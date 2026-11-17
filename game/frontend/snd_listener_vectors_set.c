@@ -6,6 +6,7 @@
  * ROM: 0x800DEBAC (224 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_node_hook_noop(u32 node);   /* extern: override in game/frontend/ */
 void pp_snd_listener_vectors_set(u32 node, u32 a, u32 b, u32 c, u32 d);
@@ -15,7 +16,7 @@ void pp_snd_listener_vectors_set(u32 node, u32 a, u32 b, u32 c, u32 d)
     {
         if (node != (u32)-1)
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+                rom_osRecvMesg(0x80142728u, 0, 1);
                 pp_node_hook_noop(node);
                 pp_st_f32(node + 12 /*Node.a*/ + 0 * 4u, pp_ld_f32(a + 0 * 4u));
                 pp_st_f32(node + 12 /*Node.a*/ + 1 * 4u, pp_ld_f32(a + 1 * 4u));
@@ -29,7 +30,7 @@ void pp_snd_listener_vectors_set(u32 node, u32 a, u32 b, u32 c, u32 d)
                 pp_st_f32(node + 48 /*Node.d*/ + 0 * 4u, pp_ld_f32(d + 0 * 4u));
                 pp_st_f32(node + 48 /*Node.d*/ + 1 * 4u, pp_ld_f32(d + 1 * 4u));
                 pp_st_f32(node + 48 /*Node.d*/ + 2 * 4u, pp_ld_f32(d + 2 * 4u));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+                rom_osSendMesg(0x80142728u, 0, 0);
             }
     }
 }

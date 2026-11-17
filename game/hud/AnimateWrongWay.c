@@ -8,6 +8,7 @@
  * ROM: 0x80108AB0 (760 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_AnimateWrongWay(s32 arg0)
 {
@@ -16,7 +17,7 @@ s32 pp_AnimateWrongWay(s32 arg0)
     (void)arg0;
     if (pp_ld_s32(0x8014A110u) == 5)
         return 1;
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     s32 n = pp_ld_s16(0x80151AD0u);
     pp_st_s32(0x80118E20u, 1);
     pp_st_s32(0x80118E24u, 1);
@@ -43,24 +44,22 @@ s32 pp_AnimateWrongWay(s32 arg0)
         pp_st_s8(flg, 1);
         if (d < 2.0f)
             continue;
-        pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-        pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(n == 1 ? 10 : 11));
-        pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
-        pp_call_v(0x800ED66Cu, "f", "screen_fade_set", 1, pp_af(pp_ld_f32(0x8017A630u) * 255.0f));
+        rom_osRecvMesg(0x801461D0u, 0, 1);
+        text_font_set(n == 1 ? 10 : 11);
+        rom_osSendMesg(0x801461D0u, 0, 0);
+        screen_fade_set(pp_ld_f32(0x8017A630u) * 255.0f);
         u32 v0 = (u32)(pp_ld_s16(0x80151AD0u) << 5) + (u32)(i * 8) + 0x80115F28u;
         s32 s0 = pp_ld_s32(v0 - 0x20), s1 = pp_ld_s32(v0 - 0x1C);
-        pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(0));
-        pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)(s0 + 1)),
-                  pp_ai((u32)(s32)(s16)(s1 + 1)), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x68)));
-        pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(14));
-        pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)s0),
-                  pp_ai((u32)(s32)(s16)s1), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x68)));
+        text_color_set(0);
+        text_draw((s32)(s16)(s0 + 1), (s32)(s16)(s1 + 1), pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x68));
+        text_color_set(14);
+        text_draw((s32)(s16)s0, (s32)(s16)s1, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x68));
         n = pp_ld_s16(0x80151AD0u);
     }
     pp_st_s32(0x80118E24u, 3);
     pp_st_s32(0x80118E20u, 0);
-    pp_call_v(0x800ED66Cu, "f", "screen_fade_set", 1, pp_af(-1.0f));
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    screen_fade_set(-1.0f);
+    text_depth_set(-1.0f);
     return 1;
 }
 

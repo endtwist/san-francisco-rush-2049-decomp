@@ -8,6 +8,7 @@
  * ROM: 0x80090F44 (168 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_mat3_rotate_x(f32 angle, u32 uv);
 
@@ -21,8 +22,8 @@ void pp_mat3_rotate_x(f32 angle, u32 uv)
         s32 i;
         if (angle < -0.0001f || angle > 0.0001f)
             {
-                sint = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(angle));
-                cost = pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(angle));
+                sint = rom_sinf(angle);
+                cost = rom_cosf(angle);
                 for (i = 0; i < 3; i++)
                     {
                         ut = pp_ld_f32(uv + 1 * 12u + (u32)i * 4u) * cost - pp_ld_f32(uv + 2 * 12u + (u32)i * 4u) * sint;

@@ -12,6 +12,7 @@
  * ROM: 0x8008ABE4 (144 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_dma_list_next(void);
 
@@ -22,7 +23,7 @@ s32 pp_dma_list_next(void)
         if (pp_ld_u16(0x80153F10u + 4 /*.next*/) < pp_ld_u16(0x80153F10u + 2 /*.count*/))
             {
                 pp_st_u16(0x80153F10u + 4 /*.next*/, (u16)(pp_ld_u16(0x80153F10u + 4 /*.next*/) + 1));
-                (s32)pp_call_i(0x80008630u, "iiiiiii", "osPiStartDma", 7, pp_ai(0x80161438u), pp_ai(1), pp_ai(0), pp_ai(pp_ld_u32(pp_ld_u32(0x80153F10u + 8 /*.reqs*/) + (u32)(pp_ld_u16(0x80153F10u + 4 /*.next*/) - 1) * 12u + 4 /*.devAddr*/)), pp_ai(pp_ld_u32(pp_ld_u32(0x80153F10u + 8 /*.reqs*/) + (u32)(pp_ld_u16(0x80153F10u + 4 /*.next*/) - 1) * 12u + 8 /*.vAddr*/)), pp_ai(pp_ld_u32(pp_ld_u32(0x80153F10u + 8 /*.reqs*/) + (u32)(pp_ld_u16(0x80153F10u + 4 /*.next*/) - 1) * 12u + 0 /*.size*/)), pp_ai(0x80153E68u));
+                rom_osPiStartDma(0x80161438u, 1, 0, pp_ld_u32(pp_ld_u32(0x80153F10u + 8 /*.reqs*/) + (u32)(pp_ld_u16(0x80153F10u + 4 /*.next*/) - 1) * 12u + 4 /*.devAddr*/), pp_ld_u32(pp_ld_u32(0x80153F10u + 8 /*.reqs*/) + (u32)(pp_ld_u16(0x80153F10u + 4 /*.next*/) - 1) * 12u + 8 /*.vAddr*/), pp_ld_u32(pp_ld_u32(0x80153F10u + 8 /*.reqs*/) + (u32)(pp_ld_u16(0x80153F10u + 4 /*.next*/) - 1) * 12u + 0 /*.size*/), 0x80153E68u);
                 return 1;
             }
         return 0;

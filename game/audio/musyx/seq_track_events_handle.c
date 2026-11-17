@@ -19,6 +19,7 @@
  * ROM: 0x80017D38 (872 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_seq_track_events_handle(void);
 
@@ -59,12 +60,12 @@ u8 pp_seq_track_events_handle(void)
                                 advance = 4;
                                 if ((key & 128) == 128 && velocity == 0)
                                     {
-                                        pp_call_v(0x80017720u, "iii", "seq_program_change", 3, pp_ai(pp_ld_u32(0x8004BE80u)), pp_ai((u8)(key & 127)), pp_ai(channel));
+                                        seq_program_change(pp_ld_u32(0x8004BE80u), (u8)(key & 127), channel);
                                     }
                                 else
                                     if ((key & 128) == 128 && velocity == 1)
                                         {
-                                            pp_call_v(0x800177ECu, "ii", "seq_channel_ctrl130_set", 2, pp_ai((u8)(key & 127)), pp_ai(channel));
+                                            seq_channel_ctrl130_set((u8)(key & 127), channel);
                                         }
                                     else
                                         if ((key & 128) == 128 && (velocity & 128) == 128)
@@ -73,13 +74,13 @@ u8 pp_seq_track_events_handle(void)
                                                     {
                                                         if (pp_ld_u8(pp_ld_u32(0x8004BE80u) + 4084 /*SequenceContext.pending*/))
                                                             {
-                                                                pp_call_v(0x80019490u, "iii", "seqCrossFade", 3, pp_ai(pp_ld_u32(0x8004BE80u) + 4040 /*SequenceContext.request*/), pp_ai(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 4080 /*SequenceContext.result*/)), pp_ai(1));
+                                                                seqCrossFade(pp_ld_u32(0x8004BE80u) + 4040 /*SequenceContext.request*/, pp_ld_u32(pp_ld_u32(0x8004BE80u) + 4080 /*SequenceContext.result*/), 1);
                                                                 pp_st_u8(pp_ld_u32(0x8004BE80u) + 4084 /*SequenceContext.pending*/, 0);
                                                             }
                                                     }
                                                 else
                                                     {
-                                                        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai((u8)(velocity & 127)), pp_ai(channel), pp_ai(pp_ld_u8(0x8004BE7Bu)), pp_ai((u8)(key & 127)));
+                                                        inpSetMidiCtrl((u8)(velocity & 127), channel, pp_ld_u8(0x8004BE7Bu), (u8)(key & 127));
                                                     }
                                             }
                                         else
@@ -96,10 +97,10 @@ u8 pp_seq_track_events_handle(void)
                                                                     key = key > 127 ? 127 : (key < 0 ? 0 : key);
                                                                     velocity = velocity + pp_ld_s8(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 37 /*SequenceTrack.velocity_offset*/);
                                                                     velocity = velocity > 127 ? 127 : (velocity < 0 ? 0 : velocity);
-                                                                    note = pp_call_i(0x800173B4u, "", "seq_note_alloc", 0);
+                                                                    note = seq_note_alloc();
                                                                     if (note != 0)
                                                                         {
-                                                                            identifier = pp_call_i(0x8001A270u, "iiiiiiiiii", "synthStartSound", 10, pp_ai(program), pp_ai((u8)key), pp_ai((u8)velocity), pp_ai(64), pp_ai(channel), pp_ai((u8)pp_ld_u32(0x8004BE78u)), pp_ai(0), pp_ai((u16)number), pp_ai(pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1320 /*SequenceContext.groups*/ + (u32)number * 1u)), pp_ai((u32)(s16)(pp_ld_u8(0x8004BE7Cu) ? -1 : 0)));
+                                                                            identifier = synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)pp_ld_u32(0x8004BE78u), 0, (u16)number, pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1320 /*SequenceContext.groups*/ + (u32)number * 1u), (s16)(pp_ld_u8(0x8004BE7Cu) ? -1 : 0));
                                                                             if (identifier != 4294967295u)
                                                                                 {
                                                                                     pp_st_u32(note + 8 /*SequenceNote.identifier*/, identifier);
@@ -107,7 +108,7 @@ u8 pp_seq_track_events_handle(void)
                                                                                     pp_copy(note + 16 /*SequenceNote.time*/, pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 0 /*SequenceTrack.time*/, 8u);
                                                                                 }
                                                                             else
-                                                                                pp_call_v(0x80017410u, "i", "seq_note_free", 1, pp_ai(note));
+                                                                                seq_note_free(note);
                                                                         }
                                                                 }
                                                         }

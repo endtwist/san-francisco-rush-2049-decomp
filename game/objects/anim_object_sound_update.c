@@ -14,9 +14,9 @@
  * ROM: 0x800BF45C (796 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
-#define CLIP(h, a3, sp10) pp_call_v(0x800BF2B8u, "iiiff", "voice_position_set", 5, pp_ai(h), \
-                                    pp_ai(obj + 0x38), pp_ai(0x801141B0u), pp_af(a3), pp_af(sp10))
+#define CLIP(h, a3, sp10) voice_position_set(h, obj + 0x38, 0x801141B0u, a3, sp10)
 
 static inline f32 bits_f(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
 
@@ -46,12 +46,12 @@ void pp_anim_object_sound_update(u32 obj)
         return;
     }
     if (st == 2) {
-        pp_call_v(0x800BF394u, "i", "anim_object_sound_start_a", 1, pp_ai(obj));
+        anim_object_sound_start_a(obj);
         return;
     }
-    if (pp_call_i(0x800BF148u, "i", "voice_is_playing", 1, pp_ai(pp_ld_u32(obj + 0x60))) != 0)
+    if (voice_is_playing(pp_ld_u32(obj + 0x60)) != 0)
         return;
-    pp_call_v(0x800BF024u, "i", "voice_release", 1, pp_ai(pp_ld_u32(obj + 0x60)));
+    voice_release(pp_ld_u32(obj + 0x60));
     u32 v1 = 0x80117530u + (u32)(s32)pp_ld_s16(obj + 0x10) * 48u;
     s32 a2 = (s32)pp_ld_u32(v1 + 0x20);
     if (a2 == -1) {

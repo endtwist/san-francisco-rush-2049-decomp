@@ -13,13 +13,14 @@
  * ROM: 0x800146B4 (488 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hwInitSamplePlayback(u32 index, u32 sample, u8 reset);
 
 void pp_hwInitSamplePlayback(u32 index, u32 sample, u8 reset)
 {
     {
-        pp_call_v(0x80011C1Cu, "ii", "hw_voice_reset", 2, pp_ai((u16)index), pp_ai(0));
+        hw_voice_reset((u16)index, 0);
         if (reset)
             {
                 pp_st_u16(pp_ld_u32(0x80038294u) + index * 104u + 32 /*AudioState.ramp20*/, 0);

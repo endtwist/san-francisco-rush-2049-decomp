@@ -8,13 +8,14 @@
  * ROM: 0x800156E8 (56 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_sndSeqPlayEx(u16 group, u16 item, u32 context, u32 option);
 
 s32 pp_sndSeqPlayEx(u16 group, u16 item, u32 context, u32 option)
 {
     {
-        return (s32)pp_call_i(0x8001558Cu, "iiiii", "seqPlaySong", 5, pp_ai(group), pp_ai(item), pp_ai(context), pp_ai(option), pp_ai(0));
+        return seqPlaySong(group, item, context, option, 0);
     }
 }
 

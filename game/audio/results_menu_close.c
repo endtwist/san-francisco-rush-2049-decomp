@@ -8,13 +8,14 @@
  * ROM: 0x800F8754 (76 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_results_menu_close(void)
 {
-    pp_call_v(0x800F857Cu, "i", "results_menu_boxes_set", 1, pp_ai(0));
-    pp_call_v(0x800B45BCu, "i", "ui_boxes_release_all", 1, pp_ai(1));
+    results_menu_boxes_set(0);
+    ui_boxes_release_all(1);
     if (pp_ld_u32(0x8011472Cu) != 0) {
-        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai(pp_ld_u32(0x8011472Cu)));
+        RemoveBlit(pp_ld_u32(0x8011472Cu));
         pp_st_u32(0x8011472Cu, 0);
     }
     pp_st_u8(0x80114728u, 0);

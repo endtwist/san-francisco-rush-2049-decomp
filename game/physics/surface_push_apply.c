@@ -13,6 +13,7 @@
  * ROM: 0x800E1F80 (1060 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_surface_push_apply(u32 m);
 
@@ -46,7 +47,7 @@ void pp_surface_push_apply(u32 m)
                         pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) * d);
                         pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * d);
                         pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) * d);
-                        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 12), pp_ai(_fp + 0), pp_ai(m + 748 /*Car.bodyUV*/));
+                        mat3_mul_vec3(_fp + 12, _fp + 0, m + 748 /*Car.bodyUV*/);
                         pp_st_f32(m + 292 /*Car.force*/ + 0 * 4u, pp_ld_f32(m + 292 /*Car.force*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 0 * 4u));
                         pp_st_f32(m + 292 /*Car.force*/ + 1 * 4u, pp_ld_f32(m + 292 /*Car.force*/ + 1 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u));
                         pp_st_f32(m + 292 /*Car.force*/ + 2 * 4u, pp_ld_f32(m + 292 /*Car.force*/ + 2 * 4u) + pp_ld_f32(_fp + 0 + 2 * 4u));
@@ -68,7 +69,7 @@ void pp_surface_push_apply(u32 m)
             {
                 if (pp_ld_u16(p + 2 /*Push.flags*/) & 32)
                     {
-                        pp_call_v(0x800C1A00u, "ii", "camera_scene_dir_get", 2, pp_ai((u32)mag), pp_ai(_fp + 0));
+                        camera_scene_dir_get(mag, _fp + 0);
                         pp_st_f32(m + 556 /*Car.torque*/ + 0 * 4u, pp_ld_f32(m + 556 /*Car.torque*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(m + 1588 /*Car.scale*/));
                         pp_st_f32(m + 556 /*Car.torque*/ + 2 * 4u, pp_ld_f32(m + 556 /*Car.torque*/ + 2 * 4u) + pp_ld_f32(_fp + 0 + 2 * 4u) * pp_ld_f32(m + 1588 /*Car.scale*/));
                     }
@@ -86,8 +87,8 @@ void pp_surface_push_apply(u32 m)
                     {
                         if (pp_ld_u16(p + 2 /*Push.flags*/) & 32)
                             {
-                                pp_call_v(0x800C1A00u, "ii", "camera_scene_dir_get", 2, pp_ai((u32)mag), pp_ai(_fp + 0));
-                                pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(_fp + 0));
+                                camera_scene_dir_get(mag, _fp + 0);
+                                vec3_normalize(_fp + 0);
                             }
                         else
                             {
@@ -98,7 +99,7 @@ void pp_surface_push_apply(u32 m)
                         pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) * (3.0e1f * pp_ld_f32(m + 1472 /*Car.mass*/)));
                         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * (3.0e1f * pp_ld_f32(m + 1472 /*Car.mass*/)));
                         pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) * (3.0e1f * pp_ld_f32(m + 1472 /*Car.mass*/)));
-                        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_ai(m + 748 /*Car.bodyUV*/));
+                        mat3_mul_vec3(_fp + 0, _fp + 12, m + 748 /*Car.bodyUV*/);
                         if (i)
                             {
                             }

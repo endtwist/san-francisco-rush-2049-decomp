@@ -19,6 +19,7 @@
  * ROM: 0x80019490 (960 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_seqCrossFade(u32 state, u32 result, u8 unlocked);
 
@@ -28,7 +29,7 @@ void pp_seqCrossFade(u32 state, u32 result, u8 unlocked)
     {
         u32 index;
         u32 context;
-        index = pp_call_i(0x80017644u, "i", "seqGetPrivateId", 1, pp_ai(pp_ld_u32(state + 0 /*SequenceRequest.identifier*/)));
+        index = seqGetPrivateId(pp_ld_u32(state + 0 /*SequenceRequest.identifier*/));
         if (index != 4294967295u)
             {
                 if (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 4)
@@ -45,46 +46,46 @@ void pp_seqCrossFade(u32 state, u32 result, u8 unlocked)
                         if (unlocked)
                             {
                                 if (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 1)
-                                    pp_call_v(0x80019194u, "iiii", "seqVolume", 4, pp_ai(0), pp_ai(pp_ld_u16(state + 4 /*SequenceRequest.duration*/)), pp_ai(pp_ld_u32(state + 0 /*SequenceRequest.identifier*/)), pp_ai(2));
+                                    seqVolume(0, pp_ld_u16(state + 4 /*SequenceRequest.duration*/), pp_ld_u32(state + 0 /*SequenceRequest.identifier*/), 2);
                                 else
                                     if (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 64)
-                                        pp_call_v(0x80019194u, "iiii", "seqVolume", 4, pp_ai(0), pp_ai(pp_ld_u16(state + 4 /*SequenceRequest.duration*/)), pp_ai(pp_ld_u32(state + 0 /*SequenceRequest.identifier*/)), pp_ai(3));
+                                        seqVolume(0, pp_ld_u16(state + 4 /*SequenceRequest.duration*/), pp_ld_u32(state + 0 /*SequenceRequest.identifier*/), 3);
                                     else
-                                        pp_call_v(0x80019194u, "iiii", "seqVolume", 4, pp_ai(0), pp_ai(pp_ld_u16(state + 4 /*SequenceRequest.duration*/)), pp_ai(pp_ld_u32(state + 0 /*SequenceRequest.identifier*/)), pp_ai(1));
+                                        seqVolume(0, pp_ld_u16(state + 4 /*SequenceRequest.duration*/), pp_ld_u32(state + 0 /*SequenceRequest.identifier*/), 1);
                             }
                         else
                             {
                                 if (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 1)
-                                    pp_call_v(0x80019370u, "iiii", "sndSeqVolume", 4, pp_ai(0), pp_ai(pp_ld_u16(state + 4 /*SequenceRequest.duration*/)), pp_ai(pp_ld_u32(state + 0 /*SequenceRequest.identifier*/)), pp_ai(2));
+                                    sndSeqVolume(0, pp_ld_u16(state + 4 /*SequenceRequest.duration*/), pp_ld_u32(state + 0 /*SequenceRequest.identifier*/), 2);
                                 else
                                     if (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 64)
-                                        pp_call_v(0x80019370u, "iiii", "sndSeqVolume", 4, pp_ai(0), pp_ai(pp_ld_u16(state + 4 /*SequenceRequest.duration*/)), pp_ai(pp_ld_u32(state + 0 /*SequenceRequest.identifier*/)), pp_ai(3));
+                                        sndSeqVolume(0, pp_ld_u16(state + 4 /*SequenceRequest.duration*/), pp_ld_u32(state + 0 /*SequenceRequest.identifier*/), 3);
                                     else
-                                        pp_call_v(0x80019370u, "iiii", "sndSeqVolume", 4, pp_ai(0), pp_ai(pp_ld_u16(state + 4 /*SequenceRequest.duration*/)), pp_ai(pp_ld_u32(state + 0 /*SequenceRequest.identifier*/)), pp_ai(1));
+                                        sndSeqVolume(0, pp_ld_u16(state + 4 /*SequenceRequest.duration*/), pp_ld_u32(state + 0 /*SequenceRequest.identifier*/), 1);
                             }
                         if (result != 0)
                             {
                                 if (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 2)
                                     {
-                                        if (pp_call_i(0x80017644u, "i", "seqGetPrivateId", 1, pp_ai(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/))) != 4294967295u)
+                                        if (seqGetPrivateId(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/)) != 4294967295u)
                                             {
                                                 if (unlocked)
                                                     {
-                                                        pp_call_v(0x80018FECu, "i", "seqContinue", 1, pp_ai(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/)));
-                                                        pp_call_v(0x80019194u, "iiii", "seqVolume", 4, pp_ai(pp_ld_u8(state + 24 /*SequenceRequest.channel*/)), pp_ai(pp_ld_u16(state + 12 /*SequenceRequest.nextDuration*/)), pp_ai(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/)), pp_ai(0));
+                                                        seqContinue(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/));
+                                                        seqVolume(pp_ld_u8(state + 24 /*SequenceRequest.channel*/), pp_ld_u16(state + 12 /*SequenceRequest.nextDuration*/), pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/), 0);
                                                         if (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 16)
-                                                            pp_call_v(0x800190ACu, "iii", "seqMute", 3, pp_ai(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/)), pp_ai(pp_ld_u32(state + 28 /*SequenceRequest.first*/)), pp_ai(pp_ld_u32(state + 32 /*SequenceRequest.second*/)));
+                                                            seqMute(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/), pp_ld_u32(state + 28 /*SequenceRequest.first*/), pp_ld_u32(state + 32 /*SequenceRequest.second*/));
                                                         if (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 32)
-                                                            pp_call_v(0x80018F20u, "ii", "seqSpeed", 2, pp_ai(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/)), pp_ai(pp_ld_u16(state + 36 /*SequenceRequest.value*/)));
+                                                            seqSpeed(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/), pp_ld_u16(state + 36 /*SequenceRequest.value*/));
                                                     }
                                                 else
                                                     {
-                                                        pp_call_v(0x8001906Cu, "i", "sndSeqContinue", 1, pp_ai(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/)));
-                                                        pp_call_v(0x80019370u, "iiii", "sndSeqVolume", 4, pp_ai(pp_ld_u8(state + 24 /*SequenceRequest.channel*/)), pp_ai(pp_ld_u16(state + 12 /*SequenceRequest.nextDuration*/)), pp_ai(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/)), pp_ai(0));
+                                                        sndSeqContinue(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/));
+                                                        sndSeqVolume(pp_ld_u8(state + 24 /*SequenceRequest.channel*/), pp_ld_u16(state + 12 /*SequenceRequest.nextDuration*/), pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/), 0);
                                                         if (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 16)
-                                                            pp_call_v(0x80019144u, "iii", "sndSeqMute", 3, pp_ai(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/)), pp_ai(pp_ld_u32(state + 28 /*SequenceRequest.first*/)), pp_ai(pp_ld_u32(state + 32 /*SequenceRequest.second*/)));
+                                                            sndSeqMute(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/), pp_ld_u32(state + 28 /*SequenceRequest.first*/), pp_ld_u32(state + 32 /*SequenceRequest.second*/));
                                                         if (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 32)
-                                                            pp_call_v(0x80018FA4u, "ii", "sndSeqSpeed", 2, pp_ai(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/)), pp_ai(pp_ld_u16(state + 36 /*SequenceRequest.value*/)));
+                                                            sndSeqSpeed(pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/), pp_ld_u16(state + 36 /*SequenceRequest.value*/));
                                                     }
                                                 pp_st_u32(result, pp_ld_u32(state + 8 /*SequenceRequest.nextIdentifier*/));
                                             }
@@ -112,15 +113,15 @@ void pp_seqCrossFade(u32 state, u32 result, u8 unlocked)
                                         pp_st_u8(_fp + 0 + 24 /*SequenceOptions.channelCount*/, 0);
                                         if (unlocked)
                                             {
-                                                pp_st_u32(result, pp_call_i(0x8001558Cu, "iiiii", "seqPlaySong", 5, pp_ai(pp_ld_u16(state + 20 /*SequenceRequest.group*/)), pp_ai(pp_ld_u16(state + 22 /*SequenceRequest.program*/)), pp_ai(pp_ld_u32(state + 16 /*SequenceRequest.stream*/)), pp_ai(_fp + 0), pp_ai(1)));
+                                                pp_st_u32(result, seqPlaySong(pp_ld_u16(state + 20 /*SequenceRequest.group*/), pp_ld_u16(state + 22 /*SequenceRequest.program*/), pp_ld_u32(state + 16 /*SequenceRequest.stream*/), _fp + 0, 1));
                                                 if (pp_ld_u32(result) != 4294967295u && (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 128))
-                                                    pp_call_v(0x800190ACu, "iii", "seqMute", 3, pp_ai(pp_ld_u32(result)), pp_ai(0), pp_ai(0));
+                                                    seqMute(pp_ld_u32(result), 0, 0);
                                             }
                                         else
                                             {
-                                                pp_st_u32(result, pp_call_i(0x800156E8u, "iiii", "sndSeqPlayEx", 4, pp_ai(pp_ld_u16(state + 20 /*SequenceRequest.group*/)), pp_ai(pp_ld_u16(state + 22 /*SequenceRequest.program*/)), pp_ai(pp_ld_u32(state + 16 /*SequenceRequest.stream*/)), pp_ai(_fp + 0)));
+                                                pp_st_u32(result, sndSeqPlayEx(pp_ld_u16(state + 20 /*SequenceRequest.group*/), pp_ld_u16(state + 22 /*SequenceRequest.program*/), pp_ld_u32(state + 16 /*SequenceRequest.stream*/), _fp + 0));
                                                 if (pp_ld_u32(result) != 4294967295u && (pp_ld_u8(state + 38 /*SequenceRequest.flags*/) & 128))
-                                                    pp_call_v(0x80019144u, "iii", "sndSeqMute", 3, pp_ai(pp_ld_u32(result)), pp_ai(0), pp_ai(0));
+                                                    sndSeqMute(pp_ld_u32(result), 0, 0);
                                             }
                                     }
                             }

@@ -10,6 +10,7 @@
  * ROM: 0x800C1604 (1020 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_anim_path_reset(s32 idx, u32 cam);
 static void pp_scene_node_model_id_set(s32 slot, u16 v);
@@ -50,9 +51,9 @@ void pp_anim_path_reset(s32 idx, u32 cam)
             {
                 pp_st_s32(sc + 16 /*CamScene.flags*/, pp_ld_s32(sc + 16 /*CamScene.flags*/) | 1024);
             }
-        pp_call_v(0x800BFBE8u, "iii", "quat_to_mat3", 3, pp_ai(cam + 20 /*Camera.m*/), pp_ai(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 36 /*CamKey.rot*/), pp_ai(1));
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(cam + 20 /*Camera.m*/), pp_ai(ctl + 36 /*CamCtl.mat*/));
-        pp_call_v(0x800C0828u, "i", "mat3_transpose", 1, pp_ai(ctl + 36 /*CamCtl.mat*/));
+        quat_to_mat3(cam + 20 /*Camera.m*/, pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 36 /*CamKey.rot*/, 1);
+        mat3_copy(cam + 20 /*Camera.m*/, ctl + 36 /*CamCtl.mat*/);
+        mat3_transpose(ctl + 36 /*CamCtl.mat*/);
         for (i = 0; i < 3; i++)
             {
                 pp_st_f32(cam + 20 /*Camera.m*/ + 0 * 12u + (u32)i * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 24 /*CamKey.scale*/ + 0 * 4u) * pp_ld_f32(cam + 20 /*Camera.m*/ + 0 * 12u + (u32)i * 4u));
@@ -112,7 +113,7 @@ void pp_anim_object_start(u32 cam)
                                         pp_st_f32(cam + 56 /*Camera.pos*/ + 0 * 4u, pp_ld_f32(k + 0 /*CamKey.pos*/ + 0 * 4u));
                                         pp_st_f32(cam + 56 /*Camera.pos*/ + 1 * 4u, pp_ld_f32(k + 0 /*CamKey.pos*/ + 1 * 4u));
                                         pp_st_f32(cam + 56 /*Camera.pos*/ + 2 * 4u, pp_ld_f32(k + 0 /*CamKey.pos*/ + 2 * 4u));
-                                        pp_call_v(0x800BFBE8u, "iii", "quat_to_mat3", 3, pp_ai(cam + 20 /*Camera.m*/), pp_ai(k + 36 /*CamKey.rot*/), pp_ai(1));
+                                        quat_to_mat3(cam + 20 /*Camera.m*/, k + 36 /*CamKey.rot*/, 1);
                                     }
                             }
                         if (pp_ld_s32(s + 16 /*CamScene.flags*/) & 32)
@@ -120,13 +121,13 @@ void pp_anim_object_start(u32 cam)
                                 pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(pp_ld_u32(s + 28 /*CamScene.keys*/) + 0 * 68u + 0 /*CamKey.pos*/ + 0 * 4u));
                                 pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(pp_ld_u32(s + 28 /*CamScene.keys*/) + 0 * 68u + 0 /*CamKey.pos*/ + 1 * 4u));
                                 pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(pp_ld_u32(s + 28 /*CamScene.keys*/) + 0 * 68u + 0 /*CamKey.pos*/ + 2 * 4u));
-                                pp_call_v(0x800BFBE8u, "iii", "quat_to_mat3", 3, pp_ai(_fp + 72), pp_ai(pp_ld_u32(s + 28 /*CamScene.keys*/) + 0 * 68u + 36 /*CamKey.rot*/), pp_ai(1));
-                                pp_call_v(0x800C0828u, "i", "mat3_transpose", 1, pp_ai(_fp + 72));
+                                quat_to_mat3(_fp + 72, pp_ld_u32(s + 28 /*CamScene.keys*/) + 0 * 68u + 36 /*CamKey.rot*/, 1);
+                                mat3_transpose(_fp + 72);
                                 pp_st_f32(_fp + 60 + 0 * 4u, pp_ld_f32(cam + 56 /*Camera.pos*/ + 0 * 4u) - pp_ld_f32(_fp + 48 + 0 * 4u));
                                 pp_st_f32(_fp + 60 + 1 * 4u, pp_ld_f32(cam + 56 /*Camera.pos*/ + 1 * 4u) - pp_ld_f32(_fp + 48 + 1 * 4u));
                                 pp_st_f32(_fp + 60 + 2 * 4u, pp_ld_f32(cam + 56 /*Camera.pos*/ + 2 * 4u) - pp_ld_f32(_fp + 48 + 2 * 4u));
-                                pp_call_v(0x800C0294u, "ii", "movcoll_translate", 2, pp_ai((u32)(s32)pp_ld_s16(s + 22 /*CamScene.id*/)), pp_ai(_fp + 60));
-                                pp_call_v(0x800BF838u, "iiii", "movcoll_rotate", 4, pp_ai((u32)(s32)pp_ld_s16(s + 22 /*CamScene.id*/)), pp_ai(cam + 56 /*Camera.pos*/), pp_ai(_fp + 72), pp_ai(cam + 20 /*Camera.m*/));
+                                movcoll_translate((s32)pp_ld_s16(s + 22 /*CamScene.id*/), _fp + 60);
+                                movcoll_rotate((s32)pp_ld_s16(s + 22 /*CamScene.id*/), cam + 56 /*Camera.pos*/, _fp + 72, cam + 20 /*Camera.m*/);
                             }
                     }
                 else
@@ -171,7 +172,7 @@ void pp_anim_object_start(u32 cam)
                                         pp_scene_node_model_id_set(pp_ld_s16(cam + 14 /*Camera.slot*/), pp_ld_u16(0x80142A7Au));
                                     }
                             }
-                        node = pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
+                        node = effect_node_alloc();
                         if (node != 0)
                             {
                                 pp_st_s16(node + 4 /*CamNode.s04*/, 0);

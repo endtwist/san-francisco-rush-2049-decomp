@@ -8,6 +8,7 @@
  * ROM: 0x800EE820 (108 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_input_and_ctrl_configs_reset(void);
 
@@ -16,14 +17,14 @@ void pp_input_and_ctrl_configs_reset(void)
 {
     {
         u32 var_s0;
-        pp_call_v(0x800E7038u, "", "input_init", 0);
-        pp_call_v(0x800C77C4u, "i", "profile_controls_default", 1, pp_ai(0x8013C228u));
+        input_init();
+        profile_controls_default(0x8013C228u);
         do
             {
                 var_s0 = 0x8013C068u;
                 do
                     {
-                        (s32)pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(var_s0), pp_ai(0x8013C228u), pp_ai(10));
+                        rom_memcpy(var_s0, 0x8013C228u, 10);
                         var_s0 += 10 * 1u;
                     }
                 while (var_s0 != 0x8013C090u);

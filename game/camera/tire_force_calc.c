@@ -13,6 +13,7 @@
  * ROM: 0x800BCBB8 (812 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_tire_force_calc(u32 m, u32 tirev, u32 tireuvs, u32 tire, f32 torque, u32 forcevec, f32 suscomp, f32 otsuscomp, f32 springrate, f32 arspringrate, f32 cdamping, f32 rdamping, s32 poortract);
 
@@ -76,7 +77,7 @@ void pp_tire_force_calc(u32 m, u32 tirev, u32 tireuvs, u32 tire, f32 torque, u32
                 {
                     normal = pp_ld_f32(m + 1468 /*.weight*/);
                 }
-        pp_call_v(0x800BC2BCu, "iiffiii", "tire_friction_circle", 7, pp_ai(m), pp_ai(tirev), pp_af(normal), pp_af(torque), pp_ai(tire), pp_ai(_fp + 0), pp_ai(_fp + 4));
+        tire_friction_circle(m, tirev, normal, torque, tire, _fp + 0, _fp + 4);
         if (tire == m + 1072 /*.tires*/ + 2 * 92u || tire == m + 1072 /*.tires*/ + 3 * 92u)
             {
                 pp_st_f32(_fp + 4, pp_ld_f32(_fp + 4) * pp_ld_f32(0x80111130u + (u32)pp_ld_s8(m + 12 /*.unkC*/) * 12u + (u32)pp_ld_s8(m + 11 /*.unkB*/) * 4u));
@@ -90,7 +91,7 @@ void pp_tire_force_calc(u32 m, u32 tirev, u32 tireuvs, u32 tire, f32 torque, u32
             }
         pp_st_f32(_fp + 8 + 2 * 4u, pp_ld_f32(_fp + 4));
         pp_st_f32(_fp + 8 + 0 * 4u, pp_ld_f32(_fp + 0));
-        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 8), pp_ai(forcevec), pp_ai(tireuvs));
+        vec3_mul_mat3(_fp + 8, forcevec, tireuvs);
         pp_st_f32(tire + 80 /*.sideforce*/, pp_ld_f32(_fp + 0));
         pp_st_f32(tire + 84 /*.traction*/, pp_ld_f32(_fp + 4));
     }

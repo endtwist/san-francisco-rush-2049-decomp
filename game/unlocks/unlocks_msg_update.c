@@ -9,6 +9,7 @@
  * ROM: 0x800F2718 (368 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_unlocks_msg_update(void);
 
@@ -24,14 +25,14 @@ void pp_unlocks_msg_update(void)
                     {
                         if ((pp_ld_s32(0x8014A118u + (u32)i * 76u + 4 /*.unk04*/) & 3) || (s32)pp_call_i(0x800015BCu, "i", "viDeadlinePassed", 1, pp_ai((u32)pp_ld_s32(0x8014A118u + (u32)i * 76u + 4 /*.unk04*/))))
                             {
-                                pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai((u32)pp_ld_s32(0x8014A118u + (u32)i * 76u + 4 /*.unk04*/)));
+                                menu_input_sound_play(pp_ld_s32(0x8014A118u + (u32)i * 76u + 4 /*.unk04*/));
                                 pp_st_s8(0x80142694u + (u32)i * 1u, 0);
                             }
                     }
                 else
                     if (pp_ld_u32(0x80149418u + (u32)i * 4u) != 0)
                         {
-                            pp_call_v(0x800DC720u, "i", "ui_box_release", 1, pp_ai(pp_ld_u32(0x80149418u + (u32)i * 4u)));
+                            ui_box_release(pp_ld_u32(0x80149418u + (u32)i * 4u));
                             pp_st_u32(0x80149418u + (u32)i * 4u, 0);
                         }
             }
@@ -46,16 +47,16 @@ void pp_unlocks_msg_update(void)
             {
                 if (pp_ld_s8(0x80143CE8u))
                     {
-                        pp_call_v(0x800F1210u, "i", "results_screen_mode_set", 1, pp_ai(2));
+                        results_screen_mode_set(2);
                     }
                 else
                     if (pp_ld_s32(0x8014A110u) == 0 || pp_ld_s32(0x8014A110u) == 3 || pp_ld_s32(0x8014A110u) == 2)
                         {
-                            pp_call_v(0x800F1210u, "i", "results_screen_mode_set", 1, pp_ai(3));
+                            results_screen_mode_set(3);
                         }
                     else
                         {
-                            pp_call_v(0x800F1210u, "i", "results_screen_mode_set", 1, pp_ai(0));
+                            results_screen_mode_set(0);
                         }
             }
     }

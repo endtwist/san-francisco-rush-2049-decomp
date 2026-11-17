@@ -69,7 +69,7 @@ void rf_car_surface_layers(u32 car)
         }
         f32 st = 0.5f < B ? B : 0.5f;
         f32 lv = B * RF(0x80124370u);
-        pp_call_v(0x800DFB08u, "iff", "mode_select_input", 3, pp_ai(l), pp_af(lv), pp_af(st - 0.25f));
+        rom_rf_layer_update(l, lv, st - 0.25f);
         return;
     }
     if (A < C && B < C) {
@@ -80,7 +80,7 @@ void rf_car_surface_layers(u32 car)
                 snd_play(0x15, (s32)pp_ld_s16(car + 0x7C6), 2, 1);
             pp_st_u32(l + 0x14, snd_play(0x14, (s32)pp_ld_s16(car + 0x7C6), 1, 2));
         }
-        pp_call_v(0x800DFB08u, "iff", "mode_select_input", 3, pp_ai(l + 0x14), pp_af(C), pp_af(1.0f));
+        rom_rf_layer_update(l + 0x14, C, 1.0f);
         return;
     }
     if (pp_ld_s32(l + 0x28) != -1) return;
@@ -100,8 +100,7 @@ void rf_layer_update(u32 state, f32 level, f32 style)
         pp_st_f32(state + 8, style);
         u32 h = pp_ld_u32(state);
         rom_osRecvMesg(0x80142728u, 0, 1);
-        pp_call_v(0x80091CA4u, "iffff", "snd_params_set", 5, pp_ai(h), pp_af(-2.0f), pp_af(-2.0f),
-                  pp_af(-2.0f), pp_af(style));
+        snd_params_set(h, -2.0f, -2.0f, -2.0f, style);
         rom_osSendMesg(0x80142728u, 0, 0);
     }
 }

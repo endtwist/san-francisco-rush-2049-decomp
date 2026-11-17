@@ -13,6 +13,7 @@
  * ROM: 0x80012234 (372 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define ACTIVE   0x80038344u
 #define FREEL    0x80038348u
@@ -55,7 +56,7 @@ u32 pp_hw_codebook_fetch(u32 id)
     c = pp_ld_u32(COUNTER) + 0xC;
     pp_st_u32(pp_sp + 0, id);                         /* sw a2, 0x20(sp): caller home slot */
     pp_st_u32(COUNTER, c);
-    r = pp_call_i(0x8002C5E0u, "ii", "dcache_create_dirty_range", 2, pp_ai(pp_ld_u32(HANDLE)), pp_ai(c));
+    r = dcache_create_dirty_range(pp_ld_u32(HANDLE), c);
     pp_st_u32(HANDLE, r);
     pp_st_u32(pp_ld_u32(RECS) + pp_ld_u16(NREC) * 12u + 4, id);
     pp_st_u32(pp_ld_u32(RECS) + pp_ld_u16(NREC) * 12u + 0, 0x100);

@@ -14,6 +14,7 @@
  * ROM: 0x800A2680 (784 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_pak_note_delete(u32 node);
 
@@ -31,23 +32,23 @@ void pp_pak_note_delete(u32 node)
         if (pp_ld_s8(0x8011194Cu) == 0)
             {
                 pp_st_s8(0x8011194Cu, 1);
-                pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+                rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
+                rom_osSendMesg(0x801497D0u, 0, 0);
             }
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801497D0u), pp_ai(_fp + 0), pp_ai(1));
+        rom_osRecvMesg(0x801497D0u, _fp + 0, 1);
         req = pp_ld_u32(node);
         port = pp_ld_u8(req + 16 * 1u);
         file = 0x80144030u + port * 772 * 1u + (u32)(pp_ld_u8(req + 17 * 1u) * 40) * 1u + 140 * 1u;
         ctl = 0x80144030u + port * 772 * 1u;
         for (; ; )
             {
-                s32 result = (s32)pp_call_i(0x8000A700u, "iiiii", "osPfsDeleteFile", 5, pp_ai(ctl + 12 * 1u), pp_ai(pp_ld_u16(file + 8 * 1u)), pp_ai(pp_ld_u32(file + 4 * 1u)), pp_ai(file + 14 * 1u), pp_ai(file + 10 * 1u));
+                s32 result = osPfsDeleteFile(ctl + 12 * 1u, pp_ld_u16(file + 8 * 1u), pp_ld_u32(file + 4 * 1u), file + 14 * 1u, file + 10 * 1u);
                 if (result == 0)
                     {
                         break;
                     }
-                pp_st_s32(ctl + 116 * 1u, (s32)pp_call_i(0x800A1E94u, "i", "pak_err_map", 1, pp_ai((u32)result)));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+                pp_st_s32(ctl + 116 * 1u, pak_err_map(result));
+                rom_osSendMesg(0x801497D0u, 0, 0);
                 pp_st_s8(0x8011EAE8u, (s8)port);
                 pp_call_v(pp_ld_u32(0x80144008u), "iiiiiii", "indirect", 7, pp_ai((u32)(s32)port), pp_ai((u32)pp_ld_s32(ctl + 116 * 1u)), pp_ai(0), pp_ai(0), pp_ai(_fp + 8), pp_ai(_fp + 12), pp_ai(0x8008A6A4u));
                 pp_st_s8(0x8011EAE8u, -1);
@@ -67,17 +68,17 @@ void pp_pak_note_delete(u32 node)
                 if (pp_ld_s8(0x8011194Cu) == 0)
                     {
                         pp_st_s8(0x8011194Cu, 1);
-                        pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
-                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+                        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
+                        rom_osSendMesg(0x801497D0u, 0, 0);
                     }
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801497D0u), pp_ai(_fp + 4), pp_ai(1));
+                rom_osRecvMesg(0x801497D0u, _fp + 4, 1);
                 if (pp_ld_s8(_fp + 8) == 0)
                     {
-                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+                        rom_osSendMesg(0x801497D0u, 0, 0);
                         return;
                     }
             }
-        (s32)pp_call_i(0x8000B240u, "ii", "osPfsFreeBlocks", 2, pp_ai(ctl + 12 * 1u), pp_ai(ctl + 120 * 1u));
+        osPfsFreeBlocks(ctl + 12 * 1u, ctl + 120 * 1u);
         done = pp_ld_u32(req + 8 * 1u);
         if (done != 0)
             {
@@ -87,14 +88,14 @@ void pp_pak_note_delete(u32 node)
         buf = pp_ld_u32(req + 72 * 1u);
         if (buf != 0)
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-                pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(buf), pp_ai(0));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                rom_osRecvMesg(0x80152770u, 0, 1);
+                heap_free(buf, 0);
+                rom_osSendMesg(0x80152770u, 0, 0);
                 pp_st_u32(req + 72 * 1u, 0);
             }
-        pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80144D60u + (u32)(pp_ld_u8(pp_ld_u32(node) + 16 * 1u) * 16) * 1u), pp_ai(node));
-        pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x801460E0u), pp_ai(node), pp_ai(pp_ld_u32(0x801460E0u + 8 * 1u)));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+        list_remove(0x80144D60u + (u32)(pp_ld_u8(pp_ld_u32(node) + 16 * 1u) * 16) * 1u, node);
+        list_insert_before(0x801460E0u, node, pp_ld_u32(0x801460E0u + 8 * 1u));
+        rom_osSendMesg(0x801497D0u, 0, 0);
     }
 }
 

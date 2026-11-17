@@ -8,6 +8,7 @@
  * ROM: 0x800F5EF8 (152 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_results_stats_commit_by_mode(void);
 
@@ -19,22 +20,22 @@ void pp_results_stats_commit_by_mode(void)
             {
                 case 0:
                     case 3:
-                        pp_call_v(0x800F56E0u, "", "race_stats_commit", 0);
+                        race_stats_commit();
                 break;
                 case 1:
-                    pp_call_v(0x800F54C0u, "", "race_distance_stats_commit", 0);
+                    race_distance_stats_commit();
                 break;
                 case 2:
-                    pp_call_v(0x800F4FECu, "", "race_stats_commit_mode2", 0);
+                    race_stats_commit_mode2();
                 break;
                 case 4:
-                    pp_call_v(0x800F4D94u, "", "stunt_stats_add", 0);
+                    stunt_stats_add();
                 break;
                 case 5:
-                    pp_call_v(0x800F4B8Cu, "", "profile_obstacle_stats_accumulate", 0);
+                    profile_obstacle_stats_accumulate();
                 break;
                 case 6:
-                    pp_call_v(0x800F497Cu, "", "profile_battle_stats_accumulate", 0);
+                    profile_battle_stats_accumulate();
                 break;
             }
     }

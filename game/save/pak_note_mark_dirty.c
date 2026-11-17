@@ -9,6 +9,7 @@
  * ROM: 0x800A2504 (188 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_pak_note_mark_dirty(u32 h, u32 addr, u32 size);
 
@@ -17,7 +18,7 @@ void pp_pak_note_mark_dirty(u32 h, u32 addr, u32 size)
     if (h == 0) return;
     u32 obj = pp_ld_u32(h);
     (void)pp_ld_s8(0x80144030u + pp_ld_u8(obj + 0x10) * 772u + pp_ld_u8(obj + 0x11) * 40u + 0x86u); /* $t9, unused by the callee */
-    pp_call_v(0x800A1DD4u, "iiii", "pak_dirty_mark", 4, pp_ai(h), pp_ai(addr), pp_ai(size), pp_ai(1));
+    pak_dirty_mark(h, addr, size, 1);
     pp_st_s8(0x80144030u + pp_ld_u8(obj + 0x10) * 772u + pp_ld_u8(obj + 0x11) * 40u + 0x85u, 1);
     pp_st_s8(0x80144030u + pp_ld_u8(obj + 0x10) * 772u + 0x0Bu, 1);
 }

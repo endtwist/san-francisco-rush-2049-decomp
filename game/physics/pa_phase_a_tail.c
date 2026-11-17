@@ -13,6 +13,7 @@
  * ROM: 0x800CED3C (816 bytes)
  */
 #include "physics/physai.h"
+#include "rom_calls.h"
 
 #define G_TAIL_LOCK  0x8017A4D8u
 #define G_MODE       0x8014A110u
@@ -21,11 +22,11 @@
 /* corner c of a (in a's frame) relative to b, in b's frame -> q; nonzero hit */
 static int corner_hits(u32 a, u32 b, u32 c, u32 p, u32 q)
 {
-    pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(c), pp_ai(p), pp_ai(a + 0x7A0));
+    vec3_mul_mat3(c, p, a + 0x7A0);
     for (u32 k = 0; k < 3; k++) STF(p + 4 * k, LDF(a + 0x794 + 4 * k) + LDF(p + 4 * k));
     for (u32 k = 0; k < 3; k++) STF(p + 4 * k, LDF(p + 4 * k) - LDF(b + 0x794 + 4 * k));
-    pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(p), pp_ai(q), pp_ai(b + 0x7A0));
-    return (s32)pp_call_i(0x800CEC8Cu, "iif", "PointInBody", 3, pp_ai(b), pp_ai(q), pp_af(5.0f)) != 0;
+    mat3_mul_vec3(p, q, b + 0x7A0);
+    return PointInBody(b, q, 5.0f) != 0;
 }
 
 void phys_phase_a_tail(u32 car)

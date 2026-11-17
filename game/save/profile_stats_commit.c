@@ -12,6 +12,7 @@
  * ROM: 0x800CD8EC (372 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_profile_stats_commit(u32 handle, u8 mode);
 
@@ -26,28 +27,28 @@ void pp_profile_stats_commit(u32 handle, u8 mode)
                     record = data + (u32)(mode * 96) * 1u - 1108 * 1u;
                 else
                     record = data + (u32)(mode * 96) * 1u + 140 * 1u;
-                pp_st_u32(record, pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai(record + 4 * 1u), pp_ai(92)));
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(record), pp_ai(96));
+                pp_st_u32(record, pak_block_checksum(record + 4 * 1u, 92));
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record, 96);
             }
         else
             if (mode >= 6 && mode < 14)
                 {
                     record = data + (u32)(mode * 12) * 1u;
-                    pp_st_u32(record + 1476 * 1u, pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai(record + 1480 * 1u), pp_ai(8)));
-                    pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(record + 1476 * 1u), pp_ai(12));
+                    pp_st_u32(record + 1476 * 1u, pak_block_checksum(record + 1480 * 1u, 8));
+                    pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record + 1476 * 1u, 12);
                 }
             else
                 if (mode >= 14 && mode < 18)
                     {
                         record = data + (u32)(mode * 64) * 1u;
-                        pp_st_u32(record + 396 * 1u, pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai(record + 400 * 1u), pp_ai(60)));
-                        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(record + 396 * 1u), pp_ai(64));
+                        pp_st_u32(record + 396 * 1u, pak_block_checksum(record + 400 * 1u, 60));
+                        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record + 396 * 1u, 64);
                     }
                 else
                     {
                         record = data + (u32)(mode * 24) * 1u;
-                        pp_st_u32(record + 1212 * 1u, pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai(record + 1216 * 1u), pp_ai(20)));
-                        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(record + 1212 * 1u), pp_ai(24));
+                        pp_st_u32(record + 1212 * 1u, pak_block_checksum(record + 1216 * 1u, 20));
+                        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record + 1212 * 1u, 24);
                     }
     }
 }

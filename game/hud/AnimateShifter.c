@@ -7,24 +7,25 @@
  * ROM: 0x800EF288 (808 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void w2_lock(s32 arg)
 {
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)arg));     /* IPA: $s2 */
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(arg);     /* IPA: $s2 */
+    rom_osSendMesg(0x801461D0u, 0, 0);
 }
 
 static void w2_text(s32 x, s32 y, u32 str)
 {
-    pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)(s16)y), pp_ai(str));
+    text_draw((s32)(s16)x, (s32)(s16)y, str);
 }
 
-static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai((u32)c)); }
+static void w2_colour(s32 c) { text_color_set(c); }
 
 static s32 w2_width(u32 str)
 {
-    return (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(str), pp_ai((u32)-1));
+    return text_width(str, -1);
 }
 
 s32 pp_AnimateShifter(s32 arg0);
@@ -33,7 +34,7 @@ s32 pp_AnimateShifter(s32 arg0)
 {
     PP_FRAME(_fp, 8);
     (void)arg0;
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     s32 n = pp_ld_s16(0x80151AD0u);
     w2_lock(n == 1 ? 0xA : n == 2 ? 0xB : 0xC);
     s32 np = pp_ld_s16(0x80151AD0u);
@@ -63,7 +64,7 @@ s32 pp_AnimateShifter(s32 arg0)
         w2_text(x, y, _fp);
         np = pp_ld_s16(0x80151AD0u);
     }
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    text_depth_set(-1.0f);
     return 1;
 }
 

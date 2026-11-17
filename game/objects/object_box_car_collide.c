@@ -13,6 +13,7 @@
  * ROM: 0x8010C02C (696 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_object_box_car_collide(u32 object, u32 index, u32 arg2, s32 arg3);
 
@@ -51,14 +52,14 @@ s32 pp_object_box_car_collide(u32 object, u32 index, u32 arg2, s32 arg3)
             }
         for (i = 0; i < 4; i++)
             {
-                pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(car + 244 /*.corners*/ + (u32)i * 12u), pp_ai(_fp + 12 + 0 /*.v*/), pp_ai(car + 1952 /*.basis*/ + 0 * 12u));
+                vec3_mul_mat3(car + 244 /*.corners*/ + (u32)i * 12u, _fp + 12 + 0 /*.v*/, car + 1952 /*.basis*/ + 0 * 12u);
                 pp_st_f32(_fp + 12 + 0 /*.c*/ + 0 /*.x*/, pp_ld_f32(car + 1940 /*.position*/ + 0 * 4u) + pp_ld_f32(_fp + 12 + 0 /*.c*/ + 0 /*.x*/));
                 pp_st_f32(_fp + 12 + 0 /*.c*/ + 4 /*.y*/, pp_ld_f32(car + 1940 /*.position*/ + 1 * 4u) + pp_ld_f32(_fp + 12 + 0 /*.c*/ + 4 /*.y*/));
                 pp_st_f32(_fp + 12 + 0 /*.c*/ + 8 /*.z*/, pp_ld_f32(car + 1940 /*.position*/ + 2 * 4u) + pp_ld_f32(_fp + 12 + 0 /*.c*/ + 8 /*.z*/));
                 pp_st_f32(_fp + 12 + 0 /*.c*/ + 0 /*.x*/, pp_ld_f32(_fp + 12 + 0 /*.c*/ + 0 /*.x*/) - pp_ld_f32(other + 40 /*.position*/ + 0 * 4u));
                 pp_st_f32(_fp + 12 + 0 /*.c*/ + 4 /*.y*/, pp_ld_f32(_fp + 12 + 0 /*.c*/ + 4 /*.y*/) - pp_ld_f32(other + 40 /*.position*/ + 1 * 4u));
                 pp_st_f32(_fp + 12 + 0 /*.c*/ + 8 /*.z*/, pp_ld_f32(_fp + 12 + 0 /*.c*/ + 8 /*.z*/) - pp_ld_f32(other + 40 /*.position*/ + 2 * 4u));
-                pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 12 + 0 /*.v*/), pp_ai(_fp + 24), pp_ai(other + 4 /*.basis*/ + 0 * 12u));
+                mat3_mul_vec3(_fp + 12 + 0 /*.v*/, _fp + 24, other + 4 /*.basis*/ + 0 * 12u);
                 if (pp_ld_f32(_fp + 24 + 0 * 4u) > pp_ld_f32(pp_ld_u32(other + 0 /*.body*/) + 4 /*.xmax*/) || pp_ld_f32(_fp + 24 + 0 * 4u) < pp_ld_f32(pp_ld_u32(other + 0 /*.body*/) + 0 /*.xmin*/))
                     {
                         hit = 0;
@@ -79,7 +80,7 @@ s32 pp_object_box_car_collide(u32 object, u32 index, u32 arg2, s32 arg3)
                             }
                 if (hit)
                     {
-                        pp_call_v(0x800FD9F8u, "iiiii", "car_object_collide", 5, pp_ai((u32)(s32)car), pp_ai(car), pp_ai(other), pp_ai(_fp + 0), pp_ai(_fp + 24));
+                        car_object_collide((s32)car, car, other, _fp + 0, _fp + 24);
                         return 0;
                     }
             }

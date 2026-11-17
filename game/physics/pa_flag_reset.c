@@ -8,12 +8,13 @@
  * ROM: 0x800CF290 (228 bytes)
  */
 #include "physics/physai.h"
+#include "rom_calls.h"
 
 void phys_flag_reset(u32 car)
 {
     for (u32 r = 0; r < 3; r++) {
         u32 row = car + 0x2EC + 12 * r;
-        f32 k = pp_call_f(0x8008B424u, "i", "vec3_inv_len", 1, pp_ai(row)) * RO_F32(0x80124118u + 4 * r);
+        f32 k = vec3_inv_len(row) * RO_F32(0x80124118u + 4 * r);
         STF(row + 0, LDF(row + 0) * k);
         STF(row + 4, LDF(row + 4) * k);
         STF(row + 8, LDF(row + 8) * k);

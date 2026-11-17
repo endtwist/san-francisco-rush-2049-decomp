@@ -9,13 +9,14 @@
  * ROM: 0x800B7170 (48 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s16 pp_text_right_align_x(u32 arg0, s16 arg1);
 
 s16 pp_text_right_align_x(u32 arg0, s16 arg1)
 {
     {
-        return (s16)(arg1 - (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(arg0), pp_ai((u32)-1)));
+        return (s16)(arg1 - text_width(arg0, -1));
     }
 }
 

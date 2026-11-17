@@ -12,6 +12,7 @@
  * ROM: 0x80022160 (452 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_play_macro(u32 state, u32 command);
 
@@ -27,7 +28,7 @@ u8 pp_synth_mcmd_play_macro(u32 state, u32 command)
         if (pp_ld_u8(state + 76 /*MacroState.external4C*/))
             key = key | 128;
         pp_st_u8(state + 189 /*MacroState.activeBD*/, 1);
-        child = pp_call_i(0x80024988u, "iiiiiiiiiii", "macStart", 11, pp_ai(macro), pp_ai(pp_ld_u16(state + 186 /*MacroState.allocationBA*/)), pp_ai((u8)key), pp_ai((u8)(pp_ld_u32(state + 48 /*MacroState.volume30*/) >> 16)), pp_ai((u8)(pp_ld_u32(state + 56 /*MacroState.panning38*/) >> 16)), pp_ai(pp_ld_u8(state + 74 /*MacroState.channel4A*/)), pp_ai(pp_ld_u8(state + 75 /*MacroState.set4B*/)), pp_ai((u16)pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u)), pp_ai(pp_ld_u8(state + 47 /*MacroState.section2F*/)), pp_ai(0), pp_ai(pp_ld_u8(state + 190 /*MacroState.groupBE*/)));
+        child = macStart(macro, pp_ld_u16(state + 186 /*MacroState.allocationBA*/), (u8)key, (u8)(pp_ld_u32(state + 48 /*MacroState.volume30*/) >> 16), (u8)(pp_ld_u32(state + 56 /*MacroState.panning38*/) >> 16), pp_ld_u8(state + 74 /*MacroState.channel4A*/), pp_ld_u8(state + 75 /*MacroState.set4B*/), (u16)pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u), pp_ld_u8(state + 47 /*MacroState.section2F*/), 0, pp_ld_u8(state + 190 /*MacroState.groupBE*/));
         pp_st_u8(state + 189 /*MacroState.activeBD*/, 0);
         if (child != 4294967295u)
             {
@@ -39,7 +40,7 @@ u8 pp_synth_mcmd_play_macro(u32 state, u32 command)
                     }
                 pp_st_u32(state + 16 /*MacroState.child10*/, child);
                 if (pp_ld_u8(state + 76 /*MacroState.external4C*/))
-                    pp_call_v(0x8001B744u, "ii", "synth_fx_ctrls_copy", 2, pp_ai(0x8004BEB8u + (u8)child * 416u), pp_ai(state));
+                    synth_fx_ctrls_copy(0x8004BEB8u + (u8)child * 416u, state);
             }
         return 0;
     }

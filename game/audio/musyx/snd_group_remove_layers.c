@@ -5,6 +5,7 @@
  * ROM: 0x800151D0 (88 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_snd_group_remove_layers(u32 ids);
 
@@ -15,7 +16,7 @@ void pp_snd_group_remove_layers(u32 ids)
         id = pp_ld_u16(ids);
         while (id != 65535)
             {
-                (s32)pp_call_i(0x80015C0Cu, "i", "dataRemoveLayer", 1, pp_ai(id));
+                dataRemoveLayer(id);
                 id = pp_ld_u16(({ u32 _o = ids; ids += 2u; ids; }));
             }
     }

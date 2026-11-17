@@ -7,13 +7,12 @@
  * ROM: 0x800B6788 (1124 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void page_setup(u32 v0)
 {
     u32 a3 = pp_ld_u16(v0 + 0x10), v1 = pp_ld_u16(v0 + 0x12);
-    pp_call_v(0x80087A08u, "iiiiiiiiiii", "tex_image_load_emit", 11, pp_ai(pp_ld_u32(v0 + 0x18)),
-              pp_ai(pp_ld_u16(0x80149B0Au)), pp_ai(pp_ld_u16(0x80149B2Au)), pp_ai(a3), pp_ai(v1),
-              pp_ai(0), pp_ai(0), pp_ai(a3 - 1), pp_ai(v1 - 1), pp_ai(0), pp_ai(0));
+    tex_image_load_emit(pp_ld_u32(v0 + 0x18), pp_ld_u16(0x80149B0Au), pp_ld_u16(0x80149B2Au), a3, v1, 0, 0, a3 - 1, v1 - 1, 0, 0);
 }
 
 /* IDO unsigned float->int under round-to-zero (cvt.w.s, Invalid -> retry biased by 2^31) */
@@ -37,16 +36,14 @@ void pp_text_glyphs_emit(u32 s0in, u32 s2in)
     u32 s6 = 0;
     const u32 S1 = 0x80149B88u, S5 = 0x801497F0u, S7 = 0x80149B70u, FP = 0x80149800u;
 
-    pp_call_v(0x800B3D18u, "i", "text_font_tables_refresh", 1, pp_ai(0));          /* t0 = 0 */
-    pp_call_v(0x8008A3E4u, "iiii", "ui_clip_rect_set", 4, pp_ai(0), pp_ai(0),
-              pp_ai(pp_ld_u32(0x8002AFC0u) - 1), pp_ai(pp_ld_u32(0x8002AFC4u) - 1));
-    pp_call_v(0x800878E0u, "i", "ui_draw_flags_set", 1, pp_ai(pp_ld_u32(S1)));
-    pp_call_v(0x8008705Cu, "i", "ui_draw_flags_clear", 1, pp_ai(~pp_ld_u32(S1)));
+    text_font_tables_refresh(0);          /* t0 = 0 */
+    ui_clip_rect_set(0, 0, pp_ld_u32(0x8002AFC0u) - 1, pp_ld_u32(0x8002AFC4u) - 1);
+    ui_draw_flags_set(pp_ld_u32(S1));
+    ui_draw_flags_clear(~pp_ld_u32(S1));
     pp_st_u32(0x8012E6D0u, 0);
     if (pp_ld_u32(S1) & 0x20)
         pp_st_u8(0x80149B4Bu, (u8)f2u_rz(pp_ld_f32(0x80114748u)));
-    pp_call_v(0x8008A148u, "iiii", "ui_palette_set", 4, pp_ai(0x80149B48u), pp_ai(pp_ld_u32(0x80149B08u)),
-              pp_ai(pp_ld_u32(0x80149B28u)), pp_ai(0));
+    ui_palette_set(0x80149B48u, pp_ld_u32(0x80149B08u), pp_ld_u32(0x80149B28u), 0);
     page_setup(pp_ld_u32(0x80149820u));
     s3 = 0;
     if (pp_ld_u8(str) == 0xFF) { s0 = (s0 - 2) & 0xFFFF; t2 = str + 1; wide = 1; step = 2; }
@@ -91,8 +88,7 @@ void pp_text_glyphs_emit(u32 s0in, u32 s2in)
             a0 = off + s2;
             {
                 u32 t7 = pp_ld_u8(g + 9), gh = pp_ld_u8(g + 7);
-                pp_call_v(0x80087110u, "iiiiii", "draw_tex_rect", 6, pp_ai((u32)a0), pp_ai((u32)s4),
-                          pp_ai(t1 + a0 - gw), pp_ai(t7 + s4 - gh), pp_ai(gw), pp_ai(gh));
+                draw_tex_rect(a0, s4, t1 + a0 - gw, t7 + s4 - gh, gw, gh);
             }
             v0 = pp_ld_u32(S5);
             {

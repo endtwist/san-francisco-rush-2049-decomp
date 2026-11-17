@@ -11,6 +11,7 @@
  * ROM: 0x800C7578 (148 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_profile_car_part_set(u32 obj, u8 index, u8 field, s8 value);
 
@@ -21,8 +22,8 @@ void pp_profile_car_part_set(u32 obj, u8 index, u8 field, s8 value)
         if ((s8)pp_ld_u8(base + (u32)(index * 16 + field + 1860) * 1u) != value)
             {
                 pp_st_u8(base + (u32)(index * 16 + field + 1860) * 1u, (u8)value);
-                pp_st_u32(base + (u32)(index * 16) * 1u + 1856 * 1u, pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai(base + (u32)(index * 16) * 1u + 1860 * 1u), pp_ai(12)));
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(obj + 0 * 1u) + 8 * 1u)), pp_ai(base + (u32)(index * 16) * 1u + 1856 * 1u), pp_ai(16));
+                pp_st_u32(base + (u32)(index * 16) * 1u + 1856 * 1u, pak_block_checksum(base + (u32)(index * 16) * 1u + 1860 * 1u, 12));
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(obj + 0 * 1u) + 8 * 1u), base + (u32)(index * 16) * 1u + 1856 * 1u, 16);
             }
     }
 }

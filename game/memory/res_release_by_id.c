@@ -8,6 +8,7 @@
  * ROM: 0x800A4AC4 (124 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_res_release_by_id(s32 a);
 
@@ -22,7 +23,7 @@ void pp_res_release_by_id(s32 a)
             {
                 if (pp_ld_u32(p + 12 /*.h*/) != 0 && pp_ld_u8(p + 6 /*.owner*/) == a)
                     {
-                        pp_call_v(0x80096130u, "i", "res_slot_release", 1, pp_ai((u32)i));
+                        res_slot_release(i);
                     }
             }
     }

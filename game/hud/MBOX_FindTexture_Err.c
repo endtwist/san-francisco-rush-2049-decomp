@@ -8,6 +8,7 @@
  * ROM: 0x800B24EC (364 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_MBOX_FindTexture_Err(u32 name, u32 out, s8 lo, s8 hi, s32 err);
 
@@ -18,7 +19,7 @@ u32 pp_MBOX_FindTexture_Err(u32 name, u32 out, s8 lo, s8 hi, s32 err)
         s32 i;
         u32 found;
         found = 0;
-        pp_call_i(0x800A473Cu, "ii", "strcpy", 2, pp_ai(_fp + 0), pp_ai(name));
+        rom_strcpy(_fp + 0, name);
         if (lo < 0)
             {
                 lo = 0;
@@ -29,11 +30,11 @@ u32 pp_MBOX_FindTexture_Err(u32 name, u32 out, s8 lo, s8 hi, s32 err)
             }
         for (i = lo; i <= hi; i++)
             {
-                if (!(s8)pp_call_i(0x80092D80u, "i", "res_slot_loaded_get", 1, pp_ai((u32)i)))
+                if (!(s8)res_slot_loaded_get(i))
                     {
                         continue;
                     }
-                found = pp_call_i(0x80092C58u, "iiiii", "bsearch", 5, pp_ai(_fp + 0), pp_ai(pp_ld_u32(0x80151AE8u + (u32)i * 8u + 0 /*NameTable.base*/)), pp_ai(pp_ld_u32(0x80151AE8u + (u32)i * 8u + 4 /*NameTable.count*/)), pp_ai(36), pp_ai(0x8009508Cu));
+                found = rom_bsearch(_fp + 0, pp_ld_u32(0x80151AE8u + (u32)i * 8u + 0 /*NameTable.base*/), pp_ld_u32(0x80151AE8u + (u32)i * 8u + 4 /*NameTable.count*/), 36, 0x8009508Cu);
                 if (found != 0)
                     {
                         break;

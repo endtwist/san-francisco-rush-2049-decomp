@@ -9,6 +9,7 @@
  * ROM: 0x80014C60 (76 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hw_stream_loop_pad(u32 buffer, u32 samples);
 
@@ -21,7 +22,7 @@ void pp_hw_stream_loop_pad(u32 buffer, u32 samples)
         pp_st_s16(destination + 1 * 2u, pp_ld_s16(buffer + 1 * 2u));
         pp_st_s16(destination + 2 * 2u, pp_ld_s16(buffer + 2 * 2u));
         pp_st_s16(destination + 3 * 2u, pp_ld_s16(buffer + 3 * 2u));
-        pp_call_v(0x80007CA0u, "ii", "osWritebackDCache", 2, pp_ai(destination), pp_ai(8));
+        rom_osWritebackDCache(destination, 8);
     }
 }
 

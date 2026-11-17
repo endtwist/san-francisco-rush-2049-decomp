@@ -14,6 +14,7 @@
  * ROM: 0x800B2658 (396 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
 
@@ -45,14 +46,14 @@ void pp_car_part_texture_set(s16 part, s16 car, s16 tex)
             }
         if (tex == -1)
             {
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(0x80139320u + (u32)(car * 13 + part) * 64u + 20 /*.model*/)), pp_ai(0), pp_ai((u32)(s32)mask));
+                scene_node_hide(pp_ld_s32(0x80139320u + (u32)(car * 13 + part) * 64u + 20 /*.model*/), 0, (s32)mask);
             }
         else
             {
-                t = pp_call_i(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, pp_ai(pp_ld_u32(0x8011B438u + (u32)tex * 4u)), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
+                t = MBOX_FindTexture_Err(pp_ld_u32(0x8011B438u + (u32)tex * 4u), _fp + 0, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
                 p = 0x80139320u + (u32)(car * 13 + part) * 64u;
-                pp_call_v(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)(s16)pp_ld_s32(p + 20 /*.model*/)), pp_ai(t), pp_ai((u32)-1));
-                pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s32(p + 20 /*.model*/)), pp_ai(0), pp_ai((u32)(s32)mask));
+                scene_node_tex_set((s16)pp_ld_s32(p + 20 /*.model*/), t, -1);
+                scene_node_show(pp_ld_s32(p + 20 /*.model*/), 0, (s32)mask);
             }
     }
 }

@@ -16,6 +16,7 @@
  * ROM: 0x800C36A0 (1072 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_phys_contact_apply(u32 car, u32 col);
 
@@ -55,8 +56,8 @@ void pp_phys_contact_apply(u32 car, u32 col)
         pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(car + 64 /*CCar.v64*/ + 0 * 4u));
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) + pp_ld_f32(car + 64 /*CCar.v64*/ + 1 * 4u));
         pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) + pp_ld_f32(car + 64 /*CCar.v64*/ + 2 * 4u));
-        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_ai(car + 748 /*CCar.mat*/));
-        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 12), pp_ai(_fp + 0), pp_ai(col + 4 /*CCol.m*/));
+        vec3_mul_mat3(_fp + 0, _fp + 12, car + 748 /*CCar.mat*/);
+        mat3_mul_vec3(_fp + 12, _fp + 0, col + 4 /*CCol.m*/);
         pp_st_u32(car + 2004 /*CCar.flags2004*/, pp_ld_u32(car + 2004 /*CCar.flags2004*/) | 1048576);
         i = pp_ld_u16(poly + 0 /*CPoly.type*/) & 15;
         f12 = pp_ld_f32(0x80123F54u) / pp_ld_f32(car + 1472 /*CCar.f1472*/);
@@ -79,8 +80,8 @@ void pp_phys_contact_apply(u32 car, u32 col)
                 k = fabsf((pp_ld_f32(car + 748 /*CCar.mat*/ + 6 * 4u) * pp_ld_f32(col + 4 /*CCol.m*/ + 3 * 4u) + pp_ld_f32(car + 748 /*CCar.mat*/ + 7 * 4u) * pp_ld_f32(col + 4 /*CCol.m*/ + 4 * 4u)) + pp_ld_f32(car + 748 /*CCar.mat*/ + 8 * 4u) * pp_ld_f32(col + 4 /*CCol.m*/ + 5 * 4u)) * pp_ld_f32(0x80123F68u) + pp_ld_f32(0x80123F6Cu);
             }
         pp_st_f32(_fp + 12 + 1 * 4u, ((-pp_ld_f32(_fp + 0 + 1 * 4u) * f12) * pp_ld_f32(car + 1592 /*CCar.f1592*/)) * k);
-        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 12), pp_ai(_fp + 0), pp_ai(col + 4 /*CCol.m*/));
-        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_ai(car + 748 /*CCar.mat*/));
+        vec3_mul_mat3(_fp + 12, _fp + 0, col + 4 /*CCol.m*/);
+        mat3_mul_vec3(_fp + 0, _fp + 12, car + 748 /*CCar.mat*/);
         if ((i == 5 || i == 6) && pp_ld_s32(car + 1548 /*CCar.w1548*/ + (u32)idx * 4u) == 8 && fabsf(pp_ld_f32(_fp + 12 + 2 * 4u)) < 4.0e3f && fabsf(pp_ld_f32(_fp + 12 + 1 * 4u)) < 4.0e3f)
             {
                 pp_st_f32(car + 300 /*CCar.f300*/, pp_ld_f32(car + 300 /*CCar.f300*/) + pp_ld_f32(_fp + 12 + 2 * 4u));

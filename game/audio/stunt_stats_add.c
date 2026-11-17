@@ -15,6 +15,7 @@
  * ROM: 0x800F4D94 (600 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_stunt_stats_add(void);
 
@@ -56,7 +57,7 @@ void pp_stunt_stats_add(void)
                         for (j = 0; j < 10; j++)
                             pp_st_u32(stats + 20 /*.counters*/ + (u32)j * 4u, pp_ld_u32(stats + 20 /*.counters*/ + (u32)j * 4u) + (u32)pp_ld_s16(live + 72 /*.counters*/ + (u32)j * 2u));
                     }
-                pp_call_v(0x800CD8ECu, "ii", "profile_stats_commit", 2, pp_ai(pp_ld_u32(record + 72 /*Player76.handle*/)), pp_ai((u8)pp_ld_s8(0x8014978Cu)));
+                profile_stats_commit(pp_ld_u32(record + 72 /*Player76.handle*/), (u8)pp_ld_s8(0x8014978Cu));
             }
     }
 }

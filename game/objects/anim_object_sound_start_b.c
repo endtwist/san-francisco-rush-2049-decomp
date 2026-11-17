@@ -11,6 +11,7 @@
  * ROM: none (C helper)  camera_track_entry
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28);
 void pp_anim_object_sound_start_b(u32 cam);
@@ -36,9 +37,9 @@ void pp_anim_object_sound_start_b(u32 cam)
 {
     {
         u32 t;
-        if (pp_ld_s8(cam + 100 /*Camera.state*/) != 2 && (pp_ld_s8(cam + 100 /*Camera.state*/) != 0 || (s32)pp_call_i(0x800BF148u, "i", "voice_is_playing", 1, pp_ai((u32)pp_ld_s32(cam + 96 /*Camera.handle*/))) == 0))
+        if (pp_ld_s8(cam + 100 /*Camera.state*/) != 2 && (pp_ld_s8(cam + 100 /*Camera.state*/) != 0 || voice_is_playing(pp_ld_s32(cam + 96 /*Camera.handle*/)) == 0))
             {
-                pp_call_v(0x800BF024u, "i", "voice_release", 1, pp_ai((u32)pp_ld_s32(cam + 96 /*Camera.handle*/)));
+                voice_release(pp_ld_s32(cam + 96 /*Camera.handle*/));
                 t = 0x80117530u + (u32)pp_ld_s16(cam + 16 /*Camera.tbl*/) * 48u;
                 if (pp_ld_s32(t + 36 /*CamTbl.trackB*/) != -1)
                     {

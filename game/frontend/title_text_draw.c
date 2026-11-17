@@ -6,6 +6,7 @@
  * ROM: 0x80100B8C (408 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_title_text_draw(s32 arg0);
 
@@ -13,30 +14,30 @@ s32 pp_title_text_draw(s32 arg0)
 {
     {
         s32 old;
-        pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+        text_depth_set(0.0f);
         pp_st_s32(0x80118E20u, 1);
         pp_st_s32(0x80118E24u, 1);
         if (pp_ld_s8(0x801613E8u) == 1)
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-                old = (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(13));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
-                pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(22));
-                pp_call_v(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, pp_ai(160), pp_ai(10), pp_ai(320), pp_ai(110), pp_ai((u32)-1), pp_ai(0), pp_ai(0x8012029Cu));
-                pp_call_v(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, pp_ai(160), pp_ai(190), pp_ai(320), pp_ai(110), pp_ai((u32)-1), pp_ai(0), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 33 * 4u)));
+                rom_osRecvMesg(0x801461D0u, 0, 1);
+                old = text_font_set(13);
+                rom_osSendMesg(0x801461D0u, 0, 0);
+                text_color_set(22);
+                text_draw_wrapped(160, 10, 320, 110, -1, 0, 0x8012029Cu);
+                text_draw_wrapped(160, 190, 320, 110, -1, 0, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 33 * 4u));
             }
         else
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-                old = (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
-                pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(22));
-                pp_call_v(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, pp_ai(160), pp_ai(185), pp_ai(320), pp_ai(110), pp_ai((u32)-1), pp_ai(0), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 32 * 4u)));
-                pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));   /* 0x80100CDC: this arm only */
+                rom_osRecvMesg(0x801461D0u, 0, 1);
+                old = text_font_set(11);
+                rom_osSendMesg(0x801461D0u, 0, 0);
+                text_color_set(22);
+                text_draw_wrapped(160, 185, 320, 110, -1, 0, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 32 * 4u));
+                text_color_set(1);   /* 0x80100CDC: this arm only */
             }
         pp_st_s32(0x80118E24u, 3);
         pp_st_s32(0x80118E20u, 0);
-        pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+        text_depth_set(-1.0f);
         return 1;
     }
 }

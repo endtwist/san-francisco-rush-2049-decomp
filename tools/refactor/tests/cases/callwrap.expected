@@ -3,8 +3,15 @@
 #include <stdint.h>
 #include "rom_calls.h"
 
-/* a file's own call macro: its expansion is not rewritten */
-#define MYCALL(x) pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai(x), pp_ai(0), pp_ai(0))
+/* a file's own call macro with the callee as a parameter: not rewritten */
+#define MYCALL(x) text_draw(x, 0, 0)
+/* pass-through call macros (the front end and the boot layer): their calls, and the macros built on them, are rewritten */
+#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
+#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
+#define A pp_ai
+#define S16(v) ((u32)(s32)(s16)(v))
+#define PRINT(x, y, s) text_draw(S16(x), S16(y), s)
+#define WIDTH(s) text_width(s, 0)
 
 s32 callwrap(u32 mq, s32 i, f32 f, u32 *pt)
 {
@@ -29,11 +36,14 @@ s32 callwrap(u32 mq, s32 i, f32 f, u32 *pt)
     /* float and a nested call: the inner one first */
     g = rom_sinf(f * 2.0f);
     text_draw(text_width(mq, 0), 8, mq);
-    /* not rewritten: another label, another signature, another kind, a computed address, a macro */
-    pp_call_v(0x800B71D4u, "iii", "text_draw_old", 3, pp_ai(mq), pp_ai(0), pp_ai(0));
+    /* not rewritten: another signature, another kind, a computed address, a macro */
     (s32)pp_call_i(0x80004990u, "iiii", "sprintf", 4, pp_ai(mq), pp_ai(0), pp_ai(1), pp_ai(2));
     pp_call_v(0x800B3FA4u, "ii", "text_width", 2, pp_ai(mq), pp_ai(0));
     pp_call_v(mq, "iii", "text_draw", 3, pp_ai(mq), pp_ai(0), pp_ai(0));
     MYCALL(mq);
+    text_draw(mq, i + 1, (u32)pt);
+    r += text_width(mq, 0);
+    PRINT(i, 8, mq);
+    r += WIDTH(mq);
     return r + (s32)u + (s32)big + s + (s32)g;
 }

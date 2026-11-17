@@ -7,8 +7,9 @@
  * ROM: 0x800EFEA8 (600 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
-#define APPLY(o) pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(o))
+#define APPLY(o) UpdateBlit(o)
 
 s32 pp_hud_speed_bg_anim(u32 obj)
 {
@@ -33,7 +34,7 @@ s32 pp_hud_speed_bg_anim(u32 obj)
     pp_call_v(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
     pp_call_v(0x800B4200u, "i", "text_font_set", 1, pp_ai(pp_ld_s16(0x80151AD0u) == 1 ? 4 : 1));
     pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
-    s32 sh = (s32)pp_call_i(0x800BDDFCu, "i", "font_char_width", 1, pp_ai(0x38));
+    s32 sh = font_char_width(0x38);
     n = pp_ld_s16(0x80151AD0u);
     pp_st_u16(obj + 0xE, (u16)(pp_ld_u32(0x80115A68u + (u32)n * 32u + (u32)idx * 8u - 0x20) - (u32)sh * 2u - 2u));
     n = pp_ld_s16(0x80151AD0u);

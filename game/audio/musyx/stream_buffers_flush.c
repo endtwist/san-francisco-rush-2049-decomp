@@ -9,6 +9,7 @@
  * ROM: 0x8001C508 (120 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_stream_buffers_flush(void);
 
@@ -20,7 +21,7 @@ void pp_stream_buffers_flush(void)
             {
                 if (pp_ld_u8(0x8004FA50u + (u32)i * 24u + 0 /*SampleBuffer.mode*/) == 1)
                     {
-                        pp_call_v(0x80014C60u, "ii", "hw_stream_loop_pad", 2, pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/)), pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 12 /*SampleBuffer.samples*/)));
+                        hw_stream_loop_pad(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/), pp_ld_u32(0x8004FA50u + (u32)i * 24u + 12 /*SampleBuffer.samples*/));
                     }
             }
     }

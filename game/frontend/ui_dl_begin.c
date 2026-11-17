@@ -8,6 +8,7 @@
  * ROM: 0x800A4934 (400 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ui_dl_begin(void);
 
@@ -55,9 +56,9 @@ void pp_ui_dl_begin(void)
                     pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
                 }
                 ;
-                pp_call_v(0x80086A50u, "i", "ui_draw_mode_set", 1, pp_ai(1));
+                ui_draw_mode_set(1);
                 if (pp_ld_s32(0x8002AFC4u) >= 221)
-                    pp_call_v(0x800878E0u, "i", "ui_draw_flags_set", 1, pp_ai(32768));
+                    ui_draw_flags_set(32768);
             }
     }
 }

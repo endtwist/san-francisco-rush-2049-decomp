@@ -10,6 +10,7 @@
  * ROM: 0x8001F9D0 (72 bytes)  voiceKill
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_vidRemoveVoiceReferences(u32 state);
 void pp_voiceKill(u32 state);
@@ -17,7 +18,7 @@ void pp_voiceKill(u32 state);
 static void pp_vidRemoveVoiceReferences(u32 state)
 {
     {
-        pp_call_v(0x80021844u, "i", "voiceResetLastStarted", 1, pp_ai(state));
+        voiceResetLastStarted(state);
         if (pp_ld_u32(state + 96 /*VoiceState.identifier60*/) != 4294967295u)
             {
                 if (pp_ld_u32(state + 20 /*VoiceState.parent_identifier*/) != 4294967295u)
@@ -65,7 +66,7 @@ void pp_voiceKill(u32 state)
         pp_vidRemoveVoiceReferences(state);
         pp_st_u32(state + 36 /*VoiceState.flags24*/, pp_ld_u32(state + 36 /*VoiceState.flags24*/) & ~3u);
         pp_st_u32(state + 40 /*VoiceState.value28*/, 0);
-        pp_call_v(0x8001F6ECu, "i", "voiceFree", 1, pp_ai(state));
+        voiceFree(state);
     }
 }
 

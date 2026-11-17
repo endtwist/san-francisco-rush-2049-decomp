@@ -9,6 +9,7 @@
  * ROM: 0x800B821C (172 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_view_record_reset(s16 arg0);
 
@@ -21,7 +22,7 @@ void pp_view_record_reset(s16 arg0)
         pp_st_f32(0x80150B70u + (u32)i * 152u + 36 /*PartSlot.f24*/, 0.0f);
         pp_st_f32(0x80150B70u + (u32)i * 152u + 40 /*PartSlot.f28*/, 0.0f);
         pp_st_f32(0x80150B70u + (u32)i * 152u + 44 /*PartSlot.f2C*/, 0.0f);
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(0x80150B70u + (u32)i * 152u));
+        mat3_copy(0x8011418Cu, 0x80150B70u + (u32)i * 152u);
         pp_st_f32(0x80150B70u + (u32)i * 152u + 144 /*PartSlot.f90*/, 0.0f);
     }
 }

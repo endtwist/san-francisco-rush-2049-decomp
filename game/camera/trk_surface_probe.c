@@ -11,6 +11,7 @@
  * ROM: 0x800C4200 (1232 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_trk_surface_probe(u32 pos, u32 out, u32 mat);
 
@@ -64,7 +65,7 @@ again:
             {
                 z = pp_ld_f32(pos + 2 * 4u);
             }
-        node = pp_call_i(0x800ACA9Cu, "iiii", "handbrake_apply", 4, pp_ai(pp_ld_u32(0x80124EECu)), pp_ai((u32)(s16)pp_f2i_s32(x)), pp_ai((u32)(s16)pp_f2i_s32(z)), pp_ai(_fp_rom + 274));
+        node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), _fp_rom + 274);
         if (node != 0)
             {
                 off = pp_ld_u16(node + 12 /*QNode.child*/ + (u32)pp_ld_s16(_fp_rom + 274) * 2u);
@@ -78,7 +79,7 @@ again:
                         bestH = (f32)250;
                         n = pp_ld_u8(p++);
                         bestAbs = 2.5e2f;
-                        pp_call_v(0x800ADCE0u, "iiii", "trk_polylist_decode", 4, pp_ai(p), pp_ai((u32)(s32)n), pp_ai(_fp_rom + 172), pp_ai((u32)-1));
+                        trk_polylist_decode(p, (s32)n, _fp_rom + 172, -1);
                         for (i = 0; i < n; i++)
                             {
                                 poly = pp_ld_u32(0x801497F8u) + pp_ld_u16(_fp_rom + 172 + i * 2u) * 24u;
@@ -87,7 +88,7 @@ again:
                                         continue;
                                     }
                                 pp_st_f32(_fp_rom + 264, bestAbs);
-                                if ((s16)pp_call_i(0x800C3AD0u, "iiiiiiif", "trk_poly_test", 8, pp_ai(poly), pp_ai(pos), pp_ai(0), pp_ai(_fp_rom + 244), pp_ai(_fp_rom + 264), pp_ai(_fp_rom + 278), pp_ai(_fp_rom + 284), pp_af(-2.0e1f)) != 0)
+                                if ((s16)trk_poly_test(poly, pos, 0, _fp_rom + 244, _fp_rom + 264, _fp_rom + 278, _fp_rom + 284, -2.0e1f) != 0)
                                     {
                                         if (fabsf(pp_ld_f32(_fp_rom + 264)) < bestAbs)
                                             {
@@ -98,7 +99,7 @@ again:
                                                 pp_st_f32(out + 0 * 4u, pp_ld_f32(_fp_rom + 244 + 0 * 4u));
                                                 pp_st_f32(out + 1 * 4u, pp_ld_f32(_fp_rom + 244 + 1 * 4u));
                                                 pp_st_f32(out + 2 * 4u, pp_ld_f32(_fp_rom + 244 + 2 * 4u));
-                                                pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(_fp_rom + 284), pp_ai(mat));
+                                                mat3_copy(_fp_rom + 284, mat);
                                             }
                                     }
                             }
@@ -106,7 +107,7 @@ again:
                             {
                                 if (pp_ld_u16(best + 0 /*Poly.type*/) & 8192)
                                     {
-                                        pp_call_v(0x800AD128u, "iiiiif", "trk_road_tube", 6, pp_ai((u32)(s32)best), pp_ai(bestIdx), pp_ai(pos), pp_ai(out), pp_ai(mat), pp_af(2.5e2f));
+                                        trk_road_tube((s32)best, bestIdx, pos, out, mat, 2.5e2f);
                                         if (pp_ld_f32(out + 1 * 4u) < -5.0f)
                                             {
                                                 goto fail;
@@ -119,10 +120,10 @@ again:
                                     {
                                         if (pp_ld_u16(best + 0 /*Poly.type*/) & 4096)
                                             {
-                                                pp_call_v(0x800ACC18u, "iiiii", "fPathInterp", 5, pp_ai((u32)(s32)best), pp_ai(bestIdx), pp_ai(pos), pp_ai(out), pp_ai(mat));
-                                                pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(mat + 0 * 12u));
-                                                pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(mat + 1 * 12u));
-                                                pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(mat + 2 * 12u));
+                                                fPathInterp((s32)best, bestIdx, pos, out, mat);
+                                                vec3_normalize(mat + 0 * 12u);
+                                                vec3_normalize(mat + 1 * 12u);
+                                                vec3_normalize(mat + 2 * 12u);
                                             }
                                         pp_st_f32(_fp_rom + 244 + 0 * 4u, pp_ld_f32(mat + 1 * 12u + 0 * 4u) * -bestH);
                                         pp_st_f32(_fp_rom + 244 + 1 * 4u, pp_ld_f32(mat + 1 * 12u + 1 * 4u) * -bestH);

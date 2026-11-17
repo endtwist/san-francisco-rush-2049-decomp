@@ -7,6 +7,7 @@
  * ROM: 0x800A5744 (452 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz);
 
@@ -47,7 +48,7 @@ u32 pp_view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f
                             {
                                 h = height;
                             }
-                        fy = pp_call_f(0x8008C720u, "f", "atanf", 1, pp_af((pp_call_f(0x800A557Cu, "f", "tanf", 1, pp_af(fx / 2.0f)) * h) / width)) * (f32)2;
+                        fy = rom_atanf((rom_tanf(fx / 2.0f) * h) / width) * (f32)2;
                     }
                 pp_st_s32(v + 8 /*View.ortho*/, 0);
             }
@@ -58,8 +59,8 @@ u32 pp_view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f
             }
         pp_st_f32(v + 12 /*View.fovx*/, fx);
         pp_st_f32(v + 16 /*View.fovy*/, fy);
-        pp_st_f32(v + 20 /*View.tanx*/, pp_call_f(0x800A557Cu, "f", "tanf", 1, pp_af(fx / 2.0f)));
-        pp_st_f32(v + 24 /*View.tany*/, pp_call_f(0x800A557Cu, "f", "tanf", 1, pp_af(pp_ld_f32(v + 16 /*View.fovy*/) / 2.0f)));
+        pp_st_f32(v + 20 /*View.tanx*/, rom_tanf(fx / 2.0f));
+        pp_st_f32(v + 24 /*View.tany*/, rom_tanf(pp_ld_f32(v + 16 /*View.fovy*/) / 2.0f));
         pp_st_f32(v + 32 /*View.invy*/, 0.5f / pp_ld_f32(v + 24 /*View.tany*/));
         pp_st_f32(v + 28 /*View.invx*/, 0.5f / pp_ld_f32(v + 20 /*View.tanx*/));
         return v;

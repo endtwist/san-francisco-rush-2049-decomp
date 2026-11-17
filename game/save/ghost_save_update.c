@@ -15,6 +15,7 @@
  * ROM: 0x800F1930 (980 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ghost_save_update(void);
 
@@ -88,7 +89,7 @@ void pp_ghost_save_update(void)
                                     {
                                         if ((pp_ld_u32(0x8015694Cu) & 2) && pp_ld_s8(0x80146131u) == 1)
                                             {
-                                                if ((s32)pp_call_i(0x800CC040u, "iiii", "pak_ghost_save", 4, pp_ai((u32)(s32)pp_ld_s8(0x801460C0u)), pp_ai(pp_ld_u32(0x8014A160u)), pp_ai(pp_ld_u32(0x801461A8u)), pp_ai(0)))
+                                                if (pak_ghost_save((s32)pp_ld_s8(0x801460C0u), pp_ld_u32(0x8014A160u), pp_ld_u32(0x801461A8u), 0))
                                                     {
                                                         pp_st_s8(0x80146148u, 1);
                                                     }
@@ -106,7 +107,7 @@ void pp_ghost_save_update(void)
                                             {
                                                 if (pp_ld_s32(0x801461C0u + (u32)pp_ld_s8(0x801460C0u) * 4u) == 0)
                                                     {
-                                                        if ((s32)pp_call_i(0x800CC040u, "iiii", "pak_ghost_save", 4, pp_ai((u32)(s32)pp_ld_s8(0x801460C0u)), pp_ai(pp_ld_u32(0x8014A160u)), pp_ai(pp_ld_u32(0x801461A8u)), pp_ai(0)))
+                                                        if (pak_ghost_save((s32)pp_ld_s8(0x801460C0u), pp_ld_u32(0x8014A160u), pp_ld_u32(0x801461A8u), 0))
                                                             {
                                                                 pp_st_s8(0x80146148u, 1);
                                                             }
@@ -126,14 +127,14 @@ void pp_ghost_save_update(void)
                                             }
                             if (pp_ld_s32(0x80144DA0u) == 3)
                                 {
-                                    (s32)pp_call_i(0x800CC040u, "iiii", "pak_ghost_save", 4, pp_ai((u32)(s32)pp_ld_s8(0x801460C0u)), pp_ai(pp_ld_u32(0x8014A160u)), pp_ai(pp_ld_u32(0x801461A8u)), pp_ai(1));
+                                    pak_ghost_save((s32)pp_ld_s8(0x801460C0u), pp_ld_u32(0x8014A160u), pp_ld_u32(0x801461A8u), 1);
                                     pp_st_u32(0x801461A8u, 0);
                                     finished = 1;
                                 }
                             if (finished == 1)
-                                pp_call_v(0x800F1210u, "i", "results_screen_mode_set", 1, pp_ai(5));
+                                results_screen_mode_set(5);
                         }
-        pp_call_v(0x800F0F44u, "i", "ghost_record_match", 1, pp_ai((u32)(s32)pp_ld_s8(0x801460C0u)));
+        ghost_record_match((s32)pp_ld_s8(0x801460C0u));
     }
 }
 

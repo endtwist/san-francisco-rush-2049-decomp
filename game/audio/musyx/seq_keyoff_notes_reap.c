@@ -10,6 +10,7 @@
  * ROM: 0x80017540 (104 bytes)  seq_keyoff_notes_reap
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_seq_keyoff_note_free(u32 node);
 void pp_seq_keyoff_notes_reap(void);
@@ -48,7 +49,7 @@ void pp_seq_keyoff_notes_reap(void)
         while (entry != 0)
             {
                 next = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
-                if (pp_call_i(0x800201D0u, "i", "sndFXCheck", 1, pp_ai(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/))) == 4294967295u)
+                if (sndFXCheck(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/)) == 4294967295u)
                     pp_seq_keyoff_note_free(entry);
                 entry = next;
             }

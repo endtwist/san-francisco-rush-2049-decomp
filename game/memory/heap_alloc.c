@@ -11,6 +11,7 @@
  * ROM: none (C helper)  heap_resolve_arg
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_heap_resolve_arg(u32 heap);
 static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
@@ -89,9 +90,9 @@ u32 pp_heap_alloc(u32 heap, u32 size)
 {
     {
         u32 p;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80152770u, 0, 1);
         p = pp_heap_block_alloc(pp_heap_resolve_arg(heap), size, 0, 0);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80152770u, 0, 0);
         return p;
     }
 }

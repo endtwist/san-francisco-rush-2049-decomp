@@ -14,6 +14,7 @@
  * ROM: 0x800CC8C8 (316 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_pak_block_checksum(u32 data, u32 size);
 void pp_profile_view_set(u32 handle, u8 value);
@@ -79,28 +80,28 @@ void pp_profile_view_set(u32 handle, u8 value)
                                     return;
                 pp_st_u8(data + 79 * 1u, value);
                 pp_st_u32(data + 72 * 1u, pp_pak_block_checksum(data + 76 * 1u, 16));
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(data + 72 * 1u), pp_ai(20));
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 72 * 1u, 20);
                 break;
                 case 6:
                     if (value == pp_ld_u8(data + 99 * 1u))
                         return;
                 pp_st_u8(data + 99 * 1u, value);
                 pp_st_u32(data + 92 * 1u, pp_pak_block_checksum(data + 96 * 1u, 12));
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(data + 92 * 1u), pp_ai(16));
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 92 * 1u, 16);
                 break;
                 case 4:
                     if (value == pp_ld_u8(data + 115 * 1u))
                         return;
                 pp_st_u8(data + 115 * 1u, value);
                 pp_st_u32(data + 108 * 1u, pp_pak_block_checksum(data + 112 * 1u, 16));
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(data + 108 * 1u), pp_ai(20));
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 108 * 1u, 20);
                 break;
                 case 5:
                     if (value == pp_ld_u8(data + 135 * 1u))
                         return;
                 pp_st_u8(data + 135 * 1u, value);
                 pp_st_u32(data + 128 * 1u, pp_pak_block_checksum(data + 132 * 1u, 8));
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(data + 128 * 1u), pp_ai(12));
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 128 * 1u, 12);
                 break;
             }
     }

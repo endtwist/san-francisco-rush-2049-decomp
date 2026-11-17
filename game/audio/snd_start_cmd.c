@@ -12,6 +12,7 @@
  * ROM: 0x800D5C90 (468 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_snd_node_alloc(void);
 u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
@@ -50,8 +51,8 @@ u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32
     {
         u32 object;
         u32 result;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-        object = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
+        rom_osRecvMesg(0x80142728u, 0, 1);
+        object = snd_cmd_alloc();
         pp_st_u8(object + 2 /*Object24.kind*/, 2);
         pp_st_u32(object + 4 /*Object24.value*/, value);
         pp_st_u32(object + 20 /*Object24.node*/, pp_snd_node_alloc());
@@ -67,8 +68,8 @@ u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32
         pp_st_f32(object + 12 /*Object24.f12*/, y < -1.0f ? -1.0f : (1.0f < y ? 1.0f : y));
         pp_st_f32(object + 16 /*Object24.f16*/, z < -1.0f ? -1.0f : (1.0f < z ? 1.0f : z));
         result = pp_ld_u32(pp_ld_u32(object + 20 /*Object24.node*/) + 12 /*Node68.tag*/);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(object), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
+        rom_osSendMesg(0x801427A8u, object, 0);
         return result;
     }
 }

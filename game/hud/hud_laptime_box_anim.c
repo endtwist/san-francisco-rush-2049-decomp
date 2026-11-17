@@ -8,6 +8,7 @@
  * ROM: 0x80108154 (896 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_hud_laptime_box_anim(u32 arg0);
 
@@ -40,7 +41,7 @@ s32 pp_hud_laptime_box_anim(u32 arg0)
                 if (pp_ld_s8(arg0 + 26 * 1u) != 1)
                     {
                         pp_st_s8(arg0 + 26 * 1u, 1);
-                        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                        UpdateBlit(arg0);
                     }
             }
         else
@@ -66,7 +67,7 @@ s32 pp_hud_laptime_box_anim(u32 arg0)
                 if (var_v0 != pp_ld_s8(arg0 + 26 * 1u))
                     {
                         pp_st_s8(arg0 + 26 * 1u, var_v0);
-                        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                        UpdateBlit(arg0);
                     }
                 if (pp_ld_s8(arg0 + 26 * 1u) != 0)
                     {
@@ -78,20 +79,20 @@ s32 pp_hud_laptime_box_anim(u32 arg0)
                         sp34 = temp_t9;
                         if ((s16)pp_ld_u16(0x80151AD0u) == 1)
                             {
-                                (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-                                sp5C = (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(1));
-                                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+                                rom_osRecvMesg(0x801461D0u, 0, 1);
+                                sp5C = text_font_set(1);
+                                rom_osSendMesg(0x801461D0u, 0, 0);
                             }
                         else
                             {
-                                (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-                                sp44 = (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(2));
-                                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+                                rom_osRecvMesg(0x801461D0u, 0, 1);
+                                sp44 = text_font_set(2);
+                                rom_osSendMesg(0x801461D0u, 0, 0);
                             }
-                        sp8C = (s32)pp_call_i(0x800BDDFCu, "i", "font_char_width", 1, pp_ai(56)) + 1;
-                        sp7F = (s8)(s32)pp_call_i(0x800B41C0u, "i", "text_spacing_set", 1, pp_ai(0));
-                        sp88 = (s32)pp_call_i(0x800BDDFCu, "i", "font_char_width", 1, pp_ai(58)) + 1;
-                        (s32)pp_call_i(0x800B41C0u, "i", "text_spacing_set", 1, pp_ai((u32)(s32)sp7F));
+                        sp8C = font_char_width(56) + 1;
+                        sp7F = (s8)text_spacing_set(0);
+                        sp88 = font_char_width(58) + 1;
+                        text_spacing_set((s32)sp7F);
                         temp_f0 = pp_ld_f32(sp30);
                         var_v1 = (u32)sp34 * 1u + 0x80116188u;
                         if (temp_f0 < 3.0f)
@@ -130,11 +131,11 @@ block_21:
                         pp_st_s16(arg0 + 20 * 1u, temp_v0);
                         pp_st_s16(arg0 + 16 * 1u, (s16)pp_ld_s32(0x80115EA8u + (u32)((s16)pp_ld_u16(0x80151AD0u) << 5) * 1u + (u32)temp_t8_2 * 1u + (u32)-28 * 1u));
                         sp30 = var_v1;
-                        pp_st_s16(arg0 + 22 * 1u, (s16)(s32)pp_call_i(0x800B3F50u, "", "text_line_height", 0));
+                        pp_st_s16(arg0 + 22 * 1u, (s16)text_line_height());
                         pp_st_s16(arg0 + 18 * 1u, 100);
                         pp_st_u32(arg0 + 4 * 1u, var_v1);
                         pp_st_u8(arg0 + 24 * 1u, pp_ld_u8(var_v1 + 3 * 1u));
-                        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                        UpdateBlit(arg0);
                     }
             }
         return 1;

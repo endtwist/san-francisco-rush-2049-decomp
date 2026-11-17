@@ -137,7 +137,7 @@ static void checkpoint(u32 car)
 }
 static void orient_on_path(s32 arena, s32 idx, s32 node, u32 car)
 {
-    pp_call_v(0x800C46D0u, "iiii", "car_orient_on_path", 4, pp_ai((u32)arena), pp_ai((u32)idx), pp_ai((u32)node), pp_ai(car + 0x678));
+    car_orient_on_path(arena, idx, node, car + 0x678);
 }
 
 void race_respawn_place(u32 car)

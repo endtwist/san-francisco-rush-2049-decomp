@@ -9,6 +9,7 @@
  * ROM: 0x800BF0A4 (164 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_voice_playing_check(s32 arg0);
 
@@ -17,8 +18,8 @@ s32 pp_voice_playing_check(s32 arg0)
     {
         s32 result;
         u32 e;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-        e = pp_call_i(0x80091BA8u, "i", "snd_handle_lookup", 1, pp_ai((u32)arg0));
+        rom_osRecvMesg(0x80142728u, 0, 1);
+        e = snd_handle_lookup(arg0);
         if (e != 0)
             {
                 if (pp_ld_s32(e + 16 /*.type*/) == 1 || pp_ld_s32(e + 16 /*.type*/) == 3)
@@ -32,14 +33,14 @@ s32 pp_voice_playing_check(s32 arg0)
                         }
                     else
                         {
-                            result = (s32)pp_call_i(0x800987E8u, "i", "voice_is_active", 1, pp_ai((u32)pp_ld_s32(e + 60 /*.link*/)));
+                            result = voice_is_active(pp_ld_s32(e + 60 /*.link*/));
                         }
             }
         else
             {
                 result = 0;
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
         return result;
     }
 }

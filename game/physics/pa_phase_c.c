@@ -13,6 +13,7 @@
  * ROM: 0x800E1C30 (848 bytes)
  */
 #include "physics/physai.h"
+#include "rom_calls.h"
 
 static void vadd_to(u32 dst, u32 a)            /* dst = a + dst (ROM operand order) */
 {
@@ -49,7 +50,7 @@ void phys_phase_c(u32 car)
         s8 k = LDB(0x8011128Cu + (u32)row * 13u + LDUB(car + 8));
         STF(car + 0x2D8, LDF(car + 0x2D8) * LDF(0x80114178u + (u32)(s32)k * 4u));
     }
-    pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(car + 0x2D4), pp_ai(car + 0x208), pp_ai(car + 0x2EC));
+    mat3_mul_vec3(car + 0x2D4, car + 0x208, car + 0x2EC);
     vadd_to(f, car + 0x208);
     vadd_to(f, car + 0x58);
     for (u32 i = 0; i < 3; i++) STF(fp + 4 * i, LDF(bf + 4 * i) + LDF(bf + 12 + 4 * i));

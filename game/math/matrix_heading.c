@@ -8,6 +8,7 @@
  * ROM: 0x800C4180 (128 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_matrix_heading(u32 m, u32 out);
 
@@ -18,11 +19,11 @@ void pp_matrix_heading(u32 m, u32 out)
         f32 x = pp_ld_f32(m + 6 * 4u);
         if (fabsf(x) < pp_ld_f32(0x80123F80u) && fabsf(pp_ld_f32(m + 8 * 4u)) < pp_ld_f32(0x80123F80u))
             {
-                pp_st_f32(out, pp_call_f(0x8008C768u, "ff", "atan2f", 2, pp_af(pp_ld_f32(m + 2 * 4u)), pp_af(pp_ld_f32(m + 0 * 4u))));
+                pp_st_f32(out, rom_atan2f(pp_ld_f32(m + 2 * 4u), pp_ld_f32(m + 0 * 4u)));
             }
         else
             {
-                pp_st_f32(out, pp_call_f(0x8008C768u, "ff", "atan2f", 2, pp_af(-x), pp_af(pp_ld_f32(m + 8 * 4u))));
+                pp_st_f32(out, rom_atan2f(-x, pp_ld_f32(m + 8 * 4u)));
             }
     }
 }

@@ -9,13 +9,14 @@
  * ROM: 0x80014624 (44 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hwIRQEnterCritical(void);
 
 void pp_hwIRQEnterCritical(void)
 {
     {
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80038368u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80038368u, 0, 1);
     }
 }
 

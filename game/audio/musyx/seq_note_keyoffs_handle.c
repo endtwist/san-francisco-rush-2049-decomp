@@ -11,6 +11,7 @@
  * ROM: 0x80018184 (200 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_seq_note_keyoffs_handle(void);
 
@@ -29,8 +30,8 @@ s32 pp_seq_note_keyoffs_handle(void)
                 sum = (s32)((u32)pp_ld_s32(node + 20 /*TimedNode.whole*/) + (u32)pp_ld_s32(pp_ld_u32(0x8004BE80u) + 288 /*Context.half120*/));
                 if (sum >= pp_ld_s32(node + 12 /*TimedNode.deadline*/))
                     {
-                        (s32)pp_call_i(0x8001B8C4u, "i", "synthSendKeyOff", 1, pp_ai(pp_ld_u32(node + 8 /*TimedNode.identifier*/)));
-                        pp_call_v(0x800174D0u, "i", "seq_note_to_keyoff", 1, pp_ai(node));
+                        synthSendKeyOff(pp_ld_u32(node + 8 /*TimedNode.identifier*/));
+                        seq_note_to_keyoff(node);
                     }
                 else
                     {

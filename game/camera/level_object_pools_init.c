@@ -13,6 +13,7 @@
  * ROM: none (C helper)  pool_init
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_pool_init(u32 p, u32 mem, s32 count, s32 size);
 void pp_level_object_pools_init(s32 arg0);
@@ -25,7 +26,7 @@ void pp_pool_init(u32 p, u32 mem, s32 count, s32 size)
         pp_st_s32(p + 4 /*.count*/, count);
         pp_st_s32(p + 8 /*.size*/, size);
         pp_st_u8(p + 0 /*.b0*/, 0);
-        pp_call_v(0x800B04D0u, "i", "pool_linked_list_init", 1, pp_ai(p));
+        pool_linked_list_init(p);
     }
 }
 
@@ -36,7 +37,7 @@ void pp_level_object_pools_init(s32 arg0)
         s16 i;
         pp_pool_init(0x80143FC8u, 0x8014D280u, 130, 112);
         pp_st_s8(0x80150DD0u, pp_ld_s8(0x80114650u));
-        pp_call_v(0x800BB7F4u, "", "camera_list_clear", 0);
+        camera_list_clear();
         pp_st_s32(0x80150B64u, 0);
         for (i = 0; i < 8; i++)
             {
@@ -55,7 +56,7 @@ void pp_level_object_pools_init(s32 arg0)
             {
                 if (pp_ld_s8(0x80150DD0u) == 0)
                     {
-                        pp_st_u32(0x80151A70u, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(120)));
+                        pp_st_u32(0x80151A70u, heap_alloc(0, 120));
                     }
                 pp_st_u8(0x80150E28u + 5 * 1u, 16);
                 pp_call_v(0x803914A8u, "", "func_803914A8", 0);

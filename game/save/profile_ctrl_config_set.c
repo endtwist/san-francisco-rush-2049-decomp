@@ -10,6 +10,7 @@
  * ROM: 0x800CCE5C (160 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_profile_ctrl_config_set(u32 arg0, u32 arg1);
 
@@ -20,12 +21,12 @@ void pp_profile_ctrl_config_set(u32 arg0, u32 arg1)
         if (pp_ld_u32(pp_ld_u32(arg0) + 44 * 1u) != 0)
             {
                 sp24 = pp_ld_u32(pp_ld_u32(pp_ld_u32(arg0) + 44 * 1u));
-                if ((s32)pp_call_i(0x800A1910u, "iii", "memcmp", 3, pp_ai(sp24 + 60 * 1u), pp_ai(arg1), pp_ai(11)) != 0)
+                if (rom_memcmp(sp24 + 60 * 1u, arg1, 11) != 0)
                     {
-                        (s32)pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(arg0) + 33 * 1u), pp_ai(arg1), pp_ai(11));
-                        (s32)pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(sp24 + 60 * 1u), pp_ai(arg1), pp_ai(11));
-                        pp_st_s32(sp24 + 56 * 1u, (s32)pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai(sp24 + 60 * 1u), pp_ai(11)));
-                        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai(sp24 + 56 * 1u), pp_ai(15));
+                        rom_memcpy(pp_ld_u32(arg0) + 33 * 1u, arg1, 11);
+                        rom_memcpy(sp24 + 60 * 1u, arg1, 11);
+                        pp_st_s32(sp24 + 56 * 1u, pak_block_checksum(sp24 + 60 * 1u, 11));
+                        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u), sp24 + 56 * 1u, 15);
                     }
             }
     }

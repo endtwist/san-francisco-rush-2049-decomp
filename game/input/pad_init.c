@@ -9,6 +9,7 @@
  * ROM: 0x800E7710 (248 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_pak_queue_init(void);
 static void pp_pak_lock(void);
@@ -24,8 +25,8 @@ void pp_pak_queue_init(void)
         if (!pp_ld_s8(0x8011194Cu))
             {
                 pp_st_s8(0x8011194Cu, 1);
-                pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+                rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
+                rom_osSendMesg(0x801497D0u, 0, 0);
             }
     }
 }
@@ -36,7 +37,7 @@ void pp_pak_lock(void)
     PP_FRAME(_fp, 8);
     {
         pp_pak_queue_init();
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801497D0u), pp_ai(_fp + 0), pp_ai(1));
+        rom_osRecvMesg(0x801497D0u, _fp + 0, 1);
     }
 }
 
@@ -44,7 +45,7 @@ static
 void pp_pak_unlock(void)
 {
     {
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x801497D0u, 0, 0);
     }
 }
 
@@ -52,11 +53,11 @@ void pp_pad_init(void)
 {
     {
         s32 i;
-        pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x80035458u), pp_ai(0x80150F18u), pp_ai(8));
+        rom_osCreateMesgQueue(0x80035458u, 0x80150F18u, 8);
         pp_st_s16(0x80150F58u, 5);
-        pp_call_v(0x80006E10u, "iii", "osSetEventMesg", 3, pp_ai(5), pp_ai(0x80035458u), pp_ai(0x80150F58u));
+        rom_osSetEventMesg(5, 0x80035458u, 0x80150F58u);
         pp_pak_lock();
-        (s32)pp_call_i(0x80009450u, "iii", "osContInit", 3, pp_ai(0x80035458u), pp_ai(0x80111950u), pp_ai(0x80149440u));
+        osContInit(0x80035458u, 0x80111950u, 0x80149440u);
         pp_pak_unlock();
         for (i = 0; i < 4; i++)
             {

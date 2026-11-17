@@ -10,6 +10,7 @@
  * ROM: 0x80096B5C (96 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_lookup_with_output(u32 arg0, s32 arg1, u32 arg2);
 
@@ -21,7 +22,7 @@ s32 pp_lookup_with_output(u32 arg0, s32 arg1, u32 arg2)
         var_v1 = 0;
         if (arg0 != 0)
             {
-                var_v1 = pp_call_i(0x80096B00u, "ii", "res_chunk_find", 2, pp_ai(arg0), pp_ai((u32)arg1));
+                var_v1 = res_chunk_find(arg0, arg1);
             }
         if (var_v1 == 0)
             {

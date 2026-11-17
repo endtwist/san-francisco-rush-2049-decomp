@@ -8,6 +8,7 @@
  * ROM: 0x800CDEEC (768 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_list_head_clear(u32 list);
 static void pp_list_head_init(u32 list, s8 a, s8 b);
@@ -43,8 +44,8 @@ void pp_profile_slots_init(void)
                 pp_st_u32(0x80146150u + (u32)i * 4u, 0x801391F8u + (u32)i * 48u);
                 pp_st_u32(0x801391F8u + (u32)i * 48u + 44 /*SaveSlot.data*/, 0x801392F0u + (u32)i * 4u);
                 pp_st_u32(0x801392F0u + (u32)i * 4u, 0x8013A028u + (u32)i * 2064u);
-                pp_call_v(0x800CCCCCu, "i", "profile_init", 1, pp_ai(0x80146150u + (u32)i * 4u));
-                (s32)pp_call_i(0x80004990u, "iii", "sprintf", 3, pp_ai(pp_ld_u32(0x80146150u + (u32)i * 4u) + 20 /*SaveSlot.name*/), pp_ai(0x801211B0u), pp_ai((u32)(i + 1)));
+                profile_init(0x80146150u + (u32)i * 4u);
+                rom_sprintf(pp_ld_u32(0x80146150u + (u32)i * 4u) + 20 /*SaveSlot.name*/, 0x801211B0u, i + 1);
                 pp_call_v(0x800A473Cu, "ii", "strcpy", 2, pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x80146150u + (u32)i * 4u) + 44 /*SaveSlot.data*/)) + 13 /*SaveData.name*/), pp_ai(pp_ld_u32(0x80146150u + (u32)i * 4u) + 20 /*SaveSlot.name*/));
             }
         pp_list_head_init(0x8012E6D8u, 1, 1);
@@ -58,11 +59,11 @@ void pp_profile_slots_init(void)
                 pp_st_s8(0x8013FECAu, 3);
             }
         n = (pp_ld_s8(0x80156994u) ? 12 : 1) * 3;
-        pp_st_u32(0x8013FEC4u, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai((u32)(s32)((u32)n * 44u))));
-        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(pp_ld_u32(0x8013FEC4u)), pp_ai(0));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(pp_ld_u32(0x8013FEC4u)), pp_ai(0), pp_ai((u32)n * 44u));
-        pp_st_u32(0x8012E6F8u, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai((u32)(s32)((u32)n * 4u))));
-        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(pp_ld_u32(0x8012E6F8u)), pp_ai(0));
+        pp_st_u32(0x8013FEC4u, heap_alloc(0, (s32)((u32)n * 44u)));
+        heap_block_use_count_adjust(pp_ld_u32(0x8013FEC4u), 0);
+        rom_memset(pp_ld_u32(0x8013FEC4u), 0, (u32)n * 44u);
+        pp_st_u32(0x8012E6F8u, heap_alloc(0, (s32)((u32)n * 4u)));
+        heap_block_use_count_adjust(pp_ld_u32(0x8012E6F8u), 0);
         for (i = 0; i < n; i++)
             {
                 pp_st_u32(pp_ld_u32(0x8012E6F8u) + (u32)i * 4u, pp_ld_u32(0x8013FEC4u) + (u32)i * 44u);

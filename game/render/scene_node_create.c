@@ -12,6 +12,7 @@
  * ROM: 0x8008E26C (300 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_scene_node_create(s32 a, u32 b, s16 parent, s32 d);
 
@@ -56,7 +57,7 @@ s32 pp_scene_node_create(s32 a, u32 b, s16 parent, s32 d)
         pp_st_s32(e + 28 /*Ent.w28*/ + 6 * 4u, 0);
         pp_st_s32(e + 28 /*Ent.w28*/ + 7 * 4u, 0);
         pp_st_s32(e + 28 /*Ent.w28*/ + 8 * 4u, 0);
-        pp_call_v(0x8008E19Cu, "ii", "scene_node_link", 2, pp_ai((u32)(s16)i), pp_ai((u32)parent));
+        scene_node_link((s16)i, parent);
         if (i < 0 || i >= pp_ld_s32(0x80156990u))
             {
                 ;

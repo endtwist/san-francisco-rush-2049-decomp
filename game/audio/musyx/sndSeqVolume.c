@@ -9,6 +9,7 @@
  * ROM: 0x80019370 (88 bytes)  sndSeqVolume
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_seqGetPrivateId(u32 identifier);
 static void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags);
@@ -40,12 +41,12 @@ static void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
             {
                 if (!(identifier & 2147483648u))
                     {
-                        pp_call_v(0x8001B9F8u, "iiiii", "synthVolume", 5, pp_ai(channel), pp_ai(duration), pp_ai(pp_ld_u8(0x80043EB8u + identifier * 4088u + 4036 /*SequenceContext.channelFC4*/)), pp_ai(flags), pp_ai(original));
+                        synthVolume(channel, duration, pp_ld_u8(0x80043EB8u + identifier * 4088u + 4036 /*SequenceContext.channelFC4*/), flags, original);
                         for (i = 0; i < 64; i++)
                             {
                                 if (pp_ld_u8(0x80043EB8u + identifier * 4088u + 1320 /*SequenceContext.channels528*/ + (u32)i * 1u) != pp_ld_u8(0x80043EB8u + identifier * 4088u + 4036 /*SequenceContext.channelFC4*/))
                                     {
-                                        pp_call_v(0x8001B9F8u, "iiiii", "synthVolume", 5, pp_ai(channel), pp_ai(duration), pp_ai(pp_ld_u8(0x80043EB8u + identifier * 4088u + 1320 /*SequenceContext.channels528*/ + (u32)i * 1u)), pp_ai(0), pp_ai(0));
+                                        synthVolume(channel, duration, pp_ld_u8(0x80043EB8u + identifier * 4088u + 1320 /*SequenceContext.channels528*/ + (u32)i * 1u), 0, 0);
                                     }
                             }
                     }
@@ -79,9 +80,9 @@ void pp_sndSeqVolume(u8 value, u16 duration, u32 identifier, u8 mode)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+                hwDisableIrq();
                 pp_seqVolume(value, duration, identifier, mode);
-                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                hwEnableIrq();
             }
     }
 }

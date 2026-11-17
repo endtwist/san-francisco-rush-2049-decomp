@@ -10,18 +10,19 @@
  * ROM: 0x80097AFC (412 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_snd_voice_start(u32 ipa_s0, f32 ipa_f20, f32 ipa_f22);
 
 s32 pp_snd_voice_start(u32 ipa_s0, f32 ipa_f20, f32 ipa_f22)
 {
     {
-        if (pp_st_s32(ipa_s0 + 16 * 1u, (s32)pp_call_i(0x80020174u, "iii", "sndFXStartEx", 3, pp_ai(pp_ld_u16(ipa_s0 + 14 * 1u)), pp_ai(255), pp_ai(255))) == -1)
+        if (pp_st_s32(ipa_s0 + 16 * 1u, sndFXStartEx(pp_ld_u16(ipa_s0 + 14 * 1u), 255, 255)) == -1)
             {
                 return 0;
             }
-        (s32)pp_call_i(0x8001FEA4u, "ii", "snd_fx_volume", 2, pp_ai((u32)pp_ld_s32(ipa_s0 + 16 * 1u)), pp_ai((u32)(s32)(u8)pp_f2i_u32(ipa_f20 * 127.0f)));
-        (s32)pp_call_i(0x8001FFF4u, "ii", "snd_fx_panning", 2, pp_ai((u32)pp_ld_s32(ipa_s0 + 16 * 1u)), pp_ai((u32)(s32)(u8)pp_f2i_u32(((ipa_f22 + 1.0f) * 0.5f) * 127.0f)));
+        snd_fx_volume(pp_ld_s32(ipa_s0 + 16 * 1u), (s32)(u8)pp_f2i_u32(ipa_f20 * 127.0f));
+        snd_fx_panning(pp_ld_s32(ipa_s0 + 16 * 1u), (s32)(u8)pp_f2i_u32(((ipa_f22 + 1.0f) * 0.5f) * 127.0f));
         pp_st_s8(ipa_s0 + 1 * 1u, 1);
         return 1;
     }

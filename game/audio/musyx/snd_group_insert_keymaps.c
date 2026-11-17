@@ -7,6 +7,7 @@
  * ROM: 0x80014FEC (108 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_snd_group_insert_keymaps(u32 ids, u32 resources);
 
@@ -17,10 +18,10 @@ void pp_snd_group_insert_keymaps(u32 ids, u32 resources)
         u32 entry;
         while ((id = pp_ld_u16(ids)) != 65535)
             {
-                entry = pp_call_i(0x80014EBCu, "ii", "snd_pool_find_keymap", 2, pp_ai(id), pp_ai(resources));
+                entry = snd_pool_find_keymap(id, resources);
                 if (entry != 0)
                     {
-                        (s32)pp_call_i(0x80015720u, "ii", "dataInsertKeymap", 2, pp_ai(pp_ld_u16(ids)), pp_ai(entry + 8 * 1u));
+                        dataInsertKeymap(pp_ld_u16(ids), entry + 8 * 1u);
                     }
                 ({ u32 _o = ids; ids += 2u; ids; });
             }

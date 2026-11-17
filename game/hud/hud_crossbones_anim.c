@@ -7,6 +7,7 @@
  * ROM: 0x80105DA8 (256 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_hud_crossbones_anim(u32 arg0);
 
@@ -20,14 +21,14 @@ s32 pp_hud_crossbones_anim(u32 arg0)
                 if (pp_ld_s8(arg0 + 26 * 1u) != 1)
                     {
                         pp_st_s8(arg0 + 26 * 1u, 1);
-                        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                        UpdateBlit(arg0);
                     }
                 return pp_ld_s8(arg0 + 26 * 1u);
             }
         temp_v0 = (s32)(temp_v1 * 8);
         pp_st_s16(arg0 + 14 * 1u, (s16)(pp_ld_s32(0x801160C8u + (u32)((s16)pp_ld_u16(0x80151AD0u) << 5) * 1u + (u32)temp_v0 * 1u + (u32)-32 * 1u) - pp_div_s32(pp_ld_s16(arg0 + 20 * 1u), 2)));
         pp_st_s16(arg0 + 16 * 1u, (s16)pp_ld_s32(0x801160C8u + (u32)((s16)pp_ld_u16(0x80151AD0u) << 5) * 1u + (u32)temp_v0 * 1u + (u32)-28 * 1u));
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+        UpdateBlit(arg0);
         return 1;
     }
 }

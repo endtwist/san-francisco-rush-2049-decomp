@@ -18,6 +18,7 @@
  * ROM: 0x800CB748 (600 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ghost_record_insert(u32 entry, u32 payload);
 static void pp_release_handle(u32 address);
@@ -55,16 +56,16 @@ void pp_ghost_record_insert(u32 entry, u32 payload)
                     }
                 if (i > 0)
                     {
-                        pp_call_i(0x800A47C0u, "iii", "memmove", 3, pp_ai(pp_ld_u32(row + 0 * 4u)), pp_ai(pp_ld_u32(row + 1 * 4u)), pp_ai((u32)i * 44u));
+                        rom_memmove(pp_ld_u32(row + 0 * 4u), pp_ld_u32(row + 1 * 4u), (u32)i * 44u);
                     }
                 pp_st_s8(pp_ld_u32(row + (u32)i * 4u) + 8 /*Record44.player*/, pp_ld_s8(entry + 6 /*Header88.player*/));
                 pp_st_u8(pp_ld_u32(row + (u32)i * 4u) + 9 /*Record44.mode*/, pp_ld_u8(entry + 7 /*Header88.mode*/));
-                pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(row + (u32)i * 4u) + 10 /*Record44.name*/), pp_ai(entry + 22 /*Header88.name*/), pp_ai(13));
-                pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(row + (u32)i * 4u) + 24 /*Record44.ident*/), pp_ai(entry + 40 /*Header88.ident*/), pp_ai(8));
+                rom_memcpy(pp_ld_u32(row + (u32)i * 4u) + 10 /*Record44.name*/, entry + 22 /*Header88.name*/, 13);
+                rom_memcpy(pp_ld_u32(row + (u32)i * 4u) + 24 /*Record44.ident*/, entry + 40 /*Header88.ident*/, 8);
                 pp_st_f32(pp_ld_u32(row + (u32)i * 4u) + 32 /*Record44.score*/, pp_ld_f32(entry + 56 /*Header88.score*/));
-                pp_st_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/, pp_call_i(0x800974ECu, "ii", "heap_handle_alloc", 2, pp_ai(0), pp_ai((u32)(s32)(pp_ld_u32(entry + 60 /*Header88.bytes*/) + 88u))));
-                pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/))), pp_ai(entry), pp_ai(88u));
-                pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 88u * 1u), pp_ai(payload), pp_ai(pp_ld_u32(entry + 60 /*Header88.bytes*/)));
+                pp_st_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/, heap_handle_alloc(0, (s32)(pp_ld_u32(entry + 60 /*Header88.bytes*/) + 88u)));
+                rom_memcpy(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)), entry, 88u);
+                rom_memcpy(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 88u * 1u, payload, pp_ld_u32(entry + 60 /*Header88.bytes*/));
                 pp_st_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 76 /*Header88.offset*/, 0);
                 pp_st_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 84 /*Header88.tail*/, 0);
                 pp_st_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 80 /*Header88.head*/, pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 84 /*Header88.tail*/));
@@ -84,8 +85,8 @@ static
 void pp_release_handle(u32 address)
 {
     {
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(address), pp_ai(0));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        rom_osRecvMesg(0x80152770u, 0, 1);
+        heap_free(address, 0);
+        rom_osSendMesg(0x80152770u, 0, 0);
     }
 }

@@ -7,6 +7,7 @@
  * ROM: 0x800CD544 (412 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_profile_progress_erase(u32 arg0);
 
@@ -14,30 +15,30 @@ s32 pp_profile_progress_erase(u32 arg0)
 {
     {
         s32 temp_s1;
-        if ((s32)pp_call_i(0x800CCEFCu, "i", "profile_load", 1, pp_ai(arg0)) == 0)
+        if (profile_load(arg0) == 0)
             {
                 return 0;
             }
         temp_s1 = pp_ld_s32(pp_ld_u32(pp_ld_u32(arg0) + 44 * 1u));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 140)), pp_ai(0), pp_ai(1152u));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 140)), pp_ai(1152));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 1292)), pp_ai(0), pp_ai(256u));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1292)), pp_ai(256));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 1548)), pp_ai(0), pp_ai(96u));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1548)), pp_ai(96));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 1644)), pp_ai(0), pp_ai(24u));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1644)), pp_ai(24));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 1668)), pp_ai(0), pp_ai(112u));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1668)), pp_ai(112));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 1780)), pp_ai(0), pp_ai(76u));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1780)), pp_ai(76));
-        if ((s8)pp_call_i(0x800A2378u, "ii", "pak_note_flush_locked", 2, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai(0)) == 0)
+        rom_memset(temp_s1 + 140, 0, 1152u);
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u), temp_s1 + 140, 1152);
+        rom_memset(temp_s1 + 1292, 0, 256u);
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u), temp_s1 + 1292, 256);
+        rom_memset(temp_s1 + 1548, 0, 96u);
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u), temp_s1 + 1548, 96);
+        rom_memset(temp_s1 + 1644, 0, 24u);
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u), temp_s1 + 1644, 24);
+        rom_memset(temp_s1 + 1668, 0, 112u);
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u), temp_s1 + 1668, 112);
+        rom_memset(temp_s1 + 1780, 0, 76u);
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u), temp_s1 + 1780, 76);
+        if ((s8)pak_note_flush_locked(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u), 0) == 0)
             {
                 (s32)pp_call_i(0x800C7308u, "i", "pak_note_image_release", 1, pp_ai(arg0));
                 return 0;
             }
-        pp_call_v(0x80094A54u, "i", "records_remove_owner", 1, pp_ai((u32)(s32)arg0));
-        (s32)pp_call_i(0x800A21A4u, "ii", "pak_port_flush", 2, pp_ai((u32)(s32)pp_ld_u8(pp_ld_u32(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)) + 16 * 1u)), pp_ai(1));
+        records_remove_owner((s32)arg0);
+        pak_port_flush((s32)pp_ld_u8(pp_ld_u32(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)) + 16 * 1u), 1);
         return 1;
     }
 }

@@ -21,6 +21,7 @@
  * ROM: 0x800E56F8 (1436 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_update_model(s32 ipa_s4);
 
@@ -75,12 +76,12 @@ void pp_update_model(s32 ipa_s4)
                 return;
             }
         temp_s0_2 = (u32)(ipa_s4 * 2056) * 1u + 0x8014A250u;
-        pp_call_v(0x800D138Cu, "i", "crash_wreck_timer", 1, pp_ai((u32)(s16)ipa_s4));
-        pp_call_v(0x800D1248u, "i", "check_if_finished_resurrecting", 1, pp_ai(temp_s0_2));
+        rom_crash_wreck_timer((s16)ipa_s4);
+        check_if_finished_resurrecting(temp_s0_2);
         if ((s8)pp_ld_u8(temp_s2 + 236 /*.pad0EC*/ + 620 * 1u) == 2 && (s8)pp_ld_u8(temp_s2 + 236 /*.pad0EC*/ + 621 * 1u) <= 0)
             {
-                pp_call_v(0x800D5828u, "i", "car_sound_reset", 1, pp_ai((u32)(s16)ipa_s4));
-                pp_call_v(0x800E543Cu, "ii", "race_car_reset", 2, pp_ai(2), pp_ai((u32)(s16)ipa_s4));
+                car_sound_reset((s16)ipa_s4);
+                rom_race_car_reset(2, (s16)ipa_s4);
             }
         else
             if (pp_ld_s8(temp_s0_2 + 1600 * 1u) != 0 && (s8)pp_ld_u8(temp_s2 + 236 /*.pad0EC*/ + 621 * 1u) >= 2)
@@ -94,7 +95,7 @@ void pp_update_model(s32 ipa_s4)
             {
                 if (temp_s3 != 0)
                     {
-                        pp_call_v(0x800D000Cu, "i", "update_resurrecting_car", 1, pp_ai(temp_s0_2));
+                        update_resurrecting_car(temp_s0_2);
                         if (pp_ld_s32(0x801174B4u) & 4194304)
                             {
                                 pp_st_s8(0x801440ADu + (u32)(pp_ld_u8(temp_s3 + 1 * 1u) * 772) * 1u, 0);
@@ -102,16 +103,16 @@ void pp_update_model(s32 ipa_s4)
                     }
                 else
                     {
-                        pp_call_v(0x800D000Cu, "i", "update_resurrecting_car", 1, pp_ai(temp_s0_2));
+                        update_resurrecting_car(temp_s0_2);
                     }
-                pp_call_v(0x800D4D84u, "ii", "race_car_snapshot", 2, pp_ai((u32)ipa_s4), pp_ai((u32)pp_ld_s32(temp_s0_2 + 1812 * 1u)));
+                rom_race_car_snapshot(ipa_s4, pp_ld_s32(temp_s0_2 + 1812 * 1u));
             }
         else
             if (pp_ld_s16(temp_s0_2 + 1820 * 1u) != 0)
                 {
                     if (temp_s3 != 0)
                         {
-                            pp_call_v(0x800E3724u, "i", "sym", 1, pp_ai(temp_s0_2));
+                            sym(temp_s0_2);
                             if ((pp_ld_s32(0x801174B4u) & 4194304) && (pp_ld_s32(0x8014A110u) != 2 || (temp_v1 = pp_ld_s32(0x80152698u + (u32)pp_ld_s16(temp_s0_2 + 1990 * 1u) * 4u), temp_v1 == 0) || pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32((u32)temp_v1 + 0 * 1u) + 40 * 1u)) + 5 * 1u) < 0))
                                 {
                                     temp_f6 = pp_f2i_s32((fabsf(pp_ld_f32(temp_s0_2 + 16 * 1u)) + fabsf(pp_ld_f32(temp_s0_2 + 20 * 1u))) + fabsf(pp_ld_f32(temp_s0_2 + 24 * 1u)));
@@ -161,14 +162,14 @@ block_40:
                         }
                     else
                         {
-                            pp_call_v(0x800E4B58u, "i", "ai_drive", 1, pp_ai(temp_s0_2));
-                            pp_call_v(0x800E3724u, "i", "sym", 1, pp_ai(temp_s0_2));
+                            rom_ai_drive(temp_s0_2);
+                            sym(temp_s0_2);
                         }
-                    pp_call_v(0x800D4D84u, "ii", "race_car_snapshot", 2, pp_ai((u32)ipa_s4), pp_ai((u32)pp_ld_s32(temp_s0_2 + 1812 * 1u)));
+                    rom_race_car_snapshot(ipa_s4, pp_ld_s32(temp_s0_2 + 1812 * 1u));
                 }
         if (pp_ld_s32(0x8014A110u) != 2 || pp_ld_s16(temp_s0_2 + 1990 * 1u) == 0)
             {
-                pp_call_v(0x800E05F0u, "i", "car_sound_update", 1, pp_ai(temp_s0_2));
+                car_sound_update(temp_s0_2);
             }
         if (pp_ld_s8(temp_s0_2 + 1600 * 1u) != 0)
             {

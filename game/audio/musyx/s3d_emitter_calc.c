@@ -17,10 +17,11 @@
  * ROM: 0x8001C860 (1084 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static f32 sqrt_rom(f32 x)        /* 0x8000E3C0 (sqrtf) */
 {
-    return pp_call_f(0x8000E3C0u, "f", "sqrtf", 1, pp_af(x));
+    return rom_sqrtf(x);
 }
 
 static f32 bits_f32(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
@@ -70,7 +71,7 @@ void pp_s3d_emitter_calc(u32 e, u32 vol, u32 dop, u32 px, u32 py, u32 pz)
         }
         if (d == 0.0f)
             continue;
-        pp_call_v(0x80024BF0u, "iii", "salApplyMatrix", 3, pp_ai(l + 0x48), pp_ai(e + 0x0C), pp_ai(vec));
+        salApplyMatrix(l + 0x48, e + 0x0C, vec);
         {
             f32 z = pp_ld_f32(vec + 8);
             if (0.0f <= z) {
@@ -81,7 +82,7 @@ void pp_s3d_emitter_calc(u32 e, u32 vol, u32 dop, u32 px, u32 py, u32 pz)
                 zsum = (f32)(zsum + (-bk < z ? (f64)(z / bk) : -1.0));
             }
             if (!(pp_ld_f32(vec) == 0.0 && pp_ld_f32(vec + 4) == 0.0 && z == 0.0f))
-                pp_call_v(0x80024C9Cu, "i", "salNormalizeVector", 1, pp_ai(vec));
+                salNormalizeVector(vec);
             ax = ax + pp_ld_f32(vec);
             ay = ay + pp_ld_f32(vec + 4);
         }

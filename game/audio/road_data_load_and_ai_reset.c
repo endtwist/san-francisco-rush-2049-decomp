@@ -8,6 +8,7 @@
  * ROM: 0x800BAD58 (136 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_road_data_load_and_ai_reset(void);
 
@@ -15,7 +16,7 @@ void pp_road_data_load_and_ai_reset(void)
 {
     {
         s16 i;
-        pp_call_v(0x800BAAA0u, "", "road_data_load", 0);
+        road_data_load();
         for (i = 0; i < 6; i++)
             {
                 pp_st_f32(0x80153F28u + (u32)i * 4u, 0.0f);

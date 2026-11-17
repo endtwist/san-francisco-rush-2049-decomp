@@ -18,6 +18,7 @@
  * ROM: none (C helper)  et_rand
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s32 pp_et_rand(void);
 void pp_car_exhaust_flames_update(s16 idx, s32 hidden);
@@ -52,15 +53,15 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
         if (hidden)
             {
                 mdl = 0x80139320u + (u32)idx * 64u;
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u)), pp_ai(1), pp_ai(15));
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u)), pp_ai(1), pp_ai(15));
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u)), pp_ai(1), pp_ai(15));
+                scene_node_hide(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u), 1, 15);
+                scene_node_hide(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u), 1, 15);
+                scene_node_hide(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u), 1, 15);
                 return;
             }
         mdl = 0x80139320u + (u32)idx * 64u;
-        pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u)), pp_ai(0), pp_ai(15));
-        pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u)), pp_ai(0), pp_ai(15));
-        pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u)), pp_ai(0), pp_ai(15));
+        scene_node_show(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u), 0, 15);
+        scene_node_show(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u), 0, 15);
+        scene_node_show(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u), 0, 15);
         if (pp_ld_s32(0x8014A110u) == 2 && idx > 0)
             {
                 pp_st_u8(_fp + 0 + 0 /*.b*/ + 3 * 1u, 128);
@@ -82,17 +83,17 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
         pp_st_f32(_fp + 4 + 1 * 4u, pp_ld_f32(src + 0 /*Node.m*/ + 7 * 4u) * -5.6f + pp_ld_f32(_fp + 4 + 1 * 4u));
         pp_st_f32(_fp + 4 + 2 * 4u, pp_ld_f32(src + 0 /*Node.m*/ + 8 * 4u) * -5.6f + pp_ld_f32(_fp + 4 + 2 * 4u));
         pp_st_u32(_fp + 16 + 0 * 4u, pp_ld_u32(0x8012E700u + (u32)(s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u) * 68u + 8 /*ModelSlot.node*/));
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(src), pp_ai(pp_ld_u32(_fp + 16 + 0 * 4u)));
+        mat3_copy(src, pp_ld_u32(_fp + 16 + 0 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 0 * 4u) + 36 /*Node.t*/ + 0 * 4u, pp_ld_f32(_fp + 4 + 0 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 0 * 4u) + 36 /*Node.t*/ + 1 * 4u, pp_ld_f32(_fp + 4 + 1 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 0 * 4u) + 36 /*Node.t*/ + 2 * 4u, pp_ld_f32(_fp + 4 + 2 * 4u));
         pp_st_u32(_fp + 16 + 1 * 4u, pp_ld_u32(0x8012E700u + (u32)(s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u) * 68u + 8 /*ModelSlot.node*/));
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(src), pp_ai(pp_ld_u32(_fp + 16 + 1 * 4u)));
+        mat3_copy(src, pp_ld_u32(_fp + 16 + 1 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 1 * 4u) + 36 /*Node.t*/ + 0 * 4u, pp_ld_f32(_fp + 4 + 0 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 1 * 4u) + 36 /*Node.t*/ + 1 * 4u, pp_ld_f32(_fp + 4 + 1 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 1 * 4u) + 36 /*Node.t*/ + 2 * 4u, pp_ld_f32(_fp + 4 + 2 * 4u));
         pp_st_u32(_fp + 16 + 2 * 4u, pp_ld_u32(0x8012E700u + (u32)(s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u) * 68u + 8 /*ModelSlot.node*/));
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(src), pp_ai(pp_ld_u32(_fp + 16 + 2 * 4u)));
+        mat3_copy(src, pp_ld_u32(_fp + 16 + 2 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 2 * 4u) + 36 /*Node.t*/ + 0 * 4u, pp_ld_f32(_fp + 4 + 0 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 2 * 4u) + 36 /*Node.t*/ + 1 * 4u, pp_ld_f32(_fp + 4 + 1 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 2 * 4u) + 36 /*Node.t*/ + 2 * 4u, pp_ld_f32(_fp + 4 + 2 * 4u));
@@ -168,7 +169,7 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
         ({ u32 _t9 = pp_ld_u32(_fp + 16 + 1 * 4u) + 0 /*Node.m*/ + 8 * 4u; pp_st_f32(_t9, pp_ld_f32(_t9) * pp_ld_f32(car + 884 /*Car.scale*/ + 1 * 4u)); });
         if (big)
             {
-                pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(pp_ld_u32(_fp + 16 + 2 * 4u)), pp_ai(pp_ld_u32(_fp + 16 + 2 * 4u)), pp_af(pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u)));
+                mat3_scale(pp_ld_u32(_fp + 16 + 2 * 4u), pp_ld_u32(_fp + 16 + 2 * 4u), pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u));
             }
         else
             {

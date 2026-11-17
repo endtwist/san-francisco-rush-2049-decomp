@@ -11,6 +11,7 @@
  * ROM: 0x800A6094 (284 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_view_screen_point_unproject(s32 view, u32 screen, u32 cam, f32 depth, u32 out);
 
@@ -33,7 +34,7 @@ void pp_view_screen_point_unproject(s32 view, u32 screen, u32 cam, f32 depth, u3
                 pp_st_f32(_fp + 12 + 0 * 4u, -pp_ld_f32(_fp + 12 + 0 * 4u));
                 pp_st_f32(_fp + 12 + 1 * 4u, -pp_ld_f32(_fp + 12 + 1 * 4u));
             }
-        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 12), pp_ai(_fp + 0), pp_ai(cam));
+        vec3_mul_mat3(_fp + 12, _fp + 0, cam);
         pp_st_f32(out + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(cam + 36 /*Camera.pos*/ + 0 * 4u));
         pp_st_f32(out + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) + pp_ld_f32(cam + 36 /*Camera.pos*/ + 1 * 4u));
         pp_st_f32(out + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) + pp_ld_f32(cam + 36 /*Camera.pos*/ + 2 * 4u));

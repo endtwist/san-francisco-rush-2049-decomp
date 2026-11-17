@@ -8,17 +8,17 @@
  * ROM: 0x800FF298 (1164 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
-#define LOCK()   pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1))
-#define UNLOCK() pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0))
-#define SLOT(k)  pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(k))
-#define COLOR(c) pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(c))
-#define DRAW(x, y, s) pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)(x)), \
-                                pp_ai((u32)(s32)(s16)(y)), pp_ai(s))
-static u32 width(u32 s) { return pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(s), pp_ai((u32)-1)); }
+#define LOCK()   (u32)rom_osRecvMesg(0x801461D0u, 0, 1)
+#define UNLOCK() (u32)rom_osSendMesg(0x801461D0u, 0, 0)
+#define SLOT(k)  (u32)text_font_set(k)
+#define COLOR(c) text_color_set(c)
+#define DRAW(x, y, s) text_draw((u32)(s32)(s16)(x), (u32)(s32)(s16)(y), s)
+static u32 width(u32 s) { return text_width(s, -1); }
 static u32 str(u32 off) { return pp_ld_u32(pp_ld_u32(0x8017A4E4u) + off); }
 static u32 tbl(u32 idxoff) { return pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + idxoff) * 4u; }
-static s32 lineh(void) { return (s32)pp_call_i(0x800B3F50u, "", "text_line_height", 0); }
+static s32 lineh(void) { return text_line_height(); }
 
 s32 pp_audio_options_draw(u32 arg0)
 {
@@ -27,7 +27,7 @@ s32 pp_audio_options_draw(u32 arg0)
         pp_call_v(0x800FEE04u, "i", "audio_options_slide_draw", 1, pp_ai(arg0));
         return 1;
     }
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     LOCK(); SLOT(13); UNLOCK();
     COLOR(1);
     u32 buf = fp + 0xEC;
@@ -63,13 +63,13 @@ s32 pp_audio_options_draw(u32 arg0)
             if (v == 12)      s = str(0x88);
             else if (v == 13) s = pp_ld_u32(tbl(0x20));
             else              s = pp_ld_u32(0x80110030u + (u32)v * 4u);
-            pp_call_i(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(buf), pp_ai(s));
+            text_strcpy(buf, s);
             break;
         }
         default: {
             s32 k = pp_ld_s8(s6 + 0xF);
             u32 s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)k * 4u + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x50) * 4u);
-            pp_call_i(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(buf), pp_ai(s));
+            text_strcpy(buf, s);
             break;
         }
         }
@@ -84,11 +84,11 @@ s32 pp_audio_options_draw(u32 arg0)
         DRAW(xv, yy, buf);
         y += lineh();
     }
-    pp_call_v(0x800ED66Cu, "f", "screen_fade_set", 1, pp_af(-1.0f));
+    screen_fade_set(-1.0f);
     u32 a = pp_ld_u32(0x801146BCu), b = pp_ld_u32(0x801146C0u);
     pp_st_u32(0x80118E28u, a);
     pp_st_u32(0x80118E2Cu, b);
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    text_depth_set(-1.0f);
     return 1;
 }
 

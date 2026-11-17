@@ -8,12 +8,13 @@
  * ROM: 0x80106B3C (600 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void w2_lock_setup(s32 v)
 {
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)v));     /* IPA: $s2 */
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(v);     /* IPA: $s2 */
+    rom_osSendMesg(0x801461D0u, 0, 0);
 }
 
 s32 pp_hud_player_name_anim(u32 blt);
@@ -26,7 +27,7 @@ s32 pp_hud_player_name_anim(u32 blt)
     s32 hide = pp_ld_s8(blt + 0x1A);
     if ((s32)h != hide) {
         pp_st_u8(blt + 0x1A, (u8)h);
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+        UpdateBlit(blt);
         hide = pp_ld_s8(blt + 0x1A);
     }
     if (hide != 0) {
@@ -36,7 +37,7 @@ s32 pp_hud_player_name_anim(u32 blt)
     pp_st_u32(0x80118E20u, 1);
     pp_st_u32(0x80118E24u, 1);
     w2_lock_setup(0xB);
-    u32 w = pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x388)), pp_ai((u32)-1));
+    u32 w = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x388), -1);
     s32 n = pp_ld_s16(0x80151AD0u);
     u32 lim = n >= 3 ? 160 : n >= 2 ? 240 : 320;
     if (lim + 8 < w) {
@@ -50,9 +51,8 @@ s32 pp_hud_player_name_anim(u32 blt)
         if (pp_ld_s8(sl + 6) != 0) continue;
         u32 p = 0x80115FA8u + (u32)(n << 5) + (u32)(i * 8);
         s32 x = pp_ld_s32(p - 0x20), y = pp_ld_s32(p - 0x1C);
-        pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(pp_ld_u32(0x801146ACu + (u32)i * 4)));
-        pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)(s16)y),
-                  pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x388)));
+        text_color_set(pp_ld_u32(0x801146ACu + (u32)i * 4));
+        text_draw((s32)(s16)x, (s32)(s16)y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x388));
         n = pp_ld_s16(0x80151AD0u);
     }
     pp_st_u32(0x80118E24u, 3);

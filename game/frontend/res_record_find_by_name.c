@@ -8,6 +8,7 @@
  * ROM: 0x80092E2C (436 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static inline u32 pp_strcpy_(u32 d, u32 s)
 {
@@ -33,7 +34,7 @@ s32 pp_res_record_find_by_name(u32 name, s8 first, s8 last, s8 complain)
             }
         else
             {
-                pp_call_i(0x80092DCCu, "iii", "strncpy", 3, pp_ai(_fp + 0 + 0 /*Rec.name*/), pp_ai(name), pp_ai(16));
+                rom_strncpy(_fp + 0 + 0 /*Rec.name*/, name, 16);
             }
         if (first < 0)
             {
@@ -45,11 +46,11 @@ s32 pp_res_record_find_by_name(u32 name, s8 first, s8 last, s8 complain)
             }
         for (i = first; i <= last; i++)
             {
-                if ((s8)pp_call_i(0x80092D80u, "i", "res_slot_loaded_get", 1, pp_ai((u32)i)) == 0)
+                if ((s8)res_slot_loaded_get(i) == 0)
                     {
                         continue;
                     }
-                found = pp_call_i(0x80092C58u, "iiiii", "bsearch", 5, pp_ai(_fp + 0), pp_ai(pp_ld_u32(0x801161F4u + (u32)i * 8u + 0 /*RecTable.base*/)), pp_ai(pp_ld_u32(0x801161F4u + (u32)i * 8u + 4 /*RecTable.count*/)), pp_ai(88u), pp_ai(0x80095120u));
+                found = rom_bsearch(_fp + 0, pp_ld_u32(0x801161F4u + (u32)i * 8u + 0 /*RecTable.base*/), pp_ld_u32(0x801161F4u + (u32)i * 8u + 4 /*RecTable.count*/), 88u, 0x80095120u);
                 if (found != 0)
                     {
                         break;

@@ -20,6 +20,7 @@
  * ROM: 0x800E451C (1588 bytes)
  */
 #include "ai/ai.h"
+#include "rom_calls.h"
 
 #define CLOCK      0x801543CCu
 #define LAST_T     0x80154190u
@@ -30,7 +31,7 @@
 
 static s16 next_point(s16 i, s16 path)
 {
-    return (s16)pp_call_i(0x800B9338u, "ii", "path_point_next", 2, pp_ai((u32)(s32)i), pp_ai((u32)(s32)path));
+    return (s16)path_point_next((s32)i, (s32)path);
 }
 static u32 point_addr(s16 path, s16 i) { return LDUW(PATHS + 8 * (u32)(s32)path + 4) + (u32)(s32)i * 8u; }
 
@@ -82,8 +83,7 @@ void ai_path_search(u32 flag, u32 car, u32 nav)
             STH(pos16 + 0, (s16)pp_f2i_s32(LDF(car + 0x794)));
             STH(pos16 + 2, (s16)pp_f2i_s32(LDF(car + 0x798)));
             STH(pos16 + 4, (s16)pp_f2i_s32(LDF(car + 0x79C)));
-            s16 pi = (s16)pp_call_i(0x800E4300u, "iiiii", "ai_path_nearest", 5, pp_ai(pos16), pp_ai((u32)(s32)LDH(nav + 0x28)),
-                                    pp_ai((u32)(s32)LDH(nav + 0x24)), pp_ai((u32)(s32)LDH(car + 0x7E2)), pp_ai((u32)(s32)cur));
+            s16 pi = (s16)rom_ai_path_nearest(pos16, (s32)LDH(nav + 0x28), (s32)LDH(nav + 0x24), (s32)LDH(car + 0x7E2), (s32)cur);
             u32 p0 = point_addr(cur, pi);
             f32 pz = (f32)LDH(p0 + 4), px = (f32)LDH(p0 + 0);
             u32 p1 = point_addr(cur, next_point(pi, cur));

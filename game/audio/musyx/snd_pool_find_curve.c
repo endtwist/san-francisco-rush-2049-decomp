@@ -5,13 +5,14 @@
  * ROM: 0x80014E90 (44 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_snd_pool_find_curve(u16 id, u32 resource);
 
 u32 pp_snd_pool_find_curve(u16 id, u32 resource)
 {
     {
-        return pp_call_i(0x80014E1Cu, "ii", "snd_pool_find", 2, pp_ai(id), pp_ai(resource + pp_ld_u32(resource + 0 /*ResourceOffsets.offsets*/ + 1 * 4u) * 1u));
+        return snd_pool_find(id, resource + pp_ld_u32(resource + 0 /*ResourceOffsets.offsets*/ + 1 * 4u) * 1u);
     }
 }
 

@@ -9,6 +9,7 @@
  * ROM: 0x800AC840 (88 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 void pp_slot_deactivate(s32 index);
@@ -48,7 +49,7 @@ void pp_slot_deactivate(s32 index)
         u32 slot;
         pp_res_debug_hook(index, 0, 0);
         slot = 0x80156D38u + (u32)index * 20u;
-        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(pp_ld_u32(slot + 12 /*ResSlot.data*/)), pp_ai(1));
+        heap_block_use_count_adjust(pp_ld_u32(slot + 12 /*ResSlot.data*/), 1);
         do
             {
                 pp_st_u8(slot + 2 /*ResSlot.active*/, 0);

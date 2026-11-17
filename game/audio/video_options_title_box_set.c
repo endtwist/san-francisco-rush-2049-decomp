@@ -15,6 +15,7 @@
  * ROM: 0x800B574C (332 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_video_options_title_box_set(void)
 {
@@ -22,27 +23,24 @@ void pp_video_options_title_box_set(void)
     const u32 q = 0x801461D0u, hslot = 0x8011AD68u, cfg = 0x8017A4E4u;
     s32 s0, v1;
     u32 v0;
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(q), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(13));
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(q), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(q, 0, 1);
+    text_font_set(13);
+    rom_osSendMesg(q, 0, 0);
     if (pp_ld_s8(0x8011AD6Cu) != 0) {
         u32 buf = fp + 0x44;
         pp_call_i(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x80122614u),
                   pp_ai(pp_ld_u32(0x8015698Cu) + 1), pp_ai(pp_ld_u32(pp_ld_u32(cfg) + 0x3A4)));
-        s0 = (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(buf), pp_ai((u32)-1));
+        s0 = text_width(buf, -1);
     } else {
-        s0 = (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2,
-                            pp_ai(pp_ld_u32(pp_ld_u32(cfg) + 0xD4)), pp_ai((u32)-1));
+        s0 = text_width(pp_ld_u32(pp_ld_u32(cfg) + 0xD4), -1);
     }
-    v0 = pp_call_i(0x800B3F50u, "", "text_line_height", 0);
+    v0 = text_line_height();
     v1 = s0 / 2;                                        /* sra with round-toward-zero fixup */
     if (pp_ld_u32(hslot) != 0) {
         pp_call_i(0x800B39BCu, "iiiii", "ui_box_move", 5, pp_ai(pp_ld_u32(hslot)),
                   pp_ai((u32)(0x98 - v1)), pp_ai(6), pp_ai((u32)(v1 + 0xA8)), pp_ai(v0 + 0xE));
     } else {
-        u32 h = pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai((u32)(0x98 - v1)),
-                          pp_ai(6), pp_ai((u32)(v1 + 0xA8)), pp_ai(v0 + 0xE), pp_ai(0xB0),
-                          pp_ai(0), pp_ai(0), pp_ai(0));
+        u32 h = ui_box_create(0x98 - v1, 6, v1 + 0xA8, v0 + 0xE, 0xB0, 0, 0, 0);
         pp_st_u32(hslot, h);
     }
 }

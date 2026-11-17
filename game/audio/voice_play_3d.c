@@ -20,6 +20,7 @@
  * ROM: 0x800AED64 (636 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_snd_node_alloc(void);
 s32 pp_voice_play_3d(u32 pos, f32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
@@ -61,11 +62,11 @@ s32 pp_voice_play_3d(u32 pos, f32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 inde
         u32 result;
         if (pp_ld_s32(0x80110260u) == 0)
             return -1;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-        cam = pp_call_i(0x800AED20u, "", "voice_entity_alloc", 0);
+        rom_osRecvMesg(0x80142728u, 0, 1);
+        cam = voice_entity_alloc();
         if (cam == 0)
             {
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+                rom_osSendMesg(0x80142728u, 0, 0);
                 return -1;
             }
         pp_st_f32(cam + 12 /*Cam.pos*/ + 0 * 4u, pp_ld_f32(pos + 0 * 4u));
@@ -75,7 +76,7 @@ s32 pp_voice_play_3d(u32 pos, f32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 inde
         pp_st_f32(cam + 28 /*Cam.x*/, x < 0.0f ? 0.0f : (1.0f < x ? 1.0f : x));
         pp_st_f32(cam + 32 /*Cam.y*/, y < 0.0f ? 0.0f : (1.0f < y ? 1.0f : y));
         pp_st_f32(cam + 36 /*Cam.f36*/, 1.0f);
-        object = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
+        object = snd_cmd_alloc();
         pp_st_u8(object + 2 /*Object24.kind*/, 2);
         pp_st_u32(object + 4 /*Object24.value*/, value);
         pp_st_u32(object + 20 /*Object24.node*/, pp_snd_node_alloc());
@@ -92,15 +93,15 @@ s32 pp_voice_play_3d(u32 pos, f32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 inde
         pp_st_f32(object + 16 /*Object24.f16*/, -2.0f);
         pp_st_u32(pp_ld_u32(object + 20 /*Object24.node*/) + 64 /*Node68.p64*/, cam);
         result = pp_st_u32(cam + 40 /*Cam.tag*/, pp_ld_u32(pp_ld_u32(object + 20 /*Object24.node*/) + 12 /*Node68.tag*/));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(object), pp_ai(0));
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+        rom_osSendMesg(0x80142728u, 0, 0);
+        rom_osSendMesg(0x801427A8u, object, 0);
+        rom_osRecvMesg(0x80142728u, 0, 1);
         if (pp_ld_s8(cam + 8 /*Cam.active*/) == 0)
             {
                 pp_list_insert_before(0x801461E8u, cam, pp_ld_u32(0x801461E8u + 8 /*List.head*/));
                 pp_st_s8(cam + 9 /*Cam.queued*/, 1);
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
         return (s32)result;
     }
 }

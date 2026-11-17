@@ -8,22 +8,23 @@
  * ROM: 0x800A4C54 (84 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_audio_shutdown(void);
 
 void pp_audio_shutdown(void)
 {
     {
-        pp_call_v(0x800A4B6Cu, "", "voices_shutdown", 0);
+        voices_shutdown();
         pp_call_v(0x80096238u, "i", "music_stop", 1, pp_ai((u32)pp_ld_s32(0x80151A6Cu)));
-        (s32)pp_call_i(0x80020274u, "", "sndSilence", 0);
-        if ((s32)pp_call_i(0x800202C4u, "", "sndIsIdle", 0) == 0)
+        sndSilence();
+        if (sndIsIdle() == 0)
             {
                 do
                     {
                         pp_spin();   /* ROM: jal sndIsIdle / beq back until the audio thread idles every voice */
                     }
-                while ((s32)pp_call_i(0x800202C4u, "", "sndIsIdle", 0) == 0);
+                while (sndIsIdle() == 0);
             }
     }
 }

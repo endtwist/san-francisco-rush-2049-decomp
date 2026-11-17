@@ -13,6 +13,7 @@
  * ROM: 0x800AAE68 (804 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_heap_free_locked(u32 address);
 static void pp_mem_free(u32 address);
@@ -25,9 +26,9 @@ static
 void pp_heap_free_locked(u32 address)
 {
     {
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(address), pp_ai(0));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        rom_osRecvMesg(0x80152770u, 0, 1);
+        heap_free(address, 0);
+        rom_osSendMesg(0x80152770u, 0, 0);
     }
 }
 
@@ -59,7 +60,7 @@ u32 pp_deflate_mem(u32 next_in, u32 avail_in, u32 next_out, u32 avail_out, s32 l
         pp_st_u32(_fp + 0 + 4 /*z_stream_s.avail_in*/, avail_in);
         pp_st_u32(_fp + 0 + 12 /*z_stream_s.next_out*/, next_out);
         pp_st_u32(_fp + 0 + 16 /*z_stream_s.avail_out*/, avail_out);
-        s = pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(5800u));
+        s = heap_alloc(0, 5800u);
         pp_st_u32(_fp + 0 + 8 /*z_stream_s.total_in*/, 0);
         pp_st_u32(_fp + 0 + 20 /*z_stream_s.total_out*/, 0);
         pp_st_u32(_fp + 0 + 24 /*z_stream_s.state*/, s);
@@ -71,11 +72,11 @@ u32 pp_deflate_mem(u32 next_in, u32 avail_in, u32 next_out, u32 avail_out, s32 l
         pp_st_u32(s + 52 /*internal_state.hash_size*/, (u32)(1 << (pp_ld_u32(s + 56 /*internal_state.hash_bits*/) & 31)));
         pp_st_u32(s + 60 /*internal_state.hash_mask*/, pp_ld_u32(s + 52 /*internal_state.hash_size*/) - 1);
         pp_st_u32(s + 64 /*internal_state.hash_shift*/, pp_div_u32(pp_ld_u32(s + 56 /*internal_state.hash_bits*/) + 3 - 1, 3));
-        pp_st_u32(s + 32 /*internal_state.window*/, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(pp_ld_u32(s + 20 /*internal_state.w_size*/) * 2 * 1u)));
-        pp_st_u32(s + 40 /*internal_state.prev*/, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(pp_ld_u32(s + 20 /*internal_state.w_size*/) * 2u)));
-        pp_st_u32(s + 44 /*internal_state.head*/, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(pp_ld_u32(s + 52 /*internal_state.hash_size*/) * 2u)));
+        pp_st_u32(s + 32 /*internal_state.window*/, heap_alloc(0, pp_ld_u32(s + 20 /*internal_state.w_size*/) * 2 * 1u));
+        pp_st_u32(s + 40 /*internal_state.prev*/, heap_alloc(0, pp_ld_u32(s + 20 /*internal_state.w_size*/) * 2u));
+        pp_st_u32(s + 44 /*internal_state.head*/, heap_alloc(0, pp_ld_u32(s + 52 /*internal_state.hash_size*/) * 2u));
         pp_st_u32(s + 5760 /*internal_state.lit_bufsize*/, (u32)(1 << ((memLevel + 6) & 31)));
-        overlay = pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(pp_ld_u32(s + 5760 /*internal_state.lit_bufsize*/) * (2u + 2)));
+        overlay = heap_alloc(0, pp_ld_u32(s + 5760 /*internal_state.lit_bufsize*/) * (2u + 2));
         pp_st_u32(s + 4 /*internal_state.pending_buf*/, overlay);
         pp_st_u32(s + 5768 /*internal_state.d_buf*/, overlay + pp_div_u32(pp_ld_u32(s + 5760 /*internal_state.lit_bufsize*/), 2u) * 2u);
         pp_st_u32(s + 5756 /*internal_state.l_buf*/, pp_ld_u32(s + 4 /*internal_state.pending_buf*/) + (1 + 2u) * pp_ld_u32(s + 5760 /*internal_state.lit_bufsize*/) * 1u);
@@ -87,17 +88,17 @@ u32 pp_deflate_mem(u32 next_in, u32 avail_in, u32 next_out, u32 avail_out, s32 l
         s = pp_ld_u32(_fp + 0 + 24 /*z_stream_s.state*/);
         pp_st_s32(s + 12 /*internal_state.pending*/, 0);
         pp_st_u32(s + 8 /*internal_state.pending_out*/, pp_ld_u32(s + 4 /*internal_state.pending_buf*/));
-        pp_call_v(0x800AAB3Cu, "i", "_tr_init", 1, pp_ai(s));
+        _tr_init(s);
         pp_st_u32(s + 36 /*internal_state.window_size*/, 2 * pp_ld_u32(s + 20 /*internal_state.w_size*/));
         pp_st_u16(pp_ld_u32(s + 44 /*internal_state.head*/) + (pp_ld_u32(s + 52 /*internal_state.hash_size*/) - 1) * 2u, 0);
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(pp_ld_u32(s + 44 /*internal_state.head*/)), pp_ai(0), pp_ai((pp_ld_u32(s + 52 /*internal_state.hash_size*/) - 1) * 2u));
+        rom_memset(pp_ld_u32(s + 44 /*internal_state.head*/), 0, (pp_ld_u32(s + 52 /*internal_state.hash_size*/) - 1) * 2u);
         pp_st_u32(s + 84 /*internal_state.strstart*/, 0);
         pp_st_s32(s + 68 /*internal_state.block_start*/, 0);
         pp_st_u32(s + 92 /*internal_state.lookahead*/, 0);
         pp_st_u32(s + 72 /*internal_state.match_length*/, pp_st_u32(s + 96 /*internal_state.prev_length*/, 3 - 1));
         pp_st_s32(s + 80 /*internal_state.match_available*/, 0);
         pp_st_u32(s + 48 /*internal_state.ins_h*/, 0);
-        (s32)pp_call_i(0x800AA708u, "i", "deflate_slow", 1, pp_ai(pp_ld_u32(_fp + 0 + 24 /*z_stream_s.state*/)));
+        deflate_slow(pp_ld_u32(_fp + 0 + 24 /*z_stream_s.state*/));
         {
             if (pp_ld_u32(s + 4 /*internal_state.pending_buf*/))
                 pp_zcfree(pp_ld_u32(s + 4 /*internal_state.pending_buf*/));

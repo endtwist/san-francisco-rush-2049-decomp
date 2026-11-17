@@ -6,17 +6,18 @@
  * ROM: 0x8001B744 (124 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_synth_fx_ctrls_copy(u32 destination, u32 source);
 
 void pp_synth_fx_ctrls_copy(u32 destination, u32 source)
 {
     {
-        pp_call_v(0x80020DA8u, "iii", "inpFXCopyCtrl", 3, pp_ai(7), pp_ai(destination), pp_ai(source));
-        pp_call_v(0x80020DA8u, "iii", "inpFXCopyCtrl", 3, pp_ai(10), pp_ai(destination), pp_ai(source));
-        pp_call_v(0x80020DA8u, "iii", "inpFXCopyCtrl", 3, pp_ai(91), pp_ai(destination), pp_ai(source));
-        pp_call_v(0x80020DA8u, "iii", "inpFXCopyCtrl", 3, pp_ai(128), pp_ai(destination), pp_ai(source));
-        pp_call_v(0x80020DA8u, "iii", "inpFXCopyCtrl", 3, pp_ai(132), pp_ai(destination), pp_ai(source));
+        inpFXCopyCtrl(7, destination, source);
+        inpFXCopyCtrl(10, destination, source);
+        inpFXCopyCtrl(91, destination, source);
+        inpFXCopyCtrl(128, destination, source);
+        inpFXCopyCtrl(132, destination, source);
     }
 }
 

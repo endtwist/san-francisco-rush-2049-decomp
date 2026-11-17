@@ -14,6 +14,7 @@
  * ROM: 0x800A4CB8 (408 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_list_head_clear(u32 list);
 static void pp_list_init(u32 list, s8 indirect, s8 doubly);
@@ -50,16 +51,16 @@ void pp_voices_init(s32 count)
             }
         pp_st_s32(0x801460F4u, count);
         pp_list_init(0x80146138u, 0, 1);
-        pp_st_u32(0x80144C48u, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai((u32)(s32)((u32)pp_ld_s32(0x801460F4u) * 24u))));
-        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(pp_ld_u32(0x80144C48u)), pp_ai(0));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(pp_ld_u32(0x80144C48u)), pp_ai(0), pp_ai((u32)pp_ld_s32(0x801460F4u) * 24u));
+        pp_st_u32(0x80144C48u, heap_alloc(0, (s32)((u32)pp_ld_s32(0x801460F4u) * 24u)));
+        heap_block_use_count_adjust(pp_ld_u32(0x80144C48u), 0);
+        rom_memset(pp_ld_u32(0x80144C48u), 0, (u32)pp_ld_s32(0x801460F4u) * 24u);
         n = count * 3;
-        pp_st_u32(0x80146100u, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai((u32)(s32)((u32)n * 32u))));
-        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(pp_ld_u32(0x80146100u)), pp_ai(0));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(pp_ld_u32(0x80146100u)), pp_ai(0), pp_ai((u32)n * 32u));
+        pp_st_u32(0x80146100u, heap_alloc(0, (s32)((u32)n * 32u)));
+        heap_block_use_count_adjust(pp_ld_u32(0x80146100u), 0);
+        rom_memset(pp_ld_u32(0x80146100u), 0, (u32)n * 32u);
         for (i = 0; i < n; i++)
             {
-                pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146138u), pp_ai(pp_ld_u32(0x80146100u) + (u32)i * 32u + 0 /*.link*/), pp_ai(pp_ld_u32(0x80146138u + 8 /*List.head*/)));
+                list_insert_before(0x80146138u, pp_ld_u32(0x80146100u) + (u32)i * 32u + 0 /*.link*/, pp_ld_u32(0x80146138u + 8 /*List.head*/));
             }
         pp_st_s32(0x80144DB8u, count);
         for (i = 0; i < 5; i++)

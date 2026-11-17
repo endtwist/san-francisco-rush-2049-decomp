@@ -11,6 +11,7 @@
  * ROM: 0x800C54F0 (244 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_respawn_start(s16 arg0, s32 arg1);
 
@@ -28,13 +29,13 @@ void pp_car_respawn_start(s16 arg0, s32 arg1)
                 new_var = 0x8014A250u;
                 if (pp_ld_s32(0x8014A110u) == 4)
                     {
-                        pp_call_v(0x800C3578u, "i", "stunt_abort", 1, pp_ai((u32)(s32)arg0));
+                        stunt_abort((s32)arg0);
                     }
                 if (pp_ld_s32(0x8014A110u) == 6)
                     {
                         (s32)pp_call_i(0x8038CA24u, "i", "func_8038ca24", 1, pp_ai((u32)arg0));
                     }
-                pp_call_v(0x800C4F68u, "iii", "car_place_on_path", 3, pp_ai(2), pp_ai((u32)(arg0 * 2056) * 1u + new_var), pp_ai((u32)(temp_v0 = 1)));
+                car_place_on_path(2, (u32)(arg0 * 2056) * 1u + new_var, temp_v0 = 1);
                 temp_v0_2 = 0x80152818u + (u32)arg0 * 952u;
                 pp_st_u8(temp_v0_2 + 236 /*.pad0EC*/ + 620 * 1u, 2);
                 if ((s8)pp_ld_u8(0x80142760u) != 0 && arg1 != 0)

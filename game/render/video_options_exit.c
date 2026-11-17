@@ -10,6 +10,7 @@
  * ROM: 0x800B5688 (196 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_video_options_exit(void);
 
@@ -21,7 +22,7 @@ void pp_video_options_exit(void)
         u32 new_var;
         if ((u64)pp_ld_s8(0x8011AD30u) != (0 & 18446744073709551615ull))
             {
-                pp_call_v(0x800B55FCu, "i", "visual_objects_update", 1, pp_ai(1));
+                visual_objects_update(1);
                 var_s0 = 0x8011A994u;
                 new_var = 0x8011AC94u;
                 do
@@ -29,21 +30,21 @@ void pp_video_options_exit(void)
                         temp_v0 = pp_ld_s32(var_s0 + 4 * 1u);
                         if (temp_v0 != -1)
                             {
-                                pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)(s16)temp_v0), pp_ai(0), pp_ai(0));
+                                scene_node_free((s16)temp_v0, 0, 0);
                                 pp_st_s32(var_s0 + 4 * 1u, -1);
                             }
                         var_s0 = var_s0 + 16 * 4u;
                     }
                 while (var_s0 != new_var);
                 pp_st_s32(0x8011AC94u, 0);
-                pp_call_v(0x800B45BCu, "i", "ui_boxes_release_all", 1, pp_ai(0));
+                ui_boxes_release_all(0);
                 pp_st_s32(0x8011AD68u, 0);
                 if (pp_ld_s32(0x8011AD34u) != 0)
                     {
-                        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)pp_ld_s32(0x8011AD34u)));
+                        RemoveBlit(pp_ld_s32(0x8011AD34u));
                         pp_st_s32(0x8011AD34u, 0);
                     }
-                pp_call_v(0x800B557Cu, "", "view_frame_quads_free", 0);
+                view_frame_quads_free();
                 pp_st_s8(0x8011AD38u, 0);
                 pp_st_s8(0x8011AD30u, 0);
             }

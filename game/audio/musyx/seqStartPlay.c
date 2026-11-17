@@ -17,6 +17,7 @@
  * ROM: 0x800178B0 (1160 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_seqStartPlay(u32 bank_a, u32 bank_b, u32 program, u32 data, u32 options);
 
@@ -44,8 +45,8 @@ u32 pp_seqStartPlay(u32 bank_a, u32 bank_b, u32 program, u32 data, u32 options)
                 pp_st_u32(context + 4 /*SequenceContext.bank_a*/, bank_a);
                 pp_st_u32(context + 136 /*SequenceContext.bank_b*/, bank_b);
                 pp_st_u32(context + 268 /*SequenceContext.data*/, data);
-                pp_call_v(0x8001785Cu, "ii", "seq_program_map_build", 2, pp_ai(context + 8 /*SequenceContext.map_a*/), pp_ai(bank_a));
-                pp_call_v(0x8001785Cu, "ii", "seq_program_map_build", 2, pp_ai(context + 140 /*SequenceContext.map_b*/), pp_ai(pp_ld_u32(context + 136 /*SequenceContext.bank_b*/)));
+                seq_program_map_build(context + 8 /*SequenceContext.map_a*/, bank_a);
+                seq_program_map_build(context + 140 /*SequenceContext.map_b*/, pp_ld_u32(context + 136 /*SequenceContext.bank_b*/));
                 pp_st_u8(context + 4036 /*SequenceContext.group*/, (u8)(slot + 23));
                 for (i = 0; i < 64; i++)
                     pp_st_u8(context + 1320 /*SequenceContext.groups*/ + (u32)i * 1u, pp_ld_u8(context + 4036 /*SequenceContext.group*/));
@@ -72,20 +73,20 @@ u32 pp_seqStartPlay(u32 bank_a, u32 bank_b, u32 program, u32 data, u32 options)
                                 for (i = 0; i < pp_ld_u8(options + 18 /*SequenceOptions.map_count*/); i++)
                                     {
                                         pp_st_u8(context + 1320 /*SequenceContext.groups*/ + pp_ld_u8(pp_ld_u32(options + 20 /*SequenceOptions.map*/) + (u32)i * 2u + 0 /*GroupMap.track*/) * 1u, pp_ld_u8(pp_ld_u32(options + 20 /*SequenceOptions.map*/) + (u32)i * 2u + 1 /*GroupMap.group*/));
-                                        pp_call_v(0x8001C19Cu, "ii", "synthSetMusicVolumeType", 2, pp_ai(pp_ld_u8(pp_ld_u32(options + 20 /*SequenceOptions.map*/) + (u32)i * 2u + 1 /*GroupMap.group*/)), pp_ai(0));
+                                        synthSetMusicVolumeType(pp_ld_u8(pp_ld_u32(options + 20 /*SequenceOptions.map*/) + (u32)i * 2u + 1 /*GroupMap.group*/), 0);
                                     }
                             }
                         if (pp_ld_u32(options + 0 /*SequenceOptions.flags*/) & 4)
                             {
-                                pp_call_v(0x8001B9F8u, "iiiii", "synthVolume", 5, pp_ai(pp_ld_u8(options + 16 /*SequenceOptions.volume*/)), pp_ai(pp_ld_u16(options + 14 /*SequenceOptions.fade_time*/)), pp_ai(pp_ld_u8(context + 4036 /*SequenceContext.group*/)), pp_ai(0), pp_ai(0));
+                                synthVolume(pp_ld_u8(options + 16 /*SequenceOptions.volume*/), pp_ld_u16(options + 14 /*SequenceOptions.fade_time*/), pp_ld_u8(context + 4036 /*SequenceContext.group*/), 0, 0);
                                 for (i = 0; i < pp_ld_u8(options + 24 /*SequenceOptions.fade_count*/); i++)
                                     {
-                                        pp_call_v(0x8001B9F8u, "iiiii", "synthVolume", 5, pp_ai(pp_ld_u8(options + 16 /*SequenceOptions.volume*/)), pp_ai(pp_ld_u16(options + 14 /*SequenceOptions.fade_time*/)), pp_ai(pp_ld_u8(pp_ld_u32(options + 28 /*SequenceOptions.fade_groups*/) + (u32)i * 1u)), pp_ai(0), pp_ai(0));
+                                        synthVolume(pp_ld_u8(options + 16 /*SequenceOptions.volume*/), pp_ld_u16(options + 14 /*SequenceOptions.fade_time*/), pp_ld_u8(pp_ld_u32(options + 28 /*SequenceOptions.fade_groups*/) + (u32)i * 1u), 0, 0);
                                     }
                             }
                     }
                 pp_st_u32(context + 292 /*SequenceContext.tempo*/, pp_ld_u32(data + 16 /*SequenceData.tempo*/));
-                pp_call_v(0x80019A60u, "ii", "synthSetBpm", 2, pp_ai(pp_ld_u32(data + 16 /*SequenceData.tempo*/)), pp_ai((u8)slot));
+                synthSetBpm(pp_ld_u32(data + 16 /*SequenceData.tempo*/), (u8)slot);
                 if (pp_ld_u32(data + 12 /*SequenceData.master_offset*/))
                     {
                         pp_st_u32(context + 3944 /*SequenceContext.master*/ + 0 /*SequenceStream.current*/, pp_st_u32(context + 3944 /*SequenceContext.master*/ + 4 /*SequenceStream.start*/, data + pp_ld_u32(data + 12 /*SequenceData.master_offset*/) * 1u));
@@ -108,7 +109,7 @@ u32 pp_seqStartPlay(u32 bank_a, u32 bank_b, u32 program, u32 data, u32 options)
                     }
                 pp_st_u32(context + 3960 /*SequenceContext.note_head*/, pp_st_u32(context + 3964 /*SequenceContext.note_tail*/, 0));
                 for (i = 0; i < 16; i++)
-                    pp_call_v(0x80020820u, "ii", "inpResetMidiCtrl", 2, pp_ai((u8)i), pp_ai((u8)slot));
+                    inpResetMidiCtrl((u8)i, (u8)slot);
                 for (i = 0; i < 16; i++)
                     pp_st_u32(context + 3968 /*SequenceContext.programs*/ + (u32)i * 4u, 4294967295u);
                 bank = pp_ld_u32(context + 4 /*SequenceContext.bank_a*/);
@@ -130,11 +131,11 @@ u32 pp_seqStartPlay(u32 bank_a, u32 bank_b, u32 program, u32 data, u32 options)
                     {
                         for (i = 0; i < 16; i++)
                             {
-                                pp_call_v(0x80017720u, "iii", "seq_program_change", 3, pp_ai(context), pp_ai(pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 0 /*ChannelSetup.program*/)), pp_ai((u8)i));
-                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(7), pp_ai((u8)i), pp_ai((u8)slot), pp_ai(pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 1 /*ChannelSetup.volume*/)));
-                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(10), pp_ai((u8)i), pp_ai((u8)slot), pp_ai(pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 2 /*ChannelSetup.pan*/)));
-                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(91), pp_ai((u8)i), pp_ai((u8)slot), pp_ai(pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 3 /*ChannelSetup.reverb*/)));
-                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(93), pp_ai((u8)i), pp_ai((u8)slot), pp_ai(pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 4 /*ChannelSetup.chorus*/)));
+                                seq_program_change(context, pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 0 /*ChannelSetup.program*/), (u8)i);
+                                inpSetMidiCtrl(7, (u8)i, (u8)slot, pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 1 /*ChannelSetup.volume*/));
+                                inpSetMidiCtrl(10, (u8)i, (u8)slot, pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 2 /*ChannelSetup.pan*/));
+                                inpSetMidiCtrl(91, (u8)i, (u8)slot, pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 3 /*ChannelSetup.reverb*/));
+                                inpSetMidiCtrl(93, (u8)i, (u8)slot, pp_ld_u8(program + 4 /*Program.channels*/ + (u32)i * 8u + 4 /*ChannelSetup.chorus*/));
                             }
                     }
                 pp_st_u16(context + 4038 /*SequenceContext.counter*/, 0);
@@ -145,7 +146,7 @@ u32 pp_seqStartPlay(u32 bank_a, u32 bank_b, u32 program, u32 data, u32 options)
                     }
                 else
                     pp_st_u8(context + 4032 /*SequenceContext.active*/, 1);
-                offset = pp_call_i(0x800175B4u, "i", "seq_public_id_new", 1, pp_ai((u32)slot));
+                offset = seq_public_id_new(slot);
                 pp_st_u8(context + 4033 /*SequenceContext.available*/, 0);
                 return offset;
             }

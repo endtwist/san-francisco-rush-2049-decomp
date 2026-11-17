@@ -7,6 +7,7 @@
  * ROM: 0x800A3724 (88 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_pak_state_reset(u8 port);
 
@@ -15,7 +16,7 @@ void pp_pak_state_reset(u8 port)
     {
         u32 controller = 0x80144030u + port * 772u;
         s8 saved = pp_ld_s8(controller + 5 /*Controller.saved*/);
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(controller), pp_ai(0), pp_ai(772u));
+        rom_memset(controller, 0, 772u);
         pp_st_s8(controller + 5 /*Controller.saved*/, saved);
     }
 }

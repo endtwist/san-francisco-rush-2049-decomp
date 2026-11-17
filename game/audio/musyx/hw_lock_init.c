@@ -7,14 +7,15 @@
  * ROM: 0x80014550 (68 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hw_lock_init(void);
 
 void pp_hw_lock_init(void)
 {
     {
-        pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x80038368u), pp_ai(0x80038380u), pp_ai(1));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80038368u), pp_ai(0), pp_ai(0));
+        rom_osCreateMesgQueue(0x80038368u, 0x80038380u, 1);
+        rom_osSendMesg(0x80038368u, 0, 0);
     }
 }
 

@@ -13,6 +13,7 @@
  * ROM: 0x80021150 (728 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u16 pp_synth_input_eval(u32 voice, u32 input);
 
@@ -40,7 +41,7 @@ u16 pp_synth_input_eval(u32 voice, u32 input)
                                 tmp = tmp + tmp;
                                 break;
                                 default:
-                                    tmp = (u16)pp_call_i(0x80020A04u, "iii", "inpGetMidiCtrl", 3, pp_ai(controller), pp_ai(pp_ld_u8(voice + 74 /*VoiceState.channel4A*/)), pp_ai(pp_ld_u8(voice + 75 /*VoiceState.set4B*/))) - 8192;
+                                    tmp = (u16)inpGetMidiCtrl(controller, pp_ld_u8(voice + 74 /*VoiceState.channel4A*/), pp_ld_u8(voice + 75 /*VoiceState.set4B*/)) - 8192;
                                 break;
                             }
                         tmp = (s32)((u32)(s32)pp_ld_s16(input + 0 /*ControlInput.source*/ + i * 4u + 2 /*ControlSource.scale*/) * (u32)tmp) >> 8;
@@ -63,7 +64,7 @@ u16 pp_synth_input_eval(u32 voice, u32 input)
                     }
                 else
                     {
-                        tmp = (u16)pp_call_i(0x80020A04u, "iii", "inpGetMidiCtrl", 3, pp_ai(controller), pp_ai(pp_ld_u8(voice + 74 /*VoiceState.channel4A*/)), pp_ai(pp_ld_u8(voice + 75 /*VoiceState.set4B*/)));
+                        tmp = (u16)inpGetMidiCtrl(controller, pp_ld_u8(voice + 74 /*VoiceState.channel4A*/), pp_ld_u8(voice + 75 /*VoiceState.set4B*/));
                         tmp = (s32)((u32)(s32)pp_ld_s16(input + 0 /*ControlInput.source*/ + i * 4u + 2 /*ControlSource.scale*/) * (u32)tmp) >> 8;
                         if (tmp > 16383)
                             tmp = 16383;

@@ -10,6 +10,7 @@
  * ROM: 0x800123A8 (628 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hw_sample_cache_init(u16 count);
 
@@ -18,7 +19,7 @@ void pp_hw_sample_cache_init(u16 count)
     {
         s32 i;
         pp_st_u32(0x8003834Cu, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai((u32)(count * 1536)), pp_ai(0)));
-        pp_call_v(0x800084E0u, "ii", "func_800084E0", 2, pp_ai(pp_ld_u32(0x8003834Cu)), pp_ai((u32)(count * 1536)));
+        rom_osInvalDCache(pp_ld_u32(0x8003834Cu), count * 1536);
         pp_st_u32(0x80038350u, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai(count * 24u), pp_ai(0)));
         pp_st_u32(0x80038354u, 0);
         pp_st_u32(0x80038358u, 0);

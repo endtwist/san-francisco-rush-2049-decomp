@@ -17,6 +17,7 @@
  * ROM: 0x800AF06C (1200 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue);
 
@@ -31,14 +32,14 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
     if (pp_ld_s8(0x80156994u) == 0) {
         s32 m = pp_ld_s8(0x8014978Cu);
         if (m >= 0 && m < 6) {
-            pp_call_v(0x80090308u, "i", "car_explosion_spawn", 1, pp_ai((u32)(s32)pp_ld_s16(src)));
+            car_explosion_spawn((s32)pp_ld_s16(src));
             return;
         }
     }
     if (attach != 0 && pp_ld_s16(0x8014A108u) < 4) {
         u32 saved = pp_ld_u32(0x8011B554u);
         s16 car = pp_ld_s16(src);
-        u32 t0 = pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
+        u32 t0 = effect_node_alloc();
         if (t0 != 0) {
             u32 v1 = 0x80154FD8u + (u32)(s32)car * 60u;
             u32 cr;
@@ -46,7 +47,7 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
             pp_st_u32(t0 + 0x14, 0x80090B68u);
             pp_st_s16(t0 + 8, car);
             pp_st_f32(t0 + 0x10, pp_ld_f32(0x801543CCu));
-            pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(v1 + 4));
+            mat3_copy(0x8011418Cu, v1 + 4);
             cr = CARS + (u32)(s32)pp_ld_s16(t0 + 8) * 0x3B8u;   /* ROM reloads the index from 0x14a(sp) */
             cr = CARS + (u32)(s32)car * 0x3B8u;
             h = pp_ld_s32(v1);
@@ -54,9 +55,8 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
             pp_st_f32(v1 + 0x2C, pp_ld_f32(cr + 0xC));
             pp_st_f32(v1 + 0x30, pp_ld_f32(cr + 0x10));
             if (h != -1)
-                pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)(s32)(s16)h), pp_ai(0), pp_ai(0));
-            nh = (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(pp_ld_u16(0x80142906u)), pp_ai(v1 + 4),
-                                pp_ai((u32)-1), pp_ai(0x42000u));
+                scene_node_free((s32)(s16)h, 0, 0);
+            nh = scene_node_create(pp_ld_u16(0x80142906u), v1 + 4, -1, 0x42000u);
             pp_st_s32(v1, nh);
             pp_st_u8(v1 + 0x34, 0xF0);
             pp_st_u8(v1 + 0x35, 0);
@@ -66,11 +66,11 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
             pp_st_u32(FREELIST, t0);
         }
     }
-    rec = pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
+    rec = effect_node_alloc();
     if (rec == 0)
         return;
     slot = pp_ld_u32(0x8013C238u + (u32)(s32)pp_ld_s16(0x8013C094u) * 4u);
-    pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(slot));
+    mat3_copy(0x8011418Cu, slot);
     pp_st_u32(rec + 0x14, 0x800908A0u);
     pp_st_f32(rec + 0x10, pp_ld_f32(0x80123C04u));
     if (attach != 0) {
@@ -89,8 +89,7 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
         pp_st_f32(slot + 0x2C, pp_ld_f32(src + 8));
     }
     pp_st_s16(rec + 4, 0);
-    v0 = (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(pp_ld_u16(0x80142908u)), pp_ai(slot),
-                        pp_ai((u32)-1), pp_ai(0x50000u));
+    v0 = scene_node_create(pp_ld_u16(0x80142908u), slot, -1, 0x50000u);
     pp_st_s16(rec + 6, (s16)v0);
     pp_st_u32(rec, pp_ld_u32(FREELIST));
     pp_st_u32(FREELIST, rec);

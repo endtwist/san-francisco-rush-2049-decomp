@@ -9,6 +9,7 @@
  * ROM: 0x80016C20 (192 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_dataGetMacro(u16 key);
 
@@ -26,7 +27,7 @@ u32 pp_dataGetMacro(u16 key)
                 first = pp_ld_u16(0x8003DA28u + (u32)group * 4u + 2 /*LookupGroup.first*/);
                 pp_st_u16(0x8004263Cu, key);
                 pp_st_s32(0x80042630u, first);
-                pp_st_u32(0x80042640u, pp_call_i(0x8001E864u, "iiiii", "sndBSearch", 5, pp_ai(0x80042638u), pp_ai(0x8003E228u + (u32)first * 8u), pp_ai((u32)count), pp_ai(8), pp_ai(0x80016BF8u)));
+                pp_st_u32(0x80042640u, sndBSearch(0x80042638u, 0x8003E228u + (u32)first * 8u, count, 8, 0x80016BF8u));
                 if (pp_ld_u32(0x80042640u) != 0)
                     {
                         return pp_ld_u32(pp_ld_u32(0x80042640u) + 0 /*LookupEntry.value*/);

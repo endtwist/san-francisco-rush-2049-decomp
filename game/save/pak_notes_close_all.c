@@ -9,6 +9,7 @@
  * ROM: 0x800A3640 (204 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_pak_notes_close_all(s32 index);
 
@@ -31,13 +32,13 @@ void pp_pak_notes_close_all(s32 index)
                 allocation = pp_ld_u32(object + 72 /*Object.allocation*/);
                 if (allocation != 0)
                     {
-                        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-                        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(allocation), pp_ai(0));
-                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                        rom_osRecvMesg(0x80152770u, 0, 1);
+                        heap_free(allocation, 0);
+                        rom_osSendMesg(0x80152770u, 0, 0);
                         pp_st_u32(object + 72 /*Object.allocation*/, 0);
                     }
-                pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80144D60u + pp_ld_u8(pp_ld_u32(handle + 0 /*Handle.object*/) + 16 /*Object.list*/) * 16u), pp_ai(handle));
-                pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x801460E0u), pp_ai(handle), pp_ai(pp_ld_u32(0x801460E0u + 8 /*List.head*/)));
+                list_remove(0x80144D60u + pp_ld_u8(pp_ld_u32(handle + 0 /*Handle.object*/) + 16 /*Object.list*/) * 16u, handle);
+                list_insert_before(0x801460E0u, handle, pp_ld_u32(0x801460E0u + 8 /*List.head*/));
                 handle = next;
             }
     }

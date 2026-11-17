@@ -9,6 +9,7 @@
  * ROM: 0x800ED804 (712 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_text_cmd_queue_replay(s32 arg);
 
@@ -22,10 +23,10 @@ void pp_text_cmd_queue_replay(s32 arg)
         u32 p;
         if (pp_ld_s8(0x8011474Cu) == 0)
             return;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x801461D0u, 0, 1);
         pp_st_s8(0x8011473Cu, (s8)arg);
-        pp_call_v(0x800B6748u, "iiiiiii", "text_style_defaults", 7, pp_ai(0x80149B48u), pp_ai(0x80114748u), pp_ai(0x80149D92u), pp_ai(0x80149D9Eu), pp_ai(0x80149DA0u), pp_ai(0x80149B60u), pp_ai(0x80149B70u));
-        (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)(s32)pp_ld_s8(0x80149DA0u)));
+        text_style_defaults(0x80149B48u, 0x80114748u, 0x80149D92u, 0x80149D9Eu, 0x80149DA0u, 0x80149B60u, 0x80149B70u);
+        text_font_set((s32)pp_ld_s8(0x80149DA0u));
         pp_st_u32(0x80149B88u, pp_ld_u32(0x80149B88u) & 32768);
         n = pp_ld_s32(0x80149DD0u);
         for (i = 0; i < n; )
@@ -39,17 +40,17 @@ void pp_text_cmd_queue_replay(s32 arg)
                     {
                         case ((u32)0):
                             i++;
-                        (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)(s32)pp_ld_u8(p + 0 * 1u)));
+                        text_font_set((s32)pp_ld_u8(p + 0 * 1u));
                         n = pp_ld_s32(0x80149DD0u);
                         break;
                         case ((u32)1):
                             i++;
-                        pp_call_v(0x800ED7B4u, "i", "text_line_spacing_set", 1, pp_ai((u32)(s32)pp_ld_u8(p + 0 * 1u)));
+                        text_line_spacing_set((s32)pp_ld_u8(p + 0 * 1u));
                         n = pp_ld_s32(0x80149DD0u);
                         break;
                         case ((u32)2):
                             i++;
-                        pp_call_v(0x800ED764u, "i", "text_char_spacing_set", 1, pp_ai((u32)(s32)pp_ld_u8(p + 0 * 1u)));
+                        text_char_spacing_set((s32)pp_ld_u8(p + 0 * 1u));
                         n = pp_ld_s32(0x80149DD0u);
                         break;
                         case ((u32)3):
@@ -67,12 +68,12 @@ void pp_text_cmd_queue_replay(s32 arg)
                             {
                                 i = i + 4;
                                 pp_st_u32(_fp + 0, ((u32)pp_ld_u8(p + 0 * 1u) << 24) | ((u32)pp_ld_u8(p + 1 * 1u) << 16) | ((u32)pp_ld_u8(p + 2 * 1u) << 8) | pp_ld_u8(p + 3 * 1u));
-                                pp_call_v(0x800ED66Cu, "f", "screen_fade_set", 1, pp_af(pp_ld_f32(_fp + 0)));
+                                screen_fade_set(pp_ld_f32(_fp + 0));
                                 n = pp_ld_s32(0x80149DD0u);
                                 break;
                             }
                         case ((u32)5):
-                            pp_call_v(0x800B7360u, "iiii", "set_text_rgba", 4, pp_ai(pp_ld_u8(p + 0 * 1u)), pp_ai(pp_ld_u8(p + 1 * 1u)), pp_ai(pp_ld_u8(p + 2 * 1u)), pp_ai(pp_ld_u8(p + 3 * 1u)));
+                            set_text_rgba(pp_ld_u8(p + 0 * 1u), pp_ld_u8(p + 1 * 1u), pp_ld_u8(p + 2 * 1u), pp_ld_u8(p + 3 * 1u));
                         i = i + 4;
                         n = pp_ld_s32(0x80149DD0u);
                         break;
@@ -80,14 +81,14 @@ void pp_text_cmd_queue_replay(s32 arg)
                             {
                                 s32 len = pp_ld_u8(p + 0 * 1u);
                                 i++;
-                                pp_call_v(0x800B6788u, "ii", "text_glyphs_emit", 2, pp_ai(0x80149DD8u + (u32)i * 1u), pp_ai((u32)len));
+                                text_glyphs_emit(0x80149DD8u + (u32)i * 1u, len);
                                 n = pp_ld_s32(0x80149DD0u);
                                 i = i + len;
                                 break;
                             }
                     }
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x801461D0u, 0, 0);
     }
 }
 

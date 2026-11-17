@@ -10,6 +10,7 @@
  * ROM: 0x80021F84 (476 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_loop(u32 state, u32 command);
 
@@ -20,7 +21,7 @@ u8 pp_synth_mcmd_loop(u32 state, u32 command)
             {
                 if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16) & 1)
                     {
-                        pp_st_u16(state + 104 /*MacroState.loop68*/, (u16)pp_rem_s32((u16)pp_call_i(0x8001E790u, "", "sndRand", 0), (u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 16)));
+                        pp_st_u16(state + 104 /*MacroState.loop68*/, (u16)pp_rem_s32((u16)sndRand(), (u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 16)));
                     }
                 else
                     {
@@ -43,7 +44,7 @@ skip:
                         pp_st_u16(state + 104 /*MacroState.loop68*/, 0);
                     }
                 else
-                    if (((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 24) & 1) && !(pp_ld_u32(state + 36 /*MacroState.flags24*/) & 32) && !(u8)pp_call_i(0x8001467Cu, "i", "hwIsActive", 1, pp_ai(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255)))
+                    if (((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 24) & 1) && !(pp_ld_u32(state + 36 /*MacroState.flags24*/) & 32) && !(u8)hwIsActive(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255))
                         {
                             pp_st_u16(state + 104 /*MacroState.loop68*/, 0);
                         }

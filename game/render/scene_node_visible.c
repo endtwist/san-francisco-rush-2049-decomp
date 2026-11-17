@@ -9,6 +9,7 @@
  * ROM: 0x8009DD18 (112 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_scene_node_visible(u32 arg0, s32 arg1);
 
@@ -28,7 +29,7 @@ s32 pp_scene_node_visible(u32 arg0, s32 arg1)
             }
         new_var = new_var3;
         temp_v0 = pp_ld_s16(new_var + 22 * 1u);
-        if (temp_v0 >= 0 && (s32)pp_call_i(0x8009DC50u, "ii", "track_collision", 2, pp_ai((u32)(temp_v0 * 68) * 1u + (new_var3 = 0x8012E700u)), pp_ai((u32)arg1)) != 0)
+        if (temp_v0 >= 0 && scene_chain_visible((u32)(temp_v0 * 68) * 1u + (new_var3 = 0x8012E700u), arg1) != 0)
             {
                 return 1;
             }

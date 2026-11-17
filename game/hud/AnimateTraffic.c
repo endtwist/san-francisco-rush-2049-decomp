@@ -8,6 +8,7 @@
  * ROM: 0x80108F40 (1320 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s32 pp_Hidden(u32 blt, s32 hide);
 s32 pp_AnimateTraffic(u32 blt);
@@ -19,7 +20,7 @@ s32 pp_Hidden(u32 blt, s32 hide)
         if (hide != pp_ld_s8(blt + 26 /*Blit.Hide*/))
             {
                 pp_st_s8(blt + 26 /*Blit.Hide*/, (s8)hide);
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+                UpdateBlit(blt);
             }
         return pp_ld_s8(blt + 26 /*Blit.Hide*/);
     }
@@ -54,14 +55,14 @@ s32 pp_AnimateTraffic(u32 blt)
                 pp_st_u32(blt + 40 /*Blit.AnimFunc*/, 0);
                 return pp_Hidden(blt, 1);
             }
-        if (pp_Hidden(blt, slot != view && !(s32)pp_call_i(0x800CF604u, "i", "race_car_tracked", 1, pp_ai((u32)slot))))
+        if (pp_Hidden(blt, slot != view && !rom_race_car_tracked(slot)))
             return 1;
         gc = 0x80152818u + (u32)slot * 952u;
         view_car = 0x80152818u + (u32)view * 952u;
         pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(gc + 8 /*Car.dr_pos*/ + 0 * 4u) - pp_ld_f32(view_car + 8 /*Car.dr_pos*/ + 0 * 4u));
         pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(gc + 8 /*Car.dr_pos*/ + 1 * 4u) - pp_ld_f32(view_car + 8 /*Car.dr_pos*/ + 1 * 4u));
         pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(gc + 8 /*Car.dr_pos*/ + 2 * 4u) - pp_ld_f32(view_car + 8 /*Car.dr_pos*/ + 2 * 4u));
-        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 12), pp_ai(_fp + 0), pp_ai(view_car + 44 /*Car.dr_uvs*/ + 0 * 12u));
+        mat3_mul_vec3(_fp + 12, _fp + 0, view_car + 44 /*Car.dr_uvs*/ + 0 * 12u);
         pp_st_s16(blt + 14 /*Blit.X*/, pp_f2i_s16((f32)pp_ld_s32(0x8011617Cu) * 0.5f));
         pp_st_s16(blt + 16 /*Blit.Y*/, 16);
         if (pp_ld_s8(0x80140A04u))
@@ -80,13 +81,13 @@ s32 pp_AnimateTraffic(u32 blt)
         pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s16(blt + 14 /*Blit.X*/) + pp_ld_s32(0x80116028u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)view * 8u + 0 /*.x*/)));
         pp_st_s16(blt + 16 /*Blit.Y*/, (s16)(pp_ld_s16(blt + 16 /*Blit.Y*/) + pp_ld_s32(0x80116028u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)view * 8u + 4 /*.y*/)));
         if (pp_ld_s8(m + 1996 /*Model.drone_type*/) == 2)
-            pp_call_v(0x800FE5B0u, "iiii", "stat_race_update", 4, pp_ai(blt), pp_ai((u32)(s32)pp_ld_s16(m + 1990 /*Model.index*/)), pp_ai((u32)pp_f2i_s32((f32)(s32)pp_ld_s16(blt + 20 /*Blit.Width*/) * 0.125f)), pp_ai((u32)(s32)pp_ld_s16(blt + 22 /*Blit.Height*/)));
+            stat_race_update(blt, (s32)pp_ld_s16(m + 1990 /*Model.index*/), pp_f2i_s32((f32)(s32)pp_ld_s16(blt + 20 /*Blit.Width*/) * 0.125f), (s32)pp_ld_s16(blt + 22 /*Blit.Height*/));
         else
             if (pp_ld_s8(m + 1996 /*Model.drone_type*/) == 1)
-                pp_call_v(0x800FE5B0u, "iiii", "stat_race_update", 4, pp_ai(blt), pp_ai(5), pp_ai((u32)pp_f2i_s32((f32)(s32)pp_ld_s16(blt + 20 /*Blit.Width*/) * 0.125f)), pp_ai((u32)(s32)pp_ld_s16(blt + 22 /*Blit.Height*/)));
+                stat_race_update(blt, 5, pp_f2i_s32((f32)(s32)pp_ld_s16(blt + 20 /*Blit.Width*/) * 0.125f), (s32)pp_ld_s16(blt + 22 /*Blit.Height*/));
         ({ u32 _t6 = blt + 14 /*Blit.X*/; pp_st_s16(_t6, (s16)(pp_ld_s16(_t6) - pp_div_s32(width, 2))); });
         ({ u32 _t7 = blt + 16 /*Blit.Y*/; pp_st_s16(_t7, (s16)(pp_ld_s16(_t7) - pp_div_s32(height, 2))); });
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+        UpdateBlit(blt);
         return 1;
     }
 }

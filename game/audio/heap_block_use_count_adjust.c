@@ -18,6 +18,7 @@
  * ROM: 0x80095EF4 (152 bytes)  heap_block_find
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_heap_find(u32 arg0);
 static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
@@ -83,12 +84,12 @@ void pp_heap_block_use_count_adjust(u32 address, s32 decrement)
         u32 owner;
         u32 block;
         s32 count;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80152770u, 0, 1);
         owner = pp_heap_find(address);
         block = pp_heap_block_find(owner, address, 0);
         if (pp_ld_u32(block + 16 * 1u) != 0)
             {
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                rom_osSendMesg(0x80152770u, 0, 0);
                 return;
             }
         if (decrement)
@@ -103,7 +104,7 @@ void pp_heap_block_use_count_adjust(u32 address, s32 decrement)
                 if (count < 255)
                     pp_st_u8(block + 22 * 1u, (u8)(count + 1));
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80152770u, 0, 0);
     }
 }
 

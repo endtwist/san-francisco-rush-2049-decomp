@@ -14,6 +14,7 @@
  * ROM: 0x800CBE08 (132 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ghost_load_inflate(u32 h);
 
@@ -24,11 +25,11 @@ void pp_ghost_load_inflate(u32 h)
         s32 n;
         if (pp_ld_s32(m + 76 /*MenuData.buffer*/) == 0)
             {
-                pp_st_u32(pp_ld_u32(h) + 36 /*Obj.h36*/, (u32)(s32)pp_call_i(0x800974ECu, "ii", "heap_handle_alloc", 2, pp_ai(0), pp_ai((u32)pp_ld_s32(m + 64 /*MenuData.tag*/))));
+                pp_st_u32(pp_ld_u32(h) + 36 /*Obj.h36*/, (u32)heap_handle_alloc(0, pp_ld_s32(m + 64 /*MenuData.tag*/)));
                 pp_st_s32(m + 76 /*MenuData.buffer*/, pp_ld_s32(pp_ld_u32(pp_ld_u32(h) + 36 /*Obj.h36*/)));
-                n = (s32)pp_call_i(0x8000697Cu, "iii", "inflate_ram", 3, pp_ai(m + 88 /*MenuData.data*/), pp_ai((u32)pp_ld_s32(m + 60 /*MenuData.size*/)), pp_ai((u32)pp_ld_s32(m + 76 /*MenuData.buffer*/)));
+                n = inflate_ram(m + 88 /*MenuData.data*/, pp_ld_s32(m + 60 /*MenuData.size*/), pp_ld_s32(m + 76 /*MenuData.buffer*/));
                 pp_st_s32(m + 84 /*MenuData.count*/, pp_div_s32(n, 3));
-                (s32)pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai((u32)pp_ld_s32(m + 76 /*MenuData.buffer*/)), pp_ai((u32)n));
+                pak_block_checksum(pp_ld_s32(m + 76 /*MenuData.buffer*/), n);
                 pp_st_s8(m + 5 /*MenuData.loaded*/, 1);
             }
     }

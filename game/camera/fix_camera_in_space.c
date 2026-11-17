@@ -7,6 +7,7 @@
  * ROM: 0x800E9C70 (444 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_fix_camera_in_space(s16 arg0, u32 arg1, u32 arg2, s32 arg3);
 static f32 pp_vec3_length(u32 v);
@@ -55,7 +56,7 @@ void pp_fix_camera_in_space(s16 arg0, u32 arg1, u32 arg2, s32 arg3)
                         pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) * temp_f2);
                     }
             }
-        pp_call_v(0x800E8D50u, "iiii", "cam_view_follow", 4, pp_ai(arg1), pp_ai(arg2), pp_ai((u32)arg3), pp_ai(_fp + 0));
+        cam_view_follow(arg1, arg2, arg3, _fp + 0);
     }
 }
 

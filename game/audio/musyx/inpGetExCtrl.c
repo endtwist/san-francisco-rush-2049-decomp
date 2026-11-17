@@ -9,6 +9,7 @@
  * ROM: 0x800215A8 (180 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u16 pp_inpGetExCtrl(u32 voice, u8 controller);
 
@@ -16,7 +17,7 @@ u16 pp_inpGetExCtrl(u32 voice, u8 controller)
 {
     {
         u16 value;
-        switch ((s32)(u8)pp_call_i(0x80021548u, "i", "inpTranslateExCtrl", 1, pp_ai(controller)))
+        switch ((s32)(u8)inpTranslateExCtrl(controller))
             {
                 case 160:
                     value = (u16)(pp_ld_s16(voice + 368 /*VoiceState.lfo170*/) * 2 + 8192);
@@ -25,7 +26,7 @@ u16 pp_inpGetExCtrl(u32 voice, u8 controller)
                     value = (u16)(pp_ld_s16(voice + 380 /*VoiceState.lfo17C*/) * 2 + 8192);
                 break;
                 default:
-                    value = (u16)(pp_ld_u8(voice + 74 /*VoiceState.channel4A*/) != 255 ? (s32)(u16)pp_call_i(0x80020A04u, "iii", "inpGetMidiCtrl", 3, pp_ai(controller), pp_ai(pp_ld_u8(voice + 74 /*VoiceState.channel4A*/)), pp_ai(pp_ld_u8(voice + 75 /*VoiceState.set4B*/))) : 0);
+                    value = (u16)(pp_ld_u8(voice + 74 /*VoiceState.channel4A*/) != 255 ? (s32)(u16)inpGetMidiCtrl(controller, pp_ld_u8(voice + 74 /*VoiceState.channel4A*/), pp_ld_u8(voice + 75 /*VoiceState.set4B*/)) : 0);
                 break;
             }
         return value;

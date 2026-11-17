@@ -6,6 +6,7 @@
  * ROM: 0x80022514 (108 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_add_priority(u32 state, u32 command);
 
@@ -24,7 +25,7 @@ u8 pp_synth_mcmd_add_priority(u32 state, u32 command)
             {
                 value = (s16)(value > 255 ? 255 : value);
             }
-        pp_call_v(0x8001EF8Cu, "ii", "voiceSetPriority", 2, pp_ai(state), pp_ai((u8)value));
+        voiceSetPriority(state, (u8)value);
         return 0;
     }
 }

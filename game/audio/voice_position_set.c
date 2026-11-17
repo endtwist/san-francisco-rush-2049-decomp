@@ -11,6 +11,7 @@
  * ROM: 0x800BF2B8 (220 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
 static void pp_voice_slot_hook_noop(u32 c);
@@ -49,7 +50,7 @@ void pp_voice_position_set(s32 h, u32 p, s32 unused, f32 a, f32 b)
         u32 e;
         u32 c;
         f32 value;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80142728u, 0, 1);
         e = pp_snd_handle_lookup(h);
         if (e != 0)
             {
@@ -72,7 +73,7 @@ void pp_voice_position_set(s32 h, u32 p, s32 unused, f32 a, f32 b)
                     }
                 pp_st_f32(c + 36 /*CamSlot.extra*/, b);
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
     }
 }
 

@@ -7,6 +7,7 @@
  * ROM: 0x80105B74 (564 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_results_order_build(s32 arg0);
 
@@ -21,7 +22,7 @@ s32 pp_results_order_build(s32 arg0)
         s16 num;
         for (k = 0; k < 4; k++)
             {
-                (s32)pp_call_i(0x800D2128u, "fii", "time_to_digits", 3, pp_af(pp_ld_s8(0x80152818u + (u32)k * 952u + 239 /*.finished*/) == 1 ? pp_ld_f32(0x80152818u + (u32)k * 952u + 240 /*.time*/) : pp_ld_f32(0x801543CCu)), pp_ai(0x801439D8u + (u32)k * 8u), pp_ai(102));
+                time_to_digits(pp_ld_s8(0x80152818u + (u32)k * 952u + 239 /*.finished*/) == 1 ? pp_ld_f32(0x80152818u + (u32)k * 952u + 240 /*.time*/) : pp_ld_f32(0x801543CCu), 0x801439D8u + (u32)k * 8u, 102);
             }
         for (i = 0; i < 6; i++)
             {

@@ -8,6 +8,7 @@
  * ROM: 0x800AED20 (68 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_voice_entity_alloc(void);
 
@@ -20,7 +21,7 @@ u32 pp_voice_entity_alloc(void)
                 return 0;
             }
         sp1C = pp_ld_u32(0x801461B0u + 8 * 1u);
-        pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x801461B0u), pp_ai(pp_ld_u32(0x801461B0u + 8 * 1u)));
+        list_remove(0x801461B0u, pp_ld_u32(0x801461B0u + 8 * 1u));
         pp_st_s8(sp1C + 8 * 1u, 0);
         return sp1C;
     }

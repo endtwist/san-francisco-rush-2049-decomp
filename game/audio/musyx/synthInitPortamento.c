@@ -10,6 +10,7 @@
  * ROM: 0x80019BE4 (168 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_synthInitPortamento(u32 state);
 
@@ -32,7 +33,7 @@ void pp_synthInitPortamento(u32 state)
                 pp_st_u32(state + 148 /*VoiceState.fixed94*/, (u32)pp_ld_u8(state + 193 /*VoiceState.lastC1*/) << 16);
             }
         if (pp_ld_u8(state + 74 /*VoiceState.channel*/) != 255)
-            pp_call_v(0x80020FDCu, "iii", "synth_porta_flag_set", 3, pp_ai(pp_ld_u8(state + 74 /*VoiceState.channel*/)), pp_ai(pp_ld_u8(state + 75 /*VoiceState.set*/)), pp_ai(1));
+            synth_porta_flag_set(pp_ld_u8(state + 74 /*VoiceState.channel*/), pp_ld_u8(state + 75 /*VoiceState.set*/), 1);
     }
 }
 

@@ -10,6 +10,7 @@
  */
 #include "runtime/pp_rt.h"
 #include <string.h>
+#include "rom_calls.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -29,14 +30,14 @@
 
 static f32 fabs32(f32 x) { u32 u; memcpy(&u, &x, 4); u &= 0x7FFFFFFFu; memcpy(&x, &u, 4); return x; }
 
-static void show(u32 h, u32 bits) { CV(0x8008B0D8u, "iii", "scene_node_show", 3, A(h), A(0), A(bits)); }
-static void hide(u32 h)           { CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(h), A(1), A(0xF)); }
-static void copy3(u32 dst, u32 src) { CI(0x80007C68u, "iii", "memcpy", 3, A(dst), A(src), A(0xC)); }
+static void show(u32 h, u32 bits) { scene_node_show(h, 0, bits); }
+static void hide(u32 h)           { scene_node_hide(h, 1, 0xF); }
+static void copy3(u32 dst, u32 src) { rom_memcpy(dst, src, 0xC); }
 static u32 text(u32 fp, u32 str)
 {
     u32 l = (u32)(s32)(s8)(pp_ld_u8(LANG) - 1);
     pp_st_u32(fp + 0x10, 1);
-    return CI(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, A(str), A(fp + 0x6E), A(0), A(l), A(1));
+    return MBOX_FindTexture_Err(str, fp + 0x6E, 0, l, 1);
 }
 
 void fe_players_draw(u32 arg)
@@ -94,7 +95,7 @@ void fe_players_draw(u32 arg)
     SF(b + 0x448, a);
     if (step < F(b + 0x448)) SF(b + 0x448, F(b + 0x448) - step);
     u32 m = b + 0x44C;
-    CI(0x80007C68u, "iii", "memcpy", 3, A(m), A(IDMTX), A(0x24));
+    rom_memcpy(m, IDMTX, 0x24);
     {
         f32 k28 = F(0x803B5D28u), k24 = F(K24);
         f18 = F(K10);
@@ -122,10 +123,10 @@ void fe_players_draw(u32 arg)
             else SF(sp, 180.0f * f18);
         }
     }
-    CV(0x800B5940u, "fi", "mat3_turn_z", 2, pp_af(F(b + 0x448)), A(m));
+    mat3_turn_z(F(b + 0x448), m);
     f32 f26 = F(0x803B9474u);
-    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(f26), A(m));
-    CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(m), A(m), pp_af(F(K10) * F(0x803B9478u)));
+    mat3_tilt_x(f26, m);
+    mat3_scale(m, m, F(K10) * F(0x803B9478u));
     f32 f28 = F(0x803B947Cu);
     f32 f30 = (f22 * F(K14)) * F(K10) + f24;
     f32 zero = 0.0f;
@@ -176,10 +177,10 @@ void fe_players_draw(u32 arg)
             if (s * F(DT) + f20 < y) { pp_st_u8(fp + 0x77, 0); SF(e + 0x34, s * F(DT) + f20); }
             else if (y < f20 - s * F(DT)) { pp_st_u8(fp + 0x77, 0); SF(e + 0x34, f20 - s * F(DT)); }
         }
-        CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(IDMTX), A(pp_ld_u32(fp + 0x28)), pp_af(f18));
-        CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(F(e + 8) - f26), A(pp_ld_u32(fp + 0x28)));
+        mat3_scale(IDMTX, pp_ld_u32(fp + 0x28), f18);
+        mat3_tilt_x(F(e + 8) - f26, pp_ld_u32(fp + 0x28));
         s4 = text(fp, f26 < F(e + 8) ? 0x803B89F4u : 0x803B8A04u);
-        CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(e + 6)), A(s4), A(0xFFFFFFFFu));
+        scene_node_tex_set((s32)pp_ld_s16(e + 6), s4, 0xFFFFFFFFu);
         {
             f32 top = F(K1C), w = F(K14) * F(K10), y = F(e + 0x34);
             u8 al;
@@ -195,7 +196,7 @@ void fe_players_draw(u32 arg)
         }
         if (pp_ld_s8(flag) == 0) pp_st_u8(e + 0x3C, 0);
         pp_st_u8(fp + 0x6B, pp_ld_u8(e + 0x3C));
-        CV(0x8008E06Cu, "ii", "scene_node_color_set", 2, A((u32)(s32)pp_ld_s16(e + 6)), A(fp + 0x68));
+        scene_node_color_set((s32)pp_ld_s16(e + 6), fp + 0x68);
         if (pp_ld_s8(flag) != 0 && pp_ld_u8(e + 0x3C) != 0) show(pp_ld_u32(e + 4), pp_ld_u32(fp + 0x48));
         else hide(pp_ld_u32(e + 4));
         if (k == 1) {
@@ -204,11 +205,11 @@ void fe_players_draw(u32 arg)
             SF(b + 0x3F4, F(e + 0x34));
             SF(b + 0x3F8, F(e + 0x38));
             SF(b + 0x3C8, F(e + 8));
-            CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(IDMTX), A(b + 0x3CC), pp_af(f18));
-            CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(F(b + 0x3C8) - f26), A(b + 0x3CC));
-            CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(b + 0x3C6)), A(s4), A(0xFFFFFFFFu));
+            mat3_scale(IDMTX, b + 0x3CC, f18);
+            mat3_tilt_x(F(b + 0x3C8) - f26, b + 0x3CC);
+            scene_node_tex_set((s32)pp_ld_s16(b + 0x3C6), s4, 0xFFFFFFFFu);
             pp_st_u8(b + 0x3FC, pp_ld_u8(e + 0x3C));
-            CV(0x8008E06Cu, "ii", "scene_node_color_set", 2, A((u32)(s32)pp_ld_s16(b + 0x3C6)), A(fp + 0x68));
+            scene_node_color_set((s32)pp_ld_s16(b + 0x3C6), fp + 0x68);
             if (pp_ld_s8(flag) != 0 && pp_ld_u8(e + 0x3C) != 0) show(pp_ld_u32(b + 0x3C4), pp_ld_u32(fp + 0x48));
             else hide(pp_ld_u32(b + 0x3C4));
         } else {
@@ -237,12 +238,12 @@ void fe_players_draw(u32 arg)
                     if (pp_ld_u32(pp_ld_u32(fp + 0x34)) != 0) h = zero;
                 }
                 SF(b + 0x388, h);
-                CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(IDMTX), A(b + 0x38C), pp_af(f18));
-                CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(F(b + 0x388) - f26), A(b + 0x38C));
+                mat3_scale(IDMTX, b + 0x38C, f18);
+                mat3_tilt_x(F(b + 0x388) - f26, b + 0x38C);
                 s4 = text(fp, f26 < F(b + 0x388) ? 0x803B8A0Cu : 0x803B8A1Cu);
-                CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(b + 0x386)), A(s4), A(0xFFFFFFFFu));
+                scene_node_tex_set((s32)pp_ld_s16(b + 0x386), s4, 0xFFFFFFFFu);
                 pp_st_u8(b + 0x3BC, pp_ld_u8(e + 0x3C));
-                CV(0x8008E06Cu, "ii", "scene_node_color_set", 2, A((u32)(s32)pp_ld_s16(b + 0x386)), A(fp + 0x68));
+                scene_node_color_set((s32)pp_ld_s16(b + 0x386), fp + 0x68);
                 if (pp_ld_s8(flag) != 0 && pp_ld_u8(e + 0x3C) != 0) show(pp_ld_u32(b + 0x384), pp_ld_u32(fp + 0x48));
                 else { SF(b + 0x388, zero); hide(pp_ld_u32(b + 0x384)); }
             }

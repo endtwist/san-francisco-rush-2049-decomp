@@ -19,6 +19,7 @@
  * ROM: 0x8000153C  bv_deadline_add
  */
 #include "boot.h"
+#include "rom_calls.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -38,10 +39,10 @@ void bv_mode_build(void)
     pp_st_f32(fp + 0x1C, sx);
     f32 sy = (f32)(pp_ld_s16(0x8002ECA6u) - pp_ld_s16(0x8002ECA2u)) / (f32)(y1 - y0);
     pp_st_f32(fp + 0x18, sy);
-    pp_st_u32(fp + 0x34, CI(0x800071D0u, "i", "osSetIntMask", 1, A(1)));
+    pp_st_u32(fp + 0x34, osSetIntMask(1));
     if (pp_ld_u32(0x8002B014u) == 0x8002EC00u) pp_st_u32(0x8002B014u, 0x8002EC50u);
     else pp_st_u32(0x8002B014u, 0x8002EC00u);
-    CI(0x80007C68u, "iii", "memcpy", 3, A(pp_ld_u32(0x8002B014u)), A(pp_ld_u32(0x8002EBFCu)), A(0x50));
+    rom_memcpy(pp_ld_u32(0x8002B014u), pp_ld_u32(0x8002EBFCu), 0x50);
     u32 m = pp_ld_u32(0x8002B014u), base = pp_ld_u32(0x8002EBFCu);
     {
         u32 a = pp_ld_u32(m + 0x20), b = pp_ld_u32(base + 0x20);
@@ -86,8 +87,8 @@ void bv_mode_build(void)
     pp_st_u32(m + 0x2C, (pp_ld_u32(m + 0x2C) & 0xFFFF0000u) | pp_ld_u32(fp + 0x20));
     pp_st_u32(m + 0x40, (pp_ld_u32(m + 0x40) & 0xFFFF0000u) | pp_ld_u32(fp + 0x20));
     pp_st_u16(0x8002B010u, 2);
-    CV(0x80007CA0u, "ii", "osWritebackDCache", 2, A(pp_ld_u32(0x8002B014u)), A(0x50));
-    CI(0x800071D0u, "i", "osSetIntMask", 1, A(pp_ld_u32(fp + 0x34)));
+    rom_osWritebackDCache(pp_ld_u32(0x8002B014u), 0x50);
+    osSetIntMask(pp_ld_u32(fp + 0x34));
 }
 
 /* 0x80001B44 viewport_setup(tvType, modeIndex, width, height) */
@@ -118,11 +119,11 @@ void bv_viewport_setup(u32 tv, u32 mode, s32 w, s32 h)
     } else {
         f32 fx = (f32)w / (f32)pp_ld_s16(0x8002ECACu);
         f32 fy = (f32)h / (f32)pp_ld_s16(0x8002ECAEu);
-        CV(0x800A7508u, "ff", "viewport_scale", 2, pp_af(fx), pp_af(fy));
+        viewport_scale(fx, fy);
     }
     pp_st_u16(0x8002ECACu, (u16)w);
     pp_st_u16(0x8002ECAEu, (u16)h);
-    CV(0x800015F0u, "", "vi_mode_build", 0);
+    vi_mode_build();
 }
 
 /* ---- frame timing helpers 0x800013C0..0x800015E4 (gViTickCounter is the

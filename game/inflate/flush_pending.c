@@ -9,6 +9,7 @@
  * ROM: 0x800A80D0 (164 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_flush_pending(u32 strm);
 
@@ -20,7 +21,7 @@ void pp_flush_pending(u32 strm)
             len = pp_ld_u32(strm + 16 /*z_stream_s.avail_out*/);
         if (len == 0)
             return;
-        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(strm + 12 /*z_stream_s.next_out*/)), pp_ai(pp_ld_u32(pp_ld_u32(strm + 24 /*z_stream_s.state*/) + 8 /*internal_state.pending_out*/)), pp_ai(len));
+        rom_memcpy(pp_ld_u32(strm + 12 /*z_stream_s.next_out*/), pp_ld_u32(pp_ld_u32(strm + 24 /*z_stream_s.state*/) + 8 /*internal_state.pending_out*/), len);
         pp_st_u32(strm + 12 /*z_stream_s.next_out*/, pp_ld_u32(strm + 12 /*z_stream_s.next_out*/) + len * 1u);
         ({ u32 _t2 = pp_ld_u32(strm + 24 /*z_stream_s.state*/) + 8 /*internal_state.pending_out*/; pp_st_u32(_t2, pp_ld_u32(_t2) + len * 1u); });
         pp_st_u32(strm + 20 /*z_stream_s.total_out*/, pp_ld_u32(strm + 20 /*z_stream_s.total_out*/) + len);

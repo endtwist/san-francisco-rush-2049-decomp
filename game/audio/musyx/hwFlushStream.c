@@ -8,13 +8,14 @@
  * ROM: 0x80014C40 (32 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hwFlushStream(u32 buffer, u32 samples);
 
 void pp_hwFlushStream(u32 buffer, u32 samples)
 {
     {
-        pp_call_v(0x80007CA0u, "ii", "osWritebackDCache", 2, pp_ai(buffer), pp_ai((u32)(s32)(samples * 2)));
+        rom_osWritebackDCache(buffer, (s32)(samples * 2));
     }
 }
 

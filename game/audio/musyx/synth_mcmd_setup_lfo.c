@@ -6,6 +6,7 @@
  * ROM: 0x80022C58 (124 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_setup_lfo(u32 state, u32 command);
 
@@ -17,7 +18,7 @@ u8 pp_synth_mcmd_setup_lfo(u32 state, u32 command)
         u32 control;
         index = (u8)(pp_ld_u32(command + 0 /*MacroCommand_80022C58.word*/ + 0 * 4u) >> 8);
         pp_st_u32(_fp + 0, (u16)(pp_ld_u32(command + 0 /*MacroCommand_80022C58.word*/ + 0 * 4u) >> 16));
-        pp_call_v(0x8001E930u, "i", "sndConvertMs", 1, pp_ai(_fp + 0));
+        sndConvertMs(_fp + 0);
         control = state + 360 * 1u + (u32)(s32)index * 12u;
         if (pp_ld_u32(control + 4 /*MacroControl_80022C58.field4*/) != 0)
             {

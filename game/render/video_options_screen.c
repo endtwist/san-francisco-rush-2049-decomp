@@ -16,6 +16,7 @@
  * ROM: 0x800B8C14 (1252 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_menu_exit(s32 code);
 void pp_video_options_screen(void);
@@ -27,11 +28,11 @@ static
 void pp_menu_exit(s32 code)
 {
     {
-        pp_call_v(0x800B5688u, "", "video_options_exit", 0);
+        video_options_exit();
         if (pp_ld_s32(0x801174B4u) & 2080636926)
             pp_st_s32(0x801174B8u, code);
         else
-            pp_call_v(0x800B4FB0u, "i", "pause_panel_setup", 1, pp_ai(1));
+            pause_panel_setup(1);
     }
 }
 
@@ -61,10 +62,10 @@ void pp_video_options_screen(void)
                 hold = pp_ld_s32(0x80156978u + (u32)pp_ld_s32(0x8015698Cu) * 4u);
             }
         if (pp_ld_s8(0x8011AD30u) == 0)
-            pp_call_v(0x800B8820u, "", "video_options_screen_setup", 0);
+            video_options_screen_setup();
         if (pp_ld_s8(0x8011AD54u) == 1)
             {
-                if ((s32)pp_call_i(0x800015BCu, "", "viDeadlinePassed", 0))
+                if (viDeadlinePassed())
                     {
                         pp_st_s8(0x8011AD54u, 0);
                         pp_st_s8(0x8011AD58u, 1);
@@ -76,7 +77,7 @@ void pp_video_options_screen(void)
                 {
                     if (btn & 7)
                         {
-                            pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai((u32)btn));
+                            menu_input_sound_play(btn);
                             if (btn & 4)
                                 pp_st_s8(0x8011AD5Cu, 0);
                             pp_st_s8(0x8011AD58u, 0);
@@ -84,14 +85,14 @@ void pp_video_options_screen(void)
                     else
                         if (btn & 12288)
                             {
-                                pp_call_v(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai((u32)btn));
+                                menu_input_sound_leftright(btn);
                                 pp_st_s8(0x8011AD5Cu, (s8)!pp_ld_s8(0x8011AD5Cu));
                             }
                 }
             else
                 if (btn & 5)
                     {
-                        pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai((u32)btn));
+                        menu_input_sound_play(btn);
                         pp_st_s32(0x8011AD3Cu, 2);
                     }
                 else
@@ -100,7 +101,7 @@ void pp_video_options_screen(void)
                             if (rep & 12288)
                                 {
                                     dz = (rep & 4096) ? -1 : 1;
-                                    pp_call_v(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai((u32)btn));
+                                    menu_input_sound_leftright(btn);
                                     switch (pp_ld_s32(0x8011AD44u))
                                         {
                                             case 0:
@@ -111,7 +112,7 @@ void pp_video_options_screen(void)
                                                 if (pp_ld_s32(0x8011AD4Cu) > 32)
                                                     pp_st_s32(0x8011AD4Cu, 32);
                                             pp_st_u8(0x80146108u + 20 * 1u, (u8)pp_ld_s32(0x8011AD4Cu));
-                                            pp_call_v(0x80001F2Cu, "ii", "update_viewport", 2, pp_ai((u32)pp_ld_s32(0x8011AD50u)), pp_ai((u32)pp_ld_s32(0x8011AD4Cu)));
+                                            update_viewport(pp_ld_s32(0x8011AD50u), pp_ld_s32(0x8011AD4Cu));
                                             break;
                                             case 1:
                                                 pp_st_s32(0x8011AD50u, pp_ld_s32(0x8011AD50u) + dz);
@@ -121,7 +122,7 @@ void pp_video_options_screen(void)
                                                 if (pp_ld_s32(0x8011AD50u) > 32)
                                                     pp_st_s32(0x8011AD50u, 32);
                                             pp_st_u8(0x80146108u + 19 * 1u, (u8)pp_ld_s32(0x8011AD50u));
-                                            pp_call_v(0x80001F2Cu, "ii", "update_viewport", 2, pp_ai((u32)pp_ld_s32(0x8011AD50u)), pp_ai((u32)pp_ld_s32(0x8011AD4Cu)));
+                                            update_viewport(pp_ld_s32(0x8011AD50u), pp_ld_s32(0x8011AD4Cu));
                                             break;
                                         }
                                 }
@@ -130,7 +131,7 @@ void pp_video_options_screen(void)
                         if (btn & 3072)
                             {
                                 ds = (btn & 1024) ? -1 : 1;
-                                pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai((u32)btn));
+                                menu_input_sound_updown(btn);
                                 do
                                     {
                                         pp_st_s32(0x8011AD44u, pp_ld_s32(0x8011AD44u) + ds);
@@ -153,17 +154,17 @@ void pp_video_options_screen(void)
                                             pp_st_u8(0x80146108u + 20 * 1u, 0);
                                             pp_st_s32(0x8011AD48u, 0);
                                             pp_st_s32(0x80161398u, 0);
-                                            pp_call_v(0x80001F2Cu, "ii", "update_viewport", 2, pp_ai(0), pp_ai(0));
+                                            update_viewport(0, 0);
                                         }
                                 }
-        pp_call_v(0x800B59F0u, "", "video_options_draw", 0);
+        video_options_draw();
         if (pp_ld_s32(0x801174B4u) & 8126464)
             {
                 p = 0x80156CF0u + (u32)pp_ld_s32(0x8015698Cu) * 16u;
                 if (!pp_ld_s8(p + 0 /*.b0*/) != pp_ld_s8(0x8011AD6Cu))
                     {
                         pp_st_s8(0x8011AD6Cu, (s8)!pp_ld_s8(p + 0 /*.b0*/));
-                        pp_call_v(0x800B574Cu, "", "video_options_title_box_set", 0);
+                        video_options_title_box_set();
                     }
             }
         if (pp_ld_s8(0x80157244u))

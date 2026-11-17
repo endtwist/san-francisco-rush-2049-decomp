@@ -14,11 +14,12 @@
  * ROM: 0x800F0100 (1396 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
-static u32 width(u32 s) { return pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(s), pp_ai((u32)-1)); }
+static u32 width(u32 s) { return text_width(s, -1); }
 static u32 snd(u32 cue, u32 k)
 {
-    return pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(0), pp_ai(0), pp_ai(cue), pp_ai(k));
+    return NewMultiBlit(0, 0, cue, k);
 }
 
 void pp_race_hud_and_hint_update(void)
@@ -60,8 +61,8 @@ void pp_race_hud_and_hint_update(void)
         return;
     if (init) {
         pp_st_s32(0x80154394u, -1);
-        pp_call_v(0x800014F0u, "f", "func_800014F0", 1, pp_af(90.0f));
-        f32 t = pp_call_f(0x80001578u, "", "func_80001578", 0);
+        viScheduleTick(90.0f);
+        f32 t = viGetTimeToDeadline();
         pp_st_f32(0x8015462Cu, t / 13.0f);
         pp_st_f32(0x80154644u, pp_ld_f32(0x8002EB90u));
     }
@@ -77,9 +78,9 @@ void pp_race_hud_and_hint_update(void)
     f32 m = r * 4.0f;
     f32 q = m / 32768.0f;
     pp_st_s32(0x801543A0u, pp_f2i_s32(q));
-    pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(11);
+    rom_osSendMesg(0x801461D0u, 0, 0);
     u32 hint = 0x80154394u, wmax = 0x801543A8u, cnt = 0x801543B0u, lines = 0x80114A0Cu;
     u32 title = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu)) * 4u + pp_ld_u32(hint) * 4u);
     pp_st_u32(wmax, width(title));
@@ -99,10 +100,8 @@ void pp_race_hud_and_hint_update(void)
     else if (corner == 1) { x = 0x118 - (s32)pp_ld_u32(wmax); y = 0x14; }
     else if (corner == 2) { x = 0x14; y = 0x91 - v1 * 10; }
     else                  { x = 0x118 - (s32)pp_ld_u32(wmax); y = 0x91 - v1 * 10; }
-    pp_call_v(0x800B45BCu, "i", "ui_boxes_release_all", 1, pp_ai(0));
-    pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai((u32)x), pp_ai((u32)y),
-              pp_ai((u32)x + pp_ld_u32(wmax) + 0x14), pp_ai(pp_ld_u32(cnt) * 10u + (u32)y + 0x20),
-              pp_ai(0xC0), pp_ai(0), pp_ai(0), pp_ai(0));
+    ui_boxes_release_all(0);
+    ui_box_create(x, y, (u32)x + pp_ld_u32(wmax) + 0x14, pp_ld_u32(cnt) * 10u + (u32)y + 0x20, 0xC0, 0, 0, 0);
 }
 
 PPRet pp_thunk_race_hud_and_hint_update(const PPArg *a)

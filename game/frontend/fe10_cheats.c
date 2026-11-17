@@ -10,6 +10,7 @@
  */
 #include "runtime/pp_rt.h"
 #include <string.h>
+#include "rom_calls.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -46,12 +47,12 @@ static void leave(u32 next)
 {
     u32 h = pp_ld_u32(SND);
     if (h != 0) {
-        CV(0x800B358Cu, "i", "RemoveBlit", 1, A(h));
+        RemoveBlit(h);
         pp_st_u32(SND, 0);
     }
-    CV(0x800B557Cu, "", "view_frame_quads_free", 0);
+    view_frame_quads_free();
     pp_st_u8(SETUP, 0);
-    CV(0x800B5570u, "i", "set_next_game_state", 1, A(next));
+    set_next_game_state(next);
 }
 
 void fe_cheats_screen(void)
@@ -81,8 +82,8 @@ void fe_cheats_screen(void)
         pp_st_s16(VAL(19), (s16)b19);
         if (v >= 9) pp_st_s16(VAL(20), 0);
         else if (v < 0) pp_st_s16(VAL(20), 8);
-        CV(0x800B8374u, "", "view_frame_quads_create", 0);
-        pp_st_u32(SND, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x803B3068u), A(1)));
+        view_frame_quads_create();
+        pp_st_u32(SND, NewMultiBlit(0, 0, 0x803B3068u, 1));
         pp_st_u32(CURSOR, 0);
         pp_st_u32(EXITREQ, 0);
         pp_st_u32(CODEREC, 0x803B3460u + 0xA4u * pp_ld_u32(CURSOR));
@@ -92,19 +93,19 @@ void fe_cheats_screen(void)
     }
     u32 pad = pp_ld_u32(PAD);
     if (pad & 5) {
-        (void)CI(0x80092360u, "iiii", "snd_play", 4, A((pad & 1) ? 0x2Eu : 0x26u), A(0), A(1), A(0));
+        snd_play((pad & 1) ? 0x2Eu : 0x26u, 0, 1, 0);
         pad = pp_ld_u32(PAD);
         pp_st_u32(EXITREQ, 2);
     } else {
         u32 rep = pp_ld_u32(0x80149784u);
         if (rep & 0xC00) {
             if (rep & 0x400) {
-                (void)CI(0x80092360u, "iiii", "snd_play", 4, A(0x28), A(0), A(1), A(0));
+                snd_play(0x28, 0, 1, 0);
                 cur = pp_ld_s32(CURSOR) - 1;
                 pp_st_s32(CURSOR, cur);
                 if (cur < 0) { cur = 0x14; pp_st_s32(CURSOR, cur); }
             } else {
-                (void)CI(0x80092360u, "iiii", "snd_play", 4, A(0x27), A(0), A(1), A(0));
+                snd_play(0x27, 0, 1, 0);
                 cur = pp_ld_s32(CURSOR) + 1;
                 pp_st_s32(CURSOR, cur);
                 if (cur >= 0x15) { pp_st_s32(CURSOR, 0); cur = 0; }
@@ -119,7 +120,7 @@ void fe_cheats_screen(void)
     if ((pad & 0x3000) && pp_ld_s8(FLAG + (u32)cur) != 0) {
         s32 d = (pad & 0x1000) ? -1 : 1;
         pp_st_s32(fp + 0x1C, d);
-        CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(pad));
+        menu_input_sound_leftright(pad);
         cur = pp_ld_s32(CURSOR);
         d = pp_ld_s32(fp + 0x1C);
         if ((u32)cur < 0x15) {

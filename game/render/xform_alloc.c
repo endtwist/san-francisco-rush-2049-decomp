@@ -10,6 +10,7 @@
  * ROM: 0x800A7D6C (132 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_xform_alloc(void);
 
@@ -26,7 +27,7 @@ u32 pp_xform_alloc(void)
         pp_st_f32(e + 36 /*.f24*/, 0.0f);
         pp_st_f32(e + 40 /*.f28*/, 0.0f);
         pp_st_f32(e + 44 /*.f2C*/, 0.0f);
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(e));
+        mat3_copy(0x8011418Cu, e);
         return e;
     }
 }

@@ -14,6 +14,7 @@
  * ROM: 0x800F4B8C (520 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_profile_obstacle_stats_accumulate(void);
 
@@ -56,7 +57,7 @@ void pp_profile_obstacle_stats_accumulate(void)
                                     pp_st_u16(stats + 20 /*Stats24.enabled_finished*/, (u16)(pp_ld_u16(stats + 20 /*Stats24.enabled_finished*/) + 1));
                             }
                     }
-                pp_call_v(0x800CD8ECu, "ii", "profile_stats_commit", 2, pp_ai(pp_ld_u32(record + 72 /*Player.handle*/)), pp_ai((u8)pp_ld_s8(0x8014978Cu)));
+                profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)pp_ld_s8(0x8014978Cu));
             }
     }
 }

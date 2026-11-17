@@ -16,20 +16,20 @@
  * ROM: 0x800CF06C (548 bytes)
  */
 #include "physics/physai.h"
+#include "rom_calls.h"
 
 void phys_phase_a(u32 car)
 {
     PP_FRAME(fp, 0xC0);
     const u32 out = fp + 0xA8;
     for (u32 k = 0; k < 12; k++) STF(car + 0xC4 + 4 * k, 0.0f);
-    pp_call_v(0x800C6404u, "i", "wheel_pre_pass", 1, pp_ai(car));
+    wheel_pre_pass(car);
     STW(car + 0x648, 0);
     for (s32 i = 0; i < 4; i++) {
         u32 u = (u32)i;
         STW(fp + 0x10, (s32)(car + 0x310 + 0x24 * u));
         STW(fp + 0x14, i);
-        pp_call_v(0x800C6AA0u, "iiiiii", "wheel_force", 6, pp_ai(car), pp_ai(car + 0x244 + 12 * u), pp_ai(out),
-                  pp_ai(car + 0x60C + 4 * u), pp_ai(car + 0x310 + 0x24 * u), pp_ai(u));
+        rom_phys_wheel_force(car, car + 0x244 + 12 * u, out, car + 0x60C + 4 * u, car + 0x310 + 0x24 * u, u);
         f32 last = LDF(car + 0x5EC + 4 * u);
         STF(car + 0x5CC + 4 * u, LDF(car + 0x5DC + 4 * u) - LDF(out + 4));
         STF(car + 0x5EC + 4 * u, -LDF(car + 0x5CC + 4 * u));
@@ -49,5 +49,5 @@ void phys_phase_a(u32 car)
         else if (LDF(car + 0x5FC + 4 * u) > 40.0f)
             STF(car + 0x5FC + 4 * u, 40.0f);
     }
-    pp_call_v(0x800CED3Cu, "i", "phase_a_tail", 1, pp_ai(car));
+    rom_phys_phase_a_tail(car);
 }

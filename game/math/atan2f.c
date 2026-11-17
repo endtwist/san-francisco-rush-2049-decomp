@@ -9,6 +9,7 @@
  * ROM: 0x8008C768 (268 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 f32 pp_atan2f(f32 y, f32 x);
 
@@ -32,15 +33,15 @@ f32 pp_atan2f(f32 y, f32 x)
             {
                 if (y >= 0.0f)
                     {
-                        return pp_ld_f32(0x801238FCu) - pp_call_f(0x8008C680u, "f", "atanf_pos", 1, pp_af(-y / x));
+                        return pp_ld_f32(0x801238FCu) - atanf_pos(-y / x);
                     }
-                return pp_call_f(0x8008C680u, "f", "atanf_pos", 1, pp_af(y / x)) + pp_ld_f32(0x80123900u);
+                return atanf_pos(y / x) + pp_ld_f32(0x80123900u);
             }
         if (y > (f32)0)
             {
-                return pp_call_f(0x8008C720u, "f", "atanf", 1, pp_af(y / x));
+                return rom_atanf(y / x);
             }
-        return -pp_call_f(0x8008C720u, "f", "atanf", 1, pp_af(-y / x));
+        return -rom_atanf(-y / x);
     }
 }
 

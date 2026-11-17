@@ -11,6 +11,7 @@
  * ROM: 0x800A21A4 (468 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_pak_port_flush(s32 index, s32 mode);
 
@@ -28,10 +29,10 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
         if (!pp_ld_s8(0x8011194Cu))
             {
                 pp_st_s8(0x8011194Cu, 1);
-                pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+                rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
+                rom_osSendMesg(0x801497D0u, 0, 0);
             }
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801497D0u), pp_ai(_fp + 0), pp_ai(1));
+        rom_osRecvMesg(0x801497D0u, _fp + 0, 1);
         pp_st_s8(channel + 7 /*C96Channel.busy*/, 1);
         node = pp_ld_u32(0x80144D68u + (u32)index * 16u + 0 /*C96List.head*/);
         while (node)
@@ -40,14 +41,14 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
                 next = pp_ld_u32(file + 0 /*C96File.next*/);
                 if (pp_ld_u32(file + 72 /*C96File.data*/) && pp_ld_s8(channel + 132 /*C96Channel.slots*/ + pp_ld_u8(file + 17 /*C96File.slot*/) * 40u + 1 /*C96Slot.modified*/))
                     {
-                        if (!(s32)pp_call_i(0x800A1F18u, "ii", "pak_note_flush", 2, pp_ai(node), pp_ai((u32)mode)))
+                        if (!pak_note_flush(node, mode))
                             break;
                         pp_st_s8(channel + 8 /*C96Channel.result*/, 1);
                     }
                 node = next;
             }
         pp_st_s8(channel + 7 /*C96Channel.busy*/, 0);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x801497D0u, 0, 0);
         return node == 0;
     }
 }

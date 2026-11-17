@@ -11,6 +11,7 @@
  * ROM: 0x800D1004 (440 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_initialize(u32 car);
 
@@ -34,7 +35,7 @@ void pp_initialize(u32 car)
         pp_st_f32(car + 16 /*Car.vectors*/ + 5 * 12u + 2 * 4u, pp_st_f32(car + 16 /*Car.vectors*/ + 5 * 12u + 1 * 4u, pp_st_f32(car + 16 /*Car.vectors*/ + 5 * 12u + 0 * 4u, 0.0f)));
         pp_st_f32(car + 16 /*Car.vectors*/ + 4 * 12u + 2 * 4u, pp_st_f32(car + 16 /*Car.vectors*/ + 4 * 12u + 1 * 4u, pp_st_f32(car + 16 /*Car.vectors*/ + 4 * 12u + 0 * 4u, 0.0f)));
         pp_st_f32(car + 1032 /*Car.x1032*/, 0.0f);
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(car + 748 /*Car.matrix*/));
+        mat3_copy(0x8011418Cu, car + 748 /*Car.matrix*/);
         if (pp_ld_s8(0x801427A1u))
             {
                 f32 diagonal = pp_ld_f32(0x80124168u);
@@ -42,9 +43,9 @@ void pp_initialize(u32 car)
                 pp_st_f32(car + 748 /*Car.matrix*/ + 4 * 4u, diagonal);
                 pp_st_f32(car + 748 /*Car.matrix*/ + 8 * 4u, diagonal);
             }
-        pp_call_v(0x800D0BA0u, "i", "carsetup", 1, pp_ai(car));
-        pp_call_v(0x800CF374u, "i", "init_road", 1, pp_ai(car));
-        pp_call_v(0x800D0810u, "i", "init_collision", 1, pp_ai(car));
+        carsetup(car);
+        init_road(car);
+        init_collision(car);
         pp_st_u8(car + 1600 /*Car.x1600*/, 0);
         pp_st_s16(0x80152818u + (u32)pp_ld_s16(car + 1990 /*Car.index1990*/) * 952u + 902 /*Player952.x902*/, 800);
         pp_st_u8(0x80152818u + (u32)pp_ld_s16(car + 1990 /*Car.index1990*/) * 952u + 928 /*Player952.x928*/, 0);

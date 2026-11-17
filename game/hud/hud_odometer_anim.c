@@ -8,6 +8,7 @@
  * ROM: 0x80106D94 (1604 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_hud_odometer_anim(u32 blt);
 
@@ -38,7 +39,7 @@ s32 pp_hud_odometer_anim(u32 blt)
                 if (pp_ld_s8(blt + 26 /*Blit.Hide*/) != 1)
                     {
                         pp_st_s8(blt + 26 /*Blit.Hide*/, 1);
-                        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+                        UpdateBlit(blt);
                     }
                 return 1;
             }
@@ -46,7 +47,7 @@ s32 pp_hud_odometer_anim(u32 blt)
         if (hide != pp_ld_s8(blt + 26 /*Blit.Hide*/))
             {
                 pp_st_s8(blt + 26 /*Blit.Hide*/, (s8)hide);
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+                UpdateBlit(blt);
             }
         hide = pp_ld_s8(blt + 26 /*Blit.Hide*/);
         if (hide)
@@ -100,7 +101,7 @@ s32 pp_hud_odometer_anim(u32 blt)
             }
         pp_st_s16(blt + 34 /*Blit.Right*/, (s16)(pp_ld_s16(blt + 32 /*Blit.Left*/) + pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2) - 1));
         pp_st_s16(blt + 30 /*Blit.Bot*/, (s16)(pp_ld_s16(blt + 28 /*Blit.Top*/) + pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2) - 1));
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+        UpdateBlit(blt);
         return 1;
     }
 }

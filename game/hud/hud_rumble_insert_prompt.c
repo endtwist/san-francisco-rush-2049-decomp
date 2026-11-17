@@ -8,6 +8,7 @@
  * ROM: 0x80106874 (712 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_hud_rumble_insert_prompt(s32 arg0);
 
@@ -32,10 +33,10 @@ s32 pp_hud_rumble_insert_prompt(s32 arg0)
         s32 var_v1;
         u32 temp_s0;
         u32 temp_t0;
-        (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-        (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
-        temp_v0 = (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 904 * 1u)), pp_ai((u32)-1));
+        rom_osRecvMesg(0x801461D0u, 0, 1);
+        text_font_set(11);
+        rom_osSendMesg(0x801461D0u, 0, 0);
+        temp_v0 = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 904 * 1u), -1);
         var_s5 = temp_v0;
         if ((s16)pp_ld_u16(0x80151AD0u) >= 3)
             {
@@ -52,13 +53,13 @@ s32 pp_hud_rumble_insert_prompt(s32 arg0)
             }
         if (var_v1 + 8 < temp_v0)
             {
-                (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-                (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(12));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
-                var_s5 = (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 904 * 1u)), pp_ai((u32)-1));
+                rom_osRecvMesg(0x801461D0u, 0, 1);
+                text_font_set(12);
+                rom_osSendMesg(0x801461D0u, 0, 0);
+                var_s5 = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 904 * 1u), -1);
             }
         var_t4 = (s16)pp_ld_u16(0x80151AD0u);
-        temp_s4 = (s32)pp_call_i(0x800B3F50u, "", "text_line_height", 0);
+        temp_s4 = text_line_height();
         var_s1 = 0;
         if (var_t4 > 0)
             {
@@ -76,9 +77,9 @@ s32 pp_hud_rumble_insert_prompt(s32 arg0)
                                         temp_t2 = pp_div_s32(var_s5, 2);
                                         temp_s0 = (u32)temp_v1 * 1u + 0x80116198u;
                                         temp_t3 = pp_div_s32(temp_s4, 2);
-                                        temp_v0_3 = (s32)pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai((u32)(temp_v0_2 - temp_t2 - 8)), pp_ai((u32)(temp_t1 - temp_t3 - 4)), pp_ai((u32)(temp_t2 + temp_v0_2 + 8)), pp_ai((u32)(temp_t3 + temp_t1 + 4)), pp_ai(255), pp_ai(0), pp_ai((u32)var_s1), pp_ai(1));
+                                        temp_v0_3 = ui_box_create(temp_v0_2 - temp_t2 - 8, temp_t1 - temp_t3 - 4, temp_t2 + temp_v0_2 + 8, temp_t3 + temp_t1 + 4, 255, 0, var_s1, 1);
                                         pp_st_s32(var_s2, temp_v0_3);
-                                        pp_call_v(0x800DC794u, "iii", "ui_box_text_pair_set", 3, pp_ai((u32)temp_v0_3), pp_ai(temp_s0), pp_ai(temp_s0 + 4 * 1u));
+                                        ui_box_text_pair_set(temp_v0_3, temp_s0, temp_s0 + 4 * 1u);
                                         goto block_16;
                                     }
                             }
@@ -87,7 +88,7 @@ s32 pp_hud_rumble_insert_prompt(s32 arg0)
                                 temp_a0 = pp_ld_s32(var_s2);
                                 if (temp_a0 != 0)
                                     {
-                                        pp_call_v(0x800DC720u, "i", "ui_box_release", 1, pp_ai((u32)temp_a0));
+                                        ui_box_release(temp_a0);
                                         pp_st_s32(var_s2, 0);
 block_16:
                                         var_t4 = (s16)pp_ld_u16(0x80151AD0u);
@@ -105,7 +106,7 @@ block_16:
                 if (pp_ld_s8((u32)arg0 + 26 * 1u) != 1)
                     {
                         pp_st_s8((u32)arg0 + 26 * 1u, 1);
-                        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai((u32)arg0));
+                        UpdateBlit(arg0);
                     }
                 var_v0 = 0;
             }

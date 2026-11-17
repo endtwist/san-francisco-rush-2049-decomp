@@ -11,6 +11,7 @@
  * ROM: 0x800FD7E8 (244 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_player_record_activate(u32 arg0, s32 arg1);
 
@@ -45,7 +46,7 @@ void pp_player_record_activate(u32 arg0, s32 arg1)
         e = 0x80156958u + arg0 * 8u;
         pp_st_f32(r + 16 /*.unk10*/, pp_ld_f32(e + 0 /*.unk0*/));
         pp_st_f32(r + 20 /*.unk14*/, pp_ld_f32(e + 4 /*.unk4*/));
-        pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)(s32)(arg0 & 255)), pp_ai(1));
+        player_state_set((s32)(arg0 & 255), 1);
     }
 }
 

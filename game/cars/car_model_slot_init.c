@@ -14,6 +14,7 @@
  * ROM: 0x800BB02C (276 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_model_slot_init(s32 index, s32 kind, u32 data);
 
@@ -30,7 +31,7 @@ void pp_car_model_slot_init(s32 index, s32 kind, u32 data)
                 pp_st_u32(0x8013FEE0u + (u32)index * 24u + 20 /*Slot24.data*/, data);
             }
         else
-            if (pp_call_i(0x800BAF98u, "i", "heap_free_bytes", 1, pp_ai(0)) < 512)
+            if (heap_free_bytes(0) < 512)
                 {
                     for (i = 0; i < index; i++)
                         {
@@ -49,7 +50,7 @@ void pp_car_model_slot_init(s32 index, s32 kind, u32 data)
                 }
             else
                 {
-                    pp_st_u32(0x8013FEE0u + (u32)index * 24u + 20 /*Slot24.data*/, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(512)));
+                    pp_st_u32(0x8013FEE0u + (u32)index * 24u + 20 /*Slot24.data*/, heap_alloc(0, 512));
                 }
     }
 }

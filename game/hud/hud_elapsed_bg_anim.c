@@ -8,6 +8,7 @@
  * ROM: 0x801073D8 (580 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_hud_elapsed_bg_anim(u32 pad);
 
@@ -22,7 +23,7 @@ s32 pp_hud_elapsed_bg_anim(u32 pad)
         if (disabled != pp_ld_s8(pad + 26 /*.disabled*/))
             {
                 pp_st_s8(pad + 26 /*.disabled*/, (s8)disabled);
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(pad));
+                UpdateBlit(pad);
             }
         if (pp_ld_s8(pad + 26 /*.disabled*/))
             {
@@ -33,31 +34,31 @@ s32 pp_hud_elapsed_bg_anim(u32 pad)
         if (disabled != pp_ld_s8(pad + 26 /*.disabled*/))
             {
                 pp_st_s8(pad + 26 /*.disabled*/, (s8)disabled);
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(pad));
+                UpdateBlit(pad);
             }
         if (pp_ld_s8(pad + 26 /*.disabled*/))
             return 1;
         if (pp_ld_s16(0x80151AD0u) == 1)
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-                (s8)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(1));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+                rom_osRecvMesg(0x801461D0u, 0, 1);
+                text_font_set(1);
+                rom_osSendMesg(0x801461D0u, 0, 0);
             }
         else
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-                (s8)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(2));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+                rom_osRecvMesg(0x801461D0u, 0, 1);
+                text_font_set(2);
+                rom_osSendMesg(0x801461D0u, 0, 0);
             }
-        width56 = (s32)pp_call_i(0x800BDDFCu, "i", "font_char_width", 1, pp_ai(56)) + 1;
-        old = (s8)pp_call_i(0x800B41C0u, "i", "text_spacing_set", 1, pp_ai(0));
-        width58 = (s32)pp_call_i(0x800BDDFCu, "i", "font_char_width", 1, pp_ai(58)) + 1;
-        (s8)pp_call_i(0x800B41C0u, "i", "text_spacing_set", 1, pp_ai((u32)old));
+        width56 = font_char_width(56) + 1;
+        old = (s8)text_spacing_set(0);
+        width58 = font_char_width(58) + 1;
+        text_spacing_set(old);
         pp_st_s16(pad + 14 /*.x*/, (s16)(pp_ld_s32(0x80115C88u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 8u + 0 /*Position8.x*/) - pp_div_s32(width56 * 7 + width58 * 2, 2)));
         pp_st_s16(pad + 16 /*.y*/, (s16)(pp_ld_s32(0x80115C88u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 8u + 4 /*Position8.y*/) - 1));
         pp_st_u16(pad + 18 /*.half18*/, 100);
         pp_st_u8(pad + 24 /*.status*/, pp_ld_u8(0x80116187u));
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(pad));
+        UpdateBlit(pad);
         return 1;
     }
 }

@@ -10,6 +10,7 @@
  * ROM: 0x8001B9F8 (960 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 
@@ -24,7 +25,7 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
                 ++time;
             }
         pp_st_u32(_fp + 0, time);
-        pp_call_v(0x8001E930u, "i", "sndConvertMs", 1, pp_ai(_fp + 0));
+        sndConvertMs(_fp + 0);
         switch ((s32)vGroup)
             {
                 case 255:

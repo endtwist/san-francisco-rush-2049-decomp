@@ -16,6 +16,7 @@
  * ROM: 0x800AB7D8 (896 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_venue_object_node_activate(u32 node);
 static void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category);
@@ -41,7 +42,7 @@ void pp_venue_object_node_activate(u32 node)
             }
         if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 2)
             {
-                animation = pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
+                animation = effect_node_alloc();
                 if (animation)
                     {
                         pp_st_s16(animation + 4 /*Animation24.state*/, 0);
@@ -61,7 +62,7 @@ void pp_venue_object_node_activate(u32 node)
                 else
                     {
                         pp_copy(_fp + 0, 0x80118DFCu, 12u);
-                        pp_call_v(0x800AB750u, "iiii", "movcoll_body_set", 4, pp_ai((u32)(s32)pp_ld_s8(node + 101 /*Node.index*/)), pp_ai(_fp + 0), pp_ai(node + 68 /*Node.xform*/), pp_ai(node + 20 /*Node.matrix*/));
+                        movcoll_body_set((s32)pp_ld_s8(node + 101 /*Node.index*/), _fp + 0, node + 68 /*Node.xform*/, node + 20 /*Node.matrix*/);
                     }
             }
     }
@@ -110,7 +111,7 @@ void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
                     {
                         pp_st_s8(node + 101 /*Node.index*/, (s8)({ u32 _t2 = 0x80150F80u; s32 _o = pp_ld_s32(_t2); s32 _n = _o + 1; pp_st_s32(_t2, _n); _o; }));
                         matrix = pp_ld_u32(0x80150F38u) + (u32)pp_ld_s8(node + 101 /*Node.index*/) * 64u;
-                        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(matrix + 4 /*Matrix64.matrix*/));
+                        mat3_copy(0x8011418Cu, matrix + 4 /*Matrix64.matrix*/);
                         for (index = 0; index < 3; index++)
                             {
                                 pp_st_f32(matrix + 52 /*Matrix64.velocity*/ + (u32)index * 4u, 0.0f);

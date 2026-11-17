@@ -6,6 +6,7 @@
  * ROM: 0x8008A644 (96 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ui_prim_depth_set(u16 arg0);
 
@@ -24,7 +25,7 @@ void pp_ui_prim_depth_set(u16 arg0)
                 pp_st_s32((u32)(temp_v1 + 4), (s32)(((arg0 & (u32)65535) << 16) | 0));
                 pp_st_s16(0x8012E67Au, (s16)arg0);
             }
-        pp_call_v(0x800878E0u, "i", "ui_draw_flags_set", 1, pp_ai(16));
+        ui_draw_flags_set(16);
     }
 }
 

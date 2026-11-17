@@ -8,6 +8,7 @@
  * ROM: 0x80108DA8 (408 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_AnimateRadar(u32 node);
 
@@ -23,7 +24,7 @@ s32 pp_AnimateRadar(u32 node)
                 if (pp_ld_s8(node + 26 /*MenuNode.hidden*/) != 1)
                     {
                         pp_st_s8(node + 26 /*MenuNode.hidden*/, 1);
-                        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(node));
+                        UpdateBlit(node);
                     }
                 return pp_ld_s8(node + 26 /*MenuNode.hidden*/);
             }
@@ -35,7 +36,7 @@ s32 pp_AnimateRadar(u32 node)
         if (hidden != pp_ld_s8(node + 26 /*MenuNode.hidden*/))
             {
                 pp_st_s8(node + 26 /*MenuNode.hidden*/, (s8)hidden);
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(node));
+                UpdateBlit(node);
             }
         if (pp_ld_s8(node + 26 /*MenuNode.hidden*/) != 0)
             {
@@ -45,10 +46,10 @@ s32 pp_AnimateRadar(u32 node)
         pp_st_s16(node + 16 /*MenuNode.y*/, (s16)pp_ld_s32(0x80116028u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)index * 8u + 4 /*.y*/));
         if (pp_ld_s16(0x80151AD0u) >= 2)
             {
-                pp_call_v(0x800EF5B0u, "iii", "RenameBlit", 3, pp_ai(node), pp_ai(0x80120E34u), pp_ai(0));
+                RenameBlit(node, 0x80120E34u, 0);
                 pp_st_s8(node + 24 /*MenuNode.alpha*/, 96);
             }
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(node));
+        UpdateBlit(node);
         pp_st_s32(0x8011617Cu, pp_ld_s16(node + 20 /*MenuNode.w*/));
         pp_st_s32(0x80116180u, pp_ld_s16(node + 22 /*MenuNode.h*/));
         return 1;

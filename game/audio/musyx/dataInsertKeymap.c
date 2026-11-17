@@ -11,6 +11,7 @@
  * ROM: 0x80015720 (440 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_dataInsertKeymap(u16 id, u32 payload);
 
@@ -19,7 +20,7 @@ s32 pp_dataInsertKeymap(u16 id, u32 payload)
     {
         s32 i;
         s32 j;
-        pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+        hwDisableIrq();
         for (i = 0; i < pp_ld_s32(0x8003C610u) && pp_ld_u16(0x8003C618u + (u32)i * 8u + 4 /*.id*/) < id; i++)
             {
             }
@@ -37,14 +38,14 @@ s32 pp_dataInsertKeymap(u16 id, u32 payload)
                             }
                         else
                             {
-                                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                                hwEnableIrq();
                                 return 0;
                             }
                     }
                 else
                     {
                         pp_st_u16(0x8003C618u + (u32)i * 8u + 6 /*.references*/, (u16)(pp_ld_u16(0x8003C618u + (u32)i * 8u + 6 /*.references*/) + 1));
-                        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                        hwEnableIrq();
                         return 0;
                     }
             }
@@ -56,14 +57,14 @@ s32 pp_dataInsertKeymap(u16 id, u32 payload)
                     }
                 else
                     {
-                        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                        hwEnableIrq();
                         return 0;
                     }
             }
         pp_st_u32(0x8003C618u + (u32)i * 8u + 0 /*.payload*/, payload);
         pp_st_u16(0x8003C618u + (u32)i * 8u + 4 /*.id*/, id);
         pp_st_u16(0x8003C618u + (u32)i * 8u + 6 /*.references*/, 1);
-        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+        hwEnableIrq();
         return 1;
     }
 }

@@ -18,6 +18,7 @@
  * ROM: 0x800BB140 (1372 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_slots_shuffle_load(s32 force);
 
@@ -59,15 +60,15 @@ void pp_car_slots_shuffle_load(s32 force)
                         pp_st_s8(selected + 2 /*Selection8.type*/, pp_ld_s8(0x80111604u + pp_ld_u8(selected + 1 /*Selection8.model*/) * 1u));
                         pp_st_s8(selected + 3 /*Selection8.tune*/, pp_ld_s8(0x80111648u + pp_ld_u8(selected + 1 /*Selection8.model*/) * 1u));
                         pp_st_s8(selected + 4 /*Selection8.variant*/, pp_ld_s8(0x8011168Cu + pp_ld_u8(selected + 1 /*Selection8.model*/) * 1u));
-                        available = pp_call_i(0x800BAF98u, "i", "heap_free_bytes", 1, pp_ai(0));
+                        available = heap_free_bytes(0);
                         scan = 0;
                         if (available < pp_ld_u32(archive + 352 /*Archive404.bytes*/ + pp_ld_u8(selected + 1 /*Selection8.model*/) * 4u) + 512)
                             {
                                 do
                                     {
-                                        if ((s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai((u32)(pp_ld_u8(selected + 1 /*Selection8.model*/) + 88)), pp_ai((u32)-1)) < 0)
+                                        if (res_slot_find(pp_ld_u8(selected + 1 /*Selection8.model*/) + 88, -1) < 0)
                                             {
-                                                available = pp_call_i(0x800BAF98u, "i", "heap_free_bytes", 1, pp_ai(0));
+                                                available = heap_free_bytes(0);
                                                 if (available >= pp_ld_u32(archive + 352 /*Archive404.bytes*/ + pp_ld_u8(selected + 1 /*Selection8.model*/) * 4u) + 512)
                                                     goto human_load;
                                             }
@@ -78,7 +79,7 @@ void pp_car_slots_shuffle_load(s32 force)
                                 scan = 0;
                                 do
                                     {
-                                        available = pp_call_i(0x800BAF98u, "i", "heap_free_bytes", 1, pp_ai(0));
+                                        available = heap_free_bytes(0);
                                         scan++;
                                         if (available >= pp_ld_u32(archive + 352 /*Archive404.bytes*/ + pp_ld_u8(selected + 1 /*Selection8.model*/) * 4u) + 512)
                                             goto human_load;
@@ -96,32 +97,32 @@ void pp_car_slots_shuffle_load(s32 force)
                                 goto human_setup;
                             }
 human_load:
-                        pp_st_s16(output, (s16)(s32)pp_call_i(0x80097798u, "iiiii", "res_request", 5, pp_ai((u32)(pp_ld_u8(selected + 1 /*Selection8.model*/) + 88)), pp_ai(1), pp_ai(0), pp_ai(0), pp_ai(0)));
+                        pp_st_s16(output, (s16)res_request(pp_ld_u8(selected + 1 /*Selection8.model*/) + 88, 1, 0, 0, 0));
                         loaded++;
 human_setup:
-                        pp_call_v(0x800BB02Cu, "iii", "car_model_slot_init", 3, pp_ai((u32)i), pp_ai((u32)(s32)pp_ld_u8(selected + 1 /*Selection8.model*/)), pp_ai(0));
+                        car_model_slot_init(i, (s32)pp_ld_u8(selected + 1 /*Selection8.model*/), 0);
                         continue;
                     }
                 if (i < 6 && pp_ld_s8(0x8014A250u + (u32)i * 2056u + 1996 /*Vehicle2056.mode*/) == 2)
                     {
-                        available = pp_call_i(0x800BAF98u, "i", "heap_free_bytes", 1, pp_ai(0));
+                        available = heap_free_bytes(0);
                         if (available < pp_ld_u32(archive + 352 /*Archive404.bytes*/ + pp_ld_u8(selected + 1 /*Selection8.model*/) * 4u) + 512)
                             {
                                 for (pp_st_u8(selected + 1 /*Selection8.model*/, 0); pp_ld_u8(selected + 1 /*Selection8.model*/) < 13; pp_st_u8(selected + 1 /*Selection8.model*/, (u8)(pp_ld_u8(selected + 1 /*Selection8.model*/) + 1)))
                                     {
-                                        available = pp_call_i(0x800BAF98u, "i", "heap_free_bytes", 1, pp_ai(0));
+                                        available = heap_free_bytes(0);
                                         if (available >= pp_ld_u32(archive + 352 /*Archive404.bytes*/ + pp_ld_u8(selected + 1 /*Selection8.model*/) * 4u) + 512)
                                             goto load;
                                     }
                                 pp_st_u8(selected + 1 /*Selection8.model*/, pp_ld_u8(all + 0 * 8u + 1 /*Selection8.model*/));
                                 pp_st_s16(output, pp_ld_s16(0x80142B08u + 0 * 2u));
-                                pp_call_v(0x800BB02Cu, "iii", "car_model_slot_init", 3, pp_ai((u32)i), pp_ai((u32)(s32)pp_ld_u8(selected + 1 /*Selection8.model*/)), pp_ai(0));
+                                car_model_slot_init(i, (s32)pp_ld_u8(selected + 1 /*Selection8.model*/), 0);
                                 continue;
                             }
 load:
-                        pp_st_s16(output, (s16)(s32)pp_call_i(0x80097798u, "iiiii", "res_request", 5, pp_ai((u32)(pp_ld_u8(selected + 1 /*Selection8.model*/) + 88)), pp_ai(1), pp_ai(0), pp_ai(0), pp_ai(0)));
+                        pp_st_s16(output, (s16)res_request(pp_ld_u8(selected + 1 /*Selection8.model*/) + 88, 1, 0, 0, 0));
                         loaded++;
-                        pp_call_v(0x800BB02Cu, "iii", "car_model_slot_init", 3, pp_ai((u32)i), pp_ai((u32)(s32)pp_ld_u8(selected + 1 /*Selection8.model*/)), pp_ai(0));
+                        car_model_slot_init(i, (s32)pp_ld_u8(selected + 1 /*Selection8.model*/), 0);
                     }
                 else
                     {

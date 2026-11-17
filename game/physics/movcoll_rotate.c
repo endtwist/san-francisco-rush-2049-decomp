@@ -14,6 +14,7 @@
  * ROM: 0x800AD650 (228 bytes)  trk_poly_mat
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2);
 static void pp_trk_poly_mat(u32 p, u32 o);
@@ -38,8 +39,8 @@ void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2)
                     {
                         count++;
                         pp_trk_poly_mat(item + 4 /*Item.rot*/, _fp + 36);
-                        pp_call_v(0x800BF780u, "iii", "mat3_mul", 3, pp_ai(m1), pp_ai(_fp + 36), pp_ai(_fp + 72));
-                        pp_call_v(0x800BF780u, "iii", "mat3_mul", 3, pp_ai(m2), pp_ai(_fp + 72), pp_ai(_fp + 36));
+                        mat3_mul(m1, _fp + 36, _fp + 72);
+                        mat3_mul(m2, _fp + 72, _fp + 36);
                         out = pp_ld_u32(0x801497F8u) + pp_ld_u16(item + 2 /*Item.matrix*/) * 24u + 4 /*OutMatrix.rot*/;
                         pp_st_s16(out + 0 * 2u, pp_f2i_s16(pp_ld_f32(_fp + 36 + 0 * 12u + 0 * 4u) * 16384.0f));
                         pp_st_s16(out + 1 * 2u, pp_f2i_s16(pp_ld_f32(_fp + 36 + 0 * 12u + 1 * 4u) * 16384.0f));
@@ -56,8 +57,8 @@ void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2)
                         pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u) - pp_ld_f32(origin + 0 * 4u));
                         pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 12 + 1 * 4u) - pp_ld_f32(origin + 1 * 4u));
                         pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u) - pp_ld_f32(origin + 2 * 4u));
-                        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 24), pp_ai(_fp + 12), pp_ai(m1));
-                        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 12), pp_ai(_fp + 24), pp_ai(m2));
+                        vec3_mul_mat3(_fp + 24, _fp + 12, m1);
+                        vec3_mul_mat3(_fp + 12, _fp + 24, m2);
                         {
                             pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 24 + 0 * 4u) + pp_ld_f32(origin + 0 * 4u));
                             pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(_fp + 24 + 1 * 4u) + pp_ld_f32(origin + 1 * 4u));

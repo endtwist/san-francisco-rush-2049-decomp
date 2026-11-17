@@ -11,6 +11,7 @@
  * ROM: 0x800CD6E0 (104 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_pak_block_checksum(u32 data, u32 size);
 void pp_profile_circuit_commit(u32 handle, u8 kind);
@@ -67,7 +68,7 @@ void pp_profile_circuit_commit(u32 handle, u8 kind)
     {
         u32 record = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + (u32)(kind * 28) * 1u + 1668 * 1u;
         pp_st_u32(record, pp_pak_block_checksum(record + 4 * 1u, 24));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(record), pp_ai(28));
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record, 28);
     }
 }
 

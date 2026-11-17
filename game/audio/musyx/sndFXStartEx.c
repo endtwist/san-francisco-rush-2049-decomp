@@ -8,6 +8,7 @@
  * ROM: 0x80020174 (92 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_sndFXStartEx(u16 item, u8 channel, u8 value);
 
@@ -18,9 +19,9 @@ s32 pp_sndFXStartEx(u16 item, u8 channel, u8 value)
         result = -1;
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
-                result = (s32)pp_call_i(0x8001B1D0u, "iii", "synthFXStart", 3, pp_ai(item), pp_ai(channel), pp_ai(value));
-                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                hwDisableIrq();
+                result = synthFXStart(item, channel, value);
+                hwEnableIrq();
             }
         return result;
     }

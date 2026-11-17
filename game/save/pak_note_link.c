@@ -8,6 +8,7 @@
  * ROM: 0x800A2D0C (56 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_pak_note_link(s32 arg0, u32 arg1);
 
@@ -19,7 +20,7 @@ void pp_pak_note_link(s32 arg0, u32 arg1)
             {
             }
         temp_a0 = (u32)(pp_ld_u8((u32)pp_ld_s32(arg1) + 16 * 1u) * 16) * 1u + 0x80144D60u;
-        pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(temp_a0), pp_ai(arg1), pp_ai(pp_ld_u32(temp_a0 + 8 * 1u)));
+        list_insert_before(temp_a0, arg1, pp_ld_u32(temp_a0 + 8 * 1u));
     }
 }
 

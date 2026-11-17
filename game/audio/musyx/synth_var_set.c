@@ -9,6 +9,7 @@
  * ROM: 0x80023B50 (140 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_synth_var_set(u32 voice, u8 isController, u8 index, s16 value);
 
@@ -17,7 +18,7 @@ void pp_synth_var_set(u32 voice, u8 isController, u8 index, s16 value)
     {
         if (isController)
             {
-                pp_call_v(0x8002165Cu, "iii", "inpSetExCtrl", 3, pp_ai(voice), pp_ai(index), pp_ai((u32)value));
+                inpSetExCtrl(voice, index, value);
             }
         else
             {

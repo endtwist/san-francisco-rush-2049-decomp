@@ -5,10 +5,11 @@
  * ROM: 0x800205E4 (44 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_snd_pre_nmi(void)
 {
-    pp_call_v(0x80014D1Cu, "", "hw_ai_halt", 0);
+    hw_ai_halt();
 }
 
 PPRet pp_thunk_snd_pre_nmi(const PPArg *a)

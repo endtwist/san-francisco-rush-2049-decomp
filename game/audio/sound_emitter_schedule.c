@@ -19,6 +19,7 @@
  * ROM: 0x800988D8 (380 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_sound_emitter_schedule(void);
 
@@ -66,12 +67,12 @@ void pp_sound_emitter_schedule(void)
                                         goto block_10;
                                     }
 block_10:
-                                temp_v0 = (s32)pp_call_i(0x80091BA8u, "i", "snd_handle_lookup", 1, pp_ai((u32)temp_a0));
+                                temp_v0 = snd_handle_lookup(temp_a0);
                                 if (temp_v0 != 0)
                                     {
-                                        if (pp_ld_s32((u32)temp_v0 + 16 * 1u) == 2 && pp_ld_u8((u32)temp_v0 + 26 * 1u) == 0 && (s32)pp_call_i(0x800987E8u, "i", "voice_is_active", 1, pp_ai((u32)pp_ld_s32((u32)temp_v0 + 60 * 1u))) == 0)
+                                        if (pp_ld_s32((u32)temp_v0 + 16 * 1u) == 2 && pp_ld_u8((u32)temp_v0 + 26 * 1u) == 0 && voice_is_active(pp_ld_s32((u32)temp_v0 + 60 * 1u)) == 0)
                                             {
-                                                pp_call_v(0x80095800u, "i", "snd_node_free", 1, pp_ai((u32)temp_v0));
+                                                snd_node_free(temp_v0);
                                                 goto block_15;
                                             }
                                     }
@@ -95,22 +96,22 @@ loop_16:
                                             }
                                         if (var_v0_2 >= 4)
                                             {
-                                                pp_call_v(0x80098874u, "i", "event_free", 1, pp_ai((u32)var_s3));
+                                                event_free(var_s3);
                                             }
                                         else
                                             {
                                                 pp_st_u8((u32)var_s3 + 24 * 1u, (u8)(var_v0_2 + 1));
-                                                temp_v0_2 = (s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai((u32)pp_ld_s32((u32)(var_s3 + var_v0_2 * 4) + 28 * 1u)), pp_ai((u32)pp_ld_s32((u32)var_s3 + 44 * 1u)), pp_ai((u32)pp_ld_s32((u32)var_s3 + 48 * 1u)), pp_ai(pp_ld_u8((u32)var_s3 + 52 * 1u)));
+                                                temp_v0_2 = snd_play(pp_ld_s32((u32)(var_s3 + var_v0_2 * 4) + 28 * 1u), pp_ld_s32((u32)var_s3 + 44 * 1u), pp_ld_s32((u32)var_s3 + 48 * 1u), pp_ld_u8((u32)var_s3 + 52 * 1u));
                                                 pp_st_s32((u32)var_s3 + 56 * 1u, temp_v0_2);
-                                                pp_st_s32((u32)(s32)pp_call_i(0x80091BA8u, "i", "snd_handle_lookup", 1, pp_ai((u32)temp_v0_2)) + 64 * 1u, var_s3);
+                                                pp_st_s32((u32)snd_handle_lookup(temp_v0_2) + 64 * 1u, var_s3);
                                             }
                                     }
                             }
                         else
                             {
 block_9:
-                                pp_call_v(0x80091C04u, "i", "snd_free", 1, pp_ai((u32)pp_ld_s32((u32)var_s3 + 56 * 1u)));
-                                pp_call_v(0x80098874u, "i", "event_free", 1, pp_ai((u32)var_s3));
+                                snd_free(pp_ld_s32((u32)var_s3 + 56 * 1u));
+                                event_free(var_s3);
                             }
                         var_s3 = temp_s5;
                     }

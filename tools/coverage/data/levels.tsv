@@ -910,8 +910,8 @@ game	0x8009D444	func_8009D444	UNPORTED	-	0	a	-	-
 game	0x8009D45C	scene_mtx_instance	V3	report:wave1	13425114	-	counter	-
 game	0x8009D708	scene_mtx_far	V3	report:wave1	1127686	-	counter	-
 game	0x8009D99C	scene_mtx_axes	V3	report:wave1	6533097	-	counter	-
-game	0x8009DC50	track_collision	V3	report:wave1	10860	-	counter	-
-game	0x8009DD18	track_collision_edge	V3	report:wave1	26535934	-	counter	-
+game	0x8009DC50	scene_chain_visible	V3	report:wave1	10860	-	counter	-
+game	0x8009DD18	scene_node_visible	V3	report:wave1	26535934	-	counter	-
 game	0x8009DD88	scene_walk	V3	report:wave1	1197889	-	counter	-
 game	0x8009E820	vec3_mul_mat3	V3	report:wave1	11269923	-	counter	-
 game	0x8009E8B4	mtx_rot_to_fixed	V3	report:wave1	226331	-	counter	-
@@ -1078,7 +1078,7 @@ game	0x800AC840	slot_deactivate	V3	report:wave1	794	-	counter	-
 game	0x800AC898	player_state_get	V3	report:wave1	9071	-	counter	-
 game	0x800AC8D4	car_part_slots_init	V3	report:wave1	386	-	counter	-
 game	0x800AC9BC	trk_grid_descend	V3	report:wave1	4772527	-	counter	-
-game	0x800ACA9C	handbrake_apply	V3	report:wave1	4772527	-	counter	-
+game	0x800ACA9C	coll_quad_find	V3	report:wave1	4772527	-	counter	-
 game	0x800ACB74	trk_seg_local	V3	report:wave1	1551856	-	counter	-
 game	0x800ACBC4	trk_lerp3	V3	report:wave1	3879640	-	counter	-
 game	0x800ACC18	fPathInterp	V3	report:wave1	775928	-	counter	-
@@ -1595,7 +1595,7 @@ game	0x800E1C30	forces2	V3	lane:physai:3	557729	-	counter	-
 game	0x800E1F80	surface_push_apply	V3	report:wave1	23	-	counter	-
 game	0x800E23A4	forces1	V3	lane:physai:2	557729	-	counter	-
 game	0x800E2A3C	replay_update_dual	UNPORTED	-	0	a	-	-
-game	0x800E2A64	object_update_full	NOMUT	report:wave1	557729	-	counter	-
+game	0x800E2A64	car_physics_pipeline	NOMUT	report:wave1	557729	-	counter	-
 game	0x800E2AC4	whatslips	V3	report:wave1	557729	-	counter	-
 game	0x800E2C70	transmission	V3	report:wave1	557729	-	counter	-
 game	0x800E2CC0	interp	UNPORTED	-	0	a	-	-

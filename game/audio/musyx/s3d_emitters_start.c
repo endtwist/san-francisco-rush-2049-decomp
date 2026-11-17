@@ -16,6 +16,7 @@
  * ROM: 0x8001DC08 (472 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_s3d_emitters_start(void);
 
@@ -54,7 +55,7 @@ void pp_s3d_emitters_start(void)
                                             pp_st_u16(pp_ld_u32(entry + 24 /*SpatialEntry.emitter*/) + 62 /*Emitter.counter*/, 0);
                                     }
                                 state = pp_ld_u32(entry + 24 /*SpatialEntry.emitter*/);
-                                pp_st_u32(state + 52 /*Emitter.handle*/, pp_call_i(0x8001B1D0u, "iii", "synthFXStart", 3, pp_ai(pp_ld_u16(state + 60 /*Emitter.identifier*/)), pp_ai(127), pp_ai(64)));
+                                pp_st_u32(state + 52 /*Emitter.handle*/, synthFXStart(pp_ld_u16(state + 60 /*Emitter.identifier*/), 127, 64));
                                 if (pp_ld_u32(state + 52 /*Emitter.handle*/) == 4294967295u)
                                     {
                                         if (!(pp_ld_u32(state + 8 /*Emitter.flags*/) & 2))
@@ -67,7 +68,7 @@ void pp_s3d_emitters_start(void)
                                     {
                                         pp_st_f32(state + 64 /*Emitter.fade*/, 0.0f);
                                         pp_st_u32(state + 8 /*Emitter.flags*/, pp_ld_u32(state + 8 /*Emitter.flags*/) | 1048576);
-                                        pp_call_v(0x8001CCDCu, "ifffff", "s3d_fx_params_set", 6, pp_ai(state), pp_af(pp_ld_f32(entry + 4 /*SpatialEntry.volume*/)), pp_af(pp_ld_f32(entry + 8 /*SpatialEntry.pan*/)), pp_af(pp_ld_f32(entry + 12 /*SpatialEntry.span*/)), pp_af(pp_ld_f32(entry + 16 /*SpatialEntry.send*/)), pp_af(pp_ld_f32(entry + 20 /*SpatialEntry.pitch*/)));
+                                        s3d_fx_params_set(state, pp_ld_f32(entry + 4 /*SpatialEntry.volume*/), pp_ld_f32(entry + 8 /*SpatialEntry.pan*/), pp_ld_f32(entry + 12 /*SpatialEntry.span*/), pp_ld_f32(entry + 16 /*SpatialEntry.send*/), pp_ld_f32(entry + 20 /*SpatialEntry.pitch*/));
                                         pp_st_u32(state + 8 /*Emitter.flags*/, pp_ld_u32(state + 8 /*Emitter.flags*/) & ~131072u);
                                         if (pp_ld_u32(group + 8 /*SpatialGroup.active*/) != 0)
                                             pp_st_u32(group + 8 /*SpatialGroup.active*/, pp_ld_u32(pp_ld_u32(group + 8 /*SpatialGroup.active*/) + 0 /*SpatialEntry.next*/));

@@ -22,6 +22,7 @@
  * ROM: 0x800C6AA0 (1564 bytes)
  */
 #include "physics/physai.h"
+#include "rom_calls.h"
 
 static f32 rom_floor(f32 f)
 {
@@ -48,8 +49,7 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
     u32 car = LDUW(s_car);
     u32 c4 = car + 4 * (u32)LDW(s_wheel);           /* t0 (sp+0x74): car + 4*wheel */
     STW(s_pos, (s32)pos_in);
-    u32 cell = pp_call_i(0x800ACA9Cu, "iiii", "grid_cell", 4, pp_ai(LDUW(c4 + 0x3A0)),
-                         pp_ai((u32)(s32)(s16)pp_f2i_s32(x)), pp_ai((u32)(s32)(s16)pp_f2i_s32(z)), pp_ai(cslot));
+    u32 cell = coll_quad_find(LDUW(c4 + 0x3A0), (s32)(s16)pp_f2i_s32(x), (s32)(s16)pp_f2i_s32(z), cslot);
     u32 c2;                                          /* sp+0x70: car + 2*wheel, for the per-wheel u16 fields */
     if (cell == 0) {
         c2 = LDUW(s_car) + 2 * (u32)LDW(s_wheel);
@@ -66,7 +66,7 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
     u32 src = LDUW(0x80152460u) + t;
     c2 = LDUW(s_car) + 2 * (u32)LDW(s_wheel);
     u32 n = LDUB(src);
-    pp_call_v(0x800ADCE0u, "iiii", "trk_polylist_decode", 4, pp_ai(src + 1), pp_ai(n), pp_ai(list), pp_ai(LDUH(c2 + 0x5A0)));
+    trk_polylist_decode(src + 1, n, list, LDUH(c2 + 0x5A0));
     for (u32 i = 0; i < n; i++) {
         u32 face = LDUW(0x801497F8u) + (u32)LDUH(list + 2 * i) * 24u;
         u32 ty = LDUH(face) & 15;
@@ -75,8 +75,7 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
         STF(dep, b);
         STW(ctr, (s32)i);
         STW(s_out, (s32)out);
-        s16 hit = (s16)pp_call_i(0x800C3AD0u, "iiiiiiif", "trk_poly_test", 8, pp_ai(face), pp_ai(LDUW(s_pos)), pp_ai(0),
-                                 pp_ai(pt), pp_ai(dep), pp_ai(idxp), pp_ai(b2), pp_af(-5.0f));
+        s16 hit = (s16)trk_poly_test(face, LDUW(s_pos), 0, pt, dep, idxp, b2, -5.0f);
         i = (u32)LDW(ctr);           /* the ROM reloads the counter and out from the frame */
         out = LDUW(s_out);
         if (hit == 0)
@@ -89,7 +88,7 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
             STF(out + 4, LDF(pt + 4));
             STF(out + 8, LDF(pt + 8));
             STW(ctr, (s32)i);
-            pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(b2), pp_ai(LDUW(s_basis)));
+            mat3_copy(b2, LDUW(s_basis));
             i = (u32)LDW(ctr);
             pp_st_u16(c2 + 0x5A0, LDUH(list + 2 * i));
         }
@@ -103,14 +102,12 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
         pp_st_u32(car + 0x648, best);
     car = LDUW(s_car);
     if (LDUH(best) & 0x2000) {
-        pp_call_v(0x800AD128u, "iiiiif", "trk_road_tube", 6, pp_ai(best), pp_ai(LDUH(bidx)), pp_ai(LDUW(s_pos)), pp_ai(out),
-                  pp_ai(LDUW(s_basis)), pp_af(250.0f));
+        trk_road_tube(best, LDUH(bidx), LDUW(s_pos), out, LDUW(s_basis), 250.0f);
         car = LDUW(s_car);
         if (LDF(out + 4) < -5.0f)
             goto miss;
     } else if (LDUH(best) & 0x1000) {
-        pp_call_v(0x800ACC18u, "iiiii", "fPathInterp", 5, pp_ai(best), pp_ai(LDUH(bidx)), pp_ai(LDUW(s_pos)), pp_ai(out),
-                  pp_ai(LDUW(s_basis)));
+        fPathInterp(best, LDUH(bidx), LDUW(s_pos), out, LDUW(s_basis));
         car = LDUW(s_car);
     }
     u32 code = LDUW(s_code);
@@ -139,10 +136,10 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
                 STB(car + 0x640, 1);
             } else if (s == 7) {
                 STB(car + 0x6CD, 1);
-                pp_call_v(0x800C54F0u, "ii", "car_respawn_start", 2, pp_ai((u32)(s32)slot), pp_ai(1));
+                car_respawn_start((s32)slot, 1);
             } else {
                 STB(car + 0x6CD, 1);
-                pp_call_v(0x800C54F0u, "ii", "car_respawn_start", 2, pp_ai((u32)(s32)slot), pp_ai(1));
+                car_respawn_start((s32)slot, 1);
                 if (LDB(0x8010FFC0u) != 0)
                     pp_call_v(0x80092360u, "iiii", "snd_play", 4, pp_ai(0x15), pp_ai(0), pp_ai(1), pp_ai(2));
             }
@@ -159,6 +156,6 @@ miss:
         STF(out + 0, LDF(pos + 0));
         STF(out + 4, LDF(pos + 4) - -200.0f);
         STF(out + 8, LDF(pos + 8));
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(LDUW(s_basis)));
+        mat3_copy(0x8011418Cu, LDUW(s_basis));
     }
 }

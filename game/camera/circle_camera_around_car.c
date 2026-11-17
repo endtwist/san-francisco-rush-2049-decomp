@@ -7,6 +7,7 @@
  * ROM: 0x800E9E2C (732 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_circle_camera_around_car(u32 object, u32 carpos, u32 matrix);
 
@@ -26,11 +27,11 @@ void pp_circle_camera_around_car(u32 object, u32 carpos, u32 matrix)
             ang = ((f32)pp_rem_u32(pp_f2i_u32(pp_ld_f32(0x80110668u + (u32)pp_ld_s8(object + 859 /*.car*/) * 4u) * 1.0e3f), 6000) * (1.0f / (f32)6000)) * 6.2831855f;
         else
             ang = ((f32)pp_rem_u32(pp_f2i_u32(pp_ld_f32(0x801543CCu) * 1.0e3f), 6000) * (1.0f / (f32)6000)) * 6.2831855f;
-        pp_st_f32(_fp + 0 + 0 * 4u, pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(ang)) * 15.0f);
+        pp_st_f32(_fp + 0 + 0 * 4u, rom_cosf(ang) * 15.0f);
         pp_st_f32(_fp + 0 + 1 * 4u, 1.0e1f);
-        pp_st_f32(_fp + 0 + 2 * 4u, pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(ang)) * 15.0f);
+        pp_st_f32(_fp + 0 + 2 * 4u, rom_sinf(ang) * 15.0f);
         pp_st_f32(0x80152720u + (u32)slot * 4u, 0.0f);
-        pp_call_v(0x800E8D50u, "iiii", "cam_view_follow", 4, pp_ai(object), pp_ai(carpos), pp_ai(matrix), pp_ai(_fp + 0));
+        cam_view_follow(object, carpos, matrix, _fp + 0);
     }
 }
 

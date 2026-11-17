@@ -10,6 +10,7 @@
  * ROM: 0x800E8CB8 (152 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat);
 
@@ -18,7 +19,7 @@ void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat)
 {
     PP_FRAME(_fp, 40);
     {
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(mat), pp_ai(_fp + 0));
+        mat3_copy(mat, _fp + 0);
         if (pp_ld_s8(0x801613ABu) != 0)
             {
                 pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(0x801106C0u + (u32)pp_ld_s8(0x801613ABu) * 4u));
@@ -27,7 +28,7 @@ void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat)
             }
         if (pp_ld_s32(car + 244 * 1u) >= 0)
             {
-                pp_call_v(0x8008D6FCu, "iii", "scene_node_pose_set", 3, pp_ai((u32)(s16)pp_ld_s32(car + 244 * 1u)), pp_ai(vel), pp_ai(_fp + 0));
+                scene_node_pose_set((s16)pp_ld_s32(car + 244 * 1u), vel, _fp + 0);
             }
     }
 }

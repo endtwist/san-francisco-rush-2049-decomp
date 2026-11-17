@@ -16,6 +16,7 @@
  * ROM: 0x80095FD8 (244 bytes)  heap_free
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_heap_find(u32 arg0);
 static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
@@ -91,7 +92,7 @@ void pp_heap_free(u32 address, s32 tag)
         u32 prev;
         heap = pp_heap_find(address);
         block = pp_heap_block_find(heap, address, tag);
-        pp_call_v(0x80095EC0u, "ii", "heap_poison", 2, pp_ai(block + 32 * 1u), pp_ai(pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u)));
+        heap_poison(block + 32 * 1u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u));
         if (pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u))
             pp_st_u32(pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u), 0);
         next = pp_ld_u32(block + 4 /*Block.next*/);
@@ -103,7 +104,7 @@ void pp_heap_free(u32 address, s32 tag)
                 else
                     pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, block);
                 pp_st_u32(block + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(next + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                pp_call_v(0x80095EC0u, "ii", "heap_poison", 2, pp_ai(next), pp_ai(32));
+                heap_poison(next, 32);
             }
         prev = pp_ld_u32(block + 8 /*Block.pad8*/ + 0 * 4u);
         pp_st_u32(block + 8 /*Block.pad8*/ + 2 * 4u, 0);
@@ -118,7 +119,7 @@ void pp_heap_free(u32 address, s32 tag)
                 else
                     pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, prev);
                 pp_st_u32(prev + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(prev + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                pp_call_v(0x80095EC0u, "ii", "heap_poison", 2, pp_ai(block), pp_ai(32));
+                heap_poison(block, 32);
             }
     }
 }
@@ -126,9 +127,9 @@ void pp_heap_free(u32 address, s32 tag)
 void pp_heap_free_locked_tail(u32 address)
 {
     {
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80152770u, 0, 1);
         pp_heap_free(address, 0);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80152770u, 0, 0);
     }
 }
 

@@ -7,6 +7,7 @@
  * ROM: 0x800B71D4 (396 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_text_draw(s16 x, s16 y, u32 object);
 
@@ -15,27 +16,27 @@ void pp_text_draw(s16 x, s16 y, u32 object)
     {
         if (pp_ld_s32(0x80118E20u) == 1)
             {
-                x = (s16)((u32)x - (pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(object), pp_ai((u32)-1)) >> 1));
+                x = (s16)((u32)x - ((u32)text_width(object, -1) >> 1));
             }
         else
             if (pp_ld_s32(0x80118E20u) == 2)
                 {
-                    x = (s16)((u32)x - pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(object), pp_ai((u32)-1)));
+                    x = (s16)((u32)x - (u32)text_width(object, -1));
                 }
         if (pp_ld_s32(0x80118E24u) == 1)
             {
-                y = (s16)(y - pp_div_s32((s16)pp_call_i(0x800B7128u, "", "object_bytes23_sum", 0), 2));
+                y = (s16)(y - pp_div_s32((s16)object_bytes23_sum(), 2));
             }
         else
             if (pp_ld_s32(0x80118E24u) == 4)
                 {
-                    y = (s16)(y - (s16)pp_call_i(0x800B7128u, "", "object_bytes23_sum", 0));
+                    y = (s16)(y - (s16)object_bytes23_sum());
                 }
         if (x != -32768)
             pp_st_s16(0x80149D92u, x);
         if (y != -32768)
             pp_st_s16(0x80149D9Eu, y);
-        pp_call_v(0x800B6BECu, "ii", "text_draw_string", 2, pp_ai(object), pp_ai((u32)-1));
+        text_draw_string(object, -1);
     }
 }
 

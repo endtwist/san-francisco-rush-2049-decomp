@@ -8,6 +8,7 @@
  * ROM: 0x80095120 (52 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_validate_and_call(u32 arg0, u32 arg1);
 
@@ -18,7 +19,7 @@ s32 pp_validate_and_call(u32 arg0, u32 arg1)
             {
                 return -1;
             }
-        return (s32)pp_call_i(0x800950ACu, "iii", "strncmp", 3, pp_ai(arg0), pp_ai(arg1), pp_ai(15));
+        return rom_strncmp(arg0, arg1, 15);
     }
 }
 

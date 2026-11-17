@@ -5,6 +5,7 @@
  * ROM: 0x80015178 (88 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_snd_group_remove_keymaps(u32 ids);
 
@@ -15,7 +16,7 @@ void pp_snd_group_remove_keymaps(u32 ids)
         id = pp_ld_u16(ids);
         while (id != 65535)
             {
-                (s32)pp_call_i(0x800158D8u, "i", "dataRemoveKeymap", 1, pp_ai(id));
+                dataRemoveKeymap(id);
                 id = pp_ld_u16(({ u32 _o = ids; ids += 2u; ids; }));
             }
     }

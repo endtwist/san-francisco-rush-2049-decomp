@@ -19,6 +19,7 @@
  * ROM: 0x8001DDE0 (736 bytes)  s3dHandle
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_s3d_emitter_shutdown(u32 state);
 static void pp_s3d_start_lists_clear(void);
@@ -35,7 +36,7 @@ static void pp_s3d_emitter_shutdown(u32 state)
             pp_st_u32(0x8004FD50u, pp_ld_u32(state + 0 /*StateNode.next*/));
         pp_st_u32(state + 8 /*StateNode.flags08*/, pp_ld_u32(state + 8 /*StateNode.flags08*/) & 65535);
         if (pp_ld_u32(state + 52 /*StateNode.identifier34*/) != 4294967295u)
-            (s32)pp_call_i(0x8001B8C4u, "i", "synthSendKeyOff", 1, pp_ai(pp_ld_u32(state + 52 /*StateNode.identifier34*/)));
+            synthSendKeyOff(pp_ld_u32(state + 52 /*StateNode.identifier34*/));
     }
 }
 
@@ -66,7 +67,7 @@ void pp_s3dHandle(void)
                     }
                 if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 131073)
                     {
-                        pp_call_v(0x8001C860u, "iiiiii", "s3d_emitter_calc", 6, pp_ai(emitter), pp_ai(_fp + 0), pp_ai(_fp + 16), pp_ai(_fp + 4), pp_ai(_fp + 8), pp_ai(_fp + 12));
+                        s3d_emitter_calc(emitter, _fp + 0, _fp + 16, _fp + 4, _fp + 8, _fp + 12);
                     }
                 if (!(pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 524288))
                     {
@@ -80,14 +81,14 @@ void pp_s3dHandle(void)
                                     }
                                 if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 1)
                                     {
-                                        if ((s32)pp_call_i(0x8001DA74u, "ifffff", "s3d_starting_emitter_add", 6, pp_ai(emitter), pp_af(pp_ld_f32(_fp + 0)), pp_af(pp_ld_f32(_fp + 4)), pp_af(pp_ld_f32(_fp + 8)), pp_af(pp_ld_f32(_fp + 12)), pp_af(pp_ld_f32(_fp + 16))))
+                                        if (s3d_starting_emitter_add(emitter, pp_ld_f32(_fp + 0), pp_ld_f32(_fp + 4), pp_ld_f32(_fp + 8), pp_ld_f32(_fp + 12), pp_ld_f32(_fp + 16)))
                                             {
                                                 continue;
                                             }
                                     }
                                 else
                                     {
-                                        if (pp_st_u32(emitter + 52 /*StateNode.identifier34*/, pp_call_i(0x8001B1D0u, "iii", "synthFXStart", 3, pp_ai(pp_ld_u16(emitter + 60 /*StateNode.sound_id*/)), pp_ai(127), pp_ai(64))) == 4294967295u)
+                                        if (pp_st_u32(emitter + 52 /*StateNode.identifier34*/, synthFXStart(pp_ld_u16(emitter + 60 /*StateNode.sound_id*/), 127, 64)) == 4294967295u)
                                             {
                                                 if (!(pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 2))
                                                     {
@@ -102,7 +103,7 @@ void pp_s3dHandle(void)
                                     }
                             }
                         else
-                            if (pp_st_u32(emitter + 52 /*StateNode.identifier34*/, pp_call_i(0x800201D0u, "i", "sndFXCheck", 1, pp_ai(pp_ld_u32(emitter + 52 /*StateNode.identifier34*/)))) == 4294967295u)
+                            if (pp_st_u32(emitter + 52 /*StateNode.identifier34*/, sndFXCheck(pp_ld_u32(emitter + 52 /*StateNode.identifier34*/))) == 4294967295u)
                                 {
                                     if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 2)
                                         {
@@ -118,11 +119,11 @@ found_emitter:
                             {
                                 if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 1)
                                     {
-                                        pp_call_v(0x8001D944u, "if", "s3d_running_emitter_add", 2, pp_ai(emitter), pp_af(pp_ld_f32(_fp + 0)));
+                                        s3d_running_emitter_add(emitter, pp_ld_f32(_fp + 0));
                                     }
                                 if (pp_ld_f32(_fp + 0) == 0.0f && (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 4))
                                     {
-                                        (s32)pp_call_i(0x8001B8C4u, "i", "synthSendKeyOff", 1, pp_ai(pp_ld_u32(emitter + 52 /*StateNode.identifier34*/)));
+                                        synthSendKeyOff(pp_ld_u32(emitter + 52 /*StateNode.identifier34*/));
                                         pp_st_u32(emitter + 52 /*StateNode.identifier34*/, 4294967295u);
                                         if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 2)
                                             {
@@ -135,7 +136,7 @@ found_emitter:
                                     }
                                 else
                                     {
-                                        pp_call_v(0x8001CCDCu, "ifffff", "s3d_fx_params_set", 6, pp_ai(emitter), pp_af(pp_ld_f32(_fp + 0)), pp_af(pp_ld_f32(_fp + 4)), pp_af(pp_ld_f32(_fp + 8)), pp_af(pp_ld_f32(_fp + 12)), pp_af(pp_ld_f32(_fp + 16)));
+                                        s3d_fx_params_set(emitter, pp_ld_f32(_fp + 0), pp_ld_f32(_fp + 4), pp_ld_f32(_fp + 8), pp_ld_f32(_fp + 12), pp_ld_f32(_fp + 16));
                                     }
                             }
                         if (pp_ld_u32(emitter + 8 /*StateNode.flags08*/) & 1048576)
@@ -154,7 +155,7 @@ found_emitter:
                             pp_st_u32(emitter + 8 /*StateNode.flags08*/, pp_ld_u32(emitter + 8 /*StateNode.flags08*/) | 131072);
                         }
             }
-        pp_call_v(0x8001DC08u, "", "s3d_emitters_start", 0);
+        s3d_emitters_start();
     }
 }
 

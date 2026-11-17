@@ -12,6 +12,7 @@
  * ROM: 0x800C95DC (928 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_controller_poll(void);
 static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);
@@ -26,7 +27,7 @@ void pp_controller_poll(void)
         s32 connected;
         f32 repeat;
         f32 x;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x801497A8u, 0, 1);
         if (pp_ld_s8(0x8011195Cu) != 0)
             {
                 pp_st_s8(0x8011195Cu, 0);
@@ -47,7 +48,7 @@ void pp_controller_poll(void)
                         pp_st_s32(0x80156978u + (u32)i * 4u, 0);
                         pp_st_s32(0x80156998u + (u32)i * 4u, 0);
                     }
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(0));
+                rom_osSendMesg(0x801497A8u, 0, 0);
                 return;
             }
         repeat = pp_ld_f32(0x80123F94u);
@@ -95,7 +96,7 @@ void pp_controller_poll(void)
                         pp_st_s32(0x80149784u, pp_ld_s32(0x80149784u) | pp_ld_s32(0x80143A00u + (u32)i * 4u));
                     }
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x801497A8u, 0, 0);
     }
 }
 

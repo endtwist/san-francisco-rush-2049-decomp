@@ -8,17 +8,18 @@
  * ROM: 0x800C9404 (124 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_records_tables_clear(void);
 
 void pp_records_tables_clear(void)
 {
     {
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80150F88u), pp_ai(0), pp_ai(1152u));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80151410u), pp_ai(0), pp_ai(256u));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80151578u), pp_ai(0), pp_ai(96u));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x801515F8u), pp_ai(0), pp_ai(24u));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80151618u), pp_ai(0), pp_ai(112u));
+        rom_memset(0x80150F88u, 0, 1152u);
+        rom_memset(0x80151410u, 0, 256u);
+        rom_memset(0x80151578u, 0, 96u);
+        rom_memset(0x801515F8u, 0, 24u);
+        rom_memset(0x80151618u, 0, 112u);
     }
 }
 

@@ -29,6 +29,7 @@
  * ROM: 0x80001D60  vi_mode_tick
  */
 #include "boot.h"
+#include "rom_calls.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -58,18 +59,18 @@ void bs_create_scheduler(u32 sc, u32 stack, s32 pri, u32 mode, u32 fields)
     pp_st_u32(sc + 0x264, 0); pp_st_u32(sc + 0x268, 0); pp_st_u32(sc + 0x26C, 0); pp_st_u32(sc + 0x270, 0);
     pp_st_u16(sc + 0x00, 1);
     pp_st_u16(sc + 0x20, 4);
-    CV(0x80006A00u, "iii", "osCreateMesgQueue", 3, A(sc + 0x40), A(sc + 0x58), A(8));
-    CV(0x80006A00u, "iii", "osCreateMesgQueue", 3, A(sc + 0x78), A(sc + 0x90), A(8));
-    CV(0x80006A30u, "i", "osCreateViManager", 1, A(0xFE));
-    CV(0x80006D40u, "i", "osViSetMode", 1, A((mode & 0xFF) * 0x50u + 0x8002B1B0u));
-    CV(0x80006DA0u, "i", "osViBlack", 1, A(1));
-    CV(0x80006E10u, "iii", "osSetEventMesg", 3, A(4), A(sc + 0x40), A(0x29B));
-    CV(0x80006E10u, "iii", "osSetEventMesg", 3, A(9), A(sc + 0x40), A(0x29C));
-    CV(0x80006E10u, "iii", "osSetEventMesg", 3, A(0xE), A(sc + 0x40), A(0x29D));
-    CV(0x80006E10u, "iii", "osSetEventMesg", 3, A(0), A(sc + 0x40), A(0x29E));
-    CV(0x80006ED0u, "iii", "osViSetEvent", 3, A(sc + 0x40), A(0x29A), A(fields & 0xFF));
-    CV(0x80006F30u, "iiiiii", "osCreateThread", 6, A(sc + 0xB0), A(4), A(0x8000063Cu), A(sc), A(stack), A((u32)pri));
-    CV(0x80007080u, "i", "osStartThread", 1, A(sc + 0xB0));
+    rom_osCreateMesgQueue(sc + 0x40, sc + 0x58, 8);
+    rom_osCreateMesgQueue(sc + 0x78, sc + 0x90, 8);
+    osCreateViManager(0xFE);
+    osViSetMode((mode & 0xFF) * 0x50u + 0x8002B1B0u);
+    osViBlack(1);
+    rom_osSetEventMesg(4, sc + 0x40, 0x29B);
+    rom_osSetEventMesg(9, sc + 0x40, 0x29C);
+    rom_osSetEventMesg(0xE, sc + 0x40, 0x29D);
+    rom_osSetEventMesg(0, sc + 0x40, 0x29E);
+    rom_osViSetEvent(sc + 0x40, 0x29A, fields & 0xFF);
+    osCreateThread(sc + 0xB0, 4, 0x8000063Cu, sc, stack, pri);
+    osStartThread(sc + 0xB0);
 }
 
 /* __scSchedule-and-run 0x80000780 [func_80000780]: drain the command queue
@@ -79,16 +80,16 @@ void bs_main_cmd(u32 sc)
     PP_FRAME_ROM(fp, 0x28);
     pp_st_u32(fp + 0x1C, 0);
     pp_st_u32(fp + 0x18, 0);
-    while ((s32)CI(0x80007270u, "iii", "osRecvMesg", 3, A(sc + 0x78), A(fp + 0x24), A(0)) != -1)
-        CV(0x80000D6Cu, "ii", "scAppendList", 2, A(sc), A(pp_ld_u32(fp + 0x24)));
+    while (rom_osRecvMesg(sc + 0x78, fp + 0x24, 0) != -1)
+        __scAppendList(sc, pp_ld_u32(fp + 0x24));
     if (pp_ld_u32(sc + 0x280) != 0 && pp_ld_u32(sc + 0x264) != 0 && pp_ld_u32(sc + 0x274) != 0) {
-        CV(0x80000F88u, "i", "__scYield", 1, A(sc));
+        __scYield(sc);
         return;
     }
     s32 st = (pp_ld_u32(sc + 0x274) == 0) << 1 | (pp_ld_u32(sc + 0x278) == 0);
     pp_st_s32(fp + 0x20, st);
-    if ((s32)CI(0x80000FE8u, "iiii", "__scSchedule", 4, A(sc), A(fp + 0x1C), A(fp + 0x18), A((u32)st)) != pp_ld_s32(fp + 0x20))
-        CV(0x80000E20u, "iii", "scExec", 3, A(sc), A(pp_ld_u32(fp + 0x1C)), A(pp_ld_u32(fp + 0x18)));
+    if (__scSchedule(sc, fp + 0x1C, fp + 0x18, st) != pp_ld_s32(fp + 0x20))
+        __scExec(sc, pp_ld_u32(fp + 0x1C), pp_ld_u32(fp + 0x18));
 }
 
 /* __scHandleRetrace 0x80000880 [sched_on_retrace] */
@@ -99,15 +100,15 @@ void bs_on_retrace(u32 sc)
     pp_st_u32(fp + 0x1C, 0);
     pp_st_u32(sc + 0x27C, pp_ld_u32(sc + 0x27C) + 1);
     if (pp_ld_u32(G_PENDING_FB) != 0 && pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP) >= 2u) {
-        CV(0x80007590u, "i", "osViSwapBuffer", 1, A(pp_ld_u32(G_PENDING_FB)));
-        CV(0x80001D60u, "", "vi_mode_tick", 0);
+        osViSwapBuffer(pp_ld_u32(G_PENDING_FB));
+        display_mode_tick();
         pp_st_u32(G_LASTSWAP, pp_ld_u32(sc + 0x27C));
         pp_st_u32(G_PENDING_FB, 0);
     }
     u32 c = pp_ld_u32(sc + 0x260);
     pp_st_u32(fp + 0x28, c);
     while (c != 0) {
-        CI(0x800075E0u, "iii", "osSendMesg", 3, A(pp_ld_u32(c + 4)), A(sc), A(0));
+        rom_osSendMesg(pp_ld_u32(c + 4), sc, 0);
         c = pp_ld_u32(pp_ld_u32(fp + 0x28));
         pp_st_u32(fp + 0x28, c);
     }
@@ -117,8 +118,8 @@ static void schedule_tail(u32 sc, u32 fp, u32 o_sp, u32 o_dp, u32 o_av)
 {
     s32 st = (pp_ld_u32(sc + 0x274) == 0) << 1 | (pp_ld_u32(sc + 0x278) == 0);
     pp_st_s32(fp + o_av, st);
-    if ((s32)CI(0x80000FE8u, "iiii", "__scSchedule", 4, A(sc), A(fp + o_sp), A(fp + o_dp), A((u32)st)) != pp_ld_s32(fp + o_av))
-        CV(0x80000E20u, "iii", "scExec", 3, A(sc), A(pp_ld_u32(fp + o_sp)), A(pp_ld_u32(fp + o_dp)));
+    if (__scSchedule(sc, fp + o_sp, fp + o_dp, st) != pp_ld_s32(fp + o_av))
+        __scExec(sc, pp_ld_u32(fp + o_sp), pp_ld_u32(fp + o_dp));
 }
 
 /* __scHandleRSP 0x80000950 [func_80000950] */
@@ -130,7 +131,7 @@ void bs_handle_rsp(u32 sc)
     u32 t = pp_ld_u32(sc + 0x274);
     pp_st_u32(fp + 0x24, t);
     pp_st_u32(sc + 0x274, 0);
-    if ((pp_ld_u32(t + 4) & 0x10) && CI(0x80007730u, "i", "osSpTaskYielded", 1, A(t + 0x10)) != 0) {
+    if ((pp_ld_u32(t + 4) & 0x10) && osSpTaskYielded(t + 0x10) != 0) {
         pp_st_u32(t + 4, pp_ld_u32(t + 4) | 0x20);
         if ((pp_ld_u32(t + 8) & 7) == 3) {
             pp_st_u32(t, pp_ld_u32(sc + 0x268));
@@ -140,7 +141,7 @@ void bs_handle_rsp(u32 sc)
     } else {
         /* the ROM tests flags & 0x40 and type == 2 here; both paths continue alike */
         pp_st_u32(t + 4, pp_ld_u32(t + 4) & ~2u);
-        CI(0x80000C54u, "ii", "__scTaskComplete", 2, A(sc), A(t));
+        __scTaskComplete(sc, t);
     }
     schedule_tail(sc, fp, 0x20, 0x1C, 0x18);
 }
@@ -155,7 +156,7 @@ void bs_handle_rdp(u32 sc)
     pp_st_u32(fp + 0x24, t);
     pp_st_u32(sc + 0x278, 0);
     pp_st_u32(t + 4, pp_ld_u32(t + 4) & ~1u);
-    CI(0x80000C54u, "ii", "__scTaskComplete", 2, A(sc), A(t));
+    __scTaskComplete(sc, t);
     schedule_tail(sc, fp, 0x20, 0x1C, 0x18);
 }
 
@@ -164,8 +165,8 @@ u32 bs_task_ready(u32 sc, u32 t)
 {
     PP_FRAME_ROM(fp, 0x30); (void)fp;
     if (t == 0) return 0;
-    u32 cur = CI(0x80007790u, "", "osViGetCurrentFramebuffer", 0);
-    u32 nxt = CI(0x800077D0u, "", "osViGetNextFramebuffer", 0);
+    u32 cur = osViGetCurrentFramebuffer();
+    u32 nxt = osViGetNextFramebuffer();
     if (nxt != cur) return 0;
     if (pp_ld_u32(G_PENDING_FB) != 0 && pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP) < 2u) return 0;
     return t;
@@ -176,15 +177,15 @@ s32 bs_task_complete(u32 sc, u32 t)
 {
     PP_FRAME_ROM(fp, 0x20);
     if (pp_ld_u32(t + 4) & 3) return 0;
-    pp_st_s32(fp + 0x1C, (s32)CI(0x800075E0u, "iii", "osSendMesg", 3, A(pp_ld_u32(t + 0x50)), A(pp_ld_u32(t + 0x54)), A(1)));
+    pp_st_s32(fp + 0x1C, rom_osSendMesg(pp_ld_u32(t + 0x50), pp_ld_u32(t + 0x54), 1));
     if (pp_ld_u32(t + 0x10) == 1) {
         pp_st_u16(G_TASKCOUNT, (u16)(pp_ld_s16(G_TASKCOUNT) - 1));
         u32 fl = pp_ld_u32(t + 8);
         if ((fl & 0x40) && (fl & 0x20)) {
             if (pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP) >= 2u) {
                 pp_st_u32(G_LASTSWAP, pp_ld_u32(sc + 0x27C));
-                CV(0x80007590u, "i", "osViSwapBuffer", 1, A(pp_ld_u32(t + 0xC)));
-                CV(0x80001D60u, "", "vi_mode_tick", 0);
+                osViSwapBuffer(pp_ld_u32(t + 0xC));
+                display_mode_tick();
             } else {
                 pp_st_u32(G_PENDING_FB, pp_ld_u32(t + 0xC));
             }
@@ -215,7 +216,7 @@ void bs_exec(u32 sc, u32 sp, u32 dp)
     PP_FRAME_ROM(fp, 0x20);
     if (sp != 0) {
         if (pp_ld_u32(sp + 0x10) == 2) {
-            u64 t = pp_call_l(0x800073B0u, "", "osGetTime", 0);
+            u64 t = rom_osGetTime();
             pp_st_u64(G_AUDIOTIME, t);
             pp_st_u32(G_AUDIOTASK, sp);
         } else if (!(pp_ld_u32(sp + 4) & 0x20)) {
@@ -224,16 +225,15 @@ void bs_exec(u32 sc, u32 sp, u32 dp)
         }
         CV(0x80007810u, "", "osWritebackDCacheAll", 0);
         pp_st_u32(sp + 4, pp_ld_u32(sp + 4) & ~0x30u);
-        CV(0x8000794Cu, "i", "osSpTaskLoad", 1, A(sp + 0x10));
-        CV(0x80007AB4u, "i", "osSpTaskStartGo", 1, A(sp + 0x10));
+        osSpTaskLoad(sp + 0x10);
+        osSpTaskStartGo(sp + 0x10);
         pp_st_u32(sc + 0x274, sp);
         if (sp == dp) pp_st_u32(sc + 0x278, dp);
     }
     if (dp != 0 && dp != sp) {
         u32 sz = pp_ld_u32(dp + 0x3C);
         /* osDpSetNextBuffer(void *buf, u64 size): a1 is the u64's alignment pad */
-        pp_st_s32(fp + 0x1C, (s32)CI(0x80007B00u, "iiii", "osDpSetNextBuffer", 4,
-                                     A(pp_ld_u32(dp + 0x38)), A(0), A(pp_ld_u32(sz)), A(pp_ld_u32(sz + 4))));
+        pp_st_s32(fp + 0x1C, osDpSetNextBuffer(pp_ld_u32(dp + 0x38), 0, pp_ld_u32(sz), pp_ld_u32(sz + 4)));
         pp_st_u32(sc + 0x278, dp);
     }
 }
@@ -245,7 +245,7 @@ void bs_yield(u32 sc)
     u32 t = pp_ld_u32(sc + 0x274);
     if (pp_ld_u32(t + 0x10) == 1) {
         pp_st_u32(t + 4, pp_ld_u32(t + 4) | 0x10);
-        CV(0x80007B80u, "", "osSpTaskYield", 0);
+        osSpTaskYield();
     }
 }
 
@@ -304,7 +304,7 @@ s32 bs_schedule(u32 sc, u32 spp, u32 dpp, s32 av0)
     }
     pp_st_s32(fp + 0x24, av);
     if (av != av0) {
-        av = (s32)CI(0x80000FE8u, "iiii", "__scSchedule", 4, A(sc), A(spp), A(dpp), A((u32)av));
+        av = __scSchedule(sc, spp, dpp, av);
         pp_st_s32(fp + 0x24, av);
     }
     return av;
@@ -316,38 +316,38 @@ void bs_main(u32 sc)
     PP_FRAME_ROM(fp, 0x28);
     pp_st_u32(fp + 0x20, sc);
     for (;;) {
-        CI(0x80007270u, "iii", "osRecvMesg", 3, A(sc + 0x40), A(fp + 0x24), A(1));
+        rom_osRecvMesg(sc + 0x40, fp + 0x24, 1);
         u32 m = pp_ld_u32(fp + 0x24) - 0x29Au;
         if (m >= 5) continue;
         switch (m) {
         case 0: {                                  /* 0x29A VI retrace */
-            u64 t = pp_call_l(0x800073B0u, "", "osGetTime", 0);
+            u64 t = rom_osGetTime();
             pp_st_u64(G_RETRACETIME, t);
-            CV(0x80000880u, "i", "scHandleRetrace", 1, A(sc));
-            CV(0x80000780u, "i", "sched_main_cmd", 1, A(sc));
+            __scHandleRetrace(sc);
+            sched_main_cmd(sc);
             break;
         }
         case 1:                                    /* 0x29B SP done */
-            CV(0x80000950u, "i", "scHandleRSP", 1, A(sc));
+            __scHandleRSP(sc);
             break;
         case 2: {                                  /* 0x29C DP done */
-            u64 t = pp_call_l(0x800073B0u, "", "osGetTime", 0);
+            u64 t = rom_osGetTime();
             pp_st_u32(G_RDPTIME, (u32)(t - pp_ld_u64(G_GFXTIME)));
-            CV(0x80000ACCu, "i", "scHandleRDP", 1, A(sc));
+            __scHandleRDP(sc);
             break;
         }
         case 3: {                                  /* 0x29D pre-NMI: tell every client */
             u32 c = pp_ld_u32(sc + 0x260);
             pp_st_u32(fp + 0x1C, c);
             while (c != 0) {
-                CI(0x80007440u, "iii", "osJamMesg", 3, A(pp_ld_u32(c + 4)), A(sc + 0x20), A(1));
+                rom_osJamMesg(pp_ld_u32(c + 4), sc + 0x20, 1);
                 c = pp_ld_u32(pp_ld_u32(fp + 0x1C));
                 pp_st_u32(fp + 0x1C, c);
             }
             break;
         }
         case 4:                                    /* 0x29E SW1: run the command queue */
-            CV(0x80000780u, "i", "sched_main_cmd", 1, A(sc));
+            sched_main_cmd(sc);
             break;
         }
     }
@@ -363,7 +363,7 @@ void bs_vi_mode_tick(void)
     pp_st_u16(0x8002B010u, (u16)c);
     if (c != 0) return;
     if ((pp_ld_u32(pp_ld_u32(0x8002EBFCu) + 0x2C) & 0xFFFF) == (pp_ld_u32(pp_ld_u32(0x8002B014u) + 0x2C) & 0xFFFF))
-        CV(0x80006DA0u, "i", "osViBlack", 1, A(0));
-    CV(0x80006D40u, "i", "osViSetMode", 1, A(pp_ld_u32(0x8002B014u)));
-    CV(0x80007D20u, "i", "osViSetSpecialFeatures", 1, A(0xAA));
+        osViBlack(0);
+    osViSetMode(pp_ld_u32(0x8002B014u));
+    osViSetSpecialFeatures(0xAA);
 }

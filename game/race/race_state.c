@@ -32,8 +32,8 @@
 #define G_TEAM      0x80152734u
 #define G_FIRST     0x801146F0u
 
-static void deadline(f32 s) { pp_call_v(0x800014F0u, "f", "func_800014F0", 1, pp_af(s)); }
-static s32 deadline_passed(void) { return (s32)pp_call_i(0x800015BCu, "", "func_800015BC", 0); }
+static void deadline(f32 s) { viScheduleTick(s); }
+static s32 deadline_passed(void) { return viDeadlinePassed(); }
 /* the ROM sets a0 = 0, a1 = 1 before the jal; 0x800C813C passes both through
  * to 0x800A377C, which homes and branches on a1 (0x800A37B4, 0x800A3A44):
  * signature "ii" */
@@ -47,13 +47,13 @@ static void end_race(void)
 }
 static void music_fade(void)     /* 0x800F7F3C + 0x800C9210 (s1 1, s2 0, f20 0.0, f22 3.0) */
 {
-    pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af(0.0f), pp_af(3.0f), pp_ai(1), pp_ai(0));   /* IPA f20,f22,s1,s2 */
+    snd_master_volume_queue(0.0f, 3.0f, 1, 0);   /* IPA f20,f22,s1,s2 */
 }
 
 static void pre_go(void)
 {
     if (pp_ld_s8(0x80114650u) != 0) return;
-    pp_call_v(0x800F8D9Cu, "", "func_800F8D9C", 0);
+    camera_race_setup();
     rom_race_frame_players();
     tex_anim_update();
     race_car_object_hit_test((s32)pp_ld_s16(G_CARS + 0x7C6));
@@ -76,7 +76,7 @@ static void go(void)
     else if (m == 6) deadline(pp_ld_s32(0x80140B08u) == 1 ? (f32)(pp_ld_s32(0x80140BD8u) * 60) : 1200.0f);
     else deadline(rom_race_time_limit());
     sfx(0x4E, 1);
-    pp_call_v(0x800D6160u, "i", "music_start_selected", 1, pp_ai(0));
+    music_start_selected(0);
     rom_race_go_reset();
     pp_st_u32(G_REQ, 0x400000u);                                 /* GO */
     pp_st_f32(G_LASTPING, pp_ld_f32(G_CLOCK));
@@ -219,7 +219,7 @@ static void results(void)
         pp_st_s32(rec + 0xE8, pp_ld_s32(rec + 0xE8) & ~8);
         car_effects_update((s32)pp_ld_s8(rec + 0x35B));
     }
-    pp_call_v(0x800D5798u, "", "func_800D5798", 0);
+    players_frame_update();
     snd_listeners_free();
     deadline(4.0f);
     pp_st_u32(G_REQ, 0x2000000u);
@@ -231,7 +231,7 @@ void race_state_update(void)
     u32 v = pp_ld_u32(G_STATE);
     if (v & 0x40000u) {
         pp_st_s32(0x801174BCu, 1);
-        pp_call_v(0x800C9BE0u, "", "func_800C9BE0", 0);
+        init_state_begin();
         race_slot_configs_assign();
         pp_st_s8(0x80150F14u, pp_ld_s8(0x80150EFCu));
         pp_st_u32(G_REQ, 0x80000u);

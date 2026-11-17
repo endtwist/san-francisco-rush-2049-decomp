@@ -7,6 +7,7 @@
  * ROM: 0x80020274 (80 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_sndSilence(void);
 
@@ -15,11 +16,11 @@ void pp_sndSilence(void)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
-                pp_call_v(0x80018E6Cu, "", "seqKillAllInstances", 0);
-                pp_call_v(0x8001D578u, "", "s3d_emitters_remove_all", 0);
-                pp_call_v(0x8001FAE4u, "i", "synthKillAllVoices", 1, pp_ai(0));
-                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                hwDisableIrq();
+                seqKillAllInstances();
+                s3d_emitters_remove_all();
+                synthKillAllVoices(0);
+                hwEnableIrq();
             }
     }
 }

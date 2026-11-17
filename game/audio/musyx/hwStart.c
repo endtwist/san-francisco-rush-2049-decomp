@@ -4,13 +4,14 @@
  * ROM: 0x800149BC (32 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hwStart(u32 index);
 
 void pp_hwStart(u32 index)
 {
     {
-        pp_call_v(0x80011C84u, "i", "hw_voice_activate", 1, pp_ai((u16)index));
+        hw_voice_activate((u16)index);
     }
 }
 

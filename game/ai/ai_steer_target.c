@@ -19,6 +19,7 @@
  * ROM: 0x800E398C (2396 bytes)
  */
 #include "ai/ai.h"
+#include "rom_calls.h"
 
 #define AI_PREV   0x80153F88u
 #define AI_BASE   0x80154138u
@@ -27,7 +28,7 @@
 
 static void mat_t(u32 d, u32 out, u32 basis)
 {
-    pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(d), pp_ai(out), pp_ai(basis));
+    mat3_mul_vec3(d, out, basis);
 }
 
 void ai_steer_target(u32 a_n)
@@ -67,7 +68,7 @@ void ai_steer_target(u32 a_n)
         STB(car + 0x7DE, 0);
         return;
     }
-    f32 len = pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(l));
+    f32 len = vec3_length(l);
     f32 g = LDF(car + 0x3F0) * LDF(car + 0x634) / len;
     f32 t[3], raw[3], mypos[3];
     for (u32 k = 0; k < 3; k++) { t[k] = LDF(l + 4 * k) * g; raw[k] = t[k]; }
@@ -103,7 +104,7 @@ void ai_steer_target(u32 a_n)
         if (x < LDF(kp))
             STF(kp, x);
     }
-    pp_call_v(0x800BEE2Cu, "ii", "ai_moving_body_slow_factor", 2, pp_ai(car), pp_ai(kp));
+    ai_moving_body_slow_factor(car, kp);
     f32 k = LDF(kp);
     if (fabsf(t[0]) * 4.0f < fabsf(t[2])) {
         if (t[0] < 0.0f)

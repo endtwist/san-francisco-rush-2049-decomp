@@ -8,6 +8,7 @@
  * ROM: 0x800B0550 (48 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_pool_header_init(u32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
 
@@ -19,7 +20,7 @@ void pp_pool_header_init(u32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
         pp_st_s32(arg0 + 4 * 1u, arg3);
         pp_st_s32(arg0 + 8 * 1u, arg2);
         pp_st_u8(arg0 + 0 * 1u, arg4);
-        pp_call_v(0x800B04D0u, "i", "pool_linked_list_init", 1, pp_ai(arg0));
+        pool_linked_list_init(arg0);
     }
 }
 

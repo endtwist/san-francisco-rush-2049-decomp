@@ -12,6 +12,7 @@
  * ROM: 0x800B0180 (848 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_effects_update(s16 player);
 
@@ -42,44 +43,44 @@ void pp_car_effects_update(s16 player)
                 }
         if (pp_ld_u32(car + 232 /*.flags*/) & 96)
             {
-                pp_call_v(0x8008EA10u, "iiii", "entity_spawn_init", 4, pp_ai((u32)player), pp_ai(4), pp_ai(0), pp_ai(0));
+                rom_crash_effect_spawn(player, 4, 0, 0);
             }
         state = 0x8014A250u + (u32)player * 2056u;
         if (pp_ld_u16(state + 1564 /*.effects*/ + 0 * 2u) == 2)
             {
-                pp_call_v(0x8008EA10u, "iiii", "entity_spawn_init", 4, pp_ai((u32)player), pp_ai(0), pp_ai(1), pp_ai(0));
+                rom_crash_effect_spawn(player, 0, 1, 0);
             }
         else
             if (pp_ld_u32(car + 232 /*.flags*/) & 262144)
                 {
-                    pp_call_v(0x8008EA10u, "iiii", "entity_spawn_init", 4, pp_ai((u32)player), pp_ai(0), pp_ai(0), pp_ai(0));
+                    rom_crash_effect_spawn(player, 0, 0, 0);
                 }
         if (pp_ld_u16(state + 1564 /*.effects*/ + 1 * 2u) == 2)
             {
-                pp_call_v(0x8008EA10u, "iiii", "entity_spawn_init", 4, pp_ai((u32)player), pp_ai(1), pp_ai(1), pp_ai(0));
+                rom_crash_effect_spawn(player, 1, 1, 0);
             }
         else
             if (pp_ld_u32(car + 232 /*.flags*/) & 524288)
                 {
-                    pp_call_v(0x8008EA10u, "iiii", "entity_spawn_init", 4, pp_ai((u32)player), pp_ai(1), pp_ai(0), pp_ai(0));
+                    rom_crash_effect_spawn(player, 1, 0, 0);
                 }
         if (pp_ld_u16(state + 1564 /*.effects*/ + 2 * 2u) == 2)
             {
-                pp_call_v(0x8008EA10u, "iiii", "entity_spawn_init", 4, pp_ai((u32)player), pp_ai(2), pp_ai(1), pp_ai(0));
+                rom_crash_effect_spawn(player, 2, 1, 0);
             }
         else
             if (pp_ld_u32(car + 232 /*.flags*/) & 65536)
                 {
-                    pp_call_v(0x8008EA10u, "iiii", "entity_spawn_init", 4, pp_ai((u32)player), pp_ai(2), pp_ai(0), pp_ai(0));
+                    rom_crash_effect_spawn(player, 2, 0, 0);
                 }
         if (pp_ld_u16(state + 1564 /*.effects*/ + 3 * 2u) == 2)
             {
-                pp_call_v(0x8008EA10u, "iiii", "entity_spawn_init", 4, pp_ai((u32)player), pp_ai(3), pp_ai(1), pp_ai(0));
+                rom_crash_effect_spawn(player, 3, 1, 0);
             }
         else
             if (pp_ld_u32(car + 232 /*.flags*/) & 131072)
                 {
-                    pp_call_v(0x8008EA10u, "iiii", "entity_spawn_init", 4, pp_ai((u32)player), pp_ai(3), pp_ai(0), pp_ai(0));
+                    rom_crash_effect_spawn(player, 3, 0, 0);
                 }
         for (i = 0; i < 21; i++, ({ u32 _o = callback; callback += 24u; _o; }))
             {
@@ -88,7 +89,7 @@ void pp_car_effects_update(s16 player)
                         pp_call_v(pp_ld_u32(callback + 20 /*C119Callback.function*/), "ii", "indirect", 2, pp_ai(callback), pp_ai(1));
                     }
             }
-        pp_call_v(0x800AFD5Cu, "i", "car_skids_update", 1, pp_ai((u32)(s32)player));
+        car_skids_update((s32)player);
     }
 }
 

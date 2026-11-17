@@ -11,6 +11,7 @@
  * ROM: 0x800AB70C (68 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_scene_node_create_for_views(s32 arg0, s32 arg1, s16 arg2, s32 arg3, s32 arg4);
 
@@ -20,7 +21,7 @@ s32 pp_scene_node_create_for_views(s32 arg0, s32 arg1, s16 arg2, s32 arg3, s32 a
     {
         s16 x;
         x = (s16)arg3;
-        return (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)arg0), pp_ai((u32)arg1), pp_ai((u32)(s32)x), pp_ai((u32)(((arg2 << 8) ^ 3840) | arg4)));
+        return scene_node_create(arg0, arg1, (s32)x, ((arg2 << 8) ^ 3840) | arg4);
     }
 }
 

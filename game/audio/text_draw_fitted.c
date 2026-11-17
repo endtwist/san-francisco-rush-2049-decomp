@@ -9,6 +9,7 @@
  * ROM: 0x800BE9A0 (72 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_text_draw_fitted(s16 arg0, s16 arg1, s16 arg2, u32 arg3);
 
@@ -16,8 +17,8 @@ void pp_text_draw_fitted(s16 arg0, s16 arg1, s16 arg2, u32 arg3)
 {
     PP_FRAME(_fp, 128);
     {
-        pp_call_v(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, pp_ai(_fp + 0), pp_ai(arg3), pp_ai((u32)arg2));
-        pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)arg0), pp_ai((u32)(s32)arg1), pp_ai(_fp + 0));
+        text_ellipsize_to_width(_fp + 0, arg3, arg2);
+        text_draw(arg0, (s32)arg1, _fp + 0);
     }
 }
 

@@ -5,6 +5,7 @@
  * ROM: 0x80021C58 (132 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_split_key(u32 state, u32 command);
 
@@ -14,7 +15,7 @@ u8 pp_synth_mcmd_split_key(u32 state, u32 command)
         u32 address;
         if (pp_ld_u16(state + 80 /*MacroState.field50*/) >= (u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8))
             {
-                if ((address = pp_call_i(0x80016C20u, "i", "dataGetMacro", 1, pp_ai((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16)))) != 0)
+                if ((address = dataGetMacro((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16))) != 0)
                     {
                         pp_st_u32(state + 0 /*MacroState.field00*/, address);
                         pp_st_u32(state + 4 /*MacroState.field04*/, address + (pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) & 65535) * 8u);

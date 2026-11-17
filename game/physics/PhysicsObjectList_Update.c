@@ -10,6 +10,7 @@
  * ROM: 0x800B0868 (116 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_PhysicsObjectList_Update(void);
 
@@ -46,7 +47,7 @@ void pp_PhysicsObjectList_Update(void)
                     }
                 while (var_a0 != 0);
             }
-        pp_call_v(0x800B066Cu, "", "skid_marks_fade", 0);
+        skid_marks_fade();
     }
 }
 

@@ -13,6 +13,7 @@
  * ROM: 0x800C085C (612 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_anim_path_reset(s32 idx, u32 cam);
 
@@ -51,9 +52,9 @@ void pp_anim_path_reset(s32 idx, u32 cam)
             {
                 pp_st_s32(sc + 16 /*CamScene.flags*/, pp_ld_s32(sc + 16 /*CamScene.flags*/) | 1024);
             }
-        pp_call_v(0x800BFBE8u, "iii", "quat_to_mat3", 3, pp_ai(cam + 20 /*Camera.m*/), pp_ai(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 36 /*CamKey.rot*/), pp_ai(1));
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(cam + 20 /*Camera.m*/), pp_ai(ctl + 36 /*CamCtl.mat*/));
-        pp_call_v(0x800C0828u, "i", "mat3_transpose", 1, pp_ai(ctl + 36 /*CamCtl.mat*/));
+        quat_to_mat3(cam + 20 /*Camera.m*/, pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 36 /*CamKey.rot*/, 1);
+        mat3_copy(cam + 20 /*Camera.m*/, ctl + 36 /*CamCtl.mat*/);
+        mat3_transpose(ctl + 36 /*CamCtl.mat*/);
         for (i = 0; i < 3; i++)
             {
                 pp_st_f32(cam + 20 /*Camera.m*/ + 0 * 12u + (u32)i * 4u, pp_ld_f32(pp_ld_u32(sc + 28 /*CamScene.keys*/) + (u32)pp_ld_s16(ctl + 12 /*CamCtl.idx*/) * 68u + 24 /*CamKey.scale*/ + 0 * 4u) * pp_ld_f32(cam + 20 /*Camera.m*/ + 0 * 12u + (u32)i * 4u));

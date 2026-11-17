@@ -5,6 +5,7 @@
  * ROM: 0x8001489C (92 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hw_voice_quick_release(s32 index, u8 release);
 
@@ -14,7 +15,7 @@ void pp_hw_voice_quick_release(s32 index, u8 release)
         pp_st_u16(pp_ld_u32(0x80038294u) + (u32)index * 104u + 40 /*AudioSlot.release_count*/, 20);
         if (release)
             {
-                pp_call_v(0x80011A3Cu, "i", "hw_env_release", 1, pp_ai(pp_ld_u32(0x80038294u) + (u32)index * 104u));
+                hw_env_release(pp_ld_u32(0x80038294u) + (u32)index * 104u);
             }
     }
 }

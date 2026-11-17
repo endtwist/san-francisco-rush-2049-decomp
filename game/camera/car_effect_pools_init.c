@@ -10,6 +10,7 @@
  * ROM: 0x800AF51C (196 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_effect_pools_init(void);
 
@@ -24,7 +25,7 @@ void pp_car_effect_pools_init(void)
         p = 0x8013C238u;
         for (i = 0; i < 50; i++)
             {
-                pp_st_s32(p + (u32)(i * 4) * 1u, (s32)pp_call_i(0x800A7D6Cu, "", "xform_alloc", 0));
+                pp_st_s32(p + (u32)(i * 4) * 1u, xform_alloc());
             }
         p2 = 0x80154FD8u;
         p3 = 0x80154660u;

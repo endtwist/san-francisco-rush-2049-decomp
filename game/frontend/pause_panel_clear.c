@@ -7,6 +7,7 @@
  * ROM: 0x800B4E68 (328 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_pause_panel_clear(void);
 
@@ -20,14 +21,14 @@ void pp_pause_panel_clear(void)
                 case ((u32)0):
                     if (pp_ld_u32(0x80117338u))
                         {
-                            pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai(pp_ld_u32(0x80117338u)));
+                            RemoveBlit(pp_ld_u32(0x80117338u));
                             pp_st_u32(0x80117338u, 0);
                         }
                 player = 0x8014A118u;
                 for (i = 0; i < pp_ld_s16(0x8014A108u); i++, ({ u32 _o = player; player += 76u; _o; }))
                     {
                         if (pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/))
-                            pp_call_v(0x800B4DA4u, "i", "profile_options_sync", 1, pp_ai(pp_ld_u32(player + 72 /*Player.handle*/)));
+                            profile_options_sync(pp_ld_u32(player + 72 /*Player.handle*/));
                     }
                 case ((u32)1):
                     case ((u32)2):
@@ -39,27 +40,27 @@ void pp_pause_panel_clear(void)
                                             case ((u32)8):
                                                 if (pp_ld_u32(0x8011733Cu))
                                                     {
-                                                        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai(pp_ld_u32(0x8011733Cu)));
+                                                        RemoveBlit(pp_ld_u32(0x8011733Cu));
                                                         pp_st_u32(0x8011733Cu, 0);
                                                     }
                 if (pp_ld_u32(0x80117340u))
                     {
-                        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai(pp_ld_u32(0x80117340u)));
+                        RemoveBlit(pp_ld_u32(0x80117340u));
                         pp_st_u32(0x80117340u, 0);
                     }
                 if (pp_ld_u32(0x80117344u))
                     {
-                        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai(pp_ld_u32(0x80117344u)));
+                        RemoveBlit(pp_ld_u32(0x80117344u));
                         pp_st_u32(0x80117344u, 0);
                     }
                 if (pp_ld_u32(0x80117348u))
                     {
-                        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai(pp_ld_u32(0x80117348u)));
+                        RemoveBlit(pp_ld_u32(0x80117348u));
                         pp_st_u32(0x80117348u, 0);
                     }
                 break;
             }
-        pp_call_v(0x800B45BCu, "i", "ui_boxes_release_all", 1, pp_ai(0));
+        ui_boxes_release_all(0);
         pp_st_u32(0x8011734Cu, 0);
     }
 }

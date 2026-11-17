@@ -13,6 +13,7 @@
  * ROM: 0x80014198 (476 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hw_init_common(u32 frequency, u16 count, u16 size, u8 mode);
 
@@ -26,10 +27,10 @@ void pp_hw_init_common(u32 frequency, u16 count, u16 size, u8 mode)
                 count = 32;
             }
         pp_st_u8(0x800382CDu, 0);
-        pp_call_v(0x80011104u, "ii", "hw_voices_alloc", 2, pp_ai(count), pp_ai(pp_ld_u32(frequency)));
-        pp_call_v(0x800114C0u, "iii", "hw_dma_init", 3, pp_ai(count), pp_ai(pp_ld_u32(frequency)), pp_ai(mode));
-        pp_call_v(0x80010DD8u, "ii", "hw_delay_alloc", 2, pp_ai(pp_ld_u32(frequency)), pp_ai(size));
-        pp_call_v(0x800140F8u, "", "hw_frame_callback_install", 0);
+        hw_voices_alloc(count, pp_ld_u32(frequency));
+        hw_dma_init(count, pp_ld_u32(frequency), mode);
+        hw_delay_alloc(pp_ld_u32(frequency), size);
+        hw_frame_callback_install();
         frame_samples = (f32)pp_ld_u32(frequency) / 6.0e1f;
         pp_st_u32(0x800382A4u, pp_f2i_u32(frame_samples / 192.0f + 0.5f));
         pp_st_u32(0x800382A0u, pp_ld_u32(0x800382A4u));

@@ -10,6 +10,7 @@
  * ROM: 0x800BCEE4 (412 bytes)
  */
 #include "physics/physai.h"
+#include "rom_calls.h"
 
 static void cross_into(u32 dst, u32 a, u32 b)  /* dst = a x b, ROM operand order */
 {
@@ -23,11 +24,11 @@ void phys_contact_impulse(u32 origin, u32 u, u32 v, f32 angle, u32 basis, u32 sr
     PP_FRAME(fp, 32);
     cross_into(fp, v, u);
     for (u32 k = 0; k < 3; k++) STF(fp + 4 * k, LDF(origin + 4 * k) + LDF(fp + 4 * k));
-    pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(src + 12), pp_ai(out + 12), pp_ai(basis));
+    mat3_mul_vec3(src + 12, out + 12, basis);
     STF(out + 0, pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(angle)));
     STF(out + 4, 0.0f);
     STF(out + 8, -pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(angle)));
     cross_into(out + 24, out + 0, out + 12);
     cross_into(out + 0, out + 12, out + 24);
-    pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(fp), pp_ai(point), pp_ai(out));
+    mat3_mul_vec3(fp, point, out);
 }

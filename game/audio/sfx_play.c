@@ -8,6 +8,7 @@
  * ROM: 0x800B61A8 (84 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
@@ -22,7 +23,7 @@ s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3)
             {
                 return -1;
             }
-        return (s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai((u32)arg0), pp_ai((u32)arg1), pp_ai((u32)arg2), pp_ai(arg3));
+        return snd_play(arg0, arg1, arg2, arg3);
     }
 }
 

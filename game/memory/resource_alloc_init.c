@@ -8,6 +8,7 @@
  * ROM: 0x8010FC80 (64 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_resource_alloc_init(s32 arg0, s32 arg1);
 
@@ -16,8 +17,8 @@ u32 pp_resource_alloc_init(s32 arg0, s32 arg1)
 {
     {
         u32 temp_v0;
-        temp_v0 = pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai((u32)arg0));
-        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(temp_v0), pp_ai(0));
+        temp_v0 = heap_alloc(0, arg0);
+        heap_block_use_count_adjust(temp_v0, 0);
         return temp_v0;
     }
 }

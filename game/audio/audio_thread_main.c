@@ -16,6 +16,7 @@
  * ROM: 0x8008AA40 (420 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_controller_rumble_thunk(void);
 void pp_audio_thread_main(u32 arg);
@@ -24,7 +25,7 @@ static
 void pp_controller_rumble_thunk(void)
 {
     {
-        pp_call_v(0x800205E4u, "", "snd_pre_nmi", 0);
+        snd_pre_nmi();
     }
 }
 
@@ -33,12 +34,12 @@ void pp_audio_thread_main(u32 arg)
     PP_FRAME(_fp, 16);
     {
         pp_st_u32(_fp + 8, 0);
-        pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x80152788u), pp_ai(0x801527A8u), pp_ai(8));
-        pp_call_v(0x800005D4u, "iii", "osScAddClient", 3, pp_ai(0x8002E8E8u), pp_ai(_fp + 0), pp_ai(0x80152788u));
+        rom_osCreateMesgQueue(0x80152788u, 0x801527A8u, 8);
+        osScAddClient(0x8002E8E8u, _fp + 0, 0x80152788u);
         pp_st_f32(0x80152748u, 0.0f);
         while (1)
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152788u), pp_ai(_fp + 8), pp_ai(1));
+                rom_osRecvMesg(0x80152788u, _fp + 8, 1);
                 switch ((s32)pp_ld_s16(pp_ld_u32(_fp + 8)))
                     {
                         case 1:

@@ -24,7 +24,7 @@ void pp_font(s32 n)
 {
     {
         rom_osRecvMesg(0x801461D0u, 0, 1);
-        (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)n));
+        text_font_set(n);
         rom_osSendMesg(0x801461D0u, 0, 0);
     }
 }

@@ -8,6 +8,7 @@
  * ROM: 0x800DB1E0 (1400 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define W2_MODE   0x801174B4u
 #define W2_CURSOR 0x80116D9Cu
@@ -27,12 +28,12 @@ void pp_options_menu_input(void)
         held = pp_ld_u32(0x80156998u + (u32)(p * 4));
         pressed = pp_ld_u32(0x80143A00u + (u32)(p * 4));
     }
-    if (pp_ld_s8(0x80116D94u) == 0) pp_call_v(0x800DABDCu, "", "options_menu_setup", 0);
+    if (pp_ld_s8(0x80116D94u) == 0) options_menu_setup();
     if (held & 5) {
-        pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(held));
+        menu_input_sound_play(held);
         pp_st_s32(0x80116DA0u, 2);
     } else if (pressed & 0x400) {
-        pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai(pressed));
+        menu_input_sound_updown(pressed);
         s32 v = pp_ld_s16(W2_CURSOR) - 1;
         for (;;) {
             pp_st_s16(W2_CURSOR, (s16)v);
@@ -42,7 +43,7 @@ void pp_options_menu_input(void)
             v = v - 1;
         }
     } else if (pressed & 0x800) {
-        pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai(pressed));
+        menu_input_sound_updown(pressed);
         s32 v = pp_ld_s16(W2_CURSOR) + 1;
         for (;;) {
             pp_st_s16(W2_CURSOR, (s16)v);
@@ -74,16 +75,16 @@ void pp_options_menu_input(void)
             else if (x >= 6) { pp_st_s16(lv, 0); x = pp_ld_s16(lv); }
             pp_st_s8(W2_OPT + 0x10, (s8)x);
             pp_st_s8(W2_OPT + 0x11, 1);
-            pp_call_v(0x800A510Cu, "", "lang_update", 0);
+            lang_update();
         } else if (row == 1) {
             pp_st_s8(W2_OPT + 0x0A, (s8)(pp_ld_s8(W2_OPT + 0x0A) == 0));
         } else if (row < 14) {
             u32 a = W2_OPT + flag_off[row];
             pp_st_s8(a, (s8)(pp_ld_s8(a) ^ 1));
         }
-        if ((pp_ld_u32(W2_MODE) & 0x7C03FFFEu) == 0) pp_call_v(0x800C9BE0u, "", "init_state_begin", 0);
+        if ((pp_ld_u32(W2_MODE) & 0x7C03FFFEu) == 0) init_state_begin();
     }
-    pp_call_v(0x800DA2C0u, "", "options_menu_anim", 0);
+    options_menu_anim();
     if (pp_ld_u32(W2_MODE) & 0x7C0000u) {
         u32 e = 0x80156CF0u + (u32)(pp_ld_s32(0x8015698Cu) * 16);
         s32 none = pp_ld_s8(e) == 0;
@@ -93,13 +94,13 @@ void pp_options_menu_input(void)
         }
     }
     if (pp_ld_s8(0x80157244u) != 0) {
-        pp_call_v(0x800DA0BCu, "", "options_menu_leave", 0);
+        options_menu_leave();
         if (pp_ld_u32(W2_MODE) & 0x7C03FFFEu) pp_st_s32(0x801174B8u, 4);
-        else pp_call_v(0x800B4FB0u, "i", "pause_panel_setup", 1, pp_ai(1));
+        else pause_panel_setup(1);
     } else if (pp_ld_s32(0x80116DA0u) != 0) {
-        pp_call_v(0x800DA0BCu, "", "options_menu_leave", 0);
+        options_menu_leave();
         if (pp_ld_u32(W2_MODE) & 0x7C03FFFEu) pp_st_s32(0x801174B8u, 16);
-        else pp_call_v(0x800B4FB0u, "i", "pause_panel_setup", 1, pp_ai(1));
+        else pause_panel_setup(1);
     }
 }
 

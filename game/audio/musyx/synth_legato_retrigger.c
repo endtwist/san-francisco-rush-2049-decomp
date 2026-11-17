@@ -13,6 +13,7 @@
  * ROM: 0x80019C8C (580 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set);
 
@@ -27,7 +28,7 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
         result = 4294967295u;
         for (i = 0, state = 0x8004BEB8u; i < pp_ld_u8(0x8004FA18u); i++, ({ u32 _o = state; state += 416u; _o; }))
             {
-                if (pp_ld_u32(state + 96 /*VoiceState_80019C8C.identifier*/) != 4294967295u && pp_ld_u8(state + 74 /*VoiceState_80019C8C.channel*/) == channel && pp_ld_u8(state + 75 /*VoiceState_80019C8C.set*/) == set && (pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 16) && (!(pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 8) || (pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 1073741824)) && (u8)pp_call_i(0x8001467Cu, "i", "hwIsActive", 1, pp_ai(i)))
+                if (pp_ld_u32(state + 96 /*VoiceState_80019C8C.identifier*/) != 4294967295u && pp_ld_u8(state + 74 /*VoiceState_80019C8C.channel*/) == channel && pp_ld_u8(state + 75 /*VoiceState_80019C8C.set*/) == set && (pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 16) && (!(pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 8) || (pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 1073741824)) && (u8)hwIsActive(i))
                     {
                         last = state;
                         pp_st_u32(state + 148 /*VoiceState_80019C8C.pitch*/, ((u32)pp_ld_u16(state + 80 /*VoiceState_80019C8C.key*/) << 16) + (u32)pp_div_s32(pp_ld_s8(state + 192 /*VoiceState_80019C8C.cents*/) * 65536, 100));
@@ -37,12 +38,12 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
                         pp_st_s8(state + 192 /*VoiceState_80019C8C.cents*/, 0);
                         pp_st_u32(state + 140 /*VoiceState_80019C8C.glide*/, 0);
                         pp_st_u32(state + 36 /*VoiceState_80019C8C.flags*/, pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) | 526336);
-                        pp_call_v(0x8001EB10u, "i", "vidRemoveVoiceReferences", 1, pp_ai(0x8004BEB8u + i * 416u));
+                        vidRemoveVoiceReferences(0x8004BEB8u + i * 416u);
                         if (result == 4294967295u)
                             {
                                 pp_st_u32(state + 16 /*VoiceState_80019C8C.child*/, 4294967295u);
                                 pp_st_u32(state + 20 /*VoiceState_80019C8C.parent*/, 4294967295u);
-                                result = pp_call_i(0x8001ECE0u, "i", "vidMakeNew", 1, pp_ai(0x8004BEB8u + i * 416u));
+                                result = vidMakeNew(0x8004BEB8u + i * 416u);
                                 previous = pp_ld_u32(state + 96 /*VoiceState_80019C8C.identifier*/);
                             }
                         else
@@ -55,8 +56,8 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
             }
         if (result != 4294967295u)
             {
-                pp_call_v(0x800217E4u, "i", "voiceSetLastStarted", 1, pp_ai(last));
-                pp_call_v(0x80020F4Cu, "iii", "inpSetMidiLastNote", 3, pp_ai(pp_ld_u8(last + 74 /*VoiceState_80019C8C.channel*/)), pp_ai(pp_ld_u8(last + 75 /*VoiceState_80019C8C.set*/)), pp_ai((u8)pp_ld_u16(last + 80 /*VoiceState_80019C8C.key*/)));
+                voiceSetLastStarted(last);
+                inpSetMidiLastNote(pp_ld_u8(last + 74 /*VoiceState_80019C8C.channel*/), pp_ld_u8(last + 75 /*VoiceState_80019C8C.set*/), (u8)pp_ld_u16(last + 80 /*VoiceState_80019C8C.key*/));
             }
         return result;
     }

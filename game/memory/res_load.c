@@ -14,6 +14,7 @@
  * ROM: 0x80097164 (344 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_res_load(s32 ipa_fp);
 
@@ -48,9 +49,9 @@ void pp_res_load(s32 ipa_fp)
                 temp_s2 = pp_ld_s32(0x8002E580u + temp_v0 * 4u);
                 temp_s3 = pp_ld_s32(0x8011B5BCu + temp_v0 * 4u);
                 (s32)pp_call_i(0x80008460u, "iii", "osInvalICache", 3, pp_ai(var_s0), pp_ai((u32)temp_s2), pp_ai((u32)temp_a3));
-                pp_call_v(0x800084E0u, "ii", "osInvalDCache", 2, pp_ai(var_s0), pp_ai((u32)temp_s2));
-                (s32)pp_call_i(0x80008630u, "iiiiiii", "osPiStartDma", 7, pp_ai(_fp + 0), pp_ai(0), pp_ai(0), pp_ai((u32)temp_s3), pp_ai(var_s0), pp_ai((u32)temp_s2), pp_ai(0x80035410u));
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80035410u), pp_ai(0), pp_ai(1));
+                rom_osInvalDCache(var_s0, temp_s2);
+                rom_osPiStartDma(_fp + 0, 0, 0, temp_s3, var_s0, temp_s2, 0x80035410u);
+                rom_osRecvMesg(0x80035410u, 0, 1);
             }
         else
             if (temp_v1 == 1)
@@ -63,7 +64,7 @@ void pp_res_load(s32 ipa_fp)
                         {
                             var_s0_2 = pp_ld_u32(temp_s1 + 12 * 1u);
                         }
-                    (s32)pp_call_i(0x80002660u, "iii", "lzss_decompress", 3, pp_ai((u32)pp_ld_s32(0x8011B5BCu + temp_v0 * 4u)), pp_ai(var_s0_2), pp_ai((u32)temp_a3));
+                    lzss_decompress(pp_ld_s32(0x8011B5BCu + temp_v0 * 4u), var_s0_2, temp_a3);
                 }
             else
                 {
@@ -78,7 +79,7 @@ void pp_res_load(s32 ipa_fp)
                     (s32)pp_call_i(0x800026C0u, "iiii", "inflate_decompress", 4, pp_ai((u32)pp_ld_s32((u32)temp_a3 + 2148663296u + (u32)-19012 * 1u)), pp_ai(var_s0_3), pp_ai(1), pp_ai((u32)temp_a3));
                 }
         pp_st_s8(temp_s1 + 0 * 1u, 1);
-        pp_call_v(0x80096CA8u, "ii", "res_slot_fixup", 2, pp_ai((u32)ipa_fp), pp_ai(1));
+        res_slot_fixup(ipa_fp, 1);
     }
 }
 

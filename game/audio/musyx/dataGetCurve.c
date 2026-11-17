@@ -9,6 +9,7 @@
  * ROM: 0x80016E68 (120 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_dataGetCurve(u16 key);
 
@@ -16,7 +17,7 @@ u32 pp_dataGetCurve(u16 key)
 {
     {
         pp_st_u16(0x80042674u, key);
-        pp_st_u32(0x80042678u, pp_call_i(0x8001E864u, "iiiii", "sndBSearch", 5, pp_ai(0x80042670u), pp_ai(0x80038610u), pp_ai((u32)pp_ld_s32(0x80038608u)), pp_ai(8), pp_ai(0x80016E40u)));
+        pp_st_u32(0x80042678u, sndBSearch(0x80042670u, 0x80038610u, pp_ld_s32(0x80038608u), 8, 0x80016E40u));
         if (pp_ld_u32(0x80042678u) != 0)
             {
                 return pp_ld_u32(pp_ld_u32(0x80042678u) + 0 /*LookupEntry.value*/);

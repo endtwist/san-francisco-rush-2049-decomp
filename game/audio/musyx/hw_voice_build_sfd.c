@@ -21,6 +21,7 @@
  * ROM: 0x80012D18 (3148 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define BLOCK() (pp_ld_u32(0x800382D0u) + (u32)pp_ld_u16(pp_ld_u32(0x800382D4u)) * 0xA10u)
 
@@ -29,7 +30,7 @@ static void dma_pieces(u32 fp, u32 dst, u32 a1, u32 a2, u32 a3, u32 v1, u32 t4, 
     pp_st_u32(fp + 0x50, t5);
     pp_st_u32(fp + 0x4C, t4);
     pp_st_u32(fp + 0x40, v1);
-    pp_call_v(0x80012730u, "iiii", "hw_sample_cache_resolve", 4, pp_ai(dst), pp_ai(a1), pp_ai(a2), pp_ai(a3));
+    hw_sample_cache_resolve(dst, a1, a2, a3);
 }
 
 /* trunc.w.s of (f32)(s16) x f32 -> s16 */
@@ -53,12 +54,11 @@ void pp_hw_voice_build_sfd(u32 a0, u32 a1, u32 a2)
         u32 na = pp_ld_u32(0x80038030u) + 0x50;
         pp_st_u32(0x80038030u, na);
         pp_st_u32(fp + 0x40, v1);
-        pp_st_u32(0x80038034u, pp_call_i(0x8002C5E0u, "ii", "dcache_create_dirty_range", 2,
-                                              pp_ai(pp_ld_u32(0x80038034u)), pp_ai(na)));
+        pp_st_u32(0x80038034u, dcache_create_dirty_range(pp_ld_u32(0x80038034u), na));
     }
     n = ((pp_ld_u16(s0 + 4) * 192u + 0xFFFu) >> 12) + 6;
     pp_st_u32(fp + 0x74, n);
-    f0 = pp_call_d(0x8001E688u, "d", "f64_trunc_u32", 1, pp_ad(pp_ld_f64(s0 + 8)));
+    f0 = f64_trunc_u32(pp_ld_f64(s0 + 8));
     pp_st_u8(fp + 0x6B, 2);
     t0 = pp_ld_u32(s0 + 0x38);
     a3 = pp_ld_u32(s0 + 0x34) + pp_ld_u32(s0 + 0x38);
@@ -170,7 +170,7 @@ void pp_hw_voice_build_sfd(u32 a0, u32 a1, u32 a2)
             dma_pieces(fp, v1 + 0x24, (sp5C >> 6) * 0x28u + base + 0x100,
                        ((((sp44 + t2 + 0x1F) >> 5) + (u32)((s32)t0 >> 5) + 1) >> 1) * 0x28u,
                        base + 0x100, v1, t4, t5);
-            v0 = pp_call_i(0x80012234u, "i", "hw_codebook_fetch", 1, pp_ai(pp_ld_u32(s0 + 0x2C)));
+            v0 = hw_codebook_fetch(pp_ld_u32(s0 + 0x2C));
             v1 = pp_ld_u32(fp + 0x40); t1 = pp_ld_u16(fp + 0x3E); t2 = pp_ld_u32(fp + 0x2C);
             t4 = pp_ld_u32(fp + 0x4C); t5 = pp_ld_u32(fp + 0x50);
             pp_st_u32(v1 + 0x40, v0);
@@ -249,7 +249,7 @@ L34AC:
     }
     pp_st_u8(s0 + 0x60, (u8)a2);
     pp_st_u32(fp + 0x40, v1);
-    pp_call_v(0x80011A64u, "iii", "hw_env_update", 3, pp_ai(s0), pp_ai(0xC0), pp_ai(fp + 0x6B));
+    hw_env_update(s0, 0xC0, fp + 0x6B);
     v1 = pp_ld_u32(fp + 0x40);
     if (pp_ld_u8(s0) == 1) {
         for (u32 k = 0; k < 4; k++) {
@@ -272,14 +272,14 @@ L34AC:
     }
     pp_st_u16(v1 + 0x22, pp_ld_u16(s0 + 4));
     pp_st_u32(fp + 0x40, v1);
-    f0 = pp_call_d(0x8001E688u, "d", "f64_trunc_u32", 1, pp_ad(pp_ld_f64(s0 + 8)));
+    f0 = f64_trunc_u32(pp_ld_f64(s0 + 8));
     v1 = pp_ld_u32(fp + 0x40);
     pp_st_u16(v1 + 0x20, (u16)pp_f2i_u32((pp_ld_f64(s0 + 8) - f0) * 65536.0));
     pp_st_u32(v1 + 0x44, 0);
     pp_st_u16(v1 + 0x4C, (u16)(pp_ld_u32(fp + 0x44) * ((u32)pp_ld_u16(s0 + 4) << 4) + pp_ld_u16(v1 + 0x20)));
     v0 = BLOCK();
     pp_st_u16(v0, (u16)(pp_ld_u16(v0) + 1));
-    pp_call_v(0x80011D74u, "ii", "hw_voice_advance", 2, pp_ai(s0), pp_ai(0xC0));
+    hw_voice_advance(s0, 0xC0);
     pp_st_u8(s0, pp_ld_u8(fp + 0x6B));
 }
 

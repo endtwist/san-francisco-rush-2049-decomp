@@ -15,8 +15,9 @@
  * ROM: 0x800E114C (948 bytes)
  */
 #include "physics/physai.h"
+#include "rom_calls.h"
 
-static f32 mag(u32 v) { return pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(v)); }
+static f32 mag(u32 v) { return vec3_length(v); }
 
 void phys_phase_g(u32 car)
 {

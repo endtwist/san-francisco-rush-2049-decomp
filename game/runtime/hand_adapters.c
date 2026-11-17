@@ -24,11 +24,12 @@
  * (ported/ outside hand/ is not ours); libgamecore.a builds them as their
  * own objects for production. */
 #include "../race/sim_step.c"
+#include "rom_calls.h"
 
 /* ---- hook forwarders (race_hooks -> pp_call) ---------------------------- */
 static void fwd_sfx_play(s32 id, s32 slot, s32 a2, s32 a3)
 {
-    pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai((u32)id), pp_ai((u32)slot), pp_ai((u32)a2), pp_ai((u32)a3));
+    snd_play(id, slot, a2, a3);
 }
 static void fwd_hud_message(s32 a0, f32 a1, s32 a2, s32 a3, s32 s10, s32 s14, s32 s18)
 {
@@ -37,10 +38,10 @@ static void fwd_hud_message(s32 a0, f32 a1, s32 a2, s32 a3, s32 s10, s32 s14, s3
 }
 static void fwd_format_time(f32 t, u32 dst, s32 mode)
 {
-    pp_call_i(0x800D2128u, "fii", "time_to_digits", 3, pp_af(t), pp_ai(dst), pp_ai((u32)mode));
+    time_to_digits(t, dst, mode);
 }
-static f32 fwd_music_get(void) { return pp_call_f(0x80001578u, "", "music_get", 0); }
-static void fwd_music_set(f32 v) { pp_call_v(0x8000153Cu, "f", "music_set", 1, pp_af(v)); }
+static f32 fwd_music_get(void) { return viGetTimeToDeadline(); }
+static void fwd_music_set(f32 v) { viAddTicks(v); }
 
 void pp_hand_install_hooks(void)
 {

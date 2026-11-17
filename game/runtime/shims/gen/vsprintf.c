@@ -12,6 +12,7 @@
  * ROM: 0x80004674  __round_helper
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 f64 pp_modf(f64 input, u32 ip);
 s32 pp_vsprintf(u32 fp, u32 fmt0, u32 ap);
@@ -101,7 +102,7 @@ s32 pp_vsprintf(u32 fp, u32 fmt0, u32 ap)
                 if ((n = (s32)(fmt - cp) / 1) != 0)
                     {
                         {
-                            pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(cp), pp_ai((u32)n));
+                            rom_memcpy(fp, cp, n);
                             fp += (u32)n * 1u;
                         }
                         ;
@@ -206,7 +207,7 @@ reswitch:
                                     case 103:
                                         case 71:
                                             _double = pp_ld_f64((ap = ((ap + (8u > 4 ? 7 : 3)) & (u32)(8u > 4 ? -8 : -4)) + (8u > 4 ? 8 : 4) * 1u) + (u32)-1 * 8u);
-                        if ((s32)pp_call_i(0x80002C60u, "d", "__isinf", 1, pp_ad(_double)))
+                        if (__isinf(_double))
                             {
                                 if (_double < (f64)0)
                                     pp_st_u8(_fp + 0, 45);
@@ -214,7 +215,7 @@ reswitch:
                                 size = 3;
                                 break;
                             }
-                        if ((s32)pp_call_i(0x80002BF0u, "d", "__isnan", 1, pp_ad(_double)))
+                        if (__isnan(_double))
                             {
                                 cp = 0x8002D4F4u;
                                 size = 3;
@@ -264,7 +265,7 @@ reswitch:
                                 cp = 0x8002D50Cu;
                         if (prec >= 0)
                             {
-                                u32 p = pp_call_i(0x80002730u, "iii", "memchr", 3, pp_ai(cp), pp_ai(0), pp_ai((u32)prec));
+                                u32 p = rom_memchr(cp, 0, prec);
                                 if (p != 0)
                                     {
                                         size = (s32)(p - cp) / 1;
@@ -275,7 +276,7 @@ reswitch:
                                     size = prec;
                             }
                         else
-                            size = (s32)pp_call_i(0x80007C40u, "i", "strlen", 1, pp_ai(cp));
+                            size = rom_strlen(cp);
                         pp_st_u8(_fp + 0, 0);
                         break;
                         case 85:
@@ -345,7 +346,7 @@ number:
                                         break;
                                         default:
                                             cp = 0x8002D53Cu;
-                                        size = (s32)pp_call_i(0x80007C40u, "i", "strlen", 1, pp_ai(cp));
+                                        size = rom_strlen(cp);
                                         goto skipsize;
                                     }
                             }
@@ -375,14 +376,14 @@ skipsize:
                                 while (n > 16)
                                     {
                                         {
-                                            pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 360 + 0 /*FcvtPadBlock.bytes*/), pp_ai(16));
+                                            rom_memcpy(fp, _fp + 360 + 0 /*FcvtPadBlock.bytes*/, 16);
                                             fp += 16 * 1u;
                                         }
                                         ;
                                         n = n - 16;
                                     }
                                 {
-                                    pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 360 + 0 /*FcvtPadBlock.bytes*/), pp_ai((u32)n));
+                                    rom_memcpy(fp, _fp + 360 + 0 /*FcvtPadBlock.bytes*/, n);
                                     fp += (u32)n * 1u;
                                 }
                                 ;
@@ -392,7 +393,7 @@ skipsize:
                 if (pp_ld_u8(_fp + 0))
                     {
                         {
-                            pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 0), pp_ai(1));
+                            rom_memcpy(fp, _fp + 0, 1);
                             fp += 1 * 1u;
                         }
                         ;
@@ -403,7 +404,7 @@ skipsize:
                             pp_st_u8(_fp + 356 + 0 * 1u, 48);
                             pp_st_u8(_fp + 356 + 1 * 1u, (u8)ch);
                             {
-                                pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 356), pp_ai(2));
+                                rom_memcpy(fp, _fp + 356, 2);
                                 fp += 2 * 1u;
                             }
                             ;
@@ -415,14 +416,14 @@ skipsize:
                                 while (n > 16)
                                     {
                                         {
-                                            pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 376 + 0 /*FcvtPadBlock.bytes*/), pp_ai(16));
+                                            rom_memcpy(fp, _fp + 376 + 0 /*FcvtPadBlock.bytes*/, 16);
                                             fp += 16 * 1u;
                                         }
                                         ;
                                         n = n - 16;
                                     }
                                 {
-                                    pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 376 + 0 /*FcvtPadBlock.bytes*/), pp_ai((u32)n));
+                                    rom_memcpy(fp, _fp + 376 + 0 /*FcvtPadBlock.bytes*/, n);
                                     fp += (u32)n * 1u;
                                 }
                                 ;
@@ -435,14 +436,14 @@ skipsize:
                             while (n > 16)
                                 {
                                     {
-                                        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 376 + 0 /*FcvtPadBlock.bytes*/), pp_ai(16));
+                                        rom_memcpy(fp, _fp + 376 + 0 /*FcvtPadBlock.bytes*/, 16);
                                         fp += 16 * 1u;
                                     }
                                     ;
                                     n = n - 16;
                                 }
                             {
-                                pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 376 + 0 /*FcvtPadBlock.bytes*/), pp_ai((u32)n));
+                                rom_memcpy(fp, _fp + 376 + 0 /*FcvtPadBlock.bytes*/, n);
                                 fp += (u32)n * 1u;
                             }
                             ;
@@ -450,7 +451,7 @@ skipsize:
                 }
                 ;
                 {
-                    pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(cp), pp_ai((u32)size));
+                    rom_memcpy(fp, cp, size);
                     fp += (u32)size * 1u;
                 }
                 ;
@@ -460,14 +461,14 @@ skipsize:
                             while (n > 16)
                                 {
                                     {
-                                        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 376 + 0 /*FcvtPadBlock.bytes*/), pp_ai(16));
+                                        rom_memcpy(fp, _fp + 376 + 0 /*FcvtPadBlock.bytes*/, 16);
                                         fp += 16 * 1u;
                                     }
                                     ;
                                     n = n - 16;
                                 }
                             {
-                                pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 376 + 0 /*FcvtPadBlock.bytes*/), pp_ai((u32)n));
+                                rom_memcpy(fp, _fp + 376 + 0 /*FcvtPadBlock.bytes*/, n);
                                 fp += (u32)n * 1u;
                             }
                             ;
@@ -481,14 +482,14 @@ skipsize:
                                 while (n > 16)
                                     {
                                         {
-                                            pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 360 + 0 /*FcvtPadBlock.bytes*/), pp_ai(16));
+                                            rom_memcpy(fp, _fp + 360 + 0 /*FcvtPadBlock.bytes*/, 16);
                                             fp += 16 * 1u;
                                         }
                                         ;
                                         n = n - 16;
                                     }
                                 {
-                                    pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(fp), pp_ai(_fp + 360 + 0 /*FcvtPadBlock.bytes*/), pp_ai((u32)n));
+                                    rom_memcpy(fp, _fp + 360 + 0 /*FcvtPadBlock.bytes*/, n);
                                     fp += (u32)n * 1u;
                                 }
                                 ;
@@ -500,7 +501,7 @@ skipsize:
             }
 done:
         pp_st_u8(fp, 0);
-        return (s32)pp_call_i(0x80007C40u, "i", "strlen", 1, pp_ai(original_output));
+        return rom_strlen(original_output);
     }
 }
 

@@ -10,6 +10,7 @@
  * ROM: 0x80013D70 (124 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_hw_subframe_process(u16 index, u16 count);
 
@@ -21,11 +22,11 @@ s32 pp_hw_subframe_process(u16 index, u16 count)
                 if (({ u32 _t1 = 0x800382A0u; u32 _o = pp_ld_u32(_t1); u32 _n = _o - 1; pp_st_u32(_t1, _n); _n; }) == 0)
                     {
                         pp_st_u32(0x800382A0u, pp_ld_u32(0x800382A4u));
-                        pp_call_v(0x800198C8u, "", "seqHandle", 0);
-                        pp_call_v(0x8001B154u, "", "synth_update", 0);
+                        seqHandle();
+                        synth_update();
                     }
             }
-        pp_call_v(0x800139D4u, "ii", "hw_subframe_build", 2, pp_ai(pp_ld_u32(0x80038228u + index * 4u)), pp_ai(count));
+        hw_subframe_build(pp_ld_u32(0x80038228u + index * 4u), count);
         return 1;
     }
 }

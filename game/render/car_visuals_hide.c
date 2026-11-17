@@ -10,6 +10,7 @@
  * ROM: 0x800B1F30 (220 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_visuals_hide(s16 arg0);
 
@@ -28,7 +29,7 @@ void pp_car_visuals_hide(s16 arg0)
                 temp_s2 = 0x80152818u + (u32)arg0 * 952u;
                 if (pp_ld_s32(temp_s2 + 244 * 1u) >= 0)
                     {
-                        pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(0x80139320u + (u32)(arg0 << 6) * 1u)), pp_ai(2), pp_ai(15));
+                        scene_node_hide(pp_ld_s32(0x80139320u + (u32)(arg0 << 6) * 1u), 2, 15);
                         var_s0 = temp_s2 + 236 /*.pad0EC*/ + 36 * 1u;
                         var_s1 = 0;
                         do
@@ -43,7 +44,7 @@ void pp_car_visuals_hide(s16 arg0)
                                         temp_a0 = pp_ld_s16(var_s0 + 6 * 1u);
                                         if (temp_a0 >= 0)
                                             {
-                                                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)(s32)temp_a0), pp_ai(1), pp_ai(15));
+                                                scene_node_hide((s32)temp_a0, 1, 15);
                                                 pp_st_s16(var_s0 + 6 * 1u, (s16)-(new_var = 1));
                                             }
                                     }

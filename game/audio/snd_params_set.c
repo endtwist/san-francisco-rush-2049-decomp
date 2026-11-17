@@ -12,6 +12,7 @@
  * ROM: 0x80091CA4 (440 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
 static u32 pp_snd_cmd_alloc(void);
@@ -81,7 +82,7 @@ void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
                     }
             }
         if (m != 0)
-            (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(m), pp_ai(0));
+            rom_osSendMesg(0x801427A8u, m, 0);
     }
 }
 

@@ -48,7 +48,7 @@ void pp_controller_missing_ticker(void)
         (s32)pp_call_i(0x80004990u, "iiiiiiiii", "sprintf", 9, pp_ai(_fp + 8), pp_ai(0x8012030Cu), pp_ai(pp_ld_u32(obj + 496 * 1u)), pp_ai(_fp + 0), pp_ai(pp_ld_u32(obj + 500 * 1u)), pp_ai(_fp + 0), pp_ai(pp_ld_u32(obj + 504 * 1u)), pp_ai((u32)n), pp_ai(pp_ld_u32(obj + 508 * 1u)));
         rom_strcat(_fp + 8, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 512 * 1u));
         rom_osRecvMesg(0x801461D0u, 0, 1);
-        (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
+        text_font_set(11);
         rom_osSendMesg(0x801461D0u, 0, 0);
         text_color_set(22);
         v = pp_ld_u32(0x801174B4u);

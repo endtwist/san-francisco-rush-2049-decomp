@@ -7,10 +7,11 @@
  * ROM: 0x8010A53C (616 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void w2_text(s32 x, s32 y, u32 s)
 {
-    pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)(s16)y), pp_ai(s));
+    text_draw((s32)(s16)x, (s32)(s16)y, s);
 }
 
 s32 pp_attract_text_draw(u32 blt);
@@ -25,7 +26,7 @@ s32 pp_attract_text_draw(u32 blt)
     s32 hide = pp_ld_s8(blt + 0x1A);
     if (hv != hide) {
         pp_st_u8(blt + 0x1A, (u8)hv);
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+        UpdateBlit(blt);
         hide = pp_ld_s8(blt + 0x1A);
     }
     if (hide != 0) return 1;
@@ -36,14 +37,14 @@ s32 pp_attract_text_draw(u32 blt)
     case 2: x = 30; y = 0x9B - pp_ld_s32(0x801543B0u) * 10; break;
     default: x = 0x122 - pp_ld_s32(0x801543A8u); y = 0x9B - pp_ld_s32(0x801543B0u) * 10; break;
     }
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(0xB));     /* IPA: $s2 */
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
-    pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(0xE));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(0xB);     /* IPA: $s2 */
+    rom_osSendMesg(0x801461D0u, 0, 0);
+    text_color_set(0xE);
     x = (s16)x;
     u32 t = pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu)) * 4 + (u32)(pp_ld_s32(0x80154394u) * 4);
     w2_text(x, y, pp_ld_u32(t));
-    pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));
+    text_color_set(1);
     y += 15;
     for (s32 i = 0; i < pp_ld_s32(0x801543B0u); i++, y += 10)
         w2_text(x, y, pp_ld_u32(0x80114A0Cu + (u32)(pp_ld_s32(0x80154394u) * 44) + (u32)i * 4));

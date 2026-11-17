@@ -8,6 +8,7 @@
  * ROM: 0x8001EF8C (432 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_voiceSetPriority(u32 state, u8 channel);
 
@@ -24,7 +25,7 @@ void pp_voiceSetPriority(u32 state, u8 channel)
             {
                 if (channel == pp_ld_u8(state + 46 /*VoicePrefix.channel2E*/))
                     return;
-                pp_call_v(0x8001EE9Cu, "i", "voiceRemovePriority", 1, pp_ai(state));
+                voiceRemovePriority(state);
             }
         pp_st_u16(link + 2 /*ChannelLink.active*/, 1);
         pp_st_u8(link + 0 /*ChannelLink.previous*/, 255);

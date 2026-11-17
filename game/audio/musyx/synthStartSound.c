@@ -13,6 +13,7 @@
  * ROM: 0x8001A270 (872 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
 
@@ -33,12 +34,12 @@ u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8
         switch (id & 49152)
             {
                 case 0:
-                    result = pp_call_i(0x80019ED0u, "iii", "synth_legato_try", 3, pp_ai(key), pp_ai(channel), pp_ai(set));
+                    result = synth_legato_try(key, channel, set);
                 if (result != 4294967295u)
                     return result;
-                return pp_call_i(0x80024988u, "iiiiiiiiiii", "macStart", 11, pp_ai(packed), pp_ai((u16)(packed >> 16)), pp_ai(key), pp_ai(volume), pp_ai(panning), pp_ai(channel), pp_ai(set), pp_ai(offset), pp_ai(section), pp_ai(1), pp_ai(group));
+                return macStart(packed, (u16)(packed >> 16), key, volume, panning, channel, set, offset, section, 1, group);
                 case 16384:
-                    keymap = pp_call_i(0x80016EE0u, "i", "dataGetKeymap", 1, pp_ai(id));
+                    keymap = dataGetKeymap(id);
                 if (keymap != 0)
                     {
                         index = (u8)(key & 127);
@@ -65,17 +66,17 @@ u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8
                                 packed = (packed & 255) | ((u32)priority << 8) | ((u32)pp_ld_u16(keymap + index * 8u + 0 /*Keymap.id*/) << 16);
                                 if ((pp_ld_u16(keymap + index * 8u + 0 /*Keymap.id*/) & 49152) == 0)
                                     {
-                                        result = pp_call_i(0x80019ED0u, "iii", "synth_legato_try", 3, pp_ai((u8)note), pp_ai(channel), pp_ai(set));
+                                        result = synth_legato_try((u8)note, channel, set);
                                         if (result != 4294967295u)
                                             return result;
-                                        return pp_call_i(0x80024988u, "iiiiiiiiiii", "macStart", 11, pp_ai(packed), pp_ai(id), pp_ai((u8)(note | (key & 128))), pp_ai(volume), pp_ai(panning), pp_ai(channel), pp_ai(set), pp_ai(offset), pp_ai(section), pp_ai(1), pp_ai(group));
+                                        return macStart(packed, id, (u8)(note | (key & 128)), volume, panning, channel, set, offset, section, 1, group);
                                     }
-                                return pp_call_i(0x80019F48u, "iiiiiiiiii", "synth_layer_start", 10, pp_ai(packed), pp_ai(id), pp_ai((u8)(note | (key & 128))), pp_ai(volume), pp_ai(panning), pp_ai(channel), pp_ai(set), pp_ai(offset), pp_ai(section), pp_ai(group));
+                                return synth_layer_start(packed, id, (u8)(note | (key & 128)), volume, panning, channel, set, offset, section, group);
                             }
                     }
                 break;
                 case 32768:
-                    return pp_call_i(0x80019F48u, "iiiiiiiiii", "synth_layer_start", 10, pp_ai(packed), pp_ai((u16)(packed >> 16)), pp_ai(key), pp_ai(volume), pp_ai(panning), pp_ai(channel), pp_ai(set), pp_ai(offset), pp_ai(section), pp_ai(group));
+                    return synth_layer_start(packed, (u16)(packed >> 16), key, volume, panning, channel, set, offset, section, group);
             }
         return 4294967295u;
     }

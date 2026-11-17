@@ -11,6 +11,7 @@
  * ROM: 0x800953CC (212 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_voice_request_post(u32 s4)
 {
@@ -24,22 +25,19 @@ void pp_voice_request_post(u32 s4)
                 u32 t7 = pp_ld_u32(s0 + 0xC);
                 u32 s1 = pp_ld_u32(s0 + 4);
                 if (v0 == t7) {
-                    pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(active), pp_ai(s0));
-                    pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(freel), pp_ai(s0),
-                              pp_ai(pp_ld_u32(freel + 8)));
+                    list_remove(active, s0);
+                    list_insert_before(freel, s0, pp_ld_u32(freel + 8));
                     v0 = pp_ld_u32(s4 + 0xC);
                 }
                 s0 = s1;
             }
             pp_st_u8(v0, 0);
             pp_st_u32(v0 + 8, 0);
-            pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(freel), pp_ai(s4),
-                      pp_ai(pp_ld_u32(freel + 8)));
+            list_insert_before(freel, s4, pp_ld_u32(freel + 8));
             return;
         }
     }
-    pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(active), pp_ai(s4),
-              pp_ai(pp_ld_u32(active + 8)));
+    list_insert_before(active, s4, pp_ld_u32(active + 8));
 }
 
 PPRet pp_thunk_voice_request_post(const PPArg *a)

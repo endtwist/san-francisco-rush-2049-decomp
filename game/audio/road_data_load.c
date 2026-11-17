@@ -24,6 +24,7 @@
  * ROM: 0x800B9338 (112 bytes)  path_point_next
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_gate_path_lengths_compute(void);
 static s16 pp_path_point_next(s16 arg0, s16 arg1);
@@ -206,14 +207,14 @@ void pp_road_data_load(void)
         if ((s8)pp_ld_u8(0x80114650u) != 0)
             {
                 pp_gate_path_lengths_compute();
-                (s32)pp_call_i(0x800BA7C4u, "i", "gate_cross_indices_update", 1, pp_ai((u32)-1));
-                (s32)pp_call_i(0x800B9D68u, "", "road_graph_link_build", 0);
-                (s32)pp_call_i(0x800B9740u, "", "track_bounds_compute", 0);
+                gate_cross_indices_update(-1);
+                road_graph_link_build();
+                track_bounds_compute();
                 pp_gate_path_lengths_compute();
                 return;
             }
         temp_s3 = pp_ld_u32(0x80153F20u) + 812 * 1u;
-        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(header), pp_ai(temp_s3), pp_ai(16));
+        rom_memcpy(header, temp_s3, 16);
         temp_s3_2 = temp_s3 + 16 * 1u;
         pp_st_u32(0x80153E80u, temp_s3_2);
         temp_s3_3 = temp_s3_2 + (u32)(pp_ld_u8(header + 8 /*.sections*/) * 16) * 1u;
@@ -227,7 +228,7 @@ void pp_road_data_load(void)
                 while (var_s0 < pp_ld_u8(header + 8 /*.sections*/));
                 var_s0 = 0;
             }
-        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x801527A4u), pp_ai(temp_s3_3), pp_ai(2));
+        rom_memcpy(0x801527A4u, temp_s3_3, 2);
         temp_s3_4 = temp_s3_3 + 2 * 1u;
         pp_st_u32(0x801409E8u, temp_s3_4);
         var_s3 = temp_s3_4 + (u32)(pp_ld_u16(header + 0 /*.pointCount*/) * 6) * 1u;
@@ -276,7 +277,7 @@ loop_7:
             {
                 temp_s1 = (u32)(var_s2 * 8) * 1u + 0x8012E5E8u;
                 var_s0_2 = 0;
-                pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(temp_s1), pp_ai(var_s3), pp_ai(8));
+                rom_memcpy(temp_s1, var_s3, 8);
                 temp_v1 = pp_ld_u16(temp_s1 + 0 * 1u);
                 pp_st_s16(0x801527D0u + (u32)var_s2 * 2u, (s16)temp_v1);
                 temp_s3_5 = var_s3 + 8 * 1u;
@@ -301,9 +302,9 @@ loop_19:
                 var_s2 = (s16)(var_s2 + 1);
             }
         while (var_s2 < 4);
-        (s32)pp_call_i(0x800BA7C4u, "i", "gate_cross_indices_update", 1, pp_ai((u32)-1));
-        (s32)pp_call_i(0x800B9D68u, "", "road_graph_link_build", 0);
-        (s32)pp_call_i(0x800B9740u, "", "track_bounds_compute", 0);
+        gate_cross_indices_update(-1);
+        road_graph_link_build();
+        track_bounds_compute();
         pp_gate_path_lengths_compute();
         return;
     }

@@ -9,6 +9,7 @@
  * ROM: 0x8001CCDC (936 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_s3d_fx_params_set(u32 em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
 
@@ -19,15 +20,15 @@ void pp_s3d_fx_params_set(u32 em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 dop
         identifier = pp_ld_u32(em + 52 /*Emitter.identifier34*/);
         if (pp_ld_u32(em + 8 /*Emitter.flags08*/) & 1048576)
             {
-                (s32)pp_call_i(0x8001B7C0u, "ii", "synth_fx_set_volume", 2, pp_ai(identifier), pp_ai((u8)pp_call_i(0x8001CC9Cu, "i", "s3d_clamp_7bit", 1, pp_ai((u8)pp_f2i_u32((pp_ld_f32(em + 64 /*Emitter.fade40*/) * vol) * 127.0f)))));
+                synth_fx_set_volume(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((pp_ld_f32(em + 64 /*Emitter.fade40*/) * vol) * 127.0f)));
             }
         else
             {
-                (s32)pp_call_i(0x8001B7C0u, "ii", "synth_fx_set_volume", 2, pp_ai(identifier), pp_ai((u8)pp_call_i(0x8001CC9Cu, "i", "s3d_clamp_7bit", 1, pp_ai((u8)pp_f2i_u32(vol * 127.0f)))));
+                synth_fx_set_volume(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32(vol * 127.0f)));
             }
-        (s32)pp_call_i(0x8001B29Cu, "ii", "synth_fx_set_pan", 2, pp_ai(identifier), pp_ai((u8)pp_call_i(0x8001CC9Cu, "i", "s3d_clamp_7bit", 1, pp_ai((u8)pp_f2i_u32((1.0f + xPan) * 64.0f)))));
-        (s32)pp_call_i(0x8001B3A0u, "ii", "synth_fx_set_span", 2, pp_ai(identifier), pp_ai((u8)pp_call_i(0x8001CC9Cu, "i", "s3d_clamp_7bit", 1, pp_ai((u8)pp_f2i_u32((1.0f - zPan) * 64.0f)))));
-        (s32)pp_call_i(0x8001B4A4u, "ii", "synth_fx_set_doppler", 2, pp_ai(identifier), pp_ai((u16)pp_call_i(0x8001CCC0u, "i", "s3d_clamp_14bit", 1, pp_ai(pp_f2i_u32(doppler * 8192.0f)))));
+        synth_fx_set_pan(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((1.0f + xPan) * 64.0f)));
+        synth_fx_set_span(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((1.0f - zPan) * 64.0f)));
+        synth_fx_set_doppler(identifier, (u16)s3d_clamp_14bit(pp_f2i_u32(doppler * 8192.0f)));
     }
 }
 

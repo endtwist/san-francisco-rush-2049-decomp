@@ -7,6 +7,7 @@
  * ROM: 0x80101D84 (1176 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_results_standings_stunt_draw(void);
 
@@ -15,9 +16,9 @@ void pp_results_standings_stunt_draw(void);
 
 static void slot_locked(s32 sel)
 {
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(LOCK), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)sel));
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(LOCK), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(LOCK, 0, 1);
+    text_font_set(sel);
+    rom_osSendMesg(LOCK, 0, 0);
 }
 
 void pp_results_standings_stunt_draw(void)
@@ -47,10 +48,9 @@ void pp_results_standings_stunt_draw(void)
             /* argument order = the port's signature (x, w, colour, y, h; IPA t1, t2, a2, t3, t4:
              * tools/port2/world/data/argmaps.txt). The old order (x, y, w, h, colour) passed the width
              * as the colour pointer to the production port: stunt results faulted. */
-            pp_call_v(0x80100D5Cu, "iiiii", "results_cell_box_draw", 5, pp_ai((u32)(c * 60 + 70)), pp_ai(60), pp_ai(col),
-                      pp_ai((u32)(r * 14 + 36)), pp_ai(14));
+            results_cell_box_draw(c * 60 + 70, 60, col, r * 14 + 36, 14);
         }
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     pp_st_u32(0x80118E20u, 1);
     pp_st_u32(0x80118E24u, 1);
     slot_locked(11);
@@ -64,47 +64,46 @@ void pp_results_standings_stunt_draw(void)
                 slot_locked(11);
                 slot = pp_ld_s8(SLOTS + r - 1);
                 if (slot < pp_ld_s16(0x8014A108u)) {
-                    pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(pp_ld_u32(0x801146ACu + (u32)slot * 4u)));
+                    text_color_set(pp_ld_u32(0x801146ACu + (u32)slot * 4u));
                     slot = pp_ld_s8(SLOTS + r - 1);
                     s6 = pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(slot * 76))) + 0x14;
                 } else {
                     s6 = 0x80120344u;
-                    pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(4));
+                    text_color_set(4);
                 }
-                pp_call_v(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, pp_ai(name), pp_ai(s6), pp_ai(60));
-                pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)x), pp_ai((u32)y), pp_ai(name));
+                text_ellipsize_to_width(name, s6, 60);
+                text_draw(x, y, name);
                 goto unlock;
             }
             if (r == 0) {
                 slot_locked(12);
                 if (c == 1) {
-                    pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));
+                    text_color_set(1);
                     s6 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x208);
                 } else if (c == 2) {
-                    pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));
+                    text_color_set(1);
                     s6 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x354);
                 }
             } else if (c == 1) {
-                pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));
+                text_color_set(1);
                 s6 = num;
                 pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num), pp_ai(0x8012034Cu),
                           pp_ai(pp_ld_u32(0x8015204Cu + (u32)(pp_ld_s8(SLOTS + r - 1) * 120))));
             } else if (c == 2) {
-                pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));
+                text_color_set(1);
                 s6 = num;
                 pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num), pp_ai(0x80120350u),
                           pp_ai(pp_ld_u32(0x80152040u + (u32)(pp_ld_s8(SLOTS + r - 1) * 120))));
             }
             if (c != 0)
-                pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)(c * 60 + 100)),
-                          pp_ai((u32)(s32)(s16)(r * 14 + 43)), pp_ai(s6));
+                text_draw((s32)(s16)(c * 60 + 100), (s32)(s16)(r * 14 + 43), s6);
         unlock:
             slot_locked(11);
         next:;
         }
     }
     pp_st_u32(fp + 0x178, s6);
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    text_depth_set(-1.0f);
     pp_st_u32(0x80118E24u, 3);
     pp_st_u32(0x80118E20u, 0);
 }

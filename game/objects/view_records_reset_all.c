@@ -7,6 +7,7 @@
  * ROM: 0x800B82C8 (164 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_view_records_reset_all(void);
 
@@ -45,11 +46,11 @@ void pp_view_records_reset_all(void)
                             }
                         var_a0 = (s16)var_v0;
                     }
-                pp_call_v(0x800B821Cu, "i", "view_record_reset", 1, pp_ai((u32)var_a0));
+                view_record_reset(var_a0);
                 var_s0 = var_s0 + 1;
             }
         while (var_s0 != 4);
-        pp_call_v(0x800B811Cu, "", "view_records_update", 0);
+        view_records_update();
     }
 }
 

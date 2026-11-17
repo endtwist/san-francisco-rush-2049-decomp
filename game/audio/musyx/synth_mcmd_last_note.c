@@ -7,6 +7,7 @@
  * ROM: 0x8002279C (216 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_last_note(u32 state, u32 command);
 
@@ -18,10 +19,10 @@ u8 pp_synth_mcmd_last_note(u32 state, u32 command)
         pp_st_s8(state + 192 /*MacroState.detuneC0*/, (s8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16));
         if (pp_ld_u8(state + 74 /*MacroState.channel4A*/) != 255)
             {
-                pp_call_v(0x80020F4Cu, "iii", "inpSetMidiLastNote", 3, pp_ai(pp_ld_u8(state + 74 /*MacroState.channel4A*/)), pp_ai(pp_ld_u8(state + 75 /*MacroState.set4B*/)), pp_ai((u8)pp_ld_u16(state + 80 /*MacroState.note50*/)));
+                inpSetMidiLastNote(pp_ld_u8(state + 74 /*MacroState.channel4A*/), pp_ld_u8(state + 75 /*MacroState.set4B*/), (u8)pp_ld_u16(state + 80 /*MacroState.note50*/));
             }
         pp_st_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u, 4);
-        return (u8)pp_call_i(0x8002193Cu, "ii", "synth_mcmd_wait", 2, pp_ai(state), pp_ai(command));
+        return (u8)synth_mcmd_wait(state, command);
     }
 }
 

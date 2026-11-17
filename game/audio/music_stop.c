@@ -8,6 +8,7 @@
  * ROM: 0x80096238 (80 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_music_stop(void);
 
@@ -19,8 +20,8 @@ void pp_music_stop(void)
             {
                 new_var = pp_ld_s32(0x8011EAA0u);
                 (s32)pp_call_i(0x80018E2Cu, "ii", "sndSeqStop", 2, pp_ai((u32)new_var), pp_ai((u32)pp_ld_s32(0x8011EAA0u)));
-                (s32)pp_call_i(0x800154A4u, "", "sndPopGroup", 0);
-                pp_call_v(0x80096130u, "i", "res_slot_release", 1, pp_ai((u32)pp_ld_s32(0x80151AD4u)));
+                sndPopGroup();
+                res_slot_release(pp_ld_s32(0x80151AD4u));
                 pp_st_s32(0x8011EAA0u, -1);
             }
     }

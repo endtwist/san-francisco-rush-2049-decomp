@@ -7,6 +7,7 @@
  * ROM: 0x800DA174 (332 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_options_title_box_place(void)
 {
@@ -18,20 +19,17 @@ void pp_options_title_box_place(void)
     if (pp_ld_s8(0x80116DA8u) != 0) {
         pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x80121004u),
                   pp_ai(pp_ld_u32(0x8015698Cu) + 1), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3A4)));
-        w = pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(buf), pp_ai((u32)-1));
+        w = text_width(buf, -1);
     } else {
-        w = pp_call_i(0x800B3FA4u, "ii", "text_width", 2,
-                      pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xC8)), pp_ai((u32)-1));
+        w = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xC8), -1);
     }
     s32 half = (s32)w / 2;
     if (pp_ld_u32(0x80116DA4u) != 0) {
-        v = pp_call_i(0x800B3F50u, "", "text_line_height", 0);
-        pp_call_v(0x800B39BCu, "iiiii", "ui_box_move", 5, pp_ai(pp_ld_u32(0x80116DA4u)),
-                  pp_ai((u32)(0x98 - half)), pp_ai(6), pp_ai((u32)(half + 0xA8)), pp_ai(v + 14));
+        v = text_line_height();
+        ui_box_move(pp_ld_u32(0x80116DA4u), 0x98 - half, 6, half + 0xA8, v + 14);
     } else {
-        v = pp_call_i(0x800B3F50u, "", "text_line_height", 0);
-        v = pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai((u32)(0x98 - half)), pp_ai(6),
-                      pp_ai((u32)(half + 0xA8)), pp_ai(v + 14), pp_ai(0xB0), pp_ai(0), pp_ai(0), pp_ai(0));
+        v = text_line_height();
+        v = ui_box_create(0x98 - half, 6, half + 0xA8, v + 14, 0xB0, 0, 0, 0);
         pp_st_u32(0x80116DA4u, v);
     }
 }

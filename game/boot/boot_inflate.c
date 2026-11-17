@@ -33,6 +33,7 @@
  * ROM: 0x8000697C (128 bytes)  inflate_ram
  */
 #include "boot.h"
+#include "rom_calls.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -70,7 +71,7 @@ static u32 bi_word(void)
         p = pp_ld_u32(G_INPTR);
         return (u32)pp_ld_u8(p - 1) << 8 | pp_ld_u8(p - 2);
     }
-    return CI(0x800066D4u, "", "inflate_refill", 0);
+    return inflate_refill();
 }
 
 #define SH(v, n) ((u32)(v) << ((n) & 31))
@@ -153,7 +154,7 @@ s32 bi_huft_build(u32 bp, u32 n, u32 s, u32 d, u32 e, u32 t, u32 m)
         xp += 4;
     }
     pp_st_u32(fp + 0x120, (u32)g);
-    v = CI(0x80004D6Cu, "i", "huft_alloc", 1, A(0x480));
+    v = huft_alloc(0x480);
     pp_st_u32(fp + 0xB8, v);
     p = bp;
     i = 0;
@@ -198,7 +199,7 @@ s32 bi_huft_build(u32 bp, u32 n, u32 s, u32 d, u32 e, u32 t, u32 m)
                 z = SH(1, j);
                 pp_st_u32(fp + 0x16C, a);
                 pp_st_u32(fp + 0x108, p);
-                q = CI(0x80004D6Cu, "i", "huft_alloc", 1, A(z * 8 + 8));
+                q = huft_alloc(z * 8 + 8);
                 if (q == 0) return 3;
                 pp_st_u32(t, q + 8);
                 t = q + 4;
@@ -310,7 +311,7 @@ s32 bi_inflate_codes(u32 tl, u32 td, u32 bl, u32 bd)
         k -= e;
         b = SR(b, e);
         if (dd < -8) {
-            CI(0x80007C68u, "iii", "memcpy", 3, A(pp_ld_u32(G_OUTPTR)), A(pp_ld_u32(G_OUTPTR) + (u32)dd), A(n));
+            rom_memcpy(pp_ld_u32(G_OUTPTR), pp_ld_u32(G_OUTPTR) + (u32)dd, n);
             pp_st_u32(G_OUTPTR, pp_ld_u32(G_OUTPTR) + n);
         } else {
             while (n--) {
@@ -357,15 +358,14 @@ s32 bi_inflate_fixed(void)
     PP_FRAME_ROM(fp, 0x48);
     u32 l, i;
     s32 r;
-    l = CI(0x80004D6Cu, "i", "huft_alloc", 1, A(0x480));
+    l = huft_alloc(0x480);
     pp_st_u32(fp + 0x30, l);
     for (i = 0; i < 144; i++) pp_st_u32(l + 4 * i, 8);
     for (; i < 256; i++) pp_st_u32(l + 4 * i, 9);
     for (; i < 280; i++) pp_st_u32(l + 4 * i, 7);
     for (; i < 288; i++) pp_st_u32(l + 4 * i, 8);
     pp_st_u32(fp + 0x38, 7);
-    r = (s32)CI(0x80004D98u, "iiiiiii", "huft_build", 7, A(pp_ld_u32(fp + 0x30)), A(288), A(257), A(T_CPLENS),
-                A(T_CPLEXT), A(fp + 0x40), A(fp + 0x38));
+    r = huft_build(pp_ld_u32(fp + 0x30), 288, 257, T_CPLENS, T_CPLEXT, fp + 0x40, fp + 0x38);
     if (r != 0) {
         pp_st_u32(G_USED, 0);
         return r;
@@ -373,14 +373,12 @@ s32 bi_inflate_fixed(void)
     l = pp_ld_u32(fp + 0x30);
     for (i = 0; i < 30; i++) pp_st_u32(l + 4 * i, 5);
     pp_st_u32(fp + 0x34, 5);
-    r = (s32)CI(0x80004D98u, "iiiiiii", "huft_build", 7, A(pp_ld_u32(fp + 0x30)), A(30), A(0), A(T_CPDIST),
-                A(T_CPDEXT), A(fp + 0x3C), A(fp + 0x34));
+    r = huft_build(pp_ld_u32(fp + 0x30), 30, 0, T_CPDIST, T_CPDEXT, fp + 0x3C, fp + 0x34);
     if (r > 1) {
         pp_st_u32(G_USED, 0);
         return r;
     }
-    r = (s32)CI(0x80005464u, "iiii", "inflate_codes", 4, A(pp_ld_u32(fp + 0x40)), A(pp_ld_u32(fp + 0x3C)),
-                A(pp_ld_u32(fp + 0x38)), A(pp_ld_u32(fp + 0x34)));
+    r = inflate_codes(pp_ld_u32(fp + 0x40), pp_ld_u32(fp + 0x3C), pp_ld_u32(fp + 0x38), pp_ld_u32(fp + 0x34));
     if (r != 0) return r < 0 ? r : 1;
     pp_st_u32(G_USED, 0);
     return 0;
@@ -393,7 +391,7 @@ s32 bi_inflate_dynamic(void)
     PP_FRAME_ROM(fp, 0x98);
     u32 ll, b, k, nb, j, i, l, n, td, bt;
     s32 r;
-    ll = CI(0x80004D6Cu, "i", "huft_alloc", 1, A(0x4F0));
+    ll = huft_alloc(0x4F0);
     k = pp_ld_u32(G_BITCNT);
     b = pp_ld_u32(G_BITBUF);
     NEEDBITS(5)
@@ -429,7 +427,7 @@ s32 bi_inflate_dynamic(void)
         } while (bt < T_CPLENS);
     }
     pp_st_u32(fp + 0x78, 7);
-    r = (s32)CI(0x80004D98u, "iiiiiii", "huft_build", 7, A(ll), A(19), A(19), A(0), A(0), A(fp + 0x80), A(fp + 0x78));
+    r = huft_build(ll, 19, 19, 0, 0, fp + 0x80, fp + 0x78);
     if (r != 0) {
         pp_st_u32(G_USED, 0);
         return r;
@@ -491,21 +489,18 @@ s32 bi_inflate_dynamic(void)
     pp_st_u32(G_BITBUF, b);
     pp_st_u32(G_BITCNT, k);
     pp_st_u32(fp + 0x78, pp_ld_u32(T_LBITS));
-    r = (s32)CI(0x80004D98u, "iiiiiii", "huft_build", 7, A(ll), A(pp_ld_u32(fp + 0x6C)), A(257), A(T_CPLENS),
-                A(T_CPLEXT), A(fp + 0x80), A(fp + 0x78));
+    r = huft_build(ll, pp_ld_u32(fp + 0x6C), 257, T_CPLENS, T_CPLEXT, fp + 0x80, fp + 0x78);
     if (r != 0) {
         pp_st_u32(G_USED, 0);
         return r;
     }
     pp_st_u32(fp + 0x74, pp_ld_u32(T_DBITS));
-    r = (s32)CI(0x80004D98u, "iiiiiii", "huft_build", 7, A(pp_ld_u32(fp + 0x6C) * 4 + ll), A(pp_ld_u32(fp + 0x68)),
-                A(0), A(T_CPDIST), A(T_CPDEXT), A(fp + 0x7C), A(fp + 0x74));
+    r = huft_build(pp_ld_u32(fp + 0x6C) * 4 + ll, pp_ld_u32(fp + 0x68), 0, T_CPDIST, T_CPDEXT, fp + 0x7C, fp + 0x74);
     if (r != 0) {
         pp_st_u32(G_USED, 0);
         return r;
     }
-    r = (s32)CI(0x80005464u, "iiii", "inflate_codes", 4, A(pp_ld_u32(fp + 0x80)), A(pp_ld_u32(fp + 0x7C)),
-                A(pp_ld_u32(fp + 0x78)), A(pp_ld_u32(fp + 0x74)));
+    r = inflate_codes(pp_ld_u32(fp + 0x80), pp_ld_u32(fp + 0x7C), pp_ld_u32(fp + 0x78), pp_ld_u32(fp + 0x74));
     if (r != 0) return r < 0 ? r : 1;
     pp_st_u32(G_USED, 0);
     return 0;
@@ -526,9 +521,9 @@ s32 bi_inflate_block(u32 ep)
     b >>= 2;
     pp_st_u32(G_BITBUF, b);
     pp_st_u32(G_BITCNT, k - 2);
-    if (t == 2) return (s32)CI(0x80005D44u, "", "inflate_dynamic", 0);
-    if (t == 0) return (s32)CI(0x8000595Cu, "", "inflate_stored", 0);
-    if (t == 1) return (s32)CI(0x80005B7Cu, "", "inflate_fixed", 0);
+    if (t == 2) return inflate_dynamic();
+    if (t == 0) return inflate_stored();
+    if (t == 1) return inflate_fixed();
     return 1;
 }
 
@@ -539,7 +534,7 @@ s32 bi_inflate_loop(void)
     pp_st_u32(G_BITCNT, 0);
     pp_st_u32(G_BITBUF, 0);
     do {
-        if (CI(0x800064D4u, "i", "inflate_block", 1, A(fp + 0x24)) != 0) return 1;
+        if (inflate_block(fp + 0x24) != 0) return 1;
     } while (pp_ld_u32(fp + 0x24) == 0);
     return 0;
 }
@@ -549,7 +544,7 @@ u32 bi_inflate_refill(void)
 {
     PP_FRAME_ROM(fp, 0x40);
     u32 fill, p;
-    while ((s32)CI(0x80007270u, "iii", "osRecvMesg", 3, A(G_MQ), A(fp + 0x3C), A(0)) == -1) {
+    while (rom_osRecvMesg(G_MQ, fp + 0x3C, 0) == -1) {
     }
     if (pp_ld_u32(G_TOGGLE) != 0) {
         pp_st_u32(G_INPTR, BUF_A);
@@ -563,8 +558,8 @@ u32 bi_inflate_refill(void)
     p = pp_ld_u32(G_INPTR);
     pp_st_u32(G_INEND, p + 0x1000);
     pp_st_u32(G_SRC, pp_ld_u32(G_SRC) + 0x1000);
-    CV(0x800084E0u, "ii", "osInvalDCache", 2, A(p), A(0x1000));
-    CI(0x80008630u, "iiiiiii", "osPiStartDma", 7, A(G_PIMB), A(0), A(0), A(pp_ld_u32(G_SRC)), A(fill), A(0x1000), A(G_MQ));
+    rom_osInvalDCache(p, 0x1000);
+    rom_osPiStartDma(G_PIMB, 0, 0, pp_ld_u32(G_SRC), fill, 0x1000, G_MQ);
     pp_st_u32(G_INPTR, pp_ld_u32(G_INPTR) + 2);
     p = pp_ld_u32(G_INPTR);
     return (u32)pp_ld_u8(p - 1) << 8 | pp_ld_u8(p - 2);
@@ -580,11 +575,11 @@ u32 bi_inflate_ram(u32 src, u32 len, u32 dst)
     pp_st_u32(G_OUTPTR, dst);
     pp_st_u32(G_INPTR, src);
     pp_st_u32(G_INEND, pp_ld_u32(G_INPTR) + len);
-    h = CI(0x800CC3C0u, "ii", "heap_alloc_top", 2, A(0), A(0x2EE0));
+    h = heap_alloc_top(0, 0x2EE0);
     pp_st_u32(fp + 0x1C, h);
-    CV(0x80004D50u, "ii", "huft_pool_init", 2, A(h), A(0x2EE0));
-    CI(0x80006678u, "", "inflate_loop", 0);
-    CV(0x800960D4u, "i", "heap_free_locked", 1, A(pp_ld_u32(fp + 0x1C)));
+    huft_pool_init(h, 0x2EE0);
+    inflate_loop();
+    heap_free_locked(pp_ld_u32(fp + 0x1C));
     return pp_ld_u32(G_OUTPTR) - pp_ld_u32(fp + 0x28);
 }
 

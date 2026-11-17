@@ -17,6 +17,7 @@
  * ROM: 0x800B10D4 (1248 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);
 static void pp_scene_node_sound_set(s32 id, u32 descriptor);
@@ -66,9 +67,9 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
         u32 third_color;
         u32 descriptor;
         pp_st_u8(0x8013FE90u + (u32)index * 1u, 1);
-        colors = pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(512));
-        (s32)pp_call_i(0x80004990u, "iii", "sprintf", 3, pp_ai(_fp + 0), pp_ai(0x80123498u), pp_ai((u32)(palette + 1)));
-        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(colors), pp_ai(pp_ld_u32(pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(_fp + 0), pp_ai(_fp + 32), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1)) + 20 /*Resource24.data*/)), pp_ai(512));
+        colors = heap_alloc(0, 512);
+        rom_sprintf(_fp + 0, 0x80123498u, palette + 1);
+        rom_memcpy(colors, pp_ld_u32(pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(_fp + 0), pp_ai(_fp + 32), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1)) + 20 /*Resource24.data*/), 512);
         if (first == 0)
             {
                 for (i = 1; i < 32; i++)
@@ -105,10 +106,10 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
         for (ratio = 0, cursor = colors + 97 * 2u; ratio < 240; ratio = ratio + 8)
             pp_st_u16(({ u32 _o = cursor; cursor += 2u; _o; }), (u16)pp_rgba5551_lerp(ratio, third_color, 1));
         descriptor = 0x8013FEE0u + (u32)index * 24u;
-        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(descriptor + 20 /*Resource24.data*/)), pp_ai(colors), pp_ai(512));
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(colors), pp_ai(0));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        rom_memcpy(pp_ld_u32(descriptor + 20 /*Resource24.data*/), colors, 512);
+        rom_osRecvMesg(0x80152770u, 0, 1);
+        heap_free(colors, 0);
+        rom_osSendMesg(0x80152770u, 0, 0);
         pp_scene_node_sound_set(pp_ld_s16(0x80139320u + (u32)index * 64u + 0 /*Handles64.root*/ + 0 /*Handle.halves*/ + 2 /*.id*/), descriptor);
         pp_scene_node_sound_set(pp_ld_s16(0x80139320u + (u32)index * 64u + 16 /*Handles64.secondary*/ + 0 /*Handle.halves*/ + 2 /*.id*/), descriptor);
     }

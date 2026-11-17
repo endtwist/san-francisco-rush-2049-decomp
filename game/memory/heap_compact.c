@@ -15,6 +15,7 @@
  * ROM: none (C helper)  heap_resolve_arg_compact
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_heap_resolve_arg_compact(u32 heap);
 void pp_heap_compact(u32 hint);
@@ -43,14 +44,14 @@ void pp_heap_compact(u32 hint)
         s32 adjacent;
         u32 size;
         u32 difference;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80152770u, 0, 1);
         heap = pp_heap_resolve_arg_compact(hint);
         block = pp_ld_u32(heap + 8 /*Heap.first*/);
         while (block != 0)
             {
                 if (pp_ld_s8(block + 20 /*Block.used*/) && !pp_ld_u8(block + 22 /*Block.lock*/) && !pp_ld_u32(block + 16 /*Block.ref*/) && !pp_ld_s8(block + 21 /*Block.tag*/))
                     {
-                        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(block + 32 * 1u), pp_ai(0));
+                        heap_free(block + 32 * 1u, 0);
                         block = pp_ld_u32(heap + 8 /*Heap.first*/);
                     }
                 block = pp_ld_u32(block + 4 /*Block.next*/);
@@ -96,7 +97,7 @@ void pp_heap_compact(u32 hint)
                                 pp_st_u8(cursor + 22 /*Block.lock*/, pp_ld_u8(block + 22 /*Block.lock*/));
                                 size = pp_ld_u32(block + 12 /*Block.size*/);
                                 pp_st_u32(block + 16 /*Block.ref*/, 0);
-                                pp_call_i(0x800A47C0u, "iii", "memmove", 3, pp_ai(cursor + 32 * 1u), pp_ai(block + 32 * 1u), pp_ai(pp_ld_u32(block + 12 /*Block.size*/)));
+                                rom_memmove(cursor + 32 * 1u, block + 32 * 1u, pp_ld_u32(block + 12 /*Block.size*/));
                                 if (adjacent || pp_ld_u32(cursor + 12 /*Block.size*/) - size >= 64)
                                     {
                                         tail = cursor + size * 1u + 32 * 1u;
@@ -125,7 +126,7 @@ void pp_heap_compact(u32 hint)
                                             block = tail;
                                     }
                                 previous = pp_ld_u32(block + 8 /*Block.prev*/);
-                                pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(block + 32 * 1u), pp_ai(0));
+                                heap_free(block + 32 * 1u, 0);
                                 if (pp_ld_u32(after + 0 /*Block.magic*/) != 4275878552u)
                                     {
                                         if (pp_ld_u32(block + 0 /*Block.magic*/) != 4275878552u)
@@ -137,7 +138,7 @@ void pp_heap_compact(u32 hint)
                     }
                 block = after;
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80152770u, 0, 0);
     }
 }
 

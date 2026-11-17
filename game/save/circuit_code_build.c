@@ -13,6 +13,7 @@
  * ROM: 0x800F42C8 (240 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_circuit_code_build(s32 arg0);
 
@@ -25,25 +26,25 @@ void pp_circuit_code_build(s32 arg0)
         u32 temp_s0;
         s32 new_var;
         temp_s0 = (u32)(pp_ld_s32(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(pp_ld_u8(0x801543D4u) * 76) * 1u)) + 44 * 1u)) + 1780);
-        pp_call_v(0x800F34D8u, "", "circuit_session_rebuild", 0);
+        circuit_session_rebuild();
         do
             {
                 pp_st_s8(0x80154628u, (s8)(pp_ld_s8(0x80154628u) - 1));
-                (s32)pp_call_i(0x800DC628u, "ii", "code_bits_begin", 2, pp_ai(86u), pp_ai(14u));
-                (s32)pp_call_i(0x800DC1ACu, "ii", "code_bits_write", 2, pp_ai((u32)pp_ld_s8(temp_s0 + 8 * 1u)), pp_ai(3u));
+                code_bits_begin(86u, 14u);
+                code_bits_write(pp_ld_s8(temp_s0 + 8 * 1u), 3u);
                 new_var3 = temp_s0 + 5 * 1u;
-                (s32)pp_call_i(0x800DC1ACu, "ii", "code_bits_write", 2, pp_ai(pp_ld_u8(new_var3)), pp_ai(1u));
-                (s32)pp_call_i(0x800DC1ACu, "ii", "code_bits_write", 2, pp_ai((u32)pp_ld_s8(temp_s0 - (u32)-9 * 1u)), pp_ai(5u));
-                (s32)pp_call_i(0x800DC1ACu, "ii", "code_bits_write", 2, pp_ai(pp_ld_u32(temp_s0 + 12 * 1u)), pp_ai(20u));
-                (s32)pp_call_i(0x800DC1ACu, "ii", "code_bits_write", 2, pp_ai(pp_ld_u8(temp_s0 + 7 * 1u)), pp_ai(3u));
+                code_bits_write(pp_ld_u8(new_var3), 1u);
+                code_bits_write(pp_ld_s8(temp_s0 - (u32)-9 * 1u), 5u);
+                code_bits_write(pp_ld_u32(temp_s0 + 12 * 1u), 20u);
+                code_bits_write(pp_ld_u8(temp_s0 + 7 * 1u), 3u);
                 var_s0 = 0x80154450u;
                 do
                     {
-                        (s32)pp_call_i(0x800DC1ACu, "ii", "code_bits_write", 2, pp_ai(pp_ld_u16(var_s0 + 2 * 1u)), pp_ai(9u));
+                        code_bits_write(pp_ld_u16(var_s0 + 2 * 1u), 9u);
                         var_s0 += 76 * 1u;
                     }
                 while (var_s0 != 0x80154618u);
-                pp_call_v(0x800DC3F8u, "i", "code_string_encode", 1, pp_ai((u32)arg0));
+                code_string_encode(arg0);
             }
         while (0);
     }

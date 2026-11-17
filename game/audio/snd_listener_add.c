@@ -10,6 +10,7 @@
  * ROM: 0x800D63EC (324 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d);
 
@@ -20,9 +21,9 @@ u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d)
         u32 result;
         if (!pp_ld_u32(0x8011025Cu))
             return (u32)-1;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80142728u, 0, 1);
         packet = pp_ld_u32(0x80146170u + 8 /*List.head*/);
-        pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146170u), pp_ai(packet + 0 /*Packet.link*/));
+        list_remove(0x80146170u, packet + 0 /*Packet.link*/);
         pp_st_u8(packet + 8 /*Packet.type*/, 0);
         result = packet;
         pp_st_f32(packet + 12 /*Packet.a*/ + 0 /*Vec3.x*/, pp_ld_f32(a + 0 /*Vec3.x*/));
@@ -37,9 +38,9 @@ u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d)
         pp_st_f32(packet + 48 /*Packet.d*/ + 0 /*Vec3.x*/, pp_ld_f32(d + 0 /*Vec3.x*/));
         pp_st_f32(packet + 48 /*Packet.d*/ + 4 /*Vec3.y*/, pp_ld_f32(d + 4 /*Vec3.y*/));
         pp_st_f32(packet + 48 /*Packet.d*/ + 8 /*Vec3.z*/, pp_ld_f32(d + 8 /*Vec3.z*/));
-        pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146188u), pp_ai(packet + 0 /*Packet.link*/), pp_ai(pp_ld_u32(0x80146188u + 8 /*List.head*/)));
+        list_insert_before(0x80146188u, packet + 0 /*Packet.link*/, pp_ld_u32(0x80146188u + 8 /*List.head*/));
         pp_st_u8(packet + 9 /*Packet.ready*/, 1);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
         return result;
     }
 }

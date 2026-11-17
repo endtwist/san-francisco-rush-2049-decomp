@@ -8,6 +8,7 @@
  * ROM: 0x800D5828 (100 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_sound_reset(s16 arg0);
 
@@ -21,7 +22,7 @@ void pp_car_sound_reset(s16 arg0)
             {
                 pp_st_s16(temp_a0 + 1820 * 1u, 0);
                 sp1C = temp_a0;
-                pp_call_v(0x800D5524u, "i", "car_sounds_stop", 1, pp_ai(temp_a0));
+                car_sounds_stop(temp_a0);
                 pp_st_f32(temp_a0 + 2044 * 1u, 0.0f);
                 pp_st_f32(temp_a0 + 2048 * 1u, 0.0f);
             }

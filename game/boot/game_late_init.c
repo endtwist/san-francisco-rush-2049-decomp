@@ -14,6 +14,7 @@
  * ROM: 0x800EEA7C (820 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_game_late_init(void);
 
@@ -22,8 +23,8 @@ void pp_game_late_init(void)
 {
     {
         u32 release;
-        pp_call_v(0x800E7D0Cu, "ii", "heap_system_init", 2, pp_ai(50), pp_ai(10));
-        pp_call_v(0x800CDEECu, "", "profile_slots_init", 0);
+        heap_system_init(50, 10);
+        profile_slots_init();
         pp_st_s32(0x8015F738u, 0);
         pp_st_s32(0x80161380u, 0);
         pp_st_s32(0x80161398u, 0);
@@ -32,13 +33,13 @@ void pp_game_late_init(void)
         while (!pp_ld_s32(0x80000300u))
             {
             }
-        pp_call_v(0x80001B44u, "iiii", "viewport_setup", 4, pp_ai((u32)pp_ld_s32(0x80000300u)), pp_ai((u32)(s32)pp_call_i(0x80001DFCu, "", "vi_mode_index", 0)), pp_ai((u32)pp_ld_s32(0x8002AFC0u)), pp_ai((u32)pp_ld_s32(0x8002AFC4u)));
-        pp_st_u32(0x8002EBB0u, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(140832)));
-        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(pp_ld_u32(0x8002EBB0u)), pp_ai(0));
-        pp_st_u32(0x80156CECu, pp_call_i(0x800CC3C0u, "ii", "heap_alloc_top", 2, pp_ai(0), pp_ai(140832)));
-        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(pp_ld_u32(0x80156CECu)), pp_ai(0));
-        pp_st_u32(0x80157240u, pp_call_i(0x800CC3C0u, "ii", "heap_alloc_top", 2, pp_ai(0), pp_ai(140832)));
-        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(pp_ld_u32(0x80157240u)), pp_ai(0));
+        viewport_setup(pp_ld_s32(0x80000300u), vi_mode_index(), pp_ld_s32(0x8002AFC0u), pp_ld_s32(0x8002AFC4u));
+        pp_st_u32(0x8002EBB0u, heap_alloc(0, 140832));
+        heap_block_use_count_adjust(pp_ld_u32(0x8002EBB0u), 0);
+        pp_st_u32(0x80156CECu, heap_alloc_top(0, 140832));
+        heap_block_use_count_adjust(pp_ld_u32(0x80156CECu), 0);
+        pp_st_u32(0x80157240u, heap_alloc_top(0, 140832));
+        heap_block_use_count_adjust(pp_ld_u32(0x80157240u), 0);
         pp_st_u32(0x8002EBB0u, (pp_ld_u32(0x8002EBB0u) + 32) & ~63u);
         pp_st_u32(0x80156CECu, (pp_ld_u32(0x80156CECu) + 32) & ~63u);
         pp_st_u32(0x80157240u, (pp_ld_u32(0x80157240u) + 32) & ~63u);
@@ -52,36 +53,36 @@ void pp_game_late_init(void)
         pp_st_u32(0x8015B260u, 0x800586D0u + 1728 * 1u);
         pp_st_u32(0x801497C8u, 0x800586D0u + 40128 * 1u);
         pp_st_u32(0x801497F4u, pp_ld_u32(0x801497C8u));
-        pp_call_v(0x800A5B3Cu, "", "scene_reset", 0);
-        pp_call_v(0x800A5488u, "", "hud_obj_pool_init", 0);
-        pp_call_v(0x800B82C8u, "", "view_records_reset_all", 0);
-        pp_call_v(0x800C8B8Cu, "iiiiiffi", "voice_manager_start", 8, pp_ai(32), pp_ai(16), pp_ai(16), pp_ai(5), pp_ai(64), pp_af(1.0f), pp_af(2.0e2f), pp_ai(0));
+        scene_reset();
+        hud_obj_pool_init();
+        view_records_reset_all();
+        voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
         if (!pp_ld_s8(0x80156994u))
             {
                 if ((release = pp_ld_u32(0x8011025Cu)) != 0)
                     {
-                        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-                        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(release), pp_ai(0));
-                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                        rom_osRecvMesg(0x80152770u, 0, 1);
+                        heap_free(release, 0);
+                        rom_osSendMesg(0x80152770u, 0, 0);
                         pp_st_u32(0x8011025Cu, 0);
                     }
                 if ((release = pp_ld_u32(0x80110260u)) != 0)
                     {
-                        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-                        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(release), pp_ai(0));
-                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                        rom_osRecvMesg(0x80152770u, 0, 1);
+                        heap_free(release, 0);
+                        rom_osSendMesg(0x80152770u, 0, 0);
                         pp_st_u32(0x80110260u, 0);
                     }
             }
-        pp_call_v(0x800EE820u, "", "input_and_ctrl_configs_reset", 0);
-        pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)-1), pp_ai(0));
-        pp_call_v(0x800DE45Cu, "", "options_defaults_init", 0);
-        pp_call_v(0x80001350u, "", "viTickStart", 0);
+        input_and_ctrl_configs_reset();
+        player_state_set(-1, 0);
+        options_defaults_init();
+        viTickStart();
         if (!pp_ld_s8(0x801147C0u))
             {
                 pp_st_s8(0x801147C0u, 1);
-                pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801461D0u), pp_ai(0x801461FCu), pp_ai(1));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+                rom_osCreateMesgQueue(0x801461D0u, 0x801461FCu, 1);
+                rom_osSendMesg(0x801461D0u, 0, 0);
             }
         pp_st_s8(0x80149DA0u, -1);
     }

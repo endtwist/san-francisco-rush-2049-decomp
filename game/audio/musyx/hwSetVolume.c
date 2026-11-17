@@ -7,6 +7,7 @@
  * ROM: 0x80014A74 (124 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hwSetVolume(s32 index, u32 volume, u32 pan, u32 span, u32 aux);
 
@@ -15,7 +16,7 @@ void pp_hwSetVolume(s32 index, u32 volume, u32 pan, u32 span, u32 aux)
     {
         u32 slot;
         slot = pp_ld_u32(0x80038294u) + (u32)index * 104u;
-        pp_call_v(0x8001E0E0u, "iiiiiiii", "hw_volume_calc", 8, pp_ai(slot + 66 /*AudioState.value42*/), pp_ai(slot + 64 /*AudioState.value40*/), pp_ai(volume), pp_ai(pan), pp_ai(span), pp_ai(slot + 68 /*AudioState.value44*/), pp_ai(aux), pp_ai(slot + 70 /*AudioState.value46*/));
+        hw_volume_calc(slot + 66 /*AudioState.value42*/, slot + 64 /*AudioState.value40*/, volume, pan, span, slot + 68 /*AudioState.value44*/, aux, slot + 70 /*AudioState.value46*/);
     }
 }
 

@@ -10,6 +10,7 @@
  * ROM: 0x800EDCE8 (216 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_text_style_reset(void);
 
@@ -17,9 +18,9 @@ void pp_text_style_reset(void);
 void pp_text_style_reset(void)
 {
     {
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-        pp_call_v(0x800B6748u, "iiiiiii", "text_style_defaults", 7, pp_ai(0x80149B48u), pp_ai(0x80114748u), pp_ai(0x80149D92u), pp_ai(0x80149D9Eu), pp_ai(0x80149DA0u), pp_ai(0x80149B60u), pp_ai(0x80149B70u));
-        (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)(s32)pp_ld_s8(0x80149DA0u)));
+        rom_osRecvMesg(0x801461D0u, 0, 1);
+        text_style_defaults(0x80149B48u, 0x80114748u, 0x80149D92u, 0x80149D9Eu, 0x80149DA0u, 0x80149B60u, 0x80149B70u);
+        text_font_set((s32)pp_ld_s8(0x80149DA0u));
         pp_st_s32(0x80149B88u, 0);
         if (pp_ld_s32(0x8002AFC4u) >= 221)
             {
@@ -27,7 +28,7 @@ void pp_text_style_reset(void)
             }
         pp_st_s8(0x8011474Cu, 0);
         pp_st_s8(0x8011473Cu, 0);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x801461D0u, 0, 0);
     }
 }
 

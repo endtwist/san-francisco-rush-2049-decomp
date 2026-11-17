@@ -15,6 +15,7 @@
  * ROM: 0x800CE358 (2356 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_setFBCollisionForce(u32 m, u32 m1, u32 m2, u32 dir, u32 pos);
 
@@ -56,7 +57,7 @@ void pp_setFBCollisionForce(u32 m, u32 m1, u32 m2, u32 dir, u32 pos)
         pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 0 * 4u) - pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 0 * 4u));
         pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 1 * 4u) - pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 1 * 4u));
         pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 2 * 4u) - pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 2 * 4u));
-        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 12), pp_ai(_fp + 48), pp_ai(m2 + 1952 /*Model.UV*/ + 0 * 12u));
+        mat3_mul_vec3(_fp + 12, _fp + 48, m2 + 1952 /*Model.UV*/ + 0 * 12u);
         beside = pp_ld_f32(_fp + 48 + 2 * 4u) < pp_ld_f32(m2 + 244 /*Model.BODYR*/ + 0 * 12u + 2 * 4u) && pp_ld_f32(_fp + 48 + 2 * 4u) > pp_ld_f32(m2 + 244 /*Model.BODYR*/ + 3 * 12u + 2 * 4u);
         behind = pp_ld_f32(_fp + 48 + 0 * 4u) < pp_ld_f32(m2 + 244 /*Model.BODYR*/ + 0 * 12u + 0 * 4u) && pp_ld_f32(_fp + 48 + 0 * 4u) > pp_ld_f32(m2 + 244 /*Model.BODYR*/ + 3 * 12u + 0 * 4u);
         if (pp_ld_s32(0x8014A110u) == 6 && pp_ld_s8(0x8012E67Cu + (u32)pp_ld_s8(c1 + 859 /*Car.unk35B*/) * 1u) != pp_ld_s8(0x8012E67Cu + (u32)pp_ld_s8(c2 + 859 /*Car.unk35B*/) * 1u))
@@ -66,7 +67,7 @@ void pp_setFBCollisionForce(u32 m, u32 m1, u32 m2, u32 dir, u32 pos)
                         pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 0 * 4u) - pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 0 * 4u));
                         pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 1 * 4u) - pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 1 * 4u));
                         pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(m2 + 1940 /*Model.RWR*/ + 2 * 4u) - pp_ld_f32(m1 + 1940 /*Model.RWR*/ + 2 * 4u));
-                        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 12), pp_ai(_fp + 60), pp_ai(m1 + 1952 /*Model.UV*/ + 0 * 12u));
+                        mat3_mul_vec3(_fp + 12, _fp + 60, m1 + 1952 /*Model.UV*/ + 0 * 12u);
                         if (pp_ld_f32(_fp + 60 + 2 * 4u) > 2.25f)
                             {
                                 pp_st_f32(c1 + 940 /*Car.unk3AC*/, 0.3333333f);
@@ -91,13 +92,13 @@ void pp_setFBCollisionForce(u32 m, u32 m1, u32 m2, u32 dir, u32 pos)
             }
         if (beside && behind)
             {
-                pp_call_v(0x800CE1ECu, "iiii", "ForceApart", 4, pp_ai(m), pp_ai(m1), pp_ai(m2), pp_ai(dir));
+                ForceApart(m, m1, m2, dir);
                 return;
             }
         pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(m1 + 1928 /*Model.RWV*/ + 0 * 4u) - pp_ld_f32(m2 + 1928 /*Model.RWV*/ + 0 * 4u));
         pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(m1 + 1928 /*Model.RWV*/ + 1 * 4u) - pp_ld_f32(m2 + 1928 /*Model.RWV*/ + 1 * 4u));
         pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(m1 + 1928 /*Model.RWV*/ + 2 * 4u) - pp_ld_f32(m2 + 1928 /*Model.RWV*/ + 2 * 4u));
-        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 12), pp_ai(_fp + 36), pp_ai(m2 + 1952 /*Model.UV*/ + 0 * 12u));
+        mat3_mul_vec3(_fp + 12, _fp + 36, m2 + 1952 /*Model.UV*/ + 0 * 12u);
         if (beside)
             {
                 pp_st_f32(_fp + 0 + 2 * 4u, (f32)0);
@@ -166,8 +167,8 @@ void pp_setFBCollisionForce(u32 m, u32 m1, u32 m2, u32 dir, u32 pos)
             }
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 36 + 1 * 4u) * 1.0e2f);
         mass = (pp_ld_f32(m1 + 1476 /*Model.mass*/) + pp_ld_f32(m2 + 1476 /*Model.mass*/)) * 0.5f;
-        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_ai(m2 + 1952 /*Model.UV*/ + 0 * 12u));
-        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 12), pp_ai(_fp + 48), pp_ai(m1 + 1952 /*Model.UV*/ + 0 * 12u));
+        vec3_mul_mat3(_fp + 0, _fp + 12, m2 + 1952 /*Model.UV*/ + 0 * 12u);
+        mat3_mul_vec3(_fp + 12, _fp + 48, m1 + 1952 /*Model.UV*/ + 0 * 12u);
         scale = pp_ld_f32(m2 + 1476 /*Model.mass*/) / mass;
         pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(_fp + 48 + 0 * 4u) * scale);
         pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(_fp + 48 + 1 * 4u) * scale);
@@ -176,7 +177,7 @@ void pp_setFBCollisionForce(u32 m, u32 m1, u32 m2, u32 dir, u32 pos)
         pp_st_f32(m1 + 292 /*Model.CENTERFORCE*/ + 1 * 4u, pp_ld_f32(m1 + 292 /*Model.CENTERFORCE*/ + 1 * 4u) - pp_ld_f32(_fp + 48 + 1 * 4u));
         pp_st_f32(m1 + 292 /*Model.CENTERFORCE*/ + 2 * 4u, pp_ld_f32(m1 + 292 /*Model.CENTERFORCE*/ + 2 * 4u) - pp_ld_f32(_fp + 48 + 2 * 4u));
         flag = pp_ld_s8(m1 + 1996 /*Model.unk7CC*/) == 2 || pp_ld_s8(m2 + 1996 /*Model.unk7CC*/) == 2;
-        if (pp_ld_s8(0x8017A634u) == 1 || (pp_ld_s8(0x8017A634u) == 2 && flag) || pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(_fp + 48)) > pp_ld_f32(m1 + 1596 /*Model.unk63C*/) * 0.5f)
+        if (pp_ld_s8(0x8017A634u) == 1 || (pp_ld_s8(0x8017A634u) == 2 && flag) || vec3_length(_fp + 48) > pp_ld_f32(m1 + 1596 /*Model.unk63C*/) * 0.5f)
             {
                 if (pp_ld_s32(0x8014A110u) != 6 && pp_ld_s8(m1 + 1600 /*Model.unk640*/) == 0 && pp_ld_s8(c1 + 857 /*Car.unk359*/) != 2)
                     {
@@ -190,7 +191,7 @@ void pp_setFBCollisionForce(u32 m, u32 m1, u32 m2, u32 dir, u32 pos)
         pp_st_f32(m2 + 292 /*Model.CENTERFORCE*/ + 0 * 4u, pp_ld_f32(m2 + 292 /*Model.CENTERFORCE*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 0 * 4u));
         pp_st_f32(m2 + 292 /*Model.CENTERFORCE*/ + 1 * 4u, pp_ld_f32(m2 + 292 /*Model.CENTERFORCE*/ + 1 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u));
         pp_st_f32(m2 + 292 /*Model.CENTERFORCE*/ + 2 * 4u, pp_ld_f32(m2 + 292 /*Model.CENTERFORCE*/ + 2 * 4u) + pp_ld_f32(_fp + 0 + 2 * 4u));
-        if (pp_ld_s8(0x8017A634u) == 1 || (pp_ld_s8(0x8017A634u) == 2 && flag) || pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(_fp + 0)) > pp_ld_f32(m2 + 1596 /*Model.unk63C*/) * 0.5f)
+        if (pp_ld_s8(0x8017A634u) == 1 || (pp_ld_s8(0x8017A634u) == 2 && flag) || vec3_length(_fp + 0) > pp_ld_f32(m2 + 1596 /*Model.unk63C*/) * 0.5f)
             {
                 if (pp_ld_s32(0x8014A110u) != 6 && pp_ld_s8(m2 + 1600 /*Model.unk640*/) == 0 && pp_ld_s8(c2 + 857 /*Car.unk359*/) != 2)
                     {

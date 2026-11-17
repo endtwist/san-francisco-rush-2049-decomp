@@ -8,6 +8,7 @@
  * ROM: 0x800DD0C0 (908 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_prompt_box_text_draw(s32 row, s32 col);
 
@@ -16,9 +17,9 @@ void pp_prompt_box_text_draw(s32 row, s32 col);
 
 static void slot_locked(s32 sel)
 {
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(LOCK), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)sel));
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(LOCK), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(LOCK, 0, 1);
+    text_font_set(sel);
+    rom_osSendMesg(LOCK, 0, 0);
 }
 
 void pp_prompt_box_text_draw(s32 row, s32 col)
@@ -30,7 +31,7 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
     u32 r;
 
     slot_locked(11);
-    pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));
+    text_color_set(1);
     pp_call_v(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(buf), pp_ai(pp_ld_u32(pp_ld_u32(UI + 4) + 0x1A0)));
     pp_call_v(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(buf),
               pp_ai(pp_ld_u32(pp_ld_u32(UI + 4) + (wide ? 0x19C : 0x198))));
@@ -43,28 +44,24 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
     h = pp_ld_s16(r + 0x1E);
     x = (s16)(a2 / 2 + pp_ld_s16(r + 0x18));
     y = (s16)((h - v1) / 2 + pp_ld_s16(r + 0x1A) + 20);
-    pp_call_v(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, pp_ai((u32)x), pp_ai((u32)y), pp_ai((u32)a2),
-              pp_ai((u32)(s32)(s16)(h - s4)), pp_ai((u32)-1), pp_ai(0), pp_ai(buf));
+    text_draw_wrapped(x, y, a2, (s32)(s16)(h - s4), -1, 0, buf);
     if (wide) {
-        s32 n = (s32)pp_call_i(0x800B3F50u, "", "text_line_height", 0);
+        s32 n = text_line_height();
         s32 cx = pp_ld_s16(r + 0x1C) / 2 + pp_ld_s16(r + 0x18);
         s32 base = pp_ld_s16(r + 0x1E) + pp_ld_s16(r + 0x1A) - n * 3;
         s32 flag;
         flag = pp_ld_s8(r + 1);
         slot_locked(flag ? 11 : 10);
         flag = pp_ld_s8(r + 1);
-        pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(flag ? 1 : 0x16));
+        text_color_set(flag ? 1 : 0x16);
         flag = pp_ld_s8(r + 1);
-        pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)cx),
-                  pp_ai((u32)(s32)(s16)(base - (flag ? 0 : 1) + n)), pp_ai(pp_ld_u32(pp_ld_u32(UI + 4) + 0x3B0)));
+        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), pp_ld_u32(pp_ld_u32(UI + 4) + 0x3B0));
         flag = pp_ld_s8(r + 1);
         slot_locked(flag ? 10 : 11);
         flag = pp_ld_s8(r + 1);
-        pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(flag ? 0x16 : 1));
+        text_color_set(flag ? 0x16 : 1);
         flag = pp_ld_s8(r + 1);
-        pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)cx),
-                  pp_ai((u32)(s32)(s16)(base - (flag ? 1 : 0))),
-                  pp_ai(pp_ld_u32(pp_ld_u32(UI + 0x10) + pp_ld_u16(pp_ld_u32(UI + 0xC) + 0x32) * 4u)));
+        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), pp_ld_u32(pp_ld_u32(UI + 0x10) + pp_ld_u16(pp_ld_u32(UI + 0xC) + 0x32) * 4u));
     }
     pp_st_u32(0x80118E24u, 3);
     pp_st_u32(0x80118E20u, 0);

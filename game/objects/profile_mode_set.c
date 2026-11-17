@@ -8,6 +8,7 @@
  * ROM: 0x800CDA90 (80 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_profile_mode_set(u32 arg0, s32 arg1);
 
@@ -20,7 +21,7 @@ void pp_profile_mode_set(u32 arg0, s32 arg1)
         if (arg1 != pp_ld_u8(p + 71 * 1u))
             {
                 pp_st_u8(p + 71 * 1u, (u8)arg1);
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(arg0) + 44 * 1u)) + 71 * 1u), pp_ai(1));
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u), pp_ld_u32(pp_ld_u32(pp_ld_u32(arg0) + 44 * 1u)) + 71 * 1u, 1);
             }
     }
 }

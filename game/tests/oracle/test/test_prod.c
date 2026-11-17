@@ -13,6 +13,7 @@
  * Prints the PASS/FAIL line gc_test_summary() style. */
 #include "pp_rt.h"
 #include <stdio.h>
+#include "rom_calls.h"
 
 static int g_fail, g_checks;
 #define CHECK(c, ...) do { g_checks++; if (!(c)) { g_fail++; printf("FAIL: " __VA_ARGS__); printf("\n"); } } while (0)
@@ -42,12 +43,12 @@ int main(void)
     /* 2. native dispatch */
     for (int i = 0; i < 9; i++) gc_wf32(0x80300000u + 4 * i, (f32)(i + 1) * 0.5f);
     long before = pp_port_calls;
-    pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x80300000u), pp_ai(0x80300100u));
+    mat3_copy(0x80300000u, 0x80300100u);
     CHECK(pp_port_calls == before + 1, "math_utility not dispatched to the C port");
     for (int i = 0; i < 9; i++)
         CHECK(gc_rf32(0x80300100u + 4 * i) == (f32)(i + 1) * 0.5f, "math_utility copy word %d", i);
     gc_wf32(0x80300200u, 3.0f); gc_wf32(0x80300204u, 4.0f); gc_wf32(0x80300208u, 12.0f);
-    f32 mag = pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(0x80300200u));
+    f32 mag = vec3_length(0x80300200u);
     CHECK(mag == 13.0f, "func_8008B3C8 |(3,4,12)| = %g, want 13", (double)mag);
 
     /* 3. 0x800D1CE0 race_finish_place is registered (race lane hand port,

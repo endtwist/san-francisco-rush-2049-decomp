@@ -125,8 +125,8 @@ def wrapper_sites(txt, f):
     out = []
     for m in re.finditer(r'(?<![\w.>$])(%s)\s*\(' % '|'.join(map(re.escape, sorted(names, key=len, reverse=True))), code):
         line0 = code.rfind('\n', 0, m.start()) + 1
-        if re.match(r'\s*#\s*(define|undef)\b', code[line0:m.start()]):
-            continue   # the #define of a file-local macro of the same name
+        if re.match(r'\s*#\s*(define|undef)\s+$', code[line0:m.start()]):
+            continue   # the #define of a file-local macro of the same name (a macro BODY that calls a wrapper is a site)
         kind, addr, sig = wr[m.group(1)][:3]
         out.append((kind, addr, sig, m.start()))
     return out

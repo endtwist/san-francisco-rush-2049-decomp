@@ -11,6 +11,7 @@
  * ROM: 0x800F6928 (400 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_screen_dim_curve_set(f32 value);
 
@@ -38,7 +39,7 @@ void pp_screen_dim_curve_set(f32 value)
         if (value > 0.0f)
             {
                 pp_st_u32(0x80149B88u, pp_ld_u32(0x80149B88u) | 16);
-                pp_call_v(0x8008A644u, "i", "ui_prim_depth_set", 1, pp_ai(pp_f2i_u16(value)));
+                ui_prim_depth_set(pp_f2i_u16(value));
             }
         else
             {

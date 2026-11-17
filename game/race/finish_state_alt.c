@@ -27,7 +27,7 @@ void pp_finish_state_alt(void)
         u32 e;
         if (pp_ld_s8(0x80114728u) == 0)
             {
-                pp_call_v(0x800F857Cu, "i", "results_menu_boxes_set", 1, pp_ai(1));
+                results_menu_boxes_set(1);
                 pp_st_s32(0x801391E0u, 0);
                 if (results_menu_row_enabled(0) == 0)
                     {
@@ -86,7 +86,7 @@ void pp_finish_state_alt(void)
                         if (pp_ld_u32(0x8015694Cu) & 7)
                             {
                                 menu_input_sound_play(4);
-                                pp_call_v(0x800F857Cu, "i", "results_menu_boxes_set", 1, pp_ai(1));
+                                results_menu_boxes_set(1);
                             }
                     }
     }

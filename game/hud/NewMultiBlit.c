@@ -9,6 +9,7 @@
  * ROM: 0x800B37E8 (468 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_NewMultiBlit(s16 ulx, s16 uly, u32 mblit, s16 nblits);
 
@@ -36,7 +37,7 @@ u32 pp_NewMultiBlit(s16 ulx, s16 uly, u32 mblit, s16 nblits)
                     pp_st_s16(curblit + 20 /*Blit.Width*/, pp_ld_s16(mblit + (u32)i * 36u + 8 /*MultiBlit.width*/));
                 if (pp_ld_s16(mblit + (u32)i * 36u + 10 /*MultiBlit.height*/) >= 0)
                     pp_st_s16(curblit + 22 /*Blit.Height*/, pp_ld_s16(mblit + (u32)i * 36u + 10 /*MultiBlit.height*/));
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(curblit));
+                UpdateBlit(curblit);
                 if (pp_ld_u32(mblit + (u32)i * 36u + 28 /*MultiBlit.animfunc*/))
                     {
                         pp_st_u32(curblit + 44 /*Blit.AnimID*/, pp_ld_u32(mblit + (u32)i * 36u + 32 /*MultiBlit.animid*/) & 2147483647u);
@@ -44,14 +45,14 @@ u32 pp_NewMultiBlit(s16 ulx, s16 uly, u32 mblit, s16 nblits)
                             {
                                 pp_st_u32(curblit + 8 /*Blit.Info*/, pp_ld_u32(mblit + (u32)i * 36u + 28 /*MultiBlit.animfunc*/));
                                 pp_st_u32(curblit + 4 /*Blit.Image*/, curblit);
-                                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(curblit));
+                                UpdateBlit(curblit);
                             }
                         else
                             {
                                 pp_st_u32(curblit + 40 /*Blit.AnimFunc*/, pp_ld_u32(mblit + (u32)i * 36u + 28 /*MultiBlit.animfunc*/));
                                 if (!(s32)pp_call_i(pp_ld_u32(curblit + 40 /*Blit.AnimFunc*/), "i", "indirect", 1, pp_ai(curblit)))
                                     {
-                                        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai(curblit));
+                                        RemoveBlit(curblit);
                                         return rootblit;
                                     }
                             }

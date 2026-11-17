@@ -13,6 +13,7 @@
  * ROM: 0x80018C2C (212 bytes)  seqPause
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_seq_notes_release(u32 state);
 static void pp_seq_notes_kill(u32 context);
@@ -63,13 +64,13 @@ static void pp_seq_notes_kill(u32 context)
         entry = pp_ld_u32(context + 3960 /*SequenceContext.active*/);
         while (entry != 0)
             {
-                (s32)pp_call_i(0x8001FA18u, "i", "voiceKillSound", 1, pp_ai(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/)));
+                voiceKillSound(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/));
                 entry = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
             }
         entry = pp_ld_u32(context + 3964 /*SequenceContext.pending*/);
         while (entry != 0)
             {
-                (s32)pp_call_i(0x8001FA18u, "i", "voiceKillSound", 1, pp_ai(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/)));
+                voiceKillSound(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/));
                 entry = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
             }
     }

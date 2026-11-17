@@ -7,6 +7,7 @@
  * ROM: 0x800232A4 (268 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_scale_volume(u32 state, u32 command);
 
@@ -28,7 +29,7 @@ u8 pp_synth_mcmd_scale_volume(u32 state, u32 command)
                 pp_st_u32(state + 48 /*MacroState.volume30*/, 8323072);
             }
         curve = (u16)(((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 24) << 8) | (u8)pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u));
-        pp_st_u32(state + 48 /*MacroState.volume30*/, pp_call_i(0x8002321Cu, "ii", "synth_volume_curve", 2, pp_ai(pp_ld_u32(state + 48 /*MacroState.volume30*/)), pp_ai(curve)));
+        pp_st_u32(state + 48 /*MacroState.volume30*/, synth_volume_curve(pp_ld_u32(state + 48 /*MacroState.volume30*/), curve));
         return 0;
     }
 }

@@ -6,6 +6,7 @@
  * ROM: 0x800B65B4 (232 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_text_depth_set(f32 value);
 
@@ -16,7 +17,7 @@ void pp_text_depth_set(f32 value)
         if (value > 0.0f)
             {
                 pp_st_u32(0x80149B88u, pp_ld_u32(0x80149B88u) | 16);
-                pp_call_v(0x8008A644u, "i", "ui_prim_depth_set", 1, pp_ai((u16)pp_f2i_u32(value)));
+                ui_prim_depth_set((u16)pp_f2i_u32(value));
             }
         else
             {

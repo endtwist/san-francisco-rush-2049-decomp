@@ -15,6 +15,7 @@
  * ROM: none (C helper)  heap_resolve_arg
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_heap_resolve_arg(u32 heap);
 static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
@@ -96,14 +97,14 @@ u32 pp_heap_handle_alloc(u32 heap, u32 size)
         u32 slot;
         u32 t;
         u32 i;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80152770u, 0, 1);
         h = pp_heap_resolve_arg(heap);
         t = h + 24 /*Heap.tbl*/;
         if (pp_ld_u32(t + 4 /*HandleTable.slots*/) == 0)
             {
                 pp_st_u32(t + 0 /*HandleTable.count*/, pp_ld_u16(h + 20 /*Heap.maxHandles*/));
                 pp_st_u32(t + 4 /*HandleTable.slots*/, pp_heap_block_alloc(h, (u32)(pp_ld_u16(h + 20 /*Heap.maxHandles*/) * 4), 0, 1));
-                pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(pp_ld_u32(t + 4 /*HandleTable.slots*/)), pp_ai(0), pp_ai((u32)(pp_ld_u16(h + 20 /*Heap.maxHandles*/) * 4)));
+                rom_memset(pp_ld_u32(t + 4 /*HandleTable.slots*/), 0, pp_ld_u16(h + 20 /*Heap.maxHandles*/) * 4);
                 pp_st_u32(t + 8 /*HandleTable.next*/, 0);
             }
         i = 0;
@@ -127,13 +128,13 @@ u32 pp_heap_handle_alloc(u32 heap, u32 size)
                         pp_st_u32(t + 8 /*HandleTable.next*/, pp_heap_block_alloc(h, 12, 0, 1));
                         pp_st_u32(pp_ld_u32(t + 8 /*HandleTable.next*/) + 0 /*HandleTable.count*/, pp_ld_u16(h + 20 /*Heap.maxHandles*/));
                         pp_st_u32(pp_ld_u32(t + 8 /*HandleTable.next*/) + 4 /*HandleTable.slots*/, pp_heap_block_alloc(h, (u32)(pp_ld_u16(h + 20 /*Heap.maxHandles*/) * 4), 0, 1));
-                        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(pp_ld_u32(pp_ld_u32(t + 8 /*HandleTable.next*/) + 4 /*HandleTable.slots*/)), pp_ai(0), pp_ai((u32)(pp_ld_u16(h + 20 /*Heap.maxHandles*/) * 4)));
+                        rom_memset(pp_ld_u32(pp_ld_u32(t + 8 /*HandleTable.next*/) + 4 /*HandleTable.slots*/), 0, pp_ld_u16(h + 20 /*Heap.maxHandles*/) * 4);
                         pp_st_u32(pp_ld_u32(t + 8 /*HandleTable.next*/) + 8 /*HandleTable.next*/, 0);
                     }
                 t = pp_ld_u32(t + 8 /*HandleTable.next*/);
             }
         pp_st_u32(slot, pp_heap_block_alloc(h, size, slot, 0));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80152770u, 0, 0);
         return slot;
     }
 }

@@ -15,6 +15,7 @@
  * ROM: 0x800EE5DC (464 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_frame_event_dispatch(void);
 
@@ -28,33 +29,33 @@ void pp_frame_event_dispatch(void)
         u32 pending = 0x80035471u;
         u32 current = 0x80035470u;
         u32 render = 0x80035472u;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x8002ECF8u), pp_ai(_fp + 0), pp_ai(1));
+        rom_osRecvMesg(0x8002ECF8u, _fp + 0, 1);
         switch ((s32)pp_ld_s16(pp_ld_u32(_fp + 0) + 0 /*EventMessage.type*/))
             {
                 case 4:
-                    pp_call_v(0x800205E4u, "", "snd_pre_nmi", 0);
-                pp_call_v(0x80001E58u, "", "apply_display_mode", 0);
+                    snd_pre_nmi();
+                apply_display_mode();
                 pp_call_i(0x80006DA0u, "i", "osViBlack", 1, pp_ai(1));
                 pp_st_s16(0x801525F0u, 0);
-                pp_call_v(0x800A13E8u, "", "rumble_init_all", 0);
+                rumble_init_all();
                 pp_st_s8(0x8011EAE0u, 0);
                 for (; ; )
                     {
                     }
                 case 1:
-                    framebuffer = pp_call_i(0x80007790u, "", "osViGetCurrentFramebuffer", 0);
-                if (pp_call_i(0x800077D0u, "", "osViGetNextFramebuffer", 0) == framebuffer && !pp_ld_s8(pending) && !pp_ld_s8(current) && !pp_ld_s8(render) && pp_ld_u32(0x8002E8E8u + 636 /*FrameOwnerView.framebuffer*/) != pp_ld_u32(0x8002EB98u) && pp_ld_u32(0x80114730u) < 2)
+                    framebuffer = osViGetCurrentFramebuffer();
+                if (osViGetNextFramebuffer() == framebuffer && !pp_ld_s8(pending) && !pp_ld_s8(current) && !pp_ld_s8(render) && pp_ld_u32(0x8002E8E8u + 636 /*FrameOwnerView.framebuffer*/) != pp_ld_u32(0x8002EB98u) && pp_ld_u32(0x80114730u) < 2)
                     {
                         pp_st_s32(0x80151AE0u, 0);
-                        pp_call_v(0x800EDDC0u, "", "gfx_frame_begin", 0);
+                        gfx_frame_begin();
                         pp_st_s8(current, 1);
-                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x8002ECC0u), pp_ai(0x80142D90u), pp_ai(1));
+                        rom_osSendMesg(0x8002ECC0u, 0x80142D90u, 1);
                     }
                 pp_st_s32(0x80151AE0u, pp_ld_s32(0x80151AE0u) + 1);
                 break;
                 case 2750:
                     pp_st_s8(render, 0);
-                pp_call_v(0x800EDACCu, "", "frame_task_submit", 0);
+                frame_task_submit();
                 pp_st_s8(0x8015F72Du, (s8)(pp_ld_s8(0x8015F72Du) ^ 1));
                 pp_st_u32(0x80114730u, pp_ld_u32(0x80114730u) + 1);
                 break;

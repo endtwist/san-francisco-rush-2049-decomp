@@ -11,6 +11,7 @@
  * ROM: 0x800B338C (504 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_venue_ids_init_and_spawn(void);
 
@@ -23,26 +24,26 @@ void pp_venue_ids_init_and_spawn(void)
         s32 i;
         for (i = 157; i < 216; i++)
             {
-                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)(s32)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(pp_ld_u32(0x8011B02Cu + (u32)(i - 157) * 4u)), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0)));
+                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011B02Cu + (u32)(i - 157) * 4u), 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
             }
         for (; i < 224; i++)
             {
-                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)(s32)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(pp_ld_u32(0x8011AFDCu + (u32)(i - 216) * 4u)), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0)));
+                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011AFDCu + (u32)(i - 216) * 4u), 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
             }
         for (; i < 236; i++)
             {
-                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)(s32)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(pp_ld_u32(0x8011AFFCu + (u32)(i - 224) * 4u)), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0)));
+                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011AFFCu + (u32)(i - 224) * 4u), 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
             }
         if (pp_ld_s8(0x8013FECCu) || pp_ld_s8(0x8013FECDu))
             {
-                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)(s32)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(0x8012325Cu), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0)));
+                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(0x8012325Cu, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
                 i++;
             }
         for (; i < 386; i++)
             {
-                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)(s32)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(pp_ld_u32(0x8011B118u + (u32)(i - 236) * 4u)), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0)));
+                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011B118u + (u32)(i - 236) * 4u), 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
             }
-        pp_call_v(0x800B2DF8u, "", "venue_placements_spawn", 0);
+        venue_placements_spawn();
     }
 }
 

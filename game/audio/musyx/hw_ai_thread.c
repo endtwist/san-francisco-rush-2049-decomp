@@ -10,6 +10,7 @@
  * ROM: 0x80010A40 (552 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hw_ai_thread(u32 argument);
 
@@ -36,21 +37,21 @@ void pp_hw_ai_thread(u32 argument)
             {
                 pp_st_u32(0x80038228u + (u32)i * 4u, pp_ld_u32(0x80038228u + (u32)(i - 1) * 4u) + 768 * 1u);
             }
-        pp_call_v(0x80008590u, "ii", "bzero", 2, pp_ai(pp_ld_u32(0x80038228u + 0 * 4u)), pp_ai((u32)(pp_ld_u16(0x80038292u) * 768)));
-        pp_call_v(0x80007CA0u, "ii", "osWritebackDCache", 2, pp_ai(pp_ld_u32(0x80038228u + 0 * 4u)), pp_ai((u32)(pp_ld_u16(0x80038292u) * 768)));
+        rom_bzero(pp_ld_u32(0x80038228u + 0 * 4u), pp_ld_u16(0x80038292u) * 768);
+        rom_osWritebackDCache(pp_ld_u32(0x80038228u + 0 * 4u), pp_ld_u16(0x80038292u) * 768);
         pp_st_u8(0x80038288u, 0);
-        (s32)pp_call_i(0x8000BE70u, "ii", "osAiSetNextBuffer", 2, pp_ai(pp_ld_u32(0x80038228u + 0 * 4u)), pp_ai(768));
+        osAiSetNextBuffer(pp_ld_u32(0x80038228u + 0 * 4u), 768);
         stop = 0;
         do
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x800381F8u), pp_ai(_fp + 0), pp_ai(1));
+                rom_osRecvMesg(0x800381F8u, _fp + 0, 1);
                 if (pp_ld_u8(0x80038291u) == 0)
                     {
                         switch ((s32)pp_ld_u8(pp_ld_u32(_fp + 0)))
                             {
                                 case 1:
                                     pp_st_u8(0x80038288u, (u8)pp_rem_s32(pp_ld_u8(0x80038288u) + 1, pp_ld_u16(0x80038292u)));
-                                (s32)pp_call_i(0x8000BE70u, "ii", "osAiSetNextBuffer", 2, pp_ai(pp_ld_u32(0x80038228u + pp_ld_u8(0x80038288u) * 4u)), pp_ai(768));
+                                osAiSetNextBuffer(pp_ld_u32(0x80038228u + pp_ld_u8(0x80038288u) * 4u), 768);
                                 break;
                                 case 255:
                                     stop = 1;

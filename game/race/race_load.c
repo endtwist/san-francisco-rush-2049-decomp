@@ -125,7 +125,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
         u32 base = slot_data(s);
         pp_st_u32(sp + 0x94, base);
         res_chunks_init(sp + 0x9C, base);
-        u32 wh = pp_call_i(0x80096B5Cu, "iii", "chunk_find", 3, pp_ai(sp + 0x9C), pp_ai(0x57484452u), pp_ai(0));   /* 'WHDR' */
+        u32 wh = lookup_with_output(sp + 0x9C, 0x57484452u, 0);   /* 'WHDR' */
         pp_st_u32(0x801497FCu, wh);
         pp_st_u32(0x80149818u, wh + 4);
         base = pp_ld_u32(sp + 0x94);
@@ -139,8 +139,8 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
             }
             pp_st_u8(VT + 0xE, 1);
         }
-        pp_st_u32(0x80149770u, pp_call_i(0x80096B5Cu, "iii", "chunk_find", 3, pp_ai(sp + 0x9C), pp_ai(0x47444154u), pp_ai(0x80149790u)));   /* 'GDAT' */
-        pp_st_u32(0x801497C0u, pp_call_i(0x80096B5Cu, "iii", "chunk_find", 3, pp_ai(sp + 0x9C), pp_ai(0x47544C44u), pp_ai(0x801497ECu)));   /* 'GTLD' */
+        pp_st_u32(0x80149770u, lookup_with_output(sp + 0x9C, 0x47444154u, 0x80149790u));   /* 'GDAT' */
+        pp_st_u32(0x801497C0u, lookup_with_output(sp + 0x9C, 0x47544C44u, 0x801497ECu));   /* 'GTLD' */
         pp_st_u8(VT + 0xF, 1);
     }
     if (pp_ld_s8(VT + 0x14) == 0) { pp_st_u32(VT + 0x18, vt_req(idx + 0x8B, async)); pp_st_u8(VT + 0x14, 1); }
@@ -321,7 +321,7 @@ void race_load_ghosts(void)
         for (;;) {
             u32 e = RL_LW(RL_LW(sp + 0x7C));
             if (e == 0) break;
-            if (pp_call_i(0x800CBF2Cu, "iii", "ghost_slot_bind", 3, pp_ai(e), pp_ai(1), pp_ai(1)) == 0) {
+            if (ghost_slot_bind(e, 1, 1) == 0) {
                 for (s32 v = s5; v < 3; v++) pp_st_u32(0x80152698u + 4u * (u32)v, RL_LW(0x80152698u + 4u * (u32)v + 4));
             } else {
                 u32 ent = RL_LW(RL_LW(RL_LW(sp + 0x7C)));
@@ -419,7 +419,7 @@ void race_load_slot_release(s32 i)
     if (data == 0) return;
     spin_gfx_count();
     rom_osRecvMesg(0x80152770u, 0, 1);
-    pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(data), pp_ai(0));
+    heap_free(data, 0);
     rom_osSendMesg(0x80152770u, 0, 0);
     pp_st_u32(s + 0xC, 0);
     u32 o = (u32)pp_ld_s32(sp + 0x48) * 8u;

@@ -7,6 +7,7 @@
  * ROM: 0x80109F54 (1504 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_AnimateFlag(u32 arg0);
 
@@ -63,7 +64,7 @@ s32 pp_AnimateFlag(u32 arg0)
         if (var_v0 != var_v1)
             {
                 pp_st_s8(arg0 + 26 * 1u, var_v0);
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                UpdateBlit(arg0);
                 var_v1 = pp_ld_s8(arg0 + 26 * 1u);
             }
         if (var_v1 != 0)
@@ -118,7 +119,7 @@ s32 pp_AnimateFlag(u32 arg0)
                 if (var_v0_2 != var_v1_3)
                     {
                         pp_st_s8(arg0 + 26 * 1u, var_v0_2);
-                        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                        UpdateBlit(arg0);
                         var_v1_3 = pp_ld_s8(arg0 + 26 * 1u);
                     }
                 if (var_v1_3 != 0)
@@ -127,26 +128,26 @@ s32 pp_AnimateFlag(u32 arg0)
                             {
                                 if ((s16)pp_ld_u16(0x80151AD0u) < 4)
                                     {
-                                        (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-                                        sp44 = (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(6));
-                                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+                                        rom_osRecvMesg(0x801461D0u, 0, 1);
+                                        sp44 = text_font_set(6);
+                                        rom_osSendMesg(0x801461D0u, 0, 0);
                                     }
                                 else
                                     {
-                                        (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-                                        sp2C = (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(7));
-                                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+                                        rom_osRecvMesg(0x801461D0u, 0, 1);
+                                        sp2C = text_font_set(7);
+                                        rom_osSendMesg(0x801461D0u, 0, 0);
                                     }
-                                pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af((f32)0));
+                                text_depth_set((f32)0);
                                 pp_st_s32(0x80118E24u, 1);
                                 pp_st_s32(0x80118E24u, 1);
-                                pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(0));
+                                text_color_set(0);
                                 pp_call_v(0x800BE9E8u, "iiii", "music_tempo_adjust", 4, pp_ai((u32)(s32)(s16)(sp84 + 1)), pp_ai((u32)(s32)(s16)(sp80 + 1)), pp_ai(0x80120E48u), pp_ai((u32)(s32)pp_ld_s8(0x80152014u)));
-                                pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(11));
+                                text_color_set(11);
                                 pp_call_v(0x800BE9E8u, "iiii", "music_tempo_adjust", 4, pp_ai((u32)unksp86), pp_ai((u32)unksp82), pp_ai(0x80120E4Cu), pp_ai((u32)(s32)pp_ld_s8(0x80152014u)));
                                 pp_st_s32(0x80118E24u, 3);
                                 pp_st_s32(0x80118E24u, 0);
-                                pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af((f32)3212836864u));
+                                text_depth_set((f32)3212836864u);
                             }
                     }
                 else
@@ -166,7 +167,7 @@ s32 pp_AnimateFlag(u32 arg0)
                                 pp_st_u32(arg0 + 44 * 1u, pp_rem_u32(pp_ld_u32(arg0 + 44 * 1u) + 1, 5u));
                             }
                         temp_a2_2 = pp_ld_s16(arg0 + 20 * 1u);
-                        pp_call_v(0x800FE5B0u, "iiii", "stat_race_update", 4, pp_ai(arg0), pp_ai(pp_ld_u32(arg0 + 44 * 1u)), pp_ai((u32)(s32)temp_a2_2), pp_ai((u32)(s32)temp_a2_2));
+                        stat_race_update(arg0, pp_ld_u32(arg0 + 44 * 1u), (s32)temp_a2_2, (s32)temp_a2_2);
                     }
             }
         return 1;

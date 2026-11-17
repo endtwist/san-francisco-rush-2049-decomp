@@ -16,6 +16,7 @@
  * ROM: 0x800FB2C8 (2356 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define LB(a)  pp_ld_s8(a)
 #define LBU(a) pp_ld_u8(a)
@@ -40,7 +41,7 @@ static void order_push(s32 s1)
 static void post_status(u32 code)
 {
     pp_call_v(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-    u32 m = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
+    u32 m = snd_cmd_alloc();
     SB(m + 2, code);
     pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
     pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(m), pp_ai(0));
@@ -64,7 +65,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
         CALL0(0x800C9BE0u, "init_state_begin");
         u32 v0 = FLAGS();
         s32 w = (v0 & 8) ? 0 : (v0 & 0x02000000u) == 0;
-        pp_call_v(0x800FB234u, "i", "sfx_flag_set_effects_volume", 1, pp_ai((u32)w));
+        sfx_flag_set_effects_volume(w);
         v0 = FLAGS();
         if (v0 & 0x02000000u) {
             /* first frame of a restart: rebuild records and order tables, load the track */
@@ -89,8 +90,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
                     SB(pv + 0xA, 1);
                     SW(pv + 0x7D4, 0);
                     SW(a3 + 0xE8, 0);
-                    pp_call_v(0x800B200Cu, "iii", "car_model_appearance_set", 3, pp_ai((u32)(s32)(s16)slot),
-                              pp_ai(LBU(pv + 8)), pp_ai(1));
+                    car_model_appearance_set((s32)(s16)slot, LBU(pv + 8), 1);
                     order_push(s1);
                     s1++;
                     s0 += 0x4C;
@@ -104,8 +104,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
                     SB(rv + 0xEF, 0);
                     SW(rv + 0xE8, 0);
                     SW(pv + 0x7D4, 0);
-                    pp_call_v(0x800B200Cu, "iii", "car_model_appearance_set", 3, pp_ai((u32)(s32)(s16)s1),
-                              pp_ai(LBU(pv + 8)), pp_ai(1));
+                    car_model_appearance_set((s32)(s16)s1, LBU(pv + 8), 1);
                     order_push(s1);
                     s1++;
                     pv += 0x808;
@@ -127,7 +126,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
             if (LB(0x80152744u) > 0) {
                 s0 = 0x8014A250u;
                 do {
-                    pp_call_v(0x800E543Cu, "ii", "race_car_reset", 2, pp_ai(0), pp_ai((u32)(s32)LH(s0 + 0x7C6)));
+                    rom_race_car_reset(0, (s32)LH(s0 + 0x7C6));
                     s1++;
                     s0 += 0x808;
                 } while (s1 < LB(0x80152744u));
@@ -173,7 +172,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
         if (LB(0x80114650u) != 0) {
             SB(0x80143A10u, 0);
             pp_call_v(0x800BB9B0u, "iii", "func_800BB9B0", 3, pp_ai((u32)a0), pp_ai(0), pp_ai(1));
-        } else if (pp_call_i(0x800BB9B0u, "iii", "func_800BB9B0", 3, pp_ai((u32)a0), pp_ai(1), pp_ai(0)) == 0) {
+        } else if (rom_race_load_venue(a0, 1, 0) == 0) {
             return 0;
         }
     }
@@ -184,9 +183,8 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
         s0 = 0x80150B94u;
         do {
             u32 c = 0x80114658u + (u32)(s32)LB(0x801427A0u) * 3u;
-            pp_call_v(0x800A7480u, "iiiiiii", "view_fog_set", 7, pp_ai(1000), pp_ai(999), pp_ai(LBU(c)),
-                      pp_ai(LBU(c + 1)), pp_ai(LBU(c + 2)), pp_ai(0xFF), pp_ai((u32)s1));
-            pp_call_v(0x800AB18Cu, "ii", "view_fog_update", 2, pp_ai((u32)s1), pp_ai(s0));
+            view_fog_set(1000, 999, LBU(c), LBU(c + 1), LBU(c + 2), 0xFF, s1);
+            view_fog_update(s1, s0);
             s1++;
             s0 += 0x98;
         } while (s1 < LH(0x80151AD0u));
@@ -218,7 +216,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
                 s32 v0 = LH(s0 + 0x7C6);
                 u32 st = LBU(0x80153E8Fu + (u32)v0 * 8u);
                 if (st == 0 || st == 6) {
-                    pp_call_v(0x800E543Cu, "ii", "race_car_reset", 2, pp_ai(0), pp_ai((u32)v0));
+                    rom_race_car_reset(0, v0);
                     n = LB(0x80152744u);
                 }
                 s1++;

@@ -16,6 +16,7 @@
  * ROM: 0x80024988 (616 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
 
@@ -29,25 +30,25 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
         u8 priority;
         s32 index;
         macro = packed >> 16;
-        program = pp_call_i(0x80016C20u, "i", "dataGetMacro", 1, pp_ai((u16)macro));
+        program = dataGetMacro((u16)macro);
         if (program != 0)
             {
                 priority = (u8)(packed >> 8);
                 external = (u32)(key & 128);
-                index = (s32)pp_call_i(0x8001F13Cu, "iiii", "voiceAllocate", 4, pp_ai(priority), pp_ai((u8)packed), pp_ai(allocation), pp_ai((u8)(external ? 1 : 0)));
+                index = voiceAllocate(priority, (u8)packed, allocation, (u8)(external ? 1 : 0));
                 if (index != -1)
                     {
                         state = 0x8004BEB8u + (u32)index * 416u;
-                        pp_call_v(0x8001EB10u, "i", "vidRemoveVoiceReferences", 1, pp_ai(state));
+                        vidRemoveVoiceReferences(state);
                         pp_st_u32(state + 36 /*MacroState.flags24*/, (pp_ld_u32(state + 36 /*MacroState.flags24*/) & 16) | 2);
-                        if ((u8)pp_call_i(0x8001467Cu, "i", "hwIsActive", 1, pp_ai((u32)index)))
+                        if ((u8)hwIsActive(index))
                             pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 1);
                         pp_st_u32(state + 156 /*MacroState.deadline9C*/, 0);
                         if (external)
                             {
                                 pp_st_u8(state + 76 /*MacroState.external4C*/, 1);
                                 key = (u8)(key & 127);
-                                pp_call_v(0x80020820u, "ii", "inpResetMidiCtrl", 2, pp_ai((u8)index), pp_ai(255));
+                                inpResetMidiCtrl((u8)index, 255);
                                 pp_st_u8(state + 84 /*MacroState.channel54*/, (u8)index);
                                 pp_st_u8(state + 85 /*MacroState.set55*/, 255);
                             }
@@ -74,9 +75,9 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
                         pp_st_u8(state + 86 /*MacroState.section56*/, (u8)section);
                         pp_st_u8(state + 191 /*MacroState.groupBF*/, group);
                         pp_st_u32(state + 96 /*MacroState.identifier60*/, (macro << 16) | ((u32)key << 8) | (u32)index);
-                        pp_call_v(0x8001EF8Cu, "ii", "voiceSetPriority", 2, pp_ai(state), pp_ai(priority));
+                        voiceSetPriority(state, priority);
                         if (start)
-                            return pp_call_i(0x8001ECE0u, "i", "vidMakeNew", 1, pp_ai(state));
+                            return vidMakeNew(state);
                         return pp_ld_u32(state + 96 /*MacroState.identifier60*/);
                     }
             }

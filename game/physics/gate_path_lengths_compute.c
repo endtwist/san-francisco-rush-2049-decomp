@@ -14,6 +14,7 @@
  * ROM: 0x800B93A8 (920 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_gate_path_lengths_compute(void);
 
@@ -117,10 +118,10 @@ loop_6:
                 while (var_v0_3 < temp_a0);
             }
         temp_s0 = var_v0_3 * 8;
-        sp18 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)((s32)pp_call_i(0x800B9338u, "ii", "path_point_next", 2, pp_ai((u32)(s32)var_v0_3), pp_ai(0)) * 8) * 1u + 0 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 0 * 1u));
-        sp1C = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)((s32)pp_call_i(0x800B9338u, "ii", "path_point_next", 2, pp_ai((u32)(s32)var_v0_3), pp_ai(0)) * 8) * 1u + 2 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 2 * 1u));
+        sp18 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 0 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 0 * 1u));
+        sp1C = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 2 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 2 * 1u));
         temp_v1 = pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u;
-        temp_f8_2 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)((s32)pp_call_i(0x800B9338u, "ii", "path_point_next", 2, pp_ai((u32)(s32)var_v0_3), pp_ai(0)) * 8) * 1u + 4 * 1u) - pp_ld_s16(temp_v1 + 4 * 1u));
+        temp_f8_2 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 4 * 1u) - pp_ld_s16(temp_v1 + 4 * 1u));
         sp20 = temp_f8_2;
         temp_t8 = pp_ld_u8(temp_v1 + 6 * 1u);
         var_f6 = (f32)temp_t8;

@@ -19,6 +19,7 @@
  * ROM: 0x800D000C (884 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_update_resurrecting_car(u32 m);
 
@@ -37,12 +38,12 @@ void pp_update_resurrecting_car(u32 m)
                 pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(m + 1748 /*.init_pos*/ + 0 * 4u) - pp_ld_f32(m + 1632 /*.res_pos*/ + 0 * 4u));
                 pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(m + 1748 /*.init_pos*/ + 1 * 4u) - pp_ld_f32(m + 1632 /*.res_pos*/ + 1 * 4u));
                 pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(m + 1748 /*.init_pos*/ + 2 * 4u) - pp_ld_f32(m + 1632 /*.res_pos*/ + 2 * 4u));
-                temp = pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(_fp + 12)) / (f32)8;
+                temp = vec3_length(_fp + 12) / (f32)8;
                 if (temp > (f32)100)
                     {
                         temp = (f32)100;
                     }
-                pp_call_v(0x800CFDECu, "iiifffi", "interpolate", 7, pp_ai(m + 1748 /*.init_pos*/), pp_ai(m + 1632 /*.res_pos*/), pp_ai(3), pp_af(0.0f), pp_af(pp_ld_f32(0x80154390u)), pp_af(pp_ld_f32(0x80154390u) / (f32)2), pp_ai(0x80161450u + (u32)node * 12u));
+                interpolate(m + 1748 /*.init_pos*/, m + 1632 /*.res_pos*/, 3, 0.0f, pp_ld_f32(0x80154390u), pp_ld_f32(0x80154390u) / (f32)2, 0x80161450u + (u32)node * 12u);
                 pp_st_f32(0x80161450u + (u32)node * 12u + 1 * 4u, pp_ld_f32(0x80161450u + (u32)node * 12u + 1 * 4u) + temp);
                 pp_st_s32(m + 2004 /*.appearance*/, pp_ld_s32(m + 2004 /*.appearance*/) & ~8);
             }
@@ -69,9 +70,9 @@ void pp_update_resurrecting_car(u32 m)
                 if (f32_state < pp_ld_f32(0x80154390u) / (f32)2)
                     {
                         scale = (((f32)2 * f32_state) * f32_state) / pp_ld_f32(0x80154390u);
-                        pp_call_v(0x800CFDECu, "iiifffi", "interpolate", 7, pp_ai(m + 1748 /*.init_pos*/), pp_ai(0x80161450u + (u32)node * 12u), pp_ai(3), pp_af((f32)0.0), pp_af(pp_ld_f32(0x80154390u) / (f32)2), pp_af(scale), pp_ai(_fp + 0));
-                        pp_call_v(0x800CFDECu, "iiifffi", "interpolate", 7, pp_ai(m + 1692 /*.quat_start*/), pp_ai(m + 1708 /*.quat_end*/), pp_ai(4), pp_af((f32)0.0), pp_af(pp_ld_f32(0x80154390u) / (f32)2), pp_af(scale), pp_ai(_fp + 60));
-                        pp_call_v(0x800CFE74u, "ii", "make_uvs_from_quat", 2, pp_ai(_fp + 60), pp_ai(_fp + 24));
+                        interpolate(m + 1748 /*.init_pos*/, 0x80161450u + (u32)node * 12u, 3, (f32)0.0, pp_ld_f32(0x80154390u) / (f32)2, scale, _fp + 0);
+                        interpolate(m + 1692 /*.quat_start*/, m + 1708 /*.quat_end*/, 4, (f32)0.0, pp_ld_f32(0x80154390u) / (f32)2, scale, _fp + 60);
+                        make_uvs_from_quat(_fp + 60, _fp + 24);
                         scale = (f32)1 - ((f32)2 * scale) / pp_ld_f32(0x80154390u);
                         if (pp_ld_u8(0x80153E88u + (u32)node * 8u + 7 /*.state*/) == 6)
                             {
@@ -83,15 +84,15 @@ void pp_update_resurrecting_car(u32 m)
                                             }
                                     }
                             }
-                        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(_fp + 24 + 0 * 12u + 0 * 4u), pp_ai(m + 748 /*.uvs*/ + 0 * 12u + 0 * 4u));
+                        mat3_copy(_fp + 24 + 0 * 12u + 0 * 4u, m + 748 /*.uvs*/ + 0 * 12u + 0 * 4u);
                         if (pp_ld_s8(0x801427A1u))
                             {
-                                pp_call_v(0x800CF290u, "i", "car_orientation_renormalize", 1, pp_ai(m));
+                                car_orientation_renormalize(m);
                             }
                     }
                 else
                     {
-                        pp_call_v(0x800CFDECu, "iiifffi", "interpolate", 7, pp_ai(0x80161450u + (u32)node * 12u), pp_ai(m + 1632 /*.res_pos*/), pp_ai(3), pp_af(pp_ld_f32(0x80154390u) / (f32)2), pp_af(pp_ld_f32(0x80154390u)), pp_af(f32_state), pp_ai(_fp + 0));
+                        interpolate(0x80161450u + (u32)node * 12u, m + 1632 /*.res_pos*/, 3, pp_ld_f32(0x80154390u) / (f32)2, pp_ld_f32(0x80154390u), f32_state, _fp + 0);
                     }
                 pp_st_f32(m + 556 /*.RWR*/ + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u));
                 pp_st_f32(m + 556 /*.RWR*/ + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u));

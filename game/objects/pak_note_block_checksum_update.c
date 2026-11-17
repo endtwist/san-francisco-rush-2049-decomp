@@ -11,6 +11,7 @@
  * ROM: 0x800B466C  pak_block_checksum
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_pak_block_checksum(u32 data, u32 size);
 void pp_pak_note_block_checksum_update(u32 handle);
@@ -68,7 +69,7 @@ void pp_pak_note_block_checksum_update(u32 handle)
     {
         u32 record = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + 1780 * 1u;
         pp_st_u32(record, pp_pak_block_checksum(record + 4 * 1u, 72));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(record), pp_ai(76));
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record, 76);
     }
 }
 

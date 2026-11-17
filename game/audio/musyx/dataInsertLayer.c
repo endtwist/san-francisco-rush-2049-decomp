@@ -12,6 +12,7 @@
  * ROM: 0x80015A0C (512 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter);
 
@@ -21,7 +22,7 @@ s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
         s32 i;
         s32 j;
         u32 entry;
-        pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+        hwDisableIrq();
         for (i = 0; i < pp_ld_s32(0x8003CE18u) && pp_ld_u16(0x8003CE20u + (u32)i * 12u + 4 /*ResourceEntry.id*/) < id; ++i)
             {
             }
@@ -40,14 +41,14 @@ s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
                             }
                         else
                             {
-                                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                                hwEnableIrq();
                                 return 0;
                             }
                     }
                 else
                     {
                         pp_st_u16(entry + 8 /*ResourceEntry.references*/, (u16)(pp_ld_u16(entry + 8 /*ResourceEntry.references*/) + 1));
-                        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                        hwEnableIrq();
                         return 0;
                     }
             }
@@ -59,14 +60,14 @@ s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
                 }
             else
                 {
-                    pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                    hwEnableIrq();
                     return 0;
                 }
         pp_st_u32(entry + 0 /*ResourceEntry.payload*/, payload);
         pp_st_u16(entry + 4 /*ResourceEntry.id*/, id);
         pp_st_u16(entry + 6 /*ResourceEntry.parameter*/, parameter);
         pp_st_u16(entry + 8 /*ResourceEntry.references*/, 1);
-        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+        hwEnableIrq();
         return 1;
     }
 }

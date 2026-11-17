@@ -10,6 +10,7 @@
  * ROM: 0x8008AC74 (144 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_dma_thread_main(s32 arg0);
 
@@ -17,15 +18,15 @@ void pp_dma_thread_main(s32 arg0);
 void pp_dma_thread_main(s32 arg0)
 {
     {
-        pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x80153E68u), pp_ai(0x80153EF0u), pp_ai(1));
+        rom_osCreateMesgQueue(0x80153E68u, 0x80153EF0u, 1);
         pp_st_s8(0x80153F10u + 0 * 1u, 0);
         for (; ; )
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80153E68u), pp_ai(0), pp_ai(1));
-                if ((s32)pp_call_i(0x8008ABE4u, "", "dma_list_next", 0) == 0)
+                rom_osRecvMesg(0x80153E68u, 0, 1);
+                if (dma_list_next() == 0)
                     {
                         pp_st_s8(0x80153F10u + 0 * 1u, 0);
-                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(pp_ld_u32(0x80153F10u + 12 * 1u)), pp_ai(0), pp_ai(1));
+                        rom_osSendMesg(pp_ld_u32(0x80153F10u + 12 * 1u), 0, 1);
                     }
             }
     }

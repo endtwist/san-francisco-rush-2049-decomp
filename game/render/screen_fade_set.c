@@ -8,6 +8,7 @@
  * ROM: 0x800ED66C (248 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_screen_fade_set(f32 x);
 
@@ -22,7 +23,7 @@ void pp_screen_fade_set(f32 x)
         else
             {
                 pp_st_u32(0x80149B88u, pp_ld_u32(0x80149B88u) | 32);
-                pp_call_v(0x8008A38Cu, "i", "ui_fade_apply", 1, pp_ai((u16)pp_f2i_u32(x)));
+                ui_fade_apply((u16)pp_f2i_u32(x));
             }
     }
 }

@@ -13,6 +13,7 @@
  * ROM: 0x8001671C (636 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_dataInsertMacro(u16 id, u32 payload);
 
@@ -26,7 +27,7 @@ s32 pp_dataInsertMacro(u16 id, u32 payload)
         s32 position;
         s32 i;
         s32 j;
-        pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+        hwDisableIrq();
         range = 0x8003DA28u + (u32)(id >> 6) * 4u;
         if (pp_ld_u16(range + 0 /*ResourceRange.count*/) == 0)
             {
@@ -46,7 +47,7 @@ s32 pp_dataInsertMacro(u16 id, u32 payload)
                         if (pp_ld_u16(entry + 4 /*ResourceEntry.id*/) == id)
                             {
                                 ({ u32 _t1 = entry + 6 /*ResourceEntry.references*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o + 1); pp_st_u16(_t1, _n); _n; });
-                                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                                hwEnableIrq();
                                 return 0;
                             }
                     }
@@ -70,10 +71,10 @@ s32 pp_dataInsertMacro(u16 id, u32 payload)
                 pp_st_u16(entry + 6 /*ResourceEntry.references*/, 1);
                 ({ u32 _t3 = range + 0 /*ResourceRange.count*/; u16 _o = pp_ld_u16(_t3); u16 _n = (u16)(_o + 1); pp_st_u16(_t3, _n); _n; });
                 ({ u32 _t4 = 0x8003DA20u; s32 _o = pp_ld_s32(_t4); s32 _n = _o + 1; pp_st_s32(_t4, _n); _n; });
-                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                hwEnableIrq();
                 return 1;
             }
-        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+        hwEnableIrq();
         return 0;
     }
 }

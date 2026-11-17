@@ -8,6 +8,7 @@
  * ROM: 0x800145DC (72 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hwEnableIrq(void);
 
@@ -18,7 +19,7 @@ void pp_hwEnableIrq(void)
             {
                 if (({ u32 _t1 = 0x8002C5DCu; s32 _o = pp_ld_s32(_t1); s32 _n = _o - 1; pp_st_s32(_t1, _n); _n; }) == 0)
                     {
-                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80038368u), pp_ai(0), pp_ai(0));
+                        rom_osSendMesg(0x80038368u, 0, 0);
                     }
             }
     }

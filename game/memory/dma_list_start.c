@@ -9,6 +9,7 @@
  * ROM: 0x8010FD1C (68 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_dma_list_start(s32 arg0, s32 arg1, s32 arg2);
 
@@ -23,7 +24,7 @@ s32 pp_dma_list_start(s32 arg0, s32 arg1, s32 arg2)
                 pp_st_s32(0x80153F10u + 12 /*.aux*/, arg2);
                 pp_st_s16(0x80153F10u + 4 /*.count*/, 0);
                 pp_st_s8(0x80153F10u + 0 /*.active*/, 1);
-                (s32)pp_call_i(0x8008ABE4u, "", "dma_list_next", 0);
+                dma_list_next();
             }
         return 1;
     }

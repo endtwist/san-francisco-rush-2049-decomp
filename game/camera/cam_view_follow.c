@@ -12,6 +12,7 @@
  * ROM: 0x800E8D50 (448 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_cam_view_follow(u32 object, u32 carpos, u32 matrix, u32 res);
 
@@ -23,7 +24,7 @@ void pp_cam_view_follow(u32 object, u32 carpos, u32 matrix, u32 res)
         s32 i;
         s32 slot = pp_ld_s8(object + 860 /*.slot*/);
         if (matrix)
-            pp_call_v(0x800E8CB8u, "iii", "car_matrix_frame_scale", 3, pp_ai(object), pp_ai(carpos), pp_ai(matrix));
+            car_matrix_frame_scale(object, carpos, matrix);
         if (pp_ld_s16(0x8014A914u + (u32)pp_ld_s8(object + 859 /*.car*/) * 2056u + 0 /*.status*/) >= 0)
             {
                 pp_st_f32(0x80152708u + (u32)slot * 4u, 0.0f);
@@ -45,7 +46,7 @@ void pp_cam_view_follow(u32 object, u32 carpos, u32 matrix, u32 res)
                 pp_st_f32(0x80150B70u + (u32)slot * 152u + 132 /*.position*/ + (u32)i * 4u, pp_ld_f32(0x80150B70u + (u32)slot * 152u + 132 /*.position*/ + (u32)i * 4u) * pp_ld_f32(0x80152708u + (u32)slot * 4u) + (pp_ld_f32(carpos + (u32)i * 4u) + pp_ld_f32(res + (u32)i * 4u)) * (1.0f - pp_ld_f32(0x80152708u + (u32)slot * 4u)));
                 pp_st_f32(_fp + 0 + (u32)i * 4u, pp_ld_f32(carpos + (u32)i * 4u) - pp_ld_f32(0x80150B70u + (u32)slot * 152u + 132 /*.position*/ + (u32)i * 4u));
             }
-        pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(_fp + 0), pp_ai(0x80150B70u + (u32)slot * 152u + 96 /*.matrix*/));
+        LookInDir(_fp + 0, 0x80150B70u + (u32)slot * 152u + 96 /*.matrix*/);
     }
 }
 

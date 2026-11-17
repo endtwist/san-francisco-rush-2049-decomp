@@ -7,8 +7,9 @@
  * ROM: 0x8010A7A4 (300 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
-static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai((u32)c)); }
+static void w2_colour(s32 c) { text_color_set(c); }
 
 void pp_options_row_draw(s32 index, s32 x, s32 y, u32 label, u32 value);
 
@@ -27,8 +28,8 @@ void pp_options_row_draw(s32 index, s32 x, s32 y, u32 label, u32 value)
         w2_colour(index == pp_ld_s16(0x80116D9Cu) ? 0x16 : 1);
     }
     s32 ry = (s16)y;
-    pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)(x - 0x69)), pp_ai((u32)ry), pp_ai(label));
-    pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)(x + 0x28)), pp_ai((u32)ry), pp_ai(value));
+    text_draw((s32)(s16)(x - 0x69), ry, label);
+    text_draw((s32)(s16)(x + 0x28), ry, value);
 }
 
 PPRet pp_thunk_options_row_draw(const PPArg *a)

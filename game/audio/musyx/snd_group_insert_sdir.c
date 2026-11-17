@@ -8,6 +8,7 @@
  * ROM: 0x80015228 (128 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_snd_group_insert_sdir(u32 ids, u32 address, u32 records);
 
@@ -15,11 +16,11 @@ void pp_snd_group_insert_sdir(u32 ids, u32 address, u32 records)
 {
     {
         u16 id;
-        if ((s32)pp_call_i(0x8001605Cu, "ii", "dataInsertSDir", 2, pp_ai(records), pp_ai(pp_call_i(0x80014CACu, "i", "hwTransAddr", 1, pp_ai(address)))))
+        if (dataInsertSDir(records, hwTransAddr(address)))
             {
                 while ((id = pp_ld_u16(ids)) != 65535)
                     {
-                        (s32)pp_call_i(0x800162ACu, "ii", "dataAddSampleReference", 2, pp_ai(pp_ld_u16(({ u32 _o = ids; ids += 2u; _o; }))), pp_ai(records));
+                        dataAddSampleReference(pp_ld_u16(({ u32 _o = ids; ids += 2u; _o; })), records);
                     }
             }
     }

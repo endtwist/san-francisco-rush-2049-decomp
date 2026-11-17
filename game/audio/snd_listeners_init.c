@@ -11,6 +11,7 @@
  * ROM: 0x800D6530 (352 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_snd_listeners_init(void);
 
@@ -23,11 +24,11 @@ void pp_snd_listeners_init(void)
                 for (record = 0x8014A118u; record < 0x8014A118u + (u32)(s32)pp_ld_s16(0x8014A108u) * 76u; ({ u32 _o = record; record += 76u; _o; }))
                     {
                         if (pp_ld_s32(0x8014A110u) != 2 || pp_ld_u8(record + 0 /*.fields*/ + 0 * 1u) == 0)
-                            pp_st_s32(record + 68 /*.message*/, (s32)pp_call_i(0x800D63ECu, "iiii", "snd_listener_add", 4, pp_ai(0x801141B0u), pp_ai(0x801141B0u), pp_ai(0x801141A4u), pp_ai(0x80114198u)));
+                            pp_st_s32(record + 68 /*.message*/, snd_listener_add(0x801141B0u, 0x801141B0u, 0x801141A4u, 0x80114198u));
                         else
                             pp_st_s32(record + 68 /*.message*/, -1);
                     }
-                pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af((f32)pp_ld_s8(0x80146115u) / 1.0e1f), pp_af(pp_ld_f32(0x801241ACu)), pp_ai(0), pp_ai(1));
+                snd_master_volume_queue((f32)pp_ld_s8(0x80146115u) / 1.0e1f, pp_ld_f32(0x801241ACu), 0, 1);
             }
     }
 }

@@ -22,6 +22,7 @@
  * Makefile glob compiles this file without the ported include path */
 s32 pp_shim_post_event(u32 e);
 #include <stdio.h>
+#include "rom_calls.h"
 
 #define OS_RECV   0x80007270u   /* osRecvMesg                      (host shim) */
 #define OS_SEND   0x800075E0u   /* osSendMesg (symbol name osJamMesg, host shim) */
@@ -34,12 +35,12 @@ void (*gc_audio_task_hook)(u32 data_ptr, u32 nsfd);
 
 static s32 recv_nb(u32 q, u32 slot)
 {
-    return (s32)pp_call_i(OS_RECV, "iii", "osRecvMesg", 3, pp_ai(q), pp_ai(slot), pp_ai(0));
+    return rom_osRecvMesg(q, slot, 0);
 }
 
 static s32 send_nb(u32 q, u32 msg)
 {
-    return (s32)pp_call_i(OS_SEND, "iii", "osSendMesg", 3, pp_ai(q), pp_ai(msg), pp_ai(0));
+    return rom_osSendMesg(q, msg, 0);
 }
 
 s32 gc_audio_post_retrace(void)
@@ -123,7 +124,7 @@ s32 gc_audio_thread_step(void)
         break;
     }
     case 4:
-        pp_call_v(0x800205E4u, "", "snd_pre_nmi", 0);   /* controller_rumble_thunk */
+        snd_pre_nmi();   /* controller_rumble_thunk */
         break;
     }
     return type;
@@ -143,8 +144,7 @@ s32 gc_audio_ai_step(void)
     if (m == 1) {
         u32 nb = pp_ld_u16(0x80038292u);
         pp_st_u8(0x80038288u, (u8)pp_rem_s32(pp_ld_u8(0x80038288u) + 1, (s32)nb));
-        pp_call_i(0x8000BE70u, "ii", "osAiSetNextBuffer", 2,
-                  pp_ai(pp_ld_u32(0x80038228u + pp_ld_u8(0x80038288u) * 4u)), pp_ai(768));
+        osAiSetNextBuffer(pp_ld_u32(0x80038228u + pp_ld_u8(0x80038288u) * 4u), 768);
     }
     return m;
 }
@@ -158,9 +158,9 @@ s32 gc_dma_thread_step(void)
 {
     s32 n = 0;
     while (recv_nb(GC_DMA_THREAD_QUEUE, 0) == 0) {
-        if (pp_call_i(0x8008ABE4u, "", "dma_list_next", 0) == 0) {
+        if (dma_list_next() == 0) {
             pp_st_s8(0x80153F10u, 0);
-            pp_call_i(OS_SEND, "iii", "osSendMesg", 3, pp_ai(pp_ld_u32(0x80153F10u + 12)), pp_ai(0), pp_ai(1));
+            rom_osSendMesg(pp_ld_u32(0x80153F10u + 12), 0, 1);
         }
         n++;
     }

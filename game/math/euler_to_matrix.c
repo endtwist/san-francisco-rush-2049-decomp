@@ -9,6 +9,7 @@
  * ROM: 0x8008D764 (268 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_euler_to_matrix(u32 matrix, u32 angle);
 
@@ -23,12 +24,12 @@ void pp_euler_to_matrix(u32 matrix, u32 angle)
         f32 cz;
         f32 sz;
         f32 product;
-        cx = pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(pp_ld_f32(angle + 0 * 4u)));
-        sx = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(pp_ld_f32(angle + 0 * 4u)));
-        cy = pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(pp_ld_f32(angle + 1 * 4u)));
-        sy = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(pp_ld_f32(angle + 1 * 4u)));
-        cz = pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(pp_ld_f32(angle + 2 * 4u)));
-        sz = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(pp_ld_f32(angle + 2 * 4u)));
+        cx = rom_cosf(pp_ld_f32(angle + 0 * 4u));
+        sx = rom_sinf(pp_ld_f32(angle + 0 * 4u));
+        cy = rom_cosf(pp_ld_f32(angle + 1 * 4u));
+        sy = rom_sinf(pp_ld_f32(angle + 1 * 4u));
+        cz = rom_cosf(pp_ld_f32(angle + 2 * 4u));
+        sz = rom_sinf(pp_ld_f32(angle + 2 * 4u));
         product = sy * sx;
         pp_st_f32(matrix + 2 * 12u + 1 * 4u, sx);
         pp_st_f32(matrix + 0 * 12u + 0 * 4u, cy * cz - product * sz);

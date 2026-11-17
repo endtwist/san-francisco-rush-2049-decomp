@@ -16,6 +16,7 @@
  * ROM: 0x800D0424 (996 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_positions(u32 m);
 
@@ -30,8 +31,8 @@ void pp_positions(u32 m)
         f32 rollang;
         s32 i;
         pp_st_f32(m + 568 /*MODELDAT.lastRWR*/ + 0 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 0 * 4u)), pp_st_f32(m + 568 /*MODELDAT.lastRWR*/ + 1 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 1 * 4u)), pp_st_f32(m + 568 /*MODELDAT.lastRWR*/ + 2 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 2 * 4u));
-        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(m + 40 /*MODELDAT.A*/), pp_ai(m + 532 /*MODELDAT.RWA*/), pp_ai(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u));
-        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(m + 64 /*MODELDAT.V*/), pp_ai(m + 544 /*MODELDAT.RWV*/), pp_ai(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u));
+        vec3_mul_mat3(m + 40 /*MODELDAT.A*/, m + 532 /*MODELDAT.RWA*/, m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u);
+        vec3_mul_mat3(m + 64 /*MODELDAT.V*/, m + 544 /*MODELDAT.RWV*/, m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u);
         pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(m + 544 /*MODELDAT.RWV*/ + 0 * 4u) * pp_ld_f32(m + 1588 /*MODELDAT.dt*/));
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(m + 544 /*MODELDAT.RWV*/ + 1 * 4u) * pp_ld_f32(m + 1588 /*MODELDAT.dt*/));
         pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(m + 544 /*MODELDAT.RWV*/ + 2 * 4u) * pp_ld_f32(m + 1588 /*MODELDAT.dt*/));
@@ -47,30 +48,30 @@ void pp_positions(u32 m)
                 pp_st_f32(m + 736 /*MODELDAT.angle*/ + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) + pp_ld_f32(m + 736 /*MODELDAT.angle*/ + 1 * 4u));
                 pp_st_f32(m + 736 /*MODELDAT.angle*/ + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) + pp_ld_f32(m + 736 /*MODELDAT.angle*/ + 2 * 4u));
             }
-        pp_call_v(0x800D03DCu, "ii", "rotateuv", 2, pp_ai(_fp + 0), pp_ai(m + 748 /*MODELDAT.UV*/));
+        rotateuv(_fp + 0, m + 748 /*MODELDAT.UV*/);
         if ((pp_ld_s32(m + 1808 /*MODELDAT.frame*/) & 1023) == 1023)
             {
                 if (pp_ld_s8(0x801427A1u) != 0)
                     {
-                        pp_call_v(0x800CF290u, "i", "car_orientation_renormalize", 1, pp_ai(m));
+                        car_orientation_renormalize(m);
                     }
                 else
                     {
-                        movef = pp_call_f(0x8008B424u, "i", "vec3_inv_len", 1, pp_ai(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u));
+                        movef = vec3_inv_len(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u);
                         pp_st_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u + 0 * 4u, pp_ld_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u + 0 * 4u) * movef);
                         pp_st_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u + 1 * 4u, pp_ld_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u + 1 * 4u) * movef);
                         pp_st_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u + 2 * 4u, pp_ld_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u + 2 * 4u) * movef);
-                        movef = pp_call_f(0x8008B424u, "i", "vec3_inv_len", 1, pp_ai(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 1 * 12u));
+                        movef = vec3_inv_len(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 1 * 12u);
                         pp_st_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 1 * 12u + 0 * 4u, pp_ld_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 1 * 12u + 0 * 4u) * movef);
                         pp_st_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 1 * 12u + 1 * 4u, pp_ld_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 1 * 12u + 1 * 4u) * movef);
                         pp_st_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 1 * 12u + 2 * 4u, pp_ld_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 1 * 12u + 2 * 4u) * movef);
-                        movef = pp_call_f(0x8008B424u, "i", "vec3_inv_len", 1, pp_ai(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 2 * 12u));
+                        movef = vec3_inv_len(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 2 * 12u);
                         pp_st_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 2 * 12u + 0 * 4u, pp_ld_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 2 * 12u + 0 * 4u) * movef);
                         pp_st_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 2 * 12u + 1 * 4u, pp_ld_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 2 * 12u + 1 * 4u) * movef);
                         pp_st_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 2 * 12u + 2 * 4u, pp_ld_f32(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 2 * 12u + 2 * 4u) * movef);
                     }
             }
-        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(m + 544 /*MODELDAT.RWV*/), pp_ai(m + 64 /*MODELDAT.V*/), pp_ai(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u));
+        mat3_mul_vec3(m + 544 /*MODELDAT.RWV*/, m + 64 /*MODELDAT.V*/, m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u);
         pp_st_f32(_fp + 0 + 1 * 4u, 0.0f);
         for (i = 0; i < 4; i++)
             {
@@ -85,7 +86,7 @@ void pp_positions(u32 m)
             {
                 pp_st_f32(_fp + 0 + 0 * 4u, 0.0f);
                 pp_st_f32(_fp + 0 + 2 * 4u, 0.0f);
-                pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_ai(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u));
+                vec3_mul_mat3(_fp + 0, _fp + 12, m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u);
                 pp_st_f32(m + 556 /*MODELDAT.RWR*/ + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u) + pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 0 * 4u));
                 pp_st_f32(m + 556 /*MODELDAT.RWR*/ + 1 * 4u, pp_ld_f32(_fp + 12 + 1 * 4u) + pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 1 * 4u));
                 pp_st_f32(m + 556 /*MODELDAT.RWR*/ + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u) + pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 2 * 4u));
@@ -97,7 +98,7 @@ void pp_positions(u32 m)
                 pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(bp + 0 * 4u));
                 pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(bp + 1 * 4u) + pp_ld_f32(m + 1500 /*MODELDAT.tpcomp*/ + (u32)i * 4u));
                 pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(bp + 2 * 4u));
-                pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 0), pp_ai(rwp), pp_ai(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u));
+                vec3_mul_mat3(_fp + 0, rwp, m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u);
                 pp_st_f32(rwp + 0 * 4u, pp_ld_f32(rwp + 0 * 4u) + pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 0 * 4u));
                 pp_st_f32(rwp + 1 * 4u, pp_ld_f32(rwp + 1 * 4u) + pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 1 * 4u));
                 pp_st_f32(rwp + 2 * 4u, pp_ld_f32(rwp + 2 * 4u) + pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 2 * 4u));
@@ -106,7 +107,7 @@ void pp_positions(u32 m)
             {
                 bp = m + 244 /*MODELDAT.BODYR*/ + (u32)i * 12u;
                 rwp = m + 628 /*MODELDAT.BODYRWR*/ + (u32)i * 12u;
-                pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(bp), pp_ai(rwp), pp_ai(m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u));
+                vec3_mul_mat3(bp, rwp, m + 748 /*MODELDAT.UV*/ + 0 /*.fpuvs*/ + 0 * 12u);
                 pp_st_f32(rwp + 0 * 4u, pp_ld_f32(rwp + 0 * 4u) + pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 0 * 4u));
                 pp_st_f32(rwp + 1 * 4u, pp_ld_f32(rwp + 1 * 4u) + pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 1 * 4u));
                 pp_st_f32(rwp + 2 * 4u, pp_ld_f32(rwp + 2 * 4u) + pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 2 * 4u));

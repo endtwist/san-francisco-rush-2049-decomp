@@ -23,6 +23,7 @@
  * ROM: 0x800E4B58 (2268 bytes)
  */
 #include "ai/ai.h"
+#include "rom_calls.h"
 
 #define CLOCK     0x801543CCu
 #define PATHS     0x8012E5E8u
@@ -35,12 +36,12 @@
 
 static s16 next_pt(s16 i, s16 path)
 {
-    return (s16)pp_call_i(0x800B9338u, "ii", "path_point_next", 2, pp_ai((u32)(s32)i), pp_ai((u32)(s32)path));
+    return (s16)path_point_next((s32)i, (s32)path);
 }
 static u32 pts_of(s16 path) { return LDUW(PATHS + 8 * (u32)(s32)path + 4); }
 static void path_search(u32 flag, u32 car, u32 nav)
 {
-    pp_call_v(0x800E451Cu, "iii", "ai_path_search", 3, pp_ai(flag), pp_ai(car), pp_ai(nav));
+    rom_ai_path_search(flag, car, nav);
 }
 
 void ai_drive(u32 car)
@@ -100,8 +101,8 @@ void ai_drive(u32 car)
     }
     f32 w;
     if (seg < RO_F32(0x80124464u)) {
-        pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(5));
-        pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai(0x50), pp_ai(0xA0), pp_ai(0x80120E50u));
+        text_color_set(5);
+        text_draw(0x50, 0xA0, 0x80120E50u);
         w = 1.0f;
     } else {
         w = (seg + rem) / seg;
@@ -112,7 +113,7 @@ void ai_drive(u32 car)
         w = 1.0f;
     for (u32 c = 0; c < 3; c++)
         STF(nav + 0x14 + 4 * c, (f32)(LDH(q + 2 * c) - LDH(p + 2 * c)) * w + (f32)LDH(p + 2 * c));
-    pp_call_v(0x800E398Cu, "i", "ai_steer_target", 1, pp_ai((u32)(s32)LDH(car + 0x7C6)));
+    rom_ai_steer_target((s32)LDH(car + 0x7C6));
 
     /* throttle law (0x800E5074..0x800E52C4) */
     f32 vy = LDF(car + 0x224);
@@ -165,7 +166,7 @@ void ai_drive(u32 car)
     /* steering */
     s16 slot2 = LDH(car + 0x7C6);
     STF(nav + 0x14, LDF(nav + 0x14) * (LDF(car + 0x634) * RO_F32(0x80124470u)));
-    f32 ang = pp_call_f(0x8008C768u, "ff", "atan2f", 2, pp_af(LDF(nav + 0x1C)), pp_af(LDF(nav + 0x14)));
+    f32 ang = rom_atan2f(LDF(nav + 0x1C), LDF(nav + 0x14));
     f32 c;
     if (ang < 0.0f) {
         c = 0.0f;

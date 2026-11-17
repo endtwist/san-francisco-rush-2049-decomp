@@ -6,6 +6,7 @@
  * ROM: 0x8008A46C (472 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, u32 color);
 
@@ -45,9 +46,9 @@ void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
         }
         ;
         pp_st_u8(0x8011EACFu, pp_ld_u8(color + 3 * 1u));
-        pp_call_v(0x8008A148u, "iiii", "ui_palette_set", 4, pp_ai(color), pp_ai((u32)-1), pp_ai((u32)-1), pp_ai(0));
-        pp_call_v(0x80086A50u, "i", "ui_draw_mode_set", 1, pp_ai(1));
-        pp_call_v(0x800878E0u, "i", "ui_draw_flags_set", 1, pp_ai(16384));
+        ui_palette_set(color, -1, -1, 0);
+        ui_draw_mode_set(1);
+        ui_draw_flags_set(16384);
         {
             u32 _g = ({ u32 _t3 = 0x80149438u; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 8; pp_st_u32(_t3, _n); _o; });
             pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((246 & (u32)((1 << 8) - 1)) << 24) | (((u32)(x1 + 1) & ((1 << 10) - 1)) << 14) | (((u32)(y1 + 1) & ((1 << 10) - 1)) << 2));
@@ -60,7 +61,7 @@ void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
             pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
         }
         ;
-        pp_call_v(0x8008705Cu, "i", "ui_draw_flags_clear", 1, pp_ai(16384));
+        ui_draw_flags_clear(16384);
     }
 }
 

@@ -11,6 +11,7 @@
  * ROM: 0x80018448 (492 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_seq_modwheel_stream_handle(void);
 
@@ -72,8 +73,8 @@ void pp_seq_modwheel_stream_handle(void)
                                                         ({ u32 _t3 = pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 20 /*Track.second14*/; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 1; pp_st_u32(_t3, _n); _n; });
                                                     }
                                                 ({ u32 _t4 = pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 26 /*Track.second1A*/; pp_st_u16(_t4, (u16)(pp_ld_u16(_t4) + change)); });
-                                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(1), pp_ai(pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 36 /*Track.channel24*/)), pp_ai((u8)pp_ld_u32(0x8004BE78u)), pp_ai((u8)(pp_ld_u16(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 26 /*Track.second1A*/) >> 7)));
-                                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(33), pp_ai(pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 36 /*Track.channel24*/)), pp_ai((u8)pp_ld_u32(0x8004BE78u)), pp_ai((u8)(pp_ld_u16(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 26 /*Track.second1A*/) & 127)));
+                                                inpSetMidiCtrl(1, pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 36 /*Track.channel24*/), (u8)pp_ld_u32(0x8004BE78u), (u8)(pp_ld_u16(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 26 /*Track.second1A*/) >> 7));
+                                                inpSetMidiCtrl(33, pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 36 /*Track.channel24*/), (u8)pp_ld_u32(0x8004BE78u), (u8)(pp_ld_u16(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 26 /*Track.second1A*/) & 127));
                                             }
                                         else
                                             {

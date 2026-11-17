@@ -14,6 +14,7 @@
  * ROM: 0x8008E408 (1544 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_attach(u32 o);
 void pp_car_wheel_fx_spawn(s16 idx, u32 type);
@@ -23,7 +24,7 @@ void pp_attach(u32 o)
 {
     {
         s32 h;
-        h = (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)(s32)pp_ld_u16(0x8014295Au + (u32)pp_ld_s16(o + 86 /*Obj.h86*/) * 2u)), pp_ai(o + 4 /*Obj.m*/), pp_ai((u32)(s16)-1), pp_ai(262144));
+        h = scene_node_create((s32)pp_ld_u16(0x8014295Au + (u32)pp_ld_s16(o + 86 /*Obj.h86*/) * 2u), o + 4 /*Obj.m*/, (s16)-1, 262144);
         pp_st_s32(o + 52 /*Obj.w52*/, h);
     }
 }
@@ -90,7 +91,7 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
                 pp_st_u32(0x801392D8u + (u32)idx * 4u, pp_ld_u32(0x801392D8u + (u32)idx * 4u) | 2048);
                 break;
             }
-        o = pp_call_i(0x8008E3C0u, "i", "obj_pool_alloc", 1, pp_ai(0x8013F1E0u));
+        o = obj_pool_alloc(0x8013F1E0u);
         if (o == 0)
             return;
         pp_st_f32(o + 64 /*Obj.f64*/, 0.0333333f);
@@ -99,9 +100,9 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
         pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(car + 20 /*Car.dir*/ + 0 * 4u));
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(car + 20 /*Car.dir*/ + 1 * 4u));
         pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(car + 20 /*Car.dir*/ + 2 * 4u));
-        pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(_fp + 0));
-        pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(_fp + 0), pp_ai(_fp + 12));
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(_fp + 12), pp_ai(o + 4 /*Obj.m*/));
+        vec3_normalize(_fp + 0);
+        LookInDir(_fp + 0, _fp + 12);
+        mat3_copy(_fp + 12, o + 4 /*Obj.m*/);
         if (aspeed < 90)
             {
                 if (speed < 0)
@@ -126,7 +127,7 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
         pp_st_f32(o + 68 /*Obj.vel*/ + 0 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 0 * 4u));
         pp_st_f32(o + 68 /*Obj.vel*/ + 1 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 1 * 4u));
         pp_st_f32(o + 68 /*Obj.vel*/ + 2 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 2 * 4u));
-        r = pp_call_f(0x8008B2E4u, "f", "rand_float_max", 1, pp_af(1.0f)) - 0.5f;
+        r = rand_float_max(1.0f) - 0.5f;
         pp_st_s16(o + 86 /*Obj.h86*/, 0);
         pp_st_f32(o + 68 /*Obj.vel*/ + 0 * 4u, pp_ld_f32(o + 68 /*Obj.vel*/ + 0 * 4u) * r);
         pp_st_f32(o + 68 /*Obj.vel*/ + 1 * 4u, pp_ld_f32(o + 68 /*Obj.vel*/ + 1 * 4u) * r);
@@ -135,16 +136,16 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
         pp_st_f32(o + 40 /*Obj.pos*/ + 1 * 4u, pp_ld_f32(o + 40 /*Obj.pos*/ + 1 * 4u) + pp_ld_f32(o + 68 /*Obj.vel*/ + 1 * 4u));
         pp_st_f32(o + 40 /*Obj.pos*/ + 2 * 4u, pp_ld_f32(o + 40 /*Obj.pos*/ + 2 * 4u) + pp_ld_f32(o + 68 /*Obj.vel*/ + 2 * 4u));
         pp_st_f32(o + 40 /*Obj.pos*/ + 1 * 4u, pp_ld_f32(o + 40 /*Obj.pos*/ + 1 * 4u) + 1.25f);
-        pp_st_s32(o + 52 /*Obj.w52*/, (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)(s32)pp_ld_u16(0x8014295Au + 0 * 2u)), pp_ai(o + 4 /*Obj.m*/), pp_ai((u32)(s16)-1), pp_ai(262144)));
+        pp_st_s32(o + 52 /*Obj.w52*/, scene_node_create((s32)pp_ld_u16(0x8014295Au + 0 * 2u), o + 4 /*Obj.m*/, (s16)-1, 262144));
         if (snap != pp_ld_s32(0x80117498u))
             ;
-        o = pp_call_i(0x8008E3C0u, "i", "obj_pool_alloc", 1, pp_ai(0x8013F1E0u));
+        o = obj_pool_alloc(0x8013F1E0u);
         if (o == 0)
             return;
         pp_st_f32(o + 64 /*Obj.f64*/, 0.0333333f);
         pp_st_s32(o + 80 /*Obj.w80*/, flags);
         pp_st_s16(o + 84 /*Obj.h84*/, idx);
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(_fp + 12), pp_ai(o + 4 /*Obj.m*/));
+        mat3_copy(_fp + 12, o + 4 /*Obj.m*/);
         if (aspeed < 90)
             {
                 for (i = 0; i < 3; i++)
@@ -161,7 +162,7 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
         pp_st_f32(o + 68 /*Obj.vel*/ + 0 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 0 * 4u));
         pp_st_f32(o + 68 /*Obj.vel*/ + 1 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 1 * 4u));
         pp_st_f32(o + 68 /*Obj.vel*/ + 2 * 4u, pp_ld_f32(car + 44 /*Car.vel*/ + 2 * 4u));
-        r = pp_call_f(0x8008B2E4u, "f", "rand_float_max", 1, pp_af(1.0f)) - 0.5f;
+        r = rand_float_max(1.0f) - 0.5f;
         pp_st_s16(o + 86 /*Obj.h86*/, 4);
         pp_st_f32(o + 68 /*Obj.vel*/ + 0 * 4u, pp_ld_f32(o + 68 /*Obj.vel*/ + 0 * 4u) * r);
         pp_st_f32(o + 68 /*Obj.vel*/ + 1 * 4u, pp_ld_f32(o + 68 /*Obj.vel*/ + 1 * 4u) * r);

@@ -14,6 +14,7 @@
  * ROM: 0x800AC3D8 (648 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_model_node_tree_create(u32 node, s16 parent);
 static u32 pp_node_flags(u32 n);
@@ -31,18 +32,18 @@ void pp_model_node_tree_create(u32 node, s16 parent)
         while (current)
             {
                 pp_st_u32(0x80149D94u, current);
-                if (!(s32)pp_call_i(0x800ABCC8u, "iiiiiii", "venue_object_spawn_node", 7, pp_ai(current), pp_ai((u32)parent), pp_ai(0), pp_ai(1), pp_ai((u32)-1), pp_ai(1), pp_ai(0)))
+                if (!venue_object_spawn_node(current, parent, 0, 1, -1, 1, 0))
                     {
                         result = parent;
-                        model = (s32)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(current), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
+                        model = res_record_find_by_name(current, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
                         if (pp_ld_u32(0x801174B4u) & 8)
-                            result = (s16)(s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)model), pp_ai(current + 16 /*Node104.transform*/), pp_ai((u32)(s16)result), pp_ai(pp_node_flags(current) | 3584));
+                            result = (s16)scene_node_create(model, current + 16 /*Node104.transform*/, (s16)result, pp_node_flags(current) | 3584);
                         else
-                            result = (s16)(s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)model), pp_ai(current + 16 /*Node104.transform*/), pp_ai((u32)(s16)result), pp_ai(pp_ld_u32(current + 64 /*Node104.flags*/)));
+                            result = (s16)scene_node_create(model, current + 16 /*Node104.transform*/, (s16)result, pp_ld_u32(current + 64 /*Node104.flags*/));
                         if (pp_ld_f32(current + 80 /*Node104.minimum*/ + 0 * 4u) != pp_ld_f32(current + 92 /*Node104.maximum*/ + 0 * 4u) || pp_ld_f32(current + 80 /*Node104.minimum*/ + 1 * 4u) != pp_ld_f32(current + 92 /*Node104.maximum*/ + 1 * 4u))
                             {
                                 if (parent == -1)
-                                    pp_call_v(0x800A7E10u, "iii", "model_bbox_vertices", 3, pp_ai(current + 80 /*Node104.minimum*/), pp_ai(current + 92 /*Node104.maximum*/), pp_ai((u32)(s16)result));
+                                    model_bbox_vertices(current + 80 /*Node104.minimum*/, current + 92 /*Node104.maximum*/, (s16)result);
                             }
                         if (pp_ld_s16(0x80149D90u) == -1)
                             pp_st_s16(0x80149D90u, (s16)result);

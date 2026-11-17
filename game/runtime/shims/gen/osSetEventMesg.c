@@ -8,6 +8,7 @@
  * ROM: 0x80006E10  osSetEventMesg (libultra)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_osSetEventMesg(u32 event, u32 mq, u32 msg);
 
@@ -17,7 +18,7 @@ void pp_osSetEventMesg(u32 event, u32 mq, u32 msg)
     {
         u32 saveMask;
         u32 es;
-        saveMask = pp_call_i(0x8000C4B0u, "", "__osDisableInt", 0);
+        saveMask = __osDisableInt();
         es = 0x80036710u + event * 8u;
         pp_st_u32(es + 0 /*.messageQueue*/, mq);
         pp_st_u32(es + 4 /*.message*/, msg);
@@ -25,11 +26,11 @@ void pp_osSetEventMesg(u32 event, u32 mq, u32 msg)
             {
                 if (pp_ld_u32(0x8002C36Cu) && !pp_ld_u32(0x8002C350u))
                     {
-                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(mq), pp_ai(msg), pp_ai(0));
+                        rom_osSendMesg(mq, msg, 0);
                     }
                 pp_st_u32(0x8002C350u, 1);
             }
-        pp_call_v(0x8000C520u, "i", "__osRestoreInt", 1, pp_ai(saveMask));
+        __osRestoreInt(saveMask);
     }
 }
 

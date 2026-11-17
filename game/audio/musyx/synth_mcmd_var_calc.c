@@ -10,6 +10,7 @@
  * ROM: 0x80023BDC (404 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_var_calc(u32 voice, u32 command, u8 operation);
 
@@ -19,14 +20,14 @@ u8 pp_synth_mcmd_var_calc(u32 voice, u32 command, u8 operation)
         s32 left;
         s32 right;
         s32 result;
-        left = (s16)pp_call_i(0x80023AD4u, "iii", "synth_var_get", 3, pp_ai(voice), pp_ai((u8)((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 24) & 255)), pp_ai((u8)(pp_ld_u32(command + 4 /*MacroCommand.word1*/) & 255)));
+        left = (s16)synth_var_get(voice, (u8)((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 24) & 255), (u8)(pp_ld_u32(command + 4 /*MacroCommand.word1*/) & 255));
         if (operation == 4)
             {
                 right = (s16)(pp_ld_u32(command + 4 /*MacroCommand.word1*/) >> 8);
             }
         else
             {
-                right = (s16)pp_call_i(0x80023AD4u, "iii", "synth_var_get", 3, pp_ai(voice), pp_ai((u8)((pp_ld_u32(command + 4 /*MacroCommand.word1*/) >> 8) & 255)), pp_ai((u8)((pp_ld_u32(command + 4 /*MacroCommand.word1*/) >> 16) & 255)));
+                right = (s16)synth_var_get(voice, (u8)((pp_ld_u32(command + 4 /*MacroCommand.word1*/) >> 8) & 255), (u8)((pp_ld_u32(command + 4 /*MacroCommand.word1*/) >> 16) & 255));
             }
         switch ((s32)operation)
             {
@@ -44,7 +45,7 @@ u8 pp_synth_mcmd_var_calc(u32 voice, u32 command, u8 operation)
                     result = right != 0 ? pp_div_s32(left, right) : 0;
                 break;
             }
-        pp_call_v(0x80023B50u, "iiii", "synth_var_set", 4, pp_ai(voice), pp_ai((u8)((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 8) & 255)), pp_ai((u8)((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 16) & 255)), pp_ai((u32)(s16)(result < -32768 ? -32768 : (result > 32767 ? 32767 : result))));
+        synth_var_set(voice, (u8)((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 8) & 255), (u8)((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 16) & 255), (s16)(result < -32768 ? -32768 : (result > 32767 ? 32767 : result)));
         return 0;
     }
 }

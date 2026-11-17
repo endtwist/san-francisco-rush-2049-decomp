@@ -6,6 +6,7 @@
  * ROM: 0x800B39BC (400 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ui_box_move(u32 group, s32 x1, s32 y1, s32 x2, s32 y2);
 
@@ -48,7 +49,7 @@ void pp_ui_box_move(u32 group, s32 x1, s32 y1, s32 x2, s32 y2)
         pp_st_s16(pp_ld_u32(group + 12 /*.part*/ + 4 * 4u) + 22 /*.height*/, 1);
         for (i = 0; i < 5; i++)
             {
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(pp_ld_u32(group + 12 /*.part*/ + (u32)i * 4u)));
+                UpdateBlit(pp_ld_u32(group + 12 /*.part*/ + (u32)i * 4u));
             }
     }
 }

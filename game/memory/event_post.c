@@ -16,6 +16,7 @@
  */
 #include "pp_rt.h"
 #include <stdarg.h>
+#include "rom_calls.h"
 
 static f32 pp_get_time(void);
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);
@@ -50,8 +51,8 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     u32 e;
     s32 i;
     u32 handle;
-    (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-    e = pp_call_i(0x800D18D8u, "", "event_alloc", 0);
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    e = event_alloc();
     pp_st_u8(e + 52 /*Event.type*/, (u8)type);
     pp_st_f32(e + 16 /*Event.start*/, pp_get_time());
     pp_st_f32(e + 20 /*Event.delay*/, delay);
@@ -65,10 +66,10 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     for (; i < 4; i++)
         pp_st_s32(e + 28 /*Event.args*/ + (u32)i * 4u, -1);
     pp_st_s32(e + 56 /*Event.link*/, -1);
-    pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80149860u), pp_ai(e), pp_ai(pp_ld_u32(0x80149860u + 8 /*EventList.head*/)));
+    list_insert_before(0x80149860u, e, pp_ld_u32(0x80149860u + 8 /*EventList.head*/));
     pp_st_u8(e + 13 /*Event.active*/, 1);
     handle = pp_ld_u32(e + 8 /*Event.handle*/);
-    (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+    rom_osSendMesg(0x80142728u, 0, 0);
     return handle;
 }
 

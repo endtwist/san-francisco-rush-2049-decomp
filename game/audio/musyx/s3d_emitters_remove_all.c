@@ -13,6 +13,7 @@
  * ROM: 0x8001D578 (72 bytes)  s3d_emitters_remove_all
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_s3d_emitter_shutdown(u32 state);
 static s32 pp_sndRemoveEmitter(u32 state);
@@ -29,7 +30,7 @@ static void pp_s3d_emitter_shutdown(u32 state)
             pp_st_u32(0x8004FD50u, pp_ld_u32(state + 0 /*StateNode.next*/));
         pp_st_u32(state + 8 /*StateNode.flags08*/, pp_ld_u32(state + 8 /*StateNode.flags08*/) & 65535);
         if (pp_ld_u32(state + 52 /*StateNode.identifier34*/) != 4294967295u)
-            (s32)pp_call_i(0x8001B8C4u, "i", "synthSendKeyOff", 1, pp_ai(pp_ld_u32(state + 52 /*StateNode.identifier34*/)));
+            synthSendKeyOff(pp_ld_u32(state + 52 /*StateNode.identifier34*/));
     }
 }
 
@@ -38,9 +39,9 @@ static s32 pp_sndRemoveEmitter(u32 state)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+                hwDisableIrq();
                 pp_s3d_emitter_shutdown(state);
-                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                hwEnableIrq();
                 return 1;
             }
         return 0;

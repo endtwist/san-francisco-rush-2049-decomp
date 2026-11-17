@@ -9,6 +9,7 @@
  * ROM: 0x8002300C (164 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_pitch_sweep(u32 state, u32 command, s32 index);
 
@@ -22,15 +23,15 @@ u8 pp_synth_mcmd_pitch_sweep(u32 state, u32 command, s32 index)
         delta = (s16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16);
         if (delta >= 0)
             {
-                delta = (s32)pp_call_i(0x80014D30u, "i", "hwFrq2Pitch", 1, pp_ai((u32)delta));
+                delta = (s32)hwFrq2Pitch(delta);
             }
         else
             {
-                delta = (s32)(0u - pp_call_i(0x80014D30u, "i", "hwFrq2Pitch", 1, pp_ai((u32)-delta)));
+                delta = (s32)(0u - hwFrq2Pitch(-delta));
             }
         pp_st_u32(state + 124 /*MacroState.sweepAddition7C*/ + (u32)index * 4u, (u32)delta << 16);
         pp_st_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u, 0);
-        return (u8)pp_call_i(0x8002193Cu, "ii", "synth_mcmd_wait", 2, pp_ai(state), pp_ai(command));
+        return (u8)synth_mcmd_wait(state, command);
     }
 }
 

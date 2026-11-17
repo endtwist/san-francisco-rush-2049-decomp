@@ -13,6 +13,7 @@
  * ROM: 0x800BF148 (128 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
 static void pp_voice_slot_hook_noop(u32 c);
@@ -50,15 +51,15 @@ s32 pp_voice_is_playing(s32 h)
 {
     {
         u32 e;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80142728u, 0, 1);
         e = pp_snd_handle_lookup(h);
         if (e == 0)
             {
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+                rom_osSendMesg(0x80142728u, 0, 0);
                 return 0;
             }
         pp_voice_slot_hook_noop(pp_ld_u32(e + 64 /*Entity.cam*/));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
         return pp_voice_playing_check(h);
     }
 }
@@ -77,7 +78,7 @@ s32 pp_voice_playing_check(s32 h)
     {
         s32 r;
         u32 e;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80142728u, 0, 1);
         e = pp_snd_handle_lookup(h);
         if (e != 0)
             {
@@ -92,14 +93,14 @@ s32 pp_voice_playing_check(s32 h)
                         }
                     else
                         {
-                            r = (s32)pp_call_i(0x800987E8u, "i", "voice_is_active", 1, pp_ai((u32)pp_ld_s32(e + 60 /*Entity.link*/)));
+                            r = voice_is_active(pp_ld_s32(e + 60 /*Entity.link*/));
                         }
             }
         else
             {
                 r = 0;
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
         return r;
     }
 }

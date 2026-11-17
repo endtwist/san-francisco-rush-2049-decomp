@@ -10,6 +10,7 @@
  * ROM: 0x800D7E88 (496 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_controls_map_apply(s32 mode);
 
@@ -32,9 +33,9 @@ void pp_controls_map_apply(s32 mode)
                             {
                                 pp_st_s8(0x80139300u + pp_ld_u8(record + 1 /*Player76.selector*/) * 1u, 0);
                                 if (pp_ld_u32(record + 72 /*Player76.handle*/))
-                                    pp_call_v(0x800CCE5Cu, "ii", "profile_ctrl_config_set", 2, pp_ai(pp_ld_u32(record + 72 /*Player76.handle*/)), pp_ai(config));
+                                    profile_ctrl_config_set(pp_ld_u32(record + 72 /*Player76.handle*/), config);
                                 if (!pp_ld_u32(record + 72 /*Player76.handle*/) || mode)
-                                    pp_call_v(0x800CCE5Cu, "ii", "profile_ctrl_config_set", 2, pp_ai(0x80146150u + pp_ld_u8(record + 1 /*Player76.selector*/) * 4u), pp_ai(config));
+                                    profile_ctrl_config_set(0x80146150u + pp_ld_u8(record + 1 /*Player76.selector*/) * 4u, config);
                             }
                         for (i = 0; i < 10; i++)
                             pp_st_u32(record + 24 /*Player76.bindings*/ + (u32)i * 4u, pp_ld_u32(0x801118E4u + (u32)pp_ld_s8(config + (u32)i * 1u) * 4u));

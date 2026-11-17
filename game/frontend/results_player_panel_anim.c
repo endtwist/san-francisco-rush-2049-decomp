@@ -8,13 +8,14 @@
  * ROM: 0x80100564 (1576 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void w2_text(s32 x, s32 y, u32 s)
 {
-    pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)(s16)y), pp_ai(s));
+    text_draw((s32)(s16)x, (s32)(s16)y, s);
 }
-static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai((u32)c)); }
-static u32 w2_width(u32 s) { return pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(s), pp_ai((u32)-1)); }
+static void w2_colour(s32 c) { text_color_set(c); }
+static u32 w2_width(u32 s) { return text_width(s, -1); }
 static u32 w2_layout(s32 i) { return 0x80113EE0u + (u32)(pp_ld_s16(0x80151AD0u) * 96) + (u32)(i * 24); }
 static u32 w2_str(u32 idx_off, s32 k)
 {
@@ -29,16 +30,16 @@ s32 pp_results_player_panel_anim(u32 blt)
     PP_FRAME(_fp, 0x168);
     (void)blt;
     const u32 txt = _fp + 0x114, tmp = _fp + 0x104;
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     for (s32 i = 0; i < pp_ld_s16(0x80151AD0u); i++) {
         if (pp_ld_u32(0x80154618u + (u32)i * 4) == 1) {
-            pp_call_v(0x800FFDE8u, "i", "game_results_exit", 1, pp_ai((u32)i));   /* IPA: sp+0 */
+            game_results_exit(i);   /* IPA: sp+0 */
             continue;
         }
         u32 rec = 0x8014A118u + (u32)i * 0x4C;
-        pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-        pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(0xB));     /* IPA: $s2 */
-        pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+        rom_osRecvMesg(0x801461D0u, 0, 1);
+        text_font_set(0xB);     /* IPA: $s2 */
+        rom_osSendMesg(0x801461D0u, 0, 0);
         if (pp_ld_u8(rec + 1) == 5) continue;
         u32 joined = 0x8015418Cu + (u32)i;
         if (pp_ld_s8(joined) != 1 && !(pp_ld_u32(0x801174B4u) & 0x7C0000u)) continue;
@@ -50,12 +51,12 @@ s32 pp_results_player_panel_anim(u32 blt)
             pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(txt), pp_ai(0x80120240u), pp_ai((u32)(i + 1)),
                       pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3A4)));
         } else {
-            pp_call_v(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, pp_ai(tmp), pp_ai(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 0x14), pp_ai(0x45));
+            text_ellipsize_to_width(tmp, pp_ld_u32(pp_ld_u32(rec + 0x48)) + 0x14, 0x45);
             pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(txt), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x94)), pp_ai(tmp));
         }
         u32 w = w2_width(txt);
         w2_text(x - (s32)(w >> 1), y, txt);
-        pp_call_i(0x800B3F50u, "", "text_line_height", 0);
+        text_line_height();
         if (pp_ld_s8(joined) == 0) {
             if (!(pp_ld_u32(0x801174B4u) & 0x7C0000u)) continue;
             w2_colour(1);
@@ -63,10 +64,7 @@ s32 pp_results_player_panel_anim(u32 blt)
             pp_st_u32(0x80118E20u, 1);
             lay = w2_layout(i);
             s32 bw = pp_ld_s32(lay - 0x58);
-            pp_call_v(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7,
-                      pp_ai((u32)(s32)pp_ld_s16(lay - 0x4E)), pp_ai((u32)(s32)pp_ld_s16(lay - 0x4A)),
-                      pp_ai((u32)(s32)(s16)(bw / 2)), pp_ai((u32)(s32)pp_ld_s16(lay - 0x52)),
-                      pp_ai((u32)-1), pp_ai(0), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x98)));
+            text_draw_wrapped((s32)pp_ld_s16(lay - 0x4E), (s32)pp_ld_s16(lay - 0x4A), (s32)(s16)(bw / 2), (s32)pp_ld_s16(lay - 0x52), -1, 0, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x98));
             pp_st_u32(0x80118E24u, 3);
             pp_st_u32(0x80118E20u, 0);
             continue;
@@ -104,7 +102,7 @@ s32 pp_results_player_panel_anim(u32 blt)
             if (!(drawn < pp_ld_s16(0x8014A10Au))) break;
         }
     }
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    text_depth_set(-1.0f);
     return 1;
 }
 

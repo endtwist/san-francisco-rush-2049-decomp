@@ -8,6 +8,7 @@
  * ROM: 0x800206AC (372 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_inpSetMidiCtrl14(u8 controller, u8 channel, u8 set, u16 value);
 
@@ -16,24 +17,24 @@ void pp_inpSetMidiCtrl14(u8 controller, u8 channel, u8 set, u16 value)
     {
         if (controller < 64)
             {
-                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai((u8)(controller & 31)), pp_ai(channel), pp_ai(set), pp_ai((u8)(value >> 7)));
-                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai((u8)((controller & 31) + 32)), pp_ai(channel), pp_ai(set), pp_ai((u8)(value & 127)));
+                inpSetMidiCtrl((u8)(controller & 31), channel, set, (u8)(value >> 7));
+                inpSetMidiCtrl((u8)((controller & 31) + 32), channel, set, (u8)(value & 127));
             }
         else
             if (controller == 128 || controller == 129)
                 {
-                    pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai((u8)(controller & 254)), pp_ai(channel), pp_ai(set), pp_ai((u8)(value >> 7)));
-                    pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai((u8)((controller & 254) + 1)), pp_ai(channel), pp_ai(set), pp_ai((u8)(value & 127)));
+                    inpSetMidiCtrl((u8)(controller & 254), channel, set, (u8)(value >> 7));
+                    inpSetMidiCtrl((u8)((controller & 254) + 1), channel, set, (u8)(value & 127));
                 }
             else
                 if (controller == 132 || controller == 133)
                     {
-                        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai((u8)(controller & 254)), pp_ai(channel), pp_ai(set), pp_ai((u8)(value >> 7)));
-                        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai((u8)((controller & 254) + 1)), pp_ai(channel), pp_ai(set), pp_ai((u8)(value & 127)));
+                        inpSetMidiCtrl((u8)(controller & 254), channel, set, (u8)(value >> 7));
+                        inpSetMidiCtrl((u8)((controller & 254) + 1), channel, set, (u8)(value & 127));
                     }
                 else
                     {
-                        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(controller), pp_ai(channel), pp_ai(set), pp_ai((u8)(value >> 7)));
+                        inpSetMidiCtrl(controller, channel, set, (u8)(value >> 7));
                     }
     }
 }

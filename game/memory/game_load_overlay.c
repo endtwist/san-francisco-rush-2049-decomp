@@ -11,6 +11,7 @@
  * ROM: 0x800A11E4 (96 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom);
 
@@ -41,10 +42,10 @@ void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStar
         if (bssStart)
             {
             }
-        p = pp_call_i(0x800A0FDCu, "ii", "heap_alloc_at", 2, pp_ai(dst), pp_ai((u32)((s32)(end - dst) / 1)));
-        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(p), pp_ai(0));
-        pp_call_v(0x800026C0u, "iii", "inflate_decompress", 3, pp_ai(rom), pp_ai(dst), pp_ai(1));
-        pp_call_v(0x80008590u, "ii", "bzero", 2, pp_ai(bssStart), pp_ai((u32)((s32)(bssEnd - bssStart) / 1)));
+        p = heap_alloc_at(dst, (s32)(end - dst) / 1);
+        heap_block_use_count_adjust(p, 0);
+        inflate_decompress(rom, dst, 1);
+        rom_bzero(bssStart, (s32)(bssEnd - bssStart) / 1);
         pp_st_s8(loaded, 1);
     }
 }

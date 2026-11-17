@@ -5,6 +5,7 @@
  * ROM: 0x80021B9C (36 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_wait_ms(u32 state, u32 command);
 
@@ -12,7 +13,7 @@ u8 pp_synth_mcmd_wait_ms(u32 state, u32 command)
 {
     {
         pp_st_u8(command + 6 * 1u, 1);
-        return (u8)pp_call_i(0x8002193Cu, "ii", "synth_mcmd_wait", 2, pp_ai(state), pp_ai(command));
+        return (u8)synth_mcmd_wait(state, command);
     }
 }
 

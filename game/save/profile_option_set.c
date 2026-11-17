@@ -20,6 +20,7 @@
  * ROM: 0x800B4738  profile_track_option_set
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_pak_block_checksum(u32 data, u32 size);
 static void pp_profile_track_option_set(u32 handle, u8 selector, s8 value);
@@ -120,7 +121,7 @@ void pp_profile_track_option_set(u32 handle, u8 selector, s8 value)
             return;
         pp_st_s8(field, value);
         pp_st_u32(data + 72 * 1u, pp_pak_block_checksum(data + 76 * 1u, 16));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(data + 72 * 1u), pp_ai(20));
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 72 * 1u, 20);
     }
 }
 
@@ -163,7 +164,7 @@ void pp_profile_option_primary_set(u32 handle, u8 selector, s8 value)
             return;
         pp_st_s8(field, value);
         pp_st_u32(data + 92 * 1u, pp_pak_block_checksum(data + 96 * 1u, 12));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(data + 92 * 1u), pp_ai(16));
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 92 * 1u, 16);
     }
 }
 
@@ -209,7 +210,7 @@ void pp_profile_option_secondary_set(u32 handle, u8 selector, s8 value)
             return;
         pp_st_s8(field, value);
         pp_st_u32(data + 108 * 1u, pp_pak_block_checksum(data + 112 * 1u, 16));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(data + 108 * 1u), pp_ai(20));
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 108 * 1u, 20);
     }
 }
 
@@ -240,7 +241,7 @@ void pp_profile_option_fallback_set(u32 handle, u8 selector, s8 value)
             return;
         pp_st_s8(field, value);
         pp_st_u32(data + 128 * 1u, pp_pak_block_checksum(data + 132 * 1u, 8));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(data + 128 * 1u), pp_ai(12));
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 128 * 1u, 12);
     }
 }
 
@@ -260,7 +261,7 @@ void pp_profile_option_set(u32 handle, u8 selector, s8 value)
                     return;
                 pp_st_s8(field, value);
                 pp_st_u32(data + 28 * 1u, pp_pak_block_checksum(data + 32 * 1u, 21));
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(data + 28 * 1u), pp_ai(25));
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 28 * 1u, 25);
                 return;
             }
         mode = pp_ld_s8(0x8014978Cu);

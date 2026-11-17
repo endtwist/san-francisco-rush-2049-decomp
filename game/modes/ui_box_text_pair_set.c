@@ -10,6 +10,7 @@
  * ROM: 0x800DC794 (248 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ui_box_text_pair_set(u32 arg0, u32 arg1, u32 arg2);
 
@@ -41,7 +42,7 @@ void pp_ui_box_text_pair_set(u32 arg0, u32 arg1, u32 arg2)
                         pp_st_u32(pp_ld_u32(var_s0 + 12 * 1u) + 4 * 1u, arg0 + 6 * 1u);
                         pp_st_u8(pp_ld_u32(var_s0 + 12 * 1u) + 24 * 1u, pp_ld_u8(arg2 + 3 * 1u));
                     }
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(pp_ld_u32(var_s0 + 12 * 1u)));
+                UpdateBlit(pp_ld_u32(var_s0 + 12 * 1u));
                 var_s1 = var_s1 + 4;
                 var_s0 = var_s0 + 4 * 1u;
             }

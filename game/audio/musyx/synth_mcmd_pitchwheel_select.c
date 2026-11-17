@@ -6,13 +6,14 @@
  * ROM: 0x80023870 (44 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_pitchwheel_select(u32 state, u32 command);
 
 u8 pp_synth_mcmd_pitchwheel_select(u32 state, u32 command)
 {
     {
-        pp_call_v(0x80023754u, "iiii", "synth_input_select", 4, pp_ai(state), pp_ai(state + 250 * 1u), pp_ai(command), pp_ai(8388608));
+        synth_input_select(state, state + 250 * 1u, command, 8388608);
         return 0;
     }
 }

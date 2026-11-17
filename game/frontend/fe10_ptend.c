@@ -11,6 +11,7 @@
  */
 #include "runtime/pp_rt.h"
 #include <string.h>
+#include "rom_calls.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -20,20 +21,20 @@
 
 static u32 lock(u32 font)
 {
-    CI(0x80007270u, "iii", "osRecvMesg", 3, A(MESGQ), A(0), A(1));
-    u32 v = CI(0x800B4200u, "i", "text_font_set", 1, A(font));
-    CI(0x800075E0u, "iii", "osSendMesg", 3, A(MESGQ), A(0), A(0));
+    rom_osRecvMesg(MESGQ, 0, 1);
+    u32 v = text_font_set(font);
+    rom_osSendMesg(MESGQ, 0, 0);
     return v;
 }
 
 static void bgbox(u32 x, u32 w, u32 col, u32 y, u32 h)
 {
-    CV(0x80100D5Cu, "iiiii", "results_cell_box_draw", 5, A(x), A(w), A(col), A(y), A(h));
+    results_cell_box_draw(x, w, col, y, h);
 }
 
-static u32 width(u32 s) { return CI(0x800B3FA4u, "ii", "text_width", 2, A(s), A(0xFFFFFFFFu)); }
-static void colour(u32 c) { CV(0x800B74A0u, "i", "text_color_set", 1, A(c)); }
-static void text(s32 x, s32 y, u32 s) { CV(0x800B71D4u, "iii", "text_draw", 3, A((u32)(s32)(s16)x), A((u32)(s32)(s16)y), A(s)); }
+static u32 width(u32 s) { return text_width(s, 0xFFFFFFFFu); }
+static void colour(u32 c) { text_color_set(c); }
+static void text(s32 x, s32 y, u32 s) { text_draw((s32)(s16)x, (s32)(s16)y, s); }
 
 /* {0,0,0,0xC0}; then for a tinted cell team 0 -> byte 2, 1 -> byte 0, 2 -> bytes 1+0, 3 -> byte 1 */
 static void box4(u32 c)
@@ -77,16 +78,14 @@ void msg_box_draw(void)
     }
     s32 x = pp_ld_s16(0x80117280u), y = pp_ld_s16(0x80117282u);
     if (pp_ld_u32(0x8011734Cu) == 0)
-        pp_st_u32(0x8011734Cu, CI(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, A((u32)-0x14), A(0), A((u32)-10), A(10),
-                                 A(0xB0), A(0), A(0), A(0)));
+        pp_st_u32(0x8011734Cu, ui_box_create(-0x14, 0, -10, 10, 0xB0, 0, 0, 0));
     if (w == 0) {
-        CV(0x800B39BCu, "iiiii", "ui_box_move", 5, A(pp_ld_u32(0x8011734Cu)), A((u32)-0x14), A(0), A((u32)-10), A(10));
+        ui_box_move(pp_ld_u32(0x8011734Cu), -0x14, 0, -10, 10);
         return;
     }
-    s32 h = (s32)CI(0x800B3F50u, "", "text_line_height", 0);
+    s32 h = text_line_height();
     s32 half = (s32)w / 2;
-    CV(0x800B39BCu, "iiiii", "ui_box_move", 5, A(pp_ld_u32(0x8011734Cu)), A((u32)(x - half - 8)), A((u32)(y - 4)),
-       A((u32)(half + x + 8)), A((u32)(h + y + 4)));
+    ui_box_move(pp_ld_u32(0x8011734Cu), x - half - 8, y - 4, half + x + 8, h + y + 4);
 }
 
 /* ---- 0x80104704 ------------------------------------------------------------------------------ */
@@ -172,7 +171,7 @@ void stunt_results_draw(void)
             bgbox((u32)(x + xo), 0x3C, col, (u32)ys, 0xE);
         }
     }
-    CV(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     pp_st_u32(0x80118E20u, 1);
     pp_st_u32(0x80118E24u, 1);
     lock(0xB);
@@ -192,7 +191,7 @@ void stunt_results_draw(void)
                     u32 rec = 0x8014A118u + 0x4Cu * (u32)c;
                     colour(pp_ld_u32(0x801146A8u + 4u * (u32)c));
                     s2 = pp_ld_u32(pp_ld_u32(rec - 4)) + 0x14;
-                    CV(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, A(fp + 0x70), A(s2), A(0x3C));
+                    text_ellipsize_to_width(fp + 0x70, s2, 0x3C);
                     text(x + c * 60 + 0x1E, ys + 7, fp + 0x70);
                 } else {
                     if (c == 0) {
@@ -229,7 +228,7 @@ void stunt_results_draw(void)
         }
         r++;
     } while (r != (s32)pp_ld_u32(fp + 0x13C));
-    CV(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    text_depth_set(-1.0f);
     pp_st_u32(0x80118E24u, 3);
     pp_st_u32(0x80118E20u, 0);
 }
@@ -251,7 +250,7 @@ void battle_results_draw(void)
                 bgbox((u32)(c * 60 + 0x46), 0x3C, col, (u32)(r * 14 + 0x24), 0xE);
             }
     }
-    CV(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     pp_st_u32(0x80118E20u, 1);
     pp_st_u32(0x80118E24u, 1);
     lock(0xB);
@@ -273,7 +272,7 @@ void battle_results_draw(void)
                     s1 = 0x80120354u;
                     colour(4);
                 }
-                CV(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, A(fp + 0x40), A(s1), A(0x3C));
+                text_ellipsize_to_width(fp + 0x40, s1, 0x3C);
                 text(0x64, y, fp + 0x40);
                 continue;
             }
@@ -306,7 +305,7 @@ void battle_results_draw(void)
         }
     pp_st_u32(fp + 0x158, s1);
 done:
-    CV(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    text_depth_set(-1.0f);
     pp_st_u32(0x80118E24u, 3);
     pp_st_u32(0x80118E20u, 0);
 }

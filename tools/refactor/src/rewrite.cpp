@@ -1122,20 +1122,68 @@ struct WrapRow {
 };
 static std::map<unsigned long long, WrapRow> g_wraps;
 static std::string g_scan_out;
+static bool g_loose_kind = false;  // --callwrap-loose-kind: a discarded pp_call_v / pp_call_i takes the wrapper of the other kind
 static std::unordered_set<std::string> g_cand;  // names a wrapper could clash with
 
+struct MacroTok {
+    std::string sp;       // spelling
+    tok::TokenKind k;
+    unsigned b, e;        // offsets in the main file
+};
+struct MacroDef {
+    std::string name;
+    std::vector<MacroTok> body;
+};
 struct PPInfo {
+    std::vector<MacroDef> defs;                 // function-like macros defined in the main file with a body
+    std::map<std::string, std::string> alias;   // object-like macros that are one identifier (`#define A pp_ai`)
     struct Inc { unsigned hash; int depth; };
     std::vector<Inc> includes;
     int depth = 0;
     std::set<std::string> macros;
-    void clear() { includes.clear(); depth = 0; macros.clear(); }
+    std::map<std::string, char> passthru;  // file-local call macros: name -> pp_call kind letter
+    void clear() { includes.clear(); depth = 0; macros.clear(); passthru.clear(); defs.clear(); alias.clear(); }
 };
 static PPInfo g_pp;
 
 struct PPObs : PPCallbacks {
     SourceManager &SM;
-    explicit PPObs(SourceManager &sm) : SM(sm) {}
+    Preprocessor &PP;
+    PPObs(SourceManager &sm, Preprocessor &pp) : SM(sm), PP(pp) {}
+    // `#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)`: a macro that only passes a
+    // registry call through. A call of it is rewritten like a written-out pp_call.
+    void note_passthrough(const Token &T, const MacroDirective *MD)
+    {
+        if (!MD || !T.getIdentifierInfo()) return;
+        const MacroInfo *MI = MD->getMacroInfo();
+        std::string name = T.getIdentifierInfo()->getName().str();
+        g_pp.passthru.erase(name);
+        if (MI && !MI->isFunctionLike() && MI->getNumTokens() == 1 && MI->tokens()[0].is(tok::identifier))
+            g_pp.alias[name] = PP.getSpelling(MI->tokens()[0]);
+        if (MI && MI->getNumTokens() > 0 && T.getLocation().isFileID() && SM.isWrittenInMainFile(T.getLocation())) {
+            MacroDef d;
+            d.name = name;
+            bool ok = true;
+            for (const Token &k : MI->tokens()) {
+                if (!k.getLocation().isFileID() || !SM.isWrittenInMainFile(k.getLocation())) { ok = false; break; }
+                unsigned b = SM.getFileOffset(k.getLocation());
+                d.body.push_back({PP.getSpelling(k), k.getKind(), b, b + k.getLength()});
+            }
+            if (ok) g_pp.defs.push_back(d);
+        }
+        if (!MI || !MI->isFunctionLike() || !MI->isVariadic() || MI->getNumParams() != 5) return;
+        std::vector<std::string> t;
+        for (const Token &k : MI->tokens()) t.push_back(PP.getSpelling(k));
+        std::vector<std::string> want;
+        std::string fn = t.empty() ? "" : t[0];
+        want.push_back(fn);
+        want.push_back("(");
+        for (int i = 0; i < 4; i++) { want.push_back(MI->params()[i]->getName().str()); want.push_back(","); }
+        if (t.size() == want.size() + 3) { want.push_back("##"); want.push_back("__VA_ARGS__"); want.push_back(")"); }
+        else { want.push_back("__VA_ARGS__"); want.push_back(")"); }
+        if (fn.size() != 9 || fn.compare(0, 8, "pp_call_") != 0 || !strchr("vifdl", fn[8]) || t != want) return;
+        g_pp.passthru[name] = fn[8];
+    }
     void InclusionDirective(SourceLocation Hash, const Token &, StringRef, bool, CharSourceRange, OptionalFileEntryRef,
                             StringRef, StringRef, const Module *, bool, SrcMgr::CharacteristicKind) override
     {
@@ -1146,8 +1194,9 @@ struct PPObs : PPCallbacks {
     void Ifdef(SourceLocation, const Token &, const MacroDefinition &) override { g_pp.depth++; }
     void Ifndef(SourceLocation, const Token &, const MacroDefinition &) override { g_pp.depth++; }
     void Endif(SourceLocation, SourceLocation) override { g_pp.depth--; }
-    void MacroDefined(const Token &T, const MacroDirective *) override
+    void MacroDefined(const Token &T, const MacroDirective *MD) override
     {
+        note_passthrough(T, MD);
         if (g_cand.empty() || !T.getIdentifierInfo()) return;
         if (llvm::sys::path::filename(SM.getFilename(SM.getSpellingLoc(T.getLocation()))) == "rom_calls.h") return;  // the wrappers themselves
         std::string n = T.getIdentifierInfo()->getName().str();
@@ -1218,12 +1267,53 @@ struct CallPass : RecursiveASTVisitor<CallPass> {
     }
 
     bool plain(SourceLocation L) { return in_main_file(X, L); }
+    // a token written in the main file: a plain location, or a token of a macro argument (its spelling is in the file)
+    SourceLocation fl(SourceLocation L)
+    {
+        if (L.isFileID()) return in_main_file(X, L) ? L : SourceLocation();
+        if (X.SM.isMacroBodyExpansion(L)) {
+            // the token of an object-like alias (`#define A pp_ai`): its place is where the alias is written
+            std::string m = Lexer::getImmediateMacroName(L, X.SM, X.C.getLangOpts()).str();
+            auto it = g_pp.alias.find(m);
+            if (it == g_pp.alias.end() || it->second.compare(0, 4, "pp_a") != 0) return SourceLocation();
+            CharSourceRange r = X.SM.getImmediateExpansionRange(L);
+            if (r.getBegin() != r.getEnd()) return SourceLocation();
+            return fl(r.getBegin());
+        }
+        if (!X.SM.isMacroArgExpansion(L)) return SourceLocation();
+        SourceLocation S = X.SM.getSpellingLoc(L);
+        return in_main_file(X, S) ? S : SourceLocation();
+    }
+    // the source range of node [b, e] in the main file: plain tokens, or the whole call of a pass-through call macro
+    bool node_range(SourceLocation B, SourceLocation E, unsigned *b, unsigned *e)
+    {
+        if (B.isFileID() && E.isFileID()) {
+            if (!plain(B) || !plain(E)) return false;
+            *b = off(X, B); *e = tok_end(X, E);
+            return true;
+        }
+        if (B.isMacroID()) {
+            if (!X.SM.isMacroBodyExpansion(B)) return false;   // a macro argument or other: not a macro call of ours
+            std::string m = Lexer::getImmediateMacroName(B, X.SM, X.C.getLangOpts()).str();
+            if (!g_pp.passthru.count(m)) return false;
+        }
+        CharSourceRange rb = B.isMacroID() ? X.SM.getImmediateExpansionRange(B) : CharSourceRange::getTokenRange(B, B);
+        CharSourceRange re = E.isMacroID() ? X.SM.getImmediateExpansionRange(E) : CharSourceRange::getTokenRange(E, E);
+        if (!rb.getBegin().isFileID() || !re.getEnd().isFileID()) return false;
+        if (B.isMacroID() && E.isMacroID() && rb.getBegin() != re.getBegin()) return false;   // one invocation only
+        if (!plain(rb.getBegin()) || !plain(re.getEnd())) return false;
+        *b = off(X, rb.getBegin());
+        *e = tok_end(X, re.getEnd());
+        return *e > *b;
+    }
+    bool call_range(const CallExpr *CE, unsigned *b, unsigned *e) { return node_range(CE->getBeginLoc(), CE->getEndLoc(), b, e); }
 
     // the tokens `callee ( ... )` of a pp_a?() wrapper: offsets of the text between the parens
     bool inner_range(const CallExpr *AC, unsigned *b, unsigned *e)
     {
-        if (!plain(AC->getBeginLoc()) || !plain(AC->getEndLoc())) return false;
-        unsigned b0 = off(X, AC->getBeginLoc()), e1 = tok_end(X, AC->getEndLoc());
+        SourceLocation lb = fl(AC->getBeginLoc()), le = fl(AC->getEndLoc());
+        if (lb.isInvalid() || le.isInvalid()) return false;
+        unsigned b0 = off(X, lb), e1 = tok_end(X, le);
         auto it = std::lower_bound(toks.begin(), toks.end(), b0, [](const Tok &t, unsigned v) { return t.b < v; });
         if (it == toks.end() || it->b != b0 || it + 1 == toks.end()) return false;
         if (X.text[(it + 1)->b] != '(' || (it + 1)->e - (it + 1)->b != 1) return false;
@@ -1250,9 +1340,9 @@ struct CallPass : RecursiveASTVisitor<CallPass> {
             const Expr *SE = CS->getSubExprAsWritten();
             QualType ST = canon(C, SE->getType());
             bool ok_src = (ST->isIntegerType() && !ST->isBooleanType()) || ST->isRealFloatingType();
-            if (C.hasSameType(CS->getType(), C.UnsignedIntTy) && ok_src && plain(CS->getLParenLoc()) &&
-                plain(CS->getRParenLoc()) && off(X, CS->getLParenLoc()) == b) {
-                unsigned nb = tok_end(X, CS->getRParenLoc());
+            SourceLocation cl = fl(CS->getLParenLoc()), cr = fl(CS->getRParenLoc());
+            if (C.hasSameType(CS->getType(), C.UnsignedIntTy) && ok_src && cl.isValid() && cr.isValid() && off(X, cl) == b) {
+                unsigned nb = tok_end(X, cr);
                 unsigned ne = e;
                 trim(X.text, &nb, &ne);
                 if (ne > nb) {
@@ -1261,10 +1351,11 @@ struct CallPass : RecursiveASTVisitor<CallPass> {
                     if (auto *PE = dyn_cast<ParenExpr>(SE)) {
                         const Expr *in = PE->getSubExpr()->IgnoreImpCasts();
                         auto *BO = dyn_cast<BinaryOperator>(in);
-                        if (plain(PE->getLParen()) && plain(PE->getRParen()) && off(X, PE->getLParen()) == b &&
-                            tok_end(X, PE->getRParen()) == ne && !(BO && BO->getOpcode() == BO_Comma)) {
-                            b = tok_end(X, PE->getLParen());
-                            ne = off(X, PE->getRParen());
+                        SourceLocation pl = fl(PE->getLParen()), pr = fl(PE->getRParen());
+                        if (pl.isValid() && pr.isValid() && off(X, pl) == b && tok_end(X, pr) == ne &&
+                            !(BO && BO->getOpcode() == BO_Comma)) {
+                            b = tok_end(X, pl);
+                            ne = off(X, pr);
                             trim(X.text, &b, &ne);
                         }
                     }
@@ -1366,7 +1457,8 @@ struct CallPass : RecursiveASTVisitor<CallPass> {
     // can this call be rewritten now? fills the edit
     bool convert(const CallExpr *CE, const Site &S, const WrapRow &W, Edit &E, std::string *why)
     {
-        if (!plain(CE->getBeginLoc()) || !plain(CE->getEndLoc())) { *why = "macro context"; return false; }
+        unsigned cb, ce_;
+        if (!call_range(CE, &cb, &ce_)) { *why = "macro context"; return false; }
         std::string txt = W.name + "(";
         for (size_t i = 0; i < S.args.size(); i++) {
             std::string a;
@@ -1376,6 +1468,7 @@ struct CallPass : RecursiveASTVisitor<CallPass> {
         txt += ")";
         ASTContext &C = X.C;
         Ret R = ret_ctx(CE);
+        if (S.kind != W.kind[0] && !R.discarded) { *why = "kind differs and the result is used"; return false; }
         QualType orig = CE->getType();
         bool s32 = W.ret == "s32";
         const Stmt *first = CE, *last = CE;
@@ -1394,21 +1487,33 @@ struct CallPass : RecursiveASTVisitor<CallPass> {
                 txt = "(u32)" + txt;
             }
         }
-        const Stmt *s0 = first, *s1 = last;
-        if (!plain(s0->getBeginLoc()) || !plain(s1->getEndLoc())) { *why = "macro context"; return false; }
-        E = {off(X, s0->getBeginLoc()), tok_end(X, s1->getEndLoc()), txt, P_CALLWRAP, "call wrapper"};
+        unsigned b, e;
+        if (first == CE && last == CE) { b = cb; e = ce_; }
+        else {
+            unsigned b2, e2;
+            if (!node_range(first->getBeginLoc(), first->getEndLoc(), &b, &e2) ||
+                !node_range(last->getBeginLoc(), last->getEndLoc(), &b2, &e)) { *why = "macro context"; return false; }
+        }
+        E = {b, e, txt, P_CALLWRAP, "call wrapper"};
         return true;
     }
 
-    const WrapRow *row_for(const Site &S, std::string *why)
+    const WrapRow *row_for(const Site &S, std::string *why, bool *loose_out = nullptr)
     {
+        bool loose = false;
+        struct Fin { bool *o, *l; ~Fin() { if (o) *o = *l; } } fin{loose_out, &loose};
         if (!S.shape.empty()) { *why = "shape " + S.shape; return nullptr; }
         auto it = g_wraps.find(S.addr);
         if (it == g_wraps.end()) { *why = "no wrapper"; return nullptr; }
         const WrapRow &W = it->second;
-        if (W.kind[0] != S.kind) { *why = std::string("kind ") + S.kind + " vs wrapper " + W.kind; return nullptr; }
+        if (W.kind[0] != S.kind) {
+            bool vi = (S.kind == 'v' && W.kind[0] == 'i') || (S.kind == 'i' && W.kind[0] == 'v');
+            if (!(g_loose_kind && vi)) { *why = std::string("kind ") + S.kind + " vs wrapper " + W.kind; return nullptr; }
+            loose = true;
+        }
         if (W.sig != S.sig) { *why = "signature \"" + S.sig + "\" vs wrapper \"" + W.sig + "\""; return nullptr; }
-        if (W.label != S.label) { *why = "label \"" + S.label + "\" vs wrapper \"" + W.label + "\""; return nullptr; }
+        // a different debug label does not matter: the wrapper's label is the function's current name; the changed
+        // string is a G-obj string rename (tools/refactor/data/call_label_renames.tsv)
         return &W;
     }
 
@@ -1456,7 +1561,8 @@ struct CallPass : RecursiveASTVisitor<CallPass> {
 
     void emit_site(const CallExpr *CE, const Site &S)
     {
-        bool pl = (plain(CE->getBeginLoc()) && plain(CE->getEndLoc())) || wrapper_expansion(CE);
+        unsigned rb, re_;
+        bool pl = call_range(CE, &rb, &re_) || wrapper_expansion(CE);
         PresumedLoc PL = X.SM.getPresumedLoc(X.SM.getExpansionLoc(CE->getBeginLoc()));
         Ret R = ret_ctx(CE);
         std::string ctx = R.discarded ? "D" : (sign_blind(R) ? "Ub" : "U");
@@ -1515,8 +1621,76 @@ struct CallPass : RecursiveASTVisitor<CallPass> {
         return true;
     }
 
+    // the body of a file's own call macro that is one registry call:  `#define COL(c) CV(0x800B42F0u, "i", "font_size_set", 1, A(c))`
+    // (CV / CI / pp_call_<kind>, arguments in pp_a?() or an alias of it) becomes `#define COL(c) font_size_set(c)`
+    void rewrite_defs()
+    {
+        for (const MacroDef &d : g_pp.defs) {
+            const std::vector<MacroTok> &t = d.body;
+            size_t n = t.size(), i = 0, tail = 0;
+            std::string castT;
+            bool wrapped = n >= 6 && t[0].k == tok::l_paren && t[1].k == tok::l_paren && t[2].k == tok::identifier &&
+                           t[3].k == tok::r_paren && t[n - 1].k == tok::r_paren;
+            if (wrapped) { castT = t[2].sp; i = 4; tail = 1; }
+            if (i + 1 >= n || t[i].k != tok::identifier || t[i + 1].k != tok::l_paren) continue;
+            char kind = 0;
+            auto pt = g_pp.passthru.find(t[i].sp);
+            if (pt != g_pp.passthru.end()) kind = pt->second;
+            else if (t[i].sp.size() == 9 && t[i].sp.compare(0, 8, "pp_call_") == 0 && strchr("vifdl", t[i].sp[8])) kind = t[i].sp[8];
+            if (!kind) continue;
+            // the matching close paren of the call must be the last token (before the closing paren of the cast form)
+            size_t close = n - 1 - tail;
+            int depth = 0;
+            bool match = t[close].k == tok::r_paren;
+            std::vector<std::pair<size_t, size_t>> groups;   // token ranges of the call's arguments
+            size_t gs = i + 2;
+            for (size_t k = i + 1; match && k <= close; k++) {
+                if (t[k].k == tok::l_paren) depth++;
+                else if (t[k].k == tok::r_paren) {
+                    depth--;
+                    if (depth == 0) { if (k != close) match = false; else groups.push_back({gs, k}); }
+                } else if (t[k].k == tok::comma && depth == 1) { groups.push_back({gs, k}); gs = k + 1; }
+            }
+            if (!match || groups.size() < 4) continue;
+            auto one = [&](size_t g, tok::TokenKind kk) { return groups[g].second == groups[g].first + 1 && t[groups[g].first].k == kk; };
+            if (!one(0, tok::numeric_constant) || !one(1, tok::string_literal) || !one(2, tok::string_literal) || !one(3, tok::numeric_constant)) continue;
+            unsigned long long addr = strtoull(t[groups[0].first].sp.c_str(), nullptr, 16);
+            std::string sig = t[groups[1].first].sp;
+            sig = sig.substr(1, sig.size() - 2);
+            int cnt = atoi(t[groups[3].first].sp.c_str());
+            if ((int)sig.size() != cnt || (int)groups.size() != 4 + cnt) continue;
+            auto w = g_wraps.find(addr);
+            if (w == g_wraps.end() || w->second.kind[0] != kind || w->second.sig != sig || w->second.n != cnt) continue;
+            std::string txt = w->second.name + "(";
+            bool ok = true;
+            for (int a = 0; a < cnt && ok; a++) {
+                auto g = groups[4 + a];
+                std::string fn = t[g.first].sp;
+                if (g_pp.alias.count(fn)) fn = g_pp.alias[fn];
+                if (g.second < g.first + 3 || t[g.first].k != tok::identifier || t[g.first + 1].k != tok::l_paren || t[g.second - 1].k != tok::r_paren ||
+                    fn.size() != 5 || fn.compare(0, 4, "pp_a") != 0 || fn[4] != sig[a]) { ok = false; break; }
+                unsigned b = t[g.first + 1].e, e = t[g.second - 1].b;
+                trim(X.text, &b, &e);
+                if (e <= b) { ok = false; break; }
+                txt += (a ? ", " : "") + X.text.substr(b, e - b);
+            }
+            if (!ok) continue;
+            txt += ")";
+            const std::string &ret = w->second.ret;
+            unsigned eb = t[i].b, ee = t[close].e;
+            if (wrapped) {
+                bool narrow = castT == "s32" || castT == "u32" || castT == "s16" || castT == "u16" || castT == "s8" || castT == "u8";
+                if (ret == "s32" && castT == "s32") { eb = t[0].b; ee = t[n - 1].e; }
+                else if (ret == "s32" && !narrow) txt = "(u32)" + txt;
+            } else if (ret == "s32" && kind == 'i') txt = "(u32)" + txt;
+            out.push_back({eb, ee, txt, P_CALLWRAP, "call macro body"});
+            X.res.counts["callwrap/macro-body"]++;
+        }
+    }
+
     void finish()
     {
+        if (!scan) rewrite_defs();
         if (scan) {
             for (const std::string &m : g_pp.macros) clash.insert(m + "\tmacro");
             std::string fn;
@@ -1593,7 +1767,7 @@ struct PassAction : ASTFrontendAction {
     {
         g_pp.clear();
         if (pass == P_CALLSCAN || pass == P_CALLWRAP)
-            CI.getPreprocessor().addPPCallbacks(std::make_unique<PPObs>(CI.getSourceManager()));
+            CI.getPreprocessor().addPPCallbacks(std::make_unique<PPObs>(CI.getSourceManager(), CI.getPreprocessor()));
         return std::make_unique<RunPass>(pass, text, edits, res, ok);
     }
 };
@@ -1776,6 +1950,7 @@ int main(int argc, char **argv)
         } else if (a.rfind("--callwrap=", 0) == 0) callwrap = a.substr(11);
         else if (a.rfind("--callscan-out=", 0) == 0) g_scan_out = a.substr(15);
         else if (a.rfind("--callnames=", 0) == 0) callnames = a.substr(12);
+        else if (a == "--callwrap-loose-kind") g_loose_kind = true;
         else if (a.rfind("--rename=", 0) == 0) rename = a.substr(9);
         else if (a.rfind("--report=", 0) == 0) report = a.substr(9);
         else if (a.rfind("--resource-dir=", 0) == 0) g_resource_dir = a.substr(15);

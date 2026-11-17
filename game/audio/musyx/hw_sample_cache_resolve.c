@@ -18,6 +18,7 @@
  * ROM: 0x80012730 (1512 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define HEAD   0x80038358u
 #define TAIL   0x80038354u
@@ -32,7 +33,7 @@ static void dma_call(void)
 {
     u32 c = pp_ld_u32(CNT) + 0xCu;
     pp_st_u32(CNT, c);
-    pp_st_u32(PTR, pp_call_i(0x8002C5E0u, "ii", "dcache_create_dirty_range", 2, pp_ai(pp_ld_u32(PTR)), pp_ai(c)));
+    pp_st_u32(PTR, dcache_create_dirty_range(pp_ld_u32(PTR), c));
 }
 #define REQ(k) (pp_ld_u32(REQS) + (u32)pp_ld_u16(NREQ) * 12u + (k))
 #define DMA_ENTRY(len, src, dst) do { pp_st_u32(REQ(4), (src)); pp_st_u32(REQ(0), (len)); pp_st_u32(REQ(8), (dst)); \
@@ -111,7 +112,7 @@ void pp_hw_sample_cache_resolve(u32 out, u32 a1, u32 a2, u32 tag)
         s1 = (s5 - tag) % 0x600u;
         do {
             u32 v1, a2n;
-            s0 = pp_call_i(0x80012660u, "i", "hw_sample_cache_take_line", 1, pp_ai(tag));
+            s0 = hw_sample_cache_take_line(tag);
             v1 = s3 + s1;
             a2n = s5 - s1;
             pp_st_u32(s0 + 8, a2n);

@@ -13,6 +13,7 @@
  * ROM: 0x8001C3CC (316 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_streamHandle(void);
 
@@ -25,22 +26,22 @@ void pp_streamHandle(void)
             {
                 if (pp_ld_u8(0x8004FA50u + (u32)i * 24u + 0 /*SampleBuffer.mode*/) == 1)
                     {
-                        position = pp_call_i(0x80014C18u, "i", "hwGetPos", 1, pp_ai((u32)i));
+                        position = hwGetPos(i);
                         if (position != pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/))
                             {
                                 if (position > pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/))
                                     {
                                         if ((s32)pp_call_i(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 4 /*SampleBuffer.callback*/), "iiiii", "indirect", 5, pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u), pp_ai(position - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/)), pp_ai(0), pp_ai(0), pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 20 /*SampleBuffer.context*/))))
                                             {
-                                                pp_call_v(0x80014C40u, "ii", "hwFlushStream", 2, pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u), pp_ai(position - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/)));
+                                                hwFlushStream(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u, position - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/));
                                             }
                                     }
                                 else
                                     {
                                         if ((s32)pp_call_i(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 4 /*SampleBuffer.callback*/), "iiiii", "indirect", 5, pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u), pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 12 /*SampleBuffer.samples*/) - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/)), pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/)), pp_ai(position), pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 20 /*SampleBuffer.context*/))))
                                             {
-                                                pp_call_v(0x80014C40u, "ii", "hwFlushStream", 2, pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u), pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 12 /*SampleBuffer.samples*/) - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/)));
-                                                pp_call_v(0x80014C40u, "ii", "hwFlushStream", 2, pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/)), pp_ai(position));
+                                                hwFlushStream(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u, pp_ld_u32(0x8004FA50u + (u32)i * 24u + 12 /*SampleBuffer.samples*/) - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/));
+                                                hwFlushStream(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/), position);
                                             }
                                     }
                             }

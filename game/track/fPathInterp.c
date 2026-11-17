@@ -12,6 +12,7 @@
  * ROM: 0x800A61B0  mat3_mul_vec3
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out);
 static void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2);
@@ -70,10 +71,10 @@ void pp_fPathInterp(s32 arg0, u16 idx, u32 pos, u32 outPos, u32 outMat)
             {
                 v = (pp_ld_f32(_fp + 96 + 0 * 4u) / (pp_ld_f32(_fp + 96 + 2 * 4u) * pp_ld_f32(r0 + 104 /*.wL1*/) + pp_ld_f32(r0 + 100 /*.wL0*/))) * -0.5f + 0.5f;
             }
-        pp_call_v(0x800ACBC4u, "iifi", "trk_lerp3", 4, pp_ai(r0 + 60 /*.fwdL*/), pp_ai(r0 + 72 /*.fwdR*/), pp_af(v), pp_ai(_fp + 0));
-        pp_call_v(0x800ACBC4u, "iifi", "trk_lerp3", 4, pp_ai(r1 + 60 /*.fwdL*/), pp_ai(r1 + 72 /*.fwdR*/), pp_af(v), pp_ai(_fp + 12));
-        pp_call_v(0x800ACBC4u, "iifi", "trk_lerp3", 4, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_af(u), pp_ai(_fp + 48));
-        pp_call_v(0x800ACBC4u, "iifi", "trk_lerp3", 4, pp_ai(r0 + 48 /*.right*/), pp_ai(r1 + 48 /*.right*/), pp_af(u), pp_ai(_fp + 24));
+        trk_lerp3(r0 + 60 /*.fwdL*/, r0 + 72 /*.fwdR*/, v, _fp + 0);
+        trk_lerp3(r1 + 60 /*.fwdL*/, r1 + 72 /*.fwdR*/, v, _fp + 12);
+        trk_lerp3(_fp + 0, _fp + 12, u, _fp + 48);
+        trk_lerp3(r0 + 48 /*.right*/, r1 + 48 /*.right*/, u, _fp + 24);
         pp_st_f32(_fp + 36 + 0 * 4u, pp_ld_f32(_fp + 48 + 1 * 4u) * pp_ld_f32(_fp + 24 + 2 * 4u) - pp_ld_f32(_fp + 48 + 2 * 4u) * pp_ld_f32(_fp + 24 + 1 * 4u));
         pp_st_f32(_fp + 36 + 1 * 4u, pp_ld_f32(_fp + 48 + 2 * 4u) * pp_ld_f32(_fp + 24 + 0 * 4u) - pp_ld_f32(_fp + 48 + 0 * 4u) * pp_ld_f32(_fp + 24 + 2 * 4u));
         pp_st_f32(_fp + 36 + 2 * 4u, pp_ld_f32(_fp + 48 + 0 * 4u) * pp_ld_f32(_fp + 24 + 1 * 4u) - pp_ld_f32(_fp + 48 + 1 * 4u) * pp_ld_f32(_fp + 24 + 0 * 4u));
@@ -91,7 +92,7 @@ void pp_fPathInterp(s32 arg0, u16 idx, u32 pos, u32 outPos, u32 outMat)
             {
                 pp_st_f32(_fp + 72 + (u32)i * 4u, pp_ld_f32(r1 + 0 /*.pos*/ + (u32)i * 4u) + pp_ld_f32(r1 + 48 /*.right*/ + (u32)i * 4u) * ((v - 0.5f) * pp_ld_f32(r1 + 84 /*.halfWidth*/)));
             }
-        pp_call_v(0x800ACBC4u, "iifi", "trk_lerp3", 4, pp_ai(_fp + 60), pp_ai(_fp + 72), pp_af(u), pp_ai(_fp + 84));
+        trk_lerp3(_fp + 60, _fp + 72, u, _fp + 84);
         h0 = pp_ld_f32(r0 + 116 /*.hL*/) + (pp_ld_f32(r0 + 120 /*.hR*/) - pp_ld_f32(r0 + 116 /*.hL*/)) * v;
         h1 = -(pp_ld_f32(r1 + 116 /*.hL*/) + (pp_ld_f32(r1 + 120 /*.hR*/) - pp_ld_f32(r1 + 116 /*.hL*/)) * v);
         uu = u * u;

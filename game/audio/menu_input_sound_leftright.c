@@ -8,6 +8,7 @@
  * ROM: 0x800B5F88 (60 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_menu_input_sound_leftright(s32 arg0);
 
@@ -23,7 +24,7 @@ void pp_menu_input_sound_leftright(s32 arg0)
             {
                 var_a0 = 44;
             }
-        (s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai((u32)var_a0), pp_ai(0), pp_ai(1), pp_ai(0u));
+        snd_play(var_a0, 0, 1, 0u);
     }
 }
 

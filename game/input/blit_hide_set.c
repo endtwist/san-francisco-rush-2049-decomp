@@ -7,6 +7,7 @@
  * ROM: 0x80094F88 (60 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s8 pp_blit_hide_set(u32 arg0, s32 arg1);
 
@@ -16,7 +17,7 @@ s8 pp_blit_hide_set(u32 arg0, s32 arg1)
         if (arg1 != pp_ld_s8(arg0 + 26 * 1u))
             {
                 pp_st_s8(arg0 + 26 * 1u, (s8)arg1);
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                UpdateBlit(arg0);
             }
         return pp_ld_s8(arg0 + 26 * 1u);
     }

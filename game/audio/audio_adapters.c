@@ -22,6 +22,7 @@
  */
 #include "pp_rt.h"
 #include <string.h>
+#include "rom_calls.h"
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 
@@ -33,7 +34,7 @@ s32 audio_ai_set_next_buffer(u32 vaddr, u32 len)
     if (pp_ld_u8(0x8002C3C0u) != 0)
         a1 = vaddr - 0x2000;
     pp_st_u8(0x8002C3C0u, ((vaddr + len) & 0x1FFF) == 0 ? 1 : 0);
-    gc_ai_dram_addr = pp_call_i(0x8000D5C0u, "i", "osVirtualToPhysical", 1, pp_ai(a1));
+    gc_ai_dram_addr = rom_osVirtualToPhysical(a1);
     gc_ai_len = len;
     return 0;
 }

@@ -10,6 +10,7 @@
  * ROM: none (C helper)  PointInDir
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_PointInDir(u32 dir, u32 m);
 void pp_target_visual_start(u32 t);
@@ -18,7 +19,7 @@ static /* PointInDir @ 0x00000000 */
 void pp_PointInDir(u32 dir, u32 m)
 {
     {
-        pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(dir), pp_ai(m + 0 /*MATRIX.uvs*/));
+        LookInDir(dir, m + 0 /*MATRIX.uvs*/);
     }
 }
 
@@ -29,7 +30,7 @@ void pp_target_visual_start(u32 t)
     {
         u32 v;
         u32 car;
-        if (!(v = pp_call_i(0x80090284u, "", "effect_node_alloc", 0)))
+        if (!(v = effect_node_alloc()))
             {
                 return;
             }
@@ -41,10 +42,10 @@ void pp_target_visual_start(u32 t)
         pp_st_u8(t + 4 /*Target.flags*/, (u8)(pp_ld_u8(t + 4 /*Target.flags*/) & ~6));
         car = 0x80152818u + (u32)pp_ld_s8(t + 92 /*Target.slot*/) * 952u;
         pp_PointInDir(car + 20 /*GameCar.RWV*/, _fp + 0);
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(_fp + 0 + 0 /*MATRIX.uvs*/), pp_ai(t + 20 /*Target.uv*/));
+        mat3_copy(_fp + 0 + 0 /*MATRIX.uvs*/, t + 20 /*Target.uv*/);
         pp_st_u32(v + 0 /*Visual.next*/, pp_ld_u32(0x801391F0u));
         pp_st_u32(0x801391F0u, v);
-        (s32)pp_call_i(0x800FEA00u, "iiii", "car_sfx_play_at", 4, pp_ai((u32)pp_ld_s32(0x80117530u + (u32)pp_ld_s16(t + 16 /*Target.type*/) * 48u + 28 /*TargInfo.sound*/)), pp_ai((u32)(s32)pp_ld_s8(t + 92 /*Target.slot*/)), pp_ai(t + 56 /*Target.soundPos*/), pp_ai(2));
+        car_sfx_play_at(pp_ld_s32(0x80117530u + (u32)pp_ld_s16(t + 16 /*Target.type*/) * 48u + 28 /*TargInfo.sound*/), (s32)pp_ld_s8(t + 92 /*Target.slot*/), t + 56 /*Target.soundPos*/, 2);
     }
 }
 

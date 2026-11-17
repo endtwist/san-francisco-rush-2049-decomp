@@ -21,6 +21,7 @@
  * ROM: 0x800BD2C8 (1884 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_tex_anim_update(void);
 
@@ -143,7 +144,7 @@ void pp_tex_anim_update(void)
                                         else
                                             if (pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) >= pp_ld_s16(palette_animation + 6 /*PaletteAnimation20.last*/))
                                                 pp_st_s16(palette_animation + 4 /*PaletteAnimation20.first*/, (s16)(pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) - pp_ld_s16(palette_animation + 6 /*PaletteAnimation20.last*/)));
-                                        pp_call_v(0x800BD104u, "iiiii", "tex_dl_scroll", 5, pp_ai(palette), pp_ai((u32)(pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) >> 2)), pp_ai((u32)-1), pp_ai((u32)-1), pp_ai((u32)-1));
+                                        tex_dl_scroll(palette, pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) >> 2, -1, -1, -1);
                                         break;
                                         case 10:
                                             pp_st_s16(palette_animation + 4 /*PaletteAnimation20.first*/, (s16)(pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) + pp_ld_s8(palette_animation + 8 /*PaletteAnimation20.step*/) * pp_ld_s32(0x8002EB98u)));
@@ -152,7 +153,7 @@ void pp_tex_anim_update(void)
                                         else
                                             if (pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) >= pp_ld_s16(palette_animation + 6 /*PaletteAnimation20.last*/))
                                                 pp_st_s16(palette_animation + 4 /*PaletteAnimation20.first*/, (s16)(pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) - pp_ld_s16(palette_animation + 6 /*PaletteAnimation20.last*/)));
-                                        pp_call_v(0x800BD104u, "iiiii", "tex_dl_scroll", 5, pp_ai(palette), pp_ai((u32)-1), pp_ai((u32)(pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) >> 2)), pp_ai((u32)-1), pp_ai((u32)-1));
+                                        tex_dl_scroll(palette, -1, pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) >> 2, -1, -1);
                                         break;
                                     }
                             }
@@ -187,7 +188,7 @@ void pp_tex_anim_update(void)
                                         if (pp_ld_u32(object + 28 /*ObjectView.flags*/) & 134217728)
                                             pp_st_u32(object + 24 /*ObjectView.commands*/, pp_ld_u32(pp_ld_u32(object_animation + 16 /*ObjectAnimation20.frames*/) + (u32)pp_ld_s16(object_animation + 6 /*ObjectAnimation20.index*/) * 12u + 8 /*AnimationFrame12.commands*/));
                                         else
-                                            pp_call_v(0x800BD080u, "ii", "tex_dl_set_image", 2, pp_ai(pp_ld_u32(object + 24 /*ObjectView.commands*/)), pp_ai(pp_ld_u32(pp_ld_u32(object_animation + 16 /*ObjectAnimation20.frames*/) + (u32)pp_ld_s16(object_animation + 6 /*ObjectAnimation20.index*/) * 12u + 8 /*AnimationFrame12.commands*/)));
+                                            tex_dl_set_image(pp_ld_u32(object + 24 /*ObjectView.commands*/), pp_ld_u32(pp_ld_u32(object_animation + 16 /*ObjectAnimation20.frames*/) + (u32)pp_ld_s16(object_animation + 6 /*ObjectAnimation20.index*/) * 12u + 8 /*AnimationFrame12.commands*/));
                                     }
                             }
                         ({ u32 _o = object_animation; object_animation += 20u; _o; });

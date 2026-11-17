@@ -34,12 +34,15 @@ Rewriting the call sites is the rewriter's callwrap pass (tools/refactor/run.py 
 What gets a wrapper (an address, called through pp_call_<kind> at plain source locations):
   * the address has a reviewed ROM name (game/runtime/manifest.tsv, tools/coverage/data/levels.tsv) that is a
     valid C identifier and names one address only;
-  * its plain call sites agree on kind, signature, argument count and debug label (the dominant form gets the
-    wrapper, the others stay raw pp_call and are listed), and the signature is the registry's when the address
-    is registered;
-  * it is not a vararg function (tools/port/data/varargs.txt), not in the overlay range, and not a function with
-    an implicit register interface (the IPA maps: argmaps.txt and every ipa_maps*.txt), whose C-looking
-    parameter list would mislead: those calls stay as they are, listed.
+  * its call sites agree on kind, signature and argument count (the dominant form gets the wrapper, the others
+    stay raw pp_call and are listed), and the signature is the registry's when the address is registered. The
+    debug label does not have to agree: the wrapper's label is the function's current name, and a site with a stale
+    label (func_XXXXXXXX ...) changes it, listed in data/call_label_renames.tsv for gobj.py --string-renames;
+  * it is not a vararg function (tools/port/data/varargs.txt) and not in the overlay range. Functions with an
+    implicit register interface (the IPA maps) are wrapped too: the macro expands to the identical pp_call, and
+    regcheck still checks the IPA maps themselves.
+Call sites are plain pp_call_* calls and calls of a file's own pass-through call macro (`#define CI(addr, sig,
+lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)`, in the front end and the boot layer).
 Names: the ROM name. Where it clashes with a host library or toolchain symbol (the standard headers: sprintf,
 strcat, memcpy, sqrtf, rand ...), a macro, or any identifier declared in a translation unit of game/ (a field, a
 local, a function the host core defines such as osRecvMesg), the wrapper is `rom_<name>` for every unit: one
@@ -261,7 +264,7 @@ def decide(sites, clash, names, reg, varargs, implicit, tree='game'):
     for s in sites:
         if s.addr is not None:
             by_addr[s.addr].append(s)
-    units = including_units({os.path.normpath(s.file) for s in sites if s.plain and s.shape == 'ok'}, tree)
+    units = including_units({os.path.normpath(s.file) for s in sites if s.shape == 'ok'}, tree)
     units.add('HOST-HEADERS')
 
     def kinds(name):
@@ -269,6 +272,7 @@ def decide(sites, clash, names, reg, varargs, implicit, tree='game'):
         return sorted({k for f, ks in clash.get(name, {}).items() if os.path.normpath(f) in units or f == 'HOST-HEADERS' for k in ks})
     name_count = collections.Counter(names.values())
     wrappers, kept = {}, {}
+    renames = collections.Counter()
     for a in sorted(by_addr):
         ss = by_addr[a]
         nm = names.get(a)
@@ -277,9 +281,6 @@ def decide(sites, clash, names, reg, varargs, implicit, tree='game'):
             continue
         if a in varargs:
             kept[a] = (nm or '', len(ss), 'vararg function (tools/port/data/varargs.txt)')
-            continue
-        if a in implicit:
-            kept[a] = (nm or '', len(ss), 'implicit register interface (IPA map %s)' % implicit[a])
             continue
         if not nm:
             kept[a] = ('', len(ss), 'no reviewed ROM name for this address')
@@ -290,15 +291,18 @@ def decide(sites, clash, names, reg, varargs, implicit, tree='game'):
         if name_count[nm] > 1:
             kept[a] = (nm, len(ss), 'the name belongs to %d addresses' % name_count[nm])
             continue
-        good = [s for s in ss if s.plain and s.shape == 'ok']
+        # the sites that will convert: plain, or inside a file's own call macros (the rewriter rewrites the macro call, or the
+        # macro's body); a site it cannot reach stays a pp_call and is listed by the rewriter's report
+        good = [s for s in ss if s.shape == 'ok']
         if not good:
             kept[a] = (nm, len(ss), 'no call site in the plain literal form (%s)' %
                        ', '.join(sorted({s.shape if s.shape != 'ok' else 'macro context' for s in ss})))
             continue
-        forms = collections.Counter((s.kind, s.sig, s.n, s.label) for s in good)
+        forms = collections.Counter((s.kind, s.sig, s.n) for s in good)
         regsig = reg.get(a)
         ranked = sorted(forms.items(), key=lambda kv: (-kv[1], regsig is not None and kv[0][1] != regsig[0], kv[0]))
-        (kind, sig, n, label), cnt = ranked[0]
+        (kind, sig, n), cnt = ranked[0]
+        label = nm      # the wrapper's debug label is the function's current name; a site with another label is a string rename
         if regsig is not None and regsig[0] != sig:
             kept[a] = (nm, len(ss), 'the dominant signature "%s" is not the registry\'s "%s"' % (sig, regsig[0]))
             continue
@@ -309,7 +313,10 @@ def decide(sites, clash, names, reg, varargs, implicit, tree='game'):
         if (wname != nm and kinds(wname)) or (wname != nm and wname in names.values()):
             kept[a] = (nm, len(ss), 'both %s and rom_%s are taken' % (nm, nm))
             continue
-        dom = [s for s in good if (s.kind, s.sig, s.n, s.label) == (kind, sig, n, label)]
+        dom = [s for s in good if (s.kind, s.sig, s.n) == (kind, sig, n)]
+        for s in good:
+            if s.sig == sig and s.label != nm:
+                renames[(s.label, nm)] += 1
         st = collections.Counter()
         for s in dom:
             if s.ctx == 'D':
@@ -326,7 +333,7 @@ def decide(sites, clash, names, reg, varargs, implicit, tree='game'):
         ret = ctype_of_ret(kind, st)
         wrappers[a] = dict(name=wname, rom=nm, kind=kind, sig=sig, label=label, n=n, ret=ret, why=why,
                            params=param_types(sig, dom), sites=len(dom), other=len(ss) - len(dom))
-    return wrappers, kept, by_addr
+    return wrappers, kept, by_addr, renames
 
 
 # ---------------------------------------------------------------- output ----------------------------------------
@@ -354,8 +361,8 @@ HEADER_TOP = '''/*
  * The port's own definitions are pp_<name>, so the plain name is otherwise free.
  *
  * Not wrapped (they stay `pp_call_*` at the call site; tools/refactor/data/call_wrappers_kept.tsv lists each
- * address with the reason): vararg functions, overlay addresses, functions with an implicit register interface
- * (the IPA maps), functions whose call sites disagree on signature, kind or debug label, and computed addresses.
+ * address with the reason): vararg functions, overlay addresses, functions whose call sites disagree on
+ * signature or kind, and computed addresses. The debug label of every wrapper is the function's current name.
  */
 #ifndef ROM_CALLS_H
 #define ROM_CALLS_H
@@ -374,7 +381,13 @@ def macro_line(a, w):
     return '#define %s(%s) %s /* 0x%08X %s */' % (w['name'], params, call, a, sig)
 
 
-def write_outputs(wrappers, kept, by_addr, header, table, keptf):
+def write_outputs(wrappers, kept, by_addr, header, table, keptf, renames=None, renamesf=None):
+    if renamesf:
+        with open(renamesf, 'w') as f:
+            f.write('# generated by tools/refactor/gen_call_wrappers.py: debug labels of registry calls that change to the function\'s\n'
+                    '# current name when the call becomes a wrapper call (gobj.py --string-renames). old, new, sites\n')
+            for (o, n), c in sorted(renames.items()):
+                f.write('%s\t%s\t%d\n' % (o, n, c))
     with open(header, 'w') as f:
         f.write(HEADER_TOP)
         for a in sorted(wrappers):
@@ -409,6 +422,9 @@ def main():
     ap.add_argument('--header', default=os.path.join(ROOT, 'game', 'runtime', 'rom_calls.h'))
     ap.add_argument('--table', default=os.path.join(HERE, 'data', 'call_wrappers.tsv'))
     ap.add_argument('--kept', default=os.path.join(HERE, 'data', 'call_wrappers_kept.tsv'))
+    ap.add_argument('--old-header', help='gen: the previous rom_calls.h: sites already converted under it keep its labels, so a label it '
+                    'spells that differs from the new one is a string rename too')
+    ap.add_argument('--label-renames', default=os.path.join(HERE, 'data', 'call_label_renames.tsv'))
     ap.add_argument('-j', type=int, default=os.cpu_count() or 4)
     a = ap.parse_args()
     if a.cmd in ('scan', 'all'):
@@ -422,9 +438,15 @@ def main():
         sites, clash = load_scan(a.scan)
         reg = load_dispatch(a.dispatch, man)
         implicit = implicit_register_addrs(names)
-        wrappers, kept, by_addr = decide(sites, clash, names, reg, varargs_addrs(), implicit, a.tree)
+        wrappers, kept, by_addr, renames = decide(sites, clash, names, reg, varargs_addrs(), implicit, a.tree)
+        if a.old_header:
+            for m in re.finditer(r'^#define\s+\w+\([^)]*\)\s*\(*\s*(?:\(\s*\w+\s*\)\s*)?pp_call_[vifdl]\(\s*0x([0-9A-Fa-f]+)u?\s*,\s*"[a-zA-Z]*"\s*,\s*"([^"]*)"',
+                                 open(a.old_header).read(), re.M):
+                w = wrappers.get(int(m.group(1), 16))
+                if w and w['label'] != m.group(2):
+                    renames.setdefault((m.group(2), w['label']), 0)
         os.makedirs(os.path.dirname(a.table), exist_ok=True)
-        write_outputs(wrappers, kept, by_addr, a.header, a.table, a.kept)
+        write_outputs(wrappers, kept, by_addr, a.header, a.table, a.kept, renames, a.label_renames)
         nsite = sum(w['sites'] for w in wrappers.values())
         print('call wrappers: %d scanned sites, %d addresses; %d wrappers (%d renamed rom_*) covering %d sites; '
               '%d addresses without (%d sites)' % (

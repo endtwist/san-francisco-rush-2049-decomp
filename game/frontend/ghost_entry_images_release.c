@@ -6,6 +6,7 @@
  * ROM: 0x800CBE8C (160 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_heap_find(u32 arg0);
 static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
@@ -79,7 +80,7 @@ void pp_heap_free(u32 address, s32 tag)
         u32 prev;
         heap = pp_heap_find(address);
         block = pp_heap_block_find(heap, address, tag);
-        pp_call_v(0x80095EC0u, "ii", "heap_poison", 2, pp_ai(block + 32 * 1u), pp_ai(pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u)));
+        heap_poison(block + 32 * 1u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u));
         if (pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u))
             pp_st_u32(pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u), 0);
         next = pp_ld_u32(block + 4 /*Block.next*/);
@@ -91,7 +92,7 @@ void pp_heap_free(u32 address, s32 tag)
                 else
                     pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, block);
                 pp_st_u32(block + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(next + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                pp_call_v(0x80095EC0u, "ii", "heap_poison", 2, pp_ai(next), pp_ai(32));
+                heap_poison(next, 32);
             }
         prev = pp_ld_u32(block + 8 /*Block.pad8*/ + 0 * 4u);
         pp_st_u32(block + 8 /*Block.pad8*/ + 2 * 4u, 0);
@@ -106,7 +107,7 @@ void pp_heap_free(u32 address, s32 tag)
                 else
                     pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, prev);
                 pp_st_u32(prev + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(prev + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                pp_call_v(0x80095EC0u, "ii", "heap_poison", 2, pp_ai(block), pp_ai(32));
+                heap_poison(block, 32);
             }
     }
 }
@@ -119,9 +120,9 @@ void pp_pak_note_image_free(u32 h)
         if (pp_ld_u32(s + 72 /*Slot.data*/) != 0)
             {
                 u32 data = pp_ld_u32(s + 72 /*Slot.data*/);
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+                rom_osRecvMesg(0x80152770u, 0, 1);
                 pp_heap_free(data, 0);
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                rom_osSendMesg(0x80152770u, 0, 0);
                 pp_st_u32(s + 72 /*Slot.data*/, 0);
                 pp_st_u8(0x80144030u + pp_ld_u8(s + 16 /*Slot.id*/) * 772u + 100 /*.seat*/ + pp_ld_u8(s + 17 /*Slot.seat*/) * 40u + 34 /*.busy*/, 0);
             }
@@ -135,9 +136,9 @@ void pp_ghost_entry_images_release(u32 h)
         if (pp_ld_u32(o + 36 /*Obj.h36*/) != 0)
             {
                 u32 old = pp_ld_u32(o + 36 /*Obj.h36*/);
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+                rom_osRecvMesg(0x80152770u, 0, 1);
                 pp_heap_free(old, 0);
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                rom_osSendMesg(0x80152770u, 0, 0);
                 pp_st_u32(o + 36 /*Obj.h36*/, 0);
                 pp_st_s32(pp_ld_u32(pp_ld_u32(o + 40 /*Obj.h40*/)) + 76 /*Slot.f76*/, 0);
                 if (pp_ld_u32(o + 4 /*Obj.slot*/) != 0)

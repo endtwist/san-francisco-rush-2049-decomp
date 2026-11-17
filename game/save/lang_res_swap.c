@@ -10,6 +10,7 @@
  * ROM: 0x800A501C (240 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_lang_res_swap(s32 arg0, s32 arg1);
 
@@ -18,9 +19,9 @@ void pp_lang_res_swap(s32 arg0, s32 arg1)
     {
         s32 v;
         u32 r;
-        if ((s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai((u32)arg1), pp_ai((u32)(s8)-1)) < 0)
+        if (res_slot_find(arg1, (s8)-1) < 0)
             {
-                v = (s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai((u32)arg0), pp_ai((u32)(s8)-1));
+                v = res_slot_find(arg0, (s8)-1);
                 if (v >= 0)
                     {
                         if (pp_ld_s16(0x8002EB70u) != 0)
@@ -31,14 +32,14 @@ void pp_lang_res_swap(s32 arg0, s32 arg1)
                                     }
                                 while (pp_ld_s16(0x8002EB70u) != 0);
                             }
-                        pp_call_v(0x80096288u, "iii", "res_debug_hook", 3, pp_ai((u32)v), pp_ai(1), pp_ai(1));
+                        res_debug_hook(v, 1, 1);
                         r = 0x80156D38u + (u32)v * 20u;
                         pp_st_s8(r + 0 /*ResSlot.f0*/, 0);
                         pp_st_s8(r + 1 /*ResSlot.loaded*/, 0);
                         pp_st_u8(r + 6 /*ResSlot.type*/, (u8)arg1);
                         pp_st_s8(r + 4 /*ResSlot.f4*/, 0);
-                        pp_call_v(0x800972C4u, "i", "res_slot_type_init", 1, pp_ai((u32)v));
-                        pp_call_v(0x80097164u, "i", "res_load", 1, pp_ai((u32)v));
+                        res_slot_type_init(v);
+                        res_load(v);
                     }
             }
     }

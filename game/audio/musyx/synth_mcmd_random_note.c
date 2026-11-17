@@ -10,6 +10,7 @@
  * ROM: 0x80023564 (428 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_random_note(u32 state, u32 command);
 
@@ -44,15 +45,15 @@ u8 pp_synth_mcmd_random_note(u32 state, u32 command)
             }
         if (randomDetune)
             {
-                detune = (u8)(pp_rem_s32((u16)pp_call_i(0x8001E790u, "", "sndRand", 0), 201) - 100);
+                detune = (u8)(pp_rem_s32((u16)sndRand(), 201) - 100);
             }
         else
             {
                 detune = (u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16);
             }
-        pp_st_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u, (u32)((detune << 16) | 25 | ((low + pp_rem_s32((u16)pp_call_i(0x8001E790u, "", "sndRand", 0), high - low + 1)) * 256)));
+        pp_st_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u, (u32)((detune << 16) | 25 | ((low + pp_rem_s32((u16)sndRand(), high - low + 1)) * 256)));
         pp_st_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u, 0);
-        (u8)pp_call_i(0x800225FCu, "ii", "synth_mcmd_set_note", 2, pp_ai(state), pp_ai(command));
+        synth_mcmd_set_note(state, command);
         return 0;
     }
 }

@@ -10,6 +10,7 @@
  * ROM: 0x800987E8 (120 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_voice_is_active(s32 id);
 
@@ -26,7 +27,7 @@ s32 pp_voice_is_active(s32 id)
                         if (pp_ld_s8(pp_ld_u32(0x80144C48u) + slot * 24u + 1 /*.b1*/) != 0)
                             {
                                 e = pp_ld_u32(0x80144C48u) + (u32)(s32)slot * 24u;
-                                return pp_call_i(0x800201D0u, "i", "sndFXCheck", 1, pp_ai(pp_ld_u32(e + 16 /*.handle*/))) != (u32)-1;
+                                return sndFXCheck(pp_ld_u32(e + 16 /*.handle*/)) != (u32)-1;
                             }
                         return 1;
                     }

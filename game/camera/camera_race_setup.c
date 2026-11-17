@@ -9,6 +9,7 @@
  * ROM: 0x800F8D9C (244 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_camera_race_setup(void);
 
@@ -32,10 +33,10 @@ void pp_camera_race_setup(void)
                             {
                                 if (pp_ld_s8(temp_s1) == 0)
                                     {
-                                        pp_call_v(0x800B200Cu, "iii", "car_model_appearance_set", 3, pp_ai((u32)temp_s0), pp_ai(pp_ld_u8(temp_v0 + 8 * 1u)), pp_ai(1));
+                                        car_model_appearance_set(temp_s0, pp_ld_u8(temp_v0 + 8 * 1u), 1);
                                     }
                                 pp_st_s8(temp_s1, 1);
-                                pp_call_v(0x800B0180u, "i", "car_effects_update", 1, pp_ai((u32)temp_s0));
+                                car_effects_update(temp_s0);
                             }
                         var_s2 = (s16)(var_s2 + 1);
                     }

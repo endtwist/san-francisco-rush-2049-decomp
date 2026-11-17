@@ -18,6 +18,7 @@
  * ROM: 0x80099B30 (204 bytes)  tex_tlut_load
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_tex_tlut_load(u32 gfxp, u32 tex);
 void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes);
@@ -102,13 +103,13 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
             {
                 if (rect != 0)
                     {
-                        masks = (u16)((s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(pp_ld_u16(rect + 0 /*.x0*/) - pp_ld_u16(rect + 4 /*.x1*/)))) - 5);
-                        maskt = (u16)((s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(pp_ld_u16(rect + 2 /*.y0*/) - pp_ld_u16(rect + 6 /*.y1*/)))) - 5);
+                        masks = (u16)(tex_dim_log2(pp_ld_u16(rect + 0 /*.x0*/) - pp_ld_u16(rect + 4 /*.x1*/)) - 5);
+                        maskt = (u16)(tex_dim_log2(pp_ld_u16(rect + 2 /*.y0*/) - pp_ld_u16(rect + 6 /*.y1*/)) - 5);
                     }
                 else
                     {
-                        masks = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 16 /*.width*/)));
-                        maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 18 /*.height*/)));
+                        masks = (u16)tex_dim_log2((s32)pp_ld_u16(tex + 16 /*.width*/));
+                        maskt = (u16)tex_dim_log2((s32)pp_ld_u16(tex + 18 /*.height*/));
                     }
                 if (pp_ld_u32(tex + 28 /*.flags*/) & 65536)
                     {

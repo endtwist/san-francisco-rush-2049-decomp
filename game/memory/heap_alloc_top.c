@@ -12,6 +12,7 @@
  * ROM: none (C helper)  heap_or_default
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_heap_or_default(u32 heap);
 u32 pp_heap_alloc_top(u32 heap, u32 size);
@@ -37,7 +38,7 @@ u32 pp_heap_alloc_top(u32 heap, u32 size)
         u32 total;
         u32 largest;
         u32 bs;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80152770u, 0, 1);
         total = 0;
         largest = 0;
         heap = pp_heap_or_default(heap);
@@ -89,7 +90,7 @@ u32 pp_heap_alloc_top(u32 heap, u32 size)
                 pp_st_s8(b + 20 /*Block.used*/, 1);
                 pp_st_u8(b + 21 /*Block.tag*/, 0);
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80152770u, 0, 0);
         return b + 32 * 1u;
     }
 }

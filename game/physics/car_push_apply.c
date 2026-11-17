@@ -10,6 +10,7 @@
  * ROM: 0x800FD8DC (284 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_push_apply(u32 car, u32 dir);
 
@@ -44,7 +45,7 @@ void pp_car_push_apply(u32 car, u32 dir)
                         pp_st_f32(_fp + 0 + (u32)i * 4u, pp_ld_f32(dir + (u32)i * 4u) * len);
                     }
             }
-        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_ai(car + 1952 /*.unk7A0*/ + 0 * 12u));
+        mat3_mul_vec3(_fp + 0, _fp + 12, car + 1952 /*.unk7A0*/ + 0 * 12u);
         pp_st_f32(car + 292 /*.unk124*/ + 0 * 4u, pp_ld_f32(car + 292 /*.unk124*/ + 0 * 4u) + pp_ld_f32(_fp + 12 + 0 * 4u));
         pp_st_f32(car + 292 /*.unk124*/ + 1 * 4u, pp_ld_f32(car + 292 /*.unk124*/ + 1 * 4u) + pp_ld_f32(_fp + 12 + 1 * 4u));
         pp_st_f32(car + 292 /*.unk124*/ + 2 * 4u, pp_ld_f32(car + 292 /*.unk124*/ + 2 * 4u) + pp_ld_f32(_fp + 12 + 2 * 4u));

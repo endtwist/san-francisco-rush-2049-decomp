@@ -8,14 +8,14 @@
  * ROM: 0x80105480 (1780 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
-#define LOCK()   pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1))
-#define UNLOCK() pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0))
-#define SLOT(k)  pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(k))
-#define COLOR(c) pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(c))
-#define DRAW(x, y, s) pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)(x)), \
-                                pp_ai((u32)(s32)(s16)(y)), pp_ai(s))
-static u32 width(u32 s) { return pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(s), pp_ai((u32)-1)); }
+#define LOCK()   (u32)rom_osRecvMesg(0x801461D0u, 0, 1)
+#define UNLOCK() (u32)rom_osSendMesg(0x801461D0u, 0, 0)
+#define SLOT(k)  (u32)text_font_set(k)
+#define COLOR(c) text_color_set(c)
+#define DRAW(x, y, s) text_draw((u32)(s32)(s16)(x), (u32)(s32)(s16)(y), s)
+static u32 width(u32 s) { return text_width(s, -1); }
 static u32 str(u32 off) { return pp_ld_u32(pp_ld_u32(0x8017A4E4u) + off); }
 static void team_color(s32 row)
 {
@@ -27,10 +27,10 @@ s32 pp_postrace_screen_draw(s32 arg0)
 {
     PP_FRAME(fp, 0x248);
     (void)arg0;
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     switch (pp_ld_u32(0x80140B20u)) {
     case 1:
-        pp_call_v(0x80103D28u, "", "unlocks_msg_draw", 0);
+        rom_unlocks_msg_draw();
         break;
     case 2: {
         LOCK(); SLOT(11); UNLOCK();
@@ -38,8 +38,8 @@ s32 pp_postrace_screen_draw(s32 arg0)
         DRAW(0xA0 - (width(str(0x100)) >> 1), 0x50, str(0x100));
         DRAW(0xA0 - (width(str(0x104)) >> 1), 0x78, str(0x104));
         u32 nm = 0x80143EF0u;
-        u32 len = pp_call_i(0x800BE744u, "i", "text_char_count", 1, pp_ai(nm));
-        s32 n = len < 23 ? (s32)pp_call_i(0x800BE744u, "i", "text_char_count", 1, pp_ai(nm)) : 22;
+        u32 len = text_char_count(nm);
+        s32 n = len < 23 ? text_char_count(nm) : 22;
         s32 per = (n + 1) / 2;
         pp_st_u8(fp + 0x1F1, 0);
         s32 x0 = 0xA0 - per * 10 / 2;
@@ -63,14 +63,14 @@ s32 pp_postrace_screen_draw(s32 arg0)
         s32 np = pp_ld_s16(0x8014A108u);
         for (s32 i = 0; i < np; i++) {
             if (pp_ld_s8(0x80143F18u + (u32)i) == 1) {
-                pp_call_v(0x80104704u, "i", "highscore_name_entry_draw", 1, pp_ai((u32)i));
+                highscore_name_entry_draw(i);
                 np = pp_ld_s16(0x8014A108u);
             }
         }
         break;
     }
     case 4:
-        pp_call_v(0x80104B14u, "", "ghost_save_draw", 0);
+        rom_ghost_save_draw();
         break;
     case 5: {
         LOCK(); SLOT(13); UNLOCK();
@@ -82,7 +82,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
         u32 buf = fp + 0x188;
         s32 y = 0x4C;
         for (s32 r = 0; r < 5; r++, y += 0x18) {
-            pp_call_i(0x80004990u, "iii", "sprintf", 3, pp_ai(buf), pp_ai(0x80120674u), pp_ai((u32)(r + 1)));
+            rom_sprintf(buf, 0x80120674u, r + 1);
             LOCK(); SLOT(5); UNLOCK();
             team_color(r);
             u32 wr = width(buf);
@@ -95,8 +95,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
         for (s32 r = 0; r < 5; r++) {
             LOCK(); SLOT(10); UNLOCK();
             team_color(r);
-            pp_call_v(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, pp_ai(tb), pp_ai(pp_ld_u32(0x80143FE0u + (u32)r * 4u)),
-                      pp_ai(0xA0));
+            text_ellipsize_to_width(tb, pp_ld_u32(0x80143FE0u + (u32)r * 4u), 0xA0);
             DRAW(0x45, 0x50 + r * 0x18, tb);
         }
         for (s32 r = 0; r < 5; r++) {
@@ -112,7 +111,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
     default:
         break;
     }
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    text_depth_set(-1.0f);
     return 1;
 }
 

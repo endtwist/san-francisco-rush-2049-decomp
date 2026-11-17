@@ -6,6 +6,7 @@
  * ROM: 0x8001E940 (96 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_sndConvertTicks(u32 value, u32 state);
 
@@ -13,7 +14,7 @@ void pp_sndConvertTicks(u32 value, u32 state)
 {
     {
         u32 rate;
-        rate = pp_call_i(0x80019AA8u, "i", "synthGetTicksPerSecond", 1, pp_ai(state));
+        rate = synthGetTicksPerSecond(state);
         pp_st_u32(value, (pp_div_u32(pp_ld_u32(value) << 16, rate) * 1000u) >> 5);
     }
 }

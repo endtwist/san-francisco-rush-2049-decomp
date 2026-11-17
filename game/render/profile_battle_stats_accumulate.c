@@ -14,6 +14,7 @@
  * ROM: 0x800F497C (528 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_profile_battle_stats_accumulate(void);
 
@@ -53,7 +54,7 @@ void pp_profile_battle_stats_accumulate(void)
                             pp_st_u16(stats + 6 /*Stats12.wins*/, (u16)(pp_ld_u16(stats + 6 /*Stats12.wins*/) + 1));
                     }
                 refresh = (u8)pp_ld_s8(0x8014978Cu);
-                pp_call_v(0x800CD8ECu, "ii", "profile_stats_commit", 2, pp_ai(pp_ld_u32(record + 72 /*Player.handle*/)), pp_ai(refresh));
+                profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), refresh);
             }
     }
 }

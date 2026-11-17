@@ -9,6 +9,7 @@
  * ROM: 0x80019144 (80 bytes)  sndSeqMute
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_seqGetPrivateId(u32 identifier);
 static void pp_seqMute(u32 identifier, u32 first, u32 second);
@@ -57,9 +58,9 @@ void pp_sndSeqMute(u32 identifier, u32 first, u32 second)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+                hwDisableIrq();
                 pp_seqMute(identifier, first, second);
-                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                hwEnableIrq();
             }
     }
 }

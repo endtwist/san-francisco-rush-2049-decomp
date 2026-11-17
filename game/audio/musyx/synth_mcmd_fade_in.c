@@ -5,13 +5,14 @@
  * ROM: 0x80023544 (32 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_fade_in(u32 state, u32 command);
 
 u8 pp_synth_mcmd_fade_in(u32 state, u32 command)
 {
     {
-        return (u8)pp_call_i(0x800233B0u, "iii", "synth_volume_ramp_start", 3, pp_ai(state), pp_ai(command), pp_ai(0));
+        return (u8)synth_volume_ramp_start(state, command, 0);
     }
 }
 

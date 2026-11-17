@@ -7,23 +7,24 @@
  * ROM: 0x800FEE04 (1172 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void w2_lock_setup(s32 v)
 {
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)v));     /* IPA: $s2 */
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(v);     /* IPA: $s2 */
+    rom_osSendMesg(0x801461D0u, 0, 0);
 }
 static void w2_pos(u32 a1, u32 out)
 {
-    pp_call_v(0x800A6244u, "iiiii", "title_pos_calc", 5, pp_ai(0), pp_ai(a1), pp_ai(0x80150B70u), pp_ai(0), pp_ai(out));
+    title_pos_calc(0, a1, 0x80150B70u, 0, out);
 }
 static void w2_text(s32 x, s32 y, u32 s)
 {
-    pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)(s16)y), pp_ai(s));
+    text_draw((s32)(s16)x, (s32)(s16)y, s);
 }
-static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai((u32)c)); }
-static void w2_fade(f32 f) { pp_call_v(0x800ED66Cu, "f", "screen_fade_set", 1, pp_af(f)); }
+static void w2_colour(s32 c) { text_color_set(c); }
+static void w2_fade(f32 f) { screen_fade_set(f); }
 static void w2_copy_tint(void)
 {
     u32 a = pp_ld_u32(0x801146BCu), b = pp_ld_u32(0x801146C0u);
@@ -38,14 +39,14 @@ void pp_audio_options_slide_draw(void)
 {
     PP_FRAME(_fp, 0xF0);
     const u32 out = _fp + 0xB8, buf = _fp + 0xBC;
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     pp_st_u32(0x80118E24u, 1);
     pp_st_u32(0x80118E20u, 0);
     w2_lock_setup(0xD);
     w2_colour(1);
     w2_pos(0x801105A4u, out);
     s32 x = pp_ld_s16(out), y = pp_ld_s16(out + 2);
-    u32 w = pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xD0)), pp_ai((u32)-1));
+    u32 w = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xD0), -1);
     w2_text(x - (s32)(w >> 1), y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xD0));
     w2_lock_setup(0xB);
     f32 l28 = pp_ld_f32(0x80124828u), l26 = pp_ld_f32(0x8012482Cu);
@@ -96,7 +97,7 @@ void pp_audio_options_slide_draw(void)
     pp_st_u32(0x80118E20u, 0);
     w2_fade(-1.0f);
     w2_copy_tint();
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    text_depth_set(-1.0f);
 }
 
 PPRet pp_thunk_audio_options_slide_draw(const PPArg *a)

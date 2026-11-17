@@ -23,6 +23,7 @@
  * ROM: 0x800C5644 (3520 bytes)
  */
 #include "physics/physai.h"
+#include "rom_calls.h"
 
 #define FC_IDX_BASE   0x80152568u  /* u32: base of the packed vertex-index lists */
 #define FC_VERTS      0x8015201Cu  /* u32: vertex table (8 bytes per vertex) */
@@ -51,18 +52,18 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
     const u32 idx = sp + 568, org = sp + 552, d = sp + 540, pts = sp + 444, pv = sp + 316, mtx = sp + 280;
     STW(sp + 276, 0);                                   /* conv */
     u32 n = LDUH(face + 2) & 15u;
-    pp_call_i(0x800AD5D0u, "iii", "trk_vidx_decode", 3, pp_ai(LDUW(FC_IDX_BASE) + LDUH(face + 22)), pp_ai(n), pp_ai(idx));
+    trk_vidx_decode(LDUW(FC_IDX_BASE) + LDUH(face + 22), n, idx);
     u32 v = LDUW(FC_VERTS) + (u32)LDUH(idx) * 8u;
     STF(org + 0, vtx_x(v));
     STF(org + 4, vtx_y(v));
     STF(org + 8, vtx_z(v));
-    pp_call_v(0x800AD650u, "ii", "trk_poly_mat", 2, pp_ai(face + 4), pp_ai(mtx));
+    trk_poly_mat(face + 4, mtx);
     for (u32 i = 0; i < 4; i++) {
         u32 c = car + (u32)(LDB(FC_CORNER + i) * 12);
         STF(d + 0, LDF(c + 628) - LDF(org + 0));
         STF(d + 4, LDF(c + 632) - LDF(org + 4));
         STF(d + 8, LDF(c + 636) - LDF(org + 8));
-        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(d), pp_ai(pts + 12 * i), pp_ai(mtx));
+        mat3_mul_vec3(d, pts + 12 * i, mtx);
     }
     s32 type = LDUH(face) & 15;
     f32 scale;
@@ -73,7 +74,7 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
         scale = dot < RO_F32(FC_UP_DOT_MIN) ? -4.5f : -0.5f;
         STF(sp + 236, scale);
     }
-    pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(car + 760), pp_ai(d), pp_ai(mtx));
+    mat3_mul_vec3(car + 760, d, mtx);
     {
         f32 sx = LDF(d + 0) * scale, sy = LDF(d + 4) * scale, sz = LDF(d + 8) * scale;
         for (u32 i = 0; i < 4; i++) {
@@ -183,19 +184,19 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
                 STB(car + 1741, 1);
                 STW(sp + 268, kb);
                 STW(sp + 272, ka);
-                pp_call_v(0x800C54F0u, "ii", "car_respawn_start", 2, pp_ai((u32)slot), pp_ai(1));
+                car_respawn_start(slot, 1);
             }
         } else if (type == 3) {
             s32 slot = LDH(car + 1990);
             if (!trigger_armed(car, slot))
                 return;
             STB(car + 1741, 1);
-            pp_call_v(0x800C54F0u, "ii", "car_respawn_start", 2, pp_ai((u32)slot), pp_ai(1));
+            car_respawn_start(slot, 1);
             if (LDUB(FC_KIND + (u32)(LDH(car + 1990) * 8)) != 6)
                 return;
             if (LDB(FC_SOUND_ON) == 0)
                 return;
-            pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(21), pp_ai(0), pp_ai(1), pp_ai(2));
+            snd_play(21, 0, 1, 2);
             return;
         }
         t = t * LDF(sp + 148);
@@ -209,7 +210,7 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
         STF(org + 4, LDF(c + 632) - LDF(c + 680));
         STF(org + 8, LDF(c + 636) - LDF(c + 684));
         STW(sp + 264, k);
-        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(org), pp_ai(d), pp_ai(mtx));
+        mat3_mul_vec3(org, d, mtx);
         if (0.0f <= LDF(d + 4))
             continue;
         STF(sp + 256, t);
@@ -221,25 +222,25 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
     u32 old = LDUW(hit);
     if (old == 0) {
         pp_st_u32(hit, face);
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(mtx), pp_ai(hit + 4));
+        mat3_copy(mtx, hit + 4);
         STH(hit + 40, (s16)LDW(sp + 220));
         STH(hit + 42, (s16)LDW(sp + 216));
         STF(hit + 44, LDF(sp + 256));
         return;
     }
     if (LDF(hit + 44) < LDF(sp + 256)) {
-        pp_call_v(0x800C36A0u, "ii", "phys_contact_apply", 2, pp_ai(car), pp_ai(hit));
+        phys_contact_apply(car, hit);
         pp_st_u32(hit, 0);
-        pp_call_v(0x800C5644u, "iii", "face_contact", 3, pp_ai(car), pp_ai(face), pp_ai(hit));
+        rom_phys_face_contact(car, face, hit);
         return;
     }
     pp_st_u32(hit, face);
-    pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(mtx), pp_ai(hit + 4));
+    mat3_copy(mtx, hit + 4);
     STH(hit + 40, (s16)LDW(sp + 220));
     STH(hit + 42, (s16)LDW(sp + 216));
     STF(hit + 44, LDF(sp + 256));
     STW(sp + 188, old);
-    pp_call_v(0x800C36A0u, "ii", "phys_contact_apply", 2, pp_ai(car), pp_ai(hit));
+    phys_contact_apply(car, hit);
     pp_st_u32(hit, 0);
-    pp_call_v(0x800C5644u, "iii", "face_contact", 3, pp_ai(car), pp_ai(LDUW(sp + 188)), pp_ai(hit));
+    rom_phys_face_contact(car, LDUW(sp + 188), hit);
 }

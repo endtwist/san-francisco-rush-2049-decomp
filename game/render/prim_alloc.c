@@ -10,6 +10,7 @@
  * ROM: 0x800A78BC (252 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags, s32 indexed);
 
@@ -36,7 +37,7 @@ u32 pp_prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags,
                 pp_st_u16(record + 2 /*Record88.flags*/, (u16)(pp_ld_u16(record + 2 /*Record88.flags*/) | 1024));
                 pp_st_u16(record + 4 /*Record88.parameter*/, parameter);
             }
-        pp_call_v(0x8008C074u, "iiiiiii", "poly_record_set", 7, pp_ai(record), pp_ai((u32)active), pp_ai(vertices), pp_ai(parameter), pp_ai(color), pp_ai(0), pp_ai((u32)indexed));
+        poly_record_set(record, active, vertices, parameter, color, 0, indexed);
         return record;
     }
 }

@@ -10,6 +10,7 @@
  * ROM: 0x80022F24 (232 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_set_adsr(u32 state, u32 command);
 
@@ -18,13 +19,13 @@ u8 pp_synth_mcmd_set_adsr(u32 state, u32 command)
     PP_FRAME(_fp, 8);
     {
         u32 table;
-        if ((table = pp_call_i(0x80016E68u, "i", "dataGetCurve", 1, pp_ai((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8)))) != 0)
+        if ((table = dataGetCurve((u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8))) != 0)
             {
                 pp_st_u16(_fp + 0 + 0 /*Envelope.attack*/, (u16)((pp_ld_u16(table + 0 /*PackedEnvelope.attack*/) >> 8) | (pp_ld_u16(table + 0 /*PackedEnvelope.attack*/) << 8)));
                 pp_st_u16(_fp + 0 + 2 /*Envelope.decay*/, (u16)((pp_ld_u16(table + 2 /*PackedEnvelope.decay*/) >> 8) | (pp_ld_u16(table + 2 /*PackedEnvelope.decay*/) << 8)));
                 pp_st_u16(_fp + 0 + 4 /*Envelope.sustain*/, (u16)((pp_ld_u16(table + 4 /*PackedEnvelope.sustain*/) >> 8) | (pp_ld_u16(table + 4 /*PackedEnvelope.sustain*/) << 8)));
                 pp_st_u16(_fp + 0 + 6 /*Envelope.release*/, (u16)((pp_ld_u16(table + 6 /*PackedEnvelope.release*/) >> 8) | (pp_ld_u16(table + 6 /*PackedEnvelope.release*/) << 8)));
-                pp_call_v(0x800148F8u, "ii", "hwSetADSR", 2, pp_ai(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255), pp_ai(_fp + 0));
+                hwSetADSR(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255, _fp + 0);
                 pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 512);
             }
         return 0;

@@ -14,6 +14,7 @@
  * ROM: 0x80095B10 (236 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_voice_request_pan_set(s32 handle, u32 value_bits)
 {
@@ -24,7 +25,7 @@ void pp_voice_request_pan_set(s32 handle, u32 value_bits)
     rec = pp_ld_u32(0x80144C48u) + idx;
     if (pp_ld_s32(rec + 8) != handle)
         return;
-    v = pp_call_i(0x800956BCu, "i", "voice_req_find", 1, pp_ai(rec));
+    v = voice_req_find(rec);
     if (v != 0) {
         pp_st_u32(v + 0x14, value_bits);
         return;
@@ -39,7 +40,7 @@ void pp_voice_request_pan_set(s32 handle, u32 value_bits)
     pp_st_u32(node + 0x1C, 0xC0000000u);
     pp_st_u32(node + 0x14, value_bits);
     /* voice_request_post is IPA: its parameter is s4 (ipa_maps.txt "800953CC s4") */
-    pp_call_v(0x800953CCu, "i", "voice_request_post", 1, pp_ai(node));
+    voice_request_post(node);
 }
 
 PPRet pp_thunk_voice_request_pan_set(const PPArg *a)

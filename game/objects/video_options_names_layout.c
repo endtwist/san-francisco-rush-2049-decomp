@@ -11,8 +11,9 @@
  * ROM: 0x800B8650 (448 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
-#define OBJ_MGR_UPDATE(p) ((u32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(p), pp_ai((u32)-1)))
+#define OBJ_MGR_UPDATE(p) ((u32)text_width(p, (u32)-1))
 
 void pp_video_options_names_layout(void)
 {
@@ -48,7 +49,7 @@ void pp_video_options_names_layout(void)
     {
         u32 s0 = 0x8011AD70u;
         pp_st_u32(s0 + 4, wname + wlabel + 10);
-        u32 v = (u32)(s16)pp_call_i(0x800B3F50u, "", "text_line_height", 0);
+        u32 v = (u32)(s16)text_line_height();
         pp_st_u32(s0 + 8, v * n);
         s32 w = (s32)pp_ld_u32(s0 + 4);
         s32 x = 160 - w / 2;

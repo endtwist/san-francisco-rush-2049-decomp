@@ -8,6 +8,7 @@
  * ROM: 0x8010DAF8 (192 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_target_hit_stationary_start(u32 arg0);
 
@@ -19,7 +20,7 @@ void pp_target_hit_stationary_start(u32 arg0)
         u32 sp18;
         sp18 = (u32)(pp_ld_s16(arg0 + 16 * 1u) * 48) * 1u + 0x80117530u;
         pp_st_s16(arg0 + 90 * 1u, 12);
-        temp_v0 = (u32)(s32)pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
+        temp_v0 = (u32)effect_node_alloc();
         if (temp_v0 != 0)
             {
                 pp_st_s16(temp_v0 + 4 * 1u, 0);

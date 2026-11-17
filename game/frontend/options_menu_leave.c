@@ -6,6 +6,7 @@
  * ROM: 0x800DA0BC (184 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_options_menu_leave(void);
 
@@ -18,18 +19,18 @@ void pp_options_menu_leave(void)
         s32 temp_v0;
         if (!(pp_ld_s32(0x801174B4u) & 2080636926))
             {
-                pp_call_v(0x800B45BCu, "i", "ui_boxes_release_all", 1, pp_ai(0));
+                ui_boxes_release_all(0);
                 pp_st_s32(0x80116DA4u, 0);
             }
         do
             {
                 if (pp_ld_s32(0x80116D98u) != 0)
                     {
-                        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)pp_ld_s32(0x80116D98u)));
+                        RemoveBlit(pp_ld_s32(0x80116D98u));
                         pp_st_s32(0x80116D98u, 0);
                     }
                 new_var2 = 0;
-                pp_call_v(0x800B557Cu, "", "view_frame_quads_free", 0);
+                view_frame_quads_free();
                 var_s0 = 0x8011650Cu;
                 do
                     {
@@ -37,7 +38,7 @@ void pp_options_menu_leave(void)
                         new_var = var_s0 + 4 * 1u;
                         if (temp_v0 != -1)
                             {
-                                pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)(s16)temp_v0), pp_ai((u32)(s32)new_var2), pp_ai((u32)(s32)new_var2));
+                                scene_node_free((s16)temp_v0, (s32)new_var2, (s32)new_var2);
                                 pp_st_s32(new_var, -1);
                             }
                         var_s0 = var_s0 + 16 * 4u;

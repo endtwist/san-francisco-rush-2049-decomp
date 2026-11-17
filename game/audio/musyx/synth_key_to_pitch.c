@@ -9,6 +9,7 @@
  * ROM: 0x8001A5D8 (128 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_synth_key_to_pitch(u32 state, u32 key);
 
@@ -18,12 +19,12 @@ u32 pp_synth_key_to_pitch(u32 state, u32 key)
         u32 whole;
         u32 result;
         u32 fraction;
-        whole = (u16)pp_call_i(0x8001E50Cu, "ii", "sndGetPitch", 2, pp_ai((u8)(key >> 16)), pp_ai(pp_ld_u32(state + 92 /*VoicePrefix.pitch5C*/)));
+        whole = (u16)sndGetPitch((u8)(key >> 16), pp_ld_u32(state + 92 /*VoicePrefix.pitch5C*/));
         result = whole << 16;
         fraction = key & 65535;
         if (fraction != 0)
             {
-                result = result + ((u16)pp_call_i(0x8001E440u, "i", "sndPitchUpOne", 1, pp_ai((u16)whole)) - whole) * fraction;
+                result = result + ((u16)sndPitchUpOne((u16)whole) - whole) * fraction;
             }
         return result;
     }

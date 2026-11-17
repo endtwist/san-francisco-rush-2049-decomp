@@ -9,6 +9,7 @@
  * ROM: 0x8008BA84 (264 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s32 pp_visual_show_set(s32 flag, u32 obj);
 static s32 pp_rand(void);
@@ -24,11 +25,11 @@ s32 pp_visual_show_set(s32 flag, u32 obj)
     {
         if (flag)
             {
-                pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s16(obj + 6 /*.model*/)), pp_ai(0), pp_ai(15));
+                scene_node_show(pp_ld_s16(obj + 6 /*.model*/), 0, 15);
             }
         else
             {
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(obj + 6 /*.model*/)), pp_ai(1), pp_ai(15));
+                scene_node_hide(pp_ld_s16(obj + 6 /*.model*/), 1, 15);
             }
         return flag;
     }
@@ -70,7 +71,7 @@ void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f3
         pp_st_f32(v + 9 * 4u, x);
         pp_st_f32(v + 10 * 4u, y);
         pp_st_f32(v + 11 * 4u, z);
-        pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(v + 9 * 4u), pp_ai(v));
+        LookInDir(v + 9 * 4u, v);
         pp_st_f32(v + 9 * 4u, nx);
         pp_st_f32(v + 10 * 4u, ny);
         pp_st_f32(v + 11 * 4u, nz);
@@ -99,7 +100,7 @@ void pp_car_spark_update(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_
                         if (t < 100)
                             {
                                 m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));
-                                pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(m), pp_ai(m), pp_af((f32)t / 1.0e2f));
+                                mat3_scale(m, m, (f32)t / 1.0e2f);
                             }
                     }
                 else
@@ -110,7 +111,7 @@ void pp_car_spark_update(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_
                             if (t < 100)
                                 {
                                     m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));
-                                    pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(m), pp_ai(m), pp_af((f32)t / 1.0e2f));
+                                    mat3_scale(m, m, (f32)t / 1.0e2f);
                                 }
                             pp_st_s16(ipa_s1 + 4 /*.state*/, (s16)(pp_ld_s16(ipa_s1 + 4 /*.state*/) + 1));
                             if (pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 3)
@@ -133,12 +134,12 @@ void pp_car_spark_update(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_
                     }
                 if (pp_visual_show_set(pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 0, ipa_s1) != 0)
                     {
-                        (s32)pp_call_i(0x8008B000u, "iii", "model_part_set", 3, pp_ai((u32)(s32)pp_ld_u16(0x801427C0u + (u32)ipa_s2 * 2u)), pp_ai(0), pp_ai((u32)(s32)pp_ld_u16(0x80161368u + (u32)pp_ld_s16(ipa_s1 + 4 /*.state*/) * 2u)));
+                        model_part_set((s32)pp_ld_u16(0x801427C0u + (u32)ipa_s2 * 2u), 0, (s32)pp_ld_u16(0x80161368u + (u32)pp_ld_s16(ipa_s1 + 4 /*.state*/) * 2u));
                         return;
                     }
             }
 reload:
-        pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(ipa_s1 + 6 /*.model*/)), pp_ai(1), pp_ai(15));
+        scene_node_hide(pp_ld_s16(ipa_s1 + 6 /*.model*/), 1, 15);
         pp_st_s16(ipa_s1 + 4 /*.state*/, -1);
     }
 }

@@ -8,6 +8,7 @@
  * ROM: 0x8001B4A4 (336 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_synth_fx_set_doppler(u32 identifier, u16 value);
 
@@ -19,7 +20,7 @@ s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
         u8 slot;
         u8 low;
         result = -1;
-        identifier = pp_call_i(0x8001EDF4u, "i", "vidGetInternalId", 1, pp_ai(identifier));
+        identifier = vidGetInternalId(identifier);
         while (identifier != 4294967295u)
             {
                 index = identifier & 255;
@@ -30,14 +31,14 @@ s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
                         if (pp_ld_u32(0x8004BEB8u + index * 416u + 36 /*VoiceState.flags24*/) & 2)
                             {
                                 slot = (u8)index;
-                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(132), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState.channel55*/)), pp_ai((u8)(value >> 7)));
-                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(133), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState.channel55*/)), pp_ai(low));
+                                inpSetMidiCtrl(132, slot, pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState.channel55*/), (u8)(value >> 7));
+                                inpSetMidiCtrl(133, slot, pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState.channel55*/), low);
                             }
                         else
                             {
                                 slot = (u8)index;
-                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(132), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/)), pp_ai((u8)(value >> 7)));
-                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(133), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/)), pp_ai(low));
+                                inpSetMidiCtrl(132, slot, pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/), (u8)(value >> 7));
+                                inpSetMidiCtrl(133, slot, pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/), low);
                             }
                         identifier = pp_ld_u32(0x8004BEB8u + index * 416u + 16 /*VoiceState.next10*/);
                     }

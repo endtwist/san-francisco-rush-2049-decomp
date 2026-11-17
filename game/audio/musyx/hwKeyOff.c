@@ -9,6 +9,7 @@
  * ROM: 0x80014B3C (116 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hwKeyOff(s32 index);
 
@@ -24,7 +25,7 @@ void pp_hwKeyOff(s32 index)
                     }
                 else
                     {
-                        pp_call_v(0x80011A3Cu, "i", "hw_env_release", 1, pp_ai(pp_ld_u32(0x80038294u) + (u32)index * 104u));
+                        hw_env_release(pp_ld_u32(0x80038294u) + (u32)index * 104u);
                     }
             }
     }

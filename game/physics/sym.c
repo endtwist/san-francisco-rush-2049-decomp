@@ -18,6 +18,7 @@
  * ROM: 0x800E3430 (756 bytes)  controls
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_controls(u32 m);
 void pp_sym(u32 m);
@@ -136,9 +137,9 @@ void pp_sym(u32 m)
                 pp_st_f32(m + 980 /*MODELDAT.brake*/, 0.0f);
                 pp_st_f32(m + 976 /*MODELDAT.throttle*/, 0.0f);
             }
-        pp_call_v(0x800E32CCu, "i", "drivetrain", 1, pp_ai(m));
-        pp_call_v(0x800E2A64u, "i", "object_update_full", 1, pp_ai(m));
-        pp_call_v(0x800E0B20u, "i", "crash_detect", 1, pp_ai(m));
+        drivetrain(m);
+        car_physics_pipeline(m);
+        rom_crash_detect(m);
         pp_st_s16(m + 2000 /*MODELDAT.rpm*/, pp_f2i_s16((pp_ld_f32(m + 1032 /*MODELDAT.engangvel*/) * 9.549305f) * 0.9f));
         if (pp_ld_s8(m + 10 /*MODELDAT.autotrans*/) == 0 && pp_ld_f32(m + 976 /*MODELDAT.throttle*/) > 0.5f && (pp_ld_s16(m + 2000 /*MODELDAT.rpm*/) >= 0 ? (s32)pp_ld_s16(m + 2000 /*MODELDAT.rpm*/) : -pp_ld_s16(m + 2000 /*MODELDAT.rpm*/)) < 600)
             {

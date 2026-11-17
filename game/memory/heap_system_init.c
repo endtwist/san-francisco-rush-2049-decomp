@@ -15,6 +15,7 @@
  * ROM: none (C helper)  heap_region_init
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
 static void pp_heap_init(u32 heap, u16 count, u16 a);
@@ -104,7 +105,7 @@ void pp_heap_init(u32 heap, u16 count, u16 a)
         if (count > 0)
             {
                 pp_st_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/, pp_heap_block_alloc(heap, (u32)(count * 4), 0, 1));
-                pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(pp_ld_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/)), pp_ai(0), pp_ai((u32)(count * 4)));
+                rom_memset(pp_ld_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/), 0, count * 4);
             }
         else
             {
@@ -135,8 +136,8 @@ void pp_heap_system_init(u16 count, u16 a)
         if (pp_ld_s8(0x80116488u) == 0)
             {
                 pp_st_s8(0x80116488u, 1);
-                pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x80152770u), pp_ai(0x801527A0u), pp_ai(1));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                rom_osCreateMesgQueue(0x80152770u, 0x801527A0u, 1);
+                rom_osSendMesg(0x80152770u, 0, 0);
             }
         pp_heap_region_init();
         pp_heap_init(pp_ld_u32(0x801527C8u), count, a);

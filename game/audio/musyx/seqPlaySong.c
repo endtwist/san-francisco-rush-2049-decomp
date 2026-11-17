@@ -12,6 +12,7 @@
  * ROM: 0x8001558C (348 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_seqPlaySong(u16 id, u16 program_id, u32 stream, u32 options, u8 unlocked);
 
@@ -42,13 +43,13 @@ s32 pp_seqPlaySong(u16 id, u16 program_id, u32 stream, u32 options, u8 unlocked)
                                                     {
                                                         if (unlocked)
                                                             {
-                                                                result = (s32)pp_call_i(0x800178B0u, "iiiii", "seqStartPlay", 5, pp_ai(bank_a), pp_ai(bank_b), pp_ai(program), pp_ai(stream), pp_ai(options));
+                                                                result = seqStartPlay(bank_a, bank_b, program, stream, options);
                                                             }
                                                         else
                                                             {
-                                                                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
-                                                                result = (s32)pp_call_i(0x800178B0u, "iiiii", "seqStartPlay", 5, pp_ai(bank_a), pp_ai(bank_b), pp_ai(program), pp_ai(stream), pp_ai(options));
-                                                                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                                                                hwDisableIrq();
+                                                                result = seqStartPlay(bank_a, bank_b, program, stream, options);
+                                                                hwEnableIrq();
                                                             }
                                                         return result;
                                                     }

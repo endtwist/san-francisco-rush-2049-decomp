@@ -6,13 +6,14 @@
  * ROM: 0x8010FBB4 (44 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_sync_acquire_menu(void);
 
 void pp_sync_acquire_menu(void)
 {
     {
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152750u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80152750u, 0, 1);
     }
 }
 

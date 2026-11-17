@@ -10,6 +10,7 @@
  * ROM: 0x800163A8 (296 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_dataRemoveSampleReference(u16 id);
 
@@ -31,7 +32,7 @@ s32 pp_dataRemoveSampleReference(u16 id)
                                 found = 1;
                                 if (({ u32 _t1 = resource + 2 /*SampleRecord.references*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o - 1); pp_st_u16(_t1, _n); _n; }) == 0)
                                     {
-                                        pp_call_v(0x80014D08u, "ii", "hwRemoveSample", 2, pp_ai(resource + 12 /*SampleRecord.descriptor*/), pp_ai(pp_ld_u32(resource + 4 /*SampleRecord.offset*/)));
+                                        hwRemoveSample(resource + 12 /*SampleRecord.descriptor*/, pp_ld_u32(resource + 4 /*SampleRecord.offset*/));
                                     }
                             }
                         if (pp_ld_u16(resource + 2 /*SampleRecord.references*/) != 0)
@@ -43,7 +44,7 @@ s32 pp_dataRemoveSampleReference(u16 id)
                     {
                         if (!used)
                             {
-                                (s32)pp_call_i(0x800161A0u, "i", "dataRemoveSDir", 1, pp_ai(pp_ld_u32(0x800385A8u + i * 12u + 0 /*RegisteredSamples.records*/)));
+                                dataRemoveSDir(pp_ld_u32(0x800385A8u + i * 12u + 0 /*RegisteredSamples.records*/));
                             }
                         return 1;
                     }

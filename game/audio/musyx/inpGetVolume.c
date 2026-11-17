@@ -5,13 +5,14 @@
  * ROM: 0x80021428 (32 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u16 pp_inpGetVolume(u32 voice);
 
 u16 pp_inpGetVolume(u32 voice)
 {
     {
-        return (u16)pp_call_i(0x80021150u, "ii", "synth_input_eval", 2, pp_ai(voice), pp_ai(voice + 196 * 1u));
+        return (u16)synth_input_eval(voice, voice + 196 * 1u);
     }
 }
 

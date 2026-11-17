@@ -7,6 +7,7 @@
  * ROM: 0x800B3B4C (448 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
@@ -58,7 +59,7 @@ u32 pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 
         pp_st_u32(pp_ld_u32(group + 12 /*.part*/ + 1 * 4u) + 4 /*.bytes4*/, group + 6 /*.e*/);
         pp_st_u32(pp_ld_u32(group + 12 /*.part*/ + 3 * 4u) + 4 /*.bytes4*/, group + 6 /*.e*/);
         pp_st_u32(pp_ld_u32(group + 12 /*.part*/ + 4 * 4u) + 4 /*.bytes4*/, group + 6 /*.e*/);
-        pp_call_v(0x800B39BCu, "iiiii", "ui_box_move", 5, pp_ai(group), pp_ai((u32)x1), pp_ai((u32)y1), pp_ai((u32)x2), pp_ai((u32)y2));
+        ui_box_move(group, x1, y1, x2, y2);
         return group;
     }
 }

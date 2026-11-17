@@ -11,6 +11,7 @@
  * ROM: 0x800B2828 (256 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
 
@@ -25,7 +26,7 @@ void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model)
         for (j = 0; j < 3; ++j, ++k)
             {
                 (s32)pp_call_i(0x80004990u, "iiii", "sprintf", 4, pp_ai(_fp + 0), pp_ai(0x801233B8u), pp_ai(pp_ld_u32(0x80110D3Cu + (u32)car * 4u)), pp_ai(pp_ld_u32(0x8011B42Cu + (u32)j * 4u)));
-                pp_st_u16(0x801427C0u + (u32)k * 2u, (u16)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(_fp + 0), pp_ai((u32)(s8)(s32)model), pp_ai((u32)(s8)(s32)model), pp_ai(1)));
+                pp_st_u16(0x801427C0u + (u32)k * 2u, (u16)res_record_find_by_name(_fp + 0, (s8)(s32)model, (s8)(s32)model, 1));
             }
     }
 }

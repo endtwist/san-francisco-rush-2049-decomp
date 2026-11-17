@@ -7,6 +7,7 @@
  * ROM: 0x800CADA4 (2420 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s32 pp_rand(void);
 static f32 pp_rand_float_max(f32 max);
@@ -77,11 +78,11 @@ void pp_car_effect_entities_update(void)
                         aspeed = pp_f2i_s16(fabsf((f32)speed));
                         if (pp_ld_s8(player + 861 /*Player.view*/) < 2)
                             {
-                                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/)), pp_ai(1), pp_ai((u32)(1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31))));
+                                scene_node_hide(pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/), 1, 1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31));
                             }
                         else
                             {
-                                pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/)), pp_ai(0), pp_ai((u32)(1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31))));
+                                scene_node_show(pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/), 0, 1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31));
                             }
                         if (pp_ld_u16(0x8014A250u + (u32)car * 2056u + 1564 /*Car.exhaust*/ + (u32)type * 2u) != 2 || aspeed < 10)
                             {
@@ -105,9 +106,9 @@ void pp_car_effect_entities_update(void)
                         pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(player + 20 /*Player.direction*/ + 0 * 4u));
                         pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(player + 20 /*Player.direction*/ + 1 * 4u));
                         pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(player + 20 /*Player.direction*/ + 2 * 4u));
-                        pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(_fp + 12));
-                        pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(_fp + 12), pp_ai(_fp + 52));
-                        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(_fp + 52), pp_ai(puff + 4 /*Puff.matrix*/));
+                        vec3_normalize(_fp + 12);
+                        LookInDir(_fp + 12, _fp + 52);
+                        mat3_copy(_fp + 52, puff + 4 /*Puff.matrix*/);
                         if (aspeed < 90)
                             {
                                 if (speed < 0)
@@ -207,8 +208,8 @@ void pp_car_effect_entities_update(void)
                             if (pp_ld_f32(puff + 60 /*Puff.life*/) <= 0.0f)
                                 {
 kill:
-                                    pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)pp_ld_s16(puff + 52 /*Puff.id*/ + 0 /*Id.part*/ + 2 /*.index*/)), pp_ai(0), pp_ai(0));
-                                    pp_call_v(0x800AFA84u, "ii", "pool_node_remove", 2, pp_ai(0x8013F1E0u), pp_ai(puff));
+                                    scene_node_free(pp_ld_s16(puff + 52 /*Puff.id*/ + 0 /*Id.part*/ + 2 /*.index*/), 0, 0);
+                                    pool_node_remove(0x8013F1E0u, puff);
                                     continue;
                                 }
                             pp_ld_f32(0x8002EB94u);

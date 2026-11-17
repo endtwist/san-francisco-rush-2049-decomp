@@ -8,6 +8,7 @@
  * ROM: 0x800C87F4 (104 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_snd_cmd_post_music_stop(void);
 
@@ -17,12 +18,12 @@ void pp_snd_cmd_post_music_stop(void)
     {
         u32 sp1C;
         u32 temp_v0;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-        temp_v0 = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
+        rom_osRecvMesg(0x80142728u, 0, 1);
+        temp_v0 = snd_cmd_alloc();
         sp1C = temp_v0;
         pp_st_s8(temp_v0 + 2 * 1u, 1);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(sp1C), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
+        rom_osSendMesg(0x801427A8u, sp1C, 0);
     }
 }
 

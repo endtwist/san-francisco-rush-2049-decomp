@@ -9,6 +9,7 @@
  * ROM: 0x8010FBE0 (128 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_audio_task_submit(u32 task);
 
@@ -19,9 +20,9 @@ void pp_audio_task_submit(u32 task)
         pp_st_u32(0x80155288u, 0x80152750u);
         pp_st_u32(0x8015528Cu, 0);
         pp_st_u32(0x80155240u, 2);
-        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x80155248u), pp_ai(task), pp_ai(64u));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x8002E960u), pp_ai(0x80155238u), pp_ai(1));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x8002E928u), pp_ai(670), pp_ai(1));
+        rom_memcpy(0x80155248u, task, 64u);
+        rom_osSendMesg(0x8002E960u, 0x80155238u, 1);
+        rom_osSendMesg(0x8002E928u, 670, 1);
     }
 }
 

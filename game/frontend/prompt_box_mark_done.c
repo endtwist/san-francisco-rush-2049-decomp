@@ -7,6 +7,7 @@
  * ROM: 0x800DCCE0 (112 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
 
@@ -19,7 +20,7 @@ void pp_prompt_box_mark_done(s32 arg1, s32 arg2)
         v = pp_ld_s32(p + 32 * 1u);
         if ((v & 7) != 0)
             {
-                pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai((u32)v));
+                menu_input_sound_play(v);
                 pp_st_u8(p, 1);
             }
     }

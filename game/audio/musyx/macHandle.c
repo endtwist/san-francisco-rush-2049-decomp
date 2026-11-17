@@ -18,6 +18,7 @@
  * ROM: 0x80023E9C (2796 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define CMD    0x80056228u   /* shared copy of the current 8-byte macro command */
 #define COUNT  0x80056200u   /* u8 commands executed in this slice */
@@ -101,15 +102,15 @@ void pp_macHandle(u32 v)
     if (f & 3) {
         if (f & 1) {
             pp_st_u32(v + 0x24, f & ~1u);
-            pp_call_v(0x80014AF0u, "i", "hwBreak", 1, pp_ai(pp_ld_u32(v + 0x60) & 0xFF));
+            hwBreak(pp_ld_u32(v + 0x60) & 0xFF);
             f = pp_ld_u32(v + 0x24);
         }
         if (f & 0x40) {
             pp_st_u32(v + 0x24, 0);
-            pp_call_v(0x8001F6ECu, "i", "voiceFree", 1, pp_ai(v));
+            voiceFree(v);
             return;
         }
-        pp_call_v(0x8002106Cu, "i", "inpInit", 1, pp_ai(v));
+        inpInit(v);
         {
             u32 b52 = pp_ld_u8(v + 0x52), b53 = pp_ld_u8(v + 0x53), b54 = pp_ld_u8(v + 0x54);
             u32 b55 = pp_ld_u8(v + 0x55), b56 = pp_ld_u8(v + 0x56), r, v1;
@@ -119,14 +120,13 @@ void pp_macHandle(u32 v)
             pp_st_u8(v + 0x4A, (u8)b54);
             pp_st_u8(v + 0x4B, (u8)b55);
             pp_st_u8(v + 0x2F, (u8)b56);
-            r = pp_call_i(0x80020F98u, "ii", "inpGetMidiLastNote", 2, pp_ai(b54), pp_ai(b55));
+            r = inpGetMidiLastNote(b54, b55);
             /* ROM: v1 = (+0x4E << 8) | +0x4F, used only as a byte: the low byte +0x4F */
             v1 = pp_ld_u8(v + 0x4F);
             pp_st_u8(v + 0xC1, (u8)(r == 0xFF ? v1 : r));
-            pp_call_v(0x80020F4Cu, "iii", "inpSetMidiLastNote", 3,
-                      pp_ai(pp_ld_u8(v + 0x4A)), pp_ai(pp_ld_u8(v + 0x4B)), pp_ai(v1));
+            inpSetMidiLastNote(pp_ld_u8(v + 0x4A), pp_ld_u8(v + 0x4B), v1);
         }
-        pp_call_v(0x800217E4u, "i", "voiceSetLastStarted", 1, pp_ai(v));
+        voiceSetLastStarted(v);
         t = pp_ld_u32(v + 0x24);
         pp_st_u8(v + 0x68, 0);
         pp_st_u8(v + 0x170, 0);
@@ -208,7 +208,7 @@ void pp_macHandle(u32 v)
         pp_st_u32(v + 0xA0, now);
     }
     if (f & 0x100000u) {
-        if (pp_call_i(0x8001467Cu, "i", "hwIsActive", 1, pp_ai(pp_ld_u32(v + 0x60) & 0xFF)) == 0) {
+        if (hwIsActive(pp_ld_u32(v + 0x60) & 0xFF) == 0) {
             u32 fl = pp_ld_u32(v + 0x24), now = pp_ld_u32(v + 0xA4);
             pp_st_u32(v + 0x24, fl & 0xFFEFFFFFu);
             pp_st_u32(v + 0x9C, 0);

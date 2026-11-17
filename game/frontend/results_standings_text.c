@@ -7,6 +7,7 @@
  * ROM: 0x800F0914 (1584 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 /* IDO cvt.w.s-based float -> u32 (see header) */
 static u32 w2_f2u(f32 x)
@@ -68,17 +69,16 @@ void pp_results_standings_text(void)
     }
     const u32 s = 0x80149778u;
     if (pp_ld_u32(s) == 0) return;
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(0xDu));          /* IPA: $s2 */
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(0xDu);          /* IPA: $s2 */
+    rom_osSendMesg(0x801461D0u, 0, 0);
     u32 g = 0x8017A4E0u;
     u32 tab = pp_ld_u32(g + 0x10) + pp_ld_u16(pp_ld_u32(g + 0xC) + 0x36) * 4u;
     u32 obj = pp_ld_u32(tab + (u32)(pp_ld_s8(0x801148D0u) * 4));
-    s32 width = (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(obj), pp_ai((u32)-1));
-    s32 sum = (s32)pp_call_i(0x800B3F50u, "", "text_line_height", 0);
+    s32 width = text_width(obj, -1);
+    s32 sum = text_line_height();
     s32 half = width / 2;
-    pp_call_v(0x800B39BCu, "iiiii", "ui_box_move", 5, pp_ai(pp_ld_u32(s)), pp_ai((u32)(0x98 - half)),
-              pp_ai(6), pp_ai((u32)(half + 0xA8)), pp_ai((u32)(sum + 0xE)));
+    ui_box_move(pp_ld_u32(s), 0x98 - half, 6, half + 0xA8, sum + 0xE);
 }
 
 PPRet pp_thunk_results_standings_text(const PPArg *a)

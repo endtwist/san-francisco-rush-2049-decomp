@@ -11,6 +11,7 @@
  * ROM: 0x8008A6FC  pak_lock_init
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_pak_lock_init(void);
 void pp_pak_lock(void);
@@ -20,8 +21,8 @@ void pp_pak_lock_init(void)
 {
     {
         pp_st_s8(0x8011194Cu, 1);
-        pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
+        rom_osSendMesg(0x801497D0u, 0, 0);
     }
 }
 
@@ -33,7 +34,7 @@ void pp_pak_lock(void)
             {
                 pp_pak_lock_init();
             }
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801497D0u), pp_ai(_fp + 0), pp_ai(1));
+        rom_osRecvMesg(0x801497D0u, _fp + 0, 1);
     }
 }
 

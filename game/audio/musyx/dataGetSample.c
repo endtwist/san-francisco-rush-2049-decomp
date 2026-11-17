@@ -11,6 +11,7 @@
  * ROM: 0x80016CF0 (336 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_dataGetSample(u16 identifier, u32 sample);
 
@@ -23,7 +24,7 @@ s32 pp_dataGetSample(u16 identifier, u32 sample)
         pp_st_u16(0x80042648u, identifier);
         for (i = 0; i < pp_ld_s32(0x800385A0u); i++)
             {
-                record = pp_call_i(0x8001E864u, "iiiii", "sndBSearch", 5, pp_ai(0x80042648u), pp_ai(pp_ld_u32(0x800385A8u + (u32)i * 12u + 0 /*RegisteredSamples.records*/)), pp_ai((u32)(s32)pp_ld_u16(0x800385A8u + (u32)i * 12u + 8 /*RegisteredSamples.count*/)), pp_ai(28u), pp_ai(0x80016CE0u));
+                record = sndBSearch(0x80042648u, pp_ld_u32(0x800385A8u + (u32)i * 12u + 0 /*RegisteredSamples.records*/), (s32)pp_ld_u16(0x800385A8u + (u32)i * 12u + 8 /*RegisteredSamples.count*/), 28u, 0x80016CE0u);
                 if (record != 0)
                     {
                         payload = record + 12 /*SampleRecord.descriptor*/;

@@ -9,6 +9,7 @@
  * ROM: 0x8008B640 (92 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_model_mat(s16 idx);
 void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz);
@@ -30,7 +31,7 @@ void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f3
         pp_st_f32(v + 9 * 4u, x);
         pp_st_f32(v + 10 * 4u, y);
         pp_st_f32(v + 11 * 4u, z);
-        pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(v + 9 * 4u), pp_ai(v));
+        LookInDir(v + 9 * 4u, v);
         pp_st_f32(v + 9 * 4u, nx);
         pp_st_f32(v + 10 * 4u, ny);
         pp_st_f32(v + 11 * 4u, nz);

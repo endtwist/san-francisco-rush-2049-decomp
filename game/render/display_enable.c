@@ -10,6 +10,7 @@
  * ROM: 0x800C8FA4 (316 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_display_enable(s32 on);
 
@@ -23,12 +24,12 @@ void pp_display_enable(s32 on)
                     {
                         if (pp_ld_s8(0x8011ED04u))
                             {
-                                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-                                pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(0x8038A400u), pp_ai(0));
-                                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                                rom_osRecvMesg(0x80152770u, 0, 1);
+                                heap_free(0x8038A400u, 0);
+                                rom_osSendMesg(0x80152770u, 0, 0);
                                 pp_st_s8(0x8011ED04u, 0);
                             }
-                        pp_call_v(0x800A133Cu, "", "sync_maxpath_to_checkpoint", 0);
+                        sync_maxpath_to_checkpoint();
                         pp_st_s32(0x801174C0u, 1);
                     }
             }
@@ -37,9 +38,9 @@ void pp_display_enable(s32 on)
                 {
                     if (pp_ld_s8(0x8011ED00u))
                         {
-                            (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-                            pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(0x8038A400u), pp_ai(0));
-                            (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                            rom_osRecvMesg(0x80152770u, 0, 1);
+                            heap_free(0x8038A400u, 0);
+                            rom_osSendMesg(0x80152770u, 0, 0);
                             pp_st_s8(0x8011ED00u, 0);
                         }
                     pp_st_s32(0x801174C0u, 0);

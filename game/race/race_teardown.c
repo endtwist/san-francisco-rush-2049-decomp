@@ -40,7 +40,7 @@ void pp_race_teardown(void)
             pp_st_s32(0x801174B8u, 262144);
         else
             {
-                pp_call_v(0x800D510Cu, "", "ghost_race_setup", 0);
+                ghost_race_setup();
                 track_data_release((s32)pp_ld_s8(0x8014978Cu));
                 pp_st_s16(0x80151AD0u, 1);
                 pp_call_v(0x800A6BE4u, "i", "split_views_setup_2p_narrow", 1, pp_ai(1));

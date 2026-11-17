@@ -13,6 +13,7 @@
  * ROM: 0x80090308 (1128 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_explosion_spawn(s16 car);
 
@@ -22,7 +23,7 @@ void pp_car_explosion_spawn(s16 car)
     PP_FRAME(_fp, 8);
     {
         pp_copy(_fp + 0, 0x8011B550u, 4u);
-        u32 node = pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
+        u32 node = effect_node_alloc();
         u32 p;
         u32 vehicle;
         u32 texture;
@@ -41,12 +42,12 @@ void pp_car_explosion_spawn(s16 car)
                     {
                         u32 current = p;
                         if (pp_ld_s32(p + 0 /*Particle.handle*/ + 0 /*Handle.word*/) != -1)
-                            pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)(s16)pp_ld_s32(p + 0 /*Particle.handle*/ + 0 /*Handle.word*/)), pp_ai(0), pp_ai(0));
-                        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(p + 4 /*Particle.matrix*/));
+                            scene_node_free((s16)pp_ld_s32(p + 0 /*Particle.handle*/ + 0 /*Handle.word*/), 0, 0);
+                        mat3_copy(0x8011418Cu, p + 4 /*Particle.matrix*/);
                         pp_st_f32(p + 40 /*Particle.pos*/ + 0 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 0 * 4u));
                         pp_st_f32(p + 40 /*Particle.pos*/ + 1 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 1 * 4u) - 3.0f);
                         pp_st_f32(p + 40 /*Particle.pos*/ + 2 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 2 * 4u));
-                        pp_st_s32(p + 0 /*Particle.handle*/ + 0 /*Handle.word*/, (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(pp_ld_u16(texture)), pp_ai(p + 4 /*Particle.matrix*/), pp_ai((u32)-1), pp_ai(270336)));
+                        pp_st_s32(p + 0 /*Particle.handle*/ + 0 /*Handle.word*/, scene_node_create(pp_ld_u16(texture), p + 4 /*Particle.matrix*/, -1, 270336));
                         pp_st_f32(p + 52 /*Particle.size*/, pp_ld_f32(0x801239A8u));
                         pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 3 /*.a*/, 128);
                         pp_st_f32(p + 4 /*Particle.matrix*/ + 0 * 12u + 0 * 4u, pp_st_f32(p + 4 /*Particle.matrix*/ + 1 * 12u + 1 * 4u, pp_st_f32(p + 4 /*Particle.matrix*/ + 2 * 12u + 2 * 4u, pp_ld_f32(p + 52 /*Particle.size*/))));
@@ -66,13 +67,13 @@ void pp_car_explosion_spawn(s16 car)
                 if (pp_ld_s16(0x8014A108u) < 4 && (pp_ld_s8(0x80156994u) || pp_ld_s8(0x8014978Cu) >= 6))
                     {
                         u32 extra = 0x80154660u + (u32)car * 400u + 336 /*ParticlePool.extra*/;
-                        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(extra + 4 /*ExtraParticle.matrix*/));
+                        mat3_copy(0x8011418Cu, extra + 4 /*ExtraParticle.matrix*/);
                         pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 0 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 0 * 4u));
                         pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 1 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 1 * 4u));
                         pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 2 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 2 * 4u));
                         if (pp_ld_s32(extra + 0 /*ExtraParticle.handle*/) != -1)
-                            pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)(s16)pp_ld_s32(extra + 0 /*ExtraParticle.handle*/)), pp_ai(0), pp_ai(0));
-                        pp_st_s32(extra + 0 /*ExtraParticle.handle*/, (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(pp_ld_u16(0x80142904u)), pp_ai(extra + 4 /*ExtraParticle.matrix*/), pp_ai((u32)-1), pp_ai(335872)));
+                            scene_node_free((s16)pp_ld_s32(extra + 0 /*ExtraParticle.handle*/), 0, 0);
+                        pp_st_s32(extra + 0 /*ExtraParticle.handle*/, scene_node_create(pp_ld_u16(0x80142904u), extra + 4 /*ExtraParticle.matrix*/, -1, 335872));
                         pp_st_u8(extra + 52 /*ExtraParticle.alpha*/, 95);
                         pp_st_u8(extra + 53 /*ExtraParticle.flag*/, 0);
                         pp_st_f32(0x8012E700u + (u32)pp_ld_s32(extra + 0 /*ExtraParticle.handle*/) * 68u + 12 /*Object68.scale*/, pp_ld_f32(0x801239ACu));
@@ -87,7 +88,7 @@ void pp_car_explosion_spawn(s16 car)
                 pp_st_u32(0x801391F0u, node);
             }
         if (pp_ld_s16(0x8014A108u) < 4 && (pp_ld_s8(0x80156994u) || pp_ld_s8(0x8014978Cu) >= 6))
-            pp_call_v(0x8008EA10u, "iiii", "entity_spawn_init", 4, pp_ai((u32)car), pp_ai(5), pp_ai(0), pp_ai(0));
+            rom_crash_effect_spawn(car, 5, 0, 0);
     }
 }
 

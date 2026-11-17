@@ -9,6 +9,7 @@
  * ROM: 0x80018A30 (188 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_seq_tempo_track_handle(void);
 
@@ -21,7 +22,7 @@ void pp_seq_tempo_track_handle(void)
                     {
                         if (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3956 /*SequenceContext.highF74*/) + pp_ld_u32(pp_ld_u32(0x8004BE80u) + 288 /*SequenceContext.half120*/) < pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/))
                             break;
-                        pp_call_v(0x80019A60u, "ii", "synthSetBpm", 2, pp_ai(pp_st_u32(pp_ld_u32(0x8004BE80u) + 292 /*SequenceContext.rate124*/, pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3948 /*SequenceContext.currentF6C*/) + 4 /*SequenceTimedValue.value*/))), pp_ai((u8)pp_ld_u32(0x8004BE78u)));
+                        synthSetBpm(pp_st_u32(pp_ld_u32(0x8004BE80u) + 292 /*SequenceContext.rate124*/, pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3948 /*SequenceContext.currentF6C*/) + 4 /*SequenceTimedValue.value*/)), (u8)pp_ld_u32(0x8004BE78u));
                         ({ u32 _t1 = pp_ld_u32(0x8004BE80u) + 3948 /*SequenceContext.currentF6C*/; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
                     }
             }

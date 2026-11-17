@@ -12,6 +12,7 @@
  * ROM: 0x800D58CC (312 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_race_hud_release(void);
 
@@ -24,8 +25,8 @@ void pp_race_hud_release(void)
         s32 var_s2;
         if (pp_ld_s32(0x80154198u) != 0)
             {
-                pp_call_v(0x800B45BCu, "i", "ui_boxes_release_all", 1, pp_ai(1));
-                pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)pp_ld_s32(0x80154198u)));
+                ui_boxes_release_all(1);
+                RemoveBlit(pp_ld_s32(0x80154198u));
                 pp_st_s32(0x80154198u, 0);
                 var_s2 = 0;
                 if ((s16)pp_ld_u16(0x80151AD0u) > 0)
@@ -38,13 +39,13 @@ void pp_race_hud_release(void)
                                 pp_st_s32(var_s3, 0);
                                 if (temp_v0 != -1)
                                     {
-                                        pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)temp_v0), pp_ai(0), pp_ai(0));
+                                        scene_node_free(temp_v0, 0, 0);
                                         pp_st_s16(var_s0, -1);
                                     }
                                 if (pp_ld_s16(0x801541DCu) != -1)
                                     {
                                         temp_v0 = pp_ld_s16(0x801541DCu);
-                                        pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)temp_v0), pp_ai(0), pp_ai(0));
+                                        scene_node_free(temp_v0, 0, 0);
                                         pp_st_s16(0x801541DCu, -1);
                                     }
                                 var_s2 = var_s2 + 1;
@@ -57,7 +58,7 @@ void pp_race_hud_release(void)
         var_s0 = 0x801541DCu + 52 * 2u;
         if (pp_ld_s32(0x801541A0u) != 0)
             {
-                pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)pp_ld_s32(0x801541A0u)));
+                RemoveBlit(pp_ld_s32(0x801541A0u));
                 pp_st_s32(0x801541A0u, 0);
             }
         if (pp_ld_s32(0x8014A110u) == 6 || pp_ld_s32(0x8014A110u) == 4)

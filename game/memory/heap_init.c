@@ -13,6 +13,7 @@
  * ROM: 0x800E7B44 (232 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
 void pp_heap_init(u32 heap, u16 count, u16 a);
@@ -98,7 +99,7 @@ void pp_heap_init(u32 heap, u16 count, u16 a)
         if (count > 0)
             {
                 pp_st_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/, pp_heap_block_alloc(heap, (u32)(count * 4), 0, 1));
-                pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(pp_ld_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/)), pp_ai(0), pp_ai((u32)(count * 4)));
+                rom_memset(pp_ld_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/), 0, count * 4);
             }
         else
             {

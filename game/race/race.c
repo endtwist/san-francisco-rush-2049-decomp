@@ -84,7 +84,7 @@ static f32 call_music_get(void)
     if (race_hooks.music_get) return race_hooks.music_get();
     /* no hook: the ROM call (jal 0x80001578, result in f0), dispatched like
      * every other callee (production: whatever 0x80001578 resolves to) */
-    return pp_call_f(0x80001578u, "", "music_get", 0);
+    return viGetTimeToDeadline();
 }
 static void call_music_set(f32 v)
 {

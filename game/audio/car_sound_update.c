@@ -20,6 +20,7 @@
  * ROM: 0x800E05F0 (1328 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_layer_set(u32 state, f32 level, f32 style);
 static void pp_layer_stop(u32 e, s32 mode);
@@ -32,12 +33,12 @@ void pp_layer_set(u32 state, f32 level, f32 style)
         if (level != pp_ld_f32(state + 4 /*LayerState.level*/))
             {
                 pp_st_f32(state + 4 /*LayerState.level*/, level);
-                pp_call_v(0x80091E5Cu, "if", "snd_volume_set", 2, pp_ai((u32)pp_ld_s32(state + 0 /*LayerState.handle*/)), pp_af(level));
+                snd_volume_set(pp_ld_s32(state + 0 /*LayerState.handle*/), level);
             }
         if (style != pp_ld_f32(state + 8 /*LayerState.style*/))
             {
                 pp_st_f32(state + 8 /*LayerState.style*/, style);
-                pp_call_v(0x80091F34u, "if", "entity_hierarchy_update", 2, pp_ai((u32)pp_ld_s32(state + 0 /*LayerState.handle*/)), pp_af(style));
+                entity_hierarchy_update(pp_ld_s32(state + 0 /*LayerState.handle*/), style);
             }
     }
 }
@@ -47,10 +48,10 @@ void pp_layer_stop(u32 e, s32 mode)
 {
     {
         if (mode == 2)
-            pp_call_v(0x80091C04u, "i", "snd_free", 1, pp_ai((u32)pp_ld_s32(e + 0 /*LayerState.handle*/)));
+            snd_free(pp_ld_s32(e + 0 /*LayerState.handle*/));
         else
-            pp_call_v(0x800BF024u, "i", "voice_release", 1, pp_ai((u32)pp_ld_s32(e + 0 /*LayerState.handle*/)));
-        pp_call_v(0x800D54BCu, "i", "snd_layer_state_init", 1, pp_ai(e));
+            voice_release(pp_ld_s32(e + 0 /*LayerState.handle*/));
+        snd_layer_state_init(e);
     }
 }
 
@@ -75,7 +76,7 @@ void pp_car_sound_update(u32 model)
         pp_st_s8(0x8010FFCCu + (u32)original_slot * 1u, 1);
         if (!pp_ld_s8(0x8010FFC4u + (u32)original_slot * 1u))
             return;
-        pp_call_v(0x800E0050u, "i", "car_engine_sound_update", 1, pp_ai(model));
+        car_engine_sound_update(model);
         slot = pp_ld_s16(model + 1990 /*ModelView.index*/);
         if (pp_ld_s8(model + 1996 * 1u) == 2)
             {
@@ -97,7 +98,7 @@ void pp_car_sound_update(u32 model)
                     {
                         if (pp_ld_s8(model + 1996 * 1u) == 2)
                             {
-                                pp_st_s32(entry + 0 /*LayerState.handle*/, (s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(36), pp_ai((u32)(s32)pp_ld_s16(model + 1990 /*ModelView.index*/)), pp_ai(2), pp_ai(2)));
+                                pp_st_s32(entry + 0 /*LayerState.handle*/, snd_play(36, (s32)pp_ld_s16(model + 1990 /*ModelView.index*/), 2, 2));
                             }
                         else
                             {
@@ -122,30 +123,30 @@ void pp_car_sound_update(u32 model)
                                         pp_st_f32(entry + 8 /*LayerState.style*/, style);
                                     else
                                         style = -2.0f;
-                                    pp_call_v(0x800BF2B8u, "iiiff", "voice_position_set", 5, pp_ai((u32)pp_ld_s32(entry + 0 /*LayerState.handle*/)), pp_ai(pos), pp_ai((u32)(s32)0x801141B0u), pp_af(level), pp_af(style));
+                                    voice_position_set(pp_ld_s32(entry + 0 /*LayerState.handle*/), pos, (s32)0x801141B0u, level, style);
                                 }
                     }
             }
         if (pp_ld_s8(model + 1996 * 1u) != 2)
             return;
-        pp_call_v(0x800DFBA0u, "i", "rf_car_surface_layers", 1, pp_ai(model));
-        pp_call_v(0x800DEF68u, "i", "car_impact_feedback", 1, pp_ai(model));
+        rom_rf_car_surface_layers(model);
+        car_impact_feedback(model);
         if (pp_ld_f32(0x8002EB90u) < pp_ld_f32(0x80110020u + (u32)original_slot * 4u))
             pp_st_f32(0x80110020u + (u32)original_slot * 4u, 0.0f);
         if (!(pp_ld_s32(model + 2004 * 1u) & 16) && (pp_ld_s32(0x8014A118u + (u32)(original_slot * 76 + 4) * 1u) & pp_ld_s32(0x8014A118u + (u32)(original_slot * 76 + 56) * 1u)) && pp_ld_f32(0x8002EB90u) - pp_ld_f32(0x80110020u + (u32)original_slot * 4u) > 0.1f)
             {
                 pp_st_f32(0x80110020u + (u32)original_slot * 4u, pp_ld_f32(0x8002EB90u));
-                pp_st_s32(0x801407E0u + (u32)original_slot * 4u, (s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai((u32)(pp_ld_s8(0x801115CDu + (u32)(original_slot * 13 + pp_ld_u8(model + 8 * 1u)) * 1u) + 26)), pp_ai((u32)original_slot), pp_ai(1), pp_ai(4)));
+                pp_st_s32(0x801407E0u + (u32)original_slot * 4u, snd_play(pp_ld_s8(0x801115CDu + (u32)(original_slot * 13 + pp_ld_u8(model + 8 * 1u)) * 1u) + 26, original_slot, 1, 4));
             }
         if (pp_ld_s16(model + 1628 * 1u) == 1)
             {
-                pp_st_s32(0x801407C0u + (u32)original_slot * 4u, (s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(25), pp_ai((u32)original_slot), pp_ai(2), pp_ai(1)));
+                pp_st_s32(0x801407C0u + (u32)original_slot * 4u, snd_play(25, original_slot, 2, 1));
                 pp_st_s16(model + 1628 * 1u, 2);
             }
         else
             if (pp_ld_s16(model + 1628 * 1u) == 3)
                 {
-                    pp_call_v(0x80091C04u, "i", "snd_free", 1, pp_ai((u32)pp_ld_s32(0x801407C0u + (u32)original_slot * 4u)));
+                    snd_free(pp_ld_s32(0x801407C0u + (u32)original_slot * 4u));
                     pp_st_s32(0x801407C0u + (u32)original_slot * 4u, -1);
                     pp_st_s16(model + 1628 * 1u, 0);
                 }

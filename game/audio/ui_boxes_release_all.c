@@ -10,6 +10,7 @@
  * ROM: 0x800B45BC (176 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ui_boxes_release_all(s32 arg0);
 
@@ -33,7 +34,7 @@ void pp_ui_boxes_release_all(s32 arg0)
                                         h = pp_ld_s32(handle + 12 * 1u);
                                         if (h != 0)
                                             {
-                                                pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)h));
+                                                RemoveBlit(h);
                                                 pp_st_s32(handle + 12 * 1u, 0);
                                             }
                                         i = i + 4;

@@ -11,6 +11,7 @@
  * ROM: 0x800015F0  vi_mode_build
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_vi_mode_build(void);
 void pp_update_viewport(s32 x, s32 y);
@@ -35,7 +36,7 @@ void pp_vi_mode_build(void)
         bottom = pp_ld_s16(0x8002ECA6u) + pp_ld_s16(0x8002ECB2u) + pp_ld_s16(0x8002ECAAu);
         xRatio = (f32)(pp_ld_s16(0x8002ECA4u) - pp_ld_s16(0x8002ECA0u)) / (f32)(right - left);
         yRatio = (f32)(pp_ld_s16(0x8002ECA6u) - pp_ld_s16(0x8002ECA2u)) / (f32)(bottom - top);
-        saved = pp_call_i(0x800071D0u, "i", "osSetIntMask", 1, pp_ai(1));
+        saved = osSetIntMask(1);
         if (pp_ld_u32(0x8002B014u) == 0x8002EC00u + 0 * 80u)
             {
                 pp_st_u32(0x8002B014u, 0x8002EC00u + 1 * 80u);
@@ -44,7 +45,7 @@ void pp_vi_mode_build(void)
             {
                 pp_st_u32(0x8002B014u, 0x8002EC00u + 0 * 80u);
             }
-        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(0x8002B014u)), pp_ai(pp_ld_u32(0x8002EBFCu)), pp_ai(80u));
+        rom_memcpy(pp_ld_u32(0x8002B014u), pp_ld_u32(0x8002EBFCu), 80u);
         left = pp_f2i_s32((f32)left - (1.0f - (f32)pp_ld_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 28 /*.xScale*/) / (f32)pp_ld_u32(pp_ld_u32(0x8002EBFCu) + 4 /*.comRegs*/ + 28 /*.xScale*/)) * 5.0f);
         pp_st_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 24 /*.hStart*/, ((u32)left << 16) | (u32)right);
         pp_st_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 28 /*.xScale*/, pp_f2i_u32(((f32)pp_ld_s16(0x8002ECACu) * xRatio) * pp_ld_f32(0x8002D4C0u)));
@@ -74,8 +75,8 @@ void pp_vi_mode_build(void)
         pp_st_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 0 * 20u + 4 /*.yScale*/, (pp_ld_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 0 * 20u + 4 /*.yScale*/) & 4294901760u) | verticalScale);
         pp_st_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 1 * 20u + 4 /*.yScale*/, (pp_ld_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 1 * 20u + 4 /*.yScale*/) & 4294901760u) | verticalScale);
         pp_st_s16(0x8002B010u, 2);
-        pp_call_v(0x80007CA0u, "ii", "osWritebackDCache", 2, pp_ai(pp_ld_u32(0x8002B014u)), pp_ai(80u));
-        pp_call_i(0x800071D0u, "i", "osSetIntMask", 1, pp_ai(saved));
+        rom_osWritebackDCache(pp_ld_u32(0x8002B014u), 80u);
+        osSetIntMask(saved);
     }
 }
 

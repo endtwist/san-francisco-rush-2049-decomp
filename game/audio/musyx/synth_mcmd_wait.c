@@ -13,6 +13,7 @@
  * ROM: 0x8002193C (608 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_wait(u32 state, u32 command);
 
@@ -38,7 +39,7 @@ u8 pp_synth_mcmd_wait(u32 state, u32 command)
                     }
                 if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 24) & 1)
                     {
-                        if (!(pp_ld_u32(state + 36 /*MacroState.flags24*/) & 32) && !(u8)pp_call_i(0x8001467Cu, "i", "hwIsActive", 1, pp_ai(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255)))
+                        if (!(pp_ld_u32(state + 36 /*MacroState.flags24*/) & 32) && !(u8)hwIsActive(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255))
                             return 0;
                         pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 1048576);
                     }
@@ -47,14 +48,14 @@ u8 pp_synth_mcmd_wait(u32 state, u32 command)
                         pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) & ~1048576u);
                     }
                 if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16) & 1)
-                    pp_st_u32(_fp + 0, pp_rem_u32((u16)pp_call_i(0x8001E790u, "", "sndRand", 0), pp_ld_u32(_fp + 0)));
+                    pp_st_u32(_fp + 0, pp_rem_u32((u16)sndRand(), pp_ld_u32(_fp + 0)));
                 if (pp_ld_u32(_fp + 0) != 65535)
                     {
                         milliseconds = (u8)((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 8) & 1);
                         if (milliseconds)
-                            pp_call_v(0x8001E930u, "i", "sndConvertMs", 1, pp_ai(_fp + 0));
+                            sndConvertMs(_fp + 0);
                         else
-                            pp_call_v(0x8001E940u, "ii", "sndConvertTicks", 2, pp_ai(_fp + 0), pp_ai(state));
+                            sndConvertTicks(_fp + 0, state);
                         if (milliseconds)
                             {
                                 pp_st_u32(state + 156 /*MacroState.deadline9C*/, pp_ld_u32(state + 164 /*MacroState.clockA4*/) + pp_ld_u32(_fp + 0));

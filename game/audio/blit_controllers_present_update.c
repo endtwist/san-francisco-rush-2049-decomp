@@ -11,6 +11,7 @@
  * ROM: none (C helper)  controller_present
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s8 pp_controller_present(u8 port);
 s32 pp_blit_controllers_present_update(u32 spr);
@@ -38,7 +39,7 @@ s32 pp_blit_controllers_present_update(u32 spr)
         if (flag != pp_ld_s8(spr + 26 /*.unk1A*/))
             {
                 pp_st_s8(spr + 26 /*.unk1A*/, (s8)flag);
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(spr));
+                UpdateBlit(spr);
             }
         return 1;
     }

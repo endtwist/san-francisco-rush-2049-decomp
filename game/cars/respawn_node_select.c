@@ -19,6 +19,7 @@
  * ROM: 0x800D348C (1684 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define PATHS 0x801407F0u
 #define SECT  0x80151CE8u
@@ -122,8 +123,7 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
         }
         s32 k = pp_ld_s32(p84);
         if (k >= 0 && pp_ld_u8(pp_ld_u32(PATHS + 0xC) + (u32)k * 16u) == 0)
-            pp_call_i(0x800D3430u, "iiiii", "race_branch_remap", 5, pp_ai((u32)k), pp_ai(pp_ld_u32(p80)),
-                      pp_ai(p84), pp_ai(p80), pp_ai(1));
+            rom_race_branch_remap(k, pp_ld_u32(p80), p84, p80, 1);
         k = pp_ld_s32(p84);
         if (k >= 0 && pp_ld_u8(pp_ld_u32(PATHS + 0xC) + (u32)k * 16u) == 2)
             goto out;

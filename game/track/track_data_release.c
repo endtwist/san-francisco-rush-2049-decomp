@@ -8,6 +8,7 @@
  * ROM: 0x800B912C (104 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_track_data_release(s32 arg0);
 
@@ -17,11 +18,11 @@ void pp_track_data_release(s32 arg0)
     {
         pp_st_s32(0x80149818u, 0);
         pp_st_s32(0x80149B80u, 0);
-        pp_call_v(0x800B90F8u, "", "player_xform_table_clear", 0);
-        pp_call_v(0x80096130u, "i", "res_slot_release", 1, pp_ai((u32)pp_ld_s32(0x80143A18u)));
-        pp_call_v(0x80096130u, "i", "res_slot_release", 1, pp_ai((u32)pp_ld_s32(0x80143A20u)));
-        pp_call_v(0x80096130u, "i", "res_slot_release", 1, pp_ai((u32)pp_ld_s32(0x80143A28u)));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80143A10u), pp_ai(0), pp_ai(44u));
+        player_xform_table_clear();
+        res_slot_release(pp_ld_s32(0x80143A18u));
+        res_slot_release(pp_ld_s32(0x80143A20u));
+        res_slot_release(pp_ld_s32(0x80143A28u));
+        rom_memset(0x80143A10u, 0, 44u);
     }
 }
 

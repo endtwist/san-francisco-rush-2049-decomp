@@ -11,6 +11,7 @@
  * ROM: 0x800BADE0 (388 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_gate_table_load(void);
 
@@ -19,7 +20,7 @@ void pp_gate_table_load(void)
     {
         s16 i;
         s16 j;
-        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x80151CE8u), pp_ai(pp_ld_u32(0x80153F20u)), pp_ai(812));
+        rom_memcpy(0x80151CE8u, pp_ld_u32(0x80153F20u), 812);
         pp_st_s16(0x80151CE8u + 6 /*Track812.selected_c*/, -1);
         pp_st_s16(0x80151CE8u + 2 /*Track812.selected_a*/, pp_ld_s16(0x80151CE8u + 6 /*Track812.selected_c*/));
         pp_st_s16(0x80151CE8u + 4 /*Track812.selected_b*/, pp_ld_s16(0x80151CE8u + 2 /*Track812.selected_a*/));

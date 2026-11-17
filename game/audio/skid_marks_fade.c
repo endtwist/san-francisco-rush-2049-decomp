@@ -14,6 +14,7 @@
  * ROM: 0x800B066C (508 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_skid_marks_fade(void);
 
@@ -43,14 +44,14 @@ void pp_skid_marks_fade(void)
                             pp_st_u8(p + 28 /*Voice.bytes*/ + 3 * 1u, (u8)(255 - amount));
                             if (pp_ld_u8(p + 28 /*Voice.bytes*/ + 3 * 1u) > 192)
                                 pp_st_u8(p + 28 /*Voice.bytes*/ + 3 * 1u, 192);
-                            pp_call_v(0x8008C074u, "iiiiiii", "poly_record_set", 7, pp_ai((u32)pp_ld_s32(p + 12 /*Voice.handle*/)), pp_ai(4), pp_ai(0), pp_ai(0), pp_ai(p + 28 /*Voice.bytes*/), pp_ai(0), pp_ai(0));
+                            poly_record_set(pp_ld_s32(p + 12 /*Voice.handle*/), 4, 0, 0, p + 28 /*Voice.bytes*/, 0, 0);
                             p = pp_ld_u32(p + 0 /*Voice.next*/);
                         }
                     else
                         {
                             next = pp_ld_u32(p + 0 /*Voice.next*/);
-                            pp_call_v(0x8008D0C0u, "i", "poly_record_free", 1, pp_ai((u32)pp_ld_s32(p + 12 /*Voice.handle*/)));
-                            pp_call_v(0x800AFA84u, "ii", "pool_node_remove", 2, pp_ai(0x80155220u), pp_ai(p));
+                            poly_record_free(pp_ld_s32(p + 12 /*Voice.handle*/));
+                            pool_node_remove(0x80155220u, p);
                             p = next;
                         }
                 }

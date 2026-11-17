@@ -8,6 +8,7 @@
  * ROM: 0x800ABBD0 (248 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_scene_node_world_pos(u32 arg0, s32 arg1);
 
@@ -20,13 +21,13 @@ void pp_scene_node_world_pos(u32 arg0, s32 arg1)
         pp_st_f32(out + 0 * 4u, pp_ld_f32(pp_ld_u32(e + (u32)arg1 * 68u + 8 /*.obj*/) + 36 * 1u));
         pp_st_f32(out + 1 * 4u, pp_ld_f32(pp_ld_u32(e + (u32)arg1 * 68u + 8 /*.obj*/) + 40 * 1u));
         pp_st_f32(out + 2 * 4u, pp_ld_f32(pp_ld_u32(e + (u32)arg1 * 68u + 8 /*.obj*/) + 44 * 1u));
-        idx = (s16)pp_call_i(0x800A7BF8u, "i", "scene_parent_find", 1, pp_ai((u32)(s16)arg1));
+        idx = (s16)scene_parent_find((s16)arg1);
         while (idx != -1)
             {
                 pp_st_f32(out + 0 * 4u, pp_ld_f32(out + 0 * 4u) + pp_ld_f32(pp_ld_u32(e + (u32)idx * 68u + 8 /*.obj*/) + 36 * 1u));
                 pp_st_f32(out + 1 * 4u, pp_ld_f32(out + 1 * 4u) + pp_ld_f32(pp_ld_u32(e + (u32)idx * 68u + 8 /*.obj*/) + 40 * 1u));
                 pp_st_f32(out + 2 * 4u, pp_ld_f32(out + 2 * 4u) + pp_ld_f32(pp_ld_u32(e + (u32)idx * 68u + 8 /*.obj*/) + 44 * 1u));
-                idx = (s16)pp_call_i(0x800A7BF8u, "i", "scene_parent_find", 1, pp_ai((u32)(s16)idx));
+                idx = (s16)scene_parent_find((s16)idx);
             }
     }
 }

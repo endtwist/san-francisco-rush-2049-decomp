@@ -10,6 +10,7 @@
  * ROM: 0x800FD238 (484 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_fe_screen_dispatch(void);
 
@@ -33,13 +34,13 @@ void pp_fe_screen_dispatch(void)
                 else
                     if (pp_ld_s32(0x801174B4u) & 8)
                         {
-                            pp_call_v(0x800FD024u, "", "attract_state_run", 0);
+                            attract_state_run();
                         }
                     else
                         if (pp_ld_s32(0x801174B4u) & 16)
                             {
                                 pp_st_s8(0x80140A04u, 0);
-                                pp_call_v(0x800965BCu, "i", "res_models_mirror_apply", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai(54), pp_ai((u32)(s8)-1))));
+                                res_models_mirror_apply(res_slot_find(54, (s8)-1));
                                 (s32)pp_call_i(0x80390418u, "", "fe_menu_screen", 0);
                             }
                         else
@@ -76,22 +77,22 @@ void pp_fe_screen_dispatch(void)
                                                     else
                                                         if (pp_ld_s32(0x801174B4u) & 512)
                                                             {
-                                                                (s32)pp_call_i(0x800DB1E0u, "", "options_menu_input", 0);
+                                                                options_menu_input();
                                                             }
                                                         else
                                                             if (pp_ld_s32(0x801174B4u) & 1024)
                                                                 {
-                                                                    pp_call_v(0x800D91A0u, "", "func_800D91A0", 0);
+                                                                    rom_fe_mainui_frame();
                                                                 }
                                                             else
                                                                 if (pp_ld_s32(0x801174B4u) & 2048)
                                                                     {
-                                                                        pp_call_v(0x800D7634u, "", "audio_options_input", 0);
+                                                                        audio_options_input();
                                                                     }
                                                                 else
                                                                     if (pp_ld_s32(0x801174B4u) & 4096)
                                                                         {
-                                                                            pp_call_v(0x800B8C14u, "", "video_options_screen", 0);
+                                                                            video_options_screen();
                                                                         }
                                                                     else
                                                                         if (pp_ld_s32(0x801174B4u) & 67108864)
@@ -104,8 +105,8 @@ void pp_fe_screen_dispatch(void)
                                                                                     (s32)pp_call_i(0x8039C910u, "", "func_8039c910", 0);
                                                                                 }
                                 }
-        pp_call_v(0x800FC9F8u, "", "screen_point_lists_scroll", 0);
-        pp_call_v(0x800C813Cu, "ii", "pak_note_scan", 2, pp_ai(0), pp_ai(0));
+        screen_point_lists_scroll();
+        pak_note_scan(0, 0);
     }
 }
 

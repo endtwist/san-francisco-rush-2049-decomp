@@ -10,6 +10,7 @@
  * ROM: 0x800A557C (456 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 f32 pp_tanf(f32 x);
 
@@ -26,12 +27,12 @@ f32 pp_tanf(f32 x)
             {
                 return 0.0f;
             }
-        y = pp_call_f(0x80002A64u, "fi", "modff", 2, pp_af(x * pp_ld_f32(0x80123B9Cu)), pp_ai(_fp + 4));
+        y = rom_modff(x * pp_ld_f32(0x80123B9Cu), _fp + 4);
         if (fabsf(y) >= 0.5f)
             {
                 pp_st_f32(_fp + 4, pp_ld_f32(_fp + 4) + (x < 0.0f ? -1.0f : 1.0f));
             }
-        f = pp_call_f(0x80002A64u, "fi", "modff", 2, pp_af(x), pp_ai(_fp + 0));
+        f = rom_modff(x, _fp + 0);
         xnum = ((pp_ld_f32(_fp + 0) - pp_ld_f32(_fp + 4) * pp_ld_f32(0x80123BA0u)) + f) - pp_ld_f32(_fp + 4) * pp_ld_f32(0x80123BA4u);
         f = xnum;
         if (fabsf(xnum) < pp_ld_f32(0x80123BA8u))

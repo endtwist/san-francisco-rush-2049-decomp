@@ -10,6 +10,7 @@
  * ROM: 0x80011D74 (492 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hw_voice_advance(u32 audio, u16 samples);
 
@@ -19,7 +20,7 @@ void pp_hw_voice_advance(u32 audio, u16 samples)
         f64 increment;
         f64 loop_end;
         increment = (f64)(pp_ld_u16(audio + 4 /*AudioState.rate*/) * samples) * 0.000244140625;
-        if (pp_ld_u32(audio + 56 /*AudioState.loop_length*/) != 0 && (pp_ld_u8(audio + 1 /*AudioState.held*/) != 0 || pp_ld_u32(audio + 60 /*AudioState.stop_loop*/) == 0) && pp_call_d(0x8001E688u, "d", "f64_trunc_u32", 1, pp_ad(pp_ld_f64(audio + 8 /*AudioState.position*/))) <= (f64)(pp_ld_u32(audio + 52 /*AudioState.loop_start*/) + pp_ld_u32(audio + 56 /*AudioState.loop_length*/)))
+        if (pp_ld_u32(audio + 56 /*AudioState.loop_length*/) != 0 && (pp_ld_u8(audio + 1 /*AudioState.held*/) != 0 || pp_ld_u32(audio + 60 /*AudioState.stop_loop*/) == 0) && f64_trunc_u32(pp_ld_f64(audio + 8 /*AudioState.position*/)) <= (f64)(pp_ld_u32(audio + 52 /*AudioState.loop_start*/) + pp_ld_u32(audio + 56 /*AudioState.loop_length*/)))
             {
                 loop_end = (f64)(pp_ld_u32(audio + 52 /*AudioState.loop_start*/) + pp_ld_u32(audio + 56 /*AudioState.loop_length*/));
                 if (pp_ld_f64(audio + 8 /*AudioState.position*/) + increment < loop_end)
@@ -29,7 +30,7 @@ void pp_hw_voice_advance(u32 audio, u16 samples)
                 else
                     {
                         increment = increment - (loop_end - pp_ld_f64(audio + 8 /*AudioState.position*/));
-                        increment = increment - pp_call_d(0x8001E688u, "d", "f64_trunc_u32", 1, pp_ad(increment / (f64)pp_ld_u32(audio + 56 /*AudioState.loop_length*/))) * (f64)pp_ld_u32(audio + 56 /*AudioState.loop_length*/);
+                        increment = increment - f64_trunc_u32(increment / (f64)pp_ld_u32(audio + 56 /*AudioState.loop_length*/)) * (f64)pp_ld_u32(audio + 56 /*AudioState.loop_length*/);
                         pp_st_f64(audio + 8 /*AudioState.position*/, (f64)pp_ld_u32(audio + 52 /*AudioState.loop_start*/) + increment);
                     }
             }

@@ -10,6 +10,7 @@
  * ROM: 0x800B0580 (152 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_poly_pool_reset(void);
 
@@ -21,8 +22,8 @@ void pp_poly_pool_reset(void)
         while (pp_ld_u32(0x80155220u + 16 /*Pool.head*/) != 0)
             {
                 n = pp_ld_u32(0x80155220u + 16 /*Pool.head*/);
-                pp_call_v(0x8008D0C0u, "i", "poly_record_free", 1, pp_ai(pp_ld_u32(n + 12 /*Node.data*/)));
-                pp_call_v(0x800AFA84u, "ii", "pool_node_remove", 2, pp_ai(0x80155220u), pp_ai(n));
+                poly_record_free(pp_ld_u32(n + 12 /*Node.data*/));
+                pool_node_remove(0x80155220u, n);
             }
         {
             pp_st_u32(0x80155220u + 12 /*Pool.mem*/, 0x80155B30u);
@@ -31,8 +32,8 @@ void pp_poly_pool_reset(void)
             pp_st_u8(0x80155220u + 0 /*Pool.flag*/, 1);
         }
         ;
-        pp_call_v(0x800B04D0u, "i", "pool_linked_list_init", 1, pp_ai(0x80155220u));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80155290u), pp_ai(0), pp_ai(2208));
+        pool_linked_list_init(0x80155220u);
+        rom_memset(0x80155290u, 0, 2208);
     }
 }
 

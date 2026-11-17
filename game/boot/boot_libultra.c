@@ -31,6 +31,7 @@
  * ROM: 0x8000C11C  __osTimerInterrupt
  */
 #include "boot.h"
+#include "rom_calls.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -48,21 +49,21 @@ void bl_si_create_access(void)
 {
     PP_FRAME_ROM(fp, 0x18); (void)fp;
     pp_st_u32(0x8002C4B0u, 1);
-    CV(0x80006A00u, "iii", "osCreateMesgQueue", 3, A(0x80037C98u), A(0x80037C90u), A(1));
-    CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x80037C98u), A(0), A(0));
+    rom_osCreateMesgQueue(0x80037C98u, 0x80037C90u, 1);
+    rom_osSendMesg(0x80037C98u, 0, 0);
 }
 /* __osSiGetAccess 0x8000E5B0 */
 void bl_si_get_access(void)
 {
     PP_FRAME_ROM(fp, 0x20);
-    if (pp_ld_u32(0x8002C4B0u) == 0) CV(0x8000E560u, "", "__osSiCreateAccessQueue", 0);
-    CI(0x80007270u, "iii", "osRecvMesg", 3, A(0x80037C98u), A(fp + 0x1C), A(1));
+    if (pp_ld_u32(0x8002C4B0u) == 0) __osSiCreateAccessQueue();
+    rom_osRecvMesg(0x80037C98u, fp + 0x1C, 1);
 }
 /* __osSiRelAccess 0x8000E5F4 */
 void bl_si_rel_access(void)
 {
     PP_FRAME_ROM(fp, 0x18); (void)fp;
-    CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x80037C98u), A(0), A(0));
+    rom_osSendMesg(0x80037C98u, 0, 0);
 }
 
 /* ---- controller packets ------------------------------------------------- */
@@ -118,25 +119,24 @@ s32 bl_cont_init(u32 mq, u32 bitp, u32 status)
     PP_FRAME_ROM(fp, 0x70);
     if (pp_ld_u32(0x8002C3B0u) != 0) return 0;
     pp_st_u32(0x8002C3B0u, 1);
-    u64 t = pp_call_l(0x800073B0u, "", "osGetTime", 0);
+    u64 t = rom_osGetTime();
     pp_st_u64(fp + 0x60, t);
     if (t < 0x0165A0BCull) {                   /* 500 ms of 46.875 MHz counts */
-        CV(0x80006A00u, "iii", "osCreateMesgQueue", 3, A(fp + 0x28), A(fp + 0x6C), A(1));
+        rom_osCreateMesgQueue(fp + 0x28, fp + 0x6C, 1);
         u64 d = 0x0165A0BCull - t;
-        pp_call_i(0x8000E3D0u, "iiiiiiii", "osSetTimer", 8, A(fp + 0x40), A(0), A((u32)(d >> 32)), A((u32)d),
-                  A(0), A(0), A(fp + 0x28), A(fp + 0x6C));
-        CI(0x80007270u, "iii", "osRecvMesg", 3, A(fp + 0x28), A(fp + 0x6C), A(1));
+        osSetTimer(fp + 0x40, 0, d >> 32, d, 0, 0, fp + 0x28, fp + 0x6C);
+        rom_osRecvMesg(fp + 0x28, fp + 0x6C, 1);
     }
     pp_st_u8(MAXCONT, 4);
-    CV(0x80009658u, "i", "__osPackRequestData", 1, A(0));
-    CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(1), A(PIFRAM));
-    CI(0x80007270u, "iii", "osRecvMesg", 3, A(mq), A(fp + 0x6C), A(1));
-    pp_st_s32(fp + 0x68, (s32)CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(0), A(PIFRAM)));
-    CI(0x80007270u, "iii", "osRecvMesg", 3, A(mq), A(fp + 0x6C), A(1));
-    CV(0x800095ACu, "ii", "__osContGetInitData", 2, A(bitp), A(status));
+    __osPackRequestData(0);
+    __osSiRawStartDma(1, PIFRAM);
+    rom_osRecvMesg(mq, fp + 0x6C, 1);
+    pp_st_s32(fp + 0x68, __osSiRawStartDma(0, PIFRAM));
+    rom_osRecvMesg(mq, fp + 0x6C, 1);
+    __osContGetInitData(bitp, status);
     pp_st_u8(LASTCMD, 0);
-    CV(0x8000E560u, "", "__osSiCreateAccessQueue", 0);
-    CV(0x80006A00u, "iii", "osCreateMesgQueue", 3, A(0x80037B08u), A(0x80037B20u), A(1));
+    __osSiCreateAccessQueue();
+    rom_osCreateMesgQueue(0x80037B08u, 0x80037B20u, 1);
     return pp_ld_s32(fp + 0x68);
 }
 
@@ -144,36 +144,36 @@ s32 bl_cont_init(u32 mq, u32 bitp, u32 status)
 s32 bl_cont_start_query(u32 mq)
 {
     PP_FRAME_ROM(fp, 0x20);
-    CV(0x8000E5B0u, "", "__osSiGetAccess", 0);
+    __osSiGetAccess();
     if (pp_ld_u8(LASTCMD) != 0) {
-        CV(0x80009658u, "i", "__osPackRequestData", 1, A(0));
-        CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(1), A(PIFRAM));
-        CI(0x80007270u, "iii", "osRecvMesg", 3, A(mq), A(0), A(1));
+        __osPackRequestData(0);
+        __osSiRawStartDma(1, PIFRAM);
+        rom_osRecvMesg(mq, 0, 1);
     }
-    pp_st_s32(fp + 0x1C, (s32)CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(0), A(PIFRAM)));
+    pp_st_s32(fp + 0x1C, __osSiRawStartDma(0, PIFRAM));
     pp_st_u8(LASTCMD, 0);
-    CV(0x8000E5F4u, "", "__osSiRelAccess", 0);
+    __osSiRelAccess();
     return pp_ld_s32(fp + 0x1C);
 }
 /* osContGetQuery 0x800097AC (status): the bitpattern goes to a dead local */
 void bl_cont_get_query(u32 status)
 {
     PP_FRAME_ROM(fp, 0x20);
-    CV(0x800095ACu, "ii", "__osContGetInitData", 2, A(fp + 0x1F), A(status));
+    __osContGetInitData(fp + 0x1F, status);
 }
 /* osContStartReadData 0x800097D0 (mq) */
 s32 bl_cont_start_read(u32 mq)
 {
     PP_FRAME_ROM(fp, 0x20);
-    CV(0x8000E5B0u, "", "__osSiGetAccess", 0);
+    __osSiGetAccess();
     if (pp_ld_u8(LASTCMD) != 1) {
-        CV(0x800098E0u, "", "__osPackReadData", 0);
-        CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(1), A(PIFRAM));
-        CI(0x80007270u, "iii", "osRecvMesg", 3, A(mq), A(0), A(1));
+        __osPackReadData();
+        __osSiRawStartDma(1, PIFRAM);
+        rom_osRecvMesg(mq, 0, 1);
     }
-    pp_st_s32(fp + 0x1C, (s32)CI(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, A(0), A(PIFRAM)));
+    pp_st_s32(fp + 0x1C, __osSiRawStartDma(0, PIFRAM));
     pp_st_u8(LASTCMD, 1);
-    CV(0x8000E5F4u, "", "__osSiRelAccess", 0);
+    __osSiRelAccess();
     return pp_ld_s32(fp + 0x1C);
 }
 /* osContGetReadData 0x80009854 (OSContPad *pad): {u16 button; s8 x, y; u8 errno} */
@@ -196,19 +196,19 @@ void bl_cont_get_read(u32 pad)
 void bl_set_timer_intr(u64 v)
 {
     PP_FRAME_ROM(fp, 0x28);
-    pp_st_u32(fp + 0x1C, CI(0x8000C4B0u, "", "__osDisableInt", 0));
-    pp_st_u32(TIMERCNT, CI(0x8000C970u, "", "osGetCount", 0));
+    pp_st_u32(fp + 0x1C, __osDisableInt());
+    pp_st_u32(TIMERCNT, rom_osGetCount());
     u64 c = pp_ld_u32(TIMERCNT) + v;
     pp_st_u64(fp + 0x20, c);
-    CV(0x8000FB90u, "i", "__osSetCompare", 1, A((u32)c));
-    CV(0x8000C520u, "i", "__osRestoreInt", 1, A(pp_ld_u32(fp + 0x1C)));
+    __osSetCompare(c);
+    __osRestoreInt(pp_ld_u32(fp + 0x1C));
 }
 
 /* __osInsertTimer 0x8000C308 (t) -> the timer's value relative to its predecessor */
 u64 bl_insert_timer(u32 t)
 {
     PP_FRAME_ROM(fp, 0x38);
-    pp_st_u32(fp + 0x24, CI(0x8000C4B0u, "", "__osDisableInt", 0));
+    pp_st_u32(fp + 0x24, __osDisableInt());
     u32 head = pp_ld_u32(TIMERLIST);
     u32 it = pp_ld_u32(head);
     u64 tim = pp_ld_u64(t + 0x10);
@@ -224,7 +224,7 @@ u64 bl_insert_timer(u32 t)
     pp_st_u32(t + 4, pp_ld_u32(it + 4));
     pp_st_u32(pp_ld_u32(it + 4), t);
     pp_st_u32(it + 4, t);
-    CV(0x8000C520u, "i", "__osRestoreInt", 1, A(pp_ld_u32(fp + 0x24)));
+    __osRestoreInt(pp_ld_u32(fp + 0x24));
     return tim;
 }
 
@@ -239,10 +239,10 @@ s32 bl_set_timer(u32 t, u64 countdown, u64 interval, u32 mq, u32 msg)
     else pp_st_u64(t + 0x10, interval);
     pp_st_u32(t + 0x18, mq);
     pp_st_u32(t + 0x1C, msg);
-    u64 v = pp_call_l(0x8000C308u, "i", "__osInsertTimer", 1, A(t));
+    u64 v = __osInsertTimer(t);
     pp_st_u64(fp + 0x18, v);
     if (pp_ld_u32(pp_ld_u32(TIMERLIST)) == t)
-        CV(0x8000C294u, "ii", "__osSetTimerIntr", 2, A((u32)(v >> 32)), A((u32)v));
+        __osSetTimerIntr(v >> 32, v);
     return 0;
 }
 
@@ -256,11 +256,11 @@ void bl_timer_interrupt(void)
         u32 t = pp_ld_u32(pp_ld_u32(TIMERLIST));
         pp_st_u32(fp + 0x24, t);
         if (t == pp_ld_u32(TIMERLIST)) {
-            CV(0x8000FB90u, "i", "__osSetCompare", 1, A(0));
+            __osSetCompare(0);
             pp_st_u32(TIMERCNT, 0);
             return;
         }
-        u32 count = CI(0x8000C970u, "", "osGetCount", 0);
+        u32 count = rom_osGetCount();
         pp_st_u32(fp + 0x20, count);
         u32 elapsed = count - pp_ld_u32(TIMERCNT);
         pp_st_u32(fp + 0x1C, elapsed);
@@ -268,7 +268,7 @@ void bl_timer_interrupt(void)
         if (elapsed < pp_ld_u64(t + 0x10)) {
             pp_st_u64(t + 0x10, pp_ld_u64(t + 0x10) - elapsed);
             u64 v = pp_ld_u64(t + 0x10);
-            CV(0x8000C294u, "ii", "__osSetTimerIntr", 2, A((u32)(v >> 32)), A((u32)v));
+            __osSetTimerIntr(v >> 32, v);
             return;
         }
         pp_st_u32(pp_ld_u32(t + 4), pp_ld_u32(t));
@@ -276,10 +276,10 @@ void bl_timer_interrupt(void)
         pp_st_u32(t, 0);
         pp_st_u32(t + 4, 0);
         if (pp_ld_u32(t + 0x18) != 0)
-            CI(0x800075E0u, "iii", "osSendMesg", 3, A(pp_ld_u32(t + 0x18)), A(pp_ld_u32(t + 0x1C)), A(0));
+            rom_osSendMesg(pp_ld_u32(t + 0x18), pp_ld_u32(t + 0x1C), 0);
         if (pp_ld_u64(t + 8) != 0) {
             pp_st_u64(t + 0x10, pp_ld_u64(t + 8));
-            pp_call_l(0x8000C308u, "i", "__osInsertTimer", 1, A(t));
+            __osInsertTimer(t);
         }
     }
 }

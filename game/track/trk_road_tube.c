@@ -9,6 +9,7 @@
  * ROM: 0x800AD128 (928 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out);
 void pp_trk_road_tube(s32 arg0, u16 idx, u32 position, u32 outPosition, u32 outMatrix, f32 threshold);
@@ -74,7 +75,7 @@ void pp_trk_road_tube(s32 arg0, u16 idx, u32 position, u32 outPosition, u32 outM
         y = pp_ld_f32(_fp + 0 + 1 * 4u);
         if (pp_ld_f32(outMatrix + 1 * 12u + 1 * 4u) < 0.0f)
             {
-                pp_call_v(0x800AD090u, "ffi", "trk_rot01", 3, pp_af(0.0f), pp_af(-1.0f), pp_ai(outMatrix));
+                trk_rot01(0.0f, -1.0f, outMatrix);
                 x = -x;
                 y = (height - y) + 5.0f;
             }
@@ -96,7 +97,7 @@ void pp_trk_road_tube(s32 arg0, u16 idx, u32 position, u32 outPosition, u32 outM
                     if (0.0f < y)
                         {
                             pp_st_f32(outPosition + 1 * 4u, height - y);
-                            pp_call_v(0x800AD090u, "ffi", "trk_rot01", 3, pp_af(0.0f), pp_af(-1.0f), pp_ai(outMatrix));
+                            trk_rot01(0.0f, -1.0f, outMatrix);
                         }
                     else
                         {
@@ -118,18 +119,18 @@ void pp_trk_road_tube(s32 arg0, u16 idx, u32 position, u32 outPosition, u32 outM
                 if (fabsf(height) > 1.0f)
                     {
                         z = sqrtf(height * height + pp_ld_f32(r0 + 96 /*.skew1*/) * pp_ld_f32(r0 + 96 /*.skew1*/));
-                        pp_call_v(0x800ACFF8u, "ffi", "trk_rot12", 3, pp_af(-height / z), pp_af(pp_ld_f32(r0 + 96 /*.skew1*/) / z), pp_ai(outMatrix));
+                        trk_rot12(-height / z, pp_ld_f32(r0 + 96 /*.skew1*/) / z, outMatrix);
                     }
-                pp_call_v(0x800AD090u, "ffi", "trk_rot01", 3, pp_af(-x / dist), pp_af(-y / dist), pp_ai(outMatrix));
+                trk_rot01(-x / dist, -y / dist, outMatrix);
                 if (fabsf(width) > 1.0f)
                     {
                         width = (fabsf(x) * width) / dist;
                         len = sqrtf(width * width + pp_ld_f32(r0 + 96 /*.skew1*/) * pp_ld_f32(r0 + 96 /*.skew1*/));
-                        pp_call_v(0x800ACFF8u, "ffi", "trk_rot12", 3, pp_af(-width / len), pp_af(pp_ld_f32(r0 + 96 /*.skew1*/) / len), pp_ai(outMatrix));
+                        trk_rot12(-width / len, pp_ld_f32(r0 + 96 /*.skew1*/) / len, outMatrix);
                     }
                 if (fabsf(height) > 1.0f)
                     {
-                        pp_call_v(0x800ACFF8u, "ffi", "trk_rot12", 3, pp_af(height / z), pp_af(pp_ld_f32(r0 + 96 /*.skew1*/) / z), pp_ai(outMatrix));
+                        trk_rot12(height / z, pp_ld_f32(r0 + 96 /*.skew1*/) / z, outMatrix);
                     }
             }
     }

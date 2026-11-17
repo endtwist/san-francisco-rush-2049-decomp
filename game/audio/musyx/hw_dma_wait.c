@@ -8,6 +8,7 @@
  * ROM: 0x80011CD8 (76 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hw_dma_wait(void);
 
@@ -16,9 +17,9 @@ void pp_hw_dma_wait(void)
     {
         if (pp_ld_u8(0x800382CCu) != 0)
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x800382B0u), pp_ai(0), pp_ai(1));
+                rom_osRecvMesg(0x800382B0u, 0, 1);
                 pp_st_u8(0x800382CCu, 0);
-                pp_call_v(0x80010110u, "", "osYieldThread", 0);
+                osYieldThread();
             }
     }
 }

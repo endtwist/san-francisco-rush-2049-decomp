@@ -11,6 +11,7 @@
  */
 #include "runtime/pp_rt.h"
 #include <string.h>
+#include "rom_calls.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -20,19 +21,19 @@
 
 static u32 lock(u32 font)
 {
-    CI(0x80007270u, "iii", "osRecvMesg", 3, A(MESGQ), A(0), A(1));
-    u32 v = CI(0x800B4200u, "i", "text_font_set", 1, A(font));
-    CI(0x800075E0u, "iii", "osSendMesg", 3, A(MESGQ), A(0), A(0));
+    rom_osRecvMesg(MESGQ, 0, 1);
+    u32 v = text_font_set(font);
+    rom_osSendMesg(MESGQ, 0, 0);
     return v;
 }
 static void bgbox(u32 x, u32 w, u32 col, u32 y, u32 h)
 {
-    CV(0x80100D5Cu, "iiiii", "results_cell_box_draw", 5, A(x), A(w), A(col), A(y), A(h));
+    results_cell_box_draw(x, w, col, y, h);
 }
-static u32 width(u32 s) { return CI(0x800B3FA4u, "ii", "text_width", 2, A(s), A(0xFFFFFFFFu)); }
-static s32 line_h(void) { return (s32)CI(0x800B3F50u, "", "text_line_height", 0); }
-static void colour(u32 c) { CV(0x800B74A0u, "i", "text_color_set", 1, A(c)); }
-static void text(s32 x, s32 y, u32 s) { CV(0x800B71D4u, "iii", "text_draw", 3, A((u32)(s32)(s16)x), A((u32)(s32)(s16)y), A(s)); }
+static u32 width(u32 s) { return text_width(s, 0xFFFFFFFFu); }
+static s32 line_h(void) { return text_line_height(); }
+static void colour(u32 c) { text_color_set(c); }
+static void text(s32 x, s32 y, u32 s) { text_draw((s32)(s16)x, (s32)(s16)y, s); }
 /* centred on x: x - (u32)width >> 1 */
 static void ctext(s32 x, s32 y, u32 s)
 {
@@ -88,7 +89,7 @@ void kills_table_draw(void)
             }
         }
     }
-    CV(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     pp_st_u32(0x80118E20u, 1);
     pp_st_u32(0x80118E24u, 1);
     lock(0xB);
@@ -107,7 +108,7 @@ void kills_table_draw(void)
                     s32 x = 0xA0 - (s32)((u32)C * 60u) / 2;
                     colour(pp_ld_u32(0x801146ACu + 4u * (u32)team));
                     s3 = pp_ld_u32(pp_ld_u32(rec - 4)) + 0x14;
-                    CV(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, A(fp + 0xD0), A(s3), A(0x3C));
+                    text_ellipsize_to_width(fp + 0xD0, s3, 0x3C);
                     text(x + c * 60 + 0x1E, y + 8, fp + 0xD0);
                     continue;
                 }
@@ -121,7 +122,7 @@ void kills_table_draw(void)
                         s32 x = 0xA0 - (s32)((u32)C * 60u) / 2;
                         colour(pp_ld_u32(0x801146ACu + 4u * (u32)team));
                         s3 = pp_ld_u32(pp_ld_u32(rec - 0x50)) + 0x14;
-                        CV(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, A(fp + 0x40), A(s3), A(0x3C));
+                        text_ellipsize_to_width(fp + 0x40, s3, 0x3C);
                         text(x + 0x1E, y + 8, fp + 0x40);
                         continue;
                     }
@@ -141,7 +142,7 @@ void kills_table_draw(void)
             }
         }
     }
-    CV(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    text_depth_set(-1.0f);
     pp_st_u32(0x80118E24u, 3);
     pp_st_u32(0x80118E20u, 0);
 }
@@ -214,8 +215,7 @@ void unlocks_msg_draw(void)
             u32 v1 = 48u * (u32)(s32)pp_ld_s16(0x80151AD0u) + t0 + 0x801148E8u;
             s32 x0 = pp_ld_s16(v1 - 0x30), w = pp_ld_s16(v1 - 0x2C);
             u32 hk = (u32)h2 * (u32)k;
-            CV(0x800B39BCu, "iiiii", "ui_box_move", 5, A(pp_ld_u32(t1)), A((u32)x0), A((u32)(y - 4)), A((u32)(w + x0)),
-               A(hk + (u32)y + 4));
+            ui_box_move(pp_ld_u32(t1), x0, y - 4, w + x0, hk + (u32)y + 4);
         }
         colour(1);
         s32 cx = (s16)x;
@@ -272,7 +272,7 @@ static void gs_box(s32 lines, u32 str)
         h = line_h();
     }
     s32 hh = (s16)(u32)(h * lines);
-    CV(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, A(0xA0), A(0x6E), A(0x82), A((u32)hh), A(0xFFFFFFFFu), A(0), A(str));
+    text_draw_wrapped(0xA0, 0x6E, 0x82, hh, 0xFFFFFFFFu, 0, str);
     pp_st_u32(0x80118E20u, 0);
     pp_st_u32(0x80118E24u, 3);
 }
@@ -397,7 +397,7 @@ u32 pak_ghost_entry_add(u32 entry)
         if (entry == pp_ld_u32(r + 8)) return 0;
         n = pp_ld_u32(r);
     }
-    CV(0x800A2990u, "iii", "pak_note_load", 3, A(entry), A(0), A(pp_ld_u32(pp_ld_u32(entry) + 0x40)));
+    pak_note_load(entry, 0, pp_ld_u32(pp_ld_u32(entry) + 0x40));
     u32 e = pp_ld_u32(entry);
     if (pp_ld_u32(e + 0x48) == 0) return 0;
     u32 c = pp_ld_u8(e + 0x10), f = pp_ld_u8(e + 0x11);
@@ -413,14 +413,14 @@ u32 pak_ghost_entry_add(u32 entry)
     pp_st_u32(fp + 4, 0);
     /* 0x800C7818: handle in fp, repair flag in this frame's outgoing word sp+4 (IPA map `800C7818 fp,sp+4`); passed as
      * the callee's second argument so a C port gets it too */
-    u32 v = CI(0x800C7818u, "ii", "pak_note_check_repair", 2, A(S), A(pp_ld_u32(fp + 4)));
+    u32 v = pak_note_check_repair(S, pp_ld_u32(fp + 4));
     R = pp_ld_u32(fp + 0x18);
     S = pp_ld_u32(fp + 0x1C);
     if (v != 0) {
         pp_st_u32(fp + 4, 1);
         pp_st_u32(fp + 0x18, R);
         pp_st_u32(fp + 0x1C, S);
-        v = CI(0x800C7818u, "ii", "pak_note_check_repair", 2, A(S), A(pp_ld_u32(fp + 4)));
+        v = pak_note_check_repair(S, pp_ld_u32(fp + 4));
         R = pp_ld_u32(fp + 0x18);
         S = pp_ld_u32(fp + 0x1C);
         if (v == 0) return 0;
@@ -432,22 +432,22 @@ u32 pak_ghost_entry_add(u32 entry)
     u32 node;
     if (pp_ld_s8(0x80117428u) == 0 && pp_ld_u32(L + 8) == 0) {
         for (u32 i = 0; i != 0x15; i++)
-            pp_st_u8(0x80146108u + i, (u8)CI(0x800B4B94u, "ii", "profile_option_get", 2, A(S), A(i & 0xFF)));
+            pp_st_u8(0x80146108u + i, (u8)profile_option_get(S, i & 0xFF));
         pp_st_u8(0x80146119u, 1);
-        u32 o = CI(0x800B4B94u, "ii", "profile_option_get", 2, A(S), A(0x10));
+        u32 o = profile_option_get(S, 0x10);
         pp_st_u8(0x80146118u, (u8)o);
         pp_st_u16(0x8013FEC8u, (u16)o);
-        CV(0x800A510Cu, "", "lang_update", 0);
-        CV(0x80001F2Cu, "ii", "update_viewport", 2, A((u32)(s32)pp_ld_s8(0x8014611Bu)), A((u32)(s32)pp_ld_s8(0x8014611Cu)));
+        lang_update();
+        update_viewport((s32)pp_ld_s8(0x8014611Bu), (s32)pp_ld_s8(0x8014611Cu));
     }
     node = pp_ld_u32(L + 8);
     while (node != 0) {
-        if ((s32)CI(0x8008AD04u, "ii", "strcmp", 2, A(pp_ld_u32(node) + 0x14), A(name)) > 0) break;
+        if (rom_strcmp(pp_ld_u32(node) + 0x14, name) > 0) break;
         node = pp_ld_u32(pp_ld_u32(node));
     }
-    CV(0x80091FBCu, "iii", "list_insert_before", 3, A(L), A(S), A(node));
-    CV(0x800C734Cu, "i", "records_merge_player", 1, A(S));
-    CV(0x800C7308u, "i", "pak_note_image_release", 1, A(S));
+    list_insert_before(L, S, node);
+    records_merge_player(S);
+    pak_note_image_release(S);
     return S;
 }
 

@@ -6,6 +6,7 @@
  * ROM: 0x80100D30 (44 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_callback_init(u32 arg0);
 
@@ -14,7 +15,7 @@ s32 pp_callback_init(u32 arg0)
 {
     {
         pp_st_u32(arg0 + 4 * 1u, 0x801146FCu);
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+        UpdateBlit(arg0);
         return 1;
     }
 }

@@ -9,6 +9,7 @@
  * ROM: 0x80017040 (200 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_dataGetFX(u16 key);
 
@@ -20,7 +21,7 @@ u32 pp_dataGetFX(u16 key)
         pp_st_u16(0x800426A0u, key);
         for (i = 0; i < pp_ld_s32(0x80042228u); i++)
             {
-                entry = pp_call_i(0x8001E864u, "iiiii", "sndBSearch", 5, pp_ai(0x800426A0u), pp_ai(pp_ld_u32(0x80042230u + (u32)i * 8u + 4 /*LookupBank.entries*/)), pp_ai((u32)(s32)pp_ld_u16(0x80042230u + (u32)i * 8u + 2 /*LookupBank.count*/)), pp_ai(12), pp_ai(0x80017018u));
+                entry = sndBSearch(0x800426A0u, pp_ld_u32(0x80042230u + (u32)i * 8u + 4 /*LookupBank.entries*/), (s32)pp_ld_u16(0x80042230u + (u32)i * 8u + 2 /*LookupBank.count*/), 12, 0x80017018u);
                 if (entry != 0)
                     {
                         return entry;

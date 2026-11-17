@@ -19,6 +19,7 @@
  * ROM: 0x800B200C (980 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_resource_set_object(s16 index, u16 object);
 void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
@@ -43,7 +44,7 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
             {
                 if (pp_ld_u32(0x80152818u + (u32)player * 952u + 232 /*Model952.flags*/) & 16)
                     {
-                        pp_call_v(0x8000BD90u, "i", "osStopThread", 1, pp_ai(0x80034840u));
+                        osStopThread(0x80034840u);
                         if (pp_ld_u8(0x80153E88u + (u32)player * 8u + 7 /*Config8.mode*/) != 6 || pp_ld_s8(0x80146180u + (u32)player * 1u) == 0)
                             mask = ~16;
                         else
@@ -53,14 +54,14 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
                                 mask = -1;
                         pp_st_u32(0x8014A250u + (u32)player * 2056u + 2004 /*Vehicle2056.flags*/, pp_ld_u32(0x8014A250u + (u32)player * 2056u + 2004 /*Vehicle2056.flags*/) & (u32)mask);
                         pp_st_u32(0x80152818u + (u32)player * 952u + 232 /*Model952.flags*/, pp_ld_u32(0x80152818u + (u32)player * 952u + 232 /*Model952.flags*/) & (u32)mask);
-                        pp_call_v(0x80007080u, "i", "osStartThread", 1, pp_ai(0x80034840u));
+                        osStartThread(0x80034840u);
                     }
             }
         model = 0x80152818u + (u32)player * 952u;
         if (model)
             {
             }
-        color = (u16)pp_call_i(0x80092B80u, "ii", "car_model_texture_get", 2, pp_ai((u32)player), pp_ai(mode));
+        color = (u16)car_model_texture_get(player, mode);
         slot = 0x80139320u + (u32)player * 64u;
         pp_resource_set_object((s16)pp_ld_s32(slot + 0 /*Slot64.root*/), color);
         pp_st_s32(model + 244 /*Model952.model*/, pp_ld_s32(slot + 0 /*Slot64.root*/));
@@ -69,33 +70,33 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
             pp_resource_set_object((s16)pp_ld_s32(0x80139320u + (u32)player * 64u + 28 /*Slot64.wheels*/ + (u32)i * 4u), pp_ld_u16(0x801428F8u));
         if (pp_ld_s8(0x80156994u) || pp_ld_s8(0x8014978Cu) >= 6)
             {
-                pp_call_v(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)(s16)pp_ld_s32(slot + 28 /*Slot64.wheels*/ + 0 * 4u)), pp_ai(pp_ld_u32(0x80143F74u + (u32)pp_ld_s8(0x8014A250u + (u32)player * 2056u + 15 /*Vehicle2056.type*/) * 4u)), pp_ai((u32)-1));
+                scene_node_tex_set((s16)pp_ld_s32(slot + 28 /*Slot64.wheels*/ + 0 * 4u), pp_ld_u32(0x80143F74u + (u32)pp_ld_s8(0x8014A250u + (u32)player * 2056u + 15 /*Vehicle2056.type*/) * 4u), -1);
             }
         else
             {
-                pp_call_v(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)(s16)pp_ld_s32(slot + 28 /*Slot64.wheels*/ + 0 * 4u)), pp_ai(pp_ld_u32(0x80143F74u + 13 * 4u)), pp_ai((u32)-1));
+                scene_node_tex_set((s16)pp_ld_s32(slot + 28 /*Slot64.wheels*/ + 0 * 4u), pp_ld_u32(0x80143F74u + 13 * 4u), -1);
             }
-        pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s32(slot + 0 /*Slot64.root*/)), pp_ai(1), pp_ai(15));
+        scene_node_show(pp_ld_s32(slot + 0 /*Slot64.root*/), 1, 15);
         if (pp_ld_s8(model + 861 /*Model952.selection*/) != 1)
-            pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(slot + 16 /*Slot64.body*/)), pp_ai(1), pp_ai(15));
+            scene_node_hide(pp_ld_s32(slot + 16 /*Slot64.body*/), 1, 15);
         if (apply)
             {
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(slot + 44 /*Slot64.extras*/ + 0 * 4u)), pp_ai(1), pp_ai(15));
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(slot + 44 /*Slot64.extras*/ + 1 * 4u)), pp_ai(1), pp_ai(15));
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(slot + 44 /*Slot64.extras*/ + 2 * 4u)), pp_ai(1), pp_ai(15));
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(slot + 44 /*Slot64.extras*/ + 3 * 4u)), pp_ai(1), pp_ai(15));
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(slot + 44 /*Slot64.extras*/ + 4 * 4u)), pp_ai(1), pp_ai(15));
+                scene_node_hide(pp_ld_s32(slot + 44 /*Slot64.extras*/ + 0 * 4u), 1, 15);
+                scene_node_hide(pp_ld_s32(slot + 44 /*Slot64.extras*/ + 1 * 4u), 1, 15);
+                scene_node_hide(pp_ld_s32(slot + 44 /*Slot64.extras*/ + 2 * 4u), 1, 15);
+                scene_node_hide(pp_ld_s32(slot + 44 /*Slot64.extras*/ + 3 * 4u), 1, 15);
+                scene_node_hide(pp_ld_s32(slot + 44 /*Slot64.extras*/ + 4 * 4u), 1, 15);
                 if (mode == 13 || pp_ld_s8(model + 861 /*Model952.selection*/) < 2)
                     {
                         for (i = 0; i < 4; i++)
-                            pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(0x80139320u + (u32)player * 64u + 28 /*Slot64.wheels*/ + (u32)i * 4u)), pp_ai(1), pp_ai(15));
+                            scene_node_hide(pp_ld_s32(0x80139320u + (u32)player * 64u + 28 /*Slot64.wheels*/ + (u32)i * 4u), 1, 15);
                         if (mode == 13)
                             {
-                                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(slot + 16 /*Slot64.body*/)), pp_ai(1), pp_ai(15));
-                                pp_call_v(0x8000BD90u, "i", "osStopThread", 1, pp_ai(0x80034840u));
+                                scene_node_hide(pp_ld_s32(slot + 16 /*Slot64.body*/), 1, 15);
+                                osStopThread(0x80034840u);
                                 pp_st_u32(0x8014A250u + (u32)player * 2056u + 2004 /*Vehicle2056.flags*/, pp_ld_u32(0x8014A250u + (u32)player * 2056u + 2004 /*Vehicle2056.flags*/) | 16);
                                 pp_st_u32(model + 232 /*Model952.flags*/, pp_ld_u32(model + 232 /*Model952.flags*/) | 16);
-                                pp_call_v(0x80007080u, "i", "osStartThread", 1, pp_ai(0x80034840u));
+                                osStartThread(0x80034840u);
                             }
                     }
             }

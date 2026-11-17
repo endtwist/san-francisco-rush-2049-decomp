@@ -12,6 +12,7 @@
  * ROM: 0x800CD798 (340 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_profile_coins_commit(u32 handle, u8 mode);
 
@@ -26,22 +27,22 @@ void pp_profile_coins_commit(u32 handle, u8 mode)
                 if (mode >= 19)
                     mode = (u8)(mode - 19);
                 record = data + (u32)(mode * 96) * 1u;
-                pp_st_u32(record + 140 * 1u, pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai(record + 144 * 1u), pp_ai(92)));
+                pp_st_u32(record + 140 * 1u, pak_block_checksum(record + 144 * 1u, 92));
                 hash = record + 140 * 1u;
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(hash), pp_ai(1));
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(hash + 92 * 1u), pp_ai(2));
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), hash, 1);
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), hash + 92 * 1u, 2);
                 hash = record + 716 * 1u;
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(hash), pp_ai(1));
-                pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(hash + 92 * 1u), pp_ai(2));
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), hash, 1);
+                pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), hash + 92 * 1u, 2);
             }
         else
             if (mode >= 14 && mode < 18)
                 {
                     record = data + (u32)(mode * 64) * 1u;
-                    pp_st_u32(record + 396 * 1u, pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai(record + 400 * 1u), pp_ai(60)));
+                    pp_st_u32(record + 396 * 1u, pak_block_checksum(record + 400 * 1u, 60));
                     hash = record + 396 * 1u;
-                    pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(hash), pp_ai(1));
-                    pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(hash + 60 * 1u), pp_ai(2));
+                    pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), hash, 1);
+                    pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), hash + 60 * 1u, 2);
                 }
     }
 }

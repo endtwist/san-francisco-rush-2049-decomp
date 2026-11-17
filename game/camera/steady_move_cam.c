@@ -8,6 +8,7 @@
  * ROM: 0x800E95DC (1684 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
 void pp_steady_move_cam(s16 mode, u32 car, u32 pos, s32 uvs);
@@ -43,7 +44,7 @@ void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
                         pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u));
                     }
                 else
-                    pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 0), pp_ai(_fp + 24), pp_ai(car + 44 /*Cr.m*/));
+                    vec3_mul_mat3(_fp + 0, _fp + 24, car + 44 /*Cr.m*/);
                 pp_st_f32(_fp + 24 + 1 * 4u, fabsf(pp_ld_f32(_fp + 24 + 1 * 4u)));
             }
         if (magvel > (f32)1)
@@ -53,7 +54,7 @@ void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
                         pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(car + 172 /*Cr.f_ac*/));
                         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(car + 168 /*Cr.f_a8*/));
                         pp_st_f32(_fp + 0 + 2 * 4u, 0.0f);
-                        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_ai(car + 44 /*Cr.m*/));
+                        vec3_mul_mat3(_fp + 0, _fp + 12, car + 44 /*Cr.m*/);
                         pp_st_f32(_fp + 12 + 0 * 4u, -pp_ld_f32(_fp + 12 + 0 * 4u));
                         pp_st_f32(_fp + 12 + 2 * 4u, -pp_ld_f32(_fp + 12 + 2 * 4u));
                     }
@@ -64,9 +65,9 @@ void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
                         pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(car + 28 /*Cr.vz*/));
                         if (ab < (f32)0)
                             pp_st_f32(_fp + 12 + 1 * 4u, -pp_ld_f32(_fp + 12 + 1 * 4u));
-                        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 12), pp_ai(_fp + 0), pp_ai(car + 44 /*Cr.m*/));
+                        mat3_mul_vec3(_fp + 12, _fp + 0, car + 44 /*Cr.m*/);
                         pp_st_f32(_fp + 0 + 2 * 4u, fabsf(pp_ld_f32(_fp + 0 + 2 * 4u)));
-                        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_ai(car + 44 /*Cr.m*/));
+                        vec3_mul_mat3(_fp + 0, _fp + 12, car + 44 /*Cr.m*/);
                         pp_st_f32(_fp + 12 + 0 * 4u, -pp_ld_f32(_fp + 12 + 0 * 4u));
                         pp_st_f32(_fp + 12 + 2 * 4u, -pp_ld_f32(_fp + 12 + 2 * 4u));
                     }
@@ -86,7 +87,7 @@ void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
                 B = (b * AB) / ab;
                 pp_st_f32(_fp + 12 + 1 * 4u, fabsf(B - pp_ld_f32(_fp + 12 + 1 * 4u)));
                 if (magvel < 1.0e2f)
-                    pp_call_v(0x800CFDECu, "iiifffi", "interpolate", 7, pp_ai(_fp + 24), pp_ai(_fp + 12), pp_ai(3), pp_af((f32)1), pp_af(1.0e2f), pp_af(magvel), pp_ai(_fp + 12));
+                    interpolate(_fp + 24, _fp + 12, 3, (f32)1, 1.0e2f, magvel, _fp + 12);
             }
         else
             {
@@ -131,7 +132,7 @@ void pp_steady_move_cam(s16 mode, u32 car, u32 pos, s32 uvs)
                 pp_st_f32(pos + 0 * 4u, pp_ld_f32(pos + 0 * 4u) - pp_ld_f32(_fp + 48 + 0 * 4u));
                 pp_st_f32(pos + 1 * 4u, pp_ld_f32(pos + 1 * 4u) - pp_ld_f32(_fp + 48 + 1 * 4u));
                 pp_st_f32(pos + 2 * 4u, pp_ld_f32(pos + 2 * 4u) - pp_ld_f32(_fp + 48 + 2 * 4u));
-                pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(pos), pp_ai(0x80150B70u + (u32)pl * 152u + 96 /*Fx.n60*/));
+                LookInDir(pos, 0x80150B70u + (u32)pl * 152u + 96 /*Fx.n60*/);
                 pp_st_s16(0x8012E6C8u + (u32)pl * 2u, 0);
                 pp_st_f32(0x8012E6E8u + (u32)pl * 4u, 0.0f);
                 return;
@@ -172,12 +173,12 @@ void pp_steady_move_cam(s16 mode, u32 car, u32 pos, s32 uvs)
                 pp_st_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/, pp_ld_f32(_fp + 0 + (u32)pl * 12u + 8 /*V3.z*/) * (pp_ld_f32(0x8012E6E8u + (u32)pl * 4u) / pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u)));
                 break;
                 case 2:
-                    pp_call_v(0x800E9234u, "i", "init_view3", 1, pp_ai(car));
+                    init_view3(car);
                 if (!(pp_ld_s32(0x801174B4u) & 8))
                     {
                         s32 v;
                         if (pp_ld_s32(pp_ld_u32(pp_ld_u32(pp_ld_u32(car + 896 /*Cr.q*/) + 72 /*Q.h*/) + 0 * 4u) + 44 /*HN.f2c*/) != 0)
-                            v = (u8)pp_call_i(0x800CDE38u, "i", "profile_view_get", 1, pp_ai(pp_ld_u32(pp_ld_u32(car + 896 /*Cr.q*/) + 72 /*Q.h*/)));
+                            v = (u8)profile_view_get(pp_ld_u32(pp_ld_u32(car + 896 /*Cr.q*/) + 72 /*Q.h*/));
                         else
                             v = 2;
                         pp_st_s8(car + 861 /*Cr.mode*/, (s8)v);
@@ -200,7 +201,7 @@ void pp_steady_move_cam(s16 mode, u32 car, u32 pos, s32 uvs)
                 pp_st_f32(_fp + 48 + 1 * 4u, pp_ld_f32(_fp + 60 + 1 * 4u) - pp_ld_f32(pos + 1 * 4u));
                 pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(_fp + 60 + 2 * 4u) - pp_ld_f32(pos + 2 * 4u));
                 pp_st_f32(0x80152720u + (u32)pl * 4u, (f32)0);
-                pp_call_v(0x800E8D50u, "iiii", "cam_view_follow", 4, pp_ai(car), pp_ai((u32)(s32)pos), pp_ai((u32)uvs), pp_ai(_fp + 48));
+                cam_view_follow(car, (s32)pos, uvs, _fp + 48);
                 pp_st_f32(0x80150B70u + (u32)pl * 152u + 132 /*Fx.v84*/ + 1 * 4u, pp_ld_f32(0x80150B70u + (u32)pl * 152u + 132 /*Fx.v84*/ + 1 * 4u) + 4.0f);
                 pp_st_f32(0x8012E6E8u + (u32)pl * 4u, pp_ld_f32(0x8012E6E8u + (u32)pl * 4u) + pp_ld_f32(0x8002EB94u));
                 if (pp_ld_f32(0x801108C8u + (u32)pp_ld_s16(0x8012E6C8u + (u32)pl * 2u) * 4u) <= pp_ld_f32(0x8012E6E8u + (u32)pl * 4u))

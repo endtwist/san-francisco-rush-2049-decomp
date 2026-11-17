@@ -7,6 +7,7 @@
  * ROM: 0x800EF5B0 (124 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_RenameBlit(u32 blit, u32 name, s32 preserve);
 
@@ -17,16 +18,16 @@ void pp_RenameBlit(u32 blit, u32 name, s32 preserve)
         pp_st_u32(blit + 0 /*Blit.name*/, name);
         if (preserve)
             {
-                if (!(ti = pp_call_i(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, pp_ai(pp_ld_u32(blit + 0 /*Blit.name*/)), pp_ai(blit + 12 /*Blit.texIndex*/), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1))))
+                if (!(ti = MBOX_FindTexture_Err(pp_ld_u32(blit + 0 /*Blit.name*/), blit + 12 /*Blit.texIndex*/, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1)))
                     {
                     }
                 pp_st_u32(blit + 8 /*Blit.info*/, ti);
             }
         else
             {
-                pp_call_v(0x800B362Cu, "i", "InitBlit", 1, pp_ai(blit));
+                InitBlit(blit);
             }
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blit));
+        UpdateBlit(blit);
     }
 }
 

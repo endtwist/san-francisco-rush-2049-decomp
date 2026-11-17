@@ -12,6 +12,7 @@
  * ROM: 0x800BDEB0  text_gap_get
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s8 pp_text_gap_get(void);
 s16 pp_text_wrap_line_count(s16 width, u32 text);
@@ -85,7 +86,7 @@ s16 pp_text_wrap_line_count(s16 width, u32 text)
                             {
                                 break;
                             }
-                        w = (s16)(w + (s32)pp_call_i(0x800BDDFCu, "i", "font_char_width", 1, pp_ai((u16)ch)));
+                        w = (s16)(w + font_char_width((u16)ch));
                         if (ch != 32)
                             {
                                 w = (s16)(w + gap);

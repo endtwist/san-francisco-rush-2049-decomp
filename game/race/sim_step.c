@@ -41,7 +41,7 @@
 
 static void car_update(s32 slot)      /* 0x800E56F8: IPA, slot in s4 */
 {
-    pp_call_v(0x800E56F8u, "i", "update_model", 1, pp_ai((u32)slot));
+    update_model(slot);
 }
 
 /* non-mode-2 timebase: dt from the tick difference, then catch up */

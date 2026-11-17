@@ -8,6 +8,7 @@
  * ROM: 0x800EF62C (712 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_AnimateTach(u32 blt);
 
@@ -27,7 +28,7 @@ s32 pp_AnimateTach(u32 blt)
                 if (pp_ld_s8(blt + 26 /*Blit.Hide*/) != 1)
                     {
                         pp_st_s8(blt + 26 /*Blit.Hide*/, 1);
-                        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+                        UpdateBlit(blt);
                     }
                 return 1;
             }
@@ -35,15 +36,15 @@ s32 pp_AnimateTach(u32 blt)
         if (hide != pp_ld_s8(blt + 26 /*Blit.Hide*/))
             {
                 pp_st_s8(blt + 26 /*Blit.Hide*/, (s8)hide);
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+                UpdateBlit(blt);
             }
         if (pp_ld_s8(blt + 26 /*Blit.Hide*/))
             return 1;
         if (pp_ld_s16(0x80151AD0u) == 2)
-            pp_call_v(0x800EF5B0u, "iii", "RenameBlit", 3, pp_ai(blt), pp_ai(0x80120D9Cu), pp_ai(0));
+            RenameBlit(blt, 0x80120D9Cu, 0);
         else
             if (pp_ld_s16(0x80151AD0u) >= 3)
-                pp_call_v(0x800EF5B0u, "iii", "RenameBlit", 3, pp_ai(blt), pp_ai(0x80120DACu), pp_ai(0));
+                RenameBlit(blt, 0x80120DACu, 0);
         pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x80115B68u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)slot * 8u + 0 * 4u) - pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2)));
         pp_st_s16(blt + 16 /*Blit.Y*/, (s16)pp_ld_s32(0x80115B68u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)slot * 8u + 1 * 4u));
         if (kind == 0)
@@ -61,7 +62,7 @@ s32 pp_AnimateTach(u32 blt)
                     pp_st_s16(blt + 30 /*Blit.Bot*/, (s16)(pp_ld_s16(blt + 22 /*Blit.Height*/) - 1));
                 }
         pp_st_u8(blt + 24 /*Blit.Alpha*/, 254);
-        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+        UpdateBlit(blt);
         return 1;
     }
 }

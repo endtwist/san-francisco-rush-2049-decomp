@@ -7,6 +7,7 @@
  * ROM: 0x800152A8 (112 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_snd_group_remove_sdir(u32 ids);
 
@@ -22,7 +23,7 @@ void pp_snd_group_remove_sdir(u32 ids)
         ({ u32 _o = end; end -= 2u; end; });
         while (end >= ids)
             {
-                (s32)pp_call_i(0x800163A8u, "i", "dataRemoveSampleReference", 1, pp_ai(pp_ld_u16(end)));
+                dataRemoveSampleReference(pp_ld_u16(end));
                 ({ u32 _o = end; end -= 2u; end; });
             }
     }

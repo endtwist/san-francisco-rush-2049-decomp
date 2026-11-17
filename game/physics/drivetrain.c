@@ -13,6 +13,7 @@
  * ROM: 0x800E32CC (356 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_drivetrain(u32 m);
 
@@ -22,11 +23,11 @@ void pp_drivetrain(u32 m)
     {
         f32 rearload;
         if (pp_ld_s8(m + 10 /*Model2056.autotrans*/))
-            pp_call_v(0x800E31D4u, "i", "autoshift", 1, pp_ai(m));
-        pp_call_v(0x800E2F00u, "i", "engine", 1, pp_ai(m));
-        pp_call_v(0x800E2C70u, "i", "transmission", 1, pp_ai(m));
+            autoshift(m);
+        engine(m);
+        transmission(m);
         pp_st_f32(m + 1052 /*Model2056.dwangvel*/, (pp_ld_f32(m + 1072 /*Model2056.tires*/ + 2 * 92u + 72 /*Tire92.angvel*/) + pp_ld_f32(m + 1072 /*Model2056.tires*/ + 3 * 92u + 72 /*Tire92.angvel*/)) * (f32)0.5);
-        pp_call_v(0x800E2AC4u, "i", "whatslips", 1, pp_ai(m));
+        whatslips(m);
         rearload = pp_ld_f32(m + 100 /*Model2056.tireforce*/ + 2 * 12u + 1 * 4u) + pp_ld_f32(m + 100 /*Model2056.tireforce*/ + 3 * 12u + 1 * 4u);
         if (!pp_ld_s8(m + 1448 /*Model2056.magicdif*/) || rearload < (f32)500)
             {

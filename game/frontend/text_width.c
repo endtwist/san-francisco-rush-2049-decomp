@@ -7,6 +7,7 @@
  * ROM: 0x800B3FA4 (532 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_text_width(u32 str, s16 maxlen);
 
@@ -20,7 +21,7 @@ s32 pp_text_width(u32 str, s16 maxlen)
         s32 step;
         s32 prev;
         u32 s;
-        pp_call_v(0x800B3D18u, "i", "text_font_tables_refresh", 1, pp_ai(0));
+        text_font_tables_refresh(0);
         pos = 0;
         if (pp_ld_u8(str + 0 * 1u) == 255)
             {

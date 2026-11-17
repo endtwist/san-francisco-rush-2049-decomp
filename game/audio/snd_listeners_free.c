@@ -9,6 +9,7 @@
  * ROM: 0x800D5374 (328 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_object_activate(u32 arg0);
 void pp_snd_listeners_free(void);
@@ -22,16 +23,16 @@ void pp_object_activate(u32 arg0)
             {
                 return;
             }
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-        pp_call_v(0x800D52CCu, "i", "node_hook_noop", 1, pp_ai(arg0));
+        rom_osRecvMesg(0x80142728u, 0, 1);
+        node_hook_noop(arg0);
         if (pp_ld_s8(arg0 + 9 * 1u) != 0)
             {
-                pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146188u), pp_ai(arg0));
+                list_remove(0x80146188u, arg0);
                 pp_st_s8(arg0 + 9 * 1u, 0);
             }
-        pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146170u), pp_ai(arg0), pp_ai(pp_ld_u32(0x80146170u + 8 /*List.head*/)));
+        list_insert_before(0x80146170u, arg0, pp_ld_u32(0x80146170u + 8 /*List.head*/));
         pp_st_s8(arg0 + 8 * 1u, 1);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
     }
 }
 

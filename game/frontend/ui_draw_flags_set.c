@@ -7,6 +7,7 @@
  * ROM: 0x800878E0 (296 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ui_draw_flags_set(u32 mask);
 
@@ -52,11 +53,11 @@ void pp_ui_draw_flags_set(u32 mask)
                             pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 1 << 2);
                         }
                         ;
-                        pp_call_v(0x80086A50u, "i", "ui_draw_mode_set", 1, pp_ai((u32)pp_ld_s32(0x8014A248u)));
+                        ui_draw_mode_set(pp_ld_s32(0x8014A248u));
                     }
                 if (mask & 32)
                     {
-                        pp_call_v(0x80086A50u, "i", "ui_draw_mode_set", 1, pp_ai((u32)pp_ld_s32(0x8014A248u)));
+                        ui_draw_mode_set(pp_ld_s32(0x8014A248u));
                     }
             }
     }

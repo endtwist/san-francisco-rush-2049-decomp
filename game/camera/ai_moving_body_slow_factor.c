@@ -10,6 +10,7 @@
  * ROM: 0x800BEE2C (496 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_ai_moving_body_slow_factor(u32 car, u32 out);
 
@@ -27,7 +28,7 @@ void pp_ai_moving_body_slow_factor(u32 car, u32 out)
                         pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(p + 40 /*.unk28*/ + 0 * 4u) - pp_ld_f32(car + 1940 /*.unk794*/ + 0 * 4u));
                         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(p + 40 /*.unk28*/ + 1 * 4u) - pp_ld_f32(car + 1940 /*.unk794*/ + 1 * 4u));
                         pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(p + 40 /*.unk28*/ + 2 * 4u) - pp_ld_f32(car + 1940 /*.unk794*/ + 2 * 4u));
-                        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_ai(car + 1952 /*.unk7A0*/ + 0 * 12u));
+                        mat3_mul_vec3(_fp + 0, _fp + 12, car + 1952 /*.unk7A0*/ + 0 * 12u);
                         if (pp_ld_f32(_fp + 12 + 2 * 4u) < 0.0f)
                             {
                                 continue;

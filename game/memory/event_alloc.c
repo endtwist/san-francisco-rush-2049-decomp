@@ -12,6 +12,7 @@
  * ROM: 0x800D18D8 (164 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_event_alloc(void);
 
@@ -20,7 +21,7 @@ u32 pp_event_alloc(void)
 {
     {
         u32 node = pp_ld_u32(0x80149808u + 8 /*List16.head*/);
-        pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80149808u), pp_ai(node));
+        list_remove(0x80149808u, node);
         pp_st_u8(node + 12 /*Node16.busy*/, 0);
         pp_st_u32(node + 8 /*Node16.value*/, (pp_ld_u32(0x80110258u) << (pp_ld_u32(0x801460F8u) & 31)) | (pp_ld_u32(node + 8 /*Node16.value*/) & pp_ld_u32(0x80146104u)));
         if (pp_ld_u32(0x80110258u) >= (~pp_ld_u32(0x80146104u) >> ((pp_ld_u32(0x801460F8u) + 1) & 31)))

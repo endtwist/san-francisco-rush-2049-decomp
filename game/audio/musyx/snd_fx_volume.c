@@ -6,6 +6,7 @@
  * ROM: 0x8001FEA4 (84 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_snd_fx_volume(u32 identifier, u8 value);
 
@@ -16,9 +17,9 @@ s32 pp_snd_fx_volume(u32 identifier, u8 value)
         result = -1;
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
-                result = (s32)pp_call_i(0x8001B7C0u, "ii", "synth_fx_set_volume", 2, pp_ai(identifier), pp_ai(value));
-                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                hwDisableIrq();
+                result = synth_fx_set_volume(identifier, value);
+                hwEnableIrq();
             }
         return result;
     }

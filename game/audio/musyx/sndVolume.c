@@ -6,6 +6,7 @@
  * ROM: 0x8002043C (88 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_sndVolume(u8 channel, u16 duration, u8 mode);
 
@@ -14,9 +15,9 @@ void pp_sndVolume(u8 channel, u16 duration, u8 mode)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
-                pp_call_v(0x8001B9F8u, "iiiii", "synthVolume", 5, pp_ai(channel), pp_ai(duration), pp_ai(mode), pp_ai(0), pp_ai(0));
-                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                hwDisableIrq();
+                synthVolume(channel, duration, mode, 0, 0);
+                hwEnableIrq();
             }
     }
 }

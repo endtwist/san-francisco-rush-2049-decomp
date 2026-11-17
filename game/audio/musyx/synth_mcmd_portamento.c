@@ -11,6 +11,7 @@
  * ROM: 0x800239A4 (304 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_portamento(u32 state, u32 command);
 
@@ -22,11 +23,11 @@ u8 pp_synth_mcmd_portamento(u32 state, u32 command)
         pp_st_u32(_fp + 0, (u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 16));
         if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 8) & 1)
             {
-                pp_call_v(0x8001E930u, "i", "sndConvertMs", 1, pp_ai(_fp + 0));
+                sndConvertMs(_fp + 0);
             }
         else
             {
-                pp_call_v(0x8001E940u, "ii", "sndConvertTicks", 2, pp_ai(_fp + 0), pp_ai(state));
+                sndConvertTicks(_fp + 0, state);
             }
         pp_st_u32(state + 144 /*MacroState.time90*/, pp_ld_u32(_fp + 0));
         switch ((s32)(u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8))
@@ -35,11 +36,11 @@ u8 pp_synth_mcmd_portamento(u32 state, u32 command)
                     pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) & (u32)~2048);
                 pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 4096);
                 if (pp_ld_u8(state + 74 /*MacroState.channel4A*/) != 255)
-                    pp_call_v(0x80020FDCu, "iii", "synth_porta_flag_set", 3, pp_ai(pp_ld_u8(state + 74 /*MacroState.channel4A*/)), pp_ai(pp_ld_u8(state + 75 /*MacroState.set4B*/)), pp_ai(0));
+                    synth_porta_flag_set(pp_ld_u8(state + 74 /*MacroState.channel4A*/), pp_ld_u8(state + 75 /*MacroState.set4B*/), 0);
                 break;
                 case 1:
                     if (!(pp_ld_u32(state + 36 /*MacroState.flags24*/) & 2048))
-                        pp_call_v(0x80019BE4u, "i", "synthInitPortamento", 1, pp_ai(state));
+                        synthInitPortamento(state);
                 pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 6144);
                 break;
             }

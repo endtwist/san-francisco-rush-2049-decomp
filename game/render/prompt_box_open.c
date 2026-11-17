@@ -14,6 +14,7 @@
  * ROM: 0x800DDFAC (608 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 
@@ -53,29 +54,29 @@ void pp_prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 
         pp_st_s32(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 20 /*.mode*/, mode);
         for (i = 0; i < 4; i++)
             {
-                pp_st_u8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 4 /*.primary*/ + (u32)i * 1u, (u8)(s8)pp_call_i(0x800DDF28u, "i", "in_any_enable_get", 1, pp_ai((u32)i)));
-                pp_st_u8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 8 /*.secondary*/ + (u32)i * 1u, (u8)(s8)pp_call_i(0x800DDEA4u, "i", "in_stick_dpad_get", 1, pp_ai((u32)i)));
+                pp_st_u8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 4 /*.primary*/ + (u32)i * 1u, (u8)(s8)in_any_enable_get(i));
+                pp_st_u8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 8 /*.secondary*/ + (u32)i * 1u, (u8)(s8)in_stick_dpad_get(i));
                 pp_st_u8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 12 /*.previous*/ + (u32)i * 1u, 0);
             }
-        pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)-1), pp_ai(0));
-        pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(0));
+        player_state_set(-1, 0);
+        player_mode_set(-1, 0);
         if (mode == 1)
             {
-                pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)-1), pp_ai(1));
-                pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(1));
+                player_state_set(-1, 1);
+                player_mode_set(-1, 1);
             }
         else
             {
                 pp_st_s8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 3 /*.player*/, (s8)player);
                 if (mode == 2)
                     {
-                        pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)-1), pp_ai(1));
-                        pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(1));
+                        player_state_set(-1, 1);
+                        player_mode_set(-1, 1);
                     }
                 else
                     {
-                        pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)(s32)pp_ld_s8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 3 /*.player*/)), pp_ai(1));
-                        pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)(s32)pp_ld_s8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 3 /*.player*/)), pp_ai(1));
+                        player_state_set((s32)pp_ld_s8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 3 /*.player*/), 1);
+                        player_mode_set((s32)pp_ld_s8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 3 /*.player*/), 1);
                     }
             }
         present = pp_ld_s8(0x80144030u + (u32)player * 772u + 6 /*.present*/);

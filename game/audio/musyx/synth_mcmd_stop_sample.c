@@ -5,13 +5,14 @@
  * ROM: 0x80022A40 (56 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_stop_sample(u32 state, u32 command);
 
 u8 pp_synth_mcmd_stop_sample(u32 state, u32 command)
 {
     {
-        pp_call_v(0x8001489Cu, "ii", "hw_voice_quick_release", 2, pp_ai(pp_ld_u32(state + 96 /*MacroState.field60*/) & 255), pp_ai(1));
+        hw_voice_quick_release(pp_ld_u32(state + 96 /*MacroState.field60*/) & 255, 1);
         return 0;
     }
 }

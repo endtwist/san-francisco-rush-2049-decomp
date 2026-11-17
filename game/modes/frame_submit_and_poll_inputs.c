@@ -11,6 +11,7 @@
  * ROM: 0x800C9AE0 (256 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_frame_submit_and_poll_inputs(void);
 
@@ -21,21 +22,21 @@ void pp_frame_submit_and_poll_inputs(void)
     {
         pp_st_u8(0x80035472u, 1);
         pp_st_s16(_fp + 0 + 0 /*.type*/, 2750);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x8002ECF8u), pp_ai(_fp + 0), pp_ai(1));
+        rom_osSendMesg(0x8002ECF8u, _fp + 0, 1);
         pp_st_u8(0x80035471u, 0);
-        if ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x8002ECC0u), pp_ai(_fp + 32), pp_ai(0)) == -1)
+        if (rom_osRecvMesg(0x8002ECC0u, _fp + 32, 0) == -1)
             {
             }
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x8002ECC0u), pp_ai(_fp + 32), pp_ai(1));
-        while ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x8002ECC0u), pp_ai(_fp + 32), pp_ai(0)) != -1)
+        rom_osRecvMesg(0x8002ECC0u, _fp + 32, 1);
+        while (rom_osRecvMesg(0x8002ECC0u, _fp + 32, 0) != -1)
             {
             }
         pp_st_u8(0x80035471u, 1);
         pp_st_u8(0x80035470u, 0);
         pp_st_s32(0x801497F4u, pp_ld_s32(0x801497C8u));
-        pp_call_v(0x800013F4u, "", "viUpdateTime", 0);
-        pp_call_v(0x800C997Cu, "", "process_inputs", 0);
-        (s32)pp_call_i(0x800C9528u, "", "frame_callbacks_run", 0);
+        viUpdateTime();
+        process_inputs();
+        frame_callbacks_run();
     }
 }
 

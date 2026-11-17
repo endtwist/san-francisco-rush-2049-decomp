@@ -7,6 +7,7 @@
  * ROM: 0x800A5908 (312 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_view_setup(s32 index, u32 first, u32 bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 
@@ -23,14 +24,14 @@ void pp_view_setup(s32 index, u32 first, u32 bounds, f32 horizontal, f32 vertica
         pp_st_s16(0x8011EA30u + 8 /*Viewport16.translate*/ + 0 * 2u, pp_f2i_s16(near_plane * (f32)2));
         pp_st_s16(0x8011EA30u + 0 /*Viewport16.scale*/ + 1 * 2u, pp_f2i_s16(height * (f32)2));
         pp_st_s16(0x8011EA30u + 8 /*Viewport16.translate*/ + 1 * 2u, pp_f2i_s16(far_plane * (f32)2));
-        pp_call_i(0x800A5744u, "iffffff", "view_projection_set", 7, pp_ai((u32)index), pp_af(horizontal), pp_af(vertical), pp_af(width), pp_af(height), pp_af(near_plane), pp_af(far_plane));
+        view_projection_set(index, horizontal, vertical, width, height, near_plane, far_plane);
         pp_st_s16(0x8017A510u + (u32)index * 72u + 64 /*Descriptor72.range_start*/, 1000);
         pp_st_s16(0x8017A510u + (u32)index * 72u + 66 /*Descriptor72.range_end*/, 999);
         pp_st_u8(0x8017A510u + (u32)index * 72u + 68 /*Descriptor72.red*/, 0);
         pp_st_u8(0x8017A510u + (u32)index * 72u + 69 /*Descriptor72.green*/, 0);
         pp_st_u8(0x8017A510u + (u32)index * 72u + 70 /*Descriptor72.blue*/, 0);
         pp_st_u8(0x8017A510u + (u32)index * 72u + 71 /*Descriptor72.alpha*/, 255);
-        pp_call_v(0x800A5560u, "i", "fill_color_set", 1, pp_ai((u16)(((pp_ld_u8(0x8017A510u + (u32)index * 72u + 68 /*Descriptor72.red*/) << 8) & 63488) | ((pp_ld_u8(0x8017A510u + (u32)index * 72u + 69 /*Descriptor72.green*/) << 3) & 1984) | ((pp_ld_u8(0x8017A510u + (u32)index * 72u + 70 /*Descriptor72.blue*/) >> 2) & 62) | (1 & 1))));
+        fill_color_set((u16)(((pp_ld_u8(0x8017A510u + (u32)index * 72u + 68 /*Descriptor72.red*/) << 8) & 63488) | ((pp_ld_u8(0x8017A510u + (u32)index * 72u + 69 /*Descriptor72.green*/) << 3) & 1984) | ((pp_ld_u8(0x8017A510u + (u32)index * 72u + 70 /*Descriptor72.blue*/) >> 2) & 62) | (1 & 1)));
     }
 }
 

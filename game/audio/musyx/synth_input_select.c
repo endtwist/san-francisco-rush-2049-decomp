@@ -11,6 +11,7 @@
  * ROM: 0x80023754 (196 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_synth_input_select(u32 state, u32 control, u32 command, u32 flag);
 
@@ -28,7 +29,7 @@ void pp_synth_input_select(u32 state, u32 control, u32 command, u32 flag)
         if (pp_ld_u8(control + 16 /*MacroControl.count*/) < 4)
             {
                 index = ({ u32 _t2 = control + 16 /*MacroControl.count*/; u8 _o = pp_ld_u8(_t2); u8 _n = (u8)(_o + 1); pp_st_u8(_t2, _n); _o; });
-                pp_st_u8(control + 0 /*MacroControl.entries*/ + index * 4u + 0 /*ControlEntry.controller*/, (u8)pp_call_i(0x80021548u, "i", "inpTranslateExCtrl", 1, pp_ai((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8))));
+                pp_st_u8(control + 0 /*MacroControl.entries*/ + index * 4u + 0 /*ControlEntry.controller*/, (u8)inpTranslateExCtrl((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8)));
                 pp_st_u8(control + 0 /*MacroControl.entries*/ + index * 4u + 1 /*ControlEntry.combination*/, combination);
                 pp_st_s16(control + 0 /*MacroControl.entries*/ + index * 4u + 2 /*ControlEntry.scale*/, (s16)pp_div_s32((s16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16) * 256, 100));
             }

@@ -7,6 +7,7 @@
  * ROM: 0x80023DB8 (228 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_if_compare(u32 voice, u32 command, u8 comparison);
 
@@ -16,8 +17,8 @@ u8 pp_synth_mcmd_if_compare(u32 voice, u32 command, u8 comparison)
         s16 left;
         s16 right;
         u8 condition;
-        left = (s16)pp_call_i(0x80023AD4u, "iii", "synth_var_get", 3, pp_ai(voice), pp_ai((u8)(pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 8)), pp_ai((u8)(pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 16)));
-        right = (s16)pp_call_i(0x80023AD4u, "iii", "synth_var_get", 3, pp_ai(voice), pp_ai((u8)(pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 24)), pp_ai((u8)pp_ld_u32(command + 4 /*MacroCommand.word1*/)));
+        left = (s16)synth_var_get(voice, (u8)(pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 8), (u8)(pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 16));
+        right = (s16)synth_var_get(voice, (u8)(pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 24), (u8)pp_ld_u32(command + 4 /*MacroCommand.word1*/));
         switch ((s32)comparison)
             {
                 case 0:

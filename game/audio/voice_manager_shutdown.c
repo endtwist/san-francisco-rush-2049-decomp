@@ -15,6 +15,7 @@
  * ROM: 0x800C8918 (628 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_voice_manager_shutdown(void);
 
@@ -27,16 +28,16 @@ void pp_voice_manager_shutdown(void)
             {
                 if (pp_ld_u32(0x8011025Cu))
                     {
-                        pp_call_v(0x800960D4u, "i", "heap_free_locked", 1, pp_ai(pp_ld_u32(0x8011025Cu)));
+                        heap_free_locked(pp_ld_u32(0x8011025Cu));
                         pp_st_u32(0x8011025Cu, 0);
                     }
                 if (pp_ld_u32(0x80110260u))
                     {
-                        pp_call_v(0x800960D4u, "i", "heap_free_locked", 1, pp_ai(pp_ld_u32(0x80110260u)));
+                        heap_free_locked(pp_ld_u32(0x80110260u));
                         pp_st_u32(0x80110260u, 0);
                     }
-                pp_call_v(0x800C87F4u, "", "snd_cmd_post_music_stop", 0);
-                pp_call_v(0x800C878Cu, "", "snd_cmd_post_stop_all", 0);
+                snd_cmd_post_music_stop();
+                snd_cmd_post_stop_all();
                 end = 0x801439D8u;
                 do
                     {
@@ -54,10 +55,10 @@ void pp_voice_manager_shutdown(void)
                     }
                 while (m < end);
                 pp_st_s8(0x8011023Cu, 0);
-                pp_call_v(0x800A4C54u, "", "audio_shutdown", 0);
-                pp_call_v(0x800960D4u, "i", "heap_free_locked", 1, pp_ai(pp_ld_u32(0x80110244u)));
-                pp_call_v(0x800960D4u, "i", "heap_free_locked", 1, pp_ai(pp_ld_u32(0x80110248u)));
-                pp_call_v(0x800960D4u, "i", "heap_free_locked", 1, pp_ai(pp_ld_u32(0x80110270u)));
+                audio_shutdown();
+                heap_free_locked(pp_ld_u32(0x80110244u));
+                heap_free_locked(pp_ld_u32(0x80110248u));
+                heap_free_locked(pp_ld_u32(0x80110270u));
             }
     }
 }

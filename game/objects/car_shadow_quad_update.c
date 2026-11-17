@@ -16,6 +16,7 @@
  * ROM: 0x8008D120 (1424 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_shadow_quad_update(u32 v, s16 op);
 
@@ -46,7 +47,7 @@ void pp_car_shadow_quad_update(u32 v, s16 op)
             {
                 if (pp_ld_s16(v + 6 /*Visual.objnum*/) >= 0)
                     {
-                        pp_call_v(0x8008D0C0u, "i", "poly_record_free", 1, pp_ai(0x8015B268u + (u32)pp_ld_s16(v + 6 /*Visual.objnum*/) * 88u));
+                        poly_record_free(0x8015B268u + (u32)pp_ld_s16(v + 6 /*Visual.objnum*/) * 88u);
                     }
                 pp_st_u32(v + 20 /*Visual.func*/, 0);
                 pp_st_s16(v + 6 /*Visual.objnum*/, -1);
@@ -129,7 +130,7 @@ void pp_car_shadow_quad_update(u32 v, s16 op)
             }
         if (scale == 0)
             ;
-        pp_call_v(0x8008C074u, "iiiiiii", "poly_record_set", 7, pp_ai(0x8015B268u + (u32)pp_ld_s16(v + 6 /*Visual.objnum*/) * 88u), pp_ai(4), pp_ai(_fp + 48), pp_ai(0), pp_ai(0x8011AD8Cu), pp_ai(0), pp_ai(0));
+        poly_record_set(0x8015B268u + (u32)pp_ld_s16(v + 6 /*Visual.objnum*/) * 88u, 4, _fp + 48, 0, 0x8011AD8Cu, 0, 0);
     }
 }
 

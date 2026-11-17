@@ -6,6 +6,7 @@
  * ROM: 0x800F2888 (416 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_name_entry_init(void);
 
@@ -47,13 +48,13 @@ void pp_name_entry_init(void)
                         pp_st_s16(0x80144010u + (u32)i * 2u, -1);
                         if ((u32)pp_ld_s32(0x801424F0u + (u32)i * 4u) == 4294967295u)
                             {
-                                pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80143A50u + (u32)i * 13u), pp_ai(0), pp_ai(13));
+                                rom_memset(0x80143A50u + (u32)i * 13u, 0, 13);
                             }
                         else
                             {
                                 pp_call_v(0x800A473Cu, "ii", "strcpy", 2, pp_ai(0x80143A50u + (u32)i * 13u), pp_ai(0x80151968u + (u32)pp_ld_s32(0x801424F0u + (u32)i * 4u) * 13u));
                             }
-                        pp_st_s16(0x80144C40u + (u32)i * 2u, (s16)pp_call_i(0x80007C40u, "i", "strlen", 1, pp_ai(0x80143A50u + (u32)i * 13u)));
+                        pp_st_s16(0x80144C40u + (u32)i * 2u, (s16)rom_strlen(0x80143A50u + (u32)i * 13u));
                     }
                 else
                     {

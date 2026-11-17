@@ -10,13 +10,14 @@
  * ROM: 0x8001EB10 (464 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_vidRemoveVoiceReferences(u32 state);
 
 void pp_vidRemoveVoiceReferences(u32 state)
 {
     {
-        pp_call_v(0x80021844u, "i", "voiceResetLastStarted", 1, pp_ai(state));
+        voiceResetLastStarted(state);
         if (pp_ld_u32(state + 96 /*VoiceState.identifier60*/) != 4294967295u)
             {
                 if (pp_ld_u32(state + 20 /*VoiceState.parent_identifier*/) != 4294967295u)

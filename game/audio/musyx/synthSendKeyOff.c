@@ -8,6 +8,7 @@
  * ROM: 0x8001B8C4 (164 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_synthSendKeyOff(u32 key);
 
@@ -19,7 +20,7 @@ s32 pp_synthSendKeyOff(u32 key)
         result = -1;
         if (pp_ld_u8(0x8002C630u))
             {
-                key = (u32)(s32)pp_call_i(0x8001EDF4u, "i", "vidGetInternalId", 1, pp_ai(key));
+                key = (u32)vidGetInternalId(key);
                 while (key != 4294967295u)
                     {
                         index = key & 255;

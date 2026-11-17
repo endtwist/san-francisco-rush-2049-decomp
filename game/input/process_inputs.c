@@ -9,6 +9,7 @@
  * ROM: 0x800C997C (356 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_process_inputs(void);
 
@@ -17,7 +18,7 @@ void pp_process_inputs(void)
     {
         s32 player;
         u32 record;
-        pp_call_v(0x800C95DCu, "", "controller_poll", 0);
+        controller_poll();
         for (player = 0; player < 4; player++)
             {
                 record = 0x8014A118u + (u32)player * 76u;

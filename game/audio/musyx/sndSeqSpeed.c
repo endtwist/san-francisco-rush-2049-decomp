@@ -9,6 +9,7 @@
  * ROM: 0x80018FA4 (72 bytes)  sndSeqSpeed
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_seqGetPrivateId(u32 identifier);
 static void pp_seqSpeed(u32 identifier, u16 value);
@@ -55,9 +56,9 @@ void pp_sndSeqSpeed(u32 identifier, u16 value)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+                hwDisableIrq();
                 pp_seqSpeed(identifier, value);
-                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+                hwEnableIrq();
             }
     }
 }

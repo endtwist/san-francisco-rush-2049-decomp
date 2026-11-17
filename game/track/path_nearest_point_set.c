@@ -12,6 +12,7 @@
  * ROM: 0x800C4CF8 (624 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_path_nearest_point_set(u32 state, s16 selector, s16 point);
 
@@ -76,11 +77,11 @@ void pp_path_nearest_point_set(u32 state, s16 selector, s16 point)
         i = 0;
         while (i < pp_ld_s16(state + 1990 /*State.player*/))
             {
-                nextPoint = (s16)pp_call_i(0x800B9338u, "ii", "path_point_next", 2, pp_ai((u32)point), pp_ai((u32)pp_ld_s16(region + 40 /*Region.path*/)));
+                nextPoint = (s16)path_point_next(point, pp_ld_s16(region + 40 /*Region.path*/));
                 i++;
                 point = nextPoint;
             }
-        pp_call_v(0x800C4C9Cu, "ii", "car_route_marker_init", 2, pp_ai(state), pp_ai((u32)point));
+        car_route_marker_init(state, point);
     }
 }
 

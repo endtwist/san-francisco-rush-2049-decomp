@@ -14,6 +14,7 @@
  * ROM: 0x800CCEFC (348 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_profile_load(u32 h);
 
@@ -28,19 +29,19 @@ s32 pp_profile_load(u32 h)
             {
                 return 1;
             }
-        pp_call_v(0x800A2990u, "iii", "pak_note_load", 3, pp_ai(pp_ld_u32(obj + 8 * 1u)), pp_ai(0), pp_ai((u32)pp_ld_s32(pp_ld_u32(pp_ld_u32(obj + 8 * 1u)) + 64 * 1u)));
+        pak_note_load(pp_ld_u32(obj + 8 * 1u), 0, pp_ld_s32(pp_ld_u32(pp_ld_u32(obj + 8 * 1u)) + 64 * 1u));
         data = pp_ld_u32(pp_ld_u32(pp_ld_u32(obj + 8 * 1u)) + 72 * 1u);
         if (data == 0)
             {
                 return 0;
             }
         pp_st_u32(obj + 44 * 1u, data);
-        if ((s32)pp_call_i(0x800C7818u, "ii", "pak_note_check_repair", 2, pp_ai(h), pp_ai(0)) && !(s32)pp_call_i(0x800C7818u, "ii", "pak_note_check_repair", 2, pp_ai(h), pp_ai(1)))
+        if (pak_note_check_repair(h, 0) && !pak_note_check_repair(h, 1))
             {
                 return 0;
             }
-        pp_call_v(0x800CCE5Cu, "ii", "profile_ctrl_config_set", 2, pp_ai(h), pp_ai(obj + 33 * 1u));
-        if ((s32)pp_call_i(0x8008AD04u, "ii", "strcmp", 2, pp_ai(obj + 20 * 1u), pp_ai(0x801211CCu)) == 0)
+        profile_ctrl_config_set(h, obj + 33 * 1u);
+        if (rom_strcmp(obj + 20 * 1u, 0x801211CCu) == 0)
             {
                 pp_st_s8(0x801164A1u, 1);
                 for (i = 1; i < 21; i++)

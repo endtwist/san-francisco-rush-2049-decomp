@@ -6,6 +6,7 @@
  * ROM: 0x8001B29C (260 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_synth_fx_set_pan(u32 identifier, u8 value);
 
@@ -15,7 +16,7 @@ s32 pp_synth_fx_set_pan(u32 identifier, u8 value)
         s32 result;
         u32 index;
         result = -1;
-        identifier = (u32)(s32)pp_call_i(0x8001EDF4u, "i", "vidGetInternalId", 1, pp_ai(identifier));
+        identifier = (u32)vidGetInternalId(identifier);
         while (identifier != 4294967295u)
             {
                 index = identifier & 255;
@@ -24,11 +25,11 @@ s32 pp_synth_fx_set_pan(u32 identifier, u8 value)
                         result = 0;
                         if (pp_ld_u32(0x8004BEB8u + index * 416u + 36 /*VoiceState_80019C8C.flags*/) & 2)
                             {
-                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(10), pp_ai((u8)index), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState_80019C8C.channel55*/)), pp_ai(value));
+                                inpSetMidiCtrl(10, (u8)index, pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState_80019C8C.channel55*/), value);
                             }
                         else
                             {
-                                pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(10), pp_ai((u8)index), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState_80019C8C.set*/)), pp_ai(value));
+                                inpSetMidiCtrl(10, (u8)index, pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState_80019C8C.set*/), value);
                             }
                         identifier = pp_ld_u32(0x8004BEB8u + index * 416u + 16 /*VoiceState_80019C8C.child*/);
                     }

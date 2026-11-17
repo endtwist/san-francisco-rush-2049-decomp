@@ -44,7 +44,7 @@ static u32 F;                         /* frame base (ROM sp) */
 
 static f32 lerp(f32 in1, f32 in2, f32 x, f32 out1, f32 out2)
 {
-    return pp_call_f(0x800F92C8u, "fffff", "map_range_clamped", 5, pp_af(in1), pp_af(in2), pp_af(x), pp_af(out1), pp_af(out2));
+    return map_range_clamped(in1, in2, x, out1, out2);
 }
 
 static f32 dist_of(s16 a, s16 b)

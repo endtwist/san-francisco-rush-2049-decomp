@@ -12,12 +12,13 @@
  * ROM: 0x800C7110 (240 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s32 fail_delete(u32 handle)
 {
     u32 node = pp_ld_u32(pp_ld_u32(handle) + 4);
     if (node != 0)
-        pp_call_v(0x800A2680u, "i", "pak_note_delete", 1, pp_ai(node));
+        pak_note_delete(node);
     return 0;
 }
 
@@ -31,18 +32,18 @@ s32 pp_pak_block_verify(u32 handle, s32 del, s32 both)
         if (del != 0) {
             u32 node = pp_ld_u32(obj + 4);
             if (node != 0)
-                pp_call_v(0x800A2680u, "i", "pak_note_delete", 1, pp_ai(node));
+                pak_note_delete(node);
             return 0;
         }
     }
-    if (pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai(block + 4), pp_ai(0x40u)) != pp_ld_u32(block)) {
+    if (pak_block_checksum(block + 4, 0x40u) != pp_ld_u32(block)) {
         bad = 1;
         if (del != 0)
             return fail_delete(handle);
     }
     if (both == 0)
         return bad;
-    if (pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai(block + 0x58), pp_ai(pp_ld_u32(block + 0x3C)))
+    if (pak_block_checksum(block + 0x58, pp_ld_u32(block + 0x3C))
         == pp_ld_u32(block + 0x44))
         return bad;
     if (del != 0)

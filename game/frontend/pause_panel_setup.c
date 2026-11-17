@@ -7,32 +7,32 @@
  * ROM: 0x800B4FB0 (1472 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define W2_G 0x8017A4E0u
 
 static void w2_lock(s32 arg)
 {
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)arg));     /* IPA: $s2 */
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(arg);     /* IPA: $s2 */
+    rom_osSendMesg(0x801461D0u, 0, 0);
 }
 
-static s32 w2_sum(void) { return (s32)pp_call_i(0x800B3F50u, "", "text_line_height", 0); }
+static s32 w2_sum(void) { return text_line_height(); }
 
 static s32 w2_width(u32 str)
 {
-    return (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(str), pp_ai((u32)-1));
+    return text_width(str, -1);
 }
 
 static void w2_box(s32 x0, s32 y0, s32 x1, s32 y1, u32 cb)
 {
-    pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai((u32)x0), pp_ai((u32)y0), pp_ai((u32)x1),
-              pp_ai((u32)y1), pp_ai(0xB0u), pp_ai(cb), pp_ai(0), pp_ai(0));
+    ui_box_create(x0, y0, x1, y1, 0xB0u, cb, 0, 0);
 }
 
 static u32 w2_sound(u32 desc)
 {
-    return pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(0), pp_ai(0), pp_ai(desc), pp_ai(1));
+    return NewMultiBlit(0, 0, desc, 1);
 }
 
 static u32 w2_str(u32 off) { return pp_ld_u32(pp_ld_u32(W2_G + 4) + off); }
@@ -43,11 +43,11 @@ void pp_pause_panel_setup(s32 kind);
 void pp_pause_panel_setup(s32 kind)
 {
     pp_st_s32(0x801170FCu, kind);
-    pp_call_v(0x800B4E68u, "", "pause_panel_clear", 0);
+    pause_panel_clear();
     s32 v = pp_ld_s32(0x801170FCu);
     if (v == 1) {
         if (pp_ld_u32(0x80117338u) == 0) pp_st_u32(0x80117338u, w2_sound(0x80117284u));
-        pp_call_v(0x800B438Cu, "", "pause_msg_box_update", 0);
+        pause_msg_box_update();
         w2_lock(0xD);
         s32 cx = pp_ld_s16(0x80117280u);
         s32 h = w2_sum();
@@ -66,7 +66,7 @@ void pp_pause_panel_setup(s32 kind)
         pp_st_u32(0x80117340u, w2_sound(0x801172CCu));
     } else if (v == 6) {
         pp_st_u8(0x80117354u, 0);
-        pp_call_v(0x800B438Cu, "", "pause_msg_box_update", 0);
+        pause_msg_box_update();
         w2_lock(0xA);
         s32 cx = pp_ld_s32(0x80117128u);
         s32 h = w2_sum();
@@ -96,7 +96,7 @@ void pp_pause_panel_setup(s32 kind)
         pp_st_u32(0x80117348u, w2_sound(0x80117314u));
     } else if (v == 7 || v == 8) {
         pp_st_u8(0x80117354u, 0);
-        pp_call_v(0x800B438Cu, "", "pause_msg_box_update", 0);
+        pause_msg_box_update();
         w2_lock(0xD);
         s32 cx = pp_ld_s16(0x80117280u);
         s32 h = w2_sum();

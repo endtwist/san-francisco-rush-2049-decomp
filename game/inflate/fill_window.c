@@ -14,6 +14,7 @@
  * ROM: 0x800AA454 (692 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s32 pp_read_buf(u32 strm, u32 buf, u32 size);
 void pp_fill_window(u32 s);
@@ -28,7 +29,7 @@ s32 pp_read_buf(u32 strm, u32 buf, u32 size)
         if (len == 0)
             return 0;
         pp_st_u32(strm + 4 /*z_stream_s.avail_in*/, pp_ld_u32(strm + 4 /*z_stream_s.avail_in*/) - len);
-        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(buf), pp_ai(pp_ld_u32(strm + 0 /*z_stream_s.next_in*/)), pp_ai(len));
+        rom_memcpy(buf, pp_ld_u32(strm + 0 /*z_stream_s.next_in*/), len);
         pp_st_u32(strm + 0 /*z_stream_s.next_in*/, pp_ld_u32(strm + 0 /*z_stream_s.next_in*/) + len * 1u);
         pp_st_u32(strm + 8 /*z_stream_s.total_in*/, pp_ld_u32(strm + 8 /*z_stream_s.total_in*/) + len);
         return (s32)len;
@@ -58,7 +59,7 @@ void pp_fill_window(u32 s)
                     else
                         if (pp_ld_u32(s + 84 /*internal_state.strstart*/) >= wsize + (pp_ld_u32(s + 20 /*internal_state.w_size*/) - (258 + 3 + 1)))
                             {
-                                pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(s + 32 /*internal_state.window*/)), pp_ai(pp_ld_u32(s + 32 /*internal_state.window*/) + wsize * 1u), pp_ai(wsize));
+                                rom_memcpy(pp_ld_u32(s + 32 /*internal_state.window*/), pp_ld_u32(s + 32 /*internal_state.window*/) + wsize * 1u, wsize);
                                 pp_st_u32(s + 88 /*internal_state.match_start*/, pp_ld_u32(s + 88 /*internal_state.match_start*/) - wsize);
                                 pp_st_u32(s + 84 /*internal_state.strstart*/, pp_ld_u32(s + 84 /*internal_state.strstart*/) - wsize);
                                 pp_st_s32(s + 68 /*internal_state.block_start*/, pp_ld_s32(s + 68 /*internal_state.block_start*/) - (s32)wsize);

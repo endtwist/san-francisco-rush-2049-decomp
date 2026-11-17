@@ -8,6 +8,7 @@
  * ROM: 0x800C9480 (168 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_records_reset(void);
 
@@ -17,13 +18,13 @@ void pp_records_reset(void)
         s32 i;
         s32 j;
         s32 k;
-        pp_call_v(0x800C9404u, "", "records_tables_clear", 0);
+        records_tables_clear();
         for (i = 0; i < 12; i++)
             for (j = 0; j < 3; j++)
                 for (k = 0; k < 5; k++)
                     pp_st_s32(0x80151690u + (u32)i * 60u + 0 /*Table.value*/ + (u32)j * 20u + (u32)k * 4u, -1);
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80151968u), pp_ai(0), pp_ai(260));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80151A78u), pp_ai(0), pp_ai(40));
+        rom_memset(0x80151968u, 0, 260);
+        rom_memset(0x80151A78u, 0, 40);
     }
 }
 

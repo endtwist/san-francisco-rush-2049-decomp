@@ -12,6 +12,7 @@
  * ROM: 0x800AF8C0 (452 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color);
 
@@ -29,7 +30,7 @@ void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel | 1) * 12u + 1 * 4u) - pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel & 2) * 12u + 1 * 4u));
         pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel | 1) * 12u + 2 * 4u) - pp_ld_f32(0x80152818u + (u32)player * 952u + 116 /*.wheelPos*/ + (wheel & 2) * 12u + 2 * 4u));
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) + (pp_ld_f32(m + 1884 /*.wheelHeight*/ + (wheel | 1) * 4u) - pp_ld_f32(m + 1884 /*.wheelHeight*/ + (wheel & 2) * 4u)));
-        pp_call_v(0x8008B474u, "ii", "vector_copy_scale", 2, pp_ai(_fp + 0), pp_ai(_fp + 12));
+        vector_copy_scale(_fp + 0, _fp + 12);
         for (i = 0; i < 3; i++)
             {
                 wid = pp_ld_f32(_fp + 12 + (u32)i * 4u) * 0.75f;
@@ -45,7 +46,7 @@ void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
         pp_st_u8(obj + 28 /*EffectObj.color*/ + 1 * 1u, pp_ld_u8(color + 1 * 1u));
         pp_st_u8(obj + 28 /*EffectObj.color*/ + 2 * 1u, pp_ld_u8(color + 2 * 1u));
         pp_st_u8(obj + 28 /*EffectObj.color*/ + 3 * 1u, 192);
-        pp_call_v(0x8008C074u, "iiiiiii", "poly_record_set", 7, pp_ai(pp_ld_u32(obj + 12 /*EffectObj.dl*/)), pp_ai(4), pp_ai(slot + 44 /*.quad*/), pp_ai(0), pp_ai(obj + 28 /*EffectObj.color*/), pp_ai(0), pp_ai(0));
+        poly_record_set(pp_ld_u32(obj + 12 /*EffectObj.dl*/), 4, slot + 44 /*.quad*/, 0, obj + 28 /*EffectObj.color*/, 0, 0);
     }
 }
 

@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "rom_calls.h"
 
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
@@ -94,7 +95,7 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
     pp_fault_jmp = &jb;
     if (setjmp(jb) == 0) {
         if (steps & RDL_LIVE_BEGIN) {
-            pp_call_v(F_BEGIN, "", "gfx_frame_begin", 0);
+            gfx_frame_begin();
         }
         o->dl = pp_ld_u32(A_TASKREC + (u32)o->idx * 128u + 88u) + DL_OFFSET;
         o->dl2 = pp_ld_u32(A_GFX2P) ? A_GFX2BASE + (u32)pp_ld_s32(A_GFX2IDX) * GFX2_SIZE : 0;
@@ -111,14 +112,14 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
                 (void)wrap_tab;
                 pp_hand_table = merged;
             }
-            pp_call_v(F_PREP, "", "view_records_update", 0);
-            pp_call_v(F_DRAW, "i", "ui_frame_draw", 1, pp_ai(0));
+            view_records_update();
+            ui_frame_draw(0);
             pp_hand_table = saved_hand;
         }
         uint32_t c2 = pp_ld_u32(A_GFX2P);
         if (c2) o->dl2_end = c2;
         if (steps & RDL_LIVE_END) {
-            pp_call_v(F_END, "", "frame_task_submit", 0);
+            frame_task_submit();
             o->dl_end = pp_ld_u32(o->task + 48) + pp_ld_u32(o->task + 52);
         } else {
             o->dl_end = pp_ld_u32(A_GFXP);

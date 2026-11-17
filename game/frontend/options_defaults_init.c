@@ -7,6 +7,7 @@
  * ROM: 0x800DE45C (1020 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_options_defaults_init(void);
 
@@ -31,12 +32,12 @@ void pp_options_defaults_init(void)
         pp_st_s8(0x8014A118u + 3 * 76u + 66 /*Config76.active*/, 0);
         pp_st_s32(0x8014A118u + 3 * 76u + 68 /*Config76.handle*/, -1);
         pp_st_s8(0x8014A118u + 3 * 76u + 0 /*Config76.index*/, 3);
-        pp_call_v(0x800D7E88u, "i", "controls_map_apply", 1, pp_ai(1));
+        controls_map_apply(1);
         for (i = 0; i < 41; i++)
-            pp_st_s8(0x80146108u + (u32)i * 1u, (s8)(s32)pp_call_i(0x800CCB40u, "i", "option_default_get", 1, pp_ai((u32)i)));
-        pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af((f32)pp_ld_s8(0x80146108u + 13 * 1u) / 1.0e1f), pp_af(pp_ld_f32(0x80124308u)), pp_ai(0), pp_ai(1));
-        pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af((f32)pp_ld_s8(0x80146108u + 12 * 1u) / 1.0e1f), pp_af(pp_ld_f32(0x8012430Cu)), pp_ai(1), pp_ai(0));
-        pp_call_v(0x800D6E00u, "i", "snd_cmd_music_fade_post", 1, pp_ai((u32)(s32)pp_ld_s8(0x80146108u + 15 * 1u)));
+            pp_st_s8(0x80146108u + (u32)i * 1u, (s8)option_default_get(i));
+        snd_master_volume_queue((f32)pp_ld_s8(0x80146108u + 13 * 1u) / 1.0e1f, pp_ld_f32(0x80124308u), 0, 1);
+        snd_master_volume_queue((f32)pp_ld_s8(0x80146108u + 12 * 1u) / 1.0e1f, pp_ld_f32(0x8012430Cu), 1, 0);
+        snd_cmd_music_fade_post((s32)pp_ld_s8(0x80146108u + 15 * 1u));
         pp_st_s16(0x80152734u, pp_ld_s8(0x80146108u + 21 * 1u));
         state = 0x801164A4u;
         pp_st_s16(0x80142724u, pp_ld_s8(0x80146108u + 22 * 1u));

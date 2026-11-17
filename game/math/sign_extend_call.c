@@ -8,6 +8,7 @@
  * ROM: 0x8008E398 (40 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 
@@ -15,7 +16,7 @@ s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags)
 {
     {
-        return (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(value), pp_ai(data), pp_ai((u32)(s16)index), pp_ai(flags));
+        return scene_node_create(value, data, (s16)index, flags);
     }
 }
 

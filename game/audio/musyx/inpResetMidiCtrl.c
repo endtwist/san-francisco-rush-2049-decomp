@@ -10,6 +10,7 @@
  * ROM: 0x80020820 (484 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_inpResetMidiCtrl(u8 channel, u8 set);
 
@@ -31,18 +32,18 @@ void pp_inpResetMidiCtrl(u8 channel, u8 set)
                         pp_st_u8(0x80055000u + channel * 134u + i * 1u, 0);
                     }
             }
-        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(7), pp_ai(channel), pp_ai(set), pp_ai(127));
-        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(10), pp_ai(channel), pp_ai(set), pp_ai(64));
-        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(128), pp_ai(channel), pp_ai(set), pp_ai(64));
-        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(129), pp_ai(channel), pp_ai(set), pp_ai(0));
-        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(64), pp_ai(channel), pp_ai(set), pp_ai(0));
-        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(65), pp_ai(channel), pp_ai(set), pp_ai(0));
-        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(91), pp_ai(channel), pp_ai(set), pp_ai(0));
-        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(131), pp_ai(channel), pp_ai(set), pp_ai(0));
-        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(132), pp_ai(channel), pp_ai(set), pp_ai(64));
-        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(133), pp_ai(channel), pp_ai(set), pp_ai(0));
-        pp_call_v(0x80020F4Cu, "iii", "inpSetMidiLastNote", 3, pp_ai(channel), pp_ai(set), pp_ai(255));
-        pp_call_v(0x80020FDCu, "iii", "synth_porta_flag_set", 3, pp_ai(channel), pp_ai(set), pp_ai(0));
+        inpSetMidiCtrl(7, channel, set, 127);
+        inpSetMidiCtrl(10, channel, set, 64);
+        inpSetMidiCtrl(128, channel, set, 64);
+        inpSetMidiCtrl(129, channel, set, 0);
+        inpSetMidiCtrl(64, channel, set, 0);
+        inpSetMidiCtrl(65, channel, set, 0);
+        inpSetMidiCtrl(91, channel, set, 0);
+        inpSetMidiCtrl(131, channel, set, 0);
+        inpSetMidiCtrl(132, channel, set, 64);
+        inpSetMidiCtrl(133, channel, set, 0);
+        inpSetMidiLastNote(channel, set, 255);
+        synth_porta_flag_set(channel, set, 0);
     }
 }
 

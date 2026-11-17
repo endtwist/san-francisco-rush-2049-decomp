@@ -7,6 +7,7 @@
  * ROM: 0x800108E0 (160 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_snd_reinit(u32 _a_frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 
@@ -27,10 +28,10 @@ s32 pp_snd_reinit(u32 _a_frequency, u8 voices, u8 setting1, u8 setting2, u16 cou
             }
         pp_st_u8(0x8004FA19u, setting1);
         pp_st_u8(0x8004FA1Au, setting2);
-        result = (s32)pp_call_i(0x80014434u, "iiii", "hw_reinit", 4, pp_ai(_fp + 0), pp_ai(pp_ld_u8(0x8004FA18u)), pp_ai(count), pp_ai(flags));
+        result = hw_reinit(_fp + 0, pp_ld_u8(0x8004FA18u), count, flags);
         if (result == 0)
             {
-                result = (s32)pp_call_i(0x800107E0u, "i", "snd_init_engine", 1, pp_ai(pp_ld_u32(_fp + 0)));
+                result = snd_init_engine(pp_ld_u32(_fp + 0));
             }
         return result;
     }

@@ -13,6 +13,7 @@
  * ROM: 0x80090088 (416 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_scene_node_free(s16 idx, s32 freeChildren, s32 freeSiblings);
 
@@ -39,7 +40,7 @@ void pp_scene_node_free(s16 idx, s32 freeChildren, s32 freeSiblings)
                         pp_st_s16(n + 22 /*Node.child*/, -1);
                     }
             }
-        freeChildren = (s16)pp_call_i(0x8009002Cu, "i", "scene_node_find_parent", 1, pp_ai((u32)idx));
+        freeChildren = (s16)scene_node_find_parent(idx);
         if (freeChildren >= 0)
             {
                 pp_st_s16(0x8012E700u + (u32)freeChildren * 68u + 22 /*Node.child*/, pp_ld_s16(n + 24 /*Node.sibling*/));
@@ -51,7 +52,7 @@ void pp_scene_node_free(s16 idx, s32 freeChildren, s32 freeSiblings)
                 }
             else
                 {
-                    freeChildren = (s16)pp_call_i(0x8008FFD0u, "i", "scene_node_find_prev", 1, pp_ai((u32)idx));
+                    freeChildren = (s16)scene_node_find_prev(idx);
                     if (freeChildren >= 0)
                         {
                             pp_st_s16(0x8012E700u + (u32)freeChildren * 68u + 24 /*Node.sibling*/, pp_ld_s16(n + 24 /*Node.sibling*/));

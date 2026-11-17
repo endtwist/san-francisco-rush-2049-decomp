@@ -11,6 +11,7 @@
  * ROM: 0x800233B0 (368 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_volume_ramp_start(u32 state, u32 command, u32 start);
 
@@ -23,13 +24,13 @@ u8 pp_synth_volume_ramp_start(u32 state, u32 command, u32 start)
         pp_st_u32(state + 180 /*MacroState.timeB4*/, (u16)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 16));
         if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u) >> 8) & 1)
             {
-                pp_call_v(0x8001E930u, "i", "sndConvertMs", 1, pp_ai(state + 180 /*MacroState.timeB4*/));
+                sndConvertMs(state + 180 /*MacroState.timeB4*/);
             }
         else
             {
-                pp_call_v(0x8001E940u, "ii", "sndConvertTicks", 2, pp_ai(state + 180 /*MacroState.timeB4*/), pp_ai(state));
+                sndConvertTicks(state + 180 /*MacroState.timeB4*/, state);
             }
-        milliseconds = (s32)pp_call_i(0x8001E9A0u, "i", "sndConvert2Ms", 1, pp_ai(pp_ld_u32(state + 180 /*MacroState.timeB4*/)));
+        milliseconds = sndConvert2Ms(pp_ld_u32(state + 180 /*MacroState.timeB4*/));
         if (milliseconds == 0)
             milliseconds = 1;
         target = ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8) * pp_ld_u32(state + 48 /*MacroState.volume30*/)) >> 7;
@@ -37,7 +38,7 @@ u8 pp_synth_volume_ramp_start(u32 state, u32 command, u32 start)
         if (target > 8323072)
             target = 8323072;
         curve = (u16)(((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 24) << 8) | (u8)pp_ld_u32(command + 0 /*MacroCommand.word*/ + 1 * 4u));
-        target = pp_call_i(0x8002321Cu, "ii", "synth_volume_curve", 2, pp_ai(target), pp_ai(curve));
+        target = synth_volume_curve(target, curve);
         pp_st_u32(state + 136 /*MacroState.target88*/, target);
         pp_st_s32(state + 132 /*MacroState.delta84*/, pp_div_s32((s32)(target - start), milliseconds));
         pp_st_u32(state + 48 /*MacroState.volume30*/, start);

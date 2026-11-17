@@ -10,6 +10,7 @@
  * ROM: 0x8001F6EC (256 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_voiceFree(u32 state);
 
@@ -18,7 +19,7 @@ void pp_voiceFree(u32 state)
     {
         u32 index;
         u32 link;
-        pp_call_v(0x8001EE9Cu, "i", "voiceRemovePriority", 1, pp_ai(state));
+        voiceRemovePriority(state);
         index = pp_ld_u32(state + 96 /*VoiceState.identifier60*/) & 255;
         link = 0x80050440u + index * 4u;
         pp_st_u32(state + 0 /*VoiceState.command00*/, 0);

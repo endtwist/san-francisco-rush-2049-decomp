@@ -5,13 +5,14 @@
  * ROM: 0x8002389C (44 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_modwheel_select(u32 state, u32 command);
 
 u8 pp_synth_mcmd_modwheel_select(u32 state, u32 command)
 {
     {
-        pp_call_v(0x80023754u, "iiii", "synth_input_select", 4, pp_ai(state), pp_ai(state + 286 * 1u), pp_ai(command), pp_ai(16777216));
+        synth_input_select(state, state + 286 * 1u, command, 16777216);
         return 0;
     }
 }

@@ -10,6 +10,7 @@
  * ROM: 0x80016998 (608 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_dataRemoveMacro(u16 id);
 
@@ -21,7 +22,7 @@ s32 pp_dataRemoveMacro(u16 id)
         s32 first;
         s32 i;
         s32 j;
-        pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+        hwDisableIrq();
         range = 0x8003DA28u + (u32)(id >> 6) * 4u;
         if (pp_ld_u16(range + 0 /*ResourceRange.count*/) != 0)
             {
@@ -51,7 +52,7 @@ s32 pp_dataRemoveMacro(u16 id)
                             }
                     }
             }
-        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
+        hwEnableIrq();
         return 0;
     }
 }

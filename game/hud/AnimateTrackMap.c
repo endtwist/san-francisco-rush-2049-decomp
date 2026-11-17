@@ -7,6 +7,7 @@
  * ROM: 0x80109468 (1528 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_AnimateTrackMap(u32 blt);
 
@@ -35,7 +36,7 @@ s32 pp_AnimateTrackMap(u32 blt)
         if (hide != pp_ld_s8(blt + 26 /*Blit.Hide*/))
             {
                 pp_st_s8(blt + 26 /*Blit.Hide*/, (s8)hide);
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+                UpdateBlit(blt);
             }
         if (pp_ld_s8(blt + 26 /*Blit.Hide*/))
             {
@@ -47,7 +48,7 @@ s32 pp_AnimateTrackMap(u32 blt)
             }
         if (pp_ld_s16(0x80151AD0u) == 4)
             {
-                pp_call_v(0x800EF5B0u, "iii", "RenameBlit", 3, pp_ai(blt), pp_ai(0x80120E40u), pp_ai(0));
+                RenameBlit(blt, 0x80120E40u, 0);
             }
         pp_st_s32(0x801161C4u, pp_ld_s16(blt + 20 /*Blit.Width*/));
         if (pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 16)
@@ -55,7 +56,7 @@ s32 pp_AnimateTrackMap(u32 blt)
                 pp_st_u32(blt + 44 /*Blit.AnimID*/, pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 15);
                 pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x801160A8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 8u + 0 /*.x*/) - pp_div_s32(pp_ld_s32(0x801161C4u), 2)));
                 pp_st_s16(blt + 16 /*Blit.Y*/, (s16)(pp_ld_s32(0x801160A8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 8u + 4 /*.y*/) - pp_div_s32(pp_ld_s32(0x801161C4u), 2)));
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
+                UpdateBlit(blt);
             }
         dx = pp_ld_s16(0x801407B4u + 0 * 2u) - pp_ld_s16(0x801407D4u + 0 * 2u);
         dz = pp_ld_s16(0x801407B4u + 2 * 2u) - pp_ld_s16(0x801407D4u + 2 * 2u);

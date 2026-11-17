@@ -16,6 +16,7 @@
  * ROM: 0x80098AE4 (1236 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_sound_emitters_spatialize(void)
 {
@@ -23,15 +24,15 @@ void pp_sound_emitters_spatialize(void)
     const u32 S5 = 0x80146188u;
     const f32 zero = 0.0f, one = 1.0f;
     u32 s4;
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+    rom_osRecvMesg(0x80142728u, 0, 1);
     s4 = pp_ld_u32(0x801461F0u);
     while (s4) {
         u32 next = pp_ld_u32(s4);
-        u32 v0 = pp_call_i(0x80091BA8u, "i", "snd_handle_lookup", 1, pp_ai(pp_ld_u32(s4 + 0x28)));
+        u32 v0 = snd_handle_lookup(pp_ld_u32(s4 + 0x28));
         u32 s0 = v0;
         if (pp_ld_u32(v0 + 0x10) == 2 && pp_ld_u8(v0 + 0x1A) == 0 && pp_ld_s8(v0 + 0x19) == 0 &&
-            pp_call_i(0x800987E8u, "i", "voice_is_active", 1, pp_ai(pp_ld_u32(v0 + 0x3C))) == 0) {
-            pp_call_v(0x80095800u, "i", "snd_node_free", 1, pp_ai(s0));     /* s0 = v0 */
+            voice_is_active(pp_ld_u32(v0 + 0x3C)) == 0) {
+            snd_node_free(s0);     /* s0 = v0 */
             s4 = next;
             continue;
         }
@@ -48,7 +49,7 @@ void pp_sound_emitters_spatialize(void)
                 pp_st_f32(d + 0, pp_ld_f32(s4 + 0xC) - pp_ld_f32(s0 + 0xC));
                 pp_st_f32(d + 4, pp_ld_f32(s4 + 0x10) - pp_ld_f32(s0 + 0x10));
                 pp_st_f32(d + 8, pp_ld_f32(s4 + 0x14) - pp_ld_f32(s0 + 0x14));
-                dist = pp_call_f(0x80098A54u, "i", "vec3_normalize_safe", 1, pp_ai(d));
+                dist = vec3_normalize_safe(d);
                 m0x = pp_ld_f32(s0 + 0x24); m0y = pp_ld_f32(s0 + 0x28); m0z = pp_ld_f32(s0 + 0x2C);
                 m1x = pp_ld_f32(s0 + 0x30); m1y = pp_ld_f32(s0 + 0x34); m1z = pp_ld_f32(s0 + 0x38);
                 cx = m1y * m0z - m0y * m1z;
@@ -89,12 +90,11 @@ void pp_sound_emitters_spatialize(void)
             }
             if (f22 < -one) pan1 = -one; else pan1 = one < f22 ? one : f22;
             if (f24 < -one) pan2 = -one; else pan2 = one < f24 ? one : f24;
-            pp_call_v(0x80091CA4u, "iffff", "snd_params_set", 5, pp_ai(pp_ld_u32(s4 + 0x28)),
-                      pp_af(gain), pp_af(pan1), pp_af(pan2), pp_af(f28));
+            snd_params_set(pp_ld_u32(s4 + 0x28), gain, pan1, pan2, f28);
         }
         s4 = next;
     }
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+    rom_osSendMesg(0x80142728u, 0, 0);
 }
 
 PPRet pp_thunk_sound_emitters_spatialize(const PPArg *a)

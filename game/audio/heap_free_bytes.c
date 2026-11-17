@@ -10,6 +10,7 @@
  * ROM: none (C helper)  heap_or_default, heap_free_bytes_sum
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_heap_or_default(u32 heap);
 u32 pp_heap_free_bytes(u32 heap);
@@ -30,9 +31,9 @@ u32 pp_heap_free_bytes(u32 heap)
 {
     {
         u32 sum;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80152770u, 0, 1);
         sum = pp_heap_free_bytes_sum(heap);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80152770u, 0, 0);
         return sum;
     }
 }

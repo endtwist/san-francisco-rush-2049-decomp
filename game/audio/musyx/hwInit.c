@@ -11,6 +11,7 @@
  * ROM: 0x800143C0 (116 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_hwInit(u32 frequency, u16 count, u16 size, u32 flags);
 
@@ -18,10 +19,10 @@ s32 pp_hwInit(u32 frequency, u16 count, u16 size, u32 flags)
 {
     {
         pp_st_u8(0x80038291u, 0);
-        pp_call_v(0x80014550u, "", "hw_lock_init", 0);
+        hw_lock_init();
         pp_st_u8(0x80038290u, (u8)((flags & 1048576) != 0));
-        pp_call_v(0x80010C68u, "i", "hw_ai_init", 1, pp_ai(frequency));
-        pp_call_v(0x80014198u, "iiii", "hw_init_common", 4, pp_ai(frequency), pp_ai(count), pp_ai(size), pp_ai((u8)pp_call_i(0x80014374u, "i", "hw_flags_to_mode", 1, pp_ai(flags))));
+        hw_ai_init(frequency);
+        hw_init_common(frequency, count, size, (u8)hw_flags_to_mode(flags));
         return 0;
     }
 }

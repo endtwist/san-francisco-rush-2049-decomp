@@ -8,6 +8,7 @@
  * ROM: 0x800C7308 (68 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_pak_note_image_release(u32 arg0);
 
@@ -23,7 +24,7 @@ void pp_pak_note_image_release(u32 arg0)
                 temp_a0 = pp_ld_u32(temp_v0 + 8 * 1u);
                 if (temp_a0 != 0)
                     {
-                        pp_call_v(0x800A25C0u, "i", "pak_note_image_free", 1, pp_ai(temp_a0));
+                        pak_note_image_free(temp_a0);
                         pp_st_s32(temp_v0 + 44 * 1u, 0);
                     }
             }

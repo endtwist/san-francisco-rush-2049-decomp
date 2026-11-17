@@ -16,6 +16,7 @@
  * ROM: 0x8008D93C (1840 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_anim_state_update(u32 v, s16 op);
 
@@ -44,7 +45,7 @@ void pp_anim_state_update(u32 v, s16 op)
         s32 appearance;
         if (op == 0)
             {
-                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai(1), pp_ai(15));
+                scene_node_hide(pp_ld_s16(v + 6 /*Visual.object*/), 1, 15);
                 pp_st_u32(v + 20 /*Visual.callback*/, 0);
                 pp_st_s16(v + 6 /*Visual.object*/, -1);
                 return;
@@ -68,15 +69,15 @@ void pp_anim_state_update(u32 v, s16 op)
         show = (appearance & 16) == 0;
         if (show)
             show = pp_ld_s8(car + 863 /*Car952.hidden*/) == 0;
-        if (!(s32)pp_call_i(0x8008B26Cu, "ii", "visual_show_set", 2, pp_ai((u32)show), pp_ai(v)))
+        if (!visual_show_set(show, v))
             return;
-        (s32)pp_call_i(0x8008D8D8u, "iii", "visual_part_show_set", 3, pp_ai(v), pp_ai((u32)(pp_ld_s8(car + 861 /*Car952.render_state*/) >= 2)), pp_ai((u32)(s32)controller));
+        visual_part_show_set(v, pp_ld_s8(car + 861 /*Car952.render_state*/) >= 2, (s32)controller);
         if (pp_ld_u16(m + 1564 /*Model2056.visual_code*/ + (u32)tire * 2u) == 1)
             {
                 t = (f32)(mph >> 2) * pp_ld_f32(0x80123940u);
                 if (t > pp_ld_f32(0x8012393Cu))
                     t = pp_ld_f32(0x8012393Cu);
-                spring = spring + ((f32)(s32)pp_call_i(0x8008B2B4u, "", "rand", 0) * t) / 32768.0f;
+                spring = spring + ((f32)rom_rand() * t) / 32768.0f;
             }
         if (spring < (f32)0)
             spring = (f32)0;
@@ -90,12 +91,12 @@ void pp_anim_state_update(u32 v, s16 op)
             {
                 t = (f32)(mph >> 2) * pp_ld_f32(0x80123944u);
                 if (pp_ld_u16(m + 1564 /*Model2056.visual_code*/ + (u32)tire * 2u) == 1)
-                    spring2 = (((f32)(s32)pp_call_i(0x8008B2B4u, "", "rand", 0) * 2.0f) / 32768.0f - 1.0f) * t;
+                    spring2 = (((f32)rom_rand() * 2.0f) / 32768.0f - 1.0f) * t;
                 else
                     if (pp_ld_u16(m + 1564 /*Model2056.visual_code*/ + (u32)tire * 2u) == 8)
                         spring2 = (f32)0;
                     else
-                        spring2 = ((((f32)(s32)pp_call_i(0x8008B2B4u, "", "rand", 0) * 2.0f) / 32768.0f - 1.0f) * t) * 0.25f;
+                        spring2 = ((((f32)rom_rand() * 2.0f) / 32768.0f - 1.0f) * t) * 0.25f;
                 pp_st_f32(0x80150B70u + (u32)controller * 152u + 144 /*Control152.spring_save*/, pp_ld_f32(0x80150B70u + (u32)controller * 152u + 144 /*Control152.spring_save*/) * 0.75f + spring2);
             }
         vel = pp_ld_f32(m + 1080 /*Model2056.tires*/ + (u32)tire * 92u + 64 /*Tire92.angular_velocity*/);
@@ -125,16 +126,16 @@ void pp_anim_state_update(u32 v, s16 op)
                         if (!pp_ld_s8(0x80156994u) && pp_ld_s8(0x8015978Cu) >= 0 && pp_ld_s8(0x8015978Cu) < 6)
                             index = 16;
                     }
-                pp_call_v(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai((u32)pp_ld_s32(0x80143F68u + (u32)index * 4u)), pp_ai((u32)-1));
+                scene_node_tex_set(pp_ld_s16(v + 6 /*Visual.object*/), pp_ld_s32(0x80143F68u + (u32)index * 4u), -1);
             }
-        pp_call_v(0x8008D764u, "ii", "euler_to_matrix", 2, pp_ai(_fp + 12), pp_ai(_fp + 48));
+        euler_to_matrix(_fp + 12, _fp + 48);
         if (tire >= 2)
             scale = pp_ld_f32(0x801113E0u + (u32)row * 52u + pp_ld_u8(m + 8 /*Model2056.car_type*/) * 4u);
         else
             scale = pp_ld_f32(0x801112DCu + (u32)row * 52u + pp_ld_u8(m + 8 /*Model2056.car_type*/) * 4u);
         if (scale != 1.0f)
-            pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(_fp + 12), pp_ai(_fp + 12), pp_af(scale));
-        pp_call_v(0x8008D6FCu, "iii", "scene_node_pose_set", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai(_fp + 0), pp_ai(_fp + 12));
+            mat3_scale(_fp + 12, _fp + 12, scale);
+        scene_node_pose_set(pp_ld_s16(v + 6 /*Visual.object*/), _fp + 0, _fp + 12);
         if (lucent)
             ({ u32 _t1 = 0x8012E700u + (u32)pp_ld_s16(v + 6 /*Visual.object*/) * 68u + 0 /*Object68.flags*/; pp_st_u32(_t1, pp_ld_u32(_t1) ^ 2147483648u); });
         else

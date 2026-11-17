@@ -14,6 +14,7 @@
  * ROM: 0x800C1B60 (1188 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_stunt_award(s32 idx, s32 code, s32 hits);
 
@@ -172,7 +173,7 @@ void pp_stunt_award(s32 idx, s32 code, s32 hits)
                 pp_st_s32(p + 24 /*Stunt.count*/, 0);
                 pp_st_s32(p + 12 /*Stunt.cur*/, 0);
                 pp_st_f32(p + 96 /*Stunt.f60*/, 0.0f);
-                pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x801569B8u + (u32)idx * 124u), pp_ai(0), pp_ai(124));
+                rom_memset(0x801569B8u + (u32)idx * 124u, 0, 124);
                 pp_st_s32(0x801569B8u + (u32)idx * 124u + 0 /*Ply.flags*/, pp_ld_s32(0x801569B8u + (u32)idx * 124u + 0 /*Ply.flags*/) | 352321536);
             }
     }

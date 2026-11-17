@@ -10,6 +10,7 @@
  * ROM: 0x800AB53C (252 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_road_box_scene_find(u32 position);
 
@@ -27,7 +28,7 @@ s32 pp_road_box_scene_find(u32 position)
                 pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(position + 1 * 4u) - pp_ld_f32(box + 52 /*Box104.origin*/ + 1 * 4u));
                 pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(position + 2 * 4u) - pp_ld_f32(box + 52 /*Box104.origin*/ + 2 * 4u));
                 if (pp_ld_f32(box + 80 /*Box104.minimum*/ + 0 * 4u) <= pp_ld_f32(_fp + 0 + 0 * 4u) && pp_ld_f32(_fp + 0 + 0 * 4u) <= pp_ld_f32(box + 92 /*Box104.maximum*/ + 0 * 4u) && pp_ld_f32(box + 80 /*Box104.minimum*/ + 1 * 4u) <= pp_ld_f32(_fp + 0 + 1 * 4u) && pp_ld_f32(box + 80 /*Box104.minimum*/ + 2 * 4u) <= pp_ld_f32(_fp + 0 + 2 * 4u) && pp_ld_f32(_fp + 0 + 2 * 4u) <= pp_ld_f32(box + 92 /*Box104.maximum*/ + 2 * 4u))
-                    return (s32)pp_call_i(0x800A7C9Cu, "i", "scene_find_by_name", 1, pp_ai(box));
+                    return scene_find_by_name(box);
                 next = pp_ld_s16(box + 68 /*Box104.next*/);
                 if (next < 0)
                     break;

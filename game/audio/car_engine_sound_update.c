@@ -19,6 +19,7 @@
  * ROM: 0x800E0050 (1440 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_eng_volume(s32 h, f32 value);
 void pp_car_engine_sound_update(u32 m);
@@ -27,9 +28,9 @@ static
 void pp_eng_volume(s32 h, f32 value)
 {
     {
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-        pp_call_v(0x80091CA4u, "iffff", "snd_params_set", 5, pp_ai((u32)h), pp_af(-2.0f), pp_af(-2.0f), pp_af(-2.0f), pp_af(value));
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        rom_osRecvMesg(0x80142728u, 0, 1);
+        snd_params_set(h, -2.0f, -2.0f, -2.0f, value);
+        rom_osSendMesg(0x80142728u, 0, 0);
     }
 }
 
@@ -109,7 +110,7 @@ void pp_car_engine_sound_update(u32 m)
                         if (pitch != pp_ld_f32(set + 4 /*.rec*/ + (u32)i * 20u + 4 /*.unk4*/ + 0 * 4u))
                             {
                                 pp_st_f32(set + 4 /*.rec*/ + (u32)i * 20u + 4 /*.unk4*/ + 0 * 4u, pitch);
-                                pp_call_v(0x80091E5Cu, "if", "snd_volume_set", 2, pp_ai((u32)pp_ld_s32(set + 4 /*.rec*/ + (u32)i * 20u + 0 /*.handle*/)), pp_af(pitch));
+                                snd_volume_set(pp_ld_s32(set + 4 /*.rec*/ + (u32)i * 20u + 0 /*.handle*/), pitch);
                             }
                     }
                 else
@@ -120,18 +121,18 @@ void pp_car_engine_sound_update(u32 m)
                             {
                                 if (pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/) != -1)
                                     {
-                                        pp_call_v(0x800D54E0u, "ii", "player_conditional_check", 2, pp_ai(set + 4 /*.rec*/ + 3 * 20u), pp_ai(1));
+                                        player_conditional_check(set + 4 /*.rec*/ + 3 * 20u, 1);
                                     }
                             }
                         else
                             if (0.75f < (f32)(s32)pp_ld_s16(0x80152032u))
                                 {
-                                    if (pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/) == -1 || (s32)pp_call_i(0x800BF148u, "i", "voice_is_playing", 1, pp_ai((u32)pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/))) == 0)
+                                    if (pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/) == -1 || voice_is_playing(pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/)) == 0)
                                         {
-                                            if (pp_f2i_s32(pp_call_f(0x8008B2E4u, "f", "rand_float_max", 1, pp_af(5.0f))) == 0)
+                                            if (pp_f2i_s32(rand_float_max(5.0f)) == 0)
                                                 {
-                                                    pp_st_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/, (s32)pp_call_i(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(ref), pp_ai((u32)(s32)ref), pp_af(4.0e2f), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai((u32)pp_f2i_s32(pp_call_f(0x8008B2E4u, "f", "rand_float_max", 1, pp_af(3.0f)) + 98.0f)), pp_ai((u32)slot), pp_ai(0), pp_ai(128)));
-                                                    pp_call_v(0x800BF2B8u, "iiiff", "voice_position_set", 5, pp_ai((u32)pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/)), pp_ai((u32)(s32)pos), pp_ai((u32)(s32)ref), pp_af(0.8f), pp_af(-2.0f));
+                                                    pp_st_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/, (s32)pp_call_i(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(ref), pp_ai((u32)(s32)ref), pp_af(4.0e2f), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai((u32)pp_f2i_s32(rand_float_max(3.0f) + 98.0f)), pp_ai((u32)slot), pp_ai(0), pp_ai(128)));
+                                                    voice_position_set(pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/), (s32)pos, (s32)ref, 0.8f, -2.0f);
                                                 }
                                         }
                                 }
@@ -143,7 +144,7 @@ void pp_car_engine_sound_update(u32 m)
                             {
                                 vol = -2.0f;
                             }
-                        pp_call_v(0x800BF2B8u, "iiiff", "voice_position_set", 5, pp_ai((u32)pp_ld_s32(set + 4 /*.rec*/ + (u32)i * 20u + 0 /*.handle*/)), pp_ai((u32)(s32)pos), pp_ai((u32)(s32)ref), pp_af(pitch), pp_af(vol));
+                        voice_position_set(pp_ld_s32(set + 4 /*.rec*/ + (u32)i * 20u + 0 /*.handle*/), (s32)pos, (s32)ref, pitch, vol);
                     }
             }
     }

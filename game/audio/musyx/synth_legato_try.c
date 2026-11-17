@@ -6,6 +6,7 @@
  * ROM: 0x80019ED0 (120 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);
 
@@ -13,10 +14,10 @@ u32 pp_synth_legato_try(u8 key, u8 channel, u8 set)
 {
     {
         u32 identifier;
-        if (channel != 255 && (u8)pp_call_i(0x80021028u, "ii", "synth_porta_flag_get", 2, pp_ai(channel), pp_ai(set)) != 0)
+        if (channel != 255 && (u8)synth_porta_flag_get(channel, set) != 0)
             {
                 key = (u8)(key & 127);
-                identifier = pp_call_i(0x80019C8Cu, "iii", "synth_legato_retrigger", 3, pp_ai(key), pp_ai(channel), pp_ai(set));
+                identifier = synth_legato_retrigger(key, channel, set);
                 if (identifier != 4294967295u)
                     {
                         return identifier;

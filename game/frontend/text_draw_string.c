@@ -6,6 +6,7 @@
  * ROM: 0x800B6BEC (1280 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mode, u32 variant);
 void pp_text_draw_string(u32 arg0, s16 arg1);
@@ -54,22 +55,22 @@ void pp_text_draw_string(u32 arg0, s16 arg1)
         u32 temp_v0_4;
         if (pp_ld_f32(0x80114744u) >= 0.0f)
             {
-                temp_v0 = (s32)pp_call_i(0x800B66B0u, "ii", "text_byte_len", 2, pp_ai(arg0), pp_ai((u32)arg1));
-                pp_call_v(0x800B6788u, "ii", "text_glyphs_emit", 2, pp_ai(arg0), pp_ai((u16)temp_v0));
+                temp_v0 = text_byte_len(arg0, arg1);
+                text_glyphs_emit(arg0, (u16)temp_v0);
                 return;
             }
         if (pp_ld_s8(0x8011473Cu) != 0)
             {
                 if (arg1 < 0)
                     {
-                        (s32)pp_call_i(0x800A473Cu, "ii", "strcpy", 2, pp_ai(_fp + 0), pp_ai(arg0));
+                        rom_strcpy(_fp + 0, arg0);
                     }
                 else
                     {
-                        (s32)pp_call_i(0x80092DCCu, "iii", "strncpy", 3, pp_ai(_fp + 0), pp_ai(arg0), pp_ai((u32)(s32)arg1));
+                        rom_strncpy(_fp + 0, arg0, (s32)arg1);
                     }
             }
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x801461D0u, 0, 1);
         if (pp_ld_s8(0x8011474Cu) == 0)
             {
                 pp_st_s8(0x8011474Cu, 1);
@@ -101,11 +102,11 @@ void pp_text_draw_string(u32 arg0, s16 arg1)
             {
                 needed = needed + 5;
             }
-        temp_v0 = (s32)pp_call_i(0x800B66B0u, "ii", "text_byte_len", 2, pp_ai(arg0), pp_ai((u32)arg1));
+        temp_v0 = text_byte_len(arg0, arg1);
         var_v1 = pp_ld_s32(0x80149DD0u);
         if (var_v1 + (needed + temp_v0 + 2) >= 800)
             {
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+                rom_osSendMesg(0x801461D0u, 0, 0);
                 return;
             }
         if (pp_ld_s8(0x80154184u) != pp_ld_s8(0x80149DA0u))
@@ -189,7 +190,7 @@ void pp_text_draw_string(u32 arg0, s16 arg1)
                 temp_t6_3 = var_v1 + 1;
                 pp_st_s32(0x80149DD0u, temp_t6_3);
                 sp170 = temp_v0;
-                pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x80149DD8u + (u32)temp_t6_3 * 1u), pp_ai(0x80149B48u), pp_ai(4));
+                rom_memcpy(0x80149DD8u + (u32)temp_t6_3 * 1u, 0x80149B48u, 4);
                 var_v1 = pp_ld_s32(0x80149DD0u) + 4;
                 pp_st_s32(0x80149DD0u, var_v1);
             }
@@ -200,9 +201,9 @@ void pp_text_draw_string(u32 arg0, s16 arg1)
         temp_t6_4 = temp_t8 + 1;
         pp_st_s32(0x80149DD0u, temp_t6_4);
         sp170 = temp_v0;
-        pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x80149DD8u + (u32)temp_t6_4 * 1u), pp_ai(arg0), pp_ai((u32)temp_v0));
+        rom_memcpy(0x80149DD8u + (u32)temp_t6_4 * 1u, arg0, temp_v0);
         pp_st_s32(0x80149DD0u, pp_ld_s32(0x80149DD0u) + temp_v0);
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x801461D0u, 0, 0);
         return;
     }
 }

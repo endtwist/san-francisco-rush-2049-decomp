@@ -11,6 +11,7 @@
  * ROM: 0x800CA300 (180 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s32 pp_res_slot_find(s32 arg0, s8 arg1);
 static void pp_res_ensure_active(s32 id);
@@ -38,7 +39,7 @@ void pp_res_ensure_active(s32 id)
     {
         if (pp_res_slot_find(id, -1) < 0)
             {
-                pp_call_v(0x8009638Cu, "i", "res_slot_activate", 1, pp_ai((u32)(s32)pp_call_i(0x80097798u, "iiiii", "res_request", 5, pp_ai((u32)id), pp_ai(0), pp_ai(0), pp_ai(0), pp_ai(0))));
+                res_slot_activate(res_request(id, 0, 0, 0, 0));
             }
     }
 }
@@ -49,27 +50,27 @@ void pp_state_change_preprocess(void)
     {
         u32 state = pp_ld_u32(0x801174B4u);
         if (state & 16384)
-            pp_call_v(0x800A4AC4u, "i", "res_release_by_id", 1, pp_ai(57));
+            res_release_by_id(57);
         else
             if (state & 256)
                 {
-                    pp_call_v(0x800A4AC4u, "i", "res_release_by_id", 1, pp_ai(56));
-                    pp_call_v(0x800A5BB8u, "", "race_load_slots_reset", 0);
+                    res_release_by_id(56);
+                    rom_race_load_slots_reset();
                 }
             else
                 if (state & 128)
-                    pp_call_v(0x800A4AC4u, "i", "res_release_by_id", 1, pp_ai(60));
+                    res_release_by_id(60);
                 else
                     if (state & 536870912)
                         {
-                            pp_call_v(0x800A4AC4u, "i", "res_release_by_id", 1, pp_ai(55));
+                            res_release_by_id(55);
                             pp_res_ensure_active(54);
                             pp_res_ensure_active(58);
                             pp_res_ensure_active(59);
                         }
                     else
                         if (state & 268435456)
-                            pp_call_v(0x800C90E0u, "", "player_cleanup_slots", 0);
+                            player_cleanup_slots();
     }
 }
 

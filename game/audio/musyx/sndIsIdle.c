@@ -8,6 +8,7 @@
  * ROM: 0x800202C4 (172 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_sndIsIdle(void);
 
@@ -20,11 +21,11 @@ u8 pp_sndIsIdle(void)
         if (pp_ld_u8(0x8002C630u))
             {
                 pp_st_u8(0x8004BE94u, 1);
-                if ((s32)pp_call_i(0x800146ACu, "", "hwGlobalActivity", 0) == 0)
+                if (hwGlobalActivity() == 0)
                     {
                         for (i = 0; i < pp_ld_u8(0x8004FA18u); i++)
                             {
-                                active = (u8)(active | (u8)pp_call_i(0x8001467Cu, "i", "hwIsActive", 1, pp_ai((u32)i)));
+                                active = (u8)(active | (u8)hwIsActive(i));
                             }
                     }
                 else

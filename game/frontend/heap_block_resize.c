@@ -7,6 +7,7 @@
  * ROM: 0x800CBBD4 (564 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static u32 pp_heap_find(u32 arg0);
 static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
@@ -77,7 +78,7 @@ void pp_heap_block_resize(u32 address, u32 desired)
         u32 moved;
         u32 size;
         u32 nsize;
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80152770u, 0, 1);
         desired = (desired + 31) & ~31u;
         heap = pp_heap_find(address);
         block = pp_heap_block_find(heap, address, 0);
@@ -176,7 +177,7 @@ void pp_heap_block_resize(u32 address, u32 desired)
                     }
                 pp_st_u32(block + 12 /*MBlock.size*/, desired);
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80152770u, 0, 0);
     }
 }
 

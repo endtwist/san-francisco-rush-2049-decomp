@@ -9,6 +9,7 @@
  * ROM: 0x8008D8D8 (100 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static s32 pp_visual_show_set(s32 show, u32 v);
 s32 pp_visual_part_show_set(u32 v, s32 show, s32 part);
@@ -19,9 +20,9 @@ s32 pp_visual_show_set(s32 show, u32 v)
 {
     {
         if (show)
-            pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai(0), pp_ai(15));
+            scene_node_show(pp_ld_s16(v + 6 /*Visual.object*/), 0, 15);
         else
-            pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai(1), pp_ai(15));
+            scene_node_hide(pp_ld_s16(v + 6 /*Visual.object*/), 1, 15);
         return show;
     }
 }
@@ -32,9 +33,9 @@ s32 pp_visual_part_show_set(u32 v, s32 show, s32 part)
         if (part < 0)
             return pp_visual_show_set(show, v);
         if (show)
-            pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai(0), pp_ai((u32)(1 << (part & 31))));
+            scene_node_show(pp_ld_s16(v + 6 /*Visual.object*/), 0, 1 << (part & 31));
         else
-            pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai(1), pp_ai((u32)(1 << (part & 31))));
+            scene_node_hide(pp_ld_s16(v + 6 /*Visual.object*/), 1, 1 << (part & 31));
         return show;
     }
 }

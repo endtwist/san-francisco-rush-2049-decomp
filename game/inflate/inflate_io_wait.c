@@ -12,6 +12,7 @@
  * ROM: 0x80004A10 (236 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u32 pp_inflate_io_wait(void);
 
@@ -21,7 +22,7 @@ u32 pp_inflate_io_wait(void)
     {
         u32 fill;
         u32 next;
-        while ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80035428u), pp_ai(_fp + 0), pp_ai(0)) == -1)
+        while (rom_osRecvMesg(0x80035428u, _fp + 0, 0) == -1)
             {
             }
         if (pp_ld_s32(0x80035480u) == 1)
@@ -34,8 +35,8 @@ u32 pp_inflate_io_wait(void)
                 fill = 0x80084A50u;
                 next = 0x80085A50u;
             }
-        pp_call_v(0x800084E0u, "ii", "osInvalDCache", 2, pp_ai(fill), pp_ai(4096));
-        (s32)pp_call_i(0x80008630u, "iiiiiii", "osPiStartDma", 7, pp_ai(0x80035488u), pp_ai(0), pp_ai(0), pp_ai(pp_ld_u32(0x800354A0u)), pp_ai(fill), pp_ai(4096), pp_ai(0x80035428u));
+        rom_osInvalDCache(fill, 4096);
+        rom_osPiStartDma(0x80035488u, 0, 0, pp_ld_u32(0x800354A0u), fill, 4096, 0x80035428u);
         pp_st_u32(0x800354A0u, pp_ld_u32(0x800354A0u) + 4096);
         pp_st_s32(0x80035480u, pp_ld_s32(0x80035480u) ^ 1);
         return next;

@@ -10,6 +10,7 @@
  * ROM: 0x800C46D0 (1484 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_orient_on_path(s32 mode, s32 idx, s32 path, u32 m);
 
@@ -104,16 +105,16 @@ void pp_car_orient_on_path(s32 mode, s32 idx, s32 path, u32 m)
                         }
                 }
         pp_call_v(0x80098A54u, "i", "vec3_normalize_safe", 1, pp_ai(_fp + 12));
-        if ((s32)pp_call_i(0x800C4200u, "iii", "trk_surface_probe", 3, pp_ai(_fp + 0), pp_ai(_fp + 24), pp_ai(m)) != 0)
+        if (trk_surface_probe(_fp + 0, _fp + 24, m) != 0)
             {
-                ang = pp_call_f(0x8009C3F8u, "fi", "asin_acos_kernel", 2, pp_af(pp_ld_f32(_fp + 12 + 0 * 4u)), pp_ai(0));
+                ang = asin_acos_kernel(pp_ld_f32(_fp + 12 + 0 * 4u), 0);
                 if (pp_ld_f32(_fp + 12 + 2 * 4u) < 0.0f)
                     {
                         ang = pp_ld_f32(0x80123F84u) - ang;
                     }
-                pp_call_v(0x800C4180u, "ii", "matrix_heading", 2, pp_ai(m), pp_ai(_fp + 40));
-                s = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(ang + pp_ld_f32(_fp + 40)));
-                c = pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(ang + pp_ld_f32(_fp + 40)));
+                matrix_heading(m, _fp + 40);
+                s = rom_sinf(ang + pp_ld_f32(_fp + 40));
+                c = rom_cosf(ang + pp_ld_f32(_fp + 40));
             }
         else
             {
@@ -135,7 +136,7 @@ void pp_car_orient_on_path(s32 mode, s32 idx, s32 path, u32 m)
                 s = pp_ld_f32(_fp + 12 + 0 * 4u);
                 c = pp_ld_f32(_fp + 12 + 2 * 4u);
             }
-        pp_call_v(0x800C40E8u, "ffi", "mat3_rot02", 3, pp_af(-s), pp_af(c), pp_ai(m));
+        mat3_rot02(-s, c, m);
     }
 }
 

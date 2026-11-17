@@ -8,15 +8,16 @@
  * ROM: 0x800EF8F4 (1460 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_AnimateSpeed(u32 arg0);
 
 #define MQ 0x801461D0u                     /* osRecvMesg/osJamMesg queue */
 static void locked_slot(s32 sel)
 {
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(MQ), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)sel));
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(MQ), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(MQ, 0, 1);
+    text_font_set(sel);
+    rom_osSendMesg(MQ, 0, 0);
 }
 
 s32 pp_AnimateSpeed(u32 arg0)
@@ -30,11 +31,11 @@ s32 pp_AnimateSpeed(u32 arg0)
 
     if (pp_ld_s8(0x8015F72Cu) == 0)
         return 1;
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
+    text_depth_set(0.0f);
     pp_st_s32(0x80118E24u, 3);
     pp_st_s32(0x80118E20u, 1);
     locked_slot(pp_ld_s16(0x80151AD0u) == 1 ? 4 : 1);
-    step = (s32)pp_call_i(0x800BDDFCu, "i", "font_char_width", 1, pp_ai(0x38)) + 1;
+    step = font_char_width(0x38) + 1;
 
     rec = 0x8014A250u;                      /* sp+0x50: per-player 0x808-byte records */
     for (i = 0; i < pp_ld_s16(0x80151AD0u); i++, rec += 0x808) {
@@ -69,38 +70,37 @@ s32 pp_AnimateSpeed(u32 arg0)
             c = pp_ld_u8(s0);
             if (c != 0x3A && c != 0x2E) {  /* not ':' / '.': draw the '8' ghost first */
                 pp_st_u8(buf, 0x38);
-                pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(0));
-                pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)y16), pp_ai(buf));
+                text_color_set(0);
+                text_draw((s32)(s16)x, (s32)y16, buf);
                 c = pp_ld_u8(s0);
             }
             pp_st_u8(buf, c);
-            pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(14));
-            pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)y16), pp_ai(buf));
+            text_color_set(14);
+            text_draw((s32)(s16)x, (s32)y16, buf);
         }
 
         x = pp_ld_s32(0x80115A48u + (u32)pp_ld_s16(0x80151AD0u) * 32u + (u32)i * 8u);
         {   /* inlined object_bytes_sum_global() font metrics (two text_font_tables_refresh(t0=0)) */
             u8 t1;
-            pp_call_v(0x800B3D18u, "i", "text_font_tables_refresh", 1, pp_ai(0));
+            text_font_tables_refresh(0);
             t1 = pp_ld_u8(pp_ld_u32(0x801497F0u) + 2);
-            pp_call_v(0x800B3D18u, "i", "text_font_tables_refresh", 1, pp_ai(0));
+            text_font_tables_refresh(0);
             d = (s16)(pp_ld_u8(pp_ld_u32(0x801497F0u) + 3) + t1);
         }
         ylab = y + d - 4;
         locked_slot(12);
         {
             u32 lab = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + (pp_ld_s8(0x801613AAu) != 0 ? 0x32C : 0x328));
-            pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(0));
-            pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)(x + 1)),
-                      pp_ai((u32)(s32)(s16)(ylab + 1)), pp_ai(lab));
+            text_color_set(0);
+            text_draw((s32)(s16)(x + 1), (s32)(s16)(ylab + 1), lab);
             lab = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + (pp_ld_s8(0x801613AAu) != 0 ? 0x32C : 0x328));
-            pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));
-            pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)(s16)ylab), pp_ai(lab));
+            text_color_set(1);
+            text_draw((s32)(s16)x, (s32)(s16)ylab, lab);
         }
     }
     pp_st_s32(0x80118E24u, 3);
     pp_st_s32(0x80118E20u, 0);
-    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
+    text_depth_set(-1.0f);
     return 1;
 }
 

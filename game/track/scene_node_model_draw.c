@@ -16,6 +16,7 @@
  * ROM: 0x8009C3F8  asin_acos_kernel
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_tex_tlut_load(u32 gfxp, u32 tex);
 static void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes);
@@ -101,13 +102,13 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
             {
                 if (rect != 0)
                     {
-                        masks = (u16)((s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(pp_ld_u16(rect + 0 /*.x0*/) - pp_ld_u16(rect + 4 /*.x1*/)))) - 5);
-                        maskt = (u16)((s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(pp_ld_u16(rect + 2 /*.y0*/) - pp_ld_u16(rect + 6 /*.y1*/)))) - 5);
+                        masks = (u16)(tex_dim_log2(pp_ld_u16(rect + 0 /*.x0*/) - pp_ld_u16(rect + 4 /*.x1*/)) - 5);
+                        maskt = (u16)(tex_dim_log2(pp_ld_u16(rect + 2 /*.y0*/) - pp_ld_u16(rect + 6 /*.y1*/)) - 5);
                     }
                 else
                     {
-                        masks = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 16 /*.width*/)));
-                        maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 18 /*.height*/)));
+                        masks = (u16)tex_dim_log2((s32)pp_ld_u16(tex + 16 /*.width*/));
+                        maskt = (u16)tex_dim_log2((s32)pp_ld_u16(tex + 18 /*.height*/));
                     }
                 if (pp_ld_u32(tex + 28 /*.flags*/) & 65536)
                     {
@@ -1231,7 +1232,7 @@ s32 pp_scene_node_model_draw(u32 gp, u32 parent, s32 count, s32 flag, u32 node, 
                                 if (pp_ld_u32(node + 0 /*Node.flags*/) & 524288)
                                     {
                                         v = 0x80150B70u + (u32)view * 152u;
-                                        pp_call_v(0x8009C5E0u, "ifffffffff", "gfx_lookat_build", 10, pp_ai(pp_ld_u32(0x8015B250u) + 640 /*.la*/ + (u32)pp_ld_s8(0x80124F84u) * 32u), pp_af(-pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u)), pp_af(pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u)), pp_af(pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u)), pp_af(-pp_ld_f32(0x80124F78u + 0 * 4u)), pp_af(pp_ld_f32(0x80124F78u + 1 * 4u)), pp_af(pp_ld_f32(0x80124F78u + 2 * 4u)), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f));
+                                        gfx_lookat_build(pp_ld_u32(0x8015B250u) + 640 /*.la*/ + (u32)pp_ld_s8(0x80124F84u) * 32u, -pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u), pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u), pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u), -pp_ld_f32(0x80124F78u + 0 * 4u), pp_ld_f32(0x80124F78u + 1 * 4u), pp_ld_f32(0x80124F78u + 2 * 4u), 0.0f, 1.0f, 0.0f);
                                         {
                                             {
                                                 u32 _g = ({ u32 _t1 = _fp + 0; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
@@ -1282,8 +1283,8 @@ s32 pp_scene_node_model_draw(u32 gp, u32 parent, s32 count, s32 flag, u32 node, 
                                         pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(0x80124F78u + 0 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u));
                                         pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(0x80124F78u + 1 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u));
                                         pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(0x80124F78u + 2 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u));
-                                        pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(_fp + 24));
-                                        yaw = pp_call_f(0x8008C768u, "ff", "atan2f", 2, pp_af(pp_ld_f32(_fp + 24 + 0 * 4u)), pp_af(pp_ld_f32(_fp + 24 + 2 * 4u)));
+                                        vec3_normalize(_fp + 24);
+                                        yaw = rom_atan2f(pp_ld_f32(_fp + 24 + 0 * 4u), pp_ld_f32(_fp + 24 + 2 * 4u));
                                         pp_st_u16(_fp + 4 + 0 /*.x0*/, pp_f2i_u16(-yaw * 1303.7972f + 6144.0f));
                                         pitch = pp_asin_acos_kernel(pp_ld_f32(_fp + 24 + 1 * 4u), 0);
                                         pp_st_u16(_fp + 4 + 2 /*.y0*/, pp_f2i_u16(-pitch * 1303.7972f + 2048.0f));

@@ -7,6 +7,7 @@
  * ROM: 0x800FAD50 (144 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_init_steady_move_cam(u32 o);
 
@@ -18,7 +19,7 @@ void pp_init_steady_move_cam(u32 o)
         pp_st_f32(_fp + 0 + 0 * 4u, (pp_ld_f32(o + 0 /*.f*/ + 2 * 4u) + pp_ld_f32(o + 0 /*.f*/ + 17 * 4u) * 8.0e1f) + pp_ld_f32(o + 0 /*.f*/ + 11 * 4u) * 2.0e1f);
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(o + 0 /*.f*/ + 3 * 4u) + 5.0f);
         pp_st_f32(_fp + 0 + 2 * 4u, (pp_ld_f32(o + 0 /*.f*/ + 4 * 4u) + pp_ld_f32(o + 0 /*.f*/ + 19 * 4u) * 8.0e1f) + pp_ld_f32(o + 0 /*.f*/ + 13 * 4u) * 2.0e1f);
-        pp_call_v(0x800E95DCu, "iiii", "steady_move_cam", 4, pp_ai(0), pp_ai(o), pp_ai(_fp + 0), pp_ai(_fp + 12));
+        steady_move_cam(0, o, _fp + 0, _fp + 12);
     }
 }
 

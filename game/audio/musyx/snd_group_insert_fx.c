@@ -7,6 +7,7 @@
  * ROM: 0x80015318 (48 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_snd_group_insert_fx(u16 id, u32 data);
 
@@ -16,7 +17,7 @@ void pp_snd_group_insert_fx(u16 id, u32 data)
         u16 count;
         count = pp_ld_u16(data + 0 * 2u);
         data += 2 * 2u;
-        (s32)pp_call_i(0x800164D0u, "iii", "dataInsertFX", 3, pp_ai(id), pp_ai(data), pp_ai(count));
+        dataInsertFX(id, data, count);
     }
 }
 

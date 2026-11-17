@@ -8,6 +8,7 @@
  * ROM: 0x800144F0 (96 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hwExit(void);
 
@@ -16,13 +17,13 @@ void pp_hwExit(void)
     {
         if (pp_ld_u8(0x8002C630u) != 0)
             {
-                pp_call_v(0x80014140u, "", "hw_frame_callback_remove", 0);
-                pp_call_v(0x800118C0u, "", "hw_task_wait", 0);
-                pp_call_v(0x800110C4u, "", "hw_delay_exit", 0);
-                pp_call_v(0x80011848u, "", "hw_dma_exit", 0);
-                pp_call_v(0x800121BCu, "", "hw_codebook_cache_free", 0);
-                pp_call_v(0x8001261Cu, "", "hw_sample_cache_free", 0);
-                pp_call_v(0x8001144Cu, "", "hw_voices_free", 0);
+                hw_frame_callback_remove();
+                hw_task_wait();
+                hw_delay_exit();
+                hw_dma_exit();
+                hw_codebook_cache_free();
+                hw_sample_cache_free();
+                hw_voices_free();
             }
     }
 }

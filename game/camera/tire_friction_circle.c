@@ -12,6 +12,7 @@
  * ROM: 0x800BC2BC (2300 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_tire_friction_circle(u32 m, u32 tirev, f32 normalforce, f32 torque, u32 tire, u32 sfp, u32 trp);
 
@@ -159,7 +160,7 @@ void pp_tire_friction_circle(u32 m, u32 tirev, f32 normalforce, f32 torque, u32 
         l2 = k2;
         l3 = k3;
         maxf = Cfmax * normalforce;
-        alpha = pp_call_f(0x800BC21Cu, "i", "tire_slip_alpha_calc", 1, pp_ai(tirev));
+        alpha = tire_slip_alpha_calc(tirev);
         pp_st_f32(tire + 76 /*.sliptorque*/, (f32)0);
         if (alpha >= (f32)0)
             {

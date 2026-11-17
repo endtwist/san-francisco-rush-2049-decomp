@@ -8,6 +8,7 @@
  * ROM: 0x800FF724 (1732 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 s32 pp_results_menu_row_blit_update(u32 arg0);
 
@@ -110,7 +111,7 @@ s32 pp_results_menu_row_blit_update(u32 arg0)
                 pp_st_s8(arg0 + 26 /*Sprite.hidden*/, var_v0);
                 sp68 = var_t4;
                 sp60 = var_t3;
-                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                UpdateBlit(arg0);
                 var_v1_2 = pp_ld_s8(arg0 + 26 /*Sprite.hidden*/);
             }
         if (var_v1_2 != 0)
@@ -125,7 +126,7 @@ s32 pp_results_menu_row_blit_update(u32 arg0)
                             {
                                 sp60 = var_t3;
                                 sp68 = var_t4;
-                                pp_call_v(0x800EF5B0u, "iii", "RenameBlit", 3, pp_ai(arg0), pp_ai(0x80120234u), pp_ai(0));
+                                RenameBlit(arg0, 0x80120234u, 0);
                             }
                         if (pp_ld_s32(0x80154618u + (u32)var_t4 * 4u) != 0)
                             {
@@ -133,7 +134,7 @@ s32 pp_results_menu_row_blit_update(u32 arg0)
                                 sp24 = temp_v1;
                                 sp60 = var_t3;
                                 sp68 = var_t4;
-                                pp_call_v(0x800A6244u, "iiiii", "title_pos_calc", 5, pp_ai((u32)var_t4), pp_ai(temp_v1 + 48 * 1u), pp_ai(0x80150B70u + (u32)var_t4 * 152u), pp_ai(0), pp_ai(_fp + 0));
+                                title_pos_calc(var_t4, temp_v1 + 48 * 1u, 0x80150B70u + (u32)var_t4 * 152u, 0, _fp + 0);
                                 var_t3 = sp60;
                                 var_t4 = sp68;
                                 pp_st_s16(arg0 + 14 /*Sprite.x*/, (s16)pp_f2i_s32((f32)pp_ld_s16(_fp + 0 + 0 * 2u) + ((55.0f * sp54) * 3.0e2f) / pp_ld_f32(0x80112AB0u)));
@@ -157,7 +158,7 @@ s32 pp_results_menu_row_blit_update(u32 arg0)
                             }
                         sp60 = var_t3;
                         sp68 = var_t4;
-                        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                        UpdateBlit(arg0);
                         temp_t6_2 = pp_ld_u32(arg0 + 44 /*Sprite.selector*/) & 16773375;
                         pp_st_u32(arg0 + 44 /*Sprite.selector*/, temp_t6_2);
                         if (sp28 != 0)
@@ -166,7 +167,7 @@ s32 pp_results_menu_row_blit_update(u32 arg0)
                                 pp_st_u32(arg0 + 44 /*Sprite.selector*/, (temp_t6_2 & 65535) | 1835008);
                                 sp68 = var_t4;
                                 sp60 = var_t3;
-                                pp_call_v(0x800FE5B0u, "iiii", "stat_race_update", 4, pp_ai(arg0), pp_ai((u32)pp_ld_s32(0x801140E8u)), pp_ai((u32)(s32)temp_a2), pp_ai((u32)(s32)temp_a2));
+                                stat_race_update(arg0, pp_ld_s32(0x801140E8u), (s32)temp_a2, (s32)temp_a2);
                             }
                     }
                 if (pp_ld_s32(0x80154618u + (u32)var_t4 * 4u) != 0)
@@ -174,7 +175,7 @@ s32 pp_results_menu_row_blit_update(u32 arg0)
                         temp_v1_2 = 0x80111998u + (u32)var_t4 * 1088u + (u32)var_t3 * 64u;
                         sp24 = temp_v1_2;
                         sp60 = var_t3;
-                        pp_call_v(0x800A6244u, "iiiii", "title_pos_calc", 5, pp_ai((u32)var_t4), pp_ai(temp_v1_2 + 48 * 1u), pp_ai(0x80150B70u + (u32)var_t4 * 152u), pp_ai(0), pp_ai(_fp + 0));
+                        title_pos_calc(var_t4, temp_v1_2 + 48 * 1u, 0x80150B70u + (u32)var_t4 * 152u, 0, _fp + 0);
                         pp_st_s16(arg0 + 14 /*Sprite.x*/, (s16)pp_f2i_s32((f32)pp_ld_s16(_fp + 0 + 0 * 2u) + ((75.0f * sp54) * 3.0e2f) / pp_ld_f32(0x80112AB0u)));
                         pp_st_s16(arg0 + 16 /*Sprite.y*/, (s16)(pp_ld_s16(_fp + 0 + 1 * 2u) - pp_div_s32(pp_ld_s16(arg0 + 22 /*Sprite.height*/), 2)));
                         pp_st_u16(arg0 + 18 /*Sprite.half18*/, 32512);
@@ -201,7 +202,7 @@ s32 pp_results_menu_row_blit_update(u32 arg0)
                         if (temp_t8_4 != var_v1_3)
                             {
                                 pp_st_s8(arg0 + 26 /*Sprite.hidden*/, temp_t8_4);
-                                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                                UpdateBlit(arg0);
                                 var_v1_3 = pp_ld_s8(arg0 + 26 /*Sprite.hidden*/);
                             }
                         if (var_v1_3 != 0)
@@ -209,7 +210,7 @@ s32 pp_results_menu_row_blit_update(u32 arg0)
                             }
                         else
                             {
-                                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                                UpdateBlit(arg0);
                                 goto block_46;
                             }
                     }
@@ -217,7 +218,7 @@ s32 pp_results_menu_row_blit_update(u32 arg0)
                     {
                         pp_st_u8(arg0 + 24 /*Sprite.alpha*/, 254);
                         sp60 = var_t3;
-                        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
+                        UpdateBlit(arg0);
 block_46:
                         if (sp28 != 0)
                             {
@@ -235,7 +236,7 @@ block_46:
                                                 sp64 = temp_v1_3;
                                             }
                                         temp_a2_2 = pp_ld_s16(arg0 + 22 /*Sprite.height*/);
-                                        pp_call_v(0x800FE5B0u, "iiii", "stat_race_update", 4, pp_ai(arg0), pp_ai((u32)pp_ld_s32(0x8011407Cu + (u32)sp64 * 4u)), pp_ai((u32)(s32)temp_a2_2), pp_ai((u32)(s32)temp_a2_2));
+                                        stat_race_update(arg0, pp_ld_s32(0x8011407Cu + (u32)sp64 * 4u), (s32)temp_a2_2, (s32)temp_a2_2);
                                     }
                             }
                     }

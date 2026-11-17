@@ -7,6 +7,7 @@
  * ROM: 0x800FECA4 (352 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_gfx_lock(void);
 static void pp_gfx_unlock(void);
@@ -17,7 +18,7 @@ static
 void pp_gfx_lock(void)
 {
     {
-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x801461D0u, 0, 1);
     }
 }
 
@@ -25,7 +26,7 @@ static
 void pp_gfx_unlock(void)
 {
     {
-        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x801461D0u, 0, 0);
     }
 }
 
@@ -35,7 +36,7 @@ s32 pp_font_set(s32 font)
     {
         s32 old;
         pp_gfx_lock();
-        old = (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)font));
+        old = text_font_set(font);
         pp_gfx_unlock();
         return old;
     }
@@ -52,9 +53,9 @@ s32 pp_audio_options_boxes_create_once(s32 arg0)
                         pp_font_set(13);
                         pp_st_s8(0x8011064Cu, (s8)!pp_ld_s8(0x80156CF0u + (u32)pp_ld_s32(0x8015698Cu) * 16u + 0 /*.flag*/));
                         pp_call_v(0x800D67C0u, "", "audio_options_title_box_set", 0);
-                        h = (s16)((s16)pp_call_i(0x800B3F50u, "", "text_line_height", 0) * 2 + 10);
+                        h = (s16)((s16)text_line_height() * 2 + 10);
                         pp_font_set(10);
-                        (s32)pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai((u32)(pp_ld_s32(0x80110650u + 0 * 4u) - 8)), pp_ai((u32)(h - 4)), pp_ai((u32)(pp_ld_s32(0x80110650u + 1 * 4u) + pp_ld_s32(0x80110650u + 0 * 4u) + 8)), pp_ai((u32)(h + pp_ld_s32(0x80110650u + 2 * 4u) + 4)), pp_ai(176), pp_ai(0), pp_ai(0), pp_ai(0));
+                        ui_box_create(pp_ld_s32(0x80110650u + 0 * 4u) - 8, h - 4, pp_ld_s32(0x80110650u + 1 * 4u) + pp_ld_s32(0x80110650u + 0 * 4u) + 8, h + pp_ld_s32(0x80110650u + 2 * 4u) + 4, 176, 0, 0, 0);
                     }
                 pp_st_s8(0x80110634u, 1);
             }

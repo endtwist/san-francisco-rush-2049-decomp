@@ -18,6 +18,7 @@
  * ROM: 0x800F4FEC (1236 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_race_stats_commit_mode2(void);
 
@@ -90,7 +91,7 @@ void pp_race_stats_commit_mode2(void)
                             pp_st_f32(stats + 64 /*Stats96.sum*/, pp_ld_f32(stats + 64 /*Stats96.sum*/) + pp_ld_f32(0x80149A78u + (u32)player * 32u + (u32)sample * 4u));
                         pp_st_u32(stats + 88 /*Stats96.distance*/, pp_f2i_u32((f32)pp_ld_u32(stats + 88 /*Stats96.distance*/) + pp_ld_f32(model + 264 /*Model952.distance*/) / 528.0f));
                     }
-                pp_call_v(0x800CD8ECu, "ii", "profile_stats_commit", 2, pp_ai(pp_ld_u32(record + 72 /*Player.handle*/)), pp_ai((u8)refresh));
+                profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)refresh);
             }
     }
 }

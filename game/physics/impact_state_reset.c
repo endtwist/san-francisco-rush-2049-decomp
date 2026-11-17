@@ -11,6 +11,7 @@
  * ROM: 0x800D5BB0 (224 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_impact_state_reset(s16 slot)
 {
@@ -22,7 +23,7 @@ void pp_impact_state_reset(s16 slot)
         pp_st_f32(rec + 24u * k + 0x00, 0.0f);
         pp_st_f32(rec + 24u * k + 0x10, 0.0f);
     }
-    pp_call_v(0x80091C04u, "i", "snd_free", 1, pp_ai(pp_ld_u32(0x80140AE0u + s * 4u)));
+    snd_free(pp_ld_u32(0x80140AE0u + s * 4u));
     pp_st_u32(0x80140AE0u + s * 4u, (u32)-1);
     pp_st_u16(0x80140A08u + s * 2u, 0);
     pp_st_f32(0x80140B10u + s * 4u, 0.0f);

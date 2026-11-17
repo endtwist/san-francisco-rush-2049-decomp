@@ -6,6 +6,7 @@
  * ROM: 0x80021F08 (96 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_synth_mcmd_trap_event(u32 state, u32 command);
 
@@ -13,7 +14,7 @@ u8 pp_synth_mcmd_trap_event(u32 state, u32 command)
 {
     {
         u32 start;
-        start = pp_call_i(0x80016C20u, "i", "dataGetMacro", 1, pp_ai((u16)((pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16) & 65535)));
+        start = dataGetMacro((u16)((pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16) & 65535));
         if (start != 0)
             {
                 pp_st_u32(state + 28 /*MacroState.field1C*/, start);

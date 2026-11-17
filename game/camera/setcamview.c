@@ -9,6 +9,7 @@
  * ROM: 0x800EB028 (1640 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define CALL4(addr, lab, a, b, c, d) pp_call_v(addr, "iiii", lab, 4, pp_ai(a), pp_ai(b), pp_ai(c), pp_ai(d))
 #define CALL3(addr, lab, a, b, c) pp_call_v(addr, "iii", lab, 3, pp_ai(a), pp_ai(b), pp_ai(c))
@@ -53,7 +54,7 @@ void pp_setcamview(u32 e)
     case 0: {
         CALL3(0x800E8CB8u, "car_matrix_frame_scale", e, cam + 0x24, e + 0x50);
         pp_st_f32(v + 0, 0.0f);
-        f32 h = pp_call_f(0x800EAFDCu, "i", "view1_suscomp_offset", 1, pp_ai(pl));
+        f32 h = view1_suscomp_offset(pl);
         pp_st_f32(v + 4, h + pp_ld_f32(0x80110688u));
         pp_st_f32(v + 8, pp_ld_f32(0x8011068Cu));
         w2_mu(e + 0x2C, cam);
@@ -62,7 +63,7 @@ void pp_setcamview(u32 e)
         break;
     }
     case 1: {
-        pp_call_v(0x8000BD90u, "i", "osStopThread", 1, pp_ai(0x80034840u));
+        osStopThread(0x80034840u);
         f32 k = pp_ld_f32(0x80124548u), lo = pp_ld_f32(0x8012454Cu), hi = pp_ld_f32(0x80124550u);
         for (u32 j = 0; j < 16; j += 8) {
             u32 p = pl + j;
@@ -80,7 +81,7 @@ void pp_setcamview(u32 e)
             pp_st_f32(p + 0x148, 0.0f);
             pp_st_f32(p + 0x154, 0.0f);
         }
-        pp_call_v(0x80007080u, "i", "func_80007080", 1, pp_ai(0x80034840u));
+        osStartThread(0x80034840u);
         f32 d = pp_ld_f32(0x8011069Cu), nd = 1.0f - d;
         u32 vel = 0x801526A8u + (u32)(ci * 12);
         for (u32 j = 0; j < 16; j += 8) {

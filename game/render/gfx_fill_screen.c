@@ -9,6 +9,7 @@
  * ROM: 0x800F7448 (284 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_gfx_fill_screen(u16 color);
 
@@ -24,7 +25,7 @@ void pp_gfx_fill_screen(u16 color)
         {
             u32 _g = ({ u32 _t2 = 0x801497C8u; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 8; pp_st_u32(_t2, _n); _o; });
             pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((255 & (u32)((1 << 8) - 1)) << 24) | ((0 & (u32)((1 << 3) - 1)) << 21) | ((2 & (u32)((1 << 2) - 1)) << 19) | (((u32)(pp_ld_s32(0x8002AFC0u) - 1) & ((1 << 12) - 1)) << 0));
-            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_call_i(0x8000D5C0u, "i", "osVirtualToPhysical", 1, pp_ai(pp_ld_u32(0x80156C5Cu + (u32)pp_ld_s8(0x8015F72Du) * 128u + 0 /*.buf*/))));
+            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, rom_osVirtualToPhysical(pp_ld_u32(0x80156C5Cu + (u32)pp_ld_s8(0x8015F72Du) * 128u + 0 /*.buf*/)));
         }
         ;
         {

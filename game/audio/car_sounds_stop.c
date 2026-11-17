@@ -16,6 +16,7 @@
  * ROM: 0x800D5524 (628 bytes)  car_sounds_stop
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static void pp_player_conditional_check(u32 rec, s32 arg1);
 void pp_car_sounds_stop(u32 m);
@@ -26,13 +27,13 @@ void pp_player_conditional_check(u32 rec, s32 arg1)
     {
         if (arg1 != 0)
             {
-                pp_call_v(0x800BF024u, "i", "voice_release", 1, pp_ai((u32)pp_ld_s32(rec + 0 /*.handle*/)));
+                voice_release(pp_ld_s32(rec + 0 /*.handle*/));
             }
         else
             {
-                pp_call_v(0x80091C04u, "i", "snd_free", 1, pp_ai((u32)pp_ld_s32(rec + 0 /*.handle*/)));
+                snd_free(pp_ld_s32(rec + 0 /*.handle*/));
             }
-        pp_call_v(0x800D54BCu, "i", "snd_layer_state_init", 1, pp_ai(rec));
+        snd_layer_state_init(rec);
     }
 }
 
@@ -65,13 +66,13 @@ void pp_car_sounds_stop(u32 m)
                         pp_player_conditional_check(0x801406C0u + (u32)slot * 60u + 0 * 20u, 0);
                         pp_player_conditional_check(0x801406C0u + (u32)slot * 60u + 1 * 20u, 0);
                         pp_player_conditional_check(0x801406C0u + (u32)slot * 60u + 2 * 20u, 0);
-                        pp_call_v(0x80091C04u, "i", "snd_free", 1, pp_ai((u32)pp_ld_s32(0x80140AE0u + (u32)slot * 4u)));
+                        snd_free(pp_ld_s32(0x80140AE0u + (u32)slot * 4u));
                         pp_st_s32(0x80140AE0u + (u32)slot * 4u, -1);
                         pp_st_s16(0x80140A08u + (u32)slot * 2u, 0);
                         pp_st_f32(0x80140B10u + (u32)slot * 4u, 0.0f);
-                        pp_call_v(0x80091C04u, "i", "snd_free", 1, pp_ai((u32)pp_ld_s32(0x801407E0u + (u32)slot * 4u)));
+                        snd_free(pp_ld_s32(0x801407E0u + (u32)slot * 4u));
                         pp_st_s32(0x801407E0u + (u32)slot * 4u, -1);
-                        pp_call_v(0x80091C04u, "i", "snd_free", 1, pp_ai((u32)pp_ld_s32(0x801407C0u + (u32)slot * 4u)));
+                        snd_free(pp_ld_s32(0x801407C0u + (u32)slot * 4u));
                         pp_st_s32(0x801407C0u + (u32)slot * 4u, -1);
                     }
             }

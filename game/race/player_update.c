@@ -79,7 +79,7 @@ static s32 attract_camera(u32 rec, s32 s, s32 m)
     f32 clock = pp_ld_f32(G_CLOCK), t0 = pp_ld_f32(last);
     if (!(pp_ld_f32(delay) < clock - t0) && !(clock < t0)) return m;
     if (m == 4) return m;
-    if (!(pp_call_f(0x80001578u, "", "time_since", 0) > 3.0f)) return m;
+    if (!(viGetTimeToDeadline() > 3.0f)) return m;
     pp_st_f32(last, pp_ld_f32(G_CLOCK));
     u32 r1 = lcg(), r2 = lcg();
     f32 a = (f32)(s32)((r1 >> 16) & 0x7FFF) * 1.0f / 32768.0f;

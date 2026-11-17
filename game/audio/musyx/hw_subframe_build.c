@@ -16,6 +16,7 @@
  * ROM: 0x800139D4 (688 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hw_subframe_build(u32 output, u16 samples);
 
@@ -36,7 +37,7 @@ void pp_hw_subframe_build(u32 output, u16 samples)
                     }
                 if (pp_ld_u8(pp_ld_u32(0x80038294u) + i * 104u + 0 /*AudioState.active*/) != 0)
                     {
-                        pp_call_v(0x80012D18u, "iii", "hw_voice_build_sfd", 3, pp_ai(pp_ld_u32(0x80038294u) + i * 104u), pp_ai(samples), pp_ai(active));
+                        hw_voice_build_sfd(pp_ld_u32(0x80038294u) + i * 104u, samples, active);
                         active++;
                     }
             }

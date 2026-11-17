@@ -15,6 +15,7 @@
  * ROM: 0x800CF374 (656 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_init_road(u32 m);
 
@@ -23,14 +24,14 @@ void pp_init_road(u32 m)
     PP_FRAME(_fp, 16);
     {
         s32 i;
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(m + 1760 /*.inituvs*/), pp_ai(m + 748 /*.uvs*/));
+        mat3_copy(m + 1760 /*.inituvs*/, m + 748 /*.uvs*/);
         if (pp_ld_s8(0x801427A1u))
             {
-                pp_call_v(0x800CF290u, "i", "car_orientation_renormalize", 1, pp_ai(m));
+                car_orientation_renormalize(m);
             }
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(m + 1760 /*.inituvs*/), pp_ai(m + 1952 /*.uvs2*/));
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(m + 1760 /*.inituvs*/), pp_ai(0x80152818u + (u32)pp_ld_s16(m + 1990 /*.slot*/) * 952u + 44 /*.uvs*/));
-        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(m + 1796 /*.initoffset*/), pp_ai(_fp + 0), pp_ai(m + 748 /*.uvs*/));
+        mat3_copy(m + 1760 /*.inituvs*/, m + 1952 /*.uvs2*/);
+        mat3_copy(m + 1760 /*.inituvs*/, 0x80152818u + (u32)pp_ld_s16(m + 1990 /*.slot*/) * 952u + 44 /*.uvs*/);
+        vec3_mul_mat3(m + 1796 /*.initoffset*/, _fp + 0, m + 748 /*.uvs*/);
         {
             pp_st_f32(m + 556 /*.RWR*/ + 0 * 4u, pp_ld_f32(m + 1748 /*.initpos*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 0 * 4u));
             pp_st_f32(m + 556 /*.RWR*/ + 1 * 4u, pp_ld_f32(m + 1748 /*.initpos*/ + 1 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u));
@@ -57,7 +58,7 @@ void pp_init_road(u32 m)
         ;
         for (i = 0; i < 4; i++)
             {
-                pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(pp_ld_u32(m + 0 /*.car*/) + 112 /*.TIRER*/ + (u32)i * 12u), pp_ai(m + 580 /*.TIRERWR*/ + (u32)i * 12u), pp_ai(m + 748 /*.uvs*/));
+                vec3_mul_mat3(pp_ld_u32(m + 0 /*.car*/) + 112 /*.TIRER*/ + (u32)i * 12u, m + 580 /*.TIRERWR*/ + (u32)i * 12u, m + 748 /*.uvs*/);
                 {
                     pp_st_f32(m + 580 /*.TIRERWR*/ + (u32)i * 12u + 0 * 4u, pp_ld_f32(m + 580 /*.TIRERWR*/ + (u32)i * 12u + 0 * 4u) + pp_ld_f32(m + 556 /*.RWR*/ + 0 * 4u));
                     pp_st_f32(m + 580 /*.TIRERWR*/ + (u32)i * 12u + 1 * 4u, pp_ld_f32(m + 580 /*.TIRERWR*/ + (u32)i * 12u + 1 * 4u) + pp_ld_f32(m + 556 /*.RWR*/ + 1 * 4u));
@@ -70,7 +71,7 @@ void pp_init_road(u32 m)
                 pp_st_u32(m + 1548 /*.sviscode*/ + (u32)i * 4u, pp_ld_u16(m + 1564 /*.roadcode*/ + (u32)i * 2u));
                 pp_st_u16(m + 1572 /*.roadboost*/ + (u32)i * 2u, 0);
                 pp_st_u16(m + 1580 /*.sound_flags*/ + (u32)i * 2u, 0);
-                pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(m + 244 /*.BODYR*/ + (u32)i * 12u), pp_ai(m + 628 /*.BODYRWR*/ + (u32)i * 12u), pp_ai(m + 748 /*.uvs*/));
+                vec3_mul_mat3(m + 244 /*.BODYR*/ + (u32)i * 12u, m + 628 /*.BODYRWR*/ + (u32)i * 12u, m + 748 /*.uvs*/);
                 {
                     pp_st_f32(m + 628 /*.BODYRWR*/ + (u32)i * 12u + 0 * 4u, pp_ld_f32(m + 628 /*.BODYRWR*/ + (u32)i * 12u + 0 * 4u) + pp_ld_f32(m + 556 /*.RWR*/ + 0 * 4u));
                     pp_st_f32(m + 628 /*.BODYRWR*/ + (u32)i * 12u + 1 * 4u, pp_ld_f32(m + 628 /*.BODYRWR*/ + (u32)i * 12u + 1 * 4u) + pp_ld_f32(m + 556 /*.RWR*/ + 1 * 4u));

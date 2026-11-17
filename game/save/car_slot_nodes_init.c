@@ -14,6 +14,7 @@
  * ROM: 0x800AF690 (436 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_car_slot_nodes_init(s16 arg0);
 
@@ -30,11 +31,11 @@ void pp_car_slot_nodes_init(s16 arg0)
         (s32)pp_call_i(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)(s32)pp_ld_s16(temp_s1 + 614 * 1u)), pp_ai(0), pp_ai(15));
         if (pp_ld_u8(0x8014A258u + (u32)(arg0 * 2056) * 1u) == 2)
             {
-                pp_st_s32(temp_s2 + 8 * 1u, (s32)pp_call_i(0x800AF5E0u, "iiiiiii", "scene_node_create_owned", 7, pp_ai((u32)(s32)pp_ld_u16(0x8014296Cu)), pp_ai(15), pp_ai((u32)-1), pp_ai(270336), pp_ai((u32)(s32)arg0), pp_ai((u32)-1), pp_ai(1)));
+                pp_st_s32(temp_s2 + 8 * 1u, scene_node_create_owned((s32)pp_ld_u16(0x8014296Cu), 15, -1, 270336, (s32)arg0, -1, 1));
                 pp_st_f32(temp_s1 + 888 * 1u, 0.25f);
-                pp_st_s32(temp_s2 + 12 * 1u, (s32)pp_call_i(0x800AF5E0u, "iiiiiii", "scene_node_create_owned", 7, pp_ai((u32)(s32)pp_ld_u16(0x8014296Eu)), pp_ai(15), pp_ai((u32)-1), pp_ai(270336), pp_ai((u32)(s32)arg0), pp_ai((u32)-1), pp_ai(1)));
+                pp_st_s32(temp_s2 + 12 * 1u, scene_node_create_owned((s32)pp_ld_u16(0x8014296Eu), 15, -1, 270336, (s32)arg0, -1, 1));
                 pp_st_f32(temp_s1 + 892 * 1u, 0.5f);
-                pp_st_s32(temp_s2 + 4 * 1u, (s32)pp_call_i(0x800AF5E0u, "iiiiiii", "scene_node_create_owned", 7, pp_ai((u32)(s32)pp_ld_u16(0x8014296Au)), pp_ai(15), pp_ai((u32)-1), pp_ai(270336), pp_ai((u32)(s32)arg0), pp_ai((u32)-1), pp_ai(1)));
+                pp_st_s32(temp_s2 + 4 * 1u, scene_node_create_owned((s32)pp_ld_u16(0x8014296Au), 15, -1, 270336, (s32)arg0, -1, 1));
                 pp_st_f32(temp_s1 + 884 * 1u, 0.25f);
             }
         if ((pp_ld_s32(0x8014A110u) == 6 || pp_ld_s32(0x8014A110u) == 4) && pp_ld_s16(0x8014A108u) >= 3)

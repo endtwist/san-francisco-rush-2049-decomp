@@ -17,6 +17,7 @@
  * ROM: 0x800E8CB8  car_matrix_frame_scale
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 static f32 pp_vec3_length(u32 v);
 static void pp_vector_copy_scale(u32 a, u32 b);
@@ -36,7 +37,7 @@ static /* vector_copy_scale @ 0x8008B474 */
 void pp_vector_copy_scale(u32 a, u32 b)
 {
     {
-        f32 s = pp_call_f(0x8008B424u, "i", "vec3_inv_len", 1, pp_ai(a));
+        f32 s = vec3_inv_len(a);
         pp_st_f32(b + 0 * 4u, pp_ld_f32(a + 0 * 4u) * s);
         pp_st_f32(b + 1 * 4u, pp_ld_f32(a + 1 * 4u) * s);
         pp_st_f32(b + 2 * 4u, pp_ld_f32(a + 2 * 4u) * s);
@@ -66,7 +67,7 @@ void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat)
 {
     PP_FRAME(_fp, 40);
     {
-        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(mat), pp_ai(_fp + 0));
+        mat3_copy(mat, _fp + 0);
         if (pp_ld_s8(0x801613ABu) != 0)
             {
                 pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(0x801106C0u + (u32)pp_ld_s8(0x801613ABu) * 4u));
@@ -75,7 +76,7 @@ void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat)
             }
         if (pp_ld_s32(car + 244 * 1u) >= 0)
             {
-                pp_call_v(0x8008D6FCu, "iii", "scene_node_pose_set", 3, pp_ai((u32)(s16)pp_ld_s32(car + 244 * 1u)), pp_ai(vel), pp_ai(_fp + 0));
+                scene_node_pose_set((s16)pp_ld_s32(car + 244 * 1u), vel, _fp + 0);
             }
     }
 }

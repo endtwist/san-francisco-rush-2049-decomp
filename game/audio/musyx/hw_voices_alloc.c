@@ -12,6 +12,7 @@
  * ROM: 0x80011104 (840 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hw_voices_alloc(u16 count, u32 frequency);
 
@@ -42,8 +43,8 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
         pp_st_u16(0x800382E0u + 1 * 2u, 0);
         pp_st_u16(0x800382E0u + 0 * 2u, 0);
         pp_st_u32(0x800382E4u, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai(664), pp_ai(0)));
-        pp_call_v(0x80008590u, "ii", "func_80008590", 2, pp_ai(pp_ld_u32(0x800382E4u)), pp_ai(664));
-        pp_call_v(0x80007CA0u, "ii", "func_80007CA0", 2, pp_ai(pp_ld_u32(0x800382E4u)), pp_ai(664));
+        rom_bzero(pp_ld_u32(0x800382E4u), 664);
+        rom_osWritebackDCache(pp_ld_u32(0x800382E4u), 664);
     }
 }
 

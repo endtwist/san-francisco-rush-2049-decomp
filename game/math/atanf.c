@@ -7,6 +7,7 @@
  * ROM: 0x8008C720 (72 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 f32 pp_atanf(f32 arg0);
 
@@ -16,9 +17,9 @@ f32 pp_atanf(f32 arg0)
     {
         if (arg0 > 0.0f)
             {
-                return pp_call_f(0x8008C680u, "f", "atanf_pos", 1, pp_af(arg0));
+                return atanf_pos(arg0);
             }
-        return -pp_call_f(0x8008C680u, "f", "atanf_pos", 1, pp_af(-arg0));
+        return -atanf_pos(-arg0);
     }
 }
 

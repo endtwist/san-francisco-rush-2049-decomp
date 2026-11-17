@@ -9,6 +9,7 @@
  * ROM: 0x8010D9CC (300 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_target_knockdown_start(u32 arg0);
 
@@ -23,7 +24,7 @@ void pp_target_knockdown_start(u32 arg0)
         u32 head;
         sp30 = (u32)(pp_ld_s16(arg0 + 16 * 1u) * 48) * 1u + 0x80117530u;
         pp_st_s16(arg0 + 90 * 1u, 7);
-        temp_v0 = pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
+        temp_v0 = effect_node_alloc();
         if (temp_v0 != 0)
             {
                 pp_st_s16(temp_v0 + 4 /*BNode.active*/, 0);
@@ -34,7 +35,7 @@ void pp_target_knockdown_start(u32 arg0)
                 pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(temp_v0_2 + 20 * 1u) * 0.125f);
                 pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(temp_v0_2 + 24 * 1u) * 0.125f);
                 pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(temp_v0_2 + 28 * 1u) * 0.125f);
-                pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(_fp + 0 + 0 * 4u), pp_ai(arg0 + 20 * 1u));
+                LookInDir(_fp + 0 + 0 * 4u, arg0 + 20 * 1u);
                 pp_st_u8(arg0 + 4 * 1u, (u8)(pp_ld_u8(arg0 + 4 * 1u) & 65529));
                 head = 0x801391F0u;
                 pp_st_u32(temp_v0 + 0 /*BNode.next*/, pp_ld_u32(head));

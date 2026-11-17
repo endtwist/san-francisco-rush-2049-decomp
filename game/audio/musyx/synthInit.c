@@ -11,6 +11,7 @@
  * ROM: 0x8001C1D8 (440 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_synthInit(u32 configuration);
 
@@ -20,7 +21,7 @@ void pp_synthInit(u32 configuration)
         s32 i;
         pp_st_s32(0x8004F800u, (s32)configuration);
         pp_st_u32(0x8004F804u, 10240);
-        pp_call_v(0x80019A60u, "ii", "synthSetBpm", 2, pp_ai(120), pp_ai(255));
+        synthSetBpm(120, 255);
         pp_st_u8(0x8004F2F8u, 0);
         for (i = 0; i < 32; i++)
             {
@@ -61,13 +62,13 @@ void pp_synthInit(u32 configuration)
             pp_st_u8(0x8004F300u + (u32)(i + 23) * 40u + 20 /*ChannelState.kind14*/, 0);
         pp_st_u32(0x8004F300u + 21 * 40u + 0 /*ChannelState.word00*/, 8323072);
         pp_st_u32(0x8004F300u + 22 * 40u + 0 /*ChannelState.word00*/, 8323072);
-        pp_call_v(0x8001E9B0u, "", "vidInit", 0);
-        pp_call_v(0x8001F864u, "", "voiceInit", 0);
+        vidInit();
+        voiceInit();
         for (i = 0; i < 16; i++)
             {
                 pp_st_s16(0x8004BE98u + (u32)i * 2u, 0);
             }
-        pp_call_v(0x800218CCu, "", "voiceInitLastStarted", 0);
+        voiceInitLastStarted();
     }
 }
 
