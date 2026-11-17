@@ -1,0 +1,24 @@
+# tools/refactor/function_names_aliases.tsv: names that the ledgers (dispatch, levels, evidence, manifest) gave a renamed
+# address besides its current name, before the rename of docs/140. apply_names.py maps them to the new name of that address.
+alias	addr
+car_shadow_render	0x800A5D34
+entity_ai_pathfind	0x800992AC
+phys_input_smooth	0x800E2F00
+phys_phase_a	0x800CF06C
+phys_phase_b	0x800E23A4
+phys_phase_c	0x800E1C30
+phys_phase_d	0x800E1AA0
+phys_phase_e	0x800E15A0
+phys_phase_f	0x800E1540
+phys_phase_g	0x800E114C
+phys_pre_sub	0x800E31D4
+phys_wheel_pre_pass	0x800C6404
+race_load_slot_release	0x80096130
+race_player_update	0x800EB90C
+race_replay_step	0x800E5D64
+race_vec_mag	0x8008B3C8
+race_vec_normalize	0x80098A54
+sprintf_wrapper	0x800B4360
+sprintf_wrapper / fcvt_wrapper	0x800B4360
+unl_any_circuit	0x800F7644
+unl_memcmp	0x800A1910

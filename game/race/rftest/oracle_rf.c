@@ -41,10 +41,10 @@ static f32 U2F(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
 
 /* 0x800C0AC0 / 0x800C04CC / 0x800C00E0: the one registered port, frontend/fe10_attract.c
  * (batch 11: it passed this case set and the fe10 one; rf_anim.c failed 6 fe10 cases and was dropped) */
-void anim_object_update(u32 task, u32 a1);
+void fe_attract_anim(u32 task, u32 a1);
 void att_rot(u32 e);
 void att_pos(u32 e);
-static u32 w_anim(const u32 *a)   { anim_object_update(a[0], a[1]); return 0; }
+static u32 w_anim(const u32 *a)   { fe_attract_anim(a[0], a[1]); return 0; }
 static u32 w_pos(const u32 *a)    { att_pos(a[0]); return 0; }
 static u32 w_orient(const u32 *a) { att_rot(a[0]); return 0; }
 static u32 w_layers(const u32 *a) { rf_car_surface_layers(a[0]); return 0; }

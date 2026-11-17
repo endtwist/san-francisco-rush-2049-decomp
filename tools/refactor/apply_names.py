@@ -21,7 +21,7 @@ the corrected libultra names, the ledgers carry the decomp's. A chained name wit
 Registry contexts (a string next to a ROM address: pp_call*(0xADDR, "sig", "name"), { "name", 0xADDR }, E(name, 0xADDR),
 HI(x, "name", 0xADDR)) are keyed by the ADDRESS: the string becomes the new name of that address.
 """
-import argparse, collections, csv, glob, json, os, re, subprocess, sys
+import argparse, collections, csv, glob, io, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -78,7 +78,30 @@ class Names:
         return rs[0]
 
     def _aliases(self):
-        """names the ledgers and the registrations give a renamed address besides its current/proposed name"""
+        """names the ledgers and the registrations give a renamed address besides its current/proposed name.
+        Computed from the ledgers of the tree BEFORE the rename and cached (function_names_aliases.tsv), because the
+        ledgers carry the new names afterwards."""
+        cache = os.path.join(HERE, 'function_names_aliases.tsv')
+        if os.path.exists(cache):
+            for l in open(cache):
+                p = l.rstrip('\n').split('\t')
+                if len(p) >= 2 and not l.startswith(('#', 'alias\t')):
+                    rs = self.by_addr.get(int(p[1], 16))
+                    if rs and len(rs) == 1:
+                        self.aliases[p[0]] = rs[0]
+                        self.keys[p[0]] = rs[0]
+            return
+        self._compute_aliases()
+
+    def write_alias_cache(self):
+        with open(os.path.join(HERE, 'function_names_aliases.tsv'), 'w') as f:
+            f.write('# tools/refactor/function_names_aliases.tsv: names that the ledgers (dispatch, levels, evidence, manifest) gave a renamed\n'
+                    '# address besides its current name, before the rename of docs/140. apply_names.py maps them to the new name of that address.\n')
+            f.write('alias\taddr\n')
+            for n, r in sorted(self.aliases.items()):
+                f.write('%s\t%s\n' % (n, r['addr']))
+
+    def _compute_aliases(self):
         seen = collections.defaultdict(set)      # name -> addresses
         src = []
         for l in open(os.path.join(ROOT, 'game/runtime/manifest.tsv')):
@@ -165,6 +188,9 @@ def rep_line(N, line, mode, path, rep, ln=0, only_code_hex=False):
         row = N.keys[key]
         if line[:m.start()].endswith(('blob/', 'src/game/')):
             return m.group(0)              # a file of the decomp checkout (SFRush2049-decomp/src/blob/<name>.c): not ours
+        for pfx, ks in LOCAL_TARGETS.items():
+            if path.startswith(pfx) and key in ks:
+                return m.group(0)          # a test-local target name that only looks like a registry name
         if not pre and line[m.end():m.end() + 2] == '.c' and key in PLAN_BASE:
             new = PLAN_BASE[key]           # a path component: the file's own new name (plan of `files`)
             if new != key:
@@ -192,7 +218,10 @@ def rep_line(N, line, mode, path, rep, ln=0, only_code_hex=False):
 # chained names whose uses without an address are the OLD meaning: set_catchup is the name the dead 0x800A2CE4 carries in the
 # case files and the manifest (the live 0x800DE860 is func_800DE860 there and takes the name only now)
 PREFER_OLD = {'set_catchup'}
-PLAN_BASE = {}     # old basename (no .c) -> new basename of every function file that is renamed
+# suites whose case files name their own targets (game/race/test/race_hand_targets.inc: "countdown" is 0x800FBF2C there,
+# while the ledger's `countdown` is 0x800FBF88): those names are not registry names and stay
+LOCAL_TARGETS = {'game/race/test/': {'countdown'}}
+PLAN_BASE = {}    # old basename (no .c) -> new basename of every function file that is renamed
 
 
 def read_text(p):
@@ -411,6 +440,8 @@ def rep_quoted(N, line, path, rep, ln):
     """scripts: a name that is a whole quoted string"""
     def sub(m):
         key = m.group(2)
+        if any(path.startswith(p) and key in ks for p, ks in LOCAL_TARGETS.items()):
+            return m.group(0)
         if key in N.keys and key not in N.chain and not HEX8.search(key):
             new = N.keys[key]['proposed']
             rep.did('quoted', key, new, '%s:%d' % (path, ln))
@@ -430,7 +461,9 @@ def do_rules(N, out):
             for pre in ('pp_', 'pp_info_', 'pp_thunk_'):
                 f.write('%s%s\t%s%s\tany\n' % (pre, k, pre, r['proposed']))
             # hand C functions that carry the registry name (ports and adapters defined under it)
-            if re.fullmatch(r'(fe_attract_anim|fe_car_[0-9A-F]{8})', k):
+            # (not fe_attract_anim: its new name anim_object_update is a global of race/anim_path.c, the second hand
+            # port of the same ROM function; two C functions of one name would not link. Its registration name changes.)
+            if re.fullmatch(r'fe_car_[0-9A-F]{8}', k):
                 f.write('%s\t%s\tfunction\n' % (k, r['proposed']))
     print('rules: %d rows -> %s' % (len(N.ren), out))
 
@@ -451,16 +484,20 @@ def file_plan(N):
         ds[:] = [d for d in ds if d != 'fixtures']
         for f in fs:
             existing.add(os.path.relpath(os.path.join(r0, f), os.path.join(ROOT, 'game')))
+    # the libraries are built from objects named after the source's BASENAME (a second crash_detect.o would drop one of
+    # them), so a new file name must be free in the whole tree, not only in its directory
+    existing_base = {os.path.basename(x) for x in existing if x.endswith('.c')}
     plan = []
     taken = set()
     for rel, r in function_files(N):
         d = os.path.dirname(rel)
         new = r['proposed']
         np_ = os.path.join(d, new + '.c')
-        if (np_ in existing and np_ != rel and not is_vacated(N, np_)) or np_ in taken:
+        b = new + '.c'
+        if (b in existing_base and b != os.path.basename(rel) and not is_vacated(N, np_)) or b in taken:
             new += '_generated'
             np_ = os.path.join(d, new + '.c')
-        taken.add(np_)
+        taken.add(new + '.c')
         plan.append((rel, np_, r))
     return plan
 
@@ -516,6 +553,29 @@ def do_symkeyed(N, rep):
         c[3] = newname(int(c[1], 16), c[3])
         out.append('\t'.join(c))
     open(p, 'w').write('\n'.join(out))
+    # the function inventory (tools/plan/inventory/functions.csv) is the source of the ledger names (levels.tsv, dead.tsv ...):
+    # `name` becomes the new name of the (image, address); the old name joins alt_names (the claims keep matching it)
+    p = os.path.join(ROOT, 'tools/plan/inventory/functions.csv')
+    raw = open(p, newline='').read()
+    rd = list(csv.reader(io.StringIO(raw, newline='')))
+    hdr = rd[0]
+    ci, ca, cn, cl = hdr.index('image'), hdr.index('addr'), hdr.index('name'), hdr.index('alt_names')
+    for row in rd[1:]:
+        a = int(row[ca], 16)
+        for r in N.by_addr.get(a, []):
+            if r['image'] != row[ci]:
+                continue
+            old = row[cn]
+            if old != r['proposed']:
+                rep.did('inventory', old, r['proposed'], 'addr %s' % row[ca])
+                alts = [x for x in re.split(r'[;|]', row[cl]) if x]
+                if old not in alts:
+                    alts.append(old)
+                row[cl] = ';'.join(alts) if len(alts) == 1 or ';' in row[cl] or '|' not in row[cl] else '|'.join(alts)
+                row[cn] = r['proposed']
+    out = io.StringIO(newline='')
+    csv.writer(out).writerows(rd)
+    open(p, 'w', newline='').write(out.getvalue())
     p = os.path.join(ROOT, 'tools/port/data/functable.json')
     raw = open(p).read()
     t = json.loads(raw)
@@ -559,6 +619,10 @@ def main():
     if a.cmd == 'rules':
         do_rules(N, a.args[0])
     elif a.cmd == 'keys':
+        if 'write-aliases' in a.args:
+            N = Names(with_aliases=False)
+            N._compute_aliases()
+            N.write_alias_cache()
         print('rows %d, keys %d (aliases %d), chained %d: %s' % (len(N.ren), len(N.keys), len(N.aliases), len(N.chain), sorted(N.chain)))
         for k, r in sorted(N.aliases.items()):
             print('alias', k, '->', r['proposed'], r['addr'])

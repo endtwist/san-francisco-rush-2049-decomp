@@ -394,7 +394,7 @@ void att_pos(u32 e)
 }
 
 /* 0x800C0AC0: the animation task (task, a1) */
-void anim_object_update(u32 task, u32 a1)
+void fe_attract_anim(u32 task, u32 a1)
 {
     PP_FRAME_ROM(fp, 0xF8);
     pp_st_u32(fp + 0xF8, task);
@@ -490,7 +490,7 @@ void anim_object_update(u32 task, u32 a1)
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_att(const PPArg *a) { RET0; anim_object_update(a[0].v.i, a[1].v.i); return r; }
+static PPRet t_att(const PPArg *a) { RET0; fe_attract_anim(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_att_rot(const PPArg *a) { RET0; att_rot(a[0].v.i); return r; }
 static PPRet t_att_pos(const PPArg *a) { RET0; att_pos(a[0].v.i); return r; }
 static const PPPortInfo at_800C0AC0 = { "anim_object_update", 0x800C0AC0u, "ii", 'v', 32, t_att, 'h' };

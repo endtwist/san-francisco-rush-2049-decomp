@@ -24,15 +24,36 @@ MAP = os.path.join(HERE, 'layout_map.tsv')
 _rows = None
 
 
+RENAME_MAP = os.path.join(HERE, 'layout_rename.tsv')
+
+
+def renames():
+    """game/-relative path of a function file before the function rename (docs/140) -> after: the second key. The
+    map above says where a porting-era path went at the layout move; this one says what the file was called after
+    the names of docs/132 were applied. rows() chains them, so every old path still resolves to a current file."""
+    d = {}
+    if os.path.exists(RENAME_MAP):
+        for l in open(RENAME_MAP):
+            p = l.rstrip('\n').split('\t')
+            if len(p) >= 2 and not l.startswith(('#', 'old\t')):
+                d[p[0]] = p[1]
+    return d
+
+
 def rows():
     global _rows
     if _rows is None:
         _rows = []
+        ren = renames()
         for l in open(MAP):
             if l.startswith('#') or l.startswith('old\t'):
                 continue
             p = l.rstrip('\n').split('\t')
-            _rows.append(dict(old=p[0], new=p[1], action=p[2], kept=p[3], sub=p[4], why=p[5] if len(p) > 5 else ''))
+            new = ren.get(p[1], p[1])
+            kept = p[3]
+            if p[2] == 'delete' and kept and not kept.startswith('@'):
+                kept = ren.get(kept, kept)
+            _rows.append(dict(old=p[0], new=new, action=p[2], kept=kept, sub=p[4], why=p[5] if len(p) > 5 else ''))
     return _rows
 
 

@@ -185,10 +185,10 @@ def main():
                 refused.append((part, name, src, dec))
                 out_d[name] = e
             else:
+                if N is not None and isinstance(e.get('log'), list):
+                    e['log'] = [rename_text(x) if isinstance(x, str) else x for x in e['log']]   # before src: a final name is never renamed twice
                 if new_sha:
                     e['src'], e['src_sha'] = new_src, new_sha
-                if N is not None:
-                    e = json.loads(rename_text(json.dumps(e)))
                 out_d[nn] = e
                 dirty = True
         if dirty:

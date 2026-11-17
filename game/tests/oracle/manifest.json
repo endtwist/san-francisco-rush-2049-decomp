@@ -7808,7 +7808,7 @@
   "crash_detect": {
    "addr": "0x800E0B20",
    "compiles": true,
-   "file": "gen/physics/crash_detect.c",
+   "file": "gen/physics/crash_detect_generated.c",
    "gen_hash": "592d41c871fa",
    "override": false,
    "size": 1580,

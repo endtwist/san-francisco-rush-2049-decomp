@@ -701,7 +701,7 @@ physics/func_800D1004.c	physics/initialize.c	func_800D1004	initialize	0x800D1004
 physics/func_800D11BC.c	physics/syminit.c	func_800D11BC	syminit	0x800D11BC
 physics/func_800D4DFC.c	physics/car_reckon_snapshot.c	func_800D4DFC	car_reckon_snapshot	0x800D4DFC
 physics/func_800DED78.c	physics/impact_point_record.c	func_800DED78	impact_point_record	0x800DED78
-physics/func_800E0B20.c	physics/crash_detect.c	func_800E0B20	crash_detect	0x800E0B20
+physics/func_800E0B20.c	physics/crash_detect_generated.c	func_800E0B20	crash_detect	0x800E0B20
 physics/func_800E114C.c	physics/velocities.c	func_800E114C	velocities	0x800E114C
 physics/func_800E1500.c	physics/calcaa.c	func_800E1500	calcaa	0x800E1500
 physics/func_800E1540.c	physics/accelerations.c	func_800E1540	accelerations	0x800E1540

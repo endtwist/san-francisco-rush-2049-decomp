@@ -4,16 +4,16 @@ addr	image	run	app	same
 0x80000450	main	hand osCreateScheduler (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand osCreateScheduler (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800005D4	main	shim osScAddClient (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim osScAddClient (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
 0x8000063C	main	hand scMain (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand scMain (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
-0x80000780	main	hand scMainCmd (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand scMainCmd (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
+0x80000780	main	hand sched_main_cmd (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand sched_main_cmd (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x80000880	main	hand sched_on_retrace (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand sched_on_retrace (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x80000950	main	hand scHandleRSP (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand scHandleRSP (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x80000ACC	main	hand scHandleRDP (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand scHandleRDP (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x80000BA4	main	hand scTaskReady (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand scTaskReady (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
-0x80000C54	main	hand sched_on_rdp_done (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand sched_on_rdp_done (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
+0x80000C54	main	hand __scTaskComplete (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand __scTaskComplete (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x80000D6C	main	hand scAppendList (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand scAppendList (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x80000E20	main	hand sched_start_task (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand sched_start_task (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
-0x80000F88	main	hand scYield (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand scYield (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
-0x80000FE8	main	hand scSchedule (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand scSchedule (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
+0x80000F88	main	hand __scYield (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand __scYield (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
+0x80000FE8	main	hand __scSchedule (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand __scSchedule (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x80001350	main	hand viTickStart (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand viTickStart (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800013C0	main	hand viTimeEnable (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand viTimeEnable (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800013D4	main	hand empty_800013D4 (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand empty_800013D4 (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
@@ -50,9 +50,9 @@ addr	image	run	app	same
 0x80002790	main	shim memset (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim memset (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
 0x800028A0	main	shim modf (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim modf (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
 0x80002A64	main	shim modff (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim modff (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
-0x80002BF0	main	shim __isnan (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim __isnan (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
-0x80002C60	main	shim __isinf (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim __isinf (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
-0x80002CD0	main	shim vsprintf (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim vsprintf (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
+0x80002BF0	main	shim __isinf (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim __isinf (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
+0x80002C60	main	shim __isnan (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim __isnan (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
+0x80002CD0	main	shim fcvt (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim fcvt (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
 0x80003C3C	main	shim __ecvt_internal (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim __ecvt_internal (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
 0x80004674	main	shim __round_helper (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim __round_helper (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
 0x80004990	main	shim sprintf (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim sprintf (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
@@ -76,7 +76,7 @@ addr	image	run	app	same
 0x80006BB0	main	hand viMgrMain (game/boot/boot_os.c boot_os_entries)	hand viMgrMain (game/boot/boot_os.c boot_os_entries)	yes
 0x80006D40	main	hand osViSetMode (game/boot/boot_os.c boot_os_entries)	hand osViSetMode (game/boot/boot_os.c boot_os_entries)	yes
 0x80006DA0	main	hand osViBlack (game/boot/boot_os.c boot_os_entries)	hand osViBlack (game/boot/boot_os.c boot_os_entries)	yes
-0x80006E10	main	shim osSetEventMesg (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim osSetEventMesg (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
+0x80006E10	main	shim osSetEventMesgAlt (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim osSetEventMesgAlt (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
 0x80006ED0	main	hand osViSetEvent (game/boot/boot_os.c boot_os_entries)	hand osViSetEvent (game/boot/boot_os.c boot_os_entries)	yes
 0x80006F30	main	hand osCreateThread (game/boot/boot_os.c boot_os_entries)	hand osCreateThread (game/boot/boot_os.c boot_os_entries)	yes
 0x80007080	main	hand osStartThread (game/boot/boot_os.c boot_os_entries)	hand osStartThread (game/boot/boot_os.c boot_os_entries)	yes
@@ -141,7 +141,7 @@ addr	image	run	app	same
 0x8000B918	main	hand corrupted_init (game/boot/boot_pfs.c boot_pfs_entries)	hand corrupted_init (game/boot/boot_pfs.c boot_pfs_entries)	yes
 0x8000BBF0	main	hand corrupted (game/boot/boot_pfs.c boot_pfs_entries)	hand corrupted (game/boot/boot_pfs.c boot_pfs_entries)	yes
 0x8000BD90	main	hand osStopThread (game/boot/boot_os.c boot_os_entries)	hand osStopThread (game/boot/boot_os.c boot_os_entries)	yes
-0x8000BE50	main	shim osGetThreadId (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim osGetThreadId (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
+0x8000BE50	main	shim osPfsReAllocate (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim osPfsReAllocate (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
 0x8000BE70	main	hand osAiSetNextBuffer (game/boot/boot_os.c boot_os_entries)	hand osAiSetNextBuffer (game/boot/boot_os.c boot_os_entries)	yes
 0x8000BF00	main	registry osAiSetFrequency (generated registry (registry_prod.c))	registry osAiSetFrequency (generated registry (registry_prod.c))	yes
 0x8000C11C	main	hand __osTimerInterrupt (game/boot/boot_libultra.c boot_libultra_entries)	hand __osTimerInterrupt (game/boot/boot_libultra.c boot_libultra_entries)	yes
@@ -739,7 +739,7 @@ addr	image	run	app	same
 0x800974EC	main	registry heap_alloc_clear (generated registry (registry_prod.c))	registry heap_alloc_clear (generated registry (registry_prod.c))	yes
 0x8009768C	main	registry func_8009768C (generated registry (registry_prod.c))	registry func_8009768C (generated registry (registry_prod.c))	yes
 0x80097694	main	registry res_slot_find (generated registry (registry_prod.c))	registry res_slot_find (generated registry (registry_prod.c))	yes
-0x80097798	main	hand resource_request (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand resource_request (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
+0x80097798	main	hand res_request (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand res_request (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800979A0	main	registry music_start (generated registry (registry_prod.c))	registry music_start (generated registry (registry_prod.c))	yes
 0x80097AC4	main	registry func_80097AC4 (generated registry (registry_prod.c))	registry func_80097AC4 (generated registry (registry_prod.c))	yes
 0x80097ACC	main	registry func_80097ACC (generated registry (registry_prod.c))	registry func_80097ACC (generated registry (registry_prod.c))	yes
@@ -940,7 +940,7 @@ addr	image	run	app	same
 0x800AC3D8	main	registry differential_output (generated registry (registry_prod.c))	registry differential_output (generated registry (registry_prod.c))	yes
 0x800AC660	main	registry func_800AC660 (generated registry (registry_prod.c))	registry func_800AC660 (generated registry (registry_prod.c))	yes
 0x800AC6F4	main	registry fp_call_wrapper (generated registry (registry_prod.c))	registry fp_call_wrapper (generated registry (registry_prod.c))	yes
-0x800AC75C	main	hand loader_thread (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand loader_thread (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
+0x800AC75C	main	hand loader_thread_main (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand loader_thread_main (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800AC820	main	registry resource_slot_get (generated registry (registry_prod.c))	registry resource_slot_get (generated registry (registry_prod.c))	yes
 0x800AC840	main	registry slot_deactivate (generated registry (registry_prod.c))	registry slot_deactivate (generated registry (registry_prod.c))	yes
 0x800AC898	main	registry player_state_get (generated registry (registry_prod.c))	registry player_state_get (generated registry (registry_prod.c))	yes
@@ -1231,7 +1231,7 @@ addr	image	run	app	same
 0x800C87F4	main	registry object_type1_create (generated registry (registry_prod.c))	registry object_type1_create (generated registry (registry_prod.c))	yes
 0x800C885C	main	registry voice_buffers_free (generated registry (registry_prod.c))	registry voice_buffers_free (generated registry (registry_prod.c))	yes
 0x800C8918	main	registry voice_manager_shutdown (generated registry (registry_prod.c))	registry voice_manager_shutdown (generated registry (registry_prod.c))	yes
-0x800C8B8C	main	hand gfx_init (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand gfx_init (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
+0x800C8B8C	main	hand voice_manager_start (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand voice_manager_start (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800C8FA4	main	registry display_enable (generated registry (registry_prod.c))	registry display_enable (generated registry (registry_prod.c))	yes
 0x800C90E0	main	registry player_cleanup_slots (generated registry (registry_prod.c))	registry player_cleanup_slots (generated registry (registry_prod.c))	yes
 0x800C9150	main	registry func_800C9150 (generated registry (registry_prod.c))	registry func_800C9150 (generated registry (registry_prod.c))	yes

@@ -726,7 +726,7 @@ PP_PROD_SRCS := \
   frontend/main_menu_render.c \
   frontend/func_800DEF60.c \
   audio/func_800E0048.c \
-  physics/crash_detect.c \
+  physics/crash_detect_generated.c \
   physics/velocities.c \
   physics/calcaa.c \
   physics/accelerations.c \

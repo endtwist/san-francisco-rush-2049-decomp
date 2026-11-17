@@ -46,6 +46,26 @@ def _rd(p):
     return open(p).read().splitlines() if os.path.exists(p) else []
 
 
+_REN = None
+
+
+def _newname(img, a, name):
+    """The lane tables (docs/066, 067, 096 ... and game/*/STATUS.md) are history and keep the names of their day: the
+    name of an address is its new name from tools/refactor/function_names.tsv (docs/132, applied: docs/140), decided by
+    the address, so a chained rename (osSendMesg / osJamMesg) cannot pick the wrong function."""
+    global _REN
+    if _REN is None:
+        import csv
+        _REN = {}
+        for fn in ('function_names.tsv', 'function_names_extra.tsv'):
+            p = os.path.join(ROOT, 'tools/refactor', fn)
+            if os.path.exists(p):
+                for r in csv.DictReader([l for l in open(p) if not l.startswith('#')], delimiter='\t'):
+                    if r['proposed']:
+                        _REN[(r['image'] if r['image'] in ('ovl1', 'ovl2') else '*', int(r['addr'], 16))] = r['proposed']
+    return _REN.get((img, a), name) if name else name
+
+
 class Lane:
     def __init__(self):
         self.ev = {}       # (imghint, addr) -> dict(level, source, name)
@@ -57,6 +77,7 @@ class Lane:
                            # registers (batch 15, docs/106): not evidence, production runs a stub
 
     def put(self, img, a, level, source, name=None):
+        name = _newname(img, a, name)
         k = (img, a)
         self.claims.setdefault(k, []).append({'level': level, 'source': source, 'name': name})
         cur = self.ev.get(k)

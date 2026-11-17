@@ -4,7 +4,7 @@
  *   subsystem: physics
  *   source   : SFRush2049-decomp/src/blob/groups/codex_large_crash_state/group.c (byte-matched; lock src/blob/groups/codex_large_crash_state/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/crash_detect.c (see docs/058). */
+ * Hand fixes go in game/physics/crash_detect_generated.c (see docs/058). */
 #include "pp_rt.h"
 
 static void pp_battle_kill_credit(s8 a, s8 b, s8 c);

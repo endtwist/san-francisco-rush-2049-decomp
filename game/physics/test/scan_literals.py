@@ -103,10 +103,11 @@ def _ported_files():
     out = set()
     if os.path.isdir(os.path.join(tree, 'ported')) or not os.path.exists(m):
         return out
-    for l in open(m):
-        p = l.rstrip('\n').split('\t')
-        if len(p) > 2 and p[2] == 'move' and p[0].startswith(('ported/', 'wave2/')):
-            out.add(os.path.normpath(os.path.join(tree, p[1])))
+    sys.path.insert(0, os.path.join(tree, '..', 'tools', 'refactor'))
+    import layout     # the layout map chained with the function-rename map (docs/140): current file names
+    for r in layout.rows():
+        if r['action'] == 'move' and r['old'].startswith(('ported/', 'wave2/')):
+            out.add(os.path.normpath(os.path.join(tree, r['new'])))
     return out
 
 

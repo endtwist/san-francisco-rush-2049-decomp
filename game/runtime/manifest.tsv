@@ -1243,7 +1243,7 @@ addr	name	sig	ret	origin	part	source
 0x800E0048	func_800E0048		v	g	wave1	game/audio/func_800E0048.c
 0x800E0050	car_engine_sound_update	i	v	g	wave2/vehicle	game/audio/car_engine_sound_update.c
 0x800E05F0	car_sound_update	i	v	g	wave2/vehicle	game/audio/car_sound_update.c
-0x800E0B20	crash_detect	i	v	g	wave1	game/physics/crash_detect.c
+0x800E0B20	crash_detect	i	v	g	wave1	game/physics/crash_detect_generated.c
 0x800E114C	velocities	i	v	g	wave1	game/physics/velocities.c
 0x800E1500	calcaa	iii	v	g	wave1	game/physics/calcaa.c
 0x800E1540	accelerations	i	v	g	wave1	game/physics/accelerations.c

@@ -28,7 +28,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 TSV = os.path.join(ROOT, 'tools/port/data/mutation/hand_x.tsv')
 COLS = ['name', 'variant', 'src', 'cfunc', 'body_sha256', 'cases', 'sites', 'mutants', 'killed', 'equivalent', 'rate', 'survivors', 'measured']
 # docs/088 sec. 4: shadowed registry port -> running race.c hand port
-SPECS = [('vec3_length', 'race_vec_mag'), ('vec3_normalize_safe', 'race_vec_normalize'), ('race_split_time', 'race_split_time'),
+SPECS = [('vec3_length', 'vec3_length'), ('vec3_normalize_safe', 'vec3_normalize_safe'), ('race_split_time', 'race_split_time'),
          ('race_road_length', 'race_road_length'), ('race_car_tracked', 'race_car_tracked'), ('race_road_next', 'race_road_next'),
          ('race_record_init', 'race_record_init'), ('race_lap_time_record', 'race_lap_time_record'), ('race_car_snapshot', 'race_car_snapshot'),
          ('race_check_checkpoints', 'race_check_checkpoints')]
