@@ -1,5 +1,5 @@
 # game/tests/oracle_vehicle/test/cases_gate_harvest_b15g3d.txt — DESIGNED lines, batch 15 lane G3 (race / battle / input
-# V1/V2, docs/113). Real dumps / captures with deliberate argument / register / memory edits applied identically to
+# V1/V2). Real dumps / captures with deliberate argument / register / memory edits applied identically to
 # ROM and port; scratch structures at 0x80400000. Kept only because the ROM runs them cleanly and the port agrees.
 # The comment names the outcome or mutant each line aims at. Gating (w2_evidence.sh globs test/cases_gate_harvest_*.txt).
 capture race_position_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FFDE8 8 regs=a1:80400100,a2:00000028 patch=w:80400100:4142434B,w:80400104:4C4D4E4F,w:80400108:50515253,w:8040010C:54555657,w:80400110:00000000  # 16-char source, width 40: the trim loop runs several times (n passed to the width call, line 66)

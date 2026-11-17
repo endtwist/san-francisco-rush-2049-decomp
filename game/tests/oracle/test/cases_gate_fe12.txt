@@ -1,4 +1,4 @@
-# game/tests/oracle/test/cases_gate_fe12.txt — batch 12 frontend lane (docs/087): DESIGNED variants on real
+# game/tests/oracle/test/cases_gate_fe12.txt — batch 12 frontend lane: DESIGNED variants on real
 # dumps aimed at the survivors of the executed-line mutation pass (tools/port/mutgate.py), same rules as
 # cases_gate_designed.txt: the ROM (mipsi) and the port run from the identical state; kept only if they agree.
 #
@@ -64,6 +64,6 @@ direct init_view3 ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 patch=b:
 # never runs (0x800C9B80 never taken). Precondition: validCount (+8) = 3 / 4 at entry, so a message is left for the drain
 # (without a pending message the blocking receive faults REF: INVALID). The function first jams the ADDRESS of its stack
 # record (type 2750) into the queue 0x8002ECF8 (message array 0x8002ED10, 60 words): REF's and CAND's stack addresses
-# differ by construction, so that array is ignore= (docs/059: bytes holding the address of a stack local).
+# differ by construction, so that array is ignore= (: bytes holding the address of a stack local).
 capture game_mode_handler ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800FD464 1 0 patch=w:8002ECC8:00000003 ignore=8002ED10:240  # 3 pending: drain loop runs
 capture game_mode_handler ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800FD464 1 0 patch=w:8002ECC8:00000004 ignore=8002ED10:240  # 4 pending

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """livein.py ADDR [ADDR...] [--dump PATH] [--calls] — the implicit interface of
-ROM functions (docs/072): registers a function may read before writing them
+ROM functions: registers a function may read before writing them
 (CFG backward liveness, delay slots and likely branches modelled, jump tables
 followed), and the caller-frame stack words it reads (lw/lwc1 N(sp) with N at
 or above its own frame). Front-end overlay statics do not follow o32: many take

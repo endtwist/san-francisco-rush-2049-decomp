@@ -1,4 +1,4 @@
-# gen_cases_fe10_ptcird.py — cases of game/frontend/fe10_ptcird.c (0x803A5948, batch 14, docs/105); exec'd by
+# gen_cases_fe10_ptcird.py — cases of game/frontend/fe10_ptcird.c (0x803A5948, batch 14, references/front-end-screens.md); exec'd by
 # gen_cases_fe10.py with its globals (case, d, out) after gen_cases_fe10_ptend.py (helpers _ecaps, _eregs, ec).
 #
 # Base states: the 4 real entry captures of 0x803A5948 (cov10 session circuit: the CIRCUIT select screen, from power-on

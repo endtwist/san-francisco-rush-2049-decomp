@@ -1,7 +1,7 @@
-"""tools/refactor/rtree.py -- shared helpers for the phase-0 refactor tools (docs/130).
+"""tools/refactor/rtree.py -- shared helpers for the phase-0 refactor tools.
 
   prod_files(tree)        the production C sources of a game tree (game/): what
-                          libgamecore.a + libgamecore_ported.a compile (docs/071, docs/126 sec. 1.1)
+                          libgamecore.a + libgamecore_ported.a compile
   all_files(tree)         every game .c of the tree, tests and validation programs excluded
   subsystem(tree, path)   the subsystem a source belongs to (top dir; audio/musyx; tests/<suite>)
   load_clang()            clang.cindex bound to Homebrew LLVM's libclang (no pip install)

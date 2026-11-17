@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MusyX (Factor 5, N64 "v1") data formats as used by Rush 2049.
 
-Identification (docs/046-audio.md):
+Identification:
 * the audio RSP task is MusyX v1 (task type 2, ucode @0x8002A050, data =
   SFD list); the CPU side is the MusyX synth driven from audio_thread_main
   0x8008AA40 -> callback *0x8011EAA8 = snd_audio_frame.

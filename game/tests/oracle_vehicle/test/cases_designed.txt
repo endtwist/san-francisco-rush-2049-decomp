@@ -1,7 +1,7 @@
 # game/tests/oracle_vehicle/test/cases_designed.txt — hand-designed lines (not generated), run by
-# test.sh in the shared-driver evidence step (tools/port/w2_evidence.sh, docs/059).
+# test.sh in the shared-driver evidence step (tools/port/w2_evidence.sh).
 #
-# entity_physics_update 0x800908A0 (overrides/entity_physics_update.c, docs/073 sec. 13): the
+# entity_physics_update 0x800908A0 (overrides/entity_physics_update.c): the
 # overlay call 0x8038A408 (image B, battle_scorch_place) gets a0 = car + 8 and a1 = (s16)
 # node->state (ROM 0x80090A90 lh a1,8(a3)). Node 0x80138A30 (the real node of the battle
 # captures): state = car s, count = 3 (-> 4 after the increment: the scorch frame), id = 5

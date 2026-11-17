@@ -1,6 +1,6 @@
 #!/opt/homebrew/bin/python3.13
 """Validate tools/xtrack/road_convert.py on arcade TE TRACK1 against the N64 ROM's own track1
-road resource (docs/093-n64-road-format.md sec. 4). Ground truth: arcade TRACK1 and N64 track1 are the same course.
+road resource. Ground truth: arcade TRACK1 and N64 track1 are the same course.
 
     validate_track1.py [--chd sf2049-chd/sf2049te.chd] [--out /tmp/xtrack-val]
 

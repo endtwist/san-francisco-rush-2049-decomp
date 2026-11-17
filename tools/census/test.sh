@@ -1,5 +1,5 @@
 #!/bin/bash
-# ROM census validation (docs/052-rom-census.md). ROM-only + the persisted PI-DMA logs in dmalogs/.
+# ROM census validation. ROM-only + the persisted PI-DMA logs in dmalogs/.
 #  1. rom_map.json is exactly what build_rom_map.py regenerates from the ROM (+ observed.json)
 #  2. the map tiles the 12 MB ROM with no gap/overlap; every resource / code image re-decodes to
 #     its recorded size + sha1; padding is uniform; all request-API call sites are documented and

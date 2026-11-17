@@ -57,10 +57,10 @@ def render(mesh, man, tex, W=640, H=480, cam=None, fov=60.0, top=False, bg=(40, 
            clip=None, bilinear=False):
     """mirror_z: the game's world frame is LEFT-handed when read as (x, y up, z):
     rendering raw coordinates with a right-handed camera gives a mirror image
-    of the emulator (reversed sign text, validated on track2, docs/050).
+    of the emulator (reversed sign text, validated on track2, references/tracks-and-roads.md).
     Negating z (same as the app's (x, z, y) mapping with z = north) fixes it.
 
-    clip (docs/053): a 4x4 world(ft)->clip matrix in the N64 row-vector
+    clip: a 4x4 world(ft)->clip matrix in the N64 row-vector
     convention (gamecam.world_to_clip, the game's own projection.modelview).
     Then no mirror is applied (the game's matrices already produce the
     emulator image), clipping is against w > near, and the full-screen
@@ -161,7 +161,7 @@ def render(mesh, man, tex, W=640, H=480, cam=None, fov=60.0, top=False, bg=(40, 
             th, tw = arr.shape[:2]
             uu = (b[0] * UV[i][0][0] + b[1] * UV[i][1][0] + b[2] * UV[i][2][0]) / 32.0
             vv = (b[0] * UV[i][0][1] + b[1] * UV[i][1][1] + b[2] * UV[i][2][1]) / 32.0
-            if bilinear:     # emulator-like filtering (docs/053 pixel diff only)
+            if bilinear:     # emulator-like filtering (references/tracks-and-roads.md pixel diff only)
                 fu, fv = uu - 0.5, vv - 0.5
                 iu, iv = np.floor(fu).astype(np.int64), np.floor(fv).astype(np.int64)
                 au, av = (fu - iu)[..., None], (fv - iv)[..., None]

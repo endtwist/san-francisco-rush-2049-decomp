@@ -10,7 +10,7 @@
  *      M64SHOTS     "f1,f2,..." VI frames at which to take a screenshot
  *      M64POKE      "frame:addr:hexbytes;..." write N64 bytes into RDRAM at that VI frame (designed
  *                   state, e.g. the per-player track-unlock array 0x80150DD8 = what the ALL
- *                   TRACKS cheat produces, docs/054 sec. 3)
+ *                   TRACKS cheat produces, references/unlocks-and-cheats.md)
  *      M64STATE     savestate to load at the first frame (other lanes' archived states,
  *                   e.g. dumps/render/states/battle_start.st: battle / stunt / track select)
  * M64REC_DIR is set to OUTDIR for the plugins.

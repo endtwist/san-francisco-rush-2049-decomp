@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/refactor/gram.py — G-ram: identical RDRAM, every field (docs/121 sec. 4, docs/129 sec. 4).
+"""tools/refactor/gram.py — G-ram: identical RDRAM, every field.
 
 Builds the headless runner (tools/playable/run) from a BASE and a HEAD tree, plays the same deterministic
 sessions on both and compares a hash of the whole 8 MB RDRAM mirror and of the scratch region (the shadow

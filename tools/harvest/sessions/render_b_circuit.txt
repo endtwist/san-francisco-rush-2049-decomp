@@ -1,4 +1,4 @@
-# render shard (docs/080 sec 6): a second capture run of tools/coverage/sessions/circuit.txt under its own session
+# render shard: a second capture run of tools/coverage/sessions/circuit.txt under its own session
 # name (capture.py replaces a session directory it reruns; kept lines of the first run stay valid)
 #env M64COV_PADS=1:mem,0:none,0:none,0:none
 @include circuit.txt

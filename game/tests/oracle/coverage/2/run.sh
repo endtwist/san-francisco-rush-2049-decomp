@@ -10,17 +10,17 @@
 #       cases_direct.txt   direct calls on real states with real/probed arguments.
 #  2. "oracle2" = the stock oracle (tools/oracle2/build.sh installs it; every
 #     former oracle2 case op patch=/pre=/regs=/stopat=/inject=/ignore=/args= and -K
-#     is in rt/oracle.c since docs/059) on ALL case files: the two above plus
+#     is in rt/oracle.c since ) on ALL case files: the two above plus
 #       cases_struct.txt     direct calls on real structures found in captures;
 #       cases_pert.txt       perturbed real states (tools/pert.py, generated);
 #       cases_pert_hand.txt  hand-written perturbations / thread-loop bounds.
 #  3. cases_pert_findings.txt (C port disagrees with ROM on a perturbed state):
 #     informational here; it GATES in game/tests/oracle/test.sh (xfail=TAG lines
-#     listed as NAME@TAG in game/tests/oracle/known_failures.txt, docs/059 sec. 8).
+#     listed as NAME@TAG in game/tests/oracle/known_failures.txt).
 # Exit 1 on any FAIL not in known_failures2.txt (steps 1 and 2).
 #   env: GC_BUILD_DIR (default $TMPDIR/game-build), COV=1 also line coverage
 #        (instrumented build in GC_COV_BUILD_DIR, see README.md)
-GC_TREE=$(cd "$(dirname "$0")/../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../../.." && pwd)

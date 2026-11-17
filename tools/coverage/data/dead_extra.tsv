@@ -1,3 +1,3 @@
-# dead functions not in tools/coverage/deadcode/classify.tsv (docs/085); same class letters as docs/083
+# dead functions not in tools/coverage/deadcode/classify.tsv; same class letters as references/hidden-and-cut-content.md
 image	addr	class	evidence
-game	0x801046FC	a	`jr ra; nop` at the start of the docs/083 opaque run 0x801046FC (extra_functions.csv); dumps/deadcode/graph.json has no call/tail/branch edge, data word or lui-pair constant equal to 0x801046FC (the one interior call into the run, 0x80105480 @0x80105730, targets 0x80104704)
+game	0x801046FC	a	`jr ra; nop` at the start of the references/hidden-and-cut-content.md opaque run 0x801046FC (extra_functions.csv); dumps/deadcode/graph.json has no call/tail/branch edge, data word or lui-pair constant equal to 0x801046FC (the one interior call into the run, 0x80105480 @0x80105730, targets 0x80104704)

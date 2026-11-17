@@ -1,8 +1,8 @@
 /* game/race/rftest/oracle_rf.c — ROM-vs-C differential oracle for the raceframe hand
- * ports (docs/082): 0x800C0AC0 / 0x800C04CC / 0x800C00E0 (the registered port
+ * ports: 0x800C0AC0 / 0x800C04CC / 0x800C00E0 (the registered port
  * frontend/fe10_attract.c, kept over the former race/rf_anim.c in batch 11), 0x800DFBA0 /
  * 0x800DFB08 (rf_sound.c), 0x8008C884 (rf_quad.c). An adapted copy of
- * game/crash/test/oracle_crash.c (method of docs/067 sec. 2 / docs/064): one memory
+ * game/crash/test/oracle_crash.c (method of references/car-physics.md / references/car-physics.md): one memory
  * (gc_rdram == mipsi_mem); state = an emulator RDRAM dump (dumps/load10/emu first race
  * frames of every venue, dumps/crash10/states in-race polls), optionally perturbed (poke=,
  * rep=, bits=), optionally advanced to a REAL call of the target (cap=PARENT[:K]: the ROM

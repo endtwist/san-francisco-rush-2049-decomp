@@ -1,4 +1,4 @@
-# tools/sbs/os_objects.txt — OS objects the ROM creates (emulator, sbs race1p session, SBS_OSLOG; docs/081):
+# tools/sbs/os_objects.txt — OS objects the ROM creates (emulator, sbs race1p session, SBS_OSLOG; ):
 # C <fn> a0..a3 sp ra [sp+0x10] [sp+0x14] thread=<running>; S = per-thread lowest $sp at any call.
 # fn 80006F30 osCreateThread(t, id, entry, arg, [sp+0x10]=stack top, [sp+0x14]=pri); 80006A00 osCreateMesgQueue(q, msg, n)
 C 80006A00 80037C78 80037C70 00000000 00000000 sp=80086990 ra=8000DC30 s10=00000000 s14=8000DC30 thread=00000000

@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/gate/no_rom.sh — the standalone gate of docs/074 (docs/056 sec. 9: at run time no
+# tools/gate/no_rom.sh — the standalone gate of references/rom-and-resources.md (: at run time no
 # ROM file and no RAM snapshots, only the decomp + the single resources folder).
 #
 #   GC_BUILD_DIR=/tmp/<key>-build6 tools/gate/no_rom.sh [--strict] [--no-app]
@@ -26,7 +26,7 @@
 #  3. app self-tests (physics walls interp framesync hleinterp audio; the app is built
 #     outside the sandbox first by tools/gate/app_selftest.sh's build steps): run with
 #     Resources/start hidden. A self-test that fails only because it needs a start
-#     snapshot is BLOCKED (the snapshot-free lane, docs/075), not a ROM read; --strict
+#     snapshot is BLOCKED (the snapshot-free lane, references/rom-and-resources.md), not a ROM read; --strict
 #     makes BLOCKED a failure. 3b: the same self-tests with the snapshots readable (ROM
 #     still denied) must PASS: the app itself never needs the ROM. The ROM-oracle steps
 #     (main_thread_oracle) are development tools by definition and are not run here;
@@ -79,7 +79,7 @@ else
   if [ -n "$stale" ]; then bad "resources folder: pre-074 code images present ($stale)"
   elif [ -n "$chk" ]; then bad "resources folder: sha1 mismatch / missing file: $chk"
   elif [ "$nc" != 0 ]; then bad "resources folder: $nc code sections are shipped"
-  # docs/077 sec. 11: shipped data files vs the function inventory's code ranges (not file names)
+  # references/race-rules.md: shipped data files vs the function inventory's code ranges (not file names)
   elif ! cs=$(python3 "$ROOT/tools/standalone/check_shipped_code.py" "$RES" 2>&1); then bad "resources folder: code inside shipped data: $(echo "$cs" | head -3 | tr '\n' ' ')"
   else ok "resources folder: v2 manifest, $nf named files, sha1 verified, no code shipped ($(echo "$cs" | tail -1 | cut -d: -f2-))"; fi
 fi
@@ -126,7 +126,7 @@ sys.exit(1 if bad else 0)
 PY
 then ok "boot gate (sandboxed, code guard on): $(tail -1 "$LOG/boot_gate.txt"); title $(awk '$1=="title"{print $3" frames / "$6" own stubs"}' "$LOG/modes_table.txt")"
 else bad "boot gate: $(grep -v '^[a-z_]* *start' "$LOG/boot_gate.txt" | tr '\n' ';')"; fi
-# 2b. the --modes verdict (docs/076 sec. 5): DIED / TIMEOUT, or a race-mode script not reaching the
+# 2b. the --modes verdict: DIED / TIMEOUT, or a race-mode script not reaching the
 # first race frame 0x200000, fails unless listed in tools/playable/known_issues.txt
 if python3 "$ROOT/tools/playable/modes_verdict.py" "$LOG/modes_table.txt" > "$LOG/modes_verdict.txt" 2>&1
 then ok "modes verdict: $(tail -1 "$LOG/modes_verdict.txt") ($(grep -c '^KNOWN' "$LOG/modes_verdict.txt") known: $(grep '^KNOWN' "$LOG/modes_verdict.txt" | awk '{print $2"/"$3}' | tr '\n' ' '))"
@@ -143,8 +143,8 @@ if [ $NOAPP = 0 ]; then
       if [ $rc = 0 ]; then ok "app RUSH_SELFTEST=$t (no ROM, no snapshots): $last"
       elif grep -qiE 'snap_|Resources/start|start image|snapshot' "$LOG/selftest_$t.txt"; then
         blocked=$((blocked+1))
-        if [ $STRICT = 1 ]; then bad "app RUSH_SELFTEST=$t BLOCKED: needs a start snapshot (docs/075): $last"
-        else note "BLOCK app RUSH_SELFTEST=$t: needs a start snapshot (snapshot-free lane, docs/075): $last"; fi
+        if [ $STRICT = 1 ]; then bad "app RUSH_SELFTEST=$t BLOCKED: needs a start snapshot: $last"
+        else note "BLOCK app RUSH_SELFTEST=$t: needs a start snapshot (snapshot-free lane, references/rom-and-resources.md): $last"; fi
       else bad "app RUSH_SELFTEST=$t (exit $rc): $last"; fi
     done
     # 3b. the same self-tests with the start snapshots readable (ROM still denied): the app

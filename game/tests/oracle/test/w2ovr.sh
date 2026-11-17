@@ -1,6 +1,6 @@
 #!/bin/sh
 # game/tests/oracle/test/w2ovr.sh — validation of the wave-2 integration overrides
-# (gamecore/ported/overrides/wave2/<batch>/<name>.c, docs/073 sec. 4).
+# (gamecore/ported/overrides/wave2/<batch>/<name>.c).
 #
 # tools/port/merge.py compiles such a file INSTEAD of the batch's own port of the
 # same name in the production registry. This script validates it with the shared
@@ -14,7 +14,7 @@
 #      evidence VALIDATED) AND "orig" disagrees on at least one designed line
 #      (the designed lines discriminate: they would have caught the defect).
 # Called by game/tests/oracle/test.sh. GC_BUILD_DIR as everywhere.
-GC_TREE=$(cd "$(dirname "$0")/../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -u
 D=$(cd "$(dirname "$0")/.." && pwd)          # game/tests/oracle
 ROOT=$(cd "$D/../../.." && pwd)
@@ -26,7 +26,7 @@ PRT="$GC_TREE/runtime"
 M64CTL=${M64CTL:-$( [ -d "$ROOT/dumps/m64ctl" ] && echo "$ROOT/dumps/m64ctl" || echo /tmp/m64ctl)}
 export ROOT M64CTL
 CF="-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$PRT -I$ROOT/game/core -I$ROOT/game"
-NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
+NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), 
 rc=0; n=0
 cc $CF -c "$PRT/oracle.c" -o "$B/oracle.o" || { echo "FAIL w2ovr: oracle.c compile"; exit 1; }
 for o in "$D"/overrides/wave2/*/*.c; do

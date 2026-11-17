@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Per-venue extra outputs (docs/062 sec. 8-9), shared by track_export.py and
+"""Per-venue extra outputs, shared by track_export.py and
 tools/content_stunt/export.py:
 
   <name>_props_mesh.json + <name>_props_textures/   shared-catalog props at their
@@ -86,7 +86,7 @@ def write(name, label, ram, ctx, obs, props_map, rice, app, res_root, adir, root
             tp = paths.tex_png(k)
             if not os.path.exists(tp):
                 open(tp, 'wb').write(png)
-    doc = {'note': 'docs/062 sec. 8: animated textures. aliases maps every animation-state key to the group\'s '
+    doc = {'note': 'references/display-lists-and-textures.md: animated textures. aliases maps every animation-state key to the group\'s '
                    'canonical key (state 0); a texture pack overrides <canonical>.png for all states. uv_scroll '
                    'groups keep one key (the scroll moves the tile origin, not the TMEM image): the renderer '
                    'animates the UV origin with the listed step/period.',
@@ -101,7 +101,7 @@ def write(name, label, ram, ctx, obs, props_map, rice, app, res_root, adir, root
 
 def write_global_aliases(res_meshes=None, textures=None):
     """Merge every venue's <name>_aliases.json into Resources/textures/aliases.json,
-    the renderer's many-keys -> one-asset table (docs/065 sec. 9, RHLETextureCache:
+    the renderer's many-keys -> one-asset table (references/display-lists-and-textures.md:
     {"KEY": "CANONICALKEY"}). -> (aliases, conflicts)."""
     import glob, paths
     res_meshes = res_meshes or paths.MESHES

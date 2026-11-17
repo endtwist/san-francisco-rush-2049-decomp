@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate every extracted asset with the docs/062 TMEM pipeline.
+"""Regenerate every extracted asset with the references/display-lists-and-textures.md TMEM pipeline.
 
 usage: export_all.py [--scratch DIR] [--only name[,name]] [-j N]
   default: writes app resources (Rush2049-Mac/Resources: textures/, textures/aliases.json; meshes -> tools/content/meshes/) + assets/

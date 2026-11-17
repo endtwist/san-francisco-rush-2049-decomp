@@ -4,7 +4,7 @@
 Evidence is tied to source: the mutation archives (tools/port/data/mutation/*.json) record, per function, the file
 it was measured on and a hash of that file (`src`, `src_sha`), and tools/port/data/mutation/hand_x.tsv the hash of
 a function body (`src`, `cfunc`, `body_sha256`). Rewriting a file makes the entry stale and the function drops
-from V3 (tools/port/report.py counts an entry only while the hash matches; this happened once, docs/138).
+from V3 (tools/port/report.py counts an entry only while the hash matches; this happened once).
 
 Rule of the readability refactor (phase 1): evidence carries over to a rewritten file ONLY when G-obj proves its
 object code identical (checkpoint 1: syntax and comments) or identical modulo the rename map (checkpoint 2).

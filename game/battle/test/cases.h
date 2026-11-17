@@ -22,8 +22,8 @@ typedef struct Case {
 } Case;
 
 extern const Case g_cases[];
-extern const Case g_cases2[];   /* cases2.c: docs/068 hand ports */
-extern const Case g_cases3[];   /* cases3.c: docs/068 0x8038AA8C */
+extern const Case g_cases2[];   /* cases2.c: references/battle-mode.md hand ports */
+extern const Case g_cases3[];   /* cases3.c: references/battle-mode.md 0x8038AA8C */
 extern const Case g_cases4[];   /* cases4.c: batch 15 lane G mutation-kill states */
 int run_static_checks(const char *fixdir, const char *only);
 

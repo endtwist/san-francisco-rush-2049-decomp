@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mpk_check.py IMAGE... [--expect-notes N] — an independent check of 32 KB Controller Pak images (docs/111).
+"""mpk_check.py IMAGE... [--expect-notes N] — an independent check of 32 KB Controller Pak images.
 
 Written from the libultra file-system layout (os_pfs.h; the checks osPfsInitPak / __osCheckPackId /
 __osPfsRWInode / osPfsChecker make), not from game/boot, so it can judge what boot_pak.c formats and

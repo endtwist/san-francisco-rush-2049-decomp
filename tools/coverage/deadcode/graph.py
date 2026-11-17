@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/coverage/deadcode/graph.py - static reference graph over all code images (docs/083).
+"""tools/coverage/deadcode/graph.py - static reference graph over all code images.
 
 Images: static (boot: libultra, libc, inflate, MusyX boot tail, GSM islands), game, ovl1, ovl2,
 inflated from the cartridge by images.load_images (sha-checked).
@@ -36,7 +36,7 @@ import images as B  # noqa: E402
 OUT = ROOT / "dumps/deadcode"
 GAME_BASE, OVL_BASE = B.GAME_BASE, B.OVL_BASE
 
-# data sections (docs/074 MANIFEST): (image, vram lo, vram hi)
+# data sections (references/rom-and-resources.md MANIFEST): (image, vram lo, vram hi)
 DATA = [
     ("static", 0x8002AF80, 0x8002E8E0),
     ("game", 0x8010FD80, 0x801249F0),
@@ -61,7 +61,7 @@ def load_functions():
     return rows
 
 
-# true extents of the 4 extra (MusyX override / asm island) functions, docs/074 MANIFEST
+# true extents of the 4 extra (MusyX override / asm island) functions, references/rom-and-resources.md MANIFEST
 EXTRA_END = {0x800277D0: 0x800278BC, 0x800278C4: 0x80027978, 0x80027B44: 0x80027DD0,
              0x8002C5E0: 0x8002C5FC}
 

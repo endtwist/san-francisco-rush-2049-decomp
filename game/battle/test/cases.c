@@ -3,7 +3,7 @@
  *   battle_start : 2P battle, Battle 1 arena, just after spawn (gm 0x8014A110 = 6)
  *   battle_kN    : same session, P1 given weapon kind N (+0x384) and fired once
  *                  (Z) — the projectile record is live in the 0x8039A530 list
- *   race_t1      : 1P single race, Track 1 (doc 016 dump rdram_race2_true)
+ *   race_t1      : 1P single race, Track 1 (references/rom-and-resources.md dump rdram_race2_true)
  * "edit:" in a setup = a documented state edit applied identically to REF and
  * CAND before the call, used to reach a branch the capture did not (e.g. armour).
  */
@@ -60,7 +60,7 @@ static CandRet ad_AA14(MipsCpu *c) { b_8038AA14_lock_release((s32)R32(c, 4)); re
 static CandRet ad_C910(MipsCpu *c) { b_8038C910_hud_attach((s32)R32(c, 4)); return (CandRet){0, 0}; }
 
 static CandRet ad_908D0(MipsCpu *c) { (void)c; b_803908D0_battle_init(); return (CandRet){0, 0}; }
-/* batch 13 (lane C): battle_init with its outputs poisoned first (docs/097):
+/* batch 13 (lane C): battle_init with its outputs poisoned first:
  * the handle tables 0x80399AF8..0x80399B5C and the words around the s16
  * 0x80394F88 are set to 0x5A5A5A5A, so every store (and a store one byte off)
  * is visible even where the dump already holds the stored value. */
@@ -209,7 +209,7 @@ static void s_da78_hit(MipsCpu *c)    { s_da78(c, 1.0f, -0.5f, -1.0f, 0); }
 static void s_da78_shield(MipsCpu *c) { s_da78(c, -1.0f, 0.5f, 1.0f, 1); }
 static void s_da78_miss(MipsCpu *c)   { s_da78(c, 30.0f, 0.0f, -30.0f, 0); }
 static void s_da78_high(MipsCpu *c)   { s_da78(c, 0.0f, -9.0f, 0.0f, 0); }
-/* batch 13 (lane C): designed DA78 states (docs/097): zero-length segment, no
+/* batch 13 (lane C): designed DA78 states: zero-length segment, no
  * players, P1's car record not free (+0x6C4 != -1) / dead (+0x640), P1 inactive,
  * P1 before the segment start / past its end, P1 far below, and a shielded P1
  * whose orientation is turned half round (rows 0 and 2 negated: still a
@@ -315,7 +315,7 @@ static void s_dddc_r2a(MipsCpu *c) { s_dddc(c, 2, 20.0f); }
 static void s_dddc_r2b(MipsCpu *c) { s_dddc(c, 2, -20.0f); }
 static void s_dddc_r0(MipsCpu *c)  { s_dddc(c, 0, 5.0f); }
 static void s_dddc_nat(MipsCpu *c) { cpu_set_args(c, BU32(0x8039A530u), 0, 0, 0); }
-/* batch 13 (lane C): designed DDDC states for the never-taken outcomes (docs/097).
+/* batch 13 (lane C): designed DDDC states for the never-taken outcomes.
  * Each starts from s_dddc row 2 (P1 ahead of the projectile) and edits ONE
  * gate: player count 0, P1's car on the owner's team, P1's car dead, P1
  * inactive / excluded, P1 out of the cone (left / below / above), and a
@@ -420,7 +420,7 @@ static void s_f568(MipsCpu *c, int row, int weapon)
 static void s_f568_nat(MipsCpu *c) { s_f568(c, -1, -1); }
 static void s_f568_r2(MipsCpu *c)  { s_f568(c, 2, 4); }
 static void s_f568_r2n(MipsCpu *c) { s_f568(c, 2, 8); }
-/* batch 13 (lane C): designed F568 states (docs/097): P1 straight ahead of
+/* batch 13 (lane C): designed F568 states: P1 straight ahead of
  * P0 (s_f568 row 2, weapon 4) with ONE gate edited: no players, P1 on P0's
  * team, P1's car dead, P1 inactive / excluded; P1 moved off the aim cone along
  * P0's row 0 / row 1 (both signs) or beyond the 2000 range; and P0's aim yaw
@@ -554,7 +554,7 @@ static void s_e114_drop(MipsCpu *c)
     WU32(in + 4, BU32(in + 0x3C));
     (void)c;
 }
-/* batch 13 (lane C): designed E114 states (docs/097), one edit each on a live
+/* batch 13 (lane C): designed E114 states, one edit each on a live
  * record: kind byte relabelled (motion / impact / placement arm of that kind,
  * on a free-flying record (battle_k2) and on one that meets a wall this frame
  * (fl_k0_007)); flag phase byte +7 = 0x10 / 0x20 / 0x40; the held-mine state
@@ -670,7 +670,7 @@ static void s_fce0_drop(MipsCpu *c)
 static void s_fce0_k5empty(MipsCpu *c) { WU8(P0 + 0x384, 5); WU8(P0 + 0x385, 0); (void)c; }
 /* refire timer running */
 static void s_fce0_timer(MipsCpu *c) { s_fce0_fire(0); WF32(P0 + 0x3AC, 0.5f); (void)c; }
-/* batch 13 (lane C): designed FCE0 states (docs/097), one edit each:
+/* batch 13 (lane C): designed FCE0 states, one edit each:
  * a smoke node (battle_k1's live 0x8039AE90 list) whose timer +0x38 is 0
  * (expiry: free); no players; P0 status word +0x38C set (status fx call);
  * weapon 2 / 5 / 1 held with no button pressed (0 ammo: weapon cleared; ammo
@@ -712,7 +712,7 @@ static void s_fce0_two(MipsCpu *c)
     uint32_t n1 = BU32(0x8039A608u), fr = BU32(0x8039A60Cu);
     WU32(0x8039A60Cu, BU32(fr)); WU32(n1, fr); WU32(fr, 0); WU32(fr + 4, BU32(n1 + 4)); (void)c;
 }
-/* batch 13 (lane C): designed CB20 states (docs/097) on battle_k2's live smoke
+/* batch 13 (lane C): designed CB20 states on battle_k2's live smoke
  * lists (segment list 0x80396B90, emitter 0x80395F00 flags 0x2002): one edit
  * each — emitter flags +0x1000 (release) / +8 (no relaunch delay); head
  * segment's second timer 0.5 / its alpha 0x10; emitter timer -1 with flags

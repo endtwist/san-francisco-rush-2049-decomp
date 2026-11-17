@@ -1,10 +1,10 @@
-/* tools/gate/crash_m64.c — crash10 emulator driver (docs/078). DEVELOPMENT ONLY.
- * An extended copy of tools/gate/emu/m64sf.c (docs/075) with the commands a wreck
+/* tools/gate/crash_m64.c — crash10 emulator driver. DEVELOPMENT ONLY.
+ * An extended copy of tools/gate/emu/m64sf.c with the commands a wreck
  * capture needs (marked "crash10" below): a persistent pad word, a ring of the last
  * PRE polls and a per-poll RDRAM recorder (frame stream, see recwin).
  * Original header of m64sf.c follows.
  *
- * tools/gate/emu/m64sf.c — snapfree emulator driver (docs/075). DEVELOPMENT ONLY.
+ * tools/gate/emu/m64sf.c — snapfree emulator driver. DEVELOPMENT ONLY.
  *
  * Headless mupen64plus 2.6 (Homebrew) from POWER-ON, driven by a navigation
  * program evaluated in the frame callback (deterministic: no wall-clock sleeps),

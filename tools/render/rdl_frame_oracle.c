@@ -1,5 +1,5 @@
 /* tools/render/rdl_frame_oracle.c — ROM-vs-C oracle for the whole per-frame
- * gfx-task build (docs/065 sec. 16).
+ * gfx-task build.
  *
  *   rdl_frame_oracle CASEFILE [-v] [-q]
  *   rdl_frame_oracle DUMP [poke=ADDR:SIZE:HEX[,..]] [steps=bde] [-v]

@@ -1,5 +1,5 @@
 # runtime/ports.mk — the production port sources (tree-relative), one entry per file the merged
-# registry runtime/registry_prod.c registers (docs/071, docs/133). A checked-in build list: it was
+# registry runtime/registry_prod.c registers. A checked-in build list: it was
 # written once by tools/port/merge.py and is edited by hand from now on.
 PP_PROD_SRCS := \
   frontend/ui_draw_mode_set.c \

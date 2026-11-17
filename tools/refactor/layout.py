@@ -2,7 +2,7 @@
 """tools/refactor/layout.py — where the oracle test suites and the hand-port adapters live in game/.
 
 Older tools of tools/port and tools/coverage name a few places with short keys (`ported/rt`, `ported/hand/*_adapters.c`,
-`wave2/ui/STATUS.md` ...). This module resolves a key to the path in a game/ tree:
+`wave2/ui/registry.c` ...). This module resolves a key to the path in a game/ tree:
 
   import layout
   layout.path(tree, 'ported/rt')               -> <tree>/runtime

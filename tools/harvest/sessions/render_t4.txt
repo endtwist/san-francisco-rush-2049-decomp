@@ -1,4 +1,4 @@
-# render shard (docs/080 sec 6): 1P SINGLE RACE on TRACK 4 (SELECT TRACK D-Right x3; venues 0-3 are
+# render shard: 1P SINGLE RACE on TRACK 4 (SELECT TRACK D-Right x3; venues 0-3 are
 # unlocked on a fresh profile): wall wrecks (explosion, smoke, sparks, debris), autopilot laps, pause, QUIT
 #env M64COV_PADS=1:mem,0:none,0:none,0:none
 @include _to_mode1p.inc

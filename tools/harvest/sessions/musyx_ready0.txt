@@ -1,4 +1,4 @@
-# musyx shard: the MusyX engine-ready flag u8 0x8002C630 (docs/080 sec. 3.2 poke rule, precondition only).
+# musyx shard: the MusyX engine-ready flag u8 0x8002C630 ( poke rule, precondition only).
 # Every sound-API entry (func_8001FE58/FEA4/FF4C/FFA0/FFF4/80020174/8002043C, func_80010840, ...)
 # returns early when it is 0; on the N64 that is only before the engine start-up, which no caller
 # reaches by input (the API is first called after it). The flag is set to 0 for 2-4 fields around

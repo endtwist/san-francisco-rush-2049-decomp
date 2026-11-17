@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Rush2049-Mac/scripts/migrate_resources.py — one-shot move of the app's
 assets from the SwiftPM bundle (Sources/Resources, flattened by .process)
-into the single resources folder (docs/056 sec. 9, docs/061 sec. 1):
+into the single resources folder:
 
   Rush2049-Mac/Resources/
-    textures/<KEY>.png        every extracted venue/car texture, docs/062 key
+    textures/<KEY>.png        every extracted venue/car texture, references/display-lists-and-textures.md key
   tools/content/meshes/<name>_mesh.json   stand-in scene meshes (venue / car), triangles
                               reference textures by key (batch 12: moved out of the app's
-                              resources, the app does not read them; docs/056 sec. 9)
+                              resources, the app does not read them; )
   tools/content/meshes/<name>_textures.json  per-mesh texture table (key -> w, h, cms, cmt, ...)
     start/snap_*.gz           start-state RDRAM images (scripts/make_snapshots.sh)
     frontend/                 fe_globals.bin, fe_module_state.bin, rom_strings.json

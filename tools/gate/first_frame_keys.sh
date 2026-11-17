@@ -1,7 +1,7 @@
 #!/bin/bash
 # tools/gate/first_frame_keys.sh — gate: the key race-start structures of the game's own start
 # (the app's gcb_standalone_run, tools/gate/standalone_app.sh) equal the emulator's first race
-# frame after the same menu choices made with controller input only (docs/077 sec. 3/4).
+# frame after the same menu choices made with controller input only.
 #   tools/gate/first_frame_keys.sh [--runs v00,v06,..] [--nobuild] [--emu DIR]
 # For every run (default all 31: v00..v18 car 0, c01..c12 Track 1): the standalone start dumps
 # its first race frame, tools/gate/key_structures.py compares the GATED structures (mode,

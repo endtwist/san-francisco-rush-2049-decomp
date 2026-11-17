@@ -5,7 +5,7 @@ import json, os, re, sys, glob
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../../..'))
 P = os.path.join(ROOT, 'game/tests/oracle')
 man = json.load(open(os.path.join(P, 'manifest.json')))['functions']
-cg = json.load(open(os.path.join(ROOT, 'tools/plan/port_proto/callgraph.json')))
+cg = json.load(open(os.path.join(ROOT, 'tools/port/data/callgraph.json')))
 rep = {}
 for l in open(sys.argv[1]).read().splitlines()[1:]:
     f = l.split('\t'); rep[f[0]] = f

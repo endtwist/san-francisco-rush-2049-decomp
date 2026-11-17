@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """tools/render/mutate_live.py — mutation kill check for the renderer lane's
 hand ports (game/render/rdl_hud.c, game/render/render_adapters.c)
-against the whole-frame ROM oracle (tools/render/rdl_frame_oracle, docs/065
-sec. 16).
+against the whole-frame ROM oracle (tools/render/rdl_frame_oracle, references/display-lists-and-textures.md).
 
 Each mutant: one operator applied at one site inside a function body (relational
 / equality flip, + <-> -, && <-> ||, integer literal +-1, a pp_st_* / pp_call_*
@@ -14,7 +13,7 @@ is written to $OUT/mutate_live.txt.
 
     python3 tools/render/mutate_live.py [--max N] [--build DIR]
     python3 tools/render/mutate_live.py --claims [--build DIR]
---claims (docs/065 sec. 16.9): every case whose name ends in `_trunc` claims to
+--claims: every case whose name ends in `_trunc` claims to
 tell the ROM's trunc.w.s from round-to-nearest; each such case is run ALONE
 against every trunc.w.s -> round.w.s mutant and must kill it (exit 1 if any
 claimed case lets one survive). Result: $OUT/mutate_live_claims.txt.
@@ -36,7 +35,7 @@ OUT = os.environ.get('OUT', B)
 
 HUD = os.path.join(GCT, 'render/rdl_hud.c')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
-import layout   # noqa: E402  the tree's layout (docs/133): ported/hand/render_adapters.c is render/render_adapters.c
+import layout   # noqa: E402  the tree's layout: ported/hand/render_adapters.c is render/render_adapters.c
 ADP = layout.path(GCT, 'ported/hand/render_adapters.c')
 ADP_REL = os.path.relpath(ADP, GCT)        # where the adapter sits relative to rdl_hud.c (it #includes it)
 PRT = layout.path(GCT, 'ported/rt')
@@ -101,7 +100,7 @@ def mutants(src, tag):
                     nv = hex(v + d) if m.group(1).startswith('0x') else str(v + d)
                     yield (tag, i + 1, f'{m.group(1)} -> {nv}', i, l[:m.start(1)] + nv + l[m.end(1):])
             # float->int conversion mode: the ROM's trunc.w.s vs round-to-nearest
-            # (cvt.w.s under the default FCSR mode); docs/061 P5 live-lane audit
+            # (cvt.w.s under the default FCSR mode);  P5 live-lane audit
             for m in re.finditer(r'pp_f2i_s32\(', code):
                 yield (tag, i + 1, 'trunc.w.s -> round.w.s', i, l[:m.start()] + '(s32)__builtin_lrint(' + l[m.end():])
             s = code.strip()

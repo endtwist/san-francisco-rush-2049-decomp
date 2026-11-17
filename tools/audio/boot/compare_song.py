@@ -1,12 +1,12 @@
 """tools/audio/boot/compare_song.py OURS.wav REF.wav SECONDS OUTDIR — compare a song as the booted
 game plays it (bootaudio --wav, 48 kHz) with the emulator's recording of the same song (mixval
-MIX_WAV_REF, 22047 Hz), docs/063 sec. 14.
+MIX_WAV_REF, 22047 Hz), references/audio-musyx.md
 
 The two runs start the song at different times (the boot reaches the menu on its own schedule),
 so both are cut at the song's first sound (10 ms RMS envelope above -40 dBFS after silence),
 refined by cross-correlating the 1 ms envelopes over the first 5 s (+-50 ms), and SECONDS of
 each are written to OUTDIR/{ours,ref}_cut.wav for tools/audio/rec/metrics.py / check.py (the
-docs/063 sec. 4 tolerances). Prints the cut points. Needs numpy (python3.13)."""
+references/audio-musyx.md tolerances). Prints the cut points. Needs numpy (python3.13)."""
 import sys, wave
 import numpy as np
 

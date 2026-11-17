@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Content-pipeline validation suite (stdlib only; docs/050, docs/062). Run via test.sh.
+"""Content-pipeline validation suite (stdlib only; references/tracks-and-roads.md, references/display-lists-and-textures.md). Run via test.sh.
 
 Self-contained checks always run (synthetic RSP/RDP streams through the TMEM
 model, Rice fixture slices, exported files, GLB decode, UV/tile fit). Checks
@@ -188,7 +188,7 @@ def t_rdp_units():
 
 
 def t_wheel_synthetic():
-    """The wheel pattern (docs/062 sec. 1): ONE LOADBLOCK holds a 32x32 CI4 (tile
+    """The wheel pattern: ONE LOADBLOCK holds a 32x32 CI4 (tile
     0, palette 0) and a 32x8 CI4 (tile 2, palette 1); the stream draws with
     G_TEXTURE tile 0 then tile 2. New walker: two keys, the second with
     palette-1 colours. Legacy f3dex2.walk (one texture per program): both
@@ -380,7 +380,7 @@ def t_exports():
 
 
 def t_archive():
-    """Captures the tests depend on are archived under dumps/ (docs/056 sec. 9)."""
+    """Captures the tests depend on are archived under dumps/."""
     arch = paths.ARCH
     want = {'rice/stunt': 7, 'rice/content': 1, 'rice/user': 1, 'shots/content': 100, 'shots/stunt': 60}
     for sub_, n in want.items():
@@ -417,13 +417,13 @@ def t_material_units():
     m = material.decode(rs(oml=0x00504E50, comb=(0xFC309661, 0x552EFF7F), geom=0x00260405))
     check(m['depth']['mode'] == 'decal' and m['texgen'] == 'sphere' and m['lighting'] and
           m['combiner']['c1'] == '(PRIMITIVE - ENVIRONMENT) * TEXEL0 + ENVIRONMENT',
-          'material: SHEEN = decal, texgen sphere, lit, (PRIM-ENV)*T0+ENV (docs/065 census formula)')
+          'material: SHEEN = decal, texgen sphere, lit, (PRIM-ENV)*T0+ENV (references/display-lists-and-textures.md census formula)')
     m = material.decode(rs(oml=0x00112230))
     check(m['blend']['mode'] == 'opaque', 'material: IN*IN_A + MEM*MEM_A without FORCE_BL = opaque (AA edge)')
 
 
 def t_extras():
-    """Props / sky / animated-texture aliases per venue (docs/062 sec. 8-9)."""
+    """Props / sky / animated-texture aliases per venue."""
     import material
     for n in VENUES:
         adir = asset_paths(n)[3]
@@ -510,7 +510,7 @@ def t_extras():
 
 def t_aliases_vs_other_session():
     """The flipbook states enumerated from one dump predict the key another
-    session actually had (docs/065 sec. 9: Track 2 AL_BARRIER1 program
+    session actually had (references/display-lists-and-textures.md: Track 2 AL_BARRIER1 program
     0x8028C578 pointed at a different frame in two sessions)."""
     from rdram import RDRAM
     import texanim_alias, track_mesh
@@ -538,8 +538,7 @@ def t_aliases_vs_other_session():
 
 
 def t_global_aliases():
-    """Resources/textures/aliases.json (docs/062 sec. 8; renderer contract docs/065
-    sec. 13.6: {"KEY": "CANONICAL"}, resolution <KEY>.png -> alias -> TMEM) is the
+    """Resources/textures/aliases.json (references/display-lists-and-textures.md; renderer contract references/display-lists-and-textures.md: {"KEY": "CANONICAL"}, resolution <KEY>.png -> alias -> TMEM) is the
     merge of every venue's aliases, conflict-free, and every aliased frame key also
     has its own PNG so the default render shows the exact animation frame."""
     import glob, venue_extras
@@ -561,7 +560,7 @@ def t_global_aliases():
 
 
 def t_sheen():
-    """SHEEN (docs/062 sec. 10): drawn with the state of its own frame call."""
+    """SHEEN: drawn with the state of its own frame call."""
     for n in CARS:
         sp = os.path.join(RES, n + '_sheen.json')
         if not os.path.exists(sp):
@@ -581,7 +580,7 @@ def t_sheen():
 
 
 def t_materials_of(n, mesh):
-    """docs/062 sec. 7: every triangle has a material record; schema sane."""
+    """references/display-lists-and-textures.md: every triangle has a material record; schema sane."""
     mats = mesh.get('materials')
     ok = isinstance(mats, list) and mats and all(isinstance(t.get('m'), int) and 0 <= t['m'] < len(mats)
                                                  for t in mesh['triangles'])
@@ -624,7 +623,7 @@ def _texels_reached(lo, hi, P):
 
 
 def t_uv_fit():
-    """Per triangle and axis, against the tile it samples (docs/062 sec. 4):
+    """Per triangle and axis, against the tile it samples:
     clamp axis -> any UV is defined (the RDP clamps to the tile edge; reported
     when the whole triangle lies outside the tile = one edge texel); wrap/mirror
     axis -> UVs repeat with the image period 2^mask. A triangle that reaches
@@ -796,7 +795,7 @@ def _reextract(job):
     man = json.load(open(manp))
     K = ('p', 'c', 'uv', 'tex')
     out['same_tris'] = [{k: t[k] for k in K} for t in tris] == [{k: t[k] for k in K} for t in disk]
-    # docs/062 sec. 7: the material record of every triangle is reproduced too
+    # references/display-lists-and-textures.md: the material record of every triangle is reproduced too
     if mats is not None and 'materials' in D:
         out['same_tris'] = out['same_tris'] and [mats[t['m']] for t in tris] == \
             [D['materials'][t['m']] for t in disk]
@@ -878,7 +877,7 @@ def t_reextract():
             check(not r['mip_fail'], '%s: mip chains: %s %s' % (n, r['mip_summary'], r['mip_fail']))
             sw[0] += r['swapped'][0]
             sw[1] += r['swapped'][1]
-    # last run's mip statistics (docs/062 sec. 11 table: doc062_tables.py mips)
+    # last run's mip statistics
     json.dump(mips, open(os.path.join(HERE, 'fixtures', 'mip_summary_last.json'), 'w'), indent=1, sort_keys=True)
     check(sw[0] > 0 and sw[0] == sw[1], 'Rice comparator discriminates: row-swapped copies of %d CRC-backed exact '
           'textures are all caught as mismatch (%d)' % tuple(sw))

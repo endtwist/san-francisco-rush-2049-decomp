@@ -1,11 +1,11 @@
 # fields 8000
-# pak gate (docs/111): the race and pause parts of the emulator session tools/coverage/sessions/pakhotplug2.txt
+# pak gate: the race and pause parts of the emulator session tools/coverage/sessions/pakhotplug2.txt
 # (its power-cycle part needs "reset hard", which the runner does not have): paks pulled, put back, swapped for a
 # Rumble Pak and back, in a race and at pause.
-# Controller Pak hot-plug, second session (batch 12, docs/085; pakhotplug's menu walk fell back to the title, so its race
+# Controller Pak hot-plug, second session (batch 12, ; pakhotplug's menu walk fell back to the title, so its race
 # part never ran, and no pak event callback was entered on the menu / PLAYER 1 screens): (1) a 1P race on TRACK 1 with the
 # pak pulled, re-inserted and swapped for a Rumble Pak; (2) a power cycle with START held into the CONTROLLER PAK manager
-# (state 0x04000000, the screen whose poll the docs/083 event callback 0x800DE20C serves) and the same pak changes there,
+# (state 0x04000000, the screen whose poll the references/hidden-and-cut-content.md event callback 0x800DE20C serves) and the same pak changes there,
 # with the note list of controller 1 open.
 #env M64COV_PADS=1:mem,1:mem,0:none,0:none
 @include ../../../coverage/sessions/_to_mode1p.inc

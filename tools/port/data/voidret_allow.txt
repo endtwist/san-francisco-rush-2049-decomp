@@ -1,4 +1,4 @@
-# tools/port/data/voidret_allow.txt — reviewed findings of tools/port/voidret.py (docs/135).
+# tools/port/data/voidret_allow.txt — reviewed findings of tools/port/voidret.py.
 # A line: TARGET_ADDR JAL_SITE reason. A void port (dispatch ret 'v') whose ROM function returns a value its
 # callers read is an error unless reviewed here (the port must normally return it: an override with ret 'i').
 # No rows: engine_rpm_calc 0x800AB70C, the only finding, is fixed (ported/overrides/engine_rpm_calc.c).

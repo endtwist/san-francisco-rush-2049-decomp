@@ -1,4 +1,4 @@
-# final pass lane A (docs/119): kill-directed states for the deflate compressor's _tr_tally (_tr_tally) and
+# final pass lane A: kill-directed states for the deflate compressor's _tr_tally (_tr_tally) and
 # longest_match (longest_match); deflate state s = 0x80385920 in this capture (last_lit s+0x1684, lit_bufsize s+0x1680,
 # level s+0x6C, strstart s+0x54, block_start s+0x44, matches s+0x1698, dyn_dtree s+0x96C, lookahead s+0x5C, nice_match s+0x74)
 capture _tr_tally ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz 800AAE68 1 0 pregs=a0:0x8013A028,a1:0x300,a2:0x80740000,a3:0x300,sp+16:9,sp+20:10,sp+24:4 patch=w:80386FA0:4000,w:80386FA4:3FFE  # buffer full: last_lit == lit_bufsize - 1 returns 1

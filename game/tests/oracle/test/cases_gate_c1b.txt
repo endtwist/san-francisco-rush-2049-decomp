@@ -1,4 +1,4 @@
-# cleanup lane C1, fork B (docs/122): designed wave-1 lines on real dumps; every edit is applied identically to the ROM run
+# cleanup lane C1, fork B: designed wave-1 lines on real dumps; every edit is applied identically to the ROM run
 # in mipsi and to the port; only lines where the ROM runs cleanly and the port agrees are kept.
 #
 # event_post 0x800D197C (event post): the event e comes from the free list (0x80149810 -> 0x80217D2C on both dumps) and

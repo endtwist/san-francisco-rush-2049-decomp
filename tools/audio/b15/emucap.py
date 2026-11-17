@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""emucap.py SESSION [SESSION..] — batch 15 lane A (docs/107): entry captures of the audio boot path for the musyx
-oracle. Copy of the lane-b13a capture driver (docs/095): runs a session (tools/audio/b15/NAME.txt, else
+"""emucap.py SESSION [SESSION..] — batch 15 lane A: entry captures of the audio boot path for the musyx
+oracle. Copy of the lane-b13a capture driver: runs a session (tools/audio/b15/NAME.txt, else
 tools/coverage/sessions/NAME.txt) from power-on in the cov10 frontend + harvest10 entry-capture core (private copy
 /tmp/m64-harvest-b13a, tools/harvest/emu/build.sh), with the functions of V1A_TARGETS (comma list of addresses)
 armed. Output dumps/b15a/emu/<NAME>/ (cap/*.bin.gz + .regs + manifest.tsv, trace.log); the case lines of

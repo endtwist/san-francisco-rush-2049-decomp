@@ -1,4 +1,4 @@
-# lane F final (docs/116): designed lines (real dumps / entry captures + recorded edits applied identically to the ROM run in mipsi and to the port; kept only where the ROM ran cleanly and the port agrees)
+# lane F final: designed lines (real dumps / entry captures + recorded edits applied identically to the ROM run in mipsi and to the port; kept only where the ROM ran cleanly and the port agrees)
 # prompt_box_text_draw (control-settings row box, row 0 col 0 / 1): the row record 0x80153FD8 + col*44 with negative x / width / height halfwords (s16 reads) and the highlight flag +1 set / cleared, on the control_settings screen capture and a race dump
 direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 poke=80153FF4:0xFFFE:h  # fF designed
 direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 poke=80153FF6:0xFFF9:h  # fF designed
@@ -24,7 +24,7 @@ direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 poke
 direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 poke=80154005:1:b  # fF designed
 direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 poke=80154005:0:b  # fF designed
 direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 poke=8015401C:0xFFFE:h,80154005:1:b  # fF designed
-# profile_ctrl_config_set: its designed lines moved to test/cases.txt (cleanup lane C1, docs/122: promoted to gen/)
+# profile_ctrl_config_set: its designed lines moved to test/cases.txt (cleanup lane C1, references/boot-and-threads.md: promoted to gen/)
 # attract_mode_handler 0x800DC88C (IPA s5 row, s6 col, s7 title buffer): rows / cols of the control-settings record table 0x80153FD8 with odd / negative width and height (the signed /2 fix-ups), title text at free RDRAM 0x80700000
 direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # fF designed
 direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80153FF4:0xFFFB:h,80153FF6:0xFFF7:h  # fF designed

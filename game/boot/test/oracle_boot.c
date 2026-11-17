@@ -1,5 +1,5 @@
 /* game/boot/test/oracle_boot.c — ROM-vs-C differential oracle for the boot
- * lane's hand ports (docs/072). Method and case format as the race lane's
+ * lane's hand ports. Method and case format as the race lane's
  * game/race/test/oracle_hand.c (this file is that driver with the boot
  * target table): REF = the ROM function in mipsi on a real (optionally
  * perturbed) emulator state; CAND = the C hand port on the same state with
@@ -34,12 +34,12 @@ typedef struct {
     const char *ipa;              /* callee IPA maps "ADDR=MAP;..." */
     int retcmp;                   /* compare v0 (1) or the f32 in f0 (2) */
     const char *argregs;          /* implicit interface of the target itself (front-end statics,
-                                   * docs/072 sec. 5): where REF gets args[i], comma list of
+                                   * references/boot-and-threads.md): where REF gets args[i], comma list of
                                    * registers (s0, s1, s3, fp, a1, ...) or sp+N (the caller's
                                    * outgoing word at the callee's entry sp + N); NULL: o32 */
     /* stats */
     int pass, fail, invalid, writes; long changed;
-    u32 ret0; int nret, rvary;    /* return-value evidence (docs/059 sec. 2) */
+    u32 ret0; int nret, rvary;    /* return-value evidence */
     u8 *cov;
 } Target;
 
@@ -58,7 +58,7 @@ void bs_vi_mode_tick(void);
 void bs_create_scheduler(u32 sc, u32 stack, s32 pri, u32 mode, u32 fields);
 u32  bsp_vi_mode_index(void);
 s32  bsp_lzss(u32 rom, u32 dst);
-/* batch 13 (docs/096 sec. 3): the audio lane's hand port of osAiSetNextBuffer 0x8000BE70, the production
+/* batch 13: the audio lane's hand port of osAiSetNextBuffer 0x8000BE70, the production
  * code at that address, tested here on the boot states (compiled into this unit; the mutation run of
  * game/audio/audio_adapters.c builds with -DBOOT_ORACLE_NO_AUDIO and links the mutant instead) */
 s32  audio_ai_set_next_buffer(u32 vaddr, u32 len);
@@ -107,7 +107,7 @@ void fe_menu_update(void);
 void fe_menu_draw_3d(void);
 s32  fe_menu_screen(u32 elem);
 void fe_title_pos_calc(u32 idx, u32 node, u32 gfx, u32 cam, u32 xy);
-s32  pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);   /* game/math/sign_extend_call.c (docs/127) */
+s32  pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);   /* game/math/sign_extend_call.c */
 void fe_players_screen(void);
 void fe_players_setup(void);
 void fe_players_pads(void);
@@ -128,7 +128,7 @@ void fe_mode_setup(void);
 void fe_mode_animate(void);
 s32  fe_mode_enabled(s32 item);
 
-/* batch 15 (docs/106 sec. 4): the thread bodies / boot spine, run up to a stop (stop=ADDR:N, below) */
+/* batch 15: the thread bodies / boot spine, run up to a stop (stop=ADDR:N, below) */
 void bsp_entry(void);
 void bsp_boot_main(u32 a0);
 void bsp_idle(u32 arg);
@@ -138,7 +138,7 @@ void bsp_loader_thread(u32 arg);
 void bsp_sim_thread(u32 arg);
 void bs_main(u32 sc);
 
-/* final pass lane A (docs/119): the DEFLATE decoder (boot_inflate.c) */
+/* final pass lane A: the DEFLATE decoder (boot_inflate.c) */
 void bi_huft_pool_init(u32 base, u32 size);
 u32  bi_huft_alloc(u32 n);
 s32  bi_huft_build(u32 b, u32 n, u32 s, u32 d, u32 e, u32 t, u32 m);
@@ -272,8 +272,8 @@ static Target T[] = {
     { "pad_read",      0x800E73D8u, 0x254u, run_pad_read,      NULL, 1 },
     { "res_request",   0x80097798u, 0x208u, run_res_request,   "80097164=fp", 1 },
     { "tick_start",    0x80001350u, 0x70u,  run_tick_start,    NULL, 0 },
-    { "lzss_wrap",     0x80002660u, 0x60u,  run_lzss_wrap,     NULL, 1 },   /* batch 13 (docs/096) */
-    /* final pass lane A (docs/119): the DEFLATE decoder */
+    { "lzss_wrap",     0x80002660u, 0x60u,  run_lzss_wrap,     NULL, 1 },   /* batch 13 */
+    /* final pass lane A: the DEFLATE decoder */
     { "inf_pool",      0x80004D50u, 0x1Cu,  run_inf_pool,      NULL, 0 },
     { "inf_alloc",     0x80004D6Cu, 0x2Cu,  run_inf_alloc,     NULL, 1 },
     { "inf_build",     0x80004D98u, 0x6CCu, run_inf_build,     NULL, 1 },
@@ -286,7 +286,7 @@ static Target T[] = {
     { "inf_refill",    0x800066D4u, 0x140u, run_inf_refill,    NULL, 1 },
     { "inf_ram",       0x8000697Cu, 0x84u,  run_inf_ram,       NULL, 1 },
     { "inflate_wrap",  0x800026C0u, 0x60u,  run_inflate_wrap,  NULL, 1 },
-    { "ai_next",       0x8000BE70u, 0x90u,  run_ai_next,       NULL, 1 },   /* batch 13 (docs/096 sec. 3) */
+    { "ai_next",       0x8000BE70u, 0x90u,  run_ai_next,       NULL, 1 },   /* batch 13 */
     { "mode_build",    0x800015F0u, 0x554u, run_mode_build,    NULL, 0 },
     { "viewport",      0x80001B44u, 0x21Cu, run_viewport,      NULL, 0 },
     { "time_enable",   0x800013C0u, 0x14u,  run_time_enable,   NULL, 0 },
@@ -334,8 +334,8 @@ static Target T[] = {
     { "fe_pl_taken",   0x80395E24u, 0x68u,  run_fe_pl_taken,   NULL, 1 },
     { "fe_pl_oth3",    0x80396F44u, 0x5Cu,  run_fe_pl_oth3,    NULL, 1 },
     { "fe_pl_oth4",    0x80396EE8u, 0x5Cu,  run_fe_pl_oth4,    NULL, 1 },
-    { "fe_pl_name",    0x803968C0u, 0x618u, run_fe_pl_name,    "80394B00=s0,s1", 0, "s3" },   /* batch 15 final lane F, docs/116 */
-    { "fe_pl_car",     0x80395E8Cu, 0xA2Cu, run_fe_pl_car,     "80394B00=s0,s1", 0, "s0" },   /* batch 15 final lane F, docs/116 */
+    { "fe_pl_name",    0x803968C0u, 0x618u, run_fe_pl_name,    "80394B00=s0,s1", 0, "s3" },   /* batch 15 final lane F, references/front-end-screens.md */
+    { "fe_pl_car",     0x80395E8Cu, 0xA2Cu, run_fe_pl_car,     "80394B00=s0,s1", 0, "s0" },   /* batch 15 final lane F, references/front-end-screens.md */
     { "fe_pl_leave",   0x803949CCu, 0x134u, run_fe_pl_leave,   NULL, 0 },
     { "slots_rel",     0x800D7DC4u, 0xC4u,  run_slots_rel,     "800D7D40=s4", 0 },
     { "slot_rel",      0x800D7D40u, 0x84u,  run_slot_rel,      NULL, 0, "s4" },
@@ -343,7 +343,7 @@ static Target T[] = {
     { "fe_mode_setup", 0x803998C0u, 0x450u, run_fe_mode_setup, NULL, 0 },
     { "fe_mode_anim",  0x803993ECu, 0x4CCu, run_fe_mode_anim,  NULL, 0 },
     { "fe_mode_en",    0x80399394u, 0x58u,  run_fe_mode_en,    NULL, 1 },
-    /* batch 15 (docs/106 sec. 4): thread bodies and the boot spine; they never return (or only when a thread
+    /* batch 15: thread bodies and the boot spine; they never return (or only when a thread
      * start returns), so their cases end at a stop=ADDR:N (both sides halt at the N-th arrival at ADDR) */
     { "th_entry",      0x80000400u, 0x38u,  run_th_entry,      NULL, 0 },
     { "th_boot_main",  0x800020F0u, 0xB4u,  run_th_boot_main,  NULL, 0 },
@@ -395,7 +395,7 @@ static int apply_pokes(const char *spec)
     return 0;
 }
 
-/* load=ADDR:FILE[;ADDR:FILE..] (final pass lane A, docs/119): copy a file's bytes into RDRAM at ADDR on both sides
+/* load=ADDR:FILE[;ADDR:FILE..] (final pass lane A, references/audio-musyx.md): copy a file's bytes into RDRAM at ADDR on both sides
  * (designed DEFLATE streams; relative names are read from $BOOT_LOAD_DIR, ${DUMPS} is expanded). The files are
  * generated at test time (test/gen_cases_inflate.py), never committed. */
 static void expand(const char *in, char *out, size_t n);
@@ -417,7 +417,7 @@ static int apply_loads(const char *spec)
 }
 static const char *g_loads;
 
-/* pre=ENTRY:ADDR[:N] (final pass lane A, docs/119): a ROM-made entry state. Before the comparison the ROM function
+/* pre=ENTRY:ADDR[:N] (final pass lane A, references/audio-musyx.md): a ROM-made entry state. Before the comparison the ROM function
  * ENTRY (args= are ITS arguments) runs in mipsi on the loaded state until the N-th arrival at ADDR (default 1);
  * that RDRAM + scratch (the stack frames above) is the snapshot, and the target is called with the registers a0..a3
  * and the stack words sp+16..sp+28 found there, at that sp, on both sides. Like an emulator entry capture, but of a
@@ -434,14 +434,14 @@ static int pre_hook(MipsCpu *c, u32 addr, void *user)
 
 static u32 g_args[12]; static int g_nargs, g_isf[12];
 
-/* stub=ADDR[:V0][,...] (docs/066): the ROM callee at ADDR is replaced by the
+/* stub=ADDR[:V0][,...]: the ROM callee at ADDR is replaced by the
  * same stub on BOTH sides (REF runs it in mipsi; CAND reaches it through
  * pp_call -> mipsi): it returns at once with v0 = V0. Used for callees that
  * mipsi cannot run (libultra message queues -> eret) so the function under
  * test is still compared; the callee itself is not under test. */
 #define MAXSTUB 40
 static u32 g_stub_wa[MAXSTUB], g_stub_wv[MAXSTUB]; static int g_stub_ws[MAXSTUB];
-/* ADDR:V0|V1|..|Vn (final pass lane A, docs/119): the k-th call of the stub returns Vk, the last value repeats.
+/* ADDR:V0|V1|..|Vn (final pass lane A, references/audio-musyx.md): the k-th call of the stub returns Vk, the last value repeats.
  * The same sequence on both sides (counters reset before REF and before CAND): models a message that another
  * thread posts after k polls of a non-blocking osRecvMesg, so a spin-wait's retry arm is compared. */
 #define MAXSEQ 8
@@ -467,7 +467,7 @@ static int stub_hook(MipsCpu *c, u32 addr, void *user)
         for (int i = 4; i < na && i < 6; i++) put32(e + 24 + 4 * (u32)(i - 4), sp + 24 <= 0x840000u ? get32(sp + 16 + 4 * (u32)(i - 4)) : 0);
         if (g_stub_f14[k]) put32(e + 28, c->f[14]);   /* flag g: f14 (second float argument) in the last slot */
         put32(CALLLOG - 4, n + 1);
-        /* front-end statics (docs/072 sec. 5): their implicit interface in a
+        /* front-end statics: their implicit interface in a
          * second entry, ADDR|1 then s0 (flag a), s1 (b), s3 (c), the caller's
          * outgoing word sp+0 (k); only the flagged ones (the others are
          * whatever the caller's registers held, not an argument) */
@@ -504,7 +504,7 @@ static void set_stubs(const char *spec)
     if (!spec) return;
     char b[512]; snprintf(b, sizeof b, "%s", spec);
     for (char *q = strtok(b, ","); q && g_nstub < MAXSTUB; q = strtok(NULL, ",")) {
-        /* @PADDR.SIZE=VAL (batch 15, docs/106 sec. 4): the stub also stores VAL (SIZE bytes) at PADDR when called,
+        /* @PADDR.SIZE=VAL (batch 15): the stub also stores VAL (SIZE bytes) at PADDR when called,
          * the same on both sides (a callee's documented side effect the function under test then reads) */
         char *at = strchr(q, '@');
         g_stub_wa[g_nstub] = 0;
@@ -535,7 +535,7 @@ static void set_stubs(const char *spec)
     }
 }
 
-/* stop=ADDR[:N] (batch 15, docs/106 sec. 4): bounded comparison of a function that never returns (a thread
+/* stop=ADDR[:N] (batch 15): bounded comparison of a function that never returns (a thread
  * body's endless loop, or code that only ends in a blocking call). Each side halts at the N-th arrival at
  * ADDR (default 1), before ADDR runs: the halt is logged into the call log like a stubbed call (ADDR | 2,
  * then K argument registers a0.. for stop=ADDR:N/K; K defaults to the stub's count when ADDR is also
@@ -659,7 +659,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     if (rr && ref_stopped && c.fault == 2) rr = 0;        /* halted at the stop (stop=ADDR:N) */
     if (rr) { t->invalid++; printf("INVALID %s line %d: REF fault %s\n", t->name, lineno, c.fault_msg); return; }
     memcpy(g_ref, mipsi_mem, PP_MEM_SIZE);
-    u32 ref_v0 = t->retcmp == 2 ? c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 (docs/066) */
+    u32 ref_v0 = t->retcmp == 2 ? c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 */
     long changed = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) changed += g_ref[i] != g_snap[i];
 
@@ -787,7 +787,7 @@ int main(int argc, char **argv)
         Target *t = find(name);
         if (!t) { printf("FAIL unknown target %s line %d\n", name, ln); continue; }
         const char *pk = NULL, *ag = NULL, *sb = NULL, *sp = NULL;
-        const char *ex[6] = { extra, extra2, extra3, extra4, extra5, extra6 };   /* 6 option tokens (docs/119) */
+        const char *ex[6] = { extra, extra2, extra3, extra4, extra5, extra6 };   /* 6 option tokens */
         for (int e = 0; e < 6 && e < k - 2; e++) {
             if (!strncmp(ex[e], "poke=", 5)) pk = ex[e] + 5;
             if (!strncmp(ex[e], "args=", 5)) ag = ex[e] + 5;
@@ -814,7 +814,7 @@ int main(int argc, char **argv)
     for (int i = 0; i < NT; i++) {
         Target *t = &T[i];
         if (!selected(only, t->name)) continue;
-        /* docs/059 sec. 2: no ROM writes still counts when the return value
+        /* : no ROM writes still counts when the return value
          * varies across differentials and the ROM code has no non-stack store
          * and no call (a pure function) */
         const char *ev = t->fail ? "FAIL" : !t->pass ? "UNTESTED" : t->writes || (t->rvary && pure_rom(t)) ? "VALIDATED" : "VACUOUS";

@@ -1,5 +1,5 @@
 #!/bin/sh
-# tools/refactor/build.sh -- builds rush-rewrite (docs/131) against Homebrew LLVM.
+# tools/refactor/build.sh -- builds rush-rewrite against Homebrew LLVM.
 #   tools/refactor/build.sh            -> $OUT/rush-rewrite (default tools/refactor/build/)
 # Env: LLVM (default /opt/homebrew/opt/llvm), OUT.
 set -eu

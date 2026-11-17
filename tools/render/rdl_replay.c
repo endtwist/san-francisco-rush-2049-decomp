@@ -1,5 +1,5 @@
 /* tools/render/rdl_replay.c — object identity at emission time from the
- * decompiled scene draw driver (docs/065 sec. 15).
+ * decompiled scene draw driver.
  *
  *   rdl_replay DUMP [--json OUT.json] [--objmap OUT.tsv] [-q]
  *

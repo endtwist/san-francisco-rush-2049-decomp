@@ -1,9 +1,9 @@
-/* gcb_unlock_all.h — optional extra "Unlock all" (NEW, NOT original behaviour, off by default; docs/136).
+/* gcb_unlock_all.h — optional extra "Unlock all" (NEW, NOT original behaviour, off by default; references/unlocks-and-cheats.md).
  *
  * Header-only, so the app bridge (gcb.c: gcb_set_unlock_all_option) and the headless runner
  * (tools/playable/run --unlock-all) run the same code. Include after core.h and pp_rt.h.
  *
- * It uses the game's own mechanism, the one the developer-name backdoor uses (docs/054 sec. 2: the
+ * It uses the game's own mechanism, the one the developer-name backdoor uses (references/unlocks-and-cheats.md: the
  * profile loader 0x800CCEFC sets the CHEATS screen's ALL CARS / ALL TRACKS / ALL PARTS switches). The
  * three switches are the s16 cheat mirrors 0x801164C0 / 0x801164C2 / 0x801164C4 (CHEATS items 14-16),
  * read only by the game's unlock recompute 0x800F2A28 (unl_recompute), which rebuilds every per-player
@@ -67,7 +67,7 @@ static void gcb_ua_reach(const PPPortInfo *p)
 {
     if (!gcb_ua_on || gcb_ua_busy || !p || p->addr != GCB_UA_GAME_LOOP) return;
     u32 st = gc_r32(GCB_UA_STATE);
-    if (st == 0xFFFFFFFFu) return;   /* the game thread has not run yet (static value, docs/115) */
+    if (st == 0xFFFFFFFFu) return;   /* the game thread has not run yet (static value, references/input-and-controls.md) */
     if (gc_rs16(GCB_UA_ALLCARS) != 1 || gc_rs16(GCB_UA_ALLTRACKS) != 1 || gc_rs16(GCB_UA_ALLPARTS) != 1) {
         gc_w16(GCB_UA_ALLCARS, 1);
         gc_w16(GCB_UA_ALLTRACKS, 1);

@@ -1,4 +1,4 @@
-# core12 (batch 12, docs/088): 1P SINGLE RACE TRACK 1, the VIEW / camera buttons pressed while racing.
+# core12 (batch 12): 1P SINGLE RACE TRACK 1, the VIEW / camera buttons pressed while racing.
 # Autopilot drives; every few seconds it is switched off and each C button, R, L and Z is pressed 5 times
 # (with the gas held, 8 frames on / 40 off) so every camera view (cycle) and the look-back / held views run,
 # then C-Down and Z are held 120 frames. Inputs only, no pokes.

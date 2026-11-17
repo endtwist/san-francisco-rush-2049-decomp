@@ -1,4 +1,4 @@
-# final pass lane H (docs/117): designed wave-1 lines (real dumps + recorded edits applied to both sides)
+# final pass lane H: designed wave-1 lines (real dumps + recorded edits applied to both sides)
 # rumble_init_all: the pak-present arm. osMotorInit 0x8000A194 / osMotorInit 0x80009F20 (SI hardware, REF faults in
 # mipsi) replaced on both sides by `jr ra; addiu v0, zero, K` (the C side reaches them through the ROM fallback);
 # pad bytes +6 set per record: init result 0 (clears +0x7C) and non-zero (keeps it), +0x7C / +0x7D poisoned.

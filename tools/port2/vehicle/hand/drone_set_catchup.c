@@ -1,6 +1,6 @@
 /* drone_set_catchup @ 0x800A2990 (852 B) — hand decompilation from the ROM disassembly
  * (batch 15 lane G). The name is historical: the ROM body is the controller-pak READ-FILE
- * request handler (docs/048 already noted that it calls the pak file I/O routine).
+ * request handler (references/stunt-mode-and-ghosts.md already noted that it calls the pak file I/O routine).
  *   drone_set_catchup(node, offset, size): request = *node; nothing to do when the request
  *   already owns a buffer (+0x48). Otherwise allocate header + payload from the default heap
  *   (0x800974EC with heap 0: size = file record +0x88 header bytes + request +0x40 bytes),

@@ -1,4 +1,4 @@
-# tools/modes — stunt / ghost / pak investigation tools (docs/048)
+# tools/modes — stunt / ghost / pak investigation tools
 
 - `mipsemu.py` — small R4300 interpreter (integer, COP1 single, FCSR rounding) that runs ROM
   functions out of a de-swapped RDRAM dump. It was cross-checked against a live emulator capture:

@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/playable/playthru_gate.sh — the playthrough gate (docs/095): plays past the start of the race.
+# tools/playable/playthru_gate.sh — the playthrough gate: plays past the start of the race.
 #
 #   GC_BUILD_DIR=/tmp/<key> tools/playable/playthru_gate.sh [--resources DIR] [NAME ...]
 #

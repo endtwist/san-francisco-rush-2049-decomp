@@ -1,5 +1,5 @@
 # fields 40000
-# playthrough gate (docs/095): copied from tools/coverage/sessions/stunt.txt (the emulator session), no-pak boot
+# playthrough gate: copied from tools/coverage/sessions/stunt.txt (the emulator session), no-pak boot
 # (the runner has no Controller Pak), race-finish timeouts x2.7 (the runner drives the lap slower than the emulator).
 # 1P STUNT (mode 4), default stunt arena: gas + steering sweeps + wings (Z) to jump ramps; run to the time limit
 #env M64COV_PADS=1:mem,0:none,0:none,0:none

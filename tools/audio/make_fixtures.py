@@ -6,7 +6,7 @@ Inputs (reference only, never shipped as assets):
   /tmp/m64ctl/rdram_menu.bin              de-swapped 8 MB RDRAM, menu
   /tmp/m64-audio/oracle                   mupen64plus-rsp-hle MusyX v1 ADPCM
                                           decode built standalone (see
-                                          docs/046-audio.md, "reference decoder")
+                                          references/audio-musyx.md, "reference decoder")
   /tmp/m64-audio/emu/capA.raw, capB.raw   AI DAC captures (tools/audio/emu)
 
 Outputs (game/audio/fixtures/):

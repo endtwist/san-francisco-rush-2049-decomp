@@ -1,4 +1,4 @@
-# tests/oracle/sources.mk — the wave-1 oracle port list (tree-relative; docs/133). Written once by tools/port/gen_all.py
+# tests/oracle/sources.mk — the wave-1 oracle port list (tree-relative; ). Written once by tools/port/gen_all.py
 # (paths then relative to gamecore/ported); a checked-in build list now.
 PP_GEN_SRCS := \
   frontend/ui_draw_mode_set.c \

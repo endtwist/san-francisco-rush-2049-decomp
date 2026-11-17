@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stunt arenas + obstacle course content validation (docs/053). Runs from any
+# Stunt arenas + obstacle course content validation. Runs from any
 # cwd; exit 0 only if every executed check passes. Dump/Rice-backed checks SKIP
 # when the dumps/ archive (dumps/m64-stunt, dumps/content) is absent. Needs numpy+PIL (/opt/homebrew/bin/python3.13).
 set -u

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""capture.py — harvest10 entry captures for one shard (docs/080).
+"""capture.py — harvest10 entry captures for one shard.
 
   capture.py --shard NAME [--names a,b] [--sessions s1,s2] [--per-session K] [--sessions-per-fn S]
              [--rom PATH] [--jobs J]

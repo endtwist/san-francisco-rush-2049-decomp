@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/gate/pak.sh — the Controller Pak / Rumble Pak gate (docs/111).
+# tools/gate/pak.sh — the Controller Pak / Rumble Pak gate.
 #
 #   GC_BUILD_DIR=/tmp/<key> tools/gate/pak.sh
 #
@@ -18,7 +18,7 @@
 #      hotplug  pulls / re-inserts / Rumble Pak swaps in a race and at pause: a re-init after every insert,
 #               osMotorInit = 0 after the swap to the Rumble Pak
 #      ghost    a whole ghost race with a pak in controller 1 to the results (0x800000), 0 stubs
-#      create   CREATE PLAYER on a fresh pak (cleanup lane C4, docs/125): the player note is created (osPfsAllocateFile 1
+#      create   CREATE PLAYER on a fresh pak (cleanup lane C4, references/hud-and-minimap.md): the player note is created (osPfsAllocateFile 1
 #               x = 0 through the note open / create 0x800A2D4C) and written; the image then holds exactly 1 note
 #    Known game-code gaps (not this gate's subject) are allowed as stubs: voice_stop 0x800B438C and the pause
 #    menu's RUMBLE PAK handler 0x8010BC84. Every pak image a session leaves must pass mpk_check.py.

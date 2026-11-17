@@ -1,10 +1,10 @@
 # gamecore/wave2/ui — wave-2 batch `ui` (behavioural-identity ports)
 
 52 game functions (frontend / modes / input / hud / battle seeds; worklist
-`tools/port2/batches/ui.txt`) that never byte-matched. Bar (docs/040 A.2/B.4,
-docs/041 sec 4): a C body is accepted when the ROM-vs-C oracle shows identical
+`tools/port2/batches/ui.txt`) that never byte-matched. Bar ( A.2/B.4,
+references/boot-and-threads.md): a C body is accepted when the ROM-vs-C oracle shows identical
 8 MB RDRAM + return value against the ROM machine code on every real state that
-reaches the function. Status per function: `STATUS.md` (generated).
+reaches the function.
 
 ## Layout
 
@@ -50,7 +50,6 @@ compiled into this directory's build (`$GC_BUILD_DIR/wave2-ui/build`).
    context (else VACUOUS). Writes `gen/`, `unvalidated/`, registries.
 5. `mutate.py` — executed-line mutation testing (clang coverage of the captured
    contexts; mutants only on executed lines; timeout = killed).
-6. `status.py` — `STATUS.md` + `known_failures.txt`.
 
 Hand-decompilation loop: `fork.py NAME TAG "why"` -> edit
 `overrides/NAME.c` against `mipsdis.py NAME` -> `iter.sh NAME` (and

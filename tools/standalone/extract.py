@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/standalone/extract.py RESDIR [--rom ROM] — DEVELOPMENT-ONLY extractor that
-builds the game-data part of the single resources folder (docs/074, docs/056 sec. 9:
+builds the game-data part of the single resources folder (references/rom-and-resources.md, :
 "standalone, no ROM, no snapshots") from the cartridge image.
 
 At run time the decompiled game needs no ROM: every cartridge read it makes is served
@@ -13,7 +13,7 @@ code guard can protect them, and its bss is listed for documentation (the game's
 code zeroes it: entry 0x80000400, main 0x80002238, overlay loader 0x800A11E4).
 
 Layout written (everything else in RESDIR/data is removed first):
-  data/MANIFEST.txt                    v2 manifest (format: docs/074 sec. 3)
+  data/MANIFEST.txt                    v2 manifest (format: references/rom-and-resources.md)
   data/res/NNN_<label>.bin             resource id NNN as the loader 0x80097164 leaves
                                        it in RDRAM (raw = the cartridge bytes; lzss /
                                        deflate = decoded), all 183 ids of the game's table
@@ -33,7 +33,7 @@ BOOT_ROM, BOOT_VRAM = 0x1000, 0x80000400          # IPL3: cartridge 0x1000 -> 0x
 GAME_ROM = 0xB0CB10                                # main 0x80002238: inflate_rom(0xB0CB10, 0x80086A50)
 
 # Section maps. Sources: splat.us.yaml (boot code ends at ROM 0x283D0 = 0x800277D0),
-# the GSM asm islands (disassembly; docs/034, game/audio/musyx/func_8002*.c),
+# the GSM asm islands (disassembly; , game/audio/musyx/func_8002*.c),
 # the OSTask fields the game writes (ucode addresses: musyx hw_task_submit, gfx task
 # builder), tools/census/build_rom_map.py; game image: main 0x80002238 invalidates
 # I-cache 0x80086A50..0x8010FD80 and D-cache 0x8010FD80..0x801249F0, then bzero
@@ -43,7 +43,7 @@ GAME_ROM = 0xB0CB10                                # main 0x80002238: inflate_ro
 BOOT = [
     (0x80000400, 0x8000C980, 'text', 'boot_text_0', 'libultra / libc / scheduler / inflate / LZSS code'),
     (0x8000C980, 0x8000C990, 'text', 'exc_preamble',
-     '__osExceptionPreamble: 4 instruction words osInitialize 0x80007E80 copies to the exception vectors; not shipped, the host synthesises them (game/boot/boot_os.c t_os_initialize, docs/077 sec. 5)'),
+     '__osExceptionPreamble: 4 instruction words osInitialize 0x80007E80 copies to the exception vectors; not shipped, the host synthesises them (game/boot/boot_os.c t_os_initialize, references/race-rules.md)'),
     (0x8000C990, 0x800277D0, 'text', 'boot_text_1', 'libultra + MusyX boot-tail code'),
     (0x800277D0, 0x800278BC, 'text', 'gsm_island_0', 'GSM 06.10 asm island func_800277D0'),
     (0x800278BC, 0x800278C4, 'data', 'gsm_exp_table', '8 x s8 table inside asm island func_800277D0 (its port reads 0x800278BC + xmaxc)'),
@@ -55,7 +55,7 @@ BOOT = [
     (0x80028CC0, 0x8002A050, 'ucode', 'f3dex2_text', 'gfx OSTask.ucode, F3DEX2.NoN.fifo 2.08'),
     (0x8002A050, 0x8002AF80, 'ucode', 'audio_ucode_text', 'audio OSTask.ucode (N64 RSP mixer)'),
     (0x8002AF80, 0x8002C5E0, 'data', 'boot_data_1', 'boot .data/.rodata: overlay ROM pointers 0x8002B020/24, deflate tables, libc strings'),
-    (0x8002C5E0, 0x8002C5FC, 'text', 'dcache_create_dirty_range', 'dcache_create_dirty_range: D-cache walk (7 instructions) inside the boot data block; jal-ed from 6 sites, C port game/libultra/dcache_create_dirty_range.c; not shipped (docs/077 sec. 11)'),
+    (0x8002C5E0, 0x8002C5FC, 'text', 'dcache_create_dirty_range', 'dcache_create_dirty_range: D-cache walk (7 instructions) inside the boot data block; jal-ed from 6 sites, C port game/libultra/dcache_create_dirty_range.c; not shipped'),
     (0x8002C5FC, 0x8002DDF0, 'data', 'boot_data_1b', 'boot .data/.rodata after dcache_create_dirty_range'),
     (0x8002DDF0, 0x8002E210, 'ucode', 'f3dex2_data', 'gfx OSTask.ucode_data (RSP DMEM image)'),
     (0x8002E210, 0x8002E440, 'ucode', 'audio_ucode_data', 'audio OSTask.ucode_data (RSP DMEM image)'),
@@ -76,7 +76,7 @@ IMAGES = {   # name: (rom pointer or rom, vram, [(lo, hi, kind, name, note)])
         (0x80393B34, 0x80394F70, 'data', 'data', 'battle-HUD overlay .data/.rodata'),
         (0x80394F70, 0x8039B440, 'bss', 'bss', 'zeroed by the overlay loader 0x800A11E4')]),
 }
-HEADER = ['# rush2049-resources v2 (docs/074) written by tools/standalone/extract.py',
+HEADER = ['# rush2049-resources v2 written by tools/standalone/extract.py',
           '# ROM sha1 %s (development input only; nothing reads the ROM at run time)',
           '# columns: file id rom kind size sha1 vram image note consumed (tab-separated)',
           '# file\tid\trom\tkind\tsize\tsha1\tvram\timage\tnote\tconsumed']

@@ -3,7 +3,7 @@
  * Homebrew mupen64plus-rsp-hle).
  *
  * Purpose: a validation dataset for the high-level mixer (game/audio/
- * mixer.c, docs/063). For each audio task (OSTask type 2) it writes the
+ * mixer.c, references/audio-musyx.md). For each audio task (OSTask type 2) it writes the
  * CPU->RSP inputs the game built in RDRAM (SFD blocks, the per-voice codebook
  * and sample-cache bytes the voices point at, the state block and delay-effect
  * parameters), runs the real plugin, then records the 192-frame stereo block

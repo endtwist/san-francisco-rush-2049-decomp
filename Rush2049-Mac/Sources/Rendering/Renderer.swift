@@ -3,26 +3,26 @@ import MetalKit
 import Foundation
 import GameCoreBridge
 
-// MARK: - Renderer (docs/061 sec. 5, docs/084)
+// MARK: - Renderer
 //
-// ONE view (owner decision 2026-11-11, docs/056 sec. 9 "One renderer"): the
+// ONE view (owner decision 2026-11-11,  "One renderer"): the
 // game's own F3DEX2 frame display list, taken from the RDRAM mirror
 // (gcb_hle_frame -> game/render rdl_run_frame), drawn by Sources/RenderHLE
 // (RHLERenderer) into the MTKView. LIVE (default, L toggles): gcb_step runs the
 // game's own per-frame gfx-task build (frame begin/draw/end, decompiled;
-// docs/065 sec. 16) once per game frame and that task is drawn. CAPTURED: the
+// references/display-lists-and-textures.md) once per game frame and that task is drawn. CAPTURED: the
 // frame the ROM built at the session start, frozen. Labelled on screen.
 // Kept from the live path: per-object model replacement (models/<OBJ>.glb,
 // RHLEModels), texture replacement (textures/<KEY>.png, RHLETextureCache) and
 // draw-time interpolation (HLEView below, I toggles, RUSH_HLE_INTERP=0 off).
 //
-// Removed (docs/084): the extracted-mesh "stand-in" scene (SceneAssets: whole
+// Removed: the extracted-mesh "stand-in" scene (SceneAssets: whole
 // venue / car meshes placed at mirror poses with a host chase camera), its
 // pose interpolator (Interp.swift), its Metal shader and the view switch
 // (G key / RUSH_RENDER). The older Track-1 path (textures.json, track1.json)
-// went before that (docs/062).
+// went before that.
 
-/// Draw-time interpolation clock of the live view (docs/065 sec. 17, docs/061 P6):
+/// Draw-time interpolation clock of the live view (references/display-lists-and-textures.md/061 P6):
 /// which two game frames are blended at a display refresh, and how far.
 /// Pure bookkeeping on the frames' end ticks (gcb_live_frame_tick), shared by
 /// HLEView and RUSH_SELFTEST=interp. Presentation only.
@@ -67,9 +67,9 @@ struct LiveBlendClock {
 
 /// HLE display path: game/render draw list -> RenderHLE -> MTKView.
 /// Probe (fast, main thread, every `every` frames) -> on a new content hash,
-/// build (texture decode + docs/062 keys, on a copy of the mirror) and parse
+/// build (texture decode + references/display-lists-and-textures.md keys, on a copy of the mirror) and parse
 /// the packed "RDLF" blob on a background queue -> RHLERenderer.encode() into
-/// the MTKView's own render pass every frame (docs/065 sec. 12 app API).
+/// the MTKView's own render pass every frame (references/display-lists-and-textures.md app API).
 final class HLEView {
     let rhle: RHLERenderer
     private let queue = DispatchQueue(label: "rush.hle", qos: .userInitiated)
@@ -85,7 +85,7 @@ final class HLEView {
     private(set) var buildMs: Double = 0     // last background build (interp + texture decode + RDLF parse)
     private var lastStats = RHLERenderStats()
 
-    // Draw-time interpolation (docs/065 sec. 17, docs/061 P6): the last two
+    // Draw-time interpolation (references/display-lists-and-textures.md/061 P6): the last two
     // built game frames (blend copies from gcb_hle_build_ex) and the gcb tick
     // each was ended at. Presentation only.
     struct Built { let frame: RHLEFrame; let blend: UnsafeMutableRawPointer?; let tick: Int; let source: Int32; let session: Int }
@@ -103,7 +103,7 @@ final class HLEView {
         guard let r = RHLERenderer(device: device, colorFormat: .bgra8Unorm, depthFormat: .depth32Float,
                                    resources: ResourceFolder.url) else { return nil }
         rhle = r
-        // DEV-ONLY PROTOTYPE, not original (RUSH_XTRACK, docs/094): the arcade TRACK8 course model,
+        // DEV-ONLY PROTOTYPE, not original (RUSH_XTRACK, references/arcade-and-dreamcast-editions.md): the arcade TRACK8 course model,
         // loaded and uploaded once, off the main thread (no stall of the tick / audio feed)
         if AppSettings.xtrack != nil {
             let u = URL(fileURLWithPath: AppSettings.xtrackGLB)

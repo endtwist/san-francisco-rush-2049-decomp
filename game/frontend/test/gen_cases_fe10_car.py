@@ -1,5 +1,5 @@
 # gen_cases_fe10_car.py — cases of the car-select handler 0x803A1EAC (lane fe10,
-# docs/076); exec'd by gen_cases_fe10.py with its globals (case, d, out).
+# references/front-end-screens.md); exec'd by gen_cases_fe10.py with its globals (case, d, out).
 # State: the car-select fixture (fx:car: one player, attract, mode 0) plus
 # designed perturbations: players 1..4 (each with player 1's profile, rows,
 # car list), game modes 0..6, attract, every input word per player, cursor /

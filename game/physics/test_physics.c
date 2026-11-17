@@ -302,7 +302,7 @@ int main(int argc, char** argv)
         GC_CHECK_F32(CAR_TYPE_F(&c, 0xA0), 2.5f, 0, "ROCKET ZX type+0xA0 = 2.5");
         GC_CHECK_F32(CAR_TYPE_F(&c, 0xA8), 1000.0f, 0, "ROCKET ZX type+0xA8 = 1000");
         Car c1; physics_car_from_rdram(&c1, 0x8014AA58u);
-        GC_CHECK_F32(c1.gasFlag, 0.455f, 5e-4f, "race2 AI car1 gasFlag 0.455 (doc 032)");
+        GC_CHECK_F32(c1.gasFlag, 0.455f, 5e-4f, "race2 AI car1 gasFlag 0.455");
     }
     printf("  replays: engine free-rev %d, engine drive %d, integrator %d (identities %d, "
            "replay n/a %d)\n",

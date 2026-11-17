@@ -1,9 +1,9 @@
 #!/opt/homebrew/bin/python3.13
 """Per-object render-vs-emulator validation for every dump that has a
-screenshot of the same moment (docs/062 sec. 5).
+screenshot of the same moment.
 
 For each pair it re-renders the frame from the dump's own display list twice
-(framerender.py): with the docs/062 TMEM texture model and with the legacy
+(framerender.py): with the references/display-lists-and-textures.md TMEM texture model and with the legacy
 model (tile 0 of the last texture program -- the old wheel bug), crops every
 drawn object instance, and writes
   tools/content/fixtures/frame_validation.json   per-instance crop MAE (tmem, legacy), pixels, tiles
@@ -12,7 +12,7 @@ drawn object instance, and writes
 usage: validate_frames.py [--out DIR (both outputs there instead)] [-j N] [name ...]
 Pairs: dumps/m64-content/car_NN_race.bin + car_NN_race_a.png (pre-GO grid,
 shot then dump), <venue>_race.bin + <venue>_race_a.png (t = 8 s), stunt
-<name>_t08.bin + <name>_t08.png (same frame, docs/053).
+<name>_t08.bin + <name>_t08.png (same frame, references/tracks-and-roads.md).
 """
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor

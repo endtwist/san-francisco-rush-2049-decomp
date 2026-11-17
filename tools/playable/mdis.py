@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """dis.py ADDR [NWORDS|fn] [--dump PATH] — MIPS disassembly of game code for the
-boot lane (docs/072). Reads code bytes from a de-swapped 8 MB RDRAM dump
+boot lane. Reads code bytes from a de-swapped 8 MB RDRAM dump
 (default: game/battle/fixtures/race_t1.bin.gz; front-end overlay code needs a
 menu dump, e.g. dumps/m64ctl/rdram_menu.bin after de-swap detection). Function
 names: SFRush2049-decomp/data/rom_symbols.json (facts only) + the production

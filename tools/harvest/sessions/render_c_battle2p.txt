@@ -1,4 +1,4 @@
-# render shard (docs/080 sec 6): another capture run of tools/coverage/sessions/battle2p.txt under its own session
+# render shard: another capture run of tools/coverage/sessions/battle2p.txt under its own session
 # name (capture.py replaces a session directory it reruns; kept lines of earlier runs stay valid)
 #env M64COV_PADS=1:mem,1:mem,0:none,0:none
 @include battle2p.txt

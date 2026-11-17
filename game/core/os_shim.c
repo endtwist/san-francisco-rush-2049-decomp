@@ -192,7 +192,7 @@ int gc_pi_read(u32 romOff, void* dst, u32 size)
             if (rc == 0) { served = "manifest"; size = 0; break; }
             if (rc == -3) {
                 fprintf(stderr, "gamecore PI: cartridge 0x%06X+0x%X is code (text / ucode of a code image): "
-                                "code is not shipped in the resources folder (docs/074)\n", romOff, size);
+                                "code is not shipped in the resources folder\n", romOff, size);
                 gc_cart_log("pi-CODE", romOff, size, 0, "-");
                 return -1;
             }
@@ -211,7 +211,7 @@ int gc_pi_read(u32 romOff, void* dst, u32 size)
             continue;
         }
         fprintf(stderr, "gamecore PI: cartridge 0x%06X+0x%X: no mapped file, no resources-manifest entry%s "
-                        "(docs/074)\n", romOff, size, gc_res_is_open() ? "" : " (no resources folder open)");
+                        "\n", romOff, size, gc_res_is_open() ? "" : " (no resources folder open)");
         gc_cart_log("pi-MISSING", romOff, size, 0, "-");
         return -1;
     }

@@ -1,5 +1,5 @@
 #!/bin/bash
-# game/crash/test/run_crash.sh — build + run the crash10 ROM-vs-C oracle (docs/078) over
+# game/crash/test/run_crash.sh — build + run the crash10 ROM-vs-C oracle over
 # the real-state and designed case files test/cases_crash_*.txt.
 #   CRASH_MUTATION=1  also run the mutation check (test/mutate_crash.py)
 #   ONLY=name[,name]  restrict to targets
@@ -7,7 +7,7 @@
 # MANIFEST.sha256 checked) and, for the stunt-mode cases, dumps/physai. Missing states:
 # SKIP (exit 0, says so). Exit 0 only if every differential agrees (and, with mutation,
 # >= 80 % kill).
-GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$D/.." && pwd)

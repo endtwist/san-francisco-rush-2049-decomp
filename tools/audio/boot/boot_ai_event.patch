@@ -4,7 +4,7 @@
  static int g_sp_pending, g_dp_pending, g_si_pending;
  static u32 g_compare;                  /* COP0 Compare (__osSetCompare) */
  static int g_compare_armed;
-+/* AI (docs/063 sec. 11 proposal): the 2-entry DMA FIFO; the head buffer plays for len/4 frames at
++/* AI (references/audio-musyx.md proposal): the 2-entry DMA FIFO; the head buffer plays for len/4 frames at
 + * the rate osAiSetFrequency programmed (VI clock / (AI_DACRATE + 1)); when it ends the next one
 + * starts and OS_EVENT_AI (6) is delivered (the AI interrupt). */
 +extern u32 gc_ai_dacrate;
@@ -41,7 +41,7 @@
 -        if (boot_res_pi_read(dev, v, n) != 0)
 +        /* the cartridge is PI domain 1: callers pass the offset, the bus address 0x10000000 | off,
 +         * or (MusyX's sample streaming) osRomBase | off = 0xB0000000 | off; the cart offset is the
-+         * low 28 bits (docs/063 sec. 11 proposal) */
++         * low 28 bits (references/audio-musyx.md proposal) */
 +        if (boot_res_pi_read(dev & 0x0FFFFFFFu, v, n) != 0)
              gc_fatal("boot: PI DMA cart 0x%08X -> 0x%08X (%u bytes): not in the resources folder", dev, v, n);
      }

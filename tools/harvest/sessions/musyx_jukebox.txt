@@ -1,4 +1,4 @@
-# musyx shard: AUDIO menu jukebox (docs/063 sec. 11.6) — every song id 0..11 in turn, each played ~600 fields,
+# musyx shard: AUDIO menu jukebox — every song id 0..11 in turn, each played ~600 fields,
 # then the AUDIO rows (music / sfx volume, stereo) swept both ways while a song plays. No pokes.
 #env M64COV_PADS=1:mem,0:none,0:none,0:none
 @include _to_mainmenu.inc

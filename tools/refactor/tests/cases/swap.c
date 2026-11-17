@@ -1,4 +1,4 @@
-/* rename test: two functions that exchange names (the chained renames of docs/132: __isnan / __isinf) and a
+/* rename test: two functions that exchange names (the chained renames of : __isnan / __isinf) and a
  * chain a -> b -> c (b is also renamed), applied in one pass */
 int pp_osJamMesg(int q) { return q + 1; }
 int pp_osSendMesg(int q) { return q + 2; }

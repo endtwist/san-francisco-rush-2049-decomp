@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/refactor/progress.py -- readability progress report per subsystem (docs/121 sec. 5, docs/130).
+"""tools/refactor/progress.py -- readability progress report per subsystem.
 
 For a tree (game/, or a scratch copy of it) it counts, per
 subsystem (rtree.subsystem: top directory, ported/gen/<sub>, wave2/<part>):
@@ -7,7 +7,7 @@ subsystem (rtree.subsystem: top directory, ported/gen/<sub>, wave2/<part>):
   access     RDRAM load/store sites (pp_ld_*/pp_st_*, gc_r*/gc_w*, after macro expansion)
   raw        of those, sites not written through a typed state accessor: the call is spelled as the
              accessor itself or as a local macro (LDF, CV ...), not as one of --typed (default LD, ST,
-             LDP, STP: the phase-2 field accessors of docs/121 sec. 5). Phase 2 exit: raw = 0.
+             LDP, STP: the phase-2 field accessors of plans/refactor.md). Phase 2 exit: raw = 0.
   mapped     sites whose address is a NAMED field of tools/refactor/state_map.tsv (state-map coverage)
   unres      sites whose address the scan could not resolve (heap pointers, computed addresses);
              these need types at their allocation sites before phase 2 can finish

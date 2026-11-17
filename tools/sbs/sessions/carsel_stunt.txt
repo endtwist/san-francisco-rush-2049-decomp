@@ -1,6 +1,6 @@
-# sbs carsel_stunt (docs/135): 4 pads, no pak. Boot notice -> MAIN MENU -> PLAYERS -> JUST PLAY -> SELECT MODE
+# sbs carsel_stunt: 4 pads, no pak. Boot notice -> MAIN MENU -> PLAYERS -> JUST PLAY -> SELECT MODE
 # down x4 = STUNT -> default arena -> car select (0x100); then D-pad down through the car setup rows
-# (TRANSMISSION, ENGINE, ...), where the port drew BAR_FGG1 as a band instead of the exploded chassis (docs/134 bug 2).
+# (TRANSMISSION, ENGINE, ...), where the port drew BAR_FGG1 as a band instead of the exploded chassis (references/input-and-controls.md bug 2).
 @include _to_mainmenu_nopak.inc
 press 0 0080
 waitstate 20 2000

@@ -4,7 +4,7 @@ record every object-stream draw with the modelview matrix in force.
 
 Root: the frame DL starts with the projection load (G_MTX param 7) followed
 by modelview loads (5, 3); the two frame buffers sit at 0x80062488 and
-0x80073E48 in every race dump captured for docs/050 (found by scanning for
+0x80073E48 in every race dump captured for references/tracks-and-roads.md (found by scanning for
 DA380007). G_MTX semantics (F3DEX2): p = (w0&0xFF) ^ G_MTX_PUSH; PUSH=1,
 LOAD=2, PROJECTION=4; MV' = M x MV (row vectors, N64 convention).
 Mtx format: 16 s16 integer halves then 16 u16 fractions, element (r,c) at

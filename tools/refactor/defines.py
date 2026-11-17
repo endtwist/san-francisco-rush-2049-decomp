@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/refactor/defines.py -- the address and offset constants our hand-written code already names
-(docs/130 sec. 3, name source b).
+( source b).
 
 Walks every .c/.h of the tree with libclang's detailed preprocessing record and keeps each object-like
 macro whose body is a single integer literal (optionally parenthesized / cast to u32), with the comment

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """port.py — mechanical IDO-C89 -> game host-C transform.
 
-Productionized from tools/plan/port_proto/tools/port.py (docs/058). The
+The
 generator version (GEN_VERSION) is stamped into every generated file; bump
 GEN_MAJOR/GEN_MINOR on any change to the emitted code's semantics.
 
@@ -437,7 +437,7 @@ SHIFT_LIT = re.compile(r'\(*\s*\d+[uU]?\s*\)*')
 def shift_count(eb, t):
     """MIPS sllv/srlv/srav use the count mod 32 (dsllv... mod 64); C leaves counts
     >= the width undefined (clang folds 1 << 52 to 0). Variable counts are
-    masked so the host computes what the ROM does (docs/059 sec. 8)."""
+    masked so the host computes what the ROM does."""
     if SHIFT_LIT.fullmatch(eb.strip()):
         return eb
     return '((%s) & %d)' % (eb, 63 if host_type(t) in ('s64', 'u64') else 31)
@@ -1257,7 +1257,7 @@ def port(src_path, out_path, only=None, scratch=None, extern_direct=(), header=N
     callees that have an override). `header`: comment block for the file top.
     `no_copy`: same-file functions never copied (a decomp group's `context`
     definitions: compile context, not the ROM function; calls to them go
-    through pp_call -> the registry, i.e. that function's own port, docs/059)."""
+    through pp_call -> the registry, i.e. that function's own port)."""
     global SYMS
     if SYMS is None:
         SYMS = load_symbols()

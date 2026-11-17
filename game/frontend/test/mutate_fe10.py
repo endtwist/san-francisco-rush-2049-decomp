@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""mutate_fe10.py [ORACLE] [CASES] [--file SRC.c] [--max N] [--jobs J]   (lane fe10, docs/076)
+"""mutate_fe10.py [ORACLE] [CASES] [--file SRC.c] [--max N] [--jobs J]   (lane fe10, references/front-end-screens.md)
 
 Copy of game/boot/test/mutate_boot.py; targets / functions per file from
 the file's own "fe10-mutate" marker comment.
 
 Mutation check of the boot lane's hand ports against oracle_boot (same
-method as the race lane's game/race/test/mutate_hand.py, docs/064):
+method as the race lane's game/race/test/mutate_hand.py, references/car-physics.md):
 every mutant of SRC.c (one operator at one site, sites in the code body only,
 comments and the #define block excluded) is compiled into a private
 oracle_hand and run over CASES; killed = the oracle FAILs (or crashes /
@@ -65,7 +65,7 @@ def mutants(lines):
         # shadow-stack layout lines (PP_FRAME size, local out-slot offsets)
         # carry the marker /* frame */: the slots live in the scratch area,
         # which is not game memory, so moving them is not a behaviour
-        # change (docs/066 sec. 6). Such lines get no mutants.
+        # change. Such lines get no mutants.
         # shadow-stack mirroring (stores to the ROM frame slots, fp + N) and the
         # pp_call plumbing (the PPArg count after the label string) are not
         # game behaviour: no mutants there (as the race lane's /* frame */ lines)
@@ -95,7 +95,7 @@ def ranges(lines, funcs):
     """line index ranges [start, end) of each named top-level function body"""
     out = []
     for f in funcs:
-        # batch 15 (docs/106): skip forward declarations (`T f(args);`), which used to be taken as the definition
+        # batch 15: skip forward declarations (`T f(args);`), which used to be taken as the definition
         # (the range then covered the next function defined after the prototype, e.g. fe_pak_note_find -> sfx)
         st = next(i for i, l in enumerate(lines) if re.match(r"^\w[\w\s\*]*\b%s\(" % re.escape(f), l)
                   and not re.sub(r"/\*.*?\*/|//.*$", "", l).rstrip().endswith(";"))
@@ -127,7 +127,7 @@ def other_objs(src, scratch):
     os.makedirs(d, exist_ok=True)
     out = []
     for f in others(src):
-        # batch 15 final lane F (docs/116): the key also covers the test/*.inc files oracle_fe10.c includes (the
+        # batch 15 final lane F: the key also covers the test/*.inc files oracle_fe10.c includes (the
         # target table): a new target added to an .inc used to reuse a stale cached oracle object, so -f NEW ran no
         # line and every mutant "survived"
         incs_txt = "".join(open(os.path.join(HERE, x), "rb").read().hex() for x in sorted(os.listdir(HERE)) if x.endswith(".inc"))

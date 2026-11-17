@@ -1,5 +1,5 @@
 # fields 900
-# pakmgr: hold START (pad 1) from power-on (docs/083 sec. 7.2 #1). In the ROM, state 2 0x8039A2A0 sees it
+# pakmgr: hold START (pad 1) from power-on (references/hidden-and-cut-content.md #1). In the ROM, state 2 0x8039A2A0 sees it
 # on its first pass and enters the CONTROLLER PAK manager 0x803990D0 (state 0x04000000). The port does not
-# yet (docs/084 sec. 3a: pad words still 0 at the first state-2 frame): expected states 1>2>4000000.
+# yet (: pad words still 0 at the first state-2 frame): expected states 1>2>4000000.
 0 1000 0 0 400

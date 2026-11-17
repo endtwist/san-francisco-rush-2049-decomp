@@ -1,4 +1,4 @@
-# harvest10 exclusions (docs/080): functions owned by lanes running in parallel. Not harvested.
+# harvest10 exclusions: functions owned by lanes running in parallel. Not harvested.
 addr	reason
 0x800C0AC0	load10 lane
 0x8008C884	load10 lane (entity_render_setup)

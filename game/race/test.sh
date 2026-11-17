@@ -1,12 +1,12 @@
 #!/bin/bash
-# game/race validation: replay of a real emulator race (docs/043-race-logic.md).
+# game/race validation: replay of a real emulator race.
 # Fixture replay always runs; the full 6,900-frame trace replay runs if
 # dumps/race/trace_race1.bin exists (otherwise prints SKIP for that part).
 # Then the ROM-vs-C oracle runs (always; fixture fixtures/oracle_base.fix).
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
-# captures archived under dumps/race/ (copies of /tmp/m64-race, docs/066)
+# captures archived under dumps/race/ (copies of /tmp/m64-race, references/race-rules.md)
 DUMPS_RACE=${DUMPS_RACE:-$(cd "$D/../.." && pwd)/dumps/race}
 B=${TMPDIR:-/tmp}/gc_race_test.$$
 CC=${CC:-cc}
@@ -17,7 +17,7 @@ PPINC="-I$D/../core -I$D/.. -I$D/../runtime"
 $CC -std=gnu11 -O2 -ffp-contract=off -Wall -Wextra $PPINC -o "$B" \
     "$D/test_race.c" "$D/race.c" $PPRT "$D/../core/core.c" "$D/../core/os_shim.c" -lm
 set +e
-# arg 5: the autopilot-driven human race (docs/066 sec. 5: lap-time records, splits, human finish)
+# arg 5: the autopilot-driven human race (references/race-rules.md: lap-time records, splits, human finish)
 "$B" "$D/fixtures/race1_events.fix" "${RACE_TRACE:-$DUMPS_RACE/trace_race1.bin}" "$D/fixtures/attract_events.fix" "${RACE_ATTRACT_TRACE:-$DUMPS_RACE/trace_attract.bin}" \
     "${RACE_HUMAN_TRACE:-$DUMPS_RACE/trace_human_auto.bin}"; rc=$?
 rm -f "$B"
@@ -27,20 +27,20 @@ set -e
 $CC -std=gnu11 -O2 -ffp-contract=off -Wall -Wextra $PPINC -o "$B.orc" \
     "$D/test/oracle_race.c" "$D/test/mipsi.c" "$D/race.c" $PPRT "$D/../core/core.c" "$D/../core/os_shim.c" -lm
 set +e
-# two base states (docs/066 sec. 2): Track 1 player race (oracle_base.fix)
+# two base states: Track 1 player race (oracle_base.fix)
 # and Track 2 (oracle_track2.fix, cut by `oracle_race --make` from
 # dumps/m64-content/track2_race.bin); ROM branch coverage is printed per run
 "$B.orc" "$D/fixtures/oracle_base.fix"; rc2=$?
 "$B.orc" "$D/fixtures/oracle_track2.fix" || rc2=1
 rm -f "$B.orc"
-# docs/064: ROM-vs-C oracle of the racebattle hand ports with no generated twin
+# references/car-physics.md: ROM-vs-C oracle of the racebattle hand ports with no generated twin
 # (sim step 0x800E6AF8, ...): real emulator states from dumps/ + designed
 # perturbations (test/cases_sim_*.txt), branch coverage; --mutation (env
 # RACE_MUTATION=1) also runs the mutation check (test/mutate_hand.py).
 GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/race
 mkdir -p "$GCB"
 G=$(cd "$D/.." && pwd)
-# docs/066 hand ports (each with a Target row in test/race_hand_targets.inc)
+# references/race-rules.md hand ports (each with a Target row in test/race_hand_targets.inc)
 RACE_HAND_SRCS="$D/race.c $D/branch.c $D/replay.c $D/race_modes.c $D/respawn.c $D/race_frame.c $D/player_update.c $D/race_init.c $D/stunt_frame.c $D/drone_catchup.c $D/race_state.c $D/race_countdown.c"
 export DUMPS=${DUMPS:-$(cd "$G/.." && pwd)/dumps}
 set -e
@@ -53,7 +53,7 @@ cat "$D"/test/cases_sim_*.txt "$D"/test/cases_race_*.txt >"$GCB/cases_hand.txt"
 "$GCB/oracle_hand" "$GCB/cases_hand.txt" -c "$GCB/branches_unexecuted.txt" | grep -v '^INVALID'; rc3=${PIPESTATUS[0]}
 rc4=0
 if [ "${RACE_MUTATION:-0}" = 1 ]; then
-  # one mutate_hand.py run per hand-port file (docs/066 sec. 3); --max high
+  # one mutate_hand.py run per hand-port file; --max high
   # enough to mutate every site of the largest file (respawn.c)
   # race.c under oracle_hand: 0x800ECC18 and 0x800D1CE0 with their call
   # trampolines (the rest of race.c is oracle_race's, below)
@@ -68,7 +68,7 @@ if [ "${RACE_MUTATION:-0}" = 1 ]; then
   # race.c functions validated by oracle_race (0x800D24C8, 0x800D1AB0 and the C callees)
   GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_race.py" race_passed_checkpoint,race_rank_update,race_finish_place,race_lap_time_record,race_split_time || rc4=1
 fi
-# docs/077 (load10 lane): ROM-vs-C oracle of the race-load hand ports (race_load.c) and the
+# references/race-rules.md (load10 lane): ROM-vs-C oracle of the race-load hand ports (race_load.c) and the
 # race-frame port 0x800AEB54 (load_frame.c) on the
 # real-menu emulator captures dumps/load10/emu (SKIP lines when absent), designed
 # perturbations, branch coverage; RACE_MUTATION=1 also runs test/mutate_load.py per port.
@@ -95,7 +95,7 @@ else
   echo "SKIP oracle_load: no captures in $DUMPS/load10/emu (development data)"
 fi
 GC_BUILD_DIR="$GCB/keys-build" bash "$G/../tools/gate/first_frame_keys.sh"; rc6=$?
-# docs/082 (raceframe lane): ROM-vs-C oracle of the race-frame ports rf_*.c (0x800C0AC0,
+# references/race-rules.md (raceframe lane): ROM-vs-C oracle of the race-frame ports rf_*.c (0x800C0AC0,
 # 0x800C04CC, 0x800C00E0, 0x800DFBA0, 0x800DFB08, 0x8008C884) on dumps/load10/emu +
 # dumps/crash10/states (SKIP when absent) and designed perturbations; RACE_MUTATION=1 adds
 # the all-sites mutation check (rftest/mutate_rf.py).

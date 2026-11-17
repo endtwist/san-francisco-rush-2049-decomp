@@ -1,4 +1,4 @@
-# harvest10 walls (docs/080 sec 6), round 2: tools/coverage/sessions/race2p.txt unchanged (2P race to the finish:
+# harvest10 walls, round 2: tools/coverage/sessions/race2p.txt unchanged (2P race to the finish:
 # victory camera 0x800C6404 -> 0x800C3AD0 with s6 = output pointer, call site 0x800C67E8), run with a bigger
 # per-session capture budget so the rare call site gets its spread:callsite capture. Inputs only.
 #env M64COV_PADS=1:mem,1:mem,0:none,0:none

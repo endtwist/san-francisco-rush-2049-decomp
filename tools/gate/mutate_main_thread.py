@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/gate/mutate_main_thread.py — mutation kill rate of
-tools/gate/main_thread_oracle.c on gcb's main-thread handler (docs/061 P7).
+tools/gate/main_thread_oracle.c on gcb's main-thread handler ( P7).
 
 Each mutant is one textual change of Rush2049-Mac/Sources/GameCoreBridge/gcb.c
 (main_thread_msg and its helpers); the mutated copy is built into the oracle

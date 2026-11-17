@@ -1,4 +1,4 @@
-"""audio_interrupt_handler 0x800BB140 designed lines (batch 16 lane A, docs/119)"""
+"""audio_interrupt_handler 0x800BB140 designed lines (batch 16 lane A, references/audio-musyx.md)"""
 I = 'inject=80007270' + ':0' * 200
 HUGE = ','.join('w:%X:7FFFF000' % (0x8002E6E0 + 4 * m) for m in range(13))
 EVEN = ','.join('w:%X:7FFFF000' % (0x8002E6E0 + 4 * m) for m in range(0, 13, 2))

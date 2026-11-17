@@ -1,6 +1,6 @@
-# Hold START on controller 1 from power-on (docs/083 sec. 4 row 6, recommendation 2; batch 12, docs/085): state 2
+# Hold START on controller 1 from power-on (references/hidden-and-cut-content.md row 6, recommendation 2; batch 12): state 2
 # 0x8039A2A0 sees the held bit on its first pass and sets state 0x04000000, the CONTROLLER PAK manager 0x803990D0
-# (validated, docs/083 sec. 6). Walk its rows: A on each controller row, DOWN/UP inside, B back; controller 2 has a
+# (validated, references/hidden-and-cut-content.md). Walk its rows: A on each controller row, DOWN/UP inside, B back; controller 2 has a
 # (fresh) Controller Pak too. Then leave the screen (B, START) and go on to the main menu if the game lets it.
 #env M64COV_PADS=1:mem,1:mem,0:none,0:none
 hold 0 0010

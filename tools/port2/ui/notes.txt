@@ -1,4 +1,4 @@
-# hand diagnoses for STATUS.md / known_failures.txt: NAME text (several lines per name are joined)
+# hand diagnoses for known_failures.txt: NAME text (several lines per name are joined)
 game_loop UNTESTABLE as a returning call: on every emulator entry capture the ROM reference reaches the libultra scheduler (eret at 0x8000D294: a blocking osRecvMesg yields the thread) and mipsi has no thread model; the zero-arg survey spins on the VI-retrace flag at 0x8002EB70.
 func_800E73D8 UNTESTABLE as a returning call: the ROM reference yields to the scheduler (eret at 0x8000D294 inside a blocking libultra message call) on every emulator entry capture; mipsi has no thread model.
 func_800DED78 hand override: the provisional body swaps player/index (ROM a0*120 + (s16)a1*24) and took the threshold from the o32 stack; ROM reads it from f18 (IPA). Also uses the rodata 0.1f at 0x80124320 as the ROM does.
@@ -19,7 +19,7 @@ func_80101D84 hand decompilation from the ROM (stunt results table; no C anywher
 track_render_process hand override of the bigfish seed: the ROM passes the slot index to func_800A3724 in a3 (IPA, andi a3,fp,0xff in the jal delay slot at 0x800A391C); the seed called it with no argument, so the callee cleared slot record 0 instead of slot N. Found by a battle-savestate entry capture (181 B divergence at 0x80144030+).
 func_8010AEAC its row helper func_8010A7A4 takes IPA a0,s1,s2,s3,s4 (ROM-callee map in test/ipa_maps_ui.txt); the pause-menu captures (session pause) are the first contexts that reach those calls.
 func_800D91A0 NO-SOURCE: 965 instructions, an IPA group with func_800D816C (699 w, reads t2), func_800D8154 (reads at/v1 with t0/t1/t3 live across), func_800D8078, render_replay_ui; real contexts exist (dense/race captures) but no C source, and a from-scratch decompilation of the group was out of reach in this pass.
-func_8010C974 NO-SOURCE: battle radial-damage caller (docs/047, 2636 B); no C and no context (the battle savestate session never fires that weapon).
+func_8010C974 NO-SOURCE: battle radial-damage caller (references/battle-mode.md, 2636 B); no C and no context (the battle savestate session never fires that weapon).
 func_800A1BB4 one real entry (session stunt3, under track_data_decompress after the stunt run).
 track_data_decompress UNTESTABLE as a returning call: its one real entry (session stunt2) yields to the scheduler (eret at 0x8000D294 in a blocking osRecvMesg) inside the ROM reference; mipsi has no thread model.
 save_settings UNTESTABLE as a returning call: its one real entry (session stunt2, the post-run save overlay) yields to the scheduler (eret at 0x8000D294) inside the ROM reference. Its callee control_settings is validated on the same screen.

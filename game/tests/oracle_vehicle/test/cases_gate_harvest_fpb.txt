@@ -1,5 +1,5 @@
 # game/tests/oracle_vehicle/test/cases_gate_harvest_fpb.txt — DESIGNED lines, final lane P fork B (physics: lang_res_swap,
-# entity_physics_update, car/wheel render, video_options_screen, world_velocity_integrate; docs/118). Real dumps with recorded edits
+# entity_physics_update, car/wheel render, video_options_screen, world_velocity_integrate; references/car-physics.md). Real dumps with recorded edits
 # (patch= / regs= / spin=) applied identically to the ROM (mipsi) and the port; each line kept only because the ROM runs it
 # cleanly and the port agrees (PASS); the comment names the outcome or mutant it pins. Gating (w2_evidence.sh globs it).
 diros lang_res_swap ${ROOT}/game/battle/fixtures/race_t1.bin.gz 35 0  # designed: resource 0 already in slot 0 (lookup returns 0, the < 0 boundary): nothing to do

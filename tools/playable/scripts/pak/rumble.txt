@@ -1,5 +1,5 @@
 # fields 6000
-# pak gate (docs/111): copy of the emulator session tools/coverage/sessions/rumble.txt (Rumble Pak in controller 1).
+# pak gate: copy of the emulator session tools/coverage/sessions/rumble.txt (Rumble Pak in controller 1).
 # Rumble Pak in controller 1: PLAYER 1 screen (pak status), race with wall impacts, pause RUMBLE PAK item
 #env M64COV_PADS=1:rumble,0:none,0:none,0:none
 @include ../../../coverage/sessions/_to_mainmenu_nopak.inc

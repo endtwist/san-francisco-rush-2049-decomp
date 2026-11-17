@@ -1,5 +1,5 @@
 /* GameCoreBridge/gcb.c — host glue between the Swift app and gamecore
- * (docs/061). NOT ROM code: every game rule this file triggers is a gamecore
+ *. NOT ROM code: every game rule this file triggers is a gamecore
  * function (hand port, wave-1 port or wave-2 port) running on the RDRAM
  * mirror. What this file decides itself (frame order, which cars to step,
  * snapshot loading) is labelled HOST below. */
@@ -23,7 +23,7 @@ int rdl_host_scenery_cull_rom(int vp, const float eye[3], int rom_force_all);
 /* game/render/rdl_hud.c: hand ports of the two vararg text functions
  * (0x800B4360 sprintf, 0x800BE9E8 text printf; ROM-vs-C validated by
  * tools/render/rdl_frame_oracle). Not in the auto-discovered lane table: the
- * ported gate cannot pass varargs (docs/065 sec. 16.2). Installed here. */
+ * ported gate cannot pass varargs. Installed here. */
 const PPPortInfo *const *rdl_hud_vararg_ports(void);
 void car_pre_phase(Car* car);   /* car_prephase.c 0x800E32CC */
 void car_integrate(Car* car);   /* car_integrate.c 0x800D0424 */
@@ -35,13 +35,13 @@ void car_integrate(Car* car);   /* car_integrate.c 0x800D0424 */
 #include <zlib.h>
 
 /* ---- dispatch table -------------------------------------------------------
- * Since the merge pass (docs/071) libgamecore_ported.a carries the ONE merged
+ * Since the merge pass libgamecore_ported.a carries the ONE merged
  * registry (wave 1 + wave 2 PASS sets; KFAIL/FAIL/UNTESTED rows left out by
  * tools/port/merge.py) and every hand adapter lane (pp_hand_install). This
  * file only adds its own adapters below on top (hand table, searched first). */
 
 /* libultra __sinf/__cosf: game/physics/helpers.c gc_rom_sinf/gc_rom_cosf,
- * ROM-oracle bit-exact on 75,023 inputs (physics/STATUS.md). */
+ * ROM-oracle bit-exact on 75,023 inputs. */
 static PPRet h_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_sinf(a[0].v.f); return r; }
 static PPRet h_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_cosf(a[0].v.f); return r; }
 static const PPPortInfo hi_sinf = { "sinf", 0x80008730u, "f", 'f', 32, h_sinf, 'h' };
@@ -84,7 +84,7 @@ static const PPPortInfo hi_pre = { "car_pre_phase(hand)", 0x800E32CCu, "i", 'v',
 static const PPPortInfo hi_int = { "car_integrate(hand)", 0x800D0424u, "i", 'v', 32, h_integrate, 'h' };
 
 /* 0x800AD4C8 edge proximity: game/track trk_edge_near (validated PAIR,
- * track/STATUS.md). Called by the wave-2 point-over-poly port 0x800C3AD0. */
+ * game/track). Called by the wave-2 point-over-poly port 0x800C3AD0. */
 static PPRet h_edge_near(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
@@ -111,18 +111,18 @@ static PPRet h_route_next(const PPArg *a)
 static const PPPortInfo hi_route = { "route_next(watchdog)", 0x800B9338u, "ii", 'i', 16, h_route_next, 'h' };
 
 /* The four sound STUBs of P5 (0x800E0050 engine-sound sync, 0x80091E5C
- * client_sync, 0x80091F34, 0x80091CA4) are gone (docs/061 P6.4): their
+ * client_sync, 0x80091F34, 0x80091CA4) are gone ( P6.4): their
  * "handle 0x2" faults were the sound-command thread sound_cmd_thread never
- * running in this path (the 128-block command pool ran dry, docs/063 sec. 11 /
+ * running in this path (the 128-block command pool ran dry, references/audio-musyx.md /
  * game/audio/audio_thread.c). gcb_init attaches the audio lane's
  * sound-command thread model (gc_sound_cmd_attach) and the audio side runs
  * gc_audio_vi_tick; the production ports run with 0 faults. */
 
 /* 0x800AC9BC quadtree descend: game/track trk_grid_descend (validated
- * PAIR, track/STATUS.md). The wave-1 port of 0x800ACA9C (handbrake_apply.c,
+ * PAIR, game/track). The wave-1 port of 0x800ACA9C (handbrake_apply.c,
  * port.py 1.4) now pp_calls it and no generated/registered port exists, so
  * without this adapter the loud stub returns 0 = no collision cell and every
- * car falls through the ground (docs/061 sec. 0.6). The quadrant goes back
+ * car falls through the ground. The quadrant goes back
  * through the N64 pointer (may be the shadow stack). */
 static PPRet h_grid_descend(const PPArg *a)
 {
@@ -150,7 +150,7 @@ int gcb_init(void)
     pp_hand_install();
     g_hand_lanes = pp_hand_count();
     g_car_update_port = pp_lookup(0x800E56F8u);   /* the port the car-update guard wraps (before mine go in) */
-    /* 2. (wave 2 is part of the merged registry, docs/071) */
+    /* 2. (wave 2 is part of the merged registry) */
     /* 3. this file's adapters (gamecore hand ports with marshalling, the HOST
      *    guard/watchdog wrappers); they replace an entry with the same address. */
     static const PPPortInfo *const mine[] = {
@@ -158,7 +158,7 @@ int gcb_init(void)
     pp_hand_add_list(mine);   /* 0x800E6AF8: ported/hand built-in */
     const char *bt = getenv("RUSH_BOOT");
     int boot = bt && bt[0] == '1';
-    /* snapshot path only (docs/127, owner decision 2026-11-15): the app's own hand ports of 0x800AC9BC
+    /* snapshot path only (owner decision 2026-11-15): the app's own hand ports of 0x800AC9BC
      * (trk_grid_descend), 0x800AD4C8 (trk_edge_near) and 0x800E681C (in_car_controls). On the boot path
      * the app dispatches what the headless runner dispatches: the credited ports of the merged registry
      * (trk_grid_descend, car_controls) and of load10_adapters.c (race_frame_edge_near). */
@@ -191,7 +191,7 @@ long gcb_unported_calls(void) { return pp_unported_calls; }
 static void capture_keep(void);
 static uint32_t g_cap_task, g_last_gfx_task;
 
-/* ---- code guard and whole-mirror copies (RUSH_GUARD_CODE=1, docs/074 sec. 5, docs/084)
+/* ---- code guard and whole-mirror copies (RUSH_GUARD_CODE=1, references/rom-and-resources.md/084)
  * HOST. With the guard on, every whole page of a loaded code range (text / ucode,
  * zero-filled: code is not shipped) is PROT_NONE in the mirror (game/core
  * gc_guard_*), and the guard stops the process on any read of it. gcb itself copies
@@ -330,7 +330,7 @@ void gcb_set_pad(int port, uint16_t buttons, int8_t sx, int8_t sy)
 int gcb_num_cars(void) { int n = (s8)gc_r8(RACE_G_NUM_CARS); return n < 0 ? 0 : (n > 8 ? 8 : n); }
 int gcb_player_car(void) { return gc_r8(IN_A_REC + IN_REC_CAR); }
 
-/* HOST fault guard (dev safety net, not game logic; docs/064 sec. 4: "must
+/* HOST fault guard (dev safety net, not game logic; references/car-physics.md: "must
  * never fire on ROM-reachable states"). A ported function that dereferences
  * a bad N64 pointer calls pp_fault(); in the validation build that is a test
  * failure, in the app it would abort the process. The guard sits at the car
@@ -389,8 +389,8 @@ static PPRet h_car_update(const PPArg *a)
 static const PPPortInfo hi_car_update = { "car_update(guard)", 0x800E56F8u, "i", 'v', 32, h_car_update, 'h' };
 
 /* 0x800E681C car controls: game/input hand port in_car_controls
- * (validated 547/547 frames, docs/023) is primary over the wave-1 port
- * (docs/058 rule: a validated hand port stays primary). */
+ * (validated 547/547 frames, references/input-and-controls.md) is primary over the wave-1 port
+ * ( rule: a validated hand port stays primary). */
 static PPRet h_car_controls(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); (void)a; in_car_controls(); return r; }
 static const PPPortInfo hi_car_controls = { "in_car_controls(hand)", 0x800E681Cu, "", 'v', 32, h_car_controls, 'h' };
 
@@ -414,7 +414,7 @@ static void guarded_call0(u32 addr, const char *name, void (*native)(void))
     pp_fault_jmp = prev;
 }
 
-/* ---- live gfx-task build (docs/065 sec. 16, docs/061 P4) -------------------
+/* ---- live gfx-task build (references/display-lists-and-textures.md/061 P4) -------------------
  * HLE live: once per game frame (every 2nd tick, after race_frame_update) the
  * ROM's own frame build runs on the mirror through the production dispatch:
  * frame begin 0x800EDDC0 (gfx thread), prep 0x800B811C + draw 0x800A04C4(0)
@@ -422,7 +422,7 @@ static void guarded_call0(u32 addr, const char *name, void (*native)(void))
  * rdl_live_build. Oracle: tools/render/rdl_frame_oracle, whole 8 MB identical
  * to the ROM on every race/stunt/battle/pause frame (game/render/test.sh).
  * The OSTask it fills is the HLE source 1 (live). HOST: the call sites (the two
- * ROM threads are not ported): since docs/061 P6 the begin runs where the main
+ * ROM threads are not ported): since  P6 the begin runs where the main
  * thread runs it (inside the frame sync's blocking wait), prep + draw after
  * race_frame_update, the end right after the draw (the main thread's reaction
  * to the next frame sync's message 2750); see "game frame" below. */
@@ -456,7 +456,7 @@ static void complete_gfx_task(u32 ostask)
         } else pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(tq), pp_ai(m), pp_ai(0));
     }
 }
-/* ---- game frame: the three ROM threads around the frame sync (docs/061 P6, P7) ----
+/* ---- game frame: the three ROM threads around the frame sync ( P6, P7) ----
  * Per game frame the ROM runs, across three threads:
  *   game thread  game_loop 0x800FD464 -> frame sync 0x800C9AE0
  *                (game_mode_handler): render flag 0x80035472 = 1, jam message
@@ -492,7 +492,7 @@ static void complete_gfx_task(u32 ostask)
  * after the draw, which is when the ROM applies it (the game thread posts it
  * immediately after the draw); the port's own 2750 is then only consumed
  * (render flag 0). The game thread's CPU time is the host's one assumption: a
- * game frame takes 2 fields (every capture, docs/064 sec. 1), so between two
+ * game frame takes 2 fields (every capture, references/car-physics.md), so between two
  * frame syncs 0x80035471 stays 1 and the retrace of the field in between is
  * not taken (its ROM condition says so; gcb_framesync_early() counts fields in
  * which it would have been). The frame PHASE is the ROM's: after a start image
@@ -503,7 +503,7 @@ static void complete_gfx_task(u32 ostask)
  * VI contexts as the start image left them: no swap pending on any of them).
  * Live off (L, RUSH_HLE_LIVE=0, dev): the handshake runs, the frame begin /
  * draw / end do not. GCB_NO_FRAMESYNC=1 (dev): the old path without any frame
- * sync (every 2nd tick from the image), to reproduce docs/073 sec. 8. */
+ * sync (every 2nd tick from the image), to reproduce  */
 #define Q_MAIN        0x8002ECF8u
 #define Q_FSYNC       0x8002ECC0u
 #define A_FS_CURRENT  0x80035470u
@@ -738,15 +738,15 @@ long gcb_ai_skipped(void) { return g_ai_skipped; }
  * At the start of every game frame the ROM's game_loop 0x800FD464 runs the
  * frame sync 0x800C9AE0; gcb_step runs that port itself (with the main thread
  * played around its blocking wait, "game frame" section above), whose callee
- * viUpdateTime 0x800013F4 (shim, docs/060) turns the raw counter that the
+ * viUpdateTime 0x800013F4 (shim, references/boot-and-threads.md) turns the raw counter that the
  * frame end 0x800EDACC left in 0x8002EB98 into the field delta (2) and
  * osScDeltaTime. Without it 0x8002EB98 held the raw counter and the
  * texture-scroll writer 0x800BD104 carried into a display-list opcode byte
- * (docs/073 sec. 8; RUSH_SELFTEST=framesync, docs/061 P6). */
+ * (; RUSH_SELFTEST=framesync,  P6). */
 #define GCB_SC_RETRACE_COUNT 0x8002EB64u
 static void vi_retrace(void) { gc_w32(GCB_SC_RETRACE_COUNT, gc_r32(GCB_SC_RETRACE_COUNT) + 1u); }
 
-/* ---- audio side per VI frame (docs/063 sec. 7/8) ---------------------------
+/* ---- audio side per VI frame ---------------------------
  * game/audio gc_audio_vi_tick(): the audio thread (scheduler retrace ->
  * MusyX frame callback *0x8011EAA8), the AI thread (buffer-done interrupts at
  * the DAC rate), the DMA-list thread and the RSP stage (audio OSTask ->
@@ -784,7 +784,7 @@ int gcb_step(int flags)
         if (!(flags & GCB_STEP_RACE)) in_process_inputs();
     }
     /* ROM: the sim thread 0x800E7808 calls 0x800E6AF8 once per 1/60 s tick.
-     * race_sim_step (game/race/sim_step.c, V3, docs/064) does the clock,
+     * race_sim_step (game/race/sim_step.c, V3, references/car-physics.md) does the clock,
      * speeds, car controls, local-player timebase/clutch/reset request/car
      * update, the AI round-robin and players_race_update. It gates itself on
      * game state 0x801174B4 & 0x600008 and the run flag 0x801525F0. */
@@ -799,7 +799,7 @@ int gcb_step(int flags)
          * replaces the old bridge call site of 0x800E847C + checkpoints.
          * HOST call site: its ROM caller is the race state handler 0x800FBF88
          * on the game thread (not ported), which runs once per rendered game
-         * frame = every 2nd sim tick in every capture (docs/064 sec. 1). */
+         * frame = every 2nd sim tick in every capture. */
         static int nofs = -1;
         if (nofs < 0) { const char *e = getenv("GCB_NO_FRAMESYNC"); nofs = e && e[0] == '1'; }
         ++g_ticks_since_load;
@@ -824,13 +824,13 @@ int gcb_step(int flags)
             else if (g_frame_drawn == 0 && live_on() && live_step(RDL_LIVE_BEGIN, &g_live_b) == 0) g_frame_drawn = 1;
             guarded_call0(0x800FA9B4u, "race_frame_update", race_frame_update);
             /* ROM game_loop 0x800FD464 runs these after the race frame (0x800FD6A4..):
-             * object updates; without them explosions never start (docs/078 sec 4).
+             * object updates; without them explosions never start.
              * TODO: ROM also runs 0x800FBC30 first and skips both on state-change frames. */
             guarded_call0(0x800F733Cu, "UpdateActiveObjects", NULL);
             guarded_call0(0x800B0868u, "PhysicsObjectList_Update", NULL);
             frame_draw_and_end();   /* prep + draw, then the frame end (HLE live) */
         }
-        /* BRIDGE (docs/064 sec. 4 "still a bridge rule"): GO. In the ROM the
+        /* BRIDGE (references/car-physics.md "still a bridge rule"): GO. In the ROM the
          * flip is requested in 0x800FBF88 at 0x800FC230 (0x801174B8 =
          * 0x400000) and applied by the state switch 0x800CA3B4; neither is
          * ported. Applied here when the ROM race clock reaches 0. */
@@ -841,13 +841,13 @@ int gcb_step(int flags)
     return 0;
 }
 
-/* ---- audio (docs/063 sec. 5) ---------------------------------------------
+/* ---- audio ---------------------------------------------
  * game/audio: high-level MusyX mixer + SPSC ring. The producer side is
  * gcb_audio_submit_task(), called where the game hands an audio OSTask
  * (type 2) to the RSP — the osSpTaskLoad hook below. The MusyX CPU engine
  * (audio thread 0x8008AA40 -> 0x80013DEC) is NOT running natively yet, so
  * nothing produces audio tasks and the output is silence: music and sfx are
- * only as complete as the MusyX engine port (docs/063 sec. 6). */
+ * only as complete as the MusyX engine port. */
 #include "audio/audio_out.h"
 void gcb_audio_init(double rate, int interp) { gc_audio_init(rate, interp); }
 int  gcb_audio_render(float *out, int frames) { return gc_audio_render(out, frames); }
@@ -870,9 +870,9 @@ static void count_task(u32 data, u32 nsfd) { (void)data; (void)nsfd; g_audio_tas
  * RUSH_SELFTEST=interp's whole-mirror compare). Same calls, same order
  * (audio_thread.h); the carry restarts at 0 with every start image, as the
  * native proof's process does. Audio lane: a gc_audio_vi_reset() would let gcb
- * call gc_audio_vi_tick again (docs/061 P5). */
+ * call gc_audio_vi_tick again ( P5). */
 static double g_ai_acc;
-/* Since docs/061 P6 the audio side is the library's gc_audio_vi_tick (with the
+/* Since  P6 the audio side is the library's gc_audio_vi_tick (with the
  * sound-command thread sound_cmd_thread: retrace -> per-frame sound update
  * sound_frame_update, queued commands) and gc_audio_vi_reset at every load (the
  * carry and the thread's held message restart, as the comment above wanted).
@@ -921,7 +921,7 @@ static void audio_resume(void)
 long gcb_audio_vi_ticks(void) { return g_audio_vi_ticks; }
 long gcb_audio_faults(void) { return g_audio_faults; }
 
-/* ---- the single resources folder (docs/056 sec. 9, docs/072 sec. 1) --------
+/* ---- the single resources folder --------
  * <resources>/data is written once by tools/playable/make_resources.py.
  * Cartridge reads the decompiled code makes through the PI (osPiStartDma
  * shim -> gc_pi_read: the MusyX sample streamer, raw resources) are served
@@ -953,10 +953,10 @@ int gcb_resources_init(const char *dir)
 /* ---- RSP task hook (platform equivalent of the RSP) ----------------------
  * 0x8000DF80 (symbol file: osSpTaskLoad_full, "load RSP task microcode and
  * data") is where libultra hands an OSTask to the RSP. HOST (class h,
- * docs/060): instead of loading IMEM/DMEM, an audio task (type 2) goes to the
+ * references/boot-and-threads.md): instead of loading IMEM/DMEM, an audio task (type 2) goes to the
  * high-level mixer and a gfx task (type 1) is recorded for the HLE renderer.
  * No ported function reaches it today (the scheduler / audio thread / DL
- * builders are not ported), so it is armed but idle; see docs/061 sec. 8. */
+ * builders are not ported), so it is armed but idle; see  */
 static PPRet h_sp_task_load(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
@@ -970,7 +970,7 @@ static PPRet h_sp_task_load(const PPArg *a)
 static const PPPortInfo hi_sp_task = { "osSpTaskLoad(hle)", 0x8000DF80u, "i", 'v', 32, h_sp_task_load, 'h' };
 long gcb_gfx_tasks(void) { return g_gfx_tasks; }
 
-/* ---- threaded boot path (docs/072, docs/061 P5) ----------------------------
+/* ---- threaded boot path (references/boot-and-threads.md,  P5) ----------------------------
  * The app's default run (GameCore.swift sets RUSH_BOOT=1 before gcb_init, so gcb_init
  * leaves out the snapshot-path hooks): instead of a start image + gcb_step, the game boots from its
  * own decompiled spine (game/boot boot_run: IPL3 copy of data/boot.bin,
@@ -1035,8 +1035,8 @@ static void *boot_thread(void *arg)
     fprintf(stderr, "[gcb boot] boot_run returned %d\n", g_boot_rc);
     return NULL;
 }
-/* ---- optional extra (NOT original behaviour, off by default; docs/084 sec. 3) ----
- * "Show EXIT GAME": the MAIN MENU's hidden row 9 EXIT GAME (docs/055, docs/083
+/* ---- optional extra (NOT original behaviour, off by default; ) ----
+ * "Show EXIT GAME": the MAIN MENU's hidden row 9 EXIT GAME (references/unlocks-and-cheats.md, references/hidden-and-cut-content.md
  * sec. 7.2 #3). The ROM gates each row with the build-constant enable table
  * 0x803B65E4 (front-end image data, `01 01 01 01 01 00 00 00 00 00`, reloaded
  * from the cartridge every time the front-end image is loaded; no instruction
@@ -1054,10 +1054,10 @@ static void *boot_thread(void *arg)
 extern void (*race_load_spin_hook)(void);   /* game/race/race_load.c */
 static volatile int g_exit_game_opt, g_exit_game_req;
 static u32 g_exit_game_seen = 0xFFFFFFFFu;
-/* ---- optional extra (NEW, NOT original behaviour, off by default; docs/136) ----
+/* ---- optional extra (NEW, NOT original behaviour, off by default; references/unlocks-and-cheats.md) ----
  * "Unlock all": every track, stunt arena, OBSTACLE, battle arena, car, circuit and car part
  * available, through the game's own ALL CARS / ALL TRACKS / ALL PARTS cheat switches and its own
- * unlock recompute 0x800F2A28 (the developer-name backdoor's mechanism, docs/054 sec. 2). Nothing
+ * unlock recompute 0x800F2A28 (the developer-name backdoor's mechanism, references/unlocks-and-cheats.md). Nothing
  * of it is saved on the Controller Pak. The code is shared with the headless runner
  * (tools/playable/run --unlock-all): gcb_unlock_all.h. Boot path only. */
 #include "gcb_unlock_all.h"
@@ -1079,7 +1079,7 @@ static void boot_reach(const PPPortInfo *p)
 }
 void gcb_set_exit_game_option(int on) { g_exit_game_opt = on != 0; }
 int  gcb_exit_game_requested(void) { return g_exit_game_req; }
-/* the ONLINE screens (NEW, opt-in; game/boot/boot_online.c, docs/103) */
+/* the ONLINE screens (NEW, opt-in; game/boot/boot_online.c, references/front-end-screens.md) */
 void gcb_set_online_option(int on) { boot_online_set(on); }
 
 int gcb_boot_start(const char *resources)
@@ -1103,7 +1103,7 @@ int gcb_boot_start(const char *resources)
 }
 int gcb_booted(void) { return g_boot; }
 
-/* ---- controller accessories (docs/111) ---- */
+/* ---- controller accessories ---- */
 int gcb_pak_set(int port, int kind, const char *path) { return boot_pak_insert(port, kind, path); }
 int gcb_pak_kind(int port) { return boot_pak_kind(port); }
 int gcb_rumble(int port) { return boot_pak_motor(port); }
@@ -1158,7 +1158,7 @@ void gcb_boot_info(GcbBootInfo *o)
     for (int i = 0; i < o->stubs && i < 8; i++) o->stub_addr[i] = a[i];
 }
 
-/* ---- standalone start (docs/075, docs/076 sec. 10) ----------------------------
+/* ---- standalone start ----------------------------
  * No snapshot and no injected menu state: the game's own boot and every menu screen
  * it shows on the way (title, main menu, CHEATS when a choice is locked, players
  * screen, SELECT MODE, SELECT TRACK, car select: C ports, game/boot +
@@ -1177,7 +1177,7 @@ void gcb_boot_info(GcbBootInfo *o)
  *   D-right x (venue - the mode's first venue) A -> car select D-right x the car's
  *   position in the screen's own car order (fresh profile 2 3 0 1 4 5; with ALL CARS
  *   2 3 0 1 7 4 5 6 8 9 10 11 12) A (battle: pad 2 first).
- * HOST parts: the pad (four pads, no Controller Pak, docs/072 sec. 8), the stop point
+ * HOST parts: the pad (four pads, no Controller Pak, references/boot-and-threads.md), the stop point
  * (the first retrace at which 0x801174B4 holds 0x200000, + delay), and fork() so that
  * boot_run's blocking OS entries never reach this process. The development pokes
  * (rq->pokes) are written at the first car-select frame. */
@@ -1348,7 +1348,7 @@ void gcb_standalone_venue(int venue, int car, GcbStandaloneReq *o)
     o->venue = venue;
     for (int i = 0; i < 4; i++) o->car[i] = car;
     /* tracks through SINGLE RACE, OBSTACLE 1 through OBSTACLE (unlocked on the CHEATS
-     * screen, docs/076 sec. 10), stunt arenas through STUNT, battle arenas through
+     * screen, references/front-end-screens.md), stunt arenas through STUNT, battle arenas through
      * BATTLE (the ROM's mode table 0x803B4679 needs two players) */
     o->path = (venue >= 14 && venue <= 17) ? GCB_SA_STUNT : (venue >= 6 && venue <= 13) ? GCB_SA_BATTLE
             : venue == 18 ? GCB_SA_OBSTACLE : GCB_SA_RACE;
@@ -1374,7 +1374,7 @@ int gcb_standalone_run(const char *resources, const GcbStandaloneReq *rq, GcbSta
     if (rc != 0 && !info->error[0]) snprintf(info->error, sizeof info->error, "boot_run failed (%d): resources folder?", rc);
     return info->ok ? 0 : -1;
 }
-/* shipped-port audit (docs/126): the app's dispatch table in its default configuration
+/* shipped-port audit: the app's dispatch table in its default configuration
  * (RUSH_BOOT=1 as GameCore.swift sets it, gcb_init, then boot_install as boot_run does) written
  * by boot_list_ports; tools/gate/standalone_app.sh --list-ports FILE. Returns the rows or -1. */
 int gcb_list_ports(const char *path)
@@ -1663,7 +1663,7 @@ long gcb_standalone_read(const char *resources, const GcbStandaloneReq *rq, uint
 }
 
 /* initial RDRAM bytes from the resources folder: the code-image data sections
- * (manifest kinds data / ipl3) at their vram (docs/074) */
+ * (manifest kinds data / ipl3) at their vram */
 long gcb_resource_ram_read(const char *resources, uint32_t addr, void *out, long len)
 {
     if (gc_res_open(resources) != 0 || len <= 0) return -1;
@@ -1682,14 +1682,14 @@ long gcb_resource_ram_read(const char *resources, uint32_t addr, void *out, long
     return got == len ? len : -1;
 }
 
-/* ---- HLE renderer feed (docs/065 sec. 10 phase 2) -------------------------
+/* ---- HLE renderer feed (references/display-lists-and-textures.md phase 2) -------------------------
  * Source of the frame DL:
  *  1. a gfx task that ported code handed to the RSP hook above (live mirror,
  *     source 1): the real path; no ported function reaches it yet;
  *  2. otherwise the CAPTURED frame (source 2): the RDRAM image as loaded
  *     (gcb_load_snapshot keeps a copy), task = the one the VI is showing: of
  *     the game's gfx OSTasks (rdl_find_gfx_tasks), the one whose last colour
- *     image equals the VI framebuffer word 0x80030A44 (docs/065 sec. 4.1, V1
+ *     image equals the VI framebuffer word 0x80030A44 (references/display-lists-and-textures.md
  *     in every capture pair).
  * Why not the live mirror for 2: the game's DL builders are not ported, so the
  * command stream in RDRAM stays the captured one while ported per-frame code
@@ -1795,15 +1795,15 @@ void *gcb_hle_snapshot(void)
     int live = g_last_gfx_task != 0;
     const u8 *src = hle_src(live ? 1 : 2);
     if (src == gc_rdram) mirror_copy(c); else memcpy(c, src, GC_RDRAM_SIZE);
-    /* trailer: the live build's task + per-view emission range (object identity, docs/065 sec. 15)
-     * + its 2D / HUD list range (never blended, docs/065 sec. 17) */
+    /* trailer: the live build's task + per-view emission range (object identity, references/display-lists-and-textures.md)
+     * + its 2D / HUD list range (never blended, references/display-lists-and-textures.md) */
     uint32_t tr[8] = { live ? g_live_task : 0, live ? g_live_emit_a : 0, live ? g_live_emit_b : 0, 0x4C495645u,
                        live ? g_live.dl2 : 0, live ? g_live.dl2_buf_end : 0, 0, 0 };
     memcpy(c + GC_RDRAM_SIZE, tr, sizeof tr);
     return c;
 }
 
-/* Full interpretation with texture decode + docs/062 keys on a mirror copy,
+/* Full interpretation with texture decode + references/display-lists-and-textures.md keys on a mirror copy,
  * serialised with rdl_pack_frame ("RDLF" v1, game/render/rdl_pack.c) —
  * the blob RenderHLE's RHLEFrame(packed:) reads. Slow (texture decode): call
  * off the main thread. Frees the copy; *out is malloc'd (free with
@@ -1813,7 +1813,7 @@ int gcb_hle_build(void *rdram_copy, uint32_t task, uint8_t **out, size_t *len)
     return gcb_hle_build_ex(rdram_copy, task, out, len, NULL);
 }
 /* Same, and (blend != NULL) the frame's interpolation copy (rdl_blend_keep:
- * vertices + transform provenance; docs/065 sec. 17) for gcb_hle_blend_*. */
+ * vertices + transform provenance; references/display-lists-and-textures.md) for gcb_hle_blend_*. */
 int gcb_hle_build_ex(void *rdram_copy, uint32_t task, uint8_t **out, size_t *len, void **blend)
 {
     if (blend) *blend = NULL;
@@ -1822,9 +1822,9 @@ int gcb_hle_build_ex(void *rdram_copy, uint32_t task, uint8_t **out, size_t *len
     rdl_task_dl(r, task, &dl, &ds, NULL, NULL);
     RdlParams p; memset(&p, 0, sizeof p);
     p.rdram = r; p.rdram_size = GC_RDRAM_SIZE; p.dl_start = dl; p.build_objects = 1; p.decode_textures = 1;
-    p.clip_x_scale = rdl_host_clip_x_scale();   /* widescreen: wider G_CULLDL / clip (docs/065 sec. 7) */
+    p.clip_x_scale = rdl_host_clip_x_scale();   /* widescreen: wider G_CULLDL / clip */
     /* live frame: object identity at emission time (rdl_emit_objmap over the
-     * per-view emission range the build just wrote, docs/065 sec. 15) */
+     * per-view emission range the build just wrote, references/display-lists-and-textures.md) */
     static RdlObjMapEntry om[2048];
     uint32_t tr[8];
     memcpy(tr, r + GC_RDRAM_SIZE, sizeof tr);
@@ -1848,7 +1848,7 @@ int gcb_hle_build_ex(void *rdram_copy, uint32_t task, uint8_t **out, size_t *len
 }
 void gcb_hle_free(void *p) { free(p); }
 
-/* ---- draw-time HLE interpolation (docs/065 sec. 17, docs/061 P6) -----------
+/* ---- draw-time HLE interpolation (references/display-lists-and-textures.md/061 P6) -----------
  * The app keeps the last two built frames' blend copies; these only read
  * them (presentation: the mirror is never touched). */
 static void blend_stats_out(const RdlBlendStats *s, GcbBlendStats *o)
@@ -1892,7 +1892,7 @@ int gcb_hle_blend_verts(void *prev, void *cur, float t, uint8_t *out, size_t cap
     return (int)rdl_blend_nverts(b);
 }
 
-/* Host view (docs/065 sec. 7): output aspect of the MTKView drawable. 4/3
+/* Host view: output aspect of the MTKView drawable. 4/3
  * reproduces the ROM; wider widens the RSP x clip for the next build. */
 void gcb_hle_set_aspect(float aspect)
 {
@@ -2029,7 +2029,7 @@ int8_t gcb_autopilot_stick(int ahead)
 }
 
 /* ======================================================================
- * DEV-ONLY PROTOTYPE, NOT ORIGINAL GAME BEHAVIOUR ("xtrack", docs/094).
+ * DEV-ONLY PROTOTYPE, NOT ORIGINAL GAME BEHAVIOUR ("xtrack", references/arcade-and-dreamcast-editions.md).
  * Env RUSH_XTRACK=sf (app side, Game.swift / GameCore.swift): after the game's
  * own TRACK 1 race load, the road (collision) resource is swapped for the
  * converted arcade TRACK8 road (tools/xtrack/road_convert.py output), exactly
@@ -2084,7 +2084,7 @@ static void xt_place(int i, int s, float p[3])
 }
 
 /* DEV-ONLY prototype guard, once per tick while the swap is active: the game's own reset /
- * respawn still uses TRACK 1's route (phase 2 of docs/094 is open), which throws the car to
+ * respawn still uses TRACK 1's route (phase 2 of references/arcade-and-dreamcast-editions.md is open), which throws the car to
  * track1 coordinates (air / void in the SF course). When the player is > 150 ft (horizontal)
  * from the polyline of converted segment origins, or > 60 ft below it, it is snapped to the
  * nearest segment, heading along the loop. Returns 1 when it snapped. */

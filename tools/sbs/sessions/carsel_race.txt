@@ -1,4 +1,4 @@
-# sbs carsel_race (docs/135): 4 pads, no pak. Boot notice -> MAIN MENU -> PLAYERS -> JUST PLAY -> SELECT MODE
+# sbs carsel_race: 4 pads, no pak. Boot notice -> MAIN MENU -> PLAYERS -> JUST PLAY -> SELECT MODE
 # SINGLE RACE -> default track -> car select (0x100); then D-pad down through the car setup rows, the
 # normal-race counterpart of carsel_stunt.txt.
 @include _to_mainmenu_nopak.inc

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/gate/venue_diff.py EMU OURS [--venue N] [--list CLASS|ALL|OPEN] [--max N]
-DEVELOPMENT / validation tool (docs/075 sec. 4, docs/077 sec. 4): the first-race-frame RDRAM of
+DEVELOPMENT / validation tool: the first-race-frame RDRAM of
 the game's own start (tools/gate/standalone_app --dump) against the emulator's first race frame
 after the same menu choices, made with controller input only (tools/gate/emu/capture_load10.py,
 dumps/load10/emu/NAME_grid.bin.gz).
@@ -17,7 +17,7 @@ Every differing byte range (gap 16) is split at class borders and every piece ge
      MENU_OBJECT_FLAGS  the byte at +0x20 of a 0x44-byte object record (0x8012E900..0x80130600)
                         and the two sides differ only in bit 0x80
      CHEAT_STATE        the emulator run used the CHEATS menu (s8 0x801164A1 != 0) and the range
-                        lies in the cheat screen state or the per-player unlock arrays (docs/054)
+                        lies in the cheat screen state or the per-player unlock arrays
      CHEAT_PATH         the emulator run used the CHEATS menu and every differing byte of the range
                         also differs between the emulator's own Track 1 / car 0 runs without and
                         with the cheat path (dumps/load10/emu/v00_grid vs x00_grid: same choices,
@@ -32,7 +32,7 @@ import gzip, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 FILL = bytes.fromhex('7fff0bad')
-# docs/054: the CHEATS screen state (revealed flags 0x8011648C.., the CHEATS item flag
+# references/unlocks-and-cheats.md: the CHEATS screen state (revealed flags 0x8011648C.., the CHEATS item flag
 # 0x801164A1, value mirrors 0x801164A4 + 2i, i < 21) and the per-player unlock arrays
 # (tracks 0x80150DD8 19/player, cars 0x80150E30 13, circuits 0x80150E88 4, transmissions
 # 0x80150EB8 8, engines 0x80150ED8 9, tires 0x80150F00 5, frames 0x80150F40 6; 4 players)

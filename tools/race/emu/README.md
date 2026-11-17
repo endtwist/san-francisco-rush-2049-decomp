@@ -18,7 +18,7 @@ Commands (write to /tmp/m64-race/cmd): `load P`, `save P`, `dump P` (8 MB),
 `trace P`, `untrace`, `fast` (speed limiter off), `quit`. Input plugin reads
 /tmp/m64-race/buttons.txt and its own command file /tmp/m64-race/icmd.
 
-Captures used by doc 043:
+Captures used by references/race-rules.md:
 
     ./run_trace.sh player_race.st /tmp/m64-race/trace_race1.bin 9000   # T1 race, 6 cars, 3 laps
     ./run_boot_trace.sh /tmp/m64-race/trace_attract.bin 7000            # 7 attract demo races, 6 tracks

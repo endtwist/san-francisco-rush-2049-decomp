@@ -7,7 +7,7 @@ thunk that counts its calls and forwards to the port's own thunk. Ports the prod
 library (LIB.a, merged registry) already carries are referenced from it; the others (batch
 verdict UNTESTED, kept out of production by tools/port/merge.py) are compiled by build.sh
 from their batch source, listed on stdout one path per line. Tool-only: production dispatch
-is the merged registry (docs/071); this table exists to measure what the decompiled audio
+is the merged registry; this table exists to measure what the decompiled audio
 path executes and to run it end to end before every reached function has its V2 evidence.
 """
 import os, re, subprocess, sys

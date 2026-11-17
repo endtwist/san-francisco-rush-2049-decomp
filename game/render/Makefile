@@ -1,4 +1,4 @@
-# game/render/Makefile — renderer lane phase 1 (docs/065).
+# game/render/Makefile — renderer lane phase 1.
 #   make        -> $(BUILD)/librender.a + $(BUILD)/rdl_dump (tools/render)
 # BUILD defaults to $(GC_BUILD_DIR)/render (GC_BUILD_DIR default /tmp/render-build).
 HERE  := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
@@ -16,7 +16,7 @@ TOOLS := $(ROOT)/tools/render
 
 all: $(BUILD)/librender.a $(BUILD)/rdl_dump
 
-# rdl_replay (docs/065 sec. 15): emission-time identity from the decompiled
+# rdl_replay: emission-time identity from the decompiled
 # scene draw driver. Links the PRODUCTION ported library (gamecore/ported,
 # read-only, built into $(GC_BUILD_DIR)/ported) + render_view from
 # gamecore/wave2/loop (read-only) + the track lane's scenery-mask hand port.
@@ -32,7 +32,7 @@ replay: $(BUILD)/rdl_replay
 # The production lib carries the render hand adapters (gamecore/ported/hand/
 # render_adapters.c: 0x8009EBC0 track scenery mask, 0x8010761C race clock) and
 # game/track via HAND_SRCS, so rdl_live / rdl_frame_oracle do not link $(TRK).
-# rdl_live (docs/065 sec. 16): the ROM's per-frame gfx-task build (frame begin
+# rdl_live: the ROM's per-frame gfx-task build (frame begin
 # 0x800EDDC0, draw 0x800A04C4, end 0x800EDACC) through the production dispatch,
 # byte-compared with the ROM's DL / 2D list / pool / OSTask in a dump.
 live: $(BUILD)/rdl_live
@@ -53,7 +53,7 @@ $(BUILD)/w2_func_8009F058.o: $(W2_F058) $(PORTED)/pp_rt.h
 $(BUILD)/rdl_replay: $(TOOLS)/rdl_replay.c $(BUILD)/w2_func_8009F058.o $(BUILD)/librender.a $(HERE)/rdl.h $(TRK) $(PLIB) $(PHOST)
 	$(CC) -O2 -g -std=gnu11 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-parameter -I$(HERE) -I$(PORTED) -I$(ROOT)/game/core -I$(ROOT)/game \
 	    -o $@ $(TOOLS)/rdl_replay.c $(BUILD)/w2_func_8009F058.o $(TRK) $(BUILD)/librender.a $(PLIB) $(PHOST) -lz -lm
-# rdl_frame_oracle (docs/065 sec. 16): ROM (mipsi, validation only) vs the
+# rdl_frame_oracle: ROM (mipsi, validation only) vs the
 # production C chain for the whole frame build. mipsi is a validation tool and
 # never part of the app.
 oracle: $(BUILD)/rdl_frame_oracle
@@ -72,17 +72,17 @@ $(BUILD)/librender.a: $(OBJS)
 $(BUILD)/rdl_dump: $(TOOLS)/rdl_dump.c $(BUILD)/librender.a $(HERE)/rdl.h $(TRK)
 	$(CC) $(CFLAGS) -Wno-sign-compare -I$(HERE) -o $@ $(TOOLS)/rdl_dump.c $(TRK) $(BUILD)/librender.a -lz -lm
 
-# test_tmem (docs/061 P5): LOADTILE destination wrap vs a direct model of the RDP write order
+# test_tmem ( P5): LOADTILE destination wrap vs a direct model of the RDP write order
 tmemtest: $(BUILD)/test_tmem
 $(BUILD)/test_tmem: $(TOOLS)/test_tmem.c $(BUILD)/librender.a $(HERE)/rdl.h $(HERE)/rdl_internal.h
 	$(CC) $(CFLAGS) -Wno-sign-compare -I$(HERE) -o $@ $(TOOLS)/test_tmem.c $(BUILD)/librender.a -lm
 
-# test_blend (docs/065 sec. 17): draw-time interpolation on archived live frame pairs
+# test_blend: draw-time interpolation on archived live frame pairs
 blendtest: $(BUILD)/test_blend
 $(BUILD)/test_blend: $(TOOLS)/test_blend.c $(BUILD)/librender.a $(HERE)/rdl.h $(TRK)
 	$(CC) $(CFLAGS) -Wno-sign-compare -I$(HERE) -o $@ $(TOOLS)/test_blend.c $(TRK) $(BUILD)/librender.a -lz -lm
 
-# docs/061 P7: mid-point blend vs an independent double-precision reference.
+#  P7: mid-point blend vs an independent double-precision reference.
 # BLEND_SRC (optional): a (mutated) rdl_blend.c linked ahead of librender.a.
 blendmid: $(BUILD)/test_blend_mid
 $(BUILD)/test_blend_mid: $(TOOLS)/test_blend_mid.c $(BUILD)/librender.a $(HERE)/rdl.h $(TRK) FORCE

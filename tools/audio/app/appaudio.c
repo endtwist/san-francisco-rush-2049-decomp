@@ -1,5 +1,5 @@
 /* tools/audio/app/appaudio.c — the app's race path headless (Rush2049-Mac gcb.c, unchanged),
- * for the audio lane (docs/063 sec. 12).
+ * for the audio lane.
  *
  *   appaudio RESOURCES SNAP.gz TICKS [WAV]
  *
@@ -9,7 +9,7 @@
  * last message, audio tasks, and (WAV) the 48 kHz output the app would play.
  * GCB_SOUND_STUBS_OFF=1 (gcb's own dev switch) runs the four production sound ports instead of
  * gcb's STUBs; APPAUDIO_GAS=0 holds no button.
- * APPAUDIO_NEW=1: the change proposed to the app lane (docs/063 sec. 12.3), applied from
+ * APPAUDIO_NEW=1: the change proposed to the app lane, applied from
  * outside gcb: gcb's own audio drive off (gcb_audio_drive(0)); after the load
  * gc_audio_vi_reset() + the pending-message resume, gc_sound_cmd_attach(); per tick
  * gc_audio_vi_tick() right before gcb_step (gcb counts the VI field first, one call earlier

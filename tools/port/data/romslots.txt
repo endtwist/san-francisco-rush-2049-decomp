@@ -1,6 +1,6 @@
 # tools/port/data/romslots.txt — locals the decomp source reads uninitialised on
 # some path, kept by the ROM in a stack slot of its own frame (port.py rom_slots;
-# docs/059 sec. 12). Format: FUNC LOCAL FRAME OFFSET  # ROM evidence
+# ). Format: FUNC LOCAL FRAME OFFSET  # ROM evidence
 # The port puts LOCAL in the shadow frame at caller_sp - FRAME + OFFSET, so on the
 # uninitialised path it returns/uses what the stack holds there, as the ROM does.
 # port.py verifies FRAME (first addiu sp,sp,-FRAME) and a load of the local's size
@@ -13,7 +13,7 @@ object_render  mode     0x278 0x274 # type 0/2/3/4/5 store sw a1,0x274(sp); type
 #
 # Mem-resident locals pinned where the ROM puts them, so an out-of-bounds index
 # aliases the same neighbours as in the ROM (STACKOOB on a perturbed collision
-# quadtree: func_800ADCE0 expands n > 36 poly indices into list[36]; docs/059 sec. 12).
+# quadtree: func_800ADCE0 expands n > 36 poly indices into list[36]; ).
 # Evidence: the `addiu rX,sp,OFF` that forms each local's address.
 camera_trigger_check m      0x140 0x11C   # addiu s7,sp,0x11C (func_800C3AD0 mat)
 camera_trigger_check idx    0x140 0x116   # addiu s5,sp,0x116 (outIdx)

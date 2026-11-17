@@ -1,4 +1,4 @@
-# harvest10 walls (docs/080 sec 6): 1P STUNT on the arena 1 RIGHT press from the default one: ramps, long airborne
+# harvest10 walls: 1P STUNT on the arena 1 RIGHT press from the default one: ramps, long airborne
 # ALL TRACKS cheat entered first (tracks 5-6 / stunt 2+ are locked on a fresh profile); venue verified in the race_start dump (s8 0x8014978C).
 # phases with wings (Z) and steering in the air, landings on walls. Inputs only, no pokes.
 #env M64COV_PADS=1:mem,0:none,0:none,0:none

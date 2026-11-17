@@ -1,4 +1,4 @@
-/* lane fe10 oracle targets (docs/076). One wrapper file + one table file per
+/* lane fe10 oracle targets. One wrapper file + one table file per
  * source file (fe10_w_<file>.inc / fe10_t_<file>.inc), so each port's targets
  * live next to each other without touching the others. */
 #define R(nm, call) static u32 run_##nm(const u32 *a) { (void)a; call; }
@@ -17,17 +17,17 @@
 #include "fe10_w_mainui.inc"
 #include "fe10_w_video.inc"
 #include "fe10_w_attract.inc"
-/* lane b13a playthrough (docs/095) */
+/* lane b13a playthrough */
 #include "fe10_w_ptres.inc"
 #include "fe10_w_ptrec.inc"
 #include "fe10_w_ptpg.inc"
 #include "fe10_w_ptcir.inc"
 #include "fe10_w_ptpak.inc"
-/* batch 14 post-race ports (docs/105) */
+/* batch 14 post-race ports */
 #include "fe10_w_ptend.inc"
 #include "fe10_w_ptrum.inc"
 #include "fe10_w_ptcird.inc"
-/* batch 15 lane U (docs/110) */
+/* batch 15 lane U */
 #include "fe10_w_ptu.inc"
 
 /* name, ROM address, ROM size (bytes), wrapper, IPA maps, return compare (1 v0), argregs */
@@ -52,10 +52,10 @@ static Target T[] = {
 #include "fe10_t_ptpg.inc"
 #include "fe10_t_ptcir.inc"
 #include "fe10_t_ptpak.inc"
-/* batch 14 post-race ports (docs/105) */
+/* batch 14 post-race ports */
 #include "fe10_t_ptend.inc"
 #include "fe10_t_ptrum.inc"
 #include "fe10_t_ptcird.inc"
-/* batch 15 lane U (docs/110) */
+/* batch 15 lane U */
 #include "fe10_t_ptu.inc"
 };

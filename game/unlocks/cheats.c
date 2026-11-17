@@ -19,7 +19,7 @@
 static u32 call(u32 fn, u32 a0, u32 a1, u32 a2, u32 a3)
 {
     if (unl_call) return unl_call(fn, a0, a1, a2, a3);
-    GC_STUB("unlocks: callee (sound / UI element / screen state) not wired; see docs/054");
+    GC_STUB("unlocks: callee (sound / UI element / screen state) not wired; see references/unlocks-and-cheats.md");
     return 0;
 }
 

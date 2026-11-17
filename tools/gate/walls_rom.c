@@ -1,12 +1,12 @@
 /* tools/gate/walls_rom.c — ROM cross-check of the RUSH_SELFTEST=walls reference
- * (docs/061 P7). Dev / gate tool, not part of the app.
+ * ( P7). Dev / gate tool, not part of the app.
  *
  * Headless app core (Rush2049-Mac gcb.c + .gamecore/libgamecore_app.a), the same
  * flow as SelfTest.walls(): gcb_init, gcb_resources_init(<Resources>), then per
- * venue the game's own start (docs/075: gcb_standalone_start, car 0, the first
+ * venue the game's own start (references/rom-and-resources.md: gcb_standalone_start, car 0, the first
  * race frame), AI on, full throttle (stunt1: stick +50 from tick 200), 900
  * ticks; prints the player car every EVERY ticks (default 20) and at 880.
- * The standalone mirror holds no code (the resources folder ships none, docs/074);
+ * The standalone mirror holds no code (the resources folder ships none, references/rom-and-resources.md);
  * with ROM=... the code sections (manifest kinds text / ucode) are copied into
  * the mirror from the emulator's first race frame of the same venue (the same
  * menu choices, dumps/standalone/emu/vNN_grid.bin.gz, CAPDIR) so that mipsi runs
@@ -22,7 +22,7 @@
  * production ports of those functions (and their subtrees) are what the ROM
  * does on these states. NOOP=<hex>[,<hex>..] (control only) replaces those
  * addresses by a function that does nothing (e.g. NOOP=800CF69C: no car-reset
- * check, the state of the tree docs/067 sec. 10 measured). Build + run:
+ * check, the state of the tree references/car-physics.md measured). Build + run:
  * tools/gate/walls_rom.sh. */
 #include "gcb.h"
 #include "pp_rt.h"

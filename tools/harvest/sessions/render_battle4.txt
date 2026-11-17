@@ -1,4 +1,4 @@
-# render shard (docs/080 sec 6): 2P BATTLE, intended BATTLE 4 (D-Right x3); MEASURED in the captures: venue 9 (BATTLE 4).
+# render shard: 2P BATTLE, intended BATTLE 4 (D-Right x3); MEASURED in the captures: venue 9 (BATTLE 4).
 # Both players drive + fire (Z); pad 0 wrecks in walls (battle explosion debris, effect type 5); pause, QUIT.
 #env M64COV_PADS=1:mem,1:mem,0:none,0:none
 waitstate 8 3000

@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/gate/walls_rom.sh — build + run tools/gate/walls_rom.c (docs/061 P7).
+# tools/gate/walls_rom.sh — build + run tools/gate/walls_rom.c ( P7).
 #   tools/gate/walls_rom.sh                       the port, 5 venues
 #   ROM=800C5644:iii,800CF69C tools/gate/walls_rom.sh   same with ROM code for those
 # Needs Rush2049-Mac/.gamecore/libgamecore_app.a (Rush2049-Mac/scripts/build_gamecore.sh).

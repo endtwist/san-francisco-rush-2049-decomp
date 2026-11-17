@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools/sbs/sbs.sh — side-by-side run of the emulator (ROM) and the runner (tools/playable, the game's
-# own boot) on the same controller input, compared frame by frame (docs/081). DEVELOPMENT ONLY.
+# own boot) on the same controller input, compared frame by frame. DEVELOPMENT ONLY.
 #
 #   sbs.sh run SESSION [OUT]          record SESSION (tools/sbs/sessions/SESSION.txt, or a path) in the
 #                                     emulator, replay its input log in the runner (timing-synced),
@@ -14,7 +14,7 @@
 # /tmp/sbs-build), SBS_DIR (emulator, default /tmp/m64-sbs; built by tools/sbs/emu/build.sh),
 # ROM (default the repo's z64), RUSH_RESOURCES (default Rush2049-Mac/Resources), SBS_SLOT=1: run the
 # emulator through tools/harvest/slot.sh (shared CPU limit); SBS_SLOT_RUNNER=1: the runner too (it is
-# one single-threaded process of a few minutes; batch 12 made it optional, docs/089 sec. 6).
+# one single-threaded process of a few minutes; batch 12 made it optional).
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"

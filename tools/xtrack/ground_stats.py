@@ -1,5 +1,5 @@
 #!/opt/homebrew/bin/python3.13
-"""Compare two ground_cmp outputs for the same points (docs/093-n64-road-format.md sec. 4).
+"""Compare two ground_cmp outputs for the same points.
     ground_stats.py A.txt B.txt [labelA labelB]"""
 import sys
 import numpy as np

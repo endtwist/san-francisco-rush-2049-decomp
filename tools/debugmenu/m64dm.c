@@ -1,4 +1,4 @@
-/* m64dm: frame-scripted mupen64plus driver for the debug-menu investigation (doc 055).
+/* m64dm: frame-scripted mupen64plus driver for the debug-menu investigation.
  * Copy of tools/frontend/m64fe.c (frontend agent) with byte pokes and a private
  * config dir (/tmp/m64-debugmenu/cfg). Never touches /tmp/m64ctl.
  * usage: m64dm rom.z64 script.txt outdir

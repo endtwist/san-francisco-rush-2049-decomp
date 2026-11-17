@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/gate/standalone.sh — build + run tools/gate/standalone.c (docs/075).
+# tools/gate/standalone.sh — build + run tools/gate/standalone.c.
 #   tools/gate/standalone.sh [--discover] [standalone args...]
 # --discover links tools/playable/discover.c (development-only: unported calls run
 # as ROM code in mipsi so the run continues past them and lists them).

@@ -1,4 +1,4 @@
-# Two GHOST RACEs in one power-on (docs/083 sec. 4 row 10, recommendation 6; batch 12, docs/085): TRACK 1 to the finish
+# Two GHOST RACEs in one power-on (references/hidden-and-cut-content.md row 10, recommendation 6; batch 12): TRACK 1 to the finish
 # (records a ghost), name entry, results, GAME OVER menu -> RACE AGAIN, second race against the recorded ghost (ghost
 # playback, 0x800CC040 site 0x800CC154) to the finish, results.
 #env M64COV_PADS=1:mem,0:none,0:none,0:none

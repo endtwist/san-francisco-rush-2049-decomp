@@ -23,7 +23,7 @@ AR      ?= ar
 PP_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w
 PP_CFLAGS += -I$(PRT) -I$(GC)/core -I$(GC)
 
-# the batch's ports live in their subsystem directories (docs/133): sources.mk lists them (tree-relative)
+# the batch's ports live in their subsystem directories: sources.mk lists them (tree-relative)
 include $(ROOT)/sources.mk
 OVR_SRCS := $(addprefix $(GC)/,$(WORLD_OVR_SRCS))
 GEN_SRCS := $(addprefix $(GC)/,$(WORLD_GEN_SRCS))
@@ -84,7 +84,7 @@ clean:
 
 # production port sources of this batch (absolute paths), one per line:
 # read by tools/port/merge.py, which merges them into gamecore/ported's ONE
-# production registry (docs/071). Same set as the `lib` archive.
+# production registry. Same set as the `lib` archive.
 .PHONY: list-ports
 list-ports:
 	@for f in $(PORT_SRCS); do echo "$$f"; done

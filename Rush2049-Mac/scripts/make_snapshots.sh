@@ -1,13 +1,13 @@
 #!/bin/bash
 # Rush2049-Mac/scripts/make_snapshots.sh — builds the RAM-snapshot TEST FIXTURES
-# dumps/standalone/fixtures/start/snap_*.gz (docs/075 sec. 7: the app has no start
+# dumps/standalone/fixtures/start/snap_*.gz (references/rom-and-resources.md: the app has no start
 # snapshots any more; it starts every venue from the game's own code. These images
 # feed development oracles only, e.g. tools/gate/main_thread_oracle.sh)
 # from in-race RDRAM dumps captured from the real ROM in mupen64plus by other
-# workstreams (read-only inputs; docs/061 sec 3 lists provenance per venue):
-#   /tmp/m64-content/dumps   (docs/050: car_NN_race = Track 1 start grid, car NN;
+# workstreams (read-only inputs;  lists provenance per venue):
+#   /tmp/m64-content/dumps   (references/tracks-and-roads.md: car_NN_race = Track 1 start grid, car NN;
 #                             trackN_race, battleN_race)
-#   /tmp/m64-stunt/dumps     (docs/053: stuntN_t02, obstacle1_t02)
+#   /tmp/m64-stunt/dumps     (references/tracks-and-roads.md: stuntN_t02, obstacle1_t02)
 #   /tmp/m64ctl/rdram_T4.bin (Track 4 in race)
 # Output: de-swapped 8 MB images, gzip -9. Track 1 car variants are stored as
 # XOR against the car_00 image (snap_t1_car00.gz) -> snap_t1_carNN.xor.gz.
@@ -31,9 +31,9 @@ mk track4 /tmp/m64ctl/rdram_T4.bin
 for t in 1 2 3 4 5 6 7 8; do mk battle$t $C/battle${t}_race.bin; done
 for t in 1 2 3 4; do mk stunt$t $S/stunt${t}_t02.bin; done
 mk obstacle1 $S/obstacle1_t02.bin
-# Main menu with the menu song playing (song 6; docs/063 sec. 8: the native audio
+# Main menu with the menu song playing (song 6; references/audio-musyx.md: the native audio
 # proof's start state, recorded by tools/audio/rec/run.sh menuwav, archived in
 # dumps/musyx/rec/menuwav). The app's menus play their music from this image
-# until the game boots through its own spine (docs/061 P5).
+# until the game boots through its own spine ( P5).
 M=$APP/../dumps/musyx/rec/menuwav/rdram_f02400.bin.gz
 gunzip -c "$M" > "$B/menu_music.bin" && mk menu_music "$B/menu_music.bin"

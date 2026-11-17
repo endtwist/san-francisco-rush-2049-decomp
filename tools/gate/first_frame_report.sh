@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/gate/first_frame_report.sh OURS_DIR [OUT_DIR] — development report (docs/077 sec. 4):
+# tools/gate/first_frame_report.sh OURS_DIR [OUT_DIR] — development report:
 # for every run with a first-race-frame dump OURS_DIR/NAME.bin (tools/gate/first_frame_keys.sh
 # leaves them in $GC_BUILD_DIR/keys) and an emulator capture dumps/load10/emu/NAME_grid.bin.gz:
 #   OUT_DIR/NAME.txt        tools/gate/venue_diff.py --list ALL (every range with its class)

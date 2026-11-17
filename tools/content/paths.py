@@ -1,6 +1,6 @@
 """Where the content tests and exporters find their captured inputs.
 
-Everything a test depends on is archived under dumps/ (docs/056 sec. 9: tests
+Everything a test depends on is archived under dumps/ (: tests
 prefer the durable archive). The /tmp emulator session dirs are used only as a
 fallback when the archive is absent (e.g. a fresh capture not yet archived).
 
@@ -37,10 +37,10 @@ RICE_STUNT = _pick(os.path.join(ARCH, 'rice', 'stunt'), '/tmp/m64-stunt/rice')
 SHOTS = _pick(os.path.join(ARCH, 'shots', 'content'), '/tmp/m64-content/shots')
 SSHOTS = _pick(os.path.join(ARCH, 'shots', 'stunt'), '/tmp/m64-stunt/shots')
 
-# The app's single resources folder (docs/056 sec. 9; Rush2049-Mac/Resources/README.md):
-#   textures/<KEY>.png (docs/062 key; shared by every venue/car that uses the image).
+# The app's single resources folder (; Rush2049-Mac/Resources/README.md):
+#   textures/<KEY>.png (references/display-lists-and-textures.md key; shared by every venue/car that uses the image).
 # The extracted whole-venue / car meshes are content-tool data, not app resources (the app does not read them,
-# docs/084; moved out of Rush2049-Mac/Resources by the batch 12 integration, docs/056 sec. 9 "App cleanup"):
+# ; moved out of Rush2049-Mac/Resources by the batch 12 integration,  "App cleanup"):
 #   tools/content/meshes/<name>_mesh.json, <name>_textures.json (entry 'png': 'textures/<KEY>.png', relative
 #   to RES_ROOT), <name>_aliases.json
 RES_ROOT = os.path.join(ROOT, 'Rush2049-Mac', 'Resources')

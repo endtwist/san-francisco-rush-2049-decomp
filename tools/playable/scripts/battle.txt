@@ -5,7 +5,7 @@
 # A (420) on PLAYERS -> players screen (0x20); A on pads 1 and 2 (480) -> both players confirm their
 # car -> SELECT MODE (0x40; 2 players: SINGLE RACE, PRACTICE, STUNT, BATTLE enabled); 3 x D-pad down
 # (0 -> 1 -> 4 -> 6) and A -> BATTLE (0x8014A110 = 6) -> SELECT TRACK (0x80); A -> car select (0x100);
-# A -> race load (0x40000) (docs/072 sec. 5). Script field 6 = pad (0 pad 1, 1 pad 2).
+# A -> race load (0x40000). Script field 6 = pad (0 pad 1, 1 pad 2).
 300 1000 0 0 6
 360 1000 0 0 6
 400 0100 0 0 6

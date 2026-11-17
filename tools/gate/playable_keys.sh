@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/gate/playable_keys.sh [RUNS] — the menus-to-race key-structure gate (docs/076 sec. 7).
+# tools/gate/playable_keys.sh [RUNS] — the menus-to-race key-structure gate.
 #
 # For each run (default c02,v00,v14) tools/playable boots from power-on and drives the menus with the
 # controller script tools/playable/keyscripts/RUN.txt (the same choices as the emulator capture

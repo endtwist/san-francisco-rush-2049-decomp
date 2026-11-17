@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/refactor/gobj.py — G-obj: identical object code (docs/121 sec. 4, docs/129 sec. 3).
+"""tools/refactor/gobj.py — G-obj: identical object code.
 
 Compiles every C translation unit a change can reach, in a BASE and a HEAD version of the game tree, with the
 production flags of each build that compiles it, and compares the object code. Exit 0 when every object is
@@ -425,7 +425,7 @@ def main():
     ap.add_argument('--strict-lines', action='store_true', help='keep __LINE__ (a moved GC_STUB line is a difference)')
     ap.add_argument('--path-renames', help='TSV old<TAB>new (game/-relative): source files renamed between the trees; '
                                            'units are paired through it')
-    ap.add_argument('--string-renames', help='TSV old<TAB>new: C string literals that may differ (function names); '
+    ap.add_argument('--string-renames', help='TSV old<TAB>new: C string literals that may differ (function names; backslash-n, backslash-t and a double backslash stand for the characters); '
                                              'the __cstring section must be equal modulo exactly these pairs')
     ap.add_argument('--json', help='write every compared unit (unit, flags kind, result, differences) and the base/head revisions here')
     ap.add_argument('--selftest', action='store_true', help='prove the gate on scratch copies of the head tree')
@@ -436,8 +436,9 @@ def main():
         STRPAIRS = set()
         for l in open(a.string_renames):
             p = l.rstrip('\n').split('\t')
-            if len(p) >= 2 and not l.startswith('#'):
-                STRPAIRS.add((p[0], p[1]))
+            if len(p) >= 2 and not (l.startswith('#') and l.startswith('# ') and '\t' not in l):
+                un = lambda x: x.replace('\\n', '\n').replace('\\t', '\t').replace('\\\\', '\\')
+                STRPAIRS.add((un(p[0]), un(p[1])))
     if a.selftest:
         sys.exit(selftest(a))
 
@@ -482,7 +483,7 @@ def run(a, base, head, tmp, renames):
         fdb_b, fdb_h = ex.submit(make_db, base, bb, env_b), ex.submit(make_db, head, hb, env_h)
         dbb, dbh = fdb_b.result(), fdb_h.result()
     fb, fh = tree_files(base), tree_files(head)
-    # files renamed between the trees (the function rename of docs/140): base paths are re-keyed to their head paths, so a
+    # files renamed between the trees (the function rename of ): base paths are re-keyed to their head paths, so a
     # renamed unit is compared with itself; the base source is still read from its old path
     to_base = {}
     if getattr(a, 'path_renames', None):

@@ -1,4 +1,4 @@
-# gen_cases_fe10_c4.py — cases of the cleanup lane C4 hand ports in game/frontend/fe10_ptpak.c (docs/125); exec'd by
+# gen_cases_fe10_c4.py — cases of the cleanup lane C4 hand ports in game/frontend/fe10_ptpak.c; exec'd by
 # gen_cases_fe10.py (helpers case / d / out of that file).
 #
 # 0x800A2D4C track_process_main (the pak note open / create). Base: the real emulator entry capture of the PAK CREATE
@@ -208,7 +208,7 @@ if _TPM_OK:
     _tpm([(_REC + 1, 1, 1)] + _slotname(0, 16), 'exists, retry, a match only at "slot 16" (past the table)', alloc=(9, 9), retry=(1, 0))
 
 # 0x800C7818 draw_speedometer (the settings / profile note check and repair; implicit interface: handle in fp, the repair
-# flag in the caller's outgoing word sp+4). No session enters it (docs/117: a blind spot). Designed state on the same real
+# flag in the caller's outgoing word sp+4). No session enters it (references/hud-and-minimap.md: a blind spot). Designed state on the same real
 # capture (main image, the option defaults 0x80146108 / 0x8014611D, the language byte 0x8014978C): a note handle
 # 0x807F4000 -> object 0x807F4010 (+0x2C -> 0x807F4040 -> the 0x810-byte image 0x807F5000, +8 the pak handle
 # 0x80144D5C), the image filled with a fixed pseudo-random pattern, version byte +0xC = 0x10 and every block / table entry

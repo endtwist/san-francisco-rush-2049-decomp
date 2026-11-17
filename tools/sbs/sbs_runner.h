@@ -1,4 +1,4 @@
-/* tools/sbs/sbs_runner.h — the side-by-side (sbs) hooks of the playable runner (docs/081).
+/* tools/sbs/sbs_runner.h — the side-by-side (sbs) hooks of the playable runner.
  * Included by tools/playable/run.c; everything is inert unless a --sbs-* flag is given, so the
  * runner's default behaviour is unchanged. Read-only with respect to the game: the hooks read the
  * mirror and change only what the pads return (from the sbs input log instead of the script).
@@ -67,15 +67,15 @@ static void sbs_sync_load(const char *path)
     }
     fclose(f);
 }
-/* race_sim_step order (D4, docs/081 sec. 3): the emulator's sequence holds the sim thread's
+/* race_sim_step order (D4): the emulator's sequence holds the sim thread's
  * race_sim_step calls between the game thread's points; sbs_simidx[s] = index of the s-th, and the
  * runner keeps the same interleaving (sbs_sim_gate / the game-side check in sbs_sync_point) */
 /* ordered thread steps: stream 0 = the sim thread's race_sim_step, 1 = the audio thread's per-frame
  * MusyX work 0x8008ABE4 (thread 0x80035260): each keeps its emulator interleaving with the game thread */
 /* Stream 1 (audio) is OFF by default (SBS_SYNC_AUDIO=1 turns it on): delaying an audio frame livelocks
  * the runner, because the ported streamer busy-waits (dma_wait_complete) for DMA work the delayed frame
- * would issue, without letting hardware time pass (docs/081 sec. 5, D3/D7) */
-/* stream 2 = the sim thread's osContGetReadData 0x80009854 (its pad read's SI completed; docs/089 D10),
+ * would issue, without letting hardware time pass (/D7) */
+/* stream 2 = the sim thread's osContGetReadData 0x80009854 (its pad read's SI completed;  D10),
  * on unless SBS_SYNC_PAD=0 */
 
 #define SBS_NSTREAM 3
@@ -110,7 +110,7 @@ static uint32_t *sbs_ai_idx, sbs_ai_n, sbs_ai_b;
 static int sbs_st_behind(uint32_t k)
 {
     /* the AI buffer starts the emulator made before sequence point k must have been made here too
-     * (docs/115): the emulator's game thread reaches a point somewhere inside its VI field, the host's at
+     *: the emulator's game thread reaches a point somewhere inside its VI field, the host's at
      * the field start; AI interrupts (in-field events) before the point then still have to pass here.
      * SBS_SYNC_AI=0: off */
     static int ai_on = -1;
@@ -143,7 +143,7 @@ static int sbs_is_sync(uint32_t a)
     for (unsigned i = 0; i < sizeof ph / sizeof ph[0]; i++) if (a == ph[i]) return 1;
     /* game-thread osRecvMesg / osSendMesg (also in the emulator's sync.txt) as sync points made the
      * title diverge with busy waits (state 0x40000000 3 frames early); with blocked waits after an
-     * osRecvMesg they are on (SBS_SYNC_MSG=0: off; docs/081 sec. 3) */
+     * osRecvMesg they are on (SBS_SYNC_MSG=0: off; ) */
     static int msg = -1;
     if (msg < 0) { const char *e = getenv("SBS_SYNC_MSG"); msg = !e || e[0] != '0'; }
     return msg && (a == 0x80007270u || a == 0x800075E0u) && pp_ld_u32(0x8002C3E0u) == 0x800344E0u;   /* game thread only */
@@ -274,7 +274,7 @@ static void sbs_sync_point(uint32_t addr)
     }
     while (boot_os_field() < e->vi) boot_os_spin();   /* busy: the emulator's CPU is still working (the watch stays armed) */
     /* every stream step the emulator ran before this point must have run here too (D4: race_sim_step;
-     * batch 12: the sim thread's pad read, docs/089 sec. 2): yield as a blocked thread, letting in-field
+     * batch 12: the sim thread's pad read): yield as a blocked thread, letting in-field
      * hardware events (the SI completion the sim waits for) pass, never a retrace */
     if (sbs_st_behind(k)) {
         u32 t = pp_ld_u32(0x8002C3E0u); s32 pri = pp_ld_s32(t + 4);
@@ -415,7 +415,7 @@ static void sbs_reach(const PPPortInfo *p)
 {
     sbs_rearm();
     {   /* SBS_RCALLS=A,B,..: log every port entry of those ROM addresses ("CALL addr field n thread") into
-         * frames.txt, the runner's side of the emulator's SBS_CALLS (diagnostics, docs/089) */
+         * frames.txt, the runner's side of the emulator's SBS_CALLS (diagnostics) */
         static uint32_t rc[16]; static int nrc = -1;
         if (nrc < 0) { nrc = 0; const char *e = getenv("SBS_RCALLS"); while (e && *e && nrc < 16) { rc[nrc++] = (uint32_t)strtoul(e, (char **)&e, 16); if (*e == ',') e++; else break; } }
         for (int i = 0; i < nrc; i++) if (rc[i] == p->addr && sbs_frames_f) { fprintf(sbs_frames_f, "CALL %08X %u %u %08X\n", p->addr, boot_os_field(), sbs_n, pp_ld_u32(0x8002C3E0u)); break; }
@@ -476,7 +476,7 @@ static int sbs_arg(int argc, char **argv, int i)
     }
     return 0;
 }
-/* the emulator's AI timing (docs/089 sec. 3, D7). mupen64plus (harness/m64core-dbg
+/* the emulator's AI timing. mupen64plus (harness/m64core-dbg
  * src/device/rcp/ai/ai_controller.c get_dma_duration) plays a buffer for
  *   AI_LEN * (cpu_counts_per_sec / (4 * samples_per_sec))   counts, integer division, where
  *   samples_per_sec = vi_clock / (1 + AI_DACRATE), cpu_counts_per_sec = vi_delay * 60,

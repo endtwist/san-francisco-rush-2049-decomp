@@ -1,4 +1,4 @@
-# tools/audio — ROM → audio assets (docs/046-audio.md)
+# tools/audio — ROM → audio assets
 
 | script | what |
 |---|---|
@@ -14,14 +14,14 @@
 
 `python3 -I tools/audio/extract_audio.py [--rom ROM] [--out DIR]` (~3 s).
 
-## rec/ — mixer validation recordings (docs/063)
+## rec/ — mixer validation recordings
 
 `rec/build.sh` builds a headless recorder in /tmp/m64-audio2 (RSP wrapper that records every
 MusyX audio task and the reference block the forwarded HLE plugin writes; comparison only).
 `rec/run.sh SESSION FRAMES` records `rec/sched/SESSION.sched`; `rec/validate.sh` checks
 `game/audio/mixer.c` against the recordings (N64-rate per-subframe + 48 kHz metrics).
 
-## native/ — the decompiled engine, headless (docs/063 sec. 8)
+## native/ — the decompiled engine, headless
 
 - `native/build.sh`: production library (`game/runtime make lib`) + any musyx batch port
   production lacks (`gen_table.py`, every musyx call counted) + `game/audio`.
@@ -36,4 +36,4 @@ MusyX audio task and the reference block the forwarded HLE plugin writes; compar
 - `M64STATE=path`: load an archived savestate at frame 0 (other lanes' `dumps/*/states`).
 - `M64POKE="frame:addr:hexbytes;..."`: designed RDRAM writes.
 - `run.sh` wall-clock cap `M64REC_TIMEOUT` (default 60 s).
-- Song routes and captures: docs/063 sec. 9, `dumps/musyx/songs/`.
+- Song routes and captures: references/audio-musyx.md, `dumps/musyx/songs/`.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Minimal glTF 2.0 binary writer (one mesh, one primitive per texture).
-Conventions follow build_glb_any.py (docs 019/030/031): UV = GBI 10.5 / 32 /
+Conventions follow build_glb_any.py: UV = GBI 10.5 / 32 /
 texture dims, NO v flip, NEAREST filtering, vertex COLOR_0, wrap mode from
 the texture's own tile (cms/cmt: 0 REPEAT, 1 MIRRORED_REPEAT, 2/3 CLAMP).
 """
@@ -19,7 +19,7 @@ def png_bytes(rgba, w, h):
 
 
 def material_alpha(m):
-    """glTF alphaMode for a docs/062 material record: translucent blend -> BLEND,
+    """glTF alphaMode for a references/display-lists-and-textures.md material record: translucent blend -> BLEND,
     alpha-compare / coverage cut-out -> MASK (cutoff), else OPAQUE."""
     if m is None:
         return None, None
@@ -33,11 +33,11 @@ def material_alpha(m):
 def write_glb(path, tris, textures, scale, name='mesh', flat_color=None, mirror=(1, 1, -1), materials=None):
     """tris: list of dict(p=[[x,y,z]*3], uv=[[u,v]*3] (GBI 10.5), c=[[r,g,b,a]*3], tex=key|None)
     textures: key -> dict(w,h,rgba,cms,cmt)
-    materials: optional docs/062 material records (tris carry 'm'): one
+    materials: optional references/display-lists-and-textures.md material records (tris carry 'm'): one
       primitive per (texture, material); alphaMode from the blend state, the
       full record in material.extras.rush2049
     scale: multiply positions (e.g. 0.3048 for ft->m).
-    mirror: per-axis sign. Game coordinates are left-handed (docs/050: raw
+    mirror: per-axis sign. Game coordinates are left-handed (references/tracks-and-roads.md: raw
     (x,y,z) renders as a mirror image of the emulator), glTF is right-handed,
     so one axis is negated (default z) and the winding is reversed to keep
     front faces front."""

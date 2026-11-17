@@ -1,8 +1,8 @@
 {
  "game:0x800C878C": {
   "theme": "debug/developer menus or overlays",
-  "label": "EXIT GAME action: sound-thread command (docs/055: commands 1 = stop music and 7 = stop voices; which of the two functions sends which is not checked)",
-  "interesting": "INTERESTING: hidden MAIN MENU item 9 EXIT GAME. Gate: build-constant enable table 0x803B65E4 (byte 9 = 0, docs/055). Forced on, it stops music and voices, calls the empty hook 0x800EE7AC and rebuilds the menu: there is nothing to exit to on N64 (arcade/PC leftover)."
+  "label": "EXIT GAME action: sound-thread command (references/unlocks-and-cheats.md: commands 1 = stop music and 7 = stop voices; which of the two functions sends which is not checked)",
+  "interesting": "INTERESTING: hidden MAIN MENU item 9 EXIT GAME. Gate: build-constant enable table 0x803B65E4 (byte 9 = 0, references/unlocks-and-cheats.md). Forced on, it stops music and voices, calls the empty hook 0x800EE7AC and rebuilds the menu: there is nothing to exit to on N64 (arcade/PC leftover)."
  },
  "game:0x800C87F4": {
   "theme": "debug/developer menus or overlays",
@@ -41,17 +41,17 @@
  },
  "game:0x800A133C": {
   "theme": "unused variants of live functions",
-  "label": "overlay loader variant: identical code to overlay_b_load 0x800A1244 (live ovl1 loader, docs/067 sec. 8) with other fixed load/bss addresses (0x803C....)",
+  "label": "overlay loader variant: identical code to overlay_b_load 0x800A1244 (live ovl1 loader, references/car-physics.md) with other fixed load/bss addresses (0x803C....)",
   "interesting": ""
  },
  "game:0x800F7E70": {
   "theme": "unused variants of live functions",
-  "label": "battle score reset, main-image copy (docs/068 lists it as battle score reset; the race uses another path)",
+  "label": "battle score reset, main-image copy (references/battle-mode.md lists it as battle score reset; the race uses another path)",
   "interesting": ""
  },
  "ovl1:0x8038FF90": {
   "theme": "unused variants of live functions",
-  "label": "cheat_seq_select: the cheat menu inlines this code instead of calling it (docs/055)",
+  "label": "cheat_seq_select: the cheat menu inlines this code instead of calling it",
   "interesting": ""
  },
  "ovl2:0x8038A400": {

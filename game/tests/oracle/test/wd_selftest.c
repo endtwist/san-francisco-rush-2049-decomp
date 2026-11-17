@@ -1,5 +1,5 @@
 /* game/tests/oracle/test/wd_selftest.c — self-test of the per-case C-side watchdog
- * in rt/mipsi.c (docs/059 sec. 15). Built and run by game/tests/oracle/test.sh:
+ * in rt/mipsi.c. Built and run by game/tests/oracle/test.sh:
  *   1. an armed C run that never returns (the shape of an infinite-loop mutant)
  *      must come back through pp_fault_jmp with the watchdog message, within the
  *      limit + 2 s of CPU;

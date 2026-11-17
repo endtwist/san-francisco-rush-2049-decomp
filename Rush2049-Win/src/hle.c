@@ -2,9 +2,9 @@
  * Rush2049-Mac/Sources/Rendering/Renderer.swift).
  *
  * Probe (fast, main thread, every `every` frames) -> on a new content hash,
- * build (texture decode + docs/062 keys, on a copy of the mirror) and parse
+ * build (texture decode + references/display-lists-and-textures.md keys, on a copy of the mirror) and parse
  * the packed "RDLF" blob on a worker thread -> hle_renderer_encode() into the
- * caller's framebuffer every frame (docs/065 sec. 12 app API).
+ * caller's framebuffer every frame (references/display-lists-and-textures.md app API).
  *
  * The Swift serial DispatchQueue is one SDL worker thread with a one-slot job
  * and a one-slot result; DispatchQueue.main.async is the result being picked
@@ -61,7 +61,7 @@ struct HleView {
     double buildMs;
     HleRenderStats lastStats;
 
-    /* draw-time interpolation (docs/065 sec. 17, docs/061 P6) */
+    /* draw-time interpolation (references/display-lists-and-textures.md/061 P6) */
     Built prevB, curB;
     int hasPrev, hasCur;
     int interpEnabled;

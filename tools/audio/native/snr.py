@@ -3,7 +3,7 @@
 (the native run's native22.wav against the emulator's recorded RSP output blocks, mixval
 MIX_WAV_REF): SNR, correlation, least-squares gain over the common length; and the per-subframe
 (192-frame) correlation p10 / median / min over subframes where the reference is not silent.
-Same quantities as tools/audio/rec/mixval.c reports for the mixer gate (docs/063 sec. 4)."""
+Same quantities as tools/audio/rec/mixval.c reports for the mixer gate."""
 import sys, wave
 import numpy as np
 

@@ -1,4 +1,4 @@
-/* Rush2049-Win/src/hle_tex.c — texture cache keyed by the docs/062 texture
+/* Rush2049-Win/src/hle_tex.c — texture cache keyed by the references/display-lists-and-textures.md texture
  * key (port of Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift).
  *
  * One GL texture per KEY, persistent across frames, LRU-evicted by the frame

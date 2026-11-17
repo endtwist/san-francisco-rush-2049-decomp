@@ -1,9 +1,9 @@
-/* tools/render/rdl_live.c — live per-frame display-list build check (docs/065 sec. 16).
+/* tools/render/rdl_live.c — live per-frame display-list build check.
  *
  *   rdl_live DUMP [--task N] [--steps begin,draw,end] [-v] [--write OUT.bin]
  *
  * The game builds each frame's gfx task in three places (traced from the ROM,
- * docs/065 sec. 16):
+ * references/display-lists-and-textures.md):
  *   frame begin  0x800EDDC0 (gfx thread, VI event)   DL header + 2D-list begin 0x800A4934
  *   frame draw   0x800A04C4(0) (game thread)          per-view scene (render_view) + HUD sprite list
  *   frame end    0x800EDACC (gfx thread, msg 2750)   text console 0x800ED804, 2D-list close

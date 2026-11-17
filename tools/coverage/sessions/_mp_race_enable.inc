@@ -1,4 +1,4 @@
-# 3P / 4P SINGLE RACE precondition poke (docs/079 sec. 3, docs/080 sec. 3.2). Include on the players
+# 3P / 4P SINGLE RACE precondition poke. Include on the players
 # screen (state 0x20), after every pad joined is NOT needed: the overlay is loaded from the MAIN MENU on.
 # SELECT MODE asks fe_mode_enabled 0x80399394 = s8 table 0x803B4679[players * 7 + mode] (ovl1 data,
 # ported in game/boot/boot_mode.c). Measured in every frontend capture (fresh profile, any unlock):

@@ -1,8 +1,8 @@
 import XCTest
 import GameCoreBridge
 
-/// gamecore-in-the-app checks (docs/061). Every start state comes from the
-/// game's own code (docs/075): power-on boot from the single resources folder
+/// gamecore-in-the-app checks. Every start state comes from the
+/// game's own code: power-on boot from the single resources folder
 /// Rush2049-Mac/Resources, the game's menus, the game's race load
 /// (gcb_standalone_start); no RAM snapshot.
 final class GameCoreTests: XCTestCase {
@@ -65,7 +65,7 @@ final class GameCoreTests: XCTestCase {
     /// Full race, AI ON (the ROM sim step's AI round-robin runs): the test
     /// driver (road-graph autopilot, pad input only) runs one lap of Track 1
     /// with car 5; the ROM race logic counts the checkpoints, sets laps = 1,
-    /// locks a place and records a finish time. The pre-docs/064 version ran
+    /// locks a place and records a finish time. The pre-references/car-physics.md version ran
     /// with AI frozen (a host switch the ROM does not have); it is gone.
     func testOneLapFinishAIOn() {
         load("track1", car: 5)
@@ -108,7 +108,7 @@ final class GameCoreTests: XCTestCase {
         }
     }
 
-    /// Audio (docs/061 P5): gcb_step drives the decompiled MusyX engine once per
+    /// Audio ( P5): gcb_step drives the decompiled MusyX engine once per
     /// tick (gc_audio_vi_tick). Menus: the main-menu image plays the menu song
     /// (tasks every frame, non-silent output, no guarded fault). Race: the
     /// engine keeps posting a task every frame on the start image, no fault.
@@ -158,7 +158,7 @@ final class GameCoreTests: XCTestCase {
         XCTAssertEqual(len, 0, "unchanged content is not rebuilt")
     }
 
-    /// HLE LIVE (docs/065 sec. 16): gcb_step runs the game's own per-frame
+    /// HLE LIVE: gcb_step runs the game's own per-frame
     /// gfx-task build once per game frame (every 2nd tick); every build is a
     /// new frame (race clock in the HUD list advances), no faults, and the
     /// interpreter stays fast on every frame (TMEM-bounded loads).
@@ -184,7 +184,7 @@ final class GameCoreTests: XCTestCase {
         XCTAssertLessThan(Date().timeIntervalSince(t0), 20, "20 live builds + interpretations")
     }
 
-    /// Draw-time HLE interpolation (docs/065 sec. 17): consecutive live frames,
+    /// Draw-time HLE interpolation: consecutive live frames,
     /// t = 1 == frame N+1's packed vertices, t = 0 == frame N on identical
     /// geometry, blending never touches the mirror; one frame sync per game frame.
     func testHLEInterpolationEndpoints() {
@@ -262,7 +262,7 @@ final class GameCoreTests: XCTestCase {
     }
 
     /// Race logic: the race clock advances 1/60 s per step. (The host HUD text /
-    /// minimap side channel of the removed extracted-mesh view is gone, docs/084:
+    /// minimap side channel of the removed extracted-mesh view is gone, :
     /// the game's own HUD is part of its frame DL.)
     func testRaceClock() {
         load("track2")

@@ -22,6 +22,6 @@ race_frame_edge_near args=a0,a1,a2,f18
 pak_state_reset args=a3
 func_800D816C args=t2
 text_glyphs_emit args=s2,s0
-# batch 15 lane G4 (docs/114): pak_note_flush 0x800A1F18 reads the file node from a2 (bne a2 at 0x800A1F1C, lw v0,0(a2)) and the mode from
+# batch 15 lane G4: pak_note_flush 0x800A1F18 reads the file node from a2 (bne a2 at 0x800A1F1C, lw v0,0(a2)) and the mode from
 # its caller's sp+4 (its own sp+0x74); pak_port_flush 0x800A22E4 / 0x800A22F0 set them before the jal
 pak_note_flush args=a2,sp+4

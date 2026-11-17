@@ -1,5 +1,5 @@
 # fields 2500
-# pak gate (docs/111): two fresh Controller Paks (controllers 1 and 2), power-on to the MAIN MENU. Reference: the
+# pak gate: two fresh Controller Paks (controllers 1 and 2), power-on to the MAIN MENU. Reference: the
 # boot phase of the emulator sessions pakhotplug2 / bootstart with the same paks: osPfsInitPak 2 (both 0),
 # osPfsFreeBlocks 2, osPfsFileState 32 (16 empty directory entries per pak), then the title (state 8) by itself.
 #env M64COV_PADS=1:mem,1:mem,0:none,0:none

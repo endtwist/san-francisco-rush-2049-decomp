@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """RSP/RDP texture state + emulated 4 KB TMEM for the extraction tools
-(docs/062). Replaces the "one texture per G_DL bind" model of docs/050:
+. Replaces the "one texture per G_DL bind" model of references/tracks-and-roads.md:
 a texture is whatever the RDP would sample for a triangle, i.e.
 
     (G_TEXTURE tile/level/on, the tile descriptor set by G_SETTILE +
@@ -39,7 +39,7 @@ programming manual sec. 13 and implemented by angrylion-rdp-plus):
   combiner    FC (gbi G_SETCOMBINE field layout); cycle type = othermode H
               bits 20-21; 1-cycle mode evaluates the cycle-1 equation (the
               GBI duplicates it), 2-cycle evaluates both.
-The texture key (docs/062 sec. 3) is computed by texture_key(); a C
+The texture key is computed by texture_key(); a C
 reference with the same bytes lives in tools/content/texkey.c.
 """
 import hashlib, struct
@@ -431,7 +431,7 @@ class RDPState:
     def decode_tile(self, ti, dims=None, need_loaded=True):
         """Decode render tile `ti` from TMEM as the RDP samples it.
 
-        Returns a dict (docs/062 sec. 2): w,h (effective image: tile size on a
+        Returns a dict: w,h (effective image: tile size on a
         clamped axis, 2^mask on a wrapped/mirrored one), mode_s/mode_t
         (0 wrap, 1 mirror, 2 clamp), rgba, indices (TLUT textures),
         palette (RGBA tuples), key, tile fields, provenance (src/tmem/line/dxt
@@ -454,7 +454,7 @@ class RDPState:
         mode_t = 2 if clamp_t else (1 if mir_t else 0)
         if dims is not None:
             W, H = dims
-        # docs/062 sec. 2: a wrap period 2^mask larger than the tile is what the
+        # references/display-lists-and-textures.md: a wrap period 2^mask larger than the tile is what the
         # RDP samples (stunt1 8x32 tile, masks 6: s runs on into the next TMEM
         # row; track5 64x24 CI8, maskt 5: rows 24-31 are the mip chain of the
         # same LOADBLOCK). The image covers the full period, read from TMEM;
@@ -595,7 +595,7 @@ class RDPState:
 
 
 def key_bytes(d):
-    """Canonical byte string hashed by texture_key (docs/062 sec. 3)."""
+    """Canonical byte string hashed by texture_key."""
     b = bytearray(KEY_MAGIC)
     tt = {None: 0, 'RGBA16': 2, 'IA16': 3}[d.get('tlut_type')]
     b += struct.pack('>BBHHBBB', d['fmt_id'], d['siz'], d['w'], d['h'], d['mode_s'], d['mode_t'], tt)

@@ -1,4 +1,4 @@
-# cases_designed_audio15_v1a.txt — batch 15 lane A (audio, docs/107): designed states (patch= / regs=) on real dumps,
+# cases_designed_audio15_v1a.txt — batch 15 lane A (audio, references/audio-musyx.md): designed states (patch= / regs=) on real dumps,
 # ROM code in mipsi is the truth; each line names the branch outcome or mutant it targets.
 #
 # ---- seq_notes_release(state): returns the context's active (+0xF78) and pending (+0xF7C) node chains to the free

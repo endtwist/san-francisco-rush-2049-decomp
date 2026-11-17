@@ -1,7 +1,7 @@
-/* tools/standalone/equiv.c — development check for docs/074 sec. 5: boots the game
+/* tools/standalone/equiv.c — development check for references/rom-and-resources.md: boots the game
  * (game/boot) with a pad script and writes the 8 MB mirror (big-endian) at the
  * listed fields, so tools/standalone/equiv.sh can compare the pre-074 loader (whole
- * code images + the 1 MB boot.bin copy) with the docs/074 loader (data sections only)
+ * code images + the 1 MB boot.bin copy) with the references/rom-and-resources.md loader (data sections only)
  * byte for byte outside the code ranges.
  *   equiv --resources DIR --script FILE --out PREFIX --at F1,F2,...
  * Writes PREFIX_<field>.bin. Never part of the app. */

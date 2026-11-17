@@ -1,4 +1,4 @@
-# render shard (docs/080 sec 6): boot -> MAIN MENU, unlock every venue with the game's own CHEATS menu
+# render shard: boot -> MAIN MENU, unlock every venue with the game's own CHEATS menu
 # (input only, as tools/gate/emu/capture_load10.py): main-menu code (code record 21: hold L+R+C-Up+C-Right, Z),
 # D-down x5 -> CHEATS, A; D-down x15 -> ALL TRACKS (item 15), its code (record 15), D-Right = ON; B -> main menu,
 # D-up x5 -> PLAYERS. The unlock takes effect at the players screen's unl_recompute (0x800F2A28).

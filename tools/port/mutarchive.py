@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""tools/port/mutarchive.py — durable mutation evidence (docs/073 sec. 9).
+"""tools/port/mutarchive.py — durable mutation evidence.
 
 The executed-line mutation passes (tools/port/mutgate.py for wave 1,
 tools/port/mutgate_w2.py per wave-2 batch) take 30-60 min and write into a
 build directory ($GC_BUILD_DIR/ported/mutation_gate.json,
 $GC_BUILD_DIR/wave2-<batch>/*/evidence/mutation_gate.json). The default scripts
 (game/run_all.sh) do not run them, so a fresh build dir had no V3 at all and
-two counts of the same tree disagreed (docs/070 vs docs/059: wave-2 V3).
+two counts of the same tree disagreed ( vs : wave-2 V3).
 
 This tool archives each lane's mutation results in the repository,
 tools/port/data/mutation/<part>.json (part = wave1, wave2-loop, wave2-musyx,
@@ -35,7 +35,7 @@ import glob, hashlib, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
-import layout   # noqa: E402  (docs/133)
+import layout   # noqa: E402
 ARCH = os.path.join(HERE, 'data', 'mutation')
 BATCHES = ['loop', 'musyx', 'ui', 'vehicle', 'world']
 
@@ -69,7 +69,7 @@ INVALID = ('LINK ERROR', 'coverage build/run failed', 'no source/compile command
 def invalid(e):
     """a result that measured nothing because the RUN failed (a stale build dir: LINK ERROR on every
     mutant; no coverage build; no source), not because the function has no mutable executed site.
-    Never archived: it would replace a valid record with 0/0 (docs/080 sec. 6.1, batch 11)."""
+    Never archived: it would replace a valid record with 0/0 ( 11)."""
     return e.get('mutants', 0) == 0 and any(any(x in l for x in INVALID) for l in e.get('log', []))
 
 

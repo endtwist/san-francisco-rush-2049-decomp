@@ -1,4 +1,4 @@
-/* game/boot/test/inflate_check.c — gate of the ported DEFLATE decoder (game/boot/boot_inflate.c, docs/119)
+/* game/boot/test/inflate_check.c — gate of the ported DEFLATE decoder (game/boot/boot_inflate.c, references/audio-musyx.md)
  * on real game data, every function of the decoder running as C (the 11 ports installed as hand entries, as
  * boot_install() does in production; their callees memset / memcpy / heap alloc / free run as ROM code in mipsi):
  *

@@ -7427,7 +7427,7 @@
    "compiles": true,
    "file": "gen/race/race_finish_place.c",
    "gen_hash": "028f29841e46",
-   "held_back": "0x800D1CE0 is served in production by the race lane's hand port race_finish_place (race_adapters.c, docs/066 sec. 13; test_prod.c asserts it since docs/073 sec. 2). The generated port stays out until a gen/ regen (tools/port/regen.sh) adds it to the wave-1 registry, where the hand port then gets the -x cross-check over its cases; until then the race oracle (720/720) is its evidence.",
+   "held_back": "0x800D1CE0 is served in production by the race lane's hand port race_finish_place (race_adapters.c, references/race-rules.md; test_prod.c asserts it since ). The generated port stays out until a gen/ regen (tools/port/regen.sh) adds it to the wave-1 registry, where the hand port then gets the -x cross-check over its cases; until then the race oracle (720/720) is its evidence.",
    "override": false,
    "size": 884,
    "source": "src/blob/groups/frontier_car_checkpoints/group.json",

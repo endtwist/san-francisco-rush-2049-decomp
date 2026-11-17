@@ -2,7 +2,7 @@
 import PackageDescription
 import Foundation
 
-// Game core integration (docs/061 sec 2). The game code is NOT copied into the app:
+// Game core integration. The game code is NOT copied into the app:
 // scripts/build_gamecore.sh compiles it in place (../game, its own
 // Makefiles) and merges the archives into .gamecore-game/libgamecore_app.a, which
 // the GameCoreBridge target links by path. GameCoreBridge's C includes the
@@ -51,7 +51,7 @@ let package = Package(
             path: "Sources",
             exclude: ["GameCoreBridge"]
             // No game data in the bundle: every asset is read from the single
-            // resources folder Rush2049-Mac/Resources (docs/056 sec. 9,
+            // resources folder Rush2049-Mac/Resources (
             // Sources/Core/ResourceFolder.swift). No processed resources: the
             // renderer's Metal shaders are compiled from source at run time
             // (RenderHLE/RHLEShaders.swift).

@@ -1,5 +1,5 @@
 #!/bin/sh
-# tools/harvest/run.sh — harvest10 pipeline for one shard (docs/080).
+# tools/harvest/run.sh — harvest10 pipeline for one shard.
 #
 #   run.sh --shard NAME [--names a,b] [--sessions s1,s2] [--steps capture,feed,eval] [--prune]
 #          [--per-session K] [--sessions-per-fn S] [--keep K]

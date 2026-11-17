@@ -1,7 +1,7 @@
 #!/bin/sh
 # Rush2049-Mac/scripts/check_audio.sh — menu music in the app vs the native audio proof
-# and the emulator (docs/061 P5). Needs Resources/data, python3.13 + numpy.
-# NOTE (docs/075): the app's menu state is now the game's own main menu (power-on boot to
+# and the emulator ( P5). Needs Resources/data, python3.13 + numpy.
+# NOTE: the app's menu state is now the game's own main menu (power-on boot to
 # field 410), no longer the snapshot rdram_f02400 the native proof starts from, so step 2's
 # byte identity needs a native proof from the same state (audio lane); step 3 is unaffected.
 #   1. tools/audio/native/prove.sh 2400 (the audio lane's proof: decompiled engine vs emulator)

@@ -2,7 +2,7 @@
 # coverage/1/tools/emu/run_dbg.sh SESSION MAXFRAMES TARGETS — one capture session (build_dbg.sh first):
 # input coverage/1/emu_scripts/SESSION.input (poll-indexed) + SESSION.frames (frame-indexed load/btn/poke8/quit, optional); captures (8 MB RDRAM + registers at real entries of the
 # TARGETS functions) -> /tmp/m64-cov1/dbg/cap/SESSION/. Refuses to start if another cov1cap runs.
-GC_TREE=$(cd "$(dirname "$0")/../../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
 H=$(cd "$(dirname "$0")" && pwd); C1=$(cd "$H/../.." && pwd)
 S=$1; F=$2; T=$3; case "$T" in /*) ;; *) T="$(pwd)/$T";; esac

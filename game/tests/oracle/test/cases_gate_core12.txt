@@ -1,6 +1,6 @@
 # game/tests/oracle/test/cases_gate_core12.txt — DESIGNED direct calls for pure libm-style functions (core lane,
-# batch 12, docs/088). The functions have no stores and no callees with state (atan2f/atanf/atan kernel/tanf of the
-# game image, identified in docs/088); real captures only reach a narrow argument range, so the executed-line
+# batch 12). The functions have no stores and no callees with state (atan2f/atanf/atan kernel/tanf of the
+# game image, identified in ); real captures only reach a narrow argument range, so the executed-line
 # mutation pass found boundary survivors (> vs >=, < vs <=) at the ROM constants. Each line feeds the SAME float
 # argument(s) to the ROM (mipsi) and the port on a real dump; gating, auto-globbed by gather_cases.py.
 # Constants read from the ROM: 0x801238E4 = 0x3ED413CD (tan pi/8), 0x801238E8 = 0x401A827A (tan 3pi/8),
@@ -74,6 +74,6 @@ direct tanf ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0x1.f6a7a40000000p+1  
 direct tanf ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:-0x1.2d97c80000000p+1  # tanf: |frac(x*2/pi)| >= 0.5 quadrant adjust, range limit, tiny |x|
 #
 # race_road_length 0x800BA00C (registry name race_road_length; the production hand port is race.c race_road_length,
-# docs/088 sec. 4): a wrap-around request (to < from) on track 1. The loop checkpoint index is the s16 at
+# ): a wrap-around request (to < from) on track 1. The loop checkpoint index is the s16 at
 # 0x80151CEA (RACE_CP_HDR + 2); the s16 BELOW the header (0x80151CE6) is set to other checkpoint indices so a
 # wrong header offset reads a different loop node. Both sides run from the identical patched state.

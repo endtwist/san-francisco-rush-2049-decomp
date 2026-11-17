@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""eval.py — reclassify a shard's functions after feeding (docs/080).
+"""eval.py — reclassify a shard's functions after feeding.
 
   eval.py --shard NAME [--names a,b]   -> dumps/harvest10/NAME/eval/{report_<part>.tsv,eval.tsv}
 
@@ -8,7 +8,7 @@ $GC_BUILD_DIR) over ALL gating lines of the shard's functions: the build's cases
 plus every game/.../test/cases_gate_harvest_*.txt of that part (de-duplicated), and
 writes the per-function report. eval.tsv: before (worklist class) -> after, with
   VACUOUS / V1 (VALIDATED) / V2 (V1 + >= 80 % ROM branch outcomes + >= 2 dumps) /
-  FAIL / KFAIL, and the docs/059 numbers behind it. V3 needs the mutation gate
+  FAIL / KFAIL, and the  numbers behind it. V3 needs the mutation gate
   (tools/port/mutgate.py --names / mutgate_w2.py) on the newly V2 functions: run.sh --mutate.
 The official count stays tools/port/report.py over the full test.sh runs."""
 import argparse, glob, os, subprocess, sys

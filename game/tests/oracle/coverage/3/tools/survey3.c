@@ -2,7 +2,7 @@
 /* survey.c — which game functions does each game function reach when run in
  * mipsi from a real dump with zero args? Used to find capture parents
  * (contexts that reach a target with REAL arguments and memory).
- * Copied from tools/plan/port_proto/rt/survey.c; change: word-swapped mupen
+ * Word-swapped mupen
  * dumps are de-swapped on load (detected by the boot entry word at 0x400).
  * usage: survey DUMP.bin[.gz] ADDRLIST.txt [BUDGET] > out.tsv
  *   out: parent \t ok(1/0) \t icount \t target:hits,target:hits,... */

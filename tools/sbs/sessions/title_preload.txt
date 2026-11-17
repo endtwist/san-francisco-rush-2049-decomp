@@ -1,4 +1,4 @@
-# sbs title_preload (docs/081 sec. 5, D2): notice -> A -> title with its attract-demo preload -> MAIN MENU ->
+# sbs title_preload: notice -> A -> title with its attract-demo preload -> MAIN MENU ->
 # race 1P TRACK 1 (as race1p, through the title).
 @include _to_mainmenu_title.inc
 press 0 0080

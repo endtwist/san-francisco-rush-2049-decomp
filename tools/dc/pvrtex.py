@@ -1,4 +1,4 @@
-"""PowerVR texture decoding for the DC Rush 2049 TXHD records (see docs/069).
+"""PowerVR texture decoding for the DC Rush 2049 TXHD records.
 16-bit pixels: 565 / 1555 / 4444; layouts: twiddled, VQ (2048-byte codebook of
 2x2 twiddled blocks + twiddled index map), optional mip chain stored smallest-first
 (top level is the last w*h(/4 for VQ) bytes before the next texture)."""

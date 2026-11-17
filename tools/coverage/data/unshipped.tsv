@@ -1,5 +1,5 @@
 # Ports with evidence that production does NOT run (the address is a stub hit in the shipped game), so the
 # evidence is not credited: class UNPORTED until the port is promoted into production. Reviewed by hand; the
 # automatic production check (reachmap.production_port) does not see overlay hand ports, so this list is
-# explicit (batch 15, docs/108).
+# explicit (batch 15, references/front-end-screens.md).
 image	addr	name	reason

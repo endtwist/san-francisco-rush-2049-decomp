@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/gate/crash_capture.py SCENARIO [...] — DEVELOPMENT ONLY (docs/078).
+"""tools/gate/crash_capture.py SCENARIO [...] — DEVELOPMENT ONLY.
 
 Records deliberate wrecks on the ROM in the crash10 emulator driver (tools/gate/crash_m64.c,
 built by tools/gate/crash_emu_build.sh into $M64CRASH, default /tmp/m64-crash10): power-on, the
@@ -28,7 +28,7 @@ Scenarios (all inputs are pad words: buttons | stick x << 16 | stick y << 24; A 
   drop      TRACK 1, car 0, no input: 30 polls after the first race frame (pre-GO, the car at
             rest on the grid) the player car is lifted 600 ft and lands at ~200 ft/s on its grid
             spot -> wreck -> respawn. The reference of RUSH_SELFTEST=crash: a stationary pre-GO
-            car is the same in the app's standalone start and in the ROM (docs/075 sec. 4), so
+            car is the same in the app's standalone start and in the ROM, so
             the whole sequence can be compared with no trajectory drift.
 Scenario definitions live in SCEN below; each is (menu, [(pad word, polls), ...], pokes)."""
 import os, subprocess, sys

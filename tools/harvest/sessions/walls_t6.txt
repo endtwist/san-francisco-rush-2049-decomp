@@ -1,4 +1,4 @@
-# harvest10 walls (docs/080 sec 6): 1P SINGLE RACE on the track 5 RIGHT presses from TRACK 1 on SELECT TRACK.
+# harvest10 walls: 1P SINGLE RACE on the track 5 RIGHT presses from TRACK 1 on SELECT TRACK.
 # ALL TRACKS cheat entered first (tracks 5-6 / stunt 2+ are locked on a fresh profile); venue verified in the race_start dump (s8 0x8014978C).
 # Wall scrapes / track edges: alternate the autopilot (on the racing line) with steering AWAY from it
 # (auto gain +1: drives into the side walls), full-lock gas sweeps, reverse off walls; wings (Z) in the air.

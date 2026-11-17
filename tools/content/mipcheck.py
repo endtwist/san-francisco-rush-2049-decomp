@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mip-chain checks (docs/062 sec. 5, "Mips"). Used by test_content.py.
+"""Mip-chain checks (references/display-lists-and-textures.md, "Mips"). Used by test_content.py.
 
 A draw with TEXTLOD on and G_TEXTURE level L samples tiles tile..tile+L; the
 exporter decodes tiles tile+1..tile+L as the mips of the base tile. What is
@@ -7,7 +7,7 @@ checked against independent evidence:
   * dims: every mip tile is the previous level halved (max(1, x // 2), or
     (x + 1) // 2 for an odd extent), shift-scaled, a <= 4-texel tail, or the
     SAME size (the game often repeats level 0 as tile 1 so magnification blends
-    a level with itself, docs/065);
+    a level with itself, references/display-lists-and-textures.md);
   * content: a halved mip is close to a 2x2 box filter of the previous level
     (the ROM mip chains are pre-filtered copies of level 0) and much closer
     than to the box filter of a DIFFERENT texture of the same size (control);

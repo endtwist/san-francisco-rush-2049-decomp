@@ -1,4 +1,4 @@
-# game/tests/oracle/test/cases_gate_audio12.txt — batch 12 audio lane (docs/086), wave-1 game-side audio.
+# game/tests/oracle/test/cases_gate_audio12.txt — batch 12 audio lane, wave-1 game-side audio.
 # Designed variants on real dumps (patch= / poke= / regs=, applied to BOTH the ROM reference and the
 # port; perturbed bytes are compared): boundary values and poisoned / distinct bytes that make a
 # surviving mutant (tools/port/data/mutation/wave1.json) observable. The ROM is the truth.

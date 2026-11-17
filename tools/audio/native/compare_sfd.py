@@ -5,7 +5,7 @@ blocks (native.c sfd.bin) against the emulator's (tools/audio/rec tasks.bin, pre
 The native run starts from an RDRAM dump taken mid-session, so the recorded stream is
 searched for the SFD equal to the native run's first one; from there both streams are
 compared block by block (SFD header + every voice record up to the end marker, i.e. the
-bytes the mixer reads; docs/063 sec. 2). Fields that hold N64 physical addresses of the
+bytes the mixer reads; references/audio-musyx.md). Fields that hold N64 physical addresses of the
 sample cache are compared too: the native run must stream the same lines.
 Prints the match offset and per-block identical / differing counts; exits 1 if the first
 N (default all) aligned blocks are not all identical."""
@@ -22,7 +22,7 @@ def live(b):
     """SFD header + the voice records it counts (u16 +0), with the bytes the engine leaves
     unwritten on a path masked to 0: they keep whatever an earlier block left in that buffer
     (which buffer a subframe lands in depends on how many subframes a task carries, i.e. on
-    AI timing), and the mixer never reads them (docs/063 sec. 2):
+    AI timing), and the mixer never reads them:
       catsrc[0] piece 2 pointer (+0x28) when its size (+0x2E) is 0;
       loop-start fields (+0x30..+0x3B, +0x3D, +0x3F, +0x4A) when the voice does not loop
       (end +0x48 == 0x4000) or has no loop piece (+0x30 == 0);

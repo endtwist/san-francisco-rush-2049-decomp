@@ -54,10 +54,10 @@ hud_player_name_anim override
 attract_text_draw override
 pause_confirm_draw override
 pause_panel_setup override
-pak_note_scan override # cand 0 + "ii" pass-through fix (docs/073 sec. 4)
+pak_note_scan override # cand 0 + "ii" pass-through fix
 results_screen_mode_set override
 results_player_panel_anim override
-world_trigger_activate override # (manual: k=1 refused as empty stub; k=2 toggled 0x80115BCC, ROM 0x801161CC: harvest misc, docs/080 sec. 6)
+world_trigger_activate override # (manual: k=1 refused as empty stub; k=2 toggled 0x80115BCC, ROM 0x801161CC: harvest misc)
 ghost_save_update 0 PASS 27/27 
 game_late_init 1 PASS 25/25 # (manual: k=0 refused as empty stub; tools/port2/loop/try.sh)
 attract_demo_race 2 PASS 6/6 
@@ -65,4 +65,4 @@ race_teardown 0 UNTESTED 0/0
 audio_options_input 0 PASS 37/37 
 options_menu_input override
 RaceStateMachine_Update override
-results_menu_input override # cand 0 + audio_distance_atten(buttons) argument fix (docs/073 sec. 13)
+results_menu_input override # cand 0 + audio_distance_atten(buttons) argument fix

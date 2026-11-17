@@ -1,5 +1,5 @@
 /* tools/render/rdl_dump.c — run the game/render F3DEX2 interpreter on an
- * RDRAM dump and write the normalized draw list (docs/065).
+ * RDRAM dump and write the normalized draw list.
  *
  *   rdl_dump DUMP.bin [--task auto|0|1|ADDR] [--dl ADDR] [--out DIR] [-q]
  *   rdl_dump --census OUT.md DUMP.bin...      (both gfx tasks of every dump)
@@ -8,7 +8,7 @@
  *   DIR/frame.json   draws (state, provenance), textures, objects, stats
  *   DIR/verts.bin    per vertex: f32 pos[4] (fb clip), f32 st[2], f32 world[3],
  *                    u8 rgba[4]  (40 bytes, little-endian host floats)
- *   DIR/tex/<KEY>.png decoded textures (docs/062 key, 16 upper-case hex digits)
+ *   DIR/tex/<KEY>.png decoded textures (references/display-lists-and-textures.md key, 16 upper-case hex digits)
  */
 #include "rdl.h"
 
@@ -246,7 +246,7 @@ static void write_outputs(const char *dir, const char *dump, uint32_t task, cons
 }
 
 
-/* ---- GLB export of one object call (docs/065 sec. 6) ----------------------
+/* ---- GLB export of one object call ----------------------
  * Writes the game's own geometry of call `ci` as a glTF 2.0 binary in OBJECT
  * space (world = v * MV, so v = world * MV^-1), one primitive per draw, the
  * draw's TEXEL0 texture embedded as PNG, COLOR_0 = the shade colour the RSP
@@ -345,7 +345,7 @@ static int export_glb(const RdlFrame *fr, uint32_t ci, const char *path)
     }
     while (bin.n & 3) buf_put(&bin, "", 1);
     const char *name = fr->objects[c->object_idx].name;
-    JS("{\"asset\":{\"version\":\"2.0\",\"generator\":\"rdl_dump --export-glb (docs/065)\"},"
+    JS("{\"asset\":{\"version\":\"2.0\",\"generator\":\"rdl_dump --export-glb\"},"
        "\"extras\":{\"rhle_object\":\"%s\",\"rhle_lod\":%d},\"scene\":0,\"scenes\":[{\"nodes\":[0]}],"
        "\"nodes\":[{\"mesh\":0,\"name\":\"%s\"}],\"meshes\":[{\"name\":\"%s\",\"primitives\":[", name, c->lod, name, name);
     for (int p = 0; p < nprim; p++)

@@ -1,5 +1,5 @@
 #!/bin/sh
-# tools/port/w2_evidence.sh — evidence oracle for one wave-2 batch (docs/059).
+# tools/port/w2_evidence.sh — evidence oracle for one wave-2 batch.
 #
 #   w2_evidence.sh BATCH BATCH_DIR BUILD_DIR -- CASEFILE... -- ORACLE_OPTS...
 #
@@ -25,10 +25,10 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do CASES="$CASES $1"; shift; done
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
-PRT="$GC_RT"   # ported/rt | runtime (tree.sh; docs/133)
+PRT="$GC_RT"   # ported/rt | runtime (tree.sh; )
 E="$B/evidence"
 mkdir -p "$E"
-NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
+NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), 
 JOBS=${W2_EV_JOBS:-$NCPU}
 
 LINK=$(make -n -B -C "$D" BUILD="$B" oracle 2>/dev/null | grep -E -- "-o +$B/oracle([ \"]|\$)" | tail -1)
@@ -40,13 +40,13 @@ cc $CF -c "$PRT/oracle.c" -o "$E/oracle.o" || { echo "FAIL wave2/$BATCH evidence
 cc -o "$E/oracle" $OBJS "$E/oracle.o" -lz -lm || { echo "FAIL wave2/$BATCH evidence: link"; exit 1; }
 
 # + the gate's evidence-directed contexts for this batch (tools/port/evidence_ctx.py --batch,
-#   docs/059 sec. 13): gating here, in the shared-driver step, not in the batch's own oracle
+#   ): gating here, in the shared-driver step, not in the batch's own oracle
 EVC="$D/test/cases_gate_evidence.txt"
 [ -f "$EVC" ] && CASES="$CASES $EVC"
-# + real captures on the new states (tools/port/newcaps.py --batch, docs/059 sec. 14): gating
+# + real captures on the new states (tools/port/newcaps.py --batch): gating
 NCC="$D/test/cases_gate_newcaps.txt"
 [ -f "$NCC" ] && CASES="$CASES $NCC"
-# + real function-entry captures from the scripted sessions (tools/harvest, docs/080):
+# + real function-entry captures from the scripted sessions (tools/harvest):
 #   one file per harvest shard, gating
 for HC in "$D"/test/cases_gate_harvest_*.txt; do [ -f "$HC" ] && CASES="$CASES $HC"; done
 cat $CASES > "$E/cases_all.txt"
@@ -74,7 +74,7 @@ wait
 head -1 "$E/shard0.tsv" > "$E/report.tsv"
 for t in "$E"/shard*.tsv; do tail -n +2 "$t"; done | sort -t"$(printf '\t')" -k2,2 >> "$E/report.tsv"
 cat "$E"/shard*.log > "$E/oracle.log"
-# per-branch never-covered outcomes (oracle -C), read by tools/port/report.py for the HWONLY rule (docs/056, batch 12)
+# per-branch never-covered outcomes (oracle -C), read by tools/port/report.py for the HWONLY rule (batch 12)
 cat "$E"/shard*.cov > "$E/branches_unexecuted.txt" 2>/dev/null
 rc=0
 for r in "$E"/shard*.rc; do [ "$(cat "$r")" = 0 ] || rc=1; done

@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools/gate/standalone_drive.sh [--nobuild] ARGS — build tools/gate/standalone_drive.c against
-# Rush2049-Mac/.gamecore/libgamecore_app.a + GameCoreBridge/gcb.c and run it (docs/075 sec. 5).
+# Rush2049-Mac/.gamecore/libgamecore_app.a + GameCoreBridge/gcb.c and run it.
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"

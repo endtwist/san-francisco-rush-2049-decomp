@@ -1,4 +1,4 @@
-# batch 15 lane F (docs/108): frontend / modes / hud rows below V3; captures in dumps/harvest10/fe15 (local)
+# batch 15 lane F: frontend / modes / hud rows below V3; captures in dumps/harvest10/fe15 (local)
 rank	cls	score	shard	part	name	addr	calls	feature	subsystem	contexts	br_cov	sessions	note
 1	V2	0	fe15	wave1	render_mode_select	0x8008E19C	0	-	frontend	21	83	-	-
 2	V1	0	fe15	wave1	func_80097694	0x80097694	0	-	frontend	32	65	-	-

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """musyx_capture.py — capture.py for the musyx shard with ROM sizes for the wave-2 MusyX ports.
 
-SUPERSEDED (batch 11): tools/port/fninfo.py now reads the same wave-2 port headers, so
-tools/port/data/fninfo.tsv carries these sizes and plain capture.py arms the guided captures.
-Kept for the rounds 3-4 command lines of docs/080; it adds nothing any more.
+SUPERSEDED (batch 11): tools/port/data/fninfo.tsv carries these sizes and plain capture.py arms the guided captures.
+Kept for the rounds 3-4 command lines of ; it adds nothing any more.
 
   musyx_capture.py [capture.py args]      (same arguments as tools/harvest/capture.py)
 
@@ -14,7 +13,7 @@ engine 0x8001xxxx-0x80021xxx among them: func_80021150, func_80020A04, func_8001
 not in it, so they only ever got spread captures (boot / phase entries) and their rare branch
 outcomes were never caught. Each wave-2 musyx port header (gen/ or overrides/) states the ROM range
 ("ROM addr 0x... size N", tools/port2/musyx/choose.py); this wrapper adds those sizes (fninfo
-entries win) and runs capture.main() unchanged. No other behaviour differs. (docs/080 sec. 6)"""
+entries win) and runs capture.main() unchanged. No other behaviour differs."""
 import glob, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

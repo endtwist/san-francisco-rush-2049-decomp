@@ -4,14 +4,14 @@ import simd
 import QuartzCore
 import Metal
 
-// MARK: - In-app numeric check (docs/061 sec 4): RUSH_SELFTEST=physics
+// MARK: - In-app numeric check: RUSH_SELFTEST=physics
 //
 // Same start (Track 1 first race frame, car 0 FORMULA 1, the game's own race
-// load: docs/075), same input (full gas, no steering, 480 ticks = 8 s at 60 Hz;
+// load: references/rom-and-resources.md), same input (full gas, no steering, 480 ticks = 8 s at 60 Hz;
 // GO comes ~3.5 s after the first race frame):
-//   OLD-DECOMP = the pre-fix RushPhysics harness trajectory (docs/028); the
+//   OLD-DECOMP = the pre-fix RushPhysics harness trajectory; the
 //          old Swift approximation column was removed with Sources/Physics
-//          (invented behaviour, moved to Legacy/ and deleted in batch 12, docs/061 sec. 0)
+//          (invented behaviour, moved to Legacy/ and deleted in batch 12)
 //   ROM  = gamecore (decompiled per-car update on the RDRAM mirror)
 //   HAND = gamecore with game/physics hand ports for car_pre_phase and
 //          car_integrate (GCB_STEP_HANDPHYS) — must equal ROM bit for bit.
@@ -36,7 +36,7 @@ enum SelfTest {
         guard rom.count == n, hand.count == n else { print("selftest: venue start failed"); return 2 }
         let start = romToApp(1905.0, 531.1, 1889.0)   // T1 grid pose of car 0 (app frame)
         // OLD-DECOMP: the pre-fix RushPhysics harness trajectory the old app
-        // replayed (decomp_trajectory.json, docs/028: [t, E, U, S] at 30 Hz,
+        // replayed (decomp_trajectory.json, : [t, E, U, S] at 30 Hz,
         // straight -E from (1877.98, 1864.41))
         var traj: [[Double]] = []
         if let u = ResourceFolder.file("dev", "decomp_trajectory.json"), let d = try? Data(contentsOf: u),
@@ -66,19 +66,19 @@ enum SelfTest {
     }
 }
 
-// MARK: - RUSH_SELFTEST=interp: the live view's draw-time interpolation clock (docs/084 sec. 1)
+// MARK: - RUSH_SELFTEST=interp: the live view's draw-time interpolation clock
 //
 // Ported to the live renderer when the extracted-mesh view and its per-car pose
-// interpolator were removed (docs/056 sec. 9 "One renderer", docs/084). The
+// interpolator were removed ( "One renderer"). The
 // blending of the game's own vertices is RUSH_SELFTEST=hleinterp; this test covers
 // the part HLEView adds on the display side: LiveBlendClock (Renderer.swift, the
 // same code the view runs) fed with the real live frames of a session.
-// Real ticks on Track 2 (the game's own start, docs/075; AI on, full gas, ticked to
+// Real ticks on Track 2 (the game's own start, references/rom-and-resources.md; AI on, full gas, ticked to
 // GO = state 0x400000 first), live frame build on, 240 ticks; after every tick the
 // app's probe (gcb_hle_probe, as HLEView.update) and a 120 Hz display (two
 // refreshes per tick: T = gcb ticks + 0 and + 0.5). Checks:
 //   1. cadence: a new live game frame every 2nd tick (the game frame = 2 sim
-//      ticks, docs/064), all of them source 1 (LIVE) of one session;
+//      ticks, references/car-physics.md), all of them source 1 (LIVE) of one session;
 //   2. endpoints with no arrival lag (frames pushed when they end): f = 0 at the
 //      newest frame's end tick, f = 1 one frame interval later; f in [0, 1] and
 //      non-decreasing between frames;
@@ -182,12 +182,12 @@ extension SelfTest {
     }
 }
 
-// MARK: - RUSH_SELFTEST=audio: menu music from the decompiled MusyX engine (docs/061 P5)
+// MARK: - RUSH_SELFTEST=audio: menu music from the decompiled MusyX engine ( P5)
 //
 // Exactly the app's path, headless: the resources folder (gcb_resources_init:
 // sample bank, no ROM image), the game's own main menu (GameCore.loadMenuState:
 // power-on boot from the resources folder to the main menu at field 410, the
-// menu song started by the game itself; docs/075), then per VI frame
+// menu song started by the game itself; references/rom-and-resources.md), then per VI frame
 // gcb_audio_vi_tick() and the 48 kHz ring drained as tools/audio/native does.
 // Writes $RUSH_SELFTEST_OUT (default /tmp/rush_selftest_audio48.wav). With
 // RUSH_AUDIO_REF=<a 48 kHz reference from the same start state, same frame
@@ -241,25 +241,25 @@ extension SelfTest {
     }
 }
 
-// MARK: - RUSH_SELFTEST=walls: cars stop at walls (0x800C5644 face contact, docs/067 sec. 10, docs/061 P7)
+// MARK: - RUSH_SELFTEST=walls: cars stop at walls (0x800C5644 face contact, references/car-physics.md/061 P7)
 //
-// The docs/067 end-to-end run inside the app: the game's own start (first race
-// frame after the game's race load, car 0; docs/075), AI on, full throttle, 900
+// The references/car-physics.md end-to-end run inside the app: the game's own start (first race
+// frame after the game's race load, car 0; references/rom-and-resources.md), AI on, full throttle, 900
 // ticks (stunt 1: stick +50 from tick 200). Asserted per venue: the tick-880
 // position equals the reference below within 0.01 per axis, and the player stays
 // inside the venue (y above the -199.5 bay floor every car fell to while
 // 0x800C5644 was a stub).
-// Reference (docs/075 sec. 5): tools/gate/walls_rom.sh from the same start with
+// Reference: tools/gate/walls_rom.sh from the same start with
 // the face contact 0x800C5644, the car-reset check 0x800CF69C and the car reset
 // 0x800E543C run as ROM code in mipsi gives the same trajectories (every 20th
 // tick, 4 decimals; dumps/standalone/walls_rom.txt == walls_port.txt) as the
 // production ports. obstacle1 re-derived the same way after the start became
-// the real OBSTACLE mode (docs/076 sec. 9), and again in batch 11 once the animated-object
+// the real OBSTACLE mode, and again in batch 11 once the animated-object
 // task 0x800C0AC0 was registered (the old value was measured with obstacle 1's moving
 // obstacles frozen: the task was a silent stub): ROM=800C5644:iii,800CF69C,800E543C:ii,800C0AC0:ii
 // gives the same trajectory as the ports at every 20th tick in all five venues
 // (dumps/int11/walls_rom.txt == walls_port.txt).
-// (The docs/061 P7 references were measured from the old
+// (The  P7 references were measured from the old
 // mid-race start snapshots and no longer apply.)
 extension SelfTest {
     static func walls() -> Int32 {
@@ -271,7 +271,7 @@ extension SelfTest {
             ("stunt1", 200, 50, SIMD3(290.0857, 71.6910, -922.9639)),
             ("track2", 0, 0, SIMD3(1258.3375, 153.3345, -2366.4429))]
         var ok = true
-        print("venue      tick-880 position (ROM x, y, z)      speed faults | reference (ROM-checked, docs/075 sec. 5)")
+        print("venue      tick-880 position (ROM x, y, z)      speed faults | reference (ROM-checked, references/rom-and-resources.md)")
         for (name, after, sx, ref) in cases {
             guard let v = allVenues.first(where: { $0.key == name }), core.load(venue: v, car: 0) else { print("\(name): load failed"); ok = false; continue }
             core.aiEnabled = true
@@ -299,24 +299,24 @@ extension SelfTest {
     }
 }
 
-// MARK: - RUSH_SELFTEST=framesync: the ROM frame sync 0x800C9AE0 in gcb_step (docs/061 P6, docs/073 sec. 8)
+// MARK: - RUSH_SELFTEST=framesync: the ROM frame sync 0x800C9AE0 in gcb_step ( P6)
 //
-// Track 2 from the game's own start (first race frame, docs/075), AI on, full gas,
+// Track 2 from the game's own start (first race frame, references/rom-and-resources.md), AI on, full gas,
 // 600 ticks (300 game frames), HLE live on.
 // Per game frame gcb_step runs the frame sync 0x800C9AE0 (ROM port) with the main
 // thread played around its blocking wait. Checks after every tick:
-//   - the G_SETTILESIZE word at 0x803417E0 (Track 2 texture scroll record, docs/073
+//   - the G_SETTILESIZE word at 0x803417E0 (Track 2 texture scroll record, 
 //     sec. 8) keeps its opcode byte 0xF2 (the stray F3 carry needed the raw tick
 //     count in the field delta 0x8002EB98);
 //   - after each game frame viUpdateTime's field delta is 2 (osScDeltaTime / seconds per field);
 //   - one frame sync and one served blocking wait per game frame, every live
 //     frame built and ended, 0 faults;
-//   - the main thread (docs/061 P7, tools/gate/main_thread_oracle.c): every wait's
+//   - the main thread ( P7, tools/gate/main_thread_oracle.c): every wait's
 //     retrace branch taken, no field between frames in which the ROM branch would
 //     have been taken, the frame phase found on the first tick, the field delta 2
 //     from the second frame on (the first frame's delta is the boot run's own phase
 //     at the stop point: the fields since the boot's last frame end; the ROM's own
-//     first frames after the race load have 2, 2, 5, 2.. (emulator, docs/075 sec. 5));
+//     first frames after the race load have 2, 2, 5, 2.. (emulator, references/rom-and-resources.md));
 //     per game frame the frame index 0x8015F72D flips and the live task alternates
 //     between the two task records (A, B, A, B: the double buffer), the done toggle
 //     0x801161CC flips once per frame from the second frame on (one gfx task done per
@@ -363,7 +363,7 @@ extension SelfTest {
             // itself is overwritten with the raw counter by the frame end 0x800EDACC, as in the ROM)
             if t % 2 == 0 {
                 let d = UInt32((gcb_rf32(0x8002EB94) / gcb_rf32(0x8002AFB8)).rounded())
-                deltas[d, default: 0] += 1; if d != 2 && t > 2 { badDelta += 1 }   // from the second frame (docs/075 sec. 5)
+                deltas[d, default: 0] += 1; if d != 2 && t > 2 { badDelta += 1 }   // from the second frame
             }
         }
         var li = GcbLiveInfo(); gcb_live_info(&li)
@@ -391,7 +391,7 @@ extension SelfTest {
     }
 }
 
-// MARK: - RUSH_SELFTEST=hleinterp: draw-time HLE interpolation (docs/065 sec. 17, docs/061 P6)
+// MARK: - RUSH_SELFTEST=hleinterp: draw-time HLE interpolation (references/display-lists-and-textures.md/061 P6)
 //
 // Real live frames (the game's own frame build, HLE live) on a start image, AI on,
 // full gas, 160 ticks (80 game frames). Every new game frame is interpreted with
@@ -508,14 +508,14 @@ extension SelfTest {
     }
 }
 
-// MARK: - RUSH_SELFTEST=crash: wreck -> explosion -> wreck timer -> respawn (docs/078)
+// MARK: - RUSH_SELFTEST=crash: wreck -> explosion -> wreck timer -> respawn
 //
 // The 'drop' wreck of tools/gate/crash_capture.py, in the app: the game's own start (TRACK 1,
-// car 0, first race frame, docs/075), no input; when the player car's clock car+0x714 reaches
+// car 0, first race frame, references/rom-and-resources.md), no input; when the player car's clock car+0x714 reaches
 // the value the ROM capture had at its poke (-3.0167 s, pre-GO, the car at rest on its grid
 // spot) the car is lifted 600 ft (the same write: f32 car+0x230 += 600), then 640 ticks.
 // The ROM reference (dumps/crash10/drop.crf.gz, the emulator from power-on, polls 1365..1590)
-// is a stationary pre-GO car on both sides (docs/075 sec. 4: the start is the ROM's), so the
+// is a stationary pre-GO car on both sides (references/rom-and-resources.md: the start is the ROM's), so the
 // wreck chain can be compared per car-clock tick:
 //   crash byte car+0x640 set at car clock 2.716667 (crash detection 0x800E0B20, landing),
 //   wreck state rec+0x358 = 1 at 2.733334 (wreck timer 0x800D138C), respawn at 6.25
@@ -525,11 +525,11 @@ extension SelfTest {
 //   holds the ROM's four explosion entity handles (+0, +0x54, +0xA8, +0xFC; ROM: 6 ticks
 //   after the crash, for ~0.7 s) and the fire entity (+0x150, until the respawn): run by the
 //   game loop's PhysicsObjectList_Update 0x800B0868 that gcb_step calls after the race frame
-//   update (docs/078 sec. 6). RUSH_SELFTEST_CRASH_EXPLOSION=0 reports it without asserting.
+//   update. RUSH_SELFTEST_CRASH_EXPLOSION=0 reports it without asserting.
 // Live renderer (HLE live on): the live frames built between the crash and the respawn are
 // counted, and the draws attributed to explosion objects (OBJS names containing "EXPLO")
 // reported; RUSH_SELFTEST_DUMPDIR=D also renders the live frames 0.4 s and 0.9 s after the
-// crash offscreen to D/crash_*.png (compare: the emulator's screenshots, docs/078 sec. 6).
+// crash offscreen to D/crash_*.png (compare: the emulator's screenshots, references/race-rules.md).
 // Exit 0 iff every assertion holds.
 extension SelfTest {
     static func crash() -> Int32 {

@@ -1,8 +1,8 @@
 # fields 12000
-# playthrough gate (docs/095): copied from tools/coverage/sessions/totals.txt (the emulator session), no-pak boot
+# playthrough gate: copied from tools/coverage/sessions/totals.txt (the emulator session), no-pak boot
 # (the runner has no Controller Pak), race-finish timeouts x2.7 (the runner drives the lap slower than the emulator).
-# RECORDS -> TOTALS walked over TRACK x STATS (docs/083 sec. 4 row 5, recommendation 4; batch 12, docs/085): the page
-# switch 0x803AD57C (index 0x803BA880+8) reached cases 0, 1, 4 from the STATS row alone (docs/083 sec. 6); here every
+# RECORDS -> TOTALS walked over TRACK x STATS (references/hidden-and-cut-content.md row 5, recommendation 4; batch 12): the page
+# switch 0x803AD57C (index 0x803BA880+8) reached cases 0, 1, 4 from the STATS row alone; here every
 # TRACK value (RIGHT on the TRACK row, 22 steps: wraps the list) is combined with every STATS value (DOWN, RIGHT x8, UP).
 #env M64COV_PADS=1:mem,0:none,0:none,0:none
 @include _to_mainmenu_nopak.inc

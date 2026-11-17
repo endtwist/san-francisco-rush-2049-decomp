@@ -1,4 +1,4 @@
-# game/tests/oracle/test/cases_gate_designed.txt — DESIGNED variants (docs/059 sec. 11), gating
+# game/tests/oracle/test/cases_gate_designed.txt — DESIGNED variants, gating
 # (gather_cases.py globs test/cases_gate*.txt). Each line is a real dump with a hand-designed
 # argument set / patch that drives a weakly pinned function through the boundary the
 # executed-line mutation pass (tools/port/mutgate.py) showed unpinned. Same rules as every

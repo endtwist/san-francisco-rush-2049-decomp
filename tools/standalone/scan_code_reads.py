@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/standalone/scan_code_reads.py [--manifest M] [--json OUT] — static half of the
-docs/074 sec. 5 check "no ported / hand C reads instruction bytes from the mirror".
+references/rom-and-resources.md check "no ported / hand C reads instruction bytes from the mirror".
 
 Scans every C source the game links (game/**, the app bridge) for memory READS
 whose address expression contains a constant inside a code range of the resources

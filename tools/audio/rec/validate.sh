@@ -1,6 +1,6 @@
 #!/bin/sh
 # tools/audio/rec/validate.sh — validate game/audio/mixer.c against emulator recordings
-# (docs/063 sec. 4). Needs the sessions recorded by run.sh (idle, menus, race; race with
+#. Needs the sessions recorded by run.sh (idle, menus, race; race with
 # M64DUMPS=4000) — archived in dumps/musyx/rec/<session>/ (default; $AUDIO_REC overrides,
 # e.g. /tmp/m64-audio2/cap for a fresh recording) — and python3.13 with numpy. SKIPs when absent.
 #  1. N64-rate check: every recorded SFD rendered (cubic) vs the block the reference RSP wrote.

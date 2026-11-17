@@ -1,4 +1,4 @@
-# game/tests/oracle/test/cases_gate_core13.txt — core lane (batch 13 lane E, docs/099): discriminating contexts aimed at
+# game/tests/oracle/test/cases_gate_core13.txt — core lane (batch 13 lane E): discriminating contexts aimed at
 # the SURVIVING mutants of mutgate.py's executed-line pick for core V2 functions. Each line is a REAL context (capture
 # hit / direct / entry call on a real dump) with one or two perturbed words (dumps/b13e/killgen.py: read / pair /
 # equal / arg kinds, discrim.py's poison / read / arg), fed identically to the ROM (mipsi) and the C port. Kept only if

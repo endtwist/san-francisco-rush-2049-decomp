@@ -1,4 +1,4 @@
-# core13f (batch 13 lane F, docs/100): map the SELECT TRACK option rows. 1P SINGLE RACE -> SELECT TRACK, then the
+# core13f (batch 13 lane F): map the SELECT TRACK option rows. 1P SINGLE RACE -> SELECT TRACK, then the
 # cursor is moved down row by row; at each row an RDRAM dump (row kinds 0x803BA8B0, cursor 0x803BA85A, option bytes
 # 0x8014611D..) and a screenshot. Inputs only, no pokes. Exploration session (no race).
 #env M64COV_PADS=1:mem,0:none,0:none,0:none

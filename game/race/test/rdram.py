@@ -1,5 +1,5 @@
 """rdram.py — read an 8 MB RDRAM dump (mupen word-swapped or big-endian) as
-big-endian bytes; helpers for the race case generators (docs/066)."""
+big-endian bytes; helpers for the race case generators."""
 import array, struct
 
 _c = {}

@@ -1,4 +1,4 @@
-/* caphook.c — harvest10 function-entry capture (docs/080). Compiled INTO a private copy of
+/* caphook.c — harvest10 function-entry capture. Compiled INTO a private copy of
  * harness/m64core-dbg next to the cov10 call counter (tools/coverage/emu/covhook.c), by
  * tools/harvest/emu/patch_cap.py. Two hooks in DECLARE_JUMP of the interpreters:
  *   cap_post()   after the delay slot of every TAKEN jump: for calls (link) and plain J (tail

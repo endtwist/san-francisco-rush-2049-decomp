@@ -22,7 +22,7 @@ int  overlay_init(void);
  * while the labels are off */
 void overlay_draw(const UIState *ui, int W, int H);
 /* The labels are a developer aid (renderer stats, audio path, boot debug line), off by
- * default (docs/134 bug 2): RUSH_DEBUG_OVERLAY=1 starts with them on, F3 toggles them. */
+ * default (references/input-and-controls.md bug 2): RUSH_DEBUG_OVERLAY=1 starts with them on, F3 toggles them. */
 int  overlay_visible(void);
 void overlay_toggle(void);
 

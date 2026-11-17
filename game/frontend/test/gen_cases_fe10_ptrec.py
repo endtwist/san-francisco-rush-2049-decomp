@@ -1,5 +1,5 @@
-# gen_cases_fe10_ptrec.py — cases of game/frontend/fe10_ptrec.c (lane b13a, docs/095); exec'd by gen_cases_fe10.py
-# Batch 15 (docs/106 sec. 5): also the cases of the other lane b13a draft groups (fe10_ptpg / ptcir / ptpak drafts).
+# gen_cases_fe10_ptrec.py — cases of game/frontend/fe10_ptrec.c (lane b13a); exec'd by gen_cases_fe10.py
+# Batch 15: also the cases of the other lane b13a draft groups (fe10_ptpg / ptcir / ptpak drafts).
 # Base states: the lane b13a real emulator entry captures (dumps/b13a/emucap.py: cov10 sessions from power-on with
 # pad input only; RDRAM + register file at the function's entry), linked under unique names as
 # dumps/b15L/caps/<session>_f<ADDR>_<k>.bin.gz (+ .regs) since the oracle caches dumps by basename. Each capture is
@@ -40,9 +40,9 @@ DRAFTS = [('rec_screen', 0x80394058, 0), ('rec_setup', 0x80393B3C, 0), ('rec_inp
           ('pak', 0x803990D0, 0), ('pakpage', 0x80398B40, ['r16']), ('pakfind', 0x80398BF0, 1), ('paklist', 0x80398C3C, 0),
           ('pakctrl', 0x80398E70, 0), ('pakdraw', 0x803A7918, 1), ('paknotes', 0x803A7180, 0), ('pakctrls', 0x803A7620, 0),
           ('maxpath', 0x800A2378, 2), ('mines', 0x8010DCFC, 1), ('dispmode', 0x80001E58, 0)]
-# docs/106 sec. 6 left 3 TOTALS captures of fe_records_page out (KFAIL_CAPS): not a port bug. The C port calls
+#  left 3 TOTALS captures of fe_records_page out (KFAIL_CAPS): not a port bug. The C port calls
 # fe_records_laps 0x803ACF5C, whose page is an implicit input in s4; without the map `803ACF5C s4`
-# (ported/test/ipa_maps.txt, batch 15 drafts, docs/104) the ROM copy run for the C side read a stale s4. All in now.
+# (ported/test/ipa_maps.txt, batch 15 drafts) the ROM copy run for the C side read a stale s4. All in now.
 KFAIL_CAPS = set()
 for _fn, _a, _n in DRAFTS:
     for _c in _dcaps(_a):
@@ -96,7 +96,7 @@ for _c in _dcaps(0x80398B40):
         dcase('pakpage', _c, args=[_p], pokes=[(0x803B9BB8, 1, 0x55), (0x803B9BB4, 4, 0x77), (0x803B9BC4, 2, 0x99), (0x803B9E3A, 2, 0x88)],
               note='page %d, outputs poisoned' % _p)
 
-# ---- batch 15 lane G2 (docs/112) -------------------------------------------------------------------------------
+# ---- batch 15 lane G2 -------------------------------------------------------------------------------
 # 0x800A2378 MaxPathZeroControls: the pad record is chosen by the handle's controller byte (*(a0) + 0x10, 0 in every
 # capture); the pak-file callee 0x800A1F18 stubbed on both sides (its arguments are logged) so its result can be
 # designed: the result lands in record byte +8 and comes back as the sign-extended return. The handle's record
@@ -160,7 +160,7 @@ for _c in _dcaps(0x8010DCFC):
     dcase('mines', _c, args=_a, pokes=[(0x8013FECD, 1, 1), (_MT, 2, 0xED)], stubs=['80090284:0'],
           note='cone mines, not a cone, no free explosion')
 
-# 0x8010DCFC mines_object_hit, batch 15 lane G4 (docs/114): second / third dumps (real race-track cones of type 15 found in m64ctl RAM dumps; player byte +0x5C set to 0)
+# 0x8010DCFC mines_object_hit, batch 15 lane G4: second / third dumps (real race-track cones of type 15 found in m64ctl RAM dumps; player byte +0x5C set to 0)
 for _dmp, _o in (('rdram_T4', 0x8014D2F0), ('rdram_true_race', 0x8014D360)):
     for _pk, _st, _n in (([], None, 'explosion'),
                          ([(0x8013FECD, 1, 1)], None, 'cone mines on a cone'),
@@ -169,7 +169,7 @@ for _dmp, _o in (('rdram_T4', 0x8014D2F0), ('rdram_true_race', 0x8014D360)):
                          ([], ['80090284:0'], 'no free explosion object')):
         case('mines', _dmp, args=[_o], pokes=[(_o + 0x5C, 1, 0), (0x8010FFC0, 1, 0)] + _pk, stubs=_st, note='%s object 0x%X: %s (sound flag clear)' % (_dmp, _o, _n))
 
-# ---- batch 15 drafts agent (docs/104): designed RECORDS-screen cases on the docs/104 capture links ---------------
+# ---- batch 15 drafts agent: designed RECORDS-screen cases on the  capture links ---------------
 # Same lane b13a captures, linked as $DUMPS/b104/ptrec/caps/<session>_f<ADDR>_<k>.bin.gz (+ .regs); helpers rc /
 # _rcaps / _rregs are used by the part files. Their capture-as-is lines are the DRAFTS loop above.
 import struct as _st
@@ -203,7 +203,7 @@ for _part in ('small', 'in', 'dr'):
     if _os.path.exists(_pf):
         exec(compile(open(_pf).read(), _pf, 'exec'))
 
-# ---- final pass lane H (docs/117): pak dirty-bitmap leaves 0x800A1C6C / 0x800A1DD4 -----------------------------
+# ---- final pass lane H: pak dirty-bitmap leaves 0x800A1C6C / 0x800A1DD4 -----------------------------
 # Base: the real pak-flush captures of MaxPathZeroControls (dumps/b15L/caps/*_f800A2378_*): handle 0x80144D5C,
 # note object 0x80146074 (+0x48 -> {buf}, +0x40 = 0x900 = file size, controller 0 / note 0), bitmap at buf + 0x900,
 # 9 bitmap bytes (u16 0x801440B8). Designed: bitmap patterns, the bitmap byte count, a missing image (+0x48 = 0),
@@ -376,7 +376,7 @@ for _cap in ('fe15/pakcreate/cap/func_800CD104_0', 'misc/misc_pakload/cap/func_8
     def _gncase(cap, args, pokes, stubs, note):
         _gncase0(cap, args, (_IMG if stubs is _ok else []) + pokes, stubs, note)
     _gncase(_cap, [0, 0x803BAC98], [], _ok, 'typed name AABC, new note')
-    # cleanup lane C4 (docs/125): the same with the profile initialiser 0x800CCCCC run (not stubbed) on both sides. Its
+    # cleanup lane C4: the same with the profile initialiser 0x800CCCCC run (not stubbed) on both sides. Its
     # input is implicit (s5 = the note's slot 0x8013C128 + 64 c + 4 n, IPA map `800CCCCC s5`); the port called it with no
     # argument (the stub above hid that), so production's port of 0x800CCCCC read slot 0 and faulted (tools/coverage/
     # sessions/pakcreate.txt in the runner). This line failed before the fix (C side: bad address 0) and passes after.

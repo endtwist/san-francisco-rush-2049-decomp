@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/sbs/compare.py — side-by-side comparison (docs/081). DEVELOPMENT ONLY.
+"""tools/sbs/compare.py — side-by-side comparison. DEVELOPMENT ONLY.
 
   compare.py hashes EMU_DIR RUN_DIR [--max N] [--json OUT]
       per sbs frame, the 16 KB blocks whose masked hash differs (both hash.bin written with the

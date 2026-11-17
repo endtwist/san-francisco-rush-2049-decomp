@@ -1,4 +1,4 @@
-/* race_hand_targets.inc — docs/066 hand ports under oracle_hand.c.
+/* race_hand_targets.inc — references/race-rules.md hand ports under oracle_hand.c.
  * Each run_* wrapper takes the o32 integer args of the case line (pointer
  * args are N64 addresses into the mirror) and returns v0. */
 s32 race_branch_remap(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed);
@@ -46,7 +46,7 @@ static u32 run_countdown(const u32 *a) { (void)a; race_countdown(); return 0; }
 static u32 run_go_reset(const u32 *a) { (void)a; race_go_reset(); return 0; }
 static u32 run_time_limit(const u32 *a) { (void)a; f32 f = race_time_limit(); u32 w; memcpy(&w, &f, 4); return w; }
 
-/* race.c 0x800ECC18 (docs/043 / docs/066 sec. 13): the distance update with its
+/* race.c 0x800ECC18: the distance update with its
  * branch path (0x800D3430 call modelled at the ROM's frame) */
 void race_distance_update(void);
 static u32 run_distance_update(const u32 *a) { (void)a; race_distance_update(); return 0; }

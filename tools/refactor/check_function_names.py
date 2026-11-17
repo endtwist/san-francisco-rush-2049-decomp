@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate tools/refactor/function_names.tsv (docs/132).
+"""check_function_names.py TABLE.tsv: validate a function rename table (the input of apply_names.py).
 
 Checks: header and columns; every row is a live function of tools/coverage/data/levels.tsv (image, addr); one row
 per function; proposed names are C identifiers with no address in them; no two functions get the same name; no
@@ -14,7 +14,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TSV = os.path.join(ROOT, 'tools/refactor/function_names.tsv')
+TSV = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else sys.exit('usage: check_function_names.py TABLE.tsv')
 DATA = os.path.join(ROOT, 'tools/coverage/data')
 COLS = ['image', 'addr', 'current', 'proposed', 'source', 'confidence', 'kind', 'summary', 'evidence']
 

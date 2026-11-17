@@ -1,4 +1,4 @@
-# harvest10 walls (docs/080 sec 6), round 2: 1P STUNT on venue 16 (stunt arena 3). ALL TRACKS cheat first (locked on a fresh
+# harvest10 walls, round 2: 1P STUNT on venue 16 (stunt arena 3). ALL TRACKS cheat first (locked on a fresh
 # profile); venue verified in the start dump (s8 0x8014978C). Inputs only, no pokes.
 #env M64COV_PADS=1:mem,0:none,0:none,0:none
 @include walls_inc_alltracks_main.inc

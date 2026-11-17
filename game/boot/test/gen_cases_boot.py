@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen_cases_boot.py — writes test/cases_boot.txt for oracle_boot (docs/072).
+"""gen_cases_boot.py — writes test/cases_boot.txt for oracle_boot.
 
 Real emulator states (dumps/m64ctl: front end a1/c1/fr_900/menu_dl_main/
 rdram_carselect/s_before; race rdram_race/rdram_race3/ai_live/rdram_T4) plus
@@ -148,7 +148,7 @@ for dm in ALL:
 for st, prev, run, first in itertools.product((0x2, 0x200000, 0x400000, 0x40000, 0x80000000, 0x1), (None, 'same'), (0, 1), (0, 1)):
     pk = [(0x801174B4, 4, st), (0x801174B8, 4, st if prev else st ^ 0x10), (0x801170FC, 4, run), (0x801146EC, 1, first), (0x8002EB70, 2, 0)]
     case('game_loop', 'rdram_race', pokes=pk, stubs=GL, note='state %X prev %s run %d first %d' % (st, prev, run, first))
-# docs/072 audit: the per-pass input latch 0x80149438 is zero in every dump -> make it stale
+# references/boot-and-threads.md audit: the per-pass input latch 0x80149438 is zero in every dump -> make it stale
 for st, prev in [(0x10, 0x20), (0x200000, 0x10), (0x2, 0x4)]:
     pk = [(0x801174B4, 4, st), (0x801174B8, 4, prev), (0x80149438, 4, 0x5A5A5A5A), (0x801497C8, 4, 0x13572468), (0x801497F4, 4, 0x01010101),
           (0x8002EB70, 2, 0)]
@@ -169,7 +169,7 @@ case('lock_give', 'c1', pokes=[(0x8002F190 + 8, 4, 0)], note='ROM osSendMesg on 
 case('lock_init', 'c1', stubs=[SEND])
 case('lock_init', 'c1', note='ROM osSendMesg on the new lock')
 
-# ---- the decompressor wrappers 0x80002660 / 0x800026C0 (batch 13, docs/096): lock_take (blocking) -> decoder
+# ---- the decompressor wrappers 0x80002660 / 0x800026C0 (batch 13): lock_take (blocking) -> decoder
 # endpoint -> lock_give, the decoder's return; or 0 when the lock is not taken. Lock and decoder stubbed and logged.
 for dm in ('c1', 'a1', 'rdram_race'):
     for took in (1, 0):
@@ -181,7 +181,7 @@ for dm in ('c1', 'a1', 'rdram_race'):
     case('lzss_wrap', dm, [0x00ABC000, 0x80300000], stubs=['80002598:2/1', '80004AFC:77/2', '8000262C'], note='lock_take returns 2 (non-zero)')
     case('inflate_wrap', dm, [0x00B0CB10, 0x80086A50, 0], stubs=['80002598:FFFFFFFF/1', '80006814:55/3', '8000262C'], note='lock_take returns -1 (non-zero)')
 
-# ---- osAiSetNextBuffer 0x8000BE70 (batch 13, docs/096 sec. 3): the audio lane's hand port. hdwrBugFlag u8 0x8002C3C0
+# ---- osAiSetNextBuffer 0x8000BE70 (batch 13): the audio lane's hand port. hdwrBugFlag u8 0x8002C3C0
 # (set -> the DMA start is vaddr - 0x2000; new value: (vaddr + len) & 0x1FFF == 0); AI_DRAM_ADDR / AI_LEN are MMIO
 # (not RDRAM) on the ROM side, host variables on the port side. __osAiDeviceBusy reads AI_STATUS (MMIO, 0 in mipsi).
 for dm in ('c1', 'rdram_race', 'a1'):
@@ -211,7 +211,7 @@ for st_err, pad_err, conn in itertools.product((0, 8), (0, 8), (0, 1)):
                           (0x80037AA2, 1, 0x04 | (0x80 if pad_err else 0)), (0x80037AA4, 4, 0x9030057F)]
     case('pad_read', 'c1', pokes=pk, stubs=[SEND, '800097D0:0', '800E7134'], note='status err %X pad err %X connected %d' % (st_err, pad_err, conn))
 
-# docs/072 audit: four distinct controllers (the per-controller strides), stale record words
+# references/boot-and-threads.md audit: four distinct controllers (the per-controller strides), stale record words
 # (+4 buttons, +10..13), a status error on a pad whose data is fine (its stick is zeroed), a
 # status errno with only bit 0 set (the & 8 test)
 def pads(errs, sterr, stale=True):
@@ -249,7 +249,7 @@ for dm in ['c1', 'rdram_race']:
     for f in ('40400000', '3F000000', 'C0000000'):
         case('deadline_set', dm, ['f:' + f], note='seconds %s' % f)
         case('deadline_add', dm, ['f:' + f], note='seconds %s' % f)
-    # batch 13 (docs/096): designed clock state (now 0x8002EB64, fields/s 0x8002AFB4, stale deadline / start)
+    # batch 13: designed clock state (now 0x8002EB64, fields/s 0x8002AFB4, stale deadline / start)
     for now, fps in ((0x1234, '42700000'), (0x7FFF0000, '42480000')):
         pk = [(0x8002EB64, 4, now), (0x8002AFB4, 4, int(fps, 16)), (0x8002EB9C, 4, 0x0BADF00D), (0x8002EBA0, 4, 0x0BADBEEF), (0x8002AFB0, 4, 0)]
         case('deadline_set', dm, ['f:40A00000'], pokes=pk, note='now %X fields/s %s' % (now, fps))
@@ -369,7 +369,7 @@ for gfl, gst, av in [(0, 0, 3), (3, 0x21, 3), (3, 0, 3), (6, 1, 1), (2, 2, 2)]:
     case('schedule', 'c1', [SC, SPP, DPP, av], pokes=pk, stubs=['80007790:1', '800077D0:1'], note='gfx list of 2, flags %X state %X avail %d' % (gfl, gst, av))
 case('vi_mode_tick', 'c1', pokes=[(0x8002B010, 2, 1), (0x8002B014, 4, 0x807F0B00), (0x807F0B2C, 4, 0x1234), (0x807F0B04, 4, 0x3000), (0x8002EBFC, 4, 0x8002B1B0)],
      note='new mode with another hsync')
-# batch 13 (docs/096 sec. 2): the three VI calls stubbed and logged with their argument (osViBlack(0) on an
+# batch 13: the three VI calls stubbed and logged with their argument (osViBlack(0) on an
 # unblanked VI and osViSetSpecialFeatures leave no RDRAM difference when they really run), the hsync compare
 # masked to 16 bits (equal low half / different bit 16), the two mode pointers' +0x2C (not -0x2C), and a
 # countdown whose low byte is 0 (the s16 at 0x8002B010, not the bytes from 0x8002B011)
@@ -498,7 +498,7 @@ for btn, row, conf, quit_, entered, npl, cnt in [
 case('fe_menu', 'c1', pokes=[(0x801174BC, 4, 1), (0x801174B4, 4, 0x10), (0x8015694C, 4, 0), (0x803B6A68, 4, 9), (0x803B65E4 + 9, 1, 0),
                              (0x803B65E4, 1, 0), (0x803B65E5, 1, 1), (0x803B65DC, 1, 1)], stubs=MS, note='row 9 disabled -> wraps to 1')
 
-# rows 6 / 7 confirmed (docs/072 audit): row 6 needs 0x801164A1, row 7 needs 0x80156944 & 0x100
+# rows 6 / 7 confirmed (references/boot-and-threads.md audit): row 6 needs 0x801164A1, row 7 needs 0x80156944 & 0x100
 for row, en6, held in [(6, 1, 0), (7, 0, 0x100), (6, 1, 0x100), (7, 1, 0x100)]:
     pk = [(0x801174BC, 4, 1), (0x801174B4, 4, 0x10), (0x8015694C, 4, 0), (0x803B6A68, 4, row), (0x803B6A70, 4, 1), (0x80157244, 1, 0),
           (0x803B65DC, 1, 1), (0x8014A108, 2, 1), (0x803B65E0, 4, 0x77), (0x801164A1, 1, en6), (0x80156944, 4, held)]
@@ -1066,7 +1066,7 @@ for p_ in (0, 1):
     case('fe_pl_choose', 'fr_1200', [p_], pokes=chpk(p=p_, row=0, inp=1) + [(0x8014A118 + 0x4C * p_ + 0x48, 4, 0x807F0E00)], stubs=chst(),
          note='p %d A on 0, stale car' % p_)
     case('fe_pl_choose', 'fr_1200', [p_], pokes=chpk(p=p_, row=12, inp=2) + [(0x803BADC8 + p_, 1, 7)], stubs=chst(), note='p %d row 12 B, stale 0x803BADC8' % p_)
-# ---- batch 15 (docs/106 sec. 4): the thread bodies and the boot spine ---------------------------------------
+# ---- batch 15: the thread bodies and the boot spine ---------------------------------------
 # They never return: each case ends at stop=ADDR:N (both sides halt at the N-th arrival at ADDR; the 8 MB and the
 # call log are compared there). Message queues get real messages and the ROM osRecvMesg runs (as pad_read);
 # the halt comes before a receive on an empty queue would block. Fake message targets / buffers: 0x807F2000..
@@ -1150,7 +1150,7 @@ for dm in THD:
     case('th_sc_main', dm, [SC], pokes=mq(SCQ, [0x29D], 0x807F2500) + [(SC + 0x260, 4, 0)], stubs=SCM_ST, stop=RECV_ + ':2/3',
          note='pre-NMI, no client')
 
-# batch 15 final lane F (docs/116): 0x803968C0 fe_players_name (player in s3), the players-screen name entry, on the
+# batch 15 final lane F: 0x803968C0 fe_players_name (player in s3), the players-screen name entry, on the
 # three real players-screen dumps with the player's pad / pad status, edge word (+0xC), button word (+4), cursor
 # (0x803BACD0[p]), name length (0x803BACD8[p]) and name (0x803BAC98 + 13 p) designed. Callees stubbed with their
 # arguments logged as the fe_pl_choose lines do (sounds, 0x80394B00 (s0, s1), 0x80394564 (a1), the pad scan
@@ -1187,7 +1187,7 @@ for p in (0, 1):
                  note='fF: p %d END len %d obj %X players %d subs %s' % (p, ln, v, n, subs))
     case('fe_pl_name', 'fr_1200', [p], pokes=nmpk(p=p, inp=1, cur=7, ln=3, nm=b'ABC'), stubs=nmst(), note='fF: p %d button 1 (to END)' % p)
 
-# batch 15 final lane F (docs/116): 0x80395E8C fe_players_car (player in s0), sub-state 4 (the car choice of the pad):
+# batch 15 final lane F: 0x80395E8C fe_players_car (player in s0), sub-state 4 (the car choice of the pad):
 # the designed car-object list of the fe_pl_choose lines (clist: objects of pads ids), the row 0x803BADC8[p], the
 # enable bytes 0x803BAD00 + 14 p, the chosen object 0x803BAC80[p], the dialog / pending / answer flags
 # 0x803BADD4 / CC / D0[p], buttons (+4) and edges (+0xC); 0x80395E24 (taken) and the string copy run as ROM code,
@@ -1273,7 +1273,7 @@ for p in (0, 1):
         cc_('edge %X row 4, empty list' % ev, ev=ev, row=4, sel=0, ids=())
         cc_('edge %X row 6, every row disabled but 6' % ev, ev=ev, row=6, en=(0,) * 6 + (1,) + (0,) * 7, sel=3)
 
-# batch 13 (docs/096 sec. 2): docs/056 V2 needs contexts from >= 2 distinct dumps. The targets whose
+# batch 13:  V2 needs contexts from >= 2 distinct dumps. The targets whose
 # cases all used one dump get every case replayed on a second real dump (same pokes / args / stubs: the
 # designed state lives in the poked words, the rest of RDRAM is the second dump's).
 SECOND = {'c1': 'a1', 'fr_1200': 'menu_dl_p1', 'fx:mode': 'fx:players'}
@@ -1291,5 +1291,5 @@ for l in list(out):
             if dm_ == d(k_):
                 body_, _, note_ = l.partition('  # ')
                 out.append(body_.replace(dm_, d(v_), 1) + '  # ' + (note_ + ', ' if note_ else '') + 'second dump %s (batch 13)' % v_)
-print('# generated by game/boot/test/gen_cases_boot.py (docs/072) — do not edit')
+print('# generated by game/boot/test/gen_cases_boot.py — do not edit')
 print('\n'.join(out))

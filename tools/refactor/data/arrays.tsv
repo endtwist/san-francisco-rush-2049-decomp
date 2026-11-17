@@ -1,4 +1,4 @@
-# tools/refactor/data/arrays.tsv -- curated arrays of records for the state map (docs/130 sec. 3).
+# tools/refactor/data/arrays.tsv -- curated arrays of records for the state map.
 # Only arrays whose base, stride and role our own code or docs already establish. Everything else
 # is grouped automatically by statemap.py (arr_<base>).
 #   base        record 0 address        stride   record size
@@ -8,17 +8,17 @@
 #   name_source rushtherock <file> | ours <file> | docs
 #   evidence    defines / docs that establish it
 base	stride	count	path	struct	name_source	evidence
-0x8014A250	0x808	8	cars	Car	ours game/race/race.h	RACE_CAR_BASE/RACE_CAR_STRIDE, IN_A_CARS (input.h), G_CARS; docs/021, docs/022 (struct map), docs/043; races run with up to 8 cars (docs/041)
-0x80152818	0x3B8		game_car	CarData	rushtherock game/globals.h (game_car[NCARS])	IN_A_GAME_CAR "game_car[]" (input.h), RACE_REC_BASE "per-player race record" (race.h), PREC/FC_RECS; place/place_locked/distance at the race.h REC_* offsets do what the arcade CAR_DATA fields do (docs/043)
-0x8014A118	0x4C		players	PlayerRec	ours game/input/input.h	IN_A_REC "PlayerRec[]", G_PLAYERS "player structs, +0 car index" (sim_step.c); docs/049
-0x80156CF0	0x10	4	pads	PadState	ours game/input/input.h	IN_A_PAD "PadState[4], stride 0x10", DM_PADS; docs/049
-0x80144030	0x304	4	paks	PakState	ours game/modes/pak.h	PAK_STATE_BASE/PAK_STATE_STRIDE; docs/088 (4 controller ports), docs/111
-0x80150B70	0x98		views	View	ours game/race/player_update.c	G_VIEWS "stride 0x98", VIEW "viewports, 0x98 each" (fe10_cardraw.c); also named G_MARKERS, A_CAMS, TRK_CAMERAS, SCRN/CAM elsewhere (name conflict, see docs/130)
-0x8012E700	0x44		models	ModelRec	ours game/race/player_update.c	G_MODELS "model records, stride 0x44" (crash_effect.c); OBJTAB; docs/088 (model_find_by_id, stride 68)
-0x801569B8	0x7C		stunt_tricks	StuntTrick	ours game/race/stunt_frame.c	G_TRICK "stride 0x7C", STUNT_DET_BASE (modes/stunt.h); docs/048
-0x80152038	0x78		stunt_scores	StuntScore	ours game/race/stunt_frame.c	G_SCORE "stride 0x78", STUNT_REC_BASE; docs/088 (0x78-byte per-player stunt counters)
-0x80151CF4	0x50		checkpoints	Checkpoint	ours game/race/race.h	RACE_CP_TABLE "checkpoint entries (0x50 stride)", CP_* offsets; header RACE_CP_HDR 0x80151CE8; docs/043
+0x8014A250	0x808	8	cars	Car	ours game/race/race.h	RACE_CAR_BASE/RACE_CAR_STRIDE, IN_A_CARS (input.h), G_CARS; references/car-physics.md, references/car-physics.md (struct map), references/race-rules.md; races run with up to 8 cars
+0x80152818	0x3B8		game_car	CarData	rushtherock game/globals.h (game_car[NCARS])	IN_A_GAME_CAR "game_car[]" (input.h), RACE_REC_BASE "per-player race record" (race.h), PREC/FC_RECS; place/place_locked/distance at the race.h REC_* offsets do what the arcade CAR_DATA fields do
+0x8014A118	0x4C		players	PlayerRec	ours game/input/input.h	IN_A_REC "PlayerRec[]", G_PLAYERS "player structs, +0 car index" (sim_step.c); references/hud-and-minimap.md
+0x80156CF0	0x10	4	pads	PadState	ours game/input/input.h	IN_A_PAD "PadState[4], stride 0x10", DM_PADS; references/hud-and-minimap.md
+0x80144030	0x304	4	paks	PakState	ours game/modes/pak.h	PAK_STATE_BASE/PAK_STATE_STRIDE;  (4 controller ports), references/controller-pak-and-saves.md
+0x80150B70	0x98		views	View	ours game/race/player_update.c	G_VIEWS "stride 0x98", VIEW "viewports, 0x98 each" (fe10_cardraw.c); also named G_MARKERS, A_CAMS, TRK_CAMERAS, SCRN/CAM elsewhere (name conflict, see )
+0x8012E700	0x44		models	ModelRec	ours game/race/player_update.c	G_MODELS "model records, stride 0x44" (crash_effect.c); OBJTAB;  (model_find_by_id, stride 68)
+0x801569B8	0x7C		stunt_tricks	StuntTrick	ours game/race/stunt_frame.c	G_TRICK "stride 0x7C", STUNT_DET_BASE (modes/stunt.h); references/stunt-mode-and-ghosts.md
+0x80152038	0x78		stunt_scores	StuntScore	ours game/race/stunt_frame.c	G_SCORE "stride 0x78", STUNT_REC_BASE;  (0x78-byte per-player stunt counters)
+0x80151CF4	0x50		checkpoints	Checkpoint	ours game/race/race.h	RACE_CP_TABLE "checkpoint entries (0x50 stride)", CP_* offsets; header RACE_CP_HDR 0x80151CE8; references/race-rules.md
 0x80153E88	0x8		slots	SlotStatus	ours game/race/race.h	RACE_SLOT_STATUS "8-byte per-slot records, +7 = kind", G_SLOTS (race_init.c, race_frame.c)
-0x80150DD8	0x13		unlocks	UnlockRec	ours game/unlocks/unlocks.h	UNL_TRACKS "u8[p][19]"; docs/054
-0x80117530	0x30		object_models	ObjectModel	ours game/objects/objects.h	OBJ_G_MODEL_TBL "0x30-byte model records"; docs/045
+0x80150DD8	0x13		unlocks	UnlockRec	ours game/unlocks/unlocks.h	UNL_TRACKS "u8[p][19]"; references/unlocks-and-cheats.md
+0x80117530	0x30		object_models	ObjectModel	ours game/objects/objects.h	OBJ_G_MODEL_TBL "0x30-byte model records"; references/tracks-and-roads.md
 0x8012E5E8	0x8		routes	Route	ours game/race/respawn.c	G_ROUTES "AI routes: u16 count, u32 points (8-byte)", PATHS/AI_PATHS (ai/)

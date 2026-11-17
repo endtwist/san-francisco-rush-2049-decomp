@@ -1,4 +1,4 @@
-/* covinput: fake N64 input plugin for the cov10 reach map (docs/079).
+/* covinput: fake N64 input plugin for the cov10 reach map.
  * The frontend (m64cov) writes the pad words straight into covin_pad[] (dlsym on this
  * plugin's handle) at frame boundaries, so input is frame-exact and deterministic.
  * covin_pad[p]: bits 0-15 buttons (mupen BUTTONS layout: R_DPAD 0x1 L_DPAD 0x2 D_DPAD 0x4
@@ -6,7 +6,7 @@
  * R 0x1000 L 0x2000), bits 16-23 stick X (s8), bits 24-31 stick Y (s8).
  * covin_present[p] / covin_pak[p] (PLUGIN_NONE 1, MEMPAK 2, RUMBLE_PAK 3) are read once at
  * InitiateControllers; the frontend fills them from M64COV_PADS before attaching.
- * Hot-plug (batch 12, docs/085): covin_set_pak(p, type) / covin_set_present(p, on) write the core's
+ * Hot-plug (batch 12): covin_set_pak(p, type) / covin_set_present(p, on) write the core's
  * CONTROL array (the pointer InitiateControllers received). The core's input backend
  * (plugins_compat/input_plugin_compat.c) sees a changed Controls[p].Plugin at its next poll,
  * disconnects the pak at once and connects the new one PAK_SWITCH_DELAY (20) polls later: the

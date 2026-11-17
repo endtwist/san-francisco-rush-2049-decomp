@@ -67,7 +67,7 @@ def main():
     for f in table.values():
         f['subsystem'] = subsys.get(f['addr'], 'unknown')
     out = {k: {kk: vv for kk, vv in v.items() if kk != 'words'} for k, v in sorted(table.items())}
-    # evidence names (tools/port/data/names.tsv, docs/059 sec. 14): the key stays the decomp
+    # evidence names (tools/port/data/names.tsv): the key stays the decomp
     # symbol (port.py resolves symbols through this table); `name` = the registry name
     sys.path.insert(0, HERE)
     import names as N

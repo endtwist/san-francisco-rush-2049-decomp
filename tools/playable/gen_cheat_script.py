@@ -2,7 +2,7 @@
 """gen_cheat_script.py ITEM[,ITEM..] MODE_DOWNS [--codes DUMP] — a tools/playable script that enters the
 CHEATS-menu code on the main menu, switches the given CHEATS items ON (14 ALL CARS, 15 ALL TRACKS) and
 then goes PLAYERS -> SELECT MODE (D-down x MODE_DOWNS) -> SELECT TRACK (A) -> car select (A) -> race (A),
-with controller input only (docs/076 sec. 8). The same path as the emulator captures
+with controller input only. The same path as the emulator captures
 (tools/gate/emu/capture_load10.py); the code steps are the CHEATS screen's own code records (ovl_a data
 0x803B3460, 0xA4 bytes each: +0 count, +4 held words, +0x54 pressed words, game button bits) read from a
 main-menu RDRAM dump (default dumps/load10/emu/menu.bin.gz). Game bits -> controller bits through the

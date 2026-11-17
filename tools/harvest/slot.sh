@@ -1,6 +1,6 @@
 #!/bin/sh
 # tools/harvest/slot.sh CMD [ARG...] — run CMD in one of HARVEST_SLOTS (default 4) machine-wide
-# heavy-job slots (docs/080). A slot is a directory lock /tmp/harvest-slots/<i> (mkdir is atomic)
+# heavy-job slots. A slot is a directory lock /tmp/harvest-slots/<i> (mkdir is atomic)
 # holding the owner's pid; a lock whose pid is gone is reclaimed. Every harvest shard takes a slot
 # per emulator session and per oracle run, so 4 shards in parallel never run more than
 # HARVEST_SLOTS heavy jobs together (the machine is shared with other lanes).

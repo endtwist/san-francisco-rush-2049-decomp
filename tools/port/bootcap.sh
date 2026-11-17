@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools/port/bootcap.sh — build tools/port/bootcap.c with tools/playable/run's source list and
-# run it: captures of the booted game + the ports it reaches (docs/059 sec. 14).
+# run it: captures of the booted game + the ports it reaches.
 #   tools/port/bootcap.sh SCRIPT_NAME FIELDS AT_LIST OUTDIR      (SCRIPT_NAME of tools/playable/scripts)
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"; GC="$ROOT/game"

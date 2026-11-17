@@ -1,9 +1,9 @@
 /* game/physics/test/oracle_physai.c — ROM-vs-C differential oracle for the
- * physai hand ports (docs/067): physics pipeline phases A-G, their callees,
+ * physai hand ports: physics pipeline phases A-G, their callees,
  * and the AI driver / path search, all on the RDRAM mirror.
  *
- * Method = game/race/test/oracle_hand.c (docs/064) = the shared driver
- * game/runtime/oracle.c (docs/059), reduced to what these need, plus
+ * Method = game/race/test/oracle_hand.c = the shared driver
+ * game/runtime/oracle.c, reduced to what these need, plus
  * entry captures and argument words:
  *   - one memory: gc_rdram == mipsi_mem, pp_scratch right above it;
  *   - state = a real emulator RDRAM dump (dumps/), optionally perturbed
@@ -17,7 +17,7 @@
  *   - compared: all 8 MB of RDRAM, the caller's stack frames (scratch from
  *     the call's sp up to the stack top: stack-local outputs of captured
  *     calls) and the return value (v0, or f0 for float functions);
- *   - VALIDATED needs ROM-written bytes in some differential (docs/059 sec. 2)
+ *   - VALIDATED needs ROM-written bytes in some differential
  *     or (store/call-free leaf with a float/int return) a varying return;
  *   - ROM branch-outcome coverage of the target's own range, REF runs only.
  *
@@ -40,7 +40,7 @@
  *                  (e.g. a field of the face 0x800C5644 is called with)
  *   abits=N+O:S:AND:OR,.. v = (v & AND) | OR on the S-byte value there
  *   preg=rN:H,..   parent registers before the capture run (IPA, e.g. s4:2)
- *   xfail=TAG      expected disagreement (not evidence), see docs/059 sec. 8
+ *   xfail=TAG      expected disagreement (not evidence), see 
  * Usage: oracle_physai CASEFILE [-f NAME] [-v] [-c covreport] [-D] [-m ipa_maps]
  *   -m: IPA argument maps of ROM callees (game/tests/oracle/test/capture_maps.txt)
  * Exit 1 on any FAIL. */

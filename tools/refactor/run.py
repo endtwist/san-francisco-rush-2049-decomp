@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/refactor/run.py -- run rush-rewrite over a tree (or some files) in parallel (docs/131).
+"""tools/refactor/run.py -- run rush-rewrite over a tree (or some files) in parallel.
 
   run.py --tree DIR/game [--passes stmtexpr,casts,parens,hexfloat] [--rename map.tsv]
          [-j N] [--out DIR] [FILE ...]
@@ -19,7 +19,7 @@ changed file is compiled from both trees with its production command
 smaller pass sets, largest first, in a fixed order (all subsets of the pass
 list, by size, then in pass-list order); the first set that compiles to an
 identical object is kept, and if none does the file is restored. Phase 1's
-rule (docs/121 sec. 5): a change that does not keep the object code is
+rule: a change that does not keep the object code is
 moved to a later phase.
 Determinism: files are independent; the report and manifest are sorted by path,
 so the outputs do not depend on -j or scheduling.

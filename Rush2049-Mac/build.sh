@@ -36,7 +36,7 @@ echo -e "${GREEN}✓${NC} Xcode SDK found: $(xcrun --show-sdk-path)"
 # Navigate to project directory
 cd "$(dirname "$0")"
 
-# the game code (../game, compiled in place; docs/061 sec 2)
+# the game code (../game, compiled in place; )
 echo ""
 echo "Building gamecore -> .gamecore/libgamecore_app.a ..."
 ./scripts/build_gamecore.sh
@@ -58,7 +58,7 @@ fi
 echo ""
 echo -e "${GREEN}Build complete!${NC}"
 echo ""
-echo "To run the game (docs/061-app-integration.md):"
+echo "To run the game:"
 echo "  swift run            # menus"
 echo "  RUSH_VENUE=track2 swift run   # straight into a venue"
 echo "Tests: swift test ; RUSH_SELFTEST=physics .build/debug/Rush2049"

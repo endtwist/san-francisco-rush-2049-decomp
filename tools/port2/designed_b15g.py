@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/port2/designed_b15g.py — designed oracle lines (batch 15 lane G) for four game
-functions that no recorded session ever enters (docs/083):
+functions that no recorded session ever enters:
 
   AdjustSpeed 0x800A2680 (pak delete-file handler)      -> game/tests/oracle_vehicle/test/cases_designed.txt
   drone_set_catchup 0x800A2990 (pak read-file handler)  -> game/tests/oracle_vehicle/test/cases_designed.txt

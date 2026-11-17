@@ -1,5 +1,5 @@
 #!/opt/homebrew/bin/python3.13
-"""Stunt arena / obstacle course content validation (docs/053). Run via test.sh.
+"""Stunt arena / obstacle course content validation. Run via test.sh.
 
 Self-contained checks always run (synthetic GBI streams, exported files,
 GLB decode, render-vs-emulator pixel diff from the stored validation frame +
@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image
 import importlib.util
 import f3dex2, glb, gamecam, render, glb_readback
-# docs/062: the exports come from the SHARED tools/content pipeline (dlwalk +
+# references/display-lists-and-textures.md: the exports come from the SHARED tools/content pipeline (dlwalk +
 # rdp TMEM model); lib/ still provides render/gamecam/glb_readback and the
 # legacy f3dex2 walker used by t_gbi.
 CONTENT = os.path.abspath(os.path.join(HERE, '..', 'content'))
@@ -29,7 +29,7 @@ def _shared(name):
     return m
 
 
-glb = _shared('glb')                      # docs/062 sec. 7: the shared writer (materials)
+glb = _shared('glb')                      # references/display-lists-and-textures.md: the shared writer (materials)
 sys.modules['glb'] = glb
 track_mesh = _shared('track_mesh')
 rice_compare = _shared('rice_compare')
@@ -123,7 +123,7 @@ def t_gbi():
 
 
 def t_shade():
-    """docs/062: a triangle is untextured (SHADE) when G_TEXTURE is off or the
+    """references/display-lists-and-textures.md: a triangle is untextured (SHADE) when G_TEXTURE is off or the
     combiner reads no texel -- decided from the RDP state (dlwalk), not from
     a stream prefix pattern."""
     SHADE_COMBINE = (0xFCFFFFFF, 0xFFFE7C38)
@@ -251,7 +251,7 @@ def t_glb():
 _vs = importlib.util.spec_from_file_location('stunt_validate_render', os.path.join(HERE, 'validate_render.py'))
 VR = importlib.util.module_from_spec(_vs)
 _vs.loader.exec_module(VR)
-# Floors for the render-vs-emulator pixel diff (measured 2026-11-07, docs/053)
+# Floors for the render-vs-emulator pixel diff (measured 2026-11-07, references/tracks-and-roads.md)
 MAX_MAE = 16.0
 MIN_P32 = 0.75
 

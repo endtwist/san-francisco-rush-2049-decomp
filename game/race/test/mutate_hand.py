@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mutate_hand.py SRC.c CASES [--target NAME] [--max N] [--jobs J] [--funcs F1,F2]
 
-Mutation check of a racebattle hand port against oracle_hand (docs/064):
+Mutation check of a racebattle hand port against oracle_hand:
 every mutant of SRC.c (one operator at one site, sites in the code body only,
 comments and the #define block excluded) is compiled into a private
 oracle_hand and run over CASES; killed = the oracle FAILs (or crashes /
@@ -9,7 +9,7 @@ times out). A mutant whose object code is identical to the original's is
 EQUIVALENT and not counted. Prints the kill rate and every survivor.
 
 --funcs restricts the mutation sites to the bodies of the named C functions
-(race.c: only race_distance_update is under oracle_hand; docs/066 sec. 13).
+(race.c: only race_distance_update is under oracle_hand; references/race-rules.md).
 
 Env: GC_BUILD_DIR (scratch, default /tmp/racebattle-build), DUMPS."""
 import argparse, concurrent.futures as cf, hashlib, os, re, subprocess, sys
@@ -35,7 +35,7 @@ def incs():
 
 def others(src):
     rt = GC + "/runtime/"
-    # every race hand port with a Target row (docs/064, docs/066)
+    # every race hand port with a Target row
     hand = [GC + "/race/" + f for f in ("race.c", "sim_step.c", "branch.c", "replay.c", "respawn.c", "race_modes.c", "race_frame.c", "player_update.c", "race_init.c", "stunt_frame.c", "drone_catchup.c", "race_state.c", "race_countdown.c")]
     hand = [h for h in hand if os.path.exists(h) and os.path.abspath(h) != os.path.abspath(src)]
     return [HERE + "/oracle_hand.c", rt + "pp_registry.c", rt + "pp_fallback_rom.c", rt + "mipsi.c",
@@ -53,7 +53,7 @@ def mutants(lines):
         # shadow-stack layout lines (PP_FRAME size, local out-slot offsets)
         # carry the marker /* frame */: the slots live in the scratch area,
         # which is not game memory, so moving them is not a behaviour
-        # change (docs/066 sec. 6). Such lines get no mutants.
+        # change. Such lines get no mutants.
         if "/* frame */" in l:
             continue
         code = l.split("/*")[0].split("//")[0]

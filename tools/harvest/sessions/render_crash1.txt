@@ -1,4 +1,4 @@
-# render shard (docs/080 sec 6): 1P SINGLE RACE TRACK 1, repeated wall wrecks both sides (explosion objects,
+# render shard: 1P SINGLE RACE TRACK 1, repeated wall wrecks both sides (explosion objects,
 # fire / smoke / debris particles, skid + spark effects, wreck camera, respawn), autopilot between, pause, QUIT
 #env M64COV_PADS=1:mem,0:none,0:none,0:none
 @include _to_mode1p.inc

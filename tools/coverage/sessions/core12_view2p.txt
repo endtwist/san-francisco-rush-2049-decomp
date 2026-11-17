@@ -1,4 +1,4 @@
-# core12 (batch 12, docs/088): 2P SINGLE RACE split screen TRACK 1, both players press the C buttons / R / L
+# core12 (batch 12): 2P SINGLE RACE split screen TRACK 1, both players press the C buttons / R / L
 # while racing (per-viewport cameras). Inputs only, no pokes. Menu path as race2p.txt.
 #env M64COV_PADS=1:mem,1:mem,0:none,0:none
 waitstate 8 3000

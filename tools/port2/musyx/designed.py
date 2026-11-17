@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/port2/musyx/designed.py — designed perturbation cases (docs/056 sec. 9: V3 for
+"""tools/port2/musyx/designed.py — designed perturbation cases (: V3 for
 paths no captured state reaches) for the MusyX engine residue, on REAL dumps.
 
 Every line is a `direct` differential of the function on a real RDRAM dump with a
@@ -183,7 +183,7 @@ def handler_cases(dump, lines, nvoice):
 
 
 # GSM 06.10 decoder (func_80026360 LAR decode + short-term synthesis, func_80026558 frame decode):
-# speech is never played in the captured flows (docs/046 sec. 6), so the decoder state and the
+# speech is never played in the captured flows, so the decoder state and the
 # coded parameters are designed values written into an RDRAM area of the real dump.
 GSM_ST, GSM_IN, GSM_OUT = 0x80700000, 0x80700400, 0x80700800
 
@@ -449,7 +449,7 @@ def main():
             emitter_cases(p, lines, range(k * 3, k * 3 + 3))
             alloc_cases(p, lines, k < 2)
             cache_cases(p, lines, 4 if k < 2 else 2)
-            # the audio-frame path of the native run (docs/063 sec. 8; designed_audio.py);
+            # the audio-frame path of the native run (references/audio-musyx.md; designed_audio.py);
             # the stunt dump's frame callback context-switches in every variant (skipped)
             d = load(p)
             if 'stunt1' not in p:
@@ -466,9 +466,9 @@ def main():
         d = load(p)
         DA.audio_cases(p, ph(p), d, lines, False)
         DA.frame_capture_cases(ph(p), d, lines)
-    # song captures (tools/audio/rec/run.sh from other lanes' savestates; docs/063 sec. 9):
+    # song captures (tools/audio/rec/run.sh from other lanes' savestates; references/audio-musyx.md):
     # races with songs 0 / 1 / 2 / 4, stunt (song 8), battle, the jukebox (every song id), the
-    # stunt round's end (results screen, song 5; docs/063 sec. 15); real frame-callback contexts
+    # stunt round's end (results screen, song 5; references/audio-musyx.md); real frame-callback contexts
     for p in sorted(glob.glob(os.path.join(ROOT, 'dumps/musyx/songs/*/rdram_f*.bin.gz'))):
         d = load(p)
         DA.frame_capture_cases(ph(p), d, lines)

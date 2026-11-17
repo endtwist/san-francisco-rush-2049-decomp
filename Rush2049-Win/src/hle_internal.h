@@ -36,7 +36,7 @@ typedef struct {
 } HleDraw;
 
 typedef struct {
-    uint64_t key;           /* docs/062 texture key */
+    uint64_t key;           /* references/display-lists-and-textures.md texture key */
     int w, h, fmt, siz;
     int modeS, modeT;       /* 0 wrap, 1 mirror, 2 clamp */
     int tlut, ok;

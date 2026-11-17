@@ -1,4 +1,4 @@
-# harvest10 walls (docs/080 sec 6): 2P SINGLE RACE split screen, TRACK 1, car-on-car contact.
+# harvest10 walls: 2P SINGLE RACE split screen, TRACK 1, car-on-car contact.
 # At the start both players steer into each other at full gas, then both autopilots with different look-ahead
 # (P2 cuts corners into P1), periodic swerves into the other lane and brake-checks. Inputs only, no pokes.
 #env M64COV_PADS=1:mem,1:mem,0:none,0:none

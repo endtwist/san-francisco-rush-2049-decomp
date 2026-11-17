@@ -1,11 +1,11 @@
-# cleanup lane C1 (docs/122): designed wave-1 lines on real dumps; every edit (patch= / stub= / spin= / os=1) is applied
+# cleanup lane C1: designed wave-1 lines on real dumps; every edit (patch= / stub= / spin= / os=1) is applied
 # identically to the ROM run in mipsi and to the port, and only lines where the ROM runs cleanly are kept.
 #
 # resource_slot_clear 0x800C9334 (a0 in t0: "load resource ID unless a slot already holds it") and
 # resource_slots_clear_multiple 0x800C937C (the same for 54, 58, 59). The dumps hold none of 54 / 58 / 59, so the
 # load path runs: the slot allocation of res_request 0x80097798 is the compared output. The PI DMA is stubbed by the
-# wave-1 OS stub set (os=1, docs/118 sec. 2.3), so the loaded bytes are whatever the buffer held; the two callees that parse
-# them, res_load (inside res_request) and res_slot_activate 0x8009638C, are logging stubs (stub=, docs/119):
+# wave-1 OS stub set (os=1, references/car-physics.md), so the loaded bytes are whatever the buffer held; the two callees that parse
+# them, res_load (inside res_request) and res_slot_activate 0x8009638C, are logging stubs (stub=, references/audio-musyx.md):
 # they are not under test and fault on unloaded data. ID 6 / 63 / 0 are already loaded (0x800C9348 taken: nothing to do; ID 0 sits in slot 0, so the
 # lookup returns 0, which separates `< 0` from `<= 0`).
 direct resource_slot_clear ${ROOT}/game/battle/fixtures/race_t1.bin.gz 54 os=1 stub=80097164/1,8009638C/1  # not loaded: allocate + load

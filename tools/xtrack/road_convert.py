@@ -1,12 +1,12 @@
 #!/opt/homebrew/bin/python3.13
 """Arcade San Francisco Rush 2049 `roaddat.rom` (one collision block) -> N64 road/collision
-resource (the `NNN_road_<LEVEL>.bin` layout, docs/093-n64-road-format.md).
+resource (the `NNN_road_<LEVEL>.bin` layout, references/tracks-and-roads.md).
 
     road_convert.py ROADDAT OUT.bin [--block NAME|INDEX] [--report OUT.json]
 
-Extra, non-original content tooling (docs/094). Every rule below is either a straight
+Extra, non-original content tooling. Every rule below is either a straight
 re-encoding of the arcade data or was measured on arcade TE TRACK1 against the N64 ROM's own
-track1 road resource (docs/093-n64-road-format.md sec. 3). Rules marked SYNTH are synthesized; each says why.
+track1 road resource. Rules marked SYNTH are synthesized; each says why.
 
 Sections written (N64 order: header, segments, quadtree nodes, polys, vertices, movers,
 vertex-index lists, poly lists):
@@ -30,7 +30,7 @@ polys (24 B)        = arcade SURF records:
            0x30 / 0x7F0) have no arcade source; 0 = the most common N64 value (78% on track1).
     frame = T U^T T^T (S16, exact integer re-arrangement of the arcade uvs; the same rule as
     the segments). Arcade vertex k = vertex 0 + uvs @ v_k (tools/arcade/export_gltf.py uses
-    uvs^T @ v_k, which misplaces every non-first vertex: docs/093-n64-road-format.md sec. 3.3).
+    uvs^T @ v_k, which misplaces every non-first vertex: references/tracks-and-roads.md).
     surfaces with < 3 vertices or vertices beyond 30,000 ft are dropped (degenerate, garbage
     uvs; 6 on TRACK1, 0 on the two cut courses); surfaces with > 15
     vertices are split into fans of <= 15 (N64 attr nibble / idx[16] limit). SYNTH, reported.
@@ -83,7 +83,7 @@ def parse_blocks(d):
             pidx = struct.unpack_from('<H', d, vlo + 2 * (vli + 1 + cnt))[0] if fl & 0x1000 else None
             U = np.array(uv, np.float64).reshape(3, 3) / S16ONE
             x0 = V[idx[0]]
-            pts = [x0] + [x0 + U @ V[k] for k in idx[1:]]      # uvs @ v (docs/093-n64-road-format.md sec. 3.3)
+            pts = [x0] + [x0 + U @ V[k] for k in idx[1:]]      # uvs @ v
             surfs.append(dict(flags=fl, snd=snd, cut=cut, uvs=uv, pts=np.array(pts) / UNITS, path=pidx))
         paths = []
         for i in range(pn):

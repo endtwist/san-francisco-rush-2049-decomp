@@ -1,7 +1,7 @@
 /* game/race/test/oracle_hand.c — ROM-vs-C differential oracle for the
- * racebattle hand ports that have no generated port (docs/064).
+ * racebattle hand ports that have no generated port.
  *
- * Same method as the shared driver game/runtime/oracle.c (docs/059),
+ * Same method as the shared driver game/runtime/oracle.c,
  * reduced to what these functions need:
  *   - one memory: gc_rdram == mipsi_mem, pp_scratch right above it;
  *   - REF  = the ROM function in mipsi on the (perturbed) real state;
@@ -10,7 +10,7 @@
  *            so a difference isolates the function under test;
  *   - compare all 8 MB of RDRAM (+ return value); the ROM must have written
  *     > 0 bytes in some differential for the function to count (VALIDATED vs
- *     VACUOUS, docs/059 sec. 2);
+ *     VACUOUS);
  *   - ROM branch-outcome coverage of the function's own range (mipsi_cov),
  *     accumulated over REF runs; unexecuted outcomes listed.
  *
@@ -20,7 +20,7 @@
  *         perturbations), SIZE 1/2/4;
  *   args  o32 integer arguments (a0..a3, then caller stack words sp+16..)
  *         for REF and the same values for CAND; the return value (v0, or
- *         f0 for a float function) is compared too (docs/066).
+ *         f0 for a float function) is compared too.
  * Usage: oracle_hand CASEFILE [-f NAME[,NAME...]] [-v] [-x] [-c covreport]   (-x: stop at the first FAIL)
  * Exit 1 on any FAIL.
  */
@@ -47,12 +47,12 @@ typedef struct {
     int retcmp;                   /* compare v0 (1) or the f32 in f0 (2) */
     /* stats */
     int pass, fail, invalid, writes; long changed;
-    u32 ret0; int nret, rvary;    /* return-value evidence (docs/059 sec. 2) */
+    u32 ret0; int nret, rvary;    /* return-value evidence */
     u8 *cov;
 } Target;
 
 static u32 run_sim_step(const u32 *a) { (void)a; race_sim_step(); return 0; }
-#include "race_hand_targets.inc"     /* docs/066 hand ports: run_* wrappers */
+#include "race_hand_targets.inc"     /* references/race-rules.md hand ports: run_* wrappers */
 
 static Target T[] = {
     { "sim_step", 0x800E6AF8u, 0x538u, run_sim_step, "800E56F8=s4" },
@@ -102,7 +102,7 @@ static int apply_pokes(const char *spec)
 
 static u32 g_args[12]; static int g_nargs;
 
-/* stub=ADDR[:V0][,...] (docs/066): the ROM callee at ADDR is replaced by the
+/* stub=ADDR[:V0][,...]: the ROM callee at ADDR is replaced by the
  * same stub on BOTH sides (REF runs it in mipsi; CAND reaches it through
  * pp_call -> mipsi): it returns at once with v0 = V0. Used for callees that
  * mipsi cannot run (libultra message queues -> eret) so the function under
@@ -152,7 +152,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     mipsi_cov = NULL; mipsi_cov_n = 0;
     if (rr) { t->invalid++; printf("INVALID %s line %d: REF fault %s\n", t->name, lineno, c.fault_msg); return; }
     memcpy(g_ref, mipsi_mem, PP_MEM_SIZE);
-    u32 ref_v0 = t->retcmp == 2 ? c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 (docs/066) */
+    u32 ref_v0 = t->retcmp == 2 ? c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 */
     long changed = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) changed += g_ref[i] != g_snap[i];
 
@@ -297,7 +297,7 @@ int main(int argc, char **argv)
     for (int i = 0; i < NT; i++) {
         Target *t = &T[i];
         if (!selected(only, t->name)) continue;
-        /* docs/059 sec. 2: no ROM writes still counts when the return value
+        /* : no ROM writes still counts when the return value
          * varies across differentials and the ROM code has no non-stack store
          * and no call (a pure function) */
         const char *ev = t->fail ? "FAIL" : !t->pass ? "UNTESTED" : t->writes || (t->rvary && pure_rom(t)) ? "VALIDATED" : "VACUOUS";

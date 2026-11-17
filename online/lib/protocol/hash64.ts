@@ -1,6 +1,6 @@
 /**
  * 64-bit FNV-1a. Used for the desync checksums of the simulated game in tests and for log digests. The real
- * game hashes its sim regions (docs/101 sec. 3.6) in C with the same function, so values are comparable
+ * game hashes its sim regions in C with the same function, so values are comparable
  * across the JS and Wasm sides: offset basis 0xcbf29ce484222325, prime 0x100000001b3, bytes in order.
  */
 const MASK = (1n << 64n) - 1n;

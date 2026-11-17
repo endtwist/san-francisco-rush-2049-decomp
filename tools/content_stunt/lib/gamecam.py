@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The game's OWN camera for a race-resident RDRAM dump (docs/053).
+"""The game's OWN camera for a race-resident RDRAM dump.
 
-Frame-DL roots (docs/050 Finding 11): every race dump holds two frame display
+Frame-DL roots (references/tracks-and-roads.md Finding 11): every race dump holds two frame display
 lists (double buffer) that start the 3D pass with
     DA380007 P0      G_MTX load projection
     DA380005 M1      G_MTX mul  projection    (P = M1 . P0, view folded in)
@@ -122,7 +122,7 @@ def world_to_clip(ram, insts, obhd, root):
         raise RuntimeError('no uniquely placed instance drawn by frame DL %08x' % root)
     # consensus: the largest set of instances whose estimates agree with each
     # other (rel. max-element difference < 1e-5); the median of a mixed set
-    # is no instance's matrix (stunt2: 2 clusters, docs/053)
+    # is no instance's matrix (stunt2: 2 clusters, references/tracks-and-roads.md)
     scale = max(np.abs(e[1]).max() for e in ests)
     agree = [[j for j in range(len(ests)) if np.abs(ests[i][1] - ests[j][1]).max() / scale < 1e-5]
              for i in range(len(ests))]

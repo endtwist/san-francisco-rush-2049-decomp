@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""REPLACED rows (docs/056 sec. 9, owner decision 2026-11-13).
+"""REPLACED rows ( decision 2026-11-13).
 
 PLATFORM (libultra) and NATIVE (libgcc) functions are ROM code the host app replaces, so the ROM body never
 runs in the app and cannot be compared to the ROM. Such a function counts as done (class REPLACED, never V3)
@@ -10,7 +10,7 @@ How a row is decided (mechanical, regenerate with `python3 tools/port/replaced.p
   direct      the function's name or ROM address appears in a platform-layer source file (PLATFORM_FILES
               below: the boot/OS layer, the shims, the input layer, the app bridge). The file is the
               replacement; its gate is GATE[file]. The ROM address wins over the name: the symbol names of
-              this libultra are partly scrambled (docs/060, docs/111: e.g. the inventory's osMotorStop
+              this libultra are partly scrambled (references/boot-and-threads.md, references/controller-pak-and-saves.md: e.g. the inventory's osMotorStop
               0x8000A2F0 is osPfsRepairId), so a file naming the address is the replacement, and the name
               is used only when no file names the address.
   doc         as direct, but the only mention is the doc comment on the host code implementing it
@@ -20,7 +20,7 @@ How a row is decided (mechanical, regenerate with `python3 tools/port/replaced.p
               REPLACED row: it is internal to a replaced library routine and never called on its own.
   native      libgcc helpers (64-bit integer / float conversion): replaced by the host C compiler's native
               operations in every port; gate run_all (every oracle comparison runs ported code through them).
-  boot        (docs/127 sec. 2, owner decision 2026-11-15) production's dispatch table (tools/coverage/data/
+  boot        ( decision 2026-11-15) production's dispatch table (tools/coverage/data/
               shipped_ports.tsv, written by tools/gate/shipped.sh from the running runner and app) resolves the
               address to a boot-layer OS / libultra / pak entry (boot_os.c boot_os_entries, boot_libultra.c
               boot_libultra_entries, boot_pfs.c boot_pfs_entries) in front of a shim-table entry or a registry port
@@ -58,7 +58,7 @@ GATE = {
     'game/runtime/shims/shims.c': 'run_all (shim oracle tests)',
     'game/runtime/shims/pp_shims.h': 'run_all (shim oracle tests)',
     'Rush2049-Mac/Sources/GameCoreBridge/gcb.c': 'selftest (tools/gate/app_selftest.sh)',
-    # docs/111: the Controller Pak / Rumble Pak libultra (boot_pfs.c) and the accessory (boot_pak.c) only run
+    # references/controller-pak-and-saves.md: the Controller Pak / Rumble Pak libultra (boot_pfs.c) and the accessory (boot_pak.c) only run
     # with an accessory inserted, which the modes gate never does: their gate is the pak gate
     'game/boot/boot_pfs.c': PAK,
     'game/boot/boot_pak.c': PAK,
@@ -76,7 +76,7 @@ BOOT_LAYER = ('game/boot/boot_os.c', 'game/boot/boot_libultra.c', 'game/boot/boo
 def boot_front():
     """{addr: (file, entry name, what it is in front of)}: main-image addresses every production ports list resolves to
     a boot-layer entry (BOOT_LAYER, its *_entries table) while a shim-table entry or an evidenced registry port exists
-    for the same address (docs/127 sec. 2)"""
+    for the same address"""
     if not os.path.exists(SHIPPED_PORTS):
         print('replaced.py: WARNING %s missing (tools/gate/shipped.sh): no boot rows' % os.path.relpath(SHIPPED_PORTS, ROOT))
         return {}
@@ -104,14 +104,14 @@ def boot_front():
     return out
 
 
-# Batch 15 (docs/106 sec. 3): static-image ROM code outside libultra / libgcc that the host also replaces:
+# Batch 15: static-image ROM code outside libultra / libgcc that the host also replaces:
 #  - the two cartridge-read decompressor endpoints: inflate_rom 0x80006814 and the LZSS decoder 0x80004AFC are
 #    host endpoints in boot_spine.c that serve the decoded bytes from the resources folder (owner rule
 #    2026-11-09: no ROM, every cartridge read served from a named resource), with the ROM's globals and heap
 #    calls. NOT the DEFLATE internals they call: inflate_entry_alt 0x8000697C (RAM source) is called by the
 #    saved-ghost loader 0x800CBE08, so huft_build / inflate_* run on live data and need a real port;
 #  - host thread / FPU policy: osYieldThread 0x80010110 (host threads, boot_os.c) and __setfpcsr 0x800049F0
-#    (the FCSR write; the runtime models the FPU rounding / trap state, boot_spine.c), docs/096 sec. 4;
+#    (the FCSR write; the runtime models the FPU rounding / trap state, boot_spine.c), ;
 #  - __write_exponent 0x80004878: printf internal, ported inside the sprintf / fcvt shim
 #    (game/runtime/shims/gen/vsprintf.c, shim oracle tests).
 EXTRA = {0x80006814, 0x80004AFC, 0x80010110, 0x800049F0, 0x80004878}
@@ -166,7 +166,7 @@ def main():
         if a in BOOTF and r['image'] == 'static':
             f, ent, front = BOOTF[a]
             st[a] = ('boot', f, gate_of(f), 'production runs the boot-layer entry %s in front of %s (shipped_ports.tsv, '
-                     'docs/127 sec. 2)' % (ent, front))
+                     ')' % (ent, front))
             continue
         if r['subsystem'] == 'libgcc':
             st[a] = ('native', 'host C compiler native 64-bit / float conversion ops', 'run_all (every oracle comparison)', '')
@@ -210,7 +210,7 @@ def main():
             s, rep, gate = '-', '', ''
         out.append((r['image'], r['addr'], r['name'], 'REPLACED' if gate else '-', s if gate else '-', rep, gate, why))
     with open(OUT, 'w') as f:
-        f.write('# GENERATED by tools/port/replaced.py (docs/056 sec. 9: REPLACED = PLATFORM/NATIVE with a named host '
+        f.write('# GENERATED by tools/port/replaced.py (: REPLACED = PLATFORM/NATIVE with a named host '
                 'replacement that a gate exercises; see the module docstring)\n')
         f.write('image\taddr\tname\tstatus\thow\treplacement\tgate\treason\n')
         for o in out:

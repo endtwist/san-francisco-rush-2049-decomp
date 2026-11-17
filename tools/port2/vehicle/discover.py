@@ -106,7 +106,7 @@ def cross_batch_ipa(have):
     such a callee runs it as ROM code in this batch's oracle, so its argument placement must be
     known here too: e.g. 0x80090308 (wave2/loop) takes its argument from the caller's stack word
     at sp+0 (entity_physics_update 0x80090B18 `sw t8,0(sp)` in the jal delay slot; harvest10
-    walls findings, docs/080 sec 6)."""
+    walls findings)."""
     known = {l.split()[0].upper() for l in have if l.strip() and not l.startswith('#')}
     out = []
     for f in sorted(glob.glob(os.path.join(ROOT, 'game/tests/oracle_*/test/ipa_maps.txt'))):

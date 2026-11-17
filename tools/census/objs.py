@@ -44,7 +44,7 @@ def rgba5551(v):
     return (r * 255 // 31, g * 255 // 31, b * 255 // 31, 255 if a else 0)
 
 def decode(d, t, pals, swap_odd=False, flip=True):
-    """flip: rows are stored bottom-up (verified on the localized HUD text, docs/052)."""
+    """flip: rows are stored bottom-up (verified on the localized HUD text, references/rom-and-resources.md)."""
     pal = pals[t['pal']] if t['pal'] < len(pals) else None
     cols = [rgba5551(struct.unpack_from('>H', d, pal['off'] + 2 * i)[0]) for i in range(pal['n'])] if pal else [(i * 17, i * 17, i * 17, 255) for i in range(256)]
     w, h, bits = t['w'], t['h'], t['bits']
@@ -101,7 +101,7 @@ def sheet(images, pad=4, bg=(40, 40, 48, 255), width=None):
 
 def object_names(d):
     """OBHD records are 88 bytes; the name is NUL-terminated at the start (12+ chars may run into
-    the following format half-word, as docs/050 noted for 13-char names)."""
+    the following format half-word, as references/tracks-and-roads.md noted for 13-char names)."""
     e = directory(d)
     if 'OBHD' not in e: return []
     o, c = e['OBHD']

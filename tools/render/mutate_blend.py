@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/render/mutate_blend.py — mutation kill rate of the blend-math checks
-(docs/061 P7): tools/render/test_blend_mid.c (mid-points vs an independent
+( P7): tools/render/test_blend_mid.c (mid-points vs an independent
 reference) plus tools/render/test_blend.c (endpoints, snaps, purity) on the
 archived live pairs dumps/render/app_b8/interp/*_live_{a,b}.bin.gz.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen2hand.py GEN.c ADDR SIZE — first draft of a physai hand port (docs/067).
+"""gen2hand.py GEN.c ADDR SIZE — first draft of a physai hand port.
 
 Takes the mechanically ported body of a function (gamecore/ported/gen or
 gamecore/wave2/*/gen: byte-matched decomp C translated to the pp_rt mirror
@@ -12,7 +12,7 @@ Literals matching neither are marked /*CHECK-LITERAL*/ for manual review.
 
 The draft is then edited by hand (names, structure, comments) and must pass
 oracle_physai against the ROM; this tool only removes the risk of copying a
-ROM-derived constant into gamecore (docs/056 sec. 9)."""
+ROM-derived constant into gamecore."""
 import os, re, struct, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

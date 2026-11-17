@@ -1,4 +1,4 @@
-# IPA argument registers of the physai ROM functions (docs/067), from the ROM
+# IPA argument registers of the physai ROM functions, from the ROM
 # disassembly (same as game/tests/oracle_vehicle/argmaps.txt): used when a hand
 # port calls one of them through pp_call and the ROM runs (validation).
 800E451C a0,s5,s6   # ai_path_search(flag, car, nav)

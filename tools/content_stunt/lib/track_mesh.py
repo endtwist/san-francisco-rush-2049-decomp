@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a track's world-space mesh (app JSON format) from a race RDRAM dump.
 
-Recipe = build_mesh_f3dex2.py / build_mesh_t4.py (docs 018, 025) with the
+Recipe = build_mesh_f3dex2.py / build_mesh_t4.py (references/display-lists-and-textures.md, 025) with the
 section addresses found by signature scan (locate.py) instead of hardcoded,
 and the strict walker (f3dex2.py) that raises on unknown opcodes.
 World = instance.pos + instance.matrix(rows) . (local / 16).
@@ -14,14 +14,14 @@ SHADE_COMBINE = (0xFCFFFFFF, 0xFFFE7C38)
 
 
 def shade_prefix(ram, start):
-    """docs/053: some stunt/obstacle streams begin with geometry drawn BEFORE
+    """references/tracks-and-roads.md: some stunt/obstacle streams begin with geometry drawn BEFORE
     the first texture bind. Those tris are not garbage: the stream turns
     texturing off (G_TEXTURE D7000000, on=0) and sets the combiner
     FCFFFFFF FFFE7C38 = cycle 0 colour (0-0)*0+SHADE, alpha 1.0; cycle 1
     passes COMBINED -> vertex colour, opaque. This returns True only if, up
     to the first DE00 bind, every G_SETCOMBINE is exactly that and every
     G_TEXTURE before the first tri has on=0 -- otherwise the tris stay
-    dropped (and counted) as in docs/050."""
+    dropped (and counted) as in references/tracks-and-roads.md."""
     a = start
     seen_tri = False
     for _ in range(4096):

@@ -1,9 +1,9 @@
-/* tools/gate/standalone.c — snapshot-free venue start experiment / gate (docs/075).
+/* tools/gate/standalone.c — snapshot-free venue start experiment / gate.
  *
  * Boots the decompiled game from power-on (game/boot boot_run, resources
  * folder only), drives pad 1 to the main menu with the title_menu script, then at
  * --inject FIELD writes the menu outputs of a venue (file: "ADDR SIZE VALUE" lines,
- * the addresses the ROM's own menus write, docs/075 sec. 2) and the state request
+ * the addresses the ROM's own menus write, references/rom-and-resources.md) and the state request
  * the car-select screen makes when it confirms (0x800B5570(0x40000): 0x803A1F90),
  * and lets the game's own code run the race load (0x800CA3B4 -> 0x800FBF88 setup
  * -> pre-GO grid). Reports every stub reached and, with --dump-at-grid FILE,

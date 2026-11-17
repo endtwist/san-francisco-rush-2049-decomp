@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Python reference model of MAP_LG minimap rasterizer 0x80109468 (doc 049) — used to
+"""Python reference model of MAP_LG minimap rasterizer 0x80109468 — used to
 cross-check the C decomp and to export fixtures. Usage: minimap_model.py <deswapped full dump>"""
 import struct, sys
 def tdiv(a, b): q = abs(a) // abs(b); return q if (a >= 0) == (b >= 0) else -q

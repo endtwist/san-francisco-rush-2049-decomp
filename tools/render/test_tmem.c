@@ -1,5 +1,5 @@
 /* tools/render/test_tmem.c — LOADTILE destination wrap (game/render
- * rdl_tmem.c) against a direct model of the RDP write order (docs/061 P5,
+ * rdl_tmem.c) against a direct model of the RDP write order ( P5,
  * live-lane audit): every row r = 0..h-1 and byte k of the rectangle goes to
  * TMEM byte ((dst + r*pitch + k) ^ (r odd ? 4 : 0)) & 0xFFF in order, later
  * writes win (32-bit texels: RG at & 0x7FF, BA at + 0x800). The model has no

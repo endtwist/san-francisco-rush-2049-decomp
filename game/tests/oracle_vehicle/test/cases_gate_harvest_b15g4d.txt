@@ -1,4 +1,4 @@
-# game/tests/oracle_vehicle/test/cases_gate_harvest_b15g4d.txt — DESIGNED lines, batch 15 lane G4 (gameplay V1/V2/VACUOUS, docs/114).
+# game/tests/oracle_vehicle/test/cases_gate_harvest_b15g4d.txt — DESIGNED lines, batch 15 lane G4 (gameplay V1/V2/VACUOUS, references/ai-drivers.md).
 # Real dumps / captures with deliberate argument / register / memory edits applied identically to ROM and port; scratch
 # structures at 0x80400000; words a wrong store would hit are poisoned (5A5A5A5A). Kept only because the ROM runs them
 # cleanly and the port agrees. The comment names the outcome each line aims at. Gating (w2_evidence.sh globs

@@ -3,7 +3,7 @@
 (fixtures/code_race2.bin.gz = de-swapped RDRAM 0x80000000..0x80140000) with
 capstone, annotating every lui/lwc1/ldc1 pair that loads a constant from
 .rodata (address + value) and every lui-only float immediate (mtc1 of a
-lui'd register).  docs/067: tells a hand port which constants it must read
+lui'd register).  references/car-physics.md: tells a hand port which constants it must read
 from the RDRAM mirror (rodata) and which are code immediates."""
 import gzip, os, struct, sys
 import capstone

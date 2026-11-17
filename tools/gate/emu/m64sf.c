@@ -1,4 +1,4 @@
-/* tools/gate/emu/m64sf.c — snapfree emulator driver (docs/075). DEVELOPMENT ONLY.
+/* tools/gate/emu/m64sf.c — snapfree emulator driver. DEVELOPMENT ONLY.
  *
  * Headless mupen64plus 2.6 (Homebrew) from POWER-ON, driven by a navigation
  * program evaluated in the frame callback (deterministic: no wall-clock sleeps),

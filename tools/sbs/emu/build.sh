@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/sbs/emu/build.sh — the sbs private emulator (docs/081). DEVELOPMENT ONLY.
+# tools/sbs/emu/build.sh — the sbs private emulator. DEVELOPMENT ONLY.
 # A COPY of harness/m64core-dbg + tools/sbs/emu/sbshook.c (patch_sbs.py: jump hook for the
 # game_loop alignment, store hook for write watches), the frontend m64sbs, the sbsinput plugin
 # and the null video plugin. Everything lands in $SBS_DIR (default /tmp/m64-sbs); harness/ is

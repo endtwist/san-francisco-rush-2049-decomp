@@ -56,7 +56,7 @@ def look_at(eye, tgt, up=(0, 1, 0)):
 def render(mesh, man, tex, W=640, H=480, cam=None, fov=60.0, top=False, bg=(40, 40, 60), mirror_z=True, near=1.0):
     """mirror_z: the game's world frame is LEFT-handed when read as (x, y up, z):
     rendering raw coordinates with a right-handed camera gives a mirror image
-    of the emulator (reversed sign text, validated on track2, docs/050).
+    of the emulator (reversed sign text, validated on track2, references/tracks-and-roads.md).
     Negating z (same as the app's (x, z, y) mapping with z = north) fixes it."""
     tris = mesh['triangles']
     P = np.array([t['p'] for t in tris], dtype=np.float64)          # n,3,3

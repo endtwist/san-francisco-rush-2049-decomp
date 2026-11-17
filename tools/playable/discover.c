@@ -1,5 +1,5 @@
 /* tools/playable/discover.c — DEVELOPMENT-ONLY reach discovery for the
- * playable runner (docs/072 sec. 9). Never part of gamecore or the app.
+ * playable runner. Never part of gamecore or the app.
  *
  * Linked into a second runner binary (run_discover) INSTEAD of the production
  * stub sink (rt/pp_fallback_stub.c, behind the shim table): a pp_call to an address with no C port is

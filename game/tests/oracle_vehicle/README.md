@@ -1,11 +1,11 @@
 # gamecore/wave2/vehicle — wave-2 behavioural-identity ports (vehicle batch)
 
 Batch `tools/port2/batches/vehicle.txt` (62 non-byte-matched game functions:
-physics, ai, camera, race, track + call-graph neighbours). Bar (docs/040
-A.2/B.4, docs/041 sec 4): a C body is accepted only when the ROM-vs-C oracle
+physics, ai, camera, race, track + call-graph neighbours). Bar (
+A.2/B.4, references/boot-and-threads.md): a C body is accepted only when the ROM-vs-C oracle
 shows identical 8 MB RDRAM + return value on real RDRAM states. Byte-matching
 compilation is NOT required, so non-matching drafts, earlier attempts and hand
-decompilations are all candidates. Per-function results: `STATUS.md`.
+decompilations are all candidates.
 
 ```
 gen/<name>.c          GENERATED: the oracle-chosen candidate, transformed by
@@ -15,7 +15,7 @@ gen/sources.mk        GENERATED build list
 overrides/<name>.c    host-C hand fixes (replace gen/<name>.c in the build and the
                       registry: tools/port2/vehicle/assemble.py). One so far:
                       entity_physics_update (the 0x8038A408 overlay call's second
-                      argument, docs/073 sec. 13). Hand decompilations live as IDO-style
+                      argument). Hand decompilations live as IDO-style
                       C in tools/port2/vehicle/hand/ and go through the same transform
 test/cases_designed.txt  hand-designed lines (shared-driver evidence step of test.sh)
 mutation.json         executed-line mutation results (copy of the build-dir file, status.py)
@@ -53,11 +53,10 @@ choose.py [NAME..]              one selection oracle with every candidate; pick 
                                 (hand > draft > provisional > attempt), write gen/, run assemble.py
 test.sh                         final oracle (game/tests/oracle_vehicle/test.sh)
 mutate.py [NAME..]              executed-line mutation kill rate -> $GC_BUILD_DIR/wave2-vehicle/mutation.json
-status.py                       STATUS.md
 helpers: mdis2.py (capstone disassembly with constants/symbols), livein.py (entry live-in
 registers = IPA parameters), callsites.py, callers.py, dbg.sh (byte diffs of one function)
 ```
 
 `game/run_all.sh` globs `gamecore/*/test.sh` (one level), so this test is
 picked up only once `game/tests/oracle_all.sh` exists to run `gamecore/wave2/*/test.sh`
-(outside this batch's owned paths; see STATUS.md / the wave-2 report).
+(outside this batch's owned paths).

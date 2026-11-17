@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Decode the 22 button sequences at 0x803B3460 (stride 0xA4) from ROM-inflated
-ovl1 (doc 055). Entry 21 = main-menu CHEATS unlock; entries 0..20 are used by
+ovl1. Entry 21 = main-menu CHEATS unlock; entries 0..20 are used by
 the cheat menu (0x8039C910) with unlock flags at 0x8011648C[idx] (0x801164A1 =
 entry 21). Record: u8 n; u32 held[20] @+4; u32 edge[20] @+0x54 (game bits)."""
 import sys, os, struct

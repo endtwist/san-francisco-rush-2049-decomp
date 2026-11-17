@@ -1,4 +1,4 @@
-# batch 16 lane A (docs/119): designed states for car_engine_sound_update / car_sound_update (engine and layer sounds; the
+# batch 16 lane A: designed states for car_engine_sound_update / car_sound_update (engine and layer sounds; the
 # per-car patches apply to all 8 car blocks 0x8014A250 + 0x808 k and the per-slot tables)
 capture car_engine_sound_update ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8 args=sp+0 patch=b:8010FFC0:0  # sound flag 0x8010FFC0 clear: early return (0x800E006C taken)
 capture car_engine_sound_update ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8 args=sp+0 patch=h:8014AA20:FF38,h:8014B228:FF38,h:8014BA30:FF38,h:8014C238:FF38,h:8014CA40:FF38,h:8014D248:FF38,h:8014DA50:FF38,h:8014E258:FF38  # negative rpm (-200) on every car: |rpm| arm (0x800E0080 fall-through)

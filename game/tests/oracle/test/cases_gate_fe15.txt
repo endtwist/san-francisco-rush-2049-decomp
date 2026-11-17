@@ -1,11 +1,11 @@
-# game/tests/oracle/test/cases_gate_fe15.txt — batch 15 lane F (docs/108): DESIGNED variants for the frontend / modes /
+# game/tests/oracle/test/cases_gate_fe15.txt — batch 15 lane F: DESIGNED variants for the frontend / modes /
 # hud rows below V3. Same rules as cases_gate_fe12.txt / cases_gate_designed.txt: a real state (an emulator entry
 # capture of the function itself from dumps/harvest10/fe15, local, or a repo fixture), a written edit applied identically
 # to the ROM (mipsi) side and the C side, kept only if the two agree. Lines whose dump is absent SKIP.
 # Each comment names the branch outcome or the mutation survivor the line is aimed at.
 #
 # profile_view_set / profile_car_set (menu item value set, by item type data[71]): the `value == stored byte` early
-# returns of types 4 / 5 / 6 were never taken (docs/097 sec. 3). Real pakcreate entries (handle a0, value a1 = 2,
+# returns of types 4 / 5 / 6 were never taken. Real pakcreate entries (handle a0, value a1 = 2,
 # data = **(*a0 + 44) = 0x8013A028 / 0x8028A580, type 0): type set to 4 / 5 / 6 with the stored byte equal to a1
 # (early return, nothing written) and different from it (store + parse + pak_note_mark_dirty).
 entry profile_view_set ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800CC8C8_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800CC8C8_0.regs patch=b:8013A06F:04,b:8013A09B:02  # type 4, byte == value: early return
@@ -33,7 +33,7 @@ entry profile_car_set ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800CCA04_1
 #
 # profile_colour_get / profile_car_get / profile_mode_get (menu item byte getters on data = **(*a0 + 44)): VACUOUS, every
 # captured item was type 0 with equal bytes, so the return never varied. Pure loads (no store, no call): the return
-# is the whole output (docs/080 sec. 2). Types 4 / 5 / 6 / other on real entries, each field a distinct value and
+# is the whole output. Types 4 / 5 / 6 / other on real entries, each field a distinct value and
 # one >= 0x80 (kills a u8 -> s8 load mutant).
 entry profile_colour_get ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800CDDE8_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800CDDE8_0.regs patch=b:8028A5C7:04,b:8028A5F2:91,b:8028A606:23,b:8028A5E2:C5,b:8028A5CE:37  # type 4, data 8028A580
 entry profile_colour_get ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800CDDE8_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800CDDE8_0.regs patch=b:8028A5C7:05,b:8028A5F2:91,b:8028A606:23,b:8028A5E2:C5,b:8028A5CE:37  # type 5, data 8028A580
@@ -97,7 +97,7 @@ direct res_slot_find ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_80097694_9.
 #
 # pak_str_encode(out, in, limit) (player name -> character indices through the u16 table 0x8011EAEC) and
 # pak_str_decode(out, in, len) (the reverse): V2, mutation 4/7 and 5/7. Real pakcreate entries with designed
-# strings aimed at the survivors (docs/097 sec. 3):
+# strings aimed at the survivors:
 #  - 1-byte path, a byte >= 0x80 that matches (table[200] set to 0x0085): kills the u8 -> s8 load of the byte;
 entry pak_str_encode ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800A150C_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800A150C_0.regs patch=h:8011EC7C:0085,b:80031BC0:85,b:80031BC1:41,b:80031BC2:00  # byte 0x85 = table[200]; then 0x41
 #  - 0xFF (2-byte) path with a low byte >= 0x80 (code 0x0181, in the table): kills the u8 -> s8 load of the code bytes;

@@ -1,12 +1,12 @@
-// RenderHLE — texture cache keyed by the docs/062 texture key (docs/065 sec. 4.4/5).
+// RenderHLE — texture cache keyed by the references/display-lists-and-textures.md texture key.
 //
 // One Metal texture per KEY, persistent across frames, LRU-evicted by the
 // frame it was last used in. A key is resolved in this order:
 //   1. <resources>/textures/<KEY>.png          (any resolution: hi-res packs)
 //   2. <resources>/textures/aliases.json       {"KEY": "OTHERKEY" | "file.png"}
-//      (many keys -> one asset: animated / per-frame textures, docs/065 sec. 9)
+//      (many keys -> one asset: animated / per-frame textures, references/display-lists-and-textures.md)
 //   3. the texels the interpreter decoded from TMEM for this frame
-// There is exactly one resources folder (docs/056 sec. 9): no ROM step, no
+// There is exactly one resources folder: no ROM step, no
 // override layer; swapping an asset means replacing its file.
 //
 // A replacement is sampled in the ORIGINAL texel space: the shader divides by
@@ -38,7 +38,7 @@ public final class RHLETextureCache {
     var entries: [UInt64: Entry] = [:]
     public var maxResident = 4096          // textures kept (LRU beyond this)
     /// Keys not seen for this many frames are dropped at endFrame()
-    /// (animated water/ticker frames are distinct keys, docs/065 sec. 9).
+    /// (animated water/ticker frames are distinct keys, references/display-lists-and-textures.md).
     public var maxIdleFrames: UInt64 = 600
     public private(set) var frame: UInt64 = 0
     public var stats = RHLETextureCacheStats()

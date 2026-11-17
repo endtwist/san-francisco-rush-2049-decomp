@@ -1,4 +1,4 @@
-# game/tests/oracle/test/cases_gate_fO_w1.txt — DESIGNED lines, final pass lane O, wave-1 V1 branch work (docs/120):
+# game/tests/oracle/test/cases_gate_fO_w1.txt — DESIGNED lines, final pass lane O, wave-1 V1 branch work:
 # tex_anim_update, net_session_update, net_state_validate, ui_frame_draw, render_display_list, object_render.
 # Real dumps with deliberate memory / register edits applied identically to ROM (mipsi) and port; scratch tables at
 # 0x80400000+ (expansion RAM). Generators: tex_anim_update tables (palette / texture animator entries) are written out in

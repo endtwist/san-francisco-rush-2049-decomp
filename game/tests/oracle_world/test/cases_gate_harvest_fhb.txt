@@ -1,4 +1,4 @@
-# final pass lane H (docs/117): brgen lines (real contexts, one or two recorded word edits; ROM ran cleanly, port agrees, a new ROM outcome)
+# final pass lane H: brgen lines (real contexts, one or two recorded word edits; ROM ran cleanly, port agrees, a new ROM outcome)
 capture hud_laptime_box_anim ${M64CTL}/rdram_menu.bin 800F733C 1 0 patch=w:80146B7C:10  # fh brgen read2: ROM outcome(s) 80108188:f, 8010819C:t
 entry hud_laptime_box_anim ${ROOT}/dumps/harvest10/misc/misc_r2_circuit/cap/func_80108154_8.bin.gz ${ROOT}/dumps/harvest10/misc/misc_r2_circuit/cap/func_80108154_8.regs patch=w:801174B4:F  # fh brgen equal: ROM outcome(s) 801081C4:t
 entry hud_laptime_box_anim ${ROOT}/dumps/harvest10/misc/misc_r2_circuit/cap/func_80108154_8.bin.gz ${ROOT}/dumps/harvest10/misc/misc_r2_circuit/cap/func_80108154_8.regs patch=w:80146B7C:8000  # fh brgen read2: ROM outcome(s) 80108188:f, 8010819C:f

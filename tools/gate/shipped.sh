@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/gate/shipped.sh — shipped-port audit gate (docs/126).
+# tools/gate/shipped.sh — shipped-port audit gate.
 #
 # Every live function the coverage report counts as done (tools/coverage/data/levels.tsv: V3 / NOMUT / NOOUT /
 # EMPTY / REPLACED) must have its credited code run in production. This script asks the production programs

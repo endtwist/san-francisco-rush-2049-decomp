@@ -2,7 +2,7 @@
 # game/objects/test.sh — build + run the animated-object validations.
 # Exit 0 only if every validation passes (SKIP counts as pass when a fixture
 # is missing). Runs from any cwd.
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GC="$(cd "$HERE/.." && pwd)"
@@ -15,7 +15,7 @@ CFLAGS="-std=c11 -O2 -Wall -Wextra -Wno-unused-parameter -ffp-contract=off -fno-
 SEQ="$HERE/fixtures/objseq_r3.bin.gz"
 if [ ! -f "$SEQ" ]; then echo "SKIP: missing $SEQ"; exit 0; fi
 gzip -dc "$SEQ" > "$OUT/objseq_r3.bin"
-true   # (the frame-by-frame replay of anim_object_update was removed with that function, docs/141)
+true   # (the frame-by-frame replay of anim_object_update was removed with that function)
 
 $CC $CFLAGS -o "$OUT/test_texanim" \
     "$HERE/test_texanim.c" "$HERE/texanim.c" "$GC/core/core.c" -lm

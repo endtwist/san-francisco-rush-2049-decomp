@@ -1,5 +1,5 @@
 # fields 60000
-# pak gate (docs/111): the emulator session tools/coverage/sessions/ghost.txt with its Controller Pak
+# pak gate: the emulator session tools/coverage/sessions/ghost.txt with its Controller Pak
 # (#env below: a fresh pak in controller 1, run with --pak-env), race-finish timeout x2.7 as the playthrough
 # copy (tools/playable/scripts/playthru/ghost.txt, no pak). 1P GHOST RACE, TRACK 1 to the finish, SAVE GHOST
 # (the ghost note is written to the pak), then race again against the ghost (read back from the pak).

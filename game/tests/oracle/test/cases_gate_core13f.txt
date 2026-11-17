@@ -1,4 +1,4 @@
-# game/tests/oracle/test/cases_gate_core13f.txt — DESIGNED lines, batch 13 lane F (core V1 / VACUOUS / UNTESTED, docs/100).
+# game/tests/oracle/test/cases_gate_core13f.txt — DESIGNED lines, batch 13 lane F (core V1 / VACUOUS / UNTESTED).
 # Each line is a real dump (fixture or emulator dump) with a hand-designed argument set and/or patch that drives a
 # function through a ROM branch outcome no gating line took, or (VACUOUS getters / pure functions) a state where its
 # observable output (stores, or the return value) differs across differentials. Same rules as every case: the ROM

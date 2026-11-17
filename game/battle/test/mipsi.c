@@ -11,7 +11,7 @@ uint8_t *mipsi_mem;
 static struct { uint32_t addr; mipsi_hook_fn fn; void *user; } g_hooks[MAX_HOOKS];
 static int g_nhooks;
 uint32_t g_pctrace_lo, g_pctrace_hi;
-/* ROM coverage (docs/059 sec. 2): one byte per instruction of [lo,hi):
+/* ROM coverage: one byte per instruction of [lo,hi):
  * bit0 executed, bit1 conditional branch taken, bit2 not taken. */
 uint8_t *mipsi_cov; uint32_t mipsi_cov_lo, mipsi_cov_hi;
 static mipsi_call_fn g_obs;
@@ -123,7 +123,7 @@ static int32_t round_mode(MipsCpu *c, double v, int mode)
      * Operation exception for cvt/round/trunc/ceil/floor.w; libultra's
      * __osException stops the game thread (panic path ROM 0x8000CEAC). IDO's
      * float->unsigned retry arm (andi 0x78; v - 2^31) is never reached alive.
-     * Same model as game/runtime/mipsi.c (docs/059 sec. 12): fault. */
+     * Same model as game/runtime/mipsi.c: fault. */
     if (!(r >= -2147483648.0 && r <= 2147483647.0)) {
         c->fcr31 |= 0x00020000u;
         fault(c, "FPE: unimplemented operation (float->int out of range / NaN) at 0x%08X%c", c->pc, ' ');

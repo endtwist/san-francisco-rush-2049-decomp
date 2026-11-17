@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools/gate/standalone_app.sh — build Rush2049-Mac/.gamecore/libgamecore_app.a (scripts/build_gamecore.sh,
-# $GC_BUILD_DIR) and tools/gate/standalone_app.c against it + GameCoreBridge/gcb.c, then run it (docs/075).
+# $GC_BUILD_DIR) and tools/gate/standalone_app.c against it + GameCoreBridge/gcb.c, then run it.
 #   tools/gate/standalone_app.sh [--nobuild] ARGS...      (ARGS: see standalone_app.c; --resources defaults
 #                                                           to $RUSH_RESOURCES, else Rush2049-Mac/Resources)
 set -e

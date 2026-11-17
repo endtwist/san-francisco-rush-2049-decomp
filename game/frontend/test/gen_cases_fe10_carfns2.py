@@ -1,6 +1,6 @@
 # gen_cases_fe10_carfns2.py — cases of the car-select per-frame function
 # 0x8039EF08 and its overlay callees 0x80390DCC / 0x80390BC0 / 0x8039ED20 /
-# 0x8039E444 / 0x80390A28 (lane fe10, docs/076; game/frontend/fe10_carfns2.c);
+# 0x8039E444 / 0x80390A28 (lane fe10, references/front-end-screens.md; game/frontend/fe10_carfns2.c);
 # exec'd by gen_cases_fe10.py with its globals (case, d, out).
 # State: the car-select fixture (fx:car: one player, attract, mode 0, car 2,
 # 13-entry car list, model slots of car 2 / 28 shown, sound records 0 / 1 in
@@ -174,7 +174,7 @@ for row in range(11):
     ST('row %d' % row, (F2_ROW, 4, row))
 ST('row 6, bars present', (F2_ROW, 4, 6), *[(0x803B2618 + 0x34 * i, 2, i + 0x30) for i in range(0, 11, 2)], stubs=['800A7AE4/2'])
 ST('row 2, header object 5', (F2_ROW, 4, 2), (0x803B25C8, 4, 5))
-# docs/135: the header object 0x803B25C8 is the v0 of 0x800AB70C (engine_rpm_calc), the bar texts the v0 of 0x8008E398
+# references/race-rules.md: the header object 0x803B25C8 is the v0 of 0x800AB70C (engine_rpm_calc), the bar texts the v0 of 0x8008E398
 # (sign_extend_call). The lines above run both as ROM code; these run them as their PRODUCTION ports (port=), so the
 # return each port gives its caller is checked. Before the engine_rpm_calc override (ret 'v') the header became 0.
 for row in (1, 2, 3, 4, 5):

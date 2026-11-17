@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/sbs/mask_usage.py DIR.. — how much of each expected.txt entry actually differs (docs/081 sec. 4).
+"""tools/sbs/mask_usage.py DIR.. — how much of each expected.txt entry actually differs.
 For every dump pair DIR/emu_d/d_N.bin, DIR/run_d/d_N.bin: the differing words inside each entry (union
 over all pairs). Prints per entry: frames-with-difference / pairs, differing words, and the differing runs
 (merged within 16 bytes) so an entry can be narrowed to what differs; entries that never differ are

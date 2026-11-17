@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools/gate/crash_emu_build.sh — build the crash10 emulator driver (tools/gate/crash_m64.c) and the
-# snapfree input plugin into $M64CRASH (default /tmp/m64-crash10). DEVELOPMENT ONLY (docs/078).
+# snapfree input plugin into $M64CRASH (default /tmp/m64-crash10). DEVELOPMENT ONLY.
 # Needs Homebrew mupen64plus 2.6.0 and the base config /tmp/m64cfg3 (tools/gate/emu/build.sh).
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"

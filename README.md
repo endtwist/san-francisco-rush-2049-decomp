@@ -100,7 +100,8 @@ them) were used to make sure each function was tested thoroughly.
 | `online/` | The lobby server for online play (TypeScript), not yet in use. |
 | `tools/` | Data extraction, the decompilation and test tooling, and the refactoring tools. |
 | `assets/` | Extracted models, textures and audio, including content cut from the final game and two unreleased courses from the arcade disks. |
-| `docs/` | Design notes and research written during the project. |
+| `references/` | What the game does and how its data is laid out: file and track formats, physics, AI, audio, unlocks, saves, cut content and the arcade and Dreamcast versions. |
+| `plans/` | Current plans for the remaining work. |
 
 ## Running the tests
 

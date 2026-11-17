@@ -1,10 +1,10 @@
 // tools/refactor/src/rewrite.cpp -- rush-rewrite: source-to-source passes over
-// gamecore-style C on clang's AST (docs/131).
+// gamecore-style C on clang's AST.
 //
 //   rush-rewrite -p compile_commands.json [--passes=stmtexpr,casts,parens,hexfloat]
 //                [--rename=map.tsv] [--stdout] [--report=file.tsv] FILE...
 //
-// Design (docs/131 sec. 3):
+// Design:
 //   * Every file is parsed by clang (libtooling, Homebrew LLVM) with the exact
 //     arguments of its compile_commands.json entry. A file whose parse has any
 //     error is never rewritten.
@@ -1058,7 +1058,7 @@ struct RenamePass : RecursiveASTVisitor<RenamePass> {
         }
         if (!in_main_file(X, L)) {
             // declared in a header: report (headers are renamed by running the
-            // tool on them as part of the tree; see docs/131 sec. 4.4)
+            // tool on them as part of the tree; see )
             X.res.notes.push_back(std::string("rename: ") + what + " in another file " + L.printToString(X.SM));
             return;
         }

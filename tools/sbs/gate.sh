@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/sbs/gate.sh — side-by-side gate (docs/081 sec. 7). DEVELOPMENT ONLY (needs the ROM and the local
+# tools/sbs/gate.sh — side-by-side gate. DEVELOPMENT ONLY (needs the ROM and the local
 # emulator tree harness/m64core-dbg; exit 2 = SKIP without them).
 #
 # Runs the race1p session (power-on -> start-up -> NO CONTROLLER PAK notice -> title -> menus -> TRACK 1

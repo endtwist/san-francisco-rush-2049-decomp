@@ -37,7 +37,7 @@ def compare(name):
     car = name.startswith('car_')
     adir = os.path.join(ROOT, 'assets', 'cars' if car else 'tracks', name)
     camdir = adir
-    if name.endswith('_props'):            # docs/062 sec. 9: assets/tracks/<venue>/props/, venue camera
+    if name.endswith('_props'):            # references/display-lists-and-textures.md: assets/tracks/<venue>/props/, venue camera
         base = name[:-len('_props')]
         camdir = os.path.join(ROOT, 'assets', 'tracks', base)
         adir = os.path.join(camdir, 'props')

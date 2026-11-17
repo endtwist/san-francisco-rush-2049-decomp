@@ -1,4 +1,4 @@
-# cases_gate_audio13.txt - batch 13 lane D (docs/098): profile_option_get mode-boundary lines, diagnosed.
+# cases_gate_audio13.txt - batch 13 lane D: profile_option_get mode-boundary lines, diagnosed.
 # The audio12 lines (cases_gate_audio12.txt) set the mode byte 0x8014978C on every boundary, but in the battle2p
 # capture the per-object table bytes the different mode arms return for selector 0x1C (fields +101, +117 and the
 # default arm) are all 0, so a mutant that sends mode 6/14/18 to the neighbouring arm returned the same 0.

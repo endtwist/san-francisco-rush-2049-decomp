@@ -186,7 +186,7 @@ static void wake_waiter(u32 mq, u32 off, const char *op)
     if (pp_ld_u32(head) != 0) {
         char why[200];
         snprintf(why, sizeof why, "%s: queue 0x%08X has a waiting thread (0x%08X); the ROM would "
-                 "osStartThread it — host has no threads, waiter left parked (docs/060)", op, mq, head);
+                 "osStartThread it — host has no threads, waiter left parked", op, mq, head);
         note_once(mq ^ 0x5A5A0000u ^ off, why);
     }
 }
@@ -195,7 +195,7 @@ static s32 block_policy(u32 mq, const char *op)
 {
     char why[200];
     snprintf(why, sizeof why, "%s: OS_MESG_BLOCK on queue 0x%08X would block — no other thread can "
-             "post on the host; returns -1 (core os_shim policy, docs/060)", op, mq);
+             "post on the host; returns -1 (core os_shim policy, references/boot-and-threads.md)", op, mq);
     note_once(mq, why);
     return -1;
 }
@@ -260,7 +260,7 @@ u32 pp_shim_osVirtualToPhysical(u32 a)
     if (a >= 0x80000000u && a < 0xA0000000u) return a & 0x1FFFFFFFu;
     if (a >= 0xA0000000u && a < 0xC0000000u) return a & 0x1FFFFFFFu;
     note_once(0x8000D5C0u, "osVirtualToPhysical: KUSEG/KSEG2 address needs __osTLBLookup (TLB hardware) — "
-              "hardware-only, returns -1 (docs/060)");
+              "hardware-only, returns -1");
     return 0xFFFFFFFFu;
 }
 
@@ -290,7 +290,7 @@ s32 pp_shim_osPiStartDma(u32 mb, s32 pri, s32 dir, u32 devAddr, u32 vAddr, u32 n
     pp_st_u32(mb + 0x10, nbytes);
     pp_st_u32(mb + 0x14, 0);
     if (dir != 0) {
-        note_once(0x80008630u, "osPiStartDma OS_WRITE (cartridge write) — hardware-only, not performed (docs/060)");
+        note_once(0x80008630u, "osPiStartDma OS_WRITE (cartridge write) — hardware-only, not performed");
         return 0;
     }
     /* the cartridge byte the PI reads. The PI manager's DMA
@@ -306,7 +306,7 @@ s32 pp_shim_osPiStartDma(u32 mb, s32 pri, s32 dir, u32 devAddr, u32 vAddr, u32 n
     gc_cart_ctx(pp_cur_port && pp_cur_port->name ? pp_cur_port->name : "osPiStartDma(shim)");
     if (gc_pi_dma_to_rdram(rom, vAddr, nbytes) != 0)
         gc_fatal("osPiStartDma shim: cartridge 0x%06X..0x%06X (devAddr 0x%08X -> 0x%08X, %u bytes): not served by the "
-                 "resources folder (docs/074)", rom, rom + nbytes, devAddr, vAddr, nbytes);
+                 "resources folder", rom, rom + nbytes, devAddr, vAddr, nbytes);
     pp_shim_mq_send(mq, mb, 0);
     return 0;
 }
@@ -342,31 +342,31 @@ static PPRet hw(u32 addr, const char *why, u32 ret)
     return r;
 }
 static PPRet h_setglobalintmask(const PPArg *a) { (void)a; return hw(0x800071D0u,
-    "osSetGlobalIntMask: COP0 Status / MI_INTR_MASK hardware — no-op, returns 0 (docs/060)", 0); }
+    "osSetGlobalIntMask: COP0 Status / MI_INTR_MASK hardware — no-op, returns 0", 0); }
 static PPRet h_disableint(const PPArg *a) { (void)a; return hw(0x8000C4B0u,
-    "__osDisableInt: COP0 Status IE hardware — no-op, returns 0 (docs/060)", 0); }
+    "__osDisableInt: COP0 Status IE hardware — no-op, returns 0", 0); }
 static PPRet h_restoreint(const PPArg *a) { (void)a; return hw(0x8000C520u,
-    "__osRestoreInt: COP0 Status IE hardware — no-op (docs/060)", 0); }
+    "__osRestoreInt: COP0 Status IE hardware — no-op", 0); }
 static PPRet h_startthread(const PPArg *a) { (void)a; return hw(0x80007080u,
     "osStartThread: thread scheduling / context switch (eret) — host has no threads, the shell runs "
-    "thread bodies; no-op (docs/060)", 0); }
+    "thread bodies; no-op", 0); }
 static PPRet h_stopthread(const PPArg *a) { (void)a; return hw(0x8000BD90u,
-    "0x8000BD90 (decomp \"osPfsChecker_full\", really osStopThread): thread scheduling — no-op (docs/060)", 0); }
+    "0x8000BD90 (decomp \"osPfsChecker_full\", really osStopThread): thread scheduling — no-op", 0); }
 static PPRet h_continit(const PPArg *a) { (void)a; return hw(0x80009450u,
     "0x80009450 (decomp \"__osContBuildPacket\", really osContInit): SI/PIF controller hardware — "
-    "no-op, returns 0, bitpattern/status untouched; host input binds at game/input (docs/060)", 0); }
+    "no-op, returns 0, bitpattern/status untouched; host input binds at game/input", 0); }
 static PPRet h_motorinit(const PPArg *a) { (void)a; return hw(0x80009F20u,
-    "osMotorInit: rumble pak over SI — hardware-only, returns PFS_ERR_NOPACK=1 (docs/060)", 1); }
+    "osMotorInit: rumble pak over SI — hardware-only, returns PFS_ERR_NOPACK=1", 1); }
 static PPRet h_motorstart(const PPArg *a) { (void)a; return hw(0x8000A194u,
-    "osMotorStart/Stop: rumble pak over SI — hardware-only, returns PFS_ERR_NOPACK=1 (docs/060)", 1); }
+    "osMotorStart/Stop: rumble pak over SI — hardware-only, returns PFS_ERR_NOPACK=1", 1); }
 static PPRet h_pfsdelete(const PPArg *a) { (void)a; return hw(0x8000A520u,
-    "osPfsDeleteFile: controller pak over SI — hardware-only, returns PFS_ERR_NOPACK=1 (docs/060)", 1); }
+    "osPfsDeleteFile: controller pak over SI — hardware-only, returns PFS_ERR_NOPACK=1", 1); }
 /* 0x8000D2A0 (inventory name "bzero_alt"; really __osSpGetStatus: `lw v0, SP_STATUS_REG`, its only caller is
  * osSpTaskYielded, which the boot layer replaces, game/boot/boot_os.c): the host has no RSP status
  * register. It reports SP_STATUS_HALT (1): halted, never YIELDED (0x100) or TASKDONE (0x80), as the host's
  * osSpTaskYielded assumes (tasks complete atomically). Batch 14. */
 static PPRet h_spgetstatus(const PPArg *a) { (void)a; return hw(0x8000D2A0u,
-    "__osSpGetStatus (inventory bzero_alt): SP_STATUS_REG hardware — returns SP_STATUS_HALT=1 (docs/105)", 1); }
+    "__osSpGetStatus (inventory bzero_alt): SP_STATUS_REG hardware — returns SP_STATUS_HALT=1", 1); }
 
 #define INFO(var, nm, addr, sig, ret, fn, org) \
     static const PPPortInfo var = { nm, addr, sig, ret, 32, fn, org };

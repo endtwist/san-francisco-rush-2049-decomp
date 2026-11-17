@@ -1,4 +1,4 @@
-# sbs battle2p (docs/081): 4 pads, no pak. MAIN MENU players -> 2 (D-right), PLAYERS (A), JUST PLAY x2,
+# sbs battle2p: 4 pads, no pak. MAIN MENU players -> 2 (D-right), PLAYERS (A), JUST PLAY x2,
 # SELECT MODE up-wrap = BATTLE, BATTLE 1, cars; both players drive + fire (Z) ~30 s.
 @include _to_mainmenu_nopak.inc
 press 0 0001 4 30

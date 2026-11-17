@@ -1,5 +1,5 @@
 # cases_designed_audio13_v1.txt — batch 13 lane D: designed states for the musyx V1 functions (missing ROM
-# branch outcomes), method as cases_designed_audio13.txt / docs/098. Each line names the outcome it targets.
+# branch outcomes), method as cases_designed_audio13.txt / references/audio-musyx.md. Each line names the outcome it targets.
 #
 # ---- voiceSetPriority(state, channel): voice -> channel link. Voice links 0x800504C8 + 4 v {+0 prev, +1 next,
 #      +2 active u16}; channel heads 0x80050548 + c (0xFF none); used-channel list head u16 0x80050A48, links
@@ -139,7 +139,7 @@ direct rgba5551_lerp ${ROOT}/game/battle/fixtures/race_t1.bin.gz 254 0xF801 0x07
 direct rgba5551_lerp ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0xFFFF 0x0001  # 1: blended toward black
 # NewBlit(owner, x, y): object pool count s32 0x80149788 (97 in race_t1), limit 200
 direct NewBlit ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80402000 10 20 patch=w:80149788:C8  # pool full (200): 0, count kept
-# ---- round 3: mutant-targeted lines (survivors of the m1 mutation run, docs/098 sec. 4)
+# ---- round 3: mutant-targeted lines (survivors of the m1 mutation run, references/audio-musyx.md)
 # seqSpeed / seqMute on context 1 (0x80044EB0: id set to 0x33, made active): `+ i*4088` vs `- i*4088`
 direct seqSpeed ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80000033 0x1234 patch=w:80044EB0:33,b:80045E71:0,h:80045E9C:5A5A,b:80045E9E:5A  # context 1, bit 31: +4076, +4078 |= 0x20
 direct seqSpeed ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x33 0x1234 patch=w:80044EB0:33,b:80045E71:0,h:80045E72:5A5A  # context 1, plain: +4034

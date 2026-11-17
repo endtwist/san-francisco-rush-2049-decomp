@@ -1,5 +1,5 @@
 /**
- * Desync detection (docs/101 sec. 3.6): every `hashInterval` ticks each peer hashes its sim state (64 bits)
+ * Desync detection: every `hashInterval` ticks each peer hashes its sim state (64 bits)
  * after the canonical tick and sends it to the host. The host relays ALL votes for that tick (VERDICT); each
  * peer computes the outcome itself, so a lying host cannot frame a peer without the other peers noticing.
  *

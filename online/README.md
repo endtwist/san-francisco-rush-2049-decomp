@@ -1,10 +1,10 @@
 # Rush 2049 online: lobby backend and peer protocol
 
 The server side and the netcode library for online play in the web build planned in
-[docs/101](../docs/101-js-online-multiplayer-plan.md). The in-game ONLINE screens it serves are in
-[docs/103](../docs/103-online-screens-native.md).
+(../plans/online.md). The in-game ONLINE screens it serves are in
+(../references/front-end-screens.md).
 
-It follows the owner's decisions (docs/101 sec. 8 and the later sections):
+It follows the owner's decisions (plans/online.md later sections):
 
 - Rooms like online racing games on Steam: a room browser with filters, public rooms or private rooms with a code,
   2-16 seats, join by code, quick match. The host can change settings between races, kick players and hand over
@@ -76,7 +76,7 @@ send `Authorization: Bearer <token>`.
 Vercel serves `/api/rooms/:id/:action` through a rewrite to `api/rooms.ts?_id=&_action=` (`vercel.json`). The router
 accepts both forms.
 
-**Settings** (mirroring the CREATE ROOM screen, docs/103):
+**Settings** (mirroring the CREATE ROOM screen, references/front-end-screens.md):
 
 - `mode`: race, circuit, battle or stunt.
 - `track`: an index into the game's own tables (race 0-5, circuit 0-3, battle 0-7, stunt 0-3).
@@ -285,7 +285,7 @@ What the tests cover:
 
 ## Cost estimate (rough, unverified; re-check current prices)
 
-Per docs/101 sec. 6.5, only lobby and signalling touch Vercel and Redis; gameplay never does. Assume one race cycle
+Per plans/online.md lobby and signalling touch Vercel and Redis; gameplay never does. Assume one race cycle
 is ~3 min in the lobby (room read every 3 s) plus ~5 min racing (a heartbeat every 15 s). Per player that is
 ~110 function invocations and ~600 Redis commands. A full 16-player room is then ~1,800 invocations and ~10k
 commands per race.
@@ -303,11 +303,11 @@ long polls cost ~4 Redis commands per second of waiting, and only while connecti
 
 - **The game side.** The web build (Emscripten/Wasm, WebGL2, AudioWorklet, the game's extracted resources bundled), snapshots and rollback
   inside the game (`gcb_step` match stepper, dirty-page snapshots), the sim/view split, and the canonical match
-  start from a match request. These are docs/101 phases 0-2.
-- **16-player data.** Widening the per-player tables (docs/101 sec. 4.1, R2 refactor), 16 grid slots and spawns,
+  start from a match request. These are plans/online.md phases 0-2.
+- **16-player data.** Widening the per-player tables (plans/online.md refactor), 16 grid slots and spawns,
   and 16-row results. This is phase 3.
 - **The browser host glue.** RTCPeerConnection setup driven by `/api/signal` and `/api/turn`, mapping data
-  channels to seats, the clock offset to the server, and wiring the ONLINE screens (docs/103, still demo data) to
+  channels to seats, the clock offset to the server, and wiring the ONLINE screens (references/front-end-screens.md, still demo data) to
   these endpoints.
 - Spectating, mid-race join into an AI seat (the protocol supports fast-forward from the log, but the lobby has no
   endpoint for it yet), replays, and a desync → AI-drop policy.

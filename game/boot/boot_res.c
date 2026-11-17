@@ -68,7 +68,7 @@ int boot_res_open(const char *dir)
         if (gc_rom_load(NULL) != 0)
             gc_fatal("boot: interpreter build (mipsi linked): the development ROM file ($GC_ROM or %s) is needed for code images",
                      GC_ROM_DEFAULT_PATH);
-        fprintf(stderr, "boot: DEVELOPMENT interpreter build: code images from the ROM file (logged ROM-IMAGE, docs/074)\n");
+        fprintf(stderr, "boot: DEVELOPMENT interpreter build: code images from the ROM file (logged ROM-IMAGE, for devs)\n");
     }
     return 0;
 }

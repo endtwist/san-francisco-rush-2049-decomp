@@ -1,4 +1,4 @@
-# final pass lane H (docs/117): brgen lines (real contexts, one or two recorded word edits; ROM ran cleanly, port agrees, a new ROM outcome)
+# final pass lane H: brgen lines (real contexts, one or two recorded word edits; ROM ran cleanly, port agrees, a new ROM outcome)
 entry hud_odometer_anim ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80106D94_5.bin.gz ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80106D94_5.regs patch=w:8014A110:5  # fh brgen const: ROM outcome(s) 80106E10:f
 capture AnimateDot ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800F733C 1 2 patch=h:80151AD0:5  # fh brgen const: ROM outcome(s) 80109A90:t
 capture AnimateTach ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800F733C 1 0 patch=b:8014A25A:0  # fh brgen read: ROM outcome(s) 800EF7FC:f, 800EF808:t

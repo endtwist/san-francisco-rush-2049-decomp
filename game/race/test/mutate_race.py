@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """mutate_race.py FUNC[,FUNC...] [--jobs J]
 
-Mutation check of the docs/043 race.c functions that are validated by the
+Mutation check of the references/race-rules.md race.c functions that are validated by the
 ROM-vs-C oracle test/oracle_race.c (race_passed_checkpoint 0x800D24C8 and
 race_rank_update 0x800D1AB0, plus the callees they reach as C:
 race_finish_place, race_lap_time_record, race_split_time). Same operators
-and equivalence rule as mutate_hand.py (docs/066 sec. 3), restricted to the
+and equivalence rule as mutate_hand.py, restricted to the
 bodies of the named functions; killed = oracle_race FAILs, crashes or times
 out. Env: GC_BUILD_DIR (scratch)."""
 import argparse, concurrent.futures as cf, hashlib, os, re, subprocess, sys

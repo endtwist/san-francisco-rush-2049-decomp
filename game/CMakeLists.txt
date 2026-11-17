@@ -1,4 +1,4 @@
-# game/CMakeLists.txt — CMake equivalent of game/Makefile (docs/041).
+# game/CMakeLists.txt — CMake equivalent of game/Makefile.
 #   cmake -S gamecore -B /tmp/gc-cmake && cmake --build /tmp/gc-cmake && ctest --test-dir /tmp/gc-cmake
 # Builds static libgamecore from gamecore/<subsystem>/*.c (excluding test_*.c
 # and files that define main), and registers every <subsystem>/test.sh as a
@@ -9,7 +9,7 @@ project(gamecore C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-# the library's sources: lib.mk (LIB_SRCS, tree-relative, one per line), the list the Makefile uses (docs/133:
+# the library's sources: lib.mk (LIB_SRCS, tree-relative, one per line), the list the Makefile uses (:
 # the subsystem directories also hold the ported functions, so this is no longer a glob)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/lib.mk")
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/lib.mk" GC_LIB_LINES REGEX "^  [^ ]+\\.c")

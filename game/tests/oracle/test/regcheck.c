@@ -1,5 +1,5 @@
 /* game/tests/oracle/test/regcheck.c — registry conflict check of the PRODUCTION
- * library (docs/071 sec. 4). Linked exactly like a production consumer
+ * library. Linked exactly like a production consumer
  * (libgamecore_ported.a + core + shim deps), it:
  *   1. checks pp_rt_init() installed the hand adapters (production dispatch is
  *      hand > merged registry > loud stub);

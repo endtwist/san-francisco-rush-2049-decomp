@@ -1,18 +1,18 @@
 /* game/unlocks/test/replay.c — emulator-capture replay + static ROM checks.
  *
- * Part A (ROM, docs/040 A.2: the ROM is the only asset source):
+ * Part A (ROM,  A.2: the ROM is the only asset source):
  *   inflate the gamecode (ROM 0xB0CB10, raw deflate -> 0x80086A50), the ovl1
  *   front-end (ROM 0xB5C534 -> 0x8038A400) and the English string table
  *   (res000, ROM 0x2F4E0) straight from the .z64, then
  *   - the 22 cheat-code records (ovl1 0x803B3460, 0xA4 each) decoded by the
- *     same field layout cheats.c uses must equal the table in docs/054;
+ *     same field layout cheats.c uses must equal the table in references/unlocks-and-cheats.md;
  *   - the ROM bytes of the code table must equal the oracle fixture's bytes
  *     (fixtures/base_carselect.gcfx.gz is a genuine load of the ROM);
  *   - the 21 cheat labels and the 28 part names occur in the string table in
  *     the index order the C / docs use;
  *   - the developer-name backdoor string at 0x801211CC is "000F1CC5 EJK";
  *   - the transmission gear-ratio table 0x80110EC0 has 8 rows (= 8
- *     transmissions) with the docs/054 values.
+ *     transmissions) with the references/unlocks-and-cheats.md values.
  *   ROM missing -> loud SKIP of part A only.
  *
  * Part B (emulator): a real mupen64plus session (tools/unlocks/emu,
@@ -78,7 +78,7 @@ static void decode_rec(const u8 *r, char *out)
         strcat(out, pb);
     }
 }
-/* docs/054 table (cheat index -> code); 21 = CHEATS-menu code */
+/* references/unlocks-and-cheats.md table (cheat index -> code); 21 = CHEATS-menu code */
 static const char *k_codes[22] = {
     "hold L Z , hold R Z , hold L Z , hold R Z",
     "hold Z CD , hold L CL , hold R CU , hold Z CR",
@@ -200,7 +200,7 @@ static void part_a(const char *fixdir)
         float f3, f4, f1; memcpy(&f3, &w3, 4); memcpy(&f4, &w4, 4); memcpy(&f1, &w1, 4);
         CHECK(f1 == 3.1f && f3 == g4[r][0] && f4 == g4[r][1], "gear row %d = %g .. %g %g", r, f1, f3, f4);
     }
-    printf("%s unlocks_rom: %d/22 code records match docs/054, labels/parts/backdoor/gear table from ROM\n",
+    printf("%s unlocks_rom: %d/22 code records match references/unlocks-and-cheats.md, labels/parts/backdoor/gear table from ROM\n",
            g_fail == f0 ? "PASS" : "FAIL", nmatch);
     free(mainc); free(ovl); free(str);
 }

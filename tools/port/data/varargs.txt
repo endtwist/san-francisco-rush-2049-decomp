@@ -1,5 +1,5 @@
 # tools/port/data/varargs.txt — ROM functions with a variable argument list
-# (docs/073 sec. 5). ADDR NAME: the registry signature is the fixed part; callers
+#. ADDR NAME: the registry signature is the fixed part; callers
 # pass the ROM's variadic words after it (regcheck.py accepts the extra arguments,
 # the hand port lays them out as the ROM's o32 slots, the oracle passes every
 # word the ROM caller placed: rt/oracle.c args_from_cpu).

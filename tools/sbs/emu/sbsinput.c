@@ -1,4 +1,4 @@
-/* sbsinput: input plugin of the sbs emulator (docs/081). DEVELOPMENT ONLY.
+/* sbsinput: input plugin of the sbs emulator. DEVELOPMENT ONLY.
  * GetKeys asks the frontend (sbsin_get, set by m64sbs through dlsym) for the pad word of the
  * CURRENT sbs frame, so the value an SI read returns depends only on the game_loop entry count,
  * exactly like the runner's pad hook. Word layout (mupen BUTTONS): bits 0-15 buttons, 16-23 X,

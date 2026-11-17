@@ -1,5 +1,5 @@
 /* game/boot/test/lzss_check.c — ROM-vs-C check of the LZSS endpoint's
- * globals (docs/072 sec. 4.5): the ROM decoder 0x80004AFC runs in mipsi on a
+ * globals: the ROM decoder 0x80004AFC runs in mipsi on a
  * real front-end state with its PI side modelled (osPiStartDma copies the
  * cartridge bytes and posts one message on the queue it names; osRecvMesg
  * with NO_BLOCK takes one or returns -1; the cache op returns), for every

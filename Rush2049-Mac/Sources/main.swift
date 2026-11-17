@@ -64,7 +64,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         
         // Audio: decompiled MusyX engine (driven per tick by gcb) -> gamecore
-        // high-level mixer -> CoreAudio (docs/063, docs/061 P5).
+        // high-level mixer -> CoreAudio (references/audio-musyx.md,  P5).
         AudioOutput.shared.start()
 
         // Start game loop
@@ -93,7 +93,7 @@ if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "audio" { exit(SelfTe
 if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "walls" { exit(SelfTest.walls()) }
 if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "framesync" { exit(SelfTest.framesync()) }
 if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "hleinterp" { exit(SelfTest.hleinterp()) }
-if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "crash" { exit(SelfTest.crash()) }   // docs/078
+if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "crash" { exit(SelfTest.crash()) }   // references/race-rules.md
 
 // Explicit entry point (no nib/Info.plist, so the delegate must be set manually)
 let app = NSApplication.shared

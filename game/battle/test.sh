@@ -1,7 +1,7 @@
 #!/bin/bash
 # game/battle/test.sh — build + run the battle/ovl2 differential validation.
 # Exits 0 only if every case passes (cases whose fixture is missing SKIP).
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="${TMPDIR:-/tmp}/game_battle_test.$$"
@@ -15,11 +15,11 @@ $CC $CFLAGS -o "$OUT/battle_harness" \
     -lz -lm
 # The production build (no oracle, no battle-local stub) is
 # game/battle/battle_adapters.c + battle/prod/bx_ext_pp.c, checked by
-# test/prod.sh (external resolution + smoke run on real dumps; docs/068 sec. 4).
+# test/prod.sh (external resolution + smoke run on real dumps; references/battle-mode.md).
 set +e
 if [ "$1" = "--scan" ]; then "$OUT/battle_harness" "$@"; elif [ "$1" = "--trace" ]; then "$OUT/battle_harness" "$@" -d "$HERE/../../dumps"; else "$OUT/battle_harness" -f "$HERE/fixtures" -d "$HERE/../../dumps" "$@"; fi
 rc=$?
-# emulator-vs-oracle per-frame trace around a battle hit (docs/068 sec. 5)
+# emulator-vs-oracle per-frame trace around a battle hit
 if [ -z "$1" ] && [ -f "$HERE/../../dumps/battle/hit_k0/h_000.bin.gz" ]; then
     "$OUT/battle_harness" --trace battle/hit_k0/h 0 14 -d "$HERE/../../dumps" | grep -E "^TRACE|MISMATCH|FAIL" || true
     "$OUT/battle_harness" --trace battle/hit_k0/h 0 14 -d "$HERE/../../dumps" >/dev/null || rc=1

@@ -84,7 +84,7 @@ void hle_renderer_free(HleRenderer *r)
     memset(r, 0, sizeof *r);
 }
 
-/* Address modes follow the docs/062 effective mode of the decoded image. */
+/* Address modes follow the references/display-lists-and-textures.md effective mode of the decoded image. */
 static GLuint sampler(HleRenderer *r, int modeS, int modeT, int linear, int mip)
 {
     int s = modeS == 2 ? 2 : (modeS == 1 ? 1 : 0), t = modeT == 2 ? 2 : (modeT == 1 ? 1 : 0);
@@ -111,7 +111,7 @@ static float shift_factor(int sh)
     return (float)(1 << (16 - sh));
 }
 
-/* Final-cycle blender -> fixed-function blend kind (docs/065 sec. 4.3).
+/* Final-cycle blender -> fixed-function blend kind.
  * Mirrored by tools/render/gen_combiners.py blend_kind(). */
 static int blend_kind(uint32_t omL, int cycle, int *finalInShader, int32_t bl0[4], int32_t bl1[4], int *cyc0InShader)
 {

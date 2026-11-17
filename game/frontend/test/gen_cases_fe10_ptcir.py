@@ -1,4 +1,4 @@
-# gen_cases_fe10_ptcir.py — cases of game/frontend/fe10_ptcir.c (lane b13a, docs/095; batch 14, docs/104);
+# gen_cases_fe10_ptcir.py — cases of game/frontend/fe10_ptcir.c (lane b13a, ; batch 14);
 # exec'd by gen_cases_fe10.py with its globals (case, d, out).
 # Base states: real emulator entry captures (dumps/b13a/emucap.py, cov10 session circuit from power-on with pad
 # input only), linked under unique names as $DUMPS/b104/ptcir/caps/<session>_f<ADDR>_<k>.bin.gz (+ .regs); second
@@ -114,7 +114,7 @@ if _S1:
                         continue
                     scr([(EDGE, 4, e), (ROW, 4, row), (DLG2, 1, dlg2), (YN, 1, yn), (K0, 1, k0), (K1, 1, 1)],
                         'edge %X row %d dlg2 %d yn %d k0 %d' % (e, row, dlg2, yn, k0))
-    # batch 15 drafts (docs/104): cursor up / down with kind 0 offered from every row (the wrap 0 -> 3 and the
+    # batch 15 drafts: cursor up / down with kind 0 offered from every row (the wrap 0 -> 3 and the
     # stop on row 0 of step_row; the skipped combinations above), YES/NO clear
     for e in (0x400, 0x800):
         for row in (0, 1, 2, 3):

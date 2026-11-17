@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""tools/coverage/deadcode/validate.py - spot-validate class-(c) predictions (docs/083 sec. 6).
+"""tools/coverage/deadcode/validate.py - spot-validate class-(c) predictions.
 
   validate.py [SESSION ...]     sessions = tools/coverage/deadcode/sessions/<name>.txt
 
-Uses the cov10 emulator (/tmp/m64-cov10/m64cov, docs/079) through tools/harvest/slot.sh with a
+Uses the cov10 emulator (/tmp/m64-cov10/m64cov) through tools/harvest/slot.sh with a
 timeout. '#cfg Key=Value' lines patch the session's private mupen64plus.cfg (e.g. DisableExtraMem).
 Output: dumps/deadcode/runs/<name>/ (*.cov, trace.log, shots); prints each predicted function's
 entry count (C + J records over all phases)."""

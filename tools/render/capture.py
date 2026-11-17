@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paired emulator captures for the renderer lane (docs/065 sec. 8).
+"""Paired emulator captures for the renderer lane.
 
 Uses the private emulator copy built by tools/render/emu/build.sh
 (/tmp/m64-render/m64r, one instance at a time). The "pair" command writes the
@@ -9,7 +9,7 @@ them one or more frames apart).
 
   capture.py menu  [OUTDIR]   # title -> START -> main menu, + SELECT TRACK
   capture.py race[N] [OUTDIR] # TRACK N race (default 1), ~12 s after the race screen
-  capture.py phase2 [OUTDIR]  # docs/065 phase 2: pause, battle, stunt, results pairs
+  capture.py phase2 [OUTDIR]  # references/display-lists-and-textures.md phase 2: pause, battle, stunt, results pairs
                               # (savestates copied from the battle/modes/race lanes
                               # into /tmp/m64-render/states, archived in dumps/render/states)
 Outputs OUTDIR/<name>.png + <name>.bin (word-swapped RDRAM, like every dump).
@@ -139,7 +139,7 @@ def menu(out):
         stop(p)
 
 
-IDX_WORDS = (0x803BA84C, 0x803BAC78, 0x803BAC90)   # track selection (docs/050)
+IDX_WORDS = (0x803BA84C, 0x803BAC78, 0x803BAC90)   # track selection
 IDX_BYTES = (0x8013A074, 0x801427A0, 0x8014978C)
 
 
@@ -181,11 +181,11 @@ def from_state(st, settle=60 * 3):
     wait_frames(settle)
 
 
-CAR0 = 0x80152744           # docs/043: car array pointer ... (cars are 0x808 B)
+CAR0 = 0x80152744           # references/race-rules.md: car array pointer ... (cars are 0x808 B)
 
 
 def phase2(out):
-    """Pause / battle / stunt / results pairs (docs/065 sec. 8, phase 2)."""
+    """Pause / battle / stunt / results pairs (references/display-lists-and-textures.md 2)."""
     p = start()
     try:
         # battle arena, gas held
@@ -212,7 +212,7 @@ def phase2(out):
 def results(out, timeout_s=240):
     """Race results screen. From the player_race state (Track 1, start grid)
     the ROM's own lap logic finishes the race: laps-to-win 1 and the player's
-    lap counting armed (car+0x7DC, docs/043), gas held, so the first crossing
+    lap counting armed (car+0x7DC, references/race-rules.md), gas held, so the first crossing
     of the finish checkpoint completes the race and the ROM runs its finish /
     results flow. (Handing car 0 to the AI driver, kind 1, hangs the game.)"""
     p = start()

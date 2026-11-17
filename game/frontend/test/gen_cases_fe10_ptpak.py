@@ -1,4 +1,4 @@
-# gen_cases_fe10_ptpak.py — cases of game/frontend/fe10_ptpak.c (lane b13a, docs/095); exec'd by gen_cases_fe10.py
+# gen_cases_fe10_ptpak.py — cases of game/frontend/fe10_ptpak.c (lane b13a); exec'd by gen_cases_fe10.py
 # Base states: real emulator entry captures (dumps/b13a/emucap.py, sessions race1p ghost circuit stunt battle2p
 # pakcreate), linked as dumps/b13a/ptpak/caps/<session>_f<ADDR>_<k>.bin.gz; designed pokes on top.
 import os as _os, gzip as _gz, struct as _st
@@ -63,7 +63,7 @@ for c in _gc:
     ppc('pak_ghost', c, pokes=[(GMODE, 4, 2), (GNPL, 2, 1), (0x8014A250 + 0x71C, 2, 0x1234)], note='s16 preset')
 
 
-# ==== batch 14 (docs/104): the Controller Pak manager + misc main-image functions ===========================
+# ==== batch 14: the Controller Pak manager + misc main-image functions ===========================
 # Base states: real emulator entry captures (dumps/b13a/emucap.py; cov10 sessions bootstart / pakhotplug2 (pak
 # manager), pakcreate (0x800A2378), attract (0x8010DCFC), resetbtn (0x80001E58)), linked under unique names as
 # $DUMPS/b104/ptpak/caps/<session>_f<ADDR>_<k>.bin.gz (+ .regs); designed pokes on top.

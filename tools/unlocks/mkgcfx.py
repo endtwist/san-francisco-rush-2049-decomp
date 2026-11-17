@@ -3,7 +3,7 @@
 
 usage: mkgcfx.py DUMP OUT.gcfx.gz LO-HI [LO-HI ...]
 Byte order of DUMP is auto-detected from the boot word at phys 0x400
-(0x3C088003, docs/041); raw mupen64plus dumps are word-swapped.
+(0x3C088003, references/boot-and-threads.md); raw mupen64plus dumps are word-swapped.
 GCFX = "GCFX" u32 1 u32 count {u32 addr u32 len bytes} "END!" (core.h)."""
 import gzip, struct, sys
 

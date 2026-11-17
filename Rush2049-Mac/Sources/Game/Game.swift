@@ -3,29 +3,29 @@ import Cocoa
 import MetalKit
 import GameCoreBridge
 
-// MARK: - Game (docs/061 P9)
+// MARK: - Game ( P9)
 //
-// Default (batch 12, owner decision docs/056 sec. 9): the game's own power-on boot
+// Default (batch 12, owner decision ): the game's own power-on boot
 // from the resources folder, its own start-up screens and menus, its own race load:
-// the decompiled spine (gcb_boot_*, docs/061 P5 / docs/072). The host only feeds
+// the decompiled spine (gcb_boot_*,  P5 / references/boot-and-threads.md). The host only feeds
 // port-0 pad bytes (PadInput) and draws the game's frames (live renderer).
 // GameCore.init sets RUSH_BOOT=1 for this path before gcb_init (the validated boot configuration: no
 // snapshot-path hooks); RUSH_VENUE quick start and RUSH_SELFTEST keep the snapshot-path hooks.
 //
 // Developer quick start: `RUSH_VENUE=<venue key | index> [RUSH_CAR=n]` goes straight
-// into a race, started by the game's own code (gcb_standalone_start, docs/075) and
+// into a race, started by the game's own code (gcb_standalone_start, references/rom-and-resources.md) and
 // stepped by gcb_step (GameCore.swift). Timing: the ROM's sim thread runs
-// race_sim_step once per 1/60 s tick (docs/064); updateRace runs as many ticks as
+// race_sim_step once per 1/60 s tick; updateRace runs as many ticks as
 // wall time asks for (fixed step 1 tick/frame with RUSH_FIXEDSTEP=1, RUSH_SHOT or
 // RUSH_AUTOPILOT, for reproducible runs).
 
 enum GameState { case starting, race, boot }
 
 /// the game's racing states (game state word 0x801174B4): 0x200000 = race frame before GO,
-/// 0x400000 = in race (docs/061 sec. 6 rule 3, P5; tools/playable --modes), and no in-race panel up:
+/// 0x400000 = in race ( rule 3, P5; tools/playable --modes), and no in-race panel up:
 /// the state word stays 0x400000 while the pause menu is shown, so a paused race is told by the game's own
 /// panel kind 0x801170FC (1 = pause menu, other nonzero = its sub-screens; the game freezes the race sim
-/// while it is nonzero). A paused race counts as a menu for the keyboard mapping (docs/134 bug 1).
+/// while it is nonzero). A paused race counts as a menu for the keyboard mapping (references/input-and-controls.md bug 1).
 func gameIsRacing() -> Bool {
     let gs = gcb_game_state()
     return (gs == 0x00200000 || gs == 0x00400000) && gcb_race_panel() == 0
@@ -80,19 +80,19 @@ class Game {
         state = .boot
         renderer.active = true
         lastTick = CACurrentMediaTime()
-        if AppSettings.showExitGame {   // optional extra, not original behaviour (docs/084 sec. 3)
+        if AppSettings.showExitGame {   // optional extra, not original behaviour
             gcb_set_exit_game_option(1)
             FileHandle.standardError.write(Data("[boot] option Show EXIT GAME on (not original behaviour): MAIN MENU row 9 enabled, it quits to the desktop\n".utf8))
         }
-        if AppSettings.online {         // NEW, not original behaviour (docs/103)
+        if AppSettings.online {         // NEW, not original behaviour
             gcb_set_online_option(1)
             FileHandle.standardError.write(Data("[boot] option Online on (NEW, not original behaviour): MAIN MENU row 5 ONLINE opens the online screens (demo data)\n".utf8))
         }
-        if AppSettings.unlockAll {      // NEW, not original behaviour (docs/136)
+        if AppSettings.unlockAll {      // NEW, not original behaviour
             gcb_set_unlock_all_option(1)
             FileHandle.standardError.write(Data("[boot] option Unlock all on (NEW, not original behaviour): every track, arena, car and car part available (the game's ALL CARS / ALL TRACKS / ALL PARTS); nothing of it is saved\n".utf8))
         }
-        // controller accessories (docs/111): RUSH_PAK (default "1:mem": a Controller Pak in controller 1,
+        // controller accessories: RUSH_PAK (default "1:mem": a Controller Pak in controller 1,
         // its 32 KB image in ~/Library/Application Support/Rush2049), before power-on
         let pakDir = PadInput.dataFolder()
         _ = pakDir.withCString { gcb_pak_setup($0) }
@@ -124,9 +124,9 @@ class Game {
             }
             gcb_set_pad(0, pad.buttons, pad.sx, pad.sy)
             gcb_boot_tick()
-            Rumble.shared.update(gcb_rumble(0) != 0)   // Rumble Pak motor -> controller haptics (docs/111)
+            Rumble.shared.update(gcb_rumble(0) != 0)   // Rumble Pak motor -> controller haptics
             if AppSettings.xtrack != nil { gcb_xtrack_guard() }   // DEV-ONLY prototype (no-op unless the swap is active)
-            // DEV-ONLY PROTOTYPE, not original (RUSH_XTRACK, docs/094): on the boot path, once a
+            // DEV-ONLY PROTOTYPE, not original (RUSH_XTRACK, references/arcade-and-dreamcast-editions.md): on the boot path, once a
             // TRACK 1 race is loaded (race state, checkpoint header track id 15 as the standalone
             // TRACK 1 start reports), swap in the arcade road. AI cars keep running here (no
             // per-step AI switch on the boot path) and follow track1's route.
@@ -197,7 +197,7 @@ class Game {
         if pressed.contains(97) { renderer.interpEnabled.toggle() }                              // F6: draw-time interpolation
         // (I / L are the pad's C-Up / C-Right since batch 12: PadInput)
 
-        // ticks due this frame (60 Hz sim, docs/064)
+        // ticks due this frame (60 Hz sim, references/car-physics.md)
         var ticks = 1
         if !fixedStep {
             let now = CACurrentMediaTime()
@@ -227,7 +227,7 @@ class Game {
     /// Debug line + the draw-time interpolation clock.
     func pullState() {
         let pi = core.playerIndex
-        // HLE draw-time interpolation clock (docs/061 P6): gcb ticks + the accumulator
+        // HLE draw-time interpolation clock ( P6): gcb ticks + the accumulator
         // fraction, same units as gcb_live_frame_tick; fixed-step runs draw the newest
         // frame exactly (no blend)
         renderer.presentTick = fixedStep ? nil : Double(gcb_ticks()) + min(1, max(0, tickAccum * 60))

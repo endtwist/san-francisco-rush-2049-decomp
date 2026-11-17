@@ -209,7 +209,7 @@ static void cheat_inputs(u32 held, u32 edge, f32 now)
     P32(DM_ANY_CUR, held); P32(DM_ANY_EDGE, edge); PF(DM_TIME_NOW, now);
 }
 /* arm sequence `idx` on both sides: the three words the ROM's 0x8038FF90 writes. That function is dead in the ROM
- * (the cheat menu inlines it); its standalone port was removed (docs/141) */
+ * (the cheat menu inlines it); its standalone port was removed */
 static void select_seq(s32 idx)
 {
     P32(DM_CHEAT_SEQ, DM_CHEAT_SEQS + (u32)(idx * 0xA4)); PF(DM_CHEAT_DEADL, 0.0f); P32(DM_CHEAT_STEP, 0);

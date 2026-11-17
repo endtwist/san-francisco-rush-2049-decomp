@@ -6,7 +6,7 @@ usage: track_export.py <rdram.bin> <TRACK_ID> <name> [--rice <texture_dump/Rush 
   name:     output stem, e.g. track2 / battle3
 
 Writes (the app's single resources folder, Rush2049-Mac/Resources/README.md):
-  tools/content/meshes/<name>_mesh.json        app TrackMeshData JSON (+ materials, docs/062 sec. 7)
+  tools/content/meshes/<name>_mesh.json        app TrackMeshData JSON (+ materials, references/display-lists-and-textures.md)
   tools/content/meshes/<name>_textures.json    {KEY: {png: textures/<KEY>.png, w, h, cms, cmt, ...}}
   Rush2049-Mac/Resources/textures/<KEY>.png
   tools/content/meshes/<name>_{props,sky}_mesh.json + _textures.json, <name>_aliases.json

@@ -11,5 +11,5 @@ void boot_os_idle(void) { pp_fault("oracle: idle loop reached", 0); for (;;) { }
 long boot_res_load_code(u32 rom, u32 dst) { (void)rom; (void)dst; pp_fault("oracle: resource endpoint", 0); return -1; }
 long boot_res_load_by_rom(u32 rom, u32 dst, u32 maxlen) { (void)rom; (void)dst; (void)maxlen; pp_fault("oracle: resource endpoint", 0); return -1; }
 void boot_overlay_add(const PPPortInfo *p, int image) { (void)p; (void)image; }
-void boot_overlay_add_from(const PPPortInfo *p, int image, const char *src) { (void)p; (void)image; (void)src; }   /* docs/126 */
+void boot_overlay_add_from(const PPPortInfo *p, int image, const char *src) { (void)p; (void)image; (void)src; }   /*  */
 long boot_res_consumed(u32 rom) { (void)rom; pp_fault("oracle: resource endpoint", 0); return -1; }

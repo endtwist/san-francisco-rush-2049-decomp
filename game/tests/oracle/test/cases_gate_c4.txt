@@ -1,4 +1,4 @@
-# cleanup lane C4 (docs/125): designed lines (wave 1).
+# cleanup lane C4: designed lines (wave 1).
 # AnimateTrackMap (track mini-map texture): the four divides by the map extents a2 = maxX - minX (s16 0x801407B4 - 0x801407D4),
 # a3 = maxZ - minZ (0x801407B8 - 0x801407D8) with a divisor of -1 (their IDO -1 / INT_MIN checks; the INT_MIN dividends are
 # out of range: tools/port/data/hwonly.tsv), in the dx-major (a3 < a2) and the dz-major branch, on the fe15 entry captures

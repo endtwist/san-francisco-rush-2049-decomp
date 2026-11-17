@@ -1,4 +1,4 @@
-// RenderHLE — Metal shader source (docs/065 sec. 4.2).
+// RenderHLE — Metal shader source.
 //
 // The library is built ONCE when the renderer is created, from
 //   RHLEShaders.prelude      structs, texel fetch, TEXLOD tile selection, blender tail
@@ -177,7 +177,7 @@ enum RHLEShaders {
         return o;
     }
 
-    // GLB substitute (docs/065 sec. 6): object-space vertex through the call's
+    // GLB substitute: object-space vertex through the call's
     // MV * P * framebuffer-viewport (one composite), shade = COLOR_0, or lit
     // by the call's lights (same model as the interpreter), fog alpha like the RSP.
     struct RHLEGlbIn { packed_float3 pos; packed_float3 normal; packed_float2 uv; packed_float4 rgba; };

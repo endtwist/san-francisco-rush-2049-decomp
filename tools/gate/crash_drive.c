@@ -1,4 +1,4 @@
-/* tools/gate/crash_drive.c — DEVELOPMENT tool (docs/078): the app's standalone venue start
+/* tools/gate/crash_drive.c — DEVELOPMENT tool: the app's standalone venue start
  * (gcb_standalone_start, no snapshot) and a wreck pad script, as RUSH_SELFTEST=crash runs it:
  * A (gas) from tick 0, stick x SX from tick STEER (wall scenario: 0x50 = 80 from 400, the
  * emulator program of tools/gate/crash_capture.py 'wall'), N ticks of gcb_step (input +
@@ -7,7 +7,7 @@
  * --drop T --nogas: the 'drop' scenario (lift the player car 600 ft at tick T, no input).
  * --shots DIR: after the crash, the player's effect-record handles (0x80154660 + slot*0x190:
  * +0 / +0x54 / +0xA8 / +0xFC explosion, +0x150 fire) are printed every 6 ticks, and the live
- * frames 25 and 55 ticks after the crash (the emulator screenshots of docs/078 sec. 6 are
+ * frames 25 and 55 ticks after the crash (the emulator screenshots of references/race-rules.md are
  * crash + 25 / + 55 polls) are written as DIR/c25/frame.rdlf, DIR/c55/frame.rdlf (packed HLE
  * frames for tools/render/rhle_render).
  * usage: crash_drive --resources DIR [--venue V] [--steer T] [--sx X] [--ticks N] [--drop T] [--nogas] */

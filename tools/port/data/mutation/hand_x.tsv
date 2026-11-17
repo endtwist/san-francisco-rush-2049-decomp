@@ -1,5 +1,5 @@
 # tools/port/mut_hand_x.py: mutation of the hand ports that run in production, through the wave-1 oracle -x
-# (docs/088 sec. 4). ALL sites of CFUNC (not only executed lines): the rate is a lower bound. One row per
+#. ALL sites of CFUNC (not only executed lines): the rate is a lower bound. One row per
 # (name, variant); variant real = the gating cases of cases_all.txt, extra:<file> = plus that case file.
 name	variant	src	cfunc	body_sha256	cases	sites	mutants	killed	equivalent	rate	survivors	measured
 race_road_length	extra:cases_gate_core12.txt	game/race/race.c	race_road_length	d90e8c3c1d769b67	68	8	8	8	0	100%	-	2026-11-11

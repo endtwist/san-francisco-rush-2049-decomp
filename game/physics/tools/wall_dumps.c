@@ -1,5 +1,5 @@
 /* game/physics/tools/wall_dumps.c — the harness that produced the
- * wall-contact states dumps/physai/walls/ (docs/067 sec. 10). Development
+ * wall-contact states dumps/physai/walls/. Development
  * tool, not part of any build or test.
  *
  * Headless app core (Rush2049-Mac gcb.c + libgamecore_app.a): loads a start

@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/render/online_shots.sh — render the ONLINE screens (NEW, docs/103) as the game draws them.
+# tools/render/online_shots.sh — render the ONLINE screens (NEW, references/front-end-screens.md) as the game draws them.
 #   GC_BUILD_DIR=/tmp/<key> tools/render/online_shots.sh OUTDIR [RESOURCES]
 # Runs tools/playable/run --online with each tools/playable/scripts/online/*.txt (the dump field is
 # the script's "# dump N" line), dumps the mirror there, and renders the frame's display list with

@@ -1,4 +1,4 @@
-# attract / demo: boot, leave the title alone; the game cycles demo races (docs/043: 7 attract races, 6 tracks)
+# attract / demo: boot, leave the title alone; the game cycles demo races (references/race-rules.md: 7 attract races, 6 tracks)
 #env M64COV_PADS=1:mem,0:none,0:none,0:none
 waitstate 8 3000
 phase title

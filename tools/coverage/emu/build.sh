@@ -1,5 +1,5 @@
 #!/bin/bash
-# cov10 private emulator (docs/079): a COPY of harness/m64core-dbg with the call counter
+# cov10 private emulator: a COPY of harness/m64core-dbg with the call counter
 # (covhook.c via patch_core.py), the scripted frontend m64cov and the covinput plugin.
 # Everything lands in $M64COV_DIR (default /tmp/m64-cov10). Needs: harness/m64core-dbg
 # (gitignored, local only), Homebrew mupen64plus 2.6.0 headers/plugins.

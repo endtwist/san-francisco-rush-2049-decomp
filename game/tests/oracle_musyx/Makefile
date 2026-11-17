@@ -14,7 +14,7 @@ BUILD   ?= $(GCB)/wave2-musyx/test
 CC      ?= cc
 PP_CFLAGS := -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$(RT) -I$(GC)/core -I$(GC)
 HOST_CFLAGS := -O2 -std=c11 -ffp-contract=off -w -I$(RT) -I$(GC)/core -I$(GC)
-# W2_SRCS: tree-relative (the batch's ports live in their subsystem directories; docs/133)
+# W2_SRCS: tree-relative (the batch's ports live in their subsystem directories; )
 include $(HERE)/sources.mk
 OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(W2_SRCS))
 VAL  := $(BUILD)/obj/rt/oracle_w2.o $(BUILD)/rt/mipsi.o $(BUILD)/rt/pp_registry.o $(BUILD)/rt/pp_fallback_rom.o \
@@ -43,7 +43,7 @@ clean:
 
 # production port sources of this batch (absolute paths), one per line:
 # read by tools/port/merge.py, which merges them into gamecore/ported's ONE
-# production registry (docs/071). Same set as the `lib` archive.
+# production registry. Same set as the `lib` archive.
 .PHONY: list-ports
 list-ports:
 	@:$(foreach f,$(filter-out %/registry.c,$(W2_SRCS)),$(info $(GC)/$(f)))

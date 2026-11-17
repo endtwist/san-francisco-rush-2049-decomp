@@ -40,7 +40,7 @@
    }
   },
   "units": "ft, s, ft/s",
-  "key_layout": "PathPt 0x44, docs/045",
+  "key_layout": "PathPt 0x44, references/tracks-and-roads.md",
   "verified_against": "/tmp/m64-objects/full_r3_a.bin",
   "verify": {
    "path_words_diff": 21,

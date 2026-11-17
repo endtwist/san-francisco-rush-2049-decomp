@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""tools/refactor/check.py -- self-check of the phase-0 refactor tools (docs/130 sec. 6).
+"""tools/refactor/check.py -- self-check of the phase-0 refactor tools.
 
-Scans a handful of reference files whose accesses docs/043/066 describe by hand and checks the
+Scans a handful of reference files whose accesses references/race-rules.md describe by hand and checks the
 scanner's resolution against them: constant addresses, the race_car()/race_rec() inline helpers,
 walking pointers (rec += 0x3B8), macro-named offsets, the port generator's struct comments, the
 shadow stack, and parameter resolution through a pp_call / direct call. Exit 1 on any mismatch.
@@ -19,7 +19,7 @@ FILES = ['race/race_countdown.c', 'race/race.c', 'inflate/deflate_slow.c']
 
 # (func, kind, acc, cls, addr, stride) that must be present
 EXPECT = [
-    ('race_countdown', 'st', 's16', 'abs', '0x80152032', ''),            # docs/066 sec. 7: countdown digit
+    ('race_countdown', 'st', 's16', 'abs', '0x80152032', ''),            # references/race-rules.md: countdown digit
     ('race_countdown', 'st', 'u32', 'abs', '0x801174B8', ''),            # GO request word
     ('race_go_reset', 'st', 'f32', 'indexed', '0x80152920', '952'),       # rec+0x108 (walking pointer rec += 0x3B8)
     ('race_go_reset', 'st', 'f32', 'indexed', '0x80152218', '12'),        # f32[3] per player
@@ -45,7 +45,7 @@ def main():
     if not any(a.func == 'race_rank_update' and '#' in a.hint and 'CAR_SLOT' in a.hint for a in accs):
         print('MISSING macro hint CAR_SLOT in race_rank_update')
         bad += 1
-    # port generator struct comment with its offset literal (zlib internal_state, docs/058)
+    # port generator struct comment with its offset literal (zlib internal_state)
     if not any('5796:internal_state.bi_valid' in a.hint for a in accs):
         print('MISSING struct hint 5796:internal_state.bi_valid')
         bad += 1

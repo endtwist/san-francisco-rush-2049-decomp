@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""modes_verdict.py TABLE [KNOWN] — the --modes gate verdict (docs/076 sec. 5).
+"""modes_verdict.py TABLE [KNOWN] — the --modes gate verdict.
 
 FAIL: any mode whose run ended in DIED / TIMEOUT or produced no summary ('?'),
 and any race-mode script (race, stunt, obstacle, battle) that never reaches

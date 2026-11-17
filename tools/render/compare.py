@@ -1,7 +1,7 @@
 #!/opt/homebrew/bin/python3.13
 """Structural comparison of a rendered draw list against the emulator frame
-(docs/065 sec. 8). Validation is visual/structural equivalence, not pixel
-identity (docs/056 sec. 9).
+. Validation is visual/structural equivalence, not pixel
+identity.
 
   compare.py FRAMEDIR EMU.png DUMP.bin [--manifest TEXTURES.json] [--nocull FRAMEDIR2] [--out SIDE.png]
   (FRAMEDIR2 = rdl_dump --no-culldl output of the same task)
@@ -11,9 +11,9 @@ Checks:
      (geometry/placement), 4x4 region MAE grid.
   2. textures: every draw whose texture program is in a tools/content manifest
      must decode to the manifest's RGBA (sha1) -- an independent decoder that
-     was itself validated against Rice dumps (docs/050/053).
+     was itself validated against Rice dumps.
   3. objects: object-stream draws found by the independent Python frame-DL
-     walker (tools/content/framedl.py, docs/050) vs the C interpreter's object
+     walker (tools/content/framedl.py, references/tracks-and-roads.md) vs the C interpreter's object
      attribution (same streams, same order).
 Writes FRAMEDIR/compare.json and a side-by-side PNG (emulator | render | diff x4).
 """
@@ -50,7 +50,7 @@ def image_metrics(emu, ren):
 
 def texture_check(frame, framedir, manifest):
     """Two manifest generations are supported:
-    - keyed by docs/062 texture key (tools/content since docs/062): every texture
+    - keyed by references/display-lists-and-textures.md texture key (tools/content since references/display-lists-and-textures.md): every texture
       whose key is in the manifest must have the manifest's RGBA (sha1) and dims;
     - legacy (keyed by texture-program address): compared via draw.texprog."""
     man = json.load(open(manifest))
@@ -68,7 +68,7 @@ def texture_check(frame, framedir, manifest):
             else:
                 bad += 1
                 bads.append(t['key'])
-        return {'manifest': 'docs/062 keys', 'keys_checked': ok + bad, 'exact': ok, 'mismatch': bad,
+        return {'manifest': 'references/display-lists-and-textures.md keys', 'keys_checked': ok + bad, 'exact': ok, 'mismatch': bad,
                 'not_in_manifest': miss, 'mismatches': bads[:20]}
     seen = set()
     for d in frame['draws']:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/sbs/verdict.py OUT — verdict of one side-by-side run (docs/081 sec. 7).
+"""tools/sbs/verdict.py OUT — verdict of one side-by-side run.
 
 Reads OUT/emu and OUT/run (frames.txt, hash.bin) and prints:
   frames compared, timeline check (game state + traced words per frame), hash check (first frame with an
@@ -64,7 +64,7 @@ for k in sorted(set(eh) & set(rh)):
     if not d:
         nmatch += 1
 if boot:
-    print('BOOT frames 0..%d: %s (differences listed in docs/081 sec. 5.1, not part of the verdict)' % (BOOT - 1, ', '.join('frame %d: %d blocks' % b for b in boot)))
+    print('BOOT frames 0..%d: %s (differences listed in  part of the verdict)' % (BOOT - 1, ', '.join('frame %d: %d blocks' % b for b in boot)))
 if first:
     print('RDRAM first unexpected difference at sbs frame %d: %d x 16 KB blocks %s' % (first[0], len(first[1]),
           ' '.join('%08X' % (0x80000000 + i * 0x4000) for i in first[1][:16])))

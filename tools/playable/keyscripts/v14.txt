@@ -1,5 +1,5 @@
 # fields 1200
-# key-structure gate run v14 (docs/076): as dumps/load10/emu/v14.prog: STUNT (SELECT MODE D-down x4),
+# key-structure gate run v14: as dumps/load10/emu/v14.prog: STUNT (SELECT MODE D-down x4),
 # venue 14 = the SELECT TRACK default of STUNT, car 0 (two D-right presses), A.
 300 1000 0 0 6
 360 1000 0 0 6

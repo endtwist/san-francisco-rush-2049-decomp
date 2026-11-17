@@ -1,4 +1,4 @@
-/* tools/gate/crash_compare.c — DEVELOPMENT / validation tool (docs/078): frame-by-frame
+/* tools/gate/crash_compare.c — DEVELOPMENT / validation tool: frame-by-frame
  * comparison of our build with an emulator wreck capture (tools/gate/crash_capture.py ->
  * NAME.crf.gz, every poll's RDRAM + the pad words the game read).
  *
@@ -28,7 +28,7 @@
  * stepped (a 3-field frame is run one poll early, see the loop): the ROM's thread schedule, read from the capture (a mid-race capture leaves the
  * game thread inside its frame, so gcb's own frame-sync phase never starts from it). --sched
  * host: gcb_step(input + race + AI) once per poll (the app's own schedule). Not run in either:
- * the live frame draw (render) - the explosion's draw is checked in the app (docs/078).
+ * the live frame draw (render) - the explosion's draw is checked in the app.
  * --rom LIST (with --from only): run those ROM addresses as ROM code in mipsi
  * (tools/gate/walls_rom.c method; code bytes come from the loaded capture itself). */
 #include "gcb.h"

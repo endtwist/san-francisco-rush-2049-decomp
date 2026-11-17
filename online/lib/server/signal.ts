@@ -1,5 +1,5 @@
 /**
- * WebRTC signalling through Redis mailboxes (docs/101 sec. 6.5). A peer POSTs an SDP offer / answer or an
+ * WebRTC signalling through Redis mailboxes. A peer POSTs an SDP offer / answer or an
  * ICE candidate for another member of its room; the recipient polls (short poll, or a bounded long poll of
  * up to ~8 s that the client simply repeats). Every message lives in the recipient's list in Redis, so it
  * does not matter which function instance either side reaches. Nothing here touches gameplay traffic.

@@ -1,16 +1,16 @@
-# tools/sbs/known_timeline.txt — known TIMELINE divergences (docs/081 sec. 5). SESSION FRAME ID reason.
+# tools/sbs/known_timeline.txt — known TIMELINE divergences. SESSION FRAME ID reason.
 # verdict.py: a timeline difference at or after FRAME on SESSION is reported KNOWN, and the RDRAM verdict
 # covers the frames before it; a difference before FRAME (or on another session) FAILs.
 # D2: the title's background attract-demo setup (0x800FD024 -> 0x800FB2C8 -> race_load_venue) runs one
 # 21-field frame (sbs 399) in the emulator; the sync points in it are too sparse, so the demo's race clock
 # advanced 3 sim steps on the host vs 1 in the emulator before CheckCameraView latched it (f32
 # 0x801106A4 3/60 vs 1/60), and the effect spawner 0x8008EA10 then draws a different number of RNG values.
-title_preload 401 D2 attract-demo setup frame timing (sync granularity), docs/081 sec. 5 D2
+title_preload 401 D2 attract-demo setup frame timing (sync granularity),  D2
 # D4 (resolved): the first race_sim_step phase at the race start; fixed by ordering the sim thread's steps
 # against the game thread's points (sbs_runner.h streams).
 # D7: frame 528 in the race pre-start: the sim thread's engine-sound step 0x800E0050 calls the sound-active
 # check 0x800BF148 (voice lookup 0x80091BA8) and, when the previous sound has ended, draws 2 RNG values. Ours
 # finds it ended 2 frames earlier: the audio engine's voice state runs on the AI phase, which is not synced (D3).
-# batch 12 (docs/089 sec. 3): the host's AI now plays each buffer until the emulator's ended (AI phase
+# batch 12: the host's AI now plays each buffer until the emulator's ended (AI phase
 # synced); the split moved from 529 to 558 (RNG in the race pre-start, not yet attributed: D7 residual).
-race1p 558 D7 RNG split in the race pre-start after the AI phase sync (residual of D7, not yet attributed), docs/089 sec. 3
+race1p 558 D7 RNG split in the race pre-start after the AI phase sync (residual of D7, not yet attributed), 

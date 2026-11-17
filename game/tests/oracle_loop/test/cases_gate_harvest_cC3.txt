@@ -1,10 +1,10 @@
-# cleanup lane C3 (docs/124): designed lines for the five wave-2 loop screen handlers audio_options_input (audio options),
+# cleanup lane C3: designed lines for the five wave-2 loop screen handlers audio_options_input (audio options),
 # options_menu_input (options menu), ghost_save_update (ghost / save screen), GetHighScoreName (high-score name entry) and
 # circuit_code_pack (circuit session pack). Every edit (patch=) applies identically to REF and CAND. stub= replaces a
 # callee that is not under test on both sides and logs its arguments: net_session_update 0x800F34D8 (it recomputes the
 # rankings these lines set) and pak_ghost_save (the ghost / pak save routine, returning 1 or 0). h:8002EB70:0 clears the
 # gfx-task count that the row-0 resource reload of options_menu_input waits on. Only lines whose ROM run was clean and whose
-# port run agreed are kept (generators: docs/124 sec. 2).
+# port run agreed are kept (generators: references/front-end-screens.md).
 direct audio_options_input ${ROOT}/dumps/ported/boot/menu_options_f01700.bin.gz patch=w:8015694C:0,b:8011062C:0,w:80110638:0,w:80110640:5,b:80146115:5,b:80146114:5,b:80146117:0,b:80157244:0,w:8011063C:0  # cC3 designed: mode dump: pending flag 0 (stick handler)
 direct audio_options_input ${ROOT}/dumps/ported/boot/menu_options_f01700.bin.gz patch=w:8015694C:1,b:8011062C:1,w:80110638:0,w:80110640:5,b:80146115:5,b:80146114:5,b:80146117:0,b:80157244:0,w:8011063C:0  # cC3 designed: mode dump: held 1 exit request
 direct audio_options_input ${ROOT}/dumps/ported/boot/menu_options_f01700.bin.gz patch=w:8015694C:4,b:8011062C:1,w:80110638:0,w:80110640:5,b:80146115:5,b:80146114:5,b:80146117:0,b:80157244:0,w:8011063C:0  # cC3 designed: mode dump: held 4 exit request

@@ -1,5 +1,5 @@
 #!/bin/sh
-# game/runtime/shims/test.sh — validation of the host shims (docs/060).
+# game/runtime/shims/test.sh — validation of the host shims.
 # Runs from any cwd. Not picked up by game/run_all.sh (one level deeper
 # than gamecore/*/test.sh); game/tests/oracle/test.sh may call it (owner's call).
 #
@@ -11,7 +11,7 @@
 #     calls from every (parent, dump) of ../test/cases.txt + native chains.
 # Exit 0 iff all pass. GC_BUILD_DIR (default $TMPDIR/game-build) for
 # outputs; M64CTL (default /tmp/m64ctl) for the emulator dumps (optional).
-GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$D/.." && pwd)
@@ -20,7 +20,7 @@ GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/ported"
 mkdir -p "$B"
-JOBS=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$JOBS" -gt "$M" ] && JOBS=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
+JOBS=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$JOBS" -gt "$M" ] && JOBS=$M   # min(ncpu, GC_MAX_JOBS=4), 
 rc=0
 
 echo "== shims: generated sources up to date =="

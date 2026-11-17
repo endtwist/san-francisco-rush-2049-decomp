@@ -1,6 +1,6 @@
 #!/opt/homebrew/bin/python3.13
 """Re-render a dumped frame from its own display list and compare it with
-the emulator screenshot of that frame, PER OBJECT (docs/062 sec. 5).
+the emulator screenshot of that frame, PER OBJECT.
 
 Replays a frame DL with dlwalk (frame mode: the game's projection and
 modelview matrices, the RDP texture state, emulated TMEM), rasterizes every
@@ -12,7 +12,7 @@ rectangles are skipped) and crops each drawn object instance (one OBHD call
 triangles cover. Crop error = mean |ours - emulator| (RGB, 0..255) over the
 pixels the object itself wins in our z-buffer, after a 3x3 box blur of both.
 
-legacy=True renders with the pre-docs/062 texture model (every triangle
+legacy=True renders with the pre-references/display-lists-and-textures.md texture model (every triangle
 samples tile 0 of the last texture program, i.e. the wheel tread gets the
 hubcap) -- the negative control the comparator must reject.
 usage: framerender.py <rdram.bin> <screenshot.png> <out_prefix> [--objects WHEEL,CAR]
@@ -36,7 +36,7 @@ def all_objects(ram):
 
 
 class LegacyWalker(dlwalk.Walker):
-    """Pre-docs/062 model: tile 0 of the current texture state, whatever G_TEXTURE says."""
+    """Pre-references/display-lists-and-textures.md model: tile 0 of the current texture state, whatever G_TEXTURE says."""
     def current_texture(self):
         save = self.st.tex_tile, self.st.tex_level
         if self.st.tex_tile != 0:
@@ -262,7 +262,7 @@ def compare(img, owner, insts, shot, names=None, min_px=60, tilemap=None, mask_f
 
 
 def mip_eval(dump, shot_path, W=640, H=480):
-    """Mip chain vs emulator (docs/062 sec. 5): render the frame DL whose replay
+    """Mip chain vs emulator: render the frame DL whose replay
     is closest to the screenshot twice -- with the G_TEXTURE level chain (mip
     level per triangle) and with the base tile only -- and compare both with
     the screenshot over the pixels the mip render sampled at level >= 1."""

@@ -1,4 +1,4 @@
-/* covhook.c — call-entry counter for the cov10 reach map (docs/079).
+/* covhook.c — call-entry counter for the cov10 reach map.
  * Compiled INTO a private copy of harness/m64core-dbg (see patch_core.py). Every taken
  * JAL/JALR/BxxAL (link register != $zero) counts its target as a CALL; every taken J
  * counts its target as a JUMP (tail-call candidate; post-processing keeps only targets

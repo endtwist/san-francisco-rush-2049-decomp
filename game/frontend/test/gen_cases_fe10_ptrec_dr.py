@@ -1,5 +1,5 @@
 # gen_cases_fe10_ptrec_dr.py — designed cases of the RECORDS / TOTALS drawers of game/frontend/fe10_ptrec.c,
-# 0x803923B0 fe_rec_draw (rec_draw) and 0x803915E8 fe_rec_records_draw (rec_rdraw) (batch 14, docs/104).
+# 0x803923B0 fe_rec_draw (rec_draw) and 0x803915E8 fe_rec_records_draw (rec_rdraw) (batch 14).
 # exec'd by gen_cases_fe10_ptrec.py with its helpers (rc, _rcaps) and globals (case, d, out).
 # Base states: the real entry captures of each drawer with snap 0 (live scroll state): rec_draw on the TOTALS
 # page (totals session, page 1) and on the options session's RECORDS state switched to page 1; rec_rdraw on the

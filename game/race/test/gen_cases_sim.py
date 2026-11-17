@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """gen_cases_sim.py — designed perturbations of real states for the sim step
-0x800E6AF8 (docs/064 sec. 2). Writes game/race/test/cases_sim_pert.txt.
+0x800E6AF8. Writes game/race/test/cases_sim_pert.txt.
 
 Every line is a real emulator RDRAM dump (dumps/, ${DUMPS}) plus pokes that
 drive one ROM branch outcome the captures never reach. Addresses are the
@@ -94,14 +94,14 @@ sched = {
     "schedule 2 AI, cursor 0": [p(0x80153E84, 2, 5), p(0x80153F24, 2, 0xFFFF), p(0x80153F40, 2, 0)],
     "schedule 2 AI, cursor 3 of 5 (ends at 0)": [p(0x80153E84, 2, 5), p(0x80153F24, 2, 0xFFFF), p(0x80153F40, 2, 3)],
 }
-# discriminators for the first mutation survivors (docs/064 sec. 2.3)
+# discriminators for the first mutation survivors
 discrim = {
     "state bit 0 only (gate mask)": [p(0x801174B4, 4, 1)],
     "reset, state 0x200001 (0x400000 mask)": R + [p(0x801174B4, 4, 0x200001)],
     # rec+0x380 is a POINTER (0x800E56F8 loads it into s3 at 0x800E572C and
     # dereferences it): the earlier discriminator (0x01000000, car update
     # running) was not a ROM-reachable state (REF faulted at 0x800E5ACC, the
-    # 5 bad-address INVALID lines, docs/066 sec. 4). Here no car update runs
+    # 5 bad-address INVALID lines, references/race-rules.md). Here no car update runs
     # this tick (0 local players, schedule entry 0, AI cursor 1 so
     # players_race_update is skipped too): only the speed loop reads +0x380,
     # and a word read at +0x381 would see 0 and overwrite car+0x3F0.

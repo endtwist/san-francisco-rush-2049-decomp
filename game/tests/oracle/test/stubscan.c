@@ -1,5 +1,5 @@
 /* game/tests/oracle/test/stubscan.c — production stub inventory on real dumps
- * (docs/071 sec. 6). Linked exactly like a production consumer
+ *. Linked exactly like a production consumer
  * (libgamecore_ported.a: merged registry + hand adapters + shims + the loud,
  * counting stub; NO mipsi, no ROM code runs).
  *
@@ -139,7 +139,7 @@ int main(int argc, char **argv)
     for (int k = 0; k < g_n; k++)
         fprintf(o, "STUB\t0x%08X\t%s\t%ld\t%d\t%s\t%s\n", g_addr[k], g_lab[k] ? g_lab[k] : "?", g_calls[k], g_dumps[k],
                 g_first_root[k], g_first_dump[k]);
-    /* docs/073 sec. 7: GC_STUB sites (hand-lane C stand-ins) the same runs
+    /* : GC_STUB sites (hand-lane C stand-ins) the same runs
      * executed, cumulative for the process */
     for (const GcStubSite *st = gc_stub_sites(); st; st = st->next) {
         const char *f = strrchr(st->file, '/');

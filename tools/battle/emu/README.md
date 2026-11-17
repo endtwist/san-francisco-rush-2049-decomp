@@ -1,7 +1,7 @@
 # Battle-mode capture harness (private emulator copy)
 
 Sources for the `/tmp/m64-battle/` mupen64plus driver used to capture the
-battle RDRAM fixtures in `game/battle/fixtures/` (doc 047 §3). Derived from
+battle RDRAM fixtures in `game/battle/fixtures/`. Derived from
 `/tmp/m64ctl/m64play.c` + `m64fakeinput.c` with all paths moved to
 `/tmp/m64-battle` and these commands added to the `cmd` file:
 `dump <path>`, `dumpn <prefix> <n> [stride]` (one full RDRAM dump every

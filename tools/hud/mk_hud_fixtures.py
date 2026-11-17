@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build game/hud fixtures (doc 049).
+"""Build game/hud fixtures.
  minimap: hud_map_<tag>.hifx from full RDRAM dumps (one frame, segments needed by 0x80109468
           + the expected texture as the 'expect' segment list in a sidecar .txt)
  text:    hud_text_static.hifx (static data from a full dump of the traced run) and

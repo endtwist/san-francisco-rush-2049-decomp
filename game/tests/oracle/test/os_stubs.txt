@@ -1,6 +1,6 @@
 # game/tests/oracle/test/os_stubs.txt — libultra entry points a wave-1 case line marked os=1 (capos / diros / entryos)
 # replaces with an immediate return 0 in mipsi, for REF and every ROM callee of the C port alike (copy of
-# game/tests/oracle_vehicle/test/os_stubs.txt; final lane P, docs/118). Lines without os=1 are unaffected. Format: ADDR name.
+# game/tests/oracle_vehicle/test/os_stubs.txt; final lane P, references/car-physics.md). Lines without os=1 are unaffected. Format: ADDR name.
 80007270 osRecvMesg
 80007440 osJamMesg
 800075E0 osSendMesg

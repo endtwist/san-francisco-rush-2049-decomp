@@ -1,6 +1,6 @@
 /* game/tests/oracle/test/test_prod.c — PRODUCTION-build smoke test of the
  * ported library (libgamecore_ported.a + core, NO mipsi, NO ROM code):
- *   1. the MERGED registry (docs/071: wave 1 + wave 2) is sorted with one
+ *   1. the MERGED registry (: wave 1 + wave 2) is sorted with one
  *      entry per address, lookups work, and pp_rt_init() installed the hand
  *      adapters (production dispatch = hand > registry > stub);
  *   2. pp_call to a ported address runs the C port natively (math_utility
@@ -51,7 +51,7 @@ int main(void)
     CHECK(mag == 13.0f, "func_8008B3C8 |(3,4,12)| = %g, want 13", (double)mag);
 
     /* 3. 0x800D1CE0 race_finish_place is registered (race lane hand port,
-     *    docs/066 sec. 13; was this test's "unported" probe until batch 6b) */
+     *    references/race-rules.md; was this test's "unported" probe until batch 6b) */
     CHECK(pp_lookup(0x800D1CE0u) && !strcmp(pp_lookup(0x800D1CE0u)->name, "race_finish_place")
           && pp_lookup(0x800D1CE0u)->origin == 'h', "0x800D1CE0 is not the race_finish_place hand port");
 
@@ -64,7 +64,7 @@ int main(void)
     u32 r = pp_call_i(probe, "if", "probe_mid_function", 2, pp_ai(1), pp_af(2.0f));
     CHECK(r == 0 && pp_unported_calls == ub + 1, "unported call returned %u / not counted", r);
     pp_call_i(probe, "if", "probe_mid_function", 2, pp_ai(1), pp_af(2.0f));   /* second: silent */
-    {   /* docs/073 sec. 7: stub totals are cumulative; the per-frame view is separate */
+    {   /* : stub totals are cumulative; the per-frame view is separate */
         u32 sa[64]; long sc[64]; long tot = 0, fr = 0;
         int n = pp_stub_stats(sa, sc, NULL, 64);
         for (int i = 0; i < n && i < 64; i++) if (sa[i] == probe) tot = sc[i];
@@ -79,7 +79,7 @@ int main(void)
         for (int i = 0; i < n && i < 64; i++) if (sa[i] == probe) tot = sc[i];
         CHECK(tot == 3, "pp_stub_stats_reset cleared the cumulative count (%ld, want 3)", tot);
     }
-    {   /* docs/073 sec. 5: a thunk sees PP_MAXARGS PPArgs, 'i' 0 past the
+    {   /* : a thunk sees PP_MAXARGS PPArgs, 'i' 0 past the
          * caller's count, and the caller's count in pp_cur_nargs */
         static const PPPortInfo t = { "argprobe", 0x8008D6B8u, "i", 'i', 32, argprobe, 'h' };
         pp_hand_add(&t);

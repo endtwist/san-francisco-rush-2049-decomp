@@ -17,7 +17,7 @@ Output mesh (app car format, like car_mesh.json): car-local 1/16 ft, nose +z.
            (spin angle + suspension travel are the dump's runtime state)
 SHEEN (environment-map overlay; vertex 'colours' are normals for texgen) and
 HOOD (not drawn in race frames observed) are exported as separate parts.
-Textures (docs/062): every part is walked by dlwalk from the RDP state
+Textures: every part is walked by dlwalk from the RDP state
 snapshot taken when the frame DL calls it, so a triangle gets the tile the
 RDP samples (G_TEXTURE tile/level, tile descriptor, emulated TMEM, palette).
 The wheel stream draws the hubcap with tile 0 (palette 0) and the 96 tread
@@ -97,7 +97,7 @@ def frame_draws(ram, objs):
 def find_car_draw(ram, n, objs, with_sheen=False):
     """-> (body_draw, [wheel_draws], frame start[, sheen_draw]) from whichever
     frame DL draws CAR<n>FRAME1. sheen_draw = the CAR<n>SHEEN call that follows
-    the body (texgen environment map, docs/062 sec. 10) or None."""
+    the body (texgen environment map, references/display-lists-and-textures.md) or None."""
     want = 'CAR%dFRAME1' % n
     for start, root, dr in frame_draws(ram, objs):
         for i, d in enumerate(dr):
@@ -186,7 +186,7 @@ def extract(ram, n):
         nm = 'CAR%d%s' % (n, pn)
         if nm in names:
             # SHEEN: walked from the state of its OWN frame-DL call (texgen setup,
-            # environment texture, decal/translucent render mode, docs/062 sec. 10).
+            # environment texture, decal/translucent render mode, references/display-lists-and-textures.md).
             # HOOD is not drawn in the race frames observed: walked from the body's state.
             src = sheen_draw if (pn == 'SHEEN' and sheen_draw is not None) else body
             pt, pw = walk_part(ram, names[nm]['cmds'], src['state'])

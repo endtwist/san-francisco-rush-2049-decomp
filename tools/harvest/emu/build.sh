@@ -1,5 +1,5 @@
 #!/bin/bash
-# harvest10 private emulator (docs/080). Builds ONE patched core in $HARVEST_EMU (default
+# harvest10 private emulator. Builds ONE patched core in $HARVEST_EMU (default
 # /tmp/m64-harvest10): a COPY of harness/m64core-dbg + the cov10 call counter
 # (tools/coverage/emu/patch_core.py) + the entry-capture hook (tools/harvest/emu/patch_cap.py),
 # the cov10 frontend m64cov (tools/coverage/emu/m64cov.c, capture-aware) and the input / null

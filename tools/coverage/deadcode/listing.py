@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """listing.py IMAGE:ADDR [FROM TO] - capstone listing of one function (or a pc window) from the
-cartridge images, with jal targets and lui-pair constants named (docs/083 helper)."""
+cartridge images, with jal targets and lui-pair constants named (references/hidden-and-cut-content.md helper)."""
 import sys
 from pathlib import Path
 

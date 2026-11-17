@@ -1,6 +1,6 @@
 #!/bin/bash
-# tools/standalone/equiv.sh — DEVELOPMENT check (needs the ROM and git; docs/074 sec. 5):
-# the docs/074 loader (resources folder of data sections, no code) leaves the RDRAM mirror
+# tools/standalone/equiv.sh — DEVELOPMENT check (needs the ROM and git; references/rom-and-resources.md):
+# the references/rom-and-resources.md loader (resources folder of data sections, no code) leaves the RDRAM mirror
 # byte-identical to the pre-074 loader (whole decoded code images + the IPL3's 1 MB
 # boot.bin copy) everywhere outside the code ranges, at every checkpoint of every pad
 # script. The pre-074 loader is game/boot/boot_res.c + boot_os.c and

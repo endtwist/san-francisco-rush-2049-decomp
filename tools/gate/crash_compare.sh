@@ -2,7 +2,7 @@
 # tools/gate/crash_compare.sh [--nobuild] ARGS — build tools/gate/crash_compare.c against the app's
 # library (Rush2049-Mac/scripts/build_gamecore.sh -> .gamecore/libgamecore_app.a, copied into the
 # build dir right away so parallel lanes rebuilding the shared archive do not race this link) and
-# run it (docs/078). The ROM fallback + mipsi are linked for --rom (development only).
+# run it. The ROM fallback + mipsi are linked for --rom (development only).
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"

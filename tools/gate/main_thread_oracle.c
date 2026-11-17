@@ -1,5 +1,5 @@
 /* tools/gate/main_thread_oracle.c — ROM-vs-C oracle of gcb's main-thread
- * message handler (docs/061 P7).
+ * message handler ( P7).
  *
  * gcb plays the ROM main thread world_trigger_activate 0x800EE5DC around the
  * frame sync (main_thread_msg in Rush2049-Mac/Sources/GameCoreBridge/gcb.c).

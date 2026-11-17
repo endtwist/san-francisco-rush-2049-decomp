@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/port2/musyx/boot_cases.py — oracle cases for the boot's audio start-up and the game's
-sound-command thread (docs/063 sec. 11), from REAL emulator captures (w2cap, mupen64plus debugger
+sound-command thread, from REAL emulator captures (w2cap, mupen64plus debugger
 breakpoints; sessions in tools/port2/musyx/emu/sessions: bootmenus = power-on + menus with
 boot.targets, race / pause = a Track-1 race / the pause menu with cmd.targets). Captures are
 archived under dumps/musyx/cap/<session>/ (`--archive` copies the referenced ones from

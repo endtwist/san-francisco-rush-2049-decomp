@@ -1,5 +1,5 @@
 #!/bin/bash
-# game/race/rftest/run_rf.sh — build + run the raceframe ROM-vs-C oracle (docs/082) over
+# game/race/rftest/run_rf.sh — build + run the raceframe ROM-vs-C oracle over
 # the real-state and designed case files rftest/cases_rf_*.txt. Targets anim / pos / orient run the
 # registered port frontend/fe10_attract.c (batch 11; also validated by frontend/test_fe10.sh).
 #   RF_MUTATION=1   also run the mutation check (rftest/mutate_rf.py)
@@ -7,7 +7,7 @@
 # States: dumps/load10/emu (first race frames) and dumps/crash10/states (in-race polls).
 # Missing states: SKIP (exit 0, says so). Exit 0 only if every differential agrees, every
 # target is VALIDATED with >= 80 % ROM branch outcomes (and, with mutation, >= 80 % kill).
-GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$D/.." && pwd)

@@ -1,4 +1,4 @@
-# game/tests/oracle/test/cases_gate_lane15u.txt — DESIGNED lines, batch 15 lane U (unattributed functions, docs/110).
+# game/tests/oracle/test/cases_gate_lane15u.txt — DESIGNED lines, batch 15 lane U (unattributed functions).
 # Real dumps (battle / frontend fixtures, m64ctl dumps, emulator entry captures) with deliberate argument / register /
 # memory edits applied identically to ROM (mipsi) and port; kept only because they agree. Scratch structures at
 # 0x80400000 (unused by these functions' callers in the dumps); words a wrong store or a wrong address would hit are

@@ -1,4 +1,4 @@
-# final pass lane H (docs/117): designed wave-2 loop lines (real captures + recorded edits, both sides)
+# final pass lane H: designed wave-2 loop lines (real captures + recorded edits, both sides)
 # hud_rumble_insert_prompt (the per-player "no controller" HUD prompt): no players, the pause word 0x801170FC set, every pad
 # record's +6 byte (no pak / no controller) set, the HUD flag bit 21 of 0x801174B4 set
 entry hud_rumble_insert_prompt ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.bin.gz ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_80106874_0.regs patch=h:80151AD0:0000  # no players

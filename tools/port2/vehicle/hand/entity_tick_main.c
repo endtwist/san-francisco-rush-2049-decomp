@@ -1,6 +1,6 @@
 /* entity_tick_main @ 0x800930A4 (2684 B) — from SFRush2049-decomp
  * cloud/work/frontier/w9e/entity_tick_main/best.c (non-matching w9e attempt),
- * hand-fixed against the ROM (see STATUS.md). wave-2 changes: the LCG helper is a
+ * hand-fixed against the ROM. wave-2 changes: the LCG helper is a
  * static (the ROM inlines it; 0x8009309C is only a retail stub, so calling it
  * diverges); IPA: idx arrives in $s5, hidden in $a0 (argmap s5,a0). */
 /* flags: -g0 -O3 -mips2 -G 0 -non_shared */
@@ -19,7 +19,7 @@
  * a per-car light/palette/model-slot updater (the "DoDrones" name is a guess).
  *
  * HAND-WRITTEN FIRST PASS (cloud round 5, agent r5_e) from the assembly and the
- * m2c seeds in cloud/work/bigfish/seeds/. Not a match; see STATUS.md.
+ * m2c seeds in cloud/work/bigfish/seeds/. Not a match.
  *
  * Every other callee is ABI and lives outside this group:
  *   model_data_load, model_transform_setup, func_8008B32C, func_80092FE0,

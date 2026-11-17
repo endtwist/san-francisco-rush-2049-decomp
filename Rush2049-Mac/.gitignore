@@ -1,6 +1,6 @@
-# Rush2049-Mac/.gitignore — publishing policy (owner decision, docs/056 sec 9):
+# Rush2049-Mac/.gitignore — publishing policy (owner decision):
 # the extracted game DATA in Resources/data is published so a clone runs as is;
 # no code is shipped (MANIFEST.txt marks text/ucode as not shipped; the 16-byte
-# exception-vector preamble is synthesised by the host since batch 10, docs/077 sec. 5).
+# exception-vector preamble is synthesised by the host since batch 10, references/race-rules.md).
 .gamecore/
 .gamecore-*/

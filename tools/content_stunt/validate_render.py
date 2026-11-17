@@ -1,6 +1,6 @@
 #!/opt/homebrew/bin/python3.13
 """Render an exported arena with the GAME'S OWN camera and pixel-diff it
-against the emulator screenshot of the SAME frame (docs/053).
+against the emulator screenshot of the SAME frame.
 
 capture.py writes <name>_<tag>.png and <name>_<tag>.bin from one frame
 callback. gamecam.world_to_clip reads the projection/modelview matrices the

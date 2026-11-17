@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/port/regcheck.py DISPATCH.tsv MERGE_SOURCES.mk — static half of the
-registry conflict check (docs/071 sec. 4). The runtime half is
+registry conflict check. The runtime half is
 game/tests/oracle/test/regcheck.c (duplicate addresses, duplicate hand
 registrations, hand-vs-registry signature), which writes DISPATCH.tsv.
 
@@ -16,7 +16,7 @@ Checks, each an ERROR unless allow-listed in tools/port/data/regcheck_allow.txt:
             ported/hand/*_adapters.mk and game/boot/*.c), including calls through a file's own
             wrapper macros (`#define CI(addr, sig, ...) pp_call_i(addr, sig, ...)`): a value read from a
             void port is 0 in production, while the lane's own oracle ran the callee as ROM code and saw
-            the ROM's v0 (the engine_rpm_calc bug, docs/135)
+            the ROM's v0 (the engine_rpm_calc bug, references/race-rules.md)
   IPAMAP    two IPA register maps (any lane's ipa/argmap/capture map file) give
             the same ROM address different register orders: the lanes disagree on
             the PPArg order of that function (the 0x800B6788 class of bug)
@@ -26,17 +26,17 @@ Checks, each an ERROR unless allow-listed in tools/port/data/regcheck_allow.txt:
             signature: the dispatch target's when the address is registered,
             else the majority of all copies in the production sources. The
             caller's copy then calls with a different ABI than the ROM (the
-            0x800CA3B4 heap-free bug, docs/073: a 1-parameter copy of the heap
+            0x800CA3B4 heap-free bug, : a 1-parameter copy of the heap
             free 0x80095FD8, whose ROM takes address+tag in a1/a2, calling the
             block lookup 0x80095EF4 with one argument where the ROM passes three)
   CALLSIG   (also) a pp_call site to an UNREGISTERED address whose signature
             differs from the canonical inlined-copy signature of that address
 A CALLSIG with FEWER arguments than the target reads is never allow-listable
-(docs/073 sec. 13): the port then reads argument slots the ROM caller filled and
+: the port then reads argument slots the ROM caller filled and
 the C caller did not (0 instead of the ROM's register) -- the class of the
 0x800CA3B4 heap-free bug, which a baseline allow-list line had hidden. The fix is
 always the caller passing what the ROM passes (or the target's signature).
-Not errors (docs/073): a call that passes MORE arguments than the target reads,
+Not errors: a call that passes MORE arguments than the target reads,
 with the target's signature as prefix, when the target is
   - an overlay address (0x8038A400..0x803BB380): whatever image is resident
     runs, so the caller passes the ROM's full o32 register state (pp_ovl_dispatch);
@@ -55,7 +55,7 @@ GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game
 GCN = os.path.basename(os.path.normpath(GCT))
 GC = GCT
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
-import layout   # noqa: E402  the tree's layout (docs/133)
+import layout   # noqa: E402  the tree's layout
 CALL_RE = re.compile(r'pp_call(?:_([vifdl]))?\(\s*(0x[0-9A-Fa-f]+)u?\s*,\s*"([a-zA-Z]*)"', re.S)
 INC_RE = re.compile(r'^\s*#\s*include\s+"([^"]+\.c)"', re.M)
 
@@ -183,7 +183,7 @@ def param_sig(params):
     return out
 
 
-# An inlined copy without the old `/* NAME @ 0xADDR ... */` marker (the readability rewrite, docs/140,
+# An inlined copy without the old `/* NAME @ 0xADDR ... */` marker (the readability rewrite, ,
 # replaced those comments with file headers): `static RET pp_NAME(PARAMS) {`, its address found from the
 # function's name (every ROM function has a unique reviewed name: the port manifest and the name tables).
 STATIC_DEF_RE = re.compile(r'^[ \t]*(?:static\s+)?(?:inline\s+)?((?:const\s+)?\w+(?:\s*\*)?)\s+pp_(\w+)\s*\(([^)]*)\)\s*\{',
@@ -383,7 +383,7 @@ def main():
                 msg = 'CALLRET 0x%08X %s: pp_call_%s reads a %s return at %s' % (addr, name, rk, {'v': 'void', 'f': 'float', 'd': 'double', 'i': 'int', 'l': 'long'}.get(tret, tret), where)
                 if allowed(allow, 'CALLRET', addr, f): allowed_n += 1
                 else: errs.append(msg)
-    # HANDRET: the return class in the hand-port lanes, through their wrapper macros too (docs/135)
+    # HANDRET: the return class in the hand-port lanes, through their wrapper macros too
     prodset = set(os.path.abspath(f) for f in files)
     nhand = 0
     for f in hand_lane_sources():
@@ -482,7 +482,7 @@ void pp_heap_free(u32 arg1)
 
 
 def selftest():
-    """the 0x800CA3B4 heap-free bug shape (docs/073 sec. 13) must be reported, even
+    """the 0x800CA3B4 heap-free bug shape must be reported, even
     with allow-list lines for both disagreements."""
     import subprocess, tempfile
     d = tempfile.mkdtemp(prefix='regcheck_selftest.')

@@ -2,7 +2,7 @@
 """tools/gate/rdram_diff.py A B [--lo ADDR --hi ADDR] [--gap N] [--max N] [--regions] [--mask FILE]
 Byte-range diff of two 8 MB RDRAM dumps (big-endian N64 order; .gz ok; word-swapped
 dumps are detected by the boot entry word and de-swapped). Development / validation
-tool of the snapfree lane (docs/075).
+tool of the snapfree lane.
 
 Ranges closer than --gap bytes merge. --regions prints a per-region summary
 (boot segment, game code / data / bss, overlay, heap / buffers). --mask FILE: lines

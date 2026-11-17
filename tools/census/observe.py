@@ -7,7 +7,7 @@ usage: observe.py <scenario> [args]   (logs -> /tmp/m64-census/logs/<scenario>[_
                          mode = race (SINGLE RACE route) | battle | stunt | obstacle
   car <c>                player car c (0..12) on TRACK 1
   backward <idx>         race on track idx with the BACKWARD option flag poked (0x80152570)
-Navigation recipe = tools/content/capture.py (docs/050): savestate at SELECT TRACK, the 6 mirrored
+Navigation recipe = tools/content/capture.py: savestate at SELECT TRACK, the 6 mirrored
 track-index variables, car index variables, SELECT MODE activity/selection bytes."""
 import os, sys, time, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

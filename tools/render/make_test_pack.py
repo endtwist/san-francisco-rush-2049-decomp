@@ -2,7 +2,7 @@
 """Build a resources-folder fixture from a frame directory (rdl_dump --out):
 every decoded texture tex/<KEY>.png upscaled xN (nearest) into
 OUT/textures/<KEY>.png, plus an aliases.json entry mapping one key to a file
-under another name (the many-keys -> one-asset path, docs/065 sec. 5/9).
+under another name (the many-keys -> one-asset path, references/display-lists-and-textures.md).
 A correct renderer samples a replacement in the ORIGINAL texel space, so the
 xN pack must render (almost) identically to the decoded textures.
 

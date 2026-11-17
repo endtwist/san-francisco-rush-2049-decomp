@@ -1,15 +1,15 @@
 /* tools/gate/standalone_app.c — the app's standalone start (gcb.c
- * gcb_standalone_run / gcb_standalone_start) as a command-line tool (docs/075):
+ * gcb_standalone_run / gcb_standalone_start) as a command-line tool:
  * same library (Rush2049-Mac/.gamecore/libgamecore_app.a) and the same
  * GameCoreBridge code the app runs.
  *
  * usage: standalone_app --resources DIR (--venue V [--car C] | --menu FILE) [--stop grid|menu]
  *                       [--delay N] [--fork] [--dump FILE] [--max N]
- *        standalone_app --list-ports FILE   the app's dispatch table (docs/126), then exit
+ *        standalone_app --list-ports FILE   the app's dispatch table, then exit
  *   --menu FILE  extra "ADDR SIZE VALUE" writes at SELECT TRACK (development)
  *   --path race|stunt|battle  override the SELECT MODE path of gcb_standalone_venue
  *   --cars C0,C1,C2,C3  per-player cars (default: --car for every player); the emulator's
- *                battle runs leave player 2 on the car-select start cursor, car 2 (docs/077)
+ *                battle runs leave player 2 on the car-select start cursor, car 2
  * Prints one SA line (ok, fields, state, stubs). Development / gate tool. */
 #include "gcb.h"
 #include <stdio.h>
@@ -26,7 +26,7 @@ int main(int argc, char **argv)
     GcbStandaloneReq rq; memset(&rq, 0, sizeof rq); rq.stop = GCB_SA_GRID;
     static GcbPoke pk[65536]; int np = 0;
     for (int i = 1; i < argc; i++) {
-        if (!strcmp(argv[i], "--list-ports") && i + 1 < argc) {   /* docs/126: the app's dispatch table, then exit */
+        if (!strcmp(argv[i], "--list-ports") && i + 1 < argc) {   /* : the app's dispatch table, then exit */
             int n = gcb_list_ports(argv[++i]);
             printf("LISTPORTS app rows=%d file=%s\n", n, argv[i]);
             fflush(stdout);

@@ -1,4 +1,4 @@
-# sbs race1p (docs/081): 4 pads, no pak (runner PIF). Boot notice -> title -> MAIN MENU -> PLAYERS (A) ->
+# sbs race1p: 4 pads, no pak (runner PIF). Boot notice -> title -> MAIN MENU -> PLAYERS (A) ->
 # JUST PLAY (A) -> SELECT MODE SINGLE RACE (A) -> TRACK 1 -> default car -> race; autopilot for ~40 s of racing.
 @include _to_mainmenu_nopak.inc
 press 0 0080

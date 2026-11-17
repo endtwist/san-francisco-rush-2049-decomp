@@ -1,5 +1,5 @@
-/* fe10_ptrec.c: wrappers (prototype + R(name, call)) — lane b13a, docs/095.
- * Batch 15 (docs/106 sec. 5): the draft ports of fe10_ptrec / ptpg / ptcir / ptpak are run through their own
+/* fe10_ptrec.c: wrappers (prototype + R(name, call)) — lane b13a, .
+ * Batch 15: the draft ports of fe10_ptrec / ptpg / ptcir / ptpak are run through their own
  * PPPortInfo entry (the thunk production would install), found by address in the file's entries list; the
  * case's args go in as the entry's signature says ('i' word, 'f' float bits). */
 extern const PPPortInfo *const fe10_ptrec_entries[], *const fe10_ptpg_entries[], *const fe10_ptcir_entries[],

@@ -1,5 +1,5 @@
 # fields 4000
-# pak gate (cleanup lane C4, docs/125): a fresh Controller Pak in controller 1, PLAYER 1 screen -> CONTROLLER PAK row,
+# pak gate (cleanup lane C4, references/hud-and-minimap.md): a fresh Controller Pak in controller 1, PLAYER 1 screen -> CONTROLLER PAK row,
 # CREATE PLAYER, name entry: the game creates the player note on the pak (0x800CD104 -> the note open / create
 # 0x800A2D4C: osPfsAllocateFile, osPfsFreeBlocks, osPfsFileState; the profile defaults 0x800CCCCC; the flush 0x800A1F18
 # writes it). The create part of the emulator session tools/coverage/sessions/pakcreate.txt (its race part is not

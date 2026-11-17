@@ -1,4 +1,4 @@
-// RenderHLE — frame model (docs/065 sec. 12, "app API").
+// RenderHLE — frame model (references/display-lists-and-textures.md, "app API").
 //
 // The renderer consumes one interpreted frame as an `RHLEFrame`: the
 // normalized draw list the gamecore F3DEX2 interpreter (game/render)
@@ -58,11 +58,11 @@ public struct RHLEDraw {
 }
 
 public struct RHLETextureInfo {
-    public var key: UInt64          // docs/062 texture key (tools/content/texkey.c)
+    public var key: UInt64          // references/display-lists-and-textures.md texture key (tools/content/texkey.c)
     public var keyHex: String { String(format: "%016llX", key) }
     public var w: Int, h: Int
     public var fmt: Int, siz: Int
-    public var modeS: Int, modeT: Int   // 0 wrap, 1 mirror, 2 clamp (docs/062 effective mode)
+    public var modeS: Int, modeT: Int   // 0 wrap, 1 mirror, 2 clamp (references/display-lists-and-textures.md effective mode)
     public var tlut: Int
     public var ok: Bool
     public var src: UInt32, tlutSrc: UInt32, riceCRC: UInt32
@@ -77,7 +77,7 @@ public struct RHLEObject {
     public var fromDriver: Bool     // identity from a decompiled draw driver (vs OBHD scan)
     public var lodStreams: [UInt32]
     /// RDL_OBJSRC_*: 1 OBHD scan (scaffolding), 2 draw-driver tables,
-    /// 3 emission time (the G_DLs the decompiled scene driver emitted; docs/065 sec. 15)
+    /// 3 emission time (the G_DLs the decompiled scene driver emitted; references/display-lists-and-textures.md)
     public var source: UInt8 = 0
     public var fromEmission: Bool { source == 3 }
 }
@@ -224,7 +224,7 @@ public final class RHLEFrame {
         try self.init(packed: d)
     }
 
-    /// Decoded RGBA8 pixels of texture-table entry `i` (from TMEM, docs/062).
+    /// Decoded RGBA8 pixels of texture-table entry `i` (from TMEM, references/display-lists-and-textures.md).
     public func decodedPixels(_ i: Int) -> Data? {
         guard i >= 0, i < textures.count, textures[i].pixelBytes > 0 else { return nil }
         let t = textures[i]

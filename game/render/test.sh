@@ -1,5 +1,5 @@
 #!/bin/sh
-# game/render/test.sh — renderer lane checks (docs/065 sec. 8 + phase 2 sec. 13).
+# game/render/test.sh — renderer lane checks (references/display-lists-and-textures.md + phase 2 sec. 13).
 #   1. build librender.a + rdl_dump (-Werror) and the offscreen Metal tool
 #   2. every paired capture (screen + RDRAM from the SAME frame callback;
 #      tools/render/pairs = phase 1, dumps/render/pairs = phase 2: battle,
@@ -10,7 +10,7 @@
 #      tables, game/track layout): every call except documented scan
 #      fallbacks; driver-chosen levels agree with the decompiled LOD select
 #      (child nodes excepted)
-#   5. textures == tools/content docs/062-keyed manifests
+#   5. textures == tools/content references/display-lists-and-textures.md manifests
 #   6. Metal render vs emulator frame: MAE / edge correlation thresholds
 #   7. generated combiner functions cover every draw and render pixel-identical
 #      to the uber shader
@@ -21,13 +21,13 @@
 #  10. widescreen: widened RSP clip removes the 16:9 wedge; host scenery-cull
 #      path reproduces the ROM mask at 4:3 and enables all scenery when wider
 #  11. gen_combiners.py output is current for the census; census 0 errors
-#  12. emission-time identity (docs/065 sec. 15): the decompiled scene draw
+#  12. emission-time identity: the decompiled scene draw
 #      driver (render_view -> 0x8009DD88 -> 0x8009C8F0, production ported
 #      library, 0 stubbed callees) replayed on each frame's RDRAM emits
 #      exactly the frame's object-call sequence (all pairs + census dumps);
 #      rdl_emit_objmap of the emitted bytes identifies every object call;
 #      at 16:9 the host scenery decision reaches the ROM call site
-#  13. live per-frame gfx-task build (docs/065 sec. 16): the ROM's frame
+#  13. live per-frame gfx-task build: the ROM's frame
 #      begin/prep/draw/end in mipsi vs the production C dispatch (hand ports
 #      game/render/render_adapters.c), whole 8 MB identical on real
 #      states + designed perturbations (tools/render/cases_live.txt); and
@@ -35,15 +35,15 @@
 #      (main DL on every pair); TMEM bound: a live state with a stray-written
 #      LOADBLOCK interprets in < 1 s
 #  14. (--mutation) mutation kill of the hand ports (tools/render/mutate_live.py)
-#  15. LOADTILE destination wrap: tools/render/test_tmem.c (docs/061 P5)
+#  15. LOADTILE destination wrap: tools/render/test_tmem.c ( P5)
 #  14b. claimed trunc.w.s cases: every `_trunc` case of cases_live.txt kills the
 #      trunc -> round mutant on its own (tools/render/mutate_live.py --claims)
-#  16. draw-time HLE interpolation (docs/065 sec. 17): tools/render/test_blend.c
+#  16. draw-time HLE interpolation: tools/render/test_blend.c
 #      on archived consecutive live frame pairs (dumps/render/app_b8/interp)
 #  16b. mid-points: tools/render/test_blend_mid.c (independent reference +
 #      designed perturbations; mutation kill: tools/render/mutate_blend.py)
 # Render steps SKIP without /opt/homebrew/bin/python3.13 or swiftc (Metal).
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
@@ -273,7 +273,7 @@ if make -s -C "$HERE" blendtest >/dev/null 2>&1; then
   done
   [ $nb = 0 ] && skip "test_blend (no archived live pairs in dumps/render/app_b8/interp)"
 else bad "test_blend build"; fi
-# 16b. mid-points t in (0,1) vs an independent double-precision reference (docs/061 P7)
+# 16b. mid-points t in (0,1) vs an independent double-precision reference ( P7)
 if make -s -C "$HERE" blendmid >/dev/null 2>&1; then
   for a in "$ROOT"/dumps/render/app_b8/interp/*_live_a.bin.gz; do
     [ -f "$a" ] || continue

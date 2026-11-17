@@ -1,4 +1,4 @@
-# tests/oracle_world/sources.mk — the world batch oracle's ports (tree-relative; docs/133). It was the wildcard
+# tests/oracle_world/sources.mk — the world batch oracle's ports (tree-relative; ). It was the wildcard
 # overrides/*.c plus gen/*.c without the files an override replaces (those gen/ copies were deleted).
 WORLD_GEN_SRCS := \
   render/anim_state_update.c \

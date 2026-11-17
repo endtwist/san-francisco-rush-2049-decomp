@@ -1,4 +1,4 @@
-# cov10 reach: session race3p (docs/079). calls = taken JAL/JALR/BxxAL to the function start; tails = taken J to the start; interior = call targets inside the body
+# cov10 reach: session race3p. calls = taken JAL/JALR/BxxAL to the function start; tails = taken J to the start; interior = call targets inside the body
 #frames	boot	242
 #frames	frontend	665
 #frames	load	125

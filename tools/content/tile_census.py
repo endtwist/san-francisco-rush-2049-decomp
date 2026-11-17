@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Census of multi-tile texturing across every venue, prop and car (docs/062 sec. 6).
+"""Census of multi-tile texturing across every venue, prop and car.
 
 For each archived race dump:
   frame:   replay both frame display lists (dlwalk, frame mode) and count, per

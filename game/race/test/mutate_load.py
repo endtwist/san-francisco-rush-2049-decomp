@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """mutate_load.py CASES --funcs F1[,F2] --target NAME [--max N] [--jobs J]
 
-Mutation check of the race-load hand ports (game/race/race_load.c, docs/077 sec. 2)
-against oracle_load: the operators and site rules of mutate_hand.py (docs/064; lines marked
+Mutation check of the race-load hand ports (game/race/race_load.c, references/race-rules.md)
+against oracle_load: the operators and site rules of mutate_hand.py (references/car-physics.md; lines marked
 /* frame */ get no mutants), restricted to the bodies of the named C functions (and the
 static helpers they own, listed with them); every mutant is compiled into a private
 oracle_load and run over CASES with -f NAME -x; killed = the oracle FAILs (or crashes / times
 out); a mutant with object code identical to the original is EQUIVALENT (not counted).
 REVIEWED-EQUIVALENT (listed, not counted): an argument-count mutant of a pp_call (count = the
 signature length -> + 1): one undefined extra word goes to an argument register / outgoing stack
-slot the ROM callee (arity = its signature) never reads (docs/077 sec. 2).
+slot the ROM callee (arity = its signature) never reads.
 Exit 0 when >= 80 % of the counted mutants are killed. Env: GC_BUILD_DIR (scratch), DUMPS."""
 import argparse, concurrent.futures as cf, os, re, subprocess, sys
 

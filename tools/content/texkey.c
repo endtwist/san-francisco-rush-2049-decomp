@@ -1,4 +1,4 @@
-/* Rush 2049 per-tile texture key -- C reference (docs/062 sec. 3).
+/* Rush 2049 per-tile texture key -- C reference.
  *
  * key = first 8 bytes of SHA-256 over the canonical byte string below,
  *       printed as 16 upper-case hex digits.

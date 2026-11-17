@@ -1,4 +1,4 @@
-# game/tests/oracle_loop/test/cases_gate_harvest_fpa.txt — DESIGNED lines, final lane P fork A (game loop functions; docs/118).
+# game/tests/oracle_loop/test/cases_gate_harvest_fpa.txt — DESIGNED lines, final lane P fork A (game loop functions; references/car-physics.md).
 # Real dumps with recorded edits (patch= / regs= / spin=) applied identically to the ROM (mipsi) and the port; scratch
 # structures at 0x80400000. Each line is kept only because the ROM runs it cleanly and the port agrees (PASS); the
 # comment names the outcome or the mutant it pins. Gating (tools/port/w2_evidence.sh globs test/cases_gate_harvest_*.txt).

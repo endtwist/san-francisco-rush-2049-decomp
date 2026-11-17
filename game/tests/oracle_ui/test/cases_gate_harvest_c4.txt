@@ -1,6 +1,6 @@
-# cleanup lane C4 (docs/125): designed lines (wave 2 ui).
+# cleanup lane C4: designed lines (wave 2 ui).
 # options_menu_setup 0x800DABDC on the two front-end fixtures (state 0x80 / 0x100: a bit of 0x7C03FFFE, so the menu
-# objects are built: the record loop 0x800DAE18 with the text system live; the battle dumps of docs/117 fault in the
+# objects are built: the record loop 0x800DAE18 with the text system live; the battle dumps of references/hud-and-minimap.md fault in the
 # text layout there): as captured, a list record whose +4 is already set (0x800DAE24 taken: no new object), the item
 # table 0x80116D14[14] all on (more rows than fit: the row count is the quotient), only item 13 on, items 0..6 on
 direct options_menu_setup ${ROOT}/game/frontend/fixtures/track.bin.gz  # as captured (track)

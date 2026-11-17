@@ -1,11 +1,11 @@
 # tools/port/data/regcheck_allow.txt — signature disagreements the registry check
-# (tools/port/regcheck.py, `make -C game/runtime regcheck`, docs/071 sec. 4)
+# (tools/port/regcheck.py, `make -C game/runtime regcheck`)
 # tolerates. Format:  KIND 0xADDR [CALLER-FILE.c] # reason
 #   CALLSIG  a call site's PPArg signature differs from the dispatch target's
 #   CALLRET  a call site reads a return value of another class than the port returns
 #   IPAMAP   two lanes map one ROM address to different register orders
 #   INLSIG   an inlined (static) copy of a ROM routine whose parameter list differs from
-#            the routine's dispatch signature (docs/073 sec. 13)
+#            the routine's dispatch signature
 # A CALLSIG with FEWER arguments than the target reads is never allow-listable (the
 # check ignores such lines): fix the call.
 # Every line is an OPEN item: resolve it (override of the caller or the callee,
@@ -49,7 +49,7 @@ CALLSIG 0x800FEE04 game_results_render.c # call "i" vs registry port "" (more ar
 CALLSIG 0x800D197C hand_adapters.c # call "ifiiiii" vs registry port "ifiii" (more args)
 CALLSIG 0x800CE358 pa_phase_a_tail.c # call "iiiiif" vs registry port "iiiii" (more args)
 CALLSIG 0x800BCBB8 pa_phase_b.c # call "iiiififfffffif" vs registry port "iiiififfffffi" (more args)
-# ---- INLSIG (docs/073 sec. 13): reviewed, not the dangerous class
+# ---- INLSIG: reviewed, not the dangerous class
 # The ROM routine at these addresses is `jr ra; nop` (reads no argument register:
 # tools/port2/ui/mipsdis.py --args ADDR), registered as a no-argument port; the decomp
 # source's helper of that name (a body the ROM inlined into the caller) takes a

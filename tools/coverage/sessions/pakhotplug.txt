@@ -1,4 +1,4 @@
-# Controller Pak hot-plug (docs/083 sec. 4 row 4, recommendation 3; batch 12, docs/085): the m64cov `pak P TYPE` step
+# Controller Pak hot-plug (references/hidden-and-cut-content.md row 4, recommendation 3; batch 12): the m64cov `pak P TYPE` step
 # changes the pak in controller P while the game runs (the core removes the old pak at its next poll and inserts the new
 # one 20 polls later). Paks are pulled / inserted / swapped for a Rumble Pak on the main menu, on the PLAYER 1 screen
 # and its CONTROLLER PAK row (the pak manager poll, event callback 0x800DE20C via 0x80144008: events 0xA-0xD), and in a

@@ -1,4 +1,4 @@
-# Cheats (docs/054): main-menu code (hold L+R+C-Up+C-Right, Z) shows CHEATS under VIDEO; on the CHEATS screen
+# Cheats: main-menu code (hold L+R+C-Up+C-Right, Z) shows CHEATS under VIDEO; on the CHEATS screen
 # enter the codes of CAR COLLISIONS (0), TRACK ORIENTATION (3), SUPER SPEED (5), ALL TRACKS (15), FOG COLOR (20) and
 # switch each ON with D-Right; then a single race on TRACK 1 with the cheats active, pause -> QUIT
 #env M64COV_PADS=1:mem,0:none,0:none,0:none

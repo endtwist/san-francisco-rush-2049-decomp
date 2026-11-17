@@ -1,5 +1,5 @@
 /* cases3.c — differential cases for the per-player weapon HUD callback
- * 0x8038AA8C (battle_hud3.c, docs/068). Rules as cases.c / cases2.c: real
+ * 0x8038AA8C (battle_hud3.c, references/battle-mode.md). Rules as cases.c / cases2.c: real
  * battle dumps; "edit:" setups are documented state edits applied
  * identically to REF and CAND; captured cases run the game's own dispatcher
  * 0x800B0180 (per-frame, a1 = 1) or 0x800B1F44 (teardown, a1 = 0) up to
@@ -123,7 +123,7 @@ static void s_c55_mode4(MipsCpu *c) { WU32(0x8014A110u, 4); cpu_set_args(c, 1, 0
 static void s_c55_race(MipsCpu *c) { WU32(0x8014A110u, 0); cpu_set_args(c, 0, 1, 1, 0); }
 static void s_c55_mode5(MipsCpu *c) { WU32(0x8014A110u, 5); cpu_set_args(c, 0, 1, 1, 0); }
 static void s_c55_neg(MipsCpu *c) { cpu_set_args(c, 0x101, 0x200, 0xFF, 0); }       /* (s8) 1, 0, -1 */
-/* ---- coverage additions for docs/047 functions (docs/068 sec. 8) ---- */
+/* ---- coverage additions for references/battle-mode.md functions ---- */
 static CandRet ad_E088x(MipsCpu *c) { b_8038E088_wrec_release_fx(R32(c, 17)); return (CandRet){ 0, 0 }; }
 static void e088(MipsCpu *c, int kind) { uint32_t r = BU32(0x8039A530u); cpu_set_reg(c, 17, r); WU8(r + 6, (uint32_t)kind); }
 static void s_e088_k9(MipsCpu *c) { e088(c, 9); }
@@ -216,7 +216,7 @@ static void s_d798_excluded(MipsCpu *c) { WU8(PL(1) + 0x359, 1); blast_on_p1(c, 
 static void s_d798_tiny(MipsCpu *c) { blast_on_p1(c, 0.0f); }                      /* nobody inside r^2 = 0 */
 static void s_d798_nobody(MipsCpu *c) { WU16(0x801543CAu, 0); blast_on_p1(c, 400.0f); }
 static void s_d798_one(MipsCpu *c) { WU16(0x801543CAu, 1); blast_on_p1(c, 1e7f); cpu_set_args(c, PL(1) + 8, PL(1) + 8, 1, f2u(1e7f)); }
-/* batch 13 (lane C): designed D798 states (docs/097). The blast origin sits
+/* batch 13 (lane C): designed D798 states. The blast origin sits
  * off P1 (fractional weight w), source player 0, magnitude 1600:
  *  - exact boundary: radius_sq set to the d2 the ROM computes (same binary32
  *    operation order), so `d2 < r2` is false (no damage) — and r2 one ulp up;

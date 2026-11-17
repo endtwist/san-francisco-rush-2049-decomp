@@ -1,7 +1,7 @@
-/* tools/audio/boot/bootaudio.c — the decompiled boot (game/boot, docs/072) with the audio
+/* tools/audio/boot/bootaudio.c — the decompiled boot (game/boot, references/boot-and-threads.md) with the audio
  * path heard: every audio RSP task the game's own scheduler starts goes through the high-level
  * mixer (gc_audio_sp_task_start -> gc_audio_submit_task), the AI buffers the AI thread queues
- * are logged, and the 48 kHz output is written as a WAV (docs/063 sec. 11).
+ * are logged, and the 48 kHz output is written as a WAV.
  *
  * usage: bootaudio --resources DIR [--fields N] [--script FILE] [--wav OUT.wav] [--dump OUT.bin]
  *                  [--watch] [--count ADDR]..  (watch: audio globals every 60 fields; count: calls of a

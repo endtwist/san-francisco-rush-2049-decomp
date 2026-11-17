@@ -3,7 +3,7 @@
  * ORIGINAL ROM machine code, run by the mipsi R4300 interpreter on the same
  * start state.
  *
- * Why this exists (docs/051 "race" refuted claims): the emulator replay in
+ * Why this exists ( "race" refuted claims): the emulator replay in
  * test_race.c never drives two things:
  *   - race_passed_checkpoint's in-race arming write (car+0x7DC = 1 when the
  *     car passes checkpoint CPH_BEFORE while unarmed). Every captured track
@@ -49,7 +49,7 @@
 
 static u8* g_base;               /* 8 MB start image */
 
-/* ROM branch-outcome coverage of the two functions under test (docs/066,
+/* ROM branch-outcome coverage of the two functions under test (references/race-rules.md,
  * same rule as oracle_hand.c: every conditional branch taken and not taken) */
 #define PASSED_SIZE   0x460u
 #define RANK_SIZE     0x1C0u
@@ -179,7 +179,7 @@ static void put_pass_case(int car_i, const PassCase* p)
     /* the human-finish stores (rec+0x308/0x309/0x311 bit 0/0x30C, car+0x7EA/
      * 0x7EB, car+0x7D4 bit 3) already hold their final values in the base
      * states, so deleting any of them went unseen (mutate_race.py with the
-     * gc_w* delete operator, docs/066 sec. 3): poison them (no rng draw, so
+     * gc_w* delete operator, references/race-rules.md): poison them (no rng draw, so
      * the case sequence is unchanged) */
     {
         u32 r = race_rec(slot);

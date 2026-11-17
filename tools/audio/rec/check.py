@@ -1,5 +1,5 @@
 """tools/audio/rec/check.py metrics.txt — table + pass/fail of the 48 kHz validation cases.
-Tolerances (docs/063 sec. 4): envelope r >= 0.95 and median |dB| <= 1.0; spectral cosine
+Tolerances: envelope r >= 0.95 and median |dB| <= 1.0; spectral cosine
 (60 Hz-5 kHz) median >= 0.95; onsets (when the reference has >= 3) >= 90 % found, median
 offset <= 5 ms; pitch (isolated cases with >= 10 periodic windows; polyphonic mixes have no
 single f0) median <= 10 cents; L/R balance within 1 dB."""

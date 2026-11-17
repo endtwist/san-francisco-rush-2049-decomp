@@ -1,4 +1,4 @@
-# game/tests/oracle_vehicle/test/cases_gate_harvest_fO.txt — DESIGNED lines, final pass lane O (docs/120): wave-2 vehicle
+# game/tests/oracle_vehicle/test/cases_gate_harvest_fO.txt — DESIGNED lines, final pass lane O: wave-2 vehicle
 # V1/V2 functions. Real dumps / captures with deliberate argument / register / memory edits applied identically to ROM
 # and port; scratch structures at 0x80400000 (text for camera_auto_follow). Kept only because the ROM runs them cleanly
 # and the port agrees. The comment names the outcome (or the mutant) each line aims at.

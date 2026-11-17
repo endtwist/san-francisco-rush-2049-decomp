@@ -9,7 +9,7 @@
  *   W2_DIFFDUMP=N prints the first N differing bytes (addr, before, REF, CAND).
  * Everything else is byte-identical to the wave-1 driver. */
 /* game/runtime/oracle.c — ROM-vs-port differential oracle for every
- * function in the ported registry (docs/058). Validation build only.
+ * function in the ported registry. Validation build only.
  *
  * Case file lines (game/tests/oracle/test/cases.txt, written by
  * tools/port/discover.py; ${ROOT} and ${M64CTL} are expanded from the

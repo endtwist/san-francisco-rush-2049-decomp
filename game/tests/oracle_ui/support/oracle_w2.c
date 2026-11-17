@@ -7,11 +7,11 @@
  *       CAND its arguments (o32, or MAP for IPA register parameters). Stacks run in
  *       the scratch area (the caller's outgoing stack args are replicated), so the
  *       comparison covers all 8 MB exactly as for capture lines.
- * and (cleanup lane C1, docs/122) the shared oracle's poke= / patch= state edits on direct lines.
+ * and (cleanup lane C1, references/boot-and-threads.md) the shared oracle's poke= / patch= state edits on direct lines.
  * Everything else is unchanged from the wave-1 oracle:
  *
  * ROM-vs-port differential oracle for every
- * function in the ported registry (docs/058). Validation build only.
+ * function in the ported registry. Validation build only.
  *
  * Case file lines (game/tests/oracle/test/cases.txt, written by
  * tools/port/discover.py; ${ROOT} and ${M64CTL} are expanded from the
@@ -320,7 +320,7 @@ static void expand(const char *in, char *out, size_t cap)
     out[o] = 0;
 }
 
-/* poke= / patch= on direct lines (cleanup lane C1, docs/122): the same state edits as the shared oracle
+/* poke= / patch= on direct lines (cleanup lane C1, references/boot-and-threads.md): the same state edits as the shared oracle
  * (game/runtime/oracle.c opt / apply_poke / parse_ops+apply_ops, copied), applied to the loaded
  * dump before the differential so REF and CAND start from the edited memory (a patched ROM callee is
  * code in RDRAM: both sides run it). Order as there: poke= first, then patch=. Before, this copy

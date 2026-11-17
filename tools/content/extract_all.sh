@@ -1,5 +1,5 @@
 #!/bin/bash
-# Full M6 content recipe (docs/050). Step 1 needs the private emulator copy in
+# Full M6 content recipe. Step 1 needs the private emulator copy in
 # /tmp/m64-content (m64c + m64fakeinput.dylib built from the .c files there,
 # savestates states/tracksel.st + states/carsel.st); steps 2-4 only need the dumps.
 #   ./extract_all.sh capture   # ~30 min: race dumps for T2,3,5,6, DM1-8, 13 cars (+Rice sessions)

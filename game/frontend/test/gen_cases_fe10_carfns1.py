@@ -1,5 +1,5 @@
 # gen_cases_fe10_carfns1.py — cases of the car-select statics of fe10_carfns1.c
-# (lane fe10, docs/076); exec'd by gen_cases_fe10.py with its globals (case, d, out).
+# (lane fe10, references/front-end-screens.md); exec'd by gen_cases_fe10.py with its globals (case, d, out).
 # State: the car-select fixture (fx:car: one player, attract, mode 0, venue 0)
 # plus designed perturbations; fake ghost lists live at 0x807F0000.. (nodes)
 # / 0x807F1000.. (data records), a page that is zero in the fixture.

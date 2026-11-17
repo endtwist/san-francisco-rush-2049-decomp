@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """game/battle/test/mutate.py — mutation kill rate for battle hand ports
-(docs/059 V3 criterion; docs/068).
+( V3 criterion; references/battle-mode.md).
 
 usage: mutate.py <c-function-name> <case-prefix> [--per N] [--seed S]
 For every line of the function's body: operator mutants (relational flip,

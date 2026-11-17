@@ -2,11 +2,11 @@
 """Signature scans that find a track's object catalog (OBHD) and placement
 table in a race-resident RDRAM dump (addresses move per track/session).
 
-OBHD entry (88 B, doc 017/025): NUL-terminated name of up to 13 chars that
+OBHD entry (88 B, references/tracks-and-roads.md): NUL-terminated name of up to 13 chars that
 overlays the format word at +0x0C (0x1007xxxx when the name is short;
 'TRACK2WATER01' runs into it), +0x10 f32 radius,
 +0x20 u32 F3DEX2 command stream, +0x24 u32 vertex pool base.
-Instance entry (0x68 B, doc 017): name[12..16], +0x10 3x3 f32 matrix (rows),
+Instance entry (0x68 B, references/tracks-and-roads.md): name[12..16], +0x10 3x3 f32 matrix (rows),
 +0x34 f32 world position (ft).
 """
 import re, struct
@@ -52,7 +52,7 @@ def find_instance_header(ram, track_name):
        u32 ptr, u32 4, u32 1, u32 (header+0x20), char name[16]
     whose name is the ROM track id (TRACK1..6, DM1..8, STUNT1..4, OBSTACLE1;
     string list near 0x80122550). Seen on T1 (0x80345B40) and all
-    captures in docs/050."""
+    captures in references/tracks-and-roads.md."""
     key = track_name.encode() + b'\0'
     hits = []
     for m in re.finditer(re.escape(key), ram.d):

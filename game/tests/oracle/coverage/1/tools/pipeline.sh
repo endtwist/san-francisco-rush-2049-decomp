@@ -11,7 +11,7 @@
 #   6. fixturize.py -> cases.txt (+ fixtures/ copies of external dumps)
 # The checked-in cases.txt came from this pipeline with COV1_EXTRA_DUMPS = the 256
 # /tmp/m64-* dumps present on 2026-11-08 (fixtures/SOURCES.txt lists the ones kept).
-GC_TREE=$(cd "$(dirname "$0")/../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
 D=$(cd "$(dirname "$0")" && pwd); C1=$(cd "$D/.." && pwd); P=$(cd "$C1/../.." && pwd); ROOT=$(cd "$P/../../.." && pwd)
 export GC_BUILD_DIR=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gcb-cov1}; G=$GC_BUILD_DIR; C=$G/cov1

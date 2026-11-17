@@ -1,6 +1,6 @@
 #!/opt/homebrew/bin/python3.13
 """Side-by-side: N64 battle1 (Rush2049-Mac/Resources, extracted from the ROM/emulator,
-docs/050) vs the DC DM1 converted by export_arena.py (Aug-2000 build = same content
+references/tracks-and-roads.md) vs the DC DM1 converted by export_arena.py (Aug-2000 build = same content
 generation as the N64 release; Apr build for reference). Same camera, same rasterizer.
 Also reports a geometric check: fraction of DC triangle centroids within 1 ft of the
 N64 surface set (nearest-centroid test)."""
@@ -29,7 +29,7 @@ def main():
     c = [(lo[a] + hi[a]) / 2 for a in range(3)]
     cam = ((c[0] + 500, hi[1] + 700, c[2] + 900), (c[0], lo[1], c[2]))
     tiles = []
-    for (m, man, tex), lab in ((n64, 'N64 battle1 (ROM, docs/050)'), ((augm, aug[1], aug[2]), 'DC Aug-2000 DM1 (converted)'),
+    for (m, man, tex), lab in ((n64, 'N64 battle1 (ROM, references/tracks-and-roads.md)'), ((augm, aug[1], aug[2]), 'DC Aug-2000 DM1 (converted)'),
                                ((apr[0], apr[1], apr[2]), 'DC Apr-2000 DM1 (converted)')):
         # common top-view frame: pad every mesh with the union bbox by rendering with fixed bounds
         top = render.render(m, man, tex, 520, 520, top=True)

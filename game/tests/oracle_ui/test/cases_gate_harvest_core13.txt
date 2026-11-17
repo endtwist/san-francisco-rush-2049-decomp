@@ -1,7 +1,7 @@
-# text_draw_string: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
+# text_draw_string: core13 killgen (batch 13 lane E, ; dumps/b13e/killgen_w2.py)
 capture text_draw_string ${ROOT}/dumps/physai/walls/battle1_t0001.bin 800DD0C0 1 2 patch=b:8019F9ED:FF  # core13 killgen read2: kills ' + ' -> ' - ' line 107
 capture text_draw_string ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800FFDE8 1 1 patch=b:80149B70:2  # core13 killgen read: kills ' + ' -> ' - ' line 140
 capture text_draw_string ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800FFDE8 1 2 patch=w:80149B48:E6E6E700,b:8015419C:81  # core13 killgen pair: kills ' + ' -> ' - ' line 140
-# input_process_controller: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
+# input_process_controller: core13 killgen (batch 13 lane E, ; dumps/b13e/killgen_w2.py)
 capture input_process_controller ${ROOT}/dumps/physai/walls/obstacle1_t0144.bin 800EB90C 1 0 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 patch=h:802AF0AC:0  # core13 killgen read: kills ' < ' -> ' <= ' line 219, ' + ' -> ' - ' line 209
 capture input_process_controller ${ROOT}/dumps/physai/walls/obstacle1_t0144.bin 800EB90C 1 0 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 patch=h:802AF0AC:28  # core13 killgen read2: kills ' + ' -> ' - ' line 209

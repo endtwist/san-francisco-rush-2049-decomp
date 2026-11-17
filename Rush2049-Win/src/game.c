@@ -1,9 +1,9 @@
 /* Rush2049-Win/src/game.c — port of Game/Game.swift, Game/GameCore.swift,
- * Input/PadInput.swift and Core/Settings.swift (batch 12, docs/061 P9).
+ * Input/PadInput.swift and Core/Settings.swift (batch 12,  P9).
  *
- * Default (batch 12, owner decision docs/056 sec. 9): the game's own power-on
+ * Default (batch 12, owner decision ): the game's own power-on
  * boot from the resources folder, its own start-up screens and menus, its own
- * race load: the decompiled spine (gcb_boot_*, docs/061 P5 / docs/072). The
+ * race load: the decompiled spine (gcb_boot_*,  P5 / references/boot-and-threads.md). The
  * host only feeds port-0 pad bytes (pad_poll) and draws the game's frames
  * (live renderer, hle.c). game_init sets RUSH_BOOT=1 for this path before
  * gcb_init (the validated boot configuration: no snapshot-path hooks); the
@@ -11,8 +11,8 @@
  *
  * Developer quick start: RUSH_VENUE=<venue key | index> [RUSH_CAR=n] goes
  * straight into a race, started by the game's own code (gcb_standalone_start,
- * docs/075) and stepped by gcb_step. Timing: the ROM's sim thread runs
- * race_sim_step once per 1/60 s tick (docs/064); as many ticks run per display
+ * references/rom-and-resources.md) and stepped by gcb_step. Timing: the ROM's sim thread runs
+ * race_sim_step once per 1/60 s tick; as many ticks run per display
  * frame as wall time asks for (fixed step 1 tick/frame with RUSH_FIXEDSTEP=1,
  * RUSH_SHOT or RUSH_AUTOPILOT, for reproducible runs). */
 #include "game.h"
@@ -33,7 +33,7 @@ static int env_is(const char *k, const char *v) { const char *e = env(k); return
 /* ------------------------------------------------------------------ venues */
 
 /* The 19 venues in the game's own index order (0-5 tracks, 6-13 battle
- * arenas, 14-17 stunt arenas, 18 obstacle course; docs/075 sec. 2). */
+ * arenas, 14-17 stunt arenas, 18 obstacle course; references/rom-and-resources.md). */
 typedef struct { char name[16]; char key[16]; int index; } Venue;
 static Venue g_venues[19];
 static const int NVENUES = 19;
@@ -48,7 +48,7 @@ static void venues_init(void)
 }
 
 /* Car names = the game's own text, read at run time: the car-name pointer
- * table at 0x80110D70 (-> strings 0x8011FA5C.., docs/050) in the game's
+ * table at 0x80110D70 (-> strings 0x8011FA5C.., references/tracks-and-roads.md) in the game's
  * initial data section (gcb_resource_ram_read; the live mirror is untouched).
  * The table ends where its entries stop pointing at printable strings. */
 static char g_car_names[64][25];
@@ -92,8 +92,8 @@ static struct {
     int frame;
 } core = { 0, 0, 0, 1, 0, 0 };
 
-/* Start a venue from the game's own code (docs/075): power-on boot, the game's
- * own menus driven by pad presses for this venue and car (docs/076 sec. 10),
+/* Start a venue from the game's own code: power-on boot, the game's
+ * own menus driven by pad presses for this venue and car,
  * the game's own race load; the session starts on the first race frame. */
 static int core_load(int v, int car)
 {
@@ -127,11 +127,11 @@ static void core_step(void)
 }
 
 /* the game's racing states (game state word 0x801174B4): 0x200000 = race frame
- * before GO, 0x400000 = in race (docs/061 sec. 6 rule 3, P5), and no in-race panel up:
+ * before GO, 0x400000 = in race ( rule 3, P5), and no in-race panel up:
  * the state word stays 0x400000 while the pause menu is shown, so a paused race is told
  * by the game's own panel kind 0x801170FC (1 = pause menu, other nonzero = its
  * sub-screens; the game freezes the race sim while it is nonzero). A paused race counts
- * as a menu for the keyboard mapping (docs/134 bug 1). */
+ * as a menu for the keyboard mapping (references/input-and-controls.md bug 1). */
 static int game_is_racing(void)
 {
     uint32_t gs = gcb_game_state();
@@ -139,7 +139,7 @@ static int game_is_racing(void)
 }
 
 /* ------------------------------------------------- N64 pad synthesis
- * (docs/061 sec 5). The host only produces what osContGetReadData would
+ *. The host only produces what osContGetReadData would
  * deliver: a raw OSContPad button word + stick bytes for port 0. Everything
  * after that is ROM code in game/input (incl. the button remap and the
  * player's control config: gas = A, brake = B, gear up = R, gear down =
@@ -164,7 +164,7 @@ static SDL_GameController *controller(void)
     return g_pad;
 }
 
-/* The Rumble Pak's motor (gcb_rumble: the game's own osMotorStart / osMotorStop, docs/111) on the
+/* The Rumble Pak's motor (gcb_rumble: the game's own osMotorStart / osMotorStop, references/controller-pak-and-saves.md) on the
  * first game controller's rumble; renewed while it runs (SDL rumble has a duration). No controller
  * or no rumble support: nothing happens. */
 static void rumble_update(void)
@@ -184,7 +184,7 @@ static void rumble_update(void)
 
 /* Port 0's pad from the held keys + the first game controller (batch 12
  * mapping, PadInput.swift). Every held key counts in the same tick (no key
- * repeat), so codes that hold several buttons at once (docs/054 sec. 2) work.
+ * repeat), so codes that hold several buttons at once work.
  *  - always: arrows / WASD = analog stick X and Y (full range), plus the matching
  *    D-pad bits outside races; Return / keypad Enter = START; X = A; Escape / Backspace = B;
  *    Space or Z = Z; Q = L; E = R; I / K / J / L = C-Up / C-Down / C-Left / C-Right
@@ -300,13 +300,13 @@ static void set_env(const char *k, const char *v)
 #endif
 }
 
-/* Optional extra, NOT original behaviour (Settings.swift, docs/084 sec. 3):
+/* Optional extra, NOT original behaviour (Settings.swift):
  * "Show EXIT GAME" enables the MAIN MENU's hidden row 9 on the boot path;
  * selecting it quits to the desktop. RUSH_SHOW_EXIT_GAME=1. */
 static int show_exit_game(void) { return env_is("RUSH_SHOW_EXIT_GAME", "1"); }
-/* NEW, NOT original behaviour (docs/103): the ONLINE screens (MAIN MENU row 5). RUSH_ONLINE=1. */
+/* NEW, NOT original behaviour: the ONLINE screens (MAIN MENU row 5). RUSH_ONLINE=1. */
 static int online_screens(void) { return env_is("RUSH_ONLINE", "1"); }
-/* NEW, NOT original behaviour (docs/136): "Unlock all": every track, arena, car and car part available
+/* NEW, NOT original behaviour: "Unlock all": every track, arena, car and car part available
  * (the game's own ALL CARS / ALL TRACKS / ALL PARTS switches); nothing of it is saved. RUSH_UNLOCK_ALL=1. */
 static int unlock_all(void) { return env_is("RUSH_UNLOCK_ALL", "1"); }
 
@@ -348,7 +348,7 @@ static void start_boot(void)
         gcb_set_unlock_all_option(1);
         fprintf(stderr, "[boot] option Unlock all on (NEW, not original behaviour): every track, arena, car and car part available (the game's ALL CARS / ALL TRACKS / ALL PARTS); nothing of it is saved\n");
     }
-    /* controller accessories (docs/111): RUSH_PAK (default "1:mem": a Controller Pak in controller 1, its
+    /* controller accessories: RUSH_PAK (default "1:mem": a Controller Pak in controller 1, its
      * 32 KB image in the app's data folder %APPDATA%\Rush2049\Rush2049), before power-on */
     char *pref = SDL_GetPrefPath("Rush2049", "Rush2049");
     if (pref) { size_t n = strlen(pref); if (n && (pref[n - 1] == '\\' || pref[n - 1] == '/')) pref[n - 1] = 0; }
@@ -439,7 +439,7 @@ static void update_boot(const Uint8 *held)
 /* Debug line + the draw-time interpolation clock (race). */
 static void pull_state(void)
 {
-    /* HLE draw-time interpolation clock (docs/061 P6): gcb ticks + the accumulator
+    /* HLE draw-time interpolation clock ( P6): gcb ticks + the accumulator
      * fraction; fixed-step runs draw the newest frame exactly (no blend) */
     double fr = G.tickAccum * 60;
     G.hasPresentTick = !G.fixedStep;

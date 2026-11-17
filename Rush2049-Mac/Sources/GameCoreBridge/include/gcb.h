@@ -1,4 +1,4 @@
-/* GameCoreBridge — the app's only door into gamecore (docs/061).
+/* GameCoreBridge — the app's only door into gamecore.
  * gamecore runs the game on an 8 MB RDRAM mirror (N64 addresses, big-endian
  * bytes); this header exposes plain host types to Swift. Not ROM code. */
 #ifndef GCB_H
@@ -29,7 +29,7 @@ typedef struct {
 /* Start-up: runtime + merged registries (wave 1 + wave 2 + hand adapters). */
 int  gcb_init(void);
 /* Load an 8 MB RDRAM image (raw .bin, or gzip .bin.gz). Returns bytes or -1. */
-/* RDRAM image files: DEVELOPMENT TOOLS / TEST FIXTURES ONLY (dumps/, docs/075 sec. 7).
+/* RDRAM image files: DEVELOPMENT TOOLS / TEST FIXTURES ONLY (dumps/, references/rom-and-resources.md).
  * The app never calls them: its sessions start from the game's own code
  * (gcb_standalone_start below). */
 long gcb_load_snapshot(const char *path);
@@ -48,7 +48,7 @@ void gcb_set_pad(int port, uint16_t buttons, int8_t sx, int8_t sy);
 /* One 1/60 s sim tick: host pad read chain (0x800E73D8, 0x800E7134,
  * 0x800C997C) -> race_sim_step 0x800E6AF8 (game/race, V3: clock, car
  * controls, players, AI round-robin, players_race_update) -> BRIDGE calls
- * still host-side (0x800E847C, race_check_checkpoints, GO flip; docs/064
+ * still host-side (0x800E847C, race_check_checkpoints, GO flip; references/car-physics.md
  * sec. 4). GCB_STEP_AI off = HOST dev switch: AI car updates skipped.
  * Returns 0 ok. */
 int  gcb_step(int flags);
@@ -81,7 +81,7 @@ const char *gcb_last_fault(void);
 int  gcb_car_body(int slot);
 int  gcb_track_id(void);                    /* 0x80151CE8 checkpoint header +0 */
 uint32_t gcb_game_state(void);              /* 0x801174B4 */
-/* the in-race panel kind 0x801170FC (pause_panel_setup stores it; docs/134): 0 = driving, 1 = the pause menu,
+/* the in-race panel kind 0x801170FC (pause_panel_setup stores it; references/input-and-controls.md): 0 = driving, 1 = the pause menu,
  * other values = its sub-screens / panels. While it is nonzero in a race state the game's own game_loop
  * skips the race sim (and entity_physics_update returns), so the race is paused. */
 uint32_t gcb_race_panel(void);
@@ -92,7 +92,7 @@ uint32_t gcb_race_panel(void);
  * the car is still driven by the ROM physics. */
 int8_t gcb_autopilot_stick(int ahead);
 
-/* ---- audio (docs/063 sec. 5-8): game/audio high-level mixer bridge.
+/* ---- audio: game/audio high-level mixer bridge.
  * gcb_step drives the audio side once per tick (gc_audio_vi_tick: audio
  * thread -> decompiled MusyX frame callback, AI thread, DMA list, RSP stage ->
  * mixer -> ring). gcb_audio_vi_tick = the same for one VI frame without the
@@ -115,29 +115,29 @@ unsigned gcb_audio_dropped(void);                   /* frames lost to a full rin
 long     gcb_audio_tasks(void);                     /* audio OSTasks submitted */
 int      gcb_audio_submit_task(uint32_t data_ptr, uint32_t nsfd);
 
-/* ---- HLE renderer feed (docs/065 phase 2) ----
+/* ---- HLE renderer feed (references/display-lists-and-textures.md phase 2) ----
  * The game's frame DL on the mirror -> game/render rdl_run_frame ->
  * "RDLF" packed blob (rdl_pack_frame) -> RenderHLE RHLEFrame(packed:).
  * Fast probe on the main thread (no texture decode; hash of geometry + draw
  * state; returns draws, 0 = no gfx task; source 1 = task captured at the RSP
  * hook, 2 = VI-displayed task in RDRAM), then the slow build (texture decode
- * + docs/062 keys) on a private copy of the mirror, off the main thread. */
+ * + references/display-lists-and-textures.md keys) on a private copy of the mirror, off the main thread. */
 int   gcb_hle_probe(uint64_t *hash, uint32_t *task, int *source);
 void *gcb_hle_snapshot(void);
 int   gcb_hle_build(void *rdram_copy, uint32_t task, uint8_t **packed, size_t *len);
 void  gcb_hle_free(void *p);
-void  gcb_hle_set_aspect(float aspect);   /* docs/065 sec. 7 host view (4/3 = ROM) */
+void  gcb_hle_set_aspect(float aspect);   /* references/display-lists-and-textures.md host view (4/3 = ROM) */
 /* tests: probe + build when *hash changed; *packed_len = blob size built (0 = none) */
 int   gcb_hle_frame(uint64_t *hash, uint32_t *task, int *source, size_t *packed_len);
 long gcb_gfx_tasks(void);
 
-/* ---- HLE live (docs/065 sec. 16, docs/061 P4) ----
+/* ---- HLE live (references/display-lists-and-textures.md/061 P4) ----
  * When enabled (default; RUSH_HLE_LIVE=0 or gcb_live_enable(0) = captured
  * frame), gcb_step runs the ROM's per-frame gfx-task build (frame begin
  * 0x800EDDC0 inside the frame sync 0x800C9AE0's wait, prep 0x800B811C + draw
  * 0x800A04C4 after race_frame_update, frame end 0x800EDACC) on the mirror once
  * per game frame (every 2nd tick) and its OSTask becomes the HLE source 1
- * (live). docs/061 P6. */
+ * (live).  P6. */
 typedef struct {
     int      enabled;
     long     frames, faults;      /* builds done / faulted */
@@ -153,10 +153,10 @@ void gcb_live_info(GcbLiveInfo *out);
  * draw-time interpolation), 0 none yet */
 long gcb_live_frame_tick(void);
 long gcb_session(void);          /* start-image loads so far (frames of different sessions never blend) */
-/* frame sync 0x800C9AE0 calls / blocking waits the main thread served (docs/061 P6) */
+/* frame sync 0x800C9AE0 calls / blocking waits the main thread served ( P6) */
 long gcb_framesync_calls(void);
 long gcb_framesync_blocks(void);
-/* docs/061 P7: frame-sync waits whose retrace branch was not taken (should be
+/*  P7: frame-sync waits whose retrace branch was not taken (should be
  * 0), fields between frames whose ROM retrace branch WOULD have been taken
  * (the host's 2-fields-per-frame assumption; should be 0), the frame phase
  * (parity of the ticks since load, -1 unknown), main-thread messages handled
@@ -170,7 +170,7 @@ void gcb_main_thread_counts(long o[4]);
  * owed). Returns the message type, -1 if the queue is empty. */
 int  gcb_test_main_thread_msg(int frame_drawn);
 
-/* ---- draw-time HLE interpolation (docs/065 sec. 17, docs/061 P6) ----
+/* ---- draw-time HLE interpolation (references/display-lists-and-textures.md/061 P6) ----
  * gcb_hle_build_ex also returns the frame's blend copy (vertices + per-vertex
  * transform provenance). Keep the last two (prev = older, cur = newer):
  * gcb_hle_blend_match(prev, cur) once when cur arrives, then per display
@@ -196,7 +196,7 @@ typedef struct {
 void     gcb_hle_blend_check(void *prev, void *cur, const uint8_t *packed_cur_verts, GcbBlendCheck *out);
 int      gcb_hle_save_snapshot(void *rdram_copy, const char *path_gz);   /* does not free */
 
-/* ---- threaded boot path (docs/072, docs/061 P5): the app's default run ----
+/* ---- threaded boot path (references/boot-and-threads.md,  P5): the app's default run ----
  * gcb_init must see RUSH_BOOT=1 for this path (GameCore.swift sets it unless
  * RUSH_VENUE / RUSH_SELFTEST select the snapshot path; gcb_standalone_run sets it).
  * The game boots from its own decompiled spine (game/boot boot_run) on a
@@ -217,19 +217,19 @@ int  gcb_boot_start(const char *resources_dir);
 int  gcb_booted(void);
 long gcb_boot_tick(void);
 void gcb_boot_info(GcbBootInfo *out);
-/* Optional extra, NOT original behaviour (off by default; docs/084 sec. 3):
+/* Optional extra, NOT original behaviour (off by default; ):
  * "Show EXIT GAME" enables the MAIN MENU's hidden row 9 (enable-table byte
  * 0x803B65E4+9 = 1 in every load of the front-end image) and reports the game's
  * call of the empty EXIT GAME hook 0x800EE7AC from that row. Set before
  * gcb_boot_start; poll gcb_exit_game_requested and quit when it is 1. */
 void gcb_set_exit_game_option(int on);
 int  gcb_exit_game_requested(void);
-/* NEW, NOT original behaviour (off by default; docs/103): the ONLINE screens. MAIN
+/* NEW, NOT original behaviour (off by default; references/front-end-screens.md): the ONLINE screens. MAIN
  * MENU row 5 becomes ONLINE and leads to the online screens (state 0x10000000),
  * built on the game's own menu machinery, driven by demo data (no networking yet).
  * Set before gcb_boot_start (boot path only). */
 void gcb_set_online_option(int on);
-/* NEW, NOT original behaviour (off by default; docs/136): "Unlock all". Every track (TRACK 1-6), stunt
+/* NEW, NOT original behaviour (off by default; references/unlocks-and-cheats.md): "Unlock all". Every track (TRACK 1-6), stunt
  * arena (STUNT 1-4), OBSTACLE, battle arena (BATTLE 1-8), car, circuit and car part is available, as with
  * the CHEATS screen's ALL CARS / ALL TRACKS / ALL PARTS: the game's own switches (s16 0x801164C0/C2/C4)
  * are kept at 1 and the game's own unlock recompute 0x800F2A28 rebuilds the unlock arrays on entry to
@@ -238,7 +238,7 @@ void gcb_set_online_option(int on);
  * (re)applied and the recompute run (diagnostics). */
 void gcb_set_unlock_all_option(int on);
 void gcb_unlock_all_counts(long *applied, long *recomputes);
-/* Controller accessories (docs/111): the controller's accessory slot, served to the game's own libultra
+/* Controller accessories: the controller's accessory slot, served to the game's own libultra
  * Controller Pak / Rumble Pak code (game/boot boot_pfs.c / boot_pak.c). kind 0 none, 1 Controller Pak
  * (32 KB image file `path`, created blank and formatted when missing; NULL = in memory), 2 Rumble Pak.
  * Any time, also while the game runs (hot-plug). gcb_pak_setup(dir): the app's configuration, from
@@ -252,11 +252,11 @@ int  gcb_pak_setup(const char *dir);
 int  gcb_rumble(int port);
 
 
-/* ---- standalone start (docs/075): no snapshot, no ROM ----
+/* ---- standalone start: no snapshot, no ROM ----
  * A venue starts from the game's OWN code: power-on boot from the resources
  * folder (game/boot boot_run), the game's title / main menu / players
  * screen / SELECT MODE / SELECT TRACK / car select (real C, CHEATS when the
- * venue or car is locked) driven by a pad script only (docs/076 sec. 10);
+ * venue or car is locked) driven by a pad script only;
  * then the game's own race load (0x800CA3B4 -> 0x800FBF88 ->
  * 0x800FB2C8 -> ...) until the first race frame (state 0x200000). Runs in a
  * forked child (boot_run is exclusive per process: it installs blocking OS
@@ -281,7 +281,7 @@ typedef struct {
     uint32_t stub_addr[16];
     char     error[160];
 } GcbStandaloneInfo;
-/* the request for one app venue (path / venue / humans as docs/075 sec. 2.3) */
+/* the request for one app venue (path / venue / humans as references/rom-and-resources.md) */
 void gcb_standalone_venue(int venue, int car, GcbStandaloneReq *out);
 /* fork + run; the parent's mirror becomes the child's at the stop point (a new
  * session, as a load). 0 ok, -1 error (info->error). The last few start states
@@ -292,7 +292,7 @@ long gcb_standalone_read(const char *resources_dir, const GcbStandaloneReq *rq, 
 /* the same in THIS process (exclusive: boot_run installs blocking entries; for
  * tools and the child). */
 int  gcb_standalone_run(const char *resources_dir, const GcbStandaloneReq *rq, GcbStandaloneInfo *info);
-/* shipped-port audit (docs/126): write the app's production dispatch table (boot_list_ports TSV) */
+/* shipped-port audit: write the app's production dispatch table (boot_list_ports TSV) */
 int  gcb_list_ports(const char *path);
 /* bytes [addr, addr+len) of the game's initial RDRAM image as the resources
  * folder defines it (code-image data sections; no boot run, live mirror
@@ -321,7 +321,7 @@ uint8_t  gcb_ru8(uint32_t addr);
 int16_t  gcb_rs16(uint32_t addr);
 void     gcb_ws16(uint32_t addr, int16_t v);
 
-/* DEV-ONLY PROTOTYPE, not original behaviour (RUSH_XTRACK=sf, docs/094): swap the
+/* DEV-ONLY PROTOTYPE, not original behaviour (RUSH_XTRACK=sf, references/arcade-and-dreamcast-editions.md): swap the
  * loaded race's road resource for a converted arcade road and put the player at
  * its segment 0; eye = camera eye of the last view-0 scene build. */
 int  gcb_xtrack_apply(const char *road_bin);

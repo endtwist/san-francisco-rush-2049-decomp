@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Animated textures of a venue -> stable keys for the renderer (docs/062 sec. 8).
+"""Animated textures of a venue -> stable keys for the renderer.
 
 The game animates textures by rewriting texture display lists every frame
-(tex_anim_update 0x800BD2C8, game/objects/texanim.c, docs/045 sec. 5):
+(tex_anim_update 0x800BD2C8, game/objects/texanim.c, references/tracks-and-roads.md):
 
   table 0x8011A840[track]  0x14-byte entries {name*, s16 cur, s16 period,
       s8 step, u8 type, s16 rate, f32 timer, ptr}: types 9/10 = UV scroll
@@ -15,7 +15,7 @@ The game animates textures by rewriting texture display lists every frame
       G_SETTIMG of the texture DL at TXHD+0x18 gets the frame's image (or the
       TXHD DL pointer itself is swapped when TXHD+0x1C bit 27 is set).
 
-Every animation frame is a different TMEM image, so a different docs/062 key.
+Every animation frame is a different TMEM image, so a different references/display-lists-and-textures.md key.
 This module replays each animation over ALL its states on a patched copy of
 the dump (the same DL rewrites the game does, ported from texanim.c), re-walks
 every venue/prop stream that calls the animated texture DL from the same
@@ -31,7 +31,7 @@ Output (<name>_aliases.json):
 import struct
 import dlwalk
 
-TICKS = 2                      # u32 0x8002EB98 at call time (docs/045 sec. 5)
+TICKS = 2                      # u32 0x8002EB98 at call time
 TIMER_UNIT = 1.0 / 30          # rate * 0x80123E28 (0.0333333) seconds
 
 

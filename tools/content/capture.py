@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Capture race-resident RDRAM dumps + emulator screenshots per track / car.
 
-Recipe (validated 2026-11-07, see docs/050):
+Recipe (validated 2026-11-07, see references/tracks-and-roads.md):
   * savestate at SELECT TRACK (screen idx 0x15) = /tmp/m64-content/states/tracksel.st
   * track index (0-5 TRACK 1-6, 6-13 BATTLE 1-8, 14.. STUNT; read from the
     on-screen label after poking) is mirrored in 6 places; poking all of them
@@ -171,8 +171,8 @@ DRIVE = os.environ.get('CONTENT_DRIVE', os.path.join(os.path.dirname(os.path.abs
 
 
 def capture_drive(idx, name, battle=False, times=(6, 14, 24, 36, 50, 66)):
-    """Driven-race dumps for render-state / prop observations (docs/062 sec. 7, 9).
-    Same route as capture_track (or capture_battle_mode), then A (gas, docs/023)
+    """Driven-race dumps for render-state / prop observations.
+    Same route as capture_track (or capture_battle_mode), then A (gas, references/input-and-controls.md)
     held with a slow left/right sweep so the camera passes more of the venue;
     an RDRAM dump + screenshot at each time (s after the race screen) into
     dumps/content/drive/<name>_tNN.bin (archived: the observation index scans it)."""

@@ -1,8 +1,8 @@
 #!/bin/sh
 # game/run_all.sh — run every game test suite in ONE build dir, print a
-# pass/fail/skip table, exit nonzero if any suite fails (docs/041, docs/071).
+# pass/fail/skip table, exit nonzero if any suite fails.
 #
-# Suites (docs/133, the subsystem layout): SUITES below — the hand-written subsystems' <subsystem>/test.sh
+# Suites (the subsystem layout): SUITES below — the hand-written subsystems' <subsystem>/test.sh
 # (ai has none: a SKIP row, as before), the wave-1 port oracle tests/oracle/test.sh and the batch port
 # oracles tests/oracle_<batch>/test.sh (one row and one timeout each; tests/oracle_all.sh runs them all).
 # The subsystem directories that only hold ported functions (camera, cars, math ...) have no suite of their
@@ -29,7 +29,7 @@
 # Parallel safety: every suite builds into its own $GC_BUILD_DIR/<subdir>; the exceptions are chained:
 #   tests/oracle -> battle         (battle/test/prod.sh rebuilds $GC_BUILD_DIR/ported lib)
 #   audio -> tests/oracle_musyx    (tests/oracle_musyx/test.sh re-runs audio/test.sh into $GC_BUILD_DIR/audio)
-GC_TREE=$(cd "$(dirname "$0")/." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -u
 ROOT=$(cd "$(dirname "$0")" && pwd)
 BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
@@ -107,7 +107,7 @@ table=""
 add_row() { table="$table$(printf '%-20s %-5s %s' "$1" "$2" "$3")
 "; }
 
-# the suites (docs/133): the hand-written subsystems (ai has no test.sh: a SKIP row) and the port oracles
+# the suites: the hand-written subsystems (ai has no test.sh: a SKIP row) and the port oracles
 SUITES="ai audio battle boot core crash debugmenu frontend hud input modes objects physics race render track unlocks
         tests/oracle tests/oracle_loop tests/oracle_musyx tests/oracle_ui tests/oracle_vehicle tests/oracle_world"
 

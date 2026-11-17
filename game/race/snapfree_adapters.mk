@@ -1,2 +1,2 @@
-# hand/snapfree_adapters.mk: race-load hand ports (snapfree lane, docs/075).
+# hand/snapfree_adapters.mk: race-load hand ports (snapfree lane, references/rom-and-resources.md).
 HAND_SRCS += $(GC)/race/race_load.c

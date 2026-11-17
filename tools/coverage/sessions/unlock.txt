@@ -1,6 +1,6 @@
-# Earn an unlock (docs/083 sec. 4 row 9, recommendation 7; batch 12, docs/085): main-menu cheat code -> CHEATS, code 15
-# ALL TRACKS ON (docs/054 sec. 2: acts at the next unl_recompute, in the results flow 0x800F5F90), then a 1P SINGLE RACE
-# on TRACK 1 to the finish: snapshot -> recompute -> diff shows "CONGRATULATIONS! YOU JUST UNLOCKED" (docs/054 sec. 3).
+# Earn an unlock (references/hidden-and-cut-content.md row 9, recommendation 7; batch 12): main-menu cheat code -> CHEATS, code 15
+# ALL TRACKS ON (references/unlocks-and-cheats.md: acts at the next unl_recompute, in the results flow 0x800F5F90), then a 1P SINGLE RACE
+# on TRACK 1 to the finish: snapshot -> recompute -> diff shows "CONGRATULATIONS! YOU JUST UNLOCKED".
 #env M64COV_PADS=1:mem,0:none,0:none,0:none
 @include _to_mainmenu.inc
 phase cheat_code

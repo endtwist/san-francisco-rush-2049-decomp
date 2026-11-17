@@ -11726,12 +11726,12 @@
    "nearest_path_node_dist_ft": 133.7
   }
  ],
- "checkpoints_note": "CHK_01..CHK_06 are the checkpoint objects placed in worlds.rom. They lie within a median 14 ft of the rushtherock source list for its \"track 2\" (game/cpinit.c InitTrack1CPs), see docs/091. No 2049 checkpoint table for this slot was found.",
+ "checkpoints_note": "CHK_01..CHK_06 are the checkpoint objects placed in worlds.rom. They lie within a median 14 ft of the rushtherock source list for its \"track 2\" (game/cpinit.c InitTrack1CPs), see references/arcade-and-dreamcast-editions.md. No 2049 checkpoint table for this slot was found.",
  "xpath": {
-  "note": "No XPATH belongs to this course: /XPATH/xpath8.rwm and dev_xpath8.rwm trace DEV/TRACK8 (ISLE_MAN) and cover <=9% of this collision (docs/091)."
+  "note": "No XPATH belongs to this course: /XPATH/xpath8.rwm and dev_xpath8.rwm trace DEV/TRACK8 (ISLE_MAN) and cover <=9% of this collision."
  },
  "dpath": {
-  "note": "byte-identical to the original (1999) 2049 TRACK6 placeholder dpath.rom; it is NOT a drone path for this course (it covers ~4% of the collision, docs/091)",
+  "note": "byte-identical to the original (1999) 2049 TRACK6 placeholder dpath.rom; it is NOT a drone path for this course (it covers ~4% of the collision, references/arcade-and-dreamcast-editions.md)",
   "md5": "8a2156b5c0647752e2d6e7ff4499159b",
   "header": {
    "num_points": 1006,

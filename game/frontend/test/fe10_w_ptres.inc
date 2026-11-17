@@ -1,4 +1,4 @@
-/* fe10_ptres.c: wrappers (prototype + R(name, call)) — lane b13a, docs/095 */
+/* fe10_ptres.c: wrappers (prototype + R(name, call)) — lane b13a,  */
 void rs_race_draw(void);
 R(res_race, rs_race_draw(); return 0)
 s32 rs_lap_draw(u32 a0);

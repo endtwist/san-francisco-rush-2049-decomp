@@ -1,4 +1,4 @@
-# online screens (NEW, docs/103): run with --online, dump at the field below
+# online screens (NEW, references/front-end-screens.md): run with --online, dump at the field below
 # dump 1000
 # ROOM LOBBY: READY; 3 s later the demo ONLINE RESULTS
 300 1000 0 0 6

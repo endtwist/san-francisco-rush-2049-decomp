@@ -1,4 +1,4 @@
-# game/lib.mk — the sources of libgamecore.a (tree-relative; docs/133). Checked in: the subsystem directories
+# game/lib.mk — the sources of libgamecore.a (tree-relative; ). Checked in: the subsystem directories
 # now also hold the ported functions (built into libgamecore_ported.a by runtime/Makefile), so the library
 # is no longer a glob over <subsystem>/*.c. This is the set that glob gave (minus test_*.c and files with main()).
 # CMakeLists.txt reads the same list.

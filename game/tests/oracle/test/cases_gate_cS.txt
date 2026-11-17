@@ -1,4 +1,4 @@
-# fix lane S (docs/127 sec. 4): sign_extend_call 0x8008E398 returns the v0 of 0x8008E26C (the text-object handle the
+# fix lane S: sign_extend_call 0x8008E398 returns the v0 of 0x8008E26C (the text-object handle the
 # menu row set-up stores). The override (ported/overrides/sign_extend_call.c, registry ret 'i') is compared on its
 # return value. Designed direct calls with the main menu's arguments (0x803B8CE0 string table, 0x8011418C row record,
 # a2 sign-extended to s16, flags 0 / 0x42000) on the emulator's main-menu states, as the boot oracle's obj_create16 lines.

@@ -1,5 +1,5 @@
-/* tools/gate/emu/sfinput.c — input plugin of the snapfree emulator driver (docs/075).
- * Four controllers, NO Controller Pak (PLUGIN_NONE: the boot's PIF model, docs/072 sec. 8).
+/* tools/gate/emu/sfinput.c — input plugin of the snapfree emulator driver.
+ * Four controllers, NO Controller Pak (PLUGIN_NONE: the boot's PIF model, references/boot-and-threads.md).
  * Buttons come from the front end (m64sf) through its exported array sf_buttons[4]
  * (bits 0-15 BUTTONS.Value, 16-23 stick x, 24-31 stick y). Development tool only. */
 #include <stdio.h>

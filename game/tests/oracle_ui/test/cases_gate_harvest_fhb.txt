@@ -1,4 +1,4 @@
-# final pass lane H (docs/117): brgen lines (real contexts, one or two recorded word edits; ROM ran cleanly, port agrees, a new ROM outcome)
+# final pass lane H: brgen lines (real contexts, one or two recorded word edits; ROM ran cleanly, port agrees, a new ROM outcome)
 entry save_write_data ${W2CAP}/stunt2/save_write_data_0.bin.gz ${W2CAP}/stunt2/save_write_data_0.regs patch=w:80154FD8:56  # fh brgen equal: ROM outcome(s) 800AF1D8:f
 entry pak_poll ${W2CAP}/dense/track_render_process_7.bin.gz ${W2CAP}/dense/track_render_process_7.regs patch=b:80144940:80,b:80144033:80  # fh brgen pair: ROM outcome(s) 800A385C:f, 800A393C:f, 800A3948:f, 800A3954:f, 800A3960:f
 entry pak_poll ${W2CAP}/battle/track_render_process_2.bin.gz ${W2CAP}/battle/track_render_process_2.regs patch=b:8014433E:80,b:80144947:80  # fh brgen pair: ROM outcome(s) 800A38BC:f, 800A38D0:t

@@ -1,5 +1,5 @@
 #!/bin/bash
-# game/boot/test.sh — boot lane validation (docs/072):
+# game/boot/test.sh — boot lane validation:
 #  1. ROM-vs-C oracle of the boot hand ports (test/oracle_boot.c) on real
 #     emulator states + designed perturbations (test/cases_boot.txt),
 #     ROM branch coverage per function (uncovered outcomes -> $OUT/branches_unexecuted.txt);
@@ -7,7 +7,7 @@
 #     hand port must be killed by the cases;
 #  3. the playable smoke: the game boots from its own spine for 600 fields
 #     (tools/playable/run): frames advance, no thread dies, the stub list is printed.
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$D/.." && pwd)
@@ -22,7 +22,7 @@ cc $CF -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/oracle_boot" \
    "$G/math/sign_extend_call.c" "$G/runtime/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 set +e
 "$OUT/oracle_boot" "$D/test/cases_boot.txt" -c "$OUT/branches_unexecuted.txt" | grep -v '^INVALID'; rc=${PIPESTATUS[0]}
-# the DEFLATE decoder (boot_inflate.c, docs/119): designed streams generated at test time + the ghost2 entry capture
+# the DEFLATE decoder (boot_inflate.c, references/audio-musyx.md): designed streams generated at test time + the ghost2 entry capture
 # (dumps/fA/caps; lines whose dumps are missing SKIP)
 rc5=0
 python3 "$D/test/gen_cases_inflate.py" "$OUT/inflate" "$OUT/cases_inflate.txt" || rc5=1
@@ -45,7 +45,7 @@ if [ -f "$ROMF" ]; then
   grep -q 'consumed$' "$RES/data/MANIFEST.txt" 2>/dev/null || python3 "$ROOT/tools/playable/make_resources.py" "$RES" >/dev/null
   "$OUT/lzss_check" "$ROMF" "$RES" "$DUMPS/m64ctl/c1.bin" | tail -1; [ ${PIPESTATUS[0]} -eq 0 ] || rc4=1
   # the ported DEFLATE decoder on real data: every DEFLATE resource (C = ROM decoder = resources folder) and the
-  # real RAM-path call of the ghost2 session (docs/119)
+  # real RAM-path call of the ghost2 session
   cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/inflate_check" "$D/test/inflate_check.c" "$D/boot_res.c" "$D/boot_inflate.c" \
      "$G/runtime/pp_registry.c" "$G/runtime/pp_fallback_rom.c" "$G/runtime/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
   ICAP="$DUMPS/fA/caps/fA_ghost2_f8000697C_0.bin.gz"; [ -f "$ICAP" ] && "$OUT/inflate_check" "$ROMF" "$RES" "$ICAP" "$ICAP" | grep -E '^(PASS|FAIL|SKIP)'; [ ${PIPESTATUS[0]} -eq 0 ] || rc4=1

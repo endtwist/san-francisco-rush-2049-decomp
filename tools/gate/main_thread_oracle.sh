@@ -1,7 +1,7 @@
 #!/bin/bash
 # tools/gate/main_thread_oracle.sh [gcb.c] — build + run tools/gate/main_thread_oracle.c
-# (docs/061 P7) on the race / battle / stunt / obstacle start images (test fixtures under
-# dumps/standalone/fixtures/start, docs/075 sec. 7; SNAPFIX=DIR overrides).
+# ( P7) on the race / battle / stunt / obstacle start images (test fixtures under
+# dumps/standalone/fixtures/start, references/rom-and-resources.md; SNAPFIX=DIR overrides).
 # Optional first argument: a gcb.c to test instead of the app's (mutation runs).
 # Needs Rush2049-Mac/.gamecore/libgamecore_app.a. Build dir: $GC_BUILD_DIR (default /tmp/appfix-build6).
 set -e
@@ -14,5 +14,5 @@ CF="-O1 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I$GC -I
 [ "$B/mipsi.o" -nt "$GC_RT/mipsi.c" ] || cc $CF -c "$GC_RT/mipsi.c" -o "$B/mipsi.o"
 BIN="$B/main_thread_oracle${MT_TAG:+_$MT_TAG}"
 cc $CF -o "$BIN" "$ROOT/tools/gate/main_thread_oracle.c" "$GCBC" "$B/rom.o" "$B/mipsi.o" "$APP/$(gc_tree_default .gamecore)/libgamecore_app.a" -lz -lm
-S="${SNAPFIX:-$ROOT/dumps/standalone/fixtures/start}"   # dev fixtures (docs/075 sec. 7): the app has no start snapshots
+S="${SNAPFIX:-$ROOT/dumps/standalone/fixtures/start}"   # dev fixtures: the app has no start snapshots
 exec "$BIN" "$S/snap_track2.gz" "$S/snap_battle1.gz" "$S/snap_stunt1.gz" "$S/snap_obstacle1.gz"

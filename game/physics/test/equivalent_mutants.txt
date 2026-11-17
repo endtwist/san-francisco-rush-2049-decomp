@@ -1,4 +1,4 @@
-# Reviewed semantically equivalent mutants (docs/067 sec. 2). TARGET<TAB>line substring<TAB>mutation<TAB>reason
+# Reviewed semantically equivalent mutants. TARGET<TAB>line substring<TAB>mutation<TAB>reason
 phase_a	if (LDF(car + 0x5CC + 4 * u) > 3.0f)	> -> >=	clamp at its bound: x == 3 is set to 3 either way
 phase_a	else if (LDF(car + 0x5CC + 4 * u) < -3.0f)	< -> <=	clamp at its bound
 phase_d	if (s > 1.0f)	> -> >=	clamp at its bound

@@ -1,7 +1,7 @@
 # game/tests/oracle_loop/test/cases_designed.txt — hand-designed lines (not generated), run by
-# test.sh in the shared-driver evidence step (tools/port/w2_evidence.sh, docs/059).
+# test.sh in the shared-driver evidence step (tools/port/w2_evidence.sh).
 # Moved from game/tests/oracle/test/cases_w2ovr.txt when the pak_note_scan integration override
-# was folded into overrides/pak_note_scan.c (docs/073 sec. 4).
+# was folded into overrides/pak_note_scan.c.
 # pak_note_scan: the ROM passes a0/a1 through to 0x800A377C (homes both, branches on a1 at
 # 0x800A3A44); real callers use (0,1) race_state/race_state_update, (1,0) billboard/playgame_state_change,
 # (0,0) RaceStateMachine. Captures at the real entry with a0/a1 set to each caller pattern.
@@ -48,7 +48,7 @@ loop pak_note_scan ${M64CTL}/a1.bin 800A377C/2 1 1 0  # caller pattern (1,0): th
 loop pak_note_scan ${M64CTL}/a1.bin 800A377C/2 1 1 1  # caller pattern (1,1): the args 0x800A377C receives
 loop pak_note_scan ${M64CTL}/a1.bin 800A377C/2 1 0 0  # caller pattern (0,0): the args 0x800A377C receives
 #
-# results_menu_input (overrides/results_menu_input.c, docs/073 sec. 13): audio_distance_atten
+# results_menu_input (overrides/results_menu_input.c): audio_distance_atten
 # 0x800B5F4C(a0 = *(s32 *)0x80149784). Pokes: 0x8015694C = 0 (not the &3 path), button word
 # 0x80149784 = 0x400 (left: the ROM plays 0x28; the previous port, a0 unfilled = 0, played
 # 0x27 -> FAIL) or 0x800 (right: 0x27 either way).

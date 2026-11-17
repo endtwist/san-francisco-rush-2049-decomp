@@ -1,4 +1,4 @@
-# tools/render/cases_live.txt — rdl_frame_oracle cases (docs/065 sec. 16).
+# tools/render/cases_live.txt — rdl_frame_oracle cases.
 # The ROM's whole per-frame gfx-task build (begin 0x800EDDC0, prep 0x800B811C,
 # draw 0x800A04C4(0), end 0x800EDACC) in mipsi vs the production C dispatch;
 # PASS = all 8 MB identical. Real states + designed perturbations.
@@ -33,7 +33,7 @@ ${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=8014061A:1:01 name=scenery_off_
 ${ROOT}/tools/render/pairs/race_t2_a.bin.gz poke=8014061A:1:01 name=scenery_off_t2
 ${ROOT}/tools/render/pairs/race_t2_a.bin.gz poke=8012E700:4:00000000,8012E744:4:80000000 name=node_flags_poisoned_t2
 # ---- known-different: unported callees (not this lane) ----
-# front-end overlay functions (0x803Axxxx, menus); results_a passes since batch 15 (0x80104704 ported, docs/105)
+# front-end overlay functions (0x803Axxxx, menus); results_a passes since batch 15 (0x80104704 ported, references/front-end-screens.md)
 ${ROOT}/tools/render/pairs/menu_after_start.bin.gz name=menu_after_start xfail
 ${ROOT}/tools/render/pairs/menu_tracksel.bin.gz name=menu_tracksel xfail
 ${ROOT}/dumps/render/pairs/results_a.bin.gz name=results_a
@@ -44,7 +44,7 @@ ${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:426FFEFA name=clock_
 ${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:411FFBE7 name=clock_9.999s
 ${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:3F7FBE77 name=clock_0.999s
 ${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:45BB7FFE name=clock_5999.999s
-# trunc.w.s vs rounding (docs/061 P5 audit): t*1000 has a fraction >= .5 and the
+# trunc.w.s vs rounding ( P5 audit): t*1000 has a fraction >= .5 and the
 # rounded value carries into a DRAWN digit: 59.9996 s -> 59999.598 ms: ROM trunc
 # draws "00:59.99", round-to-nearest would draw "01:00.00"; 9.9996 s ->
 # "00:09.99" vs "00:10.00"; 0.0096 s -> 9.6 ms: "00:00.00" vs "00:00.01" (hundredths
@@ -52,7 +52,7 @@ ${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:45BB7FFE name=clock_
 # minutes). Every `_trunc` case must kill the trunc -> round mutant on its own
 # (tools/render/mutate_live.py --claims, render test.sh step 14b). The former
 # 0.0006 s case changed only the ms byte the clock writes into its own stack
-# frame and never draws: it did not kill the mutant (docs/065 sec. 16.9) and
+# frame and never draws: it did not kill the mutant and
 # is kept as a plain value case without the claim.
 ${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:426FFF97 name=clock_59.9996s_trunc
 ${ROOT}/tools/render/pairs/race_t1_a.bin.gz poke=801543CC:4:411FFE5D name=clock_9.9996s_trunc

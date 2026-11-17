@@ -1,8 +1,8 @@
 #!/opt/homebrew/bin/python3.13
-"""Per-object render-vs-emulator check (docs/062 sec. 5). Run via test.sh.
+"""Per-object render-vs-emulator check. Run via test.sh.
 
 Re-renders every dumped frame that has a same-moment emulator screenshot from
-its own display list (framerender.py), once with the docs/062 TMEM texture
+its own display list (framerender.py), once with the references/display-lists-and-textures.md TMEM texture
 model and once with the legacy model (tile 0 of the last texture program),
 and compares crops of each drawn object instance -- here specifically the
 pixels drawn by tile-2 (tread) triangles of every wheel instance.
@@ -11,7 +11,7 @@ Pass criteria (per frame with tread pixels):
   * every wheel with >= 100 tread pixels: TMEM MAE <= 15 and <= legacy MAE;
   * tread-pixel-weighted MAE: TMEM <= 12 and legacy >= 2 x TMEM;
   * negative control: the legacy render FAILS the weighted criterion.
-Mip chain (docs/062 sec. 5): every frame is also rendered sampling the
+Mip chain: every frame is also rendered sampling the
 G_TEXTURE level chain vs the base tile only; over the pixels the RDP samples
 at LOD >= 1 the mip render must be at least as close to the screenshot as the
 base-only render (pixel-weighted over all frames), and >= 100k such pixels

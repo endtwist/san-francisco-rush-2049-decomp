@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Minimal glTF 2.0 binary writer (one mesh, one primitive per texture).
-Conventions follow build_glb_any.py (docs 019/030/031): UV = GBI 10.5 / 32 /
+Conventions follow build_glb_any.py: UV = GBI 10.5 / 32 /
 texture dims, NO v flip, NEAREST filtering, vertex COLOR_0, wrap mode from
 the texture's own tile (cms/cmt: 0 REPEAT, 1 MIRRORED_REPEAT, 2/3 CLAMP).
 """
@@ -22,7 +22,7 @@ def write_glb(path, tris, textures, scale, name='mesh', flat_color=None, mirror=
     """tris: list of dict(p=[[x,y,z]*3], uv=[[u,v]*3] (GBI 10.5), c=[[r,g,b,a]*3], tex=key|None)
     textures: key -> dict(w,h,rgba,cms,cmt)
     scale: multiply positions (e.g. 0.3048 for ft->m).
-    mirror: per-axis sign. Game coordinates are left-handed (docs/050: raw
+    mirror: per-axis sign. Game coordinates are left-handed (references/tracks-and-roads.md: raw
     (x,y,z) renders as a mirror image of the emulator), glTF is right-handed,
     so one axis is negated (default z) and the winding is reversed to keep
     front faces front."""

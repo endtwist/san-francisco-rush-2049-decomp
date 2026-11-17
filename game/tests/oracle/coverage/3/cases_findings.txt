@@ -1,3 +1,3 @@
-# coverage/3 cases on which the PORT disagrees (REF != CAND). GATED since docs/059 sec. 8: the four IPA-STUB
+# coverage/3 cases on which the PORT disagrees (REF != CAND). GATED since : the four IPA-STUB
 # functions are function-level KFAILs and object_render is in game/tests/oracle/known_failures.txt
 direct object_render ${M64CTL}/rdram_new.bin 0x00000002 0x00000001 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # [FINDING: object_render reads uninitialized `mode` when type is not 0/2/3/4/5; result depends on C optimization level (passes -O0, fails -O1/-O2)]

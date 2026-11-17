@@ -1,4 +1,4 @@
-# cases_designed_audio15_v1b.txt — batch 15 lane A (audio, docs/107): designed states (patch= / regs=) on real dumps,
+# cases_designed_audio15_v1b.txt — batch 15 lane A (audio, references/audio-musyx.md): designed states (patch= / regs=) on real dumps,
 # ROM code in mipsi is the truth; each line names the branch outcome or mutant it targets.
 #
 # ---- voiceKillSound(key): stop every voice of a sequence. Flag u8 0x8002C630; key -> node (list 0x80050C50, key 0x3114 ->

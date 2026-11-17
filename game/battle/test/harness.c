@@ -31,7 +31,7 @@ extern int bx_oracle_faults;
 static const char *g_fixdir = ".";
 static const char *g_dumpdir = NULL;   /* -d: repo dumps/ (names containing '/') */
 
-/* -------- ROM coverage per target (docs/059 levels) -------- */
+/* -------- ROM coverage per target ( levels) -------- */
 static const struct { uint32_t start, size; } g_ext[] = {
 #include "fn_extents.inc"
 };
@@ -62,7 +62,7 @@ static void cov_report(const uint8_t *mem)
                 /* IDO float->unsigned: `andi rX,rX,0x78` then beql (flags clear:
                  * its fall-through = the IRIX retry arm) / bnez (inside the
                  * retry arm). The R4300 traps on the cvt first, so those
-                 * outcomes are dead by hardware (docs/059 sec. 12). */
+                 * outcomes are dead by hardware. */
                 uint32_t pa = a - 4;
                 uint32_t prev = (uint32_t)mem[pa] << 24 | mem[pa + 1] << 16 | mem[pa + 2] << 8 | mem[pa + 3];
                 int d = 0;
@@ -326,7 +326,7 @@ static int scan_mode(const char *file, uint32_t entry)
 
 
 /* --trace <dumpdir-relative prefix> <first> <last>: emulator-vs-oracle check
- * on a per-frame RDRAM trace (docs/068 sec. 5). For each frame n: state n,
+ * on a per-frame RDRAM trace. For each frame n: state n,
  * with the game loop's frame clock words (0x8002EB90 time, 0x8002EB94 frame
  * time), the controller records 0x8014A118, the two car records and the
  * player pos/matrix words (all computed by the game BEFORE the battle code
@@ -368,7 +368,7 @@ static int trace_mode(const char *prefix, int first, int last)
         int rf = 0;
         /* main-image per-player standings/score pass 0x800E6AF8 (its
          * 0x800E56F8 consumes and clears the last-hit word +0x388: battle
-         * score rule, docs/068 sec. 6), run as ROM on both sides like any
+         * score rule, references/battle-mode.md), run as ROM on both sides like any
          * external, before the battle code (it clears the previous frame's
          * hit, the frame's own hit survives into the dump) */
         { MipsCpu r = c0; rf |= mipsi_call(&r, 0x800E6AF8u, 200000000ull); }

@@ -1,4 +1,4 @@
-# online screens (NEW, docs/103): run with --online, dump at the field below
+# online screens (NEW, references/front-end-screens.md): run with --online, dump at the field below
 # dump 760
 # BROWSE ROOMS: A on SKYLINE CLUB -> ROOM LOBBY
 300 1000 0 0 6

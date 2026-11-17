@@ -1,6 +1,6 @@
 /* game/frontend/test/oracle_fe10.c — ROM-vs-C differential oracle for lane
- * fe10's hand ports (SELECT TRACK / car select, docs/076). Driver copied from
- * game/boot/test/oracle_boot.c (docs/072), Method and case format as the race lane's
+ * fe10's hand ports (SELECT TRACK / car select, references/front-end-screens.md). Driver copied from
+ * game/boot/test/oracle_boot.c, Method and case format as the race lane's
  * game/race/test/oracle_hand.c (this file is that driver with the boot
  * target table): REF = the ROM function in mipsi on a real (optionally
  * perturbed) emulator state; CAND = the C hand port on the same state with
@@ -11,16 +11,16 @@
  * Case lines:  NAME DUMP [poke=ADDR:SIZE:HEX,..] [args=HEX,..] [stub=ADDR[:V0],..] [spin=N]
  *   spin: the gfx-task count s16 0x8002EB70 (poked nonzero by the case) drops to 0 at its N-th
  *         read (REF: mipsi read observer) / at the first host spin-hook call (CAND:
- *         race_load_spin_hook, as game/race/test/oracle_load.c, docs/077): the ROM's busy-wait
- *         runs (both outcomes) instead of being excluded (HWONLY rule, docs/056 sec. 9: force the
- *         status where cheap; batch 12 integration, docs/070).
+ *         race_load_spin_hook, as game/race/test/oracle_load.c, references/race-rules.md): the ROM's busy-wait
+ *         runs (both outcomes) instead of being excluded (HWONLY rule, : force the
+ *         status where cheap; batch 12 integration).
  *   args: o32 words a0..a3 then stack words sp+16..; a word written f:HEX
  *         is a float argument (REF: f12 / f14 for the first two FP-class
  *         args, as o32 passes floats when the first argument is a float).
- *   port: ADDR,.. (docs/135): in CAND these callees run as their PRODUCTION C ports (the production registry's
+ *   port: ADDR,..: in CAND these callees run as their PRODUCTION C ports (the production registry's
  *         entry, the file runtime/ports.mk links; g_prod_ports below) instead of ROM code, so a caller's case
  *         also checks the interface the production dispatcher gives it (a return the port declares void is 0
- *         there: engine_rpm_calc 0x800AB70C, docs/135).
+ *         there: engine_rpm_calc 0x800AB70C, references/race-rules.md).
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
 #include "runtime/pp_rt.h"
@@ -63,12 +63,12 @@ typedef struct {
     const char *ipa;              /* callee IPA maps "ADDR=MAP;..." */
     int retcmp;                   /* compare v0 (1) or the f32 in f0 (2) */
     const char *argregs;          /* implicit interface of the target itself (front-end statics,
-                                   * docs/072 sec. 5): where REF gets args[i], comma list of
+                                   * references/boot-and-threads.md): where REF gets args[i], comma list of
                                    * registers (s0, s1, s3, fp, a1, ...) or sp+N (the caller's
                                    * outgoing word at the callee's entry sp + N); NULL: o32 */
     /* stats */
     int pass, fail, invalid, writes; long changed;
-    u32 ret0; int nret, rvary;    /* return-value evidence (docs/059 sec. 2) */
+    u32 ret0; int nret, rvary;    /* return-value evidence */
     u8 *cov;
     u8 *code;                     /* the ROM code bytes, copied from the first case's dump (coverage decode) */
 } Target;
@@ -119,7 +119,7 @@ static int apply_pokes(const char *spec)
 
 static u32 g_args[12]; static int g_nargs, g_isf[12];
 
-/* stub=ADDR[:V0][,...] (docs/066): the ROM callee at ADDR is replaced by the
+/* stub=ADDR[:V0][,...]: the ROM callee at ADDR is replaced by the
  * same stub on BOTH sides (REF runs it in mipsi; CAND reaches it through
  * pp_call -> mipsi): it returns at once with v0 = V0. Used for callees that
  * mipsi cannot run (libultra message queues -> eret) so the function under
@@ -146,7 +146,7 @@ static int stub_hook(MipsCpu *c, u32 addr, void *user)
         for (int i = 4; i < na && i < 6; i++) put32(e + 24 + 4 * (u32)(i - 4), sp + 24 <= 0x840000u ? get32(sp + 16 + 4 * (u32)(i - 4)) : 0);
         if (g_stub_f14[k]) put32(e + 28, c->f[14]);   /* flag g: f14 (second float argument) in the last slot */
         put32(CALLLOG - 4, n + 1);
-        /* front-end statics (docs/072 sec. 5): their implicit interface in a
+        /* front-end statics: their implicit interface in a
          * second entry, ADDR|1 then s0 (flag a), s1 (b), s3 (c), the caller's
          * outgoing word sp+0 (k); only the flagged ones (the others are
          * whatever the caller's registers held, not an argument) */
@@ -162,7 +162,7 @@ static int stub_hook(MipsCpu *c, u32 addr, void *user)
             put32(CALLLOG - 4, n + 2);
         }
     }
-    {   /* ~N=V1 (batch 15 final lane F, docs/116): the first N calls (per side) return V0, the later ones V1 */
+    {   /* ~N=V1 (batch 15 final lane F, references/front-end-screens.md): the first N calls (per side) return V0, the later ones V1 */
         int k = (int)(intptr_t)user;
         u32 v = g_stub_v0[k];
         if (g_stub_after[k] && g_stub_calls[k]++ >= g_stub_after[k]) v = g_stub_v1[k];
@@ -178,7 +178,7 @@ static void set_stubs(const char *spec)
     if (!spec) return;
     char b[512]; snprintf(b, sizeof b, "%s", spec);
     for (char *q = strtok(b, ","); q && g_nstub < MAXSTUB; q = strtok(NULL, ",")) {
-        /* ADDR:V0~N=V1[/..] (batch 15 final lane F, docs/116): after N calls on a side the stub returns V1 (a polled
+        /* ADDR:V0~N=V1[/..] (batch 15 final lane F, references/front-end-screens.md): after N calls on a side the stub returns V1 (a polled
          * status that changes while the caller waits, e.g. a resource becoming resident); the same on both sides */
         char *tl = strchr(q, '~');
         g_stub_after[g_nstub] = 0; g_stub_v1[g_nstub] = 0; g_stub_calls[g_nstub] = 0;
@@ -198,7 +198,7 @@ static void set_stubs(const char *spec)
         g_stub_f12[g_nstub] = sl && strchr(sl, 'f') != NULL;
         g_stub_f14[g_nstub] = sl && strchr(sl, 'g') != NULL;
         g_stub_noa0[g_nstub] = sl && strchr(sl, 'x') != NULL;   /* x: a0 is not an argument (float first): not logged */
-        if (sl && strchr(sl, 'z')) g_stub_noa0[g_nstub] = 2;   /* z: neither a0 nor a1 is an argument (docs/117: 0x800A1F18) */
+        if (sl && strchr(sl, 'z')) g_stub_noa0[g_nstub] = 2;   /* z: neither a0 nor a1 is an argument (references/hud-and-minimap.md: 0x800A1F18) */
         /* a / b / c / k: also log s0 / s1 / s3 / the caller's word sp+0 (implicit interfaces) */
         g_stub_sregs[g_nstub] = !sl ? 0 : (strchr(sl, 'a') ? 1 : 0) | (strchr(sl, 'b') ? 2 : 0) | (strchr(sl, 'c') ? 4 : 0) | (strchr(sl, 'k') ? 8 : 0) | (strchr(sl, 'w') ? 16 : 0);   /* w: the caller's word sp+4 */
         mipsi_set_hook(a, stub_hook, (void *)(intptr_t)g_nstub);
@@ -271,7 +271,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         int i = 0;
         for (char *tok = strtok(m, ","); tok && i < g_nargs; tok = strtok(NULL, ","), i++) {
             if (!strncmp(tok, "sp+", 3)) { put32((sp & 0x1FFFFFFFu) + (u32)strtoul(tok + 3, 0, 0), g_args[i]); continue; }
-            /* batch 15 (docs/106 sec. 5): an implicit float input (0x803AC330 takes f12 after an int a0) */
+            /* batch 15: an implicit float input (0x803AC330 takes f12 after an int a0) */
             if (!strcmp(tok, "f12")) { c.f[12] = g_args[i]; continue; }
             if (!strcmp(tok, "f14")) { c.f[14] = g_args[i]; continue; }
             for (int r = 0; r < 32; r++) if (!strcmp(tok, RN[r])) c.r[r] = (u64)(s64)(s32)g_args[i];
@@ -285,7 +285,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     mipsi_cov = NULL; mipsi_cov_n = 0;
     if (rr) { t->invalid++; printf("INVALID %s line %d: REF fault %s\n", t->name, lineno, c.fault_msg); return; }
     memcpy(g_ref, mipsi_mem, PP_MEM_SIZE);
-    u32 ref_v0 = t->retcmp == 2 ? c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 (docs/066) */
+    u32 ref_v0 = t->retcmp == 2 ? c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 */
     long changed = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) changed += g_ref[i] != g_snap[i];
 
@@ -332,7 +332,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
 }
 
 /* no store outside the stack and no call in [addr, addr+size) */
-/* batch 15 final lane F (docs/116): a jal target that is a straight-line leaf (no branch, no jump, no call, no
+/* batch 15 final lane F: a jal target that is a straight-line leaf (no branch, no jump, no call, no
  * store except sp-relative, ends in jr ra within 32 instructions; e.g. the channel-record byte readers 0x800A361C /
  * 0x800A35F8) keeps the caller pure: its only output is v0 */
 static int is_cond_branch(u32 w);
@@ -445,7 +445,7 @@ int main(int argc, char **argv)
     char line[8192]; int ln = 0;
     while (fgets(line, sizeof line, f)) {
         ln++;
-        /* batch 15 final lane F (docs/116): an over-long line or field was cut silently (the rest of a poke list became
+        /* batch 15 final lane F: an over-long line or field was cut silently (the rest of a poke list became
          * the next field): fail loudly instead */
         if (!strchr(line, '\n') && !feof(f)) { fprintf(stderr, "%s:%d: case line longer than %zu chars\n", cases, ln, sizeof line - 1); return 2; }
         {
@@ -493,7 +493,7 @@ int main(int argc, char **argv)
     for (int i = 0; i < NT; i++) {
         Target *t = &T[i];
         if (!selected(only, t->name)) continue;
-        /* docs/059 sec. 2: no ROM writes still counts when the return value
+        /* : no ROM writes still counts when the return value
          * varies across differentials and the ROM code has no non-stack store
          * and no call (a pure function) */
         const char *ev = t->fail ? "FAIL" : !t->pass ? "UNTESTED" : t->writes || (t->rvary && pure_rom(t)) ? "VALIDATED" : "VACUOUS";

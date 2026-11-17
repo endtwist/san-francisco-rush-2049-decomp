@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/gate/crash_frames.py — reader for the crash10 frame streams (docs/078). DEVELOPMENT ONLY.
+"""tools/gate/crash_frames.py — reader for the crash10 frame streams. DEVELOPMENT ONLY.
 
   crash_frames.py info STREAM                     frames, polls, trigger, pads
   crash_frames.py track STREAM [--car I] [--every N]

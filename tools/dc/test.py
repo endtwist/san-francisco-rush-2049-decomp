@@ -1,5 +1,5 @@
 #!/opt/homebrew/bin/python3.13
-"""Checks for the DC arena tools (docs/069). Run: /opt/homebrew/bin/python3.13 tools/dc/test.py"""
+"""Checks for the DC arena tools. Run: /opt/homebrew/bin/python3.13 tools/dc/test.py"""
 import os, sys, json, glob, struct, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'tools', 'census'))

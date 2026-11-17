@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build a venue's world-space mesh (app JSON format) from a race RDRAM dump.
 
-Placement recipe as docs 018/025/050 (OBHD catalog + instance table found by
+Placement recipe as references/display-lists-and-textures.md (OBHD catalog + instance table found by
 signature scan, world = instance.pos + instance.matrix(rows) . (local/16)).
-Geometry AND textures come from dlwalk (docs/062): every object stream is
+Geometry AND textures come from dlwalk: every object stream is
 interpreted with the RDP texture state of the frame, so each triangle carries
 the key of the tile the RDP samples (G_TEXTURE tile/level/on, G_SETTILE,
 G_SETTILESIZE, LOADBLOCK/LOADTILE/LOADTLUT into an emulated TMEM, palette,
@@ -152,8 +152,8 @@ def build(ram, track_label, track_id=None, follow_branch=True, observations=None
     mats = material.Table()
     out = {'meta': {'track': track_label, 'units': 'feet',
                     'coordinate_system': 'x east, y up (ft), z south; origin at track data',
-                    'texture_keys': 'docs/062 per-tile keys (rdp.texture_key); SHADE = untextured (vertex colour)',
-                    'materials': 'docs/062 sec. 7: triangle m = index into materials (render state the RDP '
+                    'texture_keys': 'references/display-lists-and-textures.md per-tile keys (rdp.texture_key); SHADE = untextured (vertex colour)',
+                    'materials': 'references/display-lists-and-textures.md: triangle m = index into materials (render state the RDP '
                                  'draws it with: blend, depth, alpha compare, combiner, fog, texgen)',
                     'source': 'tools/content/track_mesh.py: OBHD@%08X x%d, instances@%08X x%d, frame DL %08X (%s)'
                               % (ob_base, ob_n, in_base, len(insts), fstart, ram.path)},
@@ -268,7 +268,7 @@ def check_inherited(ram, calls, st0, obhd):
 
 
 def build_extras(ram, track_label, ctx, observations=None, props_map=None):
-    """Shared-catalog props and the sky of a venue (docs/062 sec. 9).
+    """Shared-catalog props and the sky of a venue.
 
     props: placement records NOT in the venue catalog (GOLDCOIN, CONE1_FW,
       FLAG2_GRN_OFF1, METER, WEPICON_*...). The game draws them from shared
@@ -346,7 +346,7 @@ def build_extras(ram, track_label, ctx, observations=None, props_map=None):
     pm = material.Table()
     props = {'meta': {'track': track_label, 'units': 'feet',
                       'coordinate_system': 'x east, y up (ft), z south; origin at track data',
-                      'content': 'shared-catalog props at their placement records (docs/062 sec. 9); pose = '
+                      'content': 'shared-catalog props at their placement records; pose = '
                                  'placement record (animated objects -- coins, flags, windmills -- move at runtime)',
                       'source': 'tools/content/track_mesh.py build_extras (%s)' % ram.path},
              'instances': [], 'triangles': [], 'materials': pm.list}
@@ -408,7 +408,7 @@ def build_extras(ram, track_label, ctx, observations=None, props_map=None):
         sm = material.Table()
         sky = {'meta': {'track': track_label, 'units': 'feet (object-local / 16)',
                         'placement': 'camera-anchored: world = local + (camera.x, 0, camera.z); drawn first in the '
-                                     'frame, no depth test or write (docs/062 sec. 9)',
+                                     'frame, no depth test or write',
                         'source': 'tools/content/track_mesh.py build_extras (%s)' % ram.path},
                'objects': sky_names, 'triangles': [], 'materials': sm.list}
         C, agree = observe.camera(dr, {i['name']: [j for j in ctx['insts'] if j['name'] == i['name']]

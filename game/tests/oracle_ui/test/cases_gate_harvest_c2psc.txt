@@ -1,4 +1,4 @@
-# playgame_state_change (cleanup lane C2, docs/123): designed edits of real entry captures. 0x801174B8 = the requested state
+# playgame_state_change (cleanup lane C2, references/front-end-screens.md): designed edits of real entry captures. 0x801174B8 = the requested state
 # (0x801174B4 = current); 0x801174C0 = 1 marks the race overlay resident so display_enable(1) has nothing to load;
 # os=1: libultra stub set. stub=ADDR/N:V: a ROM callee not under test replaced on both sides by a logging stub
 # (arguments compared): voice_manager_start 0x800C8B8C (its message flush waits for the audio thread), game_mode_handler

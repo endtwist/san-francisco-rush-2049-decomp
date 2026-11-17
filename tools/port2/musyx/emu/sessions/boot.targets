@@ -1,4 +1,4 @@
-# ADDR NAME MAXCAP SKIP EVERY — boot audio start-up (docs/063 sec. 11): entries at power-on + the sound-command thread
+# ADDR NAME MAXCAP SKIP EVERY — boot audio start-up: entries at power-on + the sound-command thread
 800A5D34 func_800A5D34 6 0 1
 80020598 func_80020598 6 0 1
 80010840 func_80010840 6 0 1

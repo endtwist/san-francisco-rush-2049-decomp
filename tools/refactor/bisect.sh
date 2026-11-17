@@ -1,5 +1,5 @@
 #!/bin/sh
-# tools/refactor/bisect.sh -- which pass changes a file's object code? (docs/131)
+# tools/refactor/bisect.sh -- which pass changes a file's object code?
 #   bisect.sh ORIG_GAMECORE REL [pass ...]
 # For each pass alone (default: stmtexpr casts parens hexfloat), rewrites a
 # fresh scratch copy of ORIG_GAMECORE/REL with only that pass and runs

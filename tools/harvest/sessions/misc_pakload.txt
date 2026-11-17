@@ -1,4 +1,4 @@
-# harvest misc (docs/080 sec. 6): Controller Pak LOAD path. A fresh pak in controller 1: PLAYER 1 ->
+# harvest misc: Controller Pak LOAD path. A fresh pak in controller 1: PLAYER 1 ->
 # CREATE PLAYER (as tools/coverage/sessions/pakcreate.txt: name entry, note NRUE/5D written), then back
 # out (B) to the PLAYER 1 screen, where the new player is listed, and select it (A): the game reads the
 # note back from the pak (pak manager 0x800A377C / note read 0x800A2990). Then a short race and pause

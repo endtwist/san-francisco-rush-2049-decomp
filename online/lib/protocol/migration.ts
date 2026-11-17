@@ -1,5 +1,5 @@
 /**
- * Host migration order (docs/101 sec. 6.5; owner: "next seat in a fixed order at the last canonical tick").
+ * Host migration order (plans/online.md; owner: "next seat in a fixed order at the last canonical tick").
  *
  * The match request fixes `migrationOrder`: every human seat in seat order, cyclically, starting with the
  * host at tick 0 (host 5 of seats 1, 2, 5, 7 gives 5, 7, 1, 2). The lobby server uses the same rule when the

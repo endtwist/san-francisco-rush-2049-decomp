@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared texture export for venues and cars (docs/062).
+"""Shared texture export for venues and cars.
 
 Input: the walker's decoded tiles (key -> rdp.RDPState.decode_tile dict).
 Output per key K (K = rdp.texture_key, 16 hex digits):

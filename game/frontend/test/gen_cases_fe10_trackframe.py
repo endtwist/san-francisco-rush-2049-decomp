@@ -200,7 +200,7 @@ case('tf_frame', TF, pokes=[GFX, FP(0x8002EB94, 0.0), FP(0x803B8290, 6.2831855)]
 case('tf_frame', TF, pokes=[GFX], stubs=['8038BBB4', '8008D6B0/2', '80090E9C/2fx', '800FD754/5'], note='sky transform calls logged')
 # release: a stale word next to the gfx task count (the count is read as s16 at 0x8002EB70)
 case('tf_snd_release', TF, pokes=[GFX, (0x8002EB72, 1, 1)], stubs=SND, note='byte after the gfx task count')
-# batch 12 (HWONLY rule, docs/056 sec. 9: force the status where cheap): gfx tasks in flight at entry; the count
+# batch 12 (HWONLY rule, : force the status where cheap): gfx tasks in flight at entry; the count
 # drops to 0 at its 2nd read (wait entered, inner loop not taken) / 3rd read (the bnel spin taken once)
 for n in (2, 3):
     for h in (-1, 0x8005):

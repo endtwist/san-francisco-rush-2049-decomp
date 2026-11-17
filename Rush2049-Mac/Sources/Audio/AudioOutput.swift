@@ -1,5 +1,5 @@
 // Rush2049-Mac/Sources/Audio/AudioOutput.swift — CoreAudio output for gamecore's
-// high-level MusyX mixer (docs/063 sec. 5).
+// high-level MusyX mixer.
 //
 // Pull model: an AVAudioSourceNode render block (CoreAudio real-time thread) calls
 // the C bridge gc_audio_render() (game/audio/audio_out.h), which copies float
@@ -14,7 +14,7 @@
 // WHAT YOU HEAR: the decompiled MusyX engine (audio thread -> frame callback
 // 0x80013DEC: sequencer, SoundMacro VM, voices, SFD build) driven once per 60 Hz
 // tick by gcb (gc_audio_vi_tick), synthesised by the high-level mixer. Menus play
-// from the main-menu image (menu song), races from their start image (docs/061 P5).
+// from the main-menu image (menu song), races from their start image ( P5).
 //
 // Usage: AudioOutput.shared.start() at app start-up (main.swift).
 // Env: RUSH_AUDIO=0 disables output; RUSH_AUDIO_GAIN=<linear> sets master gain;
@@ -131,7 +131,7 @@ final class AudioOutput {
         self.source = node
         sampleRate = rate
         running = true
-        NSLog("AudioOutput: running at %.0f Hz (gamecore mixer, decompiled MusyX engine driven per tick, docs/063)", rate)
+        NSLog("AudioOutput: running at %.0f Hz (gamecore mixer, decompiled MusyX engine driven per tick, references/audio-musyx.md)", rate)
         return true
     }
 

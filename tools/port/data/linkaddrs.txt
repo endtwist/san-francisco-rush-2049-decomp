@@ -1,4 +1,4 @@
-# Link addresses of function-local statics (port.py; docs/058). The decomp
+# Link addresses of function-local statics (port.py; ). The decomp
 # keeps these statics inside the function, IDO allocates them in the object's
 # .data/.bss, and without a link map port.py cannot know where. Format:
 #   FUNC.LOCAL 0xADDR   # provenance

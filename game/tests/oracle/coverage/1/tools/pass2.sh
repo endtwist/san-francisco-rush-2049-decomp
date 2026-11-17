@@ -10,7 +10,7 @@
 #   5. coverage + mutation again for the functions with entry lines; bounded-loop mutation
 #      (mutate_loop.py, cases_loop.txt); gen_report2.py -> functions.tsv.
 # SKIP_EMU=1 reuses the captures already in /tmp/m64-cov1/dbg/cap.
-GC_TREE=$(cd "$(dirname "$0")/../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../../../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
 D=$(cd "$(dirname "$0")" && pwd); C1=$(cd "$D/.." && pwd); P=$(cd "$C1/../.." && pwd)
 export GC_BUILD_DIR=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gcb-cov1}; G=$GC_BUILD_DIR; C=$G/cov1

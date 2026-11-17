@@ -1,5 +1,5 @@
 #!/bin/sh
-# game/audio/test.sh — validation for the audio workstream (docs/046).
+# game/audio/test.sh — validation for the audio workstream.
 # Fixture checks (in-repo, always run):
 #   rush LZ (func_80004AFC) vs RDRAM-resident MusyX pool/proj/sdir,
 #   MusyX ADPCM decode vs reference (HLE) decoder (sample 260),
@@ -11,7 +11,7 @@
 # table, all 195 samples vs reference CRCs, song event parser vs the game's
 # own sequencer cursors in 64 RDRAM snapshots, all 12 songs structural parse.
 # Exit 0 only if every executed check passes. Runs from any cwd.
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 CC=${CC:-cc}
@@ -22,18 +22,18 @@ CFLAGS="-std=c11 -O2 -Wall -Wextra -ffp-contract=off"
 $CC $CFLAGS -o "$BUILD/test_audio" "$HERE/test_audio.c" "$HERE/rush_lz.c" \
     "$HERE/musyx_adpcm.c" "$HERE/musyx_data.c" -lz -lm
 "$BUILD/test_audio" "$HERE/fixtures" "$ROM"
-# high-level mixer + output bridge (docs/063): fixture test, always runs
+# high-level mixer + output bridge: fixture test, always runs
 $CC $CFLAGS -o "$BUILD/test_mixer" "$HERE/test_mixer.c" "$HERE/mixer.c" "$HERE/audio_out.c" \
     "$HERE/musyx_adpcm.c" -lz -lm
 "$BUILD/test_mixer" "$HERE/fixtures"
-# mutant self-check (docs/063 sec. 4): each mutated copy of mixer.c must make
+# mutant self-check: each mutated copy of mixer.c must make
 # test_mixer FAIL, so the fixture checks above really see these properties.
 #   decay_F800 / decay_F860: release decay constant 0xF850 changed by one step of 0x10
 #   no_release:  release offsets never added
 #   single_wrap: loop end crossed at most once per subframe (no modulo)
 #   cubic48:     mixer ignores the requested mode (4-point cubic at 48 kHz)
 #   sinc_off:    sinc branch never taken
-#   no_sat:      the finished mix is not saturated to s16 (docs/063 sec. 13)
+#   no_sat:      the finished mix is not saturated to s16
 MB="$BUILD/mutants"
 mkdir -p "$MB"
 mut() {

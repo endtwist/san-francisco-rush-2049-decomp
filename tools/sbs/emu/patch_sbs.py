@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""patch_sbs.py CORE_DIR — add the sbs hooks (sbshook.c) to a COPY of harness/m64core-dbg (docs/081).
+"""patch_sbs.py CORE_DIR — add the sbs hooks (sbshook.c) to a COPY of harness/m64core-dbg.
 
 Idempotent. Same jump hook point as tools/coverage/emu/patch_core.py (DECLARE_JUMP of the pure
 and cached interpreters, taken jumps), calling sbs_hit(); plus a store hook sbs_write() in

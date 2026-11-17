@@ -1,5 +1,5 @@
 # game/Makefile — builds libgamecore.a from every subsystem's C files.
-# Owner: core workstream (docs/041). Works with macOS clang and Linux gcc
+# Owner: core workstream. Works with macOS clang and Linux gcc
 # (GNU make 3.81+). Subsystem directories that don't exist yet are fine.
 #
 #   make            -> $(BUILD)/libgamecore.a
@@ -9,7 +9,7 @@
 #   make clean
 #
 # Library sources: lib.mk (the hand-written subsystem sources; it was the glob <subsystem>/*.c minus test_*.c
-# and files that define main(), docs/133). The ported functions: runtime/Makefile.
+# and files that define main()). The ported functions: runtime/Makefile.
 # Build outputs go outside the source tree (the repo root is shared by
 # parallel workstreams): BUILD defaults to $TMPDIR/game-build/lib.
 
@@ -25,7 +25,7 @@ CFLAGS ?= -O2 -Wall -Wextra -Wno-unused-parameter -Wno-unused-but-set-variable
 CFLAGS += $(CSTD) -ffp-contract=off -I$(ROOT) -I$(ROOT)/core
 
 # the library's sources: lib.mk (LIB_SRCS, tree-relative). The subsystem directories also hold the ported
-# functions (runtime/Makefile builds those into libgamecore_ported.a), so this is a list, not a glob (docs/133).
+# functions (runtime/Makefile builds those into libgamecore_ported.a), so this is a list, not a glob.
 include $(ROOT)/lib.mk
 SRCS   := $(addprefix $(ROOT)/,$(LIB_SRCS))
 OBJS   := $(patsubst $(ROOT)/%.c,$(BUILD)/obj/%.o,$(SRCS))

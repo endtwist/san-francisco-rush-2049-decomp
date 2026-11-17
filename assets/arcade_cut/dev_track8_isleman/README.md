@@ -2,7 +2,7 @@
 
 **Extra, non-original content.** In the TE executable this course loads only with debug switch
 11 on, which raises the track count to 8 and switches the loader to `/TRACKS/DEV/`
-(docs/091, "Reachability"). It is not part of the ROM-faithful rebuild and is not used by any
+(references/arcade-and-dreamcast-editions.md, "Reachability"). It is not part of the ROM-faithful rebuild and is not used by any
 gate.
 
 ## What it is

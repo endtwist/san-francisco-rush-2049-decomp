@@ -1,3 +1,3 @@
 # menuwav: title -> START -> main menu, then no input: menu music (song 6) only.
-# RDRAM dumps (M64DUMPS) are the start states of the native engine proof (docs/063 sec. 8).
+# RDRAM dumps (M64DUMPS) are the start states of the native engine proof.
 1800 1815 0 10

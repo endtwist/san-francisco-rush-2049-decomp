@@ -1,4 +1,4 @@
-/* tools/gate/mipsi_trace.c — DEVELOPMENT-ONLY analysis (docs/075): run one ROM
+/* tools/gate/mipsi_trace.c — DEVELOPMENT-ONLY analysis: run one ROM
  * function in the mipsi interpreter on a real RDRAM dump and log every data write
  * inside [LO, HI) with the writing PC, and every call (target, site). Used to find
  * which menu code writes the menu outputs (the code bytes come from the emulator

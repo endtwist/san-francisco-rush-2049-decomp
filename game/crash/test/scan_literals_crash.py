@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """scan_literals_crash.py — no ROM-derived literal tables or constants in game/crash
-(docs/056 sec. 9, docs/078): the checks of game/physics/test/scan_literals.py (float
+: the checks of game/physics/test/scan_literals.py (float
 literals must be lui-buildable, no literal tables, no packed constants), run over every
 .c/.h of game/crash (test/ excluded). Exit 1 on any finding."""
 import os, sys

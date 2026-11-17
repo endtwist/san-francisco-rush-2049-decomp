@@ -1,5 +1,5 @@
 #!/opt/homebrew/bin/python3.13
-"""Trajectory comparison for tools/xtrack/drive_cmp output (docs/094-xtrack-plan.md sec. 5).
+"""Trajectory comparison for tools/xtrack/drive_cmp output.
     drive_stats.py LOG [ref=real]
 For every variant vs the reference: per car, the position difference at chosen ticks, the
 first tick with |dpos| > 1 ft and > 10 ft, distance driven, minimum y (fell out?)."""

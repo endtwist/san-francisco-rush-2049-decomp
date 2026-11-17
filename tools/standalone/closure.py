@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/standalone/closure.py [RESDIR] — static closure of docs/074 sec. 2, from the
+"""tools/standalone/closure.py [RESDIR] — static closure of references/rom-and-resources.md the
 resources folder alone (no ROM): every cartridge request the game CAN make resolves to a
 manifest entry, including paths no scripted run reaches (venue loads, other languages).
 

@@ -1,4 +1,4 @@
-/* fe10_ptu.c: wrappers — batch 15 lane U, docs/110 */
+/* fe10_ptu.c: wrappers — batch 15 lane U,  */
 void kills_table_draw(void);
 R(ptu_kills, kills_table_draw(); return 0)
 void unlocks_msg_draw(void);

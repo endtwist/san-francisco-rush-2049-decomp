@@ -1,5 +1,5 @@
 # game/tests/oracle_world/test/cases_gate_harvest_b15g3d.txt — DESIGNED lines, batch 15 lane G3 (race / battle / input
-# V1/V2, docs/113). Real dumps / captures with deliberate argument / register / memory edits applied identically to
+# V1/V2). Real dumps / captures with deliberate argument / register / memory edits applied identically to
 # ROM and port; scratch structures at 0x80400000; words a wrong store would hit are poisoned (7F / 5A). Kept only
 # because the ROM runs them cleanly and the port agrees. The comment names the outcome or mutant each line aims at.
 # Gating (w2_evidence.sh globs test/cases_gate_harvest_*.txt).

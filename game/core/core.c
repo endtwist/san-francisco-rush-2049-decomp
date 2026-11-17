@@ -414,7 +414,7 @@ int gc_res_open(const char* dir)
     char line[1024];
     if (!fgets(line, sizeof line, f) || strncmp(line, "# rush2049-resources v2", 23) != 0) {
         fclose(f);
-        fprintf(stderr, "gamecore: %s is not a v2 resources manifest (a pre-docs/074 folder): "
+        fprintf(stderr, "gamecore: %s is not a v2 resources manifest (a pre-references/rom-and-resources.md folder): "
                         "rerun python3 tools/standalone/extract.py %s\n", p, dir);
         return -2;
     }

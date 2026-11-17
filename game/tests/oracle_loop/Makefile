@@ -56,7 +56,7 @@ $(BUILD)/rt/w2_oracle.o: $(ROOT)/rt/w2_oracle.c
 
 # production port sources of this batch (absolute paths), one per line:
 # read by tools/port/merge.py, which merges them into gamecore/ported's ONE
-# production registry (docs/071). Same set as the `lib` archive.
+# production registry. Same set as the `lib` archive.
 .PHONY: list-ports
 list-ports:
 	@for f in $(W2_SRCS); do echo "$(SRCDIR)/$$f"; done

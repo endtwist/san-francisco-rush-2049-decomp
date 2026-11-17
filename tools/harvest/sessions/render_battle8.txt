@@ -1,4 +1,4 @@
-# render shard (docs/080 sec 6): 2P BATTLE on BATTLE 8 (venue 13, locked on a fresh profile: unlocked by the CHEATS menu ALL TRACKS code, render_alltracks.inc, input only; SELECT TRACK D-Right x7).
+# render shard: 2P BATTLE on BATTLE 8 (venue 13, locked on a fresh profile: unlocked by the CHEATS menu ALL TRACKS code, render_alltracks.inc, input only; SELECT TRACK D-Right x7).
 # Both players drive + fire (Z); pad 0 wrecks in walls (battle explosion debris, effect type 5); pause, QUIT.
 #env M64COV_PADS=1:mem,1:mem,0:none,0:none
 @include render_alltracks.inc

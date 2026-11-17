@@ -1,4 +1,4 @@
-# batch 15 lane G2 (docs/112): generated lines (brgen / killgen): a real context + 1-2 recorded word edits applied to ROM and port; ROM ran clean, port agrees
+# batch 15 lane G2: generated lines (brgen / killgen): a real context + 1-2 recorded word edits applied to ROM and port; ROM ran clean, port agrees
 capture render_display_list ${ROOT}/game/frontend/fixtures/car.bin.gz 8009F058 1 0 args=s4,s1,s0,s3,s5 patch=b:80256F29:4  # b15g2 brgen read2: ROM outcome(s) 8009B104:f
 entry ui_frame_draw ${ROOT}/dumps/harvest10/core13f/core13f_bmfw/cap/Input_ProcessGameplayPad_4.bin.gz ${ROOT}/dumps/harvest10/core13f/core13f_bmfw/cap/Input_ProcessGameplayPad_4.regs patch=h:80383432:FFFF  # b15g2 brgen read2: ROM outcome(s) 800A0C24:t, 800A0C74:t, 800A0CA0:f, 800A0CC8:f
 capture ui_frame_draw ${M64CTL}/a2.bin 800F73FC 1 0 patch=h:80140618:80,b:8011EA33:38  # b15g2 brgen pair: ROM outcome(s) 800A0558:f, 800A0564:f, 800A0570:f
@@ -19,7 +19,7 @@ direct text_color_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_
 capture tex_dim_log2 ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800A04C4 1 3 regs=a0:21  # b15g2 killgen arg: kills ' >= ' -> ' > ' line 36
 capture visual_show_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800B0180 1 3 args=s0,a3 patch=h:80152A06:FFFF  # b15g2 killgen read2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 22
 capture visual_show_set ${M64CTL}/fr_1800.bin 800B0180 1 0 args=s0,a3 patch=h:801529BE:FFFF  # b15g2 killgen read2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 22
-# ---- designed (batch 15 lane G2, docs/112) ----
+# ---- designed (batch 15 lane G2) ----
 # ui_fade_apply (texture alpha set): byte 0x8011EACF == the argument so no store; the neighbours a mutant would read
 # (0x8011EAC9 for '+' -> '-', 0x8011EAD3 for '+3' -> '+7') differ, an alpha >= 0x80 (u8 vs s8), an argument > 0xFF
 # (u16 compare). DL pointer 0x80149438 -> 0x80700000 as coverage/2 variants.txt "dl_*" (the bare fixtures fault).

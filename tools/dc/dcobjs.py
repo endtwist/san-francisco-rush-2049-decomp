@@ -4,7 +4,7 @@ decompressed). Little-endian sibling of the N64 container (tools/census/objs.py)
 Container: u32 dir_offset, u32 n ; directory n x {char tag[4] (stored byte-reversed),
 u32 offset, u32 count}. Tags: IMAG (texel pool, +8), OBHD (object headers, 0x48 B),
 PLHD (palettes), TXHD (texture headers, 0x30 B), OBJS (strip command streams).
-See docs/069 for the field meanings."""
+See references/arcade-and-dreamcast-editions.md for the field meanings."""
 import struct
 
 def directory(d):

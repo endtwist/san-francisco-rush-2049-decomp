@@ -1,7 +1,7 @@
-# AnimateSpeed: fh killgen (final pass lane H, docs/117; killgen_w2 of docs/112)
+# AnimateSpeed: fh killgen (final pass lane H, references/hud-and-minimap.md; killgen_w2 of )
 entry AnimateSpeed ${ROOT}/dumps/harvest10/render/render_3p/cap/explosion_effect_0.bin.gz ${ROOT}/dumps/harvest10/render/render_3p/cap/explosion_effect_0.regs patch=w:8017A6B4:8021E900  # fh killgen read2: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 93
 entry AnimateSpeed ${ROOT}/dumps/harvest10/render/render_3p/cap/explosion_effect_0.bin.gz ${ROOT}/dumps/harvest10/render/render_3p/cap/explosion_effect_0.regs patch=w:8017A6B4:8021E9DF  # fh killgen read2: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 93
-# car_effects_update: fh killgen (final pass lane H, docs/117; killgen_w2 of docs/112)
+# car_effects_update: fh killgen (final pass lane H, references/hud-and-minimap.md; killgen_w2 of )
 capture car_effects_update ${M64CTL}/menu_dl_main.bin 800F8D9C 1 2 patch=h:8014B87C:2  # fh killgen read2: kills ' + ' -> ' - ' line 42
 capture car_effects_update ${M64CTL}/menu_dl_p1.bin 800F8D9C 1 2 patch=h:8014B87C:2  # fh killgen read2: kills ' + ' -> ' - ' line 42
 capture car_effects_update ${M64CTL}/test_d.bin 800F8D9C 1 0 patch=w:80152900:45850444  # fh killgen equal: kills ' + ' -> ' - ' line 47

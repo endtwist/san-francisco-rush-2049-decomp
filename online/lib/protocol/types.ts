@@ -1,5 +1,5 @@
 /**
- * Core types and constants of the peer protocol (docs/101 sec. 3, 6.5).
+ * Core types and constants of the peer protocol.
  *
  * Everything in lib/protocol is pure TypeScript with no Node, DOM or WebRTC dependency: time is passed in
  * as numbers, messages go in and out as Uint8Array, addresses are seat numbers. The web host maps seats to
@@ -10,14 +10,14 @@
 /** Wire protocol version. Byte 0 of every message. A peer drops messages of any other version. */
 export const PROTOCOL_VERSION = 1;
 
-/** The net input frame is the game's 60 Hz sim tick (docs/101 sec. 3.1). */
+/** The net input frame is the game's 60 Hz sim tick. */
 export const TICK_HZ = 60;
 export const TICK_MS = 1000 / TICK_HZ;
 
 /** Owner decision: 16 seats per room. Masks over seats are u16. */
 export const MAX_SEATS = 16;
 
-/** One PadState: 19 button bits plus stick x / y (docs/101 sec. 3.1). */
+/** One PadState: 19 button bits plus stick x / y. */
 export const BUTTON_BITS = 19;
 export const BUTTON_MASK = (1 << BUTTON_BITS) - 1;
 /** Stick range the host accepts. The N64 stick physically reaches about +-85; anything past this is forged. */
@@ -35,7 +35,7 @@ export const NEUTRAL_INPUT: PackedInput = 0;
 export type SeatKind = 'human' | 'ai' | 'parked' | 'empty';
 
 /** Timeline events. They are part of the canonical log and apply at the START of their tick on every peer. */
-export const EV_AI_TAKEOVER = 1; // seat: human -> drone (race / circuit, docs/101 sec. 3.5)
+export const EV_AI_TAKEOVER = 1; // seat: human -> drone (race / circuit, plans/online.md)
 export const EV_HUMAN_RETURN = 2; // seat: drone or parked -> human (reconnect)
 export const EV_PARK = 3; // seat: human -> parked, neutral input (battle / stunt drop; owner Q6 still open)
 export const EV_HOST_CHANGE = 4; // seat: the new timeline host (informational; makes migrations visible in the log)
@@ -57,7 +57,7 @@ export interface CanonTick {
   events: TimelineEvent[];
 }
 
-/** Tunables. Defaults follow docs/101 sec. 3.2 (input delay 2 ticks, rollback window ~10 ticks). */
+/** Tunables. Defaults follow plans/online.md (input delay 2 ticks, rollback window ~10 ticks). */
 export interface ProtocolConfig {
   /** Local input sampled at tick L is scheduled for tick L + inputDelay. */
   inputDelay: number;
@@ -65,7 +65,7 @@ export interface ProtocolConfig {
   maxLateTicks: number;
   /** A peer never predicts more than this many ticks past its last canonical tick (it stalls instead). */
   rollbackWindow: number;
-  /** Hash every N ticks (docs/101 sec. 3.6: 30). */
+  /** Hash every N ticks (plans/online.md: 30). */
   hashInterval: number;
   /** Peer -> host: resend this many most recent unconfirmed inputs in each packet. */
   inputRedundancy: number;
@@ -110,7 +110,7 @@ export interface MatchInfo {
   seatKinds: SeatKind[];
   /** The seat whose browser owns the timeline at tick 0. */
   hostSeat: number;
-  /** Fixed host-migration order: every human seat, starting with the host (docs/101 sec. 6.5). */
+  /** Fixed host-migration order: every human seat, starting with the host. */
   migrationOrder: number[];
   /** Race / circuit: a dropped human becomes a drone. Battle / stunt: the car parks. */
   aiTakeover: boolean;
@@ -129,7 +129,7 @@ export function unpackInput(p: PackedInput): { buttons: number; x: number; y: nu
   return { buttons, x: xb >= 128 ? xb - 256 : xb, y: yb >= 128 ? yb - 256 : yb };
 }
 
-/** Host-side anti-cheat range check (docs/101 sec. 6.5): unknown button bits or an impossible stick. */
+/** Host-side anti-cheat range check: unknown button bits or an impossible stick. */
 export function isValidInput(p: PackedInput): boolean {
   if (!Number.isInteger(p) || p < 0 || p >= 2 ** 40) return false;
   const { buttons, x, y } = unpackInput(p);

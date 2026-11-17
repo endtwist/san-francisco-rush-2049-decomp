@@ -1,4 +1,4 @@
-# gen_cases_fe10_fF.py — batch 15 final pass, lane F (docs/116): designed lines for the fe10 / ovl1 frontend rows
+# gen_cases_fe10_fF.py — batch 15 final pass, lane F: designed lines for the fe10 / ovl1 frontend rows
 # (exec'd last by gen_cases_fe10.py with its globals: case, d, out and the carfns2 / tracksetup helpers).
 # Every line is a real fixture / emulator dump with recorded pokes applied to both the ROM run and the port.
 
@@ -12,7 +12,7 @@ for flag in (0, 1, 2):
 
 # ---- 0x8039E444 fe_car_stats: the option bytes of neighbouring cars made distinct (table row / remainder), the
 # language byte's neighbour poked. (s6 is always 0: the only caller 0x8039EF08 calls it inside its player loop
-# only when the player count is 1, so the per-player strides are not exercised: docs/116.)
+# only when the player count is 1, so the per-player strides are not exercised: references/front-end-screens.md.)
 _OPT = (0x80111080, 0x80111230, 0x8011103C, 0x8011119C, 0x80110E78)
 for car in (2, 3):
     pk = [(F2_ROW, 4, 2), (F2_CAR, 1, car)]

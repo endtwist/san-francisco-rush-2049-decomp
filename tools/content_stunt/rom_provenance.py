@@ -99,7 +99,7 @@ def main():
         man = json.load(open(os.path.join(ROOT, 'tools', 'content', 'meshes', name + '_textures.json')))
         tex_hit = 0
         for k, e in man.items():
-            # docs/062: keys are per-tile hashes; 'src' = RDRAM source of the
+            # references/display-lists-and-textures.md: keys are per-tile hashes; 'src' = RDRAM source of the
             # TMEM load, 'tmem' = the tile's word offset in it
             nb = min(512, (e['tile_w'] * e['tile_h'] * e['bits'] + 7) // 8)
             ok = ram.rd(int(e['src'], 16) + 8 * e['tmem'], nb) in blob

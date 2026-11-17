@@ -1,5 +1,5 @@
 # game/tests/oracle/test/cases_gate_fO_designed.txt — DESIGNED lines, final pass lane O (objects, AI, render, track,
-# input, effects, camera, multiplayer, unattributed; docs/120). Real dumps with deliberate argument / register / memory
+# input, effects, camera, multiplayer, unattributed; ). Real dumps with deliberate argument / register / memory
 # edits applied identically to ROM (mipsi) and port; scratch structures at 0x80400000 (expansion RAM); words a wrong
 # store would hit are poisoned (5A5A5A5A). A ROM routine replaced by a small recorder (patch= of its first words) is
 # named in the comment. Kept only because the ROM runs them cleanly and the port agrees.

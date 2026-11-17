@@ -9,7 +9,7 @@
 # Verdicts: $B/report.tsv (merged); logs: $B/shard*.log. Also runs game/audio/test.sh (mixer
 # fixtures + mixer mutants) and the evidence pass over cases_designed.txt. Picked up by run_all.sh through a
 # game/tests/oracle_all.sh that runs gamecore/wave2/*/test.sh (run_all globs one level deep).
-GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)
@@ -17,21 +17,21 @@ GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 B="$GCB/wave2-musyx/test"
 mkdir -p "$B"
-JOBS_NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$JOBS_NCPU" -gt "$M" ] && JOBS_NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
+JOBS_NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$JOBS_NCPU" -gt "$M" ] && JOBS_NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), 
 JOBS=${W2_JOBS:-$JOBS_NCPU}
 echo "== build (musyx oracle) =="
 if ! make -s -C "$D" -j"$JOBS" BUILD="$B" oracle lib >"$B/build.log" 2>&1; then
   tail -30 "$B/build.log"; echo "FAIL wave2-musyx: build failed ($B/build.log)"; exit 1
 fi
 tail -2 "$B/build.log"
-# archived copies first (docs/056 sec. 9: tests prefer dumps/), /tmp as a fallback
+# archived copies first (: tests prefer dumps/), /tmp as a fallback
 M64CTL=${M64CTL:-$( [ -d "$ROOT/dumps/m64ctl" ] && echo "$ROOT/dumps/m64ctl" || echo /tmp/m64ctl)}
 W2CAP=${W2CAP:-$( [ -d "$ROOT/dumps/m64-w2-musyx/cap" ] && echo "$ROOT/dumps/m64-w2-musyx/cap" || echo /tmp/m64-w2-musyx/cap)}
 [ -d "$M64CTL" ] || echo "SKIP: $M64CTL missing — emulator-dump cases skipped, fixtures only"
 [ -d "$W2CAP" ] || echo "SKIP: $W2CAP missing — real function-entry captures skipped (tools/port2/musyx/emu/run_session.sh recreates them)"
 # all cases: parent captures + direct0 (cases.txt) and real function-entry captures (cases_entry.txt)
 # + cases_boot.txt (tools/port2/musyx/boot_cases.py): real power-on entries of the audio start-up
-#   path (w2cap captures archived in dumps/musyx/cap, docs/063 sec. 11)
+#   path (w2cap captures archived in dumps/musyx/cap, references/audio-musyx.md)
 cat "$D/cases.txt" "$D/cases_entry.txt" "$D/cases_boot.txt" > "$B/cases_all.txt"
 NREG=$(grep -c '^    &pp_info_' "$D/registry.c")
 echo "== oracle: $NREG musyx ports x every available real context ($JOBS shards) =="
@@ -62,23 +62,23 @@ awk -F'\t' -v nreg="$NREG" 'NR > 1 { v[$4]++; dp += $5; dt += $6; inv += $12 }
         nreg, v["PASS"] + v["XPASS"], v["FAIL"], v["KFAIL"], v["XPASS"], nreg - v["PASS"] - v["XPASS"] - v["FAIL"] - v["KFAIL"], nreg - (NR - 1);
         printf "differentials: %d pass, %d fail, %d invalid (REF faulted)\n", dp, dt - dp, inv }' "$B/report.tsv"
 grep -h 'case lines skipped' "$B"/shard*.log | awk '{s += $(NF-5)} END {if (s) print s " case lines skipped (dump missing)"}'
-# docs/059 evidence gate: the same ports + cases through the shared driver
+#  evidence gate: the same ports + cases through the shared driver
 # game/runtime/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
-echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
+echo "== evidence (shared oracle, ; VACUOUS is not counted as validated) =="
 # + cases_designed.txt (tools/port2/musyx/designed.py): patch= perturbations of real dumps for
 # the MusyX engine paths no capture reaches (SoundMacro VM + command handlers, sample-cache
 # list); only the shared driver implements patch=. + cases_boot.txt / cases_boot_designed.txt:
-# the start-up path and the sound-command thread sound_cmd_thread (inject=, docs/063 sec. 11)
-# + test/cases_designed_audio12.txt (docs/086): designed boundary / poison variants of real
+# the start-up path and the sound-command thread sound_cmd_thread (inject=, references/audio-musyx.md)
+# + test/cases_designed_audio12.txt: designed boundary / poison variants of real
 #   dumps and entry captures for the surviving mutants and VACUOUS functions
 #   + test/cases_designed_audio12_cc.txt (tools/port2/musyx/designed_audio12.py): controller states
-# + test/cases_designed_audio13.txt / cases_designed_audio13_v1.txt (docs/098, batch 13 lane D): designed states
+# + test/cases_designed_audio13.txt / cases_designed_audio13_v1.txt (references/audio-musyx.md, batch 13 lane D): designed states
 #   for the VACUOUS / V1 / V2 audio functions (emitters, streams, sequencer tracks, conversion arms ...)
-# + test/cases_designed_audio15_*.txt (docs/107, batch 15 lane A): designed states for the remaining audio functions
-# + test/cases_designed_audio16*.txt (docs/119, batch 16 lane A): ret=t1, logcall=, mmiolog=, recvpatch= states
+# + test/cases_designed_audio15_*.txt (references/audio-musyx.md, batch 15 lane A): designed states for the remaining audio functions
+# + test/cases_designed_audio16*.txt (references/audio-musyx.md, batch 16 lane A): ret=t1, logcall=, mmiolog=, recvpatch= states
 M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" musyx "$D" "$B" -- "$D/cases.txt" "$D/cases_entry.txt" "$D/cases_designed.txt" "$D/cases_boot.txt" "$D/cases_boot_designed.txt" "$D/test/cases_designed_audio12.txt" "$D/test/cases_designed_audio12_cc.txt" "$D/test/cases_designed_audio13.txt" "$D/test/cases_designed_audio13_v1.txt" "$D"/test/cases_designed_audio15_*.txt "$D"/test/cases_designed_audio16*.txt -- -a "$D/ipa_maps.txt" || rc=1
-# high-level mixer (docs/063): fixture checks + the mixer mutants (release decay constant,
+# high-level mixer: fixture checks + the mixer mutants (release decay constant,
 # multi-wrap loop modulo, sinc vs cubic at 48 kHz) that its test must kill; archived fixtures
 echo "== audio mixer (game/audio/test.sh: fixtures + 6 mixer mutants) =="
 if GC_BUILD_DIR="$GCB" sh "$ROOT/game/audio/test.sh" > "$B/audio_test.log" 2>&1; then

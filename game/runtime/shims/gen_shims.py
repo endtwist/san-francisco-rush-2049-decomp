@@ -2,7 +2,7 @@
 """game/runtime/shims/gen_shims.py — mechanically port the BYTE-MATCHED
 static-image library functions (libc / libm / libultra gu / a few libultra
 os helpers) that the production ported library calls, into
-game/runtime/shims/gen/<name>.c (docs/060).
+game/runtime/shims/gen/<name>.c.
 
 Same transform as wave 1 (tools/port/port.py, used as a library, UNMODIFIED)
 plus the wave-2 staging pre-pass (tools/port2/triage.py stage(): libc stubs,
@@ -97,7 +97,7 @@ def fix_34a0(text, d):
 def fix_inline_m2c(text, d):
     # m2c_types.h (nested include) declares OSViMode/OSSched as anonymous
     # typedef structs; port.py names anonymous tags only in the main file
-    # (tools/port2/TRIAGE.md upstream fix 3), so inline it at the top.
+    #, so inline it at the top.
     m = open(os.path.join(DECOMP, 'include/m2c_types.h')).read()
     pre = ''.join('#include "%s"\n' % h for h in ('types.h', 'PR/os.h', 'PR/os_ai.h', 'PR/os_cont.h',
                   'PR/os_message.h', 'PR/os_pfs.h', 'PR/os_pi.h', 'PR/os_thread.h', 'PR/os_time.h'))
@@ -114,7 +114,7 @@ def header(name, addr, src, note):
             ' *   ROM addr : 0x%08X   image: static (boot segment, 0x80000400)\n'
             ' *   source   : SFRush2049-decomp/%s (byte-matched: PROMOTED, full-ROM SHA-1 gate)\n'
             ' *   generator: %s + shims pre-pass\n'
-            ' * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */\n'
+            ' * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c. */\n'
             % (name, note, addr, src, P.GEN_VERSION))
 
 

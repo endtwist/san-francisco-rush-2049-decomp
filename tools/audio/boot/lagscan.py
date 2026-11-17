@@ -1,5 +1,5 @@
 """tools/audio/boot/lagscan.py A.wav B.wav START_A START_B — envelope lag of B against A per 2 s window
-(5 ms log-RMS envelopes, best lag within +-300 ms): a growing lag = a tempo difference (docs/063 sec. 14)."""
+(5 ms log-RMS envelopes, best lag within +-300 ms): a growing lag = a tempo difference."""
 import numpy as np, wave, sys
 def load(p):
     w=wave.open(p); x=np.frombuffer(w.readframes(w.getnframes()),dtype='<i2').astype(float)/32768; return x.reshape(-1,2).mean(1), w.getframerate()

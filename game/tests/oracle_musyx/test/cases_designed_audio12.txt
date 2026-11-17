@@ -1,4 +1,4 @@
-# game/tests/oracle_musyx/test/cases_designed_audio12.txt — batch 12 audio lane (docs/086).
+# game/tests/oracle_musyx/test/cases_designed_audio12.txt — batch 12 audio lane.
 # Designed variants on REAL dumps / real entry captures: each line perturbs the captured state
 # (patch= / poke= / regs=, applied to BOTH the ROM reference and the port; the perturbed bytes ARE
 # compared) so that an operation the captures never made observable is: a boundary value, a

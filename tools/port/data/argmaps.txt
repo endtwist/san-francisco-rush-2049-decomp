@@ -47,23 +47,23 @@ sound_update_channel args=t0
 audio_pitch_adjust args=s0
 obj_sound_start_a args=s0
 anim_path_reset args=a0,s3
-# integrate 2026-11-09 (docs/073 sec. 3): score / stunt helpers of race_stunt_frame
+# integrate 2026-11-09: score / stunt helpers of race_stunt_frame
 # 0x800C2BE0 (race_stunt_frame group), already in test/capture_maps.txt for
 # captures; here so the ROM fallback places them when a port calls them.
 stunt_award args=t1,a0,a1
 stunt_detect_wheelie args=s1
-# batch 15 lane F (docs/108): ghost_slot_bind (menu item activate) reads its handle / back / select flags from
+# batch 15 lane F: ghost_slot_bind (menu item activate) reads its handle / back / select flags from
 # s1 / s0 / s3 (callers 0x800CC194, 0x800CC824, 0x800F6F10 set them before the jal); menu_item_value_get's port calls it.
 ghost_slot_bind args=s1,s0,s3
-# batch 15 lane F (docs/108): pak_note_check_repair 0x800C7818 (menu item draw) takes the handle in fp and its flag in
+# batch 15 lane F: pak_note_check_repair 0x800C7818 (menu item draw) takes the handle in fp and its flag in
 # the caller's sp+4 (0x800CCF8C / 0x800CCFA0 in profile_load set fp and sw 4(sp) before the jal).
 pak_note_check_repair args=fp,sp+4
-# batch 15 lane F (docs/108): ghost_load_inflate 0x800CBE08 takes its handle in s1 (tools/port2/ui/argmaps.txt has it for the
+# batch 15 lane F: ghost_load_inflate 0x800CBE08 takes its handle in s1 (tools/port2/ui/argmaps.txt has it for the
 # captures; here so the ROM fallback places it when ghost_slot_bind's port calls it).
 ghost_load_inflate args=s1
 pak_ghost_entry_add args=s0
 pak_block_verify args=t0,t1,t2
-# batch 15 drafts (docs/104): ovl1 front-end helpers with implicit interfaces (ROM call sites: every jal sets them in
+# batch 15 drafts: ovl1 front-end helpers with implicit interfaces (ROM call sites: every jal sets them in
 # the delay slot / just before; checked on the circuit / RECORDS / pak captures). fe_cir_str_* (buffer[, player]):
 func_8039B908 args=s0,s1
 func_8039B988 args=s0,s2
@@ -73,7 +73,7 @@ func_8039BAE0 args=s0
 func_80398B40 args=s0
 func_803ACF5C args=s4
 func_803AC330 args=a0,f12
-# final pass lane H (docs/117): the pak flush 0x800A1F18 (handle in a2, mode in the caller's sp+4) and its two leaves
+# final pass lane H: the pak flush 0x800A1F18 (handle in a2, mode in the caller's sp+4) and its two leaves
 # 0x800A1C6C (a0 handle, a1 length out, t1 offset out, t2 address out) / 0x800A1DD4 (a0 handle, a1 address, a2 length,
 # t3 set): the fe10 hand ports (game/frontend/fe10_ptpak.c) call them through pp_call, the ROM fallback needs the maps
 pak_note_flush args=a2,sp+4

@@ -1,4 +1,4 @@
-# cleanup lane C2 (docs/123): designed lines (single-field edits of real captures, applied identically to ROM and port).
+# cleanup lane C2: designed lines (single-field edits of real captures, applied identically to ROM and port).
 # attract_or_transition: the three mode words 0x8015F738 / 0x80161380 cases; negative screen size 0x8002AFC0/C4 takes the signed-division fix-ups of the w/2, h/2, 3w/4 terms (layouts 0, 1, 2)
 entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:8015F738:1  # C2: mode word 0x8015F738 = 1
 entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:8015F738:2  # C2: mode word 0x8015F738 = 2

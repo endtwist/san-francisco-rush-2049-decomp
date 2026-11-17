@@ -1,4 +1,4 @@
-# final pass lane H (docs/117): killgen lines (wave 1; real contexts, one recorded word edit; ROM clean, port agrees, the named mutant disagrees)
+# final pass lane H: killgen lines (wave 1; real contexts, one recorded word edit; ROM clean, port agrees, the named mutant disagrees)
 entry hud_odometer_anim ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80106D94_5.bin.gz ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80106D94_5.regs patch=w:80152920:45A4FFFF  # fh killgen const: kills ' == ' -> ' != ' line 57
 capture hud_odometer_anim ${M64CTL}/ai_live.bin 800F733C 1 2 patch=w:80152920:4900E7FF  # fh killgen const: kills ' == ' -> ' != ' line 57
 direct AnimateTach ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_12_race.bin.gz 0x801460E0 patch=w:8014610C:1010111  # fh killgen read2: kills ' >= ' -> ' > ' line 24

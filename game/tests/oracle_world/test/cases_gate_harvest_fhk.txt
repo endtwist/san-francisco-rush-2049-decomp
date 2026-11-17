@@ -1,6 +1,6 @@
-# hud_laptime_box_anim: fh killgen (final pass lane H, docs/117; killgen_w2 of docs/112)
+# hud_laptime_box_anim: fh killgen (final pass lane H, references/hud-and-minimap.md; killgen_w2 of )
 entry hud_laptime_box_anim ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80108154_9.bin.gz ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80108154_9.regs patch=h:80146B84:DA  # fh killgen read2: kills ' < ' -> ' <= ' line 111
 entry hud_laptime_box_anim ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80108154_9.bin.gz ${ROOT}/dumps/harvest10/misc/ghost/cap/func_80108154_9.regs patch=b:80146B69:80,h:80151AD0:8001  # fh killgen pair: kills ' + ' -> ' - ' line 36
-# AnimateFlag: fh killgen (batch 15 lane G2, docs/112; .build/g2/killgen_w2.py, from docs/099)
+# AnimateFlag: fh killgen (batch 15 lane G2, ; .build/g2/killgen_w2.py, from )
 entry AnimateFlag ${ROOT}/dumps/harvest10/misc/misc_r2_practice/cap/func_80109F54_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_r2_practice/cap/func_80109F54_0.regs patch=h:80151CEC:1  # fh killgen read: kills ' + ' -> ' - ' line 105
 entry AnimateFlag ${ROOT}/dumps/harvest10/misc/misc_r2_practice/cap/func_80109F54_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_r2_practice/cap/func_80109F54_0.regs patch=h:80151CEC:FFFF  # fh killgen read: kills ' + ' -> ' - ' line 105

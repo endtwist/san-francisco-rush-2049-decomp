@@ -1,4 +1,4 @@
-# lane F final (docs/116): designed lines (real dumps / entry captures + recorded edits applied identically to the ROM run in mipsi and to the port; kept only where the ROM ran cleanly and the port agrees)
+# lane F final: designed lines (real dumps / entry captures + recorded edits applied identically to the ROM run in mipsi and to the port; kept only where the ROM ran cleanly and the port agrees)
 # audio_options_anim (4 option items at 0x801102B4, stride 64): enabled, the selected index 0x80110638 = 0 / 2 and the other items' angle +8 positive, so the unselected items' angle decrement (record i != 0) runs
 direct audio_options_anim ${ROOT}/game/frontend/fixtures/title.bin.gz poke=0x801105B4:4:1,0x80110638:4:0,0x801102FC:4:0x3F800000,0x8011033C:4:0x3F000000,0x8011037C:4:0x40000000  # fF designed
 direct audio_options_anim ${ROOT}/game/battle/fixtures/battle_start.bin.gz poke=0x801105B4:4:1,0x80110638:4:2,0x801102FC:4:0x3F800000,0x801102BC:4:0x3E800000,0x8011037C:4:0x40000000  # fF designed

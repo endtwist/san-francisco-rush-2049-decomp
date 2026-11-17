@@ -19,7 +19,7 @@ from choose import greedy
 HERE = os.path.dirname(os.path.abspath(__file__))
 FT = json.load(open(os.path.join(evalcases.ROOT, 'tools/port/data/functable.json')))
 BY_ADDR = {v['addr']: k for k, v in FT.items()}
-CG = json.load(open(os.path.join(evalcases.ROOT, 'tools/plan/port_proto/callgraph.json')))
+CG = json.load(open(os.path.join(evalcases.ROOT, 'tools/port/data/callgraph.json')))
 
 
 def opt(a, k, d):

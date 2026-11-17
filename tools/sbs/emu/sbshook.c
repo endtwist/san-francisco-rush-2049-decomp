@@ -1,8 +1,8 @@
-/* sbshook.c — side-by-side (sbs) hooks for a PRIVATE copy of harness/m64core-dbg (docs/081).
+/* sbshook.c — side-by-side (sbs) hooks for a PRIVATE copy of harness/m64core-dbg.
  * Compiled INTO the core by tools/sbs/emu/patch_sbs.py. DEVELOPMENT ONLY.
  *
  *  - sbs_hit(): called from DECLARE_JUMP of the interpreters on every taken jump (same hook
- *    point as the cov10 counter, docs/079). A JAL to the address set with sbs_set_call_cb()
+ *    point as the cov10 counter). A JAL to the address set with sbs_set_call_cb()
  *    calls the frontend's callback BEFORE the callee's first instruction (the game thread's
  *    `jal game_loop` 0x80002514 has a nop delay slot, so the callback sees the RDRAM exactly
  *    as the callee will).
@@ -60,7 +60,7 @@ static uint32_t rdw(struct r4300_core *r4300, uint32_t a)
 }
 
 static struct r4300_core *g_r4300;
-/* COUNT now and the COUNT of the next VI interrupt (where in the VI field the CPU is; docs/089 sec. 3) */
+/* COUNT now and the COUNT of the next VI interrupt (where in the VI field the CPU is; ) */
 __attribute__((visibility("default"))) void sbs_now(uint32_t *cnt, uint32_t *nvi)
 {
     *cnt = *nvi = 0;
@@ -84,7 +84,7 @@ void sbs_hit(struct r4300_core *r4300, uint32_t target, int is_call)
     else if (k < g_nst && sp < g_st_min[k] && (sp & 0xFF000000u) == 0x80000000u) g_st_min[k] = sp;
     for (int i = 0; i < g_nlog; i++)
         if (g_log_t[i] == target) {
-            uint32_t cnt, nvi; sbs_now(&cnt, &nvi);   /* where in the VI field (docs/089 sec. 3) */
+            uint32_t cnt, nvi; sbs_now(&cnt, &nvi);   /* where in the VI field */
             fprintf(g_clog, "C %08X %08X %08X %08X %08X sp=%08X ra=%08X s10=%08X s14=%08X thread=%08X vi=%u cnt=%u nvi=%u\n", target,
                     (uint32_t)r[4], (uint32_t)r[5], (uint32_t)r[6], (uint32_t)r[7], sp, (uint32_t)r[31],
                     rdw(r4300, sp + 0x10), rdw(r4300, sp + 0x14), thr, sbs_vi_count, cnt, nvi);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract animated-object paths (PTHD + PATH sections) straight from the ROM.
 
-Track resources are raw-DEFLATE streams in the cart ROM (docs/045 §4). Each
+Track resources are raw-DEFLATE streams in the cart ROM. Each
 inflates to a container whose tail is a section table of 12-byte entries
 (tag[4], u32 offset, u32 count|size): IMAG TXLD OBHD PLHD TXHD OBJS PATH PTHD.
 On load the game places the container at a base (Track 1: 0x80222200) and
@@ -82,7 +82,7 @@ def main():
     res = dict(meta=dict(source='ROM raw-deflate stream', rom_offset=off, rom_bytes=used,
                          inflated=len(buf), load_base=base,
                          sections={k: dict(off=v[0], n=v[1]) for k, v in secs.items()},
-                         units='ft, s, ft/s', key_layout='PathPt 0x44, docs/045'),
+                         units='ft, s, ft/s', key_layout='PathPt 0x44, references/tracks-and-roads.md'),
                paths=recs)
     if '--verify' in sys.argv:
         from rdram import Ram

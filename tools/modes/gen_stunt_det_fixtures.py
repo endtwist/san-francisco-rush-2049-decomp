@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Differential fixtures for the WHEELIE (0x800C2004) and ENDO (0x800C220C) detectors,
 running the ROM machine code in mipsemu (which itself is cross-checked against a live
-emulator capture, docs/048). usage: gen_stunt_det_fixtures.py <rdram_true.bin> <out.bin> [n] [seed]"""
+emulator capture, references/stunt-mode-and-ghosts.md). usage: gen_stunt_det_fixtures.py <rdram_true.bin> <out.bin> [n] [seed]"""
 import sys, random, struct, os
 sys.path.insert(0, os.path.dirname(__file__))
 from mipsemu import Mem, CPU, f2b

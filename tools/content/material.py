@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Per-draw material state for extracted meshes (docs/062 sec. 7).
+"""Per-draw material state for extracted meshes.
 
 The walker (dlwalk) snapshots rdp.RDPState.render_state() for every triangle:
 othermode H/L, combiner, geometry mode, prim/env/fog/blend colours, G_TEXTURE
@@ -27,7 +27,7 @@ Encodings (gbi.h F3DEX2 / RDP, N64 programming manual sec. 12-13):
 In 1-cycle mode the RDP runs blender cycle 0 only; in 2-cycle mode cycle 1 is
 the final (framebuffer) cycle and cycle 0 is the fog stage.
 
-Blend classification of the final cycle P*A + M*B (as docs/065 sec. 4.3; the
+Blend classification of the final cycle P*A + M*B (as references/display-lists-and-textures.md; the
 RDP only blends with memory when FORCE_BL is set or coverage wraps):
   FORCE_BL and M = MEM:  B = 1-A  -> 'alpha'   (src a, 1 - src a)
                          B = one or MEM alpha -> 'add' (src a, one)
@@ -36,7 +36,7 @@ RDP only blends with memory when FORCE_BL is set or coverage wraps):
 Alpha a = IN alpha (combiner) or SHADE alpha (blender A), recorded as
 blend.alpha. 'translucent' = blend in ('alpha', 'add').
 Cut-out: alpha compare threshold -> cutoff = blend-colour alpha / 255;
-ALPHA_CVG_SEL without FORCE_BL -> cutoff 0.5 (texture-edge cut-out, docs/065).
+ALPHA_CVG_SEL without FORCE_BL -> cutoff 0.5 (texture-edge cut-out, references/display-lists-and-textures.md).
 """
 
 CC_A = ['COMBINED', 'TEXEL0', 'TEXEL1', 'PRIMITIVE', 'SHADE', 'ENVIRONMENT', '1', 'NOISE'] + ['0'] * 8

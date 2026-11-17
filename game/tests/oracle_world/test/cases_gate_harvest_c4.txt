@@ -1,4 +1,4 @@
-# cleanup lane C4 (docs/125): designed lines (wave 2 world).
+# cleanup lane C4: designed lines (wave 2 world).
 # hud_finish_panel_anim (the race-end per-player result panels): every real entry capture with the game mode 0x8014A110 = 4 / 5 /
 # 6 (score / time / place lines), the per-player flag bytes 0x80144018[4] (mode 5: the time line), negative finish times
 # (the float->int fix-up arms), the team flag 0x80142760 with / without a player on the local team 0x80152734, the word

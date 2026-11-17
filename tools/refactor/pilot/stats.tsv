@@ -1,8 +1,0 @@
-file	lines_before	lines_after	chars_before	chars_after	chars_saved_pct
-gamecore/wave2/ui/overrides/func_800E7038.c	206	206	9611	8417	12.4
-gamecore/ported/gen/render/func_8008A46C.c	74	74	4423	3560	19.5
-gamecore/ported/gen/physics/physics_friction_apply.c	184	184	10754	9504	11.6
-gamecore/ported/gen/camera/viewport_scale.c	39	39	2394	2113	11.7
-gamecore/wave2/musyx/gen/audio_bus_mix.c	291	291	12754	10575	17.0
-gamecore/race/drone_catchup.c	289	289	12453	12257	1.5
-gamecore/ported/gen/game_loop/championship_standings.c	113	113	4763	4061	14.7

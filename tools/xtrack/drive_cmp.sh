@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/xtrack/drive_cmp.sh — build + run tools/xtrack/drive_cmp.c (docs/093-n64-road-format.md sec. 5).
+# tools/xtrack/drive_cmp.sh — build + run tools/xtrack/drive_cmp.c.
 #   tools/xtrack/drive_cmp.sh VENUE TICKS STEER variant...      (variant: real | path/to/road.bin)
 # Needs Rush2049-Mac/.gamecore/libgamecore_app.a (Rush2049-Mac/scripts/build_gamecore.sh);
 # it is copied to $GC_BUILD_DIR first so a concurrent rebuild cannot change it mid-run.

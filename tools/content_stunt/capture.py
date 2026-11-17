@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Race-resident RDRAM dumps + same-frame emulator screenshots for the stunt
-arenas and the obstacle course (docs/053), using the private emulator copy
+arenas and the obstacle course, using the private emulator copy
 in /tmp/m64-stunt (emu/build.sh).
 
-Route (docs/050 selection variables): savestate at SELECT TRACK (screen idx
+Route (references/tracks-and-roads.md selection variables): savestate at SELECT TRACK (screen idx
 0x15), poke the track index into its six mirrors, A -> SELECT CAR (0x3C),
 A -> race (0x66). Indices confirmed from the on-screen label after each poke
 (validation/labels.png): 14 STUNT 1, 15 STUNT 2, 16 STUNT 3, 17 STUNT 4,
@@ -52,7 +52,7 @@ def capture(idx, name, rice=False, snaps=(2.0, 4.0, 8.0), drive=0, mode=None, st
         if mode is not None:
             # STUNT 2-4 hang the game when started from SINGLE RACE (the
             # emulator stops advancing frames after A on SELECT CAR), like
-            # BATTLE 7/8 in docs/050. Enter the real mode instead: SELECT MODE
+            # BATTLE 7/8 in references/tracks-and-roads.md. Enter the real mode instead: SELECT MODE
             # activity row byte 0x803B4679 + 7*progress(=1) + item -> 1,
             # selection 0x803B469C = item (4 = STUNT, validation/modes.png).
             for attempt in range(4):      # the B press is sometimes eaten too

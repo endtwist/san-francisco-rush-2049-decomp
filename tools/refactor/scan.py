@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/refactor/scan.py -- RDRAM access inventory of a game tree, on libclang (docs/130 sec. 2).
+"""tools/refactor/scan.py -- RDRAM access inventory of a game tree, on libclang.
 
 Parses every production C source of the tree (rtree.prod_files, or --set all) with Homebrew LLVM's
 libclang and records, per function, every access to the RDRAM mirror:

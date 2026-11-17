@@ -1,5 +1,5 @@
 """DMnROAD (collision) files: same layout as the N64 road/collision resource
-(docs/044 sec. 1.2 tables), DC copies stored little-endian.
+(references/tracks-and-roads.md tables), DC copies stored little-endian.
 
   header 16 B: u16 0, u16 n_nodes, u16 n_polys, u16 n_verts, u16 n_segs(0 in arenas),
                u16 vidx_bytes, u32 polylist_bytes
@@ -86,7 +86,7 @@ def decode_vidx(b, p, n):
 
 def world_polys(r):
     """Polygons in world space: vertex 0 is world, the others are in the poly's
-    plane frame relative to vertex 0 (docs/044): world = v0 + M^T * local."""
+    plane frame relative to vertex 0: world = v0 + M^T * local."""
     out = []
     for pl in r['polys']:
         idx, seg = decode_vidx(r['vidx_bytes'], pl['vidx'], pl['nverts'])

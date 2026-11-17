@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F3DEX2 display-list interpreter for extraction + frame replay (docs/062).
+"""F3DEX2 display-list interpreter for extraction + frame replay.
 
 One interpreter for both jobs:
   * stream mode (object streams: track/arena objects, car parts): geometry +
@@ -13,7 +13,7 @@ emulated TMEM in rdp.RDPState (G_TEXTURE tile/level/on, tiles, loads, TLUT,
 combiner). G_DL push (DE00) is a real call (the game's texture programs are
 called this way and contain only RDP state); G_DL nopush (DE01) is a
 branch (stream mode: only forward within 64 KB, the skipped block is walked
-on a state copy and reported, docs/050 Finding on DE01 blocks).
+on a state copy and reported, references/tracks-and-roads.md Finding on DE01 blocks).
 """
 import rdp
 
@@ -275,7 +275,7 @@ def mul(a, b):
 
 def find_frame_starts(ram):
     """True starts of the frame display lists: the 'DA380007' projection load
-    (docs/050 Finding 11) preceded by the frame's RDP/RSP setup (segment
+    (references/tracks-and-roads.md Finding 11) preceded by the frame's RDP/RSP setup (segment
     DB06, init DL calls, color image, cycle type...). Walk back over
     non-zero commands to the zero padding in front of the list."""
     import re
@@ -295,7 +295,7 @@ def find_frame_starts(ram):
 
 
 def apply_uv(v, uvx):
-    """raw vertex UV (10.5 GBI) -> tile-relative 10.5 coordinate (docs/062 sec. 4)."""
+    """raw vertex UV (10.5 GBI) -> tile-relative 10.5 coordinate."""
     if uvx is None:
         return [v[3], v[4]]
     su, sv, ou, ov = uvx

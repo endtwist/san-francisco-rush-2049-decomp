@@ -1,4 +1,4 @@
-# render shard (docs/080 sec 6): 4P split screen HUD. Intended SINGLE RACE TRACK 4; MEASURED in the captures: venue 14 (STUNT 1) -- the 4P menu path lands on STUNT (kept: 4P HUD on an arena).
+# render shard: 4P split screen HUD. Intended SINGLE RACE TRACK 4; MEASURED in the captures: venue 14 (STUNT 1) -- the 4P menu path lands on STUNT (kept: 4P HUD on an arena).
 # pad 0 wrecks in a wall twice, pause walk, QUIT
 # batch 11: SINGLE RACE with 3 / 4 players is not offered by the shipped SELECT MODE (table 0x803B4679,
 # tools/coverage/sessions/_mp_race_enable.inc); runs before batch 11 (top-level <session>/cap) landed on

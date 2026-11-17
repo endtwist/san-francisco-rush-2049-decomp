@@ -1,4 +1,4 @@
-# render shard (docs/080 sec 6): one wall wreck for pad 0 (docs/078 sec 2 "wall": gas, then full right
+# render shard: one wall wreck for pad 0 (references/race-rules.md "wall": gas, then full right
 # stick -> head-on into the right wall), the wreck timer + explosion + respawn, then gas again
 hold 0 00000080
 wait 400

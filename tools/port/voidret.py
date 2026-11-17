@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""tools/port/voidret.py [DISPATCH.tsv] — ROM check of the void return class (docs/135).
+"""tools/port/voidret.py [DISPATCH.tsv] — ROM check of the void return class.
 
 A production port whose dispatch entry returns 'v' hands its callers 0 (PPRet zeroed). The ROM function
 may still return a value: the decomp typed it void, but the ROM leaves a callee's v0 (or its own) in v0
-and a ROM caller reads it. engine_rpm_calc 0x800AB70C was that case (docs/135; sign_extend_call 0x8008E398
-before it, docs/127 sec. 5): the car-select stat bars stored its v0 as an object handle, the port gave 0.
+and a ROM caller reads it. engine_rpm_calc 0x800AB70C was that case (references/race-rules.md; sign_extend_call 0x8008E398
+before it): the car-select stat bars stored its v0 as an object handle, the port gave 0.
 Neither function's own oracle compares a return it declares void, and the callers' oracles run every
 callee as ROM code (pp_prefer_ports = 0), so no per-function test sees it.
 

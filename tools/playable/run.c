@@ -1,4 +1,4 @@
-/* tools/playable/run.c — headless playable runner (docs/072).
+/* tools/playable/run.c — headless playable runner.
  *
  * Boots the decompiled game from its own spine (game/boot: power-on ->
  * boot thread -> idle / main / scheduler / loader / sim / game threads ->
@@ -9,14 +9,14 @@
  * usage: run [--resources DIR] [--fields N] [--script FILE] [--name NAME]
  *            [--report FILE] [--list-ports FILE] [--trace] [--verbose] [--stop-at-stub] [--dump-on-die FILE]
  *            [--dump-first STATE_HEX FILE] [--timeout SECONDS]
- *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: docs/101 mockups)
- *            [--ram-hash FILE] [--ram-dump-at FIELD PREFIX]   (G-ram, docs/129: per-field RDRAM + scratch hashes)
- *            [--online]   the ONLINE screens (NEW, not original behaviour; docs/103)
- *            [--unlock-all]   "Unlock all" (NEW, not original behaviour; docs/136): the app option RUSH_UNLOCK_ALL,
+ *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: plans/online.md mockups)
+ *            [--ram-hash FILE] [--ram-dump-at FIELD PREFIX]   (G-ram, : per-field RDRAM + scratch hashes)
+ *            [--online]   the ONLINE screens (NEW, not original behaviour; references/front-end-screens.md)
+ *            [--unlock-all]   "Unlock all" (NEW, not original behaviour; references/unlocks-and-cheats.md): the app option RUSH_UNLOCK_ALL,
  *                         same code (Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h); at the end a line
  *                         "UNLOCKALL name applied=.. recomputes=.."
- *            [--pak P:KIND[:FILE]]... [--pak-env] [--pak-dump P FILE]...   (controller accessories, docs/111)
- * Accessories (docs/111): without --pak / --pak-env every controller has none (status 0x02), as before.
+ *            [--pak P:KIND[:FILE]]... [--pak-env] [--pak-dump P FILE]...   (controller accessories, references/controller-pak-and-saves.md)
+ * Accessories: without --pak / --pak-env every controller has none (status 0x02), as before.
  *   --pak P:KIND[:FILE]  put an accessory into controller P (1..4) at power-on: none | mem (Controller
  *                        Pak; FILE = its 32 KB image, created blank when missing; no FILE: in memory) | rumble
  *   --pak-env            the session's "#env M64COV_PADS=c:kind,..." line (the emulator's pak setup) sets them
@@ -27,9 +27,9 @@
  *   FIELD BUTTONS_HEX [STICK_X STICK_Y] [HOLD] [PAD]   pad PAD (0..3, default 0 = pad 1) from FIELD on
  *        (HOLD = number of fields the buttons stay down, then released;
  *         default: until the next line)
- * Session scripts (batch 13, docs/095): a script whose first command line starts with a word is
+ * Session scripts (batch 13): a script whose first command line starts with a word is
  * run as a tools/coverage/sessions-style session, one step per VI field from the field of the first gfx
- * task on (the emulator's first frame callback, docs/115), frame-exact (docs/079 sec. 3.1):
+ * task on (the emulator's first frame callback, references/input-and-controls.md), frame-exact:
  *   wait N | press P HEX [HOLD GAP] | hold P HEX | release [P] | waitstate MASK [TIMEOUT] |
  *   waitw ADDR MASK VAL [TIMEOUT] | auto P SIGN [AHEAD] | phase NAME | quit | @include FILE
  * HEX is the mupen64plus pad word (low byte R L D U START Z B A, then C / triggers, X axis bits 16-23, Y
@@ -46,8 +46,8 @@
 #include <unistd.h>
 #include <signal.h>
 #include <math.h>
-#include "../sbs/sbs_runner.h"   /* --sbs-* side-by-side hooks (docs/081); inert without the flags */
-#include "../../Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h"   /* --unlock-all (docs/136) */
+#include "../sbs/sbs_runner.h"   /* --sbs-* side-by-side hooks; inert without the flags */
+#include "../../Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h"   /* --unlock-all */
 
 typedef struct { u32 field; u16 buttons; s8 x, y; u32 hold; int pad; } Step;
 static Step g_steps[4096];
@@ -61,7 +61,7 @@ static u32 g_gfx_seen;
 static u32 g_other[256]; static int g_nother;
 static const char *g_dump_on_die;   /* --dump-on-die FILE: the 8 MB mirror at the fault (big-endian) */
 static u32 g_first_own_field = 0xFFFFFFFFu, g_first_own_addr, g_frames_at_own;
-/* G-ram (docs/121 sec. 4, docs/129 sec. 4): --ram-hash FILE writes one line per VI field, at the start of the
+/* G-ram: --ram-hash FILE writes one line per VI field, at the start of the
  * retrace hook: "field rdram_hash scratch_hash" (64-bit, hex) of the 8 MB mirror and the scratch region (shadow
  * stacks); --ram-dump-at FIELD PREFIX writes PREFIX.rdram and PREFIX.scratch at that same point of that field */
 static FILE *g_ramhash; static const char *g_ramdump_prefix; static u32 g_ramdump_field = 0xFFFFFFFFu;
@@ -94,11 +94,11 @@ static void ram_gate(u32 field)
 static unsigned g_timeout;
 static int g_timeout_set, g_rep_fd = -1;
 static const char *g_dump_first; static u32 g_dump_state; static int g_dumped;   /* --dump-first STATE FILE */
-/* development / mockups (docs/101): --dump-at FIELD FILE writes the mirror at that field; --poke-at FIELD ADDR HEX
+/* development / mockups: --dump-at FIELD FILE writes the mirror at that field; --poke-at FIELD ADDR HEX
  * writes the bytes HEX at N64 address ADDR at that field (repeatable), so the game itself draws edited strings/menus */
 static const char *g_dump_at_file; static u32 g_dump_at_field;
 static struct { u32 field, addr; char hex[512]; } g_pokes[32]; static int g_npokes;
-/* controller accessories (docs/111) */
+/* controller accessories */
 static int g_pak_on, g_pak_env;
 static int g_pak_kind0[4]; static const char *g_pak_file[4]; static const char *g_pak_dump[4];
 static int pak_kind_of(const char *s)
@@ -120,7 +120,7 @@ static void load_other(const char *p)
 
 static void out(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 
-/* ---- session scripts (docs/095): the emulator session language of tools/coverage/emu/m64cov.c ---- */
+/* ---- session scripts: the emulator session language of tools/coverage/emu/m64cov.c ---- */
 static char *g_sl[8192]; static int g_nsl, g_spc, g_sess, g_squit;
 static u32 g_spad[4];                     /* mupen layout */
 static int g_wait_kind; static u32 g_wait_left, g_gap_after, g_wait_addr, g_wait_mask, g_wait_val, g_wait_to;
@@ -138,7 +138,7 @@ static void sess_load(const char *p, int depth)
             snprintf(path, sizeof path, "%.*s%s", sl ? (int)(sl - p + 1) : 0, p, fn);
             sess_load(path, depth + 1); continue;
         }
-        if (g_pak_env && !strncmp(q, "#env M64COV_PADS=", 17)) {   /* c:kind,... per controller (docs/111) */
+        if (g_pak_env && !strncmp(q, "#env M64COV_PADS=", 17)) {   /* c:kind,... per controller */
             char *e = q + 17;
             for (int port = 0; port < 4 && *e && *e != '\n'; port++) {
                 char *c = strchr(e, ':');
@@ -167,7 +167,7 @@ static int sess_is(const char *p)
 }
 static float s_rdf(u32 a) { return pp_ld_f32(a); }
 static void sess_autopilot(int p)
-{   /* the closed-loop autopilot of docs/066 / m64cov.c, reading the same RDRAM words */
+{   /* the closed-loop autopilot of references/race-rules.md / m64cov.c, reading the same RDRAM words */
     static float px[4][16], pz[4][16]; static int ph[4], stuck[4], rev[4];
     u32 rec = 0x80152818u + 0x3B8u * (u32)p;
     float x = s_rdf(rec + 8), z = s_rdf(rec + 0x10);
@@ -276,15 +276,15 @@ static int on_retrace(void *user, u32 field)
     /* the session clock starts with the first gfx task, as in the emulator frontends (m64cov / m64sbs: the
      * script steps in mupen's frame callback, which first fires when the first gfx task completed). Before
      * it the game thread has not run: 0x801174B4 still holds its static value 0xFFFFFFFF (osContInit's
-     * power-on wait, until ~field 22, docs/115), which would satisfy any `waitstate` at once */
+     * power-on wait, until ~field 22, references/input-and-controls.md), which would satisfy any `waitstate` at once */
     if (g_sess && !g_squit && boot_stats.gfx_tasks) {
         for (int p = 0; p < 4; p++) if (g_sauto[p] && (st & 0x400000u)) sess_autopilot(p);
         sess_step(field);
         if (g_squit) out("SESSION %s end field=%u state=0x%08X wait_timeouts=%d\n", g_name, field, st, g_wait_timeouts);
     }
-    if (g_dump_first && !g_dumped && boot_stats.gfx_tasks && (st & g_dump_state)) {   /* not the static 0xFFFFFFFF (docs/115) */
+    if (g_dump_first && !g_dumped && boot_stats.gfx_tasks && (st & g_dump_state)) {   /* not the static 0xFFFFFFFF */
         /* the mirror (big-endian, as the emulator dumps) at the first retrace whose state has a
-         * bit of STATE: the first race frame 0x200000 for the key-structure gate (docs/076) */
+         * bit of STATE: the first race frame 0x200000 for the key-structure gate */
         FILE *d = fopen(g_dump_first, "wb");
         if (!d || fwrite(gc_rdram, 1, GC_RDRAM_SIZE, d) != GC_RDRAM_SIZE) { fprintf(stderr, "run: cannot write %s\n", g_dump_first); _exit(2); }
         fclose(d);
@@ -338,7 +338,7 @@ static void on_abort(int sig)
 
 /* --timeout SECONDS (default $PLAYABLE_TIMEOUT, else 600; 0 = no limit): a wall-clock
  * limit, so a game-side endless loop (no retrace ever reaches on_retrace, e.g. battle's
- * pickup_respawn for(;;) at state 0x400000, docs/076 sec. 5) is reported as TIMEOUT
+ * pickup_respawn for(;;) at state 0x400000, references/front-end-screens.md) is reported as TIMEOUT
  * instead of hanging the --modes table. The SIGALRM handler is async-signal-safe: it
  * formats into a local buffer by hand and write(2)s it (no stdio, no malloc); the game
  * words it reports are plain loads from the mirror. */
@@ -443,7 +443,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--script") && i + 1 < argc) load_script(argv[++i]);
         else if (!strcmp(argv[i], "--name") && i + 1 < argc) g_name = argv[++i];
         else if (!strcmp(argv[i], "--report") && i + 1 < argc) report = argv[++i];
-        else if (!strcmp(argv[i], "--list-ports") && i + 1 < argc) list_ports = argv[++i];   /* docs/126 */
+        else if (!strcmp(argv[i], "--list-ports") && i + 1 < argc) list_ports = argv[++i];   /*  */
         else if (!strcmp(argv[i], "--trace")) g_trace = 1;
         else if (!strcmp(argv[i], "--verbose")) cfg.verbose = 1;
         else if (!strcmp(argv[i], "--stop-at-stub")) g_stop_at_stub = 1;
@@ -454,8 +454,8 @@ int main(int argc, char **argv)
             g_pokes[g_npokes].field = (u32)strtoul(argv[++i], 0, 0); g_pokes[g_npokes].addr = (u32)strtoul(argv[++i], 0, 16);
             snprintf(g_pokes[g_npokes].hex, sizeof g_pokes[g_npokes].hex, "%s", argv[++i]); g_npokes++;
         }
-        else if (!strcmp(argv[i], "--online")) boot_online_set(1);   /* the ONLINE screens (NEW, docs/103) */
-        else if (!strcmp(argv[i], "--unlock-all")) gcb_ua_on = 1;   /* "Unlock all" (NEW, docs/136) */
+        else if (!strcmp(argv[i], "--online")) boot_online_set(1);   /* the ONLINE screens (NEW, references/front-end-screens.md) */
+        else if (!strcmp(argv[i], "--unlock-all")) gcb_ua_on = 1;   /* "Unlock all" (NEW, references/unlocks-and-cheats.md) */
         else if (!strcmp(argv[i], "--dump-first") && i + 2 < argc) { g_dump_state = (u32)strtoul(argv[++i], 0, 16); g_dump_first = argv[++i]; }
         else if ((sbs_k = sbs_arg(argc, argv, i)) != 0) i += sbs_k;
         else if (!strcmp(argv[i], "--timeout") && i + 1 < argc) { g_timeout = (unsigned)strtoul(argv[++i], 0, 0); g_timeout_set = 1; }
@@ -495,7 +495,7 @@ int main(int argc, char **argv)
     if (g_timeout) alarm(g_timeout);   /* 0: no limit */
     {   /* the gfx-task busy-waits of ported code outside game_loop (race load
          * 0x800A5BB8, SELECT TRACK leave 0x8038B940) hand hardware time on
-         * through the boot kernel, as gcb.c does for the app (docs/076) */
+         * through the boot kernel, as gcb.c does for the app */
         extern void (*race_load_spin_hook)(void);
         race_load_spin_hook = boot_os_spin;
     }
@@ -507,7 +507,7 @@ int main(int argc, char **argv)
     int rc = boot_run(&cfg);
     if (rc != 0) { fprintf(stderr, "run: boot failed (%d)\n", rc); return 1; }
     poll_stubs(boot_os_field());
-    if (list_ports) {   /* shipped-port audit (docs/126): the dispatch table after the run (boot_install + anything registered later) */
+    if (list_ports) {   /* shipped-port audit: the dispatch table after the run (boot_install + anything registered later) */
         FILE *lf = fopen(list_ports, "w");
         if (!lf) { fprintf(stderr, "run: cannot write %s\n", list_ports); return 1; }
         int nr = boot_list_ports(lf);

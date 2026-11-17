@@ -1,4 +1,4 @@
-# render shard (docs/080 sec 6): 1P SINGLE RACE on TRACK 6 (venue 5, locked on a fresh profile: unlocked by the
+# render shard: 1P SINGLE RACE on TRACK 6 (venue 5, locked on a fresh profile: unlocked by the
 # CHEATS menu ALL TRACKS code, render_alltracks.inc, input only), SELECT TRACK D-Right x5; wall wrecks (explosion,
 # smoke, sparks, debris), autopilot laps, pause, QUIT
 #env M64COV_PADS=1:mem,0:none,0:none,0:none

@@ -1,4 +1,4 @@
-/* tools/port/bootcap.c — RDRAM captures + port reach of the BOOTED game (docs/059 sec. 14).
+/* tools/port/bootcap.c — RDRAM captures + port reach of the BOOTED game.
  *
  * Boots the decompiled game from its own spine exactly as tools/playable/run does
  * (same game/boot sources, same script format, same production library) and

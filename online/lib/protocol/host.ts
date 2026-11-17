@@ -1,5 +1,5 @@
 /**
- * The room host's input timeline (docs/101 sec. 3.2, 6.5). The host browser simulates only its own game like
+ * The room host's input timeline. The host browser simulates only its own game like
  * every peer; in addition it orders everyone's inputs per 60 Hz tick:
  *
  *  - tick T is finalised as soon as every connected human seat's input for T has arrived, or when the

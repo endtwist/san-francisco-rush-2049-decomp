@@ -16,7 +16,7 @@ COV = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(COV, '../../../../..'))
 P = os.path.join(ROOT, 'game/tests/oracle')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
-import layout   # noqa: E402  (docs/133)
+import layout   # noqa: E402
 
 
 def _ported(rel):

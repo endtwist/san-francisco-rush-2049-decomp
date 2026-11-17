@@ -1,4 +1,4 @@
-# core13f (batch 13 lane F, docs/100): BACKWARD track. 1P SINGLE RACE -> SELECT TRACK: LAPS 3 -> 1 (row 1, D-Left x2),
+# core13f (batch 13 lane F): BACKWARD track. 1P SINGLE RACE -> SELECT TRACK: LAPS 3 -> 1 (row 1, D-Left x2),
 # BACKWARD OFF -> ON (row 2, D-Right), default track/car; race on the autopilot with two wall wrecks (respawn), to the
 # finish, results, RACE AGAIN (second race in the same power-on), pause -> QUIT. Inputs only, no pokes.
 #env M64COV_PADS=1:mem,0:none,0:none,0:none

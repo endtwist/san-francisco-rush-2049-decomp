@@ -1,5 +1,5 @@
 #!/bin/sh
-# game/unlocks/test.sh — unlock system + cheats (docs/054).
+# game/unlocks/test.sh — unlock system + cheats.
 #  1. ROM differential oracle (test/oracle.c): decompiled C vs the original
 #     MIPS code (main + ovl1, from fixtures/base_carselect.gcfx.gz) run in the
 #     mipsi interpreter, whole-RDRAM byte compare + callee-sequence compare
@@ -9,9 +9,9 @@
 #     and the resulting cheat state must equal the emulator's RDRAM dumps
 #     (fixtures/emu_s0*.gcfx.gz).
 #  3. Static ROM checks (test/replay.c): gamecode/ovl1/strings inflated from
-#     the .z64; cheat-code table, labels, part names, gear table == docs/054.
+#     the .z64; cheat-code table, labels, part names, gear table == references/unlocks-and-cheats.md.
 # Exit 0 only if everything passes. Needs zlib. Runs from any cwd.
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 CC=${CC:-cc}

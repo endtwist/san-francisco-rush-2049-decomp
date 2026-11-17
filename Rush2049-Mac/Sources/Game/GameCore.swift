@@ -2,10 +2,10 @@ import Foundation
 import QuartzCore
 import GameCoreBridge
 
-// MARK: - gamecore session (docs/061)
+// MARK: - gamecore session
 //
 // The game runs on gamecore's 8 MB RDRAM mirror. A session starts from the
-// game's OWN code (docs/075): power-on boot from the resources folder, the
+// game's OWN code: power-on boot from the resources folder, the
 // game's title / main menu / players / SELECT MODE screens, the SELECT TRACK +
 // car-select outputs, then the game's own race load up to the first race frame
 // (gcb_standalone_start; no RAM snapshot, no ROM). Then every frame runs the
@@ -23,13 +23,13 @@ struct Venue {
 }
 
 /// The 19 venues in the game's own index order (0-5 tracks, 6-13 battle arenas,
-/// 14-17 stunt arenas, 18 obstacle course; docs/075 sec. 2).
+/// 14-17 stunt arenas, 18 obstacle course; references/rom-and-resources.md).
 let allVenues: [Venue] = (1...6).map { Venue(name: "TRACK \($0)", key: "track\($0)", index: $0 - 1, kind: .race) }
   + (1...8).map { Venue(name: "BATTLE \($0)", key: "battle\($0)", index: $0 + 5, kind: .battle) }
   + (1...4).map { Venue(name: "STUNT \($0)", key: "stunt\($0)", index: $0 + 13, kind: .stunt) }
   + [Venue(name: "OBSTACLE 1", key: "obstacle1", index: 18, kind: .obstacle)]
 
-/// The standalone start (docs/075): the request for a venue / the menus.
+/// The standalone start: the request for a venue / the menus.
 func standaloneRequest(venue: Int, car: Int) -> GcbStandaloneReq {
     var rq = GcbStandaloneReq(); gcb_standalone_venue(Int32(venue), Int32(car), &rq); return rq
 }
@@ -81,8 +81,8 @@ final class GameCore {
             : "[resources] data/MANIFEST.txt missing: run tools/playable/make_resources.py \(ResourceFolder.url.path)\n").utf8))
     }
 
-    /// Start a venue from the game's own code (docs/075): power-on boot, the
-    /// game's own menus driven by pad presses for this venue and car (docs/076
+    /// Start a venue from the game's own code: power-on boot, the
+    /// game's own menus driven by pad presses for this venue and car (references/front-end-screens.md
     /// sec. 10), the game's own race load; the session
     /// starts on the first race frame (pre-GO grid). car = the game's car index
     /// (0-12, the car-name table order).
@@ -96,7 +96,7 @@ final class GameCore {
             return fail("standalone start failed for \(v.name): \(gcbError(info))")
         }
         menuStateLoaded = false
-        // DEV-ONLY PROTOTYPE, not original (AppSettings.xtrack, docs/094): arcade TRACK8 road on TRACK 1
+        // DEV-ONLY PROTOTYPE, not original (AppSettings.xtrack, references/arcade-and-dreamcast-editions.md): arcade TRACK8 road on TRACK 1
         xtrackActive = false
         if AppSettings.xtrack != nil && v.key == "track1" {
             if gcb_xtrack_apply(AppSettings.xtrackRoad) == 0 { xtrackActive = true; aiEnabled = false }
@@ -110,7 +110,7 @@ final class GameCore {
         return true
     }
 
-    /// Menus: the game's own main menu (docs/075: power-on boot from the
+    /// Menus: the game's own main menu (references/rom-and-resources.md: power-on boot from the
     /// resources folder to the main menu, the menu song started by the game).
     /// From here the decompiled MusyX engine plays the music (gcb_audio_vi_tick
     /// per tick). Not a race: `loaded` stays false.
@@ -174,7 +174,7 @@ final class GameCore {
 func carName(_ i: Int) -> String { (0..<romCarNames.count).contains(i) ? romCarNames[i] : "CAR \(i)" }
 
 /// Car names = the game's own text, read at run time (nothing compiled in):
-/// the car-name pointer table at 0x80110D70 (-> strings 0x8011FA5C.., docs/050)
+/// the car-name pointer table at 0x80110D70 (-> strings 0x8011FA5C.., references/tracks-and-roads.md)
 /// in the game's initial data section (resources folder, gcb_resource_ram_read;
 /// no snapshot, the live mirror is not touched). The table ends where its
 /// entries stop pointing at strings of the image data (13 cars; the next word

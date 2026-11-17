@@ -1,5 +1,5 @@
 # fields 1100
-# key-structure gate run c02 (docs/076): the same menu choices as the emulator capture
+# key-structure gate run c02: the same menu choices as the emulator capture
 # dumps/load10/emu/v00.prog (SINGLE RACE, venue 0 = the SELECT TRACK default, car 2 = no D-right (the start cursor); the v00 note: two D-right
 # presses from the car-select start cursor, CAR_MOVES of tools/gate/emu/capture_load10.py), A.
 300 1000 0 0 6

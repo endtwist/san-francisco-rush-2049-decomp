@@ -1,7 +1,7 @@
 #!/bin/bash
 # Rush2049-Win/scripts/build_gamecore.sh — Windows twin of
 # Rush2049-Mac/scripts/build_gamecore.sh: ONE static library with all of
-# the game code that the Windows app links (docs/061 sec 2). Sources are compiled
+# the game code that the Windows app links. Sources are compiled
 # in place from ../game by game's own Makefiles (GNU make + llvm-mingw
 # clang); this script only merges the resulting archives.
 #

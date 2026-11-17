@@ -1,7 +1,7 @@
 import Cocoa
 import GameCoreBridge
 
-// MARK: - Label overlay (batch 12, docs/061 P9)
+// MARK: - Label overlay (batch 12,  P9)
 //
 // The game draws everything itself (its own start-up screens, menus, race HUD:
 // the live renderer draws its frames). The host only labels the frame: renderer,
@@ -18,7 +18,7 @@ struct UIState {
 class MenuOverlay: NSView {
     var ui = UIState()
     /// The labels are a developer aid (renderer stats, audio path, boot debug line), off by default
-    /// (docs/134 bug 2): RUSH_DEBUG_OVERLAY=1 starts with them on, F3 toggles them.
+    /// (references/input-and-controls.md bug 2): RUSH_DEBUG_OVERLAY=1 starts with them on, F3 toggles them.
     static var debugVisible = ProcessInfo.processInfo.environment["RUSH_DEBUG_OVERLAY"] == "1"
     static func toggleDebug() { debugVisible.toggle() }
 

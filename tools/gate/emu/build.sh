@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools/gate/emu/build.sh — build the snapfree emulator driver into $M64SF (default /tmp/m64-snapfree).
-# Development only (docs/075). Needs Homebrew mupen64plus 2.6.0 and a base config (/tmp/m64cfg3).
+# Development only. Needs Homebrew mupen64plus 2.6.0 and a base config (/tmp/m64cfg3).
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CTL="${M64SF:-/tmp/m64-snapfree}"

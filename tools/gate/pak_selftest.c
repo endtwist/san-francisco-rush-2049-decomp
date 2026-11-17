@@ -1,7 +1,7 @@
 /* tools/gate/pak_selftest.c — the Controller Pak / Rumble Pak library of the
  * host (game/boot/boot_pfs.c, libultra hand-ported from the ROM) against
  * the host accessory (boot_pak.c) through the PIF model of boot_os.c, called
- * through the dispatch table at the ROM addresses the game calls (docs/111).
+ * through the dispatch table at the ROM addresses the game calls.
  *
  *   pak_selftest WORKDIR      (exit 0 iff every check passed; WORKDIR gets the pak images)
  *

@@ -1,10 +1,10 @@
 {
- "_doc": "docs/083: hand-checked meaning of the top guard groups (key = conditions.json key or key prefix ending in '*'). cond_id groups several sites into one unscripted condition for the ranking.",
+ "_doc": "references/hidden-and-cut-content.md: hand-checked meaning of the top guard groups (key = conditions.json key or key prefix ending in '*'). cond_id groups several sites into one unscripted condition for the ranking.",
  "groups": {
   "game:0x800A5D34@0x800A5F3C": {
    "feature": "expansion_pak",
    "cond_id": "no Expansion Pak (4 MB boot)",
-   "condition": "audio re-init: voice_manager_start 0x800C8B8C is called again with other voice counts (8,8 instead of 16,16) by playgame_state_change 0x800CA7E0/0x800CAAAC when s8 0x80156994 (Expansion Pak flag, docs/054/077) == 0; already-initialised byte 0x8011EAA4 != 0 -> MusyX shutdown + re-init"
+   "condition": "audio re-init: voice_manager_start 0x800C8B8C is called again with other voice counts (8,8 instead of 16,16) by playgame_state_change 0x800CA7E0/0x800CAAAC when s8 0x80156994 (Expansion Pak flag, references/unlocks-and-cheats.md) == 0; already-initialised byte 0x8011EAA4 != 0 -> MusyX shutdown + re-init"
   },
   "game:0x800C8B8C@0x800C8BEC": {
    "feature": "expansion_pak",
@@ -19,7 +19,7 @@
   "game:0x800FD238@0x800FD3D0": {
    "feature": "pak_save",
    "cond_id": "hold START (A/START bit) at power-on -> game state 0x04000000",
-   "condition": "game state 0x04000000 (dispatcher input_aux_handler); set only by state-2 handler 0x8039A2A0 @0x8039A358 on its first pass when a controller's held word (0x80156978+4i) has bit 0 set (docs/042: A/START = bits 0-1)"
+   "condition": "game state 0x04000000 (dispatcher input_aux_handler); set only by state-2 handler 0x8039A2A0 @0x8039A358 on its first pass when a controller's held word (0x80156978+4i) has bit 0 set (references/front-end-screens.md: A/START = bits 0-1)"
   },
   "static:0x80023E9C@0x8002D964:*": {
    "feature": "music",
@@ -59,12 +59,12 @@
   "ovl1:0x80390418@0x803B9404:9": {
    "feature": "debug_menu",
    "cond_id": "hidden MAIN MENU item 9 EXIT GAME (enable-table byte 0x803B65ED = 0)",
-   "condition": "MAIN MENU switch case 9 = EXIT GAME, hidden by the build-constant enable table 0x803B65E4 (docs/055)"
+   "condition": "MAIN MENU switch case 9 = EXIT GAME, hidden by the build-constant enable table 0x803B65E4"
   },
   "table:0x80117530*": {
    "feature": "battle",
    "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
-   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 - other battle arenas / weapons"
   },
   "ovl1:0x8039BB80@*": {
    "feature": "unlocks",
@@ -99,52 +99,52 @@
   "game:0x80102F30@*": {
    "feature": "battle",
    "cond_id": "game mode 6 (BATTLE) path not taken in BATTLE 1 2P",
-   "condition": "switch on game mode 0x8014A110 case 6 (6 = battle, docs/047)"
+   "condition": "switch on game mode 0x8014A110 case 6 (6 = battle, references/battle-mode.md)"
   },
   "game:0x800F5EF8@*": {
    "feature": "obstacle",
-   "cond_id": "game mode 5 = OBSTACLE (verified, batch 12: docs/083 sec. 7.2)",
-   "condition": "switch on game mode 0x8014A110 (docs/042) case 5"
+   "cond_id": "game mode 5 = OBSTACLE (verified, batch 12: references/hidden-and-cut-content.md)",
+   "condition": "switch on game mode 0x8014A110 case 5"
   },
   "game:0x800D3B28@*": {
    "feature": "obstacle",
-   "cond_id": "game mode 5 = OBSTACLE (verified, batch 12: docs/083 sec. 7.2)",
-   "condition": "switch on game mode 0x8014A110 (docs/042) case 5"
+   "cond_id": "game mode 5 = OBSTACLE (verified, batch 12: references/hidden-and-cut-content.md)",
+   "condition": "switch on game mode 0x8014A110 case 5"
   },
   "table:label<-game:0x80094888*": {
    "feature": "battle",
    "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
-   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 - other battle arenas / weapons"
   },
   "table:far<-game:0x80094888*": {
    "feature": "battle",
    "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
-   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 - other battle arenas / weapons"
   },
   "table:0x80118BB8<-game:0x80094888": {
    "feature": "battle",
    "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
-   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 - other battle arenas / weapons"
   },
   "table:0x80118BBC<-game:0x80094888": {
    "feature": "battle",
    "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
-   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 - other battle arenas / weapons"
   },
   "table:0x801180D8<-game:0x80094888": {
    "feature": "battle",
    "cond_id": "object/weapon types never spawned (object descriptor table 0x80117530.., stride 0x30, init/update callbacks)",
-   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 (docs/047) - other battle arenas / weapons"
+   "condition": "descriptor-table callback of an object type no session spawned; entries include the contact-mine handler 0x8010C7F4 - other battle arenas / weapons"
   },
   "table:0x80112AB8+0x1C<-game:0x800D91A0": {
    "feature": "results_hiscore",
    "cond_id": "core state 0x400 handler 0x800D91A0 table entries (results/continue flow variants)",
-   "condition": "entry of a table used by the state-0x400 handler 0x800D91A0 (docs/042 core states); which index selects them not established"
+   "condition": "entry of a table used by the state-0x400 handler 0x800D91A0 (references/front-end-screens.md core states); which index selects them not established"
   },
   "table:0x80113614<-game:0x800D91A0": {
    "feature": "results_hiscore",
    "cond_id": "core state 0x400 handler 0x800D91A0 table entries (results/continue flow variants)",
-   "condition": "entry of a table used by the state-0x400 handler 0x800D91A0 (docs/042 core states); which index selects them not established"
+   "condition": "entry of a table used by the state-0x400 handler 0x800D91A0 (references/front-end-screens.md core states); which index selects them not established"
   }
  },
  "functions": {

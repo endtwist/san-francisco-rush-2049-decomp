@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Annotated MIPS disassembler for the debug-menu investigation (doc 055).
+"""Annotated MIPS disassembler for the debug-menu investigation.
 
 Image = de-swapped RDRAM dump (main segment) with ovl1 overlaid at 0x8038A400,
 ovl1 inflated straight from the ROM (raw deflate @ ROM 0xB5C534), so every

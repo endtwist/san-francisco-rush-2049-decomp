@@ -3,7 +3,7 @@
 
 usage: extract_cut.py [--out DIR]     (default: assets/cut)
 
-What is extracted (reachability evidence: docs/052-rom-census.md, tools/census/test.sh):
+What is extracted (reachability evidence: references/rom-and-resources.md, tools/census/test.sh):
   res069  results/records screen texture pack   - no code requests id 0x45
   res070-075  localized race-HUD word textures   - no code requests ids 0x46..0x4B
   res037 + res053  font 15 "AERO-PLAIN7KA64" atlas + metrics - no font-setter call yields 15

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""mutate_boot.py [--file SRC.c] [--max N] [--jobs J]   (docs/072)
+"""mutate_boot.py [--file SRC.c] [--max N] [--jobs J]
 
 Mutation check of the boot lane's hand ports against oracle_boot (same
-method as the race lane's game/race/test/mutate_hand.py, docs/064):
+method as the race lane's game/race/test/mutate_hand.py, references/car-physics.md):
 every mutant of SRC.c (one operator at one site, sites in the code body only,
 comments and the #define block excluded) is compiled into a private
 oracle_hand and run over CASES; killed = the oracle FAILs (or crashes /
@@ -11,7 +11,7 @@ EQUIVALENT and not counted. Prints the kill rate and every survivor.
 
 Only the bodies of the functions that have an oracle_boot target are
 mutated (FUNCS below); host endpoints and adapters are not under the
-oracle. The thread bodies are (batch 15, docs/106 sec. 4: stop=ADDR:N cases).
+oracle. The thread bodies are (batch 15, : stop=ADDR:N cases).
 Exit 1 if any file kills < 80%.
 
 Per-function run (batch 15): --funcs F1,F2 --targets T1 --file SRC mutates only those bodies and runs
@@ -49,7 +49,7 @@ FUNCS = {
     "audio_adapters.c": "audio_ai_set_next_buffer",
     "boot_inflate.c": "bi_word,bi_need,bi_huft_pool_init,bi_huft_alloc,bi_huft_build,bi_inflate_codes,bi_inflate_stored,bi_inflate_fixed,bi_inflate_dynamic,bi_inflate_block,bi_inflate_loop,bi_inflate_refill,bi_inflate_ram",
 }
-# sources outside game/boot (batch 13, docs/096 sec. 3): the production hand port at a boot-oracle address;
+# sources outside game/boot (batch 13): the production hand port at a boot-oracle address;
 # test/oracle_boot.c #includes it unless BOOT_ORACLE_NO_AUDIO is defined (set below while it is mutated)
 PATHS = {"audio_adapters.c": os.path.join(GC, "audio", "audio_adapters.c")}
 
@@ -97,7 +97,7 @@ def mutants(lines):
         # shadow-stack layout lines (PP_FRAME size, local out-slot offsets)
         # carry the marker /* frame */: the slots live in the scratch area,
         # which is not game memory, so moving them is not a behaviour
-        # change (docs/066 sec. 6). Such lines get no mutants.
+        # change. Such lines get no mutants.
         # shadow-stack mirroring (stores to the ROM frame slots, fp + N) and the
         # pp_call plumbing (the PPArg count after the label string) are not
         # game behaviour: no mutants there (as the race lane's /* frame */ lines)
@@ -127,11 +127,11 @@ def ranges(lines, funcs):
     """line index ranges [start, end) of each named top-level function body"""
     out = []
     for f in funcs:
-        # the definition, not a forward declaration (batch 13, docs/096 sec. 2: the prototypes of
+        # the definition, not a forward declaration (batch 13, : the prototypes of
         # boot_sched.c lines 40-44 used to make 5 scheduler bodies unmutated)
         st = next(i for i, l in enumerate(lines) if re.match(r"^\w[\w\s\*]*\b%s\(" % re.escape(f), l)
                   and not l.rstrip().endswith(";"))
-        # a one-line definition `void f(void) { ...; }` ends on its own line (batch 13, docs/096 sec. 2: the
+        # a one-line definition `void f(void) { ...; }` ends on its own line (batch 13, : the
         # next `}` line used to give bv_time_enable the bodies of bv_time_disable and bv_deadline_set)
         code0 = re.sub(r"/\*.*?\*/|//.*", "", lines[st]).rstrip()
         if code0.endswith("}") and code0.count("{") == code0.count("}") > 0:
@@ -213,7 +213,7 @@ def main():
     for f in files:
         cases = a.cases
         if os.path.basename(f) == "boot_inflate.c" and not a.file:
-            # the DEFLATE decoder's cases are generated at test time (gen_cases_inflate.py, docs/119): test.sh exports them
+            # the DEFLATE decoder's cases are generated at test time (gen_cases_inflate.py, references/audio-musyx.md): test.sh exports them
             cases = os.environ.get("BOOT_INFLATE_CASES")
             if not cases:
                 print("SKIP boot_inflate.c: BOOT_INFLATE_CASES not set (game/boot/test.sh generates them)")

@@ -117,7 +117,7 @@ def main(build, lvl, out=None):
                                    strips=len(strips), lod_dist=[l['dist'] for l in o['lods']]))
     meta = dict(track='DC_' + lvl, units='feet', coordinate_system='x east, y up (ft), z south; origin at track data (same frame as the N64 venues)',
                 texture_keys='DC namespace: first 8 bytes of SHA-256("R2049DCTEX1"+u16be w,h+RGBA8 texels); SHADE = untextured',
-                materials='DC strip headers (PVR mode word kept verbatim); not docs/062 RDP states',
+                materials='DC strip headers (PVR mode word kept verbatim); not references/display-lists-and-textures.md RDP states',
                 source='tools/dc/export_arena.py from dc-versions %s %s.ROM (extra content, not ROM-faithful)' % (build, lvl))
     used = {t['tex'] for t in tris}
     mesh, man = write_set(od, out, tris, mats, texs, used, meta, instances)
@@ -126,7 +126,7 @@ def main(build, lvl, out=None):
         write_set(od, out + '_sky', sky[0], sky[1], texs, {t['tex'] for t in sky[0]}, smeta, [dict(name='SKYSKY', position=[0, 0, 0], radius=0, triangles=len(sky[0]))])
     gtex = {t['key']: dict(w=t['w'], h=t['h'], rgba=t['rgba'].tobytes(), cms=0, cmt=0) for t in texs if t['key'] in used}
     glb.write_glb(os.path.join(od, out + '.glb'), tris, gtex, 0.3048, name=out)
-    # per-object models in object-local coordinates (docs/065 sec. 6 substitution naming)
+    # per-object models in object-local coordinates (references/display-lists-and-textures.md substitution naming)
     os.makedirs(os.path.join(od, 'models'), exist_ok=True)
     for o in objs:
         t2, _, _ = object_tris(d, o, texs)

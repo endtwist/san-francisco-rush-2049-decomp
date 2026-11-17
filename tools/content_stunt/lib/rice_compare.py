@@ -33,7 +33,7 @@ sessions without changing Rice's palette CRC (T4 holds two copies of TLUT
 Rice's RGBA dump came from the other one). Non-CI textures are always
 compared as RGBA.
 Dims must match exactly (Rice decodes through its own TMEM model), except
-for the docs/053 'crop' verdict (_crop_check): Rice filed the same RDRAM
+for the references/tracks-and-roads.md 'crop' verdict (_crop_check): Rice filed the same RDRAM
 bytes under larger power-of-two dims and our image is its top-left region.
 (tools/content_stunt copy; the crop path is not in tools/content.)
 """
@@ -256,7 +256,7 @@ def _p2(n):
 
 
 def _crop_check(self, tex, ram, fmt, size):
-    """docs/053: Rice files some textures under power-of-two dims larger than
+    """references/tracks-and-roads.md: Rice files some textures under power-of-two dims larger than
     the tile size the game sets (e.g. our CI8 64x24 -> Rice 64x32: Rice sizes
     the texture from the tile mask). Rice's CRC is then computed over w' x h'
     rows of the SAME RDRAM image, so recompute it for each larger power-of-two

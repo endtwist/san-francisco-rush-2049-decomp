@@ -3,7 +3,7 @@
 #
 # Each mutant is a one-line (or one-statement) break of a branch that the
 # emulator recordings never exercised (the cases an independent review showed
-# surviving with ALL PASS, docs/051), plus a few in the trigger / palette code
+# surviving with ALL PASS), plus a few in the trigger / palette code
 # that only the oracle reaches. For every mutant: copy the sources, apply the
 # substitution (must match exactly once), build, run test_oracle. The mutant
 # must be KILLED (oracle exits nonzero). The emulator-sequence tests are also

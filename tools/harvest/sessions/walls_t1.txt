@@ -1,4 +1,4 @@
-# harvest10 walls (docs/080 sec 6): 1P SINGLE RACE on the track 0 RIGHT presses from TRACK 1 on SELECT TRACK.
+# harvest10 walls: 1P SINGLE RACE on the track 0 RIGHT presses from TRACK 1 on SELECT TRACK.
 # Wall scrapes / track edges: alternate the autopilot (on the racing line) with steering AWAY from it
 # (auto gain +1: drives into the side walls), full-lock gas sweeps, reverse off walls; wings (Z) in the air.
 # Inputs only, no pokes.

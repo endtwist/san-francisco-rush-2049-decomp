@@ -1,7 +1,7 @@
 # TRACK8: unnamed San Francisco circuit (`STUNT_TRACK2`)
 
 **Extra, non-original content.** This course was never playable in a released arcade build
-through any normal setting (docs/091, "Reachability"). It is not part of the ROM-faithful
+through any normal setting (references/arcade-and-dreamcast-editions.md, "Reachability"). It is not part of the ROM-faithful
 rebuild and is not used by any gate.
 
 ## What it is
@@ -15,8 +15,8 @@ rebuild and is not used by any gate.
 - Lap: roaddat PATH nodes 14..219, closed 219 → 14, **21,247 ft (4.02 mi)**. Nodes 0..13 are a
   short separate segment on a spur. The spur leaves the loop's western side and runs about
   3,000 ft west to a large paved pad, visible at the left of `previews/track8_sf_top.png`. The
-  pad's purpose is unknown. (docs/091 calls this the "southern spur" because its plots were
-  mirrored; see docs/092 sec. 2.)
+  pad's purpose is unknown. (references/arcade-and-dreamcast-editions.md calls this the "southern spur" because its plots were
+  mirrored; see references/arcade-and-dreamcast-editions.md)
 - The art is San Francisco themed. It includes Golden Gate (`GG*`), `BAYBRIGE`, `COIT`,
   `EMBARC_01`, Presidio (`PRESID*`), Palace of Fine Arts (`POFA*`) and Marina textures, Victorian
   house sets (`HSETOP/HSEBOT`), "RUSH" banners, grandstands and a bay with hills.
@@ -50,8 +50,7 @@ from the CHD. `report.json` lists every md5.
 | `report.json` | counts, md5s, the per-texture format/clamp/alpha table, and the parse-coverage check |
 
 **Frame and units.** All glTF files use (X, Y, Z) = (east, up, south), right-handed, in **feet**,
-so a viewer that assumes metres shows everything 3.28× too large. The derivation is in docs/092
-sec. 2. The visual and collision files share one frame: road surfaces in the two files coincide
+so a viewer that assumes metres shows everything 3.28× too large. The derivation is in references/arcade-and-dreamcast-editions.md The visual and collision files share one frame: road surfaces in the two files coincide
 to within 0.01 ft.
 
 ## What is unfinished or missing (in the data, not in the extraction)
@@ -90,4 +89,4 @@ to within 0.01 ft.
 - **LOD switch distances** are stored as squared feet (for example 640,000 = 800 ft). They are
   kept in `report.json` and the mesh `extras`, not as a glTF LOD extension.
 - **dpath** is decoded only for its first MPATH run, and it is not this course's data anyway.
-- The checkpoint ↔ rushtherock match and the reachability analysis are from docs/091.
+- The checkpoint ↔ rushtherock match and the reachability analysis are from references/arcade-and-dreamcast-editions.md.

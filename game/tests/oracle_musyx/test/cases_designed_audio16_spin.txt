@@ -1,5 +1,5 @@
-# final pass lane A (docs/119 sec. 7): the busy waits of hw_dma_exit / hw_frame_callback_remove with the other thread
-# modelled by spin= (docs/118): the waited-on value is written at the N-th ROM read / the port's N-th pp_spin().
+# final pass lane A: the busy waits of hw_dma_exit / hw_frame_callback_remove with the other thread
+# modelled by spin=: the waited-on value is written at the N-th ROM read / the port's N-th pp_spin().
 direct hw_dma_exit ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=b:800382CC:1 spin=800382CC:1:1  # audio thread still running: wait, cleared after 1 polls
 direct hw_frame_callback_remove ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=h:80038292:3 spin=80038362:2:1  # counter 3: wait, counted down to 0 after 1 polls
 direct hw_dma_exit ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=b:800382CC:1 spin=800382CC:1:2  # audio thread still running: wait, cleared after 2 polls

@@ -1,22 +1,22 @@
-# game/runtime/Makefile — the production port library and the wave-1 validation builds (docs/058, docs/071,
-# docs/133: the subsystem layout; this was game/runtime/Makefile).
+# game/runtime/Makefile — the production port library and the wave-1 validation builds (,
+# : the subsystem layout; this was game/runtime/Makefile).
 #
-#   make            -> $(BUILD)/libgamecore_ported.a   THE PRODUCTION LIBRARY (docs/071):
+#   make            -> $(BUILD)/libgamecore_ported.a   THE PRODUCTION LIBRARY:
 #                      the merged registry (registry_prod.c, one entry per ROM address) and every port it
 #                      registers (ports.mk), the hand adapters (pp_hand_install() runs from pp_rt_init /
 #                      the first pp_call; hand_discovered.c) + the hand-port sources they need, host shims,
 #                      loud-stub fallback (no mipsi). Consumers also link core.c/os_shim.c + $(SHIM_DEPS).
 #   make regcheck   -> registry conflict check (tests/oracle/test/regcheck.c + tools/port/regcheck.py)
-#   make stubscan   -> $(BUILD)/stubscan: production stub inventory on real dumps (tests/oracle/STUBS.md)
+#   make stubscan   -> $(BUILD)/stubscan: production stub inventory on real dumps
 #   make oracle     -> $(BUILD)/oracle    VALIDATION: the wave-1 ports (tests/oracle/sources.mk) +
 #                      ROM-in-mipsi fallback + hand-port adapters + the differential oracle
 #   make survey     -> $(BUILD)/survey    context discovery tool (tools/port/discover.py)
 #   make prodcheck  -> links + runs a production smoke test (unported callee = loud stub)
-#   make shimcheck  -> production smoke test of the host shims (shims/, docs/060)
+#   make shimcheck  -> production smoke test of the host shims (shims/, references/boot-and-threads.md)
 #   make shimoracle -> $(BUILD)/shim_oracle: ROM-vs-shim differential (validation)
 #   make clean
 #
-# Build lists (checked in; docs/133: the tree no longer re-runs the porting-era generators tools/port and
+# Build lists (checked in; : the tree no longer re-runs the porting-era generators tools/port and
 # tools/port2, which stay with gamecore/):
 #   ports.mk           PP_PROD_SRCS: the production port sources, tree-relative (was tools/port/merge.py output)
 #   registry_prod.c    the production dispatch table (was tools/port/merge.py output); manifest.tsv, merge.log
@@ -28,7 +28,7 @@
 ROOT    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 GC      := $(patsubst %/,%,$(dir $(ROOT)))
 TESTS   := $(GC)/tests/oracle
-# this tree, for the repo tools run from here (regcheck.py; docs/129)
+# this tree, for the repo tools run from here (regcheck.py; )
 export GC_TREE := $(GC)
 TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
 GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/game-build)
@@ -50,14 +50,14 @@ PORT_SRCS := $(PP_GEN_SRCS) $(PP_OVR_SRCS) tests/oracle/registry.c runtime/pp_re
 PORT_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(PP_GEN_SRCS) $(PP_OVR_SRCS) tests/oracle/registry.c) $(BUILD)/obj/rt/pp_registry.o
 LIB       := $(BUILD)/libgamecore_ported.a
 
-# ---- the production registry and its ports (docs/071) -------------------------------------------------
+# ---- the production registry and its ports -------------------------------------------------
 # MERGE: the directory with the merged registry's manifest.tsv / merge.log (the suites and xcheck read them)
 MERGE     := $(ROOT)
 include $(ROOT)/ports.mk
 PROD_PORT_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(PP_PROD_SRCS))
 PROD_REG_OBJ   := $(BUILD)/obj/merge/registry_prod.o
 
-# ---- host shims (docs/060; owner: shims workstream) -----------------------
+# ---- host shims (references/boot-and-threads.md; owner: shims workstream) -----------------------
 # libc/libm/libultra callees of the ports: a shim table consulted by the
 # production pp_unported_call (shims/pp_shim_fallback.c) before the
 # unchanged loud stub, which is pp_fallback_stub.c compiled under the name
@@ -69,7 +69,7 @@ SHIM_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(SHIM_SRCS))
 SHIM_FALLBACK_OBJS := $(BUILD)/obj/shims/pp_shim_fallback.o $(BUILD)/obj/rt/pp_fallback_stub_inner.o
 SHIM_DEPS := $(BUILD)/host/physics/helpers.o $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/physics/pa_flag_reset.c $(GC)/physics/pa_input_smooth.c $(GC)/physics/pa_pre_sub.c $(GC)/physics/physics_host.c)
 
-# hand-port adapters (docs/059 sec. 12): every <subsystem>/<key>_adapters.c of HAND_ADAPTERS is compiled in
+# hand-port adapters: every <subsystem>/<key>_adapters.c of HAND_ADAPTERS is compiled in
 # and its hand_<key>_register() is called by pp_hand_install() through hand_discovered.c (same order as
 # HAND_KEYS); <subsystem>/<key>_adapters.mk (optional) adds the hand-port sources the adapters need:
 # HAND_SRCS += $(GC)/<dir>/<file>.c. A new lane: add it to HAND_ADAPTERS and to hand_discovered.c.
@@ -173,7 +173,7 @@ prodcheck: $(BUILD)/prodcheck
 $(BUILD)/prodcheck: $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
 	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lm
 
-# registry conflict check (docs/071 sec. 4): runtime table checks (regcheck.c)
+# registry conflict check: runtime table checks (regcheck.c)
 # + call-site signatures and IPA register maps (tools/port/regcheck.py)
 regcheck: $(BUILD)/regcheck
 	@$(BUILD)/regcheck -selftest 2>/dev/null || exit 1
@@ -183,13 +183,13 @@ regcheck: $(BUILD)/regcheck
 $(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
 	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lz -lm
 
-# production stub inventory (docs/071 sec. 6): tools/port/stubs.py runs it over
-# the real dumps and writes STUBS.md
+# production stub inventory: tools/port/stubs.py runs it over
+# the real dumps
 stubscan: $(BUILD)/stubscan
 $(BUILD)/stubscan: $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
 	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) -lz -lm
 
-# shims (docs/060): production smoke test (no mipsi) and ROM-vs-shim oracle
+# shims: production smoke test (no mipsi) and ROM-vs-shim oracle
 shimcheck: $(BUILD)/shimcheck
 	$(BUILD)/shimcheck
 $(BUILD)/shimcheck: $(ROOT)/shims/test_shims_prod.c $(ROOT)/shims/pp_shims.h $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)

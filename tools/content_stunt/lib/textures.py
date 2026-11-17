@@ -14,7 +14,7 @@ The decoder takes EVERYTHING from those commands (GBI semantics):
   odd-row dword swap                  <- LOADBLOCK dxt == 0 (no hardware
      interleave on load, so the cart data is stored pre-interleaved; this is
      the doc-029 "dxt==0 family"); dxt > 0 rows are plain.
-This replaces the v2f heuristics of doc 029 (nibble/byte histograms to guess
+This replaces the v2f heuristics of references/display-lists-and-textures.md (nibble/byte histograms to guess
 CI4 vs CI8, palette-less textures skipped) -- validated against Rice dumps by
 rice_compare.py.
 """
@@ -90,7 +90,7 @@ def _ia16(v):
 def decode(ram, addr, tlut=None, hw_dims=False):
     """Return dict(w,h,rgba,indices|None,palette|None,meta...).
 
-    hw_dims (docs/053): the RDP masks a wrapped/mirrored coordinate to
+    hw_dims: the RDP masks a wrapped/mirrored coordinate to
     2^mask texels and only CLAMPS at the tile size, so with cm & 2 == 0 and
     mask > 0 the texture the hardware shows is 2^mask wide/high, whatever F2
     says (stunt1 8022FD10: tile 8x32, masks 6, UVs 0..64 -> 64 columns on

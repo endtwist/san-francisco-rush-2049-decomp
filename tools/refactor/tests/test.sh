@@ -1,5 +1,5 @@
 #!/bin/sh
-# tools/refactor/tests/test.sh -- rush-rewrite tests (docs/131).
+# tools/refactor/tests/test.sh -- rush-rewrite tests.
 #   tests/test.sh            run
 #   tests/test.sh --update   rewrite the *.expected files from the current tool
 # Per case: golden output, idempotence (rewriting the output changes nothing),
@@ -57,7 +57,7 @@ for c in casts parens hexfloat stmtexpr macros rename; do
   elif cmp -s "$W/$c.a.o" "$W/$c.b.o"; then ok "$c: identical object"; else bad "$c: object differs"; fi
 done
 
-# chained renames (docs/132: __isnan / __isinf exchange names; a -> b -> c): one pass, simultaneous
+# chained renames (: __isnan / __isinf exchange names; a -> b -> c): one pass, simultaneous
 rw "$HERE/cases/swap.c" "$W/swap.out.c" --rename="$HERE/cases/swap.tsv" || bad "swap: tool failed"
 exp="$HERE/cases/swap.expected"
 if [ $UPDATE = 1 ]; then cp "$W/swap.out.c" "$exp"; fi

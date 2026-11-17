@@ -1,4 +1,4 @@
-# core12 shard (batch 12 core evidence lane, docs/088): built by dumps/core12/mkshard.py from gaps.tsv + a fresh evidence.tsv. Data only.
+# core12 shard (batch 12 core evidence lane): built by dumps/core12/mkshard.py from gaps.tsv + a fresh evidence.tsv. Data only.
 rank	cls	score	shard	part	name	addr	calls	feature	subsystem	contexts	br_cov	sessions	note
 2	V2	150.37	core12	wave1	pointer_compare_thunk	0x8009508C	3301778	frontend_menus	game_loop	42	100	race4p:759591,pakcreate:675090,race2p:634571,race3p:518741,paknone:113842,stunt4p:101252,options:95792,rumble:56769,cheats:55813,battle2p:48960,practice:48691,race1p:48075,circuit:46113,stunt:41131,ghost:36232,attract:21115	
 5	VACUOUS	135.23	core12	wave1	func_8010C02C	0x8010C02C	577192	title	unknown	11	62	circuit:123631,race1p:115055,race2p:102592,attract:61117,pakcreate:60601,race4p:39630,cheats:33752,race3p:14492,rumble:11897,practice:10393,battle2p:672,ghost:672,options:672,paknone:672,stunt:672,stunt4p:672	ROM wrote 0 compared bytes in all 43 differentials; return value constant

@@ -19,7 +19,7 @@ COV = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(COV, '../../../../..'))
 P = os.path.join(ROOT, 'game/tests/oracle')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
-import layout   # noqa: E402  (docs/133)
+import layout   # noqa: E402
 
 
 def _ported(rel):
@@ -105,7 +105,7 @@ def one(name, man, lc, port, rest, per, cases):
 
 
 def main():
-    sys.exit('mutate2.py is RETIRED (docs/059 sec. 10): it relinked the old oracle2 objects '
+    sys.exit('mutate2.py is RETIRED: it relinked the old oracle2 objects '
              '(registry2/mipsi2/oracle2.o), which no longer exist. Use tools/port/mutgate.py '
              '(game/tests/oracle/test.sh --mutation), which covers every gating case file incl. coverage/2.')
     a = sys.argv[1:]

@@ -1,4 +1,4 @@
-/* tools/gate/standalone_drive.c — DEVELOPMENT / validation tool (docs/075 sec. 5):
+/* tools/gate/standalone_drive.c — DEVELOPMENT / validation tool:
  * the app's venue start (gcb_standalone_start, same library + GameCoreBridge as the
  * app) then N ticks of gcb_step (input + race + AI, the app's flags) with A held
  * from tick --gas-from, printing every 2nd tick the game state 0x801174B4 and the

@@ -1,5 +1,5 @@
 # tools/gate/venue_diff_classes.txt — first-race-frame RDRAM differences between the game's own start
-# (gcb_standalone_start) and the emulator (docs/075 sec. 4, docs/077 sec. 4). "LO HI CLASS KIND":
+# (gcb_standalone_start) and the emulator. "LO HI CLASS KIND":
 #   window  BY CONSTRUCTION: the whole window is never comparable; every range inside gets CLASS
 #   hint    a state window: a range inside that no per-range rule of venue_diff.py attributes is
 #           reported as WINDOW?:CLASS (plausible, NOT verified per range; counted as open)

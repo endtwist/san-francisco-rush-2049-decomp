@@ -1,4 +1,4 @@
-# harvest misc round 2 (docs/080 sec. 6): cheats.txt again under a new name, so its captures do not
+# harvest misc round 2: cheats.txt again under a new name, so its captures do not
 # replace the round-1 captures that gating lines reference; guided by the round-1 eval WANT lists.
 #env M64COV_PADS=1:mem,0:none,0:none,0:none
 @include cheats.txt

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""tools/port2/musyx/designed_audio.py — designed perturbation cases (docs/056 sec. 9) for the
-audio-frame path the native run executes (docs/063 sec. 8), on REAL dumps; called by
+"""tools/port2/musyx/designed_audio.py — designed perturbation cases for the
+audio-frame path the native run executes, on REAL dumps; called by
 designed.py (same line format: `direct NAME DUMP [ARGS] patch=OPS  # target`).
 
   func_80013DEC  audio frame callback (sequencer, subframe loop, task hand-off)
@@ -14,7 +14,7 @@ designed.py (same line format: `direct NAME DUMP [ARGS] patch=OPS  # target`).
 
 Every frame case keeps the ROM machine code runnable in mipsi (no context switch, which mipsi
 cannot follow: eret): b:800382CD:0 (no task pending) skips func_800118C0's osYieldThread (host
-class h, docs/063 sec. 7); w:80038370:1 + w:80038368:8002C3D0 = the engine lock is free and no
+class h, references/audio-musyx.md); w:80038370:1 + w:80038368:8002C3D0 = the engine lock is free and no
 thread waits on it; the scheduler's interrupt queue, the DMA-list queue and the PI manager's
 command queue get no parked waiter either (each wake would be a context switch).
 """
@@ -292,7 +292,7 @@ def unlink_thread_ops(d, threads):
     (0x8002C3DC, linked through +0xC): the dump as if the threads had never been created, which
     is the state the ROM's first call meets at power-on. Without it osCreateThread re-initialises a
     thread still linked into a live list and the next __osEnqueueThread walks into NULL (the REF
-    faults of the first-call cases on every dump but race_t1, docs/063 sec. 11)."""
+    faults of the first-call cases on every dump but race_t1, references/audio-musyx.md)."""
     mem, ops = {}, []
     rw = lambda a: mem.get(a, _u32(d, a))
 
@@ -327,7 +327,7 @@ def voices_idle_ops(d):
 
 
 def boot_init_cases(D, d, lines):
-    """func_800A5D34(a0, a1, a2): audio start-up (docs/063 sec. 7 / 11).
+    """func_800A5D34(a0, a1, a2): audio start-up (references/audio-musyx.md / 11).
     Re-init path (0x8011EAA4 set) on the dump's REAL engine (0x8002C630 as the dump has it, 1 on
     every archived dump): func_80020274 (engine lock, stop, unlock), the func_800202C4 poll,
     func_800154A4 x 4 (pops of the resource stack 0x80038390, real count), engine re-start

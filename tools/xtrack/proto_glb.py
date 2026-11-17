@@ -2,7 +2,7 @@
 """DEV-ONLY (RUSH_XTRACK prototype, not original): pack assets/arcade_cut/track8_sf/track8_sf.gltf
 into one GLB for the app's GLB reader (RHLEModelLibrary.loadGLB), with the glTF -> N64 world
 frame change baked in as a root node matrix: glTF (east, up, south) -> N64 (east, up, north) =
-z mirror, feet both (docs/094-xtrack-plan phase 4, tools/xtrack/frames.py). Textures stay as
+z mirror, feet both (references/arcade-and-dreamcast-editions.md phase 4, tools/xtrack/frames.py). Textures stay as
 sibling files: a `textures` symlink is made next to the output.
     proto_glb.py [OUT.glb]      (default /tmp/xtrack-proto/track8_sf.glb)
 """

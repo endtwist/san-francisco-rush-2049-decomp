@@ -1,5 +1,5 @@
 /* cases4.c — batch 15 lane G: designed boundary states that kill the
- * surviving mutants of five V2 battle rows (docs/068 sec. 8):
+ * surviving mutants of five V2 battle rows:
  * 0x8010C7F4 contact mine, 0x8038A95C HUD release, 0x8038AA14 lock-on release,
  * 0x8038D498 sonic ring, 0x803908D0 battle init.
  * Rules as cases.c: real captures; every "edit:" is applied identically to

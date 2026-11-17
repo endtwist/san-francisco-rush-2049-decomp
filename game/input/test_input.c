@@ -177,7 +177,7 @@ int main(int argc, char** argv)
         cmp(&run, k, IN_A_REC, 4 * IN_REC_STRIDE, "PlayerRec[4]", f);
         if (gc_test_failures == b2) game_ok++;
         int b3 = gc_test_failures;
-        /* +0x724 is written by the engine model (doc 023), not by this path */
+        /* +0x724 is written by the engine model, not by this path */
         cmp(&run, k, IN_A_CARS + IN_CAR_STEER, 4, "car0 +0x720 steer", f);
         cmp(&run, k, IN_A_CARS + IN_CAR_BRAKE, 8, "car0 +0x728/+0x72C brake/gas", f);
         cmp(&run, k, IN_A_CARS + IN_CAR_731, 2, "car0 +0x731/+0x732", f);

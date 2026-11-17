@@ -73,7 +73,7 @@ bash ./scripts/build_gamecore.sh
 OPT="-O1 -g"
 [ "${1:-}" = "release" ] && OPT="-O2"
 GCW="$(winpath "$GC")"
-GCW_RT="$(winpath "$GC_RT")"   # ported/rt | runtime (tools/refactor/tree.sh; docs/133)
+GCW_RT="$(winpath "$GC_RT")"   # ported/rt | runtime (tools/refactor/tree.sh; )
 MAC="$(winpath "$ROOT/Rush2049-Mac/Sources")"
 mkdir -p $BD/obj
 CFLAGS_APP="$OPT -std=gnu11 -Wall -Wno-unused-function -I$SDL_INC -I$MAC/GameCoreBridge/include -I$ZW"

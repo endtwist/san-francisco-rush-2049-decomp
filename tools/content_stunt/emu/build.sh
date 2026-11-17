@@ -1,5 +1,5 @@
 #!/bin/bash
-# Private emulator copy for the stunt/obstacle extraction (docs/053).
+# Private emulator copy for the stunt/obstacle extraction.
 # Sources = tools/content/emu with the control dir moved to /tmp/m64-stunt.
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"

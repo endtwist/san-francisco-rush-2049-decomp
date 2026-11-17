@@ -1,4 +1,4 @@
-# tests/oracle_ui/sources.mk — the ui batch oracle's ports (tree-relative; docs/133). It was the wildcard
+# tests/oracle_ui/sources.mk — the ui batch oracle's ports (tree-relative; ). It was the wildcard
 # gen/*.c (the validated, production ports) and unvalidated/*.c (candidates; all of them were drafts of
 # functions production runs from a hand port, deleted in phase 1 step 1).
 UI_GEN_SRCS := \

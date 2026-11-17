@@ -1,5 +1,5 @@
 # jukebox: title -> START -> main menu -> D-down x3 (AUDIO) -> A -> D-down x2 (music row) -> D-right x13,
-# spaced 600 polls: each press selects the next song (docs/063 sec. 11; songs.txt / tasks.py show the order)
+# spaced 600 polls: each press selects the next song (references/audio-musyx.md; songs.txt / tasks.py show the order)
 1800 1815 0 10
 2400 2412 0 04
 2550 2562 0 04

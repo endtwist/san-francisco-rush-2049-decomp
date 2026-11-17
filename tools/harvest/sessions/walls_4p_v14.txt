@@ -1,4 +1,4 @@
-# harvest10 walls (docs/080 sec 6): 4 players, SELECT MODE A, SELECT TRACK one D-Right, A. MEASURED: this path reaches
+# harvest10 walls: 4 players, SELECT MODE A, SELECT TRACK one D-Right, A. MEASURED: this path reaches
 # venue 14 (s8 0x8014978C = 14, stunt arena 1) with 4 players, not TRACK 2: four autopilots with different look-ahead and
 #env M64COV_PADS=1:mem,1:mem,1:mem,1:mem
 waitstate 8 3000

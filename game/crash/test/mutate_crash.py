@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """mutate_crash.py CASES [--only t1,t2] [--per N] [--jobs J]
 
-Mutation check of the crash10 hand ports (docs/078): an adapted copy of
-game/physics/test/mutate_physai.py (docs/067, method of docs/064 / docs/059 sec. 4):
+Mutation check of the crash10 hand ports: an adapted copy of
+game/physics/test/mutate_physai.py (references/car-physics.md, method of references/car-physics.md / ):
 for each hand-port source, mutants = one operator at one site of the function body, at
 most --per (default 16) per function, stratified over the whole body (evenly spaced lines
 first; --per 100000 runs every site); identical
@@ -67,7 +67,7 @@ def mutants(lines, per):
     bylines = {}
     for s in sites:
         bylines.setdefault(s[0], []).append(s)
-    # stratified (docs/078 sec. 4): the lines are visited in an order that spreads any prefix
+    # stratified: the lines are visited in an order that spreads any prefix
     # evenly over the whole function body (evenly spaced strides, then the lines in between),
     # so a small --per sample is representative; --per 100000 = every site
     keys = sorted(bylines)
@@ -149,7 +149,7 @@ def main():
     # FRAME mutants: the line only shapes the hand port's own stack frame
     # (PP_FRAME size, a frame-local offset fp+N, a spill into the caller's
     # home slots pp_sp+0..0xF). The oracle compares RDRAM + the caller frames
-    # from sp+16 (docs/059 sec. 3), so such a mutant is observationally
+    # from sp+16, so such a mutant is observationally
     # equivalent by construction; it is run and reported, and counted
     # separately (never as killed).
     def frame_only(line):

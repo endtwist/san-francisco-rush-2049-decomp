@@ -1,6 +1,6 @@
 #!/bin/bash
 # Rush2049-Mac/scripts/build_gamecore.sh — builds ONE static library with all
-# of the game code that the app links (docs/061 sec 2). Sources are NOT copied into
+# of the game code that the app links. Sources are NOT copied into
 # the app: they are compiled in place from ../game by game's own
 # Makefiles; this script only merges the resulting archives.
 #
@@ -44,7 +44,7 @@ for pair in render:render/rdl_hud.c; do
 done
 make -s -C "$GC_PROD" -j$J lib >/dev/null 2>"$B/app/make_ported.log" || { cat "$B/app/make_ported.log"; exit 1; }
 
-# wave 2: since the merge pass (docs/071) the production libgamecore_ported.a
+# wave 2: since the merge pass the production libgamecore_ported.a
 # carries the ONE merged registry (wave 1 + every wave-2 batch's PASS set,
 # tools/port/merge.py; KFAIL/FAIL/UNTESTED rows left out there). The wave-2
 # archives are no longer linked separately.
@@ -52,8 +52,8 @@ make -s -C "$GC_PROD" -j$J lib >/dev/null 2>"$B/app/make_ported.log" || { cat "$
 X="$B/app/x"; rm -rf "$X"; mkdir -p "$X"
 ( cd "$X" && mkdir hand && cd hand && ar x "$B/lib/libgamecore.a" )
 ( cd "$X" && mkdir w1 && cd w1 && ar x "$B/ported/libgamecore_ported.a" )
-# hand-port adapter lanes (gamecore/ported/hand/*_adapters.c, docs/059 sec. 12).
-# Since the merge pass (docs/071) the production libgamecore_ported.a itself
+# hand-port adapter lanes (gamecore/ported/hand/*_adapters.c).
+# Since the merge pass the production libgamecore_ported.a itself
 # carries every discovered lane (hand_adapters.o, <key>_adapters.o,
 # hand_discovered.o) and the hand-port sources their .mk files list
 # (HAND_SRCS, e.g. race/branch.c, track/track_render.c). Adapter units also

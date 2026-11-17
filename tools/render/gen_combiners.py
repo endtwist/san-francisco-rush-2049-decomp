@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate one specialised Metal fragment function per colour-combiner key the
-game uses (docs/065 sec. 4.2) -> Rush2049-Mac/Sources/RenderHLE/RHLECombinersGen.swift
+game uses -> Rush2049-Mac/Sources/RenderHLE/RHLECombinersGen.swift
 
   gen_combiners.py KEYS.tsv [KEYS.tsv ...] [-o OUT.swift]
 

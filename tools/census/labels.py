@@ -1,6 +1,6 @@
 """Content labels for the 183 ROM resources + the static load sites that compute each id.
 Every label is backed by the decoded content (object/section names, string tables) and the
-load-site expression; see docs/052-rom-census.md."""
+load-site expression; see references/rom-and-resources.md."""
 
 LANG = ['english', 'spanish', 'italian', 'german', 'dutch', 'french']   # by string-table content
 FONTS = ['monaco9', 'quiver16', 'quiver12', 'quiver7', 'quiver20', 'hud_p16', 'hud_p12', 'hud_p7',

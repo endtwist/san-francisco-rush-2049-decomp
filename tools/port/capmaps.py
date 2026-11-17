@@ -15,7 +15,7 @@ import os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-P = os.path.join(ROOT, 'game/tests/oracle')      # the wave-1 oracle suite (ported/ before docs/133)
+P = os.path.join(ROOT, 'game/tests/oracle')      # the wave-1 oracle suite (ported/ before )
 
 
 def main():

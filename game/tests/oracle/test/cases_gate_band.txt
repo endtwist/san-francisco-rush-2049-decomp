@@ -1,9 +1,9 @@
-# docs/135: engine_rpm_calc 0x800AB70C returns the v0 of 0x8008E26C (the text-object handle the car-select stat bars
+# references/race-rules.md: engine_rpm_calc 0x800AB70C returns the v0 of 0x8008E26C (the text-object handle the car-select stat bars
 # store in 0x803B25C8, 0x8039E444 jal at 0x8039E5FC). The override (ported/overrides/engine_rpm_calc.c, registry ret
 # 'i') is compared on its return value. Designed direct calls with the stat bars' arguments (string, part matrix,
 # 15, -1, 0: a2 is an s16 shifted into the flags, a3 an s16 index, sp+16 the extra flag bits) on the car-select
 # fixture (header object 0x803B25C8 = -1, 60 object records in use: the ROM returns 0x3C). The generated port was
-# typed void (return 0), so the caller stored object 0 (docs/134 bug 2). The same lines with other flags / index.
+# typed void (return 0), so the caller stored object 0 (references/input-and-controls.md bug 2). The same lines with other flags / index.
 direct engine_rpm_calc ${ROOT}/game/frontend/fixtures/car.bin.gz 0x803B85CC 0x8011418C 15 0xFFFFFFFF 0  # header string, identity matrix, as the stat bars
 direct engine_rpm_calc ${ROOT}/game/frontend/fixtures/car.bin.gz 0x803B85CC 0x8011418C 15 0xFFFFFFFF 0x42000  # extra flag bits
 direct engine_rpm_calc ${ROOT}/game/frontend/fixtures/car.bin.gz 0x803B85CC 0x8011418C 0x10003 0xFFFFFFFF 0  # a2 s16 3 (upper half dropped)

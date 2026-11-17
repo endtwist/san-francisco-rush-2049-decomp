@@ -1,5 +1,5 @@
 # Perturbed real state: emulator dump coverage/1/fixtures/emu_run2_f0286.bin.gz (emu_scripts/run2_countdown.txt)
-# with the game-state word 0x801174B4 and next-state 0x801174B8 set to 0x00100000: race-start transition 0x100000 (passed through on an unrendered frame between loading 0x200000 and race 0x400000, docs/042).
+# with the game-state word 0x801174B4 and next-state 0x801174B8 set to 0x00100000: race-start transition 0x100000 (passed through on an unrendered frame between loading 0x200000 and race 0x400000, references/front-end-screens.md).
 # The race-state function 0x800FBF88 dispatches on these bits; the state is transient or
 # absent from every captured frame, so it is entered by setting it on a neighbouring frame.
 base ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0286.bin.gz

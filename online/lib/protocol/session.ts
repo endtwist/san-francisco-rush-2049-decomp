@@ -676,7 +676,7 @@ export class NetSession {
     return l;
   }
 
-  /** A seat we dropped is talking again: give it its car back (reconnect, docs/101 sec. 3.5). */
+  /** A seat we dropped is talking again: give it its car back (reconnect, plans/online.md). */
   private maybeReturn(seat: number) {
     const host = this.host;
     if (!host) return;

@@ -1,6 +1,6 @@
 #!/bin/sh
 # tools/audio/boot/build.sh — build bootaudio (the decompiled boot + the audio RSP stage through the
-# high-level mixer, docs/063 sec. 11) into $GC_BUILD_DIR/audio-boot/bootaudio.
+# high-level mixer, references/audio-musyx.md) into $GC_BUILD_DIR/audio-boot/bootaudio.
 set -eu
 H=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$H/../../.." && pwd)

@@ -1,5 +1,5 @@
 #!/bin/sh
-# tools/coverage/run_all.sh — cov10 whole-game reach map, end to end (docs/079 sec. 6).
+# tools/coverage/run_all.sh — cov10 whole-game reach map, end to end.
 #   sh tools/coverage/run_all.sh            report only (committed data; works from a clean checkout)
 #   sh tools/coverage/run_all.sh --capture  + build the private emulator, run every session, rebuild reach/*.tsv
 #   sh tools/coverage/run_all.sh --evidence + refresh data/evidence.tsv from tools/port/report.py ($GC_BUILD_DIR)
@@ -27,7 +27,7 @@ f = json.load(open(os.path.join(d, 'features.json')))['features']
 assert r['entered_total'] > 0 and r['gaps'], 'empty reach map'
 ids = {x['id'] for x in f}
 assert len(ids) == len(f), 'duplicate feature id'
-assert not r.get('dead_but_entered'), 'dead (docs/083 a/b/e) but entered: %s' % r['dead_but_entered']
+assert not r.get('dead_but_entered'), 'dead (references/hidden-and-cut-content.md a/b/e) but entered: %s' % r['dead_but_entered']
 dead = set(r['dead'])
 assert not [g for g in r['gaps'] if '%s:%s' % (g['image'], g['addr']) in dead], 'dead function in gaps'
 hw = r.get('hwonly_live', {'v3': 0, 'functions': 0})

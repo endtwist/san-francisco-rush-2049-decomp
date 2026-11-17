@@ -1,9 +1,9 @@
 /* game/crash/test/oracle_crash.c — ROM-vs-C differential oracle for the crash10
- * hand ports (docs/078): crash detection 0x800E0B20, wreck timer 0x800D138C, car effect
+ * hand ports: crash detection 0x800E0B20, wreck timer 0x800D138C, car effect
  * spawner 0x8008EA10 (the wreck explosion particles). An adapted copy of game/physics/test/oracle_physai.c
- * (docs/067 sec. 2, method of game/race/test/oracle_hand.c, docs/064): one memory
+ * (references/car-physics.md of game/race/test/oracle_hand.c, references/car-physics.md): one memory
  * (gc_rdram == mipsi_mem); state = an emulator RDRAM dump (dumps/crash10/states: polls of
- * the wreck captures, docs/078 sec. 2), optionally perturbed (poke=), optionally advanced
+ * the wreck captures, references/race-rules.md), optionally perturbed (poke=), optionally advanced
  * to a REAL call of the target (cap=PARENT[:K], preg= for IPA parents), post-capture
  * pokes (ppoke=, ppokef=); REF = the ROM function in mipsi, CAND = the C port with every
  * callee as ROM code (pp_prefer_ports = 0); compared: all 8 MB, the caller frames from

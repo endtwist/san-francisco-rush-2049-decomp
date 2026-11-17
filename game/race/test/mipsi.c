@@ -386,7 +386,7 @@ static void step(MipsCpu *c, uint32_t *npc_p, int *in_delay, uint32_t *delay_tar
         fault(c, "unimpl opcode 0x%02X at 0x%08X", op, pc);
     }
 
-    if (mipsi_cov && pc - mipsi_cov_lo < mipsi_cov_n) {      /* docs/066: ROM branch coverage */
+    if (mipsi_cov && pc - mipsi_cov_lo < mipsi_cov_n) {      /* references/race-rules.md: ROM branch coverage */
         uint8_t *cb = &mipsi_cov[(pc - mipsi_cov_lo) >> 2];
         *cb |= 1;
         if (branch) *cb |= taken ? 2 : 4;

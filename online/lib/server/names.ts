@@ -1,5 +1,5 @@
 /**
- * Names (players and rooms). No free text anywhere online (docs/101 sec. 6.5): names use only what the
+ * Names (players and rooms). No free text anywhere online: names use only what the
  * game's ROM font and name entry can show - A-Z, 0-9, space and . - ! ? - and pass a small blocklist.
  * Lower case input is upper-cased (the game has no lower case); anything else is rejected, not stripped,
  * so what the player typed is what everyone sees.

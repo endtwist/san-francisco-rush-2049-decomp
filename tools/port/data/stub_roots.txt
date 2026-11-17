@@ -1,4 +1,4 @@
-# Roots of the production stub inventory (game/tests/oracle/test/stubscan.c, docs/071 sec. 6).
+# Roots of the production stub inventory (game/tests/oracle/test/stubscan.c).
 # ADDR SIG NAME [ARG...]  -- run in this order, every frame, on every dump.
 # 0x800FD464 is the game's main loop (game_loop, entered from the game thread
 # 0x800024FC): UNPORTED, so it is the first stub; the rest are the per-frame

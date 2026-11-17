@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/port/mut_hand_x.py — mutation of a HAND port through the wave-1 oracle's -x cross-check
-(core lane, batch 12, docs/088 sec. 4; moved from dumps/core12/ by the batch 12 audit). tools/port/mutgate.py
+(core lane, batch 12, ; moved from dumps/core12/ by the batch 12 audit). tools/port/mutgate.py
 only mutates generated / override ports; the 10 race.c hand ports that run in production at the addresses of
 attribution.tsv had agreement (-x) but no mutation of the hand code.
 
@@ -8,7 +8,7 @@ attribution.tsv had agreement (-x) but no mutation of the hand code.
      NAME   the shadowed registry port (its gating cases in $GCB/ported/cases_all.txt are the inputs)
      SRC    the hand-port source compiled into the oracle as a HOST object (e.g. game/race/race.c)
      CFUNC  the C function whose body is mutated (e.g. race_road_next)
-  mut_hand_x.py --all                the 10 race.c hand ports of docs/088 sec. 4 (SPECS below; race_road_length
+  mut_hand_x.py --all                the 10 race.c hand ports of  (SPECS below; race_road_length
                                      once on the real cases and once with the designed wrap-around lines)
   mut_hand_x.py --import DIR         (re)write the summary rows from result JSONs in DIR (batch 12: the lane's
                                      dumps/core12/mut_hand/*.json)
@@ -27,23 +27,23 @@ import glob, hashlib, json, os, re, subprocess, sys, time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
 TSV = os.path.join(ROOT, 'tools/port/data/mutation/hand_x.tsv')
 COLS = ['name', 'variant', 'src', 'cfunc', 'body_sha256', 'cases', 'sites', 'mutants', 'killed', 'equivalent', 'rate', 'survivors', 'measured']
-# docs/088 sec. 4: shadowed registry port -> running race.c hand port
+# : shadowed registry port -> running race.c hand port
 SPECS = [('vec3_length', 'vec3_length'), ('vec3_normalize_safe', 'vec3_normalize_safe'), ('race_split_time', 'race_split_time'),
          ('race_road_length', 'race_road_length'), ('race_car_tracked', 'race_car_tracked'), ('race_road_next', 'race_road_next'),
          ('race_record_init', 'race_record_init'), ('race_lap_time_record', 'race_lap_time_record'), ('race_car_snapshot', 'race_car_snapshot'),
          ('race_check_checkpoints', 'race_check_checkpoints')]
 DESIGNED = {'race_road_length': 'game/tests/oracle/test/cases_gate_core12.txt'}   # race_road_length wrap-around lines
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
-import layout   # noqa: E402  (docs/133: where a porting-era path of ported/ lives in game/)
+import layout   # noqa: E402  (: where a porting-era path of ported/ lives in game/)
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')
 
 
 def PP(rel):
-    """game/ path of a porting-era path relative to ported/ (tools/refactor/layout_map.tsv)"""
+    """game/ path of a porting-era path relative to ported/ (tools/refactor/layout.py)"""
     return layout.path(GCT, 'ported/' + rel)
 
 
-P = os.path.join(GCT, 'tests/oracle')      # the wave-1 oracle suite (ported/ before docs/133)
+P = os.path.join(GCT, 'tests/oracle')      # the wave-1 oracle suite (ported/ before )
 RT = os.path.join(GCT, 'runtime')
 GCB = os.environ.get('GC_BUILD_DIR', '/tmp/game-build').rstrip('/')
 B = os.path.join(GCB, 'ported')
@@ -106,7 +106,7 @@ def write_row(res, variant, sha, when):
     os.makedirs(os.path.dirname(TSV), exist_ok=True)
     with open(TSV + '.tmp', 'w') as f:
         f.write('# tools/port/mut_hand_x.py: mutation of the hand ports that run in production, through the wave-1 oracle -x\n'
-                '# (docs/088 sec. 4). ALL sites of CFUNC (not only executed lines): the rate is a lower bound. One row per\n'
+                '#. ALL sites of CFUNC (not only executed lines): the rate is a lower bound. One row per\n'
                 '# (name, variant); variant real = the gating cases of cases_all.txt, extra:<file> = plus that case file.\n')
         f.write('\t'.join(COLS) + '\n')
         for k in sorted(rows):

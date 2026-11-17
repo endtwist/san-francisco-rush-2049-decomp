@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Export a stunt arena / the obstacle course from a race-resident RDRAM dump
-into the docs/050 app + asset formats (docs/053).
+into the references/tracks-and-roads.md app + asset formats.
 
 usage: export.py <rdram.bin> <ROM_ID> <name> [--rice <texture_dump dir>]...
   ROM_ID: STUNT1..STUNT4 | OBSTACLE1 (placement-table header name)
@@ -13,15 +13,15 @@ Writes (only paths owned by this task):
   assets/tracks/<name>/{<name>.glb, <name>_textures.json, <name>_branch_skipped.json,
                         textures/<name>_tex_<KEY>.png, report.json}
 Untextured shade-only geometry (combiner reads no texel / G_TEXTURE off,
-docs/062) is kept with tex = "SHADE": a key with no manifest entry, which the
+references/display-lists-and-textures.md) is kept with tex = "SHADE": a key with no manifest entry, which the
 app loads as a texture-less group (vertex colour only) and the GLB as an
-untextured material. Since docs/062 the pipeline is tools/content's
+untextured material. Since references/display-lists-and-textures.md the pipeline is tools/content's
 (dlwalk + rdp TMEM model); lib/ is kept only for the legacy unit tests.
 """
 import json, os, sys
 from collections import Counter
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'content'))     # docs/062: one shared pipeline
+sys.path.insert(0, os.path.join(HERE, '..', 'content'))     # references/display-lists-and-textures.md: one shared pipeline
 from rdram import RDRAM
 import track_mesh, texexport, glb
 
@@ -43,7 +43,7 @@ def export(dump, track_id, name, rice_dirs=None, assets=None, app=True):
     obs, props_map, odumps = observe.cached_observations(name, track_id, dump)
     ctx = track_mesh.context(ram, track_id)
     mesh, rep, skipped, textures = track_mesh.build(ram, LABEL[name], track_id, observations=obs, ctx=ctx)
-    mesh['meta']['coordinate_system'] = 'x east, y up (ft), z north (left-handed as stored; docs/050 Finding 6)'
+    mesh['meta']['coordinate_system'] = 'x east, y up (ft), z north (left-handed as stored; references/tracks-and-roads.md Finding 6)'
     mesh['meta']['source'] = mesh['meta']['source'].replace(ram.path, os.path.relpath(ram.path, ROOT))
     adir = os.path.join(assets or ASSETS, name)
     rdir = paths.TEXTURES

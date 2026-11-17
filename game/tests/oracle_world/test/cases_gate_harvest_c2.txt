@@ -1,4 +1,4 @@
-# cleanup lane C2 (docs/123): designed lines for the world functions of its scope.
+# cleanup lane C2: designed lines for the world functions of its scope.
 # title_text_draw: flag 0x801613E8 == 1 arm; text_font_set (0x800B4200) is a logging stub (its resource load is a cartridge DMA the oracle cannot serve), so its argument (13 vs 11) is compared.
 entry title_text_draw ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.bin.gz ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.regs patch=b:801613E8:1 stub=80097798/5:5A,8009638C/1:0,800B3D18/0:0  # C2: flag == 1 arm, text_font_set stubbed
 entry title_text_draw ${W2CAP}/init/func_80100B8C_1.bin.gz ${W2CAP}/init/func_80100B8C_1.regs patch=b:801613E8:1 stub=80097798/5:5A,8009638C/1:0,800B3D18/0:0  # C2: flag == 1 arm, text_font_set stubbed

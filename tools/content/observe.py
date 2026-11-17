@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frame-DL observations shared by the venue/car exporters (docs/062 sec. 7-9).
+"""Frame-DL observations shared by the venue/car exporters.
 
 A venue object stream rarely sets its own render mode: the game's draw driver
 sets othermode/combiner before the call (e.g. TRACK1L54132, coins, smoke and
@@ -170,7 +170,7 @@ def camera(calls, insts_by_name, n=64):
     consensus of the first calls whose object has exactly one placement.
 
     Far objects are drawn with the whole MV scaled toward the eye by a per-object
-    k <= 1 (docs/053; e.g. Stunt 2: STUNT2L2 k = 0.852, STUNT2L21 k = 1), so each
+    k <= 1 (references/tracks-and-roads.md; e.g. Stunt 2: STUNT2L2 k = 0.852, STUNT2L21 k = 1), so each
     candidate is compared after removing its scale (row-0 norm of the linear
     part); the camera is the agreeing candidate with the largest scale (k = 1).
     -> (C, number of candidates that agree with it)."""
@@ -205,7 +205,7 @@ def camera(calls, insts_by_name, n=64):
 
 def placement_error(mv, W, C):
     """max |MV - k.(W.C)| over the matrix, k fitted (far objects are drawn with
-    the whole MV scaled toward the eye, docs/053)."""
+    the whole MV scaled toward the eye, references/tracks-and-roads.md)."""
     P = mul(W, C)
     num = sum(mv[i][j] * P[i][j] for i in range(4) for j in range(3))
     den = sum(P[i][j] * P[i][j] for i in range(4) for j in range(3))

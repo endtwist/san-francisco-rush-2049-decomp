@@ -1,5 +1,5 @@
 {
- "about": "cov10 feature inventory (docs/079). Hand-authored; one record per player-visible feature. Fields: id, name, category, impact (5 = every game session, 4 = a main mode or always-on system, 3 = secondary mode/screen, 2 = rare path, 1 = developer-only), entry (path from power-on, as the player does it), sources (docs / ROM string ids that define it), rom_functions (anchors named in the docs: 'ADDR name (doc)'; ovl1/ovl2 anchors carry 'overlay'), reach (session/phase specs of tools/coverage/sessions whose measured function sets implement it; 'session' alone = every phase), status (reached / partial / not-reached + why). The measured sets, evidence classes and gaps are computed by reachmap.py report into data/reachmap.json. not_player_reachable: sessions whose path needs a memory poke the shipped game never makes (a menu entry it does not offer); their functions are measured and kept, but flagged, and counted separately (reachmap.py: \"reachable\" column of gaps.tsv, the player-reachable entered count).",
+ "about": "cov10 feature inventory. Hand-authored; one record per player-visible feature. Fields: id, name, category, impact (5 = every game session, 4 = a main mode or always-on system, 3 = secondary mode/screen, 2 = rare path, 1 = developer-only), entry (path from power-on, as the player does it), sources (docs / ROM string ids that define it), rom_functions (anchors named in the docs: 'ADDR name (doc)'; ovl1/ovl2 anchors carry 'overlay'), reach (session/phase specs of tools/coverage/sessions whose measured function sets implement it; 'session' alone = every phase), status (reached / partial / not-reached + why). The measured sets, evidence classes and gaps are computed by reachmap.py report into data/reachmap.json. not_player_reachable: sessions whose path needs a memory poke the shipped game never makes (a menu entry it does not offer); their functions are measured and kept, but flagged, and counted separately (reachmap.py: \"reachable\" column of gaps.tsv, the player-reachable entered count).",
  "features": [
   {
    "id": "boot",
@@ -8,8 +8,8 @@
    "impact": 5,
    "entry": "power on",
    "sources": [
-    "docs/072",
-    "docs/074"
+    "references/boot-and-threads.md",
+    "references/rom-and-resources.md"
    ],
    "rom_functions": [
     "0x800020F0 boot_main (072)",
@@ -34,7 +34,7 @@
    "impact": 5,
    "entry": "boot -> state 0x8",
    "sources": [
-    "docs/042",
+    "references/front-end-screens.md",
     "strings PRESS START, 1999 MIDWAY..."
    ],
    "rom_functions": [
@@ -54,7 +54,7 @@
    "impact": 3,
    "entry": "title, no input ~20 s",
    "sources": [
-    "docs/043 (7 attract races, 6 tracks)",
+    "references/race-rules.md (7 attract races, 6 tracks)",
     "string DEMO"
    ],
    "rom_functions": [],
@@ -70,9 +70,9 @@
    "impact": 5,
    "entry": "title START -> 0x10 -> 0x20 -> 0x40 -> 0x80 -> 0x100",
    "sources": [
-    "docs/027",
-    "docs/039",
-    "docs/042"
+    "references/front-end-screens.md",
+    "references/front-end-screens.md",
+    "references/front-end-screens.md"
    ],
    "rom_functions": [
     "0x80390418 MAIN MENU 0x10 (042)",
@@ -101,8 +101,8 @@
    "impact": 5,
    "entry": "car select A",
    "sources": [
-    "docs/042",
-    "docs/064"
+    "references/front-end-screens.md",
+    "references/car-physics.md"
    ],
    "rom_functions": [
     "0x800FBF88 race_state_update / race loading (042/066)"
@@ -120,9 +120,9 @@
    "impact": 5,
    "entry": "SELECT MODE SINGLE RACE -> track -> car",
    "sources": [
-    "docs/043",
-    "docs/066",
-    "docs/064"
+    "references/race-rules.md",
+    "references/race-rules.md",
+    "references/car-physics.md"
    ],
    "rom_functions": [
     "0x800FBF88 race_state_update (066)",
@@ -148,11 +148,11 @@
    "impact": 5,
    "entry": "any race",
    "sources": [
-    "docs/021",
-    "docs/022",
-    "docs/032",
-    "docs/033",
-    "docs/067"
+    "references/car-physics.md",
+    "references/car-physics.md",
+    "references/ai-drivers.md",
+    "references/ai-drivers.md",
+    "references/car-physics.md"
    ],
    "rom_functions": [
     "0x800D0424 integrator (040)",
@@ -188,8 +188,8 @@
    "impact": 5,
    "entry": "any race",
    "sources": [
-    "docs/044",
-    "docs/045"
+    "references/tracks-and-roads.md",
+    "references/tracks-and-roads.md"
    ],
    "rom_functions": [
     "0x800A377C pak_poll (040)",
@@ -211,7 +211,7 @@
    "impact": 5,
    "entry": "any race",
    "sources": [
-    "docs/049",
+    "references/hud-and-minimap.md",
     "strings LAP %d/%d, WRONG WAY"
    ],
    "rom_functions": [],
@@ -275,7 +275,7 @@
    "impact": 4,
    "entry": "finish a race",
    "sources": [
-    "docs/066",
+    "references/race-rules.md",
     "strings ENTER YOUR NAME, GAME OVER, BEST LAPS, LAP TIMES"
    ],
    "rom_functions": [
@@ -297,7 +297,7 @@
    "impact": 4,
    "entry": "MAIN MENU PLAYERS 2",
    "sources": [
-    "docs/047 (mode-lock rows by player count)"
+    "references/battle-mode.md (mode-lock rows by player count)"
    ],
    "rom_functions": [],
    "reach": [
@@ -314,7 +314,7 @@
    "impact": 4,
    "entry": "MAIN MENU PLAYERS 3 / 4 (SELECT MODE offers STUNT and BATTLE only: table 0x803B4679; track races via the precondition poke _mp_race_enable.inc)",
    "sources": [
-    "docs/079"
+    ""
    ],
    "rom_functions": [],
    "reach": [
@@ -324,7 +324,7 @@
     "stunt4p/race",
     "stunt4p/pause"
    ],
-   "status": "reached; NOT player-reachable for the track races: 4P TRACK 1 / 3P TRACK 3 need the SELECT MODE enable poke 0x803B468E / 0x803B4695 (the shipped menu offers no 3P / 4P SINGLE RACE, docs/080 sec. 8.2); 4P STUNT 1 by input is player-reachable (stunt4p); the cov10 core stalls at the 4P track-race pause, so race4p has no pause phase"
+   "status": "reached; NOT player-reachable for the track races: 4P TRACK 1 / 3P TRACK 3 need the SELECT MODE enable poke 0x803B468E / 0x803B4695 (the shipped menu offers no 3P / 4P SINGLE RACE); 4P STUNT 1 by input is player-reachable (stunt4p); the cov10 core stalls at the 4P track-race pause, so race4p has no pause phase"
   },
   {
    "id": "controller_absent",
@@ -364,7 +364,7 @@
    "impact": 3,
    "entry": "SELECT MODE GHOST RACE",
    "sources": [
-    "docs/048",
+    "references/stunt-mode-and-ghosts.md",
     "strings SAVE GHOST, GHOST SAVED ON CONTROLLER PAK %s"
    ],
    "rom_functions": [
@@ -387,7 +387,7 @@
    "impact": 3,
    "entry": "SELECT MODE CIRCUIT -> circuit select 0x4000",
    "sources": [
-    "docs/054",
+    "references/unlocks-and-cheats.md",
     "strings CIRCUIT RESULTS, CIRCUIT CODE, WRITE IT DOWN!"
    ],
    "rom_functions": [
@@ -409,8 +409,8 @@
    "impact": 4,
    "entry": "SELECT MODE STUNT",
    "sources": [
-    "docs/048",
-    "docs/053",
+    "references/stunt-mode-and-ghosts.md",
+    "references/tracks-and-roads.md",
     "strings BACK FLIP .. PAPYRAY BONUS X1000"
    ],
    "rom_functions": [
@@ -434,12 +434,12 @@
    "impact": 3,
    "entry": "SELECT MODE OBSTACLE (locked until unlocked)",
    "sources": [
-    "docs/053",
-    "docs/054"
+    "references/tracks-and-roads.md",
+    "references/unlocks-and-cheats.md"
    ],
    "rom_functions": [],
    "reach": [],
-   "status": "not-reached (OBSTACLE locked in the 1P/2P mode rows; the cheats session turns ALL TRACKS on, which acts at the next unl_recompute in the results flow (docs/054): next step = finish a race with the cheat on, then SELECT MODE)"
+   "status": "not-reached (OBSTACLE locked in the 1P/2P mode rows; the cheats session turns ALL TRACKS on, which acts at the next unl_recompute in the results flow: next step = finish a race with the cheat on, then SELECT MODE)"
   },
   {
    "id": "battle",
@@ -448,8 +448,8 @@
    "impact": 4,
    "entry": "PLAYERS 2 -> SELECT MODE BATTLE -> BATTLE 1",
    "sources": [
-    "docs/047",
-    "docs/068"
+    "references/battle-mode.md",
+    "references/battle-mode.md"
    ],
    "rom_functions": [
     "0x800FA9B4 battle gate (047)",
@@ -514,7 +514,7 @@
    "impact": 3,
    "entry": "race settings DIFFICULTY",
    "sources": [
-    "docs/066 drone_catchup",
+    "references/race-rules.md drone_catchup",
     "strings NORMAL ADVANCED EXTREME"
    ],
    "rom_functions": [],
@@ -543,7 +543,7 @@
    "impact": 3,
    "entry": "MAIN MENU OPTIONS / AUDIO / VIDEO",
    "sources": [
-    "docs/063 (AUDIO jukebox)",
+    "references/audio-musyx.md (AUDIO jukebox)",
     "strings EFFECTS VOLUME .. RESET TO DEFAULTS"
    ],
    "rom_functions": [
@@ -564,7 +564,7 @@
    "impact": 2,
    "entry": "MAIN MENU RECORDS",
    "sources": [
-    "docs/039 (records draw)",
+    "references/front-end-screens.md (records draw)",
     "strings BEST LAPS .. TOTAL STATS"
    ],
    "rom_functions": [
@@ -585,8 +585,8 @@
    "entry": "VIDEO -> PAL FREQUENCY",
    "sources": [
     "strings PAL FREQUENCY, 50HZ, 60HZ, TESTING 60HZ FREQUENCY",
-    "docs/048 ghost PAL/NTSC fix-up",
-    "docs/072 VI mode index 0x80001DFC"
+    "references/stunt-mode-and-ghosts.md ghost PAL/NTSC fix-up",
+    "references/boot-and-threads.md VI mode index 0x80001DFC"
    ],
    "rom_functions": [
     "0x80001DFC VI mode index (072)",
@@ -604,7 +604,7 @@
    "impact": 4,
    "entry": "PLAYER n -> CREATE PLAYER / SELECT PLAYER",
    "sources": [
-    "docs/048",
+    "references/stunt-mode-and-ghosts.md",
     "strings CREATE PLAYER .. ENTER YOUR NAME"
    ],
    "rom_functions": [
@@ -652,7 +652,7 @@
    "entry": "rumble pak in a controller; pause RUMBLE PAK",
    "sources": [
     "strings RUMBLE PAK DETECTED, INSERT RUMBLE PAK NOW",
-    "docs/048 0x800A3A44 rumble-pak state 10"
+    "references/stunt-mode-and-ghosts.md 0x800A3A44 rumble-pak state 10"
    ],
    "rom_functions": [
     "0x80009F20 __osMotorAccess",
@@ -673,7 +673,7 @@
    "impact": 3,
    "entry": "earn coins/points/places; profile load",
    "sources": [
-    "docs/054"
+    "references/unlocks-and-cheats.md"
    ],
    "rom_functions": [
     "0x800F2A28 unl_recompute (054)",
@@ -696,8 +696,8 @@
    "impact": 2,
    "entry": "MAIN MENU code entry",
    "sources": [
-    "docs/054",
-    "docs/055"
+    "references/unlocks-and-cheats.md",
+    "references/unlocks-and-cheats.md"
    ],
    "rom_functions": [
     "0x8038F648 unl_cheat_code_step (054, ovl1)",
@@ -718,7 +718,7 @@
    "impact": 1,
    "entry": "MAIN MENU items 7/8 when enabled",
    "sources": [
-    "docs/055"
+    "references/unlocks-and-cheats.md"
    ],
    "rom_functions": [],
    "reach": [],
@@ -732,11 +732,11 @@
    "entry": "complete circuits (route unknown)",
    "sources": [
     "strings PROGRAMMERS .. SPECIAL THANKS",
-    "docs/063 (credits song not captured)"
+    "references/audio-musyx.md (credits song not captured)"
    ],
    "rom_functions": [
     "0x800D6698 credits_screen (inventory name)",
-    "0x800D67C0 credits_scroll (inventory name; KFAIL in docs/056)"
+    "0x800D67C0 credits_scroll (inventory name; KFAIL in )"
    ],
    "reach": [
     "attract/attract"
@@ -750,7 +750,7 @@
    "impact": 4,
    "entry": "any race",
    "sources": [
-    "docs/063"
+    "references/audio-musyx.md"
    ],
    "rom_functions": [
     "0x800E0050 engine sound (063)"
@@ -768,8 +768,8 @@
    "impact": 4,
    "entry": "any race",
    "sources": [
-    "docs/046",
-    "docs/063"
+    "references/audio-musyx.md",
+    "references/audio-musyx.md"
    ],
    "rom_functions": [],
    "reach": [
@@ -784,7 +784,7 @@
    "impact": 3,
    "entry": "race start / finish / battle",
    "sources": [
-    "docs/046 (speech data not located)"
+    "references/audio-musyx.md (speech data not located)"
    ],
    "rom_functions": [],
    "reach": [
@@ -800,8 +800,8 @@
    "impact": 4,
    "entry": "menus, races, AUDIO -> MUSIC TRACK",
    "sources": [
-    "docs/046",
-    "docs/063"
+    "references/audio-musyx.md",
+    "references/audio-musyx.md"
    ],
    "rom_functions": [
     "0x8008AA40 audio thread (040)"
@@ -819,7 +819,7 @@
    "impact": 4,
    "entry": "4P split screen, busy scenes",
    "sources": [
-    "docs/064",
+    "references/car-physics.md",
     "tools/race/emu (game clock 0x8002EB90, dt 0x8002EB94)"
    ],
    "rom_functions": [],
@@ -835,8 +835,8 @@
    "impact": 3,
    "entry": "many races in one power-on",
    "sources": [
-    "docs/065 clock wrap 36000 s case",
-    "docs/059 heap-free fix"
+    "references/display-lists-and-textures.md clock wrap 36000 s case",
+    " heap-free fix"
    ],
    "rom_functions": [],
    "reach": [
@@ -867,7 +867,7 @@
    "impact": 1,
    "entry": "MAIN MENU WEB SITE (when shown)",
    "sources": [
-    "docs/055"
+    "references/unlocks-and-cheats.md"
    ],
    "rom_functions": [],
    "reach": [],
@@ -893,8 +893,8 @@
    "impact": 2,
    "entry": "RESET on the console (m64cov `reset` step)",
    "sources": [
-    "docs/083 sec. 4 row 25",
-    "docs/085"
+    "references/hidden-and-cut-content.md row 25",
+    ""
    ],
    "rom_functions": [],
    "reach": [
@@ -903,11 +903,11 @@
     "resetbtn/reset_menu",
     "resetbtn/reset_hard"
    ],
-   "status": "(batch 12: see docs/085)"
+   "status": "(batch 12: see )"
   }
  ],
  "not_player_reachable": {
-  "race4p": "4P SINGLE RACE: not offered by the shipped game (SELECT MODE enable 0x803B4695 = 0 for 4 players, docs/080 sec. 8.2); reached only with the precondition poke of tools/coverage/sessions/_mp_race_enable.inc",
-  "race3p": "3P SINGLE RACE: not offered by the shipped game (SELECT MODE enable 0x803B468E = 0 for 3 players, docs/080 sec. 8.2); reached only with the precondition poke of tools/coverage/sessions/_mp_race_enable.inc"
+  "race4p": "4P SINGLE RACE: not offered by the shipped game (SELECT MODE enable 0x803B4695 = 0 for 4 players); reached only with the precondition poke of tools/coverage/sessions/_mp_race_enable.inc",
+  "race3p": "3P SINGLE RACE: not offered by the shipped game (SELECT MODE enable 0x803B468E = 0 for 3 players); reached only with the precondition poke of tools/coverage/sessions/_mp_race_enable.inc"
  }
 }

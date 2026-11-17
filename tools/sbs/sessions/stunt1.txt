@@ -1,4 +1,4 @@
-# sbs stunt1 (docs/081): 4 pads, no pak. Boot notice -> title -> MAIN MENU -> PLAYERS -> JUST PLAY -> SELECT MODE
+# sbs stunt1: 4 pads, no pak. Boot notice -> title -> MAIN MENU -> PLAYERS -> JUST PLAY -> SELECT MODE
 # down x4 = STUNT -> default arena -> default car -> stunt run: gas, steering sweeps, wings (Z), ~35 s.
 @include _to_mainmenu_nopak.inc
 press 0 0080

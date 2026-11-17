@@ -2,7 +2,7 @@
 """rdis.py START END|+LEN [RAM]  — disassemble resident ROM code from an 8 MB
 big-endian RDRAM dump (default: dumps/m64ctl/rdram_race.bin; env DIS_RAM).
 Annotates lui/addiu|load|store pairs with the absolute address. Read-only
-development aid for the race hand ports (docs/066)."""
+development aid for the race hand ports."""
 import os, sys
 from capstone import Cs, CS_ARCH_MIPS, CS_MODE_MIPS64, CS_MODE_BIG_ENDIAN
 

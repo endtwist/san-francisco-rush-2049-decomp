@@ -1057,7 +1057,7 @@
    "triangles": 8
   }
  },
- "note": "docs/062 sec. 8: animated textures. aliases maps every animation-state key to the group's canonical key (state 0); a texture pack overrides <canonical>.png for all states. uv_scroll groups keep one key (the scroll moves the tile origin, not the TMEM image): the renderer animates the UV origin with the listed step/period.",
+ "note": "references/display-lists-and-textures.md: animated textures. aliases maps every animation-state key to the group's canonical key (state 0); a texture pack overrides <canonical>.png for all states. uv_scroll groups keep one key (the scroll moves the tile origin, not the TMEM image): the renderer animates the UV origin with the listed step/period.",
  "report": {
   "flipbook_entries": 8,
   "scroll_entries": 3,

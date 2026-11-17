@@ -37,6 +37,7 @@ class Lane:
         self.reg = {}      # (imghint, addr) -> registry file of a hand port installed at run time
         self.claims = {}   # (imghint, addr) -> every claim [dict(level, source, name)] (batch 12: per-implementation
                            # attribution in reachmap.py; ev/names keep the strongest claim / first name)
+        self.hwonly = {}   # source key -> HWONLY outcomes the credit excludes (lane_tables.tsv)
         self.draft = {}    # (imghint, addr) -> (file, list, name) of a draft port in an fe10 list no registry
                            # registers not evidence, production runs a stub
 
@@ -87,10 +88,10 @@ def load():
     # 1b. the fe10 / fedraw group files (game/frontend/fe10_<group>.c): their PPPortInfo entries are
     # registered through the fe10_<group>_entries[] lists that hand/fe10_adapters.c concatenates; entries
     # kept in a *_pending[] list are not registered and not counted (batch 11).
-    # Batch 15 (docs/106): a list counts only when a production registry really registers it, i.e. it is named
+    # Batch 15: a list counts only when a production registry really registers it, i.e. it is named
     # in the `lists[]` initializer of a game/*/*_adapters.c registry (fe10_adapters.c,
     # playthru_adapters.c). The lane b13a draft lists fe10_ptrec / ptpg / ptcir / ptpak_entries compile but are
-    # not registered (docs/095 sec. 2.2): their functions are drafts (L.draft), production runs a stub there.
+    # not registered: their functions are drafts (L.draft), production runs a stub there.
     registered_lists = set()
     for p in sorted(layout.glob(GCT, 'ported/hand/*_adapters.c'), key=os.path.basename):
         for m in re.finditer(r'\blists\[\]\s*=\s*\{([^}]*)\}', open(p).read()):
@@ -119,6 +120,8 @@ def load():
         for r in csv.DictReader((l for l in f if not l.startswith('#')), delimiter='\t'):
             a = int(r['addr'], 16)
             L.put(r['image'], a, r['level'], r['source'], r['name'] or None)
+            if int(r['hwonly'] or 0):
+                L.hwonly[r['source']] = int(r['hwonly'])
     return L
 
 

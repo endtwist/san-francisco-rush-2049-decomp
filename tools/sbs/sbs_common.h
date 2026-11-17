@@ -1,6 +1,6 @@
 /* tools/sbs/sbs_common.h — shared by the emulator frontend (tools/sbs/emu/m64sbs.c) and the
  * playable runner's --sbs hooks (tools/playable/run.c) so both sides hash, mask and log input
- * identically (docs/081). Header-only; DEVELOPMENT ONLY.
+ * identically. Header-only; DEVELOPMENT ONLY.
  *
  * Alignment point ("sbs frame" n): the n-th entry of game_loop 0x800FD464 since power-on
  * (n = 0 is the first). Emulator: the game thread's `jal 0x800FD464` (0x80002514, nop delay
@@ -53,7 +53,7 @@ static uint8_t *sbs_mask_load(const char *path, int *nranges)
 
 /* words: host pointer to 8 MB; be = 1: bytes are big-endian (runner mirror), 0: host-order
  * words (mupen's dram). The hash is over word VALUES, so both layouts give the same result. */
-/* LOAD_IN_FLIGHT (dynamic expected class, docs/081 sec. 4): the buffer of every resource slot that is
+/* LOAD_IN_FLIGHT (dynamic expected class): the buffer of every resource slot that is
  * allocated but not loaded yet (slot table 0x80156D38, 64 x 20 bytes: +0 loaded, +6 id, +0xC buffer;
  * size 0x8002E580[id] rounded to 32). The emulator's loader fills it over many VIs (inflate / DMA), the
  * host at once at the VI the emulator finished (sbs_runner.h load sync): its content is not valid

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """mutate_rf.py CASES [--only t1,t2] [--per N] [--jobs J]
 
-Mutation check of the raceframe hand ports (docs/082): an adapted copy of
-game/crash/test/mutate_crash.py (docs/078, method of docs/064 / docs/059 sec. 4):
+Mutation check of the raceframe hand ports: an adapted copy of
+game/crash/test/mutate_crash.py (references/race-rules.md, method of references/car-physics.md / ):
 for each target, mutants = one operator at one site of the bodies of the target's own
 functions (TARGETS: source file + the C functions that implement it), at
 most --per (default 16) per function, stratified over the whole body (evenly spaced lines
@@ -72,7 +72,7 @@ def mutants(lines, per, keep):
                 g = m.group(0)
                 # the PPArg count of a pp_call (its 4th argument) is not a program site: the
                 # same arguments are placed either way and the callee's dead argument
-                # registers are not observable (docs/082 sec. 1.3); not mutated. fe10_attract.c spells
+                # registers are not observable; not mutated. fe10_attract.c spells
                 # pp_call_v as its CV(addr, sig, lbl, n, ...) macro: same 4th argument (batch 11 audit)
                 if rep is None and re.search(r"(?:pp_call_\w+|\bCV)\(0x[0-9A-Fa-f]+u?, \"[^\"]*\", \"[^\"]*\", $", code[:m.start()]):
                     continue
@@ -93,7 +93,7 @@ def mutants(lines, per, keep):
     bylines = {}
     for s in sites:
         bylines.setdefault(s[0], []).append(s)
-    # stratified (docs/078 sec. 4): the lines are visited in an order that spreads any prefix
+    # stratified: the lines are visited in an order that spreads any prefix
     # evenly over the whole function body (evenly spaced strides, then the lines in between),
     # so a small --per sample is representative; --per 100000 = every site
     keys = sorted(bylines)
@@ -175,7 +175,7 @@ def main():
     # FRAME mutants: the line only shapes the hand port's own stack frame
     # (PP_FRAME size, a frame-local offset fp+N, a spill into the caller's
     # home slots pp_sp+0..0xF). The oracle compares RDRAM + the caller frames
-    # from sp+16 (docs/059 sec. 3), so such a mutant is observationally
+    # from sp+16, so such a mutant is observationally
     # equivalent by construction; it is run and reported, and counted
     # separately (never as killed).
     def frame_only(line):

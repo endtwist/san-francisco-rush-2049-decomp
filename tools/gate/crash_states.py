@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/gate/crash_states.py — DEVELOPMENT ONLY (docs/078). Cuts single-poll RDRAM states out
+"""tools/gate/crash_states.py — DEVELOPMENT ONLY. Cuts single-poll RDRAM states out
 of the crash10 frame streams for the hand-port oracle (game/crash/test): for each
 scenario the polls trigger-1 (the tick in which the crash byte is set runs on it), trigger,
 trigger+1, the poll before the wreck state returns to 0 (the respawn tick: 1 -> 2 -> respawn

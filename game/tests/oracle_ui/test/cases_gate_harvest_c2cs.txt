@@ -1,4 +1,4 @@
-# cleanup lane C2 (docs/123), control_settings: designed edits of the stunt3 entry capture (row 0 record 0x80153FD8: +20 state, +28/+30 size, +1/+2 flags, +40 timer; pad word 0x8015694C; caller stack arg4 at 0x80031AD0)
+# cleanup lane C2, control_settings: designed edits of the stunt3 entry capture (row 0 record 0x80153FD8: +20 state, +28/+30 size, +1/+2 flags, +40 timer; pad word 0x8015694C; caller stack arg4 at 0x80031AD0)
 entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80153FEC:0,b:80153FD8:1  # C2: both sub-records idle and done: the scan ends, nothing drawn
 entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80031AD0:800015BC,w:8002EB64:10,w:8002EB9C:20  # C2: callback arg4 = 0x800015BC returning 0
 entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs patch=w:80031AD0:800015BC,w:8002EB64:10,w:8002EB9C:10  # C2: callback arg4 = 0x800015BC returning 1: prompt_box_mode_clear runs

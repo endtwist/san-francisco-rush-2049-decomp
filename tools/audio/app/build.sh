@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools/audio/app/build.sh — headless build of the APP's core path (Rush2049-Mac gcb.c, read
-# only) + the library the app links, for the audio lane's race-path checks (docs/063 sec. 12).
+# only) + the library the app links, for the audio lane's race-path checks.
 # The app's own scripts/build_gamecore.sh writes into Rush2049-Mac/.gamecore; this runs the
 # same merge with the output redirected into $GC_BUILD_DIR/appout (nothing in the app tree
 # is written).

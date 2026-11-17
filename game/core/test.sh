@@ -2,7 +2,7 @@
 # game/core/test.sh — build + run the platform-shim validation.
 # Exit 0 only if every check passes. Ground-truth checks that need the ROM or
 # RDRAM dumps print SKIP and are not failures when those files are missing.
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 CC=${CC:-cc}

@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # Publishing policy (owner decision 2026-11-08): this public repo carries code,
-# tools, docs and EXTRACTED ASSETS. It never carries ROMs, disc images, RAM
+# tools, references and EXTRACTED ASSETS. It never carries ROMs, disc images, RAM
 # dumps (incl. memory-excerpt test fixtures and app memory snapshots) or game
 # screenshots. Bring your own ROM; tests that need dumps SKIP.
 # ---------------------------------------------------------------------------
@@ -28,7 +28,7 @@ track0*.raw
 *.gcfx
 *.gcfx.gz
 # game/: the same data rules. Its untracked fixtures are real files, or links to them
-# (tools/refactor/rehome_data.py; docs/138)
+# (tools/refactor/link_game_data.sh)
 game/**/fixtures/*.bin
 game/**/fixtures/*.bin.gz
 game/**/fixtures/*.regs
@@ -44,10 +44,6 @@ Rush2049-Mac/Resources/frontend/*.bin
 **/win_*.bin
 
 # Game screenshots / emulator captures / render-vs-emulator montages
-/docs/*.png
-/docs/*.jpg
-/docs/*.jpeg
-/docs/*-captures/
 **/shots/
 **/validation/
 **/rice/
@@ -69,7 +65,6 @@ dc-versions/**/*.jpeg
 .DS_Store
 
 # More screenshot-like images (ground truth / emulator comparisons)
-/docs/img/
 **/gt_*.png
 assets/png/renders/cmp_*.png
 assets/models/zxside.png
@@ -81,5 +76,5 @@ assets/models/zxside.png
 /online/.vercel/
 /online/.env*.local
 
-# rush-rewrite build output (tools/refactor/build.sh, docs/131)
+# rush-rewrite build output (tools/refactor/build.sh)
 tools/refactor/build/

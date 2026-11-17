@@ -1,7 +1,7 @@
 #!/bin/sh
 # tools/audio/boot/oracle1.sh CASEFILE FUNC[,FUNC..] [oracle opts] — build the musyx batch oracle and
 # the shared evidence oracle (same objects as game/tests/oracle_musyx/test.sh + tools/port/w2_evidence.sh)
-# and run CASEFILE for the named functions through BOTH (docs/063 sec. 11; development helper).
+# and run CASEFILE for the named functions through BOTH (references/audio-musyx.md; development helper).
 set -e
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 D=$ROOT/game/tests/oracle_musyx

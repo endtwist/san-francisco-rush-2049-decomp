@@ -1,4 +1,4 @@
-# cases_designed_audio15_u2.txt — batch 15 lane A (audio, docs/107): designed states (patch= / regs=) on real dumps,
+# cases_designed_audio15_u2.txt — batch 15 lane A (audio, references/audio-musyx.md): designed states (patch= / regs=) on real dumps,
 # ROM code in mipsi is the truth; each line names the branch outcome or mutant it targets.
 #
 # ---- synthGetTicksPerSecond(state): rate word 0x8004FA20[state+75 == 0xFF ? 8 : state+75] (return only). State at 0x80402000.

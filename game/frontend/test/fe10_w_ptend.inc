@@ -1,4 +1,4 @@
-/* fe10_ptend.c: wrappers (prototype + R(name, call)) — batch 14 post-race ports, docs/105 */
+/* fe10_ptend.c: wrappers (prototype + R(name, call)) — batch 14 post-race ports, references/front-end-screens.md */
 void msg_box_draw(void);
 R(end_msg, msg_box_draw(); return 0)
 void hs_entry_draw(s32 p);

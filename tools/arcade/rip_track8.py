@@ -40,7 +40,7 @@ COURSES = {
         xpaths=[],
         sky=r'^(SKY0\dA|SKYTOP1)$',   # sky box walls + lid (y up to 19,520 ft)
         dpath_note='byte-identical to the original (1999) 2049 TRACK6 placeholder dpath.rom; it is NOT a drone '
-                   'path for this course (it covers ~4% of the collision, docs/091)'),
+                   'path for this course (it covers ~4% of the collision, references/arcade-and-dreamcast-editions.md)'),
     'dev_track8_isleman': dict(
         title='Rush 2049 SE/TE /TRACKS/DEV/TRACK8 (village circuit, collision block ISLE_MAN)',
         dir='/TRACKS/DEV/TRACK8',
@@ -323,10 +323,10 @@ def main():
                 pj['checkpoints'] = checkpoints
                 pj['checkpoints_note'] = ('CHK_01..CHK_06 are the checkpoint objects placed in worlds.rom. They lie '
                                           'within a median 14 ft of the rushtherock source list for its "track 2" '
-                                          '(game/cpinit.c InitTrack1CPs), see docs/091. No 2049 checkpoint table '
+                                          '(game/cpinit.c InitTrack1CPs), see references/arcade-and-dreamcast-editions.md. No 2049 checkpoint table '
                                           'for this slot was found.')
                 pj['xpath'] = dict(note='No XPATH belongs to this course: /XPATH/xpath8.rwm and dev_xpath8.rwm trace '
-                                        'DEV/TRACK8 (ISLE_MAN) and cover <=9% of this collision (docs/091).')
+                                        'DEV/TRACK8 (ISLE_MAN) and cover <=9% of this collision.')
             else:
                 xp = {}
                 for xpth in cfg['xpaths']:

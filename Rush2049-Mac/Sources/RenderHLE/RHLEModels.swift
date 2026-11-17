@@ -1,4 +1,4 @@
-// RenderHLE — per-object GLB model substitution (docs/065 sec. 6).
+// RenderHLE — per-object GLB model substitution.
 //
 // Rush 2049 draws named objects: every G_DL into a model-record level stream
 // is one object call (RHLEObjCall: OBJS name + LOD, from the decompiled draw

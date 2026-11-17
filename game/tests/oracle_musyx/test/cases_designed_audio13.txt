@@ -1,5 +1,5 @@
 # cases_designed_audio13.txt — batch 13, lane D (audio): designed cases for the VACUOUS / V1 / V2 musyx
-# functions whose missing outcomes are states the game never produces (docs/098). Method as docs/086 sec. 1:
+# functions whose missing outcomes are states the game never produces. Method as references/audio-musyx.md:
 # a real dump (race_t1 unless stated) plus a commented perturbation (patch= / poke= / regs=) applied to BOTH the
 # ROM reference and the port; the ROM machine code runs on the perturbed state in mipsi and is the truth.
 # Scratch records live at 0x80400000.. (unused RDRAM in race_t1). MusyX layouts are the ones the ports state
@@ -129,7 +129,7 @@ direct hw_voice_advance ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 1
 direct hw_voice_advance ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 160 patch=h:80400004:1800,b:80400001:1,w:80400008:41E00000,w:8040000C:01800000,w:80400030:FA0,w:80400034:10,w:80400038:80000000,w:8040003C:0  # loop length 2^31: wraps
 direct hw_voice_advance ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 160 patch=h:80400004:1800,b:80400001:0,w:80400008:41E65A0B,w:8040000C:C0000000,w:80400030:80000010,w:80400034:0,w:80400038:0,w:8040003C:0  # one-shot, length 2^31 + 16: clamp
 direct hw_voice_advance ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 160 patch=h:80400004:1800,b:80400001:0,w:80400008:408F4000,w:8040000C:0,w:80400030:80000010,w:80400034:0,w:80400038:0,w:8040003C:0  # one-shot, length 2^31 + 16: advance
-# ---- round 3 (mutant-targeted, docs/098 sec. 4): the word before the emitter node (0x803FFFF8) poisoned so that
+# ---- round 3 (mutant-targeted, references/audio-musyx.md): the word before the emitter node (0x803FFFF8) poisoned so that
 #      a flags read at `emitter - 8` differs from the real flags at +8
 direct s3dHandle ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=w:803FFFF8:FFFFFFFF,w:8004FD50:80400000,w:80400000:0,w:80400004:0,w:80400008:20002,w:80400034:FFFFFFFF,w:80400040:5A5A5A5A  # flags 0x20002: 0x20001 test true, 0x80000 clear
 direct s3dHandle ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=w:803FFFF8:0,w:8004FD50:80400000,w:80400000:0,w:80400004:0,w:80400008:1,w:80400034:FFFFFFFF,w:80400040:5A5A5A5A  # flags 1: 0x20001 test true via bit 0

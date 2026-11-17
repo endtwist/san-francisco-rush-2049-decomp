@@ -41,10 +41,10 @@ roaddat.rom  (`game/stree.h`)
     the first vertex is a world position; the others are offsets in the surface
     frame, rotated by the surface uvs (S16, 1.0 = 0x4000) and added to the first.
 
-Frames (see docs/092 sec. 2 for the evidence).
+Frames (see references/arcade-and-dreamcast-editions.md for the evidence).
     roaddat (physics):  x = north, y = east, z = DOWN, feet after / 40.  Right-handed.
     objects/worlds:     x = east, y = UP, z = north.  Left-handed (the same frame
-                        the N64 port uses, docs/050).
+                        the N64 port uses, references/tracks-and-roads.md).
     road (x, y, z) = world (z, x, -y).
 glTF output is right-handed, +Y up, in FEET (game units, not metres):
     glTF (X, Y, Z) = (east, up, south) = world (x, y, -z) = road (y, -z, -x)

@@ -1,4 +1,4 @@
-# deadcode V1: boot WITHOUT the Expansion Pak (4 MB). Prediction (docs/083): playgame_state_change 0x800CA3B4
+# deadcode V1: boot WITHOUT the Expansion Pak (4 MB). Prediction: playgame_state_change 0x800CA3B4
 # calls voice_manager_start(8,8,0) when s8 0x80156994 (Expansion Pak flag) == 0 -> parameters differ from boot's (16,16)
 # -> audio shutdown voice_manager_shutdown and the MusyX re-init path of 0x800A5D34 (sndSilence, sndIsIdle).
 #cfg DisableExtraMem=True

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/gate/emu/capture_venue.py NAME [--mode race|stunt|battle] [--track N] [--car-right K]
-DEVELOPMENT ONLY (docs/075). Drives the snapfree emulator (tools/gate/emu/m64sf, from
+DEVELOPMENT ONLY. Drives the snapfree emulator (tools/gate/emu/m64sf, from
 POWER-ON, no savestate, no Controller Pak) through the game's own menus:
 title -> START -> START -> main menu -> A (PLAYERS) [battle: D-right = 2 players, A on pad 2]
 -> players A -> SELECT MODE (down x item, A) -> SELECT TRACK -> (track index: D-right N
@@ -46,7 +46,7 @@ def main():
     P += ['press 80 6', 'wait 80 90']
     if poke:
         # the screen's own copies: race mode also keeps u8 0x8013A074 (last race track); in stunt /
-        # battle the ROM leaves it untouched (seen on the D-pad captures pst / pbt, docs/075)
+        # battle the ROM leaves it untouched (seen on the D-pad captures pst / pbt, references/rom-and-resources.md)
         ib = IDX_BYTES if mode in ('race', 'obstacle') else IDX_BYTES[1:]
         P += ['poke %x %x' % (w, track) for w in IDX_WORDS] + ['pokeb %x %x' % (b, track) for b in ib] + ['frames 30']
     else:

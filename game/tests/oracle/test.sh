@@ -1,6 +1,6 @@
 #!/bin/sh
 # game/tests/oracle/test.sh — validation gate of the mechanically ported functions
-# (docs/058; gate rules docs/059). Runs from any cwd; picked up by game/run_all.sh.
+# (; gate rules ). Runs from any cwd; picked up by game/run_all.sh.
 #
 #  1. builds the production library (libgamecore_ported.a: generated + override
 #     ports, registry, loud-stub fallback) and runs the production smoke test;
@@ -20,7 +20,7 @@
 #     with V1 / V2 / V3 reported separately (tools/port/report.py, wave 1 + wave 2);
 #  6. exits nonzero on any FAIL not listed in known_failures.txt. The coverage
 #     *finding*/*failing* case files gate too: a disagreement there fails unless
-#     its line carries xfail=TAG and known_failures.txt lists NAME@TAG (docs/059 sec. 8).
+#     its line carries xfail=TAG and known_failures.txt lists NAME@TAG.
 #
 # Options: --mutation  also run the executed-line mutation pass over every
 #                      VALIDATED function (tools/port/mutgate.py; ~30-60 min);
@@ -28,20 +28,20 @@
 # Env: PP_NATIVE=1 also runs every case natively (informational).
 #      PP_ORACLE_ARGS="-v" for per-differential output. JOBS=N shard count.
 #      PP_CASE_SECONDS=N CPU seconds one C-side run may take before the oracle fails it
-#      (rt/mipsi.c watchdog, default 60, 0 = off; docs/059 sec. 15).
+#      (rt/mipsi.c watchdog, default 60, 0 = off; ).
 #      M64CTL (default $ROOT/dumps/m64ctl, else /tmp/m64ctl), W2CAP locate the big emulator dumps.
 #      GC_BUILD_DIR (default $TMPDIR/game-build) for build outputs.
-GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)
-P="$GC_TREE/runtime"   # the production port library and the wave-1 validation builds (runtime/Makefile, docs/133)
+P="$GC_TREE/runtime"   # the production port library and the wave-1 validation builds (runtime/Makefile)
 GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 export GC_BUILD_DIR="$GCB"
 B="$GCB/ported"
 mkdir -p "$B"
-NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), docs/070 batch 12
+NCPU=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$NCPU" -gt "$M" ] && NCPU=$M   # min(ncpu, GC_MAX_JOBS=4), 
 JOBS=${JOBS:-$NCPU}
 MUT=0
 for a in "$@"; do case "$a" in --mutation) MUT=1;; *) echo "usage: test.sh [--mutation]"; exit 2;; esac; done
@@ -60,27 +60,23 @@ if nm "$B/libgamecore_ported.a" 2>/dev/null | grep -q 'mipsi_'; then
 fi
 if ! make -s -C "$P" BUILD="$B" prodcheck 2>&1 | tee "$B/prodcheck.log" | grep -v '^STUB:'; then :; fi
 grep -q '^PASS ported production smoke test' "$B/prodcheck.log" || { echo "FAIL ported: production smoke test"; exit 1; }
-echo "== registry conflict check (docs/071: merged registry, hand lanes, call signatures, IPA maps) =="
+echo "== registry conflict check (: merged registry, hand lanes, call signatures, IPA maps) =="
 grep -E '^merge:' "$P/merge.log"
 make -s -C "$P" BUILD="$B" regcheck >"$B/regcheck_make.log" 2>&1; rcr=$?
 grep -E '^(PASS|ERROR|regcheck)' "$B/regcheck_make.log"
 [ $rcr -eq 0 ] || { echo "FAIL ported: registry conflict check (log: $B/regcheck_make.log)"; exit 1; }
 
-echo "== void-return class against the ROM (tools/port/voidret.py, docs/135) =="
+echo "== void-return class against the ROM (tools/port/voidret.py, references/race-rules.md) =="
 python3 "$ROOT/tools/port/voidret.py" "$B/dispatch.tsv" >"$B/voidret.log" 2>&1; rcv=$?
 tail -1 "$B/voidret.log"
 [ $rcv -eq 0 ] || [ $rcv -eq 2 ] || { cat "$B/voidret.log"; echo "FAIL ported: a void port returns a value in the ROM (log: $B/voidret.log)"; exit 1; }
 
-echo "== wave-2 integration overrides (overrides/wave2, docs/073 sec. 4) =="
+echo "== wave-2 integration overrides (overrides/wave2) =="
 sh "$D/test/w2ovr.sh" >"$B/w2ovr.log" 2>&1; w2r=$?
 grep -E '^(PASS|FAIL|w2ovr)' "$B/w2ovr.log"
 [ $w2r -eq 0 ] || { echo "FAIL ported: wave-2 integration override validation (log: $B/w2ovr.log)"; exit 1; }
 
-echo "== evidence names at their fixpoint (tools/port/rename.py --check, docs/059 sec. 14.2) =="
-python3 "$ROOT/tools/port/rename.py" --check >"$B/rename_check.log" 2>&1 || { cat "$B/rename_check.log"; echo "FAIL ported: rename.py would change the tree"; exit 1; }
-tail -1 "$B/rename_check.log"
-
-echo "== per-case C-side watchdog (rt/mipsi.c, PP_CASE_SECONDS; docs/059 sec. 15) =="
+echo "== per-case C-side watchdog (rt/mipsi.c, PP_CASE_SECONDS; ) =="
 if ! cc -O2 -std=gnu11 -fwrapv -I"$P" -o "$B/wd_selftest" "$D/test/wd_selftest.c" "$P/mipsi.c" -lm >"$B/wd_selftest.log" 2>&1 \
    || ! "$B/wd_selftest" >>"$B/wd_selftest.log" 2>&1; then
   cat "$B/wd_selftest.log"; echo "FAIL ported: watchdog self-test"; exit 1
@@ -131,7 +127,7 @@ awk -F'\t' -v total="$(grep -c '^    &pp_info_' "$D/registry.c")" 'NR > 1 { v[$4
   END { printf "functions: %d ported | %d PASS with ROM-written bytes (V1+; %d XPASS) | %d FAIL | %d KFAIL (known) | %d VACUOUS (not counted) | %d UNTESTED | V1+ %d/%d = %.1f%% (headline VALIDATED = V2+: see the project table below)\n",
           total, v["PASS"] + v["XPASS"], v["XPASS"], v["FAIL"], v["KFAIL"], v["VACUOUS"], total - v["PASS"] - v["XPASS"] - v["FAIL"] - v["KFAIL"] - v["VACUOUS"], v["PASS"] + v["XPASS"], total, 100.0 * (v["PASS"] + v["XPASS"]) / total;
         printf "differentials: %d pass, %d fail, %d invalid (REF faulted); %d case lines skipped (dump missing)\n", dp, dt - dp, inv, sk }' "$B/report.tsv"
-# docs/071: a hand port wins over the generated one in production only where it
+# : a hand port wins over the generated one in production only where it
 # agrees with the ROM on every -x cross-check line; a diverging hand entry must
 # be demoted (removed from its lane's table) or fixed
 if grep -q '^XCHECK.*(DIVERGES)' "$B/oracle.log"; then

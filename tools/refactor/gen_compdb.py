@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/refactor/gen_compdb.py -- compile_commands.json for game's C (docs/131).
+"""tools/refactor/gen_compdb.py -- compile_commands.json for game's C.
 
 The database is taken from the build itself, not re-typed: every Makefile that
 compiles game C is dry-run (`make -n -B`) and each `cc ... -c X.c -o Y.o`
@@ -7,7 +7,7 @@ line becomes one entry. Priority (first one wins for a file):
 
   1. production   game/Makefile `lib` with the Mac app's CSTD
                   (Rush2049-Mac/scripts/build_gamecore.sh), game/runtime `lib`
-                  (the merged production registry, docs/071)
+                  (the merged production registry)
   2. validation   game/runtime `oracle stubscan shimcheck shimoracle regcheck`,
                   every game/tests/oracle_<batch> `lib oracle`
   3. fallback     any other .c under game (test drivers, tools, files no

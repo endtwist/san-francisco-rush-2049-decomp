@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""run_sessions.py — run the cov10 scripted emulator sessions (docs/079 sec. 3).
+"""run_sessions.py — run the cov10 scripted emulator sessions.
 
   run_sessions.py [SESSION ...] [--rom PATH] [--jobs N] [--gfx glide|null]
 
@@ -15,7 +15,7 @@ reachmap.py turns the .cov files into the committed tools/coverage/data/reach/*.
 
 Needs the private emulator: tools/coverage/emu/build.sh (exit 2 = SKIP when the local-only
 harness/ tree or the ROM is missing). Every emulator run goes through tools/harvest/slot.sh (machine-wide
-heavy-job slots) with its time limit inside the slot (`slot.sh timeout N m64cov ...`, docs/080 sec. 8.4;
+heavy-job slots) with its time limit inside the slot (`slot.sh timeout N m64cov ...`, ;
 COV_TIMEOUT, default 3600 s)."""
 import argparse, glob, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -36,7 +36,7 @@ def expand(path, seen=()):
             out += expand(inc, seen + (inc,))
         elif l.startswith('@chord'):
             # @chord P HOLD PRESS: hold HOLD, then press PRESS on top of it (one code step of the
-            # docs/054 matcher: held buttons held, pressed buttons newly pressed, nothing else)
+            # references/unlocks-and-cheats.md matcher: held buttons held, pressed buttons newly pressed, nothing else)
             _, p, h, pr = l.split()[:4]
             h, pr = int(h, 16), int(pr, 16)
             out += ['hold %s %08X\n' % (p, h), 'wait 3\n', 'hold %s %08X\n' % (p, h | pr), 'wait 3\n',

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """make_resources.py RESDIR — kept for the scripts that call it (tools/playable/run,
 tools/gate/*.sh): writes the game-data part of the single resources folder with the
-docs/074 extractor tools/standalone/extract.py (v2 manifest, named resource files,
+references/rom-and-resources.md extractor tools/standalone/extract.py (v2 manifest, named resource files,
 code-image DATA sections only; no code, no boot.bin, no code_XXXXXX.bin).
 usage: python3 tools/playable/make_resources.py RESDIR   (ROM: $GC_ROM or the repo's .z64)
 """

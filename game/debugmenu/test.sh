@@ -1,5 +1,5 @@
 #!/bin/sh
-# game/debugmenu validation (docs/055). Exit 0 only if every check passes.
+# game/debugmenu validation. Exit 0 only if every check passes.
 #  - differential: C port vs the ROM's own code (vendored mipsi oracle) on
 #    emulator RDRAM dumps (fixtures/*.bin.gz), identical calls/returns/RDRAM
 #  - emulator replay: button scripts of real mupen64plus runs reproduce the
@@ -7,7 +7,7 @@
 #  - ROM provenance: ovl1 in the dumps == ovl1 inflated from the ROM
 # Needs the ROM for the provenance checks ($GC_ROM or the repo copy); those
 # print SKIP without it.
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 CC=${CC:-cc}

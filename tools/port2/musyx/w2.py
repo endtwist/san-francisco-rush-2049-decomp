@@ -22,7 +22,7 @@ FIXED = [(os.path.join(OUT, 'rt/oracle_w2.c'), PP_CFLAGS)] + \
 
 
 def fixed_srcs():
-    """MUSYX_SHARED_ORACLE=1: link the shared driver game/runtime/oracle.c (docs/059:
+    """MUSYX_SHARED_ORACLE=1: link the shared driver game/runtime/oracle.c (:
     patch=/poke= designed cases, caller-frame replication, evidence rule) instead of the
     batch's rt/oracle_w2.c — what tools/port/w2_evidence.sh does for the gate."""
     if os.environ.get('MUSYX_SHARED_ORACLE') == '1':

@@ -1,4 +1,4 @@
-/* tools/xtrack/drive_cmp.c — functional test of a converted road resource (docs/094-xtrack-plan.md, docs/093-n64-road-format.md).
+/* tools/xtrack/drive_cmp.c — functional test of a converted road resource.
  * Dev tool, not part of the app; extra-track lane ("xtrack").
  *
  * Same flow as tools/gate/walls_rom.c / SelfTest.walls(): headless app core

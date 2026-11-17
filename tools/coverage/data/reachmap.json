@@ -1575,7 +1575,7 @@
      "entered": true
     },
     {
-     "addr": "0x800D67C0 credits_scroll (inventory name; KFAIL in docs/056)",
+     "addr": "0x800D67C0 credits_scroll (inventory name; KFAIL in )",
      "class": "V3",
      "entered": false
     }

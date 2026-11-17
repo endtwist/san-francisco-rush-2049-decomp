@@ -2,10 +2,10 @@
  * game/race/race.h — race logic (checkpoints, laps, placing, finish)
  *
  * Decompiled from the resident main segment of San Francisco Rush 2049 (USA)
- * (code read from the race RDRAM dump; see docs/043-race-logic.md). Every
+ * (code read from the race RDRAM dump; see references/race-rules.md). Every
  * function runs against the gamecore RDRAM mirror (core.h) at the game's own
  * N64 addresses, so the data layout is byte-exact by construction (the
- * fe_menu.c "RDRAM mirror" pattern, doc 040 B.1).
+ * fe_menu.c "RDRAM mirror" pattern,  B.1).
  *
  * Call graph found in the ROM (per simulation tick, sim thread 0x800E7808):
  *   0x800E6AF8 sim_step
@@ -33,7 +33,7 @@
 extern "C" {
 #endif
 
-/* ---- addresses (all verified against trace_race1 / rdram_race2, doc 043) - */
+/* ---- addresses (all verified against trace_race1 / rdram_race2, references/race-rules.md) - */
 #define RACE_CAR_BASE        0x8014A250u  /* car struct array (0x808 stride) */
 #define RACE_CAR_STRIDE      0x808u
 #define RACE_REC_BASE        0x80152818u  /* per-player race record (0x3B8 stride) */
@@ -132,7 +132,7 @@ typedef struct RaceHooks {
     /* 0x800D3430 branch-node remap used when a car is on a road branch.
      * Default (NULL) = the ROM call itself through pp_call (branch.c
      * race_branch_remap in production; ROM code under the oracle), with the
-     * out words in 0x800ECC18's frame (docs/066 sec. 13). Tests may override. */
+     * out words in 0x800ECC18's frame. Tests may override. */
     void (*branch_remap)(s32 branch, s32 node, s32* out_branch, s32* out_node);
     /* 0x80001578 / 0x8000153C music volume get/set (finish fade) — audio.
      * Default (NULL) = pp_call to the ROM addresses. */
@@ -178,7 +178,7 @@ f32  race_vec_normalize(f32 v[3]);                  /* 0x80098A54 */
  * car+0x220 * car+0x7F4 (velocity scaled), car+0x74C = car+0x22C (pos).
  * 0x800D4DFC later copies car+0x74C -> car+0x794, which 0x800E847C copies
  * to REC_POS: this is how the race record gets its position. NOT race logic
- * itself (doc 032 guessed it was). */
+ * itself (references/ai-drivers.md guessed it was). */
 void race_car_snapshot(s32 car_index, s32 unused);  /* 0x800D4D84 */
 
 /* 0x800EC270: per-car race-record checkpoint init at race start (a0 = car,
@@ -188,14 +188,14 @@ void race_record_init(u32 car, u32 rec);           /* 0x800EC270 */
 /* Race clock: fragment of sim_step 0x800E6AF8 (0x800E6B40..0x800E6B9C):
  * while RACE_G_RUNNING != 0, ticks = ++RACE_G_TICKS; RACE_G_RACE_CLOCK =
  * (f32)ticks * RACE_G_TICK_LEN. The trace shows ticks advancing by 2 per
- * frame: the sim step itself runs twice per video frame (docs/064; the
+ * frame: the sim step itself runs twice per video frame (references/car-physics.md; the
  * former note "second increment site 0x800E5D64" was wrong — 0x800E5D64 is
  * the mode-2 replay reader and never touches the tick counter). Superseded
  * by race_sim_step(), kept for the replay test. */
 void race_clock_tick(void);
 
 /* 0x800E6AF8 the whole per-tick sim step (game/race/sim_step.c,
- * docs/064): clock, speed magnitudes, car controls, local players (timebase,
+ * references/car-physics.md): clock, speed magnitudes, car controls, local players (timebase,
  * auto clutch, reset request, car update), AI round-robin schedule,
  * players_race_update, 0x800DEC8C. Runs on the mirror; callees via pp_call. */
 void race_sim_step(void);
@@ -208,7 +208,7 @@ void race_sim_step(void);
 /* 0x8008B3C8 vec3 magnitude (sqrt(x*x+y*y+z*z) in the ROM's add order) */
 f32 race_vec_mag(const f32 v[3]);
 
-/* docs/066 hand ports (mirror-based, callees via pp_call; each validated by
+/* references/race-rules.md hand ports (mirror-based, callees via pp_call; each validated by
  * game/race/test/oracle_hand.c and registered in game/race/race_adapters.c) */
 s32  race_branch_remap(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed);            /* 0x800D3430 */
 s32  race_branch_map(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed, s32 depth);  /* 0x800D2FA8 */

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen_cases_fe10.py — writes the case file of oracle_fe10 (lane fe10, docs/076).
+"""gen_cases_fe10.py — writes the case file of oracle_fe10 (lane fe10, references/front-end-screens.md).
 
 States: the front-end lane's emulator dumps of the SELECT TRACK and car-select
 screens (game/frontend/fixtures/track.bin.gz, car.bin.gz) and the archived
@@ -35,7 +35,7 @@ def case(fn, dump, args=None, pokes=None, stubs=None, note='', spin=None, ports=
     if spin:
         s += ' spin=%d' % spin      # oracle_fe10 spin=N: the gfx-task count drops to 0 at its N-th read (batch 12)
     if ports:
-        s += ' port=' + ','.join(ports)   # oracle_fe10 port=ADDR,..: CAND runs these callees as their production ports (docs/135)
+        s += ' port=' + ','.join(ports)   # oracle_fe10 port=ADDR,..: CAND runs these callees as their production ports
     if note:
         s += '  # ' + note
     out.append(s)
@@ -151,7 +151,7 @@ case('track', 'fx:track', pokes=tk(mode=0, venue=3, shown=0x55, n=0), note='venu
 for mode, ext, kind in ((3, 0, 0x14), (3, 1, 0x14), (3, 0, 1), (0, 0, 0x14)):
     case('track', 'fx:track', pokes=tk((0x80154628, 1, ext), kind=kind, mode=mode), note='908 mode %d ext %d kind %X' % (mode, ext, kind))
 
-# ---- designed cases against the mutation survivors (docs/076 sec. 3) -----------------
+# ---- designed cases against the mutation survivors -----------------
 STALE = [(0x8014611D + i, 1, 0x5A) for i in range(20)]     # option bytes 0x15..0x28, a value no profile holds
 # confirm with stale option bytes: the 20 profile writes per player become visible; 0 players
 for n in (0, 1, 2):
@@ -168,7 +168,7 @@ for v, nb in ((1, 0), (2, 0), (3, 0), (0, 2)):
 # kind 0: the venue wrap edges with every venue accepted (0x8038B834 answers 1), the secondary index
 # edges, the option bytes reloaded from the profile over stale values, every reverb_setup call logged
 # (venue 0 / 0x11 stepping to 0x12 / 0x10 with the test stubbed are left out: the stub drops 0x8038B834's frame, and
-# the stack slot 0x8038A820 later reads as an alpha byte then keeps an older ROM register save, docs/076 sec. 3)
+# the stack slot 0x8038A820 later reads as an alpha byte then keeps an older ROM register save, references/front-end-screens.md)
 for venue, rep in ((0x12, 0x2000), (1, 0x1000)):
     case('track', 'fx:track', pokes=tk((HELD, 4, 0x80), (REP, 4, rep), *STALE, kind=0, venue=venue), stubs=['8038B834:1/1'],
          note='kind 0 wrap venue %X rep %X' % (venue, rep))
@@ -219,19 +219,19 @@ for k in range(7):
 import os
 for part in ('car', 'carsetup', 'tracksetup', 'trackframe', 'carfns1', 'carfns2', 'cheats',
              'trackdraw', 'cardraw', 'plydraw', 'menudraw', 'mainui', 'video', 'attract',
-             'ptres', 'ptrec', 'ptpg', 'ptcir', 'ptpak',    # lane b13a playthrough (docs/095)
-             'ptend', 'ptcird', 'ptrum',                    # batch 14 post-race ports (docs/105)
-             'ptu',                                        # batch 15 lane U (docs/110)
-             'fF',                                         # batch 15 final pass lane F (docs/116)
-             'c4'):                                        # cleanup lane C4 (docs/125)
+             'ptres', 'ptrec', 'ptpg', 'ptcir', 'ptpak',    # lane b13a playthrough
+             'ptend', 'ptcird', 'ptrum',                    # batch 14 post-race ports
+             'ptu',                                        # batch 15 lane U
+             'fF',                                         # batch 15 final pass lane F
+             'c4'):                                        # cleanup lane C4
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_cases_fe10_%s.py' % part)
     if os.path.exists(f):
         exec(compile(open(f).read(), f, 'exec'))
 
-# ---- batch 12 (docs/087): second base state per target ---------------------------------------
+# ---- batch 12: second base state per target ---------------------------------------
 # Every SELECT TRACK / car-select target above ran on ONE dump (fx:track / fx:car, perturbed). The
 # first lines of each target are repeated on two more emulator captures of the same screen from
-# power-on with pad input only (dumps/load10/emu, docs/077: SINGLE RACE c05, BATTLE v06), so each
+# power-on with pad input only (dumps/load10/emu, references/race-rules.md: SINGLE RACE c05, BATTLE v06), so each
 # function is compared on >= 2 real states. Lines that cannot run there are listed in SECOND_SKIP.
 SECOND = {'fx:track': ['../dumps/load10/emu/c05_track', '../dumps/load10/emu/v06_track'],
           'fx:car': ['../dumps/load10/emu/c05_car', '../dumps/load10/emu/v06_car']}

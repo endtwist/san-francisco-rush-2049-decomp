@@ -1,5 +1,5 @@
 # game/tests/oracle/test/cases_gate_b15g4_designed.txt — DESIGNED lines, batch 15 lane G4 (gameplay V1/V2/VACUOUS/UNTESTED,
-# docs/114). Real dumps with deliberate argument / register / memory edits applied identically to ROM (mipsi) and port;
+# references/ai-drivers.md). Real dumps with deliberate argument / register / memory edits applied identically to ROM (mipsi) and port;
 # scratch structures at 0x80400000 (expansion RAM); words a wrong store would hit are poisoned (5A5A5A5A). Kept only
 # because the ROM runs them cleanly and the port agrees. The comment names the outcome each line aims at.
 # Gating (gather_cases.py globs test/cases_gate*.txt).

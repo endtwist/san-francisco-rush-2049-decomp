@@ -1,4 +1,4 @@
-# RESET button (docs/083 sec. 4 row 25, recommendation 9; batch 12, docs/085): the m64cov `reset` step is a soft
+# RESET button (references/hidden-and-cut-content.md row 25, recommendation 9; batch 12): the m64cov `reset` step is a soft
 # reset (PRE-NMI, then the CPU restarts at the boot vector), `reset hard` a power cycle. RESET during a 1P race on TRACK 1,
 # then (after the game comes back) at the main menu, then a power cycle.
 #env M64COV_PADS=1:mem,0:none,0:none,0:none

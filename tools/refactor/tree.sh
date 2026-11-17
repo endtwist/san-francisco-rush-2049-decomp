@@ -1,4 +1,4 @@
-# tools/refactor/tree.sh — which source tree a build or gate uses (docs/138; before it, docs/129 sec. 1).
+# tools/refactor/tree.sh — which source tree a build or gate uses (; before it).
 # Sourced (not run) by the tools that build game code, after they set ROOT (the repo root):
 #     . "$ROOT/tools/refactor/tree.sh"
 #
@@ -16,7 +16,7 @@ if [ ! -f "$GC/runtime/pp_rt.h" ]; then
   exit 2
 fi
 GC=$(cd "$GC" && pwd)
-#   GC_LAYOUT the subsystem layout of docs/133 (the only one)
+#   GC_LAYOUT the subsystem layout of  (the only one)
 #   GC_PROD   the directory of the production port-library Makefile (make -C "$GC_PROD" lib)
 #   GC_RT     the runtime include directory (pp_rt.h, mipsi.h)
 #   gc_batch_dir BATCH   the directory of a batch oracle suite (tests/oracle_<batch>)

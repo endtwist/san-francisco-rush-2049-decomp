@@ -1,5 +1,5 @@
 # fields 40000
-# playthrough gate (docs/095): copied from tools/coverage/sessions/battle2p.txt (the emulator session), no-pak boot
+# playthrough gate: copied from tools/coverage/sessions/battle2p.txt (the emulator session), no-pak boot
 # (the runner has no Controller Pak), race-finish timeouts x2.7 (the runner drives the lap slower than the emulator).
 # 2P BATTLE (mode 6, needs 2 players; tools/battle/emu/README.md path): MAIN MENU players -> 2, JUST PLAY x2,
 # SELECT MODE up-wrap to BATTLE, track BATTLE 1, cars; both players drive + fire (Z), to the end
@@ -182,7 +182,7 @@ hold 1 005000A0
 wait 300
 release
 phase battle_end
-# batch 14 (docs/105): the emulator session times out here too (dumps/b13a/emu/battle2p/trace.log: "TIMEOUT line 195:
+# batch 14: the emulator session times out here too (dumps/b13a/emu/battle2p/trace.log: "TIMEOUT line 195:
 # waitstate 2000000 600"): the scripted fight does not end the battle, the session then quits through the pause menu.
 # A plain wait of the same 600 fields keeps the emulator's timeline without claiming a screen that never comes.
 wait 600

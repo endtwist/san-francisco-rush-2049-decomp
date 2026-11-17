@@ -2,7 +2,7 @@
 """mutate.py — does the oracle have teeth? For each named ported function,
 apply small source mutations to its C (one at a time), relink the oracle with
 the mutant in place of the real object, rerun that function's cases, count
-killed mutants. Adapted from tools/plan/port_proto/tools/mutate.py to the
+killed mutants. Works on the
 game/tests/oracle layout. Build the oracle first (game/tests/oracle/test.sh).
 
   mutate.py [--per N] NAME [NAME ...]     -> $GC_BUILD_DIR/ported/mutation.json
@@ -14,16 +14,16 @@ import json, os, random, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
-import layout   # noqa: E402  (docs/133: where a porting-era path of ported/ lives in game/)
+import layout   # noqa: E402  (: where a porting-era path of ported/ lives in game/)
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')
 
 
 def PP(rel):
-    """game/ path of a porting-era path relative to ported/ (tools/refactor/layout_map.tsv)"""
+    """game/ path of a porting-era path relative to ported/ (tools/refactor/layout.py)"""
     return layout.path(GCT, 'ported/' + rel)
 
 
-P = os.path.join(GCT, 'tests/oracle')      # the wave-1 oracle suite (ported/ before docs/133)
+P = os.path.join(GCT, 'tests/oracle')      # the wave-1 oracle suite (ported/ before )
 RT = os.path.join(GCT, 'runtime')
 B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')), 'ported')
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',

@@ -2,7 +2,7 @@
  * game/race/test_race.c — validation of the decompiled race logic.
  *
  * Ground truth: per-frame RDRAM captures of a real 6-car, 3-lap Track 1 race
- * run in mupen64plus (tools/race/emu/m64race.c, doc 043):
+ * run in mupen64plus (tools/race/emu/m64race.c, references/race-rules.md):
  *   fixture  game/race/fixtures/race1_events.fix (every frame pair where a
  *            race output changes + controls; tools/race/make_fixture.py)
  *   full     /tmp/m64-race/trace_race1.bin (all 6,900 frames; optional, SKIP
@@ -147,7 +147,7 @@ static int load_track_road(void)
 
 static int g_pairs, g_pair_fail, g_crossings, g_rank_frames, g_rank_fail, g_lap_events, g_finish_events, g_arm_events;
 static int g_field_fail[256];
-static int g_human_laps;         /* laps recorded for slot 0 (RACE_G_LAP_INDEX) in validated pairs (docs/066) */
+static int g_human_laps;         /* laps recorded for slot 0 (RACE_G_LAP_INDEX) in validated pairs */
 
 /* respawn frames: the respawn path (0x800E543C -> 0x800D3B28, NOT
  * decompiled) sets rec+0x358 / car+0x6C4 (and the crash flag car+0x640
@@ -411,7 +411,7 @@ static int run_fixture(const char* path)
 /* ---- raw m64race trace (all frames) ------------------------------------- */
 static const Range k_trace_ranges[] = {
     {0x8002EB80, 0x20}, {0x8010FFC0, 0x740}, {0x8014A100, 0x41A0}, {0x80151C00, 0x2C00},
-    /* docs/066 human-lap traces ("lapranges 1" in the capture driver) add: */
+    /* references/race-rules.md human-lap traces ("lapranges 1" in the capture driver) add: */
     {0x80142740, 0x40}, {0x80142AC8, 0x20}, {0x80144018, 0x08}, {0x80144DA8, 0x20}, {0x80149A78, 0x100}};
 static int g_trace_nr = 4;       /* 4 = classic trace, 9 = human-lap trace */
 static int run_trace(const char* path, u32 debug_flags)
@@ -490,7 +490,7 @@ int main(int argc, char** argv)
     reset_counts();
     if (run_trace(trace, dbg) > 0) report("race1 full trace");
 
-    /* 1b. docs/066: Track 1 race with the local player (slot 0) driven by the
+    /* 1b. references/race-rules.md: Track 1 race with the local player (slot 0) driven by the
      *     capture driver's autopilot (dumps/race/trace_human_auto.bin, 9,257
      *     frames, 3 laps + finish): the human-only paths of
      *     race_passed_checkpoint, race_lap_time_record (0x800D2054) and

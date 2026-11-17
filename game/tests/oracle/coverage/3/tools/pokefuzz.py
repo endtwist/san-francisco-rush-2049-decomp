@@ -22,7 +22,7 @@ from choose import candidates
 from survey_all import read_dump
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CG = json.load(open(os.path.join(evalcases.ROOT, 'tools/plan/port_proto/callgraph.json')))
+CG = json.load(open(os.path.join(evalcases.ROOT, 'tools/port/data/callgraph.json')))
 ACC = re.compile(r'pp_ld_(u8|s8|u16|s16|u32|s32|f32)\(\(?(0x8[0-9A-Fa-f]{7})u')
 _DUMPS = {}
 

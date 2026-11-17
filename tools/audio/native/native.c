@@ -1,5 +1,5 @@
 /* tools/audio/native/native.c — headless native audio: the decompiled MusyX engine + the
- * high-level mixer from a real RDRAM state, no emulator (docs/063 sec. 8).
+ * high-level mixer from a real RDRAM state, no emulator.
  *
  *   native DUMP FRAMES OUTDIR [ROM]
  *
@@ -114,7 +114,7 @@ int main(int argc, char **argv)
     if (gc_rdram_load_dump(argv[1]) < 0) return 1;
     /* cartridge reads: the ROM image at offset 0. MusyX streams its samples with KSEG1
      * addresses (devAddr 0xB0xxxxxx); the osPiStartDma shim reads ROM offset devAddr & 0x0FFFFFFF
-     * as the PI manager does (docs/073 sec. 6), so no extra mapping is needed any more. */
+     * as the PI manager does, so no extra mapping is needed any more. */
     if (gc_rom_load(rom) != 0) fprintf(stderr, "native: no ROM image (%s): PI DMA from extracted files only\n", rom);
     pp_rt_init();
     {   /* musyx batch ports the production dispatch lacks (and a counter on every musyx call) */

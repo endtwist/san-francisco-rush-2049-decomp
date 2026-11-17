@@ -1,4 +1,4 @@
-# final pass lane H (docs/117): designed wave-2 world lines (real captures + recorded edits, both sides)
+# final pass lane H: designed wave-2 world lines (real captures + recorded edits, both sides)
 # hud_lap_counter_anim (the per-player HUD overlay pass): the HUD flag word 0x801174B4 (bit 3 set: skip), game state 5,
 # the HUD enable byte 0x8016137C clear, no players (s16 0x80151AD0 = 0), player 0 car byte +0xEF == 1
 entry hud_lap_counter_anim ${W2CAP}/ghost/func_80107EDC_0.bin.gz ${W2CAP}/ghost/func_80107EDC_0.regs patch=w:801174B4:00400008  # flag bit 3 set

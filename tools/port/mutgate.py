@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mutgate.py — executed-line mutation pass over every VALIDATED wave-1 function
-(docs/059 sec. 4; run by `game/tests/oracle/test.sh --mutation`).
+(; run by `game/tests/oracle/test.sh --mutation`).
 
   mutgate.py [--per N] [--jobs J] [--names a,b,..] [--no-cov] [--subsys s,..]
       -> $GC_BUILD_DIR/ported/mutation_gate.json  (merged into the existing file)
@@ -27,7 +27,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
-import layout   # noqa: E402  the tree's layout (docs/133)
+import layout   # noqa: E402  the tree's layout
 P = layout.path(GCT, 'ported')
 PRT = layout.path(GCT, 'ported/rt')
 MK = os.path.dirname(layout.path(GCT, 'ported/Makefile'))   # the port-library Makefile's directory
@@ -45,7 +45,7 @@ INC = ['-I', PRT, '-I', os.path.join(GCT, 'core'), '-I', GCT]
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w'] + INC
 sys.path.insert(0, HERE)
 from mutate import OPS  # noqa: E402
-ORACLE_OPTS = ['-k', os.path.join(P, 'known_failures.txt'),   # xfail=TAG lines (docs/059 sec. 8)
+ORACLE_OPTS = ['-k', os.path.join(P, 'known_failures.txt'),   # xfail=TAG lines
                '-a', os.path.join(P, 'test/ipa_maps.txt'), '-A', os.path.join(P, 'test/capture_maps.txt'), '-s', os.path.join(P, 'test/os_stubs.txt'),
                '-z', os.path.join(HERE, 'data/fninfo.tsv'), '-q']
 TIMEOUT = int(os.environ.get('MUT_TIMEOUT', '300'))
@@ -261,7 +261,7 @@ def main():
     k = sum(out[n]['killed'] for n in names if n in out)
     print('mutation: %d functions, %d/%d mutants killed (%.0f%%) on executed lines -> %s (%.0fs)'
           % (len(names), k, m, 100.0 * k / max(m, 1), outp, time.time() - t0))
-    # durable copy (docs/073 sec. 9): report.py counts V3 from the archive when a
+    # durable copy: report.py counts V3 from the archive when a
     # build dir has no mutation run of its own
     subprocess.run([sys.executable, os.path.join(HERE, 'mutarchive.py'), '--part', 'wave1=' + outp])
 

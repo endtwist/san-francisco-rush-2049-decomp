@@ -2,7 +2,7 @@
 
 The Windows twin of `Rush2049-Mac/`: the same decompiled game (**gamecore**, compiled in
 place from `../gamecore`) driven by a native C host on **SDL2 + OpenGL 3.3** instead of
-Swift + Metal. It tracks the **batch 12** Mac app (docs/061 sec. P9, docs/084, the docs/056
+Swift + Metal. It tracks the **batch 12** Mac app (/084, the 
 owner decisions): what is ROM logic and what is host is the same as there.
 
 - **Default: the game boots from its own decompiled spine** (game/boot `boot_run` on a
@@ -12,18 +12,18 @@ owner decisions): what is ROM logic and what is host is the same as there.
   validated boot configuration) unless `RUSH_VENUE` or `RUSH_SELFTEST` is set; an explicit
   `RUSH_BOOT` is left alone.
 - **Developer quick start:** `RUSH_VENUE=<key|index> [RUSH_CAR=n]` goes straight into a race
-  started by the game's own code (`gcb_standalone_start`, docs/075) and stepped by `gcb_step`.
+  started by the game's own code (`gcb_standalone_start`, references/rom-and-resources.md) and stepped by `gcb_step`.
 - **Rendering:** one view, the game's own display lists (live frame build) through
   game/render + `src/hle*.c`, with draw-time interpolation. The game draws its own HUD.
   The debug labels (renderer, audio path, a debug line) are off by default: `RUSH_DEBUG_OVERLAY=1`
-  starts with them on, **F3** toggles them (docs/134).
+  starts with them on, **F3** toggles them.
 - **Optional extra, NOT original behaviour, off by default:** `RUSH_SHOW_EXIT_GAME=1`
   enables the hidden MAIN MENU row EXIT GAME on the boot path; selecting it quits the app.
   `RUSH_ONLINE=1` turns MAIN MENU row 5 into ONLINE: the planned online screens, drawn by the
-  game's own menu code, with demo data (NEW, no networking yet; docs/103).
+  game's own menu code, with demo data (NEW, no networking yet; references/front-end-screens.md).
   `RUSH_UNLOCK_ALL=1` makes everything available (every track, stunt arena, OBSTACLE, battle arena,
   car, circuit and car part) through the game's own ALL CARS / ALL TRACKS / ALL PARTS cheat switches;
-  nothing of it is saved on the Controller Pak (NEW; docs/136).
+  nothing of it is saved on the Controller Pak (NEW; references/unlocks-and-cheats.md).
 
 | Mac (`Rush2049-Mac/Sources`) | Windows (`src/`) |
 |---|---|
@@ -83,7 +83,7 @@ Other switches as on the Mac: `RUSH_FIXEDSTEP=1`, `RUSH_HLE_INTERP=0`, `RUSH_AI=
 ## Controls (port 1; host input only — the game decides what each N64 button does)
 
 The keyboard and a game controller together produce every N64 button, so the game's cheat
-codes (docs/054 sec. 2) can be entered. All held keys count in the same tick (no key
+codes can be entered. All held keys count in the same tick (no key
 repeat). Same mapping as `Rush2049-Mac/Sources/Input/PadInput.swift` (SDL scancodes,
 SDL_GameController):
 
@@ -106,7 +106,7 @@ captured frame, **F6** draw-time interpolation. **F11** toggles fullscreen (Wind
 ## Windows-specific host differences
 
 - **No `fork()`**: `gcb_standalone_start` (the quick start; every venue start is the game's
-  own boot, docs/075) runs the boot in a child copy of the executable (`--gcb-sa-child`),
+  own boot, references/rom-and-resources.md) runs the boot in a child copy of the executable (`--gcb-sa-child`),
   which hands the info and the RDRAM image back through a temp file. Same request, same
   bytes; a failed child write is reported (exit 3), as the fork child's pipe write.
 - `game/core`: the RDRAM mirror is `VirtualAlloc`ed; the `RUSH_GUARD_CODE` code guard

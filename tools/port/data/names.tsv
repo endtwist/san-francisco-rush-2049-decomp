@@ -1,34 +1,34 @@
 # tools/port/data/names.tsv — evidence names of registry entries whose decomp symbol name is wrong.
 # The decomp's symbol names (SFRush2049-decomp symbol_addrs / C symbols) are evidence for function
-# BOUNDARIES only (docs/040 B.4.2). A row here renames the registry entry (PPPortInfo name, pp_<name>
+# BOUNDARIES only ( B.4.2). A row here renames the registry entry (PPPortInfo name, pp_<name>
 # symbols, port file, case/data files) from the symbol to what the ROM code does.
 #   - wave 1: tools/port/gen_all.py ports the decomp symbol (functable.json `symbol`) and emits it
 #     under NAME (tools/port/names.py canon()); functable.json is keyed by NAME.
 #   - wave 2: the batch worklist tools/port2/batches/<batch>.txt carries NAME in column 2 (the
 #     candidates keep the decomp symbol); the batch gen.py emits under the inventory name.
-# Applied once by tools/port/rename.py (idempotent). Names follow the validated hand ports of the
+# Names follow the validated hand ports of the
 # owning lane where one exists (game/race, game/physics: same address, same name).
 # PART ADDR SYMBOL NAME  # evidence
-wave1	0x800ACA9C	handbrake_apply	coll_quad_find	# docs/044 1.2: from a start node (0 = root *0x80124EEC) climb QNode.next until (x,y) is inside, then 0x800AC9BC descends to the leaf; caller 0x800C6AA0 wheel ground query fetches the leaf's collision-poly list. No handbrake.
-wave1	0x800BCEE4	camera_collision_avoid	contact_impulse	# docs/067 sec. 1: contact frame / impulse, physai hand port physics/pa_contact_impulse.c (V3); callee of the wheel/contact code, not the camera
-wave1	0x8009DC50	track_collision	scene_chain_visible	# docs/044 1.1: recursive walk over the 0x44-byte scene nodes at 0x8012E700, returns 1 if any node of the chain lacks hidden bit 0x100<<viewport; no geometry, no collision
-wave1	0x8009DD18	track_collision_edge	scene_node_visible	# docs/044 1.1: node-visible test used by the scene walker 0x8009DD88 (calls 0x8009DC50)
-wave1	0x8009DD88	track_collision_wall	scene_walk	# docs/044 1.1, docs/065 sec. 16 call tree: the render scene walker (emits display lists via 0x8009C8F0)
-wave1	0x800C6AA0	entity_update	wheel_force	# docs/067 sec. 1 (physics/pa_wheel_force.c), docs/044 1.2: per-wheel road contact (ground query: 0x800ACA9C/0x800AC9BC/0x800ADCE0/0x800C3AD0), called 4x from phase A 0x800CF06C
-wave1	0x800C2BE0	camera_scene_manager	race_stunt_frame	# docs/066 sec. 1 (race/stunt_frame.c), docs/048: mode-4 per-frame stunt/trick detection
-wave1	0x800EC2F8	world_physics_tick	race_init	# docs/066 sec. 1 (race/race_init.c): race/car init from the slot table
-wave1	0x800D1CE0	car_setup_confirm	race_finish_place	# docs/066 sec. 1, docs/043 (race/race.c): finish lock + placing of finished records
-wave1	0x800F93A0	render_large_objects	race_drone_catchup	# docs/066 sec. 1 (race/drone_catchup.c): drone catch-up speed scale car+0x7EC / boost car+0x7F0 by place
-wave1	0x800CF290	menu_video_settings	matrix_renormalise	# docs/067 sec. 1 (physics/pa_flag_reset.c): car orientation matrix renormalisation in the physics pipeline
-wave1	0x800CED3C	menu_audio_settings	car_car_contact	# docs/067 sec. 1 (physics/pa_phase_a_tail.c): car-vs-car contact, phase A tail
-wave1	0x800D24C8	race_countdown_display	race_passed_checkpoint	# docs/066 sec. 1, docs/043 (race/race.c): checkpoint passed (lap arming, lap++, finish lock, split, banner)
-wave1	0x800ECC18	world_gravity_apply	race_distance_update	# docs/066 sec. 1, docs/043 (race/race.c): race distance; branch path calls 0x800D3430
-wave1	0x800EC0DC	race_init_helper	race_frame_players	# docs/066 sec. 1 (race/race_frame.c): calls 0x800E847C, mode-2 extra players, 0x800EB90C each frame
-wave1	0x800E2A64	object_update_full	car_physics_pipeline	# docs/067 sec. 2, docs/040 A.3: the car physics pipeline (phases A..G) driven per car
-wave1	0x8009C8F0	particle_system	track_geometry_process	# docs/044 1.1: per-node LOD/distance decision + DL emission (non-ABI: node in s7); the symbol_addrs name is the correct one, the matched C symbol is not
-ui	0x800D3B28	stunt_combo_display	race_respawn_place	# docs/066 sec. 1 (race/respawn.c), docs/064: respawn re-placement on the road / arena path
-ui	0x800A377C	track_render_process	pak_manager	# docs/044 1.1, docs/048: controller-pak manager (osPfsInitPak, osPfsFreeBlocks x3, osPfsFileState, rumble state 10); single caller 0x800C816C
-ui	0x800FBF88	countdown	race_state_update	# docs/066 sec. 1 (race/race_state.c): race state machine (setup, pre-GO, GO flip, racing, end rules, results)
-vehicle	0x800C6404	camera_victory	wheel_pre_pass	# docs/067 sec. 1 (physics/pa_wheel_pre_pass.c): wheel pre-pass (wall / tube contacts)
-vehicle	0x800FA9B4	render_viewport_init	race_frame_update	# docs/066 sec. 1 (race/race_frame.c): per-frame race update (players, mode dispatch, checkpoints, re-placement effects)
-vehicle	0x80096734	entity_lod_select	dl_relocate	# docs/044 1.1, docs/041: F3DEX2 display-list relocator of the loader (compares opcodes 0xDA/0xDC/0xE1, rewrites with 0xDE01 branches)
+wave1	0x800ACA9C	handbrake_apply	coll_quad_find	# references/tracks-and-roads.md 1.2: from a start node (0 = root *0x80124EEC) climb QNode.next until (x,y) is inside, then 0x800AC9BC descends to the leaf; caller 0x800C6AA0 wheel ground query fetches the leaf's collision-poly list. No handbrake.
+wave1	0x800BCEE4	camera_collision_avoid	contact_impulse	# references/car-physics.md: contact frame / impulse, physai hand port physics/pa_contact_impulse.c (V3); callee of the wheel/contact code, not the camera
+wave1	0x8009DC50	track_collision	scene_chain_visible	# references/tracks-and-roads.md 1.1: recursive walk over the 0x44-byte scene nodes at 0x8012E700, returns 1 if any node of the chain lacks hidden bit 0x100<<viewport; no geometry, no collision
+wave1	0x8009DD18	track_collision_edge	scene_node_visible	# references/tracks-and-roads.md 1.1: node-visible test used by the scene walker 0x8009DD88 (calls 0x8009DC50)
+wave1	0x8009DD88	track_collision_wall	scene_walk	# references/tracks-and-roads.md 1.1, references/display-lists-and-textures.md call tree: the render scene walker (emits display lists via 0x8009C8F0)
+wave1	0x800C6AA0	entity_update	wheel_force	# references/car-physics.md (physics/pa_wheel_force.c), references/tracks-and-roads.md 1.2: per-wheel road contact (ground query: 0x800ACA9C/0x800AC9BC/0x800ADCE0/0x800C3AD0), called 4x from phase A 0x800CF06C
+wave1	0x800C2BE0	camera_scene_manager	race_stunt_frame	# references/race-rules.md (race/stunt_frame.c), references/stunt-mode-and-ghosts.md: mode-4 per-frame stunt/trick detection
+wave1	0x800EC2F8	world_physics_tick	race_init	# references/race-rules.md (race/race_init.c): race/car init from the slot table
+wave1	0x800D1CE0	car_setup_confirm	race_finish_place	# references/race-rules.md/043 (race/race.c): finish lock + placing of finished records
+wave1	0x800F93A0	render_large_objects	race_drone_catchup	# references/race-rules.md (race/drone_catchup.c): drone catch-up speed scale car+0x7EC / boost car+0x7F0 by place
+wave1	0x800CF290	menu_video_settings	matrix_renormalise	# references/car-physics.md (physics/pa_flag_reset.c): car orientation matrix renormalisation in the physics pipeline
+wave1	0x800CED3C	menu_audio_settings	car_car_contact	# references/car-physics.md (physics/pa_phase_a_tail.c): car-vs-car contact, phase A tail
+wave1	0x800D24C8	race_countdown_display	race_passed_checkpoint	# references/race-rules.md/043 (race/race.c): checkpoint passed (lap arming, lap++, finish lock, split, banner)
+wave1	0x800ECC18	world_gravity_apply	race_distance_update	# references/race-rules.md/043 (race/race.c): race distance; branch path calls 0x800D3430
+wave1	0x800EC0DC	race_init_helper	race_frame_players	# references/race-rules.md (race/race_frame.c): calls 0x800E847C, mode-2 extra players, 0x800EB90C each frame
+wave1	0x800E2A64	object_update_full	car_physics_pipeline	# references/car-physics.md/040 A.3: the car physics pipeline (phases A..G) driven per car
+wave1	0x8009C8F0	particle_system	track_geometry_process	# references/tracks-and-roads.md 1.1: per-node LOD/distance decision + DL emission (non-ABI: node in s7); the symbol_addrs name is the correct one, the matched C symbol is not
+ui	0x800D3B28	stunt_combo_display	race_respawn_place	# references/race-rules.md (race/respawn.c), references/car-physics.md: respawn re-placement on the road / arena path
+ui	0x800A377C	track_render_process	pak_manager	# references/tracks-and-roads.md 1.1, references/stunt-mode-and-ghosts.md: controller-pak manager (osPfsInitPak, osPfsFreeBlocks x3, osPfsFileState, rumble state 10); single caller 0x800C816C
+ui	0x800FBF88	countdown	race_state_update	# references/race-rules.md (race/race_state.c): race state machine (setup, pre-GO, GO flip, racing, end rules, results)
+vehicle	0x800C6404	camera_victory	wheel_pre_pass	# references/car-physics.md (physics/pa_wheel_pre_pass.c): wheel pre-pass (wall / tube contacts)
+vehicle	0x800FA9B4	render_viewport_init	race_frame_update	# references/race-rules.md (race/race_frame.c): per-frame race update (players, mode dispatch, checkpoints, re-placement effects)
+vehicle	0x80096734	entity_lod_select	dl_relocate	# references/tracks-and-roads.md 1.1, references/boot-and-threads.md: F3DEX2 display-list relocator of the loader (compares opcodes 0xDA/0xDC/0xE1, rewrites with 0xDE01 branches)

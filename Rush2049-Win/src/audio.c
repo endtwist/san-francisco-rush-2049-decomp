@@ -1,5 +1,5 @@
 /* Rush2049-Win/src/audio.c — SDL audio output for gamecore's high-level MusyX
- * mixer (port of Audio/AudioOutput.swift, docs/063 sec. 5).
+ * mixer (port of Audio/AudioOutput.swift, references/audio-musyx.md).
  *
  * Pull model: the SDL audio callback (its own thread) calls gcb_audio_render,
  * which copies float stereo frames out of the lock-free ring the game thread
@@ -78,7 +78,7 @@ int audio_start(void)
     }
     SDL_PauseAudioDevice(g_dev, 0);
     g_running = 1;
-    fprintf(stderr, "[audio] running at %d Hz (gamecore mixer, decompiled MusyX engine driven per tick, docs/063)\n", g_rate);
+    fprintf(stderr, "[audio] running at %d Hz (gamecore mixer, decompiled MusyX engine driven per tick, references/audio-musyx.md)\n", g_rate);
     return 1;
 }
 

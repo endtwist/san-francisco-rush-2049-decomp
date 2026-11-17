@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """reachmap.py — whole-game reach map: which ROM functions each feature runs, joined with
-the project evidence levels (docs/079).
+the project evidence levels.
 
   reachmap.py build  [SESSION ...]   dumps/cov10/runs/<s>/*.cov -> tools/coverage/data/reach/<s>.tsv
   reachmap.py evidence [--build-dir DIR] [--parts P1,P2]
                                      refresh tools/coverage/data/evidence.tsv from tools/port/report.py
                                      (default GC_BUILD_DIR); the committed snapshot is what `report` reads.
-                                     --parts (batch 15, docs/107): replace only the rows of these report.py
+                                     --parts (batch 15, references/audio-musyx.md): replace only the rows of these report.py
                                      parts (e.g. wave1,wave2/musyx: the parts a lane's build dir actually ran)
                                      and keep every other row and data/dispatch.tsv of the snapshot
   reachmap.py report [--md FILE] [--json FILE] [--top N]
@@ -14,8 +14,8 @@ the project evidence levels (docs/079).
                                      inventory -> data/reachmap.json, data/gaps.tsv and the Markdown
                                      report (default tools/coverage/data/reachmap.md)
                      [--shipped FILE | --no-shipped]
-                                     the shipped-port audit (tools/gate/shipped.sh -> data/shipped.tsv, docs/126)
-                                     is applied BY DEFAULT (docs/127): every non-REVIEWED finding whose function
+                                     the shipped-port audit (tools/gate/shipped.sh -> data/shipped.tsv)
+                                     is applied BY DEFAULT: every non-REVIEWED finding whose function
                                      would otherwise count as done is reclassified UNPORTED, levels.tsv keeps the
                                      credit it had in its `credit_before_shipped` column (shipped.py re-checks that
                                      credit), and `report` exits 1 when any finding applied. --shipped FILE reads
@@ -24,10 +24,10 @@ the project evidence levels (docs/079).
 `report` needs only committed files (works from a clean checkout); `build` needs the local
 session output of run_sessions.py; `evidence` needs a game build dir (GC_BUILD_DIR of a run_all.sh run).
 
-Batch 12 (docs/085):
-  - dead code out of the denominators: docs/083 classes a / b / e (tools/coverage/deadcode/classify.tsv,
+Batch 12:
+  - dead code out of the denominators: references/hidden-and-cut-content.md classes a / b / e (tools/coverage/deadcode/classify.tsv,
     + data/dead_extra.tsv) are their own DEAD column, never a gap; data/dead.tsv lists them
-  - counter blind spots: docs/083 class f (thread entries, entrypoint, exception, jr targets, inventory
+  - counter blind spots: references/hidden-and-cut-content.md class f (thread entries, entrypoint, exception, jr targets, inventory
     split) count as entered (entered_by = blind-spot); 0x801046FC / 0x80104704 added (extra_functions.csv)
   - per-implementation attribution: when a hand adapter runs at an address (data/dispatch.tsv, the
     production table of `make -C game/runtime regcheck`, copied by `evidence`), the shadowed
@@ -35,7 +35,7 @@ Batch 12 (docs/085):
     data/attribution.tsv lists every such address, with the counted-before class
   - data/thin_evidence.tsv: V3 rows on < 3 counted mutants or sampled mutants < 5 % of executed sites
 
-Counting method (docs/079 sec. 3.2): the private emulator core counts every TAKEN jump with a
+Counting method: the private emulator core counts every TAKEN jump with a
 link register (JAL, JALR, BxxAL) by target = a CALL, and every taken J by target = a JUMP.
 A function is ENTERED in a phase when it has calls > 0, or jumps > 0 at its exact start (tail
 call). Overlay window targets (0x8038A400.., ovl1 menus vs ovl2 race/battle HUD share vram) carry
@@ -61,7 +61,7 @@ RUNS = os.path.join(ROOT, 'dumps/cov10/runs')
 DEADCLS = os.path.join(HERE, 'deadcode/classify.tsv')
 DEADX = os.path.join(DATA, 'dead_extra.tsv')
 DISPATCH = os.path.join(DATA, 'dispatch.tsv')
-DEAD_CLASSES = ('a', 'b', 'e')     # docs/083: no reference / only from dead code / library with no path
+DEAD_CLASSES = ('a', 'b', 'e')     # references/hidden-and-cut-content.md: no reference / only from dead code / library with no path
 THIN_MUTANTS, THIN_SAMPLE = 3, 0.05
 OVL_LO, OVL_HI = 0x8038A400, 0x803C0000
 MINPHASE = 300      # frames; shorter phases (boot, load) only attribute what runs nowhere else
@@ -69,7 +69,7 @@ MINPHASE = 300      # frames; shorter phases (boot, load) only attribute what ru
 # evidence classes, worst first (severity used for the gap ranking)
 SEVERITY = {'UNPORTED': 6, 'FAIL': 6, 'KFAIL': 5, 'UNTESTED': 5, 'VACUOUS': 4, 'E2E': 4, 'V1': 3, 'LANE': 3,
             'PLATFORM': 3, 'SHIM': 2, 'NATIVE': 1, 'V2': 1, 'V3': 0, 'EMPTY': 0, 'NOMUT': 0, 'NOOUT': 0, 'REPLACED': 0}
-# done classes (docs/056 sec. 9): V3 + EMPTY (verified) + NOMUT (no killable mutant; SHIM rows too) + NOOUT (no
+# done classes: V3 + EMPTY (verified) + NOMUT (no killable mutant; SHIM rows too) + NOOUT (no
 # observable output, tools/port/data/noout.tsv) + REPLACED (PLATFORM/NATIVE with a named host replacement a gate
 # exercises, tools/port/data/replaced.tsv). Only V3 is ever reported as V3.
 DONE = ('V3', 'EMPTY', 'NOMUT', 'NOOUT', 'REPLACED')
@@ -186,7 +186,7 @@ def cmd_build(a):
                     rows.append((ph, img, '0x%08X' % st, c, j, i))
         out = os.path.join(REACH, s + '.tsv')
         with open(out, 'w') as f:
-            f.write('# cov10 reach: session %s (docs/079). calls = taken JAL/JALR/BxxAL to the function start; '
+            f.write('# cov10 reach: session %s. calls = taken JAL/JALR/BxxAL to the function start; '
                     'tails = taken J to the start; interior = call targets inside the body\n' % s)
             for ph in order:
                 f.write('#frames\t%s\t%d\n' % (ph, frames.get(ph, 0)))
@@ -231,7 +231,7 @@ def cmd_evidence(a):
     os.replace(tmp, EVID)
     gcb = env.get('GC_BUILD_DIR') or os.path.join(os.environ.get('TMPDIR', '/tmp'), GCN + '-build')
     dsp = os.path.join(gcb, 'ported/dispatch.tsv')
-    if os.path.exists(dsp):           # production dispatch table (game/runtime `make regcheck`, docs/071 sec. 4)
+    if os.path.exists(dsp):           # production dispatch table (game/runtime `make regcheck`)
         import shutil
         shutil.copyfile(dsp, DISPATCH)
     else:
@@ -255,9 +255,9 @@ _PROD = None
 
 
 def prod_registry():
-    """{addr: (part, name)} of the ONE production registry (registry_prod.c, docs/071): the port that ships
+    """{addr: (part, name)} of the ONE production registry (registry_prod.c): the port that ships
     for each address of the merged wave 1 + wave 2 table. Read from game/runtime/manifest.tsv, the checked-in
-    manifest of the production registry (docs/133 sec. 4)."""
+    manifest of the production registry."""
     global _PROD
     if _PROD is None:
         _PROD = {int(r['addr'], 16): (r['part'], r['name'])
@@ -275,16 +275,15 @@ CRANK = {'EMPTY': 10, 'V3': 10, 'NOMUT': 10, 'NOOUT': 10, 'V2': 9, 'V1': 8, 'LAN
 
 # lane of a claim source / hand registry file (per-implementation attribution, batch 12)
 LANE_OF = [('game/runtime/hand_adapters.c', 'race'), ('game/race/race_adapters.c', 'race'),
-           ('game/race/', 'race'), ('docs/066', 'race'), ('docs/043', 'race'), ('docs/064', 'race'),
-           ('game/physics/physai_adapters.c', 'physai'), ('docs/067', 'physai'), ('docs/077', 'physai'),
-           ('game/battle/battle_adapters.c', 'battle'), ('game/battle/', 'battle'), ('docs/068', 'battle'),
-           ('game/race/raceframe_adapters.c', 'raceframe'), ('docs/082', 'raceframe+fe10'),
-           ('game/frontend/fe10_adapters.c', 'fe10'), ('game/frontend/fe10_', 'fe10'), ('docs/076', 'fe10'),
-           ('docs/105', 'fe10'), ('docs/110', 'fe10'),
-           ('game/crash/crash10_adapters.c', 'crash10'), ('docs/078', 'crash10'),
+           ('game/race/', 'race'), ('race:', 'race'),
+           ('game/physics/physai_adapters.c', 'physai'), ('physai:', 'physai'),
+           ('game/battle/battle_adapters.c', 'battle'), ('game/battle/', 'battle'), ('battle:', 'battle'),
+           ('game/race/raceframe_adapters.c', 'raceframe'), ('raceframe:', 'raceframe+fe10'),
+           ('game/frontend/fe10_adapters.c', 'fe10'), ('game/frontend/fe10_', 'fe10'), ('fe10:', 'fe10'),
+           ('game/crash/crash10_adapters.c', 'crash10'), ('crash10:', 'crash10'),
            ('game/race/snapfree_adapters.c', 'load'), ('game/race/load10_adapters.c', 'load'),
-           ('docs/075', 'load'), ('game/render/render_adapters.c', 'render'),
-           ('game/audio/audio_adapters.c', 'audio'), ('docs/072', 'boot'), ('docs/054', 'unlocks')]
+           ('game/render/render_adapters.c', 'render'),
+           ('game/audio/audio_adapters.c', 'audio'), ('boot:', 'boot'), ('unlocks:', 'unlocks')]
 PREFIXES = ('race_', 'phys_', 'battle_', 'crash_', 'hand_', 'rf_', 'fe10_')
 
 
@@ -336,7 +335,7 @@ def dispatch():
 
 def _report_class(r):
     lv = r['level']
-    if lv in ('V1', 'V2', 'V3', 'EMPTY', 'NOMUT', 'NOOUT'):     # EMPTY (verified): docs/056 sec. 9, tools/port/empty.py
+    if lv in ('V1', 'V2', 'V3', 'EMPTY', 'NOMUT', 'NOOUT'):     # EMPTY (verified): /port/empty.py
         return lv
     if r['verdict'] in ('FAIL', 'KFAIL', 'UNTESTED'):
         return r['verdict']
@@ -345,11 +344,11 @@ def _report_class(r):
 
 def _ev_class(f, by_addr, by_name, lane, attrib=None):
     """-> (class, source, lane_name). The strongest claim on the code that RUNS at the address:
-      - the docs/070 evidence row (generated / wave-2 port) when it is the production registry entry and no
+      - the  evidence row (generated / wave-2 port) when it is the production registry entry and no
         hand adapter shadows it;
       - the lane evidence (lane_evidence.py) of the running hand adapter: its registration (LANE / E2E) and
-        the lane's level rows that name it or come from its lane (batch 12, docs/085). A lane V3 that names
-        another implementation (e.g. docs/067 ground_speed at 0x8008B3C8, where race_vec_mag runs) is not
+        the lane's level rows that name it or come from its lane (batch 12). A lane V3 that names
+        another implementation (e.g. references/car-physics.md ground_speed at 0x8008B3C8, where race_vec_mag runs) is not
         counted. With no hand adapter at the address, every lane claim counts as before (IPA helpers of a
         hand port: battle ovl2).
     A report row whose port does not ship (not the registry_prod.c entry, e.g. wave2/<b>/unvalidated/) is
@@ -359,9 +358,9 @@ def _ev_class(f, by_addr, by_name, lane, attrib=None):
     r = None
     rpb = REPLACED.get((f['image'], f['start']))
     if rpb and rpb['how'] == 'boot':
-        # docs/127 sec. 2 (owner decision 2026-11-15): production (boot_install) runs a boot-layer OS / libultra /
+        #  (owner decision 2026-11-15): production (boot_install) runs a boot-layer OS / libultra /
         # pak replacement at this address in front of the credited shim or registry port, so neither is the code
-        # that runs; the docs/056 REPLACED rule applies (replaced.tsv names the replacement and its gate)
+        # that runs; the  REPLACED rule applies (replaced.tsv names the replacement and its gate)
         return 'REPLACED', 'replaced.tsv: %s (boot); gate %s' % (rpb['replacement'], rpb['gate']), None
     if f['image'] in ('static', 'game'):
         r = by_addr.get(f['start'])
@@ -411,41 +410,41 @@ def _ev_class(f, by_addr, by_name, lane, attrib=None):
     rp = REPLACED.get((f['image'], a))
     if cands:
         c, src = max(cands, key=lambda cs: CRANK[cs[0]])
-        # batch 15 (docs/106 sec. 3): a REPLACED row (named host replacement + gate) beats a lane claim that
+        # batch 15: a REPLACED row (named host replacement + gate) beats a lane claim that
         # states no level (LANE / E2E: a registration or a file table, not evidence)
         if rp and c in ('LANE', 'E2E'):
             return 'REPLACED', 'replaced.tsv: %s (%s); gate %s' % (rp['replacement'], rp['how'], rp['gate']), lname
         he = HAND_EMPTY.get((f['image'], a))
         if he and c == 'LANE':                           # EMPTY (verified) hand port: tools/port/empty.py --hand
             return 'EMPTY', 'hand_empty.tsv: ' + he[:160], lname
-        # batch 15 (docs/106 sec. 1): a no-level claim of a port that production does not run (no registry,
+        # batch 15: a no-level claim of a port that production does not run (no registry,
         # dispatch or boot table entry) is stale: the address is a stub hit in production
-        if c == 'LANE' and src.startswith(('lane:docs/054',)) and not production_port(f['image'], a, lane):
-            return 'UNPORTED', 'stale claim %s: port not registered in production (docs/106 sec. 1)' % src[5:], lname
+        if c == 'LANE' and src.startswith('lane:unlocks:') and not production_port(f['image'], a, lane):
+            return 'UNPORTED', 'stale claim %s: port not registered in production' % src[5:], lname
         return c, src, lname
     dr = lane.drafted(f['image'], a)
     if dr:
-        return 'UNPORTED', 'draft %s (%s): not registered in production (docs/095 sec. 2.2, docs/106 sec. 1)' % (dr[0], dr[1]), None
+        return 'UNPORTED', 'draft %s (%s): not registered in production' % (dr[0], dr[1]), None
     if f['image'] in ('static', 'game') and a in SHIMS:
-        return 'NOMUT', 'SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)', None
+        return 'NOMUT', 'SHIM: references/boot-and-threads.md shim table, tested against the ROM, nothing to mutate', None
     if f['image'] in ('static', 'game') and a in BOOTSPINE:
-        return 'LANE', 'docs/072', None
+        return 'LANE', 'references/boot-and-threads.md', None
     if rp:
         return 'REPLACED', 'replaced.tsv: %s (%s); gate %s' % (rp['replacement'], rp['how'], rp['gate']), None
     if f['subsystem'] == 'libgcc':
         return 'NATIVE', 'libgcc helper', None
     if f['subsystem'] == 'inflate':
-        # batch 15 (docs/106 sec. 3): no C port exists. The cartridge endpoints are REPLACED (replaced.tsv), but
+        # batch 15: no C port exists. The cartridge endpoints are REPLACED (replaced.tsv), but
         # the saved-ghost loader 0x800CBE08 inflates a RAM buffer through inflate_entry_alt 0x8000697C, so the
-        # DEFLATE internals are live game code with no port (they were LANE "docs/072 inflate endpoints")
-        return 'UNPORTED', 'no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08, docs/106 sec. 3)', None
+        # DEFLATE internals are live game code with no port (they were LANE "references/boot-and-threads.md inflate endpoints")
+        return 'UNPORTED', 'no C port (DEFLATE internals; live via inflate_entry_alt 0x8000697C from 0x800CBE08)', None
     if (f.get('gamecore_state') or '').startswith(('validated', 't3-validated')):
-        if not production_port(f['image'], a, lane):    # batch 15 (docs/106 sec. 1): production runs a stub here
-            return 'UNPORTED', 'inventory gamecore_state %s is stale: no port registered in production (docs/106 sec. 1)' \
+        if not production_port(f['image'], a, lane):    # batch 15: production runs a stub here
+            return 'UNPORTED', 'inventory gamecore_state %s is stale: no port registered in production' \
                 % f['gamecore_state'], None
         return 'LANE', 'inventory gamecore_state (stale; no registry entry)', None
     if f['subsystem'] == 'libultra':
-        return 'PLATFORM', 'libultra, docs/056 sec. 9', None
+        return 'PLATFORM', 'libultra, ', None
     return 'UNPORTED', '-', None
 
 
@@ -453,7 +452,7 @@ _BOOTREG = None
 
 
 def production_port(image, a, lane):
-    """is a port of this address installed in production? (batch 15, docs/106 sec. 1): the production dispatch
+    """is a port of this address installed in production? (batch 15): the production dispatch
     table (data/dispatch.tsv, main image: hand or registry tier), a hand registry (lane.reg: hand/*_adapters.c
     and the fe10 lists they register), or a boot-lane registry entry (game/boot/*.c: PPPortInfo / E(...))"""
     global _BOOTREG
@@ -469,7 +468,7 @@ def production_port(image, a, lane):
 
 
 def load_dead():
-    """{(image, addr): (class, evidence, feature)} of docs/083: dead (a/b/e) and blind spots (f)"""
+    """{(image, addr): (class, evidence, feature)} of references/hidden-and-cut-content.md: dead (a/b/e) and blind spots (f)"""
     dead, blind = {}, {}
     if os.path.exists(DEADCLS):
         for r in csv.DictReader((l for l in open(DEADCLS) if not l.startswith('#')), delimiter='\t'):
@@ -496,7 +495,7 @@ def _addrs(path, lo=None, hi=None):
     return {int(x, 16) for x in re.findall(r'0x(8[0-9A-Fa-f]{7})', t)}
 
 
-SHIMS = _addrs('game/runtime/shims/shims.c', 'const PPShim pp_shim_table[] = {', '};')   # the table only (docs/126 sec. 2.2, docs/127)
+SHIMS = _addrs('game/runtime/shims/shims.c', 'const PPShim pp_shim_table[] = {', '};')   # the table only
 REPLACED = {(r['image'], int(r['addr'], 16)): r for r in csv.DictReader(
     (l for l in open(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) if not l.startswith('#')), delimiter='\t')
     if r['status'] == 'REPLACED'} if os.path.exists(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) else {}
@@ -505,8 +504,8 @@ UNSHIPPED = {(r['image'], int(r['addr'], 16)): r['reason'] for r in csv.DictRead
     (l for l in open(_US) if not l.startswith('#')), delimiter='\t')} if os.path.exists(_US) else {}
 
 
-# shipped-port audit (docs/126): {(image, addr): 'FINDING reason'} of data/shipped.tsv, applied by `report` by
-# default (docs/127; `--no-shipped` skips it). SHIPPED_APPLIED: {(image, addr): (class, source)} the credit each
+# shipped-port audit: {(image, addr): 'FINDING reason'} of data/shipped.tsv, applied by `report` by
+# default (; `--no-shipped` skips it). SHIPPED_APPLIED: {(image, addr): (class, source)} the credit each
 # finding took away (written to levels.tsv `credit_before_shipped`, so tools/coverage/shipped.py re-checks it)
 SHIPPED = {}
 SHIPPED_APPLIED = {}
@@ -523,7 +522,7 @@ def load_shipped(path):
 
 def ev_class(f, by_addr, by_name, lane, attrib=None):
     """_ev_class, except that evidence for a port production does not run is not credited (data/unshipped.tsv;
-    with `report --shipped`, also the findings of the shipped-port audit, data/shipped.tsv, docs/126)"""
+    with `report --shipped`, also the findings of the shipped-port audit, data/shipped.tsv)"""
     c = _ev_class(f, by_addr, by_name, lane, attrib)
     k = (f['image'], int(f['addr'], 16) if isinstance(f['addr'], str) else f['addr'])
     u = UNSHIPPED.get(k)
@@ -545,7 +544,7 @@ BOOTSPINE = {int(r['addr'], 16) for r in csv.DictReader((l for l in open(os.path
 # ---------------------------------------------------------------- report
 def cmd_report(a):
     if a.no_shipped:
-        print('report: --no-shipped: the shipped-port audit (data/shipped.tsv, docs/126) is NOT applied: '
+        print('report: --no-shipped: the shipped-port audit (data/shipped.tsv) is NOT applied: '
               'the done figure may credit ports production does not run')
     elif not os.path.exists(a.shipped):
         sys.exit('report: %s missing: run tools/gate/shipped.sh first (or --no-shipped)' % os.path.relpath(a.shipped, ROOT))
@@ -582,19 +581,19 @@ def cmd_report(a):
             for k, n in d.items():
                 counted[k] += n
                 where[k]['%s/%s' % (s, ph)] += n
-    # docs/083: dead (a/b/e: out of the denominators, own column) and counter blind spots (f: entered)
+    # references/hidden-and-cut-content.md: dead (a/b/e: out of the denominators, own column) and counter blind spots (f: entered)
     dead, blind = load_dead()
     dead = {k: v for k, v in dead.items() if k in fidx}
     blind = {k: v for k, v in blind.items() if k in fidx and k not in counted}
     dead_but_entered = sorted(k for k in dead if k in counted)
     for k in dead_but_entered:                  # the counter wins over the static classification: entered, not dead
-        print('WARNING: %s:0x%08X is docs/083 class %s (dead) but the counter entered it %d times: counted as entered'
+        print('WARNING: %s:0x%08X is references/hidden-and-cut-content.md class %s (dead) but the counter entered it %d times: counted as entered'
               % (k[0], k[1], dead[k][0], counted[k]))
         del dead[k]
     entered = dict(counted)
     for k in blind:
         entered[k] = 0
-    entered_by = {k: ('counter' if k in counted else 'blind-spot (docs/083 class f)') for k in entered}
+    entered_by = {k: ('counter' if k in counted else 'blind-spot (references/hidden-and-cut-content.md class f)') for k in entered}
     lane = lane_evidence.load()
     cls, csrc, lname, attrib = {}, {}, {}, {}
     for r in fns:
@@ -605,24 +604,17 @@ def cmd_report(a):
         if ln:
             lname[k] = ln
     live = [k for k in cls if k not in dead]
-    # HWONLY (docs/056 sec. 9, batch 12): the live functions whose level rests on a branch denominator with
+    # HWONLY ( 12): the live functions whose level rests on a branch denominator with
     # HWONLY outcomes excluded — report rows (evidence.tsv `hwonly`) and lane rows whose source line says so
     hwk = {}
-    _lines = {}
     for k in live:
         src = csrc.get(k) or ''
         n = 0
         if src.startswith('report:'):
             rr = by_addr.get(k[1]) if k[0] in ('static', 'game') else None
             n = int((rr or {}).get('hwonly') or 0)
-        elif src.startswith('lane:') and ':' in src[5:]:
-            fp, _, ln_ = src[5:].rpartition(':')
-            if ln_.isdigit():
-                if fp not in _lines:
-                    pth = os.path.join(ROOT, fp)
-                    _lines[fp] = open(pth).read().split('\n') if os.path.exists(pth) else []
-                m = re.search(r'\((\d+) HWONLY excluded\)', _lines[fp][int(ln_) - 1] if int(ln_) <= len(_lines[fp]) else '')
-                n = int(m.group(1)) if m else 0
+        elif src.startswith('lane:'):
+            n = lane.hwonly.get(src[5:], 0)
         if n:
             hwk[k] = n
     # features -> reached function sets
@@ -649,7 +641,7 @@ def cmd_report(a):
     gaps = []
     for k, n in entered.items():
         c = cls.get(k)
-        if c is None or c in DONE:     # done classes (docs/056 sec. 9)
+        if c is None or c in DONE:     # done classes
             continue
         f = fidx[k]
         best, hot = None, '-'
@@ -673,7 +665,7 @@ def cmd_report(a):
                 for ft in fres:
                     if k in ft['_set'] and (best is None or ft['impact'] > best['impact']):
                         best = ft
-        else:                                    # blind spot: no phase; docs/083 feature column
+        else:                                    # blind spot: no phase; references/hidden-and-cut-content.md feature column
             best = fbyid.get(blind[k][2])
             hot = 'blind-spot'
         imp = best['impact'] if best else 1
@@ -785,15 +777,15 @@ def cmd_report(a):
                     dead[k][0] if k in dead else '-', entered_by.get(k, '-'),
                     ('%s|%s' % (sa[0], sa[1].replace('\t', ' '))) if sa else '-'))
     with open(os.path.join(DATA, 'dead.tsv'), 'w') as f:        # input for tools/harvest/worklist.py (skip these)
-        f.write('# GENERATED by tools/coverage/reachmap.py report: dead functions (docs/083 class a/b/e + data/dead_extra.tsv), '
-                'out of every coverage denominator and never a gap or a worklist item (docs/085)\n')
+        f.write('# GENERATED by tools/coverage/reachmap.py report: dead functions (references/hidden-and-cut-content.md class a/b/e + data/dead_extra.tsv), '
+                'out of every coverage denominator and never a gap or a worklist item\n')
         f.write('image\taddr\tname\tdocs083_class\tevidence_class\tevidence\n')
         for k in sorted(dead, key=lambda k: (k[1], k[0])):
             f.write('%s\t0x%08X\t%s\t%s\t%s\t%s\n' % (k[0], k[1], lname.get(k, fidx[k]['name']), dead[k][0], cls[k], dead[k][1]))
     cols = ['addr', 'image', 'entered', 'entered_calls', 'dead', 'running', 'running_file', 'running_class', 'running_source',
             'counted_before', 'counted_before_source', 'weaker', 'shadowed_port', 'hand_xcheck', 'excluded_claims']
     with open(os.path.join(DATA, 'attribution.tsv'), 'w') as f:
-        f.write('# GENERATED by tools/coverage/reachmap.py report (docs/085): addresses where a hand adapter runs in production '
+        f.write('# GENERATED by tools/coverage/reachmap.py report: addresses where a hand adapter runs in production '
                 '(data/dispatch.tsv) and a registry port is shadowed or a lane claim names another implementation. '
                 'weaker = the running code has weaker evidence than the batch-11 count credited (worklist input); hand_xcheck = '
                 'the wave-1 oracle -x cross-check of the hand adapter on the shadowed port\'s cases (pass/total; agreement only, '
@@ -804,7 +796,7 @@ def cmd_report(a):
     cols = ['addr', 'part', 'name', 'kill', 'mutants', 'equivalent', 'sites_exec', 'sites_total', 'sampled_pct', 'why', 'dispatch',
             'counted_in_coverage', 'entered', 'dead']
     with open(os.path.join(DATA, 'thin_evidence.tsv'), 'w') as f:
-        f.write('# GENERATED by tools/coverage/reachmap.py report (docs/085): V3 rows of tools/port/report.py resting on < %d counted '
+        f.write('# GENERATED by tools/coverage/reachmap.py report: V3 rows of tools/port/report.py resting on < %d counted '
                 'mutants or on sampled mutants (counted + equivalent) < %d %% of the executed mutable sites. Report only: levels unchanged\n'
                 % (THIN_MUTANTS, 100 * THIN_SAMPLE))
         f.write('\t'.join(cols) + '\n')
@@ -820,10 +812,10 @@ def cmd_report(a):
         sum(1 for g in gaps if g['reachable']), len(dead), len(live), done_live, allc.get('V3', 0), out['hwonly_live']['v3'], allc.get('EMPTY', 0),
         allc.get('NOMUT', 0), allc.get('NOOUT', 0), allc.get('REPLACED', 0), dead_cls.get('EMPTY', 0), allc.get('VACUOUS', 0), out['attribution']['shadowed_addresses'], len(out['attribution']['weaker']),
         len(out['attribution']['weaker_entered']), len(thin), a.md or os.path.join(DATA, 'reachmap.md')))
-    if SHIPPED_APPLIED:      # docs/127: a credited port production does not run is a gate failure, not just a smaller count
+    if SHIPPED_APPLIED:      # : a credited port production does not run is a gate failure, not just a smaller count
         print('report: FAIL shipped-port audit: %d functions would count as done but production does not run the credited '
               'code (data/shipped.tsv; reclassified UNPORTED above). Register the port, or record it in '
-              'data/unshipped.tsv / data/shipped_review.tsv (docs/126, docs/127):' % len(SHIPPED_APPLIED))
+              'data/unshipped.tsv / data/shipped_review.tsv:' % len(SHIPPED_APPLIED))
         for k in sorted(SHIPPED_APPLIED, key=lambda k: (k[1], k[0])):
             print('  %s:0x%08X %-8s %s' % (k[0], k[1], SHIPPED_APPLIED[k][0], SHIPPED.get(k, '')[:140]))
         return 1
@@ -849,30 +841,30 @@ def render_md(out, fres, reach, cls, fidx, top):
         L.append('| %s: %s | %d | %s | %s | %s | %s |' % (ft['id'], ft['name'], ft['impact'], ft['entry'], an or '-',
                  ', '.join(ft.get('reach', [])) or '-', ft.get('status', '')))
     L.append('')
-    L.append('Columns: ' + ' / '.join(ORDER) + ' (docs/079 sec. 3.3); DEAD = docs/083 class a/b/e (no reference anywhere, '
-             'only from dead code, library with no path): out of every denominator (docs/085).\n')
+    L.append('Columns: ' + ' / '.join(ORDER) + '; DEAD = references/hidden-and-cut-content.md class a/b/e (no reference anywhere, '
+             'only from dead code, library with no path): out of every denominator.\n')
     L.append('| session | phases |')
     L.append('|---|---|')
     for s, phs in sorted(out['sessions'].items()):
         L.append('| %s | %s |' % (s, ', '.join(phs)))
     L.append('')
     L.append('**Entered by the real game in these sessions: %d of %d live inventory functions** (%d by the jump counter + %d '
-             'counter blind spots, docs/083 class f; %d dead functions are out of the denominator).\n'
+             'counter blind spots, references/hidden-and-cut-content.md class f; %d dead functions are out of the denominator).\n'
              % (out['entered_total'], out['live_total'], out['entered_by_counter'], len(out['entered_blind_spot']), out['dead_total']))
     L.append('| set | functions | ' + ' | '.join(ORDER) + ' | DEAD |')
     L.append('|---|---|' + '---|' * (len(ORDER) + 1))
     L.append('| entered (all sessions + blind spots) | %d | %s | 0 |' % (out['entered_total'], crow(out['entered_classes'])))
-    L.append('| of which only in not-player-reachable sessions (%s: precondition poke, docs/080 sec. 8.2) | %d | %s | 0 |' % (
+    L.append('| of which only in not-player-reachable sessions (%s: precondition poke) | %d | %s | 0 |' % (
         '/'.join(out['not_player_reachable_sessions']), len(out['entered_only_not_player_reachable']), crow(out['entered_only_npr_classes'])))
     L.append('| never entered, live | %d | %s | 0 |' % (out['never_entered_live'], crow(out['never_entered_classes'])))
     L.append('| dead (evidence class of the dead functions; not counted) | %d | %s | %d |' % (out['dead_total'], crow(out['dead_classes']), out['dead_total']))
     L.append('| whole inventory, live | %d | %s | %d |' % (out['live_total'], crow(out['inventory_classes']), out['dead_total']))
     L.append('')
     hw = out.get('hwonly_live', {'functions': 0, 'v3': 0, 'outcomes': 0})
-    L.append('HWONLY (docs/056 sec. 9, tools/port/data/hwonly.tsv): V3 %d (%d HWONLY excluded); %d live functions have %d branch '
+    L.append('HWONLY (/port/data/hwonly.tsv): V3 %d (%d HWONLY excluded); %d live functions have %d branch '
              'outcomes excluded from their denominator (divide-check outcomes proven never to run, and the arms behind them; DMA-busy / PI-SI error status).\n'
              % (out['inventory_classes'].get('V3', 0), hw['v3'], hw['functions'], hw['outcomes']))
-    L.append('Live inventory: done (V3 + EMPTY + NOMUT + NOOUT + REPLACED, docs/056 sec. 9) %d of %d; EMPTY live %d, EMPTY dead %d (not counted). Thin V3 (report only): %d. '
+    L.append('Live inventory: done (V3 + EMPTY + NOMUT + NOOUT + REPLACED) %d of %d; EMPTY live %d, EMPTY dead %d (not counted). Thin V3 (report only): %d. '
              'Shadowed-registry attribution: %d addresses, running code weaker than the batch-11 count at %d (data/attribution.tsv).\n'
              % (out['done_live'], out['live_total'], out['empty_live'], out['empty_dead'], out['thin_evidence']['total'],
                 out['attribution']['shadowed_addresses'], len(out['attribution']['weaker'])))
@@ -905,7 +897,7 @@ def main():
     r = sp.add_parser('report'); r.add_argument('--md'); r.add_argument('--json'); r.add_argument('--top', type=int, default=60)
     r.add_argument('--shipped', nargs='?', const=os.path.join(DATA, 'shipped.tsv'), default=os.path.join(DATA, 'shipped.tsv'),
                    help='the shipped-port audit findings (tools/coverage/shipped.py output, default data/shipped.tsv): '
-                        'non-REVIEWED findings are not credited (docs/126); applied by default (docs/127)')
+                        'non-REVIEWED findings are not credited; applied by default')
     r.add_argument('--no-shipped', action='store_true', help='do not apply the shipped-port audit (exploration only)')
     a = ap.parse_args()
     rc = {'build': cmd_build, 'evidence': cmd_evidence, 'report': cmd_report}[a.cmd](a)

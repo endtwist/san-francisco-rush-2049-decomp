@@ -1,4 +1,4 @@
-/* m64sbs: side-by-side emulator frontend (docs/081). DEVELOPMENT ONLY.
+/* m64sbs: side-by-side emulator frontend. DEVELOPMENT ONLY.
  *
  *   m64sbs ROM SCRIPT|- OUTDIR
  *
@@ -72,7 +72,7 @@ static unsigned char *ram(void) { return MemGetPointer(M64P_DBG_PTR_RDRAM); }
 static unsigned rd32(unsigned a) { unsigned char *r = ram(); return r ? *(unsigned *)(r + (a & 0x7FFFFC)) : 0; }
 static unsigned bs16(unsigned v) { return ((v & 0xFF) << 8) | ((v >> 8) & 0xFF); }
 
-/* ---- autopilot (m64cov / docs/066) ---- */
+/* ---- autopilot (m64cov / references/race-rules.md) ---- */
 static int g_auto[4], g_ahead[4];
 static float rdf(const unsigned char *r, unsigned a) { unsigned w = *(const unsigned *)(r + (a & 0x7FFFFC)); float f; memcpy(&f, &w, 4); return f; }
 static int rd16s(const unsigned char *r, unsigned a) { unsigned w = *(const unsigned *)(r + (a & 0x7FFFFC)); return (short)((a & 2) ? (w & 0xFFFF) : (w >> 16)); }
@@ -158,7 +158,7 @@ static void write_dump(const char *path)
     free(b);
 }
 
-/* time-sync points (docs/081 sec. 3): game_loop entries and the calls of the VI-tick time functions
+/* time-sync points: game_loop entries and the calls of the VI-tick time functions
  * the runner dispatches as ports; OUT/sync.txt "target vi n" in call order. The runner spins its
  * hardware clock to the same VI count at the same point of the same call sequence. */
 static const uint32_t sync_targets[] = { 0x800FD464u /* game_loop */, 0x80001350u /* viTickStart */,
@@ -173,8 +173,8 @@ static const uint32_t sync_targets[] = { 0x800FD464u /* game_loop */, 0x80001350
     0x80097798u /* resource_request */, 0x800BB9B0u /* race_load_venue */,
     0x800E6AF8u /* race_sim_step: sim thread only, its order against the game thread's points */,
     0x8008ABE4u /* the audio thread's per-frame MusyX work (thread 0x80035260): its order, as the sim's */,
-    0x80009854u /* osContGetReadData on the sim thread: its pad read's SI completed (docs/089 D10) */,
-    0x8000BE70u /* osAiSetNextBuffer on the AI thread (one per AI interrupt): when the AI interrupts came (docs/089 D7) */ };
+    0x80009854u /* osContGetReadData on the sim thread: its pad read's SI completed ( D10) */,
+    0x8000BE70u /* osAiSetNextBuffer on the AI thread (one per AI interrupt): when the AI interrupts came ( D7) */ };
 static FILE *sync_f;
 static void on_game_loop(uint32_t target);
 /* message operations sync only on the game thread (OSThread 0x800344E0): where it blocks or hands
@@ -188,7 +188,7 @@ static void on_sync(uint32_t target, uint32_t pc)
      * "resource loaded": where the emulator's load time ends) */
     /* every other sync point: the game thread only. Other threads (the main thread's event loop calls
      * attract_or_transition 0x800EDDC0 on a retrace) are woken by hardware events, which the host
-     * delivers at the same VI anyway; a busy wait there would starve the loader (docs/081 sec. 3) */
+     * delivers at the same VI anyway; a busy wait there would starve the loader */
     if (target == 0x800E6AF8u) { if (thr == 0x80034840u && sync_f) fprintf(sync_f, "%08X %u %u %08X\n", target, *sbs_vi_count, sbsn, thr); return; }
     if (target == 0x8008ABE4u) { if (thr == 0x80035260u && sync_f) fprintf(sync_f, "%08X %u %u %08X\n", target, *sbs_vi_count, sbsn, thr); return; }
     if (target == 0x8000BE70u) {   /* "8000BE70 vi n thread togo": togo = COUNT until the next VI interrupt */
@@ -335,7 +335,7 @@ int main(int argc, char **argv)
     fprintf(fin_log, "# sbs input log (tools/sbs/sbs_common.h): N PAD BUTTONS(N64 hex) X Y; %s %s\n", replay ? "replay of" : "recorded from", replay ? getenv("SBS_INPUT") : argv[2]);
     snprintf(path, sizeof path, "%s/frames.txt", OUT); frames_log = fopen(path, "w");
     snprintf(path, sizeof path, "%s/input_vi.txt", OUT); fin_vi = fopen(path, "w");
-    fprintf(fin_vi, "# sbs input by VI (docs/081): VI PAD BUTTONS(N64 hex) X Y = the value every SI read from that VI on returned\n");
+    fprintf(fin_vi, "# sbs input by VI: VI PAD BUTTONS(N64 hex) X Y = the value every SI read from that VI on returned\n");
     snprintf(path, sizeof path, "%s/hash.bin", OUT); hash_f = fopen(path, "wb");
     snprintf(path, sizeof path, "%s/sync.txt", OUT); sync_f = fopen(path, "w");
     mask = sbs_mask_load(getenv("SBS_MASK"), NULL);

@@ -1,17 +1,17 @@
 import Foundation
 
-// MARK: - The single resources folder (docs/056 sec. 9, docs/061 sec. 1)
+// MARK: - The single resources folder
 //
 // The app reads every asset from ONE folder. There is no ROM step at launch,
 // no SwiftPM resource bundle for game data, and no override layer: swapping an
 // asset means replacing its file here. Layout (Resources/README.md):
 //
-//   textures/<KEY>.png         extracted textures, docs/062 key (any resolution)
-//   models/<OBJ>[_LOD<n>].glb  per-object meshes (none yet; docs/065 sec. 6)
-//   (no meshes/: the extracted whole-venue / car meshes are content-tool data in tools/content/meshes, docs/084)
+//   textures/<KEY>.png         extracted textures, references/display-lists-and-textures.md key (any resolution)
+//   models/<OBJ>[_LOD<n>].glb  per-object meshes (none yet; references/display-lists-and-textures.md)
+//   (no meshes/: the extracted whole-venue / car meshes are content-tool data in tools/content/meshes)
 //   ui/  dev/                  ROM font, self-test data
 // (no RAM snapshots: every venue, the menus and the front-end state start from
-// the game's own code, docs/075)
+// the game's own code, references/rom-and-resources.md)
 //   data/<id>.bin              game data resources served behind 0x80097164 (data lane)
 //
 // Location, first that exists: $RUSH_RESOURCES; <executable dir>/Resources;

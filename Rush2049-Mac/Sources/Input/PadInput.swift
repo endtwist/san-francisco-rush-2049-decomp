@@ -2,7 +2,7 @@ import Foundation
 import GameController
 import CoreHaptics
 
-// MARK: - N64 pad synthesis (docs/061 sec 5)
+// MARK: - N64 pad synthesis
 //
 // The host only produces what osContGetReadData would deliver: a raw
 // OSContPad button word + stick bytes for port 0. Everything after that is
@@ -10,7 +10,7 @@ import CoreHaptics
 // process_inputs 0x800C997C, car_controls 0x800E681C -> car_pedals/car_steer),
 // including the button remap table (RDRAM 0x8011FAD4) and the player's
 // control config (PlayerRec gas/brake/steer/gear masks, written by the
-// car-select end 0x800D7E88 from the profile, docs/075:
+// car-select end 0x800D7E88 from the profile, references/rom-and-resources.md:
 // gas = A, brake = B, gear up = R, gear down = C-down, reverse = C-left).
 
 enum N64Button {
@@ -49,7 +49,7 @@ final class PadInput {
     /// Build port 0's pad from keyboard keys + the first GameController (batch 12 mapping, README "Controls").
     /// Host input only: which N64 pad bits / stick bytes the host produces; the game decides the rest.
     /// Every held key counts in the same tick (the set of held keys, no key repeat), so codes that hold
-    /// several buttons at once (docs/054 sec. 2: e.g. L+R+C-Up+C-Right, then Z) work.
+    /// several buttons at once (references/unlocks-and-cheats.md: e.g. L+R+C-Up+C-Right, then Z) work.
     ///  - always: arrows / WASD = analog stick X and Y (full range), plus the matching D-pad bits outside races;
     ///    Return / keypad Enter = START; X = A; Escape / Backspace = B; Space or Z = Z; Q = L; E = R;
     ///    I / K / J / L = C-Up / C-Down / C-Left / C-Right (gear up = R, gear down = C-Down, reverse = C-Left)
@@ -124,7 +124,7 @@ final class PadInput {
     }
 }
 
-// MARK: - Controller accessories (docs/111)
+// MARK: - Controller accessories
 
 extension PadInput {
     /// The app's data folder (Controller Pak images): ~/Library/Application Support/Rush2049, created on demand.

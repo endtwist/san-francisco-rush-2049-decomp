@@ -1,12 +1,12 @@
 /* game/race/test/oracle_load.c — ROM-vs-C differential oracle of the race-load hand
- * ports of game/race/race_load.c and the race-frame ports of load_frame.c (load10 lane, docs/077).
+ * ports of game/race/race_load.c and the race-frame ports of load_frame.c (load10 lane, references/race-rules.md).
  *
- * The method of race/test/oracle_hand.c (docs/064), on one memory (gc_rdram == mipsi_mem):
+ * The method of race/test/oracle_hand.c, on one memory (gc_rdram == mipsi_mem):
  *   - REF  = the ROM function in mipsi on the (perturbed) real state;
  *   - CAND = the C hand port, every callee the ROM callee in mipsi (pp_prefer_ports 0),
  *            so a difference isolates the function under test;
  *   - compared: all 8 MB of RDRAM and the return value; VALIDATED needs ROM-written bytes
- *     in some differential (docs/059 sec. 2);
+ *     in some differential;
  *   - ROM branch-outcome coverage of the function's own range over the REF runs.
  * States: emulator RDRAM dumps (big-endian, .gz read with zlib) of the real menus and the
  * race load (tools/gate/emu/capture_load10.py, dumps/load10/emu/): car select, the first
@@ -278,7 +278,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     }
 }
 
-/* docs/059 sec. 2 return-value evidence, extended to thunks: no store outside the stack in
+/*  return-value evidence, extended to thunks: no store outside the stack in
  * [lo, lo+size) and every jal goes to a callee that is itself pure the same way (scanned to
  * its first jr ra; depth-limited). The comparators 0x8009508C / 0x8008AD48 are such thunks of
  * strcmp 0x8008AD04: their only observable effect is the return value. */

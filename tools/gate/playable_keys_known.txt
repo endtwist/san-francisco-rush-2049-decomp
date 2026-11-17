@@ -1,5 +1,5 @@
 # tools/gate/playable_keys_known.txt — expected key-structure differences of tools/playable's first race frame vs
-# the emulator (tools/gate/playable_keys.sh, docs/076 sec. 7). Only race-load structures the menus do not touch:
+# the emulator (tools/gate/playable_keys.sh, references/front-end-screens.md). Only race-load structures the menus do not touch:
 # car_records_6_7 bit 0 of +0x14 per 0x70-byte entry (and c02's +0x246..), set by the race load; the app's own start has
 # the same sets (tools/gate/key_structures_known.txt, owner load10).
 # Snapshot timing (batch 11, 0x800C0AC0 registered): the emulator's NAME_grid is taken at the first controller poll with

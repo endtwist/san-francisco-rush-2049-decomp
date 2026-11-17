@@ -5,13 +5,13 @@
 #  2. test/oracle.c: legacy ROM-vs-C oracle of the host-struct ports
 #     (car_pre_phase, car_integrate, engine, trig, ai_throttle_control).
 #  3. test/run_physai.sh: the physai ROM-vs-C oracle of the mirror hand ports
-#     (docs/067: phases A-G and their callees, the AI driver and path search)
+#     (references/car-physics.md: phases A-G and their callees, the AI driver and path search)
 #     over real emulator states (dumps/) + designed perturbations;
 #     PHYSAI_MUTATION=1 adds the mutation check.
 #  4. test/scan_literals.py: no ROM-derived literal tables / constants in
-#     game/physics and game/ai (docs/056 sec. 9).
+#     game/physics and game/ai.
 # Exit 0 only if every check passes.
-GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
+GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/.." && pwd)

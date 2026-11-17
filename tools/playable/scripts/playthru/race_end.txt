@@ -1,7 +1,7 @@
 # fields 40000
 # expect 400000 2000000 800000
-# race_end (docs/095): 1P SINGLE RACE TRACK 1, default car, three laps to the finish on the closed-loop autopilot
-# (docs/066 / tools/coverage/sessions/race1p.txt), then the end screens the player sees: finish / ENTER YOUR NAME
+# race_end: 1P SINGLE RACE TRACK 1, default car, three laps to the finish on the closed-loop autopilot
+# (references/race-rules.md / tools/coverage/sessions/race1p.txt), then the end screens the player sees: finish / ENTER YOUR NAME
 # (0x2000000), BEST LAPS, the GAME OVER menu (0x800000: LAP TIMES, RACE AGAIN), RACE AGAIN, a pause -> QUIT.
 @include _to_mode1p.inc
 @include _track_car_go.inc

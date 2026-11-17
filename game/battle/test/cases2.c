@@ -1,4 +1,4 @@
-/* cases2.c — differential cases for the docs/068 hand ports (image B HUD
+/* cases2.c — differential cases for the references/battle-mode.md hand ports (image B HUD
  * pieces + main 0x8010C974). Same rules as cases.c: real dumps (fixtures/
  * or the repo dumps/ tree for names containing '/'), "edit:" setups are
  * documented state edits applied identically to REF and CAND. Adapters pass

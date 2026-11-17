@@ -154,7 +154,7 @@ static int stat_index(const PPPortInfo *p)
     return -1;
 }
 
-/* fninfo.tsv: ADDR SIZE NAME ... (tools/port/fninfo.py) */
+/* fninfo.tsv: ADDR SIZE NAME ... */
 static uint32_t *g_fa, *g_fs; static int g_nf;
 static void load_fninfo(const char *path)
 {

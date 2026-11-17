@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/gate/app_selftest.sh — the app gate (docs/061 P7). Every lane gate includes it.
+# tools/gate/app_selftest.sh — the app gate ( P7). Every lane gate includes it.
 #
 #   GC_BUILD_DIR=/tmp/<key>-build6 tools/gate/app_selftest.sh [--quick]
 #

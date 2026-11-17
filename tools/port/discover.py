@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """discover.py — find REAL call contexts for every ported function and write
 the oracle case list game/tests/oracle/test/cases.txt (checked in) + the IPA
-map file game/tests/oracle/test/ipa_maps.txt (docs/058).
+map file game/tests/oracle/test/ipa_maps.txt.
 
 Context discovery (from the prototype's run_oracle.py survey): for each full
 8 MB RDRAM dump, run every game function with zero args in mipsi
@@ -24,16 +24,16 @@ import concurrent.futures, glob, gzip, hashlib, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
-import layout   # noqa: E402  (docs/133: where a porting-era path of ported/ lives in game/)
+import layout   # noqa: E402  (: where a porting-era path of ported/ lives in game/)
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')
 
 
 def PP(rel):
-    """game/ path of a porting-era path relative to ported/ (tools/refactor/layout_map.tsv)"""
+    """game/ path of a porting-era path relative to ported/ (tools/refactor/layout.py)"""
     return layout.path(GCT, 'ported/' + rel)
 
 
-PORTED = os.path.join(GCT, 'tests/oracle')      # the wave-1 oracle suite (ported/ before docs/133)
+PORTED = os.path.join(GCT, 'tests/oracle')      # the wave-1 oracle suite (ported/ before )
 RT = os.path.join(GCT, 'runtime')
 M64 = os.environ.get('M64CTL', '/tmp/m64ctl')
 BUILD = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')), 'ported')

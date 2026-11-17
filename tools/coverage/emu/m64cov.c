@@ -1,4 +1,4 @@
-/* m64cov: headless scripted mupen64plus frontend for the cov10 reach map (docs/079).
+/* m64cov: headless scripted mupen64plus frontend for the cov10 reach map.
  *
  *   m64cov ROM SCRIPT OUTDIR
  *
@@ -16,13 +16,13 @@
  *   shot NAME              screenshot -> OUTDIR/NAME.raw (640x480 RGB bottom-up; real gfx plugin only)
  *   dump NAME              8 MB RDRAM (word-swapped as mupen keeps it) -> OUTDIR/NAME.rdram
  *   save PATH | load PATH  savestate
- *   pak P none|mem|rumble  hot-plug (batch 12, docs/085): change the pak in controller P while running; the
+ *   pak P none|mem|rumble  hot-plug (batch 12): change the pak in controller P while running; the
  *                          core removes the old pak at its next poll and inserts the new one 20 polls later
  *                          (needs the batch-12 covinput: covin_set_pak)
  *   present P 0|1          unplug / plug controller P (covin_set_present)
  *   reset [hard]           RESET button: soft reset (PRE-NMI, then the CPU restarts at the boot vector);
  *                          `reset hard` = power cycle. Counters keep counting into the running phase
- *   auto P SIGN [AHEAD]    closed-loop autopilot for local player P (docs/066 driver of the race lane:
+ *   auto P SIGN [AHEAD]    closed-loop autopilot for local player P (references/race-rules.md driver of the race lane:
  *                          nearest main-road point of the 0x801407F0 graph, aim AHEAD points on, heading
  *                          from player record 0x80152818+P*0x3B8 basis +0x50, A = gas, B + opposite lock
  *                          when stuck). SIGN -1 is the sign the race lane used; auto P 0 = off.
@@ -33,7 +33,7 @@
  * env: M64COV_GFX=null|glide|rice (default glide), M64COV_PADS="1:mem,1:mem,0:none,0:none"
  * (present:pak per port; pak = none|mem|rumble), M64COV_CFG (config dir), M64COV_FAST=0 to keep
  * the speed limiter, M64COV_MAXFRAMES (safety stop, default 60000).
- * harvest10 (docs/080): when the core also carries tools/harvest/emu/caphook.c and
+ * harvest10: when the core also carries tools/harvest/emu/caphook.c and
  * M64COV_CAPTARGETS=FILE is set, function entries listed there are captured (RDRAM + registers)
  * into M64COV_CAPDIR (default OUTDIR/cap); every poke is reported to the capture manifest
  * as a precondition (excluded from comparison by the case feeder). */
@@ -80,7 +80,7 @@ static void dump_phase(void)
 }
 
 
-/* ---- autopilot (algorithm and addresses from the race lane's m64race, docs/066) ---- */
+/* ---- autopilot (algorithm and addresses from the race lane's m64race, references/race-rules.md) ---- */
 static int g_auto[4], g_ahead[4];
 static float rdf(const unsigned char *r, unsigned a) { unsigned w = *(const unsigned *)(r + (a & 0x7FFFFC)); float f; memcpy(&f, &w, 4); return f; }
 static int rd16s(const unsigned char *r, unsigned a) { unsigned w = *(const unsigned *)(r + (a & 0x7FFFFC)); return (short)((a & 2) ? (w & 0xFFFF) : (w >> 16)); }

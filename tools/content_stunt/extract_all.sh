@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stunt arenas + obstacle course recipe (docs/053). Step 1 needs the private
+# Stunt arenas + obstacle course recipe. Step 1 needs the private
 # emulator copy in /tmp/m64-stunt (m64c + m64fakeinput.dylib built by
 # emu/build.sh, savestate states/tracksel.st at SELECT TRACK).
 #   ./extract_all.sh capture   # race dumps + same-frame screenshots (t02/t04/t08)

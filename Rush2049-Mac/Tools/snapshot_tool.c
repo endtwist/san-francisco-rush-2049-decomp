@@ -1,7 +1,7 @@
 /* Rush2049-Mac/Tools/snapshot_tool.c — writes an 8 MB RDRAM dump as the
- * de-swapped (big-endian) raw image the app loads (docs/061 sec 3).
+ * de-swapped (big-endian) raw image the app loads.
  * Uses gamecore's own loader (gc_rdram_load_dump: auto-detects word-swapped
- * dumps via the boot word at phys 0x400, docs/041 sec 3.1). Not game code.
+ * dumps via the boot word at phys 0x400, references/boot-and-threads.md). Not game code.
  *   snapshot_tool IN.bin OUT.raw */
 #include "core.h"
 #include <stdio.h>

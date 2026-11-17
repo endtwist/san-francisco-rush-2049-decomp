@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mutation check for the race tests (docs/043 section 4a).
+# Mutation check for the race tests.
 # Builds the race tests against MUTATED COPIES of game/race/race.c in a
 # temp dir (the real source is never edited) and reports, per mutation,
 # whether test_race (emulator replay) and oracle_race (ROM-vs-C on synthetic

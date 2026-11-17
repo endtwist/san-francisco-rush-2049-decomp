@@ -1,10 +1,10 @@
 # game — the updated version of the Rush 2049 recomp
 
-The updated version (docs/121). It started as a copy of the frozen reference `gamecore/` (tag `reference-v1`,
-docs/129) and is organised by subsystem since phase 1 step 1 (docs/133): platform-clean C (C11 / gnu11,
+The updated version. It started as a copy of the frozen reference `gamecore/` (tag `reference-v1`,
+) and is organised by subsystem since phase 1 step 1: platform-clean C (C11 / gnu11,
 clang on macOS, gcc on Linux), one directory per subsystem of the game.
 
-## Layout (docs/133)
+## Layout
 
 ```
 game/
@@ -32,7 +32,6 @@ Each subsystem directory with hand-written code owns:
   big for the repo are referenced by absolute path and the test SKIPs (exit 0,
   prints `SKIP: <reason>`) if they are missing.
 - `fixtures/` — small ground-truth files (de-swapped RDRAM slices, traces).
-- `STATUS.md` — table: function | addr | tier (T1/T2/T3) | validation | state.
 
 Stand-ins are labelled `/* STUB: <why> */` and print once at runtime.
 Nothing in game/ may include Swift/AppKit/Metal headers.

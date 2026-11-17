@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mutgate_w2.py — executed-line mutation pass over the VALIDATED functions of a
 wave-2 batch, through the SAME shared-driver evidence oracle that judged them
-(docs/059 sec. 12; the wave-1 pass is tools/port/mutgate.py).
+(; the wave-1 pass is tools/port/mutgate.py).
 
   mutgate_w2.py BATCH[,BATCH..] [--per N] [--jobs J] [--names a,b,..]
       -> <batch build>/evidence/mutation_gate.json   (read by tools/port/report.py)
@@ -289,7 +289,7 @@ def main():
         k = sum(out[n]['killed'] for n in names if n in out)
         print('mutation wave2/%s: %d functions, %d/%d mutants killed (%.0f%%) on executed lines -> %s (%.0fs)'
               % (b, len(names), k, m, 100.0 * k / max(m, 1), outp, time.time() - t0))
-        # durable copy (docs/073 sec. 9), read by report.py when a build dir has none
+        # durable copy, read by report.py when a build dir has none
         subprocess.run([sys.executable, os.path.join(HERE, 'mutarchive.py'), '--part', 'wave2-%s=%s' % (b, outp)])
 
 

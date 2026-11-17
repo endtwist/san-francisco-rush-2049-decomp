@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Strict F3DEX2 display-list walker for Rush 2049 object streams.
 
-Semantics (validated in docs 017/018/019/030, re-validated here by the
+Semantics (validated in references/tracks-and-roads.md, re-validated here by the
 regression fixtures in tools/content/test.sh):
   G_VTX  0x01: n = (w0>>12)&0xFF, v0 = ((w0>>1)&0x7F) - n, bank = w1|0x80000000,
                16-byte records s16 x,y,z,flag, s16 u,v, u8 r,g,b,a; 64-slot

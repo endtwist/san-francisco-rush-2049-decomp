@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/standalone/check_shipped_code.py RESOURCES_DIR — no code in shipped data files (docs/077 sec. 11).
+"""tools/standalone/check_shipped_code.py RESOURCES_DIR — no code in shipped data files.
 
 Every shipped manifest entry that lands in a code image (kinds data / ipl3 with a vram) is checked
 against the project's function inventory, NOT against file names:

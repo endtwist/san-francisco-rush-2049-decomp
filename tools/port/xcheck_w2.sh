@@ -2,7 +2,7 @@
 # tools/port/xcheck_w2.sh BATCH BATCH_DIR BUILD_DIR -- CASEFILE... -- ORACLE_OPTS...
 #
 # Hand-vs-ROM cross-check of the wave-2 functions a hand adapter shadows in the
-# merged production dispatch (docs/071 sec. 1: a hand port wins over the
+# merged production dispatch (: a hand port wins over the
 # generated/wave-2 port only where it agrees with the ROM). Called by a wave-2
 # batch test.sh AFTER tools/port/w2_evidence.sh (whose relinked objects it
 # reuses): relinks them with the shared driver game/runtime/oracle.c, the
@@ -42,7 +42,7 @@ BOBJS=$(grep -vE '/(w2_hand_stub|hand_stub|w2_hand_none|hand_none)\.o$' "$E/objs
 cc -o "$X/oracle" $BOBJS "$E/oracle.o" $HOBJS $HOST $SHIMS $DEPS -lz -lm 2>"$X/link.log" \
   || { tail -20 "$X/link.log"; echo "FAIL wave2/$BATCH xcheck: link ($X/link.log)"; exit 1; }
 # functions of this batch that a hand adapter shadows: names from the merged manifest
-# the merged manifest: generated into the build dir (porting-era layout) or checked in (runtime/, docs/133)
+# the merged manifest: generated into the build dir (porting-era layout) or checked in (runtime/)
 MAN="$PB/merge/manifest.tsv"; [ "$GC_LAYOUT" = old ] || MAN="$GC_PROD/manifest.tsv"
 awk -F'\t' -v b="wave2/$BATCH" '$6 == b {print $1, $2}' "$MAN" > "$X/batch.txt"
 make -s -C "$GC_PROD" GC_BUILD_DIR="$GCB" "$PB/regcheck" >/dev/null 2>&1 && "$PB/regcheck" "$X/dispatch.tsv" >/dev/null 2>&1

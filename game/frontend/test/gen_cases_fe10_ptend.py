@@ -1,4 +1,4 @@
-# gen_cases_fe10_ptend.py — cases of game/frontend/fe10_ptend.c (batch 14 post-race ports, docs/105); exec'd by
+# gen_cases_fe10_ptend.py — cases of game/frontend/fe10_ptend.c (batch 14 post-race ports, references/front-end-screens.md); exec'd by
 # gen_cases_fe10.py with its globals (case, d, out).
 #
 # Base states: real emulator entry captures (dumps/b13a/emucap.py: the cov10 sessions race1p, circuit, ghost, stunt,

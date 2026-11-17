@@ -1,9 +1,9 @@
-# gen_cases_fe10_ptu.py — cases of game/frontend/fe10_ptu.c (batch 15 lane U, docs/110); exec'd by gen_cases_fe10.py
+# gen_cases_fe10_ptu.py — cases of game/frontend/fe10_ptu.c (batch 15 lane U); exec'd by gen_cases_fe10.py
 # with its globals (case, d, out).
 #
 # None of the four functions is entered by a recorded session, so there is no entry capture at them. Base states are the
 # real emulator entry captures (dumps/b13a/emucap.py, the cov10 sessions from power-on with pad input only) of the screen
-# each one belongs to, linked under unique names in dumps/b13a/ptend/caps/ (<session>_f<ADDR>_<k>.bin.gz, docs/105 sec. 5):
+# each one belongs to, linked under unique names in dumps/b13a/ptend/caps/ (<session>_f<ADDR>_<k>.bin.gz, references/front-end-screens.md):
 #   0x80102980 (battle kills table, 0x80102F30 mode 6): the battle results captures (battle2p f80101904) and the stunt
 #              results captures (stunt f80102448), same results screen;
 #   0x80103D28 / 0x80104B14 (post-race draw 0x80105480 states 1 / 4): the state-3 captures of the same draw

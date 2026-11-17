@@ -1,7 +1,7 @@
 #!/opt/homebrew/bin/python3.13
 """Pixel-diff each arena's GLB read-back render against its JSON-mesh render
 with the SAME camera: the game's own world->clip matrix stored by
-validate_render.py in assets/tracks/<n>/validation/camera.json (docs/053).
+validate_render.py in assets/tracks/<n>/validation/camera.json.
 
 GLB frame = 0.3048 * (x, y, -z) (lib/glb.py, mirror (1,1,-1)), so the GLB is
 rendered with  clip_glb = diag(1/0.3048, 1/0.3048, -1/0.3048, 1) . M.

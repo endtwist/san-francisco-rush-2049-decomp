@@ -4,7 +4,7 @@
 Everything here is read from the ROM alone (no RDRAM dumps):
 
 * main code segment = raw DEFLATE stream at ROM 0xB0CB10, inflated to vram
-  0x80086A50 (doc 034; same codec as inflate_rom 0x80006814).
+  0x80086A50 (; same codec as inflate_rom 0x80006814).
 * ROM file offset table: 183 x u32 at 0x8011B5BC (main segment data).
   File i occupies [tbl[i], tbl[i+1]); the last file runs to 0xB038E0+.
 * file load type table: 183 x u32 at 0x80123564 (main segment data), read by
@@ -22,7 +22,7 @@ rush LZ (func_80004AFC, decompiled 1:1 in game/audio/rush_lz.c):
   a match with dist == 0 and len nibble == 0 ends the stream.
   Validated: files 6/7/8 decompress to the MusyX proj/pool/sdir resident in
   RDRAM (pool byte-exact; proj/sdir differ only in fields the driver patches
-  at load time) -- see docs/046-audio.md.
+  at load time) -- see references/audio-musyx.md.
 """
 import struct
 import zlib

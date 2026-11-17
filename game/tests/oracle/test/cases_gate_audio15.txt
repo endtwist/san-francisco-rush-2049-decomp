@@ -1,5 +1,5 @@
-# cases_gate_audio15.txt — batch 15 lane A (audio, docs/107): designed states for the wave-1 game-side audio
-# functions (globbed by gather_cases.py). Method as docs/098: real dumps + a commented perturbation applied to
+# cases_gate_audio15.txt — batch 15 lane A (audio, references/audio-musyx.md): designed states for the wave-1 game-side audio
+# functions (globbed by gather_cases.py). Method as references/audio-musyx.md: real dumps + a commented perturbation applied to
 # BOTH the ROM reference and the port; each line names the branch outcome or mutant it targets.
 #
 # ---- pak_thread_main(arg) 0x8008A77C: the rumble thread. Loop mode: stop at the 3rd (one pass over the 4

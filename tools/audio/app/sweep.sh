@@ -1,7 +1,7 @@
 #!/bin/bash
 # tools/audio/app/sweep.sh [TICKS] — every app start image (Rush2049-Mac/Resources/start), the app's
 # race path headless (appaudio), twice: as the app runs today (gcb's four sound STUBs) and with
-# the change proposed in docs/063 sec. 12.3 (APPAUDIO_NEW=1 + GCB_SOUND_STUBS_OFF=1: the
+# the change proposed in references/audio-musyx.md (APPAUDIO_NEW=1 + GCB_SOUND_STUBS_OFF=1: the
 # production sound ports, the sound-command thread attached). Table: faults / commands / peak.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"

@@ -1,6 +1,6 @@
-// RenderHLE — Metal renderer for the normalized draw list (docs/065 sec. 4, 12).
+// RenderHLE — Metal renderer for the normalized draw list.
 //
-// App API (docs/065 sec. 12):
+// App API:
 //   let r = RHLERenderer(device: dev, colorFormat: .bgra8Unorm, depthFormat: .depth32Float,
 //                        resources: resourcesFolderURL)!          // precompiles every census pipeline
 //   r.config.aspect = Float(view.bounds.width / view.bounds.height)
@@ -80,7 +80,7 @@ public final class RHLERenderer {
     var depthStates: [String: MTLDepthStencilState] = [:]
     var samplers: [String: MTLSamplerState] = [:]
     public var stats = RHLERenderStats()
-    /// DEV-ONLY PROTOTYPE, NOT ORIGINAL (RUSH_XTRACK, docs/094): when set and the frame has
+    /// DEV-ONLY PROTOTYPE, NOT ORIGINAL (RUSH_XTRACK, references/arcade-and-dreamcast-editions.md): when set and the frame has
     /// xtEye, the game's world-placed object calls (MV without rotation = track geometry /
     /// scenery / sky) are hidden and this whole-course model (N64 world units) is drawn once
     /// with MV = camera translation, P / viewport / fog / render state of the first hidden call.
@@ -94,7 +94,7 @@ public final class RHLERenderer {
     var ringIndex = 0
     let dummy: MTLTexture
 
-    /// Single resources folder (docs/056 sec. 9): textures/<KEY>.png,
+    /// Single resources folder: textures/<KEY>.png,
     /// textures/aliases.json, models/<OBJ>[_LOD<n>].glb.
     public var resources: URL? {
         get { textures.resources }
@@ -184,7 +184,7 @@ public final class RHLERenderer {
         return s
     }
 
-    /// Address modes follow the docs/062 effective mode of the decoded image:
+    /// Address modes follow the references/display-lists-and-textures.md effective mode of the decoded image:
     /// a clamped axis was decoded at tile size (mask repeats inside baked in),
     /// a wrapped/mirrored axis at its 2^mask period.
     func sampler(modeS: Int, modeT: Int, linear: Bool, mip: Bool = false) -> MTLSamplerState? {
@@ -208,7 +208,7 @@ public final class RHLERenderer {
         return Float(1 << (16 - sh))
     }
 
-    /// Final-cycle blender -> fixed-function blend kind (docs/065 sec. 4.3).
+    /// Final-cycle blender -> fixed-function blend kind.
     /// Mirrored by tools/render/gen_combiners.py blend_kind().
     static func blendKind(omL: UInt32, cycle: Int) -> (BlendKind, finalInShader: Bool, bl0: SIMD4<Int32>, bl1: SIMD4<Int32>, cyc0InShader: Bool) {
         let forceBl = omL & 0x4000 != 0
@@ -308,7 +308,7 @@ public final class RHLERenderer {
     /// pixels (colour + depth attachments in this renderer's formats). The
     /// renderer keeps up to 3 frames of vertex data in flight. `vertices`
     /// (same count and layout as frame.vertexData) replaces the frame's own:
-    /// draw-time interpolation (gcb_hle_blend_verts, docs/065 sec. 17).
+    /// draw-time interpolation (gcb_hle_blend_verts, references/display-lists-and-textures.md).
     public func encode(_ frame: RHLEFrame, into enc: MTLRenderCommandEncoder, width: Int, height: Int, onlyDraw: Int? = nil,
                        vertices: Data? = nil) {
         textures.beginFrame()
@@ -456,7 +456,7 @@ public final class RHLERenderer {
         return true
     }
 
-    /// GLB substitute for one object call (docs/065 sec. 6).
+    /// GLB substitute for one object call.
     func drawModel(_ m: RHLEModel, call c: RHLEObjCall, frame: RHLEFrame, enc: MTLRenderCommandEncoder, width: Int, height: Int,
                    sx: Float, sy: Float, squeeze: Float) {
         guard c.drawCount > 0 else { return }

@@ -1,4 +1,4 @@
-# batch 15 lane G2 (docs/112): designed lines, render functions of wave2/world. A real entry capture plus recorded
+# batch 15 lane G2: designed lines, render functions of wave2/world. A real entry capture plus recorded
 # word edits (patch=) applied to both the ROM run and the port; 0x807F3000.. is free scratch RDRAM.
 # game_results_render 0x800FF298 (the 4-row race-setup options page): every capture is in task state 1
 # (0x801105B4 == 1 -> game_results_update); state 0 draws the page.

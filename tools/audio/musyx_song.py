@@ -26,7 +26,7 @@ region data:
                                  u16 length in ticks
     u16 delta, command, ... until 0xFFFF.
 The wheel streams are stored raw (decoding them needs the synth, which is not
-decompiled yet -- see docs/046-audio.md open items).
+decompiled yet -- see references/audio-musyx.md open items).
 """
 import struct
 

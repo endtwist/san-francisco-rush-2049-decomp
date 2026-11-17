@@ -1,5 +1,5 @@
 /**
- * Rooms: traditional online lobbies (owner decision, docs/101 sec. 8): public rooms in a browser with
+ * Rooms: traditional online lobbies (owner decision, plans/online.md): public rooms in a browser with
  * filters, private rooms joined by code, 2-16 seats, quick match, host controls (settings between races,
  * kick, hand over host), ready-up, rematch; rooms persist across races until the last player leaves.
  *
@@ -84,7 +84,7 @@ export interface MatchSeat {
   colour?: number;
 }
 
-/** What every peer needs to build the identical start state (docs/101 sec. 3.5, docs/075). */
+/** What every peer needs to build the identical start state. */
 export interface MatchRequest {
   v: 1;
   matchId: string;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen_cases_race.py — oracle_hand cases for the docs/066 race hand ports.
+"""gen_cases_race.py — oracle_hand cases for the references/race-rules.md race hand ports.
 Writes game/race/test/cases_race_<target>.txt. Inputs are real emulator
 RDRAM dumps (${DUMPS}) and arguments taken from the state itself (every road
 node of every track's graph); designed perturbations are marked. The ROM and
@@ -23,7 +23,7 @@ TRACKS = [                                  # one in-race dump per track graph
 ]
 
 
-BRANCH_STATES = ["race/branch_state_b8.bin", "race/branch_state_b6.bin"]   # car 0 on a branch road (docs/066 sec. 5)
+BRANCH_STATES = ["race/branch_state_b8.bin", "race/branch_state_b6.bin"]   # car 0 on a branch road
 
 
 def p(a, s, v):
@@ -121,7 +121,7 @@ def branch():
         for ty in (0, 1, 3):
             rm.append(line("branch_remap", dump, [0, 5, OUT_A, OUT_B, 1], [p(r0, 1, ty)], "type %d stop 1" % ty))
             rm.append(line("branch_remap", dump, [0, 5, OUT_A, OUT_B, 0], [p(r0, 1, ty)], "type %d stop 0" % ty))
-    # docs/066 sec. 5: emulator states with car 0 on a branch road (the capture
+    # references/race-rules.md: emulator states with car 0 on a branch road (the capture
     # driver's autopilot drove the local player onto Track 1 branches 8 and 6;
     # the ROM's own distance update set rec+0xFA/0xFC), every node around it
     for dump in BRANCH_STATES:
@@ -375,7 +375,7 @@ def frame():
                 U([p(rec + 0xED, 1, 1), p(rec + 0x35C, 1, mk)], "car %d placed flag 1, marker %d" % (i, mk if mk < 128 else -1))
             U([p(rec + 0xED, 1, 0xFF), p(0x801174B4, 4, 0x400000), p(car + 0x7C6, 2, 0), p(0x8014A108, 2, 1)], "car %d re-placed, human slot" % i)
             U([p(rec + 0xED, 1, 0xFF), p(0x801174B4, 4, 0x400008)], "car %d re-placed, attract bit" % i)
-            # mutation discriminators (docs/066 sec. 7)
+            # mutation discriminators
             U([p(rec + 0xED, 1, 0xFF), p(0x801174B4, 4, 0x400001), p(car + 0x7C6, 2, 0), p(0x8014A108, 2, 1)], "car %d re-placed, state bit 0" % i)
             U([p(rec + 0xED, 1, 0xFF), p(0x801174B4, 4, 0x400000), p(car + 0x7C6, 2, 1), p(0x8014A108, 2, 2)], "car %d re-placed, human slot 1" % i)
             U([p(rec + 0xED, 1, 0xFF), p(rec + 0x35C, 1, 2), p(rec + 0x35D, 1, 1), p(rec + 0x35E, 1, 3)] +
@@ -490,7 +490,7 @@ def player():
             L([p(ci + 0x7CC, 1, 2)], "car %d +0x7CC == 2" % i)
             L([p(ci + 0x7DF, 1, 1)], "car %d hidden" % i)
             L([p(ri + 0xF4, 4, 0x00010000 | (u32(d, ri + 0xF4) & 0xFFFF))], "car %d model index high half set (s16 used)" % i)
-        # mutation discriminators (docs/066 sec. 8): values that differ from
+        # mutation discriminators: values that differ from
         # what the function writes, so a missing / misplaced store is visible
         for i in range(2):
             ri = REC0 + i * 0x3B8
@@ -648,7 +648,7 @@ def stunt():
         L([p(0x8014A108, 2, 2), p(P0 + 0x7C, 4, 0x80), p(P0, 4, 0x100)] + W(0), "2 local players")
         L([p(0x8014A108, 2, 0)], "no local players")
         L([p(0x8014A108, 2, 2), p(0x8013FECB, 1, 1), p(P0 + 0x7C, 4, 0x4), p(P0, 4, 0)], "2 players, landing timer, player 2 airborne")
-        # mutation discriminators (docs/066 sec. 10)
+        # mutation discriminators
         W1 = lambda pat: [p(H0 + 0x808 + 0x61C + 2 * w, 2, 8 if (pat >> w) & 1 == 0 else 1) for w in range(4)]
         P1, C1, S1 = P0 + 0x7C, C0 + 0x3B8, S0 + 0x78
         two = [p(0x8014A108, 2, 2), p(P0, 4, 0x15000000)]
@@ -772,7 +772,7 @@ def drone():
         L([p(0x80152744, 1, 0)], "no cars")
         # a place nobody holds (order[] entry stays stale) and a duplicate place
         L(order([0, 0, 1, 2, 3, 4], [1000.0 - 100.0 * x for x in [0, 0, 1, 2, 3, 4]], pos=far), "duplicate place 0, place 5 unheld")
-        # mutation discriminators (docs/066 sec. 11). The locals live in the
+        # mutation discriminators. The locals live in the
         # oracle's shadow stack above RDRAM (ROM sp = 0x8083FF00 - 0x800 -
         # 0x1D8): stale garbage there makes a missing initialisation visible.
         F = 0x8083FF00 - 0x800 - 0x1D8
@@ -930,7 +930,7 @@ def state():
         L([ST(0x600000)], "two bits: pre-GO wins")
         L([ST(0)], "no race bit")
         L([ST(0x400000), p(0x80151AD0, 2, 2)], "racing, 2 viewports")
-        # mutation discriminators (docs/066 sec. 7). stub=: callees mipsi cannot
+        # mutation discriminators. stub=: callees mipsi cannot
         # run (OS message queues -> eret) replaced by the same stub on both sides
         SB = "stub=800C9BE0,800FAF6C,800B6138,800C813C"
         LS = lambda pk, stubs, note: out.append("race_state ${DUMPS}/%s%s %s # %s" % (dump, (" poke=" + ",".join(pk)) if pk else "", stubs, note))
@@ -1076,7 +1076,7 @@ def distance():
                 L([p(car + 0x7E2, 2, 1), p(car + 0x7E4, 2, 2), p(car + 0x7E8, 1, 2)], "cp 1 -> 2, lap 2")
             L([p(rec + 0xEF, 1, 1)], "record locked")
             L([p(rec + 0x358, 1, 1)], "untracked (rec+0x358)")
-            # --- mutation discriminators (docs/066 sec. 13) ---
+            # --- mutation discriminators ---
             # the remap result observed: checkpoint window opened to the whole
             # road (last cp 0, next cp -1 < last), car on branch points
             wide = [p(car + 0x7E2, 2, 0), p(car + 0x7E4, 2, -1), p(car + 0x7E8, 1, 0)]
@@ -1230,7 +1230,7 @@ def main():
             continue
         out = os.path.join(HERE, "cases_race_%s.txt" % t)
         with open(out, "w") as f:
-            f.write("# generated by gen_cases_race.py (docs/066)\n" + "\n".join(ls) + "\n")
+            f.write("# generated by gen_cases_race.py\n" + "\n".join(ls) + "\n")
         print("wrote %s (%d lines)" % (out, len(ls)))
 
 

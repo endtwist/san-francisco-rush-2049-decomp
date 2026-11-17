@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/refactor/objcmp.py -- minimal object-identity check for the rewriter (docs/131).
+"""tools/refactor/objcmp.py -- minimal object-identity check for the rewriter.
 
 Not the official G-obj gate (another lane builds that): just enough to prove a
 rewrite. Each file is compiled twice with its production command from

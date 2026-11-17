@@ -16,9 +16,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dmalog
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# runs superseded by a working variant (the emulator stalled before the race; see docs/052 sec. 4)
+# runs superseded by a working variant (the emulator stalled before the race; see references/rom-and-resources.md)
 EXCLUDE = set()
-# the census's cut resources (docs/052): no scenario may load, access or keep them resident
+# the census's cut resources: no scenario may load, access or keep them resident
 NEVER_LOADED = {37, 53, 69, 70, 71, 72, 73, 74, 75}
 
 def main():

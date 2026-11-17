@@ -1,5 +1,5 @@
 /* Rush2049-Win/src/overlay.c — port of UI/MenuOverlay.swift + UI/ROMFont.swift
- * (batch 12, docs/061 P9): the label overlay. The game draws its own start-up
+ * (batch 12,  P9): the label overlay. The game draws its own start-up
  * screens, menus and race HUD (live renderer); the host only labels the frame
  * at the bottom, clear of the game's HUD: renderer, audio path, debug line.
  *

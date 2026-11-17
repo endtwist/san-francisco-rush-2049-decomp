@@ -1,4 +1,4 @@
-# batch 15 lane G2 (docs/112): designed lines, render functions of wave2/loop (real captures + recorded patch= edits on both sides)
+# batch 15 lane G2: designed lines, render functions of wave2/loop (real captures + recorded patch= edits on both sides)
 # viewport_fullscreen_set: negative screen width / height words 0x8002AFC0 / 0x8002AFC4 (the signed /2 rounding arms)
 capture viewport_fullscreen_set ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800A5B3C 8 patch=w:8002AFC0:FFFFFEBF,w:8002AFC4:FFFFFF0F
 capture viewport_fullscreen_set ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800A5B3C 8 patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF11

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/sbs/attribute.py EMU_WATCH RUN_WATCH [RUN_BIN] — name the writers of a watched range (docs/081).
+"""tools/sbs/attribute.py EMU_WATCH RUN_WATCH [RUN_BIN] — name the writers of a watched range.
 
 EMU_WATCH: m64sbs SBS_WATCH log (W frame pc ra addr old new mask): each store is mapped to its ROM
 function (tools/coverage/data/functions.csv; the overlay window is reported as ovl:ADDR) and its

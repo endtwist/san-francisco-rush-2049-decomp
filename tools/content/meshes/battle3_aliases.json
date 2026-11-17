@@ -221,7 +221,7 @@
    "uv_note": "tile offset = cur >> 2 in 10.2 texels (base tile; halved per smaller mip tile). Exported UVs are tile-relative at offset_at_export: uv(offset) = uv_export + (offset_at_export - offset) * 8 on the scrolled axis (10.5 units)"
   }
  },
- "note": "docs/062 sec. 8: animated textures. aliases maps every animation-state key to the group's canonical key (state 0); a texture pack overrides <canonical>.png for all states. uv_scroll groups keep one key (the scroll moves the tile origin, not the TMEM image): the renderer animates the UV origin with the listed step/period.",
+ "note": "references/display-lists-and-textures.md: animated textures. aliases maps every animation-state key to the group's canonical key (state 0); a texture pack overrides <canonical>.png for all states. uv_scroll groups keep one key (the scroll moves the tile origin, not the TMEM image): the renderer animates the UV origin with the listed step/period.",
  "report": {
   "flipbook_entries": 6,
   "scroll_entries": 2,

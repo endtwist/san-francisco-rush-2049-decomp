@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/gate/emu/capture_load10.py NAME --venue V [--car C] [--loaddumps N] [--codes DUMP]
-DEVELOPMENT ONLY (docs/077 sec. 4). Emulator capture of the first race frame after the given
+DEVELOPMENT ONLY. Emulator capture of the first race frame after the given
 menu choices, made ONLY with controller input (no writes into game memory; the batch-9 captures
 of capture_venue.py poked the track / car index bytes 0x8013A074 / 0x801427A0 / 0x8014978C /
 0x8013A075 that the standalone start's scaffolding also writes, so the comparison could not see
@@ -8,7 +8,7 @@ a wrong address there).
 
 Path (tools/gate/emu/m64sf, POWER-ON, no savestate, four pads, no Controller Pak):
   title -> START -> START -> MAIN MENU
-  [venue / car locked on a fresh profile (docs/054 sec. 3.1: TRACK5/6, DM5-8, STUNT2-4,
+  [venue / car locked on a fresh profile (references/unlocks-and-cheats.md: TRACK5/6, DM5-8, STUNT2-4,
    OBSTACLE, cars 6-12): the CHEATS-menu code on the main menu (code record 21), D-down x5,
    A -> CHEATS screen; for ALL CARS (item 14) / ALL TRACKS (item 15): move there, enter the
    item's code, D-right = ON; B -> main menu; D-up x5 -> PLAYERS]
@@ -40,7 +40,7 @@ GAME2MUPEN = {0x1: 0x10, 0x2: 0x80, 0x4: 0x40, 0x80: 0x20, 0x100: 0x2000, 0x200:
 LOCKED_VENUES = {4, 5, 10, 11, 12, 13, 15, 16, 17, 18}
 LOCKED_CARS = set(range(6, 13))
 # D-right presses from the start cursor to car C. The car-select screen's order (measured with
-# --car-moves, docs/077 sec. 4): fresh profile 2 3 0 1 4 5; with ALL CARS 2 3 0 1 7 4 5 6 8 9 10 11 12
+# --car-moves, references/race-rules.md): fresh profile 2 3 0 1 4 5; with ALL CARS 2 3 0 1 7 4 5 6 8 9 10 11 12
 CAR_MOVES = {2: 0, 3: 1, 0: 2, 1: 3, 4: 4, 5: 5}
 CAR_MOVES_ALL = {2: 0, 3: 1, 0: 2, 1: 3, 7: 4, 4: 5, 5: 6, 6: 7, 8: 8, 9: 9, 10: 10, 11: 11, 12: 12}
 
@@ -83,7 +83,7 @@ def main():
         elif a[i] == '--menu-only': menu_only = True; i += 1
         elif a[i] == '--car-moves': car_moves = int(a[i + 1]); i += 2   # probe: raw D-right count (negative: D-left)
         elif a[i] == '--all-cars': force_cars = True; i += 1
-        elif a[i] == '--all-tracks': force_tracks = True; i += 1   # the cheat on an unlocked venue (the cheat-path reference, docs/077)
+        elif a[i] == '--all-tracks': force_tracks = True; i += 1   # the cheat on an unlocked venue (the cheat-path reference, references/race-rules.md)
         else: raise SystemExit('bad arg ' + a[i])
     mode, item, right = venue_path(venue)
     P = ['wait 40000000 60', 'press 10 6', 'wait 4 60', 'press 10 6', 'wait 10 60']

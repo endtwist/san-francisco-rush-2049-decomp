@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/coverage/deadcode/classify.py - classify every never-entered inventory function (docs/083).
+"""tools/coverage/deadcode/classify.py - classify every never-entered inventory function.
 
 Inputs: dumps/deadcode/graph.json (graph.py), tools/coverage/data/levels.tsv (entered_calls),
 tools/coverage/data/reach/*.tsv (extras + gap code), the inventory, features.json,
@@ -554,7 +554,7 @@ def main():
             continue
         if k in blind:
             cls[k] = "f"
-            evid[k] = blind[k] + "; the jump counter cannot see thread starts (docs/079 sec. 3.2)"
+            evid[k] = blind[k] + "; the jump counter cannot see thread starts"
             cond[k] = "counter blind spot (runs at boot)"
             continue
         direct = [r for r in refs if r[0] in entered and r[1] in ("call", "tail")]
@@ -736,7 +736,7 @@ def main():
             return "design a session for: %s" % feat[k]
         return "drive the selecting state/index (%s)" % feat[k]
     with open(HERE / "classify.tsv", "w") as f:
-        f.write("# docs/083: never-entered inventory functions, classified (tools/coverage/deadcode/classify.py)\n")
+        f.write("# references/hidden-and-cut-content.md: never-entered inventory functions, classified (tools/coverage/deadcode/classify.py)\n")
         f.write("addr\timage\tname\tsubsystem\tlevel\tclass\tevidence\tfeature\tcondition\tsuggested_action\n")
         for k in never:
             n = nodes[k]

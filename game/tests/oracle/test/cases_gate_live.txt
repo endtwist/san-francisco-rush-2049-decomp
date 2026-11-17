@@ -1,8 +1,8 @@
-# game/tests/oracle/test/cases_gate_live.txt — states from the app's live runs (docs/073 sec. 8), gating
+# game/tests/oracle/test/cases_gate_live.txt — states from the app's live runs, gating
 # (gather_cases.py globs test/cases_gate*.txt). Same rules as every case: ROM (mipsi) and port run
 # from the identical state and must agree.
 #
-# Track 2 live tick 4 (dumps/render/live/t2_live_tick4.bin.gz, docs/065 sec. 16.4): the app's frame
+# Track 2 live tick 4 (dumps/render/live/t2_live_tick4.bin.gz, references/display-lists-and-textures.md): the app's frame
 # driver runs race_frame_update without the ROM's frame sync 0x800C9AE0 (osRecvMesg on the retrace
 # queue, then viUpdateTime 0x800013F4), so D_8002EB98 still holds what the gfx-task sender 0x800EDACC
 # last stored there (the tick counter D_8002EB64 = 11664) instead of the field delta (2). tex_anim_update

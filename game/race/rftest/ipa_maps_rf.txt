@@ -1,4 +1,4 @@
-# IPA register maps of the ROM callees / targets the raceframe ports call (docs/082)
+# IPA register maps of the ROM callees / targets the raceframe ports call
 800BF1C8 s0
 800BF394 s0
 800BF45C s0

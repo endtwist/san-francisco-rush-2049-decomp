@@ -1,4 +1,4 @@
-# ADDR NAME MAXCAP SKIP EVERY — UNTESTED musyx functions statically under the song-start / command / frame paths (docs/063 sec. 11)
+# ADDR NAME MAXCAP SKIP EVERY — UNTESTED musyx functions statically under the song-start / command / frame paths
 80014E90 func_80014E90 6 0 3
 80015D68 func_80015D68 6 0 3
 80014EBC func_80014EBC 6 0 3

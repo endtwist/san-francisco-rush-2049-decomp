@@ -1,5 +1,5 @@
 # game/tests/oracle/test/cases_gate_ctx.txt — real call contexts of the context ports
-# (tools/port/data/context_ports.txt, docs/059 sec. 13): each caller's capture line
+# (tools/port/data/context_ports.txt): each caller's capture line
 # re-targeted at the callee (the capture runs the same parent on the same dump and
 # records every call of the callee below it). Gating (globbed as cases_gate*).
 capture res_request ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800A5BB8 8  # via caller lang_init

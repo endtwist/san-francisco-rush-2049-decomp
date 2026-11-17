@@ -14,7 +14,7 @@ The decoder takes EVERYTHING from those commands (GBI semantics):
   odd-row dword swap                  <- LOADBLOCK dxt == 0 (no hardware
      interleave on load, so the cart data is stored pre-interleaved; this is
      the doc-029 "dxt==0 family"); dxt > 0 rows are plain.
-This replaces the v2f heuristics of doc 029 (nibble/byte histograms to guess
+This replaces the v2f heuristics of references/display-lists-and-textures.md (nibble/byte histograms to guess
 CI4 vs CI8, palette-less textures skipped) -- validated against Rice dumps by
 rice_compare.py.
 """

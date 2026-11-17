@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """mutate_physai.py CASES [--only t1,t2] [--per N] [--jobs J]
 
-Mutation check of the physai hand ports (docs/067), method of
-game/race/test/mutate_hand.py (docs/064) and tools/port/mutgate.py
-(docs/059 sec. 4): for each hand-port source (one ROM function per file),
+Mutation check of the physai hand ports, method of
+game/race/test/mutate_hand.py and tools/port/mutgate.py
+: for each hand-port source (one ROM function per file),
 mutants = one operator at one site of the function body (comments, #defines
 and the header excluded), at most --per (default 16) per function, spread
 round-robin over distinct lines; a mutant whose object code is identical to
@@ -149,7 +149,7 @@ def main():
     # FRAME mutants: the line only shapes the hand port's own stack frame
     # (PP_FRAME size, a frame-local offset fp+N, a spill into the caller's
     # home slots pp_sp+0..0xF). The oracle compares RDRAM + the caller frames
-    # from sp+16 (docs/059 sec. 3), so such a mutant is observationally
+    # from sp+16, so such a mutant is observationally
     # equivalent by construction; it is run and reported, and counted
     # separately (never as killed).
     def frame_only(line):
