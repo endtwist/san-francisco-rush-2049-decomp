@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : unl_frame_unlocked
- *   ROM addr : 0x800F75B0   size: 32 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F75B0.c (byte-matched; lock src/blob/func_800F75B0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/unlocks/unl_frame_unlocked.c (see docs/058). */
+/*
+ * unl_frame_unlocked — reads one player's "frame unlocked" flag.
+ *
+ * Returns the byte at 0x80150F40 + row * 6 + col (6 frames per player).
+ *
+ * ROM: 0x800F75B0 (32 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_unl_frame_unlocked(s32 row, s32 col);
 
-/* unl_frame_unlocked @ 0x800F75B0: mechanically ported by port.py */
 s8 pp_unl_frame_unlocked(s32 row, s32 col)
 {
     {

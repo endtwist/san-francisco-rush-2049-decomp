@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : input_new_data_wrapper
- *   ROM addr : 0x80094F88   size: 60 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/input_new_data_wrapper.c (byte-matched; lock src/blob/input_new_data_wrapper.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/input_new_data_wrapper.c (see docs/058). */
+/*
+ * input_new_data_wrapper — changes the state byte of a sprite slot and refreshes it.
+ *
+ * arg0 points at a HUD blit record, arg1 is the new value for its byte at +26. When the value differs it is
+ * stored and UpdateBlit (0x80094EC8) copies the record into the sprite slot table; the (new) byte is returned.
+ *
+ * ROM: 0x80094F88 (60 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_input_new_data_wrapper(u32 arg0, s32 arg1);
 
-/* input_new_data_wrapper @ 0x80094F88: mechanically ported by port.py */
 s8 pp_input_new_data_wrapper(u32 arg0, s32 arg1)
 {
     {

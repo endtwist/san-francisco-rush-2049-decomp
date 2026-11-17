@@ -1,10 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_controls
- *   ROM addr : 0x800E681C   size: 716 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/groups/car_controls/group.c (byte-matched; lock src/blob/groups/car_controls/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/car_controls.c (see docs/058). */
+/*
+ * car_controls — per-frame car control update from the players' bindings.
+ *
+ * For each of the num_humans player records (0x8014A118) with a car (0x8014A250 + 2056 * car), unless the walker is disabled
+ * (0x801170FC) or game state bit 8 is set, it runs car_pedal_input, car_steer_input and car_manual_gear_update, then sets the
+ * car's byte +0x731 (map slot 9 held, off in race kind 2 or when frozen) and +0x732 (map slot 6 pressed this frame, off in race
+ * kind 6 or when frozen). car_manual_gear_update (ROM 0x800E6AE8) is the gear step: reverse button forces gear -1, the gear
+ * down/up buttons (map slots 4, 3) step within 1..4, and leaving reverse or gear 0 picks a gear from the car's speed
+ * (thresholds 0x33, 0x51, 0x6F of speed / 4). car_steer_input and car_pedal_input here are static copies of the ports in
+ * car_steer_input.c and car_pedal_input.c.
+ *
+ * ROM: 0x800E681C (716 bytes)  car_controls
+ * ROM: 0x800E6AE8  car_manual_gear_update (called from car_controls)
+ */
 #include "pp_rt.h"
 
 static void pp_car_steer_input(u32 st, u32 in);
@@ -12,7 +19,7 @@ static void pp_car_pedal_input(u32 st, u32 in);
 void pp_car_controls(void);
 static void pp_car_manual_gear_update(u32 st, u32 in);
 
-static /* car_steer_input @ 0x800E627C: mechanically ported by port.py */
+static
 void pp_car_steer_input(u32 st, u32 in)
 {
     {
@@ -68,7 +75,7 @@ void pp_car_steer_input(u32 st, u32 in)
     }
 }
 
-static /* car_pedal_input @ 0x800E6460: mechanically ported by port.py */
+static
 void pp_car_pedal_input(u32 st, u32 in)
 {
     {
@@ -163,7 +170,6 @@ void pp_car_pedal_input(u32 st, u32 in)
     }
 }
 
-/* car_controls @ 0x800E681C: mechanically ported by port.py */
 void pp_car_controls(void)
 {
     {
@@ -210,7 +216,7 @@ PPRet pp_thunk_car_controls(const PPArg *a)
 }
 const PPPortInfo pp_info_car_controls = { "car_controls", 0x800E681Cu, "", 'v', 32, pp_thunk_car_controls, 'g' };
 
-static /* car_manual_gear_update @ 0x800E6AE8: mechanically ported by port.py */
+static
 void pp_car_manual_gear_update(u32 st, u32 in)
 {
     {

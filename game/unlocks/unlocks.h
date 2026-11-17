@@ -1,13 +1,13 @@
-/* ============================================================================
- * game/unlocks/unlocks.h — unlock system + cheats (docs/054).
+/*
+ * unlocks — declarations and RDRAM layout of the unlock system and cheats.
  *
- * Decompiled ROM functions, run on the core RDRAM mirror (game/core).
- * Every address below was read off the ROM machine code (main segment
- * 0x80086A50.., ovl1 front-end 0x8038A3E0..) — see docs/054 for the
- * derivation and the validation artifacts.
+ * Addresses of the per-player unlock arrays (tracks 19, cars 13, circuits 4, transmissions 8, engines 9, tires 5, frames 6), their
+ * before-race snapshots, the profile record fields the rules read, the cheat state (21 cheats, code table of 22 records of 0xA4
+ * bytes at 0x803B3460) and the cheats screen state, plus the game button bits and the prototypes of the unl_* functions.
+ * The unl_call seam is how the decompiled code reaches callees of other subsystems (sound, UI, screen state).
  *
- * Naming: unl_* (global symbols must not collide inside libgamecore.a).
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef GAMECORE_UNLOCKS_H
 #define GAMECORE_UNLOCKS_H
 

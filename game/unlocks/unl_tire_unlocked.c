@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : unl_tire_unlocked
- *   ROM addr : 0x800F75D0   size: 28 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F75D0.c (byte-matched; lock src/blob/func_800F75D0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/unlocks/unl_tire_unlocked.c (see docs/058). */
+/*
+ * unl_tire_unlocked — reads one player's "tire unlocked" flag.
+ *
+ * Returns the byte at 0x80150F00 + row * 5 + column (5 tires per player).
+ *
+ * ROM: 0x800F75D0 (28 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_unl_tire_unlocked(s32 row, s32 column);
 
-/* unl_tire_unlocked @ 0x800F75D0: mechanically ported by port.py */
 s8 pp_unl_tire_unlocked(s32 row, s32 column)
 {
     {

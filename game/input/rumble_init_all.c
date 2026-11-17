@@ -1,10 +1,13 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : check_mpath_save
- *   ROM addr : 0x800A13E8   size: 276 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/check_mpath_save.c (byte-matched; lock src/blob/check_mpath_save.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/rumble_init_all.c (see docs/058). */
+/*
+ * rumble_init_all — initialises the rumble motors of all four controller paks.
+ *
+ * Clears 0x8011EAE4, takes the pak lock, then for each of the four pak records (0x80144030, 772 bytes each) that has a
+ * pak present: clears its motor-on flag, calls osMotorInit and, when the motor accepts the stop command, clears
+ * its motor-stopped flag. Releases the lock. Also holds the pak-queue helpers: the message queue at 0x801497D0 is
+ * created on first use and works as the lock.
+ *
+ * ROM: 0x800A13E8 (276 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_pak_queue_init(void);
@@ -12,7 +15,7 @@ static void pp_pak_lock(void);
 static s32 pp_motor_init(u32 p, s32 i);
 void pp_rumble_init_all(void);
 
-static /* pak_queue_init @ 0x00000000: mechanically ported by port.py */
+static
 void pp_pak_queue_init(void)
 {
     {
@@ -25,7 +28,7 @@ void pp_pak_queue_init(void)
     }
 }
 
-static /* pak_lock @ 0x00000000: mechanically ported by port.py */
+static
 void pp_pak_lock(void)
 {
     PP_FRAME(_fp, 8);
@@ -35,7 +38,7 @@ void pp_pak_lock(void)
     }
 }
 
-static /* motor_init @ 0x00000000: mechanically ported by port.py */
+static
 s32 pp_motor_init(u32 p, s32 i)
 {
     {
@@ -50,7 +53,6 @@ s32 pp_motor_init(u32 p, s32 i)
     }
 }
 
-/* check_mpath_save @ 0x800A13E8: mechanically ported by port.py */
 void pp_rumble_init_all(void)
 {
     {

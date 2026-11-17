@@ -1,8 +1,19 @@
-/* ============================================================================
- * game/unlocks/cheats.c — cheat codes + CHEATS screen (ovl1 front-end).
- * T1 hand decompilations; validation: game/unlocks/test (ROM oracle) +
- * emulator capture replay (docs/054).
- * ==========================================================================*/
+/*
+ * cheats — cheat code matcher and the CHEATS screen of the front end.
+ *
+ * unl_cheat_code_step advances the button-code matcher for the current code record: each step needs the step's hold buttons held,
+ * its press buttons newly pressed in the same frame and no other button; a wrong press resets to step 0, as does more than 1.0 s
+ * between steps; it returns 1 on the frame the last step completes. unl_main_menu_code_tail feeds it from the main menu while the
+ * CHEATS item is hidden. unl_cheats_screen is the per-frame handler of the cheats screen (state 0x2000): it mirrors 21 cheat values,
+ * moves the selection with up/down, changes the selected cheat with left/right (toggles, or steps through 0..2 / 0..3 / fog colours),
+ * reveals a cheat when its code is entered, and leaves with START/B. unl_circuit_progress opens the next circuit (and TRACK5/TRACK6)
+ * for player 0 as soon as a circuit's standings show a placing, and records it in the session flags.
+ *
+ * ROM: 0x8038F648 (236 bytes)  unl_cheat_code_step
+ * ROM: 0x803909C0 .. 0x803909DC  unl_main_menu_code_tail (part of 0x80390418)
+ * ROM: 0x8039C910 (1844 bytes)  unl_cheats_screen
+ * ROM: 0x8039B120 (244 bytes)  unl_circuit_progress
+ */
 #include "unlocks.h"
 
 static u32 call(u32 fn, u32 a0, u32 a1, u32 a2, u32 a3)
@@ -83,7 +94,7 @@ static void leave(u32 state)
 
 /* cheats_screen — 0x8039C910 (1844 B), screen state 0x2000 per frame.
  * Value mirror UNL_CHEAT_VALUE[i] (s16) for each cheat i; the real switches
- * are game globals (listed in docs/054):
+ * are game globals:
  *   0 CAR COLLISIONS 0x8017A4D8   1 CONE MINES 0x8013FECC  2 CAR MINES 0x8013FECD
  *   3 TRACK ORIENTATION (mirror only, read by 0x800FB2C8)  4 AUTO-ABORT 0x801403D0
  *   5 SUPER SPEED 0x801427A1      6 INVINCIBLE 0x80142B00   7 INVISIBLE CAR 0x80140418

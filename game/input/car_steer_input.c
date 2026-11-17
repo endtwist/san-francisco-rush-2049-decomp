@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_steer_input
- *   ROM addr : 0x800E627C   size: 484 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/groups/car_controls/group.c (byte-matched; lock src/blob/groups/car_controls/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/car_steer_input.c (see docs/058). */
+/*
+ * car_steer_input — turns the stick X axis into the car's steering value.
+ *
+ * st is the car state, in the player's input record. Steering (st+0x720) is 0 while controls are frozen
+ * (freeze_ctrl 0x8013FECB). Otherwise the stick X of the player's pad is taken from 0x80140620 and, when the
+ * steering binding (map slot 2) is the stick-with-dead-zone kind (25), a dead zone is cut out of it; for any other
+ * kind the value is cubed (|x| * |x| * x). The result is rounded to steps of 1/127, only replaces the previous
+ * steering when it changed by more than the two thresholds at 0x801244A4 / 0x801244A8, and is negated when the
+ * mirror flags (0x80151AD8, 0x80140A04, 0x8013F1D9) call for it.
+ *
+ * ROM: 0x800E627C (484 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_steer_input(u32 st, u32 in);
 
-/* car_steer_input @ 0x800E627C: mechanically ported by port.py */
 void pp_car_steer_input(u32 st, u32 in)
 {
     {

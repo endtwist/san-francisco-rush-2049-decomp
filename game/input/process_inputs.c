@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : process_inputs
- *   ROM addr : 0x800C997C   size: 356 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/process_inputs.c (byte-matched; lock src/blob/process_inputs.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/process_inputs.c (see docs/058). */
+/*
+ * process_inputs — copies each local player's pad state into the player records.
+ *
+ * Calls controller_poll, then for each of the four player records (0x8014A118, 76 bytes each) copies the pad's current
+ * buttons, previous buttons, newly pressed buttons and the two stick axes from the pad word tables
+ * (0x80156978, 0x80156998, 0x80143A00, 0x80156958) selected by the record's port byte (+1). Records whose port is 5
+ * (no pad) or whose index is at or beyond num_humans (0x8014A108) get zeros.
+ *
+ * ROM: 0x800C997C (356 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_process_inputs(void);
 
-/* process_inputs @ 0x800C997C: mechanically ported by port.py */
 void pp_process_inputs(void)
 {
     {

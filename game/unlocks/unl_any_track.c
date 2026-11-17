@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : unl_any_track
- *   ROM addr : 0x800F7644   size: 88 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F7644.c (byte-matched; lock src/blob/func_800F7644.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/unlocks/unl_any_track.c (see docs/058). */
+/*
+ * unl_any_track — tells whether any active player has a track unlocked.
+ *
+ * Returns 1 when, for any of the num_humans (0x8014A108) players, the track flag idx (0..18, 19 per player at 0x80150DD8)
+ * is set, else 0.
+ *
+ * ROM: 0x800F7644 (88 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_unl_any_track(s32 idx);
 
-/* unl_any_track @ 0x800F7644: mechanically ported by port.py */
 s32 pp_unl_any_track(s32 idx)
 {
     {

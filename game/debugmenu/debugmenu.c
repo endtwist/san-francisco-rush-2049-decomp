@@ -1,11 +1,25 @@
-/* ============================================================================
- * game/debugmenu — decompiled MAIN MENU handler + hidden developer bits.
- * Doc: docs/055-debug-menu-path-editor.md. Validation: test/dm_diff.c.
+/*
+ * debugmenu — the main menu handler and the hidden developer entries.
  *
- * Source of every function: hand decompilation of the ROM disassembly
- * (tools/debugmenu/dmdis.py; ovl1 inflated from ROM 0xB5C534). Operation
- * order follows the MIPS code so RDRAM side effects match byte for byte.
- * ==========================================================================*/
+ * dm_main_menu_handler is the front-end main-menu state (game state 0x10), run once per frame: it limits the player count to the
+ * leading run of connected controllers, reads START / A / B / left / right / up / down, skips inactive items with
+ * dm_main_item_active, animates, and on activation tears the item objects down and sets the next game state (PLAYERS 0x20, RECORDS
+ * 0x2000, OPTIONS 0x200, AUDIO 0x800, VIDEO 0x1000, CHEATS 0x08000000, DEBUG 0x10000000, which has no handler; WEB SITE and PATH EDITOR
+ * do nothing; EXIT GAME posts two sound commands and calls an empty function). dm_main_item_active reads the item-enabled table:
+ * only the first five items are enabled in the shipped table, CHEATS follows its unlock byte and DEBUG also needs L held.
+ * dm_cheat_seq_step is the button-code matcher that unlocks CHEATS. dm_snd_cmd1 and dm_snd_cmd7 post sound-thread commands 1
+ * (stop music) and 7 (stop all voices). dm_midway_screen_draw draws the legal screen text, plus "Built <date> <time>" while port 0
+ * holds exactly C-up, C-down, C-left and C-right, and a line when the expansion pak is present. Calls into other subsystems go
+ * through dm_call_hook, keyed by ROM address.
+ *
+ * ROM: 0x80390418 (1552 bytes)  dm_main_menu_handler
+ * ROM: 0x8038F744 (88 bytes)  dm_main_item_active
+ * ROM: 0x8038F648 (236 bytes)  dm_cheat_seq_step
+ * ROM: 0x800B5570 (12 bytes)  dm_set_next_state
+ * ROM: 0x800C87F4 (104 bytes)  dm_snd_cmd1
+ * ROM: 0x800C878C (104 bytes)  dm_snd_cmd7
+ * ROM: 0x803A6A28 (296 bytes)  dm_midway_screen_draw
+ */
 #include "debugmenu.h"
 #include <stdio.h>
 
@@ -34,7 +48,7 @@ static u32 callf2(u32 fn, f32 f12, f32 f14) { f32 f[2] = { f12, f14 }; return dm
  * lb table[item]; item 7 (DEBUG) additionally needs L held (DM_ANY_CUR bit
  * 0x100); item 6 (CHEATS) reads the unlock byte instead of the table.
  * In the ROM table only items 0-4 are 1, and nothing in main or ovl1 writes
- * the table (xref scan, docs/055), so WEB SITE / DEBUG / PATH EDITOR /
+ * the table (no code reference exists), so WEB SITE / DEBUG / PATH EDITOR /
  * EXIT GAME can never be selected in the shipped game. */
 s32 dm_main_item_active(s32 item)
 {
@@ -228,7 +242,7 @@ void dm_main_menu_handler(void)
 /* ---- 0x800C87F4 / 0x800C878C sound-thread command posts -------------------
  * Take the mutex queue 0x80142728, get a message from the pool (0x80091B00),
  * set its opcode byte (+2), release the mutex, send to the sound/loader
- * thread queue 0x801427A8 (docs/041: thread 0x800992AC dispatches on +2 via
+ * thread queue 0x801427A8 (thread 0x800992AC dispatches on +2 via
  * table 0x80123A8C; 1 = stop current music 0x80110240, 7 = stop all voices). */
 static void snd_post(u8 op)
 {

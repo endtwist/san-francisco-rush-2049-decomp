@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : input_aux_handler
- *   ROM addr : 0x800FD238   size: 484 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/codex_input_aux/group.c (byte-matched; lock src/blob/groups/codex_input_aux/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/input_aux_handler.c (see docs/058). */
+/*
+ * input_aux_handler — runs the screen handler for the current front-end game state.
+ *
+ * Tests the game-state bits in 0x801174B4 in order and calls one handler: 0x2 start-up screen, 0x40000000 title screen,
+ * 0x4 after-title screen, 0x8 debug collision, 0x10 menu screen (first clears the mirror flag 0x80140A04 and applies model
+ * mirroring to resource slot 54), 0x2000, 0x20 player select, 0x40 mode select, 0x4000, 0x80 track select, 0x100,
+ * 0x200 options menu input, 0x400, 0x800 audio options, 0x1000 video options, 0x4000000 (Controller Pak manager),
+ * 0x8000000 (cheats). It then scrolls the screen point lists and runs pak_note_scan(0, 0).
+ *
+ * ROM: 0x800FD238 (484 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_input_aux_handler(void);
 
-/* input_aux_handler @ 0x800FD238: mechanically ported by port.py */
 void pp_input_aux_handler(void)
 {
     {
