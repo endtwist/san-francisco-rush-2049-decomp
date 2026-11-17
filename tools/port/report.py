@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """report.py — the project-wide evidence table (docs/056 sec. 3.1, docs/059).
 
-  report.py [--short] [--md FILE] [--tsv FILE] [--w2-status]
+  report.py [--short] [--md FILE] [--tsv FILE]
 
 Reads the per-function oracle reports of the last runs in $GC_BUILD_DIR
 (default $TMPDIR/game-build):
@@ -45,8 +45,7 @@ HWONLY (owner decision 2026-11-11, docs/056 sec. 9; batch 12 integration, docs/0
       The level stays V1/V2/V3; `hwonly` holds n and the tables show "V3 (n HWONLY excluded)".
 VACUOUS (all differentials identical, no evidence), FAIL, KFAIL and UNTESTED are
 never counted. --tsv writes one row per function (default $GCB/evidence.tsv);
---md writes the tables as Markdown; --w2-status rewrites the "Evidence
-(docs/059)" section of every game/tests/oracle_<batch>/STATUS.md.
+--md writes the tables as Markdown.
 """
 import glob, json, os, re, sys
 
@@ -463,35 +462,6 @@ def main():
         with open(md, 'w') as f:
             f.write('\n'.join(lines) + '\n\n' + fmt_md(tp, 'part') + '\n' + fmt_md(ts, 'subsystem'))
         print('markdown: %s' % md)
-    if '--w2-status' in a:
-        for b in BATCHES:
-            if b == 'musyx':     # game/tests/oracle_musyx belongs to the musyx lane: its STATUS.md is theirs
-                continue
-            p = layout.path(GCT, 'wave2/%s/STATUS.md' % b)
-            rs = [r for r in rows if r['part'] == 'wave2/' + b]
-            if not os.path.exists(p) or not rs:
-                continue
-            s = open(p).read()
-            s = re.sub(r'\n<!-- evidence:begin -->.*<!-- evidence:end -->\n', '\n', s, flags=re.S)
-            t = table(rs, lambda r: r['subsystem'])
-            sec = ['', '<!-- evidence:begin -->', '## Evidence (docs/059) — reclassification by the shared oracle', '',
-                   'Written by `tools/port/report.py --w2-status` from `tools/port/w2_evidence.sh` (run by this batch\'s '
-                   '`test.sh`). The verdict above is this batch\'s own oracle; this section is the gate\'s: the same ports and '
-                   'cases through `game/runtime/oracle.c` (caller frame replicated from the ROM disassembly, caller '
-                   'stack compared). **VACUOUS** = every differential identical but the ROM wrote 0 compared bytes in all of '
-                   'them (and no varying return from store/call-free code): no evidence, not counted as validated.', '',
-                   fmt_md(t, 'subsystem')]
-            vac = [r for r in rs if r['verdict'] == 'VACUOUS' and r['level'] != 'EMPTY']
-            if vac:
-                sec.append('VACUOUS (%d): ' % len(vac) + ', '.join('`%s` (%s)' % (r['name'], (r.get('note') or '').split('; ')[-1]) for r in vac))
-                sec.append('')
-            oth = [r for r in rs if r['verdict'] in ('FAIL', 'KFAIL')]
-            if oth:
-                sec.append('FAIL/KFAIL under the shared oracle: ' + ', '.join('`%s` %s' % (r['name'], r['verdict']) for r in oth))
-                sec.append('')
-            sec.append('<!-- evidence:end -->')
-            open(p, 'w').write(s.rstrip('\n') + '\n' + '\n'.join(sec) + '\n')
-            print('updated %s' % p)
 
 
 if __name__ == '__main__':

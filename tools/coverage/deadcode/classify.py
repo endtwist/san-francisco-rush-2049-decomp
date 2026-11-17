@@ -411,7 +411,7 @@ def main():
     for k, n in nodes.items():
         names[("fn", n["addr"])] = n["name"]
     inv = {}
-    for r in csv.DictReader(open(ROOT / "tools/plan/inventory/functions.csv")):
+    for r in csv.DictReader(open(ROOT / "tools/coverage/data/functions.csv")):
         inv["%s:%s" % (r["image"], r["addr"])] = r
     levels = {}
     for r in csv.DictReader(open(ROOT / "tools/coverage/data/levels.tsv"), delimiter="\t"):

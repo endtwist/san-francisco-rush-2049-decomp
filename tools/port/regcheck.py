@@ -192,7 +192,7 @@ _NAME_ADDR = None
 
 
 def name_addr():
-    """name -> ROM address from game/runtime/manifest.tsv and tools/refactor/function_names*.tsv."""
+    """name -> ROM address from game/runtime/manifest.tsv and tools/coverage/data/levels.tsv."""
     global _NAME_ADDR
     if _NAME_ADDR is not None:
         return _NAME_ADDR
@@ -210,14 +210,6 @@ def name_addr():
             f = l.rstrip('\n').split('\t')
             if len(f) > 1 and f[0].startswith('0x'):
                 put(f[1], int(f[0], 16))
-    for t in ('function_names.tsv', 'function_names_extra.tsv'):
-        fp = os.path.join(root, 'tools', 'refactor', t)
-        if not os.path.exists(fp):
-            continue
-        for l in open(fp, errors='replace'):
-            f = l.rstrip('\n').split('\t')
-            if len(f) > 3 and f[1].startswith('0x'):
-                put(f[3] or f[2], int(f[1], 16))
     lv = os.path.join(root, 'tools', 'coverage', 'data', 'levels.tsv')
     if os.path.exists(lv):
         for l in open(lv, errors='replace'):

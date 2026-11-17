@@ -69,7 +69,7 @@ typedef struct {
     u8 *cov;
 } Target;
 
-/* sizes: tools/plan/inventory/functions.csv (end - addr) */
+/* sizes: tools/coverage/data/functions.csv (end - addr) */
 static Target T[] = {
     { "slots_reset",  0x800A5BB8u, 0x174u, run_slots_reset, NULL, 0 },
     { "venue",        0x800BB9B0u, 0x838u, run_venue, NULL, 1 },

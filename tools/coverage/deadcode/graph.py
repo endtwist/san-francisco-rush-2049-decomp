@@ -2,8 +2,8 @@
 """tools/coverage/deadcode/graph.py - static reference graph over all code images (docs/083).
 
 Images: static (boot: libultra, libc, inflate, MusyX boot tail, GSM islands), game, ovl1, ovl2,
-inflated from the cartridge by tools/plan/inventory/build_inventory.load_images (sha-checked).
-Function set: tools/plan/inventory/functions.csv + tools/coverage/data/extra_functions.csv.
+inflated from the cartridge by images.load_images (sha-checked).
+Function set: tools/coverage/data/functions.csv + tools/coverage/data/extra_functions.csv.
 
 Edges collected per function (with the site PC):
   call   jal T                      (direct call)
@@ -30,8 +30,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(ROOT / "tools/plan/inventory"))
-import build_inventory as B  # noqa: E402
+sys.path.insert(0, str(HERE))
+import images as B  # noqa: E402
 
 OUT = ROOT / "dumps/deadcode"
 GAME_BASE, OVL_BASE = B.GAME_BASE, B.OVL_BASE
@@ -51,7 +51,7 @@ UNCOND = {"b", "j", "jr"}
 
 def load_functions():
     rows = []
-    for r in csv.DictReader(open(ROOT / "tools/plan/inventory/functions.csv")):
+    for r in csv.DictReader(open(ROOT / "tools/coverage/data/functions.csv")):
         rows.append({"image": r["image"], "addr": int(r["addr"], 16), "end": int(r["end"], 16),
                      "name": r["name"], "subsystem": r["subsystem"]})
     for r in csv.DictReader(open(ROOT / "tools/coverage/data/extra_functions.csv")):

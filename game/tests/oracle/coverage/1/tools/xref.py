@@ -5,7 +5,7 @@ of every image (functions.csv; ovl ranges only when the bytes look like code).""
 import bisect, csv, gzip, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../../../../..'))
-rows = list(csv.DictReader(open(os.path.join(ROOT, 'tools/plan/inventory/functions.csv'))))
+rows = list(csv.DictReader(open(os.path.join(ROOT, 'tools/coverage/data/functions.csv'))))
 def load(p):
     d = gzip.open(p).read() if p.endswith('.gz') else open(p, 'rb').read()
     if not (d[0x400] == 0x3C and d[0x401] == 0x08):

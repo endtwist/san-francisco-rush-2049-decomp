@@ -61,7 +61,7 @@ REACH_EXTRA = [(0x8002C5E0, 'func_8002C5E0', 28),   # D-cache line walk (cache 0
 
 
 def main():
-    rows = [r for r in csv.DictReader(open(os.path.join(ROOT, 'tools/plan/inventory/functions.csv')))
+    rows = [r for r in csv.DictReader(open(os.path.join(ROOT, 'tools/coverage/data/functions.csv')))
             if r['image'] == 'static' and r['subsystem'] == 'audio'
             and r['match_state'] not in ('matched', 'matched-standalone', 'draft-c')]
     names = set()

@@ -165,7 +165,7 @@ def handler_name(addr):
     import csv
     if not hasattr(handler_name, 'm'):
         handler_name.m = {int(r['addr'], 16): r['name'] for r in csv.DictReader(
-            open(os.path.join(ROOT, 'tools/plan/inventory/functions.csv'))) if r['image'] == 'static'}
+            open(os.path.join(ROOT, 'tools/coverage/data/functions.csv'))) if r['image'] == 'static'}
     return handler_name.m.get(addr, 'func_%08X' % addr)
 
 

@@ -14,7 +14,7 @@ file could not be checked (see UNCHECKED below; --allow-unchecked turns that int
   -j N  parallel compiles (default 5); -v list every unit compared; --keep DIR keep the objects
 
 Builds and flags (the compile command database, read from the build itself, not re-typed here):
-  ported   `make -n -B -C <tree>/ported lib`: PP_CFLAGS (gen/, overrides/, wave2/ ports, the merged registry),
+  ported   `make -n -B -C <tree>/runtime lib`: PP_CFLAGS (the ported functions, the merged registry),
            HAND_CFLAGS (hand adapters and the hand-port sources they list), HOST_CFLAGS (core, physics hosts,
            shims). Generated units (merge/registry_prod.c, gen_hand/hand_discovered.c) are compared too.
   lib      `make -n -B -C <tree> lib CSTD=...` with the CSTD the Mac / Windows app builds pass
@@ -145,10 +145,9 @@ def make_db(tree, build, env):
         flags = tuple(f.replace(tree, '@TREE@').replace(build, '@BUILD@') for f in flags)
         db.setdefault(k, {}).setdefault(flags, kind)
 
-    # the tree's layout (docs/133): porting-era ported/Makefile, or the subsystem layout's runtime/Makefile; the
-    # lib build gets the runtime -I flags the app builds pass (tools/refactor/tree.sh GC_RT_IFLAGS)
-    prod = os.path.join(tree, 'ported') if os.path.isdir(os.path.join(tree, 'ported')) else os.path.join(tree, 'runtime')
-    rt_i = ('-I%s/ported/rt -I%s/ported' % (tree, tree)) if prod.endswith('/ported') else ('-I%s/runtime' % tree)
+    # the lib build gets the runtime -I flags the app builds pass (tools/refactor/tree.sh GC_RT_IFLAGS)
+    prod = os.path.join(tree, 'runtime')
+    rt_i = '-I%s/runtime' % tree
     runs = [('ported', ['make', '-n', '-B', '-C', prod, 'lib', 'GC_BUILD_DIR=' + build], prod),
             ('lib', ['make', '-n', '-B', '-C', tree, 'lib', 'BUILD=' + build + '/lib', 'CSTD=-std=gnu11 ' + rt_i], tree)]
     for kind, cmd, cwd in runs:
@@ -393,7 +392,7 @@ def sym_ranges(syms, sect_index, s):
 
 # ---------------------------------------------------------------- compile ----------------------------------
 FALLBACK = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-            '-I@TREE@/ported/rt', '-I@TREE@/ported', '-I@TREE@/core', '-I@TREE@/boot', '-I@TREE@']
+            '-I@TREE@/runtime', '-I@TREE@/core', '-I@TREE@/boot', '-I@TREE@']
 
 
 STRICT_LINES = False
@@ -405,8 +404,8 @@ def compile_one(src, flags, tree, build, out, unit_token=False):
         f += ['-Wno-builtin-macro-redefined', '-D__LINE__=0']
     pm = ['-ffile-prefix-map=%s=/TREE' % tree, '-ffile-prefix-map=%s=/BUILD' % build,
           '-ffile-prefix-map=%s=/ROOT' % ROOT, '-fdebug-prefix-map=%s=/TREE' % tree]
-    if unit_token:   # a moved file (--layout): its own path (the __FILE__ of GC_STUB / gc_stub_note) is one token in
-        pm.append('-ffile-prefix-map=%s=/UNIT' % src)   # both trees (the longer, more specific prefix map wins)
+    if unit_token:   # the file's own path (the __FILE__ of GC_STUB / gc_stub_note) is one token in both trees
+        pm.append('-ffile-prefix-map=%s=/UNIT' % src)
     r = subprocess.run(['cc'] + f + pm + ['-c', src, '-o', out], capture_output=True, text=True, cwd=tree)
     return r.returncode, r.stderr
 
@@ -424,8 +423,6 @@ def main():
     ap.add_argument('--allow-unchecked', action='store_true')
     ap.add_argument('--all', action='store_true', help='compare every production unit, changed or not')
     ap.add_argument('--strict-lines', action='store_true', help='keep __LINE__ (a moved GC_STUB line is a difference)')
-    ap.add_argument('--layout', help='old->new path map of a layout move (default tools/refactor/layout_map.tsv, used '
-                                     'automatically when base is in the porting-era layout and head in the subsystem one)')
     ap.add_argument('--path-renames', help='TSV old<TAB>new (game/-relative): source files renamed between the trees; '
                                            'units are paired through it')
     ap.add_argument('--string-renames', help='TSV old<TAB>new: C string literals that may differ (function names); '
@@ -455,17 +452,9 @@ def main():
             a.rev_resolved = subprocess.run(['git', '-C', ROOT, 'rev-parse', rev], capture_output=True, text=True).stdout.strip() or rev
             print('G-obj: base = %s at %s' % (os.path.relpath(head, ROOT), rev), file=sys.stderr)
             base = export_rev(rev, os.path.relpath(head, ROOT), os.path.join(tmp, 'base'))
-        layout_of = lambda t: 'old' if os.path.isdir(os.path.join(t, 'ported')) else (
-            'new' if os.path.isfile(os.path.join(t, 'runtime', 'pp_rt.h')) else None)
         for t in (base, head):
-            if not layout_of(t):
+            if not os.path.isfile(os.path.join(t, 'runtime', 'pp_rt.h')):
                 die('no game tree at %s' % t)
-        if layout_of(base) != layout_of(head):
-            if layout_of(base) != 'old':
-                die('a layout move goes from the porting-era layout (base) to the subsystem layout (head)')
-            a.layout = a.layout or os.path.join(HERE, 'layout_map.tsv')
-        elif a.layout:
-            die('--layout: base and head are in the same layout')
         renames = {}
         if a.renames:
             for l in open(a.renames):
@@ -492,8 +481,6 @@ def run(a, base, head, tmp, renames):
     with cf.ThreadPoolExecutor(2) as ex:
         fdb_b, fdb_h = ex.submit(make_db, base, bb, env_b), ex.submit(make_db, head, hb, env_h)
         dbb, dbh = fdb_b.result(), fdb_h.result()
-    if a.layout:
-        return run_layout(a, base, head, tmp, renames, bb, hb, dbb, dbh)
     fb, fh = tree_files(base), tree_files(head)
     # files renamed between the trees (the function rename of docs/140): base paths are re-keyed to their head paths, so a
     # renamed unit is compared with itself; the base source is still read from its old path
@@ -589,141 +576,6 @@ def run(a, base, head, tmp, renames):
     verdict = 'FAIL' if ndiff or n['ERROR'] else ('UNCHECKED' if n['UNCHECKED'] and not a.allow_unchecked else 'PASS')
     print('%s G-obj: %d identical, %d different, %d compile errors, %d unchecked' % (
         verdict, n['SAME'], ndiff, n['ERROR'], n['UNCHECKED']))
-    return {'PASS': 0, 'FAIL': 1, 'UNCHECKED': 3}[verdict] if not n['ERROR'] or ndiff else 2
-
-
-def norm_iflags(flags):
-    """a flag set without its include directories: the layout move changes -I by design (ported/rt -> runtime);
-    what an include resolves to is proven by the object code itself"""
-    return tuple(f for f in flags if not f.startswith('-I'))
-
-
-def load_layout(path):
-    """old tree-relative key -> new key, for the rows that keep a file (move, same) and the generated build files
-    (@build/<p> -> build:<p> on the base side)"""
-    mp, dele = {}, {}
-    for l in open(path):
-        if l.startswith('#') or l.startswith('old\t'):
-            continue
-        p = l.rstrip('\n').split('\t')
-        if p[2] in ('move', 'same'):
-            mp[p[0]] = p[1]
-        elif p[2] == 'generated':   # the base build writes them under its port-library build dir (build:ported/...)
-            mp['build:' + p[0][len('@build/'):]] = p[1]
-            mp['build:ported/' + p[0][len('@build/'):]] = p[1]
-        elif p[2] == 'delete':
-            dele[p[0]] = p[3]
-    return mp, dele
-
-
-def run_layout(a, base, head, tmp, renames, bb, hb, dbb, dbh):
-    """G-obj across a layout move (docs/133): every production unit of BASE (old layout) is paired with the unit of
-    HEAD at its mapped path (tools/refactor/layout_map.tsv) and compared with each tree's own flags (equal up to
-    include directories). Every unit is compared (the move touches every path). Also compiled and compared: the
-    non-production .c files whose text changed (include-path edits of test drivers), with fallback flags."""
-    mp, dele = load_layout(a.layout)
-    to_new = lambda k: mp.get(k)
-    # base: new key -> (base key, {normflags: flags}); head: new key -> {normflags: flags}
-    B, H = {}, {}
-    unmapped = []
-    for k, fl in dbb.items():
-        n = to_new(k)
-        if n is None:
-            unmapped.append(k)
-            continue
-        B.setdefault(n, (k, {}))
-        for flags, kind in fl.items():
-            B[n][1][norm_iflags(flags)] = (flags, kind)
-    for k, fl in dbh.items():
-        H.setdefault(k, {})
-        for flags, kind in fl.items():
-            H[k][norm_iflags(flags)] = (flags, kind)
-    flagdiff = sorted(n for n in set(B) & set(H) if set(B[n][1]) != set(H[n]))
-    unitonly = sorted(set(B) ^ set(H))
-    jobs = []
-    for n in sorted(set(B) & set(H)):
-        k, bf = B[n]
-        for nf in sorted(set(bf) & set(H[n])):
-            jobs.append((n, k, bf[nf][0], H[n][nf][0], bf[nf][1]))
-    nprod = len(jobs)
-    npairs_base = sum(len(v) for v in dbb.values())
-    # changed non-production C files (test drivers with include edits): fallback flags of each layout
-    fb, fh = tree_files(base), tree_files(head)
-    fallback = []
-    for k, p in sorted(fb.items()):
-        n = mp.get(k)
-        if not k.endswith('.c') or n is None or n not in fh or k in dbb or n in dbh:
-            continue
-        if digest(p) != digest(fh[n]):
-            fb_flags = tuple(FALLBACK + ['-I@TREE@/' + os.path.dirname(k)])
-            fh_flags = tuple([f for f in FALLBACK if f not in ('-I@TREE@/ported/rt', '-I@TREE@/ported')] +
-                             ['-I@TREE@/runtime', '-I@TREE@/' + os.path.dirname(n)])
-            fallback.append((n, k, fb_flags, fh_flags, 'fallback'))
-    jobs += fallback
-    print('G-obj: layout move (%s): production units: base %d, head %d; compile pairs: base %d, paired %d; '
-          '%d changed non-production C files (fallback flags)' % (
-              show(a.layout), len(dbb), len(dbh), npairs_base, nprod, len(fallback)))
-    for k in unmapped:
-        print('DIFF      %s: a base production unit the layout map does not keep (%s)' % (
-            k, 'deleted, kept: ' + dele[k] if k in dele else 'no row'))
-    for n in flagdiff:
-        print('DIFF      %s: compiled with other flags: base %s / head %s' % (n, sorted(B[n][1]), sorted(H[n])))
-    for n in unitonly:
-        print('DIFF      %s: a production unit only in the %s build' % (n, 'head' if n in H else 'base'))
-    only = unmapped + flagdiff + unitonly
-
-    def src_of(k, tree, build):
-        return os.path.join(build, k[6:]) if k.startswith('build:') else os.path.join(tree, k)
-
-    def one(i_job):
-        i, (n, k, fl_b, fl_h, kind) = i_job
-        oa, ob = os.path.join(tmp, 'o', '%d.base.o' % i), os.path.join(tmp, 'o', '%d.head.o' % i)
-        sa, sb = src_of(k, base, bb), src_of(n, head, hb)
-        ra, ea = compile_one(sa, fl_b, base, bb, oa, unit_token=True)
-        rb, eb = compile_one(sb, fl_h, head, hb, ob, unit_token=True)
-        if ra or rb:
-            if kind == 'fallback':
-                return (n, kind, 'UNCHECKED', ['does not compile alone with the fallback flags'])
-            return (n, kind, 'ERROR', ['compile failed: base rc=%d head rc=%d' % (ra, rb), (ea or eb)[-800:]])
-        d = compare_objects(oa, ob, renames)
-        label = n if n == k else '%s (was %s)' % (n, k)
-        if d and kind == 'fallback' and registry_drop_only(sa, sb):
-            return (label, kind, 'DROPPED', ['a validation registry: only the entries of deleted duplicate ports went (and its count)'])
-        return (label, kind, 'DIFF' if d else 'SAME', d)
-
-    def registry_drop_only(sa, sb):
-        """the head text is the base text without the lines naming the pp_info symbol of a deleted port, and with
-        pp_registry_count lowered by as many entries"""
-        defs = lambda p: re.findall(r'^const PPPortInfo (pp_info_\w+) =', open(p, errors='replace').read(), re.M)
-        syms = set()
-        for f in dele:
-            p = os.path.join(base, f)
-            if os.path.exists(p):
-                syms.update(defs(p))
-        # a deleted copy's symbol that a kept copy still defines stays registered
-        syms -= {s for k, p in fh.items() if k.endswith('.c') for s in defs(p)}
-        ta = [l for l in open(sa).read().split('\n') if not any(re.search(r'\b%s\b' % s, l) for s in syms)]
-        tb = open(sb).read().split('\n')
-        strip = lambda ls: [l for l in ls if 'pp_registry_count' not in l]
-        return len(ta) < len(open(sa).read().split('\n')) and strip(ta) == strip(tb)
-
-    os.makedirs(os.path.join(tmp, 'o'), exist_ok=True)
-    res = []
-    with cf.ThreadPoolExecutor(max(1, a.j)) as ex:
-        for r in ex.map(one, enumerate(jobs)):
-            res.append(r)
-            if a.v or r[2] != 'SAME':
-                print('%-9s %-8s %s' % (r[2], r[1], r[0]))
-                for d in r[3]:
-                    print('          ' + d)
-    n = {s: sum(1 for r in res if r[2] == s) for s in ('SAME', 'DIFF', 'ERROR', 'UNCHECKED', 'DROPPED')}
-    nsame_prod = sum(1 for r in res if r[2] == 'SAME' and r[1] != 'fallback')
-    ndiff = n['DIFF'] + len(only)
-    verdict = 'FAIL' if ndiff or n['ERROR'] or nprod != npairs_base else (
-        'UNCHECKED' if n['UNCHECKED'] and not a.allow_unchecked else 'PASS')
-    print('G-obj: production compile pairs identical: %d of %d (base had %d)' % (nsame_prod, nprod, npairs_base))
-    print('%s G-obj: %d identical, %d different, %d compile errors, %d unchecked, %d validation registries that only '
-          'lost the entries of deleted duplicates' % (verdict, n['SAME'], ndiff, n['ERROR'], n['UNCHECKED'], n['DROPPED']))
     return {'PASS': 0, 'FAIL': 1, 'UNCHECKED': 3}[verdict] if not n['ERROR'] or ndiff else 2
 
 

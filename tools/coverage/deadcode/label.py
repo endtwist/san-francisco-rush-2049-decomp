@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""tools/coverage/deadcode/label.py - purpose labels and themes for never-entered functions (docs/083 sec. 7).
+"""tools/coverage/deadcode/label.py - purpose labels and themes for never-entered functions .
 
 Evidence gathered per function (all static, from the cartridge images):
-  - inventory name / alt names / doc_notes; docs/*.md lines that mention the address
+  - inventory name / alt names
   - ASCII strings in .rodata/.data referenced through lui-pair constants
   - named globals touched (SFRush2049-decomp symbol_addrs + gamecore #defines)
   - named callees and callers
@@ -54,7 +54,7 @@ def main():
     cls = {}
     for r in csv.DictReader((l for l in open(HERE / "classify.tsv") if not l.startswith("# ")), delimiter="\t"):
         cls["%s:%s" % (r["image"], r["addr"])] = r
-    inv = {"%s:%s" % (r["image"], r["addr"]): r for r in csv.DictReader(open(ROOT / "tools/plan/inventory/functions.csv"))}
+    inv = {"%s:%s" % (r["image"], r["addr"]): r for r in csv.DictReader(open(ROOT / "tools/coverage/data/functions.csv"))}
     ent = set()
     for r in csv.DictReader(open(ROOT / "tools/coverage/data/levels.tsv"), delimiter="\t"):
         if int(r["entered_calls"]) > 0:
@@ -64,16 +64,6 @@ def main():
     for k, n in nodes.items():
         b = G.image_bytes(imgs, n["image"], n["addr"], n["end"])
         ins[k] = G.decode([int.from_bytes(b[i:i + 4], "big") for i in range(0, len(b) - 3, 4)], n["addr"])
-    # doc mentions
-    docm = collections.defaultdict(list)
-    for p in sorted(glob.glob(str(ROOT / "docs/0*.md"))):
-        if "083" in p:
-            continue
-        for line in open(p, errors="ignore"):
-            for m in re.finditer(r"0x(80[0-9A-Fa-f]{6})", line):
-                a = int(m.group(1), 16)
-                if len(docm[a]) < 3:
-                    docm[a].append("%s: %s" % (Path(p).name[:3], line.strip()[:140]))
     # data bytes for strings
     data = [(img, lo, G.image_bytes(imgs, img, lo, hi)) for img, lo, hi in G.DATA]
 
@@ -143,14 +133,14 @@ def main():
         callers = sorted({nodes[c]["name"] for c in calls_in[k] if c in nodes})
         ivr = inv.get(k, {})
         ev = {
-            "name": n["name"], "alt": ivr.get("alt_names", ""), "doc": " | ".join(docm.get(n["addr"], [])[:2]),
+            "name": n["name"], "alt": ivr.get("alt_names", ""), "doc": "",
             "strings": strs[:4], "globals": [x for x, _ in globs_.most_common(4)], "shape": shape, "similar": sim,
             "callees": callees[:6], "callers": callers[:4],
         }
         th, label, interesting, src = theme(k, n, r, ev, manual)
         rows.append((k, n, r, th, label, interesting, src, ev))
     with open(HERE / "labels.tsv", "w") as f:
-        f.write("# docs/083 sec. 7: purpose label per never-entered function (tools/coverage/deadcode/label.py)\n")
+        f.write("# purpose label per never-entered function (tools/coverage/deadcode/label.py)\n")
         f.write("addr\timage\tname\tclass\ttheme\tlabel\tlabel_source\tinteresting\tevidence\n")
         for k, n, r, th, label, it, src, ev in sorted(rows, key=lambda x: (x[3], x[0])):
             e = "; ".join("%s=%s" % (a, b if isinstance(b, str) else ",".join(b)) for a, b in ev.items()
@@ -173,7 +163,7 @@ def theme(k, n, r, ev, manual):
         pass
     c = r["class"].rstrip("*")
     sub = n["subsystem"]
-    txt = " ".join([n["name"], ev["alt"], " ".join(ev["strings"])]).lower()   # docs excluded: too noisy
+    txt = " ".join([n["name"], ev["alt"], " ".join(ev["strings"])]).lower()
     if c == "f":
         return "not dead (counter blind spot / split)", "runs: " + r["condition"], "", "rule"
     if sub in LIB or (n["image"] == "static" and (C.MUSYX[0] <= n["addr"] < C.MUSYX[1] or n["addr"] >= 0x800277D0)):

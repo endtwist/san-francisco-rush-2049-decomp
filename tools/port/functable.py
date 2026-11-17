@@ -7,7 +7,7 @@ READ-ONLY on SFRush2049-decomp. For each `.section .text.NAME` in
 asm/us/blob/blob_XXXXXXXX.s, address = region base + 4 * words before it.
 Writes data/functable.json: {name: {addr, size, source, matched, lock,
 subsystem, dump_word_diffs}} (subsystem joined by address from the master
-inventory tools/plan/inventory/functions.csv; 'unknown' when absent).
+inventory tools/coverage/data/functions.csv; 'unknown' when absent).
 Verifies every function's words against a big-endian RDRAM dump (relocs and
 data-patched words are counted, not fatal).
 """
@@ -15,7 +15,7 @@ import csv, glob, gzip, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-INVENTORY = os.path.join(ROOT, 'tools/plan/inventory/functions.csv')   # read-only
+INVENTORY = os.path.join(ROOT, 'tools/coverage/data/functions.csv')   # read-only
 DECOMP = os.path.join(ROOT, 'SFRush2049-decomp')
 DUMP = os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')
 

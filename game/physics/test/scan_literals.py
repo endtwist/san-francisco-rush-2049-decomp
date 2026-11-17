@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """scan_literals.py — no ROM-derived literal tables or constants in
-game/physics and game/ai (docs/056 sec. 9, docs/067).
+game/physics and game/ai.
 
 A value the ROM keeps in .rodata/.data (a table, a tuning constant, an
 epsilon) must be read from the RDRAM mirror at the ROM's address, never
@@ -95,19 +95,20 @@ def scan_text(src, name='<text>'):
 
 
 def _ported_files():
-    """the mechanically ported functions and hand-adapter tables that joined the subsystem directories in the
-    subsystem layout (docs/133: tools/refactor/layout_map.tsv rows moved from ported/ or wave2/); the scan is
-    about the hand-written sources, as before the move"""
+    """the mechanically ported functions (the generated and override sources of game/runtime/manifest.tsv) and the
+    hand-adapter tables: the scan is about the hand-written sources"""
     tree = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-    m = os.path.join(tree, '..', 'tools', 'refactor', 'layout_map.tsv')
+    m = os.path.join(tree, 'runtime', 'manifest.tsv')
     out = set()
-    if os.path.isdir(os.path.join(tree, 'ported')) or not os.path.exists(m):
-        return out
-    sys.path.insert(0, os.path.join(tree, '..', 'tools', 'refactor'))
-    import layout     # the layout map chained with the function-rename map (docs/140): current file names
-    for r in layout.rows():
-        if r['action'] == 'move' and r['old'].startswith(('ported/', 'wave2/')):
-            out.add(os.path.normpath(os.path.join(tree, r['new'])))
+    if os.path.exists(m):
+        import csv
+        for r in csv.DictReader(open(m), delimiter='\t'):
+            if r['origin'] in ('g', 'o'):
+                out.add(os.path.normpath(os.path.join(tree, '..', r['source'])))
+    for d in DIRS:
+        for f in os.listdir(d):
+            if f.endswith('_adapters.c'):
+                out.add(os.path.normpath(os.path.join(d, f)))
     return out
 
 

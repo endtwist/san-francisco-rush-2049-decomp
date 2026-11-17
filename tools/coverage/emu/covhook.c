@@ -2,7 +2,7 @@
  * Compiled INTO a private copy of harness/m64core-dbg (see patch_core.py). Every taken
  * JAL/JALR/BxxAL (link register != $zero) counts its target as a CALL; every taken J
  * counts its target as a JUMP (tail-call candidate; post-processing keeps only targets
- * that are function starts in tools/plan/inventory/functions.csv).
+ * that are function starts in tools/coverage/data/functions.csv).
  * Targets in the overlay window 0x8038A400..0x803C0000 (ovl1 menus / ovl2 battle HUD,
  * same vram) are keyed by the RDRAM word at 0x8038A400 at call time (overlay signature),
  * resolved to ovl1/ovl2 offline.

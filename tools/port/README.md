@@ -21,5 +21,5 @@ files (`game/runtime/{ports.mk,registry_prod.c,manifest.tsv}`).
 | `fninfo.py`, `stubs.py`, `status.py`, `mdis.py`, `bootcap.sh` | function extents, stub inventory, STATUS.md writer, small analysis helpers |
 | `w2_evidence.sh`, `xcheck_w2.sh` | batch oracle evidence and the hand-vs-ROM cross-check (called by the `game/tests/oracle_<batch>/test.sh` scripts) |
 
-Read-only inputs: `SFRush2049-decomp/`, `tools/plan/inventory/functions.csv`. Scratch: `$PP_SCRATCH`
+Read-only inputs: `SFRush2049-decomp/`, `tools/coverage/data/functions.csv`. Scratch: `$PP_SCRATCH`
 (default `$TMPDIR/game-build/port`).

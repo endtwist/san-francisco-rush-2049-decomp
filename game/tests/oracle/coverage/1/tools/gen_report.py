@@ -10,7 +10,7 @@ GROUP = os.environ.get('GROUP', 'unknown')
 base, fin, mut = (json.load(open(x)) for x in sys.argv[1:4])
 ev, out = sys.argv[4], sys.argv[5]
 man = json.load(open(os.path.join(P, 'gen/manifest.json')))['functions']
-inv = {r['name']: r for r in csv.DictReader(open(os.path.join(ROOT, 'tools/plan/inventory/functions.csv'))) if r['image'] == 'game'}
+inv = {r['name']: r for r in csv.DictReader(open(os.path.join(ROOT, 'tools/coverage/data/functions.csv'))) if r['image'] == 'game'}
 ipa = set()
 for f in (os.path.join(ROOT, 'tools/port/data/argmaps.txt'), os.path.join(P, 'coverage/1/argmaps.txt')):
     for l in open(f):

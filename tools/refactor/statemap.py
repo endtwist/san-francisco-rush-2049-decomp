@@ -202,7 +202,7 @@ def resolve_params(accs):
     return out, nres, len(forms)
 
 
-# ---- names: defines, decomp, docs ----------------------------------------------------------
+# ---- names: defines, decomp ----------------------------------------------------------
 PREFIXES = sorted(['RACE_G_', 'RACE_K_', 'RACE_', 'IN_A_G_', 'IN_A_', 'IN_PAD_', 'IN_REC_', 'IN_CAR_', 'IN_',
                    'HUD_A_', 'HUD_', 'OBJ_G_', 'OBJ_', 'UNL_', 'PAK_', 'CAR_', 'REC_', 'CPH_', 'CP_', 'G_', 'A_',
                    'K_', 'DM_', 'BX_', 'W2_', 'FE_', 'TRK_', 'AUD_', 'STUNT_', 'CRASH_', 'GHOST_'], key=len,
@@ -238,18 +238,6 @@ def load_decomp():
                 names.setdefault(int(m.group(2), 16), (m.group(1), (m.group(3) or '').strip(),
                                                        'decomp symbol_addrs.us.txt'))
     return names
-
-
-def load_docs():
-    idx = collections.defaultdict(set)
-    ddir = os.path.join(rtree.REPO, 'docs')
-    for f in sorted(os.listdir(ddir)):
-        if not f.endswith('.md'):
-            continue
-        num = f.split('-')[0]
-        for m in re.finditer(r'0x(80[0-7][0-9A-Fa-f]{5})\b', open(os.path.join(ddir, f), errors='replace').read()):
-            idx[int(m.group(1), 16)].add(num)
-    return idx
 
 
 # ---- main build -----------------------------------------------------------------------------
@@ -399,7 +387,6 @@ def build(scan_path, defs_path, tree, outdir, mapout):
         elif v < 0x10000:
             off_defs[r[2]].append(d)
     decomp = load_decomp()
-    docs = load_docs()
 
     def pick_define(cands, macros):
         if not cands:
@@ -569,9 +556,6 @@ def build(scan_path, defs_path, tree, outdir, mapout):
                     ev.insert(0, 'array %s stride 0x%X%s' % (H(base), S, (' (' + asrc + ')') if asrc else ''))
             else:
                 path = name
-            dl = sorted(docs.get(addr, set()) | (docs.get(base, set()) if region == 'array' and off == 0 else set()))
-            if dl:
-                ev.append('docs ' + ','.join('docs/%s' % x for x in dl[:4]))
             if elems:
                 ev.append('absolute accesses to element(s) %s' % ','.join(str(x) for x in sorted(elems)[:8]))
             if via:

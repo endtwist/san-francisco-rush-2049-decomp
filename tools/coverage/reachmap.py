@@ -54,7 +54,7 @@ GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game
 GCN = os.path.basename(os.path.normpath(GCT))
 DATA = os.path.join(HERE, 'data')
 REACH = os.path.join(DATA, 'reach')
-INV = os.path.join(ROOT, 'tools/plan/inventory/functions.csv')
+INV = os.path.join(ROOT, 'tools/coverage/data/functions.csv')
 EVID = os.path.join(DATA, 'evidence.tsv')
 FEAT = os.path.join(HERE, 'features.json')
 RUNS = os.path.join(ROOT, 'dumps/cov10/runs')
@@ -539,7 +539,7 @@ def ev_class(f, by_addr, by_name, lane, attrib=None):
 _HE = os.path.join(ROOT, 'tools/port/data/hand_empty.tsv')
 HAND_EMPTY = {(r['image'], int(r['addr'], 16)): r['reason'] for r in csv.DictReader(
     (l for l in open(_HE) if not l.startswith('#')), delimiter='\t') if r['status'] == 'EMPTY'} if os.path.exists(_HE) else {}
-BOOTSPINE = _addrs('docs/072-boot-main-loop.md', '| `boot_spine.c`', '| `boot_libultra.c`')
+BOOTSPINE = {int(r['addr'], 16) for r in csv.DictReader((l for l in open(os.path.join(DATA, 'boot_spine.tsv')) if not l.startswith('#')), delimiter='\t')}
 
 
 # ---------------------------------------------------------------- report

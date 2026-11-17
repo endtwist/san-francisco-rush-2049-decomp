@@ -194,7 +194,7 @@ def main():
                 if kind:
                     rows.append((fkey(img, t), img, a, kind, at))
     inv = {'static': 'boot', 'game': 'game', 'ovl1': 'ovl_a', 'ovl2': 'ovl_b'}   # the function inventory's starts
-    p = os.path.join(ROOT, 'tools', 'plan', 'inventory', 'functions.csv')
+    p = os.path.join(ROOT, 'tools', 'coverage', 'data', 'functions.csv')
     for line in open(p).read().splitlines()[1:]:
         t = line.split(',')
         if t[0] in inv:

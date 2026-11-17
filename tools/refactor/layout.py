@@ -1,136 +1,74 @@
 #!/usr/bin/env python3
-"""tools/refactor/layout.py — where a file of the porting-era layout lives in a given tree (docs/133).
+"""tools/refactor/layout.py — where the oracle test suites and the hand-port adapters live in game/.
 
-The porting-era layout (ported/, wave2/) is gone; game/ is in the
-subsystem layout of phase 1 step 1 (runtime/, tests/, one directory per subsystem). The repo tools that know
-the old paths (tools/port, tools/coverage, tools/refactor ...) ask this module instead of joining the old path,
-so the same tool works on both:
+Older tools of tools/port and tools/coverage name a few places with short keys (`ported/rt`, `ported/hand/*_adapters.c`,
+`wave2/ui/STATUS.md` ...). This module resolves a key to the path in a game/ tree:
 
   import layout
-  layout.path(tree, 'ported/rt')             -> <tree>/ported/rt  or  <tree>/runtime
-  layout.path(tree, 'wave2/ui/test.sh')      -> <tree>/wave2/ui/test.sh  or  <tree>/tests/oracle_ui/test.sh
-  layout.glob(tree, 'ported/gen/*/*.c')      -> the files of that old pattern that exist in the tree (new paths),
-                                                in the order of their OLD paths (so lists keep their order)
-  layout.old(tree, '<tree>/race/race_init_port.c') -> 'ported/gen/physics/race_init.c' (None if not mapped)
-  layout.is_new(tree)                        -> True in the subsystem layout
+  layout.path(tree, 'ported/rt')               -> <tree>/runtime
+  layout.path(tree, 'wave2/ui/registry.c')     -> <tree>/tests/oracle_ui/registry.c
+  layout.glob(tree, 'ported/hand/*_adapters.c')-> the adapter registries <tree>/<subsystem>/*_adapters.c
+  layout.is_new(tree)                          -> True for a game/ tree (a runtime/pp_rt.h exists)
 
-Shell:  tools/refactor/layout.py path TREE OLD   |   glob TREE PATTERN   |   old TREE NEW   |   is-new TREE
-The map is tools/refactor/layout_map.tsv (tree-relative: an old path and the game/ path of the same file; the key for old docs, docs/138).
+Keys:
+  ported/rt, ported/Makefile      the runtime: <tree>/runtime, <tree>/runtime/Makefile
+  ported/hand/<name>              the hand-port adapter files, spread over the subsystem directories
+  ported/<x>                      the first oracle suite: <tree>/tests/oracle/<x>
+  wave2/<b>/<x>                   the oracle suite of batch <b> (loop, musyx, ui, vehicle, world): <tree>/tests/oracle_<b>/<x>
+
+Shell:  tools/refactor/layout.py path TREE KEY   |   glob TREE PATTERN   |   is-new TREE
 """
-import fnmatch, glob as _glob, os, sys
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-MAP = os.path.join(HERE, 'layout_map.tsv')
-_rows = None
-
-
-RENAME_MAP = os.path.join(HERE, 'layout_rename.tsv')
-
-
-def renames():
-    """game/-relative path of a function file before the function rename (docs/140) -> after: the second key. The
-    map above says where a porting-era path went at the layout move; this one says what the file was called after
-    the names of docs/132 were applied. rows() chains them, so every old path still resolves to a current file."""
-    d = {}
-    if os.path.exists(RENAME_MAP):
-        for l in open(RENAME_MAP):
-            p = l.rstrip('\n').split('\t')
-            if len(p) >= 2 and not l.startswith(('#', 'old\t')):
-                d[p[0]] = p[1]
-    return d
-
-
-def rows():
-    global _rows
-    if _rows is None:
-        _rows = []
-        ren = renames()
-        for l in open(MAP):
-            if l.startswith('#') or l.startswith('old\t'):
-                continue
-            p = l.rstrip('\n').split('\t')
-            new = ren.get(p[1], p[1])
-            kept = p[3]
-            if p[2] == 'delete' and kept and not kept.startswith('@'):
-                kept = ren.get(kept, kept)
-            _rows.append(dict(old=p[0], new=new, action=p[2], kept=kept, sub=p[4], why=p[5] if len(p) > 5 else ''))
-    return _rows
+import glob as _glob, os, re, sys
 
 
 def is_new(tree):
-    """the subsystem layout: no ported/ and a runtime/pp_rt.h"""
-    return not os.path.isdir(os.path.join(tree, 'ported')) and os.path.isfile(os.path.join(tree, 'runtime', 'pp_rt.h'))
+    return os.path.isfile(os.path.join(tree, 'runtime', 'pp_rt.h'))
 
 
-def _by_old():
-    d = getattr(_by_old, 'd', None)
-    if d is None:
-        d = _by_old.d = {r['old']: r for r in rows() if r['action'] in ('same', 'move', 'delete', 'generated')}
-    return d
+def _hand(tree, name):
+    """<tree>/<subsystem>/<name> candidates of a ported/hand/<name> key: the adapter registries and their makefiles
+    (boot/ and tests/ hold no hand-port adapters; runtime/ holds hand_adapters.c)"""
+    if name == '*.c':
+        name = '*_adapters.c'
+    return sorted(f for f in _glob.glob(os.path.join(tree, '*', name))
+                  if os.path.relpath(f, tree).split(os.sep)[0] not in ('boot', 'tests'))
 
 
-def _dir_rules():
-    return sorted(((r['old'], r['new']) for r in rows() if r['action'] == 'dir'), key=lambda x: -len(x[0]))
+def path(tree, key):
+    """absolute path in TREE of a key (see the module docstring); for ported/hand/<file> the existing file"""
+    key = key.rstrip('/')
+    if key == 'ported/rt' or key.startswith('ported/rt/'):
+        return os.path.join(tree, 'runtime', key[len('ported/rt/'):] if key != 'ported/rt' else '').rstrip('/')
+    if key == 'ported/Makefile':
+        return os.path.join(tree, 'runtime', 'Makefile')
+    if key.startswith('ported/hand/'):
+        hits = _hand(tree, key[len('ported/hand/'):])
+        return hits[0] if hits else None
+    m = re.match(r'wave2/(\w+)(?:/(.*))?$', key)
+    if m:
+        return os.path.join(tree, 'tests', 'oracle_' + m.group(1), m.group(2) or '').rstrip('/')
+    if key == 'ported':
+        return os.path.join(tree, 'tests', 'oracle') + '/'
+    if key.startswith('ported/gen/') and '/' not in key[len('ported/gen/'):]:
+        return os.path.join(tree, 'tests', 'oracle', key[len('ported/gen/'):])     # gen/manifest.json, gen/registry.c
+    if key.startswith('ported/'):
+        return os.path.join(tree, 'tests', 'oracle', key[len('ported/'):])
+    return os.path.join(tree, key)
 
 
-def map_rel(old_rel):
-    """new tree-relative path of an old tree-relative path (file or directory); None when deleted / unknown"""
-    old_rel = old_rel.rstrip('/') if old_rel not in ('', '/') else ''
-    r = _by_old().get(old_rel)
-    if r:
-        return r['new'] or None
-    # a directory: every tracked file under it moves with one prefix change -> that prefix
-    pre = old_rel + '/'
-    news = set()
-    for r in rows():
-        if r['action'] in ('same', 'move') and r['old'].startswith(pre):
-            suffix = r['old'][len(pre):]
-            if r['new'].endswith('/' + suffix):
-                news.add(r['new'][:-len(suffix) - 1])
-            else:
-                news.add(None)
-    if len(news) == 1 and None not in news:
-        return news.pop()
-    # untracked data: the directory rules (longest first)
-    for o, n in _dir_rules():
-        if pre.startswith(o) or (old_rel + '/').startswith(o):
-            return n + (old_rel + '/')[len(o):].rstrip('/')
-    if not news:
-        return old_rel      # not in the map at all (a hand-written subsystem file / dir, unchanged)
-    return None
-
-
-def path(tree, old_rel):
-    """absolute path in TREE of a porting-era tree-relative path"""
-    if not is_new(tree):
-        return os.path.join(tree, old_rel)
-    n = map_rel(old_rel)
-    return os.path.join(tree, n) if n is not None else None
-
-
-def glob(tree, old_pattern):
-    """the existing files of TREE matching an OLD-layout glob pattern, by old path order"""
-    if not is_new(tree):
-        return sorted(_glob.glob(os.path.join(tree, old_pattern)))
-    out = []
-    for r in sorted(rows(), key=lambda r: r['old']):
-        if r['action'] in ('same', 'move') and fnmatch.fnmatchcase(r['old'], old_pattern) \
-                and r['old'].count('/') == old_pattern.count('/'):
-            p = os.path.join(tree, r['new'])
-            if os.path.exists(p):
-                out.append(p)
-    return out
-
-
-def old(tree, new_path):
-    """porting-era tree-relative path of a file of TREE (absolute or tree-relative); None if not mapped"""
-    rel = os.path.relpath(os.path.realpath(new_path), os.path.realpath(tree)) if os.path.isabs(new_path) else new_path
-    if not is_new(tree):
-        return rel
-    rev = getattr(old, 'rev', None)
-    if rev is None:
-        rev = old.rev = {r['new']: r['old'] for r in rows() if r['action'] in ('same', 'move', 'generated') and r['new']}
-    return rev.get(rel)
+def glob(tree, pattern):
+    """the existing files of TREE matching a key pattern, sorted"""
+    if pattern.startswith('ported/hand/'):
+        return _hand(tree, pattern[len('ported/hand/'):])
+    if re.match(r'wave2/[^/]*/(gen|overrides|unvalidated)/', pattern) or pattern.startswith(('ported/gen/', 'ported/overrides/')):
+        return []     # the generated / override port sources are ordinary files of the subsystem directories now
+    m = re.match(r'wave2/([^/]*)/(.*)$', pattern)
+    if m:
+        out = []
+        for d in sorted(_glob.glob(os.path.join(tree, 'tests', 'oracle_' + m.group(1)))):
+            out += _glob.glob(os.path.join(d, m.group(2)))
+        return sorted(out)
+    return sorted(_glob.glob(path(tree, pattern)))
 
 
 def main(argv):
@@ -146,11 +84,6 @@ def main(argv):
         print(p)
     elif cmd == 'glob':
         print('\n'.join(glob(tree, argv[3])))
-    elif cmd == 'old':
-        o = old(tree, argv[3])
-        if o is None:
-            sys.exit(1)
-        print(o)
     else:
         sys.exit(__doc__)
 

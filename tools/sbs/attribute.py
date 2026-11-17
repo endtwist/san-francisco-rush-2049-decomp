@@ -2,7 +2,7 @@
 """tools/sbs/attribute.py EMU_WATCH RUN_WATCH [RUN_BIN] — name the writers of a watched range (docs/081).
 
 EMU_WATCH: m64sbs SBS_WATCH log (W frame pc ra addr old new mask): each store is mapped to its ROM
-function (tools/plan/inventory/functions.csv; the overlay window is reported as ovl:ADDR) and its
+function (tools/coverage/data/functions.csv; the overlay window is reported as ovl:ADDR) and its
 caller (from $ra). RUN_WATCH: the runner's --sbs-watch log (W frame field port name pc off addr old,
 A addr now): the running ported function and, with RUN_BIN, the C function (atos).
 Prints per frame the value-changing stores on each side, side by side."""
@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 
 fn = []
-for l in open(os.path.join(ROOT, 'tools/plan/inventory/functions.csv')):
+for l in open(os.path.join(ROOT, 'tools/coverage/data/functions.csv')):
     c = l.split(',')
     if c[0] == 'image' or not c[1].startswith('0x'):
         continue

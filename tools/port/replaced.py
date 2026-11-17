@@ -67,7 +67,7 @@ PLATFORM_FILES = list(GATE)
 SHIMGEN = 'game/runtime/shims/gen/'
 
 
-INV = os.path.join(ROOT, 'tools/plan/inventory/functions.csv')
+INV = os.path.join(ROOT, 'tools/coverage/data/functions.csv')
 SHIPPED_PORTS = os.path.join(ROOT, 'tools/coverage/data/shipped_ports.tsv')
 EVIDENCE = os.path.join(ROOT, 'tools/coverage/data/evidence.tsv')
 BOOT_LAYER = ('game/boot/boot_os.c', 'game/boot/boot_libultra.c', 'game/boot/boot_pfs.c')
