@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : particles_spawn_emitter
- *   ROM addr : 0x800B80C8   size: 84 bytes   image: game (0x80086A50)
- *   subsystem: effects
- *   source   : SFRush2049-decomp/src/blob/particles_spawn_emitter.c (byte-matched; lock src/blob/particles_spawn_emitter.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/particles_spawn_emitter.c (see docs/058). */
+/*
+ * particles_spawn_emitter — copies a view's x and z position to its linked object.
+ *
+ * If the pointer in slot arg0 of the table at 0x80124FD0 is non-null, the x
+ * (+36) and z (+44) floats of view record arg0 (0x80150B70 + 152 * arg0) are
+ * copied into that object at the same offsets.
+ *
+ * ROM: 0x800B80C8 (84 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_particles_spawn_emitter(s32 arg0);
 
-/* particles_spawn_emitter @ 0x800B80C8: mechanically ported by port.py */
+/* particles_spawn_emitter @ 0x800B80C8 */
 void pp_particles_spawn_emitter(s32 arg0)
 {
     {

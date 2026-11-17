@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_flag_check
- *   ROM addr : 0x80098874   size: 100 bytes   image: game (0x80086A50)
- *   subsystem: battle
- *   source   : SFRush2049-decomp/src/blob/groups/entity_flag_check/group.c (byte-matched; lock src/blob/groups/entity_flag_check/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/entity_flag_check.c (see docs/058). */
+/*
+ * entity_flag_check — moves a list entry into the active list.
+ *
+ * Masks the entry's word at +8 with the word at 0x80146104. If the byte at +13
+ * is set the entry is first removed from the list at 0x80149860 and the byte
+ * cleared. It is then inserted into the list at 0x80149808, before that list's
+ * element at +8, and the byte at +12 is set to 1. The entry arrives in the
+ * register the caller leaves it in (ipa_s0).
+ *
+ * ROM: 0x80098874 (100 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_entity_flag_check(u32 ipa_s0);
 
-/* entity_flag_check @ 0x80098874: mechanically ported by port.py */
+/* entity_flag_check @ 0x80098874 */
 void pp_entity_flag_check(u32 ipa_s0)
 {
     {

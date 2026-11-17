@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_build_view_matrix
- *   ROM addr : 0x800C085C   size: 612 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c (byte-matched; lock src/blob/groups/camera_aspect_ratio/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/anim_path_reset.c (see docs/058). */
+/*
+ * anim_path_reset — moves an animated path object to key idx.
+ *
+ * The object's animation record (+108) points at its path header. The record's
+ * direction halfword (+14) becomes 8 (reverse) when the path is ping-pong and
+ * idx is the last key, else 4. It stores the key index, zeroes time and speed,
+ * and copies the key position to the object position and the record's previous
+ * position. Path flag bits 0xC0 set bit 0x100 and make this record the current
+ * one; bits 0x5000 set 0x400. The object matrix is rebuilt from the key
+ * quaternion, a transposed copy is kept in the record, and the matrix rows are
+ * scaled by the key scale.
+ *
+ * ROM: 0x800C085C (612 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_anim_path_reset(s32 idx, u32 cam);
 
-/* camera_build_view_matrix @ 0x800C085C: mechanically ported by port.py */
+/* camera_build_view_matrix @ 0x800C085C */
 void pp_anim_path_reset(s32 idx, u32 cam)
 {
     {

@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : target_hit_turn_start
- *   ROM addr : 0x8010DBB8   size: 324 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/func_8010DBB8.c (byte-matched; lock src/blob/func_8010DBB8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/target_hit_turn_start.c (see docs/058). */
+/*
+ * target_hit_turn_start — starts the turn reaction of a hit target.
+ *
+ * Sets the target state (+90) to 7 and allocates an effect node that runs the
+ * type's visual callback (table entry at 0x80117530 + type * 48, +12) with a
+ * frame time of 1/30. If the hitting car's velocity points along the target's
+ * direction the target matrix is turned half a circle about y. Clears flag
+ * bits 2 and 4, links the node into the active list 0x801391F0 and plays the
+ * type's hit sound.
+ *
+ * ROM: 0x8010DBB8 (324 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_target_hit_turn_start(u32 t);
 
-/* target_hit_turn_start @ 0x8010DBB8: mechanically ported by port.py */
+/* target_hit_turn_start @ 0x8010DBB8 */
 void pp_target_hit_turn_start(u32 t)
 {
     {

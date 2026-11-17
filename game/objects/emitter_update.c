@@ -1,15 +1,18 @@
-/* wave-2 hand port (game/objects).
- *   function : emitter_update   ROM addr : 0x800EEDB0   size: 1240 bytes
- *   source   : hand-decompiled from the ROM disassembly. The inventory name is a guess;
- *              the src/game/game.c particle_update draft and the work/ attempts describe
- *              a particle emitter and differ on every real state (~193 bytes).
- * Countdown-clock HUD task handler (descriptor 0x801150D0, "ELAPSEBG"; arg = task
- * record, unused; returns 1). Only with HUD flag 0x400000 (0x801174B4) and the clock
- * enabled (0x8015B24C), not in modes 0/1/3 (nor 6 without 0x80140B08, nor 4 with
- * 0x801407BC == 1). Seconds left = trunc(func_80001578()) (>= 0) -> 0x80124F74; under 31 s
- * a beep counter (0x801161B8) ticks down and plays entity_flags_apply(2,0,2,0); under
- * 6 s the clock blinks (frame flag 8 of 0x8002EB64). Draws "m:ss" (leading minute
- * zero suppressed) at the per-player-count anchor, digit by digit, shadow + text. */
+/*
+ * emitter_update — draws the countdown clock in the HUD.
+ *
+ * HUD task handler (always returns 1). It draws only when HUD flag 0x400000
+ * of 0x801174B4 and the clock-enabled byte 0x8015B24C are set, and not in modes
+ * 0, 1 or 3 (nor mode 6 without 0x80140B08, nor mode 4 with 0x801407BC == 1).
+ * Seconds left (from func_80001578) are clamped at 0 and stored at 0x80124F74.
+ * Under 31 seconds a beep counter (0x801161B8) ticks down and plays sound
+ * (2, 0, 2, 0); under 6 seconds the clock blinks with frame bit 8 of
+ * 0x8002EB64. The time is printed as "m:ss" digit by digit at the anchor for
+ * the player count, a shadow first and then the text, leaving out a leading
+ * zero.
+ *
+ * ROM: 0x800EEDB0 (1240 bytes)
+ */
 #include "pp_rt.h"
 
 #define NPLAYERS 0x80151AD0u

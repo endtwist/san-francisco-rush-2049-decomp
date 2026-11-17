@@ -1,10 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_hierarchy_update
- *   ROM addr : 0x80091F34   size: 136 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c (byte-matched; lock src/blob/groups/codex_transform_b109/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/entity_hierarchy_update.c (see docs/058). */
+/*
+ * entity_hierarchy_update — changes the fourth parameter of a sound handle.
+ *
+ * Takes the sound queue lock (queue 0x80142728), asks snd_params_set to change
+ * only the w value of handle h (the x, y and z arguments are -2.0, meaning
+ * unchanged), and releases the lock. snd_params_set looks the handle up with
+ * snd_handle_lookup (68-byte nodes in *0x80110244, index mask 0x80146104),
+ * allocates a message with snd_cmd_alloc (128 messages of 24 bytes at
+ * 0x80142DD8), fills type 4 with the changed values and posts it to the queue at
+ * 0x801427A8.
+ *
+ * ROM: 0x80091F34 (136 bytes)  entity_hierarchy_update
+ * ROM: 0x80091CA4  snd_params_set
+ * ROM: 0x80091BA8  snd_handle_lookup
+ * ROM: 0x80091B00  snd_cmd_alloc
+ */
 #include "pp_rt.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
@@ -12,7 +21,7 @@ static u32 pp_snd_cmd_alloc(void);
 static void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 void pp_entity_hierarchy_update(s32 h, f32 value);
 
-static /* snd_handle_lookup @ 0x80091BA8: mechanically ported by port.py */
+static /* snd_handle_lookup @ 0x80091BA8 */
 u32 pp_snd_handle_lookup(s32 h)
 {
     {
@@ -24,7 +33,7 @@ u32 pp_snd_handle_lookup(s32 h)
     }
 }
 
-static /* snd_cmd_alloc @ 0x80091B00: mechanically ported by port.py */
+static /* snd_cmd_alloc @ 0x80091B00 */
 u32 pp_snd_cmd_alloc(void)
 {
     {
@@ -42,7 +51,7 @@ u32 pp_snd_cmd_alloc(void)
     }
 }
 
-static /* entity_transform_calc @ 0x80091CA4: mechanically ported by port.py */
+static /* entity_transform_calc @ 0x80091CA4 */
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
 {
     {
@@ -79,7 +88,7 @@ void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
     }
 }
 
-/* entity_hierarchy_update @ 0x80091F34: mechanically ported by port.py */
+/* entity_hierarchy_update @ 0x80091F34 */
 void pp_entity_hierarchy_update(s32 h, f32 value)
 {
     {

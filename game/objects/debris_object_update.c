@@ -1,16 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : debris_object_update
- *   ROM addr : 0x8010E4E4   size: 432 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/func_8010E4E4.c (byte-matched; lock src/blob/func_8010E4E4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/debris_object_update.c (see docs/058). */
+/*
+ * debris_object_update — effect-node callback of a piece of debris.
+ *
+ * With mode 0 the node is freed. Nothing happens while 0x801170FC is non-zero.
+ * Each frame the model's velocity (phys +12) is changed by the vector at
+ * 0x80121DDC times 0.15 and added to its position, the angular velocity scaled
+ * by the frame time (0x8002EB94) rotates the model's UV matrix, and the node
+ * timer (+16) counts down. At zero debris_remove frees the scene node (when
+ * the kind's flag 0x2000 is set), its pool entry and the effect node.
+ *
+ * ROM: 0x8010E4E4 (432 bytes)  debris_object_update
+ * ROM: none (C helper)  debris_remove
+ */
 #include "pp_rt.h"
 
 static void pp_debris_remove(u32 obj, u32 m, u32 k);
 void pp_debris_object_update(u32 obj, s16 mode);
 
-static /* debris_remove @ 0x00000000: mechanically ported by port.py */
+static /* debris_remove @ 0x00000000 */
 void pp_debris_remove(u32 obj, u32 m, u32 k)
 {
     {
@@ -23,7 +29,7 @@ void pp_debris_remove(u32 obj, u32 m, u32 k)
     }
 }
 
-/* debris_object_update @ 0x8010E4E4: mechanically ported by port.py */
+/* debris_object_update @ 0x8010E4E4 */
 void pp_debris_object_update(u32 obj, s16 mode)
 {
     PP_FRAME(_fp, 40);

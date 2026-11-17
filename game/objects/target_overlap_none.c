@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : target_overlap_none
- *   ROM addr : 0x8010C7CC   size: 40 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8010C7CC.c (byte-matched; lock src/blob/func_8010C7CC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/target_overlap_none.c (see docs/058). */
+/*
+ * target_overlap_none — overlap test that never overlaps.
+ *
+ * Takes four arguments, ignores them and returns 0.
+ *
+ * ROM: 0x8010C7CC (40 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_target_overlap_none(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-/* target_overlap_none @ 0x8010C7CC: mechanically ported by port.py */
+/* target_overlap_none @ 0x8010C7CC */
 s32 pp_target_overlap_none(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
     {

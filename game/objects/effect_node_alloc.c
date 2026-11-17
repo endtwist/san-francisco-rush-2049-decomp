@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : effect_node_alloc
- *   ROM addr : 0x80090284   size: 132 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80090284.c (byte-matched; lock src/blob/func_80090284.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/effect_node_alloc.c (see docs/058). */
+/*
+ * effect_node_alloc — takes an effect node from the free list.
+ *
+ * Returns 0 when the free list (0x801392C8) is empty. Otherwise it pops the
+ * node, raises the live count 0x8012E66C and the high-water mark 0x8012E678,
+ * clears the node's link, fields +4, +8, +12, +16, +20 and sets its handle
+ * (+6) to -1. The node is not linked into the active list; the caller does that.
+ *
+ * ROM: 0x80090284 (132 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_effect_node_alloc(void);
 
-/* effect_node_alloc @ 0x80090284: mechanically ported by port.py */
+/* effect_node_alloc @ 0x80090284 */
 u32 pp_effect_node_alloc(void)
 {
     {

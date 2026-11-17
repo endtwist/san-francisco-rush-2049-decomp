@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : object_render_cleanup
- *   ROM addr : 0x800C7308   size: 68 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/object_render_cleanup.c (byte-matched; lock src/blob/object_render_cleanup.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/object_render_cleanup.c (see docs/058). */
+/*
+ * object_render_cleanup — frees a controller-pak note image.
+ *
+ * arg0 points at an object pointer. When that object's word at +44 is non-zero
+ * and the pointer at +8 is set, the note image is freed (pak_note_image_free)
+ * and the word at +44 is cleared.
+ *
+ * ROM: 0x800C7308 (68 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_object_render_cleanup(u32 arg0);
 
-/* object_render_cleanup @ 0x800C7308: mechanically ported by port.py */
+/* object_render_cleanup @ 0x800C7308 */
 void pp_object_render_cleanup(u32 arg0)
 {
     {

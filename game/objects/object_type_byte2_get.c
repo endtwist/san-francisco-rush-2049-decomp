@@ -1,10 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : object_type_byte2_get
- *   ROM addr : 0x800B3F00   size: 40 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/group.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/object_type_byte2_get.c (see docs/058). */
+/*
+ * object_type_byte2_get — returns byte 2 of the current sound bank header.
+ *
+ * Runs sound_update_channel(0), which re-reads the bank header pointer from
+ * resource slot *0x80149780 into 0x801497F0 and, when it changed, rebuilds the
+ * cached pointers: the entry table (12-byte entries after the 16-byte header,
+ * at 0x80149800), the 256-entry id-to-index map at 0x80149878 and a few bank
+ * parameters. Then returns the byte at +2 of the header. The file carries
+ * private copies of slot_value_get (data word of the 20-byte resource slot at
+ * 0x80156D38) and the empty res_debug_hook it calls.
+ *
+ * ROM: 0x800B3F00 (40 bytes)  object_type_byte2_get
+ * ROM: 0x800B3D18  sound_update_channel
+ * ROM: 0x80096298  slot_value_get
+ * ROM: 0x80096288  res_debug_hook
+ */
 #include "pp_rt.h"
 
 static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
@@ -12,7 +21,7 @@ static u32 pp_slot_value_get(s32 index);
 static void pp_sound_update_channel(s32 force);
 u8 pp_object_type_byte2_get(void);
 
-static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+static /* res_debug_hook @ 0x80096288 */
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
 {
     {
@@ -40,7 +49,7 @@ void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
     }
 }
 
-static /* slot_value_get @ 0x80096298: mechanically ported by port.py */
+static /* slot_value_get @ 0x80096298 */
 u32 pp_slot_value_get(s32 index)
 {
     {
@@ -49,7 +58,7 @@ u32 pp_slot_value_get(s32 index)
     }
 }
 
-static /* sound_update_channel @ 0x800B3D18: mechanically ported by port.py */
+static /* sound_update_channel @ 0x800B3D18 */
 void pp_sound_update_channel(s32 force)
 {
     {
@@ -93,7 +102,7 @@ void pp_sound_update_channel(s32 force)
     }
 }
 
-/* object_type_byte2_get @ 0x800B3F00: mechanically ported by port.py */
+/* object_type_byte2_get @ 0x800B3F00 */
 u8 pp_object_type_byte2_get(void)
 {
     {

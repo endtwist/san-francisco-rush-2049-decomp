@@ -1,5 +1,12 @@
-/* game/objects/objseq.h — loader for OBS1/OBS2 frame-sequence fixtures
- * (tools/objects/make_fixture.py). Test-only helper. */
+/*
+ * objseq — loader for recorded frame-sequence fixtures.
+ *
+ * Declares Reg (a physical address range and its length) and Seq (the register
+ * list, frame count and frame data) and seq_load, which reads a sequence file
+ * into a Seq. Used only by the test programs.
+ *
+ * ROM: none (C helper)
+ */
 #ifndef GAMECORE_OBJSEQ_H
 #define GAMECORE_OBJSEQ_H
 #include "../core/core.h"

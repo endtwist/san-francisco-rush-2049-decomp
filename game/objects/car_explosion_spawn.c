@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : car_explosion_spawn
- *   ROM addr : 0x80090308   size: 1128 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/ipa-groups/codex_effect_spawner_a167/effects.c:car_explosion_spawn (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/objects/car_explosion_spawn.c. */
+/*
+ * car_explosion_spawn — creates the explosion particles of a car.
+ *
+ * Allocates an effect node (callback entity_update_callback, state = car
+ * slot) and fills the car's four particles (84 bytes each at 0x80154660 +
+ * car * 400): a scene node per particle at the car's position lowered by 3,
+ * orange-yellow colour (244, 205, 20, alpha 128), with random stretch, spin and
+ * a timer of 25 to 34 drawn from the linear congruential generator at
+ * 0x8011735C. With fewer than four players and either 0x80156994 or
+ * 0x8014978C >= 6 it also creates a white extra particle and starts crash
+ * effect 5. The node is linked at the head of the list 0x801391F0.
+ *
+ * ROM: 0x80090308 (1128 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_explosion_spawn(s16 car);
 
-/* car_explosion_spawn @ 0x80090308: mechanically ported by port.py */
+/* car_explosion_spawn @ 0x80090308 */
 void pp_car_explosion_spawn(s16 car)
 {
     PP_FRAME(_fp, 8);

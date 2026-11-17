@@ -1,12 +1,22 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : entity_anim_texture   ROM addr : 0x80091874   size: 636 bytes
- *   source   : src/blob/groups/codex_visual_tire_module_20261002/entity_anim_texture.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/objects/entity_anim_texture.c. */
+/*
+ * entity_anim_texture — per-frame visibility and scale of a car part model.
+ *
+ * With mode 0 the part's scene node is hidden and the record cleared. Otherwise
+ * the record (player at +8, flags bit 1 selects the side) looks up the car's
+ * side state; when its flag 16 is set the node is shown, its matrix reset to
+ * the identity, and its scale (+16 of the pose) set from the car pose value
+ * times 8 (or -8 on the other side), at least 2.0. Otherwise the node is
+ * hidden. Visibility is then set from the car flags (16 off, disabled byte)
+ * and, when it applies, the part's quality detail and the top bit of the scene
+ * flags are set or cleared according to the view flag.
+ *
+ * ROM: 0x80091874 (636 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_entity_anim_texture(u32 record, s16 mode);
 
-/* entity_anim_texture @ 0x80091874: mechanically ported by port.py */
+/* entity_anim_texture @ 0x80091874 */
 void pp_entity_anim_texture(u32 record, s16 mode)
 {
     {

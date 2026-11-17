@@ -1,17 +1,29 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : coin_object_update
- *   ROM addr : 0x8010E0FC   size: 1000 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/func_8010E0FC.c (byte-matched; lock src/blob/func_8010E0FC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/coin_object_update.c (see docs/058). */
+/*
+ * coin_object_update — effect-node callback of a coin pickup.
+ *
+ * With update == 0 the node is freed. Nothing happens while the state word
+ * 0x801170FC is non-zero. If the coin's entity is flagged 0x80 its scene nodes
+ * and pool entry are freed. On the first run (flag bit 1 clear) the coin gets
+ * a number (counter 0x80151610 plus 8 for the flag 64 kind, else counter
+ * 0x80151964), a spin of 3 about y, a scene node at the entity position and
+ * a colour, then for each player it asks track_coin_collected: players who
+ * already have the coin get the node hidden for them, the others are noted in
+ * the coin's missing mask (+72); when every player has it the coin is freed.
+ * Every frame the spin rate scaled by the frame time rotates the coin matrix.
+ * resource_set_object and resource_set_color are small helpers that write the
+ * object and colour fields of a scene resource record (68 bytes at 0x8012E700).
+ *
+ * ROM: 0x8010E0FC (1000 bytes)  coin_object_update
+ * ROM: none (C helper)  resource_set_object
+ * ROM: none (C helper)  resource_set_color
+ */
 #include "pp_rt.h"
 
 static void pp_resource_set_object(s16 index, s16 object);
 static void pp_resource_set_color(s16 index, u32 color);
 void pp_coin_object_update(u32 node, s16 update);
 
-static /* resource_set_object @ 0x00000000: mechanically ported by port.py */
+static /* resource_set_object @ 0x00000000 */
 void pp_resource_set_object(s16 index, s16 object)
 {
     {
@@ -19,7 +31,7 @@ void pp_resource_set_object(s16 index, s16 object)
     }
 }
 
-static /* resource_set_color @ 0x00000000: mechanically ported by port.py */
+static /* resource_set_color @ 0x00000000 */
 void pp_resource_set_color(s16 index, u32 color)
 {
     {
@@ -27,7 +39,7 @@ void pp_resource_set_color(s16 index, u32 color)
     }
 }
 
-/* coin_object_update @ 0x8010E0FC: mechanically ported by port.py */
+/* coin_object_update @ 0x8010E0FC */
 void pp_coin_object_update(u32 node, s16 update)
 {
     PP_FRAME(_fp, 136);

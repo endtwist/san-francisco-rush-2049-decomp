@@ -1,30 +1,19 @@
-/* ============================================================================
- * game/objects/test_oracle.c — ROM-oracle differential test.
+/*
+ * test_oracle — runs the original ROM code and the C port on the same state and compares them.
  *
- * Runs the ORIGINAL ROM machine code (resident in a real Track 1 race RDRAM
- * dump, fixtures/rdram_r3_full.bin.gz) in the mipsi R4300 interpreter
- * (test/mipsi.c, copied from the battle workstream) and the C port on the
- * SAME start state, then compares all 8 MB of RDRAM plus the ordered list of
- * stubbed calls with their arguments. The start states are synthetic: real
- * object state (objseq_r3 frame 0) with inputs edited to drive the branches
- * the emulator recordings never reach (scale interpolation, model id 0x169
- * texture timer, reverse/STOPSTART at segment 0, anim_path_reset ping-pong
- * direction and key scale, flipbook reverse wrap, trigger state machine,
- * palette types 0-8, ...).
+ * The ROM routines run in the R4300 interpreter on a Track 1 race RDRAM image;
+ * the C port runs on the same start state, and all 8 MB of RDRAM plus the ordered
+ * list of stubbed calls with their arguments are compared. Start states are
+ * synthetic: real object state with inputs edited to drive branches that normal
+ * play seldom reaches (scale interpolation, texture timer for model 0x169,
+ * reverse and stop-start at segment 0, the ping-pong direction and key scale of
+ * anim_path_reset, flipbook reverse wrap, the trigger state machine, palette
+ * types 0 to 8). Each targeted case asserts that the ROM really executed the
+ * branch it is about. Stubbed callees (sound, collision body, object removal)
+ * return at once on the ROM side and are compared by call sequence.
  *
- * What this proves: the C computes exactly what the ROM code computes on
- * those inputs (bit-exact, IEEE single on both sides, same callees). It does
- * NOT prove the inputs are states the game produces — that is what the
- * emulator-sequence tests (test_objects / test_texanim) show for the paths
- * they reach. Every targeted case asserts the ROM actually executed the
- * branch PC it is about, so a case cannot silently stop covering it.
- *
- * Stubbed callees (sound, collision body, object removal) are hooked to
- * return immediately on the ROM side, exactly as the C stubs do nothing; the
- * call sequence + args are compared instead (objects.h ObjCall).
- *
- * Usage: test_oracle <rdram_full.bin> <objseq_r3.bin> [fuzz_cases]
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #include "objects.h"
 #include "objseq.h"
 #include "test/mipsi.h"

@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : object_type7_create
- *   ROM addr : 0x800C878C   size: 104 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/object_type7_create.c (byte-matched; lock src/blob/object_type7_create.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/object_type7_create.c (see docs/058). */
+/*
+ * object_type7_create — queues a type 7 sound command.
+ *
+ * Waits on the message queue at 0x80142728, allocates a command (snd_cmd_alloc),
+ * sets its type byte (+2) to 7, releases the queue and posts the command to the
+ * queue at 0x801427A8.
+ *
+ * ROM: 0x800C878C (104 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_object_type7_create(void);
 
-/* object_type7_create @ 0x800C878C: mechanically ported by port.py */
+/* object_type7_create @ 0x800C878C */
 void pp_object_type7_create(void)
 {
     {

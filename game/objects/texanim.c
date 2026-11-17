@@ -1,20 +1,32 @@
-/* ============================================================================
- * game/objects/texanim.c — per-track texture animation: UV scroll (bay
- * water BRI_WATER2, flames), palette cycling, and texture flipbooks.
+/*
+ * texanim — per-track texture animation: UV scroll, palette cycling and flipbooks.
  *
- * Found by diffing two race RDRAM dumps 22 s apart: the only words that
- * change in the Track 1 container are G_SETTILESIZE (0xF2) commands of the
- * BRI_WATER2 texture DL @ 0x802A49D8.. (ULT field, all 7 mip tiles) and the
- * G_SETTIMG (0xFD) image address of the AL_BARRIER1 DL @ 0x802A0B10. The
- * scroll state lives in per-track tables 0x8011A840[track] (0x14-byte
- * entries, e.g. "BRI_WATER2" @ 0x8011A368) and the flipbook state in
- * 0x8011A31C[track]; both are walked by 0x800BD2C8 (xref: lui/lw at
- * 0x800BD2F4 and 0x800BD8B4). Hand decomp (T1) from the race-resident image.
+ * Scrolling water and similar surfaces work by rewriting G_SETTILESIZE (0xF2)
+ * commands in a texture display list (tex_dl_scroll); flipbooks patch the
+ * G_SETTIMG (0xFD) image address (tex_dl_set_image) or swap the display list
+ * pointer. The state lives in two per-track tables: scroll and palette entries
+ * at 0x8011A840[track] (20 bytes each) and flipbook entries at 0x8011A31C[track].
+ * The G_DL word 0xDE01xxxx is the standard F3DEX2 "branch, no push" and is not
+ * a scroll command.
  *
- * NOTE (correction to docs 018/039): the DE01xxxx display-list word is the
- * standard F3DEX2 G_DL "branch, no push" (w0 bit 16 = G_DL_NOPUSH), not a
- * UV-scroll command — see docs/045 §5. UV scroll is this tile-size rewrite.
- * ==========================================================================*/
+ * tex_dl_set_image(dl, img) puts img in the first G_SETTIMG of the list.
+ * tex_dl_scroll(dl, s, t, lrs, lrt) rewrites every G_SETTILESIZE up to the end
+ * of the list (a negative argument leaves that field); the first tile's size is
+ * remembered and for each later, smaller mip tile the offset is halved until
+ * it fits. tex_anim_update(ticks) runs once per frame. Part one walks the
+ * scroll table: the entry timer (+0xC) counts down by the frame time and, when
+ * it expires, is re-armed by rate * 0.0333333 and the entry type runs (0/1
+ * rotate the palette right/left over [a, b]; 2/3 swap or 3-way rotate blocks;
+ * 4, 5, 6 a fixed three-colour light sequence; 7/8 chase lights; 9/10 UV scroll
+ * in s/t: cur += step * ticks, wrapped by period, tile offset = cur >> 2).
+ * Part two walks the flipbook table and advances the frame by direction. ticks
+ * is the u32 at 0x8002EB98 as it is when the ROM calls the function, and the
+ * caller must supply it.
+ *
+ * ROM: 0x800BD080 (132 bytes)  tex_dl_set_image
+ * ROM: 0x800BD104 (452 bytes)  tex_dl_scroll
+ * ROM: 0x800BD2C8 (1884 bytes)  tex_anim_update
+ */
 #include "objects.h"
 
 #define RF(a)      gc_rf32(a)
@@ -39,7 +51,6 @@ static int dl_skip(u32 op)
 /* ---------------------------------------------------------------------------
  * 0x800BD080 tex_dl_set_image(dl, img), 0x84 B: first G_SETTIMG (0xFD) in
  * the DL gets w1 = img; stops at G_ENDDL.
- * Validation: "flipbook" test (AL_BARRIER1 DL 0x802A0B10 w1 bit-exact).
  * -------------------------------------------------------------------------*/
 void tex_dl_set_image(u32 dl, u32 img)
 {
@@ -56,7 +67,6 @@ void tex_dl_set_image(u32 dl, u32 img)
  * G_SETTILESIZE (0xF2) up to G_ENDDL. Negative argument = leave field. The
  * first tile's (size+4) is remembered; for each later, smaller tile (mip
  * level) the offset is halved until it fits (sizes from w1 lrs/lrt + 4).
- * Validation: "uvscroll" test (BRI_WATER2 DL, all 7 tiles, bit-exact).
  * -------------------------------------------------------------------------*/
 void tex_dl_scroll(u32 dl, s32 s, s32 t, s32 lrs, s32 lrt)
 {
@@ -100,15 +110,8 @@ void tex_dl_scroll(u32 dl, s32 s, s32 t, s32 lrs, s32 lrt)
  *   s16 dir @4, s16 cur @6, f32 timer @8, f32 period @C, frames* @10;
  *   frame 12 B: name*, TXHD*, image) — flipbook via G_SETTIMG patch (or DL
  *   pointer swap when TXHD+0x1C bit 27).
- * `ticks` = the u32 at 0x8002EB98 AT CALL TIME: observed = 2 with an exec
- *   breakpoint at 0x800BD814 (log /tmp/m64-objects/w3.log); the frame-end
- *   snapshot of that word holds a running counter instead, so the caller
- *   (and the test) must supply it.
- * Validation: emulator texseq t1 (360 consecutive frames bit-exact) for
- *   types 9/10 and the forward flipbook path. Palette types 0-8, the reverse
- *   flipbook direction/wrap and the TXHD pointer-swap bit are validated only
- *   against the ROM code (test_oracle.c, synthetic tables; mutants killed):
- *   Track 1 has no palette entries and no reverse flipbook.
+ * `ticks` = the u32 at 0x8002EB98 at the moment of the call (2 there); the
+ *   word holds a running counter at other times, so the caller supplies it.
  * -------------------------------------------------------------------------*/
 void tex_anim_update(u32 ticks)
 {

@@ -1,16 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_fov_control
- *   ROM addr : 0x800BF1C8   size: 240 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c (byte-matched; lock src/blob/groups/camera_aspect_ratio/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/obj_sound_start_b.c (see docs/058). */
+/*
+ * obj_sound_start_b — switches a scene object to its second positioned voice.
+ *
+ * Unless the state byte (+100) is already 2, or it is 0 with the current voice
+ * still playing, it releases the voice handle (+96) and starts the second track
+ * id (+36) of the object's table entry at the object position (stored as -1 if
+ * the id is -1), then sets the state to 2. camera_track_entry is the same
+ * voice_play_3d wrapper used by obj_sound_start_a.
+ *
+ * ROM: 0x800BF1C8 (240 bytes)  obj_sound_start_b
+ * ROM: none (C helper)  camera_track_entry
+ */
 #include "pp_rt.h"
 
 static s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28);
 void pp_obj_sound_start_b(u32 cam);
 
-static /* camera_track_entry @ 0x00000000: mechanically ported by port.py */
+static /* camera_track_entry @ 0x00000000 */
 s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28)
 {
     {
@@ -26,7 +31,7 @@ s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28)
     }
 }
 
-/* camera_fov_control @ 0x800BF1C8: mechanically ported by port.py */
+/* camera_fov_control @ 0x800BF1C8 */
 void pp_obj_sound_start_b(u32 cam)
 {
     {

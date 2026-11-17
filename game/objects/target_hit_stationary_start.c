@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : target_hit_stationary_start
- *   ROM addr : 0x8010DAF8   size: 192 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/func_8010DAF8.c (byte-matched; lock src/blob/func_8010DAF8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/target_hit_stationary_start.c (see docs/058). */
+/*
+ * target_hit_stationary_start — starts the reaction of a target that stays in place.
+ *
+ * Sets the target state (+90) to 12 and allocates an effect node using the
+ * type's callback with the timer from 0x801249C0. Clears flag bits 1 and 2,
+ * links the node into 0x801391F0 and plays the hit sound.
+ *
+ * ROM: 0x8010DAF8 (192 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_target_hit_stationary_start(u32 arg0);
 
-/* target_hit_stationary_start @ 0x8010DAF8: mechanically ported by port.py */
+/* target_hit_stationary_start @ 0x8010DAF8 */
 void pp_target_hit_stationary_start(u32 arg0)
 {
     {

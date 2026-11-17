@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : object_byte71_set_sync
- *   ROM addr : 0x800CDA90   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/object_byte71_set_sync.c (byte-matched; lock src/blob/object_byte71_set_sync.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/object_byte71_set_sync.c (see docs/058). */
+/*
+ * object_byte71_set_sync — sets byte 71 of a pak note record and marks it dirty.
+ *
+ * Follows arg0 -> +44 -> first word to a record. If arg1 differs from the
+ * byte at +71 it stores arg1 there and calls pak_note_mark_dirty on that byte
+ * (length 1).
+ *
+ * ROM: 0x800CDA90 (80 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_object_byte71_set_sync(u32 arg0, s32 arg1);
 
-/* object_byte71_set_sync @ 0x800CDA90: mechanically ported by port.py */
+/* object_byte71_set_sync @ 0x800CDA90 */
 void pp_object_byte71_set_sync(u32 arg0, s32 arg1)
 {
     {

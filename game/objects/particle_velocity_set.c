@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : particle_velocity_set
- *   ROM addr : 0x800B82C8   size: 164 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/particle_velocity_set.c (byte-matched; lock src/blob/particle_velocity_set.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/particle_velocity_set.c (see docs/058). */
+/*
+ * particle_velocity_set — resets the four view records.
+ *
+ * Calls particle_position_set with masks 1, 2, 4 and 8 and then
+ * Effects_UpdateEmitters.
+ *
+ * ROM: 0x800B82C8 (164 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_particle_velocity_set(void);
 
-/* particle_velocity_set @ 0x800B82C8: mechanically ported by port.py */
+/* particle_velocity_set @ 0x800B82C8 */
 void pp_particle_velocity_set(void)
 {
     {

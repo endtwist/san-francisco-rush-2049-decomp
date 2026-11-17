@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_collision_detect
- *   ROM addr : 0x80090B68   size: 820 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/entity_collision_detect.c (byte-matched; lock src/blob/entity_collision_detect.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/entity_collision_detect.c (see docs/058). */
+/*
+ * entity_collision_detect — effect-node callback that animates a per-car expanding effect.
+ *
+ * Does nothing while 0x801170FC is non-zero. The effect is freed when the
+ * update flag is 0 or when the car's enabled byte (+1600 of the 2056-byte
+ * record) is clear. Otherwise the effect record (60 bytes at 0x80154FD8 per
+ * car) follows the car position; its delay counts down by the frame time and,
+ * each time it expires, the scale grows by 1.5, the phase (+53) advances and
+ * the delay resets to 1/30. From phase 7 the colour is white with the stored
+ * alpha, which drops by 24 per step while it is at least 25; at phase 16 the
+ * scene node and the effect node are freed.
+ *
+ * ROM: 0x80090B68 (820 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_entity_collision_detect(u32 node, s16 update);
 
-/* entity_collision_detect @ 0x80090B68: mechanically ported by port.py */
+/* entity_collision_detect @ 0x80090B68 */
 void pp_entity_collision_detect(u32 node, s16 update)
 {
     PP_FRAME(_fp, 16);

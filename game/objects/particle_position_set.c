@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : particle_position_set
- *   ROM addr : 0x800B821C   size: 172 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/particle_position_set.c (byte-matched; lock src/blob/particle_position_set.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/particle_position_set.c (see docs/058). */
+/*
+ * particle_position_set — resets one view record.
+ *
+ * The view index is the lowest set bit of the mask argument (3 if none of the
+ * bits 0-2 is set). The record (152 bytes at 0x80150B70) gets its index byte
+ * (+148), a zero position (+36..+44), a copy of the identity matrix at
+ * 0x8011418C and a zero at +144.
+ *
+ * ROM: 0x800B821C (172 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_particle_position_set(s16 arg0);
 
-/* particle_position_set @ 0x800B821C: mechanically ported by port.py */
+/* particle_position_set @ 0x800B821C */
 void pp_particle_position_set(s16 arg0)
 {
     {

@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : target_pickup_collect
- *   ROM addr : 0x8010DF90   size: 364 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/func_8010DF90.c (byte-matched; lock src/blob/func_8010DF90.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/target_pickup_collect.c (see docs/058). */
+/*
+ * target_pickup_collect — handles a car collecting a pickup target.
+ *
+ * Clears flag bit 4 of the target. If the car's state byte (0x80152B74 +
+ * slot * 952) is non-negative and track_coin_collected accepts the pickup
+ * number, it calls linear_interp for the player, hides the target's two scene
+ * nodes for that car, clears the car's bit in the missing mask (+72) and, when
+ * the mask becomes 0, flags the target 0x80 (finished). It then plays the
+ * pickup sound.
+ *
+ * ROM: 0x8010DF90 (364 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_target_pickup_collect(u32 arg0);
 
-/* target_pickup_collect @ 0x8010DF90: mechanically ported by port.py */
+/* target_pickup_collect @ 0x8010DF90 */
 void pp_target_pickup_collect(u32 arg0)
 {
     {

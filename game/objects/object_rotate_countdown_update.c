@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : object_rotate_countdown_update
- *   ROM addr : 0x8010E828   size: 140 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/func_8010E828.c (byte-matched; lock src/blob/func_8010E828.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/object_rotate_countdown_update.c (see docs/058). */
+/*
+ * object_rotate_countdown_update — effect-node callback that spins a model for a fixed number of frames.
+ *
+ * With arg1 == 0 the node is freed. While 0x801170FC is 0, a frame counter
+ * (s16 at model +90) that is not zero counts down and the model's UV matrix
+ * (+20) is rotated by the rotation vector at its +108. When the counter is 0
+ * the node is freed.
+ *
+ * ROM: 0x8010E828 (140 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_object_rotate_countdown_update(u32 arg0, s16 arg1);
 
-/* object_rotate_countdown_update @ 0x8010E828: mechanically ported by port.py */
+/* object_rotate_countdown_update @ 0x8010E828 */
 void pp_object_rotate_countdown_update(u32 arg0, s16 arg1)
 {
     {

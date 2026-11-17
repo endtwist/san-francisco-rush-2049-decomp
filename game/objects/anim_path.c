@@ -1,15 +1,22 @@
-/* ============================================================================
- * game/objects/anim_path.c — 0x800C085C anim_path_reset, the objects lane's port.
+/*
+ * anim_path — resets an animated path object to one of its keys.
  *
- * Found by emulator write-watchpoints on a moving TRAINORG's runtime record
- * (docs/045 section 2). Hand decomp (T1) from the race-resident RDRAM image.
- * Everything operates on the gamecore RDRAM mirror through N64 addresses.
- * FPU: single precision, no FMA (-ffp-contract=off), trunc toward zero.
+ * anim_path_reset(seg, obj) teleports the object to key seg of its path
+ * (gondola and cable-car return to start). The animation record gets the
+ * direction (reverse when the path is ping-pong and seg is the last key,
+ * otherwise forward), the key index, and zero time and speed. The key position
+ * is copied to the object and to the record's previous position, the path
+ * header's stop and arm flag bits are set, and the object matrix is built from
+ * the key quaternion. The record keeps a transposed copy of that matrix and the
+ * object matrix rows are then scaled by the key scale. Also holds
+ * the call counter g_obj_reset_calls and the stub call log g_obj_calls used by
+ * the tests. rom_mat3_copy and rom_mat3_transpose are C versions of two small
+ * ROM helpers.
  *
- * The lane's other functions (0x800C00E0, 0x800C04CC, 0x800C0AC0 anim_object_update with the
- * trigger state machine) were removed (docs/141): production runs the front-end lane's port of
- * the same three addresses (frontend/fe10_attract.c), so these copies never ran.
- * ==========================================================================*/
+ * ROM: 0x800C085C (612 bytes)  anim_path_reset
+ * ROM: 0x8008D6B0 (76 bytes)  rom_mat3_copy
+ * ROM: 0x800C0828 (52 bytes)  rom_mat3_transpose
+ */
 #include "objects.h"
 #include <math.h>
 
@@ -27,7 +34,7 @@ u32 g_obj_ncalls;
 
 #define PT(path, i) ((path) + (u32)((s32)(i) * 0x44))
 
-/* 0x8008D6B0 mat3 copy (9 floats), 0x4C B. Trivial; validated via reset. */
+/* 0x8008D6B0 mat3 copy (9 floats), 0x4C B. */
 static void rom_mat3_copy(u32 src, u32 dst)
 { for (int i = 0; i < 9; i++) WF(dst + 4 * i, RF(src + 4 * i)); }
 
@@ -47,11 +54,6 @@ static void rom_mat3_transpose(u32 m)
  * obj.pos = AnimRec.prev = key pos, PTHD stop/arm bits, matrix from the key
  * quaternion, AnimRec+0x24 = transpose of that rotation, rows scaled by the
  * key scale.
- * Validation: emulator seq r3 covers only the plain branch (GONDOLA1 path
- * ends, frames 538->539, 571->572: forward direction, key scale 1.0). The
- * ping-pong REV choice, key scales != 1 and the PTHD 0xC0 / 0x5000 bits are
- * validated ONLY by the ROM oracle (test_oracle.c: original code in an
- * interpreter vs this C on synthetic inputs; mutants killed).
  * -------------------------------------------------------------------------*/
 void anim_path_reset(s32 seg, u32 obj)
 {

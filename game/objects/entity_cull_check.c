@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_cull_check
- *   ROM addr : 0x80096A00   size: 256 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/entity_cull_check.c (byte-matched; lock src/blob/entity_cull_check.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/entity_cull_check.c (see docs/058). */
+/*
+ * entity_cull_check — adds a base offset to addresses inside a display list.
+ *
+ * Walks the 8-byte commands from start to end. For commands whose opcode is
+ * not in the skipped ranges, an opcode 0xFD (G_SETTIMG) and an opcode 0xE1
+ * followed by opcode 4 get base added to the low 24 bits of their second word;
+ * the top 4 bits are kept.
+ *
+ * ROM: 0x80096A00 (256 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_entity_cull_check(u32 start, u32 end, s32 base);
 
-/* entity_cull_check @ 0x80096A00: mechanically ported by port.py */
+/* entity_cull_check @ 0x80096A00 */
 void pp_entity_cull_check(u32 start, u32 end, s32 base)
 {
     {

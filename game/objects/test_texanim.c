@@ -1,15 +1,14 @@
-/* ============================================================================
- * game/objects/test_texanim.c — frame-by-frame validation of the track
- * texture animator 0x800BD2C8 (UV scroll + flipbook) against emulator RDRAM.
+/*
+ * test_texanim — checks the texture animator against recorded RDRAM frames.
  *
- * Fixture: fixtures/texseq_t1.bin(.gz) — 361 consecutive frames (Track 1,
- * race_state.st, no input) of: globals, scroll/flipbook tables
- * 0x80119000-0x8011A800, track index, 0x80156990, texture DLs
- * 0x802A0000-0x802A7000, TXHD, the flame DLs @0x80356900/0x8041EB00.
- * For each frame k: load k, set ticks (0x8002EB98) = 2 (value observed at
- * the call site, docs/045 §5), run tex_anim_update, compare every word of
- * the tables + DL regions with frame k+1. Then free-run 360 frames.
- * ==========================================================================*/
+ * Loads a sequence of 361 consecutive Track 1 frames (globals, scroll and
+ * flipbook tables, texture display lists, the flame display lists). For each
+ * frame k it loads the state, sets ticks (0x8002EB98) to 2, runs
+ * tex_anim_update and compares every word of the tables and display list
+ * regions with frame k + 1; then it free-runs 360 frames.
+ *
+ * ROM: none (C helper)
+ */
 #include "objects.h"
 #include "objseq.h"
 
