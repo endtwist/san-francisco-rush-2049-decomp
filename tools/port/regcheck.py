@@ -183,16 +183,72 @@ def param_sig(params):
     return out
 
 
+# An inlined copy without the old `/* NAME @ 0xADDR ... */` marker (the readability rewrite, docs/140,
+# replaced those comments with file headers): `static RET pp_NAME(PARAMS) {`, its address found from the
+# function's name (every ROM function has a unique reviewed name: the port manifest and the name tables).
+STATIC_DEF_RE = re.compile(r'^[ \t]*(?:static\s+)?(?:inline\s+)?((?:const\s+)?\w+(?:\s*\*)?)\s+pp_(\w+)\s*\(([^)]*)\)\s*\{',
+                           re.M)
+_NAME_ADDR = None
+
+
+def name_addr():
+    """name -> ROM address from game/runtime/manifest.tsv and tools/refactor/function_names*.tsv."""
+    global _NAME_ADDR
+    if _NAME_ADDR is not None:
+        return _NAME_ADDR
+    m, amb = {}, set()
+    def put(n, a):
+        if not n or not a:
+            return
+        if n in m and m[n] != a:
+            amb.add(n)
+        m[n] = a
+    root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+    mf = os.path.join(root, 'game', 'runtime', 'manifest.tsv')
+    if os.path.exists(mf):
+        for l in open(mf, errors='replace'):
+            f = l.rstrip('\n').split('\t')
+            if len(f) > 1 and f[0].startswith('0x'):
+                put(f[1], int(f[0], 16))
+    for t in ('function_names.tsv', 'function_names_extra.tsv'):
+        fp = os.path.join(root, 'tools', 'refactor', t)
+        if not os.path.exists(fp):
+            continue
+        for l in open(fp, errors='replace'):
+            f = l.rstrip('\n').split('\t')
+            if len(f) > 3 and f[1].startswith('0x'):
+                put(f[3] or f[2], int(f[1], 16))
+    lv = os.path.join(root, 'tools', 'coverage', 'data', 'levels.tsv')
+    if os.path.exists(lv):
+        for l in open(lv, errors='replace'):
+            f = l.rstrip('\n').split('\t')
+            if len(f) > 2 and f[1].startswith('0x'):
+                put(f[2], int(f[1], 16))
+    for n in amb:
+        m.pop(n, None)
+    _NAME_ADDR = m
+    return m
+
+
 def inline_copies(files):
-    """[(addr, name, sig, file, line)] of every port.py-style function definition."""
+    """[(addr, name, sig, file, line)] of every inlined copy of a ROM routine: the old commented
+    port.py form, or a static definition whose name is a ROM function's reviewed name."""
     out = []
+    na = name_addr()
     for f in files:
         txt = open(f, errors='replace').read()
+        seen = set()
         for m in DEF_RE.finditer(txt):
+            seen.add(m.group(4))
             if int(m.group(2), 16) == 0:   # local helper of the decomp source, not a ROM routine
                 continue
             out.append((int(m.group(2), 16), m.group(1), param_sig(m.group(5)), f,
                         txt.count('\n', 0, m.start()) + 1))
+        for m in STATIC_DEF_RE.finditer(txt):
+            n = m.group(2)
+            if n in seen or n not in na:
+                continue
+            out.append((na[n], n, param_sig(m.group(3)), f, txt.count('\n', 0, m.start()) + 1))
     return out
 
 

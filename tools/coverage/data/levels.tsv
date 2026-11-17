@@ -173,7 +173,7 @@ static	0x8000C980	__osException	REPLACED	replaced.tsv: game/boot/boot_os.c (doc)
 static	0x8000C990	__osExceptionPreamble	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)	-
 static	0x8000CEDC	__osSendInterrupt	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2375428	-	counter	-
 static	0x8000CFC4	__osCleanupThread	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	9210660	-	counter	-
-static	0x8000D0C4	__osEnqueueThread	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18749199	-	counter	-
+static	0x8000D0C4	__osEnqueueThread	REPLACED	replaced.tsv: inside __osCleanupThread, __osExceptionPreamble, __osSendInterrupt, osSetThreadPri, osStartThread (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18749199	-	counter	-
 static	0x8000D10C	__osPopThread	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18475268	-	counter	-
 static	0x8000D11C	__osDispatchThread	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	11583842	-	counter	-
 static	0x8000D298	__osExceptionPanic	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-

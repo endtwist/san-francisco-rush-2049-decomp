@@ -94,7 +94,7 @@ static	0x8000C980	__osException	REPLACED	doc	game/boot/boot_os.c	modes (tools/pl
 static	0x8000C990	__osExceptionPreamble	REPLACED	direct	game/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000CEDC	__osSendInterrupt	REPLACED	doc	game/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000CFC4	__osCleanupThread	REPLACED	direct	game/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
-static	0x8000D0C4	__osEnqueueThread	REPLACED	doc	game/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
+static	0x8000D0C4	__osEnqueueThread	REPLACED	via	inside __osCleanupThread, __osExceptionPreamble, __osSendInterrupt, osSetThreadPri, osStartThread	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000D10C	__osPopThread	REPLACED	doc	game/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000D11C	__osDispatchThread	REPLACED	doc	game/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
 static	0x8000D298	__osExceptionPanic	REPLACED	direct	game/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	
