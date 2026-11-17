@@ -36,14 +36,14 @@ void pp_audio_voice_set(void)
                             pp_st_u8(p + 28 /*Voice.bytes*/ + 3 * 1u, (u8)(255 - amount));
                             if (pp_ld_u8(p + 28 /*Voice.bytes*/ + 3 * 1u) > 192)
                                 pp_st_u8(p + 28 /*Voice.bytes*/ + 3 * 1u, 192);
-                            pp_call_v(0x8008C074u, "iiiiiii", "func_8008C074", 7, pp_ai((u32)pp_ld_s32(p + 12 /*Voice.handle*/)), pp_ai(4), pp_ai(0), pp_ai(0), pp_ai(p + 28 /*Voice.bytes*/), pp_ai(0), pp_ai(0));
+                            pp_call_v(0x8008C074u, "iiiiiii", "poly_record_set", 7, pp_ai((u32)pp_ld_s32(p + 12 /*Voice.handle*/)), pp_ai(4), pp_ai(0), pp_ai(0), pp_ai(p + 28 /*Voice.bytes*/), pp_ai(0), pp_ai(0));
                             p = pp_ld_u32(p + 0 /*Voice.next*/);
                         }
                     else
                         {
                             next = pp_ld_u32(p + 0 /*Voice.next*/);
-                            pp_call_v(0x8008D0C0u, "i", "func_8008D0C0", 1, pp_ai((u32)pp_ld_s32(p + 12 /*Voice.handle*/)));
-                            pp_call_v(0x800AFA84u, "ii", "func_800AFA84", 2, pp_ai(0x80155220u), pp_ai(p));
+                            pp_call_v(0x8008D0C0u, "i", "poly_record_free", 1, pp_ai((u32)pp_ld_s32(p + 12 /*Voice.handle*/)));
+                            pp_call_v(0x800AFA84u, "ii", "pool_node_remove", 2, pp_ai(0x80155220u), pp_ai(p));
                             p = next;
                         }
                 }

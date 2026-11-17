@@ -7,43 +7,43 @@
  * Hand fixes go in game/race/race_stunt_frame.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_func_800C1B60(s32 idx, s32 code, s32 hits);
-static void pp_func_800C2430(s32 idx);
-static void pp_func_800C26C4(s32 idx);
-static void pp_func_800C2944(s32 idx);
-static void pp_func_800C2004(s32 idx);
-static void pp_func_800C220C(s32 idx);
+static void pp_stunt_award(s32 idx, s32 code, s32 hits);
+static void pp_stunt_detect_flip(s32 idx);
+static void pp_stunt_detect_spin(s32 idx);
+static void pp_stunt_detect_roll(s32 idx);
+static void pp_stunt_detect_wheelie(s32 idx);
+static void pp_stunt_detect_endo(s32 idx);
 static void pp_func_800C2418(s32 idx);
 static void pp_func_800C2420(s32 idx);
 static void pp_func_800C2428(s32 idx);
 void pp_race_stunt_frame(void);
 
-/* NOTE: race_stunt_frame: call to func_800C1B60 with 2 of 3 args, missing args passed as 0 */
+/* NOTE: race_stunt_frame: call to stunt_award with 2 of 3 args, missing args passed as 0 */
 
-/* NOTE: func_800C2428: call to func_800C1B60 with 2 of 3 args, missing args passed as 0 */
+/* NOTE: func_800C2428: call to stunt_award with 2 of 3 args, missing args passed as 0 */
 
-/* NOTE: func_800C2420: call to func_800C1B60 with 2 of 3 args, missing args passed as 0 */
+/* NOTE: func_800C2420: call to stunt_award with 2 of 3 args, missing args passed as 0 */
 
-/* NOTE: func_800C2418: call to func_800C1B60 with 2 of 3 args, missing args passed as 0 */
+/* NOTE: func_800C2418: call to stunt_award with 2 of 3 args, missing args passed as 0 */
 
-/* NOTE: func_800C220C: call to func_800C1B60 with 2 of 3 args, missing args passed as 0 */
+/* NOTE: stunt_detect_endo: call to stunt_award with 2 of 3 args, missing args passed as 0 */
 
-/* NOTE: func_800C2004: call to func_800C1B60 with 2 of 3 args, missing args passed as 0 */
+/* NOTE: stunt_detect_wheelie: call to stunt_award with 2 of 3 args, missing args passed as 0 */
 
-/* NOTE: func_800C2944: call to func_800C1B60 with 2 of 3 args, missing args passed as 0 */
+/* NOTE: stunt_detect_roll: call to stunt_award with 2 of 3 args, missing args passed as 0 */
 
-/* NOTE: func_800C2944: call to func_800C1B60 with 2 of 3 args, missing args passed as 0 */
+/* NOTE: stunt_detect_roll: call to stunt_award with 2 of 3 args, missing args passed as 0 */
 
-/* NOTE: func_800C26C4: call to func_800C1B60 with 2 of 3 args, missing args passed as 0 */
+/* NOTE: stunt_detect_spin: call to stunt_award with 2 of 3 args, missing args passed as 0 */
 
-/* NOTE: func_800C2430: call to func_800C1B60 with 2 of 3 args, missing args passed as 0 */
+/* NOTE: stunt_detect_flip: call to stunt_award with 2 of 3 args, missing args passed as 0 */
 
-/* NOTE: func_800C2430: call to func_800C1B60 with 2 of 3 args, missing args passed as 0 */
+/* NOTE: stunt_detect_flip: call to stunt_award with 2 of 3 args, missing args passed as 0 */
 
-/* NOTE: func_800C1B60.i: ROM stack slot 24(sp) of the 32-byte frame (data/romslots.txt, verified in retail code) */
+/* NOTE: stunt_award.i: ROM stack slot 24(sp) of the 32-byte frame (data/romslots.txt, verified in retail code) */
 
-static /* func_800C1B60 @ 0x800C1B60: mechanically ported by port.py */
-void pp_func_800C1B60(s32 idx, s32 code, s32 hits)
+static /* stunt_award @ 0x800C1B60: mechanically ported by port.py */
+void pp_stunt_award(s32 idx, s32 code, s32 hits)
 {
     PP_FRAME(_fp, 32);
     u32 _fp_rom = _fp + 0;   /* the ROM's 32-byte frame (data/romslots.txt) */
@@ -201,8 +201,8 @@ void pp_func_800C1B60(s32 idx, s32 code, s32 hits)
     }
 }
 
-static /* func_800C2430 @ 0x800C2430: mechanically ported by port.py */
-void pp_func_800C2430(s32 idx)
+static /* stunt_detect_flip @ 0x800C2430: mechanically ported by port.py */
+void pp_stunt_detect_flip(s32 idx)
 {
     PP_FRAME(_fp, 16);
     {
@@ -237,12 +237,12 @@ void pp_func_800C2430(s32 idx)
                         pp_st_s32(p + 0 /*Ply.flags*/, pp_ld_s32(p + 0 /*Ply.flags*/) & ~128);
                         if (pp_ld_f32(p + 16 /*Ply.a10*/) > 0.0f)
                             {
-                                pp_func_800C1B60(idx, 0, 0);
+                                pp_stunt_award(idx, 0, 0);
                                 pp_st_f32(p + 16 /*Ply.a10*/, pp_ld_f32(p + 16 /*Ply.a10*/) + pp_ld_f32(0x80123EFCu));
                             }
                         else
                             {
-                                pp_func_800C1B60(idx, 1, 0);
+                                pp_stunt_award(idx, 1, 0);
                                 pp_st_f32(p + 16 /*Ply.a10*/, pp_ld_f32(p + 16 /*Ply.a10*/) + pp_ld_f32(0x80123F00u));
                             }
                         pp_st_f32(p + 24 /*Ply.a18*/, 0.0f);
@@ -261,8 +261,8 @@ void pp_func_800C2430(s32 idx)
     }
 }
 
-static /* func_800C26C4 @ 0x800C26C4: mechanically ported by port.py */
-void pp_func_800C26C4(s32 idx)
+static /* stunt_detect_spin @ 0x800C26C4: mechanically ported by port.py */
+void pp_stunt_detect_spin(s32 idx)
 {
     PP_FRAME(_fp, 16);
     {
@@ -296,7 +296,7 @@ void pp_func_800C26C4(s32 idx)
                 if ((pp_ld_f32(0x80123F08u) < pp_ld_f32(_fp + 0 + 1 * 4u) && pp_ld_f32(_fp + 0 + 1 * 4u) < pp_ld_f32(0x80123F0Cu)) || ((pp_ld_s32(0x80156BD8u) != 0 || pp_ld_s32(0x80157238u) > 0 || (pp_ld_s32((c = 0x80152818u + (u32)idx * 952u) + 232 /*PCar.fE8*/) & 1048576)) && pp_ld_f32(0x80123F10u) < pp_ld_f32(_fp + 0 + 1 * 4u)))
                     {
                         pp_st_s32(p + 0 /*Ply.flags*/, pp_ld_s32(p + 0 /*Ply.flags*/) & ~128);
-                        pp_func_800C1B60(idx, 4, 0);
+                        pp_stunt_award(idx, 4, 0);
                         d = pp_ld_f32(p + 32 /*Ply.a20*/) > 0.0f ? pp_ld_f32(0x80123F14u) : pp_ld_f32(0x80123F18u);
                         pp_st_f32(p + 36 /*Ply.a24*/, 0.0f);
                         pp_st_f32(p + 28 /*Ply.a1C*/, 0.0f);
@@ -315,8 +315,8 @@ void pp_func_800C26C4(s32 idx)
     }
 }
 
-static /* func_800C2944 @ 0x800C2944: mechanically ported by port.py */
-void pp_func_800C2944(s32 idx)
+static /* stunt_detect_roll @ 0x800C2944: mechanically ported by port.py */
+void pp_stunt_detect_roll(s32 idx)
 {
     PP_FRAME(_fp, 16);
     {
@@ -351,12 +351,12 @@ void pp_func_800C2944(s32 idx)
                         pp_st_s32(p + 0 /*Ply.flags*/, pp_ld_s32(p + 0 /*Ply.flags*/) & ~128);
                         if (pp_ld_f32(p + 12 /*Ply.a0C*/) > 0.0f)
                             {
-                                pp_func_800C1B60(idx, 3, 0);
+                                pp_stunt_award(idx, 3, 0);
                                 pp_st_f32(p + 12 /*Ply.a0C*/, pp_ld_f32(p + 12 /*Ply.a0C*/) + pp_ld_f32(0x80123F30u));
                             }
                         else
                             {
-                                pp_func_800C1B60(idx, 2, 0);
+                                pp_stunt_award(idx, 2, 0);
                                 pp_st_f32(p + 12 /*Ply.a0C*/, pp_ld_f32(p + 12 /*Ply.a0C*/) + pp_ld_f32(0x80123F34u));
                             }
                         pp_st_f32(p + 8 /*Ply.a08*/, 0.0f);
@@ -375,8 +375,8 @@ void pp_func_800C2944(s32 idx)
     }
 }
 
-static /* func_800C2004 @ 0x800C2004: mechanically ported by port.py */
-void pp_func_800C2004(s32 idx)
+static /* stunt_detect_wheelie @ 0x800C2004: mechanically ported by port.py */
+void pp_stunt_detect_wheelie(s32 idx)
 {
     {
         u32 p;
@@ -400,7 +400,7 @@ void pp_func_800C2004(s32 idx)
                                 r = r - 0.25f;
                                 while (r > 0.0f)
                                     {
-                                        pp_func_800C1B60(idx, 7, 0);
+                                        pp_stunt_award(idx, 7, 0);
                                         r = r - 0.15f;
                                     }
                             }
@@ -416,8 +416,8 @@ void pp_func_800C2004(s32 idx)
     }
 }
 
-static /* func_800C220C @ 0x800C220C: mechanically ported by port.py */
-void pp_func_800C220C(s32 idx)
+static /* stunt_detect_endo @ 0x800C220C: mechanically ported by port.py */
+void pp_stunt_detect_endo(s32 idx)
 {
     {
         u32 p;
@@ -441,7 +441,7 @@ void pp_func_800C220C(s32 idx)
                                 r = r - 0.25f;
                                 while (r > 0.0f)
                                     {
-                                        pp_func_800C1B60(idx, 8, 0);
+                                        pp_stunt_award(idx, 8, 0);
                                         r = r - 0.15f;
                                     }
                             }
@@ -476,7 +476,7 @@ void pp_func_800C2418(s32 idx)
                                 r = r - 0.25f;
                                 while (r > 0.0f)
                                     {
-                                        pp_func_800C1B60(idx, 6, 0);
+                                        pp_stunt_award(idx, 6, 0);
                                         r = r - 0.15f;
                                     }
                             }
@@ -508,7 +508,7 @@ void pp_func_800C2420(s32 idx)
                         pp_st_s32(p + 0 /*Ply.flags*/, pp_ld_s32(p + 0 /*Ply.flags*/) & ~256);
                         while (r > 5.0f)
                             {
-                                pp_func_800C1B60(idx, 9, 0);
+                                pp_stunt_award(idx, 9, 0);
                                 r = r - 1.0f;
                             }
                     }
@@ -562,7 +562,7 @@ void pp_func_800C2428(s32 idx)
                 if (n >= 2 && 3.1415927f <= (s = pp_ld_f32(p + 48 /*Ply.a30*/) + (pp_ld_f32(p + 40 /*Ply.a28*/) + pp_ld_f32(p + 44 /*Ply.a2C*/))))
                     {
                         pp_st_s32(p + 0 /*Ply.flags*/, pp_ld_s32(p + 0 /*Ply.flags*/) & ~112);
-                        pp_func_800C1B60(idx, 5, 0);
+                        pp_stunt_award(idx, 5, 0);
                         pp_st_f32(p + 40 /*Ply.a28*/, 0.0f);
                         pp_st_f32(p + 44 /*Ply.a2C*/, 0.0f);
                         pp_st_f32(p + 48 /*Ply.a30*/, 0.0f);
@@ -703,14 +703,14 @@ void pp_race_stunt_frame(void)
                                             pp_st_s32(0x80156CE4u, 1);
                                         }
                                 }
-                        pp_func_800C2944(i);
-                        pp_func_800C26C4(i);
-                        pp_func_800C2430(i);
+                        pp_stunt_detect_roll(i);
+                        pp_stunt_detect_spin(i);
+                        pp_stunt_detect_flip(i);
                         pp_func_800C2428(i);
                         pp_func_800C2420(i);
                         pp_func_800C2418(i);
-                        pp_func_800C220C(i);
-                        pp_func_800C2004(i);
+                        pp_stunt_detect_endo(i);
+                        pp_stunt_detect_wheelie(i);
                         if (pp_ld_s32(ply + 0 /*Ply.flags*/) & 503)
                             {
                                 pp_st_f32(ply + 84 /*Ply.t54*/, -1.0f);
@@ -732,7 +732,7 @@ void pp_race_stunt_frame(void)
                                 if (pp_ld_f32(ply + 56 /*Ply.t38*/) != -1.0f && pp_ld_f32(0x801543CCu) - pp_ld_f32(ply + 56 /*Ply.t38*/) > (f32)1)
                                     {
                                         pp_st_f32(ply + 56 /*Ply.t38*/, -1.0f);
-                                        pp_func_800C1B60(i, 11, 0);
+                                        pp_stunt_award(i, 11, 0);
                                     }
                             }
                         pp_st_s32(car + 232 /*PCar.fE8*/, (s32)((u32)pp_ld_s32(car + 232 /*PCar.fE8*/) & 4293918719u));

@@ -244,7 +244,7 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
     r.icount = 0;
     if (entry) {          /* replicate the caller's outgoing stack args */
         /* w2: words 0..3 too: -O3 IPA callees can take a parameter in the
-         * caller's outgoing slot sp+0..12 (e.g. func_800E0050 reads sp+0) */
+         * caller's outgoing slot sp+0..12 (e.g. car_engine_sound_update reads sp+0) */
         for (int i = 0; i < 12; i++)
             pp_st_u32(sp + 4 * i, pp_ld_u32((uint32_t)entry->r[29] + 4 * i));
     } else cpu_from_args(&r, g_info->sig, args);

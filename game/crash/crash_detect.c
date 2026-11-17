@@ -40,7 +40,7 @@
 #define G_PREC   0x80152818u
 #define G_HUMAN_NOCRASH 0x80142B00u   /* s8: a human car does not crash on impacts while != 0 */
 
-static f32 vmag(u32 v) { return pp_call_f(0x8008B3C8u, "i", "race_vec_mag", 1, pp_ai(v)); }
+static f32 vmag(u32 v) { return pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(v)); }
 
 /* the ROM's crash statement block (0x800E0FC8.. / 0x800E1054.. / 0x800E10F0..):
  * the caller has checked car+0x640 == 0 */

@@ -50,10 +50,10 @@ Reports: `reports/functions.tsv` (one row per function), `reports/group_<subsyst
   which is wrong. Maps are in `capture_maps.txt`:
   - particle_system `sp+0,a1,a2,a3,s7,t0,t1`
   - car_crash_detect `s4,s7`
-  - func_800A928C `a0,t1,a1`
-  - func_800AA224 `a1,a0`
-  - func_800A8284 `a0,t5,s5`
-  - func_800A8778 `a0,a2,t0`
+  - pqdownheap `a0,t1,a1`
+  - longest_match `a1,a0`
+  - compress_block `a0,t5,s5`
+  - send_tree `a0,a2,t0`
   - entity_flag_check `s0`
 
   Note that `-a ipa_maps.txt` only maps CAND->ROM fallback calls. It is never used for capture args.
@@ -61,17 +61,17 @@ Reports: `reports/functions.tsv` (one row per function), `reports/group_<subsyst
   oracle3's `pregs=`, `poke=` and `-A` and append the case files.
 - **Subsystem tags.** The `inflate` group and the `car_crash_*` / `car_cg_height_set` / `car_collision_*` names
   (0x800A8174-0x800AAE68) are zlib **deflate**. car_angular_velocity_clamp is compress(); its only caller is the ghost
-  packer func_800CC50C.
+  packer pak_ghost_compress.
 
 ## Not executed (8) and why
 - func_800AB7D0, func_800AC660, func_800C15FC, func_800D18C8 are FINDINGS. The ROM at the address is `jr ra; nop`,
   but the port has a body (lock/address mismatch). See cases_findings.txt.
 - object_render is a FINDING. It reads an uninitialized `mode` for types other than 0/2/3/4/5, so REF==CAND only at -O0.
-- wheel_params_set cannot run in a single-threaded differential. func_800958B8 sets 0x8011028C=1, and only the audio
+- wheel_params_set cannot run in a single-threaded differential. voices_stop_all sets 0x8011028C=1, and only the audio
   thread clears it. The ROM spins until the budget runs out, and the port would hang the same way.
 - menu_confirm_dialog, menu_item_value_get: the object table 0x8013F1F8 is empty in all 1798 dumps scanned. Objects
-  exist only during Controller Pak ghost/save dialogs; the allocator func_800C7200 is called only by func_800C813C and
-  func_800CC50C. On synthetic objects, the ROM reaches the async loader drone_set_catchup or OS thread dispatch (eret),
+  exist only during Controller Pak ghost/save dialogs; the allocator pak_entry_alloc is called only by pak_note_scan and
+  pak_ghost_compress. On synthetic objects, the ROM reaches the async loader drone_set_catchup or OS thread dispatch (eret),
   which mipsi cannot run. A real capture needs an emulator session with a Controller Pak during a ghost save.
 
 ## Weakly covered (reports/weak.tsv)
@@ -79,7 +79,7 @@ Reports: `reports/functions.tsv` (one row per function), `reports/group_<subsyst
   menu/input handlers with one real state each, and float paths where `+`/`-` survive because the operand is 0 in
   every captured state, e.g. the physics_velocity_integrate_* family.
 - **lines<50%**: big render or menu functions where real states take one mode. Examples: particle_system (552/1409),
-  track_collision_wall, menu_transition, func_800CD058 (static callee copies count as coverable).
+  track_collision_wall, menu_transition, profile_load_or_init (static callee copies count as coverable).
 - **no mutable site**: 4-line stubs.
 - Round-2 synthetic object-family cases (func_800CC848, menu_render_list, menu_transition, object_render_cleanup)
   execute only the zero-field paths. They stay weak until a real pak-dialog capture exists.

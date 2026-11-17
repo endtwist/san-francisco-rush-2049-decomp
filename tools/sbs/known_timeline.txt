@@ -3,7 +3,7 @@
 # covers the frames before it; a difference before FRAME (or on another session) FAILs.
 # D2: the title's background attract-demo setup (0x800FD024 -> 0x800FB2C8 -> race_load_venue) runs one
 # 21-field frame (sbs 399) in the emulator; the sync points in it are too sparse, so the demo's race clock
-# advanced 3 sim steps on the host vs 1 in the emulator before race_player_update latched it (f32
+# advanced 3 sim steps on the host vs 1 in the emulator before CheckCameraView latched it (f32
 # 0x801106A4 3/60 vs 1/60), and the effect spawner 0x8008EA10 then draws a different number of RNG values.
 title_preload 401 D2 attract-demo setup frame timing (sync granularity), docs/081 sec. 5 D2
 # D4 (resolved): the first race_sim_step phase at the race start; fixed by ordering the sim thread's steps

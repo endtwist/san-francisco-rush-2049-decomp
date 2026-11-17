@@ -7,13 +7,13 @@
  * Hand fixes go in game/objects/object_type_byte3_get.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_func_80096288(s32 arg0, s32 arg1, s32 arg2);
+static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 static u32 pp_slot_value_get(s32 index);
 static void pp_sound_update_channel(s32 force);
 u8 pp_object_type_byte3_get(void);
 
-static /* func_80096288 @ 0x80096288: mechanically ported by port.py */
-void pp_func_80096288(s32 arg0, s32 arg1, s32 arg2)
+static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
 {
     {
         s32 t;
@@ -44,7 +44,7 @@ static /* slot_value_get @ 0x80096298: mechanically ported by port.py */
 u32 pp_slot_value_get(s32 index)
 {
     {
-        pp_func_80096288(index, 0, 0);
+        pp_res_debug_hook(index, 0, 0);
         return pp_ld_u32(0x80156D38u + (u32)index * 20u + 12 /*ResSlot.data*/);
     }
 }

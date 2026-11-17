@@ -39,7 +39,7 @@ void pp_engine_torque_calc(u32 node)
             }
         if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 2)
             {
-                animation = pp_call_i(0x80090284u, "", "func_80090284", 0);
+                animation = pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
                 if (animation)
                     {
                         pp_st_s16(animation + 4 /*Animation24.state*/, 0);
@@ -59,7 +59,7 @@ void pp_engine_torque_calc(u32 node)
                 else
                     {
                         pp_copy(_fp + 0, 0x80118DFCu, 12u);
-                        pp_call_v(0x800AB750u, "iiii", "func_800AB750", 4, pp_ai((u32)(s32)pp_ld_s8(node + 101 /*Node.index*/)), pp_ai(_fp + 0), pp_ai(node + 68 /*Node.xform*/), pp_ai(node + 20 /*Node.matrix*/));
+                        pp_call_v(0x800AB750u, "iiii", "movcoll_body_set", 4, pp_ai((u32)(s32)pp_ld_s8(node + 101 /*Node.index*/)), pp_ai(_fp + 0), pp_ai(node + 68 /*Node.xform*/), pp_ai(node + 20 /*Node.matrix*/));
                     }
             }
     }
@@ -154,7 +154,7 @@ s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s
         for (i = 0; i < 122; i++)
             {
                 md = 0x80117530u + (u32)i * 48u;
-                if ((s32)pp_call_i(0x800950ACu, "iii", "func_800950AC", 3, pp_ai(rec + 0 /*Place.name*/), pp_ai(pp_ld_u32(md + 0 /*Metadata48.name*/)), pp_ai((u32)(s32)pp_call_i(0x80007C40u, "i", "strlen", 1, pp_ai(pp_ld_u32(md + 0 /*Metadata48.name*/))))) != 0)
+                if ((s32)pp_call_i(0x800950ACu, "iii", "strncmp", 3, pp_ai(rec + 0 /*Place.name*/), pp_ai(pp_ld_u32(md + 0 /*Metadata48.name*/)), pp_ai((u32)(s32)pp_call_i(0x80007C40u, "i", "strlen", 1, pp_ai(pp_ld_u32(md + 0 /*Metadata48.name*/))))) != 0)
                     {
                         continue;
                     }
@@ -175,11 +175,11 @@ s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s
                         return 1;
                     }
                 team = -1;
-                if (pp_call_i(0x800A464Cu, "ii", "func_800A464C", 2, pp_ai(rec + 0 /*Place.name*/), pp_ai(0x80121D40u)) != 0)
+                if (pp_call_i(0x800A464Cu, "ii", "strstr", 2, pp_ai(rec + 0 /*Place.name*/), pp_ai(0x80121D40u)) != 0)
                     {
                         team = 1;
                     }
-                if (pp_call_i(0x800A464Cu, "ii", "func_800A464C", 2, pp_ai(rec + 0 /*Place.name*/), pp_ai(0x80121D44u)) != 0)
+                if (pp_call_i(0x800A464Cu, "ii", "strstr", 2, pp_ai(rec + 0 /*Place.name*/), pp_ai(0x80121D44u)) != 0)
                     {
                         team = 0;
                     }
@@ -187,7 +187,7 @@ s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s
                     {
                         return 1;
                     }
-                node = pp_call_i(0x8008E3C0u, "i", "func_8008E3C0", 1, pp_ai(0x80143FC8u));
+                node = pp_call_i(0x8008E3C0u, "i", "obj_pool_alloc", 1, pp_ai(0x80143FC8u));
                 if (node == 0)
                     {
                         return 1;
@@ -244,7 +244,7 @@ s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s
                     }
                 if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 6)
                     {
-                        if (pp_call_i(0x800A464Cu, "ii", "func_800A464C", 2, pp_ai(rec + 0 /*Place.name*/), pp_ai(0x80121D48u)) != 0)
+                        if (pp_call_i(0x800A464Cu, "ii", "strstr", 2, pp_ai(rec + 0 /*Place.name*/), pp_ai(0x80121D48u)) != 0)
                             {
                                 pp_st_u8(node + 4 /*Node.flags*/, (u8)(pp_ld_u8(node + 4 /*Node.flags*/) | 64));
                                 pp_st_s32(0x801515F0u, pp_ld_s32(0x801515F0u) + 1);
@@ -278,7 +278,7 @@ s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s
                         else
                             if (parent == -2)
                                 {
-                                    res = (s32)pp_call_i(0x800AB53Cu, "i", "func_800AB53C", 1, pp_ai(pos));
+                                    res = (s32)pp_call_i(0x800AB53Cu, "i", "road_box_scene_find", 1, pp_ai(pos));
                                 }
                             else
                                 {
@@ -292,7 +292,7 @@ s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s
                             }
                         if (pp_ld_s16(0x8014A108u) < 2 || !(mflags & 256))
                             {
-                                pp_st_s32(node + 12 /*Node.handle*/, (s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)pp_ld_s32(node + 8 /*Node.key*/)), pp_ai(node + 20 /*Node.matrix*/), pp_ai((u32)(s16)res), pp_ai((u32)(s32)flags)));
+                                pp_st_s32(node + 12 /*Node.handle*/, (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)pp_ld_s32(node + 8 /*Node.key*/)), pp_ai(node + 20 /*Node.matrix*/), pp_ai((u32)(s16)res), pp_ai((u32)(s32)flags)));
                             }
                         if ((mflags & 768) && res >= 0)
                             {
@@ -305,7 +305,7 @@ s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s
                             {
                                 pp_st_s32(0x8012E700u + (u32)pp_ld_s32(node + 12 /*Node.handle*/) * 68u + 0 /*Ent.flags*/, (s32)(pp_func_800AC660((s16)pp_ld_s32(node + 12 /*Node.handle*/)) | 32));
                             }
-                        pp_call_v(0x800ABBD0u, "ii", "transmission_shift", 2, pp_ai(node + 68 /*Node.xform*/), pp_ai((u32)pp_ld_s32(node + 12 /*Node.handle*/)));
+                        pp_call_v(0x800ABBD0u, "ii", "scene_node_world_pos", 2, pp_ai(node + 68 /*Node.xform*/), pp_ai((u32)pp_ld_s32(node + 12 /*Node.handle*/)));
                     }
                 if (pp_ld_f32(md + 24 /*Metadata48.value*/) == -1.0f)
                     {
@@ -332,7 +332,7 @@ s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s
                     {
                         if (pp_ld_s32(0x8014A110u) == 6)
                             {
-                                pp_st_u32(pp_call_i(0x8008E3C0u, "i", "func_8008E3C0", 1, pp_ai(0x80151AA8u)) + 1 * 4u, node);
+                                pp_st_u32(pp_call_i(0x8008E3C0u, "i", "obj_pool_alloc", 1, pp_ai(0x80151AA8u)) + 1 * 4u, node);
                             }
                         pp_engine_torque_calc(node);
                     }

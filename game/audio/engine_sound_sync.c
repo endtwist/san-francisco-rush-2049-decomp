@@ -9,8 +9,8 @@
  *              the two pans to [-1,1], and hands them to entity_transform_calc in IPA float
  *              registers f22/f24/f26/f28. Written against the disassembly; single-precision
  *              operation order follows the ROM (mul.s/add.s/sub.s/div.s sequence).
- *   callees  : osRecvMesg, func_80091BA8, entity_state_check 0x800987E8, audio_effect_setup
- *              0x80095800 (IPA s0), func_80098A54 (normalise, returns length in f0),
+ *   callees  : osRecvMesg, snd_handle_lookup, entity_state_check 0x800987E8, audio_effect_setup
+ *              0x80095800 (IPA s0), vec3_normalize_safe (normalise, returns length in f0),
  *              entity_transform_calc 0x80091CA4 (IPA a0,f22,f24,f26,f28), 0x800075E0.
  */
 #include "pp_rt.h"
@@ -26,10 +26,10 @@ void pp_engine_sound_sync(void)
     s4 = pp_ld_u32(0x801461F0u);
     while (s4) {
         u32 next = pp_ld_u32(s4);
-        u32 v0 = pp_call_i(0x80091BA8u, "i", "func_80091BA8", 1, pp_ai(pp_ld_u32(s4 + 0x28)));
+        u32 v0 = pp_call_i(0x80091BA8u, "i", "snd_handle_lookup", 1, pp_ai(pp_ld_u32(s4 + 0x28)));
         u32 s0 = v0;
         if (pp_ld_u32(v0 + 0x10) == 2 && pp_ld_u8(v0 + 0x1A) == 0 && pp_ld_s8(v0 + 0x19) == 0 &&
-            pp_call_i(0x800987E8u, "i", "entity_state_check", 1, pp_ai(pp_ld_u32(v0 + 0x3C))) == 0) {
+            pp_call_i(0x800987E8u, "i", "voice_is_active", 1, pp_ai(pp_ld_u32(v0 + 0x3C))) == 0) {
             pp_call_v(0x80095800u, "i", "audio_effect_setup", 1, pp_ai(s0));     /* s0 = v0 */
             s4 = next;
             continue;
@@ -47,7 +47,7 @@ void pp_engine_sound_sync(void)
                 pp_st_f32(d + 0, pp_ld_f32(s4 + 0xC) - pp_ld_f32(s0 + 0xC));
                 pp_st_f32(d + 4, pp_ld_f32(s4 + 0x10) - pp_ld_f32(s0 + 0x10));
                 pp_st_f32(d + 8, pp_ld_f32(s4 + 0x14) - pp_ld_f32(s0 + 0x14));
-                dist = pp_call_f(0x80098A54u, "i", "func_80098A54", 1, pp_ai(d));
+                dist = pp_call_f(0x80098A54u, "i", "vec3_normalize_safe", 1, pp_ai(d));
                 m0x = pp_ld_f32(s0 + 0x24); m0y = pp_ld_f32(s0 + 0x28); m0z = pp_ld_f32(s0 + 0x2C);
                 m1x = pp_ld_f32(s0 + 0x30); m1y = pp_ld_f32(s0 + 0x34); m1z = pp_ld_f32(s0 + 0x38);
                 cx = m1y * m0z - m0y * m1z;
@@ -88,12 +88,12 @@ void pp_engine_sound_sync(void)
             }
             if (f22 < -one) pan1 = -one; else pan1 = one < f22 ? one : f22;
             if (f24 < -one) pan2 = -one; else pan2 = one < f24 ? one : f24;
-            pp_call_v(0x80091CA4u, "iffff", "entity_transform_calc", 5, pp_ai(pp_ld_u32(s4 + 0x28)),
+            pp_call_v(0x80091CA4u, "iffff", "snd_params_set", 5, pp_ai(pp_ld_u32(s4 + 0x28)),
                       pp_af(gain), pp_af(pan1), pp_af(pan2), pp_af(f28));
         }
         s4 = next;
     }
-    pp_call_i(0x800075E0u, "iii", "func_800075E0", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
 }
 
 PPRet pp_thunk_engine_sound_sync(const PPArg *a)

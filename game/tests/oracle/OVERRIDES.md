@@ -39,10 +39,10 @@ every function that has it); an override is for one-off cases. An argument-
 capture problem (IPA register parameters) is fixed in
 `tools/port/data/argmaps.txt`, not with an override.
 
-Currently: one override, `func_800BDA24.c` (K&R `return;` on G_ENDDL: the ROM
+Currently: one override, `tex_dl_image_get.c` (K&R `return;` on G_ENDDL: the ROM
 returns the stale v0, which holds `op` — `move v0,t8` @0x800BDA4C, the 0xDF exit
 @0x800BDAA0 does not touch v0; re-read against the retail code 2026-11-08). The former
-`func_800D2C10.c` (`best = 0`) is gone: it invented a value; the ROM returns the
+`path_nearest_point.c` (`best = 0`) is gone: it invented a value; the ROM returns the
 uninitialised stack slot `lh v0,6(sp)` @0x800D2CC8, which port.py now models
 (tools/port/data/romslots.txt, docs/059 sec. 12).
 

@@ -57,6 +57,22 @@ for c in casts parens hexfloat stmtexpr macros rename; do
   elif cmp -s "$W/$c.a.o" "$W/$c.b.o"; then ok "$c: identical object"; else bad "$c: object differs"; fi
 done
 
+# chained renames (docs/132: __isnan / __isinf exchange names; a -> b -> c): one pass, simultaneous
+rw "$HERE/cases/swap.c" "$W/swap.out.c" --rename="$HERE/cases/swap.tsv" || bad "swap: tool failed"
+exp="$HERE/cases/swap.expected"
+if [ $UPDATE = 1 ]; then cp "$W/swap.out.c" "$exp"; fi
+if cmp -s "$W/swap.out.c" "$exp"; then ok "swap: golden output (exchange and chain in one pass)"; else bad "swap: golden output"; diff "$exp" "$W/swap.out.c" | head; fi
+cc_o "$HERE/cases/swap.c" "$W/swap.a.o" && cc_o "$W/swap.out.c" "$W/swap.b.o" || bad "swap: compile"
+# the body q+1 now carries the other name, and the chain a -> b -> c moved by one name, never twice
+if [ "$(nm "$W/swap.b.o" | grep -c ' T _pp_chain_c')" = 1 ] && ! nm "$W/swap.b.o" | grep -q ' T _pp_chain_a'; then
+  ok "swap: symbols renamed once (no double application)"; else bad "swap: symbols"; fi
+# a real collision is refused: the file is not rewritten and the report names the error
+rep="$W/collide.report.tsv"
+"$TOOL" --stdout --report="$rep" --resource-dir="$resource_dir" --sysroot="$sysroot" --extra-arg=-std=gnu11 \
+  --rename="$HERE/cases/collide.tsv" "$HERE/cases/collide.c" > "$W/collide.out.c" 2>/dev/null
+if grep -q 'collides with an existing declaration' "$rep" && cmp -s "$W/collide.out.c" "$HERE/cases/collide.c"; then
+  ok "negative: a rename onto an existing declaration is refused, file unchanged"; else bad "negative: collision not refused"; fi
+
 # negative control: a real change must be detected by the object comparison
 sed 's/pp_ld_s32(_t3) | (s32)(held)/pp_ld_s32(_t3) \& (s32)(held)/' "$HERE/cases/stmtexpr.c" > "$W/neg.c"
 cc_o "$W/neg.c" "$W/neg.o" && ! cmp -s "$W/neg.o" "$W/stmtexpr.a.o" && ok "negative control: a changed file differs" \

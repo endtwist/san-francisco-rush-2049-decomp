@@ -16,7 +16,7 @@ u32 pp_sound_bank_load(u32 name, u32 out, s8 lo, s8 hi)
     {
         s32 i;
         u32 found = 0;
-        pp_call_i(0x800A473Cu, "ii", "func_800A473C", 2, pp_ai(_fp + 0), pp_ai(name));
+        pp_call_i(0x800A473Cu, "ii", "strcpy", 2, pp_ai(_fp + 0), pp_ai(name));
         if (lo < 0)
             {
                 lo = 0;
@@ -31,7 +31,7 @@ u32 pp_sound_bank_load(u32 name, u32 out, s8 lo, s8 hi)
                     {
                         continue;
                     }
-                found = pp_call_i(0x80092C58u, "iiiii", "entity_name_copy", 5, pp_ai(_fp + 0), pp_ai(pp_ld_u32(0x80138670u + (u32)i * 8u + 0 /*.base*/)), pp_ai(pp_ld_u32(0x80138670u + (u32)i * 8u + 4 /*.count*/)), pp_ai(24), pp_ai(0x8009508Cu));
+                found = pp_call_i(0x80092C58u, "iiiii", "bsearch", 5, pp_ai(_fp + 0), pp_ai(pp_ld_u32(0x80138670u + (u32)i * 8u + 0 /*.base*/)), pp_ai(pp_ld_u32(0x80138670u + (u32)i * 8u + 4 /*.count*/)), pp_ai(24), pp_ai(0x8009508Cu));
                 if (found != 0)
                     {
                         break;

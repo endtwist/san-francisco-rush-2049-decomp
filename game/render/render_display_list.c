@@ -7,11 +7,11 @@
  * Hand fixes go in game/render/render_display_list.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_func_80099B30(u32 gfxp, u32 tex);
+static void pp_tex_tlut_load(u32 gfxp, u32 tex);
 void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes);
 
-static /* func_80099B30 @ 0x80099B30: mechanically ported by port.py */
-void pp_func_80099B30(u32 gfxp, u32 tex)
+static /* tex_tlut_load @ 0x80099B30: mechanically ported by port.py */
+void pp_tex_tlut_load(u32 gfxp, u32 tex)
 {
     {
         u32 gfx = pp_ld_u32(gfxp);
@@ -89,13 +89,13 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
             {
                 if (rect != 0)
                     {
-                        masks = (u16)((s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(pp_ld_u16(rect + 0 /*.x0*/) - pp_ld_u16(rect + 4 /*.x1*/)))) - 5);
-                        maskt = (u16)((s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(pp_ld_u16(rect + 2 /*.y0*/) - pp_ld_u16(rect + 6 /*.y1*/)))) - 5);
+                        masks = (u16)((s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(pp_ld_u16(rect + 0 /*.x0*/) - pp_ld_u16(rect + 4 /*.x1*/)))) - 5);
+                        maskt = (u16)((s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(pp_ld_u16(rect + 2 /*.y0*/) - pp_ld_u16(rect + 6 /*.y1*/)))) - 5);
                     }
                 else
                     {
-                        masks = (u16)(s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 16 /*.width*/)));
-                        maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 18 /*.height*/)));
+                        masks = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 16 /*.width*/)));
+                        maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 18 /*.height*/)));
                     }
                 if (pp_ld_u32(tex + 28 /*.flags*/) & 65536)
                     {
@@ -1070,7 +1070,7 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
                 }
         if (pp_ld_s16(tex + 22 /*.palette*/) >= 0 && !(pp_ld_u32(tex + 28 /*.flags*/) & 536870912) && palettes != 0)
             {
-                pp_func_80099B30(_fp + 0, palettes + (u32)pp_ld_s16(tex + 22 /*.palette*/) * 24u);
+                pp_tex_tlut_load(_fp + 0, palettes + (u32)pp_ld_s16(tex + 22 /*.palette*/) * 24u);
             }
         pp_st_u32(gp, pp_ld_u32(_fp + 0));
     }

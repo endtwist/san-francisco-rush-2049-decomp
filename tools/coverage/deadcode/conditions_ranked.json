@@ -489,7 +489,7 @@
   "n": 3
  },
  {
-  "cond_id": "func_800C813C: selected through function pointer held by func_800C813C",
+  "cond_id": "pak_note_scan: selected through function pointer held by pak_note_scan",
   "functions": [
    "game:0x800949D4",
    "game:0x80094A54",
@@ -508,7 +508,7 @@
   "n": 3
  },
  {
-  "cond_id": "track_process_main: NOT(u32 sp+0x110 != u8 u32 u32 (t6 + t7)+0x8+0x0+0x11) @0x800A3078",
+  "cond_id": "pak_note_open: NOT(u32 sp+0x110 != u8 u32 u32 (t6 + t7)+0x8+0x0+0x11) @0x800A3078",
   "functions": [
    "game:0x800A2680",
    "static:0x8000A700",
@@ -659,7 +659,7 @@
   "n": 2
  },
  {
-  "cond_id": "car_shadow_render: selected through table entry held by car_shadow_render",
+  "cond_id": "audio_init: selected through table entry held by audio_init",
   "functions": [
    "game:0x8010FC70",
    "game:0x8010FCC0"
@@ -681,7 +681,7 @@
   "n": 2
  },
  {
-  "cond_id": "func_8039842C: switch on u32 u32 sp+0x74+0x0 (cases < 7): case 4 of jump table 0x803B94EC",
+  "cond_id": "fe_players_screen: switch on u32 u32 sp+0x74+0x0 (cases < 7): case 4 of jump table 0x803B94EC",
   "functions": [
    "game:0x800CD058",
    "ovl1:0x80395E8C"
@@ -732,7 +732,7 @@
   "n": 2
  },
  {
-  "cond_id": "func_8009F058: NOT(u32 s0+0x8 == 0) @0x8009F408",
+  "cond_id": "render_view: NOT(u32 s0+0x8 == 0) @0x8009F408",
   "functions": [
    "static:0x80008A60",
    "static:0x80008BB4"
@@ -766,7 +766,7 @@
   "n": 2
  },
  {
-  "cond_id": "track_process_main: selected through function pointer held by track_process_main",
+  "cond_id": "pak_note_open: selected through function pointer held by pak_note_open",
   "functions": [
    "game:0x8008A6A4"
   ],
@@ -782,7 +782,7 @@
   "n": 1
  },
  {
-  "cond_id": "entity_render_mode: selected through function pointer held by entity_render_mode",
+  "cond_id": "res_models_mirror_apply: selected through function pointer held by res_models_mirror_apply",
   "functions": [
    "game:0x8008AD6C"
   ],
@@ -862,7 +862,7 @@
   "n": 1
  },
  {
-  "cond_id": "entity_render_mode: NOT(u32 u32 (t9 + t6)+0x0+0x20 == 0) @0x80096670",
+  "cond_id": "res_models_mirror_apply: NOT(u32 u32 (t9 + t6)+0x0+0x20 == 0) @0x80096670",
   "functions": [
    "game:0x800963E8"
   ],
@@ -878,7 +878,7 @@
   "n": 1
  },
  {
-  "cond_id": "func_80096CA8: (t0 == 0) @0x80096D58",
+  "cond_id": "res_slot_fixup: (t0 == 0) @0x80096D58",
   "functions": [
    "game:0x80096BBC"
   ],
@@ -894,7 +894,7 @@
   "n": 1
  },
  {
-  "cond_id": "func_800C813C: (draw_ui_element() != 0) @0x800C83B0 AND/OR (draw_ui_element() == 0) @0x800C839C",
+  "cond_id": "pak_note_scan: (pak_block_verify() != 0) @0x800C83B0 AND/OR (pak_block_verify() == 0) @0x800C839C",
   "functions": [
    "game:0x800A25C0"
   ],
@@ -910,7 +910,7 @@
   "n": 1
  },
  {
-  "cond_id": "func_800C813C: NOT(u32 u32 u32 0x80152028[HEAD]+0x0+0x0 != 0) @0x800C8308 AND/OR (u32 0x80152028[HEAD] == 0) @0x800",
+  "cond_id": "pak_note_scan: NOT(u32 u32 u32 0x80152028[HEAD]+0x0+0x0 != 0) @0x800C8308 AND/OR (u32 0x80152028[HEAD] == 0) @0x800",
   "functions": [
    "game:0x800A2990"
   ],
@@ -990,7 +990,7 @@
   "n": 1
  },
  {
-  "cond_id": "car_crash_response: NOT(u32 sp+0xB4 == 0) @0x800A9AF4",
+  "cond_id": "_tr_flush_block: NOT(u32 sp+0xB4 == 0) @0x800A9AF4",
   "functions": [
    "game:0x800A8D9C"
   ],
@@ -1038,7 +1038,7 @@
   "n": 1
  },
  {
-  "cond_id": "physics_sym: NOT((s8 ((t9 << 4) + 0x80156CF0[gPlayerStatusArray])+0x0 < 1) == s8 0x8011AD6C) @0x800B9000",
+  "cond_id": "video_options_screen: NOT((s8 ((t9 << 4) + 0x80156CF0[gPlayerStatusArray])+0x0 < 1) == s8 0x8011AD6C) @0x800B9000",
   "functions": [
    "game:0x800B574C"
   ],
@@ -1102,7 +1102,7 @@
   "n": 1
  },
  {
-  "cond_id": "func_800C813C: (u32 u32 s2+0x0+0x48 != 0) @0x800C832C",
+  "cond_id": "pak_note_scan: (u32 u32 s2+0x0+0x48 != 0) @0x800C832C",
   "functions": [
    "game:0x800C7110"
   ],
@@ -1134,7 +1134,7 @@
   "n": 1
  },
  {
-  "cond_id": "func_800CCEFC: (u32 u32 u32 u32 sp+0x54+0x8+0x0+0x48 != 0) @0x800CCF74",
+  "cond_id": "profile_load: (u32 u32 u32 u32 sp+0x54+0x8+0x0+0x48 != 0) @0x800CCF74",
   "functions": [
    "game:0x800C7818"
   ],
@@ -1150,7 +1150,7 @@
   "n": 1
  },
  {
-  "cond_id": "func_800C813C: NOT(func_800950AC() != 0) @0x800C82B0",
+  "cond_id": "pak_note_scan: NOT(strncmp() != 0) @0x800C82B0",
   "functions": [
    "game:0x800C7EC8"
   ],
@@ -1214,7 +1214,7 @@
   "n": 1
  },
  {
-  "cond_id": "func_800CCEFC: (draw_speedometer() != 0) @0x800CCFA8 AND/OR (draw_speedometer() == 0) @0x800CCF94",
+  "cond_id": "profile_load: (pak_note_check_repair() != 0) @0x800CCFA8 AND/OR (pak_note_check_repair() == 0) @0x800CCF94",
   "functions": [
    "game:0x800CCE5C"
   ],
@@ -1262,7 +1262,7 @@
   "n": 1
  },
  {
-  "cond_id": "render_viewport_init: NOT(func_80390F60() != 5) @0x800FAA30",
+  "cond_id": "race_frame_update: NOT(func_80390F60() != 5) @0x800FAA30",
   "functions": [
    "game:0x800D169C"
   ],
@@ -1278,7 +1278,7 @@
   "n": 1
  },
  {
-  "cond_id": "func_800D7634: NOT((s8 ((t6 << 4) + 0x80156CF0[gPlayerStatusArray])+0x0 < 1) == s8 0x8011064C) @0x800D7C48",
+  "cond_id": "audio_options_input: NOT((s8 ((t6 << 4) + 0x80156CF0[gPlayerStatusArray])+0x0 < 1) == s8 0x8011064C) @0x800D7C48",
   "functions": [
    "game:0x800D67C0"
   ],
@@ -1294,7 +1294,7 @@
   "n": 1
  },
  {
-  "cond_id": "func_800D91A0: (func_800D8078() == 0) @0x800D9C54 AND/OR (10 != s16 s0+0x0) @0x800D9BE0",
+  "cond_id": "func_800D91A0: (ctrl_map_entry_valid() == 0) @0x800D9C54 AND/OR (10 != s16 s0+0x0) @0x800D9BE0",
   "functions": [
    "game:0x800D8078"
   ],
@@ -1374,7 +1374,7 @@
   "n": 1
  },
  {
-  "cond_id": "replay_save_prompt: ((u32 0x801174B4[gstate] & (0x7C030000 | 0xFFFE)) == 0) @0x800DADC8",
+  "cond_id": "options_menu_setup: ((u32 0x801174B4[gstate] & (0x7C030000 | 0xFFFE)) == 0) @0x800DADC8",
   "functions": [
    "game:0x800DA174"
   ],
@@ -1390,7 +1390,7 @@
   "n": 1
  },
  {
-  "cond_id": "func_800EB028: switch on u8 a0@entry+0x35D (cases < 11): case 9 of jump table 0x8012451C",
+  "cond_id": "setcamview: switch on u8 a0@entry+0x35D (cases < 11): case 9 of jump table 0x8012451C",
   "functions": [
    "game:0x800E8F10"
   ],
@@ -1422,7 +1422,7 @@
   "n": 1
  },
  {
-  "cond_id": "func_8039C140: (func_800F7564() == 0) @0x8039C6D4 AND/OR NOT(u32 s5+0x0 != 2) @0x8039C648",
+  "cond_id": "func_8039C140: (unl_any_circuit() == 0) @0x8039C6D4 AND/OR NOT(u32 s5+0x0 != 2) @0x8039C648",
   "functions": [
    "game:0x800F7564"
   ],
@@ -1438,7 +1438,7 @@
   "n": 1
  },
  {
-  "cond_id": "random_float: NOT(s8 t0+0x640 == 0) @0x800FDB0C",
+  "cond_id": "car_object_collide: NOT(s8 t0+0x640 == 0) @0x800FDB0C",
   "functions": [
    "game:0x800FD8DC"
   ],
@@ -1726,7 +1726,7 @@
   "n": 1
  },
  {
-  "cond_id": "track_render_process: NOT(osPfsInitPak() == 0) @0x800A3B8C",
+  "cond_id": "pak_poll: NOT(osPfsInitPak() == 0) @0x800A3B8C",
   "functions": [
    "static:0x8000A2F0"
   ],
@@ -1758,7 +1758,7 @@
   "n": 1
  },
  {
-  "cond_id": "dll_update: NOT((u32 sp+0x1C <u u32 u32 (sp + -40)+0x24+0x14) == 0) @0x8000C1B8 AND/OR ((0 <u u32 u32 (sp + -40)",
+  "cond_id": "__osTimerInterrupt: NOT((u32 sp+0x1C <u u32 u32 (sp + -40)+0x24+0x14) == 0) @0x8000C1B8 AND/OR ((0 <u u32 u32 (sp + -40)",
   "functions": [
    "static:0x8000C294"
   ],
@@ -1774,7 +1774,7 @@
   "n": 1
  },
  {
-  "cond_id": "dll_update: NOT(u32 u32 sp+0x24+0xC == 0) @0x8000C264 AND/OR (u32 u32 sp+0x24+0x8 != 0) @0x8000C25C",
+  "cond_id": "__osTimerInterrupt: NOT(u32 u32 sp+0x24+0xC == 0) @0x8000C264 AND/OR (u32 u32 sp+0x24+0x8 != 0) @0x8000C25C",
   "functions": [
    "static:0x8000C308"
   ],
@@ -1806,7 +1806,7 @@
   "n": 1
  },
  {
-  "cond_id": "__osContBuildPacket: NOT((osGetTime() <u (0x01650000 | 0xA0BC)) == 0) @0x800094A0",
+  "cond_id": "osContInit: NOT((osGetTime() <u (0x01650000 | 0xA0BC)) == 0) @0x800094A0",
   "functions": [
    "static:0x8000E3D0"
   ],
@@ -1854,7 +1854,7 @@
   "n": 1
  },
  {
-  "cond_id": "osPfsChecker: NOT(osPfsReadWriteFile_pages() != 2) @0x8000B420",
+  "cond_id": "osPfsChecker: NOT(__osCheckId() != 2) @0x8000B420",
   "functions": [
    "static:0x8000F124"
   ],

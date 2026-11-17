@@ -23,19 +23,19 @@ s32 pp_stat_race_start(u32 code)
         u32 dst;
         obj = pp_ld_u32(pp_ld_u32(0x8014A118u + (u32)(pp_ld_u8(0x801543D4u) * 76) * 1u + 72 * 1u));
         session = pp_ld_u32(pp_ld_u32(obj + 44 * 1u)) + 1780 * 1u;
-        (s32)pp_call_i(0x800DC628u, "ii", "func_800DC628", 2, pp_ai(86), pp_ai(14));
+        (s32)pp_call_i(0x800DC628u, "ii", "code_bits_begin", 2, pp_ai(86), pp_ai(14));
         if ((s32)pp_call_i(0x800DC248u, "i", "championship_standings", 1, pp_ai(code)) == 0)
             {
                 return 0;
             }
-        (s32)pp_call_i(0x800DC57Cu, "ii", "func_800DC57C", 2, pp_ai(_fp + 0), pp_ai(3));
-        (s32)pp_call_i(0x800DC57Cu, "ii", "func_800DC57C", 2, pp_ai(_fp + 4), pp_ai(1));
-        (s32)pp_call_i(0x800DC57Cu, "ii", "func_800DC57C", 2, pp_ai(_fp + 8), pp_ai(5));
-        (s32)pp_call_i(0x800DC57Cu, "ii", "func_800DC57C", 2, pp_ai(_fp + 12), pp_ai(20));
-        (s32)pp_call_i(0x800DC57Cu, "ii", "func_800DC57C", 2, pp_ai(_fp + 16), pp_ai(3));
+        (s32)pp_call_i(0x800DC57Cu, "ii", "code_bits_read", 2, pp_ai(_fp + 0), pp_ai(3));
+        (s32)pp_call_i(0x800DC57Cu, "ii", "code_bits_read", 2, pp_ai(_fp + 4), pp_ai(1));
+        (s32)pp_call_i(0x800DC57Cu, "ii", "code_bits_read", 2, pp_ai(_fp + 8), pp_ai(5));
+        (s32)pp_call_i(0x800DC57Cu, "ii", "code_bits_read", 2, pp_ai(_fp + 12), pp_ai(20));
+        (s32)pp_call_i(0x800DC57Cu, "ii", "code_bits_read", 2, pp_ai(_fp + 16), pp_ai(3));
         for (i = 0; i < 6; i++)
             {
-                (s32)pp_call_i(0x800DC57Cu, "ii", "func_800DC57C", 2, pp_ai(_fp + 20 + (u32)i * 4u), pp_ai(9));
+                (s32)pp_call_i(0x800DC57Cu, "ii", "code_bits_read", 2, pp_ai(_fp + 20 + (u32)i * 4u), pp_ai(9));
             }
         if (pp_ld_u32(_fp + 8) == 0 || pp_ld_u32(_fp + 8) >= pp_ld_u32(0x80111784u + pp_ld_u32(_fp + 0) * 4u) * 4)
             {
@@ -76,7 +76,7 @@ s32 pp_stat_race_start(u32 code)
             {
                 return 0;
             }
-        pp_call_v(0x800FDF88u, "i", "func_800FDF88", 1, pp_ai(pp_ld_u32(_fp + 0)));
+        pp_call_v(0x800FDF88u, "i", "race_record_begin", 1, pp_ai(pp_ld_u32(_fp + 0)));
         pp_st_u8(session + 6 * 1u, 1);
         pp_st_u8(session + 5 * 1u, (u8)pp_ld_u32(_fp + 4));
         pp_st_u8(session + 9 * 1u, (u8)pp_ld_u32(_fp + 8));

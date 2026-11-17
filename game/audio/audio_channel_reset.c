@@ -35,7 +35,7 @@ s32 pp_audio_channel_reset(u32 spr)
         if (flag != pp_ld_s8(spr + 26 /*.unk1A*/))
             {
                 pp_st_s8(spr + 26 /*.unk1A*/, (s8)flag);
-                pp_call_v(0x80094EC8u, "i", "Input_ApplyPadConfig", 1, pp_ai(spr));
+                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(spr));
             }
         return 1;
     }

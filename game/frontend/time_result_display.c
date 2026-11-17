@@ -11,24 +11,24 @@ void pp_time_result_display(void)
     PP_FRAME(fp, 0x48);                   /* char buf[] at ROM sp+0x44 */
     u32 buf = fp, w, v;
     pp_call_v(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_v(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(13));
+    pp_call_v(0x800B4200u, "i", "text_font_set", 1, pp_ai(13));
     pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
     if (pp_ld_s8(0x80116DA8u) != 0) {
-        pp_call_v(0x800B4360u, "iiii", "fcvt_wrapper", 4, pp_ai(buf), pp_ai(0x80121004u),
+        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x80121004u),
                   pp_ai(pp_ld_u32(0x8015698Cu) + 1), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3A4)));
-        w = pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(buf), pp_ai((u32)-1));
+        w = pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(buf), pp_ai((u32)-1));
     } else {
-        w = pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2,
+        w = pp_call_i(0x800B3FA4u, "ii", "text_width", 2,
                       pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xC8)), pp_ai((u32)-1));
     }
     s32 half = (s32)w / 2;
     if (pp_ld_u32(0x80116DA4u) != 0) {
-        v = pp_call_i(0x800B3F50u, "", "object_bytes_sum_global", 0);
-        pp_call_v(0x800B39BCu, "iiiii", "crowd_cheer_play", 5, pp_ai(pp_ld_u32(0x80116DA4u)),
+        v = pp_call_i(0x800B3F50u, "", "text_line_height", 0);
+        pp_call_v(0x800B39BCu, "iiiii", "ui_box_move", 5, pp_ai(pp_ld_u32(0x80116DA4u)),
                   pp_ai((u32)(0x98 - half)), pp_ai(6), pp_ai((u32)(half + 0xA8)), pp_ai(v + 14));
     } else {
-        v = pp_call_i(0x800B3F50u, "", "object_bytes_sum_global", 0);
-        v = pp_call_i(0x800B3B4Cu, "iiiiiiii", "ambient_sound_set", 8, pp_ai((u32)(0x98 - half)), pp_ai(6),
+        v = pp_call_i(0x800B3F50u, "", "text_line_height", 0);
+        v = pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai((u32)(0x98 - half)), pp_ai(6),
                       pp_ai((u32)(half + 0xA8)), pp_ai(v + 14), pp_ai(0xB0), pp_ai(0), pp_ai(0), pp_ai(0));
         pp_st_u32(0x80116DA4u, v);
     }

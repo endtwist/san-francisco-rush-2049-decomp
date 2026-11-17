@@ -76,12 +76,12 @@ void bs_main_cmd(u32 sc)
     while ((s32)CI(0x80007270u, "iii", "osRecvMesg", 3, A(sc + 0x78), A(fp + 0x24), A(0)) != -1)
         CV(0x80000D6Cu, "ii", "scAppendList", 2, A(sc), A(pp_ld_u32(fp + 0x24)));
     if (pp_ld_u32(sc + 0x280) != 0 && pp_ld_u32(sc + 0x264) != 0 && pp_ld_u32(sc + 0x274) != 0) {
-        CV(0x80000F88u, "i", "scYield", 1, A(sc));
+        CV(0x80000F88u, "i", "__scYield", 1, A(sc));
         return;
     }
     s32 st = (pp_ld_u32(sc + 0x274) == 0) << 1 | (pp_ld_u32(sc + 0x278) == 0);
     pp_st_s32(fp + 0x20, st);
-    if ((s32)CI(0x80000FE8u, "iiii", "scSchedule", 4, A(sc), A(fp + 0x1C), A(fp + 0x18), A((u32)st)) != pp_ld_s32(fp + 0x20))
+    if ((s32)CI(0x80000FE8u, "iiii", "__scSchedule", 4, A(sc), A(fp + 0x1C), A(fp + 0x18), A((u32)st)) != pp_ld_s32(fp + 0x20))
         CV(0x80000E20u, "iii", "scExec", 3, A(sc), A(pp_ld_u32(fp + 0x1C)), A(pp_ld_u32(fp + 0x18)));
 }
 
@@ -111,7 +111,7 @@ static void schedule_tail(u32 sc, u32 fp, u32 o_sp, u32 o_dp, u32 o_av)
 {
     s32 st = (pp_ld_u32(sc + 0x274) == 0) << 1 | (pp_ld_u32(sc + 0x278) == 0);
     pp_st_s32(fp + o_av, st);
-    if ((s32)CI(0x80000FE8u, "iiii", "scSchedule", 4, A(sc), A(fp + o_sp), A(fp + o_dp), A((u32)st)) != pp_ld_s32(fp + o_av))
+    if ((s32)CI(0x80000FE8u, "iiii", "__scSchedule", 4, A(sc), A(fp + o_sp), A(fp + o_dp), A((u32)st)) != pp_ld_s32(fp + o_av))
         CV(0x80000E20u, "iii", "scExec", 3, A(sc), A(pp_ld_u32(fp + o_sp)), A(pp_ld_u32(fp + o_dp)));
 }
 
@@ -134,7 +134,7 @@ void bs_handle_rsp(u32 sc)
     } else {
         /* the ROM tests flags & 0x40 and type == 2 here; both paths continue alike */
         pp_st_u32(t + 4, pp_ld_u32(t + 4) & ~2u);
-        CI(0x80000C54u, "ii", "scTaskComplete", 2, A(sc), A(t));
+        CI(0x80000C54u, "ii", "__scTaskComplete", 2, A(sc), A(t));
     }
     schedule_tail(sc, fp, 0x20, 0x1C, 0x18);
 }
@@ -149,7 +149,7 @@ void bs_handle_rdp(u32 sc)
     pp_st_u32(fp + 0x24, t);
     pp_st_u32(sc + 0x278, 0);
     pp_st_u32(t + 4, pp_ld_u32(t + 4) & ~1u);
-    CI(0x80000C54u, "ii", "scTaskComplete", 2, A(sc), A(t));
+    CI(0x80000C54u, "ii", "__scTaskComplete", 2, A(sc), A(t));
     schedule_tail(sc, fp, 0x20, 0x1C, 0x18);
 }
 
@@ -298,7 +298,7 @@ s32 bs_schedule(u32 sc, u32 spp, u32 dpp, s32 av0)
     }
     pp_st_s32(fp + 0x24, av);
     if (av != av0) {
-        av = (s32)CI(0x80000FE8u, "iiii", "scSchedule", 4, A(sc), A(spp), A(dpp), A((u32)av));
+        av = (s32)CI(0x80000FE8u, "iiii", "__scSchedule", 4, A(sc), A(spp), A(dpp), A((u32)av));
         pp_st_s32(fp + 0x24, av);
     }
     return av;
@@ -318,7 +318,7 @@ void bs_main(u32 sc)
             u64 t = pp_call_l(0x800073B0u, "", "osGetTime", 0);
             pp_st_u64(G_RETRACETIME, t);
             CV(0x80000880u, "i", "scHandleRetrace", 1, A(sc));
-            CV(0x80000780u, "i", "scMainCmd", 1, A(sc));
+            CV(0x80000780u, "i", "sched_main_cmd", 1, A(sc));
             break;
         }
         case 1:                                    /* 0x29B SP done */
@@ -341,7 +341,7 @@ void bs_main(u32 sc)
             break;
         }
         case 4:                                    /* 0x29E SW1: run the command queue */
-            CV(0x80000780u, "i", "scMainCmd", 1, A(sc));
+            CV(0x80000780u, "i", "sched_main_cmd", 1, A(sc));
             break;
         }
     }

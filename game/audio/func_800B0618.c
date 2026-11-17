@@ -16,7 +16,7 @@ void pp_func_800B0618(void)
         u32 p;
         while ((p = pp_ld_u32(0x801391F0u)) != 0)
             {
-                pp_call_v(0x8009079Cu, "ii", "entity_transform_apply", 2, pp_ai(p), pp_ai(1));
+                pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(p), pp_ai(1));
             }
         pp_call_v(0x800B0580u, "", "func_800B0580", 0);
     }

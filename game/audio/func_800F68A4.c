@@ -7,12 +7,12 @@
  * Hand fixes go in game/audio/func_800F68A4.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_func_80096288(s32 a, s32 b, s32 c);
+static void pp_res_debug_hook(s32 a, s32 b, s32 c);
 static void pp_sound_update_channel(s32 force);
 void pp_func_800F68A4(u32 out);
 
-static /* func_80096288 @ 0x80096288: mechanically ported by port.py */
-void pp_func_80096288(s32 a, s32 b, s32 c)
+static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+void pp_res_debug_hook(s32 a, s32 b, s32 c)
 {
     {
         /* if (0) block dropped */
@@ -32,7 +32,7 @@ void pp_sound_update_channel(s32 force)
         u32 q;
         u32 r;
         s32 v;
-        pp_func_80096288(pp_ld_s32(0x80149780u), 0, 0);
+        pp_res_debug_hook(pp_ld_s32(0x80149780u), 0, 0);
         b = pp_ld_u32(pp_ld_u32(0x80156D44u + (u32)pp_ld_s32(0x80149780u) * 20u + 0 /*.hdr*/) + 0 /*.bank*/);
         if (force || b != pp_ld_u32(0x801497F0u))
             {

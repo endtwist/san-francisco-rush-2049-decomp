@@ -69,7 +69,7 @@ echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated)
 # + cases_designed.txt (tools/port2/musyx/designed.py): patch= perturbations of real dumps for
 # the MusyX engine paths no capture reaches (SoundMacro VM + command handlers, sample-cache
 # list); only the shared driver implements patch=. + cases_boot.txt / cases_boot_designed.txt:
-# the start-up path and the sound-command thread func_800992AC (inject=, docs/063 sec. 11)
+# the start-up path and the sound-command thread sound_cmd_thread (inject=, docs/063 sec. 11)
 # + test/cases_designed_audio12.txt (docs/086): designed boundary / poison variants of real
 #   dumps and entry captures for the surviving mutants and VACUOUS functions
 #   + test/cases_designed_audio12_cc.txt (tools/port2/musyx/designed_audio12.py): controller states

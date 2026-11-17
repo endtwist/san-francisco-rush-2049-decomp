@@ -7,14 +7,14 @@
  */
 #include "pp_rt.h"
 
-static void pp_func_8001729C(u32 state);
-static void pp_func_8001734C(u32 context);
-static u32 pp_func_80017644(u32 identifier);
-static void pp_func_80018C2C(u32 identifier);
+static void pp_seq_notes_release(u32 state);
+static void pp_seq_notes_kill(u32 context);
+static u32 pp_seqGetPrivateId(u32 identifier);
+static void pp_seqPause(u32 identifier);
 void pp_func_80018D00(u32 identifier);
 
-static /* func_8001729C @ 0x8001729C: mechanically ported by port.py */
-void pp_func_8001729C(u32 state)
+static /* seq_notes_release @ 0x8001729C: mechanically ported by port.py */
+void pp_seq_notes_release(u32 state)
 {
     {
         u32 node;
@@ -51,28 +51,28 @@ void pp_func_8001729C(u32 state)
     }
 }
 
-static /* func_8001734C @ 0x8001734C: mechanically ported by port.py */
-void pp_func_8001734C(u32 context)
+static /* seq_notes_kill @ 0x8001734C: mechanically ported by port.py */
+void pp_seq_notes_kill(u32 context)
 {
     {
         u32 entry;
         entry = pp_ld_u32(context + 3960 /*SequenceContext.active*/);
         while (entry != 0)
             {
-                (s32)pp_call_i(0x8001FA18u, "i", "func_8001FA18", 1, pp_ai(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/)));
+                (s32)pp_call_i(0x8001FA18u, "i", "voiceKillSound", 1, pp_ai(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/)));
                 entry = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
             }
         entry = pp_ld_u32(context + 3964 /*SequenceContext.pending*/);
         while (entry != 0)
             {
-                (s32)pp_call_i(0x8001FA18u, "i", "func_8001FA18", 1, pp_ai(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/)));
+                (s32)pp_call_i(0x8001FA18u, "i", "voiceKillSound", 1, pp_ai(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/)));
                 entry = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
             }
     }
 }
 
-static /* func_80017644 @ 0x80017644: mechanically ported by port.py */
-u32 pp_func_80017644(u32 identifier)
+static /* seqGetPrivateId @ 0x80017644: mechanically ported by port.py */
+u32 pp_seqGetPrivateId(u32 identifier)
 {
     {
         s32 i;
@@ -87,11 +87,11 @@ u32 pp_func_80017644(u32 identifier)
     }
 }
 
-static /* func_80018C2C @ 0x80018C2C: mechanically ported by port.py */
-void pp_func_80018C2C(u32 identifier)
+static /* seqPause @ 0x80018C2C: mechanically ported by port.py */
+void pp_seqPause(u32 identifier)
 {
     {
-        identifier = pp_func_80017644(identifier);
+        identifier = pp_seqGetPrivateId(identifier);
         if (identifier != 4294967295u)
             {
                 if ((identifier & 2147483648u) == 0)
@@ -99,8 +99,8 @@ void pp_func_80018C2C(u32 identifier)
                         if (pp_ld_u8(0x80043EB8u + identifier * 4088u + 4032 /*SequenceContext.activeFC0*/) && !pp_ld_u8(0x80043EB8u + identifier * 4088u + 4033 /*SequenceContext.inactiveFC1*/))
                             {
                                 pp_st_u8(0x80043EB8u + identifier * 4088u + 4032 /*SequenceContext.activeFC0*/, 0);
-                                pp_func_8001734C(0x80043EB8u + identifier * 4088u);
-                                pp_func_8001729C(0x80043EB8u + identifier * 4088u);
+                                pp_seq_notes_kill(0x80043EB8u + identifier * 4088u);
+                                pp_seq_notes_release(0x80043EB8u + identifier * 4088u);
                             }
                     }
                 else
@@ -121,9 +121,9 @@ void pp_func_80018D00(u32 identifier)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
-                pp_func_80018C2C(identifier);
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+                pp_seqPause(identifier);
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
             }
     }
 }

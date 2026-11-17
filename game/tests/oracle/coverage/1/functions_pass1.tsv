@@ -1,69 +1,69 @@
 name	addr	size	rom_refs	evidence	diff_suite	diff_real_new	diff_perturbed	diff_synthetic	lines_before	lines_after	branch_edges_before	branch_edges_after	mutants_killed	kill_rate	mutation_note	weak	weak_reason	survivors(first 4)
-func_8008A644	0x8008A644	96	called	synthetic	0	0	0	1	0/9	9/9	0/4	2/4	5/8	62%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 21: ' << ' -> ' >> ' | line 24: ' + ' -> ' - ' | line 17: 'pp_ld_s16(' -> 'pp_ld_u16('
-func_8008A6A4	0x8008A6A4	44	address-taken	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	1/5	20%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 1/5	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' * ' -> ' + ' | line 16: ' * ' -> ' + ' | line 16: ' + ' -> ' - '
+ui_prim_depth_set	0x8008A644	96	called	synthetic	0	0	0	1	0/9	9/9	0/4	2/4	5/8	62%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 21: ' << ' -> ' >> ' | line 24: ' + ' -> ' - ' | line 17: 'pp_ld_s16(' -> 'pp_ld_u16('
+pak_is_disabled	0x8008A6A4	44	address-taken	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	1/5	20%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 1/5	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' * ' -> ' + ' | line 16: ' * ' -> ' + ' | line 16: ' + ' -> ' - '
 func_8008A6FC	0x8008A6FC	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_8008A774	0x8008A774	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-task_complete_signal	0x8008AC74	144	address-taken	none	0	0	0	0	0/7	0/7	0/2	0/2	0/0	n/a	no case lines	WEAK	not executed; lines 0/7; branch edges 0/2	
-func_8008AD04	0x8008AD04	68	called	real	54	0	0	0	9/9	9/9	6/8	6/8	4/8	50%		WEAK	kill 4/8	line 28: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 22: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 26: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 26: ' != ' -> ' == '
+dma_thread_main	0x8008AC74	144	address-taken	none	0	0	0	0	0/7	0/7	0/2	0/2	0/0	n/a	no case lines	WEAK	not executed; lines 0/7; branch edges 0/2	
+strcmp	0x8008AD04	68	called	real	54	0	0	0	9/9	9/9	6/8	6/8	4/8	50%		WEAK	kill 4/8	line 28: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 22: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 26: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 26: ' != ' -> ' == '
 func_8008AE10	0x8008AE10	28	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	2/4	50%		WEAK	synthetic args only (dead code: no ROM reference); kill 2/4	line 16: ' + ' -> ' - ' | line 16: 'pp_ld_s16(' -> 'pp_ld_u16('
 func_8008AE2C	0x8008AE2C	28	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	4/5	80%		WEAK	synthetic args only (dead code: no ROM reference)	line 16: 'pp_ld_s16(' -> 'pp_ld_u16('
 func_8008AE48	0x8008AE48	28	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	3/3	100%		WEAK	synthetic args only (dead code: no ROM reference)	
 func_8008AE64	0x8008AE64	40	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	3/3	100%		WEAK	synthetic args only (dead code: no ROM reference)	
 func_8008B2B4	0x8008B2B4	48	no-ref-found	synthetic	0	0	0	1	0/2	2/2	0/0	0/0	5/5	100%		WEAK	synthetic args only (dead code: no ROM reference)	
-func_8008B2E4	0x8008B2E4	72	called	real	32	0	0	0	3/3	3/3	0/0	0/0	3/3	100%				
-func_8008B32C	0x8008B32C	116	called	real	55	0	0	0	5/5	5/5	4/4	4/4	8/8	100%				
-func_8008B3A0	0x8008B3A0	40	called	real	8	0	0	0	1/1	1/1	0/0	0/0	3/3	100%				
+rand_float_max	0x8008B2E4	72	called	real	32	0	0	0	3/3	3/3	0/0	0/0	3/3	100%				
+mat3_scale	0x8008B32C	116	called	real	55	0	0	0	5/5	5/5	4/4	4/4	8/8	100%				
+scene_node_matrix_get	0x8008B3A0	40	called	real	8	0	0	0	1/1	1/1	0/0	0/0	3/3	100%				
 func_8008B3F4	0x8008B3F4	48	no-ref-found	synthetic	0	0	0	1	0/3	3/3	0/2	1/2	2/4	50%		WEAK	synthetic args only (dead code: no ROM reference); kill 2/4	line 16: ' < ' -> ' <= ' | line 16: '0x1.a36e2e0000000p-14f' -> '(0x1.a36e2e0000000p-14f * 1.0001f)'
 func_8008B640	0x8008B640	92	called	real	0	1	0	0	0/9	9/9	0/0	0/0	8/8	100%				
-func_8008BEA4	0x8008BEA4	464	address-taken	real	16	1	0	2	18/52	32/52	5/24	14/24	4/8	50%		WEAK	lines 32/52; kill 4/8	line 44: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 20: ' + ' -> ' - ' | line 79: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 19: 'pp_ld_s16(' -> 'pp_ld_u16('
-func_8008C074	0x8008C074	1232	called	real	16	5	0	2	11/112	70/112	5/72	45/72	7/8	88%		WEAK	lines 70/112	line 22: ' + ' -> ' - '
+car_light_tex_select	0x8008BEA4	464	address-taken	real	16	1	0	2	18/52	32/52	5/24	14/24	4/8	50%		WEAK	lines 32/52; kill 4/8	line 44: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 20: ' + ' -> ' - ' | line 79: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 19: 'pp_ld_s16(' -> 'pp_ld_u16('
+poly_record_set	0x8008C074	1232	called	real	16	5	0	2	11/112	70/112	5/72	45/72	7/8	88%		WEAK	lines 70/112	line 22: ' + ' -> ' - '
 func_8008C544	0x8008C544	156	called	real	8	0	0	0	3/3	3/3	0/0	0/0	0/8	0%		WEAK	kill 0/8	line 17: ' * ' -> ' + ' | line 16: ' + ' -> ' - ' | line 16: ' * ' -> ' + ' | line 17: ' * ' -> ' + '
-func_8008C5E0	0x8008C5E0	160	called	real	16	0	0	0	9/9	9/9	0/0	0/0	2/8	25%		WEAK	kill 2/8	line 25: ' * ' -> ' + ' | line 25: ' + ' -> ' - ' | line 25: ' * ' -> ' + ' | line 25: ' + ' -> ' - '
-func_8008C680	0x8008C680	160	called	real	16	2	0	0	2/5	5/5	1/4	4/4	7/8	88%				line 33: ' < ' -> ' <= '
-func_8008C720	0x8008C720	72	called	real	17	0	0	0	2/3	2/3	1/2	1/2	0/1	0%		WEAK	lines 2/3	line 16: ' > ' -> ' >= '
-func_8008C768	0x8008C768	268	called	real	25	0	0	1	12/13	13/13	11/12	12/12	3/8	38%		WEAK	kill 3/8	line 16: ' + ' -> ' - ' | line 36: ' > ' -> ' >= ' | line 30: ' >= ' -> ' > ' | line 28: ' < ' -> ' <= '
+atanf_poly	0x8008C5E0	160	called	real	16	0	0	0	9/9	9/9	0/0	0/0	2/8	25%		WEAK	kill 2/8	line 25: ' * ' -> ' + ' | line 25: ' + ' -> ' - ' | line 25: ' * ' -> ' + ' | line 25: ' + ' -> ' - '
+atanf_pos	0x8008C680	160	called	real	16	2	0	0	2/5	5/5	1/4	4/4	7/8	88%				line 33: ' < ' -> ' <= '
+atanf	0x8008C720	72	called	real	17	0	0	0	2/3	2/3	1/2	1/2	0/1	0%		WEAK	lines 2/3	line 16: ' > ' -> ' >= '
+atan2f	0x8008C768	268	called	real	25	0	0	1	12/13	13/13	11/12	12/12	3/8	38%		WEAK	kill 3/8	line 16: ' + ' -> ' - ' | line 36: ' > ' -> ' >= ' | line 30: ' >= ' -> ' > ' | line 28: ' < ' -> ' <= '
 func_8008C874	0x8008C874	16	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	5/6	83%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 16: 'pp_ld_u16(' -> 'pp_ld_s16('
 func_8008D084	0x8008D084	20	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	3/4	75%		WEAK	synthetic args only (dead code: no ROM reference)	line 16: 'pp_ld_u16(' -> 'pp_ld_s16('
 func_8008D098	0x8008D098	24	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	1/4	25%		WEAK	synthetic args only (dead code: no ROM reference); kill 1/4	line 16: ' + ' -> ' - ' | line 16: ' + 2 /*Header.flags*/)' -> ' + 6 /*Header.flags*/)' | line 16: 'pp_ld_u16(' -> 'pp_ld_s16('
 func_8008D0B0	0x8008D0B0	16	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	3/6	50%		WEAK	synthetic args only (dead code: no ROM reference); kill 3/6	line 16: ' * ' -> ' + ' | line 16: ' * ' -> ' + ' | line 16: 'pp_ld_u16(' -> 'pp_ld_s16('
-func_8008D0C0	0x8008D0C0	96	called	real	64	8	0	0	7/8	8/8	5/6	6/6	7/8	88%				line 23: 'pp_ld_s16(' -> 'pp_ld_u16('
-func_8008D6FC	0x8008D6FC	104	called	real	21	0	0	0	13/13	13/13	3/4	3/4	8/8	100%				
-func_8008E06C	0x8008E06C	44	called	real	16	0	0	0	1/1	1/1	0/0	0/0	3/3	100%				
-func_8008E144	0x8008E144	88	called	real	16	0	0	0	10/10	10/10	4/4	4/4	6/8	75%				line 22: ' >= ' -> ' > ' | line 21: 'pp_ld_s16(' -> 'pp_ld_u16('
-func_8008E26C	0x8008E26C	300	called	real	16	1	0	0	32/34	33/34	8/12	10/12	7/8	88%				line 51: ' * ' -> ' + '
-func_8008E3C0	0x8008E3C0	72	called	real	16	3	0	0	5/13	13/13	1/6	5/6	8/8	100%				
-func_8008E408	0x8008E408	1544	called	synthetic	0	0	0	5	0/121	115/121	0/40	32/40	7/8	88%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 150: ' + ' -> ' - '
+poly_record_free	0x8008D0C0	96	called	real	64	8	0	0	7/8	8/8	5/6	6/6	7/8	88%				line 23: 'pp_ld_s16(' -> 'pp_ld_u16('
+scene_node_pose_set	0x8008D6FC	104	called	real	21	0	0	0	13/13	13/13	3/4	3/4	8/8	100%				
+scene_node_color_set	0x8008E06C	44	called	real	16	0	0	0	1/1	1/1	0/0	0/0	3/3	100%				
+scene_node_last_sibling	0x8008E144	88	called	real	16	0	0	0	10/10	10/10	4/4	4/4	6/8	75%				line 22: ' >= ' -> ' > ' | line 21: 'pp_ld_s16(' -> 'pp_ld_u16('
+scene_node_create	0x8008E26C	300	called	real	16	1	0	0	32/34	33/34	8/12	10/12	7/8	88%				line 51: ' * ' -> ' + '
+obj_pool_alloc	0x8008E3C0	72	called	real	16	3	0	0	5/13	13/13	1/6	5/6	8/8	100%				
+car_wheel_fx_spawn	0x8008E408	1544	called	synthetic	0	0	0	5	0/121	115/121	0/40	32/40	7/8	88%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 150: ' + ' -> ' - '
 func_8008FFB8	0x8008FFB8	24	no-ref-found	synthetic	0	0	0	1	0/2	2/2	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_8008FFD0	0x8008FFD0	92	called	real	22	0	0	0	16/16	16/16	5/6	5/6	7/8	88%				line 32: ' < ' -> ' <= '
-func_8009002C	0x8009002C	92	called	real	16	0	0	1	14/16	16/16	5/6	6/6	6/8	75%				line 32: ' < ' -> ' <= ' | line 30: '(s32)(1)' -> '(s32)(2)'
-func_80090284	0x80090284	132	called	real	16	0	0	1	15/16	16/16	3/4	4/4	6/8	75%				line 22: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 27: ' + 8 /*Node.field8*/)' -> ' + 12 /*Node.field8*/)'
-func_80090770	0x80090770	44	called	real	2	0	0	0	1/1	1/1	0/0	0/0	4/4	100%				
+scene_node_find_prev	0x8008FFD0	92	called	real	22	0	0	0	16/16	16/16	5/6	5/6	7/8	88%				line 32: ' < ' -> ' <= '
+scene_node_find_parent	0x8009002C	92	called	real	16	0	0	1	14/16	16/16	5/6	6/6	6/8	75%				line 32: ' < ' -> ' <= ' | line 30: '(s32)(1)' -> '(s32)(2)'
+effect_node_alloc	0x80090284	132	called	real	16	0	0	1	15/16	16/16	3/4	4/4	6/8	75%				line 22: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 27: ' + 8 /*Node.field8*/)' -> ' + 12 /*Node.field8*/)'
+scene_node_id_set	0x80090770	44	called	real	2	0	0	0	1/1	1/1	0/0	0/0	4/4	100%				
 func_80091AF0	0x80091AF0	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_80091AF8	0x80091AF8	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_80091BA8	0x80091BA8	84	called	real	16	1	0	1	3/5	5/5	2/4	4/4	6/8	75%				line 20: ' + 12 /*Entity.id*/)' -> ' + 16 /*Entity.id*/)' | line 24: ' + ' -> ' - '
+snd_handle_lookup	0x80091BA8	84	called	real	16	1	0	1	3/5	5/5	2/4	4/4	6/8	75%				line 20: ' + 12 /*Entity.id*/)' -> ' + 16 /*Entity.id*/)' | line 24: ' + ' -> ' - '
 func_80091BFC	0x80091BFC	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-client_sync	0x80091E5C	216	called	real	17	0	0	5	3/3	3/3	2/4	4/4	3/7	43%		WEAK	kill 3/7	line 87: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' | line 87: ' < ' -> ' <= ' | line 87: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' | line 87: ' > ' -> ' >= '
-func_80091FBC	0x80091FBC	352	called	real	16	9	0	3	20/61	39/61	5/32	16/32	5/8	62%		WEAK	lines 39/61	line 88: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 23: ' + ' -> ' - ' | line 92: ' + 0 /*List.indirect*/)' -> ' + 4 /*List.indirect*/)'
-func_8009211C	0x8009211C	348	called	real	16	1	0	2	19/53	27/53	6/32	13/32	5/8	62%		WEAK	lines 27/53; branch edges 13/32	line 31: ' + ' -> ' - ' | line 28: ' + ' -> ' - ' | line 30: ' + ' -> ' - '
-func_80092484	0x80092484	112	called	real	17	0	0	0	8/8	8/8	2/2	2/2	2/7	29%		WEAK	kill 2/7	line 20: ' * ' -> ' + ' | line 24: ' * ' -> ' + ' | line 24: ' + ' -> ' - ' | line 20: ' + ' -> ' - '
+snd_volume_set	0x80091E5C	216	called	real	17	0	0	5	3/3	3/3	2/4	4/4	3/7	43%		WEAK	kill 3/7	line 87: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' | line 87: ' < ' -> ' <= ' | line 87: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' | line 87: ' > ' -> ' >= '
+list_insert_before	0x80091FBC	352	called	real	16	9	0	3	20/61	39/61	5/32	16/32	5/8	62%		WEAK	lines 39/61	line 88: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 23: ' + ' -> ' - ' | line 92: ' + 0 /*List.indirect*/)' -> ' + 4 /*List.indirect*/)'
+list_remove	0x8009211C	348	called	real	16	1	0	2	19/53	27/53	6/32	13/32	5/8	62%		WEAK	lines 27/53; branch edges 13/32	line 31: ' + ' -> ' - ' | line 28: ' + ' -> ' - ' | line 30: ' + ' -> ' - '
+car_vis_flag_clear	0x80092484	112	called	real	17	0	0	0	8/8	8/8	2/2	2/2	2/7	29%		WEAK	kill 2/7	line 20: ' * ' -> ' + ' | line 24: ' * ' -> ' + ' | line 24: ' + ' -> ' - ' | line 20: ' + ' -> ' - '
 func_80092B80	0x80092B80	72	called	real	16	0	0	1	2/3	3/3	1/2	2/2	3/6	50%		WEAK	kill 3/6	line 20: ' + ' -> ' - ' | line 18: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 20: 'pp_ld_u16(' -> 'pp_ld_s16('
 func_80092BC8	0x80092BC8	44	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	4/4	100%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	
 func_80092BF4	0x80092BF4	100	no-ref-found	synthetic	0	0	0	1	0/9	9/9	0/0	0/0	2/8	25%		WEAK	synthetic args only (dead code: no ROM reference); kill 2/8	line 21: ' + ' -> ' - ' | line 20: ' + ' -> ' - ' | line 16: ' * ' -> ' + ' | line 20: ' + 20 /*PlayerRec.w14*/)' -> ' + 24 /*PlayerRec.w14*/)'
-entity_name_copy	0x80092C58	296	called	real	29	12	0	0	20/23	22/23	11/16	14/16	5/8	62%				line 46: ' < ' -> ' <= ' | line 21: ' || ' -> ' && ' | line 25: ' * ' -> ' + '
+bsearch	0x80092C58	296	called	real	29	12	0	0	20/23	22/23	11/16	14/16	5/8	62%				line 46: ' < ' -> ' <= ' | line 21: ' || ' -> ' && ' | line 25: ' * ' -> ' + '
 func_80092D80	0x80092D80	76	called	real	16	0	0	2	5/7	7/7	2/4	4/4	2/8	25%		WEAK	kill 2/8	line 26: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 18: ' == ' -> ' != ' | line 26: ' + ' -> ' - ' | line 18: ' * ' -> ' + '
-func_80092DCC	0x80092DCC	96	called	real	20	0	0	0	20/20	20/20	6/8	6/8	1/7	14%		WEAK	kill 1/7	line 32: ' == ' -> ' != ' | line 37: ' != ' -> ' == ' | line 31: ' * ' -> ' + ' | line 23: ' != ' -> ' == '
-func_80092FE0	0x80092FE0	188	called	real	16	0	0	0	19/19	19/19	0/0	0/0	7/8	88%				line 16: ' + ' -> ' - '
+strncpy	0x80092DCC	96	called	real	20	0	0	0	20/20	20/20	6/8	6/8	1/7	14%		WEAK	kill 1/7	line 32: ' == ' -> ' != ' | line 37: ' != ' -> ' == ' | line 31: ' * ' -> ' + ' | line 23: ' != ' -> ' == '
+car_parts_color_set	0x80092FE0	188	called	real	16	0	0	0	19/19	19/19	0/0	0/0	7/8	88%				line 16: ' + ' -> ' - '
 func_8009309C	0x8009309C	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800947F0	0x800947F0	152	called	real	16	0	0	0	12/12	12/12	2/2	2/2	6/8	75%				line 24: ' > ' -> ' >= ' | line 24: '0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)'
-func_80094FC4	0x80094FC4	36	called	real	5	0	0	0	1/1	1/1	0/0	0/0	1/4	25%		WEAK	kill 1/4	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' * ' -> ' + ' | line 16: ' + ' -> ' - '
+text_pulse_update	0x800947F0	152	called	real	16	0	0	0	12/12	12/12	2/2	2/2	6/8	75%				line 24: ' > ' -> ' >= ' | line 24: '0x1.0000000000000p-1f' -> '(0x1.0000000000000p-1f * 1.0001f)'
+pak_state_byte6_get	0x80094FC4	36	called	real	5	0	0	0	1/1	1/1	0/0	0/0	1/4	25%		WEAK	kill 1/4	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' * ' -> ' + ' | line 16: ' + ' -> ' - '
 func_800953B4	0x800953B4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800953BC	0x800953BC	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800953C4	0x800953C4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800954A0	0x800954A0	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800966D8	0x800966D8	92	called	synthetic	0	0	0	1	0/21	21/21	0/10	6/10	7/8	88%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 25: 'pp_ld_u16(' -> 'pp_ld_s16('
-func_80096B00	0x80096B00	92	called	synthetic	0	0	0	4	0/7	7/7	0/6	6/6	7/8	88%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 21: '(s32)(0)' -> '(s32)(1)'
-func_80096BBC	0x80096BBC	108	called	synthetic	0	0	0	1	0/24	24/24	0/6	4/6	7/8	88%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 26: ' + ' -> ' - '
-func_80096C28	0x80096C28	128	called	synthetic	0	0	0	1	0/12	9/12	0/6	3/6	6/8	75%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 21: ' + ' -> ' - ' | line 26: ' + ' -> ' - '
+res_chunk_find	0x80096B00	92	called	synthetic	0	0	0	4	0/7	7/7	0/6	6/6	7/8	88%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 21: '(s32)(0)' -> '(s32)(1)'
+res_chunks_rebase	0x80096BBC	108	called	synthetic	0	0	0	1	0/24	24/24	0/6	4/6	7/8	88%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 26: ' + ' -> ' - '
+res_chunks_init	0x80096C28	128	called	synthetic	0	0	0	1	0/12	9/12	0/6	3/6	6/8	75%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 21: ' + ' -> ' - ' | line 26: ' + ' -> ' - '
 func_8009715C	0x8009715C	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800972BC	0x800972BC	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_8009768C	0x8009768C	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
@@ -84,48 +84,48 @@ func_8009EBB8	0x8009EBB8	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/
 func_800A0F64	0x800A0F64	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A13C4	0x800A13C4	36	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	3/3	100%		WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A2D44	0x800A2D44	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800A3424	0x800A3424	228	called	synthetic	0	0	0	1	0/16	9/16	0/14	3/14	3/8	38%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 9/16; branch edges 3/14; kill 3/8	line 21: ' * ' -> ' + ' | line 21: ' + ' -> ' - ' | line 20: ' + ' -> ' - ' | line 21: ' + 17 /*Object.file*/)' -> ' + 21 /*Object.file*/)'
-func_800A3508	0x800A3508	16	called	real	5	0	0	0	1/1	1/1	0/0	0/0	2/3	67%				line 16: ' + 255)' -> ' + 259)'
-func_800A3518	0x800A3518	128	called	real	5	0	0	0	7/7	7/7	3/4	3/4	4/8	50%		WEAK	kill 4/8	line 21: ' * ' -> ' + ' | line 21: ' + ' -> ' - ' | line 21: ' + 140 /*.e*/)' -> ' + 144 /*.e*/)' | line 21: ' + 0 /*.v*/)' -> ' + 4 /*.v*/)'
+pak_file_active_set	0x800A3424	228	called	synthetic	0	0	0	1	0/16	9/16	0/14	3/14	3/8	38%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 9/16; branch edges 3/14; kill 3/8	line 21: ' * ' -> ' + ' | line 21: ' + ' -> ' - ' | line 20: ' + ' -> ' - ' | line 21: ' + 17 /*Object.file*/)' -> ' + 21 /*Object.file*/)'
+pak_bytes_to_pages	0x800A3508	16	called	real	5	0	0	0	1/1	1/1	0/0	0/0	2/3	67%				line 16: ' + 255)' -> ' + 259)'
+pak_free_notes_count	0x800A3518	128	called	real	5	0	0	0	7/7	7/7	3/4	3/4	4/8	50%		WEAK	kill 4/8	line 21: ' * ' -> ' + ' | line 21: ' + ' -> ' - ' | line 21: ' + 140 /*.e*/)' -> ' + 144 /*.e*/)' | line 21: ' + 0 /*.v*/)' -> ' + 4 /*.v*/)'
 func_800A3598	0x800A3598	36	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	4/4	100%		WEAK	synthetic args only (dead code: no ROM reference)	
-func_800A35BC	0x800A35BC	48	called	real	5	0	0	0	1/1	1/1	0/0	0/0	7/7	100%				
+pak_free_pages	0x800A35BC	48	called	real	5	0	0	0	1/1	1/1	0/0	0/0	7/7	100%				
 func_800A35EC	0x800A35EC	12	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800A35F8	0x800A35F8	36	called	real	5	0	0	0	1/1	1/1	0/0	0/0	2/5	40%		WEAK	kill 2/5	line 16: ' * ' -> ' + ' | line 16: ' * ' -> ' + ' | line 16: 'pp_ld_s8(' -> 'pp_ld_u8('
-func_800A361C	0x800A361C	36	called	real	0	1	0	0	0/1	1/1	0/0	0/0	1/4	25%		WEAK	kill 1/4	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' + ' -> ' - ' | line 16: ' * ' -> ' + '
+pak_state_byte5_get	0x800A35F8	36	called	real	5	0	0	0	1/1	1/1	0/0	0/0	2/5	40%		WEAK	kill 2/5	line 16: ' * ' -> ' + ' | line 16: ' * ' -> ' + ' | line 16: 'pp_ld_s8(' -> 'pp_ld_u8('
+pak_present_get	0x800A361C	36	called	real	0	1	0	0	0/1	1/1	0/0	0/0	1/4	25%		WEAK	kill 1/4	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' + ' -> ' - ' | line 16: ' * ' -> ' + '
 func_800A371C	0x800A371C	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800A43FC	0x800A43FC	212	called	real	6	0	0	1	5/10	7/10	5/12	8/12	2/8	25%		WEAK	kill 2/8	line 21: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 23: ' + 2 /*Pak772.inserted*/)' -> ' + 6 /*Pak772.inserted*/)' | line 23: ' + ' -> ' - ' | line 21: 'pp_ld_u8(' -> 'pp_ld_s8('
+pak_insert_poll	0x800A43FC	212	called	real	6	0	0	1	5/10	7/10	5/12	8/12	2/8	25%		WEAK	kill 2/8	line 21: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 23: ' + 2 /*Pak772.inserted*/)' -> ' + 6 /*Pak772.inserted*/)' | line 23: ' + ' -> ' - ' | line 21: 'pp_ld_u8(' -> 'pp_ld_s8('
 func_800A44D0	0x800A44D0	12	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A44DC	0x800A44DC	12	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800A464C	0x800A464C	128	called	real	52	8	0	1	15/19	18/19	8/14	11/14	4/8	50%		WEAK	kill 4/8	line 20: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 34: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 18: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 26: 'pp_ld_u8(' -> 'pp_ld_s8('
+strstr	0x800A464C	128	called	real	52	8	0	1	15/19	18/19	8/14	11/14	4/8	50%		WEAK	kill 4/8	line 20: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 34: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 18: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 26: 'pp_ld_u8(' -> 'pp_ld_s8('
 func_800A46CC	0x800A46CC	112	no-ref-found	synthetic	0	0	0	2	0/7	7/7	0/8	7/8	4/7	57%		WEAK	synthetic args only (dead code: no ROM reference); kill 4/7	line 19: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 21: ' == ' -> ' != ' | line 17: 'pp_ld_u8(' -> 'pp_ld_s8('
-func_800A473C	0x800A473C	52	called	real	16	0	0	0	3/3	3/3	2/2	2/2	0/2	0%				line 17: ' != ' -> ' == ' | line 17: 'pp_ld_u8(' -> 'pp_ld_s8('
-func_800A4770	0x800A4770	80	called	synthetic	0	0	0	2	0/5	5/5	0/4	4/4	2/4	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/4	line 17: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 21: 'pp_ld_u8(' -> 'pp_ld_s8('
-func_800A47C0	0x800A47C0	252	called	real	6	0	0	2	11/22	13/22	6/20	9/20	2/8	25%		WEAK	lines 13/22; branch edges 9/20; kill 2/8	line 38: ' & ' -> ' | ' | line 50: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 38: ' == ' -> ' != ' | line 18: ' < ' -> ' <= '
+strcpy	0x800A473C	52	called	real	16	0	0	0	3/3	3/3	2/2	2/2	0/2	0%				line 17: ' != ' -> ' == ' | line 17: 'pp_ld_u8(' -> 'pp_ld_s8('
+strcat	0x800A4770	80	called	synthetic	0	0	0	2	0/5	5/5	0/4	4/4	2/4	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/4	line 17: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 21: 'pp_ld_u8(' -> 'pp_ld_s8('
+memmove	0x800A47C0	252	called	real	6	0	0	2	11/22	13/22	6/20	9/20	2/8	25%		WEAK	lines 13/22; branch edges 9/20; kill 2/8	line 38: ' & ' -> ' | ' | line 50: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 38: ' == ' -> ' != ' | line 18: ' < ' -> ' <= '
 func_800A48BC	0x800A48BC	12	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A4B40	0x800A4B40	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A4CA8	0x800A4CA8	16	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800A4CB8	0x800A4CB8	408	called	synthetic	0	0	0	2	0/20	20/20	0/6	6/6	4/8	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 4/8	line 58: ' < ' -> ' <= ' | line 58: '(s32)(0)' -> '(s32)(1)' | line 55: ' + ' -> ' - ' | line 41: ' == ' -> ' != '
+voices_init	0x800A4CB8	408	called	synthetic	0	0	0	2	0/20	20/20	0/6	6/6	4/8	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 4/8	line 58: ' < ' -> ' <= ' | line 58: '(s32)(0)' -> '(s32)(1)' | line 55: ' + ' -> ' - ' | line 41: ' == ' -> ' != '
 func_800A4E50	0x800A4E50	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A5014	0x800A5014	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800A5488	0x800A5488	116	called	real	16	0	0	0	5/5	5/5	2/2	2/2	7/7	100%				
+hud_obj_pool_init	0x800A5488	116	called	real	16	0	0	0	5/5	5/5	2/2	2/2	7/7	100%				
 func_800A54FC	0x800A54FC	28	no-ref-found	synthetic	0	0	0	1	0/2	2/2	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A5518	0x800A5518	36	no-ref-found	synthetic	0	0	0	1	0/4	4/4	0/0	0/0	6/7	86%		WEAK	synthetic args only (dead code: no ROM reference)	line 18: ' + ' -> ' - '
 func_800A553C	0x800A553C	36	no-ref-found	synthetic	0	0	0	1	0/4	4/4	0/0	0/0	6/8	75%		WEAK	synthetic args only (dead code: no ROM reference)	line 18: ' * ' -> ' + ' | line 16: ' + ' -> ' - '
 func_800A5560	0x800A5560	28	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	2/2	100%		WEAK	synthetic args only (dead code: no ROM reference)	
-func_800A557C	0x800A557C	456	called	real	32	0	0	2	19/22	21/22	5/10	9/10	6/8	75%				line 26: ' >= ' -> ' > ' | line 33: ' < ' -> ' <= '
-func_800A5B3C	0x800A5B3C	116	called	real	16	0	0	0	10/10	10/10	0/0	0/0	1/1	100%				
+tanf	0x800A557C	456	called	real	32	0	0	2	19/22	21/22	5/10	9/10	6/8	75%				line 26: ' >= ' -> ' > ' | line 33: ' < ' -> ' <= '
+scene_reset	0x800A5B3C	116	called	real	16	0	0	0	10/10	10/10	0/0	0/0	1/1	100%				
 func_800A5BB0	0x800A5BB0	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A73FC	0x800A73FC	44	no-ref-found	synthetic	0	0	0	2	0/5	5/5	0/2	2/2	1/2	50%		WEAK	synthetic args only (dead code: no ROM reference)	line 17: 'pp_ld_u8(' -> 'pp_ld_s8('
-func_800A7428	0x800A7428	88	called	real	0	2	0	0	0/8	8/8	0/0	0/0	1/8	12%		WEAK	kill 1/8	line 22: ' * ' -> ' + ' | line 19: ' * ' -> ' + ' | line 20: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 21: 'pp_ld_u8(' -> 'pp_ld_s8('
+view_fog_get	0x800A7428	88	called	real	0	2	0	0	0/8	8/8	0/0	0/0	1/8	12%		WEAK	kill 1/8	line 22: ' * ' -> ' + ' | line 19: ' * ' -> ' + ' | line 20: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 21: 'pp_ld_u8(' -> 'pp_ld_s8('
 func_800A7830	0x800A7830	44	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	4/4	100%		WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A785C	0x800A785C	40	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	3/4	75%		WEAK	synthetic args only (dead code: no ROM reference)	line 16: ' + ' -> ' - '
 func_800A7884	0x800A7884	44	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	5/5	100%		WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A78B0	0x800A78B0	12	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	2/2	100%		WEAK	synthetic args only (dead code: no ROM reference)	
-func_800A78BC	0x800A78BC	252	called	real	60	0	0	0	17/18	17/18	10/12	10/12	5/8	62%				line 28: ' < ' -> ' <= ' | line 34: ' + 4 /*Record88.parameter*/)' -> ' + 8 /*Record88.parameter*/)' | line 33: '(s32)(1024)' -> '(s32)(1025)'
+prim_alloc	0x800A78BC	252	called	real	60	0	0	0	17/18	17/18	10/12	10/12	5/8	62%				line 28: ' < ' -> ' <= ' | line 34: ' + 4 /*Record88.parameter*/)' -> ' + 8 /*Record88.parameter*/)' | line 33: '(s32)(1024)' -> '(s32)(1025)'
 func_800A79B8	0x800A79B8	36	called	synthetic	0	0	0	1	0/3	3/3	0/0	0/0	4/6	67%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 18: ' + 28 /*.field1C*/)' -> ' + 32 /*.field1C*/)' | line 18: ' + ' -> ' - '
 func_800A79DC	0x800A79DC	24	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	4/4	100%		WEAK	synthetic args only (dead code: no ROM reference)	
-func_800A7D6C	0x800A7D6C	132	called	real	16	0	0	0	10/10	10/10	2/2	2/2	5/8	62%				line 24: ' + ' -> ' - ' | line 18: ' < ' -> ' <= ' | line 24: ' + 40 /*.f28*/)' -> ' + 44 /*.f28*/)'
-func_800A7E10	0x800A7E10	704	called	real	0	14	0	1	0/37	37/37	0/2	2/2	6/8	75%				line 52: ' + ' -> ' - ' | line 48: ' + ' -> ' - '
+xform_alloc	0x800A7D6C	132	called	real	16	0	0	0	10/10	10/10	2/2	2/2	5/8	62%				line 24: ' + ' -> ' - ' | line 18: ' < ' -> ' <= ' | line 24: ' + 40 /*.f28*/)' -> ' + 44 /*.f28*/)'
+model_bbox_vertices	0x800A7E10	704	called	real	0	14	0	1	0/37	37/37	0/2	2/2	6/8	75%				line 52: ' + ' -> ' - ' | line 48: ' + ' -> ' - '
 func_800A8D8C	0x800A8D8C	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A8D94	0x800A8D94	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800A99C0	0x800A99C0	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
@@ -133,95 +133,95 @@ func_800AA44C	0x800AA44C	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/
 func_800AAB34	0x800AAB34	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800AC8D4	0x800AC8D4	232	called	real	16	0	0	0	26/26	26/26	2/2	2/2	7/8	88%				line 26: ' + ' -> ' - '
 func_800AF064	0x800AF064	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800AF844	0x800AF844	124	called	real	22	0	0	0	6/6	6/6	2/2	2/2	7/8	88%				line 17: ' + ' -> ' - '
+segment_midpoint_store	0x800AF844	124	called	real	22	0	0	0	6/6	6/6	2/2	2/2	7/8	88%				line 17: ' + ' -> ' - '
 func_800AFB28	0x800AFB28	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800AFB30	0x800AFB30	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800B08DC	0x800B08DC	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800B08E4	0x800B08E4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800B08EC	0x800B08EC	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800B08F4	0x800B08F4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800B2BDC	0x800B2BDC	216	called	real	0	1	0	0	0/9	9/9	0/2	2/2	5/8	62%				line 23: ' + 0 /*Node.next*/)' -> ' + 4 /*Node.next*/)' | line 23: ' + ' -> ' - ' | line 23: ' + ' -> ' - '
-func_800B2CB4	0x800B2CB4	108	called	real	42	0	0	0	5/5	5/5	4/4	4/4	3/8	38%		WEAK	kill 3/8	line 18: '(s32)(0)' -> '(s32)(1)' | line 18: ' < ' -> ' <= ' | line 20: ' + 0 /*.id*/)' -> ' + 4 /*.id*/)' | line 18: 'pp_ld_u16(' -> 'pp_ld_s16('
+obj_task_list_init	0x800B2BDC	216	called	real	0	1	0	0	0/9	9/9	0/2	2/2	5/8	62%				line 23: ' + 0 /*Node.next*/)' -> ' + 4 /*Node.next*/)' | line 23: ' + ' -> ' - ' | line 23: ' + ' -> ' - '
+movcoll_disable_tag	0x800B2CB4	108	called	real	42	0	0	0	5/5	5/5	4/4	4/4	3/8	38%		WEAK	kill 3/8	line 18: '(s32)(0)' -> '(s32)(1)' | line 18: ' < ' -> ' <= ' | line 20: ' + 0 /*.id*/)' -> ' + 4 /*.id*/)' | line 18: 'pp_ld_u16(' -> 'pp_ld_s16('
 func_800B3D0C	0x800B3D0C	12	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/1	0%		WEAK	synthetic args only (dead code: no ROM reference)	line 16: 'pp_ld_s8(' -> 'pp_ld_u8('
 func_800B41B8	0x800B41B8	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-fcvt_wrapper	0x800B4360	44	called	real	16	0	0	0	3/3	3/3	0/0	0/0	1/7	14%		WEAK	kill 1/7	line 16: ' + ' -> ' - ' | line 18: ' + 0)' -> ' + 4)' | line 18: ' + ' -> ' - ' | line 18: ' + ' -> ' - '
-func_800B4DA4	0x800B4DA4	196	called	real	16	0	0	0	4/9	4/9	3/6	3/6	3/8	38%		WEAK	lines 4/9; kill 3/8	line 27: ' < ' -> ' <= ' | line 17: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 27: '(s32)(0)' -> '(s32)(1)' | line 29: 'pp_ld_s8(' -> 'pp_ld_u8('
-func_800B4E68	0x800B4E68	328	called	real	16	0	0	1	24/34	28/34	18/34	22/34	4/8	50%		WEAK	kill 4/8	line 29: ' + ' -> ' - ' | line 29: ' + 0 /*Handle.object*/)' -> ' + 4 /*Handle.object*/)' | line 29: ' + ' -> ' - ' | line 29: ' + 44 /*Object.resource*/)' -> ' + 48 /*Object.resource*/)'
+text_sprintf	0x800B4360	44	called	real	16	0	0	0	3/3	3/3	0/0	0/0	1/7	14%		WEAK	kill 1/7	line 16: ' + ' -> ' - ' | line 18: ' + 0)' -> ' + 4)' | line 18: ' + ' -> ' - ' | line 18: ' + ' -> ' - '
+profile_options_sync	0x800B4DA4	196	called	real	16	0	0	0	4/9	4/9	3/6	3/6	3/8	38%		WEAK	lines 4/9; kill 3/8	line 27: ' < ' -> ' <= ' | line 17: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 27: '(s32)(0)' -> '(s32)(1)' | line 29: 'pp_ld_s8(' -> 'pp_ld_u8('
+pause_panel_clear	0x800B4E68	328	called	real	16	0	0	1	24/34	28/34	18/34	22/34	4/8	50%		WEAK	kill 4/8	line 29: ' + ' -> ' - ' | line 29: ' + 0 /*Handle.object*/)' -> ' + 4 /*Handle.object*/)' | line 29: ' + ' -> ' - ' | line 29: ' + 44 /*Object.resource*/)' -> ' + 48 /*Object.resource*/)'
 func_800B55F4	0x800B55F4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800B6014	0x800B6014	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800B601C	0x800B601C	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800B669C	0x800B669C	20	called	perturbed-real	0	0	4	0	0/3	3/3	0/0	0/0	3/4	75%				line 17: ' + ' -> ' - '
-func_800B6748	0x800B6748	64	called	real	16	0	0	0	8/8	8/8	0/0	0/0	7/8	88%				line 16: ' + ' -> ' - '
+text_mode_set	0x800B669C	20	called	perturbed-real	0	0	4	0	0/3	3/3	0/0	0/0	3/4	75%				line 17: ' + ' -> ' - '
+text_style_defaults	0x800B6748	64	called	real	16	0	0	0	8/8	8/8	0/0	0/0	7/8	88%				line 16: ' + ' -> ' - '
 func_800B70EC	0x800B70EC	60	no-ref-found	synthetic	0	0	0	1	0/4	4/4	0/4	2/4	2/2	100%		WEAK	synthetic args only (dead code: no ROM reference)	
-func_800B7360	0x800B7360	132	called	real	16	1	0	0	5/6	6/6	1/8	5/8	7/8	88%				line 16: ' || ' -> ' && '
-func_800B73E4	0x800B73E4	84	called	synthetic	0	0	0	1	0/5	2/5	0/4	1/4	1/2	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 2/5; branch edges 1/4	line 17: 'pp_ld_s8(' -> 'pp_ld_u8('
-func_800B7438	0x800B7438	96	called	real	0	1	0	0	0/10	6/10	0/6	2/6	1/3	33%		WEAK	lines 6/10; branch edges 2/6; kill 1/3	line 32: ' == ' -> ' != ' | line 32: 'pp_ld_s8(' -> 'pp_ld_u8('
+set_text_rgba	0x800B7360	132	called	real	16	1	0	0	5/6	6/6	1/8	5/8	7/8	88%				line 16: ' || ' -> ' && '
+frame_callbacks_init	0x800B73E4	84	called	synthetic	0	0	0	1	0/5	2/5	0/4	1/4	1/2	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 2/5; branch edges 1/4	line 17: 'pp_ld_s8(' -> 'pp_ld_u8('
+frame_callback_add	0x800B7438	96	called	real	0	1	0	0	0/10	6/10	0/6	2/6	1/3	33%		WEAK	lines 6/10; branch edges 2/6; kill 1/3	line 32: ' == ' -> ' != ' | line 32: 'pp_ld_s8(' -> 'pp_ld_u8('
 func_800B7498	0x800B7498	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-dispatch_handler	0x800B74A0	1028	called	real	16	3	0	0	3/9	5/9	1/6	3/6	4/8	50%		WEAK	lines 5/9; kill 4/8	line 27: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' | line 31: ' + ' -> ' - ' | line 31: ' + ' -> ' - ' | line 31: ' + ' -> ' - '
-func_800B78A4	0x800B78A4	76	called	real	16	0	0	1	3/7	7/7	2/6	4/6	4/6	67%				line 19: ' & ' -> ' | ' | line 17: ' && ' -> ' || '
-func_800B78F0	0x800B78F0	336	called	real	0	3	0	2	0/31	31/31	0/18	14/18	4/8	50%		WEAK	kill 4/8	line 29: ' + ' -> ' - ' | line 28: ' * ' -> ' + ' | line 46: ' == ' -> ' != ' | line 32: ' && ' -> ' || '
+text_color_set	0x800B74A0	1028	called	real	16	3	0	0	3/9	5/9	1/6	3/6	4/8	50%		WEAK	lines 5/9; kill 4/8	line 27: '0x1.0000000000000p+0f' -> '(0x1.0000000000000p+0f * 1.0001f)' | line 31: ' + ' -> ' - ' | line 31: ' + ' -> ' - ' | line 31: ' + ' -> ' - '
+unl_bitcount	0x800B78A4	76	called	real	16	0	0	1	3/7	7/7	2/6	4/6	4/6	67%				line 19: ' & ' -> ' | ' | line 17: ' && ' -> ' || '
+player_coin_count	0x800B78F0	336	called	real	0	3	0	2	0/31	31/31	0/18	14/18	4/8	50%		WEAK	kill 4/8	line 29: ' + ' -> ' - ' | line 28: ' * ' -> ' + ' | line 46: ' == ' -> ' != ' | line 32: ' && ' -> ' || '
 func_800B836C	0x800B836C	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800B8810	0x800B8810	16	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800BA2B0	0x800BA2B0	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800BA2B8	0x800BA2B8	436	called	real	128	0	0	0	33/33	33/33	18/18	18/18	5/8	62%				line 38: ' + ' -> ' - ' | line 38: ' + ' -> ' - ' | line 29: 'pp_ld_u16(' -> 'pp_ld_s16('
-func_800BC21C	0x800BC21C	160	called	real	44	4	0	0	12/18	16/18	2/8	5/8	3/8	38%		WEAK	kill 3/8	line 24: '0x1.9000000000000p+8f' -> '(0x1.9000000000000p+8f * 1.0001f)' | line 32: ' > ' -> ' >= ' | line 24: ' < ' -> ' <= ' | line 19: ' + ' -> ' - '
-func_800BDA24	0x800BDA24	132	called	real	77	0	0	1	7/13	12/13	7/16	15/16	6/8	75%				line 22: ' || ' -> ' && ' | line 22: ' < ' -> ' <= '
-func_800BE4F0	0x800BE4F0	436	called	real	16	0	0	3	14/39	39/39	6/26	26/26	4/8	50%		WEAK	kill 4/8	line 56: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 53: ' * ' -> ' + ' | line 72: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 29: ' + ' -> ' - '
-func_800BE6A4	0x800BE6A4	160	called	real	107	0	0	0	9/15	9/15	3/8	3/8	0/4	0%		WEAK	lines 9/15; branch edges 3/8; kill 0/4	line 34: ' != ' -> ' == ' | line 21: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 34: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 21: ' == ' -> ' != '
-func_800BE744	0x800BE744	120	called	synthetic	0	0	0	1	0/11	7/11	0/8	3/8	2/4	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 7/11; branch edges 3/8; kill 2/4	line 18: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 29: 'pp_ld_u8(' -> 'pp_ld_s8('
-func_800BEA30	0x800BEA30	12	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (ROM-called but no captured state reaches it)	
-func_800BEA3C	0x800BEA3C	28	called	real	2	0	0	0	5/5	5/5	0/0	0/0	4/6	67%				line 19: ' + ' -> ' - ' | line 16: ' + ' -> ' - '
+gate_route_cross_find	0x800BA2B8	436	called	real	128	0	0	0	33/33	33/33	18/18	18/18	5/8	62%				line 38: ' + ' -> ' - ' | line 38: ' + ' -> ' - ' | line 29: 'pp_ld_u16(' -> 'pp_ld_s16('
+persp_divide_clamped	0x800BC21C	160	called	real	44	4	0	0	12/18	16/18	2/8	5/8	3/8	38%		WEAK	kill 3/8	line 24: '0x1.9000000000000p+8f' -> '(0x1.9000000000000p+8f * 1.0001f)' | line 32: ' > ' -> ' >= ' | line 24: ' < ' -> ' <= ' | line 19: ' + ' -> ' - '
+tex_dl_image_get	0x800BDA24	132	called	real	77	0	0	1	7/13	12/13	7/16	15/16	6/8	75%				line 22: ' || ' -> ' && ' | line 22: ' < ' -> ' <= '
+text_strcat	0x800BE4F0	436	called	real	16	0	0	3	14/39	39/39	6/26	26/26	4/8	50%		WEAK	kill 4/8	line 56: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 53: ' * ' -> ' + ' | line 72: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 29: ' + ' -> ' - '
+text_strcpy	0x800BE6A4	160	called	real	107	0	0	0	9/15	9/15	3/8	3/8	0/4	0%		WEAK	lines 9/15; branch edges 3/8; kill 0/4	line 34: ' != ' -> ' == ' | line 21: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 34: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 21: ' == ' -> ' != '
+text_char_count	0x800BE744	120	called	synthetic	0	0	0	1	0/11	7/11	0/8	3/8	2/4	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 7/11; branch edges 3/8; kill 2/4	line 18: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 29: 'pp_ld_u8(' -> 'pp_ld_s8('
+text_scale_get	0x800BEA30	12	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (ROM-called but no captured state reaches it)	
+text_shadow_set	0x800BEA3C	28	called	real	2	0	0	0	5/5	5/5	0/0	0/0	4/6	67%				line 19: ' + ' -> ' - ' | line 16: ' + ' -> ' - '
 func_800BEA58	0x800BEA58	20	no-ref-found	synthetic	0	0	0	1	0/2	2/2	0/0	0/0	4/4	100%		WEAK	synthetic args only (dead code: no ROM reference)	
 func_800BEA6C	0x800BEA6C	52	no-ref-found	synthetic	0	0	0	1	0/8	8/8	0/4	3/4	7/8	88%		WEAK	synthetic args only (dead code: no ROM reference)	line 24: ' + ' -> ' - '
 func_800BF01C	0x800BF01C	8	called	real	16	0	0	0	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines			
-leaderboard_update	0x800BF148	128	called	real	0	5	0	2	0/9	9/9	0/2	2/2	1/3	33%		WEAK	kill 1/3	line 54: ' + ' -> ' - ' | line 54: ' + 64 /*Entity.cam*/)' -> ' + 68 /*Entity.cam*/)'
-func_800C1A00	0x800C1A00	352	called	synthetic	0	0	0	3	0/19	15/19	0/6	5/6	3/8	38%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 3/8	line 35: ' + ' -> ' - ' | line 36: ' + ' -> ' - ' | line 35: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 37: ' + 12 /*CamCtl.idx*/)' -> ' + 16 /*CamCtl.idx*/)'
+voice_is_playing	0x800BF148	128	called	real	0	5	0	2	0/9	9/9	0/2	2/2	1/3	33%		WEAK	kill 1/3	line 54: ' + ' -> ' - ' | line 54: ' + 64 /*Entity.cam*/)' -> ' + 68 /*Entity.cam*/)'
+camera_scene_dir_get	0x800C1A00	352	called	synthetic	0	0	0	3	0/19	15/19	0/6	5/6	3/8	38%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 3/8	line 35: ' + ' -> ' - ' | line 36: ' + ' -> ' - ' | line 35: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 37: ' + 12 /*CamCtl.idx*/)' -> ' + 16 /*CamCtl.idx*/)'
 func_800C360C	0x800C360C	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800C36A0	0x800C36A0	1072	called	real	12	3	0	0	50/56	53/56	6/20	12/20	8/8	100%				
+phys_contact_apply	0x800C36A0	1072	called	real	12	3	0	0	50/56	53/56	6/20	12/20	8/8	100%				
 func_800C4078	0x800C4078	112	called	real	10	0	0	0	3/3	3/3	0/0	0/0	1/8	12%		WEAK	kill 1/8	line 18: ' * ' -> ' + ' | line 17: ' + ' -> ' - ' | line 18: ' * ' -> ' + ' | line 18: ' + ' -> ' - '
-func_800C40E8	0x800C40E8	152	called	real	23	0	0	0	10/10	10/10	0/0	0/0	5/8	62%				line 18: ' + ' -> ' - ' | line 17: ' * ' -> ' + ' | line 20: ' + ' -> ' - '
-func_800C4180	0x800C4180	128	called	real	23	0	0	1	3/5	5/5	1/4	3/4	0/8	0%		WEAK	kill 0/8	line 17: ' < ' -> ' <= ' | line 23: ' * ' -> ' + ' | line 17: ' && ' -> ' || ' | line 17: ' + ' -> ' - '
+mat3_rot02	0x800C40E8	152	called	real	23	0	0	0	10/10	10/10	0/0	0/0	5/8	62%				line 18: ' + ' -> ' - ' | line 17: ' * ' -> ' + ' | line 20: ' + ' -> ' - '
+matrix_heading	0x800C4180	128	called	real	23	0	0	1	3/5	5/5	1/4	3/4	0/8	0%		WEAK	kill 0/8	line 17: ' < ' -> ' <= ' | line 23: ' * ' -> ' + ' | line 17: ' && ' -> ' || ' | line 17: ' + ' -> ' - '
 func_800C4C9C	0x800C4C9C	92	called	real	21	0	0	0	7/7	7/7	0/0	0/0	7/8	88%				line 17: 'pp_ld_s16(' -> 'pp_ld_u16('
-func_800C4CF8	0x800C4CF8	624	called	real	21	0	0	1	45/50	46/50	9/12	10/12	7/8	88%				line 45: ' + ' -> ' - '
-func_800C54F0	0x800C54F0	244	called	real	0	4	0	2	0/19	16/19	0/10	7/10	5/8	62%				line 20: '0x1.4000000000000p+2f' -> '(0x1.4000000000000p+2f * 1.0001f)' | line 33: '(s32)(1)' -> '(s32)(2)' | line 20: ' < ' -> ' <= '
-func_800C7200	0x800C7200	256	called	synthetic	0	0	0	1	0/24	8/24	0/10	1/10	5/8	62%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 8/24; branch edges 1/10	line 23: ' + ' -> ' - ' | line 21: ' * ' -> ' + ' | line 21: ' + ' -> ' - '
+path_nearest_point_set	0x800C4CF8	624	called	real	21	0	0	1	45/50	46/50	9/12	10/12	7/8	88%				line 45: ' + ' -> ' - '
+car_respawn_start	0x800C54F0	244	called	real	0	4	0	2	0/19	16/19	0/10	7/10	5/8	62%				line 20: '0x1.4000000000000p+2f' -> '(0x1.4000000000000p+2f * 1.0001f)' | line 33: '(s32)(1)' -> '(s32)(2)' | line 20: ' < ' -> ' <= '
+pak_entry_alloc	0x800C7200	256	called	synthetic	0	0	0	1	0/24	8/24	0/10	1/10	5/8	62%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 8/24; branch edges 1/10	line 23: ' + ' -> ' - ' | line 21: ' * ' -> ' + ' | line 21: ' + ' -> ' - '
 func_800C7300	0x800C7300	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800C77C4	0x800C77C4	84	called	real	16	0	0	0	10/10	10/10	0/0	0/0	5/8	62%				line 18: ' * ' -> ' + ' | line 16: ' * ' -> ' + ' | line 22: ' * ' -> ' + '
+profile_controls_default	0x800C77C4	84	called	real	16	0	0	0	10/10	10/10	0/0	0/0	5/8	62%				line 18: ' * ' -> ' + ' | line 16: ' * ' -> ' + ' | line 22: ' * ' -> ' + '
 func_800C7EC0	0x800C7EC0	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800C8738	0x800C8738	60	called	synthetic	0	0	0	2	0/12	12/12	0/4	4/4	6/6	100%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	
+highest_set_bit	0x800C8738	60	called	synthetic	0	0	0	2	0/12	12/12	0/4	4/4	6/6	100%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	
 func_800C8774	0x800C8774	16	no-ref-found	synthetic	0	0	0	1	0/3	3/3	0/0	0/0	5/6	83%		WEAK	synthetic args only (dead code: no ROM reference)	line 18: ' + ' -> ' - '
 func_800C8784	0x800C8784	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800C9150	0x800C9150	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800C9480	0x800C9480	168	called	synthetic	0	0	0	1	0/10	10/10	0/6	6/6	3/8	38%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 3/8	line 23: ' * ' -> ' + ' | line 20: '(s32)(0)' -> '(s32)(1)' | line 23: ' * ' -> ' + ' | line 21: '(s32)(0)' -> '(s32)(1)'
+records_reset	0x800C9480	168	called	synthetic	0	0	0	1	0/10	10/10	0/6	6/6	3/8	38%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 3/8	line 23: ' * ' -> ' + ' | line 20: '(s32)(0)' -> '(s32)(1)' | line 23: ' * ' -> ' + ' | line 21: '(s32)(0)' -> '(s32)(1)'
 func_800CB718	0x800CB718	48	no-ref-found	synthetic	0	0	0	1	0/3	3/3	0/0	0/0	1/3	33%		WEAK	synthetic args only (dead code: no ROM reference); kill 1/3	line 17: ' + ' -> ' - ' | line 17: ' * ' -> ' + '
-func_800CB748	0x800CB748	600	called	synthetic	0	0	0	1	0/30	25/30	0/20	8/20	6/8	75%		WEAK	synthetic args only (ROM-called but no captured state reaches it); branch edges 8/20	line 56: ' * ' -> ' + ' | line 39: ' >= ' -> ' > '
+ghost_record_insert	0x800CB748	600	called	synthetic	0	0	0	1	0/30	25/30	0/20	8/20	6/8	75%		WEAK	synthetic args only (ROM-called but no captured state reaches it); branch edges 8/20	line 56: ' * ' -> ' + ' | line 39: ' >= ' -> ' > '
 func_800CD0F4	0x800CD0F4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800CD0FC	0x800CD0FC	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800CDC3C	0x800CDC3C	112	called	synthetic	0	0	0	1	0/9	3/9	0/8	4/8	3/7	43%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 3/9; kill 3/7	line 25: ' + 0 /*.mid*/)' -> ' + 4 /*.mid*/)' | line 25: ' + ' -> ' - ' | line 25: ' + ' -> ' - ' | line 25: 'pp_ld_u8(' -> 'pp_ld_s8('
-func_800CEC8C	0x800CEC8C	176	called	real	0	18	0	1	0/13	13/13	0/12	11/12	3/8	38%		WEAK	kill 3/8	line 30: ' + ' -> ' - ' | line 19: ' + ' -> ' - ' | line 30: ' < ' -> ' <= ' | line 20: ' < ' -> ' <= '
-func_800CFCA8	0x800CFCA8	324	called	real	16	0	0	2	13/36	35/36	6/24	20/24	8/8	100%				
-func_800CFDEC	0x800CFDEC	136	called	real	24	0	0	0	7/7	7/7	4/4	4/4	2/8	25%		WEAK	kill 2/8	line 25: ' + ' -> ' - ' | line 25: ' * ' -> ' + ' | line 25: ' * ' -> ' + ' | line 18: ' - ' -> ' + '
+profile_track_get	0x800CDC3C	112	called	synthetic	0	0	0	1	0/9	3/9	0/8	4/8	3/7	43%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 3/9; kill 3/7	line 25: ' + 0 /*.mid*/)' -> ' + 4 /*.mid*/)' | line 25: ' + ' -> ' - ' | line 25: ' + ' -> ' - ' | line 25: 'pp_ld_u8(' -> 'pp_ld_s8('
+PointInBody	0x800CEC8C	176	called	real	0	18	0	1	0/13	13/13	0/12	11/12	3/8	38%		WEAK	kill 3/8	line 30: ' + ' -> ' - ' | line 19: ' + ' -> ' - ' | line 30: ' < ' -> ' <= ' | line 20: ' < ' -> ' <= '
+blink_resurrecting_cars	0x800CFCA8	324	called	real	16	0	0	2	13/36	35/36	6/24	20/24	8/8	100%				
+interpolate	0x800CFDEC	136	called	real	24	0	0	0	7/7	7/7	4/4	4/4	2/8	25%		WEAK	kill 2/8	line 25: ' + ' -> ' - ' | line 25: ' * ' -> ' + ' | line 25: ' * ' -> ' + ' | line 18: ' - ' -> ' + '
 func_800D0380	0x800D0380	44	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	3/3	100%		WEAK	synthetic args only (dead code: no ROM reference)	
 func_800D03AC	0x800D03AC	48	no-ref-found	synthetic	0	0	0	2	0/1	1/1	0/0	0/0	5/6	83%		WEAK	synthetic args only (dead code: no ROM reference)	line 16: ' * ' -> ' + '
 func_800D0808	0x800D0808	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800D0810	0x800D0810	132	called	real	24	0	0	0	15/15	15/15	6/6	6/6	5/8	62%				line 22: ' * ' -> ' + ' | line 22: ' + ' -> ' - ' | line 21: ' * ' -> ' + '
-func_800D0894	0x800D0894	80	called	real	24	0	0	0	4/4	4/4	0/0	0/0	8/8	100%				
-func_800D1004	0x800D1004	440	called	real	24	0	0	0	32/36	32/36	1/2	1/2	7/8	88%				line 50: ' + ' -> ' - '
-func_800D1248	0x800D1248	324	called	real	16	0	0	0	4/31	4/31	1/12	1/12	1/4	25%		WEAK	lines 4/31; branch edges 1/12; kill 1/4	line 18: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 18: ' + ' -> ' - ' | line 18: ' * ' -> ' + '
-func_800D2C10	0x800D2C10	196	called	synthetic	0	0	0	1	0/26	26/26	0/6	5/6	5/8	62%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 32: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 35: ' < ' -> ' <= ' | line 27: ' > ' -> ' >= '
+init_collision	0x800D0810	132	called	real	24	0	0	0	15/15	15/15	6/6	6/6	5/8	62%				line 22: ' * ' -> ' + ' | line 22: ' + ' -> ' - ' | line 21: ' * ' -> ' + '
+steer_constants	0x800D0894	80	called	real	24	0	0	0	4/4	4/4	0/0	0/0	8/8	100%				
+initialize	0x800D1004	440	called	real	24	0	0	0	32/36	32/36	1/2	1/2	7/8	88%				line 50: ' + ' -> ' - '
+check_if_finished_resurrecting	0x800D1248	324	called	real	16	0	0	0	4/31	4/31	1/12	1/12	1/4	25%		WEAK	lines 4/31; branch edges 1/12; kill 1/4	line 18: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 18: ' + ' -> ' - ' | line 18: ' * ' -> ' + '
+path_nearest_point	0x800D2C10	196	called	synthetic	0	0	0	1	0/26	26/26	0/6	5/6	5/8	62%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 32: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 35: ' < ' -> ' <= ' | line 27: ' > ' -> ' >= '
 func_800D2CD4	0x800D2CD4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800D2FA8	0x800D2FA8	1160	called	synthetic	0	0	0	6	0/50	32/50	0/32	17/32	4/8	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 32/50; kill 4/8	line 95: ' + ' -> ' - ' | line 74: ' < ' -> ' <= ' | line 40: ' + ' -> ' - ' | line 98: ' - ' -> ' + '
-func_800D3430	0x800D3430	92	called	synthetic	0	0	0	2	0/5	5/5	0/4	3/4	3/6	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 3/6	line 16: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 16: ' + 0 /*.present*/)' -> ' + 4 /*.present*/)' | line 16: ' + ' -> ' - '
+race_branch_map	0x800D2FA8	1160	called	synthetic	0	0	0	6	0/50	32/50	0/32	17/32	4/8	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 32/50; kill 4/8	line 95: ' + ' -> ' - ' | line 74: ' < ' -> ' <= ' | line 40: ' + ' -> ' - ' | line 98: ' - ' -> ' + '
+race_branch_remap	0x800D3430	92	called	synthetic	0	0	0	2	0/5	5/5	0/4	3/4	3/6	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 3/6	line 16: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 16: ' + 0 /*.present*/)' -> ' + 4 /*.present*/)' | line 16: ' + ' -> ' - '
 func_800D3B20	0x800D3B20	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800D4DFC	0x800D4DFC	248	called	real	64	0	0	1	18/18	18/18	2/2	2/2	8/8	100%				
+car_reckon_snapshot	0x800D4DFC	248	called	real	64	0	0	1	18/18	18/18	2/2	2/2	8/8	100%				
 func_800D52C4	0x800D52C4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800D536C	0x800D536C	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-player_conditional_call	0x800D54BC	36	called	real	86	0	0	0	5/5	5/5	0/0	0/0	7/8	88%				line 16: ' + ' -> ' - '
+snd_layer_state_init	0x800D54BC	36	called	real	86	0	0	0	5/5	5/5	0/0	0/0	7/8	88%				line 16: ' + ' -> ' - '
 player_conditional_check	0x800D54E0	68	no-ref-found	synthetic	0	0	0	1	0/5	4/5	0/2	1/2	0/1	0%		WEAK	synthetic args only (dead code: no ROM reference)	line 16: ' != ' -> ' == '
-func_800D5524	0x800D5524	628	called	real	16	1	0	2	3/24	24/24	1/12	11/12	1/8	12%		WEAK	kill 1/8	line 35: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 44: ' + ' -> ' - ' | line 46: ' != ' -> ' == ' | line 53: 'pp_ld_s8(' -> 'pp_ld_u8('
-func_800D5828	0x800D5828	100	called	real	0	2	0	0	0/11	11/11	0/2	1/2	5/8	62%				line 25: ' * ' -> ' + ' | line 24: ' * ' -> ' + ' | line 28: ' * ' -> ' + '
+car_sounds_stop	0x800D5524	628	called	real	16	1	0	2	3/24	24/24	1/12	11/12	1/8	12%		WEAK	kill 1/8	line 35: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 44: ' + ' -> ' - ' | line 46: ' != ' -> ' == ' | line 53: 'pp_ld_s8(' -> 'pp_ld_u8('
+car_sound_reset	0x800D5828	100	called	real	0	2	0	0	0/11	11/11	0/2	1/2	5/8	62%				line 25: ' * ' -> ' + ' | line 24: ' * ' -> ' + ' | line 28: ' * ' -> ' + '
 func_800D58C4	0x800D58C4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800D60AC	0x800D60AC	180	called	synthetic	0	0	0	2	0/8	8/8	0/8	6/8	5/8	62%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 20: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 18: ' & ' -> ' | ' | line 18: ' & ' -> ' | '
+race_go_start	0x800D60AC	180	called	synthetic	0	0	0	2	0/8	8/8	0/8	6/8	5/8	62%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 20: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 18: ' & ' -> ' | ' | line 18: ' & ' -> ' | '
 func_800D6348	0x800D6348	104	no-ref-found	synthetic	0	0	0	1	0/8	8/8	0/0	0/0	2/2	100%		WEAK	synthetic args only (dead code: no ROM reference)	
 func_800D63B0	0x800D63B0	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800D6690	0x800D6690	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
@@ -231,104 +231,104 @@ func_800D6E74	0x800D6E74	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/
 func_800DA0B4	0x800DA0B4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800DABCC	0x800DABCC	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800DABD4	0x800DABD4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800DC080	0x800DC080	160	called	real	0	4	0	0	0/5	4/5	0/8	6/8	3/8	38%		WEAK	kill 3/8	line 16: ' == ' -> ' != ' | line 20: ' * ' -> ' + ' | line 16: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 22: 'pp_ld_u16(' -> 'pp_ld_s16('
-func_800DC120	0x800DC120	140	called	real	0	2	0	0	0/14	13/14	0/6	5/6	2/8	25%		WEAK	kill 2/8	line 25: ' < ' -> ' <= ' | line 25: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 27: ' & ' -> ' | ' | line 29: ' >= ' -> ' > '
-func_800DC1AC	0x800DC1AC	156	called	real	0	8	0	2	0/8	8/8	0/6	6/6	2/8	25%		WEAK	kill 2/8	line 23: ' | ' -> ' & ' | line 17: ' > ' -> ' >= ' | line 23: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 23: ' * ' -> ' + '
-func_800DC57C	0x800DC57C	172	called	synthetic	0	0	0	3	0/9	7/9	0/6	5/6	1/5	20%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 1/5	line 21: ' + ' -> ' - ' | line 21: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 17: ' > ' -> ' >= ' | line 21: 'pp_ld_u16(' -> 'pp_ld_s16('
-func_800DC628	0x800DC628	248	called	real	0	1	0	2	0/16	16/16	0/10	9/10	4/8	50%		WEAK	kill 4/8	line 32: ' < ' -> ' <= ' | line 32: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 24: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 28: ' > ' -> ' >= '
-func_800DDEA4	0x800DDEA4	132	called	real	64	0	0	0	2/11	2/11	1/10	1/10	3/5	60%		WEAK	lines 2/11; branch edges 1/10	line 16: ' == ' -> ' != ' | line 36: 'pp_ld_s8(' -> 'pp_ld_u8('
-func_800DDF28	0x800DDF28	132	called	real	64	0	0	0	2/11	2/11	1/10	1/10	4/5	80%		WEAK	lines 2/11; branch edges 1/10	line 36: 'pp_ld_s8(' -> 'pp_ld_u8('
+path_point_prev	0x800DC080	160	called	real	0	4	0	0	0/5	4/5	0/8	6/8	3/8	38%		WEAK	kill 3/8	line 16: ' == ' -> ' != ' | line 20: ' * ' -> ' + ' | line 16: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 22: 'pp_ld_u16(' -> 'pp_ld_s16('
+code_bits_checksum	0x800DC120	140	called	real	0	2	0	0	0/14	13/14	0/6	5/6	2/8	25%		WEAK	kill 2/8	line 25: ' < ' -> ' <= ' | line 25: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 27: ' & ' -> ' | ' | line 29: ' >= ' -> ' > '
+code_bits_write	0x800DC1AC	156	called	real	0	8	0	2	0/8	8/8	0/6	6/6	2/8	25%		WEAK	kill 2/8	line 23: ' | ' -> ' & ' | line 17: ' > ' -> ' >= ' | line 23: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 23: ' * ' -> ' + '
+code_bits_read	0x800DC57C	172	called	synthetic	0	0	0	3	0/9	7/9	0/6	5/6	1/5	20%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 1/5	line 21: ' + ' -> ' - ' | line 21: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 17: ' > ' -> ' >= ' | line 21: 'pp_ld_u16(' -> 'pp_ld_s16('
+code_bits_begin	0x800DC628	248	called	real	0	1	0	2	0/16	16/16	0/10	9/10	4/8	50%		WEAK	kill 4/8	line 32: ' < ' -> ' <= ' | line 32: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 24: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 28: ' > ' -> ' >= '
+in_stick_dpad_get	0x800DDEA4	132	called	real	64	0	0	0	2/11	2/11	1/10	1/10	3/5	60%		WEAK	lines 2/11; branch edges 1/10	line 16: ' == ' -> ' != ' | line 36: 'pp_ld_s8(' -> 'pp_ld_u8('
+in_any_enable_get	0x800DDF28	132	called	real	64	0	0	0	2/11	2/11	1/10	1/10	4/5	80%		WEAK	lines 2/11; branch edges 1/10	line 36: 'pp_ld_s8(' -> 'pp_ld_u8('
 func_800DE454	0x800DE454	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800DE858	0x800DE858	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800DE860	0x800DE860	844	called	real	16	0	0	0	13/34	13/34	10/40	10/40	2/8	25%		WEAK	lines 13/34; branch edges 10/40; kill 2/8	line 28: ' * ' -> ' + ' | line 24: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 28: ' + ' -> ' - ' | line 24: ' == ' -> ' != '
+set_catchup	0x800DE860	844	called	real	16	0	0	0	13/34	13/34	10/40	10/40	2/8	25%		WEAK	lines 13/34; branch edges 10/40; kill 2/8	line 28: ' * ' -> ' + ' | line 24: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 28: ' + ' -> ' - ' | line 24: ' == ' -> ' != '
 func_800E0048	0x800E0048	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800E1500	0x800E1500	64	called	real	16	0	0	0	3/3	3/3	0/0	0/0	8/8	100%				
-func_800E1540	0x800E1540	96	called	real	16	0	0	0	6/6	6/6	0/0	0/0	8/8	100%				
-func_800E15A0	0x800E15A0	1280	called	real	16	0	0	2	45/62	50/62	7/24	15/24	7/8	88%				line 38: ' + ' -> ' - '
-func_800E1AA0	0x800E1AA0	400	called	real	16	0	0	2	18/20	20/20	13/20	17/20	6/8	75%				line 40: ' != ' -> ' == ' | line 23: ' + ' -> ' - '
-func_800E1C30	0x800E1C30	848	called	real	16	0	0	2	59/66	64/66	6/14	11/14	4/8	50%		WEAK	kill 4/8	line 66: ' + ' -> ' - ' | line 60: ' && ' -> ' || ' | line 95: ' + ' -> ' - ' | line 66: 'pp_ld_u8(' -> 'pp_ld_s8('
-func_800E1F80	0x800E1F80	1060	called	synthetic	0	0	0	3	0/61	43/61	0/22	14/22	2/8	25%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/8	line 53: ' + ' -> ' - ' | line 33: ' + 4 /*Push.dir*/)' -> ' + 8 /*Push.dir*/)' | line 56: ' << ' -> ' >> ' | line 33: ' + ' -> ' - '
-func_800E23A4	0x800E23A4	1688	called	real	16	0	0	1	43/53	46/53	22/48	27/48	8/8	100%				
+calcaa	0x800E1500	64	called	real	16	0	0	0	3/3	3/3	0/0	0/0	8/8	100%				
+accelerations	0x800E1540	96	called	real	16	0	0	0	6/6	6/6	0/0	0/0	8/8	100%				
+torques	0x800E15A0	1280	called	real	16	0	0	2	45/62	50/62	7/24	15/24	7/8	88%				line 38: ' + ' -> ' - '
+antispin	0x800E1AA0	400	called	real	16	0	0	2	18/20	20/20	13/20	17/20	6/8	75%				line 40: ' != ' -> ' == ' | line 23: ' + ' -> ' - '
+forces2	0x800E1C30	848	called	real	16	0	0	2	59/66	64/66	6/14	11/14	4/8	50%		WEAK	kill 4/8	line 66: ' + ' -> ' - ' | line 60: ' && ' -> ' || ' | line 95: ' + ' -> ' - ' | line 66: 'pp_ld_u8(' -> 'pp_ld_s8('
+surface_push_apply	0x800E1F80	1060	called	synthetic	0	0	0	3	0/61	43/61	0/22	14/22	2/8	25%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/8	line 53: ' + ' -> ' - ' | line 33: ' + 4 /*Push.dir*/)' -> ' + 8 /*Push.dir*/)' | line 56: ' << ' -> ' >> ' | line 33: ' + ' -> ' - '
+forces1	0x800E23A4	1688	called	real	16	0	0	1	43/53	46/53	22/48	27/48	8/8	100%				
 func_800E5434	0x800E5434	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800E5C94	0x800E5C94	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800E5C9C	0x800E5C9C	200	called	real	24	0	0	2	11/19	17/19	6/12	10/12	5/8	62%				line 16: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 25: ' + ' -> ' - ' | line 30: ' >= ' -> ' > '
+car_auto_clutch	0x800E5C9C	200	called	real	24	0	0	2	11/19	17/19	6/12	10/12	5/8	62%				line 16: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 25: ' + ' -> ' - ' | line 30: ' >= ' -> ' > '
 func_800E6274	0x800E6274	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800E6AE8	0x800E6AE8	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800E6AF0	0x800E6AF0	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800E7030	0x800E7030	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800E7710	0x800E7710	248	called	real	2	0	0	0	9/9	9/9	2/2	2/2	3/6	50%		WEAK	kill 3/6	line 61: ' + ' -> ' - ' | line 61: ' + ' -> ' - ' | line 59: ' < ' -> ' <= '
-func_800E7DD0	0x800E7DD0	464	called	synthetic	0	0	0	4	0/29	18/29	0/30	14/30	4/8	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 18/29; branch edges 14/30; kill 4/8	line 68: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 58: '0x1.4000000000000p+2f' -> '(0x1.4000000000000p+2f * 1.0001f)' | line 53: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 45: '(s32)(1)' -> '(s32)(2)'
+pad_init	0x800E7710	248	called	real	2	0	0	0	9/9	9/9	2/2	2/2	3/6	50%		WEAK	kill 3/6	line 61: ' + ' -> ' - ' | line 61: ' + ' -> ' - ' | line 59: ' < ' -> ' <= '
+race_all_finished_check	0x800E7DD0	464	called	synthetic	0	0	0	4	0/29	18/29	0/30	14/30	4/8	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 18/29; branch edges 14/30; kill 4/8	line 68: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 58: '0x1.4000000000000p+2f' -> '(0x1.4000000000000p+2f * 1.0001f)' | line 53: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 45: '(s32)(1)' -> '(s32)(2)'
 func_800E8CB0	0x800E8CB0	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800E8CB8	0x800E8CB8	152	called	real	21	0	0	0	5/8	5/8	2/4	2/4	4/8	50%		WEAK	lines 5/8; kill 4/8	line 24: ' >= ' -> ' > ' | line 24: ' + ' -> ' - ' | line 26: ' + ' -> ' - ' | line 18: 'pp_ld_s8(' -> 'pp_ld_u8('
-func_800E8D50	0x800E8D50	448	called	real	6	0	0	1	17/21	18/21	7/12	8/12	7/8	88%				line 34: ' == ' -> ' != '
-func_800E8F10	0x800E8F10	804	called	synthetic	0	0	0	3	0/39	38/39	0/6	5/6	6/8	75%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 28: ' * ' -> ' + ' | line 41: ' + ' -> ' - '
-func_800E9234	0x800E9234	148	called	real	16	1	0	0	9/11	11/11	1/2	2/2	7/8	88%				line 27: ' + ' -> ' - '
-func_800E92C8	0x800E92C8	788	called	real	2	2	0	0	35/77	61/77	6/22	12/22	1/8	12%		WEAK	kill 1/8	line 75: ' + ' -> ' - ' | line 75: ' + ' -> ' - ' | line 101: '0x1.47ae140000000p-7f' -> '(0x1.47ae140000000p-7f * 1.0001f)' | line 35: ' + ' -> ' - '
-func_800E9C70	0x800E9C70	444	called	real	6	0	0	2	21/33	33/33	5/8	7/8	6/8	75%				line 46: ' + ' -> ' - ' | line 45: ' + ' -> ' - '
-func_800E9E2C	0x800E9E2C	732	called	synthetic	0	0	0	1	0/15	11/15	0/6	2/6	4/8	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); branch edges 2/6; kill 4/8	line 29: ' + ' -> ' - ' | line 18: ' + ' -> ' - ' | line 24: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 30: ' + ' -> ' - '
-func_800EA108	0x800EA108	468	called	real	2	1	0	1	13/13	13/13	4/4	4/4	6/8	75%				line 126: ' + ' -> ' - ' | line 127: ' + ' -> ' - '
-func_800EA2DC	0x800EA2DC	280	called	real	0	1	0	3	0/9	9/9	0/2	2/2	7/8	88%				line 125: ' * ' -> ' + '
-func_800EA3F4	0x800EA3F4	3048	called	real	22	1	0	1	152/199	174/199	44/70	56/70	7/8	88%				line 153: ' > ' -> ' >= '
-func_800EAFDC	0x800EAFDC	76	called	real	0	1	0	0	0/6	5/6	0/4	2/4	7/8	88%				line 21: ' < ' -> ' <= '
-func_800EC914	0x800EC914	596	called	real	3	0	0	1	30/39	39/39	9/14	12/14	4/8	50%		WEAK	kill 4/8	line 53: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 62: ' * ' -> ' + ' | line 29: ' + 1992 /*.in_game*/)' -> ' + 1996 /*.in_game*/)' | line 59: 'pp_ld_s16(' -> 'pp_ld_u16('
-func_800ED66C	0x800ED66C	248	called	real	16	0	0	1	3/6	4/6	1/4	3/4	2/5	40%		WEAK	lines 4/6; kill 2/5	line 17: ' >= ' -> ' > ' | line 17: ' < ' -> ' <= ' | line 17: '0x1.fe00000000000p+7f' -> '(0x1.fe00000000000p+7f * 1.0001f)'
-func_800EE7AC	0x800EE7AC	8	called	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (ROM-called but no captured state reaches it)	
+car_matrix_frame_scale	0x800E8CB8	152	called	real	21	0	0	0	5/8	5/8	2/4	2/4	4/8	50%		WEAK	lines 5/8; kill 4/8	line 24: ' >= ' -> ' > ' | line 24: ' + ' -> ' - ' | line 26: ' + ' -> ' - ' | line 18: 'pp_ld_s8(' -> 'pp_ld_u8('
+cam_view_follow	0x800E8D50	448	called	real	6	0	0	1	17/21	18/21	7/12	8/12	7/8	88%				line 34: ' == ' -> ' != '
+cam_path_follow	0x800E8F10	804	called	synthetic	0	0	0	3	0/39	38/39	0/6	5/6	6/8	75%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 28: ' * ' -> ' + ' | line 41: ' + ' -> ' - '
+init_view3	0x800E9234	148	called	real	16	1	0	0	9/11	11/11	1/2	2/2	7/8	88%				line 27: ' + ' -> ' - '
+update_rear_camera	0x800E92C8	788	called	real	2	2	0	0	35/77	61/77	6/22	12/22	1/8	12%		WEAK	kill 1/8	line 75: ' + ' -> ' - ' | line 75: ' + ' -> ' - ' | line 101: '0x1.47ae140000000p-7f' -> '(0x1.47ae140000000p-7f * 1.0001f)' | line 35: ' + ' -> ' - '
+fix_camera_in_space	0x800E9C70	444	called	real	6	0	0	2	21/33	33/33	5/8	7/8	6/8	75%				line 46: ' + ' -> ' - ' | line 45: ' + ' -> ' - '
+circle_camera_around_car	0x800E9E2C	732	called	synthetic	0	0	0	1	0/15	11/15	0/6	2/6	4/8	50%		WEAK	synthetic args only (ROM-called but no captured state reaches it); branch edges 2/6; kill 4/8	line 29: ' + ' -> ' - ' | line 18: ' + ' -> ' - ' | line 24: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 30: ' + ' -> ' - '
+DeathCam	0x800EA108	468	called	real	2	1	0	1	13/13	13/13	4/4	4/4	6/8	75%				line 126: ' + ' -> ' - ' | line 127: ' + ' -> ' - '
+UpdateCarObj	0x800EA2DC	280	called	real	0	1	0	3	0/9	9/9	0/2	2/2	7/8	88%				line 125: ' * ' -> ' + '
+View3Cam	0x800EA3F4	3048	called	real	22	1	0	1	152/199	174/199	44/70	56/70	7/8	88%				line 153: ' > ' -> ' >= '
+view1_suscomp_offset	0x800EAFDC	76	called	real	0	1	0	0	0/6	5/6	0/4	2/4	7/8	88%				line 21: ' < ' -> ' <= '
+munge_gLink_data	0x800EC914	596	called	real	3	0	0	1	30/39	39/39	9/14	12/14	4/8	50%		WEAK	kill 4/8	line 53: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 62: ' * ' -> ' + ' | line 29: ' + 1992 /*.in_game*/)' -> ' + 1996 /*.in_game*/)' | line 59: 'pp_ld_s16(' -> 'pp_ld_u16('
+screen_fade_set	0x800ED66C	248	called	real	16	0	0	1	3/6	4/6	1/4	3/4	2/5	40%		WEAK	lines 4/6; kill 2/5	line 17: ' >= ' -> ' > ' | line 17: ' < ' -> ' <= ' | line 17: '0x1.fe00000000000p+7f' -> '(0x1.fe00000000000p+7f * 1.0001f)'
+exit_game_hook	0x800EE7AC	8	called	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (ROM-called but no captured state reaches it)	
 func_800EE7B4	0x800EE7B4	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800EE8AC	0x800EE8AC	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800EF5B0	0x800EF5B0	124	called	synthetic	0	0	0	2	0/8	7/8	0/4	3/4	6/8	75%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 17: ' + ' -> ' - ' | line 20: ' + ' -> ' - '
-func_800EF62C	0x800EF62C	712	address-taken	real	20	0	0	2	10/41	18/41	5/28	9/28	3/8	38%		WEAK	lines 18/41; branch edges 9/28; kill 3/8	line 26: ' + ' -> ' - ' | line 21: ' & ' -> ' | ' | line 24: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 20: ' >> ' -> ' << '
-func_800F0674	0x800F0674	472	called	real	80	0	0	3	4/31	22/31	2/40	26/40	5/8	62%				line 44: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 32: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 34: ' * ' -> ' + '
-func_800F084C	0x800F084C	200	called	real	10	0	0	0	9/9	9/9	2/2	2/2	2/8	25%		WEAK	kill 2/8	line 22: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 19: ' + ' -> ' - ' | line 24: ' | ' -> ' & ' | line 21: ' + 0)' -> ' + 4)'
-func_800F1114	0x800F1114	252	called	real	8	0	0	0	10/18	10/18	10/14	10/14	1/8	12%		WEAK	lines 10/18; kill 1/8	line 24: ' * ' -> ' + ' | line 17: ' != ' -> ' == ' | line 32: ' + ' -> ' - ' | line 32: ' != ' -> ' == '
+RenameBlit	0x800EF5B0	124	called	synthetic	0	0	0	2	0/8	7/8	0/4	3/4	6/8	75%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 17: ' + ' -> ' - ' | line 20: ' + ' -> ' - '
+AnimateTach	0x800EF62C	712	address-taken	real	20	0	0	2	10/41	18/41	5/28	9/28	3/8	38%		WEAK	lines 18/41; branch edges 9/28; kill 3/8	line 26: ' + ' -> ' - ' | line 21: ' & ' -> ' | ' | line 24: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 20: ' >> ' -> ' << '
+checkword	0x800F0674	472	called	real	80	0	0	3	4/31	22/31	2/40	26/40	5/8	62%				line 44: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 32: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 34: ' * ' -> ' + '
+FilterBadChars	0x800F084C	200	called	real	10	0	0	0	9/9	9/9	2/2	2/2	2/8	25%		WEAK	kill 2/8	line 22: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 19: ' + ' -> ' - ' | line 24: ' | ' -> ' & ' | line 21: ' + 0)' -> ' + 4)'
+results_boxes_free	0x800F1114	252	called	real	8	0	0	0	10/18	10/18	10/14	10/14	1/8	12%		WEAK	lines 10/18; kill 1/8	line 24: ' * ' -> ' + ' | line 17: ' != ' -> ' == ' | line 32: ' + ' -> ' - ' | line 32: ' != ' -> ' == '
 func_800F1928	0x800F1928	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800F1D04	0x800F1D04	888	called	real	10	0	0	1	13/46	18/46	4/38	8/38	4/8	50%		WEAK	lines 18/46; branch edges 8/38; kill 4/8	line 41: ' + ' -> ' - ' | line 38: ' == ' -> ' != ' | line 30: ' * ' -> ' + ' | line 38: ' + ' -> ' - '
+name_table_find_or_add	0x800F1D04	888	called	real	10	0	0	1	13/46	18/46	4/38	8/38	4/8	50%		WEAK	lines 18/46; branch edges 8/38; kill 4/8	line 41: ' + ' -> ' - ' | line 38: ' == ' -> ' != ' | line 30: ' * ' -> ' + ' | line 38: ' + ' -> ' - '
 func_800F2710	0x800F2710	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800F2718	0x800F2718	368	called	real	2	0	0	1	11/23	17/23	9/24	17/24	3/8	38%		WEAK	kill 3/8	line 83: ' * ' -> ' + ' | line 96: ' < ' -> ' <= ' | line 96: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 83: ' || ' -> ' && '
-func_800F2888	0x800F2888	416	called	real	14	0	0	0	14/27	14/27	9/16	9/16	2/8	25%		WEAK	lines 14/27; kill 2/8	line 25: ' + ' -> ' - ' | line 25: ' + 1 /*.active*/)' -> ' + 5 /*.active*/)' | line 25: ' + ' -> ' - ' | line 25: ' * ' -> ' + '
-func_800F42C8	0x800F42C8	240	called	synthetic	0	0	0	1	0/23	23/23	0/4	3/4	2/8	25%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/8	line 21: ' + 1780)' -> ' + 1784)' | line 27: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 32: ' * ' -> ' + ' | line 30: ' - ' -> ' + '
-func_800F43B8	0x800F43B8	576	called	synthetic	0	0	0	2	0/30	20/30	0/22	10/22	1/8	12%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 20/30; branch edges 10/22; kill 1/8	line 57: ' + ' -> ' - ' | line 64: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 21: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 28: 'pp_ld_u8(' -> 'pp_ld_s8('
+unlocks_msg_update	0x800F2718	368	called	real	2	0	0	1	11/23	17/23	9/24	17/24	3/8	38%		WEAK	kill 3/8	line 83: ' * ' -> ' + ' | line 96: ' < ' -> ' <= ' | line 96: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 83: ' || ' -> ' && '
+name_entry_init	0x800F2888	416	called	real	14	0	0	0	14/27	14/27	9/16	9/16	2/8	25%		WEAK	lines 14/27; kill 2/8	line 25: ' + ' -> ' - ' | line 25: ' + 1 /*.active*/)' -> ' + 5 /*.active*/)' | line 25: ' + ' -> ' - ' | line 25: ' * ' -> ' + '
+circuit_code_build	0x800F42C8	240	called	synthetic	0	0	0	1	0/23	23/23	0/4	3/4	2/8	25%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/8	line 21: ' + 1780)' -> ' + 1784)' | line 27: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 32: ' * ' -> ' + ' | line 30: ' - ' -> ' + '
+circuit_stats_add	0x800F43B8	576	called	synthetic	0	0	0	2	0/30	20/30	0/22	10/22	1/8	12%		WEAK	synthetic args only (ROM-called but no captured state reaches it); lines 20/30; branch edges 10/22; kill 1/8	line 57: ' + ' -> ' - ' | line 64: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 21: 'pp_ld_u8(' -> 'pp_ld_s8(' | line 28: 'pp_ld_u8(' -> 'pp_ld_s8('
 graphics_chunk_b	0x800F4B8C	520	called	synthetic	0	0	0	2	0/30	23/30	0/20	11/20	2/8	25%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/8	line 52: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 32: ' + ' -> ' - ' | line 27: ' + ' -> ' - ' | line 44: ' + ' -> ' - '
-func_800F56E0	0x800F56E0	2072	called	real	16	0	0	0	29/78	29/78	14/66	14/66	3/8	38%		WEAK	lines 29/78; branch edges 14/66; kill 3/8	line 142: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 35: ' * ' -> ' + ' | line 45: ' == ' -> ' != ' | line 143: ' + ' -> ' - '
-func_800F6928	0x800F6928	400	called	perturbed-real	0	0	3	0	0/19	18/19	0/8	5/8	6/8	75%				line 25: ' > ' -> ' >= ' | line 21: ' > ' -> ' >= '
-func_800F7448	0x800F7448	284	called	synthetic	0	0	0	1	0/20	20/20	0/0	0/0	5/8	62%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 24: ' << ' -> ' >> ' | line 43: ' + ' -> ' - ' | line 30: ' << ' -> ' >> '
-func_800F7564	0x800F7564	76	called	synthetic	0	0	0	2	0/6	6/6	0/4	4/4	3/8	38%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 3/8	line 18: ' < ' -> ' <= ' | line 20: ' + ' -> ' - ' | line 20: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 18: 'pp_ld_s16(' -> 'pp_ld_u16('
-func_800F75B0	0x800F75B0	32	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	2/5	40%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/5	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' + ' -> ' - ' | line 16: ' * ' -> ' + '
-func_800F75D0	0x800F75D0	28	called	synthetic	0	0	0	2	0/1	1/1	0/0	0/0	2/5	40%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/5	line 16: ' + ' -> ' - ' | line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' * ' -> ' + '
-func_800F75EC	0x800F75EC	24	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	1/5	20%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 1/5	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' + ' -> ' - ' | line 16: ' * ' -> ' + ' | line 16: ' * ' -> ' + '
-func_800F7604	0x800F7604	28	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	3/5	60%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 16: ' * ' -> ' + ' | line 16: 'pp_ld_s8(' -> 'pp_ld_u8('
-func_800F7620	0x800F7620	36	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	2/5	40%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/5	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' + ' -> ' - ' | line 16: ' * ' -> ' + '
-func_800F7644	0x800F7644	88	called	real	1	0	0	1	5/6	6/6	3/4	4/4	2/8	25%		WEAK	kill 2/8	line 18: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 20: ' * ' -> ' + ' | line 20: ' + ' -> ' - ' | line 18: '(s32)(0)' -> '(s32)(1)'
-func_800F769C	0x800F769C	1020	called	synthetic	0	0	0	2	0/55	50/55	0/26	18/26	0/8	0%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 0/8	line 74: ' + 1668 /*Statistics.e*/)' -> ' + 1672 /*Statistics.e*/)' | line 20: ' + ' -> ' - ' | line 63: ' + ' -> ' - ' | line 38: ' < ' -> ' <= '
-func_800F7A98	0x800F7A98	392	called	synthetic	0	0	0	5	0/23	17/23	0/16	11/16	3/8	38%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 3/8	line 22: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 29: ' * ' -> ' + ' | line 29: ' * ' -> ' + ' | line 34: 'pp_ld_u16(' -> 'pp_ld_s16('
-func_800F7E30	0x800F7E30	64	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	5/6	83%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 16: 'pp_ld_s8(' -> 'pp_ld_u8('
+race_stats_commit	0x800F56E0	2072	called	real	16	0	0	0	29/78	29/78	14/66	14/66	3/8	38%		WEAK	lines 29/78; branch edges 14/66; kill 3/8	line 142: 'pp_ld_u16(' -> 'pp_ld_s16(' | line 35: ' * ' -> ' + ' | line 45: ' == ' -> ' != ' | line 143: ' + ' -> ' - '
+screen_dim_curve_set	0x800F6928	400	called	perturbed-real	0	0	3	0	0/19	18/19	0/8	5/8	6/8	75%				line 25: ' > ' -> ' >= ' | line 21: ' > ' -> ' >= '
+gfx_fill_screen	0x800F7448	284	called	synthetic	0	0	0	1	0/20	20/20	0/0	0/0	5/8	62%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 24: ' << ' -> ' >> ' | line 43: ' + ' -> ' - ' | line 30: ' << ' -> ' >> '
+unl_any_circuit	0x800F7564	76	called	synthetic	0	0	0	2	0/6	6/6	0/4	4/4	3/8	38%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 3/8	line 18: ' < ' -> ' <= ' | line 20: ' + ' -> ' - ' | line 20: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 18: 'pp_ld_s16(' -> 'pp_ld_u16('
+unl_frame_unlocked	0x800F75B0	32	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	2/5	40%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/5	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' + ' -> ' - ' | line 16: ' * ' -> ' + '
+unl_tire_unlocked	0x800F75D0	28	called	synthetic	0	0	0	2	0/1	1/1	0/0	0/0	2/5	40%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/5	line 16: ' + ' -> ' - ' | line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' * ' -> ' + '
+unl_trans_unlocked	0x800F75EC	24	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	1/5	20%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 1/5	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' + ' -> ' - ' | line 16: ' * ' -> ' + ' | line 16: ' * ' -> ' + '
+unl_engine_unlocked	0x800F7604	28	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	3/5	60%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 16: ' * ' -> ' + ' | line 16: 'pp_ld_s8(' -> 'pp_ld_u8('
+unl_car_unlocked	0x800F7620	36	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	2/5	40%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/5	line 16: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 16: ' + ' -> ' - ' | line 16: ' * ' -> ' + '
+unl_any_track	0x800F7644	88	called	real	1	0	0	1	5/6	6/6	3/4	4/4	2/8	25%		WEAK	kill 2/8	line 18: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 20: ' * ' -> ' + ' | line 20: ' + ' -> ' - ' | line 18: '(s32)(0)' -> '(s32)(1)'
+stats_totals_accumulate	0x800F769C	1020	called	synthetic	0	0	0	2	0/55	50/55	0/26	18/26	0/8	0%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 0/8	line 74: ' + 1668 /*Statistics.e*/)' -> ' + 1672 /*Statistics.e*/)' | line 20: ' + ' -> ' - ' | line 63: ' + ' -> ' - ' | line 38: ' < ' -> ' <= '
+track_coin_collected	0x800F7A98	392	called	synthetic	0	0	0	5	0/23	17/23	0/16	11/16	3/8	38%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 3/8	line 22: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 29: ' * ' -> ' + ' | line 29: ' * ' -> ' + ' | line 34: 'pp_ld_u16(' -> 'pp_ld_s16('
+battle_score_add	0x800F7E30	64	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	5/6	83%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 16: 'pp_ld_s8(' -> 'pp_ld_u8('
 func_800F8B68	0x800F8B68	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800F8E90	0x800F8E90	56	called	synthetic	0	0	0	1	0/9	9/9	0/0	0/0	2/8	25%		WEAK	synthetic args only (ROM-called but no captured state reaches it); kill 2/8	line 22: ' * ' -> ' + ' | line 21: ' * ' -> ' + ' | line 20: ' * ' -> ' + ' | line 20: ' * ' -> ' + '
-func_800FAD50	0x800FAD50	144	called	real	16	0	0	0	5/5	5/5	0/0	0/0	8/8	100%				
+init_steady_move_cam	0x800FAD50	144	called	real	16	0	0	0	5/5	5/5	0/0	0/0	8/8	100%				
 func_800FAEE4	0x800FAEE4	108	called	real	3	0	0	0	4/4	4/4	2/2	2/2	7/8	88%				line 17: '(s32)(0)' -> '(s32)(1)'
 func_800FAF50	0x800FAF50	28	no-ref-found	synthetic	0	0	0	1	0/2	2/2	0/0	0/0	0/1	0%		WEAK	synthetic args only (dead code: no ROM reference)	line 17: 'pp_ld_u16(' -> 'pp_ld_s16('
 func_800FBE20	0x800FBE20	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
 func_800FBE28	0x800FBE28	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_800FBE30	0x800FBE30	48	called	real	10	0	0	0	2/2	2/2	2/2	2/2	0/2	0%				line 17: ' < ' -> ' <= ' | line 17: 'pp_ld_s16(' -> 'pp_ld_u16('
-func_800FBE60	0x800FBE60	120	called	perturbed-real	0	0	1	0	0/8	8/8	0/2	2/2	7/8	88%				line 21: ' * ' -> ' + '
-func_800FBED8	0x800FBED8	84	called	perturbed-real	0	0	1	1	0/6	6/6	0/6	4/6	5/8	62%				line 17: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 17: ' < ' -> ' <= ' | line 17: 'pp_ld_s8(' -> 'pp_ld_u8('
-func_800FBF2C	0x800FBF2C	92	called	real	0	1	0	0	0/3	3/3	0/2	1/2	1/3	33%		WEAK	kill 1/3	line 17: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 16: ' + ' -> ' - '
+countdown_player_noop	0x800FBE30	48	called	real	10	0	0	0	2/2	2/2	2/2	2/2	0/2	0%				line 17: ' < ' -> ' <= ' | line 17: 'pp_ld_s16(' -> 'pp_ld_u16('
+race_go_reset	0x800FBE60	120	called	perturbed-real	0	0	1	0	0/8	8/8	0/2	2/2	7/8	88%				line 21: ' * ' -> ' + '
+race_time_limit	0x800FBED8	84	called	perturbed-real	0	0	1	1	0/6	6/6	0/6	4/6	5/8	62%				line 17: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 17: ' < ' -> ' <= ' | line 17: 'pp_ld_s8(' -> 'pp_ld_u8('
+race_countdown	0x800FBF2C	92	called	real	0	1	0	0	0/3	3/3	0/2	1/2	1/3	33%		WEAK	kill 1/3	line 17: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 16: ' + ' -> ' - '
 func_800FD724	0x800FD724	48	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	2/8	25%		WEAK	synthetic args only (dead code: no ROM reference); kill 2/8	line 16: ' * ' -> ' + ' | line 16: ' + ' -> ' - ' | line 16: ' * ' -> ' + ' | line 16: ' + ' -> ' - '
-func_800FD754	0x800FD754	148	called	real	6	0	0	0	5/5	5/5	2/2	2/2	6/8	75%				line 20: ' + 3)' -> ' + 7)' | line 17: '(s32)(0)' -> '(s32)(1)'
-func_800FDF88	0x800FDF88	248	called	synthetic	0	0	0	1	0/11	10/11	0/2	1/2	6/8	75%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 17: ' + ' -> ' - ' | line 19: 'pp_ld_u8(' -> 'pp_ld_s8('
+mat3_scale_rows	0x800FD754	148	called	real	6	0	0	0	5/5	5/5	2/2	2/2	6/8	75%				line 20: ' + 3)' -> ' + 7)' | line 17: '(s32)(0)' -> '(s32)(1)'
+race_record_begin	0x800FDF88	248	called	synthetic	0	0	0	1	0/11	10/11	0/2	1/2	6/8	75%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 17: ' + ' -> ' - ' | line 19: 'pp_ld_u8(' -> 'pp_ld_s8('
 func_800FEC9C	0x800FEC9C	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_80100D24	0x80100D24	12	address-taken	real	32	0	0	0	1/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines			
-func_80105B74	0x80105B74	564	address-taken	perturbed-real	0	0	2	0	0/29	29/29	0/20	17/20	6/8	75%				line 51: ' + ' -> ' - ' | line 30: 'pp_ld_s8(' -> 'pp_ld_u8('
-func_80105DA8	0x80105DA8	256	address-taken	real	64	0	0	1	4/12	6/12	2/8	3/8	4/8	50%		WEAK	lines 6/12; branch edges 3/8; kill 4/8	line 20: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 20: ' * ' -> ' + ' | line 25: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 20: ' + ' -> ' - '
-func_80106D94	0x80106D94	1604	address-taken	real	40	0	0	3	53/68	61/68	20/40	25/40	6/8	75%				line 55: '0x1.0800000000000p+9f' -> '(0x1.0800000000000p+9f * 1.0001f)' | line 37: ' + 26 /*Blit.Hide*/)' -> ' + 30 /*Blit.Hide*/)'
+callback_return_true	0x80100D24	12	address-taken	real	32	0	0	0	1/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines			
+results_order_build	0x80105B74	564	address-taken	perturbed-real	0	0	2	0	0/29	29/29	0/20	17/20	6/8	75%				line 51: ' + ' -> ' - ' | line 30: 'pp_ld_s8(' -> 'pp_ld_u8('
+hud_crossbones_anim	0x80105DA8	256	address-taken	real	64	0	0	1	4/12	6/12	2/8	3/8	4/8	50%		WEAK	lines 6/12; branch edges 3/8; kill 4/8	line 20: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 20: ' * ' -> ' + ' | line 25: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 20: ' + ' -> ' - '
+hud_odometer_anim	0x80106D94	1604	address-taken	real	40	0	0	3	53/68	61/68	20/40	25/40	6/8	75%				line 55: '0x1.0800000000000p+9f' -> '(0x1.0800000000000p+9f * 1.0001f)' | line 37: ' + 26 /*Blit.Hide*/)' -> ' + 30 /*Blit.Hide*/)'
 func_80107AEC	0x80107AEC	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_80108DA8	0x80108DA8	408	address-taken	real	10	0	0	2	16/26	23/26	7/16	10/16	2/8	25%		WEAK	kill 2/8	line 39: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 27: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 32: ' + ' -> ' - ' | line 22: 'pp_ld_s8(' -> 'pp_ld_u8('
-func_80109A60	0x80109A60	1268	address-taken	real	80	0	0	1	49/53	50/53	24/36	26/36	5/8	62%				line 65: ' + ' -> ' - ' | line 64: ' + ' -> ' - ' | line 65: ' * ' -> ' + '
+AnimateRadar	0x80108DA8	408	address-taken	real	10	0	0	2	16/26	23/26	7/16	10/16	2/8	25%		WEAK	kill 2/8	line 39: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 27: 'pp_ld_s8(' -> 'pp_ld_u8(' | line 32: ' + ' -> ' - ' | line 22: 'pp_ld_s8(' -> 'pp_ld_u8('
+AnimateDot	0x80109A60	1268	address-taken	real	80	0	0	1	49/53	50/53	24/36	26/36	5/8	62%				line 65: ' + ' -> ' - ' | line 64: ' + ' -> ' - ' | line 65: ' * ' -> ' + '
 func_8010B520	0x8010B520	8	no-ref-found	synthetic	0	0	0	1	0/0	0/0	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (dead code: no ROM reference)	
-func_8010C02C	0x8010C02C	696	address-taken	real	41	0	0	0	37/46	37/46	11/22	11/22	0/8	0%		WEAK	kill 0/8	line 48: ' + 0 /*.x*/)' -> ' + 4 /*.x*/)' | line 47: ' * ' -> ' + ' | line 55: ' + ' -> ' - ' | line 33: ' + ' -> ' - '
-func_8010C2E4	0x8010C2E4	356	address-taken	real	1	0	0	1	24/30	25/30	7/26	8/26	1/8	12%		WEAK	branch edges 8/26; kill 1/8	line 27: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 26: ' * ' -> ' + ' | line 42: ' + ' -> ' - ' | line 27: ' + 1732 /*Car.s6C4*/)' -> ' + 1736 /*Car.s6C4*/)'
-func_8010C448	0x8010C448	320	address-taken	real	24	1	0	1	21/26	25/26	3/10	8/10	1/8	12%		WEAK	kill 1/8	line 32: ' + ' -> ' - ' | line 45: ' + 0)' -> ' + 4)' | line 27: ' + ' -> ' - ' | line 32: ' + 12)' -> ' + 16)'
-func_8010C588	0x8010C588	320	address-taken	real	2	0	0	2	22/26	25/26	5/10	8/10	5/8	62%				line 35: '0x1.c000000000000p+1f' -> '(0x1.c000000000000p+1f * 1.0001f)' | line 45: '0x1.0000000000000p+2f' -> '(0x1.0000000000000p+2f * 1.0001f)' | line 34: ' * ' -> ' + '
-func_8010C7CC	0x8010C7CC	40	address-taken	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (ROM-called but no captured state reaches it)	
+object_box_car_collide	0x8010C02C	696	address-taken	real	41	0	0	0	37/46	37/46	11/22	11/22	0/8	0%		WEAK	kill 0/8	line 48: ' + 0 /*.x*/)' -> ' + 4 /*.x*/)' | line 47: ' * ' -> ' + ' | line 55: ' + ' -> ' - ' | line 33: ' + ' -> ' - '
+camera_scene_trigger_update	0x8010C2E4	356	address-taken	real	1	0	0	1	24/30	25/30	7/26	8/26	1/8	12%		WEAK	branch edges 8/26; kill 1/8	line 27: 'pp_ld_s16(' -> 'pp_ld_u16(' | line 26: ' * ' -> ' + ' | line 42: ' + ' -> ' - ' | line 27: ' + 1732 /*Car.s6C4*/)' -> ' + 1736 /*Car.s6C4*/)'
+OverlapTarget	0x8010C448	320	address-taken	real	24	1	0	1	21/26	25/26	3/10	8/10	1/8	12%		WEAK	kill 1/8	line 32: ' + ' -> ' - ' | line 45: ' + 0)' -> ' + 4)' | line 27: ' + ' -> ' - ' | line 32: ' + 12)' -> ' + 16)'
+target_overlap_low	0x8010C588	320	address-taken	real	2	0	0	2	22/26	25/26	5/10	8/10	5/8	62%				line 35: '0x1.c000000000000p+1f' -> '(0x1.c000000000000p+1f * 1.0001f)' | line 45: '0x1.0000000000000p+2f' -> '(0x1.0000000000000p+2f * 1.0001f)' | line 34: ' * ' -> ' + '
+target_overlap_none	0x8010C7CC	40	address-taken	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (ROM-called but no captured state reaches it)	
 func_8010FC60	0x8010FC60	16	address-taken	synthetic	0	0	0	1	0/2	2/2	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (ROM-called but no captured state reaches it)	
 func_8010FC70	0x8010FC70	16	address-taken	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	0/0	n/a	no mutable operator on executed lines	WEAK	synthetic args only (ROM-called but no captured state reaches it)	
-func_8010FD60	0x8010FD60	28	address-taken	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	2/2	100%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	
+rom_addr_to_pi	0x8010FD60	28	address-taken	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	2/2	100%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	

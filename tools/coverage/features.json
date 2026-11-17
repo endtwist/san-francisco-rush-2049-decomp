@@ -192,7 +192,7 @@
     "docs/045"
    ],
    "rom_functions": [
-    "0x800A377C track_render_process (040)",
+    "0x800A377C pak_poll (040)",
     "0x8009C8F0 track_geometry_process (040)",
     "0x80096734 DL interpreter (040)",
     "0x8009DC50 track collision (040)",
@@ -547,7 +547,7 @@
     "strings EFFECTS VOLUME .. RESET TO DEFAULTS"
    ],
    "rom_functions": [
-    "0x800CE358 menu_options_screen (inventory name)",
+    "0x800CE358 setFBCollisionForce (inventory name)",
     "0x800CF290 menu_video_settings (inventory name)"
    ],
    "reach": [
@@ -655,8 +655,8 @@
     "docs/048 0x800A3A44 rumble-pak state 10"
    ],
    "rom_functions": [
-    "0x80009F20 osMotorInit",
-    "0x8000A194 osMotorStart",
+    "0x80009F20 __osMotorAccess",
+    "0x8000A194 osMotorInit",
     "0x800A3A44 rumble-pak state 10 (048)"
    ],
    "reach": [

@@ -104,7 +104,7 @@ static void init_slot(s32 i)
     pp_st_s16(car + 0x6C4, -1);
     pp_st_s8(rec + 0x358, 0);
     pp_st_s32(car + 0x3FC, -1);
-    pp_call_v(0x800B27E4u, "i", "func_800B27E4", 1, pp_ai(rec));
+    pp_call_v(0x800B27E4u, "i", "car_slots_clear", 1, pp_ai(rec));
 
     pp_st_s16(car + 0x7C8, (s16)((pp_ld_u8(slot + 6) & 0x80u) != 0));
     if (pp_ld_s16(car + 0x7C8) == 0) return;

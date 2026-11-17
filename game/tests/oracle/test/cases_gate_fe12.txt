@@ -2,62 +2,62 @@
 # dumps aimed at the survivors of the executed-line mutation pass (tools/port/mutgate.py), same rules as
 # cases_gate_designed.txt: the ROM (mipsi) and the port run from the identical state; kept only if they agree.
 #
-# func_800C2004 (stunt "air" timer, Ply.flags bit 4): r = t50 - t4C = 0.4f exactly, so after r -= 0.25 the
+# stunt_detect_wheelie (stunt "air" timer, Ply.flags bit 4): r = t50 - t4C = 0.4f exactly, so after r -= 0.25 the
 # 0.15000001f step lands on r == 0: the ROM calls 0x800C1B60(idx, 7, 0) once; a `r > 0` -> `r >= 0` mutant
 # calls it twice (Stunt.cnt[7] +2). (The `r > 0.25` -> `>=` mutant is equivalent: at r == 0.25 the loop
 # runs 0 times either way.)
-capture func_800C2004 ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C2BE0 1 0 patch=w:801569B8:00000004,w:80157238:00000003,w:801543CC:3ECCCCCD,w:80156A04:00000000  # r == 0.4f: loop exit at r == 0
-capture func_800C2004 ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C2BE0 1 0 args=s1 patch=w:801569B8:00000004,w:80157238:00000003,w:801543CC:3ECCCCCD,w:80156A04:00000000  # same, idx from s1
-# func_800C220C (Ply.flags bit 2, t44 / t48): same boundary, code 8
-capture func_800C220C ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C2BE0 1 0 patch=w:801569B8:00000002,w:80157238:00000003,w:801543CC:3ECCCCCD,w:801569FC:00000000  # r == 0.4f: loop exit at r == 0
-capture func_800C220C ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C2BE0 1 0 args=s1 patch=w:801569B8:00000002,w:80157238:00000003,w:801543CC:3ECCCCCD,w:801569FC:00000000  # same, idx from s1
+capture stunt_detect_wheelie ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C2BE0 1 0 patch=w:801569B8:00000004,w:80157238:00000003,w:801543CC:3ECCCCCD,w:80156A04:00000000  # r == 0.4f: loop exit at r == 0
+capture stunt_detect_wheelie ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C2BE0 1 0 args=s1 patch=w:801569B8:00000004,w:80157238:00000003,w:801543CC:3ECCCCCD,w:80156A04:00000000  # same, idx from s1
+# stunt_detect_endo (Ply.flags bit 2, t44 / t48): same boundary, code 8
+capture stunt_detect_endo ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C2BE0 1 0 patch=w:801569B8:00000002,w:80157238:00000003,w:801543CC:3ECCCCCD,w:801569FC:00000000  # r == 0.4f: loop exit at r == 0
+capture stunt_detect_endo ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C2BE0 1 0 args=s1 patch=w:801569B8:00000002,w:80157238:00000003,w:801543CC:3ECCCCCD,w:801569FC:00000000  # same, idx from s1
 #
 # mode_byte2_set(s16 a): a == 0 is the `a < 0` -> `a <= 0` boundary: the ROM stores 0 to 0x80149B60 (poisoned
 # 5A first); the mutant calls sound_update_channel(0) and stores Bank.f4.
 direct mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0 patch=b:80149B60:5A  # a == 0
 direct mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz -1 patch=b:80149B60:5A  # a < 0: sound_update_channel + Bank.f4
 #
-# func_80094FC4(pad) = s8 0x80144036[pad * 772] (controller-pak state byte): pads 1..3 with the neighbour
+# pak_state_byte6_get(pad) = s8 0x80144036[pad * 772] (controller-pak state byte): pads 1..3 with the neighbour
 # records set apart, so a `+` -> `-` index mutant reads another byte.
-direct func_80094FC4 ${ROOT}/game/frontend/fixtures/mode.bin.gz 1 patch=b:8014433A:07,b:80143D32:33  # pad 1
-direct func_80094FC4 ${ROOT}/game/frontend/fixtures/mode.bin.gz 2 patch=b:8014463E:85,b:80143A2E:11  # pad 2, negative s8
+direct pak_state_byte6_get ${ROOT}/game/frontend/fixtures/mode.bin.gz 1 patch=b:8014433A:07,b:80143D32:33  # pad 1
+direct pak_state_byte6_get ${ROOT}/game/frontend/fixtures/mode.bin.gz 2 patch=b:8014463E:85,b:80143A2E:11  # pad 2, negative s8
 #
-# func_800A464C(hay, needle) (strstr): a needle byte >= 0x80 that matches: the ROM returns the match; a u8 -> s8
+# strstr(hay, needle) (strstr): a needle byte >= 0x80 that matches: the ROM returns the match; a u8 -> s8
 # load mutant on the needle side compares -127 with 129 and returns 0.
-direct func_800A464C ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 0x80700010 patch=w:80700000:41814200,w:80700010:81420000  # "A\x81B" contains "\x81B"
-direct func_800A464C ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 0x80700010 patch=w:80700000:41F1F200,w:80700010:F1F20000  # high bytes, match at +1
+direct strstr ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 0x80700010 patch=w:80700000:41814200,w:80700010:81420000  # "A\x81B" contains "\x81B"
+direct strstr ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 0x80700010 patch=w:80700000:41F1F200,w:80700010:F1F20000  # high bytes, match at +1
 #
-# func_8008C720(x) = x > 0 ? atan(x) : -atan(-x) (0x8008C680). With the game's constants atan is odd, so the
+# atanf(x) = x > 0 ? atan(x) : -atan(-x) (0x8008C680). With the game's constants atan is odd, so the
 # `x > 0` -> `x >= 0` mutant is equivalent at +-0. With the 0x8008C680 range constant 0x801238E4 set to -1.0
 # and its offset 0x801238F0 to 1.0 (both read from RDRAM by the ROM), atan(+-0) = P(-1) + 1.0 != 0 and the
 # two arms differ in sign at x == 0.
-direct func_8008C720 ${ROOT}/game/frontend/fixtures/mode.bin.gz f:0.0 ipa=f12 patch=w:801238E4:BF800000,w:801238F0:3F800000  # x == +0, designed constants
+direct atanf ${ROOT}/game/frontend/fixtures/mode.bin.gz f:0.0 ipa=f12 patch=w:801238E4:BF800000,w:801238F0:3F800000  # x == +0, designed constants
 #
-# func_8010C02C (car vs. static object box, title / attract and every race): VACUOUS, it returns 0 on every path
+# object_box_car_collide (car vs. static object box, title / attract and every race): VACUOUS, it returns 0 on every path
 # and its own stores are stack only; the hit arm calls the collision response 0x800FD9F8, the only RDRAM writes.
 # No capture had a corner inside the box. Real circuit capture (car 3 at 12 units from object 0x80384BC0, box
 # x +-6.5, y 0..18.5, z -18.5..17.7) with car 3's position moved onto the object (+5 / +9 in y): the hit arm.
-entry func_8010C02C ${ROOT}/dumps/harvest10/misc/circuit/cap/func_8010C02C_7.bin.gz ${ROOT}/dumps/harvest10/misc/circuit/cap/func_8010C02C_7.regs patch=w:8014C1FC:4572FB80,w:8014C200:43FC8000,w:8014C204:44922200  # car on the object: hit, 0x800FD9F8 writes
-entry func_8010C02C ${ROOT}/dumps/harvest10/misc/circuit/cap/func_8010C02C_7.bin.gz ${ROOT}/dumps/harvest10/misc/circuit/cap/func_8010C02C_7.regs patch=w:8014C1FC:45732B80,w:8014C200:43FE8000,w:8014C204:4491E200  # off-centre overlap
+entry object_box_car_collide ${ROOT}/dumps/harvest10/misc/circuit/cap/func_8010C02C_7.bin.gz ${ROOT}/dumps/harvest10/misc/circuit/cap/func_8010C02C_7.regs patch=w:8014C1FC:4572FB80,w:8014C200:43FC8000,w:8014C204:44922200  # car on the object: hit, 0x800FD9F8 writes
+entry object_box_car_collide ${ROOT}/dumps/harvest10/misc/circuit/cap/func_8010C02C_7.bin.gz ${ROOT}/dumps/harvest10/misc/circuit/cap/func_8010C02C_7.regs patch=w:8014C1FC:45732B80,w:8014C200:43FE8000,w:8014C204:4491E200  # off-centre overlap
 #
-# func_8008C680(x) (atan with range reduction at tan(pi/8) = f32 0x801238E4 and tan(3pi/8) = 0x801238E8): x equal to
+# atanf_pos(x) (atan with range reduction at tan(pi/8) = f32 0x801238E4 and tan(3pi/8) = 0x801238E8): x equal to
 # each bound, so a `<` -> `<=` mutant takes the other reduction (a different rounding of the same angle).
-direct func_8008C680 ${ROOT}/game/frontend/fixtures/mode.bin.gz f:0.4142135679721832 ipa=f12  # x == tan(pi/8)
-direct func_8008C680 ${ROOT}/game/frontend/fixtures/mode.bin.gz f:2.4142136573791504 ipa=f12  # x == tan(3pi/8)
+direct atanf_pos ${ROOT}/game/frontend/fixtures/mode.bin.gz f:0.4142135679721832 ipa=f12  # x == tan(pi/8)
+direct atanf_pos ${ROOT}/game/frontend/fixtures/mode.bin.gz f:2.4142136573791504 ipa=f12  # x == tan(3pi/8)
 #
 # Input_SetPadSecondaryFlag(pad, on): PadConfig[pad] = 0x80140BF0 + 32 pad, bit 2 of +21. Pads 1 / 2 with the
 # record below (pad - 1 for a `+` -> `-` mutant: 0x80140BE5) set to the opposite value.
 direct Input_SetPadSecondaryFlag ${ROOT}/game/frontend/fixtures/mode.bin.gz 1 1 patch=b:80140C05:00,b:80140BE5:00  # set on pad 1
 direct Input_SetPadSecondaryFlag ${ROOT}/game/frontend/fixtures/mode.bin.gz 2 0 patch=b:80140C25:FF,b:80140BC5:FF  # clear on pad 2
 #
-# func_800947F0 (triangle wave 0x8017A630 from the clock 0x80118E30 += dt 0x8002EB94): dt 0 and clock 0.250012,
+# text_pulse_update (triangle wave 0x8017A630 from the clock 0x80118E30 += dt 0x8002EB94): dt 0 and clock 0.250012,
 # so u = frac(2 t) = 0.500024 lies between 0.5 and the 0.5 * 1.0001 constant mutant's bound.
-direct func_800947F0 ${ROOT}/game/frontend/fixtures/mode.bin.gz patch=w:8002EB94:00000000,w:80118E30:3E800193  # u just above 0.5
+direct text_pulse_update ${ROOT}/game/frontend/fixtures/mode.bin.gz patch=w:8002EB94:00000000,w:80118E30:3E800193  # u just above 0.5
 #
-# func_800E9234(rec): player index s8 rec+860 -> f32 0x801526E0[p] / 0x801526F8[p], s8 0x80152574[p]. Index 0 cannot
+# init_view3(rec): player index s8 rec+860 -> f32 0x801526E0[p] / 0x801526F8[p], s8 0x80152574[p]. Index 0 cannot
 # tell `+` from `-`: a record in free memory with index 2 / 3, the tables poisoned, both values of the 0x801174B4 bit 3.
-direct func_800E9234 ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 patch=b:8070035C:02,w:801526D8:5A5A5A5A,w:801526E8:5A5A5A5A,w:801526F0:5A5A5A5A,w:80152700:5A5A5A5A  # index 2
-direct func_800E9234 ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 patch=b:8070035C:03,w:801174B4:00000008,w:801526D4:5A5A5A5A,w:801526EC:5A5A5A5A,w:801526EC:5A5A5A5A,w:80152704:5A5A5A5A  # index 3, bit 3 set
+direct init_view3 ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 patch=b:8070035C:02,w:801526D8:5A5A5A5A,w:801526E8:5A5A5A5A,w:801526F0:5A5A5A5A,w:80152700:5A5A5A5A  # index 2
+direct init_view3 ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 patch=b:8070035C:03,w:801174B4:00000008,w:801526D4:5A5A5A5A,w:801526EC:5A5A5A5A,w:801526EC:5A5A5A5A,w:80152704:5A5A5A5A  # index 3, bit 3 set
 #
 # game_mode_handler 0x800C9AE0 (top of the per-frame title / menu / race path): after the blocking receive it drains the
 # retrace queue 0x8002ECC0 with non-blocking receives; with at most one message pending (every capture) the drain loop

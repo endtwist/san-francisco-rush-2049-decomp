@@ -13,7 +13,7 @@ s32 pp_menu_item_value_get(u32 h);
 s32 pp_menu_item_value_get(u32 h)
 {
     {
-        return (s32)pp_call_i(0x800CBF2Cu, "iii", "func_800CBF2C", 3, pp_ai(h), pp_ai(1), pp_ai(1));
+        return (s32)pp_call_i(0x800CBF2Cu, "iii", "ghost_slot_bind", 3, pp_ai(h), pp_ai(1), pp_ai(1));
     }
 }
 

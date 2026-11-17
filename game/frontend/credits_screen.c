@@ -18,15 +18,15 @@ void pp_credits_screen(void)
         s32 temp_v0_2;
         s32 new_var;
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-        temp_v0 = pp_call_i(0x80091B00u, "", "func_80091B00", 0);
+        temp_v0 = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
         pp_st_s8(temp_v0 + 2 * 1u, 1);
         temp_v0_2 = 0;
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801427A8u), pp_ai(temp_v0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(temp_v0), pp_ai(0));
         if (pp_ld_s8(0x8011062Cu) != temp_v0_2)
             {
                 var_s0 = 0x801102B4u;
-                /* fixed: the near-miss source called func_80091B00 (message-slot allocator) a second time here;
+                /* fixed: the near-miss source called snd_cmd_alloc (message-slot allocator) a second time here;
                  * the ROM does not (0x800D66FC..0x800D6718: straight into the record loop) */
                 new_var = 0;
                 do
@@ -34,7 +34,7 @@ void pp_credits_screen(void)
                         temp_v0_2 = pp_ld_s32(var_s0 + 4 * 1u);
                         if (temp_v0_2 != -1)
                             {
-                                pp_call_v(0x80090088u, "iii", "entity_spawn_callback", 3, pp_ai((u32)(s16)temp_v0_2), pp_ai((u32)new_var), pp_ai(0));
+                                pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)(s16)temp_v0_2), pp_ai((u32)new_var), pp_ai(0));
                                 pp_st_s32(var_s0 + 4 * 1u, -1);
                             }
                         var_s0 = var_s0 + 16 * 4u;
@@ -51,7 +51,7 @@ void pp_credits_screen(void)
                 pp_st_s8(0x8011062Cu, (s8)(pp_ld_s8(0x8011062Cu) + new_var));
                 if (pp_ld_s32(0x80110630u) != new_var)
                     {
-                        pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)pp_ld_s32(0x80110630u)));
+                        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)pp_ld_s32(0x80110630u)));
                         pp_st_s32(0x80110630u, 0);
                     }
                 pp_call_v(0x800B557Cu, "", "ambient_sounds_clear", 0);

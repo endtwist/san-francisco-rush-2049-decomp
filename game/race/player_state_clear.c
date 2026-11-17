@@ -17,7 +17,7 @@ void pp_player_state_clear(void)
         handle = pp_ld_s32(0x801541A4u);
         if (handle != 0)
             {
-                pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)handle));
+                pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)handle));
                 pp_st_s32(0x801541A4u, 0);
             }
     }

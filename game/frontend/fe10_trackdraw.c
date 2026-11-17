@@ -122,7 +122,7 @@ u32 fe_td_venue_box(u32 e)
         else if (t2 == 0x12) pp_st_s16(e + 0x22, (s16)((s32)((u32)wm * (u32)(s32)pp_ld_s8(0x80152030u)) / 5));
         else if (t2 == 0x13) pp_st_s16(e + 0x22, (s16)half((s32)((u32)wm * (u32)(s32)pp_ld_s8(0x80150EFCu))));
     }
-    CV(0x80094EC8u, "i", "Input_ApplyPadConfig", 1, A(e));
+    CV(0x80094EC8u, "i", "UpdateBlit", 1, A(e));
     return 1;
 }
 
@@ -152,9 +152,9 @@ u32 fe_td_arrow(u32 e)
     s32 sel = pp_ld_s8(0x803BA908u) != 0;
     if (sel == 0) sel = !(k1 < 2);
     u32 str = pp_ld_u32(0x803B8294u + ((u32)k3 << 3) + ((u32)(s32)(s16)sel << 2));
-    CV(0x800EF5B0u, "iii", "func_800EF5B0", 3, A(e), A(str), A(1));
+    CV(0x800EF5B0u, "iii", "RenameBlit", 3, A(e), A(str), A(1));
     if (k0 != 0) {
-        f32 f0 = pp_call_f(0x800BEA30u, "", "func_800BEA30", 0);
+        f32 f0 = pp_call_f(0x800BEA30u, "", "text_scale_get", 0);
         f32 f6 = f0 * 255.0f;
         pp_st_u8(e + 0x18, pp_f2i_u8(f6));
     }
@@ -164,7 +164,7 @@ u32 fe_td_arrow(u32 e)
     pp_st_s16(e + 0x10, (s16)(pp_ld_s16(pos + 2) - half(pp_ld_s16(e + 0x16))));
     if (k2 == 0) {
         pp_st_u32(fp + 0x24, v1);    /* spill across the call */
-        CI(0x800B42F0u, "i", "object_create", 1, A(0xB));
+        CI(0x800B42F0u, "i", "font_size_set", 1, A(0xB));
         if (v1 == 0) {
             s32 cur = pp_ld_s16(CURSOR);
             u32 idx = pp_ld_u32(STRS + 0xC);
@@ -172,7 +172,7 @@ u32 fe_td_arrow(u32 e)
             u32 tab = pp_ld_u32(STRS + 0x10);
             u32 lang = pp_ld_u16(idx + 2);
             u32 s = pp_ld_u32(tab + ((u32)kind << 2) + (lang << 2));
-            u32 wd = CI(0x800B3FA4u, "ii", "object_manager_update", 2, A(s), A(0xFFFFFFFFu));
+            u32 wd = CI(0x800B3FA4u, "ii", "text_width", 2, A(s), A(0xFFFFFFFFu));
             pp_st_s16(e + 0xE, (s16)(pp_ld_s16(e + 0xE) - (s32)wd));
         }
         if (v1 == 0 || v1 == 4) {
@@ -185,7 +185,7 @@ u32 fe_td_arrow(u32 e)
         u32 p = ((u32)pp_ld_u16(e + 0x34) << 5) + 0x80140BF0u;
         pp_st_u8(p + 0x15, (u8)(pp_ld_u8(p + 0x15) | 8));
     }
-    CV(0x80094EC8u, "i", "Input_ApplyPadConfig", 1, A(e));
+    CV(0x80094EC8u, "i", "UpdateBlit", 1, A(e));
     return 1;
 }
 
@@ -197,8 +197,8 @@ static void colour(u32 fp, int near)
     u32 a1 = pp_ld_u32(0x801146C0u);
     u32 a0 = pp_ld_u32(fp + 0);
     pp_st_u32(fp + 4, a1);
-    CV(0x800BEA3Cu, "ii", "func_800BEA3C", 2, A(a0), A(a1));
-    CV(0x800B74A0u, "i", "dispatch_handler", 1, A(near ? 1 : 0x16));
+    CV(0x800BEA3Cu, "ii", "text_shadow_set", 2, A(a0), A(a1));
+    CV(0x800B74A0u, "i", "text_color_set", 1, A(near ? 1 : 0x16));
 }
 
 /* part of a row at record R: alpha 0x800ED66C (byte), screen position of R + pos,
@@ -207,7 +207,7 @@ static void text_row(u32 fp, u32 r, u32 pos, u32 foff, u32 limaddr, u32 alpha, s
 {
     f32 f12 = (f32)(s32)alpha;
     if ((s32)alpha < 0) f12 = f12 + 4294967296.0f;
-    CV(0x800ED66Cu, "f", "func_800ED66C", 1, F(f12));
+    CV(0x800ED66Cu, "f", "screen_fade_set", 1, F(f12));
     CV(0x800A6244u, "iiiii", "title_pos_calc", 5, A(0), A(r + pos), A(SCRN), A(0), A(fp + 0x74));
     f32 k = 35.0f * pp_ld_f32(0x803B771Cu);
     f32 x = (f32)pp_ld_s16(fp + 0x74);
@@ -220,7 +220,7 @@ static void text_row(u32 fp, u32 r, u32 pos, u32 foff, u32 limaddr, u32 alpha, s
 
 static void put(s32 s1, s32 s2, u32 str)
 {
-    CV(0x800B71D4u, "iii", "state_utility", 3, A((u32)(s32)(s16)s1), A((u32)(s32)(s16)s2), A(str));
+    CV(0x800B71D4u, "iii", "text_draw", 3, A((u32)(s32)(s16)s1), A((u32)(s32)(s16)s2), A(str));
 }
 
 /* string table entry: *(0x8017A4F0) [idx(off) + on] */
@@ -298,14 +298,14 @@ u32 fe_td_text(u32 e)
     PP_FRAME_ROM(fp, 0xD8);
     pp_st_u32(fp + 0xD8, e);
     if (pp_ld_u32(SHOWN) != 1) return 1;
-    CV(0x800B65B4u, "f", "render_helper", 1, F(0.0f));
-    CV(0x800B669Cu, "ii", "func_800B669C", 2, A(0), A(1));
+    CV(0x800B65B4u, "f", "text_depth_set", 1, F(0.0f));
+    CV(0x800B669Cu, "ii", "text_mode_set", 2, A(0), A(1));
     CV(0x800A6244u, "iiiii", "title_pos_calc", 5, A(0), A(0x803B75C4u), A(SCRN), A(0), A(fp + 0x74));
     s32 s1 = pp_ld_s16(fp + 0x74), s2 = pp_ld_s16(fp + 0x76);
-    CI(0x800B42F0u, "i", "object_create", 1, A(0xD));
-    CV(0x800B74A0u, "i", "dispatch_handler", 1, A(1));
+    CI(0x800B42F0u, "i", "font_size_set", 1, A(0xD));
+    CV(0x800B74A0u, "i", "text_color_set", 1, A(1));
     u32 s4 = fp + 0x7C;
-    CV(0x800B4360u, "ii", "fcvt_wrapper", 2, A(s4), A(pp_ld_u32(pp_ld_u32(STRS + 4) + 0xB4)));
+    CV(0x800B4360u, "ii", "text_sprintf", 2, A(s4), A(pp_ld_u32(pp_ld_u32(STRS + 4) + 0xB4)));
     u32 x = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s4), A((u32)(s32)(s16)s1));
     put((s32)x, s2, s4);
     if (pp_ld_s8(0x80156994u) == 0 && pp_ld_s8(0x8014978Cu) == 5) {
@@ -314,16 +314,16 @@ u32 fe_td_text(u32 e)
         pp_st_f32(fp + 0x70, pp_ld_f32(0x803B6B14u + 0x38));
         pp_st_f32(fp + 0x68, 0.0f);
         pp_st_f32(fp + 0x6C, f0 - f16);
-        CI(0x800B42F0u, "i", "object_create", 1, A(0xB));
+        CI(0x800B42F0u, "i", "font_size_set", 1, A(0xB));
         CV(0x800A6244u, "iiiii", "title_pos_calc", 5, A(0), A(fp + 0x68), A(SCRN), A(0), A(fp + 0x74));
         u32 str = pp_ld_u32(pp_ld_u32(STRS + 4) + 0x3A0);
         s1 = pp_ld_s16(fp + 0x74); s2 = pp_ld_s16(fp + 0x76);
         pp_st_u32(fp + 0x78, str);
-        CV(0x800B74A0u, "i", "dispatch_handler", 1, A(0x16));
+        CV(0x800B74A0u, "i", "text_color_set", 1, A(0x16));
         x = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(str), A((u32)(s32)(s16)s1));
         put((s32)x, s2, str);
     }
-    CI(0x800B42F0u, "i", "object_create", 1, A(0xB));
+    CI(0x800B42F0u, "i", "font_size_set", 1, A(0xB));
     pp_st_u32(fp + 0xCC, 0);
     u32 s6 = KIND;
     for (s32 i = 0; i < pp_ld_s16(NROWS); s6 += 2) {
@@ -352,9 +352,9 @@ u32 fe_td_text(u32 e)
         i++;
         pp_st_u32(fp + 0xCC, (u32)i);
     }
-    CV(0x800B669Cu, "ii", "func_800B669C", 2, A(0), A(3));
-    CV(0x800ED66Cu, "f", "func_800ED66C", 1, F(-1.0f));
-    CV(0x800B65B4u, "f", "render_helper", 1, F(-1.0f));
+    CV(0x800B669Cu, "ii", "text_mode_set", 2, A(0), A(3));
+    CV(0x800ED66Cu, "f", "screen_fade_set", 1, F(-1.0f));
+    CV(0x800B65B4u, "f", "text_depth_set", 1, F(-1.0f));
     return 1;
 }
 

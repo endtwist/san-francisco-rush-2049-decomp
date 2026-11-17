@@ -118,7 +118,7 @@ static void ident(u32 dst) { CI(0x80007C68u, "iii", "memcpy", 3, A(dst), A(IDENT
 static s32 lang1(void) { return (s8)(pp_ld_u8(LANG) - 1); }
 static u32 text(u32 id, u32 buf)
 {
-    return CI(0x800B24ECu, "iiiii", "func_800B24EC", 5, A(id), A(buf), A(0), A((u32)lang1()), A(1));
+    return CI(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, A(id), A(buf), A(0), A((u32)lang1()), A(1));
 }
 /* IDO float -> unsigned (truncate) stored as a byte */
 static u8 f2a(f32 v) { return pp_f2i_u8(v); }
@@ -193,8 +193,8 @@ static void tilt_to(u32 a, int up, f32 lim, f32 step)
 /* model shown (0x8008B0D8 (h, 0, 15)) or hidden (0x8008AE8C (h, 1, 15)) */
 static void show(u32 h, int on)
 {
-    if (on) CV(0x8008B0D8u, "iii", "model_transform_setup", 3, A(h), A(0), A(15));
-    else CV(0x8008AE8Cu, "iii", "model_data_load", 3, A(h), A(1), A(15));
+    if (on) CV(0x8008B0D8u, "iii", "scene_node_show", 3, A(h), A(0), A(15));
+    else CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(h), A(1), A(15));
 }
 
 /* the controller of a note node */
@@ -301,9 +301,9 @@ void fe_rec_pak_counts(void)
     u32 s2 = 0x80156CF0u, s0 = NCOUNT;
     for (u32 s1 = 0; s1 != 4; s1++, s2 += 0x10, s0 += 4) {
         if (pp_ld_s8(s2) == 0) { pp_st_u32(s0, (u32)-4); continue; }
-        if (CI(0x800A1A3Cu, "i", "func_800A1A3C", 1, A(s1)) == 0) { pp_st_u32(s0, (u32)-1); continue; }
-        if (CI(0x800A35F8u, "i", "func_800A35F8", 1, A(s1)) != 0) { pp_st_u32(s0, (u32)-2); continue; }
-        if (CI(0x80094FC4u, "i", "func_80094FC4", 1, A(s1)) != 0) { pp_st_u32(s0, (u32)-3); continue; }
+        if (CI(0x800A1A3Cu, "i", "pak_enabled_get", 1, A(s1)) == 0) { pp_st_u32(s0, (u32)-1); continue; }
+        if (CI(0x800A35F8u, "i", "pak_state_byte5_get", 1, A(s1)) != 0) { pp_st_u32(s0, (u32)-2); continue; }
+        if (CI(0x80094FC4u, "i", "pak_state_byte6_get", 1, A(s1)) != 0) { pp_st_u32(s0, (u32)-3); continue; }
         u32 v0 = pp_ld_u32(PAK + 8);
         pp_st_u32(s0, 0);
         if (v0 != 0) {
@@ -364,7 +364,7 @@ void fe_rec_leave(void)
     for (u32 s0 = OBJ; s0 != OBJ_END; s0 += 0x40) {
         u32 v0 = pp_ld_u32(s0 + 4);
         if (v0 == 0xFFFFFFFFu) continue;
-        CV(0x80090254u, "i", "sound_call_minimal", 1, A((u32)(s32)(s16)v0));
+        CV(0x80090254u, "i", "scene_node_release_one", 1, A((u32)(s32)(s16)v0));
         pp_st_u32(s0 + 4, 0xFFFFFFFFu);
     }
     pp_st_u32(SETUP, 0);
@@ -375,7 +375,7 @@ void fe_rec_leave(void)
     }
     a0 = pp_ld_u32(0x803B652Cu);
     if (a0 != 0) {
-        CV(0x800B358Cu, "i", "sound_stop", 1, A(a0));
+        CV(0x800B358Cu, "i", "RemoveBlit", 1, A(a0));
         pp_st_u32(0x803B652Cu, 0);
     }
     CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
@@ -418,49 +418,49 @@ void fe_rec_setup(void)
         u32 a3 = v1 == 0 || v1 == 1 || v1 == 2 || v1 == 7 || v1 == 8 || v1 == 9 || v1 == 10 || v1 == 11 ? 0x42000u : 0;
         u32 h = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(str), A(s1), A(0xFFFFFFFFu), A(a3));
         pp_st_u32(s0 + 4, h);
-        CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A((u32)(s32)(s16)h), A(s2));
-        CV(0x8008AE8Cu, "iii", "model_data_load", 3, A(pp_ld_u32(s0 + 4)), A(1), A(15));
-        CV(0x8008B0D8u, "iii", "model_transform_setup", 3, A(pp_ld_u32(s0 + 4)), A(0), A(15));
+        CV(0x8008E06Cu, "ii", "scene_node_color_set", 2, A((u32)(s32)(s16)h), A(s2));
+        CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(pp_ld_u32(s0 + 4)), A(1), A(15));
+        CV(0x8008B0D8u, "iii", "scene_node_show", 3, A(pp_ld_u32(s0 + 4)), A(0), A(15));
     }
     s2 = fp + 0x46;
     pp_st_u32(fp + 0x10, 1);
     u32 v = text(0x803B8C10u, s2);
-    CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(OBJ + 0x446)), A(v), A(0xFFFFFFFFu));
+    CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(OBJ + 0x446)), A(v), A(0xFFFFFFFFu));
     ident(0x803B6374u);
     f32 f26 = pp_ld_f32(0x803B9454u);
-    CV(0x800B5898u, "fi", "func_800B5898", 2, F(f26), A(0x803B6374u));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, F(f26), A(0x803B6374u));
     xyz1(OBJ + 0x470, 0.0f, 115.0f, 200.0f);
     pp_st_u32(fp + 0x10, 1);
     v = text(0x803B8C20u, s2);
-    CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(OBJ + 0x486)), A(v), A(0xFFFFFFFFu));
+    CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(OBJ + 0x486)), A(v), A(0xFFFFFFFFu));
     pp_st_u32(fp + 0x10, 1);
     v = text(0x803B8C28u, s2);
-    CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(OBJ + 0x4C6)), A(v), A(0xFFFFFFFFu));
+    CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(OBJ + 0x4C6)), A(v), A(0xFFFFFFFFu));
     ident(0x803B63F4u);
-    CV(0x800B5898u, "fi", "func_800B5898", 2, F(f26), A(0x803B63F4u));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, F(f26), A(0x803B63F4u));
     f32 f22 = pp_ld_f32(0x803B9458u);
     const f32 f24 = 100.0f;
     f32 f6 = pp_ld_f32(0x803B945Cu);
     pp_st_f32(OBJ + 0x4F4, f22);
     pp_st_f32(OBJ + 0x4F8, f24);
     pp_st_f32(OBJ + 0x4F0, f6);
-    CV(0x8008B32Cu, "iif", "func_8008B32C", 3, A(0x803B63F4u), A(0x803B63F4u), F(0.5f));
+    CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(0x803B63F4u), A(0x803B63F4u), F(0.5f));
     ident(0x803B6434u);
-    CV(0x800B5898u, "fi", "func_800B5898", 2, F(f26), A(0x803B6434u));
-    CV(0x800B5940u, "fi", "func_800B5940", 2, F(pp_ld_f32(0x803B9460u)), A(0x803B6434u));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, F(f26), A(0x803B6434u));
+    CV(0x800B5940u, "fi", "mat3_turn_z", 2, F(pp_ld_f32(0x803B9460u)), A(0x803B6434u));
     f32 f8 = pp_ld_f32(0x803B9464u);
     pp_st_f32(OBJ + 0x534, f22);
     pp_st_f32(OBJ + 0x538, f24);
     pp_st_f32(OBJ + 0x530, f8);
     pp_st_u32(fp + 0x10, 1);
     v = text(0x803B8C2Cu, s2);
-    CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(OBJ + 0x546)), A(v), A(0xFFFFFFFFu));
+    CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(OBJ + 0x546)), A(v), A(0xFFFFFFFFu));
     ident(0x803B6474u);
-    CV(0x800B5898u, "fi", "func_800B5898", 2, F(f26), A(0x803B6474u));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, F(f26), A(0x803B6474u));
     xyz1(OBJ + 0x570, pp_ld_f32(0x803B9468u), f22, f24);
-    CV(0x8008B32Cu, "iif", "func_8008B32C", 3, A(0x803B6474u), A(0x803B6474u), F(0.5f));
+    CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(0x803B6474u), A(0x803B6474u), F(0.5f));
     ident(0x803B64B4u);
-    CV(0x800B5898u, "fi", "func_800B5898", 2, F(f26), A(0x803B64B4u));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, F(f26), A(0x803B64B4u));
     xyz1(OBJ + 0x5B0, pp_ld_f32(0x803B946Cu), f22, f24);
     pp_st_u32(SETUP, 1);
     pp_st_u32(SNAP, 1);
@@ -469,9 +469,9 @@ void fe_rec_setup(void)
     pp_st_u32(fp + 0x14, 0);
     pp_st_u32(fp + 0x18, 0);
     pp_st_u32(fp + 0x1C, 0);
-    pp_st_u32(0x803B6530u, CI(0x800B3B4Cu, "iiiiiiii", "ambient_sound_set", 8, A((u32)-0x14), A(0), A((u32)-0xA), A(0xA),
+    pp_st_u32(0x803B6530u, CI(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, A((u32)-0x14), A(0), A((u32)-0xA), A(0xA),
                              A(0xC0), A(0), A(0), A(0)));
-    pp_st_u32(0x803B652Cu, CI(0x800B37E8u, "iiii", "sound_control", 4, A(0), A(0), A(0x803B6504u), A(1)));
+    pp_st_u32(0x803B652Cu, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x803B6504u), A(1)));
     pp_st_u8(DLG_A, 0);
     pp_st_u8(DLG_C, 0);
     pp_st_u8(DLG_B, 0);
@@ -604,8 +604,8 @@ L38C0:;
                 return;
             }
             u32 a2 = pp_ld_u32(NOTE);
-            if (a2 != 0) CI(0x800BE6A4u, "ii", "func_800BE6A4", 2, A(0x803BA840u), A(pp_ld_u32(a2) + 0x14));
-            else CI(0x800BE6A4u, "ii", "func_800BE6A4", 2, A(0x803BA840u), A(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x2C4)));
+            if (a2 != 0) CI(0x800BE6A4u, "ii", "text_strcpy", 2, A(0x803BA840u), A(pp_ld_u32(a2) + 0x14));
+            else CI(0x800BE6A4u, "ii", "text_strcpy", 2, A(0x803BA840u), A(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x2C4)));
             pp_st_u8(DLG_A, 1);
             pp_st_u8(DLG_B, 0);
             return;
@@ -615,25 +615,25 @@ L38C0:;
         CV(0x800B5FC4u, "i", "resource_type_select", 1, A(e));
         u32 a2 = pp_ld_u32(NOTE);
         if (a2 != 0) {
-            if (CI(0x800CCEFCu, "i", "func_800CCEFC", 1, A(a2)) == 0) return;
-            CV(0x800A3424u, "ii", "func_800A3424", 2, A(pp_ld_u32(pp_ld_u32(pp_ld_u32(NOTE)) + 8)), A(1));
+            if (CI(0x800CCEFCu, "i", "profile_load", 1, A(a2)) == 0) return;
+            CV(0x800A3424u, "ii", "pak_file_active_set", 2, A(pp_ld_u32(pp_ld_u32(pp_ld_u32(NOTE)) + 8)), A(1));
             CV(0x803931C0u, "i", "fe_rec_page", 1, A(1));
             return;
         }
-        CV(0x800C9404u, "", "draw_minimap", 0);
+        CV(0x800C9404u, "", "records_tables_clear", 0);
         for (u32 s0 = 0x80146150u; s0 != 0x80146160u; s0 += 4) {
-            CV(0x800F769Cu, "i", "func_800F769C", 1, A(s0));
-            CV(0x800C734Cu, "i", "draw_text", 1, A(s0));
+            CV(0x800F769Cu, "i", "stats_totals_accumulate", 1, A(s0));
+            CV(0x800C734Cu, "i", "records_merge_player", 1, A(s0));
         }
         u32 s0 = pp_ld_u32(PAK + 8);
         while (s0 != 0) {
             if (pp_ld_u32(pp_ld_u32(s0) + 0x2C) != 0) {
-                CV(0x800F769Cu, "i", "func_800F769C", 1, A(s0));
-                CV(0x800C734Cu, "i", "draw_text", 1, A(s0));
+                CV(0x800F769Cu, "i", "stats_totals_accumulate", 1, A(s0));
+                CV(0x800C734Cu, "i", "records_merge_player", 1, A(s0));
             } else {
-                if (CI(0x800CCEFCu, "i", "func_800CCEFC", 1, A(s0)) == 0) return;
-                CV(0x800F769Cu, "i", "func_800F769C", 1, A(s0));
-                CV(0x800C734Cu, "i", "draw_text", 1, A(s0));
+                if (CI(0x800CCEFCu, "i", "profile_load", 1, A(s0)) == 0) return;
+                CV(0x800F769Cu, "i", "stats_totals_accumulate", 1, A(s0));
+                CV(0x800C734Cu, "i", "records_merge_player", 1, A(s0));
                 CV(0x800C7308u, "i", "object_render_cleanup", 1, A(s0));
             }
             s0 = pp_ld_u32(pp_ld_u32(s0));
@@ -646,7 +646,7 @@ L38C0:;
         if (pp_ld_s8(DLG_C) == 1) { pp_st_u8(DLG_C, 0); return; }
         if (pp_ld_s8(DLG_A) == 1) { pp_st_u8(DLG_A, 0); return; }
         CV(0x803932E4u, "", "fe_rec_leave", 0);
-        CV(0x800B5570u, "i", "func_800B5570", 1, A(0x10));
+        CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x10));
     }
 }
 
@@ -664,7 +664,7 @@ void fe_rec_screen(void)
     }
     if (pp_ld_s8(0x80157244u) != 0) {
         CV(0x803932E4u, "", "fe_rec_leave", 0);
-        CV(0x800B5570u, "i", "func_800B5570", 1, A(0x10));
+        CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x10));
         goto end;
     }
     {
@@ -754,7 +754,7 @@ tail:;
             CV(0x803931C0u, "i", "fe_rec_page", 1, A(0));
             u32 a2 = pp_ld_u32(NOTE);
             if (a2 != 0) {
-                CV(0x800A3424u, "ii", "func_800A3424", 2, A(pp_ld_u32(pp_ld_u32(a2) + 8)), A(0));
+                CV(0x800A3424u, "ii", "pak_file_active_set", 2, A(pp_ld_u32(pp_ld_u32(a2) + 8)), A(0));
                 CV(0x800C7308u, "i", "object_render_cleanup", 1, A(pp_ld_u32(NOTE)));
             }
         }
@@ -806,11 +806,11 @@ static void title_block(u32 cnt_base, u32 nrows, u32 cur_addr, u32 vec, u32 tilt
 /* the title's matrix after the follow: 0x800B5940 (tilt), 0x800B5898 (c1), 0x8008B32C (scale x c2) */
 static f32 title_matrix(u32 c1, u32 c2)
 {
-    CV(0x800B5940u, "fi", "func_800B5940", 2, F(pp_ld_f32(OBJ + 0x488)), A(0x803B63B4u));
+    CV(0x800B5940u, "fi", "mat3_turn_z", 2, F(pp_ld_f32(OBJ + 0x488)), A(0x803B63B4u));
     f32 f = pp_ld_f32(c1);
-    CV(0x800B5898u, "fi", "func_800B5898", 2, F(f), A(0x803B63B4u));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, F(f), A(0x803B63B4u));
     f32 a2 = pp_ld_f32(SCALE) * pp_ld_f32(c2);
-    CV(0x8008B32Cu, "iif", "func_8008B32C", 3, A(0x803B63B4u), A(0x803B63B4u), F(a2));
+    CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(0x803B63B4u), A(0x803B63B4u), F(a2));
     return f;
 }
 
@@ -822,13 +822,13 @@ static void value_rec(u32 fp, u32 col, u32 s0, u32 r, u32 mtx, f32 xoff, f32 lim
     pp_st_f32(r + 0x34, pp_ld_f32(s0 + 0x34));
     pp_st_f32(r + 0x38, pp_ld_f32(s0 + 0x38));
     pp_st_f32(r + 8, pp_ld_f32(s0 + 8));
-    CV(0x8008B32Cu, "iif", "func_8008B32C", 3, A(IDENT), A(mtx), F(f16));
-    CV(0x800B5898u, "fi", "func_800B5898", 2, F(pp_ld_f32(r + 8) - lim), A(mtx));
-    CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(r + 6)), A(s2), A(0xFFFFFFFFu));
+    CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(IDENT), A(mtx), F(f16));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, F(pp_ld_f32(r + 8) - lim), A(mtx));
+    CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(r + 6)), A(s2), A(0xFFFFFFFFu));
     u8 al = pp_ld_u8(s0 + 0x3C);
     u32 a0 = (u32)(s32)pp_ld_s16(r + 6);
     pp_st_u8(r + 0x3C, al);
-    CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A(a0), A(fp + col));
+    CV(0x8008E06Cu, "ii", "scene_node_color_set", 2, A(a0), A(fp + col));
     show(pp_ld_u32(r + 4), pp_ld_s8(showb) != 0 && pp_ld_u8(s0 + 0x3C) != 0);
 }
 
@@ -836,13 +836,13 @@ static void value_rec(u32 fp, u32 col, u32 s0, u32 r, u32 mtx, f32 xoff, f32 lim
 static u32 row_text(u32 fp, u32 col, u32 buf, u32 s0, f32 lim, u32 id_hi, u32 id_lo, u32 shownb)
 {
     u32 s2 = lim < pp_ld_f32(s0 + 8) ? text(id_hi, buf) : text(id_lo, buf);
-    CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(s0 + 6)), A(s2), A(0xFFFFFFFFu));
+    CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(s0 + 6)), A(s2), A(0xFFFFFFFFu));
     alpha_of(s0, pp_ld_f32(s0 + 0x34));
     if (pp_ld_s8(shownb) == 0) pp_st_u8(s0 + 0x3C, 0);
     u8 al = pp_ld_u8(s0 + 0x3C);
     u32 a0 = (u32)(s32)pp_ld_s16(s0 + 6);
     pp_st_u8(fp + col + 3, al);
-    CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A(a0), A(fp + col));
+    CV(0x8008E06Cu, "ii", "scene_node_color_set", 2, A(a0), A(fp + col));
     show(pp_ld_u32(s0 + 4), pp_ld_s8(shownb) != 0 && pp_ld_u8(s0 + 0x3C) != 0);
     return s2;
 }
@@ -864,7 +864,7 @@ void fe_rec_draw(void)
     f32 f28 = (f22 * pp_ld_f32(ROWH)) * pp_ld_f32(SCALE) + f26;
     u32 s0 = OBJ;
     do {
-        CV(0x8008AE8Cu, "iii", "model_data_load", 3, A(pp_ld_u32(s0 + 4)), A(1), A(15));
+        CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(pp_ld_u32(s0 + 4)), A(1), A(15));
         s0 += 0x40;
     } while (s0 < 0x803B61E8u);
     f32 f30 = pp_ld_f32(0x803B944Cu);
@@ -880,8 +880,8 @@ void fe_rec_draw(void)
         pp_st_f32(s0 + 0x30, -140.0f * f16 + pp_ld_f32(XBASE));
         pp_st_f32(s0 + 0x38, pp_ld_f32(0x803B64FCu));
         if (pp_ld_u32(SNAP) == 0 && row_follow(s0, pp_ld_f32(fp + 0x70), f16)) pp_st_u8(fp + 0x5B, 0);
-        CV(0x8008B32Cu, "iif", "func_8008B32C", 3, A(IDENT), A(s7), F(f16));
-        CV(0x800B5898u, "fi", "func_800B5898", 2, F(pp_ld_f32(s0 + 8) - f24), A(s7));
+        CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(IDENT), A(s7), F(f16));
+        CV(0x800B5898u, "fi", "mat3_tilt_x", 2, F(pp_ld_f32(s0 + 8) - f24), A(s7));
         u32 s2 = row_text(fp, 0x4C, fp + 0x52, s0, f24, 0x803B8C60u, 0x803B8C70u, s3 - 0xB);
         if (s5 == 11) value_rec(fp, 0x4C, s0, OBJ + 0x3C0, 0x803B62F4u, 100.0f, f24, s2, s3);
         else if (s5 == 12) value_rec(fp, 0x4C, s0, OBJ + 0x400, 0x803B6334u, 100.0f, f24, s2, s3 - 0xB);  /* ROM 0x80392E14 lb -0xB(s3); row 11 reads 0(s3) */
@@ -934,8 +934,8 @@ void fe_rec_records_draw(void)
         pp_st_f32(s0 + 0x34, f30);
         pp_st_f32(s0 + 0x38, pp_ld_f32(0x803B64FCu));
         if (pp_ld_u32(SNAP) == 0 && row_follow(s0, pp_ld_f32(fp + 0x68), f18)) pp_st_u8(fp + 0x53, 0);
-        CV(0x8008B32Cu, "iif", "func_8008B32C", 3, A(IDENT), A(s0 + 0xC), F(f18));
-        CV(0x800B5898u, "fi", "func_800B5898", 2, F(pp_ld_f32(s0 + 8) - f26), A(s0 + 0xC));
+        CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(IDENT), A(s0 + 0xC), F(f18));
+        CV(0x800B5898u, "fi", "mat3_tilt_x", 2, F(pp_ld_f32(s0 + 8) - f26), A(s0 + 0xC));
         u32 s2 = row_text(fp, 0x44, fp + 0x4A, s0, f26, 0x803B8C30u, 0x803B8C40u, s3);
         if (s6 == 1) {
             value_rec(fp, 0x44, s0, s1 + 0x380, 0x803B62B4u, 160.0f, f26, s2, s3);
@@ -943,7 +943,7 @@ void fe_rec_records_draw(void)
             s32 v0 = pp_ld_s32(CURR);
             if (v0 < 3 || !(v0 < 11)) {
                 pp_st_f32(s1 + 0x348, 0.0f);
-                CV(0x8008AE8Cu, "iii", "model_data_load", 3, A(pp_ld_u32(s1 + 0x344)), A(1), A(15));
+                CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(pp_ld_u32(s1 + 0x344)), A(1), A(15));
             } else if (s6 == v0) {
                 f18 = pp_ld_f32(SCALE);
                 pp_st_f32(s1 + 0x370, 120.0f * f18 + pp_ld_f32(XBASE));
@@ -951,14 +951,14 @@ void fe_rec_records_draw(void)
                 pp_st_f32(s1 + 0x378, pp_ld_f32(s0 + 0x38));
                 int c = pp_ld_s8(CONF) != 0;
                 tilt_to(s1 + 0x348, c, c ? lim : 0.0f, f28);
-                CV(0x8008B32Cu, "iif", "func_8008B32C", 3, A(IDENT), A(0x803B6274u), F(f18));
-                CV(0x800B5898u, "fi", "func_800B5898", 2, F(pp_ld_f32(s1 + 0x348) - f26), A(0x803B6274u));
+                CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(IDENT), A(0x803B6274u), F(f18));
+                CV(0x800B5898u, "fi", "mat3_tilt_x", 2, F(pp_ld_f32(s1 + 0x348) - f26), A(0x803B6274u));
                 s2 = f26 < pp_ld_f32(s1 + 0x348) ? text(0x803B8C48u, fp + 0x4A) : text(0x803B8C58u, fp + 0x4A);
-                CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(s1 + 0x346)), A(s2), A(0xFFFFFFFFu));
+                CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(s1 + 0x346)), A(s2), A(0xFFFFFFFFu));
                 u8 al = pp_ld_u8(s0 + 0x3C);
                 u32 a0 = (u32)(s32)pp_ld_s16(s1 + 0x346);
                 pp_st_u8(s1 + 0x37C, al);
-                CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A(a0), A(fp + 0x44));
+                CV(0x8008E06Cu, "ii", "scene_node_color_set", 2, A(a0), A(fp + 0x44));
                 show(pp_ld_u32(s1 + 0x344), pp_ld_s8(s3) != 0 && pp_ld_u8(s1 + 0x37C) != 0);
             }
         }
@@ -966,7 +966,7 @@ void fe_rec_records_draw(void)
     }
     if (s3 < 0x803BA7FDu) {
         do {
-            CV(0x8008AE8Cu, "iii", "model_data_load", 3, A(pp_ld_u32(s0 + 4)), A(1), A(15));
+            CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(pp_ld_u32(s0 + 4)), A(1), A(15));
             s3++;
             s0 += 0x40;
         } while (s3 < 0x803BA7FDu);

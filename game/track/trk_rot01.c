@@ -1,0 +1,35 @@
+/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
+ *   function : trk_rot01
+ *   ROM addr : 0x800AD090   size: 152 bytes   image: game (0x80086A50)
+ *   subsystem: track
+ *   source   : SFRush2049-decomp/src/blob/func_800AD090.c (byte-matched; lock src/blob/func_800AD090.c)
+ *   generator: port.py 1.4 (26da2ad89b)
+ * Hand fixes go in game/track/trk_rot01.c (see docs/058). */
+#include "pp_rt.h"
+
+void pp_trk_rot01(f32 sine, f32 cosine, u32 m);
+
+/* trk_rot01 @ 0x800AD090: mechanically ported by port.py */
+void pp_trk_rot01(f32 sine, f32 cosine, u32 m)
+{
+    {
+        f32 result;
+        result = pp_ld_f32(m + 0 * 12u + 0 * 4u) * cosine - pp_ld_f32(m + 1 * 12u + 0 * 4u) * sine;
+        pp_st_f32(m + 1 * 12u + 0 * 4u, pp_ld_f32(m + 1 * 12u + 0 * 4u) * cosine + pp_ld_f32(m + 0 * 12u + 0 * 4u) * sine);
+        pp_st_f32(m + 0 * 12u + 0 * 4u, result);
+        result = pp_ld_f32(m + 0 * 12u + 1 * 4u) * cosine - pp_ld_f32(m + 1 * 12u + 1 * 4u) * sine;
+        pp_st_f32(m + 1 * 12u + 1 * 4u, pp_ld_f32(m + 1 * 12u + 1 * 4u) * cosine + pp_ld_f32(m + 0 * 12u + 1 * 4u) * sine);
+        pp_st_f32(m + 0 * 12u + 1 * 4u, result);
+        result = pp_ld_f32(m + 0 * 12u + 2 * 4u) * cosine - pp_ld_f32(m + 1 * 12u + 2 * 4u) * sine;
+        pp_st_f32(m + 1 * 12u + 2 * 4u, pp_ld_f32(m + 1 * 12u + 2 * 4u) * cosine + pp_ld_f32(m + 0 * 12u + 2 * 4u) * sine);
+        pp_st_f32(m + 0 * 12u + 2 * 4u, result);
+    }
+}
+
+PPRet pp_thunk_trk_rot01(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_trk_rot01(a[0].v.f, a[1].v.f, a[2].v.i);
+    return r;
+}
+const PPPortInfo pp_info_trk_rot01 = { "trk_rot01", 0x800AD090u, "ffi", 'v', 32, pp_thunk_trk_rot01, 'g' };

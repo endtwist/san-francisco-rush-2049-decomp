@@ -75,11 +75,11 @@ void pp_object_render(u32 img, u16 type, u16 siz, u16 width, u16 height, u16 uls
                     }
         if (type == 3)
             {
-                pp_call_v(0x800878E0u, "i", "func_800878E0", 1, pp_ai(32));
+                pp_call_v(0x800878E0u, "i", "ui_draw_flags_set", 1, pp_ai(32));
             }
         if (pp_ld_s32(_fp_rom + 628) != pp_ld_s32(0x8014A248u))
             {
-                pp_call_v(0x80086A50u, "i", "func_80086A50", 1, pp_ai((u32)pp_ld_s32(_fp_rom + 628)));
+                pp_call_v(0x80086A50u, "i", "ui_draw_mode_set", 1, pp_ai((u32)pp_ld_s32(_fp_rom + 628)));
             }
         if (img == pp_ld_u32(0x8012E684u) && pp_ld_s64(0x8012E688u) == tile)
             {
@@ -87,13 +87,13 @@ void pp_object_render(u32 img, u16 type, u16 siz, u16 width, u16 height, u16 uls
             }
         if (tile != 0)
             {
-                masks = (u16)(s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(uls - lrs)));
-                maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(ult - lrt)));
+                masks = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(uls - lrs)));
+                maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(ult - lrt)));
             }
         else
             {
-                masks = (u16)(s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(s32)width));
-                maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(s32)height));
+                masks = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)width));
+                maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)height));
             }
         if (type == 0)
             {

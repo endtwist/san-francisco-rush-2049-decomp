@@ -27,7 +27,7 @@ void pp_func_800105C4(void)
 void pp_func_80010714(u32 destination, u32 source, u32 size)
 {
     {
-        pp_call_v(0x80014594u, "", "func_80014594", 0);
+        pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
         pp_func_800105C4();
         if (pp_ld_u8(0x80037FA0u) < 4)
             {
@@ -37,7 +37,7 @@ void pp_func_80010714(u32 destination, u32 source, u32 size)
                 pp_st_u8(0x80037FA0u, (u8)(pp_ld_u8(0x80037FA0u) + 1));
                 pp_call_v(0x800084E0u, "ii", "osInvalDCache", 2, pp_ai(destination), pp_ai((u32)(s32)size));
             }
-        pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
     }
 }
 

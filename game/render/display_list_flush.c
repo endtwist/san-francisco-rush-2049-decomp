@@ -32,7 +32,7 @@ static void order_push(s32 s1)
 static void post_status(u32 code)
 {
     pp_call_v(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-    u32 m = pp_call_i(0x80091B00u, "", "func_80091B00", 0);
+    u32 m = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
     SB(m + 2, code);
     pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
     pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(m), pp_ai(0));
@@ -119,7 +119,7 @@ s32 pp_display_list_flush(s32 arg0, s32 arg1)
             if (LB(0x80152744u) > 0) {
                 s0 = 0x8014A250u;
                 do {
-                    pp_call_v(0x800E543Cu, "ii", "func_800E543C", 2, pp_ai(0), pp_ai((u32)(s32)LH(s0 + 0x7C6)));
+                    pp_call_v(0x800E543Cu, "ii", "race_car_reset", 2, pp_ai(0), pp_ai((u32)(s32)LH(s0 + 0x7C6)));
                     s1++;
                     s0 += 0x808;
                 } while (s1 < LB(0x80152744u));
@@ -138,24 +138,24 @@ s32 pp_display_list_flush(s32 arg0, s32 arg1)
             SW(0x80156BACu, 0);
             SW(0x801613B4u, 0);
             SH(0x8015B254u, -1);
-            CALL0(0x800A5A40u, "func_800A5A40");
+            CALL0(0x800A5A40u, "viewport_fullscreen_set");
             pp_st_f32(0x801613B8u, 1.0f);
             SH(0x80140618u, 0);
             SW(0x801406B8u, 0x8011EA18u);
-            CALL0(0x800A5488u, "func_800A5488");
+            CALL0(0x800A5488u, "hud_obj_pool_init");
         } else if ((FLAGS() & 8) == 0) {
-            CALL0(0x800A5BB8u, "tire_compound_set");
+            CALL0(0x800A5BB8u, "race_load_slots_reset");
         }
-        CALL0(0x800EC914u, "func_800EC914");
+        CALL0(0x800EC914u, "munge_gLink_data");
         CALL0(0x800F6AB8u, "props_render");
-        CALL0(0x800F7EB0u, "func_800F7EB0");
+        CALL0(0x800F7EB0u, "race_lap_state_reset");
     }
     /* countdown start */
     if (LB(0x801427A0u) < 0x13)
         SB(0x801427A0u, LB(0x8014978Cu));
     if ((FLAGS() & 8) == 0) {
         pp_st_f32(0x80154188u, 90.0f);
-        CALL0(0x800A5A40u, "func_800A5A40");
+        CALL0(0x800A5A40u, "viewport_fullscreen_set");
         if ((s32)LW(0x8014A110u) == 2) SH(0x80151AD0u, 1);
         else SH(0x80151AD0u, LH(0x8014A108u));
         pp_call_v(0x800A6BE4u, "i", "wheel_render_full", 1, pp_ai((u32)(s32)LH(0x80151AD0u)));
@@ -176,9 +176,9 @@ s32 pp_display_list_flush(s32 arg0, s32 arg1)
         s0 = 0x80150B94u;
         do {
             u32 c = 0x80114658u + (u32)(s32)LB(0x801427A0u) * 3u;
-            pp_call_v(0x800A7480u, "iiiiiii", "func_800A7480", 7, pp_ai(1000), pp_ai(999), pp_ai(LBU(c)),
+            pp_call_v(0x800A7480u, "iiiiiii", "view_fog_set", 7, pp_ai(1000), pp_ai(999), pp_ai(LBU(c)),
                       pp_ai(LBU(c + 1)), pp_ai(LBU(c + 2)), pp_ai(0xFF), pp_ai((u32)s1));
-            pp_call_v(0x800AB18Cu, "ii", "func_800AB18C", 2, pp_ai((u32)s1), pp_ai(s0));
+            pp_call_v(0x800AB18Cu, "ii", "view_fog_update", 2, pp_ai((u32)s1), pp_ai(s0));
             s1++;
             s0 += 0x98;
         } while (s1 < LH(0x80151AD0u));
@@ -210,7 +210,7 @@ s32 pp_display_list_flush(s32 arg0, s32 arg1)
                 s32 v0 = LH(s0 + 0x7C6);
                 u32 st = LBU(0x80153E8Fu + (u32)v0 * 8u);
                 if (st == 0 || st == 6) {
-                    pp_call_v(0x800E543Cu, "ii", "func_800E543C", 2, pp_ai(0), pp_ai((u32)v0));
+                    pp_call_v(0x800E543Cu, "ii", "race_car_reset", 2, pp_ai(0), pp_ai((u32)v0));
                     n = LB(0x80152744u);
                 }
                 s1++;
@@ -220,7 +220,7 @@ s32 pp_display_list_flush(s32 arg0, s32 arg1)
         }
     }
     CALL0(0x800B1B48u, "music_control");
-    CALL0(0x800FADE0u, "render_post_process");
+    CALL0(0x800FADE0u, "init_view");
     if (arg0 != 0)
         CALL0(0x800F0100u, "skid_mark_render");
     {
@@ -246,7 +246,7 @@ s32 pp_display_list_flush(s32 arg0, s32 arg1)
     }
     if ((FLAGS() & 8) == 0)
         CALL0(0x800B6138u, "entity_audio_update");
-    CALL0(0x800D6530u, "func_800D6530");
+    CALL0(0x800D6530u, "snd_listeners_init");
     {
         s32 mode = (s32)LW(0x8014A110u);
         if (mode == 6) {

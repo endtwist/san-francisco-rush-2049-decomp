@@ -83,7 +83,7 @@ void pp_camera_follow_target(u32 m, u32 tirev, u32 tireuvs, u32 tire, f32 torque
             }
         pp_st_f32(_fp + 8 + 2 * 4u, pp_ld_f32(_fp + 4));
         pp_st_f32(_fp + 8 + 0 * 4u, pp_ld_f32(_fp + 0));
-        pp_call_v(0x8009E820u, "iii", "func_8009E820", 3, pp_ai(_fp + 8), pp_ai(forcevec), pp_ai(tireuvs));
+        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 8), pp_ai(forcevec), pp_ai(tireuvs));
         pp_st_f32(tire + 80 /*.sideforce*/, pp_ld_f32(_fp + 0));
         pp_st_f32(tire + 84 /*.traction*/, pp_ld_f32(_fp + 4));
     }

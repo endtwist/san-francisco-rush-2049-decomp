@@ -43,7 +43,7 @@ static void quad_draw(u32 task, u32 fp, u32 flags_lo)
 {
     s32 k = pp_ld_s32(fp + 0x78);
     u32 slot = SLOTS + (u32)(pp_ld_s16(task + 6) * 0x58);
-    pp_call_v(0x8008C074u, "iiiiiii", "func_8008C074", 7, pp_ai(slot), pp_ai(4), pp_ai(fp + 0x80), pp_ai(0),
+    pp_call_v(0x8008C074u, "iiiiiii", "poly_record_set", 7, pp_ai(slot), pp_ai(4), pp_ai(fp + 0x80), pp_ai(0),
               pp_ai(fp + 0x70), pp_ai((1u << ((u32)k & 31u)) | flags_lo), pp_ai(0));
 }
 
@@ -98,7 +98,7 @@ void rf_car_quad(u32 task, u32 a1)
     WF(d + 8, RF(rec + 0x10) - RF(view + 0x2C));
     if (mode == 6) {
         pp_call_v(0x8008C544u, "iii", "func_8008C544", 3, pp_ai(d), pp_ai(out), pp_ai(view));
-        f32 a = pp_call_f(0x8008C768u, "ff", "func_8008C768", 2, pp_af(-RF(out + 0)), pp_af(RF(out + 8)));
+        f32 a = pp_call_f(0x8008C768u, "ff", "atan2f", 2, pp_af(-RF(out + 0)), pp_af(RF(out + 8)));
         s32 kk = pp_ld_s32(fp + 0x78);
         s8 ncam = pp_ld_s8(0x8017A63Cu);
         u32 vr = 0x8017A510u + (u32)(kk * 0x48);
@@ -145,7 +145,7 @@ void rf_car_quad(u32 task, u32 a1)
     }
     /* non-battle (also the battle angles outside the three bands) */
     {
-        f32 mag = pp_call_f(0x8008B3C8u, "i", "func_8008B3C8", 1, pp_ai(d));
+        f32 mag = pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(d));
         f32 m = mag / 25.0f;
         for (u32 c = 0; c < 4; c++) {
             u32 o = out + 12 * c;

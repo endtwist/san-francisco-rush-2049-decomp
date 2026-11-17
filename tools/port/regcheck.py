@@ -422,12 +422,12 @@ def main():
 
 
 SELFTEST_SRC = r'''#include "pp_rt.h"
-static void pp_audio_reverb_update(u32 arg1);
+static void pp_heap_free(u32 arg1);
 static /* audio_reverb_update @ 0x80095FD8: mechanically ported by port.py */
-void pp_audio_reverb_update(u32 arg1)
+void pp_heap_free(u32 arg1)
 {
-    u32 h = (u32)(pp_call_i(0x80095F8Cu, "i", "func_80095F8C", 1, pp_ai(arg1)));
-    u32 b = (u32)(pp_call_i(0x80095EF4u, "i", "func_80095EF4", 1, pp_ai(h)));
+    u32 h = (u32)(pp_call_i(0x80095F8Cu, "i", "heap_find", 1, pp_ai(arg1)));
+    u32 b = (u32)(pp_call_i(0x80095EF4u, "i", "heap_block_find", 1, pp_ai(h)));
     pp_st_u32(b + 12, 0);
 }
 '''

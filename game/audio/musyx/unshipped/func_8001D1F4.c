@@ -15,7 +15,7 @@ u32 pp_func_8001D1F4(u32 state, u32 position, u32 velocity, f32 range, f32 curve
     PP_FRAME(_fp, 24);
     {
         u32 target;
-        pp_call_v(0x80014594u, "", "func_80014594", 0);
+        pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
         if (state == 0)
             target = 0x8004FD58u;
         else
@@ -31,20 +31,20 @@ u32 pp_func_8001D1F4(u32 state, u32 position, u32 velocity, f32 range, f32 curve
         pp_st_u32(target + 56 /*Emitter.context*/, context);
         if (state == 0)
             {
-                pp_call_v(0x8001C860u, "iiiiii", "func_8001C860", 6, pp_ai(target), pp_ai(_fp + 0), pp_ai(_fp + 4), pp_ai(_fp + 8), pp_ai(_fp + 12), pp_ai(_fp + 16));
+                pp_call_v(0x8001C860u, "iiiiii", "s3d_emitter_calc", 6, pp_ai(target), pp_ai(_fp + 0), pp_ai(_fp + 4), pp_ai(_fp + 8), pp_ai(_fp + 12), pp_ai(_fp + 16));
                 if (pp_ld_f32(_fp + 0) == 0.0f)
                     {
-                        pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
                         return 4294967295u;
                     }
-                pp_st_u32(target + 52 /*Emitter.handle*/, pp_call_i(0x80020174u, "iii", "func_80020174", 3, pp_ai(pp_ld_u16(target + 60 /*Emitter.identifier*/)), pp_ai(127), pp_ai(64)));
+                pp_st_u32(target + 52 /*Emitter.handle*/, pp_call_i(0x80020174u, "iii", "sndFXStartEx", 3, pp_ai(pp_ld_u16(target + 60 /*Emitter.identifier*/)), pp_ai(127), pp_ai(64)));
                 if (pp_ld_u32(target + 52 /*Emitter.handle*/) == 4294967295u)
                     {
-                        pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
                         return 4294967295u;
                     }
-                pp_call_v(0x8001CCDCu, "ifffff", "func_8001CCDC", 6, pp_ai(target), pp_af(pp_ld_f32(_fp + 0)), pp_af(pp_ld_f32(_fp + 8)), pp_af(pp_ld_f32(_fp + 12)), pp_af(pp_ld_f32(_fp + 16)), pp_af(pp_ld_f32(_fp + 4)));
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x8001CCDCu, "ifffff", "s3d_fx_params_set", 6, pp_ai(target), pp_af(pp_ld_f32(_fp + 0)), pp_af(pp_ld_f32(_fp + 8)), pp_af(pp_ld_f32(_fp + 12)), pp_af(pp_ld_f32(_fp + 16)), pp_af(pp_ld_f32(_fp + 4)));
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
                 return pp_ld_u32(target + 52 /*Emitter.handle*/);
             }
         if (pp_st_u32(target + 0 /*Emitter.next*/, pp_ld_u32(0x8004FD50u)) != 0)
@@ -54,7 +54,7 @@ u32 pp_func_8001D1F4(u32 state, u32 position, u32 velocity, f32 range, f32 curve
         pp_st_u32(target + 52 /*Emitter.handle*/, 4294967295u);
         pp_st_u16(target + 62 /*Emitter.counter*/, 0);
         pp_st_u32(target + 8 /*Emitter.flags*/, pp_ld_u32(target + 8 /*Emitter.flags*/) | 196608);
-        pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
         return 4294967295u;
     }
 }

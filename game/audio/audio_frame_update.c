@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 static void pp_func_800B08FC(s16 slot, s16 idx);
-static void pp_func_800B0A88(s16 slot, s16 idx);
+static void pp_car_trail_slot_init(s16 slot, s16 idx);
 void pp_audio_frame_update(s16 slot);
 
 static /* func_800B08FC @ 0x800B08FC: mechanically ported by port.py */
@@ -30,12 +30,12 @@ void pp_func_800B08FC(s16 slot, s16 idx)
         pp_st_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/, (s16)(s32)pp_call_i(0x800AF5E0u, "iiiiiii", "save_slot_valid", 7, pp_ai((u32)(s32)pp_ld_u16(0x801427C0u + (u32)k * 2u)), pp_ai(15), pp_ai((u32)(s32)pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/)), pp_ai(0), pp_ai((u32)(s32)slot), pp_ai((u32)-1), pp_ai(1)));
         hd = pp_ld_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/);
         pp_st_f32((u32)(pp_ld_s32(0x8012E708u + (u32)(hd * 68) * 1u) + 40), pp_ld_f32(0x80123C1Cu));
-        pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai((u32)pp_ld_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/)), pp_ai(1), pp_ai(15));
+        pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/)), pp_ai(1), pp_ai(15));
     }
 }
 
-static /* func_800B0A88 @ 0x800B0A88: mechanically ported by port.py */
-void pp_func_800B0A88(s16 slot, s16 idx)
+static /* car_trail_slot_init @ 0x800B0A88: mechanically ported by port.py */
+void pp_car_trail_slot_init(s16 slot, s16 idx)
 {
     PP_FRAME(_fp, 16);
     {
@@ -56,9 +56,9 @@ void pp_func_800B0A88(s16 slot, s16 idx)
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(0x8011B4B8u + (u32)(b8 * 12) * 1u));
         k = pp_ld_s8(0x80111299u + (u32)(slot * 13 + b8) * 1u) * 4 + idx + 224;
         pp_st_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/, (s16)(s32)pp_call_i(0x800AF5E0u, "iiiiiii", "save_slot_valid", 7, pp_ai((u32)(s32)pp_ld_u16(0x801427C0u + (u32)k * 2u)), pp_ai(15), pp_ai((u32)pp_ld_s32(0x80139320u + (u32)slot * 64u + 0 /*SndCtl.first*/)), pp_ai(0), pp_ai((u32)(s32)slot), pp_ai((u32)-1), pp_ai(1)));
-        pp_call_v(0x8008D6FCu, "iii", "func_8008D6FC", 3, pp_ai((u32)pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/)), pp_ai(_fp + 0), pp_ai(0));
-        pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai((u32)pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/)), pp_ai(1), pp_ai(15));
-        pp_call_v(0x80092484u, "ii", "func_80092484", 2, pp_ai((u32)slot), pp_ai((u32)idx));
+        pp_call_v(0x8008D6FCu, "iii", "scene_node_pose_set", 3, pp_ai((u32)pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/)), pp_ai(_fp + 0), pp_ai(0));
+        pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/)), pp_ai(1), pp_ai(15));
+        pp_call_v(0x80092484u, "ii", "car_vis_flag_clear", 2, pp_ai((u32)slot), pp_ai((u32)idx));
     }
 }
 
@@ -75,8 +75,8 @@ void pp_audio_frame_update(s16 slot)
         t = pp_ld_s32(0x801174B4u) & 8;
         if (t == 0 || (t != 0 && pp_ld_s8(0x80156994u) != 0))
             {
-                pp_func_800B0A88(slot, 0);
-                pp_func_800B0A88(slot, 1);
+                pp_car_trail_slot_init(slot, 0);
+                pp_car_trail_slot_init(slot, 1);
                 pp_func_800B08FC(slot, 0);
                 pp_func_800B08FC(slot, 1);
             }

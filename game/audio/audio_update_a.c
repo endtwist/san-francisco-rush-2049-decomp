@@ -48,7 +48,7 @@ void pp_audio_update_a(void)
                         for (j = 0; j < 10; j++)
                             pp_st_u32(stats + 20 /*.counters*/ + (u32)j * 4u, pp_ld_u32(stats + 20 /*.counters*/ + (u32)j * 4u) + (u32)pp_ld_s16(live + 72 /*.counters*/ + (u32)j * 2u));
                     }
-                pp_call_v(0x800CD8ECu, "ii", "func_800CD8EC", 2, pp_ai(pp_ld_u32(record + 72 /*Player76.handle*/)), pp_ai((u8)pp_ld_s8(0x8014978Cu)));
+                pp_call_v(0x800CD8ECu, "ii", "profile_stats_commit", 2, pp_ai(pp_ld_u32(record + 72 /*Player76.handle*/)), pp_ai((u8)pp_ld_s8(0x8014978Cu)));
             }
     }
 }

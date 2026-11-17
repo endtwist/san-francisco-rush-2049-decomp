@@ -3,7 +3,7 @@
 func_80097468 IPA-STUB: ROM 0x80097468 is `jr ra; nop` (8 B; -O3 group audio_heap inlined the body into its callers); the generated port returns heap/default, ROM returns the caller's v0 (3/3 direct cases differ in v0 only)
 func_800BAF90 IPA-STUB: ROM is `jr ra; nop` (group frontier_heap_free_total); port sums free blocks and returns it (ret differs, RDRAM identical)
 func_800E79F0 IPA-STUB: ROM is `jr ra; nop` (group frontier_heap_max); port returns the largest free block (ret differs)
-func_800B4AE8 IPA-STUB: ROM is `jr ra; nop` (group frontier_reverb_setup, inlined into reverb_setup); port walks owner->object->resource->fields and faults on owner 0 where ROM returns
+func_800B4AE8 IPA-STUB: ROM is `jr ra; nop` (group frontier_reverb_setup, inlined into profile_option_get); port walks owner->object->resource->fields and faults on owner 0 where ROM returns
 func_800B4AF0 IPA-STUB: as func_800B4AE8
 func_800B4AF8 IPA-STUB: as func_800B4AE8
-music_tempo_adjust VARARGS: printf-style text draw (fcvt = vsprintf); the port stores only the first variadic word and passes ap = its own output buffer, so 2nd+ arguments are garbage; 11/11 contexts on dl_* variants differ in the glyph display list (251-259 B from 0x8014943A)
+music_tempo_adjust VARARGS: printf-style text draw (vsprintf = vsprintf); the port stores only the first variadic word and passes ap = its own output buffer, so 2nd+ arguments are garbage; 11/11 contexts on dl_* variants differ in the glyph display list (251-259 B from 0x8014943A)

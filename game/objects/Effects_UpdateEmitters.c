@@ -33,7 +33,7 @@ void pp_Effects_UpdateEmitters(void)
                         pp_call_v(0x800B80C8u, "i", "particles_spawn_emitter", 1, pp_ai((u32)i));
                     }
             }
-        pp_call_v(0x800B7FF8u, "", "func_800B7FF8", 0);
+        pp_call_v(0x800B7FF8u, "", "hud_icons_task", 0);
         pp_call_v(0x800B61FCu, "i", "audio_doppler_full", 1, pp_ai((u32)(pp_ld_s16(0x80152032u) > 0)));
     }
 }

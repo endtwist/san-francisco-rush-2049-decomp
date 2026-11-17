@@ -77,7 +77,7 @@ void pp_assign_drones(void)
                             pp_st_f32(stats + 64 /*Stats96.sum*/, pp_ld_f32(stats + 64 /*Stats96.sum*/) + pp_ld_f32(0x80149A78u + (u32)player * 32u + (u32)sample * 4u));
                         pp_st_u32(stats + 88 /*Stats96.distance*/, pp_f2i_u32((f32)pp_ld_u32(stats + 88 /*Stats96.distance*/) + pp_ld_f32(model + 264 /*Model952.distance*/) / 528.0f));
                     }
-                pp_call_v(0x800CD8ECu, "ii", "func_800CD8EC", 2, pp_ai(pp_ld_u32(record + 72 /*Player.handle*/)), pp_ai((u8)refresh));
+                pp_call_v(0x800CD8ECu, "ii", "profile_stats_commit", 2, pp_ai(pp_ld_u32(record + 72 /*Player.handle*/)), pp_ai((u8)refresh));
             }
     }
 }

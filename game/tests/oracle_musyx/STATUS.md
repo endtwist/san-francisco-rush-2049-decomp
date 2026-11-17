@@ -25,78 +25,78 @@ Mutation (PASS functions with >=1 mutant on an executed line): 785/1162 killed (
 | func_80010A00 | 0x80010A00 | matched_c `src/rom/lib_113e0.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 | 1/2 (50%; 9 exec lines) |  |
 | func_80010A0C | 0x80010A0C | matched_c `src/rom/lib_113e0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
 | func_80010A14 | 0x80010A14 | matched_c `src/rom/lib_113e0.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 | 4/5 (80%; 12 exec lines) |  |
-| func_8001144C | 0x8001144C | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 2859015 B | 0 fx + 0 emu + 146 direct0 | 7/8 (88%; 12 exec lines) |  |
-| func_80011848 | 0x80011848 | matched_c `src/rom/lib_11640.c` | PASS 98/98, ROM wrote 225984 B | 0 fx + 0 emu + 98 direct0 | 5/6 (83%; 10 exec lines) |  |
-| func_80011894 | 0x80011894 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 190 B | 10 fx + 10 emu + 146 direct0 | 7/8 (88%; 13 exec lines) |  |
-| func_80011A10 | 0x80011A10 | standalone `cloud/matches/boot_tail/func_80011A10.c` | PASS 20/20, ROM wrote 124 B | 10 fx + 10 emu | 6/8 (75%; 14 exec lines) |  |
-| func_80011A3C | 0x80011A3C | matched_c `src/rom/lib_11640.c` | PASS 108/108, ROM wrote 694 B | 10 fx + 10 emu | 8/8 (100%; 13 exec lines) |  |
-| func_80011D24 | 0x80011D24 | matched_c `src/rom/lib_11640.c` | PASS 117/117, ROM wrote 0 B | 10 fx + 10 emu + 98 direct0 | 2/4 (50%; 9 exec lines) |  |
-| func_800121BC | 0x800121BC | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 3870107 B | 0 fx + 0 emu + 146 direct0 | 4/4 (100%; 10 exec lines) |  |
-| func_80012200 | 0x80012200 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 1311 B | 10 fx + 10 emu + 146 direct0 | 6/8 (75%; 16 exec lines) |  |
-| func_8001261C | 0x8001261C | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 57960297 B | 0 fx + 0 emu + 146 direct0 | 4/4 (100%; 10 exec lines) |  |
-| func_80012660 | 0x80012660 | matched_c `src/rom/lib_11640.c` | PASS 13/13, ROM wrote 241 B | 3 fx + 10 emu | 5/8 (62%; 35 exec lines) |  |
-| func_80013964 | 0x80013964 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 981 B | 10 fx + 10 emu + 146 direct0 | 5/8 (62%; 16 exec lines) |  |
-| func_80013C84 | 0x80013C84 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 5399 B | 10 fx + 10 emu + 146 direct0 | 6/8 (75%; 17 exec lines) |  |
-| func_800140F8 | 0x800140F8 | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 292 B | 0 fx + 0 emu + 146 direct0 | 5/8 (62%; 12 exec lines) |  |
-| func_80014140 | 0x80014140 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014488, func_800144F0; ROM live-in: none |
-| func_80014374 | 0x80014374 | matched_c `src/rom/lib_11640.c` | PASS 8/8, ROM wrote 0 B | 0 fx + 0 emu | 5/8 (62%; 21 exec lines) |  |
-| func_800146AC | 0x800146AC | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 1/1 (100%; 9 exec lines) |  |
-| func_800148F8 | 0x800148F8 | standalone `cloud/matches/boot_tail/func_800148F8.c` | PASS 6/6, ROM wrote 18 B | 0 fx + 0 emu + 6 entry | 5/8 (62%; 12 exec lines) |  |
-| func_800149DC | 0x800149DC | matched_c `src/rom/lib_11640.c` | PASS 6/6, ROM wrote 6 B | 0 fx + 0 emu + 6 entry | 6/6 (100%; 9 exec lines) |  |
+| hw_voices_free | 0x8001144C | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 2859015 B | 0 fx + 0 emu + 146 direct0 | 7/8 (88%; 12 exec lines) |  |
+| hw_dma_exit | 0x80011848 | matched_c `src/rom/lib_11640.c` | PASS 98/98, ROM wrote 225984 B | 0 fx + 0 emu + 98 direct0 | 5/6 (83%; 10 exec lines) |  |
+| hw_dma_list_reset | 0x80011894 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 190 B | 10 fx + 10 emu + 146 direct0 | 7/8 (88%; 13 exec lines) |  |
+| hw_env_attack | 0x80011A10 | standalone `cloud/matches/boot_tail/hw_env_attack.c` | PASS 20/20, ROM wrote 124 B | 10 fx + 10 emu | 6/8 (75%; 14 exec lines) |  |
+| hw_env_release | 0x80011A3C | matched_c `src/rom/lib_11640.c` | PASS 108/108, ROM wrote 694 B | 10 fx + 10 emu | 8/8 (100%; 13 exec lines) |  |
+| hw_dma_list_start | 0x80011D24 | matched_c `src/rom/lib_11640.c` | PASS 117/117, ROM wrote 0 B | 10 fx + 10 emu + 98 direct0 | 2/4 (50%; 9 exec lines) |  |
+| hw_codebook_cache_free | 0x800121BC | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 3870107 B | 0 fx + 0 emu + 146 direct0 | 4/4 (100%; 10 exec lines) |  |
+| hw_codebook_cache_age | 0x80012200 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 1311 B | 10 fx + 10 emu + 146 direct0 | 6/8 (75%; 16 exec lines) |  |
+| hw_sample_cache_free | 0x8001261C | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 57960297 B | 0 fx + 0 emu + 146 direct0 | 4/4 (100%; 10 exec lines) |  |
+| hw_sample_cache_take_line | 0x80012660 | matched_c `src/rom/lib_11640.c` | PASS 13/13, ROM wrote 241 B | 3 fx + 10 emu | 5/8 (62%; 35 exec lines) |  |
+| hw_frame_begin | 0x80013964 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 981 B | 10 fx + 10 emu + 146 direct0 | 5/8 (62%; 16 exec lines) |  |
+| hw_voice_positions_latch | 0x80013C84 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 5399 B | 10 fx + 10 emu + 146 direct0 | 6/8 (75%; 17 exec lines) |  |
+| hw_frame_callback_install | 0x800140F8 | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 292 B | 0 fx + 0 emu + 146 direct0 | 5/8 (62%; 12 exec lines) |  |
+| hw_frame_callback_remove | 0x80014140 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014488, hwExit; ROM live-in: none |
+| hw_flags_to_mode | 0x80014374 | matched_c `src/rom/lib_11640.c` | PASS 8/8, ROM wrote 0 B | 0 fx + 0 emu | 5/8 (62%; 21 exec lines) |  |
+| hwGlobalActivity | 0x800146AC | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 1/1 (100%; 9 exec lines) |  |
+| hwSetADSR | 0x800148F8 | standalone `cloud/matches/boot_tail/hwSetADSR.c` | PASS 6/6, ROM wrote 18 B | 0 fx + 0 emu + 6 entry | 5/8 (62%; 12 exec lines) |  |
+| hw_voice_hold_clear | 0x800149DC | matched_c `src/rom/lib_11640.c` | PASS 6/6, ROM wrote 6 B | 0 fx + 0 emu + 6 entry | 6/6 (100%; 9 exec lines) |  |
 | func_80014A04 | 0x80014A04 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
-| func_80014AF0 | 0x80014AF0 | matched_c `src/rom/lib_11640.c` | PASS 20/20, ROM wrote 40 B | 7 fx + 10 emu | 5/8 (62%; 13 exec lines) |  |
+| hwBreak | 0x80014AF0 | matched_c `src/rom/lib_11640.c` | PASS 20/20, ROM wrote 40 B | 7 fx + 10 emu | 5/8 (62%; 13 exec lines) |  |
 | func_80014BB0 | 0x80014BB0 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0 |
-| func_80014C18 | 0x80014C18 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001C3CC; ROM live-in: a0 |
-| func_80014CAC | 0x80014CAC | matched_c `src/rom/lib_11640.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 3/4 (75%; 15 exec lines) |  |
-| func_80014D1C | 0x80014D1C | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 166 B | 10 fx + 10 emu + 146 direct0 | 2/2 (100%; 9 exec lines) |  |
-| func_80014D30 | 0x80014D30 | matched_c `src/rom/lib_15930.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8002300C; ROM live-in: a0 |
+| hwGetPos | 0x80014C18 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: streamHandle; ROM live-in: a0 |
+| hwTransAddr | 0x80014CAC | matched_c `src/rom/lib_11640.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 3/4 (75%; 15 exec lines) |  |
+| hw_ai_halt | 0x80014D1C | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 166 B | 10 fx + 10 emu + 146 direct0 | 2/2 (100%; 9 exec lines) |  |
+| hwFrq2Pitch | 0x80014D30 | matched_c `src/rom/lib_15930.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synth_mcmd_pitch_sweep; ROM live-in: a0 |
 | func_80014E00 | 0x80014E00 | matched_c `src/rom/lib_15930.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 | 1/1 (100%; 9 exec lines) |  |
-| func_80014E10 | 0x80014E10 | matched_c `src/rom/lib_15a10.c` | PASS 166/166, ROM wrote 166 B | 10 fx + 10 emu + 146 direct0 | 1/2 (50%; 9 exec lines) |  |
+| dataInitStack | 0x80014E10 | matched_c `src/rom/lib_15a10.c` | PASS 166/166, ROM wrote 166 B | 10 fx + 10 emu + 146 direct0 | 1/2 (50%; 9 exec lines) |  |
 | func_80015574 | 0x80015574 | matched_c `src/rom/lib_15a10.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a2,a3 |
-| func_80016BF8 | 0x80016BF8 | matched_c `src/rom/lib_16320.c` | PASS 48/48, ROM wrote 0 B | 10 fx + 10 emu | 3/7 (43%; 9 exec lines) |  |
-| func_80016CE0 | 0x80016CE0 | matched_c `src/rom/lib_16320.c` | PASS 140/140, ROM wrote 0 B | 10 fx + 10 emu | 1/3 (33%; 9 exec lines) |  |
-| func_80016E40 | 0x80016E40 | matched_c `src/rom/lib_16320.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 4/7 (57%; 9 exec lines) |  |
-| func_80016F58 | 0x80016F58 | matched_c `src/rom/lib_16320.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
-| func_80017018 | 0x80017018 | matched_c `src/rom/lib_16320.c` | PASS 120/120, ROM wrote 0 B | 10 fx + 10 emu | 2/7 (29%; 9 exec lines) |  |
-| func_800171C0 | 0x800171C0 | matched_c `src/rom/lib_17dc0.c` | PASS 166/166, ROM wrote 12663 B | 10 fx + 10 emu + 146 direct0 | 7/8 (88%; 22 exec lines) |  |
-| func_8001729C | 0x8001729C | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 369 B | 10 fx + 10 emu | 6/8 (75%; 39 exec lines) |  |
-| func_800173B4 | 0x800173B4 | matched_c `src/rom/lib_17dc0.c` | PASS 185/185, ROM wrote 2322 B | 10 fx + 10 emu + 138 direct0 | 7/8 (88%; 28 exec lines) |  |
-| func_80017410 | 0x80017410 | matched_c `src/rom/lib_17dc0.c` | PASS 42/42, ROM wrote 556 B | 0 fx + 10 emu |  |  |
-| func_80017470 | 0x80017470 | matched_c `src/rom/lib_17dc0.c` | PASS 27/27, ROM wrote 352 B | 7 fx + 10 emu | 6/8 (75%; 27 exec lines) |  |
-| func_800174D0 | 0x800174D0 | matched_c `src/rom/lib_17dc0.c` | PASS 39/39, ROM wrote 560 B | 10 fx + 10 emu | 7/8 (88%; 29 exec lines) |  |
-| func_800175A8 | 0x800175A8 | matched_c `src/rom/lib_17dc0.c` | PASS 166/166, ROM wrote 153 B | 10 fx + 10 emu + 146 direct0 | 2/3 (67%; 9 exec lines) |  |
-| func_800175B4 | 0x800175B4 | matched_c `src/rom/lib_17dc0.c` | PASS 5/5, ROM wrote 7 B | 0 fx + 0 emu + 5 entry | 4/8 (50%; 22 exec lines) |  |
-| func_80017644 | 0x80017644 | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 4/8 (50%; 16 exec lines) |  |
-| func_80019AA8 | 0x80019AA8 | matched_c `src/rom/lib_1a660.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0 |
+| snd_macro_id_compare | 0x80016BF8 | matched_c `src/rom/lib_16320.c` | PASS 48/48, ROM wrote 0 B | 10 fx + 10 emu | 3/7 (43%; 9 exec lines) |  |
+| data_sdir_compare | 0x80016CE0 | matched_c `src/rom/lib_16320.c` | PASS 140/140, ROM wrote 0 B | 10 fx + 10 emu | 1/3 (33%; 9 exec lines) |  |
+| data_entry_compare | 0x80016E40 | matched_c `src/rom/lib_16320.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 4/7 (57%; 9 exec lines) |  |
+| data_layer_compare | 0x80016F58 | matched_c `src/rom/lib_16320.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
+| data_fx_compare | 0x80017018 | matched_c `src/rom/lib_16320.c` | PASS 120/120, ROM wrote 0 B | 10 fx + 10 emu | 2/7 (29%; 9 exec lines) |  |
+| seq_note_pool_init | 0x800171C0 | matched_c `src/rom/lib_17dc0.c` | PASS 166/166, ROM wrote 12663 B | 10 fx + 10 emu + 146 direct0 | 7/8 (88%; 22 exec lines) |  |
+| seq_notes_release | 0x8001729C | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 369 B | 10 fx + 10 emu | 6/8 (75%; 39 exec lines) |  |
+| seq_note_alloc | 0x800173B4 | matched_c `src/rom/lib_17dc0.c` | PASS 185/185, ROM wrote 2322 B | 10 fx + 10 emu + 138 direct0 | 7/8 (88%; 28 exec lines) |  |
+| seq_note_free | 0x80017410 | matched_c `src/rom/lib_17dc0.c` | PASS 42/42, ROM wrote 556 B | 0 fx + 10 emu |  |  |
+| seq_keyoff_note_free | 0x80017470 | matched_c `src/rom/lib_17dc0.c` | PASS 27/27, ROM wrote 352 B | 7 fx + 10 emu | 6/8 (75%; 27 exec lines) |  |
+| seq_note_to_keyoff | 0x800174D0 | matched_c `src/rom/lib_17dc0.c` | PASS 39/39, ROM wrote 560 B | 10 fx + 10 emu | 7/8 (88%; 29 exec lines) |  |
+| seq_id_counter_reset | 0x800175A8 | matched_c `src/rom/lib_17dc0.c` | PASS 166/166, ROM wrote 153 B | 10 fx + 10 emu + 146 direct0 | 2/3 (67%; 9 exec lines) |  |
+| seq_public_id_new | 0x800175B4 | matched_c `src/rom/lib_17dc0.c` | PASS 5/5, ROM wrote 7 B | 0 fx + 0 emu + 5 entry | 4/8 (50%; 22 exec lines) |  |
+| seqGetPrivateId | 0x80017644 | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 4/8 (50%; 16 exec lines) |  |
+| synthGetTicksPerSecond | 0x80019AA8 | matched_c `src/rom/lib_1a660.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0 |
 | func_8001C770 | 0x8001C770 | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800252AC, func_80025C68; ROM live-in: a0 |
-| func_8001CCC0 | 0x8001CCC0 | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001CCDC; ROM live-in: a0 |
-| func_8001D928 | 0x8001D928 | matched_c `src/rom/lib_1cf90.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 3/6 (50%; 11 exec lines) |  |
-| func_8001E0C0 | 0x8001E0C0 | matched_c `src/rom/lib_1cf90.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 2/6 (33%; 10 exec lines) |  |
-| func_8001E688 | 0x8001E688 | matched_c `src/rom/lib_1ece0.c` | PASS 156/156, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| s3d_clamp_14bit | 0x8001CCC0 | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: s3d_fx_params_set; ROM live-in: a0 |
+| s3d_start_lists_clear | 0x8001D928 | matched_c `src/rom/lib_1cf90.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 3/6 (50%; 11 exec lines) |  |
+| s3dInit | 0x8001E0C0 | matched_c `src/rom/lib_1cf90.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 2/6 (33%; 10 exec lines) |  |
+| f64_trunc_u32 | 0x8001E688 | matched_c `src/rom/lib_1ece0.c` | PASS 156/156, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_8001E740 | 0x8001E740 | matched_c `src/rom/lib_1f340.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
 | func_8001E768 | 0x8001E768 | matched_c `src/rom/lib_1f340.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
-| func_8001E930 | 0x8001E930 | matched_c `src/rom/lib_1f340.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 0/2 (0%; 9 exec lines) |  |
-| func_8001E9A0 | 0x8001E9A0 | matched_c `src/rom/lib_1f340.c` | PASS 13/13, ROM wrote 0 B | 1 fx + 10 emu |  |  |
-| func_8001E9B0 | 0x8001E9B0 | matched_c `src/rom/lib_1f5b0.c` | PASS 166/166, ROM wrote 10134 B | 10 fx + 10 emu + 146 direct0 | 7/8 (88%; 22 exec lines) |  |
-| func_8001EAA0 | 0x8001EAA0 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 5/8 (62%; 16 exec lines) |  |
-| func_8001EAEC | 0x8001EAEC | matched_c `src/rom/lib_1f5b0.c` | PASS 166/166, ROM wrote 167 B | 10 fx + 10 emu + 146 direct0 | 5/5 (100%; 15 exec lines) |  |
-| func_8001EE34 | 0x8001EE34 | matched_c `src/rom/lib_1f5b0.c` | PASS 166/166, ROM wrote 2293 B | 10 fx + 10 emu + 146 direct0 | 8/8 (100%; 18 exec lines) |  |
-| func_8001EE9C | 0x8001EE9C | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 1/8 (12%; 12 exec lines) |  |
-| func_8001F7EC | 0x8001F7EC | matched_c `src/rom/lib_1f5b0.c` | PASS 166/166, ROM wrote 11282 B | 10 fx + 10 emu + 146 direct0 | 8/8 (100%; 19 exec lines) |  |
-| func_80020518 | 0x80020518 | matched_c `src/rom/lib_207b0.c` | PASS 3/3, ROM wrote 0 B | 0 fx + 0 emu + 3 entry | 0/1 (0%; 9 exec lines) |  |
-| func_8002106C | 0x8002106C | matched_c `src/rom/lib_21210.c` | PASS 33/33, ROM wrote 0 B | 5 fx + 10 emu | 3/8 (38%; 44 exec lines) |  |
-| func_80021700 | 0x80021700 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80022324; ROM live-in: a0 |
-| func_800218CC | 0x800218CC | matched_c `src/rom/lib_22300.c` | PASS 166/166, ROM wrote 1687 B | 10 fx + 10 emu + 146 direct0 | 6/8 (75%; 21 exec lines) |  |
-| func_80021F68 | 0x80021F68 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_8002243C | 0x8002243C | matched_c `src/rom/lib_22300.c` | PASS 16/16, ROM wrote 42 B | 6 fx + 10 emu | 2/8 (25%; 10 exec lines) |  |
-| func_8002245C | 0x8002245C | matched_c `src/rom/lib_22300.c` | PASS 6/6, ROM wrote 6 B | 0 fx + 0 emu + 6 entry | 8/8 (100%; 19 exec lines) |  |
-| func_800224B0 | 0x800224B0 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_800225AC | 0x800225AC | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_800225DC | 0x800225DC | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80022A78 | 0x80022A78 | matched_c `src/rom/lib_22300.c` | PASS 6/6, ROM wrote 6 B | 0 fx + 0 emu + 6 entry | 6/6 (100%; 10 exec lines) |  |
+| sndConvertMs | 0x8001E930 | matched_c `src/rom/lib_1f340.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 0/2 (0%; 9 exec lines) |  |
+| sndConvert2Ms | 0x8001E9A0 | matched_c `src/rom/lib_1f340.c` | PASS 13/13, ROM wrote 0 B | 1 fx + 10 emu |  |  |
+| vidInit | 0x8001E9B0 | matched_c `src/rom/lib_1f5b0.c` | PASS 166/166, ROM wrote 10134 B | 10 fx + 10 emu + 146 direct0 | 7/8 (88%; 22 exec lines) |  |
+| vid_list_find | 0x8001EAA0 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 5/8 (62%; 16 exec lines) |  |
+| vid_next_id | 0x8001EAEC | matched_c `src/rom/lib_1f5b0.c` | PASS 166/166, ROM wrote 167 B | 10 fx + 10 emu + 146 direct0 | 5/5 (100%; 15 exec lines) |  |
+| voiceInitPrioSort | 0x8001EE34 | matched_c `src/rom/lib_1f5b0.c` | PASS 166/166, ROM wrote 2293 B | 10 fx + 10 emu + 146 direct0 | 8/8 (100%; 18 exec lines) |  |
+| voiceRemovePriority | 0x8001EE9C | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 1/8 (12%; 12 exec lines) |  |
+| voice_free_list_init | 0x8001F7EC | matched_c `src/rom/lib_1f5b0.c` | PASS 166/166, ROM wrote 11282 B | 10 fx + 10 emu + 146 direct0 | 8/8 (100%; 19 exec lines) |  |
+| snd_set_mono | 0x80020518 | matched_c `src/rom/lib_207b0.c` | PASS 3/3, ROM wrote 0 B | 0 fx + 0 emu + 3 entry | 0/1 (0%; 9 exec lines) |  |
+| inpInit | 0x8002106C | matched_c `src/rom/lib_21210.c` | PASS 33/33, ROM wrote 0 B | 5 fx + 10 emu | 3/8 (38%; 44 exec lines) |  |
+| macSetExternalKeyoff | 0x80021700 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synth_mcmd_send_keyoff; ROM live-in: a0 |
+| voiceInitLastStarted | 0x800218CC | matched_c `src/rom/lib_22300.c` | PASS 166/166, ROM wrote 1687 B | 10 fx + 10 emu + 146 direct0 | 6/8 (75%; 21 exec lines) |  |
+| synth_mcmd_untrap_event | 0x80021F68 | matched_c `src/rom/lib_22300.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: macHandle; ROM live-in: a0,a1 |
+| synth_mcmd_set_age_count | 0x8002243C | matched_c `src/rom/lib_22300.c` | PASS 16/16, ROM wrote 42 B | 6 fx + 10 emu | 2/8 (25%; 10 exec lines) |  |
+| synth_mcmd_age_cnt_speed | 0x8002245C | matched_c `src/rom/lib_22300.c` | PASS 6/6, ROM wrote 6 B | 0 fx + 0 emu + 6 entry | 8/8 (100%; 19 exec lines) |  |
+| synth_mcmd_age_cnt_vel | 0x800224B0 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_send_flag | 0x800225AC | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_pitch_wheel_range | 0x800225DC | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_key_off | 0x80022A78 | matched_c `src/rom/lib_22300.c` | PASS 6/6, ROM wrote 6 B | 0 fx + 0 emu + 6 entry | 6/6 (100%; 10 exec lines) |  |
 | func_80023710 | 0x80023710 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80023734 | 0x80023734 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80024BF0 | 0x80024BF0 | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001C860; ROM live-in: a0,a1,a2 |
+| synth_mcmd_set_reverb | 0x80023734 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| salApplyMatrix | 0x80024BF0 | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: s3d_emitter_calc; ROM live-in: a0,a1,a2 |
 | func_80024D04 | 0x80024D04 | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2 |
 | func_80024D74 | 0x80024D74 | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001D5C0; ROM live-in: a0,a1 |
 | func_80024FB0 | 0x80024FB0 | matched_c `src/rom/lib_25bb0.c` | PASS 40/40, ROM wrote 0 B | 10 fx + 10 emu | 2/4 (50%; 9 exec lines) |  |
@@ -107,77 +107,77 @@ Mutation (PASS functions with >=1 mutant on an executed line): 785/1162 killed (
 | func_80026328 | 0x80026328 | matched_c `src/rom/lib_26ab0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8002574C; ROM live-in: a0 |
 | func_80026348 | 0x80026348 | matched_c `src/rom/lib_26ab0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800254D4, func_8002574C; ROM live-in: none |
 | audio_channel_priority | 0x80094A54 | attempt `cloud/work/frontier/w2h/audio_channel_priority/best.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: audio_volume_pan, menu_confirm_dialog; ROM live-in: a0 |
-| func_800B0EA0 | 0x800B0EA0 | provisional `cloud/work/ipa-groups/dot_palette_generation_20261005/interpolate.c` | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu | 4/8 (50%; 20 exec lines) |  |
+| rgba5551_lerp | 0x800B0EA0 | provisional `cloud/work/ipa-groups/dot_palette_generation_20261005/interpolate.c` | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu | 4/8 (50%; 20 exec lines) |  |
 | audio_priority_find | 0x800BA46C | provisional `cloud/work/frontier/w2b/groups/frontier_route_cross/group.c` | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu | 1/8 (12%; 30 exec lines) |  |
-| func_800F7F3C | 0x800F7F3C | attempt `cloud/work/frontier/w10b/func_800F7F3C/base.c` | PASS 146/146, ROM wrote 30 B | 0 fx + 0 emu + 146 direct0 | 4/8 (50%; 66 exec lines) |  |
+| results_sort | 0x800F7F3C | attempt `cloud/work/frontier/w10b/results_sort/base.c` | PASS 146/146, ROM wrote 30 B | 0 fx + 0 emu + 146 direct0 | 4/8 (50%; 66 exec lines) |  |
 | func_800105C4 | 0x800105C4 | matched_c `src/rom/lib_11050.c` | PASS 166/166, ROM wrote 2822 B | 10 fx + 10 emu + 146 direct0 | 6/8 (75%; 14 exec lines) |  |
-| func_80010D3C | 0x80010D3C | matched_c `src/rom/lib_11640.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0 |
-| func_80011C84 | 0x80011C84 | matched_c `src/rom/lib_11640.c` | PASS 20/20, ROM wrote 144 B | 10 fx + 10 emu | 5/7 (71%; 11 exec lines) |  |
-| func_800146B4 | 0x800146B4 | standalone `cloud/matches/boot_tail/func_800146B4.c` | PASS 20/20, ROM wrote 450 B | 10 fx + 10 emu | 7/8 (88%; 32 exec lines) |  |
-| func_80014A74 | 0x80014A74 | matched_c `src/rom/lib_11640.c` | PASS 20/20, ROM wrote 56 B | 10 fx + 10 emu | 7/8 (88%; 11 exec lines) |  |
-| func_80014B3C | 0x80014B3C | matched_c `src/rom/lib_11640.c` | PASS 119/119, ROM wrote 47 B | 10 fx + 10 emu | 4/8 (50%; 16 exec lines) |  |
-| func_80014C40 | 0x80014C40 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001C3CC; ROM live-in: a1 |
-| func_800162AC | 0x800162AC | matched_c `src/rom/lib_16320.c` | PASS 6/6, ROM wrote 30 B | 0 fx + 0 emu + 6 entry | 4/8 (50%; 27 exec lines) |  |
-| func_80017108 | 0x80017108 | matched_c `src/rom/lib_16320.c` | PASS 166/166, ROM wrote 1726 B | 10 fx + 10 emu + 146 direct0 | 4/8 (50%; 21 exec lines) |  |
-| func_80018A30 | 0x80018A30 | matched_c `src/rom/lib_17dc0.c` | PASS 158/158, ROM wrote 0 B | 10 fx + 10 emu + 138 direct0 | 2/3 (67%; 9 exec lines) |  |
+| hw_ai_set_frequency | 0x80010D3C | matched_c `src/rom/lib_11640.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0 |
+| hw_voice_activate | 0x80011C84 | matched_c `src/rom/lib_11640.c` | PASS 20/20, ROM wrote 144 B | 10 fx + 10 emu | 5/7 (71%; 11 exec lines) |  |
+| hwInitSamplePlayback | 0x800146B4 | standalone `cloud/matches/boot_tail/hwInitSamplePlayback.c` | PASS 20/20, ROM wrote 450 B | 10 fx + 10 emu | 7/8 (88%; 32 exec lines) |  |
+| hwSetVolume | 0x80014A74 | matched_c `src/rom/lib_11640.c` | PASS 20/20, ROM wrote 56 B | 10 fx + 10 emu | 7/8 (88%; 11 exec lines) |  |
+| hwKeyOff | 0x80014B3C | matched_c `src/rom/lib_11640.c` | PASS 119/119, ROM wrote 47 B | 10 fx + 10 emu | 4/8 (50%; 16 exec lines) |  |
+| hwFlushStream | 0x80014C40 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: streamHandle; ROM live-in: a1 |
+| dataAddSampleReference | 0x800162AC | matched_c `src/rom/lib_16320.c` | PASS 6/6, ROM wrote 30 B | 0 fx + 0 emu + 6 entry | 4/8 (50%; 27 exec lines) |  |
+| dataInit | 0x80017108 | matched_c `src/rom/lib_16320.c` | PASS 166/166, ROM wrote 1726 B | 10 fx + 10 emu + 146 direct0 | 4/8 (50%; 21 exec lines) |  |
+| seq_tempo_track_handle | 0x80018A30 | matched_c `src/rom/lib_17dc0.c` | PASS 158/158, ROM wrote 0 B | 10 fx + 10 emu + 138 direct0 | 2/3 (67%; 9 exec lines) |  |
 | func_80018B8C | 0x80018B8C | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
 | func_80018EB4 | 0x80018EB4 | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a1 |
-| func_80018F20 | 0x80018F20 | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 18 B | 10 fx + 10 emu | 8/8 (100%; 30 exec lines) |  |
-| func_80018FEC | 0x80018FEC | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 5/8 (62%; 30 exec lines) |  |
-| func_800190AC | 0x800190AC | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 144 B | 10 fx + 10 emu | 7/8 (88%; 31 exec lines) |  |
+| seqSpeed | 0x80018F20 | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 18 B | 10 fx + 10 emu | 8/8 (100%; 30 exec lines) |  |
+| seqContinue | 0x80018FEC | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 5/8 (62%; 30 exec lines) |  |
+| seqMute | 0x800190AC | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 144 B | 10 fx + 10 emu | 7/8 (88%; 31 exec lines) |  |
 | func_800193C8 | 0x800193C8 | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
-| func_800199F4 | 0x800199F4 | matched_c `src/rom/lib_17dc0.c` | PASS 166/166, ROM wrote 13100 B | 10 fx + 10 emu + 146 direct0 | 8/8 (100%; 39 exec lines) |  |
-| func_80019BE4 | 0x80019BE4 | matched_c `src/rom/lib_1a660.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001A658, func_800239A4; ROM live-in: a0 |
-| func_8001B744 | 0x8001B744 | matched_c `src/rom/lib_1a660.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80022160; ROM live-in: a0,a1 |
+| seqInit | 0x800199F4 | matched_c `src/rom/lib_17dc0.c` | PASS 166/166, ROM wrote 13100 B | 10 fx + 10 emu + 146 direct0 | 8/8 (100%; 39 exec lines) |  |
+| synthInitPortamento | 0x80019BE4 | matched_c `src/rom/lib_1a660.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synth_voices_update, synth_mcmd_portamento; ROM live-in: a0 |
+| synth_fx_ctrls_copy | 0x8001B744 | matched_c `src/rom/lib_1a660.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synth_mcmd_play_macro; ROM live-in: a0,a1 |
 | func_8001D5C0 | 0x8001D5C0 | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001D660, func_8001D764; ROM live-in: a0 |
-| func_8001E940 | 0x8001E940 | matched_c `src/rom/lib_1f340.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8002193C, func_80022A98, func_800233B0 ...; ROM live-in: a0,a1 |
-| func_8001EB10 | 0x8001EB10 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 10 exec lines) |  |
-| func_8001ECE0 | 0x8001ECE0 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 379 B | 10 fx + 10 emu | 7/8 (88%; 45 exec lines) |  |
-| func_8001EDF4 | 0x8001EDF4 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 3/4 (75%; 27 exec lines) |  |
-| func_8001F864 | 0x8001F864 | matched_c `src/rom/lib_1f5b0.c` | PASS 166/166, ROM wrote 13818 B | 10 fx + 10 emu + 146 direct0 | 4/4 (100%; 41 exec lines) |  |
-| func_80020820 | 0x80020820 | matched_c `src/rom/lib_21210.c` | PASS 20/20, ROM wrote 96 B | 10 fx + 10 emu | 6/8 (75%; 29 exec lines) |  |
-| func_80022C58 | 0x80022C58 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80024C9C | 0x80024C9C | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001C860; ROM live-in: a0 |
+| sndConvertTicks | 0x8001E940 | matched_c `src/rom/lib_1f340.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synth_mcmd_wait, synth_mcmd_vibrato, synth_volume_ramp_start ...; ROM live-in: a0,a1 |
+| vidRemoveVoiceReferences | 0x8001EB10 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 10 exec lines) |  |
+| vidMakeNew | 0x8001ECE0 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 379 B | 10 fx + 10 emu | 7/8 (88%; 45 exec lines) |  |
+| vidGetInternalId | 0x8001EDF4 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 3/4 (75%; 27 exec lines) |  |
+| voiceInit | 0x8001F864 | matched_c `src/rom/lib_1f5b0.c` | PASS 166/166, ROM wrote 13818 B | 10 fx + 10 emu + 146 direct0 | 4/4 (100%; 41 exec lines) |  |
+| inpResetMidiCtrl | 0x80020820 | matched_c `src/rom/lib_21210.c` | PASS 20/20, ROM wrote 96 B | 10 fx + 10 emu | 6/8 (75%; 29 exec lines) |  |
+| synth_mcmd_setup_lfo | 0x80022C58 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| salNormalizeVector | 0x80024C9C | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: s3d_emitter_calc; ROM live-in: a0 |
 | func_80025EB0 | 0x80025EB0 | matched_c `src/rom/lib_26ab0.c` | PASS 40/40, ROM wrote 600 B | 10 fx + 10 emu | 4/8 (50%; 28 exec lines) |  |
 | sound_position_update | 0x800951E0 | attempt `cloud/work/frontier/w7b/sound_position_update/best.c` | PASS 87/87, ROM wrote 8 B | 10 fx + 10 emu | 3/8 (38%; 29 exec lines) |  |
 | audio_fade_control | 0x800953CC | HAND override (`overrides/audio_fade_control.c`) | PASS 20/20, ROM wrote 254 B | 10 fx + 10 emu | 2/8 (25%; 11 exec lines) |  |
 | audio_effect_setup | 0x80095800 | attempt `cloud/work/ipa-groups/codex_effect_lists_b132/group.c` | PASS 8/8, ROM wrote 247 B | 0 fx + 2 emu + 6 entry | 7/8 (88%; 93 exec lines) |  |
-| func_800119E0 | 0x800119E0 | matched_c `src/rom/lib_11640.c` | PASS 125/125, ROM wrote 379 B | 0 fx + 0 emu + 125 direct0 | 3/4 (75%; 9 exec lines) |  |
-| func_800149BC | 0x800149BC | matched_c `src/rom/lib_11640.c` | PASS 20/20, ROM wrote 164 B | 10 fx + 10 emu | 1/1 (100%; 9 exec lines) |  |
-| func_80018B3C | 0x80018B3C | matched_c `src/rom/lib_17dc0.c` | PASS 52/52 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80019194 | 0x80019194 | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 0/1 (0%; 23 exec lines) |  |
-| func_80019C8C | 0x80019C8C | matched_c `src/rom/lib_1a660.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80019ED0; ROM live-in: a0,a1,a2 |
-| func_8001B29C | 0x8001B29C | matched_c `src/rom/lib_1a660.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 2/3 (67%; 14 exec lines) |  |
-| func_8001B3A0 | 0x8001B3A0 | matched_c `src/rom/lib_1a660.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 2/3 (67%; 14 exec lines) |  |
-| func_8001B7C0 | 0x8001B7C0 | matched_c `src/rom/lib_1a660.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 2/3 (67%; 14 exec lines) |  |
-| func_8001B8C4 | 0x8001B8C4 | matched_c `src/rom/lib_1a660.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 2/5 (40%; 17 exec lines) |  |
+| hw_task_submit_frame | 0x800119E0 | matched_c `src/rom/lib_11640.c` | PASS 125/125, ROM wrote 379 B | 0 fx + 0 emu + 125 direct0 | 3/4 (75%; 9 exec lines) |  |
+| hwStart | 0x800149BC | matched_c `src/rom/lib_11640.c` | PASS 20/20, ROM wrote 164 B | 10 fx + 10 emu | 1/1 (100%; 9 exec lines) |  |
+| seq_tempo_track_restart | 0x80018B3C | matched_c `src/rom/lib_17dc0.c` | PASS 52/52 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| seqVolume | 0x80019194 | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 0/1 (0%; 23 exec lines) |  |
+| synth_legato_retrigger | 0x80019C8C | matched_c `src/rom/lib_1a660.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synth_legato_try; ROM live-in: a0,a1,a2 |
+| synth_fx_set_pan | 0x8001B29C | matched_c `src/rom/lib_1a660.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 2/3 (67%; 14 exec lines) |  |
+| synth_fx_set_span | 0x8001B3A0 | matched_c `src/rom/lib_1a660.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 2/3 (67%; 14 exec lines) |  |
+| synth_fx_set_volume | 0x8001B7C0 | matched_c `src/rom/lib_1a660.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 2/3 (67%; 14 exec lines) |  |
+| synthSendKeyOff | 0x8001B8C4 | matched_c `src/rom/lib_1a660.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 2/5 (40%; 17 exec lines) |  |
 | func_8001B968 | 0x8001B968 | matched_c `src/rom/lib_1a660.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
-| func_8001C1D8 | 0x8001C1D8 | matched_c `src/rom/lib_1a660.c` | PASS 20/20, ROM wrote 8783 B | 10 fx + 10 emu | 5/8 (62%; 59 exec lines) |  |
-| func_8001C3CC | 0x8001C3CC | matched_c `src/rom/lib_1cf90.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 | 1/8 (12%; 14 exec lines) |  |
-| func_8001C508 | 0x8001C508 | matched_c `src/rom/lib_1cf90.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 0/8 (0%; 13 exec lines) |  |
+| synthInit | 0x8001C1D8 | matched_c `src/rom/lib_1a660.c` | PASS 20/20, ROM wrote 8783 B | 10 fx + 10 emu | 5/8 (62%; 59 exec lines) |  |
+| streamHandle | 0x8001C3CC | matched_c `src/rom/lib_1cf90.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 | 1/8 (12%; 14 exec lines) |  |
+| stream_buffers_flush | 0x8001C508 | matched_c `src/rom/lib_1cf90.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 0/8 (0%; 13 exec lines) |  |
 | func_8001F898 | 0x8001F898 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 227 B | 10 fx + 10 emu | 7/8 (88%; 29 exec lines) |  |
 | func_8001F954 | 0x8001F954 | matched_c `cloud/matches/boot_tail/func_8001F954.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001C7F4; ROM live-in: a0 |
-| func_8001F9D0 | 0x8001F9D0 | matched_c `src/rom/lib_1f5b0.c` | PASS 88/88, ROM wrote 3253 B | 10 fx + 10 emu | 5/8 (62%; 43 exec lines) |  |
-| func_800201D0 | 0x800201D0 | matched_c `src/rom/lib_207b0.c` | PASS 24/24, ROM wrote 0 B | 10 fx + 10 emu | 3/3 (100%; 13 exec lines) |  |
-| func_80021428 | 0x80021428 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 9 exec lines) |  |
-| func_80021448 | 0x80021448 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 9 exec lines) |  |
-| func_80021468 | 0x80021468 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 9 exec lines) |  |
-| func_80021488 | 0x80021488 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 9 exec lines) |  |
-| func_800214A8 | 0x800214A8 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 9 exec lines) |  |
-| func_800214C8 | 0x800214C8 | matched_c `src/rom/lib_21210.c` | PASS 40/40, ROM wrote 0 B | 10 fx + 10 emu | 1/4 (25%; 9 exec lines) |  |
-| func_800214E8 | 0x800214E8 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 1/4 (25%; 9 exec lines) |  |
-| func_80021508 | 0x80021508 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 2/4 (50%; 9 exec lines) |  |
-| func_80021528 | 0x80021528 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 1/4 (25%; 9 exec lines) |  |
-| func_80021BC0 | 0x80021BC0 | matched_c `src/rom/lib_22300.c` | PASS 16/16, ROM wrote 510 B | 6 fx + 10 emu | 3/3 (100%; 11 exec lines) |  |
-| func_80023818 | 0x80023818 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80023844 | 0x80023844 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80023870 | 0x80023870 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_8002389C | 0x8002389C | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_800238C8 | 0x800238C8 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_800238F4 | 0x800238F4 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80023920 | 0x80023920 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_8002394C | 0x8002394C | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80023978 | 0x80023978 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| voiceKill | 0x8001F9D0 | matched_c `src/rom/lib_1f5b0.c` | PASS 88/88, ROM wrote 3253 B | 10 fx + 10 emu | 5/8 (62%; 43 exec lines) |  |
+| sndFXCheck | 0x800201D0 | matched_c `src/rom/lib_207b0.c` | PASS 24/24, ROM wrote 0 B | 10 fx + 10 emu | 3/3 (100%; 13 exec lines) |  |
+| inpGetVolume | 0x80021428 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 9 exec lines) |  |
+| inpGetPanning | 0x80021448 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 9 exec lines) |  |
+| inpGetSurPanning | 0x80021468 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 9 exec lines) |  |
+| inpGetPitchBend | 0x80021488 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 9 exec lines) |  |
+| inpGetDoppler | 0x800214A8 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 4/4 (100%; 9 exec lines) |  |
+| inpGetModulation | 0x800214C8 | matched_c `src/rom/lib_21210.c` | PASS 40/40, ROM wrote 0 B | 10 fx + 10 emu | 1/4 (25%; 9 exec lines) |  |
+| inpGetPedal | 0x800214E8 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 1/4 (25%; 9 exec lines) |  |
+| inpGetPortamento | 0x80021508 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 2/4 (50%; 9 exec lines) |  |
+| inpGetReverb | 0x80021528 | matched_c `src/rom/lib_21210.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu | 1/4 (25%; 9 exec lines) |  |
+| synth_mcmd_end | 0x80021BC0 | matched_c `src/rom/lib_22300.c` | PASS 16/16, ROM wrote 510 B | 6 fx + 10 emu | 3/3 (100%; 11 exec lines) |  |
+| synth_mcmd_vol_select | 0x80023818 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_pan_select | 0x80023844 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_pitchwheel_select | 0x80023870 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_modwheel_select | 0x8002389C | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_pedal_select | 0x800238C8 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_porta_select | 0x800238F4 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_reverb_select | 0x80023920 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_span_select | 0x8002394C | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_doppler_select | 0x80023978 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | audio_channel_setup | 0x80094888 | attempt `cloud/work/frontier/w11h/audio_channel_setup/best.c` | PASS 36/36, ROM wrote 180 B | 0 fx + 6 emu + 6 entry | 6/8 (75%; 29 exec lines) |  |
 | audio_bus_route | 0x8009570C | attempt `cloud/work/ipa-groups/codex_audio_value_a158/group.c` | PASS 6/6, ROM wrote 146 B | 0 fx + 0 emu + 6 entry | 8/8 (100%; 55 exec lines) |  |
 | audio_timing_sync | 0x80095924 | attempt `cloud/work/ipa-groups/codex_audio_queue_a31/group.c` | PASS 6/6, ROM wrote 156 B | 0 fx + 0 emu + 6 entry | 8/8 (100%; 35 exec lines) |  |
@@ -186,70 +186,70 @@ Mutation (PASS functions with >=1 mutant on an executed line): 785/1162 killed (
 | audio_buffer_manage | 0x80095BFC | attempt `cloud/work/ipa-groups/codex_audio_value_a158/group.c` | PASS 6/6, ROM wrote 166 B | 0 fx + 0 emu + 6 entry | 8/8 (100%; 55 exec lines) |  |
 | audio_state_save | 0x80095D04 | attempt `cloud/work/ipa-groups/codex_audio_state_b113/group.c` | PASS 6/6, ROM wrote 228 B | 0 fx + 0 emu + 6 entry | 6/8 (75%; 52 exec lines) |  |
 | voice_stop_2 | 0x800B4738 | HAND override (`overrides/voice_stop_2.c`) | PASS 160/160, ROM wrote 180 B | 10 fx + 10 emu | 4/7 (57%; 31 exec lines) |  |
-| func_800B59F0 | 0x800B59F0 | attempt `cloud/work/frontier/w10e/func_800B59F0/best.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 2/4 (50%; 15 exec lines) |  |
+| video_options_draw | 0x800B59F0 | attempt `cloud/work/frontier/w10e/video_options_draw/best.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 2/4 (50%; 15 exec lines) |  |
 | audio_mixer_main | 0x800BA7C4 | attempt `cloud/work/frontier/w2b/audio_mixer_main/best.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 4/8 (50%; 109 exec lines) |  |
-| func_800107E0 | 0x800107E0 | matched_c `src/rom/lib_113e0.c` | PASS 3/3, ROM wrote 9447 B | 0 fx + 0 emu + 3 entry | 7/8 (88%; 17 exec lines) |  |
-| func_80017540 | 0x80017540 | matched_c `src/rom/lib_17dc0.c` | PASS 158/158, ROM wrote 73 B | 10 fx + 10 emu + 138 direct0 | 7/8 (88%; 38 exec lines) |  |
-| func_8001D084 | 0x8001D084 | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0 |
-| func_8001FA18 | 0x8001FA18 | matched_c `src/rom/lib_1f5b0.c` | PASS 96/96, ROM wrote 3341 B | 10 fx + 10 emu | 4/8 (50%; 98 exec lines) |  |
-| func_8001FAE4 | 0x8001FAE4 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 1190 B | 10 fx + 10 emu | 4/8 (50%; 61 exec lines) |  |
-| func_80021B9C | 0x80021B9C | matched_c `src/rom/lib_22300.c` | PASS 22/22, ROM wrote 104 B | 5 fx + 10 emu | 5/5 (100%; 10 exec lines) |  |
-| func_80021BF0 | 0x80021BF0 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_800225FC | 0x800225FC | matched_c `src/rom/lib_22300.c` | PASS 6/6, ROM wrote 22 B | 0 fx + 0 emu + 6 entry | 6/8 (75%; 16 exec lines) |  |
-| func_80022678 | 0x80022678 | matched_c `src/rom/lib_22300.c` | PASS 18/18, ROM wrote 71 B | 2 fx + 10 emu | 4/8 (50%; 21 exec lines) |  |
-| func_800B3704 | 0x800B3704 | attempt `cloud/work/dot_pool_object/func_800B3704.c` | PASS 100/100, ROM wrote 3651 B | 10 fx + 10 emu | 5/8 (62%; 26 exec lines) |  |
+| snd_init_engine | 0x800107E0 | matched_c `src/rom/lib_113e0.c` | PASS 3/3, ROM wrote 9447 B | 0 fx + 0 emu + 3 entry | 7/8 (88%; 17 exec lines) |  |
+| seq_keyoff_notes_reap | 0x80017540 | matched_c `src/rom/lib_17dc0.c` | PASS 158/158, ROM wrote 73 B | 10 fx + 10 emu + 138 direct0 | 7/8 (88%; 38 exec lines) |  |
+| s3d_emitter_shutdown | 0x8001D084 | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0 |
+| voiceKillSound | 0x8001FA18 | matched_c `src/rom/lib_1f5b0.c` | PASS 96/96, ROM wrote 3341 B | 10 fx + 10 emu | 4/8 (50%; 98 exec lines) |  |
+| synthKillAllVoices | 0x8001FAE4 | matched_c `src/rom/lib_1f5b0.c` | PASS 20/20, ROM wrote 1190 B | 10 fx + 10 emu | 4/8 (50%; 61 exec lines) |  |
+| synth_mcmd_wait_ms | 0x80021B9C | matched_c `src/rom/lib_22300.c` | PASS 22/22, ROM wrote 104 B | 5 fx + 10 emu | 5/5 (100%; 10 exec lines) |  |
+| synth_mcmd_stop | 0x80021BF0 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_set_note | 0x800225FC | matched_c `src/rom/lib_22300.c` | PASS 6/6, ROM wrote 22 B | 0 fx + 0 emu + 6 entry | 6/8 (75%; 16 exec lines) |  |
+| synth_mcmd_add_note | 0x80022678 | matched_c `src/rom/lib_22300.c` | PASS 18/18, ROM wrote 71 B | 2 fx + 10 emu | 4/8 (50%; 21 exec lines) |  |
+| NewBlit | 0x800B3704 | attempt `cloud/work/dot_pool_object/NewBlit.c` | PASS 100/100, ROM wrote 3651 B | 10 fx + 10 emu | 5/8 (62%; 26 exec lines) |  |
 | audio_bus_mix | 0x800B4818 | attempt `cloud/work/frontier/dot_audio_bus_reopen/group.c` | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu | 1/8 (12%; 17 exec lines) |  |
-| audio_doppler_calc | 0x800B6788 | HAND override (`overrides/audio_doppler_calc.c`) | PASS 6/6, ROM wrote 1883 B | 10 fx + 10 emu + 6 entry | 2/8 (25%; 78 exec lines) |  |
+| audio_doppler_calc | 0x800B6788 | HAND override (`overrides/text_glyphs_emit.c`) | PASS 6/6, ROM wrote 1883 B | 10 fx + 10 emu + 6 entry | 2/8 (25%; 78 exec lines) |  |
 | audio_effect_apply | 0x800BAAA0 | attempt `cloud/work/ipa-groups/codex_physics_a13/group.c` | PASS 118/118, ROM wrote 0 B | 10 fx + 10 emu + 98 direct0 | 6/8 (75%; 263 exec lines) |  |
-| func_800118C0 | 0x800118C0 | matched_c `src/rom/lib_11640.c` | PASS 3/3, ROM wrote 0 B | 10 fx + 10 emu + 6 entry | 2/4 (50%; 9 exec lines) |  |
-| func_8001734C | 0x8001734C | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 1968 B | 10 fx + 10 emu | 7/8 (88%; 21 exec lines) |  |
-| func_80023520 | 0x80023520 | matched_c `src/rom/lib_22300.c` | PASS 19/19, ROM wrote 144 B | 0 fx + 10 emu + 6 entry | 3/3 (100%; 9 exec lines) |  |
-| func_80023544 | 0x80023544 | matched_c `src/rom/lib_22300.c` | PASS 2/2, ROM wrote 16 B | 1 fx + 1 emu | 2/2 (100%; 9 exec lines) |  |
-| func_80010A40 | 0x80010A40 | matched_c `src/rom/lib_11640.c` | PASS 27/27, ROM wrote 0 B | 0 fx + 0 emu + 3 entry |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| hw_task_wait | 0x800118C0 | matched_c `src/rom/lib_11640.c` | PASS 3/3, ROM wrote 0 B | 10 fx + 10 emu + 6 entry | 2/4 (50%; 9 exec lines) |  |
+| seq_notes_kill | 0x8001734C | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 1968 B | 10 fx + 10 emu | 7/8 (88%; 21 exec lines) |  |
+| synth_mcmd_envelope | 0x80023520 | matched_c `src/rom/lib_22300.c` | PASS 19/19, ROM wrote 144 B | 0 fx + 10 emu + 6 entry | 3/3 (100%; 9 exec lines) |  |
+| synth_mcmd_fade_in | 0x80023544 | matched_c `src/rom/lib_22300.c` | PASS 2/2, ROM wrote 16 B | 1 fx + 1 emu | 2/2 (100%; 9 exec lines) |  |
+| hw_ai_thread | 0x80010A40 | matched_c `src/rom/lib_11640.c` | PASS 27/27, ROM wrote 0 B | 0 fx + 0 emu + 3 entry |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80010D74 | 0x80010D74 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014488; ROM live-in: none |
-| func_80011074 | 0x80011074 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 2/3 (67%; 9 exec lines) |  |
-| func_80011CD8 | 0x80011CD8 | matched_c `src/rom/lib_11640.c` | PASS 101/101, ROM wrote 0 B | 10 fx + 10 emu + 98 direct0 | 3/4 (75%; 9 exec lines) |  |
-| func_80014550 | 0x80014550 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 7/8 (88%; 10 exec lines) |  |
-| func_80014594 | 0x80014594 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 332 B | 10 fx + 10 emu + 146 direct0 | 6/8 (75%; 13 exec lines) |  |
-| func_800145DC | 0x800145DC | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 40 B | 10 fx + 10 emu + 146 direct0 | 7/8 (88%; 15 exec lines) |  |
-| func_80014624 | 0x80014624 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 166 B | 10 fx + 10 emu + 146 direct0 | 3/4 (75%; 9 exec lines) |  |
-| func_80018C2C | 0x80018C2C | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 0/1 (0%; 20 exec lines) |  |
-| func_80018D40 | 0x80018D40 | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 0/1 (0%; 20 exec lines) |  |
+| hw_delay_release | 0x80011074 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 2/3 (67%; 9 exec lines) |  |
+| hw_dma_wait | 0x80011CD8 | matched_c `src/rom/lib_11640.c` | PASS 101/101, ROM wrote 0 B | 10 fx + 10 emu + 98 direct0 | 3/4 (75%; 9 exec lines) |  |
+| hw_lock_init | 0x80014550 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 7/8 (88%; 10 exec lines) |  |
+| hwDisableIrq | 0x80014594 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 332 B | 10 fx + 10 emu + 146 direct0 | 6/8 (75%; 13 exec lines) |  |
+| hwEnableIrq | 0x800145DC | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 40 B | 10 fx + 10 emu + 146 direct0 | 7/8 (88%; 15 exec lines) |  |
+| hwIRQEnterCritical | 0x80014624 | matched_c `src/rom/lib_11640.c` | PASS 166/166, ROM wrote 166 B | 10 fx + 10 emu + 146 direct0 | 3/4 (75%; 9 exec lines) |  |
+| seqPause | 0x80018C2C | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 0/1 (0%; 20 exec lines) |  |
+| seqStop | 0x80018D40 | matched_c `src/rom/lib_17dc0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 0/1 (0%; 20 exec lines) |  |
 | func_800250AC | 0x800250AC | matched_c `src/rom/lib_25bb0.c` | PASS 166/166, ROM wrote 2324 B | 10 fx + 10 emu + 146 direct0 | 7/8 (88%; 10 exec lines) |  |
 | func_800250F0 | 0x800250F0 | matched_c `src/rom/lib_25bb0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800252AC, func_800254D4, func_80025670 ...; ROM live-in: none |
 | func_80025120 | 0x80025120 | matched_c `src/rom/lib_25bb0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800252AC, func_800254D4, func_80025670 ...; ROM live-in: a0 |
 | func_80025150 | 0x80025150 | matched_c `src/rom/lib_25bb0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8002574C; ROM live-in: none |
-| func_80096130 | 0x80096130 | HAND override (`overrides/func_80096130.c`) | PASS 26/26, ROM wrote 360308 B | 6 fx + 10 emu | 4/8 (50%; 18 exec lines) |  |
+| res_slot_release | 0x80096130 | HAND override (`overrides/res_slot_release.c`) | PASS 26/26, ROM wrote 360308 B | 6 fx + 10 emu | 4/8 (50%; 18 exec lines) |  |
 | audio_frame_update | 0x800B0C48 | draft_c `src/blob/groups/audio_frame_update/group.c` | PASS 30/30, ROM wrote 4294 B | 10 fx + 10 emu | 8/8 (100%; 106 exec lines) |  |
 | func_80010628 | 0x80010628 | matched_c `src/rom/lib_11050.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80025AB4; ROM live-in: a0,a1,a2 |
 | func_80010714 | 0x80010714 | matched_c `src/rom/lib_11050.c` | PASS 20/20, ROM wrote 360 B | 10 fx + 10 emu | 2/8 (25%; 29 exec lines) |  |
-| func_80010C68 | 0x80010C68 | matched_c `src/rom/lib_11640.c` | PASS 2/2, ROM wrote 0 B | 10 fx + 10 emu + 3 entry |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_800110C4 | 0x800110C4 | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 | 3/4 (75%; 10 exec lines) |  |
-| func_80014434 | 0x80014434 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2,a3 |
-| func_800164D0 | 0x800164D0 | matched_c `src/rom/lib_16320.c` | PASS 6/6, ROM wrote 303 B | 0 fx + 0 emu + 6 entry | 6/8 (75%; 27 exec lines) |  |
+| hw_ai_init | 0x80010C68 | matched_c `src/rom/lib_11640.c` | PASS 2/2, ROM wrote 0 B | 10 fx + 10 emu + 3 entry |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| hw_delay_exit | 0x800110C4 | matched_c `src/rom/lib_11640.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 | 3/4 (75%; 10 exec lines) |  |
+| hw_reinit | 0x80014434 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2,a3 |
+| dataInsertFX | 0x800164D0 | matched_c `src/rom/lib_16320.c` | PASS 6/6, ROM wrote 303 B | 0 fx + 0 emu + 6 entry | 6/8 (75%; 27 exec lines) |  |
 | func_80018D00 | 0x80018D00 | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0 |
-| func_80018E2C | 0x80018E2C | matched_c `src/rom/lib_17dc0.c` | PASS 14/14, ROM wrote 2286 B | 4 fx + 10 emu | 3/4 (75%; 79 exec lines) |  |
-| func_80018E6C | 0x80018E6C | matched_c `src/rom/lib_17dc0.c` | PASS 166/166, ROM wrote 26179 B | 10 fx + 10 emu + 146 direct0 | 4/8 (50%; 96 exec lines) |  |
-| func_80018FA4 | 0x80018FA4 | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80019490; ROM live-in: a0,a1 |
-| func_8001906C | 0x8001906C | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80019490; ROM live-in: a0 |
-| func_80019144 | 0x80019144 | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80019490; ROM live-in: a0,a1,a2 |
-| func_80019370 | 0x80019370 | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80019490; ROM live-in: a0,a1,a2,a3 |
+| sndSeqStop | 0x80018E2C | matched_c `src/rom/lib_17dc0.c` | PASS 14/14, ROM wrote 2286 B | 4 fx + 10 emu | 3/4 (75%; 79 exec lines) |  |
+| seqKillAllInstances | 0x80018E6C | matched_c `src/rom/lib_17dc0.c` | PASS 166/166, ROM wrote 26179 B | 10 fx + 10 emu + 146 direct0 | 4/8 (50%; 96 exec lines) |  |
+| sndSeqSpeed | 0x80018FA4 | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: seqCrossFade; ROM live-in: a0,a1 |
+| sndSeqContinue | 0x8001906C | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: seqCrossFade; ROM live-in: a0 |
+| sndSeqMute | 0x80019144 | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: seqCrossFade; ROM live-in: a0,a1,a2 |
+| sndSeqVolume | 0x80019370 | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: seqCrossFade; ROM live-in: a0,a1,a2,a3 |
 | func_8001C7F4 | 0x8001C7F4 | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8002574C; ROM live-in: a0 |
-| func_8001D4CC | 0x8001D4CC | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001D578; ROM live-in: a0 |
+| sndRemoveEmitter | 0x8001D4CC | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: s3d_emitters_remove_all; ROM live-in: a0 |
 | func_8001D518 | 0x8001D518 | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0 |
 | func_8001D8B0 | 0x8001D8B0 | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0 |
 | func_8001FD2C | 0x8001FD2C | matched_c `src/rom/lib_207b0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
-| func_8001FE58 | 0x8001FE58 | matched_c `src/rom/lib_207b0.c` | PASS 9/9, ROM wrote 9 B | 3 fx + 6 emu | 4/6 (67%; 17 exec lines) |  |
-| func_8001FEA4 | 0x8001FEA4 | matched_c `src/rom/lib_207b0.c` | PASS 38/38, ROM wrote 14 B | 10 fx + 10 emu | 4/6 (67%; 17 exec lines) |  |
+| sndFXKeyOff | 0x8001FE58 | matched_c `src/rom/lib_207b0.c` | PASS 9/9, ROM wrote 9 B | 3 fx + 6 emu | 4/6 (67%; 17 exec lines) |  |
+| snd_fx_volume | 0x8001FEA4 | matched_c `src/rom/lib_207b0.c` | PASS 38/38, ROM wrote 14 B | 10 fx + 10 emu | 4/6 (67%; 17 exec lines) |  |
 | func_8001FEF8 | 0x8001FEF8 | matched_c `src/rom/lib_207b0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
-| func_8001FF4C | 0x8001FF4C | matched_c `src/rom/lib_207b0.c` | PASS 24/24, ROM wrote 0 B | 10 fx + 10 emu | 4/6 (67%; 17 exec lines) |  |
-| func_8001FFA0 | 0x8001FFA0 | matched_c `src/rom/lib_207b0.c` | PASS 40/40, ROM wrote 58 B | 10 fx + 10 emu | 4/6 (67%; 17 exec lines) |  |
-| func_8001FFF4 | 0x8001FFF4 | matched_c `src/rom/lib_207b0.c` | PASS 22/22, ROM wrote 0 B | 10 fx + 10 emu | 4/6 (67%; 17 exec lines) |  |
+| snd_fx_surround_pan | 0x8001FF4C | matched_c `src/rom/lib_207b0.c` | PASS 24/24, ROM wrote 0 B | 10 fx + 10 emu | 4/6 (67%; 17 exec lines) |  |
+| snd_fx_doppler | 0x8001FFA0 | matched_c `src/rom/lib_207b0.c` | PASS 40/40, ROM wrote 58 B | 10 fx + 10 emu | 4/6 (67%; 17 exec lines) |  |
+| snd_fx_panning | 0x8001FFF4 | matched_c `src/rom/lib_207b0.c` | PASS 22/22, ROM wrote 0 B | 10 fx + 10 emu | 4/6 (67%; 17 exec lines) |  |
 | func_80020048 | 0x80020048 | matched_c `src/rom/lib_207b0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
 | func_80020370 | 0x80020370 | matched_c `src/rom/lib_207b0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
 | func_800203EC | 0x800203EC | matched_c `src/rom/lib_207b0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a2 |
-| func_8002043C | 0x8002043C | matched_c `src/rom/lib_207b0.c` | PASS 3/3, ROM wrote 189 B | 0 fx + 0 emu + 3 entry | 4/7 (57%; 14 exec lines) |  |
-| func_80020494 | 0x80020494 | matched_c `src/rom/lib_207b0.c` | PASS 6/6, ROM wrote 30 B | 0 fx + 0 emu + 6 entry | 8/8 (100%; 17 exec lines) |  |
+| sndVolume | 0x8002043C | matched_c `src/rom/lib_207b0.c` | PASS 3/3, ROM wrote 189 B | 0 fx + 0 emu + 3 entry | 4/7 (57%; 14 exec lines) |  |
+| sndMasterVolume | 0x80020494 | matched_c `src/rom/lib_207b0.c` | PASS 6/6, ROM wrote 30 B | 0 fx + 0 emu + 6 entry | 8/8 (100%; 17 exec lines) |  |
 | func_800254D4 | 0x800254D4 | matched_c `src/rom/lib_25bb0.c` | PASS 40/40, ROM wrote 0 B | 10 fx + 10 emu | 0/6 (0%; 12 exec lines) |  |
 | func_800259A8 | 0x800259A8 | matched_c `src/rom/lib_25bb0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
 | func_80025C68 | 0x80025C68 | matched_c `src/rom/lib_25bb0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0 |
@@ -257,22 +257,22 @@ Mutation (PASS functions with >=1 mutant on an executed line): 785/1162 killed (
 | sound_bank_unload | 0x800B10D4 | attempt `cloud/work/frontier/w10e/sound_bank_unload/best.c` | PASS 30/30, ROM wrote 480 B | 10 fx + 10 emu | 6/8 (75%; 65 exec lines) |  |
 | audio_doppler_full | 0x800B61FC | attempt `cloud/work/frontier/w10b/audio_doppler_full/base.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 1/8 (12%; 20 exec lines) |  |
 | __osContRamWrite | 0x8000F680 | HAND override (`overrides/__osContRamWrite.c`) | UNTESTED  | 0 fx + 0 emu + 6 entry |  | REF faults on every captured entry (6 invalid); ROM live-in: a0,a1,a2,a3 |
-| func_800143C0 | 0x800143C0 | matched_c `src/rom/lib_11640.c` | PASS 2/2, ROM wrote 0 B | 10 fx + 10 emu + 3 entry |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| hwInit | 0x800143C0 | matched_c `src/rom/lib_11640.c` | PASS 2/2, ROM wrote 0 B | 10 fx + 10 emu + 3 entry |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80014488 | 0x80014488 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80010980; ROM live-in: none |
-| func_800144F0 | 0x800144F0 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800109C0; ROM live-in: none |
-| func_80014F14 | 0x80014F14 | matched_c `src/rom/lib_15a10.c` | PASS 6/6, ROM wrote 2253 B | 0 fx + 0 emu + 6 entry | 6/8 (75%; 19 exec lines) |  |
-| func_80014F80 | 0x80014F80 | matched_c `src/rom/lib_15a10.c` | PASS 6/6, ROM wrote 0 B | 0 fx + 0 emu + 6 entry | 1/3 (33%; 11 exec lines) |  |
-| func_80014FEC | 0x80014FEC | matched_c `src/rom/lib_15a10.c` | PASS 6/6, ROM wrote 0 B | 0 fx + 0 emu + 6 entry | 1/3 (33%; 11 exec lines) |  |
-| func_80015058 | 0x80015058 | matched_c `src/rom/lib_15a10.c` | PASS 6/6, ROM wrote 0 B | 0 fx + 0 emu + 6 entry | 1/3 (33%; 11 exec lines) |  |
-| func_800150C8 | 0x800150C8 | matched_c `src/rom/lib_15a10.c` | PASS 20/20, ROM wrote 7636 B | 10 fx + 10 emu | 3/5 (60%; 15 exec lines) |  |
-| func_80015120 | 0x80015120 | matched_c `src/rom/lib_15a10.c` | PASS 20/20, ROM wrote 32 B | 10 fx + 10 emu | 3/5 (60%; 15 exec lines) |  |
-| func_80015178 | 0x80015178 | matched_c `src/rom/lib_15a10.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 1/3 (33%; 11 exec lines) |  |
-| func_800151D0 | 0x800151D0 | matched_c `src/rom/lib_15a10.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 1/3 (33%; 11 exec lines) |  |
-| func_80015228 | 0x80015228 | matched_c `src/rom/lib_15a10.c` | PASS 6/6, ROM wrote 1320 B | 0 fx + 0 emu + 6 entry | 5/7 (71%; 16 exec lines) |  |
-| func_800163A8 | 0x800163A8 | matched_c `src/rom/lib_16320.c` | PASS 160/160, ROM wrote 160 B | 10 fx + 10 emu | 2/8 (25%; 37 exec lines) |  |
-| func_8001B154 | 0x8001B154 | matched_c `src/rom/lib_1a660.c` | PASS 166/166, ROM wrote 11242 B | 10 fx + 10 emu + 146 direct0 | 5/8 (62%; 13 exec lines) |  |
-| func_8001D578 | 0x8001D578 | matched_c `src/rom/lib_1cf90.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 2/3 (67%; 12 exec lines) |  |
-| func_80020174 | 0x80020174 | matched_c `src/rom/lib_207b0.c` | PASS 15/15, ROM wrote 970 B | 0 fx + 9 emu + 6 entry | 4/6 (67%; 17 exec lines) |  |
+| hwExit | 0x800144F0 | matched_c `src/rom/lib_11640.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: sndQuit; ROM live-in: none |
+| snd_group_insert_macros | 0x80014F14 | matched_c `src/rom/lib_15a10.c` | PASS 6/6, ROM wrote 2253 B | 0 fx + 0 emu + 6 entry | 6/8 (75%; 19 exec lines) |  |
+| snd_group_insert_curves | 0x80014F80 | matched_c `src/rom/lib_15a10.c` | PASS 6/6, ROM wrote 0 B | 0 fx + 0 emu + 6 entry | 1/3 (33%; 11 exec lines) |  |
+| snd_group_insert_keymaps | 0x80014FEC | matched_c `src/rom/lib_15a10.c` | PASS 6/6, ROM wrote 0 B | 0 fx + 0 emu + 6 entry | 1/3 (33%; 11 exec lines) |  |
+| snd_group_insert_layers | 0x80015058 | matched_c `src/rom/lib_15a10.c` | PASS 6/6, ROM wrote 0 B | 0 fx + 0 emu + 6 entry | 1/3 (33%; 11 exec lines) |  |
+| snd_group_remove_macros | 0x800150C8 | matched_c `src/rom/lib_15a10.c` | PASS 20/20, ROM wrote 7636 B | 10 fx + 10 emu | 3/5 (60%; 15 exec lines) |  |
+| snd_group_remove_curves | 0x80015120 | matched_c `src/rom/lib_15a10.c` | PASS 20/20, ROM wrote 32 B | 10 fx + 10 emu | 3/5 (60%; 15 exec lines) |  |
+| snd_group_remove_keymaps | 0x80015178 | matched_c `src/rom/lib_15a10.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 1/3 (33%; 11 exec lines) |  |
+| snd_group_remove_layers | 0x800151D0 | matched_c `src/rom/lib_15a10.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 1/3 (33%; 11 exec lines) |  |
+| snd_group_insert_sdir | 0x80015228 | matched_c `src/rom/lib_15a10.c` | PASS 6/6, ROM wrote 1320 B | 0 fx + 0 emu + 6 entry | 5/7 (71%; 16 exec lines) |  |
+| dataRemoveSampleReference | 0x800163A8 | matched_c `src/rom/lib_16320.c` | PASS 160/160, ROM wrote 160 B | 10 fx + 10 emu | 2/8 (25%; 37 exec lines) |  |
+| synth_update | 0x8001B154 | matched_c `src/rom/lib_1a660.c` | PASS 166/166, ROM wrote 11242 B | 10 fx + 10 emu + 146 direct0 | 5/8 (62%; 13 exec lines) |  |
+| s3d_emitters_remove_all | 0x8001D578 | matched_c `src/rom/lib_1cf90.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 2/3 (67%; 12 exec lines) |  |
+| sndFXStartEx | 0x80020174 | matched_c `src/rom/lib_207b0.c` | PASS 15/15, ROM wrote 970 B | 0 fx + 9 emu + 6 entry | 4/6 (67%; 17 exec lines) |  |
 | func_80020558 | 0x80020558 | matched_c `src/rom/lib_207b0.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 | 3/5 (60%; 14 exec lines) |  |
 | func_8002506C | 0x8002506C | matched_c `src/rom/lib_25bb0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a3 |
 | func_80025594 | 0x80025594 | matched_c `src/rom/lib_25bb0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0 |
@@ -281,195 +281,195 @@ Mutation (PASS functions with >=1 mutant on an executed line): 785/1162 killed (
 | func_80025DC0 | 0x80025DC0 | matched_c `src/rom/lib_25bb0.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 | 3/8 (38%; 42 exec lines) |  |
 | music_seq_load | 0x800B15B4 | attempt `cloud/work/near_miss_B127/music_seq_load_donor_declarations.c` | PASS 30/30, ROM wrote 13225 B | 10 fx + 10 emu | 8/8 (100%; 80 exec lines) |  |
 | func_80010980 | 0x80010980 | matched_c `src/rom/lib_113e0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
-| func_800109C0 | 0x800109C0 | matched_c `src/rom/lib_113e0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: car_shadow_render; ROM live-in: none |
-| func_800152A8 | 0x800152A8 | matched_c `src/rom/lib_15a10.c` | PASS 20/20, ROM wrote 296 B | 10 fx + 10 emu | 5/6 (83%; 20 exec lines) |  |
-| func_8001DDE0 | 0x8001DDE0 | matched_c `src/rom/lib_1cf90.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 3/5 (60%; 22 exec lines) |  |
-| func_80020274 | 0x80020274 | matched_c `src/rom/lib_207b0.c` | PASS 146/146, ROM wrote 42001 B | 0 fx + 0 emu + 146 direct0 | 7/8 (88%; 16 exec lines) |  |
+| sndQuit | 0x800109C0 | matched_c `src/rom/lib_113e0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: car_shadow_render; ROM live-in: none |
+| snd_group_remove_sdir | 0x800152A8 | matched_c `src/rom/lib_15a10.c` | PASS 20/20, ROM wrote 296 B | 10 fx + 10 emu | 5/6 (83%; 20 exec lines) |  |
+| s3dHandle | 0x8001DDE0 | matched_c `src/rom/lib_1cf90.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 | 3/5 (60%; 22 exec lines) |  |
+| sndSilence | 0x80020274 | matched_c `src/rom/lib_207b0.c` | PASS 146/146, ROM wrote 42001 B | 0 fx + 0 emu + 146 direct0 | 7/8 (88%; 16 exec lines) |  |
 | func_80020528 | 0x80020528 | matched_c `src/rom/lib_207b0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
 | music_control | 0x800B1B48 | attempt `cloud/work/near_miss_B97/music_control_calls.c` | PASS 117/117, ROM wrote 330134 B | 1 fx + 9 emu + 107 direct0 | 5/8 (62%; 70 exec lines) |  |
 | func_80019850 | 0x80019850 | matched_c `src/rom/lib_17dc0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
 | func_8001D3F0 | 0x8001D3F0 | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a3 |
 | func_8001D460 | 0x8001D460 | matched_c `src/rom/lib_1cf90.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a3 |
-| func_800198C8 | 0x800198C8 | matched_c `src/rom/lib_17dc0.c` | PASS 166/166, ROM wrote 18350 B | 10 fx + 10 emu + 146 direct0 | 3/8 (38%; 77 exec lines) |  |
-| func_80013D70 | 0x80013D70 | matched_c `src/rom/lib_11640.c` | PASS 35/35, ROM wrote 6262 B | 10 fx + 10 emu | 8/8 (100%; 19 exec lines) |  |
+| seqHandle | 0x800198C8 | matched_c `src/rom/lib_17dc0.c` | PASS 166/166, ROM wrote 18350 B | 10 fx + 10 emu + 146 direct0 | 3/8 (38%; 77 exec lines) |  |
+| hw_subframe_process | 0x80013D70 | matched_c `src/rom/lib_11640.c` | PASS 35/35, ROM wrote 6262 B | 10 fx + 10 emu | 8/8 (100%; 19 exec lines) |  |
 | audio_frame_sync | 0x80097798 | draft_c `src/blob/groups/audio_frame_sync/group.c` | UNTESTED  | 10 fx + 10 emu + 6 entry |  | REF faults on every captured entry (26 invalid); ROM live-in: a0,a1,a2,a3,v0 |
 | audio_interrupt_handler | 0x800BB140 | attempt `cloud/work/near_miss_B123/audio_interrupt_handler_branch_flow.c` | PASS 1/1, ROM wrote 93 B | 0 fx + 0 emu + 6 entry | 1/1 (100%; 21 exec lines) |  |
-| voice_stop | 0x800B438C | draft_c `src/game/game.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800B4FB0, RaceStateMachine_Update; ROM live-in: none |
+| voice_stop | 0x800B438C | draft_c `src/game/game.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: pause_panel_setup, RaceStateMachine_Update; ROM live-in: none |
 | sound_loop_set | 0x800B574C | HAND override (`overrides/sound_loop_set.c`) | PASS 147/147, ROM wrote 20065 B | 10 fx + 10 emu + 127 direct0 | 7/8 (88%; 27 exec lines) |  |
-| func_800F857C | 0x800F857C | attempt `cloud/work/s20261004/B/g857C/group.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 0/2 (0%; 17 exec lines) |  |
+| results_menu_boxes_set | 0x800F857C | attempt `cloud/work/s20261004/B/g857C/group.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu | 0/2 (0%; 17 exec lines) |  |
 | audio_update_d | 0x800F8754 | HAND override (`overrides/audio_update_d.c`) | PASS 146/146, ROM wrote 5253 B | 0 fx + 0 emu + 146 direct0 | 3/8 (38%; 10 exec lines) |  |
 | audio_thread_entry | 0x800024FC | attempt `cloud/work/static_C14/audio_thread_entry.c` | UNTESTED  | 0 fx + 0 emu + 3 entry |  | REF faults on every captured entry (3 invalid); ROM live-in: a0 |
 | inflate_io_wait | 0x80004A10 | attempt `cloud/work/static_C21/module.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: lzss_decode; ROM live-in: none |
 | lzss_decode | 0x80004AFC | attempt `cloud/work/static_C20/lzss_decode.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1 |
 | func_80010450 | 0x80010450 | attempt `cloud/work/boot_tail/BT02-followon/host_behavior.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 |  |  |
-| func_80010840 | 0x80010840 | attempt `cloud/work/boot_tail/BT02-final-small/nonmatch/func_80010840.c` | PASS 2/2 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_800108E0 | 0x800108E0 | attempt `cloud/work/boot_tail/BT02-final-small/nonmatch/func_800108E0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: car_shadow_render; ROM live-in: a0,a1,a2,a3 |
-| func_80010DD8 | 0x80010DD8 | attempt `cloud/work/boot_tail/BT02-medium/nonmatch/func_80010DD8.c` | PASS 6/6, ROM wrote 91 B | 0 fx + 0 emu |  |  |
+| sndInit | 0x80010840 | attempt `cloud/work/boot_tail/BT02-final-small/nonmatch/sndInit.c` | PASS 2/2 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| snd_reinit | 0x800108E0 | attempt `cloud/work/boot_tail/BT02-final-small/nonmatch/snd_reinit.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: car_shadow_render; ROM live-in: a0,a1,a2,a3 |
+| hw_delay_alloc | 0x80010DD8 | attempt `cloud/work/boot_tail/BT02-medium/nonmatch/hw_delay_alloc.c` | PASS 6/6, ROM wrote 91 B | 0 fx + 0 emu |  |  |
 | func_80010E80 | 0x80010E80 | attempt `cloud/work/boot_tail/BT02-context-pair/nonmatch/func_80010E80.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80011104 | 0x80011104 | attempt `cloud/work/boot_tail/BT02-audio-final/nonmatch/func_80011104.c` | PASS 1/1, ROM wrote 125 B | 0 fx + 0 emu |  |  |
-| func_800114C0 | 0x800114C0 | attempt `cloud/work/boot_tail/BT02-audio-final/nonmatch/func_800114C0.c` | PASS 1/1, ROM wrote 4315 B | 0 fx + 0 emu |  |  |
-| func_80011910 | 0x80011910 | attempt `cloud/work/boot_tail/BT02-larger/nonmatch/func_80011910.c` | PASS 20/20, ROM wrote 60 B | 10 fx + 10 emu |  |  |
-| func_80011A64 | 0x80011A64 | attempt `cloud/work/boot_tail/BT02-next-pair/nonmatch/func_80011A64.c` | PASS 111/111, ROM wrote 226 B | 10 fx + 10 emu |  |  |
-| func_80011C1C | 0x80011C1C | attempt `cloud/work/boot_tail/BT02-medium/nonmatch/func_80011C1C.c` | PASS 20/20, ROM wrote 173 B | 10 fx + 10 emu |  |  |
-| func_80011D74 | 0x80011D74 | attempt `cloud/work/boot_tail/BT02-next-pair/nonmatch/func_80011D74.c` | PASS 111/111, ROM wrote 236 B | 10 fx + 10 emu |  |  |
-| func_80011F60 | 0x80011F60 | attempt `cloud/work/boot_tail/BT02-audio-pair/nonmatch/func_80011F60.c` | PASS 20/20, ROM wrote 1101 B | 10 fx + 10 emu |  |  |
-| func_80012234 | 0x80012234 | HAND override (`overrides/func_80012234.c`) | PASS 111/111, ROM wrote 0 B | 10 fx + 10 emu | 23/24 (96%; 51 exec lines) |  |
-| func_800123A8 | 0x800123A8 | attempt `cloud/work/boot_tail/BT02-audio-pair/nonmatch/func_800123A8.c` | PASS 1/1, ROM wrote 72 B | 10 fx + 10 emu |  |  |
-| func_80012730 | 0x80012730 | HAND override (`overrides/func_80012730.c`) | PASS 125/125, ROM wrote 2186 B | 10 fx + 10 emu |  |  |
-| func_80012D18 | 0x80012D18 | HAND override (`overrides/func_80012D18.c`) | PASS 111/111, ROM wrote 4684 B | 10 fx + 10 emu |  |  |
-| func_800139D4 | 0x800139D4 | attempt `cloud/work/boot_tail/BT02-audio-final/nonmatch/func_800139D4.c` | PASS 20/20, ROM wrote 2730 B | 10 fx + 10 emu |  |  |
-| func_80013DEC | 0x80013DEC | attempt `cloud/work/boot_tail/BT02-audio-remaining/nonmatch/func_80013DEC.c` | PASS 252/252 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80014198 | 0x80014198 | attempt `cloud/work/boot_tail/BT02-audio-remaining/nonmatch/func_80014198.c` | PASS 1/1, ROM wrote 4462 B | 0 fx + 0 emu |  |  |
-| func_80014650 | 0x80014650 | HAND override (`overrides/func_80014650.c`) | PASS 63/63 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_8001467C | 0x8001467C | attempt `cloud/work/boot_tail/BT03-low/func_8001467C.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_8001489C | 0x8001489C | attempt `cloud/work/boot_tail/BT03-low-medium/func_8001489C.c` | PASS 20/20, ROM wrote 132 B | 6 fx + 10 emu |  |  |
-| func_80014A0C | 0x80014A0C | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014A0C_NONMATCH.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
+| hw_voices_alloc | 0x80011104 | attempt `cloud/work/boot_tail/BT02-audio-final/nonmatch/hw_voices_alloc.c` | PASS 1/1, ROM wrote 125 B | 0 fx + 0 emu |  |  |
+| hw_dma_init | 0x800114C0 | attempt `cloud/work/boot_tail/BT02-audio-final/nonmatch/hw_dma_init.c` | PASS 1/1, ROM wrote 4315 B | 0 fx + 0 emu |  |  |
+| hw_task_submit | 0x80011910 | attempt `cloud/work/boot_tail/BT02-larger/nonmatch/hw_task_submit.c` | PASS 20/20, ROM wrote 60 B | 10 fx + 10 emu |  |  |
+| hw_env_update | 0x80011A64 | attempt `cloud/work/boot_tail/BT02-next-pair/nonmatch/hw_env_update.c` | PASS 111/111, ROM wrote 226 B | 10 fx + 10 emu |  |  |
+| hw_voice_reset | 0x80011C1C | attempt `cloud/work/boot_tail/BT02-medium/nonmatch/hw_voice_reset.c` | PASS 20/20, ROM wrote 173 B | 10 fx + 10 emu |  |  |
+| hw_voice_advance | 0x80011D74 | attempt `cloud/work/boot_tail/BT02-next-pair/nonmatch/hw_voice_advance.c` | PASS 111/111, ROM wrote 236 B | 10 fx + 10 emu |  |  |
+| hw_codebook_cache_init | 0x80011F60 | attempt `cloud/work/boot_tail/BT02-audio-pair/nonmatch/hw_codebook_cache_init.c` | PASS 20/20, ROM wrote 1101 B | 10 fx + 10 emu |  |  |
+| hw_codebook_fetch | 0x80012234 | HAND override (`overrides/hw_codebook_fetch.c`) | PASS 111/111, ROM wrote 0 B | 10 fx + 10 emu | 23/24 (96%; 51 exec lines) |  |
+| hw_sample_cache_init | 0x800123A8 | attempt `cloud/work/boot_tail/BT02-audio-pair/nonmatch/hw_sample_cache_init.c` | PASS 1/1, ROM wrote 72 B | 10 fx + 10 emu |  |  |
+| hw_sample_cache_resolve | 0x80012730 | HAND override (`overrides/hw_sample_cache_resolve.c`) | PASS 125/125, ROM wrote 2186 B | 10 fx + 10 emu |  |  |
+| hw_voice_build_sfd | 0x80012D18 | HAND override (`overrides/hw_voice_build_sfd.c`) | PASS 111/111, ROM wrote 4684 B | 10 fx + 10 emu |  |  |
+| hw_subframe_build | 0x800139D4 | attempt `cloud/work/boot_tail/BT02-audio-final/nonmatch/hw_subframe_build.c` | PASS 20/20, ROM wrote 2730 B | 10 fx + 10 emu |  |  |
+| snd_audio_frame | 0x80013DEC | attempt `cloud/work/boot_tail/BT02-audio-remaining/nonmatch/snd_audio_frame.c` | PASS 252/252 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| hw_init_common | 0x80014198 | attempt `cloud/work/boot_tail/BT02-audio-remaining/nonmatch/hw_init_common.c` | PASS 1/1, ROM wrote 4462 B | 0 fx + 0 emu |  |  |
+| hwIRQLeaveCritical | 0x80014650 | HAND override (`overrides/hwIRQLeaveCritical.c`) | PASS 63/63 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| hwIsActive | 0x8001467C | attempt `cloud/work/boot_tail/BT03-low/hwIsActive.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| hw_voice_quick_release | 0x8001489C | attempt `cloud/work/boot_tail/BT03-low-medium/hw_voice_quick_release.c` | PASS 20/20, ROM wrote 132 B | 6 fx + 10 emu |  |  |
+| hwSetPitch | 0x80014A0C | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014A0C_NONMATCH.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
 | func_80014BD8 | 0x80014BD8 | HAND override (`overrides/func_80014BD8.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_80014BF8 | 0x80014BF8 | HAND override (`overrides/func_80014BF8.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80014C60 | 0x80014C60 | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014C60_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001C508; ROM live-in: a0,a1 |
+| hw_stream_loop_pad | 0x80014C60 | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014C60_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: stream_buffers_flush; ROM live-in: a0,a1 |
 | func_80014CF4 | 0x80014CF4 | HAND override (`overrides/func_80014CF4.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80014CFC | 0x80014CFC | HAND override (`overrides/func_80014CFC.c`) | PASS 9/9, ROM wrote 0 B | 0 fx + 0 emu | 6/6 (100%; 8 exec lines) |  |
-| func_80014D08 | 0x80014D08 | HAND override (`overrides/func_80014D08.c`) | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| hwSaveSample | 0x80014CFC | HAND override (`overrides/hwSaveSample.c`) | PASS 9/9, ROM wrote 0 B | 0 fx + 0 emu | 6/6 (100%; 8 exec lines) |  |
+| hwRemoveSample | 0x80014D08 | HAND override (`overrides/hwRemoveSample.c`) | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_80014D14 | 0x80014D14 | HAND override (`overrides/func_80014D14.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80014E1C | 0x80014E1C | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014E1C_NONMATCH.c` | PASS 6/6, ROM wrote 0 B | 0 fx + 0 emu |  |  |
-| func_80014E64 | 0x80014E64 | attempt `cloud/work/boot_tail/BT03-low-B/func_80014E64.c` | PASS 10/10, ROM wrote 0 B | 0 fx + 0 emu |  |  |
-| func_80014E90 | 0x80014E90 | attempt `cloud/work/boot_tail/BT03-low-B/func_80014E90.c` | PASS 2/2, ROM wrote 0 B | 0 fx + 0 emu |  |  |
-| func_80014EBC | 0x80014EBC | attempt `cloud/work/boot_tail/BT03-low-B/func_80014EBC.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014FEC; ROM live-in: a0,a1 |
-| func_80014EE8 | 0x80014EE8 | attempt `cloud/work/boot_tail/BT03-low-B/func_80014EE8.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80015058; ROM live-in: a0,a1 |
-| func_80015318 | 0x80015318 | attempt `cloud/work/boot_tail/BT03-low-B/func_80015318.c` | PASS 4/4, ROM wrote 147 B | 0 fx + 0 emu |  |  |
-| func_80015348 | 0x80015348 | attempt `cloud/work/boot_tail/BT03-low-B/func_80015348.c` | PASS 11/11, ROM wrote 11 B | 1 fx + 10 emu |  |  |
-| func_8001536C | 0x8001536C | attempt `cloud/work/boot_tail/BT03-low-registry/func_8001536C_NONMATCH.c` | PASS 6/6, ROM wrote 2996 B | 0 fx + 0 emu |  |  |
-| func_800154A4 | 0x800154A4 | attempt `cloud/work/boot_tail/BT03-low-resource/func_800154A4_NONMATCH.c` | PASS 164/164, ROM wrote 64709 B | 4 fx + 10 emu + 146 direct0 |  |  |
-| func_8001558C | 0x8001558C | attempt `cloud/work/boot_tail/BT03-low-registers/func_8001558C_NONMATCH.c` | PASS 19/19, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_800156E8 | 0x800156E8 | attempt `cloud/work/boot_tail/BT03-low-C/func_800156E8.c` | PASS 2/2, ROM wrote 815 B | 0 fx + 0 emu |  |  |
-| func_80015720 | 0x80015720 | attempt `cloud/work/boot_tail/BT03-low-larger/func_80015720_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80014FEC; ROM live-in: a0,a1 |
-| func_800158D8 | 0x800158D8 | attempt `cloud/work/boot_tail/BT03-low-removal/func_800158D8_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80015178; ROM live-in: a0 |
-| func_80015A0C | 0x80015A0C | attempt `cloud/work/boot_tail/BT03-low-final-resource/func_80015A0C_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80015058; ROM live-in: a0,a1,a2 |
-| func_80015C0C | 0x80015C0C | attempt `cloud/work/boot_tail/BT03-low-registers/func_80015C0C_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800151D0; ROM live-in: a0 |
-| func_80015D68 | 0x80015D68 | attempt `cloud/work/boot_tail/BT03-low-insert-pair/func_80015D68_NONMATCH.c` | PASS 2/2, ROM wrote 16 B | 0 fx + 0 emu |  |  |
-| func_80015F28 | 0x80015F28 | attempt `cloud/work/boot_tail/BT03-low-removal/func_80015F28_NONMATCH.c` | PASS 20/20, ROM wrote 40 B | 10 fx + 10 emu |  |  |
-| func_8001605C | 0x8001605C | attempt `cloud/work/boot_tail/BT03-low-registry/func_8001605C_NONMATCH.c` | PASS 6/6, ROM wrote 10 B | 10 fx + 10 emu |  |  |
-| func_800161A0 | 0x800161A0 | attempt `cloud/work/boot_tail/BT03-low-registry/func_800161A0_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_800163A8; ROM live-in: a0 |
-| func_8001661C | 0x8001661C | attempt `cloud/work/boot_tail/BT03-low-removal/func_8001661C_NONMATCH.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_8001671C | 0x8001671C | attempt `cloud/work/boot_tail/BT03-low-insert-pair/func_8001671C_NONMATCH.c` | PASS 6/6, ROM wrote 49 B | 0 fx + 0 emu |  |  |
-| func_80016998 | 0x80016998 | attempt `cloud/work/boot_tail/BT03-low-final-resource/func_80016998_NONMATCH.c` | PASS 160/160, ROM wrote 50164 B | 10 fx + 10 emu |  |  |
-| func_80016C20 | 0x80016C20 | attempt `cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016C20.c` | PASS 20/20, ROM wrote 72 B | 10 fx + 10 emu |  |  |
-| func_80016CF0 | 0x80016CF0 | attempt `cloud/work/boot_tail/BT03-low-sample-pair/nonmatch/func_80016CF0.c` | PASS 33/33, ROM wrote 372 B | 5 fx + 10 emu |  |  |
-| func_80016E68 | 0x80016E68 | attempt `cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016E68.c` | PASS 13/13, ROM wrote 2 B | 1 fx + 10 emu |  |  |
-| func_80016EE0 | 0x80016EE0 | attempt `cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016EE0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001A270; ROM live-in: a0 |
-| func_80016F80 | 0x80016F80 | attempt `cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016F80.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80017040 | 0x80017040 | attempt `cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80017040.c` | PASS 20/20, ROM wrote 15 B | 10 fx + 10 emu |  |  |
-| func_80017720 | 0x80017720 | attempt `cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_80017720.c` | PASS 10/10, ROM wrote 0 B | 0 fx + 10 emu |  |  |
-| func_800177EC | 0x800177EC | attempt `cloud/work/boot_tail/BT03-high/nonmatch/func_800177EC.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80017D38; ROM live-in: a0,a1 |
-| func_80017824 | 0x80017824 | attempt `cloud/work/boot_tail/BT03-high/nonmatch/func_80017824.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80018634; ROM live-in: a0,a1 |
-| func_8001785C | 0x8001785C | attempt `cloud/work/boot_tail/BT03-high-medium/nonmatch/func_8001785C.c` | PASS 6/6, ROM wrote 381 B | 10 fx + 10 emu |  |  |
-| func_800178B0 | 0x800178B0 | attempt `cloud/work/boot_tail/BT03-sequence-constructor/func_800178B0.c` | PASS 3/3, ROM wrote 1911 B | 10 fx + 10 emu |  |  |
-| func_80017D38 | 0x80017D38 | attempt `cloud/work/boot_tail/BT03-high-sequence-events/nonmatch/func_80017D38.c` | PASS 158/158, ROM wrote 2081 B | 10 fx + 10 emu + 138 direct0 |  |  |
-| func_800180A0 | 0x800180A0 | attempt `cloud/work/boot_tail/BT03-high-medium-tail/nonmatch/func_800180A0.c` | PASS 158/158, ROM wrote 6819 B | 10 fx + 10 emu + 138 direct0 |  |  |
-| func_80018184 | 0x80018184 | attempt `cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_80018184.c` | PASS 158/158, ROM wrote 3745 B | 10 fx + 10 emu + 138 direct0 |  |  |
-| func_8001824C | 0x8001824C | attempt `cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/func_8001824C.c` | PASS 158/158, ROM wrote 0 B | 10 fx + 10 emu + 138 direct0 |  |  |
-| func_80018448 | 0x80018448 | attempt `cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/func_80018448.c` | PASS 158/158, ROM wrote 0 B | 10 fx + 10 emu + 138 direct0 |  |  |
-| func_80018634 | 0x80018634 | attempt `cloud/work/boot_tail/BT03-runtime-singleton/nonmatch/func_80018634.c` | PASS 147/147, ROM wrote 6609 B | 10 fx + 10 emu + 127 direct0 |  |  |
-| func_8001897C | 0x8001897C | attempt `cloud/work/boot_tail/BT03-high-runtime/nonmatch/func_8001897C.c` | PASS 158/158, ROM wrote 0 B | 10 fx + 10 emu + 138 direct0 |  |  |
-| func_80018AEC | 0x80018AEC | attempt `cloud/work/boot_tail/BT03-high-medium/nonmatch/func_80018AEC.c` | PASS 158/158, ROM wrote 0 B | 10 fx + 10 emu + 138 direct0 |  |  |
+| snd_pool_find | 0x80014E1C | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014E1C_NONMATCH.c` | PASS 6/6, ROM wrote 0 B | 0 fx + 0 emu |  |  |
+| snd_pool_find_macro | 0x80014E64 | attempt `cloud/work/boot_tail/BT03-low-B/snd_pool_find_macro.c` | PASS 10/10, ROM wrote 0 B | 0 fx + 0 emu |  |  |
+| snd_pool_find_curve | 0x80014E90 | attempt `cloud/work/boot_tail/BT03-low-B/snd_pool_find_curve.c` | PASS 2/2, ROM wrote 0 B | 0 fx + 0 emu |  |  |
+| snd_pool_find_keymap | 0x80014EBC | attempt `cloud/work/boot_tail/BT03-low-B/snd_pool_find_keymap.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: snd_group_insert_keymaps; ROM live-in: a0,a1 |
+| snd_pool_find_layer | 0x80014EE8 | attempt `cloud/work/boot_tail/BT03-low-B/snd_pool_find_layer.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: snd_group_insert_layers; ROM live-in: a0,a1 |
+| snd_group_insert_fx | 0x80015318 | attempt `cloud/work/boot_tail/BT03-low-B/snd_group_insert_fx.c` | PASS 4/4, ROM wrote 147 B | 0 fx + 0 emu |  |  |
+| snd_group_remove_fx | 0x80015348 | attempt `cloud/work/boot_tail/BT03-low-B/snd_group_remove_fx.c` | PASS 11/11, ROM wrote 11 B | 1 fx + 10 emu |  |  |
+| sndPushGroup | 0x8001536C | attempt `cloud/work/boot_tail/BT03-low-registry/func_8001536C_NONMATCH.c` | PASS 6/6, ROM wrote 2996 B | 0 fx + 0 emu |  |  |
+| sndPopGroup | 0x800154A4 | attempt `cloud/work/boot_tail/BT03-low-resource/func_800154A4_NONMATCH.c` | PASS 164/164, ROM wrote 64709 B | 4 fx + 10 emu + 146 direct0 |  |  |
+| seqPlaySong | 0x8001558C | attempt `cloud/work/boot_tail/BT03-low-registers/func_8001558C_NONMATCH.c` | PASS 19/19, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| sndSeqPlayEx | 0x800156E8 | attempt `cloud/work/boot_tail/BT03-low-C/sndSeqPlayEx.c` | PASS 2/2, ROM wrote 815 B | 0 fx + 0 emu |  |  |
+| dataInsertKeymap | 0x80015720 | attempt `cloud/work/boot_tail/BT03-low-larger/func_80015720_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: snd_group_insert_keymaps; ROM live-in: a0,a1 |
+| dataRemoveKeymap | 0x800158D8 | attempt `cloud/work/boot_tail/BT03-low-removal/func_800158D8_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: snd_group_remove_keymaps; ROM live-in: a0 |
+| dataInsertLayer | 0x80015A0C | attempt `cloud/work/boot_tail/BT03-low-final-resource/func_80015A0C_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: snd_group_insert_layers; ROM live-in: a0,a1,a2 |
+| dataRemoveLayer | 0x80015C0C | attempt `cloud/work/boot_tail/BT03-low-registers/func_80015C0C_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: snd_group_remove_layers; ROM live-in: a0 |
+| dataInsertCurve | 0x80015D68 | attempt `cloud/work/boot_tail/BT03-low-insert-pair/func_80015D68_NONMATCH.c` | PASS 2/2, ROM wrote 16 B | 0 fx + 0 emu |  |  |
+| dataRemoveCurve | 0x80015F28 | attempt `cloud/work/boot_tail/BT03-low-removal/func_80015F28_NONMATCH.c` | PASS 20/20, ROM wrote 40 B | 10 fx + 10 emu |  |  |
+| dataInsertSDir | 0x8001605C | attempt `cloud/work/boot_tail/BT03-low-registry/func_8001605C_NONMATCH.c` | PASS 6/6, ROM wrote 10 B | 10 fx + 10 emu |  |  |
+| dataRemoveSDir | 0x800161A0 | attempt `cloud/work/boot_tail/BT03-low-registry/func_800161A0_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: dataRemoveSampleReference; ROM live-in: a0 |
+| dataRemoveFX | 0x8001661C | attempt `cloud/work/boot_tail/BT03-low-removal/func_8001661C_NONMATCH.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| dataInsertMacro | 0x8001671C | attempt `cloud/work/boot_tail/BT03-low-insert-pair/func_8001671C_NONMATCH.c` | PASS 6/6, ROM wrote 49 B | 0 fx + 0 emu |  |  |
+| dataRemoveMacro | 0x80016998 | attempt `cloud/work/boot_tail/BT03-low-final-resource/func_80016998_NONMATCH.c` | PASS 160/160, ROM wrote 50164 B | 10 fx + 10 emu |  |  |
+| dataGetMacro | 0x80016C20 | attempt `cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetMacro.c` | PASS 20/20, ROM wrote 72 B | 10 fx + 10 emu |  |  |
+| dataGetSample | 0x80016CF0 | attempt `cloud/work/boot_tail/BT03-low-sample-pair/nonmatch/dataGetSample.c` | PASS 33/33, ROM wrote 372 B | 5 fx + 10 emu |  |  |
+| dataGetCurve | 0x80016E68 | attempt `cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetCurve.c` | PASS 13/13, ROM wrote 2 B | 1 fx + 10 emu |  |  |
+| dataGetKeymap | 0x80016EE0 | attempt `cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetKeymap.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synthStartSound; ROM live-in: a0 |
+| dataGetLayer | 0x80016F80 | attempt `cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetLayer.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| dataGetFX | 0x80017040 | attempt `cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetFX.c` | PASS 20/20, ROM wrote 15 B | 10 fx + 10 emu |  |  |
+| seq_program_change | 0x80017720 | attempt `cloud/work/boot_tail/BT03-high-transitions/nonmatch/seq_program_change.c` | PASS 10/10, ROM wrote 0 B | 0 fx + 10 emu |  |  |
+| seq_channel_ctrl130_set | 0x800177EC | attempt `cloud/work/boot_tail/BT03-high/nonmatch/seq_channel_ctrl130_set.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: seq_track_events_handle; ROM live-in: a0,a1 |
+| seq_channel_volume_set | 0x80017824 | attempt `cloud/work/boot_tail/BT03-high/nonmatch/seq_channel_volume_set.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: seq_pattern_list_handle; ROM live-in: a0,a1 |
+| seq_program_map_build | 0x8001785C | attempt `cloud/work/boot_tail/BT03-high-medium/nonmatch/seq_program_map_build.c` | PASS 6/6, ROM wrote 381 B | 10 fx + 10 emu |  |  |
+| seqStartPlay | 0x800178B0 | attempt `cloud/work/boot_tail/BT03-sequence-constructor/seqStartPlay.c` | PASS 3/3, ROM wrote 1911 B | 10 fx + 10 emu |  |  |
+| seq_track_events_handle | 0x80017D38 | attempt `cloud/work/boot_tail/BT03-high-sequence-events/nonmatch/seq_track_events_handle.c` | PASS 158/158, ROM wrote 2081 B | 10 fx + 10 emu + 138 direct0 |  |  |
+| seq_track_time_advance | 0x800180A0 | attempt `cloud/work/boot_tail/BT03-high-medium-tail/nonmatch/seq_track_time_advance.c` | PASS 158/158, ROM wrote 6819 B | 10 fx + 10 emu + 138 direct0 |  |  |
+| seq_note_keyoffs_handle | 0x80018184 | attempt `cloud/work/boot_tail/BT03-high-transitions/nonmatch/seq_note_keyoffs_handle.c` | PASS 158/158, ROM wrote 3745 B | 10 fx + 10 emu + 138 direct0 |  |  |
+| seq_pitchbend_stream_handle | 0x8001824C | attempt `cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/seq_pitchbend_stream_handle.c` | PASS 158/158, ROM wrote 0 B | 10 fx + 10 emu + 138 direct0 |  |  |
+| seq_modwheel_stream_handle | 0x80018448 | attempt `cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/seq_modwheel_stream_handle.c` | PASS 158/158, ROM wrote 0 B | 10 fx + 10 emu + 138 direct0 |  |  |
+| seq_pattern_list_handle | 0x80018634 | attempt `cloud/work/boot_tail/BT03-runtime-singleton/nonmatch/seq_pattern_list_handle.c` | PASS 147/147, ROM wrote 6609 B | 10 fx + 10 emu + 127 direct0 |  |  |
+| seq_tick_rate_update | 0x8001897C | attempt `cloud/work/boot_tail/BT03-high-runtime/nonmatch/seq_tick_rate_update.c` | PASS 158/158, ROM wrote 0 B | 10 fx + 10 emu + 138 direct0 |  |  |
+| seq_master_time_advance | 0x80018AEC | attempt `cloud/work/boot_tail/BT03-high-medium/nonmatch/seq_master_time_advance.c` | PASS 158/158, ROM wrote 0 B | 10 fx + 10 emu + 138 direct0 |  |  |
 | func_80018BEC | 0x80018BEC | attempt `cloud/work/boot_tail/BT03-high-control/nonmatch/func_80018BEC.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: none |
 | func_80019420 | 0x80019420 | attempt `cloud/work/boot_tail/BT03-high-control/nonmatch/func_80019420.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a1,a2 |
-| func_80019490 | 0x80019490 | attempt `cloud/work/boot_tail/BT03-sequence-dispatch/nonmatch/func_80019490.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2 |
+| seqCrossFade | 0x80019490 | attempt `cloud/work/boot_tail/BT03-sequence-dispatch/nonmatch/seqCrossFade.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2 |
 | func_8001989C | 0x8001989C | HAND override (`overrides/func_8001989C.c`) | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0 |
-| func_80019A60 | 0x80019A60 | attempt `cloud/work/boot_tail/BT03-high-medium/nonmatch/func_80019A60.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80019AD4 | 0x80019AD4 | attempt `cloud/work/boot_tail/BT03-high-larger/nonmatch/func_80019AD4.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80019ED0 | 0x80019ED0 | attempt `cloud/work/boot_tail/BT03-high-params/nonmatch/func_80019ED0.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80019F48 | 0x80019F48 | attempt `cloud/work/boot_tail/BT03-constructor-pair/nonmatch/func_80019F48.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001A270; ROM live-in: a0,a1,a2,a3 |
-| func_8001A270 | 0x8001A270 | attempt `cloud/work/boot_tail/BT03-constructor-pair/nonmatch/func_8001A270.c` | PASS 20/20, ROM wrote 1375 B | 10 fx + 10 emu |  |  |
-| func_8001A5D8 | 0x8001A5D8 | attempt `cloud/work/boot_tail/BT03-high-routing/nonmatch/func_8001A5D8.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_8001A658 | 0x8001A658 | HAND override (`overrides/func_8001A658.c`) | PASS 20/20, ROM wrote 451 B | 10 fx + 10 emu |  |  |
-| func_8001B1D0 | 0x8001B1D0 | attempt `cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_8001B1D0.c` | PASS 20/20, ROM wrote 1386 B | 10 fx + 10 emu |  |  |
-| func_8001B4A4 | 0x8001B4A4 | attempt `cloud/work/boot_tail/BT03-high-chains/nonmatch/func_8001B4A4.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| synthSetBpm | 0x80019A60 | attempt `cloud/work/boot_tail/BT03-high-medium/nonmatch/synthSetBpm.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| synth_portamento_apply | 0x80019AD4 | attempt `cloud/work/boot_tail/BT03-high-larger/nonmatch/synth_portamento_apply.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| synth_legato_try | 0x80019ED0 | attempt `cloud/work/boot_tail/BT03-high-params/nonmatch/synth_legato_try.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| synth_layer_start | 0x80019F48 | attempt `cloud/work/boot_tail/BT03-constructor-pair/nonmatch/synth_layer_start.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synthStartSound; ROM live-in: a0,a1,a2,a3 |
+| synthStartSound | 0x8001A270 | attempt `cloud/work/boot_tail/BT03-constructor-pair/nonmatch/synthStartSound.c` | PASS 20/20, ROM wrote 1375 B | 10 fx + 10 emu |  |  |
+| synth_key_to_pitch | 0x8001A5D8 | attempt `cloud/work/boot_tail/BT03-high-routing/nonmatch/synth_key_to_pitch.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| synth_voices_update | 0x8001A658 | HAND override (`overrides/synth_voices_update.c`) | PASS 20/20, ROM wrote 451 B | 10 fx + 10 emu |  |  |
+| synthFXStart | 0x8001B1D0 | attempt `cloud/work/boot_tail/BT03-high-transitions/nonmatch/synthFXStart.c` | PASS 20/20, ROM wrote 1386 B | 10 fx + 10 emu |  |  |
+| synth_fx_set_doppler | 0x8001B4A4 | attempt `cloud/work/boot_tail/BT03-high-chains/nonmatch/synth_fx_set_doppler.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_8001B5F4 | 0x8001B5F4 | attempt `cloud/work/boot_tail/BT03-high-chains/nonmatch/func_8001B5F4.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_8001B9F8 | 0x8001B9F8 | attempt `cloud/work/boot_tail/BT03-mapped-voice-dispatch/nonmatch/func_8001B9F8.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
-| func_8001BDB8 | 0x8001BDB8 | attempt `cloud/work/boot_tail/BT03-high-medium/nonmatch/func_8001BDB8.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| synthVolume | 0x8001B9F8 | attempt `cloud/work/boot_tail/BT03-mapped-voice-dispatch/nonmatch/synthVolume.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
+| synthIsFadeOutActive | 0x8001BDB8 | attempt `cloud/work/boot_tail/BT03-high-medium/nonmatch/synthIsFadeOutActive.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_8001BE14 | 0x8001BE14 | attempt `cloud/work/boot_tail/BT03-mapped-parameter-dispatch/func_8001BE14_NONMATCH.c` | PASS 20/20, ROM wrote 60 B | 10 fx + 10 emu |  |  |
-| func_8001C19C | 0x8001C19C | attempt `cloud/work/boot_tail/BT03-high/nonmatch/func_8001C19C.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
-| func_8001C390 | 0x8001C390 | HAND override (`overrides/func_8001C390.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| synthSetMusicVolumeType | 0x8001C19C | attempt `cloud/work/boot_tail/BT03-high/nonmatch/synthSetMusicVolumeType.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
+| streamInit | 0x8001C390 | HAND override (`overrides/streamInit.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_8001C580 | 0x8001C580 | attempt `cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/func_8001C580.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8002574C; ROM live-in: a0,a1,a2,a3 |
 | func_8001C77C | 0x8001C77C | attempt `cloud/work/boot_tail/BT03-high-service/nonmatch/func_8001C77C.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80025670; ROM live-in: a0,a1,a2,a3 |
-| func_8001C860 | 0x8001C860 | HAND override (`overrides/func_8001C860.c`) | PASS 108/108 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_8001CC9C | 0x8001CC9C | attempt `cloud/work/boot_tail/BT03-high/nonmatch/func_8001CC9C.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001CCDC; ROM live-in: a0 |
-| func_8001CCDC | 0x8001CCDC | attempt `cloud/work/boot_tail/BT03-chain-dispatch/func_8001CCDC_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001D1F4, func_8001DC08, func_8001DDE0; ROM live-in: a0,a1,a2,a3 |
+| s3d_emitter_calc | 0x8001C860 | HAND override (`overrides/s3d_emitter_calc.c`) | PASS 108/108 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| s3d_clamp_7bit | 0x8001CC9C | attempt `cloud/work/boot_tail/BT03-high/nonmatch/s3d_clamp_7bit.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: s3d_fx_params_set; ROM live-in: a0 |
+| s3d_fx_params_set | 0x8001CCDC | attempt `cloud/work/boot_tail/BT03-chain-dispatch/func_8001CCDC_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001D1F4, s3d_emitters_start, s3dHandle; ROM live-in: a0,a1,a2,a3 |
 | func_8001D0F0 | 0x8001D0F0 | attempt `cloud/work/boot_tail/BT03-high-medium-tail/nonmatch/func_8001D0F0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a2,a3 |
 | func_8001D1C0 | 0x8001D1C0 | attempt `cloud/work/boot_tail/BT03-high-next/nonmatch/func_8001D1C0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0 |
 | func_8001D1F4 | 0x8001D1F4 | attempt `cloud/work/boot_tail/BT03-high-spatial-control/nonmatch/func_8001D1F4.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2,a3 |
 | func_8001D660 | 0x8001D660 | attempt `cloud/work/boot_tail/BT03-high-larger/nonmatch/func_8001D660.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a2,a3 |
 | func_8001D764 | 0x8001D764 | attempt `cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/func_8001D764.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a2,a3 |
-| func_8001D944 | 0x8001D944 | attempt `cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/func_8001D944.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001DDE0; ROM live-in: a0,a1 |
-| func_8001DA74 | 0x8001DA74 | attempt `cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/func_8001DA74.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8001DDE0; ROM live-in: a0,a1,a2,a3 |
-| func_8001DC08 | 0x8001DC08 | attempt `cloud/work/boot_tail/BT03-high-spatial-control/nonmatch/func_8001DC08.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 |  |  |
-| func_8001E0D4 | 0x8001E0D4 | HAND override (`overrides/func_8001E0D4.c`) | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80010980, func_800109C0; ROM live-in: none |
-| func_8001E0E0 | 0x8001E0E0 | attempt `cloud/work/boot_tail/C11-mix-output/func_8001E0E0_NONMATCH.c` | PASS 20/20, ROM wrote 56 B | 10 fx + 10 emu |  |  |
-| func_8001E440 | 0x8001E440 | attempt `cloud/work/boot_tail/C11-numeric/func_8001E440_NONMATCH.c` | PASS 38/38, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_8001E50C | 0x8001E50C | attempt `cloud/work/boot_tail/C11-rate-convert/func_8001E50C_NONMATCH.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_8001E790 | 0x8001E790 | attempt `cloud/work/boot_tail/C11-small/func_8001E790_NONMATCH.c` | PASS 166/166, ROM wrote 664 B | 10 fx + 10 emu + 146 direct0 |  |  |
-| func_8001E7BC | 0x8001E7BC | attempt `cloud/work/boot_tail/C11-numeric/func_8001E7BC_NONMATCH.c` | PASS 40/40, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_8001E864 | 0x8001E864 | attempt `cloud/work/boot_tail/C11-numeric/func_8001E864_NONMATCH.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_8001EF8C | 0x8001EF8C | attempt `cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/func_8001EF8C.c` | PASS 20/20, ROM wrote 94 B | 10 fx + 10 emu |  |  |
-| func_8001F13C | 0x8001F13C | HAND override (`overrides/func_8001F13C.c`) | PASS 20/20, ROM wrote 80 B | 10 fx + 10 emu |  |  |
-| func_8001F6EC | 0x8001F6EC | attempt `cloud/work/boot_tail/BT03-high-larger/nonmatch/func_8001F6EC.c` | PASS 20/20, ROM wrote 80 B | 10 fx + 10 emu |  |  |
+| s3d_running_emitter_add | 0x8001D944 | attempt `cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/s3d_running_emitter_add.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: s3dHandle; ROM live-in: a0,a1 |
+| s3d_starting_emitter_add | 0x8001DA74 | attempt `cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/s3d_starting_emitter_add.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: s3dHandle; ROM live-in: a0,a1,a2,a3 |
+| s3d_emitters_start | 0x8001DC08 | attempt `cloud/work/boot_tail/BT03-high-spatial-control/nonmatch/s3d_emitters_start.c` | PASS 166/166, ROM wrote 0 B | 10 fx + 10 emu + 146 direct0 |  |  |
+| s3dExit | 0x8001E0D4 | HAND override (`overrides/s3dExit.c`) | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80010980, sndQuit; ROM live-in: none |
+| hw_volume_calc | 0x8001E0E0 | attempt `cloud/work/boot_tail/C11-mix-output/func_8001E0E0_NONMATCH.c` | PASS 20/20, ROM wrote 56 B | 10 fx + 10 emu |  |  |
+| sndPitchUpOne | 0x8001E440 | attempt `cloud/work/boot_tail/C11-numeric/func_8001E440_NONMATCH.c` | PASS 38/38, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| sndGetPitch | 0x8001E50C | attempt `cloud/work/boot_tail/C11-rate-convert/func_8001E50C_NONMATCH.c` | PASS 108/108, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| sndRand | 0x8001E790 | attempt `cloud/work/boot_tail/C11-small/func_8001E790_NONMATCH.c` | PASS 166/166, ROM wrote 664 B | 10 fx + 10 emu + 146 direct0 |  |  |
+| sndSin | 0x8001E7BC | attempt `cloud/work/boot_tail/C11-numeric/func_8001E7BC_NONMATCH.c` | PASS 40/40, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| sndBSearch | 0x8001E864 | attempt `cloud/work/boot_tail/C11-numeric/func_8001E864_NONMATCH.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| voiceSetPriority | 0x8001EF8C | attempt `cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/voiceSetPriority.c` | PASS 20/20, ROM wrote 94 B | 10 fx + 10 emu |  |  |
+| voiceAllocate | 0x8001F13C | HAND override (`overrides/voiceAllocate.c`) | PASS 20/20, ROM wrote 80 B | 10 fx + 10 emu |  |  |
+| voiceFree | 0x8001F6EC | attempt `cloud/work/boot_tail/BT03-high-larger/nonmatch/voiceFree.c` | PASS 20/20, ROM wrote 80 B | 10 fx + 10 emu |  |  |
 | func_8001FBB0 | 0x8001FBB0 | attempt `cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/func_8001FBB0.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
 | func_80020200 | 0x80020200 | attempt `cloud/work/boot_tail/BT03-high-next/nonmatch/func_80020200.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0 |
 | func_8002021C | 0x8002021C | attempt `cloud/work/boot_tail/BT03-high-params/nonmatch/func_8002021C.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1 |
-| func_800202C4 | 0x800202C4 | attempt `cloud/work/boot_tail/BT03-high-runtime/nonmatch/func_800202C4.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 |  |  |
-| func_80020598 | 0x80020598 | attempt `cloud/work/boot_tail/BT03-high-init/nonmatch/func_80020598.c` | PASS 1/1, ROM wrote 32 B | 0 fx + 0 emu |  |  |
-| func_800205E4 | 0x800205E4 | HAND override (`overrides/func_800205E4.c`) | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu | 1/1 (100%; 7 exec lines) |  |
-| func_80020610 | 0x80020610 | attempt `cloud/work/boot_tail/C13-medium/nonmatch/func_80020610.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_800206AC | 0x800206AC | attempt `cloud/work/boot_tail/C13-controller-remainder/nonmatch/func_800206AC.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_8002165C; ROM live-in: a0,a1,a2,a3 |
-| func_80020A04 | 0x80020A04 | attempt `cloud/work/boot_tail/C13-controller-remainder/nonmatch/func_80020A04.c` | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80020DA8 | 0x80020DA8 | attempt `cloud/work/boot_tail/C13-controller-pair/nonmatch/func_80020DA8.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2 |
-| func_80020F4C | 0x80020F4C | attempt `cloud/work/boot_tail/C13-medium/nonmatch/func_80020F4C.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
-| func_80020F98 | 0x80020F98 | attempt `cloud/work/boot_tail/C13-medium/nonmatch/func_80020F98.c` | PASS 33/33, ROM wrote 0 B | 5 fx + 10 emu |  |  |
-| func_80020FDC | 0x80020FDC | attempt `cloud/work/boot_tail/C13-medium/nonmatch/func_80020FDC.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80021028 | 0x80021028 | attempt `cloud/work/boot_tail/C13-medium/nonmatch/func_80021028.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80021150 | 0x80021150 | attempt `cloud/work/boot_tail/C13-input-value/func_80021150_NONMATCH.c` | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80021548 | 0x80021548 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/func_80021548.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_800215A8 | 0x800215A8 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/func_800215A8.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023AD4; ROM live-in: a0,a1 |
-| func_8002165C | 0x8002165C | attempt `cloud/work/boot_tail/C13-tail/nonmatch/func_8002165C.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023B50; ROM live-in: a0,a1,a2 |
-| func_80021764 | 0x80021764 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/func_80021764.c` | PASS 18/18, ROM wrote 0 B | 2 fx + 10 emu |  |  |
-| func_800217E4 | 0x800217E4 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/func_800217E4.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
-| func_80021844 | 0x80021844 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/func_80021844.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_8002193C | 0x8002193C | attempt `cloud/work/boot_tail/BT05-core-pair/nonmatch/func_8002193C.c` | PASS 23/23, ROM wrote 72 B | 10 fx + 10 emu |  |  |
-| func_80021C58 | 0x80021C58 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021C58.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80021CDC | 0x80021CDC | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021CDC.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80021D5C | 0x80021D5C | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021D5C.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80021DF8 | 0x80021DF8 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021DF8.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80021E74 | 0x80021E74 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021E74.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80021F08 | 0x80021F08 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80021F08.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80021F84 | 0x80021F84 | attempt `cloud/work/boot_tail/BT05-timed-pair/nonmatch/func_80021F84.c` | PASS 108/108 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80022160 | 0x80022160 | attempt `cloud/work/boot_tail/BT05-resource-pair/nonmatch/func_80022160.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80022324 | 0x80022324 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80022324.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023E9C; ROM live-in: a0,a1 |
-| func_800223D0 | 0x800223D0 | attempt `cloud/work/boot_tail/BT05-medium/nonmatch/func_800223D0.c` | PASS 9/9, ROM wrote 24 B | 0 fx + 6 emu |  |  |
-| func_80022514 | 0x80022514 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80022514.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80022580 | 0x80022580 | attempt `cloud/work/boot_tail/BT05-wrappers/nonmatch/func_80022580.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_8002279C | 0x8002279C | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/func_8002279C.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80022874 | 0x80022874 | attempt `cloud/work/boot_tail/BT05-resource-pair/nonmatch/func_80022874.c` | PASS 33/33, ROM wrote 1106 B | 5 fx + 10 emu |  |  |
-| func_80022A40 | 0x80022A40 | attempt `cloud/work/boot_tail/BT05-wrappers/nonmatch/func_80022A40.c` | PASS 20/20, ROM wrote 132 B | 6 fx + 10 emu |  |  |
-| func_80022A98 | 0x80022A98 | attempt `cloud/work/boot_tail/BT05-timed-pair/nonmatch/func_80022A98.c` | PASS 5/5, ROM wrote 20 B | 0 fx + 5 emu |  |  |
-| func_80022CD4 | 0x80022CD4 | attempt `cloud/work/boot_tail/BT05-conditional-pitch/literal_address_baseline.c` | PASS 96/96 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80022F24 | 0x80022F24 | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/func_80022F24.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_8002300C | 0x8002300C | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/func_8002300C.c` | PASS 240/240 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_800230B0 | 0x800230B0 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_800230B0.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80023190 | 0x80023190 | attempt `cloud/work/boot_tail/BT05-medium/nonmatch/func_80023190.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_8002321C | 0x8002321C | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/func_8002321C.c` | PASS 13/13, ROM wrote 2 B | 1 fx + 10 emu |  |  |
-| func_800232A4 | 0x800232A4 | attempt `cloud/work/boot_tail/BT05-larger-pair/nonmatch/func_800232A4.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_800233B0 | 0x800233B0 | attempt `cloud/work/boot_tail/BT05-larger-trio/nonmatch/func_800233B0.c` | PASS 11/11, ROM wrote 80 B | 10 fx + 10 emu |  |  |
-| func_80023564 | 0x80023564 | attempt `cloud/work/boot_tail/BT05-larger-pair/nonmatch/func_80023564.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80023754 | 0x80023754 | attempt `cloud/work/boot_tail/BT05-control-dispatch/nonmatch/func_80023754.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2,a3 |
-| func_800239A4 | 0x800239A4 | attempt `cloud/work/boot_tail/BT05-larger-trio/nonmatch/func_800239A4.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80023AD4 | 0x80023AD4 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023AD4.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023BDC, func_80023DB8; ROM live-in: a0,a1,a2 |
-| func_80023B50 | 0x80023B50 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023B50.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: func_80023BDC, func_80023D70; ROM live-in: a0,a1,a2,a3 |
-| func_80023BDC | 0x80023BDC | attempt `cloud/work/boot_tail/BT05-mapped-macro-dispatch/nonmatch/func_80023BDC.c` | PASS 600/600 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80023D70 | 0x80023D70 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80023D70.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80023DB8 | 0x80023DB8 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023DB8.c` | PASS 240/240 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_80023E9C | 0x80023E9C | HAND override (`overrides/func_80023E9C.c`) | PASS 108/108, ROM wrote 232 B | 10 fx + 10 emu | 23/24 (96%; 190 exec lines) |  |
-| func_80024988 | 0x80024988 | attempt `cloud/work/boot_tail/BT05-core-pair/nonmatch/func_80024988.c` | PASS 20/20, ROM wrote 72 B | 10 fx + 10 emu |  |  |
+| sndIsIdle | 0x800202C4 | attempt `cloud/work/boot_tail/BT03-high-runtime/nonmatch/sndIsIdle.c` | PASS 146/146, ROM wrote 0 B | 0 fx + 0 emu + 146 direct0 |  |  |
+| snd_set_hooks | 0x80020598 | attempt `cloud/work/boot_tail/BT03-high-init/nonmatch/snd_set_hooks.c` | PASS 1/1, ROM wrote 32 B | 0 fx + 0 emu |  |  |
+| snd_pre_nmi | 0x800205E4 | HAND override (`overrides/snd_pre_nmi.c`) | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu | 1/1 (100%; 7 exec lines) |  |
+| inpSetMidiCtrl | 0x80020610 | attempt `cloud/work/boot_tail/C13-medium/nonmatch/inpSetMidiCtrl.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| inpSetMidiCtrl14 | 0x800206AC | attempt `cloud/work/boot_tail/C13-controller-remainder/nonmatch/inpSetMidiCtrl14.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: inpSetExCtrl; ROM live-in: a0,a1,a2,a3 |
+| inpGetMidiCtrl | 0x80020A04 | attempt `cloud/work/boot_tail/C13-controller-remainder/nonmatch/inpGetMidiCtrl.c` | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| inpFXCopyCtrl | 0x80020DA8 | attempt `cloud/work/boot_tail/C13-controller-pair/nonmatch/inpFXCopyCtrl.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2 |
+| inpSetMidiLastNote | 0x80020F4C | attempt `cloud/work/boot_tail/C13-medium/nonmatch/inpSetMidiLastNote.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
+| inpGetMidiLastNote | 0x80020F98 | attempt `cloud/work/boot_tail/C13-medium/nonmatch/inpGetMidiLastNote.c` | PASS 33/33, ROM wrote 0 B | 5 fx + 10 emu |  |  |
+| synth_porta_flag_set | 0x80020FDC | attempt `cloud/work/boot_tail/C13-medium/nonmatch/synth_porta_flag_set.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| synth_porta_flag_get | 0x80021028 | attempt `cloud/work/boot_tail/C13-medium/nonmatch/synth_porta_flag_get.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| synth_input_eval | 0x80021150 | attempt `cloud/work/boot_tail/C13-input-value/func_80021150_NONMATCH.c` | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| inpTranslateExCtrl | 0x80021548 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/inpTranslateExCtrl.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| inpGetExCtrl | 0x800215A8 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/inpGetExCtrl.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synth_var_get; ROM live-in: a0,a1 |
+| inpSetExCtrl | 0x8002165C | attempt `cloud/work/boot_tail/C13-tail/nonmatch/inpSetExCtrl.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synth_var_set; ROM live-in: a0,a1,a2 |
+| voiceIsLastStarted | 0x80021764 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/voiceIsLastStarted.c` | PASS 18/18, ROM wrote 0 B | 2 fx + 10 emu |  |  |
+| voiceSetLastStarted | 0x800217E4 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/voiceSetLastStarted.c` | PASS 20/20, ROM wrote 20 B | 10 fx + 10 emu |  |  |
+| voiceResetLastStarted | 0x80021844 | attempt `cloud/work/boot_tail/C13-tail/nonmatch/voiceResetLastStarted.c` | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| synth_mcmd_wait | 0x8002193C | attempt `cloud/work/boot_tail/BT05-core-pair/nonmatch/synth_mcmd_wait.c` | PASS 23/23, ROM wrote 72 B | 10 fx + 10 emu |  |  |
+| synth_mcmd_split_key | 0x80021C58 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_key.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_split_vel | 0x80021CDC | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_vel.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_split_mod | 0x80021D5C | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_mod.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_split_rnd | 0x80021DF8 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_rnd.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_goto | 0x80021E74 | attempt `cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_goto.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_trap_event | 0x80021F08 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/synth_mcmd_trap_event.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_loop | 0x80021F84 | attempt `cloud/work/boot_tail/BT05-timed-pair/nonmatch/synth_mcmd_loop.c` | PASS 108/108 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_play_macro | 0x80022160 | attempt `cloud/work/boot_tail/BT05-resource-pair/nonmatch/synth_mcmd_play_macro.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_send_keyoff | 0x80022324 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_mcmd_send_keyoff.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: macHandle; ROM live-in: a0,a1 |
+| synth_mcmd_add_age_count | 0x800223D0 | attempt `cloud/work/boot_tail/BT05-medium/nonmatch/synth_mcmd_add_age_count.c` | PASS 9/9, ROM wrote 24 B | 0 fx + 6 emu |  |  |
+| synth_mcmd_add_priority | 0x80022514 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/synth_mcmd_add_priority.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_set_priority | 0x80022580 | attempt `cloud/work/boot_tail/BT05-wrappers/nonmatch/synth_mcmd_set_priority.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_last_note | 0x8002279C | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/synth_mcmd_last_note.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_start_sample | 0x80022874 | attempt `cloud/work/boot_tail/BT05-resource-pair/nonmatch/synth_mcmd_start_sample.c` | PASS 33/33, ROM wrote 1106 B | 5 fx + 10 emu |  |  |
+| synth_mcmd_stop_sample | 0x80022A40 | attempt `cloud/work/boot_tail/BT05-wrappers/nonmatch/synth_mcmd_stop_sample.c` | PASS 20/20, ROM wrote 132 B | 6 fx + 10 emu |  |  |
+| synth_mcmd_vibrato | 0x80022A98 | attempt `cloud/work/boot_tail/BT05-timed-pair/nonmatch/synth_mcmd_vibrato.c` | PASS 5/5, ROM wrote 20 B | 0 fx + 5 emu |  |  |
+| synth_mcmd_set_pitch | 0x80022CD4 | attempt `cloud/work/boot_tail/BT05-conditional-pitch/literal_address_baseline.c` | PASS 96/96 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_set_adsr | 0x80022F24 | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/synth_mcmd_set_adsr.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_pitch_sweep | 0x8002300C | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/synth_mcmd_pitch_sweep.c` | PASS 240/240 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_panning | 0x800230B0 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_mcmd_panning.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_piano_pan | 0x80023190 | attempt `cloud/work/boot_tail/BT05-medium/nonmatch/synth_mcmd_piano_pan.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_volume_curve | 0x8002321C | attempt `cloud/work/boot_tail/BT05-variables/nonmatch/synth_volume_curve.c` | PASS 13/13, ROM wrote 2 B | 1 fx + 10 emu |  |  |
+| synth_mcmd_scale_volume | 0x800232A4 | attempt `cloud/work/boot_tail/BT05-larger-pair/nonmatch/synth_mcmd_scale_volume.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_volume_ramp_start | 0x800233B0 | attempt `cloud/work/boot_tail/BT05-larger-trio/nonmatch/synth_volume_ramp_start.c` | PASS 11/11, ROM wrote 80 B | 10 fx + 10 emu |  |  |
+| synth_mcmd_random_note | 0x80023564 | attempt `cloud/work/boot_tail/BT05-larger-pair/nonmatch/synth_mcmd_random_note.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_input_select | 0x80023754 | attempt `cloud/work/boot_tail/BT05-control-dispatch/nonmatch/synth_input_select.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2,a3 |
+| synth_mcmd_portamento | 0x800239A4 | attempt `cloud/work/boot_tail/BT05-larger-trio/nonmatch/synth_mcmd_portamento.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_var_get | 0x80023AD4 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_var_get.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synth_mcmd_var_calc, synth_mcmd_if_compare; ROM live-in: a0,a1,a2 |
+| synth_var_set | 0x80023B50 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_var_set.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: synth_mcmd_var_calc, synth_mcmd_set_var; ROM live-in: a0,a1,a2,a3 |
+| synth_mcmd_var_calc | 0x80023BDC | attempt `cloud/work/boot_tail/BT05-mapped-macro-dispatch/nonmatch/synth_mcmd_var_calc.c` | PASS 600/600 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_set_var | 0x80023D70 | attempt `cloud/work/boot_tail/BT05-medium-next/nonmatch/synth_mcmd_set_var.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_if_compare | 0x80023DB8 | attempt `cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_mcmd_if_compare.c` | PASS 240/240 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| macHandle | 0x80023E9C | HAND override (`overrides/macHandle.c`) | PASS 108/108, ROM wrote 232 B | 10 fx + 10 emu | 23/24 (96%; 190 exec lines) |  |
+| macStart | 0x80024988 | attempt `cloud/work/boot_tail/BT05-core-pair/nonmatch/macStart.c` | PASS 20/20, ROM wrote 72 B | 10 fx + 10 emu |  |  |
 | func_80024FD4 | 0x80024FD4 | attempt `cloud/work/boot_tail/BT07-medium/func_80024FD4_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a2,a3 |
 | func_8002517C | 0x8002517C | HAND override (`overrides/func_8002517C.c`) | PASS 20/20 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_800252AC | 0x800252AC | attempt `cloud/work/boot_tail/BT07-stream-pair/func_800252AC.c` | UNTESTED  | 0 fx + 0 emu |  | no static caller (reached only through a pointer); ROM live-in: a0,a1,a2,a3 |
@@ -480,13 +480,13 @@ Mutation (PASS functions with >=1 mutant on an executed line): 785/1162 killed (
 | func_80026558 | 0x80026558 | HAND override (`overrides/func_80026558.c`) | PASS 16/16 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80026640 | 0x80026640 | HAND override (`overrides/func_80026640.c`) | PASS 16/16 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_800268D0 | 0x800268D0 | HAND override (`overrides/func_800268D0.c`) | PASS 64/64 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_8002C5E0 | 0x8002C5E0 | HAND override (`overrides/func_8002C5E0.c`) | PASS 170/170 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| dcache_create_dirty_range | 0x8002C5E0 | HAND override (`overrides/dcache_create_dirty_range.c`) | PASS 170/170 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_800277D0 | 0x800277D0 | HAND override (`overrides/func_800277D0.c`) | PASS 138/138 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_800278C4 | 0x800278C4 | HAND override (`overrides/func_800278C4.c`) | PASS 119/119 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | func_80027B44 | 0x80027B44 | HAND override (`overrides/func_80027B44.c`) | PASS 68/68 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
-| func_800A5D34 | 0x800A5D34 | HAND override (`overrides/func_800A5D34.c`) | PASS 249/249 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| audio_init | 0x800A5D34 | HAND override (`overrides/audio_init.c`) | PASS 249/249 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | osAiSetFrequency | 0x8000BF00 | HAND override (`overrides/osAiSetFrequency.c`) | PASS 12/12, ROM wrote 0 B | 0 fx + 0 emu |  |  |
-| func_800992AC | 0x800992AC | HAND override (`overrides/func_800992AC.c`) | PASS 468/468 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| sound_cmd_thread | 0x800992AC | HAND override (`overrides/sound_cmd_thread.c`) | PASS 468/468 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 
 ## How this batch was produced (reproducible)
 
@@ -516,10 +516,10 @@ address stamped into `pp_info_*` (port.py emits 0 for static-image functions), e
 candidates rejected as stubs when the ROM function is larger than 8 bytes.
 
 Context discovery differs from wave 1 in three ways: (1) every static-image function is also a
-survey parent (the MusyX audio-frame code is reached from static code: `func_80013DEC`, the
+survey parent (the MusyX audio-frame code is reached from static code: `snd_audio_frame`, the
 per-frame synth/alist builder); (2) parents that fault AFTER reaching the target are kept (the
 capture hook runs each differential at the target's entry, before the parent's later fault;
-`func_80013DEC` faults only at its end, in a blocking `osRecvMesg` of the game's audio thread)
+`snd_audio_frame` faults only at its end, in a blocking `osRecvMesg` of the game's audio thread)
 — +31 functions with contexts; parents that burn the survey budget are dropped; (3) direct0
 cases: a function with no C parameter AND no ROM live-in register is called directly on every
 dump where the ROM function itself returns cleanly within the survey budget (no spin-wait).
@@ -531,7 +531,7 @@ register file written at the hit; per-function capture spacing tuned from a firs
 counts, `sessions/tuned.targets`). The oracle is `rt/oracle_w2.c` = the wave-1 oracle + `entry`
 lines (copied from the ui batch's copy): REF gets the exact captured register file, CAND its
 arguments (o32, or the IPA args map). Sessions race / menus / idle: 351 captures of 37 functions;
-200 entry cases (<= 6 per function). +31 functions gained a verdict this way (150 -> 182 PASS with the func_800B59F0 re-selection and the two new overrides). Captures live in
+200 entry cases (<= 6 per function). +31 functions gained a verdict this way (150 -> 182 PASS with the video_options_draw re-selection and the two new overrides). Captures live in
 /tmp/m64-w2-musyx/cap (386 MB in all; not committed, like /tmp/m64ctl); test.sh skips those lines
 when absent and the session scripts recreate them.
 
@@ -542,8 +542,8 @@ when absent and the session scripts recreate them.
 | voice_stop_2 | -O3 IPA internal with register param t0; candidates empty | PASS 160/160 (args=a0,a2,t0) |
 | audio_fade_control | decomp draft describes a different function; real one takes s4 | PASS 20/20 (args=s4) |
 | sound_loop_set | only porting candidate an empty stub; calls slot_state_setup with IPA s2=13 | PASS (20 captures + direct0) |
-| func_80096130 | best attempt calls the empty stub at 0x800960CC; ROM inlines 0x800960D4; audio_reverb_update is IPA (a1,a2) | PASS 26/26 |
-| audio_update_d | candidate empty stub; calls func_800F857C with IPA s0=0 | PASS (direct0) |
+| res_slot_release | best attempt calls the empty stub at 0x800960CC; ROM inlines 0x800960D4; audio_reverb_update is IPA (a1,a2) | PASS 26/26 |
+| audio_update_d | candidate empty stub; calls results_menu_boxes_set with IPA s0=0 | PASS (direct0) |
 | engine_sound_sync | candidate empty stub; 1236-byte float emitter/listener mixer, IPA float regs to entity_transform_calc | PASS 68/68 |
 | audio_doppler_calc | candidate empty stub; really a text renderer with register params s0,s2 | PASS 6/6 on real entry captures (ROM writes 1883 B in all; the 20 parent captures are REF-invalid) |
 | audio_stream_control | the game.c draft is a different function (4-entry state switch); FAILed 0/6 on real entries (3..35 B) | PASS 6/6: handle-record lookup, live voice -> +0x14 = value, else allocate a node and start it via audio_fade_control (IPA s4); f32 arg kept as raw a1 bits |
@@ -559,15 +559,15 @@ tools/port2/musyx/try.py NAME MUTANT.c`): every surviving mutant was checked to 
 
 | function | what | designed cases | mutants killed / survived (equivalent) |
 |---|---|---|---|
-| func_8001C390 | clear byte 0 of each voice's 0x18-byte record | 16 (count 0 / 1 / n / 0x80) | n/a (4 stores) |
+| streamInit | clear byte 0 of each voice's 0x18-byte record | 16 (count 0 / 1 / n / 0x80) | n/a (4 stores) |
 | func_8002517C | osSendMesg(0x800586A8, 0, NOBLOCK) wrapper | 20 (created queue: empty, wrap, full) | n/a |
 | func_80026360 | GSM 06.10 LAR decode + short-term synthesis island | 32 (both slots, extremes, wrap) | 2 / 2 (B' LSB, sra vs srl: equivalent) |
 | func_80026558 | GSM frame decode (8 args, 4 sub-frames) | 16 | 2 / 0 |
 | func_80026640 | gsm_decode: 33-byte frame unpack | 16 | 4 / 0 |
 | func_800268D0 | speech bit-stream frame (header, silence/speech runs, ring wrap) | 64 | 5 / 2 (refill when v1 == n: equivalent) |
-| func_8001C860 | 3D emitter volume / doppler / pan over the listener list | 108 (incl. d2 == d) | 7 / 2 (1/60 LSB, zero-vector normalise: no observable effect) |
-| func_8001F13C | voice allocation / stealing / free list | 3888 (8 perturbations x ids x prio x max x class, two priority levels) | 9 / 1 (second-loop early stop: equivalent) |
-| func_80012730 | sample range -> cache-line pieces + PI DMA requests | 148 (resident, top-up, new lines, 3/4 pieces) | 7 / 5 (s4 == 0 garbage path, equal-source order, spills only a 4th phase-1 piece would clobber, 0x600 boundary: equivalent) |
+| s3d_emitter_calc | 3D emitter volume / doppler / pan over the listener list | 108 (incl. d2 == d) | 7 / 2 (1/60 LSB, zero-vector normalise: no observable effect) |
+| voiceAllocate | voice allocation / stealing / free list | 3888 (8 perturbations x ids x prio x max x class, two priority levels) | 9 / 1 (second-loop early stop: equivalent) |
+| hw_sample_cache_resolve | sample range -> cache-line pieces + PI DMA requests | 148 (resident, top-up, new lines, 3/4 pieces) | 7 / 5 (s4 == 0 garbage path, equal-source order, spills only a 4th phase-1 piece would clobber, 0x600 boundary: equivalent) |
 
 Evidence gate after these: 213 PASS VALIDATED (was 204), 0 FAIL.
 
@@ -581,22 +581,22 @@ only". Designed cases: `tools/port2/musyx/designed_audio.py` (called by designed
 
 | function | what | cases (pass) | branch outcomes | notes |
 |---|---|---|---|---|
-| func_80012D18 | one voice state -> SFD voice record (3148 B) | 111 real + loop-edge grid / formats / resident (1,400+) | 59..68 / 92 | ceiling ~70/92: 22 outcomes are IDO trap guards (div by the constant 192, the f64->u32 sequence's IRIX arm, s32/32 rounding of a masked value) that cannot execute on the R4300 |
-| func_8001A658 | per-voice update + group faders (2812 B) | 20 real + 350 designed | 110 / 130 (85 %) | |
-| func_80013DEC | audio frame callback (nonmatching attempt, now oracle-checked) | 126+ designed on 4 dumps + frame-safe queue state | 30+ / 40 | every subframe-loop arm incl. wrap / cap |
-| func_80014650 | engine lock release (osJamMesg 0x80038368) | 21 | — | |
-| func_8002C5E0 | D-cache line walk (cache 0xD), returns the end | 35 | 2 / 2 | first loud stub of the native run |
+| hw_voice_build_sfd | one voice state -> SFD voice record (3148 B) | 111 real + loop-edge grid / formats / resident (1,400+) | 59..68 / 92 | ceiling ~70/92: 22 outcomes are IDO trap guards (div by the constant 192, the f64->u32 sequence's IRIX arm, s32/32 rounding of a masked value) that cannot execute on the R4300 |
+| synth_voices_update | per-voice update + group faders (2812 B) | 20 real + 350 designed | 110 / 130 (85 %) | |
+| snd_audio_frame | audio frame callback (nonmatching attempt, now oracle-checked) | 126+ designed on 4 dumps + frame-safe queue state | 30+ / 40 | every subframe-loop arm incl. wrap / cap |
+| hwIRQLeaveCritical | engine lock release (osJamMesg 0x80038368) | 21 | — | |
+| dcache_create_dirty_range | D-cache line walk (cache 0xD), returns the end | 35 | 2 / 2 | first loud stub of the native run |
 | func_800277D0 | GSM RPE decoding + grid positioning (asm island) | 78 | 8 / 8 | |
 | func_800278C4 | GSM long-term synthesis (asm island) | 77 | 8 / 8 | |
 | func_80027B44 | GSM short-term synthesis + de-emphasis (asm island, 4 interpolation phases) | 44 | — | the island has no saturation in the lattice: modelled |
-| func_80018B3C | sequencer tempo-map seek | 28 | | |
-| func_800A5D34 | game-side audio start-up (creates the DMA-list and audio threads, resources 6/7/8, engine start) | 55 (36 REF-invalid) | | the boot's first audio stub (docs/072 sec. 6); first-call path checked with the running thread at priority 0x7F |
+| seq_tempo_track_restart | sequencer tempo-map seek | 28 | | |
+| audio_init | game-side audio start-up (creates the DMA-list and audio threads, resources 6/7/8, engine start) | 55 (36 REF-invalid) | | the boot's first audio stub (docs/072 sec. 6); first-call path checked with the running thread at priority 0x7F |
 
 Real contexts for every function the native run executes: `capture NAME DUMP 80013DEC 4
 pre=<frame-safe state>` on the menuwav and song dumps (dumps/musyx/rec/menuwav,
 dumps/musyx/songs), 113 functions (tools/port2/musyx/native_reach.txt).
 
-Also: `func_800B59F0` had a passing candidate (cloud/work/frontier/w10e best.c, 68/68) that the
+Also: `video_options_draw` had a passing candidate (cloud/work/frontier/w10e best.c, 68/68) that the
 first selection run missed (no context at selection time); re-selected. All 68 contexts take its
 early return (ROM writes 0 B), so its PASS covers only that path.
 
@@ -611,7 +611,7 @@ early return (ROM writes 0 B), so its PASS covers only that path.
   and game-audio functions whose only callers are never reached (entity_ai_pathfind,
   menu_confirm_dialog, ...). Raising this needs new emulator states (e.g. dumps taken while
   music sequences/SFX start, in menus with sound tests). The race/menus/idle entry-capture
-  sessions never enter the MusyX macro interpreter (func_80023E9C) or the sequencer command
+  sessions never enter the MusyX macro interpreter (macHandle) or the sequencer command
   handlers, so the game does not exercise them in those flows.
 - REF-invalid contexts (194 differentials): mostly entries whose ROM code blocks in
   osRecvMesg (thread switch -> `eret`, not modelled by mipsi) or spin-waits on a DMA flag.

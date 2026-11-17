@@ -15,15 +15,15 @@ void pp_race_frame_players(void)
     {
         s32 i;
         s32 j;
-        pp_call_v(0x800E847Cu, "", "func_800E847C", 0);
+        pp_call_v(0x800E847Cu, "", "update_game_data", 0);
         if (pp_ld_s32(0x8014A110u) == 2)
             {
                 for (i = 1, j = 0; i < pp_ld_s16(0x8014A108u); i++, j++)
                     {
-                        pp_call_v(0x8008D6FCu, "iii", "func_8008D6FC", 3, pp_ai((u32)pp_ld_s16(0x80152BD0u + (u32)(j * 952) * 1u + 246 * 1u)), pp_ai(0x80152BD8u + (u32)(j * 952) * 1u), pp_ai(0x80152C20u + (u32)(j * 952) * 1u));
+                        pp_call_v(0x8008D6FCu, "iii", "scene_node_pose_set", 3, pp_ai((u32)pp_ld_s16(0x80152BD0u + (u32)(j * 952) * 1u + 246 * 1u)), pp_ai(0x80152BD8u + (u32)(j * 952) * 1u), pp_ai(0x80152C20u + (u32)(j * 952) * 1u));
                     }
             }
-        (s32)pp_call_i(0x800EB90Cu, "", "func_800EB90C", 0);
+        (s32)pp_call_i(0x800EB90Cu, "", "CheckCameraView", 0);
     }
 }
 

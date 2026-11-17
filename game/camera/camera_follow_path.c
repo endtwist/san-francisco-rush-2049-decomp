@@ -98,15 +98,15 @@ void pp_camera_follow_path(s32 mode, s32 idx, s32 path, u32 m)
                             pp_st_f32(_fp + 12 + 2 * 4u, (f32)pp_ld_s16(v0 + 5 * 2u) - pp_ld_f32(_fp + 0 + 2 * 4u));
                         }
                 }
-        pp_call_v(0x80098A54u, "i", "func_80098A54", 1, pp_ai(_fp + 12));
+        pp_call_v(0x80098A54u, "i", "vec3_normalize_safe", 1, pp_ai(_fp + 12));
         if ((s32)pp_call_i(0x800C4200u, "iii", "camera_trigger_check", 3, pp_ai(_fp + 0), pp_ai(_fp + 24), pp_ai(m)) != 0)
             {
-                ang = pp_call_f(0x8009C3F8u, "fi", "func_8009C3F8", 2, pp_af(pp_ld_f32(_fp + 12 + 0 * 4u)), pp_ai(0));
+                ang = pp_call_f(0x8009C3F8u, "fi", "asin_acos_kernel", 2, pp_af(pp_ld_f32(_fp + 12 + 0 * 4u)), pp_ai(0));
                 if (pp_ld_f32(_fp + 12 + 2 * 4u) < 0.0f)
                     {
                         ang = pp_ld_f32(0x80123F84u) - ang;
                     }
-                pp_call_v(0x800C4180u, "ii", "func_800C4180", 2, pp_ai(m), pp_ai(_fp + 40));
+                pp_call_v(0x800C4180u, "ii", "matrix_heading", 2, pp_ai(m), pp_ai(_fp + 40));
                 s = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(ang + pp_ld_f32(_fp + 40)));
                 c = pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(ang + pp_ld_f32(_fp + 40)));
             }
@@ -130,7 +130,7 @@ void pp_camera_follow_path(s32 mode, s32 idx, s32 path, u32 m)
                 s = pp_ld_f32(_fp + 12 + 0 * 4u);
                 c = pp_ld_f32(_fp + 12 + 2 * 4u);
             }
-        pp_call_v(0x800C40E8u, "ffi", "func_800C40E8", 3, pp_af(-s), pp_af(c), pp_ai(m));
+        pp_call_v(0x800C40E8u, "ffi", "mat3_rot02", 3, pp_af(-s), pp_af(c), pp_ai(m));
     }
 }
 

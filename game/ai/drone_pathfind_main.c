@@ -37,39 +37,39 @@ void pp_drone_pathfind_main(void)
                                 s = pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai(pp_ld_u32(0x80110290u + (u32)pp_ld_s32(rec) * 4u)), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
                                 v1 = pp_ld_s32(rec);
                                 flags = v1 == 0 || v1 == 1 || v1 == 2 ? 270336 : 0;
-                                id = (s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai(s), pp_ai(rec + 12 * 1u), pp_ai((u32)-1), pp_ai((u32)flags));
+                                id = (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(s), pp_ai(rec + 12 * 1u), pp_ai((u32)-1), pp_ai((u32)flags));
                                 pp_st_s32(rec + 4 * 1u, id);
                                 pp_st_u32(0x8012E700u + (u32)(id * 68) * 1u + 60 * 1u, keep);
                             }
                     }
-                pp_call_v(0x8008D870u, "iii", "func_8008D870", 3, pp_ai((u32)(s32)pp_ld_s16(0x801104BAu)), pp_ai(pp_call_i(0x800B24ECu, "iiiii", "func_800B24EC", 5, pp_ai(0x8011F6F0u), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1))), pp_ai((u32)-1));
-                pp_call_v(0x8008D870u, "iii", "func_8008D870", 3, pp_ai((u32)(s32)pp_ld_s16(0x801104FAu)), pp_ai(pp_call_i(0x800B24ECu, "iiiii", "func_800B24EC", 5, pp_ai(0x8011F6F8u), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1))), pp_ai((u32)-1));
+                pp_call_v(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)(s32)pp_ld_s16(0x801104BAu)), pp_ai(pp_call_i(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, pp_ai(0x8011F6F0u), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1))), pp_ai((u32)-1));
+                pp_call_v(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)(s32)pp_ld_s16(0x801104FAu)), pp_ai(pp_call_i(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, pp_ai(0x8011F6F8u), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1))), pp_ai((u32)-1));
                 pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x80110500u), pp_ai(0x8011418Cu), pp_ai(36));
                 ang = pp_ld_f32(0x801241C0u);
-                pp_call_v(0x800B5898u, "fi", "func_800B5898", 2, pp_af(ang), pp_ai(0x80110500u));
+                pp_call_v(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(ang), pp_ai(0x80110500u));
                 pp_st_f32(0x80110528u, pp_ld_f32(0x801241C4u));
                 pp_st_f32(0x8011052Cu, 1.0e2f);
                 pp_st_f32(0x80110524u, pp_ld_f32(0x801241C8u));
-                pp_call_v(0x8008B32Cu, "iif", "func_8008B32C", 3, pp_ai(0x80110500u), pp_ai(0x80110500u), pp_af(0.5f));
+                pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(0x80110500u), pp_ai(0x80110500u), pp_af(0.5f));
                 pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x80110540u), pp_ai(0x8011418Cu), pp_ai(36));
-                pp_call_v(0x800B5898u, "fi", "func_800B5898", 2, pp_af(ang), pp_ai(0x80110540u));
+                pp_call_v(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(ang), pp_ai(0x80110540u));
                 pp_st_f32(0x80110568u, pp_ld_f32(0x801241C4u));
                 pp_st_f32(0x8011056Cu, 1.0e2f);
                 pp_st_f32(0x80110564u, pp_ld_f32(0x801241CCu));
-                pp_call_v(0x8008D870u, "iii", "func_8008D870", 3, pp_ai((u32)(s32)pp_ld_s16(0x8011057Au)), pp_ai(pp_call_i(0x800B24ECu, "iiiii", "func_800B24EC", 5, pp_ai(0x8011F6FCu), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1))), pp_ai((u32)-1));
+                pp_call_v(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)(s32)pp_ld_s16(0x8011057Au)), pp_ai(pp_call_i(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, pp_ai(0x8011F6FCu), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1))), pp_ai((u32)-1));
                 pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x80110580u), pp_ai(0x8011418Cu), pp_ai(36));
-                pp_call_v(0x800B5898u, "fi", "func_800B5898", 2, pp_af(ang), pp_ai(0x80110580u));
+                pp_call_v(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(ang), pp_ai(0x80110580u));
                 pp_st_f32(0x801105A8u, 115.0f);
                 pp_st_f32(0x801105A4u, 0.0f);
                 pp_st_f32(0x801105ACu, 2.0e2f);
                 pp_st_s32(0x801105B4u, 1);
                 pp_st_s32(0x801105B8u, 1);
                 pp_call_v(0x800B82C8u, "", "particle_velocity_set", 0);
-                pp_st_s32(0x80110630u, (s32)pp_call_i(0x800B37E8u, "iiii", "sound_control", 4, pp_ai(0), pp_ai(0), pp_ai(0x801105C0u), pp_ai(1)));
+                pp_st_s32(0x80110630u, (s32)pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(0), pp_ai(0), pp_ai(0x801105C0u), pp_ai(1)));
             }
         else
             {
-                pp_st_s32(0x80110630u, (s32)pp_call_i(0x800B37E8u, "iiii", "sound_control", 4, pp_ai(0), pp_ai(0), pp_ai(0x801105E4u), pp_ai(2)));
+                pp_st_s32(0x80110630u, (s32)pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(0), pp_ai(0), pp_ai(0x801105E4u), pp_ai(2)));
             }
         pp_call_v(0x800B6138u, "", "set_race_state", 0);
         pp_st_s32(0x8011063Cu, 0);
@@ -77,10 +77,10 @@ void pp_drone_pathfind_main(void)
         if (pp_ld_s32(0x80110638u) == 1 || pp_ld_s32(0x80110638u) == 2)
             {
                 (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-                msg = pp_call_i(0x80091B00u, "", "func_80091B00", 0);
+                msg = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
                 pp_st_u8(msg + 2 * 1u, 1);
-                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
-                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801427A8u), pp_ai(msg), pp_ai(0));
+                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(msg), pp_ai(0));
                 blend = (f32)pp_ld_s8(0x80146114u) / 1.0e1f;
                 pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af(blend), pp_af(pp_ld_f32(0x801241D0u)), pp_ai(1), pp_ai(0));
                 n = pp_ld_s32(0x80110640u);
@@ -97,7 +97,7 @@ void pp_drone_pathfind_main(void)
                                 }
                             else
                                 {
-                                    pp_call_v(0x800D6160u, "i", "func_800D6160", 1, pp_ai(0));
+                                    pp_call_v(0x800D6160u, "i", "music_start_selected", 1, pp_ai(0));
                                 }
                         }
             }

@@ -7,11 +7,11 @@
  * Hand fixes go in game/modes/tournament_trophy_award.c (see docs/058). */
 #include "pp_rt.h"
 
-static s32 pp_func_800DC120(void);
+static s32 pp_code_bits_checksum(void);
 void pp_tournament_trophy_award(u32 out);
 
-static /* func_800DC120 @ 0x800DC120: mechanically ported by port.py */
-s32 pp_func_800DC120(void)
+static /* code_bits_checksum @ 0x800DC120: mechanically ported by port.py */
+s32 pp_code_bits_checksum(void)
 {
     {
         u32 bit;
@@ -50,7 +50,7 @@ void pp_tournament_trophy_award(u32 out)
         u8 acc;
         u32 p;
         s32 b;
-        sum = (u32)pp_func_800DC120();
+        sum = (u32)pp_code_bits_checksum();
         i = pp_ld_u16(0x801170ECu);
         for (j = 0; j < pp_ld_u16(0x801170F0u); j++, i++, sum = sum >> 1)
             {

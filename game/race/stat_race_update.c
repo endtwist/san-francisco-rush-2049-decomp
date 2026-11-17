@@ -20,7 +20,7 @@ void pp_stat_race_update(u32 blt, s32 index, s32 hSize, s32 vSize)
             return;
         if (!pp_ld_u32(blt + 8 /*Blit.Info*/) || !pp_ld_u16(pp_ld_u32(blt + 8 /*Blit.Info*/) + 16 /*TexDef.Width*/))
             {
-                pp_call_v(0x800EF5B0u, "iii", "func_800EF5B0", 3, pp_ai(blt), pp_ai(pp_ld_u32(blt + 0 /*Blit.Name*/)), pp_ai(1));
+                pp_call_v(0x800EF5B0u, "iii", "RenameBlit", 3, pp_ai(blt), pp_ai(pp_ld_u32(blt + 0 /*Blit.Name*/)), pp_ai(1));
                 if (!pp_ld_u32(blt + 8 /*Blit.Info*/))
                     return;
             }
@@ -42,7 +42,7 @@ void pp_stat_race_update(u32 blt, s32 index, s32 hSize, s32 vSize)
                 pp_st_s16(blt + 32 /*Blit.Left*/, (s16)(col * hSize));
                 pp_st_s16(blt + 34 /*Blit.Right*/, (s16)(pp_ld_s16(blt + 32 /*Blit.Left*/) + hSize - 1));
             }
-        pp_call_v(0x80094EC8u, "i", "Input_ApplyPadConfig", 1, pp_ai(blt));
+        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(blt));
     }
 }
 

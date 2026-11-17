@@ -15,13 +15,13 @@ void pp_func_8001C7F4(u32 channel)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
                 if (pp_ld_u8(0x8004FA50u + channel * 24u + 0 /*SampleBuffer.mode*/) == 1)
                     {
                         pp_st_u8(0x8004FA50u + channel * 24u + 0 /*SampleBuffer.mode*/, 0);
                         pp_call_v(0x8001F954u, "i", "func_8001F954", 1, pp_ai(channel));
                     }
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
             }
     }
 }

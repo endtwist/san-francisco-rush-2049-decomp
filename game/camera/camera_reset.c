@@ -31,9 +31,9 @@ void pp_camera_reset(void)
         for (i = 0; i < (s16)pp_ld_u16(0x80151AD0u); i++)
             {
                 handle = (s32)pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai(0x8012120Cu), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
-                val = (s32)pp_call_i(0x800A7D6Cu, "", "func_800A7D6C", 0);
+                val = (s32)pp_call_i(0x800A7D6Cu, "", "xform_alloc", 0);
                 pp_st_s32(dst, val);
-                (s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)handle), pp_ai((u32)val), pp_ai((u32)-1), pp_ai((u32)(((s16)(1 << (i & 31)) << 8) ^ 3840)));
+                (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)handle), pp_ai((u32)val), pp_ai((u32)-1), pp_ai((u32)(((s16)(1 << (i & 31)) << 8) ^ 3840)));
                 ({ u32 _o = dst; dst += 4u; _o; });
             }
     }

@@ -25,7 +25,7 @@ void pp_music_control(void)
             {
                 if (pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1992 /*Vehicle2056.active*/))
                     {
-                        pp_call_v(0x800B15B4u, "iii", "music_seq_load", 3, pp_ai((u32)i), pp_ai(15), pp_ai(1));
+                        pp_call_v(0x800B15B4u, "iii", "car_model_build", 3, pp_ai((u32)i), pp_ai(15), pp_ai(1));
                         pp_call_v(0x800B0C48u, "i", "audio_frame_update", 1, pp_ai((u32)i));
                     }
             }
@@ -42,7 +42,7 @@ void pp_music_control(void)
                     flags = 1;
                 else
                     flags = 15;
-                created = pp_call_i(0x800A78BCu, "iiiiii", "func_800A78BC", 6, pp_ai(4), pp_ai(0x8011AD90u), pp_ai(pp_ld_u16(0x80161368u + 12 /*Resource16.single*/)), pp_ai(0x8011AD8Cu), pp_ai((u16)(flags | 33280)), pp_ai(1));
+                created = pp_call_i(0x800A78BCu, "iiiiii", "prim_alloc", 6, pp_ai(4), pp_ai(0x8011AD90u), pp_ai(pp_ld_u16(0x80161368u + 12 /*Resource16.single*/)), pp_ai(0x8011AD8Cu), pp_ai((u16)(flags | 33280)), pp_ai(1));
                 pp_st_s16(model + 512 /*Model952.main*/ + 6 /*Record24.handle*/, (s16)((s32)(created - 0x8015B268u) / 88));
                 if (pp_ld_s16(0x8014A108u) < 2 || pp_ld_u8(0x80153E88u + (u32)i * 8u + 7 /*Config8.mode*/) != 6)
                     continue;
@@ -71,9 +71,9 @@ void pp_music_control(void)
                         pp_st_s16(peer + 8 /*Record24.owner*/, i);
                         pp_st_s16(peer + 4 /*Record24.target*/, (s16)j);
                         if (pp_ld_s32(0x8014A110u) == 6)
-                            created = pp_call_i(0x800A78BCu, "iiiiii", "func_800A78BC", 6, pp_ai(4), pp_ai(0x8011AD90u), pp_ai(pp_ld_u16(0x80161368u + 14 /*Resource16.peer*/)), pp_ai(_fp + 0), pp_ai((u16)((1 << j) | 12800)), pp_ai(1));
+                            created = pp_call_i(0x800A78BCu, "iiiiii", "prim_alloc", 6, pp_ai(4), pp_ai(0x8011AD90u), pp_ai(pp_ld_u16(0x80161368u + 14 /*Resource16.peer*/)), pp_ai(_fp + 0), pp_ai((u16)((1 << j) | 12800)), pp_ai(1));
                         else
-                            created = pp_call_i(0x800A78BCu, "iiiiii", "func_800A78BC", 6, pp_ai(4), pp_ai(0x8011AD90u), pp_ai(pp_ld_u16(0x80161368u + 14 /*Resource16.peer*/)), pp_ai(_fp + 0), pp_ai((u16)((1 << j) | 4608)), pp_ai(1));
+                            created = pp_call_i(0x800A78BCu, "iiiiii", "prim_alloc", 6, pp_ai(4), pp_ai(0x8011AD90u), pp_ai(pp_ld_u16(0x80161368u + 14 /*Resource16.peer*/)), pp_ai(_fp + 0), pp_ai((u16)((1 << j) | 4608)), pp_ai(1));
                         pp_st_u16(created + 6 /*Record88.state*/, 1);
                         pp_st_s16(peer + 6 /*Record24.handle*/, (s16)((s32)(created - 0x8015B268u) / 88));
                         ({ u32 _o = peer; peer += 24u; _o; });

@@ -87,10 +87,10 @@
   ],
   "mutants": 12
  },
- "camera_victory": {
+ "wheel_pre_pass": {
   "baseline": "PASS 138/138",
   "executed_lines": 109,
-  "file": "game/physics/camera_victory.c",
+  "file": "game/physics/wheel_pre_pass.c",
   "kill_rate": 0.5,
   "killed": 6,
   "log": [
@@ -109,10 +109,10 @@
   ],
   "mutants": 12
  },
- "car_lod_select": {
+ "pak_system_init": {
   "baseline": "PASS 2/2",
   "executed_lines": 48,
-  "file": "game/save/car_lod_select.c",
+  "file": "game/save/pak_system_init.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -153,10 +153,10 @@
   ],
   "mutants": 12
  },
- "checkpoint_hit": {
+ "hud_elapsed_bg_anim": {
   "baseline": "PASS 12/12",
   "executed_lines": 34,
-  "file": "game/hud/checkpoint_hit.c",
+  "file": "game/hud/hud_elapsed_bg_anim.c",
   "kill_rate": 0.667,
   "killed": 8,
   "log": [
@@ -219,10 +219,10 @@
   ],
   "mutants": 12
  },
- "drone_ai_update": {
+ "car_draw_cb": {
   "baseline": "PASS 398/398",
   "executed_lines": 166,
-  "file": "game/render/drone_ai_update.c",
+  "file": "game/render/car_draw_cb.c",
   "kill_rate": 0.667,
   "killed": 8,
   "log": [
@@ -285,10 +285,10 @@
   ],
   "mutants": 12
  },
- "drone_target_update": {
+ "controls_map_apply": {
   "baseline": "PASS 84/84",
   "executed_lines": 24,
-  "file": "game/input/drone_target_update.c",
+  "file": "game/input/controls_map_apply.c",
   "kill_rate": 0.333,
   "killed": 4,
   "log": [
@@ -307,10 +307,10 @@
   ],
   "mutants": 12
  },
- "entity_lod_select": {
+ "dl_relocate": {
   "baseline": "PASS 10/10",
   "executed_lines": 67,
-  "file": "game/render/entity_lod_select.c",
+  "file": "game/render/dl_relocate.c",
   "kill_rate": 0.417,
   "killed": 5,
   "log": [
@@ -417,10 +417,10 @@
   ],
   "mutants": 12
  },
- "func_800C3AD0": {
+ "trk_poly_test": {
   "baseline": "PASS 624/624",
   "executed_lines": 88,
-  "file": "game/track/func_800C3AD0.c",
+  "file": "game/track/trk_poly_test.c",
   "kill_rate": 0.75,
   "killed": 9,
   "log": [
@@ -439,10 +439,10 @@
   ],
   "mutants": 12
  },
- "func_800C4F68": {
+ "car_place_on_path": {
   "baseline": "PASS 82/82",
   "executed_lines": 72,
-  "file": "game/cars/func_800C4F68.c",
+  "file": "game/cars/car_place_on_path.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -461,10 +461,10 @@
   ],
   "mutants": 12
  },
- "func_800CF06C": {
+ "road": {
   "baseline": "PASS 138/138",
   "executed_lines": 37,
-  "file": "game/physics/func_800CF06C.c",
+  "file": "game/physics/road.c",
   "kill_rate": 0.917,
   "killed": 11,
   "log": [
@@ -483,10 +483,10 @@
   ],
   "mutants": 12
  },
- "func_800D8078": {
+ "ctrl_map_entry_valid": {
   "baseline": "PASS 96/96",
   "executed_lines": 11,
-  "file": "game/input/func_800D8078.c",
+  "file": "game/input/ctrl_map_entry_valid.c",
   "kill_rate": 0.333,
   "killed": 4,
   "log": [
@@ -505,10 +505,10 @@
   ],
   "mutants": 12
  },
- "func_800E0050": {
+ "car_engine_sound_update": {
   "baseline": "PASS 45/45",
   "executed_lines": 98,
-  "file": "game/audio/func_800E0050.c",
+  "file": "game/audio/car_engine_sound_update.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -527,10 +527,10 @@
   ],
   "mutants": 12
  },
- "func_800E05F0": {
+ "car_sound_update": {
   "baseline": "PASS 118/118",
   "executed_lines": 70,
-  "file": "game/audio/func_800E05F0.c",
+  "file": "game/audio/car_sound_update.c",
   "kill_rate": 0.417,
   "killed": 5,
   "log": [
@@ -549,10 +549,10 @@
   ],
   "mutants": 12
  },
- "func_800E398C": {
+ "ai_steer_target": {
   "baseline": "PASS 41/41",
   "executed_lines": 167,
-  "file": "game/ai/func_800E398C.c",
+  "file": "game/ai/ai_steer_target_generated.c",
   "kill_rate": 0.833,
   "killed": 10,
   "log": [
@@ -571,10 +571,10 @@
   ],
   "mutants": 12
  },
- "func_800E4300": {
+ "ai_path_nearest": {
   "baseline": "PASS 4/4",
   "executed_lines": 65,
-  "file": "game/ai/func_800E4300.c",
+  "file": "game/ai/ai_path_nearest_generated.c",
   "kill_rate": 0.25,
   "killed": 3,
   "log": [
@@ -593,10 +593,10 @@
   ],
   "mutants": 12
  },
- "func_800E451C": {
+ "ai_path_search": {
   "baseline": "PASS 54/54",
   "executed_lines": 49,
-  "file": "game/ai/func_800E451C.c",
+  "file": "game/ai/ai_path_search_generated.c",
   "kill_rate": 0.75,
   "killed": 9,
   "log": [
@@ -615,10 +615,10 @@
   ],
   "mutants": 12
  },
- "func_800E4B58": {
+ "ai_drive": {
   "baseline": "PASS 41/41",
   "executed_lines": 187,
-  "file": "game/ai/func_800E4B58.c",
+  "file": "game/ai/ai_drive_generated.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -637,10 +637,10 @@
   ],
   "mutants": 12
  },
- "func_800E543C": {
+ "race_car_reset": {
   "baseline": "PASS 18/18",
   "executed_lines": 42,
-  "file": "game/race/func_800E543C.c",
+  "file": "game/race/race_car_reset.c",
   "kill_rate": 0.417,
   "killed": 5,
   "log": [
@@ -659,10 +659,10 @@
   ],
   "mutants": 12
  },
- "func_800E56F8": {
+ "update_model": {
   "baseline": "PASS 70/70",
   "executed_lines": 118,
-  "file": "game/cars/func_800E56F8.c",
+  "file": "game/cars/update_model.c",
   "kill_rate": 0.417,
   "killed": 5,
   "log": [
@@ -681,10 +681,10 @@
   ],
   "mutants": 12
  },
- "func_800EC190": {
+ "attract_slots_setup": {
   "baseline": "PASS 5/5",
   "executed_lines": 30,
-  "file": "game/frontend/func_800EC190.c",
+  "file": "game/frontend/attract_slots_setup.c",
   "kill_rate": 0.667,
   "killed": 8,
   "log": [
@@ -813,10 +813,10 @@
   ],
   "mutants": 12
  },
- "physics_sym": {
+ "video_options_screen": {
   "baseline": "PASS 28/28",
   "executed_lines": 52,
-  "file": "game/render/physics_sym.c",
+  "file": "game/render/video_options_screen.c",
   "kill_rate": 0.083,
   "killed": 1,
   "log": [
@@ -869,10 +869,10 @@
   ],
   "mutants": 2
  },
- "render_viewport_init": {
+ "race_frame_update": {
   "baseline": "PASS 28/28",
   "executed_lines": 70,
-  "file": "game/race/render_viewport_init.c",
+  "file": "game/race/race_frame_update.c",
   "kill_rate": 0.167,
   "killed": 2,
   "log": [
@@ -891,10 +891,10 @@
   ],
   "mutants": 12
  },
- "suspension_setup": {
+ "lang_res_swap": {
   "baseline": "PASS 2/2",
   "executed_lines": 26,
-  "file": "game/save/suspension_setup.c",
+  "file": "game/save/lang_res_swap.c",
   "kill_rate": 0.333,
   "killed": 4,
   "log": [
@@ -913,10 +913,10 @@
   ],
   "mutants": 12
  },
- "tire_compound_set": {
+ "race_load_slots_reset": {
   "baseline": "PASS 16/16",
   "executed_lines": 35,
-  "file": "game/race/tire_compound_set.c",
+  "file": "game/race/race_load_slots_reset.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -935,10 +935,10 @@
   ],
   "mutants": 12
  },
- "track_collision_setup": {
+ "pak_port_flush": {
   "baseline": "PASS 2/2",
   "executed_lines": 16,
-  "file": "game/save/track_collision_setup.c",
+  "file": "game/save/pak_port_flush.c",
   "kill_rate": 0.2,
   "killed": 2,
   "log": [
@@ -955,10 +955,10 @@
   ],
   "mutants": 10
  },
- "track_texture_load": {
+ "results_flow_update": {
   "baseline": "PASS 30/30",
   "executed_lines": 87,
-  "file": "game/frontend/track_texture_load.c",
+  "file": "game/frontend/results_flow_update.c",
   "kill_rate": 0.833,
   "killed": 10,
   "log": [
@@ -999,10 +999,10 @@
   ],
   "mutants": 12
  },
- "wheel_setup_initial": {
+ "res_release_by_owner": {
   "baseline": "PASS 4/4",
   "executed_lines": 18,
-  "file": "game/memory/wheel_setup_initial.c",
+  "file": "game/memory/res_release_by_owner.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [

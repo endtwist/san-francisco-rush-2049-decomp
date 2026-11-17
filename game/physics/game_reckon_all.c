@@ -1,0 +1,48 @@
+/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
+ *   function : battle_mode_setup
+ *   ROM addr : 0x800D4EF4   size: 348 bytes   image: game (0x80086A50)
+ *   subsystem: battle
+ *   source   : SFRush2049-decomp/src/blob/battle_mode_setup.c (byte-matched; lock src/blob/battle_mode_setup.c)
+ *   generator: port.py 1.4 (26da2ad89b)
+ * Hand fixes go in game/physics/game_reckon_all.c (see docs/058). */
+#include "pp_rt.h"
+
+void pp_game_reckon_all(f32 time);
+
+/* battle_mode_setup @ 0x800D4EF4: mechanically ported by port.py */
+void pp_game_reckon_all(f32 time)
+{
+    PP_FRAME(_fp, 16);
+    {
+        u32 m;
+        s32 i;
+        f32 deltime;
+        for (i = 0; i < 6; i++)
+            {
+                m = 0x8014A250u + (u32)i * 2056u;
+                if (pp_ld_s16(m + 1992 /*MODELDAT.in_game*/) && pp_ld_s8(0x80152818u + (u32)i * 952u + 857 /*CAR_DATA.state*/) < 2)
+                    {
+                        deltime = (time - pp_ld_f32(m + 1812 /*MODELDAT.lasttime*/)) * pp_ld_f32(m + 2036 /*MODELDAT.time_fudge*/);
+                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(m + 544 /*MODELDAT.RWV*/ + 0 * 4u) * deltime);
+                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(m + 544 /*MODELDAT.RWV*/ + 1 * 4u) * deltime);
+                        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(m + 544 /*MODELDAT.RWV*/ + 2 * 4u) * deltime);
+                        pp_st_f32(m + 1940 /*MODELDAT.reckonRWR*/ + 0 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 0 * 4u));
+                        pp_st_f32(m + 1940 /*MODELDAT.reckonRWR*/ + 1 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 1 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u));
+                        pp_st_f32(m + 1940 /*MODELDAT.reckonRWR*/ + 2 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 2 * 4u) + pp_ld_f32(_fp + 0 + 2 * 4u));
+                        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(m + 748 /*MODELDAT.UV*/), pp_ai(m + 1952 /*MODELDAT.reckonUV*/));
+                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 0 * 4u) * deltime);
+                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 1 * 4u) * deltime);
+                        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 2 * 4u) * deltime);
+                        pp_call_v(0x800D03DCu, "ii", "rotateuv", 2, pp_ai(_fp + 0), pp_ai(m + 1952 /*MODELDAT.reckonUV*/));
+                    }
+            }
+    }
+}
+
+PPRet pp_thunk_game_reckon_all(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_game_reckon_all(a[0].v.f);
+    return r;
+}
+const PPPortInfo pp_info_game_reckon_all = { "game_reckon_all", 0x800D4EF4u, "f", 'v', 32, pp_thunk_game_reckon_all, 'g' };

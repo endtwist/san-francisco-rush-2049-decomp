@@ -14,7 +14,7 @@
 # (docs/072 sec. 5: 0x80394DD8 players_draw, 0x800D91A0, 0x803A9EEC / 0x803A6B50 indirect, 0x8038E5DC,
 # 0x8010F218 VIDEO draw callback), so nothing is added here. Not a stub, recorded for the owner:
 # `attract` DIES at field 601 (state 4 -> 8) inside the wave-2 ui port playgame_state_change 0x800CA3B4,
-# right after func_80095EF4 returned (pp_fault bad address 0x0000000C = a NULL record + 12); states of
+# right after heap_block_find returned (pp_fault bad address 0x0000000C = a NULL record + 12); states of
 # fields 598/600 archived in dumps/ported/boot/attract_f00598/600.bin.gz for the ROM-vs-C diagnosis.
 #
 # Status (frontend batch 8, docs/072 sec. 6): still none reached, also not by the discovery runs
@@ -39,6 +39,6 @@
 # to 0x40000000 at field 210 and waits for START.
 0x800A5D34 audio audio_threads_init (creates the two MusyX threads)
 0x800992AC audio music_thread_main (scheduler client, MusyX frame)
-0x80020598 audio MusyX start-up callee of 0x800A5D34 (func_80020598(0x8011EAAC))
-0x80010840 audio MusyX start-up callee of 0x800A5D34 (func_80010840(0x5622 = 22050 Hz, ..): synth init)
-0x8001536C audio MusyX start-up callee of 0x800A5D34 (func_8001536C: sound-group registration for the 4 ids at 0x8011F0A2)
+0x80020598 audio MusyX start-up callee of 0x800A5D34 (snd_set_hooks(0x8011EAAC))
+0x80010840 audio MusyX start-up callee of 0x800A5D34 (sndInit(0x5622 = 22050 Hz, ..): synth init)
+0x8001536C audio MusyX start-up callee of 0x800A5D34 (sndPushGroup: sound-group registration for the 4 ids at 0x8011F0A2)

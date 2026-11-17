@@ -18,14 +18,14 @@ all: $(BUILD)/librender.a $(BUILD)/rdl_dump
 
 # rdl_replay (docs/065 sec. 15): emission-time identity from the decompiled
 # scene draw driver. Links the PRODUCTION ported library (gamecore/ported,
-# read-only, built into $(GC_BUILD_DIR)/ported) + func_8009F058 from
+# read-only, built into $(GC_BUILD_DIR)/ported) + render_view from
 # gamecore/wave2/loop (read-only) + the track lane's scenery-mask hand port.
 PORTED  := $(ROOT)/game/runtime
 PBUILD  := $(GC_BUILD_DIR)/ported
 PLIB    := $(PBUILD)/libgamecore_ported.a
 PHOST   := $(addprefix $(PBUILD)/host/,core/core.o core/os_shim.o physics/helpers.o physics/pa_flag_reset.o physics/pa_input_smooth.o physics/pa_pre_sub.o physics/physics_host.o)
 PP_CFLAGS := -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$(PORTED) -I$(ROOT)/game/core -I$(ROOT)/game
-W2_F058 := $(ROOT)/game/render/func_8009F058.c
+W2_F058 := $(ROOT)/game/render/render_view.c
 
 replay: $(BUILD)/rdl_replay
 

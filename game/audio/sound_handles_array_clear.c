@@ -27,7 +27,7 @@ void pp_sound_handles_array_clear(u32 arg0)
                                 temp_a0 = pp_ld_s32(var_s0 + 12 * 1u);
                                 if (temp_a0 != 0)
                                     {
-                                        pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)temp_a0));
+                                        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)temp_a0));
                                         pp_st_s32(var_s0 + 12 * 1u, 0);
                                     }
                                 var_s1 = var_s1 + 4;

@@ -1,4 +1,4 @@
-# explore: track select savestate -> A (track) -> A (car) -> race load + countdown
+# explore: track select savestate -> A (track) -> A (car) -> race load + race_state_update
 5 load /tmp/m64-cov1/states/tracksel.st
 40 shot s0
 60 btn 80

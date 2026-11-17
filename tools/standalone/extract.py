@@ -34,7 +34,7 @@ GAME_ROM = 0xB0CB10                                # main 0x80002238: inflate_ro
 
 # Section maps. Sources: splat.us.yaml (boot code ends at ROM 0x283D0 = 0x800277D0),
 # the GSM asm islands (disassembly; docs/034, game/audio/musyx/func_8002*.c),
-# the OSTask fields the game writes (ucode addresses: musyx func_80011910, gfx task
+# the OSTask fields the game writes (ucode addresses: musyx hw_task_submit, gfx task
 # builder), tools/census/build_rom_map.py; game image: main 0x80002238 invalidates
 # I-cache 0x80086A50..0x8010FD80 and D-cache 0x8010FD80..0x801249F0, then bzero
 # 0x801249F0..0x8017A640; overlays: SFRush2049-decomp asm/us/ovl_{a,b}/extents.json
@@ -55,8 +55,8 @@ BOOT = [
     (0x80028CC0, 0x8002A050, 'ucode', 'f3dex2_text', 'gfx OSTask.ucode, F3DEX2.NoN.fifo 2.08'),
     (0x8002A050, 0x8002AF80, 'ucode', 'audio_ucode_text', 'audio OSTask.ucode (N64 RSP mixer)'),
     (0x8002AF80, 0x8002C5E0, 'data', 'boot_data_1', 'boot .data/.rodata: overlay ROM pointers 0x8002B020/24, deflate tables, libc strings'),
-    (0x8002C5E0, 0x8002C5FC, 'text', 'func_8002C5E0', 'func_8002C5E0: D-cache walk (7 instructions) inside the boot data block; jal-ed from 6 sites, C port game/libultra/func_8002C5E0.c; not shipped (docs/077 sec. 11)'),
-    (0x8002C5FC, 0x8002DDF0, 'data', 'boot_data_1b', 'boot .data/.rodata after func_8002C5E0'),
+    (0x8002C5E0, 0x8002C5FC, 'text', 'dcache_create_dirty_range', 'dcache_create_dirty_range: D-cache walk (7 instructions) inside the boot data block; jal-ed from 6 sites, C port game/libultra/dcache_create_dirty_range.c; not shipped (docs/077 sec. 11)'),
+    (0x8002C5FC, 0x8002DDF0, 'data', 'boot_data_1b', 'boot .data/.rodata after dcache_create_dirty_range'),
     (0x8002DDF0, 0x8002E210, 'ucode', 'f3dex2_data', 'gfx OSTask.ucode_data (RSP DMEM image)'),
     (0x8002E210, 0x8002E440, 'ucode', 'audio_ucode_data', 'audio OSTask.ucode_data (RSP DMEM image)'),
     (0x8002E440, 0x8002E8E0, 'data', 'boot_data_2', 'build stamp, default DLs, resource size table 0x8002E580, language byte 0x8002E860'),

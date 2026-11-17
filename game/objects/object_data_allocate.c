@@ -7,11 +7,11 @@
  * Hand fixes go in game/objects/object_data_allocate.c (see docs/058). */
 #include "pp_rt.h"
 
-static u32 pp_format_string_parse(u32 data, u32 size);
+static u32 pp_pak_block_checksum(u32 data, u32 size);
 void pp_object_data_allocate(u32 handle);
 
 static /* format_string_parse @ 0x800B466C: mechanically ported by port.py */
-u32 pp_format_string_parse(u32 data, u32 size)
+u32 pp_pak_block_checksum(u32 data, u32 size)
 {
     {
         u32 cursor = data;
@@ -62,8 +62,8 @@ void pp_object_data_allocate(u32 handle)
 {
     {
         u32 record = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + 1780 * 1u;
-        pp_st_u32(record, pp_format_string_parse(record + 4 * 1u, 72));
-        pp_call_v(0x800A2504u, "iii", "slot_state_lookup", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(record), pp_ai(76));
+        pp_st_u32(record, pp_pak_block_checksum(record + 4 * 1u, 72));
+        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/)), pp_ai(record), pp_ai(76));
     }
 }
 

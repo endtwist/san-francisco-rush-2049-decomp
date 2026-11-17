@@ -36,16 +36,16 @@
 /* ---- hook forwarders (race_hooks -> pp_call) ---------------------------- */
 static void fwd_sfx_play(s32 id, s32 slot, s32 a2, s32 a3)
 {
-    pp_call_i(0x80092360u, "iiii", "entity_flags_apply", 4, pp_ai((u32)id), pp_ai((u32)slot), pp_ai((u32)a2), pp_ai((u32)a3));
+    pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai((u32)id), pp_ai((u32)slot), pp_ai((u32)a2), pp_ai((u32)a3));
 }
 static void fwd_hud_message(s32 a0, f32 a1, s32 a2, s32 a3, s32 s10, s32 s14, s32 s18)
 {
-    pp_call_i(0x800D197Cu, "ifiiiii", "car_stats_display", 7, pp_ai((u32)a0), pp_af(a1), pp_ai((u32)a2),
+    pp_call_i(0x800D197Cu, "ifiiiii", "event_post", 7, pp_ai((u32)a0), pp_af(a1), pp_ai((u32)a2),
               pp_ai((u32)a3), pp_ai((u32)s10), pp_ai((u32)s14), pp_ai((u32)s18));
 }
 static void fwd_format_time(f32 t, u32 dst, s32 mode)
 {
-    pp_call_i(0x800D2128u, "fii", "func_800D2128", 3, pp_af(t), pp_ai(dst), pp_ai((u32)mode));
+    pp_call_i(0x800D2128u, "fii", "time_to_digits", 3, pp_af(t), pp_ai(dst), pp_ai((u32)mode));
 }
 static f32 fwd_music_get(void) { return pp_call_f(0x80001578u, "", "music_get", 0); }
 static void fwd_music_set(f32 v) { pp_call_v(0x8000153Cu, "f", "music_set", 1, pp_af(v)); }
@@ -115,15 +115,15 @@ H("race_distance_update", 0x800ECC18u, "", 'v', hand_race_distance_update)
 H("race_road_length", 0x800BA00Cu, "ii", 'f', hand_race_road_length)
 H("race_road_next", 0x800B9F60u, "iiii", 'v', hand_race_road_next)
 H("race_car_tracked", 0x800CF604u, "i", 'i', hand_race_car_tracked)
-H("race_vec_normalize", 0x80098A54u, "i", 'f', hand_race_vec_normalize)
+H("vec3_normalize_safe", 0x80098A54u, "i", 'f', hand_race_vec_normalize)
 H("race_car_snapshot", 0x800D4D84u, "ii", 'v', hand_race_car_snapshot)
 H("race_record_init", 0x800EC270u, "ii", 'v', hand_race_record_init)
-H("race_vec_mag", 0x8008B3C8u, "i", 'f', hand_race_vec_mag)
+H("vec3_length", 0x8008B3C8u, "i", 'f', hand_race_vec_mag)
 H("race_sim_step", 0x800E6AF8u, "", 'v', hand_race_sim_step)
 
 static const PPPortInfo *const pp_hand_builtin[] = {
     /* race_rank_update (0x800D1AB0) DEMOTED by the merge (docs/071 sec. 1): the
-     * generated func_800D1AB0 (ROM arrays pinned at their stack offsets) agrees
+     * generated race_rank_update (ROM arrays pinned at their stack offsets) agrees
      * with the ROM on all 92 oracle lines; the hand port diverged on 20 (the
      * STACKOOB perturbations: n > 8 overruns its host arrays list[8]/dist[8],
      * which crashed the -x cross-check once callees ran at the ROM's sp).

@@ -5,9 +5,9 @@
  *              (3 and 35 bytes). Written from the disassembly.
  *   what     : (handle a0, f32 value passed in a1 as raw bits — o32 int,float). Looks up the
  *              24-byte record (handle & 0xFF) in the table at *0x80144C48; if its id matches,
- *              asks func_800956BC for a live voice: found -> voice->+0x14 = value; else takes
+ *              asks voice_req_find for a live voice: found -> voice->+0x14 = value; else takes
  *              the free node at list 0x80146138 (+0xC), clears byte 9, unlinks it
- *              (func_8009211C), fills it (state 3, -2.0f at +0x10/+0x18/+0x1C, value at
+ *              (list_remove), fills it (state 3, -2.0f at +0x10/+0x18/+0x1C, value at
  *              +0x14, record pointer at +0xC) and starts it with audio_fade_control (IPA s4).
  */
 #include "pp_rt.h"
@@ -22,14 +22,14 @@ void pp_audio_stream_control(s32 handle, u32 value_bits)
     rec = pp_ld_u32(0x80144C48u) + idx;
     if (pp_ld_s32(rec + 8) != handle)
         return;
-    v = pp_call_i(0x800956BCu, "i", "func_800956BC", 1, pp_ai(rec));
+    v = pp_call_i(0x800956BCu, "i", "voice_req_find", 1, pp_ai(rec));
     if (v != 0) {
         pp_st_u32(v + 0x14, value_bits);
         return;
     }
     node = pp_ld_u32(0x80146138u + 0xC);
     pp_st_u8(node + 9, 0);
-    pp_call_i(0x8009211Cu, "ii", "func_8009211C", 2, pp_ai(0x80146138u), pp_ai(node));
+    pp_call_i(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146138u), pp_ai(node));
     pp_st_u8(node + 8, 3);
     pp_st_u32(node + 0x10, 0xC0000000u);                       /* -2.0f */
     pp_st_u32(node + 0xC, idx + pp_ld_u32(0x80144C48u));

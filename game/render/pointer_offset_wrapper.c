@@ -12,7 +12,7 @@ s32 pp_pointer_offset_wrapper(s32 arg0, s32 arg1);
 s32 pp_pointer_offset_wrapper(s32 arg0, s32 arg1)
 {
     {
-        return (s32)pp_call_i(0x8008AD04u, "ii", "func_8008AD04", 2, pp_ai((u32)(arg0 + 4)), pp_ai((u32)(arg1 + 4)));
+        return (s32)pp_call_i(0x8008AD04u, "ii", "strcmp", 2, pp_ai((u32)(arg0 + 4)), pp_ai((u32)(arg1 + 4)));
     }
 }
 

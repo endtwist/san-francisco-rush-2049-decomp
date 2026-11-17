@@ -19,7 +19,7 @@ void pp_func_8010E694(u32 arg0, s16 arg1)
         s32 reserved;
         if (arg1 == 0)
             {
-                pp_call_v(0x8009079Cu, "ii", "entity_transform_apply", 2, pp_ai(arg0), pp_ai(1));
+                pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(arg0), pp_ai(1));
                 return;
             }
         if (pp_ld_s32(0x801170FCu) == 0)
@@ -29,7 +29,7 @@ void pp_func_8010E694(u32 arg0, s16 arg1)
                 pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(temp_v0 + 0 * 1u) * pp_ld_f32(0x8002EB94u));
                 pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(temp_v0 + 4 * 1u) * pp_ld_f32(0x8002EB94u));
                 pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(temp_v0 + 8 * 1u) * pp_ld_f32(0x8002EB94u));
-                pp_call_v(0x800D03DCu, "ii", "sound_position_set", 2, pp_ai(_fp + 0), pp_ai(temp_v1 + 20 * 1u));
+                pp_call_v(0x800D03DCu, "ii", "rotateuv", 2, pp_ai(_fp + 0), pp_ai(temp_v1 + 20 * 1u));
             }
     }
 }

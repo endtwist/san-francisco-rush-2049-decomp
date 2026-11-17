@@ -36,11 +36,11 @@ void pp_voice_stop_2(u32 a0, u32 a2, u32 t0)
     }
     if (val == pp_ld_s8(p)) return;
     pp_st_s8(p, (s8)val);                               /* delay slot: before the call */
-    u32 v0 = pp_call_i(0x800B466Cu, "iiii", "format_string_parse", 4,
+    u32 v0 = pp_call_i(0x800B466Cu, "iiii", "pak_block_checksum", 4,
                        pp_ai(obj + 0x4C), pp_ai(0x10), pp_ai((u32)val), pp_ai(obj));
     pp_st_u32(obj + 0x48, v0);
     t9 = pp_ld_u32(t0);
-    pp_call_v(0x800A2504u, "iiii", "slot_state_lookup", 4,
+    pp_call_v(0x800A2504u, "iiii", "pak_note_mark_dirty", 4,
               pp_ai(pp_ld_u32(t9 + 8)), pp_ai(obj + 0x48), pp_ai(0x14), pp_ai(obj));
 }
 

@@ -5,7 +5,7 @@
  *
  * 0x800A5BB8 (registry label "tire_compound_set"; it is the resource-slot
  * reset of every state change into a race / the front end): the generated port
- * `game/race/tire_compound_set.c` translates the ROM's
+ * `game/race/race_load_slots_reset.c` translates the ROM's
  * busy-wait on the gfx task count (800A5C14..800A5C30: `lh t6,(v0); beqz;
  * lh t7; bnel t7,zero,self; lh t7`) as an empty C loop. On the N64 the game
  * thread spins there while the scheduler / RSP finish the in-flight task; on the
@@ -55,21 +55,21 @@ void race_load_slots_reset(void)
     pp_st_u32(0x80156BACu, 0);
     pp_st_u32(0x801613B4u, 0);
     pp_st_s16(0x8015B254u, -1);
-    pp_call_v(0x800A5A40u, "", "func_800A5A40", 0);
+    pp_call_v(0x800A5A40u, "", "viewport_fullscreen_set", 0);
     pp_st_f32(0x801613B8u, 1.0f);
     pp_st_s16(0x80140618u, 0);
     pp_st_u32(0x801406B8u, 0x8011EA18u);
-    pp_call_v(0x800A5488u, "", "func_800A5488", 0);
+    pp_call_v(0x800A5488u, "", "hud_obj_pool_init", 0);
     for (s32 i = 0; i < 64; i++) {
         u32 s = 0x80156D38u + (u32)i * 20u;
         if (pp_ld_u32(s + 0xC) != 0 && pp_ld_s8(s + 2) == 0)
-            pp_call_v(0x80096130u, "i", "func_80096130", 1, pp_ai((u32)i));
+            pp_call_v(0x80096130u, "i", "res_slot_release", 1, pp_ai((u32)i));
     }
     pp_st_u8(0x80140BDCu, 0);
     for (s32 i = 0; i < 64; i++)
         if (pp_ld_u32(0x80156D38u + (u32)i * 20u + 0xC) != 0) pp_st_u8(0x80140BDCu, (u8)(i + 1));
-    pp_call_v(0x800A51E0u, "i", "car_damage_visual", 1, pp_ai(0));
-    pp_call_v(0x800A5158u, "", "func_800A5158", 0);
+    pp_call_v(0x800A51E0u, "i", "heap_compact", 1, pp_ai(0));
+    pp_call_v(0x800A5158u, "", "lang_init", 0);
 }
 
 /* ---- 0x800BB9B0 the venue (track / arena) loader --------------------------
@@ -107,10 +107,10 @@ void race_load_slots_reset(void)
 #define VT 0x80143A10u
 static u32 vt_req(s32 id, s32 async)
 {
-    return pp_call_i(0x80097798u, "iiiii", "resource_request", 5, pp_ai((u32)id), pp_ai(0), pp_ai((u32)async), pp_ai(0), pp_ai(0));
+    return pp_call_i(0x80097798u, "iiiii", "res_request", 5, pp_ai((u32)id), pp_ai(0), pp_ai((u32)async), pp_ai(0), pp_ai(0));
 }
 static void vt_req0(s32 id) { vt_req(id, 0); }
-static void slot_touch(u32 s) { pp_call_v(0x80096288u, "iii", "func_80096288", 3, pp_ai(s), pp_ai(0), pp_ai(0)); }
+static void slot_touch(u32 s) { pp_call_v(0x80096288u, "iii", "res_debug_hook", 3, pp_ai(s), pp_ai(0), pp_ai(0)); }
 static s32 slot_loaded(u32 s) { return pp_ld_s8(0x80156D39u + s * 20u); }
 static u32 slot_data(u32 s) { return pp_ld_u32(0x80156D44u + s * 20u); }
 
@@ -134,7 +134,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
         s = pp_ld_u32(VT + 0x10); slot_touch(s);
         u32 base = slot_data(s);
         pp_st_u32(sp + 0x94, base);
-        pp_call_v(0x80096C28u, "ii", "chunk_iter_init", 2, pp_ai(sp + 0x9C), pp_ai(base));
+        pp_call_v(0x80096C28u, "ii", "res_chunks_init", 2, pp_ai(sp + 0x9C), pp_ai(base));
         u32 wh = pp_call_i(0x80096B5Cu, "iii", "chunk_find", 3, pp_ai(sp + 0x9C), pp_ai(0x57484452u), pp_ai(0));   /* 'WHDR' */
         pp_st_u32(0x801497FCu, wh);
         pp_st_u32(0x80149818u, wh + 4);
@@ -210,17 +210,17 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     u32 ent = 0x8011A924u + (u32)pp_ld_s32(sp + 0xA8) * 4u;
     pp_st_s16(0x80149D90u, -1);   /* 800BC0A4: lui 0x8015 + -0x6270 (load10: was 0x80159D90) */
     pp_st_u32(sp + 0x20, ent);
-    pp_call_i(0x800A473Cu, "ii", "func_800A473C", 2, pp_ai(sp + 0x34), pp_ai(pp_ld_u32(ent)));
-    u32 r = pp_call_i(0x80092C58u, "iiiii", "entity_name_copy", 5, pp_ai(sp + 0x30), pp_ai(pp_ld_u32(0x80149818u)),
+    pp_call_i(0x800A473Cu, "ii", "strcpy", 2, pp_ai(sp + 0x34), pp_ai(pp_ld_u32(ent)));
+    u32 r = pp_call_i(0x80092C58u, "iiiii", "bsearch", 5, pp_ai(sp + 0x30), pp_ai(pp_ld_u32(0x80149818u)),
                       pp_ai(pp_ld_u32(pp_ld_u32(0x801497FCu))), pp_ai(0x14), pp_ai(0x8008AD48u));
     pp_st_u32(0x80149B80u, pp_ld_u32(r));
     pp_call_v(0x800AC3D8u, "ii", "differential_output", 2, pp_ai(pp_ld_u32(0x80149B80u)), pp_ai((u32)-1));
-    pp_call_v(0x800AB638u, "", "func_800AB638", 0);
-    pp_call_v(0x800B2BDCu, "", "func_800B2BDC", 0);
+    pp_call_v(0x800AB638u, "", "road_tables_init", 0);
+    pp_call_v(0x800B2BDCu, "", "obj_task_list_init", 0);
     pp_call_v(0x800B338Cu, "", "tire_sound_update", 0);
     u32 nomenu = pp_ld_u32(0x801174B4u) & 0x100u;
     if (nomenu == 0 && pp_ld_u32(sp + 0xB0) == 0) {
-        pp_call_v(0x800BB140u, "i", "audio_interrupt_handler", 1, pp_ai(0));
+        pp_call_v(0x800BB140u, "i", "car_slots_shuffle_load", 1, pp_ai(0));
         nomenu = pp_ld_u32(0x801174B4u) & 0x100u;
     }
     pp_call_v(0x800B2928u, "i", "sfx_position_3d", 1, pp_ai(nomenu == 0));
@@ -309,7 +309,7 @@ void race_load_ghosts(void)
             pp_st_u8(s0 + 7, (u8)pp_ld_s8(0x80152570u));
             rl_memcpy(s0 + 0x16, RL_LW(RL_LW(s4 + 0x48)) + 0x14, 0xD);
             rl_memcpy(s0 + 0x28, RL_LW(RL_LW(s4 + 0x48)) + 0xC, 8);
-            pp_st_u8(s0 + 9, (u8)pp_call_i(0x800CDDE8u, "i", "func_800CDDE8", 1, pp_ai(RL_LW(s4 + 0x48))));
+            pp_st_u8(s0 + 9, (u8)pp_call_i(0x800CDDE8u, "i", "profile_colour_get", 1, pp_ai(RL_LW(s4 + 0x48))));
             u32 prof = RL_LW(RL_LW(RL_LW(RL_LW(s4 + 0x48)) + 0x2C));
             rl_memcpy(s0 + 0xA, prof + pp_ld_u8(s6 + 1) * 16u + 0x744, 0xC);
             pp_st_u8(s0 + 8, pp_ld_u8(s6 + 1));
@@ -319,7 +319,7 @@ void race_load_ghosts(void)
                 f32 f4 = (f32)(f6 + 10.0);
                 s32 t = pp_f2i_s32(f4 * pp_ld_f32(0x8002AFB4u));
                 pp_st_u32(s0 + 0x54, (u32)t);
-                pp_st_u32(s0 + 0x4C, pp_call_i(0x80097470u, "ii", "arena_alloc", 2, pp_ai(0), pp_ai((u32)(t * 3))));
+                pp_st_u32(s0 + 0x4C, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai((u32)(t * 3))));
             }
             pp_st_u32(s0 + 0x50, 0);
             s5++; lst += 4; s1 += 4; s2 += 4; s3 += 0x2C; s4 += 0x4C; s6 += 8;
@@ -332,7 +332,7 @@ void race_load_ghosts(void)
         for (;;) {
             u32 e = RL_LW(RL_LW(sp + 0x7C));
             if (e == 0) break;
-            if (pp_call_i(0x800CBF2Cu, "iii", "func_800CBF2C", 3, pp_ai(e), pp_ai(1), pp_ai(1)) == 0) {
+            if (pp_call_i(0x800CBF2Cu, "iii", "ghost_slot_bind", 3, pp_ai(e), pp_ai(1), pp_ai(1)) == 0) {
                 for (s32 v = s5; v < 3; v++) pp_st_u32(0x80152698u + 4u * (u32)v, RL_LW(0x80152698u + 4u * (u32)v + 4));
             } else {
                 u32 ent = RL_LW(RL_LW(RL_LW(sp + 0x7C)));
@@ -412,7 +412,7 @@ s32 race_load_cmp_name4(u32 a, u32 b)
 /* ---- 0x80096130 resource slot release -------------------------------------
  * Called for every loaded slot by 0x800A5BB8 above and by the state change's
  * pre-process 0x800CA300 (wheel_setup_initial path) on the way into the race.
- * The wave-2 musyx override (game/memory/func_80096130.c)
+ * The wave-2 musyx override (game/memory/res_slot_release.c)
  * has the same empty-C-loop translation of the ROM's gfx-task busy-wait
  * (80096164..80096188), which never ends on the host when a task is in flight
  * (seen on the SELECT TRACK -> 0x40000 transition). ROM order: slot s =

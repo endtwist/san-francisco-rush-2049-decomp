@@ -17,7 +17,7 @@
  * from car+0 and stopped after the speed. .rodata values from the mirror. */
 #include "physics/physai.h"
 
-static f32 mag(u32 v) { return pp_call_f(0x8008B3C8u, "i", "vec3_mag", 1, pp_ai(v)); }
+static f32 mag(u32 v) { return pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(v)); }
 
 void phys_phase_g(u32 car)
 {

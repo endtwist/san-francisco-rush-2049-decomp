@@ -39,15 +39,15 @@ void pp_entity_tick_main(s16 idx, s32 hidden)
         if (hidden)
             {
                 mdl = 0x80139320u + (u32)idx * 64u;
-                pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u)), pp_ai(1), pp_ai(15));
-                pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u)), pp_ai(1), pp_ai(15));
-                pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u)), pp_ai(1), pp_ai(15));
+                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u)), pp_ai(1), pp_ai(15));
+                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u)), pp_ai(1), pp_ai(15));
+                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u)), pp_ai(1), pp_ai(15));
                 return;
             }
         mdl = 0x80139320u + (u32)idx * 64u;
-        pp_call_v(0x8008B0D8u, "iii", "model_transform_setup", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u)), pp_ai(0), pp_ai(15));
-        pp_call_v(0x8008B0D8u, "iii", "model_transform_setup", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u)), pp_ai(0), pp_ai(15));
-        pp_call_v(0x8008B0D8u, "iii", "model_transform_setup", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u)), pp_ai(0), pp_ai(15));
+        pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u)), pp_ai(0), pp_ai(15));
+        pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u)), pp_ai(0), pp_ai(15));
+        pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u)), pp_ai(0), pp_ai(15));
         if (pp_ld_s32(0x8014A110u) == 2 && idx > 0)
             {
                 pp_st_u8(_fp + 0 + 0 /*.b*/ + 3 * 1u, 128);
@@ -155,7 +155,7 @@ void pp_entity_tick_main(s16 idx, s32 hidden)
         ({ u32 _t9 = pp_ld_u32(_fp + 16 + 1 * 4u) + 0 /*Node.m*/ + 8 * 4u; pp_st_f32(_t9, pp_ld_f32(_t9) * pp_ld_f32(car + 884 /*Car.scale*/ + 1 * 4u)); });
         if (big)
             {
-                pp_call_v(0x8008B32Cu, "iif", "func_8008B32C", 3, pp_ai(pp_ld_u32(_fp + 16 + 2 * 4u)), pp_ai(pp_ld_u32(_fp + 16 + 2 * 4u)), pp_af(pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u)));
+                pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(pp_ld_u32(_fp + 16 + 2 * 4u)), pp_ai(pp_ld_u32(_fp + 16 + 2 * 4u)), pp_af(pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u)));
             }
         else
             {

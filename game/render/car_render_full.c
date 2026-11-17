@@ -21,7 +21,7 @@ s32 pp_car_render_full(s32 count)
                     {
                         width = pp_ld_s32(0x8002AFC0u + 0 /*Dimension32.value*/);
                         height = pp_ld_s32(0x8002AFC4u + 0 /*Dimension32.value*/);
-                        pp_call_v(0x800A5908u, "iiiffffff", "arb_rate_set", 9, pp_ai(0), pp_ai(0x8011EA30u), pp_ai(0x80149870u), pp_af(pp_ld_f32(0x80154188u)), pp_af(0.0f), pp_af((f32)width), pp_af((f32)height), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)pp_div_s32(height, 2)));
+                        pp_call_v(0x800A5908u, "iiiffffff", "view_setup", 9, pp_ai(0), pp_ai(0x8011EA30u), pp_ai(0x80149870u), pp_af(pp_ld_f32(0x80154188u)), pp_af(0.0f), pp_af((f32)width), pp_af((f32)height), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)pp_div_s32(height, 2)));
                         pp_st_s16(0x80149870u + 0 /*Rectangle8.left*/, 0);
                         pp_st_s16(0x80149870u + 2 /*Rectangle8.top*/, 0);
                         pp_st_u32(0x8017A510u + 0 * 72u + 0 /*Descriptor72.first*/, 0x8011EA30u);
@@ -35,7 +35,7 @@ s32 pp_car_render_full(s32 count)
                         {
                             width = pp_ld_s32(0x8002AFC0u + 0 /*Dimension32.value*/);
                             height = pp_ld_s32(0x8002AFC4u + 0 /*Dimension32.value*/);
-                            pp_call_v(0x800A5908u, "iiiffffff", "arb_rate_set", 9, pp_ai(0), pp_ai(0x8011EA40u), pp_ai(0x80149B00u), pp_af((pp_ld_f32(0x80154188u) * 127.0f) / 9.0e1f), pp_af(0.0f), pp_af((f32)width), pp_af((f32)pp_div_s32(height, 2)), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)pp_div_s32(height, 4)));
+                            pp_call_v(0x800A5908u, "iiiffffff", "view_setup", 9, pp_ai(0), pp_ai(0x8011EA40u), pp_ai(0x80149B00u), pp_af((pp_ld_f32(0x80154188u) * 127.0f) / 9.0e1f), pp_af(0.0f), pp_af((f32)width), pp_af((f32)pp_div_s32(height, 2)), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)pp_div_s32(height, 4)));
                             height = pp_ld_s32(0x8002AFC4u + 0 /*Dimension32.value*/);
                             width = pp_ld_s32(0x8002AFC0u + 0 /*Dimension32.value*/);
                             pp_st_s16(0x80149B00u + 6 /*Rectangle8.bottom*/, (s16)(pp_div_s32(height, 2) - 1));
@@ -44,7 +44,7 @@ s32 pp_car_render_full(s32 count)
                             pp_st_s16(0x80149B00u + 2 /*Rectangle8.top*/, 0);
                             pp_st_u32(0x8017A510u + 0 * 72u + 0 /*Descriptor72.first*/, 0x8011EA40u);
                             pp_st_u32(0x8017A510u + 0 * 72u + 4 /*Descriptor72.bounds*/, 0x80149B00u);
-                            pp_call_v(0x800A5908u, "iiiffffff", "arb_rate_set", 9, pp_ai(1), pp_ai(0x8011EA50u), pp_ai(0x80149B20u), pp_af((pp_ld_f32(0x80154188u) * 127.0f) / 9.0e1f), pp_af(0.0f), pp_af((f32)width), pp_af((f32)pp_div_s32(height, 2)), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)pp_div_s32(height * 3, 4)));
+                            pp_call_v(0x800A5908u, "iiiffffff", "view_setup", 9, pp_ai(1), pp_ai(0x8011EA50u), pp_ai(0x80149B20u), pp_af((pp_ld_f32(0x80154188u) * 127.0f) / 9.0e1f), pp_af(0.0f), pp_af((f32)width), pp_af((f32)pp_div_s32(height, 2)), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)pp_div_s32(height * 3, 4)));
                             height = pp_ld_s32(0x8002AFC4u + 0 /*Dimension32.value*/);
                             pp_st_s16(0x80149B20u + 2 /*Rectangle8.top*/, (s16)(pp_div_s32(height, 2) + 1));
                             pp_st_s16(0x80149B20u + 0 /*Rectangle8.left*/, 0);
@@ -59,7 +59,7 @@ s32 pp_car_render_full(s32 count)
                             {
                                 width = pp_ld_s32(0x8002AFC0u + 0 /*Dimension32.value*/);
                                 height = pp_ld_s32(0x8002AFC4u + 0 /*Dimension32.value*/);
-                                pp_call_v(0x800A5908u, "iiiffffff", "arb_rate_set", 9, pp_ai(0), pp_ai(0x8011EA60u), pp_ai(0x80149B40u), pp_af(pp_ld_f32(0x80154188u) * pp_ld_f32(0x80123BDCu)), pp_af(0.0f), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)pp_div_s32(height, 2)), pp_af((f32)(pp_div_s32(width, 4) + 1)), pp_af((f32)(pp_div_s32(height, 4) + 1)));
+                                pp_call_v(0x800A5908u, "iiiffffff", "view_setup", 9, pp_ai(0), pp_ai(0x8011EA60u), pp_ai(0x80149B40u), pp_af(pp_ld_f32(0x80154188u) * pp_ld_f32(0x80123BDCu)), pp_af(0.0f), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)pp_div_s32(height, 2)), pp_af((f32)(pp_div_s32(width, 4) + 1)), pp_af((f32)(pp_div_s32(height, 4) + 1)));
                                 width = pp_ld_s32(0x8002AFC0u + 0 /*Dimension32.value*/);
                                 height = pp_ld_s32(0x8002AFC4u + 0 /*Dimension32.value*/);
                                 pp_st_s16(0x80149B40u + 6 /*Rectangle8.bottom*/, (s16)(pp_div_s32(height, 2) - 1));
@@ -68,7 +68,7 @@ s32 pp_car_render_full(s32 count)
                                 pp_st_s16(0x80149B40u + 2 /*Rectangle8.top*/, 0);
                                 pp_st_u32(0x8017A510u + 0 * 72u + 0 /*Descriptor72.first*/, 0x8011EA60u);
                                 pp_st_u32(0x8017A510u + 0 * 72u + 4 /*Descriptor72.bounds*/, 0x80149B40u);
-                                pp_call_v(0x800A5908u, "iiiffffff", "arb_rate_set", 9, pp_ai(1), pp_ai(0x8011EA70u), pp_ai(0x80149B58u), pp_af(pp_ld_f32(0x80154188u) * pp_ld_f32(0x80123BE0u)), pp_af(0.0f), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)pp_div_s32(height, 2)), pp_af((f32)(pp_div_s32(width * 3, 4) - 2)), pp_af((f32)(pp_div_s32(height, 4) + 1)));
+                                pp_call_v(0x800A5908u, "iiiffffff", "view_setup", 9, pp_ai(1), pp_ai(0x8011EA70u), pp_ai(0x80149B58u), pp_af(pp_ld_f32(0x80154188u) * pp_ld_f32(0x80123BE0u)), pp_af(0.0f), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)pp_div_s32(height, 2)), pp_af((f32)(pp_div_s32(width * 3, 4) - 2)), pp_af((f32)(pp_div_s32(height, 4) + 1)));
                                 width = pp_ld_s32(0x8002AFC0u + 0 /*Dimension32.value*/);
                                 height = pp_ld_s32(0x8002AFC4u + 0 /*Dimension32.value*/);
                                 pp_st_s16(0x80149B58u + 6 /*Rectangle8.bottom*/, (s16)(pp_div_s32(height, 2) - 1));
@@ -77,7 +77,7 @@ s32 pp_car_render_full(s32 count)
                                 pp_st_s16(0x80149B58u + 2 /*Rectangle8.top*/, 0);
                                 pp_st_u32(0x8017A510u + 1 * 72u + 0 /*Descriptor72.first*/, 0x8011EA70u);
                                 pp_st_u32(0x8017A510u + 1 * 72u + 4 /*Descriptor72.bounds*/, 0x80149B58u);
-                                pp_call_v(0x800A5908u, "iiiffffff", "arb_rate_set", 9, pp_ai(2), pp_ai(0x8011EA80u), pp_ai(0x80149B68u), pp_af(pp_ld_f32(0x80154188u) * pp_ld_f32(0x80123BE4u)), pp_af(0.0f), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)(pp_div_s32(height, 2) + 2)), pp_af((f32)(pp_div_s32(width, 4) + 1)), pp_af((f32)(pp_div_s32(height * 3, 4) + 2)));
+                                pp_call_v(0x800A5908u, "iiiffffff", "view_setup", 9, pp_ai(2), pp_ai(0x8011EA80u), pp_ai(0x80149B68u), pp_af(pp_ld_f32(0x80154188u) * pp_ld_f32(0x80123BE4u)), pp_af(0.0f), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)(pp_div_s32(height, 2) + 2)), pp_af((f32)(pp_div_s32(width, 4) + 1)), pp_af((f32)(pp_div_s32(height * 3, 4) + 2)));
                                 height = pp_ld_s32(0x8002AFC4u + 0 /*Dimension32.value*/);
                                 width = pp_ld_s32(0x8002AFC0u + 0 /*Dimension32.value*/);
                                 pp_st_s16(0x80149B68u + 6 /*Rectangle8.bottom*/, (s16)height);
@@ -86,7 +86,7 @@ s32 pp_car_render_full(s32 count)
                                 pp_st_s16(0x80149B68u + 0 /*Rectangle8.left*/, 0);
                                 pp_st_u32(0x8017A510u + 2 * 72u + 0 /*Descriptor72.first*/, 0x8011EA80u);
                                 pp_st_u32(0x8017A510u + 2 * 72u + 4 /*Descriptor72.bounds*/, 0x80149B68u);
-                                pp_call_v(0x800A5908u, "iiiffffff", "arb_rate_set", 9, pp_ai(3), pp_ai(0x8011EA90u), pp_ai(0x80149B78u), pp_af(pp_ld_f32(0x80154188u) * pp_ld_f32(0x80123BE8u)), pp_af(0.0f), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)(pp_div_s32(height, 2) + 2)), pp_af((f32)(pp_div_s32(width * 3, 4) - 2)), pp_af((f32)(pp_div_s32(height * 3, 4) + 2)));
+                                pp_call_v(0x800A5908u, "iiiffffff", "view_setup", 9, pp_ai(3), pp_ai(0x8011EA90u), pp_ai(0x80149B78u), pp_af(pp_ld_f32(0x80154188u) * pp_ld_f32(0x80123BE8u)), pp_af(0.0f), pp_af((f32)pp_div_s32(width, 2)), pp_af((f32)(pp_div_s32(height, 2) + 2)), pp_af((f32)(pp_div_s32(width * 3, 4) - 2)), pp_af((f32)(pp_div_s32(height * 3, 4) + 2)));
                                 width = pp_ld_s32(0x8002AFC0u + 0 /*Dimension32.value*/);
                                 height = pp_ld_s32(0x8002AFC4u + 0 /*Dimension32.value*/);
                                 pp_st_s16(0x80149B78u + 2 /*Rectangle8.top*/, (s16)(pp_div_s32(height, 2) + 1));

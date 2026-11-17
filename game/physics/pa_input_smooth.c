@@ -15,7 +15,7 @@
 static f32 torque(u32 car, f32 k, s32 thr)
 {
     s16 rpm = (s16)pp_f2i_s32(LDF(car + 0x408) * k);
-    return (f32)(s16)pp_call_i(0x800E2D18u, "iiii", "torque_curve", 4, pp_ai(car), pp_ai((u32)(s32)rpm),
+    return (f32)(s16)pp_call_i(0x800E2D18u, "iiii", "enginetorque", 4, pp_ai(car), pp_ai((u32)(s32)rpm),
                                pp_ai((u32)(s32)(s16)thr), pp_ai((u32)LDW(car + 0x40C)));
 }
 

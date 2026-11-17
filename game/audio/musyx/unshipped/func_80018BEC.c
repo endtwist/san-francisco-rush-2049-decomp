@@ -14,7 +14,7 @@ u8 pp_func_80018BEC(u32 identifier)
 {
     {
         if (pp_ld_u8(0x8002C630u))
-            return (u8)(pp_call_i(0x80017644u, "i", "func_80017644", 1, pp_ai(identifier)) != 4294967295u);
+            return (u8)(pp_call_i(0x80017644u, "i", "seqGetPrivateId", 1, pp_ai(identifier)) != 4294967295u);
         return 0;
     }
 }

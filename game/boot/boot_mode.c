@@ -42,8 +42,8 @@ static void bind_text(u32 fp, u32 out, u32 str, u32 hp)
 {
     u32 l = lang();
     pp_st_u32(fp + 0x10, 1);
-    u32 v = CI(0x800B24ECu, "iiiii", "func_800B24EC", 5, A(str), A(out), A(0), A(l), A(1));
-    CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)pp_ld_s16(hp)), A(v), A(0xFFFFFFFFu));
+    u32 v = CI(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, A(str), A(out), A(0), A(l), A(1));
+    CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(hp)), A(v), A(0xFFFFFFFFu));
 }
 
 /* 0x80399394 (mode `item` enabled): the s8 0x803B4679[players * 7 + item];
@@ -53,10 +53,10 @@ s32 fe_mode_enabled(s32 item)
 {
     PP_FRAME_ROM(fp, 0x18); (void)fp;
     s32 v = pp_ld_s8(0x803B4679u + (u32)(pp_ld_s16(0x8014A108u) * 7) + (u32)item);
-    if (item == 5 && CI(0x800F7644u, "i", "func_800F7644", 1, A(0x12)) == 0) v = 0;
+    if (item == 5 && CI(0x800F7644u, "i", "unl_any_track", 1, A(0x12)) == 0) v = 0;
     return v;
 }
-static s32 enabled(s32 i) { return (s32)CI(0x80399394u, "i", "mode_enabled", 1, A((u32)i)); }
+static s32 enabled(s32 i) { return (s32)CI(0x80399394u, "i", "fe_mode_enabled", 1, A((u32)i)); }
 
 /* 0x803998C0 (SELECT MODE set-up, while 0x803B4678 == 0): 0x800B55FC (1),
  * 0x800B8374; the 13 records whose handle is -1 get an identity transform,
@@ -84,49 +84,49 @@ void fe_mode_setup(void)
         u32 fl = id == 0 || id == 1 ? 0x42000u : 0u;
         u32 h = CI(0x8008E398u, "iiii", "object_create_s16", 4, A(str), A(r + 0xC), A(0xFFFFFFFFu), A(fl));
         pp_st_u32(r + 4, h);
-        CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A((u32)(s32)(s16)h), A(fp + 0x44));
+        CV(0x8008E06Cu, "ii", "scene_node_color_set", 2, A((u32)(s32)(s16)h), A(fp + 0x44));
     }
     const u32 R = MREC;
     bind_text(fp, fp + 0x3E, 0x803B8864u, R + 0x1C6);
     bind_text(fp, fp + 0x3E, 0x803B886Cu, R + 0x206);
     const f32 ang = pp_ld_f32(0x803B952Cu), y = pp_ld_f32(0x803B9530u), z = 100.0f;
     copy_ident(0x803B4500u);
-    CV(0x800B5898u, "fi", "func_800B5898", 2, pp_af(ang), A(0x803B4500u));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(ang), A(0x803B4500u));
     pp_st_f32(R + 0x234, y);
     pp_st_f32(R + 0x238, z);
     pp_st_u32(R + 0x230, pp_ld_u32(0x803B9534u));
-    CV(0x8008B32Cu, "iif", "func_8008B32C", 3, A(0x803B4500u), A(0x803B4500u), pp_af(0.5f));
+    CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(0x803B4500u), A(0x803B4500u), pp_af(0.5f));
     copy_ident(0x803B4540u);
-    CV(0x800B5898u, "fi", "func_800B5898", 2, pp_af(ang), A(0x803B4540u));
-    CV(0x800B5940u, "fi", "func_800B5940", 2, pp_af(pp_ld_f32(0x803B9538u)), A(0x803B4540u));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(ang), A(0x803B4540u));
+    CV(0x800B5940u, "fi", "mat3_turn_z", 2, pp_af(pp_ld_f32(0x803B9538u)), A(0x803B4540u));
     pp_st_f32(R + 0x274, y);
     pp_st_f32(R + 0x278, z);
     pp_st_u32(R + 0x270, pp_ld_u32(0x803B953Cu));
     bind_text(fp, fp + 0x3E, 0x803B8870u, R + 0x286);
     copy_ident(0x803B4580u);
-    CV(0x800B5898u, "fi", "func_800B5898", 2, pp_af(ang), A(0x803B4580u));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(ang), A(0x803B4580u));
     pp_st_f32(R + 0x2B4, y);
     pp_st_f32(R + 0x2B8, z);
     pp_st_u32(R + 0x2B0, pp_ld_u32(0x803B9540u));
-    CV(0x8008B32Cu, "iif", "func_8008B32C", 3, A(0x803B4580u), A(0x803B4580u), pp_af(0.5f));
+    CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(0x803B4580u), A(0x803B4580u), pp_af(0.5f));
     copy_ident(0x803B45C0u);
-    CV(0x800B5898u, "fi", "func_800B5898", 2, pp_af(ang), A(0x803B45C0u));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(ang), A(0x803B45C0u));
     pp_st_f32(R + 0x2F4, y);
     pp_st_f32(R + 0x2F8, z);
     pp_st_u32(R + 0x2F0, pp_ld_u32(0x803B9544u));
     bind_text(fp, fp + 0x3E, 0x803B8874u, R + 0x306);
     copy_ident(0x803B4600u);
-    CV(0x800B5898u, "fi", "func_800B5898", 2, pp_af(ang), A(0x803B4600u));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(ang), A(0x803B4600u));
     pp_st_f32(R + 0x334, 115.0f);
     pp_st_f32(R + 0x330, 0.0f);
     pp_st_f32(R + 0x338, 200.0f);
     pp_st_u32(0x803B4634u, 1);
     pp_st_u32(0x803B4638u, 1);
     CV(0x800B82C8u, "", "particle_velocity_set", 0);
-    pp_st_u32(0x803B467Cu, CI(0x800B37E8u, "iiii", "sound_control", 4, A(0), A(0), A(0x803B4654u), A(1)));
+    pp_st_u32(0x803B467Cu, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x803B4654u), A(1)));
     pp_st_u32(MCONF, 0);
     CV(0x800B6138u, "", "entity_audio_update", 0);
-    u32 v = CI(0x800CDED8u, "i", "func_800CDED8", 1, A(pp_ld_u32(0x8014A160u)));
+    u32 v = CI(0x800CDED8u, "i", "profile_mode_get", 1, A(pp_ld_u32(0x8014A160u)));
     pp_st_u32(MSEL, v);
     pp_st_u32(MSEL, v - 1 < 6 ? v : 0);
     pp_st_u8(0x803B4678u, 1);
@@ -177,12 +177,12 @@ void fe_mode_animate(void)
             if (f2 + f24 * pp_ld_f32(dt) < f0) { pp_st_f32(r + 0x34, f2 + f24 * pp_ld_f32(dt)); f0 = pp_ld_f32(r + 0x34); }
             if (f0 < f2 - f24 * pp_ld_f32(dt)) pp_st_f32(r + 0x34, f2 - f24 * pp_ld_f32(dt));
         }
-        CV(0x800B5898u, "fi", "func_800B5898", 2, pp_af(pp_ld_f32(r + 8) - f30), A(r + 0xC));
+        CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(pp_ld_f32(r + 8) - f30), A(r + 0xC));
         bind_text(fp, fp + 0x36, f30 < pp_ld_f32(r + 8) ? 0x803B8884u : 0x803B8894u, r + 6);
         if (enabled(k) == 0) {
-            CV(0x8008AE8Cu, "iii", "model_data_load", 3, A(pp_ld_u32(r + 4)), A(0), A(0xF));
+            CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(pp_ld_u32(r + 4)), A(0), A(0xF));
         } else {
-            CV(0x8008B0D8u, "iii", "model_transform_setup", 3, A(pp_ld_u32(r + 4)), A(0), A(0xF));
+            CV(0x8008B0D8u, "iii", "scene_node_show", 3, A(pp_ld_u32(r + 4)), A(0), A(0xF));
             f20 = f20 - pp_ld_f32(0x803B4640u) * pp_ld_f32(0x803B463Cu);
         }
     }
@@ -202,9 +202,9 @@ void fe_mode_animate(void)
         pp_st_f32(R + 0x1F4, (pp_ld_f32(fp + 0x3C) * d) / pp_ld_f32(0x803B464Cu));
     }
     if (pp_ld_u32(snap) == 0) fe_marker_follow(0x803BAC18u, R + 0x1F4, pp_ld_f32(fp + 0x48), pp_ld_f32(0x803B463Cu));
-    CV(0x800B5940u, "fi", "func_800B5940", 2, pp_af(pp_ld_f32(R + 0x1C8)), A(bar));
-    CV(0x800B5898u, "fi", "func_800B5898", 2, pp_af(f30), A(bar));
-    CV(0x8008B32Cu, "iif", "func_8008B32C", 3, A(bar), A(bar), pp_af(0.4f));
+    CV(0x800B5940u, "fi", "mat3_turn_z", 2, pp_af(pp_ld_f32(R + 0x1C8)), A(bar));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(f30), A(bar));
+    CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(bar), A(bar), pp_af(0.4f));
     pp_st_u32(snap, 0);
 }
 
@@ -216,13 +216,13 @@ static void mode_exit(void)
     for (u32 r = MREC; r != 0x803B4634u; r += 0x40) {
         s32 h = pp_ld_s32(r + 4);
         if (h == -1) continue;
-        CV(0x80090254u, "i", "sound_call_minimal", 1, A((u32)(s32)(s16)h));
+        CV(0x80090254u, "i", "scene_node_release_one", 1, A((u32)(s32)(s16)h));
         pp_st_u32(r + 4, 0xFFFFFFFFu);
     }
     pp_st_u32(0x803B4634u, 0);
     u32 snd = pp_ld_u32(0x803B467Cu);
     if (snd != 0) {
-        CV(0x800B358Cu, "i", "sound_stop", 1, A(snd));
+        CV(0x800B358Cu, "i", "RemoveBlit", 1, A(snd));
         pp_st_u32(0x803B467Cu, 0);
     }
     CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
@@ -250,7 +250,7 @@ void fe_mode_screen(void)
             return;
         }
     }
-    if (pp_ld_s8(0x803B4678u) == 0) CV(0x803998C0u, "", "mode_setup", 0);
+    if (pp_ld_s8(0x803B4678u) == 0) CV(0x803998C0u, "", "fe_mode_setup", 0);
     if (enabled(pp_ld_s32(MSEL)) == 0) {
         do {
             s32 a = pp_ld_s32(MSEL) + 1;
@@ -259,7 +259,7 @@ void fe_mode_screen(void)
             if (enabled(a)) break;
         } while (1);
     }
-    CV(0x803993ECu, "", "mode_animate", 0);
+    CV(0x803993ECu, "", "fe_mode_animate", 0);
     u32 ed = pp_ld_u32(0x8015694Cu);
     if (ed & 3) {
         CV(0x800B5FC4u, "i", "resource_type_select", 1, A(ed));
@@ -289,7 +289,7 @@ void fe_mode_screen(void)
         u32 v = pp_ld_u32(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 8);
         if (v == 0) continue;
         pp_st_u32(fp + 0x70, rec);
-        if (CI(0x800A361Cu, "i", "func_800A361C", 1, A(pp_ld_u8(pp_ld_u32(v) + 0x10))) != 0) {
+        if (CI(0x800A361Cu, "i", "pak_present_get", 1, A(pp_ld_u8(pp_ld_u32(v) + 0x10))) != 0) {
             mode_exit();
             CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x20));
             return;

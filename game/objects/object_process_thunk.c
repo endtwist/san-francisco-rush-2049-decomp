@@ -13,7 +13,7 @@ void pp_object_process_thunk(void);
 void pp_object_process_thunk(void)
 {
     {
-        pp_call_v(0x800A5B3Cu, "", "func_800A5B3C", 0);
+        pp_call_v(0x800A5B3Cu, "", "scene_reset", 0);
     }
 }
 

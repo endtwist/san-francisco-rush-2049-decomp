@@ -1,7 +1,7 @@
 #!/opt/homebrew/bin/python3.13
 """Parser for the N64 road/collision resource (resource ids 139..157, `NNN_road_<LEVEL>.bin`).
 
-Layout (docs/093-n64-road-format.md; loader = N64 0x800AB638 `func_800AB638`, decomp src/blob/func_800AB638.c),
+Layout (docs/093-n64-road-format.md; loader = N64 0x800AB638 `road_tables_init`, decomp src/blob/func_800AB638.c),
 big-endian, as the loader leaves it in RDRAM:
 
   header 16 B   u16 count[6], u32 polylist_bytes

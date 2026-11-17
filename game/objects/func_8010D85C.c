@@ -28,7 +28,7 @@ void pp_func_8010D85C(u32 obj, s16 mode)
         s32 b0;
         if (mode == 0)
             {
-                pp_call_v(0x8009079Cu, "ii", "entity_transform_apply", 2, pp_ai(obj), pp_ai(1));
+                pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(obj), pp_ai(1));
                 return;
             }
         if (pp_ld_s32(0x801170FCu) != 0)
@@ -40,12 +40,12 @@ void pp_func_8010D85C(u32 obj, s16 mode)
             {
                 name = pp_ld_u32(m + 108 /*Model.name*/);
                 pp_st_s16(m + 90 /*Model.f5A*/, 10);
-                if (pp_call_i(0x800A464Cu, "ii", "func_800A464C", 2, pp_ai(name), pp_ai(0x80121DA0u)) != 0)
+                if (pp_call_i(0x800A464Cu, "ii", "strstr", 2, pp_ai(name), pp_ai(0x80121DA0u)) != 0)
                     {
                         i = 2;
                     }
                 else
-                    if (pp_call_i(0x800A464Cu, "ii", "func_800A464C", 2, pp_ai(name), pp_ai(0x80121DA4u)) != 0)
+                    if (pp_call_i(0x800A464Cu, "ii", "strstr", 2, pp_ai(name), pp_ai(0x80121DA4u)) != 0)
                         {
                             i = 1;
                         }
@@ -56,7 +56,7 @@ void pp_func_8010D85C(u32 obj, s16 mode)
                 r = (s32)pp_call_i(0x800B0F68u, "iiiii", "sound_bank_load", 5, pp_ai(pp_ld_u32(0x80118E08u + (u32)i * 4u)), pp_ai(_fp + 16), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
                 i = pp_ld_s16(m + 14 /*Model.id*/);
                 pp_st_s32(0x8012E700u + (u32)i * 68u + 56 /*Ent.sound*/, r);
-                p = pp_call_i(0x800A464Cu, "ii", "func_800A464C", 2, pp_ai(pp_ld_u32(m + 108 /*Model.name*/)), pp_ai(0x80121DA8u));
+                p = pp_call_i(0x800A464Cu, "ii", "strstr", 2, pp_ai(pp_ld_u32(m + 108 /*Model.name*/)), pp_ai(0x80121DA8u));
                 if (p != 0)
                     {
                         i = (s8)(pp_ld_u8(p + 4 * 1u) - 48);

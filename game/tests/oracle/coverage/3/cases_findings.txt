@@ -5,7 +5,7 @@ direct func_800AB7D0 ${M64CTL}/test_d.bin 0x00000001 0x00000001 0x00000001 # gen
 direct func_800AC660 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x00000001 # generic args [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
 direct func_800AC660 ${M64CTL}/rdram_T4.bin 0x80346AE0 # args from transmission_ratio_get [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
 direct func_800C15FC ${M64CTL}/s_after.bin 0x00000001 0x00000001 # generic args [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
-direct func_800C15FC ${M64CTL}/full_b.bin 0x0000000D 0x00000001 # args from camera_fov_control [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
+direct func_800C15FC ${M64CTL}/full_b.bin 0x0000000D 0x00000001 # args from obj_sound_start_b [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
 direct func_800D18C8 ${M64CTL}/cars/car_02.bin 0x00000002 # generic args [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
 direct func_800D18C8 ${M64CTL}/rdram_menu.bin 0x00000001 # generic args [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
 direct object_render ${M64CTL}/rdram_new.bin 0x00000002 0x00000001 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # [FINDING: object_render reads uninitialized `mode` when type is not 0/2/3/4/5; result depends on C optimization level (passes -O0, fails -O1/-O2)]

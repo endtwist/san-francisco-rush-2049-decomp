@@ -30,12 +30,12 @@
 func_80097468   IPA-STUB: ROM 0x80097468 is `jr ra; nop` (8 B; -O3 group audio_heap inlined the body into its callers); the generated port returns heap/default, ROM returns the caller's v0 (3/3 direct cases differ in v0 only)
 func_800BAF90   IPA-STUB: ROM is `jr ra; nop` (group frontier_heap_free_total); port sums free blocks and returns it (ret differs, RDRAM identical)
 func_800E79F0   IPA-STUB: ROM is `jr ra; nop` (group frontier_heap_max); port returns the largest free block (ret differs)
-func_800B4AE8   IPA-STUB: ROM is `jr ra; nop` (group frontier_reverb_setup, inlined into reverb_setup); port walks owner->object->resource->fields and faults on owner 0 where ROM returns
+func_800B4AE8   IPA-STUB: ROM is `jr ra; nop` (group frontier_reverb_setup, inlined into profile_option_get); port walks owner->object->resource->fields and faults on owner 0 where ROM returns
 func_800B4AF0   IPA-STUB: as func_800B4AE8
 func_800B4AF8   IPA-STUB: as func_800B4AE8
-music_tempo_adjust VARARGS: printf-style text draw (fcvt = vsprintf); the port stores only the first variadic word and passes ap = its own output buffer, so 2nd+ arguments are garbage; 11/11 contexts on dl_* variants differ in the glyph display list (251-259 B from 0x8014943A)
+music_tempo_adjust VARARGS: printf-style text draw (vsprintf = vsprintf); the port stores only the first variadic word and passes ap = its own output buffer, so 2nd+ arguments are garbage; 11/11 contexts on dl_* variants differ in the glyph display list (251-259 B from 0x8014943A)
 # New with the caller-stack comparison (docs/059):
-fcvt_wrapper    VARARGS (confirmed, -D): sprintf into the caller's stack buffer; REF writes "PLAYER 1 PAUSED", CAND writes "(null)" + garbage (14 B at the caller frame, every context). Was PASS only because the stock oracle compared RDRAM only, where the ROM writes 1 byte
+text_sprintf    VARARGS (confirmed, -D): sprintf into the caller's stack buffer; REF writes "PLAYER 1 PAUSED", CAND writes "(null)" + garbage (14 B at the caller frame, every context). Was PASS only because the stock oracle compared RDRAM only, where the ROM writes 1 byte
 # From coverage/3/cases_findings.txt (gating since docs/059 sec. 8): ROM is an
 # 8-byte `jr ra; nop` (fninfo size 8), the generated port has the decomp body.
 # The callers' -O3 groups inlined the body; the standalone entry is dead code in
@@ -61,7 +61,7 @@ func_800D18C8   IPA-STUB: ROM 0x800D18C8 is `jr ra; nop` (8 B, physics); port wr
 #  (UNINIT is retired, gatefix: every such local turned out to be a ROM STACK
 #           slot read before it is written; port.py now models the slot,
 #           tools/port/data/romslots.txt, and those lines agree and count.)
-#  (STACKOOB is retired, gatefix: func_800A1644, func_800D1AB0 and race_drone_catchup pin their
+#  (STACKOOB is retired, gatefix: pak_str_decode, race_rank_update and race_drone_catchup pin their
 #           arrays at the ROM offsets, tools/port/data/romslots.txt; all 61 lines agree.)
 #  ALIAS    perturbed count overlaps the array it clears; IDO hoisted the load.
 #  LIVEINV0 the ROM path returns (or uses) a register the function never writes, i.e. the
@@ -69,20 +69,20 @@ func_800D18C8   IPA-STUB: ROM 0x800D18C8 is `jr ra; nop` (8 B, physics); port wr
 #  VARARGS  (case level) variadic words read from the caller's o32 stack in the ROM, from the
 #           port's own shadow frame in C (port.py varargs model; open).
 #  (QTREE is retired, gatefix: root-caused by trace as STACKOOB -- the perturbed
-#           quadtree makes func_800ADCE0 expand n = 45 / 55 / 75 poly indices into
+#           quadtree makes trk_polylist_decode expand n = 45 / 55 / 75 poly indices into
 #           the 36-entry list[] of camera_trigger_check / wheel_force, and the
 #           overflow aliases the ROM's neighbouring locals (pt, h, quad, idx, m).
 #           port.py now pins those locals at their ROM offsets
 #           (tools/port/data/romslots.txt), so the overflow aliases the same
 #           bytes and all 4 lines agree.)
 func_8008C544@NAN          2 coverage/1 direct lines: garbage v/m pointers give NaN operands; REF 7FFF0400 / CAND FFFF0400 (neg.s of a NaN: sign differs)
-func_800CFDEC@NAN          2 coverage/1 direct lines (mode.bin, synthetic float args): NaN words FFFC3D4C (REF) vs FFFFFFFF (CAND)
-func_800E15A0@NAN          2 coverage/1 direct lines, state = 0x80150000 / 0x801497F0 (not a State): State.sum[2] NaN, FFFFFFFF vs FFFF0000
-func_800E1AA0@NAN          2 coverage/1 direct lines, m = 0x801460E0 (not a Car; f320 starts denormal 0x00050064): NaN FFFFFFFF vs FFFF0000
-func_800E1C30@NAN          2 coverage/1 direct lines, state 0x801497F0 (not a State): NaN FFFFFFFF vs FFFF0000
-func_800EA3F4@NAN          2 coverage/1 direct lines, arg0 = 0x8002EB94 (a float global, not a car): 9 / 3 floats NaN, sign differs
+interpolate@NAN          2 coverage/1 direct lines (mode.bin, synthetic float args): NaN words FFFC3D4C (REF) vs FFFFFFFF (CAND)
+torques@NAN          2 coverage/1 direct lines, state = 0x80150000 / 0x801497F0 (not a State): State.sum[2] NaN, FFFFFFFF vs FFFF0000
+antispin@NAN          2 coverage/1 direct lines, m = 0x801460E0 (not a Car; f320 starts denormal 0x00050064): NaN FFFFFFFF vs FFFF0000
+forces2@NAN          2 coverage/1 direct lines, state 0x801497F0 (not a State): NaN FFFFFFFF vs FFFF0000
+View3Cam@NAN          2 coverage/1 direct lines, arg0 = 0x8002EB94 (a float global, not a car): 9 / 3 floats NaN, sign differs
 camera_trigger_check@NAN   1 discrim line (race_attract_full_5700 patch h:802C64A2:0): stack word 7FC00000 (REF) vs FFC00000 (CAND)
-func_800F7EB0@ALIAS        10 coverage/2 lines: s16 count at 0x8014A108 forced to 7FFF etc.; the clear loop overwrites the count itself; IDO hoisted the count load, the port re-reads it per iteration (real counts < 3472 never overlap)
-func_800ACFF8@NAN          24 evidence_ctx lines (mainmenu / battle_start, float input words poisoned to FFFFFFFF): only NaN bits differ (FFFFFFFF REF vs 7FFF0BAD CAND)
-menu_load_options@NAN      3 evidence_ctx lines: float word poisoned to NaN; only NaN bits differ
-func_800CCB40@LIVEINV0     1 evidence_ctx line, selector a0 = 0xFFFFFFFF (outside the 41-case jump table): the ROM returns the caller's v0 unchanged (no write to v0 on the default path, 800CCB40..800CCCC8); the C port cannot see the caller's registers. Real selectors 0..40 pass
+race_lap_state_reset@ALIAS        10 coverage/2 lines: s16 count at 0x8014A108 forced to 7FFF etc.; the clear loop overwrites the count itself; IDO hoisted the count load, the port re-reads it per iteration (real counts < 3472 never overlap)
+trk_rot12@NAN          24 evidence_ctx lines (mainmenu / battle_start, float input words poisoned to FFFFFFFF): only NaN bits differ (FFFFFFFF REF vs 7FFF0BAD CAND)
+ForceApart@NAN      3 evidence_ctx lines: float word poisoned to NaN; only NaN bits differ
+option_default_get@LIVEINV0     1 evidence_ctx line, selector a0 = 0xFFFFFFFF (outside the 41-case jump table): the ROM returns the caller's v0 unchanged (no write to v0 on the default path, 800CCB40..800CCCC8); the C port cannot see the caller's registers. Real selectors 0..40 pass

@@ -32,7 +32,7 @@ s32 pp_string_copy_format(u32 name, s8 first, s8 last, s8 complain)
             }
         else
             {
-                pp_call_i(0x80092DCCu, "iii", "func_80092DCC", 3, pp_ai(_fp + 0 + 0 /*Rec.name*/), pp_ai(name), pp_ai(16));
+                pp_call_i(0x80092DCCu, "iii", "strncpy", 3, pp_ai(_fp + 0 + 0 /*Rec.name*/), pp_ai(name), pp_ai(16));
             }
         if (first < 0)
             {
@@ -48,7 +48,7 @@ s32 pp_string_copy_format(u32 name, s8 first, s8 last, s8 complain)
                     {
                         continue;
                     }
-                found = pp_call_i(0x80092C58u, "iiiii", "entity_name_copy", 5, pp_ai(_fp + 0), pp_ai(pp_ld_u32(0x801161F4u + (u32)i * 8u + 0 /*RecTable.base*/)), pp_ai(pp_ld_u32(0x801161F4u + (u32)i * 8u + 4 /*RecTable.count*/)), pp_ai(88u), pp_ai(0x80095120u));
+                found = pp_call_i(0x80092C58u, "iiiii", "bsearch", 5, pp_ai(_fp + 0), pp_ai(pp_ld_u32(0x801161F4u + (u32)i * 8u + 0 /*RecTable.base*/)), pp_ai(pp_ld_u32(0x801161F4u + (u32)i * 8u + 4 /*RecTable.count*/)), pp_ai(88u), pp_ai(0x80095120u));
                 if (found != 0)
                     {
                         break;

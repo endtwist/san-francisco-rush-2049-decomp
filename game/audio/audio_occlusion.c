@@ -24,7 +24,7 @@ void pp_audio_occlusion(void)
                 pp_st_s32(0x80156978u + (u32)i * 4u, 0);
                 pp_st_s32(0x80156998u + (u32)i * 4u, 0);
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(0));
     }
 }
 

@@ -49,7 +49,7 @@ void pp_race_setup_2(s16 _a_player)
                                     {
                                         pp_call_v(pp_ld_u32(type + 8 /*ObjType.onHit*/), "i", "indirect", 1, pp_ai(obj));
                                     }
-                                pp_call_v(0x800AFA84u, "ii", "func_800AFA84", 2, pp_ai(0x80151AA8u), pp_ai(node));
+                                pp_call_v(0x800AFA84u, "ii", "pool_node_remove", 2, pp_ai(0x80151AA8u), pp_ai(node));
                             }
                     }
             }

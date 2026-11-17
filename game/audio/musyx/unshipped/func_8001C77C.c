@@ -15,9 +15,9 @@ void pp_func_8001C77C(u32 channel, u8 first, u8 second, u8 third, u8 fourth)
     {
         if (pp_ld_u8(0x8002C630u) && channel != 4294967295u)
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
-                pp_call_v(0x80014A74u, "iiiii", "func_80014A74", 5, pp_ai(channel), pp_ai((u32)(first << 16)), pp_ai((u32)(second << 16)), pp_ai((u32)(third << 16)), pp_ai((u32)(fourth << 16)));
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+                pp_call_v(0x80014A74u, "iiiii", "hwSetVolume", 5, pp_ai(channel), pp_ai((u32)(first << 16)), pp_ai((u32)(second << 16)), pp_ai((u32)(third << 16)), pp_ai((u32)(fourth << 16)));
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
             }
     }
 }

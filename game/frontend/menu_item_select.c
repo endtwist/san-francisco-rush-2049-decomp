@@ -7,12 +7,12 @@
  * Hand fixes go in game/frontend/menu_item_select.c (see docs/058). */
 #include "pp_rt.h"
 
-static u32 pp_func_80095F8C(u32 arg0);
-static u32 pp_func_80095EF4(u32 heap, u32 addr, s32 tag);
+static u32 pp_heap_find(u32 arg0);
+static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
 void pp_menu_item_select(u32 address, u32 desired);
 
-static /* func_80095F8C @ 0x80095F8C: mechanically ported by port.py */
-u32 pp_func_80095F8C(u32 arg0)
+static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+u32 pp_heap_find(u32 arg0)
 {
     {
         s32 var_v0;
@@ -35,8 +35,8 @@ u32 pp_func_80095F8C(u32 arg0)
     }
 }
 
-static /* func_80095EF4 @ 0x80095EF4: mechanically ported by port.py */
-u32 pp_func_80095EF4(u32 heap, u32 addr, s32 tag)
+static /* heap_block_find @ 0x80095EF4: mechanically ported by port.py */
+u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
 {
     {
         u32 p;
@@ -79,8 +79,8 @@ void pp_menu_item_select(u32 address, u32 desired)
         u32 nsize;
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
         desired = (desired + 31) & ~31u;
-        heap = pp_func_80095F8C(address);
-        block = pp_func_80095EF4(heap, address, 0);
+        heap = pp_heap_find(address);
+        block = pp_heap_block_find(heap, address, 0);
         size = pp_ld_u32(block + 12 /*MBlock.size*/);
         if (size >= desired)
             {
@@ -176,7 +176,7 @@ void pp_menu_item_select(u32 address, u32 desired)
                     }
                 pp_st_u32(block + 12 /*MBlock.size*/, desired);
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
     }
 }
 

@@ -32,6 +32,7 @@ import argparse, hashlib, glob, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, HERE)
 ARCH = os.path.join(ROOT, 'tools', 'port', 'data', 'mutation')
 TREE = 'game'
 
@@ -81,6 +82,7 @@ def main():
     ap.add_argument('--base-rev', required=True)
     ap.add_argument('--path-map')
     ap.add_argument('--cfunc-map')
+    ap.add_argument('--names', action='store_true', help='checkpoint 2: archive keys, hand_x names and logged text follow the function rename table (apply_names.py)')
     ap.add_argument('--log')
     ap.add_argument('--proof-units')
     ap.add_argument('--apply', action='store_true')
@@ -91,6 +93,13 @@ def main():
     pmap = load_map(a.path_map)
     cmap = load_map(a.cfunc_map)
     rmap = {k: v for k, v in proof.get('renames', [])}
+    N = None
+    if a.names:
+        import apply_names
+        N = apply_names.Names()
+        apply_names.load_plan_from_map()
+        if not rmap:
+            sys.exit('carry_evidence: --names needs a proof made with the symbol rename map (gobj.py --renames ...)')
     if cmap and {k: v for k, v in cmap.items()} != rmap:
         sys.exit('carry_evidence: the proof was made with another rename map than --cfunc-map '
                  '(rerun gobj.py --renames with the same table)')
@@ -114,6 +123,21 @@ def main():
     refused = []
     nstale_base = 0
     changed_arch = {}   # path -> new data
+
+    def new_name(n):
+        """the name after the function rename (the key of an archive entry is the port's name)"""
+        if N is None or n not in N.keys:
+            return n
+        if n in N.chain and n not in apply_names.PREFER_OLD:
+            return n          # a chained name has no address here: the entry keeps it (listed by the caller)
+        return N.keys[n]['proposed']
+
+    def rename_text(x):
+        """names inside the logged text (mutant labels, survivors)"""
+        if N is None:
+            return x
+        rep = apply_names.Report()
+        return apply_names.rep_line(N, x, 'data', 'archive', rep)
 
     def decide(part, name, src, old_sha, cur_text_getter):
         """-> (new_src, new_sha or None, decision) for an archive entry"""
@@ -140,24 +164,35 @@ def main():
         part = os.path.basename(fp)[:-5]
         d = json.load(open(fp))
         dirty = False
+        out_d = {}
         for name in sorted(d):
             e = d[name]
             src = e.get('src')
             if not src or not e.get('src_sha'):
+                out_d[new_name(name)] = e
                 continue
             new_src, new_sha, dec = decide(part, name, src, e['src_sha'], None)
-            if dec == 'unchanged':
+            nn = new_name(name)
+            if dec == 'unchanged' and nn == name:
+                out_d[name] = e
                 continue
-            log.append((part, name, src, new_src, e['src_sha'][:16], (new_sha or '')[:16], dec, proof_sha))
+            log.append((part, name if nn == name else '%s -> %s' % (name, nn), src, new_src, e['src_sha'][:16],
+                        (new_sha or '')[:16], dec, proof_sha))
             if dec.startswith('STALE AT BASE'):
                 nstale_base += 1
+                out_d[name] = e
             elif dec.startswith('REFUSED'):
                 refused.append((part, name, src, dec))
-            elif new_sha:
-                e['src'], e['src_sha'] = new_src, new_sha
+                out_d[name] = e
+            else:
+                if new_sha:
+                    e['src'], e['src_sha'] = new_src, new_sha
+                if N is not None:
+                    e = json.loads(rename_text(json.dumps(e)))
+                out_d[nn] = e
                 dirty = True
         if dirty:
-            changed_arch[fp] = ('json', d)
+            changed_arch[fp] = ('json', out_d)
 
     # hand_x.tsv: body hash of one function
     hx = os.path.join(ARCH, 'hand_x.tsv')
@@ -194,7 +229,7 @@ def main():
                 continue
             new_cfunc = cmap.get(cfunc, cfunc)
             nsha = body_sha(head_text, new_cfunc)
-            if nsha == osha and head_rel == rel and new_cfunc == cfunc:
+            if nsha == osha and head_rel == rel and new_cfunc == cfunc and new_name(r['name']) == r['name']:
                 out.append(l)
                 continue
             ok, why = cleared(head_rel)
@@ -205,11 +240,34 @@ def main():
                 out.append(l)
                 continue
             r['src'], r['cfunc'], r['body_sha256'] = 'game/' + head_rel, new_cfunc, nsha
+            if N is not None:
+                r['name'] = new_name(r['name'])
+                for c in cols:
+                    if c not in ('src', 'cfunc', 'body_sha256', 'name'):
+                        r[c] = rename_text(r[c])
             log.append((part, name, src, r['src'], osha, nsha, 'restamped (%s)' % why, proof_sha))
             out.append('\t'.join(r[c] for c in cols))
             dirty = True
         if dirty:
             changed_arch[hx] = ('tsv', '\n'.join(out))
+
+    # equivalent_manual.tsv: one row per surviving mutant owner decision, keyed by the function name
+    em = os.path.join(ARCH, 'equivalent_manual.tsv')
+    if N is not None and os.path.exists(em):
+        out = []
+        dirty = False
+        for l in open(em).read().split('\n'):
+            if not l or l.startswith('#') or l.startswith('function\t') or '\t' not in l:
+                out.append(l)
+                continue
+            c = l.split('\t')
+            c[0] = new_name(c[0])
+            c[1:] = [rename_text(x) for x in c[1:]]
+            n = '\t'.join(c)
+            dirty = dirty or n != l
+            out.append(n)
+        if dirty:
+            changed_arch[em] = ('tsv', '\n'.join(out))
 
     nre = sum(1 for r in log if r[6].startswith('restamped'))
     print('carry_evidence: proof %s (base %s, head %s): %d restamped, %d refused, %d stale at base (left)' % (

@@ -15,9 +15,9 @@ void pp_func_80019850(u32 state, u32 result)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
-                pp_call_v(0x80019490u, "iii", "func_80019490", 3, pp_ai(state), pp_ai(result), pp_ai(0));
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+                pp_call_v(0x80019490u, "iii", "seqCrossFade", 3, pp_ai(state), pp_ai(result), pp_ai(0));
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
             }
     }
 }

@@ -30,7 +30,7 @@ u32 pp_inflate_io_wait(void)
                 next = 0x80085A50u;
             }
         pp_call_v(0x800084E0u, "ii", "osInvalDCache", 2, pp_ai(fill), pp_ai(4096));
-        (s32)pp_call_i(0x80008630u, "iiiiiii", "__osPiRawStartDma", 7, pp_ai(0x80035488u), pp_ai(0), pp_ai(0), pp_ai(pp_ld_u32(0x800354A0u)), pp_ai(fill), pp_ai(4096), pp_ai(0x80035428u));
+        (s32)pp_call_i(0x80008630u, "iiiiiii", "osPiStartDma", 7, pp_ai(0x80035488u), pp_ai(0), pp_ai(0), pp_ai(pp_ld_u32(0x800354A0u)), pp_ai(fill), pp_ai(4096), pp_ai(0x80035428u));
         pp_st_u32(0x800354A0u, pp_ld_u32(0x800354A0u) + 4096);
         pp_st_s32(0x80035480u, pp_ld_s32(0x80035480u) ^ 1);
         return next;

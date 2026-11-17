@@ -7,7 +7,7 @@
  *   prep   0x800B811C  game thread: per-view camera finalise (0x80150B70 blocks
  *                      the scene reads), HUD elements + text into the 2D list
  *   draw   0x800A04C4  game thread, arg 0: lights, per-view scene
- *                      (func_8009F058 -> 0x8009DD88 -> 0x8009C8F0), RDP reset,
+ *                      (render_view -> 0x8009DD88 -> 0x8009C8F0), RDP reset,
  *                      HUD sprite list 0x80140BF0 into the 2D list
  *   end    0x800EDACC  gfx thread on message 2750: text console 0x800ED804,
  *                      2D-list close 0x800A48C8, G_DL(2D) + FULLSYNC + ENDDL,
@@ -43,7 +43,7 @@ typedef struct {
 } RdlLiveFrame;
 
 /* Run the selected steps (RDL_LIVE_*) on gc_rdram. The scene step brackets
- * func_8009F058 so emit_a/emit_b give the emission-identity range
+ * render_view so emit_a/emit_b give the emission-identity range
  * (rdl_emit_objmap). Returns 0 on success, -1 on fault. */
 int rdl_live_build(unsigned steps, RdlLiveFrame *out);
 

@@ -14,7 +14,7 @@ u16 pp_func_8001B968(u32 key)
 {
     {
         s32 identifier;
-        identifier = (s32)pp_call_i(0x8001EDF4u, "i", "func_8001EDF4", 1, pp_ai(key));
+        identifier = (s32)pp_call_i(0x8001EDF4u, "i", "vidGetInternalId", 1, pp_ai(key));
         if (identifier != -1)
             {
                 if (pp_ld_u32(0x8004BEB8u + (u32)(identifier & 255) * 416u + 96 /*VoiceState_80019C8C.identifier*/) == (u32)identifier && !(pp_ld_u32(0x8004BEB8u + (u32)(identifier & 255) * 416u + 36 /*VoiceState_80019C8C.flags*/) & 2))

@@ -36,7 +36,7 @@ void pp_place_cars_in_order(void)
                             stats = 0x80150F88u + (u32)(table * 96) * 1u;
                         ({ u32 _t1 = stats + 88 * 1u; pp_st_u32(_t1, pp_cv_u32((f32)pp_ld_u32(_t1) + pp_ld_f32(0x80152818u + pp_ld_u8(record + 0 /*Player.index*/) * 952u + 264 /*Model952.distance*/) / 528.0f)); });
                     }
-                pp_call_v(0x800CD8ECu, "ii", "func_800CD8EC", 2, pp_ai(pp_ld_u32(record + 72 /*Player.handle*/)), pp_ai((u8)refresh));
+                pp_call_v(0x800CD8ECu, "ii", "profile_stats_commit", 2, pp_ai(pp_ld_u32(record + 72 /*Player.handle*/)), pp_ai((u8)refresh));
             }
     }
 }

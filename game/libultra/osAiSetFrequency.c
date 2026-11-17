@@ -1,7 +1,7 @@
 /* game/libultra/osAiSetFrequency.c — HAND decompilation (libultra, AI).
  *   function : osAiSetFrequency   ROM addr 0x8000BF00   size 0x144
- *   why      : the first stub the boot reaches once the MusyX start-up runs (func_80010840 ->
- *              func_80010C68 -> osAiSetFrequency(22047), docs/063 sec. 11). Written from the
+ *   why      : the first stub the boot reaches once the MusyX start-up runs (sndInit ->
+ *              hw_ai_init -> osAiSetFrequency(22047), docs/063 sec. 11). Written from the
  *              disassembly (tools/playable/mdis.py 0x8000BF00 fn).
  *   what     : f = (f32)osViClock (s32 0x8002C368) / (f32)(u32)freq + 0.5f (single precision; the
  *              unsigned freq is cvt.s.w + 2^32 when negative); dacRate = IDO float->unsigned of f

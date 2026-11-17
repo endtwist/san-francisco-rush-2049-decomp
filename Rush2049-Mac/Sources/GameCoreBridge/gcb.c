@@ -112,7 +112,7 @@ static const PPPortInfo hi_route = { "route_next(watchdog)", 0x800B9338u, "ii", 
 
 /* The four sound STUBs of P5 (0x800E0050 engine-sound sync, 0x80091E5C
  * client_sync, 0x80091F34, 0x80091CA4) are gone (docs/061 P6.4): their
- * "handle 0x2" faults were the sound-command thread func_800992AC never
+ * "handle 0x2" faults were the sound-command thread sound_cmd_thread never
  * running in this path (the 128-block command pool ran dry, docs/063 sec. 11 /
  * game/audio/audio_thread.c). gcb_init attaches the audio lane's
  * sound-command thread model (gc_sound_cmd_attach) and the audio side runs
@@ -161,7 +161,7 @@ int gcb_init(void)
     /* snapshot path only (docs/127, owner decision 2026-11-15): the app's own hand ports of 0x800AC9BC
      * (trk_grid_descend), 0x800AD4C8 (trk_edge_near) and 0x800E681C (in_car_controls). On the boot path
      * the app dispatches what the headless runner dispatches: the credited ports of the merged registry
-     * (func_800AC9BC, func_800E681C) and of load10_adapters.c (race_frame_edge_near). */
+     * (trk_grid_descend, car_controls) and of load10_adapters.c (race_frame_edge_near). */
     if (!boot) {
         static const PPPortInfo *const snap[] = { &hi_edge, &hi_grid, &hi_car_controls, 0 };
         pp_hand_add_list(snap);
@@ -170,7 +170,7 @@ int gcb_init(void)
      * (boot_os.c osSpTaskStartGo -> gcb's sp_task hook): no 0x8000DF80 hook */
     if (!boot) pp_hand_add(&hi_sp_task);
     pp_hand_add_list(rdl_hud_vararg_ports());   /* HUD numbers: "%d" etc. (generated ports drop varargs) */
-    /* snapshot path (no threads): the sound-command thread func_800992AC runs
+    /* snapshot path (no threads): the sound-command thread sound_cmd_thread runs
      * right after every send to its queue / lock, as its priority 10 makes the
      * N64 do (game/audio gc_sound_cmd_attach: wraps 0x800075E0 / 0x80007440;
      * last, so it chains to every entry installed above). Not for boot_run. */
@@ -873,8 +873,8 @@ static void count_task(u32 data, u32 nsfd) { (void)data; (void)nsfd; g_audio_tas
  * call gc_audio_vi_tick again (docs/061 P5). */
 static double g_ai_acc;
 /* Since docs/061 P6 the audio side is the library's gc_audio_vi_tick (with the
- * sound-command thread func_800992AC: retrace -> per-frame sound update
- * func_80098FB8, queued commands) and gc_audio_vi_reset at every load (the
+ * sound-command thread sound_cmd_thread: retrace -> per-frame sound update
+ * sound_frame_update, queued commands) and gc_audio_vi_reset at every load (the
  * carry and the thread's held message restart, as the comment above wanted).
  * GCB_AUDIO_SNDCMD=0 (dev): the P5 sequence below, without the sound thread. */
 static int audio_sndcmd(void) { static int v = -1; if (v < 0) { const char *e = getenv("GCB_AUDIO_SNDCMD"); v = !(e && e[0] == '0'); } return v; }
@@ -2122,7 +2122,7 @@ int gcb_xtrack_apply(const char *road_bin)
     if (!base) { fprintf(stderr, "[xtrack] no free RDRAM range for %u bytes\n", flen); return -3; }
     base += 0x8000;
     memcpy(gc_rdram + (base & 0x7FFFFF), buf, (size_t)n);
-    /* = func_800AB638 with D_801526DC = base (tools/xtrack/drive_cmp.c point_road) */
+    /* = road_tables_init with D_801526DC = base (tools/xtrack/drive_cmp.c point_road) */
     u8 *h = gc_rdram + (base & 0x7FFFFF);
     u32 c[6]; for (int i = 0; i < 6; i++) c[i] = (u32)h[2 * i] << 8 | h[2 * i + 1];
     u32 segs = base + 16, nodes = segs + c[0] * 132, polys = nodes + c[1] * 20, verts = polys + c[2] * 24;

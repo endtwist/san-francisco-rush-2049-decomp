@@ -5,7 +5,7 @@
  *
  * The scene is drawn by Input_ProcessGameplayPad (0x800A04C4, which builds the
  * frame) calling, per viewport i < *(u8*)0x80146204,
- *     func_8009F058(i, 0x80150B70 + i*152)          (wave2/loop, PASS)
+ *     render_view(i, 0x80150B70 + i*152)          (wave2/loop, PASS)
  * which builds the view's camera/matrices, runs the scenery mask 0x8009EBC0 and
  * walks the scene tree through 0x8009DD88 (scene walker) -> 0x8009C8F0
  * (track_geometry_process: distance cull, LOD select incl. child nodes, DL
@@ -40,7 +40,7 @@
 #include <setjmp.h>
 #include <zlib.h>
 
-void pp_func_8009F058(s32 view, u32 eye);   /* game/render/func_8009F058.c */
+void pp_func_8009F058(s32 view, u32 eye);   /* game/render/render_view.c */
 void trk_mem_attach(u8 *image);              /* game/track/track_mem.c */
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];

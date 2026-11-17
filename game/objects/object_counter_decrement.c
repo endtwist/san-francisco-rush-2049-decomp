@@ -7,11 +7,11 @@
  * Hand fixes go in game/objects/object_counter_decrement.c (see docs/058). */
 #include "pp_rt.h"
 
-static u32 pp_func_80095F8C(u32 arg0);
+static u32 pp_heap_find(u32 arg0);
 void pp_object_counter_decrement(u32 address);
 
-static /* func_80095F8C @ 0x80095F8C: mechanically ported by port.py */
-u32 pp_func_80095F8C(u32 arg0)
+static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+u32 pp_heap_find(u32 arg0)
 {
     {
         s32 var_v0;
@@ -42,12 +42,12 @@ void pp_object_counter_decrement(u32 address)
         u32 block;
         s32 count;
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        owner = pp_func_80095F8C(address);
-        block = pp_call_i(0x80095EF4u, "iii", "func_80095EF4", 3, pp_ai(owner), pp_ai(address), pp_ai(0));
+        owner = pp_heap_find(address);
+        block = pp_call_i(0x80095EF4u, "iii", "heap_block_find", 3, pp_ai(owner), pp_ai(address), pp_ai(0));
         count = pp_ld_u8(block + 22 * 1u);
         if (count > 0)
             pp_st_u8(block + 22 * 1u, (u8)(count - 1));
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
     }
 }
 

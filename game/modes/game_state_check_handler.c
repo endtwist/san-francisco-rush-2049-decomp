@@ -16,7 +16,7 @@ void pp_game_state_check_handler(s32 arg0, s32 arg1)
         if (arg0)
             {
             }
-        if ((s32)pp_call_i(0x8000BE50u, "ii", "osPfsReAllocate", 2, pp_ai(0), pp_ai((u32)arg1)) == 7)
+        if ((s32)pp_call_i(0x8000BE50u, "ii", "osGetThreadId", 2, pp_ai(0), pp_ai((u32)arg1)) == 7)
             {
                 pp_call_v(0x800C9AE0u, "", "game_mode_handler", 0);
             }

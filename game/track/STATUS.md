@@ -45,7 +45,7 @@ Validation key:
 | body/wall collision | 0x800C6404 (+0x800C5644, 0x800C36A0) | — | — | NOT STARTED (next) |
 | scene walker (full) | 0x8009DD88 | — | — | NOT STARTED |
 | track_geometry_process DL emission | 0x8009C8F0 tail | — | — | NOT STARTED |
-| 0x800A377C ("track_render_process") | 0x800A377C | — | — | NOT TRACK: controller-pak/save service (osPfs*), see doc 044 |
+| 0x800A377C ("pak_poll") | 0x800A377C | — | — | NOT TRACK: controller-pak/save service (osPfs*), see doc 044 |
 | 0x80096734 ("interpreter") | 0x80096734 | — | — | NOT TRACK: F3DEX2 DL relocator in the loader thread (doc 041), spot-confirmed |
 | 0x800992AC | 0x800992AC | — | — | NOT TRACK: music/loader thread entry (doc 041 verdict) |
 

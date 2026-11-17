@@ -15,7 +15,7 @@ import rtree
 import statemap
 
 G = os.path.join(rtree.REPO, 'game')
-FILES = ['race/race_countdown.c', 'race/race.c', 'inflate/car_spawn_at_checkpoint.c']
+FILES = ['race/race_countdown.c', 'race/race.c', 'inflate/deflate_slow.c']
 
 # (func, kind, acc, cls, addr, stride) that must be present
 EXPECT = [

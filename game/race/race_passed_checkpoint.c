@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 void pp_race_passed_checkpoint(u32 m, f32 time);
-static s32 pp_func_800B61A8(s32 a0, s32 a1, s32 a2, u8 a3);
+static s32 pp_sfx_play(s32 a0, s32 a1, s32 a2, u8 a3);
 
 /* race_passed_checkpoint @ 0x800D24C8: mechanically ported by port.py */
 void pp_race_passed_checkpoint(u32 m, f32 time)
@@ -38,13 +38,13 @@ void pp_race_passed_checkpoint(u32 m, f32 time)
             {
                 if (pp_ld_s16(m + 2018 /*Model.last_cp*/) == pp_ld_s16(0x80151CE8u + 4 /*Track.finish_line*/) && !(pp_ld_u32(0x801174B4u) & 8))
                     {
-                        pp_call_v(0x800D2458u, "if", "func_800D2458", 2, pp_ai((u32)player), pp_af(time));
+                        pp_call_v(0x800D2458u, "if", "race_split_time", 2, pp_ai((u32)player), pp_af(time));
                     }
                 pp_st_s8(0x80152015u, (s8)(pp_ld_s16(m + 2020 /*Model.next_cp*/) == pp_ld_s16(0x80151CE8u + 4 /*Track.finish_line*/) && pp_ld_s8(m + 2024 /*Model.laps*/) + 1 == pp_ld_s16(0x80152734u)));
             }
         if (completed_lap)
             {
-                pp_call_v(0x800D2054u, "if", "func_800D2054", 2, pp_ai((u32)(s32)pp_ld_s16(m + 1990 /*Model.slot*/)), pp_af(time));
+                pp_call_v(0x800D2054u, "if", "race_lap_time_record", 2, pp_ai((u32)(s32)pp_ld_s16(m + 1990 /*Model.slot*/)), pp_af(time));
                 if (pp_ld_s8(m + 2024 /*Model.laps*/) == pp_ld_s16(0x80152734u) && !pp_ld_s8(gc + 239 /*GameCar.place_locked*/))
                     {
                         pp_call_v(0x800D1CE0u, "if", "car_setup_confirm", 2, pp_ai((u32)(s32)pp_ld_s16(m + 1990 /*Model.slot*/)), pp_af(time));
@@ -60,16 +60,16 @@ void pp_race_passed_checkpoint(u32 m, f32 time)
                                 switch ((s32)pp_ld_s8(gc + 238 /*GameCar.place*/))
                                     {
                                         case 0:
-                                            pp_func_800B61A8(64, player, 1, 1);
+                                            pp_sfx_play(64, player, 1, 1);
                                         break;
                                         case 1:
-                                            pp_func_800B61A8(68, player, 1, 1);
+                                            pp_sfx_play(68, player, 1, 1);
                                         break;
                                         case 2:
-                                            pp_func_800B61A8(67, player, 1, 1);
+                                            pp_sfx_play(67, player, 1, 1);
                                         break;
                                         default:
-                                            pp_func_800B61A8(65, player, 1, 1);
+                                            pp_sfx_play(65, player, 1, 1);
                                         break;
                                     }
                                 pp_st_s8(gc + 776 /*GameCar.finish_a*/, 1);
@@ -85,11 +85,11 @@ void pp_race_passed_checkpoint(u32 m, f32 time)
                                 {
                                     if (pp_ld_s8(0x80152014u) == 1)
                                         {
-                                            pp_func_800B61A8(74, player, 1, 1);
+                                            pp_sfx_play(74, player, 1, 1);
                                         }
                                     else
                                         {
-                                            pp_call_i(0x800D197Cu, "ifiiiii", "car_stats_display", 7, pp_ai(0), pp_af(2.0f), pp_ai(1), pp_ai(0), pp_ai(2), pp_ai((u32)(pp_ld_s8(0x80152014u) + 79)), pp_ai(80));
+                                            pp_call_i(0x800D197Cu, "ifiiiii", "event_post", 7, pp_ai(0), pp_af(2.0f), pp_ai(1), pp_ai(0), pp_ai(2), pp_ai((u32)(pp_ld_s8(0x80152014u) + 79)), pp_ai(80));
                                         }
                                 }
                     }
@@ -105,8 +105,8 @@ PPRet pp_thunk_race_passed_checkpoint(const PPArg *a)
 }
 const PPPortInfo pp_info_race_passed_checkpoint = { "race_passed_checkpoint", 0x800D24C8u, "if", 'v', 32, pp_thunk_race_passed_checkpoint, 'g' };
 
-static /* func_800B61A8 @ 0x800B61A8: mechanically ported by port.py */
-s32 pp_func_800B61A8(s32 a0, s32 a1, s32 a2, u8 a3)
+static /* sfx_play @ 0x800B61A8: mechanically ported by port.py */
+s32 pp_sfx_play(s32 a0, s32 a1, s32 a2, u8 a3)
 {
     {
         if (pp_ld_s8(0x8010FFC0u) == 0)
@@ -117,6 +117,6 @@ s32 pp_func_800B61A8(s32 a0, s32 a1, s32 a2, u8 a3)
             {
                 return -1;
             }
-        return (s32)pp_call_i(0x80092360u, "iiii", "entity_flags_apply", 4, pp_ai((u32)a0), pp_ai((u32)a1), pp_ai((u32)a2), pp_ai(a3));
+        return (s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai((u32)a0), pp_ai((u32)a1), pp_ai((u32)a2), pp_ai(a3));
     }
 }

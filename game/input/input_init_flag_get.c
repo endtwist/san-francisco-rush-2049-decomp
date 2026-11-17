@@ -16,7 +16,7 @@ void pp_input_init_flag_get(void)
         u32 p;
         if (pp_ld_s8(0x801147C4u) == 0)
             {
-                pp_call_v(0x800B73E4u, "", "func_800B73E4", 0);
+                pp_call_v(0x800B73E4u, "", "frame_callbacks_init", 0);
             }
         p = 0x801551E8u;
         do

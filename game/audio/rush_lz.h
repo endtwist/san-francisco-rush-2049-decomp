@@ -1,7 +1,7 @@
 /* game/audio/rush_lz.h — the game's LZ codec (ROM file load type 1).
  *
  * func_80004AFC (boot segment, 596 bytes), reached from the file loader
- * func_80097164 via func_80002660 when the per-file type table at
+ * res_load via func_80002660 when the per-file type table at
  * 0x80123564 says 1. Used for the MusyX group (proj/pool/sdir = ROM files
  * 6/7/8), the 12 songs (files 10..21) and ~40 other files.
  * See docs/046-audio.md for format + validation.

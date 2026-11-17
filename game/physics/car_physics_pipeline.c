@@ -13,14 +13,14 @@ void pp_car_physics_pipeline(u32 arg0);
 void pp_car_physics_pipeline(u32 arg0)
 {
     {
-        pp_call_v(0x800CF06Cu, "i", "func_800CF06C", 1, pp_ai(arg0));
-        pp_call_v(0x800E23A4u, "i", "func_800E23A4", 1, pp_ai(arg0));
-        pp_call_v(0x800E1C30u, "i", "func_800E1C30", 1, pp_ai(arg0));
-        pp_call_v(0x800E1AA0u, "i", "func_800E1AA0", 1, pp_ai(arg0));
-        pp_call_v(0x800E15A0u, "i", "func_800E15A0", 1, pp_ai(arg0));
-        pp_call_v(0x800E1540u, "i", "func_800E1540", 1, pp_ai(arg0));
-        pp_call_v(0x800E114Cu, "i", "func_800E114C", 1, pp_ai(arg0));
-        pp_call_v(0x800D0424u, "i", "func_800D0424", 1, pp_ai(arg0));
+        pp_call_v(0x800CF06Cu, "i", "road", 1, pp_ai(arg0));
+        pp_call_v(0x800E23A4u, "i", "forces1", 1, pp_ai(arg0));
+        pp_call_v(0x800E1C30u, "i", "forces2", 1, pp_ai(arg0));
+        pp_call_v(0x800E1AA0u, "i", "antispin", 1, pp_ai(arg0));
+        pp_call_v(0x800E15A0u, "i", "torques", 1, pp_ai(arg0));
+        pp_call_v(0x800E1540u, "i", "accelerations", 1, pp_ai(arg0));
+        pp_call_v(0x800E114Cu, "i", "velocities", 1, pp_ai(arg0));
+        pp_call_v(0x800D0424u, "i", "positions", 1, pp_ai(arg0));
     }
 }
 

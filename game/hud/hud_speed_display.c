@@ -43,22 +43,22 @@ void pp_hud_speed_display(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4)
         if (numA > 0 && numB > 0)
             {
                 pp_st_s32(0x80110268u, numA);
-                pp_st_u32(0x8011025Cu, pp_call_i(0x80097470u, "ii", "audio_dma_sync", 2, pp_ai(0), pp_ai((u32)(s32)((u32)pp_ld_s32(0x80110268u) * 60u))));
+                pp_st_u32(0x8011025Cu, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai((u32)(s32)((u32)pp_ld_s32(0x80110268u) * 60u))));
                 pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(pp_ld_u32(0x8011025Cu)), pp_ai(0));
                 for (i = 0; i < pp_ld_s32(0x80110268u); i++)
                     {
                         pp_st_s8(pp_ld_u32(0x8011025Cu) + (u32)i * 60u + 8 /*.unk8*/, 1);
                         pp_st_s8(pp_ld_u32(0x8011025Cu) + (u32)i * 60u + 9 /*.unk9*/, 0);
-                        pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai(0x80146170u), pp_ai(pp_ld_u32(0x8011025Cu) + (u32)i * 60u + 0 /*.link*/), pp_ai(pp_ld_u32(0x80146170u + 8 /*List.head*/)));
+                        pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146170u), pp_ai(pp_ld_u32(0x8011025Cu) + (u32)i * 60u + 0 /*.link*/), pp_ai(pp_ld_u32(0x80146170u + 8 /*List.head*/)));
                     }
                 pp_st_s32(0x8011026Cu, numB);
-                pp_st_u32(0x80110260u, pp_call_i(0x80097470u, "ii", "audio_dma_sync", 2, pp_ai(0), pp_ai((u32)(s32)((u32)pp_ld_s32(0x8011026Cu) * 44u))));
+                pp_st_u32(0x80110260u, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai((u32)(s32)((u32)pp_ld_s32(0x8011026Cu) * 44u))));
                 pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(pp_ld_u32(0x80110260u)), pp_ai(0));
                 for (i = 0; i < pp_ld_s32(0x8011026Cu); i++)
                     {
                         pp_st_s8(pp_ld_u32(0x80110260u) + (u32)i * 44u + 8 /*.unk8*/, 1);
                         pp_st_s8(pp_ld_u32(0x80110260u) + (u32)i * 44u + 9 /*.unk9*/, 0);
-                        pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai(0x801461B0u), pp_ai(pp_ld_u32(0x80110260u) + (u32)i * 44u + 0 /*.link*/), pp_ai(pp_ld_u32(0x801461B0u + 8 /*List.head*/)));
+                        pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x801461B0u), pp_ai(pp_ld_u32(0x80110260u) + (u32)i * 44u + 0 /*.link*/), pp_ai(pp_ld_u32(0x801461B0u + 8 /*List.head*/)));
                     }
                 pp_st_f32(0x80139318u, 1.1e3f * arg2);
                 pp_st_f32(0x8013C090u, arg3);

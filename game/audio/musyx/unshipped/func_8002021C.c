@@ -15,10 +15,10 @@ s16 pp_func_8002021C(u8 channel, s16 value)
     {
         s16 previous;
         channel = (u8)(channel & 15);
-        pp_call_v(0x80014594u, "", "func_80014594", 0);
+        pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
         previous = pp_ld_s16(0x8004BE98u + channel * 2u);
         pp_st_s16(0x8004BE98u + channel * 2u, value);
-        pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
         return previous;
     }
 }

@@ -26,7 +26,7 @@
  },
  "game:0x800DE20C": {
   "theme": "rare path of a live feature",
-  "label": "Controller Pak event callback (stored at 0x80144008, called by the pak manager 0x800A377C via jalr with events 0xA..0xD); name save_settings is a guess",
+  "label": "Controller Pak event callback (stored at 0x80144008, called by the pak manager 0x800A377C via jalr with events 0xA..0xD); name pak_error_box is a guess",
   "interesting": ""
  },
  "game:0x800A0F6C": {
@@ -41,7 +41,7 @@
  },
  "game:0x800A133C": {
   "theme": "unused variants of live functions",
-  "label": "overlay loader variant: identical code to InitMaxPath 0x800A1244 (live ovl1 loader, docs/067 sec. 8) with other fixed load/bss addresses (0x803C....)",
+  "label": "overlay loader variant: identical code to overlay_b_load 0x800A1244 (live ovl1 loader, docs/067 sec. 8) with other fixed load/bss addresses (0x803C....)",
   "interesting": ""
  },
  "game:0x800F7E70": {
@@ -61,7 +61,7 @@
  },
  "game:0x800EE8B4": {
   "theme": "unknown",
-  "label": "unreferenced update routine reading osTvType (0x80000300) and calling get_tv_offset: TV-standard (NTSC/PAL/MPAL) dependent screen/effect setup - guess",
+  "label": "unreferenced update routine reading osTvType (0x80000300) and calling vi_mode_index: TV-standard (NTSC/PAL/MPAL) dependent screen/effect setup - guess",
   "interesting": ""
  },
  "ovl1:0x803AD0D4": {

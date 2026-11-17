@@ -7,13 +7,13 @@
  * Hand fixes go in game/physics/physics_friction_apply.c (see docs/058). */
 #include "pp_rt.h"
 
-static s32 pp_func_800B98D8(s32 node, s32 depth);
-static void pp_func_800B9B64(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outIdx);
+static s32 pp_road_node_walk_check(s32 node, s32 depth);
+static void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outIdx);
 void pp_physics_friction_apply(void);
 static s32 pp_physics_velocity_clamp(s32 node, s32 pos, u32 out, s32 depth);
 
-static /* func_800B98D8 @ 0x800B98D8: mechanically ported by port.py */
-s32 pp_func_800B98D8(s32 node, s32 depth)
+static /* road_node_walk_check @ 0x800B98D8: mechanically ported by port.py */
+s32 pp_road_node_walk_check(s32 node, s32 depth)
 {
     {
         s32 i;
@@ -36,8 +36,8 @@ s32 pp_func_800B98D8(s32 node, s32 depth)
     }
 }
 
-static /* func_800B9B64 @ 0x800B9B64: mechanically ported by port.py */
-void pp_func_800B9B64(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outIdx)
+static /* road_graph_nearest @ 0x800B9B64: mechanically ported by port.py */
+void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outIdx)
 {
     {
         f32 best;
@@ -109,10 +109,10 @@ void pp_physics_friction_apply(void)
                     }
                 else
                     {
-                        pp_func_800B9B64(i, 1, _fp + 4, pp_ld_u32(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)i * 16u + 12 /*.points*/), _fp + 8);
+                        pp_road_graph_nearest(i, 1, _fp + 4, pp_ld_u32(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)i * 16u + 12 /*.points*/), _fp + 8);
                         pp_st_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)i * 16u + 1 /*.next*/, (s8)pp_ld_s32(_fp + 4));
                         pp_st_u16(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)i * 16u + 2 /*.nextPos*/, (u16)pp_ld_s32(_fp + 8));
-                        pp_func_800B9B64(i, 0, _fp + 4, (u32)(pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)i * 16u + 10 /*.numPoints*/) - 1) * 6u + pp_ld_u32(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)i * 16u + 12 /*.points*/), _fp + 8);
+                        pp_road_graph_nearest(i, 0, _fp + 4, (u32)(pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)i * 16u + 10 /*.numPoints*/) - 1) * 6u + pp_ld_u32(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)i * 16u + 12 /*.points*/), _fp + 8);
                         pp_st_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)i * 16u + 4 /*.prev*/, (s8)pp_ld_s32(_fp + 4));
                         pp_st_u16(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)i * 16u + 6 /*.prevPos*/, (u16)pp_ld_s32(_fp + 8));
                     }
@@ -150,7 +150,7 @@ s32 pp_physics_velocity_clamp(s32 node, s32 pos, u32 out, s32 depth)
     {
         s32 i;
         s16 best;
-        if (!pp_func_800B98D8(node, depth))
+        if (!pp_road_node_walk_check(node, depth))
             {
                 return 0;
             }

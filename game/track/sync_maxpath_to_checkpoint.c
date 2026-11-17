@@ -7,13 +7,13 @@
  * Hand fixes go in game/track/sync_maxpath_to_checkpoint.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_PrevMaxPath(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom);
+static void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom);
 void pp_sync_maxpath_to_checkpoint(void);
 
 /* NOTE: string "Start": 2 copies in the image; the retail code of sync_maxpath_to_checkpoint addresses 0x80123850 */
 
 static /* PrevMaxPath @ 0x800A11E4: mechanically ported by port.py */
-void pp_PrevMaxPath(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom)
+void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom)
 {
     PP_FRAME(_fp, 8);
     pp_st_u32(_fp + 0, _a_name);
@@ -39,7 +39,7 @@ void pp_PrevMaxPath(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32
         if (bssStart)
             {
             }
-        p = pp_call_i(0x800A0FDCu, "ii", "NextMaxPath", 2, pp_ai(dst), pp_ai((u32)((s32)(end - dst) / 1)));
+        p = pp_call_i(0x800A0FDCu, "ii", "heap_alloc_at", 2, pp_ai(dst), pp_ai((u32)((s32)(end - dst) / 1)));
         pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(p), pp_ai(0));
         pp_call_v(0x800026C0u, "iii", "inflate_decompress", 3, pp_ai(rom), pp_ai(dst), pp_ai(1));
         pp_call_v(0x80008590u, "ii", "bzero", 2, pp_ai(bssStart), pp_ai((u32)((s32)(bssEnd - bssStart) / 1)));
@@ -51,7 +51,7 @@ void pp_PrevMaxPath(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32
 void pp_sync_maxpath_to_checkpoint(void)
 {
     {
-        pp_PrevMaxPath(2151195648u, 0x80123850u, 2151396224u, 0x803BAE20u, 0x00BDA100u, 0x803B9A50u, 0x8011ED00u, pp_ld_u32(0x8002B020u));
+        pp_game_load_overlay(2151195648u, 0x80123850u, 2151396224u, 0x803BAE20u, 0x00BDA100u, 0x803B9A50u, 0x8011ED00u, pp_ld_u32(0x8002B020u));
     }
 }
 

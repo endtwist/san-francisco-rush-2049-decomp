@@ -37,7 +37,7 @@ void pp_game_timer_pause(s32 h)
             {
                 pp_st_u8(e + 14 /*Event.flag14*/, 1);
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
     }
 }
 

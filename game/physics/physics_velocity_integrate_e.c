@@ -7,7 +7,7 @@
  * Hand fixes go in game/physics/physics_velocity_integrate_e.c (see docs/058). */
 #include "pp_rt.h"
 
-static s32 pp_model_bounds_calc(s32 flag, u32 obj);
+static s32 pp_visual_show_set(s32 flag, u32 obj);
 static s32 pp_rand(void);
 static f32 pp_Random(f32 max);
 static u32 pp_model_mat(s16 idx);
@@ -16,16 +16,16 @@ static void pp_physics_velocity_integrate_a(u32 ipa_s1, s32 arg1, s32 ipa_s2, f3
 void pp_physics_velocity_integrate_e(u32 arg0, s16 arg1);
 
 static /* model_bounds_calc @ 0x8008B26C: mechanically ported by port.py */
-s32 pp_model_bounds_calc(s32 flag, u32 obj)
+s32 pp_visual_show_set(s32 flag, u32 obj)
 {
     {
         if (flag)
             {
-                pp_call_v(0x8008B0D8u, "iii", "model_transform_setup", 3, pp_ai((u32)pp_ld_s16(obj + 6 /*.model*/)), pp_ai(0), pp_ai(15));
+                pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s16(obj + 6 /*.model*/)), pp_ai(0), pp_ai(15));
             }
         else
             {
-                pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai((u32)pp_ld_s16(obj + 6 /*.model*/)), pp_ai(1), pp_ai(15));
+                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(obj + 6 /*.model*/)), pp_ai(1), pp_ai(15));
             }
         return flag;
     }
@@ -96,7 +96,7 @@ void pp_physics_velocity_integrate_a(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f
                         if (t < 100)
                             {
                                 m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));
-                                pp_call_v(0x8008B32Cu, "iif", "func_8008B32C", 3, pp_ai(m), pp_ai(m), pp_af((f32)t / 1.0e2f));
+                                pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(m), pp_ai(m), pp_af((f32)t / 1.0e2f));
                             }
                     }
                 else
@@ -107,7 +107,7 @@ void pp_physics_velocity_integrate_a(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f
                             if (t < 100)
                                 {
                                     m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));
-                                    pp_call_v(0x8008B32Cu, "iif", "func_8008B32C", 3, pp_ai(m), pp_ai(m), pp_af((f32)t / 1.0e2f));
+                                    pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(m), pp_ai(m), pp_af((f32)t / 1.0e2f));
                                 }
                             pp_st_s16(ipa_s1 + 4 /*.state*/, (s16)(pp_ld_s16(ipa_s1 + 4 /*.state*/) + 1));
                             if (pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 3)
@@ -128,14 +128,14 @@ void pp_physics_velocity_integrate_a(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f
                     {
                         pp_st_s16(ipa_s1 + 4 /*.state*/, 5);
                     }
-                if (pp_model_bounds_calc(pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 0, ipa_s1) != 0)
+                if (pp_visual_show_set(pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 0, ipa_s1) != 0)
                     {
-                        (s32)pp_call_i(0x8008B000u, "iii", "func_8008B000", 3, pp_ai((u32)(s32)pp_ld_u16(0x801427C0u + (u32)ipa_s2 * 2u)), pp_ai(0), pp_ai((u32)(s32)pp_ld_u16(0x80161368u + (u32)pp_ld_s16(ipa_s1 + 4 /*.state*/) * 2u)));
+                        (s32)pp_call_i(0x8008B000u, "iii", "model_part_set", 3, pp_ai((u32)(s32)pp_ld_u16(0x801427C0u + (u32)ipa_s2 * 2u)), pp_ai(0), pp_ai((u32)(s32)pp_ld_u16(0x80161368u + (u32)pp_ld_s16(ipa_s1 + 4 /*.state*/) * 2u)));
                         return;
                     }
             }
 reload:
-        pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai((u32)pp_ld_s16(ipa_s1 + 6 /*.model*/)), pp_ai(1), pp_ai(15));
+        pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(ipa_s1 + 6 /*.model*/)), pp_ai(1), pp_ai(15));
         pp_st_s16(ipa_s1 + 4 /*.state*/, -1);
     }
 }

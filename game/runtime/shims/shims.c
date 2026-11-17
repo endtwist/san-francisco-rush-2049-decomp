@@ -74,7 +74,7 @@ s32 pp_shim_bcmp(u32 a, u32 b, s32 n)
  * names are swapped relative to their meaning:
  *   __isinf(x) = 1 iff exp == 0x7FF and mantissa != 0   (NaN)
  *   __isnan(x) = 1 iff exp == 0x7FF and mantissa == 0   (+-Inf)
- * fcvt (gen/fcvt.c) calls them exactly like that ("NaN" vs "Inf"). */
+ * fcvt (gen/vsprintf.c) calls them exactly like that ("NaN" vs "Inf"). */
 static int dbl_allones(f64 x, u64 *mant)
 {
     u64 u; memcpy(&u, &x, 8);
@@ -85,11 +85,11 @@ s32 pp_shim_isinf(f64 x) { u64 m; return dbl_allones(x, &m) ? m != 0 : 0; }
 s32 pp_shim_isnan(f64 x) { u64 m; return dbl_allones(x, &m) ? m == 0 : 0; }
 
 /* sprintf 0x80004990: spills a0..a3 to its arg area and calls
- * fcvt(buf, fmt, &arg2) — the ROM's BSD vsprintf (gen/fcvt.c). Here the
+ * fcvt(buf, fmt, &arg2) — the ROM's BSD vsprintf (gen/vsprintf.c). Here the
  * caller's PPArgs are laid out as o32 argument slots in a shadow-stack frame
  * (above the 8 MB mirror, never compared), so fcvt walks them exactly as it
  * walks the ROM stack. */
-s32 pp_fcvt(u32 fp, u32 fmt0, u32 ap);
+s32 pp_vsprintf(u32 fp, u32 fmt0, u32 ap);
 s32 pp_shim_sprintf(int n, const char *sig, const PPArg *args)
 {
     PP_FRAME(fr, 8 * 40);
@@ -112,14 +112,14 @@ s32 pp_shim_sprintf(int n, const char *sig, const PPArg *args)
         }
     }
     if (n < 2) gc_fatal("sprintf shim: %d args", n);
-    return pp_fcvt(pp_ld_u32(fr), pp_ld_u32(fr + 4), fr + 8);
+    return pp_vsprintf(pp_ld_u32(fr), pp_ld_u32(fr + 4), fr + 8);
 }
 
 /* libultra __sinf 0x80008730 / __cosf 0x800088F0 -> game/physics */
 static PPRet t_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_sinf(a[0].v.f); return r; }
 static PPRet t_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_cosf(a[0].v.f); return r; }
 /* libm sqrtf 0x8000E3C0: the ROM body is `jr ra; sqrt.s f0, f12` (16 bytes incl. 2 nops), one
- * IEEE single-precision square root. Callers: func_8001C860 (wave2/musyx override pp_call) and
+ * IEEE single-precision square root. Callers: s3d_emitter_calc (wave2/musyx override pp_call) and
  * inline jal sites in the game image (core12, docs/088). */
 static PPRet t_sqrtf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = sqrtf(a[0].v.f); return r; }
 
@@ -365,8 +365,8 @@ static PPRet h_spgetstatus(const PPArg *a) { (void)a; return hw(0x8000D2A0u,
 #define INFO(var, nm, addr, sig, ret, fn, org) \
     static const PPPortInfo var = { nm, addr, sig, ret, 32, fn, org };
 INFO(i_bzero,   "bzero",               0x80008590u, "ii",  'v', t_bzero, 's')
-INFO(i_isinf,   "__isinf",             0x80002BF0u, "d",   'i', t_isinf, 's')
-INFO(i_isnan,   "__isnan",             0x80002C60u, "d",   'i', t_isnan, 's')
+INFO(i_isinf,   "__isnan",             0x80002BF0u, "d",   'i', t_isinf, 's')
+INFO(i_isnan,   "__isinf",             0x80002C60u, "d",   'i', t_isnan, 's')
 INFO(i_sinf,    "sinf",                0x80008730u, "f",   'f', t_sinf, 's')
 INFO(i_cosf,    "cosf",                0x800088F0u, "f",   'f', t_cosf, 's')
 INFO(i_sqrtf,   "sqrtf",               0x8000E3C0u, "f",   'f', t_sqrtf, 's')
@@ -374,30 +374,30 @@ INFO(i_viut,    "viUpdateTime",        0x800013F4u, "",    'v', t_viUpdateTime, 
 INFO(i_vigt,    "viGetTimeToDeadline", 0x80001578u, "",    'f', t_viGetTimeToDeadline, 's')
 INFO(i_mqc,     "osCreateMesgQueue",   0x80006A00u, "iii", 'v', t_mq_create, 's')
 INFO(i_mqr,     "osRecvMesg",          0x80007270u, "iii", 'i', t_mq_recv, 's')
-INFO(i_mqj,     "osSendMesg",          0x80007440u, "iii", 'i', t_mq_jam, 's')
-INFO(i_mqs,     "osJamMesg",           0x800075E0u, "iii", 'i', t_mq_send, 's')
+INFO(i_mqj,     "osJamMesg",          0x80007440u, "iii", 'i', t_mq_jam, 's')
+INFO(i_mqs,     "osSendMesg",           0x800075E0u, "iii", 'i', t_mq_send, 's')
 INFO(i_v2p,     "osVirtualToPhysical", 0x8000D5C0u, "i",   'i', t_v2p, 's')
-INFO(i_pidma,   "__osPiRawStartDma",   0x80008630u, "iiiiiii", 'i', t_pidma, 'b')
+INFO(i_pidma,   "osPiStartDma",   0x80008630u, "iiiiiii", 'i', t_pidma, 'b')
 INFO(i_wbd,     "osWritebackDCache",   0x80007CA0u, "ii",  'v', t_wbdcache, 'b')
-INFO(i_sgim,    "osSetGlobalIntMask",  0x800071D0u, "i",   'i', h_setglobalintmask, 'w')
+INFO(i_sgim,    "osSetIntMask",  0x800071D0u, "i",   'i', h_setglobalintmask, 'w')
 INFO(i_dis,     "__osDisableInt",      0x8000C4B0u, "",    'i', h_disableint, 'w')
 INFO(i_res,     "__osRestoreInt",      0x8000C520u, "i",   'v', h_restoreint, 'w')
 INFO(i_start,   "osStartThread",       0x80007080u, "i",   'v', h_startthread, 'w')
-INFO(i_stop,    "osPfsChecker_full",   0x8000BD90u, "i",   'v', h_stopthread, 'w')
-INFO(i_cinit,   "__osContBuildPacket", 0x80009450u, "iii", 'i', h_continit, 'w')
-INFO(i_minit,   "osMotorInit",         0x80009F20u, "ii",  'i', h_motorinit, 'w')
-INFO(i_mstart,  "osMotorStart",        0x8000A194u, "iii", 'i', h_motorstart, 'w')
-INFO(i_pfsdel,  "osPfsDeleteFile",     0x8000A520u, "iii", 'i', h_pfsdelete, 'w')
+INFO(i_stop,    "osStopThread",   0x8000BD90u, "i",   'v', h_stopthread, 'w')
+INFO(i_cinit,   "osContInit", 0x80009450u, "iii", 'i', h_continit, 'w')
+INFO(i_minit,   "__osMotorAccess",         0x80009F20u, "ii",  'i', h_motorinit, 'w')
+INFO(i_mstart,  "osMotorInit",        0x8000A194u, "iii", 'i', h_motorstart, 'w')
+INFO(i_pfsdel,  "osPfsFileState",     0x8000A520u, "iii", 'i', h_pfsdelete, 'w')
 INFO(i_spst,    "__osSpGetStatus",     0x8000D2A0u, "",    'i', h_spgetstatus, 'w')
 INFO(i_bcopy,   "bcopy",               0x8000D2B0u, "iii", 'i', t_bcopy, 's')
 INFO(i_bcmp,    "bcmp",                0x8000F8D0u, "iii", 'i', t_bcmp, 's')
 
 /* generated (gen/NAME.c) */
 extern const PPPortInfo pp_info_osScAddClient, pp_info_viDeadlinePassed, pp_info_update_viewport,
-    pp_info_memchr, pp_info_memset, pp_info_modff, pp_info_fcvt, pp_info_osSetEventMesgAlt,
+    pp_info_memchr, pp_info_memset, pp_info_modff, pp_info_vsprintf, pp_info_osSetEventMesg,
     pp_info_strlen, pp_info_memcpy, pp_info_guOrtho, pp_info_guPerspective, pp_info_guLookAtF,
-    pp_info_guMtxF2L, pp_info_guMtxIdentF, pp_info_guMtxIdent, pp_info_osPfsReAllocate,
-    pp_info_modf, pp_info___ecvt_internal, pp_info___round_helper;   /* fcvt's libm helpers (gen/fcvt.c, batch 15) */
+    pp_info_guMtxF2L, pp_info_guMtxIdentF, pp_info_guMtxIdent, pp_info_osGetThreadId,
+    pp_info_modf, pp_info___ecvt_internal, pp_info___round_helper;   /* fcvt's libm helpers (gen/vsprintf.c, batch 15) */
 
 /* sorted by address */
 const PPShim pp_shim_table[] = {
@@ -412,14 +412,14 @@ const PPShim pp_shim_table[] = {
     { 0x80002A64u, "modff",               NULL,                                   'a', &pp_info_modff, NULL },
     { 0x80002BF0u, "__isinf",             "1 iff NaN (name swapped in the ROM)",  'a', &i_isinf, NULL },
     { 0x80002C60u, "__isnan",             "1 iff +-Inf (name swapped in the ROM)",'a', &i_isnan, NULL },
-    { 0x80002CD0u, "fcvt",                "BSD vsprintf(buf, fmt, ap)",           'a', &pp_info_fcvt, NULL },
+    { 0x80002CD0u, "fcvt",                "BSD vsprintf(buf, fmt, ap)",           'a', &pp_info_vsprintf, NULL },
     { 0x80003C3Cu, "__ecvt_internal",     "BSD cvt() (fcvt's callee)",           'a', &pp_info___ecvt_internal, NULL },
     { 0x80004674u, "__round_helper",      "BSD round() (fcvt's callee)",         'a', &pp_info___round_helper, NULL },
     { 0x80004990u, "sprintf",             NULL,                                   'a', NULL, v_sprintf },
     { 0x80006A00u, "osCreateMesgQueue",   NULL,                                   'a', &i_mqc, NULL },
-    { 0x80006E10u, "osSetEventMesgAlt",   "osSetEventMesg",                       'a', &pp_info_osSetEventMesgAlt, NULL },
+    { 0x80006E10u, "osSetEventMesgAlt",   "osSetEventMesg",                       'a', &pp_info_osSetEventMesg, NULL },
     { 0x80007080u, "osStartThread",       NULL,                                   'h', &i_start, NULL },
-    { 0x800071D0u, "osSetGlobalIntMask",  NULL,                                   'h', &i_sgim, NULL },
+    { 0x800071D0u, "osSetIntMask",  NULL,                                   'h', &i_sgim, NULL },
     { 0x80007270u, "osRecvMesg",          NULL,                                   'a', &i_mqr, NULL },
     { 0x80007440u, "osSendMesg",          "osJamMesg (insert at head)",           'a', &i_mqj, NULL },
     { 0x800075E0u, "osJamMesg",           "osSendMesg (append at tail)",          'a', &i_mqs, NULL },
@@ -437,11 +437,11 @@ const PPShim pp_shim_table[] = {
     { 0x80009394u, "guMtxIdentF",         NULL,                                   'a', &pp_info_guMtxIdentF, NULL },
     { 0x8000941Cu, "guMtxIdent",          NULL,                                   'a', &pp_info_guMtxIdent, NULL },
     { 0x80009450u, "__osContBuildPacket", "osContInit",                           'h', &i_cinit, NULL },
-    { 0x80009F20u, "osMotorInit",         NULL,                                   'h', &i_minit, NULL },
-    { 0x8000A194u, "osMotorStart",        NULL,                                   'h', &i_mstart, NULL },
-    { 0x8000A520u, "osPfsDeleteFile",     NULL,                                   'h', &i_pfsdel, NULL },
+    { 0x80009F20u, "__osMotorAccess",         NULL,                                   'h', &i_minit, NULL },
+    { 0x8000A194u, "osMotorInit",        NULL,                                   'h', &i_mstart, NULL },
+    { 0x8000A520u, "osPfsFileState",     NULL,                                   'h', &i_pfsdel, NULL },
     { 0x8000BD90u, "osPfsChecker_full",   "osStopThread",                         'h', &i_stop, NULL },
-    { 0x8000BE50u, "osPfsReAllocate",     "osGetThreadPri",                       'a', &pp_info_osPfsReAllocate, NULL },
+    { 0x8000BE50u, "osPfsReAllocate",     "osGetThreadId",                       'a', &pp_info_osGetThreadId, NULL },
     { 0x8000C4B0u, "__osDisableInt",      NULL,                                   'h', &i_dis, NULL },
     { 0x8000C520u, "__osRestoreInt",      NULL,                                   'h', &i_res, NULL },
     { 0x8000D2A0u, "__osSpGetStatus",     "inventory bzero_alt; SP_STATUS_HALT",  'h', &i_spst, NULL },

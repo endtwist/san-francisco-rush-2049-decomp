@@ -20,7 +20,7 @@ void pp_camera_smooth_lerp(void)
         p = 0x8013C238u;
         for (i = 0; i < 50; i++)
             {
-                pp_st_s32(p + (u32)(i * 4) * 1u, (s32)pp_call_i(0x800A7D6Cu, "", "func_800A7D6C", 0));
+                pp_st_s32(p + (u32)(i * 4) * 1u, (s32)pp_call_i(0x800A7D6Cu, "", "xform_alloc", 0));
             }
         p2 = 0x80154FD8u;
         p3 = 0x80154660u;

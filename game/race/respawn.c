@@ -1,5 +1,5 @@
 /* game/race/respawn.c — hand decompilation of the car reset / respawn
- * caller func_800E543C (ROM 0x800E543C..0x800E56F7, 700 bytes), docs/066.
+ * caller race_car_reset (ROM 0x800E543C..0x800E56F7, 700 bytes), docs/066.
  *
  *   void race_car_reset(s32 action, s32 index)
  *
@@ -55,7 +55,7 @@ void race_car_reset(s32 action_w, s32 index_w)
     u32 slot = G_SLOTS + (u32)index * 8u;
     if (action == 0) {
         pp_st_s16(car + 0x6D0, pp_ld_s32(G_MODE) == 2 ? 0 : (s16)pp_ld_u8(slot + 5));
-        pp_call_v(0x800C4F68u, "iii", "func_800C4F68", 3, pp_ai(0), pp_ai(car), pp_ai(0));
+        pp_call_v(0x800C4F68u, "iii", "car_place_on_path", 3, pp_ai(0), pp_ai(car), pp_ai(0));
     } else {
         pp_st_s16(car + 0x6D0, (s16)(pp_ld_s32(G_MODE) == 2 ? 6 : index + 6));
     }
@@ -67,7 +67,7 @@ void race_car_reset(s32 action_w, s32 index_w)
     pp_st_f32(car + 0x4E0, 0.0f); pp_st_f32(car + 0x4DC, 0.0f); pp_st_f32(car + 0x7FC, 0.0f);
     pp_st_f32(car + 0x7F8, 0.0f); pp_st_f32(car + 0x480, 0.0f); pp_st_f32(car + 0x484, 0.0f);
     if (pp_ld_s32(G_MODE) != 2 || pp_ld_s16(car + 0x7C6) == 0)
-        pp_call_v(0x800D5E64u, "i", "func_800D5E64", 1, pp_ai(car));
+        pp_call_v(0x800D5E64u, "i", "car_sounds_start", 1, pp_ai(car));
     if (pp_ld_u8(slot + 7) == 6) {
         if (action != 0)
             pp_st_s8(car + 0x730, (f32)pp_ld_s32(car + 0x6BC) >= 44.0f ? 2 : 1);
@@ -184,7 +184,7 @@ void race_respawn_place(u32 car)
         if (mode == 6 || mode == 4 || mode == 5 || (!arena && pp_ld_s16(car + 0x6D0) >= 6)) zero_grid(car);
         else cp3(car + 0x704, G_GRID_OFS + (u32)(pp_ld_s16(car + 0x6D0) * 12));
         pp_st_s16(car + 0x6C4, -1);
-        pp_call_v(0x800D11BCu, "i", "func_800D11BC", 1, pp_ai(car));
+        pp_call_v(0x800D11BCu, "i", "syminit", 1, pp_ai(car));
         if (pp_ld_u32(G_STATE) & 8) {
             /* attract: start at the route's speed for the current section */
             s32 route = pp_ld_s16(G_PREC + (u32)slot * 0x3B8u + 0x33C);
@@ -212,7 +212,7 @@ void race_respawn_place(u32 car)
         /* arena: drop the car where it is, facing along the ground */
         pp_st_s32(car + 0x6BC, 0);
         cp3(car + 0x660, car + 0x22C);
-        pp_call_v(0x800C4180u, "ii", "func_800C4180", 2, pp_ai(car + 0x7A0), pp_ai(o_head));
+        pp_call_v(0x800C4180u, "ii", "matrix_heading", 2, pp_ai(car + 0x7A0), pp_ai(o_head));
         pp_st_f32(o_head, -pp_ld_f32(o_head));
         u32 hit = pp_call_i(0x800C4200u, "iii", "camera_trigger_check", 3, pp_ai(car + 0x660), pp_ai(o_probe), pp_ai(car + 0x678));
         s32 blocked;
@@ -220,17 +220,17 @@ void race_respawn_place(u32 car)
         if (hit) {
             if (pp_ld_u16(hit) & 0x2000) blocked = 1;
             else {
-                pp_call_v(0x800C4180u, "ii", "func_800C4180", 2, pp_ai(car + 0x678), pp_ai(o_head2));
+                pp_call_v(0x800C4180u, "ii", "matrix_heading", 2, pp_ai(car + 0x678), pp_ai(o_head2));
                 s = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(pp_ld_f32(o_head) + pp_ld_f32(o_head2)));
                 c = pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(pp_ld_f32(o_head) + pp_ld_f32(o_head2)));
-                pp_call_v(0x800C40E8u, "ffi", "func_800C40E8", 3, pp_af(-s), pp_af(c), pp_ai(car + 0x678));
+                pp_call_v(0x800C40E8u, "ffi", "mat3_rot02", 3, pp_af(-s), pp_af(c), pp_ai(car + 0x678));
                 blocked = 0;
             }
         } else {
             s = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(pp_ld_f32(o_head)));
             c = pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(pp_ld_f32(o_head)));
             pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(G_UP), pp_ai(car + 0x678));
-            pp_call_v(0x800C40E8u, "ffi", "func_800C40E8", 3, pp_af(-s), pp_af(c), pp_ai(car + 0x678));
+            pp_call_v(0x800C40E8u, "ffi", "mat3_rot02", 3, pp_af(-s), pp_af(c), pp_ai(car + 0x678));
             blocked = 0;
         }
         if (!blocked) {
@@ -254,7 +254,7 @@ void race_respawn_place(u32 car)
         pp_st_s8(car + 0x7DF, 1);
 
         if (arena) {
-            pp_call_v(0x800D348Cu, "iii", "func_800D348C", 3, pp_ai(car), pp_ai(o_node), pp_ai(o_idx));
+            pp_call_v(0x800D348Cu, "iii", "respawn_node_select", 3, pp_ai(car), pp_ai(o_node), pp_ai(o_idx));
             s32 node = pp_ld_s32(o_node);
             if (node >= 0 && pp_ld_u8(pp_ld_u32(G_ROAD + 0xC) + (u32)node * 16u) == 2) {
                 place_at(car, node_pt(node, pp_ld_s32(o_idx)));     /* (the ROM stores +0x6BC = 0 between y and z) */
@@ -299,7 +299,7 @@ void race_respawn_place(u32 car)
         else if (pp_ld_s32(car + 0x6BC) < 0) pp_st_s32(car + 0x6BC, 1);
         else if (arena) {
             u32 pt = node >= 0 ? node_pt(node, idx) : pp_ld_u32(G_ROAD + 4) + (u32)idx * 6u;
-            u32 sec = pp_call_i(0x800D2C10u, "ii", "func_800D2C10", 2, pp_ai(pt), pp_ai(0));
+            u32 sec = pp_call_i(0x800D2C10u, "ii", "path_nearest_point", 2, pp_ai(pt), pp_ai(0));
             pp_st_s32(car + 0x6BC, pp_f2i_s32(u8f(pp_ld_u32(G_ROUTES + 4) + sec * 8u + 6) * pp_ld_f32(K_198)));
         } else {
             pp_st_s32(car + 0x6BC, pp_f2i_s32(u8f(pp_ld_u32(G_ROUTES + 4 + (u32)node * 8u) + (u32)idx * 8u + 6) * pp_ld_f32(K_19C)));
@@ -309,11 +309,11 @@ void race_respawn_place(u32 car)
         s32 dist = pp_f2i_s32(spd * scale * gap / 20.0f);
         s32 nxc = pp_ld_s16(car + 0x7E4);
         if (pp_ld_s16(G_CPH + 4) == nxc && pp_ld_s16(G_LAPS) == pp_ld_s8(car + 0x7E8) + 1 && !mode_is(pp_ld_s32(G_MODE), 1, 4, 6, 5)) {
-            s32 left = (s32)pp_call_i(0x800D2A74u, "iiii", "difficulty_select", 4, pp_ai((u32)arena), pp_ai((u32)node),
+            s32 left = (s32)pp_call_i(0x800D2A74u, "iiii", "path_dist_to_section", 4, pp_ai((u32)arena), pp_ai((u32)node),
                                       pp_ai((u32)idx), pp_ai((u32)nxc)) / 2;
             if (left < dist) dist = left;        /* never past the finish line */
         }
-        pp_call_v(0x800D2928u, "iiiiii", "lap_count_select", 6, pp_ai((u32)arena), pp_ai((u32)node), pp_ai((u32)idx),
+        pp_call_v(0x800D2928u, "iiiiii", "path_pos_advance", 6, pp_ai((u32)arena), pp_ai((u32)node), pp_ai((u32)idx),
                   pp_ai((u32)dist), pp_ai(o_node2), pp_ai(o_idx2));
         s32 n2 = pp_ld_s32(o_node2);
         if (n2 >= 0) {
@@ -347,7 +347,7 @@ void race_respawn_place(u32 car)
             else cp3(car + 0x704, G_GRID_OFS + (u32)(pp_ld_s16(car + 0x7C6) * 12) + 0x48);
             s32 m = pp_ld_s32(G_MODE);
             if (m != 6 && m != 4 && m != 5 && pp_ld_s8(G_ARENA_ON) == 0) {
-                pp_call_v(0x8009E820u, "iii", "func_8009E820", 3, pp_ai(car + 0x704), pp_ai(o_vec), pp_ai(car + 0x678));
+                pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(car + 0x704), pp_ai(o_vec), pp_ai(car + 0x678));
                 pp_st_f32(car + 0x660, pp_ld_f32(o_vec) + pp_ld_f32(car + 0x660));
                 pp_st_f32(car + 0x664, pp_ld_f32(o_vec + 4) + pp_ld_f32(car + 0x664));
                 pp_st_f32(car + 0x668, pp_ld_f32(o_vec + 8) + pp_ld_f32(car + 0x668));
@@ -359,8 +359,8 @@ void race_respawn_place(u32 car)
     }
 
 tail:
-    pp_call_v(0x800D14F4u, "ii", "func_800D14F4", 2, pp_ai(car + 0x2EC), pp_ai(car + 0x69C));
-    pp_call_v(0x800D14F4u, "ii", "func_800D14F4", 2, pp_ai(car + 0x678), pp_ai(car + 0x6AC));
+    pp_call_v(0x800D14F4u, "ii", "make_quat_from_uvs", 2, pp_ai(car + 0x2EC), pp_ai(car + 0x69C));
+    pp_call_v(0x800D14F4u, "ii", "make_quat_from_uvs", 2, pp_ai(car + 0x678), pp_ai(car + 0x6AC));
     {
         /* keep the new quaternion in the same hemisphere as the old one */
         f32 diff = 0.0f, sum = 0.0f;
@@ -376,7 +376,7 @@ tail:
     pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(car + 0x7A0), pp_ai(car + 0x6E0));
     cp3(car + 0x6D4, car + 0x794);
     cp3(o_save, car + 0x220);
-    pp_call_v(0x800D11BCu, "i", "func_800D11BC", 1, pp_ai(car));
+    pp_call_v(0x800D11BCu, "i", "syminit", 1, pp_ai(car));
     pp_st_f32(car + 0x5CC, 0.0f); pp_st_f32(car + 0xC4, 0.0f); pp_st_s16(car + 0x62C, 0); pp_st_s16(rec + 0x344, 0);
     pp_st_s16(car + 0x62E, 0); pp_st_f32(car + 0xD0, 0.0f); pp_st_f32(car + 0x5D0, 0.0f); pp_st_s16(rec + 0x346, 0);
     pp_st_s16(car + 0x630, 0); pp_st_f32(car + 0xDC, 0.0f); pp_st_f32(car + 0x5D4, 0.0f); pp_st_s16(rec + 0x348, 0);

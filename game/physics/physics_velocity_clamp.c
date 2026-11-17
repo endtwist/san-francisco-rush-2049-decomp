@@ -7,11 +7,11 @@
  * Hand fixes go in game/physics/physics_velocity_clamp.c (see docs/058). */
 #include "pp_rt.h"
 
-static s32 pp_func_800B98D8(s32 node, s32 depth);
+static s32 pp_road_node_walk_check(s32 node, s32 depth);
 s32 pp_physics_velocity_clamp(s32 node, s32 pos, u32 out, s32 depth);
 
-static /* func_800B98D8 @ 0x800B98D8: mechanically ported by port.py */
-s32 pp_func_800B98D8(s32 node, s32 depth)
+static /* road_node_walk_check @ 0x800B98D8: mechanically ported by port.py */
+s32 pp_road_node_walk_check(s32 node, s32 depth)
 {
     {
         s32 i;
@@ -40,7 +40,7 @@ s32 pp_physics_velocity_clamp(s32 node, s32 pos, u32 out, s32 depth)
     {
         s32 i;
         s16 best;
-        if (!pp_func_800B98D8(node, depth))
+        if (!pp_road_node_walk_check(node, depth))
             {
                 return 0;
             }

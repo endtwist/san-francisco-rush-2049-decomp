@@ -19,8 +19,8 @@ void pp_func_800D9058(void)
         s32 enabled;
         height = pp_ld_s32(0x80113E8Cu + (u32)(pp_ld_s16(0x80151AD0u) * 24) * 4u);
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-        (s32)pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(11));
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
         pp_st_s16(0x8014A10Au, (s16)pp_div_s32((s32)((u32)height - 24u), 16));
         count = 2;
         for (index = 0; index < 12; index++)

@@ -194,20 +194,20 @@
   ]
  ],
  "contexts": {
-  "func_800D8078": {
+  "ctrl_map_entry_valid": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
    "os": 0,
    "direct": 48
   },
-  "func_800E4300": {
+  "ai_path_nearest": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
    "os": 0
   },
-  "func_800EC190": {
+  "attract_slots_setup": {
    "fixture": 0,
    "m64ctl": 5,
    "w2": 0,
@@ -219,7 +219,7 @@
    "w2": 0,
    "os": 20
   },
-  "entity_lod_select": {
+  "dl_relocate": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
@@ -231,13 +231,13 @@
    "w2": 0,
    "os": 0
   },
-  "func_800C3AD0": {
+  "trk_poly_test": {
    "fixture": 40,
    "m64ctl": 38,
    "w2": 0,
    "os": 12
   },
-  "func_800E451C": {
+  "ai_path_search": {
    "fixture": 4,
    "m64ctl": 14,
    "w2": 0,
@@ -255,13 +255,13 @@
    "w2": 0,
    "os": 0
   },
-  "func_800E398C": {
+  "ai_steer_target": {
    "fixture": 4,
    "m64ctl": 14,
    "w2": 0,
    "os": 1
   },
-  "drone_ai_update": {
+  "car_draw_cb": {
    "fixture": 64,
    "m64ctl": 64,
    "w2": 0,
@@ -273,7 +273,7 @@
    "w2": 0,
    "os": 0
   },
-  "drone_target_update": {
+  "controls_map_apply": {
    "fixture": 40,
    "m64ctl": 44,
    "w2": 0,
@@ -298,7 +298,7 @@
    "w2": 0,
    "os": 0
   },
-  "car_lod_select": {
+  "pak_system_init": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
@@ -347,7 +347,7 @@
    "w2": 0,
    "os": 0
   },
-  "wheel_setup_initial": {
+  "res_release_by_owner": {
    "fixture": 0,
    "m64ctl": 4,
    "w2": 0,
@@ -359,7 +359,7 @@
    "w2": 0,
    "os": 0
   },
-  "func_800C4F68": {
+  "car_place_on_path": {
    "fixture": 34,
    "m64ctl": 33,
    "w2": 0,
@@ -372,13 +372,13 @@
    "os": 5,
    "direct": 48
   },
-  "func_800E0050": {
+  "car_engine_sound_update": {
    "fixture": 23,
    "m64ctl": 14,
    "w2": 0,
    "os": 2
   },
-  "func_800E4B58": {
+  "ai_drive": {
    "fixture": 4,
    "m64ctl": 14,
    "w2": 0,
@@ -403,67 +403,67 @@
    "os": 0,
    "direct": 48
   },
-  "camera_victory": {
+  "wheel_pre_pass": {
    "fixture": 40,
    "m64ctl": 38,
    "w2": 0,
    "os": 12
   },
-  "func_800E05F0": {
+  "car_sound_update": {
    "fixture": 34,
    "m64ctl": 39,
    "w2": 0,
    "os": 2
   },
-  "func_800CF06C": {
+  "road": {
    "fixture": 40,
    "m64ctl": 38,
    "w2": 0,
    "os": 12
   },
-  "AdjustSpeed": {
+  "pak_note_delete": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
    "os": 0
   },
-  "track_collision_setup": {
+  "pak_port_flush": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
    "os": 0
   },
-  "MaxPathZeroControls": {
+  "pak_note_flush_locked": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
    "os": 0
   },
-  "drone_set_catchup": {
+  "pak_note_load": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
    "os": 0
   },
-  "func_800E543C": {
+  "race_car_reset": {
    "fixture": 1,
    "m64ctl": 2,
    "w2": 0,
    "os": 0
   },
-  "suspension_setup": {
+  "lang_res_swap": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
    "os": 0
   },
-  "func_800E56F8": {
+  "update_model": {
    "fixture": 13,
    "m64ctl": 12,
    "w2": 0,
    "os": 1
   },
-  "entity_ai_pathfind": {
+  "sound_cmd_thread": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
@@ -488,7 +488,7 @@
    "os": 0,
    "direct": 48
   },
-  "checkpoint_hit": {
+  "hud_elapsed_bg_anim": {
    "fixture": 2,
    "m64ctl": 10,
    "w2": 0,
@@ -500,7 +500,7 @@
    "w2": 0,
    "os": 0
   },
-  "tire_compound_set": {
+  "race_load_slots_reset": {
    "fixture": 0,
    "m64ctl": 15,
    "w2": 0,
@@ -525,19 +525,19 @@
    "w2": 0,
    "os": 0
   },
-  "car_shadow_render": {
+  "audio_init": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
    "os": 0
   },
-  "track_texture_load": {
+  "results_flow_update": {
    "fixture": 16,
    "m64ctl": 14,
    "w2": 0,
    "os": 13
   },
-  "render_viewport_init": {
+  "race_frame_update": {
    "fixture": 14,
    "m64ctl": 14,
    "w2": 0,
@@ -561,7 +561,7 @@
    "w2": 0,
    "os": 0
   },
-  "physics_sym": {
+  "video_options_screen": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,

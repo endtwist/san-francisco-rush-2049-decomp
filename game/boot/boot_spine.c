@@ -111,7 +111,7 @@ void bsp_main(u32 arg)
        A(0x80031D70u + 0x960u), A(7));
     CV(0x80007080u, "i", "osStartThread", 1, A(0x80034840u));
     CV(0x800EEA7Cu, "", "game_late_init", 0);
-    CV(0x800A4934u, "", "sound_init", 0);
+    CV(0x800A4934u, "", "ui_dl_begin", 0);
     CV(0x80006F30u, "iiiiii", "osCreateThread", 6, A(0x800344E0u), A(7), A(0x800024FCu),
        A(pp_ld_u32(fp + 0x50)), A(0x80030AB0u + 0x12C0u), A(5));
     pp_st_u16(0x80142D90u, 0xABF);
@@ -120,7 +120,7 @@ void bsp_main(u32 arg)
         CI(0x80007270u, "iii", "osRecvMesg", 3, A(0x8002ECF8u), A(fp + 0x2C), A(1));
     } while (pp_ld_s16(pp_ld_u32(fp + 0x2C)) != 0xABE);
     pp_st_u8(0x80035472u, 0);
-    CI(0x800A48C8u, "", "audio_start", 0);
+    CI(0x800A48C8u, "", "ui_dl_end", 0);
     for (;;) CV(0x800EE5DCu, "", "world_trigger_activate", 0);
 }
 
@@ -147,7 +147,7 @@ s32 bsp_lock_take(s32 block)
 {
     PP_FRAME_ROM(fp, 0x20);
     pp_st_s32(fp + 0x20, block);
-    if (pp_ld_s8(0x8002B030u) == 0) CV(0x80002540u, "", "lock_init", 0);
+    if (pp_ld_s8(0x8002B030u) == 0) CV(0x80002540u, "", "decomp_lock_init", 0);
     if (block != 0) {
         CI(0x80007270u, "iii", "osRecvMesg", 3, A(0x8002F190u), A(fp + 0x1C), A(1));
         return 1;
@@ -165,18 +165,18 @@ void bsp_lock_give(void)
 s32 bsp_lzss(u32 rom, u32 dst)
 {
     PP_FRAME_ROM(fp, 0x20);
-    if (CI(0x80002598u, "i", "lock_take", 1, A(1)) == 0) return 0;
+    if (CI(0x80002598u, "i", "decomp_lock_take", 1, A(1)) == 0) return 0;
     pp_st_s32(fp + 0x1C, (s32)CI(0x80004AFCu, "ii", "lzss_decode", 2, A(rom), A(dst)));
-    CV(0x8000262Cu, "", "lock_give", 0);
+    CV(0x8000262Cu, "", "decomp_lock_give", 0);
     return pp_ld_s32(fp + 0x1C);
 }
 /* 0x800026C0 inflate_decompress(rom, dst, alloc) */
 s32 bsp_inflate(u32 rom, u32 dst, u32 alloc)
 {
     PP_FRAME_ROM(fp, 0x20);
-    if (CI(0x80002598u, "i", "lock_take", 1, A(1)) == 0) return 0;
+    if (CI(0x80002598u, "i", "decomp_lock_take", 1, A(1)) == 0) return 0;
     pp_st_s32(fp + 0x1C, (s32)CI(0x80006814u, "iii", "inflate_rom", 3, A(rom), A(dst), A(alloc)));
-    CV(0x8000262Cu, "", "lock_give", 0);
+    CV(0x8000262Cu, "", "decomp_lock_give", 0);
     return pp_ld_s32(fp + 0x1C);
 }
 
@@ -201,13 +201,13 @@ s32 bsp_inflate_rom(u32 rom, u32 dst, u32 alloc)
     pp_st_u32(0x800354D4u, 1);
     CV(0x800084E0u, "ii", "osInvalDCache", 2, A(0x80084A50u), A(0x1000));
     u32 work = 0;
-    if (alloc) work = CI(0x800CC3C0u, "ii", "heap_alloc", 2, A(0), A(0x2EE0));
+    if (alloc) work = CI(0x800CC3C0u, "ii", "heap_alloc_top", 2, A(0), A(0x2EE0));
     long n = boot_res_load_code(rom, dst);
     if (n < 0) n = boot_res_load_by_rom(rom, dst, 0);
     if (n < 0) gc_fatal("boot: inflate_rom 0x%06X -> 0x%08X: no data/code_%06X.bin and no resource with that ROM offset in the resources folder",
                         rom, dst, rom);
     pp_st_u32(0x800354B8u, dst + (u32)n);
-    if (alloc) CV(0x800960D4u, "i", "heap_free", 1, A(work));
+    if (alloc) CV(0x800960D4u, "i", "heap_free_locked", 1, A(work));
     CV(0x80008460u, "ii", "osInvalICache", 2, A(dst), A((u32)n));
     (void)fp;
     return (s32)(pp_ld_u32(0x800354B8u) - dst);
@@ -274,12 +274,12 @@ s32 bsp_game_loop(void)
         if (300.0f < secs) {
             if ((pp_ld_u32(0x801174B4u) & 0x4000000Fu) == 0) {
                 if (pp_ld_u32(0x801146E8u) == 0)
-                    pp_st_u32(0x801146E8u, CI(0x800B37E8u, "iiii", "sound_control", 4, A(0), A(0), A(0x801146C4u), A(1)));
+                    pp_st_u32(0x801146E8u, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x801146C4u), A(1)));
                 goto after_sound;
             }
         }
         if (pp_ld_u32(0x801146E8u) != 0) {
-            CV(0x800B358Cu, "i", "sound_stop", 1, A(pp_ld_u32(0x801146E8u)));
+            CV(0x800B358Cu, "i", "RemoveBlit", 1, A(pp_ld_u32(0x801146E8u)));
             pp_st_u32(0x801146E8u, 0);
         }
     }
@@ -296,14 +296,14 @@ after_sound:
             CV(0x800F733Cu, "", "UpdateActiveObjects", 0);
             CV(0x800B0868u, "", "PhysicsObjectList_Update", 0);
             CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
-            CV(0x800A04C4u, "i", "Input_ProcessGameplayPad", 1, A(0));
+            CV(0x800A04C4u, "i", "ui_frame_draw", 1, A(0));
             pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 (docs/076 sec. 11) */
             return 1;   /* the ROM returns 1 here without the frame-counter increment */
         }
     }
     st = pp_ld_u32(0x801174B4u);
     if (st & 0x03FC0000u) {
-        CV(0x800FBF88u, "", "countdown", 0);
+        CV(0x800FBF88u, "", "race_state_update", 0);
         st = pp_ld_u32(0x801174B4u);
     }
     if (st == pp_ld_u32(0x801174B8u)) {
@@ -311,7 +311,7 @@ after_sound:
         CV(0x800F733Cu, "", "UpdateActiveObjects", 0);
         CV(0x800B0868u, "", "PhysicsObjectList_Update", 0);
         CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
-        CV(0x800A04C4u, "i", "Input_ProcessGameplayPad", 1, A(0));
+        CV(0x800A04C4u, "i", "ui_frame_draw", 1, A(0));
         pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 (docs/076 sec. 11) */
         pp_st_u32(fp + 0x54, 1);
     }
@@ -331,7 +331,7 @@ void bsp_loader_thread(u32 arg)
     CV(0x80008380u, "ii", "osSetThreadPri", 2, A(0x80034690u), A(3));
     for (;;) {
         CI(0x80007270u, "iii", "osRecvMesg", 3, A(0x80156BB0u), A(fp + 0x44), A(1));
-        CV(0x80097164u, "i", "resource_load", 1, A(pp_ld_u32(0x801569ACu)));
+        CV(0x80097164u, "i", "res_load", 1, A(pp_ld_u32(0x801569ACu)));
         CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x80035440u), A(0), A(1));
     }
 }
@@ -364,7 +364,7 @@ s32 bsp_pad_read(void)
             CI(0x80007270u, "iii", "osRecvMesg", 3, A(q), A(fp + 0x74), A(1));
         } while (pp_ld_s16(pp_ld_u32(fp + 0x74)) != 5);
         CV(0x800097ACu, "i", "osContGetQuery", 1, A(0x80149440u));
-        CV(0x800A43FCu, "", "func_800A43FC", 0);
+        CV(0x800A43FCu, "", "pak_insert_poll", 0);
     }
     if (CI(0x800097D0u, "i", "osContStartReadData", 1, A(q)) != 0) {
         CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x801497D0u), A(0), A(0));
@@ -393,7 +393,7 @@ s32 bsp_pad_read(void)
         pp_st_s8(rec + 9, y);
         pp_st_u8(rec + 10, 0); pp_st_u8(rec + 11, 0); pp_st_u8(rec + 12, 0); pp_st_u8(rec + 13, 0);
     }
-    CV(0x800E7134u, "", "func_800E7134", 0);
+    CV(0x800E7134u, "", "pad_process", 0);
     return 1;
 }
 
@@ -411,7 +411,7 @@ void bsp_sim_thread(u32 arg)
     CV(0x80006A00u, "iii", "osCreateMesgQueue", 3, A(q), A(0x8017A4B8u), A(8));
     CV(0x800E7710u, "", "pad_init", 0);
     pp_st_u16(0x801525F0u, 0);
-    CV(0x800E762Cu, "i", "func_800E762C", 1, A(0));
+    CV(0x800E762Cu, "i", "race_clock_preset", 1, A(0));
     CV(0x800005D4u, "iii", "osScAddClient", 3, A(0x8002E8E8u), A(fp + 0x38), A(q));
     for (;;) {
         CI(0x80007270u, "iii", "osRecvMesg", 3, A(q), A(fp + 0x34), A(1));
@@ -439,11 +439,11 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena)
     PP_FRAME_ROM(fp, 0x70);
     pp_st_u32(fp + 0x78, async);
     if (reload == 0) {
-        s32 v = (s32)CI(0x80097694u, "ii", "resource_find", 2, A(id), A((u32)(s32)(s8)kind));
+        s32 v = (s32)CI(0x80097694u, "ii", "res_slot_find", 2, A(id), A((u32)(s32)(s8)kind));
         if (v >= 0) {
             if (pp_ld_s8(0x80156D3Bu + (u32)v * 20u) != 0) {
                 pp_st_s32(fp + 0x6C, v);
-                CV(0x800965BCu, "i", "resource_touch", 1, A((u32)v));
+                CV(0x800965BCu, "i", "res_models_mirror_apply", 1, A((u32)v));
             }
             return v;
         }
@@ -457,11 +457,11 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena)
         pp_st_u8(s + 5, (u8)kind);
         u32 size = (pp_ld_u32(0x8002E580u + id * 4u) + 0x1Fu) & ~0x1Fu;
         pp_st_u32(fp + 0x40, s); pp_st_s32(fp + 0x50, i);
-        u32 p = (kind & 0xFF) != 0 ? CI(0x800974ECu, "ii", "arena_alloc_hi", 2, A(arena), A(size))
-                                   : CI(0x80097470u, "ii", "arena_alloc", 2, A(arena), A(size));
+        u32 p = (kind & 0xFF) != 0 ? CI(0x800974ECu, "ii", "heap_alloc_clear", 2, A(arena), A(size))
+                                   : CI(0x80097470u, "ii", "heap_alloc", 2, A(arena), A(size));
         pp_st_u32(s + 0xC, p);
-        pp_st_u32(s + 8, CI(0x8009731Cu, "i", "resource_handle", 1, A(pp_ld_u32(s + 0xC))));
-        CV(0x800972C4u, "i", "resource_mark", 1, A((u32)i));
+        pp_st_u32(s + 8, CI(0x8009731Cu, "i", "heap_block_size", 1, A(pp_ld_u32(s + 0xC))));
+        CV(0x800972C4u, "i", "res_slot_type_init", 1, A((u32)i));
         slot = i;
         break;
     }
@@ -474,7 +474,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena)
         CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x80156BB0u), A(0), A(1));
     } else {
         pp_st_s32(fp + 0x6C, slot);
-        CV(0x80097164u, "i", "resource_load", 1, A((u32)slot));
+        CV(0x80097164u, "i", "res_load", 1, A((u32)slot));
     }
     return slot;
 }

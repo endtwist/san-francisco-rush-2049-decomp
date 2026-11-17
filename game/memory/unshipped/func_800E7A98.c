@@ -40,8 +40,8 @@ void pp_func_800E7A98(u32 heap)
                         break;
                     }
             }
-        pp_call_v(0x80095FD8u, "ii", "audio_reverb_update", 2, pp_ai(h), pp_ai(1));
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(h), pp_ai(1));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
     }
 }
 

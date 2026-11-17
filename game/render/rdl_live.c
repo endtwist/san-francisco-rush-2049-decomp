@@ -101,7 +101,7 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
                 pp_hand_table = merged;
             }
             pp_call_v(F_PREP, "", "frame_prep", 0);
-            pp_call_v(F_DRAW, "i", "frame_draw", 1, pp_ai(0));
+            pp_call_v(F_DRAW, "i", "ui_frame_draw", 1, pp_ai(0));
             pp_hand_table = saved_hand;
         }
         uint32_t c2 = pp_ld_u32(A_GFX2P);

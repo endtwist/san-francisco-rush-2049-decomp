@@ -17,8 +17,8 @@ void pp_func_800B0580(void)
         while (pp_ld_u32(0x80155220u + 16 /*Pool.head*/) != 0)
             {
                 n = pp_ld_u32(0x80155220u + 16 /*Pool.head*/);
-                pp_call_v(0x8008D0C0u, "i", "func_8008D0C0", 1, pp_ai(pp_ld_u32(n + 12 /*Node.data*/)));
-                pp_call_v(0x800AFA84u, "ii", "func_800AFA84", 2, pp_ai(0x80155220u), pp_ai(n));
+                pp_call_v(0x8008D0C0u, "i", "poly_record_free", 1, pp_ai(pp_ld_u32(n + 12 /*Node.data*/)));
+                pp_call_v(0x800AFA84u, "ii", "pool_node_remove", 2, pp_ai(0x80155220u), pp_ai(n));
             }
         {
             pp_st_u32(0x80155220u + 12 /*Pool.mem*/, 0x80155B30u);

@@ -21,12 +21,12 @@ void pp_object_activate(u32 arg0)
         pp_call_v(0x800D52CCu, "i", "func_800D52CC", 1, pp_ai(arg0));
         if (pp_ld_s8(arg0 + 9 * 1u) != 0)
             {
-                pp_call_v(0x8009211Cu, "ii", "func_8009211C", 2, pp_ai(0x80146188u), pp_ai(arg0));
+                pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146188u), pp_ai(arg0));
                 pp_st_s8(arg0 + 9 * 1u, 0);
             }
-        pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai(0x80146170u), pp_ai(arg0), pp_ai(pp_ld_u32(0x80146170u + 8 /*List.head*/)));
+        pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146170u), pp_ai(arg0), pp_ai(pp_ld_u32(0x80146170u + 8 /*List.head*/)));
         pp_st_s8(arg0 + 8 * 1u, 1);
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
     }
 }
 

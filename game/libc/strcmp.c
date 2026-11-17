@@ -1,0 +1,38 @@
+/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
+ *   function : strcmp
+ *   ROM addr : 0x8008AD04   size: 68 bytes   image: game (0x80086A50)
+ *   subsystem: unknown
+ *   source   : SFRush2049-decomp/src/blob/func_8008AD04.c (byte-matched; lock src/blob/func_8008AD04.c)
+ *   generator: port.py 1.4 (26da2ad89b)
+ * Hand fixes go in game/libc/strcmp.c (see docs/058). */
+#include "pp_rt.h"
+
+s32 pp_strcmp(u32 arg0, u32 arg1);
+
+/* strcmp @ 0x8008AD04: mechanically ported by port.py */
+s32 pp_strcmp(u32 arg0, u32 arg1)
+{
+    {
+        s32 v;
+        v = pp_ld_u8(arg0);
+        if (v != 0 && v == pp_ld_u8(arg1))
+            {
+                do
+                    {
+                        v = pp_ld_u8(arg0 + 1 * 1u);
+                        arg0++;
+                        arg1++;
+                    }
+                while (v != 0 && v == pp_ld_u8(arg1));
+            }
+        return v - pp_ld_u8(arg1);
+    }
+}
+
+PPRet pp_thunk_strcmp(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    r.i = (u32)pp_strcmp(a[0].v.i, a[1].v.i);
+    return r;
+}
+const PPPortInfo pp_info_strcmp = { "strcmp", 0x8008AD04u, "ii", 'i', 32, pp_thunk_strcmp, 'g' };

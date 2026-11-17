@@ -81,7 +81,7 @@ const char *gcb_last_fault(void);
 int  gcb_car_body(int slot);
 int  gcb_track_id(void);                    /* 0x80151CE8 checkpoint header +0 */
 uint32_t gcb_game_state(void);              /* 0x801174B4 */
-/* the in-race panel kind 0x801170FC (func_800B4FB0 stores it; docs/134): 0 = driving, 1 = the pause menu,
+/* the in-race panel kind 0x801170FC (pause_panel_setup stores it; docs/134): 0 = driving, 1 = the pause menu,
  * other values = its sub-screens / panels. While it is nonzero in a race state the game's own game_loop
  * skips the race sim (and entity_physics_update returns), so the race is paused. */
 uint32_t gcb_race_panel(void);

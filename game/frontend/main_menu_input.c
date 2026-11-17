@@ -30,7 +30,7 @@ void pp_main_menu_input(u32 node, u32 a, u32 b, u32 c, u32 d)
                 pp_st_f32(node + 48 /*Node.d*/ + 0 * 4u, pp_ld_f32(d + 0 * 4u));
                 pp_st_f32(node + 48 /*Node.d*/ + 1 * 4u, pp_ld_f32(d + 1 * 4u));
                 pp_st_f32(node + 48 /*Node.d*/ + 2 * 4u, pp_ld_f32(d + 2 * 4u));
-                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
             }
     }
 }

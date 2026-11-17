@@ -22,7 +22,7 @@ void pp_vector_normalize_length(u32 dir, u32 m)
         pp_st_f32(m + 0 * 12u + 0 * 4u, pp_ld_f32(dir + 2 * 4u));
         pp_st_f32(m + 0 * 12u + 1 * 4u, 0.0f);
         pp_st_f32(m + 0 * 12u + 2 * 4u, -pp_ld_f32(dir + 0 * 4u));
-        len = pp_call_f(0x8008B3C8u, "i", "func_8008B3C8", 1, pp_ai(m + 0 * 12u));
+        len = pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(m + 0 * 12u));
         if (len <= 0.01f)
             {
                 pp_st_f32(m + 0 * 12u + 0 * 4u, pp_ld_f32(0x801141C8u + 0 * 4u));

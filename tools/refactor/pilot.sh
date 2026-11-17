@@ -12,11 +12,11 @@ REPO="$(cd "$HERE/../.." && pwd)"
 S="${1:-${TMPDIR:-/tmp}/refactor-pilot}"
 EV="$HERE/pilot"
 FILES="
-wave2/ui/overrides/func_800E7038.c
-ported/gen/render/func_8008A46C.c
+wave2/ui/overrides/input_init.c
+ported/gen/render/ui_fill_rect.c
 ported/gen/physics/physics_friction_apply.c
 ported/gen/camera/viewport_scale.c
-wave2/musyx/gen/audio_bus_mix.c
+wave2/musyx/gen/profile_option_set.c
 race/drone_catchup.c
 ported/gen/game_loop/championship_standings.c
 "

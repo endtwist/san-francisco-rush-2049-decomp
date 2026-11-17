@@ -16,7 +16,7 @@ void pp_game_mode_handler(void)
     {
         pp_st_u8(0x80035472u, 1);
         pp_st_s16(_fp + 0 + 0 /*.type*/, 2750);
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x8002ECF8u), pp_ai(_fp + 0), pp_ai(1));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x8002ECF8u), pp_ai(_fp + 0), pp_ai(1));
         pp_st_u8(0x80035471u, 0);
         if ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x8002ECC0u), pp_ai(_fp + 32), pp_ai(0)) == -1)
             {

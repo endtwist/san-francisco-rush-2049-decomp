@@ -605,87 +605,87 @@
    0,
    146
   ],
-  "func_8001144C": [
+  "hw_voices_free": [
    0,
    0,
    146
   ],
-  "func_80011848": [
+  "hw_dma_exit": [
    0,
    0,
    98
   ],
-  "func_80011894": [
+  "hw_dma_list_reset": [
    10,
    10,
    146
   ],
-  "func_80011A10": [
+  "hw_env_attack": [
    10,
    10
   ],
-  "func_80011A3C": [
+  "hw_env_release": [
    10,
    10
   ],
-  "func_80011D24": [
+  "hw_dma_list_start": [
    10,
    10,
    98
   ],
-  "func_800121BC": [
+  "hw_codebook_cache_free": [
    0,
    0,
    146
   ],
-  "func_80012200": [
+  "hw_codebook_cache_age": [
    10,
    10,
    146
   ],
-  "func_8001261C": [
+  "hw_sample_cache_free": [
    0,
    0,
    146
   ],
-  "func_80012660": [
+  "hw_sample_cache_take_line": [
    3,
    10
   ],
-  "func_80013964": [
+  "hw_frame_begin": [
    10,
    10,
    146
   ],
-  "func_80013C84": [
+  "hw_voice_positions_latch": [
    10,
    10,
    146
   ],
-  "func_800140F8": [
+  "hw_frame_callback_install": [
    0,
    0,
    146
   ],
-  "func_80014140": [
+  "hw_frame_callback_remove": [
    0,
    0,
    0
   ],
-  "func_80014374": [
+  "hw_flags_to_mode": [
    0,
    0
   ],
-  "func_800146AC": [
+  "hwGlobalActivity": [
    10,
    10,
    146
   ],
-  "func_800148F8": [
+  "hwSetADSR": [
    0,
    0
   ],
-  "func_800149DC": [
+  "hw_voice_hold_clear": [
    0,
    0
   ],
@@ -693,7 +693,7 @@
    0,
    0
   ],
-  "func_80014AF0": [
+  "hwBreak": [
    7,
    10
   ],
@@ -701,20 +701,20 @@
    0,
    0
   ],
-  "func_80014C18": [
+  "hwGetPos": [
    0,
    0
   ],
-  "func_80014CAC": [
+  "hwTransAddr": [
    10,
    10
   ],
-  "func_80014D1C": [
+  "hw_ai_halt": [
    10,
    10,
    146
   ],
-  "func_80014D30": [
+  "hwFrq2Pitch": [
    0,
    0
   ],
@@ -723,7 +723,7 @@
    0,
    146
   ],
-  "func_80014E10": [
+  "dataInitStack": [
    10,
    10,
    146
@@ -732,66 +732,66 @@
    0,
    0
   ],
-  "func_80016BF8": [
+  "snd_macro_id_compare": [
    10,
    10
   ],
-  "func_80016CE0": [
+  "data_sdir_compare": [
    10,
    10
   ],
-  "func_80016E40": [
+  "data_entry_compare": [
    10,
    10
   ],
-  "func_80016F58": [
+  "data_layer_compare": [
    0,
    0
   ],
-  "func_80017018": [
+  "data_fx_compare": [
    10,
    10
   ],
-  "func_800171C0": [
+  "seq_note_pool_init": [
    10,
    10,
    146
   ],
-  "func_8001729C": [
+  "seq_notes_release": [
    10,
    10
   ],
-  "func_800173B4": [
+  "seq_note_alloc": [
    10,
    10,
    138
   ],
-  "func_80017410": [
+  "seq_note_free": [
    0,
    10
   ],
-  "func_80017470": [
+  "seq_keyoff_note_free": [
    7,
    10
   ],
-  "func_800174D0": [
+  "seq_note_to_keyoff": [
    10,
    10
   ],
-  "func_800175A8": [
+  "seq_id_counter_reset": [
    10,
    10,
    146
   ],
-  "func_800175B4": [
+  "seq_public_id_new": [
    0,
    0
   ],
-  "func_80017644": [
+  "seqGetPrivateId": [
    10,
    10
   ],
-  "func_80019AA8": [
+  "synthGetTicksPerSecond": [
    10,
    10
   ],
@@ -799,21 +799,21 @@
    0,
    0
   ],
-  "func_8001CCC0": [
+  "s3d_clamp_14bit": [
    0,
    0
   ],
-  "func_8001D928": [
+  "s3d_start_lists_clear": [
    10,
    10,
    146
   ],
-  "func_8001E0C0": [
+  "s3dInit": [
    10,
    10,
    146
   ],
-  "func_8001E688": [
+  "f64_trunc_u32": [
    10,
    10
   ],
@@ -825,84 +825,84 @@
    0,
    0
   ],
-  "func_8001E930": [
+  "sndConvertMs": [
    10,
    10
   ],
-  "func_8001E9A0": [
+  "sndConvert2Ms": [
    1,
    10
   ],
-  "func_8001E9B0": [
+  "vidInit": [
    10,
    10,
    146
   ],
-  "func_8001EAA0": [
+  "vid_list_find": [
    10,
    10
   ],
-  "func_8001EAEC": [
+  "vid_next_id": [
    10,
    10,
    146
   ],
-  "func_8001EE34": [
+  "voiceInitPrioSort": [
    10,
    10,
    146
   ],
-  "func_8001EE9C": [
+  "voiceRemovePriority": [
    10,
    10
   ],
-  "func_8001F7EC": [
+  "voice_free_list_init": [
    10,
    10,
    146
   ],
-  "func_80020518": [
+  "snd_set_mono": [
    0,
    0
   ],
-  "func_8002106C": [
+  "inpInit": [
    5,
    10
   ],
-  "func_80021700": [
+  "macSetExternalKeyoff": [
    0,
    0
   ],
-  "func_800218CC": [
+  "voiceInitLastStarted": [
    10,
    10,
    146
   ],
-  "func_80021F68": [
+  "synth_mcmd_untrap_event": [
    0,
    0
   ],
-  "func_8002243C": [
+  "synth_mcmd_set_age_count": [
    6,
    10
   ],
-  "func_8002245C": [
+  "synth_mcmd_age_cnt_speed": [
    0,
    0
   ],
-  "func_800224B0": [
+  "synth_mcmd_age_cnt_vel": [
    0,
    0
   ],
-  "func_800225AC": [
+  "synth_mcmd_send_flag": [
    0,
    0
   ],
-  "func_800225DC": [
+  "synth_mcmd_pitch_wheel_range": [
    0,
    0
   ],
-  "func_80022A78": [
+  "synth_mcmd_key_off": [
    0,
    0
   ],
@@ -910,11 +910,11 @@
    0,
    0
   ],
-  "func_80023734": [
+  "synth_mcmd_set_reverb": [
    0,
    0
   ],
-  "func_80024BF0": [
+  "salApplyMatrix": [
    0,
    0
   ],
@@ -959,7 +959,7 @@
    0,
    0
   ],
-  "func_800B0EA0": [
+  "rgba5551_lerp": [
    10,
    10
   ],
@@ -967,7 +967,7 @@
    10,
    10
   ],
-  "func_800F7F3C": [
+  "results_sort": [
    0,
    0,
    146
@@ -977,40 +977,40 @@
    10,
    146
   ],
-  "func_80010D3C": [
+  "hw_ai_set_frequency": [
    10,
    10
   ],
-  "func_80011C84": [
+  "hw_voice_activate": [
    10,
    10
   ],
-  "func_800146B4": [
+  "hwInitSamplePlayback": [
    10,
    10
   ],
-  "func_80014A74": [
+  "hwSetVolume": [
    10,
    10
   ],
-  "func_80014B3C": [
+  "hwKeyOff": [
    10,
    10
   ],
-  "func_80014C40": [
+  "hwFlushStream": [
    0,
    0
   ],
-  "func_800162AC": [
+  "dataAddSampleReference": [
    0,
    0
   ],
-  "func_80017108": [
+  "dataInit": [
    10,
    10,
    146
   ],
-  "func_80018A30": [
+  "seq_tempo_track_handle": [
    10,
    10,
    138
@@ -1023,15 +1023,15 @@
    0,
    0
   ],
-  "func_80018F20": [
+  "seqSpeed": [
    10,
    10
   ],
-  "func_80018FEC": [
+  "seqContinue": [
    10,
    10
   ],
-  "func_800190AC": [
+  "seqMute": [
    10,
    10
   ],
@@ -1039,16 +1039,16 @@
    0,
    0
   ],
-  "func_800199F4": [
+  "seqInit": [
    10,
    10,
    146
   ],
-  "func_80019BE4": [
+  "synthInitPortamento": [
    0,
    0
   ],
-  "func_8001B744": [
+  "synth_fx_ctrls_copy": [
    0,
    0
   ],
@@ -1056,36 +1056,36 @@
    0,
    0
   ],
-  "func_8001E940": [
+  "sndConvertTicks": [
    0,
    0
   ],
-  "func_8001EB10": [
+  "vidRemoveVoiceReferences": [
    10,
    10
   ],
-  "func_8001ECE0": [
+  "vidMakeNew": [
    10,
    10
   ],
-  "func_8001EDF4": [
+  "vidGetInternalId": [
    10,
    10
   ],
-  "func_8001F864": [
+  "voiceInit": [
    10,
    10,
    146
   ],
-  "func_80020820": [
+  "inpResetMidiCtrl": [
    10,
    10
   ],
-  "func_80022C58": [
+  "synth_mcmd_setup_lfo": [
    0,
    0
   ],
-  "func_80024C9C": [
+  "salNormalizeVector": [
    0,
    0
   ],
@@ -1105,40 +1105,40 @@
    0,
    2
   ],
-  "func_800119E0": [
+  "hw_task_submit_frame": [
    0,
    0,
    125
   ],
-  "func_800149BC": [
+  "hwStart": [
    10,
    10
   ],
-  "func_80018B3C": [
+  "seq_tempo_track_restart": [
    0,
    0
   ],
-  "func_80019194": [
+  "seqVolume": [
    10,
    10
   ],
-  "func_80019C8C": [
+  "synth_legato_retrigger": [
    0,
    0
   ],
-  "func_8001B29C": [
+  "synth_fx_set_pan": [
    10,
    10
   ],
-  "func_8001B3A0": [
+  "synth_fx_set_span": [
    10,
    10
   ],
-  "func_8001B7C0": [
+  "synth_fx_set_volume": [
    10,
    10
   ],
-  "func_8001B8C4": [
+  "synthSendKeyOff": [
    10,
    10
   ],
@@ -1146,16 +1146,16 @@
    0,
    0
   ],
-  "func_8001C1D8": [
+  "synthInit": [
    10,
    10
   ],
-  "func_8001C3CC": [
+  "streamHandle": [
    0,
    0,
    146
   ],
-  "func_8001C508": [
+  "stream_buffers_flush": [
    10,
    10,
    146
@@ -1168,87 +1168,87 @@
    0,
    0
   ],
-  "func_8001F9D0": [
+  "voiceKill": [
    10,
    10
   ],
-  "func_800201D0": [
+  "sndFXCheck": [
    10,
    10
   ],
-  "func_80021428": [
+  "inpGetVolume": [
    10,
    10
   ],
-  "func_80021448": [
+  "inpGetPanning": [
    10,
    10
   ],
-  "func_80021468": [
+  "inpGetSurPanning": [
    10,
    10
   ],
-  "func_80021488": [
+  "inpGetPitchBend": [
    10,
    10
   ],
-  "func_800214A8": [
+  "inpGetDoppler": [
    10,
    10
   ],
-  "func_800214C8": [
+  "inpGetModulation": [
    10,
    10
   ],
-  "func_800214E8": [
+  "inpGetPedal": [
    10,
    10
   ],
-  "func_80021508": [
+  "inpGetPortamento": [
    10,
    10
   ],
-  "func_80021528": [
+  "inpGetReverb": [
    10,
    10
   ],
-  "func_80021BC0": [
+  "synth_mcmd_end": [
    6,
    10
   ],
-  "func_80023818": [
+  "synth_mcmd_vol_select": [
    0,
    0
   ],
-  "func_80023844": [
+  "synth_mcmd_pan_select": [
    0,
    0
   ],
-  "func_80023870": [
+  "synth_mcmd_pitchwheel_select": [
    0,
    0
   ],
-  "func_8002389C": [
+  "synth_mcmd_modwheel_select": [
    0,
    0
   ],
-  "func_800238C8": [
+  "synth_mcmd_pedal_select": [
    0,
    0
   ],
-  "func_800238F4": [
+  "synth_mcmd_porta_select": [
    0,
    0
   ],
-  "func_80023920": [
+  "synth_mcmd_reverb_select": [
    0,
    0
   ],
-  "func_8002394C": [
+  "synth_mcmd_span_select": [
    0,
    0
   ],
-  "func_80023978": [
+  "synth_mcmd_doppler_select": [
    0,
    0
   ],
@@ -1284,7 +1284,7 @@
    10,
    10
   ],
-  "func_800B59F0": [
+  "video_options_draw": [
    10,
    10,
    146
@@ -1293,52 +1293,52 @@
    10,
    10
   ],
-  "func_800107E0": [
+  "snd_init_engine": [
    0,
    0
   ],
-  "func_80017540": [
+  "seq_keyoff_notes_reap": [
    10,
    10,
    138
   ],
-  "func_8001D084": [
+  "s3d_emitter_shutdown": [
    10,
    10
   ],
-  "func_8001FA18": [
+  "voiceKillSound": [
    10,
    10
   ],
-  "func_8001FAE4": [
+  "synthKillAllVoices": [
    10,
    10
   ],
-  "func_80021B9C": [
+  "synth_mcmd_wait_ms": [
    5,
    10
   ],
-  "func_80021BF0": [
+  "synth_mcmd_stop": [
    0,
    0
   ],
-  "func_800225FC": [
+  "synth_mcmd_set_note": [
    0,
    0
   ],
-  "func_80022678": [
+  "synth_mcmd_add_note": [
    2,
    10
   ],
-  "func_800B3704": [
+  "NewBlit": [
    10,
    10
   ],
-  "audio_bus_mix": [
+  "profile_option_set": [
    10,
    10
   ],
-  "audio_doppler_calc": [
+  "text_glyphs_emit": [
    10,
    10
   ],
@@ -1347,24 +1347,24 @@
    10,
    98
   ],
-  "func_800118C0": [
+  "hw_task_wait": [
    10,
    10,
    0
   ],
-  "func_8001734C": [
+  "seq_notes_kill": [
    10,
    10
   ],
-  "func_80023520": [
+  "synth_mcmd_envelope": [
    0,
    10
   ],
-  "func_80023544": [
+  "synth_mcmd_fade_in": [
    1,
    1
   ],
-  "func_80010A40": [
+  "hw_ai_thread": [
    0,
    0
   ],
@@ -1373,41 +1373,41 @@
    0,
    0
   ],
-  "func_80011074": [
+  "hw_delay_release": [
    10,
    10,
    146
   ],
-  "func_80011CD8": [
+  "hw_dma_wait": [
    10,
    10,
    98
   ],
-  "func_80014550": [
+  "hw_lock_init": [
    10,
    10,
    146
   ],
-  "func_80014594": [
+  "hwDisableIrq": [
    10,
    10,
    146
   ],
-  "func_800145DC": [
+  "hwEnableIrq": [
    10,
    10,
    146
   ],
-  "func_80014624": [
+  "hwIRQEnterCritical": [
    10,
    10,
    146
   ],
-  "func_80018C2C": [
+  "seqPause": [
    10,
    10
   ],
-  "func_80018D40": [
+  "seqStop": [
    10,
    10
   ],
@@ -1430,7 +1430,7 @@
    0,
    0
   ],
-  "func_80096130": [
+  "res_slot_release": [
    6,
    10
   ],
@@ -1446,20 +1446,20 @@
    10,
    10
   ],
-  "func_80010C68": [
+  "hw_ai_init": [
    10,
    10
   ],
-  "func_800110C4": [
+  "hw_delay_exit": [
    0,
    0,
    146
   ],
-  "func_80014434": [
+  "hw_reinit": [
    10,
    10
   ],
-  "func_800164D0": [
+  "dataInsertFX": [
    0,
    0
   ],
@@ -1467,28 +1467,28 @@
    0,
    0
   ],
-  "func_80018E2C": [
+  "sndSeqStop": [
    4,
    10
   ],
-  "func_80018E6C": [
+  "seqKillAllInstances": [
    10,
    10,
    146
   ],
-  "func_80018FA4": [
+  "sndSeqSpeed": [
    0,
    0
   ],
-  "func_8001906C": [
+  "sndSeqContinue": [
    0,
    0
   ],
-  "func_80019144": [
+  "sndSeqMute": [
    0,
    0
   ],
-  "func_80019370": [
+  "sndSeqVolume": [
    0,
    0
   ],
@@ -1496,7 +1496,7 @@
    0,
    0
   ],
-  "func_8001D4CC": [
+  "sndRemoveEmitter": [
    0,
    0
   ],
@@ -1512,11 +1512,11 @@
    0,
    0
   ],
-  "func_8001FE58": [
+  "sndFXKeyOff": [
    3,
    6
   ],
-  "func_8001FEA4": [
+  "snd_fx_volume": [
    10,
    10
   ],
@@ -1524,15 +1524,15 @@
    0,
    0
   ],
-  "func_8001FF4C": [
+  "snd_fx_surround_pan": [
    10,
    10
   ],
-  "func_8001FFA0": [
+  "snd_fx_doppler": [
    10,
    10
   ],
-  "func_8001FFF4": [
+  "snd_fx_panning": [
    10,
    10
   ],
@@ -1548,11 +1548,11 @@
    0,
    0
   ],
-  "func_8002043C": [
+  "sndVolume": [
    0,
    0
   ],
-  "func_80020494": [
+  "sndMasterVolume": [
    0,
    0
   ],
@@ -1585,7 +1585,7 @@
    0,
    0
   ],
-  "func_800143C0": [
+  "hwInit": [
    10,
    10
   ],
@@ -1594,62 +1594,62 @@
    0,
    0
   ],
-  "func_800144F0": [
+  "hwExit": [
    0,
    0,
    0
   ],
-  "func_80014F14": [
+  "snd_group_insert_macros": [
    0,
    0
   ],
-  "func_80014F80": [
+  "snd_group_insert_curves": [
    0,
    0
   ],
-  "func_80014FEC": [
+  "snd_group_insert_keymaps": [
    0,
    0
   ],
-  "func_80015058": [
+  "snd_group_insert_layers": [
    0,
    0
   ],
-  "func_800150C8": [
+  "snd_group_remove_macros": [
    10,
    10
   ],
-  "func_80015120": [
+  "snd_group_remove_curves": [
    10,
    10
   ],
-  "func_80015178": [
+  "snd_group_remove_keymaps": [
    10,
    10
   ],
-  "func_800151D0": [
+  "snd_group_remove_layers": [
    10,
    10
   ],
-  "func_80015228": [
+  "snd_group_insert_sdir": [
    0,
    0
   ],
-  "func_800163A8": [
+  "dataRemoveSampleReference": [
    10,
    10
   ],
-  "func_8001B154": [
+  "synth_update": [
    10,
    10,
    146
   ],
-  "func_8001D578": [
+  "s3d_emitters_remove_all": [
    10,
    10,
    146
   ],
-  "func_80020174": [
+  "sndFXStartEx": [
    0,
    9
   ],
@@ -1680,7 +1680,7 @@
    0,
    146
   ],
-  "music_seq_load": [
+  "car_model_build": [
    10,
    10
   ],
@@ -1689,21 +1689,21 @@
    0,
    0
   ],
-  "func_800109C0": [
+  "sndQuit": [
    0,
    0,
    0
   ],
-  "func_800152A8": [
+  "snd_group_remove_sdir": [
    10,
    10
   ],
-  "func_8001DDE0": [
+  "s3dHandle": [
    10,
    10,
    146
   ],
-  "func_80020274": [
+  "sndSilence": [
    0,
    0,
    146
@@ -1729,24 +1729,24 @@
    0,
    0
   ],
-  "func_800198C8": [
+  "seqHandle": [
    10,
    10,
    146
   ],
-  "func_80013D70": [
+  "hw_subframe_process": [
    10,
    10
   ],
-  "audio_frame_sync": [
+  "res_request": [
    10,
    10
   ],
-  "audio_interrupt_handler": [
+  "car_slots_shuffle_load": [
    0,
    0
   ],
-  "voice_stop": [
+  "pause_msg_box_update": [
    0,
    0
   ],
@@ -1755,7 +1755,7 @@
    10,
    127
   ],
-  "func_800F857C": [
+  "results_menu_boxes_set": [
    10,
    10
   ],
@@ -1764,7 +1764,7 @@
    0,
    146
   ],
-  "audio_thread_entry": [
+  "game_thread": [
    0,
    0
   ],
@@ -1782,15 +1782,15 @@
    0,
    146
   ],
-  "func_80010840": [
+  "sndInit": [
    0,
    0
   ],
-  "func_800108E0": [
+  "snd_reinit": [
    0,
    0
   ],
-  "func_80010DD8": [
+  "hw_delay_alloc": [
    0,
    0
   ],
@@ -1798,76 +1798,76 @@
    10,
    10
   ],
-  "func_80011104": [
+  "hw_voices_alloc": [
    0,
    0
   ],
-  "func_800114C0": [
+  "hw_dma_init": [
    0,
    0
   ],
-  "func_80011910": [
+  "hw_task_submit": [
    10,
    10
   ],
-  "func_80011A64": [
+  "hw_env_update": [
    10,
    10
   ],
-  "func_80011C1C": [
+  "hw_voice_reset": [
    10,
    10
   ],
-  "func_80011D74": [
+  "hw_voice_advance": [
    10,
    10
   ],
-  "func_80011F60": [
+  "hw_codebook_cache_init": [
    10,
    10
   ],
-  "func_80012234": [
+  "hw_codebook_fetch": [
    10,
    10
   ],
-  "func_800123A8": [
+  "hw_sample_cache_init": [
    10,
    10
   ],
-  "func_80012730": [
+  "hw_sample_cache_resolve": [
    10,
    10
   ],
-  "func_80012D18": [
+  "hw_voice_build_sfd": [
    10,
    10
   ],
-  "func_800139D4": [
+  "hw_subframe_build": [
    10,
    10
   ],
-  "func_80013DEC": [
+  "snd_audio_frame": [
    0,
    0,
    0
   ],
-  "func_80014198": [
+  "hw_init_common": [
    0,
    0
   ],
-  "func_80014650": [
+  "hwIRQLeaveCritical": [
    0,
    0
   ],
-  "func_8001467C": [
+  "hwIsActive": [
    10,
    10
   ],
-  "func_8001489C": [
+  "hw_voice_quick_release": [
    6,
    10
   ],
-  "func_80014A0C": [
+  "hwSetPitch": [
    10,
    10
   ],
@@ -1879,7 +1879,7 @@
    10,
    10
   ],
-  "func_80014C60": [
+  "hw_stream_loop_pad": [
    0,
    0
   ],
@@ -1887,11 +1887,11 @@
    10,
    10
   ],
-  "func_80014CFC": [
+  "hwSaveSample": [
    0,
    0
   ],
-  "func_80014D08": [
+  "hwRemoveSample": [
    10,
    10
   ],
@@ -1899,175 +1899,175 @@
    10,
    10
   ],
-  "func_80014E1C": [
+  "snd_pool_find": [
    0,
    0
   ],
-  "func_80014E64": [
+  "snd_pool_find_macro": [
    0,
    0
   ],
-  "func_80014E90": [
+  "snd_pool_find_curve": [
    0,
    0
   ],
-  "func_80014EBC": [
+  "snd_pool_find_keymap": [
    0,
    0
   ],
-  "func_80014EE8": [
+  "snd_pool_find_layer": [
    0,
    0
   ],
-  "func_80015318": [
+  "snd_group_insert_fx": [
    0,
    0
   ],
-  "func_80015348": [
+  "snd_group_remove_fx": [
    1,
    10
   ],
-  "func_8001536C": [
+  "sndPushGroup": [
    0,
    0
   ],
-  "func_800154A4": [
+  "sndPopGroup": [
    4,
    10,
    146
   ],
-  "func_8001558C": [
+  "seqPlaySong": [
    10,
    10
   ],
-  "func_800156E8": [
+  "sndSeqPlayEx": [
    0,
    0
   ],
-  "func_80015720": [
+  "dataInsertKeymap": [
    0,
    0
   ],
-  "func_800158D8": [
+  "dataRemoveKeymap": [
    0,
    0
   ],
-  "func_80015A0C": [
+  "dataInsertLayer": [
    0,
    0
   ],
-  "func_80015C0C": [
+  "dataRemoveLayer": [
    0,
    0
   ],
-  "func_80015D68": [
+  "dataInsertCurve": [
    0,
    0
   ],
-  "func_80015F28": [
+  "dataRemoveCurve": [
    10,
    10
   ],
-  "func_8001605C": [
+  "dataInsertSDir": [
    10,
    10
   ],
-  "func_800161A0": [
+  "dataRemoveSDir": [
    0,
    0
   ],
-  "func_8001661C": [
+  "dataRemoveFX": [
    10,
    10
   ],
-  "func_8001671C": [
+  "dataInsertMacro": [
    0,
    0
   ],
-  "func_80016998": [
+  "dataRemoveMacro": [
    10,
    10
   ],
-  "func_80016C20": [
+  "dataGetMacro": [
    10,
    10
   ],
-  "func_80016CF0": [
+  "dataGetSample": [
    5,
    10
   ],
-  "func_80016E68": [
+  "dataGetCurve": [
    1,
    10
   ],
-  "func_80016EE0": [
+  "dataGetKeymap": [
    0,
    0
   ],
-  "func_80016F80": [
+  "dataGetLayer": [
    10,
    10
   ],
-  "func_80017040": [
+  "dataGetFX": [
    10,
    10
   ],
-  "func_80017720": [
+  "seq_program_change": [
    0,
    10
   ],
-  "func_800177EC": [
-   0,
-   0
-  ],
-  "func_80017824": [
+  "seq_channel_ctrl130_set": [
    0,
    0
   ],
-  "func_8001785C": [
+  "seq_channel_volume_set": [
+   0,
+   0
+  ],
+  "seq_program_map_build": [
    10,
    10
   ],
-  "func_800178B0": [
+  "seqStartPlay": [
    10,
    10
   ],
-  "func_80017D38": [
+  "seq_track_events_handle": [
    10,
    10,
    138
   ],
-  "func_800180A0": [
+  "seq_track_time_advance": [
    10,
    10,
    138
   ],
-  "func_80018184": [
+  "seq_note_keyoffs_handle": [
    10,
    10,
    138
   ],
-  "func_8001824C": [
+  "seq_pitchbend_stream_handle": [
    10,
    10,
    138
   ],
-  "func_80018448": [
+  "seq_modwheel_stream_handle": [
    10,
    10,
    138
   ],
-  "func_80018634": [
+  "seq_pattern_list_handle": [
    10,
    10,
    127
   ],
-  "func_8001897C": [
+  "seq_tick_rate_update": [
    10,
    10,
    138
   ],
-  "func_80018AEC": [
+  "seq_master_time_advance": [
    10,
    10,
    138
@@ -2080,7 +2080,7 @@
    0,
    0
   ],
-  "func_80019490": [
+  "seqCrossFade": [
    10,
    10
   ],
@@ -2088,39 +2088,39 @@
    0,
    0
   ],
-  "func_80019A60": [
+  "synthSetBpm": [
    10,
    10
   ],
-  "func_80019AD4": [
+  "synth_portamento_apply": [
    10,
    10
   ],
-  "func_80019ED0": [
+  "synth_legato_try": [
    10,
    10
   ],
-  "func_80019F48": [
+  "synth_layer_start": [
    0,
    0
   ],
-  "func_8001A270": [
+  "synthStartSound": [
    10,
    10
   ],
-  "func_8001A5D8": [
+  "synth_key_to_pitch": [
    10,
    10
   ],
-  "func_8001A658": [
+  "synth_voices_update": [
    10,
    10
   ],
-  "func_8001B1D0": [
+  "synthFXStart": [
    10,
    10
   ],
-  "func_8001B4A4": [
+  "synth_fx_set_doppler": [
    10,
    10
   ],
@@ -2128,11 +2128,11 @@
    10,
    10
   ],
-  "func_8001B9F8": [
+  "synthVolume": [
    10,
    10
   ],
-  "func_8001BDB8": [
+  "synthIsFadeOutActive": [
    10,
    10
   ],
@@ -2140,11 +2140,11 @@
    10,
    10
   ],
-  "func_8001C19C": [
+  "synthSetMusicVolumeType": [
    10,
    10
   ],
-  "func_8001C390": [
+  "streamInit": [
    10,
    10
   ],
@@ -2156,15 +2156,15 @@
    0,
    0
   ],
-  "func_8001C860": [
+  "s3d_emitter_calc": [
    0,
    0
   ],
-  "func_8001CC9C": [
+  "s3d_clamp_7bit": [
    0,
    0
   ],
-  "func_8001CCDC": [
+  "s3d_fx_params_set": [
    0,
    0
   ],
@@ -2188,57 +2188,57 @@
    0,
    0
   ],
-  "func_8001D944": [
+  "s3d_running_emitter_add": [
    0,
    0
   ],
-  "func_8001DA74": [
+  "s3d_starting_emitter_add": [
    0,
    0
   ],
-  "func_8001DC08": [
+  "s3d_emitters_start": [
    10,
    10,
    146
   ],
-  "func_8001E0D4": [
+  "s3dExit": [
    0,
    0
   ],
-  "func_8001E0E0": [
+  "hw_volume_calc": [
    10,
    10
   ],
-  "func_8001E440": [
+  "sndPitchUpOne": [
    10,
    10
   ],
-  "func_8001E50C": [
+  "sndGetPitch": [
    10,
    10
   ],
-  "func_8001E790": [
+  "sndRand": [
    10,
    10,
    146
   ],
-  "func_8001E7BC": [
+  "sndSin": [
    10,
    10
   ],
-  "func_8001E864": [
+  "sndBSearch": [
    10,
    10
   ],
-  "func_8001EF8C": [
+  "voiceSetPriority": [
    10,
    10
   ],
-  "func_8001F13C": [
+  "voiceAllocate": [
    10,
    10
   ],
-  "func_8001F6EC": [
+  "voiceFree": [
    10,
    10
   ],
@@ -2254,216 +2254,216 @@
    0,
    0
   ],
-  "func_800202C4": [
+  "sndIsIdle": [
    0,
    0,
    146
   ],
-  "func_80020598": [
+  "snd_set_hooks": [
    0,
    0
   ],
-  "func_800205E4": [
+  "snd_pre_nmi": [
    10,
    10
   ],
-  "func_80020610": [
+  "inpSetMidiCtrl": [
    10,
    10
   ],
-  "func_800206AC": [
+  "inpSetMidiCtrl14": [
    0,
    0
   ],
-  "func_80020A04": [
+  "inpGetMidiCtrl": [
    10,
    10
   ],
-  "func_80020DA8": [
+  "inpFXCopyCtrl": [
    10,
    10
   ],
-  "func_80020F4C": [
+  "inpSetMidiLastNote": [
    10,
    10
   ],
-  "func_80020F98": [
+  "inpGetMidiLastNote": [
    5,
    10
   ],
-  "func_80020FDC": [
+  "synth_porta_flag_set": [
    10,
    10
   ],
-  "func_80021028": [
+  "synth_porta_flag_get": [
    10,
    10
   ],
-  "func_80021150": [
+  "synth_input_eval": [
    10,
    10
   ],
-  "func_80021548": [
+  "inpTranslateExCtrl": [
    10,
    10
   ],
-  "func_800215A8": [
+  "inpGetExCtrl": [
    0,
    0
   ],
-  "func_8002165C": [
+  "inpSetExCtrl": [
    0,
    0
   ],
-  "func_80021764": [
+  "voiceIsLastStarted": [
    2,
    10
   ],
-  "func_800217E4": [
+  "voiceSetLastStarted": [
    10,
    10
   ],
-  "func_80021844": [
+  "voiceResetLastStarted": [
    10,
    10
   ],
-  "func_8002193C": [
+  "synth_mcmd_wait": [
    10,
    10
   ],
-  "func_80021C58": [
+  "synth_mcmd_split_key": [
    0,
    0
   ],
-  "func_80021CDC": [
+  "synth_mcmd_split_vel": [
    0,
    0
   ],
-  "func_80021D5C": [
+  "synth_mcmd_split_mod": [
    0,
    0
   ],
-  "func_80021DF8": [
+  "synth_mcmd_split_rnd": [
    0,
    0
   ],
-  "func_80021E74": [
+  "synth_mcmd_goto": [
    0,
    0
   ],
-  "func_80021F08": [
+  "synth_mcmd_trap_event": [
    0,
    0
   ],
-  "func_80021F84": [
+  "synth_mcmd_loop": [
    0,
    0
   ],
-  "func_80022160": [
+  "synth_mcmd_play_macro": [
    0,
    0
   ],
-  "func_80022324": [
+  "synth_mcmd_send_keyoff": [
    0,
    0
   ],
-  "func_800223D0": [
+  "synth_mcmd_add_age_count": [
    0,
    6
   ],
-  "func_80022514": [
+  "synth_mcmd_add_priority": [
    0,
    0
   ],
-  "func_80022580": [
+  "synth_mcmd_set_priority": [
    0,
    0
   ],
-  "func_8002279C": [
+  "synth_mcmd_last_note": [
    0,
    0
   ],
-  "func_80022874": [
+  "synth_mcmd_start_sample": [
    5,
    10
   ],
-  "func_80022A40": [
+  "synth_mcmd_stop_sample": [
    6,
    10
   ],
-  "func_80022A98": [
+  "synth_mcmd_vibrato": [
    0,
    5
   ],
-  "func_80022CD4": [
+  "synth_mcmd_set_pitch": [
    0,
    0
   ],
-  "func_80022F24": [
+  "synth_mcmd_set_adsr": [
    0,
    0
   ],
-  "func_8002300C": [
+  "synth_mcmd_pitch_sweep": [
    0,
    0
   ],
-  "func_800230B0": [
+  "synth_mcmd_panning": [
    0,
    0
   ],
-  "func_80023190": [
+  "synth_mcmd_piano_pan": [
    0,
    0
   ],
-  "func_8002321C": [
+  "synth_volume_curve": [
    1,
    10
   ],
-  "func_800232A4": [
+  "synth_mcmd_scale_volume": [
    0,
    0
   ],
-  "func_800233B0": [
+  "synth_volume_ramp_start": [
    10,
    10
   ],
-  "func_80023564": [
+  "synth_mcmd_random_note": [
    0,
    0
   ],
-  "func_80023754": [
+  "synth_input_select": [
    10,
    10
   ],
-  "func_800239A4": [
+  "synth_mcmd_portamento": [
    0,
    0
   ],
-  "func_80023AD4": [
+  "synth_var_get": [
    0,
    0
   ],
-  "func_80023B50": [
+  "synth_var_set": [
    0,
    0
   ],
-  "func_80023BDC": [
+  "synth_mcmd_var_calc": [
    0,
    0
   ],
-  "func_80023D70": [
+  "synth_mcmd_set_var": [
    0,
    0
   ],
-  "func_80023DB8": [
+  "synth_mcmd_if_compare": [
    0,
    0
   ],
-  "func_80023E9C": [
+  "macHandle": [
    10,
    10
   ],
-  "func_80024988": [
+  "macStart": [
    10,
    10
   ],

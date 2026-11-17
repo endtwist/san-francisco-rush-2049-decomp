@@ -26,7 +26,7 @@ static /* func_80025120 @ 0x80025120: mechanically ported by port.py */
 void pp_func_80025120(s32 token)
 {
     {
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x800586A8u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x800586A8u), pp_ai(0), pp_ai(0));
     }
 }
 
@@ -85,10 +85,10 @@ void pp_func_80025DC0(void)
             }
         pp_func_80025D84();
         pp_st_u8(0x8002D480u + 0 * 1u, 0);
-        pp_call_v(0x80014594u, "", "func_80014594", 0);
+        pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
         pp_st_u32(0x80038024u, 0);
         pp_call_v(0x8001061Cu, "", "func_8001061C", 0);
-        pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+        pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
         if (pp_ld_u32(0x8005868Cu) && pp_ld_u8(0x8002D484u))
             {
                 pp_call_v(pp_ld_u32(0x80038000u + 28 /*ServiceHooks_8002574C.release*/), "i", "indirect", 1, pp_ai(pp_ld_u32(0x8005868Cu)));

@@ -17,7 +17,7 @@ void pp_menu_render_list(u32 arg0)
         temp_a1 = pp_ld_u32(pp_ld_u32(arg0) + 4 * 1u);
         if (temp_a1 != 0)
             {
-                pp_call_v(0x800A2680u, "i", "AdjustSpeed", 1, pp_ai(temp_a1));
+                pp_call_v(0x800A2680u, "i", "pak_note_delete", 1, pp_ai(temp_a1));
             }
     }
 }

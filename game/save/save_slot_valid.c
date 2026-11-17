@@ -15,7 +15,7 @@ s32 pp_save_slot_valid(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 co
         u32 owner;
         if (dynamic != 0)
             {
-                owner = pp_call_i(0x800A7D6Cu, "", "func_800A7D6C", 0);
+                owner = pp_call_i(0x800A7D6Cu, "", "xform_alloc", 0);
             }
         else
             if (col == -1)
@@ -27,7 +27,7 @@ s32 pp_save_slot_valid(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 co
                 {
                     owner = pp_ld_u32(0x803B9AA0u + (u32)(pp_div_s32(row, 13) * 12 + col) * 4u);
                 }
-        return (s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)id), pp_ai(owner), pp_ai((u32)parent), pp_ai((u32)(((layer << 8) ^ 3840) | flags)));
+        return (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)id), pp_ai(owner), pp_ai((u32)parent), pp_ai((u32)(((layer << 8) ^ 3840) | flags)));
     }
 }
 

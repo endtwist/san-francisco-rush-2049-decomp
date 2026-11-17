@@ -21,7 +21,7 @@ void pp_visual_objects_update(s32 action)
                     {
                         if (pp_ld_u32(pp_ld_u32(node + 0 /*VisualNode.body*/) + 72 /*VisualBody.enabled*/))
                             {
-                                (s32)pp_call_i(0x800A2378u, "ii", "MaxPathZeroControls", 2, pp_ai(node), pp_ai((u32)action));
+                                (s32)pp_call_i(0x800A2378u, "ii", "pak_note_flush_locked", 2, pp_ai(node), pp_ai((u32)action));
                             }
                     }
             }

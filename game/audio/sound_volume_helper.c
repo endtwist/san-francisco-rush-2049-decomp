@@ -16,7 +16,7 @@ s32 pp_sound_volume_helper(u32 arg0)
         if ((pp_ld_s32(0x801174B4u) & 33554432) && pp_ld_s8(arg0 + 26 * 1u) != 0)
             {
                 pp_st_s8(arg0 + 26 * 1u, 0);
-                pp_call_v(0x80094EC8u, "i", "Input_ApplyPadConfig", 1, pp_ai(arg0));
+                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
             }
         return 1;
     }

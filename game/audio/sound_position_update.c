@@ -42,7 +42,7 @@ void pp_sound_position_update(u32 v, s32 dist)
                     {
                         return;
                     }
-                c = pp_call_i(0x80091B00u, "", "func_80091B00", 0);
+                c = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
                 pp_st_u32(0x80143CF0u + (u32)({ u32 _t1 = 0x80110250u; s32 _o = pp_ld_s32(_t1); s32 _n = _o + 1; pp_st_s32(_t1, _n); _o; }) * 4u, c);
                 pp_st_s8(c + 2 /*Cmd.kind*/, 5);
                 pp_st_u32(c + 4 /*Cmd.sound*/, pp_ld_u32(v + 8 /*Voice.sound*/));
@@ -55,7 +55,7 @@ void pp_sound_position_update(u32 v, s32 dist)
             }
         if (pp_ld_f32(s + 36 /*Sound.level*/) > 0.1f || (!pp_ld_s8(s + 25 /*Sound.looped*/) && pp_ld_s32(s + 20 /*Sound.mode*/) == 1))
             {
-                c = pp_call_i(0x80091B00u, "", "func_80091B00", 0);
+                c = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
                 pp_st_u32(0x80143AE8u + (u32)({ u32 _t3 = 0x8011024Cu; s32 _o = pp_ld_s32(_t3); s32 _n = _o + 1; pp_st_s32(_t3, _n); _o; }) * 4u, c);
                 pp_st_s8(c + 2 /*Cmd.kind*/, 3);
                 pp_st_u32(c + 4 /*Cmd.sound*/, pp_ld_u32(v + 8 /*Voice.sound*/));

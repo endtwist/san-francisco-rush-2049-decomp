@@ -1,0 +1,39 @@
+/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
+ *   function : music_start
+ *   ROM addr : 0x800979A0   size: 292 bytes   batch: wave2/loop
+ *   source   : SFRush2049-decomp/cloud/work/frontier/dot_sequence_start_979a0_20261006/group/music_start.c:music_start (attempt candidate, NOT byte-matched; sliced)
+ *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
+ * Hand fixes go in game/audio/music_start.c. */
+#include "pp_rt.h"
+
+void pp_music_start(s32 arg0, s32 arg1);
+
+/* music_start @ 0x800979A0: mechanically ported by port.py */
+void pp_music_start(s32 arg0, s32 arg1)
+{
+    {
+        u32 e;
+        if (pp_ld_u8(0x80151960u) == 0)
+            {
+                if (pp_ld_s32(0x8011EAA0u) == -1 || arg0 != pp_ld_s32(0x80151A6Cu))
+                    {
+                        pp_st_s32(0x80151AD4u, (s32)pp_call_i(0x80097798u, "iiiii", "res_request", 5, pp_ai((u32)(arg0 + 10)), pp_ai(0), pp_ai(0), pp_ai(0), pp_ai(0)));
+                        pp_call_v(0x8009638Cu, "i", "res_slot_activate", 1, pp_ai((u32)pp_ld_s32(0x80151AD4u)));
+                        pp_st_u32(0x80151ADCu, pp_call_i(0x80096298u, "i", "slot_value_get", 1, pp_ai((u32)pp_ld_s32(0x80151AD4u))));
+                        e = 0x8011F070u + (u32)arg0 * 4u;
+                        (s32)pp_call_i(0x8001536Cu, "iiiii", "sndPushGroup", 5, pp_ai(pp_ld_u32(0x80152464u)), pp_ai(pp_ld_u16(e + 2 /*SeqEntry.h2*/)), pp_ai(pp_ld_u32(0x801525FCu)), pp_ai(pp_ld_u32(0x80152690u)), pp_ai(pp_ld_u32(0x801526D8u)));
+                        pp_st_s32(0x8011EAA0u, (s32)pp_call_i(0x800156E8u, "iiii", "sndSeqPlayEx", 4, pp_ai(pp_ld_u16(e + 2 /*SeqEntry.h2*/)), pp_ai((u16)arg0), pp_ai(pp_ld_u32(0x80151ADCu)), pp_ai(0)));
+                        pp_st_s32(0x80151A6Cu, arg0);
+                    }
+            }
+    }
+}
+
+PPRet pp_thunk_music_start(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_music_start((s32)a[0].v.i, (s32)a[1].v.i);
+    return r;
+}
+const PPPortInfo pp_info_music_start = { "music_start", 0x800979A0u, "ii", 'v', 32, pp_thunk_music_start, 'g' };

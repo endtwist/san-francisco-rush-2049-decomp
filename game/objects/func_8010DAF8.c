@@ -17,7 +17,7 @@ void pp_func_8010DAF8(u32 arg0)
         u32 sp18;
         sp18 = (u32)(pp_ld_s16(arg0 + 16 * 1u) * 48) * 1u + 0x80117530u;
         pp_st_s16(arg0 + 90 * 1u, 12);
-        temp_v0 = (u32)(s32)pp_call_i(0x80090284u, "", "func_80090284", 0);
+        temp_v0 = (u32)(s32)pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
         if (temp_v0 != 0)
             {
                 pp_st_s16(temp_v0 + 4 * 1u, 0);
@@ -27,7 +27,7 @@ void pp_func_8010DAF8(u32 arg0)
                 pp_st_u8(arg0 + 4 * 1u, (u8)(pp_ld_u8(arg0 + 4 * 1u) & 65529));
                 pp_st_u32(temp_v0 + 0 * 1u, pp_ld_u32(0x801391F0u));
                 pp_st_u32(0x801391F0u, temp_v0);
-                pp_call_v(0x800FEA00u, "iiii", "stat_lap_split", 4, pp_ai((u32)pp_ld_s32(0x8011754Cu + (u32)(pp_ld_s16(arg0 + 16 * 1u) * 48) * 1u)), pp_ai((u32)(s32)pp_ld_s8(arg0 + 92 * 1u)), pp_ai(arg0 + 56 * 1u), pp_ai(2));
+                pp_call_v(0x800FEA00u, "iiii", "car_sfx_play_at", 4, pp_ai((u32)pp_ld_s32(0x8011754Cu + (u32)(pp_ld_s16(arg0 + 16 * 1u) * 48) * 1u)), pp_ai((u32)(s32)pp_ld_s8(arg0 + 92 * 1u)), pp_ai(arg0 + 56 * 1u), pp_ai(2));
             }
     }
 }

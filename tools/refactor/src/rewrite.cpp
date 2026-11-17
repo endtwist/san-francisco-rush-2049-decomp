@@ -992,6 +992,16 @@ struct RenameRule {
     std::string old_name, new_name, kind, scope;
 };
 static std::vector<RenameRule> g_rename;
+// the rules by old name (a table of thousands of rows: looked up, not scanned, for every declaration)
+static std::map<std::string, std::vector<const RenameRule *>> g_rename_by_old;
+static const std::vector<const RenameRule *> &rules_for(const std::string &old)
+{
+    static const std::vector<const RenameRule *> none;
+    if (g_rename_by_old.empty() && !g_rename.empty())
+        for (const RenameRule &R : g_rename) g_rename_by_old[R.old_name].push_back(&R);
+    auto it = g_rename_by_old.find(old);
+    return it == g_rename_by_old.end() ? none : it->second;
+}
 
 struct RenamePass : RecursiveASTVisitor<RenamePass> {
     Ctx &X;
@@ -1028,10 +1038,10 @@ struct RenamePass : RecursiveASTVisitor<RenamePass> {
     {
         if (!D->getIdentifier()) return true;
         decls_by_name[D->getNameAsString()].push_back(D);
-        for (const RenameRule &R : g_rename)
-            if (matches(D, R)) {
+        for (const RenameRule *Rp : rules_for(D->getNameAsString()))
+            if (matches(D, *Rp)) {
                 marked.insert(D->getCanonicalDecl());
-                rule_of[D->getCanonicalDecl()] = &R;
+                rule_of[D->getCanonicalDecl()] = Rp;
             }
         return true;
     }
@@ -1227,6 +1237,9 @@ static std::string process(const std::string &file, const std::string &orig, con
             }
         }
         if (text == before) return text;
+        // the rename pass is a one-shot map, not a fixed point: a second application would apply a chained or
+        // exchanged rename again (a -> b -> c, or a pair that swaps back)
+        if (passes.size() == 1 && passes[0] == P_RENAME) return text;
     }
     res.error = "pipeline did not converge";
     return orig;

@@ -7,12 +7,12 @@
  * Hand fixes go in game/modes/state_change_preprocess.c (see docs/058). */
 #include "pp_rt.h"
 
-static s32 pp_func_80097694(s32 arg0, s8 arg1);
+static s32 pp_res_slot_find(s32 arg0, s8 arg1);
 static void pp_resource_slot_clear(s32 id);
 void pp_state_change_preprocess(void);
 
-static /* func_80097694 @ 0x80097694: mechanically ported by port.py */
-s32 pp_func_80097694(s32 arg0, s8 arg1)
+static /* res_slot_find @ 0x80097694: mechanically ported by port.py */
+s32 pp_res_slot_find(s32 arg0, s8 arg1)
 {
     {
         s32 i;
@@ -31,9 +31,9 @@ static /* resource_slot_clear @ 0x800C9334: mechanically ported by port.py */
 void pp_resource_slot_clear(s32 id)
 {
     {
-        if (pp_func_80097694(id, -1) < 0)
+        if (pp_res_slot_find(id, -1) < 0)
             {
-                pp_call_v(0x8009638Cu, "i", "display_list_alloc", 1, pp_ai((u32)(s32)pp_call_i(0x80097798u, "iiiii", "audio_frame_sync", 5, pp_ai((u32)id), pp_ai(0), pp_ai(0), pp_ai(0), pp_ai(0))));
+                pp_call_v(0x8009638Cu, "i", "res_slot_activate", 1, pp_ai((u32)(s32)pp_call_i(0x80097798u, "iiiii", "res_request", 5, pp_ai((u32)id), pp_ai(0), pp_ai(0), pp_ai(0), pp_ai(0))));
             }
     }
 }
@@ -44,20 +44,20 @@ void pp_state_change_preprocess(void)
     {
         u32 state = pp_ld_u32(0x801174B4u);
         if (state & 16384)
-            pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai(57));
+            pp_call_v(0x800A4AC4u, "i", "res_release_by_owner", 1, pp_ai(57));
         else
             if (state & 256)
                 {
-                    pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai(56));
-                    pp_call_v(0x800A5BB8u, "", "tire_compound_set", 0);
+                    pp_call_v(0x800A4AC4u, "i", "res_release_by_owner", 1, pp_ai(56));
+                    pp_call_v(0x800A5BB8u, "", "race_load_slots_reset", 0);
                 }
             else
                 if (state & 128)
-                    pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai(60));
+                    pp_call_v(0x800A4AC4u, "i", "res_release_by_owner", 1, pp_ai(60));
                 else
                     if (state & 536870912)
                         {
-                            pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai(55));
+                            pp_call_v(0x800A4AC4u, "i", "res_release_by_owner", 1, pp_ai(55));
                             pp_resource_slot_clear(54);
                             pp_resource_slot_clear(58);
                             pp_resource_slot_clear(59);

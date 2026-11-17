@@ -2,7 +2,7 @@
  * hand ports reached by the live per-frame gfx-task build, registered for
  * pp_call dispatch (auto-discovery, docs/059 sec. 12; origin 'h').
  *
- *   0x8009EBC0  per-road-stretch scenery mask (func_8009F058's only callee
+ *   0x8009EBC0  per-road-stretch scenery mask (render_view's only callee
  *               without a port). Hand port: game/track trk_scenery_cull
  *               (track lane, FLAGS-validated, track/STATUS.md). The ROM passes
  *               force_all = 0; a host may widen it for views wider than 4:3

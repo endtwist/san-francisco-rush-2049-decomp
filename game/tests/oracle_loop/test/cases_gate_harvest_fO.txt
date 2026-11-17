@@ -4,21 +4,21 @@
 # store would hit are poisoned (5A5A5A5A). A ROM routine replaced by a small recorder (patch= of its first words) is
 # named in the comment. Kept only because the ROM runs them cleanly and the port agrees.
 # Gating (w2_evidence.sh globs test/cases_gate_harvest*.txt).
-direct func_800979A0 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 0 patch=b:80151960:01  # fO: busy byte 0x80151960 set: early exit (0x800979B8 taken)
-direct func_800979A0 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 3 0 patch=b:80151960:01  # fO: same, second dump
-direct func_800A3640 ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_3700.bin.gz 20  # fO: pool 20 holds 5 objects (loop continues, 0x800A36F4 taken)
-direct func_800A3640 ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 15  # fO: pool 15 holds 2 objects
-direct func_800A3640 ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 20  # fO: pool 20 holds 5 objects, second dump
-direct func_800D5A04 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=b:80114650:01  # fO: attract flag 0x80114650 set: state word 0x40000 instead of the race setup (0x800D5B3C fallthrough)
-direct func_800D5A04 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz patch=b:80114650:01  # fO: same, second dump
-direct func_800979A0 ${M64CTL}/rdram_race3.bin 0 0 patch=b:80151960:00,w:8011EAA0:FFFFFFFF,w:80151A6C:1  # fO: no sequence playing (0x8011EAA0 == -1): the same-id test is skipped (0x800979D0 taken) and audio_frame_sync gets the raw id (the +10 is in the skipped delay slot)
-direct func_800979A0 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0 0 patch=b:80151960:00,w:8011EAA0:FFFFFFFF,w:80151A6C:1  # fO: same, second dump
-direct func_800979A0 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0 0 patch=b:80151960:00,w:8011EAA0:FFFFFFFF,w:80151A6C:0  # fO: same with the last id equal to the argument (the skipped test would have exited)
-capture func_800A5A40 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800A5B3C 8 patch=w:80149870:5A5A5A5A,w:80149874:5A5A5A5A  # fO: viewport bounds record poisoned before the reset: each zero / width / height store must land on its own halfword
-capture func_800A5A40 ${M64CTL}/fr_1200.bin 800A5B3C 8 patch=w:80149870:5A5A5A5A,w:80149874:5A5A5A5A  # fO: same on a second dump
-capture func_800D63EC ${M64CTL}/fr_1200.bin 800D6530 8 regs=a0:80400000,a1:80400010,a2:80400020,a3:80400030 patch=w:80400000:3F800000,w:80400004:40000000,w:80400008:40400000,w:80400010:40800000,w:80400014:40A00000,w:80400018:40C00000,w:80400020:40E00000,w:80400024:41000000,w:80400028:41100000,w:80400030:41200000,w:80400034:41300000,w:80400038:41400000  # fO: the four packet vectors point at 12 distinct floats in scratch: every component store must land on its own word
-capture func_800D63EC ${M64CTL}/fr_1800.bin 800D6530 8 regs=a0:80400030,a1:80400020,a2:80400010,a3:80400000 patch=w:80400000:BF800000,w:80400004:C0000000,w:80400008:C0400000,w:80400010:C0800000,w:80400014:C0A00000,w:80400018:C0C00000,w:80400020:C0E00000,w:80400024:C1000000,w:80400028:C1100000,w:80400030:C1200000,w:80400034:C1300000,w:80400038:C1400000  # fO: same, permuted vectors, second dump
-direct func_800979A0 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 13 0 patch=b:80151960:00,w:80151A6C:FFFF  # fO: id 13: audio_frame_sync gets the loaded sequence id + 10 (a wrong offset asks for a sequence not in memory)
-direct func_800979A0 ${M64CTL}/rdram_race3.bin 13 0 patch=b:80151960:00,w:80151A6C:FFFF  # fO: id 13, second dump
-direct func_800979A0 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 20 0 patch=b:80151960:00,w:80151A6C:FFFF  # fO: id 20: audio_frame_sync gets the loaded sequence id + 10 (a wrong offset asks for a sequence not in memory)
-direct func_800979A0 ${M64CTL}/rdram_race3.bin 20 0 patch=b:80151960:00,w:80151A6C:FFFF  # fO: id 20, second dump
+direct music_start ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 0 patch=b:80151960:01  # fO: busy byte 0x80151960 set: early exit (0x800979B8 taken)
+direct music_start ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 3 0 patch=b:80151960:01  # fO: same, second dump
+direct pak_notes_close_all ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_3700.bin.gz 20  # fO: pool 20 holds 5 objects (loop continues, 0x800A36F4 taken)
+direct pak_notes_close_all ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 15  # fO: pool 15 holds 2 objects
+direct pak_notes_close_all ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 20  # fO: pool 20 holds 5 objects, second dump
+direct race_teardown ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=b:80114650:01  # fO: attract flag 0x80114650 set: state word 0x40000 instead of the race setup (0x800D5B3C fallthrough)
+direct race_teardown ${ROOT}/game/battle/fixtures/battle_k2.bin.gz patch=b:80114650:01  # fO: same, second dump
+direct music_start ${M64CTL}/rdram_race3.bin 0 0 patch=b:80151960:00,w:8011EAA0:FFFFFFFF,w:80151A6C:1  # fO: no sequence playing (0x8011EAA0 == -1): the same-id test is skipped (0x800979D0 taken) and res_request gets the raw id (the +10 is in the skipped delay slot)
+direct music_start ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0 0 patch=b:80151960:00,w:8011EAA0:FFFFFFFF,w:80151A6C:1  # fO: same, second dump
+direct music_start ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0 0 patch=b:80151960:00,w:8011EAA0:FFFFFFFF,w:80151A6C:0  # fO: same with the last id equal to the argument (the skipped test would have exited)
+capture viewport_fullscreen_set ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800A5B3C 8 patch=w:80149870:5A5A5A5A,w:80149874:5A5A5A5A  # fO: viewport bounds record poisoned before the reset: each zero / width / height store must land on its own halfword
+capture viewport_fullscreen_set ${M64CTL}/fr_1200.bin 800A5B3C 8 patch=w:80149870:5A5A5A5A,w:80149874:5A5A5A5A  # fO: same on a second dump
+capture snd_listener_add ${M64CTL}/fr_1200.bin 800D6530 8 regs=a0:80400000,a1:80400010,a2:80400020,a3:80400030 patch=w:80400000:3F800000,w:80400004:40000000,w:80400008:40400000,w:80400010:40800000,w:80400014:40A00000,w:80400018:40C00000,w:80400020:40E00000,w:80400024:41000000,w:80400028:41100000,w:80400030:41200000,w:80400034:41300000,w:80400038:41400000  # fO: the four packet vectors point at 12 distinct floats in scratch: every component store must land on its own word
+capture snd_listener_add ${M64CTL}/fr_1800.bin 800D6530 8 regs=a0:80400030,a1:80400020,a2:80400010,a3:80400000 patch=w:80400000:BF800000,w:80400004:C0000000,w:80400008:C0400000,w:80400010:C0800000,w:80400014:C0A00000,w:80400018:C0C00000,w:80400020:C0E00000,w:80400024:C1000000,w:80400028:C1100000,w:80400030:C1200000,w:80400034:C1300000,w:80400038:C1400000  # fO: same, permuted vectors, second dump
+direct music_start ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 13 0 patch=b:80151960:00,w:80151A6C:FFFF  # fO: id 13: res_request gets the loaded sequence id + 10 (a wrong offset asks for a sequence not in memory)
+direct music_start ${M64CTL}/rdram_race3.bin 13 0 patch=b:80151960:00,w:80151A6C:FFFF  # fO: id 13, second dump
+direct music_start ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 20 0 patch=b:80151960:00,w:80151A6C:FFFF  # fO: id 20: res_request gets the loaded sequence id + 10 (a wrong offset asks for a sequence not in memory)
+direct music_start ${M64CTL}/rdram_race3.bin 20 0 patch=b:80151960:00,w:80151A6C:FFFF  # fO: id 20, second dump

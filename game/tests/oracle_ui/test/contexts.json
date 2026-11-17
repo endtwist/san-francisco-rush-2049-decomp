@@ -194,14 +194,14 @@
   ]
  ],
  "contexts": {
-  "func_800A1BB4": [
+  "pak_port_dirty_refresh": [
    0,
    0,
    0,
    1,
    0
   ],
-  "func_800DED78": [
+  "impact_point_record": [
    10,
    6,
    0,
@@ -215,14 +215,14 @@
    10,
    0
   ],
-  "object_bytes_sum_global": [
+  "text_line_height": [
    10,
    10,
    12,
    11,
    0
   ],
-  "func_800CCE5C": [
+  "profile_ctrl_config_set": [
    0,
    0,
    0,
@@ -236,7 +236,7 @@
    2,
    0
   ],
-  "input_deadzone_apply": [
+  "world_raycast": [
    10,
    10,
    0,
@@ -257,14 +257,14 @@
    2,
    0
   ],
-  "cpak_read": [
+  "car_effects_update": [
    10,
    10,
    0,
    14,
    0
   ],
-  "menu_input_process": [
+  "text_draw_string": [
    10,
    10,
    0,
@@ -299,14 +299,14 @@
    7,
    0
   ],
-  "func_800E7038": [
+  "input_init": [
    10,
    10,
    12,
    1,
    0
   ],
-  "mode_select_handler": [
+  "car_impact_feedback": [
    10,
    6,
    0,
@@ -320,7 +320,7 @@
    15,
    0
   ],
-  "func_800E7134": [
+  "pad_process": [
    0,
    0,
    12,
@@ -334,7 +334,7 @@
    0,
    0
   ],
-  "menu_controller_remap": [
+  "race_car_reset_check": [
    10,
    10,
    12,
@@ -348,77 +348,77 @@
    44,
    0
   ],
-  "func_800E73D8": [
+  "pad_read": [
    0,
    0,
    0,
    37,
    0
   ],
-  "track_data_decompress": [
+  "pak_note_flush": [
    0,
    0,
    0,
    2,
    0
   ],
-  "menu_back": [
+  "ghost_load_inflate": [
    0,
    0,
    0,
    0,
    0
   ],
-  "stunt_combo_display": [
+  "race_respawn_place": [
    10,
    10,
    0,
    4,
    0
   ],
-  "track_process_main": [
+  "pak_note_open": [
    0,
    0,
    0,
    0,
    0
   ],
-  "draw_speedometer": [
+  "pak_note_check_repair": [
    0,
    0,
    0,
    0,
    0
   ],
-  "track_render_process": [
+  "pak_poll": [
    10,
    10,
    0,
    54,
    0
   ],
-  "func_800CD104": [
+  "profile_note_create": [
    0,
    0,
    0,
    0,
    0
   ],
-  "slot_state_setup": [
+  "text_font_set": [
    10,
    10,
    0,
    13,
    0
   ],
-  "func_800CC040": [
+  "pak_ghost_save": [
    0,
    0,
    0,
    0,
    0
   ],
-  "object_create": [
+  "font_size_set": [
    0,
    0,
    0,
@@ -460,14 +460,14 @@
    0,
    24
   ],
-  "explosion_effect": [
+  "AnimateSpeed": [
    0,
    0,
    0,
    25,
    0
   ],
-  "func_80101D84": [
+  "results_standings_stunt_draw": [
    0,
    0,
    0,
@@ -488,14 +488,14 @@
    14,
    0
   ],
-  "save_settings": [
+  "pak_error_box": [
    0,
    0,
    0,
    2,
    0
   ],
-  "hud_setup": [
+  "voice_manager_start": [
    10,
    10,
    0,
@@ -509,14 +509,14 @@
    50,
    0
   ],
-  "replay_save_prompt": [
+  "options_menu_setup": [
    10,
    10,
    12,
    0,
    0
   ],
-  "func_8010A8D0": [
+  "options_hud_list_draw": [
    0,
    0,
    0,
@@ -537,14 +537,14 @@
    14,
    0
   ],
-  "func_8010AEAC": [
+  "options_screen_draw": [
    0,
    0,
    0,
    8,
    0
   ],
-  "countdown": [
+  "race_state_update": [
    0,
    0,
    12,

@@ -1,15 +1,15 @@
 # coverage/1 bounded differentials (tools/loopdiff.sh) for functions that never return.
 # NAME DUMP STOPHEX[/NARGS] K [stub=HEX[/NARGS][:V0]] [poke=HEX:NBYTES:HEX] [ARG...]
-# task_complete_signal @8008AC74: PI-DMA thread body, for(;;){osRecvMesg(q,0,1); if(!func_8008ABE4()) {flag=0; osJamMesg(dma.queue,0,1);}}
+# dma_thread_main @8008AC74: PI-DMA thread body, for(;;){osRecvMesg(q,0,1); if(!dma_list_next()) {flag=0; osJamMesg(dma.queue,0,1);}}
 # osRecvMesg (0x80007270) is answered identically on both sides (v0=0) and the run stops at its K-th entry;
-# osJamMesg (0x800075E0) is stubbed (the real one wakes the waiting thread -> eret); its (q,msg,flag) args are compared.
+# osSendMesg (0x800075E0) is stubbed (the real one wakes the waiting thread -> eret); its (q,msg,flag) args are compared.
 # real state (dma.next == dma.count: no pending request -> osJamMesg path), two dumps
-task_complete_signal ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80007270/3 2 stub=800075E0/3 0
-task_complete_signal ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-race_attract_full_3700.bin.gz 80007270/3 3 stub=800075E0/3 0
+dma_thread_main ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80007270/3 2 stub=800075E0/3 0
+dma_thread_main ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-race_attract_full_3700.bin.gz 80007270/3 3 stub=800075E0/3 0
 # perturbed real state: dma.count raised (pending requests from the real reqs table -> the DMA branch, then the jam path);
-# __osPiRawStartDma (0x80008630) stubbed in these (on the perturbed reqs entries the ROM one reaches an eret); osPiStartDma-shaped (mb,pri,dir,devAddr,vAddr,size,mq): all 7 args compared.
-task_complete_signal ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80007270/3 4 stub=800075E0/3 stub=80008630/7 poke=80153F12:2:0003 0
-task_complete_signal ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-race_attract_full_3700.bin.gz 80007270/3 5 stub=800075E0/3 stub=80008630/7 poke=80153F12:2:0004 0
+# osPiStartDma (0x80008630) stubbed in these (on the perturbed reqs entries the ROM one reaches an eret); osPiStartDma-shaped (mb,pri,dir,devAddr,vAddr,size,mq): all 7 args compared.
+dma_thread_main ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80007270/3 4 stub=800075E0/3 stub=80008630/7 poke=80153F12:2:0003 0
+dma_thread_main ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-race_attract_full_3700.bin.gz 80007270/3 5 stub=800075E0/3 stub=80008630/7 poke=80153F12:2:0004 0
 # REAL entry context: RDRAM + a0 captured by tools/emu/cov1cap at the thread's actual start (boot, frame 0);
 # real osCreateMesgQueue, then (dma.next == dma.count) the jam path
-task_complete_signal ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_tracksel_load_task_complete_signal_0.bin.gz 80007270/3 3 stub=800075E0/3 0x0
+dma_thread_main ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_tracksel_load_task_complete_signal_0.bin.gz 80007270/3 3 stub=800075E0/3 0x0

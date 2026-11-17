@@ -44,7 +44,7 @@ static u32 find_free(u32 need, u32 lo, u32 hi)
     return 0;
 }
 
-static void point_road(u32 base)   /* = func_800AB638 with D_801526DC = base */
+static void point_road(u32 base)   /* = road_tables_init with D_801526DC = base */
 {
     u8 *h = gc_rdram + (base & 0x7FFFFF);
     u32 c[6]; for (int i = 0; i < 6; i++) c[i] = (u32)h[2 * i] << 8 | h[2 * i + 1];

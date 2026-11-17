@@ -19,7 +19,7 @@ void pp_func_8010DBB8(u32 t)
         f32 dot;
         info = 0x80117530u + (u32)pp_ld_s16(t + 16 /*Target.type*/) * 48u;
         pp_st_s16(t + 90 /*Target.state*/, 7);
-        if (!(v = pp_call_i(0x80090284u, "", "func_80090284", 0)))
+        if (!(v = pp_call_i(0x80090284u, "", "effect_node_alloc", 0)))
             {
                 return;
             }
@@ -31,12 +31,12 @@ void pp_func_8010DBB8(u32 t)
         dot = (pp_ld_f32(car + 20 /*GameCar.RWV*/ + 0 * 4u) * pp_ld_f32(t + 44 /*Target.dir*/ + 0 * 4u) + pp_ld_f32(car + 20 /*GameCar.RWV*/ + 1 * 4u) * pp_ld_f32(t + 44 /*Target.dir*/ + 1 * 4u)) + pp_ld_f32(car + 20 /*GameCar.RWV*/ + 2 * 4u) * pp_ld_f32(t + 44 /*Target.dir*/ + 2 * 4u);
         if (dot > 0.0f)
             {
-                pp_call_v(0x80090E9Cu, "fi", "func_80090E9C", 2, pp_af(3.1415927f), pp_ai(t + 20 /*Target.pos*/));
+                pp_call_v(0x80090E9Cu, "fi", "mat3_rotate_y", 2, pp_af(3.1415927f), pp_ai(t + 20 /*Target.pos*/));
             }
         pp_st_u8(t + 4 /*Target.flags*/, (u8)(pp_ld_u8(t + 4 /*Target.flags*/) & ~6));
         pp_st_u32(v + 0 /*Visual.next*/, pp_ld_u32(0x801391F0u));
         pp_st_u32(0x801391F0u, v);
-        (s32)pp_call_i(0x800FEA00u, "iiii", "stat_lap_split", 4, pp_ai((u32)pp_ld_s32(0x80117530u + (u32)pp_ld_s16(t + 16 /*Target.type*/) * 48u + 28 /*TargInfo.sound*/)), pp_ai((u32)(s32)pp_ld_s8(t + 92 /*Target.slot*/)), pp_ai(t + 56 /*Target.soundPos*/), pp_ai(2));
+        (s32)pp_call_i(0x800FEA00u, "iiii", "car_sfx_play_at", 4, pp_ai((u32)pp_ld_s32(0x80117530u + (u32)pp_ld_s16(t + 16 /*Target.type*/) * 48u + 28 /*TargInfo.sound*/)), pp_ai((u32)(s32)pp_ld_s8(t + 92 /*Target.slot*/)), pp_ai(t + 56 /*Target.soundPos*/), pp_ai(2));
     }
 }
 

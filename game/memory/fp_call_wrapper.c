@@ -13,7 +13,7 @@ void pp_fp_call_wrapper(s32 arg0);
 void pp_fp_call_wrapper(s32 arg0)
 {
     {
-        pp_call_v(0x80096CA8u, "ii", "func_80096CA8", 2, pp_ai((u32)arg0), pp_ai(0));
+        pp_call_v(0x80096CA8u, "ii", "res_slot_fixup", 2, pp_ai((u32)arg0), pp_ai(0));
     }
 }
 

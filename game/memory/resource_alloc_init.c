@@ -14,7 +14,7 @@ u32 pp_resource_alloc_init(s32 arg0, s32 arg1)
 {
     {
         u32 temp_v0;
-        temp_v0 = pp_call_i(0x80097470u, "ii", "audio_dma_sync", 2, pp_ai(0), pp_ai((u32)arg0));
+        temp_v0 = pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai((u32)arg0));
         pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(temp_v0), pp_ai(0));
         return temp_v0;
     }

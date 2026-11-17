@@ -19,7 +19,7 @@ s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags)
 {
     {
-        return (s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai(value), pp_ai(data), pp_ai((u32)(s16)index), pp_ai(flags));
+        return (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(value), pp_ai(data), pp_ai((u32)(s16)index), pp_ai(flags));
     }
 }
 

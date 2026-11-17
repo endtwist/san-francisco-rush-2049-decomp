@@ -47,7 +47,7 @@
 
 static void mat_t(u32 d, u32 out, u32 basis)
 {
-    pp_call_v(0x800A61B0u, "iii", "mat3t_mul_vec3", 3, pp_ai(d), pp_ai(out), pp_ai(basis));
+    pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(d), pp_ai(out), pp_ai(basis));
 }
 
 void ai_steer_target(u32 a_n)
@@ -87,7 +87,7 @@ void ai_steer_target(u32 a_n)
         STB(car + 0x7DE, 0);
         return;
     }
-    f32 len = pp_call_f(0x8008B3C8u, "i", "vec3_mag", 1, pp_ai(l));
+    f32 len = pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(l));
     f32 g = LDF(car + 0x3F0) * LDF(car + 0x634) / len;
     f32 t[3], raw[3], mypos[3];
     for (u32 k = 0; k < 3; k++) { t[k] = LDF(l + 4 * k) * g; raw[k] = t[k]; }

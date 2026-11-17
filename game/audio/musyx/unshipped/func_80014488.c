@@ -15,13 +15,13 @@ void pp_func_80014488(void)
     {
         if (pp_ld_u8(0x8002C630u) != 0)
             {
-                pp_call_v(0x80014140u, "", "func_80014140", 0);
-                pp_call_v(0x800118C0u, "", "func_800118C0", 0);
-                pp_call_v(0x800110C4u, "", "func_800110C4", 0);
-                pp_call_v(0x80011848u, "", "func_80011848", 0);
-                pp_call_v(0x800121BCu, "", "func_800121BC", 0);
-                pp_call_v(0x8001261Cu, "", "func_8001261C", 0);
-                pp_call_v(0x8001144Cu, "", "func_8001144C", 0);
+                pp_call_v(0x80014140u, "", "hw_frame_callback_remove", 0);
+                pp_call_v(0x800118C0u, "", "hw_task_wait", 0);
+                pp_call_v(0x800110C4u, "", "hw_delay_exit", 0);
+                pp_call_v(0x80011848u, "", "hw_dma_exit", 0);
+                pp_call_v(0x800121BCu, "", "hw_codebook_cache_free", 0);
+                pp_call_v(0x8001261Cu, "", "hw_sample_cache_free", 0);
+                pp_call_v(0x8001144Cu, "", "hw_voices_free", 0);
                 pp_call_v(0x80010D74u, "", "func_80010D74", 0);
             }
     }

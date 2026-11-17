@@ -1,0 +1,5 @@
+# old	new	kind	scope
+pp_osJamMesg	pp_osSendMesg	any
+pp_osSendMesg	pp_osJamMesg	any
+pp_chain_a	pp_chain_b	any
+pp_chain_b	pp_chain_c	any

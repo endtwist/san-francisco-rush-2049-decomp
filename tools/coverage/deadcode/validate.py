@@ -16,9 +16,9 @@ import run_sessions as R  # noqa: E402  (expand(): @include from tools/coverage/
 
 D = R.D
 PRED = {   # session: [(addr, sig-ovl or None, name)]
-    'noexp': [(0x800C8918, None, 'func_800C8918 audio shutdown'), (0x80020274, None, 'func_80020274 MusyX quit'),
-              (0x800202C4, None, 'func_800202C4 MusyX busy poll')],
-    'zrace': [(0x800AD128, None, "steering_sensitivity")],
+    'noexp': [(0x800C8918, None, 'voice_manager_shutdown audio shutdown'), (0x80020274, None, 'sndSilence MusyX quit'),
+              (0x800202C4, None, 'sndIsIdle MusyX busy poll')],
+    'zrace': [(0x800AD128, None, "trk_road_tube")],
     'records': [(0x803AD0D4, 'ovl1', 'func_803AD0D4 page 0'), (0x803ACF5C, 'ovl1', 'func_803ACF5C page 1'),
                 (0x803ACD5C, 'ovl1', 'func_803ACD5C page 4'), (0x803AC54C, 'ovl1', 'func_803AC54C page 8'),
                 (0x803AAF0C, 'ovl1', 'func_803AAF0C page 12')],

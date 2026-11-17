@@ -218,7 +218,7 @@ def main():
              '2. **Runtime float->unsigned** (`rt/pp_rt.h`): IDO\'s inline unsigned conversion saturates a negative',
              '   result to 0xFFFFFFFF (`bltz` after `cvt.w.s`); `pp_f2i_u32` returns (u32)(s32)trunc(v) and',
              '   `pp_f2i_u8/u16` take the low bits of the signed result. Seen on perturbed inputs in MP_TargetSteerPos',
-             '   (u8 volume/pan) and func_800E5D64 (cases_pert_findings.txt).',
+             '   (u8 volume/pan) and ghost_frame (cases_pert_findings.txt).',
              '3. **Missing IPA argument maps** (tools/port/data/argmaps.txt): car_reset_position `args=s3`,',
              '   resource_slot_clear `args=t0` (both found by perturbing the captured a0: the ROM ignored it),',
              '   audio_pitch_adjust takes n in `$s0` (direct cases). Stock capture cases pass only because the callers',

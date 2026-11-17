@@ -73,7 +73,7 @@ again:
                         bestH = (f32)250;
                         n = pp_ld_u8(p++);
                         bestAbs = 2.5e2f;
-                        pp_call_v(0x800ADCE0u, "iiii", "func_800ADCE0", 4, pp_ai(p), pp_ai((u32)(s32)n), pp_ai(_fp_rom + 172), pp_ai((u32)-1));
+                        pp_call_v(0x800ADCE0u, "iiii", "trk_polylist_decode", 4, pp_ai(p), pp_ai((u32)(s32)n), pp_ai(_fp_rom + 172), pp_ai((u32)-1));
                         for (i = 0; i < n; i++)
                             {
                                 poly = pp_ld_u32(0x801497F8u) + pp_ld_u16(_fp_rom + 172 + i * 2u) * 24u;
@@ -82,7 +82,7 @@ again:
                                         continue;
                                     }
                                 pp_st_f32(_fp_rom + 264, bestAbs);
-                                if ((s16)pp_call_i(0x800C3AD0u, "iiiiiiif", "func_800C3AD0", 8, pp_ai(poly), pp_ai(pos), pp_ai(0), pp_ai(_fp_rom + 244), pp_ai(_fp_rom + 264), pp_ai(_fp_rom + 278), pp_ai(_fp_rom + 284), pp_af(-2.0e1f)) != 0)
+                                if ((s16)pp_call_i(0x800C3AD0u, "iiiiiiif", "trk_poly_test", 8, pp_ai(poly), pp_ai(pos), pp_ai(0), pp_ai(_fp_rom + 244), pp_ai(_fp_rom + 264), pp_ai(_fp_rom + 278), pp_ai(_fp_rom + 284), pp_af(-2.0e1f)) != 0)
                                     {
                                         if (fabsf(pp_ld_f32(_fp_rom + 264)) < bestAbs)
                                             {
@@ -101,7 +101,7 @@ again:
                             {
                                 if (pp_ld_u16(best + 0 /*Poly.type*/) & 8192)
                                     {
-                                        pp_call_v(0x800AD128u, "iiiiif", "steering_sensitivity", 6, pp_ai((u32)(s32)best), pp_ai(bestIdx), pp_ai(pos), pp_ai(out), pp_ai(mat), pp_af(2.5e2f));
+                                        pp_call_v(0x800AD128u, "iiiiif", "trk_road_tube", 6, pp_ai((u32)(s32)best), pp_ai(bestIdx), pp_ai(pos), pp_ai(out), pp_ai(mat), pp_af(2.5e2f));
                                         if (pp_ld_f32(out + 1 * 4u) < -5.0f)
                                             {
                                                 goto fail;
@@ -114,10 +114,10 @@ again:
                                     {
                                         if (pp_ld_u16(best + 0 /*Poly.type*/) & 4096)
                                             {
-                                                pp_call_v(0x800ACC18u, "iiiii", "traction_control", 5, pp_ai((u32)(s32)best), pp_ai(bestIdx), pp_ai(pos), pp_ai(out), pp_ai(mat));
-                                                pp_call_f(0x8008E0B8u, "i", "func_8008E0B8", 1, pp_ai(mat + 0 * 12u));
-                                                pp_call_f(0x8008E0B8u, "i", "func_8008E0B8", 1, pp_ai(mat + 1 * 12u));
-                                                pp_call_f(0x8008E0B8u, "i", "func_8008E0B8", 1, pp_ai(mat + 2 * 12u));
+                                                pp_call_v(0x800ACC18u, "iiiii", "fPathInterp", 5, pp_ai((u32)(s32)best), pp_ai(bestIdx), pp_ai(pos), pp_ai(out), pp_ai(mat));
+                                                pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(mat + 0 * 12u));
+                                                pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(mat + 1 * 12u));
+                                                pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(mat + 2 * 12u));
                                             }
                                         pp_st_f32(_fp_rom + 244 + 0 * 4u, pp_ld_f32(mat + 1 * 12u + 0 * 4u) * -bestH);
                                         pp_st_f32(_fp_rom + 244 + 1 * 4u, pp_ld_f32(mat + 1 * 12u + 1 * 4u) * -bestH);

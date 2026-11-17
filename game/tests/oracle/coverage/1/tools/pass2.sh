@@ -36,7 +36,7 @@ python3 "$D/mutate_loop.py" "$G/mut_loop.json"
 python3 - "$G/mut_loop.json" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
-d['task_complete_signal'].update(lines=7, lines_exec=7, br=2, br_cov=2)   # llvm-cov, COV=1 tools/loopdiff.sh
+d['dma_thread_main'].update(lines=7, lines_exec=7, br=2, br_cov=2)   # llvm-cov, COV=1 tools/loopdiff.sh
 json.dump(d, open(sys.argv[1], 'w'), indent=1)
 PY
 ROOT=$(cd "$P/../../.." && pwd) "$G/ported/oracle" "$C1/cases_entry.txt" -a "$P/test/ipa_maps.txt" -q -r "$G/entry_rep.tsv" >/dev/null

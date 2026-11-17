@@ -10,7 +10,7 @@ The requests are bounded by the game's own data, read from the SHIPPED data sect
     method 0 = raw PI DMA, 1 = LZSS, 2 = DEFLATE;
   * inflate_rom of code images: the game image 0xB0CB10 (immediate in main 0x80002238) and
     the overlays *(0x8002B020) / *(0x8002B024) (boot data, overlay loader 0x800A11E4);
-  * PI DMA outside the loader: MusyX sample streaming (func_8008ABE4) reads inside the raw
+  * PI DMA outside the loader: MusyX sample streaming (dma_list_next) reads inside the raw
     sample bank (id 9); boot_main's osPiReadIo of 0x00FFB000.. is past the 12 MB
     cartridge (open bus, no data).
 Exit 0 iff every id / image has a manifest entry of the right kind and size.

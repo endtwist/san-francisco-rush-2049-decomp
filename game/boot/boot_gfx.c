@@ -33,7 +33,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     if (pp_ld_s8(0x8011023Cu) != 0) {
         pp_st_u32(fp + 0x38, 1);
         if (pp_ld_u32(0x80146200u) == n1 && pp_ld_u32(0x80149410u) == n2) return;
-        CV(0x800C8918u, "", "gfx_shutdown", 0);
+        CV(0x800C8918u, "", "voice_manager_shutdown", 0);
     }
     pp_st_u32(0x80146200u, n1);
     pp_st_u32(0x80149410u, n2);
@@ -46,7 +46,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         CV(0x80006A00u, "iii", "osCreateMesgQueue", 3, A(0x80142728u), A(0x80142768u), A(1));
         CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x80142728u), A(0), A(0));
     }
-    CV(0x800A5D34u, "iii", "audio_threads_init", 3, A(a0 & 0xFF), A(n1), A(n2));
+    CV(0x800A5D34u, "iii", "audio_init", 3, A(a0 & 0xFF), A(n1), A(n2));
     if (pp_ld_u32(fp + 0x38) == 0) {
         CV(0x80006F30u, "iiiiii", "osCreateThread", 6, A(0x80034F00u), A(10), A(0x800992ACu), A(0),
            A(0x800339F0u), A(10));
@@ -82,7 +82,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     if (vcount > 0) {
         do {
             pp_st_s32(pp_ld_u32(0x80110244u) + off + 0xC, i);
-            CV(0x80091FBCu, "iii", "list_append", 3, A(l1), A(off + pp_ld_u32(0x80110244u)), A(pp_ld_u32(l1 + 8)));
+            CV(0x80091FBCu, "iii", "list_insert_before", 3, A(l1), A(off + pp_ld_u32(0x80110244u)), A(pp_ld_u32(l1 + 8)));
             i++;
             pp_st_u32(pp_ld_u32(0x80110244u) + off + 8, l1);
             vcount = pp_ld_s32(cnt);
@@ -90,7 +90,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         } while (i < vcount);
         i = 0;
     }
-    s32 sh = (s32)CI(0x800C8738u, "i", "log2_ceil", 1, A((u32)vcount));
+    s32 sh = (s32)CI(0x800C8738u, "i", "highest_set_bit", 1, A((u32)vcount));
     s32 lim = 1 << sh;
     pp_st_s32(0x801460F8u, sh);
     if (lim < pp_ld_s32(cnt)) {
@@ -110,7 +110,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         pp_st_s32(pp_ld_u32(0x80110270u) + off + 8, i);
         pp_st_u8(pp_ld_u32(0x80110270u) + off + 0xC, 1);
         pp_st_u8(pp_ld_u32(0x80110270u) + off + 0xD, 0);
-        CV(0x80091FBCu, "iii", "list_append", 3, A(l3), A(off + pp_ld_u32(0x80110270u)), A(pp_ld_u32(l3 + 8)));
+        CV(0x80091FBCu, "iii", "list_insert_before", 3, A(l3), A(off + pp_ld_u32(0x80110270u)), A(pp_ld_u32(l3 + 8)));
     }
     CV(0x800C84FCu, "iiffi", "gfx_view_init", 5, A(a3), A(s4), pp_af(f5), pp_af(f6), A(s7));
     pp_st_u8(0x8011023Cu, 1);

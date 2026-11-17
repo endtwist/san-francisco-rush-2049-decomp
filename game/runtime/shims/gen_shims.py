@@ -45,14 +45,14 @@ import triage as T    # noqa: E402
 # name, ROM address (asserted against symbol_addrs), source TU, true identity note
 # EXPORT: per-job extra same-TU functions emitted non-static with their own pp_info_NAME
 # (registered in shims.c at their own addresses; validated by shim_oracle.c direct suites)
-EXPORT = {'fcvt': ['modf', '__ecvt_internal', '__round_helper']}
+EXPORT = {'vsprintf': ['modf', '__ecvt_internal', '__round_helper']}
 JOBS = [
     ('memset',              0x80002790, 'src/rom/lib_3390.c', 'libc memset'),
     ('memchr',              0x80002730, 'src/rom/lib_3330.c', 'libc memchr (callee of fcvt)'),
     ('strlen',              0x80007C40, 'src/rom/lib_8800.c', 'libc strlen'),
     ('memcpy',              0x80007C68, 'src/rom/lib_8800.c', 'libc memcpy (byte loop)'),
     ('modff',               0x80002A64, 'src/rom/lib_34a0.c', 'libm modff'),
-    ('fcvt',                0x80002CD0, 'src/rom/lib_34a0.c', 'BSD vsprintf(buf, fmt, ap) (decomp name "fcvt")'),
+    ('vsprintf',                0x80002CD0, 'src/rom/lib_34a0.c', 'BSD vsprintf(buf, fmt, ap) (decomp name "vsprintf")'),
     ('guOrtho',             0x80008BB4, 'src/rom/lib_9660.c', 'libultra guOrtho'),
     ('guPerspective',       0x80008E50, 'src/rom/lib_9820.c', 'libultra guPerspective'),
     ('guLookAtF',           0x80008EB0, 'src/rom/lib_9ab0.c', 'libultra guLookAtF'),
@@ -61,8 +61,8 @@ JOBS = [
     ('guMtxIdentF',         0x80009394, 'src/rom/lib_9de0.c', 'libultra guMtxIdentF (callee of gu*F)'),
     ('viDeadlinePassed',    0x800015BC, 'src/rom/lib_1050.c', 'scheduler VI deadline test'),
     ('osScAddClient',       0x800005D4, 'src/rom/lib_1050_sdk.c', 'libultra sched osScAddClient'),
-    ('osPfsReAllocate',     0x8000BE50, 'src/rom/lib_c990.c', 'really osGetThreadPri (returns thread->priority)'),
-    ('osSetEventMesgAlt',   0x80006E10, 'src/rom/lib_7a10.c', 'really osSetEventMesg (libultra 2.0, PRENMI)'),
+    ('osGetThreadId',     0x8000BE50, 'src/rom/lib_c990.c', 'really osGetThreadPri (returns thread->priority)'),
+    ('osSetEventMesg',   0x80006E10, 'src/rom/lib_7a10.c', 'really osSetEventMesg (libultra 2.0, PRENMI)'),
     ('update_viewport',     0x80001F2C, 'src/rom/lib_21f0.c', 'VI viewport offset + display_update (OSViMode on the mirror)'),
 ]
 

@@ -3,5 +3,5 @@
 # pass the ROM's variadic words after it (regcheck.py accepts the extra arguments,
 # the hand port lays them out as the ROM's o32 slots, the oracle passes every
 # word the ROM caller placed: rt/oracle.c args_from_cpu).
-800B4360 sprintf_wrapper   # (buf, fmt, ...) -> vsprintf 0x80002CD0(buf, fmt, &a2)
-800BE9E8 text_printf       # (x, y, fmt, ...) -> vsprintf into its frame, draw_text 0x800B71D4
+800B4360 text_sprintf   # (buf, fmt, ...) -> vsprintf 0x80002CD0(buf, fmt, &a2)
+800BE9E8 text_printf       # (x, y, fmt, ...) -> vsprintf into its frame, records_merge_player 0x800B71D4

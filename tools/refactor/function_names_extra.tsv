@@ -1,0 +1,5 @@
+# tools/refactor/function_names_extra.tsv: renames that are not in the reviewed table (docs/132) but that applying it forces (docs/140).
+# Same columns as function_names.tsv. A proposed name the table takes for a live function that a DEAD function (docs/083: never called,
+# but compiled and registered) already carries: the dead function gets its address as a suffix so the two do not share a symbol.
+image	addr	current	proposed	source	confidence	kind	summary	evidence
+game	0x800A2CE4	set_catchup	set_catchup_800A2CE4	-	-	misnomer	dead (docs/083, class a): the name set_catchup goes to the live 0x800DE860 (docs/132)	collision found applying the table: both would be pp_set_catchup

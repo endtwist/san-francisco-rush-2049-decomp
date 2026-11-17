@@ -809,7 +809,7 @@
    },
    "anchors": [
     {
-     "addr": "0x800A377C track_render_process (040)",
+     "addr": "0x800A377C pak_poll (040)",
      "class": "V3",
      "entered": true
     },
@@ -1295,7 +1295,7 @@
    },
    "anchors": [
     {
-     "addr": "0x800CE358 menu_options_screen (inventory name)",
+     "addr": "0x800CE358 setFBCollisionForce (inventory name)",
      "class": "V3",
      "entered": true
     },
@@ -1451,12 +1451,12 @@
    },
    "anchors": [
     {
-     "addr": "0x80009F20 osMotorInit",
+     "addr": "0x80009F20 __osMotorAccess",
      "class": "REPLACED",
      "entered": true
     },
     {
-     "addr": "0x8000A194 osMotorStart",
+     "addr": "0x8000A194 osMotorInit",
      "class": "REPLACED",
      "entered": true
     },

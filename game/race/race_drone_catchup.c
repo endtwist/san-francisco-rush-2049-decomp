@@ -7,7 +7,7 @@
  * Hand fixes go in game/race/race_drone_catchup.c (see docs/058). */
 #include "pp_rt.h"
 
-static f32 pp_func_800F92C8(f32 in_bound1, f32 in_bound2, f32 input, f32 out_bound1, f32 out_bound2);
+static f32 pp_map_range_clamped(f32 in_bound1, f32 in_bound2, f32 input, f32 out_bound1, f32 out_bound2);
 void pp_race_drone_catchup(void);
 
 /* NOTE: race_drone_catchup.car_distance: ROM stack slot 188(sp) of the 472-byte frame (data/romslots.txt, verified in retail code) */
@@ -24,8 +24,8 @@ void pp_race_drone_catchup(void);
 
 /* NOTE: race_drone_catchup.humans: ROM stack slot 428(sp) of the 472-byte frame (data/romslots.txt, verified in retail code) */
 
-static /* func_800F92C8 @ 0x800F92C8: mechanically ported by port.py */
-f32 pp_func_800F92C8(f32 in_bound1, f32 in_bound2, f32 input, f32 out_bound1, f32 out_bound2)
+static /* map_range_clamped @ 0x800F92C8: mechanically ported by port.py */
+f32 pp_map_range_clamped(f32 in_bound1, f32 in_bound2, f32 input, f32 out_bound1, f32 out_bound2)
 {
     {
         f32 slope;
@@ -90,7 +90,7 @@ void pp_race_drone_catchup(void)
         f32 diff_scale;
         u32 m;
         u32 gc;
-        pp_call_v(0x800DE860u, "", "func_800DE860", 0);
+        pp_call_v(0x800DE860u, "", "set_catchup", 0);
         for (i = 0; i < pp_ld_s8(0x80152744u); i++)
             {
                 high_place = pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1990 /*.slot*/);
@@ -237,14 +237,14 @@ void pp_race_drone_catchup(void)
                                                 delta_dist = pp_ld_f32(0x80152818u + (u32)index * 952u + 256 /*.distance*/) - pp_ld_f32(0x80152818u + (u32)index2 * 952u + 256 /*.distance*/);
                                                 if (delta_dist < (f32)-20)
                                                     {
-                                                        time_scale = pp_func_800F92C8((f32)-300, (f32)-60, delta_dist, max_boost, min_boost);
+                                                        time_scale = pp_map_range_clamped((f32)-300, (f32)-60, delta_dist, max_boost, min_boost);
                                                         scale = min_brake;
                                                     }
                                                 else
                                                     {
                                                         if (pp_ld_s16(_fp_rom + 404 + (u32)index2 * 2u) <= 1)
                                                             {
-                                                                scale = pp_func_800F92C8((f32)200, (f32)60, delta_dist, max_brake, min_brake);
+                                                                scale = pp_map_range_clamped((f32)200, (f32)60, delta_dist, max_brake, min_brake);
                                                                 time_scale = min_boost;
                                                             }
                                                         else
@@ -262,12 +262,12 @@ void pp_race_drone_catchup(void)
                                                         delta_dist = pp_ld_f32(0x80152818u + (u32)index * 952u + 256 /*.distance*/) - pp_ld_f32(0x80152818u + (u32)index2 * 952u + 256 /*.distance*/);
                                                         if (delta_dist < (f32)200)
                                                             {
-                                                                time_scale = pp_func_800F92C8((f32)200, (f32)0, delta_dist, min_boost, max_boost);
+                                                                time_scale = pp_map_range_clamped((f32)200, (f32)0, delta_dist, min_boost, max_boost);
                                                                 scale = min_brake;
                                                             }
                                                         else
                                                             {
-                                                                scale = pp_func_800F92C8((f32)500, (f32)200, delta_dist, max_brake, min_brake);
+                                                                scale = pp_map_range_clamped((f32)500, (f32)200, delta_dist, max_brake, min_brake);
                                                                 time_scale = min_boost;
                                                             }
                                                     }
@@ -278,12 +278,12 @@ void pp_race_drone_catchup(void)
                                                             delta_dist = pp_ld_f32(0x80152818u + (u32)index * 952u + 256 /*.distance*/) - pp_ld_f32(0x80152818u + (u32)index2 * 952u + 256 /*.distance*/);
                                                             if (delta_dist < (f32)-150)
                                                                 {
-                                                                    time_scale = pp_func_800F92C8((f32)-150, (f32)-300, delta_dist, min_boost, max_boost);
+                                                                    time_scale = pp_map_range_clamped((f32)-150, (f32)-300, delta_dist, min_boost, max_boost);
                                                                     scale = min_brake;
                                                                 }
                                                             else
                                                                 {
-                                                                    scale = pp_func_800F92C8((f32)-150, (f32)0, delta_dist, min_brake, max_brake);
+                                                                    scale = pp_map_range_clamped((f32)-150, (f32)0, delta_dist, min_brake, max_brake);
                                                                     time_scale = min_boost;
                                                                 }
                                                         }
@@ -298,12 +298,12 @@ void pp_race_drone_catchup(void)
                                                                     target_dist = (delta_dist + delta_dist2) / (f32)2;
                                                                     if (target_dist < (f32)0)
                                                                         {
-                                                                            time_scale = pp_func_800F92C8(delta_dist - target_dist, (f32)-200, delta_dist, min_boost, max_boost);
+                                                                            time_scale = pp_map_range_clamped(delta_dist - target_dist, (f32)-200, delta_dist, min_boost, max_boost);
                                                                             scale = min_brake;
                                                                         }
                                                                     else
                                                                         {
-                                                                            scale = pp_func_800F92C8(delta_dist2 - target_dist, (f32)200, delta_dist2, min_brake, max_brake);
+                                                                            scale = pp_map_range_clamped(delta_dist2 - target_dist, (f32)200, delta_dist2, min_brake, max_brake);
                                                                             time_scale = min_boost;
                                                                         }
                                                                 }
@@ -323,12 +323,12 @@ void pp_race_drone_catchup(void)
                                                                         {
                                                                             if (delta_dist < (f32)-150)
                                                                                 {
-                                                                                    time_scale = pp_func_800F92C8((f32)-150, (f32)-300, delta_dist, min_boost, max_boost);
+                                                                                    time_scale = pp_map_range_clamped((f32)-150, (f32)-300, delta_dist, min_boost, max_boost);
                                                                                     scale = min_brake;
                                                                                 }
                                                                             else
                                                                                 {
-                                                                                    scale = pp_func_800F92C8((f32)-150, (f32)0, delta_dist, min_brake, max_brake);
+                                                                                    scale = pp_map_range_clamped((f32)-150, (f32)0, delta_dist, min_brake, max_brake);
                                                                                     time_scale = min_boost;
                                                                                 }
                                                                         }
@@ -336,12 +336,12 @@ void pp_race_drone_catchup(void)
                                                                         {
                                                                             if (delta_dist2 < (f32)150)
                                                                                 {
-                                                                                    time_scale = pp_func_800F92C8((f32)150, (f32)0, delta_dist2, min_boost, max_boost);
+                                                                                    time_scale = pp_map_range_clamped((f32)150, (f32)0, delta_dist2, min_boost, max_boost);
                                                                                     scale = min_brake;
                                                                                 }
                                                                             else
                                                                                 {
-                                                                                    scale = pp_func_800F92C8((f32)500, (f32)150, delta_dist2, max_brake, min_brake);
+                                                                                    scale = pp_map_range_clamped((f32)500, (f32)150, delta_dist2, max_brake, min_brake);
                                                                                     time_scale = min_boost;
                                                                                 }
                                                                         }

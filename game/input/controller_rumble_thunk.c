@@ -13,7 +13,7 @@ void pp_controller_rumble_thunk(void);
 void pp_controller_rumble_thunk(void)
 {
     {
-        (s32)pp_call_i(0x800205E4u, "", "func_800205e4", 0);
+        (s32)pp_call_i(0x800205E4u, "", "snd_pre_nmi", 0);
     }
 }
 

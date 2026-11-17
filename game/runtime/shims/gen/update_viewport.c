@@ -6,11 +6,11 @@
  * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
 #include "pp_rt.h"
 
-static void pp_display_update(void);
+static void pp_vi_mode_build(void);
 void pp_update_viewport(s32 x, s32 y);
 
 static /* display_update @ 0x800015F0: mechanically ported by port.py */
-void pp_display_update(void)
+void pp_vi_mode_build(void)
 {
     {
         u32 saved;
@@ -29,7 +29,7 @@ void pp_display_update(void)
         bottom = pp_ld_s16(0x8002ECA6u) + pp_ld_s16(0x8002ECB2u) + pp_ld_s16(0x8002ECAAu);
         xRatio = (f32)(pp_ld_s16(0x8002ECA4u) - pp_ld_s16(0x8002ECA0u)) / (f32)(right - left);
         yRatio = (f32)(pp_ld_s16(0x8002ECA6u) - pp_ld_s16(0x8002ECA2u)) / (f32)(bottom - top);
-        saved = pp_call_i(0x800071D0u, "i", "osSetGlobalIntMask", 1, pp_ai(1));
+        saved = pp_call_i(0x800071D0u, "i", "osSetIntMask", 1, pp_ai(1));
         if (pp_ld_u32(0x8002B014u) == 0x8002EC00u + 0 * 80u)
             {
                 pp_st_u32(0x8002B014u, 0x8002EC00u + 1 * 80u);
@@ -69,7 +69,7 @@ void pp_display_update(void)
         pp_st_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 1 * 20u + 4 /*.yScale*/, (pp_ld_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 1 * 20u + 4 /*.yScale*/) & 4294901760u) | verticalScale);
         pp_st_s16(0x8002B010u, 2);
         pp_call_v(0x80007CA0u, "ii", "osWritebackDCache", 2, pp_ai(pp_ld_u32(0x8002B014u)), pp_ai(80u));
-        pp_call_i(0x800071D0u, "i", "osSetGlobalIntMask", 1, pp_ai(saved));
+        pp_call_i(0x800071D0u, "i", "osSetIntMask", 1, pp_ai(saved));
     }
 }
 
@@ -95,7 +95,7 @@ void pp_update_viewport(s32 x, s32 y)
             {
                 pp_st_s16(0x8002ECB2u, (s16)(pp_ld_s16(0x8002AFFEu + (u32)pp_ld_s16(0x8002EBF8u) * 8u + 0 * 2u) + y));
             }
-        pp_display_update();
+        pp_vi_mode_build();
     }
 }
 

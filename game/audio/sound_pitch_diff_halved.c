@@ -14,7 +14,7 @@ s16 pp_sound_pitch_diff_halved(u32 arg0, s16 arg1)
 {
     {
         u32 new_var;
-        new_var = (u32)(s32)pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(arg0), pp_ai((u32)-1));
+        new_var = (u32)(s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(arg0), pp_ai((u32)-1));
         return (s16)((u32)arg1 - (new_var >> 1));
     }
 }

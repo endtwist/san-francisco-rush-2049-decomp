@@ -73,7 +73,7 @@
 /* 0x800CDA60 (profile of record rec, car c, option k) */
 static u32 cda(u32 rec, s32 c, s32 k)
 {
-    return CI(0x800CDA60u, "iii", "func_800CDA60", 3, A(pp_ld_u32(rec + 0x48)), A((u32)c & 0xFFu), A((u32)k));
+    return CI(0x800CDA60u, "iii", "profile_car_part_get", 3, A(pp_ld_u32(rec + 0x48)), A((u32)c & 0xFFu), A((u32)k));
 }
 
 /* the s8 option byte at a, while the unlock test fn (p, v) says 0: v - 1,
@@ -91,13 +91,13 @@ static void unlock_fix(u32 fn, const char *lbl, s32 p, u32 a)
 
 static u32 req(u32 id)
 {
-    return CI(0x80097798u, "iiiii", "resource_request", 5, A(id), A(0), A(0), A(0), A(0));
+    return CI(0x80097798u, "iiiii", "res_request", 5, A(id), A(0), A(0), A(0), A(0));
 }
 
 void fe_car_setup(void)
 {
     PP_FRAME_ROM(fp, 0xD0);
-    CV(0x803A0498u, "", "fe_car_803A0498", 0);
+    CV(0x803A0498u, "", "fe_car_ghosts", 0);
     req(0x3E);
     if (pp_ld_s8(ATTR) != 0) {
         req(0x50);
@@ -114,7 +114,7 @@ void fe_car_setup(void)
             pp_st_u32(0x803BA038u + 4u * (u32)p, 1);
             pp_st_u8(0x803BA028u + (u32)p, 0);
             pp_st_u32(0x803BA1D0u + 4u * (u32)p, 0xFFFFFFFFu);
-            CV(0x8039D300u, "i", "fe_car_8039D300", 1, A((u32)p));
+            CV(0x8039D300u, "i", "fe_car_stat_factors", 1, A((u32)p));
             n = pp_ld_s16(NPL);
             p++;
         } while (p < n);
@@ -134,14 +134,14 @@ void fe_car_setup(void)
         } while (p < n);
     }
     for (u32 a = 0x803B9AA0u; a != 0x803B9B60u; a += 4)
-        pp_st_u32(a, CI(0x800A7D6Cu, "", "func_800A7D6C", 0));
+        pp_st_u32(a, CI(0x800A7D6Cu, "", "xform_alloc", 0));
     CV(0x800C9BE0u, "", "init_state_begin", 0);
     pp_st_u8(0x80146180u, 0);
     pp_st_u8(0x80146181u, 0);
     pp_st_u8(0x80146182u, 0);
     pp_st_u8(0x80146183u, 0);
     pp_st_f32(0x80154188u, 90.0f);
-    CV(0x800A5A40u, "", "func_800A5A40", 0);
+    CV(0x800A5A40u, "", "viewport_fullscreen_set", 0);
     pp_st_s16(0x80151AD0u, pp_ld_s16(NPL));
     if (pp_ld_s16(0x80151AD0u) == 3) pp_st_s16(0x80151AD0u, 4);
     if (pp_ld_s32(MODE) == 2) {
@@ -166,11 +166,11 @@ void fe_car_setup(void)
         pp_st_f32(0x803B25C0u, 15.0f);
         pp_st_f32(0x803B25C4u, 11.25f);
     }
-    CV(0x800BB140u, "i", "audio_interrupt_handler", 1, A(1));
+    CV(0x800BB140u, "i", "car_slots_shuffle_load", 1, A(1));
     CV(0x800B2928u, "i", "sfx_position_3d", 1, A(1));
     CV(0x800B8374u, "", "particle_lifetime_set", 0);
     for (u32 a = 0x803B9FC0u; a < 0x803B9FD0u; a += 4)
-        pp_st_u32(a, CI(0x800B3B4Cu, "iiiiiiii", "ambient_sound_set", 8, A((u32)-20), A(0), A((u32)-10), A(10),
+        pp_st_u32(a, CI(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, A((u32)-20), A(0), A((u32)-10), A(10),
                         A(0xC0), A(0), A(0), A(0)));
 
     p = 0;
@@ -210,15 +210,15 @@ void fe_car_setup(void)
         s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(0x803B85BCu), A(0), A((u32)lang), A(1));
         h = CI(0x8008E398u, "iiii", "object_create_s16", 4, A(s), A(LS(0xA8)), A(0xFFFFFFFFu), A(0));
         pp_st_u32(LS(0xA4) + 4, h);
-        CV(0x8008AE8Cu, "iii", "model_data_load", 3, A(pp_ld_u32(LS(0xA4))), A(1), A(15));
-        CV(0x8008AE8Cu, "iii", "model_data_load", 3, A(pp_ld_u32(LS(0xA4) + 4)), A(1), A(15));
+        CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(pp_ld_u32(LS(0xA4))), A(1), A(15));
+        CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(pp_ld_u32(LS(0xA4) + 4)), A(1), A(15));
         if (pp_ld_s32(MODE) == 2) {
-            CV(0x8008B0D8u, "iii", "model_transform_setup", 3, A(pp_ld_u32(LS(0xA4))), A(0), A(15));
-            CV(0x8008B0D8u, "iii", "model_transform_setup", 3, A(pp_ld_u32(LS(0xA4) + 4)), A(0), A(15));
+            CV(0x8008B0D8u, "iii", "scene_node_show", 3, A(pp_ld_u32(LS(0xA4))), A(0), A(15));
+            CV(0x8008B0D8u, "iii", "scene_node_show", 3, A(pp_ld_u32(LS(0xA4) + 4)), A(0), A(15));
         } else {
             u32 m = 1u << ((u32)p & 31);
-            CV(0x8008B0D8u, "iii", "model_transform_setup", 3, A(pp_ld_u32(LS(0xA4))), A(0), A(m));
-            CV(0x8008B0D8u, "iii", "model_transform_setup", 3, A(pp_ld_u32(LS(0xA4) + 4)), A(0), A(m));
+            CV(0x8008B0D8u, "iii", "scene_node_show", 3, A(pp_ld_u32(LS(0xA4))), A(0), A(m));
+            CV(0x8008B0D8u, "iii", "scene_node_show", 3, A(pp_ld_u32(LS(0xA4) + 4)), A(0), A(m));
         }
         {
             u32 mx = LS(0xAC);
@@ -232,7 +232,7 @@ void fe_car_setup(void)
             pp_st_f32(mx + 0x5C, 15.0f);
             pp_st_f32(mx + 0x24, 0.0f);
             pp_st_f32(mx + 0x54, 0.0f);
-            CV(0x8039FF04u, "", "fe_car_8039FF04", 0);
+            CV(0x8039FF04u, "", "fe_car_rows_setup", 0);
         }
         pp_st_u32(fp + 0x9C, LS(0xA0));
         pp_st_u32(fp + 0x70, LS(0x74));
@@ -249,14 +249,14 @@ void fe_car_setup(void)
         for (s32 c = 0; c < 13; c++) {
             pp_st_u8(LS(0x9C) + 0xD, (u8)cda(rec, c, 0));
             pp_st_u8(s0 + 0xD, (u8)cda(rec, c, 1));
-            unlock_fix(0x800F7604u, "func_800F7604", p, s0 + 0xD);
-            CV(0x800C7578u, "iiii", "func_800C7578", 4, A(pp_ld_u32(rec + 0x48)), A((u32)c & 0xFFu), A(1), A((u32)(s32)pp_ld_s8(s0 + 0xD)));
+            unlock_fix(0x800F7604u, "unl_engine_unlocked", p, s0 + 0xD);
+            CV(0x800C7578u, "iiii", "profile_car_part_set", 4, A(pp_ld_u32(rec + 0x48)), A((u32)c & 0xFFu), A(1), A((u32)(s32)pp_ld_s8(s0 + 0xD)));
             pp_st_u8(s1 + 0xD, (u8)cda(rec, c, 2));
-            unlock_fix(0x800F75D0u, "func_800F75D0", p, s1 + 0xD);
-            CV(0x800C7578u, "iiii", "func_800C7578", 4, A(pp_ld_u32(rec + 0x48)), A((u32)c & 0xFFu), A(2), A((u32)(s32)pp_ld_s8(s1 + 0xD)));
+            unlock_fix(0x800F75D0u, "unl_tire_unlocked", p, s1 + 0xD);
+            CV(0x800C7578u, "iiii", "profile_car_part_set", 4, A(pp_ld_u32(rec + 0x48)), A((u32)c & 0xFFu), A(2), A((u32)(s32)pp_ld_s8(s1 + 0xD)));
             pp_st_u8(s2 + 0xD, (u8)cda(rec, c, 3));
-            unlock_fix(0x800F75B0u, "func_800F75B0", p, s2 + 0xD);
-            CV(0x800C7578u, "iiii", "func_800C7578", 4, A(pp_ld_u32(rec + 0x48)), A((u32)c & 0xFFu), A(3), A((u32)(s32)pp_ld_s8(s2 + 0xD)));
+            unlock_fix(0x800F75B0u, "unl_frame_unlocked", p, s2 + 0xD);
+            CV(0x800C7578u, "iiii", "profile_car_part_set", 4, A(pp_ld_u32(rec + 0x48)), A((u32)c & 0xFFu), A(3), A((u32)(s32)pp_ld_s8(s2 + 0xD)));
             pp_st_u8(s7 + 0xD, (u8)cda(rec, c, 4));
             if (pp_ld_s32(MODE) != 4 && pp_ld_s8(s7 + 0xD) >= 2) pp_st_u8(s7 + 0xD, 1);
             pp_st_u8(LS(0x70) + 0xD, (u8)cda(rec, c, 5));
@@ -282,13 +282,13 @@ void fe_car_setup(void)
             fo += 4;
         }
         /* the player's car: stepped down (0 -> 12) until 0x800F7620 accepts it */
-        pp_st_u8(LS(0x3C), (u8)CI(0x800CDE88u, "i", "func_800CDE88", 1, A(pp_ld_u32(rec + 0x48))));
-        if (CI(0x800F7620u, "ii", "func_800F7620", 2, A((u32)p), A((u32)(s32)pp_ld_s8(LS(0x3C)))) == 0) {
+        pp_st_u8(LS(0x3C), (u8)CI(0x800CDE88u, "i", "profile_car_get", 1, A(pp_ld_u32(rec + 0x48))));
+        if (CI(0x800F7620u, "ii", "unl_car_unlocked", 2, A((u32)p), A((u32)(s32)pp_ld_s8(LS(0x3C)))) == 0) {
             do {
                 s32 v = pp_ld_s8(LS(0x3C));
                 if (v != 0) pp_st_u8(LS(0x3C), (u8)(v - 1));
                 else pp_st_u8(LS(0x3C), 12);
-            } while (CI(0x800F7620u, "ii", "func_800F7620", 2, A((u32)p), A((u32)(s32)pp_ld_s8(LS(0x3C)))) == 0);
+            } while (CI(0x800F7620u, "ii", "unl_car_unlocked", 2, A((u32)p), A((u32)(s32)pp_ld_s8(LS(0x3C)))) == 0);
         }
         /* its index in the car-order list */
         {
@@ -307,12 +307,12 @@ void fe_car_setup(void)
             if (i >= cnt) {
                 pp_st_u8(LS(0x38), (u8)(p + 1));
                 pp_st_u8(LS(0x3C), (u8)pp_ld_s8(row + (u32)(s32)pp_ld_s8(LS(0x38))));
-                CV(0x800CCA04u, "ii", "func_800CCA04", 2, A(pp_ld_u32(rec + 0x48)), A(pp_ld_u8(LS(0x3C))));
+                CV(0x800CCA04u, "ii", "profile_car_set", 2, A(pp_ld_u32(rec + 0x48)), A(pp_ld_u8(LS(0x3C))));
             }
         }
         pp_st_s16(LS(0x34), -1);
         /* 0x8039E3BC takes the player in t4 (IPA map 8039E3BC=t4) */
-        CV(0x8039E3BCu, "i", "fe_car_8039E3BC", 1, A((u32)p));
+        CV(0x8039E3BCu, "i", "fe_car_rows_build", 1, A((u32)p));
         {
             s32 cnt = pp_ld_s16(LS(0xB4));
             if (cnt > 0) {
@@ -333,15 +333,15 @@ void fe_car_setup(void)
         }
         if (pp_ld_s32(MODE) == 6) pp_st_u8(rec + 0x42, 6);
         else {
-            u32 v = CI(0x800CDDE8u, "i", "func_800CDDE8", 1, A(pp_ld_u32(rec + 0x48)));
+            u32 v = CI(0x800CDDE8u, "i", "profile_colour_get", 1, A(pp_ld_u32(rec + 0x48)));
             pp_st_u8(rec + 0x42, (u8)v);
-            if (CI(0x800F75ECu, "ii", "func_800F75EC", 2, A((u32)p), A(v & 0xFFu)) == 0) {
+            if (CI(0x800F75ECu, "ii", "unl_trans_unlocked", 2, A((u32)p), A(v & 0xFFu)) == 0) {
                 for (;;) {
                     u32 t = pp_ld_u8(rec + 0x42) - 2u;
                     pp_st_u8(rec + 0x42, (u8)t);
                     /* (bgez on a value & 0xFF: never negative; the ROM's +2 fix-up
                      * arm is dead code) */
-                    if (CI(0x800F75ECu, "ii", "func_800F75EC", 2, A((u32)p), A(t & 0xFFu)) != 0) break;
+                    if (CI(0x800F75ECu, "ii", "unl_trans_unlocked", 2, A((u32)p), A(t & 0xFFu)) != 0) break;
                 }
             }
         }
@@ -383,7 +383,7 @@ void fe_car_setup(void)
         rec += 0x4C;
     } while (p < pp_ld_s16(NPL));
 done:
-    pp_st_u32(0x803B28ACu, CI(0x800B37E8u, "iiii", "sound_control", 4, A(0), A(0), A(0x803B2AB8u), A(0x26)));
+    pp_st_u32(0x803B28ACu, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x803B2AB8u), A(0x26)));
     CV(0x800B82C8u, "", "particle_velocity_set", 0);
     CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
     CV(0x800B6138u, "", "entity_audio_update", 0);

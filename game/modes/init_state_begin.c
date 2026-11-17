@@ -26,7 +26,7 @@ void pp_init_state_begin(void)
                             {
                                 for (setting = 0; setting < 21; setting++)
                                     {
-                                        pp_call_v(0x800B4818u, "iii", "audio_bus_mix", 3, pp_ai(pp_ld_u32(0x8014A118u + (u32)i * 76u + 72 /*InputRecord.player*/)), pp_ai((u8)setting), pp_ai((u32)pp_ld_s8(0x80146108u + (u32)setting * 1u)));
+                                        pp_call_v(0x800B4818u, "iii", "profile_option_set", 3, pp_ai(pp_ld_u32(0x8014A118u + (u32)i * 76u + 72 /*InputRecord.player*/)), pp_ai((u8)setting), pp_ai((u32)pp_ld_s8(0x80146108u + (u32)setting * 1u)));
                                     }
                             }
                     }

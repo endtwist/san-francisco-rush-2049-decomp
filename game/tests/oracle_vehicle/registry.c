@@ -4,52 +4,52 @@
 extern const PPPortInfo pp_info_entity_physics_update;
 extern const PPPortInfo pp_info_entity_update_callback;
 extern const PPPortInfo pp_info_entity_tick_main;
-extern const PPPortInfo pp_info_drone_ai_update;
-extern const PPPortInfo pp_info_entity_lod_select;
+extern const PPPortInfo pp_info_car_draw_cb;
+extern const PPPortInfo pp_info_dl_relocate;
 extern const PPPortInfo pp_info_camera_transform;
-extern const PPPortInfo pp_info_track_collision_setup;
-extern const PPPortInfo pp_info_AdjustSpeed;
-extern const PPPortInfo pp_info_drone_set_catchup;
-extern const PPPortInfo pp_info_car_lod_select;
-extern const PPPortInfo pp_info_wheel_setup_initial;
-extern const PPPortInfo pp_info_suspension_setup;
-extern const PPPortInfo pp_info_tire_compound_set;
+extern const PPPortInfo pp_info_pak_port_flush;
+extern const PPPortInfo pp_info_pak_note_delete;
+extern const PPPortInfo pp_info_pak_note_load;
+extern const PPPortInfo pp_info_pak_system_init;
+extern const PPPortInfo pp_info_res_release_by_owner;
+extern const PPPortInfo pp_info_lang_res_swap;
+extern const PPPortInfo pp_info_race_load_slots_reset;
 extern const PPPortInfo pp_info_car_render_full;
 extern const PPPortInfo pp_info_wheel_render_full;
 extern const PPPortInfo pp_info_differential_output;
 extern const PPPortInfo pp_info_particle_collision;
-extern const PPPortInfo pp_info_physics_sym;
+extern const PPPortInfo pp_info_video_options_screen;
 extern const PPPortInfo pp_info_physics_response;
 extern const PPPortInfo pp_info_camera_auto_follow;
 extern const PPPortInfo pp_info_race_position_update;
-extern const PPPortInfo pp_info_func_800C3AD0;
+extern const PPPortInfo pp_info_trk_poly_test;
 extern const PPPortInfo pp_info_camera_follow_path;
-extern const PPPortInfo pp_info_func_800C4F68;
-extern const PPPortInfo pp_info_camera_victory;
-extern const PPPortInfo pp_info_func_800CF06C;
+extern const PPPortInfo pp_info_car_place_on_path;
+extern const PPPortInfo pp_info_wheel_pre_pass;
+extern const PPPortInfo pp_info_road;
 extern const PPPortInfo pp_info_drone_collision_avoid;
 extern const PPPortInfo pp_info_drone_pathfind_main;
-extern const PPPortInfo pp_info_drone_target_update;
-extern const PPPortInfo pp_info_func_800D8078;
-extern const PPPortInfo pp_info_func_800E0050;
-extern const PPPortInfo pp_info_func_800E05F0;
-extern const PPPortInfo pp_info_func_800E398C;
-extern const PPPortInfo pp_info_func_800E4300;
-extern const PPPortInfo pp_info_func_800E451C;
-extern const PPPortInfo pp_info_func_800E4B58;
-extern const PPPortInfo pp_info_func_800E543C;
-extern const PPPortInfo pp_info_func_800E56F8;
-extern const PPPortInfo pp_info_func_800EC190;
+extern const PPPortInfo pp_info_controls_map_apply;
+extern const PPPortInfo pp_info_ctrl_map_entry_valid;
+extern const PPPortInfo pp_info_car_engine_sound_update;
+extern const PPPortInfo pp_info_car_sound_update;
+extern const PPPortInfo pp_info_ai_steer_target;
+extern const PPPortInfo pp_info_ai_path_nearest;
+extern const PPPortInfo pp_info_ai_path_search;
+extern const PPPortInfo pp_info_ai_drive;
+extern const PPPortInfo pp_info_race_car_reset;
+extern const PPPortInfo pp_info_update_model;
+extern const PPPortInfo pp_info_attract_slots_setup;
 extern const PPPortInfo pp_info_world_velocity_integrate;
 extern const PPPortInfo pp_info_world_collision_response;
 extern const PPPortInfo pp_info_assign_drones;
-extern const PPPortInfo pp_info_track_texture_load;
+extern const PPPortInfo pp_info_results_flow_update;
 extern const PPPortInfo pp_info_finish_state_alt;
-extern const PPPortInfo pp_info_render_viewport_init;
+extern const PPPortInfo pp_info_race_frame_update;
 extern const PPPortInfo pp_info_countdown_handler;
 extern const PPPortInfo pp_info_stat_race_start;
 extern const PPPortInfo pp_info_game_timer_display;
-extern const PPPortInfo pp_info_checkpoint_hit;
+extern const PPPortInfo pp_info_hud_elapsed_bg_anim;
 extern const PPPortInfo pp_info_race_finish;
 extern const PPPortInfo pp_info_func_8010D680;
 extern const PPPortInfo pp_info_func_8010E8B4;
@@ -57,52 +57,52 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_entity_physics_update,   /* 0x800908A0 */
     &pp_info_entity_update_callback,   /* 0x80090FEC */
     &pp_info_entity_tick_main,   /* 0x800930A4 */
-    &pp_info_drone_ai_update,   /* 0x80093B20 */
-    &pp_info_entity_lod_select,   /* 0x80096734 */
+    &pp_info_car_draw_cb,   /* 0x80093B20 */
+    &pp_info_dl_relocate,   /* 0x80096734 */
     &pp_info_camera_transform,   /* 0x80097CA0 */
-    &pp_info_track_collision_setup,   /* 0x800A21A4 */
-    &pp_info_AdjustSpeed,   /* 0x800A2680 */
-    &pp_info_drone_set_catchup,   /* 0x800A2990 */
-    &pp_info_car_lod_select,   /* 0x800A4508 */
-    &pp_info_wheel_setup_initial,   /* 0x800A4AC4 */
-    &pp_info_suspension_setup,   /* 0x800A501C */
-    &pp_info_tire_compound_set,   /* 0x800A5BB8 */
+    &pp_info_pak_port_flush,   /* 0x800A21A4 */
+    &pp_info_pak_note_delete,   /* 0x800A2680 */
+    &pp_info_pak_note_load,   /* 0x800A2990 */
+    &pp_info_pak_system_init,   /* 0x800A4508 */
+    &pp_info_res_release_by_owner,   /* 0x800A4AC4 */
+    &pp_info_lang_res_swap,   /* 0x800A501C */
+    &pp_info_race_load_slots_reset,   /* 0x800A5BB8 */
     &pp_info_car_render_full,   /* 0x800A6404 */
     &pp_info_wheel_render_full,   /* 0x800A6BE4 */
     &pp_info_differential_output,   /* 0x800AC3D8 */
     &pp_info_particle_collision,   /* 0x800B8820 */
-    &pp_info_physics_sym,   /* 0x800B8C14 */
+    &pp_info_video_options_screen,   /* 0x800B8C14 */
     &pp_info_physics_response,   /* 0x800B93A8 */
     &pp_info_camera_auto_follow,   /* 0x800BE078 */
     &pp_info_race_position_update,   /* 0x800BE7BC */
-    &pp_info_func_800C3AD0,   /* 0x800C3AD0 */
+    &pp_info_trk_poly_test,   /* 0x800C3AD0 */
     &pp_info_camera_follow_path,   /* 0x800C46D0 */
-    &pp_info_func_800C4F68,   /* 0x800C4F68 */
-    &pp_info_camera_victory,   /* 0x800C6404 */
-    &pp_info_func_800CF06C,   /* 0x800CF06C */
+    &pp_info_car_place_on_path,   /* 0x800C4F68 */
+    &pp_info_wheel_pre_pass,   /* 0x800C6404 */
+    &pp_info_road,   /* 0x800CF06C */
     &pp_info_drone_collision_avoid,   /* 0x800D6E7C */
     &pp_info_drone_pathfind_main,   /* 0x800D71D0 */
-    &pp_info_drone_target_update,   /* 0x800D7E88 */
-    &pp_info_func_800D8078,   /* 0x800D8078 */
-    &pp_info_func_800E0050,   /* 0x800E0050 */
-    &pp_info_func_800E05F0,   /* 0x800E05F0 */
-    &pp_info_func_800E398C,   /* 0x800E398C */
-    &pp_info_func_800E4300,   /* 0x800E4300 */
-    &pp_info_func_800E451C,   /* 0x800E451C */
-    &pp_info_func_800E4B58,   /* 0x800E4B58 */
-    &pp_info_func_800E543C,   /* 0x800E543C */
-    &pp_info_func_800E56F8,   /* 0x800E56F8 */
-    &pp_info_func_800EC190,   /* 0x800EC190 */
+    &pp_info_controls_map_apply,   /* 0x800D7E88 */
+    &pp_info_ctrl_map_entry_valid,   /* 0x800D8078 */
+    &pp_info_car_engine_sound_update,   /* 0x800E0050 */
+    &pp_info_car_sound_update,   /* 0x800E05F0 */
+    &pp_info_ai_steer_target,   /* 0x800E398C */
+    &pp_info_ai_path_nearest,   /* 0x800E4300 */
+    &pp_info_ai_path_search,   /* 0x800E451C */
+    &pp_info_ai_drive,   /* 0x800E4B58 */
+    &pp_info_race_car_reset,   /* 0x800E543C */
+    &pp_info_update_model,   /* 0x800E56F8 */
+    &pp_info_attract_slots_setup,   /* 0x800EC190 */
     &pp_info_world_velocity_integrate,   /* 0x800ED804 */
     &pp_info_world_collision_response,   /* 0x800EDACC */
     &pp_info_assign_drones,   /* 0x800F4FEC */
-    &pp_info_track_texture_load,   /* 0x800F5F90 */
+    &pp_info_results_flow_update,   /* 0x800F5F90 */
     &pp_info_finish_state_alt,   /* 0x800F8B70 */
-    &pp_info_render_viewport_init,   /* 0x800FA9B4 */
+    &pp_info_race_frame_update,   /* 0x800FA9B4 */
     &pp_info_countdown_handler,   /* 0x800FBC30 */
     &pp_info_stat_race_start,   /* 0x800FE080 */
     &pp_info_game_timer_display,   /* 0x800FECA4 */
-    &pp_info_checkpoint_hit,   /* 0x801073D8 */
+    &pp_info_hud_elapsed_bg_anim,   /* 0x801073D8 */
     &pp_info_race_finish,   /* 0x80107AF4 */
     &pp_info_func_8010D680,   /* 0x8010D680 */
     &pp_info_func_8010E8B4,   /* 0x8010E8B4 */

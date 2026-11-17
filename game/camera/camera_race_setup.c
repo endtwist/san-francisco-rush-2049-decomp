@@ -32,7 +32,7 @@ void pp_camera_race_setup(void)
                                         pp_call_v(0x800B200Cu, "iii", "music_tempo_set", 3, pp_ai((u32)temp_s0), pp_ai(pp_ld_u8(temp_v0 + 8 * 1u)), pp_ai(1));
                                     }
                                 pp_st_s8(temp_s1, 1);
-                                pp_call_v(0x800B0180u, "i", "cpak_read", 1, pp_ai((u32)temp_s0));
+                                pp_call_v(0x800B0180u, "i", "car_effects_update", 1, pp_ai((u32)temp_s0));
                             }
                         var_s2 = (s16)(var_s2 + 1);
                     }

@@ -2,41 +2,41 @@
 # registry runtime/registry_prod.c registers (docs/071, docs/133). A checked-in build list: it was
 # written once by tools/port/merge.py and is edited by hand from now on.
 PP_PROD_SRCS := \
-  frontend/func_80086A50.c \
-  frontend/func_8008705C.c \
-  render/func_80087804.c \
-  frontend/func_800878E0.c \
+  frontend/ui_draw_mode_set.c \
+  frontend/ui_draw_flags_clear.c \
+  render/tex_dim_log2.c \
+  frontend/ui_draw_flags_set.c \
   objects/object_render.c \
-  frontend/func_8008A148.c \
-  frontend/func_8008A38C.c \
-  frontend/func_8008A3E4.c \
-  frontend/func_8008A46C.c \
-  frontend/func_8008A644.c \
-  save/func_8008A6A4.c \
+  frontend/ui_palette_set.c \
+  frontend/ui_fade_apply.c \
+  frontend/ui_clip_rect_set.c \
+  frontend/ui_fill_rect.c \
+  frontend/ui_prim_depth_set.c \
+  save/pak_is_disabled.c \
   render/sync_release_video.c \
   save/func_8008A6FC.c \
-  save/func_8008A704.c \
+  save/pak_lock.c \
   save/func_8008A774.c \
-  save/audio_queue_process.c \
+  save/pak_thread_main.c \
   input/controller_rumble_thunk.c \
-  memory/func_8008ABE4.c \
-  memory/task_complete_signal.c \
-  libc/func_8008AD04.c \
+  memory/dma_list_next.c \
+  memory/dma_thread_main.c \
+  libc/strcmp.c \
   render/func_8008AE10.c \
   render/func_8008AE2C.c \
   render/func_8008AE48.c \
   render/func_8008AE64.c \
-  render/model_data_load.c \
-  render/func_8008B000.c \
-  render/model_transform_setup.c \
-  render/model_bounds_calc.c \
+  render/scene_node_hide.c \
+  render/model_part_set.c \
+  render/scene_node_show.c \
+  render/visual_show_set.c \
   math/func_8008B2B4.c \
-  math/func_8008B2E4.c \
-  math/func_8008B32C.c \
-  render/func_8008B3A0.c \
-  math/func_8008B3C8.c \
+  math/rand_float_max.c \
+  math/mat3_scale.c \
+  render/scene_node_matrix_get.c \
+  math/vec3_length.c \
   math/func_8008B3F4.c \
-  math/func_8008B424.c \
+  math/vec3_inv_len.c \
   math/vector_copy_scale.c \
   math/vector_normalize_length.c \
   render/func_8008B640.c \
@@ -46,128 +46,128 @@ PP_PROD_SRCS := \
   physics/physics_velocity_integrate_d.c \
   physics/physics_velocity_integrate_e.c \
   physics/physics_velocity_integrate_f.c \
-  render/func_8008BEA4.c \
-  render/func_8008C074.c \
+  render/car_light_tex_select.c \
+  render/poly_record_set.c \
   math/func_8008C544.c \
-  math/func_8008C5E0.c \
-  math/func_8008C680.c \
-  math/func_8008C720.c \
-  math/func_8008C768.c \
+  math/atanf_poly.c \
+  math/atanf_pos.c \
+  math/atanf.c \
+  math/atan2f.c \
   render/func_8008C874.c \
   render/func_8008D084.c \
   render/func_8008D098.c \
   render/func_8008D0B0.c \
-  render/func_8008D0C0.c \
+  render/poly_record_free.c \
   math/math_utility.c \
-  render/func_8008D6FC.c \
+  render/scene_node_pose_set.c \
   math/euler_to_matrix.c \
-  render/func_8008D870.c \
-  render/matrix_scale_apply.c \
-  render/func_8008E06C.c \
+  render/scene_node_tex_set.c \
+  render/visual_part_show_set.c \
+  render/scene_node_color_set.c \
   math/func_8008E098.c \
-  math/func_8008E0B8.c \
-  render/func_8008E144.c \
-  render/render_mode_select.c \
-  render/func_8008E26C.c \
-  objects/func_8008E3C0.c \
-  physics/func_8008E408.c \
+  math/vec3_normalize.c \
+  render/scene_node_last_sibling.c \
+  render/scene_node_link.c \
+  render/scene_node_create.c \
+  objects/obj_pool_alloc.c \
+  physics/car_wheel_fx_spawn.c \
   render/func_8008FFB8.c \
-  render/func_8008FFD0.c \
-  render/func_8009002C.c \
-  render/entity_spawn_callback.c \
-  render/sound_call_simple.c \
-  render/sound_call_minimal.c \
-  objects/func_80090284.c \
-  render/func_80090770.c \
-  objects/entity_transform_apply.c \
+  render/scene_node_find_prev.c \
+  render/scene_node_find_parent.c \
+  render/scene_node_free.c \
+  render/scene_node_release.c \
+  render/scene_node_release_one.c \
+  objects/effect_node_alloc.c \
+  render/scene_node_id_set.c \
+  objects/effect_node_free.c \
   objects/entity_collision_detect.c \
-  math/func_80090E9C.c \
-  math/func_80090F44.c \
+  math/mat3_rotate_y.c \
+  math/mat3_rotate_x.c \
   audio/func_80091AF0.c \
   audio/func_80091AF8.c \
-  audio/func_80091B00.c \
-  audio/func_80091BA8.c \
+  audio/snd_cmd_alloc.c \
+  audio/snd_handle_lookup.c \
   audio/func_80091BFC.c \
-  audio/scheduler_recv.c \
-  audio/entity_transform_calc.c \
-  audio/client_sync.c \
+  audio/snd_free.c \
+  audio/snd_params_set.c \
+  audio/snd_volume_set.c \
   objects/entity_hierarchy_update.c \
-  memory/func_80091FBC.c \
-  memory/func_8009211C.c \
-  audio/func_80092278.c \
-  audio/entity_flags_apply.c \
-  render/func_80092484.c \
+  memory/list_insert_before.c \
+  memory/list_remove.c \
+  audio/snd_node_alloc.c \
+  audio/snd_play.c \
+  render/car_vis_flag_clear.c \
   render/func_80092B80.c \
   render/func_80092BC8.c \
   render/func_80092BF4.c \
-  libc/entity_name_copy.c \
+  libc/bsearch.c \
   memory/func_80092D80.c \
-  libc/func_80092DCC.c \
+  libc/strncpy.c \
   frontend/string_copy_format.c \
-  render/func_80092FE0.c \
+  render/car_parts_color_set.c \
   objects/func_8009309C.c \
-  frontend/func_800947F0.c \
-  save/func_800949D4.c \
+  frontend/text_pulse_update.c \
+  save/ghost_ref_replace.c \
   audio/func_80094A44.c \
   audio/func_80094A4C.c \
-  save/audio_volume_pan.c \
+  save/ghost_entries_drop.c \
   input/Input_SetPadEnabledFlag.c \
   input/Input_SetPadSecondaryFlag.c \
   input/input_status_update.c \
   input/Input_SetAnalogBounds.c \
   input/Input_InitPadHandlers.c \
-  hud/Input_ApplyPadConfig.c \
+  hud/UpdateBlit.c \
   input/input_new_data_wrapper.c \
-  save/func_80094FC4.c \
+  save/pak_state_byte6_get.c \
   audio/audio_channel_reset.c \
-  libc/func_800950AC.c \
+  libc/strncmp.c \
   audio/validate_and_call.c \
   audio/sound_volume_helper.c \
   audio/func_80095198.c \
-  audio/draw_sprites.c \
+  audio/snd_priority_cmp.c \
   audio/func_800953B4.c \
   audio/func_800953BC.c \
   audio/func_800953C4.c \
   render/func_800954A0.c \
   audio/music_track_control.c \
-  audio/func_800956BC.c \
+  audio/voice_req_find.c \
   audio/func_800957F8.c \
-  audio/func_800958B8.c \
+  audio/voices_stop_all.c \
   audio/func_8009591C.c \
   audio/audio_pitch_adjust.c \
   audio/func_80095CE8.c \
   audio/func_80095CF4.c \
   audio/func_80095CFC.c \
   audio/func_80095EB8.c \
-  memory/func_80095EC0.c \
-  memory/func_80095EF4.c \
-  memory/func_80095F8C.c \
-  memory/audio_reverb_update.c \
+  memory/heap_poison.c \
+  memory/heap_block_find.c \
+  memory/heap_find.c \
+  memory/heap_free.c \
   audio/func_800960CC.c \
-  memory/audio_effect_process.c \
-  audio/func_80096238.c \
-  memory/func_80096288.c \
+  memory/heap_free_locked.c \
+  audio/music_stop.c \
+  memory/res_debug_hook.c \
   memory/slot_value_get.c \
   audio/audio_loop_control.c \
-  memory/display_list_alloc.c \
+  memory/res_slot_activate.c \
   render/display_list_traverse.c \
-  memory/entity_render_mode.c \
+  memory/res_models_mirror_apply.c \
   render/func_800966D8.c \
   objects/entity_cull_check.c \
-  memory/func_80096B00.c \
+  memory/res_chunk_find.c \
   memory/lookup_with_output.c \
-  memory/func_80096BBC.c \
-  memory/func_80096C28.c \
+  memory/res_chunks_rebase.c \
+  memory/res_chunks_init.c \
   memory/func_8009715C.c \
   memory/func_800972BC.c \
-  memory/func_800972C4.c \
-  memory/audio_buffer_sync.c \
-  memory/audio_helper.c \
+  memory/res_slot_type_init.c \
+  memory/heap_block_size.c \
+  memory/heap_block_alloc.c \
   audio/func_80097468.c \
-  memory/audio_dma_sync.c \
-  memory/audio_task_complete.c \
+  memory/heap_alloc.c \
+  memory/heap_alloc_clear.c \
   memory/func_8009768C.c \
-  memory/func_80097694.c \
+  memory/res_slot_find.c \
   audio/func_80097AC4.c \
   audio/func_80097ACC.c \
   audio/func_80097AD4.c \
@@ -175,194 +175,194 @@ PP_PROD_SRCS := \
   audio/func_80097AE4.c \
   audio/func_80097AEC.c \
   audio/func_80097AF4.c \
-  audio/MP_TargetSteerPos.c \
+  audio/snd_voice_start.c \
   camera/func_80097C98.c \
   memory/resource_process_thunk.c \
-  memory/camera_update_a.c \
+  memory/tree_walk.c \
   memory/param_reshuffle_wrapper.c \
-  memory/camera_update_b.c \
+  memory/tree_insert.c \
   audio/pointer_offset8_call.c \
   audio/func_800986D4.c \
   audio/func_800986DC.c \
-  audio/func_80098710.c \
-  audio/entity_state_check.c \
+  audio/snd_priority_calc.c \
+  audio/voice_is_active.c \
   objects/func_80098860.c \
   objects/func_8009886C.c \
   objects/entity_flag_check.c \
-  math/func_80098A54.c \
+  math/vec3_normalize_safe.c \
   audio/func_80098ADC.c \
-  render/func_80099B30.c \
+  render/tex_tlut_load.c \
   render/render_display_list.c \
-  math/func_8009C3F8.c \
+  math/asin_acos_kernel.c \
   camera/camera_update_c.c \
   camera/camera_update_d.c \
   track/track_geometry_process.c \
   track/func_8009D444.c \
-  render/func_8009D45C.c \
-  render/func_8009D708.c \
-  render/func_8009D99C.c \
+  render/scene_mtx_instance.c \
+  render/scene_mtx_far.c \
+  render/scene_mtx_axes.c \
   render/scene_chain_visible.c \
   render/scene_node_visible.c \
   render/scene_walk.c \
-  math/func_8009E820.c \
-  math/func_8009E8B4.c \
-  camera/func_8009E9D8.c \
-  math/func_8009EA68.c \
+  math/vec3_mul_mat3.c \
+  math/mtx_rot_to_fixed.c \
+  camera/billboard_yaw_mtx.c \
+  math/mat3_rotate_z.c \
   render/gfx_setup_fc.c \
   render/func_8009EBB8.c \
-  frontend/Input_ProcessGameplayPad.c \
+  frontend/ui_frame_draw.c \
   ai/func_800A0F64.c \
   ai/MP_TargetSpeed.c \
-  memory/NextMaxPath.c \
-  memory/PrevMaxPath.c \
-  memory/InitMaxPath.c \
+  memory/heap_alloc_at.c \
+  memory/game_load_overlay.c \
+  memory/overlay_b_load.c \
   ai/assign_default_paths.c \
   track/sync_maxpath_to_checkpoint.c \
   input/func_800A13C4.c \
-  input/check_mpath_save.c \
+  input/rumble_init_all.c \
   modes/func_800A14FC.c \
-  save/func_800A150C.c \
-  save/func_800A1644.c \
-  libc/func_800A1910.c \
-  save/func_800A1A3C.c \
+  save/pak_str_encode.c \
+  save/pak_str_decode.c \
+  libc/memcmp.c \
+  save/pak_enabled_get.c \
   modes/func_800A1A60.c \
-  save/func_800A1E94.c \
-  save/AdjustSteer.c \
+  save/pak_err_map.c \
+  save/pak_note_image_free.c \
   ai/func_800A2670.c \
   ai/func_800A2678.c \
-  ai/set_catchup.c \
-  save/no_catchup.c \
+  ai/set_catchup_800A2CE4.c \
+  save/pak_note_link.c \
   save/func_800A2D44.c \
-  save/func_800A3424.c \
-  save/func_800A3508.c \
-  save/func_800A3518.c \
+  save/pak_file_active_set.c \
+  save/pak_bytes_to_pages.c \
+  save/pak_free_notes_count.c \
   save/func_800A3598.c \
-  save/func_800A35BC.c \
+  save/pak_free_pages.c \
   save/func_800A35EC.c \
-  save/func_800A35F8.c \
-  save/func_800A361C.c \
+  save/pak_state_byte5_get.c \
+  save/pak_present_get.c \
   frontend/func_800A370C.c \
   save/func_800A371C.c \
-  save/func_800A43FC.c \
+  save/pak_insert_poll.c \
   frontend/func_800A44D0.c \
   frontend/func_800A44DC.c \
   frontend/func_800A44E8.c \
-  libc/func_800A464C.c \
+  libc/strstr.c \
   libc/func_800A46CC.c \
-  libc/func_800A473C.c \
-  libc/func_800A4770.c \
-  libc/func_800A47C0.c \
+  libc/strcpy.c \
+  libc/strcat.c \
+  libc/memmove.c \
   frontend/func_800A48BC.c \
-  frontend/audio_start.c \
-  frontend/sound_init.c \
+  frontend/ui_dl_end.c \
+  frontend/ui_dl_begin.c \
   memory/func_800A4B40.c \
   memory/resource_update_global.c \
-  audio/wheel_params_set.c \
-  audio/init_wait_completion.c \
+  audio/voices_shutdown.c \
+  audio/audio_shutdown.c \
   audio/func_800A4CA8.c \
-  audio/func_800A4CB8.c \
+  audio/voices_init.c \
   frontend/func_800A4E50.c \
-  frontend/func_800A4E58.c \
+  frontend/lang_text_parse.c \
   save/func_800A5014.c \
-  frontend/func_800A510C.c \
-  frontend/func_800A5158.c \
+  frontend/lang_update.c \
+  frontend/lang_init.c \
   physics/func_800A51D8.c \
-  memory/car_damage_visual.c \
-  hud/func_800A5488.c \
+  memory/heap_compact.c \
+  hud/hud_obj_pool_init.c \
   hud/func_800A54FC.c \
   libc/func_800A5518.c \
   libc/func_800A553C.c \
   libc/func_800A5560.c \
-  libc/func_800A557C.c \
-  camera/exhaust_smoke_effect.c \
-  render/func_800A5B3C.c \
+  libc/tanf.c \
+  camera/view_projection_set.c \
+  render/scene_reset.c \
   race/func_800A5BB0.c \
   physics/func_800A5D2C.c \
   physics/func_800A6078.c \
   render/car_lights_render.c \
-  math/func_800A61B0.c \
+  math/mat3_mul_vec3.c \
   camera/func_800A73FC.c \
-  camera/func_800A7428.c \
+  camera/view_fog_get.c \
   camera/viewport_scale.c \
   render/func_800A7830.c \
   render/func_800A785C.c \
   render/func_800A7884.c \
   render/func_800A78B0.c \
-  render/func_800A78BC.c \
+  render/prim_alloc.c \
   render/func_800A79B8.c \
   hud/func_800A79DC.c \
-  render/car_mass_set.c \
-  render/func_800A7BF8.c \
-  render/car_gear_shift.c \
-  render/func_800A7D6C.c \
+  render/scene_node_reparent.c \
+  render/scene_parent_find.c \
+  render/scene_find_by_name.c \
+  render/xform_alloc.c \
   objects/object_process_thunk.c \
-  render/func_800A7E10.c \
-  inflate/car_cg_height_set.c \
-  inflate/func_800A8174.c \
-  inflate/func_800A81FC.c \
-  inflate/func_800A8284.c \
-  inflate/func_800A8778.c \
+  render/model_bbox_vertices.c \
+  inflate/flush_pending.c \
+  inflate/bi_windup.c \
+  inflate/init_block.c \
+  inflate/compress_block.c \
+  inflate/send_tree.c \
   inflate/func_800A8D8C.c \
   inflate/func_800A8D94.c \
-  inflate/car_collision_init.c \
-  inflate/func_800A8F38.c \
-  inflate/car_collision_update.c \
-  inflate/func_800A9054.c \
-  inflate/func_800A928C.c \
-  inflate/car_crash_detect.c \
-  inflate/func_800A9710.c \
+  inflate/_tr_stored_block.c \
+  inflate/bi_reverse.c \
+  inflate/gen_codes.c \
+  inflate/gen_bitlen.c \
+  inflate/pqdownheap.c \
+  inflate/build_tree.c \
+  inflate/scan_tree.c \
   inflate/func_800A99C0.c \
-  inflate/car_crash_response.c \
-  inflate/func_800AA028.c \
-  inflate/func_800AA224.c \
+  inflate/_tr_flush_block.c \
+  inflate/_tr_tally.c \
+  inflate/longest_match.c \
   inflate/func_800AA44C.c \
-  inflate/car_reset_position.c \
-  inflate/car_spawn_at_checkpoint.c \
+  inflate/fill_window.c \
+  inflate/deflate_slow.c \
   inflate/func_800AAB34.c \
-  inflate/func_800AAB3C.c \
-  inflate/car_angular_velocity_clamp.c \
-  camera/func_800AB18C.c \
+  inflate/_tr_init.c \
+  inflate/deflate_mem.c \
+  camera/view_fog_update.c \
   physics/func_800AB528.c \
-  track/func_800AB53C.c \
-  track/func_800AB638.c \
+  track/road_box_scene_find.c \
+  track/road_tables_init.c \
   physics/engine_rpm_calc.c \
-  physics/func_800AB750.c \
+  physics/movcoll_body_set.c \
   objects/func_800AB7D0.c \
   physics/engine_torque_calc.c \
   render/func_800ABB58.c \
-  render/transmission_shift.c \
+  render/scene_node_world_pos.c \
   physics/transmission_ratio_get.c \
   objects/func_800AC660.c \
   memory/resource_slot_get.c \
   memory/slot_deactivate.c \
   race/player_state_get.c \
   render/func_800AC8D4.c \
-  track/func_800AC9BC.c \
+  track/trk_grid_descend.c \
   track/coll_quad_find.c \
-  track/vector_diff_process.c \
-  track/func_800ACBC4.c \
-  track/traction_control.c \
-  track/func_800ACFF8.c \
-  track/func_800AD090.c \
-  track/steering_sensitivity.c \
-  track/func_800AD5D0.c \
-  track/func_800AD650.c \
-  track/func_800ADCE0.c \
+  track/trk_seg_local.c \
+  track/trk_lerp3.c \
+  track/fPathInterp.c \
+  track/trk_rot12.c \
+  track/trk_rot01.c \
+  track/trk_road_tube.c \
+  track/trk_vidx_decode.c \
+  track/trk_poly_mat.c \
+  track/trk_polylist_decode.c \
   camera/func_800AED18.c \
-  audio/func_800AED20.c \
-  audio/camera_target_track.c \
+  audio/voice_entity_alloc.c \
+  audio/voice_play_3d.c \
   camera/camera_collision_check.c \
   save/func_800AF064.c \
   camera/camera_smooth_lerp.c \
   save/save_load_data.c \
-  physics/func_800AF844.c \
-  physics/func_800AF8C0.c \
-  memory/func_800AFA84.c \
+  physics/segment_midpoint_store.c \
+  physics/skid_quad_init.c \
+  memory/pool_node_remove.c \
   physics/func_800AFB28.c \
   physics/func_800AFB30.c \
-  physics/save_validate.c \
+  physics/skid_segment_update.c \
   modes/func_800AFD54.c \
-  physics/cpak_init.c \
+  physics/car_skids_update.c \
   memory/pool_linked_list_init.c \
   memory/struct_fields_init.c \
   memory/func_800B0580.c \
@@ -374,59 +374,59 @@ PP_PROD_SRCS := \
   render/func_800B08EC.c \
   render/func_800B08F4.c \
   render/func_800B08FC.c \
-  render/func_800B0A88.c \
+  render/car_trail_slot_init.c \
   audio/func_800B0F60.c \
   audio/sound_bank_load.c \
   audio/func_800B1F28.c \
-  render/func_800B1F30.c \
+  render/car_slots_draw.c \
   audio/music_tempo_set.c \
   audio/func_800B23E0.c \
-  hud/func_800B24EC.c \
+  hud/MBOX_FindTexture_Err.c \
   audio/sfx_stop.c \
-  render/func_800B27E4.c \
+  render/car_slots_clear.c \
   audio/func_800B2818.c \
   audio/func_800B2820.c \
   audio/sfx_volume_set.c \
   audio/sfx_position_3d.c \
-  objects/func_800B2BDC.c \
-  physics/func_800B2CB4.c \
+  objects/obj_task_list_init.c \
+  physics/movcoll_disable_tag.c \
   audio/listener_position_set.c \
   audio/engine_sound_update.c \
   physics/tire_sound_update.c \
   audio/func_800B3584.c \
-  hud/sound_stop.c \
-  hud/collision_sound_play.c \
-  hud/sound_control.c \
-  frontend/crowd_cheer_play.c \
-  frontend/ambient_sound_set.c \
+  hud/RemoveBlit.c \
+  hud/InitBlit.c \
+  hud/NewMultiBlit.c \
+  frontend/ui_box_move.c \
+  frontend/ui_box_create.c \
   audio/func_800B3D0C.c \
   audio/sound_update_channel.c \
   objects/object_type_byte2_get.c \
   objects/object_type_byte3_get.c \
-  frontend/object_manager_update.c \
+  frontend/text_width.c \
   frontend/func_800B41B8.c \
-  frontend/object_byte9_set.c \
+  frontend/text_spacing_set.c \
   frontend/func_800B42E8.c \
-  frontend/fcvt_wrapper.c \
+  frontend/text_sprintf.c \
   audio/func_800B45B4.c \
   audio/sound_handles_clear.c \
-  save/format_string_parse.c \
+  save/pak_block_checksum.c \
   audio/func_800B4720.c \
   audio/func_800B4728.c \
   audio/func_800B4730.c \
   audio/func_800B4AE8.c \
   audio/func_800B4AF0.c \
   audio/func_800B4AF8.c \
-  save/func_800B4B00.c \
-  save/reverb_setup.c \
-  save/func_800B4DA4.c \
-  frontend/func_800B4E68.c \
-  modes/func_800B5570.c \
+  save/profile_track_option_get.c \
+  save/profile_option_get.c \
+  save/profile_options_sync.c \
+  frontend/pause_panel_clear.c \
+  modes/set_next_game_state.c \
   audio/ambient_sounds_clear.c \
   render/func_800B55F4.c \
   render/visual_objects_update.c \
-  math/func_800B5898.c \
-  math/func_800B5940.c \
+  math/mat3_tilt_x.c \
+  math/mat3_turn_z.c \
   audio/func_800B59E8.c \
   audio/audio_distance_atten.c \
   audio/audio_doppler.c \
@@ -435,21 +435,21 @@ PP_PROD_SRCS := \
   audio/func_800B601C.c \
   audio/audio_occlusion.c \
   objects/entity_audio_update.c \
-  audio/func_800B61A8.c \
-  frontend/render_helper.c \
-  frontend/func_800B669C.c \
-  frontend/func_800B6748.c \
+  audio/sfx_play.c \
+  frontend/text_depth_set.c \
+  frontend/text_mode_set.c \
+  frontend/text_style_defaults.c \
   objects/func_800B70EC.c \
   audio/sound_pitch_diff_calc.c \
   audio/sound_pitch_diff_halved.c \
-  frontend/func_800B7360.c \
-  boot/func_800B73E4.c \
-  boot/func_800B7438.c \
+  frontend/set_text_rgba.c \
+  boot/frame_callbacks_init.c \
+  boot/frame_callback_add.c \
   frontend/func_800B7498.c \
-  frontend/dispatch_handler.c \
-  unlocks/func_800B78A4.c \
-  race/func_800B78F0.c \
-  hud/func_800B7FF8.c \
+  frontend/text_color_set.c \
+  unlocks/unl_bitcount.c \
+  race/player_coin_count.c \
+  hud/hud_icons_task.c \
   objects/particles_spawn_emitter.c \
   objects/Effects_UpdateEmitters.c \
   objects/particle_position_set.c \
@@ -457,112 +457,112 @@ PP_PROD_SRCS := \
   objects/func_800B836C.c \
   objects/func_800B8810.c \
   physics/func_800B90F8.c \
-  track/func_800B912C.c \
+  track/track_data_release.c \
   physics/physics_collision_test.c \
   track/func_800B9284.c \
   physics/func_800B930C.c \
-  track/func_800B9338.c \
-  track/func_800B98D8.c \
+  track/path_section_next.c \
+  track/road_node_walk_check.c \
   physics/physics_velocity_clamp.c \
-  track/func_800B9B64.c \
+  track/road_graph_nearest.c \
   physics/physics_friction_apply.c \
-  race/func_800B9F60.c \
-  race/audio_channel_alloc.c \
+  race/race_road_next.c \
+  race/race_road_length.c \
   track/func_800BA2B0.c \
-  track/func_800BA2B8.c \
-  track/func_800BA61C.c \
+  track/gate_route_cross_find.c \
+  track/gate_road_cross_find.c \
   audio/audio_effect_remove.c \
   audio/audio_dsp_process.c \
   modes/mode_flags_clear.c \
   memory/func_800BAF90.c \
   audio/audio_output_setup.c \
-  cars/func_800BB02C.c \
+  cars/car_model_slot_init.c \
   camera/camera_reset.c \
-  camera/func_800BB7F4.c \
+  camera/camera_list_clear.c \
   camera/camera_lerp_position.c \
   race/player_flag_clear_process.c \
-  math/func_800BC21C.c \
+  math/persp_divide_clamped.c \
   camera/camera_dolly.c \
   camera/camera_follow_target.c \
   physics/contact_impulse.c \
-  render/func_800BD080.c \
-  render/camera_smooth_follow.c \
-  render/race_setup_1.c \
+  render/tex_dl_set_image.c \
+  render/tex_dl_scroll.c \
+  render/tex_anim_update.c \
   camera/camera_shake_start.c \
-  math/func_800BDD90.c \
-  frontend/camera_shake_update.c \
+  math/vec2_normalize.c \
+  frontend/font_char_width.c \
   camera/func_800BDEB0.c \
   camera/camera_zoom_fov.c \
   camera/camera_cinematic_mode.c \
-  frontend/func_800BE4F0.c \
-  frontend/func_800BE6A4.c \
-  frontend/func_800BE744.c \
+  frontend/text_strcat.c \
+  frontend/text_strcpy.c \
+  frontend/text_char_count.c \
   audio/music_fade.c \
   audio/music_tempo_adjust.c \
-  frontend/func_800BEA30.c \
-  frontend/func_800BEA3C.c \
+  frontend/text_scale_get.c \
+  frontend/text_shadow_set.c \
   frontend/func_800BEA58.c \
   frontend/func_800BEA6C.c \
   race/race_setup_2.c \
   camera/camera_blend_between.c \
   audio/func_800BF01C.c \
-  audio/results_screen_update.c \
-  audio/results_time_display.c \
-  audio/leaderboard_update.c \
-  objects/camera_fov_control.c \
-  audio/camera_clip_planes.c \
-  objects/camera_aspect_ratio.c \
+  audio/voice_release.c \
+  audio/voice_playing_check.c \
+  audio/voice_is_playing.c \
+  objects/obj_sound_start_b.c \
+  audio/voice_position_set.c \
+  objects/obj_sound_start_a.c \
   objects/func_800BF778.c \
-  math/func_800BF780.c \
-  physics/camera_first_person.c \
-  math/func_800BFBE8.c \
+  math/mat3_mul.c \
+  physics/movcoll_rotate.c \
+  math/quat_to_mat3.c \
   frontend/select_screen_update.c \
-  math/func_800BFD8C.c \
-  physics/func_800C0294.c \
-  math/func_800C0828.c \
-  objects/camera_build_view_matrix.c \
+  math/quat_slerp.c \
+  physics/movcoll_translate.c \
+  math/mat3_transpose.c \
+  objects/anim_path_reset.c \
   camera/func_800C15FC.c \
   camera/camera_process_input.c \
-  camera/func_800C1A00.c \
-  modes/func_800C1B60.c \
-  modes/func_800C2004.c \
-  modes/func_800C220C.c \
+  camera/camera_scene_dir_get.c \
+  modes/stunt_award.c \
+  modes/stunt_detect_wheelie.c \
+  modes/stunt_detect_endo.c \
   modes/func_800C2418.c \
   modes/func_800C2420.c \
   modes/func_800C2428.c \
-  modes/func_800C2430.c \
-  modes/func_800C26C4.c \
-  modes/func_800C2944.c \
+  modes/stunt_detect_flip.c \
+  modes/stunt_detect_spin.c \
+  modes/stunt_detect_roll.c \
   race/race_stunt_frame.c \
-  modes/func_800C3578.c \
+  modes/stunt_abort.c \
   objects/func_800C360C.c \
   objects/effect_system_init.c \
-  physics/func_800C36A0.c \
+  physics/phys_contact_apply.c \
   track/func_800C4078.c \
-  math/func_800C40E8.c \
-  math/func_800C4180.c \
+  math/mat3_rot02.c \
+  math/matrix_heading.c \
   camera/camera_trigger_check.c \
   track/func_800C4C9C.c \
-  track/func_800C4CF8.c \
-  cars/func_800C54F0.c \
-  battle/effect_cleanup.c \
+  track/path_nearest_point_set.c \
+  cars/car_respawn_start.c \
+  battle/battle_kill_credit.c \
   physics/wheel_force.c \
   render/scene_cleanup_slots.c \
-  save/func_800C7200.c \
+  save/pak_entry_alloc.c \
   objects/func_800C7300.c \
   objects/object_render_cleanup.c \
-  save/draw_text.c \
-  save/draw_number.c \
-  save/func_800C77C4.c \
+  save/records_merge_player.c \
+  save/profile_records_rebuild.c \
+  save/profile_controls_default.c \
   save/func_800C7EC0.c \
   race/player_mode_set.c \
   hud/hud_speed_display.c \
-  math/func_800C8738.c \
+  math/highest_set_bit.c \
   objects/func_800C8774.c \
   objects/func_800C8784.c \
   objects/object_type7_create.c \
   objects/object_type1_create.c \
-  audio/func_800C885C.c \
+  audio/voice_buffers_free.c \
   race/player_cleanup_slots.c \
   race/func_800C9150.c \
   race/player_state_set.c \
@@ -572,10 +572,10 @@ PP_PROD_SRCS := \
   memory/resource_slot_clear.c \
   memory/resource_slots_clear_multiple.c \
   memory/speed_mode1_wrapper.c \
-  save/draw_minimap.c \
-  save/func_800C9480.c \
+  save/records_tables_clear.c \
+  save/records_reset.c \
   input/input_init_flag_get.c \
-  input/func_800C9590.c \
+  input/pad_stick_scale.c \
   input/process_inputs.c \
   modes/game_mode_handler.c \
   modes/init_state_begin.c \
@@ -583,102 +583,102 @@ PP_PROD_SRCS := \
   modes/state_change_preprocess.c \
   hud/hud_render.c \
   save/func_800CB718.c \
-  save/func_800CB748.c \
+  save/ghost_record_insert.c \
   frontend/menu_render_list.c \
-  memory/func_800CB9D0.c \
+  memory/heap_block_relocate.c \
   frontend/menu_item_select.c \
   frontend/menu_transition.c \
-  save/func_800CBF2C.c \
-  memory/sound_play_menu.c \
+  save/ghost_slot_bind.c \
+  memory/heap_alloc_top.c \
   frontend/menu_item_value_get.c \
   frontend/func_800CC848.c \
-  save/func_800CC8C8.c \
-  save/func_800CCA04.c \
-  save/func_800CCB40.c \
-  save/func_800CCCCC.c \
-  save/func_800CCEFC.c \
-  save/func_800CD058.c \
+  save/profile_view_set.c \
+  save/profile_car_set.c \
+  save/option_default_get.c \
+  save/profile_init.c \
+  save/profile_load.c \
+  save/profile_load_or_init.c \
   save/func_800CD0F4.c \
   save/func_800CD0FC.c \
   frontend/menu_confirm_dialog.c \
-  save/menu_dialog_close.c \
+  save/profile_circuit_commit.c \
   objects/object_data_allocate.c \
-  save/func_800CDA60.c \
+  save/profile_car_part_get.c \
   objects/object_byte71_set_sync.c \
-  save/menu_text_input.c \
-  save/func_800CDC3C.c \
-  save/menu_option_toggle.c \
-  save/func_800CDDE8.c \
-  save/func_800CDE38.c \
-  save/func_800CDE88.c \
-  save/func_800CDED8.c \
+  save/profile_track_set.c \
+  save/profile_track_get.c \
+  save/profile_colour_set.c \
+  save/profile_colour_get.c \
+  save/profile_view_get.c \
+  save/profile_car_get.c \
+  save/profile_mode_get.c \
   frontend/menu_save_options.c \
-  physics/menu_load_options.c \
-  physics/menu_options_screen.c \
-  physics/func_800CEC8C.c \
+  physics/ForceApart.c \
+  physics/setFBCollisionForce.c \
+  physics/PointInBody.c \
   physics/car_car_contact.c \
   math/matrix_renormalise.c \
-  physics/menu_control_settings.c \
-  race/func_800CF604.c \
-  cars/func_800CFCA8.c \
-  math/func_800CFDEC.c \
-  math/menu_vibration_test.c \
-  cars/track_select_handler.c \
+  physics/init_road.c \
+  race/race_car_tracked.c \
+  cars/blink_resurrecting_cars.c \
+  math/interpolate.c \
+  math/make_uvs_from_quat.c \
+  cars/update_resurrecting_car.c \
   math/func_800D0380.c \
   math/func_800D03AC.c \
-  math/sound_position_set.c \
-  physics/func_800D0424.c \
+  math/rotateuv.c \
+  physics/positions.c \
   physics/func_800D0808.c \
-  physics/func_800D0810.c \
-  physics/func_800D0894.c \
-  physics/track_preview_handler.c \
-  physics/func_800D09E8.c \
+  physics/init_collision.c \
+  physics/steer_constants.c \
+  physics/tire_constants.c \
+  physics/tire_desc_copy.c \
   track/func_800D0A1C.c \
-  physics/func_800D0A34.c \
-  physics/func_800D0AA0.c \
-  cars/func_800D0B14.c \
-  cars/track_info_display.c \
-  physics/func_800D1004.c \
-  cars/func_800D1248.c \
-  crash/car_select_handler.c \
-  math/func_800D14F4.c \
-  race/func_800D169C.c \
+  physics/antispin_gain_get.c \
+  physics/tire_slip_factor_get.c \
+  cars/car_mass_scale_calc.c \
+  cars/carsetup.c \
+  physics/initialize.c \
+  cars/check_if_finished_resurrecting.c \
+  crash/crash_wreck_timer.c \
+  math/make_quat_from_uvs.c \
+  race/race_route_progress.c \
   physics/func_800D18C8.c \
   physics/func_800D18D0.c \
-  memory/func_800D18D8.c \
-  race/func_800D1AB0.c \
-  race/func_800D2054.c \
-  hud/func_800D2128.c \
-  race/func_800D2458.c \
+  memory/event_alloc.c \
+  race/race_rank_update.c \
+  race/race_lap_time_record.c \
+  hud/time_to_digits.c \
+  race/race_split_time.c \
   race/race_passed_checkpoint.c \
-  track/lap_count_select.c \
-  track/difficulty_select.c \
-  track/func_800D2C10.c \
+  track/path_pos_advance.c \
+  track/path_dist_to_section.c \
+  track/path_nearest_point.c \
   track/func_800D2CD4.c \
-  track/split_time_display.c \
-  track/time_of_day_select.c \
-  track/minimap_render.c \
-  race/func_800D2FA8.c \
-  race/func_800D3430.c \
+  track/path_pos_retreat.c \
+  track/path_walk_next.c \
+  track/path_walk_prev.c \
+  race/race_branch_map.c \
+  race/race_branch_remap.c \
   race/func_800D3B20.c \
-  race/func_800D4D84.c \
-  physics/func_800D4DFC.c \
-  physics/battle_mode_setup.c \
+  race/race_car_snapshot.c \
+  physics/car_reckon_snapshot.c \
+  physics/game_reckon_all.c \
   race/players_race_update.c \
   race/func_800D50E4.c \
   input/func_800D52C4.c \
   objects/object_activate.c \
   audio/func_800D536C.c \
-  audio/func_800D5374.c \
-  audio/player_conditional_call.c \
+  audio/snd_listeners_free.c \
+  audio/snd_layer_state_init.c \
   race/player_conditional_check.c \
-  audio/func_800D5524.c \
+  audio/car_sounds_stop.c \
   race/players_frame_update.c \
-  audio/func_800D5828.c \
+  audio/car_sound_reset.c \
   race/player_state_clear.c \
   save/func_800D58C4.c \
-  audio/high_scores_display.c \
-  race/func_800D60AC.c \
+  audio/snd_start_cmd.c \
+  race/race_go_start.c \
   physics/physics_init_mode0.c \
   physics/physics_init_mode1.c \
   physics/func_800D6348.c \
@@ -695,13 +695,13 @@ PP_PROD_SRCS := \
   frontend/func_800DABD4.c \
   frontend/continue_prompt.c \
   objects/object_type7_create_alt.c \
-  track/func_800DC080.c \
-  save/func_800DC120.c \
-  save/func_800DC1AC.c \
+  track/path_point_prev.c \
+  save/code_bits_checksum.c \
+  save/code_bits_write.c \
   modes/championship_standings.c \
   modes/tournament_trophy_award.c \
-  save/func_800DC57C.c \
-  save/func_800DC628.c \
+  save/code_bits_read.c \
+  save/code_bits_begin.c \
   audio/sound_handles_array_clear.c \
   modes/tournament_unlock_check.c \
   frontend/func_800DC994.c \
@@ -716,39 +716,39 @@ PP_PROD_SRCS := \
   frontend/func_800DD44C.c \
   frontend/func_800DD454.c \
   frontend/func_800DD45C.c \
-  input/func_800DDEA4.c \
-  input/func_800DDF28.c \
+  input/in_stick_dpad_get.c \
+  input/in_any_enable_get.c \
   render/display_settings.c \
   frontend/func_800DE454.c \
   ai/func_800DE858.c \
-  ai/func_800DE860.c \
+  ai/set_catchup.c \
   frontend/main_menu_input.c \
   frontend/main_menu_render.c \
   frontend/func_800DEF60.c \
   audio/func_800E0048.c \
-  physics/func_800E0B20.c \
-  physics/func_800E114C.c \
-  physics/func_800E1500.c \
-  physics/func_800E1540.c \
-  physics/func_800E15A0.c \
-  physics/func_800E1AA0.c \
-  physics/func_800E1C30.c \
-  physics/func_800E1F80.c \
-  physics/func_800E23A4.c \
+  physics/crash_detect.c \
+  physics/velocities.c \
+  physics/calcaa.c \
+  physics/accelerations.c \
+  physics/torques.c \
+  physics/antispin.c \
+  physics/forces2.c \
+  physics/surface_push_apply.c \
+  physics/forces1.c \
   modes/replay_update_dual.c \
   physics/car_physics_pipeline.c \
-  physics/func_800E2AC4.c \
-  physics/func_800E2C70.c \
+  physics/whatslips.c \
+  physics/transmission.c \
   physics/func_800E2CC0.c \
-  physics/func_800E2D18.c \
-  physics/func_800E2F00.c \
-  physics/func_800E30AC.c \
-  physics/func_800E30F4.c \
-  physics/func_800E313C.c \
-  physics/func_800E31D4.c \
-  physics/func_800E32CC.c \
-  physics/func_800E3430.c \
-  physics/func_800E3724.c \
+  physics/enginetorque.c \
+  physics/engine.c \
+  physics/downshift.c \
+  physics/upshift.c \
+  physics/find_best_gear.c \
+  physics/autoshift.c \
+  physics/drivetrain.c \
+  physics/controls.c \
+  physics/sym.c \
   physics/func_800E397C.c \
   physics/func_800E3984.c \
   physics/func_800E42E8.c \
@@ -757,111 +757,111 @@ PP_PROD_SRCS := \
   physics/func_800E4B50.c \
   race/func_800E5434.c \
   physics/func_800E5C94.c \
-  physics/func_800E5C9C.c \
-  save/func_800E5D64.c \
+  physics/car_auto_clutch.c \
+  save/ghost_frame.c \
   input/func_800E6274.c \
-  input/func_800E627C.c \
-  input/func_800E6460.c \
-  input/func_800E681C.c \
+  input/car_steer_input.c \
+  input/car_pedal_input.c \
+  input/car_controls.c \
   input/func_800E6AE8.c \
   input/func_800E6AF0.c \
   input/func_800E7030.c \
-  input/func_800E7710.c \
+  input/pad_init.c \
   objects/object_counter_decrement.c \
   objects/object_counter_increment.c \
   memory/func_800E79F0.c \
   memory/func_800E79F8.c \
-  memory/func_800E7B44.c \
+  memory/heap_init.c \
   audio/func_800E7C2C.c \
   audio/func_800E7D04.c \
-  memory/func_800E7D0C.c \
-  race/func_800E7DD0.c \
+  memory/heap_system_init.c \
+  race/race_all_finished_check.c \
   render/func_800E8CB0.c \
-  render/func_800E8CB8.c \
-  camera/func_800E8D50.c \
-  camera/func_800E8F10.c \
-  camera/func_800E9234.c \
-  camera/func_800E92C8.c \
-  camera/func_800E95DC.c \
-  camera/func_800E9C70.c \
-  camera/func_800E9E2C.c \
-  camera/func_800EA108.c \
-  camera/func_800EA2DC.c \
-  camera/func_800EA3F4.c \
-  camera/func_800EAFDC.c \
+  render/car_matrix_frame_scale.c \
+  camera/cam_view_follow.c \
+  camera/cam_path_follow.c \
+  camera/init_view3.c \
+  camera/update_rear_camera.c \
+  camera/steady_move_cam.c \
+  camera/fix_camera_in_space.c \
+  camera/circle_camera_around_car.c \
+  camera/DeathCam.c \
+  camera/UpdateCarObj.c \
+  camera/View3Cam.c \
+  camera/view1_suscomp_offset.c \
   race/race_frame_players.c \
-  race/func_800EC270.c \
+  race/race_record_init.c \
   race/race_init_port.c \
-  race/func_800EC914.c \
+  race/munge_gLink_data.c \
   track/world_bounds_check.c \
   race/race_distance_update.c \
-  render/func_800ED66C.c \
+  render/screen_fade_set.c \
   modes/mode_byte_set.c \
   modes/mode_byte2_set.c \
-  frontend/func_800EE7AC.c \
+  frontend/exit_game_hook.c \
   frontend/func_800EE7B4.c \
   frontend/sync_init_conditional.c \
   objects/effect_spawn.c \
   physics/collision_check_thunk.c \
   track/func_800EE8AC.c \
-  hud/func_800EF5B0.c \
-  hud/func_800EF62C.c \
-  frontend/func_800F0674.c \
-  frontend/func_800F084C.c \
-  frontend/func_800F1114.c \
+  hud/RenameBlit.c \
+  hud/AnimateTach.c \
+  frontend/checkword.c \
+  frontend/FilterBadChars.c \
+  frontend/results_boxes_free.c \
   save/func_800F1928.c \
-  frontend/func_800F1D04.c \
+  frontend/name_table_find_or_add.c \
   unlocks/func_800F2710.c \
-  unlocks/func_800F2718.c \
-  frontend/func_800F2888.c \
+  unlocks/unlocks_msg_update.c \
+  frontend/name_entry_init.c \
   modes/net_state_validate.c \
   modes/func_800F34D0.c \
   modes/net_session_update.c \
-  save/func_800F42C8.c \
-  save/func_800F43B8.c \
+  save/circuit_code_build.c \
+  save/circuit_stats_add.c \
   render/graphics_chunk_b.c \
   audio/audio_update_a.c \
-  race/func_800F56E0.c \
+  race/race_stats_commit.c \
   track/track_lighting_setup.c \
   audio/func_800F68A4.c \
-  render/func_800F6928.c \
+  render/screen_dim_curve_set.c \
   objects/UpdateActiveObjects.c \
   audio/audio_update_b.c \
-  render/func_800F7448.c \
-  unlocks/func_800F7564.c \
-  unlocks/func_800F75B0.c \
-  unlocks/func_800F75D0.c \
-  unlocks/func_800F75EC.c \
-  unlocks/func_800F7604.c \
-  unlocks/func_800F7620.c \
-  unlocks/func_800F7644.c \
-  save/func_800F769C.c \
-  track/func_800F7A98.c \
+  render/gfx_fill_screen.c \
+  unlocks/unl_any_circuit.c \
+  unlocks/unl_frame_unlocked.c \
+  unlocks/unl_tire_unlocked.c \
+  unlocks/unl_trans_unlocked.c \
+  unlocks/unl_engine_unlocked.c \
+  unlocks/unl_car_unlocked.c \
+  unlocks/unl_any_track.c \
+  save/stats_totals_accumulate.c \
+  track/track_coin_collected.c \
   math/linear_interp.c \
-  battle/func_800F7E30.c \
+  battle/battle_score_add.c \
   audio/audio_update_c.c \
-  race/func_800F7EB0.c \
-  frontend/func_800F84B0.c \
+  race/race_lap_state_reset.c \
+  frontend/results_menu_row_enabled.c \
   audio/func_800F874C.c \
   race/func_800F8B68.c \
   camera/camera_race_setup.c \
   camera/func_800F8E90.c \
-  race/func_800F8EC8.c \
-  math/func_800F92C8.c \
+  race/race_check_checkpoints.c \
+  math/map_range_clamped.c \
   objects/func_800F9398.c \
   race/race_drone_catchup.c \
-  camera/func_800FAD50.c \
-  camera/render_post_process.c \
+  camera/init_steady_move_cam.c \
+  camera/init_view.c \
   camera/func_800FAEE4.c \
   camera/func_800FAF50.c \
   boot/vsync_wait.c \
   modes/game_state_check_handler.c \
   race/func_800FBE20.c \
   race/func_800FBE28.c \
-  race/func_800FBE30.c \
-  race/func_800FBE60.c \
-  race/func_800FBED8.c \
-  race/func_800FBF2C.c \
+  race/countdown_player_noop.c \
+  race/race_go_reset.c \
+  race/race_time_limit.c \
+  race/race_countdown_generated.c \
   frontend/func_800FC9F8.c \
   frontend/func_800FCDF0.c \
   frontend/func_800FD00C.c \
@@ -870,11 +870,11 @@ PP_PROD_SRCS := \
   input/input_aux_handler.c \
   frontend/func_800FD41C.c \
   math/func_800FD724.c \
-  math/func_800FD754.c \
+  math/mat3_scale_rows.c \
   math/random_seed_init.c \
-  physics/random_int.c \
-  physics/random_float.c \
-  race/func_800FDF88.c \
+  physics/car_push_apply.c \
+  physics/car_object_collide.c \
+  race/race_record_begin.c \
   race/stat_race_end.c \
   race/game_timer_reset.c \
   race/stat_race_update.c \
@@ -885,37 +885,37 @@ PP_PROD_SRCS := \
   race/game_timer_pause.c \
   race/game_timer_resume.c \
   race/stat_lap_complete.c \
-  audio/stat_lap_split.c \
+  audio/car_sfx_play_at.c \
   memory/resource_type_select_simple.c \
   hud/func_800FEC9C.c \
-  boot/func_80100D24.c \
+  boot/callback_return_true.c \
   boot/callback_init.c \
-  frontend/func_80105B74.c \
-  hud/func_80105DA8.c \
-  hud/func_80106D94.c \
+  frontend/results_order_build.c \
+  hud/hud_crossbones_anim.c \
+  hud/hud_odometer_anim.c \
   race/func_80107AEC.c \
-  hud/func_80108DA8.c \
-  hud/func_80109468.c \
-  hud/func_80109A60.c \
+  hud/AnimateRadar.c \
+  hud/AnimateTrackMap.c \
+  hud/AnimateDot.c \
   boot/func_8010B520.c \
   boot/struct_callback_init.c \
   boot/state_update_global.c \
-  objects/func_8010C02C.c \
-  camera/func_8010C2E4.c \
-  objects/func_8010C448.c \
-  objects/func_8010C588.c \
+  objects/object_box_car_collide.c \
+  camera/camera_scene_trigger_update.c \
+  objects/OverlapTarget.c \
+  objects/target_overlap_low.c \
   physics/steering_apply.c \
-  objects/func_8010C7CC.c \
-  battle/func_8010C7F4.c \
+  objects/target_overlap_none.c \
+  battle/battle_mine_trigger.c \
   objects/func_8010D85C.c \
-  objects/func_8010D9CC.c \
+  objects/target_knockdown_start.c \
   objects/func_8010DAF8.c \
   objects/func_8010DBB8.c \
   objects/func_8010DF90.c \
-  objects/func_8010E0FC.c \
-  objects/func_8010E4E4.c \
+  objects/coin_object_update.c \
+  objects/debris_object_update.c \
   objects/func_8010E694.c \
-  objects/func_8010E72C.c \
+  objects/target_visual_start.c \
   objects/func_8010E828.c \
   frontend/sync_acquire_menu.c \
   memory/func_8010FC60.c \
@@ -923,77 +923,77 @@ PP_PROD_SRCS := \
   memory/resource_alloc_init.c \
   render/synced_model_render.c \
   memory/struct_init_and_call.c \
-  memory/func_8010FD60.c \
+  memory/rom_addr_to_pi.c \
   render/pointer_offset_wrapper.c \
   math/sign_extend_call.c \
   libc/pointer_compare_thunk.c \
   save/save_slot_valid.c \
-  audio/dma_wait_complete.c \
-  render/func_800BDA24.c \
-  memory/car_stats_display.c \
+  audio/audio_thread_main.c \
+  render/tex_dl_image_get.c \
+  memory/event_post.c \
   input/func_800D52CC.c \
-  render/func_8008AD6C.c \
+  render/dl_tri_winding_flip.c \
   objects/entity_process_main.c \
-  objects/func_80090308.c \
-  memory/func_80096CA8.c \
-  memory/func_80097164.c \
-  audio/func_800979A0.c \
-  audio/func_800988D8.c \
-  audio/func_80098FB8.c \
-  render/func_8009F058.c \
-  save/slot_state_lookup.c \
-  save/func_800A3640.c \
-  camera/arb_rate_set.c \
-  camera/func_800A5A40.c \
-  hud/func_800A79F4.c \
+  objects/car_explosion_spawn.c \
+  memory/res_slot_fixup.c \
+  memory/res_load.c \
+  audio/music_start.c \
+  audio/sound_emitter_schedule.c \
+  audio/sound_frame_update.c \
+  render/render_view.c \
+  save/pak_note_mark_dirty.c \
+  save/pak_notes_close_all.c \
+  camera/view_setup.c \
+  camera/viewport_fullscreen_set.c \
+  hud/ZOID_AddBlit.c \
   memory/fp_call_wrapper.c \
-  frontend/func_800B4FB0.c \
-  render/func_800B5688.c \
-  frontend/state_utility.c \
-  track/func_800B9740.c \
+  frontend/pause_panel_setup.c \
+  render/video_options_exit.c \
+  frontend/text_draw.c \
+  track/track_bounds_compute.c \
   objects/entity_iterate.c \
-  save/func_800C813C.c \
-  audio/func_800C8918.c \
-  save/func_800CC50C.c \
-  physics/func_800D11BC.c \
-  race/func_800D5A04.c \
-  audio/func_800D6160.c \
-  audio/func_800D63EC.c \
-  audio/func_800D6530.c \
-  audio/func_800D6914.c \
-  audio/func_800D7634.c \
-  frontend/func_800DA0BC.c \
-  frontend/func_800DB1E0.c \
+  save/pak_note_scan.c \
+  audio/voice_manager_shutdown.c \
+  save/pak_ghost_compress.c \
+  physics/syminit.c \
+  race/race_teardown.c \
+  audio/music_start_selected.c \
+  audio/snd_listener_add.c \
+  audio/snd_listeners_init.c \
+  audio/audio_options_anim.c \
+  audio/audio_options_input.c \
+  frontend/options_menu_leave.c \
+  frontend/options_menu_input.c \
   race/RaceStateMachine_Update.c \
-  frontend/func_800DE45C.c \
-  physics/func_800E7FA0.c \
-  cars/func_800E847C.c \
-  camera/func_800EB028.c \
-  camera/func_800EB90C.c \
+  frontend/options_defaults_init.c \
+  physics/wheel_surface_flags_update.c \
+  cars/update_game_data.c \
+  camera/setcamview.c \
+  camera/CheckCameraView.c \
   track/world_trigger_check.c \
   track/world_trigger_activate.c \
   boot/game_late_init.c \
-  hud/func_800EF288.c \
-  frontend/func_800F0914.c \
-  save/func_800F0F44.c \
-  frontend/func_800F1210.c \
-  save/func_800F1930.c \
-  frontend/func_800F207C.c \
-  save/func_800F45F8.c \
-  frontend/func_800F87A0.c \
+  hud/AnimateShifter.c \
+  frontend/results_standings_text.c \
+  save/ghost_record_match.c \
+  frontend/results_screen_mode_set.c \
+  save/ghost_save_update.c \
+  frontend/GetHighScoreName.c \
+  save/circuit_code_pack.c \
+  frontend/results_menu_input.c \
   camera/init_state_continue.c \
-  frontend/debug_stats.c \
+  frontend/attract_demo_race.c \
   frontend/game_results_update.c \
   frontend/game_results_exit.c \
-  frontend/func_80100564.c \
-  hud/func_80106874.c \
-  hud/func_80106B3C.c \
-  hud/func_80108F40.c \
-  frontend/func_8010A53C.c \
-  frontend/func_8010A7A4.c \
+  frontend/results_player_panel_anim.c \
+  hud/hud_rumble_insert_prompt.c \
+  hud/hud_player_name_anim.c \
+  hud/AnimateTraffic.c \
+  frontend/attract_text_draw.c \
+  frontend/options_row_draw.c \
   hud/func_8010B9C8.c \
   audio/audio_buffer_manage.c \
-  save/audio_bus_mix.c \
+  save/profile_option_set.c \
   audio/audio_bus_route.c \
   audio/audio_channel_priority.c \
   audio/audio_channel_setup.c \
@@ -1001,7 +1001,7 @@ PP_PROD_SRCS := \
   audio/audio_effect_apply.c \
   audio/audio_effect_setup.c \
   audio/audio_frame_update.c \
-  cars/audio_interrupt_handler.c \
+  cars/car_slots_shuffle_load.c \
   audio/audio_mixer_main.c \
   audio/audio_priority_find.c \
   audio/audio_state_save.c \
@@ -1010,331 +1010,331 @@ PP_PROD_SRCS := \
   audio/musyx/func_800105C4.c \
   audio/musyx/func_8001061C.c \
   audio/musyx/func_80010714.c \
-  audio/musyx/func_800107E0.c \
-  audio/musyx/func_80010840.c \
-  audio/musyx/func_800108E0.c \
-  audio/musyx/func_800109C0.c \
+  audio/musyx/snd_init_engine.c \
+  audio/musyx/sndInit.c \
+  audio/musyx/snd_reinit.c \
+  audio/musyx/sndQuit.c \
   audio/musyx/func_80010A00.c \
   audio/musyx/func_80010A14.c \
-  audio/musyx/func_80010A40.c \
-  audio/musyx/func_80010C68.c \
-  audio/musyx/func_80010D3C.c \
-  audio/musyx/func_80010DD8.c \
+  audio/musyx/hw_ai_thread.c \
+  audio/musyx/hw_ai_init.c \
+  audio/musyx/hw_ai_set_frequency.c \
+  audio/musyx/hw_delay_alloc.c \
   audio/musyx/func_80010E80.c \
-  audio/musyx/func_80011074.c \
-  audio/musyx/func_800110C4.c \
-  audio/musyx/func_80011104.c \
-  audio/musyx/func_8001144C.c \
-  audio/musyx/func_800114C0.c \
-  audio/musyx/func_80011848.c \
-  audio/musyx/func_80011894.c \
-  audio/musyx/func_800118C0.c \
-  audio/musyx/func_80011910.c \
-  audio/musyx/func_800119E0.c \
-  audio/musyx/func_80011A10.c \
-  audio/musyx/func_80011A3C.c \
-  audio/musyx/func_80011A64.c \
-  audio/musyx/func_80011C1C.c \
-  audio/musyx/func_80011C84.c \
-  audio/musyx/func_80011CD8.c \
-  audio/musyx/func_80011D24.c \
-  audio/musyx/func_80011D74.c \
-  audio/musyx/func_80011F60.c \
-  audio/musyx/func_800121BC.c \
-  audio/musyx/func_80012200.c \
-  audio/musyx/func_800123A8.c \
-  audio/musyx/func_8001261C.c \
-  audio/musyx/func_80012660.c \
-  audio/musyx/func_80013964.c \
-  audio/musyx/func_800139D4.c \
-  audio/musyx/func_80013C84.c \
-  audio/musyx/func_80013D70.c \
-  audio/musyx/func_80013DEC.c \
-  audio/musyx/func_800140F8.c \
-  audio/musyx/func_80014140.c \
-  audio/musyx/func_80014198.c \
-  audio/musyx/func_80014374.c \
-  audio/musyx/func_800143C0.c \
-  audio/musyx/func_80014434.c \
-  audio/musyx/func_800144F0.c \
-  audio/musyx/func_80014550.c \
-  audio/musyx/func_80014594.c \
-  audio/musyx/func_800145DC.c \
-  audio/musyx/func_80014624.c \
-  audio/musyx/func_8001467C.c \
-  audio/musyx/func_800146AC.c \
-  audio/musyx/func_800146B4.c \
-  audio/musyx/func_8001489C.c \
-  audio/musyx/func_800148F8.c \
-  audio/musyx/func_800149BC.c \
-  audio/musyx/func_800149DC.c \
-  audio/musyx/func_80014A0C.c \
-  audio/musyx/func_80014A74.c \
-  audio/musyx/func_80014AF0.c \
-  audio/musyx/func_80014B3C.c \
-  audio/musyx/func_80014C18.c \
-  audio/musyx/func_80014C40.c \
-  audio/musyx/func_80014C60.c \
-  audio/musyx/func_80014CAC.c \
-  audio/musyx/func_80014D1C.c \
-  audio/musyx/func_80014D30.c \
+  audio/musyx/hw_delay_release.c \
+  audio/musyx/hw_delay_exit.c \
+  audio/musyx/hw_voices_alloc.c \
+  audio/musyx/hw_voices_free.c \
+  audio/musyx/hw_dma_init.c \
+  audio/musyx/hw_dma_exit.c \
+  audio/musyx/hw_dma_list_reset.c \
+  audio/musyx/hw_task_wait.c \
+  audio/musyx/hw_task_submit.c \
+  audio/musyx/hw_task_submit_frame.c \
+  audio/musyx/hw_env_attack.c \
+  audio/musyx/hw_env_release.c \
+  audio/musyx/hw_env_update.c \
+  audio/musyx/hw_voice_reset.c \
+  audio/musyx/hw_voice_activate.c \
+  audio/musyx/hw_dma_wait.c \
+  audio/musyx/hw_dma_list_start.c \
+  audio/musyx/hw_voice_advance.c \
+  audio/musyx/hw_codebook_cache_init.c \
+  audio/musyx/hw_codebook_cache_free.c \
+  audio/musyx/hw_codebook_cache_age.c \
+  audio/musyx/hw_sample_cache_init.c \
+  audio/musyx/hw_sample_cache_free.c \
+  audio/musyx/hw_sample_cache_take_line.c \
+  audio/musyx/hw_frame_begin.c \
+  audio/musyx/hw_subframe_build.c \
+  audio/musyx/hw_voice_positions_latch.c \
+  audio/musyx/hw_subframe_process.c \
+  audio/musyx/snd_audio_frame.c \
+  audio/musyx/hw_frame_callback_install.c \
+  audio/musyx/hw_frame_callback_remove.c \
+  audio/musyx/hw_init_common.c \
+  audio/musyx/hw_flags_to_mode.c \
+  audio/musyx/hwInit.c \
+  audio/musyx/hw_reinit.c \
+  audio/musyx/hwExit.c \
+  audio/musyx/hw_lock_init.c \
+  audio/musyx/hwDisableIrq.c \
+  audio/musyx/hwEnableIrq.c \
+  audio/musyx/hwIRQEnterCritical.c \
+  audio/musyx/hwIsActive.c \
+  audio/musyx/hwGlobalActivity.c \
+  audio/musyx/hwInitSamplePlayback.c \
+  audio/musyx/hw_voice_quick_release.c \
+  audio/musyx/hwSetADSR.c \
+  audio/musyx/hwStart.c \
+  audio/musyx/hw_voice_hold_clear.c \
+  audio/musyx/hwSetPitch.c \
+  audio/musyx/hwSetVolume.c \
+  audio/musyx/hwBreak.c \
+  audio/musyx/hwKeyOff.c \
+  audio/musyx/hwGetPos.c \
+  audio/musyx/hwFlushStream.c \
+  audio/musyx/hw_stream_loop_pad.c \
+  audio/musyx/hwTransAddr.c \
+  audio/musyx/hw_ai_halt.c \
+  audio/musyx/hwFrq2Pitch.c \
   audio/musyx/func_80014E00.c \
-  audio/musyx/func_80014E10.c \
-  audio/musyx/func_80014E1C.c \
-  audio/musyx/func_80014E64.c \
-  audio/musyx/func_80014E90.c \
-  audio/musyx/func_80014EBC.c \
-  audio/musyx/func_80014EE8.c \
-  audio/musyx/func_80014F14.c \
-  audio/musyx/func_80014F80.c \
-  audio/musyx/func_80014FEC.c \
-  audio/musyx/func_80015058.c \
-  audio/musyx/func_800150C8.c \
-  audio/musyx/func_80015120.c \
-  audio/musyx/func_80015178.c \
-  audio/musyx/func_800151D0.c \
-  audio/musyx/func_80015228.c \
-  audio/musyx/func_800152A8.c \
-  audio/musyx/func_80015318.c \
-  audio/musyx/func_80015348.c \
-  audio/musyx/func_8001536C.c \
-  audio/musyx/func_800154A4.c \
-  audio/musyx/func_8001558C.c \
-  audio/musyx/func_800156E8.c \
-  audio/musyx/func_80015720.c \
-  audio/musyx/func_800158D8.c \
-  audio/musyx/func_80015A0C.c \
-  audio/musyx/func_80015C0C.c \
-  audio/musyx/func_80015D68.c \
-  audio/musyx/func_80015F28.c \
-  audio/musyx/func_8001605C.c \
-  audio/musyx/func_800161A0.c \
-  audio/musyx/func_800162AC.c \
-  audio/musyx/func_800163A8.c \
-  audio/musyx/func_800164D0.c \
-  audio/musyx/func_8001661C.c \
-  audio/musyx/func_8001671C.c \
-  audio/musyx/func_80016998.c \
-  audio/musyx/func_80016BF8.c \
-  audio/musyx/func_80016C20.c \
-  audio/musyx/func_80016CE0.c \
-  audio/musyx/func_80016CF0.c \
-  audio/musyx/func_80016E40.c \
-  audio/musyx/func_80016E68.c \
-  audio/musyx/func_80016EE0.c \
-  audio/musyx/func_80016F58.c \
-  audio/musyx/func_80016F80.c \
-  audio/musyx/func_80017018.c \
-  audio/musyx/func_80017040.c \
-  audio/musyx/func_80017108.c \
-  audio/musyx/func_800171C0.c \
-  audio/musyx/func_8001729C.c \
-  audio/musyx/func_8001734C.c \
-  audio/musyx/func_800173B4.c \
-  audio/musyx/func_80017410.c \
-  audio/musyx/func_80017470.c \
-  audio/musyx/func_800174D0.c \
-  audio/musyx/func_80017540.c \
-  audio/musyx/func_800175A8.c \
-  audio/musyx/func_800175B4.c \
-  audio/musyx/func_80017644.c \
-  audio/musyx/func_80017720.c \
-  audio/musyx/func_800177EC.c \
-  audio/musyx/func_80017824.c \
-  audio/musyx/func_8001785C.c \
-  audio/musyx/func_800178B0.c \
-  audio/musyx/func_80017D38.c \
-  audio/musyx/func_800180A0.c \
-  audio/musyx/func_80018184.c \
-  audio/musyx/func_8001824C.c \
-  audio/musyx/func_80018448.c \
-  audio/musyx/func_80018634.c \
-  audio/musyx/func_8001897C.c \
-  audio/musyx/func_80018A30.c \
-  audio/musyx/func_80018AEC.c \
-  audio/musyx/func_80018B3C.c \
-  audio/musyx/func_80018C2C.c \
-  audio/musyx/func_80018D40.c \
-  audio/musyx/func_80018E2C.c \
-  audio/musyx/func_80018E6C.c \
-  audio/musyx/func_80018F20.c \
-  audio/musyx/func_80018FA4.c \
-  audio/musyx/func_80018FEC.c \
-  audio/musyx/func_8001906C.c \
-  audio/musyx/func_800190AC.c \
-  audio/musyx/func_80019144.c \
-  audio/musyx/func_80019194.c \
-  audio/musyx/func_80019370.c \
-  audio/musyx/func_80019490.c \
-  audio/musyx/func_800198C8.c \
-  audio/musyx/func_800199F4.c \
-  audio/musyx/func_80019A60.c \
-  audio/musyx/func_80019AA8.c \
-  audio/musyx/func_80019AD4.c \
-  audio/musyx/func_80019BE4.c \
-  audio/musyx/func_80019C8C.c \
-  audio/musyx/func_80019ED0.c \
-  audio/musyx/func_80019F48.c \
-  audio/musyx/func_8001A270.c \
-  audio/musyx/func_8001A5D8.c \
-  audio/musyx/func_8001B154.c \
-  audio/musyx/func_8001B1D0.c \
-  audio/musyx/func_8001B29C.c \
-  audio/musyx/func_8001B3A0.c \
-  audio/musyx/func_8001B4A4.c \
+  audio/musyx/dataInitStack.c \
+  audio/musyx/snd_pool_find.c \
+  audio/musyx/snd_pool_find_macro.c \
+  audio/musyx/snd_pool_find_curve.c \
+  audio/musyx/snd_pool_find_keymap.c \
+  audio/musyx/snd_pool_find_layer.c \
+  audio/musyx/snd_group_insert_macros.c \
+  audio/musyx/snd_group_insert_curves.c \
+  audio/musyx/snd_group_insert_keymaps.c \
+  audio/musyx/snd_group_insert_layers.c \
+  audio/musyx/snd_group_remove_macros.c \
+  audio/musyx/snd_group_remove_curves.c \
+  audio/musyx/snd_group_remove_keymaps.c \
+  audio/musyx/snd_group_remove_layers.c \
+  audio/musyx/snd_group_insert_sdir.c \
+  audio/musyx/snd_group_remove_sdir.c \
+  audio/musyx/snd_group_insert_fx.c \
+  audio/musyx/snd_group_remove_fx.c \
+  audio/musyx/sndPushGroup.c \
+  audio/musyx/sndPopGroup.c \
+  audio/musyx/seqPlaySong.c \
+  audio/musyx/sndSeqPlayEx.c \
+  audio/musyx/dataInsertKeymap.c \
+  audio/musyx/dataRemoveKeymap.c \
+  audio/musyx/dataInsertLayer.c \
+  audio/musyx/dataRemoveLayer.c \
+  audio/musyx/dataInsertCurve.c \
+  audio/musyx/dataRemoveCurve.c \
+  audio/musyx/dataInsertSDir.c \
+  audio/musyx/dataRemoveSDir.c \
+  audio/musyx/dataAddSampleReference.c \
+  audio/musyx/dataRemoveSampleReference.c \
+  audio/musyx/dataInsertFX.c \
+  audio/musyx/dataRemoveFX.c \
+  audio/musyx/dataInsertMacro.c \
+  audio/musyx/dataRemoveMacro.c \
+  audio/musyx/snd_macro_id_compare.c \
+  audio/musyx/dataGetMacro.c \
+  audio/musyx/data_sdir_compare.c \
+  audio/musyx/dataGetSample.c \
+  audio/musyx/data_entry_compare.c \
+  audio/musyx/dataGetCurve.c \
+  audio/musyx/dataGetKeymap.c \
+  audio/musyx/data_layer_compare.c \
+  audio/musyx/dataGetLayer.c \
+  audio/musyx/data_fx_compare.c \
+  audio/musyx/dataGetFX.c \
+  audio/musyx/dataInit.c \
+  audio/musyx/seq_note_pool_init.c \
+  audio/musyx/seq_notes_release.c \
+  audio/musyx/seq_notes_kill.c \
+  audio/musyx/seq_note_alloc.c \
+  audio/musyx/seq_note_free.c \
+  audio/musyx/seq_keyoff_note_free.c \
+  audio/musyx/seq_note_to_keyoff.c \
+  audio/musyx/seq_keyoff_notes_reap.c \
+  audio/musyx/seq_id_counter_reset.c \
+  audio/musyx/seq_public_id_new.c \
+  audio/musyx/seqGetPrivateId.c \
+  audio/musyx/seq_program_change.c \
+  audio/musyx/seq_channel_ctrl130_set.c \
+  audio/musyx/seq_channel_volume_set.c \
+  audio/musyx/seq_program_map_build.c \
+  audio/musyx/seqStartPlay.c \
+  audio/musyx/seq_track_events_handle.c \
+  audio/musyx/seq_track_time_advance.c \
+  audio/musyx/seq_note_keyoffs_handle.c \
+  audio/musyx/seq_pitchbend_stream_handle.c \
+  audio/musyx/seq_modwheel_stream_handle.c \
+  audio/musyx/seq_pattern_list_handle.c \
+  audio/musyx/seq_tick_rate_update.c \
+  audio/musyx/seq_tempo_track_handle.c \
+  audio/musyx/seq_master_time_advance.c \
+  audio/musyx/seq_tempo_track_restart.c \
+  audio/musyx/seqPause.c \
+  audio/musyx/seqStop.c \
+  audio/musyx/sndSeqStop.c \
+  audio/musyx/seqKillAllInstances.c \
+  audio/musyx/seqSpeed.c \
+  audio/musyx/sndSeqSpeed.c \
+  audio/musyx/seqContinue.c \
+  audio/musyx/sndSeqContinue.c \
+  audio/musyx/seqMute.c \
+  audio/musyx/sndSeqMute.c \
+  audio/musyx/seqVolume.c \
+  audio/musyx/sndSeqVolume.c \
+  audio/musyx/seqCrossFade.c \
+  audio/musyx/seqHandle.c \
+  audio/musyx/seqInit.c \
+  audio/musyx/synthSetBpm.c \
+  audio/musyx/synthGetTicksPerSecond.c \
+  audio/musyx/synth_portamento_apply.c \
+  audio/musyx/synthInitPortamento.c \
+  audio/musyx/synth_legato_retrigger.c \
+  audio/musyx/synth_legato_try.c \
+  audio/musyx/synth_layer_start.c \
+  audio/musyx/synthStartSound.c \
+  audio/musyx/synth_key_to_pitch.c \
+  audio/musyx/synth_update.c \
+  audio/musyx/synthFXStart.c \
+  audio/musyx/synth_fx_set_pan.c \
+  audio/musyx/synth_fx_set_span.c \
+  audio/musyx/synth_fx_set_doppler.c \
   audio/musyx/func_8001B5F4.c \
-  audio/musyx/func_8001B744.c \
-  audio/musyx/func_8001B7C0.c \
-  audio/musyx/func_8001B8C4.c \
-  audio/musyx/func_8001B9F8.c \
-  audio/musyx/func_8001BDB8.c \
+  audio/musyx/synth_fx_ctrls_copy.c \
+  audio/musyx/synth_fx_set_volume.c \
+  audio/musyx/synthSendKeyOff.c \
+  audio/musyx/synthVolume.c \
+  audio/musyx/synthIsFadeOutActive.c \
   audio/musyx/func_8001BE14.c \
-  audio/musyx/func_8001C19C.c \
-  audio/musyx/func_8001C1D8.c \
-  audio/musyx/func_8001C3CC.c \
-  audio/musyx/func_8001C508.c \
-  audio/musyx/func_8001CC9C.c \
-  audio/musyx/func_8001CCC0.c \
-  audio/musyx/func_8001CCDC.c \
-  audio/musyx/func_8001D084.c \
-  audio/musyx/func_8001D4CC.c \
-  audio/musyx/func_8001D578.c \
-  audio/musyx/func_8001D928.c \
-  audio/musyx/func_8001D944.c \
-  audio/musyx/func_8001DA74.c \
-  audio/musyx/func_8001DC08.c \
-  audio/musyx/func_8001DDE0.c \
-  audio/musyx/func_8001E0C0.c \
-  audio/musyx/func_8001E0E0.c \
-  audio/musyx/func_8001E440.c \
-  audio/musyx/func_8001E50C.c \
-  audio/musyx/func_8001E688.c \
-  audio/musyx/func_8001E790.c \
-  audio/musyx/func_8001E7BC.c \
-  audio/musyx/func_8001E864.c \
-  audio/musyx/func_8001E930.c \
-  audio/musyx/func_8001E940.c \
-  audio/musyx/func_8001E9A0.c \
-  audio/musyx/func_8001E9B0.c \
-  audio/musyx/func_8001EAA0.c \
-  audio/musyx/func_8001EAEC.c \
-  audio/musyx/func_8001EB10.c \
-  audio/musyx/func_8001ECE0.c \
-  audio/musyx/func_8001EDF4.c \
-  audio/musyx/func_8001EE34.c \
-  audio/musyx/func_8001EE9C.c \
-  audio/musyx/func_8001EF8C.c \
-  audio/musyx/func_8001F6EC.c \
-  audio/musyx/func_8001F7EC.c \
-  audio/musyx/func_8001F864.c \
+  audio/musyx/synthSetMusicVolumeType.c \
+  audio/musyx/synthInit.c \
+  audio/musyx/streamHandle.c \
+  audio/musyx/stream_buffers_flush.c \
+  audio/musyx/s3d_clamp_7bit.c \
+  audio/musyx/s3d_clamp_14bit.c \
+  audio/musyx/s3d_fx_params_set.c \
+  audio/musyx/s3d_emitter_shutdown.c \
+  audio/musyx/sndRemoveEmitter.c \
+  audio/musyx/s3d_emitters_remove_all.c \
+  audio/musyx/s3d_start_lists_clear.c \
+  audio/musyx/s3d_running_emitter_add.c \
+  audio/musyx/s3d_starting_emitter_add.c \
+  audio/musyx/s3d_emitters_start.c \
+  audio/musyx/s3dHandle.c \
+  audio/musyx/s3dInit.c \
+  audio/musyx/hw_volume_calc.c \
+  audio/musyx/sndPitchUpOne.c \
+  audio/musyx/sndGetPitch.c \
+  audio/musyx/f64_trunc_u32.c \
+  audio/musyx/sndRand.c \
+  audio/musyx/sndSin.c \
+  audio/musyx/sndBSearch.c \
+  audio/musyx/sndConvertMs.c \
+  audio/musyx/sndConvertTicks.c \
+  audio/musyx/sndConvert2Ms.c \
+  audio/musyx/vidInit.c \
+  audio/musyx/vid_list_find.c \
+  audio/musyx/vid_next_id.c \
+  audio/musyx/vidRemoveVoiceReferences.c \
+  audio/musyx/vidMakeNew.c \
+  audio/musyx/vidGetInternalId.c \
+  audio/musyx/voiceInitPrioSort.c \
+  audio/musyx/voiceRemovePriority.c \
+  audio/musyx/voiceSetPriority.c \
+  audio/musyx/voiceFree.c \
+  audio/musyx/voice_free_list_init.c \
+  audio/musyx/voiceInit.c \
   audio/musyx/func_8001F898.c \
-  audio/musyx/func_8001F9D0.c \
-  audio/musyx/func_8001FA18.c \
-  audio/musyx/func_8001FAE4.c \
-  audio/musyx/func_8001FE58.c \
-  audio/musyx/func_8001FEA4.c \
-  audio/musyx/func_8001FF4C.c \
-  audio/musyx/func_8001FFA0.c \
-  audio/musyx/func_8001FFF4.c \
-  audio/musyx/func_80020174.c \
-  audio/musyx/func_800201D0.c \
-  audio/musyx/func_80020274.c \
-  audio/musyx/func_800202C4.c \
-  audio/musyx/func_8002043C.c \
-  audio/musyx/func_80020494.c \
-  audio/musyx/func_80020518.c \
+  audio/musyx/voiceKill.c \
+  audio/musyx/voiceKillSound.c \
+  audio/musyx/synthKillAllVoices.c \
+  audio/musyx/sndFXKeyOff.c \
+  audio/musyx/snd_fx_volume.c \
+  audio/musyx/snd_fx_surround_pan.c \
+  audio/musyx/snd_fx_doppler.c \
+  audio/musyx/snd_fx_panning.c \
+  audio/musyx/sndFXStartEx.c \
+  audio/musyx/sndFXCheck.c \
+  audio/musyx/sndSilence.c \
+  audio/musyx/sndIsIdle.c \
+  audio/musyx/sndVolume.c \
+  audio/musyx/sndMasterVolume.c \
+  audio/musyx/snd_set_mono.c \
   audio/musyx/func_80020558.c \
-  audio/musyx/func_80020598.c \
-  audio/musyx/func_80020610.c \
-  audio/musyx/func_800206AC.c \
-  audio/musyx/func_80020820.c \
-  audio/musyx/func_80020A04.c \
-  audio/musyx/func_80020DA8.c \
-  audio/musyx/func_80020F4C.c \
-  audio/musyx/func_80020F98.c \
-  audio/musyx/func_80020FDC.c \
-  audio/musyx/func_80021028.c \
-  audio/musyx/func_8002106C.c \
-  audio/musyx/func_80021150.c \
-  audio/musyx/func_80021428.c \
-  audio/musyx/func_80021448.c \
-  audio/musyx/func_80021468.c \
-  audio/musyx/func_80021488.c \
-  audio/musyx/func_800214A8.c \
-  audio/musyx/func_800214C8.c \
-  audio/musyx/func_800214E8.c \
-  audio/musyx/func_80021508.c \
-  audio/musyx/func_80021528.c \
-  audio/musyx/func_80021548.c \
-  audio/musyx/func_800215A8.c \
-  audio/musyx/func_8002165C.c \
-  audio/musyx/func_80021700.c \
-  audio/musyx/func_80021764.c \
-  audio/musyx/func_800217E4.c \
-  audio/musyx/func_80021844.c \
-  audio/musyx/func_800218CC.c \
-  audio/musyx/func_8002193C.c \
-  audio/musyx/func_80021B9C.c \
-  audio/musyx/func_80021BC0.c \
-  audio/musyx/func_80021BF0.c \
-  audio/musyx/func_80021C58.c \
-  audio/musyx/func_80021CDC.c \
-  audio/musyx/func_80021D5C.c \
-  audio/musyx/func_80021DF8.c \
-  audio/musyx/func_80021E74.c \
-  audio/musyx/func_80021F08.c \
-  audio/musyx/func_80021F68.c \
-  audio/musyx/func_80021F84.c \
-  audio/musyx/func_80022160.c \
-  audio/musyx/func_80022324.c \
-  audio/musyx/func_800223D0.c \
-  audio/musyx/func_8002243C.c \
-  audio/musyx/func_8002245C.c \
-  audio/musyx/func_800224B0.c \
-  audio/musyx/func_80022514.c \
-  audio/musyx/func_80022580.c \
-  audio/musyx/func_800225AC.c \
-  audio/musyx/func_800225DC.c \
-  audio/musyx/func_800225FC.c \
-  audio/musyx/func_80022678.c \
-  audio/musyx/func_8002279C.c \
-  audio/musyx/func_80022874.c \
-  audio/musyx/func_80022A40.c \
-  audio/musyx/func_80022A78.c \
-  audio/musyx/func_80022A98.c \
-  audio/musyx/func_80022C58.c \
-  audio/musyx/func_80022CD4.c \
-  audio/musyx/func_80022F24.c \
-  audio/musyx/func_8002300C.c \
-  audio/musyx/func_800230B0.c \
-  audio/musyx/func_80023190.c \
-  audio/musyx/func_8002321C.c \
-  audio/musyx/func_800232A4.c \
-  audio/musyx/func_800233B0.c \
-  audio/musyx/func_80023520.c \
-  audio/musyx/func_80023544.c \
-  audio/musyx/func_80023564.c \
+  audio/musyx/snd_set_hooks.c \
+  audio/musyx/inpSetMidiCtrl.c \
+  audio/musyx/inpSetMidiCtrl14.c \
+  audio/musyx/inpResetMidiCtrl.c \
+  audio/musyx/inpGetMidiCtrl.c \
+  audio/musyx/inpFXCopyCtrl.c \
+  audio/musyx/inpSetMidiLastNote.c \
+  audio/musyx/inpGetMidiLastNote.c \
+  audio/musyx/synth_porta_flag_set.c \
+  audio/musyx/synth_porta_flag_get.c \
+  audio/musyx/inpInit.c \
+  audio/musyx/synth_input_eval.c \
+  audio/musyx/inpGetVolume.c \
+  audio/musyx/inpGetPanning.c \
+  audio/musyx/inpGetSurPanning.c \
+  audio/musyx/inpGetPitchBend.c \
+  audio/musyx/inpGetDoppler.c \
+  audio/musyx/inpGetModulation.c \
+  audio/musyx/inpGetPedal.c \
+  audio/musyx/inpGetPortamento.c \
+  audio/musyx/inpGetReverb.c \
+  audio/musyx/inpTranslateExCtrl.c \
+  audio/musyx/inpGetExCtrl.c \
+  audio/musyx/inpSetExCtrl.c \
+  audio/musyx/macSetExternalKeyoff.c \
+  audio/musyx/voiceIsLastStarted.c \
+  audio/musyx/voiceSetLastStarted.c \
+  audio/musyx/voiceResetLastStarted.c \
+  audio/musyx/voiceInitLastStarted.c \
+  audio/musyx/synth_mcmd_wait.c \
+  audio/musyx/synth_mcmd_wait_ms.c \
+  audio/musyx/synth_mcmd_end.c \
+  audio/musyx/synth_mcmd_stop.c \
+  audio/musyx/synth_mcmd_split_key.c \
+  audio/musyx/synth_mcmd_split_vel.c \
+  audio/musyx/synth_mcmd_split_mod.c \
+  audio/musyx/synth_mcmd_split_rnd.c \
+  audio/musyx/synth_mcmd_goto.c \
+  audio/musyx/synth_mcmd_trap_event.c \
+  audio/musyx/synth_mcmd_untrap_event.c \
+  audio/musyx/synth_mcmd_loop.c \
+  audio/musyx/synth_mcmd_play_macro.c \
+  audio/musyx/synth_mcmd_send_keyoff.c \
+  audio/musyx/synth_mcmd_add_age_count.c \
+  audio/musyx/synth_mcmd_set_age_count.c \
+  audio/musyx/synth_mcmd_age_cnt_speed.c \
+  audio/musyx/synth_mcmd_age_cnt_vel.c \
+  audio/musyx/synth_mcmd_add_priority.c \
+  audio/musyx/synth_mcmd_set_priority.c \
+  audio/musyx/synth_mcmd_send_flag.c \
+  audio/musyx/synth_mcmd_pitch_wheel_range.c \
+  audio/musyx/synth_mcmd_set_note.c \
+  audio/musyx/synth_mcmd_add_note.c \
+  audio/musyx/synth_mcmd_last_note.c \
+  audio/musyx/synth_mcmd_start_sample.c \
+  audio/musyx/synth_mcmd_stop_sample.c \
+  audio/musyx/synth_mcmd_key_off.c \
+  audio/musyx/synth_mcmd_vibrato.c \
+  audio/musyx/synth_mcmd_setup_lfo.c \
+  audio/musyx/synth_mcmd_set_pitch.c \
+  audio/musyx/synth_mcmd_set_adsr.c \
+  audio/musyx/synth_mcmd_pitch_sweep.c \
+  audio/musyx/synth_mcmd_panning.c \
+  audio/musyx/synth_mcmd_piano_pan.c \
+  audio/musyx/synth_volume_curve.c \
+  audio/musyx/synth_mcmd_scale_volume.c \
+  audio/musyx/synth_volume_ramp_start.c \
+  audio/musyx/synth_mcmd_envelope.c \
+  audio/musyx/synth_mcmd_fade_in.c \
+  audio/musyx/synth_mcmd_random_note.c \
   audio/musyx/func_80023710.c \
-  audio/musyx/func_80023734.c \
-  audio/musyx/func_80023754.c \
-  audio/musyx/func_80023818.c \
-  audio/musyx/func_80023844.c \
-  audio/musyx/func_80023870.c \
-  audio/musyx/func_8002389C.c \
-  audio/musyx/func_800238C8.c \
-  audio/musyx/func_800238F4.c \
-  audio/musyx/func_80023920.c \
-  audio/musyx/func_8002394C.c \
-  audio/musyx/func_80023978.c \
-  audio/musyx/func_800239A4.c \
-  audio/musyx/func_80023AD4.c \
-  audio/musyx/func_80023B50.c \
-  audio/musyx/func_80023BDC.c \
-  audio/musyx/func_80023D70.c \
-  audio/musyx/func_80023DB8.c \
-  audio/musyx/func_80024988.c \
-  audio/musyx/func_80024BF0.c \
-  audio/musyx/func_80024C9C.c \
+  audio/musyx/synth_mcmd_set_reverb.c \
+  audio/musyx/synth_input_select.c \
+  audio/musyx/synth_mcmd_vol_select.c \
+  audio/musyx/synth_mcmd_pan_select.c \
+  audio/musyx/synth_mcmd_pitchwheel_select.c \
+  audio/musyx/synth_mcmd_modwheel_select.c \
+  audio/musyx/synth_mcmd_pedal_select.c \
+  audio/musyx/synth_mcmd_porta_select.c \
+  audio/musyx/synth_mcmd_reverb_select.c \
+  audio/musyx/synth_mcmd_span_select.c \
+  audio/musyx/synth_mcmd_doppler_select.c \
+  audio/musyx/synth_mcmd_portamento.c \
+  audio/musyx/synth_var_get.c \
+  audio/musyx/synth_var_set.c \
+  audio/musyx/synth_mcmd_var_calc.c \
+  audio/musyx/synth_mcmd_set_var.c \
+  audio/musyx/synth_mcmd_if_compare.c \
+  audio/musyx/macStart.c \
+  audio/musyx/salApplyMatrix.c \
+  audio/musyx/salNormalizeVector.c \
   audio/musyx/func_80024FB0.c \
   audio/musyx/func_800250AC.c \
   audio/musyx/func_800254D4.c \
@@ -1342,40 +1342,40 @@ PP_PROD_SRCS := \
   audio/musyx/func_80025D84.c \
   audio/musyx/func_80025DC0.c \
   audio/musyx/func_80025EB0.c \
-  render/func_800B0EA0.c \
-  hud/func_800B3704.c \
-  render/func_800B59F0.c \
-  frontend/func_800F7F3C.c \
-  frontend/func_800F857C.c \
+  render/rgba5551_lerp.c \
+  hud/NewBlit.c \
+  render/video_options_draw.c \
+  frontend/results_sort.c \
+  frontend/results_menu_boxes_set.c \
   inflate/inflate_io_wait.c \
   audio/music_control.c \
-  cars/music_seq_load.c \
+  cars/car_model_build.c \
   audio/sound_bank_unload.c \
   audio/sound_position_update.c \
   audio/sound_priority_set.c \
   libultra/__osContRamWrite.c \
-  frontend/audio_doppler_calc.c \
+  frontend/text_glyphs_emit.c \
   audio/audio_fade_control.c \
   audio/audio_stream_control.c \
   audio/audio_update_d.c \
   audio/engine_sound_sync.c \
-  audio/musyx/func_80012234.c \
-  audio/musyx/func_80012730.c \
-  audio/musyx/func_80012D18.c \
-  audio/musyx/func_80014650.c \
+  audio/musyx/hw_codebook_fetch.c \
+  audio/musyx/hw_sample_cache_resolve.c \
+  audio/musyx/hw_voice_build_sfd.c \
+  audio/musyx/hwIRQLeaveCritical.c \
   audio/musyx/func_80014BD8.c \
   audio/musyx/func_80014BF8.c \
   audio/musyx/func_80014CF4.c \
-  audio/musyx/func_80014CFC.c \
-  audio/musyx/func_80014D08.c \
+  audio/musyx/hwSaveSample.c \
+  audio/musyx/hwRemoveSample.c \
   audio/musyx/func_80014D14.c \
-  audio/musyx/func_8001A658.c \
-  audio/musyx/func_8001C390.c \
-  audio/musyx/func_8001C860.c \
-  audio/musyx/func_8001E0D4.c \
-  audio/musyx/func_8001F13C.c \
-  audio/musyx/func_800205E4.c \
-  audio/musyx/func_80023E9C.c \
+  audio/musyx/synth_voices_update.c \
+  audio/musyx/streamInit.c \
+  audio/musyx/s3d_emitter_calc.c \
+  audio/musyx/s3dExit.c \
+  audio/musyx/voiceAllocate.c \
+  audio/musyx/snd_pre_nmi.c \
+  audio/musyx/macHandle.c \
   audio/musyx/func_8002517C.c \
   audio/musyx/func_80026360.c \
   audio/musyx/func_80026558.c \
@@ -1384,10 +1384,10 @@ PP_PROD_SRCS := \
   audio/musyx/func_800277D0.c \
   audio/musyx/func_800278C4.c \
   audio/musyx/func_80027B44.c \
-  libultra/func_8002C5E0.c \
-  memory/func_80096130.c \
-  audio/func_800992AC.c \
-  audio/func_800A5D34.c \
+  libultra/dcache_create_dirty_range.c \
+  memory/res_slot_release.c \
+  audio/sound_cmd_thread.c \
+  audio/audio_init.c \
   libultra/osAiSetFrequency.c \
   audio/sound_loop_set.c \
   audio/voice_stop_2.c \
@@ -1397,134 +1397,134 @@ PP_PROD_SRCS := \
   frontend/attract_video_handler.c \
   input/control_settings.c \
   input/controller_poll.c \
-  race/countdown.c \
-  objects/cpak_read.c \
+  race/race_state_update.c \
+  objects/car_effects_update.c \
   frontend/credits_screen.c \
   physics/debug_collision.c \
-  hud/explosion_effect.c \
-  save/func_800A1BB4.c \
-  save/func_800CCE5C.c \
+  hud/AnimateSpeed.c \
+  save/pak_port_dirty_refresh.c \
+  save/profile_ctrl_config_set.c \
   ai/func_800D9058.c \
   frontend/func_800DD0C0.c \
-  physics/func_800DED78.c \
-  input/func_800E7038.c \
-  input/func_800E7134.c \
-  frontend/func_80101D84.c \
-  frontend/func_8010A8D0.c \
-  frontend/func_8010AEAC.c \
+  physics/impact_point_record.c \
+  input/input_init.c \
+  input/pad_process.c \
+  frontend/results_standings_stunt_draw.c \
+  frontend/options_hud_list_draw.c \
+  frontend/options_screen_draw.c \
   frontend/game_results_input.c \
-  track/input_deadzone_apply.c \
+  track/world_raycast.c \
   input/input_process_controller.c \
-  save/menu_back.c \
-  race/menu_controller_remap.c \
-  frontend/menu_input_process.c \
-  input/mode_select_handler.c \
-  frontend/object_bytes_sum_global.c \
-  frontend/object_create.c \
+  save/ghost_load_inflate.c \
+  race/race_car_reset_check.c \
+  frontend/text_draw_string.c \
+  input/car_impact_feedback.c \
+  frontend/text_line_height.c \
+  frontend/font_size_set.c \
   modes/playgame_state_change.c \
   save/records_screen.c \
-  frontend/replay_save_prompt.c \
+  frontend/options_menu_setup.c \
   save/save_write_data.c \
-  frontend/slot_state_setup.c \
-  race/stunt_combo_display.c \
-  save/track_render_process.c \
+  frontend/text_font_set.c \
+  race/race_respawn_place.c \
+  save/pak_poll.c \
   objects/entity_physics_update.c \
   objects/entity_update_callback.c \
   objects/entity_tick_main.c \
-  render/drone_ai_update.c \
-  render/entity_lod_select.c \
+  render/car_draw_cb.c \
+  render/dl_relocate.c \
   camera/camera_transform.c \
-  save/track_collision_setup.c \
-  save/AdjustSpeed.c \
-  save/drone_set_catchup.c \
-  save/car_lod_select.c \
-  memory/wheel_setup_initial.c \
-  save/suspension_setup.c \
-  race/tire_compound_set.c \
+  save/pak_port_flush.c \
+  save/pak_note_delete.c \
+  save/pak_note_load.c \
+  save/pak_system_init.c \
+  memory/res_release_by_owner.c \
+  save/lang_res_swap.c \
+  race/race_load_slots_reset.c \
   render/car_render_full.c \
   physics/wheel_render_full.c \
   physics/differential_output.c \
   objects/particle_collision.c \
-  render/physics_sym.c \
+  render/video_options_screen.c \
   physics/physics_response.c \
   camera/camera_auto_follow.c \
   race/race_position_update.c \
-  track/func_800C3AD0.c \
+  track/trk_poly_test.c \
   camera/camera_follow_path.c \
-  cars/func_800C4F68.c \
-  physics/camera_victory.c \
-  physics/func_800CF06C.c \
+  cars/car_place_on_path.c \
+  physics/wheel_pre_pass.c \
+  physics/road.c \
   ai/drone_collision_avoid.c \
   ai/drone_pathfind_main.c \
-  input/drone_target_update.c \
-  input/func_800D8078.c \
-  audio/func_800E0050.c \
-  audio/func_800E05F0.c \
-  ai/func_800E398C.c \
-  ai/func_800E4300.c \
-  ai/func_800E451C.c \
-  ai/func_800E4B58.c \
-  race/func_800E543C.c \
-  cars/func_800E56F8.c \
-  frontend/func_800EC190.c \
+  input/controls_map_apply.c \
+  input/ctrl_map_entry_valid.c \
+  audio/car_engine_sound_update.c \
+  audio/car_sound_update.c \
+  ai/ai_steer_target_generated.c \
+  ai/ai_path_nearest_generated.c \
+  ai/ai_path_search_generated.c \
+  ai/ai_drive_generated.c \
+  race/race_car_reset.c \
+  cars/update_model.c \
+  frontend/attract_slots_setup.c \
   track/world_velocity_integrate.c \
   track/world_collision_response.c \
   ai/assign_drones.c \
-  frontend/track_texture_load.c \
+  frontend/results_flow_update.c \
   race/finish_state_alt.c \
-  race/render_viewport_init.c \
+  race/race_frame_update.c \
   race/countdown_handler.c \
   race/stat_race_start.c \
   hud/game_timer_display.c \
-  hud/checkpoint_hit.c \
+  hud/hud_elapsed_bg_anim.c \
   race/race_finish.c \
   objects/func_8010D680.c \
   frontend/func_8010E8B4.c \
   render/anim_state_update.c \
-  frontend/billboard_render.c \
+  frontend/results_screen_step.c \
   render/display_enable.c \
   objects/entity_anim_texture.c \
-  render/func_80087110.c \
-  save/func_800A3724.c \
-  camera/func_800A7480.c \
-  frontend/func_800B66B0.c \
-  save/func_800C7578.c \
-  save/func_800CD798.c \
-  save/func_800CD8EC.c \
-  audio/func_800D5E64.c \
-  frontend/func_800DA2C0.c \
-  frontend/func_80100D5C.c \
-  hud/func_80107EDC.c \
-  hud/func_80108154.c \
-  frontend/func_8010B7FC.c \
-  audio/func_8010FBE0.c \
+  render/draw_tex_rect.c \
+  save/pak_state_reset.c \
+  camera/view_fog_set.c \
+  frontend/text_byte_len.c \
+  save/profile_car_part_set.c \
+  save/profile_coins_commit.c \
+  save/profile_stats_commit.c \
+  audio/car_sounds_start.c \
+  frontend/options_menu_anim.c \
+  frontend/results_cell_box_draw.c \
+  hud/hud_lap_counter_anim.c \
+  hud/hud_laptime_box_anim.c \
+  frontend/pause_menu_draw.c \
+  audio/audio_task_submit.c \
   render/gfx_setup_e700.c \
   render/graphics_chunk.c \
   objects/object_bytes23_sum.c \
   objects/particle_lifetime_set.c \
   race/place_cars_in_order.c \
   track/world_effect_update.c \
-  camera/world_object_destroy.c \
-  physics/best_times_display.c \
-  render/buffer_swap.c \
-  objects/camera_look_at_point.c \
+  camera/init_camera_on_track.c \
+  physics/impact_state_reset.c \
+  render/car_visuals_update.c \
+  objects/obj_sound_update.c \
   render/display_list_flush.c \
-  save/draw_ui_element.c \
-  hud/dust_cloud_effect.c \
+  save/pak_block_verify.c \
+  hud/hud_speed_bg_anim.c \
   objects/emitter_update.c \
-  cars/func_800D348C.c \
-  race/func_800E762C.c \
-  frontend/func_80100B8C.c \
-  frontend/func_8010221C.c \
-  frontend/func_80105480.c \
-  hud/func_80105EA8.c \
-  hud/func_801084D4.c \
-  hud/func_80108AB0.c \
-  hud/func_80109F54.c \
-  battle/func_8010B5D0.c \
+  cars/respawn_node_select.c \
+  race/race_clock_preset.c \
+  frontend/title_text_draw.c \
+  frontend/results_menu_draw.c \
+  frontend/postrace_screen_draw.c \
+  hud/hud_finish_panel_anim.c \
+  hud/hud_laptime_popup_anim.c \
+  hud/AnimateWrongWay.c \
+  hud/AnimateFlag.c \
+  battle/battle_round_text_draw.c \
   frontend/game_results_render.c \
   objects/particle_render.c \
-  hud/particles_update.c \
+  hud/hud_player_icons.c \
   physics/skid_mark_render.c \
   frontend/time_result_display.c \
 

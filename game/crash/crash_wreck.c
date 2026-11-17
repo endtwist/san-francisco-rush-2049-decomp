@@ -36,7 +36,7 @@ void crash_wreck_timer(s32 index_w)
         u32 car = G_CARS + (u32)i * 0x808u;
         if (pp_ld_s8(car + 0x640) == 0) return;
         pp_st_s8(rec + 0xED, -1);
-        pp_call_v(0x800C4F68u, "iii", "func_800C4F68", 3, pp_ai(2), pp_ai(car), pp_ai(0));
+        pp_call_v(0x800C4F68u, "iii", "car_place_on_path", 3, pp_ai(2), pp_ai(car), pp_ai(0));
         pp_st_s8(rec + 0x358, 1);
         pp_st_f32(rec + 0x10C, pp_ld_f32(car + 0x714));
     } else if (st == 1) {

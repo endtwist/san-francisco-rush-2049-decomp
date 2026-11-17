@@ -3,7 +3,7 @@
  *
  * The thread bodies below are the loop bodies of the two decompiled thread entries (the
  * byte-matched C of dma_wait_complete 0x8008AA40 in SFRush2049-decomp src/blob/
- * dma_wait_complete.c, and func_80010A40 src/rom/lib_11640.c), with the thread's blocking
+ * audio_thread_main.c, and hw_ai_thread src/rom/lib_11640.c), with the thread's blocking
  * osRecvMesg(BLOCK) replaced by a NOBLOCK receive of the one message the host just
  * delivered: everything else (queues, message layout, callbacks, the clock) runs on the
  * RDRAM mirror through the ported code (pp_call: hand > registry > shim > loud stub).
@@ -18,7 +18,7 @@ s32 pp_shim_post_event(u32 e);
 
 #define OS_RECV   0x80007270u   /* osRecvMesg                      (host shim) */
 #define OS_SEND   0x800075E0u   /* osSendMesg (symbol name osJamMesg, host shim) */
-#define CB_FRAME  0x8011EAA8u   /* audio thread callback (func_80013DEC)          */
+#define CB_FRAME  0x8011EAA8u   /* audio thread callback (snd_audio_frame)          */
 #define CUR_AUD   0x8002AFA0u   /* the audio task the callback must not race      */
 #define CLOCK     0x80152748u   /* f32 clock, wraps at 14400                      */
 #define CLOCK_INC 0x8002AFB8u   /* f32 increment per retrace                      */
@@ -116,13 +116,13 @@ s32 gc_audio_thread_step(void)
         break;
     }
     case 4:
-        pp_call_v(0x800205E4u, "", "func_800205E4", 0);   /* controller_rumble_thunk */
+        pp_call_v(0x800205E4u, "", "snd_pre_nmi", 0);   /* controller_rumble_thunk */
         break;
     }
     return type;
 }
 
-/* AI thread (func_80010A40) loop body for one OS_EVENT_AI message */
+/* AI thread (hw_ai_thread) loop body for one OS_EVENT_AI message */
 s32 gc_audio_ai_step(void)
 {
     PP_FRAME(fp, 8);
@@ -143,7 +143,7 @@ s32 gc_audio_ai_step(void)
 }
 
 /* DMA-list thread (task_complete_signal 0x8008AC74, queue 0x80153E68): the loop body for
- * every message waiting on its queue — start the next PI request of the list (func_8008ABE4);
+ * every message waiting on its queue — start the next PI request of the list (dma_list_next);
  * when the list is done, mark it idle and jam a message to the list's own completion queue.
  * MusyX streams its sample-cache lines and codebooks through this list (callback *0x80038010
  * = struct_init_and_call 0x8010FD1C, which starts the first request). */
@@ -151,23 +151,23 @@ s32 gc_dma_thread_step(void)
 {
     s32 n = 0;
     while (recv_nb(GC_DMA_THREAD_QUEUE, 0) == 0) {
-        if (pp_call_i(0x8008ABE4u, "", "func_8008ABE4", 0) == 0) {
+        if (pp_call_i(0x8008ABE4u, "", "dma_list_next", 0) == 0) {
             pp_st_s8(0x80153F10u, 0);
-            pp_call_i(OS_SEND, "iii", "osJamMesg", 3, pp_ai(pp_ld_u32(0x80153F10u + 12)), pp_ai(0), pp_ai(1));
+            pp_call_i(OS_SEND, "iii", "osSendMesg", 3, pp_ai(pp_ld_u32(0x80153F10u + 12)), pp_ai(0), pp_ai(1));
         }
         n++;
     }
     return n;
 }
 
-/* ---- sound-command thread (func_800992AC, thread 10, pri 10; docs/063 sec. 12) ----------
+/* ---- sound-command thread (sound_cmd_thread, thread 10, pri 10; docs/063 sec. 12) ----------
  * The game-side sound API (client_sync 0x80091E5C, 0x80091F34, entity_transform_calc 0x80091CA4,
  * the engine-sound sync 0x800E0050, the menus ...) takes the command lock 0x80142728, fills a
- * block from the 128-entry pool 0x80142DD8 (func_80091B00) and posts it to CMDQ 0x801427A8. The
+ * block from the 128-entry pool 0x80142DD8 (snd_cmd_alloc) and posts it to CMDQ 0x801427A8. The
  * thread frees the block (busy byte +3 = 0) after the command ran. On the N64 it outranks every
  * sender (game 5, gfx list 6, sim 7, audio 9), so it takes the block the moment it is posted
  * and runs the command the moment the sender gives the lock back. A host that never runs it
- * exhausts the pool after 128 commands: func_80091B00 returns NULL and the sender's
+ * exhausts the pool after 128 commands: snd_cmd_alloc returns NULL and the sender's
  * Msg.type store goes to address 0x2 (the app's "handle 0x2" faults).
  *
  * Host model (snapshot path, single host thread): gc_sound_cmd_attach() wraps the two queue

@@ -74,7 +74,7 @@
 
 static void car_update(s32 slot)      /* 0x800E56F8: IPA, slot in s4 */
 {
-    pp_call_v(0x800E56F8u, "i", "func_800E56F8", 1, pp_ai((u32)slot));
+    pp_call_v(0x800E56F8u, "i", "update_model", 1, pp_ai((u32)slot));
 }
 
 /* non-mode-2 timebase: dt from the tick difference, then catch up */
@@ -111,7 +111,7 @@ void race_sim_step(void)
         pp_st_f32(car + 0x3F0, sqrtf(zz + xy));
     }
 
-    pp_call_v(0x800E681Cu, "", "func_800E681C", 0);   /* car controls */
+    pp_call_v(0x800E681Cu, "", "car_controls", 0);   /* car controls */
 
     /* local players. n mirrors the ROM's stack word sp+0x74: written only in
      * mode 2, read by the "step again" test in every mode, kept across players
@@ -124,7 +124,7 @@ void race_sim_step(void)
         for (;;) {
             s32 mode = pp_ld_s32(G_MODE);
             if (mode == 2) {
-                n = (s32)pp_call_i(0x800E5D64u, "ii", "func_800E5D64", 2, pp_ai((u32)p), pp_ai(dt_addr));
+                n = (s32)pp_call_i(0x800E5D64u, "ii", "ghost_frame", 2, pp_ai((u32)p), pp_ai(dt_addr));
                 if (n < 0) break;
                 s32 f = pp_ld_s32(car + 0x710) + 1;
                 pp_st_s32(car + 0x710, f);
@@ -133,7 +133,7 @@ void race_sim_step(void)
             } else {
                 car_timebase(car, tick_len);
             }
-            pp_call_v(0x800E5C9Cu, "i", "func_800E5C9C", 1, pp_ai(car));   /* auto clutch */
+            pp_call_v(0x800E5C9Cu, "i", "car_auto_clutch", 1, pp_ai(car));   /* auto clutch */
 
             if (pp_ld_s8(car + 0x732) != 0) {
                 mode = pp_ld_s32(G_MODE);
@@ -146,9 +146,9 @@ void race_sim_step(void)
                         if (pp_ld_s8(G_RESET_SPEED) != 0)
                             go = pp_ld_f32(car + 0x3F0) < 10.0f && pp_ld_s8(rec + 0x358) == 0;
                         if (go) {
-                            if (mode == 4) pp_call_v(0x800C3578u, "i", "func_800C3578", 1, pp_ai((u32)p));
+                            if (mode == 4) pp_call_v(0x800C3578u, "i", "stunt_abort", 1, pp_ai((u32)p));
                             pp_st_s8(car + 0x6CC, 1);
-                            pp_call_v(0x800C54F0u, "ii", "func_800C54F0", 2, pp_ai(pp_ld_u8(pl)), pp_ai(0));
+                            pp_call_v(0x800C54F0u, "ii", "car_respawn_start", 2, pp_ai(pp_ld_u8(pl)), pp_ai(0));
                         }
                     }
                 }

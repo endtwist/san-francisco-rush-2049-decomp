@@ -20,7 +20,7 @@ s32 pp_struct_init_and_call(s32 arg0, s32 arg1, s32 arg2)
                 pp_st_s32(0x80153F10u + 12 /*.aux*/, arg2);
                 pp_st_s16(0x80153F10u + 4 /*.count*/, 0);
                 pp_st_s8(0x80153F10u + 0 /*.active*/, 1);
-                (s32)pp_call_i(0x8008ABE4u, "", "func_8008ABE4", 0);
+                (s32)pp_call_i(0x8008ABE4u, "", "dma_list_next", 0);
             }
         return 1;
     }

@@ -2,37 +2,37 @@
 # replaces with an immediate return 0 in mipsi, for REF and every ROM callee of the C port alike (copy of
 # game/tests/oracle_vehicle/test/os_stubs.txt; final lane P, docs/118). Lines without os=1 are unaffected. Format: ADDR name.
 80007270 osRecvMesg
-80007440 osSendMesg
-800075E0 osJamMesg
-80006A30 osSetEventMesg
-80006E10 osSetEventMesgAlt
+80007440 osJamMesg
+800075E0 osSendMesg
+80006A30 osCreateViManager
+80006E10 osSetEventMesg
 80007080 osStartThread
 80010110 osYieldThread
-80006D40 osSetThreadPri
+80006D40 osViSetMode
 80006F30 osCreateThread
 8000FBA0 osDestroyThread
-80006DA0 osSetIntMask
-800071D0 osSetGlobalIntMask
+80006DA0 osViBlack
+800071D0 osSetIntMask
 8000C4B0 __osDisableInt
 8000C520 __osRestoreInt
 80007CA0 osWritebackDCache
 8000870C osWritebackDCacheAll
 800086F0 osWritebackDCache_full
 800084E0 osInvalDCache
-80007810 osInvalICache
-80008460 osInvalICache_full
-8000DCD0 osPiStartDma
+80007810 osWritebackDCacheAll
+80008460 osInvalICache
+8000DCD0 __osPiRawStartDma
 80007B00 osDpSetNextBuffer
 8000BE70 osAiSetNextBuffer
 80009730 osContStartQuery
-8000E620 osContStartReadData
-800097D0 osContStartReadData2
+8000E620 __osPfsGetStatus
+800097D0 osContStartReadData
 8000E3D0 osSetTimer
-8000A194 osMotorStart
-8000A2F0 osMotorStop
-80007590 osViSetMode
+8000A194 osMotorInit
+8000A2F0 osPfsRepairId
+80007590 osViSwapBuffer
 800005D4 osScAddClient
-8000BD90 osPfsChecker_full(mislabelled; thread/int helper reached from countdown)
+8000BD90 osStopThread(mislabelled; thread/int helper reached from race_state_update)
 8000CFC4 __osCleanupThread
 8000D10C __osPopThread
 8000D11C __osDispatchThread

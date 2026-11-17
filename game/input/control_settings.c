@@ -26,7 +26,7 @@ void pp_func_800DCD58(s32 arg0, s32 arg1)
             }
         if (pp_ld_s32(temp_s1 + 32 * 1u) & 2)
             {
-                (s32)pp_call_i(0x80092360u, "iiii", "entity_flags_apply", 4, pp_ai(37), pp_ai(0), pp_ai(1), pp_ai(0u));
+                (s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(37), pp_ai(0), pp_ai(1), pp_ai(0u));
                 pp_st_s8(temp_s1 + 0 * 1u, 1);
             }
     }
@@ -103,18 +103,18 @@ block_8:
                 pp_st_s32(var_s1 + 36 * 1u, pp_ld_s32(2148886852u));
                 (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(1));
                 sp58 = var_s1;
-                (s32)pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(11));
-                (s32)pp_call_i(0x800075E0u, "iii", "func_800075e0", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(0));
-                pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai(1));
+                (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
+                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(0));
+                pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));
                 (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(1));
                 sp58 = var_s1;
-                (s32)pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(11));
+                (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
                 var_s1_2 = var_s1;
-                (s32)pp_call_i(0x800075E0u, "iii", "func_800075e0", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(0));
-                pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai(1));
+                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(0));
+                pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));
                 (s32)pp_call_i(0x80004990u, "iii", "func_80004990", 3, pp_ai(_fp + 0), pp_ai(2148667488u), pp_ai((u32)(arg0 + 1)));
                 temp_s0 = (s16)(pp_div_s32(pp_ld_s16(var_s1_2 + 28 * 1u), 2) + pp_ld_s16(var_s1_2 + 24 * 1u));
-                pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(s16)((u32)temp_s0 - ((u32)(s32)pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(_fp + 0), pp_ai((u32)-1)) >> 1))), pp_ai((u32)(s32)pp_ld_s16(var_s1_2 + 26 * 1u)), pp_ai(_fp + 0));
+                pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s16)((u32)temp_s0 - ((u32)(s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(_fp + 0), pp_ai((u32)-1)) >> 1))), pp_ai((u32)(s32)pp_ld_s16(var_s1_2 + 26 * 1u)), pp_ai(_fp + 0));
                 temp_t9 = pp_ld_s32(var_s1_2 + 20 * 1u);
                 switch (temp_t9)
                     {
@@ -123,12 +123,12 @@ block_8:
                         pp_func_800DCD58(arg0, var_s4);
                         (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(1));
                         sp58 = var_s1_2;
-                        (s32)pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(11));
-                        (s32)pp_call_i(0x800075E0u, "iii", "func_800075e0", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(0));
-                        pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai(1));
-                        pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(_fp + 76), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 404 * 1u)));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 76), pp_ai(2148667504u));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 76), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 408 * 1u)));
+                        (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
+                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(0));
+                        pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));
+                        pp_call_i(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(_fp + 76), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 404 * 1u)));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 76), pp_ai(2148667504u));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 76), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 408 * 1u)));
                         temp_a2 = pp_ld_s16(var_s1_2 + 28 * 1u);
                         temp_v1 = (s16)(pp_ld_s16(var_s1_2 + 30 * 1u) - 20);
                         pp_st_s32(2148634144u + 0 * 1u, 1);
@@ -138,8 +138,8 @@ block_8:
                         pp_st_s32(2148634144u + 0 * 1u, 0);
                         (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(1));
                         sp58 = var_s1_2;
-                        (s32)pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(11));
-                        (s32)pp_call_i(0x800075E0u, "iii", "func_800075e0", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(0));
+                        (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
+                        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(2148819408u), pp_ai(0), pp_ai(0));
                         break;
                         case 2:
                             if (!(pp_ld_s32(0x801174B4u) & 2080636926))
@@ -166,27 +166,27 @@ block_8:
                             {
                                 var_a1 = pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 424 * 1u);
                             }
-                        pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(_fp + 372), pp_ai((u32)var_a1));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 372), pp_ai(2148667508u));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 372), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 432 * 1u)));
+                        pp_call_i(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(_fp + 372), pp_ai((u32)var_a1));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 372), pp_ai(2148667508u));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 372), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 432 * 1u)));
                         sp764 = var_s4;
                         sp58 = var_s1_2;
                         pp_call_v(0x800DCDF4u, "iiiiii", "attract_video_handler", 6, pp_ai((u32)pp_ld_s8(var_s1_2 + 1 * 1u)), pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(_fp + 372), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E0u + 16 /*.unk10*/) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*.unkC*/) + 50 * 1u) * 4u)), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u) + 944 * 1u)));
                         break;
                         case 4:
                             pp_func_800DCCE0(arg0, var_s4);
-                        pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(_fp + 700), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 436 * 1u)));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 700), pp_ai(2148667512u));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 700), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 440 * 1u)));
+                        pp_call_i(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(_fp + 700), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 436 * 1u)));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 700), pp_ai(2148667512u));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 700), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 440 * 1u)));
                         sp58 = var_s1_2;
                         sp764 = var_s4;
                         pp_call_v(0x800DC88Cu, "iii", "attract_mode_handler", 3, pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(_fp + 700));
                         break;
                         case 15:
                             pp_func_800DCCE0(arg0, var_s4);
-                        pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(_fp + 972), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 444 * 1u)));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 972), pp_ai(2148667528u));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 972), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 408 * 1u)));
+                        pp_call_i(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(_fp + 972), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 444 * 1u)));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 972), pp_ai(2148667528u));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 972), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 408 * 1u)));
                         sp58 = var_s1_2;
                         sp764 = var_s4;
                         pp_call_v(0x800DC88Cu, "iii", "attract_mode_handler", 3, pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(_fp + 972));
@@ -207,18 +207,18 @@ block_8:
                         case 6:
                             sp58 = var_s1_2;
                         pp_func_800DCD58(arg0, var_s4);
-                        pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(_fp + 1236), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 452 * 1u)));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 1236), pp_ai(2148667516u));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 1236), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 456 * 1u)));
+                        pp_call_i(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(_fp + 1236), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 452 * 1u)));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 1236), pp_ai(2148667516u));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 1236), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 456 * 1u)));
                         sp58 = var_s1_2;
                         sp764 = var_s4;
                         pp_call_v(0x800DC88Cu, "iii", "attract_mode_handler", 3, pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(_fp + 1236));
                         break;
                         case 9:
                             pp_func_800DCCE0(arg0, var_s4);
-                        pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(_fp + 1500), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 460 * 1u)));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 1500), pp_ai(2148667520u));
-                        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 1500), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 440 * 1u)));
+                        pp_call_i(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(_fp + 1500), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 460 * 1u)));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 1500), pp_ai(2148667520u));
+                        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 1500), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 440 * 1u)));
                         sp58 = var_s1_2;
                         sp764 = var_s4;
                         pp_call_v(0x800DC88Cu, "iii", "attract_mode_handler", 3, pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(_fp + 1500));
@@ -263,7 +263,7 @@ block_8:
                             }
                         if (pp_ld_s32(var_s1_2 + 32 * 1u) & 2)
                             {
-                                (s32)pp_call_i(0x80092360u, "iiii", "frame_sync", 4, pp_ai(37), pp_ai(0), pp_ai(1), pp_ai(0));
+                                (s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(37), pp_ai(0), pp_ai(1), pp_ai(0));
                                 pp_st_s8(var_s1_2 + 0 * 1u, 1);
                             }
                         temp_v1_2 = (u32)(pp_ld_s32(0x8017A4E0u + 16 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 * 1u) + 52 * 1u) * 4);

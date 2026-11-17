@@ -7,12 +7,12 @@
  */
 #include "pp_rt.h"
 
-static u32 pp_func_800B0EA0(s32 ratio, u32 left, u32 right);
+static u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);
 static void pp_func_800B0F60(s32 id, u32 descriptor);
 void pp_sound_bank_unload(s16 index, s16 palette, u8 first, u8 second, u8 third);
 
-static /* func_800B0EA0 @ 0x800B0EA0: mechanically ported by port.py */
-u32 pp_func_800B0EA0(s32 ratio, u32 left, u32 right)
+static /* rgba5551_lerp @ 0x800B0EA0: mechanically ported by port.py */
+u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right)
 {
     {
         u32 inverse;
@@ -54,7 +54,7 @@ void pp_sound_bank_unload(s16 index, s16 palette, u8 first, u8 second, u8 third)
         u32 third_color;
         u32 descriptor;
         pp_st_u8(0x8013FE90u + (u32)index * 1u, 1);
-        colors = pp_call_i(0x80097470u, "ii", "audio_dma_sync", 2, pp_ai(0), pp_ai(512));
+        colors = pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(512));
         (s32)pp_call_i(0x80004990u, "iii", "sprintf", 3, pp_ai(_fp + 0), pp_ai(0x80123498u), pp_ai((u32)(palette + 1)));
         pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(colors), pp_ai(pp_ld_u32(pp_call_i(0x800B0F68u, "iiiii", "sound_bank_load", 5, pp_ai(_fp + 0), pp_ai(_fp + 32), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1)) + 20 /*Resource24.data*/)), pp_ai(512));
         if (first == 0)
@@ -85,18 +85,18 @@ void pp_sound_bank_unload(s16 index, s16 palette, u8 first, u8 second, u8 third)
         third_color = pp_ld_u32(0x8013F300u + third * 4u);
         pp_st_u16(colors + 32 * 2u, (u16)first_color);
         for (ratio = 0, cursor = colors + 33 * 2u; ratio < 248; ratio = ratio + 8)
-            pp_st_u16(({ u32 _o = cursor; cursor += 2u; _o; }), (u16)pp_func_800B0EA0(ratio, first_color, 1));
+            pp_st_u16(({ u32 _o = cursor; cursor += 2u; _o; }), (u16)pp_rgba5551_lerp(ratio, first_color, 1));
         pp_st_u16(colors + 64 * 2u, (u16)second_color);
         for (ratio = 0, cursor = colors + 65 * 2u; ratio < 248; ratio = ratio + 8)
-            pp_st_u16(({ u32 _o = cursor; cursor += 2u; _o; }), (u16)pp_func_800B0EA0(ratio, second_color, 1));
+            pp_st_u16(({ u32 _o = cursor; cursor += 2u; _o; }), (u16)pp_rgba5551_lerp(ratio, second_color, 1));
         pp_st_u16(colors + 96 * 2u, (u16)third_color);
         for (ratio = 0, cursor = colors + 97 * 2u; ratio < 240; ratio = ratio + 8)
-            pp_st_u16(({ u32 _o = cursor; cursor += 2u; _o; }), (u16)pp_func_800B0EA0(ratio, third_color, 1));
+            pp_st_u16(({ u32 _o = cursor; cursor += 2u; _o; }), (u16)pp_rgba5551_lerp(ratio, third_color, 1));
         descriptor = 0x8013FEE0u + (u32)index * 24u;
         pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(descriptor + 20 /*Resource24.data*/)), pp_ai(colors), pp_ai(512));
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        pp_call_v(0x80095FD8u, "ii", "audio_reverb_update", 2, pp_ai(colors), pp_ai(0));
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(colors), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
         pp_func_800B0F60(pp_ld_s16(0x80139320u + (u32)index * 64u + 0 /*Handles64.root*/ + 0 /*Handle.halves*/ + 2 /*.id*/), descriptor);
         pp_func_800B0F60(pp_ld_s16(0x80139320u + (u32)index * 64u + 16 /*Handles64.secondary*/ + 0 /*Handle.halves*/ + 2 /*.id*/), descriptor);
     }

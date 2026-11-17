@@ -5,7 +5,7 @@
  *   what it is (historical name): spawn an effect record pair for car `*(s16 *)src`
  *     (attach = a1 != 0) or at the point src[0..2] (a1 == 0), with intensity a2 and an
  *     optional camera-track cue (a3 != 0). In the replay/demo state
- *     (0x80156994 == 0 and 0 <= 0x8014978C < 6) it delegates to func_80090308, which
+ *     (0x80156994 == 0 and 0 <= 0x8014978C < 6) it delegates to car_explosion_spawn, which
  *     takes the car index from its caller's a0 home slot (ROM-callee map "sp+0").
  *   Written instruction by instruction from tools/port2/ui/mipsdis.py save_write_data.
  * validated by the oracle (game/tests/oracle_ui/test.sh). */
@@ -24,14 +24,14 @@ void pp_save_write_data(u32 src, s32 attach, f32 level, s32 cue)
     if (pp_ld_s8(0x80156994u) == 0) {
         s32 m = pp_ld_s8(0x8014978Cu);
         if (m >= 0 && m < 6) {
-            pp_call_v(0x80090308u, "i", "func_80090308", 1, pp_ai((u32)(s32)pp_ld_s16(src)));
+            pp_call_v(0x80090308u, "i", "car_explosion_spawn", 1, pp_ai((u32)(s32)pp_ld_s16(src)));
             return;
         }
     }
     if (attach != 0 && pp_ld_s16(0x8014A108u) < 4) {
         u32 saved = pp_ld_u32(0x8011B554u);
         s16 car = pp_ld_s16(src);
-        u32 t0 = pp_call_i(0x80090284u, "", "func_80090284", 0);
+        u32 t0 = pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
         if (t0 != 0) {
             u32 v1 = 0x80154FD8u + (u32)(s32)car * 60u;
             u32 cr;
@@ -47,8 +47,8 @@ void pp_save_write_data(u32 src, s32 attach, f32 level, s32 cue)
             pp_st_f32(v1 + 0x2C, pp_ld_f32(cr + 0xC));
             pp_st_f32(v1 + 0x30, pp_ld_f32(cr + 0x10));
             if (h != -1)
-                pp_call_v(0x80090088u, "iii", "entity_spawn_callback", 3, pp_ai((u32)(s32)(s16)h), pp_ai(0), pp_ai(0));
-            nh = (s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai(pp_ld_u16(0x80142906u)), pp_ai(v1 + 4),
+                pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)(s32)(s16)h), pp_ai(0), pp_ai(0));
+            nh = (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(pp_ld_u16(0x80142906u)), pp_ai(v1 + 4),
                                 pp_ai((u32)-1), pp_ai(0x42000u));
             pp_st_s32(v1, nh);
             pp_st_u8(v1 + 0x34, 0xF0);
@@ -59,7 +59,7 @@ void pp_save_write_data(u32 src, s32 attach, f32 level, s32 cue)
             pp_st_u32(FREELIST, t0);
         }
     }
-    rec = pp_call_i(0x80090284u, "", "func_80090284", 0);
+    rec = pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
     if (rec == 0)
         return;
     slot = pp_ld_u32(0x8013C238u + (u32)(s32)pp_ld_s16(0x8013C094u) * 4u);
@@ -82,7 +82,7 @@ void pp_save_write_data(u32 src, s32 attach, f32 level, s32 cue)
         pp_st_f32(slot + 0x2C, pp_ld_f32(src + 8));
     }
     pp_st_s16(rec + 4, 0);
-    v0 = (s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai(pp_ld_u16(0x80142908u)), pp_ai(slot),
+    v0 = (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(pp_ld_u16(0x80142908u)), pp_ai(slot),
                         pp_ai((u32)-1), pp_ai(0x50000u));
     pp_st_s16(rec + 6, (s16)v0);
     pp_st_u32(rec, pp_ld_u32(FREELIST));
@@ -101,7 +101,7 @@ void pp_save_write_data(u32 src, s32 attach, f32 level, s32 cue)
             return;
         if (kind == -1)
             return;
-        pp_call_v(0x800AED64u, "iiffffiiii", "camera_target_track", 10, pp_ai(slot + 0x24), pp_ai(0x801141B0u),
+        pp_call_v(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(slot + 0x24), pp_ai(0x801141B0u),
                   pp_af(400.0f), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai((u32)kind),
                   pp_ai((u32)(s32)pp_ld_s16(rec + 6)), pp_ai(0), pp_ai(0x80));
     }

@@ -32,7 +32,7 @@ static const PPPortInfo hsi_F6AB8 = { "race_load_ghosts", 0x800F6AB8u, "", 'v', 
 static const PPPortInfo hsi_9508C = { "race_load_cmp_name", 0x8009508Cu, "ii", 'i', 32, hs_cmp, 'h' };
 static const PPPortInfo hsi_8AD48 = { "race_load_cmp_name4", 0x8008AD48u, "ii", 'i', 32, hs_cmp4, 'h' };
 
-static const PPPortInfo hsi_96130 = { "race_load_slot_release", 0x80096130u, "i", 'v', 32, hs_release, 'h' };
+static const PPPortInfo hsi_96130 = { "res_slot_release", 0x80096130u, "i", 'v', 32, hs_release, 'h' };
 
 static const PPPortInfo *const g_tab[] = { &hsi_A5BB8, &hsi_BB9B0, &hsi_F6AB8, &hsi_9508C, &hsi_8AD48, &hsi_96130, 0 };
 const PPPortInfo *const *hand_snapfree_register(void) { return g_tab; }

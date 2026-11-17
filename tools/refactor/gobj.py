@@ -281,14 +281,56 @@ def read_macho(path):
     return sects, syms
 
 
-def compare_objects(pa, pb, renames):
-    """[] when identical, else a list of difference lines (per function for code)"""
+DECOR = re.compile(r'^(l_switch\.table\.|l_\.|L_\.|)(.*?)((?:\.[A-Za-z_]\w*)?(?:\.\d+)?)$')
+STRPAIRS = None     # set of (old, new) C string literals that the function rename may change (--string-renames)
+
+
+def cstring_equal_modulo(da, db, pairs):
+    """__cstring: the pool is deduplicated, so renaming can merge two strings: every head string is a base string or
+    the new side of a recorded pair of a base string, and every base string is still there or has a recorded pair
+    whose new side is. Each reference is compared on its own, by content, through the relocations."""
+    sa = {x.decode('latin-1') for x in da.split(b'\0')}
+    sb = {x.decode('latin-1') for x in db.split(b'\0')}
+    new_of = {}
+    for o, n in pairs:
+        new_of.setdefault(o, set()).add(n)
+    if not all(y in sa or any(y in new_of.get(x, ()) for x in sa) for y in sb):
+        return False
+    return all(x in sb or any(y in sb for y in new_of.get(x, ())) for x in sa)
+
+
+def compare_objects(pa, pb, renames, strpairs=None):
+    """[] when identical, else a list of difference lines (per function for code). With strpairs, the
+    __TEXT,__cstring section may differ in the recorded (old, new) string renames only."""
     try:
         sa, ya = read_macho(pa)
         sb, yb = read_macho(pb)
     except ValueError as e:
         return [str(e)]
-    rn = lambda n: renames.get(n, n)
+    def rn(n):
+        # an exact symbol, or one the compiler derived from it (l_switch.table.<name>, <name>.cold.1, <name>.flag_off)
+        if n in renames:
+            return renames[n]
+        m = DECOR.match(n)
+        if m and m.group(2) in renames:
+            return m.group(1) + renames[m.group(2)] + m.group(3)
+        return n
+    # a relocation against a string literal is compared by the string's CONTENT (the local symbols l_.str.N are numbered
+    # by first use, so renaming strings that merge or split moves the numbers without changing what is referenced)
+    def strsyms(sects, syms):
+        out = {}
+        for y in syms:
+            if (y['type'] & 0x0E) == 0x0E and 0 < y['sect'] <= len(sects) and sects[y['sect'] - 1]['name'] == '__cstring':
+                sc = sects[y['sect'] - 1]
+                o = y['value'] - sc['addr']
+                e = sc['data'].find(b'\0', o)
+                out[y['name']] = ('S', sc['data'][o:e if e >= 0 else len(sc['data'])].decode('latin-1'))
+        return out
+    sya, syb = strsyms(sa, ya), strsyms(sb, yb)
+    tn = lambda m: (lambda n: m.get(n) or rn(n))
+    rels_eq = lambda ra, rb: len(ra) == len(rb) and all(
+        x[:5] == y[:5] and (x[5] == y[5] or (strpairs is not None and isinstance(x[5], tuple) and isinstance(y[5], tuple)
+                                              and (x[5][1], y[5][1]) in strpairs)) for x, y in zip(ra, rb))
     da = {(s['seg'], s['name']): s for s in sa if s['seg'] != '__DWARF'}
     db = {(s['seg'], s['name']): s for s in sb if s['seg'] != '__DWARF'}
     diffs = []
@@ -297,9 +339,11 @@ def compare_objects(pa, pb, renames):
             diffs.append('section %s,%s only in %s' % (k[0], k[1], 'head' if k in db else 'base'))
             continue
         a, b = da[k], db[k]
-        rel_a = [r[:5] + (rn(r[5]),) for r in a['rel']]
-        rel_b = [r[:5] + (rn(r[5]),) for r in b['rel']]
-        if a['data'] == b['data'] and rel_a == rel_b:
+        rel_a = [r[:5] + (tn(sya)(r[5]),) for r in a['rel']]
+        rel_b = [r[:5] + ((syb.get(r[5]) or r[5]),) for r in b['rel']]     # the head side is never renamed (chains)
+        if a['data'] == b['data'] and rels_eq(rel_a, rel_b):
+            continue
+        if strpairs and k == ('__TEXT', '__cstring') and rels_eq(rel_a, rel_b) and cstring_equal_modulo(a['data'], b['data'], strpairs):
             continue
         idx_a = sa.index(a) + 1
         idx_b = sb.index(b) + 1
@@ -318,15 +362,16 @@ def compare_objects(pa, pb, renames):
                 ca, cb = a['data'][la - a['addr']:ha - a['addr']], b['data'][lb - b['addr']:hb - b['addr']]
                 ra = [(r[0] - (la - a['addr']),) + r[1:] for r in rel_a if la - a['addr'] <= r[0] < ha - a['addr']]
                 rb = [(r[0] - (lb - b['addr']),) + r[1:] for r in rel_b if lb - b['addr'] <= r[0] < hb - b['addr']]
-                if ca != cb or ra != rb:
+                if ca != cb or not rels_eq(ra, rb):
                     what = []
                     if len(ca) != len(cb):
                         what.append('size %d -> %d' % (len(ca), len(cb)))
                     elif ca != cb:
                         first = next(i for i in range(len(ca)) if ca[i] != cb[i])
                         what.append('%d bytes differ, first at +0x%X' % (sum(x != y for x, y in zip(ca, cb)), first))
-                    if ra != rb:
-                        what.append('relocations differ (%d vs %d)' % (len(ra), len(rb)))
+                    if not rels_eq(ra, rb):
+                        bad = next(((x, y) for x, y in zip(ra, rb) if not rels_eq([x], [y])), None)
+                        what.append('relocations differ (%d vs %d)%s' % (len(ra), len(rb), (': %s -> %s' % (bad[0][5], bad[1][5])) if bad else ''))
                     diffs.append('%s,%s: %s: %s' % (k[0], k[1], n, '; '.join(what)))
                     reported = True
         if not reported:
@@ -381,11 +426,21 @@ def main():
     ap.add_argument('--strict-lines', action='store_true', help='keep __LINE__ (a moved GC_STUB line is a difference)')
     ap.add_argument('--layout', help='old->new path map of a layout move (default tools/refactor/layout_map.tsv, used '
                                      'automatically when base is in the porting-era layout and head in the subsystem one)')
+    ap.add_argument('--path-renames', help='TSV old<TAB>new (game/-relative): source files renamed between the trees; '
+                                           'units are paired through it')
+    ap.add_argument('--string-renames', help='TSV old<TAB>new: C string literals that may differ (function names); '
+                                             'the __cstring section must be equal modulo exactly these pairs')
     ap.add_argument('--json', help='write every compared unit (unit, flags kind, result, differences) and the base/head revisions here')
     ap.add_argument('--selftest', action='store_true', help='prove the gate on scratch copies of the head tree')
     a = ap.parse_args()
-    global STRICT_LINES
+    global STRICT_LINES, STRPAIRS
     STRICT_LINES = a.strict_lines
+    if a.string_renames:
+        STRPAIRS = set()
+        for l in open(a.string_renames):
+            p = l.rstrip('\n').split('\t')
+            if len(p) >= 2 and not l.startswith('#'):
+                STRPAIRS.add((p[0], p[1]))
     if a.selftest:
         sys.exit(selftest(a))
 
@@ -440,6 +495,18 @@ def run(a, base, head, tmp, renames):
     if a.layout:
         return run_layout(a, base, head, tmp, renames, bb, hb, dbb, dbh)
     fb, fh = tree_files(base), tree_files(head)
+    # files renamed between the trees (the function rename of docs/140): base paths are re-keyed to their head paths, so a
+    # renamed unit is compared with itself; the base source is still read from its old path
+    to_base = {}
+    if getattr(a, 'path_renames', None):
+        pr = {}
+        for l in open(a.path_renames):
+            p = l.rstrip('\n').split('\t')
+            if len(p) >= 2 and not l.startswith(('#', 'old\t')):
+                pr[p[0]] = p[1]
+        to_base = {v: k for k, v in pr.items()}
+        dbb = {pr.get(k, k): v for k, v in dbb.items()}
+        fb = {pr.get(k, k): v for k, v in fb.items()}
     if a.files:
         changed = set(x[len(os.path.basename(head)) + 1:] if x.startswith(os.path.basename(head) + '/') else x for x in a.files)
     else:
@@ -454,9 +521,10 @@ def run(a, base, head, tmp, renames):
             pa, pb = os.path.join(bb, k[6:]), os.path.join(hb, k[6:])
             if os.path.exists(pa) and os.path.exists(pb) and digest(pa) != digest(pb):
                 changed.add(k)
-    units = affected_units(head, hb, set(dbh), changed) | affected_units(base, bb, set(dbb), changed)
     if a.all:
         units = set(dbb) | set(dbh)
+    else:
+        units = affected_units(head, hb, set(dbh), changed) | affected_units(base, bb, set(dbb), changed)
     # changed sources outside every production unit: fallback flags
     fallback = sorted(k for k in changed if k.endswith('.c') and k not in dbh and k not in dbb and k in fb and k in fh)
     jobs = []
@@ -481,7 +549,9 @@ def run(a, base, head, tmp, renames):
     only = only + flagdiff + unitonly
 
     def src_of(k, tree, build):
-        return os.path.join(build, k[6:]) if k.startswith('build:') else os.path.join(tree, k)
+        if k.startswith('build:'):
+            return os.path.join(build, k[6:])
+        return os.path.join(tree, to_base.get(k, k) if tree == base else k)
 
     def one(i_job):
         i, (k, flags, kind) = i_job
@@ -495,7 +565,7 @@ def run(a, base, head, tmp, renames):
             if kind == 'fallback':
                 return (k, kind, 'UNCHECKED', ['does not compile alone with the fallback flags'])
             return (k, kind, 'ERROR', ['compile failed: base rc=%d head rc=%d' % (ra, rb), (ea or eb)[-800:]])
-        d = compare_objects(oa, ob, renames)
+        d = compare_objects(oa, ob, renames, STRPAIRS)
         return (k, kind, 'DIFF' if d else 'SAME', d)
 
     os.makedirs(os.path.join(tmp, 'o'), exist_ok=True)

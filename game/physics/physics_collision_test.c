@@ -30,7 +30,7 @@ void pp_physics_collision_test(void)
             {
                 for (i = 0; i < 6; i++)
                     {
-                        pp_call_v(0x800B24ECu, "iiiii", "func_800B24EC", 5, pp_ai((u32)pp_ld_s32(0x80117480u + (u32)i * 4u)), pp_ai(0x8013F380u + (u32)i * 2u), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
+                        pp_call_v(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, pp_ai((u32)pp_ld_s32(0x80117480u + (u32)i * 4u)), pp_ai(0x8013F380u + (u32)i * 2u), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
                     }
             }
     }

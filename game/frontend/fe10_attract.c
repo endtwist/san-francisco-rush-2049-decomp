@@ -121,7 +121,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
                 f = pp_ld_u32(d + 0x10);
             }
             if (f & 0x100) {
-                CV(0x800BF394u, "i", "camera_aspect_ratio", 1, A(e));
+                CV(0x800BF394u, "i", "obj_sound_start_a", 1, A(e));
                 f = pp_ld_u32(d + 0x10);
             }
             pp_st_u32(d + 0x10, f & 0xFFFFFEFFu);
@@ -129,7 +129,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
         }
         if (f & 0x400) {
             pp_st_u32(d + 0x10, f & 0xFFFFFAFFu);
-            CV(0x800BF394u, "i", "camera_aspect_ratio", 1, A(e));
+            CV(0x800BF394u, "i", "obj_sound_start_a", 1, A(e));
             f = pp_ld_u32(d + 0x10);
         }
         pp_st_u32(d + 0x10, f & 0xFFFFFDFFu);
@@ -143,7 +143,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
             g |= 0x200400u;
             pp_st_u32(d + 0x10, g);
             if (!(g & 0x8000)) colour(e, 0x80142A7Au);
-            CV(0x800BF1C8u, "i", "camera_fov_control", 1, A(e));
+            CV(0x800BF1C8u, "i", "obj_sound_start_b", 1, A(e));
             return 1;
         }
     }
@@ -169,14 +169,14 @@ static int att_ctrl(u32 e, u32 st, u32 d)
             f |= 0x100000u;
             pp_st_u32(d + 0x10, f);
             if (!(f & 0x8000)) colour(e, 0x80142A78u);
-            CV(0x800BF394u, "i", "camera_aspect_ratio", 1, A(e));
+            CV(0x800BF394u, "i", "obj_sound_start_a", 1, A(e));
         } else {
             f &= 0xFFEFFFFFu;
             pp_st_u32(d + 0x10, f);
             f |= 0x200000u;
             pp_st_u32(d + 0x10, f);
             if (!(f & 0x8000)) colour(e, 0x80142A7Au);
-            CV(0x800BF1C8u, "i", "camera_fov_control", 1, A(e));
+            CV(0x800BF1C8u, "i", "obj_sound_start_b", 1, A(e));
         }
     } else if (f & 0x200000) {
         f &= 0xFFDFFFFFu;
@@ -184,7 +184,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
         f |= 0x100000u;
         pp_st_u32(d + 0x10, f);
         if (!(f & 0x8000)) colour(e, 0x80142A78u);
-        CV(0x800BF394u, "i", "camera_aspect_ratio", 1, A(e));
+        CV(0x800BF394u, "i", "obj_sound_start_a", 1, A(e));
     }
     return 0;
 }
@@ -215,9 +215,9 @@ static u32 att_keys(u32 e, u32 st, u32 d)
             } else {
                 u32 f = pp_ld_u32(d + 0x10);
                 if (f & 0x4000) {
-                    CV(0x800C085Cu, "ii", "camera_build_view_matrix", 2, A(0), A(e));
+                    CV(0x800C085Cu, "ii", "anim_path_reset", 2, A(0), A(e));
                     stop = 1;
-                    CV(0x800BF1C8u, "i", "camera_fov_control", 1, A(e));
+                    CV(0x800BF1C8u, "i", "obj_sound_start_b", 1, A(e));
                 } else {
                     pp_st_u16(st + 0xE, (u16)(sf & 0xFFF7));
                     pp_st_u16(st + 0xE, (u16)((sf & 0xFFF7) | 4));
@@ -260,7 +260,7 @@ static u32 att_keys(u32 e, u32 st, u32 d)
                     pp_st_f32(st + 4, 0.0f);
                     pp_st_u32(d + 0x10, pp_ld_u32(d + 0x10) | 0x100);
                 } else if (!(f & 2)) {
-                    CV(0x800C085Cu, "ii", "camera_build_view_matrix", 2, A(0), A(e));
+                    CV(0x800C085Cu, "ii", "anim_path_reset", 2, A(0), A(e));
                     att_sound(d);
                 }
             }
@@ -296,13 +296,13 @@ void att_rot(u32 e)
         whole = dur == 0.0f;
     }
     if (whole) {
-        CV(0x800BFBE8u, "iii", "func_800BFBE8", 3, A(m), A(kr + 0x24), A(1));
+        CV(0x800BFBE8u, "iii", "quat_to_mat3", 3, A(m), A(kr + 0x24), A(1));
     } else {
         s32 n = k + 1;
         if (!(n < pp_ld_s16(d + 0x14)) && (pp_ld_u32(d + 0x10) & 2)) n = 0;
         u32 out = fp + 0x50;
-        CV(0x800BFD8Cu, "fiii", "func_800BFD8C", 4, pp_af(t / dur), A(kr + 0x24), A(keys + (u32)n * 0x44u + 0x24), A(out));
-        CV(0x800BFBE8u, "iii", "func_800BFBE8", 3, A(m), A(out), A(1));
+        CV(0x800BFD8Cu, "fiii", "quat_slerp", 4, pp_af(t / dur), A(kr + 0x24), A(keys + (u32)n * 0x44u + 0x24), A(out));
+        CV(0x800BFBE8u, "iii", "quat_to_mat3", 3, A(m), A(out), A(1));
     }
     if (!(pp_ld_u32(d + 0x10) & 0x20)) return;
     int near = 1;
@@ -319,7 +319,7 @@ void att_rot(u32 e)
         if (pp_ld_f32(0x80123E84u) < r2) near = 0;
     }
     if (near)
-        CV(0x800BF838u, "iiii", "camera_first_person", 4, A((u32)(s32)pp_ld_s16(d + 0x16)), A(e + 0x38), A(st + 0x24), A(m));
+        CV(0x800BF838u, "iiii", "movcoll_rotate", 4, A((u32)(s32)pp_ld_s16(d + 0x16)), A(e + 0x38), A(st + 0x24), A(m));
 }
 
 /* 0x800C04CC: the position step (E in a3) */
@@ -390,18 +390,18 @@ void att_pos(u32 e)
         if (pp_ld_f32(0x80123E88u) < r2) near = 0;
     }
     if (near)
-        CV(0x800C0294u, "ii", "func_800C0294", 2, A((u32)(s32)pp_ld_s16(d + 0x16)), A(w));
+        CV(0x800C0294u, "ii", "movcoll_translate", 2, A((u32)(s32)pp_ld_s16(d + 0x16)), A(w));
 }
 
 /* 0x800C0AC0: the animation task (task, a1) */
-void fe_attract_anim(u32 task, u32 a1)
+void anim_object_update(u32 task, u32 a1)
 {
     PP_FRAME_ROM(fp, 0xF8);
     pp_st_u32(fp + 0xF8, task);
     pp_st_u32(fp + 0xFC, a1);
     pp_st_u8(fp + 0xCF, 0);
     if ((s16)a1 == 0) {
-        CV(0x8009079Cu, "ii", "entity_transform_apply", 2, A(task), A(1));
+        CV(0x8009079Cu, "ii", "effect_node_free", 2, A(task), A(1));
         return;
     }
     u32 gs = pp_ld_u32(0x801174B4u);
@@ -425,10 +425,10 @@ void fe_attract_anim(u32 task, u32 a1)
         CV(0x800C00E0u, "i", "att_rot", 1, A(e));
     }
     if (pp_ld_s8(fp + 0xCF) != 0) {
-        if (pp_ld_u32(d + 0x10) & 0x100) CV(0x800BF1C8u, "i", "camera_fov_control", 1, A(e));
-        else CV(0x800BF45Cu, "i", "camera_look_at_point", 1, A(e));
+        if (pp_ld_u32(d + 0x10) & 0x100) CV(0x800BF1C8u, "i", "obj_sound_start_b", 1, A(e));
+        else CV(0x800BF45Cu, "i", "obj_sound_update", 1, A(e));
     } else {
-        CV(0x800BF1C8u, "i", "camera_fov_control", 1, A(e));
+        CV(0x800BF1C8u, "i", "obj_sound_start_b", 1, A(e));
     }
     u32 ty = 0x80117530u + (u32)(s32)pp_ld_s16(e + 0x10) * 0x30u;
     if (pp_ld_s16(ty + 0x14) != -1) {
@@ -457,7 +457,7 @@ void fe_attract_anim(u32 task, u32 a1)
             if (pp_ld_u16(st + 0xE) & 8) pp_st_f32(v + 4 * i, ax * -s);
             else pp_st_f32(v + 4 * i, ax * s);
         }
-        CV(0x800AB750u, "iiii", "func_800AB750", 4, A((u32)(s32)pp_ld_s8(e + 0x65)), A(v), A(e + 0x38), A(e + 0x14));
+        CV(0x800AB750u, "iiii", "movcoll_body_set", 4, A((u32)(s32)pp_ld_s8(e + 0x65)), A(v), A(e + 0x38), A(e + 0x14));
     }
     s32 k = pp_ld_s16(st + 0xC);
     kr = KEY(d, k);
@@ -484,16 +484,16 @@ void fe_attract_anim(u32 task, u32 a1)
     }
     if (pp_ld_u8(e + 4) & 2) return;
     if (!(pp_ld_u32(d + 0x10) & 0x8000))
-        CV(0x80090088u, "iii", "entity_spawn_callback", 3, A((u32)(s32)pp_ld_s16(e + 0xE)), A(0), A(0));
-    CV(0x800AFA84u, "ii", "func_800AFA84", 2, A(0x80143FC8u), A(e));
-    CV(0x8009079Cu, "ii", "entity_transform_apply", 2, A(pp_ld_u32(fp + 0xF8)), A(1));
+        CV(0x80090088u, "iii", "scene_node_free", 3, A((u32)(s32)pp_ld_s16(e + 0xE)), A(0), A(0));
+    CV(0x800AFA84u, "ii", "pool_node_remove", 2, A(0x80143FC8u), A(e));
+    CV(0x8009079Cu, "ii", "effect_node_free", 2, A(pp_ld_u32(fp + 0xF8)), A(1));
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_att(const PPArg *a) { RET0; fe_attract_anim(a[0].v.i, a[1].v.i); return r; }
+static PPRet t_att(const PPArg *a) { RET0; anim_object_update(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_att_rot(const PPArg *a) { RET0; att_rot(a[0].v.i); return r; }
 static PPRet t_att_pos(const PPArg *a) { RET0; att_pos(a[0].v.i); return r; }
-static const PPPortInfo at_800C0AC0 = { "fe_attract_anim", 0x800C0AC0u, "ii", 'v', 32, t_att, 'h' };
+static const PPPortInfo at_800C0AC0 = { "anim_object_update", 0x800C0AC0u, "ii", 'v', 32, t_att, 'h' };
 static const PPPortInfo at_800C00E0 = { "att_rot", 0x800C00E0u, "i", 'v', 32, t_att_rot, 'h' };
 static const PPPortInfo at_800C04CC = { "att_pos", 0x800C04CCu, "i", 'v', 32, t_att_pos, 'h' };
 /* Registered (batch 11). The one port of these three addresses: the raceframe lane's duplicate (race/rf_anim.c)

@@ -20,7 +20,7 @@ void pp_contact_impulse(u32 origin, u32 first, u32 second, f32 angle, u32 transf
         pp_st_f32(_fp + 0 + 0 /*Vec3.x*/, pp_ld_f32(origin + 0 /*Vec3.x*/) + pp_ld_f32(_fp + 0 + 0 /*Vec3.x*/));
         pp_st_f32(_fp + 0 + 4 /*Vec3.y*/, pp_ld_f32(origin + 4 /*Vec3.y*/) + pp_ld_f32(_fp + 0 + 4 /*Vec3.y*/));
         pp_st_f32(_fp + 0 + 8 /*Vec3.z*/, pp_ld_f32(origin + 8 /*Vec3.z*/) + pp_ld_f32(_fp + 0 + 8 /*Vec3.z*/));
-        pp_call_v(0x800A61B0u, "iii", "func_800A61B0", 3, pp_ai(source + 12 /*Basis.second*/), pp_ai(output + 12 /*Basis.second*/), pp_ai(transform));
+        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(source + 12 /*Basis.second*/), pp_ai(output + 12 /*Basis.second*/), pp_ai(transform));
         pp_st_f32(output + 0 /*Basis.first*/ + 0 /*Vec3.x*/, pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(angle)));
         pp_st_f32(output + 0 /*Basis.first*/ + 4 /*Vec3.y*/, 0.0f);
         pp_st_f32(output + 0 /*Basis.first*/ + 8 /*Vec3.z*/, -pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(angle)));
@@ -30,7 +30,7 @@ void pp_contact_impulse(u32 origin, u32 first, u32 second, f32 angle, u32 transf
         pp_st_f32(output + 0 /*Basis.first*/ + 0 /*Vec3.x*/, pp_ld_f32(output + 12 /*Basis.second*/ + 4 /*Vec3.y*/) * pp_ld_f32(output + 24 /*Basis.third*/ + 8 /*Vec3.z*/) - pp_ld_f32(output + 24 /*Basis.third*/ + 4 /*Vec3.y*/) * pp_ld_f32(output + 12 /*Basis.second*/ + 8 /*Vec3.z*/));
         pp_st_f32(output + 0 /*Basis.first*/ + 4 /*Vec3.y*/, pp_ld_f32(output + 12 /*Basis.second*/ + 8 /*Vec3.z*/) * pp_ld_f32(output + 24 /*Basis.third*/ + 0 /*Vec3.x*/) - pp_ld_f32(output + 24 /*Basis.third*/ + 8 /*Vec3.z*/) * pp_ld_f32(output + 12 /*Basis.second*/ + 0 /*Vec3.x*/));
         pp_st_f32(output + 0 /*Basis.first*/ + 8 /*Vec3.z*/, pp_ld_f32(output + 12 /*Basis.second*/ + 0 /*Vec3.x*/) * pp_ld_f32(output + 24 /*Basis.third*/ + 4 /*Vec3.y*/) - pp_ld_f32(output + 24 /*Basis.third*/ + 0 /*Vec3.x*/) * pp_ld_f32(output + 12 /*Basis.second*/ + 4 /*Vec3.y*/));
-        pp_call_v(0x800A61B0u, "iii", "func_800A61B0", 3, pp_ai(_fp + 0), pp_ai(position), pp_ai(output));
+        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 0), pp_ai(position), pp_ai(output));
     }
 }
 

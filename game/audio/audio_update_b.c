@@ -22,7 +22,7 @@ void pp_audio_update_b(s32 arg0, s32 arg1)
                 (s32)pp_call_i(0x800B0868u, "", "PhysicsObjectList_Update", 0);
             }
         pp_call_v(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
-        pp_call_v(0x800A04C4u, "i", "Input_ProcessGameplayPad", 1, pp_ai(0));
+        pp_call_v(0x800A04C4u, "i", "ui_frame_draw", 1, pp_ai(0));
     }
 }
 

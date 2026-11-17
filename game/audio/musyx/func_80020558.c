@@ -15,9 +15,9 @@ void pp_func_80020558(void)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
                 pp_call_v(0x80014BF8u, "", "func_80014BF8", 0);
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
             }
     }
 }

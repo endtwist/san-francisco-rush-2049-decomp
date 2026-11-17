@@ -6,7 +6,7 @@
  *              0x8017A4E4 +0xD0, centred), then four rows (0x801102B4 + i*0x40; a row
  *              is skipped while its slide-in value [+8] is between two ROM limits),
  *              each a label (string table 0x8017A4F0) and a value printed with
- *              fcvt_wrapper / func_800BE6A4 into a stack buffer and upper-cased.
+ *              fcvt_wrapper / text_strcpy into a stack buffer and upper-cased.
  *              Text positions come from brake_light_update (5th arg = out x/y).
  *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
  * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
@@ -15,19 +15,19 @@
 static void w2_lock_setup(s32 v)
 {
     pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai((u32)v));     /* IPA: $s2 */
+    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai((u32)v));     /* IPA: $s2 */
     pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
 }
 static void w2_pos(u32 a1, u32 out)
 {
-    pp_call_v(0x800A6244u, "iiiii", "brake_light_update", 5, pp_ai(0), pp_ai(a1), pp_ai(0x80150B70u), pp_ai(0), pp_ai(out));
+    pp_call_v(0x800A6244u, "iiiii", "title_pos_calc", 5, pp_ai(0), pp_ai(a1), pp_ai(0x80150B70u), pp_ai(0), pp_ai(out));
 }
 static void w2_text(s32 x, s32 y, u32 s)
 {
-    pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)(s16)y), pp_ai(s));
+    pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)(s16)y), pp_ai(s));
 }
-static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai((u32)c)); }
-static void w2_fade(f32 f) { pp_call_v(0x800ED66Cu, "f", "func_800ED66C", 1, pp_af(f)); }
+static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai((u32)c)); }
+static void w2_fade(f32 f) { pp_call_v(0x800ED66Cu, "f", "screen_fade_set", 1, pp_af(f)); }
 static void w2_copy_tint(void)
 {
     u32 a = pp_ld_u32(0x801146BCu), b = pp_ld_u32(0x801146C0u);
@@ -42,14 +42,14 @@ void pp_game_results_update(void)
 {
     PP_FRAME(_fp, 0xF0);
     const u32 out = _fp + 0xB8, buf = _fp + 0xBC;
-    pp_call_v(0x800B65B4u, "f", "render_helper", 1, pp_af(0.0f));
+    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
     pp_st_u32(0x80118E24u, 1);
     pp_st_u32(0x80118E20u, 0);
     w2_lock_setup(0xD);
     w2_colour(1);
     w2_pos(0x801105A4u, out);
     s32 x = pp_ld_s16(out), y = pp_ld_s16(out + 2);
-    u32 w = pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xD0)), pp_ai((u32)-1));
+    u32 w = pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xD0)), pp_ai((u32)-1));
     w2_text(x - (s32)(w >> 1), y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xD0));
     w2_lock_setup(0xB);
     f32 l28 = pp_ld_f32(0x80124828u), l26 = pp_ld_f32(0x8012482Cu);
@@ -67,10 +67,10 @@ void pp_game_results_update(void)
         w2_text(x, y, lab);
         switch (i) {
         case 0:
-            pp_call_v(0x800B4360u, "iii", "fcvt_wrapper", 3, pp_ai(buf), pp_ai(0x8011F6E0u), pp_ai((u32)(s32)pp_ld_s8(0x80146115u)));
+            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf), pp_ai(0x8011F6E0u), pp_ai((u32)(s32)pp_ld_s8(0x80146115u)));
             break;
         case 1:
-            pp_call_v(0x800B4360u, "iii", "fcvt_wrapper", 3, pp_ai(buf), pp_ai(0x8011F6E4u), pp_ai((u32)(s32)pp_ld_s8(0x80146114u)));
+            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf), pp_ai(0x8011F6E4u), pp_ai((u32)(s32)pp_ld_s8(0x80146114u)));
             break;
         case 2: {
             s32 m = pp_ld_s32(0x80110640u);
@@ -78,13 +78,13 @@ void pp_game_results_update(void)
             if (m == 12) s = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x88);
             else if (m == 13) s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x20) * 4);
             else s = pp_ld_u32(0x80110030u + (u32)(m * 4));
-            pp_call_v(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(buf), pp_ai(s));
+            pp_call_v(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(buf), pp_ai(s));
             break;
         }
         default: {
             u32 s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)(pp_ld_s8(0x80146117u) * 4)
                               + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x50) * 4);
-            pp_call_v(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(buf), pp_ai(s));
+            pp_call_v(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(buf), pp_ai(s));
             break;
         }
         }
@@ -100,7 +100,7 @@ void pp_game_results_update(void)
     pp_st_u32(0x80118E20u, 0);
     w2_fade(-1.0f);
     w2_copy_tint();
-    pp_call_v(0x800B65B4u, "f", "render_helper", 1, pp_af(-1.0f));
+    pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
 }
 
 PPRet pp_thunk_game_results_update(const PPArg *a)

@@ -77,13 +77,13 @@ s32 race_branch_map(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed
     PP_FRAME(fp, 0x20);                                                   /* frame */
     const u32 a_len = fp + 0x00, a_tot = fp + 0x04, b_len = fp + 0x08, a_pos = fp + 0x0C, /* frame */
               m_node = fp + 0x10, m_pos = fp + 0x14, b_pos = fp + 0x18;               /* frame */
-    if (!pp_call_i(0x800D2DCCu, "iiiii", "func_800D2DCC", 5, pp_ai((u32)node), pp_ai((u32)pos), pp_ai(a_pos),
+    if (!pp_call_i(0x800D2DCCu, "iiiii", "path_walk_next", 5, pp_ai((u32)node), pp_ai((u32)pos), pp_ai(a_pos),
                    pp_ai(a_len), pp_ai(0)))
         return 0;
-    if (!pp_call_i(0x800D2E94u, "iiiiiii", "func_800D2E94", 7, pp_ai((u32)node), pp_ai((u32)pos), pp_ai(m_node),
+    if (!pp_call_i(0x800D2E94u, "iiiiiii", "path_walk_prev", 7, pp_ai((u32)node), pp_ai((u32)pos), pp_ai(m_node),
                    pp_ai(m_pos), pp_ai(a_tot), pp_ai((u32)stop_typed), pp_ai(0)))
         return 0;
-    if (!pp_call_i(0x800D2DCCu, "iiiii", "func_800D2DCC", 5, pp_ai(pp_ld_u32(m_node)), pp_ai(pp_ld_u32(m_pos)),
+    if (!pp_call_i(0x800D2DCCu, "iiiii", "path_walk_next", 5, pp_ai(pp_ld_u32(m_node)), pp_ai(pp_ld_u32(m_pos)),
                    pp_ai(b_pos), pp_ai(b_len), pp_ai(0)))
         return 0;
     s32 pa = pp_ld_s32(a_pos), pb = pp_ld_s32(b_pos);
@@ -104,7 +104,7 @@ s32 race_branch_map(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed
     s32 al = pp_ld_s32(a_len), bl = pp_ld_s32(b_len);
     s32 tot = pp_ld_s32(a_tot) + al;
     pp_st_s32(a_tot, tot);
-    pp_call_v(0x800D2CDCu, "iiiii", "func_800D2CDC", 5, pp_ai(pp_ld_u32(m_node)), pp_ai(pp_ld_u32(m_pos)),
+    pp_call_v(0x800D2CDCu, "iiiii", "path_pos_retreat", 5, pp_ai(pp_ld_u32(m_node)), pp_ai(pp_ld_u32(m_pos)),
               pp_ai((u32)(bl - pp_div_s32(al * bl, tot))), pp_ai(out_node), pp_ai(out_pos));
     return 1;
 }

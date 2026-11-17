@@ -3,52 +3,52 @@ W2_SRCS := \
   objects/entity_physics_update.c \
   objects/entity_update_callback.c \
   objects/entity_tick_main.c \
-  render/drone_ai_update.c \
-  render/entity_lod_select.c \
+  render/car_draw_cb.c \
+  render/dl_relocate.c \
   camera/camera_transform.c \
-  save/track_collision_setup.c \
-  save/AdjustSpeed.c \
-  save/drone_set_catchup.c \
-  save/car_lod_select.c \
-  memory/wheel_setup_initial.c \
-  save/suspension_setup.c \
-  race/tire_compound_set.c \
+  save/pak_port_flush.c \
+  save/pak_note_delete.c \
+  save/pak_note_load.c \
+  save/pak_system_init.c \
+  memory/res_release_by_owner.c \
+  save/lang_res_swap.c \
+  race/race_load_slots_reset.c \
   render/car_render_full.c \
   physics/wheel_render_full.c \
   physics/differential_output.c \
   objects/particle_collision.c \
-  render/physics_sym.c \
+  render/video_options_screen.c \
   physics/physics_response.c \
   camera/camera_auto_follow.c \
   race/race_position_update.c \
-  track/func_800C3AD0.c \
+  track/trk_poly_test.c \
   camera/camera_follow_path.c \
-  cars/func_800C4F68.c \
-  physics/camera_victory.c \
-  physics/func_800CF06C.c \
+  cars/car_place_on_path.c \
+  physics/wheel_pre_pass.c \
+  physics/road.c \
   ai/drone_collision_avoid.c \
   ai/drone_pathfind_main.c \
-  input/drone_target_update.c \
-  input/func_800D8078.c \
-  audio/func_800E0050.c \
-  audio/func_800E05F0.c \
-  ai/func_800E398C.c \
-  ai/func_800E4300.c \
-  ai/func_800E451C.c \
-  ai/func_800E4B58.c \
-  race/func_800E543C.c \
-  cars/func_800E56F8.c \
-  frontend/func_800EC190.c \
+  input/controls_map_apply.c \
+  input/ctrl_map_entry_valid.c \
+  audio/car_engine_sound_update.c \
+  audio/car_sound_update.c \
+  ai/ai_steer_target_generated.c \
+  ai/ai_path_nearest_generated.c \
+  ai/ai_path_search_generated.c \
+  ai/ai_drive_generated.c \
+  race/race_car_reset.c \
+  cars/update_model.c \
+  frontend/attract_slots_setup.c \
   track/world_velocity_integrate.c \
   track/world_collision_response.c \
   ai/assign_drones.c \
-  frontend/track_texture_load.c \
+  frontend/results_flow_update.c \
   race/finish_state_alt.c \
-  race/render_viewport_init.c \
+  race/race_frame_update.c \
   race/countdown_handler.c \
   race/stat_race_start.c \
   hud/game_timer_display.c \
-  hud/checkpoint_hit.c \
+  hud/hud_elapsed_bg_anim.c \
   race/race_finish.c \
   objects/func_8010D680.c \
   frontend/func_8010E8B4.c \

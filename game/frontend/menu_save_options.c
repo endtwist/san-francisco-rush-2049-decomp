@@ -42,9 +42,9 @@ void pp_menu_save_options(void)
                 pp_st_u32(0x80146150u + (u32)i * 4u, 0x801391F8u + (u32)i * 48u);
                 pp_st_u32(0x801391F8u + (u32)i * 48u + 44 /*SaveSlot.data*/, 0x801392F0u + (u32)i * 4u);
                 pp_st_u32(0x801392F0u + (u32)i * 4u, 0x8013A028u + (u32)i * 2064u);
-                pp_call_v(0x800CCCCCu, "i", "func_800CCCCC", 1, pp_ai(0x80146150u + (u32)i * 4u));
+                pp_call_v(0x800CCCCCu, "i", "profile_init", 1, pp_ai(0x80146150u + (u32)i * 4u));
                 (s32)pp_call_i(0x80004990u, "iii", "sprintf", 3, pp_ai(pp_ld_u32(0x80146150u + (u32)i * 4u) + 20 /*SaveSlot.name*/), pp_ai(0x801211B0u), pp_ai((u32)(i + 1)));
-                pp_call_v(0x800A473Cu, "ii", "func_800A473C", 2, pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x80146150u + (u32)i * 4u) + 44 /*SaveSlot.data*/)) + 13 /*SaveData.name*/), pp_ai(pp_ld_u32(0x80146150u + (u32)i * 4u) + 20 /*SaveSlot.name*/));
+                pp_call_v(0x800A473Cu, "ii", "strcpy", 2, pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x80146150u + (u32)i * 4u) + 44 /*SaveSlot.data*/)) + 13 /*SaveData.name*/), pp_ai(pp_ld_u32(0x80146150u + (u32)i * 4u) + 20 /*SaveSlot.name*/));
             }
         pp_func_800A44E8(0x8012E6D8u, 1, 1);
         pp_func_800A44E8(0x80152020u, 1, 0);
@@ -57,10 +57,10 @@ void pp_menu_save_options(void)
                 pp_st_s8(0x8013FECAu, 3);
             }
         n = (pp_ld_s8(0x80156994u) ? 12 : 1) * 3;
-        pp_st_u32(0x8013FEC4u, pp_call_i(0x80097470u, "ii", "audio_dma_sync", 2, pp_ai(0), pp_ai((u32)(s32)((u32)n * 44u))));
+        pp_st_u32(0x8013FEC4u, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai((u32)(s32)((u32)n * 44u))));
         pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(pp_ld_u32(0x8013FEC4u)), pp_ai(0));
         pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(pp_ld_u32(0x8013FEC4u)), pp_ai(0), pp_ai((u32)n * 44u));
-        pp_st_u32(0x8012E6F8u, pp_call_i(0x80097470u, "ii", "audio_dma_sync", 2, pp_ai(0), pp_ai((u32)(s32)((u32)n * 4u))));
+        pp_st_u32(0x8012E6F8u, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai((u32)(s32)((u32)n * 4u))));
         pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(pp_ld_u32(0x8012E6F8u)), pp_ai(0));
         for (i = 0; i < n; i++)
             {

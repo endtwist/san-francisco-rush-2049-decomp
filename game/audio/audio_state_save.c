@@ -26,18 +26,18 @@ void pp_audio_fade_control(u32 node)
                         next = pp_ld_u32(cur + 4 /*Node.next*/);
                         if (entry == pp_ld_u32(cur + 12 /*Node.entry*/))
                             {
-                                pp_call_v(0x8009211Cu, "ii", "func_8009211C", 2, pp_ai(0x80146160u), pp_ai(cur));
-                                pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai(0x80146138u), pp_ai(cur), pp_ai(pp_ld_u32(0x80146138u + 8 /*List.tail*/)));
+                                pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146160u), pp_ai(cur));
+                                pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146138u), pp_ai(cur), pp_ai(pp_ld_u32(0x80146138u + 8 /*List.tail*/)));
                                 entry = pp_ld_u32(node + 12 /*Node.entry*/);
                             }
                         cur = next;
                     }
                 pp_st_s8(entry + 0 /*Entry.flags*/ + 0 * 1u, 0);
                 pp_st_s32(entry + 8 /*Entry.handle*/, 0);
-                pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai(0x80146138u), pp_ai(node), pp_ai(pp_ld_u32(0x80146138u + 8 /*List.tail*/)));
+                pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146138u), pp_ai(node), pp_ai(pp_ld_u32(0x80146138u + 8 /*List.tail*/)));
             }
         else
-            pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai(0x80146160u), pp_ai(node), pp_ai(pp_ld_u32(0x80146160u + 8 /*List.tail*/)));
+            pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146160u), pp_ai(node), pp_ai(pp_ld_u32(0x80146160u + 8 /*List.tail*/)));
     }
 }
 
@@ -74,7 +74,7 @@ s32 pp_audio_state_save(s32 resource, f32 value, f32 stream)
             return -1;
         submission = pp_ld_u32(0x80146138u + 12 /*List.head*/);
         pp_st_u8(submission + 0 /*Submission24.prefix*/ + 9 /*Node.busy*/, 0);
-        pp_call_v(0x8009211Cu, "ii", "func_8009211C", 2, pp_ai(0x80146138u), pp_ai(submission + 0 /*Submission24.prefix*/));
+        pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146138u), pp_ai(submission + 0 /*Submission24.prefix*/));
         pp_st_u8(submission + 0 /*Submission24.prefix*/ + 8 /*Node.kind*/, 0);
         pp_st_u32(submission + 0 /*Submission24.prefix*/ + 12 /*Node.entry*/, entry);
         pp_st_s32(entry + 12 /*ResourceEntry24.resource*/, resource);

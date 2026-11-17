@@ -9,8 +9,8 @@
 
 static f32 pp_lsq(u32 v);
 static s32 pp_func_800AD4C8(u32 a, u32 p, u32 out, f32 rad2);
-static s32 pp_func_800AD5D0(u32 arg0, s32 arg1, u32 arg2);
-static void pp_func_800AD650(u32 arg0, u32 arg1);
+static s32 pp_trk_vidx_decode(u32 arg0, s32 arg1, u32 arg2);
+static void pp_trk_poly_mat(u32 arg0, u32 arg1);
 s16 pp_input_process_controller(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s32 flag, u32 vcOut, u32 mat, f32 rad2);
 
 static /* lsq @ 0x00000000: mechanically ported by port.py */
@@ -54,8 +54,8 @@ s32 pp_func_800AD4C8(u32 a, u32 p, u32 out, f32 rad2)
     }
 }
 
-static /* func_800AD5D0 @ 0x800AD5D0: mechanically ported by port.py */
-s32 pp_func_800AD5D0(u32 arg0, s32 arg1, u32 arg2)
+static /* trk_vidx_decode @ 0x800AD5D0: mechanically ported by port.py */
+s32 pp_trk_vidx_decode(u32 arg0, s32 arg1, u32 arg2)
 {
     {
         u32 val;
@@ -93,8 +93,8 @@ s32 pp_func_800AD5D0(u32 arg0, s32 arg1, u32 arg2)
     }
 }
 
-static /* func_800AD650 @ 0x800AD650: mechanically ported by port.py */
-void pp_func_800AD650(u32 arg0, u32 arg1)
+static /* trk_poly_mat @ 0x800AD650: mechanically ported by port.py */
+void pp_trk_poly_mat(u32 arg0, u32 arg1)
 {
     {
         u32 o = arg1;
@@ -124,9 +124,9 @@ s16 pp_input_process_controller(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s
         s32 i;
         u32 e;
         res = 1;
-        pp_func_800AD650(poly + 4 /*Poly.body*/, mat);
+        pp_trk_poly_mat(poly + 4 /*Poly.body*/, mat);
         n = (u32)(pp_ld_u16(poly + 2 /*Poly.cnt*/) & 15);
-        pp_st_s16(outIdx, (s16)pp_func_800AD5D0((u32)(pp_ld_s32(0x80152568u) + pp_ld_u16(poly + 22 /*Poly.off*/)), (s32)n, _fp + 0));
+        pp_st_s16(outIdx, (s16)pp_trk_vidx_decode((u32)(pp_ld_s32(0x80152568u) + pp_ld_u16(poly + 22 /*Poly.off*/)), (s32)n, _fp + 0));
         i = pp_ld_u16(_fp + 0 + 0 * 2u);
         e = (u32)i * 8u + pp_ld_u32(0x8015201Cu);
         pp_st_f32(_fp + 80 + 0 * 4u, (f32)((pp_ld_s16(e + 0 /*PV.x*/) << 5) + ((pp_ld_u16(e + 6 /*PV.w*/) & 31744) >> 10)) * 0.03125f);
@@ -135,7 +135,7 @@ s16 pp_input_process_controller(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s
         pp_st_f32(_fp + 56 + 0 * 4u, pp_ld_f32(p1 + 0 * 4u) - pp_ld_f32(_fp + 80 + 0 * 4u));
         pp_st_f32(_fp + 56 + 1 * 4u, pp_ld_f32(p1 + 1 * 4u) - pp_ld_f32(_fp + 80 + 1 * 4u));
         pp_st_f32(_fp + 56 + 2 * 4u, pp_ld_f32(p1 + 2 * 4u) - pp_ld_f32(_fp + 80 + 2 * 4u));
-        pp_call_v(0x800A61B0u, "iii", "func_800A61B0", 3, pp_ai(_fp + 56), pp_ai(_fp + 32), pp_ai(mat));
+        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 56), pp_ai(_fp + 32), pp_ai(mat));
         if (pp_ld_f32(_fp + 32 + 1 * 4u) < 0.0f)
             {
                 return 0;
@@ -143,7 +143,7 @@ s16 pp_input_process_controller(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s
         pp_st_f32(_fp + 56 + 0 * 4u, pp_ld_f32(p2 + 0 * 4u) - pp_ld_f32(_fp + 80 + 0 * 4u));
         pp_st_f32(_fp + 56 + 1 * 4u, pp_ld_f32(p2 + 1 * 4u) - pp_ld_f32(_fp + 80 + 1 * 4u));
         pp_st_f32(_fp + 56 + 2 * 4u, pp_ld_f32(p2 + 2 * 4u) - pp_ld_f32(_fp + 80 + 2 * 4u));
-        pp_call_v(0x800A61B0u, "iii", "func_800A61B0", 3, pp_ai(_fp + 56), pp_ai(_fp + 44), pp_ai(mat));
+        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 56), pp_ai(_fp + 44), pp_ai(mat));
         if (pp_ld_f32(_fp + 44 + 1 * 4u) > 0.0f)
             {
                 return 0;
@@ -231,7 +231,7 @@ s16 pp_input_process_controller(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s
                     }
             }
 done:
-        pp_call_v(0x8009E820u, "iii", "func_8009E820", 3, pp_ai(_fp + 32), pp_ai(out), pp_ai(mat));
+        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(_fp + 32), pp_ai(out), pp_ai(mat));
         pp_st_f32(out + 0 * 4u, pp_ld_f32(out + 0 * 4u) + pp_ld_f32(_fp + 80 + 0 * 4u));
         pp_st_f32(out + 1 * 4u, pp_ld_f32(out + 1 * 4u) + pp_ld_f32(_fp + 80 + 1 * 4u));
         pp_st_f32(out + 2 * 4u, pp_ld_f32(out + 2 * 4u) + pp_ld_f32(_fp + 80 + 2 * 4u));

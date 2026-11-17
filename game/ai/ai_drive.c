@@ -47,7 +47,7 @@
 
 static s16 next_pt(s16 i, s16 path)
 {
-    return (s16)pp_call_i(0x800B9338u, "ii", "maxpath_next", 2, pp_ai((u32)(s32)i), pp_ai((u32)(s32)path));
+    return (s16)pp_call_i(0x800B9338u, "ii", "path_section_next", 2, pp_ai((u32)(s32)i), pp_ai((u32)(s32)path));
 }
 static u32 pts_of(s16 path) { return LDUW(PATHS + 8 * (u32)(s32)path + 4); }
 static void path_search(u32 flag, u32 car, u32 nav)
@@ -64,7 +64,7 @@ void ai_drive(u32 car)
         STF(nav + 0x20, LDF(CLOCK));
         path_search(0, car, nav);
     } else if (LDF(nav + 0) < 0.0f) {
-        STH(nav + 0x24, (s16)pp_call_i(0x800DC080u, "ii", "maxpath_prev", 2, pp_ai((u32)(s32)LDH(nav + 0x24)),
+        STH(nav + 0x24, (s16)pp_call_i(0x800DC080u, "ii", "path_point_prev", 2, pp_ai((u32)(s32)LDH(nav + 0x24)),
                                         pp_ai((u32)(s32)LDH(nav + 0x28))));
         path_search(0, car, nav);
     }
@@ -112,8 +112,8 @@ void ai_drive(u32 car)
     }
     f32 w;
     if (seg < RO_F32(0x80124464u)) {
-        pp_call_v(0x800B74A0u, "i", "debug_color", 1, pp_ai(5));
-        pp_call_v(0x800B71D4u, "iii", "debug_print", 3, pp_ai(0x50), pp_ai(0xA0), pp_ai(0x80120E50u));
+        pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(5));
+        pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai(0x50), pp_ai(0xA0), pp_ai(0x80120E50u));
         w = 1.0f;
     } else {
         w = (seg + rem) / seg;

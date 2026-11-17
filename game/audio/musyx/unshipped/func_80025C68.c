@@ -29,7 +29,7 @@ void pp_func_800250AC(void)
 {
     {
         pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x800586A8u), pp_ai(0x800586C0u), pp_ai(1));
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x800586A8u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x800586A8u), pp_ai(0), pp_ai(0));
     }
 }
 

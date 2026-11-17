@@ -77,12 +77,12 @@ static void leave(u32 next)
 {
     u32 h = pp_ld_u32(SND);
     if (h != 0) {
-        CV(0x800B358Cu, "i", "sound_stop", 1, A(h));
+        CV(0x800B358Cu, "i", "RemoveBlit", 1, A(h));
         pp_st_u32(SND, 0);
     }
     CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
     pp_st_u8(SETUP, 0);
-    CV(0x800B5570u, "i", "func_800B5570", 1, A(next));
+    CV(0x800B5570u, "i", "set_next_game_state", 1, A(next));
 }
 
 void fe_cheats_screen(void)
@@ -113,7 +113,7 @@ void fe_cheats_screen(void)
         if (v >= 9) pp_st_s16(VAL(20), 0);
         else if (v < 0) pp_st_s16(VAL(20), 8);
         CV(0x800B8374u, "", "particle_lifetime_set", 0);
-        pp_st_u32(SND, CI(0x800B37E8u, "iiii", "sound_control", 4, A(0), A(0), A(0x803B3068u), A(1)));
+        pp_st_u32(SND, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x803B3068u), A(1)));
         pp_st_u32(CURSOR, 0);
         pp_st_u32(EXITREQ, 0);
         pp_st_u32(CODEREC, 0x803B3460u + 0xA4u * pp_ld_u32(CURSOR));
@@ -123,19 +123,19 @@ void fe_cheats_screen(void)
     }
     u32 pad = pp_ld_u32(PAD);
     if (pad & 5) {
-        (void)CI(0x80092360u, "iiii", "entity_flags_apply", 4, A((pad & 1) ? 0x2Eu : 0x26u), A(0), A(1), A(0));
+        (void)CI(0x80092360u, "iiii", "snd_play", 4, A((pad & 1) ? 0x2Eu : 0x26u), A(0), A(1), A(0));
         pad = pp_ld_u32(PAD);
         pp_st_u32(EXITREQ, 2);
     } else {
         u32 rep = pp_ld_u32(0x80149784u);
         if (rep & 0xC00) {
             if (rep & 0x400) {
-                (void)CI(0x80092360u, "iiii", "entity_flags_apply", 4, A(0x28), A(0), A(1), A(0));
+                (void)CI(0x80092360u, "iiii", "snd_play", 4, A(0x28), A(0), A(1), A(0));
                 cur = pp_ld_s32(CURSOR) - 1;
                 pp_st_s32(CURSOR, cur);
                 if (cur < 0) { cur = 0x14; pp_st_s32(CURSOR, cur); }
             } else {
-                (void)CI(0x80092360u, "iiii", "entity_flags_apply", 4, A(0x27), A(0), A(1), A(0));
+                (void)CI(0x80092360u, "iiii", "snd_play", 4, A(0x27), A(0), A(1), A(0));
                 cur = pp_ld_s32(CURSOR) + 1;
                 pp_st_s32(CURSOR, cur);
                 if (cur >= 0x15) { pp_st_s32(CURSOR, 0); cur = 0; }

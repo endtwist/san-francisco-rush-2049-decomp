@@ -17,7 +17,7 @@ RACE = os.path.abspath(os.path.join(HERE, '..'))
 GC = os.path.abspath(os.path.join(RACE, '..'))
 TARGETS = {
     # 0x800C0AC0 / 0x800C04CC / 0x800C00E0: the registered port frontend/fe10_attract.c (batch 11)
-    'anim': ('frontend/fe10_attract.c', ['fe_attract_anim', 'colour', 'turn', 'att_ctrl', 'att_sound', 'att_keys']),
+    'anim': ('frontend/fe10_attract.c', ['anim_object_update', 'colour', 'turn', 'att_ctrl', 'att_sound', 'att_keys']),
     'pos': ('frontend/fe10_attract.c', ['att_pos']),
     'orient': ('frontend/fe10_attract.c', ['att_rot']),
     'layers': ('race/rf_sound.c', ['rf_car_surface_layers', 'surf_x', 'nth_div', 'layer_stop']),

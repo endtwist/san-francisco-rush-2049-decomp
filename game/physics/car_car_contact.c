@@ -39,33 +39,33 @@ void pp_car_car_contact(u32 vehicle)
                     continue;
                 for (offset = 0, point = vehicle + 244 /*Vehicle2056.corners*/; offset < (s32)48u; offset = offset + (s32)12u, ({ u32 _o = point; point += 12u; _o; }))
                     {
-                        pp_call_v(0x8009E820u, "iii", "func_8009E820", 3, pp_ai(point), pp_ai(_fp + 12), pp_ai(vehicle + 1952 /*Vehicle2056.basis*/));
+                        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(point), pp_ai(_fp + 12), pp_ai(vehicle + 1952 /*Vehicle2056.basis*/));
                         pp_st_f32(_fp + 12 + 0 /*Vec3.x*/, pp_ld_f32(vehicle + 1940 /*Vehicle2056.position*/ + 0 /*Vec3.x*/) + pp_ld_f32(_fp + 12 + 0 /*Vec3.x*/));
                         pp_st_f32(_fp + 12 + 4 /*Vec3.y*/, pp_ld_f32(vehicle + 1940 /*Vehicle2056.position*/ + 4 /*Vec3.y*/) + pp_ld_f32(_fp + 12 + 4 /*Vec3.y*/));
                         pp_st_f32(_fp + 12 + 8 /*Vec3.z*/, pp_ld_f32(vehicle + 1940 /*Vehicle2056.position*/ + 8 /*Vec3.z*/) + pp_ld_f32(_fp + 12 + 8 /*Vec3.z*/));
                         pp_st_f32(_fp + 12 + 0 /*Vec3.x*/, pp_ld_f32(_fp + 12 + 0 /*Vec3.x*/) - pp_ld_f32(other + 1940 /*Vehicle2056.position*/ + 0 /*Vec3.x*/));
                         pp_st_f32(_fp + 12 + 4 /*Vec3.y*/, pp_ld_f32(_fp + 12 + 4 /*Vec3.y*/) - pp_ld_f32(other + 1940 /*Vehicle2056.position*/ + 4 /*Vec3.y*/));
                         pp_st_f32(_fp + 12 + 8 /*Vec3.z*/, pp_ld_f32(_fp + 12 + 8 /*Vec3.z*/) - pp_ld_f32(other + 1940 /*Vehicle2056.position*/ + 8 /*Vec3.z*/));
-                        pp_call_v(0x800A61B0u, "iii", "func_800A61B0", 3, pp_ai(_fp + 12), pp_ai(_fp + 24), pp_ai(other + 1952 /*Vehicle2056.basis*/));
-                        if ((s32)pp_call_i(0x800CEC8Cu, "iif", "func_800CEC8C", 3, pp_ai(other), pp_ai(_fp + 24), pp_af(5.0f)))
+                        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 12), pp_ai(_fp + 24), pp_ai(other + 1952 /*Vehicle2056.basis*/));
+                        if ((s32)pp_call_i(0x800CEC8Cu, "iif", "PointInBody", 3, pp_ai(other), pp_ai(_fp + 24), pp_af(5.0f)))
                             {
-                                pp_call_v(0x800CE358u, "iiiiif", "menu_options_screen", 6, pp_ai(vehicle), pp_ai(vehicle), pp_ai(other), pp_ai(_fp + 0), pp_ai(_fp + 24), pp_af(5.0f));
+                                pp_call_v(0x800CE358u, "iiiiif", "setFBCollisionForce", 6, pp_ai(vehicle), pp_ai(vehicle), pp_ai(other), pp_ai(_fp + 0), pp_ai(_fp + 24), pp_af(5.0f));
                                 return;
                             }
                     }
                 for (offset = 0, point = other + 244 /*Vehicle2056.corners*/; offset != (s32)48u; offset = offset + (s32)12u, ({ u32 _o = point; point += 12u; _o; }))
                     {
-                        pp_call_v(0x8009E820u, "iii", "func_8009E820", 3, pp_ai(point), pp_ai(_fp + 12), pp_ai(other + 1952 /*Vehicle2056.basis*/));
+                        pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(point), pp_ai(_fp + 12), pp_ai(other + 1952 /*Vehicle2056.basis*/));
                         pp_st_f32(_fp + 12 + 0 /*Vec3.x*/, pp_ld_f32(other + 1940 /*Vehicle2056.position*/ + 0 /*Vec3.x*/) + pp_ld_f32(_fp + 12 + 0 /*Vec3.x*/));
                         pp_st_f32(_fp + 12 + 4 /*Vec3.y*/, pp_ld_f32(other + 1940 /*Vehicle2056.position*/ + 4 /*Vec3.y*/) + pp_ld_f32(_fp + 12 + 4 /*Vec3.y*/));
                         pp_st_f32(_fp + 12 + 8 /*Vec3.z*/, pp_ld_f32(other + 1940 /*Vehicle2056.position*/ + 8 /*Vec3.z*/) + pp_ld_f32(_fp + 12 + 8 /*Vec3.z*/));
                         pp_st_f32(_fp + 12 + 0 /*Vec3.x*/, pp_ld_f32(_fp + 12 + 0 /*Vec3.x*/) - pp_ld_f32(vehicle + 1940 /*Vehicle2056.position*/ + 0 /*Vec3.x*/));
                         pp_st_f32(_fp + 12 + 4 /*Vec3.y*/, pp_ld_f32(_fp + 12 + 4 /*Vec3.y*/) - pp_ld_f32(vehicle + 1940 /*Vehicle2056.position*/ + 4 /*Vec3.y*/));
                         pp_st_f32(_fp + 12 + 8 /*Vec3.z*/, pp_ld_f32(_fp + 12 + 8 /*Vec3.z*/) - pp_ld_f32(vehicle + 1940 /*Vehicle2056.position*/ + 8 /*Vec3.z*/));
-                        pp_call_v(0x800A61B0u, "iii", "func_800A61B0", 3, pp_ai(_fp + 12), pp_ai(_fp + 24), pp_ai(vehicle + 1952 /*Vehicle2056.basis*/));
-                        if ((s32)pp_call_i(0x800CEC8Cu, "iif", "func_800CEC8C", 3, pp_ai(vehicle), pp_ai(_fp + 24), pp_af(5.0f)))
+                        pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 12), pp_ai(_fp + 24), pp_ai(vehicle + 1952 /*Vehicle2056.basis*/));
+                        if ((s32)pp_call_i(0x800CEC8Cu, "iif", "PointInBody", 3, pp_ai(vehicle), pp_ai(_fp + 24), pp_af(5.0f)))
                             {
-                                pp_call_v(0x800CE358u, "iiiiif", "menu_options_screen", 6, pp_ai(vehicle), pp_ai(other), pp_ai(vehicle), pp_ai(_fp + 0), pp_ai(_fp + 24), pp_af(5.0f));
+                                pp_call_v(0x800CE358u, "iiiiif", "setFBCollisionForce", 6, pp_ai(vehicle), pp_ai(other), pp_ai(vehicle), pp_ai(_fp + 0), pp_ai(_fp + 24), pp_af(5.0f));
                                 return;
                             }
                     }

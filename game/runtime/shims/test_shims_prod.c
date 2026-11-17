@@ -147,9 +147,9 @@ int main(void)
         /* queues: send (0x800075E0) x2, jam (0x80007440), recv order = jam, send1, send2 */
         const u32 Q = 0x807F0400u, MB = 0x807F0440u, MSG = 0x807F0480u;
         pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(Q), pp_ai(MB), pp_ai(4));
-        pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(Q), pp_ai(11), pp_ai(0));
-        pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(Q), pp_ai(22), pp_ai(0));
-        pp_call_i(0x80007440u, "iii", "osSendMesg", 3, pp_ai(Q), pp_ai(33), pp_ai(0));
+        pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(Q), pp_ai(11), pp_ai(0));
+        pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(Q), pp_ai(22), pp_ai(0));
+        pp_call_i(0x80007440u, "iii", "osJamMesg", 3, pp_ai(Q), pp_ai(33), pp_ai(0));
         u32 got[3];
         for (int i = 0; i < 3; i++) {
             pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(Q), pp_ai(MSG), pp_ai(0));
@@ -158,7 +158,7 @@ int main(void)
         CHECK(got[0] == 33 && got[1] == 11 && got[2] == 22, "queue order %u %u %u", got[0], got[1], got[2]);
         CHECK((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(Q), pp_ai(MSG), pp_ai(0)) == -1, "recv empty NOBLOCK");
         /* events: osSetEventMesg (0x80006E10) + host adapter post */
-        pp_call_v(0x80006E10u, "iii", "osSetEventMesgAlt", 3, pp_ai(7), pp_ai(Q), pp_ai(0x77));
+        pp_call_v(0x80006E10u, "iii", "osSetEventMesg", 3, pp_ai(7), pp_ai(Q), pp_ai(0x77));
         CHECK(pp_shim_post_event(7) == 0, "post VI event");
         pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(Q), pp_ai(MSG), pp_ai(0));
         CHECK(pp_ld_u32(MSG) == 0x77, "event message delivered");
@@ -173,7 +173,7 @@ int main(void)
         if (!mgr) pp_st_u32(PPS_osPiMgrState, 1);
         const u32 IOM = 0x807F0500u, DST = 0x807F0600u;
         pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(Q), pp_ai(MB), pp_ai(4));
-        s32 rr = (s32)pp_call_i(0x80008630u, "iiiiiii", "__osPiRawStartDma", 7, pp_ai(IOM), pp_ai(0), pp_ai(0),
+        s32 rr = (s32)pp_call_i(0x80008630u, "iiiiiii", "osPiStartDma", 7, pp_ai(IOM), pp_ai(0), pp_ai(0),
                                 pp_ai(0x00B00000u), pp_ai(DST), pp_ai(64), pp_ai(Q));
         CHECK(rr == 0 && pp_ld_u8(DST + 10) == 30 && pp_ld_u8(DST + 63) == (u8)189, "PI DMA bytes");
         pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(Q), pp_ai(MSG), pp_ai(0));
@@ -183,7 +183,7 @@ int main(void)
          * (0xB0000000 | dev) & 0x1FFFFFFF (ROM 0x8000DF08..DF24), ROM offset =
          * dev & 0x0FFFFFFF; the message keeps the caller's address */
         pp_zero(DST, 64);
-        rr = (s32)pp_call_i(0x80008630u, "iiiiiii", "__osPiRawStartDma", 7, pp_ai(IOM), pp_ai(0), pp_ai(0),
+        rr = (s32)pp_call_i(0x80008630u, "iiiiiii", "osPiStartDma", 7, pp_ai(IOM), pp_ai(0), pp_ai(0),
                             pp_ai(0xB0B00010u), pp_ai(DST), pp_ai(16), pp_ai(Q));
         CHECK(rr == 0 && pp_ld_u8(DST) == 48 && pp_ld_u8(DST + 15) == 93, "PI DMA from cartridge address 0xB0B00010 = ROM 0x00B00010");
         CHECK(pp_ld_u32(IOM + 0xC) == 0xB0B00010u, "PI message keeps devAddr 0xB0B00010");

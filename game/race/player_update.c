@@ -115,9 +115,9 @@ static s32 attract_camera(u32 rec, s32 s, s32 m)
     case 1: zero_vec(G_VEC + (u32)s * 12u); return 1;
     case 2: return m == 3 ? m : 2;
     case 3: return m == 2 ? m : 3;
-    case 4: pp_call_v(0x800E9234u, "i", "func_800E9234", 1, pp_ai(rec)); return 10;
+    case 4: pp_call_v(0x800E9234u, "i", "init_view3", 1, pp_ai(rec)); return 10;
     default:
-        pp_call_v(0x800EB690u, "i", "func_800EB690", 1, pp_ai(rec));
+        pp_call_v(0x800EB690u, "i", "init_camera_on_track", 1, pp_ai(rec));
         pp_st_f32(delay, 3.0f);
         return 6;
     }
@@ -132,18 +132,18 @@ static s32 pad_camera(u32 in, u32 rec, s32 m)
     if (!(m < 4)) m = 0;
     u32 h = pp_ld_u32(in + 0x48);
     if (pp_ld_u32(pp_ld_u32(h) + 0x2C) != 0)
-        pp_call_v(0x800CC8C8u, "ii", "func_800CC8C8", 2, pp_ai(h), pp_ai((u32)m & 0xFFu));
+        pp_call_v(0x800CC8C8u, "ii", "profile_view_set", 2, pp_ai(h), pp_ai((u32)m & 0xFFu));
     if (m == 1) {
         pp_st_f32(G_VEC + (u32)(pp_ld_s8(rec + 0x35C) * 12), 0.0f);
         pp_st_f32(G_VEC + (u32)(pp_ld_s8(rec + 0x35C) * 12) + 4, 0.0f);
         pp_st_f32(G_VEC + (u32)(pp_ld_s8(rec + 0x35C) * 12) + 8, 0.0f);
     } else if (m == 2) {
-        pp_call_v(0x800E9234u, "i", "func_800E9234", 1, pp_ai(rec));
+        pp_call_v(0x800E9234u, "i", "init_view3", 1, pp_ai(rec));
         pp_st_f32(G_VIEWS + (u32)(pp_ld_s8(rec + 0x35C) * 0x98) + 0x84, pp_ld_f32(rec + 8));
         pp_st_f32(G_VIEWS + (u32)(pp_ld_s8(rec + 0x35C) * 0x98) + 0x88, pp_ld_f32(rec + 0xC) + 1.0f);
         pp_st_f32(G_VIEWS + (u32)(pp_ld_s8(rec + 0x35C) * 0x98) + 0x8C, pp_ld_f32(rec + 0x10));
     } else if (m == 3) {
-        pp_call_v(0x800E9234u, "i", "func_800E9234", 1, pp_ai(rec));
+        pp_call_v(0x800E9234u, "i", "init_view3", 1, pp_ai(rec));
     }
     return m;
 }
@@ -182,11 +182,11 @@ void race_player_update(void)
             pp_st_s8(rec + 0x35E, (s8)m);
             pp_st_s8(rec + 0x35D, (s8)m);
         }
-        pp_call_v(0x800EB028u, "i", "func_800EB028", 1, pp_ai(rec));
+        pp_call_v(0x800EB028u, "i", "setcamview", 1, pp_ai(rec));
         wheel_contacts(car, s);
     }
 
-    pp_call_v(0x800CFCA8u, "", "func_800CFCA8", 0);
+    pp_call_v(0x800CFCA8u, "", "blink_resurrecting_cars", 0);
     for (s32 i = 0; i < 6; i++) {
         u32 car = G_CARS + (u32)i * 0x808u;
         if (pp_ld_s16(car + 0x7C8) == 0) continue;

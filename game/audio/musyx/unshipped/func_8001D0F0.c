@@ -15,13 +15,13 @@ s32 pp_func_8001D0F0(u32 state, u32 position, u32 velocity, u8 level)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
                 pp_copy(state + 12 /*Emitter.position*/, position, 12u);
                 pp_copy(state + 24 /*Emitter.velocity*/, velocity, 12u);
                 pp_st_f32(state + 40 /*Emitter.gain28*/, (f32)level / 127.0f);
                 if (pp_ld_f32(state + 40 /*Emitter.gain28*/) < pp_ld_f32(state + 44 /*Emitter.current2C*/))
                     pp_st_f32(state + 44 /*Emitter.current2C*/, pp_ld_f32(state + 40 /*Emitter.gain28*/));
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
                 return 1;
             }
         return 0;

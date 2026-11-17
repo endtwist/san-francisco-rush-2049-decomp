@@ -324,7 +324,7 @@ void pp_attract_or_transition(void)
             pp_call_v(0x80007D20u, "i", "osViSetSpecialFeatures", 1, pp_ai(16));
         else
             pp_call_v(0x80007D20u, "i", "osViSetSpecialFeatures", 1, pp_ai(32));
-        pp_call_v(0x800A4934u, "", "sound_init", 0);
+        pp_call_v(0x800A4934u, "", "ui_dl_begin", 0);
         pp_call_v(0x800EDCE8u, "", "world_trigger_check", 0);
     }
 }

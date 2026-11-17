@@ -17,12 +17,12 @@ void pp_func_8001F954(u32 index)
             {
                 return;
             }
-        if ((u8)pp_call_i(0x8001467Cu, "i", "func_8001467C", 1, pp_ai((u32)(s32)index)))
+        if ((u8)pp_call_i(0x8001467Cu, "i", "hwIsActive", 1, pp_ai((u32)(s32)index)))
             {
-                pp_call_v(0x80014AF0u, "i", "func_80014AF0", 1, pp_ai((u32)(s32)index));
+                pp_call_v(0x80014AF0u, "i", "hwBreak", 1, pp_ai((u32)(s32)index));
             }
         pp_st_u32(0x8004BEB8u + index * 416u + 96 /*VoiceState.identifier*/, index);
-        pp_call_v(0x8001F6ECu, "i", "func_8001F6EC", 1, pp_ai(0x8004BEB8u + index * 416u));
+        pp_call_v(0x8001F6ECu, "i", "voiceFree", 1, pp_ai(0x8004BEB8u + index * 416u));
         pp_st_u8(0x8004BEB8u + index * 416u + 189 /*VoiceState.valueBD*/, 0);
     }
 }

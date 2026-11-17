@@ -90,7 +90,7 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
     u32 src = LDUW(0x80152460u) + t;
     c2 = LDUW(s_car) + 2 * (u32)LDW(s_wheel);
     u32 n = LDUB(src);
-    pp_call_v(0x800ADCE0u, "iiii", "face_list_unpack", 4, pp_ai(src + 1), pp_ai(n), pp_ai(list), pp_ai(LDUH(c2 + 0x5A0)));
+    pp_call_v(0x800ADCE0u, "iiii", "trk_polylist_decode", 4, pp_ai(src + 1), pp_ai(n), pp_ai(list), pp_ai(LDUH(c2 + 0x5A0)));
     for (u32 i = 0; i < n; i++) {
         u32 face = LDUW(0x801497F8u) + (u32)LDUH(list + 2 * i) * 24u;
         u32 ty = LDUH(face) & 15;
@@ -99,7 +99,7 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
         STF(dep, b);
         STW(ctr, (s32)i);
         STW(s_out, (s32)out);
-        s16 hit = (s16)pp_call_i(0x800C3AD0u, "iiiiiiif", "point_over_poly", 8, pp_ai(face), pp_ai(LDUW(s_pos)), pp_ai(0),
+        s16 hit = (s16)pp_call_i(0x800C3AD0u, "iiiiiiif", "trk_poly_test", 8, pp_ai(face), pp_ai(LDUW(s_pos)), pp_ai(0),
                                  pp_ai(pt), pp_ai(dep), pp_ai(idxp), pp_ai(b2), pp_af(-5.0f));
         i = (u32)LDW(ctr);           /* the ROM reloads the counter and out from the frame */
         out = LDUW(s_out);
@@ -127,13 +127,13 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
         pp_st_u32(car + 0x648, best);
     car = LDUW(s_car);
     if (LDUH(best) & 0x2000) {
-        pp_call_v(0x800AD128u, "iiiiif", "wall_project", 6, pp_ai(best), pp_ai(LDUH(bidx)), pp_ai(LDUW(s_pos)), pp_ai(out),
+        pp_call_v(0x800AD128u, "iiiiif", "trk_road_tube", 6, pp_ai(best), pp_ai(LDUH(bidx)), pp_ai(LDUW(s_pos)), pp_ai(out),
                   pp_ai(LDUW(s_basis)), pp_af(250.0f));
         car = LDUW(s_car);
         if (LDF(out + 4) < -5.0f)
             goto miss;
     } else if (LDUH(best) & 0x1000) {
-        pp_call_v(0x800ACC18u, "iiiii", "ramp_project", 5, pp_ai(best), pp_ai(LDUH(bidx)), pp_ai(LDUW(s_pos)), pp_ai(out),
+        pp_call_v(0x800ACC18u, "iiiii", "fPathInterp", 5, pp_ai(best), pp_ai(LDUH(bidx)), pp_ai(LDUW(s_pos)), pp_ai(out),
                   pp_ai(LDUW(s_basis)));
         car = LDUW(s_car);
     }
@@ -163,12 +163,12 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
                 STB(car + 0x640, 1);
             } else if (s == 7) {
                 STB(car + 0x6CD, 1);
-                pp_call_v(0x800C54F0u, "ii", "respawn_start", 2, pp_ai((u32)(s32)slot), pp_ai(1));
+                pp_call_v(0x800C54F0u, "ii", "car_respawn_start", 2, pp_ai((u32)(s32)slot), pp_ai(1));
             } else {
                 STB(car + 0x6CD, 1);
-                pp_call_v(0x800C54F0u, "ii", "respawn_start", 2, pp_ai((u32)(s32)slot), pp_ai(1));
+                pp_call_v(0x800C54F0u, "ii", "car_respawn_start", 2, pp_ai((u32)(s32)slot), pp_ai(1));
                 if (LDB(0x8010FFC0u) != 0)
-                    pp_call_v(0x80092360u, "iiii", "sfx_play", 4, pp_ai(0x15), pp_ai(0), pp_ai(1), pp_ai(2));
+                    pp_call_v(0x80092360u, "iiii", "snd_play", 4, pp_ai(0x15), pp_ai(0), pp_ai(1), pp_ai(2));
             }
         }
     }

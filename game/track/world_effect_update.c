@@ -18,12 +18,12 @@ void pp_world_effect_update(void)
         while (pp_ld_s32(0x80000300u) == 0)
             {
             }
-        pp_call_v(0x80001B44u, "iiii", "viewport_setup", 4, pp_ai((u32)pp_ld_s32(0x80000300u)), pp_ai((u32)(s32)pp_call_i(0x80001DFCu, "", "get_tv_offset", 0)), pp_ai(pp_ld_u32(0x8002AFC0u)), pp_ai(pp_ld_u32(0x8002AFC4u)));
-        pp_st_u32(0x8002EBB0u, pp_call_i(0x80097470u, "ii", "audio_dma_sync", 2, pp_ai(0), pp_ai(140832)));
+        pp_call_v(0x80001B44u, "iiii", "viewport_setup", 4, pp_ai((u32)pp_ld_s32(0x80000300u)), pp_ai((u32)(s32)pp_call_i(0x80001DFCu, "", "vi_mode_index", 0)), pp_ai(pp_ld_u32(0x8002AFC0u)), pp_ai(pp_ld_u32(0x8002AFC4u)));
+        pp_st_u32(0x8002EBB0u, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(140832)));
         pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(pp_ld_u32(0x8002EBB0u)), pp_ai(0));
-        pp_st_u32(0x80156CECu, pp_call_i(0x800CC3C0u, "ii", "sound_play_menu", 2, pp_ai(0), pp_ai(140832)));
+        pp_st_u32(0x80156CECu, pp_call_i(0x800CC3C0u, "ii", "heap_alloc_top", 2, pp_ai(0), pp_ai(140832)));
         pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(pp_ld_u32(0x80156CECu)), pp_ai(0));
-        pp_st_u32(0x80157240u, pp_call_i(0x800CC3C0u, "ii", "sound_play_menu", 2, pp_ai(0), pp_ai(140832)));
+        pp_st_u32(0x80157240u, pp_call_i(0x800CC3C0u, "ii", "heap_alloc_top", 2, pp_ai(0), pp_ai(140832)));
         pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(pp_ld_u32(0x80157240u)), pp_ai(0));
         pp_st_u32(0x80156BE0u + 0 * 128u + 124 /*Record128.buffer*/, pp_st_u32(0x80156CECu, (pp_ld_u32(0x80156CECu) + 32) & ~63u));
         pp_st_u32(0x8002EBB0u, (pp_ld_u32(0x8002EBB0u) + 32) & ~63u);
@@ -36,8 +36,8 @@ void pp_world_effect_update(void)
         pp_st_u32(0x8015B260u, pp_ld_u32(0x8015B250u) + 1728 * 1u);
         pp_st_u32(0x801497C8u, pp_ld_u32(0x8015B250u) + 40128 * 1u);
         pp_st_u32(0x801497F4u, pp_ld_u32(0x801497C8u));
-        pp_call_v(0x800A5B3Cu, "", "func_800A5B3C", 0);
-        pp_call_v(0x800A5488u, "", "func_800A5488", 0);
+        pp_call_v(0x800A5B3Cu, "", "scene_reset", 0);
+        pp_call_v(0x800A5488u, "", "hud_obj_pool_init", 0);
         pp_call_v(0x800B82C8u, "", "particle_velocity_set", 0);
     }
 }

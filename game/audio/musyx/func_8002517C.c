@@ -9,7 +9,7 @@
 /* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 u32 pp_func_8002517C(void)
 {
-    return pp_call_i(0x800075E0u, "iii", "func_800075E0", 3, pp_ai(0x800586A8u), pp_ai(0), pp_ai(0));
+    return pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x800586A8u), pp_ai(0), pp_ai(0));
 }
 
 PPRet pp_thunk_func_8002517C(const PPArg *a)

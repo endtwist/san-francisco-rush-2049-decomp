@@ -4,7 +4,7 @@
  *      entry per address, lookups work, and pp_rt_init() installed the hand
  *      adapters (production dispatch = hand > registry > stub);
  *   2. pp_call to a ported address runs the C port natively (math_utility
- *      0x8008D6B0 copies a 3x3 matrix in the mirror; func_8008B3C8 returns
+ *      0x8008D6B0 copies a 3x3 matrix in the mirror; vec3_length returns
  *      |v| as f32);
  *   3. 0x800D1CE0 dispatches to the race lane's race_finish_place hand port;
  *   4. pp_call to an UNPORTED address is a loud stub: "STUB: ... pp_call
@@ -47,7 +47,7 @@ int main(void)
     for (int i = 0; i < 9; i++)
         CHECK(gc_rf32(0x80300100u + 4 * i) == (f32)(i + 1) * 0.5f, "math_utility copy word %d", i);
     gc_wf32(0x80300200u, 3.0f); gc_wf32(0x80300204u, 4.0f); gc_wf32(0x80300208u, 12.0f);
-    f32 mag = pp_call_f(0x8008B3C8u, "i", "func_8008B3C8", 1, pp_ai(0x80300200u));
+    f32 mag = pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(0x80300200u));
     CHECK(mag == 13.0f, "func_8008B3C8 |(3,4,12)| = %g, want 13", (double)mag);
 
     /* 3. 0x800D1CE0 race_finish_place is registered (race lane hand port,

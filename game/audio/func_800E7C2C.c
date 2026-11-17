@@ -8,8 +8,8 @@
 #include "pp_rt.h"
 
 static u32 pp_func_80097468(u32 heap);
-static u32 pp_audio_helper(u32 heap, u32 size, u32 owner, s32 tag);
-static void pp_func_800E7B44(u32 heap, u16 count, u16 a);
+static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
+static void pp_heap_init(u32 heap, u16 count, u16 a);
 u32 pp_func_800E7C2C(u32 heap, u32 size, u16 count, u16 a);
 
 static /* func_80097468 @ 0x80097468: mechanically ported by port.py */
@@ -25,7 +25,7 @@ u32 pp_func_80097468(u32 heap)
 }
 
 static /* audio_helper @ 0x80097384: mechanically ported by port.py */
-u32 pp_audio_helper(u32 heap, u32 size, u32 owner, s32 tag)
+u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
 {
     {
         u32 b;
@@ -80,8 +80,8 @@ u32 pp_audio_helper(u32 heap, u32 size, u32 owner, s32 tag)
     }
 }
 
-static /* func_800E7B44 @ 0x800E7B44: mechanically ported by port.py */
-void pp_func_800E7B44(u32 heap, u16 count, u16 a)
+static /* heap_init @ 0x800E7B44: mechanically ported by port.py */
+void pp_heap_init(u32 heap, u16 count, u16 a)
 {
     {
         if (a == 0)
@@ -104,7 +104,7 @@ void pp_func_800E7B44(u32 heap, u16 count, u16 a)
         pp_st_u32(heap + 24 /*Heap.tbl*/ + 8 /*HandleTable.next*/, 0);
         if (count > 0)
             {
-                pp_st_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/, pp_audio_helper(heap, (u32)(count * 4), 0, 1));
+                pp_st_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/, pp_heap_block_alloc(heap, (u32)(count * 4), 0, 1));
                 pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(pp_ld_u32(heap + 24 /*Heap.tbl*/ + 4 /*HandleTable.slots*/)), pp_ai(0), pp_ai((u32)(count * 4)));
             }
         else
@@ -121,9 +121,9 @@ u32 pp_func_800E7C2C(u32 heap, u32 size, u16 count, u16 a)
         u32 h;
         u32 p;
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        h = pp_audio_helper(pp_func_80097468(heap), size + 64, 0, 1);
+        h = pp_heap_block_alloc(pp_func_80097468(heap), size + 64, 0, 1);
         pp_st_u32(h + 16 /*Heap.end*/, h + ((size + 95) & (u32)~31));
-        pp_func_800E7B44(h, count, a);
+        pp_heap_init(h, count, a);
         for (p = pp_ld_u32(0x801527C8u); p != 0; p = pp_ld_u32(p + 4 /*Heap.next*/))
             {
                 if (pp_ld_u32(p + 4 /*Heap.next*/) == 0)
@@ -132,7 +132,7 @@ u32 pp_func_800E7C2C(u32 heap, u32 size, u16 count, u16 a)
                         break;
                     }
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
         return h;
     }
 }

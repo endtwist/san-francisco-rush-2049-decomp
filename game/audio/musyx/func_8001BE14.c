@@ -21,7 +21,7 @@ void pp_func_8001BE14(u8 volume, u16 time, u8 group)
                 ++time;
             }
         pp_st_u32(_fp + 0, time);
-        pp_call_v(0x8001E930u, "i", "func_8001E930", 1, pp_ai(_fp + 0));
+        pp_call_v(0x8001E930u, "i", "sndConvertMs", 1, pp_ai(_fp + 0));
         switch ((s32)group)
             {
                 case 255:

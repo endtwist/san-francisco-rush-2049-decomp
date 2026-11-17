@@ -70,14 +70,14 @@ void pp_net_state_validate(void)
                         for (k = 0; k != 6; k++)
                             {
                                 track = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(p + 72 /*.ref*/) + 0 /*.car*/) + 44 /*.data*/) + 0 /*.base*/) + 140 /*.tracks*/ + (u32)k * 96u;
-                                n0 = n0 + (s32)pp_call_i(0x800B78A4u, "ii", "func_800B78A4", 2, pp_ai((u32)(pp_ld_u16(track + 92 /*.unk5C*/) & 255)), pp_ai(16));
-                                n1 = n1 + (s32)pp_call_i(0x800B78A4u, "ii", "func_800B78A4", 2, pp_ai((u32)(pp_ld_u16(track + 92 /*.unk5C*/) & 65280)), pp_ai(16));
+                                n0 = n0 + (s32)pp_call_i(0x800B78A4u, "ii", "unl_bitcount", 2, pp_ai((u32)(pp_ld_u16(track + 92 /*.unk5C*/) & 255)), pp_ai(16));
+                                n1 = n1 + (s32)pp_call_i(0x800B78A4u, "ii", "unl_bitcount", 2, pp_ai((u32)(pp_ld_u16(track + 92 /*.unk5C*/) & 65280)), pp_ai(16));
                             }
                         for (k = 0; k != 4; k++)
                             {
                                 cup = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(p + 72 /*.ref*/) + 0 /*.car*/) + 44 /*.data*/) + 0 /*.base*/) + 1292 /*.cups*/ + (u32)k * 64u;
-                                n2 = n2 + (s32)pp_call_i(0x800B78A4u, "ii", "func_800B78A4", 2, pp_ai((u32)(pp_ld_u16(cup + 60 /*.unk3C*/) & 255)), pp_ai(16));
-                                n3 = n3 + (s32)pp_call_i(0x800B78A4u, "ii", "func_800B78A4", 2, pp_ai((u32)(pp_ld_u16(cup + 60 /*.unk3C*/) & 65280)), pp_ai(16));
+                                n2 = n2 + (s32)pp_call_i(0x800B78A4u, "ii", "unl_bitcount", 2, pp_ai((u32)(pp_ld_u16(cup + 60 /*.unk3C*/) & 255)), pp_ai(16));
+                                n3 = n3 + (s32)pp_call_i(0x800B78A4u, "ii", "unl_bitcount", 2, pp_ai((u32)(pp_ld_u16(cup + 60 /*.unk3C*/) & 65280)), pp_ai(16));
                             }
                         if (n0 >= 48)
                             {

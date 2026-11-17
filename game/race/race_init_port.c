@@ -64,7 +64,7 @@ void pp_race_init(void)
                 pp_st_s16(car + 1732 /*Car.half1732*/, -1);
                 pp_st_s8(player + 856 /*Player.byte856*/, 0);
                 pp_st_s32(car + 1020 /*Car.word1020*/, -1);
-                pp_call_v(0x800B27E4u, "i", "func_800B27E4", 1, pp_ai(player));
+                pp_call_v(0x800B27E4u, "i", "car_slots_clear", 1, pp_ai(player));
                 pp_st_s16(car + 1992 /*Car.half1992*/, (s16)((pp_ld_u8(0x80153E88u + (u32)i * 8u + 6 /*Config.flags*/) & 128) != 0));
                 if (pp_ld_s16(car + 1992 /*Car.half1992*/))
                     {
@@ -122,7 +122,7 @@ void pp_race_init(void)
                                 }
                         pp_st_s16(car + 2018 /*Car.half2018*/, 0);
                         pp_st_s16(car + 2020 /*Car.half2020*/, (s16)pp_func_800B930C(pp_ld_s16(car + 2018 /*Car.half2018*/)));
-                        pp_call_v(0x800EC270u, "ii", "func_800EC270", 2, pp_ai(car), pp_ai(player));
+                        pp_call_v(0x800EC270u, "ii", "race_record_init", 2, pp_ai(car), pp_ai(player));
                         if (!pp_ld_u32(player + 896 /*Player.reference*/) && !pp_ld_s16(car + 1994 /*Car.half1994*/))
                             {
                                 bounds = 0x8011F844u + (u8)pp_ld_s8(car + 8 /*Car.byte8*/) * 16u;

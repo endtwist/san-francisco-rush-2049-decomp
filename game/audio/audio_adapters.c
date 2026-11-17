@@ -4,8 +4,8 @@
  * These are the stubs the decompiled audio path hits first when it runs natively
  * (tools/audio/native: real menu dump, audio thread + AI thread + RSP stage), in reach order:
  *
- *   (func_8002C5E0, the D-cache line walk the engine hits first, is a MusyX port:
- *    game/libultra/func_8002C5E0.c.)
+ *   (dcache_create_dirty_range, the D-cache line walk the engine hits first, is a MusyX port:
+ *    game/libultra/dcache_create_dirty_range.c.)
  *   osAiSetNextBuffer 0x8000BE70  libultra: the RDRAM-visible part is ROM-exact (the
  *                  hdwrBugFlag byte 0x8002C3C0: set iff (vaddr + len) & 0x1FFF == 0, and the
  *                  -0x2000 start correction when it was set), osVirtualToPhysical through the

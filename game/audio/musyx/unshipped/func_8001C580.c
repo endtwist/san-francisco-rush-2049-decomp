@@ -18,7 +18,7 @@ s32 pp_func_8001C580(u8 request, u32 buffer, u32 samples, u32 frequency, u8 volu
         f32 ratio;
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
                 index = (s32)pp_call_i(0x8001F898u, "i", "func_8001F898", 1, pp_ai(request));
                 if (index != -1)
                     {
@@ -35,13 +35,13 @@ s32 pp_func_8001C580(u8 request, u32 buffer, u32 samples, u32 frequency, u8 volu
                         pp_st_u32(_fp + 0 + 4 /*SampleInfo.data*/, buffer);
                         pp_st_u32(0x8004FA50u + (u32)index * 24u + 4 /*SampleBuffer.callback*/, callback);
                         pp_st_u32(0x8004FA50u + (u32)index * 24u + 20 /*SampleBuffer.context*/, context);
-                        pp_call_v(0x800146B4u, "iii", "func_800146B4", 3, pp_ai((u32)index), pp_ai(_fp + 0), pp_ai(1));
+                        pp_call_v(0x800146B4u, "iii", "hwInitSamplePlayback", 3, pp_ai((u32)index), pp_ai(_fp + 0), pp_ai(1));
                         ratio = (f32)frequency / (f32)pp_ld_s32(0x8004F800u);
-                        pp_call_v(0x80014A0Cu, "ii", "func_80014A0C", 2, pp_ai((u32)index), pp_ai((u16)pp_f2i_u32(ratio * 4096.0f)));
-                        pp_call_v(0x80014A74u, "iiiii", "func_80014A74", 5, pp_ai((u32)index), pp_ai((u32)volume << 16), pp_ai((u32)pan << 16), pp_ai((u32)span << 16), pp_ai((u32)aux << 16));
-                        pp_call_v(0x800149BCu, "i", "func_800149BC", 1, pp_ai((u32)index));
+                        pp_call_v(0x80014A0Cu, "ii", "hwSetPitch", 2, pp_ai((u32)index), pp_ai((u16)pp_f2i_u32(ratio * 4096.0f)));
+                        pp_call_v(0x80014A74u, "iiiii", "hwSetVolume", 5, pp_ai((u32)index), pp_ai((u32)volume << 16), pp_ai((u32)pan << 16), pp_ai((u32)span << 16), pp_ai((u32)aux << 16));
+                        pp_call_v(0x800149BCu, "i", "hwStart", 1, pp_ai((u32)index));
                     }
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
                 return index;
             }
         return -1;

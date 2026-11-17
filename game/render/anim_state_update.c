@@ -31,7 +31,7 @@ void pp_anim_state_update(u32 v, s16 op)
         s32 appearance;
         if (op == 0)
             {
-                pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai(1), pp_ai(15));
+                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai(1), pp_ai(15));
                 pp_st_u32(v + 20 /*Visual.callback*/, 0);
                 pp_st_s16(v + 6 /*Visual.object*/, -1);
                 return;
@@ -55,9 +55,9 @@ void pp_anim_state_update(u32 v, s16 op)
         show = (appearance & 16) == 0;
         if (show)
             show = pp_ld_s8(car + 863 /*Car952.hidden*/) == 0;
-        if (!(s32)pp_call_i(0x8008B26Cu, "ii", "model_bounds_calc", 2, pp_ai((u32)show), pp_ai(v)))
+        if (!(s32)pp_call_i(0x8008B26Cu, "ii", "visual_show_set", 2, pp_ai((u32)show), pp_ai(v)))
             return;
-        (s32)pp_call_i(0x8008D8D8u, "iii", "matrix_scale_apply", 3, pp_ai(v), pp_ai((u32)(pp_ld_s8(car + 861 /*Car952.render_state*/) >= 2)), pp_ai((u32)(s32)controller));
+        (s32)pp_call_i(0x8008D8D8u, "iii", "visual_part_show_set", 3, pp_ai(v), pp_ai((u32)(pp_ld_s8(car + 861 /*Car952.render_state*/) >= 2)), pp_ai((u32)(s32)controller));
         if (pp_ld_u16(m + 1564 /*Model2056.visual_code*/ + (u32)tire * 2u) == 1)
             {
                 t = (f32)(mph >> 2) * pp_ld_f32(0x80123940u);
@@ -112,7 +112,7 @@ void pp_anim_state_update(u32 v, s16 op)
                         if (!pp_ld_s8(0x80156994u) && pp_ld_s8(0x8015978Cu) >= 0 && pp_ld_s8(0x8015978Cu) < 6)
                             index = 16;
                     }
-                pp_call_v(0x8008D870u, "iii", "func_8008D870", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai((u32)pp_ld_s32(0x80143F68u + (u32)index * 4u)), pp_ai((u32)-1));
+                pp_call_v(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai((u32)pp_ld_s32(0x80143F68u + (u32)index * 4u)), pp_ai((u32)-1));
             }
         pp_call_v(0x8008D764u, "ii", "euler_to_matrix", 2, pp_ai(_fp + 12), pp_ai(_fp + 48));
         if (tire >= 2)
@@ -120,8 +120,8 @@ void pp_anim_state_update(u32 v, s16 op)
         else
             scale = pp_ld_f32(0x801112DCu + (u32)row * 52u + pp_ld_u8(m + 8 /*Model2056.car_type*/) * 4u);
         if (scale != 1.0f)
-            pp_call_v(0x8008B32Cu, "iif", "func_8008B32C", 3, pp_ai(_fp + 12), pp_ai(_fp + 12), pp_af(scale));
-        pp_call_v(0x8008D6FCu, "iii", "func_8008D6FC", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai(_fp + 0), pp_ai(_fp + 12));
+            pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(_fp + 12), pp_ai(_fp + 12), pp_af(scale));
+        pp_call_v(0x8008D6FCu, "iii", "scene_node_pose_set", 3, pp_ai((u32)pp_ld_s16(v + 6 /*Visual.object*/)), pp_ai(_fp + 0), pp_ai(_fp + 12));
         if (lucent)
             ({ u32 _t1 = 0x8012E700u + (u32)pp_ld_s16(v + 6 /*Visual.object*/) * 68u + 0 /*Object68.flags*/; pp_st_u32(_t1, pp_ld_u32(_t1) ^ 2147483648u); });
         else

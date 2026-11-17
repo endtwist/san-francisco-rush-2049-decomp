@@ -153,7 +153,7 @@ void pp_camera_dolly(u32 m, u32 tirev, f32 normalforce, f32 torque, u32 tire, u3
         l2 = k2;
         l3 = k3;
         maxf = Cfmax * normalforce;
-        alpha = pp_call_f(0x800BC21Cu, "i", "func_800BC21C", 1, pp_ai(tirev));
+        alpha = pp_call_f(0x800BC21Cu, "i", "persp_divide_clamped", 1, pp_ai(tirev));
         pp_st_f32(tire + 76 /*.sliptorque*/, (f32)0);
         if (alpha >= (f32)0)
             {

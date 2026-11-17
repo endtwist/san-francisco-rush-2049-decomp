@@ -17,8 +17,8 @@ void pp_music_tempo_adjust(s16 arg0, s16 arg1, s32 _a_arg2)
     {
         u32 ap;
         ap = _fp + 0 + 4 * 1u;
-        (s32)pp_call_i(0x80002CD0u, "iii", "fcvt", 3, pp_ai(_fp + 4), pp_ai((u32)pp_ld_s32(_fp + 0)), pp_ai(ap));
-        pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)arg0), pp_ai((u32)(s32)arg1), pp_ai(_fp + 4));
+        (s32)pp_call_i(0x80002CD0u, "iii", "vsprintf", 3, pp_ai(_fp + 4), pp_ai((u32)pp_ld_s32(_fp + 0)), pp_ai(ap));
+        pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)arg0), pp_ai((u32)(s32)arg1), pp_ai(_fp + 4));
     }
 }
 

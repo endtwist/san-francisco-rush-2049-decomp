@@ -17,7 +17,7 @@ void pp_track_lighting_setup(void)
             {
                 case 0:
                     case 3:
-                        pp_call_v(0x800F56E0u, "", "func_800F56E0", 0);
+                        pp_call_v(0x800F56E0u, "", "race_stats_commit", 0);
                 break;
                 case 1:
                     pp_call_v(0x800F54C0u, "", "place_cars_in_order", 0);

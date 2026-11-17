@@ -38,7 +38,7 @@
 
 static s16 next_point(s16 i, s16 path)
 {
-    return (s16)pp_call_i(0x800B9338u, "ii", "maxpath_next", 2, pp_ai((u32)(s32)i), pp_ai((u32)(s32)path));
+    return (s16)pp_call_i(0x800B9338u, "ii", "path_section_next", 2, pp_ai((u32)(s32)i), pp_ai((u32)(s32)path));
 }
 static u32 point_addr(s16 path, s16 i) { return LDUW(PATHS + 8 * (u32)(s32)path + 4) + (u32)(s32)i * 8u; }
 
@@ -90,7 +90,7 @@ void ai_path_search(u32 flag, u32 car, u32 nav)
             STH(pos16 + 0, (s16)pp_f2i_s32(LDF(car + 0x794)));
             STH(pos16 + 2, (s16)pp_f2i_s32(LDF(car + 0x798)));
             STH(pos16 + 4, (s16)pp_f2i_s32(LDF(car + 0x79C)));
-            s16 pi = (s16)pp_call_i(0x800E4300u, "iiiii", "path_nearest", 5, pp_ai(pos16), pp_ai((u32)(s32)LDH(nav + 0x28)),
+            s16 pi = (s16)pp_call_i(0x800E4300u, "iiiii", "ai_path_nearest", 5, pp_ai(pos16), pp_ai((u32)(s32)LDH(nav + 0x28)),
                                     pp_ai((u32)(s32)LDH(nav + 0x24)), pp_ai((u32)(s32)LDH(car + 0x7E2)), pp_ai((u32)(s32)cur));
             u32 p0 = point_addr(cur, pi);
             f32 pz = (f32)LDH(p0 + 4), px = (f32)LDH(p0 + 0);

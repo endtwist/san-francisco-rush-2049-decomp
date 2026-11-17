@@ -7,7 +7,7 @@
  * Lays out four player-name columns: widest name (s6), widest label (s3), count (s7). */
 #include "pp_rt.h"
 
-#define OBJ_MGR_UPDATE(p) ((u32)pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(p), pp_ai((u32)-1)))
+#define OBJ_MGR_UPDATE(p) ((u32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(p), pp_ai((u32)-1)))
 
 void pp_particle_render(void)
 {
@@ -16,7 +16,7 @@ void pp_particle_render(void)
     u32 n = 0, wname = 0, wlabel = 0;
     s32 i;
     pp_call_v(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_v(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(11));
+    pp_call_v(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
     pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
     for (i = 0; i < 4; i++) {
         u32 base = 0x8017A4E0u, v;
@@ -31,7 +31,7 @@ void pp_particle_render(void)
         }
         if (i == 2) {
             u32 e = pp_ld_u32(base + 0x10) + pp_ld_u16(pp_ld_u32(base + 0xC) + 0x54) * 4u;
-            pp_call_v(0x800B4360u, "iiii", "fcvt_wrapper", 4, pp_ai(buf), pp_ai(0x8012267Cu),
+            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x8012267Cu),
                       pp_ai(pp_ld_u32(e)), pp_ai(pp_ld_u32(e + 4)));
             v = OBJ_MGR_UPDATE(buf);
             if (wlabel < v) wlabel = OBJ_MGR_UPDATE(buf);
@@ -43,7 +43,7 @@ void pp_particle_render(void)
     {
         u32 s0 = 0x8011AD70u;
         pp_st_u32(s0 + 4, wname + wlabel + 10);
-        u32 v = (u32)(s16)pp_call_i(0x800B3F50u, "", "object_bytes_sum_global", 0);
+        u32 v = (u32)(s16)pp_call_i(0x800B3F50u, "", "text_line_height", 0);
         pp_st_u32(s0 + 8, v * n);
         s32 w = (s32)pp_ld_u32(s0 + 4);
         s32 x = 160 - w / 2;

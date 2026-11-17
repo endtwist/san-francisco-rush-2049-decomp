@@ -31,7 +31,7 @@ void pp_engine_torque_calc(u32 node)
             }
         if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 2)
             {
-                animation = pp_call_i(0x80090284u, "", "func_80090284", 0);
+                animation = pp_call_i(0x80090284u, "", "effect_node_alloc", 0);
                 if (animation)
                     {
                         pp_st_s16(animation + 4 /*Animation24.state*/, 0);
@@ -51,7 +51,7 @@ void pp_engine_torque_calc(u32 node)
                 else
                     {
                         pp_copy(_fp + 0, 0x80118DFCu, 12u);
-                        pp_call_v(0x800AB750u, "iiii", "func_800AB750", 4, pp_ai((u32)(s32)pp_ld_s8(node + 101 /*Node.index*/)), pp_ai(_fp + 0), pp_ai(node + 68 /*Node.xform*/), pp_ai(node + 20 /*Node.matrix*/));
+                        pp_call_v(0x800AB750u, "iiii", "movcoll_body_set", 4, pp_ai((u32)(s32)pp_ld_s8(node + 101 /*Node.index*/)), pp_ai(_fp + 0), pp_ai(node + 68 /*Node.xform*/), pp_ai(node + 20 /*Node.matrix*/));
                     }
             }
     }

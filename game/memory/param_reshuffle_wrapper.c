@@ -15,7 +15,7 @@ void pp_param_reshuffle_wrapper(u32 arg0, u32 arg1)
     PP_FRAME(_fp, 8);
     {
         pp_st_s32(_fp + 0, 0);
-        pp_call_v(0x80098574u, "iiii", "camera_update_a", 4, pp_ai((u32)(s32)arg0), pp_ai(pp_ld_u32(arg0 + 8 * 1u)), pp_ai(_fp + 0), pp_ai(arg1));
+        pp_call_v(0x80098574u, "iiii", "tree_walk", 4, pp_ai((u32)(s32)arg0), pp_ai(pp_ld_u32(arg0 + 8 * 1u)), pp_ai(_fp + 0), pp_ai(arg1));
     }
 }
 

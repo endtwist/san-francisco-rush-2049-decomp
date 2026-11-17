@@ -20,8 +20,8 @@ s32 pp_func_8001FBB0(u32 identifier, u16 value)
         result = -1;
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
-                identifier = pp_call_i(0x8001EDF4u, "i", "func_8001EDF4", 1, pp_ai(identifier));
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+                identifier = pp_call_i(0x8001EDF4u, "i", "vidGetInternalId", 1, pp_ai(identifier));
                 while (identifier != 4294967295u)
                     {
                         index = identifier & 255;
@@ -32,24 +32,24 @@ s32 pp_func_8001FBB0(u32 identifier, u16 value)
                                 if (pp_ld_u32(0x8004BEB8u + index * 416u + 36 /*VoiceState.flags24*/) & 2)
                                     {
                                         slot = (u8)index;
-                                        pp_call_v(0x80020610u, "iiii", "func_80020610", 4, pp_ai(1), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState.channel55*/)), pp_ai((u8)(value >> 7)));
-                                        pp_call_v(0x80020610u, "iiii", "func_80020610", 4, pp_ai(33), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState.channel55*/)), pp_ai(low));
+                                        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(1), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState.channel55*/)), pp_ai((u8)(value >> 7)));
+                                        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(33), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState.channel55*/)), pp_ai(low));
                                     }
                                 else
                                     {
                                         slot = (u8)index;
-                                        pp_call_v(0x80020610u, "iiii", "func_80020610", 4, pp_ai(1), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/)), pp_ai((u8)(value >> 7)));
-                                        pp_call_v(0x80020610u, "iiii", "func_80020610", 4, pp_ai(33), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/)), pp_ai(low));
+                                        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(1), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/)), pp_ai((u8)(value >> 7)));
+                                        pp_call_v(0x80020610u, "iiii", "inpSetMidiCtrl", 4, pp_ai(33), pp_ai(slot), pp_ai(pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/)), pp_ai(low));
                                     }
                                 identifier = pp_ld_u32(0x8004BEB8u + index * 416u + 16 /*VoiceState.next10*/);
                             }
                         else
                             {
-                                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
                                 return result;
                             }
                     }
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
             }
         return result;
     }

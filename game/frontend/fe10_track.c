@@ -75,12 +75,12 @@ void fe_track_leave(void)
         s32 h = pp_ld_s32(r + 4);
         if (h == -1) continue;
         if (pp_ld_u32(0x801174B4u) & 0x7C03FFFEu)
-            CV(0x80090254u, "i", "sound_call_minimal", 1, A((u32)(s32)(s16)h));
+            CV(0x80090254u, "i", "scene_node_release_one", 1, A((u32)(s32)(s16)h));
         pp_st_u32(r + 4, 0xFFFFFFFFu);
     }
     pp_st_u32(0x803B7714u, 0);
     if (pp_ld_u32(0x803B7CD0u) != 0) {
-        CV(0x800B358Cu, "i", "sound_stop", 1, A(pp_ld_u32(0x803B7CD0u)));
+        CV(0x800B358Cu, "i", "RemoveBlit", 1, A(pp_ld_u32(0x803B7CD0u)));
         pp_st_u32(0x803B7CD0u, 0);
     }
     CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
@@ -88,7 +88,7 @@ void fe_track_leave(void)
     {
         s32 h = pp_ld_s32(0x803B8284u);
         if (h != -1) {
-            CV(0x80090254u, "i", "sound_call_minimal", 1, A((u32)(s32)(s16)h));
+            CV(0x80090254u, "i", "scene_node_release_one", 1, A((u32)(s32)(s16)h));
             pp_st_u32(0x803B8284u, 0xFFFFFFFFu);
         }
     }
@@ -97,7 +97,7 @@ void fe_track_leave(void)
         for (u32 r = 0x803B7CE4u; r != 0x803B8284u; r += 0x48) {
             s32 h = pp_ld_s32(r);
             if (h == -1) continue;
-            CV(0x80090254u, "i", "sound_call_minimal", 1, A((u32)(s32)(s16)h));
+            CV(0x80090254u, "i", "scene_node_release_one", 1, A((u32)(s32)(s16)h));
             pp_st_u32(r, 0xFFFFFFFFu);
         }
         gfx_wait();
@@ -113,17 +113,17 @@ void fe_track_leave(void)
             pp_st_u32(g + 0x20, pp_ld_u32(src + 8));
             pp_st_u32(g + 0x24, pp_ld_u32(src + 12));
             u32 o1 = 0x803BABC8u + 4u * (u32)k, o2 = 0x803BABE8u + 4u * (u32)k;
-            if (pp_ld_u32(o1) != 0) CV(0x800960D4u, "i", "audio_effect_process", 1, A(pp_ld_u32(o1)));
+            if (pp_ld_u32(o1) != 0) CV(0x800960D4u, "i", "heap_free_locked", 1, A(pp_ld_u32(o1)));
             u32 b = pp_ld_u32(o2);
             pp_st_u32(o1, 0);
-            if (b != 0) CV(0x800960D4u, "i", "audio_effect_process", 1, A(b));
+            if (b != 0) CV(0x800960D4u, "i", "heap_free_locked", 1, A(b));
             pp_st_u32(o2, 0);
             pp_st_u32(0x803BAAE8u + 16u * (u32)k + 8, 0);
             pp_st_u32(0x803BAAE8u + 16u * (u32)k + 12, 0);
         }
         pp_st_u8(0x803BAAE0u, 0);
     }
-    CV(0x800A5B3Cu, "", "func_800A5B3C", 0);
+    CV(0x800A5B3Cu, "", "scene_reset", 0);
     pp_st_u8(0x803B7CD4u, 0);
 }
 static void leave(void) { CV(0x8038B940u, "", "fe_track_leave", 0); }
@@ -134,7 +134,7 @@ static void options_to_profile(u32 rec)
 {
     u32 s0 = 0x8014611Du;
     for (u32 k = 0x15; k != 0x29; k++, s0++)
-        CV(0x800B4818u, "iii", "audio_bus_mix", 3, A(pp_ld_u32(rec + 0x48)), A(k & 0xFF), A((u32)(s32)pp_ld_s8(s0)));
+        CV(0x800B4818u, "iii", "profile_option_set", 3, A(pp_ld_u32(rec + 0x48)), A(k & 0xFF), A((u32)(s32)pp_ld_s8(s0)));
 }
 
 /* one option row: byte b (race options + off) stepped by d, wrapped low / high */
@@ -201,7 +201,7 @@ void fe_track_screen(void)
     PP_FRAME_ROM(fp, 0x78);
     u32 st0 = pp_ld_u32(0x801174BCu);
     if (st0 != 1) {
-        if (pp_ld_u32(0x801174B4u) != st0) { CV(0x800B5570u, "i", "func_800B5570", 1, A(0x100)); return; }
+        if (pp_ld_u32(0x801174B4u) != st0) { CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x100)); return; }
         pp_st_u32(0x801174BCu, 1);
     }
     if (pp_ld_s8(0x803B7CD4u) == 0) CV(0x8038DFECu, "", "fe_track_setup", 0);
@@ -211,21 +211,21 @@ void fe_track_screen(void)
         u32 rec = REC0 + 0x4Cu * (u32)p;
         u32 v = pp_ld_u32(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 8);
         if (v == 0) continue;
-        if (CI(0x800A361Cu, "i", "func_800A361C", 1, A(pp_ld_u8(pp_ld_u32(v) + 0x10))) != 0) {
+        if (CI(0x800A361Cu, "i", "pak_present_get", 1, A(pp_ld_u8(pp_ld_u32(v) + 0x10))) != 0) {
             leave();
-            CV(0x800B5570u, "i", "func_800B5570", 1, A(0x20));
+            CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x20));
             return;
         }
     }
     if (pp_ld_s8(0x80157244u) != 0) {
         leave();
-        CV(0x800B5570u, "i", "func_800B5570", 1, A(4));
+        CV(0x800B5570u, "i", "set_next_game_state", 1, A(4));
         return;
     }
     u32 edge = pp_ld_u32(0x8015694Cu);
     if ((edge & 3) && (pp_ld_s8(ATTR) != 0 || pp_ld_s8(VENUE) != 5)) {
         CV(0x800B5FC4u, "i", "resource_type_select", 1, A(edge));
-        CV(0x800B5570u, "i", "func_800B5570", 1, A(0x100));
+        CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x100));
         leave();
         pp_st_u32(fp + 0x70, 0);
         if (pp_ld_s16(0x8014A108u) <= 0) return;
@@ -238,9 +238,9 @@ void fe_track_screen(void)
         return;
     }
     if (edge & 4) {
-        CI(0x80092360u, "iiii", "entity_flags_apply", 4, A(0x26), A(0), A(1), A(0));
+        CI(0x80092360u, "iiii", "snd_play", 4, A(0x26), A(0), A(1), A(0));
         leave();
-        CV(0x800B5570u, "i", "func_800B5570", 1, A(pp_ld_s32(0x8014A110u) == 3 ? 0x4000 : 0x40));
+        CV(0x800B5570u, "i", "set_next_game_state", 1, A(pp_ld_s32(0x8014A110u) == 3 ? 0x4000 : 0x40));
         return;
     }
     s32 a1;
@@ -270,7 +270,7 @@ void fe_track_screen(void)
             {
                 u32 s0 = 0x8014611Du;
                 for (u32 k = 0x15; k != 0x29; k++, s0++)
-                    pp_st_u8(s0, (u8)CI(0x800B4B94u, "ii", "reverb_setup", 2, A(pp_ld_u32(REC0 + 0x48)), A(k & 0xFF)));
+                    pp_st_u8(s0, (u8)CI(0x800B4B94u, "ii", "profile_option_get", 2, A(pp_ld_u32(REC0 + 0x48)), A(k & 0xFF)));
             }
             if (pp_ld_s8(ATTR) == 0) pp_st_u32(0x803B7718u, 1);
             break;
@@ -335,14 +335,14 @@ void fe_track_screen(void)
         u32 rep = pp_ld_u32(0x80149784u);
         if (rep & 0x400) {
             if (pp_ld_s8(ATTR) != 0 || pp_ld_s8(VENUE) != 5) {
-                CI(0x80092360u, "iiii", "entity_flags_apply", 4, A(0x28), A(0), A(1), A(0));
+                CI(0x80092360u, "iiii", "snd_play", 4, A(0x28), A(0), A(1), A(0));
                 stack_residue(fp, s0);
                 pp_st_s16(CURSOR, (s16)(pp_ld_s16(CURSOR) - 1));
                 if (pp_ld_s16(CURSOR) < 0) pp_st_s16(CURSOR, (s16)(pp_ld_s16(0x803BA898u) - 1));
             }
         } else if (rep & 0x800) {
             if (pp_ld_s8(ATTR) != 0 || pp_ld_s8(VENUE) != 5) {
-                CI(0x80092360u, "iiii", "entity_flags_apply", 4, A(0x27), A(0), A(1), A(0));
+                CI(0x80092360u, "iiii", "snd_play", 4, A(0x27), A(0), A(1), A(0));
                 stack_residue(fp, s0);
                 pp_st_s16(CURSOR, (s16)(pp_ld_s16(CURSOR) + 1));
                 if (pp_ld_s16(CURSOR) >= pp_ld_s16(0x803BA898u)) pp_st_s16(CURSOR, 0);
@@ -381,7 +381,7 @@ venue_check:;
                 default: continue;
                 }
                 if (v < lo || v >= hi) continue;
-                CV(0x800CDAE0u, "iii", "menu_text_input", 3, A(pp_ld_u32(REC0 + 0x4Cu * (u32)p + 0x48)), A(mode), A((u32)(v - lo) & 0xFF));
+                CV(0x800CDAE0u, "iii", "profile_track_set", 3, A(pp_ld_u32(REC0 + 0x4Cu * (u32)p + 0x48)), A(mode), A((u32)(v - lo) & 0xFF));
             }
         }
     }

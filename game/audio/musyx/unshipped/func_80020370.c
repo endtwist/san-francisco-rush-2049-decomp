@@ -16,19 +16,19 @@ void pp_func_80020370(u16 identifier, u8 channel)
         u32 state;
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
-                state = pp_call_i(0x80017040u, "i", "func_80017040", 1, pp_ai(identifier));
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
+                state = pp_call_i(0x80017040u, "i", "dataGetFX", 1, pp_ai(identifier));
                 if (state != 0)
                     {
                         if (channel != 254)
                             {
                                 pp_st_u8(state + 9 * 1u, channel);
-                                pp_call_v(0x8001C19Cu, "ii", "func_8001C19C", 2, pp_ai(channel), pp_ai(3));
+                                pp_call_v(0x8001C19Cu, "ii", "synthSetMusicVolumeType", 2, pp_ai(channel), pp_ai(3));
                             }
                         else
                             pp_st_u8(state + 9 * 1u, 31);
                     }
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
             }
     }
 }

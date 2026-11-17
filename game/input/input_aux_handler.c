@@ -15,17 +15,17 @@ void pp_input_aux_handler(void)
     {
         if (pp_ld_s32(0x801174B4u) & 2)
             {
-                (s32)pp_call_i(0x8039A2A0u, "", "func_8039a2a0", 0);
+                (s32)pp_call_i(0x8039A2A0u, "", "fe_startup_screen", 0);
             }
         else
             if (pp_ld_s32(0x801174B4u) & 1073741824)
                 {
-                    (s32)pp_call_i(0x8038A400u, "", "func_8038a400", 0);
+                    (s32)pp_call_i(0x8038A400u, "", "fe_title_screen", 0);
                 }
             else
                 if (pp_ld_s32(0x801174B4u) & 4)
                     {
-                        (s32)pp_call_i(0x8038F454u, "", "func_8038f454", 0);
+                        (s32)pp_call_i(0x8038F454u, "", "fe_after_title_screen", 0);
                     }
                 else
                     if (pp_ld_s32(0x801174B4u) & 8)
@@ -36,8 +36,8 @@ void pp_input_aux_handler(void)
                         if (pp_ld_s32(0x801174B4u) & 16)
                             {
                                 pp_st_s8(0x80140A04u, 0);
-                                pp_call_v(0x800965BCu, "i", "entity_render_mode", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai(54), pp_ai((u32)(s8)-1))));
-                                (s32)pp_call_i(0x80390418u, "", "func_80390418", 0);
+                                pp_call_v(0x800965BCu, "i", "res_models_mirror_apply", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai(54), pp_ai((u32)(s8)-1))));
+                                (s32)pp_call_i(0x80390418u, "", "fe_menu_screen", 0);
                             }
                         else
                             if (pp_ld_s32(0x801174B4u) & 8192)
@@ -48,12 +48,12 @@ void pp_input_aux_handler(void)
                                 {
                                     if (pp_ld_s32(0x801174B4u) & 32)
                                         {
-                                            (s32)pp_call_i(0x8039842Cu, "", "func_8039842c", 0);
+                                            (s32)pp_call_i(0x8039842Cu, "", "fe_players_screen", 0);
                                         }
                                     else
                                         if (pp_ld_s32(0x801174B4u) & 64)
                                             {
-                                                (s32)pp_call_i(0x80399D10u, "", "func_80399d10", 0);
+                                                (s32)pp_call_i(0x80399D10u, "", "fe_mode_screen", 0);
                                             }
                                         else
                                             if (pp_ld_s32(0x801174B4u) & 16384)
@@ -73,7 +73,7 @@ void pp_input_aux_handler(void)
                                                     else
                                                         if (pp_ld_s32(0x801174B4u) & 512)
                                                             {
-                                                                (s32)pp_call_i(0x800DB1E0u, "", "func_800DB1E0", 0);
+                                                                (s32)pp_call_i(0x800DB1E0u, "", "options_menu_input", 0);
                                                             }
                                                         else
                                                             if (pp_ld_s32(0x801174B4u) & 1024)
@@ -83,12 +83,12 @@ void pp_input_aux_handler(void)
                                                             else
                                                                 if (pp_ld_s32(0x801174B4u) & 2048)
                                                                     {
-                                                                        pp_call_v(0x800D7634u, "", "func_800D7634", 0);
+                                                                        pp_call_v(0x800D7634u, "", "audio_options_input", 0);
                                                                     }
                                                                 else
                                                                     if (pp_ld_s32(0x801174B4u) & 4096)
                                                                         {
-                                                                            pp_call_v(0x800B8C14u, "", "physics_sym", 0);
+                                                                            pp_call_v(0x800B8C14u, "", "video_options_screen", 0);
                                                                         }
                                                                     else
                                                                         if (pp_ld_s32(0x801174B4u) & 67108864)
@@ -102,7 +102,7 @@ void pp_input_aux_handler(void)
                                                                                 }
                                 }
         pp_call_v(0x800FC9F8u, "", "func_800FC9F8", 0);
-        pp_call_v(0x800C813Cu, "ii", "func_800C813C", 2, pp_ai(0), pp_ai(0));
+        pp_call_v(0x800C813Cu, "ii", "pak_note_scan", 2, pp_ai(0), pp_ai(0));
     }
 }
 

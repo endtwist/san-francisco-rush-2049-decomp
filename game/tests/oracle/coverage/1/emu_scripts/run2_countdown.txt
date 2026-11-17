@@ -1,4 +1,4 @@
-# run2: track select savestate -> race load + countdown + start; RDRAM every 2 frames 150..640, gas from 420
+# run2: track select savestate -> race load + race_state_update + start; RDRAM every 2 frames 150..640, gas from 420
 5 load /tmp/m64-cov1/states/tracksel.st
 60 btn 80
 68 btn 0

@@ -17,7 +17,7 @@ void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second)
         f32 var_f0;
         u32 temp_v0;
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-        temp_v0 = pp_call_i(0x80091B00u, "", "func_80091B00", 0);
+        temp_v0 = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
         pp_st_s8(temp_v0 + 2 * 1u, 10);
         if (blend < 0.0f)
             {
@@ -45,8 +45,8 @@ void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second)
             }
         pp_st_s8(temp_v0 + 12 * 1u, (s8)first);
         pp_st_s8(temp_v0 + 13 * 1u, (s8)second);
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801427A8u), pp_ai(temp_v0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(temp_v0), pp_ai(0));
     }
 }
 

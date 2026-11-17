@@ -13,7 +13,7 @@ void pp_resource_slot_get(s32 arg0);
 void pp_resource_slot_get(s32 arg0)
 {
     {
-        (s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)arg0), pp_ai((u32)(s8)-1));
+        (s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai((u32)arg0), pp_ai((u32)(s8)-1));
     }
 }
 

@@ -48,10 +48,10 @@ void pp_func_80010E80(u32 configuration)
                         pp_st_s16(state + 64 /*AudioDelayState.filter*/ + 3 * 2u, 32767);
                     }
                 pp_call_v(0x80007CA0u, "ii", "osWritebackDCache", 2, pp_ai(state), pp_ai(72));
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
                 pp_st_u32(0x800382ECu, 0);
                 pp_st_u32(0x800382E8u, state);
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
             }
     }
 }

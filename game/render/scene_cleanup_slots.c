@@ -13,9 +13,9 @@ void pp_scene_cleanup_slots(void);
 void pp_scene_cleanup_slots(void)
 {
     {
-        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai(54), pp_ai((u32)(s8)-1))));
-        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai(58), pp_ai((u32)(s8)-1))));
-        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai(59), pp_ai((u32)(s8)-1))));
+        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai(54), pp_ai((u32)(s8)-1))));
+        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai(58), pp_ai((u32)(s8)-1))));
+        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai(59), pp_ai((u32)(s8)-1))));
     }
 }
 

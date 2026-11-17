@@ -115,29 +115,29 @@ static void gcopy(char *out, size_t n, u32 a)
 static void font(u32 f)                    /* 0x800B4200 under the font mutex, as the game does */
 {
     CI(0x80007270u, "iii", "osRecvMesg", 3, A(0x801461D0u), A(0), A(1));
-    CI(0x800B4200u, "i", "slot_state_setup", 1, A(f));
-    CI(0x800075E0u, "iii", "osJamMesg", 3, A(0x801461D0u), A(0), A(0));
+    CI(0x800B4200u, "i", "text_font_set", 1, A(f));
+    CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x801461D0u), A(0), A(0));
 }
-static void colour(u32 c) { CV(0x800B74A0u, "i", "dispatch_handler", 1, A(c)); }
+static void colour(u32 c) { CV(0x800B74A0u, "i", "text_color_set", 1, A(c)); }
 /* text colour indices of the game's palette (0x800B74A0): 1 white, 3 grey, 5 red, 11 green,
  * 14 yellow; 0x16 the animated highlight the menus use for the selected item */
 enum { C_WHITE = 1, C_GREY = 3, C_RED = 5, C_GREEN = 11, C_YELLOW = 14, C_LIT = 0x16 };
 static void rgba(u32 r, u32 g, u32 b, u32 a) { CV(0x800B7360u, "iiii", "set_text_rgba", 4, A(r), A(g), A(b), A(a)); }
-static void text_at(s32 x, s32 y, u32 s) { CV(0x800B71D4u, "iii", "state_utility", 3, A((u32)(s32)(s16)x), A((u32)(s32)(s16)y), A(s)); }
-static s32 text_w(u32 s) { return (s32)CI(0x800B3FA4u, "ii", "object_manager_update", 2, A(s), A((u32)(s32)(s16)-1)); }
+static void text_at(s32 x, s32 y, u32 s) { CV(0x800B71D4u, "iii", "text_draw", 3, A((u32)(s32)(s16)x), A((u32)(s32)(s16)y), A(s)); }
+static s32 text_w(u32 s) { return (s32)CI(0x800B3FA4u, "ii", "text_width", 2, A(s), A((u32)(s32)(s16)-1)); }
 static void text_c(s32 x, s32 y, u32 s) { text_at(x - (text_w(s) >> 1), y, s); }
 static void text_r(s32 x, s32 y, u32 s) { text_at(x - text_w(s), y, s); }
-static void fade(f32 a) { CV(0x800ED66Cu, "f", "func_800ED66C", 1, pp_af(a)); }
-static void depth(f32 z) { CV(0x800B65B4u, "f", "render_helper", 1, pp_af(z)); }
+static void fade(f32 a) { CV(0x800ED66Cu, "f", "screen_fade_set", 1, pp_af(a)); }
+static void depth(f32 z) { CV(0x800B65B4u, "f", "text_depth_set", 1, pp_af(z)); }
 static void shadow_default(void)
 {
-    CV(0x800BEA3Cu, "ii", "func_800BEA3C", 2, A(pp_ld_u32(0x801146BCu)), A(pp_ld_u32(0x801146C0u)));
+    CV(0x800BEA3Cu, "ii", "text_shadow_set", 2, A(pp_ld_u32(0x801146BCu)), A(pp_ld_u32(0x801146C0u)));
 }
 /* a results-screen cell box (0x80100D5C: x, w, colour bytes, y, h) */
 static void cell(s32 x, s32 y, s32 w, s32 h, u32 r, u32 g, u32 b, u32 a)
 {
     pp_st_u8(H_COL + 0, (u8)r); pp_st_u8(H_COL + 1, (u8)g); pp_st_u8(H_COL + 2, (u8)b); pp_st_u8(H_COL + 3, (u8)a);
-    CV(0x80100D5Cu, "iiiii", "func_80100D5C", 5, A((u32)x), A((u32)w), A(H_COL), A((u32)y), A((u32)h));
+    CV(0x80100D5Cu, "iiiii", "results_cell_box_draw", 5, A((u32)x), A((u32)w), A(H_COL), A((u32)y), A((u32)h));
 }
 /* screen position of a 3D point (title_pos_calc 0x800A6244, gfx state 0x80150B70) */
 static void proj(u32 pos, s32 *x, s32 *y)
@@ -157,8 +157,8 @@ static void texture(u32 r, u32 name)
 {
     PP_FRAME_ROM(fp, 0x28);
     pp_st_u32(fp + 0x10, 1);
-    u32 t = CI(0x800B24ECu, "iiiii", "func_800B24EC", 5, A(name), A(fp + 0x20), A(0), A(lang()), A(1));
-    CV(0x8008D870u, "iii", "func_8008D870", 3, A((u32)(s32)(s16)pp_ld_s32(r + 4)), A(t), A(0xFFFFFFFFu));
+    u32 t = CI(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, A(name), A(fp + 0x20), A(0), A(lang()), A(1));
+    CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)(s16)pp_ld_s32(r + 4)), A(t), A(0xFFFFFFFFu));
 }
 static void obj_new(int i, u32 model)
 {
@@ -168,7 +168,7 @@ static void obj_new(int i, u32 model)
     ident(r);
     u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x801164E8u + model * 4u)), A(0), A(lang()), A(1));
     u32 fl = model <= M_S2 ? 0x42000u : 0u;
-    s32 h = (s32)CI(0x8008E26Cu, "iiii", "func_8008E26C", 4, A(s), A(r + 0xC), A(0xFFFFFFFFu), A(fl));
+    s32 h = (s32)CI(0x8008E26Cu, "iiii", "scene_node_create", 4, A(s), A(r + 0xC), A(0xFFFFFFFFu), A(fl));
     pp_st_s32(r + 4, h);
     pp_st_u32(0x8012E700u + (u32)(s32)(s16)h * 68u + 60u, 0xFFFFFFFFu);
     pp_st_u32(r + 0x3C, 0xFFFFFFFFu);
@@ -177,8 +177,8 @@ static void obj_show(int i, int on)
 {
     s32 h = pp_ld_s32(REC(i) + 4);
     if (h == -1) return;
-    if (on) CV(0x8008B0D8u, "iii", "model_transform_setup", 3, A((u32)h), A(0), A(0xF));
-    else CV(0x8008AE8Cu, "iii", "model_data_load", 3, A((u32)h), A(0), A(0xF));
+    if (on) CV(0x8008B0D8u, "iii", "scene_node_show", 3, A((u32)h), A(0), A(0xF));
+    else CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A((u32)h), A(0), A(0xF));
 }
 static void obj_alpha(int i, u32 a)
 {
@@ -198,10 +198,10 @@ static void obj_orient2(int i, f32 tilt, f32 turn, f32 scale, int turn_first)
 {
     u32 r = REC(i), m = r + 0xC;
     ident(r);
-    if (turn_first && turn != 0.0f) CV(0x800B5940u, "fi", "func_800B5940", 2, pp_af(turn), A(m));
-    CV(0x800B5898u, "fi", "func_800B5898", 2, pp_af(tilt), A(m));
-    if (!turn_first && turn != 0.0f) CV(0x800B5940u, "fi", "func_800B5940", 2, pp_af(turn), A(m));
-    if (scale != 1.0f) CV(0x8008B32Cu, "iif", "func_8008B32C", 3, A(m), A(m), pp_af(scale));
+    if (turn_first && turn != 0.0f) CV(0x800B5940u, "fi", "mat3_turn_z", 2, pp_af(turn), A(m));
+    CV(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(tilt), A(m));
+    if (!turn_first && turn != 0.0f) CV(0x800B5940u, "fi", "mat3_turn_z", 2, pp_af(turn), A(m));
+    if (scale != 1.0f) CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(m), A(m), pp_af(scale));
 }
 static void obj_orient(int i, f32 tilt, f32 turn, f32 scale) { obj_orient2(i, tilt, turn, scale, 0); }
 static void obj_free_all(void)
@@ -209,7 +209,7 @@ static void obj_free_all(void)
     for (int i = 0; i < NREC; i++) {
         u32 r = REC(i);
         s32 h = pp_ld_s32(r + 4);
-        if (h != -1) CV(0x80090088u, "iii", "entity_spawn_callback", 3, A((u32)(s32)(s16)h), A(0), A(0));
+        if (h != -1) CV(0x80090088u, "iii", "scene_node_free", 3, A((u32)(s32)(s16)h), A(0), A(0));
         pp_st_s32(r + 4, -1);
     }
 }
@@ -336,7 +336,7 @@ static void build_rows(void)
 /* ---- screen build / tear-down ---------------------------------------------- */
 static void screen_free(void)
 {
-    if (g_elem) { CV(0x800B358Cu, "i", "sound_stop", 1, A((u32)g_elem)); g_elem = 0; }
+    if (g_elem) { CV(0x800B358Cu, "i", "RemoveBlit", 1, A((u32)g_elem)); g_elem = 0; }
     CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
     obj_free_all();
     g_built = -1;
@@ -367,7 +367,7 @@ static void screen_build(void)
     /* the text layer: a UI element like the OPTIONS screen's (descriptor 0x80116D4C), callback = host */
     pp_copy(H_DESC, 0x80116D4Cu, 0x24);
     pp_st_u32(H_DESC + 0x1C, H_CB);
-    g_elem = (int)CI(0x800B37E8u, "iiii", "sound_control", 4, A(0), A(0), A(H_DESC), A(1));
+    g_elem = (int)CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(H_DESC), A(1));
     CV(0x800B6138u, "i", "entity_audio_update", 1, A(0));
     pp_st_f32(H_SPD, 0.0f); pp_st_f32(H_SPD + 4, 180.0f);
     g_snap = 1;
@@ -579,7 +579,7 @@ static void input(void)
     }
     if (b & B_B) {
         snd_ok(b);
-        if (g_sc == SC_ONLINE) { screen_free(); g_sc = SC_ONLINE; CV(0x800B5570u, "i", "state_request", 1, A(0x10)); }
+        if (g_sc == SC_ONLINE) { screen_free(); g_sc = SC_ONLINE; CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x10)); }
         else if (g_sc == SC_LOBBY) go(g_lobby_from);
         else if (g_sc == SC_RESULTS) { g_ready = 0; go(SC_LOBBY); }
         else go(SC_ONLINE);
@@ -895,7 +895,7 @@ static PPRet t_dispatch(const PPArg *a)
         PP_FRAME_ROM(fp, 0x18); (void)fp;
         online_frame();
         CV(0x800FC9F8u, "", "func_800FC9F8", 0);
-        CV(0x800C813Cu, "ii", "func_800C813C", 2, A(0), A(0));
+        CV(0x800C813Cu, "ii", "pak_note_scan", 2, A(0), A(0));
         PPRet r; memset(&r, 0, sizeof r); return r;
     }
     int menu = s == 0x10u && boot_res_overlay == 1;
@@ -906,7 +906,7 @@ static PPRet t_dispatch(const PPArg *a)
     if (menu && pp_ld_u8(0x803B65DCu) == 0 && pp_ld_u32(0x803B6A68u) == 5u &&
         pp_ld_u32(0x801174B4u) == 0x10u && pp_ld_u32(0x801174B8u) == 0x10u) {
         g_sc = SC_ONLINE; g_built = -1; g_sel[SC_ONLINE] = 0;
-        CV(0x800B5570u, "i", "state_request", 1, A(0x10000000u));
+        CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x10000000u));
     }
     return r;
 }

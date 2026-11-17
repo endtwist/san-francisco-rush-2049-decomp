@@ -1,6 +1,6 @@
-# dust_cloud_effect: b15g killgen (batch 15 lane G, docs/109; dumps/b15G/killgen_w2.py, from docs/099)
-entry dust_cloud_effect ${ROOT}/dumps/harvest10/render/render_b_race2p/cap/dust_cloud_effect_1.bin.gz ${ROOT}/dumps/harvest10/render/render_b_race2p/cap/dust_cloud_effect_1.regs patch=h:80151AD0:8002  # b15g killgen read2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 17
-entry dust_cloud_effect ${ROOT}/dumps/harvest10/render/render_b_race2p/cap/dust_cloud_effect_1.bin.gz ${ROOT}/dumps/harvest10/render/render_b_race2p/cap/dust_cloud_effect_1.regs patch=h:80151AD0:FFFF  # b15g killgen read2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 17
-# world_object_destroy: b15g killgen (batch 15 lane G, docs/109; dumps/b15G/killgen_w2.py, from docs/099)
-entry world_object_destroy ${ROOT}/dumps/harvest10/render/attract/cap/world_object_destroy_4.bin.gz ${ROOT}/dumps/harvest10/render/attract/cap/world_object_destroy_4.regs patch=h:80299ECA:200  # b15g killgen read2: kills ' + ' -> ' - ' line 48
-entry world_object_destroy ${ROOT}/dumps/harvest10/render/attract/cap/world_object_destroy_4.bin.gz ${ROOT}/dumps/harvest10/render/attract/cap/world_object_destroy_4.regs patch=b:802E9EBD:8B,b:802E12A0:98  # b15g killgen pair: kills ' + ' -> ' - ' line 48
+# hud_speed_bg_anim: b15g killgen (batch 15 lane G, docs/109; dumps/b15G/killgen_w2.py, from docs/099)
+entry hud_speed_bg_anim ${ROOT}/dumps/harvest10/render/render_b_race2p/cap/dust_cloud_effect_1.bin.gz ${ROOT}/dumps/harvest10/render/render_b_race2p/cap/dust_cloud_effect_1.regs patch=h:80151AD0:8002  # b15g killgen read2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 17
+entry hud_speed_bg_anim ${ROOT}/dumps/harvest10/render/render_b_race2p/cap/dust_cloud_effect_1.bin.gz ${ROOT}/dumps/harvest10/render/render_b_race2p/cap/dust_cloud_effect_1.regs patch=h:80151AD0:FFFF  # b15g killgen read2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 17
+# init_camera_on_track: b15g killgen (batch 15 lane G, docs/109; dumps/b15G/killgen_w2.py, from docs/099)
+entry init_camera_on_track ${ROOT}/dumps/harvest10/render/attract/cap/world_object_destroy_4.bin.gz ${ROOT}/dumps/harvest10/render/attract/cap/world_object_destroy_4.regs patch=h:80299ECA:200  # b15g killgen read2: kills ' + ' -> ' - ' line 48
+entry init_camera_on_track ${ROOT}/dumps/harvest10/render/attract/cap/world_object_destroy_4.bin.gz ${ROOT}/dumps/harvest10/render/attract/cap/world_object_destroy_4.regs patch=b:802E9EBD:8B,b:802E12A0:98  # b15g killgen pair: kills ' + ' -> ' - ' line 48

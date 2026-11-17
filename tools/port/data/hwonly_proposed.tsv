@@ -1,6 +1,6 @@
 # Proposed HWONLY-style exclusions that are NOT an approved class yet (batch 15 lane A, docs/107 sec. 5): owner call.
-# Empty since cleanup lane C1 (docs/122): the other-thread spin-wait rows (func_800E7038, func_80014140, dma_wait_complete,
-# func_80011848, func_800C8918) are covered by oracle runs with spin= (docs/118); dma_wait_complete 0x8008AB3C taken is unreachable
+# Empty since cleanup lane C1 (docs/122): the other-thread spin-wait rows (input_init, hw_frame_callback_remove, audio_thread_main,
+# hw_dma_exit, voice_manager_shutdown) are covered by oracle runs with spin= (docs/118); audio_thread_main 0x8008AB3C taken is unreachable
 # (an approved class since 2026-11-15) and has its written row in hwonly.tsv.
 # Read by nothing. The approved-class rows of the same lane are in hwonly.tsv (method written, "batch 15 lane A").
 addr	branch_pc	outcome	reason	method	source

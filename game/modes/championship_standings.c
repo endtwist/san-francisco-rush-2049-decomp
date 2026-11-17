@@ -8,8 +8,8 @@
 #include "pp_rt.h"
 
 s32 pp_championship_standings(u32 str);
-static s32 pp_func_800DC120(void);
-static s32 pp_func_800DC1AC(u32 value, u32 nbits);
+static s32 pp_code_bits_checksum(void);
+static s32 pp_code_bits_write(u32 value, u32 nbits);
 
 /* championship_standings @ 0x800DC248: mechanically ported by port.py */
 s32 pp_championship_standings(u32 str)
@@ -36,7 +36,7 @@ s32 pp_championship_standings(u32 str)
                         ({ u32 _t2 = 0x801170ECu; pp_st_u16(_t2, (u16)(pp_ld_u16(_t2) - pp_ld_u16(0x801170F0u))); });
                         return 0;
                     }
-                if (!pp_func_800DC1AC((u32)v, 5))
+                if (!pp_code_bits_write((u32)v, 5))
                     {
                         ({ u32 _t3 = 0x801170ECu; pp_st_u16(_t3, (u16)(pp_ld_u16(_t3) - pp_ld_u16(0x801170F0u))); });
                         return 0;
@@ -44,7 +44,7 @@ s32 pp_championship_standings(u32 str)
             }
         ({ u32 _t4 = 0x801170ECu; pp_st_u16(_t4, (u16)(pp_ld_u16(_t4) - pp_ld_u16(0x801170F0u))); });
         i = 0;
-        sum = pp_func_800DC120() & ((1 << (pp_ld_u16(0x801170F0u) & 31)) - 1);
+        sum = pp_code_bits_checksum() & ((1 << (pp_ld_u16(0x801170F0u) & 31)) - 1);
         got = 0;
         pos = pp_ld_u16(0x801170ECu);
         for (i = 0; i < pp_ld_u16(0x801170F0u); i++, pos = (u16)(pos + 1))
@@ -68,8 +68,8 @@ PPRet pp_thunk_championship_standings(const PPArg *a)
 }
 const PPPortInfo pp_info_championship_standings = { "championship_standings", 0x800DC248u, "i", 'i', 32, pp_thunk_championship_standings, 'g' };
 
-static /* func_800DC120 @ 0x800DC120: mechanically ported by port.py */
-s32 pp_func_800DC120(void)
+static /* code_bits_checksum @ 0x800DC120: mechanically ported by port.py */
+s32 pp_code_bits_checksum(void)
 {
     {
         u32 bit;
@@ -95,8 +95,8 @@ s32 pp_func_800DC120(void)
     }
 }
 
-static /* func_800DC1AC @ 0x800DC1AC: mechanically ported by port.py */
-s32 pp_func_800DC1AC(u32 value, u32 nbits)
+static /* code_bits_write @ 0x800DC1AC: mechanically ported by port.py */
+s32 pp_code_bits_write(u32 value, u32 nbits)
 {
     {
         s32 i;

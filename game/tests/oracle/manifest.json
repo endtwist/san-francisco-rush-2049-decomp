@@ -1,18 +1,18 @@
 {
  "functions": {
-  "AdjustSteer": {
+  "pak_note_image_free": {
    "addr": "0x800A25C0",
    "compiles": true,
-   "file": "gen/ai/AdjustSteer.c",
+   "file": "gen/ai/pak_note_image_free.c",
    "gen_hash": "63642776dbc8",
    "override": false,
    "size": 176,
    "source": "src/blob/groups/menu_cc040_20261004/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/menu_cc040_20261004/group.c",
    "static_copies": [
-    "audio_reverb_update",
-    "func_80095EF4",
-    "func_80095F8C"
+    "heap_free",
+    "heap_block_find",
+    "heap_find"
    ],
    "subsystem": "ai",
    "transform": true
@@ -30,25 +30,25 @@
    "subsystem": "effects",
    "transform": true
   },
-  "InitMaxPath": {
+  "overlay_b_load": {
    "addr": "0x800A1244",
    "compiles": true,
-   "file": "gen/ai/InitMaxPath.c",
+   "file": "gen/ai/overlay_b_load.c",
    "gen_hash": "c2932dc23976",
    "override": false,
    "size": 136,
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/overlay_loader.c",
    "static_copies": [
-    "PrevMaxPath"
+    "game_load_overlay"
    ],
    "subsystem": "ai",
    "transform": true
   },
-  "Input_ApplyPadConfig": {
+  "UpdateBlit": {
    "addr": "0x80094EC8",
    "compiles": true,
-   "file": "gen/input/Input_ApplyPadConfig.c",
+   "file": "gen/input/UpdateBlit.c",
    "gen_hash": "bdcc136f5349",
    "override": false,
    "size": 192,
@@ -73,10 +73,10 @@
    "subsystem": "input",
    "transform": true
   },
-  "Input_ProcessGameplayPad": {
+  "ui_frame_draw": {
    "addr": "0x800A04C4",
    "compiles": true,
-   "file": "gen/render/Input_ProcessGameplayPad.c",
+   "file": "gen/render/ui_frame_draw.c",
    "gen_hash": "c326e7969913",
    "override": false,
    "size": 2720,
@@ -135,30 +135,30 @@
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c",
    "static_copies": [
-    "audio_reverb_update",
-    "func_80095EF4",
-    "func_80095F8C"
+    "heap_free",
+    "heap_block_find",
+    "heap_find"
    ],
    "subsystem": "ai",
    "transform": true
   },
-  "MP_TargetSteerPos": {
+  "snd_voice_start": {
    "addr": "0x80097AFC",
    "compiles": true,
-   "file": "gen/ai/MP_TargetSteerPos.c",
+   "file": "gen/ai/snd_voice_start.c",
    "gen_hash": "89df93386b7b",
    "override": false,
    "size": 412,
-   "source": "src/blob/groups/MP_TargetSteerPos/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/MP_TargetSteerPos/group.c",
+   "source": "src/blob/groups/snd_voice_start/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/snd_voice_start/group.c",
    "static_copies": [],
    "subsystem": "ai",
    "transform": true
   },
-  "NextMaxPath": {
+  "heap_alloc_at": {
    "addr": "0x800A0FDC",
    "compiles": true,
-   "file": "gen/ai/NextMaxPath.c",
+   "file": "gen/ai/heap_alloc_at.c",
    "gen_hash": "655c711b023e",
    "override": false,
    "size": 520,
@@ -181,10 +181,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "PrevMaxPath": {
+  "game_load_overlay": {
    "addr": "0x800A11E4",
    "compiles": true,
-   "file": "gen/ai/PrevMaxPath.c",
+   "file": "gen/ai/game_load_overlay.c",
    "gen_hash": "48b7a82e5cd1",
    "override": false,
    "size": 96,
@@ -207,10 +207,10 @@
    "subsystem": "objects",
    "transform": true
   },
-  "ambient_sound_set": {
+  "ui_box_create": {
    "addr": "0x800B3B4C",
    "compiles": true,
-   "file": "gen/audio/ambient_sound_set.c",
+   "file": "gen/audio/ui_box_create.c",
    "gen_hash": "54a9d878cea8",
    "override": false,
    "size": 448,
@@ -243,32 +243,32 @@
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c",
    "static_copies": [
-    "audio_reverb_update",
-    "func_80095EF4",
-    "func_80095F8C"
+    "heap_free",
+    "heap_block_find",
+    "heap_find"
    ],
    "subsystem": "ai",
    "transform": true
   },
-  "audio_buffer_sync": {
+  "heap_block_size": {
    "addr": "0x8009731C",
    "compiles": true,
-   "file": "gen/audio/audio_buffer_sync.c",
+   "file": "gen/audio/heap_block_size.c",
    "gen_hash": "8159988c03d3",
    "override": false,
    "size": 104,
    "source": "src/blob/groups/codex_pointer_counters_a19/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_pointer_counters_a19/group.c",
    "static_copies": [
-    "func_80095F8C"
+    "heap_find"
    ],
    "subsystem": "audio",
    "transform": true
   },
-  "audio_channel_alloc": {
+  "race_road_length": {
    "addr": "0x800BA00C",
    "compiles": true,
-   "file": "gen/race/audio_channel_alloc.c",
+   "file": "gen/race/race_road_length.c",
    "gen_hash": "2748b4498004",
    "override": false,
    "size": 676,
@@ -306,17 +306,17 @@
    "subsystem": "audio",
    "transform": true
   },
-  "audio_dma_sync": {
+  "heap_alloc": {
    "addr": "0x80097470",
    "compiles": true,
-   "file": "gen/audio/audio_dma_sync.c",
+   "file": "gen/audio/heap_alloc.c",
    "gen_hash": "e2b5caf94ea5",
    "override": false,
    "size": 124,
    "source": "src/blob/groups/audio_heap/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/audio_heap/group.c",
    "static_copies": [
-    "audio_helper",
+    "heap_block_alloc",
     "func_80097468"
    ],
    "subsystem": "audio",
@@ -348,19 +348,19 @@
    "subsystem": "audio",
    "transform": true
   },
-  "audio_effect_process": {
+  "heap_free_locked": {
    "addr": "0x800960D4",
    "compiles": true,
-   "file": "gen/audio/audio_effect_process.c",
+   "file": "gen/audio/heap_free_locked.c",
    "gen_hash": "c4122e506465",
    "override": false,
    "size": 92,
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c",
    "static_copies": [
-    "audio_reverb_update",
-    "func_80095EF4",
-    "func_80095F8C"
+    "heap_free",
+    "heap_block_find",
+    "heap_find"
    ],
    "subsystem": "audio",
    "transform": true
@@ -378,28 +378,28 @@
    "subsystem": "audio",
    "transform": true
   },
-  "audio_frame_sync": {
+  "res_request": {
    "addr": "0x80097798",
    "compiles": true,
    "context_port": true,
-   "file": "gen/audio/audio_frame_sync.c",
+   "file": "gen/audio/res_request.c",
    "gen_hash": "7aca925e9a3d",
-   "held_back": "context port (data/context_ports.txt). Registering it makes the app's track2 race write the frame display list (Rush2049-Mac GameCoreTests.testHLEFrameFromMirror asserts the DL does NOT change: \"DL builders not ported\"; verified both ways 2026-11-08). Its allocate path (audio_dma_sync PI DMA + osRecvMesg thread switch) has NO oracle evidence (mipsi REF faults \"eret\"); only the found-slot path agrees (5 direct lines, VACUOUS). Release once the alloc path is validated and the app lane updates that assertion.",
+   "held_back": "context port (data/context_ports.txt). Registering it makes the app's track2 race write the frame display list (Rush2049-Mac GameCoreTests.testHLEFrameFromMirror asserts the DL does NOT change: \"DL builders not ported\"; verified both ways 2026-11-08). Its allocate path (heap_alloc PI DMA + osRecvMesg thread switch) has NO oracle evidence (mipsi REF faults \"eret\"); only the found-slot path agrees (5 direct lines, VACUOUS). Release once the alloc path is validated and the app lane updates that assertion.",
    "override": false,
    "size": 520,
-   "source": "src/blob/groups/audio_frame_sync/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/audio_frame_sync/group.c",
+   "source": "src/blob/groups/res_request/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/res_request/group.c",
    "static_copies": [
-    "func_800972C4",
-    "func_80097694"
+    "res_slot_type_init",
+    "res_slot_find"
    ],
    "subsystem": "audio",
    "transform": true
   },
-  "audio_helper": {
+  "heap_block_alloc": {
    "addr": "0x80097384",
    "compiles": true,
-   "file": "gen/audio/audio_helper.c",
+   "file": "gen/audio/heap_block_alloc.c",
    "gen_hash": "4114906c51df",
    "override": false,
    "size": 228,
@@ -419,8 +419,8 @@
    "source": "src/blob/groups/codex_counter_guard_a30/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_counter_guard_a30/group.c",
    "static_copies": [
-    "func_80095EF4",
-    "func_80095F8C"
+    "heap_block_find",
+    "heap_find"
    ],
    "subsystem": "audio",
    "transform": true
@@ -467,10 +467,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "audio_queue_process": {
+  "pak_thread_main": {
    "addr": "0x8008A77C",
    "compiles": true,
-   "file": "gen/audio/audio_queue_process.c",
+   "file": "gen/audio/pak_thread_main.c",
    "gen_hash": "48e4e6a05907",
    "override": false,
    "size": 676,
@@ -478,32 +478,32 @@
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_rumble_thread/group.c",
    "static_copies": [
     "func_8008A6FC",
-    "func_8008A704",
+    "pak_lock",
     "func_8008A774"
    ],
    "subsystem": "audio",
    "transform": true
   },
-  "audio_reverb_update": {
+  "heap_free": {
    "addr": "0x80095FD8",
    "compiles": true,
-   "file": "gen/audio/audio_reverb_update.c",
+   "file": "gen/audio/heap_free.c",
    "gen_hash": "89120ecdc653",
    "override": false,
    "size": 244,
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c",
    "static_copies": [
-    "func_80095EF4",
-    "func_80095F8C"
+    "heap_block_find",
+    "heap_find"
    ],
    "subsystem": "audio",
    "transform": true
   },
-  "audio_start": {
+  "ui_dl_end": {
    "addr": "0x800A48C8",
    "compiles": true,
-   "file": "gen/audio/audio_start.c",
+   "file": "gen/audio/ui_dl_end.c",
    "gen_hash": "b7a134c91ea5",
    "override": false,
    "size": 108,
@@ -513,17 +513,17 @@
    "subsystem": "audio",
    "transform": true
   },
-  "audio_task_complete": {
+  "heap_alloc_clear": {
    "addr": "0x800974EC",
    "compiles": true,
-   "file": "gen/audio/audio_task_complete.c",
+   "file": "gen/audio/heap_alloc_clear.c",
    "gen_hash": "60cba2629a20",
    "override": false,
    "size": 416,
    "source": "src/blob/groups/audio_heap/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/audio_heap/group.c",
    "static_copies": [
-    "audio_helper",
+    "heap_block_alloc",
     "func_80097468"
    ],
    "subsystem": "audio",
@@ -581,10 +581,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "audio_volume_pan": {
+  "ghost_entries_drop": {
    "addr": "0x80094C28",
    "compiles": true,
-   "file": "gen/audio/audio_volume_pan.c",
+   "file": "gen/audio/ghost_entries_drop.c",
    "gen_hash": "cb27a8640a3d",
    "override": false,
    "size": 248,
@@ -594,10 +594,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "battle_mode_setup": {
+  "game_reckon_all": {
    "addr": "0x800D4EF4",
    "compiles": true,
-   "file": "gen/battle/battle_mode_setup.c",
+   "file": "gen/battle/game_reckon_all.c",
    "gen_hash": "b52a7e4297ad",
    "override": false,
    "size": 348,
@@ -620,15 +620,15 @@
    "subsystem": "game_loop",
    "transform": true
   },
-  "camera_aspect_ratio": {
+  "obj_sound_start_a": {
    "addr": "0x800BF394",
    "compiles": true,
-   "file": "gen/objects/camera_aspect_ratio.c",
+   "file": "gen/objects/obj_sound_start_a.c",
    "gen_hash": "ba479ed1e8cd",
    "override": false,
    "size": 200,
-   "source": "src/blob/groups/camera_aspect_ratio/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c",
+   "source": "src/blob/groups/obj_sound_start_a/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/obj_sound_start_a/group.c",
    "static_copies": [
     "camera_track_entry"
    ],
@@ -648,15 +648,15 @@
    "subsystem": "camera",
    "transform": true
   },
-  "camera_build_view_matrix": {
+  "anim_path_reset": {
    "addr": "0x800C085C",
    "compiles": true,
-   "file": "gen/objects/camera_build_view_matrix.c",
+   "file": "gen/objects/anim_path_reset.c",
    "gen_hash": "ff439f0375a0",
    "override": false,
    "size": 612,
-   "source": "src/blob/groups/camera_aspect_ratio/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c",
+   "source": "src/blob/groups/obj_sound_start_a/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/obj_sound_start_a/group.c",
    "static_copies": [],
    "subsystem": "objects",
    "transform": true
@@ -674,17 +674,17 @@
    "subsystem": "camera",
    "transform": true
   },
-  "camera_clip_planes": {
+  "voice_position_set": {
    "addr": "0x800BF2B8",
    "compiles": true,
-   "file": "gen/camera/camera_clip_planes.c",
+   "file": "gen/camera/voice_position_set.c",
    "gen_hash": "7bc32bcebb1d",
    "override": false,
    "size": 220,
    "source": "src/blob/groups/codex_entity_helpers_a10/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_entity_helpers_a10/group.c",
    "static_copies": [
-    "func_80091BA8",
+    "snd_handle_lookup",
     "func_800BF01C"
    ],
    "subsystem": "camera",
@@ -716,17 +716,17 @@
    "subsystem": "camera",
    "transform": true
   },
-  "camera_first_person": {
+  "movcoll_rotate": {
    "addr": "0x800BF838",
    "compiles": true,
-   "file": "gen/objects/camera_first_person.c",
+   "file": "gen/objects/movcoll_rotate.c",
    "gen_hash": "7d8794990c7c",
    "override": false,
    "size": 944,
    "source": "src/blob/groups/frontier_camera_first_person/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_first_person/camera_first_person.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_first_person/movcoll_rotate.c",
    "static_copies": [
-    "func_800AD650"
+    "trk_poly_mat"
    ],
    "subsystem": "objects",
    "transform": true
@@ -744,15 +744,15 @@
    "subsystem": "camera",
    "transform": true
   },
-  "camera_fov_control": {
+  "obj_sound_start_b": {
    "addr": "0x800BF1C8",
    "compiles": true,
-   "file": "gen/objects/camera_fov_control.c",
+   "file": "gen/objects/obj_sound_start_b.c",
    "gen_hash": "5abc9c9ef7aa",
    "override": false,
    "size": 240,
-   "source": "src/blob/groups/camera_aspect_ratio/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c",
+   "source": "src/blob/groups/obj_sound_start_a/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/obj_sound_start_a/group.c",
    "static_copies": [
     "camera_track_entry"
    ],
@@ -781,10 +781,10 @@
    "gen_hash": "ddb2f42f6623",
    "override": false,
    "size": 1020,
-   "source": "src/blob/groups/camera_aspect_ratio/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c",
+   "source": "src/blob/groups/obj_sound_start_a/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/obj_sound_start_a/group.c",
    "static_copies": [
-    "camera_build_view_matrix",
+    "anim_path_reset",
     "func_800C15FC"
    ],
    "subsystem": "camera",
@@ -829,26 +829,26 @@
    "subsystem": "camera",
    "transform": true
   },
-  "camera_shake_update": {
+  "font_char_width": {
    "addr": "0x800BDDFC",
    "compiles": true,
-   "file": "gen/camera/camera_shake_update.c",
+   "file": "gen/camera/font_char_width.c",
    "gen_hash": "ef891ff9b7f0",
    "override": false,
    "size": 180,
    "source": "src/blob/groups/codex_sound_channel_extra/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_sound_channel_extra/group.c",
    "static_copies": [
-    "func_80096288",
+    "res_debug_hook",
     "sound_update_channel"
    ],
    "subsystem": "camera",
    "transform": true
   },
-  "camera_smooth_follow": {
+  "tex_dl_scroll": {
    "addr": "0x800BD104",
    "compiles": true,
-   "file": "gen/objects/camera_smooth_follow.c",
+   "file": "gen/objects/tex_dl_scroll.c",
    "gen_hash": "e151aa98de53",
    "override": false,
    "size": 452,
@@ -871,19 +871,19 @@
    "subsystem": "camera",
    "transform": true
   },
-  "camera_target_track": {
+  "voice_play_3d": {
    "addr": "0x800AED64",
    "compiles": true,
-   "file": "gen/camera/camera_target_track.c",
+   "file": "gen/camera/voice_play_3d.c",
    "gen_hash": "a0f69a9f0e56",
    "override": false,
    "size": 636,
    "source": "src/blob/groups/frontier_camera_target_track/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_target_track/group.c",
    "static_copies": [
-    "func_80091FBC",
-    "func_8009211C",
-    "func_80092278"
+    "list_insert_before",
+    "list_remove",
+    "snd_node_alloc"
    ],
    "subsystem": "camera",
    "transform": true
@@ -901,10 +901,10 @@
    "subsystem": "camera",
    "transform": true
   },
-  "camera_update_a": {
+  "tree_walk": {
    "addr": "0x80098574",
    "compiles": true,
-   "file": "gen/camera/camera_update_a.c",
+   "file": "gen/camera/tree_walk.c",
    "gen_hash": "386d1e4f4ed6",
    "override": false,
    "size": 128,
@@ -914,10 +914,10 @@
    "subsystem": "camera",
    "transform": true
   },
-  "camera_update_b": {
+  "tree_insert": {
    "addr": "0x80098620",
    "compiles": true,
-   "file": "gen/camera/camera_update_b.c",
+   "file": "gen/camera/tree_insert.c",
    "gen_hash": "631bbb4bdad0",
    "override": false,
    "size": 144,
@@ -937,7 +937,7 @@
    "source": "src/blob/groups/frontier_particle_knot/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c",
    "static_copies": [
-    "func_8009C3F8"
+    "asin_acos_kernel"
    ],
    "subsystem": "camera",
    "transform": true
@@ -972,10 +972,10 @@
    "subsystem": "camera",
    "transform": true
   },
-  "car_angular_velocity_clamp": {
+  "deflate_mem": {
    "addr": "0x800AAE68",
    "compiles": true,
-   "file": "gen/physics/car_angular_velocity_clamp.c",
+   "file": "gen/physics/deflate_mem.c",
    "gen_hash": "dc4da7daacde",
    "override": false,
    "size": 804,
@@ -1003,10 +1003,10 @@
    "symbol": "menu_audio_settings",
    "transform": true
   },
-  "car_cg_height_set": {
+  "flush_pending": {
    "addr": "0x800A80D0",
    "compiles": true,
-   "file": "gen/physics/car_cg_height_set.c",
+   "file": "gen/physics/flush_pending.c",
    "gen_hash": "de391b4f5586",
    "override": false,
    "size": 164,
@@ -1016,10 +1016,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "car_collision_init": {
+  "_tr_stored_block": {
    "addr": "0x800A8D9C",
    "compiles": true,
-   "file": "gen/physics/car_collision_init.c",
+   "file": "gen/physics/_tr_stored_block.c",
    "gen_hash": "d58336a7aec2",
    "override": false,
    "size": 412,
@@ -1027,48 +1027,48 @@
    "source_file": "SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c",
    "static_copies": [
     "copy_block",
-    "func_800A8174"
+    "bi_windup"
    ],
    "subsystem": "physics",
    "transform": true
   },
-  "car_collision_update": {
+  "gen_codes": {
    "addr": "0x800A8F64",
    "compiles": true,
-   "file": "gen/physics/car_collision_update.c",
+   "file": "gen/physics/gen_codes.c",
    "gen_hash": "d5af067044af",
    "override": false,
    "size": 240,
    "source": "src/blob/groups/zlib_deflate/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c",
    "static_copies": [
-    "func_800A8F38"
+    "bi_reverse"
    ],
    "subsystem": "physics",
    "transform": true
   },
-  "car_crash_detect": {
+  "build_tree": {
    "addr": "0x800A9390",
    "compiles": true,
-   "file": "gen/physics/car_crash_detect.c",
+   "file": "gen/physics/build_tree.c",
    "gen_hash": "d6893cda42f8",
    "override": false,
    "size": 896,
    "source": "src/blob/groups/zlib_deflate/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c",
    "static_copies": [
-    "car_collision_update",
-    "func_800A8F38",
-    "func_800A9054",
-    "func_800A928C"
+    "gen_codes",
+    "bi_reverse",
+    "gen_bitlen",
+    "pqdownheap"
    ],
    "subsystem": "physics",
    "transform": true
   },
-  "car_crash_response": {
+  "_tr_flush_block": {
    "addr": "0x800A99C8",
    "compiles": true,
-   "file": "gen/physics/car_crash_response.c",
+   "file": "gen/physics/_tr_flush_block.c",
    "gen_hash": "0b27d17e8faa",
    "override": false,
    "size": 1632,
@@ -1076,42 +1076,42 @@
    "source_file": "SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c",
    "static_copies": [
     "build_bl_tree",
-    "car_collision_init",
-    "car_collision_update",
-    "car_crash_detect",
+    "_tr_stored_block",
+    "gen_codes",
+    "build_tree",
     "copy_block",
-    "func_800A8174",
-    "func_800A81FC",
-    "func_800A8284",
-    "func_800A8778",
-    "func_800A8F38",
-    "func_800A9054",
-    "func_800A928C",
-    "func_800A9710",
+    "bi_windup",
+    "init_block",
+    "compress_block",
+    "send_tree",
+    "bi_reverse",
+    "gen_bitlen",
+    "pqdownheap",
+    "scan_tree",
     "send_all_trees"
    ],
    "subsystem": "physics",
    "transform": true
   },
-  "car_damage_visual": {
+  "heap_compact": {
    "addr": "0x800A51E0",
    "compiles": true,
-   "file": "gen/physics/car_damage_visual.c",
+   "file": "gen/physics/heap_compact.c",
    "gen_hash": "7ec53aeac1c9",
    "override": false,
    "size": 680,
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/car_damage_visual.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/heap_compact.c",
    "static_copies": [
     "func_800A51D8"
    ],
    "subsystem": "physics",
    "transform": true
   },
-  "car_gear_shift": {
+  "scene_find_by_name": {
    "addr": "0x800A7C9C",
    "compiles": true,
-   "file": "gen/physics/car_gear_shift.c",
+   "file": "gen/physics/scene_find_by_name.c",
    "gen_hash": "c5b84140aea6",
    "override": false,
    "size": 208,
@@ -1134,10 +1134,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "car_mass_set": {
+  "scene_node_reparent": {
    "addr": "0x800A7AE4",
    "compiles": true,
-   "file": "gen/physics/car_mass_set.c",
+   "file": "gen/physics/scene_node_reparent.c",
    "gen_hash": "8d151481ba78",
    "override": false,
    "size": 276,
@@ -1161,10 +1161,10 @@
    "symbol": "object_update_full",
    "transform": true
   },
-  "car_reset_position": {
+  "fill_window": {
    "addr": "0x800AA454",
    "compiles": true,
-   "file": "gen/race/car_reset_position.c",
+   "file": "gen/race/fill_window.c",
    "gen_hash": "df50af8f1750",
    "override": false,
    "size": 692,
@@ -1176,10 +1176,10 @@
    "subsystem": "race",
    "transform": true
   },
-  "car_select_handler": {
+  "crash_wreck_timer": {
    "addr": "0x800D138C",
    "compiles": true,
-   "file": "gen/physics/car_select_handler.c",
+   "file": "gen/physics/crash_wreck_timer.c",
    "gen_hash": "504a9cb165c0",
    "override": false,
    "size": 360,
@@ -1189,10 +1189,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "car_spawn_at_checkpoint": {
+  "deflate_slow": {
    "addr": "0x800AA708",
    "compiles": true,
-   "file": "gen/race/car_spawn_at_checkpoint.c",
+   "file": "gen/race/deflate_slow.c",
    "gen_hash": "524c052cb4fe",
    "override": false,
    "size": 1068,
@@ -1200,36 +1200,36 @@
    "source_file": "SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c",
    "static_copies": [
     "build_bl_tree",
-    "car_cg_height_set",
-    "car_collision_init",
-    "car_collision_update",
-    "car_crash_detect",
-    "car_crash_response",
-    "car_reset_position",
+    "flush_pending",
+    "_tr_stored_block",
+    "gen_codes",
+    "build_tree",
+    "_tr_flush_block",
+    "fill_window",
     "copy_block",
-    "func_800A8174",
-    "func_800A81FC",
-    "func_800A8284",
-    "func_800A8778",
-    "func_800A8F38",
-    "func_800A9054",
-    "func_800A928C",
-    "func_800A9710",
-    "func_800AA028",
-    "func_800AA224",
+    "bi_windup",
+    "init_block",
+    "compress_block",
+    "send_tree",
+    "bi_reverse",
+    "gen_bitlen",
+    "pqdownheap",
+    "scan_tree",
+    "_tr_tally",
+    "longest_match",
     "read_buf",
     "send_all_trees"
    ],
    "subsystem": "race",
    "transform": true
   },
-  "car_stats_display": {
+  "event_post": {
    "addr": "0x800D197C",
    "compiles": true,
-   "file": "gen/physics/car_stats_display.c",
+   "file": "gen/physics/event_post.c",
    "gen_hash": "72b0ffcd66de",
    "override": true,
-   "override_file": "overrides/car_stats_display.c",
+   "override_file": "overrides/event_post.c",
    "override_stale": false,
    "size": 308,
    "source": "src/blob/car_stats_display.c",
@@ -1250,16 +1250,16 @@
    "source": "src/blob/groups/championship_standings/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/championship_standings/group.c",
    "static_copies": [
-    "func_800DC120",
-    "func_800DC1AC"
+    "code_bits_checksum",
+    "code_bits_write"
    ],
    "subsystem": "game_loop",
    "transform": true
   },
-  "check_mpath_save": {
+  "rumble_init_all": {
    "addr": "0x800A13E8",
    "compiles": true,
-   "file": "gen/modes/check_mpath_save.c",
+   "file": "gen/modes/rumble_init_all.c",
    "gen_hash": "1a4de6c1db42",
    "override": false,
    "size": 276,
@@ -1273,19 +1273,19 @@
    "subsystem": "modes",
    "transform": true
   },
-  "client_sync": {
+  "snd_volume_set": {
    "addr": "0x80091E5C",
    "compiles": true,
-   "file": "gen/unknown/client_sync.c",
+   "file": "gen/unknown/snd_volume_set.c",
    "gen_hash": "7541edcd7d54",
    "override": false,
    "size": 216,
    "source": "src/blob/groups/codex_transform_b109/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c",
    "static_copies": [
-    "entity_transform_calc",
-    "func_80091B00",
-    "func_80091BA8"
+    "snd_params_set",
+    "snd_cmd_alloc",
+    "snd_handle_lookup"
    ],
    "subsystem": "unknown",
    "transform": true
@@ -1317,10 +1317,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "collision_sound_play": {
+  "InitBlit": {
    "addr": "0x800B362C",
    "compiles": true,
-   "file": "gen/audio/collision_sound_play.c",
+   "file": "gen/audio/InitBlit.c",
    "gen_hash": "2423d47fb62a",
    "override": false,
    "size": 216,
@@ -1372,20 +1372,20 @@
    "subsystem": "input",
    "transform": true
   },
-  "cpak_init": {
+  "car_skids_update": {
    "addr": "0x800AFD5C",
    "compiles": true,
-   "file": "gen/modes/cpak_init.c",
+   "file": "gen/modes/car_skids_update.c",
    "gen_hash": "6fdb90ee4705",
    "override": false,
    "size": 1060,
    "source": "src/blob/groups/frontier_skid_marks/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_skid_marks/group.c",
    "static_copies": [
-    "func_800AF8C0",
+    "skid_quad_init",
     "func_800AFB30",
     "func_800AFD54",
-    "save_validate"
+    "skid_segment_update"
    ],
    "subsystem": "modes",
    "transform": true
@@ -1407,10 +1407,10 @@
    "subsystem": "game_loop",
    "transform": true
   },
-  "crowd_cheer_play": {
+  "ui_box_move": {
    "addr": "0x800B39BC",
    "compiles": true,
-   "file": "gen/game_loop/crowd_cheer_play.c",
+   "file": "gen/game_loop/ui_box_move.c",
    "gen_hash": "1747c960b99d",
    "override": false,
    "size": 400,
@@ -1420,10 +1420,10 @@
    "subsystem": "game_loop",
    "transform": true
   },
-  "difficulty_select": {
+  "path_dist_to_section": {
    "addr": "0x800D2A74",
    "compiles": true,
-   "file": "gen/frontend/difficulty_select.c",
+   "file": "gen/frontend/path_dist_to_section.c",
    "gen_hash": "31e9139cadb6",
    "override": false,
    "size": 412,
@@ -1433,10 +1433,10 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "dispatch_handler": {
+  "text_color_set": {
    "addr": "0x800B74A0",
    "compiles": true,
-   "file": "gen/unknown/dispatch_handler.c",
+   "file": "gen/unknown/text_color_set.c",
    "gen_hash": "a1618c6c123a",
    "override": false,
    "size": 1028,
@@ -1446,17 +1446,17 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "display_list_alloc": {
+  "res_slot_activate": {
    "addr": "0x8009638C",
    "compiles": true,
-   "file": "gen/render/display_list_alloc.c",
+   "file": "gen/render/res_slot_activate.c",
    "gen_hash": "93052615a4bc",
    "override": false,
    "size": 92,
    "source": "src/blob/groups/slot_sound/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/group.c",
    "static_copies": [
-    "func_80096288"
+    "res_debug_hook"
    ],
    "subsystem": "render",
    "transform": true
@@ -1487,10 +1487,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "dma_wait_complete": {
+  "audio_thread_main": {
    "addr": "0x8008AA40",
    "compiles": true,
-   "file": "gen/audio/dma_wait_complete.c",
+   "file": "gen/audio/audio_thread_main.c",
    "gen_hash": "6a65aa37b778",
    "override": true,
    "size": 420,
@@ -1501,13 +1501,13 @@
    ],
    "subsystem": "audio",
    "transform": true,
-   "override_file": "overrides/dma_wait_complete.c",
+   "override_file": "overrides/audio_thread_main.c",
    "override_stale": false
   },
-  "draw_minimap": {
+  "records_tables_clear": {
    "addr": "0x800C9404",
    "compiles": true,
-   "file": "gen/hud/draw_minimap.c",
+   "file": "gen/hud/records_tables_clear.c",
    "gen_hash": "a45afd1cced2",
    "override": false,
    "size": 124,
@@ -1517,23 +1517,23 @@
    "subsystem": "hud",
    "transform": true
   },
-  "draw_number": {
+  "profile_records_rebuild": {
    "addr": "0x800C760C",
    "compiles": true,
-   "file": "gen/render/draw_number.c",
+   "file": "gen/render/profile_records_rebuild.c",
    "gen_hash": "7051950f6b29",
    "override": false,
    "size": 440,
-   "source": "src/blob/groups/draw_number/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/draw_number/dn.c",
+   "source": "src/blob/groups/profile_records_rebuild/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/profile_records_rebuild/dn.c",
    "static_copies": [],
    "subsystem": "render",
    "transform": true
   },
-  "draw_sprites": {
+  "snd_priority_cmp": {
    "addr": "0x8009539C",
    "compiles": true,
-   "file": "gen/render/draw_sprites.c",
+   "file": "gen/render/snd_priority_cmp.c",
    "gen_hash": "244fbd2df270",
    "override": false,
    "size": 24,
@@ -1543,10 +1543,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "draw_text": {
+  "records_merge_player": {
    "addr": "0x800C734C",
    "compiles": true,
-   "file": "gen/render/draw_text.c",
+   "file": "gen/render/records_merge_player.c",
    "gen_hash": "bde0ee71a106",
    "override": false,
    "size": 556,
@@ -1556,10 +1556,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "effect_cleanup": {
+  "battle_kill_credit": {
    "addr": "0x800C55E4",
    "compiles": true,
-   "file": "gen/effects/effect_cleanup.c",
+   "file": "gen/effects/battle_kill_credit.c",
    "gen_hash": "5a92f2095a3e",
    "override": false,
    "size": 96,
@@ -1695,19 +1695,19 @@
    "subsystem": "battle",
    "transform": true
   },
-  "entity_flags_apply": {
+  "snd_play": {
    "addr": "0x80092360",
    "compiles": true,
-   "file": "gen/audio/entity_flags_apply.c",
+   "file": "gen/audio/snd_play.c",
    "gen_hash": "120ed909443a",
    "override": false,
    "size": 292,
    "source": "src/blob/groups/frontier_camera_target_track/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_target_track/group.c",
    "static_copies": [
-    "func_80091FBC",
-    "func_8009211C",
-    "func_80092278"
+    "list_insert_before",
+    "list_remove",
+    "snd_node_alloc"
    ],
    "subsystem": "audio",
    "transform": true
@@ -1722,17 +1722,17 @@
    "source": "src/blob/groups/codex_transform_b109/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c",
    "static_copies": [
-    "entity_transform_calc",
-    "func_80091B00",
-    "func_80091BA8"
+    "snd_params_set",
+    "snd_cmd_alloc",
+    "snd_handle_lookup"
    ],
    "subsystem": "race",
    "transform": true
   },
-  "entity_name_copy": {
+  "bsearch": {
    "addr": "0x80092C58",
    "compiles": true,
-   "file": "gen/unknown/entity_name_copy.c",
+   "file": "gen/unknown/bsearch.c",
    "gen_hash": "836cb3c208ae",
    "override": false,
    "size": 296,
@@ -1742,23 +1742,23 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "entity_render_mode": {
+  "res_models_mirror_apply": {
    "addr": "0x800965BC",
    "compiles": true,
-   "file": "gen/render/entity_render_mode.c",
+   "file": "gen/render/res_models_mirror_apply.c",
    "gen_hash": "dfefa6ca8f04",
    "override": false,
    "size": 284,
    "source": "src/blob/groups/slot_sound/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/entity_render_mode.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/res_models_mirror_apply.c",
    "static_copies": [],
    "subsystem": "render",
    "transform": true
   },
-  "entity_spawn_callback": {
+  "scene_node_free": {
    "addr": "0x80090088",
    "compiles": true,
-   "file": "gen/objects/entity_spawn_callback.c",
+   "file": "gen/objects/scene_node_free.c",
    "gen_hash": "7debce53426b",
    "override": false,
    "size": 416,
@@ -1768,10 +1768,10 @@
    "subsystem": "objects",
    "transform": true
   },
-  "entity_state_check": {
+  "voice_is_active": {
    "addr": "0x800987E8",
    "compiles": true,
-   "file": "gen/game_loop/entity_state_check.c",
+   "file": "gen/game_loop/voice_is_active.c",
    "gen_hash": "d9e0d1974226",
    "override": false,
    "size": 120,
@@ -1781,10 +1781,10 @@
    "subsystem": "game_loop",
    "transform": true
   },
-  "entity_transform_apply": {
+  "effect_node_free": {
    "addr": "0x8009079C",
    "compiles": true,
-   "file": "gen/objects/entity_transform_apply.c",
+   "file": "gen/objects/effect_node_free.c",
    "gen_hash": "261a3023cf9f",
    "override": false,
    "size": 260,
@@ -1794,18 +1794,18 @@
    "subsystem": "objects",
    "transform": true
   },
-  "entity_transform_calc": {
+  "snd_params_set": {
    "addr": "0x80091CA4",
    "compiles": true,
-   "file": "gen/boot_sched/entity_transform_calc.c",
+   "file": "gen/boot_sched/snd_params_set.c",
    "gen_hash": "b9cdad11fcfe",
    "override": false,
    "size": 440,
    "source": "src/blob/groups/codex_transform_b109/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c",
    "static_copies": [
-    "func_80091B00",
-    "func_80091BA8"
+    "snd_cmd_alloc",
+    "snd_handle_lookup"
    ],
    "subsystem": "boot_sched",
    "transform": true
@@ -1823,10 +1823,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "exhaust_smoke_effect": {
+  "view_projection_set": {
    "addr": "0x800A5744",
    "compiles": true,
-   "file": "gen/effects/exhaust_smoke_effect.c",
+   "file": "gen/effects/view_projection_set.c",
    "gen_hash": "7c884a27dca5",
    "override": false,
    "size": 452,
@@ -1836,10 +1836,10 @@
    "subsystem": "effects",
    "transform": true
   },
-  "fcvt_wrapper": {
+  "text_sprintf": {
    "addr": "0x800B4360",
    "compiles": true,
-   "file": "gen/unknown/fcvt_wrapper.c",
+   "file": "gen/unknown/text_sprintf.c",
    "gen_hash": "9067839b9dcc",
    "override": false,
    "size": 44,
@@ -1849,10 +1849,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "format_string_parse": {
+  "pak_block_checksum": {
    "addr": "0x800B466C",
    "compiles": true,
-   "file": "gen/audio/format_string_parse.c",
+   "file": "gen/audio/pak_block_checksum.c",
    "gen_hash": "99c645050722",
    "override": false,
    "size": 180,
@@ -1862,23 +1862,23 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_80086A50": {
+  "ui_draw_mode_set": {
    "addr": "0x80086A50",
    "compiles": true,
-   "file": "gen/memory_res/func_80086A50.c",
+   "file": "gen/memory_res/ui_draw_mode_set.c",
    "gen_hash": "2e24baf55c0d",
    "override": false,
    "size": 1548,
    "source": "src/blob/groups/gfx_modes/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/gfx_modes/func_80086A50.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/gfx_modes/ui_draw_mode_set.c",
    "static_copies": [],
    "subsystem": "memory_res",
    "transform": true
   },
-  "func_8008705C": {
+  "ui_draw_flags_clear": {
    "addr": "0x8008705C",
    "compiles": true,
-   "file": "gen/render/func_8008705C.c",
+   "file": "gen/render/ui_draw_flags_clear.c",
    "gen_hash": "64da15b3c052",
    "override": false,
    "size": 180,
@@ -1888,10 +1888,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "func_80087804": {
+  "tex_dim_log2": {
    "addr": "0x80087804",
    "compiles": true,
-   "file": "gen/render/func_80087804.c",
+   "file": "gen/render/tex_dim_log2.c",
    "gen_hash": "532aabafd8c1",
    "override": false,
    "size": 220,
@@ -1901,10 +1901,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "func_800878E0": {
+  "ui_draw_flags_set": {
    "addr": "0x800878E0",
    "compiles": true,
-   "file": "gen/render/func_800878E0.c",
+   "file": "gen/render/ui_draw_flags_set.c",
    "gen_hash": "545add4c03db",
    "override": false,
    "size": 296,
@@ -1914,23 +1914,23 @@
    "subsystem": "render",
    "transform": true
   },
-  "func_8008A148": {
+  "ui_palette_set": {
    "addr": "0x8008A148",
    "compiles": true,
-   "file": "gen/render/func_8008A148.c",
+   "file": "gen/render/ui_palette_set.c",
    "gen_hash": "4a52588b13c2",
    "override": false,
    "size": 580,
    "source": "src/blob/groups/gfx_modes/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/gfx_modes/func_8008A148.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/gfx_modes/ui_palette_set.c",
    "static_copies": [],
    "subsystem": "render",
    "transform": true
   },
-  "func_8008A38C": {
+  "ui_fade_apply": {
    "addr": "0x8008A38C",
    "compiles": true,
-   "file": "gen/render/func_8008A38C.c",
+   "file": "gen/render/ui_fade_apply.c",
    "gen_hash": "bd276d11739f",
    "override": false,
    "size": 88,
@@ -1940,10 +1940,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "func_8008A3E4": {
+  "ui_clip_rect_set": {
    "addr": "0x8008A3E4",
    "compiles": true,
-   "file": "gen/render/func_8008A3E4.c",
+   "file": "gen/render/ui_clip_rect_set.c",
    "gen_hash": "3604ee8ded06",
    "override": false,
    "size": 136,
@@ -1953,10 +1953,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "func_8008A46C": {
+  "ui_fill_rect": {
    "addr": "0x8008A46C",
    "compiles": true,
-   "file": "gen/render/func_8008A46C.c",
+   "file": "gen/render/ui_fill_rect.c",
    "gen_hash": "da0590642dff",
    "override": false,
    "size": 472,
@@ -1966,10 +1966,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "func_8008A644": {
+  "ui_prim_depth_set": {
    "addr": "0x8008A644",
    "compiles": true,
-   "file": "gen/unknown/func_8008A644.c",
+   "file": "gen/unknown/ui_prim_depth_set.c",
    "gen_hash": "6d2a75c032b7",
    "override": false,
    "size": 96,
@@ -1979,10 +1979,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008A6A4": {
+  "pak_is_disabled": {
    "addr": "0x8008A6A4",
    "compiles": true,
-   "file": "gen/unknown/func_8008A6A4.c",
+   "file": "gen/unknown/pak_is_disabled.c",
    "gen_hash": "9f75c274f7bc",
    "override": false,
    "size": 44,
@@ -2005,10 +2005,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008A704": {
+  "pak_lock": {
    "addr": "0x8008A704",
    "compiles": true,
-   "file": "gen/input/func_8008A704.c",
+   "file": "gen/input/pak_lock.c",
    "gen_hash": "9d0642d99330",
    "override": false,
    "size": 112,
@@ -2033,23 +2033,23 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008ABE4": {
+  "dma_list_next": {
    "addr": "0x8008ABE4",
    "compiles": true,
-   "file": "gen/memory_res/func_8008ABE4.c",
+   "file": "gen/memory_res/dma_list_next.c",
    "gen_hash": "306d5cf2391f",
    "override": false,
    "size": 144,
    "source": "src/blob/groups/frontier_dma_queue_next/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_dma_queue_next/func_8008ABE4.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_dma_queue_next/dma_list_next.c",
    "static_copies": [],
    "subsystem": "memory_res",
    "transform": true
   },
-  "func_8008AD04": {
+  "strcmp": {
    "addr": "0x8008AD04",
    "compiles": true,
-   "file": "gen/unknown/func_8008AD04.c",
+   "file": "gen/unknown/strcmp.c",
    "gen_hash": "c561af91c11c",
    "override": false,
    "size": 68,
@@ -2111,10 +2111,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008B000": {
+  "model_part_set": {
    "addr": "0x8008B000",
    "compiles": true,
-   "file": "gen/render/func_8008B000.c",
+   "file": "gen/render/model_part_set.c",
    "gen_hash": "b70084ae3039",
    "override": false,
    "size": 216,
@@ -2137,10 +2137,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008B2E4": {
+  "rand_float_max": {
    "addr": "0x8008B2E4",
    "compiles": true,
-   "file": "gen/unknown/func_8008B2E4.c",
+   "file": "gen/unknown/rand_float_max.c",
    "gen_hash": "1cb1373c3841",
    "override": false,
    "size": 72,
@@ -2152,10 +2152,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008B32C": {
+  "mat3_scale": {
    "addr": "0x8008B32C",
    "compiles": true,
-   "file": "gen/unknown/func_8008B32C.c",
+   "file": "gen/unknown/mat3_scale.c",
    "gen_hash": "941e99885f74",
    "override": false,
    "size": 116,
@@ -2165,10 +2165,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008B3A0": {
+  "scene_node_matrix_get": {
    "addr": "0x8008B3A0",
    "compiles": true,
-   "file": "gen/unknown/func_8008B3A0.c",
+   "file": "gen/unknown/scene_node_matrix_get.c",
    "gen_hash": "dc36a15c2998",
    "override": false,
    "size": 40,
@@ -2178,10 +2178,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008B3C8": {
+  "vec3_length": {
    "addr": "0x8008B3C8",
    "compiles": true,
-   "file": "gen/race/func_8008B3C8.c",
+   "file": "gen/race/vec3_length.c",
    "gen_hash": "80d6ea18c802",
    "override": false,
    "size": 44,
@@ -2204,10 +2204,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008B424": {
+  "vec3_inv_len": {
    "addr": "0x8008B424",
    "compiles": true,
-   "file": "gen/physics/func_8008B424.c",
+   "file": "gen/physics/vec3_inv_len.c",
    "gen_hash": "b5754bf7929d",
    "override": false,
    "size": 80,
@@ -2232,10 +2232,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008BEA4": {
+  "car_light_tex_select": {
    "addr": "0x8008BEA4",
    "compiles": true,
-   "file": "gen/unknown/func_8008BEA4.c",
+   "file": "gen/unknown/car_light_tex_select.c",
    "gen_hash": "a11d56db8309",
    "override": false,
    "size": 464,
@@ -2245,10 +2245,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008C074": {
+  "poly_record_set": {
    "addr": "0x8008C074",
    "compiles": true,
-   "file": "gen/unknown/func_8008C074.c",
+   "file": "gen/unknown/poly_record_set.c",
    "gen_hash": "acd9d3040963",
    "override": false,
    "size": 1232,
@@ -2271,10 +2271,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008C5E0": {
+  "atanf_poly": {
    "addr": "0x8008C5E0",
    "compiles": true,
-   "file": "gen/unknown/func_8008C5E0.c",
+   "file": "gen/unknown/atanf_poly.c",
    "gen_hash": "45c8dcf5fc99",
    "override": false,
    "size": 160,
@@ -2284,25 +2284,25 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008C680": {
+  "atanf_pos": {
    "addr": "0x8008C680",
    "compiles": true,
-   "file": "gen/unknown/func_8008C680.c",
+   "file": "gen/unknown/atanf_pos.c",
    "gen_hash": "f969f9de246a",
    "override": false,
    "size": 160,
    "source": "src/blob/groups/sol_high_c680/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/sol_high_c680/group.c",
    "static_copies": [
-    "func_8008C5E0"
+    "atanf_poly"
    ],
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008C720": {
+  "atanf": {
    "addr": "0x8008C720",
    "compiles": true,
-   "file": "gen/unknown/func_8008C720.c",
+   "file": "gen/unknown/atanf.c",
    "gen_hash": "6999b2e96c49",
    "override": false,
    "size": 72,
@@ -2312,10 +2312,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008C768": {
+  "atan2f": {
    "addr": "0x8008C768",
    "compiles": true,
-   "file": "gen/unknown/func_8008C768.c",
+   "file": "gen/unknown/atan2f.c",
    "gen_hash": "f636be18c438",
    "override": false,
    "size": 268,
@@ -2377,10 +2377,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008D0C0": {
+  "poly_record_free": {
    "addr": "0x8008D0C0",
    "compiles": true,
-   "file": "gen/unknown/func_8008D0C0.c",
+   "file": "gen/unknown/poly_record_free.c",
    "gen_hash": "87e684fed6c6",
    "override": false,
    "size": 96,
@@ -2390,10 +2390,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008D6FC": {
+  "scene_node_pose_set": {
    "addr": "0x8008D6FC",
    "compiles": true,
-   "file": "gen/unknown/func_8008D6FC.c",
+   "file": "gen/unknown/scene_node_pose_set.c",
    "gen_hash": "6b8952d37257",
    "override": false,
    "size": 104,
@@ -2403,10 +2403,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008D870": {
+  "scene_node_tex_set": {
    "addr": "0x8008D870",
    "compiles": true,
-   "file": "gen/render/func_8008D870.c",
+   "file": "gen/render/scene_node_tex_set.c",
    "gen_hash": "cb2682efb9cc",
    "override": false,
    "size": 104,
@@ -2416,10 +2416,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "func_8008E06C": {
+  "scene_node_color_set": {
    "addr": "0x8008E06C",
    "compiles": true,
-   "file": "gen/unknown/func_8008E06C.c",
+   "file": "gen/unknown/scene_node_color_set.c",
    "gen_hash": "9ef2c6134bca",
    "override": false,
    "size": 44,
@@ -2442,10 +2442,10 @@
    "subsystem": "math",
    "transform": true
   },
-  "func_8008E0B8": {
+  "vec3_normalize": {
    "addr": "0x8008E0B8",
    "compiles": true,
-   "file": "gen/math/func_8008E0B8.c",
+   "file": "gen/math/vec3_normalize.c",
    "gen_hash": "a0f210fa443f",
    "override": false,
    "size": 140,
@@ -2457,10 +2457,10 @@
    "subsystem": "math",
    "transform": true
   },
-  "func_8008E144": {
+  "scene_node_last_sibling": {
    "addr": "0x8008E144",
    "compiles": true,
-   "file": "gen/unknown/func_8008E144.c",
+   "file": "gen/unknown/scene_node_last_sibling.c",
    "gen_hash": "70948ac4c2b7",
    "override": false,
    "size": 88,
@@ -2470,10 +2470,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008E26C": {
+  "scene_node_create": {
    "addr": "0x8008E26C",
    "compiles": true,
-   "file": "gen/unknown/func_8008E26C.c",
+   "file": "gen/unknown/scene_node_create.c",
    "gen_hash": "1f29c7b36334",
    "override": false,
    "size": 300,
@@ -2483,10 +2483,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008E3C0": {
+  "obj_pool_alloc": {
    "addr": "0x8008E3C0",
    "compiles": true,
-   "file": "gen/unknown/func_8008E3C0.c",
+   "file": "gen/unknown/obj_pool_alloc.c",
    "gen_hash": "96c82e2236ea",
    "override": false,
    "size": 72,
@@ -2496,15 +2496,15 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008E408": {
+  "car_wheel_fx_spawn": {
    "addr": "0x8008E408",
    "compiles": true,
-   "file": "gen/unknown/func_8008E408.c",
+   "file": "gen/unknown/car_wheel_fx_spawn.c",
    "gen_hash": "8ede0e56bd5d",
    "override": false,
    "size": 1544,
    "source": "src/blob/groups/frontier_func_8008E408/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_func_8008E408/func_8008E408.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_func_8008E408/car_wheel_fx_spawn.c",
    "static_copies": [
     "attach"
    ],
@@ -2524,10 +2524,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8008FFD0": {
+  "scene_node_find_prev": {
    "addr": "0x8008FFD0",
    "compiles": true,
-   "file": "gen/unknown/func_8008FFD0.c",
+   "file": "gen/unknown/scene_node_find_prev.c",
    "gen_hash": "b5763ecaf1b1",
    "override": false,
    "size": 92,
@@ -2537,10 +2537,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8009002C": {
+  "scene_node_find_parent": {
    "addr": "0x8009002C",
    "compiles": true,
-   "file": "gen/unknown/func_8009002C.c",
+   "file": "gen/unknown/scene_node_find_parent.c",
    "gen_hash": "3823322f80d6",
    "override": false,
    "size": 92,
@@ -2550,10 +2550,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80090284": {
+  "effect_node_alloc": {
    "addr": "0x80090284",
    "compiles": true,
-   "file": "gen/unknown/func_80090284.c",
+   "file": "gen/unknown/effect_node_alloc.c",
    "gen_hash": "2231992902d6",
    "override": false,
    "size": 132,
@@ -2563,10 +2563,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80090770": {
+  "scene_node_id_set": {
    "addr": "0x80090770",
    "compiles": true,
-   "file": "gen/unknown/func_80090770.c",
+   "file": "gen/unknown/scene_node_id_set.c",
    "gen_hash": "40086e1cb1bc",
    "override": false,
    "size": 44,
@@ -2576,10 +2576,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80090E9C": {
+  "mat3_rotate_y": {
    "addr": "0x80090E9C",
    "compiles": true,
-   "file": "gen/physics/func_80090E9C.c",
+   "file": "gen/physics/mat3_rotate_y.c",
    "gen_hash": "853137bfdb1c",
    "override": false,
    "size": 168,
@@ -2589,10 +2589,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_80090F44": {
+  "mat3_rotate_x": {
    "addr": "0x80090F44",
    "compiles": true,
-   "file": "gen/physics/func_80090F44.c",
+   "file": "gen/physics/mat3_rotate_x.c",
    "gen_hash": "819dbd8c4f96",
    "override": false,
    "size": 168,
@@ -2628,23 +2628,23 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80091B00": {
+  "snd_cmd_alloc": {
    "addr": "0x80091B00",
    "compiles": true,
-   "file": "gen/memory_res/func_80091B00.c",
+   "file": "gen/memory_res/snd_cmd_alloc.c",
    "gen_hash": "5eef6d29c96c",
    "override": false,
    "size": 168,
    "source": "src/blob/groups/frontier_slot18_alloc/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_slot18_alloc/func_80091B00.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_slot18_alloc/snd_cmd_alloc.c",
    "static_copies": [],
    "subsystem": "memory_res",
    "transform": true
   },
-  "func_80091BA8": {
+  "snd_handle_lookup": {
    "addr": "0x80091BA8",
    "compiles": true,
-   "file": "gen/unknown/func_80091BA8.c",
+   "file": "gen/unknown/snd_handle_lookup.c",
    "gen_hash": "f0161ec7e4af",
    "override": false,
    "size": 84,
@@ -2667,10 +2667,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80091FBC": {
+  "list_insert_before": {
    "addr": "0x80091FBC",
    "compiles": true,
-   "file": "gen/unknown/func_80091FBC.c",
+   "file": "gen/unknown/list_insert_before.c",
    "gen_hash": "f2889c0182f6",
    "override": false,
    "size": 352,
@@ -2680,10 +2680,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8009211C": {
+  "list_remove": {
    "addr": "0x8009211C",
    "compiles": true,
-   "file": "gen/unknown/func_8009211C.c",
+   "file": "gen/unknown/list_remove.c",
    "gen_hash": "7da81619f437",
    "override": false,
    "size": 348,
@@ -2693,26 +2693,26 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80092278": {
+  "snd_node_alloc": {
    "addr": "0x80092278",
    "compiles": true,
-   "file": "gen/camera/func_80092278.c",
+   "file": "gen/camera/snd_node_alloc.c",
    "gen_hash": "f9edcad6d654",
    "override": false,
    "size": 232,
    "source": "src/blob/groups/frontier_camera_target_track/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_target_track/group.c",
    "static_copies": [
-    "func_80091FBC",
-    "func_8009211C"
+    "list_insert_before",
+    "list_remove"
    ],
    "subsystem": "camera",
    "transform": true
   },
-  "func_80092484": {
+  "car_vis_flag_clear": {
    "addr": "0x80092484",
    "compiles": true,
-   "file": "gen/unknown/func_80092484.c",
+   "file": "gen/unknown/car_vis_flag_clear.c",
    "gen_hash": "17c249704b5e",
    "override": false,
    "size": 112,
@@ -2774,10 +2774,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80092DCC": {
+  "strncpy": {
    "addr": "0x80092DCC",
    "compiles": true,
-   "file": "gen/unknown/func_80092DCC.c",
+   "file": "gen/unknown/strncpy.c",
    "gen_hash": "2074fc5e0c6b",
    "override": false,
    "size": 96,
@@ -2787,10 +2787,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80092FE0": {
+  "car_parts_color_set": {
    "addr": "0x80092FE0",
    "compiles": true,
-   "file": "gen/unknown/func_80092FE0.c",
+   "file": "gen/unknown/car_parts_color_set.c",
    "gen_hash": "cbc4c7bb277b",
    "override": false,
    "size": 188,
@@ -2813,10 +2813,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800947F0": {
+  "text_pulse_update": {
    "addr": "0x800947F0",
    "compiles": true,
-   "file": "gen/unknown/func_800947F0.c",
+   "file": "gen/unknown/text_pulse_update.c",
    "gen_hash": "bf236d53cc7e",
    "override": false,
    "size": 152,
@@ -2826,10 +2826,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800949D4": {
+  "ghost_ref_replace": {
    "addr": "0x800949D4",
    "compiles": true,
-   "file": "gen/audio/func_800949D4.c",
+   "file": "gen/audio/ghost_ref_replace.c",
    "gen_hash": "35415d7b1868",
    "override": false,
    "size": 112,
@@ -2865,10 +2865,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_80094FC4": {
+  "pak_state_byte6_get": {
    "addr": "0x80094FC4",
    "compiles": true,
-   "file": "gen/unknown/func_80094FC4.c",
+   "file": "gen/unknown/pak_state_byte6_get.c",
    "gen_hash": "342766d8c1dd",
    "override": false,
    "size": 36,
@@ -2878,10 +2878,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800950AC": {
+  "strncmp": {
    "addr": "0x800950AC",
    "compiles": true,
-   "file": "gen/audio/func_800950AC.c",
+   "file": "gen/audio/strncmp.c",
    "gen_hash": "dfe288cfd305",
    "override": false,
    "size": 116,
@@ -2956,10 +2956,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800956BC": {
+  "voice_req_find": {
    "addr": "0x800956BC",
    "compiles": true,
-   "file": "gen/audio/func_800956BC.c",
+   "file": "gen/audio/voice_req_find.c",
    "gen_hash": "02609b40b202",
    "override": false,
    "size": 80,
@@ -2982,10 +2982,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800958B8": {
+  "voices_stop_all": {
    "addr": "0x800958B8",
    "compiles": true,
-   "file": "gen/audio/func_800958B8.c",
+   "file": "gen/audio/voices_stop_all.c",
    "gen_hash": "52c0d50b18a1",
    "override": false,
    "size": 100,
@@ -3060,10 +3060,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_80095EC0": {
+  "heap_poison": {
    "addr": "0x80095EC0",
    "compiles": true,
-   "file": "gen/audio/func_80095EC0.c",
+   "file": "gen/audio/heap_poison.c",
    "gen_hash": "917a49285d38",
    "override": false,
    "size": 52,
@@ -3073,10 +3073,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_80095EF4": {
+  "heap_block_find": {
    "addr": "0x80095EF4",
    "compiles": true,
-   "file": "gen/audio/func_80095EF4.c",
+   "file": "gen/audio/heap_block_find.c",
    "gen_hash": "ae8acf2271a6",
    "override": false,
    "size": 152,
@@ -3086,10 +3086,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_80095F8C": {
+  "heap_find": {
    "addr": "0x80095F8C",
    "compiles": true,
-   "file": "gen/audio/func_80095F8C.c",
+   "file": "gen/audio/heap_find.c",
    "gen_hash": "839def74331f",
    "override": false,
    "size": 76,
@@ -3112,10 +3112,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_80096238": {
+  "music_stop": {
    "addr": "0x80096238",
    "compiles": true,
-   "file": "gen/audio/func_80096238.c",
+   "file": "gen/audio/music_stop.c",
    "gen_hash": "c3f07acde24b",
    "override": false,
    "size": 80,
@@ -3125,10 +3125,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_80096288": {
+  "res_debug_hook": {
    "addr": "0x80096288",
    "compiles": true,
-   "file": "gen/audio/func_80096288.c",
+   "file": "gen/audio/res_debug_hook.c",
    "gen_hash": "3b65a0cdc74a",
    "override": false,
    "size": 16,
@@ -3151,10 +3151,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80096B00": {
+  "res_chunk_find": {
    "addr": "0x80096B00",
    "compiles": true,
-   "file": "gen/unknown/func_80096B00.c",
+   "file": "gen/unknown/res_chunk_find.c",
    "gen_hash": "9b21a81c08df",
    "override": false,
    "size": 92,
@@ -3164,10 +3164,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80096BBC": {
+  "res_chunks_rebase": {
    "addr": "0x80096BBC",
    "compiles": true,
-   "file": "gen/unknown/func_80096BBC.c",
+   "file": "gen/unknown/res_chunks_rebase.c",
    "gen_hash": "e4a2a3e4d69c",
    "override": false,
    "size": 108,
@@ -3177,10 +3177,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80096C28": {
+  "res_chunks_init": {
    "addr": "0x80096C28",
    "compiles": true,
-   "file": "gen/unknown/func_80096C28.c",
+   "file": "gen/unknown/res_chunks_init.c",
    "gen_hash": "e93fcfab48e1",
    "override": false,
    "size": 128,
@@ -3216,15 +3216,15 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800972C4": {
+  "res_slot_type_init": {
    "addr": "0x800972C4",
    "compiles": true,
-   "file": "gen/audio/func_800972C4.c",
+   "file": "gen/audio/res_slot_type_init.c",
    "gen_hash": "5c10bb030f00",
    "override": false,
    "size": 88,
-   "source": "src/blob/groups/audio_frame_sync/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/audio_frame_sync/group.c",
+   "source": "src/blob/groups/res_request/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/res_request/group.c",
    "static_copies": [],
    "subsystem": "audio",
    "transform": true
@@ -3255,10 +3255,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80097694": {
+  "res_slot_find": {
    "addr": "0x80097694",
    "compiles": true,
-   "file": "gen/frontend/func_80097694.c",
+   "file": "gen/frontend/res_slot_find.c",
    "gen_hash": "eef707fa0694",
    "override": false,
    "size": 260,
@@ -3398,10 +3398,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80098710": {
+  "snd_priority_calc": {
    "addr": "0x80098710",
    "compiles": true,
-   "file": "gen/modes/func_80098710.c",
+   "file": "gen/modes/snd_priority_calc.c",
    "gen_hash": "64964ef1a567",
    "override": false,
    "size": 216,
@@ -3439,10 +3439,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80098A54": {
+  "vec3_normalize_safe": {
    "addr": "0x80098A54",
    "compiles": true,
-   "file": "gen/race/func_80098A54.c",
+   "file": "gen/race/vec3_normalize_safe.c",
    "gen_hash": "2f0a3ceab0a5",
    "override": false,
    "size": 136,
@@ -3465,10 +3465,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80099B30": {
+  "tex_tlut_load": {
    "addr": "0x80099B30",
    "compiles": true,
-   "file": "gen/effects/func_80099B30.c",
+   "file": "gen/effects/tex_tlut_load.c",
    "gen_hash": "da789b1e0535",
    "override": false,
    "size": 204,
@@ -3478,10 +3478,10 @@
    "subsystem": "effects",
    "transform": true
   },
-  "func_8009C3F8": {
+  "asin_acos_kernel": {
    "addr": "0x8009C3F8",
    "compiles": true,
-   "file": "gen/objects/func_8009C3F8.c",
+   "file": "gen/objects/asin_acos_kernel.c",
    "gen_hash": "eb46981da886",
    "override": false,
    "size": 452,
@@ -3504,10 +3504,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_8009D45C": {
+  "scene_mtx_instance": {
    "addr": "0x8009D45C",
    "compiles": true,
-   "file": "gen/track/func_8009D45C.c",
+   "file": "gen/track/scene_mtx_instance.c",
    "gen_hash": "e2662e3bbfc5",
    "override": false,
    "size": 684,
@@ -3517,10 +3517,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_8009D708": {
+  "scene_mtx_far": {
    "addr": "0x8009D708",
    "compiles": true,
-   "file": "gen/track/func_8009D708.c",
+   "file": "gen/track/scene_mtx_far.c",
    "gen_hash": "09b2e67ae18b",
    "override": false,
    "size": 660,
@@ -3530,10 +3530,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_8009D99C": {
+  "scene_mtx_axes": {
    "addr": "0x8009D99C",
    "compiles": true,
-   "file": "gen/track/func_8009D99C.c",
+   "file": "gen/track/scene_mtx_axes.c",
    "gen_hash": "1a7297168006",
    "override": false,
    "size": 692,
@@ -3543,10 +3543,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_8009E820": {
+  "vec3_mul_mat3": {
    "addr": "0x8009E820",
    "compiles": true,
-   "file": "gen/physics/func_8009E820.c",
+   "file": "gen/physics/vec3_mul_mat3.c",
    "gen_hash": "468ab1beb4aa",
    "override": false,
    "size": 148,
@@ -3556,10 +3556,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_8009E8B4": {
+  "mtx_rot_to_fixed": {
    "addr": "0x8009E8B4",
    "compiles": true,
-   "file": "gen/physics/func_8009E8B4.c",
+   "file": "gen/physics/mtx_rot_to_fixed.c",
    "gen_hash": "97b6cd6e5781",
    "override": false,
    "size": 292,
@@ -3569,10 +3569,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_8009E9D8": {
+  "billboard_yaw_mtx": {
    "addr": "0x8009E9D8",
    "compiles": true,
-   "file": "gen/physics/func_8009E9D8.c",
+   "file": "gen/physics/billboard_yaw_mtx.c",
    "gen_hash": "b9f0dd946c91",
    "override": false,
    "size": 144,
@@ -3582,10 +3582,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_8009EA68": {
+  "mat3_rotate_z": {
    "addr": "0x8009EA68",
    "compiles": true,
-   "file": "gen/physics/func_8009EA68.c",
+   "file": "gen/physics/mat3_rotate_z.c",
    "gen_hash": "b433a50a924f",
    "override": false,
    "size": 168,
@@ -3647,10 +3647,10 @@
    "subsystem": "modes",
    "transform": true
   },
-  "func_800A150C": {
+  "pak_str_encode": {
    "addr": "0x800A150C",
    "compiles": true,
-   "file": "gen/modes/func_800A150C.c",
+   "file": "gen/modes/pak_str_encode.c",
    "gen_hash": "eea863214e7c",
    "override": false,
    "size": 312,
@@ -3660,10 +3660,10 @@
    "subsystem": "modes",
    "transform": true
   },
-  "func_800A1644": {
+  "pak_str_decode": {
    "addr": "0x800A1644",
    "compiles": true,
-   "file": "gen/modes/func_800A1644.c",
+   "file": "gen/modes/pak_str_decode.c",
    "gen_hash": "bbf6c1d624e9",
    "override": false,
    "size": 716,
@@ -3673,10 +3673,10 @@
    "subsystem": "modes",
    "transform": true
   },
-  "func_800A1910": {
+  "memcmp": {
    "addr": "0x800A1910",
    "compiles": true,
-   "file": "gen/modes/func_800A1910.c",
+   "file": "gen/modes/memcmp.c",
    "gen_hash": "e92bd5256a93",
    "override": false,
    "size": 300,
@@ -3686,10 +3686,10 @@
    "subsystem": "modes",
    "transform": true
   },
-  "func_800A1A3C": {
+  "pak_enabled_get": {
    "addr": "0x800A1A3C",
    "compiles": true,
-   "file": "gen/modes/func_800A1A3C.c",
+   "file": "gen/modes/pak_enabled_get.c",
    "gen_hash": "7ac16f18bafc",
    "override": false,
    "size": 36,
@@ -3717,15 +3717,15 @@
    "subsystem": "modes",
    "transform": true
   },
-  "func_800A1E94": {
+  "pak_err_map": {
    "addr": "0x800A1E94",
    "compiles": true,
-   "file": "gen/modes/func_800A1E94.c",
+   "file": "gen/modes/pak_err_map.c",
    "gen_hash": "f994b1765e31",
    "override": false,
    "size": 132,
    "source": "src/blob/groups/codex_pfs_status_c90/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/codex_pfs_status_c90/func_800A1E94.o3.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/codex_pfs_status_c90/pak_err_map.o3.c",
    "static_copies": [],
    "subsystem": "modes",
    "transform": true
@@ -3769,10 +3769,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A3424": {
+  "pak_file_active_set": {
    "addr": "0x800A3424",
    "compiles": true,
-   "file": "gen/unknown/func_800A3424.c",
+   "file": "gen/unknown/pak_file_active_set.c",
    "gen_hash": "44382da64768",
    "override": false,
    "size": 228,
@@ -3782,10 +3782,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A3508": {
+  "pak_bytes_to_pages": {
    "addr": "0x800A3508",
    "compiles": true,
-   "file": "gen/unknown/func_800A3508.c",
+   "file": "gen/unknown/pak_bytes_to_pages.c",
    "gen_hash": "5bf91ab3e86c",
    "override": false,
    "size": 16,
@@ -3795,10 +3795,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A3518": {
+  "pak_free_notes_count": {
    "addr": "0x800A3518",
    "compiles": true,
-   "file": "gen/unknown/func_800A3518.c",
+   "file": "gen/unknown/pak_free_notes_count.c",
    "gen_hash": "4b08a1eaf7cd",
    "override": false,
    "size": 128,
@@ -3821,10 +3821,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A35BC": {
+  "pak_free_pages": {
    "addr": "0x800A35BC",
    "compiles": true,
-   "file": "gen/unknown/func_800A35BC.c",
+   "file": "gen/unknown/pak_free_pages.c",
    "gen_hash": "b5ced4123af6",
    "override": false,
    "size": 48,
@@ -3847,10 +3847,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A35F8": {
+  "pak_state_byte5_get": {
    "addr": "0x800A35F8",
    "compiles": true,
-   "file": "gen/unknown/func_800A35F8.c",
+   "file": "gen/unknown/pak_state_byte5_get.c",
    "gen_hash": "1b87d5280dcc",
    "override": false,
    "size": 36,
@@ -3860,10 +3860,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A361C": {
+  "pak_present_get": {
    "addr": "0x800A361C",
    "compiles": true,
-   "file": "gen/unknown/func_800A361C.c",
+   "file": "gen/unknown/pak_present_get.c",
    "gen_hash": "2662a33bc1dd",
    "override": false,
    "size": 36,
@@ -3899,10 +3899,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A43FC": {
+  "pak_insert_poll": {
    "addr": "0x800A43FC",
    "compiles": true,
-   "file": "gen/unknown/func_800A43FC.c",
+   "file": "gen/unknown/pak_insert_poll.c",
    "gen_hash": "ce112aaa05c4",
    "override": false,
    "size": 212,
@@ -3953,10 +3953,10 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800A464C": {
+  "strstr": {
    "addr": "0x800A464C",
    "compiles": true,
-   "file": "gen/unknown/func_800A464C.c",
+   "file": "gen/unknown/strstr.c",
    "gen_hash": "95a692a8a773",
    "override": false,
    "size": 128,
@@ -3979,10 +3979,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A473C": {
+  "strcpy": {
    "addr": "0x800A473C",
    "compiles": true,
-   "file": "gen/unknown/func_800A473C.c",
+   "file": "gen/unknown/strcpy.c",
    "gen_hash": "7c807cb76c7e",
    "override": false,
    "size": 52,
@@ -3992,10 +3992,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A4770": {
+  "strcat": {
    "addr": "0x800A4770",
    "compiles": true,
-   "file": "gen/unknown/func_800A4770.c",
+   "file": "gen/unknown/strcat.c",
    "gen_hash": "60112941a921",
    "override": false,
    "size": 80,
@@ -4005,10 +4005,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A47C0": {
+  "memmove": {
    "addr": "0x800A47C0",
    "compiles": true,
-   "file": "gen/unknown/func_800A47C0.c",
+   "file": "gen/unknown/memmove.c",
    "gen_hash": "919a481d0e70",
    "override": false,
    "size": 252,
@@ -4057,10 +4057,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A4CB8": {
+  "voices_init": {
    "addr": "0x800A4CB8",
    "compiles": true,
-   "file": "gen/unknown/func_800A4CB8.c",
+   "file": "gen/unknown/voices_init.c",
    "gen_hash": "9b795a84135b",
    "override": false,
    "size": 408,
@@ -4086,15 +4086,15 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A4E58": {
+  "lang_text_parse": {
    "addr": "0x800A4E58",
    "compiles": true,
-   "file": "gen/audio/func_800A4E58.c",
+   "file": "gen/audio/lang_text_parse.c",
    "gen_hash": "1b98d44739bb",
    "override": false,
    "size": 444,
    "source": "src/blob/groups/slot_sound/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/func_800A4E58.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/lang_text_parse.c",
    "static_copies": [],
    "subsystem": "audio",
    "transform": true
@@ -4112,10 +4112,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A510C": {
+  "lang_update": {
    "addr": "0x800A510C",
    "compiles": true,
-   "file": "gen/physics/func_800A510C.c",
+   "file": "gen/physics/lang_update.c",
    "gen_hash": "258a902d1f3c",
    "override": false,
    "size": 76,
@@ -4125,10 +4125,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800A5158": {
+  "lang_init": {
    "addr": "0x800A5158",
    "compiles": true,
-   "file": "gen/physics/func_800A5158.c",
+   "file": "gen/physics/lang_init.c",
    "gen_hash": "5c0b8217b090",
    "override": false,
    "size": 128,
@@ -4151,10 +4151,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800A5488": {
+  "hud_obj_pool_init": {
    "addr": "0x800A5488",
    "compiles": true,
-   "file": "gen/unknown/func_800A5488.c",
+   "file": "gen/unknown/hud_obj_pool_init.c",
    "gen_hash": "508d2ebbff0b",
    "override": false,
    "size": 116,
@@ -4216,10 +4216,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A557C": {
+  "tanf": {
    "addr": "0x800A557C",
    "compiles": true,
-   "file": "gen/unknown/func_800A557C.c",
+   "file": "gen/unknown/tanf.c",
    "gen_hash": "f4a102462b47",
    "override": false,
    "size": 456,
@@ -4229,10 +4229,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A5B3C": {
+  "scene_reset": {
    "addr": "0x800A5B3C",
    "compiles": true,
-   "file": "gen/unknown/func_800A5B3C.c",
+   "file": "gen/unknown/scene_reset.c",
    "gen_hash": "6b8c114d2781",
    "override": false,
    "size": 116,
@@ -4281,10 +4281,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800A61B0": {
+  "mat3_mul_vec3": {
    "addr": "0x800A61B0",
    "compiles": true,
-   "file": "gen/frontend/func_800A61B0.c",
+   "file": "gen/frontend/mat3_mul_vec3.c",
    "gen_hash": "a5d5674c0c33",
    "override": false,
    "size": 148,
@@ -4307,10 +4307,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A7428": {
+  "view_fog_get": {
    "addr": "0x800A7428",
    "compiles": true,
-   "file": "gen/unknown/func_800A7428.c",
+   "file": "gen/unknown/view_fog_get.c",
    "gen_hash": "7e7ceaec33ce",
    "override": false,
    "size": 88,
@@ -4372,10 +4372,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A78BC": {
+  "prim_alloc": {
    "addr": "0x800A78BC",
    "compiles": true,
-   "file": "gen/unknown/func_800A78BC.c",
+   "file": "gen/unknown/prim_alloc.c",
    "gen_hash": "c400bf26fa1d",
    "override": false,
    "size": 252,
@@ -4411,10 +4411,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A7BF8": {
+  "scene_parent_find": {
    "addr": "0x800A7BF8",
    "compiles": true,
-   "file": "gen/physics/func_800A7BF8.c",
+   "file": "gen/physics/scene_parent_find.c",
    "gen_hash": "fb74ff5c4857",
    "override": false,
    "size": 164,
@@ -4424,10 +4424,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800A7D6C": {
+  "xform_alloc": {
    "addr": "0x800A7D6C",
    "compiles": true,
-   "file": "gen/unknown/func_800A7D6C.c",
+   "file": "gen/unknown/xform_alloc.c",
    "gen_hash": "b9ff34c104fd",
    "override": false,
    "size": 132,
@@ -4437,10 +4437,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A7E10": {
+  "model_bbox_vertices": {
    "addr": "0x800A7E10",
    "compiles": true,
-   "file": "gen/unknown/func_800A7E10.c",
+   "file": "gen/unknown/model_bbox_vertices.c",
    "gen_hash": "0c851d13cc94",
    "override": false,
    "size": 704,
@@ -4450,10 +4450,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A8174": {
+  "bi_windup": {
    "addr": "0x800A8174",
    "compiles": true,
-   "file": "gen/inflate/func_800A8174.c",
+   "file": "gen/inflate/bi_windup.c",
    "gen_hash": "bf4f7b019c31",
    "override": false,
    "size": 136,
@@ -4463,10 +4463,10 @@
    "subsystem": "inflate",
    "transform": true
   },
-  "func_800A81FC": {
+  "init_block": {
    "addr": "0x800A81FC",
    "compiles": true,
-   "file": "gen/inflate/func_800A81FC.c",
+   "file": "gen/inflate/init_block.c",
    "gen_hash": "c17b82ca00ae",
    "override": false,
    "size": 136,
@@ -4476,10 +4476,10 @@
    "subsystem": "inflate",
    "transform": true
   },
-  "func_800A8284": {
+  "compress_block": {
    "addr": "0x800A8284",
    "compiles": true,
-   "file": "gen/inflate/func_800A8284.c",
+   "file": "gen/inflate/compress_block.c",
    "gen_hash": "6c2f2e0668c7",
    "override": false,
    "size": 1268,
@@ -4489,10 +4489,10 @@
    "subsystem": "inflate",
    "transform": true
   },
-  "func_800A8778": {
+  "send_tree": {
    "addr": "0x800A8778",
    "compiles": true,
-   "file": "gen/inflate/func_800A8778.c",
+   "file": "gen/inflate/send_tree.c",
    "gen_hash": "8ad2e11ad4d5",
    "override": false,
    "size": 1556,
@@ -4528,10 +4528,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800A8F38": {
+  "bi_reverse": {
    "addr": "0x800A8F38",
    "compiles": true,
-   "file": "gen/inflate/func_800A8F38.c",
+   "file": "gen/inflate/bi_reverse.c",
    "gen_hash": "53b51b379734",
    "override": false,
    "size": 44,
@@ -4541,10 +4541,10 @@
    "subsystem": "inflate",
    "transform": true
   },
-  "func_800A9054": {
+  "gen_bitlen": {
    "addr": "0x800A9054",
    "compiles": true,
-   "file": "gen/inflate/func_800A9054.c",
+   "file": "gen/inflate/gen_bitlen.c",
    "gen_hash": "67fb6271b35c",
    "override": false,
    "size": 568,
@@ -4554,10 +4554,10 @@
    "subsystem": "inflate",
    "transform": true
   },
-  "func_800A928C": {
+  "pqdownheap": {
    "addr": "0x800A928C",
    "compiles": true,
-   "file": "gen/inflate/func_800A928C.c",
+   "file": "gen/inflate/pqdownheap.c",
    "gen_hash": "e48d101aec81",
    "override": false,
    "size": 260,
@@ -4567,10 +4567,10 @@
    "subsystem": "inflate",
    "transform": true
   },
-  "func_800A9710": {
+  "scan_tree": {
    "addr": "0x800A9710",
    "compiles": true,
-   "file": "gen/inflate/func_800A9710.c",
+   "file": "gen/inflate/scan_tree.c",
    "gen_hash": "510907fbf59e",
    "override": false,
    "size": 688,
@@ -4593,10 +4593,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800AA028": {
+  "_tr_tally": {
    "addr": "0x800AA028",
    "compiles": true,
-   "file": "gen/inflate/func_800AA028.c",
+   "file": "gen/inflate/_tr_tally.c",
    "gen_hash": "b8cc2e2590a7",
    "override": false,
    "size": 508,
@@ -4606,10 +4606,10 @@
    "subsystem": "inflate",
    "transform": true
   },
-  "func_800AA224": {
+  "longest_match": {
    "addr": "0x800AA224",
    "compiles": true,
-   "file": "gen/inflate/func_800AA224.c",
+   "file": "gen/inflate/longest_match.c",
    "gen_hash": "0ac2f1f0893c",
    "override": false,
    "size": 552,
@@ -4645,28 +4645,28 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800AAB3C": {
+  "_tr_init": {
    "addr": "0x800AAB3C",
    "compiles": true,
-   "file": "gen/inflate/func_800AAB3C.c",
+   "file": "gen/inflate/_tr_init.c",
    "gen_hash": "fa8e3061819a",
    "override": false,
    "size": 812,
    "source": "src/blob/groups/zlib_deflate/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c",
    "static_copies": [
-    "car_collision_update",
-    "func_800A81FC",
-    "func_800A8F38",
+    "gen_codes",
+    "init_block",
+    "bi_reverse",
     "tr_static_init"
    ],
    "subsystem": "inflate",
    "transform": true
   },
-  "func_800AB18C": {
+  "view_fog_update": {
    "addr": "0x800AB18C",
    "compiles": true,
-   "file": "gen/physics/func_800AB18C.c",
+   "file": "gen/physics/view_fog_update.c",
    "gen_hash": "54f73c815bf2",
    "override": false,
    "size": 924,
@@ -4689,10 +4689,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800AB53C": {
+  "road_box_scene_find": {
    "addr": "0x800AB53C",
    "compiles": true,
-   "file": "gen/physics/func_800AB53C.c",
+   "file": "gen/physics/road_box_scene_find.c",
    "gen_hash": "8d93ce1630f2",
    "override": false,
    "size": 252,
@@ -4702,10 +4702,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800AB638": {
+  "road_tables_init": {
    "addr": "0x800AB638",
    "compiles": true,
-   "file": "gen/physics/func_800AB638.c",
+   "file": "gen/physics/road_tables_init.c",
    "gen_hash": "13e8f4bf9873",
    "override": false,
    "size": 212,
@@ -4715,10 +4715,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800AB750": {
+  "movcoll_body_set": {
    "addr": "0x800AB750",
    "compiles": true,
-   "file": "gen/objects/func_800AB750.c",
+   "file": "gen/objects/movcoll_body_set.c",
    "gen_hash": "1db390ac6d5d",
    "override": false,
    "size": 128,
@@ -4780,11 +4780,11 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800AC9BC": {
+  "trk_grid_descend": {
    "addr": "0x800AC9BC",
    "compiles": true,
    "context_port": true,
-   "file": "gen/track/func_800AC9BC.c",
+   "file": "gen/track/trk_grid_descend.c",
    "gen_hash": "e319d04f2178",
    "override": false,
    "size": 224,
@@ -4794,10 +4794,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_800ACBC4": {
+  "trk_lerp3": {
    "addr": "0x800ACBC4",
    "compiles": true,
-   "file": "gen/track/func_800ACBC4.c",
+   "file": "gen/track/trk_lerp3.c",
    "gen_hash": "e0eaca024ed9",
    "override": false,
    "size": 84,
@@ -4807,10 +4807,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_800ACFF8": {
+  "trk_rot12": {
    "addr": "0x800ACFF8",
    "compiles": true,
-   "file": "gen/track/func_800ACFF8.c",
+   "file": "gen/track/trk_rot12.c",
    "gen_hash": "2a791f91b231",
    "override": false,
    "size": 152,
@@ -4820,10 +4820,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_800AD090": {
+  "trk_rot01": {
    "addr": "0x800AD090",
    "compiles": true,
-   "file": "gen/track/func_800AD090.c",
+   "file": "gen/track/trk_rot01.c",
    "gen_hash": "2791fdf4110c",
    "override": false,
    "size": 152,
@@ -4833,10 +4833,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_800AD5D0": {
+  "trk_vidx_decode": {
    "addr": "0x800AD5D0",
    "compiles": true,
-   "file": "gen/track/func_800AD5D0.c",
+   "file": "gen/track/trk_vidx_decode.c",
    "gen_hash": "adff9330c9d9",
    "override": false,
    "size": 128,
@@ -4846,10 +4846,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_800AD650": {
+  "trk_poly_mat": {
    "addr": "0x800AD650",
    "compiles": true,
-   "file": "gen/track/func_800AD650.c",
+   "file": "gen/track/trk_poly_mat.c",
    "gen_hash": "048b63d2ed06",
    "override": false,
    "size": 228,
@@ -4859,10 +4859,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_800ADCE0": {
+  "trk_polylist_decode": {
    "addr": "0x800ADCE0",
    "compiles": true,
-   "file": "gen/track/func_800ADCE0.c",
+   "file": "gen/track/trk_polylist_decode.c",
    "gen_hash": "cb5c8faf37b6",
    "override": false,
    "size": 120,
@@ -4885,10 +4885,10 @@
    "subsystem": "camera",
    "transform": true
   },
-  "func_800AED20": {
+  "voice_entity_alloc": {
    "addr": "0x800AED20",
    "compiles": true,
-   "file": "gen/camera/func_800AED20.c",
+   "file": "gen/camera/voice_entity_alloc.c",
    "gen_hash": "24c6d0c3cae0",
    "override": false,
    "size": 68,
@@ -4911,10 +4911,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800AF844": {
+  "segment_midpoint_store": {
    "addr": "0x800AF844",
    "compiles": true,
-   "file": "gen/unknown/func_800AF844.c",
+   "file": "gen/unknown/segment_midpoint_store.c",
    "gen_hash": "32d4e008d82a",
    "override": false,
    "size": 124,
@@ -4924,10 +4924,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800AF8C0": {
+  "skid_quad_init": {
    "addr": "0x800AF8C0",
    "compiles": true,
-   "file": "gen/effects/func_800AF8C0.c",
+   "file": "gen/effects/skid_quad_init.c",
    "gen_hash": "99a3d81cde39",
    "override": false,
    "size": 452,
@@ -4937,10 +4937,10 @@
    "subsystem": "effects",
    "transform": true
   },
-  "func_800AFA84": {
+  "pool_node_remove": {
    "addr": "0x800AFA84",
    "compiles": true,
-   "file": "gen/objects/func_800AFA84.c",
+   "file": "gen/objects/pool_node_remove.c",
    "gen_hash": "a02a7726f68c",
    "override": false,
    "size": 164,
@@ -5077,15 +5077,15 @@
    "source": "src/blob/groups/codex_audio_frame_a5/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_audio_frame_a5/group.c",
    "static_copies": [
-    "func_8008B3A0"
+    "scene_node_matrix_get"
    ],
    "subsystem": "audio",
    "transform": true
   },
-  "func_800B0A88": {
+  "car_trail_slot_init": {
    "addr": "0x800B0A88",
    "compiles": true,
-   "file": "gen/audio/func_800B0A88.c",
+   "file": "gen/audio/car_trail_slot_init.c",
    "gen_hash": "20124151d851",
    "override": false,
    "size": 448,
@@ -5121,10 +5121,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800B1F30": {
+  "car_slots_draw": {
    "addr": "0x800B1F30",
    "compiles": true,
-   "file": "gen/audio/func_800B1F30.c",
+   "file": "gen/audio/car_slots_draw.c",
    "gen_hash": "2aba11ec4ef5",
    "override": false,
    "size": 220,
@@ -5150,10 +5150,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800B24EC": {
+  "MBOX_FindTexture_Err": {
    "addr": "0x800B24EC",
    "compiles": true,
-   "file": "gen/audio/func_800B24EC.c",
+   "file": "gen/audio/MBOX_FindTexture_Err.c",
    "gen_hash": "1bf1be4bed40",
    "override": false,
    "size": 364,
@@ -5163,10 +5163,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800B27E4": {
+  "car_slots_clear": {
    "addr": "0x800B27E4",
    "compiles": true,
-   "file": "gen/audio/func_800B27E4.c",
+   "file": "gen/audio/car_slots_clear.c",
    "gen_hash": "94ad9f667172",
    "override": false,
    "size": 52,
@@ -5202,10 +5202,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800B2BDC": {
+  "obj_task_list_init": {
    "addr": "0x800B2BDC",
    "compiles": true,
-   "file": "gen/unknown/func_800B2BDC.c",
+   "file": "gen/unknown/obj_task_list_init.c",
    "gen_hash": "fc8b194f07b6",
    "override": false,
    "size": 216,
@@ -5215,10 +5215,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B2CB4": {
+  "movcoll_disable_tag": {
    "addr": "0x800B2CB4",
    "compiles": true,
-   "file": "gen/unknown/func_800B2CB4.c",
+   "file": "gen/unknown/movcoll_disable_tag.c",
    "gen_hash": "c05ed62ea523",
    "override": false,
    "size": 108,
@@ -5371,10 +5371,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800B4B00": {
+  "profile_track_option_get": {
    "addr": "0x800B4B00",
    "compiles": true,
-   "file": "gen/audio/func_800B4B00.c",
+   "file": "gen/audio/profile_track_option_get.c",
    "gen_hash": "bcdcebeb6b16",
    "override": false,
    "size": 148,
@@ -5384,10 +5384,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800B4DA4": {
+  "profile_options_sync": {
    "addr": "0x800B4DA4",
    "compiles": true,
-   "file": "gen/unknown/func_800B4DA4.c",
+   "file": "gen/unknown/profile_options_sync.c",
    "gen_hash": "9bc903f43a77",
    "override": false,
    "size": 196,
@@ -5397,10 +5397,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B4E68": {
+  "pause_panel_clear": {
    "addr": "0x800B4E68",
    "compiles": true,
-   "file": "gen/unknown/func_800B4E68.c",
+   "file": "gen/unknown/pause_panel_clear.c",
    "gen_hash": "973f5472fae5",
    "override": false,
    "size": 328,
@@ -5410,10 +5410,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B5570": {
+  "set_next_game_state": {
    "addr": "0x800B5570",
    "compiles": true,
-   "file": "gen/frontend/func_800B5570.c",
+   "file": "gen/frontend/set_next_game_state.c",
    "gen_hash": "a45cdc516a0b",
    "override": false,
    "size": 12,
@@ -5436,10 +5436,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B5898": {
+  "mat3_tilt_x": {
    "addr": "0x800B5898",
    "compiles": true,
-   "file": "gen/audio/func_800B5898.c",
+   "file": "gen/audio/mat3_tilt_x.c",
    "gen_hash": "fc468d38a0c2",
    "override": false,
    "size": 168,
@@ -5449,10 +5449,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800B5940": {
+  "mat3_turn_z": {
    "addr": "0x800B5940",
    "compiles": true,
-   "file": "gen/audio/func_800B5940.c",
+   "file": "gen/audio/mat3_turn_z.c",
    "gen_hash": "69381f96d2d9",
    "override": false,
    "size": 168,
@@ -5501,10 +5501,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B61A8": {
+  "sfx_play": {
    "addr": "0x800B61A8",
    "compiles": true,
-   "file": "gen/audio/func_800B61A8.c",
+   "file": "gen/audio/sfx_play.c",
    "gen_hash": "8424519d54a5",
    "override": false,
    "size": 84,
@@ -5514,10 +5514,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800B669C": {
+  "text_mode_set": {
    "addr": "0x800B669C",
    "compiles": true,
-   "file": "gen/unknown/func_800B669C.c",
+   "file": "gen/unknown/text_mode_set.c",
    "gen_hash": "0d9fbc5e91f7",
    "override": false,
    "size": 20,
@@ -5527,10 +5527,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B6748": {
+  "text_style_defaults": {
    "addr": "0x800B6748",
    "compiles": true,
-   "file": "gen/unknown/func_800B6748.c",
+   "file": "gen/unknown/text_style_defaults.c",
    "gen_hash": "69b5012d7391",
    "override": false,
    "size": 64,
@@ -5553,10 +5553,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B7360": {
+  "set_text_rgba": {
    "addr": "0x800B7360",
    "compiles": true,
-   "file": "gen/unknown/func_800B7360.c",
+   "file": "gen/unknown/set_text_rgba.c",
    "gen_hash": "8733ec20d087",
    "override": false,
    "size": 132,
@@ -5566,10 +5566,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B73E4": {
+  "frame_callbacks_init": {
    "addr": "0x800B73E4",
    "compiles": true,
-   "file": "gen/unknown/func_800B73E4.c",
+   "file": "gen/unknown/frame_callbacks_init.c",
    "gen_hash": "ecacd30b6269",
    "override": false,
    "size": 84,
@@ -5579,17 +5579,17 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B7438": {
+  "frame_callback_add": {
    "addr": "0x800B7438",
    "compiles": true,
-   "file": "gen/unknown/func_800B7438.c",
+   "file": "gen/unknown/frame_callback_add.c",
    "gen_hash": "807558ea0eea",
    "override": false,
    "size": 96,
    "source": "src/blob/groups/codex_func_800B7438/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_func_800B7438/group.c",
    "static_copies": [
-    "func_800B73E4"
+    "frame_callbacks_init"
    ],
    "subsystem": "unknown",
    "transform": true
@@ -5607,10 +5607,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B78A4": {
+  "unl_bitcount": {
    "addr": "0x800B78A4",
    "compiles": true,
-   "file": "gen/unknown/func_800B78A4.c",
+   "file": "gen/unknown/unl_bitcount.c",
    "gen_hash": "8b04e67c39f5",
    "override": false,
    "size": 76,
@@ -5620,10 +5620,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B78F0": {
+  "player_coin_count": {
    "addr": "0x800B78F0",
    "compiles": true,
-   "file": "gen/unknown/func_800B78F0.c",
+   "file": "gen/unknown/player_coin_count.c",
    "gen_hash": "c18cd0ee6bfe",
    "override": false,
    "size": 336,
@@ -5633,10 +5633,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800B7FF8": {
+  "hud_icons_task": {
    "addr": "0x800B7FF8",
    "compiles": true,
-   "file": "gen/effects/func_800B7FF8.c",
+   "file": "gen/effects/hud_icons_task.c",
    "gen_hash": "0d1fba7bf789",
    "override": false,
    "size": 208,
@@ -5685,10 +5685,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800B912C": {
+  "track_data_release": {
    "addr": "0x800B912C",
    "compiles": true,
-   "file": "gen/physics/func_800B912C.c",
+   "file": "gen/physics/track_data_release.c",
    "gen_hash": "02391923148b",
    "override": false,
    "size": 104,
@@ -5724,10 +5724,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800B9338": {
+  "path_section_next": {
    "addr": "0x800B9338",
    "compiles": true,
-   "file": "gen/physics/func_800B9338.c",
+   "file": "gen/physics/path_section_next.c",
    "gen_hash": "0f208d31fdec",
    "override": false,
    "size": 112,
@@ -5737,10 +5737,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800B98D8": {
+  "road_node_walk_check": {
    "addr": "0x800B98D8",
    "compiles": true,
-   "file": "gen/multiplayer/func_800B98D8.c",
+   "file": "gen/multiplayer/road_node_walk_check.c",
    "gen_hash": "c7984adfddbf",
    "override": false,
    "size": 308,
@@ -5750,10 +5750,10 @@
    "subsystem": "multiplayer",
    "transform": true
   },
-  "func_800B9B64": {
+  "road_graph_nearest": {
    "addr": "0x800B9B64",
    "compiles": true,
-   "file": "gen/multiplayer/func_800B9B64.c",
+   "file": "gen/multiplayer/road_graph_nearest.c",
    "gen_hash": "12252035798b",
    "override": false,
    "size": 516,
@@ -5763,10 +5763,10 @@
    "subsystem": "multiplayer",
    "transform": true
   },
-  "func_800B9F60": {
+  "race_road_next": {
    "addr": "0x800B9F60",
    "compiles": true,
-   "file": "gen/race/func_800B9F60.c",
+   "file": "gen/race/race_road_next.c",
    "gen_hash": "855901c6e399",
    "override": false,
    "size": 172,
@@ -5789,10 +5789,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800BA2B8": {
+  "gate_route_cross_find": {
    "addr": "0x800BA2B8",
    "compiles": true,
-   "file": "gen/unknown/func_800BA2B8.c",
+   "file": "gen/unknown/gate_route_cross_find.c",
    "gen_hash": "2a55775ac122",
    "override": false,
    "size": 436,
@@ -5802,10 +5802,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800BA61C": {
+  "gate_road_cross_find": {
    "addr": "0x800BA61C",
    "compiles": true,
-   "file": "gen/audio/func_800BA61C.c",
+   "file": "gen/audio/gate_road_cross_find.c",
    "gen_hash": "d29fe09c5233",
    "override": false,
    "size": 424,
@@ -5830,10 +5830,10 @@
    "subsystem": "memory_res",
    "transform": true
   },
-  "func_800BB02C": {
+  "car_model_slot_init": {
    "addr": "0x800BB02C",
    "compiles": true,
-   "file": "gen/audio/func_800BB02C.c",
+   "file": "gen/audio/car_model_slot_init.c",
    "gen_hash": "68ffd9723dc6",
    "override": false,
    "size": 276,
@@ -5843,10 +5843,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800BB7F4": {
+  "camera_list_clear": {
    "addr": "0x800BB7F4",
    "compiles": true,
-   "file": "gen/camera/func_800BB7F4.c",
+   "file": "gen/camera/camera_list_clear.c",
    "gen_hash": "dc1912aacf37",
    "override": false,
    "size": 64,
@@ -5856,10 +5856,10 @@
    "subsystem": "camera",
    "transform": true
   },
-  "func_800BC21C": {
+  "persp_divide_clamped": {
    "addr": "0x800BC21C",
    "compiles": true,
-   "file": "gen/unknown/func_800BC21C.c",
+   "file": "gen/unknown/persp_divide_clamped.c",
    "gen_hash": "65ee21dc1351",
    "override": false,
    "size": 160,
@@ -5869,10 +5869,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800BD080": {
+  "tex_dl_set_image": {
    "addr": "0x800BD080",
    "compiles": true,
-   "file": "gen/objects/func_800BD080.c",
+   "file": "gen/objects/tex_dl_set_image.c",
    "gen_hash": "0f405faedd4d",
    "override": false,
    "size": 132,
@@ -5882,13 +5882,13 @@
    "subsystem": "objects",
    "transform": true
   },
-  "func_800BDA24": {
+  "tex_dl_image_get": {
    "addr": "0x800BDA24",
    "compiles": true,
-   "file": "gen/unknown/func_800BDA24.c",
+   "file": "gen/unknown/tex_dl_image_get.c",
    "gen_hash": "6fbf18339674",
    "override": true,
-   "override_file": "overrides/func_800BDA24.c",
+   "override_file": "overrides/tex_dl_image_get.c",
    "override_stale": false,
    "size": 132,
    "source": "src/blob/func_800BDA24.c",
@@ -5897,10 +5897,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800BDD90": {
+  "vec2_normalize": {
    "addr": "0x800BDD90",
    "compiles": true,
-   "file": "gen/camera/func_800BDD90.c",
+   "file": "gen/camera/vec2_normalize.c",
    "gen_hash": "67b490ce5183",
    "override": false,
    "size": 108,
@@ -5923,10 +5923,10 @@
    "subsystem": "camera",
    "transform": true
   },
-  "func_800BE4F0": {
+  "text_strcat": {
    "addr": "0x800BE4F0",
    "compiles": true,
-   "file": "gen/unknown/func_800BE4F0.c",
+   "file": "gen/unknown/text_strcat.c",
    "gen_hash": "64c848049084",
    "override": false,
    "size": 436,
@@ -5936,10 +5936,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800BE6A4": {
+  "text_strcpy": {
    "addr": "0x800BE6A4",
    "compiles": true,
-   "file": "gen/unknown/func_800BE6A4.c",
+   "file": "gen/unknown/text_strcpy.c",
    "gen_hash": "2d23c6d58b04",
    "override": false,
    "size": 160,
@@ -5949,10 +5949,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800BE744": {
+  "text_char_count": {
    "addr": "0x800BE744",
    "compiles": true,
-   "file": "gen/unknown/func_800BE744.c",
+   "file": "gen/unknown/text_char_count.c",
    "gen_hash": "9f659f3e356f",
    "override": false,
    "size": 120,
@@ -5962,10 +5962,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800BEA30": {
+  "text_scale_get": {
    "addr": "0x800BEA30",
    "compiles": true,
-   "file": "gen/unknown/func_800BEA30.c",
+   "file": "gen/unknown/text_scale_get.c",
    "gen_hash": "2e906f12ffa6",
    "override": false,
    "size": 12,
@@ -5975,10 +5975,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800BEA3C": {
+  "text_shadow_set": {
    "addr": "0x800BEA3C",
    "compiles": true,
-   "file": "gen/unknown/func_800BEA3C.c",
+   "file": "gen/unknown/text_shadow_set.c",
    "gen_hash": "51d1313e5ee1",
    "override": false,
    "size": 28,
@@ -6040,10 +6040,10 @@
    "subsystem": "objects",
    "transform": true
   },
-  "func_800BF780": {
+  "mat3_mul": {
    "addr": "0x800BF780",
    "compiles": true,
-   "file": "gen/objects/func_800BF780.c",
+   "file": "gen/objects/mat3_mul.c",
    "gen_hash": "e798d6cd131f",
    "override": false,
    "size": 184,
@@ -6053,10 +6053,10 @@
    "subsystem": "objects",
    "transform": true
   },
-  "func_800BFBE8": {
+  "quat_to_mat3": {
    "addr": "0x800BFBE8",
    "compiles": true,
-   "file": "gen/objects/func_800BFBE8.c",
+   "file": "gen/objects/quat_to_mat3.c",
    "gen_hash": "44eaa6edcc16",
    "override": false,
    "size": 384,
@@ -6066,26 +6066,26 @@
    "subsystem": "objects",
    "transform": true
   },
-  "func_800BFD8C": {
+  "quat_slerp": {
    "addr": "0x800BFD8C",
    "compiles": true,
-   "file": "gen/objects/func_800BFD8C.c",
+   "file": "gen/objects/quat_slerp.c",
    "gen_hash": "187d156db270",
    "override": false,
    "size": 852,
    "source": "src/blob/groups/frontier_particle_knot/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c",
    "static_copies": [
-    "func_8009C3F8",
+    "asin_acos_kernel",
     "select_screen_update"
    ],
    "subsystem": "objects",
    "transform": true
   },
-  "func_800C0294": {
+  "movcoll_translate": {
    "addr": "0x800C0294",
    "compiles": true,
-   "file": "gen/objects/func_800C0294.c",
+   "file": "gen/objects/movcoll_translate.c",
    "gen_hash": "458d537ec04a",
    "override": false,
    "size": 568,
@@ -6095,10 +6095,10 @@
    "subsystem": "objects",
    "transform": true
   },
-  "func_800C0828": {
+  "mat3_transpose": {
    "addr": "0x800C0828",
    "compiles": true,
-   "file": "gen/objects/func_800C0828.c",
+   "file": "gen/objects/mat3_transpose.c",
    "gen_hash": "d2dc3711e5f6",
    "override": false,
    "size": 52,
@@ -6115,16 +6115,16 @@
    "gen_hash": "dca9253f011f",
    "override": false,
    "size": 8,
-   "source": "src/blob/groups/camera_aspect_ratio/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c",
+   "source": "src/blob/groups/obj_sound_start_a/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/obj_sound_start_a/group.c",
    "static_copies": [],
    "subsystem": "camera",
    "transform": true
   },
-  "func_800C1A00": {
+  "camera_scene_dir_get": {
    "addr": "0x800C1A00",
    "compiles": true,
-   "file": "gen/unknown/func_800C1A00.c",
+   "file": "gen/unknown/camera_scene_dir_get.c",
    "gen_hash": "565fc731960d",
    "override": false,
    "size": 352,
@@ -6134,10 +6134,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C1B60": {
+  "stunt_award": {
    "addr": "0x800C1B60",
    "compiles": true,
-   "file": "gen/modes/func_800C1B60.c",
+   "file": "gen/modes/stunt_award.c",
    "gen_hash": "60151483f248",
    "override": false,
    "size": 1188,
@@ -6147,32 +6147,32 @@
    "subsystem": "modes",
    "transform": true
   },
-  "func_800C2004": {
+  "stunt_detect_wheelie": {
    "addr": "0x800C2004",
    "compiles": true,
-   "file": "gen/modes/func_800C2004.c",
+   "file": "gen/modes/stunt_detect_wheelie.c",
    "gen_hash": "1b8427076ab3",
    "override": false,
    "size": 520,
    "source": "src/blob/groups/frontier_camera_scene_manager/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c",
    "static_copies": [
-    "func_800C1B60"
+    "stunt_award"
    ],
    "subsystem": "modes",
    "transform": true
   },
-  "func_800C220C": {
+  "stunt_detect_endo": {
    "addr": "0x800C220C",
    "compiles": true,
-   "file": "gen/modes/func_800C220C.c",
+   "file": "gen/modes/stunt_detect_endo.c",
    "gen_hash": "c01b5e720526",
    "override": false,
    "size": 524,
    "source": "src/blob/groups/frontier_camera_scene_manager/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c",
    "static_copies": [
-    "func_800C1B60"
+    "stunt_award"
    ],
    "subsystem": "modes",
    "transform": true
@@ -6216,62 +6216,62 @@
    "subsystem": "modes",
    "transform": true
   },
-  "func_800C2430": {
+  "stunt_detect_flip": {
    "addr": "0x800C2430",
    "compiles": true,
-   "file": "gen/modes/func_800C2430.c",
+   "file": "gen/modes/stunt_detect_flip.c",
    "gen_hash": "fd676d635d60",
    "override": false,
    "size": 660,
    "source": "src/blob/groups/frontier_camera_scene_manager/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c",
    "static_copies": [
-    "func_800C1B60"
+    "stunt_award"
    ],
    "subsystem": "modes",
    "transform": true
   },
-  "func_800C26C4": {
+  "stunt_detect_spin": {
    "addr": "0x800C26C4",
    "compiles": true,
-   "file": "gen/modes/func_800C26C4.c",
+   "file": "gen/modes/stunt_detect_spin.c",
    "gen_hash": "33c56090179f",
    "override": false,
    "size": 640,
    "source": "src/blob/groups/frontier_camera_scene_manager/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c",
    "static_copies": [
-    "func_800C1B60"
+    "stunt_award"
    ],
    "subsystem": "modes",
    "transform": true
   },
-  "func_800C2944": {
+  "stunt_detect_roll": {
    "addr": "0x800C2944",
    "compiles": true,
-   "file": "gen/modes/func_800C2944.c",
+   "file": "gen/modes/stunt_detect_roll.c",
    "gen_hash": "e8a3d74d6f79",
    "override": false,
    "size": 668,
    "source": "src/blob/groups/frontier_camera_scene_manager/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c",
    "static_copies": [
-    "func_800C1B60"
+    "stunt_award"
    ],
    "subsystem": "modes",
    "transform": true
   },
-  "func_800C3578": {
+  "stunt_abort": {
    "addr": "0x800C3578",
    "compiles": true,
-   "file": "gen/modes/func_800C3578.c",
+   "file": "gen/modes/stunt_abort.c",
    "gen_hash": "2f4ed10e52cf",
    "override": false,
    "size": 148,
    "source": "src/blob/groups/frontier_camera_scene_manager/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c",
    "static_copies": [
-    "func_800C1B60"
+    "stunt_award"
    ],
    "subsystem": "modes",
    "transform": true
@@ -6289,10 +6289,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C36A0": {
+  "phys_contact_apply": {
    "addr": "0x800C36A0",
    "compiles": true,
-   "file": "gen/unknown/func_800C36A0.c",
+   "file": "gen/unknown/phys_contact_apply.c",
    "gen_hash": "fed9794a7449",
    "override": false,
    "size": 1072,
@@ -6315,10 +6315,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C40E8": {
+  "mat3_rot02": {
    "addr": "0x800C40E8",
    "compiles": true,
-   "file": "gen/unknown/func_800C40E8.c",
+   "file": "gen/unknown/mat3_rot02.c",
    "gen_hash": "6ed24074e62a",
    "override": false,
    "size": 152,
@@ -6328,10 +6328,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C4180": {
+  "matrix_heading": {
    "addr": "0x800C4180",
    "compiles": true,
-   "file": "gen/unknown/func_800C4180.c",
+   "file": "gen/unknown/matrix_heading.c",
    "gen_hash": "e9243a4a7f4a",
    "override": false,
    "size": 128,
@@ -6354,10 +6354,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C4CF8": {
+  "path_nearest_point_set": {
    "addr": "0x800C4CF8",
    "compiles": true,
-   "file": "gen/unknown/func_800C4CF8.c",
+   "file": "gen/unknown/path_nearest_point_set.c",
    "gen_hash": "9bbbd40af70e",
    "override": false,
    "size": 624,
@@ -6367,10 +6367,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C54F0": {
+  "car_respawn_start": {
    "addr": "0x800C54F0",
    "compiles": true,
-   "file": "gen/unknown/func_800C54F0.c",
+   "file": "gen/unknown/car_respawn_start.c",
    "gen_hash": "c89f6e85acbe",
    "override": false,
    "size": 244,
@@ -6380,10 +6380,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C7200": {
+  "pak_entry_alloc": {
    "addr": "0x800C7200",
    "compiles": true,
-   "file": "gen/unknown/func_800C7200.c",
+   "file": "gen/unknown/pak_entry_alloc.c",
    "gen_hash": "b3121f125bb0",
    "override": false,
    "size": 256,
@@ -6406,10 +6406,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C77C4": {
+  "profile_controls_default": {
    "addr": "0x800C77C4",
    "compiles": true,
-   "file": "gen/unknown/func_800C77C4.c",
+   "file": "gen/unknown/profile_controls_default.c",
    "gen_hash": "bf6fd37a3fc5",
    "override": false,
    "size": 84,
@@ -6432,10 +6432,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C8738": {
+  "highest_set_bit": {
    "addr": "0x800C8738",
    "compiles": true,
-   "file": "gen/unknown/func_800C8738.c",
+   "file": "gen/unknown/highest_set_bit.c",
    "gen_hash": "1692a16008a5",
    "override": false,
    "size": 60,
@@ -6471,20 +6471,20 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C885C": {
+  "voice_buffers_free": {
    "addr": "0x800C885C",
    "compiles": true,
-   "file": "gen/memory_res/func_800C885C.c",
+   "file": "gen/memory_res/voice_buffers_free.c",
    "gen_hash": "e28e8adbd9e3",
    "override": false,
    "size": 188,
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c",
    "static_copies": [
-    "audio_effect_process",
-    "audio_reverb_update",
-    "func_80095EF4",
-    "func_80095F8C"
+    "heap_free_locked",
+    "heap_free",
+    "heap_block_find",
+    "heap_find"
    ],
    "subsystem": "memory_res",
    "transform": true
@@ -6502,10 +6502,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C9480": {
+  "records_reset": {
    "addr": "0x800C9480",
    "compiles": true,
-   "file": "gen/unknown/func_800C9480.c",
+   "file": "gen/unknown/records_reset.c",
    "gen_hash": "6b3501214aad",
    "override": false,
    "size": 168,
@@ -6515,10 +6515,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800C9590": {
+  "pad_stick_scale": {
    "addr": "0x800C9590",
    "compiles": true,
-   "file": "gen/input/func_800C9590.c",
+   "file": "gen/input/pad_stick_scale.c",
    "gen_hash": "a3e47bea9af8",
    "override": false,
    "size": 76,
@@ -6554,51 +6554,51 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800CB748": {
+  "ghost_record_insert": {
    "addr": "0x800CB748",
    "compiles": true,
-   "file": "gen/unknown/func_800CB748.c",
+   "file": "gen/unknown/ghost_record_insert.c",
    "gen_hash": "178295671d06",
    "override": false,
    "size": 600,
    "source": "src/blob/groups/frontier_score_insert/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_score_insert/func_800CB748.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_score_insert/ghost_record_insert.c",
    "static_copies": [
     "release_handle"
    ],
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800CB9D0": {
+  "heap_block_relocate": {
    "addr": "0x800CB9D0",
    "compiles": true,
-   "file": "gen/memory_res/func_800CB9D0.c",
+   "file": "gen/memory_res/heap_block_relocate.c",
    "gen_hash": "7bb99a9fc528",
    "override": false,
    "size": 516,
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/func_800CB9D0.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/heap_block_relocate.c",
    "static_copies": [],
    "subsystem": "memory_res",
    "transform": true
   },
-  "func_800CBF2C": {
+  "ghost_slot_bind": {
    "addr": "0x800CBF2C",
    "compiles": true,
    "context_port": true,
-   "file": "gen/unknown/func_800CBF2C.c",
+   "file": "gen/unknown/ghost_slot_bind.c",
    "gen_hash": "c359e99a8a16",
    "override": true,
-   "override_file": "overrides/func_800CBF2C.c",
+   "override_file": "overrides/ghost_slot_bind.c",
    "override_stale": false,
    "size": 276,
    "source": "src/blob/groups/menu_cc040_20261004/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/menu_cc040_20261004/group.c",
    "static_copies": [
-    "AdjustSteer",
-    "audio_reverb_update",
-    "func_80095EF4",
-    "func_80095F8C",
+    "pak_note_image_free",
+    "heap_free",
+    "heap_block_find",
+    "heap_find",
     "menu_transition"
    ],
    "subsystem": "unknown",
@@ -6617,40 +6617,40 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800CC8C8": {
+  "profile_view_set": {
    "addr": "0x800CC8C8",
    "compiles": true,
-   "file": "gen/frontend/func_800CC8C8.c",
+   "file": "gen/frontend/profile_view_set.c",
    "gen_hash": "188b65bf18c4",
    "override": false,
    "size": 316,
    "source": "src/blob/groups/codex_menu_a104/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_menu_a104/group.c",
    "static_copies": [
-    "format_string_parse"
+    "pak_block_checksum"
    ],
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800CCA04": {
+  "profile_car_set": {
    "addr": "0x800CCA04",
    "compiles": true,
-   "file": "gen/frontend/func_800CCA04.c",
+   "file": "gen/frontend/profile_car_set.c",
    "gen_hash": "6c3ba4ad6510",
    "override": false,
    "size": 316,
    "source": "src/blob/groups/codex_menu_a105/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_menu_a105/group.c",
    "static_copies": [
-    "format_string_parse"
+    "pak_block_checksum"
    ],
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800CCB40": {
+  "option_default_get": {
    "addr": "0x800CCB40",
    "compiles": true,
-   "file": "gen/frontend/func_800CCB40.c",
+   "file": "gen/frontend/option_default_get.c",
    "gen_hash": "bea307191a17",
    "override": false,
    "size": 396,
@@ -6660,25 +6660,25 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800CCCCC": {
+  "profile_init": {
    "addr": "0x800CCCCC",
    "compiles": true,
-   "file": "gen/frontend/func_800CCCCC.c",
+   "file": "gen/frontend/profile_init.c",
    "gen_hash": "a3161ed1a8f0",
    "override": false,
    "size": 400,
    "source": "src/blob/groups/menu_save_options/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/menu_save_options/group.c",
    "static_copies": [
-    "draw_number"
+    "profile_records_rebuild"
    ],
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800CCEFC": {
+  "profile_load": {
    "addr": "0x800CCEFC",
    "compiles": true,
-   "file": "gen/frontend/func_800CCEFC.c",
+   "file": "gen/frontend/profile_load.c",
    "gen_hash": "dc171176f697",
    "override": false,
    "size": 348,
@@ -6688,19 +6688,19 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800CD058": {
+  "profile_load_or_init": {
    "addr": "0x800CD058",
    "compiles": true,
-   "file": "gen/frontend/func_800CD058.c",
+   "file": "gen/frontend/profile_load_or_init.c",
    "gen_hash": "2e549e27c961",
    "override": false,
    "size": 156,
    "source": "src/blob/groups/menu_save_options/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/menu_save_options/group.c",
    "static_copies": [
-    "draw_number",
-    "func_800CCCCC",
-    "func_800CCEFC"
+    "profile_records_rebuild",
+    "profile_init",
+    "profile_load"
    ],
    "subsystem": "frontend",
    "transform": true
@@ -6731,10 +6731,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800CDA60": {
+  "profile_car_part_get": {
    "addr": "0x800CDA60",
    "compiles": true,
-   "file": "gen/objects/func_800CDA60.c",
+   "file": "gen/objects/profile_car_part_get.c",
    "gen_hash": "cf1e267bdea3",
    "override": false,
    "size": 48,
@@ -6744,10 +6744,10 @@
    "subsystem": "objects",
    "transform": true
   },
-  "func_800CDC3C": {
+  "profile_track_get": {
    "addr": "0x800CDC3C",
    "compiles": true,
-   "file": "gen/unknown/func_800CDC3C.c",
+   "file": "gen/unknown/profile_track_get.c",
    "gen_hash": "95f660ea7e8c",
    "override": false,
    "size": 112,
@@ -6757,10 +6757,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800CDDE8": {
+  "profile_colour_get": {
    "addr": "0x800CDDE8",
    "compiles": true,
-   "file": "gen/frontend/func_800CDDE8.c",
+   "file": "gen/frontend/profile_colour_get.c",
    "gen_hash": "2aee831ce724",
    "override": false,
    "size": 80,
@@ -6770,10 +6770,10 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800CDE38": {
+  "profile_view_get": {
    "addr": "0x800CDE38",
    "compiles": true,
-   "file": "gen/frontend/func_800CDE38.c",
+   "file": "gen/frontend/profile_view_get.c",
    "gen_hash": "f77ce53b83a8",
    "override": false,
    "size": 80,
@@ -6783,10 +6783,10 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800CDE88": {
+  "profile_car_get": {
    "addr": "0x800CDE88",
    "compiles": true,
-   "file": "gen/frontend/func_800CDE88.c",
+   "file": "gen/frontend/profile_car_get.c",
    "gen_hash": "93b2d294651d",
    "override": false,
    "size": 80,
@@ -6796,10 +6796,10 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800CDED8": {
+  "profile_mode_get": {
    "addr": "0x800CDED8",
    "compiles": true,
-   "file": "gen/frontend/func_800CDED8.c",
+   "file": "gen/frontend/profile_mode_get.c",
    "gen_hash": "c8b63448312e",
    "override": false,
    "size": 20,
@@ -6809,10 +6809,10 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800CEC8C": {
+  "PointInBody": {
    "addr": "0x800CEC8C",
    "compiles": true,
-   "file": "gen/unknown/func_800CEC8C.c",
+   "file": "gen/unknown/PointInBody.c",
    "gen_hash": "df198698a9dc",
    "override": false,
    "size": 176,
@@ -6822,10 +6822,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800CF604": {
+  "race_car_tracked": {
    "addr": "0x800CF604",
    "compiles": true,
-   "file": "gen/race/func_800CF604.c",
+   "file": "gen/race/race_car_tracked.c",
    "gen_hash": "3e2d953f1219",
    "override": false,
    "size": 152,
@@ -6835,10 +6835,10 @@
    "subsystem": "race",
    "transform": true
   },
-  "func_800CFCA8": {
+  "blink_resurrecting_cars": {
    "addr": "0x800CFCA8",
    "compiles": true,
-   "file": "gen/unknown/func_800CFCA8.c",
+   "file": "gen/unknown/blink_resurrecting_cars.c",
    "gen_hash": "849a5fd1c133",
    "override": false,
    "size": 324,
@@ -6848,15 +6848,15 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800CFDEC": {
+  "interpolate": {
    "addr": "0x800CFDEC",
    "compiles": true,
-   "file": "gen/unknown/func_800CFDEC.c",
+   "file": "gen/unknown/interpolate.c",
    "gen_hash": "0275fc8628db",
    "override": false,
    "size": 136,
-   "source": "src/blob/groups/func_800EA3F4/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800EA3F4/group.c",
+   "source": "src/blob/groups/View3Cam/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/View3Cam/group.c",
    "static_copies": [],
    "subsystem": "unknown",
    "transform": true
@@ -6887,10 +6887,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D0424": {
+  "positions": {
    "addr": "0x800D0424",
    "compiles": true,
-   "file": "gen/physics/func_800D0424.c",
+   "file": "gen/physics/positions.c",
    "gen_hash": "6d7068327f47",
    "override": false,
    "size": 996,
@@ -6913,10 +6913,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D0810": {
+  "init_collision": {
    "addr": "0x800D0810",
    "compiles": true,
-   "file": "gen/unknown/func_800D0810.c",
+   "file": "gen/unknown/init_collision.c",
    "gen_hash": "d76fa8d80185",
    "override": false,
    "size": 132,
@@ -6926,10 +6926,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D0894": {
+  "steer_constants": {
    "addr": "0x800D0894",
    "compiles": true,
-   "file": "gen/unknown/func_800D0894.c",
+   "file": "gen/unknown/steer_constants.c",
    "gen_hash": "603e63d1115e",
    "override": false,
    "size": 80,
@@ -6939,10 +6939,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D09E8": {
+  "tire_desc_copy": {
    "addr": "0x800D09E8",
    "compiles": true,
-   "file": "gen/track/func_800D09E8.c",
+   "file": "gen/track/tire_desc_copy.c",
    "gen_hash": "cb227d22aa15",
    "override": false,
    "size": 52,
@@ -6965,10 +6965,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_800D0A34": {
+  "antispin_gain_get": {
    "addr": "0x800D0A34",
    "compiles": true,
-   "file": "gen/track/func_800D0A34.c",
+   "file": "gen/track/antispin_gain_get.c",
    "gen_hash": "4fc5e24e0b81",
    "override": false,
    "size": 108,
@@ -6978,10 +6978,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_800D0AA0": {
+  "tire_slip_factor_get": {
    "addr": "0x800D0AA0",
    "compiles": true,
-   "file": "gen/track/func_800D0AA0.c",
+   "file": "gen/track/tire_slip_factor_get.c",
    "gen_hash": "ac97687214bf",
    "override": false,
    "size": 116,
@@ -6991,10 +6991,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_800D0B14": {
+  "car_mass_scale_calc": {
    "addr": "0x800D0B14",
    "compiles": true,
-   "file": "gen/track/func_800D0B14.c",
+   "file": "gen/track/car_mass_scale_calc.c",
    "gen_hash": "fe420f8650f7",
    "override": false,
    "size": 140,
@@ -7004,10 +7004,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "func_800D1004": {
+  "initialize": {
    "addr": "0x800D1004",
    "compiles": true,
-   "file": "gen/unknown/func_800D1004.c",
+   "file": "gen/unknown/initialize.c",
    "gen_hash": "9c53b15833d6",
    "override": false,
    "size": 440,
@@ -7017,10 +7017,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D1248": {
+  "check_if_finished_resurrecting": {
    "addr": "0x800D1248",
    "compiles": true,
-   "file": "gen/unknown/func_800D1248.c",
+   "file": "gen/unknown/check_if_finished_resurrecting.c",
    "gen_hash": "481001e84731",
    "override": false,
    "size": 324,
@@ -7030,10 +7030,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D14F4": {
+  "make_quat_from_uvs": {
    "addr": "0x800D14F4",
    "compiles": true,
-   "file": "gen/physics/func_800D14F4.c",
+   "file": "gen/physics/make_quat_from_uvs.c",
    "gen_hash": "06e074ab4714",
    "override": false,
    "size": 424,
@@ -7043,10 +7043,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800D169C": {
+  "race_route_progress": {
    "addr": "0x800D169C",
    "compiles": true,
-   "file": "gen/physics/func_800D169C.c",
+   "file": "gen/physics/race_route_progress.c",
    "gen_hash": "7aca0f44426c",
    "override": false,
    "size": 556,
@@ -7084,10 +7084,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800D18D8": {
+  "event_alloc": {
    "addr": "0x800D18D8",
    "compiles": true,
-   "file": "gen/physics/func_800D18D8.c",
+   "file": "gen/physics/event_alloc.c",
    "gen_hash": "ea3771c38f64",
    "override": false,
    "size": 164,
@@ -7097,23 +7097,23 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800D1AB0": {
+  "race_rank_update": {
    "addr": "0x800D1AB0",
    "compiles": true,
-   "file": "gen/race/func_800D1AB0.c",
+   "file": "gen/race/race_rank_update.c",
    "gen_hash": "7a799eab531f",
    "override": false,
    "size": 560,
    "source": "src/blob/groups/frontier_car_checkpoints/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_car_checkpoints/func_800D1AB0.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_car_checkpoints/race_rank_update.c",
    "static_copies": [],
    "subsystem": "race",
    "transform": true
   },
-  "func_800D2054": {
+  "race_lap_time_record": {
    "addr": "0x800D2054",
    "compiles": true,
-   "file": "gen/race/func_800D2054.c",
+   "file": "gen/race/race_lap_time_record.c",
    "gen_hash": "be78d8f6e4f9",
    "override": false,
    "size": 212,
@@ -7123,10 +7123,10 @@
    "subsystem": "race",
    "transform": true
   },
-  "func_800D2128": {
+  "time_to_digits": {
    "addr": "0x800D2128",
    "compiles": true,
-   "file": "gen/race/func_800D2128.c",
+   "file": "gen/race/time_to_digits.c",
    "gen_hash": "bed48b22252d",
    "override": false,
    "size": 816,
@@ -7136,10 +7136,10 @@
    "subsystem": "race",
    "transform": true
   },
-  "func_800D2458": {
+  "race_split_time": {
    "addr": "0x800D2458",
    "compiles": true,
-   "file": "gen/race/func_800D2458.c",
+   "file": "gen/race/race_split_time.c",
    "gen_hash": "035627c5a0d6",
    "override": false,
    "size": 112,
@@ -7149,10 +7149,10 @@
    "subsystem": "race",
    "transform": true
   },
-  "func_800D2C10": {
+  "path_nearest_point": {
    "addr": "0x800D2C10",
    "compiles": true,
-   "file": "gen/unknown/func_800D2C10.c",
+   "file": "gen/unknown/path_nearest_point.c",
    "gen_hash": "c5153f004f39",
    "override": false,
    "size": 196,
@@ -7175,10 +7175,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D2FA8": {
+  "race_branch_map": {
    "addr": "0x800D2FA8",
    "compiles": true,
-   "file": "gen/unknown/func_800D2FA8.c",
+   "file": "gen/unknown/race_branch_map.c",
    "gen_hash": "48e9cb9f7d23",
    "override": false,
    "size": 1160,
@@ -7188,10 +7188,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D3430": {
+  "race_branch_remap": {
    "addr": "0x800D3430",
    "compiles": true,
-   "file": "gen/unknown/func_800D3430.c",
+   "file": "gen/unknown/race_branch_remap.c",
    "gen_hash": "49e2691f34f3",
    "override": false,
    "size": 92,
@@ -7214,10 +7214,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D4D84": {
+  "race_car_snapshot": {
    "addr": "0x800D4D84",
    "compiles": true,
-   "file": "gen/race/func_800D4D84.c",
+   "file": "gen/race/race_car_snapshot.c",
    "gen_hash": "231f42beb0bb",
    "override": false,
    "size": 120,
@@ -7227,10 +7227,10 @@
    "subsystem": "race",
    "transform": true
   },
-  "func_800D4DFC": {
+  "car_reckon_snapshot": {
    "addr": "0x800D4DFC",
    "compiles": true,
-   "file": "gen/unknown/func_800D4DFC.c",
+   "file": "gen/unknown/car_reckon_snapshot.c",
    "gen_hash": "0accf3628acb",
    "override": false,
    "size": 248,
@@ -7294,10 +7294,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D5374": {
+  "snd_listeners_free": {
    "addr": "0x800D5374",
    "compiles": true,
-   "file": "gen/input/func_800D5374.c",
+   "file": "gen/input/snd_listeners_free.c",
    "gen_hash": "dbfddd92bb78",
    "override": false,
    "size": 328,
@@ -7309,10 +7309,10 @@
    "subsystem": "input",
    "transform": true
   },
-  "func_800D5524": {
+  "car_sounds_stop": {
    "addr": "0x800D5524",
    "compiles": true,
-   "file": "gen/unknown/func_800D5524.c",
+   "file": "gen/unknown/car_sounds_stop.c",
    "gen_hash": "e7dd1196ff9e",
    "override": false,
    "size": 628,
@@ -7324,10 +7324,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D5828": {
+  "car_sound_reset": {
    "addr": "0x800D5828",
    "compiles": true,
-   "file": "gen/unknown/func_800D5828.c",
+   "file": "gen/unknown/car_sound_reset.c",
    "gen_hash": "54e60f8c3fa0",
    "override": false,
    "size": 100,
@@ -7350,10 +7350,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800D60AC": {
+  "race_go_start": {
    "addr": "0x800D60AC",
    "compiles": true,
-   "file": "gen/unknown/func_800D60AC.c",
+   "file": "gen/unknown/race_go_start.c",
    "gen_hash": "f28445511462",
    "override": false,
    "size": 180,
@@ -7493,10 +7493,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800DC080": {
+  "path_point_prev": {
    "addr": "0x800DC080",
    "compiles": true,
-   "file": "gen/unknown/func_800DC080.c",
+   "file": "gen/unknown/path_point_prev.c",
    "gen_hash": "9c3fc65c8d0f",
    "override": false,
    "size": 160,
@@ -7506,10 +7506,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800DC120": {
+  "code_bits_checksum": {
    "addr": "0x800DC120",
    "compiles": true,
-   "file": "gen/unknown/func_800DC120.c",
+   "file": "gen/unknown/code_bits_checksum.c",
    "gen_hash": "b61b01e209b6",
    "override": false,
    "size": 140,
@@ -7519,10 +7519,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800DC1AC": {
+  "code_bits_write": {
    "addr": "0x800DC1AC",
    "compiles": true,
-   "file": "gen/unknown/func_800DC1AC.c",
+   "file": "gen/unknown/code_bits_write.c",
    "gen_hash": "7d50f05d074c",
    "override": false,
    "size": 156,
@@ -7532,10 +7532,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800DC57C": {
+  "code_bits_read": {
    "addr": "0x800DC57C",
    "compiles": true,
-   "file": "gen/unknown/func_800DC57C.c",
+   "file": "gen/unknown/code_bits_read.c",
    "gen_hash": "b9b63b451db6",
    "override": false,
    "size": 172,
@@ -7545,10 +7545,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800DC628": {
+  "code_bits_begin": {
    "addr": "0x800DC628",
    "compiles": true,
-   "file": "gen/unknown/func_800DC628.c",
+   "file": "gen/unknown/code_bits_begin.c",
    "gen_hash": "57cec7d451bd",
    "override": false,
    "size": 248,
@@ -7714,10 +7714,10 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "func_800DDEA4": {
+  "in_stick_dpad_get": {
    "addr": "0x800DDEA4",
    "compiles": true,
-   "file": "gen/unknown/func_800DDEA4.c",
+   "file": "gen/unknown/in_stick_dpad_get.c",
    "gen_hash": "4bdebd8873ca",
    "override": false,
    "size": 132,
@@ -7727,10 +7727,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800DDF28": {
+  "in_any_enable_get": {
    "addr": "0x800DDF28",
    "compiles": true,
-   "file": "gen/unknown/func_800DDF28.c",
+   "file": "gen/unknown/in_any_enable_get.c",
    "gen_hash": "257714f4aa4e",
    "override": false,
    "size": 132,
@@ -7766,10 +7766,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800DE860": {
+  "set_catchup": {
    "addr": "0x800DE860",
    "compiles": true,
-   "file": "gen/unknown/func_800DE860.c",
+   "file": "gen/unknown/set_catchup.c",
    "gen_hash": "c6bf60e1999c",
    "override": false,
    "size": 844,
@@ -7805,25 +7805,25 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E0B20": {
+  "crash_detect": {
    "addr": "0x800E0B20",
    "compiles": true,
-   "file": "gen/physics/func_800E0B20.c",
+   "file": "gen/physics/crash_detect.c",
    "gen_hash": "592d41c871fa",
    "override": false,
    "size": 1580,
    "source": "src/blob/groups/codex_large_crash_state/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_large_crash_state/group.c",
    "static_copies": [
-    "effect_cleanup"
+    "battle_kill_credit"
    ],
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E114C": {
+  "velocities": {
    "addr": "0x800E114C",
    "compiles": true,
-   "file": "gen/physics/func_800E114C.c",
+   "file": "gen/physics/velocities.c",
    "gen_hash": "1a301ad6290a",
    "override": false,
    "size": 948,
@@ -7833,10 +7833,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E1500": {
+  "calcaa": {
    "addr": "0x800E1500",
    "compiles": true,
-   "file": "gen/unknown/func_800E1500.c",
+   "file": "gen/unknown/calcaa.c",
    "gen_hash": "ee3714ed4c0d",
    "override": false,
    "size": 64,
@@ -7846,10 +7846,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E1540": {
+  "accelerations": {
    "addr": "0x800E1540",
    "compiles": true,
-   "file": "gen/unknown/func_800E1540.c",
+   "file": "gen/unknown/accelerations.c",
    "gen_hash": "967f3634bb37",
    "override": false,
    "size": 96,
@@ -7859,10 +7859,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E15A0": {
+  "torques": {
    "addr": "0x800E15A0",
    "compiles": true,
-   "file": "gen/unknown/func_800E15A0.c",
+   "file": "gen/unknown/torques.c",
    "gen_hash": "d9cbaa1e9e2d",
    "override": false,
    "size": 1280,
@@ -7872,10 +7872,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E1AA0": {
+  "antispin": {
    "addr": "0x800E1AA0",
    "compiles": true,
-   "file": "gen/unknown/func_800E1AA0.c",
+   "file": "gen/unknown/antispin.c",
    "gen_hash": "e75d907589d7",
    "override": false,
    "size": 400,
@@ -7885,10 +7885,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E1C30": {
+  "forces2": {
    "addr": "0x800E1C30",
    "compiles": true,
-   "file": "gen/unknown/func_800E1C30.c",
+   "file": "gen/unknown/forces2.c",
    "gen_hash": "32f4583d8caf",
    "override": false,
    "size": 848,
@@ -7898,10 +7898,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E1F80": {
+  "surface_push_apply": {
    "addr": "0x800E1F80",
    "compiles": true,
-   "file": "gen/unknown/func_800E1F80.c",
+   "file": "gen/unknown/surface_push_apply.c",
    "gen_hash": "b9bc0ab4efab",
    "override": false,
    "size": 1060,
@@ -7911,10 +7911,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E23A4": {
+  "forces1": {
    "addr": "0x800E23A4",
    "compiles": true,
-   "file": "gen/unknown/func_800E23A4.c",
+   "file": "gen/unknown/forces1.c",
    "gen_hash": "49fc8051a33c",
    "override": false,
    "size": 1688,
@@ -7924,10 +7924,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E2AC4": {
+  "whatslips": {
    "addr": "0x800E2AC4",
    "compiles": true,
-   "file": "gen/physics/func_800E2AC4.c",
+   "file": "gen/physics/whatslips.c",
    "gen_hash": "71513f912b9a",
    "override": false,
    "size": 428,
@@ -7937,10 +7937,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E2C70": {
+  "transmission": {
    "addr": "0x800E2C70",
    "compiles": true,
-   "file": "gen/physics/func_800E2C70.c",
+   "file": "gen/physics/transmission.c",
    "gen_hash": "0d57ece9eea4",
    "override": false,
    "size": 80,
@@ -7963,10 +7963,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E2D18": {
+  "enginetorque": {
    "addr": "0x800E2D18",
    "compiles": true,
-   "file": "gen/physics/func_800E2D18.c",
+   "file": "gen/physics/enginetorque.c",
    "gen_hash": "c812511a4d86",
    "override": false,
    "size": 488,
@@ -7978,10 +7978,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E2F00": {
+  "engine": {
    "addr": "0x800E2F00",
    "compiles": true,
-   "file": "gen/physics/func_800E2F00.c",
+   "file": "gen/physics/engine.c",
    "gen_hash": "39689fdcee15",
    "override": false,
    "size": 428,
@@ -7991,10 +7991,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E30AC": {
+  "downshift": {
    "addr": "0x800E30AC",
    "compiles": true,
-   "file": "gen/physics/func_800E30AC.c",
+   "file": "gen/physics/downshift.c",
    "gen_hash": "bc5a32ce947b",
    "override": false,
    "size": 72,
@@ -8004,10 +8004,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E30F4": {
+  "upshift": {
    "addr": "0x800E30F4",
    "compiles": true,
-   "file": "gen/physics/func_800E30F4.c",
+   "file": "gen/physics/upshift.c",
    "gen_hash": "842d53ab307b",
    "override": false,
    "size": 72,
@@ -8017,10 +8017,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E313C": {
+  "find_best_gear": {
    "addr": "0x800E313C",
    "compiles": true,
-   "file": "gen/physics/func_800E313C.c",
+   "file": "gen/physics/find_best_gear.c",
    "gen_hash": "f200136a004c",
    "override": false,
    "size": 152,
@@ -8030,10 +8030,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E31D4": {
+  "autoshift": {
    "addr": "0x800E31D4",
    "compiles": true,
-   "file": "gen/physics/func_800E31D4.c",
+   "file": "gen/physics/autoshift.c",
    "gen_hash": "491ee831bd6d",
    "override": false,
    "size": 248,
@@ -8043,10 +8043,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E32CC": {
+  "drivetrain": {
    "addr": "0x800E32CC",
    "compiles": true,
-   "file": "gen/physics/func_800E32CC.c",
+   "file": "gen/physics/drivetrain.c",
    "gen_hash": "41185f7762a2",
    "override": false,
    "size": 356,
@@ -8056,10 +8056,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E3430": {
+  "controls": {
    "addr": "0x800E3430",
    "compiles": true,
-   "file": "gen/physics/func_800E3430.c",
+   "file": "gen/physics/controls.c",
    "gen_hash": "7d76c8428372",
    "override": false,
    "size": 756,
@@ -8069,17 +8069,17 @@
    "subsystem": "physics",
    "transform": true
   },
-  "func_800E3724": {
+  "sym": {
    "addr": "0x800E3724",
    "compiles": true,
-   "file": "gen/physics/func_800E3724.c",
+   "file": "gen/physics/sym.c",
    "gen_hash": "c8186680fccf",
    "override": false,
    "size": 600,
    "source": "src/blob/groups/frontier_sym_controls/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_sym_controls/group.c",
    "static_copies": [
-    "func_800E3430"
+    "controls"
    ],
    "subsystem": "physics",
    "transform": true
@@ -8188,10 +8188,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E5C9C": {
+  "car_auto_clutch": {
    "addr": "0x800E5C9C",
    "compiles": true,
-   "file": "gen/unknown/func_800E5C9C.c",
+   "file": "gen/unknown/car_auto_clutch.c",
    "gen_hash": "e526299c53da",
    "override": false,
    "size": 200,
@@ -8201,10 +8201,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E5D64": {
+  "ghost_frame": {
    "addr": "0x800E5D64",
    "compiles": true,
-   "file": "gen/modes/func_800E5D64.c",
+   "file": "gen/modes/ghost_frame.c",
    "gen_hash": "795aa1342bbc",
    "override": false,
    "size": 1296,
@@ -8227,44 +8227,44 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E627C": {
+  "car_steer_input": {
    "addr": "0x800E627C",
    "compiles": true,
-   "file": "gen/input/func_800E627C.c",
+   "file": "gen/input/car_steer_input.c",
    "gen_hash": "80a815522dce",
    "override": false,
    "size": 484,
-   "source": "src/blob/groups/func_800E681C/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800E681C/group.c",
+   "source": "src/blob/groups/car_controls/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/car_controls/group.c",
    "static_copies": [],
    "subsystem": "input",
    "transform": true
   },
-  "func_800E6460": {
+  "car_pedal_input": {
    "addr": "0x800E6460",
    "compiles": true,
-   "file": "gen/input/func_800E6460.c",
+   "file": "gen/input/car_pedal_input.c",
    "gen_hash": "ffbee9f6a38c",
    "override": false,
    "size": 956,
-   "source": "src/blob/groups/func_800E681C/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800E681C/group.c",
+   "source": "src/blob/groups/car_controls/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/car_controls/group.c",
    "static_copies": [],
    "subsystem": "input",
    "transform": true
   },
-  "func_800E681C": {
+  "car_controls": {
    "addr": "0x800E681C",
    "compiles": true,
-   "file": "gen/input/func_800E681C.c",
+   "file": "gen/input/car_controls.c",
    "gen_hash": "588483353f16",
    "override": false,
    "size": 716,
-   "source": "src/blob/groups/func_800E681C/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800E681C/group.c",
+   "source": "src/blob/groups/car_controls/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/car_controls/group.c",
    "static_copies": [
-    "func_800E627C",
-    "func_800E6460",
+    "car_steer_input",
+    "car_pedal_input",
     "func_800E6AE8"
    ],
    "subsystem": "input",
@@ -8309,10 +8309,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E7710": {
+  "pad_init": {
    "addr": "0x800E7710",
    "compiles": true,
-   "file": "gen/unknown/func_800E7710.c",
+   "file": "gen/unknown/pad_init.c",
    "gen_hash": "10142a0da1d3",
    "override": false,
    "size": 248,
@@ -8357,17 +8357,17 @@
    "subsystem": "memory_res",
    "transform": true
   },
-  "func_800E7B44": {
+  "heap_init": {
    "addr": "0x800E7B44",
    "compiles": true,
-   "file": "gen/audio/func_800E7B44.c",
+   "file": "gen/audio/heap_init.c",
    "gen_hash": "4dc86baa4259",
    "override": false,
    "size": 232,
    "source": "src/blob/groups/audio_heap/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/audio_heap/group.c",
    "static_copies": [
-    "audio_helper"
+    "heap_block_alloc"
    ],
    "subsystem": "audio",
    "transform": true
@@ -8382,9 +8382,9 @@
    "source": "src/blob/groups/audio_heap/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/audio_heap/group.c",
    "static_copies": [
-    "audio_helper",
+    "heap_block_alloc",
     "func_80097468",
-    "func_800E7B44"
+    "heap_init"
    ],
    "subsystem": "audio",
    "transform": true
@@ -8402,27 +8402,27 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800E7D0C": {
+  "heap_system_init": {
    "addr": "0x800E7D0C",
    "compiles": true,
-   "file": "gen/audio/func_800E7D0C.c",
+   "file": "gen/audio/heap_system_init.c",
    "gen_hash": "8a5109da0619",
    "override": false,
    "size": 196,
    "source": "src/blob/groups/audio_heap/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/audio_heap/group.c",
    "static_copies": [
-    "audio_helper",
-    "func_800E7B44",
+    "heap_block_alloc",
+    "heap_init",
     "func_800E7D04"
    ],
    "subsystem": "audio",
    "transform": true
   },
-  "func_800E7DD0": {
+  "race_all_finished_check": {
    "addr": "0x800E7DD0",
    "compiles": true,
-   "file": "gen/unknown/func_800E7DD0.c",
+   "file": "gen/unknown/race_all_finished_check.c",
    "gen_hash": "30b6c79702c6",
    "override": false,
    "size": 464,
@@ -8445,23 +8445,23 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E8CB8": {
+  "car_matrix_frame_scale": {
    "addr": "0x800E8CB8",
    "compiles": true,
-   "file": "gen/unknown/func_800E8CB8.c",
+   "file": "gen/unknown/car_matrix_frame_scale.c",
    "gen_hash": "c45f993022ba",
    "override": false,
    "size": 152,
-   "source": "src/blob/groups/func_800EA3F4/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800EA3F4/group.c",
+   "source": "src/blob/groups/View3Cam/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/View3Cam/group.c",
    "static_copies": [],
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E8D50": {
+  "cam_view_follow": {
    "addr": "0x800E8D50",
    "compiles": true,
-   "file": "gen/unknown/func_800E8D50.c",
+   "file": "gen/unknown/cam_view_follow.c",
    "gen_hash": "ea1d01cea9c9",
    "override": false,
    "size": 448,
@@ -8471,10 +8471,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E8F10": {
+  "cam_path_follow": {
    "addr": "0x800E8F10",
    "compiles": true,
-   "file": "gen/unknown/func_800E8F10.c",
+   "file": "gen/unknown/cam_path_follow.c",
    "gen_hash": "755992412ed2",
    "override": false,
    "size": 804,
@@ -8484,10 +8484,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E9234": {
+  "init_view3": {
    "addr": "0x800E9234",
    "compiles": true,
-   "file": "gen/unknown/func_800E9234.c",
+   "file": "gen/unknown/init_view3.c",
    "gen_hash": "37b22bdbff45",
    "override": false,
    "size": 148,
@@ -8497,53 +8497,53 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E92C8": {
+  "update_rear_camera": {
    "addr": "0x800E92C8",
    "compiles": true,
-   "file": "gen/unknown/func_800E92C8.c",
+   "file": "gen/unknown/update_rear_camera.c",
    "gen_hash": "3c9dca65c827",
    "override": false,
    "size": 788,
-   "source": "src/blob/groups/func_800E92C8/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800E92C8/group.c",
+   "source": "src/blob/groups/update_rear_camera/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/update_rear_camera/group.c",
    "static_copies": [],
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E95DC": {
+  "steady_move_cam": {
    "addr": "0x800E95DC",
    "compiles": true,
-   "file": "gen/camera/func_800E95DC.c",
+   "file": "gen/camera/steady_move_cam.c",
    "gen_hash": "80b29d71b2ba",
    "override": false,
    "size": 1684,
    "source": "src/blob/groups/frontier_steady_camera/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_steady_camera/group.c",
    "static_copies": [
-    "func_800E92C8"
+    "update_rear_camera"
    ],
    "subsystem": "camera",
    "transform": true
   },
-  "func_800E9C70": {
+  "fix_camera_in_space": {
    "addr": "0x800E9C70",
    "compiles": true,
-   "file": "gen/unknown/func_800E9C70.c",
+   "file": "gen/unknown/fix_camera_in_space.c",
    "gen_hash": "0aac7910b647",
    "override": false,
    "size": 444,
    "source": "src/blob/groups/codex_motion_norm_c24/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_motion_norm_c24/group.c",
    "static_copies": [
-    "func_8008B3C8"
+    "vec3_length"
    ],
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800E9E2C": {
+  "circle_camera_around_car": {
    "addr": "0x800E9E2C",
    "compiles": true,
-   "file": "gen/unknown/func_800E9E2C.c",
+   "file": "gen/unknown/circle_camera_around_car.c",
    "gen_hash": "5cb4b13ed8e6",
    "override": false,
    "size": 732,
@@ -8553,58 +8553,58 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800EA108": {
+  "DeathCam": {
    "addr": "0x800EA108",
    "compiles": true,
-   "file": "gen/unknown/func_800EA108.c",
+   "file": "gen/unknown/DeathCam.c",
    "gen_hash": "f0423c80dc77",
    "override": false,
    "size": 468,
-   "source": "src/blob/groups/func_800E92C8/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800E92C8/group.c",
+   "source": "src/blob/groups/update_rear_camera/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/update_rear_camera/group.c",
    "static_copies": [
-    "func_800E92C8"
+    "update_rear_camera"
    ],
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800EA2DC": {
+  "UpdateCarObj": {
    "addr": "0x800EA2DC",
    "compiles": true,
-   "file": "gen/unknown/func_800EA2DC.c",
+   "file": "gen/unknown/UpdateCarObj.c",
    "gen_hash": "3ceaf2b8f753",
    "override": false,
    "size": 280,
-   "source": "src/blob/groups/func_800E92C8/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800E92C8/group.c",
+   "source": "src/blob/groups/update_rear_camera/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/update_rear_camera/group.c",
    "static_copies": [
-    "func_800E92C8"
+    "update_rear_camera"
    ],
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800EA3F4": {
+  "View3Cam": {
    "addr": "0x800EA3F4",
    "compiles": true,
-   "file": "gen/unknown/func_800EA3F4.c",
+   "file": "gen/unknown/View3Cam.c",
    "gen_hash": "4339c53b84a5",
    "override": false,
    "size": 3048,
-   "source": "src/blob/groups/func_800EA3F4/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800EA3F4/group.c",
+   "source": "src/blob/groups/View3Cam/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/View3Cam/group.c",
    "static_copies": [
-    "func_8008B3C8",
-    "func_800CFDEC",
-    "func_800E8CB8",
+    "vec3_length",
+    "interpolate",
+    "car_matrix_frame_scale",
     "vector_copy_scale"
    ],
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800EAFDC": {
+  "view1_suscomp_offset": {
    "addr": "0x800EAFDC",
    "compiles": true,
-   "file": "gen/unknown/func_800EAFDC.c",
+   "file": "gen/unknown/view1_suscomp_offset.c",
    "gen_hash": "29ce34d9f513",
    "override": false,
    "size": 76,
@@ -8614,10 +8614,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800EC270": {
+  "race_record_init": {
    "addr": "0x800EC270",
    "compiles": true,
-   "file": "gen/race/func_800EC270.c",
+   "file": "gen/race/race_record_init.c",
    "gen_hash": "80636f21454a",
    "override": false,
    "size": 136,
@@ -8627,10 +8627,10 @@
    "subsystem": "race",
    "transform": true
   },
-  "func_800EC914": {
+  "munge_gLink_data": {
    "addr": "0x800EC914",
    "compiles": true,
-   "file": "gen/unknown/func_800EC914.c",
+   "file": "gen/unknown/munge_gLink_data.c",
    "gen_hash": "8c1dec120b3f",
    "override": false,
    "size": 596,
@@ -8640,10 +8640,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800ED66C": {
+  "screen_fade_set": {
    "addr": "0x800ED66C",
    "compiles": true,
-   "file": "gen/unknown/func_800ED66C.c",
+   "file": "gen/unknown/screen_fade_set.c",
    "gen_hash": "84bd3e7b4088",
    "override": false,
    "size": 248,
@@ -8653,10 +8653,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800EE7AC": {
+  "exit_game_hook": {
    "addr": "0x800EE7AC",
    "compiles": true,
-   "file": "gen/unknown/func_800EE7AC.c",
+   "file": "gen/unknown/exit_game_hook.c",
    "gen_hash": "c0d56ecc224f",
    "override": false,
    "size": 8,
@@ -8692,10 +8692,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800EF5B0": {
+  "RenameBlit": {
    "addr": "0x800EF5B0",
    "compiles": true,
-   "file": "gen/unknown/func_800EF5B0.c",
+   "file": "gen/unknown/RenameBlit.c",
    "gen_hash": "5fc69535d20b",
    "override": false,
    "size": 124,
@@ -8705,10 +8705,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800EF62C": {
+  "AnimateTach": {
    "addr": "0x800EF62C",
    "compiles": true,
-   "file": "gen/unknown/func_800EF62C.c",
+   "file": "gen/unknown/AnimateTach.c",
    "gen_hash": "edcf7b4fc044",
    "override": false,
    "size": 712,
@@ -8718,10 +8718,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F0674": {
+  "checkword": {
    "addr": "0x800F0674",
    "compiles": true,
-   "file": "gen/unknown/func_800F0674.c",
+   "file": "gen/unknown/checkword.c",
    "gen_hash": "dd68b54288a2",
    "override": false,
    "size": 472,
@@ -8731,10 +8731,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F084C": {
+  "FilterBadChars": {
    "addr": "0x800F084C",
    "compiles": true,
-   "file": "gen/unknown/func_800F084C.c",
+   "file": "gen/unknown/FilterBadChars.c",
    "gen_hash": "03c587f9365f",
    "override": false,
    "size": 200,
@@ -8744,15 +8744,15 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F1114": {
+  "results_boxes_free": {
    "addr": "0x800F1114",
    "compiles": true,
-   "file": "gen/unknown/func_800F1114.c",
+   "file": "gen/unknown/results_boxes_free.c",
    "gen_hash": "fa4041309b66",
    "override": false,
    "size": 252,
    "source": "src/blob/groups/func_800F1114_grp/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800F1114_grp/func_800F1114.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/func_800F1114_grp/results_boxes_free.c",
    "static_copies": [],
    "subsystem": "unknown",
    "transform": true
@@ -8770,10 +8770,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F1D04": {
+  "name_table_find_or_add": {
    "addr": "0x800F1D04",
    "compiles": true,
-   "file": "gen/unknown/func_800F1D04.c",
+   "file": "gen/unknown/name_table_find_or_add.c",
    "gen_hash": "5fde43dddc27",
    "override": false,
    "size": 888,
@@ -8796,28 +8796,28 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F2718": {
+  "unlocks_msg_update": {
    "addr": "0x800F2718",
    "compiles": true,
-   "file": "gen/unknown/func_800F2718.c",
+   "file": "gen/unknown/unlocks_msg_update.c",
    "gen_hash": "ce0db9fe44b5",
    "override": false,
    "size": 368,
    "source": "src/blob/groups/func_800F2718_grp/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800F2718_grp/func_800F2718.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/func_800F2718_grp/unlocks_msg_update.c",
    "static_copies": [],
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F2888": {
+  "name_entry_init": {
    "addr": "0x800F2888",
    "compiles": true,
-   "file": "gen/unknown/func_800F2888.c",
+   "file": "gen/unknown/name_entry_init.c",
    "gen_hash": "f5b495707e37",
    "override": false,
    "size": 416,
    "source": "src/blob/groups/func_800F2888_grp/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800F2888_grp/func_800F2888.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/func_800F2888_grp/name_entry_init.c",
    "static_copies": [],
    "subsystem": "unknown",
    "transform": true
@@ -8835,10 +8835,10 @@
    "subsystem": "multiplayer",
    "transform": true
   },
-  "func_800F42C8": {
+  "circuit_code_build": {
    "addr": "0x800F42C8",
    "compiles": true,
-   "file": "gen/unknown/func_800F42C8.c",
+   "file": "gen/unknown/circuit_code_build.c",
    "gen_hash": "7c609454a133",
    "override": false,
    "size": 240,
@@ -8848,10 +8848,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F43B8": {
+  "circuit_stats_add": {
    "addr": "0x800F43B8",
    "compiles": true,
-   "file": "gen/unknown/func_800F43B8.c",
+   "file": "gen/unknown/circuit_stats_add.c",
    "gen_hash": "15d0bd399d5b",
    "override": false,
    "size": 576,
@@ -8861,10 +8861,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F56E0": {
+  "race_stats_commit": {
    "addr": "0x800F56E0",
    "compiles": true,
-   "file": "gen/unknown/func_800F56E0.c",
+   "file": "gen/unknown/race_stats_commit.c",
    "gen_hash": "97379dc15e0a",
    "override": false,
    "size": 2072,
@@ -8884,16 +8884,16 @@
    "source": "src/blob/groups/codex_sound_channel_extra/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_sound_channel_extra/group.c",
    "static_copies": [
-    "func_80096288",
+    "res_debug_hook",
     "sound_update_channel"
    ],
    "subsystem": "audio",
    "transform": true
   },
-  "func_800F6928": {
+  "screen_dim_curve_set": {
    "addr": "0x800F6928",
    "compiles": true,
-   "file": "gen/unknown/func_800F6928.c",
+   "file": "gen/unknown/screen_dim_curve_set.c",
    "gen_hash": "f3b39bf17bbb",
    "override": false,
    "size": 400,
@@ -8903,10 +8903,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F7448": {
+  "gfx_fill_screen": {
    "addr": "0x800F7448",
    "compiles": true,
-   "file": "gen/unknown/func_800F7448.c",
+   "file": "gen/unknown/gfx_fill_screen.c",
    "gen_hash": "8dc2e901af37",
    "override": false,
    "size": 284,
@@ -8916,10 +8916,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F7564": {
+  "unl_any_circuit": {
    "addr": "0x800F7564",
    "compiles": true,
-   "file": "gen/unknown/func_800F7564.c",
+   "file": "gen/unknown/unl_any_circuit.c",
    "gen_hash": "907c6d6e86a4",
    "override": false,
    "size": 76,
@@ -8929,10 +8929,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F75B0": {
+  "unl_frame_unlocked": {
    "addr": "0x800F75B0",
    "compiles": true,
-   "file": "gen/unknown/func_800F75B0.c",
+   "file": "gen/unknown/unl_frame_unlocked.c",
    "gen_hash": "5afc28218125",
    "override": false,
    "size": 32,
@@ -8942,10 +8942,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F75D0": {
+  "unl_tire_unlocked": {
    "addr": "0x800F75D0",
    "compiles": true,
-   "file": "gen/unknown/func_800F75D0.c",
+   "file": "gen/unknown/unl_tire_unlocked.c",
    "gen_hash": "e7aad4d41a1d",
    "override": false,
    "size": 28,
@@ -8955,10 +8955,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F75EC": {
+  "unl_trans_unlocked": {
    "addr": "0x800F75EC",
    "compiles": true,
-   "file": "gen/unknown/func_800F75EC.c",
+   "file": "gen/unknown/unl_trans_unlocked.c",
    "gen_hash": "f47a09083eb3",
    "override": false,
    "size": 24,
@@ -8968,10 +8968,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F7604": {
+  "unl_engine_unlocked": {
    "addr": "0x800F7604",
    "compiles": true,
-   "file": "gen/unknown/func_800F7604.c",
+   "file": "gen/unknown/unl_engine_unlocked.c",
    "gen_hash": "496b7042d4c9",
    "override": false,
    "size": 28,
@@ -8981,10 +8981,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F7620": {
+  "unl_car_unlocked": {
    "addr": "0x800F7620",
    "compiles": true,
-   "file": "gen/unknown/func_800F7620.c",
+   "file": "gen/unknown/unl_car_unlocked.c",
    "gen_hash": "8aec1880ffb0",
    "override": false,
    "size": 36,
@@ -8994,10 +8994,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F7644": {
+  "unl_any_track": {
    "addr": "0x800F7644",
    "compiles": true,
-   "file": "gen/unknown/func_800F7644.c",
+   "file": "gen/unknown/unl_any_track.c",
    "gen_hash": "856fe0e22b33",
    "override": false,
    "size": 88,
@@ -9007,10 +9007,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F769C": {
+  "stats_totals_accumulate": {
    "addr": "0x800F769C",
    "compiles": true,
-   "file": "gen/unknown/func_800F769C.c",
+   "file": "gen/unknown/stats_totals_accumulate.c",
    "gen_hash": "01ab388e9eb8",
    "override": false,
    "size": 1020,
@@ -9020,10 +9020,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F7A98": {
+  "track_coin_collected": {
    "addr": "0x800F7A98",
    "compiles": true,
-   "file": "gen/unknown/func_800F7A98.c",
+   "file": "gen/unknown/track_coin_collected.c",
    "gen_hash": "257e9acb5587",
    "override": false,
    "size": 392,
@@ -9033,10 +9033,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F7E30": {
+  "battle_score_add": {
    "addr": "0x800F7E30",
    "compiles": true,
-   "file": "gen/unknown/func_800F7E30.c",
+   "file": "gen/unknown/battle_score_add.c",
    "gen_hash": "5f317f51f79c",
    "override": false,
    "size": 64,
@@ -9046,10 +9046,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F7EB0": {
+  "race_lap_state_reset": {
    "addr": "0x800F7EB0",
    "compiles": true,
-   "file": "gen/audio/func_800F7EB0.c",
+   "file": "gen/audio/race_lap_state_reset.c",
    "gen_hash": "bcf05a03a346",
    "override": false,
    "size": 140,
@@ -9059,10 +9059,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "func_800F84B0": {
+  "results_menu_row_enabled": {
    "addr": "0x800F84B0",
    "compiles": true,
-   "file": "gen/audio/func_800F84B0.c",
+   "file": "gen/audio/results_menu_row_enabled.c",
    "gen_hash": "0b78f8c474a6",
    "override": false,
    "size": 204,
@@ -9111,23 +9111,23 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800F8EC8": {
+  "race_check_checkpoints": {
    "addr": "0x800F8EC8",
    "compiles": true,
-   "file": "gen/race/func_800F8EC8.c",
+   "file": "gen/race/race_check_checkpoints.c",
    "gen_hash": "3271cc14e6f0",
    "override": false,
    "size": 1024,
    "source": "src/blob/groups/frontier_car_checkpoints/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_car_checkpoints/func_800F8EC8.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/frontier_car_checkpoints/race_check_checkpoints.c",
    "static_copies": [],
    "subsystem": "race",
    "transform": true
   },
-  "func_800F92C8": {
+  "map_range_clamped": {
    "addr": "0x800F92C8",
    "compiles": true,
-   "file": "gen/objects/func_800F92C8.c",
+   "file": "gen/objects/map_range_clamped.c",
    "gen_hash": "a3d3a211310f",
    "override": false,
    "size": 208,
@@ -9150,10 +9150,10 @@
    "subsystem": "objects",
    "transform": true
   },
-  "func_800FAD50": {
+  "init_steady_move_cam": {
    "addr": "0x800FAD50",
    "compiles": true,
-   "file": "gen/unknown/func_800FAD50.c",
+   "file": "gen/unknown/init_steady_move_cam.c",
    "gen_hash": "0c61b2b04493",
    "override": false,
    "size": 144,
@@ -9215,10 +9215,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800FBE30": {
+  "countdown_player_noop": {
    "addr": "0x800FBE30",
    "compiles": true,
-   "file": "gen/unknown/func_800FBE30.c",
+   "file": "gen/unknown/countdown_player_noop.c",
    "gen_hash": "7704b5a65d55",
    "override": false,
    "size": 48,
@@ -9228,10 +9228,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800FBE60": {
+  "race_go_reset": {
    "addr": "0x800FBE60",
    "compiles": true,
-   "file": "gen/unknown/func_800FBE60.c",
+   "file": "gen/unknown/race_go_reset.c",
    "gen_hash": "a831d649bdd4",
    "override": false,
    "size": 120,
@@ -9241,10 +9241,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800FBED8": {
+  "race_time_limit": {
    "addr": "0x800FBED8",
    "compiles": true,
-   "file": "gen/unknown/func_800FBED8.c",
+   "file": "gen/unknown/race_time_limit.c",
    "gen_hash": "1935eb80fe8f",
    "override": false,
    "size": 84,
@@ -9254,10 +9254,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800FBF2C": {
+  "race_countdown": {
    "addr": "0x800FBF2C",
    "compiles": true,
-   "file": "gen/unknown/func_800FBF2C.c",
+   "file": "gen/unknown/race_countdown_generated.c",
    "gen_hash": "86e66f0e0c27",
    "override": false,
    "size": 92,
@@ -9358,10 +9358,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800FD754": {
+  "mat3_scale_rows": {
    "addr": "0x800FD754",
    "compiles": true,
-   "file": "gen/unknown/func_800FD754.c",
+   "file": "gen/unknown/mat3_scale_rows.c",
    "gen_hash": "c120177385c8",
    "override": false,
    "size": 148,
@@ -9371,10 +9371,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_800FDF88": {
+  "race_record_begin": {
    "addr": "0x800FDF88",
    "compiles": true,
-   "file": "gen/unknown/func_800FDF88.c",
+   "file": "gen/unknown/race_record_begin.c",
    "gen_hash": "fe1a0f5ccd2b",
    "override": false,
    "size": 248,
@@ -9449,10 +9449,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80100D24": {
+  "callback_return_true": {
    "addr": "0x80100D24",
    "compiles": true,
-   "file": "gen/unknown/func_80100D24.c",
+   "file": "gen/unknown/callback_return_true.c",
    "gen_hash": "f6d0edc1d869",
    "override": false,
    "size": 12,
@@ -9462,10 +9462,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80105B74": {
+  "results_order_build": {
    "addr": "0x80105B74",
    "compiles": true,
-   "file": "gen/unknown/func_80105B74.c",
+   "file": "gen/unknown/results_order_build.c",
    "gen_hash": "116b4f1cc3f6",
    "override": false,
    "size": 564,
@@ -9475,10 +9475,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80105DA8": {
+  "hud_crossbones_anim": {
    "addr": "0x80105DA8",
    "compiles": true,
-   "file": "gen/unknown/func_80105DA8.c",
+   "file": "gen/unknown/hud_crossbones_anim.c",
    "gen_hash": "f6d3f1a4531d",
    "override": false,
    "size": 256,
@@ -9488,10 +9488,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80106D94": {
+  "hud_odometer_anim": {
    "addr": "0x80106D94",
    "compiles": true,
-   "file": "gen/unknown/func_80106D94.c",
+   "file": "gen/unknown/hud_odometer_anim.c",
    "gen_hash": "352ca5699546",
    "override": false,
    "size": 1604,
@@ -9514,10 +9514,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80108DA8": {
+  "AnimateRadar": {
    "addr": "0x80108DA8",
    "compiles": true,
-   "file": "gen/unknown/func_80108DA8.c",
+   "file": "gen/unknown/AnimateRadar.c",
    "gen_hash": "e286e74f7fae",
    "override": false,
    "size": 408,
@@ -9527,10 +9527,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_80109468": {
+  "AnimateTrackMap": {
    "addr": "0x80109468",
    "compiles": true,
-   "file": "gen/hud/func_80109468.c",
+   "file": "gen/hud/AnimateTrackMap.c",
    "gen_hash": "453b00a79b4d",
    "override": false,
    "size": 1528,
@@ -9540,10 +9540,10 @@
    "subsystem": "hud",
    "transform": true
   },
-  "func_80109A60": {
+  "AnimateDot": {
    "addr": "0x80109A60",
    "compiles": true,
-   "file": "gen/unknown/func_80109A60.c",
+   "file": "gen/unknown/AnimateDot.c",
    "gen_hash": "338e719bf995",
    "override": false,
    "size": 1268,
@@ -9568,10 +9568,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8010C02C": {
+  "object_box_car_collide": {
    "addr": "0x8010C02C",
    "compiles": true,
-   "file": "gen/unknown/func_8010C02C.c",
+   "file": "gen/unknown/object_box_car_collide.c",
    "gen_hash": "8e2dcf79fed3",
    "override": false,
    "size": 696,
@@ -9581,10 +9581,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8010C2E4": {
+  "camera_scene_trigger_update": {
    "addr": "0x8010C2E4",
    "compiles": true,
-   "file": "gen/unknown/func_8010C2E4.c",
+   "file": "gen/unknown/camera_scene_trigger_update.c",
    "gen_hash": "989bf41c673e",
    "override": false,
    "size": 356,
@@ -9594,10 +9594,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8010C448": {
+  "OverlapTarget": {
    "addr": "0x8010C448",
    "compiles": true,
-   "file": "gen/unknown/func_8010C448.c",
+   "file": "gen/unknown/OverlapTarget.c",
    "gen_hash": "04e8fa7ae250",
    "override": false,
    "size": 320,
@@ -9607,10 +9607,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8010C588": {
+  "target_overlap_low": {
    "addr": "0x8010C588",
    "compiles": true,
-   "file": "gen/unknown/func_8010C588.c",
+   "file": "gen/unknown/target_overlap_low.c",
    "gen_hash": "ba094450b7c4",
    "override": false,
    "size": 320,
@@ -9620,10 +9620,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8010C7CC": {
+  "target_overlap_none": {
    "addr": "0x8010C7CC",
    "compiles": true,
-   "file": "gen/unknown/func_8010C7CC.c",
+   "file": "gen/unknown/target_overlap_none.c",
    "gen_hash": "a0a3b5a1be39",
    "override": false,
    "size": 40,
@@ -9633,10 +9633,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8010C7F4": {
+  "battle_mine_trigger": {
    "addr": "0x8010C7F4",
    "compiles": true,
-   "file": "gen/battle/func_8010C7F4.c",
+   "file": "gen/battle/battle_mine_trigger.c",
    "gen_hash": "8e53fe65a1a2",
    "override": false,
    "size": 384,
@@ -9659,10 +9659,10 @@
    "subsystem": "ai",
    "transform": true
   },
-  "func_8010D9CC": {
+  "target_knockdown_start": {
    "addr": "0x8010D9CC",
    "compiles": true,
-   "file": "gen/ai/func_8010D9CC.c",
+   "file": "gen/ai/target_knockdown_start.c",
    "gen_hash": "362f10946149",
    "override": false,
    "size": 300,
@@ -9711,10 +9711,10 @@
    "subsystem": "ai",
    "transform": true
   },
-  "func_8010E0FC": {
+  "coin_object_update": {
    "addr": "0x8010E0FC",
    "compiles": true,
-   "file": "gen/ai/func_8010E0FC.c",
+   "file": "gen/ai/coin_object_update.c",
    "gen_hash": "8d6df9c663e6",
    "override": false,
    "size": 1000,
@@ -9727,10 +9727,10 @@
    "subsystem": "ai",
    "transform": true
   },
-  "func_8010E4E4": {
+  "debris_object_update": {
    "addr": "0x8010E4E4",
    "compiles": true,
-   "file": "gen/ai/func_8010E4E4.c",
+   "file": "gen/ai/debris_object_update.c",
    "gen_hash": "2e83e5df6bbb",
    "override": false,
    "size": 432,
@@ -9755,10 +9755,10 @@
    "subsystem": "ai",
    "transform": true
   },
-  "func_8010E72C": {
+  "target_visual_start": {
    "addr": "0x8010E72C",
    "compiles": true,
-   "file": "gen/ai/func_8010E72C.c",
+   "file": "gen/ai/target_visual_start.c",
    "gen_hash": "558332dbf116",
    "override": false,
    "size": 252,
@@ -9809,10 +9809,10 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "func_8010FD60": {
+  "rom_addr_to_pi": {
    "addr": "0x8010FD60",
    "compiles": true,
-   "file": "gen/unknown/func_8010FD60.c",
+   "file": "gen/unknown/rom_addr_to_pi.c",
    "gen_hash": "b1127fdc09e4",
    "override": false,
    "size": 28,
@@ -9886,9 +9886,9 @@
    "source": "src/blob/groups/codex_transform_b109/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c",
    "static_copies": [
-    "entity_transform_calc",
-    "func_80091B00",
-    "func_80091BA8"
+    "snd_params_set",
+    "snd_cmd_alloc",
+    "snd_handle_lookup"
    ],
    "subsystem": "race",
    "transform": true
@@ -9919,19 +9919,19 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "high_scores_display": {
+  "snd_start_cmd": {
    "addr": "0x800D5C90",
    "compiles": true,
-   "file": "gen/render/high_scores_display.c",
+   "file": "gen/render/snd_start_cmd.c",
    "gen_hash": "c49abf26cbce",
    "override": false,
    "size": 468,
    "source": "src/blob/groups/frontier_camera_target_track/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_target_track/group.c",
    "static_copies": [
-    "func_80091FBC",
-    "func_8009211C",
-    "func_80092278"
+    "list_insert_before",
+    "list_remove",
+    "snd_node_alloc"
    ],
    "subsystem": "render",
    "transform": true
@@ -9947,7 +9947,7 @@
    "source_file": "SFRush2049-decomp/src/blob/hud_render.c",
    "static_copies": [
     "func_8008B2B4",
-    "func_8008B2E4",
+    "rand_float_max",
     "resource_set_frame",
     "vadd"
    ],
@@ -9983,10 +9983,10 @@
    "subsystem": "game_loop",
    "transform": true
   },
-  "init_wait_completion": {
+  "audio_shutdown": {
    "addr": "0x800A4C54",
    "compiles": true,
-   "file": "gen/game_loop/init_wait_completion.c",
+   "file": "gen/game_loop/audio_shutdown.c",
    "gen_hash": "9649194de993",
    "override": false,
    "size": 84,
@@ -10048,10 +10048,10 @@
    "subsystem": "input",
    "transform": true
   },
-  "lap_count_select": {
+  "path_pos_advance": {
    "addr": "0x800D2928",
    "compiles": true,
-   "file": "gen/race/lap_count_select.c",
+   "file": "gen/race/path_pos_advance.c",
    "gen_hash": "5165000b3221",
    "override": false,
    "size": 332,
@@ -10061,19 +10061,19 @@
    "subsystem": "race",
    "transform": true
   },
-  "leaderboard_update": {
+  "voice_is_playing": {
    "addr": "0x800BF148",
    "compiles": true,
-   "file": "gen/unknown/leaderboard_update.c",
+   "file": "gen/unknown/voice_is_playing.c",
    "gen_hash": "f2cd26dd6cb3",
    "override": false,
    "size": 128,
    "source": "src/blob/groups/codex_entity_helpers_a10/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_entity_helpers_a10/group.c",
    "static_copies": [
-    "func_80091BA8",
+    "snd_handle_lookup",
     "func_800BF01C",
-    "results_time_display"
+    "voice_playing_check"
    ],
    "subsystem": "unknown",
    "transform": true
@@ -10170,17 +10170,17 @@
    "symbol": "menu_video_settings",
    "transform": true
   },
-  "matrix_scale_apply": {
+  "visual_part_show_set": {
    "addr": "0x8008D8D8",
    "compiles": true,
-   "file": "gen/render/matrix_scale_apply.c",
+   "file": "gen/render/visual_part_show_set.c",
    "gen_hash": "b0e9d2e91613",
    "override": false,
    "size": 100,
    "source": "src/blob/groups/codex_visual_tire_module_20261002/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_visual_tire_module_20261002/visibility_wrappers.c",
    "static_copies": [
-    "model_bounds_calc"
+    "visual_show_set"
    ],
    "subsystem": "render",
    "transform": true
@@ -10198,10 +10198,10 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "menu_control_settings": {
+  "init_road": {
    "addr": "0x800CF374",
    "compiles": true,
-   "file": "gen/frontend/menu_control_settings.c",
+   "file": "gen/frontend/init_road.c",
    "gen_hash": "f81481091040",
    "override": false,
    "size": 656,
@@ -10211,17 +10211,17 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "menu_dialog_close": {
+  "profile_circuit_commit": {
    "addr": "0x800CD6E0",
    "compiles": true,
-   "file": "gen/frontend/menu_dialog_close.c",
+   "file": "gen/frontend/profile_circuit_commit.c",
    "gen_hash": "b77b0a2c74ac",
    "override": false,
    "size": 104,
    "source": "src/blob/groups/codex_menu_records_a88/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_menu_records_a88/group.c",
    "static_copies": [
-    "format_string_parse"
+    "pak_block_checksum"
    ],
    "subsystem": "frontend",
    "transform": true
@@ -10236,8 +10236,8 @@
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c",
    "static_copies": [
-    "func_80095EF4",
-    "func_80095F8C"
+    "heap_block_find",
+    "heap_find"
    ],
    "subsystem": "frontend",
    "transform": true
@@ -10255,10 +10255,10 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "menu_load_options": {
+  "ForceApart": {
    "addr": "0x800CE1EC",
    "compiles": true,
-   "file": "gen/frontend/menu_load_options.c",
+   "file": "gen/frontend/ForceApart.c",
    "gen_hash": "aa333fff3f0b",
    "override": false,
    "size": 364,
@@ -10268,25 +10268,25 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "menu_option_toggle": {
+  "profile_colour_set": {
    "addr": "0x800CDCAC",
    "compiles": true,
-   "file": "gen/frontend/menu_option_toggle.c",
+   "file": "gen/frontend/profile_colour_set.c",
    "gen_hash": "0f2ab3d627f8",
    "override": false,
    "size": 316,
    "source": "src/blob/groups/codex_menu_a86/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_menu_a86/group.c",
    "static_copies": [
-    "format_string_parse"
+    "pak_block_checksum"
    ],
    "subsystem": "frontend",
    "transform": true
   },
-  "menu_options_screen": {
+  "setFBCollisionForce": {
    "addr": "0x800CE358",
    "compiles": true,
-   "file": "gen/frontend/menu_options_screen.c",
+   "file": "gen/frontend/setFBCollisionForce.c",
    "gen_hash": "2efca5fa2656",
    "override": false,
    "size": 2356,
@@ -10325,17 +10325,17 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "menu_text_input": {
+  "profile_track_set": {
    "addr": "0x800CDAE0",
    "compiles": true,
-   "file": "gen/input/menu_text_input.c",
+   "file": "gen/input/profile_track_set.c",
    "gen_hash": "1a838cfaa156",
    "override": false,
    "size": 348,
    "source": "src/blob/groups/codex_menu_a87/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_menu_a87/group.c",
    "static_copies": [
-    "format_string_parse"
+    "pak_block_checksum"
    ],
    "subsystem": "input",
    "transform": true
@@ -10350,18 +10350,18 @@
    "source": "src/blob/groups/menu_cc040_20261004/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/menu_cc040_20261004/group.c",
    "static_copies": [
-    "AdjustSteer",
-    "audio_reverb_update",
-    "func_80095EF4",
-    "func_80095F8C"
+    "pak_note_image_free",
+    "heap_free",
+    "heap_block_find",
+    "heap_find"
    ],
    "subsystem": "frontend",
    "transform": true
   },
-  "menu_vibration_test": {
+  "make_uvs_from_quat": {
    "addr": "0x800CFE74",
    "compiles": true,
-   "file": "gen/frontend/menu_vibration_test.c",
+   "file": "gen/frontend/make_uvs_from_quat.c",
    "gen_hash": "a9c5b458c1a6",
    "override": false,
    "size": 408,
@@ -10371,17 +10371,17 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "minimap_render": {
+  "path_walk_prev": {
    "addr": "0x800D2E94",
    "compiles": true,
-   "file": "gen/hud/minimap_render.c",
+   "file": "gen/hud/path_walk_prev.c",
    "gen_hash": "84a5a64c1384",
    "override": false,
    "size": 276,
    "source": "src/blob/groups/frontier_path_graph_links/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_path_graph_links/group.c",
    "static_copies": [
-    "func_800B98D8"
+    "road_node_walk_check"
    ],
    "subsystem": "hud",
    "transform": true
@@ -10396,7 +10396,7 @@
    "source": "src/blob/groups/slot_sound/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/group.c",
    "static_copies": [
-    "func_80096288",
+    "res_debug_hook",
     "slot_value_get",
     "sound_update_channel"
    ],
@@ -10413,7 +10413,7 @@
    "source": "src/blob/groups/slot_sound/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/group.c",
    "static_copies": [
-    "func_80096288",
+    "res_debug_hook",
     "slot_value_get",
     "sound_update_channel"
    ],
@@ -10433,10 +10433,10 @@
    "subsystem": "game_loop",
    "transform": true
   },
-  "model_bounds_calc": {
+  "visual_show_set": {
    "addr": "0x8008B26C",
    "compiles": true,
-   "file": "gen/render/model_bounds_calc.c",
+   "file": "gen/render/visual_show_set.c",
    "gen_hash": "4cb3a09804a5",
    "override": false,
    "size": 72,
@@ -10446,10 +10446,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "model_data_load": {
+  "scene_node_hide": {
    "addr": "0x8008AE8C",
    "compiles": true,
-   "file": "gen/render/model_data_load.c",
+   "file": "gen/render/scene_node_hide.c",
    "gen_hash": "00df6267325f",
    "override": false,
    "size": 372,
@@ -10459,10 +10459,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "model_transform_setup": {
+  "scene_node_show": {
    "addr": "0x8008B0D8",
    "compiles": true,
-   "file": "gen/render/model_transform_setup.c",
+   "file": "gen/render/scene_node_show.c",
    "gen_hash": "3427d9eb6a84",
    "override": false,
    "size": 404,
@@ -10555,10 +10555,10 @@
    "subsystem": "multiplayer",
    "transform": true
   },
-  "no_catchup": {
+  "pak_note_link": {
    "addr": "0x800A2D0C",
    "compiles": true,
-   "file": "gen/render/no_catchup.c",
+   "file": "gen/render/pak_note_link.c",
    "gen_hash": "7c4317bfbc11",
    "override": false,
    "size": 56,
@@ -10607,17 +10607,17 @@
    "subsystem": "objects",
    "transform": true
   },
-  "object_byte9_set": {
+  "text_spacing_set": {
    "addr": "0x800B41C0",
    "compiles": true,
-   "file": "gen/objects/object_byte9_set.c",
+   "file": "gen/objects/text_spacing_set.c",
    "gen_hash": "a0a81fd720eb",
    "override": false,
    "size": 64,
    "source": "src/blob/groups/codex_sound_channel_extra/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_sound_channel_extra/group.c",
    "static_copies": [
-    "func_80096288",
+    "res_debug_hook",
     "sound_update_channel"
    ],
    "subsystem": "objects",
@@ -10633,7 +10633,7 @@
    "source": "src/blob/groups/codex_pointer_counters_a19/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_pointer_counters_a19/group.c",
    "static_copies": [
-    "func_80095F8C"
+    "heap_find"
    ],
    "subsystem": "objects",
    "transform": true
@@ -10648,7 +10648,7 @@
    "source": "src/blob/groups/codex_pointer_counters_a19/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_pointer_counters_a19/group.c",
    "static_copies": [
-    "func_80095F8C"
+    "heap_find"
    ],
    "subsystem": "objects",
    "transform": true
@@ -10663,20 +10663,20 @@
    "source": "src/blob/groups/codex_menu_records_a88/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_menu_records_a88/group.c",
    "static_copies": [
-    "format_string_parse"
+    "pak_block_checksum"
    ],
    "subsystem": "objects",
    "transform": true
   },
-  "object_manager_update": {
+  "text_width": {
    "addr": "0x800B3FA4",
    "compiles": true,
-   "file": "gen/frontend/object_manager_update.c",
+   "file": "gen/frontend/text_width.c",
    "gen_hash": "14cddf371827",
    "override": false,
    "size": 532,
    "source": "src/blob/groups/codex_sound_channel_extra/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/codex_sound_channel_extra/object_manager_update.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/codex_sound_channel_extra/text_width.c",
    "static_copies": [],
    "subsystem": "frontend",
    "transform": true
@@ -10769,7 +10769,7 @@
    "source": "src/blob/groups/slot_sound/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/group.c",
    "static_copies": [
-    "func_80096288",
+    "res_debug_hook",
     "slot_value_get",
     "sound_update_channel"
    ],
@@ -10786,7 +10786,7 @@
    "source": "src/blob/groups/slot_sound/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/group.c",
    "static_copies": [
-    "func_80096288",
+    "res_debug_hook",
     "slot_value_get",
     "sound_update_channel"
    ],
@@ -10868,8 +10868,8 @@
    "source": "src/blob/groups/frontier_path_graph_links/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_path_graph_links/group.c",
    "static_copies": [
-    "func_800B98D8",
-    "func_800B9B64",
+    "road_node_walk_check",
+    "road_graph_nearest",
     "physics_velocity_clamp"
    ],
    "subsystem": "physics",
@@ -10911,7 +10911,7 @@
    "source": "src/blob/groups/frontier_path_graph_links/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_path_graph_links/group.c",
    "static_copies": [
-    "func_800B98D8"
+    "road_node_walk_check"
    ],
    "subsystem": "physics",
    "transform": true
@@ -10928,7 +10928,7 @@
    "static_copies": [
     "Random",
     "func_8008B640",
-    "model_bounds_calc",
+    "visual_show_set",
     "model_mat",
     "rand"
    ],
@@ -10947,7 +10947,7 @@
    "static_copies": [
     "Random",
     "func_8008B640",
-    "model_bounds_calc",
+    "visual_show_set",
     "model_mat",
     "physics_velocity_integrate_a",
     "rand"
@@ -10967,7 +10967,7 @@
    "static_copies": [
     "Random",
     "func_8008B640",
-    "model_bounds_calc",
+    "visual_show_set",
     "model_mat",
     "physics_velocity_integrate_a",
     "rand"
@@ -10987,7 +10987,7 @@
    "static_copies": [
     "Random",
     "func_8008B640",
-    "model_bounds_calc",
+    "visual_show_set",
     "model_mat",
     "physics_velocity_integrate_a",
     "rand"
@@ -11007,7 +11007,7 @@
    "static_copies": [
     "Random",
     "func_8008B640",
-    "model_bounds_calc",
+    "visual_show_set",
     "model_mat",
     "physics_velocity_integrate_a",
     "rand"
@@ -11027,7 +11027,7 @@
    "static_copies": [
     "Random",
     "func_8008B640",
-    "model_bounds_calc",
+    "visual_show_set",
     "model_mat",
     "physics_velocity_integrate_a",
     "rand"
@@ -11048,10 +11048,10 @@
    "subsystem": "game_loop",
    "transform": true
   },
-  "player_conditional_call": {
+  "snd_layer_state_init": {
    "addr": "0x800D54BC",
    "compiles": true,
-   "file": "gen/unknown/player_conditional_call.c",
+   "file": "gen/unknown/snd_layer_state_init.c",
    "gen_hash": "da8d9986e217",
    "override": false,
    "size": 36,
@@ -11123,7 +11123,7 @@
    "source": "src/blob/groups/slot_sound/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/group.c",
    "static_copies": [
-    "func_80096288"
+    "res_debug_hook"
    ],
    "subsystem": "game_loop",
    "transform": true
@@ -11260,7 +11260,7 @@
    "source": "src/blob/groups/render_large_objects/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/render_large_objects/group.c",
    "static_copies": [
-    "func_800F92C8"
+    "map_range_clamped"
    ],
    "subsystem": "objects",
    "symbol": "render_large_objects",
@@ -11321,16 +11321,16 @@
    "source": "src/blob/groups/frontier_race_countdown_display/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_race_countdown_display/race_countdown_display.c",
    "static_copies": [
-    "func_800B61A8"
+    "sfx_play"
    ],
    "subsystem": "race",
    "symbol": "race_countdown_display",
    "transform": true
   },
-  "race_setup_1": {
+  "tex_anim_update": {
    "addr": "0x800BD2C8",
    "compiles": true,
-   "file": "gen/objects/race_setup_1.c",
+   "file": "gen/objects/tex_anim_update.c",
    "gen_hash": "d8b8397073af",
    "override": false,
    "size": 1884,
@@ -11363,24 +11363,24 @@
    "source": "src/blob/groups/frontier_camera_scene_manager/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c",
    "static_copies": [
-    "func_800C1B60",
-    "func_800C2004",
-    "func_800C220C",
+    "stunt_award",
+    "stunt_detect_wheelie",
+    "stunt_detect_endo",
     "func_800C2418",
     "func_800C2420",
     "func_800C2428",
-    "func_800C2430",
-    "func_800C26C4",
-    "func_800C2944"
+    "stunt_detect_flip",
+    "stunt_detect_spin",
+    "stunt_detect_roll"
    ],
    "subsystem": "modes",
    "symbol": "camera_scene_manager",
    "transform": true
   },
-  "random_float": {
+  "car_object_collide": {
    "addr": "0x800FD9F8",
    "compiles": true,
-   "file": "gen/math/random_float.c",
+   "file": "gen/math/car_object_collide.c",
    "gen_hash": "ee6a61089bcf",
    "override": false,
    "size": 1424,
@@ -11390,10 +11390,10 @@
    "subsystem": "math",
    "transform": true
   },
-  "random_int": {
+  "car_push_apply": {
    "addr": "0x800FD8DC",
    "compiles": true,
-   "file": "gen/math/random_int.c",
+   "file": "gen/math/car_push_apply.c",
    "gen_hash": "defaa559b956",
    "override": false,
    "size": 284,
@@ -11426,15 +11426,15 @@
    "source": "src/blob/groups/frontier_particle_knot/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c",
    "static_copies": [
-    "func_80099B30"
+    "tex_tlut_load"
    ],
    "subsystem": "render",
    "transform": true
   },
-  "render_helper": {
+  "text_depth_set": {
    "addr": "0x800B65B4",
    "compiles": true,
-   "file": "gen/render/render_helper.c",
+   "file": "gen/render/text_depth_set.c",
    "gen_hash": "463ba551a686",
    "override": false,
    "size": 232,
@@ -11444,10 +11444,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "render_mode_select": {
+  "scene_node_link": {
    "addr": "0x8008E19C",
    "compiles": true,
-   "file": "gen/frontend/render_mode_select.c",
+   "file": "gen/frontend/scene_node_link.c",
    "gen_hash": "c53e5a4e818c",
    "override": false,
    "size": 208,
@@ -11457,10 +11457,10 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "render_post_process": {
+  "init_view": {
    "addr": "0x800FADE0",
    "compiles": true,
-   "file": "gen/render/render_post_process.c",
+   "file": "gen/render/init_view.c",
    "gen_hash": "f044ae9d3539",
    "override": false,
    "size": 260,
@@ -11589,28 +11589,28 @@
    "subsystem": "memory_res",
    "transform": true
   },
-  "results_screen_update": {
+  "voice_release": {
    "addr": "0x800BF024",
    "compiles": true,
-   "file": "gen/frontend/results_screen_update.c",
+   "file": "gen/frontend/voice_release.c",
    "gen_hash": "89702c247c5b",
    "override": false,
    "size": 128,
    "source": "src/blob/groups/codex_entity_helpers_a10/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_entity_helpers_a10/group.c",
    "static_copies": [
-    "func_80091B00",
-    "func_80091BA8",
+    "snd_cmd_alloc",
+    "snd_handle_lookup",
     "func_800BF01C",
-    "scheduler_recv"
+    "snd_free"
    ],
    "subsystem": "frontend",
    "transform": true
   },
-  "results_time_display": {
+  "voice_playing_check": {
    "addr": "0x800BF0A4",
    "compiles": true,
-   "file": "gen/render/results_time_display.c",
+   "file": "gen/render/voice_playing_check.c",
    "gen_hash": "4a2cc08bb004",
    "override": false,
    "size": 164,
@@ -11620,10 +11620,10 @@
    "subsystem": "render",
    "transform": true
   },
-  "reverb_setup": {
+  "profile_option_get": {
    "addr": "0x800B4B94",
    "compiles": true,
-   "file": "gen/audio/reverb_setup.c",
+   "file": "gen/audio/profile_option_get.c",
    "gen_hash": "d89a6e552a49",
    "override": false,
    "size": 528,
@@ -11633,7 +11633,7 @@
     "func_800B4AE8",
     "func_800B4AF0",
     "func_800B4AF8",
-    "func_800B4B00"
+    "profile_track_option_get"
    ],
    "subsystem": "audio",
    "transform": true
@@ -11666,17 +11666,17 @@
    "subsystem": "modes",
    "transform": true
   },
-  "save_validate": {
+  "skid_segment_update": {
    "addr": "0x800AFB38",
    "compiles": true,
-   "file": "gen/modes/save_validate.c",
+   "file": "gen/modes/skid_segment_update.c",
    "gen_hash": "61c9779ae2ac",
    "override": false,
    "size": 540,
    "source": "src/blob/groups/frontier_skid_marks/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_skid_marks/group.c",
    "static_copies": [
-    "func_800AF8C0",
+    "skid_quad_init",
     "func_800AFB30"
    ],
    "subsystem": "modes",
@@ -11733,8 +11733,8 @@
    "source": "src/blob/groups/frontier_particle_knot/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c",
    "static_copies": [
-    "func_80099B30",
-    "func_8009C3F8",
+    "tex_tlut_load",
+    "asin_acos_kernel",
     "particle_system",
     "render_display_list"
    ],
@@ -11742,18 +11742,18 @@
    "symbol": "track_collision_wall",
    "transform": true
   },
-  "scheduler_recv": {
+  "snd_free": {
    "addr": "0x80091C04",
    "compiles": true,
-   "file": "gen/boot_sched/scheduler_recv.c",
+   "file": "gen/boot_sched/snd_free.c",
    "gen_hash": "61d5593a249a",
    "override": false,
    "size": 160,
    "source": "src/blob/groups/entity_lookup/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/entity_lookup/group.c",
    "static_copies": [
-    "func_80091B00",
-    "func_80091BA8"
+    "snd_cmd_alloc",
+    "snd_handle_lookup"
    ],
    "subsystem": "boot_sched",
    "transform": true
@@ -11768,15 +11768,15 @@
    "source": "src/blob/groups/frontier_particle_knot/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c",
    "static_copies": [
-    "func_8009C3F8"
+    "asin_acos_kernel"
    ],
    "subsystem": "frontend",
    "transform": true
   },
-  "set_catchup": {
+  "set_catchup_800A2CE4": {
    "addr": "0x800A2CE4",
    "compiles": true,
-   "file": "gen/render/set_catchup.c",
+   "file": "gen/render/set_catchup_800A2CE4.c",
    "gen_hash": "eff02810182e",
    "override": false,
    "size": 40,
@@ -11850,7 +11850,7 @@
    "source": "src/blob/groups/slot_sound/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/group.c",
    "static_copies": [
-    "func_80096288"
+    "res_debug_hook"
    ],
    "subsystem": "game_loop",
    "transform": true
@@ -11865,7 +11865,7 @@
    "source": "src/blob/groups/slot_sound/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/group.c",
    "static_copies": [
-    "func_80096288"
+    "res_debug_hook"
    ],
    "subsystem": "game_loop",
    "transform": true
@@ -11883,10 +11883,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "sound_call_minimal": {
+  "scene_node_release_one": {
    "addr": "0x80090254",
    "compiles": true,
-   "file": "gen/audio/sound_call_minimal.c",
+   "file": "gen/audio/scene_node_release_one.c",
    "gen_hash": "6d74630821c9",
    "override": false,
    "size": 48,
@@ -11896,10 +11896,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "sound_call_simple": {
+  "scene_node_release": {
    "addr": "0x80090228",
    "compiles": true,
-   "file": "gen/audio/sound_call_simple.c",
+   "file": "gen/audio/scene_node_release.c",
    "gen_hash": "2b38d99554c2",
    "override": false,
    "size": 44,
@@ -11909,10 +11909,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "sound_control": {
+  "NewMultiBlit": {
    "addr": "0x800B37E8",
    "compiles": true,
-   "file": "gen/audio/sound_control.c",
+   "file": "gen/audio/NewMultiBlit.c",
    "gen_hash": "739c274ec56e",
    "override": false,
    "size": 468,
@@ -11948,10 +11948,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "sound_init": {
+  "ui_dl_begin": {
    "addr": "0x800A4934",
    "compiles": true,
-   "file": "gen/audio/sound_init.c",
+   "file": "gen/audio/ui_dl_begin.c",
    "gen_hash": "40fb10953c7b",
    "override": false,
    "size": 400,
@@ -11987,10 +11987,10 @@
    "subsystem": "frontend",
    "transform": true
   },
-  "sound_play_menu": {
+  "heap_alloc_top": {
    "addr": "0x800CC3C0",
    "compiles": true,
-   "file": "gen/audio/sound_play_menu.c",
+   "file": "gen/audio/heap_alloc_top.c",
    "gen_hash": "d3bf03bc1eec",
    "override": false,
    "size": 332,
@@ -12002,10 +12002,10 @@
    "subsystem": "audio",
    "transform": true
   },
-  "sound_position_set": {
+  "rotateuv": {
    "addr": "0x800D03DC",
    "compiles": true,
-   "file": "gen/physics/sound_position_set.c",
+   "file": "gen/physics/rotateuv.c",
    "gen_hash": "5f84c279f738",
    "override": false,
    "size": 72,
@@ -12015,10 +12015,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "sound_stop": {
+  "RemoveBlit": {
    "addr": "0x800B358C",
    "compiles": true,
-   "file": "gen/audio/sound_stop.c",
+   "file": "gen/audio/RemoveBlit.c",
    "gen_hash": "716e56aed1fd",
    "override": false,
    "size": 160,
@@ -12038,7 +12038,7 @@
    "source": "src/blob/groups/slot_sound/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/slot_sound/group.c",
    "static_copies": [
-    "func_80096288",
+    "res_debug_hook",
     "slot_value_get"
    ],
    "subsystem": "frontend",
@@ -12100,10 +12100,10 @@
    "subsystem": "game_loop",
    "transform": true
   },
-  "split_time_display": {
+  "path_pos_retreat": {
    "addr": "0x800D2CDC",
    "compiles": true,
-   "file": "gen/render/split_time_display.c",
+   "file": "gen/render/path_pos_retreat.c",
    "gen_hash": "8c6df0469a8e",
    "override": false,
    "size": 240,
@@ -12123,17 +12123,17 @@
    "source": "src/blob/groups/codex_transform_b109/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c",
    "static_copies": [
-    "entity_transform_calc",
-    "func_80091B00",
-    "func_80091BA8"
+    "snd_params_set",
+    "snd_cmd_alloc",
+    "snd_handle_lookup"
    ],
    "subsystem": "race",
    "transform": true
   },
-  "stat_lap_split": {
+  "car_sfx_play_at": {
    "addr": "0x800FEA00",
    "compiles": true,
-   "file": "gen/race/stat_lap_split.c",
+   "file": "gen/race/car_sfx_play_at.c",
    "gen_hash": "3c28c12b847e",
    "override": false,
    "size": 608,
@@ -12153,9 +12153,9 @@
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c",
    "static_copies": [
-    "audio_reverb_update",
-    "func_80095EF4",
-    "func_80095F8C"
+    "heap_free",
+    "heap_block_find",
+    "heap_find"
    ],
    "subsystem": "race",
    "transform": true
@@ -12183,7 +12183,7 @@
    "source": "src/blob/groups/codex_state_audio_a146/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_state_audio_a146/group.c",
    "static_copies": [
-    "func_80097694",
+    "res_slot_find",
     "resource_slot_clear"
    ],
    "subsystem": "game_loop",
@@ -12217,19 +12217,19 @@
    "subsystem": "game_loop",
    "transform": true
   },
-  "steering_sensitivity": {
+  "trk_road_tube": {
    "addr": "0x800AD128",
    "compiles": true,
-   "file": "gen/track/steering_sensitivity.c",
+   "file": "gen/track/trk_road_tube.c",
    "gen_hash": "799a1cc2dfd4",
    "override": false,
    "size": 928,
    "source": "src/blob/groups/frontier_steering_sensitivity/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_steering_sensitivity/group.c",
    "static_copies": [
-    "func_800A61B0",
+    "mat3_mul_vec3",
     "math_utility",
-    "vector_diff_process"
+    "trk_seg_local"
    ],
    "subsystem": "track",
    "transform": true
@@ -12335,7 +12335,7 @@
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/overlay_loader.c",
    "static_copies": [
-    "PrevMaxPath"
+    "game_load_overlay"
    ],
    "subsystem": "ai",
    "transform": true
@@ -12363,17 +12363,17 @@
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c",
    "static_copies": [
-    "audio_reverb_update",
-    "func_80095EF4",
-    "func_80095F8C"
+    "heap_free",
+    "heap_block_find",
+    "heap_find"
    ],
    "subsystem": "render",
    "transform": true
   },
-  "task_complete_signal": {
+  "dma_thread_main": {
    "addr": "0x8008AC74",
    "compiles": true,
-   "file": "gen/unknown/task_complete_signal.c",
+   "file": "gen/unknown/dma_thread_main.c",
    "gen_hash": "4d90a64b400f",
    "override": false,
    "size": 144,
@@ -12383,17 +12383,17 @@
    "subsystem": "unknown",
    "transform": true
   },
-  "time_of_day_select": {
+  "path_walk_next": {
    "addr": "0x800D2DCC",
    "compiles": true,
-   "file": "gen/frontend/time_of_day_select.c",
+   "file": "gen/frontend/path_walk_next.c",
    "gen_hash": "a1bcff2a8b2f",
    "override": false,
    "size": 200,
-   "source": "src/blob/groups/func_800D2FA8/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/func_800D2FA8/group.c",
+   "source": "src/blob/groups/race_branch_map/group.json",
+   "source_file": "SFRush2049-decomp/src/blob/groups/race_branch_map/group.c",
    "static_copies": [
-    "func_800B98D8"
+    "road_node_walk_check"
    ],
    "subsystem": "frontend",
    "transform": true
@@ -12421,7 +12421,7 @@
    "source": "src/blob/groups/championship_standings/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/championship_standings/group.c",
    "static_copies": [
-    "func_800DC120"
+    "code_bits_checksum"
    ],
    "subsystem": "game_loop",
    "transform": true
@@ -12449,18 +12449,18 @@
    "source": "src/blob/groups/frontier_particle_knot/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c",
    "static_copies": [
-    "func_80099B30",
-    "func_8009C3F8",
+    "tex_tlut_load",
+    "asin_acos_kernel",
     "render_display_list"
    ],
    "subsystem": "track",
    "symbol": "particle_system",
    "transform": true
   },
-  "track_info_display": {
+  "carsetup": {
    "addr": "0x800D0BA0",
    "compiles": true,
-   "file": "gen/track/track_info_display.c",
+   "file": "gen/track/carsetup.c",
    "gen_hash": "1c796a69dbc9",
    "override": false,
    "size": 1124,
@@ -12485,10 +12485,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "track_preview_handler": {
+  "tire_constants": {
    "addr": "0x800D08E4",
    "compiles": true,
-   "file": "gen/track/track_preview_handler.c",
+   "file": "gen/track/tire_constants.c",
    "gen_hash": "7df436dc9a54",
    "override": false,
    "size": 260,
@@ -12498,10 +12498,10 @@
    "subsystem": "track",
    "transform": true
   },
-  "track_select_handler": {
+  "update_resurrecting_car": {
    "addr": "0x800D000C",
    "compiles": true,
-   "file": "gen/track/track_select_handler.c",
+   "file": "gen/track/update_resurrecting_car.c",
    "gen_hash": "d4ea55e088f1",
    "override": false,
    "size": 884,
@@ -12511,18 +12511,18 @@
    "subsystem": "track",
    "transform": true
   },
-  "traction_control": {
+  "fPathInterp": {
    "addr": "0x800ACC18",
    "compiles": true,
-   "file": "gen/track/traction_control.c",
+   "file": "gen/track/fPathInterp.c",
    "gen_hash": "012be2e74277",
    "override": false,
    "size": 992,
    "source": "src/blob/groups/frontier_steering_sensitivity/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_steering_sensitivity/group.c",
    "static_copies": [
-    "func_800A61B0",
-    "vector_diff_process"
+    "mat3_mul_vec3",
+    "trk_seg_local"
    ],
    "subsystem": "track",
    "transform": true
@@ -12544,10 +12544,10 @@
    "subsystem": "physics",
    "transform": true
   },
-  "transmission_shift": {
+  "scene_node_world_pos": {
    "addr": "0x800ABBD0",
    "compiles": true,
-   "file": "gen/physics/transmission_shift.c",
+   "file": "gen/physics/scene_node_world_pos.c",
    "gen_hash": "ecfddbbf19ec",
    "override": false,
    "size": 248,
@@ -12583,17 +12583,17 @@
    "subsystem": "math",
    "transform": true
   },
-  "vector_diff_process": {
+  "trk_seg_local": {
    "addr": "0x800ACB74",
    "compiles": true,
-   "file": "gen/track/vector_diff_process.c",
+   "file": "gen/track/trk_seg_local.c",
    "gen_hash": "b68e869ae56e",
    "override": false,
    "size": 80,
    "source": "src/blob/groups/frontier_steering_sensitivity/group.json",
    "source_file": "SFRush2049-decomp/src/blob/groups/frontier_steering_sensitivity/group.c",
    "static_copies": [
-    "func_800A61B0"
+    "mat3_mul_vec3"
    ],
    "subsystem": "track",
    "transform": true
@@ -12668,15 +12668,15 @@
    "symbol": "entity_update",
    "transform": true
   },
-  "wheel_params_set": {
+  "voices_shutdown": {
    "addr": "0x800A4B6C",
    "compiles": true,
-   "file": "gen/physics/wheel_params_set.c",
+   "file": "gen/physics/voices_shutdown.c",
    "gen_hash": "2160721e35f6",
    "override": false,
    "size": 232,
    "source": "src/blob/groups/codex_heap_release_a25/group.json",
-   "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/wheel_params_set.c",
+   "source_file": "SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/voices_shutdown.c",
    "static_copies": [
     "func_80095CF4",
     "func_80095CFC",

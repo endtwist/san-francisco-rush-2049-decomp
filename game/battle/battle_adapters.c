@@ -84,7 +84,7 @@ static PPRet hb_8010C974(const PPArg *a) { RET0; { PP_FRAME(fp, 0x188); b_8010C9
 #define HI(id, nm, ad, sg, rt, fn) \
     static PPRet hbo_##id(const PPArg *a) { return ((ad) >= PP_OVL_LO && (ad) < PP_OVL_HI) ? pp_ovl_dispatch(2, fn, a) : fn(a); } \
     static const PPPortInfo hbi_##id = { nm, ad, sg, rt, 32, hbo_##id, 'h' };
-HI(A400,  "ovl2_empty_8038A400", 0x8038A400u, "", 'v', hb_b_8038A400)
+HI(A400,  "battle_nop", 0x8038A400u, "", 'v', hb_b_8038A400)
 HI(A408,  "battle_scorch_place", 0x8038A408u, "ii", 'v', hb_8038A408)
 HI(A8CC,  "battle_scorch_reset", 0x8038A8CCu, "", 'v', hb_b_8038A8CC_scorch_reset)
 HI(AA14,  "battle_lock_release", 0x8038AA14u, "i", 'v', hb_8038AA14)

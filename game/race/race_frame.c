@@ -47,14 +47,14 @@ static f32 bits_f32(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 /* 0x800EC0DC */
 void race_frame_players(void)
 {
-    pp_call_v(0x800E847Cu, "", "func_800E847C", 0);
+    pp_call_v(0x800E847Cu, "", "update_game_data", 0);
     if (pp_ld_s32(G_MODE) == 2 && pp_ld_s16(G_NHUMANS) >= 2) {
         u32 rec = G_PREC + 0x3B8u;
         for (s32 i = 1; i < pp_ld_s16(G_NHUMANS); i++, rec += 0x3B8u)
-            pp_call_v(0x8008D6FCu, "iii", "func_8008D6FC", 3, pp_ai((u32)(s32)pp_ld_s16(rec + 0xF6)), pp_ai(rec + 8),
+            pp_call_v(0x8008D6FCu, "iii", "scene_node_pose_set", 3, pp_ai((u32)(s32)pp_ld_s16(rec + 0xF6)), pp_ai(rec + 8),
                       pp_ai(rec + 0x50));
     }
-    pp_call_v(0x800EB90Cu, "", "func_800EB90C", 0);
+    pp_call_v(0x800EB90Cu, "", "CheckCameraView", 0);
 }
 
 /* 0x800FA9B4 */
@@ -100,7 +100,7 @@ void race_frame_update(void)
                 pp_st_f32(m + 0x84, x); pp_st_f32(m + 0x88, y); pp_st_f32(m + 0x8C, z);
             }
             pp_call_v(0x800AF06Cu, "iifi", "func_800AF06C", 4, pp_ai(slot_at), pp_ai(1), pp_af(1.0f), pp_ai(0));
-            pp_call_v(0x800D5524u, "i", "func_800D5524", 1, pp_ai(car));
+            pp_call_v(0x800D5524u, "i", "car_sounds_stop", 1, pp_ai(car));
             s32 m2;
             if (pp_ld_s8(car + 0x7CC) == 2) {
                 m2 = pp_ld_s32(G_MODE);
@@ -110,7 +110,7 @@ void race_frame_update(void)
                     if (r && pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(r) + 0x28)) + 5) >= 0) quiet = 1;   /* replay playing */
                 }
                 if (!quiet && pp_ld_s8(G_SFX_ON) != 0) {
-                    pp_call_v(0x80092360u, "iiii", "sfx_play", 4, pp_ai(0x2D), pp_ai((u32)(s32)pp_ld_s16(car + 0x7C6)), pp_ai(1), pp_ai(1));
+                    pp_call_v(0x80092360u, "iiii", "snd_play", 4, pp_ai(0x2D), pp_ai((u32)(s32)pp_ld_s16(car + 0x7C6)), pp_ai(1), pp_ai(1));
                     m2 = pp_ld_s32(G_MODE);
                 }
             } else {
@@ -119,12 +119,12 @@ void race_frame_update(void)
                     /* args 2..6 are f32 (o32: after the int first argument they travel in
                      * a1..a3 / the stack as raw words); the ROM loads a1 with the word
                      * 0x801141B0, passed through unchanged as its f32 bit pattern */
-                    pp_call_v(0x800AED64u, "ifffffiiii", "func_800AED64", 10, pp_ai(car + 0x22C), pp_af(bits_f32(0x801141B0u)),
+                    pp_call_v(0x800AED64u, "ifffffiiii", "voice_play_3d", 10, pp_ai(car + 0x22C), pp_af(bits_f32(0x801141B0u)),
                               pp_af(400.0f), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai(0x2D), pp_ai((u32)sl),
                               pp_ai(0), pp_ai(0x80));
                 m2 = pp_ld_s32(G_MODE);
             }
-            if (m2 == 4) pp_call_v(0x800C3578u, "i", "func_800C3578", 1, pp_ai((u32)(s32)pp_ld_s16(slot_at)));
+            if (m2 == 4) pp_call_v(0x800C3578u, "i", "stunt_abort", 1, pp_ai((u32)(s32)pp_ld_s16(slot_at)));
             pp_st_s8(rec + 0xED, 0);
         } else if (pp_ld_s8(rec + 0xED) > 0) {
             u32 w = G_CARFLAGS + (u32)(pp_ld_s16(slot_at) * 4);
@@ -136,14 +136,14 @@ void race_frame_update(void)
             }
             pp_st_s8(rec + 0xED, 0);
         }
-        pp_call_v(0x800B0180u, "i", "func_800B0180", 1, pp_ai((u32)(s32)pp_ld_s16(slot_at)));
+        pp_call_v(0x800B0180u, "i", "car_effects_update", 1, pp_ai((u32)(s32)pp_ld_s16(slot_at)));
         u32 kind = pp_ld_u8(G_SLOTS + 7 + (u32)(pp_ld_s16(slot_at) * 8));
         if (kind == 0 || kind == 6) {
             if (pp_ld_s32(G_MODE) != 2 || pp_ld_s16(slot_at) == 0)
                 pp_call_v(0x800BEAA0u, "i", "func_800BEAA0", 1, pp_ai((u32)(s32)pp_ld_s16(slot_at)));
         }
     }
-    pp_call_v(0x800BD2C8u, "", "func_800BD2C8", 0);
-    pp_call_v(0x800CF69Cu, "", "func_800CF69C", 0);
+    pp_call_v(0x800BD2C8u, "", "tex_anim_update", 0);
+    pp_call_v(0x800CF69Cu, "", "race_car_reset_check", 0);
     if (pp_ld_s8(G_NO_HUD) == 0) pp_call_v(0x800F0100u, "", "func_800F0100", 0);
 }

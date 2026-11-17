@@ -82,14 +82,14 @@ static PPRet h_finish_place(const PPArg *a) { RET0; race_finish_place((s32)a[0].
 
 static const PPPortInfo hr_branch_remap = { "race_branch_remap", 0x800D3430u, "iiiii", 'i', 32, h_branch_remap, 'h' };
 static const PPPortInfo hr_branch_map = { "race_branch_map", 0x800D2FA8u, "iiiiii", 'i', 32, h_branch_map, 'h' };
-static const PPPortInfo hr_replay_step = { "race_replay_step", 0x800E5D64u, "ii", 'i', 32, h_replay_step, 'h' };
+static const PPPortInfo hr_replay_step = { "ghost_frame", 0x800E5D64u, "ii", 'i', 32, h_replay_step, 'h' };
 static const PPPortInfo hr_route_progress = { "race_route_progress", 0x800D169Cu, "", 'v', 32, h_route_progress, 'h' };
 static const PPPortInfo hr_car_reset = { "race_car_reset", 0x800E543Cu, "ii", 'v', 32, h_car_reset, 'h' };
 static const PPPortInfo hr_respawn_place = { "race_respawn_place", 0x800D3B28u, "i", 'v', 32, h_respawn_place, 'h' };
 
 static const PPPortInfo hr_frame_players = { "race_frame_players", 0x800EC0DCu, "", 'v', 32, h_frame_players, 'h' };
 static const PPPortInfo hr_frame_update = { "race_frame_update", 0x800FA9B4u, "", 'v', 32, h_frame_update, 'h' };
-static const PPPortInfo hr_player_update = { "race_player_update", 0x800EB90Cu, "", 'v', 32, h_player_update, 'h' };
+static const PPPortInfo hr_player_update = { "CheckCameraView", 0x800EB90Cu, "", 'v', 32, h_player_update, 'h' };
 static const PPPortInfo hr_race_init = { "race_init", 0x800EC2F8u, "", 'v', 32, h_race_init, 'h' };
 static const PPPortInfo hr_stunt_frame = { "race_stunt_frame", 0x800C2BE0u, "", 'v', 32, h_stunt_frame, 'h' };
 static const PPPortInfo hr_drone_catchup = { "race_drone_catchup", 0x800F93A0u, "", 'v', 32, h_drone_catchup, 'h' };

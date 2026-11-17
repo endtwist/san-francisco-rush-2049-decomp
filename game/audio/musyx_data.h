@@ -4,7 +4,7 @@
  * the reference extractor). These are data-format readers, not decompiled
  * game functions: the CPU-side MusyX synth that consumes this data (boot
  * segment ~0x8000F680..0x800277D0, entered per audio frame through
- * func_80013DEC) is NOT decompiled yet.
+ * snd_audio_frame) is NOT decompiled yet.
  */
 #ifndef GAMECORE_AUDIO_MUSYX_DATA_H
 #define GAMECORE_AUDIO_MUSYX_DATA_H

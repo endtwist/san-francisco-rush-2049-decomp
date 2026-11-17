@@ -34,7 +34,7 @@ void pp_race_distance_update(void)
                 slot = pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1990 /*Model.slot*/);
                 m = 0x8014A250u + (u32)slot * 2056u;
                 m2 = 0x8014A250u + (u32)slot * 2056u;
-                if ((s32)pp_call_i(0x800CF604u, "i", "func_800CF604", 1, pp_ai((u32)(s16)slot)))
+                if ((s32)pp_call_i(0x800CF604u, "i", "race_car_tracked", 1, pp_ai((u32)(s16)slot)))
                     {
                         gc = 0x80152818u + (u32)slot * 952u;
                         if (pp_ld_s8(gc + 239 /*Car.unkEF*/) == 1)
@@ -60,7 +60,7 @@ void pp_race_distance_update(void)
                                         best = dist;
                                         pp_st_s32(_fp + 8, pp_ld_s32(_fp + 0));
                                     }
-                                pp_call_v(0x800B9F60u, "iiii", "func_800B9F60", 4, pp_ai((u32)-1), pp_ai((u32)pp_ld_s32(_fp + 0)), pp_ai(0), pp_ai(_fp + 0));
+                                pp_call_v(0x800B9F60u, "iiii", "race_road_next", 4, pp_ai((u32)-1), pp_ai((u32)pp_ld_s32(_fp + 0)), pp_ai(0), pp_ai(_fp + 0));
                             }
                         if (best > 1.0e4f)
                             {
@@ -105,7 +105,7 @@ void pp_race_distance_update(void)
                                                             pp_st_s32(_fp + 8, pp_ld_s32(_fp + 0));
                                                             pp_st_s32(_fp + 4, -1);
                                                         }
-                                                    pp_call_v(0x800B9F60u, "iiii", "func_800B9F60", 4, pp_ai((u32)-1), pp_ai((u32)pp_ld_s32(_fp + 0)), pp_ai(0), pp_ai(_fp + 0));
+                                                    pp_call_v(0x800B9F60u, "iiii", "race_road_next", 4, pp_ai((u32)-1), pp_ai((u32)pp_ld_s32(_fp + 0)), pp_ai(0), pp_ai(_fp + 0));
                                                 }
                                         }
                             }
@@ -205,7 +205,7 @@ void pp_race_distance_update(void)
                             }
                         if (pp_ld_s32(_fp + 4) >= 0)
                             {
-                                (s32)pp_call_i(0x800D3430u, "iiiii", "func_800D3430", 5, pp_ai((u32)pp_ld_s32(_fp + 4)), pp_ai((u32)pp_ld_s32(_fp + 8)), pp_ai(_fp + 4), pp_ai(_fp + 8), pp_ai(0));
+                                (s32)pp_call_i(0x800D3430u, "iiiii", "race_branch_remap", 5, pp_ai((u32)pp_ld_s32(_fp + 4)), pp_ai((u32)pp_ld_s32(_fp + 8)), pp_ai(_fp + 4), pp_ai(_fp + 8), pp_ai(0));
                             }
                         if (pp_ld_s32(_fp + 8) < pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(m + 2018 /*Model.unk7E2*/) * 80u + 46 /*Track.unk2E*/))
                             {
@@ -230,12 +230,12 @@ void pp_race_distance_update(void)
                             }
                         else
                             {
-                                pp_call_v(0x800B9F60u, "iiii", "func_800B9F60", 4, pp_ai((u32)-1), pp_ai((u32)pp_ld_s32(_fp + 8)), pp_ai(0), pp_ai(_fp + 12));
+                                pp_call_v(0x800B9F60u, "iiii", "race_road_next", 4, pp_ai((u32)-1), pp_ai((u32)pp_ld_s32(_fp + 8)), pp_ai(0), pp_ai(_fp + 12));
                                 pp_st_f32(_fp + 24 + 0 * 4u, (f32)(pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*PathGraph.points*/) + (u32)pp_ld_s32(_fp + 12) * 6u + 0 /*PathPoint.pos*/ + 0 * 2u) - pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*PathGraph.points*/) + (u32)pp_ld_s32(_fp + 8) * 6u + 0 /*PathPoint.pos*/ + 0 * 2u)));
                                 pp_st_f32(_fp + 24 + 1 * 4u, (f32)(pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*PathGraph.points*/) + (u32)pp_ld_s32(_fp + 12) * 6u + 0 /*PathPoint.pos*/ + 1 * 2u) - pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*PathGraph.points*/) + (u32)pp_ld_s32(_fp + 8) * 6u + 0 /*PathPoint.pos*/ + 1 * 2u)));
                                 pp_st_f32(_fp + 24 + 2 * 4u, (f32)(pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*PathGraph.points*/) + (u32)pp_ld_s32(_fp + 12) * 6u + 0 /*PathPoint.pos*/ + 2 * 2u) - pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*PathGraph.points*/) + (u32)pp_ld_s32(_fp + 8) * 6u + 0 /*PathPoint.pos*/ + 2 * 2u)));
                                 pp_st_f32(_fp + 24 + 1 * 4u, 0.0f);
-                                pp_call_f(0x80098A54u, "i", "func_80098A54", 1, pp_ai(_fp + 24));
+                                pp_call_f(0x80098A54u, "i", "vec3_normalize_safe", 1, pp_ai(_fp + 24));
                                 pp_st_f32(_fp + 36 + 0 * 4u, pp_ld_f32(m + 556 /*Model.pos*/ + 0 * 4u) - (f32)(s32)pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*PathGraph.points*/) + (u32)pp_ld_s32(_fp + 8) * 6u + 0 /*PathPoint.pos*/ + 0 * 2u));
                                 pp_st_f32(_fp + 36 + 1 * 4u, pp_ld_f32(m + 556 /*Model.pos*/ + 1 * 4u) - (f32)(s32)pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*PathGraph.points*/) + (u32)pp_ld_s32(_fp + 8) * 6u + 0 /*PathPoint.pos*/ + 1 * 2u));
                                 pp_st_f32(_fp + 36 + 2 * 4u, pp_ld_f32(m + 556 /*Model.pos*/ + 2 * 4u) - (f32)(s32)pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*PathGraph.points*/) + (u32)pp_ld_s32(_fp + 8) * 6u + 0 /*PathPoint.pos*/ + 2 * 2u));
@@ -265,7 +265,7 @@ void pp_race_distance_update(void)
                                         pp_st_f32(gc + 256 /*Car.unk100*/, pp_ld_f32(gc + 256 /*Car.unk100*/) + pp_ld_f32(0x80151CE8u + (u32)pp_ld_s32(_fp + 0) * 80u + 88 /*TrackLen.unk58*/));
                                     }
                             }
-                        ({ u32 _t8 = gc + 256 /*Car.unk100*/; pp_st_f32(_t8, pp_ld_f32(_t8) + pp_call_f(0x800BA00Cu, "ii", "audio_channel_alloc", 2, pp_ai((u32)(s32)pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(m + 2018 /*Model.unk7E2*/) * 80u + 46 /*Track.unk2E*/)), pp_ai((u32)pp_ld_s32(_fp + 8)))); });
+                        ({ u32 _t8 = gc + 256 /*Car.unk100*/; pp_st_f32(_t8, pp_ld_f32(_t8) + pp_call_f(0x800BA00Cu, "ii", "race_road_length", 2, pp_ai((u32)(s32)pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(m + 2018 /*Model.unk7E2*/) * 80u + 46 /*Track.unk2E*/)), pp_ai((u32)pp_ld_s32(_fp + 8)))); });
                         pp_st_f32(gc + 256 /*Car.unk100*/, pp_ld_f32(gc + 256 /*Car.unk100*/) + best);
                     }
             }

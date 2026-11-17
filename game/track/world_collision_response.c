@@ -19,7 +19,7 @@ void pp_world_collision_response(void)
         pp_st_u32(0x80156BCCu, pp_ld_u32(0x80149438u));
         record = 0x80156BE0u + (u32)pp_ld_s8(0x8015F72Du) * 128u;
         pp_call_v(0x800ED804u, "i", "world_velocity_integrate", 1, pp_ai(1));
-        display = pp_call_i(0x800A48C8u, "", "audio_start", 0);
+        display = pp_call_i(0x800A48C8u, "", "ui_dl_end", 0);
         command = ({ u32 _t1 = 0x801497C8u; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
         pp_st_u32(command + 0 /*Gfx.words*/ + 4 /*.w1*/, display);
         pp_st_u32(command + 0 /*Gfx.words*/ + 0 /*.w0*/, 3724541952u);
@@ -52,10 +52,10 @@ void pp_world_collision_response(void)
         pp_st_u32(record + 80 /*TaskRecord128.msgq*/, 0x8002ECF8u);
         pp_st_u32(record + 84 /*TaskRecord128.message*/, record + 92 /*TaskRecord128.event*/);
         pp_st_u32(record + 12 /*TaskRecord128.framebuffer*/, pp_ld_u32(record + 124 /*TaskRecord128.next_framebuffer*/));
-        pp_call_v(0x8000BD90u, "i", "osPfsChecker_full", 1, pp_ai(0x8002E998u));
+        pp_call_v(0x8000BD90u, "i", "osStopThread", 1, pp_ai(0x8002E998u));
         pp_st_s16(0x8002EB70u, (s16)(pp_ld_s16(0x8002EB70u) + 1));
         pp_call_v(0x80007080u, "i", "osStartThread", 1, pp_ai(0x8002E998u));
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x8002E960u), pp_ai(record), pp_ai(1));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x8002E960u), pp_ai(record), pp_ai(1));
         pp_st_u32(0x8002EB98u, pp_ld_u32(0x8002E8E8u + 636 * 1u));
     }
 }

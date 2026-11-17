@@ -2,67 +2,67 @@
 # the C port itself is unchanged). Source: the register-parameter notes in
 # each function's decomp header. NAME args=<one location per C parameter>
 speed_set args=f20,f22,s1,s2
-PrevMaxPath args=s0,k:0,a2,s1,k:0,s2,s3,s4
-vector_diff_process args=t0,a2,a3,a1
-audio_reverb_update args=a1,a2
-func_800CCCCC args=s5
-save_validate args=s6,s3,s4,s5
-func_800AF8C0 args=s0,t1,s4,s5
-audio_helper args=a2,a0,t0,t1
-func_800AD650 args=a1,a0
-func_800C9590 args=f12,f14,a0
-model_bounds_calc args=s0,a3
-car_cg_height_set args=s0
-camera_fov_control args=s0
+game_load_overlay args=s0,k:0,a2,s1,k:0,s2,s3,s4
+trk_seg_local args=t0,a2,a3,a1
+heap_free args=a1,a2
+profile_init args=s5
+skid_segment_update args=s6,s3,s4,s5
+skid_quad_init args=s0,t1,s4,s5
+heap_block_alloc args=a2,a0,t0,t1
+trk_poly_mat args=a1,a0
+pad_stick_scale args=f12,f14,a0
+visual_show_set args=s0,a3
+flush_pending args=s0
+obj_sound_start_b args=s0
 engine_torque_calc args=s1
-func_8009C3F8 args=f16,a0
-matrix_scale_apply args=t0,s0,a3
+asin_acos_kernel args=f16,a0
+visual_part_show_set args=t0,s0,a3
 physics_velocity_integrate_a args=s1,a1,s2,f20,f22,f24,a0
-func_800B6748 args=a0,a1,a2,a3,t0,t1,t2
-func_800F92C8 args=f12,f14,f16,f18,f20
-func_800B9B64 args=t1,t2,a0,a3,t0
-func_800C220C args=s1
-func_800C2430 args=t1
-func_800C26C4 args=t1
-func_800C2944 args=t1
+text_style_defaults args=a0,a1,a2,a3,t0,t1,t2
+map_range_clamped args=f12,f14,f16,f18,f20
+road_graph_nearest args=t1,t2,a0,a3,t0
+stunt_detect_endo args=s1
+stunt_detect_flip args=t1
+stunt_detect_spin args=t1
+stunt_detect_roll args=t1
 func_800B08FC args=t0,t3
-func_800B0A88 args=s1,s2
-func_800E7B44 args=t2,a1,a0
-draw_number args=s1,s2
-func_800C3AD0 args=s4,s2,s6,s0,fp,s5,s7,f20
-func_800C36A0 args=s1,s2
-entity_transform_calc args=a0,f22,f24,f26,f28
-car_collision_update args=t2,t1,a3
+car_trail_slot_init args=s1,s2
+heap_init args=t2,a1,a0
+profile_records_rebuild args=s1,s2
+trk_poly_test args=s4,s2,s6,s0,fp,s5,s7,f20
+phys_contact_apply args=s1,s2
+snd_params_set args=a0,f22,f24,f26,f28
+gen_codes args=t2,t1,a3
 render_display_list args=s4,s1,s0,s3,s5
-func_800E92C8 args=s0,f22,f24,s4
-slot_state_setup args=s2
-func_800F1210 args=s2
-func_8009F058 args=a0,a3
-func_800D6160 args=t0
+update_rear_camera args=s0,f22,f24,s4
+text_font_set args=s2
+results_screen_mode_set args=s2
+render_view args=a0,a3
+music_start_selected args=t0
 # gatefix 2026-11-08: found by a live-in scan of the retail code (registers read
 # before written, linear from entry) against the C signature's o32 registers.
 func_800DCCE0 args=a1,a2
-func_800A9710 args=t4,a0,t0
+scan_tree args=t4,a0,t0
 sound_update_channel args=t0
 audio_pitch_adjust args=s0
-camera_aspect_ratio args=s0
-camera_build_view_matrix args=a0,s3
+obj_sound_start_a args=s0
+anim_path_reset args=a0,s3
 # integrate 2026-11-09 (docs/073 sec. 3): score / stunt helpers of race_stunt_frame
 # 0x800C2BE0 (race_stunt_frame group), already in test/capture_maps.txt for
 # captures; here so the ROM fallback places them when a port calls them.
-func_800C1B60 args=t1,a0,a1
-func_800C2004 args=s1
-# batch 15 lane F (docs/108): func_800CBF2C (menu item activate) reads its handle / back / select flags from
+stunt_award args=t1,a0,a1
+stunt_detect_wheelie args=s1
+# batch 15 lane F (docs/108): ghost_slot_bind (menu item activate) reads its handle / back / select flags from
 # s1 / s0 / s3 (callers 0x800CC194, 0x800CC824, 0x800F6F10 set them before the jal); menu_item_value_get's port calls it.
-func_800CBF2C args=s1,s0,s3
-# batch 15 lane F (docs/108): draw_speedometer 0x800C7818 (menu item draw) takes the handle in fp and its flag in
-# the caller's sp+4 (0x800CCF8C / 0x800CCFA0 in func_800CCEFC set fp and sw 4(sp) before the jal).
-draw_speedometer args=fp,sp+4
-# batch 15 lane F (docs/108): menu_back 0x800CBE08 takes its handle in s1 (tools/port2/ui/argmaps.txt has it for the
-# captures; here so the ROM fallback places it when func_800CBF2C's port calls it).
-menu_back args=s1
-func_800C7EC8 args=s0
-draw_ui_element args=t0,t1,t2
+ghost_slot_bind args=s1,s0,s3
+# batch 15 lane F (docs/108): pak_note_check_repair 0x800C7818 (menu item draw) takes the handle in fp and its flag in
+# the caller's sp+4 (0x800CCF8C / 0x800CCFA0 in profile_load set fp and sw 4(sp) before the jal).
+pak_note_check_repair args=fp,sp+4
+# batch 15 lane F (docs/108): ghost_load_inflate 0x800CBE08 takes its handle in s1 (tools/port2/ui/argmaps.txt has it for the
+# captures; here so the ROM fallback places it when ghost_slot_bind's port calls it).
+ghost_load_inflate args=s1
+pak_ghost_entry_add args=s0
+pak_block_verify args=t0,t1,t2
 # batch 15 drafts (docs/104): ovl1 front-end helpers with implicit interfaces (ROM call sites: every jal sets them in
 # the delay slot / just before; checked on the circuit / RECORDS / pak captures). fe_cir_str_* (buffer[, player]):
 func_8039B908 args=s0,s1
@@ -76,6 +76,6 @@ func_803AC330 args=a0,f12
 # final pass lane H (docs/117): the pak flush 0x800A1F18 (handle in a2, mode in the caller's sp+4) and its two leaves
 # 0x800A1C6C (a0 handle, a1 length out, t1 offset out, t2 address out) / 0x800A1DD4 (a0 handle, a1 address, a2 length,
 # t3 set): the fe10 hand ports (game/frontend/fe10_ptpak.c) call them through pp_call, the ROM fallback needs the maps
-track_data_decompress args=a2,sp+4
-func_800A1C6C args=a0,a1,t1,t2
-func_800A1DD4 args=a0,a1,a2,t3
+pak_note_flush args=a2,sp+4
+pak_dirty_next args=a0,a1,t1,t2
+pak_dirty_mark args=a0,a1,a2,t3

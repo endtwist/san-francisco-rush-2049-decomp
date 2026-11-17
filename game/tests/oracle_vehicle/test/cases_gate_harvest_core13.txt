@@ -1,14 +1,14 @@
 # func_8010D680: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
 entry func_8010D680 ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.regs patch=h:8014A108:0  # core13 killgen read: kills ' < ' -> ' <= ' line 76, ' + ' -> ' - ' line 41
 entry func_8010D680 ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.regs patch=h:8014D810:165  # core13 killgen read: kills ' + ' -> ' - ' line 41
-# checkpoint_hit: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
-capture checkpoint_hit ${M64CTL}/full_a.bin 800F733C 1 0 patch=w:801174B4:2  # core13 killgen equal: kills ' != ' -> ' == ' line 31, ' + ' -> ' - ' line 36
-entry checkpoint_hit ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/checkpoint_hit_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/checkpoint_hit_0.regs patch=h:80141000:60  # core13 killgen read2: kills ' != ' -> ' == ' line 31, ' + ' -> ' - ' line 36
-entry checkpoint_hit ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.regs patch=h:80146A5E:8000,h:80141020:D0  # core13 killgen pair: kills ' + ' -> ' - ' line 19
-entry checkpoint_hit ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.regs patch=h:80151AD0:4  # core13 killgen read2: kills ' + ' -> ' - ' line 19
-# wheel_setup_initial: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
-capture wheel_setup_initial ${M64CTL}/rdram_carselect.bin 800CA300 1 0 regs=a0:0  # core13 killgen arg: kills ' + ' -> ' - ' line 20, ' + 12 /*.h*/)' -> ' + 16 /*.h*/)' line 20
-capture wheel_setup_initial ${M64CTL}/rdram_carselect_ds.bin 800CA300 1 0 regs=a0:0  # core13 killgen arg: kills ' + ' -> ' - ' line 20, ' + 12 /*.h*/)' -> ' + 16 /*.h*/)' line 20
+# hud_elapsed_bg_anim: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
+capture hud_elapsed_bg_anim ${M64CTL}/full_a.bin 800F733C 1 0 patch=w:801174B4:2  # core13 killgen equal: kills ' != ' -> ' == ' line 31, ' + ' -> ' - ' line 36
+entry hud_elapsed_bg_anim ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/checkpoint_hit_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/checkpoint_hit_0.regs patch=h:80141000:60  # core13 killgen read2: kills ' != ' -> ' == ' line 31, ' + ' -> ' - ' line 36
+entry hud_elapsed_bg_anim ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.regs patch=h:80146A5E:8000,h:80141020:D0  # core13 killgen pair: kills ' + ' -> ' - ' line 19
+entry hud_elapsed_bg_anim ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.regs patch=h:80151AD0:4  # core13 killgen read2: kills ' + ' -> ' - ' line 19
+# res_release_by_owner: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
+capture res_release_by_owner ${M64CTL}/rdram_carselect.bin 800CA300 1 0 regs=a0:0  # core13 killgen arg: kills ' + ' -> ' - ' line 20, ' + 12 /*.h*/)' -> ' + 16 /*.h*/)' line 20
+capture res_release_by_owner ${M64CTL}/rdram_carselect_ds.bin 800CA300 1 0 regs=a0:0  # core13 killgen arg: kills ' + ' -> ' - ' line 20, ' + 12 /*.h*/)' -> ' + 16 /*.h*/)' line 20
 # race_finish: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
 entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.regs patch=b:80149B49:66,b:8014AA2F:80  # core13 killgen pair: kills ' + ' -> ' - ' line 48
 entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.regs patch=w:80156E34:1  # core13 killgen equal: kills ' + ' -> ' - ' line 48

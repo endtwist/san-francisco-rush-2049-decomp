@@ -7,12 +7,12 @@
  * Hand fixes go in game/audio/audio_loop_control.c (see docs/058). */
 #include "pp_rt.h"
 
-static u32 pp_func_80095F8C(u32 arg0);
-static u32 pp_func_80095EF4(u32 heap, u32 addr, s32 tag);
+static u32 pp_heap_find(u32 arg0);
+static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
 void pp_audio_loop_control(u32 address, s32 decrement);
 
-static /* func_80095F8C @ 0x80095F8C: mechanically ported by port.py */
-u32 pp_func_80095F8C(u32 arg0)
+static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+u32 pp_heap_find(u32 arg0)
 {
     {
         s32 var_v0;
@@ -35,8 +35,8 @@ u32 pp_func_80095F8C(u32 arg0)
     }
 }
 
-static /* func_80095EF4 @ 0x80095EF4: mechanically ported by port.py */
-u32 pp_func_80095EF4(u32 heap, u32 addr, s32 tag)
+static /* heap_block_find @ 0x80095EF4: mechanically ported by port.py */
+u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
 {
     {
         u32 p;
@@ -75,11 +75,11 @@ void pp_audio_loop_control(u32 address, s32 decrement)
         u32 block;
         s32 count;
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        owner = pp_func_80095F8C(address);
-        block = pp_func_80095EF4(owner, address, 0);
+        owner = pp_heap_find(address);
+        block = pp_heap_block_find(owner, address, 0);
         if (pp_ld_u32(block + 16 * 1u) != 0)
             {
-                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
                 return;
             }
         if (decrement)
@@ -94,7 +94,7 @@ void pp_audio_loop_control(u32 address, s32 decrement)
                 if (count < 255)
                     pp_st_u8(block + 22 * 1u, (u8)(count + 1));
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
     }
 }
 

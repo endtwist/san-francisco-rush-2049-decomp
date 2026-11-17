@@ -7,11 +7,11 @@
  */
 #include "pp_rt.h"
 
-static u32 pp_func_80017644(u32 identifier);
+static u32 pp_seqGetPrivateId(u32 identifier);
 u16 pp_func_80018B8C(u32 identifier);
 
-static /* func_80017644 @ 0x80017644: mechanically ported by port.py */
-u32 pp_func_80017644(u32 identifier)
+static /* seqGetPrivateId @ 0x80017644: mechanically ported by port.py */
+u32 pp_seqGetPrivateId(u32 identifier)
 {
     {
         s32 i;
@@ -33,7 +33,7 @@ u16 pp_func_80018B8C(u32 identifier)
         u32 index;
         if (pp_ld_u8(0x8002C630u))
             {
-                index = pp_func_80017644(identifier);
+                index = pp_seqGetPrivateId(identifier);
                 if (index != 4294967295u && (index & 2147483648u) == 0)
                     return pp_ld_u16(0x80043EB8u + index * 4088u + 4038 /*SequenceContext.valueFC6*/);
             }

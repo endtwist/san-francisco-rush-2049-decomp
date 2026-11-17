@@ -48,7 +48,7 @@ void race_frame_human_visibility(void)
                 pp_st_u32(sp + 0x10, 0);
                 pp_st_f32(sp + 0x8C, pp_ld_f32(pj + 8));
                 pp_st_f32(sp + 0x94, pp_ld_f32(pj + 0x10));
-                if (pp_call_i(0x800ADD58u, "iiifii", "input_deadzone_apply", 6, pp_ai(sp + 0x98), pp_ai(sp + 0x8C),
+                if (pp_call_i(0x800ADD58u, "iiifii", "world_raycast", 6, pp_ai(sp + 0x98), pp_ai(sp + 0x8C),
                               pp_ai(sp + 0x68), pp_af(0.5f), pp_ai(0), pp_ai(0xFFFFu)) != 0) {
                     pp_st_u8(LOS + 4u * (u32)i + (u32)j, 1);
                     pp_st_u8(LOS + 4u * (u32)j + (u32)i, 1);

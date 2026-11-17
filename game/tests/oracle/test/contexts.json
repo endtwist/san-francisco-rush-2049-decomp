@@ -194,7 +194,7 @@
   ]
  ],
  "contexts": {
-  "AdjustSteer": [
+  "pak_note_image_free": [
    0,
    0
   ],
@@ -202,11 +202,11 @@
    8,
    8
   ],
-  "InitMaxPath": [
+  "overlay_b_load": [
    0,
    0
   ],
-  "Input_ApplyPadConfig": [
+  "UpdateBlit": [
    8,
    8
   ],
@@ -214,7 +214,7 @@
    0,
    0
   ],
-  "Input_ProcessGameplayPad": [
+  "ui_frame_draw": [
    0,
    6
   ],
@@ -234,11 +234,11 @@
    0,
    0
   ],
-  "MP_TargetSteerPos": [
+  "snd_voice_start": [
    0,
    0
   ],
-  "NextMaxPath": [
+  "heap_alloc_at": [
    0,
    0
   ],
@@ -246,7 +246,7 @@
    0,
    0
   ],
-  "PrevMaxPath": [
+  "game_load_overlay": [
    8,
    8
   ],
@@ -254,7 +254,7 @@
    0,
    0
   ],
-  "ambient_sound_set": [
+  "ui_box_create": [
    8,
    8
   ],
@@ -266,11 +266,11 @@
    0,
    0
   ],
-  "audio_buffer_sync": [
+  "heap_block_size": [
    0,
    0
   ],
-  "audio_channel_alloc": [
+  "race_road_length": [
    8,
    8
   ],
@@ -282,7 +282,7 @@
    0,
    0
   ],
-  "audio_dma_sync": [
+  "heap_alloc": [
    8,
    8
   ],
@@ -294,7 +294,7 @@
    8,
    8
   ],
-  "audio_effect_process": [
+  "heap_free_locked": [
    0,
    0
   ],
@@ -302,7 +302,7 @@
    0,
    0
   ],
-  "audio_helper": [
+  "heap_block_alloc": [
    8,
    8
   ],
@@ -322,19 +322,19 @@
    0,
    0
   ],
-  "audio_queue_process": [
+  "pak_thread_main": [
    0,
    0
   ],
-  "audio_reverb_update": [
+  "heap_free": [
    8,
    8
   ],
-  "audio_start": [
+  "ui_dl_end": [
    0,
    0
   ],
-  "audio_task_complete": [
+  "heap_alloc_clear": [
    0,
    0
   ],
@@ -354,11 +354,11 @@
    8,
    8
   ],
-  "audio_volume_pan": [
+  "ghost_entries_drop": [
    0,
    0
   ],
-  "battle_mode_setup": [
+  "game_reckon_all": [
    8,
    8
   ],
@@ -366,7 +366,7 @@
    0,
    0
   ],
-  "camera_aspect_ratio": [
+  "obj_sound_start_a": [
    0,
    0
   ],
@@ -374,7 +374,7 @@
    8,
    8
   ],
-  "camera_build_view_matrix": [
+  "anim_path_reset": [
    0,
    0
   ],
@@ -382,7 +382,7 @@
    0,
    0
   ],
-  "camera_clip_planes": [
+  "voice_position_set": [
    4,
    8
   ],
@@ -398,7 +398,7 @@
    8,
    8
   ],
-  "camera_first_person": [
+  "movcoll_rotate": [
    0,
    0
   ],
@@ -406,7 +406,7 @@
    8,
    8
   ],
-  "camera_fov_control": [
+  "obj_sound_start_b": [
    2,
    8
   ],
@@ -434,11 +434,11 @@
    1,
    2
   ],
-  "camera_shake_update": [
+  "font_char_width": [
    8,
    8
   ],
-  "camera_smooth_follow": [
+  "tex_dl_scroll": [
    8,
    8
   ],
@@ -446,7 +446,7 @@
    0,
    0
   ],
-  "camera_target_track": [
+  "voice_play_3d": [
    2,
    2
   ],
@@ -454,11 +454,11 @@
    2,
    6
   ],
-  "camera_update_a": [
+  "tree_walk": [
    8,
    8
   ],
-  "camera_update_b": [
+  "tree_insert": [
    8,
    8
   ],
@@ -474,35 +474,35 @@
    8,
    8
   ],
-  "car_angular_velocity_clamp": [
+  "deflate_mem": [
    0,
    0
   ],
-  "car_cg_height_set": [
+  "flush_pending": [
    8,
    8
   ],
-  "car_collision_init": [
+  "_tr_stored_block": [
    8,
    8
   ],
-  "car_collision_update": [
+  "gen_codes": [
    8,
    8
   ],
-  "car_crash_detect": [
+  "build_tree": [
    0,
    0
   ],
-  "car_crash_response": [
+  "_tr_flush_block": [
    8,
    8
   ],
-  "car_damage_visual": [
+  "heap_compact": [
    2,
    8
   ],
-  "car_gear_shift": [
+  "scene_find_by_name": [
    2,
    0
   ],
@@ -510,23 +510,23 @@
    8,
    0
   ],
-  "car_mass_set": [
+  "scene_node_reparent": [
    0,
    0
   ],
-  "car_reset_position": [
+  "fill_window": [
    8,
    8
   ],
-  "car_select_handler": [
+  "crash_wreck_timer": [
    8,
    8
   ],
-  "car_spawn_at_checkpoint": [
+  "deflate_slow": [
    8,
    8
   ],
-  "car_stats_display": [
+  "event_post": [
    0,
    0
   ],
@@ -534,11 +534,11 @@
    0,
    0
   ],
-  "check_mpath_save": [
+  "rumble_init_all": [
    8,
    6
   ],
-  "client_sync": [
+  "snd_volume_set": [
    8,
    0
   ],
@@ -546,7 +546,7 @@
    0,
    0
   ],
-  "collision_sound_play": [
+  "InitBlit": [
    8,
    8
   ],
@@ -558,7 +558,7 @@
    0,
    0
   ],
-  "cpak_init": [
+  "car_skids_update": [
    8,
    8
   ],
@@ -566,19 +566,19 @@
    8,
    8
   ],
-  "crowd_cheer_play": [
+  "ui_box_move": [
    8,
    8
   ],
-  "difficulty_select": [
+  "path_dist_to_section": [
    0,
    0
   ],
-  "dispatch_handler": [
+  "text_color_set": [
    8,
    8
   ],
-  "display_list_alloc": [
+  "res_slot_activate": [
    0,
    0
   ],
@@ -590,27 +590,27 @@
    0,
    0
   ],
-  "dma_wait_complete": [
+  "audio_thread_main": [
    0,
    0
   ],
-  "draw_minimap": [
+  "records_tables_clear": [
    8,
    8
   ],
-  "draw_number": [
+  "profile_records_rebuild": [
    8,
    8
   ],
-  "draw_sprites": [
+  "snd_priority_cmp": [
    8,
    8
   ],
-  "draw_text": [
+  "records_merge_player": [
    0,
    0
   ],
-  "effect_cleanup": [
+  "battle_kill_credit": [
    0,
    0
   ],
@@ -650,7 +650,7 @@
    0,
    0
   ],
-  "entity_flags_apply": [
+  "snd_play": [
    8,
    8
   ],
@@ -658,27 +658,27 @@
    0,
    0
   ],
-  "entity_name_copy": [
+  "bsearch": [
    8,
    8
   ],
-  "entity_render_mode": [
+  "res_models_mirror_apply": [
    3,
    2
   ],
-  "entity_spawn_callback": [
+  "scene_node_free": [
    8,
    8
   ],
-  "entity_state_check": [
+  "voice_is_active": [
    8,
    8
   ],
-  "entity_transform_apply": [
+  "effect_node_free": [
    8,
    8
   ],
-  "entity_transform_calc": [
+  "snd_params_set": [
    8,
    8
   ],
@@ -690,55 +690,55 @@
    8,
    8
   ],
-  "exhaust_smoke_effect": [
+  "view_projection_set": [
    8,
    8
   ],
-  "fcvt_wrapper": [
+  "text_sprintf": [
    8,
    8
   ],
-  "format_string_parse": [
+  "pak_block_checksum": [
    8,
    8
   ],
-  "func_80086A50": [
+  "ui_draw_mode_set": [
    8,
    8
   ],
-  "func_8008705C": [
+  "ui_draw_flags_clear": [
    0,
    0
   ],
-  "func_80087804": [
+  "tex_dim_log2": [
    7,
    7
   ],
-  "func_800878E0": [
+  "ui_draw_flags_set": [
    0,
    0
   ],
-  "func_8008A148": [
+  "ui_palette_set": [
    0,
    0
   ],
-  "func_8008A38C": [
+  "ui_fade_apply": [
    0,
    0
   ],
-  "func_8008A3E4": [
+  "ui_clip_rect_set": [
    0,
    0
   ],
-  "func_8008A46C": [
+  "ui_fill_rect": [
    0,
    0
   ],
-  "func_8008A644": [
+  "ui_prim_depth_set": [
    0,
    0
   ],
-  "func_8008A6A4": [
+  "pak_is_disabled": [
    0,
    0
   ],
@@ -746,7 +746,7 @@
    0,
    0
   ],
-  "func_8008A704": [
+  "pak_lock": [
    8,
    8
   ],
@@ -754,11 +754,11 @@
    0,
    0
   ],
-  "func_8008ABE4": [
+  "dma_list_next": [
    0,
    0
   ],
-  "func_8008AD04": [
+  "strcmp": [
    8,
    8
   ],
@@ -778,7 +778,7 @@
    0,
    0
   ],
-  "func_8008B000": [
+  "model_part_set": [
    0,
    0
   ],
@@ -786,19 +786,19 @@
    0,
    0
   ],
-  "func_8008B2E4": [
+  "rand_float_max": [
    8,
    0
   ],
-  "func_8008B32C": [
+  "mat3_scale": [
    8,
    8
   ],
-  "func_8008B3A0": [
+  "scene_node_matrix_get": [
    8,
    0
   ],
-  "func_8008B3C8": [
+  "vec3_length": [
    8,
    8
   ],
@@ -806,7 +806,7 @@
    0,
    0
   ],
-  "func_8008B424": [
+  "vec3_inv_len": [
    8,
    8
   ],
@@ -814,11 +814,11 @@
    0,
    0
   ],
-  "func_8008BEA4": [
+  "car_light_tex_select": [
    8,
    8
   ],
-  "func_8008C074": [
+  "poly_record_set": [
    8,
    8
   ],
@@ -826,19 +826,19 @@
    8,
    0
   ],
-  "func_8008C5E0": [
+  "atanf_poly": [
    8,
    8
   ],
-  "func_8008C680": [
+  "atanf_pos": [
    8,
    8
   ],
-  "func_8008C720": [
+  "atanf": [
    8,
    8
   ],
-  "func_8008C768": [
+  "atan2f": [
    8,
    8
   ],
@@ -858,19 +858,19 @@
    0,
    0
   ],
-  "func_8008D0C0": [
+  "poly_record_free": [
    8,
    8
   ],
-  "func_8008D6FC": [
+  "scene_node_pose_set": [
    8,
    8
   ],
-  "func_8008D870": [
+  "scene_node_tex_set": [
    8,
    8
   ],
-  "func_8008E06C": [
+  "scene_node_color_set": [
    8,
    1
   ],
@@ -878,23 +878,23 @@
    0,
    0
   ],
-  "func_8008E0B8": [
+  "vec3_normalize": [
    8,
    8
   ],
-  "func_8008E144": [
+  "scene_node_last_sibling": [
    8,
    8
   ],
-  "func_8008E26C": [
+  "scene_node_create": [
    8,
    8
   ],
-  "func_8008E3C0": [
+  "obj_pool_alloc": [
    8,
    8
   ],
-  "func_8008E408": [
+  "car_wheel_fx_spawn": [
    0,
    0
   ],
@@ -902,27 +902,27 @@
    0,
    0
   ],
-  "func_8008FFD0": [
+  "scene_node_find_prev": [
    8,
    8
   ],
-  "func_8009002C": [
+  "scene_node_find_parent": [
    8,
    8
   ],
-  "func_80090284": [
+  "effect_node_alloc": [
    8,
    8
   ],
-  "func_80090770": [
+  "scene_node_id_set": [
    2,
    0
   ],
-  "func_80090E9C": [
+  "mat3_rotate_y": [
    8,
    8
   ],
-  "func_80090F44": [
+  "mat3_rotate_x": [
    8,
    8
   ],
@@ -934,11 +934,11 @@
    0,
    0
   ],
-  "func_80091B00": [
+  "snd_cmd_alloc": [
    8,
    8
   ],
-  "func_80091BA8": [
+  "snd_handle_lookup": [
    8,
    8
   ],
@@ -946,19 +946,19 @@
    0,
    0
   ],
-  "func_80091FBC": [
+  "list_insert_before": [
    8,
    8
   ],
-  "func_8009211C": [
+  "list_remove": [
    8,
    8
   ],
-  "func_80092278": [
+  "snd_node_alloc": [
    8,
    8
   ],
-  "func_80092484": [
+  "car_vis_flag_clear": [
    6,
    8
   ],
@@ -978,11 +978,11 @@
    8,
    8
   ],
-  "func_80092DCC": [
+  "strncpy": [
    8,
    8
   ],
-  "func_80092FE0": [
+  "car_parts_color_set": [
    8,
    8
   ],
@@ -990,11 +990,11 @@
    0,
    0
   ],
-  "func_800947F0": [
+  "text_pulse_update": [
    8,
    8
   ],
-  "func_800949D4": [
+  "ghost_ref_replace": [
    0,
    0
   ],
@@ -1006,11 +1006,11 @@
    0,
    0
   ],
-  "func_80094FC4": [
+  "pak_state_byte6_get": [
    1,
    1
   ],
-  "func_800950AC": [
+  "strncmp": [
    8,
    8
   ],
@@ -1034,7 +1034,7 @@
    0,
    0
   ],
-  "func_800956BC": [
+  "voice_req_find": [
    8,
    8
   ],
@@ -1042,7 +1042,7 @@
    0,
    0
   ],
-  "func_800958B8": [
+  "voices_stop_all": [
    0,
    0
   ],
@@ -1066,15 +1066,15 @@
    0,
    0
   ],
-  "func_80095EC0": [
+  "heap_poison": [
    8,
    8
   ],
-  "func_80095EF4": [
+  "heap_block_find": [
    8,
    8
   ],
-  "func_80095F8C": [
+  "heap_find": [
    8,
    8
   ],
@@ -1082,11 +1082,11 @@
    0,
    0
   ],
-  "func_80096238": [
+  "music_stop": [
    3,
    8
   ],
-  "func_80096288": [
+  "res_debug_hook": [
    8,
    8
   ],
@@ -1094,15 +1094,15 @@
    0,
    0
   ],
-  "func_80096B00": [
+  "res_chunk_find": [
    0,
    0
   ],
-  "func_80096BBC": [
+  "res_chunks_rebase": [
    0,
    0
   ],
-  "func_80096C28": [
+  "res_chunks_init": [
    0,
    0
   ],
@@ -1114,7 +1114,7 @@
    0,
    0
   ],
-  "func_800972C4": [
+  "res_slot_type_init": [
    0,
    0
   ],
@@ -1126,7 +1126,7 @@
    0,
    0
   ],
-  "func_80097694": [
+  "res_slot_find": [
    8,
    8
   ],
@@ -1170,7 +1170,7 @@
    0,
    0
   ],
-  "func_80098710": [
+  "snd_priority_calc": [
    8,
    8
   ],
@@ -1182,7 +1182,7 @@
    0,
    0
   ],
-  "func_80098A54": [
+  "vec3_normalize_safe": [
    8,
    8
   ],
@@ -1190,11 +1190,11 @@
    0,
    0
   ],
-  "func_80099B30": [
+  "tex_tlut_load": [
    7,
    7
   ],
-  "func_8009C3F8": [
+  "asin_acos_kernel": [
    8,
    8
   ],
@@ -1202,31 +1202,31 @@
    0,
    0
   ],
-  "func_8009D45C": [
+  "scene_mtx_instance": [
    7,
    7
   ],
-  "func_8009D708": [
+  "scene_mtx_far": [
    0,
    0
   ],
-  "func_8009D99C": [
+  "scene_mtx_axes": [
    0,
    0
   ],
-  "func_8009E820": [
+  "vec3_mul_mat3": [
    8,
    8
   ],
-  "func_8009E8B4": [
+  "mtx_rot_to_fixed": [
    8,
    8
   ],
-  "func_8009E9D8": [
+  "billboard_yaw_mtx": [
    8,
    8
   ],
-  "func_8009EA68": [
+  "mat3_rotate_z": [
    8,
    8
   ],
@@ -1246,19 +1246,19 @@
    0,
    0
   ],
-  "func_800A150C": [
+  "pak_str_encode": [
    0,
    0
   ],
-  "func_800A1644": [
+  "pak_str_decode": [
    0,
    0
   ],
-  "func_800A1910": [
+  "memcmp": [
    8,
    6
   ],
-  "func_800A1A3C": [
+  "pak_enabled_get": [
    1,
    2
   ],
@@ -1266,7 +1266,7 @@
    0,
    0
   ],
-  "func_800A1E94": [
+  "pak_err_map": [
    0,
    0
   ],
@@ -1282,15 +1282,15 @@
    0,
    0
   ],
-  "func_800A3424": [
+  "pak_file_active_set": [
    0,
    0
   ],
-  "func_800A3508": [
+  "pak_bytes_to_pages": [
    1,
    1
   ],
-  "func_800A3518": [
+  "pak_free_notes_count": [
    1,
    1
   ],
@@ -1298,7 +1298,7 @@
    0,
    0
   ],
-  "func_800A35BC": [
+  "pak_free_pages": [
    1,
    1
   ],
@@ -1306,11 +1306,11 @@
    0,
    0
   ],
-  "func_800A35F8": [
+  "pak_state_byte5_get": [
    1,
    1
   ],
-  "func_800A361C": [
+  "pak_present_get": [
    0,
    0
   ],
@@ -1322,7 +1322,7 @@
    0,
    0
   ],
-  "func_800A43FC": [
+  "pak_insert_poll": [
    0,
    6
   ],
@@ -1338,7 +1338,7 @@
    0,
    0
   ],
-  "func_800A464C": [
+  "strstr": [
    4,
    4
   ],
@@ -1346,15 +1346,15 @@
    0,
    0
   ],
-  "func_800A473C": [
+  "strcpy": [
    8,
    8
   ],
-  "func_800A4770": [
+  "strcat": [
    0,
    0
   ],
-  "func_800A47C0": [
+  "memmove": [
    2,
    4
   ],
@@ -1370,7 +1370,7 @@
    0,
    0
   ],
-  "func_800A4CB8": [
+  "voices_init": [
    0,
    0
   ],
@@ -1378,7 +1378,7 @@
    0,
    0
   ],
-  "func_800A4E58": [
+  "lang_text_parse": [
    0,
    0
   ],
@@ -1386,11 +1386,11 @@
    0,
    0
   ],
-  "func_800A510C": [
+  "lang_update": [
    0,
    0
   ],
-  "func_800A5158": [
+  "lang_init": [
    2,
    8
   ],
@@ -1398,7 +1398,7 @@
    0,
    0
   ],
-  "func_800A5488": [
+  "hud_obj_pool_init": [
    8,
    8
   ],
@@ -1418,11 +1418,11 @@
    0,
    0
   ],
-  "func_800A557C": [
+  "tanf": [
    8,
    8
   ],
-  "func_800A5B3C": [
+  "scene_reset": [
    8,
    8
   ],
@@ -1438,7 +1438,7 @@
    0,
    0
   ],
-  "func_800A61B0": [
+  "mat3_mul_vec3": [
    8,
    8
   ],
@@ -1446,7 +1446,7 @@
    0,
    0
   ],
-  "func_800A7428": [
+  "view_fog_get": [
    0,
    0
   ],
@@ -1466,7 +1466,7 @@
    0,
    0
   ],
-  "func_800A78BC": [
+  "prim_alloc": [
    8,
    8
   ],
@@ -1478,31 +1478,31 @@
    0,
    0
   ],
-  "func_800A7BF8": [
+  "scene_parent_find": [
    4,
    4
   ],
-  "func_800A7D6C": [
+  "xform_alloc": [
    8,
    8
   ],
-  "func_800A7E10": [
+  "model_bbox_vertices": [
    0,
    0
   ],
-  "func_800A8174": [
+  "bi_windup": [
    8,
    8
   ],
-  "func_800A81FC": [
+  "init_block": [
    8,
    8
   ],
-  "func_800A8284": [
+  "compress_block": [
    0,
    0
   ],
-  "func_800A8778": [
+  "send_tree": [
    0,
    0
   ],
@@ -1514,19 +1514,19 @@
    0,
    0
   ],
-  "func_800A8F38": [
+  "bi_reverse": [
    8,
    8
   ],
-  "func_800A9054": [
+  "gen_bitlen": [
    0,
    0
   ],
-  "func_800A928C": [
+  "pqdownheap": [
    0,
    0
   ],
-  "func_800A9710": [
+  "scan_tree": [
    0,
    0
   ],
@@ -1534,11 +1534,11 @@
    0,
    0
   ],
-  "func_800AA028": [
+  "_tr_tally": [
    0,
    0
   ],
-  "func_800AA224": [
+  "longest_match": [
    0,
    0
   ],
@@ -1550,11 +1550,11 @@
    0,
    0
   ],
-  "func_800AAB3C": [
+  "_tr_init": [
    8,
    8
   ],
-  "func_800AB18C": [
+  "view_fog_update": [
    8,
    4
   ],
@@ -1562,15 +1562,15 @@
    0,
    0
   ],
-  "func_800AB53C": [
+  "road_box_scene_find": [
    2,
    0
   ],
-  "func_800AB638": [
+  "road_tables_init": [
    0,
    0
   ],
-  "func_800AB750": [
+  "movcoll_body_set": [
    3,
    8
   ],
@@ -1590,27 +1590,27 @@
    8,
    8
   ],
-  "func_800ACBC4": [
+  "trk_lerp3": [
    6,
    8
   ],
-  "func_800ACFF8": [
+  "trk_rot12": [
    0,
    0
   ],
-  "func_800AD090": [
+  "trk_rot01": [
    0,
    0
   ],
-  "func_800AD5D0": [
+  "trk_vidx_decode": [
    8,
    8
   ],
-  "func_800AD650": [
+  "trk_poly_mat": [
    8,
    8
   ],
-  "func_800ADCE0": [
+  "trk_polylist_decode": [
    8,
    8
   ],
@@ -1618,7 +1618,7 @@
    0,
    0
   ],
-  "func_800AED20": [
+  "voice_entity_alloc": [
    2,
    2
   ],
@@ -1626,15 +1626,15 @@
    0,
    0
   ],
-  "func_800AF844": [
+  "segment_midpoint_store": [
    4,
    6
   ],
-  "func_800AF8C0": [
+  "skid_quad_init": [
    8,
    8
   ],
-  "func_800AFA84": [
+  "pool_node_remove": [
    8,
    8
   ],
@@ -1678,7 +1678,7 @@
    8,
    8
   ],
-  "func_800B0A88": [
+  "car_trail_slot_init": [
    8,
    8
   ],
@@ -1690,7 +1690,7 @@
    0,
    0
   ],
-  "func_800B1F30": [
+  "car_slots_draw": [
    0,
    0
   ],
@@ -1698,11 +1698,11 @@
    0,
    0
   ],
-  "func_800B24EC": [
+  "MBOX_FindTexture_Err": [
    8,
    8
   ],
-  "func_800B27E4": [
+  "car_slots_clear": [
    8,
    8
   ],
@@ -1714,11 +1714,11 @@
    0,
    0
   ],
-  "func_800B2BDC": [
+  "obj_task_list_init": [
    0,
    0
   ],
-  "func_800B2CB4": [
+  "movcoll_disable_tag": [
    2,
    4
   ],
@@ -1766,19 +1766,19 @@
    0,
    0
   ],
-  "func_800B4B00": [
+  "profile_track_option_get": [
    0,
    0
   ],
-  "func_800B4DA4": [
+  "profile_options_sync": [
    8,
    8
   ],
-  "func_800B4E68": [
+  "pause_panel_clear": [
    8,
    8
   ],
-  "func_800B5570": [
+  "set_next_game_state": [
    0,
    0
   ],
@@ -1786,11 +1786,11 @@
    0,
    0
   ],
-  "func_800B5898": [
+  "mat3_tilt_x": [
    8,
    8
   ],
-  "func_800B5940": [
+  "mat3_turn_z": [
    8,
    8
   ],
@@ -1806,15 +1806,15 @@
    0,
    0
   ],
-  "func_800B61A8": [
+  "sfx_play": [
    0,
    0
   ],
-  "func_800B669C": [
+  "text_mode_set": [
    0,
    0
   ],
-  "func_800B6748": [
+  "text_style_defaults": [
    8,
    8
   ],
@@ -1822,15 +1822,15 @@
    0,
    0
   ],
-  "func_800B7360": [
+  "set_text_rgba": [
    8,
    8
   ],
-  "func_800B73E4": [
+  "frame_callbacks_init": [
    0,
    0
   ],
-  "func_800B7438": [
+  "frame_callback_add": [
    0,
    0
   ],
@@ -1838,15 +1838,15 @@
    0,
    0
   ],
-  "func_800B78A4": [
+  "unl_bitcount": [
    8,
    8
   ],
-  "func_800B78F0": [
+  "player_coin_count": [
    0,
    0
   ],
-  "func_800B7FF8": [
+  "hud_icons_task": [
    8,
    8
   ],
@@ -1862,7 +1862,7 @@
    2,
    8
   ],
-  "func_800B912C": [
+  "track_data_release": [
    0,
    0
   ],
@@ -1874,19 +1874,19 @@
    0,
    0
   ],
-  "func_800B9338": [
+  "path_section_next": [
    8,
    8
   ],
-  "func_800B98D8": [
+  "road_node_walk_check": [
    8,
    8
   ],
-  "func_800B9B64": [
+  "road_graph_nearest": [
    6,
    8
   ],
-  "func_800B9F60": [
+  "race_road_next": [
    8,
    8
   ],
@@ -1894,11 +1894,11 @@
    0,
    0
   ],
-  "func_800BA2B8": [
+  "gate_route_cross_find": [
    8,
    8
   ],
-  "func_800BA61C": [
+  "gate_road_cross_find": [
    8,
    8
   ],
@@ -1906,27 +1906,27 @@
    0,
    0
   ],
-  "func_800BB02C": [
+  "car_model_slot_init": [
    0,
    0
   ],
-  "func_800BB7F4": [
+  "camera_list_clear": [
    8,
    8
   ],
-  "func_800BC21C": [
+  "persp_divide_clamped": [
    8,
    8
   ],
-  "func_800BD080": [
+  "tex_dl_set_image": [
    4,
    8
   ],
-  "func_800BDA24": [
+  "tex_dl_image_get": [
    8,
    8
   ],
-  "func_800BDD90": [
+  "vec2_normalize": [
    4,
    8
   ],
@@ -1934,23 +1934,23 @@
    0,
    0
   ],
-  "func_800BE4F0": [
+  "text_strcat": [
    8,
    8
   ],
-  "func_800BE6A4": [
+  "text_strcpy": [
    8,
    8
   ],
-  "func_800BE744": [
+  "text_char_count": [
    0,
    0
   ],
-  "func_800BEA30": [
+  "text_scale_get": [
    0,
    0
   ],
-  "func_800BEA3C": [
+  "text_shadow_set": [
    0,
    0
   ],
@@ -1970,23 +1970,23 @@
    0,
    0
   ],
-  "func_800BF780": [
+  "mat3_mul": [
    0,
    0
   ],
-  "func_800BFBE8": [
+  "quat_to_mat3": [
    3,
    8
   ],
-  "func_800BFD8C": [
+  "quat_slerp": [
    3,
    8
   ],
-  "func_800C0294": [
+  "movcoll_translate": [
    0,
    0
   ],
-  "func_800C0828": [
+  "mat3_transpose": [
    0,
    0
   ],
@@ -1994,19 +1994,19 @@
    0,
    0
   ],
-  "func_800C1A00": [
+  "camera_scene_dir_get": [
    0,
    0
   ],
-  "func_800C1B60": [
+  "stunt_award": [
    0,
    0
   ],
-  "func_800C2004": [
+  "stunt_detect_wheelie": [
    8,
    8
   ],
-  "func_800C220C": [
+  "stunt_detect_endo": [
    8,
    8
   ],
@@ -2022,19 +2022,19 @@
    0,
    0
   ],
-  "func_800C2430": [
+  "stunt_detect_flip": [
    8,
    8
   ],
-  "func_800C26C4": [
+  "stunt_detect_spin": [
    8,
    8
   ],
-  "func_800C2944": [
+  "stunt_detect_roll": [
    8,
    8
   ],
-  "func_800C3578": [
+  "stunt_abort": [
    0,
    0
   ],
@@ -2042,7 +2042,7 @@
    0,
    0
   ],
-  "func_800C36A0": [
+  "phys_contact_apply": [
    8,
    4
   ],
@@ -2050,11 +2050,11 @@
    8,
    2
   ],
-  "func_800C40E8": [
+  "mat3_rot02": [
    2,
    6
   ],
-  "func_800C4180": [
+  "matrix_heading": [
    2,
    6
   ],
@@ -2062,15 +2062,15 @@
    2,
    4
   ],
-  "func_800C4CF8": [
+  "path_nearest_point_set": [
    2,
    4
   ],
-  "func_800C54F0": [
+  "car_respawn_start": [
    0,
    0
   ],
-  "func_800C7200": [
+  "pak_entry_alloc": [
    0,
    0
   ],
@@ -2078,7 +2078,7 @@
    0,
    0
   ],
-  "func_800C77C4": [
+  "profile_controls_default": [
    8,
    8
   ],
@@ -2086,7 +2086,7 @@
    0,
    0
   ],
-  "func_800C8738": [
+  "highest_set_bit": [
    0,
    0
   ],
@@ -2098,7 +2098,7 @@
    0,
    0
   ],
-  "func_800C885C": [
+  "voice_buffers_free": [
    0,
    0
   ],
@@ -2106,11 +2106,11 @@
    0,
    0
   ],
-  "func_800C9480": [
+  "records_reset": [
    0,
    0
   ],
-  "func_800C9590": [
+  "pad_stick_scale": [
    8,
    8
   ],
@@ -2122,11 +2122,11 @@
    0,
    0
   ],
-  "func_800CB748": [
+  "ghost_record_insert": [
    0,
    0
   ],
-  "func_800CB9D0": [
+  "heap_block_relocate": [
    0,
    0
   ],
@@ -2134,27 +2134,27 @@
    0,
    0
   ],
-  "func_800CC8C8": [
+  "profile_view_set": [
    8,
    8
   ],
-  "func_800CCA04": [
+  "profile_car_set": [
    8,
    8
   ],
-  "func_800CCB40": [
+  "option_default_get": [
    8,
    8
   ],
-  "func_800CCCCC": [
+  "profile_init": [
    8,
    8
   ],
-  "func_800CCEFC": [
+  "profile_load": [
    0,
    0
   ],
-  "func_800CD058": [
+  "profile_load_or_init": [
    0,
    0
   ],
@@ -2166,43 +2166,43 @@
    0,
    0
   ],
-  "func_800CDA60": [
+  "profile_car_part_get": [
    0,
    0
   ],
-  "func_800CDC3C": [
+  "profile_track_get": [
    0,
    0
   ],
-  "func_800CDDE8": [
+  "profile_colour_get": [
    0,
    0
   ],
-  "func_800CDE38": [
+  "profile_view_get": [
    0,
    0
   ],
-  "func_800CDE88": [
+  "profile_car_get": [
    0,
    0
   ],
-  "func_800CDED8": [
+  "profile_mode_get": [
    0,
    0
   ],
-  "func_800CEC8C": [
+  "PointInBody": [
    0,
    0
   ],
-  "func_800CF604": [
+  "race_car_tracked": [
    8,
    8
   ],
-  "func_800CFCA8": [
+  "blink_resurrecting_cars": [
    8,
    8
   ],
-  "func_800CFDEC": [
+  "interpolate": [
    7,
    8
   ],
@@ -2214,7 +2214,7 @@
    0,
    0
   ],
-  "func_800D0424": [
+  "positions": [
    8,
    8
   ],
@@ -2222,15 +2222,15 @@
    0,
    0
   ],
-  "func_800D0810": [
+  "init_collision": [
    8,
    6
   ],
-  "func_800D0894": [
+  "steer_constants": [
    8,
    6
   ],
-  "func_800D09E8": [
+  "tire_desc_copy": [
    8,
    6
   ],
@@ -2238,31 +2238,31 @@
    0,
    0
   ],
-  "func_800D0A34": [
+  "antispin_gain_get": [
    8,
    6
   ],
-  "func_800D0AA0": [
+  "tire_slip_factor_get": [
    8,
    6
   ],
-  "func_800D0B14": [
+  "car_mass_scale_calc": [
    8,
    6
   ],
-  "func_800D1004": [
+  "initialize": [
    8,
    6
   ],
-  "func_800D1248": [
+  "check_if_finished_resurrecting": [
    8,
    8
   ],
-  "func_800D14F4": [
+  "make_quat_from_uvs": [
    0,
    0
   ],
-  "func_800D169C": [
+  "race_route_progress": [
    0,
    0
   ],
@@ -2274,27 +2274,27 @@
    0,
    0
   ],
-  "func_800D18D8": [
+  "event_alloc": [
    8,
    8
   ],
-  "func_800D1AB0": [
+  "race_rank_update": [
    8,
    8
   ],
-  "func_800D2054": [
+  "race_lap_time_record": [
    0,
    0
   ],
-  "func_800D2128": [
+  "time_to_digits": [
    8,
    8
   ],
-  "func_800D2458": [
+  "race_split_time": [
    0,
    0
   ],
-  "func_800D2C10": [
+  "path_nearest_point": [
    0,
    0
   ],
@@ -2302,11 +2302,11 @@
    0,
    0
   ],
-  "func_800D2FA8": [
+  "race_branch_map": [
    0,
    0
   ],
-  "func_800D3430": [
+  "race_branch_remap": [
    0,
    0
   ],
@@ -2314,11 +2314,11 @@
    0,
    0
   ],
-  "func_800D4D84": [
+  "race_car_snapshot": [
    8,
    8
   ],
-  "func_800D4DFC": [
+  "car_reckon_snapshot": [
    8,
    8
   ],
@@ -2338,15 +2338,15 @@
    0,
    0
   ],
-  "func_800D5374": [
+  "snd_listeners_free": [
    0,
    0
   ],
-  "func_800D5524": [
+  "car_sounds_stop": [
    8,
    8
   ],
-  "func_800D5828": [
+  "car_sound_reset": [
    0,
    0
   ],
@@ -2354,7 +2354,7 @@
    0,
    0
   ],
-  "func_800D60AC": [
+  "race_go_start": [
    0,
    0
   ],
@@ -2398,23 +2398,23 @@
    0,
    0
   ],
-  "func_800DC080": [
+  "path_point_prev": [
    0,
    0
   ],
-  "func_800DC120": [
+  "code_bits_checksum": [
    0,
    0
   ],
-  "func_800DC1AC": [
+  "code_bits_write": [
    0,
    0
   ],
-  "func_800DC57C": [
+  "code_bits_read": [
    0,
    0
   ],
-  "func_800DC628": [
+  "code_bits_begin": [
    0,
    0
   ],
@@ -2466,11 +2466,11 @@
    0,
    0
   ],
-  "func_800DDEA4": [
+  "in_stick_dpad_get": [
    8,
    8
   ],
-  "func_800DDF28": [
+  "in_any_enable_get": [
    8,
    8
   ],
@@ -2482,7 +2482,7 @@
    0,
    0
   ],
-  "func_800DE860": [
+  "set_catchup": [
    8,
    8
   ],
@@ -2494,47 +2494,47 @@
    0,
    0
   ],
-  "func_800E0B20": [
+  "crash_detect": [
    8,
    8
   ],
-  "func_800E114C": [
+  "velocities": [
    8,
    8
   ],
-  "func_800E1500": [
+  "calcaa": [
    8,
    8
   ],
-  "func_800E1540": [
+  "accelerations": [
    8,
    8
   ],
-  "func_800E15A0": [
+  "torques": [
    8,
    8
   ],
-  "func_800E1AA0": [
+  "antispin": [
    8,
    8
   ],
-  "func_800E1C30": [
+  "forces2": [
    8,
    8
   ],
-  "func_800E1F80": [
+  "surface_push_apply": [
    0,
    0
   ],
-  "func_800E23A4": [
+  "forces1": [
    8,
    8
   ],
-  "func_800E2AC4": [
+  "whatslips": [
    8,
    8
   ],
-  "func_800E2C70": [
+  "transmission": [
    8,
    8
   ],
@@ -2542,39 +2542,39 @@
    0,
    0
   ],
-  "func_800E2D18": [
+  "enginetorque": [
    8,
    8
   ],
-  "func_800E2F00": [
+  "engine": [
    8,
    8
   ],
-  "func_800E30AC": [
+  "downshift": [
    8,
    8
   ],
-  "func_800E30F4": [
+  "upshift": [
    4,
    8
   ],
-  "func_800E313C": [
+  "find_best_gear": [
    0,
    0
   ],
-  "func_800E31D4": [
+  "autoshift": [
    8,
    8
   ],
-  "func_800E32CC": [
+  "drivetrain": [
    8,
    8
   ],
-  "func_800E3430": [
+  "controls": [
    8,
    8
   ],
-  "func_800E3724": [
+  "sym": [
    8,
    8
   ],
@@ -2610,11 +2610,11 @@
    0,
    0
   ],
-  "func_800E5C9C": [
+  "car_auto_clutch": [
    8,
    8
   ],
-  "func_800E5D64": [
+  "ghost_frame": [
    0,
    0
   ],
@@ -2622,15 +2622,15 @@
    0,
    0
   ],
-  "func_800E627C": [
+  "car_steer_input": [
    8,
    8
   ],
-  "func_800E6460": [
+  "car_pedal_input": [
    8,
    8
   ],
-  "func_800E681C": [
+  "car_controls": [
    8,
    8
   ],
@@ -2646,7 +2646,7 @@
    0,
    0
   ],
-  "func_800E7710": [
+  "pad_init": [
    0,
    0
   ],
@@ -2658,7 +2658,7 @@
    0,
    0
   ],
-  "func_800E7B44": [
+  "heap_init": [
    8,
    8
   ],
@@ -2670,11 +2670,11 @@
    0,
    0
   ],
-  "func_800E7D0C": [
+  "heap_system_init": [
    8,
    6
   ],
-  "func_800E7DD0": [
+  "race_all_finished_check": [
    0,
    0
   ],
@@ -2682,67 +2682,67 @@
    0,
    0
   ],
-  "func_800E8CB8": [
+  "car_matrix_frame_scale": [
    8,
    8
   ],
-  "func_800E8D50": [
+  "cam_view_follow": [
    2,
    4
   ],
-  "func_800E8F10": [
+  "cam_path_follow": [
    0,
    0
   ],
-  "func_800E9234": [
+  "init_view3": [
    8,
    8
   ],
-  "func_800E92C8": [
+  "update_rear_camera": [
    0,
    2
   ],
-  "func_800E95DC": [
+  "steady_move_cam": [
    8,
    8
   ],
-  "func_800E9C70": [
+  "fix_camera_in_space": [
    2,
    4
   ],
-  "func_800E9E2C": [
+  "circle_camera_around_car": [
    0,
    0
   ],
-  "func_800EA108": [
+  "DeathCam": [
    0,
    2
   ],
-  "func_800EA2DC": [
+  "UpdateCarObj": [
    0,
    0
   ],
-  "func_800EA3F4": [
+  "View3Cam": [
    8,
    8
   ],
-  "func_800EAFDC": [
+  "view1_suscomp_offset": [
    0,
    0
   ],
-  "func_800EC270": [
+  "race_record_init": [
    8,
    8
   ],
-  "func_800EC914": [
+  "munge_gLink_data": [
    1,
    2
   ],
-  "func_800ED66C": [
+  "screen_fade_set": [
    8,
    8
   ],
-  "func_800EE7AC": [
+  "exit_game_hook": [
    0,
    0
   ],
@@ -2754,23 +2754,23 @@
    0,
    0
   ],
-  "func_800EF5B0": [
+  "RenameBlit": [
    0,
    0
   ],
-  "func_800EF62C": [
+  "AnimateTach": [
    2,
    8
   ],
-  "func_800F0674": [
+  "checkword": [
    7,
    3
   ],
-  "func_800F084C": [
+  "FilterBadChars": [
    7,
    3
   ],
-  "func_800F1114": [
+  "results_boxes_free": [
    8,
    0
   ],
@@ -2778,7 +2778,7 @@
    0,
    0
   ],
-  "func_800F1D04": [
+  "name_table_find_or_add": [
    7,
    3
   ],
@@ -2786,11 +2786,11 @@
    0,
    0
   ],
-  "func_800F2718": [
+  "unlocks_msg_update": [
    1,
    1
   ],
-  "func_800F2888": [
+  "name_entry_init": [
    8,
    6
   ],
@@ -2798,15 +2798,15 @@
    0,
    0
   ],
-  "func_800F42C8": [
+  "circuit_code_build": [
    0,
    0
   ],
-  "func_800F43B8": [
+  "circuit_stats_add": [
    0,
    0
   ],
-  "func_800F56E0": [
+  "race_stats_commit": [
    8,
    8
   ],
@@ -2814,59 +2814,59 @@
    0,
    0
   ],
-  "func_800F6928": [
+  "screen_dim_curve_set": [
    0,
    0
   ],
-  "func_800F7448": [
+  "gfx_fill_screen": [
    0,
    0
   ],
-  "func_800F7564": [
+  "unl_any_circuit": [
    0,
    0
   ],
-  "func_800F75B0": [
+  "unl_frame_unlocked": [
    0,
    0
   ],
-  "func_800F75D0": [
+  "unl_tire_unlocked": [
    0,
    0
   ],
-  "func_800F75EC": [
+  "unl_trans_unlocked": [
    0,
    0
   ],
-  "func_800F7604": [
+  "unl_engine_unlocked": [
    0,
    0
   ],
-  "func_800F7620": [
+  "unl_car_unlocked": [
    0,
    0
   ],
-  "func_800F7644": [
+  "unl_any_track": [
    1,
    0
   ],
-  "func_800F769C": [
+  "stats_totals_accumulate": [
    0,
    0
   ],
-  "func_800F7A98": [
+  "track_coin_collected": [
    0,
    0
   ],
-  "func_800F7E30": [
+  "battle_score_add": [
    0,
    0
   ],
-  "func_800F7EB0": [
+  "race_lap_state_reset": [
    1,
    2
   ],
-  "func_800F84B0": [
+  "results_menu_row_enabled": [
    8,
    8
   ],
@@ -2882,11 +2882,11 @@
    0,
    0
   ],
-  "func_800F8EC8": [
+  "race_check_checkpoints": [
    2,
    8
   ],
-  "func_800F92C8": [
+  "map_range_clamped": [
    8,
    8
   ],
@@ -2894,7 +2894,7 @@
    0,
    0
   ],
-  "func_800FAD50": [
+  "init_steady_move_cam": [
    8,
    8
   ],
@@ -2914,19 +2914,19 @@
    0,
    0
   ],
-  "func_800FBE30": [
+  "countdown_player_noop": [
    8,
    2
   ],
-  "func_800FBE60": [
+  "race_go_reset": [
    0,
    0
   ],
-  "func_800FBED8": [
+  "race_time_limit": [
    0,
    0
   ],
-  "func_800FBF2C": [
+  "race_countdown": [
    0,
    0
   ],
@@ -2958,11 +2958,11 @@
    0,
    0
   ],
-  "func_800FD754": [
+  "mat3_scale_rows": [
    4,
    2
   ],
-  "func_800FDF88": [
+  "race_record_begin": [
    0,
    0
   ],
@@ -2986,19 +2986,19 @@
    0,
    0
   ],
-  "func_80100D24": [
+  "callback_return_true": [
    8,
    8
   ],
-  "func_80105B74": [
+  "results_order_build": [
    0,
    0
   ],
-  "func_80105DA8": [
+  "hud_crossbones_anim": [
    8,
    8
   ],
-  "func_80106D94": [
+  "hud_odometer_anim": [
    2,
    8
   ],
@@ -3006,15 +3006,15 @@
    0,
    0
   ],
-  "func_80108DA8": [
+  "AnimateRadar": [
    2,
    8
   ],
-  "func_80109468": [
+  "AnimateTrackMap": [
    2,
    8
   ],
-  "func_80109A60": [
+  "AnimateDot": [
    2,
    8
   ],
@@ -3022,27 +3022,27 @@
    0,
    0
   ],
-  "func_8010C02C": [
+  "object_box_car_collide": [
    2,
    8
   ],
-  "func_8010C2E4": [
+  "camera_scene_trigger_update": [
    0,
    1
   ],
-  "func_8010C448": [
+  "OverlapTarget": [
    8,
    0
   ],
-  "func_8010C588": [
+  "target_overlap_low": [
    2,
    0
   ],
-  "func_8010C7CC": [
+  "target_overlap_none": [
    0,
    0
   ],
-  "func_8010C7F4": [
+  "battle_mine_trigger": [
    2,
    0
   ],
@@ -3050,7 +3050,7 @@
    0,
    0
   ],
-  "func_8010D9CC": [
+  "target_knockdown_start": [
    0,
    0
   ],
@@ -3066,11 +3066,11 @@
    0,
    0
   ],
-  "func_8010E0FC": [
+  "coin_object_update": [
    2,
    8
   ],
-  "func_8010E4E4": [
+  "debris_object_update": [
    0,
    0
   ],
@@ -3078,7 +3078,7 @@
    3,
    8
   ],
-  "func_8010E72C": [
+  "target_visual_start": [
    0,
    0
   ],
@@ -3094,7 +3094,7 @@
    0,
    0
   ],
-  "func_8010FD60": [
+  "rom_addr_to_pi": [
    0,
    0
   ],
@@ -3130,7 +3130,7 @@
    8,
    8
   ],
-  "high_scores_display": [
+  "snd_start_cmd": [
    8,
    3
   ],
@@ -3146,7 +3146,7 @@
    1,
    2
   ],
-  "init_wait_completion": [
+  "audio_shutdown": [
    0,
    0
   ],
@@ -3166,11 +3166,11 @@
    8,
    8
   ],
-  "lap_count_select": [
+  "path_pos_advance": [
    0,
    0
   ],
-  "leaderboard_update": [
+  "voice_is_playing": [
    0,
    0
   ],
@@ -3198,7 +3198,7 @@
    8,
    8
   ],
-  "matrix_scale_apply": [
+  "visual_part_show_set": [
    8,
    8
   ],
@@ -3210,11 +3210,11 @@
    0,
    0
   ],
-  "menu_control_settings": [
+  "init_road": [
    8,
    6
   ],
-  "menu_dialog_close": [
+  "profile_circuit_commit": [
    8,
    8
   ],
@@ -3226,15 +3226,15 @@
    0,
    0
   ],
-  "menu_load_options": [
+  "ForceApart": [
    0,
    0
   ],
-  "menu_option_toggle": [
+  "profile_colour_set": [
    0,
    0
   ],
-  "menu_options_screen": [
+  "setFBCollisionForce": [
    0,
    0
   ],
@@ -3246,7 +3246,7 @@
    8,
    6
   ],
-  "menu_text_input": [
+  "profile_track_set": [
    0,
    0
   ],
@@ -3254,7 +3254,7 @@
    0,
    0
   ],
-  "menu_vibration_test": [
+  "make_uvs_from_quat": [
    0,
    0
   ],
@@ -3262,7 +3262,7 @@
    0,
    0
   ],
-  "minimap_render": [
+  "path_walk_prev": [
    0,
    0
   ],
@@ -3278,15 +3278,15 @@
    0,
    0
   ],
-  "model_bounds_calc": [
+  "visual_show_set": [
    8,
    8
   ],
-  "model_data_load": [
+  "scene_node_hide": [
    8,
    8
   ],
-  "model_transform_setup": [
+  "scene_node_show": [
    8,
    8
   ],
@@ -3314,7 +3314,7 @@
    8,
    6
   ],
-  "no_catchup": [
+  "pak_note_link": [
    0,
    0
   ],
@@ -3330,7 +3330,7 @@
    0,
    0
   ],
-  "object_byte9_set": [
+  "text_spacing_set": [
    8,
    8
   ],
@@ -3346,7 +3346,7 @@
    0,
    0
   ],
-  "object_manager_update": [
+  "text_width": [
    8,
    8
   ],
@@ -3454,7 +3454,7 @@
    0,
    0
   ],
-  "player_conditional_call": [
+  "snd_layer_state_init": [
    8,
    8
   ],
@@ -3518,7 +3518,7 @@
    8,
    8
   ],
-  "race_setup_1": [
+  "tex_anim_update": [
    8,
    8
   ],
@@ -3526,11 +3526,11 @@
    8,
    8
   ],
-  "random_float": [
+  "car_object_collide": [
    0,
    0
   ],
-  "random_int": [
+  "car_push_apply": [
    0,
    0
   ],
@@ -3542,7 +3542,7 @@
    7,
    7
   ],
-  "render_helper": [
+  "text_depth_set": [
    8,
    8
   ],
@@ -3550,11 +3550,11 @@
    2,
    8
   ],
-  "render_mode_select": [
+  "scene_node_link": [
    8,
    8
   ],
-  "render_post_process": [
+  "init_view": [
    1,
    2
   ],
@@ -3594,15 +3594,15 @@
    0,
    0
   ],
-  "results_screen_update": [
+  "voice_release": [
    0,
    2
   ],
-  "results_time_display": [
+  "voice_playing_check": [
    8,
    8
   ],
-  "reverb_setup": [
+  "profile_option_get": [
    0,
    0
   ],
@@ -3614,7 +3614,7 @@
    8,
    8
   ],
-  "save_validate": [
+  "skid_segment_update": [
    5,
    8
   ],
@@ -3622,7 +3622,7 @@
    0,
    0
   ],
-  "scheduler_recv": [
+  "snd_free": [
    8,
    8
   ],
@@ -3630,7 +3630,7 @@
    0,
    0
   ],
-  "set_catchup": [
+  "set_catchup_800A2CE4": [
    0,
    0
   ],
@@ -3662,15 +3662,15 @@
    8,
    8
   ],
-  "sound_call_minimal": [
+  "scene_node_release_one": [
    8,
    0
   ],
-  "sound_call_simple": [
+  "scene_node_release": [
    0,
    0
   ],
-  "sound_control": [
+  "NewMultiBlit": [
    8,
    8
   ],
@@ -3682,7 +3682,7 @@
    8,
    8
   ],
-  "sound_init": [
+  "ui_dl_begin": [
    8,
    8
   ],
@@ -3694,15 +3694,15 @@
    0,
    0
   ],
-  "sound_play_menu": [
+  "heap_alloc_top": [
    8,
    8
   ],
-  "sound_position_set": [
+  "rotateuv": [
    8,
    8
   ],
-  "sound_stop": [
+  "RemoveBlit": [
    8,
    8
   ],
@@ -3726,7 +3726,7 @@
    8,
    8
   ],
-  "split_time_display": [
+  "path_pos_retreat": [
    0,
    0
   ],
@@ -3734,7 +3734,7 @@
    0,
    0
   ],
-  "stat_lap_split": [
+  "car_sfx_play_at": [
    2,
    0
   ],
@@ -3758,7 +3758,7 @@
    8,
    8
   ],
-  "steering_sensitivity": [
+  "trk_road_tube": [
    0,
    0
   ],
@@ -3802,11 +3802,11 @@
    0,
    0
   ],
-  "task_complete_signal": [
+  "dma_thread_main": [
    0,
    0
   ],
-  "time_of_day_select": [
+  "path_walk_next": [
    0,
    0
   ],
@@ -3834,7 +3834,7 @@
    7,
    7
   ],
-  "track_info_display": [
+  "carsetup": [
    8,
    6
   ],
@@ -3842,15 +3842,15 @@
    8,
    6
   ],
-  "track_preview_handler": [
+  "tire_constants": [
    8,
    6
   ],
-  "track_select_handler": [
+  "update_resurrecting_car": [
    1,
    8
   ],
-  "traction_control": [
+  "fPathInterp": [
    6,
    8
   ],
@@ -3858,7 +3858,7 @@
    4,
    4
   ],
-  "transmission_shift": [
+  "scene_node_world_pos": [
    4,
    4
   ],
@@ -3870,7 +3870,7 @@
    8,
    8
   ],
-  "vector_diff_process": [
+  "trk_seg_local": [
    6,
    8
   ],
@@ -3890,7 +3890,7 @@
    1,
    2
   ],
-  "wheel_params_set": [
+  "voices_shutdown": [
    0,
    0
   ],

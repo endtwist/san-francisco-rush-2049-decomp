@@ -13,7 +13,7 @@ void pp_pointer_offset8_call(u32 arg0, u32 arg1);
 void pp_pointer_offset8_call(u32 arg0, u32 arg1)
 {
     {
-        pp_call_v(0x80098620u, "iii", "camera_update_b", 3, pp_ai(arg0), pp_ai(arg0 + 8 * 1u), pp_ai(arg1));
+        pp_call_v(0x80098620u, "iii", "tree_insert", 3, pp_ai(arg0), pp_ai(arg0 + 8 * 1u), pp_ai(arg1));
     }
 }
 

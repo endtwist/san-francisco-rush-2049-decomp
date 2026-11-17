@@ -16,7 +16,7 @@ void pp_func_80010980(void)
         if (pp_ld_u8(0x8002C630u) != 0)
             {
                 pp_call_v(0x80014488u, "", "func_80014488", 0);
-                pp_call_v(0x8001E0D4u, "", "func_8001E0D4", 0);
+                pp_call_v(0x8001E0D4u, "", "s3dExit", 0);
                 pp_st_u8(0x8002C630u, 0);
             }
     }

@@ -13,8 +13,8 @@ void pp_camera_cinematic_mode(s16 arg0, s16 arg1, s32 arg2, u32 arg3);
 void pp_camera_cinematic_mode(s16 arg0, s16 arg1, s32 arg2, u32 arg3)
 {
     {
-        pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai((u32)arg2));
-        pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)arg0), pp_ai((u32)(s32)arg1), pp_ai(arg3));
+        pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai((u32)arg2));
+        pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)arg0), pp_ai((u32)(s32)arg1), pp_ai(arg3));
     }
 }
 

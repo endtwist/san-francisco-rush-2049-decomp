@@ -4,22 +4,22 @@
 # 0x80400000 (unused by these functions' callers in the dumps); words a wrong store or a wrong address would hit are
 # poisoned (5A / A5). Each comment names the branch outcome or the surviving mutant the line is aimed at.
 # Gating (tools/port/w2_evidence.sh globs test/cases_gate_harvest_*.txt).
-direct func_800A3724 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 args=a3 patch=b:8014402B:44,b:80144030:11,b:80144035:33,b:80144039:55  # port 0: saved byte +5 kept, the bytes -5 / +9 poisoned
-direct func_800A3724 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 2 args=a3 patch=b:80144633:44,b:80144638:11,b:8014463D:A5,b:80144641:55  # port 2, negative saved byte, neighbours poisoned
-direct func_8010FBE0 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80100000 patch=w:80155238:5A5A5A5A,w:8015523C:A5A5A5A5  # task header words poisoned: next (0x80155238) must be cleared, not +4
-direct func_8010FBE0 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x8017A4E0 patch=w:80155238:5A5A5A5A,w:8015523C:A5A5A5A5  # same, second dump
-entry func_80108AB0 ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_5.bin.gz ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_5.regs patch=w:80152B7C:BFC90FDB  # car 0 heading delta == -pi/2 exactly (the lower limit, inclusive)
-entry func_80108AB0 ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_5.bin.gz ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_5.regs patch=w:80152B7C:3FC90FDB  # car 0 heading delta == +pi/2 exactly (the upper limit, inclusive)
-entry func_80108AB0 ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_0.regs patch=w:80152B7C:BFC90FDB,w:80152F34:3FC90FDB  # both cars exactly at the limits
-entry func_80100B8C ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.bin.gz ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.regs patch=b:801613E8:1  # title flag 0x801613E8 == 1: the two-line layout
-entry func_80100B8C ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.bin.gz ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.regs patch=b:801613E8:0  # flag 0: the one-line layout
-entry func_80100B8C ${W2CAP}/init/func_80100B8C_1.bin.gz ${W2CAP}/init/func_80100B8C_1.regs patch=b:801613E8:1  # flag 1, second capture
-direct func_800B66B0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 -1 patch=w:80400000:41424300,w:80400004:5A5A5A5A  # plain "ABC", no limit: 4
-direct func_800B66B0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 0 patch=w:80400000:41424300,w:80400004:5A5A5A5A  # max 0: stops after one character
-direct func_800B66B0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 2 patch=w:80400000:41424344,w:80400004:45460000  # max 2 on "ABCDEF": 3
-direct func_800B66B0 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400000 -1 patch=w:80400000:FF414243,w:80400004:44450000,w:80400008:00005A5A  # 0xFF double-byte text, terminated by 00 00
-direct func_800B66B0 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400000 1 patch=w:80400000:FF414243,w:80400004:44450000,w:80400008:00005A5A  # double-byte text, max 1
-direct func_800B66B0 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400000 0 patch=w:80400000:FF414243,w:80400004:44450000  # double-byte text, max 0
-direct func_800B66B0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 5 patch=w:80400000:FF000000  # empty double-byte text
-direct func_800B66B0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 5 patch=w:80400000:00414243  # empty plain text
-direct func_800B66B0 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400000 -1 patch=w:80400000:FF410042,w:80400004:00430000,w:80400008:00000000  # double-byte text with single zero bytes inside
+direct pak_state_reset ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 args=a3 patch=b:8014402B:44,b:80144030:11,b:80144035:33,b:80144039:55  # port 0: saved byte +5 kept, the bytes -5 / +9 poisoned
+direct pak_state_reset ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 2 args=a3 patch=b:80144633:44,b:80144638:11,b:8014463D:A5,b:80144641:55  # port 2, negative saved byte, neighbours poisoned
+direct audio_task_submit ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80100000 patch=w:80155238:5A5A5A5A,w:8015523C:A5A5A5A5  # task header words poisoned: next (0x80155238) must be cleared, not +4
+direct audio_task_submit ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x8017A4E0 patch=w:80155238:5A5A5A5A,w:8015523C:A5A5A5A5  # same, second dump
+entry AnimateWrongWay ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_5.bin.gz ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_5.regs patch=w:80152B7C:BFC90FDB  # car 0 heading delta == -pi/2 exactly (the lower limit, inclusive)
+entry AnimateWrongWay ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_5.bin.gz ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_5.regs patch=w:80152B7C:3FC90FDB  # car 0 heading delta == +pi/2 exactly (the upper limit, inclusive)
+entry AnimateWrongWay ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_r2_race2p/cap/func_80108AB0_0.regs patch=w:80152B7C:BFC90FDB,w:80152F34:3FC90FDB  # both cars exactly at the limits
+entry title_text_draw ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.bin.gz ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.regs patch=b:801613E8:1  # title flag 0x801613E8 == 1: the two-line layout
+entry title_text_draw ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.bin.gz ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.regs patch=b:801613E8:0  # flag 0: the one-line layout
+entry title_text_draw ${W2CAP}/init/func_80100B8C_1.bin.gz ${W2CAP}/init/func_80100B8C_1.regs patch=b:801613E8:1  # flag 1, second capture
+direct text_byte_len ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 -1 patch=w:80400000:41424300,w:80400004:5A5A5A5A  # plain "ABC", no limit: 4
+direct text_byte_len ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 0 patch=w:80400000:41424300,w:80400004:5A5A5A5A  # max 0: stops after one character
+direct text_byte_len ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 2 patch=w:80400000:41424344,w:80400004:45460000  # max 2 on "ABCDEF": 3
+direct text_byte_len ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400000 -1 patch=w:80400000:FF414243,w:80400004:44450000,w:80400008:00005A5A  # 0xFF double-byte text, terminated by 00 00
+direct text_byte_len ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400000 1 patch=w:80400000:FF414243,w:80400004:44450000,w:80400008:00005A5A  # double-byte text, max 1
+direct text_byte_len ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400000 0 patch=w:80400000:FF414243,w:80400004:44450000  # double-byte text, max 0
+direct text_byte_len ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 5 patch=w:80400000:FF000000  # empty double-byte text
+direct text_byte_len ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400000 5 patch=w:80400000:00414243  # empty plain text
+direct text_byte_len ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400000 -1 patch=w:80400000:FF410042,w:80400004:00430000,w:80400008:00000000  # double-byte text with single zero bytes inside

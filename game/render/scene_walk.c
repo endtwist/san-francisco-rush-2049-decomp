@@ -7,14 +7,14 @@
  * Hand fixes go in game/render/scene_walk.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_func_80099B30(u32 gfxp, u32 tex);
+static void pp_tex_tlut_load(u32 gfxp, u32 tex);
 static void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes);
-static f32 pp_func_8009C3F8(f32 x, s32 flag);
+static f32 pp_asin_acos_kernel(f32 x, s32 flag);
 static s32 pp_particle_system(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal);
 s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in, s32 flags6, u32 pal);
 
-static /* func_80099B30 @ 0x80099B30: mechanically ported by port.py */
-void pp_func_80099B30(u32 gfxp, u32 tex)
+static /* tex_tlut_load @ 0x80099B30: mechanically ported by port.py */
+void pp_tex_tlut_load(u32 gfxp, u32 tex)
 {
     {
         u32 gfx = pp_ld_u32(gfxp);
@@ -92,13 +92,13 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
             {
                 if (rect != 0)
                     {
-                        masks = (u16)((s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(pp_ld_u16(rect + 0 /*.x0*/) - pp_ld_u16(rect + 4 /*.x1*/)))) - 5);
-                        maskt = (u16)((s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(pp_ld_u16(rect + 2 /*.y0*/) - pp_ld_u16(rect + 6 /*.y1*/)))) - 5);
+                        masks = (u16)((s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(pp_ld_u16(rect + 0 /*.x0*/) - pp_ld_u16(rect + 4 /*.x1*/)))) - 5);
+                        maskt = (u16)((s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(pp_ld_u16(rect + 2 /*.y0*/) - pp_ld_u16(rect + 6 /*.y1*/)))) - 5);
                     }
                 else
                     {
-                        masks = (u16)(s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 16 /*.width*/)));
-                        maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "func_80087804", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 18 /*.height*/)));
+                        masks = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 16 /*.width*/)));
+                        maskt = (u16)(s32)pp_call_i(0x80087804u, "i", "tex_dim_log2", 1, pp_ai((u32)(s32)pp_ld_u16(tex + 18 /*.height*/)));
                     }
                 if (pp_ld_u32(tex + 28 /*.flags*/) & 65536)
                     {
@@ -1073,14 +1073,14 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
                 }
         if (pp_ld_s16(tex + 22 /*.palette*/) >= 0 && !(pp_ld_u32(tex + 28 /*.flags*/) & 536870912) && palettes != 0)
             {
-                pp_func_80099B30(_fp + 0, palettes + (u32)pp_ld_s16(tex + 22 /*.palette*/) * 24u);
+                pp_tex_tlut_load(_fp + 0, palettes + (u32)pp_ld_s16(tex + 22 /*.palette*/) * 24u);
             }
         pp_st_u32(gp, pp_ld_u32(_fp + 0));
     }
 }
 
-static /* func_8009C3F8 @ 0x8009C3F8: mechanically ported by port.py */
-f32 pp_func_8009C3F8(f32 x, s32 flag)
+static /* asin_acos_kernel @ 0x8009C3F8: mechanically ported by port.py */
+f32 pp_asin_acos_kernel(f32 x, s32 flag)
 {
     {
         f32 g;
@@ -1273,10 +1273,10 @@ s32 pp_particle_system(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 vi
                                         pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(0x80124F78u + 0 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u));
                                         pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(0x80124F78u + 1 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u));
                                         pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(0x80124F78u + 2 * 4u) - pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u));
-                                        pp_call_f(0x8008E0B8u, "i", "func_8008E0B8", 1, pp_ai(_fp + 24));
-                                        yaw = pp_call_f(0x8008C768u, "ff", "func_8008C768", 2, pp_af(pp_ld_f32(_fp + 24 + 0 * 4u)), pp_af(pp_ld_f32(_fp + 24 + 2 * 4u)));
+                                        pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(_fp + 24));
+                                        yaw = pp_call_f(0x8008C768u, "ff", "atan2f", 2, pp_af(pp_ld_f32(_fp + 24 + 0 * 4u)), pp_af(pp_ld_f32(_fp + 24 + 2 * 4u)));
                                         pp_st_u16(_fp + 4 + 0 /*.x0*/, pp_f2i_u16(-yaw * 1303.7972f + 6144.0f));
-                                        pitch = pp_func_8009C3F8(pp_ld_f32(_fp + 24 + 1 * 4u), 0);
+                                        pitch = pp_asin_acos_kernel(pp_ld_f32(_fp + 24 + 1 * 4u), 0);
                                         pp_st_u16(_fp + 4 + 2 /*.y0*/, pp_f2i_u16(-pitch * 1303.7972f + 2048.0f));
                                         pp_st_u16(_fp + 4 + 4 /*.x1*/, (u16)(pp_ld_u16(_fp + 4 + 0 /*.x0*/) + 4064));
                                         pp_st_u16(_fp + 4 + 6 /*.y1*/, (u16)(pp_ld_u16(_fp + 4 + 2 /*.y0*/) + 2016));
@@ -1293,7 +1293,7 @@ s32 pp_particle_system(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 vi
                                     }
                                 if (pp_ld_u32(node + 56 /*Node.pal*/) != 0)
                                     {
-                                        pp_func_80099B30(_fp + 0, pp_ld_u32(node + 56 /*Node.pal*/));
+                                        pp_tex_tlut_load(_fp + 0, pp_ld_u32(node + 56 /*Node.pal*/));
                                     }
                                 if (pp_ld_u16(set + 20 /*.lv*/ + (u32)lod * 16u + 6 /*.flags*/) & 1)
                                     {
@@ -1379,7 +1379,7 @@ s32 pp_particle_system(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 vi
                                         pp_st_s32(0x8017A4B0u, 0);
                                         if (pal != 0)
                                             {
-                                                pp_func_80099B30(_fp + 0, pal);
+                                                pp_tex_tlut_load(_fp + 0, pal);
                                             }
                                     }
                                 drawn = 1;
@@ -1522,13 +1522,13 @@ s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in
                                                         pp_st_f32(0x801403D8u + 3 * 16u + (u32)j * 4u, pp_ld_f32(0x80124EF0u + 3 * 16u + (u32)j * 4u));
                                                         pp_st_f32(0x801403D8u + (u32)j * 16u + 3 * 4u, pp_ld_f32(0x80124EF0u + (u32)j * 16u + 3 * 4u));
                                                     }
-                                                if (!(s32)pp_call_i(0x8009D99Cu, "iiiifi", "func_8009D99C", 6, pp_ai((u32)view), pp_ai(0x801403D8u), pp_ai(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/), pp_ai(pp_ld_u32(0x8015B260u)), pp_af(pp_ld_f32(node + 16 /*Node.w*/)), pp_ai((u32)count)))
+                                                if (!(s32)pp_call_i(0x8009D99Cu, "iiiifi", "scene_mtx_axes", 6, pp_ai((u32)view), pp_ai(0x801403D8u), pp_ai(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/), pp_ai(pp_ld_u32(0x8015B260u)), pp_af(pp_ld_f32(node + 16 /*Node.w*/)), pp_ai((u32)count)))
                                                     {
                                                         goto next;
                                                     }
                                             }
                                         else
-                                            if (!(s32)pp_call_i(0x8009D99Cu, "iiiifi", "func_8009D99C", 6, pp_ai((u32)view), pp_ai(0x80124EF0u), pp_ai(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/), pp_ai(pp_ld_u32(0x8015B260u)), pp_af(pp_ld_f32(node + 16 /*Node.w*/)), pp_ai((u32)count)))
+                                            if (!(s32)pp_call_i(0x8009D99Cu, "iiiifi", "scene_mtx_axes", 6, pp_ai((u32)view), pp_ai(0x80124EF0u), pp_ai(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/), pp_ai(pp_ld_u32(0x8015B260u)), pp_af(pp_ld_f32(node + 16 /*Node.w*/)), pp_ai((u32)count)))
                                                 {
                                                     goto next;
                                                 }
@@ -1536,7 +1536,7 @@ s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in
                                 else
                                     if (pp_ld_u32(node + 0 /*Node.flags*/) & 32768)
                                         {
-                                            if (!(s32)pp_call_i(0x8009D99Cu, "iiiifi", "func_8009D99C", 6, pp_ai((u32)view), pp_ai(0x80124F30u), pp_ai(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/), pp_ai(pp_ld_u32(0x8015B260u)), pp_af(pp_ld_f32(node + 16 /*Node.w*/)), pp_ai((u32)count)))
+                                            if (!(s32)pp_call_i(0x8009D99Cu, "iiiifi", "scene_mtx_axes", 6, pp_ai((u32)view), pp_ai(0x80124F30u), pp_ai(pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/), pp_ai(pp_ld_u32(0x8015B260u)), pp_af(pp_ld_f32(node + 16 /*Node.w*/)), pp_ai((u32)count)))
                                                 {
                                                     goto next;
                                                 }
@@ -1544,10 +1544,10 @@ s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in
                                     else
                                         if (pp_ld_u32(node + 0 /*Node.flags*/) & 4194304)
                                             {
-                                                pp_call_v(0x8009D708u, "iiifi", "func_8009D708", 5, pp_ai((u32)view), pp_ai(pp_ld_u32(node + 8 /*Node.obj*/)), pp_ai(pp_ld_u32(0x8015B260u)), pp_af(pp_ld_f32(node + 16 /*Node.w*/)), pp_ai((u32)count));
+                                                pp_call_v(0x8009D708u, "iiifi", "scene_mtx_far", 5, pp_ai((u32)view), pp_ai(pp_ld_u32(node + 8 /*Node.obj*/)), pp_ai(pp_ld_u32(0x8015B260u)), pp_af(pp_ld_f32(node + 16 /*Node.w*/)), pp_ai((u32)count));
                                             }
                                         else
-                                            if (!(s32)pp_call_i(0x8009D45Cu, "iiifi", "func_8009D45C", 5, pp_ai((u32)view), pp_ai(pp_ld_u32(node + 8 /*Node.obj*/)), pp_ai(pp_ld_u32(0x8015B260u)), pp_af(pp_ld_f32(node + 16 /*Node.w*/)), pp_ai((u32)count)))
+                                            if (!(s32)pp_call_i(0x8009D45Cu, "iiifi", "scene_mtx_instance", 5, pp_ai((u32)view), pp_ai(pp_ld_u32(node + 8 /*Node.obj*/)), pp_ai(pp_ld_u32(0x8015B260u)), pp_af(pp_ld_f32(node + 16 /*Node.w*/)), pp_ai((u32)count)))
                                                 {
                                                     goto next;
                                                 }

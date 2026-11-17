@@ -22,7 +22,7 @@
 #      path reproduces the ROM mask at 4:3 and enables all scenery when wider
 #  11. gen_combiners.py output is current for the census; census 0 errors
 #  12. emission-time identity (docs/065 sec. 15): the decompiled scene draw
-#      driver (func_8009F058 -> 0x8009DD88 -> 0x8009C8F0, production ported
+#      driver (render_view -> 0x8009DD88 -> 0x8009C8F0, production ported
 #      library, 0 stubbed callees) replayed on each frame's RDRAM emits
 #      exactly the frame's object-call sequence (all pairs + census dumps);
 #      rdl_emit_objmap of the emitted bytes identifies every object call;

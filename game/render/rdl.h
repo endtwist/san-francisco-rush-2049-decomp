@@ -116,7 +116,7 @@ enum {
                                 RdlParams.objmap (e.g. the track scene-node
                                 LOD select 0x8009C8F0, game/track)       */
     RDL_OBJSRC_EMIT   = 3    /* emission time: the G_DLs the decompiled scene
-                                draw driver (func_8009F058 -> 0x8009DD88 ->
+                                draw driver (render_view -> 0x8009DD88 ->
                                 0x8009C8F0) actually emitted this frame,
                                 rdl_emit_objmap(); docs/065 sec. 15          */
 };
@@ -263,7 +263,7 @@ uint32_t rdl_driver_track_objmap(const uint8_t *rdram, uint32_t size, RdlObjMapE
 /* Emission-time object identity (docs/065 sec. 15). `dl` is the display list
  * the scene draw driver just emitted (big-endian Gfx words, `dl_bytes` long:
  * in production the bytes between the gfx cursor 0x801497C8 before and after
- * the per-view func_8009F058 loop). Every G_DL whose target is a level stream
+ * the per-view render_view loop). Every G_DL whose target is a level stream
  * of a scene node's model record becomes one entry (record = the record whose
  * level table holds it, lod = its index; first occurrence, source
  * RDL_OBJSRC_EMIT). Streams held by two different records are counted in
@@ -292,7 +292,7 @@ void rdl_set_host_view(const RdlHostView *v);
  * Returns the ROM function's stretch ordinal. */
 int rdl_host_scenery_cull(int vp, const float eye[3]);
 /* Same, for a call site that passes the ROM's own force_all argument
- * (func_8009F058 passes 0): force_all = rom_force_all || host decision. */
+ * (render_view passes 0): force_all = rom_force_all || host decision. */
 int rdl_host_scenery_cull_rom(int vp, const float eye[3], int rom_force_all);
 /* x clip scale for RdlParams.clip_x_scale from the host aspect (>= 1). */
 float rdl_host_clip_x_scale(void);

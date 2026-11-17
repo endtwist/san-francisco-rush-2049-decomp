@@ -1,6 +1,6 @@
 # online screens (NEW, docs/103): run with --online, dump at the field below
 # dump 800
-# ROOM LOBBY: A on READY -> the start countdown
+# ROOM LOBBY: A on READY -> the start race_state_update
 300 1000 0 0 6
 360 1000 0 0 6
 420 0400 0 0 6

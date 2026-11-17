@@ -113,7 +113,7 @@ def boot_front():
 #  - host thread / FPU policy: osYieldThread 0x80010110 (host threads, boot_os.c) and __setfpcsr 0x800049F0
 #    (the FCSR write; the runtime models the FPU rounding / trap state, boot_spine.c), docs/096 sec. 4;
 #  - __write_exponent 0x80004878: printf internal, ported inside the sprintf / fcvt shim
-#    (game/runtime/shims/gen/fcvt.c, shim oracle tests).
+#    (game/runtime/shims/gen/vsprintf.c, shim oracle tests).
 EXTRA = {0x80006814, 0x80004AFC, 0x80010110, 0x800049F0, 0x80004878}
 
 

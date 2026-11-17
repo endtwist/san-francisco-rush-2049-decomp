@@ -7,13 +7,13 @@
  * Hand fixes go in game/ai/MP_TargetSpeed.c (see docs/058). */
 #include "pp_rt.h"
 
-static u32 pp_func_80095F8C(u32 arg0);
-static u32 pp_func_80095EF4(u32 heap, u32 addr, s32 tag);
-static void pp_audio_reverb_update(u32 address, s32 tag);
+static u32 pp_heap_find(u32 arg0);
+static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
+static void pp_heap_free(u32 address, s32 tag);
 void pp_MP_TargetSpeed(void);
 
-static /* func_80095F8C @ 0x80095F8C: mechanically ported by port.py */
-u32 pp_func_80095F8C(u32 arg0)
+static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+u32 pp_heap_find(u32 arg0)
 {
     {
         s32 var_v0;
@@ -36,8 +36,8 @@ u32 pp_func_80095F8C(u32 arg0)
     }
 }
 
-static /* func_80095EF4 @ 0x80095EF4: mechanically ported by port.py */
-u32 pp_func_80095EF4(u32 heap, u32 addr, s32 tag)
+static /* heap_block_find @ 0x80095EF4: mechanically ported by port.py */
+u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
 {
     {
         u32 p;
@@ -69,16 +69,16 @@ u32 pp_func_80095EF4(u32 heap, u32 addr, s32 tag)
 }
 
 static /* audio_reverb_update @ 0x80095FD8: mechanically ported by port.py */
-void pp_audio_reverb_update(u32 address, s32 tag)
+void pp_heap_free(u32 address, s32 tag)
 {
     {
         u32 heap;
         u32 block;
         u32 next;
         u32 prev;
-        heap = pp_func_80095F8C(address);
-        block = pp_func_80095EF4(heap, address, tag);
-        pp_call_v(0x80095EC0u, "ii", "func_80095EC0", 2, pp_ai(block + 32 * 1u), pp_ai(pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u)));
+        heap = pp_heap_find(address);
+        block = pp_heap_block_find(heap, address, tag);
+        pp_call_v(0x80095EC0u, "ii", "heap_poison", 2, pp_ai(block + 32 * 1u), pp_ai(pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u)));
         if (pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u))
             pp_st_u32(pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u), 0);
         next = pp_ld_u32(block + 4 /*Block.next*/);
@@ -90,7 +90,7 @@ void pp_audio_reverb_update(u32 address, s32 tag)
                 else
                     pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, block);
                 pp_st_u32(block + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(next + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                pp_call_v(0x80095EC0u, "ii", "func_80095EC0", 2, pp_ai(next), pp_ai(32));
+                pp_call_v(0x80095EC0u, "ii", "heap_poison", 2, pp_ai(next), pp_ai(32));
             }
         prev = pp_ld_u32(block + 8 /*Block.pad8*/ + 0 * 4u);
         pp_st_u32(block + 8 /*Block.pad8*/ + 2 * 4u, 0);
@@ -105,7 +105,7 @@ void pp_audio_reverb_update(u32 address, s32 tag)
                 else
                     pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, prev);
                 pp_st_u32(prev + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(prev + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                pp_call_v(0x80095EC0u, "ii", "func_80095EC0", 2, pp_ai(block), pp_ai(32));
+                pp_call_v(0x80095EC0u, "ii", "heap_poison", 2, pp_ai(block), pp_ai(32));
             }
     }
 }
@@ -117,8 +117,8 @@ void pp_MP_TargetSpeed(void)
         if (pp_ld_s8(0x8011ED04u))
             {
                 (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-                pp_audio_reverb_update(0x8038A400u, 0);
-                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                pp_heap_free(0x8038A400u, 0);
+                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
                 pp_st_s8(0x8011ED04u, 0);
             }
     }

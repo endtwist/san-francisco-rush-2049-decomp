@@ -15,9 +15,9 @@
   ],
   "mutants": 8
  },
- "audio_bus_mix": {
+ "profile_option_set": {
   "executed_lines": 17,
-  "file": "game/save/audio_bus_mix.c",
+  "file": "game/save/profile_option_set.c",
   "killed": 1,
   "log": [
    "' + ' -> ' - ' line 242: SURVIVED (PASS)",
@@ -63,9 +63,9 @@
   ],
   "mutants": 8
  },
- "audio_doppler_calc": {
+ "text_glyphs_emit": {
   "executed_lines": 78,
-  "file": "game/frontend/audio_doppler_calc.c",
+  "file": "game/frontend/text_glyphs_emit.c",
   "killed": 2,
   "log": [
    "' + ' -> ' - ' line 108: killed (FAIL)",
@@ -159,9 +159,9 @@
   ],
   "mutants": 8
  },
- "audio_interrupt_handler": {
+ "car_slots_shuffle_load": {
   "executed_lines": 21,
-  "file": "game/cars/audio_interrupt_handler.c",
+  "file": "game/cars/car_slots_shuffle_load.c",
   "killed": 1,
   "log": [
    "'0x8039156Cu' -> '0x8039156Du' line 28: killed (FAIL)"
@@ -323,9 +323,9 @@
   ],
   "mutants": 8
  },
- "func_800107E0": {
+ "snd_init_engine": {
   "executed_lines": 17,
-  "file": "game/audio/musyx/func_800107E0.c",
+  "file": "game/audio/musyx/snd_init_engine.c",
   "killed": 7,
   "log": [
    "'1' -> '2' line 23: killed (FAIL)",
@@ -362,9 +362,9 @@
   ],
   "mutants": 5
  },
- "func_80011074": {
+ "hw_delay_release": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80011074.c",
+  "file": "game/audio/musyx/hw_delay_release.c",
   "killed": 2,
   "log": [
    "'0' -> '1' line 16: killed (FAIL)",
@@ -373,9 +373,9 @@
   ],
   "mutants": 3
  },
- "func_800110C4": {
+ "hw_delay_exit": {
   "executed_lines": 10,
-  "file": "game/audio/musyx/func_800110C4.c",
+  "file": "game/audio/musyx/hw_delay_exit.c",
   "killed": 3,
   "log": [
    "'0x80011074u' -> '0x80011075u' line 16: killed (FAIL)",
@@ -385,9 +385,9 @@
   ],
   "mutants": 4
  },
- "func_8001144C": {
+ "hw_voices_free": {
   "executed_lines": 12,
-  "file": "game/audio/musyx/func_8001144C.c",
+  "file": "game/audio/musyx/hw_voices_free.c",
   "killed": 7,
   "log": [
    "'1' -> '2' line 17: killed (FAIL)",
@@ -401,9 +401,9 @@
   ],
   "mutants": 8
  },
- "func_80011848": {
+ "hw_dma_exit": {
   "executed_lines": 10,
-  "file": "gamecore/wave2/musyx/gen/func_80011848.c",
+  "file": "gamecore/wave2/musyx/gen/hw_dma_exit.c",
   "killed": 5,
   "log": [
    "'pp_ld_u8(' -> 'pp_ld_s8(' line 16: SURVIVED (PASS)",
@@ -415,9 +415,9 @@
   ],
   "mutants": 6
  },
- "func_80011894": {
+ "hw_dma_list_reset": {
   "executed_lines": 13,
-  "file": "game/audio/musyx/func_80011894.c",
+  "file": "game/audio/musyx/hw_dma_list_reset.c",
   "killed": 7,
   "log": [
    "drop store line 18: killed (FAIL)",
@@ -431,9 +431,9 @@
   ],
   "mutants": 8
  },
- "func_800118C0": {
+ "hw_task_wait": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_800118C0.c",
+  "file": "game/audio/musyx/hw_task_wait.c",
   "killed": 2,
   "log": [
    "' != ' -> ' == ' line 16: killed (FAIL)",
@@ -443,9 +443,9 @@
   ],
   "mutants": 4
  },
- "func_800119E0": {
+ "hw_task_submit_frame": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_800119E0.c",
+  "file": "game/audio/musyx/hw_task_submit_frame.c",
   "killed": 3,
   "log": [
    "'0x800382D0u' -> '0x800382D1u' line 16: killed (FAIL)",
@@ -455,9 +455,9 @@
   ],
   "mutants": 4
  },
- "func_80011A10": {
+ "hw_env_attack": {
   "executed_lines": 14,
-  "file": "game/audio/musyx/func_80011A10.c",
+  "file": "game/audio/musyx/hw_env_attack.c",
   "killed": 6,
   "log": [
    "'pp_ld_u16(' -> 'pp_ld_s16(' line 20: SURVIVED (PASS)",
@@ -471,9 +471,9 @@
   ],
   "mutants": 8
  },
- "func_80011A3C": {
+ "hw_env_release": {
   "executed_lines": 13,
-  "file": "game/audio/musyx/func_80011A3C.c",
+  "file": "game/audio/musyx/hw_env_release.c",
   "killed": 8,
   "log": [
    "'80' -> '81' line 17: killed (FAIL)",
@@ -487,9 +487,9 @@
   ],
   "mutants": 8
  },
- "func_80011C84": {
+ "hw_voice_activate": {
   "executed_lines": 11,
-  "file": "game/audio/musyx/func_80011C84.c",
+  "file": "game/audio/musyx/hw_voice_activate.c",
   "killed": 5,
   "log": [
    "'1' -> '2' line 18: killed (FAIL)",
@@ -502,9 +502,9 @@
   ],
   "mutants": 7
  },
- "func_80011CD8": {
+ "hw_dma_wait": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80011CD8.c",
+  "file": "game/audio/musyx/hw_dma_wait.c",
   "killed": 3,
   "log": [
    "' != ' -> ' == ' line 16: killed (FAIL)",
@@ -514,9 +514,9 @@
   ],
   "mutants": 4
  },
- "func_80011D24": {
+ "hw_dma_list_start": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80011D24.c",
+  "file": "game/audio/musyx/hw_dma_list_start.c",
   "killed": 2,
   "log": [
    "' != ' -> ' == ' line 16: killed (FAIL)",
@@ -526,9 +526,9 @@
   ],
   "mutants": 4
  },
- "func_800121BC": {
+ "hw_codebook_cache_free": {
   "executed_lines": 10,
-  "file": "game/audio/musyx/func_800121BC.c",
+  "file": "game/audio/musyx/hw_codebook_cache_free.c",
   "killed": 4,
   "log": [
    "'0x80038338u' -> '0x80038339u' line 17: killed (FAIL)",
@@ -538,9 +538,9 @@
   ],
   "mutants": 4
  },
- "func_80012200": {
+ "hw_codebook_cache_age": {
   "executed_lines": 16,
-  "file": "game/audio/musyx/func_80012200.c",
+  "file": "game/audio/musyx/hw_codebook_cache_age.c",
   "killed": 6,
   "log": [
    "' + ' -> ' - ' line 17: SURVIVED (PASS)",
@@ -554,9 +554,9 @@
   ],
   "mutants": 8
  },
- "func_80012234": {
+ "hw_codebook_fetch": {
   "executed_lines": 51,
-  "file": "game/audio/musyx/func_80012234.c",
+  "file": "game/audio/musyx/hw_codebook_fetch.c",
   "killed": 23,
   "log": [
    "'4' -> '5' line 43: killed (FAIL)",
@@ -586,9 +586,9 @@
   ],
   "mutants": 24
  },
- "func_8001261C": {
+ "hw_sample_cache_free": {
   "executed_lines": 10,
-  "file": "game/audio/musyx/func_8001261C.c",
+  "file": "game/audio/musyx/hw_sample_cache_free.c",
   "killed": 4,
   "log": [
    "'0x80038350u' -> '0x80038351u' line 16: killed (FAIL)",
@@ -598,9 +598,9 @@
   ],
   "mutants": 4
  },
- "func_80012660": {
+ "hw_sample_cache_take_line": {
   "executed_lines": 35,
-  "file": "game/audio/musyx/func_80012660.c",
+  "file": "game/audio/musyx/hw_sample_cache_take_line.c",
   "killed": 5,
   "log": [
    "'0x80038358u' -> '0x80038359u' line 25: SURVIVED (PASS)",
@@ -614,9 +614,9 @@
   ],
   "mutants": 8
  },
- "func_80013964": {
+ "hw_frame_begin": {
   "executed_lines": 16,
-  "file": "game/audio/musyx/func_80013964.c",
+  "file": "game/audio/musyx/hw_frame_begin.c",
   "killed": 5,
   "log": [
    "'0x80038034u' -> '0x80038035u' line 20: killed (FAIL)",
@@ -630,9 +630,9 @@
   ],
   "mutants": 8
  },
- "func_80013C84": {
+ "hw_voice_positions_latch": {
   "executed_lines": 17,
-  "file": "game/audio/musyx/func_80013C84.c",
+  "file": "game/audio/musyx/hw_voice_positions_latch.c",
   "killed": 6,
   "log": [
    "' * ' -> ' + ' line 21: killed (FAIL)",
@@ -646,9 +646,9 @@
   ],
   "mutants": 8
  },
- "func_80013D70": {
+ "hw_subframe_process": {
   "executed_lines": 19,
-  "file": "game/audio/musyx/func_80013D70.c",
+  "file": "game/audio/musyx/hw_subframe_process.c",
   "killed": 8,
   "log": [
    "'0x8002C630u' -> '0x8002C631u' line 16: killed (FAIL)",
@@ -662,9 +662,9 @@
   ],
   "mutants": 8
  },
- "func_800140F8": {
+ "hw_frame_callback_install": {
   "executed_lines": 12,
-  "file": "game/audio/musyx/func_800140F8.c",
+  "file": "game/audio/musyx/hw_frame_callback_install.c",
   "killed": 5,
   "log": [
    "'0x80038024u' -> '0x80038025u' line 18: SURVIVED (PASS)",
@@ -678,9 +678,9 @@
   ],
   "mutants": 8
  },
- "func_80014374": {
+ "hw_flags_to_mode": {
   "executed_lines": 21,
-  "file": "game/audio/musyx/func_80014374.c",
+  "file": "game/audio/musyx/hw_flags_to_mode.c",
   "killed": 5,
   "log": [
    "' & ' -> ' | ' line 27: killed (FAIL)",
@@ -694,9 +694,9 @@
   ],
   "mutants": 8
  },
- "func_80014550": {
+ "hw_lock_init": {
   "executed_lines": 10,
-  "file": "game/audio/musyx/func_80014550.c",
+  "file": "game/audio/musyx/hw_lock_init.c",
   "killed": 7,
   "log": [
    "'0x80038368u' -> '0x80038369u' line 17: killed (FAIL)",
@@ -710,9 +710,9 @@
   ],
   "mutants": 8
  },
- "func_80014594": {
+ "hwDisableIrq": {
   "executed_lines": 13,
-  "file": "game/audio/musyx/func_80014594.c",
+  "file": "game/audio/musyx/hwDisableIrq.c",
   "killed": 6,
   "log": [
    "' + ' -> ' - ' line 20: killed (FAIL)",
@@ -726,9 +726,9 @@
   ],
   "mutants": 8
  },
- "func_800145DC": {
+ "hwEnableIrq": {
   "executed_lines": 15,
-  "file": "game/audio/musyx/func_800145DC.c",
+  "file": "game/audio/musyx/hwEnableIrq.c",
   "killed": 7,
   "log": [
    "'0' -> '1' line 16: killed (FAIL)",
@@ -742,9 +742,9 @@
   ],
   "mutants": 8
  },
- "func_80014624": {
+ "hwIRQEnterCritical": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80014624.c",
+  "file": "game/audio/musyx/hwIRQEnterCritical.c",
   "killed": 3,
   "log": [
    "'1' -> '2' line 16: SURVIVED (PASS)",
@@ -754,18 +754,18 @@
   ],
   "mutants": 4
  },
- "func_800146AC": {
+ "hwGlobalActivity": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_800146AC.c",
+  "file": "game/audio/musyx/hwGlobalActivity.c",
   "killed": 1,
   "log": [
    "'0' -> '1' line 16: killed (FAIL)"
   ],
   "mutants": 1
  },
- "func_800146B4": {
+ "hwInitSamplePlayback": {
   "executed_lines": 32,
-  "file": "game/audio/musyx/func_800146B4.c",
+  "file": "game/audio/musyx/hwInitSamplePlayback.c",
   "killed": 7,
   "log": [
    "' * ' -> ' + ' line 43: killed (FAIL)",
@@ -779,9 +779,9 @@
   ],
   "mutants": 8
  },
- "func_800148F8": {
+ "hwSetADSR": {
   "executed_lines": 12,
-  "file": "game/audio/musyx/func_800148F8.c",
+  "file": "game/audio/musyx/hwSetADSR.c",
   "killed": 5,
   "log": [
    "'0' -> '1' line 16: killed (FAIL)",
@@ -795,18 +795,18 @@
   ],
   "mutants": 8
  },
- "func_800149BC": {
+ "hwStart": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_800149BC.c",
+  "file": "game/audio/musyx/hwStart.c",
   "killed": 1,
   "log": [
    "'0x80011C84u' -> '0x80011C85u' line 16: killed (FAIL)"
   ],
   "mutants": 1
  },
- "func_800149DC": {
+ "hw_voice_hold_clear": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_800149DC.c",
+  "file": "game/audio/musyx/hw_voice_hold_clear.c",
   "killed": 6,
   "log": [
    "' + ' -> ' - ' line 16: killed (FAIL)",
@@ -818,9 +818,9 @@
   ],
   "mutants": 6
  },
- "func_80014A74": {
+ "hwSetVolume": {
   "executed_lines": 11,
-  "file": "game/audio/musyx/func_80014A74.c",
+  "file": "game/audio/musyx/hwSetVolume.c",
   "killed": 7,
   "log": [
    "' + ' -> ' - ' line 18: killed (FAIL)",
@@ -834,9 +834,9 @@
   ],
   "mutants": 8
  },
- "func_80014AF0": {
+ "hwBreak": {
   "executed_lines": 13,
-  "file": "game/audio/musyx/func_80014AF0.c",
+  "file": "game/audio/musyx/hwBreak.c",
   "killed": 5,
   "log": [
    "' + ' -> ' - ' line 16: SURVIVED (PASS)",
@@ -850,9 +850,9 @@
   ],
   "mutants": 8
  },
- "func_80014B3C": {
+ "hwKeyOff": {
   "executed_lines": 16,
-  "file": "game/audio/musyx/func_80014B3C.c",
+  "file": "game/audio/musyx/hwKeyOff.c",
   "killed": 4,
   "log": [
    "' != ' -> ' == ' line 19: killed (FAIL)",
@@ -866,9 +866,9 @@
   ],
   "mutants": 8
  },
- "func_80014CAC": {
+ "hwTransAddr": {
   "executed_lines": 15,
-  "file": "game/audio/musyx/func_80014CAC.c",
+  "file": "game/audio/musyx/hwTransAddr.c",
   "killed": 3,
   "log": [
    "' & ' -> ' | ' line 17: SURVIVED (PASS)",
@@ -878,9 +878,9 @@
   ],
   "mutants": 4
  },
- "func_80014CFC": {
+ "hwSaveSample": {
   "executed_lines": 8,
-  "file": "game/audio/musyx/func_80014CFC.c",
+  "file": "game/audio/musyx/hwSaveSample.c",
   "killed": 6,
   "log": [
    "'4' -> '5' line 13: killed (VACUOUS)",
@@ -892,9 +892,9 @@
   ],
   "mutants": 6
  },
- "func_80014D1C": {
+ "hw_ai_halt": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80014D1C.c",
+  "file": "game/audio/musyx/hw_ai_halt.c",
   "killed": 2,
   "log": [
    "'1' -> '2' line 16: killed (FAIL)",
@@ -911,9 +911,9 @@
   ],
   "mutants": 1
  },
- "func_80014E10": {
+ "dataInitStack": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80014E10.c",
+  "file": "game/audio/musyx/dataInitStack.c",
   "killed": 1,
   "log": [
    "'0x80038390u' -> '0x80038391u' line 16: SURVIVED (PASS)",
@@ -921,9 +921,9 @@
   ],
   "mutants": 2
  },
- "func_80014F14": {
+ "snd_group_insert_macros": {
   "executed_lines": 19,
-  "file": "game/audio/musyx/func_80014F14.c",
+  "file": "game/audio/musyx/snd_group_insert_macros.c",
   "killed": 6,
   "log": [
    "'pp_ld_u16(' -> 'pp_ld_s16(' line 23: SURVIVED (PASS)",
@@ -937,9 +937,9 @@
   ],
   "mutants": 8
  },
- "func_80014F80": {
+ "snd_group_insert_curves": {
   "executed_lines": 11,
-  "file": "game/audio/musyx/func_80014F80.c",
+  "file": "game/audio/musyx/snd_group_insert_curves.c",
   "killed": 1,
   "log": [
    "'pp_ld_u16(' -> 'pp_ld_s16(' line 18: SURVIVED (PASS)",
@@ -948,9 +948,9 @@
   ],
   "mutants": 3
  },
- "func_80014FEC": {
+ "snd_group_insert_keymaps": {
   "executed_lines": 11,
-  "file": "game/audio/musyx/func_80014FEC.c",
+  "file": "game/audio/musyx/snd_group_insert_keymaps.c",
   "killed": 1,
   "log": [
    "' != ' -> ' == ' line 18: SURVIVED (PASS)",
@@ -959,9 +959,9 @@
   ],
   "mutants": 3
  },
- "func_80015058": {
+ "snd_group_insert_layers": {
   "executed_lines": 11,
-  "file": "game/audio/musyx/func_80015058.c",
+  "file": "game/audio/musyx/snd_group_insert_layers.c",
   "killed": 1,
   "log": [
    "'65535' -> '65536' line 18: killed (FAIL)",
@@ -970,9 +970,9 @@
   ],
   "mutants": 3
  },
- "func_800150C8": {
+ "snd_group_remove_macros": {
   "executed_lines": 15,
-  "file": "game/audio/musyx/func_800150C8.c",
+  "file": "game/audio/musyx/snd_group_remove_macros.c",
   "killed": 3,
   "log": [
    "'pp_ld_u16(' -> 'pp_ld_s16(' line 21: SURVIVED (PASS)",
@@ -983,9 +983,9 @@
   ],
   "mutants": 5
  },
- "func_80015120": {
+ "snd_group_remove_curves": {
   "executed_lines": 15,
-  "file": "game/audio/musyx/func_80015120.c",
+  "file": "game/audio/musyx/snd_group_remove_curves.c",
   "killed": 3,
   "log": [
    "'pp_ld_u16(' -> 'pp_ld_s16(' line 21: SURVIVED (PASS)",
@@ -996,9 +996,9 @@
   ],
   "mutants": 5
  },
- "func_80015178": {
+ "snd_group_remove_keymaps": {
   "executed_lines": 11,
-  "file": "game/audio/musyx/func_80015178.c",
+  "file": "game/audio/musyx/snd_group_remove_keymaps.c",
   "killed": 1,
   "log": [
    "'65535' -> '65536' line 18: killed (TIMEOUT)",
@@ -1007,9 +1007,9 @@
   ],
   "mutants": 3
  },
- "func_800151D0": {
+ "snd_group_remove_layers": {
   "executed_lines": 11,
-  "file": "game/audio/musyx/func_800151D0.c",
+  "file": "game/audio/musyx/snd_group_remove_layers.c",
   "killed": 1,
   "log": [
    "'pp_ld_u16(' -> 'pp_ld_s16(' line 17: SURVIVED (PASS)",
@@ -1018,9 +1018,9 @@
   ],
   "mutants": 3
  },
- "func_80015228": {
+ "snd_group_insert_sdir": {
   "executed_lines": 16,
-  "file": "game/audio/musyx/func_80015228.c",
+  "file": "game/audio/musyx/snd_group_insert_sdir.c",
   "killed": 5,
   "log": [
    "' != ' -> ' == ' line 19: killed (FAIL)",
@@ -1033,9 +1033,9 @@
   ],
   "mutants": 7
  },
- "func_800152A8": {
+ "snd_group_remove_sdir": {
   "executed_lines": 20,
-  "file": "game/audio/musyx/func_800152A8.c",
+  "file": "game/audio/musyx/snd_group_remove_sdir.c",
   "killed": 5,
   "log": [
    "' != ' -> ' == ' line 18: killed (FAIL)",
@@ -1047,9 +1047,9 @@
   ],
   "mutants": 6
  },
- "func_800162AC": {
+ "dataAddSampleReference": {
   "executed_lines": 27,
-  "file": "game/audio/musyx/func_800162AC.c",
+  "file": "game/audio/musyx/dataAddSampleReference.c",
   "killed": 4,
   "log": [
    "'8' -> '9' line 27: killed (FAIL)",
@@ -1063,9 +1063,9 @@
   ],
   "mutants": 8
  },
- "func_800163A8": {
+ "dataRemoveSampleReference": {
   "executed_lines": 37,
-  "file": "game/audio/musyx/func_800163A8.c",
+  "file": "game/audio/musyx/dataRemoveSampleReference.c",
   "killed": 2,
   "log": [
    "'pp_ld_u16(' -> 'pp_ld_s16(' line 34: SURVIVED (PASS)",
@@ -1079,9 +1079,9 @@
   ],
   "mutants": 8
  },
- "func_800164D0": {
+ "dataInsertFX": {
   "executed_lines": 27,
-  "file": "game/audio/musyx/func_800164D0.c",
+  "file": "game/audio/musyx/dataInsertFX.c",
   "killed": 6,
   "log": [
    "'0' -> '1' line 23: killed (FAIL)",
@@ -1095,9 +1095,9 @@
   ],
   "mutants": 8
  },
- "func_80016BF8": {
+ "snd_macro_id_compare": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80016BF8.c",
+  "file": "game/audio/musyx/snd_macro_id_compare.c",
   "killed": 3,
   "log": [
    "'pp_ld_u16(' -> 'pp_ld_s16(' line 16: SURVIVED (PASS)",
@@ -1110,9 +1110,9 @@
   ],
   "mutants": 7
  },
- "func_80016CE0": {
+ "data_sdir_compare": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80016CE0.c",
+  "file": "game/audio/musyx/data_sdir_compare.c",
   "killed": 1,
   "log": [
    "' - ' -> ' + ' line 16: killed (FAIL)",
@@ -1121,9 +1121,9 @@
   ],
   "mutants": 3
  },
- "func_80016E40": {
+ "data_entry_compare": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80016E40.c",
+  "file": "game/audio/musyx/data_entry_compare.c",
   "killed": 4,
   "log": [
    "'4' -> '5' line 16: SURVIVED (PASS)",
@@ -1136,9 +1136,9 @@
   ],
   "mutants": 7
  },
- "func_80017018": {
+ "data_fx_compare": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80017018.c",
+  "file": "game/audio/musyx/data_fx_compare.c",
   "killed": 2,
   "log": [
    "'0' -> '1' line 16: SURVIVED (PASS)",
@@ -1151,9 +1151,9 @@
   ],
   "mutants": 7
  },
- "func_80017108": {
+ "dataInit": {
   "executed_lines": 21,
-  "file": "game/audio/musyx/func_80017108.c",
+  "file": "game/audio/musyx/dataInit.c",
   "killed": 4,
   "log": [
    "'2' -> '3' line 26: killed (FAIL)",
@@ -1167,9 +1167,9 @@
   ],
   "mutants": 8
  },
- "func_800171C0": {
+ "seq_note_pool_init": {
   "executed_lines": 22,
-  "file": "game/audio/musyx/func_800171C0.c",
+  "file": "game/audio/musyx/seq_note_pool_init.c",
   "killed": 7,
   "log": [
    "'256' -> '257' line 20: killed (FAIL)",
@@ -1183,9 +1183,9 @@
   ],
   "mutants": 8
  },
- "func_8001729C": {
+ "seq_notes_release": {
   "executed_lines": 39,
-  "file": "game/audio/musyx/func_8001729C.c",
+  "file": "game/audio/musyx/seq_notes_release.c",
   "killed": 6,
   "log": [
    "drop store line 27: killed (FAIL)",
@@ -1199,9 +1199,9 @@
   ],
   "mutants": 8
  },
- "func_8001734C": {
+ "seq_notes_kill": {
   "executed_lines": 21,
-  "file": "game/audio/musyx/func_8001734C.c",
+  "file": "game/audio/musyx/seq_notes_kill.c",
   "killed": 7,
   "log": [
    "' != ' -> ' == ' line 24: killed (FAIL)",
@@ -1215,9 +1215,9 @@
   ],
   "mutants": 8
  },
- "func_800173B4": {
+ "seq_note_alloc": {
   "executed_lines": 28,
-  "file": "game/audio/musyx/func_800173B4.c",
+  "file": "game/audio/musyx/seq_note_alloc.c",
   "killed": 7,
   "log": [
    "'0x80043EB0u' -> '0x80043EB1u' line 24: killed (FAIL)",
@@ -1231,9 +1231,9 @@
   ],
   "mutants": 8
  },
- "func_80017470": {
+ "seq_keyoff_note_free": {
   "executed_lines": 27,
-  "file": "game/audio/musyx/func_80017470.c",
+  "file": "game/audio/musyx/seq_keyoff_note_free.c",
   "killed": 6,
   "log": [
    "'0' -> '1' line 16: killed (FAIL)",
@@ -1247,9 +1247,9 @@
   ],
   "mutants": 8
  },
- "func_800174D0": {
+ "seq_note_to_keyoff": {
   "executed_lines": 29,
-  "file": "game/audio/musyx/func_800174D0.c",
+  "file": "game/audio/musyx/seq_note_to_keyoff.c",
   "killed": 7,
   "log": [
    "drop store line 23: killed (FAIL)",
@@ -1263,9 +1263,9 @@
   ],
   "mutants": 8
  },
- "func_80017540": {
+ "seq_keyoff_notes_reap": {
   "executed_lines": 38,
-  "file": "game/audio/musyx/func_80017540.c",
+  "file": "game/audio/musyx/seq_keyoff_notes_reap.c",
   "killed": 7,
   "log": [
    "'0x800201D0u' -> '0x800201D1u' line 49: killed (FAIL)",
@@ -1279,9 +1279,9 @@
   ],
   "mutants": 8
  },
- "func_800175A8": {
+ "seq_id_counter_reset": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_800175A8.c",
+  "file": "game/audio/musyx/seq_id_counter_reset.c",
   "killed": 2,
   "log": [
    "'0' -> '1' line 16: killed (FAIL)",
@@ -1290,9 +1290,9 @@
   ],
   "mutants": 3
  },
- "func_800175B4": {
+ "seq_public_id_new": {
   "executed_lines": 22,
-  "file": "game/audio/musyx/func_800175B4.c",
+  "file": "game/audio/musyx/seq_public_id_new.c",
   "killed": 4,
   "log": [
    "' * ' -> ' + ' line 24: killed (FAIL)",
@@ -1306,9 +1306,9 @@
   ],
   "mutants": 8
  },
- "func_80017644": {
+ "seqGetPrivateId": {
   "executed_lines": 16,
-  "file": "game/audio/musyx/func_80017644.c",
+  "file": "game/audio/musyx/seqGetPrivateId.c",
   "killed": 4,
   "log": [
    "'pp_ld_u8(' -> 'pp_ld_s8(' line 19: SURVIVED (PASS)",
@@ -1322,9 +1322,9 @@
   ],
   "mutants": 8
  },
- "func_80018A30": {
+ "seq_tempo_track_handle": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80018A30.c",
+  "file": "game/audio/musyx/seq_tempo_track_handle.c",
   "killed": 2,
   "log": [
    "'0x8004BE80u' -> '0x8004BE81u' line 16: killed (FAIL)",
@@ -1333,27 +1333,27 @@
   ],
   "mutants": 3
  },
- "func_80018C2C": {
+ "seqPause": {
   "executed_lines": 20,
-  "file": "game/audio/musyx/func_80018C2C.c",
+  "file": "game/audio/musyx/seqPause.c",
   "killed": 0,
   "log": [
    "' != ' -> ' == ' line 94: SURVIVED (PASS)"
   ],
   "mutants": 1
  },
- "func_80018D40": {
+ "seqStop": {
   "executed_lines": 20,
-  "file": "game/audio/musyx/func_80018D40.c",
+  "file": "game/audio/musyx/seqStop.c",
   "killed": 0,
   "log": [
    "' != ' -> ' == ' line 94: SURVIVED (PASS)"
   ],
   "mutants": 1
  },
- "func_80018E2C": {
+ "sndSeqStop": {
   "executed_lines": 79,
-  "file": "game/audio/musyx/func_80018E2C.c",
+  "file": "game/audio/musyx/sndSeqStop.c",
   "killed": 3,
   "log": [
    "'0x8002C630u' -> '0x8002C631u' line 123: killed (FAIL)",
@@ -1363,9 +1363,9 @@
   ],
   "mutants": 4
  },
- "func_80018E6C": {
+ "seqKillAllInstances": {
   "executed_lines": 96,
-  "file": "game/audio/musyx/func_80018E6C.c",
+  "file": "game/audio/musyx/seqKillAllInstances.c",
   "killed": 4,
   "log": [
    "' + ' -> ' - ' line 126: SURVIVED (PASS)",
@@ -1379,9 +1379,9 @@
   ],
   "mutants": 8
  },
- "func_80018F20": {
+ "seqSpeed": {
   "executed_lines": 30,
-  "file": "game/audio/musyx/func_80018F20.c",
+  "file": "game/audio/musyx/seqSpeed.c",
   "killed": 8,
   "log": [
    "'0x80043EB8u' -> '0x80043EB9u' line 39: killed (FAIL)",
@@ -1395,9 +1395,9 @@
   ],
   "mutants": 8
  },
- "func_80018FEC": {
+ "seqContinue": {
   "executed_lines": 30,
-  "file": "game/audio/musyx/func_80018FEC.c",
+  "file": "game/audio/musyx/seqContinue.c",
   "killed": 5,
   "log": [
    "'4032' -> '4033' line 39: killed (FAIL)",
@@ -1411,9 +1411,9 @@
   ],
   "mutants": 8
  },
- "func_800190AC": {
+ "seqMute": {
   "executed_lines": 31,
-  "file": "game/audio/musyx/func_800190AC.c",
+  "file": "game/audio/musyx/seqMute.c",
   "killed": 7,
   "log": [
    "'0x80043EB8u' -> '0x80043EB9u' line 39: killed (FAIL)",
@@ -1427,18 +1427,18 @@
   ],
   "mutants": 8
  },
- "func_80019194": {
+ "seqVolume": {
   "executed_lines": 23,
-  "file": "game/audio/musyx/func_80019194.c",
+  "file": "game/audio/musyx/seqVolume.c",
   "killed": 0,
   "log": [
    "' != ' -> ' == ' line 37: SURVIVED (PASS)"
   ],
   "mutants": 1
  },
- "func_800198C8": {
+ "seqHandle": {
   "executed_lines": 77,
-  "file": "game/audio/musyx/func_800198C8.c",
+  "file": "game/audio/musyx/seqHandle.c",
   "killed": 3,
   "log": [
    "' + ' -> ' - ' line 89: SURVIVED (PASS)",
@@ -1452,9 +1452,9 @@
   ],
   "mutants": 8
  },
- "func_800199F4": {
+ "seqInit": {
   "executed_lines": 39,
-  "file": "game/audio/musyx/func_800199F4.c",
+  "file": "game/audio/musyx/seqInit.c",
   "killed": 8,
   "log": [
    "' * ' -> ' + ' line 51: killed (FAIL)",
@@ -1468,9 +1468,9 @@
   ],
   "mutants": 8
  },
- "func_8001B154": {
+ "synth_update": {
   "executed_lines": 13,
-  "file": "game/audio/musyx/func_8001B154.c",
+  "file": "game/audio/musyx/synth_update.c",
   "killed": 5,
   "log": [
    "'0' -> '1' line 16: SURVIVED (PASS)",
@@ -1484,9 +1484,9 @@
   ],
   "mutants": 8
  },
- "func_8001B29C": {
+ "synth_fx_set_pan": {
   "executed_lines": 14,
-  "file": "game/audio/musyx/func_8001B29C.c",
+  "file": "game/audio/musyx/synth_fx_set_pan.c",
   "killed": 2,
   "log": [
    "'0x8001EDF4u' -> '0x8001EDF5u' line 19: killed (FAIL)",
@@ -1495,9 +1495,9 @@
   ],
   "mutants": 3
  },
- "func_8001B3A0": {
+ "synth_fx_set_span": {
   "executed_lines": 14,
-  "file": "game/audio/musyx/func_8001B3A0.c",
+  "file": "game/audio/musyx/synth_fx_set_span.c",
   "killed": 2,
   "log": [
    "' != ' -> ' == ' line 20: SURVIVED (PASS)",
@@ -1506,9 +1506,9 @@
   ],
   "mutants": 3
  },
- "func_8001B7C0": {
+ "synth_fx_set_volume": {
   "executed_lines": 14,
-  "file": "game/audio/musyx/func_8001B7C0.c",
+  "file": "game/audio/musyx/synth_fx_set_volume.c",
   "killed": 2,
   "log": [
    "'0x8001EDF4u' -> '0x8001EDF5u' line 19: killed (FAIL)",
@@ -1517,9 +1517,9 @@
   ],
   "mutants": 3
  },
- "func_8001B8C4": {
+ "synthSendKeyOff": {
   "executed_lines": 17,
-  "file": "game/audio/musyx/func_8001B8C4.c",
+  "file": "game/audio/musyx/synthSendKeyOff.c",
   "killed": 2,
   "log": [
    "'1' -> '2' line 18: killed (FAIL)",
@@ -1530,9 +1530,9 @@
   ],
   "mutants": 5
  },
- "func_8001C1D8": {
+ "synthInit": {
   "executed_lines": 59,
-  "file": "game/audio/musyx/func_8001C1D8.c",
+  "file": "game/audio/musyx/synthInit.c",
   "killed": 5,
   "log": [
    "'0' -> '1' line 24: killed (FAIL)",
@@ -1546,9 +1546,9 @@
   ],
   "mutants": 8
  },
- "func_8001C3CC": {
+ "streamHandle": {
   "executed_lines": 14,
-  "file": "game/audio/musyx/func_8001C3CC.c",
+  "file": "game/audio/musyx/streamHandle.c",
   "killed": 1,
   "log": [
    "' == ' -> ' != ' line 20: killed (FAIL)",
@@ -1562,9 +1562,9 @@
   ],
   "mutants": 8
  },
- "func_8001C508": {
+ "stream_buffers_flush": {
   "executed_lines": 13,
-  "file": "game/audio/musyx/func_8001C508.c",
+  "file": "game/audio/musyx/stream_buffers_flush.c",
   "killed": 0,
   "log": [
    "'0' -> '1' line 17: SURVIVED (PASS)",
@@ -1578,9 +1578,9 @@
   ],
   "mutants": 8
  },
- "func_8001D578": {
+ "s3d_emitters_remove_all": {
   "executed_lines": 12,
-  "file": "game/audio/musyx/func_8001D578.c",
+  "file": "game/audio/musyx/s3d_emitters_remove_all.c",
   "killed": 2,
   "log": [
    "'0x8004FD50u' -> '0x8004FD51u' line 51: SURVIVED (PASS)",
@@ -1589,9 +1589,9 @@
   ],
   "mutants": 3
  },
- "func_8001D928": {
+ "s3d_start_lists_clear": {
   "executed_lines": 11,
-  "file": "game/audio/musyx/func_8001D928.c",
+  "file": "game/audio/musyx/s3d_start_lists_clear.c",
   "killed": 3,
   "log": [
    "'0' -> '1' line 18: killed (FAIL)",
@@ -1603,9 +1603,9 @@
   ],
   "mutants": 6
  },
- "func_8001DDE0": {
+ "s3dHandle": {
   "executed_lines": 22,
-  "file": "game/audio/musyx/func_8001DDE0.c",
+  "file": "game/audio/musyx/s3dHandle.c",
   "killed": 3,
   "log": [
    "'0x8001DC08u' -> '0x8001DC09u' line 147: killed (FAIL)",
@@ -1616,9 +1616,9 @@
   ],
   "mutants": 5
  },
- "func_8001E0C0": {
+ "s3dInit": {
   "executed_lines": 10,
-  "file": "game/audio/musyx/func_8001E0C0.c",
+  "file": "game/audio/musyx/s3dInit.c",
   "killed": 2,
   "log": [
    "'0x8004FD54u' -> '0x8004FD55u' line 17: SURVIVED (PASS)",
@@ -1630,16 +1630,16 @@
   ],
   "mutants": 6
  },
- "func_8001E688": {
+ "f64_trunc_u32": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_8001E688.c",
+  "file": "game/audio/musyx/f64_trunc_u32.c",
   "killed": 0,
   "log": [],
   "mutants": 0
  },
- "func_8001E930": {
+ "sndConvertMs": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_8001E930.c",
+  "file": "game/audio/musyx/sndConvertMs.c",
   "killed": 0,
   "log": [
    "drop store line 16: SURVIVED (PASS)",
@@ -1647,16 +1647,16 @@
   ],
   "mutants": 2
  },
- "func_8001E9A0": {
+ "sndConvert2Ms": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_8001E9A0.c",
+  "file": "game/audio/musyx/sndConvert2Ms.c",
   "killed": 0,
   "log": [],
   "mutants": 0
  },
- "func_8001E9B0": {
+ "vidInit": {
   "executed_lines": 22,
-  "file": "game/audio/musyx/func_8001E9B0.c",
+  "file": "game/audio/musyx/vidInit.c",
   "killed": 7,
   "log": [
    "'0x80050C50u' -> '0x80050C51u' line 19: killed (FAIL)",
@@ -1670,9 +1670,9 @@
   ],
   "mutants": 8
  },
- "func_8001EAA0": {
+ "vid_list_find": {
   "executed_lines": 16,
-  "file": "game/audio/musyx/func_8001EAA0.c",
+  "file": "game/audio/musyx/vid_list_find.c",
   "killed": 5,
   "log": [
    "'8' -> '9' line 20: SURVIVED (PASS)",
@@ -1686,9 +1686,9 @@
   ],
   "mutants": 8
  },
- "func_8001EAEC": {
+ "vid_next_id": {
   "executed_lines": 15,
-  "file": "game/audio/musyx/func_8001EAEC.c",
+  "file": "game/audio/musyx/vid_next_id.c",
   "killed": 5,
   "log": [
    "' + ' -> ' - ' line 19: killed (FAIL)",
@@ -1699,9 +1699,9 @@
   ],
   "mutants": 5
  },
- "func_8001EB10": {
+ "vidRemoveVoiceReferences": {
   "executed_lines": 10,
-  "file": "game/audio/musyx/func_8001EB10.c",
+  "file": "game/audio/musyx/vidRemoveVoiceReferences.c",
   "killed": 4,
   "log": [
    "'96' -> '97' line 17: killed (FAIL)",
@@ -1711,9 +1711,9 @@
   ],
   "mutants": 4
  },
- "func_8001ECE0": {
+ "vidMakeNew": {
   "executed_lines": 45,
-  "file": "game/audio/musyx/func_8001ECE0.c",
+  "file": "game/audio/musyx/vidMakeNew.c",
   "killed": 7,
   "log": [
    "' + ' -> ' - ' line 58: killed (FAIL)",
@@ -1727,9 +1727,9 @@
   ],
   "mutants": 8
  },
- "func_8001EDF4": {
+ "vidGetInternalId": {
   "executed_lines": 27,
-  "file": "game/audio/musyx/func_8001EDF4.c",
+  "file": "game/audio/musyx/vidGetInternalId.c",
   "killed": 3,
   "log": [
    "'1' -> '2' line 42: killed (FAIL)",
@@ -1739,9 +1739,9 @@
   ],
   "mutants": 4
  },
- "func_8001EE34": {
+ "voiceInitPrioSort": {
   "executed_lines": 18,
-  "file": "game/audio/musyx/func_8001EE34.c",
+  "file": "game/audio/musyx/voiceInitPrioSort.c",
   "killed": 8,
   "log": [
    "'0' -> '1' line 21: killed (FAIL)",
@@ -1755,9 +1755,9 @@
   ],
   "mutants": 8
  },
- "func_8001EE9C": {
+ "voiceRemovePriority": {
   "executed_lines": 12,
-  "file": "game/audio/musyx/func_8001EE9C.c",
+  "file": "game/audio/musyx/voiceRemovePriority.c",
   "killed": 1,
   "log": [
    "' & ' -> ' | ' line 18: SURVIVED (PASS)",
@@ -1771,9 +1771,9 @@
   ],
   "mutants": 8
  },
- "func_8001F7EC": {
+ "voice_free_list_init": {
   "executed_lines": 19,
-  "file": "game/audio/musyx/func_8001F7EC.c",
+  "file": "game/audio/musyx/voice_free_list_init.c",
   "killed": 8,
   "log": [
    "'0' -> '1' line 17: killed (FAIL)",
@@ -1787,9 +1787,9 @@
   ],
   "mutants": 8
  },
- "func_8001F864": {
+ "voiceInit": {
   "executed_lines": 41,
-  "file": "game/audio/musyx/func_8001F864.c",
+  "file": "game/audio/musyx/voiceInit.c",
   "killed": 4,
   "log": [
    "'0' -> '1' line 55: killed (FAIL)",
@@ -1815,9 +1815,9 @@
   ],
   "mutants": 8
  },
- "func_8001F9D0": {
+ "voiceKill": {
   "executed_lines": 43,
-  "file": "game/audio/musyx/func_8001F9D0.c",
+  "file": "game/audio/musyx/voiceKill.c",
   "killed": 5,
   "log": [
    "' + ' -> ' - ' line 65: killed (FAIL)",
@@ -1831,9 +1831,9 @@
   ],
   "mutants": 8
  },
- "func_8001FA18": {
+ "voiceKillSound": {
   "executed_lines": 98,
-  "file": "game/audio/musyx/func_8001FA18.c",
+  "file": "game/audio/musyx/voiceKillSound.c",
   "killed": 4,
   "log": [
    "'0x8004BEB8u' -> '0x8004BEB9u' line 124: SURVIVED (PASS)",
@@ -1847,9 +1847,9 @@
   ],
   "mutants": 8
  },
- "func_8001FAE4": {
+ "synthKillAllVoices": {
   "executed_lines": 61,
-  "file": "game/audio/musyx/func_8001FAE4.c",
+  "file": "game/audio/musyx/synthKillAllVoices.c",
   "killed": 4,
   "log": [
    "drop store line 84: SURVIVED (PASS)",
@@ -1863,9 +1863,9 @@
   ],
   "mutants": 8
  },
- "func_8001FE58": {
+ "sndFXKeyOff": {
   "executed_lines": 17,
-  "file": "game/audio/musyx/func_8001FE58.c",
+  "file": "game/audio/musyx/sndFXKeyOff.c",
   "killed": 4,
   "log": [
    "'0x8001B8C4u' -> '0x8001B8C5u' line 21: killed (FAIL)",
@@ -1877,9 +1877,9 @@
   ],
   "mutants": 6
  },
- "func_8001FEA4": {
+ "snd_fx_volume": {
   "executed_lines": 17,
-  "file": "game/audio/musyx/func_8001FEA4.c",
+  "file": "game/audio/musyx/snd_fx_volume.c",
   "killed": 4,
   "log": [
    "'1' -> '2' line 17: SURVIVED (PASS)",
@@ -1891,9 +1891,9 @@
   ],
   "mutants": 6
  },
- "func_8001FF4C": {
+ "snd_fx_surround_pan": {
   "executed_lines": 17,
-  "file": "game/audio/musyx/func_8001FF4C.c",
+  "file": "game/audio/musyx/snd_fx_surround_pan.c",
   "killed": 4,
   "log": [
    "'pp_ld_u8(' -> 'pp_ld_s8(' line 18: SURVIVED (PASS)",
@@ -1905,9 +1905,9 @@
   ],
   "mutants": 6
  },
- "func_8001FFA0": {
+ "snd_fx_doppler": {
   "executed_lines": 17,
-  "file": "game/audio/musyx/func_8001FFA0.c",
+  "file": "game/audio/musyx/snd_fx_doppler.c",
   "killed": 4,
   "log": [
    "'0x8001B4A4u' -> '0x8001B4A5u' line 21: killed (FAIL)",
@@ -1919,9 +1919,9 @@
   ],
   "mutants": 6
  },
- "func_8001FFF4": {
+ "snd_fx_panning": {
   "executed_lines": 17,
-  "file": "game/audio/musyx/func_8001FFF4.c",
+  "file": "game/audio/musyx/snd_fx_panning.c",
   "killed": 4,
   "log": [
    "'0x800145DCu' -> '0x800145DDu' line 22: killed (FAIL)",
@@ -1933,9 +1933,9 @@
   ],
   "mutants": 6
  },
- "func_80020174": {
+ "sndFXStartEx": {
   "executed_lines": 17,
-  "file": "game/audio/musyx/func_80020174.c",
+  "file": "game/audio/musyx/sndFXStartEx.c",
   "killed": 4,
   "log": [
    "'0x800145DCu' -> '0x800145DDu' line 22: killed (FAIL)",
@@ -1947,9 +1947,9 @@
   ],
   "mutants": 6
  },
- "func_800201D0": {
+ "sndFXCheck": {
   "executed_lines": 13,
-  "file": "game/audio/musyx/func_800201D0.c",
+  "file": "game/audio/musyx/sndFXCheck.c",
   "killed": 3,
   "log": [
    "'1' -> '2' line 16: killed (FAIL)",
@@ -1958,9 +1958,9 @@
   ],
   "mutants": 3
  },
- "func_80020274": {
+ "sndSilence": {
   "executed_lines": 16,
-  "file": "game/audio/musyx/func_80020274.c",
+  "file": "game/audio/musyx/sndSilence.c",
   "killed": 7,
   "log": [
    "'0x8001FAE4u' -> '0x8001FAE5u' line 21: killed (FAIL)",
@@ -1974,9 +1974,9 @@
   ],
   "mutants": 8
  },
- "func_8002043C": {
+ "sndVolume": {
   "executed_lines": 14,
-  "file": "game/audio/musyx/func_8002043C.c",
+  "file": "game/audio/musyx/sndVolume.c",
   "killed": 4,
   "log": [
    "'0x8001B9F8u' -> '0x8001B9F9u' line 19: killed (FAIL)",
@@ -1989,9 +1989,9 @@
   ],
   "mutants": 7
  },
- "func_80020494": {
+ "sndMasterVolume": {
   "executed_lines": 17,
-  "file": "game/audio/musyx/func_80020494.c",
+  "file": "game/audio/musyx/sndMasterVolume.c",
   "killed": 8,
   "log": [
    "'0x8002C630u' -> '0x8002C631u' line 16: killed (FAIL)",
@@ -2005,9 +2005,9 @@
   ],
   "mutants": 8
  },
- "func_80020518": {
+ "snd_set_mono": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80020518.c",
+  "file": "game/audio/musyx/snd_set_mono.c",
   "killed": 0,
   "log": [
    "'0x8004F2F8u' -> '0x8004F2F9u' line 16: SURVIVED (PASS)"
@@ -2027,18 +2027,18 @@
   ],
   "mutants": 5
  },
- "func_800205E4": {
+ "snd_pre_nmi": {
   "executed_lines": 7,
-  "file": "game/audio/musyx/func_800205E4.c",
+  "file": "game/audio/musyx/snd_pre_nmi.c",
   "killed": 1,
   "log": [
    "'0x80014D1Cu' -> '0x80014D1Du' line 11: killed (FAIL)"
   ],
   "mutants": 1
  },
- "func_80020820": {
+ "inpResetMidiCtrl": {
   "executed_lines": 29,
-  "file": "game/audio/musyx/func_80020820.c",
+  "file": "game/audio/musyx/inpResetMidiCtrl.c",
   "killed": 6,
   "log": [
    "' * ' -> ' + ' line 28: killed (FAIL)",
@@ -2052,9 +2052,9 @@
   ],
   "mutants": 8
  },
- "func_8002106C": {
+ "inpInit": {
   "executed_lines": 44,
-  "file": "game/audio/musyx/func_8002106C.c",
+  "file": "game/audio/musyx/inpInit.c",
   "killed": 3,
   "log": [
    "'0' -> '1' line 41: SURVIVED (PASS)",
@@ -2068,9 +2068,9 @@
   ],
   "mutants": 8
  },
- "func_80021428": {
+ "inpGetVolume": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80021428.c",
+  "file": "game/audio/musyx/inpGetVolume.c",
   "killed": 4,
   "log": [
    "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)",
@@ -2080,9 +2080,9 @@
   ],
   "mutants": 4
  },
- "func_80021448": {
+ "inpGetPanning": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80021448.c",
+  "file": "game/audio/musyx/inpGetPanning.c",
   "killed": 4,
   "log": [
    "' + ' -> ' - ' line 16: killed (FAIL)",
@@ -2092,9 +2092,9 @@
   ],
   "mutants": 4
  },
- "func_80021468": {
+ "inpGetSurPanning": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80021468.c",
+  "file": "game/audio/musyx/inpGetSurPanning.c",
   "killed": 4,
   "log": [
    "' + ' -> ' - ' line 16: killed (FAIL)",
@@ -2104,9 +2104,9 @@
   ],
   "mutants": 4
  },
- "func_80021488": {
+ "inpGetPitchBend": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80021488.c",
+  "file": "game/audio/musyx/inpGetPitchBend.c",
   "killed": 4,
   "log": [
    "' * ' -> ' + ' line 16: killed (FAIL)",
@@ -2116,9 +2116,9 @@
   ],
   "mutants": 4
  },
- "func_800214A8": {
+ "inpGetDoppler": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_800214A8.c",
+  "file": "game/audio/musyx/inpGetDoppler.c",
   "killed": 4,
   "log": [
    "'268' -> '269' line 16: killed (FAIL)",
@@ -2128,9 +2128,9 @@
   ],
   "mutants": 4
  },
- "func_800214C8": {
+ "inpGetModulation": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_800214C8.c",
+  "file": "game/audio/musyx/inpGetModulation.c",
   "killed": 1,
   "log": [
    "' * ' -> ' + ' line 16: SURVIVED (PASS)",
@@ -2140,9 +2140,9 @@
   ],
   "mutants": 4
  },
- "func_800214E8": {
+ "inpGetPedal": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_800214E8.c",
+  "file": "game/audio/musyx/inpGetPedal.c",
   "killed": 1,
   "log": [
    "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)",
@@ -2152,9 +2152,9 @@
   ],
   "mutants": 4
  },
- "func_80021508": {
+ "inpGetPortamento": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80021508.c",
+  "file": "game/audio/musyx/inpGetPortamento.c",
   "killed": 2,
   "log": [
    "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)",
@@ -2164,9 +2164,9 @@
   ],
   "mutants": 4
  },
- "func_80021528": {
+ "inpGetReverb": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80021528.c",
+  "file": "game/audio/musyx/inpGetReverb.c",
   "killed": 1,
   "log": [
    "'0x80021150u' -> '0x80021151u' line 16: killed (FAIL)",
@@ -2176,9 +2176,9 @@
   ],
   "mutants": 4
  },
- "func_800218CC": {
+ "voiceInitLastStarted": {
   "executed_lines": 21,
-  "file": "game/audio/musyx/func_800218CC.c",
+  "file": "game/audio/musyx/voiceInitLastStarted.c",
   "killed": 6,
   "log": [
    "'0' -> '1' line 18: killed (FAIL)",
@@ -2192,9 +2192,9 @@
   ],
   "mutants": 8
  },
- "func_80021B9C": {
+ "synth_mcmd_wait_ms": {
   "executed_lines": 10,
-  "file": "game/audio/musyx/func_80021B9C.c",
+  "file": "game/audio/musyx/synth_mcmd_wait_ms.c",
   "killed": 5,
   "log": [
    "'0x8002193Cu' -> '0x8002193Du' line 17: killed (FAIL)",
@@ -2205,9 +2205,9 @@
   ],
   "mutants": 5
  },
- "func_80021BC0": {
+ "synth_mcmd_end": {
   "executed_lines": 11,
-  "file": "game/audio/musyx/func_80021BC0.c",
+  "file": "game/audio/musyx/synth_mcmd_end.c",
   "killed": 3,
   "log": [
    "'0x8001F6ECu' -> '0x8001F6EDu' line 17: killed (FAIL)",
@@ -2216,9 +2216,9 @@
   ],
   "mutants": 3
  },
- "func_8002243C": {
+ "synth_mcmd_set_age_count": {
   "executed_lines": 10,
-  "file": "game/audio/musyx/func_8002243C.c",
+  "file": "game/audio/musyx/synth_mcmd_set_age_count.c",
   "killed": 2,
   "log": [
    "'16' -> '17' line 16: SURVIVED (PASS)",
@@ -2232,9 +2232,9 @@
   ],
   "mutants": 8
  },
- "func_8002245C": {
+ "synth_mcmd_age_cnt_speed": {
   "executed_lines": 19,
-  "file": "game/audio/musyx/func_8002245C.c",
+  "file": "game/audio/musyx/synth_mcmd_age_cnt_speed.c",
   "killed": 8,
   "log": [
    "' != ' -> ' == ' line 18: killed (FAIL)",
@@ -2248,9 +2248,9 @@
   ],
   "mutants": 8
  },
- "func_800225FC": {
+ "synth_mcmd_set_note": {
   "executed_lines": 16,
-  "file": "game/audio/musyx/func_800225FC.c",
+  "file": "game/audio/musyx/synth_mcmd_set_note.c",
   "killed": 6,
   "log": [
    "'4' -> '5' line 22: killed (FAIL)",
@@ -2264,9 +2264,9 @@
   ],
   "mutants": 8
  },
- "func_80022678": {
+ "synth_mcmd_add_note": {
   "executed_lines": 21,
-  "file": "game/audio/musyx/func_80022678.c",
+  "file": "game/audio/musyx/synth_mcmd_add_note.c",
   "killed": 4,
   "log": [
    "' < ' -> ' <= ' line 24: SURVIVED (PASS)",
@@ -2280,9 +2280,9 @@
   ],
   "mutants": 8
  },
- "func_80022A78": {
+ "synth_mcmd_key_off": {
   "executed_lines": 10,
-  "file": "game/audio/musyx/func_80022A78.c",
+  "file": "game/audio/musyx/synth_mcmd_key_off.c",
   "killed": 6,
   "log": [
    "'128' -> '129' line 16: killed (FAIL)",
@@ -2294,9 +2294,9 @@
   ],
   "mutants": 6
  },
- "func_80023520": {
+ "synth_mcmd_envelope": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80023520.c",
+  "file": "game/audio/musyx/synth_mcmd_envelope.c",
   "killed": 3,
   "log": [
    "'0x800233B0u' -> '0x800233B1u' line 16: killed (FAIL)",
@@ -2305,9 +2305,9 @@
   ],
   "mutants": 3
  },
- "func_80023544": {
+ "synth_mcmd_fade_in": {
   "executed_lines": 9,
-  "file": "game/audio/musyx/func_80023544.c",
+  "file": "game/audio/musyx/synth_mcmd_fade_in.c",
   "killed": 2,
   "log": [
    "'0x800233B0u' -> '0x800233B1u' line 16: killed (FAIL)",
@@ -2315,9 +2315,9 @@
   ],
   "mutants": 2
  },
- "func_80023E9C": {
+ "macHandle": {
   "executed_lines": 190,
-  "file": "game/audio/musyx/func_80023E9C.c",
+  "file": "game/audio/musyx/macHandle.c",
   "killed": 23,
   "log": [
    "'4' -> '5' line 197: killed (FAIL)",
@@ -2450,9 +2450,9 @@
   ],
   "mutants": 8
  },
- "func_80096130": {
+ "res_slot_release": {
   "executed_lines": 18,
-  "file": "game/memory/func_80096130.c",
+  "file": "game/memory/res_slot_release.c",
   "killed": 4,
   "log": [
    "'0' -> '1' line 21: SURVIVED (PASS)",
@@ -2466,9 +2466,9 @@
   ],
   "mutants": 8
  },
- "func_800B0EA0": {
+ "rgba5551_lerp": {
   "executed_lines": 20,
-  "file": "game/render/func_800B0EA0.c",
+  "file": "game/render/rgba5551_lerp.c",
   "killed": 4,
   "log": [
    "' & ' -> ' | ' line 25: killed (FAIL)",
@@ -2482,9 +2482,9 @@
   ],
   "mutants": 8
  },
- "func_800B3704": {
+ "NewBlit": {
   "executed_lines": 26,
-  "file": "game/hud/func_800B3704.c",
+  "file": "game/hud/NewBlit.c",
   "killed": 5,
   "log": [
    "'40' -> '41' line 27: SURVIVED (PASS)",
@@ -2498,9 +2498,9 @@
   ],
   "mutants": 8
  },
- "func_800B59F0": {
+ "video_options_draw": {
   "executed_lines": 15,
-  "file": "game/render/func_800B59F0.c",
+  "file": "game/render/video_options_draw.c",
   "killed": 2,
   "log": [
    "' == ' -> ' != ' line 27: killed (FAIL)",
@@ -2510,9 +2510,9 @@
   ],
   "mutants": 4
  },
- "func_800F7F3C": {
+ "results_sort": {
   "executed_lines": 66,
-  "file": "game/frontend/func_800F7F3C.c",
+  "file": "game/frontend/results_sort.c",
   "killed": 4,
   "log": [
    "' == ' -> ' != ' line 24: SURVIVED (PASS)",
@@ -2526,9 +2526,9 @@
   ],
   "mutants": 8
  },
- "func_800F857C": {
+ "results_menu_boxes_set": {
   "executed_lines": 17,
-  "file": "game/frontend/func_800F857C.c",
+  "file": "game/frontend/results_menu_boxes_set.c",
   "killed": 0,
   "log": [
    "'0x80138870u' -> '0x80138871u' line 51: SURVIVED (PASS)",
@@ -2552,9 +2552,9 @@
   ],
   "mutants": 8
  },
- "music_seq_load": {
+ "car_model_build": {
   "executed_lines": 80,
-  "file": "game/cars/music_seq_load.c",
+  "file": "game/cars/car_model_build.c",
   "killed": 8,
   "log": [
    "'0x8011ADC0u' -> '0x8011ADC1u' line 53: killed (FAIL)",

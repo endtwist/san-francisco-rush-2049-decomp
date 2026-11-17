@@ -1,0 +1,37 @@
+/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
+ *   function : downshift
+ *   ROM addr : 0x800E30AC   size: 72 bytes   image: game (0x80086A50)
+ *   subsystem: physics
+ *   source   : SFRush2049-decomp/src/blob/func_800E30AC.c (byte-matched; lock src/blob/func_800E30AC.c)
+ *   generator: port.py 1.4 (26da2ad89b)
+ * Hand fixes go in game/physics/downshift.c (see docs/058). */
+#include "pp_rt.h"
+
+void pp_downshift(u32 arg0);
+
+/* downshift @ 0x800E30AC: mechanically ported by port.py */
+void pp_downshift(u32 arg0)
+{
+    {
+        f32 temp_f0;
+        s16 temp_v0;
+        temp_v0 = pp_ld_s16(arg0 + 1012 * 1u);
+        if (temp_v0 >= 2)
+            {
+                temp_f0 = pp_ld_f32(arg0 + 1812 * 1u);
+                if (pp_ld_f32(arg0 + 1624 * 1u) < temp_f0)
+                    {
+                        pp_st_s16(arg0 + 1012 * 1u, (s16)(temp_v0 - 1));
+                        pp_st_f32(arg0 + 1624 * 1u, temp_f0 + 1.0f);
+                    }
+            }
+    }
+}
+
+PPRet pp_thunk_downshift(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_downshift(a[0].v.i);
+    return r;
+}
+const PPPortInfo pp_info_downshift = { "downshift", 0x800E30ACu, "i", 'v', 32, pp_thunk_downshift, 'g' };

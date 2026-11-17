@@ -472,7 +472,7 @@ static void suite_printf(void)
                 else pp_st_u32(ap + 4 * slot++, a[k].v.i);
             }
             PPArg fc[3] = { AI(buf), AI(fmt), AI(ap) };
-            D("fcvt", ctx, 3, "iii", fc);
+            D("vsprintf", ctx, 3, "iii", fc);
         }
     }
 }
@@ -639,8 +639,8 @@ static void suite_os(void)
         pp_st_u32(Q + 20, BUF);
         snprintf(ctx, sizeof ctx, "direct#%d(count=%d valid=%d first=%d)", t, cnt, pp_ld_s32(Q + 8), pp_ld_s32(Q + 12));
         PPArg s[3] = { AI(Q), AI(rnd()), AI(0) };
-        D("osJamMesg", ctx, 3, "iii", s);       /* 0x800075E0 = send */
-        D("osSendMesg", ctx, 3, "iii", s);      /* 0x80007440 = jam  */
+        D("osSendMesg", ctx, 3, "iii", s);       /* 0x800075E0 = send */
+        D("osJamMesg", ctx, 3, "iii", s);      /* 0x80007440 = jam  */
         PPArg rv[3] = { AI(Q), AI(t & 1 ? MP : 0), AI(0) };
         D("osRecvMesg", ctx, 3, "iii", rv);
         PPArg c[3] = { AI(Q), AI(BUF), AI(cnt) };
@@ -651,7 +651,7 @@ static void suite_os(void)
         pp_st_u32(0x8002C350u, rnd() & 1);   /* gEventTypeFlag */
         pp_st_s32(Q + 8, 0);
         PPArg e[3] = { AI(ev), AI(Q), AI(rnd()) };
-        D("osSetEventMesgAlt", ctx, 3, "iii", e);
+        D("osSetEventMesg", ctx, 3, "iii", e);
         /* osScAddClient(sc, client, mq) on synthetic records */
         PPArg sc[3] = { AI(SCR + 0x1000), AI(SCR + 0x900), AI(Q) };
         pp_st_u32(SCR + 0x1000 + 0x260, rnd());
@@ -659,7 +659,7 @@ static void suite_os(void)
         /* osGetThreadPri (decomp osPfsReAllocate): explicit thread and NULL (= running thread) */
         pp_st_s32(TH + 0x14, (s32)rnd());
         PPArg gp[1] = { AI(t & 1 ? TH : 0) };
-        D("osPfsReAllocate", ctx, 1, "i", gp);
+        D("osGetThreadId", ctx, 1, "i", gp);
         static const u32 va[] = { 0x80000000u, 0x80123456u, 0x9FFFFFFFu, 0xA0000000u, 0xA07FFFFCu, 0xBFFFFFFFu };
         PPArg v[1] = { AI(va[t % 6] ^ (t >= 6 ? (rnd() & 0x00FFFFFCu) : 0)) };
         D("osVirtualToPhysical", ctx, 1, "i", v);
@@ -700,7 +700,7 @@ static void suite_os(void)
  * RDRAM byte (mipsi drops MMIO, COP0 writes are ignored). */
 static void suite_hw_neutral(void)
 {
-    static const char *names[] = { "osSetGlobalIntMask", "__osDisableInt", "__osRestoreInt", "osWritebackDCache",
+    static const char *names[] = { "osSetIntMask", "__osDisableInt", "__osRestoreInt", "osWritebackDCache",
                                    "__osSpGetStatus" };
     for (int i = 0; i < (int)(sizeof names / sizeof names[0]); i++) {
         const PPShim *s = pp_shim_lookup_name(names[i]);

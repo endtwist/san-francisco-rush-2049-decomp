@@ -27,7 +27,7 @@ loop_2:
                 new_var = temp_v0;
                 if (new_var != 0 && pp_ld_s32((u32)(var_s0 + 0)) != -1 && 0 == (s32)pp_call_i(temp_v0, "i", "indirect", 1, pp_ai((u32)var_s0)))
                     {
-                        pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)var_s0));
+                        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)var_s0));
                         var_s1 -= 1 * 4u;
                         var_v1 = 0x80149450u + (u32)pp_ld_s32(0x80149788u) * 4u;
                     }

@@ -23,7 +23,7 @@ void pp_particle_lifetime_set(void)
         for (i = 0; i < 4; i++)
             {
                 pp_copy(_fp + 52, 0x8011464Cu, 4u);
-                pp_st_u32(0x80114638u, pp_call_i(0x800B24ECu, "iiiii", "func_800B24EC", 5, pp_ai(0x801202E8u), pp_ai(_fp + 48), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1)));
+                pp_st_u32(0x80114638u, pp_call_i(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, pp_ai(0x801202E8u), pp_ai(_fp + 48), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1)));
                 scale = (f32)pp_ld_s32(0x801391E4u);
                 right = pp_ld_f32(0x80114264u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 0 /*.rect*/ + 1 * 4u) * scale;
                 bottom = pp_ld_f32(0x80114264u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 0 /*.rect*/ + 3 * 4u) * scale;
@@ -41,7 +41,7 @@ void pp_particle_lifetime_set(void)
                 pp_st_f32(_fp + 0 + 9 * 4u, right);
                 pp_st_f32(_fp + 0 + 10 * 4u, top);
                 pp_st_f32(_fp + 0 + 11 * 4u, scale);
-                pp_st_u32(0x80114628u + (u32)i * 4u, pp_call_i(0x800A78BCu, "iiiiii", "func_800A78BC", 6, pp_ai(4), pp_ai(_fp + 0), pp_ai(pp_ld_u16(_fp + 48)), pp_ai(_fp + 52), pp_ai(pp_ld_u32(0x801145D4u + (u32)pp_ld_s16(0x80151AD0u) * 16u + (u32)i * 4u) | 4624), pp_ai(1)));
+                pp_st_u32(0x80114628u + (u32)i * 4u, pp_call_i(0x800A78BCu, "iiiiii", "prim_alloc", 6, pp_ai(4), pp_ai(_fp + 0), pp_ai(pp_ld_u16(_fp + 48)), pp_ai(_fp + 52), pp_ai(pp_ld_u32(0x801145D4u + (u32)pp_ld_s16(0x80151AD0u) * 16u + (u32)i * 4u) | 4624), pp_ai(1)));
                 ({ u32 _t1 = pp_ld_u32(0x80114628u + (u32)i * 4u) + 2 /*.flags*/; pp_st_u16(_t1, (u16)(pp_ld_u16(_t1) & 32767)); });
                 if (pp_ld_s32(0x8011463Cu + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 4u) == 1)
                     {
@@ -55,11 +55,11 @@ void pp_particle_lifetime_set(void)
             }
         if (pp_ld_u32(0x801174B4u) & 128)
             {
-                pp_st_u32(0x80114624u, pp_call_i(0x800B37E8u, "iiii", "sound_control", 4, pp_ai(0), pp_ai(0), pp_ai(0x8011421Cu), pp_ai(2)));
+                pp_st_u32(0x80114624u, pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(0), pp_ai(0), pp_ai(0x8011421Cu), pp_ai(2)));
             }
         else
             {
-                pp_st_u32(0x80114624u, pp_call_i(0x800B37E8u, "iiii", "sound_control", 4, pp_ai(0), pp_ai(0), pp_ai(0x801141D4u), pp_ai(2)));
+                pp_st_u32(0x80114624u, pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(0), pp_ai(0), pp_ai(0x801141D4u), pp_ai(2)));
             }
     }
 }

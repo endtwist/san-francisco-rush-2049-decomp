@@ -13,7 +13,7 @@ void pp_physics_init_mode0(void);
 void pp_physics_init_mode0(void)
 {
     {
-        pp_call_v(0x800D6160u, "i", "func_800D6160", 1, pp_ai(0));
+        pp_call_v(0x800D6160u, "i", "music_start_selected", 1, pp_ai(0));
     }
 }
 

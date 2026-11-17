@@ -14,30 +14,30 @@ s32 pp_menu_confirm_dialog(u32 arg0)
 {
     {
         s32 temp_s1;
-        if ((s32)pp_call_i(0x800CCEFCu, "i", "func_800CCEFC", 1, pp_ai(arg0)) == 0)
+        if ((s32)pp_call_i(0x800CCEFCu, "i", "profile_load", 1, pp_ai(arg0)) == 0)
             {
                 return 0;
             }
         temp_s1 = pp_ld_s32(pp_ld_u32(pp_ld_u32(arg0) + 44 * 1u));
         pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 140)), pp_ai(0), pp_ai(1152u));
-        pp_call_v(0x800A2504u, "iii", "slot_state_lookup", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 140)), pp_ai(1152));
+        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 140)), pp_ai(1152));
         pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 1292)), pp_ai(0), pp_ai(256u));
-        pp_call_v(0x800A2504u, "iii", "slot_state_lookup", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1292)), pp_ai(256));
+        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1292)), pp_ai(256));
         pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 1548)), pp_ai(0), pp_ai(96u));
-        pp_call_v(0x800A2504u, "iii", "slot_state_lookup", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1548)), pp_ai(96));
+        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1548)), pp_ai(96));
         pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 1644)), pp_ai(0), pp_ai(24u));
-        pp_call_v(0x800A2504u, "iii", "slot_state_lookup", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1644)), pp_ai(24));
+        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1644)), pp_ai(24));
         pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 1668)), pp_ai(0), pp_ai(112u));
-        pp_call_v(0x800A2504u, "iii", "slot_state_lookup", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1668)), pp_ai(112));
+        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1668)), pp_ai(112));
         pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_s1 + 1780)), pp_ai(0), pp_ai(76u));
-        pp_call_v(0x800A2504u, "iii", "slot_state_lookup", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1780)), pp_ai(76));
-        if ((s8)pp_call_i(0x800A2378u, "ii", "MaxPathZeroControls", 2, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai(0)) == 0)
+        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai((u32)(temp_s1 + 1780)), pp_ai(76));
+        if ((s8)pp_call_i(0x800A2378u, "ii", "pak_note_flush_locked", 2, pp_ai(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)), pp_ai(0)) == 0)
             {
                 (s32)pp_call_i(0x800C7308u, "i", "object_render_cleanup", 1, pp_ai(arg0));
                 return 0;
             }
         pp_call_v(0x80094A54u, "i", "audio_channel_priority", 1, pp_ai((u32)(s32)arg0));
-        (s32)pp_call_i(0x800A21A4u, "ii", "track_collision_setup", 2, pp_ai((u32)(s32)pp_ld_u8(pp_ld_u32(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)) + 16 * 1u)), pp_ai(1));
+        (s32)pp_call_i(0x800A21A4u, "ii", "pak_port_flush", 2, pp_ai((u32)(s32)pp_ld_u8(pp_ld_u32(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u)) + 16 * 1u)), pp_ai(1));
         return 1;
     }
 }

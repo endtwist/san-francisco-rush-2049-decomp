@@ -21,7 +21,7 @@ void pp_object_render_cleanup(u32 arg0)
                 temp_a0 = pp_ld_u32(temp_v0 + 8 * 1u);
                 if (temp_a0 != 0)
                     {
-                        pp_call_v(0x800A25C0u, "i", "AdjustSteer", 1, pp_ai(temp_a0));
+                        pp_call_v(0x800A25C0u, "i", "pak_note_image_free", 1, pp_ai(temp_a0));
                         pp_st_s32(temp_v0 + 44 * 1u, 0);
                     }
             }

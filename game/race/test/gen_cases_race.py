@@ -1002,7 +1002,7 @@ def countdown():
             T([p(0x8014A110, 4, m)], "mode %d" % m)
         for k in (-1, 0, 1, 5, 6, 7, 0x7F):
             T([p(0x8014A110, 4, 2), p(0x8014978C, 1, k)] + [p(0x80111754 + 4 * j, 4, fb(100.0 + 10 * j)) for j in range(6)], "mode 2 course %d" % k)
-    return {"countdown": cd, "go_reset": gr, "time_limit": tl}
+    return {"race_state_update": cd, "go_reset": gr, "time_limit": tl}
 
 
 def _fbits(v):

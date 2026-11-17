@@ -24,7 +24,7 @@ static /* func_80025120 @ 0x80025120: mechanically ported by port.py */
 void pp_func_80025120(s32 token)
 {
     {
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x800586A8u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x800586A8u), pp_ai(0), pp_ai(0));
     }
 }
 

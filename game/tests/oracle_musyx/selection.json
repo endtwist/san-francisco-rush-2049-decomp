@@ -51,7 +51,7 @@
   ],
   "verdict": "PASS"
  },
- "audio_bus_mix": {
+ "profile_option_set": {
   "addr": "0x800B4818",
   "diff_pass": 160,
   "diff_total": 160,
@@ -60,7 +60,7 @@
   "note": "",
   "path": "cloud/work/frontier/dot_audio_bus_reopen/group.c",
   "size": 720,
-  "sym": "audio_bus_mix",
+  "sym": "profile_option_set",
   "tried": [
    {
     "diff": "160/160",
@@ -155,23 +155,23 @@
   ],
   "verdict": "PASS"
  },
- "audio_doppler_calc": {
+ "text_glyphs_emit": {
   "addr": "0x800B6788",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "work/game/audio/audio_doppler_calc/base.c",
+  "path": "work/game/audio/text_glyphs_emit/base.c",
   "size": 1124,
-  "sym": "audio_doppler_calc",
+  "sym": "text_glyphs_emit",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "work/game/audio/audio_doppler_calc/base.c",
+    "path": "work/game/audio/text_glyphs_emit/base.c",
     "verdict": "UNTESTED"
    }
   ],
@@ -251,23 +251,23 @@
   ],
   "verdict": "PASS"
  },
- "audio_frame_sync": {
+ "res_request": {
   "addr": "0x80097798",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "draft_c",
   "note": "",
-  "path": "src/blob/groups/audio_frame_sync/group.c",
+  "path": "src/blob/groups/res_request/group.c",
   "size": 520,
-  "sym": "audio_frame_sync",
+  "sym": "res_request",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "draft_c",
     "note": "",
-    "path": "src/blob/groups/audio_frame_sync/group.c",
+    "path": "src/blob/groups/res_request/group.c",
     "verdict": "UNTESTED"
    },
    {
@@ -283,7 +283,7 @@
     "k": 2,
     "kind": "attempt",
     "note": "",
-    "path": "work/game/entity/audio_frame_sync/base.c",
+    "path": "work/game/entity/res_request/base.c",
     "verdict": "UNTESTED"
    },
    {
@@ -291,7 +291,7 @@
     "k": 3,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/ipa-groups/audio_frame_sync/group.c",
+    "path": "cloud/work/ipa-groups/res_request/group.c",
     "verdict": "UNTESTED"
    }
   ],
@@ -327,7 +327,7 @@
   ],
   "verdict": "PASS"
  },
- "audio_interrupt_handler": {
+ "car_slots_shuffle_load": {
   "addr": "0x800BB140",
   "diff_pass": 0,
   "diff_total": 0,
@@ -336,7 +336,7 @@
   "note": "",
   "path": "cloud/work/near_miss_B123/audio_interrupt_handler_branch_flow.c",
   "size": 1372,
-  "sym": "audio_interrupt_handler",
+  "sym": "car_slots_shuffle_load",
   "tried": [
    {
     "diff": "0/0",
@@ -453,23 +453,23 @@
   ],
   "verdict": "UNTESTED"
  },
- "audio_thread_entry": {
+ "game_thread": {
   "addr": "0x800024FC",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 2,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/static_C14/audio_thread_entry.c",
+  "path": "cloud/work/static_C14/game_thread.c",
   "size": 68,
-  "sym": "audio_thread_entry",
+  "sym": "game_thread",
   "tried": [
    {
     "diff": "0/0",
     "k": 2,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/static_C14/audio_thread_entry.c",
+    "path": "cloud/work/static_C14/game_thread.c",
     "verdict": "UNTESTED"
    }
   ],
@@ -659,7 +659,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800107E0": {
+ "snd_init_engine": {
   "addr": "0x800107E0",
   "diff_pass": 0,
   "diff_total": 0,
@@ -668,7 +668,7 @@
   "note": "",
   "path": "src/rom/lib_113e0.c",
   "size": 96,
-  "sym": "func_800107E0",
+  "sym": "snd_init_engine",
   "tried": [
    {
     "diff": "0/0",
@@ -681,45 +681,45 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80010840": {
+ "sndInit": {
   "addr": "0x80010840",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-final-small/nonmatch/func_80010840.c",
+  "path": "cloud/work/boot_tail/BT02-final-small/nonmatch/sndInit.c",
   "size": 160,
-  "sym": "func_80010840",
+  "sym": "sndInit",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-final-small/nonmatch/func_80010840.c",
+    "path": "cloud/work/boot_tail/BT02-final-small/nonmatch/sndInit.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_800108E0": {
+ "snd_reinit": {
   "addr": "0x800108E0",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-final-small/nonmatch/func_800108E0.c",
+  "path": "cloud/work/boot_tail/BT02-final-small/nonmatch/snd_reinit.c",
   "size": 160,
-  "sym": "func_800108E0",
+  "sym": "snd_reinit",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-final-small/nonmatch/func_800108E0.c",
+    "path": "cloud/work/boot_tail/BT02-final-small/nonmatch/snd_reinit.c",
     "verdict": "UNTESTED"
    }
   ],
@@ -755,7 +755,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800109C0": {
+ "sndQuit": {
   "addr": "0x800109C0",
   "diff_pass": 0,
   "diff_total": 0,
@@ -764,7 +764,7 @@
   "note": "",
   "path": "src/rom/lib_113e0.c",
   "size": 64,
-  "sym": "func_800109C0",
+  "sym": "sndQuit",
   "tried": [
    {
     "diff": "0/0",
@@ -779,7 +779,7 @@
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_800109C0.c",
+    "path": "cloud/matches/boot_tail/sndQuit.c",
     "verdict": "UNTESTED"
    }
   ],
@@ -851,7 +851,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80010A40": {
+ "hw_ai_thread": {
   "addr": "0x80010A40",
   "diff_pass": 0,
   "diff_total": 0,
@@ -860,7 +860,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 552,
-  "sym": "func_80010A40",
+  "sym": "hw_ai_thread",
   "tried": [
    {
     "diff": "0/0",
@@ -873,7 +873,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80010C68": {
+ "hw_ai_init": {
   "addr": "0x80010C68",
   "diff_pass": 0,
   "diff_total": 0,
@@ -882,7 +882,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 212,
-  "sym": "func_80010C68",
+  "sym": "hw_ai_init",
   "tried": [
    {
     "diff": "0/0",
@@ -897,13 +897,13 @@
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_80010C68.c",
+    "path": "cloud/matches/boot_tail/hw_ai_init.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80010D3C": {
+ "hw_ai_set_frequency": {
   "addr": "0x80010D3C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -912,7 +912,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 56,
-  "sym": "func_80010D3C",
+  "sym": "hw_ai_set_frequency",
   "tried": [
    {
     "diff": "0/0",
@@ -927,7 +927,7 @@
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_80010D3C.c",
+    "path": "cloud/matches/boot_tail/hw_ai_set_frequency.c",
     "verdict": "UNTESTED"
    },
    {
@@ -935,7 +935,7 @@
     "k": 2,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail_promotion/sources/func_80010D3C.c",
+    "path": "cloud/work/boot_tail_promotion/sources/hw_ai_set_frequency.c",
     "verdict": "UNTESTED"
    }
   ],
@@ -987,23 +987,23 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80010DD8": {
+ "hw_delay_alloc": {
   "addr": "0x80010DD8",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-medium/nonmatch/func_80010DD8.c",
+  "path": "cloud/work/boot_tail/BT02-medium/nonmatch/hw_delay_alloc.c",
   "size": 168,
-  "sym": "func_80010DD8",
+  "sym": "hw_delay_alloc",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-medium/nonmatch/func_80010DD8.c",
+    "path": "cloud/work/boot_tail/BT02-medium/nonmatch/hw_delay_alloc.c",
     "verdict": "UNTESTED"
    }
   ],
@@ -1031,7 +1031,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80011074": {
+ "hw_delay_release": {
   "addr": "0x80011074",
   "diff_pass": 68,
   "diff_total": 68,
@@ -1040,7 +1040,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 80,
-  "sym": "func_80011074",
+  "sym": "hw_delay_release",
   "tried": [
    {
     "diff": "68/68",
@@ -1053,7 +1053,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800110C4": {
+ "hw_delay_exit": {
   "addr": "0x800110C4",
   "diff_pass": 48,
   "diff_total": 48,
@@ -1062,7 +1062,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 64,
-  "sym": "func_800110C4",
+  "sym": "hw_delay_exit",
   "tried": [
    {
     "diff": "48/48",
@@ -1075,29 +1075,29 @@
   ],
   "verdict": "PASS"
  },
- "func_80011104": {
+ "hw_voices_alloc": {
   "addr": "0x80011104",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/func_80011104.c",
+  "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/hw_voices_alloc.c",
   "size": 840,
-  "sym": "func_80011104",
+  "sym": "hw_voices_alloc",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/func_80011104.c",
+    "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/hw_voices_alloc.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_8001144C": {
+ "hw_voices_free": {
   "addr": "0x8001144C",
   "diff_pass": 48,
   "diff_total": 48,
@@ -1106,7 +1106,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 116,
-  "sym": "func_8001144C",
+  "sym": "hw_voices_free",
   "tried": [
    {
     "diff": "48/48",
@@ -1119,29 +1119,29 @@
   ],
   "verdict": "PASS"
  },
- "func_800114C0": {
+ "hw_dma_init": {
   "addr": "0x800114C0",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/func_800114C0.c",
+  "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/hw_dma_init.c",
   "size": 904,
-  "sym": "func_800114C0",
+  "sym": "hw_dma_init",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/func_800114C0.c",
+    "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/hw_dma_init.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80011848": {
+ "hw_dma_exit": {
   "addr": "0x80011848",
   "diff_pass": 35,
   "diff_total": 35,
@@ -1150,7 +1150,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 76,
-  "sym": "func_80011848",
+  "sym": "hw_dma_exit",
   "tried": [
    {
     "diff": "35/35",
@@ -1163,7 +1163,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80011894": {
+ "hw_dma_list_reset": {
   "addr": "0x80011894",
   "diff_pass": 68,
   "diff_total": 68,
@@ -1172,7 +1172,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 44,
-  "sym": "func_80011894",
+  "sym": "hw_dma_list_reset",
   "tried": [
    {
     "diff": "68/68",
@@ -1185,7 +1185,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800118C0": {
+ "hw_task_wait": {
   "addr": "0x800118C0",
   "diff_pass": 0,
   "diff_total": 0,
@@ -1194,7 +1194,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 80,
-  "sym": "func_800118C0",
+  "sym": "hw_task_wait",
   "tried": [
    {
     "diff": "0/0",
@@ -1209,7 +1209,7 @@
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_800118C0.c",
+    "path": "cloud/matches/boot_tail/hw_task_wait.c",
     "verdict": "UNTESTED"
    },
    {
@@ -1217,35 +1217,35 @@
     "k": 2,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail_promotion/sources/func_800118C0.c",
+    "path": "cloud/work/boot_tail_promotion/sources/hw_task_wait.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80011910": {
+ "hw_task_submit": {
   "addr": "0x80011910",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-larger/nonmatch/func_80011910.c",
+  "path": "cloud/work/boot_tail/BT02-larger/nonmatch/hw_task_submit.c",
   "size": 208,
-  "sym": "func_80011910",
+  "sym": "hw_task_submit",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-larger/nonmatch/func_80011910.c",
+    "path": "cloud/work/boot_tail/BT02-larger/nonmatch/hw_task_submit.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800119E0": {
+ "hw_task_submit_frame": {
   "addr": "0x800119E0",
   "diff_pass": 27,
   "diff_total": 27,
@@ -1254,7 +1254,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 48,
-  "sym": "func_800119E0",
+  "sym": "hw_task_submit_frame",
   "tried": [
    {
     "diff": "27/27",
@@ -1267,29 +1267,29 @@
   ],
   "verdict": "PASS"
  },
- "func_80011A10": {
+ "hw_env_attack": {
   "addr": "0x80011A10",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 1,
   "kind": "standalone",
   "note": "",
-  "path": "cloud/matches/boot_tail/func_80011A10.c",
+  "path": "cloud/matches/boot_tail/hw_env_attack.c",
   "size": 44,
-  "sym": "func_80011A10",
+  "sym": "hw_env_attack",
   "tried": [
    {
     "diff": "20/20",
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_80011A10.c",
+    "path": "cloud/matches/boot_tail/hw_env_attack.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80011A3C": {
+ "hw_env_release": {
   "addr": "0x80011A3C",
   "diff_pass": 128,
   "diff_total": 128,
@@ -1298,7 +1298,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 40,
-  "sym": "func_80011A3C",
+  "sym": "hw_env_release",
   "tried": [
    {
     "diff": "128/128",
@@ -1311,51 +1311,51 @@
   ],
   "verdict": "PASS"
  },
- "func_80011A64": {
+ "hw_env_update": {
   "addr": "0x80011A64",
   "diff_pass": 111,
   "diff_total": 111,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-next-pair/nonmatch/func_80011A64.c",
+  "path": "cloud/work/boot_tail/BT02-next-pair/nonmatch/hw_env_update.c",
   "size": 440,
-  "sym": "func_80011A64",
+  "sym": "hw_env_update",
   "tried": [
    {
     "diff": "111/111",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-next-pair/nonmatch/func_80011A64.c",
+    "path": "cloud/work/boot_tail/BT02-next-pair/nonmatch/hw_env_update.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80011C1C": {
+ "hw_voice_reset": {
   "addr": "0x80011C1C",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-medium/nonmatch/func_80011C1C.c",
+  "path": "cloud/work/boot_tail/BT02-medium/nonmatch/hw_voice_reset.c",
   "size": 104,
-  "sym": "func_80011C1C",
+  "sym": "hw_voice_reset",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-medium/nonmatch/func_80011C1C.c",
+    "path": "cloud/work/boot_tail/BT02-medium/nonmatch/hw_voice_reset.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80011C84": {
+ "hw_voice_activate": {
   "addr": "0x80011C84",
   "diff_pass": 20,
   "diff_total": 20,
@@ -1364,7 +1364,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 84,
-  "sym": "func_80011C84",
+  "sym": "hw_voice_activate",
   "tried": [
    {
     "diff": "20/20",
@@ -1377,7 +1377,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80011CD8": {
+ "hw_dma_wait": {
   "addr": "0x80011CD8",
   "diff_pass": 42,
   "diff_total": 42,
@@ -1386,7 +1386,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 76,
-  "sym": "func_80011CD8",
+  "sym": "hw_dma_wait",
   "tried": [
    {
     "diff": "42/42",
@@ -1399,7 +1399,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80011D24": {
+ "hw_dma_list_start": {
   "addr": "0x80011D24",
   "diff_pass": 51,
   "diff_total": 51,
@@ -1408,7 +1408,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 80,
-  "sym": "func_80011D24",
+  "sym": "hw_dma_list_start",
   "tried": [
    {
     "diff": "51/51",
@@ -1421,51 +1421,51 @@
   ],
   "verdict": "PASS"
  },
- "func_80011D74": {
+ "hw_voice_advance": {
   "addr": "0x80011D74",
   "diff_pass": 111,
   "diff_total": 111,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-next-pair/nonmatch/func_80011D74.c",
+  "path": "cloud/work/boot_tail/BT02-next-pair/nonmatch/hw_voice_advance.c",
   "size": 492,
-  "sym": "func_80011D74",
+  "sym": "hw_voice_advance",
   "tried": [
    {
     "diff": "111/111",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-next-pair/nonmatch/func_80011D74.c",
+    "path": "cloud/work/boot_tail/BT02-next-pair/nonmatch/hw_voice_advance.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80011F60": {
+ "hw_codebook_cache_init": {
   "addr": "0x80011F60",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-audio-pair/nonmatch/func_80011F60.c",
+  "path": "cloud/work/boot_tail/BT02-audio-pair/nonmatch/hw_codebook_cache_init.c",
   "size": 604,
-  "sym": "func_80011F60",
+  "sym": "hw_codebook_cache_init",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-audio-pair/nonmatch/func_80011F60.c",
+    "path": "cloud/work/boot_tail/BT02-audio-pair/nonmatch/hw_codebook_cache_init.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800121BC": {
+ "hw_codebook_cache_free": {
   "addr": "0x800121BC",
   "diff_pass": 48,
   "diff_total": 48,
@@ -1474,7 +1474,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 68,
-  "sym": "func_800121BC",
+  "sym": "hw_codebook_cache_free",
   "tried": [
    {
     "diff": "48/48",
@@ -1487,7 +1487,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80012200": {
+ "hw_codebook_cache_age": {
   "addr": "0x80012200",
   "diff_pass": 68,
   "diff_total": 68,
@@ -1496,7 +1496,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 52,
-  "sym": "func_80012200",
+  "sym": "hw_codebook_cache_age",
   "tried": [
    {
     "diff": "68/68",
@@ -1509,29 +1509,29 @@
   ],
   "verdict": "PASS"
  },
- "func_800123A8": {
+ "hw_sample_cache_init": {
   "addr": "0x800123A8",
   "diff_pass": 1,
   "diff_total": 1,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-audio-pair/nonmatch/func_800123A8.c",
+  "path": "cloud/work/boot_tail/BT02-audio-pair/nonmatch/hw_sample_cache_init.c",
   "size": 628,
-  "sym": "func_800123A8",
+  "sym": "hw_sample_cache_init",
   "tried": [
    {
     "diff": "1/1",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-audio-pair/nonmatch/func_800123A8.c",
+    "path": "cloud/work/boot_tail/BT02-audio-pair/nonmatch/hw_sample_cache_init.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001261C": {
+ "hw_sample_cache_free": {
   "addr": "0x8001261C",
   "diff_pass": 48,
   "diff_total": 48,
@@ -1540,7 +1540,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 68,
-  "sym": "func_8001261C",
+  "sym": "hw_sample_cache_free",
   "tried": [
    {
     "diff": "48/48",
@@ -1553,7 +1553,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80012660": {
+ "hw_sample_cache_take_line": {
   "addr": "0x80012660",
   "diff_pass": 5,
   "diff_total": 5,
@@ -1562,7 +1562,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 208,
-  "sym": "func_80012660",
+  "sym": "hw_sample_cache_take_line",
   "tried": [
    {
     "diff": "5/5",
@@ -1575,7 +1575,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80013964": {
+ "hw_frame_begin": {
   "addr": "0x80013964",
   "diff_pass": 68,
   "diff_total": 68,
@@ -1584,7 +1584,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 112,
-  "sym": "func_80013964",
+  "sym": "hw_frame_begin",
   "tried": [
    {
     "diff": "68/68",
@@ -1597,29 +1597,29 @@
   ],
   "verdict": "PASS"
  },
- "func_800139D4": {
+ "hw_subframe_build": {
   "addr": "0x800139D4",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/func_800139D4.c",
+  "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/hw_subframe_build.c",
   "size": 688,
-  "sym": "func_800139D4",
+  "sym": "hw_subframe_build",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/func_800139D4.c",
+    "path": "cloud/work/boot_tail/BT02-audio-final/nonmatch/hw_subframe_build.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80013C84": {
+ "hw_voice_positions_latch": {
   "addr": "0x80013C84",
   "diff_pass": 65,
   "diff_total": 65,
@@ -1628,7 +1628,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 236,
-  "sym": "func_80013C84",
+  "sym": "hw_voice_positions_latch",
   "tried": [
    {
     "diff": "65/65",
@@ -1641,7 +1641,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80013D70": {
+ "hw_subframe_process": {
   "addr": "0x80013D70",
   "diff_pass": 31,
   "diff_total": 31,
@@ -1650,7 +1650,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 124,
-  "sym": "func_80013D70",
+  "sym": "hw_subframe_process",
   "tried": [
    {
     "diff": "31/31",
@@ -1663,29 +1663,29 @@
   ],
   "verdict": "PASS"
  },
- "func_80013DEC": {
+ "snd_audio_frame": {
   "addr": "0x80013DEC",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-audio-remaining/nonmatch/func_80013DEC.c",
+  "path": "cloud/work/boot_tail/BT02-audio-remaining/nonmatch/snd_audio_frame.c",
   "size": 780,
-  "sym": "func_80013DEC",
+  "sym": "snd_audio_frame",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-audio-remaining/nonmatch/func_80013DEC.c",
+    "path": "cloud/work/boot_tail/BT02-audio-remaining/nonmatch/snd_audio_frame.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_800140F8": {
+ "hw_frame_callback_install": {
   "addr": "0x800140F8",
   "diff_pass": 48,
   "diff_total": 48,
@@ -1694,7 +1694,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 72,
-  "sym": "func_800140F8",
+  "sym": "hw_frame_callback_install",
   "tried": [
    {
     "diff": "48/48",
@@ -1707,7 +1707,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80014140": {
+ "hw_frame_callback_remove": {
   "addr": "0x80014140",
   "diff_pass": 0,
   "diff_total": 0,
@@ -1716,7 +1716,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 88,
-  "sym": "func_80014140",
+  "sym": "hw_frame_callback_remove",
   "tried": [
    {
     "diff": "0/0",
@@ -1731,35 +1731,35 @@
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_80014140.c",
+    "path": "cloud/matches/boot_tail/hw_frame_callback_remove.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80014198": {
+ "hw_init_common": {
   "addr": "0x80014198",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT02-audio-remaining/nonmatch/func_80014198.c",
+  "path": "cloud/work/boot_tail/BT02-audio-remaining/nonmatch/hw_init_common.c",
   "size": 476,
-  "sym": "func_80014198",
+  "sym": "hw_init_common",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT02-audio-remaining/nonmatch/func_80014198.c",
+    "path": "cloud/work/boot_tail/BT02-audio-remaining/nonmatch/hw_init_common.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80014374": {
+ "hw_flags_to_mode": {
   "addr": "0x80014374",
   "diff_pass": 20,
   "diff_total": 20,
@@ -1768,7 +1768,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 76,
-  "sym": "func_80014374",
+  "sym": "hw_flags_to_mode",
   "tried": [
    {
     "diff": "20/20",
@@ -1781,7 +1781,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800143C0": {
+ "hwInit": {
   "addr": "0x800143C0",
   "diff_pass": 0,
   "diff_total": 0,
@@ -1790,7 +1790,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 116,
-  "sym": "func_800143C0",
+  "sym": "hwInit",
   "tried": [
    {
     "diff": "0/0",
@@ -1805,13 +1805,13 @@
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_800143C0.c",
+    "path": "cloud/matches/boot_tail/hwInit.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80014434": {
+ "hw_reinit": {
   "addr": "0x80014434",
   "diff_pass": 0,
   "diff_total": 0,
@@ -1820,7 +1820,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 84,
-  "sym": "func_80014434",
+  "sym": "hw_reinit",
   "tried": [
    {
     "diff": "0/0",
@@ -1835,7 +1835,7 @@
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_80014434.c",
+    "path": "cloud/matches/boot_tail/hw_reinit.c",
     "verdict": "UNTESTED"
    }
   ],
@@ -1871,7 +1871,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800144F0": {
+ "hwExit": {
   "addr": "0x800144F0",
   "diff_pass": 0,
   "diff_total": 0,
@@ -1880,7 +1880,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 96,
-  "sym": "func_800144F0",
+  "sym": "hwExit",
   "tried": [
    {
     "diff": "0/0",
@@ -1895,13 +1895,13 @@
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_800144F0.c",
+    "path": "cloud/matches/boot_tail/hwExit.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80014550": {
+ "hw_lock_init": {
   "addr": "0x80014550",
   "diff_pass": 68,
   "diff_total": 68,
@@ -1910,7 +1910,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 68,
-  "sym": "func_80014550",
+  "sym": "hw_lock_init",
   "tried": [
    {
     "diff": "68/68",
@@ -1923,7 +1923,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80014594": {
+ "hwDisableIrq": {
   "addr": "0x80014594",
   "diff_pass": 68,
   "diff_total": 68,
@@ -1932,7 +1932,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 72,
-  "sym": "func_80014594",
+  "sym": "hwDisableIrq",
   "tried": [
    {
     "diff": "68/68",
@@ -1945,7 +1945,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800145DC": {
+ "hwEnableIrq": {
   "addr": "0x800145DC",
   "diff_pass": 68,
   "diff_total": 68,
@@ -1954,7 +1954,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 72,
-  "sym": "func_800145DC",
+  "sym": "hwEnableIrq",
   "tried": [
    {
     "diff": "68/68",
@@ -1967,7 +1967,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80014624": {
+ "hwIRQEnterCritical": {
   "addr": "0x80014624",
   "diff_pass": 68,
   "diff_total": 68,
@@ -1976,7 +1976,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 44,
-  "sym": "func_80014624",
+  "sym": "hwIRQEnterCritical",
   "tried": [
    {
     "diff": "68/68",
@@ -1989,29 +1989,29 @@
   ],
   "verdict": "PASS"
  },
- "func_8001467C": {
+ "hwIsActive": {
   "addr": "0x8001467C",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low/func_8001467C.c",
+  "path": "cloud/work/boot_tail/BT03-low/hwIsActive.c",
   "size": 48,
-  "sym": "func_8001467C",
+  "sym": "hwIsActive",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low/func_8001467C.c",
+    "path": "cloud/work/boot_tail/BT03-low/hwIsActive.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800146AC": {
+ "hwGlobalActivity": {
   "addr": "0x800146AC",
   "diff_pass": 68,
   "diff_total": 68,
@@ -2020,7 +2020,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 8,
-  "sym": "func_800146AC",
+  "sym": "hwGlobalActivity",
   "tried": [
    {
     "diff": "68/68",
@@ -2033,73 +2033,73 @@
   ],
   "verdict": "PASS"
  },
- "func_800146B4": {
+ "hwInitSamplePlayback": {
   "addr": "0x800146B4",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 1,
   "kind": "standalone",
   "note": "",
-  "path": "cloud/matches/boot_tail/func_800146B4.c",
+  "path": "cloud/matches/boot_tail/hwInitSamplePlayback.c",
   "size": 488,
-  "sym": "func_800146B4",
+  "sym": "hwInitSamplePlayback",
   "tried": [
    {
     "diff": "20/20",
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_800146B4.c",
+    "path": "cloud/matches/boot_tail/hwInitSamplePlayback.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001489C": {
+ "hw_voice_quick_release": {
   "addr": "0x8001489C",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-medium/func_8001489C.c",
+  "path": "cloud/work/boot_tail/BT03-low-medium/hw_voice_quick_release.c",
   "size": 92,
-  "sym": "func_8001489C",
+  "sym": "hw_voice_quick_release",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-medium/func_8001489C.c",
+    "path": "cloud/work/boot_tail/BT03-low-medium/hw_voice_quick_release.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800148F8": {
+ "hwSetADSR": {
   "addr": "0x800148F8",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 1,
   "kind": "standalone",
   "note": "",
-  "path": "cloud/matches/boot_tail/func_800148F8.c",
+  "path": "cloud/matches/boot_tail/hwSetADSR.c",
   "size": 196,
-  "sym": "func_800148F8",
+  "sym": "hwSetADSR",
   "tried": [
    {
     "diff": "0/0",
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_800148F8.c",
+    "path": "cloud/matches/boot_tail/hwSetADSR.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_800149BC": {
+ "hwStart": {
   "addr": "0x800149BC",
   "diff_pass": 20,
   "diff_total": 20,
@@ -2108,7 +2108,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 32,
-  "sym": "func_800149BC",
+  "sym": "hwStart",
   "tried": [
    {
     "diff": "20/20",
@@ -2121,7 +2121,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800149DC": {
+ "hw_voice_hold_clear": {
   "addr": "0x800149DC",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2130,7 +2130,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 40,
-  "sym": "func_800149DC",
+  "sym": "hw_voice_hold_clear",
   "tried": [
    {
     "diff": "0/0",
@@ -2165,7 +2165,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80014A0C": {
+ "hwSetPitch": {
   "addr": "0x80014A0C",
   "diff_pass": 20,
   "diff_total": 20,
@@ -2174,7 +2174,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-followon/func_80014A0C_NONMATCH.c",
   "size": 104,
-  "sym": "func_80014A0C",
+  "sym": "hwSetPitch",
   "tried": [
    {
     "diff": "20/20",
@@ -2187,7 +2187,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80014A74": {
+ "hwSetVolume": {
   "addr": "0x80014A74",
   "diff_pass": 20,
   "diff_total": 20,
@@ -2196,7 +2196,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 124,
-  "sym": "func_80014A74",
+  "sym": "hwSetVolume",
   "tried": [
    {
     "diff": "20/20",
@@ -2209,7 +2209,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80014AF0": {
+ "hwBreak": {
   "addr": "0x80014AF0",
   "diff_pass": 24,
   "diff_total": 24,
@@ -2218,7 +2218,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 76,
-  "sym": "func_80014AF0",
+  "sym": "hwBreak",
   "tried": [
    {
     "diff": "24/24",
@@ -2231,7 +2231,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80014B3C": {
+ "hwKeyOff": {
   "addr": "0x80014B3C",
   "diff_pass": 119,
   "diff_total": 119,
@@ -2240,7 +2240,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 116,
-  "sym": "func_80014B3C",
+  "sym": "hwKeyOff",
   "tried": [
    {
     "diff": "119/119",
@@ -2275,7 +2275,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80014C18": {
+ "hwGetPos": {
   "addr": "0x80014C18",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2284,7 +2284,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 40,
-  "sym": "func_80014C18",
+  "sym": "hwGetPos",
   "tried": [
    {
     "diff": "0/0",
@@ -2297,7 +2297,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80014C40": {
+ "hwFlushStream": {
   "addr": "0x80014C40",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2306,7 +2306,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 32,
-  "sym": "func_80014C40",
+  "sym": "hwFlushStream",
   "tried": [
    {
     "diff": "0/0",
@@ -2319,7 +2319,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80014C60": {
+ "hw_stream_loop_pad": {
   "addr": "0x80014C60",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2328,7 +2328,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-followon/func_80014C60_NONMATCH.c",
   "size": 76,
-  "sym": "func_80014C60",
+  "sym": "hw_stream_loop_pad",
   "tried": [
    {
     "diff": "0/0",
@@ -2341,7 +2341,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80014CAC": {
+ "hwTransAddr": {
   "addr": "0x80014CAC",
   "diff_pass": 20,
   "diff_total": 20,
@@ -2350,7 +2350,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 72,
-  "sym": "func_80014CAC",
+  "sym": "hwTransAddr",
   "tried": [
    {
     "diff": "20/20",
@@ -2363,7 +2363,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80014D1C": {
+ "hw_ai_halt": {
   "addr": "0x80014D1C",
   "diff_pass": 68,
   "diff_total": 68,
@@ -2372,7 +2372,7 @@
   "note": "",
   "path": "src/rom/lib_11640.c",
   "size": 20,
-  "sym": "func_80014D1C",
+  "sym": "hw_ai_halt",
   "tried": [
    {
     "diff": "68/68",
@@ -2385,7 +2385,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80014D30": {
+ "hwFrq2Pitch": {
   "addr": "0x80014D30",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2394,7 +2394,7 @@
   "note": "",
   "path": "src/rom/lib_15930.c",
   "size": 208,
-  "sym": "func_80014D30",
+  "sym": "hwFrq2Pitch",
   "tried": [
    {
     "diff": "0/0",
@@ -2429,7 +2429,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80014E10": {
+ "dataInitStack": {
   "addr": "0x80014E10",
   "diff_pass": 68,
   "diff_total": 68,
@@ -2438,7 +2438,7 @@
   "note": "",
   "path": "src/rom/lib_15a10.c",
   "size": 12,
-  "sym": "func_80014E10",
+  "sym": "dataInitStack",
   "tried": [
    {
     "diff": "68/68",
@@ -2451,7 +2451,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80014E1C": {
+ "snd_pool_find": {
   "addr": "0x80014E1C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2460,7 +2460,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-followon/func_80014E1C_NONMATCH.c",
   "size": 72,
-  "sym": "func_80014E1C",
+  "sym": "snd_pool_find",
   "tried": [
    {
     "diff": "0/0",
@@ -2473,95 +2473,95 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80014E64": {
+ "snd_pool_find_macro": {
   "addr": "0x80014E64",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-B/func_80014E64.c",
+  "path": "cloud/work/boot_tail/BT03-low-B/snd_pool_find_macro.c",
   "size": 44,
-  "sym": "func_80014E64",
+  "sym": "snd_pool_find_macro",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-B/func_80014E64.c",
+    "path": "cloud/work/boot_tail/BT03-low-B/snd_pool_find_macro.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80014E90": {
+ "snd_pool_find_curve": {
   "addr": "0x80014E90",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-B/func_80014E90.c",
+  "path": "cloud/work/boot_tail/BT03-low-B/snd_pool_find_curve.c",
   "size": 44,
-  "sym": "func_80014E90",
+  "sym": "snd_pool_find_curve",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-B/func_80014E90.c",
+    "path": "cloud/work/boot_tail/BT03-low-B/snd_pool_find_curve.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80014EBC": {
+ "snd_pool_find_keymap": {
   "addr": "0x80014EBC",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-B/func_80014EBC.c",
+  "path": "cloud/work/boot_tail/BT03-low-B/snd_pool_find_keymap.c",
   "size": 44,
-  "sym": "func_80014EBC",
+  "sym": "snd_pool_find_keymap",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-B/func_80014EBC.c",
+    "path": "cloud/work/boot_tail/BT03-low-B/snd_pool_find_keymap.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80014EE8": {
+ "snd_pool_find_layer": {
   "addr": "0x80014EE8",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-B/func_80014EE8.c",
+  "path": "cloud/work/boot_tail/BT03-low-B/snd_pool_find_layer.c",
   "size": 44,
-  "sym": "func_80014EE8",
+  "sym": "snd_pool_find_layer",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-B/func_80014EE8.c",
+    "path": "cloud/work/boot_tail/BT03-low-B/snd_pool_find_layer.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80014F14": {
+ "snd_group_insert_macros": {
   "addr": "0x80014F14",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2570,7 +2570,7 @@
   "note": "",
   "path": "src/rom/lib_15a10.c",
   "size": 108,
-  "sym": "func_80014F14",
+  "sym": "snd_group_insert_macros",
   "tried": [
    {
     "diff": "0/0",
@@ -2583,7 +2583,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80014F80": {
+ "snd_group_insert_curves": {
   "addr": "0x80014F80",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2592,7 +2592,7 @@
   "note": "",
   "path": "src/rom/lib_15a10.c",
   "size": 108,
-  "sym": "func_80014F80",
+  "sym": "snd_group_insert_curves",
   "tried": [
    {
     "diff": "0/0",
@@ -2605,7 +2605,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80014FEC": {
+ "snd_group_insert_keymaps": {
   "addr": "0x80014FEC",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2614,7 +2614,7 @@
   "note": "",
   "path": "src/rom/lib_15a10.c",
   "size": 108,
-  "sym": "func_80014FEC",
+  "sym": "snd_group_insert_keymaps",
   "tried": [
    {
     "diff": "0/0",
@@ -2627,7 +2627,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80015058": {
+ "snd_group_insert_layers": {
   "addr": "0x80015058",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2636,7 +2636,7 @@
   "note": "",
   "path": "src/rom/lib_15a10.c",
   "size": 112,
-  "sym": "func_80015058",
+  "sym": "snd_group_insert_layers",
   "tried": [
    {
     "diff": "0/0",
@@ -2649,7 +2649,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800150C8": {
+ "snd_group_remove_macros": {
   "addr": "0x800150C8",
   "diff_pass": 20,
   "diff_total": 20,
@@ -2658,7 +2658,7 @@
   "note": "",
   "path": "src/rom/lib_15a10.c",
   "size": 88,
-  "sym": "func_800150C8",
+  "sym": "snd_group_remove_macros",
   "tried": [
    {
     "diff": "20/20",
@@ -2671,7 +2671,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80015120": {
+ "snd_group_remove_curves": {
   "addr": "0x80015120",
   "diff_pass": 20,
   "diff_total": 20,
@@ -2680,7 +2680,7 @@
   "note": "",
   "path": "src/rom/lib_15a10.c",
   "size": 88,
-  "sym": "func_80015120",
+  "sym": "snd_group_remove_curves",
   "tried": [
    {
     "diff": "20/20",
@@ -2693,7 +2693,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80015178": {
+ "snd_group_remove_keymaps": {
   "addr": "0x80015178",
   "diff_pass": 20,
   "diff_total": 20,
@@ -2702,7 +2702,7 @@
   "note": "",
   "path": "src/rom/lib_15a10.c",
   "size": 88,
-  "sym": "func_80015178",
+  "sym": "snd_group_remove_keymaps",
   "tried": [
    {
     "diff": "20/20",
@@ -2715,7 +2715,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800151D0": {
+ "snd_group_remove_layers": {
   "addr": "0x800151D0",
   "diff_pass": 20,
   "diff_total": 20,
@@ -2724,7 +2724,7 @@
   "note": "",
   "path": "src/rom/lib_15a10.c",
   "size": 88,
-  "sym": "func_800151D0",
+  "sym": "snd_group_remove_layers",
   "tried": [
    {
     "diff": "20/20",
@@ -2737,7 +2737,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80015228": {
+ "snd_group_insert_sdir": {
   "addr": "0x80015228",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2746,7 +2746,7 @@
   "note": "",
   "path": "src/rom/lib_15a10.c",
   "size": 128,
-  "sym": "func_80015228",
+  "sym": "snd_group_insert_sdir",
   "tried": [
    {
     "diff": "0/0",
@@ -2759,7 +2759,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800152A8": {
+ "snd_group_remove_sdir": {
   "addr": "0x800152A8",
   "diff_pass": 20,
   "diff_total": 20,
@@ -2768,7 +2768,7 @@
   "note": "",
   "path": "src/rom/lib_15a10.c",
   "size": 112,
-  "sym": "func_800152A8",
+  "sym": "snd_group_remove_sdir",
   "tried": [
    {
     "diff": "20/20",
@@ -2781,51 +2781,51 @@
   ],
   "verdict": "PASS"
  },
- "func_80015318": {
+ "snd_group_insert_fx": {
   "addr": "0x80015318",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-B/func_80015318.c",
+  "path": "cloud/work/boot_tail/BT03-low-B/snd_group_insert_fx.c",
   "size": 48,
-  "sym": "func_80015318",
+  "sym": "snd_group_insert_fx",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-B/func_80015318.c",
+    "path": "cloud/work/boot_tail/BT03-low-B/snd_group_insert_fx.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80015348": {
+ "snd_group_remove_fx": {
   "addr": "0x80015348",
   "diff_pass": 11,
   "diff_total": 11,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-B/func_80015348.c",
+  "path": "cloud/work/boot_tail/BT03-low-B/snd_group_remove_fx.c",
   "size": 36,
-  "sym": "func_80015348",
+  "sym": "snd_group_remove_fx",
   "tried": [
    {
     "diff": "11/11",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-B/func_80015348.c",
+    "path": "cloud/work/boot_tail/BT03-low-B/snd_group_remove_fx.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001536C": {
+ "sndPushGroup": {
   "addr": "0x8001536C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2834,7 +2834,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-registry/func_8001536C_NONMATCH.c",
   "size": 312,
-  "sym": "func_8001536C",
+  "sym": "sndPushGroup",
   "tried": [
    {
     "diff": "0/0",
@@ -2847,7 +2847,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800154A4": {
+ "sndPopGroup": {
   "addr": "0x800154A4",
   "diff_pass": 160,
   "diff_total": 160,
@@ -2856,7 +2856,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-resource/func_800154A4_NONMATCH.c",
   "size": 208,
-  "sym": "func_800154A4",
+  "sym": "sndPopGroup",
   "tried": [
    {
     "diff": "160/160",
@@ -2891,7 +2891,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001558C": {
+ "seqPlaySong": {
   "addr": "0x8001558C",
   "diff_pass": 19,
   "diff_total": 19,
@@ -2900,7 +2900,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-registers/func_8001558C_NONMATCH.c",
   "size": 348,
-  "sym": "func_8001558C",
+  "sym": "seqPlaySong",
   "tried": [
    {
     "diff": "19/19",
@@ -2913,29 +2913,29 @@
   ],
   "verdict": "PASS"
  },
- "func_800156E8": {
+ "sndSeqPlayEx": {
   "addr": "0x800156E8",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-C/func_800156E8.c",
+  "path": "cloud/work/boot_tail/BT03-low-C/sndSeqPlayEx.c",
   "size": 56,
-  "sym": "func_800156E8",
+  "sym": "sndSeqPlayEx",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-C/func_800156E8.c",
+    "path": "cloud/work/boot_tail/BT03-low-C/sndSeqPlayEx.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80015720": {
+ "dataInsertKeymap": {
   "addr": "0x80015720",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2944,7 +2944,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-larger/func_80015720_NONMATCH.c",
   "size": 440,
-  "sym": "func_80015720",
+  "sym": "dataInsertKeymap",
   "tried": [
    {
     "diff": "0/0",
@@ -2957,7 +2957,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800158D8": {
+ "dataRemoveKeymap": {
   "addr": "0x800158D8",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2966,7 +2966,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-removal/func_800158D8_NONMATCH.c",
   "size": 308,
-  "sym": "func_800158D8",
+  "sym": "dataRemoveKeymap",
   "tried": [
    {
     "diff": "0/0",
@@ -2979,7 +2979,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80015A0C": {
+ "dataInsertLayer": {
   "addr": "0x80015A0C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -2988,7 +2988,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-final-resource/func_80015A0C_NONMATCH.c",
   "size": 512,
-  "sym": "func_80015A0C",
+  "sym": "dataInsertLayer",
   "tried": [
    {
     "diff": "0/0",
@@ -3001,7 +3001,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80015C0C": {
+ "dataRemoveLayer": {
   "addr": "0x80015C0C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -3010,7 +3010,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-registers/func_80015C0C_NONMATCH.c",
   "size": 348,
-  "sym": "func_80015C0C",
+  "sym": "dataRemoveLayer",
   "tried": [
    {
     "diff": "0/0",
@@ -3023,7 +3023,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80015D68": {
+ "dataInsertCurve": {
   "addr": "0x80015D68",
   "diff_pass": 0,
   "diff_total": 0,
@@ -3032,7 +3032,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-insert-pair/func_80015D68_NONMATCH.c",
   "size": 448,
-  "sym": "func_80015D68",
+  "sym": "dataInsertCurve",
   "tried": [
    {
     "diff": "0/0",
@@ -3045,7 +3045,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80015F28": {
+ "dataRemoveCurve": {
   "addr": "0x80015F28",
   "diff_pass": 20,
   "diff_total": 20,
@@ -3054,7 +3054,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-removal/func_80015F28_NONMATCH.c",
   "size": 308,
-  "sym": "func_80015F28",
+  "sym": "dataRemoveCurve",
   "tried": [
    {
     "diff": "20/20",
@@ -3067,7 +3067,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001605C": {
+ "dataInsertSDir": {
   "addr": "0x8001605C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -3076,7 +3076,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-registry/func_8001605C_NONMATCH.c",
   "size": 324,
-  "sym": "func_8001605C",
+  "sym": "dataInsertSDir",
   "tried": [
    {
     "diff": "0/0",
@@ -3089,7 +3089,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800161A0": {
+ "dataRemoveSDir": {
   "addr": "0x800161A0",
   "diff_pass": 0,
   "diff_total": 0,
@@ -3098,7 +3098,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-registry/func_800161A0_NONMATCH.c",
   "size": 268,
-  "sym": "func_800161A0",
+  "sym": "dataRemoveSDir",
   "tried": [
    {
     "diff": "0/0",
@@ -3111,7 +3111,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800162AC": {
+ "dataAddSampleReference": {
   "addr": "0x800162AC",
   "diff_pass": 0,
   "diff_total": 0,
@@ -3120,7 +3120,7 @@
   "note": "",
   "path": "src/rom/lib_16320.c",
   "size": 252,
-  "sym": "func_800162AC",
+  "sym": "dataAddSampleReference",
   "tried": [
    {
     "diff": "0/0",
@@ -3133,7 +3133,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800163A8": {
+ "dataRemoveSampleReference": {
   "addr": "0x800163A8",
   "diff_pass": 160,
   "diff_total": 160,
@@ -3142,7 +3142,7 @@
   "note": "",
   "path": "src/rom/lib_16320.c",
   "size": 296,
-  "sym": "func_800163A8",
+  "sym": "dataRemoveSampleReference",
   "tried": [
    {
     "diff": "160/160",
@@ -3155,7 +3155,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800164D0": {
+ "dataInsertFX": {
   "addr": "0x800164D0",
   "diff_pass": 0,
   "diff_total": 0,
@@ -3164,7 +3164,7 @@
   "note": "",
   "path": "src/rom/lib_16320.c",
   "size": 332,
-  "sym": "func_800164D0",
+  "sym": "dataInsertFX",
   "tried": [
    {
     "diff": "0/0",
@@ -3177,7 +3177,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001661C": {
+ "dataRemoveFX": {
   "addr": "0x8001661C",
   "diff_pass": 20,
   "diff_total": 20,
@@ -3186,7 +3186,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-removal/func_8001661C_NONMATCH.c",
   "size": 256,
-  "sym": "func_8001661C",
+  "sym": "dataRemoveFX",
   "tried": [
    {
     "diff": "20/20",
@@ -3199,7 +3199,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001671C": {
+ "dataInsertMacro": {
   "addr": "0x8001671C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -3208,7 +3208,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-insert-pair/func_8001671C_NONMATCH.c",
   "size": 636,
-  "sym": "func_8001671C",
+  "sym": "dataInsertMacro",
   "tried": [
    {
     "diff": "0/0",
@@ -3221,7 +3221,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80016998": {
+ "dataRemoveMacro": {
   "addr": "0x80016998",
   "diff_pass": 160,
   "diff_total": 160,
@@ -3230,7 +3230,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-low-final-resource/func_80016998_NONMATCH.c",
   "size": 608,
-  "sym": "func_80016998",
+  "sym": "dataRemoveMacro",
   "tried": [
    {
     "diff": "160/160",
@@ -3243,7 +3243,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80016BF8": {
+ "snd_macro_id_compare": {
   "addr": "0x80016BF8",
   "diff_pass": 48,
   "diff_total": 48,
@@ -3252,7 +3252,7 @@
   "note": "",
   "path": "src/rom/lib_16320.c",
   "size": 40,
-  "sym": "func_80016BF8",
+  "sym": "snd_macro_id_compare",
   "tried": [
    {
     "diff": "48/48",
@@ -3265,29 +3265,29 @@
   ],
   "verdict": "PASS"
  },
- "func_80016C20": {
+ "dataGetMacro": {
   "addr": "0x80016C20",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016C20.c",
+  "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetMacro.c",
   "size": 192,
-  "sym": "func_80016C20",
+  "sym": "dataGetMacro",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016C20.c",
+    "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetMacro.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80016CE0": {
+ "data_sdir_compare": {
   "addr": "0x80016CE0",
   "diff_pass": 140,
   "diff_total": 140,
@@ -3296,7 +3296,7 @@
   "note": "",
   "path": "src/rom/lib_16320.c",
   "size": 16,
-  "sym": "func_80016CE0",
+  "sym": "data_sdir_compare",
   "tried": [
    {
     "diff": "140/140",
@@ -3309,29 +3309,29 @@
   ],
   "verdict": "PASS"
  },
- "func_80016CF0": {
+ "dataGetSample": {
   "addr": "0x80016CF0",
   "diff_pass": 33,
   "diff_total": 33,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-sample-pair/nonmatch/func_80016CF0.c",
+  "path": "cloud/work/boot_tail/BT03-low-sample-pair/nonmatch/dataGetSample.c",
   "size": 336,
-  "sym": "func_80016CF0",
+  "sym": "dataGetSample",
   "tried": [
    {
     "diff": "33/33",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-sample-pair/nonmatch/func_80016CF0.c",
+    "path": "cloud/work/boot_tail/BT03-low-sample-pair/nonmatch/dataGetSample.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80016E40": {
+ "data_entry_compare": {
   "addr": "0x80016E40",
   "diff_pass": 20,
   "diff_total": 20,
@@ -3340,7 +3340,7 @@
   "note": "",
   "path": "src/rom/lib_16320.c",
   "size": 40,
-  "sym": "func_80016E40",
+  "sym": "data_entry_compare",
   "tried": [
    {
     "diff": "20/20",
@@ -3353,51 +3353,51 @@
   ],
   "verdict": "PASS"
  },
- "func_80016E68": {
+ "dataGetCurve": {
   "addr": "0x80016E68",
   "diff_pass": 13,
   "diff_total": 13,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016E68.c",
+  "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetCurve.c",
   "size": 120,
-  "sym": "func_80016E68",
+  "sym": "dataGetCurve",
   "tried": [
    {
     "diff": "13/13",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016E68.c",
+    "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetCurve.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80016EE0": {
+ "dataGetKeymap": {
   "addr": "0x80016EE0",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016EE0.c",
+  "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetKeymap.c",
   "size": 120,
-  "sym": "func_80016EE0",
+  "sym": "dataGetKeymap",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016EE0.c",
+    "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetKeymap.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80016F58": {
+ "data_layer_compare": {
   "addr": "0x80016F58",
   "diff_pass": 0,
   "diff_total": 0,
@@ -3406,7 +3406,7 @@
   "note": "",
   "path": "src/rom/lib_16320.c",
   "size": 40,
-  "sym": "func_80016F58",
+  "sym": "data_layer_compare",
   "tried": [
    {
     "diff": "0/0",
@@ -3419,29 +3419,29 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80016F80": {
+ "dataGetLayer": {
   "addr": "0x80016F80",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016F80.c",
+  "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetLayer.c",
   "size": 152,
-  "sym": "func_80016F80",
+  "sym": "dataGetLayer",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80016F80.c",
+    "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetLayer.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80017018": {
+ "data_fx_compare": {
   "addr": "0x80017018",
   "diff_pass": 120,
   "diff_total": 120,
@@ -3450,7 +3450,7 @@
   "note": "",
   "path": "src/rom/lib_16320.c",
   "size": 40,
-  "sym": "func_80017018",
+  "sym": "data_fx_compare",
   "tried": [
    {
     "diff": "120/120",
@@ -3463,29 +3463,29 @@
   ],
   "verdict": "PASS"
  },
- "func_80017040": {
+ "dataGetFX": {
   "addr": "0x80017040",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80017040.c",
+  "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetFX.c",
   "size": 200,
-  "sym": "func_80017040",
+  "sym": "dataGetFX",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/func_80017040.c",
+    "path": "cloud/work/boot_tail/BT03-low-lookups/nonmatch/dataGetFX.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80017108": {
+ "dataInit": {
   "addr": "0x80017108",
   "diff_pass": 68,
   "diff_total": 68,
@@ -3494,7 +3494,7 @@
   "note": "",
   "path": "src/rom/lib_16320.c",
   "size": 184,
-  "sym": "func_80017108",
+  "sym": "dataInit",
   "tried": [
    {
     "diff": "68/68",
@@ -3507,7 +3507,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800171C0": {
+ "seq_note_pool_init": {
   "addr": "0x800171C0",
   "diff_pass": 68,
   "diff_total": 68,
@@ -3516,7 +3516,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 220,
-  "sym": "func_800171C0",
+  "sym": "seq_note_pool_init",
   "tried": [
    {
     "diff": "68/68",
@@ -3529,7 +3529,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001729C": {
+ "seq_notes_release": {
   "addr": "0x8001729C",
   "diff_pass": 20,
   "diff_total": 20,
@@ -3538,7 +3538,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 176,
-  "sym": "func_8001729C",
+  "sym": "seq_notes_release",
   "tried": [
    {
     "diff": "20/20",
@@ -3551,7 +3551,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001734C": {
+ "seq_notes_kill": {
   "addr": "0x8001734C",
   "diff_pass": 20,
   "diff_total": 20,
@@ -3560,7 +3560,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 104,
-  "sym": "func_8001734C",
+  "sym": "seq_notes_kill",
   "tried": [
    {
     "diff": "20/20",
@@ -3573,7 +3573,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800173B4": {
+ "seq_note_alloc": {
   "addr": "0x800173B4",
   "diff_pass": 84,
   "diff_total": 84,
@@ -3582,7 +3582,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 92,
-  "sym": "func_800173B4",
+  "sym": "seq_note_alloc",
   "tried": [
    {
     "diff": "84/84",
@@ -3595,7 +3595,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80017410": {
+ "seq_note_free": {
   "addr": "0x80017410",
   "diff_pass": 42,
   "diff_total": 42,
@@ -3604,7 +3604,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 96,
-  "sym": "func_80017410",
+  "sym": "seq_note_free",
   "tried": [
    {
     "diff": "42/42",
@@ -3617,7 +3617,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80017470": {
+ "seq_keyoff_note_free": {
   "addr": "0x80017470",
   "diff_pass": 34,
   "diff_total": 34,
@@ -3626,7 +3626,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 96,
-  "sym": "func_80017470",
+  "sym": "seq_keyoff_note_free",
   "tried": [
    {
     "diff": "34/34",
@@ -3639,7 +3639,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800174D0": {
+ "seq_note_to_keyoff": {
   "addr": "0x800174D0",
   "diff_pass": 42,
   "diff_total": 42,
@@ -3648,7 +3648,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 112,
-  "sym": "func_800174D0",
+  "sym": "seq_note_to_keyoff",
   "tried": [
    {
     "diff": "42/42",
@@ -3661,7 +3661,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80017540": {
+ "seq_keyoff_notes_reap": {
   "addr": "0x80017540",
   "diff_pass": 60,
   "diff_total": 60,
@@ -3670,7 +3670,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 104,
-  "sym": "func_80017540",
+  "sym": "seq_keyoff_notes_reap",
   "tried": [
    {
     "diff": "60/60",
@@ -3683,7 +3683,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800175A8": {
+ "seq_id_counter_reset": {
   "addr": "0x800175A8",
   "diff_pass": 68,
   "diff_total": 68,
@@ -3692,7 +3692,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 12,
-  "sym": "func_800175A8",
+  "sym": "seq_id_counter_reset",
   "tried": [
    {
     "diff": "68/68",
@@ -3705,7 +3705,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800175B4": {
+ "seq_public_id_new": {
   "addr": "0x800175B4",
   "diff_pass": 0,
   "diff_total": 0,
@@ -3714,7 +3714,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 144,
-  "sym": "func_800175B4",
+  "sym": "seq_public_id_new",
   "tried": [
    {
     "diff": "0/0",
@@ -3727,7 +3727,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80017644": {
+ "seqGetPrivateId": {
   "addr": "0x80017644",
   "diff_pass": 20,
   "diff_total": 20,
@@ -3736,7 +3736,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 220,
-  "sym": "func_80017644",
+  "sym": "seqGetPrivateId",
   "tried": [
    {
     "diff": "20/20",
@@ -3749,271 +3749,271 @@
   ],
   "verdict": "PASS"
  },
- "func_80017720": {
+ "seq_program_change": {
   "addr": "0x80017720",
   "diff_pass": 10,
   "diff_total": 10,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_80017720.c",
+  "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/seq_program_change.c",
   "size": 204,
-  "sym": "func_80017720",
+  "sym": "seq_program_change",
   "tried": [
    {
     "diff": "10/10",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_80017720.c",
+    "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/seq_program_change.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800177EC": {
+ "seq_channel_ctrl130_set": {
   "addr": "0x800177EC",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high/nonmatch/func_800177EC.c",
+  "path": "cloud/work/boot_tail/BT03-high/nonmatch/seq_channel_ctrl130_set.c",
   "size": 56,
-  "sym": "func_800177EC",
+  "sym": "seq_channel_ctrl130_set",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high/nonmatch/func_800177EC.c",
+    "path": "cloud/work/boot_tail/BT03-high/nonmatch/seq_channel_ctrl130_set.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80017824": {
+ "seq_channel_volume_set": {
   "addr": "0x80017824",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high/nonmatch/func_80017824.c",
+  "path": "cloud/work/boot_tail/BT03-high/nonmatch/seq_channel_volume_set.c",
   "size": 56,
-  "sym": "func_80017824",
+  "sym": "seq_channel_volume_set",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high/nonmatch/func_80017824.c",
+    "path": "cloud/work/boot_tail/BT03-high/nonmatch/seq_channel_volume_set.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_8001785C": {
+ "seq_program_map_build": {
   "addr": "0x8001785C",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/func_8001785C.c",
+  "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/seq_program_map_build.c",
   "size": 84,
-  "sym": "func_8001785C",
+  "sym": "seq_program_map_build",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/func_8001785C.c",
+    "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/seq_program_map_build.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_800178B0": {
+ "seqStartPlay": {
   "addr": "0x800178B0",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-sequence-constructor/func_800178B0.c",
+  "path": "cloud/work/boot_tail/BT03-sequence-constructor/seqStartPlay.c",
   "size": 1160,
-  "sym": "func_800178B0",
+  "sym": "seqStartPlay",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-sequence-constructor/func_800178B0.c",
+    "path": "cloud/work/boot_tail/BT03-sequence-constructor/seqStartPlay.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80017D38": {
+ "seq_track_events_handle": {
   "addr": "0x80017D38",
   "diff_pass": 158,
   "diff_total": 158,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-sequence-events/nonmatch/func_80017D38.c",
+  "path": "cloud/work/boot_tail/BT03-high-sequence-events/nonmatch/seq_track_events_handle.c",
   "size": 872,
-  "sym": "func_80017D38",
+  "sym": "seq_track_events_handle",
   "tried": [
    {
     "diff": "158/158",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-sequence-events/nonmatch/func_80017D38.c",
+    "path": "cloud/work/boot_tail/BT03-high-sequence-events/nonmatch/seq_track_events_handle.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800180A0": {
+ "seq_track_time_advance": {
   "addr": "0x800180A0",
   "diff_pass": 158,
   "diff_total": 158,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-medium-tail/nonmatch/func_800180A0.c",
+  "path": "cloud/work/boot_tail/BT03-high-medium-tail/nonmatch/seq_track_time_advance.c",
   "size": 228,
-  "sym": "func_800180A0",
+  "sym": "seq_track_time_advance",
   "tried": [
    {
     "diff": "158/158",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-medium-tail/nonmatch/func_800180A0.c",
+    "path": "cloud/work/boot_tail/BT03-high-medium-tail/nonmatch/seq_track_time_advance.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80018184": {
+ "seq_note_keyoffs_handle": {
   "addr": "0x80018184",
   "diff_pass": 158,
   "diff_total": 158,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_80018184.c",
+  "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/seq_note_keyoffs_handle.c",
   "size": 200,
-  "sym": "func_80018184",
+  "sym": "seq_note_keyoffs_handle",
   "tried": [
    {
     "diff": "158/158",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_80018184.c",
+    "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/seq_note_keyoffs_handle.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001824C": {
+ "seq_pitchbend_stream_handle": {
   "addr": "0x8001824C",
   "diff_pass": 158,
   "diff_total": 158,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/func_8001824C.c",
+  "path": "cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/seq_pitchbend_stream_handle.c",
   "size": 508,
-  "sym": "func_8001824C",
+  "sym": "seq_pitchbend_stream_handle",
   "tried": [
    {
     "diff": "158/158",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/func_8001824C.c",
+    "path": "cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/seq_pitchbend_stream_handle.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80018448": {
+ "seq_modwheel_stream_handle": {
   "addr": "0x80018448",
   "diff_pass": 158,
   "diff_total": 158,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/func_80018448.c",
+  "path": "cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/seq_modwheel_stream_handle.c",
   "size": 492,
-  "sym": "func_80018448",
+  "sym": "seq_modwheel_stream_handle",
   "tried": [
    {
     "diff": "158/158",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/func_80018448.c",
+    "path": "cloud/work/boot_tail/BT03-high-runtime-followon/nonmatch/seq_modwheel_stream_handle.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80018634": {
+ "seq_pattern_list_handle": {
   "addr": "0x80018634",
   "diff_pass": 147,
   "diff_total": 147,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-runtime-singleton/nonmatch/func_80018634.c",
+  "path": "cloud/work/boot_tail/BT03-runtime-singleton/nonmatch/seq_pattern_list_handle.c",
   "size": 840,
-  "sym": "func_80018634",
+  "sym": "seq_pattern_list_handle",
   "tried": [
    {
     "diff": "147/147",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-runtime-singleton/nonmatch/func_80018634.c",
+    "path": "cloud/work/boot_tail/BT03-runtime-singleton/nonmatch/seq_pattern_list_handle.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001897C": {
+ "seq_tick_rate_update": {
   "addr": "0x8001897C",
   "diff_pass": 158,
   "diff_total": 158,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-runtime/nonmatch/func_8001897C.c",
+  "path": "cloud/work/boot_tail/BT03-high-runtime/nonmatch/seq_tick_rate_update.c",
   "size": 180,
-  "sym": "func_8001897C",
+  "sym": "seq_tick_rate_update",
   "tried": [
    {
     "diff": "158/158",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-runtime/nonmatch/func_8001897C.c",
+    "path": "cloud/work/boot_tail/BT03-high-runtime/nonmatch/seq_tick_rate_update.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80018A30": {
+ "seq_tempo_track_handle": {
   "addr": "0x80018A30",
   "diff_pass": 60,
   "diff_total": 60,
@@ -4022,7 +4022,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 188,
-  "sym": "func_80018A30",
+  "sym": "seq_tempo_track_handle",
   "tried": [
    {
     "diff": "60/60",
@@ -4035,29 +4035,29 @@
   ],
   "verdict": "PASS"
  },
- "func_80018AEC": {
+ "seq_master_time_advance": {
   "addr": "0x80018AEC",
   "diff_pass": 158,
   "diff_total": 158,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/func_80018AEC.c",
+  "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/seq_master_time_advance.c",
   "size": 80,
-  "sym": "func_80018AEC",
+  "sym": "seq_master_time_advance",
   "tried": [
    {
     "diff": "158/158",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/func_80018AEC.c",
+    "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/seq_master_time_advance.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80018B3C": {
+ "seq_tempo_track_restart": {
   "addr": "0x80018B3C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -4066,7 +4066,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 80,
-  "sym": "func_80018B3C",
+  "sym": "seq_tempo_track_restart",
   "tried": [
    {
     "diff": "0/0",
@@ -4123,7 +4123,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80018C2C": {
+ "seqPause": {
   "addr": "0x80018C2C",
   "diff_pass": 20,
   "diff_total": 20,
@@ -4132,7 +4132,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 212,
-  "sym": "func_80018C2C",
+  "sym": "seqPause",
   "tried": [
    {
     "diff": "20/20",
@@ -4167,7 +4167,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80018D40": {
+ "seqStop": {
   "addr": "0x80018D40",
   "diff_pass": 20,
   "diff_total": 20,
@@ -4176,7 +4176,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 236,
-  "sym": "func_80018D40",
+  "sym": "seqStop",
   "tried": [
    {
     "diff": "20/20",
@@ -4189,7 +4189,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80018E2C": {
+ "sndSeqStop": {
   "addr": "0x80018E2C",
   "diff_pass": 20,
   "diff_total": 20,
@@ -4198,7 +4198,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 64,
-  "sym": "func_80018E2C",
+  "sym": "sndSeqStop",
   "tried": [
    {
     "diff": "20/20",
@@ -4211,7 +4211,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80018E6C": {
+ "seqKillAllInstances": {
   "addr": "0x80018E6C",
   "diff_pass": 68,
   "diff_total": 68,
@@ -4220,7 +4220,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 72,
-  "sym": "func_80018E6C",
+  "sym": "seqKillAllInstances",
   "tried": [
    {
     "diff": "68/68",
@@ -4255,7 +4255,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80018F20": {
+ "seqSpeed": {
   "addr": "0x80018F20",
   "diff_pass": 20,
   "diff_total": 20,
@@ -4264,7 +4264,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 132,
-  "sym": "func_80018F20",
+  "sym": "seqSpeed",
   "tried": [
    {
     "diff": "20/20",
@@ -4277,7 +4277,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80018FA4": {
+ "sndSeqSpeed": {
   "addr": "0x80018FA4",
   "diff_pass": 0,
   "diff_total": 0,
@@ -4286,7 +4286,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 72,
-  "sym": "func_80018FA4",
+  "sym": "sndSeqSpeed",
   "tried": [
    {
     "diff": "0/0",
@@ -4299,7 +4299,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80018FEC": {
+ "seqContinue": {
   "addr": "0x80018FEC",
   "diff_pass": 20,
   "diff_total": 20,
@@ -4308,7 +4308,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 128,
-  "sym": "func_80018FEC",
+  "sym": "seqContinue",
   "tried": [
    {
     "diff": "20/20",
@@ -4321,7 +4321,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001906C": {
+ "sndSeqContinue": {
   "addr": "0x8001906C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -4330,7 +4330,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 64,
-  "sym": "func_8001906C",
+  "sym": "sndSeqContinue",
   "tried": [
    {
     "diff": "0/0",
@@ -4343,7 +4343,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800190AC": {
+ "seqMute": {
   "addr": "0x800190AC",
   "diff_pass": 20,
   "diff_total": 20,
@@ -4352,7 +4352,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 152,
-  "sym": "func_800190AC",
+  "sym": "seqMute",
   "tried": [
    {
     "diff": "20/20",
@@ -4365,7 +4365,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80019144": {
+ "sndSeqMute": {
   "addr": "0x80019144",
   "diff_pass": 0,
   "diff_total": 0,
@@ -4374,7 +4374,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 80,
-  "sym": "func_80019144",
+  "sym": "sndSeqMute",
   "tried": [
    {
     "diff": "0/0",
@@ -4387,7 +4387,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80019194": {
+ "seqVolume": {
   "addr": "0x80019194",
   "diff_pass": 20,
   "diff_total": 20,
@@ -4396,7 +4396,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 476,
-  "sym": "func_80019194",
+  "sym": "seqVolume",
   "tried": [
    {
     "diff": "20/20",
@@ -4409,7 +4409,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80019370": {
+ "sndSeqVolume": {
   "addr": "0x80019370",
   "diff_pass": 0,
   "diff_total": 0,
@@ -4418,7 +4418,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 88,
-  "sym": "func_80019370",
+  "sym": "sndSeqVolume",
   "tried": [
    {
     "diff": "0/0",
@@ -4475,23 +4475,23 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80019490": {
+ "seqCrossFade": {
   "addr": "0x80019490",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-sequence-dispatch/nonmatch/func_80019490.c",
+  "path": "cloud/work/boot_tail/BT03-sequence-dispatch/nonmatch/seqCrossFade.c",
   "size": 960,
-  "sym": "func_80019490",
+  "sym": "seqCrossFade",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-sequence-dispatch/nonmatch/func_80019490.c",
+    "path": "cloud/work/boot_tail/BT03-sequence-dispatch/nonmatch/seqCrossFade.c",
     "verdict": "UNTESTED"
    }
   ],
@@ -4541,7 +4541,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800198C8": {
+ "seqHandle": {
   "addr": "0x800198C8",
   "diff_pass": 68,
   "diff_total": 68,
@@ -4550,7 +4550,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 300,
-  "sym": "func_800198C8",
+  "sym": "seqHandle",
   "tried": [
    {
     "diff": "68/68",
@@ -4563,7 +4563,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800199F4": {
+ "seqInit": {
   "addr": "0x800199F4",
   "diff_pass": 68,
   "diff_total": 68,
@@ -4572,7 +4572,7 @@
   "note": "",
   "path": "src/rom/lib_17dc0.c",
   "size": 108,
-  "sym": "func_800199F4",
+  "sym": "seqInit",
   "tried": [
    {
     "diff": "68/68",
@@ -4585,29 +4585,29 @@
   ],
   "verdict": "PASS"
  },
- "func_80019A60": {
+ "synthSetBpm": {
   "addr": "0x80019A60",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/func_80019A60.c",
+  "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/synthSetBpm.c",
   "size": 72,
-  "sym": "func_80019A60",
+  "sym": "synthSetBpm",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/func_80019A60.c",
+    "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/synthSetBpm.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80019AA8": {
+ "synthGetTicksPerSecond": {
   "addr": "0x80019AA8",
   "diff_pass": 0,
   "diff_total": 0,
@@ -4616,7 +4616,7 @@
   "note": "",
   "path": "src/rom/lib_1a660.c",
   "size": 44,
-  "sym": "func_80019AA8",
+  "sym": "synthGetTicksPerSecond",
   "tried": [
    {
     "diff": "0/0",
@@ -4631,35 +4631,35 @@
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_80019AA8.c",
+    "path": "cloud/matches/boot_tail/synthGetTicksPerSecond.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80019AD4": {
+ "synth_portamento_apply": {
   "addr": "0x80019AD4",
   "diff_pass": 108,
   "diff_total": 108,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-larger/nonmatch/func_80019AD4.c",
+  "path": "cloud/work/boot_tail/BT03-high-larger/nonmatch/synth_portamento_apply.c",
   "size": 272,
-  "sym": "func_80019AD4",
+  "sym": "synth_portamento_apply",
   "tried": [
    {
     "diff": "108/108",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-larger/nonmatch/func_80019AD4.c",
+    "path": "cloud/work/boot_tail/BT03-high-larger/nonmatch/synth_portamento_apply.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80019BE4": {
+ "synthInitPortamento": {
   "addr": "0x80019BE4",
   "diff_pass": 0,
   "diff_total": 0,
@@ -4668,7 +4668,7 @@
   "note": "",
   "path": "src/rom/lib_1a660.c",
   "size": 168,
-  "sym": "func_80019BE4",
+  "sym": "synthInitPortamento",
   "tried": [
    {
     "diff": "0/0",
@@ -4681,7 +4681,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80019C8C": {
+ "synth_legato_retrigger": {
   "addr": "0x80019C8C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -4690,7 +4690,7 @@
   "note": "",
   "path": "src/rom/lib_1a660.c",
   "size": 580,
-  "sym": "func_80019C8C",
+  "sym": "synth_legato_retrigger",
   "tried": [
    {
     "diff": "0/0",
@@ -4703,95 +4703,95 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80019ED0": {
+ "synth_legato_try": {
   "addr": "0x80019ED0",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-params/nonmatch/func_80019ED0.c",
+  "path": "cloud/work/boot_tail/BT03-high-params/nonmatch/synth_legato_try.c",
   "size": 120,
-  "sym": "func_80019ED0",
+  "sym": "synth_legato_try",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-params/nonmatch/func_80019ED0.c",
+    "path": "cloud/work/boot_tail/BT03-high-params/nonmatch/synth_legato_try.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80019F48": {
+ "synth_layer_start": {
   "addr": "0x80019F48",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-constructor-pair/nonmatch/func_80019F48.c",
+  "path": "cloud/work/boot_tail/BT03-constructor-pair/nonmatch/synth_layer_start.c",
   "size": 808,
-  "sym": "func_80019F48",
+  "sym": "synth_layer_start",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-constructor-pair/nonmatch/func_80019F48.c",
+    "path": "cloud/work/boot_tail/BT03-constructor-pair/nonmatch/synth_layer_start.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_8001A270": {
+ "synthStartSound": {
   "addr": "0x8001A270",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-constructor-pair/nonmatch/func_8001A270.c",
+  "path": "cloud/work/boot_tail/BT03-constructor-pair/nonmatch/synthStartSound.c",
   "size": 872,
-  "sym": "func_8001A270",
+  "sym": "synthStartSound",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-constructor-pair/nonmatch/func_8001A270.c",
+    "path": "cloud/work/boot_tail/BT03-constructor-pair/nonmatch/synthStartSound.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001A5D8": {
+ "synth_key_to_pitch": {
   "addr": "0x8001A5D8",
   "diff_pass": 108,
   "diff_total": 108,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-routing/nonmatch/func_8001A5D8.c",
+  "path": "cloud/work/boot_tail/BT03-high-routing/nonmatch/synth_key_to_pitch.c",
   "size": 128,
-  "sym": "func_8001A5D8",
+  "sym": "synth_key_to_pitch",
   "tried": [
    {
     "diff": "108/108",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-routing/nonmatch/func_8001A5D8.c",
+    "path": "cloud/work/boot_tail/BT03-high-routing/nonmatch/synth_key_to_pitch.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001B154": {
+ "synth_update": {
   "addr": "0x8001B154",
   "diff_pass": 68,
   "diff_total": 68,
@@ -4800,7 +4800,7 @@
   "note": "",
   "path": "src/rom/lib_1a660.c",
   "size": 124,
-  "sym": "func_8001B154",
+  "sym": "synth_update",
   "tried": [
    {
     "diff": "68/68",
@@ -4813,29 +4813,29 @@
   ],
   "verdict": "PASS"
  },
- "func_8001B1D0": {
+ "synthFXStart": {
   "addr": "0x8001B1D0",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_8001B1D0.c",
+  "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/synthFXStart.c",
   "size": 204,
-  "sym": "func_8001B1D0",
+  "sym": "synthFXStart",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/func_8001B1D0.c",
+    "path": "cloud/work/boot_tail/BT03-high-transitions/nonmatch/synthFXStart.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001B29C": {
+ "synth_fx_set_pan": {
   "addr": "0x8001B29C",
   "diff_pass": 20,
   "diff_total": 20,
@@ -4844,7 +4844,7 @@
   "note": "",
   "path": "src/rom/lib_1a660.c",
   "size": 260,
-  "sym": "func_8001B29C",
+  "sym": "synth_fx_set_pan",
   "tried": [
    {
     "diff": "20/20",
@@ -4857,7 +4857,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001B3A0": {
+ "synth_fx_set_span": {
   "addr": "0x8001B3A0",
   "diff_pass": 20,
   "diff_total": 20,
@@ -4866,7 +4866,7 @@
   "note": "",
   "path": "src/rom/lib_1a660.c",
   "size": 260,
-  "sym": "func_8001B3A0",
+  "sym": "synth_fx_set_span",
   "tried": [
    {
     "diff": "20/20",
@@ -4879,23 +4879,23 @@
   ],
   "verdict": "PASS"
  },
- "func_8001B4A4": {
+ "synth_fx_set_doppler": {
   "addr": "0x8001B4A4",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-chains/nonmatch/func_8001B4A4.c",
+  "path": "cloud/work/boot_tail/BT03-high-chains/nonmatch/synth_fx_set_doppler.c",
   "size": 336,
-  "sym": "func_8001B4A4",
+  "sym": "synth_fx_set_doppler",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-chains/nonmatch/func_8001B4A4.c",
+    "path": "cloud/work/boot_tail/BT03-high-chains/nonmatch/synth_fx_set_doppler.c",
     "verdict": "PASS"
    }
   ],
@@ -4923,7 +4923,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001B744": {
+ "synth_fx_ctrls_copy": {
   "addr": "0x8001B744",
   "diff_pass": 0,
   "diff_total": 0,
@@ -4932,7 +4932,7 @@
   "note": "",
   "path": "src/rom/lib_1a660.c",
   "size": 124,
-  "sym": "func_8001B744",
+  "sym": "synth_fx_ctrls_copy",
   "tried": [
    {
     "diff": "0/0",
@@ -4945,7 +4945,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001B7C0": {
+ "synth_fx_set_volume": {
   "addr": "0x8001B7C0",
   "diff_pass": 20,
   "diff_total": 20,
@@ -4954,7 +4954,7 @@
   "note": "",
   "path": "src/rom/lib_1a660.c",
   "size": 260,
-  "sym": "func_8001B7C0",
+  "sym": "synth_fx_set_volume",
   "tried": [
    {
     "diff": "20/20",
@@ -4967,7 +4967,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001B8C4": {
+ "synthSendKeyOff": {
   "addr": "0x8001B8C4",
   "diff_pass": 20,
   "diff_total": 20,
@@ -4976,7 +4976,7 @@
   "note": "",
   "path": "src/rom/lib_1a660.c",
   "size": 164,
-  "sym": "func_8001B8C4",
+  "sym": "synthSendKeyOff",
   "tried": [
    {
     "diff": "20/20",
@@ -5011,45 +5011,45 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001B9F8": {
+ "synthVolume": {
   "addr": "0x8001B9F8",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-mapped-voice-dispatch/nonmatch/func_8001B9F8.c",
+  "path": "cloud/work/boot_tail/BT03-mapped-voice-dispatch/nonmatch/synthVolume.c",
   "size": 960,
-  "sym": "func_8001B9F8",
+  "sym": "synthVolume",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-mapped-voice-dispatch/nonmatch/func_8001B9F8.c",
+    "path": "cloud/work/boot_tail/BT03-mapped-voice-dispatch/nonmatch/synthVolume.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001BDB8": {
+ "synthIsFadeOutActive": {
   "addr": "0x8001BDB8",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/func_8001BDB8.c",
+  "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/synthIsFadeOutActive.c",
   "size": 92,
-  "sym": "func_8001BDB8",
+  "sym": "synthIsFadeOutActive",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/func_8001BDB8.c",
+    "path": "cloud/work/boot_tail/BT03-high-medium/nonmatch/synthIsFadeOutActive.c",
     "verdict": "PASS"
    }
   ],
@@ -5077,29 +5077,29 @@
   ],
   "verdict": "PASS"
  },
- "func_8001C19C": {
+ "synthSetMusicVolumeType": {
   "addr": "0x8001C19C",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high/nonmatch/func_8001C19C.c",
+  "path": "cloud/work/boot_tail/BT03-high/nonmatch/synthSetMusicVolumeType.c",
   "size": 60,
-  "sym": "func_8001C19C",
+  "sym": "synthSetMusicVolumeType",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high/nonmatch/func_8001C19C.c",
+    "path": "cloud/work/boot_tail/BT03-high/nonmatch/synthSetMusicVolumeType.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001C1D8": {
+ "synthInit": {
   "addr": "0x8001C1D8",
   "diff_pass": 20,
   "diff_total": 20,
@@ -5108,7 +5108,7 @@
   "note": "",
   "path": "src/rom/lib_1a660.c",
   "size": 440,
-  "sym": "func_8001C1D8",
+  "sym": "synthInit",
   "tried": [
    {
     "diff": "20/20",
@@ -5121,7 +5121,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001C3CC": {
+ "streamHandle": {
   "addr": "0x8001C3CC",
   "diff_pass": 48,
   "diff_total": 48,
@@ -5130,7 +5130,7 @@
   "note": "",
   "path": "src/rom/lib_1cf90.c",
   "size": 316,
-  "sym": "func_8001C3CC",
+  "sym": "streamHandle",
   "tried": [
    {
     "diff": "48/48",
@@ -5143,7 +5143,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001C508": {
+ "stream_buffers_flush": {
   "addr": "0x8001C508",
   "diff_pass": 68,
   "diff_total": 68,
@@ -5152,7 +5152,7 @@
   "note": "",
   "path": "src/rom/lib_1cf90.c",
   "size": 120,
-  "sym": "func_8001C508",
+  "sym": "stream_buffers_flush",
   "tried": [
    {
     "diff": "68/68",
@@ -5253,29 +5253,29 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001CC9C": {
+ "s3d_clamp_7bit": {
   "addr": "0x8001CC9C",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high/nonmatch/func_8001CC9C.c",
+  "path": "cloud/work/boot_tail/BT03-high/nonmatch/s3d_clamp_7bit.c",
   "size": 36,
-  "sym": "func_8001CC9C",
+  "sym": "s3d_clamp_7bit",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high/nonmatch/func_8001CC9C.c",
+    "path": "cloud/work/boot_tail/BT03-high/nonmatch/s3d_clamp_7bit.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_8001CCC0": {
+ "s3d_clamp_14bit": {
   "addr": "0x8001CCC0",
   "diff_pass": 0,
   "diff_total": 0,
@@ -5284,7 +5284,7 @@
   "note": "",
   "path": "src/rom/lib_1cf90.c",
   "size": 28,
-  "sym": "func_8001CCC0",
+  "sym": "s3d_clamp_14bit",
   "tried": [
    {
     "diff": "0/0",
@@ -5297,7 +5297,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001CCDC": {
+ "s3d_fx_params_set": {
   "addr": "0x8001CCDC",
   "diff_pass": 0,
   "diff_total": 0,
@@ -5306,7 +5306,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT03-chain-dispatch/func_8001CCDC_NONMATCH.c",
   "size": 936,
-  "sym": "func_8001CCDC",
+  "sym": "s3d_fx_params_set",
   "tried": [
    {
     "diff": "0/0",
@@ -5319,7 +5319,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001D084": {
+ "s3d_emitter_shutdown": {
   "addr": "0x8001D084",
   "diff_pass": 0,
   "diff_total": 0,
@@ -5328,7 +5328,7 @@
   "note": "",
   "path": "src/rom/lib_1cf90.c",
   "size": 108,
-  "sym": "func_8001D084",
+  "sym": "s3d_emitter_shutdown",
   "tried": [
    {
     "diff": "0/0",
@@ -5343,7 +5343,7 @@
     "k": 1,
     "kind": "standalone",
     "note": "",
-    "path": "cloud/matches/boot_tail/func_8001D084.c",
+    "path": "cloud/matches/boot_tail/s3d_emitter_shutdown.c",
     "verdict": "UNTESTED"
    }
   ],
@@ -5459,7 +5459,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001D4CC": {
+ "sndRemoveEmitter": {
   "addr": "0x8001D4CC",
   "diff_pass": 0,
   "diff_total": 0,
@@ -5468,7 +5468,7 @@
   "note": "",
   "path": "src/rom/lib_1cf90.c",
   "size": 76,
-  "sym": "func_8001D4CC",
+  "sym": "sndRemoveEmitter",
   "tried": [
    {
     "diff": "0/0",
@@ -5503,7 +5503,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001D578": {
+ "s3d_emitters_remove_all": {
   "addr": "0x8001D578",
   "diff_pass": 68,
   "diff_total": 68,
@@ -5512,7 +5512,7 @@
   "note": "",
   "path": "src/rom/lib_1cf90.c",
   "size": 72,
-  "sym": "func_8001D578",
+  "sym": "s3d_emitters_remove_all",
   "tried": [
    {
     "diff": "68/68",
@@ -5613,7 +5613,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001D928": {
+ "s3d_start_lists_clear": {
   "addr": "0x8001D928",
   "diff_pass": 68,
   "diff_total": 68,
@@ -5622,7 +5622,7 @@
   "note": "",
   "path": "src/rom/lib_1cf90.c",
   "size": 28,
-  "sym": "func_8001D928",
+  "sym": "s3d_start_lists_clear",
   "tried": [
    {
     "diff": "68/68",
@@ -5635,73 +5635,73 @@
   ],
   "verdict": "PASS"
  },
- "func_8001D944": {
+ "s3d_running_emitter_add": {
   "addr": "0x8001D944",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/func_8001D944.c",
+  "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/s3d_running_emitter_add.c",
   "size": 304,
-  "sym": "func_8001D944",
+  "sym": "s3d_running_emitter_add",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/func_8001D944.c",
+    "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/s3d_running_emitter_add.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_8001DA74": {
+ "s3d_starting_emitter_add": {
   "addr": "0x8001DA74",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/func_8001DA74.c",
+  "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/s3d_starting_emitter_add.c",
   "size": 404,
-  "sym": "func_8001DA74",
+  "sym": "s3d_starting_emitter_add",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/func_8001DA74.c",
+    "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/s3d_starting_emitter_add.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_8001DC08": {
+ "s3d_emitters_start": {
   "addr": "0x8001DC08",
   "diff_pass": 166,
   "diff_total": 166,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-spatial-control/nonmatch/func_8001DC08.c",
+  "path": "cloud/work/boot_tail/BT03-high-spatial-control/nonmatch/s3d_emitters_start.c",
   "size": 472,
-  "sym": "func_8001DC08",
+  "sym": "s3d_emitters_start",
   "tried": [
    {
     "diff": "166/166",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-spatial-control/nonmatch/func_8001DC08.c",
+    "path": "cloud/work/boot_tail/BT03-high-spatial-control/nonmatch/s3d_emitters_start.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001DDE0": {
+ "s3dHandle": {
   "addr": "0x8001DDE0",
   "diff_pass": 68,
   "diff_total": 68,
@@ -5710,7 +5710,7 @@
   "note": "",
   "path": "src/rom/lib_1cf90.c",
   "size": 736,
-  "sym": "func_8001DDE0",
+  "sym": "s3dHandle",
   "tried": [
    {
     "diff": "68/68",
@@ -5723,7 +5723,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001E0C0": {
+ "s3dInit": {
   "addr": "0x8001E0C0",
   "diff_pass": 68,
   "diff_total": 68,
@@ -5732,7 +5732,7 @@
   "note": "",
   "path": "src/rom/lib_1cf90.c",
   "size": 20,
-  "sym": "func_8001E0C0",
+  "sym": "s3dInit",
   "tried": [
    {
     "diff": "68/68",
@@ -5745,7 +5745,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001E0E0": {
+ "hw_volume_calc": {
   "addr": "0x8001E0E0",
   "diff_pass": 20,
   "diff_total": 20,
@@ -5754,7 +5754,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/C11-mix-output/func_8001E0E0_NONMATCH.c",
   "size": 864,
-  "sym": "func_8001E0E0",
+  "sym": "hw_volume_calc",
   "tried": [
    {
     "diff": "20/20",
@@ -5767,7 +5767,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001E440": {
+ "sndPitchUpOne": {
   "addr": "0x8001E440",
   "diff_pass": 38,
   "diff_total": 38,
@@ -5776,7 +5776,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/C11-numeric/func_8001E440_NONMATCH.c",
   "size": 204,
-  "sym": "func_8001E440",
+  "sym": "sndPitchUpOne",
   "tried": [
    {
     "diff": "38/38",
@@ -5789,7 +5789,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001E50C": {
+ "sndGetPitch": {
   "addr": "0x8001E50C",
   "diff_pass": 108,
   "diff_total": 108,
@@ -5798,7 +5798,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/C11-rate-convert/func_8001E50C_NONMATCH.c",
   "size": 380,
-  "sym": "func_8001E50C",
+  "sym": "sndGetPitch",
   "tried": [
    {
     "diff": "108/108",
@@ -5811,7 +5811,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001E688": {
+ "f64_trunc_u32": {
   "addr": "0x8001E688",
   "diff_pass": 156,
   "diff_total": 156,
@@ -5820,7 +5820,7 @@
   "note": "",
   "path": "src/rom/lib_1ece0.c",
   "size": 184,
-  "sym": "func_8001E688",
+  "sym": "f64_trunc_u32",
   "tried": [
    {
     "diff": "156/156",
@@ -5877,7 +5877,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001E790": {
+ "sndRand": {
   "addr": "0x8001E790",
   "diff_pass": 166,
   "diff_total": 166,
@@ -5886,7 +5886,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/C11-small/func_8001E790_NONMATCH.c",
   "size": 44,
-  "sym": "func_8001E790",
+  "sym": "sndRand",
   "tried": [
    {
     "diff": "166/166",
@@ -5899,7 +5899,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001E7BC": {
+ "sndSin": {
   "addr": "0x8001E7BC",
   "diff_pass": 40,
   "diff_total": 40,
@@ -5908,7 +5908,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/C11-numeric/func_8001E7BC_NONMATCH.c",
   "size": 168,
-  "sym": "func_8001E7BC",
+  "sym": "sndSin",
   "tried": [
    {
     "diff": "40/40",
@@ -5921,7 +5921,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001E864": {
+ "sndBSearch": {
   "addr": "0x8001E864",
   "diff_pass": 20,
   "diff_total": 20,
@@ -5930,7 +5930,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/C11-numeric/func_8001E864_NONMATCH.c",
   "size": 204,
-  "sym": "func_8001E864",
+  "sym": "sndBSearch",
   "tried": [
    {
     "diff": "20/20",
@@ -5943,7 +5943,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001E930": {
+ "sndConvertMs": {
   "addr": "0x8001E930",
   "diff_pass": 20,
   "diff_total": 20,
@@ -5952,7 +5952,7 @@
   "note": "",
   "path": "src/rom/lib_1f340.c",
   "size": 16,
-  "sym": "func_8001E930",
+  "sym": "sndConvertMs",
   "tried": [
    {
     "diff": "20/20",
@@ -5965,7 +5965,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001E940": {
+ "sndConvertTicks": {
   "addr": "0x8001E940",
   "diff_pass": 0,
   "diff_total": 0,
@@ -5974,7 +5974,7 @@
   "note": "",
   "path": "src/rom/lib_1f340.c",
   "size": 96,
-  "sym": "func_8001E940",
+  "sym": "sndConvertTicks",
   "tried": [
    {
     "diff": "0/0",
@@ -5987,7 +5987,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001E9A0": {
+ "sndConvert2Ms": {
   "addr": "0x8001E9A0",
   "diff_pass": 1,
   "diff_total": 1,
@@ -5996,7 +5996,7 @@
   "note": "",
   "path": "src/rom/lib_1f340.c",
   "size": 16,
-  "sym": "func_8001E9A0",
+  "sym": "sndConvert2Ms",
   "tried": [
    {
     "diff": "1/1",
@@ -6009,7 +6009,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001E9B0": {
+ "vidInit": {
   "addr": "0x8001E9B0",
   "diff_pass": 68,
   "diff_total": 68,
@@ -6018,7 +6018,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 240,
-  "sym": "func_8001E9B0",
+  "sym": "vidInit",
   "tried": [
    {
     "diff": "68/68",
@@ -6031,7 +6031,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001EAA0": {
+ "vid_list_find": {
   "addr": "0x8001EAA0",
   "diff_pass": 20,
   "diff_total": 20,
@@ -6040,7 +6040,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 76,
-  "sym": "func_8001EAA0",
+  "sym": "vid_list_find",
   "tried": [
    {
     "diff": "20/20",
@@ -6053,7 +6053,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001EAEC": {
+ "vid_next_id": {
   "addr": "0x8001EAEC",
   "diff_pass": 68,
   "diff_total": 68,
@@ -6062,7 +6062,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 36,
-  "sym": "func_8001EAEC",
+  "sym": "vid_next_id",
   "tried": [
    {
     "diff": "68/68",
@@ -6075,7 +6075,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001EB10": {
+ "vidRemoveVoiceReferences": {
   "addr": "0x8001EB10",
   "diff_pass": 20,
   "diff_total": 20,
@@ -6084,7 +6084,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 464,
-  "sym": "func_8001EB10",
+  "sym": "vidRemoveVoiceReferences",
   "tried": [
    {
     "diff": "20/20",
@@ -6097,7 +6097,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001ECE0": {
+ "vidMakeNew": {
   "addr": "0x8001ECE0",
   "diff_pass": 20,
   "diff_total": 20,
@@ -6106,7 +6106,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 276,
-  "sym": "func_8001ECE0",
+  "sym": "vidMakeNew",
   "tried": [
    {
     "diff": "20/20",
@@ -6119,7 +6119,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001EDF4": {
+ "vidGetInternalId": {
   "addr": "0x8001EDF4",
   "diff_pass": 20,
   "diff_total": 20,
@@ -6128,7 +6128,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 64,
-  "sym": "func_8001EDF4",
+  "sym": "vidGetInternalId",
   "tried": [
    {
     "diff": "20/20",
@@ -6141,7 +6141,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001EE34": {
+ "voiceInitPrioSort": {
   "addr": "0x8001EE34",
   "diff_pass": 68,
   "diff_total": 68,
@@ -6150,7 +6150,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 104,
-  "sym": "func_8001EE34",
+  "sym": "voiceInitPrioSort",
   "tried": [
    {
     "diff": "68/68",
@@ -6163,7 +6163,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001EE9C": {
+ "voiceRemovePriority": {
   "addr": "0x8001EE9C",
   "diff_pass": 20,
   "diff_total": 20,
@@ -6172,7 +6172,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 240,
-  "sym": "func_8001EE9C",
+  "sym": "voiceRemovePriority",
   "tried": [
    {
     "diff": "20/20",
@@ -6185,51 +6185,51 @@
   ],
   "verdict": "PASS"
  },
- "func_8001EF8C": {
+ "voiceSetPriority": {
   "addr": "0x8001EF8C",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/func_8001EF8C.c",
+  "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/voiceSetPriority.c",
   "size": 432,
-  "sym": "func_8001EF8C",
+  "sym": "voiceSetPriority",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/func_8001EF8C.c",
+    "path": "cloud/work/boot_tail/BT03-high-runtime-lists/nonmatch/voiceSetPriority.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001F6EC": {
+ "voiceFree": {
   "addr": "0x8001F6EC",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-larger/nonmatch/func_8001F6EC.c",
+  "path": "cloud/work/boot_tail/BT03-high-larger/nonmatch/voiceFree.c",
   "size": 256,
-  "sym": "func_8001F6EC",
+  "sym": "voiceFree",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-larger/nonmatch/func_8001F6EC.c",
+    "path": "cloud/work/boot_tail/BT03-high-larger/nonmatch/voiceFree.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8001F7EC": {
+ "voice_free_list_init": {
   "addr": "0x8001F7EC",
   "diff_pass": 68,
   "diff_total": 68,
@@ -6238,7 +6238,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 120,
-  "sym": "func_8001F7EC",
+  "sym": "voice_free_list_init",
   "tried": [
    {
     "diff": "68/68",
@@ -6251,7 +6251,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001F864": {
+ "voiceInit": {
   "addr": "0x8001F864",
   "diff_pass": 68,
   "diff_total": 68,
@@ -6260,7 +6260,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 52,
-  "sym": "func_8001F864",
+  "sym": "voiceInit",
   "tried": [
    {
     "diff": "68/68",
@@ -6317,7 +6317,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001F9D0": {
+ "voiceKill": {
   "addr": "0x8001F9D0",
   "diff_pass": 105,
   "diff_total": 105,
@@ -6326,7 +6326,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 72,
-  "sym": "func_8001F9D0",
+  "sym": "voiceKill",
   "tried": [
    {
     "diff": "105/105",
@@ -6339,7 +6339,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001FA18": {
+ "voiceKillSound": {
   "addr": "0x8001FA18",
   "diff_pass": 110,
   "diff_total": 110,
@@ -6348,7 +6348,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 204,
-  "sym": "func_8001FA18",
+  "sym": "voiceKillSound",
   "tried": [
    {
     "diff": "110/110",
@@ -6361,7 +6361,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001FAE4": {
+ "synthKillAllVoices": {
   "addr": "0x8001FAE4",
   "diff_pass": 20,
   "diff_total": 20,
@@ -6370,7 +6370,7 @@
   "note": "",
   "path": "src/rom/lib_1f5b0.c",
   "size": 204,
-  "sym": "func_8001FAE4",
+  "sym": "synthKillAllVoices",
   "tried": [
    {
     "diff": "20/20",
@@ -6427,7 +6427,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001FE58": {
+ "sndFXKeyOff": {
   "addr": "0x8001FE58",
   "diff_pass": 3,
   "diff_total": 3,
@@ -6436,7 +6436,7 @@
   "note": "",
   "path": "src/rom/lib_207b0.c",
   "size": 76,
-  "sym": "func_8001FE58",
+  "sym": "sndFXKeyOff",
   "tried": [
    {
     "diff": "3/3",
@@ -6449,7 +6449,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001FEA4": {
+ "snd_fx_volume": {
   "addr": "0x8001FEA4",
   "diff_pass": 54,
   "diff_total": 54,
@@ -6458,7 +6458,7 @@
   "note": "",
   "path": "src/rom/lib_207b0.c",
   "size": 84,
-  "sym": "func_8001FEA4",
+  "sym": "snd_fx_volume",
   "tried": [
    {
     "diff": "54/54",
@@ -6493,7 +6493,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8001FF4C": {
+ "snd_fx_surround_pan": {
   "addr": "0x8001FF4C",
   "diff_pass": 46,
   "diff_total": 46,
@@ -6502,7 +6502,7 @@
   "note": "",
   "path": "src/rom/lib_207b0.c",
   "size": 84,
-  "sym": "func_8001FF4C",
+  "sym": "snd_fx_surround_pan",
   "tried": [
    {
     "diff": "46/46",
@@ -6515,7 +6515,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001FFA0": {
+ "snd_fx_doppler": {
   "addr": "0x8001FFA0",
   "diff_pass": 38,
   "diff_total": 38,
@@ -6524,7 +6524,7 @@
   "note": "",
   "path": "src/rom/lib_207b0.c",
   "size": 84,
-  "sym": "func_8001FFA0",
+  "sym": "snd_fx_doppler",
   "tried": [
    {
     "diff": "38/38",
@@ -6537,7 +6537,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8001FFF4": {
+ "snd_fx_panning": {
   "addr": "0x8001FFF4",
   "diff_pass": 46,
   "diff_total": 46,
@@ -6546,7 +6546,7 @@
   "note": "",
   "path": "src/rom/lib_207b0.c",
   "size": 84,
-  "sym": "func_8001FFF4",
+  "sym": "snd_fx_panning",
   "tried": [
    {
     "diff": "46/46",
@@ -6581,7 +6581,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80020174": {
+ "sndFXStartEx": {
   "addr": "0x80020174",
   "diff_pass": 15,
   "diff_total": 15,
@@ -6590,7 +6590,7 @@
   "note": "",
   "path": "src/rom/lib_207b0.c",
   "size": 92,
-  "sym": "func_80020174",
+  "sym": "sndFXStartEx",
   "tried": [
    {
     "diff": "15/15",
@@ -6603,7 +6603,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800201D0": {
+ "sndFXCheck": {
   "addr": "0x800201D0",
   "diff_pass": 24,
   "diff_total": 24,
@@ -6612,7 +6612,7 @@
   "note": "",
   "path": "src/rom/lib_207b0.c",
   "size": 48,
-  "sym": "func_800201D0",
+  "sym": "sndFXCheck",
   "tried": [
    {
     "diff": "24/24",
@@ -6669,7 +6669,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80020274": {
+ "sndSilence": {
   "addr": "0x80020274",
   "diff_pass": 68,
   "diff_total": 68,
@@ -6678,7 +6678,7 @@
   "note": "",
   "path": "src/rom/lib_207b0.c",
   "size": 80,
-  "sym": "func_80020274",
+  "sym": "sndSilence",
   "tried": [
    {
     "diff": "68/68",
@@ -6691,23 +6691,23 @@
   ],
   "verdict": "PASS"
  },
- "func_800202C4": {
+ "sndIsIdle": {
   "addr": "0x800202C4",
   "diff_pass": 146,
   "diff_total": 146,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-runtime/nonmatch/func_800202C4.c",
+  "path": "cloud/work/boot_tail/BT03-high-runtime/nonmatch/sndIsIdle.c",
   "size": 172,
-  "sym": "func_800202C4",
+  "sym": "sndIsIdle",
   "tried": [
    {
     "diff": "146/146",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-runtime/nonmatch/func_800202C4.c",
+    "path": "cloud/work/boot_tail/BT03-high-runtime/nonmatch/sndIsIdle.c",
     "verdict": "PASS"
    }
   ],
@@ -6757,7 +6757,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8002043C": {
+ "sndVolume": {
   "addr": "0x8002043C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -6766,7 +6766,7 @@
   "note": "",
   "path": "src/rom/lib_207b0.c",
   "size": 88,
-  "sym": "func_8002043C",
+  "sym": "sndVolume",
   "tried": [
    {
     "diff": "0/0",
@@ -6779,7 +6779,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80020494": {
+ "sndMasterVolume": {
   "addr": "0x80020494",
   "diff_pass": 0,
   "diff_total": 0,
@@ -6788,7 +6788,7 @@
   "note": "",
   "path": "src/rom/lib_207b0.c",
   "size": 132,
-  "sym": "func_80020494",
+  "sym": "sndMasterVolume",
   "tried": [
    {
     "diff": "0/0",
@@ -6801,7 +6801,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80020518": {
+ "snd_set_mono": {
   "addr": "0x80020518",
   "diff_pass": 0,
   "diff_total": 0,
@@ -6810,7 +6810,7 @@
   "note": "",
   "path": "src/rom/lib_207b0.c",
   "size": 16,
-  "sym": "func_80020518",
+  "sym": "snd_set_mono",
   "tried": [
    {
     "diff": "0/0",
@@ -6867,73 +6867,73 @@
   ],
   "verdict": "PASS"
  },
- "func_80020598": {
+ "snd_set_hooks": {
   "addr": "0x80020598",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT03-high-init/nonmatch/func_80020598.c",
+  "path": "cloud/work/boot_tail/BT03-high-init/nonmatch/snd_set_hooks.c",
   "size": 76,
-  "sym": "func_80020598",
+  "sym": "snd_set_hooks",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT03-high-init/nonmatch/func_80020598.c",
+    "path": "cloud/work/boot_tail/BT03-high-init/nonmatch/snd_set_hooks.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80020610": {
+ "inpSetMidiCtrl": {
   "addr": "0x80020610",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-medium/nonmatch/func_80020610.c",
+  "path": "cloud/work/boot_tail/C13-medium/nonmatch/inpSetMidiCtrl.c",
   "size": 156,
-  "sym": "func_80020610",
+  "sym": "inpSetMidiCtrl",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-medium/nonmatch/func_80020610.c",
+    "path": "cloud/work/boot_tail/C13-medium/nonmatch/inpSetMidiCtrl.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800206AC": {
+ "inpSetMidiCtrl14": {
   "addr": "0x800206AC",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-controller-remainder/nonmatch/func_800206AC.c",
+  "path": "cloud/work/boot_tail/C13-controller-remainder/nonmatch/inpSetMidiCtrl14.c",
   "size": 372,
-  "sym": "func_800206AC",
+  "sym": "inpSetMidiCtrl14",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-controller-remainder/nonmatch/func_800206AC.c",
+    "path": "cloud/work/boot_tail/C13-controller-remainder/nonmatch/inpSetMidiCtrl14.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80020820": {
+ "inpResetMidiCtrl": {
   "addr": "0x80020820",
   "diff_pass": 20,
   "diff_total": 20,
@@ -6942,7 +6942,7 @@
   "note": "",
   "path": "src/rom/lib_21210.c",
   "size": 484,
-  "sym": "func_80020820",
+  "sym": "inpResetMidiCtrl",
   "tried": [
    {
     "diff": "20/20",
@@ -6955,139 +6955,139 @@
   ],
   "verdict": "PASS"
  },
- "func_80020A04": {
+ "inpGetMidiCtrl": {
   "addr": "0x80020A04",
   "diff_pass": 160,
   "diff_total": 160,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-controller-remainder/nonmatch/func_80020A04.c",
+  "path": "cloud/work/boot_tail/C13-controller-remainder/nonmatch/inpGetMidiCtrl.c",
   "size": 932,
-  "sym": "func_80020A04",
+  "sym": "inpGetMidiCtrl",
   "tried": [
    {
     "diff": "160/160",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-controller-remainder/nonmatch/func_80020A04.c",
+    "path": "cloud/work/boot_tail/C13-controller-remainder/nonmatch/inpGetMidiCtrl.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80020DA8": {
+ "inpFXCopyCtrl": {
   "addr": "0x80020DA8",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-controller-pair/nonmatch/func_80020DA8.c",
+  "path": "cloud/work/boot_tail/C13-controller-pair/nonmatch/inpFXCopyCtrl.c",
   "size": 420,
-  "sym": "func_80020DA8",
+  "sym": "inpFXCopyCtrl",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-controller-pair/nonmatch/func_80020DA8.c",
+    "path": "cloud/work/boot_tail/C13-controller-pair/nonmatch/inpFXCopyCtrl.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80020F4C": {
+ "inpSetMidiLastNote": {
   "addr": "0x80020F4C",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-medium/nonmatch/func_80020F4C.c",
+  "path": "cloud/work/boot_tail/C13-medium/nonmatch/inpSetMidiLastNote.c",
   "size": 76,
-  "sym": "func_80020F4C",
+  "sym": "inpSetMidiLastNote",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-medium/nonmatch/func_80020F4C.c",
+    "path": "cloud/work/boot_tail/C13-medium/nonmatch/inpSetMidiLastNote.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80020F98": {
+ "inpGetMidiLastNote": {
   "addr": "0x80020F98",
   "diff_pass": 33,
   "diff_total": 33,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-medium/nonmatch/func_80020F98.c",
+  "path": "cloud/work/boot_tail/C13-medium/nonmatch/inpGetMidiLastNote.c",
   "size": 68,
-  "sym": "func_80020F98",
+  "sym": "inpGetMidiLastNote",
   "tried": [
    {
     "diff": "33/33",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-medium/nonmatch/func_80020F98.c",
+    "path": "cloud/work/boot_tail/C13-medium/nonmatch/inpGetMidiLastNote.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80020FDC": {
+ "synth_porta_flag_set": {
   "addr": "0x80020FDC",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-medium/nonmatch/func_80020FDC.c",
+  "path": "cloud/work/boot_tail/C13-medium/nonmatch/synth_porta_flag_set.c",
   "size": 76,
-  "sym": "func_80020FDC",
+  "sym": "synth_porta_flag_set",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-medium/nonmatch/func_80020FDC.c",
+    "path": "cloud/work/boot_tail/C13-medium/nonmatch/synth_porta_flag_set.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80021028": {
+ "synth_porta_flag_get": {
   "addr": "0x80021028",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-medium/nonmatch/func_80021028.c",
+  "path": "cloud/work/boot_tail/C13-medium/nonmatch/synth_porta_flag_get.c",
   "size": 68,
-  "sym": "func_80021028",
+  "sym": "synth_porta_flag_get",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-medium/nonmatch/func_80021028.c",
+    "path": "cloud/work/boot_tail/C13-medium/nonmatch/synth_porta_flag_get.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8002106C": {
+ "inpInit": {
   "addr": "0x8002106C",
   "diff_pass": 20,
   "diff_total": 20,
@@ -7096,7 +7096,7 @@
   "note": "",
   "path": "src/rom/lib_21210.c",
   "size": 228,
-  "sym": "func_8002106C",
+  "sym": "inpInit",
   "tried": [
    {
     "diff": "20/20",
@@ -7109,7 +7109,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80021150": {
+ "synth_input_eval": {
   "addr": "0x80021150",
   "diff_pass": 160,
   "diff_total": 160,
@@ -7118,7 +7118,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/C13-input-value/func_80021150_NONMATCH.c",
   "size": 728,
-  "sym": "func_80021150",
+  "sym": "synth_input_eval",
   "tried": [
    {
     "diff": "160/160",
@@ -7131,7 +7131,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80021428": {
+ "inpGetVolume": {
   "addr": "0x80021428",
   "diff_pass": 128,
   "diff_total": 128,
@@ -7140,7 +7140,7 @@
   "note": "",
   "path": "src/rom/lib_21210.c",
   "size": 32,
-  "sym": "func_80021428",
+  "sym": "inpGetVolume",
   "tried": [
    {
     "diff": "128/128",
@@ -7153,7 +7153,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80021448": {
+ "inpGetPanning": {
   "addr": "0x80021448",
   "diff_pass": 128,
   "diff_total": 128,
@@ -7162,7 +7162,7 @@
   "note": "",
   "path": "src/rom/lib_21210.c",
   "size": 32,
-  "sym": "func_80021448",
+  "sym": "inpGetPanning",
   "tried": [
    {
     "diff": "128/128",
@@ -7175,7 +7175,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80021468": {
+ "inpGetSurPanning": {
   "addr": "0x80021468",
   "diff_pass": 128,
   "diff_total": 128,
@@ -7184,7 +7184,7 @@
   "note": "",
   "path": "src/rom/lib_21210.c",
   "size": 32,
-  "sym": "func_80021468",
+  "sym": "inpGetSurPanning",
   "tried": [
    {
     "diff": "128/128",
@@ -7197,7 +7197,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80021488": {
+ "inpGetPitchBend": {
   "addr": "0x80021488",
   "diff_pass": 128,
   "diff_total": 128,
@@ -7206,7 +7206,7 @@
   "note": "",
   "path": "src/rom/lib_21210.c",
   "size": 32,
-  "sym": "func_80021488",
+  "sym": "inpGetPitchBend",
   "tried": [
    {
     "diff": "128/128",
@@ -7219,7 +7219,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800214A8": {
+ "inpGetDoppler": {
   "addr": "0x800214A8",
   "diff_pass": 128,
   "diff_total": 128,
@@ -7228,7 +7228,7 @@
   "note": "",
   "path": "src/rom/lib_21210.c",
   "size": 32,
-  "sym": "func_800214A8",
+  "sym": "inpGetDoppler",
   "tried": [
    {
     "diff": "128/128",
@@ -7241,7 +7241,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800214C8": {
+ "inpGetModulation": {
   "addr": "0x800214C8",
   "diff_pass": 52,
   "diff_total": 52,
@@ -7250,7 +7250,7 @@
   "note": "",
   "path": "src/rom/lib_21210.c",
   "size": 32,
-  "sym": "func_800214C8",
+  "sym": "inpGetModulation",
   "tried": [
    {
     "diff": "52/52",
@@ -7263,7 +7263,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800214E8": {
+ "inpGetPedal": {
   "addr": "0x800214E8",
   "diff_pass": 128,
   "diff_total": 128,
@@ -7272,7 +7272,7 @@
   "note": "",
   "path": "src/rom/lib_21210.c",
   "size": 32,
-  "sym": "func_800214E8",
+  "sym": "inpGetPedal",
   "tried": [
    {
     "diff": "128/128",
@@ -7285,7 +7285,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80021508": {
+ "inpGetPortamento": {
   "addr": "0x80021508",
   "diff_pass": 128,
   "diff_total": 128,
@@ -7294,7 +7294,7 @@
   "note": "",
   "path": "src/rom/lib_21210.c",
   "size": 32,
-  "sym": "func_80021508",
+  "sym": "inpGetPortamento",
   "tried": [
    {
     "diff": "128/128",
@@ -7307,7 +7307,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80021528": {
+ "inpGetReverb": {
   "addr": "0x80021528",
   "diff_pass": 128,
   "diff_total": 128,
@@ -7316,7 +7316,7 @@
   "note": "",
   "path": "src/rom/lib_21210.c",
   "size": 32,
-  "sym": "func_80021528",
+  "sym": "inpGetReverb",
   "tried": [
    {
     "diff": "128/128",
@@ -7329,73 +7329,73 @@
   ],
   "verdict": "PASS"
  },
- "func_80021548": {
+ "inpTranslateExCtrl": {
   "addr": "0x80021548",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_80021548.c",
+  "path": "cloud/work/boot_tail/C13-tail/nonmatch/inpTranslateExCtrl.c",
   "size": 96,
-  "sym": "func_80021548",
+  "sym": "inpTranslateExCtrl",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_80021548.c",
+    "path": "cloud/work/boot_tail/C13-tail/nonmatch/inpTranslateExCtrl.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800215A8": {
+ "inpGetExCtrl": {
   "addr": "0x800215A8",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_800215A8.c",
+  "path": "cloud/work/boot_tail/C13-tail/nonmatch/inpGetExCtrl.c",
   "size": 180,
-  "sym": "func_800215A8",
+  "sym": "inpGetExCtrl",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_800215A8.c",
+    "path": "cloud/work/boot_tail/C13-tail/nonmatch/inpGetExCtrl.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_8002165C": {
+ "inpSetExCtrl": {
   "addr": "0x8002165C",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_8002165C.c",
+  "path": "cloud/work/boot_tail/C13-tail/nonmatch/inpSetExCtrl.c",
   "size": 164,
-  "sym": "func_8002165C",
+  "sym": "inpSetExCtrl",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_8002165C.c",
+    "path": "cloud/work/boot_tail/C13-tail/nonmatch/inpSetExCtrl.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80021700": {
+ "macSetExternalKeyoff": {
   "addr": "0x80021700",
   "diff_pass": 0,
   "diff_total": 0,
@@ -7404,7 +7404,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 100,
-  "sym": "func_80021700",
+  "sym": "macSetExternalKeyoff",
   "tried": [
    {
     "diff": "0/0",
@@ -7417,73 +7417,73 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80021764": {
+ "voiceIsLastStarted": {
   "addr": "0x80021764",
   "diff_pass": 18,
   "diff_total": 18,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_80021764.c",
+  "path": "cloud/work/boot_tail/C13-tail/nonmatch/voiceIsLastStarted.c",
   "size": 128,
-  "sym": "func_80021764",
+  "sym": "voiceIsLastStarted",
   "tried": [
    {
     "diff": "18/18",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_80021764.c",
+    "path": "cloud/work/boot_tail/C13-tail/nonmatch/voiceIsLastStarted.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800217E4": {
+ "voiceSetLastStarted": {
   "addr": "0x800217E4",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_800217E4.c",
+  "path": "cloud/work/boot_tail/C13-tail/nonmatch/voiceSetLastStarted.c",
   "size": 96,
-  "sym": "func_800217E4",
+  "sym": "voiceSetLastStarted",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_800217E4.c",
+    "path": "cloud/work/boot_tail/C13-tail/nonmatch/voiceSetLastStarted.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80021844": {
+ "voiceResetLastStarted": {
   "addr": "0x80021844",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_80021844.c",
+  "path": "cloud/work/boot_tail/C13-tail/nonmatch/voiceResetLastStarted.c",
   "size": 136,
-  "sym": "func_80021844",
+  "sym": "voiceResetLastStarted",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/C13-tail/nonmatch/func_80021844.c",
+    "path": "cloud/work/boot_tail/C13-tail/nonmatch/voiceResetLastStarted.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800218CC": {
+ "voiceInitLastStarted": {
   "addr": "0x800218CC",
   "diff_pass": 68,
   "diff_total": 68,
@@ -7492,7 +7492,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 112,
-  "sym": "func_800218CC",
+  "sym": "voiceInitLastStarted",
   "tried": [
    {
     "diff": "68/68",
@@ -7505,29 +7505,29 @@
   ],
   "verdict": "PASS"
  },
- "func_8002193C": {
+ "synth_mcmd_wait": {
   "addr": "0x8002193C",
   "diff_pass": 71,
   "diff_total": 71,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-core-pair/nonmatch/func_8002193C.c",
+  "path": "cloud/work/boot_tail/BT05-core-pair/nonmatch/synth_mcmd_wait.c",
   "size": 608,
-  "sym": "func_8002193C",
+  "sym": "synth_mcmd_wait",
   "tried": [
    {
     "diff": "71/71",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-core-pair/nonmatch/func_8002193C.c",
+    "path": "cloud/work/boot_tail/BT05-core-pair/nonmatch/synth_mcmd_wait.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80021B9C": {
+ "synth_mcmd_wait_ms": {
   "addr": "0x80021B9C",
   "diff_pass": 70,
   "diff_total": 70,
@@ -7536,7 +7536,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 36,
-  "sym": "func_80021B9C",
+  "sym": "synth_mcmd_wait_ms",
   "tried": [
    {
     "diff": "70/70",
@@ -7549,7 +7549,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80021BC0": {
+ "synth_mcmd_end": {
   "addr": "0x80021BC0",
   "diff_pass": 64,
   "diff_total": 64,
@@ -7558,7 +7558,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 48,
-  "sym": "func_80021BC0",
+  "sym": "synth_mcmd_end",
   "tried": [
    {
     "diff": "64/64",
@@ -7571,7 +7571,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80021BF0": {
+ "synth_mcmd_stop": {
   "addr": "0x80021BF0",
   "diff_pass": 0,
   "diff_total": 0,
@@ -7580,7 +7580,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 104,
-  "sym": "func_80021BF0",
+  "sym": "synth_mcmd_stop",
   "tried": [
    {
     "diff": "0/0",
@@ -7593,139 +7593,139 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80021C58": {
+ "synth_mcmd_split_key": {
   "addr": "0x80021C58",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021C58.c",
+  "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_key.c",
   "size": 132,
-  "sym": "func_80021C58",
+  "sym": "synth_mcmd_split_key",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021C58.c",
+    "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_key.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80021CDC": {
+ "synth_mcmd_split_vel": {
   "addr": "0x80021CDC",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021CDC.c",
+  "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_vel.c",
   "size": 128,
-  "sym": "func_80021CDC",
+  "sym": "synth_mcmd_split_vel",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021CDC.c",
+    "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_vel.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80021D5C": {
+ "synth_mcmd_split_mod": {
   "addr": "0x80021D5C",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021D5C.c",
+  "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_mod.c",
   "size": 156,
-  "sym": "func_80021D5C",
+  "sym": "synth_mcmd_split_mod",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021D5C.c",
+    "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_mod.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80021DF8": {
+ "synth_mcmd_split_rnd": {
   "addr": "0x80021DF8",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021DF8.c",
+  "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_rnd.c",
   "size": 124,
-  "sym": "func_80021DF8",
+  "sym": "synth_mcmd_split_rnd",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021DF8.c",
+    "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_split_rnd.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80021E74": {
+ "synth_mcmd_goto": {
   "addr": "0x80021E74",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021E74.c",
+  "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_goto.c",
   "size": 148,
-  "sym": "func_80021E74",
+  "sym": "synth_mcmd_goto",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/func_80021E74.c",
+    "path": "cloud/work/boot_tail/BT05-conditions/nonmatch/synth_mcmd_goto.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80021F08": {
+ "synth_mcmd_trap_event": {
   "addr": "0x80021F08",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80021F08.c",
+  "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/synth_mcmd_trap_event.c",
   "size": 96,
-  "sym": "func_80021F08",
+  "sym": "synth_mcmd_trap_event",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80021F08.c",
+    "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/synth_mcmd_trap_event.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80021F68": {
+ "synth_mcmd_untrap_event": {
   "addr": "0x80021F68",
   "diff_pass": 0,
   "diff_total": 0,
@@ -7734,7 +7734,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 28,
-  "sym": "func_80021F68",
+  "sym": "synth_mcmd_untrap_event",
   "tried": [
    {
     "diff": "0/0",
@@ -7747,95 +7747,95 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80021F84": {
+ "synth_mcmd_loop": {
   "addr": "0x80021F84",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-timed-pair/nonmatch/func_80021F84.c",
+  "path": "cloud/work/boot_tail/BT05-timed-pair/nonmatch/synth_mcmd_loop.c",
   "size": 476,
-  "sym": "func_80021F84",
+  "sym": "synth_mcmd_loop",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-timed-pair/nonmatch/func_80021F84.c",
+    "path": "cloud/work/boot_tail/BT05-timed-pair/nonmatch/synth_mcmd_loop.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80022160": {
+ "synth_mcmd_play_macro": {
   "addr": "0x80022160",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-resource-pair/nonmatch/func_80022160.c",
+  "path": "cloud/work/boot_tail/BT05-resource-pair/nonmatch/synth_mcmd_play_macro.c",
   "size": 452,
-  "sym": "func_80022160",
+  "sym": "synth_mcmd_play_macro",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-resource-pair/nonmatch/func_80022160.c",
+    "path": "cloud/work/boot_tail/BT05-resource-pair/nonmatch/synth_mcmd_play_macro.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80022324": {
+ "synth_mcmd_send_keyoff": {
   "addr": "0x80022324",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80022324.c",
+  "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_mcmd_send_keyoff.c",
   "size": 172,
-  "sym": "func_80022324",
+  "sym": "synth_mcmd_send_keyoff",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80022324.c",
+    "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_mcmd_send_keyoff.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_800223D0": {
+ "synth_mcmd_add_age_count": {
   "addr": "0x800223D0",
   "diff_pass": 57,
   "diff_total": 57,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-medium/nonmatch/func_800223D0.c",
+  "path": "cloud/work/boot_tail/BT05-medium/nonmatch/synth_mcmd_add_age_count.c",
   "size": 108,
-  "sym": "func_800223D0",
+  "sym": "synth_mcmd_add_age_count",
   "tried": [
    {
     "diff": "57/57",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-medium/nonmatch/func_800223D0.c",
+    "path": "cloud/work/boot_tail/BT05-medium/nonmatch/synth_mcmd_add_age_count.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_8002243C": {
+ "synth_mcmd_set_age_count": {
   "addr": "0x8002243C",
   "diff_pass": 64,
   "diff_total": 64,
@@ -7844,7 +7844,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 32,
-  "sym": "func_8002243C",
+  "sym": "synth_mcmd_set_age_count",
   "tried": [
    {
     "diff": "64/64",
@@ -7857,7 +7857,7 @@
   ],
   "verdict": "PASS"
  },
- "func_8002245C": {
+ "synth_mcmd_age_cnt_speed": {
   "addr": "0x8002245C",
   "diff_pass": 54,
   "diff_total": 54,
@@ -7866,7 +7866,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 84,
-  "sym": "func_8002245C",
+  "sym": "synth_mcmd_age_cnt_speed",
   "tried": [
    {
     "diff": "54/54",
@@ -7879,7 +7879,7 @@
   ],
   "verdict": "PASS"
  },
- "func_800224B0": {
+ "synth_mcmd_age_cnt_vel": {
   "addr": "0x800224B0",
   "diff_pass": 0,
   "diff_total": 0,
@@ -7888,7 +7888,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 100,
-  "sym": "func_800224B0",
+  "sym": "synth_mcmd_age_cnt_vel",
   "tried": [
    {
     "diff": "0/0",
@@ -7901,51 +7901,51 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80022514": {
+ "synth_mcmd_add_priority": {
   "addr": "0x80022514",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80022514.c",
+  "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/synth_mcmd_add_priority.c",
   "size": 108,
-  "sym": "func_80022514",
+  "sym": "synth_mcmd_add_priority",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80022514.c",
+    "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/synth_mcmd_add_priority.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80022580": {
+ "synth_mcmd_set_priority": {
   "addr": "0x80022580",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-wrappers/nonmatch/func_80022580.c",
+  "path": "cloud/work/boot_tail/BT05-wrappers/nonmatch/synth_mcmd_set_priority.c",
   "size": 44,
-  "sym": "func_80022580",
+  "sym": "synth_mcmd_set_priority",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-wrappers/nonmatch/func_80022580.c",
+    "path": "cloud/work/boot_tail/BT05-wrappers/nonmatch/synth_mcmd_set_priority.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_800225AC": {
+ "synth_mcmd_send_flag": {
   "addr": "0x800225AC",
   "diff_pass": 0,
   "diff_total": 0,
@@ -7954,7 +7954,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 48,
-  "sym": "func_800225AC",
+  "sym": "synth_mcmd_send_flag",
   "tried": [
    {
     "diff": "0/0",
@@ -7967,7 +7967,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800225DC": {
+ "synth_mcmd_pitch_wheel_range": {
   "addr": "0x800225DC",
   "diff_pass": 0,
   "diff_total": 0,
@@ -7976,7 +7976,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 32,
-  "sym": "func_800225DC",
+  "sym": "synth_mcmd_pitch_wheel_range",
   "tried": [
    {
     "diff": "0/0",
@@ -7989,7 +7989,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800225FC": {
+ "synth_mcmd_set_note": {
   "addr": "0x800225FC",
   "diff_pass": 54,
   "diff_total": 54,
@@ -7998,7 +7998,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 124,
-  "sym": "func_800225FC",
+  "sym": "synth_mcmd_set_note",
   "tried": [
    {
     "diff": "54/54",
@@ -8011,7 +8011,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80022678": {
+ "synth_mcmd_add_note": {
   "addr": "0x80022678",
   "diff_pass": 66,
   "diff_total": 66,
@@ -8020,7 +8020,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 292,
-  "sym": "func_80022678",
+  "sym": "synth_mcmd_add_note",
   "tried": [
    {
     "diff": "66/66",
@@ -8033,73 +8033,73 @@
   ],
   "verdict": "PASS"
  },
- "func_8002279C": {
+ "synth_mcmd_last_note": {
   "addr": "0x8002279C",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-variables/nonmatch/func_8002279C.c",
+  "path": "cloud/work/boot_tail/BT05-variables/nonmatch/synth_mcmd_last_note.c",
   "size": 216,
-  "sym": "func_8002279C",
+  "sym": "synth_mcmd_last_note",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-variables/nonmatch/func_8002279C.c",
+    "path": "cloud/work/boot_tail/BT05-variables/nonmatch/synth_mcmd_last_note.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80022874": {
+ "synth_mcmd_start_sample": {
   "addr": "0x80022874",
   "diff_pass": 81,
   "diff_total": 81,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-resource-pair/nonmatch/func_80022874.c",
+  "path": "cloud/work/boot_tail/BT05-resource-pair/nonmatch/synth_mcmd_start_sample.c",
   "size": 460,
-  "sym": "func_80022874",
+  "sym": "synth_mcmd_start_sample",
   "tried": [
    {
     "diff": "81/81",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-resource-pair/nonmatch/func_80022874.c",
+    "path": "cloud/work/boot_tail/BT05-resource-pair/nonmatch/synth_mcmd_start_sample.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80022A40": {
+ "synth_mcmd_stop_sample": {
   "addr": "0x80022A40",
   "diff_pass": 68,
   "diff_total": 68,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-wrappers/nonmatch/func_80022A40.c",
+  "path": "cloud/work/boot_tail/BT05-wrappers/nonmatch/synth_mcmd_stop_sample.c",
   "size": 56,
-  "sym": "func_80022A40",
+  "sym": "synth_mcmd_stop_sample",
   "tried": [
    {
     "diff": "68/68",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-wrappers/nonmatch/func_80022A40.c",
+    "path": "cloud/work/boot_tail/BT05-wrappers/nonmatch/synth_mcmd_stop_sample.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80022A78": {
+ "synth_mcmd_key_off": {
   "addr": "0x80022A78",
   "diff_pass": 54,
   "diff_total": 54,
@@ -8108,7 +8108,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 32,
-  "sym": "func_80022A78",
+  "sym": "synth_mcmd_key_off",
   "tried": [
    {
     "diff": "54/54",
@@ -8121,29 +8121,29 @@
   ],
   "verdict": "PASS"
  },
- "func_80022A98": {
+ "synth_mcmd_vibrato": {
   "addr": "0x80022A98",
   "diff_pass": 53,
   "diff_total": 53,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-timed-pair/nonmatch/func_80022A98.c",
+  "path": "cloud/work/boot_tail/BT05-timed-pair/nonmatch/synth_mcmd_vibrato.c",
   "size": 448,
-  "sym": "func_80022A98",
+  "sym": "synth_mcmd_vibrato",
   "tried": [
    {
     "diff": "53/53",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-timed-pair/nonmatch/func_80022A98.c",
+    "path": "cloud/work/boot_tail/BT05-timed-pair/nonmatch/synth_mcmd_vibrato.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80022C58": {
+ "synth_mcmd_setup_lfo": {
   "addr": "0x80022C58",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8152,7 +8152,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 124,
-  "sym": "func_80022C58",
+  "sym": "synth_mcmd_setup_lfo",
   "tried": [
    {
     "diff": "0/0",
@@ -8165,7 +8165,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80022CD4": {
+ "synth_mcmd_set_pitch": {
   "addr": "0x80022CD4",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8174,7 +8174,7 @@
   "note": "",
   "path": "cloud/work/boot_tail/BT05-conditional-pitch/literal_address_baseline.c",
   "size": 592,
-  "sym": "func_80022CD4",
+  "sym": "synth_mcmd_set_pitch",
   "tried": [
    {
     "diff": "0/0",
@@ -8187,161 +8187,161 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80022F24": {
+ "synth_mcmd_set_adsr": {
   "addr": "0x80022F24",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-variables/nonmatch/func_80022F24.c",
+  "path": "cloud/work/boot_tail/BT05-variables/nonmatch/synth_mcmd_set_adsr.c",
   "size": 232,
-  "sym": "func_80022F24",
+  "sym": "synth_mcmd_set_adsr",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-variables/nonmatch/func_80022F24.c",
+    "path": "cloud/work/boot_tail/BT05-variables/nonmatch/synth_mcmd_set_adsr.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_8002300C": {
+ "synth_mcmd_pitch_sweep": {
   "addr": "0x8002300C",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-variables/nonmatch/func_8002300C.c",
+  "path": "cloud/work/boot_tail/BT05-variables/nonmatch/synth_mcmd_pitch_sweep.c",
   "size": 164,
-  "sym": "func_8002300C",
+  "sym": "synth_mcmd_pitch_sweep",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-variables/nonmatch/func_8002300C.c",
+    "path": "cloud/work/boot_tail/BT05-variables/nonmatch/synth_mcmd_pitch_sweep.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_800230B0": {
+ "synth_mcmd_panning": {
   "addr": "0x800230B0",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/func_800230B0.c",
+  "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_mcmd_panning.c",
   "size": 224,
-  "sym": "func_800230B0",
+  "sym": "synth_mcmd_panning",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/func_800230B0.c",
+    "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_mcmd_panning.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80023190": {
+ "synth_mcmd_piano_pan": {
   "addr": "0x80023190",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-medium/nonmatch/func_80023190.c",
+  "path": "cloud/work/boot_tail/BT05-medium/nonmatch/synth_mcmd_piano_pan.c",
   "size": 140,
-  "sym": "func_80023190",
+  "sym": "synth_mcmd_piano_pan",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-medium/nonmatch/func_80023190.c",
+    "path": "cloud/work/boot_tail/BT05-medium/nonmatch/synth_mcmd_piano_pan.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_8002321C": {
+ "synth_volume_curve": {
   "addr": "0x8002321C",
   "diff_pass": 13,
   "diff_total": 13,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-variables/nonmatch/func_8002321C.c",
+  "path": "cloud/work/boot_tail/BT05-variables/nonmatch/synth_volume_curve.c",
   "size": 136,
-  "sym": "func_8002321C",
+  "sym": "synth_volume_curve",
   "tried": [
    {
     "diff": "13/13",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-variables/nonmatch/func_8002321C.c",
+    "path": "cloud/work/boot_tail/BT05-variables/nonmatch/synth_volume_curve.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800232A4": {
+ "synth_mcmd_scale_volume": {
   "addr": "0x800232A4",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-larger-pair/nonmatch/func_800232A4.c",
+  "path": "cloud/work/boot_tail/BT05-larger-pair/nonmatch/synth_mcmd_scale_volume.c",
   "size": 268,
-  "sym": "func_800232A4",
+  "sym": "synth_mcmd_scale_volume",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-larger-pair/nonmatch/func_800232A4.c",
+    "path": "cloud/work/boot_tail/BT05-larger-pair/nonmatch/synth_mcmd_scale_volume.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_800233B0": {
+ "synth_volume_ramp_start": {
   "addr": "0x800233B0",
   "diff_pass": 11,
   "diff_total": 11,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-larger-trio/nonmatch/func_800233B0.c",
+  "path": "cloud/work/boot_tail/BT05-larger-trio/nonmatch/synth_volume_ramp_start.c",
   "size": 368,
-  "sym": "func_800233B0",
+  "sym": "synth_volume_ramp_start",
   "tried": [
    {
     "diff": "11/11",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-larger-trio/nonmatch/func_800233B0.c",
+    "path": "cloud/work/boot_tail/BT05-larger-trio/nonmatch/synth_volume_ramp_start.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80023520": {
+ "synth_mcmd_envelope": {
   "addr": "0x80023520",
   "diff_pass": 67,
   "diff_total": 67,
@@ -8350,7 +8350,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 36,
-  "sym": "func_80023520",
+  "sym": "synth_mcmd_envelope",
   "tried": [
    {
     "diff": "67/67",
@@ -8363,7 +8363,7 @@
   ],
   "verdict": "PASS"
  },
- "func_80023544": {
+ "synth_mcmd_fade_in": {
   "addr": "0x80023544",
   "diff_pass": 50,
   "diff_total": 50,
@@ -8372,7 +8372,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 32,
-  "sym": "func_80023544",
+  "sym": "synth_mcmd_fade_in",
   "tried": [
    {
     "diff": "50/50",
@@ -8385,23 +8385,23 @@
   ],
   "verdict": "PASS"
  },
- "func_80023564": {
+ "synth_mcmd_random_note": {
   "addr": "0x80023564",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-larger-pair/nonmatch/func_80023564.c",
+  "path": "cloud/work/boot_tail/BT05-larger-pair/nonmatch/synth_mcmd_random_note.c",
   "size": 428,
-  "sym": "func_80023564",
+  "sym": "synth_mcmd_random_note",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-larger-pair/nonmatch/func_80023564.c",
+    "path": "cloud/work/boot_tail/BT05-larger-pair/nonmatch/synth_mcmd_random_note.c",
     "verdict": "UNTESTED"
    }
   ],
@@ -8429,7 +8429,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80023734": {
+ "synth_mcmd_set_reverb": {
   "addr": "0x80023734",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8438,7 +8438,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 32,
-  "sym": "func_80023734",
+  "sym": "synth_mcmd_set_reverb",
   "tried": [
    {
     "diff": "0/0",
@@ -8451,29 +8451,29 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80023754": {
+ "synth_input_select": {
   "addr": "0x80023754",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-control-dispatch/nonmatch/func_80023754.c",
+  "path": "cloud/work/boot_tail/BT05-control-dispatch/nonmatch/synth_input_select.c",
   "size": 196,
-  "sym": "func_80023754",
+  "sym": "synth_input_select",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-control-dispatch/nonmatch/func_80023754.c",
+    "path": "cloud/work/boot_tail/BT05-control-dispatch/nonmatch/synth_input_select.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80023818": {
+ "synth_mcmd_vol_select": {
   "addr": "0x80023818",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8482,7 +8482,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 44,
-  "sym": "func_80023818",
+  "sym": "synth_mcmd_vol_select",
   "tried": [
    {
     "diff": "0/0",
@@ -8495,7 +8495,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80023844": {
+ "synth_mcmd_pan_select": {
   "addr": "0x80023844",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8504,7 +8504,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 44,
-  "sym": "func_80023844",
+  "sym": "synth_mcmd_pan_select",
   "tried": [
    {
     "diff": "0/0",
@@ -8517,7 +8517,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80023870": {
+ "synth_mcmd_pitchwheel_select": {
   "addr": "0x80023870",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8526,7 +8526,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 44,
-  "sym": "func_80023870",
+  "sym": "synth_mcmd_pitchwheel_select",
   "tried": [
    {
     "diff": "0/0",
@@ -8539,7 +8539,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8002389C": {
+ "synth_mcmd_modwheel_select": {
   "addr": "0x8002389C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8548,7 +8548,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 44,
-  "sym": "func_8002389C",
+  "sym": "synth_mcmd_modwheel_select",
   "tried": [
    {
     "diff": "0/0",
@@ -8561,7 +8561,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800238C8": {
+ "synth_mcmd_pedal_select": {
   "addr": "0x800238C8",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8570,7 +8570,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 44,
-  "sym": "func_800238C8",
+  "sym": "synth_mcmd_pedal_select",
   "tried": [
    {
     "diff": "0/0",
@@ -8583,7 +8583,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800238F4": {
+ "synth_mcmd_porta_select": {
   "addr": "0x800238F4",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8592,7 +8592,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 44,
-  "sym": "func_800238F4",
+  "sym": "synth_mcmd_porta_select",
   "tried": [
    {
     "diff": "0/0",
@@ -8605,7 +8605,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80023920": {
+ "synth_mcmd_reverb_select": {
   "addr": "0x80023920",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8614,7 +8614,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 44,
-  "sym": "func_80023920",
+  "sym": "synth_mcmd_reverb_select",
   "tried": [
    {
     "diff": "0/0",
@@ -8627,7 +8627,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_8002394C": {
+ "synth_mcmd_span_select": {
   "addr": "0x8002394C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8636,7 +8636,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 44,
-  "sym": "func_8002394C",
+  "sym": "synth_mcmd_span_select",
   "tried": [
    {
     "diff": "0/0",
@@ -8649,7 +8649,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80023978": {
+ "synth_mcmd_doppler_select": {
   "addr": "0x80023978",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8658,7 +8658,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 44,
-  "sym": "func_80023978",
+  "sym": "synth_mcmd_doppler_select",
   "tried": [
    {
     "diff": "0/0",
@@ -8671,161 +8671,161 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800239A4": {
+ "synth_mcmd_portamento": {
   "addr": "0x800239A4",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-larger-trio/nonmatch/func_800239A4.c",
+  "path": "cloud/work/boot_tail/BT05-larger-trio/nonmatch/synth_mcmd_portamento.c",
   "size": 304,
-  "sym": "func_800239A4",
+  "sym": "synth_mcmd_portamento",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-larger-trio/nonmatch/func_800239A4.c",
+    "path": "cloud/work/boot_tail/BT05-larger-trio/nonmatch/synth_mcmd_portamento.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80023AD4": {
+ "synth_var_get": {
   "addr": "0x80023AD4",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023AD4.c",
+  "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_var_get.c",
   "size": 124,
-  "sym": "func_80023AD4",
+  "sym": "synth_var_get",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023AD4.c",
+    "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_var_get.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80023B50": {
+ "synth_var_set": {
   "addr": "0x80023B50",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023B50.c",
+  "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_var_set.c",
   "size": 140,
-  "sym": "func_80023B50",
+  "sym": "synth_var_set",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023B50.c",
+    "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_var_set.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80023BDC": {
+ "synth_mcmd_var_calc": {
   "addr": "0x80023BDC",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-mapped-macro-dispatch/nonmatch/func_80023BDC.c",
+  "path": "cloud/work/boot_tail/BT05-mapped-macro-dispatch/nonmatch/synth_mcmd_var_calc.c",
   "size": 404,
-  "sym": "func_80023BDC",
+  "sym": "synth_mcmd_var_calc",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-mapped-macro-dispatch/nonmatch/func_80023BDC.c",
+    "path": "cloud/work/boot_tail/BT05-mapped-macro-dispatch/nonmatch/synth_mcmd_var_calc.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80023D70": {
+ "synth_mcmd_set_var": {
   "addr": "0x80023D70",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80023D70.c",
+  "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/synth_mcmd_set_var.c",
   "size": 72,
-  "sym": "func_80023D70",
+  "sym": "synth_mcmd_set_var",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/func_80023D70.c",
+    "path": "cloud/work/boot_tail/BT05-medium-next/nonmatch/synth_mcmd_set_var.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80023DB8": {
+ "synth_mcmd_if_compare": {
   "addr": "0x80023DB8",
   "diff_pass": 0,
   "diff_total": 0,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023DB8.c",
+  "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_mcmd_if_compare.c",
   "size": 228,
-  "sym": "func_80023DB8",
+  "sym": "synth_mcmd_if_compare",
   "tried": [
    {
     "diff": "0/0",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/func_80023DB8.c",
+    "path": "cloud/work/boot_tail/BT05-macro-five/nonmatch/synth_mcmd_if_compare.c",
     "verdict": "UNTESTED"
    }
   ],
   "verdict": "UNTESTED"
  },
- "func_80024988": {
+ "macStart": {
   "addr": "0x80024988",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/boot_tail/BT05-core-pair/nonmatch/func_80024988.c",
+  "path": "cloud/work/boot_tail/BT05-core-pair/nonmatch/macStart.c",
   "size": 616,
-  "sym": "func_80024988",
+  "sym": "macStart",
   "tried": [
    {
     "diff": "20/20",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/boot_tail/BT05-core-pair/nonmatch/func_80024988.c",
+    "path": "cloud/work/boot_tail/BT05-core-pair/nonmatch/macStart.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_80024BF0": {
+ "salApplyMatrix": {
   "addr": "0x80024BF0",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8834,7 +8834,7 @@
   "note": "",
   "path": "src/rom/lib_257f0.c",
   "size": 172,
-  "sym": "func_80024BF0",
+  "sym": "salApplyMatrix",
   "tried": [
    {
     "diff": "0/0",
@@ -8847,7 +8847,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80024C9C": {
+ "salNormalizeVector": {
   "addr": "0x80024C9C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8856,7 +8856,7 @@
   "note": "",
   "path": "src/rom/lib_257f0.c",
   "size": 104,
-  "sym": "func_80024C9C",
+  "sym": "salNormalizeVector",
   "tried": [
    {
     "diff": "0/0",
@@ -9487,7 +9487,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_800B0EA0": {
+ "rgba5551_lerp": {
   "addr": "0x800B0EA0",
   "diff_pass": 160,
   "diff_total": 160,
@@ -9496,7 +9496,7 @@
   "note": "",
   "path": "cloud/work/ipa-groups/dot_palette_generation_20261005/interpolate.c",
   "size": 192,
-  "sym": "func_800B0EA0",
+  "sym": "rgba5551_lerp",
   "tried": [
    {
     "diff": "160/160",
@@ -9509,23 +9509,23 @@
   ],
   "verdict": "PASS"
  },
- "func_800B3704": {
+ "NewBlit": {
   "addr": "0x800B3704",
   "diff_pass": 100,
   "diff_total": 100,
   "k": 1,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/dot_pool_object/func_800B3704.c",
+  "path": "cloud/work/dot_pool_object/NewBlit.c",
   "size": 228,
-  "sym": "func_800B3704",
+  "sym": "NewBlit",
   "tried": [
    {
     "diff": "0/100",
     "k": 0,
     "kind": "attempt",
-    "note": "func_800B3704<-800B3B4C@a1.bin #1: diff 1 B ret same",
-    "path": "cloud/work/near-miss/func_800B3704/base.c",
+    "note": "NewBlit<-800B3B4C@a1.bin #1: diff 1 B ret same",
+    "path": "cloud/work/near-miss/NewBlit/base.c",
     "verdict": "FAIL"
    },
    {
@@ -9533,57 +9533,57 @@
     "k": 1,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/dot_pool_object/func_800B3704.c",
+    "path": "cloud/work/dot_pool_object/NewBlit.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800B59F0": {
+ "video_options_draw": {
   "addr": "0x800B59F0",
   "diff_pass": 68,
   "diff_total": 68,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/frontier/w10e/func_800B59F0/best.c",
+  "path": "cloud/work/frontier/w10e/video_options_draw/best.c",
   "size": 1372,
-  "sym": "func_800B59F0",
+  "sym": "video_options_draw",
   "tried": [
    {
     "diff": "68/68",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/frontier/w10e/func_800B59F0/best.c",
+    "path": "cloud/work/frontier/w10e/video_options_draw/best.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800F7F3C": {
+ "results_sort": {
   "addr": "0x800F7F3C",
   "diff_pass": 48,
   "diff_total": 48,
   "k": 0,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/frontier/w10b/func_800F7F3C/base.c",
+  "path": "cloud/work/frontier/w10b/results_sort/base.c",
   "size": 1396,
-  "sym": "func_800F7F3C",
+  "sym": "results_sort",
   "tried": [
    {
     "diff": "48/48",
     "k": 0,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/frontier/w10b/func_800F7F3C/base.c",
+    "path": "cloud/work/frontier/w10b/results_sort/base.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "func_800F857C": {
+ "results_menu_boxes_set": {
   "addr": "0x800F857C",
   "diff_pass": 20,
   "diff_total": 20,
@@ -9592,7 +9592,7 @@
   "note": "",
   "path": "cloud/work/s20261004/B/g857C/group.c",
   "size": 464,
-  "sym": "func_800F857C",
+  "sym": "results_menu_boxes_set",
   "tried": [
    {
     "diff": "20/20",
@@ -9695,7 +9695,7 @@
   ],
   "verdict": "PASS"
  },
- "music_seq_load": {
+ "car_model_build": {
   "addr": "0x800B15B4",
   "diff_pass": 80,
   "diff_total": 80,
@@ -9704,14 +9704,14 @@
   "note": "",
   "path": "cloud/work/near_miss_B127/music_seq_load_donor_declarations.c",
   "size": 1428,
-  "sym": "music_seq_load",
+  "sym": "car_model_build",
   "tried": [
    {
     "diff": "0/80",
     "k": 1,
     "kind": "attempt",
-    "note": "music_seq_load<-800B1B48@ai_live.bin #1: diff 346 B ret same",
-    "path": "work/game/audio/music_seq_load/base.c",
+    "note": "car_model_build<-800B1B48@ai_live.bin #1: diff 346 B ret same",
+    "path": "work/game/audio/car_model_build/base.c",
     "verdict": "FAIL"
    },
    {
@@ -9839,7 +9839,7 @@
   ],
   "verdict": "PASS"
  },
- "voice_stop": {
+ "pause_msg_box_update": {
   "addr": "0x800B438C",
   "diff_pass": 0,
   "diff_total": 0,
@@ -9848,7 +9848,7 @@
   "note": "",
   "path": "src/game/game.c",
   "size": 552,
-  "sym": "voice_stop",
+  "sym": "pause_msg_box_update",
   "tried": [
    {
     "diff": "0/0",

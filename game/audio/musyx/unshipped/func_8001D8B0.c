@@ -15,14 +15,14 @@ s32 pp_func_8001D8B0(u32 node)
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
                 if (pp_ld_u32(node + 0 /*LinkNode.next*/) != 0)
                     pp_st_u32(pp_ld_u32(node + 0 /*LinkNode.next*/) + 4 /*LinkNode.previous*/, pp_ld_u32(node + 4 /*LinkNode.previous*/));
                 if (pp_ld_u32(node + 4 /*LinkNode.previous*/) != 0)
                     pp_st_u32(pp_ld_u32(node + 4 /*LinkNode.previous*/) + 0 /*LinkNode.next*/, pp_ld_u32(node + 0 /*LinkNode.next*/));
                 else
                     pp_st_u32(0x8004FD54u, pp_ld_u32(node + 0 /*LinkNode.next*/));
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
                 return 1;
             }
         return 0;

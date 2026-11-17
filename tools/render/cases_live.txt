@@ -89,7 +89,7 @@ ${ROOT}/tools/render/pairs/race_t2_a.bin.gz call=8009EBC0 args=i:0,i:80150B94,i:
 ${ROOT}/tools/render/pairs/race_t2_a.bin.gz call=8009EBC0 poke=8014061A:1:01 args=i:0,i:80150B94,i:0 name=scenery_call_off
 ${ROOT}/tools/render/pairs/race_t2_a.bin.gz call=8009EBC0 poke=80150B94:4:C7000000 args=i:0,i:80150B94,i:0 name=scenery_call_eye_outside
 ${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:%.0f|%d args=i:80700000,i:80700100,d:4330000000000001,i:3 name=sprintf_double_low_word
-# %lld: the ROM's vsprintf prints "1|1|1", the fcvt port (gen/fcvt.c, shim 0x80002CD0, not this lane)
+# %lld: the ROM's vsprintf prints "1|1|1", the vsprintf port (gen/vsprintf.c, shim 0x80002CD0, not this lane)
 # reads differently from the SAME slots -> xfail until the port owner looks (no game format uses ll)
 ${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800B4360 str=80700100:%d|%lld|%d args=i:80700000,i:80700100,i:1,l:0000000100000002,i:3 name=sprintf_long_long_fcvt_port xfail
 ${ROOT}/tools/render/pairs/race_t1_a.bin.gz call=800BE9E8 str=80700100:%.0f args=i:20,i:20,i:80700100,d:4330000000000001 name=text_printf_double_low_word

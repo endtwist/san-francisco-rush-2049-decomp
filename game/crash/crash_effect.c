@@ -86,7 +86,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
     if (v < 10 && type < 4) return;
     pp_st_s16(sp + 0x296, 1);                       /* first particle */
     f32 spread = type < 6 ? 2.25f : 0.75f;          /* sp+0x2B4 */
-    if (alt != 0) { pp_call_v(0x8008E408u, "ii", "func_8008E408", 2, pp_ai((u32)slot), pp_ai(type)); return; }
+    if (alt != 0) { pp_call_v(0x8008E408u, "ii", "car_wheel_fx_spawn", 2, pp_ai((u32)slot), pp_ai(type)); return; }
     if (type == 5) count = 5;
     else if (type >= 4 && type < 6) {               /* type 4 */
         u32 a = G_CARFLAGS + (u32)slot * 4u, w = pp_ld_u32(a);
@@ -113,14 +113,14 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
     }
     for (s32 i = 0; i != count; i++) {
         f32 x, y, z;
-        u32 ent = pp_call_i(0x8008E3C0u, "i", "func_8008E3C0", 1, pp_ai(G_POOL));
+        u32 ent = pp_call_i(0x8008E3C0u, "i", "obj_pool_alloc", 1, pp_ai(G_POOL));
         if (ent == 0) return;
         pp_st_u32(ent + 0x50, type << 17);
         pp_st_s16(ent + 0x54, (s16)slot);
         pp_st_f32(ent + 0x40, pp_ld_f32(0x80123960u));
         if (type == 5) {
             pp_st_s16(ent + 0x56, -1);
-            u32 m = pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai(pp_ld_u16(0x80142958u)), pp_ai(ent + 4), pp_ai((u32)-1), pp_ai(5u << 16 | 0x2000u));
+            u32 m = pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(pp_ld_u16(0x80142958u)), pp_ai(ent + 4), pp_ai((u32)-1), pp_ai(5u << 16 | 0x2000u));
             pp_st_u32(ent + 0x34, m);
             pp_st_f32(model_rec(m) + 0x10, pp_ld_f32(0x80123964u));
         } else {
@@ -128,11 +128,11 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
             u32 m;
             if (pp_ld_s8(0x80156994u) == 0 && vn >= 0 && vn < 6) {
                 pp_st_s16(ent + 0x56, 0);
-                m = pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai(pp_ld_u16(0x80142946u)), pp_ai(ent + 4), pp_ai((u32)-1), pp_ai(5u << 16 | 0x2000u));
+                m = pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(pp_ld_u16(0x80142946u)), pp_ai(ent + 4), pp_ai((u32)-1), pp_ai(5u << 16 | 0x2000u));
             } else {
                 f32 r = rf(rng()) * 8.0f;
                 pp_st_s16(ent + 0x56, (s16)(s32)(r / k32768));
-                m = pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai(pp_ld_u16(0x80142948u + (u32)pp_ld_s16(ent + 0x56) * 2u)),
+                m = pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(pp_ld_u16(0x80142948u + (u32)pp_ld_s16(ent + 0x56) * 2u)),
                               pp_ai(ent + 4), pp_ai((u32)-1), pp_ai(5u << 16 | 0x2000u));
             }
             pp_st_u32(ent + 0x34, m);
@@ -205,7 +205,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
             pp_st_f32(model_rec(pp_ld_u32(ent + 0x34)) + 0xC, pp_ld_f32(0x80123990u));
             u32 h = pp_ld_u16(0x8013F380u + (u32)i * 2u);
             u32 p = (h & 0x3FFu) * 36u + pp_ld_u32(0x80151AE8u + (u32)((s32)h >> 10) * 8u);
-            pp_call_v(0x8008D870u, "iii", "func_8008D870", 3, pp_ai((u32)(s32)pp_ld_s16(ent + 0x36)), pp_ai(p), pp_ai((u32)-1));
+            pp_call_v(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)(s32)pp_ld_s16(ent + 0x36)), pp_ai(p), pp_ai((u32)-1));
             x = pp_ld_f32(rec + 8); y = pp_ld_f32(rec + 0xC); z = pp_ld_f32(rec + 0x10);
             pp_st_f32(ent + 0x44, rf(rng()) * 4.0f / k32768 - 2.0f);
             pp_st_f32(ent + 0x4C, rf(rng()) * 8.0f / k32768 - 4.0f);
@@ -284,7 +284,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
                 pp_st_f32(sp + 0x2BC, pp_ld_f32(sp + 0x2A0) - y);
                 pp_st_f32(sp + 0x2C0, pp_ld_f32(sp + 0x2A4) - z);
                 pp_st_f32(sp + 0x2C4, x); pp_st_f32(sp + 0x2C8, y); pp_st_f32(sp + 0x2CC, z);
-                f32 len = pp_call_f(0x8008E0B8u, "i", "func_8008E0B8", 1, pp_ai(sp + 0x2B8));
+                f32 len = pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(sp + 0x2B8));
                 x = pp_ld_f32(sp + 0x2C4); y = pp_ld_f32(sp + 0x2C8); z = pp_ld_f32(sp + 0x2CC);
                 if (!(len == 0.0f)) {
                     f32 f2 = rf((u32)i) * (len / rf((u32)count));
@@ -298,12 +298,12 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
         }
         pp_st_f32(sp + 0x2C4, x); pp_st_f32(sp + 0x2C8, y); pp_st_f32(sp + 0x2CC, z);
         pp_st_s16(sp + 0x296, 0);
-        pp_call_v(0x8008B0D8u, "iii", "model_transform_setup", 3, pp_ai(pp_ld_u32(ent + 0x34)), pp_ai(0), pp_ai(0xF));
+        pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai(pp_ld_u32(ent + 0x34)), pp_ai(0), pp_ai(0xF));
         s32 mk = pp_ld_s8(rec + 0x35C);
         if (mk >= 0) {
             s32 st = pp_ld_s8(rec + 0x35D);
             if (st == 0 || st == 1)
-                pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai(pp_ld_u32(ent + 0x34)), pp_ai(0), pp_ai(1u << (mk & 31)));
+                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai(pp_ld_u32(ent + 0x34)), pp_ai(0), pp_ai(1u << (mk & 31)));
         }
         if (type >= 6) {
             s32 c = pp_ld_s8(0x80111299u + (u32)slot * 13u + pp_ld_u8(car + 8));

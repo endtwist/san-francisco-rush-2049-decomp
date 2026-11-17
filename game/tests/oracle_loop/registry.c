@@ -2,129 +2,129 @@
  * wave2/loop dispatch table (override if present, else gen/), sorted by ROM address. */
 #include "pp_rt.h"
 
-extern const PPPortInfo pp_info_func_8008AD6C;
+extern const PPPortInfo pp_info_dl_tri_winding_flip;
 extern const PPPortInfo pp_info_entity_process_main;
-extern const PPPortInfo pp_info_func_80090308;
-extern const PPPortInfo pp_info_func_80096CA8;
-extern const PPPortInfo pp_info_func_80097164;
-extern const PPPortInfo pp_info_func_800979A0;
-extern const PPPortInfo pp_info_func_800988D8;
-extern const PPPortInfo pp_info_func_80098FB8;
-extern const PPPortInfo pp_info_func_8009F058;
-extern const PPPortInfo pp_info_slot_state_lookup;
-extern const PPPortInfo pp_info_func_800A3640;
-extern const PPPortInfo pp_info_arb_rate_set;
-extern const PPPortInfo pp_info_func_800A5A40;
-extern const PPPortInfo pp_info_func_800A79F4;
+extern const PPPortInfo pp_info_car_explosion_spawn;
+extern const PPPortInfo pp_info_res_slot_fixup;
+extern const PPPortInfo pp_info_res_load;
+extern const PPPortInfo pp_info_music_start;
+extern const PPPortInfo pp_info_sound_emitter_schedule;
+extern const PPPortInfo pp_info_sound_frame_update;
+extern const PPPortInfo pp_info_render_view;
+extern const PPPortInfo pp_info_pak_note_mark_dirty;
+extern const PPPortInfo pp_info_pak_notes_close_all;
+extern const PPPortInfo pp_info_view_setup;
+extern const PPPortInfo pp_info_viewport_fullscreen_set;
+extern const PPPortInfo pp_info_ZOID_AddBlit;
 extern const PPPortInfo pp_info_fp_call_wrapper;
-extern const PPPortInfo pp_info_func_800B4FB0;
-extern const PPPortInfo pp_info_func_800B5688;
-extern const PPPortInfo pp_info_state_utility;
-extern const PPPortInfo pp_info_func_800B9740;
+extern const PPPortInfo pp_info_pause_panel_setup;
+extern const PPPortInfo pp_info_video_options_exit;
+extern const PPPortInfo pp_info_text_draw;
+extern const PPPortInfo pp_info_track_bounds_compute;
 extern const PPPortInfo pp_info_entity_iterate;
-extern const PPPortInfo pp_info_func_800C813C;
-extern const PPPortInfo pp_info_func_800C8918;
-extern const PPPortInfo pp_info_func_800CC50C;
-extern const PPPortInfo pp_info_func_800D11BC;
-extern const PPPortInfo pp_info_func_800D5A04;
-extern const PPPortInfo pp_info_func_800D6160;
-extern const PPPortInfo pp_info_func_800D63EC;
-extern const PPPortInfo pp_info_func_800D6530;
-extern const PPPortInfo pp_info_func_800D6914;
-extern const PPPortInfo pp_info_func_800D7634;
-extern const PPPortInfo pp_info_func_800DA0BC;
-extern const PPPortInfo pp_info_func_800DB1E0;
+extern const PPPortInfo pp_info_pak_note_scan;
+extern const PPPortInfo pp_info_voice_manager_shutdown;
+extern const PPPortInfo pp_info_pak_ghost_compress;
+extern const PPPortInfo pp_info_syminit;
+extern const PPPortInfo pp_info_race_teardown;
+extern const PPPortInfo pp_info_music_start_selected;
+extern const PPPortInfo pp_info_snd_listener_add;
+extern const PPPortInfo pp_info_snd_listeners_init;
+extern const PPPortInfo pp_info_audio_options_anim;
+extern const PPPortInfo pp_info_audio_options_input;
+extern const PPPortInfo pp_info_options_menu_leave;
+extern const PPPortInfo pp_info_options_menu_input;
 extern const PPPortInfo pp_info_RaceStateMachine_Update;
-extern const PPPortInfo pp_info_func_800DE45C;
+extern const PPPortInfo pp_info_options_defaults_init;
 extern const PPPortInfo pp_info_func_800E7A98;
-extern const PPPortInfo pp_info_func_800E7FA0;
-extern const PPPortInfo pp_info_func_800E847C;
-extern const PPPortInfo pp_info_func_800EB028;
-extern const PPPortInfo pp_info_func_800EB90C;
+extern const PPPortInfo pp_info_wheel_surface_flags_update;
+extern const PPPortInfo pp_info_update_game_data;
+extern const PPPortInfo pp_info_setcamview;
+extern const PPPortInfo pp_info_CheckCameraView;
 extern const PPPortInfo pp_info_world_trigger_check;
 extern const PPPortInfo pp_info_world_trigger_activate;
 extern const PPPortInfo pp_info_game_late_init;
-extern const PPPortInfo pp_info_func_800EF288;
-extern const PPPortInfo pp_info_func_800F0914;
-extern const PPPortInfo pp_info_func_800F0F44;
-extern const PPPortInfo pp_info_func_800F1210;
-extern const PPPortInfo pp_info_func_800F1930;
-extern const PPPortInfo pp_info_func_800F207C;
-extern const PPPortInfo pp_info_func_800F45F8;
-extern const PPPortInfo pp_info_func_800F87A0;
+extern const PPPortInfo pp_info_AnimateShifter;
+extern const PPPortInfo pp_info_results_standings_text;
+extern const PPPortInfo pp_info_ghost_record_match;
+extern const PPPortInfo pp_info_results_screen_mode_set;
+extern const PPPortInfo pp_info_ghost_save_update;
+extern const PPPortInfo pp_info_GetHighScoreName;
+extern const PPPortInfo pp_info_circuit_code_pack;
+extern const PPPortInfo pp_info_results_menu_input;
 extern const PPPortInfo pp_info_init_state_continue;
-extern const PPPortInfo pp_info_debug_stats;
+extern const PPPortInfo pp_info_attract_demo_race;
 extern const PPPortInfo pp_info_game_results_update;
 extern const PPPortInfo pp_info_game_results_exit;
-extern const PPPortInfo pp_info_func_80100564;
-extern const PPPortInfo pp_info_func_80106874;
-extern const PPPortInfo pp_info_func_80106B3C;
-extern const PPPortInfo pp_info_func_80108F40;
-extern const PPPortInfo pp_info_func_8010A53C;
-extern const PPPortInfo pp_info_func_8010A7A4;
+extern const PPPortInfo pp_info_results_player_panel_anim;
+extern const PPPortInfo pp_info_hud_rumble_insert_prompt;
+extern const PPPortInfo pp_info_hud_player_name_anim;
+extern const PPPortInfo pp_info_AnimateTraffic;
+extern const PPPortInfo pp_info_attract_text_draw;
+extern const PPPortInfo pp_info_options_row_draw;
 extern const PPPortInfo pp_info_func_8010B9C8;
 
 const PPPortInfo *const pp_registry[] = {
-    &pp_info_func_8008AD6C,
+    &pp_info_dl_tri_winding_flip,
     &pp_info_entity_process_main,
-    &pp_info_func_80090308,
-    &pp_info_func_80096CA8,
-    &pp_info_func_80097164,
-    &pp_info_func_800979A0,
-    &pp_info_func_800988D8,
-    &pp_info_func_80098FB8,   /* override */
-    &pp_info_func_8009F058,
-    &pp_info_slot_state_lookup,   /* override */
-    &pp_info_func_800A3640,
-    &pp_info_arb_rate_set,
-    &pp_info_func_800A5A40,
-    &pp_info_func_800A79F4,
+    &pp_info_car_explosion_spawn,
+    &pp_info_res_slot_fixup,
+    &pp_info_res_load,
+    &pp_info_music_start,
+    &pp_info_sound_emitter_schedule,
+    &pp_info_sound_frame_update,   /* override */
+    &pp_info_render_view,
+    &pp_info_pak_note_mark_dirty,   /* override */
+    &pp_info_pak_notes_close_all,
+    &pp_info_view_setup,
+    &pp_info_viewport_fullscreen_set,
+    &pp_info_ZOID_AddBlit,
     &pp_info_fp_call_wrapper,
-    &pp_info_func_800B4FB0,   /* override */
-    &pp_info_func_800B5688,
-    &pp_info_state_utility,
-    &pp_info_func_800B9740,
+    &pp_info_pause_panel_setup,   /* override */
+    &pp_info_video_options_exit,
+    &pp_info_text_draw,
+    &pp_info_track_bounds_compute,
     &pp_info_entity_iterate,   /* override */
-    &pp_info_func_800C813C,   /* override */
-    &pp_info_func_800C8918,
-    &pp_info_func_800CC50C,
-    &pp_info_func_800D11BC,
-    &pp_info_func_800D5A04,
-    &pp_info_func_800D6160,
-    &pp_info_func_800D63EC,
-    &pp_info_func_800D6530,
-    &pp_info_func_800D6914,
-    &pp_info_func_800D7634,   /* override */
-    &pp_info_func_800DA0BC,
-    &pp_info_func_800DB1E0,   /* override */
+    &pp_info_pak_note_scan,   /* override */
+    &pp_info_voice_manager_shutdown,
+    &pp_info_pak_ghost_compress,
+    &pp_info_syminit,
+    &pp_info_race_teardown,
+    &pp_info_music_start_selected,
+    &pp_info_snd_listener_add,
+    &pp_info_snd_listeners_init,
+    &pp_info_audio_options_anim,
+    &pp_info_audio_options_input,   /* override */
+    &pp_info_options_menu_leave,
+    &pp_info_options_menu_input,   /* override */
     &pp_info_RaceStateMachine_Update,   /* override */
-    &pp_info_func_800DE45C,
+    &pp_info_options_defaults_init,
     &pp_info_func_800E7A98,
-    &pp_info_func_800E7FA0,
-    &pp_info_func_800E847C,
-    &pp_info_func_800EB028,   /* override */
-    &pp_info_func_800EB90C,
+    &pp_info_wheel_surface_flags_update,
+    &pp_info_update_game_data,
+    &pp_info_setcamview,   /* override */
+    &pp_info_CheckCameraView,
     &pp_info_world_trigger_check,
     &pp_info_world_trigger_activate,   /* override */
     &pp_info_game_late_init,
-    &pp_info_func_800EF288,   /* override */
-    &pp_info_func_800F0914,   /* override */
-    &pp_info_func_800F0F44,   /* override */
-    &pp_info_func_800F1210,   /* override */
-    &pp_info_func_800F1930,
-    &pp_info_func_800F207C,
-    &pp_info_func_800F45F8,
-    &pp_info_func_800F87A0,   /* override */
+    &pp_info_AnimateShifter,   /* override */
+    &pp_info_results_standings_text,   /* override */
+    &pp_info_ghost_record_match,   /* override */
+    &pp_info_results_screen_mode_set,   /* override */
+    &pp_info_ghost_save_update,
+    &pp_info_GetHighScoreName,
+    &pp_info_circuit_code_pack,
+    &pp_info_results_menu_input,   /* override */
     &pp_info_init_state_continue,
-    &pp_info_debug_stats,
+    &pp_info_attract_demo_race,
     &pp_info_game_results_update,   /* override */
     &pp_info_game_results_exit,   /* override */
-    &pp_info_func_80100564,   /* override */
-    &pp_info_func_80106874,
-    &pp_info_func_80106B3C,   /* override */
-    &pp_info_func_80108F40,
-    &pp_info_func_8010A53C,   /* override */
-    &pp_info_func_8010A7A4,   /* override */
+    &pp_info_results_player_panel_anim,   /* override */
+    &pp_info_hud_rumble_insert_prompt,
+    &pp_info_hud_player_name_anim,   /* override */
+    &pp_info_AnimateTraffic,
+    &pp_info_attract_text_draw,   /* override */
+    &pp_info_options_row_draw,   /* override */
     &pp_info_func_8010B9C8,   /* override */
     0 };
 const int pp_registry_count = 61;

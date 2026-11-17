@@ -17,7 +17,7 @@ void pp_game_timer_reset(u32 config, s16 dx, s16 dy)
             {
                 pp_st_s16(config + 14 /*Config64.x*/, (s16)(pp_ld_s16(config + 14 /*Config64.x*/) + dx));
                 pp_st_s16(config + 16 /*Config64.y*/, (s16)(pp_ld_s16(config + 16 /*Config64.y*/) + dy));
-                pp_call_v(0x80094EC8u, "i", "Input_ApplyPadConfig", 1, pp_ai(config));
+                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(config));
                 pp_game_timer_reset(pp_ld_u32(config + 60 /*Config64.next*/), dx, dy);
             }
     }

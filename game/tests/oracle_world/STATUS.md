@@ -24,62 +24,62 @@ compiler-equivalent mutants excluded), with executed/total body lines.
 
 | function | addr | size | source used | oracle | contexts | kill rate |
 |---|---|---|---|---|---|---|
-| func_80087110 | 0x80087110 | 1780 | attempt `cloud/work/frontier/w1c/func_80087110/base.c` (cand 0) | PASS 30/30; REF wrote in 30, 3 paths | 0 fx + 0 m64 + 0 direct + 30 emu (1 in-repo) | 12/20 (exec lines 98/237) |
-| func_800A7480 | 0x800A7480 | 136 | attempt `cloud/work/near-miss/func_800A7480/base.c` (cand 0) | PASS 15/15; REF wrote in 12, 1 paths | 1 fx + 2 m64 + 12 direct + 0 emu (0 in-repo) | 12/12 (exec lines 21/22) |
-| func_800B66B0 | 0x800B66B0 | 152 | provisional `cloud/work/frontier/agentA/func_800B66B0/group_standin/group.c` (cand 0) | PASS 60/60; REF wrote in 0, 5 paths | 10 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 6/10 (exec lines 25/40) |
-| func_800E762C | 0x800E762C | 228 | hand (`overrides/func_800E762C.c`): hand-decompiled from the ROM disassembly | PASS 12/12; REF wrote in 12, 1 paths | 0 fx + 0 m64 + 12 direct + 0 emu (0 in-repo) | 12/16 (exec lines 18/22) |
-| func_80100D5C | 0x80100D5C | 252 | attempt `cloud/work/registered-heads/seeds/func_80102448/group.c` (cand 0) | PASS 6/6; REF wrote in 6, 1 paths | 0 fx + 0 m64 + 0 direct + 6 emu (1 in-repo) | 19/20 (exec lines 30/31) |
-| func_800A3724 | 0x800A3724 | 88 | attempt `cloud/work/ipa-groups/codex_controller_all_entries_b131/group.c` (cand 0) | PASS 39/39; REF wrote in 15, 1 paths | 0 fx + 6 m64 + 0 direct + 15 emu (1 in-repo) | 3/10 (exec lines 8/9) |
+| draw_tex_rect | 0x80087110 | 1780 | attempt `cloud/work/frontier/w1c/draw_tex_rect/base.c` (cand 0) | PASS 30/30; REF wrote in 30, 3 paths | 0 fx + 0 m64 + 0 direct + 30 emu (1 in-repo) | 12/20 (exec lines 98/237) |
+| view_fog_set | 0x800A7480 | 136 | attempt `cloud/work/near-miss/view_fog_set/base.c` (cand 0) | PASS 15/15; REF wrote in 12, 1 paths | 1 fx + 2 m64 + 12 direct + 0 emu (0 in-repo) | 12/12 (exec lines 21/22) |
+| text_byte_len | 0x800B66B0 | 152 | provisional `cloud/work/frontier/agentA/text_byte_len/group_standin/group.c` (cand 0) | PASS 60/60; REF wrote in 0, 5 paths | 10 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 6/10 (exec lines 25/40) |
+| race_clock_preset | 0x800E762C | 228 | hand (`overrides/race_clock_preset.c`): hand-decompiled from the ROM disassembly | PASS 12/12; REF wrote in 12, 1 paths | 0 fx + 0 m64 + 12 direct + 0 emu (0 in-repo) | 12/16 (exec lines 18/22) |
+| results_cell_box_draw | 0x80100D5C | 252 | attempt `cloud/work/registered-heads/seeds/results_stunts_table_draw/group.c` (cand 0) | PASS 6/6; REF wrote in 6, 1 paths | 0 fx + 0 m64 + 0 direct + 6 emu (1 in-repo) | 19/20 (exec lines 30/31) |
+| pak_state_reset | 0x800A3724 | 88 | attempt `cloud/work/ipa-groups/codex_controller_all_entries_b131/group.c` (cand 0) | PASS 39/39; REF wrote in 15, 1 paths | 0 fx + 6 m64 + 0 direct + 15 emu (1 in-repo) | 3/10 (exec lines 8/9) |
 | gfx_setup_e700 | 0x800954A8 | 128 | attempt `cloud/work/ipa-groups/codex_audio_queue_a31/group.c` (cand 1) | PASS 12/12; REF wrote in 12, 2 paths | 0 fx + 0 m64 + 12 direct + 0 emu (0 in-repo) | 10/12 (exec lines 11/12) |
 | object_bytes23_sum | 0x800B7128 | 72 | draft_c `src/blob/groups/codex_sound_channel_extra/group.c` (cand 1) | PASS 8/8; REF wrote in 0, 2 paths | 0 fx + 0 m64 + 8 direct + 0 emu (0 in-repo) | 1/3 (exec lines 7/8) |
-| func_800C7578 | 0x800C7578 | 148 | attempt `cloud/work/ipa-groups/codex_checksum_a17/group.c` (cand 0) | PASS 160/160; REF wrote in 80, 4 paths | 10 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 5/12 (exec lines 11/12) |
-| func_800CD798 | 0x800CD798 | 340 | attempt `cloud/work/tiny_A80/func_800CD798.c` (cand 0) | PASS 15/15; REF wrote in 15, 1 paths | 5 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 4/12 (exec lines 21/30) |
-| func_800CD8EC | 0x800CD8EC | 372 | attempt `cloud/work/ipa-groups/codex_records_a90/group.c` (cand 0) | PASS 32/32; REF wrote in 2, 3 paths | 10 fx + 10 m64 + 0 direct + 2 emu (1 in-repo) | 6/20 (exec lines 22/36) |
-| func_800DA2C0 | 0x800DA2C0 | 2316 | attempt `cloud/work/frontier/w10e/func_800DA2C0/best.c` (cand 0) | PASS 30/30; REF wrote in 10, 5 paths | 10 fx + 10 m64 + 0 direct + 10 emu (1 in-repo) | 14/20 (exec lines 130/165) |
+| profile_car_part_set | 0x800C7578 | 148 | attempt `cloud/work/ipa-groups/codex_checksum_a17/group.c` (cand 0) | PASS 160/160; REF wrote in 80, 4 paths | 10 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 5/12 (exec lines 11/12) |
+| profile_coins_commit | 0x800CD798 | 340 | attempt `cloud/work/tiny_A80/profile_coins_commit.c` (cand 0) | PASS 15/15; REF wrote in 15, 1 paths | 5 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 4/12 (exec lines 21/30) |
+| profile_stats_commit | 0x800CD8EC | 372 | attempt `cloud/work/ipa-groups/codex_records_a90/group.c` (cand 0) | PASS 32/32; REF wrote in 2, 3 paths | 10 fx + 10 m64 + 0 direct + 2 emu (1 in-repo) | 6/20 (exec lines 22/36) |
+| options_menu_anim | 0x800DA2C0 | 2316 | attempt `cloud/work/frontier/w10e/options_menu_anim/best.c` (cand 0) | PASS 30/30; REF wrote in 10, 5 paths | 10 fx + 10 m64 + 0 direct + 10 emu (1 in-repo) | 14/20 (exec lines 130/165) |
 | anim_state_update | 0x8008D93C | 1840 | draft_c `src/blob/groups/codex_visual_tire_module_20261002/anim_tire_donor.c` (cand 1) | PASS 80/80; REF wrote in 80, 1 paths | 10 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 9/12 (exec lines 28/121) |
 | entity_anim_texture | 0x80091874 | 636 | draft_c `src/blob/groups/codex_visual_tire_module_20261002/entity_anim_texture.c` (cand 1) | PASS 32/32; REF wrote in 24, 3 paths | 6 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 6/12 (exec lines 32/46) |
 | graphics_chunk | 0x800F497C | 528 | attempt `cloud/work/near_miss_B61/graphics_chunk_O2.c` (cand 2) | PASS 10/10; REF wrote in 10, 1 paths | 10 fx + 0 m64 + 0 direct + 0 emu (0 in-repo) | 4/12 (exec lines 38/40) |
 | place_cars_in_order | 0x800F54C0 | 544 | attempt `cloud/work/near_miss_B56/place_cars_in_order_accumulate.c` (cand 2) | PASS 8/8; REF wrote in 8, 3 paths | 0 fx + 0 m64 + 8 direct + 0 emu (0 in-repo) | 7/12 (exec lines 28/33) |
 | entity_render_setup | 0x8008C884 | 2048 | - | NO PORT | 10 fx + 0 m64 + 0 direct + 0 emu (0 in-repo) | - |
-| func_800D348C | 0x800D348C | 1684 | hand (`overrides/func_800D348C.c`): hand-decompiled from the ROM disassembly | PASS 29/29; REF wrote in 29, 20 paths | 0 fx + 0 m64 + 0 direct + 29 emu (1 in-repo) | 11/20 (exec lines 87/166) |
+| respawn_node_select | 0x800D348C | 1684 | hand (`overrides/respawn_node_select.c`): hand-decompiled from the ROM disassembly | PASS 29/29; REF wrote in 29, 20 paths | 0 fx + 0 m64 + 0 direct + 29 emu (1 in-repo) | 11/20 (exec lines 87/166) |
 | particle_lifetime_set | 0x800B8374 | 732 | attempt `cloud/work/frontier/w10b/particle_lifetime_set/base.c` (cand 1) | PASS 20/20; REF wrote in 20, 7 paths | 10 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 8/12 (exec lines 54/56) |
-| world_object_destroy | 0x800EB690 | 636 | attempt `cloud/work/tiny_A83/world_object_destroy.c` (cand 2) | PASS 17/17; REF wrote in 17, 5 paths | 0 fx + 0 m64 + 0 direct + 17 emu (1 in-repo) | 18/20 (exec lines 40/42) |
-| func_8010FBE0 | 0x8010FBE0 | 128 | attempt `cloud/work/frontier/w9d/func_8010FBE0/best.c` (cand 0) | PASS 12/12; REF wrote in 12, 1 paths | 0 fx + 0 m64 + 12 direct + 0 emu (0 in-repo) | 3/12 (exec lines 11/12) |
-| best_times_display | 0x800D5BB0 | 224 | hand (`overrides/best_times_display.c`): hand-decompiled from the ROM disassembly | PASS 29/29; REF wrote in 20, 1 paths | 10 fx + 4 m64 + 0 direct + 0 emu (0 in-repo) | 10/16 (exec lines 16/17) |
+| world_object_destroy | 0x800EB690 | 636 | attempt `cloud/work/tiny_A83/init_camera_on_track.c` (cand 2) | PASS 17/17; REF wrote in 17, 5 paths | 0 fx + 0 m64 + 0 direct + 17 emu (1 in-repo) | 18/20 (exec lines 40/42) |
+| audio_task_submit | 0x8010FBE0 | 128 | attempt `cloud/work/frontier/w9d/audio_task_submit/best.c` (cand 0) | PASS 12/12; REF wrote in 12, 1 paths | 0 fx + 0 m64 + 12 direct + 0 emu (0 in-repo) | 3/12 (exec lines 11/12) |
+| best_times_display | 0x800D5BB0 | 224 | hand (`overrides/impact_state_reset.c`): hand-decompiled from the ROM disassembly | PASS 29/29; REF wrote in 20, 1 paths | 10 fx + 4 m64 + 0 direct + 0 emu (0 in-repo) | 10/16 (exec lines 16/17) |
 | buffer_swap | 0x800924F4 | 1676 | attempt `cloud/work/ipa-groups/codex_visual_motion_b137/group.c` (cand 1) | PASS 32/32; REF wrote in 24, 3 paths | 6 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 2/12 (exec lines 36/137) |
-| func_800D5E64 | 0x800D5E64 | 584 | attempt `cloud/work/frontier/w10g/best_times_display/best.c` (cand 0) | PASS 64/64; REF wrote in 31, 12 paths | 10 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 11/12 (exec lines 39/41) |
+| car_sounds_start | 0x800D5E64 | 584 | attempt `cloud/work/frontier/w10g/best_times_display/best.c` (cand 0) | PASS 64/64; REF wrote in 31, 12 paths | 10 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 11/12 (exec lines 39/41) |
 | highscore_entry_anim | 0x80104A58 | 188 | - | NO PORT | 0 | - |
-| camera_look_at_point | 0x800BF45C | 796 | hand (`overrides/camera_look_at_point.c`): hand-decompiled from the ROM disassembly | PASS 104/104; REF wrote in 54, 4 paths | 3 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 9/16 (exec lines 24/55) |
+| camera_look_at_point | 0x800BF45C | 796 | hand (`overrides/obj_sound_update.c`): hand-decompiled from the ROM disassembly | PASS 104/104; REF wrote in 54, 4 paths | 3 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 9/16 (exec lines 24/55) |
 | draw_ui_element | 0x800C7110 | 240 | - | NO PORT | 0 | - |
 | display_enable | 0x800C8FA4 | 316 | attempt `cloud/work/frontier/w3c/display_enable/best.c` (cand 2) | PASS 12/12; REF wrote in 12, 7 paths | 0 fx + 0 m64 + 12 direct + 0 emu (0 in-repo) | 5/10 (exec lines 16/32) |
-| func_800CBF2C | 0x800CBF2C | 276 | - | NO PORT | 0 | - |
+| ghost_slot_bind | 0x800CBF2C | 276 | - | NO PORT | 0 | - |
 | props_render | 0x800F6AB8 | 2180 | - | NO PORT | 1 fx + 2 m64 + 0 direct + 0 emu (0 in-repo) | - |
-| particles_update | 0x800B7A40 | 1464 | hand (`overrides/particles_update.c`): hand-decompiled from the ROM disassembly | PASS 28/28; REF wrote in 28, 3 paths | 0 fx + 0 m64 + 0 direct + 28 emu (1 in-repo) | 16/20 (exec lines 64/74) |
+| particles_update | 0x800B7A40 | 1464 | hand (`overrides/hud_player_icons.c`): hand-decompiled from the ROM disassembly | PASS 28/28; REF wrote in 28, 3 paths | 0 fx + 0 m64 + 0 direct + 28 emu (1 in-repo) | 16/20 (exec lines 64/74) |
 | particle_render | 0x800B8650 | 448 | hand (`overrides/particle_render.c`): hand-decompiled from the ROM disassembly | PASS 20/20; REF wrote in 20, 1 paths | 10 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 13/16 (exec lines 36/42) |
 | time_result_display | 0x800DA174 | 332 | hand (`overrides/time_result_display.c`): hand-decompiled from the ROM disassembly | PASS 20/20; REF wrote in 20, 2 paths | 10 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 13/16 (exec lines 20/27) |
 | render_thread_entry | 0x800E7808 | 268 | - | NO PORT | 0 | - |
 | emitter_update | 0x800EEDB0 | 1240 | hand (`overrides/emitter_update.c`): hand-decompiled from the ROM disassembly | PASS 8/8; REF wrote in 8, 2 paths | 0 fx + 0 m64 + 0 direct + 8 emu (1 in-repo) | 14/20 (exec lines 70/84) |
-| dust_cloud_effect | 0x800EFEA8 | 600 | hand (`overrides/dust_cloud_effect.c`): hand-decompiled from the ROM disassembly | PASS 12/12; REF wrote in 12, 1 paths | 2 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 8/16 (exec lines 32/33) |
-| func_80100B8C | 0x80100B8C | 408 | attempt `cloud/work/s20261004/E/oc2.c` (cand 2) | PASS 15/15; REF wrote in 15, 1 paths | 0 fx + 0 m64 + 0 direct + 19 emu (1 in-repo) | 12/20 (exec lines 21/31) |
+| dust_cloud_effect | 0x800EFEA8 | 600 | hand (`overrides/hud_speed_bg_anim.c`): hand-decompiled from the ROM disassembly | PASS 12/12; REF wrote in 12, 1 paths | 2 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 8/16 (exec lines 32/33) |
+| title_text_draw | 0x80100B8C | 408 | attempt `cloud/work/s20261004/E/oc2.c` (cand 2) | PASS 15/15; REF wrote in 15, 1 paths | 0 fx + 0 m64 + 0 direct + 19 emu (1 in-repo) | 12/20 (exec lines 21/31) |
 | func_80100E58 | 0x80100E58 | 2732 | - | NO PORT | 0 fx + 0 m64 + 0 direct + 4 emu (0 in-repo) | - |
-| func_80101904 | 0x80101904 | 1152 | - | NO PORT | 0 | - |
-| func_80102448 | 0x80102448 | 1336 | - | NO PORT | 0 | - |
-| func_80102980 | 0x80102980 | 1456 | - | NO PORT | 0 | - |
-| func_80103D28 | 0x80103D28 | 2516 | - | NO PORT | 0 | - |
-| func_80104B14 | 0x80104B14 | 2404 | - | NO PORT | 0 | - |
-| func_80105EA8 | 0x80105EA8 | 2508 | hand (`overrides/func_80105EA8.c`): hand-decompiled from the ROM disassembly | PASS 30/30; REF wrote in 30, 4 paths | 0 fx + 0 m64 + 0 direct + 30 emu (1 in-repo) | 4/20 (exec lines 50/138) |
-| func_80107EDC | 0x80107EDC | 632 | attempt `cloud/work/ipa-groups/dynamic_difficulty/dd.c` (cand 1) | PASS 19/19; REF wrote in 19, 1 paths | 0 fx + 0 m64 + 0 direct + 19 emu (1 in-repo) | 15/20 (exec lines 34/49) |
-| func_80108154 | 0x80108154 | 896 | attempt `cloud/work/registered-heads/seeds/func_80108154/group.c` (cand 0) | PASS 12/12; REF wrote in 0, 1 paths | 2 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 7/12 (exec lines 50/129) |
-| func_801084D4 | 0x801084D4 | 1500 | attempt `cloud/work/ipa-groups/catchup_logic/cu.c` (cand 1) | PASS 19/19; REF wrote in 19, 1 paths | 0 fx + 0 m64 + 0 direct + 19 emu (1 in-repo) | 7/20 (exec lines 61/110) |
-| func_80108AB0 | 0x80108AB0 | 760 | hand (`overrides/func_80108AB0.c`): the registered-heads seed | PASS 30/30; REF wrote in 30, 3 paths | 0 fx + 0 m64 + 0 direct + 30 emu (1 in-repo) | 12/20 (exec lines 53/54) |
-| func_80109F54 | 0x80109F54 | 1504 | attempt `cloud/work/registered-heads/seeds/func_80109F54/group.c` (cand 0) | PASS 12/12; REF wrote in 0, 1 paths | 2 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 8/12 (exec lines 44/162) |
-| func_8010B5D0 | 0x8010B5D0 | 556 | hand (`overrides/func_8010B5D0.c`): hand-decompiled from the ROM disassembly | PASS 4/4; REF wrote in 4, 1 paths | 0 fx + 0 m64 + 0 direct + 4 emu (1 in-repo) | 8/20 (exec lines 24/47) |
-| func_8010B7FC | 0x8010B7FC | 460 | attempt `cloud/work/ipa-groups/codex_heads_A2/group.c` (cand 1) | PASS 4/4; REF wrote in 4, 1 paths | 0 fx + 0 m64 + 0 direct + 4 emu (1 in-repo) | 13/20 (exec lines 45/53) |
-| func_8010BC84 | 0x8010BC84 | 928 | - | NO PORT | 0 | - |
+| results_standings_battle_draw | 0x80101904 | 1152 | - | NO PORT | 0 | - |
+| results_stunts_table_draw | 0x80102448 | 1336 | - | NO PORT | 0 | - |
+| results_kills_table_draw | 0x80102980 | 1456 | - | NO PORT | 0 | - |
+| unlocks_msg_draw | 0x80103D28 | 2516 | - | NO PORT | 0 | - |
+| ghost_save_draw | 0x80104B14 | 2404 | - | NO PORT | 0 | - |
+| hud_finish_panel_anim | 0x80105EA8 | 2508 | hand (`overrides/hud_finish_panel_anim.c`): hand-decompiled from the ROM disassembly | PASS 30/30; REF wrote in 30, 4 paths | 0 fx + 0 m64 + 0 direct + 30 emu (1 in-repo) | 4/20 (exec lines 50/138) |
+| hud_lap_counter_anim | 0x80107EDC | 632 | attempt `cloud/work/ipa-groups/dynamic_difficulty/dd.c` (cand 1) | PASS 19/19; REF wrote in 19, 1 paths | 0 fx + 0 m64 + 0 direct + 19 emu (1 in-repo) | 15/20 (exec lines 34/49) |
+| hud_laptime_box_anim | 0x80108154 | 896 | attempt `cloud/work/registered-heads/seeds/hud_laptime_box_anim/group.c` (cand 0) | PASS 12/12; REF wrote in 0, 1 paths | 2 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 7/12 (exec lines 50/129) |
+| hud_laptime_popup_anim | 0x801084D4 | 1500 | attempt `cloud/work/ipa-groups/catchup_logic/cu.c` (cand 1) | PASS 19/19; REF wrote in 19, 1 paths | 0 fx + 0 m64 + 0 direct + 19 emu (1 in-repo) | 7/20 (exec lines 61/110) |
+| AnimateWrongWay | 0x80108AB0 | 760 | hand (`overrides/AnimateWrongWay.c`): the registered-heads seed | PASS 30/30; REF wrote in 30, 3 paths | 0 fx + 0 m64 + 0 direct + 30 emu (1 in-repo) | 12/20 (exec lines 53/54) |
+| AnimateFlag | 0x80109F54 | 1504 | attempt `cloud/work/registered-heads/seeds/AnimateFlag/group.c` (cand 0) | PASS 12/12; REF wrote in 0, 1 paths | 2 fx + 10 m64 + 0 direct + 0 emu (0 in-repo) | 8/12 (exec lines 44/162) |
+| battle_round_text_draw | 0x8010B5D0 | 556 | hand (`overrides/battle_round_text_draw.c`): hand-decompiled from the ROM disassembly | PASS 4/4; REF wrote in 4, 1 paths | 0 fx + 0 m64 + 0 direct + 4 emu (1 in-repo) | 8/20 (exec lines 24/47) |
+| pause_menu_draw | 0x8010B7FC | 460 | attempt `cloud/work/ipa-groups/codex_heads_A2/group.c` (cand 1) | PASS 4/4; REF wrote in 4, 1 paths | 0 fx + 0 m64 + 0 direct + 4 emu (1 in-repo) | 13/20 (exec lines 45/53) |
+| pause_rumble_status_draw | 0x8010BC84 | 928 | - | NO PORT | 0 | - |
 | func_8010EA08 | 0x8010EA08 | 2056 | - | NO PORT | 0 | - |
 | game_results_render | 0x800FF298 | 1164 | hand (`overrides/game_results_render.c`): hand-decompiled from the ROM disassembly | PASS 10/10; REF wrote in 10, 1 paths | 0 fx + 0 m64 + 0 direct + 10 emu (1 in-repo) | 3/5 (exec lines 6/71) |
-| func_8010221C | 0x8010221C | 548 | hand (`overrides/func_8010221C.c`): hand-decompiled from the ROM disassembly | PASS 4/4; REF wrote in 4, 1 paths | 0 fx + 0 m64 + 0 direct + 4 emu (1 in-repo) | 6/20 (exec lines 41/47) |
-| func_80105480 | 0x80105480 | 1780 | hand (`overrides/func_80105480.c`): hand-decompiled from the ROM disassembly | PASS 16/16; REF wrote in 16, 1 paths | 0 fx + 0 m64 + 0 direct + 16 emu (1 in-repo) | 5/13 (exec lines 19/92) |
+| results_menu_draw | 0x8010221C | 548 | hand (`overrides/results_menu_draw.c`): hand-decompiled from the ROM disassembly | PASS 4/4; REF wrote in 4, 1 paths | 0 fx + 0 m64 + 0 direct + 4 emu (1 in-repo) | 6/20 (exec lines 41/47) |
+| postrace_screen_draw | 0x80105480 | 1780 | hand (`overrides/postrace_screen_draw.c`): hand-decompiled from the ROM disassembly | PASS 16/16; REF wrote in 16, 1 paths | 0 fx + 0 m64 + 0 direct + 16 emu (1 in-repo) | 5/13 (exec lines 19/92) |
 | func_8010F218 | 0x8010F218 | 2444 | - | NO PORT | 0 | - |
 | skid_mark_render | 0x800F0100 | 1396 | hand (`overrides/skid_mark_render.c`): hand-decompiled from the ROM disassembly | PASS 22/22; REF wrote in 2, 4 paths | 10 fx + 10 m64 + 0 direct + 2 emu (1 in-repo) | 9/20 (exec lines 36/83) |
 | func_80102F30 | 0x80102F30 | 3560 | - | NO PORT | 0 fx + 0 m64 + 0 direct + 8 emu (0 in-repo) | - |
@@ -95,15 +95,15 @@ the paths listed. More contexts (emulator sessions reaching those game states) a
 
 | function | executed / body lines | kill rate |
 |---|---|---|
-| func_80087110 | 98/237 | 12/20 |
+| draw_tex_rect | 98/237 | 12/20 |
 | anim_state_update | 28/121 | 9/12 |
 | buffer_swap | 36/137 | 2/12 |
 | camera_look_at_point | 24/55 | 9/16 |
-| func_80105EA8 | 50/138 | 4/20 |
-| func_80108154 | 50/129 | 7/12 |
-| func_80109F54 | 44/162 | 8/12 |
+| hud_finish_panel_anim | 50/138 | 4/20 |
+| hud_laptime_box_anim | 50/129 | 7/12 |
+| AnimateFlag | 44/162 | 8/12 |
 | game_results_render | 6/71 | 3/5 |
-| func_80105480 | 19/92 | 5/13 |
+| postrace_screen_draw | 19/92 | 5/13 |
 | skid_mark_render | 36/83 | 9/20 |
 | billboard_render | 39/105 | 2/12 |
 
@@ -112,21 +112,21 @@ the paths listed. More contexts (emulator sessions reaching those game states) a
 | function | addr | size | why / exact divergence |
 |---|---|---|---|
 | entity_render_setup | 0x8008C884 | 2048 | every transformable candidate PASSes vacuously: the chosen one (and the others) are empty stubs, and on all 10 captured contexts the ROM (692-695 instr) changes no RDRAM byte and returns void. Not accepted; needs a context where the ROM writes, then a real body (2,048 B; src/game/game.c draft does not transform). Emulator sessions (effect mode from the first call) found no activation that writes RDRAM either. |
-| highscore_entry_anim | 0x80104A58 | 188 | NOT A FUNCTION ENTRY (inventory boundary error): 0x80104A58 is the tail of an uninventoried function func_80104704 (prologue `addiu sp,sp,-0x88` at 0x80104704, epilogue `addiu sp,sp,0x88` inside 0x80104A58..0x80104B14; IPA: player index in s5, called from func_80105480 state 3). Port func_80104704 as one function; tools/port2/world/data/callee_maps.txt carries its s5 map for ROM calls. |
-| draw_ui_element | 0x800C7110 | 240 | UNTESTED: IPA (t0,t1,t2) from func_800C813C / func_800CBF2C; 0 hits in the menu sessions. |
-| func_800CBF2C | 0x800CBF2C | 276 | UNTESTED: IPA (s0,s1,s3); callers func_800CC040 / menu_item_value_get / props_render never take the calling path on any captured state or emulator session. |
+| highscore_entry_anim | 0x80104A58 | 188 | NOT A FUNCTION ENTRY (inventory boundary error): 0x80104A58 is the tail of an uninventoried function highscore_name_entry_draw (prologue `addiu sp,sp,-0x88` at 0x80104704, epilogue `addiu sp,sp,0x88` inside 0x80104A58..0x80104B14; IPA: player index in s5, called from postrace_screen_draw state 3). Port highscore_name_entry_draw as one function; tools/port2/world/data/callee_maps.txt carries its s5 map for ROM calls. |
+| draw_ui_element | 0x800C7110 | 240 | UNTESTED: IPA (t0,t1,t2) from pak_note_scan / ghost_slot_bind; 0 hits in the menu sessions. |
+| ghost_slot_bind | 0x800CBF2C | 276 | UNTESTED: IPA (s0,s1,s3); callers pak_ghost_save / menu_item_value_get / props_render never take the calling path on any captured state or emulator session. |
 | props_render | 0x800F6AB8 | 2180 | the only transformable candidate is an empty stub; on its 3 captured contexts the ROM takes a 39-instruction early exit that writes nothing. Not accepted (2,180 B, needs hand decompilation + an effectful context). Emulator sessions: 2 activations per race, both the same write-free early exit. |
 | render_thread_entry | 0x800E7808 | 268 | UNTESTED by design: thread entry (osCreateThread target, never returns); not callable as a differential. |
-| func_80100E58 | 0x80100E58 | 2732 | NO SOURCE (no C anywhere in the decomp) and NOT YET HAND-DECOMPILED: 4 effectful emulator entry contexts now exist (session longrace, post-race results table, reached through the ported func_8010221C) but the 2,732-byte body (results table with IDO float->unsigned time formatting and func_80100D5C boxes) was not decompiled in this pass. Next step: hand port against those captures. |
-| func_80101904 | 0x80101904 | 1152 | NO SOURCE and UNTESTED: func_8010221C's jump-table target for mode 6 only; 0 hits in sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu). |
-| func_80102448 | 0x80102448 | 1336 | UNTESTED: reached only through func_80102F30's jump table for game modes 4/... (0x80124864); no session in sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu) took that branch (0 hits). Candidate transforms; unvalidated. |
-| func_80102980 | 0x80102980 | 1456 | UNTESTED: reached only through func_80102F30's jump table for game modes 4/... (0x80124864); no session in sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu) took that branch (0 hits). Candidate transforms; unvalidated. |
-| func_80103D28 | 0x80103D28 | 2516 | NO TRANSFORMABLE SOURCE (seed does not parse) and UNTESTED: func_80105480 state 1 (0x80140B20 == 1); 0 hits in sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu) (attract high-score table is state 5). |
-| func_80104B14 | 0x80104B14 | 2404 | NO SOURCE and UNTESTED: func_80105480 state 4; 0 hits in sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu). |
-| func_8010BC84 | 0x8010BC84 | 928 | UNTESTED: task handler (descriptor 0x80117330, spawned by func_800B4FB0) not run in any of sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu) (battle session ran func_8010B5D0/func_8010B7FC of the same table). |
+| func_80100E58 | 0x80100E58 | 2732 | NO SOURCE (no C anywhere in the decomp) and NOT YET HAND-DECOMPILED: 4 effectful emulator entry contexts now exist (session longrace, post-race results table, reached through the ported results_menu_draw) but the 2,732-byte body (results table with IDO float->unsigned time formatting and results_cell_box_draw boxes) was not decompiled in this pass. Next step: hand port against those captures. |
+| results_standings_battle_draw | 0x80101904 | 1152 | NO SOURCE and UNTESTED: results_menu_draw's jump-table target for mode 6 only; 0 hits in sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu). |
+| results_stunts_table_draw | 0x80102448 | 1336 | UNTESTED: reached only through func_80102F30's jump table for game modes 4/... (0x80124864); no session in sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu) took that branch (0 hits). Candidate transforms; unvalidated. |
+| results_kills_table_draw | 0x80102980 | 1456 | UNTESTED: reached only through func_80102F30's jump table for game modes 4/... (0x80124864); no session in sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu) took that branch (0 hits). Candidate transforms; unvalidated. |
+| unlocks_msg_draw | 0x80103D28 | 2516 | NO TRANSFORMABLE SOURCE (seed does not parse) and UNTESTED: postrace_screen_draw state 1 (0x80140B20 == 1); 0 hits in sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu) (attract high-score table is state 5). |
+| ghost_save_draw | 0x80104B14 | 2404 | NO SOURCE and UNTESTED: postrace_screen_draw state 4; 0 hits in sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu). |
+| pause_rumble_status_draw | 0x8010BC84 | 928 | UNTESTED: task handler (descriptor 0x80117330, spawned by pause_panel_setup) not run in any of sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu) (battle session ran battle_round_text_draw/pause_menu_draw of the same table). |
 | func_8010EA08 | 0x8010EA08 | 2056 | NO TRANSFORMABLE SOURCE (seed does not parse) and UNTESTED: called only from func_8010F218 (0 hits). |
 | func_8010F218 | 0x8010F218 | 2444 | NO TRANSFORMABLE SOURCE (seeds do not parse) and UNTESTED: task handler (descriptor 0x8011ACE0) not run in any of sessions race/battle/stunt/ghost/circ/racest/longrace/menus/init*/screens (tools/port2/world/emu). |
-| func_80102F30 | 0x80102F30 | 3560 | CONTEXTS EXIST, NO VALID C: 4 effectful emulator entry contexts (session longrace/screens, post-race results screen state 2). Both registered-heads seed bodies transform but differ from the ROM on every context (2,039 B of display list differ first @0x801253C0, return value differs). 3,560 bytes; hand decompilation not done in this pass (its leaf helpers func_8010221C and func_80100D5C are ported and validated). |
+| func_80102F30 | 0x80102F30 | 3560 | CONTEXTS EXIST, NO VALID C: 4 effectful emulator entry contexts (session longrace/screens, post-race results screen state 2). Both registered-heads seed bodies transform but differ from the ROM on every context (2,039 B of display list differ first @0x801253C0, return value differs). 3,560 bytes; hand decompilation not done in this pass (its leaf helpers results_menu_draw and results_cell_box_draw are ported and validated). |
 
 ## IPA notes
 
@@ -148,6 +148,6 @@ Written by `tools/port/report.py --w2-status` from `tools/port/w2_evidence.sh` (
 | effects | 7 | 1 | 6 | 1 | 0 | 0 | 0 | 0 | 0 |
 | **total** | 46 | 9 | 34 | 5 | 4 | 3 | 0 | 0 | 0 |
 
-VACUOUS (3): `object_bytes23_sum` (return varies but ROM code has stores/calls), `func_80108154` (return value constant), `func_80109F54` (return value constant)
+VACUOUS (3): `object_bytes23_sum` (return varies but ROM code has stores/calls), `hud_laptime_box_anim` (return value constant), `AnimateFlag` (return value constant)
 
 <!-- evidence:end -->

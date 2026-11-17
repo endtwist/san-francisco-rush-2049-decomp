@@ -62,7 +62,7 @@ static void score(s32 i, s32 code)
 {
     /* IPA t1 = player, a0 = code, a1 = a scratch register the callee
      * zeroes before reading (registry sig "iii"; the value is never used) */
-    pp_call_v(0x800C1B60u, "iii", "func_800C1B60", 3, pp_ai((u32)i), pp_ai((u32)code), pp_ai(0));
+    pp_call_v(0x800C1B60u, "iii", "stunt_award", 3, pp_ai((u32)i), pp_ai((u32)code), pp_ai(0));
 }
 
 static void inc(u32 a) { pp_st_s32(a, pp_ld_s32(a) + 1); }
@@ -213,14 +213,14 @@ void race_stunt_frame(void)
         flip(p, pp_ld_f32(c + 0x368), 0x01000000u, 0x02000000u, G_FLIPX);
         flip(p, pp_ld_f32(c + 0x36C), 0x04000000u, 0x08000000u, G_FLIPY);
         flip(p, pp_ld_f32(c + 0x370), 0x10000000u, 0x20000000u, G_FLIPZ);
-        pp_call_v(0x800C2944u, "i", "func_800C2944", 1, pp_ai((u32)i));
-        pp_call_v(0x800C26C4u, "i", "func_800C26C4", 1, pp_ai((u32)i));
-        pp_call_v(0x800C2430u, "i", "func_800C2430", 1, pp_ai((u32)i));
+        pp_call_v(0x800C2944u, "i", "stunt_detect_roll", 1, pp_ai((u32)i));
+        pp_call_v(0x800C26C4u, "i", "stunt_detect_spin", 1, pp_ai((u32)i));
+        pp_call_v(0x800C2430u, "i", "stunt_detect_flip", 1, pp_ai((u32)i));
         spin(i);
         air_time(i);
         two_wheels(i);
-        pp_call_v(0x800C220Cu, "i", "func_800C220C", 1, pp_ai((u32)i));
-        pp_call_v(0x800C2004u, "i", "func_800C2004", 1, pp_ai((u32)i));
+        pp_call_v(0x800C220Cu, "i", "stunt_detect_endo", 1, pp_ai((u32)i));
+        pp_call_v(0x800C2004u, "i", "stunt_detect_wheelie", 1, pp_ai((u32)i));
         if (pp_ld_s32(p) & 0x1F7) {
             pp_st_f32(p + 0x54, -1.0f);
         } else if (pp_ld_s32(G_WHEELS) >= 3) {

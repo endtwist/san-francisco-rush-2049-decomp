@@ -8,7 +8,7 @@ against the project's function inventory, NOT against file names:
   * every port entry point registered in game/ (PPPortInfo rows `{ "name", 0xADDRu, ...` and
     wave-2 override files func_XXXXXXXX.c): at least the entry instruction (4 bytes), the full
     extent when one of the two tables above has it
-A shipped byte inside any of these ranges is a FAIL (the batch-9 folder shipped func_8002C5E0, 28
+A shipped byte inside any of these ranges is a FAIL (the batch-9 folder shipped dcache_create_dirty_range, 28
 bytes inside boot_data_1, which no table listed by name). Exit 1 on any overlap."""
 import glob, os, re, sys
 

@@ -14,7 +14,7 @@ void pp_func_8002506C(u32 source, u32 destination, u32 count, u32 queue)
 {
     {
         pp_call_v(0x80010714u, "iii", "func_80010714", 3, pp_ai(destination), pp_ai(source), pp_ai(count));
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(queue), pp_ai(0), pp_ai(1));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(queue), pp_ai(0), pp_ai(1));
     }
 }
 

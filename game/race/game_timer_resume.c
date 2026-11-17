@@ -7,13 +7,13 @@
  * Hand fixes go in game/race/game_timer_resume.c (see docs/058). */
 #include "pp_rt.h"
 
-static u32 pp_func_80091BA8(s32 h);
-static u32 pp_func_80091B00(void);
-static void pp_entity_transform_calc(s32 h, f32 x, f32 y, f32 z, f32 w);
+static u32 pp_snd_handle_lookup(s32 h);
+static u32 pp_snd_cmd_alloc(void);
+static void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 void pp_game_timer_resume(s32 h, f32 value);
 
-static /* func_80091BA8 @ 0x80091BA8: mechanically ported by port.py */
-u32 pp_func_80091BA8(s32 h)
+static /* snd_handle_lookup @ 0x80091BA8: mechanically ported by port.py */
+u32 pp_snd_handle_lookup(s32 h)
 {
     {
         if (h == -1)
@@ -24,8 +24,8 @@ u32 pp_func_80091BA8(s32 h)
     }
 }
 
-static /* func_80091B00 @ 0x80091B00: mechanically ported by port.py */
-u32 pp_func_80091B00(void)
+static /* snd_cmd_alloc @ 0x80091B00: mechanically ported by port.py */
+u32 pp_snd_cmd_alloc(void)
 {
     {
         s32 i;
@@ -43,16 +43,16 @@ u32 pp_func_80091B00(void)
 }
 
 static /* entity_transform_calc @ 0x80091CA4: mechanically ported by port.py */
-void pp_entity_transform_calc(s32 h, f32 x, f32 y, f32 z, f32 w)
+void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
 {
     {
         u32 m = 0;
-        u32 e = pp_func_80091BA8(h);
+        u32 e = pp_snd_handle_lookup(h);
         if (e != 0)
             {
                 if ((x != -2.0f && x != pp_ld_f32(e + 36 /*Entity.x*/)) || (y != -2.0f && y != pp_ld_f32(e + 40 /*Entity.y*/)) || (z != -2.0f && z != pp_ld_f32(e + 44 /*Entity.z*/)) || (w != -2.0f && w != pp_ld_f32(e + 48 /*Entity.w*/)))
                     {
-                        m = pp_func_80091B00();
+                        m = pp_snd_cmd_alloc();
                         pp_st_s8(m + 2 /*Msg.type*/, 4);
                         pp_st_u32(m + 20 /*Msg.ent*/, e);
                         pp_st_u8(e + 26 /*Entity.msgCount*/, (u8)(pp_ld_u8(e + 26 /*Entity.msgCount*/) + 1));
@@ -75,7 +75,7 @@ void pp_entity_transform_calc(s32 h, f32 x, f32 y, f32 z, f32 w)
                     }
             }
         if (m != 0)
-            (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801427A8u), pp_ai(m), pp_ai(0));
+            (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(m), pp_ai(0));
     }
 }
 
@@ -84,8 +84,8 @@ void pp_game_timer_resume(s32 h, f32 value)
 {
     {
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-        pp_entity_transform_calc(h, -2.0f, -2.0f, value < -1.0f ? -1.0f : (value > 1.0f ? 1.0f : value), -2.0f);
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        pp_snd_params_set(h, -2.0f, -2.0f, value < -1.0f ? -1.0f : (value > 1.0f ? 1.0f : value), -2.0f);
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
     }
 }
 

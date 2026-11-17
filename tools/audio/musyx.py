@@ -4,7 +4,7 @@
 Identification (docs/046-audio.md):
 * the audio RSP task is MusyX v1 (task type 2, ucode @0x8002A050, data =
   SFD list); the CPU side is the MusyX synth driven from audio_thread_main
-  0x8008AA40 -> callback *0x8011EAA8 = func_80013DEC.
+  0x8008AA40 -> callback *0x8011EAA8 = snd_audio_frame.
 * the resident sound group is ROM files 6 (proj), 7 (pool), 8 (sdir), and
   9 (samp, raw, streamed by the driver through 0x600-byte cache lines).
 * files 10..21 are MusyX songs.

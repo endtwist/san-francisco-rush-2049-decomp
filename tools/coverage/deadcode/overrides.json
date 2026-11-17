@@ -4,12 +4,12 @@
   "game:0x800A5D34@0x800A5F3C": {
    "feature": "expansion_pak",
    "cond_id": "no Expansion Pak (4 MB boot)",
-   "condition": "audio re-init: hud_setup 0x800C8B8C is called again with other voice counts (8,8 instead of 16,16) by playgame_state_change 0x800CA7E0/0x800CAAAC when s8 0x80156994 (Expansion Pak flag, docs/054/077) == 0; already-initialised byte 0x8011EAA4 != 0 -> MusyX shutdown + re-init"
+   "condition": "audio re-init: voice_manager_start 0x800C8B8C is called again with other voice counts (8,8 instead of 16,16) by playgame_state_change 0x800CA7E0/0x800CAAAC when s8 0x80156994 (Expansion Pak flag, docs/054/077) == 0; already-initialised byte 0x8011EAA4 != 0 -> MusyX shutdown + re-init"
   },
   "game:0x800C8B8C@0x800C8BEC": {
    "feature": "expansion_pak",
    "cond_id": "no Expansion Pak (4 MB boot)",
-   "condition": "audio voice parameters differ from the current ones (only the no-Expansion-Pak 8-voice configuration differs) -> shutdown func_800C8918"
+   "condition": "audio voice parameters differ from the current ones (only the no-Expansion-Pak 8-voice configuration differs) -> shutdown voice_manager_shutdown"
   },
   "ptr:0x8039A304<-ovl1:0x8039A2A0": {
    "feature": "pak_errors",

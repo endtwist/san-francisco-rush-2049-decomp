@@ -12,7 +12,7 @@ void pp_camera_auto_follow(s16 x, s16 y, s16 width, s16 height, s16 page, s16 sk
 void pp_camera_auto_follow(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u32 text)
 {
     {
-        s16 line_height = (s16)pp_call_i(0x800B3F50u, "", "object_bytes_sum_global", 0);
+        s16 line_height = (s16)pp_call_i(0x800B3F50u, "", "text_line_height", 0);
         s16 spacing = pp_ld_s8(0x80149B70u);
         s16 cursor_y = y;
         s16 bottom;
@@ -78,7 +78,7 @@ void pp_camera_auto_follow(s16 x, s16 y, s16 width, s16 height, s16 page, s16 sk
                             }
                         if (ch == 0 || ch == 13 || ch == 10)
                             break;
-                        line_width = (s16)(line_width + (s32)pp_call_i(0x800BDDFCu, "i", "camera_shake_update", 1, pp_ai((u16)ch)));
+                        line_width = (s16)(line_width + (s32)pp_call_i(0x800BDDFCu, "i", "font_char_width", 1, pp_ai((u16)ch)));
                         if (ch != 32)
                             line_width = (s16)(line_width + spacing);
                         else
@@ -116,7 +116,7 @@ void pp_camera_auto_follow(s16 x, s16 y, s16 width, s16 height, s16 page, s16 sk
                                             saved_byte = pp_ld_u8(line_start + (u32)-1 * 1u);
                                             pp_st_u8(line_start + (u32)-1 * 1u, 255);
                                         }
-                                    pixels = (s32)pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(line_start - (u32)(wide ? 1 : 0) * 1u), pp_ai((u32)count));
+                                    pixels = (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(line_start - (u32)(wide ? 1 : 0) * 1u), pp_ai((u32)count));
                                     if (pp_ld_s32(0x80118E20u) == 1)
                                         draw_x = (s16)(x - (pixels >> 1));
                                     else
@@ -128,7 +128,7 @@ void pp_camera_auto_follow(s16 x, s16 y, s16 width, s16 height, s16 page, s16 sk
                                         pp_st_s16(0x80149D92u, draw_x);
                                     if (cursor_y != -32768)
                                         pp_st_s16(0x80149D9Eu, cursor_y);
-                                    pp_call_v(0x800B6BECu, "ii", "menu_input_process", 2, pp_ai(line_start - (u32)(wide ? 1 : 0) * 1u), pp_ai((u32)count));
+                                    pp_call_v(0x800B6BECu, "ii", "text_draw_string", 2, pp_ai(line_start - (u32)(wide ? 1 : 0) * 1u), pp_ai((u32)count));
                                     if (wide)
                                         pp_st_u8(line_start + (u32)-1 * 1u, saved_byte);
                                 }

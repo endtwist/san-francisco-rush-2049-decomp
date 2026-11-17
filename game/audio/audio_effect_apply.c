@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 static void pp_physics_response(void);
-static s16 pp_func_800B9338(s16 arg0, s16 arg1);
+static s16 pp_path_section_next(s16 arg0, s16 arg1);
 void pp_audio_effect_apply(void);
 
 static /* physics_response @ 0x800B93A8: mechanically ported by port.py */
@@ -108,10 +108,10 @@ loop_6:
                 while (var_v0_3 < temp_a0);
             }
         temp_s0 = var_v0_3 * 8;
-        sp18 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(pp_func_800B9338((s16)var_v0_3, 0) * 8) * 1u + 0 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 0 * 1u));
-        sp1C = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(pp_func_800B9338((s16)var_v0_3, 0) * 8) * 1u + 2 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 2 * 1u));
+        sp18 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(pp_path_section_next((s16)var_v0_3, 0) * 8) * 1u + 0 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 0 * 1u));
+        sp1C = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(pp_path_section_next((s16)var_v0_3, 0) * 8) * 1u + 2 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 2 * 1u));
         temp_v1 = pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u;
-        temp_f8_2 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(pp_func_800B9338((s16)var_v0_3, 0) * 8) * 1u + 4 * 1u) - pp_ld_s16(temp_v1 + 4 * 1u));
+        temp_f8_2 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(pp_path_section_next((s16)var_v0_3, 0) * 8) * 1u + 4 * 1u) - pp_ld_s16(temp_v1 + 4 * 1u));
         sp20 = temp_f8_2;
         temp_t8 = pp_ld_u8(temp_v1 + 6 * 1u);
         var_f6 = (f32)temp_t8;
@@ -156,8 +156,8 @@ loop_6:
     }
 }
 
-static /* func_800B9338 @ 0x800B9338: mechanically ported by port.py */
-s16 pp_func_800B9338(s16 arg0, s16 arg1)
+static /* path_section_next @ 0x800B9338: mechanically ported by port.py */
+s16 pp_path_section_next(s16 arg0, s16 arg1)
 {
     {
         if (arg0 + 1 == pp_ld_u16(0x8012E5E8u + (u32)(arg1 * 8) * 1u))
@@ -193,7 +193,7 @@ void pp_audio_effect_apply(void)
                 pp_physics_response();
                 (s32)pp_call_i(0x800BA7C4u, "i", "audio_mixer_main", 1, pp_ai((u32)-1));
                 (s32)pp_call_i(0x800B9D68u, "", "physics_friction_apply", 0);
-                (s32)pp_call_i(0x800B9740u, "", "func_800B9740", 0);
+                (s32)pp_call_i(0x800B9740u, "", "track_bounds_compute", 0);
                 pp_physics_response();
                 return;
             }
@@ -288,7 +288,7 @@ loop_19:
         while (var_s2 < 4);
         (s32)pp_call_i(0x800BA7C4u, "i", "audio_mixer_main", 1, pp_ai((u32)-1));
         (s32)pp_call_i(0x800B9D68u, "", "physics_friction_apply", 0);
-        (s32)pp_call_i(0x800B9740u, "", "func_800B9740", 0);
+        (s32)pp_call_i(0x800B9740u, "", "track_bounds_compute", 0);
         pp_physics_response();
         return;
     }

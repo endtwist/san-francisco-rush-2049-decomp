@@ -79,7 +79,7 @@ s16 pp_camera_zoom_fov(s16 width, u32 text)
                             {
                                 break;
                             }
-                        w = (s16)(w + (s32)pp_call_i(0x800BDDFCu, "i", "camera_shake_update", 1, pp_ai((u16)ch)));
+                        w = (s16)(w + (s32)pp_call_i(0x800BDDFCu, "i", "font_char_width", 1, pp_ai((u16)ch)));
                         if (ch != 32)
                             {
                                 w = (s16)(w + gap);

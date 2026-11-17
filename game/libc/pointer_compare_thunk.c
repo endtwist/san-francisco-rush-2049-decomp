@@ -12,7 +12,7 @@ s32 pp_pointer_compare_thunk(u32 arg0, u32 arg1);
 s32 pp_pointer_compare_thunk(u32 arg0, u32 arg1)
 {
     {
-        return (s32)pp_call_i(0x8008AD04u, "ii", "func_8008AD04", 2, pp_ai(arg0), pp_ai(arg1));
+        return (s32)pp_call_i(0x8008AD04u, "ii", "strcmp", 2, pp_ai(arg0), pp_ai(arg1));
     }
 }
 

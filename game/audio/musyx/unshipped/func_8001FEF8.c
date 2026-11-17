@@ -17,9 +17,9 @@ s32 pp_func_8001FEF8(u32 identifier, u16 value)
         result = -1;
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
                 result = (s32)pp_call_i(0x8001B5F4u, "ii", "func_8001B5F4", 2, pp_ai(identifier), pp_ai(value));
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
             }
         return result;
     }

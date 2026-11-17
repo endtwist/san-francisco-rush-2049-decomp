@@ -61,7 +61,7 @@ void phys_phase_b(u32 car)
     tire_force(car, 2, 3, poor);
     tire_force(car, 3, 2, poor);
     if (LDUW(car + 0x648))
-        pp_call_v(0x800E1F80u, "i", "wheel_ground_effects", 1, pp_ai(car));
+        pp_call_v(0x800E1F80u, "i", "surface_push_apply", 1, pp_ai(car));
 
     u32 rec = PA_RECS + (u32)LDH(car + 0x7C6) * PA_REC_STRIDE;
     if (!LDB(rec + 0x35A) && LDW(code + 0) == 8 && LDW(code + 4) == 8 && LDW(code + 8) == 8 && LDW(code + 12) == 8) {

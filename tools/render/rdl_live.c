@@ -5,7 +5,7 @@
  * The game builds each frame's gfx task in three places (traced from the ROM,
  * docs/065 sec. 16):
  *   frame begin  0x800EDDC0 (gfx thread, VI event)   DL header + 2D-list begin 0x800A4934
- *   frame draw   0x800A04C4(0) (game thread)          per-view scene (func_8009F058) + HUD sprite list
+ *   frame draw   0x800A04C4(0) (game thread)          per-view scene (render_view) + HUD sprite list
  *   frame end    0x800EDACC (gfx thread, msg 2750)   text console 0x800ED804, 2D-list close
  *                                                    0x800A48C8, G_DL/FULLSYNC/ENDDL, OSTask fill, submit
  * This tool runs those three through the PRODUCTION dispatch (hand > merged

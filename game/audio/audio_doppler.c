@@ -22,7 +22,7 @@ void pp_audio_doppler(s32 arg0)
             {
                 var_a0 = 44;
             }
-        (s32)pp_call_i(0x80092360u, "iiii", "entity_flags_apply", 4, pp_ai((u32)var_a0), pp_ai(0), pp_ai(1), pp_ai(0u));
+        (s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai((u32)var_a0), pp_ai(0), pp_ai(1), pp_ai(0u));
     }
 }
 

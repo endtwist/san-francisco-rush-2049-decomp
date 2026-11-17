@@ -13,7 +13,7 @@ void pp_resource_update_global(void);
 void pp_resource_update_global(void)
 {
     {
-        pp_call_v(0x80096238u, "i", "func_80096238", 1, pp_ai((u32)pp_ld_s32(0x80151A6Cu)));
+        pp_call_v(0x80096238u, "i", "music_stop", 1, pp_ai((u32)pp_ld_s32(0x80151A6Cu)));
     }
 }
 

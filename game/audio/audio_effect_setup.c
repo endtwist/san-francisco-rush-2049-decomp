@@ -7,12 +7,12 @@
  */
 #include "pp_rt.h"
 
-static void pp_func_80091FBC(u32 list, u32 object, u32 before);
-static void pp_func_8009211C(u32 list, u32 object);
+static void pp_list_insert_before(u32 list, u32 object, u32 before);
+static void pp_list_remove(u32 list, u32 object);
 void pp_audio_effect_setup(u32 effect);
 
-static /* func_80091FBC @ 0x80091FBC: mechanically ported by port.py */
-void pp_func_80091FBC(u32 list, u32 object, u32 before)
+static /* list_insert_before @ 0x80091FBC: mechanically ported by port.py */
+void pp_list_insert_before(u32 list, u32 object, u32 before)
 {
     {
         u32 node;
@@ -105,8 +105,8 @@ void pp_func_80091FBC(u32 list, u32 object, u32 before)
     }
 }
 
-static /* func_8009211C @ 0x8009211C: mechanically ported by port.py */
-void pp_func_8009211C(u32 list, u32 object)
+static /* list_remove @ 0x8009211C: mechanically ported by port.py */
+void pp_list_remove(u32 list, u32 object)
 {
     {
         u32 node;
@@ -199,18 +199,18 @@ void pp_audio_effect_setup(u32 effect)
                     {
                         if (pp_ld_s8(owner + 9 * 1u))
                             {
-                                pp_func_8009211C(0x801461E8u, owner);
+                                pp_list_remove(0x801461E8u, owner);
                                 pp_st_s8(owner + 9 * 1u, 0);
                             }
-                        pp_func_80091FBC(0x801461B0u, owner, pp_ld_u32(0x801461B0u + 8 /*List.head*/));
+                        pp_list_insert_before(0x801461B0u, owner, pp_ld_u32(0x801461B0u + 8 /*List.head*/));
                         pp_st_s8(owner + 8 * 1u, 1);
                         pp_st_u32(effect + 64 * 1u, 0);
                     }
             }
         if (!pp_ld_u8(effect + 26 * 1u))
             {
-                pp_func_8009211C(pp_ld_u32(effect + 8 * 1u), effect);
-                pp_func_80091FBC(0x80143FF8u, effect, pp_ld_u32(0x80143FF8u + 8 /*List.head*/));
+                pp_list_remove(pp_ld_u32(effect + 8 * 1u), effect);
+                pp_list_insert_before(0x80143FF8u, effect, pp_ld_u32(0x80143FF8u + 8 /*List.head*/));
                 pp_st_u32(effect + 8 * 1u, 0x80143FF8u);
             }
     }

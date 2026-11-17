@@ -23,7 +23,7 @@ s32 pp_engine_rpm_calc(s32 arg0, s32 arg1, s16 arg2, s32 arg3, s32 arg4)
     {
         s16 x;
         x = (s16)arg3;
-        return (s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)arg0), pp_ai((u32)arg1), pp_ai((u32)(s32)x), pp_ai((u32)(((arg2 << 8) ^ 3840) | arg4)));
+        return (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)arg0), pp_ai((u32)arg1), pp_ai((u32)(s32)x), pp_ai((u32)(((arg2 << 8) ^ 3840) | arg4)));
     }
 }
 

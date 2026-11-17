@@ -80,7 +80,7 @@ void pp_wheel_force(u32 car, u32 pos, u32 out, u32 surf, u32 mat, s32 wheel)
             {
                 p = pp_ld_u32(0x80152460u) + off * 1u;
                 n = pp_ld_u8(p++);
-                pp_call_v(0x800ADCE0u, "iiii", "func_800ADCE0", 4, pp_ai(p), pp_ai((u32)(s32)n), pp_ai(_fp_rom + 180), pp_ai(pp_ld_u16(car + 1440 /*EUCar.hint*/ + (u32)wheel * 2u)));
+                pp_call_v(0x800ADCE0u, "iiii", "trk_polylist_decode", 4, pp_ai(p), pp_ai((u32)(s32)n), pp_ai(_fp_rom + 180), pp_ai(pp_ld_u16(car + 1440 /*EUCar.hint*/ + (u32)wheel * 2u)));
                 for (i = 0; i < n; i++)
                     {
                         poly = pp_ld_u32(0x801497F8u) + pp_ld_u16(_fp_rom + 180 + i * 2u) * 24u;
@@ -89,7 +89,7 @@ void pp_wheel_force(u32 car, u32 pos, u32 out, u32 surf, u32 mat, s32 wheel)
                                 continue;
                             }
                         pp_st_f32(_fp_rom + 268, bestAbs);
-                        if ((s16)pp_call_i(0x800C3AD0u, "iiiiiiif", "func_800C3AD0", 8, pp_ai(poly), pp_ai(pos), pp_ai(0), pp_ai(_fp_rom + 252), pp_ai(_fp_rom + 268), pp_ai(_fp_rom + 282), pp_ai(_fp_rom + 292), pp_af(-5.0f)) != 0)
+                        if ((s16)pp_call_i(0x800C3AD0u, "iiiiiiif", "trk_poly_test", 8, pp_ai(poly), pp_ai(pos), pp_ai(0), pp_ai(_fp_rom + 252), pp_ai(_fp_rom + 268), pp_ai(_fp_rom + 282), pp_ai(_fp_rom + 292), pp_af(-5.0f)) != 0)
                             {
                                 if (-5.0f < pp_ld_f32(_fp_rom + 268) && pp_ld_f32(_fp_rom + 268) < bestAbs)
                                     {
@@ -112,7 +112,7 @@ void pp_wheel_force(u32 car, u32 pos, u32 out, u32 surf, u32 mat, s32 wheel)
                             }
                         if (pp_ld_u16(best + 0 /*Poly.type*/) & 8192)
                             {
-                                pp_call_v(0x800AD128u, "iiiiif", "steering_sensitivity", 6, pp_ai((u32)(s32)best), pp_ai(bestIdx), pp_ai(pos), pp_ai(out), pp_ai(mat), pp_af(2.5e2f));
+                                pp_call_v(0x800AD128u, "iiiiif", "trk_road_tube", 6, pp_ai((u32)(s32)best), pp_ai(bestIdx), pp_ai(pos), pp_ai(out), pp_ai(mat), pp_af(2.5e2f));
                                 if (pp_ld_f32(out + 1 * 4u) < -5.0f)
                                     {
                                         goto miss;
@@ -121,7 +121,7 @@ void pp_wheel_force(u32 car, u32 pos, u32 out, u32 surf, u32 mat, s32 wheel)
                         else
                             if (pp_ld_u16(best + 0 /*Poly.type*/) & 4096)
                                 {
-                                    pp_call_v(0x800ACC18u, "iiiii", "traction_control", 5, pp_ai((u32)(s32)best), pp_ai(bestIdx), pp_ai(pos), pp_ai(out), pp_ai(mat));
+                                    pp_call_v(0x800ACC18u, "iiiii", "fPathInterp", 5, pp_ai((u32)(s32)best), pp_ai(bestIdx), pp_ai(pos), pp_ai(out), pp_ai(mat));
                                 }
                         pp_st_s32(surf, pp_ld_u16(best + 0 /*Poly.type*/) & 15);
                         pp_st_s16(car + 1564 /*EUCar.kind*/ + (u32)wheel * 2u, (s16)((pp_ld_u16(best + 0 /*Poly.type*/) & 240) >> 4));
@@ -144,20 +144,20 @@ void pp_wheel_force(u32 car, u32 pos, u32 out, u32 surf, u32 mat, s32 wheel)
                                             }
                                         if (pp_ld_s32(surf) == 4)
                                             {
-                                                pp_call_v(0x800C55E4u, "iii", "effect_cleanup", 3, pp_ai((u32)(s8)pp_ld_s16(car + 1990 /*EUCar.id*/)), pp_ai((u32)(s8)pp_ld_s16(car + 1990 /*EUCar.id*/)), pp_ai((u32)(s8)-1));
+                                                pp_call_v(0x800C55E4u, "iii", "battle_kill_credit", 3, pp_ai((u32)(s8)pp_ld_s16(car + 1990 /*EUCar.id*/)), pp_ai((u32)(s8)pp_ld_s16(car + 1990 /*EUCar.id*/)), pp_ai((u32)(s8)-1));
                                                 pp_st_u8(car + 1600 /*EUCar.b1600*/, 1);
                                             }
                                         else
                                             if (pp_ld_s32(surf) == 7)
                                                 {
                                                     pp_st_u8(car + 1741 /*EUCar.b1741*/, 1);
-                                                    pp_call_v(0x800C54F0u, "ii", "func_800C54F0", 2, pp_ai((u32)pp_ld_s16(car + 1990 /*EUCar.id*/)), pp_ai(1));
+                                                    pp_call_v(0x800C54F0u, "ii", "car_respawn_start", 2, pp_ai((u32)pp_ld_s16(car + 1990 /*EUCar.id*/)), pp_ai(1));
                                                 }
                                             else
                                                 {
                                                     pp_st_u8(car + 1741 /*EUCar.b1741*/, 1);
-                                                    pp_call_v(0x800C54F0u, "ii", "func_800C54F0", 2, pp_ai((u32)pp_ld_s16(car + 1990 /*EUCar.id*/)), pp_ai(1));
-                                                    (s32)pp_call_i(0x800B61A8u, "iiii", "func_800B61A8", 4, pp_ai(21), pp_ai(0), pp_ai(1), pp_ai(2));
+                                                    pp_call_v(0x800C54F0u, "ii", "car_respawn_start", 2, pp_ai((u32)pp_ld_s16(car + 1990 /*EUCar.id*/)), pp_ai(1));
+                                                    (s32)pp_call_i(0x800B61A8u, "iiii", "sfx_play", 4, pp_ai(21), pp_ai(0), pp_ai(1), pp_ai(2));
                                                     pp_eu_nop();
                                                 }
                                     }

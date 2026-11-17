@@ -13,9 +13,9 @@ void pp_resource_slot_clear(s32 id);
 void pp_resource_slot_clear(s32 id)
 {
     {
-        if ((s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)id), pp_ai((u32)(s8)-1)) < 0)
+        if ((s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai((u32)id), pp_ai((u32)(s8)-1)) < 0)
             {
-                pp_call_v(0x8009638Cu, "i", "display_list_alloc", 1, pp_ai((u32)(s32)pp_call_i(0x80097798u, "iiiii", "audio_frame_sync", 5, pp_ai((u32)id), pp_ai(0), pp_ai(0), pp_ai(0), pp_ai(0))));
+                pp_call_v(0x8009638Cu, "i", "res_slot_activate", 1, pp_ai((u32)(s32)pp_call_i(0x80097798u, "iiiii", "res_request", 5, pp_ai((u32)id), pp_ai(0), pp_ai(0), pp_ai(0), pp_ai(0))));
             }
     }
 }

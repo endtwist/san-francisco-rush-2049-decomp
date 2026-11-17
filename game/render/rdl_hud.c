@@ -62,18 +62,18 @@ s32 rdl_hud_race_clock(u32 obj)
     pp_st_u8(buf + 7, (u8)(ms / 10 % 10 + '0'));
     pp_st_u8(buf + 8, (u8)(ms % 10 + '0'));      /* written, never drawn */
 
-    pp_call_v(F_SET_DEPTH, "f", "render_helper", 1, pp_af(0.0f));
+    pp_call_v(F_SET_DEPTH, "f", "text_depth_set", 1, pp_af(0.0f));
     pp_st_s32(A_JUSTIFY_V, 3);
     pp_st_s32(A_JUSTIFY, 1);
     s32 font = pp_ld_s16(A_NPLAYERS) == 1 ? 1 : 2;
     pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(A_GFX_MQ), pp_ai(0), pp_ai(1));
-    pp_call_i(F_SET_FONT, "i", "slot_state_setup", 1, pp_ai((u32)font));
-    pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(A_GFX_MQ), pp_ai(0), pp_ai(0));
+    pp_call_i(F_SET_FONT, "i", "text_font_set", 1, pp_ai((u32)font));
+    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(A_GFX_MQ), pp_ai(0), pp_ai(0));
 
-    s32 w8 = (s32)pp_call_i(F_CHAR_W, "i", "char_width", 1, pp_ai('8')) + 1;
-    s8 old = (s8)pp_call_i(F_SPACING, "i", "object_byte9_set", 1, pp_ai(0));
-    s32 wc = (s32)pp_call_i(F_CHAR_W, "i", "char_width", 1, pp_ai(':')) + 1;
-    pp_call_i(F_SPACING, "i", "object_byte9_set", 1, pp_ai((u32)(s32)old));
+    s32 w8 = (s32)pp_call_i(F_CHAR_W, "i", "font_char_width", 1, pp_ai('8')) + 1;
+    s8 old = (s8)pp_call_i(F_SPACING, "i", "text_spacing_set", 1, pp_ai(0));
+    s32 wc = (s32)pp_call_i(F_CHAR_W, "i", "font_char_width", 1, pp_ai(':')) + 1;
+    pp_call_i(F_SPACING, "i", "text_spacing_set", 1, pp_ai((u32)(s32)old));
 
     u32 row = A_CLOCK_POS + 8u + (u32)(pp_ld_s16(A_NPLAYERS) * 8);
     s16 y = (s16)pp_ld_s32(row - 4u);
@@ -84,18 +84,18 @@ s32 rdl_hud_race_clock(u32 obj)
         pp_st_u8(str, ch);
         if (ch != ':' && ch != '.') {
             pp_st_u8(str, '8');                  /* unlit LCD segment shadow */
-            pp_call_v(F_SET_COLOR, "i", "set_color", 1, pp_ai(0));
-            pp_call_v(F_DRAW_TEXT, "iii", "draw_text", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)y), pp_ai(str));
+            pp_call_v(F_SET_COLOR, "i", "text_color_set", 1, pp_ai(0));
+            pp_call_v(F_DRAW_TEXT, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)y), pp_ai(str));
             pp_st_u8(str, pp_ld_u8(buf + k));
         }
-        pp_call_v(F_SET_COLOR, "i", "set_color", 1, pp_ai(1));
-        pp_call_v(F_DRAW_TEXT, "iii", "draw_text", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)y), pp_ai(str));
+        pp_call_v(F_SET_COLOR, "i", "text_color_set", 1, pp_ai(1));
+        pp_call_v(F_DRAW_TEXT, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)x), pp_ai((u32)(s32)y), pp_ai(str));
         if (k == 1 || k == 2 || k == 4 || k == 5) x += half_s(w8 + wc);
         else x += w8;
     }
     pp_st_s32(A_JUSTIFY_V, 3);
     pp_st_s32(A_JUSTIFY, 0);
-    pp_call_v(F_SET_DEPTH, "f", "render_helper", 1, pp_af(-1.0f));
+    pp_call_v(F_SET_DEPTH, "f", "text_depth_set", 1, pp_af(-1.0f));
     return 1;
 }
 
@@ -105,7 +105,7 @@ s32 rdl_hud_race_clock(u32 obj)
  * caller's outgoing-argument area (a4.. at caller sp+0x10..):
  *     800B4368 sw a2,0x28(sp); sw a1,0x24(sp); sw a3,0x2C(sp)
  *     800B4374 jal 0x80002CD0 ; addiu a2,sp,0x28
- * The generated port (gen/unknown/fcvt_wrapper.c) passes only arg1, so every
+ * The generated port (gen/unknown/text_sprintf.c) passes only arg1, so every
  * "%d" read garbage (e.g. the race lap counter "%d/8" printed "1073741824/8").
  * Here the caller's PPArgs are laid out as the o32 slots the ROM would walk
  * (double/long 8-aligned, as the sprintf shim does). A port thunk is not told
@@ -155,7 +155,7 @@ s32 rdl_sprintf_wrapper(const PPArg *a)
     int n = 2 + fmt_nargs(a[1].v.i);
     PP_FRAME(fr, 8 * 20);     /* fr = slot 2 (a2): the ap the ROM passes (&a2 in the caller's home area) */
     va_layout(a, 2, n, fr, 2);
-    return (s32)pp_call_i(0x80002CD0u, "iii", "fcvt", 3, pp_ai(a[0].v.i), pp_ai(a[1].v.i), pp_ai(fr));
+    return (s32)pp_call_i(0x80002CD0u, "iii", "vsprintf", 3, pp_ai(a[0].v.i), pp_ai(a[1].v.i), pp_ai(fr));
 }
 
 /* 0x800BE9E8 text printf (matched-decomp name "music_tempo_adjust"):
@@ -174,8 +174,8 @@ void rdl_text_printf(const PPArg *a)
      * the double after it (vsprintf rounds ap up to 8) lands in slots 4-5 */
     u32 buf = fr, va = fr + 0x104u;
     va_layout(a, 3, n, va, 3);
-    pp_call_i(0x80002CD0u, "iii", "fcvt", 3, pp_ai(buf), pp_ai(a[2].v.i), pp_ai(va));
-    pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(s32)(s16)a[0].v.i), pp_ai((u32)(s32)(s16)a[1].v.i), pp_ai(buf));
+    pp_call_i(0x80002CD0u, "iii", "vsprintf", 3, pp_ai(buf), pp_ai(a[2].v.i), pp_ai(va));
+    pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)a[0].v.i), pp_ai((u32)(s32)(s16)a[1].v.i), pp_ai(buf));
 }
 
 /* ---- registration of the vararg ports (see the header) ------------------ */
@@ -191,7 +191,7 @@ static PPRet hr_text_printf(const PPArg *a)
     rdl_text_printf(a);
     return r;
 }
-static const PPPortInfo hri_sprintf = { "sprintf_wrapper", 0x800B4360u, "ii",  'v', 32, hr_sprintf,     'h' };
+static const PPPortInfo hri_sprintf = { "text_sprintf", 0x800B4360u, "ii",  'v', 32, hr_sprintf,     'h' };
 static const PPPortInfo hri_printf  = { "text_printf",     0x800BE9E8u, "iii", 'v', 32, hr_text_printf, 'h' };
 static const PPPortInfo *const k_vararg_ports[] = { &hri_sprintf, &hri_printf, 0 };
 const PPPortInfo *const *rdl_hud_vararg_ports(void) { return k_vararg_ports; }

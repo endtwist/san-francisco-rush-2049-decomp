@@ -29,7 +29,7 @@ void pp_pak_queue_init(void)
             {
                 pp_st_s8(0x8011194Cu, 1);
                 pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
-                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
             }
     }
 }
@@ -48,7 +48,7 @@ static /* pak_unlock @ 0x00000000: mechanically ported by port.py */
 void pp_pak_unlock(void)
 {
     {
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
     }
 }
 
@@ -67,14 +67,14 @@ s32 pp_func_800A1A60(u32 handle)
         if (!pp_pak_enabled(pak))
             return 0;
         pp_pak_lock();
-        error = (s32)pp_call_i(0x8000A520u, "iii", "osPfsDeleteFile", 3, pp_ai(pak + 12 /*Pak772.pfs*/), pp_ai((u32)(s32)file), pp_ai(_fp + 0));
+        error = (s32)pp_call_i(0x8000A520u, "iii", "osPfsFileState", 3, pp_ai(pak + 12 /*Pak772.pfs*/), pp_ai((u32)(s32)file), pp_ai(_fp + 0));
         if (error)
             {
             }
         pp_pak_unlock();
         if (error)
             return 0;
-        if ((s32)pp_call_i(0x800A1910u, "iii", "func_800A1910", 3, pp_ai(_fp + 0), pp_ai(0x80144030u + port * 772u + 132 /*Pak772.files*/ + file * 40u + 8 /*PakFile40.state*/), pp_ai(32)))
+        if ((s32)pp_call_i(0x800A1910u, "iii", "memcmp", 3, pp_ai(_fp + 0), pp_ai(0x80144030u + port * 772u + 132 /*Pak772.files*/ + file * 40u + 8 /*PakFile40.state*/), pp_ai(32)))
             return 0;
         return 1;
     }

@@ -30,7 +30,7 @@ void pp_sound_handles_clear(s32 arg0)
                                         h = pp_ld_s32(handle + 12 * 1u);
                                         if (h != 0)
                                             {
-                                                pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)h));
+                                                pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)h));
                                                 pp_st_s32(handle + 12 * 1u, 0);
                                             }
                                         i = i + 4;

@@ -14,9 +14,9 @@ void pp_music_track_control(f32 value, u16 channel, s32 first, s32 second)
 {
     {
         if (first)
-            pp_call_v(0x80020494u, "iiii", "func_80020494", 4, pp_ai((u8)pp_f2i_u32((value * 127.0f) * pp_ld_f32(0x80123A6Cu))), pp_ai(channel), pp_ai(1), pp_ai(0));
+            pp_call_v(0x80020494u, "iiii", "sndMasterVolume", 4, pp_ai((u8)pp_f2i_u32((value * 127.0f) * pp_ld_f32(0x80123A6Cu))), pp_ai(channel), pp_ai(1), pp_ai(0));
         if (second)
-            pp_call_v(0x80020494u, "iiii", "func_80020494", 4, pp_ai((u8)pp_f2i_u32(value * 127.0f)), pp_ai(channel), pp_ai(0), pp_ai(1));
+            pp_call_v(0x80020494u, "iiii", "sndMasterVolume", 4, pp_ai((u8)pp_f2i_u32(value * 127.0f)), pp_ai(channel), pp_ai(0), pp_ai(1));
     }
 }
 

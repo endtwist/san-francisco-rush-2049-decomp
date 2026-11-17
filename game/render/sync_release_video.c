@@ -13,7 +13,7 @@ void pp_sync_release_video(void);
 void pp_sync_release_video(void)
 {
     {
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
     }
 }
 

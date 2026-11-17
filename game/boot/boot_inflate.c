@@ -579,11 +579,11 @@ u32 bi_inflate_ram(u32 src, u32 len, u32 dst)
     pp_st_u32(G_OUTPTR, dst);
     pp_st_u32(G_INPTR, src);
     pp_st_u32(G_INEND, pp_ld_u32(G_INPTR) + len);
-    h = CI(0x800CC3C0u, "ii", "heap_alloc", 2, A(0), A(0x2EE0));
+    h = CI(0x800CC3C0u, "ii", "heap_alloc_top", 2, A(0), A(0x2EE0));
     pp_st_u32(fp + 0x1C, h);
     CV(0x80004D50u, "ii", "huft_pool_init", 2, A(h), A(0x2EE0));
     CI(0x80006678u, "", "inflate_loop", 0);
-    CV(0x800960D4u, "i", "heap_free", 1, A(pp_ld_u32(fp + 0x1C)));
+    CV(0x800960D4u, "i", "heap_free_locked", 1, A(pp_ld_u32(fp + 0x1C)));
     return pp_ld_u32(G_OUTPTR) - pp_ld_u32(fp + 0x28);
 }
 

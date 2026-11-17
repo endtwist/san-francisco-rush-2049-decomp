@@ -20,24 +20,24 @@ not pin, not port defects.
 
 | function | addr | size | source used | oracle | diffs | ref bytes | contexts | kill rate (executed lines) | notes |
 |---|---|---|---|---|---|---|---|---|---|
-| func_800D8078 | 0x800D8078 | 220 | provisional `cloud/work/frontier/w8a/func_800D8078/group/group.c` | PASS | 96/96 | 0 | 96 diros / 48 dumps | 4/12 (33%) of 11 exec lines | evidence = return value only (the ROM wrote no RDRAM byte in any differential) |
-| func_800E4300 | 0x800E4300 | 540 | provisional `cloud/work/ipa-groups/dot_nearest_path_context_20261005/group.c` | PASS | 4/4 | 0 | 4 entryos / 4 dumps | 3/12 (25%) of 65 exec lines | evidence = return value only (the ROM wrote no RDRAM byte in any differential) |
-| func_800EC190 | 0x800EC190 | 224 | attempt `cloud/work/frontier/w8c/func_800EC190/best.c` | PASS | 5/5 | 56 | 5 capos / 5 dumps | 8/12 (67%) of 30 exec lines |  |
+| ctrl_map_entry_valid | 0x800D8078 | 220 | provisional `cloud/work/frontier/w8a/ctrl_map_entry_valid/group/group.c` | PASS | 96/96 | 0 | 96 diros / 48 dumps | 4/12 (33%) of 11 exec lines | evidence = return value only (the ROM wrote no RDRAM byte in any differential) |
+| ai_path_nearest | 0x800E4300 | 540 | provisional `cloud/work/ipa-groups/dot_nearest_path_context_20261005/group.c` | PASS | 4/4 | 0 | 4 entryos / 4 dumps | 3/12 (25%) of 65 exec lines | evidence = return value only (the ROM wrote no RDRAM byte in any differential) |
+| attract_slots_setup | 0x800EC190 | 224 | attempt `cloud/work/frontier/w8c/attract_slots_setup/best.c` | PASS | 5/5 | 56 | 5 capos / 5 dumps | 8/12 (67%) of 30 exec lines |  |
 | entity_tick_main | 0x800930A4 | 2684 | hand `tools/port2/vehicle/hand/entity_tick_main.c` | PASS | 121/121 | 5398 | 68 capture, 20 capos, 3 entryos / 25 dumps | 9/12 (75%) of 147 exec lines |  |
 | entity_lod_select | 0x80096734 | 716 | draft_c `src/blob/groups/audio_frame_sync/group.c` | PASS | 10/10 | 905 | 10 entryos / 10 dumps | 5/12 (42%) of 67 exec lines |  |
 | physics_response | 0x800B93A8 | 920 | attempt `cloud/work/near_miss_B15/physics_response_recordbase.c` | PASS | 70/70 | 344 | 69 capture, 1 entryos / 28 dumps | 11/12 (92%) of 141 exec lines |  |
-| func_800C3AD0 | 0x800C3AD0 | 1448 | draft_c `src/blob/groups/func_800AD4C8/group.c` | PASS | 627/627 | 26 | 66 capture, 12 capos, 3 entryos / 28 dumps | 9/12 (75%) of 88 exec lines |  |
-| func_800E451C | 0x800E451C | 1588 | attempt `cloud/work/ipa-groups/codex_path_search_a7/group.c` | PASS | 57/57 | 360 | 17 capture, 1 capos, 3 entryos / 18 dumps | 9/12 (75%) of 49 exec lines |  |
+| trk_poly_test | 0x800C3AD0 | 1448 | draft_c `src/blob/groups/func_800AD4C8/group.c` | PASS | 627/627 | 26 | 66 capture, 12 capos, 3 entryos / 28 dumps | 9/12 (75%) of 88 exec lines |  |
+| ai_path_search | 0x800E451C | 1588 | attempt `cloud/work/ipa-groups/codex_path_search_a7/group.c` | PASS | 57/57 | 360 | 17 capture, 1 capos, 3 entryos / 18 dumps | 9/12 (75%) of 49 exec lines |  |
 | entity_update_callback | 0x80090FEC | 2184 | attempt `cloud/work/frontier/w10a/entity_update_callback/best.c` | PASS | 3/3 | 414 | 1 capture, 2 entryos / 3 dumps | 7/12 (58%) of 60 exec lines |  |
 | func_800D816C | 0x800D816C | 2796 | hand `tools/port2/vehicle/hand/func_800D816C.c` | VACUOUS | - |  | 4 entryos / 4 dumps | - | hand decompilation from the ROM (no C source existed; IPA $t2) - VACUOUS: the 4 emulator entry captures (pause session) all take the early-out (D_80154618[p] == 0); the active path is the per-player results/name-entry carousel, which needs a finished race (not reached by the scripted sessions) |
-| func_800E398C | 0x800E398C | 2396 | attempt `cloud/work/ipa-groups/codex_path_search_a7/group.c` | PASS | 44/44 | 1191 | 17 capture, 1 capos, 3 entryos / 18 dumps | 10/12 (83%) of 167 exec lines |  |
-| drone_ai_update | 0x80093B20 | 3280 | hand `tools/port2/vehicle/hand/drone_ai_update.c` | PASS | 401/401 | 5518 | 108 capture, 20 capos, 3 entryos / 28 dumps | 8/12 (67%) of 166 exec lines |  |
+| ai_steer_target | 0x800E398C | 2396 | attempt `cloud/work/ipa-groups/codex_path_search_a7/group.c` | PASS | 44/44 | 1191 | 17 capture, 1 capos, 3 entryos / 18 dumps | 10/12 (83%) of 167 exec lines |  |
+| drone_ai_update | 0x80093B20 | 3280 | hand `tools/port2/vehicle/hand/car_draw_cb.c` | PASS | 401/401 | 5518 | 108 capture, 20 capos, 3 entryos / 28 dumps | 8/12 (67%) of 166 exec lines |  |
 | race_position_update | 0x800BE7BC | 484 | attempt `cloud/work/frontier/w4c/race_position_update/best.c` | PASS | 26/26 | 32 | 22 capture, 4 entryos / 26 dumps | 0/2 (0%) of 23 exec lines |  |
 | drone_target_update | 0x800D7E88 | 496 | attempt `cloud/work/near_miss_B79/drone_target_update_do.c` | PASS | 85/85 | 530 | 52 capture, 32 capos, 1 entryos / 49 dumps | 4/12 (33%) of 24 exec lines |  |
 | assign_drones | 0x800F4FEC | 1236 | attempt `cloud/work/near_miss_B62/assign_drones_O2.c` | PASS | 30/30 | 218 | 48 diros / 48 dumps | 8/12 (67%) of 43 exec lines |  |
 | stat_race_start | 0x800FE080 | 1068 | - | UNTESTED | - |  | none | - | no context: no static caller (function table); never entered in the race/pause/long emulator sessions |
 | func_8010D680 | 0x8010D680 | 476 | attempt `cloud/work/frontier/w6d/func_8010D680/best.c` | PASS | 80/80 | 604 | 10 capture / 10 dumps | 6/12 (50%) of 40 exec lines |  |
-| car_lod_select | 0x800A4508 | 324 | hand `tools/port2/vehicle/hand/car_lod_select.c` | PASS | 2/2 | 1564 | 2 entryos / 2 dumps | 7/12 (58%) of 48 exec lines |  |
+| car_lod_select | 0x800A4508 | 324 | hand `tools/port2/vehicle/hand/pak_system_init.c` | PASS | 2/2 | 1564 | 2 entryos / 2 dumps | 7/12 (58%) of 48 exec lines |  |
 | differential_output | 0x800AC3D8 | 648 | attempt `cloud/work/frontier/w12d/differential_output/best.c` | PASS | 121/121 | 139367 | 15 capture, 1 entryos / 16 dumps | 5/12 (42%) of 60 exec lines |  |
 | camera_position_update | 0x800AEB54 | 452 | attempt `work/game/menu/camera_position_update/base.c` | VACUOUS | - |  | 33 capture, 20 capos, 48 diros, 8 entryos / 56 dumps | - | VACUOUS: battle-mode only (gTrackDataA == 6 && D_801613A8); every context just re-zeroes D_801613C0[16] (already zero) |
 | car_render_full | 0x800A6404 | 2016 | attempt `cloud/work/near_miss_B102/car_render_full_address_view.c` | PASS | 3/3 | 0 | 3 entryos / 3 dumps | 4/12 (33%) of 28 exec lines | evidence = return value only (the ROM wrote no RDRAM byte in any differential) |
@@ -45,25 +45,25 @@ not pin, not port defects.
 | wheel_torque_apply | 0x800AC668 | 140 | - | UNTESTED | - |  | none | - | no context: no static caller and no pointer reference found; never entered in any emulator session |
 | camera_follow_path | 0x800C46D0 | 1484 | hand `tools/port2/vehicle/hand/camera_follow_path.c` | PASS | 34/34 | 577 | 8 capture, 10 capos, 1 entryos / 16 dumps | 11/12 (92%) of 47 exec lines |  |
 | entity_physics_update | 0x800908A0 | 712 | attempt `cloud/work/ipa-groups/codex_effect_spawner_a167/effects.c` | PASS | 4/4 | 14 | 3 capture, 1 entryos / 4 dumps | 1/12 (8%) of 20 exec lines |  |
-| wheel_setup_initial | 0x800A4AC4 | 124 | attempt `cloud/work/newtargets_lo/wheel_setup_initial.c` | PASS | 5/5 | 1327176 | 2 capture, 2 capos, 1 entryos / 3 dumps | 7/12 (58%) of 18 exec lines |  |
+| wheel_setup_initial | 0x800A4AC4 | 124 | attempt `cloud/work/newtargets_lo/res_release_by_owner.c` | PASS | 5/5 | 1327176 | 2 capture, 2 capos, 1 entryos / 3 dumps | 7/12 (58%) of 18 exec lines |  |
 | camera_auto_follow | 0x800BE078 | 1084 | attempt `cloud/work/tiny_A138/camera_auto_follow.c` | PASS | 56/56 | 6564 | 53 capture, 3 entryos / 34 dumps | 6/12 (50%) of 112 exec lines |  |
-| func_800C4F68 | 0x800C4F68 | 1416 | attempt `cloud/work/ipa-groups/codex_camera_reset_b135/group.c` | PASS | 83/83 | 1513 | 57 capture, 10 capos, 1 entryos / 40 dumps | 7/12 (58%) of 72 exec lines |  |
+| car_place_on_path | 0x800C4F68 | 1416 | attempt `cloud/work/ipa-groups/codex_camera_reset_b135/group.c` | PASS | 83/83 | 1513 | 57 capture, 10 capos, 1 entryos / 40 dumps | 7/12 (58%) of 72 exec lines |  |
 | ghost_race_setup | 0x800D510C | 440 | attempt `work/game/ai/ghost_race_setup/base.c` | VACUOUS | - |  | 5 capos, 48 diros / 48 dumps | - | VACUOUS: every direct/capos context writes nothing; ghost mode never entered by the scripted sessions |
-| func_800E0050 | 0x800E0050 | 1440 | attempt `cloud/work/frontier/w10d/func_800E0050/best.c` | PASS | 48/48 | 1202 | 35 capture, 2 capos, 3 entryos / 25 dumps | 7/12 (58%) of 98 exec lines |  |
-| func_800E4B58 | 0x800E4B58 | 2268 | attempt `cloud/work/ipa-groups/codex_path_search_a7/group.c` | PASS | 44/44 | 1671 | 17 capture, 1 capos, 3 entryos / 18 dumps | 7/12 (58%) of 187 exec lines |  |
+| car_engine_sound_update | 0x800E0050 | 1440 | attempt `cloud/work/frontier/w10d/car_engine_sound_update/best.c` | PASS | 48/48 | 1202 | 35 capture, 2 capos, 3 entryos / 25 dumps | 7/12 (58%) of 98 exec lines |  |
+| ai_drive | 0x800E4B58 | 2268 | attempt `cloud/work/ipa-groups/codex_path_search_a7/group.c` | PASS | 44/44 | 1671 | 17 capture, 1 capos, 3 entryos / 18 dumps | 7/12 (58%) of 187 exec lines |  |
 | func_8010DCFC | 0x8010DCFC | 660 | - | UNTESTED | - |  | none | - | no context: reached only through pointer tables (0x80117808..); never entered in any emulator session |
 | face_contact (car body vs collision face; decomp label camera_play_script is wrong; hand port physics/pa_face_contact.c, docs/067 sec. 10) | 0x800C5644 | 3520 | attempt `work/game/state/camera_play_script/base.c` | VACUOUS | - |  | 66 capture, 12 capos, 14 entryos / 39 dumps | - | VACUOUS: 3520 B; every capture (fixtures + 10 emulator entries, ~1.4 M calls seen) takes a path that writes nothing to RDRAM; its only candidate is an empty stub - needs a from-scratch decompilation plus a context that reaches the writing path |
 | camera_transform | 0x80097CA0 | 2228 | hand `tools/port2/vehicle/hand/camera_transform.c` | PASS | 147/147 | 1026 | 96 capture, 48 diros, 3 entryos / 51 dumps | 11/12 (92%) of 260 exec lines |  |
-| camera_victory | 0x800C6404 | 1468 | hand `tools/port2/vehicle/hand/camera_victory.c` | PASS | 141/141 | 3274 | 66 capture, 12 capos, 3 entryos / 28 dumps | 6/12 (50%) of 109 exec lines |  |
-| func_800E05F0 | 0x800E05F0 | 1328 | attempt `cloud/work/frontier/w12c/func_800E05F0/best.c` | PASS | 121/121 | 1293 | 71 capture, 2 capos, 3 entryos / 51 dumps | 5/12 (42%) of 70 exec lines |  |
-| func_800CF06C | 0x800CF06C | 548 | attempt `cloud/work/near_miss_B112/func_800CF06C_arcade_literals.c` | PASS | 141/141 | 14727 | 66 capture, 12 capos, 3 entryos / 28 dumps | 11/12 (92%) of 37 exec lines |  |
+| camera_victory | 0x800C6404 | 1468 | hand `tools/port2/vehicle/hand/wheel_pre_pass.c` | PASS | 141/141 | 3274 | 66 capture, 12 capos, 3 entryos / 28 dumps | 6/12 (50%) of 109 exec lines |  |
+| car_sound_update | 0x800E05F0 | 1328 | attempt `cloud/work/frontier/w12c/car_sound_update/best.c` | PASS | 121/121 | 1293 | 71 capture, 2 capos, 3 entryos / 51 dumps | 5/12 (42%) of 70 exec lines |  |
+| road | 0x800CF06C | 548 | attempt `cloud/work/near_miss_B112/func_800CF06C_arcade_literals.c` | PASS | 141/141 | 14727 | 66 capture, 12 capos, 3 entryos / 28 dumps | 11/12 (92%) of 37 exec lines |  |
 | AdjustSpeed | 0x800A2680 | 784 | - | UNTESTED | - |  | none | - | no context: callers draw_speedometer / draw_ui_element are never reached with it on any dump or session |
 | track_collision_setup | 0x800A21A4 | 468 | attempt `cloud/work/game_C96/group.c` | PASS | 2/2 | 0 | 2 entryos / 2 dumps | 2/10 (20%) of 16 exec lines | evidence = return value only (the ROM wrote no RDRAM byte in any differential) |
-| MaxPathZeroControls | 0x800A2378 | 396 | - | UNTESTED | - |  | none | - | no context: callers (menu_confirm_dialog, func_800CC040, func_800CD104) never reached in any session |
-| drone_set_catchup | 0x800A2990 | 852 | - | UNTESTED | - |  | none | - | no context: callers func_800C7EC8 / func_800C813C (HUD) never call it on any dump or session |
-| func_800E543C | 0x800E543C | 700 | attempt `cloud/work/near_miss_B93/func_800E543C_addresses.c` | PASS | 19/19 | 14542 | 3 capture, 1 entryos / 4 dumps | 5/12 (42%) of 42 exec lines |  |
+| MaxPathZeroControls | 0x800A2378 | 396 | - | UNTESTED | - |  | none | - | no context: callers (menu_confirm_dialog, pak_ghost_save, profile_note_create) never reached in any session |
+| drone_set_catchup | 0x800A2990 | 852 | - | UNTESTED | - |  | none | - | no context: callers pak_ghost_entry_add / pak_note_scan (HUD) never call it on any dump or session |
+| race_car_reset | 0x800E543C | 700 | attempt `cloud/work/near_miss_B93/func_800E543C_addresses.c` | PASS | 19/19 | 14542 | 3 capture, 1 entryos / 4 dumps | 5/12 (42%) of 42 exec lines |  |
 | suspension_setup | 0x800A501C | 240 | draft_c `src/blob/groups/audio_frame_sync/group.c` | PASS | 2/2 | 32 | 2 entryos / 2 dumps | 4/12 (33%) of 26 exec lines |  |
-| func_800E56F8 | 0x800E56F8 | 1436 | attempt `cloud/work/ipa-groups/func_800E56F8/group.c` | PASS | 73/73 | 34850 | 24 capture, 1 capos, 3 entryos / 28 dumps | 5/12 (42%) of 118 exec lines |  |
+| update_model | 0x800E56F8 | 1436 | attempt `cloud/work/ipa-groups/update_model/group.c` | PASS | 73/73 | 34850 | 24 capture, 1 capos, 3 entryos / 28 dumps | 5/12 (42%) of 118 exec lines |  |
 | entity_ai_pathfind | 0x800992AC | 2180 | - | UNTESTED | - |  | 2 entryos / 2 dumps | - | UNTESTABLE as a returning call: it is the render thread entry (ra = 0x8000D298 thread exit), an endless osRecvMesg(gRenderSync) loop; the 1 entry capture faults at 0x80099358 on the stubbed (empty) message |
 | drone_collision_avoid | 0x800D6E7C | 852 | hand `tools/port2/vehicle/hand/drone_collision_avoid.c` | PASS | 74/74 | 700 | 74 capture / 37 dumps | 6/12 (50%) of 95 exec lines |  |
 | world_velocity_integrate | 0x800ED804 | 712 | hand `tools/port2/vehicle/hand/world_velocity_integrate.c` | PASS | 54/54 | 40 | 48 capos, 6 entryos / 54 dumps | 1/11 (9%) of 69 exec lines |  |
@@ -75,8 +75,8 @@ not pin, not port defects.
 | game_timer_display | 0x800FECA4 | 352 | draft_c `src/blob/groups/credits_scroll_grp/gr3_d.c` | PASS | 44/44 | 12996 | 44 capture / 22 dumps | 9/12 (75%) of 42 exec lines |  |
 | func_8010E8B4 | 0x8010E8B4 | 340 | attempt `cloud/work/registered-heads/seeds/func_8010E8B4/group.c` | PASS | 56/56 | 25832 | 56 capture / 28 dumps | 10/12 (83%) of 26 exec lines |  |
 | car_shadow_render | 0x800A5D34 | 836 | - | UNTESTED | - |  | 2 entryos / 2 dumps | - | UNTESTABLE in mipsi: boot-time init (frame 0) that creates the scheduler threads and PI-DMAs + decompresses data; with osPiStartDma stubbed the decompressor runs on garbage and writes past 8 MB (REF fault at 0x80004D18) |
-| track_texture_load | 0x800F5F90 | 1348 | hand `tools/port2/vehicle/hand/track_texture_load.c` | PASS | 30/30 | 5623 | 17 capture, 13 capos / 30 dumps | 10/12 (83%) of 87 exec lines |  |
-| render_viewport_init | 0x800FA9B4 | 924 | hand `tools/port2/vehicle/hand/render_viewport_init.c` | PASS | 31/31 | 47743 | 18 capture, 10 capos, 3 entryos / 28 dumps | 2/12 (17%) of 70 exec lines |  |
+| track_texture_load | 0x800F5F90 | 1348 | hand `tools/port2/vehicle/hand/results_flow_update.c` | PASS | 30/30 | 5623 | 17 capture, 13 capos / 30 dumps | 10/12 (83%) of 87 exec lines |  |
+| render_viewport_init | 0x800FA9B4 | 924 | hand `tools/port2/vehicle/hand/race_frame_update.c` | PASS | 31/31 | 47743 | 18 capture, 10 capos, 3 entryos / 28 dumps | 2/12 (17%) of 70 exec lines |  |
 | particle_collision | 0x800B8820 | 1012 | hand `tools/port2/vehicle/hand/particle_collision.c` | PASS | 28/28 | 20126 | 28 capture / 28 dumps | 9/12 (75%) of 75 exec lines |  |
 | drone_pathfind_main | 0x800D71D0 | 1124 | hand `tools/port2/vehicle/hand/drone_pathfind_main.c` | PASS | 37/37 | 21495 | 37 capture / 37 dumps | 9/12 (75%) of 72 exec lines |  |
 | drone_throttle_calc | 0x800D8C58 | 1024 | - | UNTESTED | - |  | none | - | no context: called only from func_800D91A0 on the first frame of the per-player results/name-entry screen (needs a finished race; the 40k-frame long session never finished one) |
@@ -88,7 +88,7 @@ not pin, not port defects.
 1. **gamecore/run_all.sh** globs `gamecore/*/test.sh` one level deep: `gamecore/wave2/<batch>/test.sh` is not
    picked up until a `game/tests/oracle_all.sh` runs every `gamecore/wave2/*/test.sh` (or run_all globs two levels).
 2. **game/runtime/oracle.c**: (a) captured calls replicate only the caller's outgoing stack words 4..11;
-   -O3 IPA callees can take parameters in sp+0..12 (func_800E0050 reads sp+0, drone_throttle_calc sp+3) -> copy
+   -O3 IPA callees can take parameters in sp+0..12 (car_engine_sound_update reads sp+0, drone_throttle_calc sp+3) -> copy
    words 0..11; (b) no OS-stub case mode, so top-level per-frame functions (countdown, race state machine, ...)
    fault in mipsi on eret/cop0 and cannot be capture parents -> `capos`/`diros` + stub list (rt/w2_oracle.c);
    (c) a PASS where the ROM changed no byte and the function is void is reported as PASS: an empty stub passes
@@ -98,8 +98,8 @@ not pin, not port defects.
    (entity_tick_main's LCG at 0x8009309C is a retail stub, its real body is inlined). tools/port2/vehicle/gen.py
    slices: only `static` bodies without a ROM address are kept; everything else is called through pp_call.
 4. **tools/port/data/argmaps.txt**: new IPA maps found here (game/tests/oracle_vehicle/argmaps.txt) also matter to
-   wave-1 ports that call these functions as ROM code: func_800E451C, func_800E4300, func_800E398C, func_800E56F8,
-   func_800E0050 (sp+0), func_800D6160 (t0), func_800F1210 (s2), func_800F857C (s0), drone_throttle_calc (sp+0),
+   wave-1 ports that call these functions as ROM code: ai_path_search, ai_path_nearest, ai_steer_target, update_model,
+   car_engine_sound_update (sp+0), music_start_selected (t0), results_screen_mode_set (s2), results_menu_boxes_set (s0), drone_throttle_calc (sp+0),
    entity_tick_main (s5,a0), camera_follow_path (a0,a1,a2,s0), MP_TargetSteerPos (s0,f20,f22).
 5. **tools/port2/ui/emu/w2cap.c** (copied here as tools/port2/vehicle/emu/w2cap.c): `capture()` writes
    `gzwrite(g, buf, sizeof buf)` with `buf` a pointer, i.e. 8 bytes instead of the 8 MB RDRAM: every capture made

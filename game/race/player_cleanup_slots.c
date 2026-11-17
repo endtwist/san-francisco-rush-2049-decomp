@@ -19,12 +19,12 @@ void pp_player_cleanup_slots(void)
         var_s0 = 0;
         do
             {
-                temp_v0 = (s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)(var_s0 + 38)), pp_ai((u32)(s8)-1));
+                temp_v0 = (s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai((u32)(var_s0 + 38)), pp_ai((u32)(s8)-1));
                 if (temp_v0 >= 0)
                     {
                         pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)temp_v0));
                     }
-                temp_v0_2 = (s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)(var_s0 + 22)), pp_ai((u32)(s8)-1));
+                temp_v0_2 = (s32)pp_call_i(0x80097694u, "ii", "res_slot_find", 2, pp_ai((u32)(var_s0 + 22)), pp_ai((u32)(s8)-1));
                 if (temp_v0_2 >= 0)
                     {
                         pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)temp_v0_2));

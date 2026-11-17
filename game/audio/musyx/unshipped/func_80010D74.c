@@ -15,7 +15,7 @@ void pp_func_80010D74(void)
     PP_FRAME(_fp, 8);
     {
         pp_st_u8(_fp + 0 + 0 * 1u, 255);
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x800381F8u), pp_ai(_fp + 0), pp_ai(1));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x800381F8u), pp_ai(_fp + 0), pp_ai(1));
         pp_call_v(pp_ld_u32(0x8003801Cu), "i", "indirect", 1, pp_ai(pp_ld_u32(0x80038228u + 0 * 4u)));
         pp_call_v(pp_ld_u32(0x8003801Cu), "i", "indirect", 1, pp_ai(pp_ld_u32(0x800381F0u)));
     }

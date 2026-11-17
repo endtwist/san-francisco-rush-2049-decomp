@@ -52,13 +52,13 @@ void phys_phase_c(u32 car)
         s8 k = LDB(0x8011128Cu + (u32)row * 13u + LDUB(car + 8));
         STF(car + 0x2D8, LDF(car + 0x2D8) * LDF(0x80114178u + (u32)(s32)k * 4u));
     }
-    pp_call_v(0x800A61B0u, "iii", "vec_to_car_frame", 3, pp_ai(car + 0x2D4), pp_ai(car + 0x208), pp_ai(car + 0x2EC));
+    pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(car + 0x2D4), pp_ai(car + 0x208), pp_ai(car + 0x2EC));
     vadd_to(f, car + 0x208);
     vadd_to(f, car + 0x58);
     for (u32 i = 0; i < 3; i++) STF(fp + 4 * i, LDF(bf + 4 * i) + LDF(bf + 12 + 4 * i));
     vadd_to(fp, bf + 24);
     vadd_to(fp, bf + 36);
-    STF(car + 0x650, pp_call_f(0x8008B3C8u, "i", "vec3_mag", 1, pp_ai(fp)));
+    STF(car + 0x650, pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(fp)));
     vadd_to(f, fp);
     vadd_to(f, car + 0x124);
 }

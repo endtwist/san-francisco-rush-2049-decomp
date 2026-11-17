@@ -102,16 +102,16 @@ static PPRet t_vi_tick(const PPArg *a)    { RET0; (void)a; bs_vi_mode_tick(); re
 E(boot_entry,          0x80000400u, "",      'v', t_entry)
 E(osCreateScheduler,   0x80000450u, "iiiii", 'v', t_sc_create)
 E(scMain,              0x8000063Cu, "i",     'v', t_sc_main)
-E(scMainCmd,           0x80000780u, "i",     'v', t_sc_cmd)
+E(sched_main_cmd,           0x80000780u, "i",     'v', t_sc_cmd)
 E(sched_on_retrace,    0x80000880u, "i",     'v', t_sc_retrace)
 E(scHandleRSP,         0x80000950u, "i",     'v', t_sc_rsp)
 E(scHandleRDP,         0x80000ACCu, "i",     'v', t_sc_rdp)
 E(scTaskReady,         0x80000BA4u, "ii",    'i', t_sc_ready)
-E(sched_on_rdp_done,   0x80000C54u, "ii",    'i', t_sc_done)
+E(__scTaskComplete,   0x80000C54u, "ii",    'i', t_sc_done)
 E(scAppendList,        0x80000D6Cu, "ii",    'v', t_sc_append)
 E(sched_start_task,    0x80000E20u, "iii",   'v', t_sc_exec)
-E(scYield,             0x80000F88u, "i",     'v', t_sc_yield)
-E(scSchedule,          0x80000FE8u, "iiii",  'i', t_sc_sched)
+E(__scYield,             0x80000F88u, "i",     'v', t_sc_yield)
+E(__scSchedule,          0x80000FE8u, "iiii",  'i', t_sc_sched)
 E(vi_mode_tick,        0x80001D60u, "",      'v', t_vi_tick)
 E(vi_mode_index,       0x80001DFCu, "",      'i', t_vimode)
 E(boot_main,           0x800020F0u, "i",     'v', t_boot_main)
@@ -126,14 +126,14 @@ E(inflate_decompress,  0x800026C0u, "iii",   'i', t_inflate)
 E(set_fpcsr,           0x800049F0u, "i",     'v', t_fpcsr)
 E(lzss_decode,         0x80004AFCu, "ii",    'i', t_lzss_dec)
 E(inflate_rom,         0x80006814u, "iii",   'i', t_inflate_rom)
-E(loader_thread,       0x800AC75Cu, "i",     'v', t_loader)
+E(loader_thread_main,       0x800AC75Cu, "i",     'v', t_loader)
 E(pad_read,            0x800E73D8u, "",      'i', t_padread)
 E(sim_thread,          0x800E7808u, "i",     'v', t_sim)
 E(vi_mode_build,       0x800015F0u, "",      'v', t_vimode_build)
 E(viewport_setup,      0x80001B44u, "iiii",  'v', t_viewport)
-E(gfx_init,            0x800C8B8Cu, "iiiiiffi", 'v', t_gfx_init)
+E(voice_manager_start,            0x800C8B8Cu, "iiiiiffi", 'v', t_gfx_init)
 E(viTickStart,         0x80001350u, "",      'v', t_tick_start)
-E(resource_request,    0x80097798u, "iiiii", 'i', t_res_req)
+E(res_request,    0x80097798u, "iiiii", 'i', t_res_req)
 E(viTimeEnable,        0x800013C0u, "",      'v', t_ten)
 E(empty_800013D4,      0x800013D4u, "",      'v', t_empty)
 E(viTimeDisable,       0x800013DCu, "",      'v', t_tdis)
@@ -155,12 +155,12 @@ extern const PPPortInfo fe_800A6244;   /* boot_menu.c: main-image helper on the 
 extern const PPPortInfo fe_800D7DC4, fe_800D7D40;   /* boot_players.c: main-image helpers of the players screen */
 
 static const PPPortInfo *const g_boot_hand[] = {
-    &hb_boot_entry, &hb_osCreateScheduler, &hb_scMain, &hb_scMainCmd, &hb_sched_on_retrace,
-    &hb_scHandleRSP, &hb_scHandleRDP, &hb_scTaskReady, &hb_sched_on_rdp_done, &hb_scAppendList,
-    &hb_sched_start_task, &hb_scYield, &hb_scSchedule, &hb_vi_mode_tick, &hb_vi_mode_index,
+    &hb_boot_entry, &hb_osCreateScheduler, &hb_scMain, &hb_sched_main_cmd, &hb_sched_on_retrace,
+    &hb_scHandleRSP, &hb_scHandleRDP, &hb_scTaskReady, &hb___scTaskComplete, &hb_scAppendList,
+    &hb_sched_start_task, &hb___scYield, &hb___scSchedule, &hb_vi_mode_tick, &hb_vi_mode_index,
     &hb_boot_main, &hb_idle_thread, &hb_main_thread_entry, &hb_game_thread, &hb_decomp_lock_init,
     &hb_decomp_lock_take, &hb_decomp_lock_give, &hb_lzss_decompress, &hb_inflate_decompress,
-    &hb_set_fpcsr, &hb_lzss_decode, &hb_inflate_rom, &hb_loader_thread, &hb_pad_read, &hb_sim_thread, &hb_vi_mode_build, &hb_viewport_setup, &hb_gfx_init, &hb_viTickStart, &hb_resource_request, &hb_viTimeEnable, &hb_empty_800013D4, &hb_viTimeDisable, &hb_empty_800013EC,
+    &hb_set_fpcsr, &hb_lzss_decode, &hb_inflate_rom, &hb_loader_thread_main, &hb_pad_read, &hb_sim_thread, &hb_vi_mode_build, &hb_viewport_setup, &hb_voice_manager_start, &hb_viTickStart, &hb_res_request, &hb_viTimeEnable, &hb_empty_800013D4, &hb_viTimeDisable, &hb_empty_800013EC,
     &hb_empty_800014E8, &hb_viScheduleTick, &hb_empty_80001534, &hb_viDeadlineAdd, &hb_empty_80001570,
     &hb_empty_800015AC, &hb_empty_800015B4, &hb_empty_800015DC, &hb_empty_800015E4, &hb_game_loop, &fe_800A6244, &fe_800D7DC4, &fe_800D7D40, NULL
 };

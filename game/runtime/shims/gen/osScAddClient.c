@@ -13,11 +13,11 @@ void pp_osScAddClient(u32 scheduler, u32 client, u32 queue)
 {
     {
         u32 mask;
-        mask = pp_call_i(0x800071D0u, "i", "osSetGlobalIntMask", 1, pp_ai(1));
+        mask = pp_call_i(0x800071D0u, "i", "osSetIntMask", 1, pp_ai(1));
         pp_st_u32(client + 4 /*OSScClient_s.msgQueue*/, queue);
         pp_st_u32(client + 0 /*OSScClient_s.next*/, pp_ld_u32(scheduler + 608 /*.clientList*/));
         pp_st_u32(scheduler + 608 /*.clientList*/, client);
-        pp_call_i(0x800071D0u, "i", "osSetGlobalIntMask", 1, pp_ai(mask));
+        pp_call_i(0x800071D0u, "i", "osSetIntMask", 1, pp_ai(mask));
     }
 }
 

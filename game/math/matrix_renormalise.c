@@ -16,15 +16,15 @@ void pp_matrix_renormalise(u32 arg0)
         f32 temp_f2;
         f32 temp_f2_2;
         f32 temp_f2_3;
-        temp_f2 = pp_call_f(0x8008B424u, "i", "func_8008B424", 1, pp_ai(arg0 + 748 * 1u)) * pp_ld_f32(0x80124118u);
+        temp_f2 = pp_call_f(0x8008B424u, "i", "vec3_inv_len", 1, pp_ai(arg0 + 748 * 1u)) * pp_ld_f32(0x80124118u);
         pp_st_f32(arg0 + 748 * 1u, pp_ld_f32(arg0 + 748 * 1u) * temp_f2);
         pp_st_f32(arg0 + 752 * 1u, pp_ld_f32(arg0 + 752 * 1u) * temp_f2);
         pp_st_f32(arg0 + 756 * 1u, pp_ld_f32(arg0 + 756 * 1u) * temp_f2);
-        temp_f2_2 = pp_call_f(0x8008B424u, "i", "func_8008B424", 1, pp_ai(arg0 + 760 * 1u)) * pp_ld_f32(0x8012411Cu);
+        temp_f2_2 = pp_call_f(0x8008B424u, "i", "vec3_inv_len", 1, pp_ai(arg0 + 760 * 1u)) * pp_ld_f32(0x8012411Cu);
         pp_st_f32(arg0 + 760 * 1u, pp_ld_f32(arg0 + 760 * 1u) * temp_f2_2);
         pp_st_f32(arg0 + 764 * 1u, pp_ld_f32(arg0 + 764 * 1u) * temp_f2_2);
         pp_st_f32(arg0 + 768 * 1u, pp_ld_f32(arg0 + 768 * 1u) * temp_f2_2);
-        temp_f2_3 = pp_call_f(0x8008B424u, "i", "func_8008B424", 1, pp_ai(arg0 + 772 * 1u)) * pp_ld_f32(0x80124120u);
+        temp_f2_3 = pp_call_f(0x8008B424u, "i", "vec3_inv_len", 1, pp_ai(arg0 + 772 * 1u)) * pp_ld_f32(0x80124120u);
         pp_st_f32(arg0 + 772 * 1u, pp_ld_f32(arg0 + 772 * 1u) * temp_f2_3);
         pp_st_f32(arg0 + 776 * 1u, pp_ld_f32(arg0 + 776 * 1u) * temp_f2_3);
         pp_st_f32(arg0 + 780 * 1u, pp_ld_f32(arg0 + 780 * 1u) * temp_f2_3);

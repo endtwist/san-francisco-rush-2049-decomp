@@ -14,7 +14,7 @@ s32 pp_callback_init(u32 arg0)
 {
     {
         pp_st_u32(arg0 + 4 * 1u, 0x801146FCu);
-        pp_call_v(0x80094EC8u, "i", "Input_ApplyPadConfig", 1, pp_ai(arg0));
+        pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
         return 1;
     }
 }

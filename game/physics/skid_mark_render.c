@@ -14,10 +14,10 @@
  * per hint) and opens a box via ambient_sound_set at that corner. */
 #include "pp_rt.h"
 
-static u32 width(u32 s) { return pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(s), pp_ai((u32)-1)); }
+static u32 width(u32 s) { return pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(s), pp_ai((u32)-1)); }
 static u32 snd(u32 cue, u32 k)
 {
-    return pp_call_i(0x800B37E8u, "iiii", "sound_control", 4, pp_ai(0), pp_ai(0), pp_ai(cue), pp_ai(k));
+    return pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(0), pp_ai(0), pp_ai(cue), pp_ai(k));
 }
 
 void pp_skid_mark_render(void)
@@ -77,8 +77,8 @@ void pp_skid_mark_render(void)
     f32 q = m / 32768.0f;
     pp_st_s32(0x801543A0u, pp_f2i_s32(q));
     pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(11));
-    pp_call_i(0x800075E0u, "iii", "func_800075E0", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
+    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
     u32 hint = 0x80154394u, wmax = 0x801543A8u, cnt = 0x801543B0u, lines = 0x80114A0Cu;
     u32 title = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu)) * 4u + pp_ld_u32(hint) * 4u);
     pp_st_u32(wmax, width(title));
@@ -99,7 +99,7 @@ void pp_skid_mark_render(void)
     else if (corner == 2) { x = 0x14; y = 0x91 - v1 * 10; }
     else                  { x = 0x118 - (s32)pp_ld_u32(wmax); y = 0x91 - v1 * 10; }
     pp_call_v(0x800B45BCu, "i", "sound_handles_clear", 1, pp_ai(0));
-    pp_call_i(0x800B3B4Cu, "iiiiiiii", "ambient_sound_set", 8, pp_ai((u32)x), pp_ai((u32)y),
+    pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai((u32)x), pp_ai((u32)y),
               pp_ai((u32)x + pp_ld_u32(wmax) + 0x14), pp_ai(pp_ld_u32(cnt) * 10u + (u32)y + 0x20),
               pp_ai(0xC0), pp_ai(0), pp_ai(0), pp_ai(0));
 }

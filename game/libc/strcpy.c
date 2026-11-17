@@ -1,0 +1,30 @@
+/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
+ *   function : strcpy
+ *   ROM addr : 0x800A473C   size: 52 bytes   image: game (0x80086A50)
+ *   subsystem: unknown
+ *   source   : SFRush2049-decomp/src/blob/func_800A473C.c (byte-matched; lock src/blob/func_800A473C.c)
+ *   generator: port.py 1.4 (26da2ad89b)
+ * Hand fixes go in game/libc/strcpy.c (see docs/058). */
+#include "pp_rt.h"
+
+u32 pp_strcpy(u32 arg0, u32 arg1);
+
+/* strcpy @ 0x800A473C: mechanically ported by port.py */
+u32 pp_strcpy(u32 arg0, u32 arg1)
+{
+    {
+        u32 r = arg0;
+        while (pp_st_u8(arg0++, pp_ld_u8(arg1++)) != 0)
+            {
+            }
+        return r;
+    }
+}
+
+PPRet pp_thunk_strcpy(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    r.i = pp_strcpy(a[0].v.i, a[1].v.i);
+    return r;
+}
+const PPPortInfo pp_info_strcpy = { "strcpy", 0x800A473Cu, "ii", 'i', 32, pp_thunk_strcpy, 'g' };

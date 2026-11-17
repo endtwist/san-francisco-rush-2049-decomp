@@ -26,9 +26,9 @@ void phys_pre_sub(u32 car)
     }
     s16 gear = LDH(car + 0x3F4);
     if (gear == 0 || gear == -1)
-        pp_call_v(0x800E313Cu, "iff", "gear_from_rest", 3, pp_ai(car), pp_af(up), pp_af(down));
+        pp_call_v(0x800E313Cu, "iff", "find_best_gear", 3, pp_ai(car), pp_af(up), pp_af(down));
     if (LDF(car + 0x408) > up)
-        pp_call_v(0x800E30F4u, "i", "gear_up", 1, pp_ai(car));
+        pp_call_v(0x800E30F4u, "i", "upshift", 1, pp_ai(car));
     if (LDF(car + 0x408) < down)
-        pp_call_v(0x800E30ACu, "i", "gear_down", 1, pp_ai(car));
+        pp_call_v(0x800E30ACu, "i", "downshift", 1, pp_ai(car));
 }

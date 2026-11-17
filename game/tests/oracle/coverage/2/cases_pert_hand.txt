@@ -34,12 +34,12 @@ direct func_800A1A60 ${ROOT}/game/frontend/fixtures/car.bin.gz 0x80700000 patch=
 direct func_800A1A60 ${ROOT}/game/frontend/fixtures/car.bin.gz 0x80700000 patch=w:80700000:80700010,b:80700020:2,b:80700021:5,w:80144644:0
 direct func_800A1A60 ${ROOT}/game/frontend/fixtures/car.bin.gz 0x80700000 patch=w:80700000:80700010,b:80700020:3,b:80700021:3,w:80144948:0
 #
-# no_catchup: the pool object's link+16 byte (catch-up list index) is 0 in every capture;
+# pak_note_link: the pool object's link+16 byte (catch-up list index) is 0 in every capture;
 # indices 1-3 select the other three lists at 0x80144D60 + 16*idx (pins the *16 indexing).
-direct no_catchup ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0x80144D5C patch=b:80146084:1
-direct no_catchup ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0x80144D5C patch=b:80146084:2
-direct no_catchup ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x80144D5C patch=b:80146084:3
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0 0x80144D58 patch=b:80146038:2
+direct pak_note_link ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0x80144D5C patch=b:80146084:1
+direct pak_note_link ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0x80144D5C patch=b:80146084:2
+direct pak_note_link ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x80144D5C patch=b:80146084:3
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0 0x80144D58 patch=b:80146038:2
 #
 # Thread entries / wait loops (never return; a call-return oracle cannot run them to the
 # end). oracle2 stopat= / inject= bound them identically for ROM and C: inject=ADDR:V..
@@ -51,38 +51,38 @@ direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 
 # Messages: 0x8002E8E8 = sched.retraceMsg (type 1), 0x8002E908 = sched.prenmiMsg (type 4),
 # 0x8002E8F0 = a type-0 word (default case).
 #
-# dma_wait_complete (scheduler client: retrace -> audio callback *0x8011EAA8 + frame clock
+# audio_thread_main (scheduler client: retrace -> audio callback *0x8011EAA8 + frame clock
 # 0x80152748 += *0x8002AFB8, wrap at 14400; prenmi -> rumble thunk).
-direct dma_wait_complete ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 stopat=80007270:1 ignore=8002EB48:4
-direct dma_wait_complete ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E908 ignore=8002EB48:4
-direct dma_wait_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 inject=80007270:8002E908:8002E8F0 ignore=8002EB48:4
+direct audio_thread_main ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 stopat=80007270:1 ignore=8002EB48:4
+direct audio_thread_main ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E908 ignore=8002EB48:4
+direct audio_thread_main ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 inject=80007270:8002E908:8002E8F0 ignore=8002EB48:4
 #   *0x8002AFA0 == sched.cur in every capture (the ROM spins until another thread advances it): cleared
-direct dma_wait_complete ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8 ignore=8002EB48:4 patch=w:8002AFA0:0
+direct audio_thread_main ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8 ignore=8002EB48:4 patch=w:8002AFA0:0
 #   audio callback cleared (it blocks on a second retrace in mipsi): clock accumulation only
-direct dma_wait_complete ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E908:8002E8F0 ignore=8002EB48:4 patch=w:8011EAA8:0
+direct audio_thread_main ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E908:8002E8F0 ignore=8002EB48:4 patch=w:8011EAA8:0
 #   clock step large enough to wrap at 14400
-direct dma_wait_complete ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=w:8011EAA8:0,f:8002AFB8:9000.5
-direct dma_wait_complete ${ROOT}/game/frontend/fixtures/title.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=w:8011EAA8:0,f:8002AFB8:7300.25
+direct audio_thread_main ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=w:8011EAA8:0,f:8002AFB8:9000.5
+direct audio_thread_main ${ROOT}/game/frontend/fixtures/title.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=w:8011EAA8:0,f:8002AFB8:7300.25
 #
-# audio_queue_process (rumble / pak motor thread: per retrace, polls the four Pak772 slots).
+# pak_thread_main (rumble / pak motor thread: per retrace, polls the four Pak772 slots).
 # No capture has a pak present (Pak772.present +6 = 0): set present, request (+125) and
 # phase (+128) to drive the per-slot state machine.
-direct audio_queue_process ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 stopat=80007270:1 ignore=8002EB48:4
-direct audio_queue_process ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4
-direct audio_queue_process ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:80144036:1
-direct audio_queue_process ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:80144036:1,b:801440AD:32
-direct audio_queue_process ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:80144036:1,b:801440AD:10
-direct audio_queue_process ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:80144036:1,b:801440AD:50,h:801440B0:9
-direct audio_queue_process ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:8014433A:1,b:801443B1:45,b:8014463E:1,b:801446B5:5
-direct audio_queue_process ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0 inject=80007270:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:80144036:1,b:8014433A:1,b:801440AD:41,b:801443B1:20
+direct pak_thread_main ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 stopat=80007270:1 ignore=8002EB48:4
+direct pak_thread_main ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4
+direct pak_thread_main ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:80144036:1
+direct pak_thread_main ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:80144036:1,b:801440AD:32
+direct pak_thread_main ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:80144036:1,b:801440AD:10
+direct pak_thread_main ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 inject=80007270:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:80144036:1,b:801440AD:50,h:801440B0:9
+direct pak_thread_main ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 inject=80007270:8002E8E8:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:8014433A:1,b:801443B1:45,b:8014463E:1,b:801446B5:5
+direct pak_thread_main ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0 inject=80007270:8002E8E8:8002E8E8 ignore=8002EB48:4 patch=b:80144036:1,b:8014433A:1,b:801440AD:41,b:801443B1:20
 #
-# init_wait_completion: its first callee wheel_params_set calls func_800958B8 (sets the
+# audio_shutdown: its first callee voices_shutdown calls voices_stop_all (sets the
 # audio-stop request byte 0x8011028C = 1) and then spins (0x800A4BA0) until the audio thread
 # clears it. Both sides stop at that spin; covers only the first statement (the rest needs a
 # second thread).
-direct init_wait_completion ${ROOT}/game/battle/fixtures/race_t1.bin.gz stopat=800A4BA0:1
-direct init_wait_completion ${ROOT}/game/frontend/fixtures/title.bin.gz stopat=800A4BA0:1
-direct init_wait_completion ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz stopat=800A4BA0:1
+direct audio_shutdown ${ROOT}/game/battle/fixtures/race_t1.bin.gz stopat=800A4BA0:1
+direct audio_shutdown ${ROOT}/game/frontend/fixtures/title.bin.gz stopat=800A4BA0:1
+direct audio_shutdown ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz stopat=800A4BA0:1
 #
 # game_mode_handler (pre-NMI handler): osRecvMesg on queue 0x8002ECC0 blocks in every capture
 # (validCount 0): validCount 2/3 = the state after the scheduler posted. It also jams the address of

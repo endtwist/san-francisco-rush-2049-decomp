@@ -18,11 +18,11 @@ void pp_players_frame_update(void)
         pp_st_s16(0x801525F0u, 0);
         for (i = 0, r = 0x8014A250u; i < (s8)pp_ld_u8(0x80152744u); i++, r = r + 2056 * 1u)
             {
-                pp_call_v(0x800D5524u, "i", "func_800D5524", 1, pp_ai(r));
+                pp_call_v(0x800D5524u, "i", "car_sounds_stop", 1, pp_ai(r));
             }
         if (!(pp_ld_s32(0x801174B4u) & 8))
             {
-                pp_call_v(0x800A13E8u, "", "check_mpath_save", 0);
+                pp_call_v(0x800A13E8u, "", "rumble_init_all", 0);
             }
     }
 }

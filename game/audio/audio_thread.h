@@ -6,10 +6,10 @@
  *
  *   audio thread  dma_wait_complete 0x8008AA40 (queue 0x80152788, scheduler client): on the
  *                 scheduler's retrace message it calls the MusyX frame callback *0x8011EAA8
- *                 (= func_80013DEC: sequencer, voices, SFD build, task hand-off) and advances
+ *                 (= snd_audio_frame: sequencer, voices, SFD build, task hand-off) and advances
  *                 the clock f32 0x80152748 by f32 0x8002AFB8; on the pre-NMI message (type 4)
  *                 controller_rumble_thunk.        -> gc_audio_thread_step()
- *   AI thread     func_80010A40 (queue 0x800381F8, OS_EVENT_AI): on every AI "buffer done"
+ *   AI thread     hw_ai_thread (queue 0x800381F8, OS_EVENT_AI): on every AI "buffer done"
  *                 it advances the playing buffer u8 0x80038288 and queues the next one with
  *                 osAiSetNextBuffer.               -> gc_audio_ai_step()
  *   DMA list      task_complete_signal 0x8008AC74 (queue 0x80153E68): on each PI completion
@@ -72,9 +72,9 @@ s32 gc_audio_sched_audio_tasks(void);
  * one call. Returns the messages handled. */
 s32 gc_dma_thread_step(void);
 
-/* Sound-command thread func_800992AC (thread 10, pri 10; queue CMDQ 0x801427A8, command lock
+/* Sound-command thread sound_cmd_thread (thread 10, pri 10; queue CMDQ 0x801427A8, command lock
  * 0x80142728, block pool 0x80142DD8 x 128). It is a scheduler client too: a retrace message runs
- * the per-frame sound update func_80098FB8; a command block runs under the lock and is freed.
+ * the per-frame sound update sound_frame_update; a command block runs under the lock and is freed.
  * gc_sound_cmd_post_retrace  post the scheduler's retrace message to CMDQ.
  * gc_sound_cmd_step          the thread for one message (its decompiled loop body,
  *                            musyx_sound_cmd_handle): returns 1 (retrace: s16 type 1), 2 (a
@@ -100,7 +100,7 @@ long gc_sound_cmd_count(void);
  *   gc_audio_sched_audio_tasks (an audio task the scheduler holds runs first),
  *   gc_audio_ai_step x the AI interrupts due (fractional carry, GC_AUD_AI_PER_VI),
  *   retrace to the sound-command thread and to the audio thread (the scheduler's clients),
- *   gc_sound_cmd_drain (pri 10: per-frame sound update func_80098FB8 + queued commands),
+ *   gc_sound_cmd_drain (pri 10: per-frame sound update sound_frame_update + queued commands),
  *   gc_audio_thread_step until the queue is empty (pri 9: MusyX frame callback),
  *   gc_dma_thread_step, gc_audio_sched_audio_tasks (the new task -> mixer -> audio_out ring).
  * Returns the audio tasks synthesised. Validated end to end by tools/audio/native/prove.sh

@@ -6,206 +6,206 @@ direct audio_pitch_adjust ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x802162C0
 direct audio_pitch_adjust ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80217668 args=s0  # node of list 80144020 (5 nodes)
 direct audio_pitch_adjust ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80217558 args=s0  # node of list 80144020 (5 nodes)
 direct audio_pitch_adjust ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x802177BC args=s0  # node of list 80144020 (5 nodes)
-direct no_catchup ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014615C  # X=80139288 data 803456D0 in tag-0 block 802221E0
+direct pak_note_link ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014615C  # X=80139288 data 803456D0 in tag-0 block 802221E0
 direct audio_pitch_adjust ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x802176AC args=s0  # node of list 80143FF8 (76 nodes)
 direct audio_pitch_adjust ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x80216C94 args=s0  # node of list 80143FF8 (76 nodes)
 direct audio_pitch_adjust ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (76 nodes)
 direct audio_pitch_adjust ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x802176F0 args=s0  # node of list 80144020 (4 nodes)
 direct audio_pitch_adjust ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x80217778 args=s0  # node of list 80144020 (4 nodes)
 direct audio_pitch_adjust ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x802177BC args=s0  # node of list 80144020 (4 nodes)
-direct no_catchup ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/battle/fixtures/battle_start.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x80030990  # X=801461D0 data 802CD9C0 in tag-0 block 802C3F60
+direct pak_note_link ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/battle/fixtures/battle_start.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x80030990  # X=801461D0 data 802CD9C0 in tag-0 block 802C3F60
 direct audio_pitch_adjust ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x802177BC args=s0  # node of list 80143FF8 (80 nodes)
 direct audio_pitch_adjust ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x80216D1C args=s0  # node of list 80143FF8 (80 nodes)
 direct audio_pitch_adjust ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (80 nodes)
-direct no_catchup ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x80031B18  # X=801161F4 data 80286E00 in tag-0 block 802852A0
-direct AdjustSteer ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x8014615C  # X=80139288 data 804DE870 in tag-0 block 803BB380
+direct pak_note_link ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x80031B18  # X=801161F4 data 80286E00 in tag-0 block 802852A0
+direct pak_note_image_free ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x8014615C  # X=80139288 data 804DE870 in tag-0 block 803BB380
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 0x802177BC args=s0  # node of list 80143FF8 (80 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 0x80216D1C args=s0  # node of list 80143FF8 (80 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (80 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 0x8014615C  # X=80139288 data 803856B8 in tag-0 block 80284E40
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 0x80140C10  # X=80146250 data 803AE51C in tag-0 block 8038A3E0
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 0x8014615C  # X=80139288 data 803856B8 in tag-0 block 80284E40
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 0x80140C10  # X=80146250 data 803AE51C in tag-0 block 8038A3E0
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0x802175E0 args=s0  # node of list 80143FF8 (75 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0x80216C94 args=s0  # node of list 80143FF8 (75 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (75 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0x802176AC args=s0  # node of list 80144020 (5 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0x80217734 args=s0  # node of list 80144020 (5 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0x802177BC args=s0  # node of list 80144020 (5 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0x80030990  # X=801461D0 data 802CD9C0 in tag-0 block 802C3F60
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 0x80030990  # X=801461D0 data 802CD9C0 in tag-0 block 802C3F60
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0x802176AC args=s0  # node of list 80143FF8 (72 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0x80216C0C args=s0  # node of list 80143FF8 (72 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (72 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0x80217624 args=s0  # node of list 80144020 (8 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0x80217668 args=s0  # node of list 80144020 (8 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0x802177BC args=s0  # node of list 80144020 (8 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0x80030990  # X=801461D0 data 802CD9C0 in tag-0 block 802C3F60
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 0x80030990  # X=801461D0 data 802CD9C0 in tag-0 block 802C3F60
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0x8021759C args=s0  # node of list 80143FF8 (71 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0x80216C0C args=s0  # node of list 80143FF8 (71 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (71 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0x802177BC args=s0  # node of list 80144020 (3 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0x80217514 args=s0  # node of list 80144020 (3 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0x802174D0 args=s0  # node of list 80144020 (3 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 1 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0x8002FF7C  # X=8011622C data 8021F5F0 in tag-0 block 8021F320
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0x8014615C  # X=80139288 data 80350570 in tag-0 block 8022D080
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 1 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0x8002FF7C  # X=8011622C data 8021F5F0 in tag-0 block 8021F320
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 0x8014615C  # X=80139288 data 80350570 in tag-0 block 8022D080
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0x802171A0 args=s0  # node of list 80143FF8 (57 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0x80216A30 args=s0  # node of list 80143FF8 (57 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (57 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0x80217228 args=s0  # node of list 80144020 (5 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0x802176F0 args=s0  # node of list 80144020 (5 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0x802177BC args=s0  # node of list 80144020 (5 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0x8014615C  # X=80139288 data 803456D0 in tag-0 block 802221E0
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 0x8014615C  # X=80139288 data 803456D0 in tag-0 block 802221E0
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0x8021748C args=s0  # node of list 80143FF8 (55 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0x802169EC args=s0  # node of list 80143FF8 (55 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (55 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0x802171E4 args=s0  # node of list 80144020 (12 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0x80217514 args=s0  # node of list 80144020 (12 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0x802177BC args=s0  # node of list 80144020 (12 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0x8014615C  # X=80139288 data 803456D0 in tag-0 block 802221E0
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 0x8014615C  # X=80139288 data 803456D0 in tag-0 block 802221E0
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 0x802170D4 args=s0  # node of list 80143FF8 (72 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 0x80216C0C args=s0  # node of list 80143FF8 (72 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (72 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 0x8014615C  # X=80139288 data 803456D0 in tag-0 block 802221E0
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 0x8014615C  # X=80139288 data 803456D0 in tag-0 block 802221E0
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0x802170D4 args=s0  # node of list 80143FF8 (54 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0x802169A8 args=s0  # node of list 80143FF8 (54 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (54 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0x80217118 args=s0  # node of list 80144020 (12 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0x80217514 args=s0  # node of list 80144020 (12 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0x802177BC args=s0  # node of list 80144020 (12 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0x8014615C  # X=80139288 data 803456D0 in tag-0 block 802221E0
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 0x8014615C  # X=80139288 data 803456D0 in tag-0 block 802221E0
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0x802172B0 args=s0  # node of list 80143FF8 (55 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0x802169EC args=s0  # node of list 80143FF8 (55 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (55 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0x802171E4 args=s0  # node of list 80144020 (12 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0x80217514 args=s0  # node of list 80144020 (12 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0x802177BC args=s0  # node of list 80144020 (12 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0x8014615C  # X=80139288 data 80322A58 in tag-0 block 802221E0
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0x8014615C  # X=80139288 data 80322A58 in tag-0 block 802221E0
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 0x80217404 args=s0  # node of list 80143FF8 (68 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 0x80216B84 args=s0  # node of list 80143FF8 (68 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (68 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 0x80217778 args=s0  # node of list 80144020 (2 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 0x802177BC args=s0  # node of list 80144020 (2 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 0x80030990  # X=801461D0 data 802D1DA8 in tag-0 block 802CDE20
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 0x80030990  # X=801461D0 data 802D1DA8 in tag-0 block 802CDE20
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 0x802177BC args=s0  # node of list 80143FF8 (80 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 0x80216D1C args=s0  # node of list 80143FF8 (80 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (80 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 0x8014615C  # X=80139288 data 804DE870 in tag-0 block 803BB380
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 0x80030990  # X=801461D0 data 80256E3C in tag-0 block 80218A00
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 0x8014615C  # X=80139288 data 804DE870 in tag-0 block 803BB380
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 0x80030990  # X=801461D0 data 80256E3C in tag-0 block 80218A00
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 0x802177BC args=s0  # node of list 80143FF8 (80 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 0x80216D1C args=s0  # node of list 80143FF8 (80 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (80 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 0x800318A8  # X=80138670 data 80286E00 in tag-0 block 802852A0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 0x8014615C  # X=80139288 data 804C2C70 in tag-0 block 803BB380
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 0x800318A8  # X=80138670 data 80286E00 in tag-0 block 802852A0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 0x8014615C  # X=80139288 data 804C2C70 in tag-0 block 803BB380
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0x802175E0 args=s0  # node of list 80143FF8 (73 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0x80216C50 args=s0  # node of list 80143FF8 (73 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (73 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0x80217734 args=s0  # node of list 80144020 (7 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0x802176AC args=s0  # node of list 80144020 (7 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0x80217778 args=s0  # node of list 80144020 (7 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 1 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0x8002FF7C  # X=8011622C data 8021F5F0 in tag-0 block 8021F320
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0x80149464  # X=80146350 data 802D270C in tag-0 block 802CE760
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 1 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0x8002FF7C  # X=8011622C data 8021F5F0 in tag-0 block 8021F320
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 0x80149464  # X=80146350 data 802D270C in tag-0 block 802CE760
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0x802176AC args=s0  # node of list 80143FF8 (76 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0x80216C94 args=s0  # node of list 80143FF8 (76 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (76 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0x802176F0 args=s0  # node of list 80144020 (4 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0x80217668 args=s0  # node of list 80144020 (4 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0x80217778 args=s0  # node of list 80144020 (4 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 1 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0x8002FF7C  # X=8011622C data 8021F5F0 in tag-0 block 8021F320
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0x80149464  # X=80146350 data 802D270C in tag-0 block 802CE760
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 1 0x80144D58  # head object of pool list 801460E0 (link 80146028, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0x8002FF7C  # X=8011622C data 8021F5F0 in tag-0 block 8021F320
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 0x80149464  # X=80146350 data 802D270C in tag-0 block 802CE760
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0x80217228 args=s0  # node of list 80143FF8 (63 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0x80216AFC args=s0  # node of list 80143FF8 (63 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (63 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0x8021759C args=s0  # node of list 80144020 (12 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0x802175E0 args=s0  # node of list 80144020 (12 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0x802177BC args=s0  # node of list 80144020 (12 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0x8014615C  # X=80139288 data 80329AD0 in tag-0 block 802221E0
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 0x8014615C  # X=80139288 data 80329AD0 in tag-0 block 802221E0
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 0x80217514 args=s0  # node of list 80143FF8 (61 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 0x80216AB8 args=s0  # node of list 80143FF8 (61 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (61 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 0x8021759C args=s0  # node of list 80144020 (1 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 0x8014615C  # X=80139288 data 80322A58 in tag-0 block 802221E0
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 0x8014615C  # X=80139288 data 80322A58 in tag-0 block 802221E0
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0x80217404 args=s0  # node of list 80143FF8 (58 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0x80216A30 args=s0  # node of list 80143FF8 (58 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (58 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0x8021715C args=s0  # node of list 80144020 (3 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0x802170D4 args=s0  # node of list 80144020 (3 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0x80217778 args=s0  # node of list 80144020 (3 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0x8014615C  # X=80139288 data 80345860 in tag-0 block 802221E0
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 0x8014615C  # X=80139288 data 80345860 in tag-0 block 802221E0
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 0x802172F4 args=s0  # node of list 80143FF8 (80 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 0x80216D1C args=s0  # node of list 80143FF8 (80 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (80 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 0x8014615C  # X=80139288 data 80345860 in tag-0 block 802221E0
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 0x8014615C  # X=80139288 data 80345860 in tag-0 block 802221E0
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0x80217404 args=s0  # node of list 80143FF8 (54 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0x802169A8 args=s0  # node of list 80143FF8 (54 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (54 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0x80216E70 args=s0  # node of list 80144020 (4 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0x80217558 args=s0  # node of list 80144020 (4 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0x802174D0 args=s0  # node of list 80144020 (4 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0x8014615C  # X=80139288 data 80334AF0 in tag-0 block 802221E0
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0x8002FF7C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 0x8014615C  # X=80139288 data 80334AF0 in tag-0 block 802221E0
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0x80216B40 args=s0  # node of list 80143FF8 (31 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0x802166BC args=s0  # node of list 80143FF8 (31 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0x802162C0 args=s0  # node of list 80143FF8 (31 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0x80217734 args=s0  # node of list 80144020 (12 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0x80217668 args=s0  # node of list 80144020 (12 nodes)
 direct audio_pitch_adjust ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0x802177BC args=s0  # node of list 80144020 (12 nodes)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct no_catchup ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0x8002FE4C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
-direct AdjustSteer ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0x8014615C  # X=80139288 data 8053C180 in tag-0 block 803BB380
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_link ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 1 0x80144D5C  # head object of pool list 801460E0 (link 80146074, idx 0)
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0x8002FE4C  # X=8011622C data 8021ECB0 in tag-0 block 8021E9E0
+direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 0x8014615C  # X=80139288 data 8053C180 in tag-0 block 803BB380

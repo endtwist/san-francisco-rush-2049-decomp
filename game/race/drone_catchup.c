@@ -67,7 +67,7 @@ static u32 F;                         /* frame base (ROM sp) */
 
 static f32 lerp(f32 in1, f32 in2, f32 x, f32 out1, f32 out2)
 {
-    return pp_call_f(0x800F92C8u, "fffff", "func_800F92C8", 5, pp_af(in1), pp_af(in2), pp_af(x), pp_af(out1), pp_af(out2));
+    return pp_call_f(0x800F92C8u, "fffff", "map_range_clamped", 5, pp_af(in1), pp_af(in2), pp_af(x), pp_af(out1), pp_af(out2));
 }
 
 static f32 dist_of(s16 a, s16 b)
@@ -197,7 +197,7 @@ void race_drone_catchup(void)
     s16 i, j, k, index, index2;
     s16 nhum = 0, ndr = 0;
 
-    pp_call_v(0x800DE860u, "", "func_800DE860", 0);
+    pp_call_v(0x800DE860u, "", "set_catchup", 0);
     s32 n = pp_ld_s8(G_NCARS);
     for (i = 0; i < n; i++) {
         s16 sl = pp_ld_s16(CAR(i) + 0x7C6);

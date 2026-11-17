@@ -188,7 +188,7 @@ game	0x800A14FC	func_800A14FC	a	NOMUT	no jal/j target, no lui-pair constant, no 
 game	0x800A1A60	func_800A1A60	b	VACUOUS	referenced only by never-entered unreachable code: call func_800CC848(0x800CC848); cluster root(s): func_800CC848 0x800CC848
 game	0x800A2670	func_800A2670	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A2678	func_800A2678	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
-game	0x800A2CE4	set_catchup	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
+game	0x800A2CE4	set_catchup_800A2CE4	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A2D44	func_800A2D44	a	EMPTY	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A3598	func_800A3598	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address
 game	0x800A35EC	func_800A35EC	a	VACUOUS	no jal/j target, no lui-pair constant, no data word equals its address

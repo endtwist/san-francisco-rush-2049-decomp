@@ -1,7 +1,7 @@
 /* argprobe.c — print the REAL arguments a target function receives when a
  * parent runs (zero args) in mipsi on a real RDRAM dump. Used to turn real
  * calls of a callee into direct oracle cases for its thin wrappers (e.g.
- * sign_extend_call -> func_8008E26C), so wrapper inputs are genuine.
+ * sign_extend_call -> scene_node_create), so wrapper inputs are genuine.
  *   argprobe DUMP PARENTHEX TARGETHEX [MAXHITS]
  * prints: hit a0 a1 a2 a3 sp+16 sp+20 sp+24 f12 f14 (hex words; floats as bits+value)
  * Build: cc -O2 -I game/runtime argprobe.c game/runtime/mipsi.c -lz */

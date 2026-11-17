@@ -13,8 +13,8 @@ void pp_replay_update_dual(u32 arg0);
 void pp_replay_update_dual(u32 arg0)
 {
     {
-        pp_call_v(0x800E23A4u, "i", "func_800E23A4", 1, pp_ai(arg0));
-        pp_call_v(0x800E1C30u, "i", "func_800E1C30", 1, pp_ai(arg0));
+        pp_call_v(0x800E23A4u, "i", "forces1", 1, pp_ai(arg0));
+        pp_call_v(0x800E1C30u, "i", "forces2", 1, pp_ai(arg0));
     }
 }
 

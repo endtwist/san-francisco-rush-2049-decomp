@@ -14,8 +14,8 @@ void pp_effect_spawn(void)
 {
     {
         u32 var_s0;
-        pp_call_v(0x800E7038u, "", "func_800E7038", 0);
-        pp_call_v(0x800C77C4u, "i", "func_800C77C4", 1, pp_ai(0x8013C228u));
+        pp_call_v(0x800E7038u, "", "input_init", 0);
+        pp_call_v(0x800C77C4u, "i", "profile_controls_default", 1, pp_ai(0x8013C228u));
         do
             {
                 var_s0 = 0x8013C068u;

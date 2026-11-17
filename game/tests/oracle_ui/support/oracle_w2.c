@@ -324,7 +324,7 @@ static void expand(const char *in, char *out, size_t cap)
  * (game/runtime/oracle.c opt / apply_poke / parse_ops+apply_ops, copied), applied to the loaded
  * dump before the differential so REF and CAND start from the edited memory (a patched ROM callee is
  * code in RDRAM: both sides run it). Order as there: poke= first, then patch=. Before, this copy
- * ignored both, so a direct line that relies on them (func_800CCE5C's logging stub at 0x800A2504)
+ * ignored both, so a direct line that relies on them (profile_ctrl_config_set's logging stub at 0x800A2504)
  * ran an unedited state here while the evidence stage ran the edited one. */
 static int line_opt(const char *line, const char *key, char *out, size_t cap)
 {

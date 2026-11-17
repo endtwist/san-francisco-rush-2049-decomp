@@ -37,6 +37,6 @@ rc_lastlap ${ROOT}/game/battle/fixtures/race_t1.bin.gz b 8014AA38 1
 # jams into queue 0x8002ECF8).
 gmq_battle   ${ROOT}/game/battle/fixtures/battle_start.bin.gz w 8002ECC8 2
 gmq_mainmenu ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz   w 8002ECC8 2
-# func_800A150C (controller-pak name -> font index): 0xFF-prefixed 16-bit
+# pak_str_encode (controller-pak name -> font index): 0xFF-prefixed 16-bit
 # code string at 0x80700100 (zero area) for the wide-char branch.
 pakname_race ${ROOT}/game/battle/fixtures/race_t1.bin.gz w 80700100 FF004100 w 80700104 42004300 w 80700108 00000000

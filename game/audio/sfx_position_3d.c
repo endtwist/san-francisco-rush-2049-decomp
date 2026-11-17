@@ -33,7 +33,7 @@ void pp_sfx_position_3d(s32 for_game)
         pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80139320u), pp_ai(0), pp_ai(3328));
         if (pp_ld_u32(0x801174B4u) & 256)
             {
-                pp_call_v(0x80391470u, "", "func_80391470", 0);
+                pp_call_v(0x80391470u, "", "fe_car_models_reset", 0);
                 for (j = 0; j < 156; j++)
                     {
                         pp_st_s16(0x801427C0u + (u32)j * 2u, 0);
@@ -49,7 +49,7 @@ void pp_sfx_position_3d(s32 for_game)
             }
         for (k = 0; k < 24; k++)
             {
-                if (pp_call_i(0x800B24ECu, "iiiii", "func_800B24EC", 5, pp_ai(pp_ld_u32(0x8011B3A0u + (u32)k * 4u)), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0)))
+                if (pp_call_i(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, pp_ai(pp_ld_u32(0x8011B3A0u + (u32)k * 4u)), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0)))
                     {
                         pp_st_u32(0x80143F68u + (u32)k * 4u, pp_ld_u32(0x80151AE8u + (u32)(pp_ld_u16(_fp + 0) >> 10) * 8u + 0 /*TexTable.defs*/) + (u32)(pp_ld_u16(_fp + 0) & 1023) * 36u);
                     }
@@ -64,7 +64,7 @@ void pp_sfx_position_3d(s32 for_game)
             }
         for (k = 0; k < 10; k++)
             {
-                pp_call_i(0x800B24ECu, "iiiii", "func_800B24EC", 5, pp_ai(pp_ld_u32(0x8011B404u + (u32)k * 4u)), pp_ai(0x80161368u + (u32)k * 2u), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0));
+                pp_call_i(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, pp_ai(pp_ld_u32(0x8011B404u + (u32)k * 4u)), pp_ai(0x80161368u + (u32)k * 2u), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0));
             }
     }
 }

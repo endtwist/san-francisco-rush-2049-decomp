@@ -7,11 +7,11 @@
  * Hand fixes go in game/frontend/select_screen_update.c (see docs/058). */
 #include "pp_rt.h"
 
-static f32 pp_func_8009C3F8(f32 x, s32 flag);
+static f32 pp_asin_acos_kernel(f32 x, s32 flag);
 f32 pp_select_screen_update(f32 input);
 
-static /* func_8009C3F8 @ 0x8009C3F8: mechanically ported by port.py */
-f32 pp_func_8009C3F8(f32 x, s32 flag)
+static /* asin_acos_kernel @ 0x8009C3F8: mechanically ported by port.py */
+f32 pp_asin_acos_kernel(f32 x, s32 flag)
 {
     {
         f32 g;
@@ -71,7 +71,7 @@ f32 pp_func_8009C3F8(f32 x, s32 flag)
 f32 pp_select_screen_update(f32 input)
 {
     {
-        return pp_func_8009C3F8(input, 1);
+        return pp_asin_acos_kernel(input, 1);
     }
 }
 

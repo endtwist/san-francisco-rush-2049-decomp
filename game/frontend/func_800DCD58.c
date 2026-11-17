@@ -24,7 +24,7 @@ void pp_func_800DCD58(s32 arg0, s32 arg1)
             }
         if (pp_ld_s32(temp_s1 + 32 * 1u) & 2)
             {
-                (s32)pp_call_i(0x80092360u, "iiii", "entity_flags_apply", 4, pp_ai(37), pp_ai(0), pp_ai(1), pp_ai(0u));
+                (s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(37), pp_ai(0), pp_ai(1), pp_ai(0u));
                 pp_st_s8(temp_s1 + 0 * 1u, 1);
             }
     }

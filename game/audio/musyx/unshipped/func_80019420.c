@@ -16,11 +16,11 @@ void pp_func_80019420(u32 identifier, u8 selector, u8 channel)
         u32 index;
         if (pp_ld_u8(0x8002C630u))
             {
-                index = pp_call_i(0x80017644u, "i", "func_80017644", 1, pp_ai(identifier));
+                index = pp_call_i(0x80017644u, "i", "seqGetPrivateId", 1, pp_ai(identifier));
                 if (index != 4294967295u)
                     {
                         pp_st_u8(0x80043EB8u + index * 4088u + 1320 /*VoiceState.selector528*/ + selector * 1u, channel);
-                        pp_call_v(0x8001C19Cu, "ii", "func_8001C19C", 2, pp_ai(channel), pp_ai(2));
+                        pp_call_v(0x8001C19Cu, "ii", "synthSetMusicVolumeType", 2, pp_ai(channel), pp_ai(2));
                     }
             }
     }

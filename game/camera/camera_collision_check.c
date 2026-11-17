@@ -17,7 +17,7 @@ s32 pp_camera_collision_check(u32 first, s32 second, f32 x, f32 y, f32 z, f32 sc
             return -1;
         if (index == -1)
             return -1;
-        return (s32)pp_call_i(0x800AED64u, "iiffffiiii", "camera_target_track", 10, pp_ai(first), pp_ai((u32)second), pp_af(x), pp_af(y), pp_af(z), pp_af(scalar), pp_ai((u32)index), pp_ai((u32)mode), pp_ai((u32)flags), pp_ai(final));
+        return (s32)pp_call_i(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(first), pp_ai((u32)second), pp_af(x), pp_af(y), pp_af(z), pp_af(scalar), pp_ai((u32)index), pp_ai((u32)mode), pp_ai((u32)flags), pp_ai(final));
     }
 }
 

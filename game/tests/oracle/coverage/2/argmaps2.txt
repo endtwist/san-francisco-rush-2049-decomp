@@ -1,24 +1,24 @@
 # Coverage-group-2 IPA argument maps (oracle capture only), merged over
 # tools/port/data/argmaps.txt by tools/discover2.py. Same format.
-# MP_TargetSteerPos: the port's own signature is (ipa_s0, ipa_f20, ipa_f22);
+# snd_voice_start: the port's own signature is (ipa_s0, ipa_f20, ipa_f22);
 # tools/port/data/argmaps.txt has no entry, so o32 capture fed a0/f12/f14 and
 # the oracle FAILed 1 byte (the u8 volume from f20) on new race states.
-MP_TargetSteerPos args=s0,f20,f22
-# func_800C1B60 (stunt trick record, -O3 group frontier_camera_scene_manager):
+snd_voice_start args=s0,f20,f22
+# stunt_award (stunt trick record, -O3 group frontier_camera_scene_manager):
 # decomp note "IPA: idx arrives in $t1, code in $a0"; `hits` is a never-passed
 # third parameter (whatever $a1 holds). Direct o32 cases are wrong for it
 # (tools/ipacheck: REF depends on $t1), so it is tested only by capture.
-func_800C1B60 args=t1,a0,a1
-# func_800C2004 (two-wheel side tracker, same group): decomp note "idx is an
-# IPA parameter in $s1" (ROM: sll t6,s1 ... at entry). Its mirror func_800C220C
+stunt_award args=t1,a0,a1
+# stunt_detect_wheelie (two-wheel side tracker, same group): decomp note "idx is an
+# IPA parameter in $s1" (ROM: sll t6,s1 ... at entry). Its mirror stunt_detect_endo
 # already has args=s1 in tools/port/data/argmaps.txt; this one was missing, so
 # o32 capture fed $a0 and CAND faulted on 2/29 stunt-state contexts.
-func_800C2004 args=s1
-# car_reset_position (zlib fill_window inlined into the -O3 inflate/deflate group):
+stunt_detect_wheelie args=s1
+# fill_window (zlib fill_window inlined into the -O3 inflate/deflate group):
 # ROM takes s in $s3 (`lw s0,20(s3)` at entry, no a0 use). Capture cases passed only
 # because the callers had a0 == s3; perturbing a0 (pert.py regs=) exposed it: REF
 # ignored a0, the C port dereferenced it (cases_pert findings, now fixed by this map).
-car_reset_position args=s3
+fill_window args=s3
 # resource_slot_clear (-O3 group): ROM takes id in $t0 (`or a0,t0,zero` at entry).
-# Same story as car_reset_position: base captures had a0 == t0; regs= perturbation exposed it.
+# Same story as fill_window: base captures had a0 == t0; regs= perturbation exposed it.
 resource_slot_clear args=t0

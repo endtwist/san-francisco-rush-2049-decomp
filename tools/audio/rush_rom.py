@@ -8,7 +8,7 @@ Everything here is read from the ROM alone (no RDRAM dumps):
 * ROM file offset table: 183 x u32 at 0x8011B5BC (main segment data).
   File i occupies [tbl[i], tbl[i+1]); the last file runs to 0xB038E0+.
 * file load type table: 183 x u32 at 0x80123564 (main segment data), read by
-  the file loader func_80097164:
+  the file loader res_load:
       0 -> raw PI DMA                (osPiStartDma)
       1 -> func_80002660 -> func_80004AFC  (the game's LZ, "rush LZ" below)
       2 -> func_800026C0 -> inflate_rom 0x80006814 (raw DEFLATE)
@@ -102,7 +102,7 @@ class RushROM:
         return start, end
 
     def load_file(self, i):
-        """Load file i exactly as func_80097164 would (decoded bytes)."""
+        """Load file i exactly as res_load would (decoded bytes)."""
         start, end = self.file_span(i)
         t = self.file_types[i]
         size = self.file_sizes[i]

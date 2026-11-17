@@ -28,11 +28,11 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 TSV = os.path.join(ROOT, 'tools/port/data/mutation/hand_x.tsv')
 COLS = ['name', 'variant', 'src', 'cfunc', 'body_sha256', 'cases', 'sites', 'mutants', 'killed', 'equivalent', 'rate', 'survivors', 'measured']
 # docs/088 sec. 4: shadowed registry port -> running race.c hand port
-SPECS = [('func_8008B3C8', 'race_vec_mag'), ('func_80098A54', 'race_vec_normalize'), ('func_800D2458', 'race_split_time'),
-         ('audio_channel_alloc', 'race_road_length'), ('func_800CF604', 'race_car_tracked'), ('func_800B9F60', 'race_road_next'),
-         ('func_800EC270', 'race_record_init'), ('func_800D2054', 'race_lap_time_record'), ('func_800D4D84', 'race_car_snapshot'),
-         ('func_800F8EC8', 'race_check_checkpoints')]
-DESIGNED = {'audio_channel_alloc': 'game/tests/oracle/test/cases_gate_core12.txt'}   # race_road_length wrap-around lines
+SPECS = [('vec3_length', 'race_vec_mag'), ('vec3_normalize_safe', 'race_vec_normalize'), ('race_split_time', 'race_split_time'),
+         ('race_road_length', 'race_road_length'), ('race_car_tracked', 'race_car_tracked'), ('race_road_next', 'race_road_next'),
+         ('race_record_init', 'race_record_init'), ('race_lap_time_record', 'race_lap_time_record'), ('race_car_snapshot', 'race_car_snapshot'),
+         ('race_check_checkpoints', 'race_check_checkpoints')]
+DESIGNED = {'race_road_length': 'game/tests/oracle/test/cases_gate_core12.txt'}   # race_road_length wrap-around lines
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import layout   # noqa: E402  (docs/133: where a porting-era path of ported/ lives in game/)
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')

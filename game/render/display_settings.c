@@ -48,8 +48,8 @@ void pp_display_settings(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32
         pp_st_s32(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 20 /*.mode*/, mode);
         for (i = 0; i < 4; i++)
             {
-                pp_st_u8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 4 /*.primary*/ + (u32)i * 1u, (u8)(s8)pp_call_i(0x800DDF28u, "i", "func_800DDF28", 1, pp_ai((u32)i)));
-                pp_st_u8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 8 /*.secondary*/ + (u32)i * 1u, (u8)(s8)pp_call_i(0x800DDEA4u, "i", "func_800DDEA4", 1, pp_ai((u32)i)));
+                pp_st_u8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 4 /*.primary*/ + (u32)i * 1u, (u8)(s8)pp_call_i(0x800DDF28u, "i", "in_any_enable_get", 1, pp_ai((u32)i)));
+                pp_st_u8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 8 /*.secondary*/ + (u32)i * 1u, (u8)(s8)pp_call_i(0x800DDEA4u, "i", "in_stick_dpad_get", 1, pp_ai((u32)i)));
                 pp_st_u8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 12 /*.previous*/ + (u32)i * 1u, 0);
             }
         pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)-1), pp_ai(0));

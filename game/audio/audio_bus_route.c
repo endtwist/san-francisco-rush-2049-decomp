@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 static void pp_audio_fade_control(u32 node);
-static u32 pp_func_800956BC(u32 entry);
+static u32 pp_voice_req_find(u32 entry);
 void pp_audio_bus_route(s32 handle, f32 value);
 
 static /* audio_fade_control @ 0x800953CC: mechanically ported by port.py */
@@ -27,23 +27,23 @@ void pp_audio_fade_control(u32 node)
                         next = pp_ld_u32(cur + 4 /*Node.next*/);
                         if (entry == pp_ld_u32(cur + 12 /*Node.entry*/))
                             {
-                                pp_call_v(0x8009211Cu, "ii", "func_8009211C", 2, pp_ai(0x80146160u), pp_ai(cur));
-                                pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai(0x80146138u), pp_ai(cur), pp_ai(pp_ld_u32(0x80146138u + 8 /*List.tail*/)));
+                                pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146160u), pp_ai(cur));
+                                pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146138u), pp_ai(cur), pp_ai(pp_ld_u32(0x80146138u + 8 /*List.tail*/)));
                                 entry = pp_ld_u32(node + 12 /*Node.entry*/);
                             }
                         cur = next;
                     }
                 pp_st_s8(entry + 0 /*Entry.flags*/ + 0 * 1u, 0);
                 pp_st_s32(entry + 8 /*Entry.handle*/, 0);
-                pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai(0x80146138u), pp_ai(node), pp_ai(pp_ld_u32(0x80146138u + 8 /*List.tail*/)));
+                pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146138u), pp_ai(node), pp_ai(pp_ld_u32(0x80146138u + 8 /*List.tail*/)));
             }
         else
-            pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai(0x80146160u), pp_ai(node), pp_ai(pp_ld_u32(0x80146160u + 8 /*List.tail*/)));
+            pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(0x80146160u), pp_ai(node), pp_ai(pp_ld_u32(0x80146160u + 8 /*List.tail*/)));
     }
 }
 
-static /* func_800956BC @ 0x800956BC: mechanically ported by port.py */
-u32 pp_func_800956BC(u32 entry)
+static /* voice_req_find @ 0x800956BC: mechanically ported by port.py */
+u32 pp_voice_req_find(u32 entry)
 {
     {
         u32 p = pp_ld_u32(0x80146160u + 12 /*List.head*/);
@@ -68,12 +68,12 @@ void pp_audio_bus_route(s32 handle, f32 value)
                 offset = (handle & 255) * 24;
                 if (handle == pp_ld_s32(pp_ld_u32(0x80144C48u) + (u32)offset * 1u + 8 * 1u))
                     {
-                        node = pp_func_800956BC((u32)offset * 1u + pp_ld_u32(0x80144C48u));
+                        node = pp_voice_req_find((u32)offset * 1u + pp_ld_u32(0x80144C48u));
                         if (node == 0)
                             {
                                 node = pp_ld_u32(0x80146138u + 12 /*List.head*/);
                                 pp_st_u8(node + 9 /*Node.busy*/, 0);
-                                pp_call_v(0x8009211Cu, "ii", "func_8009211C", 2, pp_ai(0x80146138u), pp_ai(node));
+                                pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146138u), pp_ai(node));
                                 pp_st_u8(node + 8 /*Node.kind*/, 3);
                                 pp_st_f32(node + 16 /*Node.value*/, -2.0f);
                                 pp_st_u32(node + 12 /*Node.entry*/, (u32)offset * 1u + pp_ld_u32(0x80144C48u));

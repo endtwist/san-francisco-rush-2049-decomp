@@ -18,9 +18,9 @@ void pp_attract_mode_handler(s32 row, s32 col, u32 buf)
     s32 w, h;
 
     pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(LOCK), pp_ai(0), pp_ai(1));
-    pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(11));
-    pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(LOCK), pp_ai(0), pp_ai(0));
-    pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai(1));
+    pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
+    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(LOCK), pp_ai(0), pp_ai(0));
+    pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(1));
     r = 0x80153FD8u + (u32)(row * 88) + (u32)(col * 44);
     w = pp_ld_s16(r + 0x1C);
     h = pp_ld_s16(r + 0x1E);

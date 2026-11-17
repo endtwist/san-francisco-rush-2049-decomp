@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 static s32 pp_func_8008B2B4(void);
-static f32 pp_func_8008B2E4(f32 max);
+static f32 pp_rand_float_max(f32 max);
 static void pp_resource_set_frame(s16 index, u16 frame);
 static void pp_vadd(u32 a, u32 b, u32 out);
 void pp_hud_render(void);
@@ -22,8 +22,8 @@ s32 pp_func_8008B2B4(void)
     }
 }
 
-static /* func_8008B2E4 @ 0x8008B2E4: mechanically ported by port.py */
-f32 pp_func_8008B2E4(f32 max)
+static /* rand_float_max @ 0x8008B2E4: mechanically ported by port.py */
+f32 pp_rand_float_max(f32 max)
 {
     {
         f32 rannum;
@@ -77,11 +77,11 @@ void pp_hud_render(void)
                         aspeed = pp_f2i_s16(fabsf((f32)speed));
                         if (pp_ld_s8(player + 861 /*Player.view*/) < 2)
                             {
-                                pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai((u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/)), pp_ai(1), pp_ai((u32)(1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31))));
+                                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/)), pp_ai(1), pp_ai((u32)(1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31))));
                             }
                         else
                             {
-                                pp_call_v(0x8008B0D8u, "iii", "model_transform_setup", 3, pp_ai((u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/)), pp_ai(0), pp_ai((u32)(1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31))));
+                                pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/)), pp_ai(0), pp_ai((u32)(1 << (pp_ld_s8(player + 860 /*Player.slot*/) & 31))));
                             }
                         if (pp_ld_u16(0x8014A250u + (u32)car * 2056u + 1564 /*Car.exhaust*/ + (u32)type * 2u) != 2 || aspeed < 10)
                             {
@@ -105,7 +105,7 @@ void pp_hud_render(void)
                         pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(player + 20 /*Player.direction*/ + 0 * 4u));
                         pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(player + 20 /*Player.direction*/ + 1 * 4u));
                         pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(player + 20 /*Player.direction*/ + 2 * 4u));
-                        pp_call_f(0x8008E0B8u, "i", "func_8008E0B8", 1, pp_ai(_fp + 12));
+                        pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(_fp + 12));
                         pp_call_v(0x8008B4C4u, "ii", "vector_normalize_length", 2, pp_ai(_fp + 12), pp_ai(_fp + 52));
                         pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(_fp + 52), pp_ai(puff + 4 /*Puff.matrix*/));
                         if (aspeed < 90)
@@ -207,8 +207,8 @@ void pp_hud_render(void)
                             if (pp_ld_f32(puff + 60 /*Puff.life*/) <= 0.0f)
                                 {
 kill:
-                                    pp_call_v(0x80090088u, "iii", "entity_spawn_callback", 3, pp_ai((u32)pp_ld_s16(puff + 52 /*Puff.id*/ + 0 /*Id.part*/ + 2 /*.index*/)), pp_ai(0), pp_ai(0));
-                                    pp_call_v(0x800AFA84u, "ii", "func_800AFA84", 2, pp_ai(0x8013F1E0u), pp_ai(puff));
+                                    pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)pp_ld_s16(puff + 52 /*Puff.id*/ + 0 /*Id.part*/ + 2 /*.index*/)), pp_ai(0), pp_ai(0));
+                                    pp_call_v(0x800AFA84u, "ii", "pool_node_remove", 2, pp_ai(0x8013F1E0u), pp_ai(puff));
                                     continue;
                                 }
                             pp_ld_f32(0x8002EB94u);
@@ -221,9 +221,9 @@ kill:
                                 }
                             if (type == 4)
                                 {
-                                    ({ u32 _t15 = puff + 40 /*Puff.position*/ + 0 * 4u; pp_st_f32(_t15, pp_ld_f32(_t15) + (pp_func_8008B2E4(0.3f) - 0.15f)); });
-                                    ({ u32 _t16 = puff + 40 /*Puff.position*/ + 1 * 4u; pp_st_f32(_t16, pp_ld_f32(_t16) + pp_func_8008B2E4(0.25f)); });
-                                    ({ u32 _t17 = puff + 40 /*Puff.position*/ + 2 * 4u; pp_st_f32(_t17, pp_ld_f32(_t17) + (pp_func_8008B2E4(0.15f) - 0.075f)); });
+                                    ({ u32 _t15 = puff + 40 /*Puff.position*/ + 0 * 4u; pp_st_f32(_t15, pp_ld_f32(_t15) + (pp_rand_float_max(0.3f) - 0.15f)); });
+                                    ({ u32 _t16 = puff + 40 /*Puff.position*/ + 1 * 4u; pp_st_f32(_t16, pp_ld_f32(_t16) + pp_rand_float_max(0.25f)); });
+                                    ({ u32 _t17 = puff + 40 /*Puff.position*/ + 2 * 4u; pp_st_f32(_t17, pp_ld_f32(_t17) + (pp_rand_float_max(0.15f) - 0.075f)); });
                                     ({ u32 _t18 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 12 /*Resource.scale*/; pp_st_f32(_t18, pp_ld_f32(_t18) + 0.05f); });
                                 }
                             pp_st_f32(puff + 64 /*Puff.timer*/, pp_ld_f32(puff + 64 /*Puff.timer*/) - pp_ld_f32(0x8002EB94u));

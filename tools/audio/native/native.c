@@ -8,8 +8,8 @@
  *   - AI "buffer done" interrupts at the DAC rate (22047 Hz / 192 frames per buffer, i.e.
  *     1.914 per 60 Hz frame; fractional carry) -> gc_audio_ai_step (AI thread body);
  *   - the scheduler's retrace message -> the sound-command thread (gc_sound_cmd_drain: per-frame
- *     sound update func_80098FB8 + queued commands) and gc_audio_post_retrace +
- *     gc_audio_thread_step (audio thread body -> *0x8011EAA8 = func_80013DEC: sequencer,
+ *     sound update sound_frame_update + queued commands) and gc_audio_post_retrace +
+ *     gc_audio_thread_step (audio thread body -> *0x8011EAA8 = snd_audio_frame: sequencer,
  *     voices, SFD build, task post);
  *   - the DMA-list thread for the PI requests the callback queued -> gc_dma_thread_step;
  *   - the RSP stage of every audio task posted -> gc_audio_sched_audio_tasks (mixer).

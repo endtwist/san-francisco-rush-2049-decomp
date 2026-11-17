@@ -16,7 +16,7 @@ s8 pp_input_new_data_wrapper(u32 arg0, s32 arg1)
         if (arg1 != pp_ld_s8(arg0 + 26 * 1u))
             {
                 pp_st_s8(arg0 + 26 * 1u, (s8)arg1);
-                pp_call_v(0x80094EC8u, "i", "Input_ApplyPadConfig", 1, pp_ai(arg0));
+                pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(arg0));
             }
         return pp_ld_s8(arg0 + 26 * 1u);
     }

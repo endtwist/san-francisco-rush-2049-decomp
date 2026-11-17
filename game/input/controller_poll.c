@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 void pp_controller_poll(void);
-static f32 pp_func_800C9590(f32 range, f32 calib, s32 raw);
+static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);
 
 /* controller_poll @ 0x800C95DC: mechanically ported by port.py */
 void pp_controller_poll(void)
@@ -42,14 +42,14 @@ void pp_controller_poll(void)
                         pp_st_s32(0x80156978u + (u32)i * 4u, 0);
                         pp_st_s32(0x80156998u + (u32)i * 4u, 0);
                     }
-                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(0));
+                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(0));
                 return;
             }
         repeat = pp_ld_f32(0x80123F94u);
         for (i = 0; i < 4; i++)
             {
-                x = pp_func_800C9590(1.0f, (f32)pp_ld_s8(0x80149AF8u + (u32)i * 2u + 0 * 1u), pp_ld_s8(0x80149B50u + (u32)i * 2u + 0 * 1u));
-                pp_st_f32(0x80156958u + (u32)i * 8u + 4 /*.unk4*/, pp_func_800C9590(1.0f, (f32)pp_ld_s8(0x80149AF8u + (u32)i * 2u + 1 * 1u), pp_ld_s8(0x80149B50u + (u32)i * 2u + 1 * 1u)));
+                x = pp_pad_stick_scale(1.0f, (f32)pp_ld_s8(0x80149AF8u + (u32)i * 2u + 0 * 1u), pp_ld_s8(0x80149B50u + (u32)i * 2u + 0 * 1u));
+                pp_st_f32(0x80156958u + (u32)i * 8u + 4 /*.unk4*/, pp_pad_stick_scale(1.0f, (f32)pp_ld_s8(0x80149AF8u + (u32)i * 2u + 1 * 1u), pp_ld_s8(0x80149B50u + (u32)i * 2u + 1 * 1u)));
                 pp_st_f32(0x80156958u + (u32)i * 8u + 0 /*.unk0*/, x);
                 pp_st_s32(0x80156978u + (u32)i * 4u, pp_ld_s32(0x80149B30u + (u32)i * 4u));
                 held = pp_ld_s32(0x80156978u + (u32)i * 4u);
@@ -90,7 +90,7 @@ void pp_controller_poll(void)
                         pp_st_s32(0x80149784u, pp_ld_s32(0x80149784u) | pp_ld_s32(0x80143A00u + (u32)i * 4u));
                     }
             }
-        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(0));
     }
 }
 
@@ -102,8 +102,8 @@ PPRet pp_thunk_controller_poll(const PPArg *a)
 }
 const PPPortInfo pp_info_controller_poll = { "controller_poll", 0x800C95DCu, "", 'v', 32, pp_thunk_controller_poll, 'g' };
 
-static /* func_800C9590 @ 0x800C9590: mechanically ported by port.py */
-f32 pp_func_800C9590(f32 range, f32 calib, s32 raw)
+static /* pad_stick_scale @ 0x800C9590: mechanically ported by port.py */
+f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
 {
     {
         f32 v;

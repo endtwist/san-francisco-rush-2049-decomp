@@ -17,7 +17,7 @@ void pp_ambient_sounds_clear(void)
         s32 temp_a0;
         if (pp_ld_s32(0x80114624u) != 0)
             {
-                pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)pp_ld_s32(0x80114624u)));
+                pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)pp_ld_s32(0x80114624u)));
                 pp_st_s32(0x80114624u, 0);
             }
         do
@@ -28,7 +28,7 @@ void pp_ambient_sounds_clear(void)
                         temp_a0 = pp_ld_s32(var_s0);
                         if (temp_a0 != 0)
                             {
-                                pp_call_v(0x8008D0C0u, "i", "func_8008D0C0", 1, pp_ai((u32)temp_a0));
+                                pp_call_v(0x8008D0C0u, "i", "poly_record_free", 1, pp_ai((u32)temp_a0));
                                 pp_st_s32(var_s0, 0);
                             }
                         var_s0 += 1 * 4u;

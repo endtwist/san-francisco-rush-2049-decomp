@@ -15,7 +15,7 @@ s32 pp_func_8001D764(u32 state, u32 position, u32 velocity, u32 forward, u32 up,
     {
         if (pp_ld_u8(0x8002C630u))
             {
-                pp_call_v(0x80014594u, "", "func_80014594", 0);
+                pp_call_v(0x80014594u, "", "hwDisableIrq", 0);
                 if (pp_st_u32(state + 0 /*SpatialState.next*/, pp_ld_u32(0x8004FD54u)) != 0)
                     pp_st_u32(pp_ld_u32(0x8004FD54u) + 4 /*SpatialState.previous*/, state);
                 pp_st_u32(state + 4 /*SpatialState.previous*/, 0);
@@ -32,7 +32,7 @@ s32 pp_func_8001D764(u32 state, u32 position, u32 velocity, u32 forward, u32 up,
                 pp_call_v(0x8001D5C0u, "i", "func_8001D5C0", 1, pp_ai(state));
                 pp_st_u32(state + 8 /*SpatialState.flags08*/, flags);
                 pp_st_f32(state + 132 /*SpatialState.gain84*/, (f32)level / 127.0f);
-                pp_call_v(0x800145DCu, "", "func_800145DC", 0);
+                pp_call_v(0x800145DCu, "", "hwEnableIrq", 0);
                 return 1;
             }
         return 0;

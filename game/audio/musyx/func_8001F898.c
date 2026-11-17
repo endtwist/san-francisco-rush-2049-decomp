@@ -7,14 +7,14 @@
  */
 #include "pp_rt.h"
 
-static void pp_func_8001EB10(u32 state);
+static void pp_vidRemoveVoiceReferences(u32 state);
 s32 pp_func_8001F898(u8 channel);
 
-static /* func_8001EB10 @ 0x8001EB10: mechanically ported by port.py */
-void pp_func_8001EB10(u32 state)
+static /* vidRemoveVoiceReferences @ 0x8001EB10: mechanically ported by port.py */
+void pp_vidRemoveVoiceReferences(u32 state)
 {
     {
-        pp_call_v(0x80021844u, "i", "func_80021844", 1, pp_ai(state));
+        pp_call_v(0x80021844u, "i", "voiceResetLastStarted", 1, pp_ai(state));
         if (pp_ld_u32(state + 96 /*VoiceState.identifier60*/) != 4294967295u)
             {
                 if (pp_ld_u32(state + 20 /*VoiceState.parent_identifier*/) != 4294967295u)
@@ -62,18 +62,18 @@ s32 pp_func_8001F898(u8 channel)
     {
         s32 index;
         u32 state;
-        index = (s32)pp_call_i(0x8001F13Cu, "iiii", "func_8001F13C", 4, pp_ai(channel), pp_ai(255), pp_ai(65535), pp_ai(1));
+        index = (s32)pp_call_i(0x8001F13Cu, "iiii", "voiceAllocate", 4, pp_ai(channel), pp_ai(255), pp_ai(65535), pp_ai(1));
         if (index != -1)
             {
                 state = 0x8004BEB8u + (u32)index * 416u;
                 pp_st_u8(state + 189 /*VoiceState.activeBD*/, 1);
                 pp_st_u8(state + 76 /*VoiceState.external4C*/, 1);
-                pp_func_8001EB10(state);
+                pp_vidRemoveVoiceReferences(state);
                 pp_st_u32(state + 96 /*VoiceState.identifier60*/, (u32)index | 4294967040u);
-                if ((u8)pp_call_i(0x8001467Cu, "i", "func_8001467C", 1, pp_ai((u32)index)))
-                    pp_call_v(0x80014AF0u, "i", "func_80014AF0", 1, pp_ai((u32)index));
+                if ((u8)pp_call_i(0x8001467Cu, "i", "hwIsActive", 1, pp_ai((u32)index)))
+                    pp_call_v(0x80014AF0u, "i", "hwBreak", 1, pp_ai((u32)index));
                 pp_st_u32(state + 0 /*VoiceState.command00*/, 0);
-                pp_call_v(0x8001EF8Cu, "ii", "func_8001EF8C", 2, pp_ai(state), pp_ai(channel));
+                pp_call_v(0x8001EF8Cu, "ii", "voiceSetPriority", 2, pp_ai(state), pp_ai(channel));
             }
         return index;
     }

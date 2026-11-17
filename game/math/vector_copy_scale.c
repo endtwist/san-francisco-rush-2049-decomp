@@ -14,7 +14,7 @@ void pp_vector_copy_scale(u32 arg0, u32 arg1)
 {
     {
         f32 temp_f0;
-        temp_f0 = pp_call_f(0x8008B424u, "i", "func_8008B424", 1, pp_ai(arg0));
+        temp_f0 = pp_call_f(0x8008B424u, "i", "vec3_inv_len", 1, pp_ai(arg0));
         pp_st_f32(arg1 + 0 * 1u, pp_ld_f32(arg0 + 0 * 1u) * temp_f0);
         pp_st_f32(arg1 + 4 * 1u, pp_ld_f32(arg0 + 4 * 1u) * temp_f0);
         pp_st_f32(arg1 + 8 * 1u, pp_ld_f32(arg0 + 8 * 1u) * temp_f0);

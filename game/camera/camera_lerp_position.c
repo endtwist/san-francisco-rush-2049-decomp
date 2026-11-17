@@ -29,7 +29,7 @@ void pp_camera_lerp_position(s32 arg0)
         s16 i;
         pp_pool_init(0x80143FC8u, 0x8014D280u, 130, 112);
         pp_st_s8(0x80150DD0u, pp_ld_s8(0x80114650u));
-        pp_call_v(0x800BB7F4u, "", "func_800BB7F4", 0);
+        pp_call_v(0x800BB7F4u, "", "camera_list_clear", 0);
         pp_st_s32(0x80150B64u, 0);
         for (i = 0; i < 8; i++)
             {
@@ -48,7 +48,7 @@ void pp_camera_lerp_position(s32 arg0)
             {
                 if (pp_ld_s8(0x80150DD0u) == 0)
                     {
-                        pp_st_u32(0x80151A70u, pp_call_i(0x80097470u, "ii", "audio_dma_sync", 2, pp_ai(0), pp_ai(120)));
+                        pp_st_u32(0x80151A70u, pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(0), pp_ai(120)));
                     }
                 pp_st_u8(0x80150E28u + 5 * 1u, 16);
                 pp_call_v(0x803914A8u, "", "func_803914A8", 0);

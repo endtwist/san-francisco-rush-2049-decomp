@@ -1,0 +1,97 @@
+/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
+ *   function : car_light_tex_select
+ *   ROM addr : 0x8008BEA4   size: 464 bytes   image: game (0x80086A50)
+ *   subsystem: unknown
+ *   source   : SFRush2049-decomp/src/blob/func_8008BEA4.c (byte-matched; lock src/blob/func_8008BEA4.c)
+ *   generator: port.py 1.4 (26da2ad89b)
+ * Hand fixes go in game/render/car_light_tex_select.c (see docs/058). */
+#include "pp_rt.h"
+
+void pp_car_light_tex_select(u32 in, s16 flag);
+
+/* car_light_tex_select @ 0x8008BEA4: mechanically ported by port.py */
+void pp_car_light_tex_select(u32 in, s16 flag)
+{
+    {
+        s32 i;
+        u32 o;
+        s32 ok;
+        i = pp_ld_s16(in + 8 /*.idx*/);
+        ok = (pp_ld_u32(0x80152900u + (u32)i * 952u + 0 /*.flags*/) & 4096) != 0 && (pp_ld_u32(0x80152900u + (u32)i * 952u + 0 /*.flags*/) & 16) == 0;
+        o = pp_ld_u32(0x8013FEF4u + (u32)i * 24u + 0 /*.o*/);
+        if (flag == 0 || !ok)
+            {
+                if (pp_ld_s8(0x8014978Cu) == 3 || pp_ld_s8(0x8014978Cu) == 5)
+                    {
+                        do
+                            {
+                                pp_st_u16(o + 320 /*.v*/ + 0 * 2u, pp_ld_u16(0x8011B58Cu + 0 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 1 * 2u, pp_ld_u16(0x8011B58Cu + 1 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 2 * 2u, pp_ld_u16(0x8011B58Cu + 2 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 3 * 2u, pp_ld_u16(0x8011B58Cu + 3 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 4 * 2u, pp_ld_u16(0x8011B58Cu + 4 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 5 * 2u, pp_ld_u16(0x8011B58Cu + 5 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 6 * 2u, pp_ld_u16(0x8011B58Cu + 6 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 7 * 2u, pp_ld_u16(0x8011B58Cu + 7 * 2u));
+                            }
+                        while (0);
+                    }
+                else
+                    {
+                        do
+                            {
+                                pp_st_u16(o + 320 /*.v*/ + 0 * 2u, pp_ld_u16(0x8011B57Cu + 0 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 1 * 2u, pp_ld_u16(0x8011B57Cu + 1 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 2 * 2u, pp_ld_u16(0x8011B57Cu + 2 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 3 * 2u, pp_ld_u16(0x8011B57Cu + 3 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 4 * 2u, pp_ld_u16(0x8011B57Cu + 4 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 5 * 2u, pp_ld_u16(0x8011B57Cu + 5 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 6 * 2u, pp_ld_u16(0x8011B57Cu + 6 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 7 * 2u, pp_ld_u16(0x8011B57Cu + 7 * 2u));
+                            }
+                        while (0);
+                    }
+            }
+        else
+            {
+                if (pp_ld_s8(0x8014978Cu) == 3 || pp_ld_s8(0x8014978Cu) == 5)
+                    {
+                        do
+                            {
+                                pp_st_u16(o + 320 /*.v*/ + 0 * 2u, pp_ld_u16(0x8011B59Cu + 0 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 1 * 2u, pp_ld_u16(0x8011B59Cu + 1 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 2 * 2u, pp_ld_u16(0x8011B59Cu + 2 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 3 * 2u, pp_ld_u16(0x8011B59Cu + 3 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 4 * 2u, pp_ld_u16(0x8011B59Cu + 4 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 5 * 2u, pp_ld_u16(0x8011B59Cu + 5 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 6 * 2u, pp_ld_u16(0x8011B59Cu + 6 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 7 * 2u, pp_ld_u16(0x8011B59Cu + 7 * 2u));
+                            }
+                        while (0);
+                    }
+                else
+                    {
+                        do
+                            {
+                                pp_st_u16(o + 320 /*.v*/ + 0 * 2u, pp_ld_u16(0x8011B58Cu + 0 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 1 * 2u, pp_ld_u16(0x8011B58Cu + 1 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 2 * 2u, pp_ld_u16(0x8011B58Cu + 2 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 3 * 2u, pp_ld_u16(0x8011B58Cu + 3 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 4 * 2u, pp_ld_u16(0x8011B58Cu + 4 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 5 * 2u, pp_ld_u16(0x8011B58Cu + 5 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 6 * 2u, pp_ld_u16(0x8011B58Cu + 6 * 2u));
+                                pp_st_u16(o + 320 /*.v*/ + 7 * 2u, pp_ld_u16(0x8011B58Cu + 7 * 2u));
+                            }
+                        while (0);
+                    }
+            }
+    }
+}
+
+PPRet pp_thunk_car_light_tex_select(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_car_light_tex_select(a[0].v.i, (s16)a[1].v.i);
+    return r;
+}
+const PPPortInfo pp_info_car_light_tex_select = { "car_light_tex_select", 0x8008BEA4u, "ii", 'v', 32, pp_thunk_car_light_tex_select, 'g' };

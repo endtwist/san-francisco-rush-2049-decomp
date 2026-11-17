@@ -19,7 +19,7 @@ void pp_players_race_update(void)
             {
                 if (pp_ld_s16(r + 1992 * 1u) != 0 && (s8)pp_ld_u8(0x80152818u + (u32)i * 952u + 236 /*.pad0EC*/ + 621 * 1u) < 2)
                     {
-                        pp_call_v(0x800D4DFCu, "i", "func_800D4DFC", 1, pp_ai(r));
+                        pp_call_v(0x800D4DFCu, "i", "car_reckon_snapshot", 1, pp_ai(r));
                     }
             }
     }

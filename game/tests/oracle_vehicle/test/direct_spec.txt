@@ -8,12 +8,12 @@
 # NAME MODE(direct|diros) ARG...
 assign_drones diros
 world_collision_response diros
-physics_sym diros
+video_options_screen diros
 countdown_handler diros
 finish_state_alt diros
 camera_position_update diros
 camera_transform diros
 ghost_race_setup diros
-# func_800D8078(s8 car): func_800D91A0 passes the player index (sra 24 of a byte)
-func_800D8078 diros 0
-func_800D8078 diros 1
+# ctrl_map_entry_valid(s8 car): func_800D91A0 passes the player index (sra 24 of a byte)
+ctrl_map_entry_valid diros 0
+ctrl_map_entry_valid diros 1
