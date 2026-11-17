@@ -688,6 +688,7 @@
 0x800ADD58	world_raycast	i	iiifii	world_raycast	u32	6	world_raycast	1	1
 0x800AEB54	rom_race_frame_human_visibility	v		race_frame_human_visibility	void	0	race_frame_human_visibility	2	0
 0x800AED20	voice_entity_alloc	i		voice_entity_alloc	u32	0	voice_entity_alloc	1	0
+0x800AED64	voice_play_3d	i	iiffffiiii	voice_play_3d	s32	10	voice_play_3d	7	3
 0x800AF06C	blast_effect_spawn	v	iifi	blast_effect_spawn	void	4	blast_effect_spawn	3	0
 0x800AF51C	car_effect_pools_init	v		car_effect_pools_init	void	0	car_effect_pools_init	1	0
 0x800AF5E0	scene_node_create_owned	i	iiiiiii	scene_node_create_owned	s32	7	scene_node_create_owned	19	0

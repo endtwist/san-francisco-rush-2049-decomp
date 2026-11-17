@@ -718,6 +718,7 @@
 #define world_raycast(a0, a1, a2, a3, a4, a5) pp_call_i(0x800ADD58u, "iiifii", "world_raycast", 6, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_af(a3), pp_ai(a4), pp_ai(a5)) /* 0x800ADD58 u32(u32, u32, u32, f32, u32, u32) */
 #define rom_race_frame_human_visibility() pp_call_v(0x800AEB54u, "", "race_frame_human_visibility", 0) /* 0x800AEB54 void() */
 #define voice_entity_alloc() pp_call_i(0x800AED20u, "", "voice_entity_alloc", 0) /* 0x800AED20 u32() */
+#define voice_play_3d(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9) ((s32)pp_call_i(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(a0), pp_ai(a1), pp_af(a2), pp_af(a3), pp_af(a4), pp_af(a5), pp_ai(a6), pp_ai(a7), pp_ai(a8), pp_ai(a9))) /* 0x800AED64 s32(u32, u32, f32, f32, f32, f32, s32, s32, u32, u32) */
 #define blast_effect_spawn(a0, a1, a2, a3) pp_call_v(0x800AF06Cu, "iifi", "blast_effect_spawn", 4, pp_ai(a0), pp_ai(a1), pp_af(a2), pp_ai(a3)) /* 0x800AF06C void(u32, u32, f32, u32) */
 #define car_effect_pools_init() pp_call_v(0x800AF51Cu, "", "car_effect_pools_init", 0) /* 0x800AF51C void() */
 #define scene_node_create_owned(a0, a1, a2, a3, a4, a5, a6) ((s32)pp_call_i(0x800AF5E0u, "iiiiiii", "scene_node_create_owned", 7, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6))) /* 0x800AF5E0 s32(u32, s32, s32, u32, s32, s32, s32) */

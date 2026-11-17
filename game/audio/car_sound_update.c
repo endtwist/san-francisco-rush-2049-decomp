@@ -102,7 +102,7 @@ void pp_car_sound_update(u32 model)
                             }
                         else
                             {
-                                pp_st_s32(entry + 0 /*LayerState.handle*/, (s32)pp_call_i(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(model + 556 * 1u), pp_ai((u32)(s32)0x801141B0u), pp_af(4.0e2f), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai(36), pp_ai((u32)slot), pp_ai(0), pp_ai(130)));
+                                pp_st_s32(entry + 0 /*LayerState.handle*/, voice_play_3d(model + 556 * 1u, (s32)0x801141B0u, 4.0e2f, 0.0f, 1.0f, 0.0f, 36, slot, 0, 130));
                             }
                     }
                 if (pp_ld_s32(entry + 0 /*LayerState.handle*/) != -1)

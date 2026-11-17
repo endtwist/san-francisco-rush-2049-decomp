@@ -16,7 +16,6 @@
 #include <string.h>
 #include "rom_calls.h"
 
-static f32 bits_f32(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 
 #define G_MODE       0x8014A110u
 #define G_NHUMANS    0x8014A108u   /* s16 local players */
@@ -103,10 +102,10 @@ void race_frame_update(void)
             } else {
                 s32 sl = pp_ld_s16(car + 0x7C6);
                 if (pp_ld_s8(G_SFX_ON) != 0)
-                    /* args 2..6 are f32 (o32: after the int first argument they travel in
-                     * a1..a3 / the stack as raw words); the ROM loads a1 with the word
-                     * 0x801141B0, passed through unchanged as its f32 bit pattern */
-                    pp_call_v(0x800AED64u, "ifffffiiii", "voice_play_3d", 10, pp_ai(car + 0x22C), pp_af(bits_f32(0x801141B0u)),
+                    /* a1 is an int the ROM never reads (it stores it to its frame and does not load it back;
+                     * the ROM caller loads it with the word 0x801141B0); args 3..6 are f32 (o32: after the
+                     * int first arguments they travel in a2, a3 and the stack as raw words) */
+                    pp_call_v(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(car + 0x22C), pp_ai(0x801141B0u),
                               pp_af(400.0f), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai(0x2D), pp_ai((u32)sl),
                               pp_ai(0), pp_ai(0x80));
                 m2 = pp_ld_s32(G_MODE);

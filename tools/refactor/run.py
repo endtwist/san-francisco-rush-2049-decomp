@@ -63,6 +63,8 @@ def main():
     ap.add_argument('--out', default=None)
     ap.add_argument('--chunk', type=int, default=8)
     ap.add_argument('--callwrap', default=None, help='call-wrapper table (tools/refactor/data/call_wrappers.tsv) for the callwrap pass')
+    ap.add_argument('--callwrap-loose-kind', action='store_true', help='callwrap: also rewrite a discarded pp_call_v / pp_call_i call whose address '
+                    'has the wrapper of the other kind (the object code differs: another pp_call_* function; not a G-obj step)')
     ap.add_argument('--callscan', default=None, help='callscan pass: write the merged scan rows (sites and name clashes) to this file')
     ap.add_argument('--callnames', default=None, help='callscan pass: file of identifiers a wrapper name could clash with')
     ap.add_argument('--gate', default=None, help='pristine copy of the tree: keep only object-identical rewrites')
@@ -94,6 +96,8 @@ def main():
         base.insert(5, '--callwrap=' + os.path.abspath(a.callwrap))
     if a.callnames:
         base.insert(5, '--callnames=' + os.path.abspath(a.callnames))
+    if a.callwrap_loose_kind:
+        base.insert(5, '--callwrap-loose-kind')
     chunks = [files[i:i + a.chunk] for i in range(0, len(files), a.chunk)]
     tmpd = os.path.join(out, 'chunks')
     os.makedirs(tmpd, exist_ok=True)

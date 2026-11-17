@@ -66,8 +66,7 @@ void pp_anim_object_sound_update(u32 obj)
     } else {
         f32 f0 = pp_ld_f32(v1 + 0x2C);
         u32 t0 = pp_ld_u32(v1 + 0x28);
-        v0 = pp_call_i(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(obj + 0x38), pp_ai(0x801141B0u),
-                       pp_af(f0), pp_af(f20), pp_af(f22), pp_af(f20), pp_ai((u32)a2), pp_ai(0), pp_ai(t0), pp_ai(0x80));
+        v0 = voice_play_3d(obj + 0x38, 0x801141B0u, f0, f20, f22, f20, a2, 0, t0, 0x80);
         v1 = 0x80117530u + (u32)(s32)pp_ld_s16(obj + 0x10) * 48u;
     }
     pp_st_u32(obj + 0x60, v0);

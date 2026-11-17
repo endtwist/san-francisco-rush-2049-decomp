@@ -1617,7 +1617,9 @@ struct CallPass : RecursiveASTVisitor<CallPass> {
         char a[32];
         if (S.have_addr) snprintf(a, sizeof a, "0x%08llX", S.addr);
         else snprintf(a, sizeof a, "?");
-        kept.push_back(std::string("callwrap kept ") + a + " " + (W ? W->name : S.label) + ": " + why);
+        PresumedLoc PLk = X.SM.getPresumedLoc(X.SM.getExpansionLoc(CE->getBeginLoc()));
+        kept.push_back(std::string("callwrap kept ") + a + " " + (W ? W->name : S.label) + ": " + why + " @" +
+                       std::to_string(PLk.isValid() ? PLk.getLine() : 0));
         return true;
     }
 

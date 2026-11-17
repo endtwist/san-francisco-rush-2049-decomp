@@ -131,7 +131,7 @@ void pp_car_engine_sound_update(u32 m)
                                         {
                                             if (pp_f2i_s32(rand_float_max(5.0f)) == 0)
                                                 {
-                                                    pp_st_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/, (s32)pp_call_i(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(ref), pp_ai((u32)(s32)ref), pp_af(4.0e2f), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai((u32)pp_f2i_s32(rand_float_max(3.0f) + 98.0f)), pp_ai((u32)slot), pp_ai(0), pp_ai(128)));
+                                                    pp_st_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/, voice_play_3d(ref, (s32)ref, 4.0e2f, 0.0f, 1.0f, 0.0f, pp_f2i_s32(rand_float_max(3.0f) + 98.0f), slot, 0, 128));
                                                     voice_position_set(pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/), (s32)pos, (s32)ref, 0.8f, -2.0f);
                                                 }
                                         }

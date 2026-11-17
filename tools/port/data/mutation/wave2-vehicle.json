@@ -123,7 +123,7 @@
 "sites_executed": 216,
 "sites_total": 239,
 "src": "game/audio/car_engine_sound_update.c",
-"src_sha": "94f5c74a1129d9ce1613d882db0aa52428e10571eb7ce5db64d0c6aadc23a1f1"
+"src_sha": "595a3306b966578d5c218c6bc65cef57f1f0d124c71501d4f4608c9f774664a2"
 },
 "car_exhaust_flames_update": {
 "code_lines": 167,
@@ -228,7 +228,7 @@
 "sites_executed": 119,
 "sites_total": 135,
 "src": "game/audio/car_sound_update.c",
-"src_sha": "34da4fbd0280d52613d62a5c3e94cba7aeb82a9b5155900cdc637c87c82c5bec"
+"src_sha": "eabf8dc635897a326f0cd4712f2a58fa2c7f5dbd298e0b1853d35bd3d62e1a96"
 },
 "circuit_code_apply": {
 "code_lines": 82,

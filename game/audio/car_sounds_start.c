@@ -43,7 +43,7 @@ void pp_car_sounds_start(u32 vehicle)
                         if (pp_ld_s8(vehicle + 1996 /*Vehicle2056.mode*/) == 2)
                             pp_st_s32(pair + 0 /*State20.handle*/, snd_start_cmd(object, player, 0, 0, 0.0f, 0.0f, 0.0f));
                         else
-                            pp_st_s32(pair + 0 /*State20.handle*/, (s32)pp_call_i(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(0x801141B0u), pp_ai(0x801141B0u), pp_af(4.0e2f), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai((u32)object), pp_ai((u32)player), pp_ai(0), pp_ai(128)));
+                            pp_st_s32(pair + 0 /*State20.handle*/, voice_play_3d(0x801141B0u, 0x801141B0u, 4.0e2f, 0.0f, 1.0f, 0.0f, object, player, 0, 128));
                     }
             }
         snd_layer_state_init(state + 64 /*Player84.extra*/);

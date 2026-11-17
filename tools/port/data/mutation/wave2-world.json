@@ -60,7 +60,7 @@
 "sites_executed": 49,
 "sites_total": 49,
 "src": "game/objects/anim_object_sound_update.c",
-"src_sha": "63b18d65c219baed9446bdfba7800f0771063f936986670add0f293e9181336e"
+"src_sha": "f599e0a99b1dc4f0ca38f4fd3671e79fad6acd7b0387f722f9afce96f261b7b7"
 },
 "anim_state_update": {
 "code_lines": 120,
@@ -180,7 +180,7 @@
 "sites_executed": 65,
 "sites_total": 65,
 "src": "game/audio/car_sounds_start.c",
-"src_sha": "edf2748698349493dbf9b0be458ba00aedadb5bbd2d78d9636ecaca6d5c84d18"
+"src_sha": "b31770807890cbba8e58ddbab2eae2c20b8e6717e00c67bed15c9da1033559cc"
 },
 "car_visuals_update": {
 "code_lines": 136,

@@ -871,7 +871,7 @@ addr	name	sig	ret	origin	tier
 0x800ADCE0	trk_polylist_decode	iiii	v	g	registry
 0x800ADD58	world_raycast	iiifii	i	g	registry
 0x800AED20	voice_entity_alloc		i	g	registry
-0x800AED64	voice_play_3d	ifffffiiii	i	g	registry
+0x800AED64	voice_play_3d	iiffffiiii	i	g	registry
 0x800AEFE0	voice_play_3d_checked	iiffffiiii	i	g	registry
 0x800AF06C	blast_effect_spawn	iifi	v	o	registry
 0x800AF51C	car_effect_pools_init		v	g	registry

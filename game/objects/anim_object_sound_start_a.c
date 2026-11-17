@@ -29,7 +29,7 @@ s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28)
             {
                 return -1;
             }
-        return (s32)pp_call_i(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(cam + 56 /*Camera.pos*/), pp_ai((u32)(s32)0x801141B0u), pp_af(f2C), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai((u32)id), pp_ai(0), pp_ai((u32)s28), pp_ai(128));
+        return voice_play_3d(cam + 56 /*Camera.pos*/, (s32)0x801141B0u, f2C, 0.0f, 1.0f, 0.0f, id, 0, s28, 128);
     }
 }
 

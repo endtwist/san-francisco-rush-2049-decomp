@@ -9,8 +9,8 @@ the commit before it, so the code stays identical in behaviour to the ROM-verifi
 - Phase 0 (tools and gates) is done.
 - Phase 1 (layout, syntax, comment paths, names, headers) is done.
 - The wrong-name pass is done.
-- Typed call wrappers: checkpoint 1 (the generator, the rewriter pass, regcheck and the mutation tools, applied to
-  `game/race/`) is done; checkpoint 2 (all of `game/`) waits for the owner's go.
+- Typed call wrappers are done (`game/` in two steps: the object-identical rewrite, then the `voice_play_3d`
+  signature fix).
 - Next: phase 2.
 
 The progress report (`tools/refactor/progress.py`) on the production files of `game/`, November 2026:
@@ -241,7 +241,7 @@ Loose ends that are still open:
   already correct in the registry.
 - The battle overlay's 35 call wrappers `ext_<ROM address>` in `game/battle/src/bx_ext.h`.
 
-## Typed call wrappers (checkpoint 1 done: `game/race/`)
+## Typed call wrappers (done)
 
 Registry calls are the noisiest code left (6,907 sites). Each one spelled the ROM address, an argument format
 string, a debug label, the argument count and a wrapped argument list:
@@ -291,13 +291,29 @@ headers), not guessed. The Windows (mingw) headers are not on this machine, so n
 in the set.
 
 **What is not wrapped** (the call stays `pp_call_*`; `tools/refactor/data/call_wrappers_kept.tsv` lists every
-address with the reason): vararg functions (`tools/port/data/varargs.txt`), overlay addresses (the resident image
-decides what runs, and callers pass the full register state), functions with an implicit register interface (the
-IPA maps: `tools/port/data/argmaps.txt` and every `ipa_maps*.txt`), a name that belongs to two addresses or is not
-a C identifier, and call sites that disagree with the dominant form of their address on kind, signature, argument
-count or debug label (the dominant form gets the wrapper; the rest stay and show in the rewriter report). A call
-through a file's own call macro (`CI(...)`, in the front end and the boot layer: about 2,600 sites) or through a
-computed address stays too.
+address with the reason). About 690 call sites are left, of about 7,000:
+
+- vararg functions (`tools/port/data/varargs.txt`) and overlay addresses (the resident image decides what runs,
+  and callers pass the full register state): about 310 sites;
+- call sites that disagree with the dominant form of their address on signature (26: the registry's own
+  signature differs, e.g. `sprintf` with its variadic words; `regcheck_allow.txt` lists them) or on kind. A
+  `pp_call_v` of an address whose wrapper is `pp_call_i` (or the reverse) is the same dispatch with the result
+  discarded, but it calls another function, so the object code differs and the mutation evidence of the file can't
+  be carried over by G-obj: 163 sites in 48 files stay (a rewrite of them needs the mutation passes re-run);
+- bespoke call macros that take the callee as an argument (`H(addr, nm)`, `CALL0(addr, nm)` in
+  `audio/musyx/macHandle.c`, `render/race_prepare_step.c`, `camera/setcamview.c` ...) and calls through a computed
+  address (`pp_call_i(pp_ld_u32(table + i * 4), ...)`): about 175 sites;
+- a name that belongs to two addresses, is not a C identifier (`main`), or has no reviewed name.
+
+A function with an implicit register interface (the IPA maps) is wrapped like any other: the macro expands to the
+identical `pp_call`, and regcheck still checks the IPA maps. A call through a file's own pass-through call macro
+(`#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)`, in the front end and the boot
+layer) is rewritten at the macro call, and the macros built on them (`#define COL(c) CV(0x800B42F0u, "i", "font_size_set",
+1, A(c))`) at their definition: the body becomes `font_size_set(c)`.
+
+**Debug labels.** The label string of a wrapper is the function's current name. A site whose label was stale
+(`func_XXXXXXXX`, an old name: 54 label changes, `tools/refactor/data/call_label_renames.tsv`) changes it, and G-obj
+is run with `--string-renames` on that table, so the `__cstring` pool is compared modulo exactly those pairs.
 
 **Tools.**
 
@@ -305,7 +321,8 @@ computed address stays too.
   and writes `game/runtime/rom_calls.h`, `tools/refactor/data/call_wrappers.tsv` (the table the rewriter reads) and
   `call_wrappers_kept.tsv`. Regenerating after the rewrite gives the same three files.
 - `rush-rewrite` has two new passes. `callscan` writes a row per site and the clash set. `callwrap` rewrites a site
-  the table covers exactly (same kind, signature, label, argument count) at plain source locations: the argument
+  the table covers exactly (same kind, signature, argument count) at plain source locations or at a call of a
+  pass-through call macro (`callwrap` also rewrites the bodies of macros that are one such call): the argument
   `pp_ai((u32)(i + 1))` becomes `i + 1`, a `(u32)` cast on a pointer stays, a `(s32)` cast on a discarded result
   goes, a `(s32)` cast on a used result goes when the wrapper returns `s32`, and a used result the macro would give
   as `s32` where the old code saw `u32` gets a `(u32)` in front unless the context cannot tell (a test for zero,
@@ -314,8 +331,8 @@ computed address stays too.
   include before the first call. `tools/refactor/run.py --passes callwrap --callwrap TABLE` runs it.
 - `tools/port/regcheck.py` reads the macro definitions and treats every call of a wrapper in a unit that includes
   the header (comments and strings left out) as the `pp_call` site it expands to, so every check still sees it and
-  its count of checked sites is the same (3,458 sites, 1,541 inlined copies, 107 IPA addresses, 1,788 hand-lane
-  sites); it also reports how many sites go through a wrapper. New check `WRAPDEF`: a wrapper definition it cannot
+  its count of checked sites does not drop (3,469 sites, up from 3,458, because a macro body that calls a wrapper
+  is a site; 1,541 inlined copies, 107 IPA addresses, 1,799 hand-lane sites); it also reports how many sites go through a wrapper. New check `WRAPDEF`: a wrapper definition it cannot
   parse, whose argument count disagrees with its signature, or that differs from the registered port's signature.
   `tools/port/stubs.py` reads the sites the same way.
 - `tools/port/mutate.py`, `mutgate.py` and `mutgate_w2.py` found a port by the generator's comment
@@ -329,14 +346,24 @@ computed address stays too.
 - G-obj: a header that exists only in head (`rom_calls.h`) is no longer a difference by itself; every unit that
   includes it is compared.
 
-**Checkpoint 1** (`game/race/`, 36 files, 337 sites): G-obj 45 compile pairs identical, 0 different;
-`regcheck` 0 errors with the same counts; `carry_evidence` 22 re-stamped, 0 refused; reachmap 1664 of 1664 with
-every class unchanged; a mutation run on `player_cleanup_slots` (6 of 6 killed). Checkpoint 2 applies it to the rest
-of `game/` and runs the full acceptance.
+**Results.** Checkpoint 1 (`game/race/`): G-obj 45 pairs identical. Checkpoint 2a (all of `game/`, 6,300 call sites
+wrapped, 1,199 wrappers, 87 named `rom_<name>`): G-obj 892 compile pairs identical under the label string renames;
+`carry_evidence` 726 re-stamped, 0 refused. Checkpoint 2b, the one change that is not object-identical:
 
-Loose ends: 113 debug-label strings still say `func_XXXXXXXX` (see the wrong-name pass). A call whose label
-differs from its address's dominant label stays unwrapped, so those labels block wrappers; fixing them is a string
-rename (`gobj.py --string-renames`).
+**`voice_play_3d` signature.** The registry said `ifffffiiii`, ten call sites passed `iiffffiiii`. The ROM stores `a1`
+to its frame (`sw a1, 60(sp)` at 0x800AED88) and never loads it back (`60(sp)` is not read anywhere in the 636
+bytes; `a2` is, as a float, from `64(sp)`), so the second argument is an int nobody reads and the sites were right
+(the sibling `voice_play_3d_checked`, 0x800AEFE0, has `iiffffiiii` too). No port bug. The registry signature is now
+`iiffffiiii` (`audio/voice_play_3d.c`, `runtime/manifest.tsv`, `tools/coverage/data/dispatch.tsv`), the one site that
+passed a float (`race/race_frame.c`, the word 0x801141B0 as an f32 bit pattern) passes the same word as an int, and
+the eight allow-list lines of `regcheck_allow.txt` are gone. This changes two files' object code (G-obj shows
+`voice_play_3d.c` and `race_frame.c`), so its gates are the wave-1 oracle (56 differentials pass), G-ram, and a
+re-run of the mutation pass on `voice_play_3d` (8 of 8 killed, re-archived).
+
+Four names differed between `game/runtime/manifest.tsv` and `tools/coverage/data/levels.tsv` (0x8009DC50, 0x8009DD18,
+0x800ACA9C, 0x800E2A64). The manifest names are the reviewed ones (`tools/port/data/names.tsv` records each rename and
+why); `levels.tsv` is generated from `functions.csv`, which still had the decomp's names. `functions.csv` has the
+manifest names now.
 
 ## Phase 2: typed state over the current addresses
 

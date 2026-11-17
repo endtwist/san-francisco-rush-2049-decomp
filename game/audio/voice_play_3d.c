@@ -23,7 +23,7 @@
 #include "rom_calls.h"
 
 static u32 pp_snd_node_alloc(void);
-s32 pp_voice_play_3d(u32 pos, f32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+s32 pp_voice_play_3d(u32 pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 static void pp_list_remove(u32 list, u32 object);
 static void pp_list_insert_before(u32 list, u32 object, u32 before);
 
@@ -53,7 +53,7 @@ u32 pp_snd_node_alloc(void)
     }
 }
 
-s32 pp_voice_play_3d(u32 pos, f32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode)
+s32 pp_voice_play_3d(u32 pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode)
 {
     PP_FRAME(_fp, 8);
     {
@@ -109,10 +109,10 @@ s32 pp_voice_play_3d(u32 pos, f32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 inde
 PPRet pp_thunk_voice_play_3d(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_voice_play_3d(a[0].v.i, a[1].v.f, a[2].v.f, a[3].v.f, a[4].v.f, a[5].v.f, a[6].v.i, a[7].v.i, a[8].v.i, (u8)a[9].v.i);
+    r.i = (u32)pp_voice_play_3d(a[0].v.i, a[1].v.i, a[2].v.f, a[3].v.f, a[4].v.f, a[5].v.f, a[6].v.i, a[7].v.i, a[8].v.i, (u8)a[9].v.i);
     return r;
 }
-const PPPortInfo pp_info_voice_play_3d = { "voice_play_3d", 0x800AED64u, "ifffffiiii", 'i', 32, pp_thunk_voice_play_3d, 'g' };
+const PPPortInfo pp_info_voice_play_3d = { "voice_play_3d", 0x800AED64u, "iiffffiiii", 'i', 32, pp_thunk_voice_play_3d, 'g' };
 
 static
 void pp_list_remove(u32 list, u32 object)

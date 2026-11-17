@@ -5,7 +5,6 @@
 0x80018E2C	sndSeqStop	1	the dominant signature "ii" is not the registry's "i"
 0x8001FE58	sndFXKeyOff	1	the dominant signature "ii" is not the registry's "i"
 0x8008D6B8		1	no reviewed ROM name for this address
-0x800AED64	voice_play_3d	10	the dominant signature "iiffffiiii" is not the registry's "ifffffiiii"
 0x800B0F68	res_palette_find	3	the dominant signature "iiiii" is not the registry's "iiii"
 0x800B4360	text_sprintf	114	vararg function (tools/port/data/varargs.txt)
 0x800BCBB8	tire_force_calc	1	the dominant signature "iiiififfffffif" is not the registry's "iiiififfffffi"
